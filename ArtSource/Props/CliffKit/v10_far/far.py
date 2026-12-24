@@ -33,9 +33,9 @@ def fit(X, Y, Z, fixed, lines, tris):
         for p in pts: E[max(0, p[0]-3):p[0]+4, max(0, p[1]-3):p[1]+4] = 0
         E[:2] = E[-2:] = 0; E[:, :2] = E[:, -2:] = 0; p = np.unravel_index(int(E.argmax()), E.shape); idx[p] = len(pts); pts.append(p)
     return vp, fs, float(E.max()) if len(pts) > len(fixed) else 0.
-def edgekeys(X, Y, Z, top, cuts=(), tol=.13):
+def edgekeys(X, Y, Z, top, cuts=(), tol=.13, crest=.16):
     """the outline: the same few points on every piece, so far pieces meet; a top row piece keeps the corners of its own top line"""
-    n, m = X.shape; P = np.stack([X, Y, Z], 2); kz = rdp(P[0], tol); kb = rdp(P[:, 0], tol); kt = rdp(P[:, -1], .16) if top else kb; ci = [int(np.argmin(np.abs(X[:, 0]-c))) for c in cuts]; kb, kt = (sorted(set(k) | set(ci)) for k in (kb, kt)); L = []
+    n, m = X.shape; P = np.stack([X, Y, Z], 2); kz = rdp(P[0], tol); kb = rdp(P[:, 0], tol); kt = rdp(P[:, -1], crest) if top else kb; ci = [int(np.argmin(np.abs(X[:, 0]-c))) for c in cuts]; kb, kt = (sorted(set(k) | set(ci)) for k in (kb, kt)); L = []
     side = lambda i, K: [(i, j) for j in K]; loops = [side(0, kz), side(n-1, kz), [(i, 0) for i in kb], [(i, m-1) for i in kt]]+[side(i, sorted({0, m-1} | set(rdp(P[i], .3)))) for i in ci]
     fixed = list(dict.fromkeys(p for q in loops for p in q)); return fixed, [(a, b) for q in loops for a, b in zip(q, q[1:])]
 IMG = {}; RIM = {}

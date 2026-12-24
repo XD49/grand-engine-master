@@ -7,7 +7,7 @@ def read(p, ok):
     return dict(zip(n, d.objects))
 LEV = read(H11+"/CliffStep_level.blend", lambda n: n in ST.KIT); G = read(H11+"/CliffStepGame_v11.blend", lambda n: not n.startswith("COL_")); W0, H0 = 512, 256; AT = np.zeros((H0, W0, 3)); m = None; one = lambda x, y, z: V((x, y, z)); L = []; RM = {}
 for k, (n, s) in enumerate(sorted(ST.KIT.items())):
-    q = ST.LOOKS[s["look"]]; X, Y, Z = C.grid(s); fixed, lines = edgekeys(X, Y, Z, "top" in s, (q["c"]-q["w"], q["c"], q["c"]+q["w"])); vp, fs, err = fit(X, Y, Z, fixed, lines, max(N1, len(fixed)+10)); flat = [V((X[p], Y[p], Z[p])) for p in vp]; fs = front(fs, flat)
+    q = ST.LOOKS[s["look"]]; X, Y, Z = C.grid(s); fixed, lines = edgekeys(X, Y, Z, "top" in s, (q["c"]-q["w"], q["c"], q["c"]+q["w"]), crest=.05 if s["look"] == "Nose" else .16); vp, fs, err = fit(X, Y, Z, fixed, lines, max(N1, len(fixed)+10)); flat = [V((X[p], Y[p], Z[p])) for p in vp]; fs = front(fs, flat)
     cx, cy = (k % 4)*TW, (k//4)*TH; tu = lambda x, z: ((cx+2+(x+4)/8*(TW-4))/W0, (cy+2+(z-Z0)/(Z1-Z0)*(TH-4))/H0); uv = [tu(p.x, p.z) for p in flat]; i = len(flat); yb = float(Y[:, 0].max())+.15; flat += [V((-4, yb, -.9)), V((4, yb, -.9)), V((4, yb, .8)), V((-4, yb, .8))]; uv += [tu(-4, 0), tu(4, 0), tu(4, .8), tu(-4, .8)]; fs += [(i, i+1, i+2), (i, i+2, i+3)]
     xs, tz = X[:, 0], Z[:, -1]; AT[cy:cy+TH, cx:cx+TW] = bake(catch([(LEV[n], (0, 0, 0))]), one, -4-8*2/(TW-4), 4+8*2/(TW-4), lambda x: float(wave(x)), lambda x: float(np.interp(x, xs, tz)), Z0-(Z1-Z0)*2/(TH-4), Z1+(Z1-Z0)*2/(TH-4), TW, TH)
     for t, d in (("Up", 1), ("Down", -1)):

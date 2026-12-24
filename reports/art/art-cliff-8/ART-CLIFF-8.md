@@ -16,7 +16,7 @@ The dark strip of rock along both sides of the notch is gone, in way A and way B
 
 ## Checked
 
-- Climb tests again on the read-back files, at 3.2 m and 2.9 m reach. Both ways reach the top. No floor is reached outside the hand column. Both control walls fail as they should.
+- Climb tests again on the read-back files, at 3.2 m and 2.9 m reach, with the top at 19.4 m (now the limit inside `v05_way/check5.py`). Both ways reach the top. No floor is reached outside the hand column. Both control walls fail as they should.
 - No rock shows through the snow from above on Hand_A3 and B3.
 - All 44 near files read back with no fault. Cap ends meet at 0.000 m.
 - Triangles did not change: 486 and 504 drawn, 700 and 724 in the solid shape.

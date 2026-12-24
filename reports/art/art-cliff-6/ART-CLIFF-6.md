@@ -42,7 +42,24 @@ Heights are in metres above the foot of the low stretch. x runs along the wall f
 | The same two tests on the solid shapes, read back from FBX | 0 and 0 |
 | Bare rock through the snow behind the edge | 0 % |
 | Texture | about 57 pixels a metre, a little under the 64 |
-| Swap to the far piece at 120 m, day fog | worst patch 2.4 to 3.7 grey steps, at the edge of what I call invisible. **Tested at the wrong height: the swap is now 210 m, see ART-CLIFF-5.** The step pieces were not drawn again at 210 m |
+| Swap to the far piece at **210 m**, day fog, foot 0 to 40 m over the crash, seen from four sides | worst patch 1.4 to 2.5 grey steps, limit 3 (table below) |
+
+## The swap at 210 m, tested again on 24 Dec
+
+My first test had the foot at the crash's height and the swap at 120 m. The Checker showed that it can be seen there. These are the new numbers at 210 m. Each is the worst patch, and 3 is the limit.
+
+| Foot 40 m over the crash | Front | Left, 45 degrees | Left, 20 degrees | Right, 45 degrees |
+|---|---|---|---|---|
+| Gully Up | 2.3 | 1.7 | 2.2 | 2.5 |
+| Gully Down | 1.7 | 2.0 | 2.0 | 2.3 |
+| Nose Up | 1.5 | 1.4 | 2.2 | 2.5 |
+| Nose Down | 1.7 | 1.6 | 2.0 | 2.3 |
+
+- **The far nose changed.** Nose Down was 3.6 from the right, because its far top line cut the tip off. The far top line now has more points. A far nose column is about 290 triangles, it was about 250. All 16 far files were written again.
+- In this test the outer columns stay near pieces, because my short test wall has open ends.
+- Not tested: feet over 40 m, no fog.
+
+**For the climb test in Unity, try Gully Down first,** inside the crack, 17 to 18 m up. With the older, looser limit the Checker found a row of places there that the plain wall does not have.
 
 ## Files
 
@@ -55,4 +72,4 @@ In `ArtSource/Props/CliffKit/v11_step/`, all FBX in `fbx/`:
 
 ## Still open from the Level Designer's list
 
-ld-cliff-2 also asks for a wall piece that turns 15 degrees. It is not made, and nobody has ordered it from me.
+ld-cliff-2 also asks for a wall piece that turns 15 degrees. It is not made, and nobody has ordered it from me. **Now made: see ART-CLIFF-7.**

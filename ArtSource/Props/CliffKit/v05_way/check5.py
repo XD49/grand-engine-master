@@ -37,7 +37,7 @@ def test(name, items):
                     run = [near((i+a*(k+m), j+b*(k+m)), q+0, .3) for m in range(5)]; t = ((i+a*(k+2), j+b*(k+2)), run[2])
                     if None in run or t in seen or any(near((t[0][0]+b*m, t[0][1]+a*m), run[2], .3) is None for m in (-2, 2)): continue
                     if free(p+V((0, 0, .05)), V((0, 0, 1)), q-z+.35) and free(p+V((0, 0, q-z+.35)), V((a, b, 0)), (k+4)*G): seen[t] = ((i, j), z); Q.append(t)
-    X = lambda c: x0+c[0]*G; high = max(seen, key=lambda s: s[1]); top = [s for s in seen if s[1] > float(os.environ.get("TOP", 21.4)) and y0+s[0][1]*G > 7.5]; out = [s for s in seen if abs(X(s[0])) > 4.3 and max(1, hc(s[0])+.3) < s[1] < 23.2]
+    X = lambda c: x0+c[0]*G; high = max(seen, key=lambda s: s[1]); top = [s for s in seen if s[1] > float(os.environ.get("TOP", 19.4)) and y0+s[0][1]*G > 7.5]; out = [s for s in seen if abs(X(s[0])) > 4.3 and max(1, hc(s[0])+.3) < s[1] < 23.2]
     print("CLIMB", name, "| highest floor reached %.1f m" % high[1], "| the top:", "REACHED" if top else "NOT reached", "| floors reached outside the hand column:", len(out), [(round(X(s[0]), 1), round(s[1], 1)) for s in out[::max(1, len(out)//5)]][:5])
     p = min(top, key=lambda s: abs(X(s[0]))) if top else high; L = []
     while seen[p] is not None:

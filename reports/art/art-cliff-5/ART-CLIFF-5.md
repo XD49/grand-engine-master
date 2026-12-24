@@ -8,7 +8,7 @@ Art, 24 Dec 2026. For the Lead, the Level Designer and Coder 3. Nothing was seen
 
 ![Near and far](ART-CLIFF-5_sheet.png)
 
-**Decided by the Lead, 24 Dec:** the far pieces are taken. He took the swap at 120 m; the 210 m is new and he has not judged it yet. **The 48 m block is dropped. Do not import it.** It now lies in `v10_far/not_used/`.
+**Decided by the Lead, 24 Dec:** the far pieces are taken. The Lead took the swap at 120 m; the 210 m is new and still waits for the Lead's word. **The 48 m block is dropped. Do not import it.** It now lies in `v10_far/not_used/`.
 
 ## Faults first
 
@@ -37,7 +37,9 @@ A 260 m wall, 1920 x 1080, a 70 degree view, the game's day fog. Every piece far
 
 - **180 m is a little too near.** At a foot of 30 or 40 m it goes over 3. The saving would be small.
 - **The far notch and the bent ends got more triangles,** 110 instead of about 48 to 60. From the side their outline moved too much.
-- A foot higher than 40 m was not tested. The highest real one is about 41 m.
+- **A few feet are higher than 41 m:** about 1% of the cliff edge on seed 1 and 0.6% on seed 2, by the Checker's rough count. There the swap can just show from the side at 210 m: 3.2 with a 55 m foot, 3.7 with a 70 m foot (Checker's numbers).
+- From on top, with the eye 40 m over the foot, the Checker got 2.8 at 210 m with a 40 m foot. It passes, just.
+- **The step pieces of ART-CLIFF-6 and the 15 degree pieces of ART-CLIFF-7 are tested at 210 m too,** on their own pages: 2.5 and 2.0 at worst, with feet up to 40 m.
 - **At night** the fog hides everything from 55 m, by Coder 3's numbers. The swap could be at 55 m then. I did not draw it.
 - **A soft fade** between the two over a few metres should allow a nearer swap. Not tested.
 

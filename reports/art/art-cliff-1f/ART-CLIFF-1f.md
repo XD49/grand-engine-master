@@ -27,7 +27,9 @@ Run on the solid shapes read back from the game files, with the snow cap on.
 | Floors reached outside the hand column | 0 | 0 |
 | Two control walls with no hand way | top not reached | top not reached |
 
-Steps are rounded to 0.1 m, so one step of way B prints as 3.0 at a reach of 2.9. Way A's largest step uses the whole reach in both runs, because the test takes the longest step it can.
+One step of way B prints as 3.0 at a reach of 2.9. The ledge's edge must be within 2.9 m, but the spot where he stands may be up to 0.3 m higher, and the step is printed to that spot. Way A's largest step uses the whole reach in both runs, because the test takes the longest step it can.
+
+The test counts the top as reached above 19.4 m. That is now the limit inside `v05_way/check5.py`; before, it had to be set by hand with `TOP=19.4`.
 
 ## Other checks
 
