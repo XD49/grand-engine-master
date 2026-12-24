@@ -35,3 +35,20 @@ On plain runs the swing's old code failed now and then: 1 of 4 on 38cf2adab, 0 o
 Six forced slow runs because the first was a trial before the ten. A pass is the gate's own line: 3 of 3 contacts at the hit pose.
 
 To repeat the test: `axe_watch/` holds the code that forces the slow frames and prints the "AXEW blow" lines, as text so the game does not compile it. Copy both files to `Assets/_TmpC2/Editor/` without the `.txt`, then start the editor windowed with `-executeMethod AxeWatch.Run`; `AXE_SLOW=1` in the environment forces the slow frames.
+
+## The arm by eye (24 Dec, 22:10)
+
+Weak points first.
+- With the fix the late step has moved, not gone: the arm stands at the hit pose (-25) in the late frame, and the NEXT frame takes 27 to 30 degrees at once (-25 to -52 .. -55). In normal play that step is 8 to 13 degrees, in the old code after a late frame 1 to 18.
+- From the side it reads as the axe settling into the cut: the head moves little there. That is one person's eye on stills. Nobody has seen it move.
+- From the game's camera his body and the trunk hide the axe head from just before the hit until several frames after, in the old code and the new. I saw no skip there.
+- In the fourth blow the body stands up straight in the very frame of the hit. It does so in the old code and with nothing forced too: not from this fix, not looked into.
+- Thin dead tree and sideways blows only; not the overhead blow, not other trees.
+- The two extra pictures a frame make every frame slower (25 to 40 ms), so the swing is shown in fewer steps than in the game.
+
+What was filmed: the Loop gate's own axe part, four blows a run, four frames before the hit, the hit, six after. FORCED: the frame of the hit held back 15, 35, 55 ms and as long as the frame needs.
+- New code, forced: arm at -25 at the hit in 4 of 4 blows; the gate's line passes, 3 of 3. `axe_watch/arm_new_forced_side.png`, `arm_new_forced_game.png`
+- Old code, forced: -32, -36, -54, -31; the gate's line fails, 0 of 3. `axe_watch/arm_old_forced_side.png`, `arm_old_forced_game.png`
+- New code, nothing forced: 4 of 4. `axe_watch/arm_new_plain_side.png`
+
+Still owed: the full gates on this commit.
