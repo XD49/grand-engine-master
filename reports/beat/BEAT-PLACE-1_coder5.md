@@ -58,3 +58,10 @@ Only the places file changed. Gate passed again on seeds 1 to 3. The numbers abo
 ## The gate's own lines
 
 `reports/beat/BEAT-PLACE-1_gate_lines.txt` (run b4, 12-24 19:17, the second places file). Seed 2 and 3 have no walk and no count by sum in the gate: both run on seed 1 only.
+
+## After the Checker's second check (12-24, evening)
+
+1. **The land in `beat_1_day_nearest.png` is torn: a step, grey streaks and a brown wall in front of the thing.** Cause not proven. My reading from the code: it is the joint between the fine ground near him and the coarse land beyond, with the hanging skirt that hides cracks (`Terrain/Skirts.cs`, `FarLand.cs`). The gate's still camera stands by the thing, away from him, and looks at that joint from the side his own camera never sees. Land still loading is not ruled out. Owed at the next run: the same still with him standing by the thing, and a count of ground pieces not yet made.
+2. **A thing inside the screen's frame within 100 m: 16 s, 2% of the walk.** The 30% counts the whole front half round him, also what is off the screen to the sides. Within 100 m all round: 64%.
+3. The gate printed the Level Designer's old "42 to 44%" in one line. The line is changed in the code; not compiled or run yet, the PC is held.
+4. Seed 2 has four things within 70 m of sleeper 3 (LD-SLEEPER-LIST-4), by the Checker's count. The Level Designer repairs that in the places file.

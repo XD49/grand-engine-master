@@ -124,7 +124,7 @@ namespace GE.Survival.Loop.EditorTools
                 Debug.Log($"LOOPC BEAT walk, seed {T.Seed}, {walked:0} m, {all:0} s: at least one thing within 100 m in FRONT of him (the front half of the camera) for {front:0} s = {front / Mathf.Max(1f, all) * 100f:0}%; within 100 m and inside the screen's frame {screen:0} s = {screen / Mathf.Max(1f, all) * 100f:0}%; within 100 m all round {round:0} s = {round / Mathf.Max(1f, all) * 100f:0}%. The longest stretch with nothing in front: {worstGap:0} s. Not tested: whether land or fog hides it");
                 Debug.Log($"LOOPC BEAT walk: {seenThing.Count} different things came within 100 m in front, of {kindsSeen.Count} kinds; kinds met more than once: {(kindsSeen.Any(k => k.Value > 1) ? string.Join(", ", kindsSeen.Where(k => k.Value > 1).Select(k => $"{k.Key} x{k.Value}")) : "none")}");
                 Debug.Log($"LOOPC BEAT walk: at most {maxUp} of {b.Things.Count} things stood at once; mean frame {ms / Mathf.Max(1, frames):0.0} ms (the gate's own 30-a-second clock, editor window)");
-                Check(front > 0f, $"3: something was in front of him within 100 m for {front:0} of {all:0} s (the Level Designer counted 42 to 44% for the front half)");
+                Check(front > 0f, $"3: something was in front of him within 100 m for {front:0} of {all:0} s (the Level Designer's count for the front half is in LD-BEAT-PLACE-2)");
                 {   // the same count by sum, no walking: 12 straight lines of 600 m from the crash, every 2 m, facing along the line
                     var parts = new List<string>(); float sumF = 0f;
                     for (int hd = 0; hd < 12; hd++)
