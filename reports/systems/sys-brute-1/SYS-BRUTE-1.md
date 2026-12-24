@@ -33,7 +33,7 @@ Every number marked * is a stand-in. They go into the balance sheet later.
 | Health | 20 | **60\***, three small ones |
 | Body hits to kill | 2 | **6** |
 | Eye hits to kill | 1 | **2\***, an eye hit counts three times |
-| Speed | about his walk, 2.2 m/s | **2.6 m/s\***. He gets away only at a run, 4.0 m/s |
+| Speed | about his walk, 2.2 m/s | **2.6 m/s\***. He gets away only at a run, 3.5 m/s |
 | Bite | 14 health | **28\*** |
 | Each tier | x1.3 health | the same x1.3: 60, 78, 101, 132 |
 
@@ -99,5 +99,5 @@ A big one costs about 24 rounds at one hit in four. One magazine gives back 45.
 ## What I checked, and what I did not
 
 - The count is [sums.py](sums.py), with the results in [sums_out.txt](sums_out.txt). It uses the waves and bites of SYS-RAID-DAY-2 and 3. Each row is 300 raids.
-- I read the size, health, bite and waves of the small ones in the code (`survival/sleeper-1`, 923aeb373). His run of 4.0 m/s is `sprintSpeed` in `Move/MoveSettings.cs`. I ran nothing there.
+- I read the size, health, bite and waves of the small ones in the code (`survival/sleeper-1`, 923aeb373). His run is 3.48 m/s: 2.4 x 1.45 in `Move/Settings/MoveSettings.asset`. (Corrected 25 Dec: I had written 4.0, the start value in the code, which the asset overrides.) I ran nothing there.
 - Not counted: the charger, the run home, the axe, eye hits, his steps out of the way, and the swarm climbing on each other.

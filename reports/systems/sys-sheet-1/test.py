@@ -1,0 +1,47 @@
+# SYS-SHEET-1 tests: (1) the results counted again a second way, second by second; (2) changes in the sheet; (3) the drift check against changed code. No Unity.
+import sys,os,csv,math,shutil,subprocess,io,contextlib; sys.dont_write_bytecode=True; HERE=os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE); sys.path[:0]=[HERE,os.environ.get("PYLIB","")]
+import data as D, check_drift as K; from openpyxl import load_workbook
+TMP=sys.argv[1]; bad=0
+def ok(w,c,x=""): 
+    global bad; bad+=not c; print("PASS" if c else "FAIL",w,x)
+N={r[0]:float(r[1]) for r in csv.reader(open("numbers.csv",encoding="utf-8")) if r[0] not in("name","sheet.date")}
+def chill(t,v): k=v*3.6; return t if k<4.8 or t>10 else 13.12+.6215*t-11.37*k**.16+.3965*t*k**.16
+def live(felt,health=False,dt=.01):   # step by step, as the game does it
+    w,h,t=100.,100.,0.
+    while w>0 or (health and h>0):
+        w+=N["cold.rate"]*felt*dt if w>0 else 0; h+=(N["cold.rate"]*felt*N["cold.health_drain_x"]*dt) if w<=0 else 0; t+=dt
+        if w<=0 and not health: break
+    return t
+def burn(cm,wind,dt=.05):             # the flame line of WoodFire.cs, stepped
+    life=N["fire.life_s"]*cm**N["fire.life_pow"]; kg=1.; t=0.; c=2/life; eat=1+N["fire.wind_eats"]*min(wind,12)
+    while kg>N["fire.ember_share"]: kg=max(0,kg-c*math.sqrt(kg)*dt*N["fire.burn_speed"]/N["fire.wood_lasts_x"]*eat); t+=dt
+    return t/60
+day=N["world.day_air_c"]+N["world.cold_shift_c"]; ngt=N["world.dawn_air_c"]+N["world.cold_shift_c"]; hull=N["world.wind_night_ms"]*(1-N["cold.wall_stops"])
+near=lambda a,b,p=.005:abs(a-b)<=max(.02,abs(b)*p)
+for n,v in [("check.day_felt_c",chill(day,1.2)),("check.day_empty_s",live(chill(day,1.2))),("check.night_felt_c",chill(ngt,6)),("check.night_empty_s",live(chill(ngt,6))),("check.night_death_s",live(chill(ngt,6),True)),("check.night_hull_felt_c",chill(ngt,hull)+6),("check.log_flame_still_min",burn(11,0)),("check.log_flame_hull_min",burn(11,hull)),("check.hits_small",math.ceil(20/10)),("check.rounds_crash",45*7),("check.raid_total",sum(D.NM)),("check.run_ms",2.4*1.45),("check.thaw_25c_s",120/.5)]: ok(n,near(N[n],v),f"sheet {N[n]:g}, counted again {v:.4g}")
+raw=list(csv.reader(open("numbers.csv",encoding="utf-8"))); names=[r[0] for r in raw[1:]]
+ok("names are unique",len(set(names))==len(names)); ok("every row has a plain number inside its limits",all(float(r[3])<=float(r[1])<=float(r[4]) for r in raw[2:])); ok("no comma inside a cell",all(len(r)==5 and "," not in "".join(r) for r in raw))
+today={n:t for n,t,h in K.allrows() if n and h and not n.startswith(("night.","wood."))}; ok("every number of the game is exported with today's value",all(near(N[n],t,1e-9) for n,t in today.items()) and len(today)==len(names)-1-sum(n.startswith("check.") for n in names),len(today))
+def variant(ch,tag):
+    p=os.path.join(TMP,f"v_{tag}.xlsx"); wb=load_workbook("sheet_v1.xlsx")
+    for t,name,v in ch:
+        for r in wb[t].iter_rows(min_row=5,max_col=3):
+            if r[0].value==name: r[2].value=v
+    wb.save(p); subprocess.run(["powershell","-NoProfile","-ExecutionPolicy","Bypass","-File","recalc.ps1",p.replace("/","\\")],check=True); w=load_workbook(p,data_only=True)
+    return {r[0]:(float(r[1]) if str(r[1]).replace(".","").replace("-","").isdigit() and r[0]!="sheet.date" else r[1]) for r in w["To game"].iter_rows(values_only=True)},w
+def st(w,t,n): return [r[7] for r in w[t].iter_rows(min_row=5,values_only=True) if r[0]==n][0]
+def out(w): return [r[1] for r in w["Start here"].iter_rows(values_only=True) if r[0]=="Out of range now"][0]
+g,w=variant([("Enemies","swarm.health",30)],"30"); ok("health 20 -> 30: 3 hits, exported, nothing else red",g["swarm.health"]==30 and g["check.hits_small"]==3 and out(w)=="Nothing",(g["check.hits_small"],"tiers",[c.value for c in w["Tiers"][11]][2:10]))
+g,w=variant([("Enemies","swarm.health",None),("Guns","rifle.damage",900),("Raid","raid.wave5",50)],"bad"); ok("empty cell, too high, waves out of order: all named",g["swarm.health"]=="MISSING" and st(w,"Enemies","swarm.health")=="EMPTY" and st(w,"Guns","rifle.damage")=="OUT" and st(w,"Raid","raid.wave5")=="OUT",out(w))
+def drift(ov=None,csvres=None):
+    K.OVER.clear(); K.OVER.update(ov or {}); b=io.StringIO()
+    with contextlib.redirect_stdout(b): n=K.results(csvres) if csvres else K.main(D.COMMIT)
+    K.OVER.clear(); return n,b.getvalue().strip().split("\n")
+def chg(f,a,b): t=K.text(f,D.COMMIT); assert a in t,(f,a); return {D.ROOT+f:t.replace(a,b,1)}
+n,o=drift(); ok("today's code: no drift",n==0,o[-1])
+for w_,f,a,b,exp in [("a rule is changed, all numbers the same",D.COLD,"=> s.zeroK * feltC;","=> s.zeroK * feltC * 0.8f;","RULE CHANGED    Warmth from the felt cold"),("wind chill changed","Snow/Felt.cs","- 11.37f * p","- 9f * p","RULE CHANGED    Wind chill"),("a number is changed in the code",D.CW,"raidHp = 20f","raidHp = 25f","NUMBER CHANGED  swarm.health"),("a number is renamed",D.CW,"raidHp = 20f","raidHealth = 20f","NUMBER LOST     swarm.health"),("only a comment is changed (must stay quiet)",D.WF,"// WIND-1 (director 12-18)","// other words",None)]:
+    n,o=drift(chg(f,a,b)); ok(w_,(n==0) if exp is None else any(l.startswith(exp) for l in o),o[0])
+p=os.path.join(TMP,"game.csv"); R=[(k,v) for k,v in N.items() if k.startswith("check.")]
+csv.writer(open(p,"w",newline="")).writerows(R); ok("the game prints the same results",drift(csvres=p)[0]==0)
+csv.writer(open(p,"w",newline="")).writerows([(k,v*.8 if k=="check.day_empty_s" else v) for k,v in R]); n,o=drift(csvres=p); ok("the game prints another result",n==1,o[0])
+print("ALL PASS" if not bad else f"{bad} FAIL"); sys.exit(bool(bad))
