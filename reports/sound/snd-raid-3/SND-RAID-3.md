@@ -1,6 +1,6 @@
 # SND-RAID-3: the raid sounds, second round
 
-The director's answer to snd-raid-2 was "No sound is good enough yet". This round has 3 takes of the melting ice, 3 of the core's pulse, 4 of the siren, and 4 other raid sounds made again.
+The director answered snd-raid-2 on 24 Dec at 22:56: revise, no to all four questions. His words, as the Lead passed them on: "No sound is good enough yet." This round has 3 takes of the melting ice, 3 of the core's pulse, 4 of the siren, and 4 other raid sounds made again.
 
 **See and hear:** `D:\Game Dev\Dopamine Factory\reports\sound\snd-raid-3\clips\index.html` on the home PC. 19 clips, 3 MB, not in git.
 **First one to hear:** the three pulses, `pulse_a`, `pulse_b`, `pulse_c`. Use headphones or real speakers.
@@ -13,9 +13,9 @@ The director's answer to snd-raid-2 was "No sound is good enough yet". This roun
 4. **Thaw B may sound like frying.** It is ice on a hot pan and water on a hot stove.
 5. **Thaw C is hardly water.** It is mostly deep ice. It can also be mistaken for the core, because its cracks fall in pitch too.
 6. **Siren C holds one note for about 2 s.** Held notes belong to the Watcher. If he picks C, I will bend it.
-7. **The takes repeat.** Each is one version. The picked ones still need two or three variants, and the pulse needs an early and a late form.
-8. **The pictures are stills,** the same ones as last round.
-9. **Loudness is not the game's.** Every clip is raised to the same peak.
+7. **The takes repeat.** Each is one version. The picked ones still need two or three variants. The thaw needs a slow and a fast form, and the pulse an early and a late form.
+8. **The pictures are stills,** the same ones as last round. The thaw and ice-off pictures show the wrong machine: they show the Knocker, and the first sleeper is now the charger. The clips say so.
+9. **Loudness is not the game's.** Every clip is raised to the same peak, 0.70. In the first version the LAST clips of ice off, prying and core in hand were quieter than NEW, so NEW could win for that alone. That is repaired. Equal peaks do not mean equally loud to the ear.
 
 ## The takes
 
@@ -31,7 +31,7 @@ The director's answer to snd-raid-2 was "No sound is good enough yet". This roun
 | `siren_b` | a foghorn that the wind bends and covers |
 | `siren_c` | a ship horn, torn by the hum of a power station |
 | `siren_d` | a city siren, slowed, out of tune with itself, over cracking ice |
-| `both` | pulse A, then siren A half as loud |
+| `both` | pulse A, then siren A half as loud, half a second later. **That delay is my proposal.** Today the game starts both at the same moment |
 
 **My pick, unheard:** pulse B, siren A, thaw A. Pulse B is the closest to his words: a drop needs the silence before it. Clip `both` uses pulse A, because it is short enough to repeat.
 
@@ -45,6 +45,8 @@ The `LAST` clip is last round's sound and `NEW` is this one.
 | Prying the core out | a creaking lamp neck | ice cracks while the current climbs |
 | The core is in your hands | an electric motor running down, so an engine | an ice snap, then a short energy drop |
 | You got away | a diesel and a vacuum cleaner | the current dies away over three weaker and weaker pulses |
+
+**"You got away" never plays in the Watcher's raid.** The game only runs it when that raid is switched off.
 
 ## Left as they are
 
@@ -61,7 +63,7 @@ The `LAST` clip is last round's sound and `NEW` is this one.
 
 ## One rule to decide later
 
-Today a siren plays with every beat, and beats come down to 3.5 s apart. These sirens are 4.6 to 5.6 s long, so they would overlap. I suggest the pulse on every beat and the siren on every third one. Pulse B is 3.3 s, which just fits.
+Today a siren plays with every beat, and beats come down to 3.5 s apart. These sirens are 4.6 to 5.6 s long, so they would overlap. I suggest the pulse on every beat and the siren on every third one, half a second after its pulse. Pulse B is 3.3 s, which just fits.
 
 ## Measured
 
