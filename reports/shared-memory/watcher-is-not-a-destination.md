@@ -1,0 +1,17 @@
+---
+name: watcher-is-not-a-destination
+description: "12-24 director caught the plans treating the Watcher as a place to walk to on the first trip; it is the guard you avoid, never a goal"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: a1ad31e0-f544-499d-bc64-9eb1717f682b
+  modified: 2026-12-24T04:25:02.226Z
+---
+
+12-24 the director asked: "Can you explain the first trip to cliff? Why the first things after the crash is to go to watcher? It is like the last boss."
+
+The Lead's and Level Designer's planning (LD-FIRST-8, LD-ABOVE-1/2, the "45 minutes to the Watcher" seed limit, the card wording "the Watcher comes on a later trip") had treated the Watcher as a destination. That was the Lead's drift, not his decision.
+
+**Why:** his decisions in [[the-watcher-idea]] and [[story-v5-rebel-crash]]: the Watcher sits on the mountain, is NEVER fought, and the mission is to climb slowly and avoid its attention; the end is the shield generator with a different, smaller boss.
+
+**How to apply:** never plan, measure or word a route "to the Watcher". Trips aim at the next thing higher up ([[going-up-is-the-objective]]); the Watcher's gaze is a danger on the way (cover, line of sight). Check [[check-locks-before-presenting]] before any card that names the Watcher. The Lead cancelled LD-WATCH-WAY-1 and asked the Level Designer to drop the 45-minute limit (Lead's action; the director had not yet answered what the later steps aim at).
