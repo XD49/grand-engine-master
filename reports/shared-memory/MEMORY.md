@@ -225,3 +225,4 @@
 - [First gun rifle + restart](first-gun-rifle-and-restart.md) — 25 Dec: rifle found at the crash site (no pistol), death = fresh restart, 3 Alt keys live, no uphill sprint past the Watcher
 - [Radar + charger answers 12-25](radar-and-charger-answers-12-25.md) — radar stays pixelated, upgrades = range + data, full-screen map walkable; charger core at the back; cliff path rule; clothes = coat + 3 cloth
 - [Sound: cinematic and big](sound-cinematic-big.md) — 25 Dec: all sound cinematic, huge scale (Dune as reference), not clean synth or literal; raid sounds redone whole
+- [Notify when a decision is needed](notify-when-decision-needed.md) — 25 Dec: PushNotification when cards/questions/builds wait on him; one per batch, never for progress
