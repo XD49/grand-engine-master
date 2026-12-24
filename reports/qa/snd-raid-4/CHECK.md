@@ -1,3 +1,21 @@
+# Check: SND-RAID-4, the repairs
+
+**PASS.** All four notes are answered, and the loop joins are really mended.
+
+Checked at `a632a04f7`: the page's changes, and the three thaws and the scene measured against the first version. Newest park note: add 177.
+
+- **Joins.** The jump is now 1, 66 and 61 for thaw A, B and C. The sound's own steps within 50 ms reach 395, 364 and 259. The level stays even across the join in A and B. In C it falls by about 8 dB in the 40 ms after the join and comes back. That is a dip, not a click.
+- **Only the loop ends changed.** The thaws differ in less than 0.1 s, at the two ends. The scene differs by at most 0.009 of full scale, near 19.4 s.
+- **His words on the pulse** stand beside question 2, and the page says B is closest to them.
+- **The siren's times** are on the page and agree with what I measured.
+- **Too long for the last beats** is now said of the sirens too.
+
+**For the Lead:** the card went up before these repairs (add 177). The sounds in its clips are the same to the ear, as far as measuring can tell. Its words may still be the old ones: please see that his own words on the pulse, and that B is closest to them, stand on the card. I did not open the board.
+
+**Not proved:** nobody has listened to any of it. The pulses and sirens were not measured again, because their files did not change.
+
+## Older check
+
 # Check: SND-RAID-4, the raid sounds made big
 
 **PASS WITH NOTES.** The order is answered: three takes each of thaw, pulse and siren, one whole scene, and what a phone loses. One claim is wrong (note 1), and it does not touch what the director hears in the clips.
