@@ -29,6 +29,7 @@ namespace GE.Survival.CrashWatch
             if (!hooked) { hooked = true; SceneManager.sceneLoaded += (s, m) => Attach(); }
             Attach();
         }
+        public static float DayStartHour = 12f; bool dayStartDone;
         public static bool PlayOn;                  // WORLD-CW-4: on for one Play only (the editor menu 'Play the Watcher walk'); the asset on disk stays off
         public static bool SwitchedOn(CrashWatchSettings s) => ForceOn || PlayOn || (s && s.on) || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashWatch") >= 0;
         static void Attach()
@@ -175,6 +176,8 @@ namespace GE.Survival.CrashWatch
             if (System.Array.IndexOf(BadCrashSeeds, T.Seed) >= 0) { Debug.LogWarning($"CW crash: seed {T.Seed} is REFUSED (the crash point there is open water or a steep slope; Level Designer 12-24). The world is made on seed 1 instead"); SeedRefused = T.Seed; T.NewSeed(1); return; }
             // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
             if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); }
+            // Lead 12-24 (the director's first play): the start line begins by day. The decided first night (the hull with a fed fire) is not in this play: at 20:00 the walk to the sleeper freezes him 190 m out. Once per Play, live switch DayStartHour (0 = the 20:00 wake as before)
+            if (PlayOn && DayStartHour > 0f && !dayStartDone && one.Clock != null && one.DaySettings) { dayStartDone = true; one.Clock.Set(HourToT(one.DaySettings.clock, DayStartHour)); Debug.Log($"CW crash: the start line begins by day, the clock set to {one.Clock.Face} (CrashWatchRig.DayStartHour {DayStartHour:0.#})"); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
             CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); // the cover rocks need the crash laid and the Watcher's eye placed
             HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick();
