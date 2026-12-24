@@ -206,14 +206,6 @@ def plate(im, k, x, y, light, key=False, name=None, px=20, side='m'):
     return x0, w
 
 
-def bare(im, k, x, y, light, key=False):
-    s = ('F  ' if key else '') + NAME[k]
-    T.words(im, x, y + 17, s, 20, INK[k], light, 'm', False, name='n ' + k)
-    n = RANK.index(k) + 1
-    notches(im, int(x - (n * 10 - 3) / 2), y + 31, k, INK[k])
-    return int(x - wide(s, 20) / 2), wide(s, 20)
-
-
 def names(im, vn, l, how, key='rare', only=None):
     v = view(vn)
     done = []
@@ -227,7 +219,7 @@ def names(im, vn, l, how, key='rare', only=None):
         while any(abs(x - a) < (w + b) / 2 + 4 and abs(y - c) < 44 for a, b, c in done):
             y -= 4
         done.append((x, w, y))
-        (bare if how == 'B' else plate)(im, k, x, y, LIGHT[l], k == key)
+        plate(im, k, x, y, LIGHT[l], k == key)
     return im
 
 
@@ -285,7 +277,7 @@ def far(l, how):
 
 # ---------------------------------------------------------------- the one sheet
 F_ = lambda px, b=False: ImageFont.truetype('C:/Windows/Fonts/' + ('arialbd.ttf' if b else 'arial.ttf'), px)
-HOW = dict(A=('A  Light in the frost   (my pick)', ['Height finds it over a fold or a body. Weakest: it is the', 'genre\'s own sign, and many at once would look like a fair.']),
+HOW = dict(A=('A  Light in the frost   (my pick)', ['Height should show over a fold (reasoned, not drawn). Weakest:', 'the genre\'s own sign, many look like a fair, B is clearer in fog.']),
            B=('B  A lamp on the thing', ['Quiet, and very clear on flat snow. Weakest: a fold hides', 'it, and it can be taken for the eye of a live machine.']),
            C=('C  Coloured smoke', ['Strong by day. Weakest: breaks the rule: small drops are', 'lost in fog at 30 m. Faint at night, and wind blows it away.']))
 
@@ -339,8 +331,14 @@ def gather(im, l, rows):
     return im
 
 
-def hud(im, l):
-    return whole(im, LIGHT[l], ['fire'] if l == 'night' else [], -14 if l == 'night' else -6, (-90, 1, 0), .62 if l == 'night' else .5, .8)
+def hud(im, l, spare=3, forced=True):
+    old = U.screen
+    U.screen = lambda *a, **k: old(*a, **{**k, 'spare': spare})
+    try:
+        im = whole(im, LIGHT[l], ['fire'] if l == 'night' else [], -14 if l == 'night' else -6, (-90, 1, 0), .62 if l == 'night' else .5, .8)
+    finally:
+        U.screen = old
+    return label(im, 24, 22, ['Mock-up, not the game' + (': five ranks at once is forced' if forced else '')])
 
 
 def full():
@@ -353,9 +351,9 @@ def full():
 def pick():
     for l, n in (('night', 6), ('day', 8)):
         a = signs(names(ground('body', l, 'A'), 'body', l, 'A', 'rare'), 'body', l)
-        hud(a, l).save(f'{OUT}/{n}_searched_{l}_1080p.png')
+        hud(a, l, forced=False).save(f'{OUT}/{n}_searched_{l}_1080p.png')
         b = signs(ground('taken', l, 'A'), 'taken', l)
-        gather(hud(b, l), l, [('mag', '+2'), ('rare', NAME['rare'])]).save(f'{OUT}/{n + 1}_taken_{l}_1080p.png')
+        gather(hud(b, l, 5, False), l, [('mag', '+2'), ('rare', NAME['rare'])]).save(f'{OUT}/{n + 1}_taken_{l}_1080p.png')
 
 
 # ---------------------------------------------------------------- measured

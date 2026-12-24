@@ -13,7 +13,7 @@ Two rules are the director's (24 Dec), and everything here follows them:
 - **The game has none of this today.** Nothing drops gear. There are no ranks. A searched body puts its things straight in the pack.
 - The column of light is the genre's own sign. I made it from grains of lit frost, but he will still know where it comes from.
 - The Watcher's gaze is also a beam. Ours stands up, is coloured and is small. The two were never seen together.
-- At night on flat snow, B shows more colour than my pick (table below).
+- On flat snow B shows more colour than my pick, at night and in fog, for every rank from Rare up. In fog C also beats it for Unique. Fog is the case the director named.
 - Every drop has a light now, so a big fight leaves many lights. The ordinary ones are low and share one colour to keep it calm. I have not drawn a big fight.
 - The ordinary teal is close to violet for green-weak eyes. The height tells them apart: under 1 m against 3.8 m.
 - The item names are my examples. Five ranks side by side is forced, to compare them.
@@ -42,15 +42,23 @@ Two rules are the director's (24 Dec), and everything here follows them:
 | B A lamp on the thing | Quiet. The clearest at night on flat snow. | A fold hides it. It can be taken for the eye of a live machine. |
 | C Coloured smoke | Strong by day. | **Breaks the rule:** small drops are lost in fog at 30 m. Faint at night. A blizzard would blow it away. Smoke already means a fire. |
 
-**Why A:** it works in all three lights, and the ground here is not flat. The part about folds is reasoned, not drawn.
+**Why A:** it can be seen in all three lights, though B is clearer at night and in fog. I still pick A because the ground here is not flat, and height should show over a fold. That is reasoned, not drawn. If he judges by fog alone, B wins.
+
+The name plates are the same in all three. The choice is only about the light.
 
 Measured at 30 m on a 1920x1080 picture: how many screen points clearly change colour (dE over 12).
 
-| | Day: Ammo / Rare / Unique | Night: Ammo / Rare / Unique | Fog 60 m: Ammo / Rare / Unique |
-|---|---|---|---|
-| A | 80 / 338 / 1361 | 177 / 546 / 1231 | 74 / 182 / 883 |
-| B | 40 / 249 / 1042 | 169 / 987 / 1993 | 58 / 215 / 1084 |
-| C | 0 / 325 / 1461 | 20 / 207 / 1013 | 0 / 169 / 1039 |
+| | Ammo | Worn | Normal | Rare | Special | Unique |
+|---|---|---|---|---|---|---|
+| Day, A | 80 | 97 | 115 | 338 | 617 | 1361 |
+| Day, B | 40 | 58 | 82 | 249 | 474 | 1042 |
+| Day, C | 0 | 14 | 38 | 325 | 603 | 1461 |
+| Night, A | 177 | 238 | 285 | 546 | 661 | 1231 |
+| Night, B | 169 | 274 | 401 | 987 | 957 | 1993 |
+| Night, C | 20 | 15 | 28 | 207 | 330 | 1013 |
+| Fog 60 m, A | 74 | 92 | 115 | 182 | 377 | 883 |
+| Fog 60 m, B | 58 | 88 | 136 | 215 | 445 | 1084 |
+| Fog 60 m, C | 0 | 9 | 32 | 169 | 346 | 1039 |
 
 I made A wider at 30 m after a first measurement, because it was the weakest in fog. The ordinary lights in A are also never lower than 14 to 22 points on the screen. The sizes of all three are mine, so read this as a guide.
 
