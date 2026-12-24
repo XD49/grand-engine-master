@@ -220,3 +220,4 @@
 - [Raid fog, brute, drops](raid-fog-brute-drops.md) — 12-25: fog closes in while watched (try), a big swarm one every 5 that drops an item, loot drops to the ground with colour + name
 - [Sound judged by clips](sound-judged-by-clips.md) — 12-24: one sound per short clip over its moment; no long audio-only demos
 - [Night siege rule](night-siege-rule.md) — 12-24 DECIDED: night is hard only by more patrols + cold; rifle stays the first gun for now
+- [Nomiad interface reference](nomiad-interface-reference.md) — 12-24: data-art tracking look (Ikeda/TouchDesigner) for radar + many places; PS2 res, cold; method not copy
