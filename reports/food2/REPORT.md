@@ -26,7 +26,7 @@ With the pack open, the state list stands to the left of it. His left arm eats a
 |---|---|
 | Food rules, tests | 26 of 26 |
 | Food, two Plays in one Unity | passed (`reports/food1/food_gate.txt`) |
-| Pack | passed, one step earlier: before the state list's letters could shrink. Not run again |
+| Pack | passed on `539f1209d`, two Plays, 111 checks |
 
 The first run of the food gate failed on 13 lines. Its robot pressed 1 with the test panel open, so the tin never came into his hand. The gate now closes the panel first.
 
