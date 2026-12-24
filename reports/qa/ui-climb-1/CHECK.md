@@ -1,4 +1,23 @@
-# Check: UI-CLIMB-1, the screen while he climbs
+# Check: UI-CLIMB-1, foot and far views redone (third check)
+
+**PASS WITH NOTES.** The pictures show what the page says, and the bad news about the night is said openly.
+
+Checked at `9ad89ba80`: the page, the sheet, pictures 2 to 8, the stills and `ui_climb_2_render.py`. I did not render them again.
+
+1. **The wall stands alone.** Every far picture shows one short piece of cliff with the notch in the middle, and the camera points almost at it. In the game the line runs on past both sides. The page says nobody who does not know the way has looked. It does not say that the wall is only a short piece.
+2. **Pictures 6 and 8 do not say that the notch is not built.** Picture 7 does. The twice as big notch is only Art's shape test. Seen alone, 6 and 8 look like today's kit.
+3. **The night at 25 m is as bad as the page says.** In `foot25_night.jpg` I can find only a faint heap, no steps and no notch. That still is on the sheet only.
+4. **Your pixel numbers differ a little from Art's.** At 120 m the page has 13 and 23, Art has 12 and 23. Your camera stands behind him, so this is no fault. One line saying so would stop the question.
+
+Holds up:
+- By day the claim is on the safe side. The pictures put the cliff foot at the height of the crash. The real cliffs seen from the crash stand 14 to 41 m higher, where the fog is thinner.
+- Notch, white steps and heap lie on one line at 13 m and at 26 m.
+
+**For the Lead:** two questions stay open with the director: marker or none, and whether the hand way gets a light at night.
+
+---
+
+## Older check: UI-CLIMB-1, the screen while he climbs
 
 ## Second check, `50c01d104`
 

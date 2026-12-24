@@ -1,4 +1,20 @@
-# Check: LD-FIRST-8, the first two hours on the 8 km land
+# Check: LD-FIRST-8, corrected after my send-back
+
+**PASS WITH NOTES.** All six findings are answered, and the times to 300 m repeat.
+
+Checked at `53e16f2a2`: the README, seed 1's maps and the script. I worked the times out again on seeds 1 to 3.
+
+1. **The place of the wreck now differs between two pages.** This one says 8 to 10 minutes past the last gate. SYS-WRECK-2 says about 4. One of the two must give way before the director is asked.
+2. **A stop half way does not give a day trip to the body and back.** From about 8 minutes past the gate I get 27, 20 and 24 minutes to 300 m and back. A day is 20. The README only promises a place to sleep out, so it is not wrong. The Lead should know it.
+
+Holds up:
+- From the crash to 300 m: 31, 30 and 28 minutes. From the first gate: 39, 31 and 21.
+- The patrol, the open question about the closed line, and the lake on seed 2 are now in.
+- Fault 2 says that the body was seen at 300 m on seed 3 only.
+
+---
+
+## Older check: LD-FIRST-8, the first two hours on the 8 km land
 
 **SEND BACK.** The walking times near the crash hold. Two lines about the way to the Watcher are wrong, and the question to the director rests on one of them.
 

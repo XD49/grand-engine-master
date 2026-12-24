@@ -1,4 +1,29 @@
-# Check: WATCH-BEAM-1, answers to my notes (third read)
+# Check: WATCH-BEAM-1, WB-11 and the answers to my notes (fourth read)
+
+**PASS WITH NOTES.** The numbers in the message match the files. The branch is not ready to merge: three things are still open, and the message says so.
+
+Checked at `ea8d7330b` on `survival/watch-beam-1`: `facts_prints.txt`, `facts_save.txt`, the end of `gates.txt`, and the stills wb11_day, wb11_night and wb11_load_3s. I did not read the shader change line by line, and I ran no Unity.
+
+1. **Still open: the defaults are not what he approved.** They are all smoothed at 1024. He approved the unsmoothed light at 2048.
+2. **Still open: the gates and the 130 tests were not run on this code.** It changes `SnowPrints.cs`, `PrintSheets.cs` and the shader, so the older green runs do not cover it.
+3. **Still open: Swarm on the old code.** `gates.txt` ends with "OLD swarm: not run".
+4. **After a load, far tracks stand up as grey slabs** for up to about 5 seconds. `wb11_load_3s.jpg` shows them clearly. It is equally long with the join off, so the join is not the cause. Nobody has it as a job yet.
+5. **28 to 69 of 90,601 points differ after the load, by up to 13 cm, unexplained.** It is small, but it is the saved snow. The pressed and hidden points all come back.
+
+Closed: my notes 2, 3, 5 and 6 of the third read.
+- The approved look drawn twice at night: at most 1 step of 255 outside the text rows.
+- His brightness is in the log: average 169 approved and 158 today by day, 117 and 99 at night.
+
+Holds up:
+- Footprints alone at 2048 keep his body: 22 of 23,214 pixels are more than 6 steps off by day, 13 of 26,478 at night. Today it is 7,133 and 7,991.
+- In the stills his body looks the same as approved, and the ragged shapes in the prints are gone.
+- The cost is right as written: 1.45 against 1.32 ms at night alone, 1.56 against 1.42 with 80 machines.
+
+**For the Lead:** the director's question now has a third answer: as approved, all smoothed, or footprints alone at 2048. `wb11_day.jpg` and `wb11_night.jpg` show them side by side.
+
+---
+
+## Older check: WATCH-BEAM-1, answers to my notes (third read)
 
 **PASS WITH NOTES.** The raid numbers match the log. One thing must not slip through: the branch turns on a look the director has not approved.
 

@@ -1,0 +1,19 @@
+# Check: SYS-PRICE-1, the bench's first prices
+
+**PASS WITH NOTES.** The prices and what is in the game are right. One amount in the first-day table is wrong for the careful player.
+
+Checked at `8a69c09b3`: the page, the sheet, and the code at `1e017d397`. No sums script comes with it.
+
+1. **Cloth on the first evening is 2 for the careful player, not 1.** SYS-WRECK-1 line 71 gives one cloth in the hold, and line 74 gives one from the pilot. The careful player gets both. Only the greedy one ends with 1. The total of 4 is right.
+2. **Too much weight on "nothing to spare".** The 6 reeds, 8 metal and 40 sticks come from your own first-day plan (said in line 75). So line 64 asks the Level Designer to hold numbers that nobody has measured on the land.
+3. **The pickaxe's price is in the table before the pickaxe is approved.** The page says so in line 22 and in section 6. The sheet says "Not decided yet". No coder should build line 68's pickaxe recipe before his yes, and line 68 does not say that.
+
+**Your question, the sledge price: "not found as decided" is right for the numbers.**
+- I found no decision for 4 logs and 6 reeds, in `DECISIONS.md` or in the memory notes.
+- The material is on record, though. The ladder agreed on 16 December says logs from a big tree, carried in the arms, lead to the sledge (`crafting-mechanic-12-16`). "The sledge may need two ingredients" is his too. Your price fits both.
+
+Holds up, in the code:
+- Sledge 4 logs and 6 reeds, bench 12 sticks, axe 1 stick and 1 stone.
+- 3 cloth for clothes of +6 today, no coat needed.
+- 45 rounds in a magazine, 6 spare at most, bench reach 4.5 m for logs only.
+- The magazine for 1 powder and 1 metal is on record (`wreck-finds-decisions`), and so are coat +3 and bench +6.
