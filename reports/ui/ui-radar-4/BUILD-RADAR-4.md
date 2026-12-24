@@ -6,12 +6,13 @@ UI Designer, 25 Dec 2026. For the coder. The director locked it: "Yes, build fro
 ![To build, day](9_to_build_day.png)
 
 ## Gaps first
-- **Nothing here was tried in Unity.** Code facts are read from `origin/survival/hud-sleeper-1`, not played. Nobody has seen the map move.
+- **Nothing here was tried in Unity.** Code facts are read from `origin/survival/sleeper-1`, not played. Nobody has seen the map move.
 - **The map hides the world.** The three fairness rules below are part of the job, not extras.
 - **Nothing tells his fire from another fire.** One idea is at the end. Do not build it before it is approved.
-- **My old numbers for his fire were wrong.** See "The fire". The fire is now a little larger than in the picture he approved.
+- **On a windy night a fire in the open is not on the map.** It burns, but warms nobody. The director has not seen this case. See "The fire".
+- **My numbers for his fire were wrong twice.** They now follow the camp's wind rule. In shelter the fire is a little larger than in the picture he approved.
 - **The game does not remember three things the map needs:** where he has walked, which sleepers he has found, and which radar he has. They must be added and saved.
-- **The height lines are drawn everywhere in the pictures.** The older rule stands: ground he has not walked stays dark. So at the start he sees fewer lines than here.
+- **The height lines are drawn everywhere in the pictures,** as if he had walked all of it. The older rule stands: ground he has not walked stays dark. So at the start he sees fewer lines than here.
 - Lines marked **(mine)** are gaps I filled. The director did not see them.
 
 ## Opening and closing
@@ -32,9 +33,13 @@ UI Designer, 25 Dec 2026. For the coder. The director locked it: "Yes, build fro
 3. **A hit knocks it out of his hands.**
 
 For the code:
-- Set the walker's `Move` to zero. **Do not switch `WalkerInput` off:** its `OnDisable` frees the mouse.
-- A hit is `LoopGun.Hp` going down. Cold also takes health. Cold must not knock the map away.
-- M alone is free in play. Alt + M is taken by a test key.
+- **To hold him still, do as `LoopHaul` does** when he drags a log (`Loop/LoopHaul.cs:144`): switch `WalkerInput` off, and lock the mouse again in the same frame, because its `OnDisable` frees it. Set `Move` to zero and `Sprint` off once. That also stops the view, and Esc then only drops the map.
+- Setting `Move` to zero alone does nothing. `WalkerInput.Update` writes it again every frame.
+- `LoopHaul` switches the same thing. If he opens the map while he drags, the two must not switch each other back on.
+- **A hit = `SwarmLife.Bites` goes up, or `PlayerHits` of any `SwarmBreaker` goes up.** Do not watch health: a bite and the cold take the same `ColdBody.Health`. Cold must not knock the map away.
+- His own blast knocks it away too **(mine)**. That one is in `LoopGun.Hp`.
+- A new kind of enemy needs the same count, or its hits leave the map up.
+- M is free in play. The F3 test mode and Alt + M in the tests use it.
 - Hide the rest of the HUD while the map is up. Only the two bars at the bottom left stay, where they are.
 - The knock sound does not exist yet. That is for Sound.
 
@@ -111,25 +116,32 @@ At night the glass is drawn at 88%.
 
 ![True size](6_his_fire_true_size.png)
 
-I said that his fire warms 2.7 m at night, and drew it 5.8 m. Both came from an older fire rule. The crash world uses a newer one: the warm ground ends where the fire's light ends. By that rule, for the 12 kW fire in my pictures:
+Numbers for the 12 kW fire in my pictures, clothes on, flat ground:
 
 | | Really warms, and is drawn | The approved picture |
 |---|---|---|
-| Night, wind 6 m/s, partly sheltered | about 9 m across | 5.8 m |
-| The same, no shelter | 7.7 m | |
-| Day | 9.9 m | |
-| On the 160 m radar at night | about 9 m: 4 to 5 dots | 11.6 m |
+| Day | 9.9 m across | 9.9 m |
+| Night, wind 6 m/s, in good shelter | about 8 to 9 m | 5.8 m |
+| **Night, wind 6 m/s, in the open** | **Nothing.** Beside the fire he feels -12 | 5.8 m |
+| On the 160 m radar, night, in good shelter | 4 dots across | 11.6 m |
 
-So it no longer needs a smallest size. He finds it because it is big enough by itself.
+- **"Good shelter" is 89% at the fire.** That is the value of the crash hull. All night pictures here use it.
+- **In the open even the 40 kW wreck has no amber** in that wind.
+- My 2.7 m came from an older fire rule. My first version of this page said 7.7 m in the open. That left out the camp's wind rule (`Camp/WindShelter.cs`).
 
-**A fire that burns but does not warm him has no amber.** Out in the worst wind that is a fire of 1 or 3 kW. The map then tells the truth: go and feed it.
+![Windy night, the same fires in shelter and in the open](10_windy_night_open_fire.png)
+
+**What it means for him:** the map tells the truth. No amber = no help there. The fire needs a wall, not more wood. The amber at the rim is other fires, in shelter.
+
+**The risk:** he sees his fire burn and does not find it on the map. That can look like a fault. My pick is to keep it so: he learns that wind kills a fire's warmth, and the number in the ring says the same. To draw a fire that does not warm would change heat 1, so that is for the director.
 
 For the code:
 - For each fire in the wood fire's `Groups`, not `Held`, look only at dots inside `WarmEdgeM(g)`. That is about 60 to 130 dots a fire on the early radar.
 - For such a dot: `SnowRig.ReadingAt(ground).FeltC + SnowRig.ClothesC`, minus his wet part, as `SnowRig.Read` does. Over 0 = amber. It is the same number as in the ring on the HUD.
 - Colour: 0 degrees is the first amber, 22 and more is the last.
 - Work out a dot only when the arm passes it. `ReadingAt` sends rays for the wind, so all dots in one frame would be slow.
-- **Watch out:** asking for the heat somewhere else also changes `WoodFireRig.WindKeepNow`. The test pages read it.
+- `ReadingAt` already goes through the camp's wind rule. Do not work the wind out again.
+- **Watch out:** asking for the heat somewhere else also changes `WindKeepNow` and `WindShelter.KeepNow`. The tests read them.
 - **Check:** fires far from him are put to sleep with their ground, and are then not in `Groups`. The rim and the late radar need them.
 
 ## Idea, not approved: which fire is his?
@@ -138,6 +150,7 @@ For the code:
 
 **A faint line of dots runs from him to his own fire.** No icon. It uses the dots of the radar itself, every second one, in his own ice blue.
 
+- **It helps most on a windy night in the open,** when his fire has no amber.
 - **It costs little:** 6 or 7 dots here. It is brighter than the glass and weaker than every mark.
 - **It also points home** when the fire is out or too weak to show amber. It then ends in the dark.
 - **His fire** = the one he last lit or put wood on. The game does not remember that yet.
@@ -153,16 +166,17 @@ My pick: build the map without it, let him play, and add it only if he walks to 
 
 ## What a check must show
 1. M up and down in 0.25 s. W held while it drops: he walks right after.
-2. A bite with the map up: it is gone in the same frame. Cold damage: it stays.
+2. A bite with the map up: it is gone in the same frame. A charger's hit: the same. Cold damage: it stays.
 3. The sound level with the map up is the same as without.
 4. Walk to the edge of the amber by day and by night. The number in the ring crosses 0 there, within one dot (1.1 m).
+   By night in the open, wind 6 m/s: no amber, and the number stays under 0 beside the fire.
 5. A machine never gets white, and no fault moves it.
 6. A raid with 40 machines, and a blizzard. I have drawn neither.
 
 ## Real or mine
-- **The game's rule, worked out by me and not by the game:** how wide the fires warm. Flat ground, clothes on (+6), Systems' air and wind.
+- **The game's rule, worked out by me and not by the game:** how wide the fires warm. Flat ground, clothes on (+6), Systems' air and wind, and the camp's wind rule as it is set in the code.
 - **Mine:** all places, the fires' size (12 and 40 kW), and which ground is sheltered.
 - **Art's:** the ring and the plate.
-- Contrast on the finished pictures, day / night: he 14.8 / 11.9, his home 12.8 / 14.8, the sleeper 10.5 / 8.4, the weakest machine 6.6 / 6.2. The line in the idea: 6.9 / 5.6.
+- Contrast on the finished pictures, day / night: he 14.8 / 11.9, his home 12.8 / 12.5, the sleeper 10.5 / 8.4, the weakest machine 6.6 / 6.2. The line in the idea: 6.9 / 5.6.
 
 Pictures by `tools/ui-mockups/ui_radar_5.py`.

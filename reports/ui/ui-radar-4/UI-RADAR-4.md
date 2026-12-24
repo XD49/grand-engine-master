@@ -6,7 +6,7 @@
 
 > **Locked by the director, 25 Dec: "Yes, build from this".** Circle G, heat 1, upgrades by range. To build it: [BUILD-RADAR-4](BUILD-RADAR-4.md).
 >
-> **Corrected after that:** his fire at night. The 2.7 m below came from an old fire rule. By the rule the crash world uses, it warms about 9 m. The build page draws it at its true size. The pictures here are the ones he approved.
+> **Corrected after that:** his fire at night. The 2.7 m below came from an old fire rule. By the rule the crash world uses, it warms 8 to 9 m in good shelter, and nothing in the open wind. The build page draws it so. The pictures here are the ones he approved.
 
 ## Weak points first
 

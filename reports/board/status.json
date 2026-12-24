@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "BUILD-RADAR-4 at the Checker. Queue empty",
+      "doing": "BUILD-RADAR-4 v2 at the Checker. Queue empty",
       "waiting": "Checker, BUILD-RADAR-4 (the full map build page)",
       "blocked": ""
     }
