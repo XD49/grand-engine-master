@@ -1,0 +1,12 @@
+   ok   the world, its HUD and its area weather are there
+   the game's own day, nothing set: the shown wind 1.20 to 1.20 m/s in 60 s; blocks 1 at the start, 1 at the end, changed 0 times, lit 60 s
+   the game's own dusk (dusk, Clear), the clock set by hand: the shown wind 0.50 to 0.51 m/s in 60 s; blocks 0 at the start, 0 at the end, changed 0 times, lit 0 s
+   ok   day 1.20 m/s: 1 block; clear dusk 0.50 m/s: 0
+   the weather table's Calm (the area's weather off): 1.00 m/s, blocks 1
+   SET BY HAND wind 0.5 +- 0.3 m/s: the shown wind 0.29 to 0.71 m/s in 60 s; blocks 0 at the start, 0 at the end, changed 0 times, lit 0 s
+   SET BY HAND wind 0.7 +- 0.2 m/s: the shown wind 0.54 to 0.82 m/s in 60 s; blocks 0 at the start, 1 at the end, changed 3 times, lit 52 s, shortest stay 7.7 s
+   SET BY HAND wind 0.7 +- 0.5 m/s: the shown wind 0.30 to 1.03 m/s in 60 s; blocks 0 at the start, 1 at the end, changed 5 times, lit 28 s, shortest stay 4.4 s
+   SET BY HAND wind 1.0 +- 0.5 m/s: the shown wind 0.67 to 1.21 m/s in 60 s; blocks 1 at the start, 1 at the end, changed 0 times, lit 60 s
+   SET BY HAND wind 1.0 +- 1.0 m/s: the shown wind 0.42 to 1.57 m/s in 60 s; blocks 1 at the start, 0 at the end, changed 1 times, lit 56 s
+   ok   errors logged: 0
+GATE PASSED

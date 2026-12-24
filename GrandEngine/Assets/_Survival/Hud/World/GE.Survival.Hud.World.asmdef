@@ -1,0 +1,30 @@
+{
+    "name": "GE.Survival.Hud.World",
+    "rootNamespace": "GE.Survival.Hud",
+    "references": [
+        "GE.Survival.Hud",
+        "GE.Survival.Core",
+        "GE.Survival.Move",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene",
+        "GE.Survival.Snow",
+        "GE.Survival.Terrain",
+        "GE.Survival.Items",
+        "GE.Survival.One",
+        "GE.Survival.Loop",
+        "GE.Survival.CrashWatch",
+        "GE.Survival.Inventory",
+        "GE.Survival.Inventory.View",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

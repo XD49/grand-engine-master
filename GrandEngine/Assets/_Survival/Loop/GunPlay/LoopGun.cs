@@ -1111,6 +1111,9 @@ namespace GE.Survival.Loop.GunPlay
         }
 
         // ---------------- the HUD: the lines, the crosshair, the hurt edge, the panel ----------------
+        // HUD-1 step 2: for the one HUD
+        public string LineNow => Time.time - lineT < 2.5f ? LastLine : "";
+        public float ReloadShare => Reloading ? Mathf.Clamp01((Time.time - reloadT) / Mathf.Max(0.01f, Cur.ReloadS)) : -1f;
         GUIStyle line, big, btn, small, tiny, count;
         // GUN-4: the magazine count, big, bottom right: white, orange for the last rounds, red EMPTY; reloading = a bar filling
         void RifleCounter(float w, float h)
@@ -1139,7 +1142,8 @@ namespace GE.Survival.Loop.GunPlay
             float fk = Mathf.Clamp01(1f - (Time.time - shakeT) / 0.18f) * shakeK; // own blast: a hot flash over the whole view first
             if (fk > 0f) { var c1 = GUI.color; GUI.color = new Color(1f, 0.55f, 0.25f, 0.3f * fk); GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.whiteTexture); GUI.color = c1; }
             if (hk > 0f) { var c0 = GUI.color; GUI.color = new Color(0.8f, 0.05f, 0.02f, 0.35f * hk); float e = 60f; GUI.DrawTexture(new Rect(0, 0, w, e), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, h - e, w, e), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, 0, e, h), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(w - e, 0, e, h), Texture2D.whiteTexture); GUI.color = c0; }
-            if (FrameNow != GunFrame.Axe)
+            bool old = !GE.Survival.Core.OldHud.Off;
+            if (old && FrameNow != GunFrame.Axe)
             {
                 float g = Mathf.Lerp(9f, 5f, aimK), L = 6f; var c = GUI.color; GUI.color = new Color(1f, 1f, 1f, 0.85f);
                 GUI.DrawTexture(new Rect(w * 0.5f - g - L, h * 0.5f - 1f, L, 2f), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(w * 0.5f + g, h * 0.5f - 1f, L, 2f), Texture2D.whiteTexture);
@@ -1148,10 +1152,10 @@ namespace GE.Survival.Loop.GunPlay
             }
             string ammo = FrameNow == GunFrame.Axe ? "axe" : Reloading ? $"{CurRow.Name} reloading" : FrameNow == GunFrame.Pistol ? $"pistol {Cur.Mag}/{Cur.MagSize}" : FrameNow == GunFrame.Rifle ? $"rifle {Cur.Mag}/{Cur.MagSize}" : $"launcher {Cur.Mag}/1";
             string carried = !ammoOn ? "endless" : FrameNow == GunFrame.Pistol ? $"{Mags} mags" : FrameNow == GunFrame.Launcher ? $"{Shells} shells" : FrameNow == GunFrame.Rifle ? $"{RifleMags} mags ({RifleRounds} rounds)" : "";
-            if (FrameNow == GunFrame.Rifle) RifleCounter(w, h);
-            GUI.Label(new Rect(0f, h - 92f, w, 26f), $"{ammo}   {carried}   {EffectLine()}   hp {Hp:0}", line);
-            GUI.Label(new Rect(0f, h - 66f, w, 24f), $"{(RifleOnly ? "the rifle only (first raid)" : "1 pistol  2 launcher  3 axe  4 rifle   K mods")}   R reload   Alt+M ammo {(ammoOn ? "ON" : "OFF")}   Alt+R rush {(rushOn ? "ON" : "OFF")}", line);
-            if (Time.time - lineT < 2.5f) GUI.Label(new Rect(0f, h * 0.5f + 40f, w, 28f), LastLine, big);
+            if (old && FrameNow == GunFrame.Rifle) RifleCounter(w, h);
+            if (old || GE.Survival.Core.OldHud.Help) GUI.Label(new Rect(0f, h - (old ? 92f : 150f), w, 26f), $"{ammo}   {carried}   {EffectLine()}   hp {Hp:0}", line);
+            if (old || GE.Survival.Core.OldHud.Help) GUI.Label(new Rect(0f, h - (old ? 66f : 174f), w, 24f), $"{(RifleOnly ? "the rifle only (first raid)" : "1 pistol  2 launcher  3 axe  4 rifle   K mods")}   R reload   Alt+M ammo {(ammoOn ? "ON" : "OFF")}   Alt+R rush {(rushOn ? "ON" : "OFF")}", line);
+            if (old && Time.time - lineT < 2.5f) GUI.Label(new Rect(0f, h * 0.5f + 40f, w, 28f), LastLine, big);
             if (!PanelOpen) return;
             float pw = 820f, ph = FrameNow == GunFrame.Rifle ? 750f : 650f, x = (w - pw) * 0.5f, y = h * 0.06f;
             GUI.Box(new Rect(x, y, pw, ph), ""); GUI.Box(new Rect(x, y, pw, ph), "");
