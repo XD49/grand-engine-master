@@ -1,4 +1,26 @@
-# Check: VEH-2, engine heat, engine sounds, modules at home
+# Check: VEH-2, second check: engine heat, sounds, modules
+
+**PASS WITH NOTES.** All my old notes are in. The new sound failure is shown openly, but its cause is not known.
+
+Checked: branch `coder4/veh-1` at `7961663e6`, code `98421ce5d`: three pages, the four logs, six stills and the code change. I ran nothing and listened to nothing.
+
+1. **The sound gate failed once and passed once on the same code.** Page 2 says it, and the red log is kept.
+   - In the red run the truck stood at 22% of its top speed after 9 seconds of full gas. In every other Play it was at 94%.
+   - The three long frames are a guess, not a proof. So "passed" means the second try.
+2. **The swarm gate is still red.** The page says so and shows that it was red before this work. The corrected test `3e588dec8` was not run on this branch.
+3. **The new build line covers the clock and the machine counter in stills 1 to 4.** The line of the still and the game's own text lie on top of each other at the top right.
+
+**Holds up:**
+- The page now shows how many machines come: 24 of 24 to a hot engine at 25 m, 4 of 24 to a fire at 11 m. The heat log says the same.
+- 40 and 60 m are marked as not decided.
+- The slot buttons are locked away from home, in the code and in the test.
+- The crawler's uphill pitch is now measured on the slope: 0.96 against 1.12 on the flat.
+
+**Not proved:** how it sounds. Nobody has listened.
+
+---
+
+## Older check: VEH-2, engine heat, engine sounds, modules at home
 
 **PASS WITH NOTES.** All three decided rules are built and pass in two Plays. Some gaps are not on the pages.
 

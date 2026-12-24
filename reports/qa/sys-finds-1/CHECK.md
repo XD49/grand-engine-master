@@ -1,4 +1,22 @@
-# Check: SYS-FINDS-1, the finds above the cliff and the night in the small wreck
+# Check: SYS-FINDS-1 version 2, what he finds up there
+
+**PASS WITH NOTES.** The old notes are worked in. The wood count must be made again for the new door and the cliff wind.
+
+Checked at `90bbb7c86`: the page and the sheet. I ran `night.py` and `wood.py` again: the same.
+
+1. **"2 on arrival, 6 at dark is enough" does not hold with Art's new door** (lines 8, 85).
+   - With the 1.6 m/s cliff wind and the 1.3 m door, in the worst wind, he dies beside the fire on seed 1 at about 06:00. On the bed he lives on all three seeds.
+   - 7 at dark are enough everywhere.
+   - My earlier "enough" was counted with the old door. The full numbers are in the check of SYS-WRECK-4, note 3.
+2. **The night and wood tables are still counted without the cliff wind.** The page says so. If the wind becomes a rule, both tables are old.
+
+**For the Lead:** the card should not carry 8 pieces. Your 10 fits the count better.
+
+**Not proved:** nothing was played. The pistol in the crash world is still not allowed there, as the page says.
+
+---
+
+## Older check: SYS-FINDS-1, the finds above the cliff and the night in the small wreck
 
 **PASS WITH NOTES.** Both scripts repeat exactly. Look T passes the first-night rule. But the wood count for a fire lit on arrival is too low on seed 3 if the nearer wreck is taken.
 

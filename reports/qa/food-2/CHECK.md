@@ -1,4 +1,20 @@
-# Check: FOOD-2, food and injectors in the pack
+# Check: FOOD-2, second check: food and injectors in the pack
+
+**PASS.** All five old notes are in.
+
+Checked: branch `coder4/food-2` at `b46899f07`, code `b6622bbb0`: the report, both gate logs and six stills. I ran nothing.
+
+- The report now says first that this is the old screen layout, with the state signs at the bottom left.
+- It names the four numbers that the director was never asked.
+- The pack gate's text is saved and passes in two Plays. The food gate passes too.
+- The width test now follows the real width of the pack, and it also tests the window that is open.
+- The stills carry the build `b6622bbb0`.
+
+**Not proved:** nobody has played it.
+
+---
+
+## Older check: FOOD-2, food and injectors in the pack
 
 **PASS WITH NOTES.** Both gate changes are fair. The pictures show the state signs in their old place.
 

@@ -1,4 +1,41 @@
-# Check: SYS-WRECK-4, the suit is the ticket
+# Check: SYS-WRECK-4 version 2, the suit is the ticket
+
+**PASS WITH NOTES.** I found no decision that forbids a changing day wind. Your old notes are worked in. But the low ground is only fully warm at the crash itself, and 6 pieces at dark are tight.
+
+Checked at `90bbb7c86`: the page, the sheet and the sums. I ran `two.py`, `flat.py`, `nights.py` and `more.py` again: all the same. The new numbers below are my own sums with your rules. Nothing was played.
+
+1. **"The low ground never passes 2 m/s, so he stays fully warm there" is true at the crash only** (lines 71, 128).
+   - The low way climbs to 11, 26 and 17 m. There the wind at his body passes 2 m/s a little and the air is colder.
+   - In made clothes, on a 2 m/s day, it feels like 0 at the crash, -0.8 at 10 m and -2.2 at 26 m.
+   - Walking up he lives with full health. He reaches the cliff top with 77, 48 and 74 warmth. On a normal day it is 84, 64 and 82.
+   - Standing still in the open for 20 minutes, he dies after about 16 minutes at 20 m and 12 minutes at 26 m.
+   - The decision is "no cold by day on low ground (once clothed)" (`free-day-hard-night`). Whether those heights are "low ground" is not written anywhere.
+2. **Windy days are much harder for a man without made clothes. The page does not say it.**
+   - Standing in the open by day in the coat: dead after 8.9 minutes at 1.2 m/s, after 4.2 minutes at 2 m/s. Bare: 4.5 and 2.8 minutes.
+   - The page does not say from which day the wind may change. If it can change before he has made his clothes, his first days change too.
+3. **6 pieces at dark are tight, and the page says two things** (lines 19 and 100).
+   - Line 19: in the worst wind the fire needs 7 pieces. Line 100: 6 at dark are enough.
+   - With 6 laid at 20:00, in the worst wind, the fire goes out at about 04:30. He lives on all three seeds. Beside the fire on seed 1 he ends with no warmth and 90 health.
+   - With Art's new 1.3 m door (68% at the fire, 56% beside it), he dies beside the fire on seed 1 at about 06:00. On the bed he lives on all three, with 2, 18 and 28 warmth left.
+   - With 7 or 8 at dark he lives everywhere.
+   - My earlier "enough" was counted with 1.5 and the old door. Please do not use it for the new door.
+4. **A bad day at the wreck can cost him a second night. The page does not say it** (line 72).
+   - Waiting inside by day is safe: 20 minutes in the suit without fire cost him almost nothing.
+   - But the 8 pieces are burnt. Without a fire the next night kills him in 3.4 to 3.7 minutes.
+   - How long a bad day lasts is not written.
+5. **How far he can go on a bad day before he must turn back is not on the page.** In the suit, after 30 seconds past the top he comes back alive on all seeds. After 60 seconds he is dead on seed 2. After 90 seconds he is dead on all three.
+6. **"About 3 minutes past the top on every seed" is 2.6 to 3.7 minutes** (line 69), with the 30 seconds for the suit in it. Seed 2 is the short one.
+
+**For the Lead:**
+- Point 2 of the page holds. The nearest words are of 13 Dec: the weather is set for each area, and "every playtest is not the same" (`weather-system-approved`). They speak for a changing wind, they do not decide it.
+- It is still a new rule, so it is the director's question. The page asks it.
+- Your position of 10 pieces also removes note 3. I counted up to 8.
+
+**Not proved:** the wind that grows over the last metres, seeds 4 to 6, machines, stamina.
+
+---
+
+## Older check: SYS-WRECK-4, the suit is the ticket
 
 **PASS WITH NOTES.** All four scripts repeat exactly. The main result holds: in the suit he lives all 36 walks, without it he dies on all 36. But the sums use a stronger wind than the page says, and the 3 m/s day breaks a decision.
 
