@@ -1,3 +1,15 @@
+# Check: LD-SLEEPER-1, version 3.1, corrected on 24 Dec
+
+**My pass below no longer stands for the places of seeds 1 to 3.** I repeated the count on the same 9.8 m cells, so I missed the same faults.
+
+1. **The land is not in the game.** The list was counted on the new 8 km land. The crash world runs the old one. The page now says so on top.
+2. **Seven of the nine places of seeds 1 to 3 fail the game's check on 1 m ground**, by water or by banks. The check can move five of them clear. Seed 1 places 2 and 3 stay beside water.
+3. **The list must be made again on 1 m ground** when the 8 km land goes in. The page says so.
+
+For the first play use LD-RAID-GROUND-1. See `reports/qa/ld-raid-ground-1/CHECK.md`.
+
+---
+
 # Check: LD-SLEEPER-1, version 3.1, the fixes
 
 **PASS WITH NOTES.** All four of my notes are answered, and the numbers repeat.
