@@ -39,3 +39,10 @@
 ## Files
 
 `ArtSource/Props/CrashMast/v05/fbx/`: the four near files (1,414 triangles short cloth, 1,490 big cloth, plus 96 of snow), each with `_Far` (612 and 584). `mast5.py` builds, `render_mast5.py` draws and counts.
+
+## Added after the Checker's read (24 December)
+
+- **The big cloth in the 3 m file is tight too.** `TX_R3` clears 2.0 m on a rise of 3 m, 1.1 m at 4.5 m and only 0.2 m at 6 m. The 1.1 m in con 2 is for `TX_R6`.
+- **The short cloth clears 1.9 m or more in every row.**
+- **The far swap was counted on level ground,** not on the slope.
+- **The sheet does not show** the big cloth on a slope, or the 3 m files.

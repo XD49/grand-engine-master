@@ -74,3 +74,7 @@ All three are models we already have from the crash. What they hold is for Syste
 
 - **Snow on the fire:** the wind rule ignores roofs, but the fire has a roof rule: no snow lands on a fire under a roof (`WoodFire.cs`, lines 232 and 373). The Coder must enter the wreck's roof as a box, or snow will fall on the fire inside.
 - **"Stops 92 %" is the game's shelter number.** The game counts 85 % of it, so he feels 78 % less wind.
+
+- **The far version was counted with the door shut by snow.** ART-WRECK-S3 counts it with the door dug free too.
+- **`slope.jpg`, "The wider door, dug free"** stands on level ground.
+- **`doors.jpg`, the 1.0 m picture** is this build with a narrow door, not the first build of the table.

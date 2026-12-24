@@ -49,3 +49,10 @@ This tests walking from the front, on a 0.5 m grid. It does not test jumping, or
 ## Files
 
 `ArtSource/Props/CliffKit/v16_enddrift/`: `fbx/Cliff_End_Drift_S_L`, `S_R`, `W_L`, `W_R`, each with solid shapes (`COL_`, the same triangles). `drift16.py` builds, `walk16.py` tests walking, `mock16.py` draws it in the Level Designer's mock-up.
+
+## Added after the Checker's read (24 December)
+
+- **With his hands he gets to the top of all four ends.** My table is for walking only. The game lets him use his hands up to 50 degrees today, and the director decided 60. The plain bank has the same hole, so the drift did not cause it.
+- **Near the limit the drift helps him.** At 46 degrees he gets higher than on the plain bank at three of the four ends, for example 17.3 m instead of 10.4 m at East left.
+- **A cost I did not list:** the solid shapes are the full models, 6,196 and 8,568 triangles.
+- Nothing changes in the shape until the Lead or the director decides whether the wall ends must stop his hands.
