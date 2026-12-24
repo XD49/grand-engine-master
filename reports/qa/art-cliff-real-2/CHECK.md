@@ -1,4 +1,20 @@
-# Check: ART-CLIFF-REAL-2, the rock on a real valley side
+# Check: ART-CLIFF-REAL-2, second read
+
+**PASS.** All six notes are answered at `e9f1f5a72`.
+
+- The first line says that this land is not in the game yet.
+- The helped ledges at the finds are named, and that the game needs the same rule.
+- The sheet's climb label now says ON PAPER.
+- The 1.2 m of free height is on the page, and which places lie in the main band.
+- The far versions have a table. None is under the limit of 3. I did not measure them again.
+
+**Still for the Lead:** may the rule put a ledge-rich rock at each find?
+
+---
+
+## Older check
+
+### Check: ART-CLIFF-REAL-2, the rock on a real valley side
 
 **PASS WITH NOTES.** Every number I could run again came out the same. Two things about the page must be said more openly.
 
