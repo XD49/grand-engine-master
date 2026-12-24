@@ -13,7 +13,7 @@ The director, 24 Dec: "Yes, ammo box at the sleeper". Nothing was run in Unity.
 4. **The box does not help slow hands.** If he needs 1 s to aim at the next machine, one hit in four holds only 80%.
 5. **The patrol is not counted.** It killed two of the ten bots before they reached the fight. The box only helps if he gets to it.
 6. **Walls are not counted.** The approved road allows them. The build menu of Coder 4 (`coder4/walls-cw-1`, not on by default) can already make this same box in the crash world: 2 sticks, and it comes full. This was read in the code, not tried. So the player could make more boxes.
-7. **He must fill up twice:** once before he lights the fire, once before he runs. If he forgets the second time, he runs with about 85 rounds.
+7. **In today's build he must fill up twice:** once before he lights the fire, once before he runs. That build still stops at 6 spare. If he forgets the second time, he runs with about 85 rounds. When the cap is out of the game, one fill of all ten is enough.
 8. **How often a person hits is a guess.** The bot's kills fit about 15% to 33%.
 
 ## The box, read from the code at `first-raid-fun-12-20`
@@ -26,7 +26,7 @@ The director, 24 Dec: "Yes, ammo box at the sleeper". Nothing was run in Unity.
 | When it is empty | it stays empty | `BoxesTick` |
 
 - **It fills only his spare magazines.** He still reloads by hand, 2 s each.
-- **The cap on spare magazines is gone** (the director, 25 Dec). Magazines are a pack item that stacks, 5 in a slot as a stand-in. He carries as many as he has room for. My count below was made with 6 spare. More can only help him, so the fight results are a lower limit.
+- **The cap on spare magazines goes away** (decided by the director on 25 Dec, not built yet: `spareMagsMax` is still 6 in the build he played). Magazines are a pack item that stacks, 5 in a slot as a stand-in. He carries as many as he has room for in his ten slots. My count below was made with 6 spare. More can only help him, so the fight results are a lower limit.
 - **In that raid he placed the box himself.** So the code gives no fixed place for it at a sleeper.
 
 ## Does he hold until the ice is off?
@@ -48,8 +48,9 @@ The director, 24 Dec: "Yes, ammo box at the sleeper". Nothing was run in Unity.
 
 ## What he has left for the run
 
-At one hit in four, 128 rounds and the box: 348 are left. With no cap he can carry all of them. Without the box he had none.
-**With no cap he need not come back to the box.** He can take all ten magazines before he lights the fire: 4 s, and 3 slots with the 2 he brought. The price is pack space. If he leaves some, he must stand by the box once more before he goes.
+At one hit in four, 128 rounds and the box: 348 are left. Without the cap he can carry all of them. With today's cap of 6 it is 315. Without the box he had none.
+**Until the cap is out of the game, he must stand by the box once more before he goes.** Six magazines take about 2.4 s.
+**After that he need not come back.** He can take all ten magazines before he lights the fire: 4 s, and 3 slots with the 2 he brought. The price is pack space. If he leaves some, he must stand by the box once more before he goes.
 
 ## One thing Coder 3 needs: where the box stands
 
