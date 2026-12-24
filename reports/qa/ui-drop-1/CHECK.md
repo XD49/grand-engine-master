@@ -1,3 +1,19 @@
+# Check: UI-DROP-1 version 4, the four drop colours
+
+**PASS.** I found no fault.
+
+Checked at `4580bb594`, 25 Dec 2026. I opened pictures 0, 1, 4 and 7. I did not measure the colours again.
+
+Holds up:
+- Normal white, rare blue, special yellow-gold and unique orange-red match his words (`board-answers-12-24-night`).
+- The table of which direction leads in fog matches the page's text.
+- The pictures say they are mock-ups, and the forced ones say so.
+- The page itself names the weak spots: white is weak by day, white is also the Watcher's light, and orange-red is near the danger red and the heat amber.
+
+For the Lead: two meanings now share a colour, blue (the sleeper and rare drops) and amber (the load light and gold drops). Which one changes is still not decided.
+
+## Older check
+
 # Check: UI-DROP-1 version 3, how dropped loot looks on the ground
 
 **PASS WITH NOTES.** All seven of my earlier findings are repaired. Two small notes remain; neither stops the card.
