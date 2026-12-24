@@ -28,6 +28,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool Cw32 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw32") >= 0;
         static bool Make32 => ArgF(System.Environment.GetCommandLineArgs(), "-cwClothes", 1f) > 0.5f;
         static readonly Vector2[] dry32 = { new Vector2(8, -130), new Vector2(-14, 43), new Vector2(-14, 61), new Vector2(2, 98), new Vector2(17, 124), new Vector2(59, 167), new Vector2(64, 189), new Vector2(28, 230) };
+        static bool Fell32Asked => ArgF(System.Environment.GetCommandLineArgs(), "-cwFell", 0f) > 0.5f; // 1 = the gate takes the lying tree away: the far, standing tree
         static bool Walk32 => ArgF(System.Environment.GetCommandLineArgs(), "-cwWalk", 0f) > 0.5f;
         // what the player sees, from his own camera, nothing moved (the HUD lines too: a real screen shot)
         static void See32(string name) { ScreenCapture.CaptureScreenshot(outDir + $"seed{seed}_{name}.png"); Say($"  still {name}: said '{W.LastSay}'; asks {Ask32()}"); }
@@ -36,6 +37,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         static void End32(string how, string detail, string arrival)
         {
+            if (how == "DEAD") { fails22++; Say("  FAIL he died before the end: " + detail); } // a death is a red run, whatever passed before it
             GateInput.Mouse(false); foreach (var k in new[] { Key.W, Key.LeftShift, Key.F, Key.R }) GateInput.Hold(k, false);
             int run = (int)ArgF(System.Environment.GetCommandLineArgs(), "-cwRun", 0f);
             Say($"  batch stand-in use: {InputPump32.Chops} frames of the axe, {InputPump32.Shots} frames of the rifle trigger by the left mouse");
@@ -200,6 +202,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (coat != null) { yield return Search32(coat, "the coat"); Check22(FrozenDead.CoatC > 0f, $"1: hold F on the crewman in the seat row gives the coat (+{FrozenDead.CoatC:0} C) at {Time.time - tStart:0} s"); }
             else { Say("  no place in the wreck holds a coat"); fails22++; }
             if (Dead30) { yield return Died32(); yield break; }
+            if (Fell32Asked) { var gone = W.W.Pieces.Where(p => p.Len > 2f && !p.AnyHot && Flat(p.Mid - sp).magnitude < 40f).ToList(); foreach (var p in gone) W.W.Pieces.Remove(p); Say($"  FORCED: {gone.Count} lying trees taken away by the gate (-cwFell): the standing tree is the only wood"); }
             string made = "coat only"; string felt0 = Cold32(sp); See32("1_coat_on"); yield return null; var teach = ClothesTeach.I;
             Check22(teach != null, "the teaching is in the world");
 
@@ -241,12 +244,22 @@ namespace GE.Survival.CrashWatch.EditorTools
                 { var gb = craft.TheBench; float hf = r.HullNightLaid ? Flat(gb.At - r.HullFireAt).magnitude : -1f; var by = gb.At + Flat(pl.position - gb.At).normalized * 2.2f; by.y = r.GroundY(by.x, by.z); yield return Go32(by, 0.5f, 90f); yield return GateInput.LookAt(cam, gb.At + Vector3.up * 0.35f, 1.5f, 200); yield return Seconds(3f); See32("4_bench_ghost"); yield return null; Check22(go30Ok, $"3b: he can walk to it ({hf:0.0} m from the hull fire; {go30Why})"); }
                 yield return Seconds(1f); if (teach.Tree != null) { yield return GateInput.LookAt(cam, teach.Tree.At + Vector3.up * 1.7f, 1.5f, 200); See32("5_tree_seen_from_the_bench"); yield return null; Say($"  the marked tree stands {Flat(teach.Tree.At - craft.TheBench.At).magnitude:0} m from the bench"); }
 
+                yield return Seconds(1f); var fit = new List<WoodPiece>(); Vector3 treeAt = craft.TheBench.At; float treeR = 6f; WoodPiece trunk = null; trees32 = 0; float tBench = Time.time;
+                Check22((teach.Lying != null) == !Fell32Asked && (teach.Tree == null) == !Fell32Asked, $"4: the cloth is on the {(teach.Lying != null ? $"lying tree, {teach.Lying.Len:0.0} m x {teach.Lying.Cm:0} cm, {Flat(teach.Lying.Mid - craft.TheBench.At).magnitude:0.0} m from the bench" : teach.Tree != null ? "standing tree" : "NOTHING")}");
+                if (teach.Lying != null)
+                {
+                    trunk = teach.Lying; treeAt = trunk.Mid; var by = treeAt + Vector3.Cross(Vector3.up, Flat(trunk.B - trunk.A).normalized) * 1.6f; if (Flat(by - pl.position).magnitude > Flat(2f * treeAt - by - pl.position).magnitude) by = 2f * treeAt - by; by.y = r.GroundY(by.x, by.z);
+                    yield return GateInput.LookAt(cam, treeAt, 1.5f, 200); See32("5_lying_tree_from_the_bench"); yield return null; yield return Go32(by, 0.5f, 60f); yield return GateInput.LookAt(cam, treeAt, 1.5f, 200); yield return Seconds(3f); See32("6_lying_tree"); yield return null;
+                    Check22(W.LastSay.Contains("axe"), $"4: beside it the line says what to do: '{W.LastSay}'");
+                }
+                else {
                 // ===== 4. the tree that wears the cloth =====
                 phase30 = "felling a tree"; float tTree = Time.time;
                 WoodAxe.Standing tree = teach.Tree; Check22(tree != null, "4: a dead tree wears the cloth"); if (tree == null) { float bc = 1e9f; foreach (var t in axe.Trees) { if (t == null || t.Falling || !t.Go) continue; float d = Flat(t.At - pl.position).magnitude; if (d > 120f) continue; float c = d + t.Need * 2f; if (c < bc) { bc = c; tree = t; } } }
                 Check22(tree != null, $"4: a tree he can fell stands within 120 m ({(tree != null ? $"{Flat(tree.At - pl.position).magnitude:0} m off, {tree.ButtCm:0} cm thick, {tree.H:0.0} m tall, {tree.Need} strikes" : "none")})");
                 if (tree == null) { End32("FAULT", "no tree to fell", ""); yield break; }
-                foreach (float off in new[] { 40f, 15f, 5f }) { var p3 = tree.At + Flat(pl.position - tree.At).normalized * off; p3.y = r.GroundY(p3.x, p3.z); yield return Go32(p3, 1.2f, 120f); yield return GateInput.LookAt(cam, tree.At + Vector3.up * 1.5f, 1.5f, 200); See32($"6_tree_{off:0}m"); yield return null; }
+                Say($"  {teach.TrailN} pieces of cloth lie on the way; warmth {cb30.Warmth:0} at {Time.time - tStart:0} s"); { var p1 = Vector3.Lerp(craft.TheBench.At, tree.At, 0.3f); p1.y = r.GroundY(p1.x, p1.z); yield return Go32(p1, 3f, 90f); yield return GateInput.LookAt(cam, tree.At + Vector3.up * 1.5f, 1.5f, 200); See32("5b_on_the_way"); yield return null; }
+                foreach (float off in new[] { 40f, 5f }) { var p3 = tree.At + Flat(pl.position - tree.At).normalized * off; p3.y = r.GroundY(p3.x, p3.z); yield return Go32(p3, 1.2f, 120f); yield return GateInput.LookAt(cam, tree.At + Vector3.up * 1.5f, 1.5f, 200); See32($"6_tree_{off:0}m"); yield return null; }
                 var before = new HashSet<WoodPiece>(W.W.Pieces); int fell0 = axe.Felled, sw0 = axe.SwingsFell, fightsT = 0;
                 while (!Dead30 && Time.time - tTree < 300f && axe.Trees.Contains(tree) && !tree.Falling)
                 {
@@ -271,16 +284,44 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (Dead30) { yield return Died32(); yield break; }
                 bool felled = axe.Felled > fell0 && !axe.Trees.Contains(tree);
                 var fresh = W.W.Pieces.Where(p => !before.Contains(p) && Flat(p.Mid - tree.At).magnitude < tree.H + 4f).ToList(); // the felled tree's, not wood the land laid as he walked
-                var fit = fresh.Where(p => craft.BenchPiece(p, out _)).ToList();
+                fit = fresh.Where(p => craft.BenchPiece(p, out _)).ToList();
                 Check22(felled, $"4: the axe and the left mouse fell it: {axe.SwingsFell - sw0} strikes in {Time.time - tTree:0} s, {fightsT} fights; {fresh.Count} pieces, {fit.Count} fit the bench ({string.Join(", ", fit.GroupBy(p => p.Name).Select(x => x.Count() + " " + x.Key))}) (at {Time.time - tStart:0} s)");
                 if (inv.Inv.Selected >= 0) { yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); yield return Seconds(0.4f); }
                 if (!felled) { End32("FAULT", "the tree did not fall", ""); yield break; }
-                var treeAt = tree.At; float treeR = tree.H + 4f; WoodPiece trunk = fresh.OrderByDescending(p => p.Len * p.Cm).FirstOrDefault();
+                treeAt = tree.At; treeR = tree.H + 4f; trunk = fresh.OrderByDescending(p => p.Len * p.Cm).FirstOrDefault();
                 fit = fit.Where(p => p.Len <= 1.25f).ToList(); // pieces he carries to the bench; longer ones are cut first
 
-                float tBench = Time.time;
+                { var near32 = axe.Trees.Where(t => t != null && t.Go && !t.Falling && Flat(t.At - craft.TheBench.At).magnitude < 160f).OrderBy(t => Flat(t.At - craft.TheBench.At).magnitude).Take(14); Say("  trees by distance from the bench: " + string.Join(", ", near32.Select(t => $"{Flat(t.At - craft.TheBench.At).magnitude:0} m {t.ButtCm:0} cm {t.H:0.0} m{(t.Burnt ? " burnt" : "")}"))); }
+                // ===== 5a. the whole stem dragged to the bench in one go, then cut there =====
+                if (trunk != null && W.DragOnly(trunk))
+                {
+                    phase30 = "dragging the tree"; float tDrag = Time.time, warmD = cb30.Warmth; var from = pl.position; yield return GateInput.LookAt(cam, trunk.Mid, 1f, 200); yield return Seconds(3f); See32("6a_the_felled_tree"); yield return null; string said = W.LastSay;
+                    string tried = "";
+                    foreach (bool atA in new[] { Flat(trunk.A - craft.TheBench.At).magnitude < Flat(trunk.B - craft.TheBench.At).magnitude, Flat(trunk.A - craft.TheBench.At).magnitude >= Flat(trunk.B - craft.TheBench.At).magnitude })
+                    {   // beside the end nearer the bench, the crosshair a little in from it, F
+                        if (Dead30 || W.Dragged == trunk) break; var end = atA ? trunk.A : trunk.B; var inn = (atA ? trunk.B - trunk.A : trunk.A - trunk.B).normalized;
+                        foreach (float side in new[] { 0f, 1f, -1f })
+                        {
+                            var st = end - Flat(inn) * (side == 0f ? 0.7f : 0.1f) + Vector3.Cross(Vector3.up, Flat(inn)).normalized * side * 0.7f; st.y = r.GroundY(st.x, st.z); yield return Go32(st, 0.25f, 15f); yield return GateInput.LookAt(cam, end + inn * 0.25f, 0.8f, 200); yield return Seconds(0.2f);
+                            if (W.Aimed != trunk) { tried += $"[side {side:0}: the crosshair is on {(W.Aimed != null ? W.Aimed.Name : "nothing")}] "; continue; }
+                            yield return GateInput.Tap(Key.F); yield return Seconds(0.3f); if (W.Dragged == trunk) break; tried += $"[side {side:0}: '{W.LastSay}'] "; if (W.Hands.Count > 0) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.2f); }
+                        }
+                    }
+                    Check22(W.Dragged == trunk, $"5a: F takes the {trunk.Len:0.0} m x {trunk.Cm:0} cm {trunk.Kg:0.0} kg stem by its end; the line was '{said}' {tried}");
+                    if (W.Dragged == trunk)
+                    {
+                        var half = Vector3.Lerp(pl.position, craft.TheBench.At, 0.5f); half.y = r.GroundY(half.x, half.z); yield return Go32(half, 4f, 240f); See32("6b_dragging"); yield return null; Say($"    half way: {Time.time - tDrag:0} s, warmth {cb30.Warmth:0}, speed share {W.DragShareNow:0.00}, still dragged {W.Dragged == trunk}");
+                        var by = craft.TheBench.At + Flat(pl.position - craft.TheBench.At).normalized * 2.2f; by.y = r.GroundY(by.x, by.z); yield return Go32(by, 0.7f, 240f); See32("6c_at_the_bench"); yield return null;
+                        Check22(go30Ok && W.Dragged == trunk && teach.Tree == null, $"5a: the whole tree is at the bench in one trip: {Flat(pl.position - from).magnitude:0} m in {Time.time - tDrag:0} s, warmth {warmD:0} -> {cb30.Warmth:0}; no other tree is marked meanwhile ({teach.Tree == null}); '{W.LastSay}' {go30Why}");
+                        if (W.Dragged != null) { yield return GateInput.LookAt(cam, craft.TheBench.At + Vector3.up * 0.3f, 1f, 200); yield return GateInput.Tap(Key.Q); yield return Seconds(0.6f); }
+                        Check22(W.Dragged == null, "5a: Q lets the tree go with the crosshair on the bench");
+                        treeAt = trunk.Mid; treeR = 6f; fit.Clear();
+                    }
+                    if (Dead30) { yield return Died32(); yield break; }
+                }
+                } // the standing tree
                 // ===== 5b. the trunk cut to the ghost's length: the axe on the lying stem, the ring at 1 m from its end, the left mouse held =====
-                phase30 = "cutting the trunk for the bench"; float tCut = Time.time; int cuts = 0, cutTries = 0; trees32 = 1;
+                phase30 = "cutting the trunk for the bench"; float tCut = Time.time; int cuts = 0, cutTries = 0; trees32 = teach.Lying != null && !Fell32Asked ? 0 : 1;
                 while (!Dead30 && fit.Count < craft.BenchNeed && cutTries < 14 && Time.time - tCut < 420f)
                 {
                     var stem = W.W.Pieces.Where(p => Flat(p.Mid - treeAt).magnitude < treeR && p.Len >= craft.settings.benchPieceLenM + 0.3f && p.Cm >= craft.settings.benchPieceCm.x && !p.Held && !p.AnyHot && !fit.Contains(p)).OrderByDescending(p => p.Len * p.Cm).FirstOrDefault();
@@ -323,7 +364,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                         if (W.Dragged != null) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.3f); notes += $"[{p.Name} dragged, let go] "; continue; }
                         if (inv.Inv.Total > tot || W.Hands.Count > hands) took++; else { notes += $"[{p.Name} {p.Len:0.0} m {p.Kg:0.0} kg not taken: {take30Note}] "; if (hands > 0) break; }
                     }
-                    Say($"  trip {trips}: {took} pieces with him ({W.Hands.Count} in the arms, {inv.Inv.Total} things in the pack)"); if (took == 0) break;
+                    Say($"  trip {trips}: {took} pieces with him ({W.Hands.Count} in the arms, {inv.Inv.Total} things in the pack); warmth {cb30.Warmth:0}, {Time.time - tStart:0} s; wood {string.Join(", ", fit.Select(q => $"{q.Len:0.0} m x {q.Cm:0} cm {q.Kg:0.0} kg"))}; {notes}"); notes = ""; if (took == 0) break; int fr32 = 0; foreach (float half in new[] { 0.5f }) { var mid32 = Vector3.Lerp(pl.position, b.At, half); mid32.y = r.GroundY(mid32.x, mid32.z); yield return Go32(mid32, 4f, 120f); See32($"6b_way_back_{trips}_{++fr32}"); yield return null; }
                     var by = b.At + Flat(pl.position - b.At).normalized * 1.5f; by.y = r.GroundY(by.x, by.z); yield return Go32(by, 0.5f, 240f); int stop = 0;
                     while (!b.Built && !Dead30 && stop < 6)
                     {
@@ -338,7 +379,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
                 Say($"  the carrying: {trips} trips, {Time.time - tCarry:0} s");
                 if (Dead30) { yield return Died32(); yield break; }
-                Check22(b.Built, $"6: the bench is built from {b.Filled} pieces carried to it by F in {Time.time - tBench:0} s (at {Time.time - tStart:0} s){(notes.Length > 0 ? "; " + notes : "")}");
+                Say($"  warmth {cb30.Warmth:0}, health {cb30.Health:0} at the bench"); Check22(b.Built, $"6: the bench is built from {b.Filled} pieces carried to it by F in {Time.time - tBench:0} s (at {Time.time - tStart:0} s){(notes.Length > 0 ? "; " + notes : "")}");
                 if (!b.Built) { End32("FAULT", "the bench was not built", ""); yield break; }
                 if (W.Hands.Count > 0) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.3f); }
                 if (inv.Inv.Selected >= 0) { yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); yield return Seconds(0.3f); }
@@ -354,8 +395,10 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return Seconds(1.5f); See32("9_clothes_on"); yield return null; Say($"  {made}"); Say($"  BEFORE, the coat on, at the bench: {felt0}"); Say($"  AFTER, the clothes on, at the bench: {Cold32(sp)}");
                 Check22(CraftAsk.Done && !CraftAsk.Open && teach.Strips == 0 && teach.Tree == null, $"8: the teaching stops once they are made ({Ask32()}; {teach.Strips} marked, the tree {(teach.Tree != null ? "marked" : "clear")})");
                 // out of the hull's lee, on the open flat: the number the job is judged by
-                { Vector3 open = pl.position; float bs = -1f; for (int a = 0; a < 12; a++) { var q = sp + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 45f; q.y = r.GroundY(q.x, q.z); if (Mathf.Abs(q.y - sp.y) > 2f || T.Ground.WaterDepth(q.x, q.z) > 0f) continue; float near = 1e9f; foreach (var c in Physics.OverlapSphere(q + Vector3.up, 12f, ~0, QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(pl)) near = Mathf.Min(near, Flat(c.bounds.center - q).magnitude); if (near > bs) { bs = near; open = q; } }
-                  yield return Go32(open, 2f, 90f); yield return Seconds(6f); float felt = cb30.FeltNow; string on = Cold32(sp); See32("10_open_flat"); yield return null; Check22(felt >= -0.5f, $"8: on the open flat {Flat(pl.position - sp).magnitude:0} m off, clothes on, it feels {felt:0.0} C (wants 0 or better; red below -0.5): {on}"); }
+                { var open = sp + new Vector3(45f, 0f, 0f); open.y = r.GroundY(open.x, open.z); // the way out to the trees: low, flat, walked in every run
+                  yield return Go32(open, 2f, 90f); yield return Seconds(6f); float felt = cb30.FeltNow; string on = Cold32(sp); See32("10_open_flat"); yield return null; Check22(felt >= -0.5f && Flat(pl.position - sp).magnitude > 30f, $"8: on the open flat {Flat(pl.position - sp).magnitude:0} m from the wake spot and its fire, clothes on, it feels {felt:0.0} C (wants 0 or better; red below -0.5): {on}");
+                  // the night is still hard with them on: the same spot, the clock set by the gate
+                  O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 23f)); yield return Seconds(8f); float dark = cb30.FeltNow; Say($"  FORCED: the clock set to 23:00 by the gate. The same spot at night, clothes on: {Cold32(sp)}"); See32("11_same_spot_at_night"); yield return null; Check22(dark < -0.5f, $"8: the night stays hard with the clothes on: {dark:0.0} C (it was {felt:0.0} C by day)"); }
             }
             if (W.Hands.Count > 0) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.3f); }
             if (inv.Inv.Selected >= 0) { yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); yield return Seconds(0.3f); } // hands empty: the rifle
