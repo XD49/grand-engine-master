@@ -1,0 +1,30 @@
+# Check: SND-RAID-6, the short pulse and the short siren
+
+**SEND BACK, for one clip and the numbers behind it.** The two short sounds are as the page says. But the clip `fast` is not at the speed of the game he plays.
+
+Checked at `68046a823`: the page, all four wavs measured, the spectrograms, and `SwarmSleeper.cs`, `CrashWatchSleepers.cs` and `CrashWatchSettings.cs` on `survival/sleeper-1` (`e8fe272f2`). The order: park add 187. Newest park note: add 187.
+
+1. **The thaw in his world takes 2 minutes, not 3.** The page counts with 180 s, the start value in `SwarmSleeper.cs:24`. The crash world sets it to 120 s (`CrashWatchSettings.cs:174`, `CrashWatchSleepers.cs:141`). I counted both with a full fire:
+
+   | | Page, 180 s | His world, 120 s |
+   |---|---|---|
+   | Beats until the ice is gone | 14 | 9 |
+   | Gaps between the last five beats | 7.5, 6.3, 5.3, 4.4 s | 11.7, 9.2, 7.1, 5.4 s |
+   | Beats in the last 45 s | 7 | 5 |
+
+   So "at their real speed" and "the game's own gaps" are wrong for his play. Question 1 asks him about just that. A weaker fire thaws more slowly and gives more beats, so a real run can lie between the two.
+2. **What comes after the last beat is missing.** When the ice is gone, the game plays a blast with its own boom (`SwarmSleeper.cs:40`, `core_blast_boom`). Then it is quiet for 10 s. If the fire still burns and he has not taken the core, the beats go on every 3.5 s until he takes it. The page does not say any of this, though those are the fastest beats of all. In the 2 minute count the last beat is 2.4 s before the blast. So its siren, which waits 2.6 s, would start just after the boom.
+3. **The first beat cannot be started early as the game is now.** It comes at the moment the thaw passes 0.08, or when the fire is lit again (`SwarmSleeper.cs:240` to `244`). Nothing knows that time 2.12 s before. The part for the Coder should say what happens to that one.
+
+**Holds up:**
+- The first 0.90 s of the blow is the same as in the locked pulse, sample for sample. The blow is at 0.60 s in the short file and 2.12 s in the long one.
+- The short siren rises from about 580 to 790 Hz and falls to about 500 to 580. It is loudest 4.4 to 5.0 s after the blow.
+- The blow is 9.5 dB louder than the siren, and 2.4 dB with everything under 250 Hz gone.
+- Both demos are built as described: gaps 7.5, 6.3, 5.3, 4.4 and 12.0 s, the siren 2.6 s after each blow and at 0.42.
+- In the fastest beats the sum peaks at 0.90, as the page says.
+- With the core carried, the gaps go from 6 to 20 s in the code too.
+- The locked files did not change, and no new source was used.
+
+**For the Lead:** the rule "long if the next beat is 12 s away or more" works with both counts. In his world it gives 4 long beats and 5 short ones before the ice is gone.
+
+**Not proved:** nobody has listened, and no beats were timed in a running game.
