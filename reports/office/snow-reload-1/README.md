@@ -17,7 +17,7 @@ Three commits, so that the fix can be taken alone:
 - **The still shows the bare land only faintly** (window move 7, in view about 30 degrees left). The counts below are the proof; the still is only a picture.
 - **Found, not fixed (outside this brief):**
   - the soles leave no fine print the walk can read in the crash world;
-  - the speed number on a steep stretch reads 5 to 9 m/s while he makes about 0.4 m/s.
+  - on a steep rock face the wall climb restarts again and again for 35 s (the hill, 293 to 303 m out).
   Both are below.
 
 ## The cause, with its values
@@ -103,10 +103,15 @@ The second pair (`reload2_*`, with the new prints) gives the same depths at the 
 
 ## Read, not changed
 
-**The odd stretch, 285 to 312 m out (every 0.5 s, `ODD` lines):**
-- It is the same in both runs, with the fix too, so it is not this fault. The snow there is a real thin cover: loose 0.12, packed 0.02.
-- It is neither the bot dashing back and forth nor the game sliding him down. He is grounded, not sliding, not on his hands, holding W without Shift. He climbs steadily: height 40 → 50 m and 293 → 302 m from the crash in about 30 s (0.1 to 0.5 m per 0.5 s), on a 39-degree fall line.
-- **Over that stretch the game's speed reads 4.6 to 8.8 m/s while his flat walked velocity reads (0.00, 0.00).** So the speed number is wrong there; he really makes about 0.4 m/s. This looks like a movement-side bug: a speed reading that includes something other than his walk, on steep ground. **Not traced further.**
+**The hill, 285 to 312 m out (every 0.5 s, `ODD` lines; the cause in run `hill_after`, with the fix):**
+- It is the same with and without the fix, so it is not this fault. The snow there is a real thin cover: loose 0.12, packed 0.02.
+- It is neither the bot dashing back and forth nor the game sliding him down. He is grounded, not sliding, holding W without Shift.
+- **What holds his walk at 0: the climb.** At 188.8 s, on ground of kind Rock with a 39-degree fall line, the game starts a wall climb ("climb wall up", `MixBody.Climbing`). From then until 223.8 s, the only holder of his walk's speed share is `MixClimber.climbKey`, at 0.00 (`MixClimber.Outs`: Climbing or exiting → 0). No act (`MoveAct` None).
+- **It is no boulder.** Nothing solid but the terrain's own ground is within 2 m at any sample; the ground under him is the terrain's Rock.
+- **The climb restarts again and again.** The climb's own clock (`MixBody.ClimbTime`) reads 0.0 in 70 of 71 samples over 35 s: the clip is started anew all the time instead of playing out. He creeps up 10 m of height on its moves (0.1 to 0.5 m per 0.5 s).
+- **The speed reads 4.4 to 8.8 m/s** over the stretch while his flat walked velocity is (0.00, 0.00). That is the climb's own movement, not his walk.
+- **It ends at 224.3 s:** a moment in the air (grounded False) as he comes off the top onto Rubble, then frozen soil. His stamina is drained (11 → 1 over the climb), and the cap falls from 96 to 82 at that moment, as after a fall or a hard effort.
+- **Likely a game fault:** a climb that keeps restarting on a steep rock face that W walks into. Where it starts (`MixClimberWorld` or the walk's own climb check) is not traced; that is for whoever owns the climb.
 
 **His trail at the sole prints (`TRAIL` lines, the Checker's point 1):**
 - I read the fine print grid in a 1.2 m circle around each crumb, every 10 s, out and home, in both runs.
@@ -124,5 +129,6 @@ The second pair (`reload2_*`, with the new prints) gives the same depths at the 
 
 - `traces/reload_e8_{before,after}_seed1.txt`: the first pair (CWPROBE lines only).
 - `traces/reload2_{before,after}_seed1.txt`: the second pair, with the BARE, STILL, ODD and TRAIL lines.
+- `traces/hill_after_seed1.txt`: one more run with the fix, with who holds his walk on the hill.
 - `stills/before_move7.png`, `stills/after_move7.png`, `stills/move7_bare_compare.png`.
 - `tests/tests_before3.txt`, `tests/tests_after3.txt`: the edit-mode totals, and every new or failing test with its message.
