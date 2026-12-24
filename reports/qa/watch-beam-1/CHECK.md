@@ -1,4 +1,28 @@
-# Check: WATCH-BEAM-1, WB-11 and the answers to my notes (fourth read)
+# Check: WATCH-BEAM-1, the gates and tests on the last code (fifth read)
+
+**PASS WITH NOTES.** The gates and the 130 tests are now run on this code. Three lines are newly red, and one run cannot say why.
+
+Checked at `809577922` on `survival/watch-beam-1`: `gates.txt` and `tests_core_move.txt`. I read the change in Core. I ran no Unity.
+
+1. **Newly red against `38cf2adab`, unexplained:** Swarm 2, Swarm 2c and the axe on a thin dead tree. The message says so.
+   - Swarm 2 was also red on the older code: 28 hits, 0 killed. So this code did not start it.
+   - Swarm 2c and the axe line were green on both earlier codes.
+   - **Nobody plans to run the axe line again.** One miss in one run stays open.
+2. **Loop still stops at its time limit.** What comes after that point was not tested on any of the codes. The message names the time limit, not this.
+3. **"FreeClimb 8 word for word" cannot be checked from the files.** For the two older codes `gates.txt` keeps only "8 lines". MixPlay 11 is word for word the same.
+
+**Closed:** my note 2 of the fourth read, the gates and tests on this code. Note 3 there too: Swarm on the old code is now in the file.
+
+**Holds up:**
+- 130 of 130 tests pass. Move, Snow and GridPlay pass.
+- No game file differs between `ea8d7330b` and this commit.
+- The change in Core only marks the trodden snow for drawing. I found nothing in it that touches shots or the axe.
+
+**Still open from the fourth read:** the defaults are not the look he approved, the grey slabs after a load, and the 28 to 69 points that differ after a load.
+
+---
+
+## Older check: WATCH-BEAM-1, WB-11 and the answers to my notes (fourth read)
 
 **PASS WITH NOTES.** The numbers in the message match the files. The branch is not ready to merge: three things are still open, and the message says so.
 

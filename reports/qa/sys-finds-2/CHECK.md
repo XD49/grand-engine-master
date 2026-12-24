@@ -1,4 +1,20 @@
-# Check: SYS-FINDS-2, the wood in the small wreck
+# Check: SYS-FINDS-2 version 3, the wood in the small wreck
+
+**PASS.** My three notes on the first version are answered.
+
+Checked at `bf1869012`: the page, `all15.py` and `badday.py`, both run again with the same result. Nothing was played.
+
+**Holds up:**
+- The second match and kindling now lie in the bundle, so the first fire cannot use them up.
+- The page says it replaces the wood places of SYS-FINDS-1, and that page says it too.
+- 2 pieces and then 8, at 20:00 or 21:00: he lives on all 15 worlds with 100 health, on the bed and beside the fire.
+- 2 and then 6 fails beside the fire on seeds 1, 5, 6 and 40.
+
+**Not proved:** 15 loose pieces on the new worlds, and whether 8 pieces fit under the bed. The page says both.
+
+---
+
+## Older check: SYS-FINDS-2, the wood in the small wreck
 
 **PASS WITH NOTES.** The wood count holds, and the rifle reading is right. The matches and kindling for two fires are not on the page.
 

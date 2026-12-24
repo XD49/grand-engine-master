@@ -1,4 +1,27 @@
-# Check: SYS-WRECK-5, time to turn back above the cliff
+# Check: SYS-WRECK-5 version 3, time to turn back above the cliff
+
+**PASS WITH NOTES.** My five notes on the first version are answered. The new worlds and the walk home give the same results in my own sums.
+
+Checked at `bf1869012`: the page and all its sums. I ran `all15.py` and `home15.py` again: the same. Nothing was played.
+
+1. **The climb is not "only 10 to 15 m high" on the new worlds** (weak point 7). In `all15_out.txt` it goes from 4.5 m on seed 21 to 20.4 m on seeds 29 and 37.
+2. **On seed 5 the bend also comes on the climb,** 30 seconds before the top on a normal day. The page says this of the old seed 2 only.
+
+**Holds up:**
+- In the suit all 180 walks live with full health. Without it he lives on seeds 6 and 29 only.
+- Turning at the shiver he gets home on all 15 worlds. I get 66 to 75 health, at 1.2 and 2 m/s. 30% slower he dies on seed 5 at 2 m/s, on the low way.
+- A man 20% faster, or 25%, reaches the wreck without the suit on the same four worlds: 4, 6, 29 and 40. So "only the four must change" holds.
+- Seven worlds have a wreck nearer than 5 minutes: 4, 6, 8, 20, 29, 37 and 40.
+
+**For the Lead:**
+- The wreck's distance now rests on one unknown: how fast he can really go with running and stamina. Systems asks a Coder for it.
+- The Level Designer must move four wrecks. LD-ABOVE-2 does not know this rule.
+
+**Not proved:** whether a player understands the signs.
+
+---
+
+## Older check: SYS-WRECK-5, time to turn back above the cliff
 
 **PASS WITH NOTES.** Turning back at the first shiver does save him above the cliff. But he then walks the whole way home with empty warmth, and the page stops counting at the foot of the climb.
 
