@@ -22,6 +22,7 @@ namespace GE.Survival.Loop.EditorTools
             ("the crash site and the Watcher", "GE.Survival.CrashWatch.CrashWatchRig", "PlayOn"),
             ("the Watcher's light on him", "GE.Survival.WatchBeam.WatchBeamRig", "ForceOn"),
             ("the Watcher's gaze (found, locked, lost)", "GE.Survival.WatchGaze.GazeRig", "ForceOn"),
+            ("the placeholder things on the ground (BEAT-PLACE-1)", "GE.Survival.Beat.BeatRig", "PlayOn"),
         };
         static Type Find(string full) { foreach (var a in AppDomain.CurrentDomain.GetAssemblies()) { var t = a.GetType(full, false); if (t != null) return t; } return null; }
         /// <summary>Throws every switch; returns how many are on this branch</summary>

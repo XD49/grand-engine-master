@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.Beat",
+    "rootNamespace": "GE.Survival.Beat",
+    "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.One"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
