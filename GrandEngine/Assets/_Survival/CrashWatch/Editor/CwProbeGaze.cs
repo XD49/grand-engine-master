@@ -18,10 +18,6 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (T == null || r == null || !r.CrashLaid || g == null || !g.Ready || wb == null) { Say($"the gaze did not come up (crash {(r != null && r.CrashLaid)}, gaze {(g != null)}, light {(wb != null)})"); Done(2); yield break; }
             var cb = Object.FindAnyObjectByType<ColdBody>(); var pt = O.Valley.Player.transform; var sp = r.SpawnAt; var S = g.S; var col0 = r.S.beamColour;
             int found = 0, locked = 0, lost = 0, freed = 0, blinded = 0; g.OnFound += _ => found++; g.OnLocked += () => locked++; g.OnLostHim += () => lost++; g.OnFreed += () => freed++; g.OnBlinded += () => blinded++;
-            // OFFICE-TRACE-1: prints only (no waits, no moves, no changed checks)
-            float trLoss = -1f, trLock = -1f; int trLocks = 0;
-            g.OnLostHim += () => { if (trLoss < 0f) trLoss = Time.time; Trace24("the loss", g, r, pt, trLoss, trLock); };
-            g.OnLocked += () => { trLocks++; trLock = Time.time; if (trLocks >= 2) Trace24($"lock {trLocks} is made", g, r, pt, trLoss, trLock); };
             Say($"=== WATCH-GAZE step 1, the crash world, seed {T.Seed} ===");
             In5.Begin();
             void Keep() { if (cb) { cb.Warmth = 100f; cb.Health = 100f; } In5.Tick(); }
@@ -69,13 +65,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             float sprintS = Time.time - ts, sprintMs = Flat(pt.position - from).magnitude / Mathf.Max(0.1f, sprintS); In5.Hold(Key.LeftShift, false); In5.Hold(Key.W, false);
             Check22(lost == lost0 + 1 && g.State == GazeState.Lost, $"a sprint ({sprintMs:0.00} m a second against its {S.followMs:0.0}) left the light after {sprintS:0.0} s ({g.LostBy})");
             // ---- lost: it waits on the spot, opens, and in the open has him again ----
-            float tl = Time.time; yield return Wait(4f); Trace24("4 s into the wait on the lost spot", g, r, pt, trLoss, trLock); float dimLost = wb ? wb.Found : -1f, strLost = wb ? wb.Strength : -1f; bool stillLost = g.State == GazeState.Lost; yield return Until(() => g.State == GazeState.Searching, 15f); float stayS = Time.time - tl; float smallOn = g.Narrow; float wS = g.Wanted;
+            float tl = Time.time; yield return Wait(4f); float dimLost = wb ? wb.Found : -1f, strLost = wb ? wb.Strength : -1f; bool stillLost = g.State == GazeState.Lost; yield return Until(() => g.State == GazeState.Searching, 15f); float stayS = Time.time - tl; float smallOn = g.Narrow; float wS = g.Wanted;
             yield return Until(() => g.State == GazeState.Locked, 40f); float againS = Time.time - tl; float wL = g.Wanted;
             Check22(Mathf.Abs(stayS - S.lostStayS) < 0.3f && smallOn > 0.9f, $"lost: the small light stayed {stayS:0.0} s on the spot, then opened");
             Check22(stillLost && dimLost < 0.1f && strLost > 0.9f, $"4 s into the wait on the lost spot the pool is still drawn (strength {strLost:0.00}) and the dimming is off (its share {dimLost:0.00})");
             Check22(g.State == GazeState.Locked && g.Locks == 2 && wL - wS > S.lockAdds - 2f * 40f * 0 - 9f && wL > wS, $"he stood in the open: locked again {againS:0.0} s after it lost him; wanted {wS:0.0} -> {wL:0.0} (a new lock adds {S.lockAdds:0})");
             { float tLk = Time.time; yield return Until(() => g.Narrow >= 1f, 5f); float narrowedS = Time.time - tLk; var p1 = pt.position; float far1 = 0f, tw = Time.time, dtMax = 0f; int fr = 0; while (Time.time - tw < 1f) { far1 = Mathf.Max(far1, OffXZ()); dtMax = Mathf.Max(dtMax, Time.deltaTime); fr++; Keep(); yield return null; }
-              Trace24("the second-lock check measures", g, r, pt, trLoss, trLock);
               Check22(OffXZ() < 0.5f, $"the second lock lands {OffXZ():0.00} m from his feet (state {g.State}{(g.State != GazeState.Locked ? ", " + g.LostBy : "")}; narrowed {narrowedS:0.0} s after the lock; in the 1 s wait he moved {Flat(pt.position - p1).magnitude:0.00} m, the light was at most {far1:0.00} m off, {fr} frames, the longest {dtMax * 1000f:0} ms)"); }
 
             // ---- the flash ----
@@ -109,50 +104,6 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             In5.End(); Say($"      told: found {found}, locked {locked}, lost him {lost}, freed {freed}, blinded {blinded}");
             Say($"RESULT cw24 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
-        }
-
-        // ---- OFFICE-TRACE-1: read-outs only. Raycasts and reads; nothing is moved, waited for or set ----
-        static string TrV(Vector3 v) => $"({v.x:0.00}, {v.y:0.00}, {v.z:0.00})";
-        static string TrPath(Transform t) { var s = t.name; while (t.parent) { t = t.parent; s = t.name + "/" + s; } return s; }
-        static string TrCompass(Vector3 d) { float a = (Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + 360f) % 360f; string[] n = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }; return $"{n[Mathf.RoundToInt(a / 45f) % 8]} ({a:0} deg; +z taken as north)"; }
-        static string TrHit(RaycastHit h, Vector3 eye) => $"'{h.collider.name}' [{TrPath(h.collider.transform)}] layer {LayerMask.LayerToName(h.collider.gameObject.layer)} ({h.collider.GetType().Name}), hit {TrV(h.point)}, {Vector3.Distance(eye, h.point):0.0} m from the eye";
-        static string TrUnder(Vector3 p)
-        {
-            var hs = Physics.RaycastAll(p + Vector3.up * 60f, Vector3.down, 120f, ~0, QueryTriggerInteraction.Ignore); if (hs.Length == 0) return "no collider within 60 m above or below";
-            System.Array.Sort(hs, (a, b) => a.distance.CompareTo(b.distance)); var h = hs[0];
-            return $"'{h.collider.name}' [{TrPath(h.collider.transform)}] layer {LayerMask.LayerToName(h.collider.gameObject.layer)}, top at y {h.point.y:0.00}";
-        }
-        // the same test points, rays, mask (~0, triggers ignored) and order as GazeRig.SightFree; reports what each one meets
-        static string TrSight(GazeRig g, CrashWatchRig r, Transform him)
-        {
-            var feet = him.position; var eye = r.EyeAt; bool low = g.IsCrouched; var sb = new System.Text.StringBuilder();
-            foreach (float h in low ? new[] { g.S.crouchHeadM, g.S.crouchBodyM } : new[] { 1.6f, 0.9f })
-            {
-                sb.Append($"\n          point {h:0.00} m ({(low ? "crouched" : "standing")}): ");
-                var up = Physics.RaycastAll(feet + Vector3.up * 0.1f, Vector3.up, h - 0.1f, ~0, QueryTriggerInteraction.Ignore); System.Array.Sort(up, (a, b) => a.distance.CompareTo(b.distance));
-                var over = System.Array.Find(up, x => x.collider is MeshCollider && !x.collider.transform.IsChildOf(him));
-                if (over.collider) { sb.Append($"skipped, a mesh over his feet below this point: {TrHit(over, eye)}"); continue; }
-                var p = feet + Vector3.up * h; var dir = (eye - p).normalized;
-                var hs = Physics.RaycastAll(p, dir, 400.4f, ~0, QueryTriggerInteraction.Ignore); System.Array.Sort(hs, (a, b) => a.distance.CompareTo(b.distance));
-                var b1 = System.Array.Find(hs, x => !x.collider.transform.IsChildOf(him) && (x.distance > 0.4f || x.collider is MeshCollider));
-                if (b1.collider) { sb.Append($"BLOCKED near (first 400 m toward the eye): {TrHit(b1, eye)}"); continue; }
-                var bk = Physics.RaycastAll(p + dir * 12f, -dir, 11.95f, ~0, QueryTriggerInteraction.Ignore); System.Array.Sort(bk, (a, b) => b.distance.CompareTo(a.distance));
-                var b2 = System.Array.Find(bk, x => x.collider is MeshCollider && !x.collider.name.StartsWith("Chunk") && !x.collider.transform.IsChildOf(him));
-                if (b2.collider) { sb.Append($"BLOCKED, he is inside a mesh (the back line from 12 m): {TrHit(b2, eye)}"); continue; }
-                if (!r.Sight(eye, p, out float at)) { var q = Vector3.Lerp(eye, p, at / Vector3.Distance(eye, p)); sb.Append($"BLOCKED by the far land (the generator's height, no collider): at {TrV(q)}, {at:0.0} m from the eye, ground there y {T.Gen.Height(q.x, q.z):0.00}"); continue; }
-                sb.Append("free"); return sb.ToString();
-            }
-            return sb.ToString();
-        }
-        static void Trace24(string what, GazeRig g, CrashWatchRig r, Transform pt, float tLoss, float tLock)
-        {
-            var feet = pt.position; var eye = r.EyeAt; var spot = g.LandAt; var d = spot - feet; d.y = 0f;
-            var body = typeof(CrashWatchRig).GetField("watcherRoot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(r) as Transform;
-            foreach (var line in ($"TRACE {what}: t {Time.time:0.00} s, frame {Time.frameCount}; state {g.State}{(g.LostBy != "" ? $" (last lost by: {g.LostBy})" : "")}; locks {g.Locks}; wanted {g.Wanted:0.0}; found {g.Found}; line free (its last check) {g.LineFree}; light {g.WidthM:0.0} m, narrow {g.Narrow:0.00}"
-                + $"\n          since the first loss {(tLoss < 0f ? "-" : (Time.time - tLoss).ToString("0.00") + " s")}; since the last lock {(tLock < 0f ? "-" : (Time.time - tLock).ToString("0.00") + " s")}"
-                + $"\n          his feet {TrV(feet)}; the Watcher's body {(body ? TrV(body.position) : "not readable (watcherRoot)")}; its eye {TrV(eye)}; the light spot {TrV(spot)}; the lost spot {TrV(g.LostAt)}; the slow search {TrV(r.SwingLandAt)}"
-                + $"\n          the spot is {d.magnitude:0.00} m from his feet, to the {TrCompass(d)}; the spot lies on {TrUnder(spot)}; he stands on {TrUnder(feet)}"
-                + $"\n          sight eye -> him ({Vector3.Distance(eye, feet):0} m):{TrSight(g, r, pt)}").Split('\n')) Say(line);
         }
     }
 }
