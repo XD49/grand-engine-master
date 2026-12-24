@@ -12,7 +12,7 @@ These are mock-ups, not game screens. The cliff and the mast are Art's, rendered
 
 1. **Nothing at home warns him clearly.** From 182 m the rock is only 13 steps of 255 darker than the sky. The snow over the edge changes 95% of the points it touches by 15 steps or less. From 110 m that figure is about 32, and from 60 m about 75. So he must walk about 70 m towards the cliff to be sure.
 2. **His fire and the ring look the same on a windy day and on a bad morning.** At home the wind is 2 m/s on both.
-3. **On a normal day nothing at home warns him that the top kills in made clothes.** Sound says "quiet means go". That is true for the weather, not for his clothes. The first warning is on the climb: Systems' howl from above that grows as he climbs.
+3. **On a normal day nothing at home warns him that the top kills in made clothes.** A quiet morning tells him about the weather, not about his clothes. The first warning is on the climb: Systems' howl from above that grows as he climbs.
 4. **Snow hardly drifts at 3 m/s in the real world.** The snow on the windy day is stronger than nature.
 5. **At night and in thick fog the cliff shows nothing.**
 6. **Nobody has explained the blocks to him.** He has to learn them.
@@ -37,9 +37,10 @@ These are mock-ups, not game screens. The cliff and the mast are Art's, rendered
 | | Normal day | Windy day | Bad morning |
 |---|---|---|---|
 | Smoke of his fire | leans about 30 degrees | about 45 | about 45 |
-| Cliff edge | clean | thin snow falls over it | the top of the dark rock is gone |
+| Cliff edge, seen from home | clean | thin snow falls over it | the top of the dark rock is gone |
 | Loose cloth on the mast | hangs | lifts | stands straight out |
 
+- **On the climb Systems has snow blowing off the edge on a normal day too** (SYS-WRECK-5). That fits: a little loose snow that he sees only from close under the edge. I have not drawn it.
 - **The snow must fall down in front of the rock.** A flag in the pale sky has almost no contrast.
 - The smoke angles are how the game moves smoke today (`FireView.cs`).
 - The mast is not decided. The snow works without it.
@@ -67,7 +68,7 @@ The ring itself stays as decided. I propose new steps for the blocks and one mor
 In made clothes on a normal day, in this order:
 
 1. **On the climb:** the howl grows. The ring is still grey.
-2. **At the edge:** snow comes at him and his coat starts to fly. Still one grey block.
+2. **At the edge:** the first snow comes at him and the hem of his coat starts to move. Still one grey block. After about 9 m it flaps, together with Sound's cloth.
 3. **About 25 m on:** three white blocks. The wind bites through.
 4. **About 40 m on:** three red blocks. The number is about -7.
 5. **After about half a minute:** he pulls his shoulders up, his arms in and his head down. This is the picture.
@@ -75,6 +76,7 @@ In made clothes on a normal day, in this order:
 - By Systems' sums he lives if he turns back by 70 to 90 seconds past the top.
 - In the flight suit he stands upright in the same wind, and the blocks stay grey. That is how he shows "my clothes hold".
 - **My pose and Systems' bent walk are one sign, drawn differently.** SYS-WRECK-5 lets him lean into the wind with an arm before his face. I tried the lean, and from behind you cannot see it. Raised shoulders and tight arms you can see. **I propose this shape for his bend, at the same moment.** I tested a standing grey body only, not a walk, and not the arm before the face.
+- **On the climb the bend is not done.** On two worlds it comes 28 to 30 seconds before the top, while both his hands are on the rock. Systems lets him stop, shake and pull his arms in. My shape would be: shoulders up and head down, hands stay on the rock. I have not drawn or tested it.
 
 ## 4. The other way: the wind as a coloured number
 
@@ -95,7 +97,7 @@ I drew it fairly on the sheet. I do not pick it.
 ## For the director
 
 1. **Ring:** blocks that follow his clothes (my pick), or a coloured wind number?
-2. **Normal day:** quiet at home and a howl that grows on the climb (my pick), or also a little snow over the edge that he can see from below? This fits Sound's "quiet means go" only if he learns on the climb that the top is different.
+2. **Normal day:** quiet at home, then a howl and a little loose snow as he climbs (my pick; Systems and Sound count on the howl too)? Or no warning at all on a normal day?
 
 ## Files
 
