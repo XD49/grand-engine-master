@@ -14,3 +14,5 @@ Director, 25 Dec 2026, answering "6 or 12 spare magazines": "I think we can have
 **Open number (his to set):** magazines per slot. Lead's stand-in: 5 per slot, from the 12-09 sack rule "clips 5" ([[inventory-and-campfire]]); 12 magazines = 3 of 10 slots.
 
 **How to apply:** the magazine in the gun stays in the gun; reload pulls one from the pack; ammo cases give pack items and say "no room in the pack" when full; the HUD's ammo count reads the pack. Links: [[weapon-loot-decisions-12-19]] (ammo plentiful in a siege, scarce on expeditions), [[one-proper-world]].
+
+**Same day, director:** "Ammo cases can maybe fill the magazine into the pack until 6 ? So we dont over fill the pack." Lead's reading (told to him, not yet confirmed): a tap on an ammo case tops the pack up to 6 magazines and stops, so ammo does not eat the pack by accident; 6 = one full slot (stack size 6, replaces the stand-in 5). Taking more than 6 is a deliberate act: hold F, like "hold F all" elsewhere. Both 6s are one live number each.
