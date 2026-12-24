@@ -97,7 +97,7 @@ res("Fire","check.log_flame_still_min","Split log, still air",f"={fl('{wood.log_
 REF["log.approved"]=REF["check.log_flame_still_min"].replace("$C$","$D$")
 for w,k in [("Kindling","kindling"),("Stick","stick"),("Round","round")]:
     f=fl("{wood.%s_cm}"%k,"0"); res("Fire",None,f"{w}, still air",f"={f}","minutes",0.01,600,"The approved column shortens all wood by the same share. That is my reading, to be checked." if k=="kindling" else "",appr=f"={f}{AP}",key="f"+k)
-f=fl("{wood.log_cm}","0"); res("Fire","check.log_flame_hull_min","Split log behind full walls, night wind",f"={f}","minutes",0.5,120,"Behind full walls no wind reaches the wood in the game. Walls with gaps let some in, and then it is shorter.",appr=f"={f}{AP}")
+f=fl("{wood.log_cm}","0"); res("Fire","check.log_flame_hull_min","Split log behind full walls, night wind",f"={f}","minutes",0.5,120,"Full walls let no wind reach the wood. The crash hull is not quite that: it lets 3% in, so a log there lasts about 54.",appr=f"={f}{AP}")
 f=fl("{wood.log_cm}",NW); res("Fire",None,"Split log in the open, night wind",f"={f}","minutes",0.2,120,"In a big fire. In a small one the wind feeds it less: up to 23 minutes today.",appr=f"={f}{AP}",key="fo")
 res("Fire",None,"Split logs flaming end to end for one night, behind full walls","={world.night_min}/{check.log_flame_hull_min}","logs",0.05,30,"One log at a time. A bigger fire uses more.",appr="={world.night_min}/{check.log_flame_hull_min}*{check.log_flame_still_min}/{log.approved}",key="fn")
 res("Fire","check.warm_edge_10kw_m","Warm circle of a 10 kW fire","={fire.warm_edge_m}+{fire.warm_edge_per_kw}*SQRT(10)","m",0.5,20,"How warm it feels inside the circle is not in this version.")

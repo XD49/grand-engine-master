@@ -43,6 +43,7 @@ The loader's coder doubted `check.log_flame_hull_min`. The doubt was right: the 
 | In the open, night wind, in a big fire | 22.7 minutes | **15.7** |
 
 - In a small fire the wind feeds less, so the open log lasts longer, up to about 23 minutes.
+- **The crash hull is not a full wall.** The night runs measured a flame shelter of 0.97 there. A log in the hull lasts about 54 minutes, so a run there will not give 56.8.
 - It is a result, not a setting. The coder was told before the file changed.
 - It is still read from the code. The game's own run has not confirmed it.
 
@@ -154,7 +155,7 @@ The last four tabs are grey. They are not for tuning. All 168 places, with the o
 
 **Title:** The balance sheet: the repeated rows are gone
 **Picture:** [SYS-SHEET-1_picture.png](SYS-SHEET-1_picture.png)
-**Text:** You were right. 66 rows were old copies from the game's files, and the small machine stood there twice. Now each number stands once. It is the same link. No number was changed.
+**Text:** You were right. 66 rows were old copies from the game's files, and the small machine stood there twice. Now each number stands once. It is the same link. No number of the game was changed.
 **Question:** Should the machine on patrol share its health and time between bites with the raid?
 **Choices:** Yes, one number (my pick) / Keep them apart
 

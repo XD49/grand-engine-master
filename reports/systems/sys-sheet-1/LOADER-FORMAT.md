@@ -56,7 +56,7 @@ A refused file changes nothing, not even the good rows.
 
 Use the game's own functions, not a copy of the sheet's formula. Otherwise this check proves nothing. Print them as `name,value`. The game's result must lie between `lowest` and `highest` of its row.
 
-All on flat ground, height 0, full warmth and health 100, no fire. "Hull" is shelter 1.
+All on flat ground, height 0, full warmth and health 100, no fire. "Hull" in a name means shelter 1, set by hand. Do not run it in the crash hull itself: the night runs measured 0.97 for a flame there and 0.83 for his body.
 
 | Result | What to run |
 |---|---|
