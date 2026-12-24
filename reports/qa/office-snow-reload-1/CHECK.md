@@ -1,3 +1,24 @@
+# Check: OFFICE-SNOW-RELOAD-1, seeds 2 and 3 and the corrected page
+
+**PASS WITH NOTES.** My page corrections are in, and seed 3 shows the same fault and the same cure as seed 1.
+
+Checked at `c85cb952f` on `office/snow-reload-1`: the changes since `188c3e6a2`, and the table counted again from the four new traces. I ran no Unity. Newest park note: add 216.
+
+1. **The climbed wall reads 29 to 51 degrees, not "40 to 47".** The office's own correction names one point of 34. In `hill2_after_seed1.txt` about 20 of the 70 readings are under 40, and the lowest is 29. The page has the range in two places.
+2. **Two speed ranges in the seed 3 table are too narrow.** Footsteps 70 to 86, without the fix: mostly 0.6 to 0.8 m a second, but single readings go down to 0.35. With the fix: 0.85 to 3.3, not 1.7 to 2.7. The result is the same: he is much faster with the fix.
+
+**Holds up (counted by me):**
+- Seed 3, readings of 0.45 m or more on the way home: 91 of 227 without the fix, 0 of 179 with it. All 91 lie between footsteps 70 and 86.
+- Seed 2: 0 of 165 and 0 of 164. The page says itself that seed 2 does not test the fault.
+- The bare-land counts at the start and after the window moves, for all four runs.
+- All four runs got home with the core, 0 failed, with the clock forced to 12:00.
+- The hill is the free climber. The trace now prints it. That closes my older notes 4 to 6. Where the wrong speed number comes from is still open, and the page says so.
+- An old save can bring bare land back. The page now says so.
+
+**Not proved:** no picture shows the change to the director. The page explains why the pond pair cannot.
+
+## Older check
+
 # Check: OFFICE-SNOW-RELOAD-1, the snow on a page the ground window fills
 
 **PASS WITH NOTES. The fix is right and can be merged.** The notes are about two side findings on the page, not about the fix. I found the cause of one in the code and most likely the other.
