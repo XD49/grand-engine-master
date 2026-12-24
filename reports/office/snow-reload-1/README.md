@@ -12,13 +12,14 @@ Three commits, so that the fix can be taken alone:
 
 ## Weak points first
 
-- **One seed for the field proof.** Two pairs of runs, seed 1 at noon, each without and with the fix. The edit-mode tests cover every point of a whole 512 m window of the loop scene's land, seed 1 only.
+- **Three seeds for the field proof, one of them proves nothing.** Seed 1 (two pairs) and seed 3 show the fault on the walk home and its end with the fix; seed 2 never walks over the bare land on the way home. The edit-mode tests cover every point of a whole 512 m window of the loop scene's land, seed 1 only.
 - **The test's "the feet read" is the plain rule** (loose + pressed / 0.4 where no fine print is trodden), with the density copied into the test as a number. The Terrain tests cannot reach `MoveBody`. The test compares before with after, so it still holds if the density changes.
 - **The still shows the bare land only faintly** (window move 7, in view about 30 degrees left). The counts below are the proof; the still is only a picture.
 - **Found, not fixed (outside this brief):**
   - the soles leave no fine print the walk can read in the crash world;
-  - on a steep rock face the wall climb restarts again and again for 35 s (the hill, 293 to 303 m out).
+  - on a steep terrain face the walk turns into 35 s of free climbing, and the speed number reads 4 to 9 m/s there while he makes about 0.4 m/s (the hill, 293 to 303 m out).
   Both are below.
+- **An old save can still bring bare land back (from the code, not run).** A page he changed is saved with its loose and packed snow (`GroundData.Page.Loose/Packed`, kept when `Changed`), and `GroundData.ImportPage` writes them back over the fresh fill. A page he changed while it was bare (without the fix) was saved bare, so it loads bare even with the fix: the fix mends fresh fills, not the snow already saved.
 
 ## The cause, with its values
 
@@ -101,24 +102,50 @@ Seed 1, noon, e8fe272f2, the same bot run (`-cw30 -cwHome -cwRun 3 -cwSnowTrace`
 
 The second pair (`reload2_*`, with the new prints) gives the same depths at the same points, and the walk home took 260 s without the fix against 201 s with it. All four runs got home with the core, 0 failed.
 
+**Seeds 2 and 3 (Lead, Dopamine Factory), on e8fe272f2, without and with 129d2f449; depth only.**
+
+| | seed 2 without | seed 2 with | seed 3 without | seed 3 with |
+|---|---|---|---|---|
+| bare dry land at the start (no born snow; no water, not rock) | 23,337 | 3,832 | 31,717 | 2,399 |
+| bare dry land after the window moves, lowest to highest | 35,605 to 67,652 | 3,832 to 10,949 | 45,065 to 145,794 | 2,196 to 3,126 |
+| the feet at crumbs 9 / 15 / 21 / 43, out | 0.20 / 0.20 / 0.20 / 0.13 | the same | 0.14 / 0.14 / 0.12 / 0.14 | the same |
+| the same crumbs, home | 0.20 / 0.20 / 0.20 / 0.13 | the same | 0.14 / 0.14 / 0.12 / 0.14 | the same |
+| home samples reading 0.45 m or more (of all home samples) | 0 of 165, deepest 0.21 | 0 of 164, deepest 0.21 | **91 of 227, deepest 0.58** | 0 of 179, deepest 0.20 |
+| home footsteps 70 to 86 of 108 (about 74 to 127 m from the crash) | - | - | **0.52 to 0.58 m**, 0.6 to 0.8 m/s | 0.18 to 0.20 m, 1.7 to 2.7 m/s |
+| the same stretch on the way out (crumbs 24 to 38) | - | - | 0.20 m | 0.20 m |
+
+- **Seed 2 does not test the fault.** Without the fix, no point he walks home over reads deep: the bare land there lies off his path. So seed 2 proves little about the walk; its bare-land counts still show the fault at the start.
+- **Seed 3 tests it and shows the same as seed 1:** a stretch that read 0.20 m on the way out reads 0.52 to 0.58 m on the way home without the fix, and 0.18 to 0.20 m with it. The 4 crumbs read here lie off that stretch, so they read the same both ways.
+- All four runs got home with the core, 0 failed. Traces: `traces/seed{2,3}_{before,after}.txt`.
+
+**The pond still pair (Lead): not made, it cannot show the change at the start.**
+- The ground is drawn from the live data only within `TerrainSettings.drawRadius`, 128 m of him. Beyond that the far land is drawn from another source and looks the same with and without the fix.
+- First try: the largest bare patch with a pond near it, 189 m out at (-111, -276), camera (-104.8, 15.1, -290.6) at 12:05. Its born snow went 0.000 → 0.350 m with the fix, and the bare dry points in view 7,104 → 1,158, but only 18 of 129,600 sampled pixels changed: the picture is the far land's.
+- Second try, inside the drawn range (patch within 95 m of where he stands, (7, -130)): the best patch away from the water's edge has 12 bare points, and its born snow reads 0.20 m both ways. Near the start there is no bare patch to show; the 48,161 bare points at the start all lie past the drawn range.
+- No picture was brightened or edited. A pair that shows it would need him standing near such a patch, so walking first.
+
 ## Read, not changed
 
-**The hill, 285 to 312 m out (every 0.5 s, `ODD` lines; the cause in run `hill_after`, with the fix):**
-- It is the same with and without the fix, so it is not this fault. The snow there is a real thin cover: loose 0.12, packed 0.02.
-- It is neither the bot dashing back and forth nor the game sliding him down. He is grounded, not sliding, holding W without Shift.
-- **What holds his walk at 0: the climb.** At 188.8 s, on ground of kind Rock with a 39-degree fall line, the game starts a wall climb ("climb wall up", `MixBody.Climbing`). From then until 223.8 s, the only holder of his walk's speed share is `MixClimber.climbKey`, at 0.00 (`MixClimber.Outs`: Climbing or exiting → 0). No act (`MoveAct` None).
-- **It is no boulder.** Nothing solid but the terrain's own ground is within 2 m at any sample; the ground under him is the terrain's Rock.
-- **The climb restarts again and again.** The climb's own clock (`MixBody.ClimbTime`) reads 0.0 in 70 of 71 samples over 35 s: the clip is started anew all the time instead of playing out. He creeps up 10 m of height on its moves (0.1 to 0.5 m per 0.5 s).
-- **The speed reads 4.4 to 8.8 m/s** over the stretch while his flat walked velocity is (0.00, 0.00). That is the climb's own movement, not his walk.
-- **It ends at 224.3 s:** a moment in the air (grounded False) as he comes off the top onto Rubble, then frozen soil. His stamina is drained (11 → 1 over the climb), and the cap falls from 96 to 82 at that moment, as after a fall or a hard effort.
-- **Likely a game fault:** a climb that keeps restarting on a steep rock face that W walks into. Where it starts (`MixClimberWorld` or the walk's own climb check) is not traced; that is for whoever owns the climb.
+**The hill, 285 to 312 m out (every 0.5 s, `ODD` lines; runs `hill_after` and `hill2_after`, both with the fix):**
+- It is the same with and without the fix, so it is not this fault.
+- **Readings that stand still there, so not proved:** from 189 to 224 s his slope (28°), fall line (39°) and snow (loose 0.12, packed 0.02) never change while he rises 11 m. They are frozen readings, not the ground he is on.
+- **He is on the free climber.** From 188.8 s to 223.8 s `FreeClimber.OnWall` is true ("on the wall: 40 to 47 deg"), `Mix.Climbing` is true, the walk rules are off (`FreeClimber.cs:298`, rules "none") and the only holder of his walk's speed share is `MixClimber.climbKey` at 0.00 (`MixClimber.cs:74`). No act, no cold hold, no knock-down, `Held` false.
+- **It is no boulder.** Nothing solid but the terrain's own ground is within 2 m at any sample.
+- **The climb does not restart (corrected).** The climb clock (`MixBody.ClimbTime`) reads 0.0 because the free climber hands the body its held climb pose again every frame (`FreeClimber.Place`, the `Mix.Climb(held, ...)` calls), by design. My first reading, "a climb that keeps restarting", was wrong.
+- So the hill is 35 s of free climbing up a 40 to 47° face of terrain that he walked into holding W. He rises about 11 m, his stamina runs down (11 → 1) and its cap falls from 96 to 82 as he tops out (224.3 s, a moment in the air, then Rubble and frozen soil). Whether a walk into that slope should start a free climb is a design question, not shown to be a fault.
+- **The speed number there (Walker.Speed, 4.4 to 8.8 m/s):** `Walker.cs:193` sets it from the CharacterController's last velocity. On the wall his own walk is 0 (flatVel 0.00) and so is the walk's downward push (vy 0.00), so it is not "the push into the slope". The controller's velocity reads 3.5 to 7.9 m/s up and 4.6 to 8.8 m/s back from the wall, while he makes about 0.4 m/s. The climber places him each frame by teleport (`FreeClimber.Tp` → `MixClimber.OwnMove` → `Walker.Teleport`), and the speed is a leftover of the controller's velocity, not his progress. Exactly where that value comes from is not traced.
+- What reads `Walker.Speed` (game code): the camera's head bob (`Move/WalkPlay/WalkPlayFeel.cs:42`) and the "moving" breath (`WalkPlayFeel.cs:111`); the cold body's walking/running state (`FireScene/ColdBody.cs:110`), whose running warmth cost (`Fire/Cold.cs:75`) the shipped zero rule bypasses (`ColdBody.cs:119`); the old body's gait (`Anim/BodyRig.cs`, not used in the crash world); the dev sole meter and speed label (`Anim/AnimRig.cs:294, 309`); the foot pins (`Anim/Mix/MixBody.cs:227`, only when not climbing). Footsteps count distance (`Camp/LoopSfx.cs:70`), not speed; no machine hearing and no stamina rule reads it. So a player would notice it at most as head bob or breath while climbing.
 
 **His trail at the sole prints (`TRAIL` lines, the Checker's point 1):**
-- I read the fine print grid in a 1.2 m circle around each crumb, every 10 s, out and home, in both runs.
-- **Not one fine cell pressed deeper than 0.01 m was found near any crumb, at any time.** At each crumb: "print 0.000, the feet read 0.20".
-- So in the crash world the soles leave nothing the walk can read. It is not only "a point between two prints reads 0".
-- Where the soles press: `Anim/AnimRig.Press` → `SnowPrints.PressBox` → `PressPoint`. That only happens if `settings.snow.finePrints` is on and the print grid is the valley's ground, and `PressPoint` skips a point whose snow over the firm floor is 0.005 m or less. Which of these stops it here is not traced.
-- Whether a player's own trail should count as trail is still the director's question. A change would go in `MoveBody.LooseUnder`'s trodden test (`Move/MoveBody.cs:230`) or in the sole press above.
+- I read the fine print grid in a 1.2 m circle around 4 crumbs (9, 15, 21 and 43), every 10 s, out and home, in both runs.
+- **At those 4 crumbs, not one fine cell pressed deeper than 0.01 m was found, at any time.** At each: "print 0.000, the feet read 0.20".
+- **Why, from the code (the Checker's reading, checked):** in the crash world nothing presses a sole print.
+  - `NightScene.cs:131` sets `MoveBody.FootPrintsOnly`, so the body's own trench is off (`MoveBody.cs:179`) and the feet are meant to press instead.
+  - The feet that press are the old body's: `ColdMannequin.PressFoot` → `SnowPrints.PressSole` (`FireScene/ColdMannequin.cs:47`), with its `AnimRig`.
+  - `WorldPlayer.Make` switches the old body's object off before its Start (`Loop/WorldPlayer.cs:34`).
+  - The new body (`Anim/Mix`, `Rig`, `WorldPlayer`) has no line that presses a print.
+  - My earlier note named `AnimRig.Press` as his body's press; that was wrong: it is the old body's.
+- This is with Coder 5 as a fault. Nothing changed here.
 
 **The start rock bank** (`CrashWatchSettings.startBankOff`):
 - It is taken out in `CrashWatchRig.BankOffTick()` (`CrashWatch/CrashWatchRig.cs:174`), called from `Update`.
