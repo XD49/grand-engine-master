@@ -1,0 +1,54 @@
+RUN the raid follows the light: OFF; the light pulls from 30 m, spawn at the light False, the view closes in False
+LEG the way to the sleeper: warmth 100, health 100; alive 0, the raid off
+RESULT light off, the way to the sleeper: 267 s, 433 m; reached him (4 m) 0, within 25 m 0, nearest 73.4 m; bites 0, killed 0, sent 0; warmth 100 to 6, health 100 to 100; the light pulled 0 s (next: the raid at the sleeper)
+    the light: on him 0 s, not 267 s, more than 10 m from him 267 s; no machine within 25 m for 267 s in all, 267 s at the longest; slower than 0.9 m/s for 14 s over 11 m
+    health lost: small machines 0 hits, 0 points; the charger 0 hits, 0 points
+LEG the raid at the sleeper: warmth 6, health 100; alive 3, the raid off
+    0 s:   5 m from the sleeper, walked 0; warmth 6, health 100; gaze Wandering, light 930 m from him, pulls no; raid over wave 0, alive 3, 0 within 25 m, nearest 73; bites 0, reached 0
+   10 s:   4 m from the sleeper, walked 3; warmth 17, health 100; gaze Wandering, light 1231 m from him, pulls no; raid over wave 0, alive 3, 0 within 25 m, nearest 62; bites 0, reached 0
+   20 s:   5 m from the sleeper, walked 6; warmth 43, health 100; gaze Holding, light 5 m from him, pulls no; raid over wave 0, alive 3, 0 within 25 m, nearest 48; bites 0, reached 0
+   30 s:   4 m from the sleeper, walked 9; warmth 69, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 1, alive 5, 0 within 25 m, nearest 31; bites 0, reached 0
+   40 s:   4 m from the sleeper, walked 11; warmth 95, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 1, alive 5, 3 within 25 m, nearest 16; bites 0, reached 0
+   50 s:   3 m from the sleeper, walked 20; warmth 100, health 86; gaze Locked, light 0 m from him, pulls no; raid on wave 2, alive 8, 4 within 25 m, nearest 1; bites 1, reached 1
+   60 s:   1 m from the sleeper, walked 25; warmth 100, health 93; gaze Locked, light 0 m from him, pulls no; raid on wave 2, alive 7, 6 within 25 m, nearest 2; bites 1, reached 4
+   70 s:   1 m from the sleeper, walked 25; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 3, alive 5, 0 within 25 m, nearest 41; bites 1, reached 4
+   80 s:   1 m from the sleeper, walked 25; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 3, alive 0, 0 within 25 m, nearest none; bites 1, reached 4
+   90 s:   1 m from the sleeper, walked 25; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 4, alive 4, 0 within 25 m, nearest 43; bites 1, reached 4
+  100 s:   1 m from the sleeper, walked 25; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 4, alive 0, 0 within 25 m, nearest none; bites 1, reached 4
+  110 s:   1 m from the sleeper, walked 25; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 5, alive 3, 0 within 25 m, nearest 35; bites 1, reached 4
+  120 s:   1 m from the sleeper, walked 25; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 6, alive 6, 0 within 25 m, nearest 35; bites 1, reached 4
+RESULT light off, the raid at the sleeper: 125 s, 25 m; reached him (4 m) 4, within 25 m 7, nearest 0.9 m; bites 1, killed 42, sent 53; warmth 6 to 100, health 100 to 100; the light pulled 0 s (next: after the thaw, before the core)
+    the light: on him 99 s, not 27 s, first lost at 51 s, more than 10 m from him 17 s; no machine within 25 m for 91 s in all, 57 s at the longest; slower than 0.9 m/s for 3 s over 2 m
+    health lost: small machines 1 hits, 14 points; the charger 0 hits, 0 points
+LEG after the thaw, before the core: warmth 100, health 100; alive 14, the raid on, wave 7
+    0 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Blind, light 0 m from him, pulls no; raid on wave 7, alive 14, 0 within 25 m, nearest 30; bites 0, reached 0
+RESULT light off, after the thaw, before the core: 6 s, 2 m; reached him (4 m) 0, within 25 m 1, nearest 22.0 m; bites 0, killed 0, sent 0; warmth 100 to 100, health 100 to 100; the light pulled 0 s (next: the walk home with the core)
+    the light: on him 0 s, not 6 s, more than 10 m from him 3 s; no machine within 25 m for 3 s in all, 3 s at the longest; slower than 0.9 m/s for 0 s over 0 m
+    health lost: small machines 0 hits, 0 points; the charger 0 hits, 0 points
+LEG the walk home with the core: warmth 100, health 100; alive 14, the raid on, wave 7
+SAME START (from the other trip): alive 14 by itself, 12 now; wave 7, breakers 0; next wave in 7.0 s by itself, 7.0 s now
+    0 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Blind, light 22 m from him, pulls no; raid on wave 7, alive 12, 0 within 25 m, nearest 34; bites 0, reached 0
+         361 m from home, at (28, 230); speed 0.0, shares: snow and slope 0.75, held by others (the cold) 1.00, snow x0.75  wind x1.00  load x1.00, slope 0 deg, loose snow 0.20 m, stamina 100
+SNOW 358 m from home at (28, 228), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (148 s later); speed 3.0 then, 2.5 now
+SNOW 355 m from home at (28, 225), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (150 s later); speed 3.0 then, 2.3 now
+    5 s:   9 m from the sleeper, walked 9; warmth 99, health 94; gaze Lost, light 8 m from him, pulls no; raid on wave 7, alive 12, 3 within 25 m, nearest 18; bites 0, reached 0
+         351 m from home, at (28, 221); speed 0.4, shares: snow and slope 0.63, held by others (the cold) 1.00, snow x0.75  wind x1.00  load x1.00, slope 6 deg, loose snow 0.20 m, stamina 93
+SNOW 351 m from home at (28, 221), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (154 s later); speed 3.0 then, 2.2 now
+SNOW 347 m from home at (27, 217), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (158 s later); speed 1.9 then, 2.2 now
+SNOW 343 m from home at (27, 213), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (162 s later); speed 1.9 then, 2.0 now
+   10 s:  19 m from the sleeper, walked 20; warmth 96, health 80; gaze Searching, light 15 m from him, pulls no; raid on wave 8, alive 27, 3 within 25 m, nearest 1, breaker 73; bites 1, reached 3
+         341 m from home, at (27, 211); speed 2.0, shares: snow and slope 0.57, held by others (the cold) 1.00, snow x0.75  wind x1.00  load x1.00, slope 9 deg, loose snow 0.20 m, stamina 85
+SNOW 339 m from home at (26, 209), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (166 s later); speed 1.9 then, 1.4 now
+SNOW 335 m from home at (26, 205), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (172 s later); speed 1.9 then, 1.2 now
+   15 s:  26 m from the sleeper, walked 26; warmth 94, health 52; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 40, 3 within 25 m, nearest 2, breaker 68; bites 3, reached 3
+         335 m from home, at (26, 205); speed 1.1, shares: snow and slope 0.49, held by others (the cold) 0.64, snow x0.75  wind x1.00  load x1.00, slope 14 deg, loose snow 0.20 m, stamina 77
+SNOW 331 m from home at (26, 201), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (178 s later); speed 1.9 then, 0.9 now
+   20 s:  31 m from the sleeper, walked 31; warmth 91, health 38; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 40, 6 within 25 m, nearest 2, breaker 62; bites 4, reached 3
+         330 m from home, at (26, 200); speed 1.1, shares: snow and slope 0.45, held by others (the cold) 0.70, snow x0.75  wind x1.00  load x1.00, slope 17 deg, loose snow 0.20 m, stamina 69
+RESULT light off, the walk home with the core: 22 s, 33 m; reached him (4 m) 3, within 25 m 6, nearest 0.8 m; bites 7, killed 0, sent 28; warmth 100 to 90, health 100 to 0; the light pulled 0 s (next: after the thaw, before the core)
+    the light: on him 10 s, not 12 s, more than 10 m from him 11 s; no machine within 25 m for 3 s in all, 3 s at the longest; slower than 0.9 m/s for 2 s over 1 m
+    health lost: small machines 7 hits, 90 points; the charger 0 hits, 0 points
+LEG after the thaw, before the core: warmth 90, health 0; alive 40, the raid off
+RESULT light off, after the thaw, before the core: 0 s, 0 m; reached him (4 m) 0, within 25 m 0, nearest none; bites 0, killed 0, sent 0; warmth 90 to 90, health 0 to 0; the light pulled 0 s (HE DIED)
+    the light: on him 0 s, not 0 s, more than 10 m from him 0 s; no machine within 25 m for 0 s in all, 0 s at the longest; slower than 0.9 m/s for 0 s over 0 m
+    health lost: small machines 1 hits, 10 points; the charger 0 hits, 0 points

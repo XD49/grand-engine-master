@@ -363,7 +363,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ===== 11. home, the way he came, fighting what comes =====
             phase30 = "the walk home with the core"; float tRun = Time.time, wRun = walked30, warmR = cb30.Warmth, hpR = cb30.Health; int stuckR = stuck30, bitesR = life ? life.Bites : 0, fightsR = 0, alive0 = rig ? rig.Alive : 0; float walkLog = Time.time;
-            var back = sl.transform.position - fwd * 4.5f; back.y = r.GroundY(back.x, back.z); yield return Go30(back, 1.0f, 20f, false);
+            var back = sl.transform.position - fwd * 4.5f; back.y = r.GroundY(back.x, back.z); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwRunNow") < 0) yield return Go30(back, 1.0f, 20f, false); // -cwRunNow (RAID-LIGHT-1): he runs from the first step
             var wk = T.Player; float deepR = 0f, wetR = 0f;
             // the way he came: his own footsteps from the walk out (every 6 m), in reverse; the nearest one ahead of him first
             var way = new List<Vector3>(crumbs30); way.Reverse(); way.Add(sp); int wi = 0; { float bd = 1e9f; for (int i = 0; i < way.Count; i++) { float d = Flat(way[i] - pl.position).magnitude; if (d < bd) { bd = d; wi = i; } } }

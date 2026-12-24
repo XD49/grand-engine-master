@@ -24,7 +24,7 @@ namespace GE.Survival.WatchBeam.RaidLight
         static void Say(string s) { Debug.Log("COREHOME-LIGHT " + s); File.AppendAllText(file, s + "\n"); }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         // one stretch of the trip
-        sealed class Leg { public string Name; public float T0, Dist, Near = 1e9f; public int Bites0, Sent0, Kills0, Big; public readonly HashSet<long> Reached = new HashSet<long>(), In25 = new HashSet<long>(); public float Warm0, Hp0, PullS, OnS, LostS, FarS, Far25S, Run25, Max25, LostAt = -1f, SlowS, SlowM; public Vector3 Last; }
+        sealed class Leg { public string Name; public float T0, Dist, Near = 1e9f, BigHp, SmallHp; public int BigN, SmallN, Bites0, Sent0, Kills0, Big; public readonly HashSet<long> Reached = new HashSet<long>(), In25 = new HashSet<long>(); public float Warm0, Hp0, PullS, OnS, LostS, FarS, Far25S, Run25, Max25, LostAt = -1f, SlowS, SlowM; public Vector3 Last; }
         static Leg leg; static SwarmSleeper sl; static ColdBody cb; static float next, filmNext; static bool wrote; static Camera eye; static RenderTexture rt; static int shot;
 
         public static void RunAndQuit()
@@ -46,6 +46,8 @@ namespace GE.Survival.WatchBeam.RaidLight
                 leg = new Leg { Name = want, T0 = Time.time, Bites0 = life.Bites, Sent0 = rc ? rc.Sent : 0, Kills0 = rig.Kills, Warm0 = cb.Warmth, Hp0 = cb.Health, Last = p }; next = 0f; wrote = false;
                 Say($"LEG {want}: warmth {cb.Warmth:0}, health {cb.Health:0}; alive {rig.Alive}, the raid {(rc && rc.Running ? $"on, wave {rc.Wave}" : "off")}");
             }
+            if (leg.Name.StartsWith("the walk") && rc && Arg("-rlSame") != null) Same(rig, rc);
+            { float dh = hpWas - cb.Health; if (dh > 30f) { leg.BigN++; leg.BigHp += dh; Say($"HIT {Time.time - leg.T0:0.0} s: {dh:0} health in one frame (the charger)"); } else if (dh > 5f) { leg.SmallN++; leg.SmallHp += dh; } hpWas = cb.Health; }
             if (cb.Dying && !wrote) End("HE DIED"); if (wrote) return;
             leg.Dist += Flat(p - leg.Last).magnitude; leg.Last = p; if (me.Spot != null) leg.PullS += Time.deltaTime;
             float nr = 1e9f; int n25 = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { float d = Flat(rig.Pos[k] - p).magnitude; long id = (long)rig.Gen[k] * 100000 + k; if (d < nr) nr = d; if (d <= 25f) { n25++; leg.In25.Add(id); } if (d <= 4f) leg.Reached.Add(id); }
@@ -58,6 +60,17 @@ namespace GE.Survival.WatchBeam.RaidLight
             float t = Time.time - leg.T0;
             if (t >= next && sl) { next += leg.Name.StartsWith("the walk") ? 5f : 10f; Say($"  {t,3:0} s: {Flat(p - sl.transform.position).magnitude,3:0} m from the sleeper, walked {leg.Dist:0}; warmth {cb.Warmth:0}, health {cb.Health:0}; gaze {(g ? g.State.ToString() : "none")}, light {(g ? Flat(g.LandAt - p).magnitude : -1f):0} m from him, pulls {(me.Spot != null ? "yes" : "no")}; raid {(rc && rc.Running ? "on" : "over")} wave {(rc ? rc.Wave : 0)}, alive {rig.Alive}, {n25} within 25 m, nearest {(nr > 1e8f ? "none" : nr.ToString("0"))}{(br < 1e8f ? $", breaker {br:0}" : "")}; bites {life.Bites - leg.Bites0}, reached {leg.Reached.Count}"); if (leg.Name.StartsWith("the walk")) Say($"         {Flat(p - CrashWatchRig.I.SpawnAt).magnitude:0} m from home, at ({p.x:0}, {p.z:0}); {pace}"); }
             if (film != null && sl && (sl.Thawed || sl.Taken) && Time.time >= filmNext) { filmNext = Mathf.Max(filmNext + 0.1f, Time.time); Film(t); }
+        }
+        // -rlSame <file>: both trips of a pair go on from the same machines. The first trip writes down where they stand at the take, the second gets them; both are built anew, the next wave comes 8 s after the take, each wave draws from its own seed
+        static bool same; static float hpWas;
+        static void Same(SwarmRig rig, RaidClock rc)
+        {
+            if (same) { if (rc.Running && rc.NextWaveS >= 0f && rc.NextWaveS < 0.5f) Random.InitState(1000 + rc.Wave); return; }
+            same = true; string f = Arg("-rlSame"); var inv = System.Globalization.CultureInfo.InvariantCulture; int was = rig.Alive; float next = rc.NextWaveS; int wave = rc.Wave, big = SwarmBreaker.All.Count(b => b && b.Now != SwarmBreaker.State.Dead); bool first = !File.Exists(f);
+            if (first) File.WriteAllLines(f, Enumerable.Range(0, rig.Count).Where(rig.IsAlive).Select(k => string.Format(inv, "{0:R} {1:R} {2:R} {3:R}", rig.Pos[k].x, rig.Pos[k].y, rig.Pos[k].z, rig.Yaw(k))));
+            Random.InitState(1); rig.Clear(); rig.RaidSpawn = true; foreach (var l in File.ReadAllLines(f)) { var q = l.Split(' ').Select(x => float.Parse(x, inv)).ToArray(); rig.Spawn(new Vector3(q[0], q[1], q[2]), q[3]); } rig.RaidSpawn = false;
+            if (rc.Running && next >= 0f && next < 8f) rc.Hold(8f - next);
+            Say($"SAME START ({(first ? "written down" : "from the other trip")}): alive {was} by itself, {rig.Alive} now; wave {wave}, breakers {big}; next wave in {next:0.0} s by itself, {rc.NextWaveS:0.0} s now");
         }
         // the snow under him over the same ground, out and back: a point every 4 m of the way out, met again within 2.5 m on the way home
         static readonly List<(Vector3 At, float T, float Loose, float Speed)> outWay = new List<(Vector3, float, float, float)>(); static readonly HashSet<int> met = new HashSet<int>(); static float jumpWas = -1f, jumpT;
@@ -74,7 +87,7 @@ namespace GE.Survival.WatchBeam.RaidLight
         static void End(string why)
         {
             wrote = true; var rig = SwarmRig.I; var life = rig ? rig.GetComponent<SwarmLife>() : null; var rc = RaidClock.I;
-            Say($"RESULT {(old ? "light off" : "light on")}, {leg.Name}: {Time.time - leg.T0:0} s, {leg.Dist:0} m; reached him (4 m) {leg.Reached.Count}{(leg.Big > 0 ? " and a breaker" : "")}, within 25 m {leg.In25.Count}, nearest {(leg.Near > 1e8f ? "none" : leg.Near.ToString("0.0") + " m")}; bites {(life ? life.Bites - leg.Bites0 : -1)}, killed {(rig ? rig.Kills - leg.Kills0 : -1)}, sent {(rc ? rc.Sent - leg.Sent0 : 0)}; warmth {leg.Warm0:0} to {(cb ? cb.Warmth : -1f):0}, health {leg.Hp0:0} to {(cb ? cb.Health : -1f):0}; the light pulled {leg.PullS:0} s ({why})"); Say($"    the light: on him {leg.OnS:0} s, not {leg.LostS:0} s{(leg.LostAt >= 0f ? $", first lost at {leg.LostAt:0} s" : "")}, more than 10 m from him {leg.FarS:0} s; no machine within 25 m for {leg.Far25S:0} s in all, {leg.Max25:0} s at the longest; slower than 0.9 m/s for {leg.SlowS:0} s over {leg.SlowM:0} m");
+            Say($"RESULT {(old ? "light off" : "light on")}, {leg.Name}: {Time.time - leg.T0:0} s, {leg.Dist:0} m; reached him (4 m) {leg.Reached.Count}{(leg.Big > 0 ? " and a breaker" : "")}, within 25 m {leg.In25.Count}, nearest {(leg.Near > 1e8f ? "none" : leg.Near.ToString("0.0") + " m")}; bites {(life ? life.Bites - leg.Bites0 : -1)}, killed {(rig ? rig.Kills - leg.Kills0 : -1)}, sent {(rc ? rc.Sent - leg.Sent0 : 0)}; warmth {leg.Warm0:0} to {(cb ? cb.Warmth : -1f):0}, health {leg.Hp0:0} to {(cb ? cb.Health : -1f):0}; the light pulled {leg.PullS:0} s ({why})"); Say($"    the light: on him {leg.OnS:0} s, not {leg.LostS:0} s{(leg.LostAt >= 0f ? $", first lost at {leg.LostAt:0} s" : "")}, more than 10 m from him {leg.FarS:0} s; no machine within 25 m for {leg.Far25S:0} s in all, {leg.Max25:0} s at the longest; slower than 0.9 m/s for {leg.SlowS:0} s over {leg.SlowM:0} m"); Say($"    health lost: small machines {leg.SmallN} hits, {leg.SmallHp:0} points; the charger {leg.BigN} hits, {leg.BigHp:0} points");
         }
         static void Film(float t)
         {

@@ -5,7 +5,7 @@ the raid follows the light (`RaidLight.follow`, on in this branch) and the view 
 
 ## Weak points first
 
-0. **The trips home below are one seed, one trip each, and did not start equal.** They show that the early take is deadly. They do not show what the light adds.
+0. **The trips home are one seed.** Only the last pair started equal (first section below). In it the light brings 22 machines near him instead of 6, and he dies either way.
 1. **Hiding behind a rock no longer saves him.** In all 9 runs with the light on, a group of machines reached him behind the rock and bit until the run ended, though the Watcher never found him again. This is the 25 m rule: machines hunt within 25 m without seeing him. Measured, not changed.
 2. **In the first 60 s after he leaves the fire, no more machines reach him than before** (far rock: old 5, 4, 2; new 2, 4, 2; these are the ones that were at him when he left). The new raid needs about 65 s to get to a rock 98 m off. The difference in 60 s is how many are closing in: 5, 5, 5 within 25 m before, 21, 22, 14 now.
 3. **At the near rock (32 m) the light changes almost nothing.** The 25 m rule already brought them there.
@@ -24,7 +24,35 @@ the raid follows the light (`RaidLight.follow`, on in this branch) and the view 
 16. **The rock and fire runs below were made without SLEEPER-FIX-1** (70c76666c) and are not repeated. No run has both switches on while he flees. The trips home above have the fix.
 17. New since b913298cf: the map now waits to move back until no machine pile stands on it. It compiles and the trips ran with it, but no run made that exact moment happen, so it is not proven.
 
-## The trip home with the core
+## He takes the core and runs at once, both trips from the same start
+
+**Core taken BEFORE clearing: he dies either way, after 20 s with the light on and 22 s with it off.** The light brings many more machines round him, but here he is dead before they matter: the first few that catch him are enough.
+
+| | light on | light off |
+|---|---|---|
+| machines alive at the take: by itself / forced to | 12 / 12 | 14 / 12 |
+| wave at the take, next wave in | 7, 7.0 s | 7, 7.0 s |
+| **does he get home** | **no, dead after 20 s, 31 m** | **no, dead after 22 s, 33 m** |
+| came within 25 m | **22** | **6** |
+| reached him (4 m) | 8 | 3 |
+| bites | 7 | 7 |
+| **what killed him** | **small machines, 7 bites** | **small machines, 7 bites** |
+| the charger | never touched him; 26 m off at 15 s | never touched him; 68 m off at 15 s |
+| health / warmth at the end | 0 / 91 | 0 / 90 |
+| the light on him / off him | 7 / 12 s | 10 / 12 s |
+| loose snow at his feet, out and back (8 points each) | 0.20 / 0.20 m | 0.20 / 0.20 m |
+
+- **Weak: one pair, one seed.** The bot does not shoot and does not dodge; a player would. The difference in machines round him (22 against 6) is what the light does here. 20 against 22 s is not a difference one pair can prove.
+- **How the start was made the same (forced, test code):** at the take, the first trip writes down where every machine stands. In both trips the machines are taken away and those 12 put back in those places. The seed is set again at the take and before each wave. The next wave came at 7.0 s in both by itself.
+- **Not forced:** where the Watcher looks (22 m from him at the take, in both), and the bot's own steps.
+- About 5 points of health go in the first 5 s without a bite, in both. Probably the jump off the block; not looked into.
+- Waves 8 and 9 came during the run in both, 28 machines in all in each trip. With the light on they are made on the light's side.
+- He got 33 m at most, so these trips say nothing about the ground near the crash.
+
+![same start, light on](samestart_on.jpg)
+![same start, light off](samestart_off.jpg)
+
+## The trip home with the core, first six trips (starts NOT equal)
 
 **Core taken BEFORE the raid was cleared: he dies, light on or off (4 of 4 trips). Core taken AFTER it was cleared: he gets home, light on or off (2 of 2 trips).**
 The office's taught bot (office/corehome-1 @ 2266063e8) lights the sleeper, fights from the top, takes the core and goes back 362 m along his own footsteps. Seed 1, one trip each.
@@ -50,9 +78,9 @@ The early take is the one that answers the director's question (can he just run?
 - **Do the light and the machines stay with him?** Run-home, light on: the light is on him 11 s and off him 12 s of the 23 s. The machines are within 25 m from the 5th second to the end. Light off: on him 10 s, off him 12 s; machines within 25 m the whole time. He dies too early to say what happens over a longer run.
 - **What killed him.** Run-home pair: the small machines, 8 bites at 14 points each. Stand-and-shoot pair: nearly all of it the charger (the wall breaker), 45 points a hit; only 0 and 1 bites there.
 - **The two trips that got home also waited** 49 and 64 s before the take, until waves 8 and 9 had come and were dead. In the four early trips those waves were still to come. So "clearing first decides it" rests on one seed, and on the wait as well as the clearing.
-- **After clearing, the walk home is empty.** No machine is alive, so the light has nothing to pull. The cold is what is left: he comes home at warmth 0 both times.
+- **After clearing, the walk home is empty.** No machine is alive, so the light has nothing to pull. He comes home at warmth 0 both times, but see the snow line below.
 - **The raid clock still says "on" (wave 9) with nobody alive**, the whole way home. There is no sign that a raid is over. The office found the same.
-- **Snow under him:** 0.20 m loose on the way out and on the way back over the same ground, at all 13 points measured in the run-home pair (7 and 6). That is only the first 34 m. In both trips that got home he is slowed to 0.7 m/s from about 57 to 17 m before the crash; the office tester has the trace of that snow jump.
+- **Snow under him:** 0.20 m loose on the way out and on the way back over the same ground, at all 13 points measured in the run-home pair (7 and 6). That is only the first 34 m. In both trips that got home he is slowed to 0.7 m/s from about 57 to 17 m before the crash. My two logs did not record the snow depth there; the office's trace reads 0.58 m on the way back, a known fault in how the ground reloads, which the office is fixing. So the last 60 m, and the warmth 0 and the health he comes home with, say nothing about cold or speed.
 - Two more run-home trips with the light on are void: the game pauses itself when its window loses the focus. The recorder now switches that off. No pause in the two run-home trips shown. The trip "after clearing, light off" had six such pauses on the way home, each over at once.
 
 Pictures from an extra camera (no screen effects, no HUD). Trip forced: clock set to 12:00, seed 1. Weather: the game's own. Warmth and health are his own here, nothing held.
@@ -60,10 +88,11 @@ Pictures from an extra camera (no screen effects, no HUD). Trip forced: clock se
 ![run home, light on](runhome_on.jpg)
 ![run home, light off](runhome_off.jpg)
 
-**Three test lines changed in `CrashWatch/Editor/CwProbeWalk.cs`, for whoever merges later** (the office changes the same file; all off by default):
+**Four test lines changed in `CrashWatch/Editor/CwProbeWalk.cs`, for whoever merges later** (the office changes the same file; all off by default):
 1. `phase30 = "clearing what is left, on top"; ...`: `-cwEarly` skips the clearing.
 2. `float tWarm = Time.time; while (!early && ...`: `-cwEarly` skips the warming up.
 3. `System.Func<bool> homeStop = ...`: `-cwRunHome` makes him not stop for machines.
+4. `var back = ...`: `-cwRunNow` skips the walk to the point in front of the block, he runs from the first step.
 With `-cwEarly` the log's "cleared in ... s" is meaningless.
 
 ## What it does
