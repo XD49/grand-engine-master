@@ -108,6 +108,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ---- a flash while it holds stops the call (SYS-WATCH-1): he is not found; a new beat calls it again from zero ----
             fire = true; f0 = found; int tk0 = calls.Taken; calls.Beat(core, () => fire); yield return Until(() => g.State == GazeState.Holding, 60f); yield return Wait(2f); bool fl = g.Blind(); float pale0 = r.GazeShare; yield return Wait(1.5f); float paleB = r.GazeShare; bool blindNow = g.State == GazeState.Blind && !g.Found;
             yield return Until(() => g.State == GazeState.Wandering, 60f);
+            // GATEFIX-1: the pale share comes back at 2 a second (GazeRig.cs:179), from blindPale; a short turn home (0.3 s on seed 7) ends before that.
+            // Wait no longer than that fade takes (+0.1 s), then measure with the same tolerance
+            { float fadeS = (1f - S.blindPale) / 2f + 0.1f; float tf0 = Time.time; yield return Until(() => Mathf.Abs(r.GazeShare - 1f) < 0.01f, fadeS); Say($"      the pale share after the turn home: {r.GazeShare:0.00}, waited {Time.time - tf0:0.00} s of at most {fadeS:0.00}"); }
             Check22(fl && blindNow && found == f0 && g.Free && calls.Taken == tk0 + 1, "a flash 2 s into the hold: the call is stopped, he is not found, and it turns back after the blind time");
             Check22(paleB < 0.6f && Mathf.Abs(r.GazeShare - 1f) < 0.01f, $"blind: the wide light went pale ({pale0:0.00} -> {paleB:0.00} of its strength) and is back at {r.GazeShare:0.00} after");
             In5.End(); Say($"      beats {calls.Beats}: called {calls.Taken}, did nothing {calls.Unheard}, taken back {calls.TakenBack}; told: found {found}, locked {locked}, lost him {lost}, freed {freed}");
