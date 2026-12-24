@@ -1965,3 +1965,4 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - 365 add 205 (25 Dec): Gym WAITS until the combined world is finished and played (agreed). No raid-end code change now.
 - 365 add 206 (25 Dec): Director: ONE raid curve always (same machines by time stayed); tier difficulty = how long he must stay. Saved in raid-never-ends-escape-gym.md; Lead's reading told to him, not yet confirmed. For the gym, later.
 - 365 add 207 (25 Dec): Raid curve CONFIRMED: one curve; each tier starts further along it + stay time. For the gym, later.
+- 365 add 208 (25 Dec): Director proposes a TEST MODE inside the combined world instead of a gym; Lead recommends yes (details in raid-never-ends-escape-gym.md), waits for his confirm; still after the combined world.
