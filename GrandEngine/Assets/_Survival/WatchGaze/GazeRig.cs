@@ -63,7 +63,7 @@ namespace GE.Survival.WatchGaze
 
         Vector3 dir; float stateT, openT, blindUntil = -99f, restUntil = -99f, sightT = -9f, lockT; Vector3 target, lockFrom, searchTo, drift; int searchN; bool released = true, fromBlind; float pale = 1f; float turnT = -1f; public string LostBy { get; private set; } = "";
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        float callT = -999f; // when the last call was taken: "found" comes S.foundAfterS after it at the soonest
+        float landedFor = -1f; float callT = -999f; // when the last call was taken: "found" comes S.foundAfterS after it at the soonest
         void Go(GazeState s) { if (s != GazeState.Lost) fromBlind = false; Debug.Log($"WATCHGAZE {State} -> {s} at {Time.time:0.00} s, frame {Time.frameCount} (wanted {Wanted:0}; it lands {Vector3.Distance(LandAt, target):0} m from the called place)"); State = s; stateT = Time.time; }
         float SearchW => Host.DrawsWide && Host.WideWidthM > 0f ? Host.WideWidthM : S.searchWidthM;
         Vector3 OnGround(Vector3 p) { p.y = Host.Surface(p.x, p.z); return p; }
@@ -141,6 +141,7 @@ namespace GE.Survival.WatchGaze
                     // it narrows from where the wide light stood onto him; then it follows at its own speed
                     float k = Mathf.SmoothStep(0f, 1f, (Time.time - lockT) / Mathf.Max(0.05f, S.narrowS));
                     if (k < 1f) LandAt = Vector3.Lerp(lockFrom, feet, k);
+                    else if (landedFor != lockT) { landedFor = lockT; LandAt = feet; } // the narrowing ends ON him: on a long frame its last step stopped short (1.9 m once) and the rest was closed at the slow follow speed
                     else { var p = Vector3.MoveTowards(Flat(LandAt), Flat(feet), S.followMs * dt); float off = (p - Flat(feet)).magnitude; p.y = off < 1f ? Mathf.Lerp(feet.y, Host.Surface(p.x, p.z), off) : Host.Surface(p.x, p.z); LandAt = p; }
                     bool inPool = Flat(feet - LandAt).magnitude <= Mathf.Max(WidthM, S.lockedWidthM) * 0.5f;
                     if (k >= 1f && !(inPool && LineFree)) { LostBy = !inPool ? "he left the pool" : "something solid came between"; LostAt = LandAt; Go(GazeState.Lost); OnLostHim?.Invoke(); }

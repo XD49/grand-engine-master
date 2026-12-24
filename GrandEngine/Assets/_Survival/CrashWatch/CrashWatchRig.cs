@@ -166,10 +166,13 @@ namespace GE.Survival.CrashWatch
         void OnEnable() { RenderPipelineManager.beginCameraRendering += OnCam; }
         void OnDisable() { if (fire && fire.LandsOn == LandsOnFire) fire.LandsOn = null; catchWait.Clear(); RenderPipelineManager.beginCameraRendering -= OnCam; if (I == this) I = null; }
 
+        public static readonly int[] BadCrashSeeds = { 8, 12, 20, 21, 25, 26, 30, 35, 38, 40 }; public static int SeedRefused { get; private set; }
         void Update()
         {
             if (!one) one = FindAnyObjectByType<OneRig>(); if (!ns) ns = FindAnyObjectByType<NightScene>(); if (!fire) fire = FindAnyObjectByType<WoodFireRig>();
             if (!T || !T.Ready || !one || !one.Ready || !ns || !ns.Done || !fire || !fire.Ready || fire.W == null) return;
+            // Lead 12-24 (the Level Designer's fault list): the crash is the fixed point on every seed, and on these ten it is open water or a 22 to 38 degree slope. Until a crash place per seed is in (LD-CRASH-PLACE-1) such a seed is refused: the world is seed 1
+            if (System.Array.IndexOf(BadCrashSeeds, T.Seed) >= 0) { Debug.LogWarning($"CW crash: seed {T.Seed} is REFUSED (the crash point there is open water or a steep slope; Level Designer 12-24). The world is made on seed 1 instead"); SeedRefused = T.Seed; T.NewSeed(1); return; }
             // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
             if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());

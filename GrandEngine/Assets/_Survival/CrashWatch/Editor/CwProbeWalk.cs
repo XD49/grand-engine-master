@@ -234,7 +234,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             float feels0 = GE.Survival.Camp.FrozenDead.CoatC;
             if (coat != null) { yield return Search30(coat, "the coat"); Check22(GE.Survival.Camp.FrozenDead.CoatC > feels0, $"2: hold F on the crewman in the seat row gives the coat, worn at once (+{GE.Survival.Camp.FrozenDead.CoatC:0} C; '{coat.Got}')"); }
             else Say("  no place in the wreck holds a coat");
-            if (inv.Inv.CountOf(LoopInventory.Match) == 0 && ms != null) yield return Search30(ms, "the matches");
+            int matches0 = inv.Inv.CountOf(LoopInventory.Match); if (ms != null) { yield return Search30(ms, "the matches"); Say($"  the wreck's matches: {matches0} in the pack before the search, {inv.Inv.CountOf(LoopInventory.Match)} after"); } else Say($"  no place in the wreck holds matches; {matches0} in the pack from the start");
             {   // the nearest ammunition case: a tap of F beside it
                 CrashWatchPatrol.Case mag = null; float bd = 1e9f; foreach (var c in pat.Cases) { if (c.Empty) continue; float d = Flat(c.At - pl.position).magnitude; if (d < bd) { bd = d; mag = c; } }
                 int mags0 = pat.Gun.RifleMags;

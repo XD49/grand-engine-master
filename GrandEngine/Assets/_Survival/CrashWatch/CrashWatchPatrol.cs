@@ -172,7 +172,7 @@ namespace GE.Survival.CrashWatch
 
         // ---------------- the patrol ----------------
         static float Evening(float hour) => hour < 12f ? hour + 24f : hour; // 19:00..07:00 as 19..31
-        float hpWas, biteHurtWas, biteEveryWas, reachWas, bedFullWas, farFullWas, bedNearWas; int huntWas, biteTicketsWas; public bool Aside { get; private set; } public int Asides { get; private set; } public int SiteBacks { get; private set; }
+        float hpWas, biteHurtWas, biteEveryWas, reachWas, bedFullWas, farFullWas, bedNearWas; int huntWas, biteTicketsWas; public bool Aside { get; private set; } public int Asides { get; private set; } public int SiteOuts { get; private set; } public int SiteBacks { get; private set; }
         // SLEEPER-1 (Lead 12-24): one swarm rig in the crash world, shared with the sleepers' raid. While a raid is on the patrol steps
         // aside: no steering, no patrol numbers on the machines, no new patrol. The raid runs on the swarm's own numbers with the 20 Dec
         // first-raid health and tickets; the patrol's numbers come back when the raid is over
@@ -263,7 +263,13 @@ namespace GE.Survival.CrashWatch
             if (one == null || one.Clock == null || !LdOk) return;
             { bool busy = Swarm && CrashWatchSleepers.RaidBusy(Swarm); StepAside(busy); if (busy) return; }
             // a sleeper takes the swarm's map to itself when it is set up (Swarm/SwarmSleeper.Arm). No raid: the map is the crash's again
-            if (Swarm && (Swarm.Site - r.SpawnAt).sqrMagnitude > 1f) { Swarm.SetSite(r.SpawnAt); Swarm.FollowPlayer = false; Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; SiteBacks++; Debug.Log("CW-17 patrol: the swarm's map is round the crash again"); }
+            // Coder 4 (WALLS-CW-1): the map follows him. Within 90 m of a sleeper it is round that sleeper (so a box built there is on the map before any raid); he leaves it past 110 m and it is the crash's again
+            if (Swarm)
+            {
+                Vector3 me = one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SpawnAt; Vector3 want = r.SpawnAt; SwarmSleeper near = null;
+                foreach (var sl in CrashWatchSleepers.Made) { if (!sl || sl.Taken) continue; bool mine = (Swarm.Site - sl.transform.position).sqrMagnitude < 1f; if (Flat(sl.transform.position - me).magnitude < (mine ? 110f : 90f)) { want = sl.transform.position; near = sl; break; } }
+                if ((Swarm.Site - want).sqrMagnitude > 1f) { Swarm.SetSite(want); Swarm.FollowPlayer = false; Swarm.Target = near ? near.FireSpot : r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; if (near) SiteOuts++; else SiteBacks++; Debug.Log(near ? "CW-17 patrol: he is at a sleeper, the swarm's map is round it" : "CW-17 patrol: the swarm's map is round the crash again"); }
+            }
             float now = Time.time - WokeAt, hour = Evening(one.Clock.HourNow);
             if (AxeAtS < 0f && r.AxeTaken) AxeAtS = now;
             bool late = hour >= Evening(S.noSpawnAfterHour);

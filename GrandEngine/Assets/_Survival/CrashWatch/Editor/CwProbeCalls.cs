@@ -27,7 +27,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             { float t = Time.time; while ((g == null || !g.Ready || wb == null || !g.Calls) && Time.time - t < 60f) { g = GazeRig.I; wb = WatchBeamRig.I; yield return null; } }
             if (T == null || r == null || !r.CrashLaid || g == null || !g.Ready || wb == null || !g.Calls) { Say("the gaze did not come up"); Done(2); yield break; }
             var cb = Object.FindAnyObjectByType<ColdBody>(); var pt = O.Valley.Player.transform; var sp = r.SpawnAt; var S = g.S; var calls = g.Calls; pre = $"gaze_seed{seed}_";
-            int found = 0, locked = 0, lost = 0, freed = 0; g.OnFound += _ => found++; g.OnLocked += () => locked++; g.OnLostHim += () => lost++; g.OnFreed += () => freed++;
+            int found = 0, locked = 0, lost = 0, freed = 0; float foundT = -1f; g.OnFound += _ => { found++; foundT = Time.time; }; g.OnLocked += () => locked++; g.OnLostHim += () => lost++; g.OnFreed += () => freed++;
             Say($"=== WATCH-GAZE step 2, the crash world, seed {T.Seed} (no core here: the beat is given by hand) ===");
             In5.Begin();
             void Keep() { if (cb) { cb.Warmth = 100f; cb.Health = 100f; } In5.Tick(); }
@@ -56,9 +56,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             float ang = Vector3.Angle(g.Host.WanderAt - r.EyeAt, core - r.EyeAt); bool b1 = calls.Beat(core, () => fire), b2 = calls.Beat(core, () => fire); float tb = Time.time;
             yield return Until(() => g.State == GazeState.Holding, 60f); yield return Wait(2.5f);
             Shot("2_wide_light_on_him", Behind(pt.position, 9f, 3.2f), pt.position + Vector3.up * 2f + toEye * 30f, "FORCED: the beat was given by hand (no core here), the hour is the crash night. The beat called it: the wide light stands on the place, not locked yet");
-            yield return Until(() => g.Found, 30f); float foundS = Time.time - tb;
+            yield return Until(() => g.Found, 30f); float seenS = Time.time - tb, foundS = foundT >= 0f ? foundT - tb : seenS; /* the time is read in the game's own frame; the probe's step can come one frame later */
             Check22(b1 && !b2 && calls.Taken == 1 && calls.Unheard == 1, "a beat while he is free calls the gaze; a second beat while it is coming does nothing");
-            Check22(g.Found && found == 1 && Mathf.Abs(foundS - Mathf.Max(S.foundAfterS, ang / S.turnDegS + S.settleS)) < 0.7f && Mathf.Abs(calls.FoundAfterS - foundS) < 0.2f, $"found {foundS:0.0} s after the beat (a turn of {ang:0} degrees, then held to {S.foundAfterS:0} s after the call)");
+            Check22(g.Found && found == 1 && Mathf.Abs(foundS - Mathf.Max(S.foundAfterS, ang / S.turnDegS + S.settleS)) < 0.7f && Mathf.Abs(calls.FoundAfterS - foundS) < 0.2f, $"found {foundS:0.0} s after the beat (a turn of {ang:0} degrees, then held to {S.foundAfterS:0} s after the call; the game's own count {calls.FoundAfterS:0.00} s, the probe saw it at {seenS:0.00} s)");
             Check22(g.State == GazeState.Locked && locked == 1, $"he stood 15 m from the beat in the open: it locked on him (state {g.State})");
             yield return Until(() => g.Narrow >= 1f, 5f); yield return Wait(1.5f);
             Check22(Flat(pt.position - g.LandAt).magnitude < 0.5f && Mathf.Abs(g.WidthM - S.lockedWidthM) < 0.01f && wb.Strength > 0.99f, $"the pool is {g.WidthM:0} m wide and lands {Flat(pt.position - g.LandAt).magnitude:0.00} m from his feet");

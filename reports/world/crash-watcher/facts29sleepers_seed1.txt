@@ -23,7 +23,7 @@
   wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
   ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
   the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
-  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.02 m off the snow's surface
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.05 m off the snow's surface
   lighting the 4 twigs with a flame: Lit Lit Lit Lit 
   75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.118; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.243; 45 s: 22 flame, 0 ember, face 69 C, thaw 0.368; 60 s: 22 flame, 0 ember, face 69 C, thaw 0.493; 
   lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.618; pulses 4; gaze calls taken 1 of 4 beats
@@ -33,13 +33,13 @@
   ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
   ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
   ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
-  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 8/16 ); 60 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
-  born 40 to 55 m out: steepest ground at a birth place 24 degrees, the most height against the fire 16.0 m
-  60 of 60 reached the fire or him; time from birth: quickest 0.0 s, middle 24.2 s, slowest 59.7 s; straight-line pace: middle 1.6 m/s, slowest 0.9 m/s
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 6/16 ); 58 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 26 degrees, the most height against the fire 12.3 m
+  54 of 58 reached the fire or him; time from birth: quickest 0.0 s, middle 26.2 s, slowest 35.8 s; straight-line pace: middle 1.6 m/s, slowest 1.4 m/s
   stood still 6 s more than 16 m from the fire: 0; alive over 30 s and never arrived: 0
   ok   the clock sent its waves (9 of 9)
-  ok   the waves found places to be born (60 of 84; short only by the cap of 40 alive)
-  ok   at least 85% of the machines reach the fire or him (60 of 60)
-  ok   at most 10% stand still 6 s more than 16 m from the fire (0 of 60)
-  the patrol's own machines meanwhile: 3 alive, the farthest 364 m from the wake spot (they are not steered while the raid is on)
+  ok   the waves found places to be born (58 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (54 of 58)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (0 of 58)
+  the patrol's own machines meanwhile: 3 alive, the farthest 363 m from the wake spot (they are not steered while the raid is on)
 RESULT cw29 seed 1: PASS

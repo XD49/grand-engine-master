@@ -70,7 +70,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(Mathf.Abs(stayS - S.lostStayS) < 0.3f && smallOn > 0.9f, $"lost: the small light stayed {stayS:0.0} s on the spot, then opened");
             Check22(stillLost && dimLost < 0.1f && strLost > 0.9f, $"4 s into the wait on the lost spot the pool is still drawn (strength {strLost:0.00}) and the dimming is off (its share {dimLost:0.00})");
             Check22(g.State == GazeState.Locked && g.Locks == 2 && wL - wS > S.lockAdds - 2f * 40f * 0 - 9f && wL > wS, $"he stood in the open: locked again {againS:0.0} s after it lost him; wanted {wS:0.0} -> {wL:0.0} (a new lock adds {S.lockAdds:0})");
-            yield return Until(() => g.Narrow >= 1f, 5f); yield return Wait(1f); Check22(OffXZ() < 0.5f, $"the second lock lands {OffXZ():0.00} m from his feet");
+            { float tLk = Time.time; yield return Until(() => g.Narrow >= 1f, 5f); float narrowedS = Time.time - tLk; var p1 = pt.position; float far1 = 0f, tw = Time.time, dtMax = 0f; int fr = 0; while (Time.time - tw < 1f) { far1 = Mathf.Max(far1, OffXZ()); dtMax = Mathf.Max(dtMax, Time.deltaTime); fr++; Keep(); yield return null; }
+              Check22(OffXZ() < 0.5f, $"the second lock lands {OffXZ():0.00} m from his feet (state {g.State}{(g.State != GazeState.Locked ? ", " + g.LostBy : "")}; narrowed {narrowedS:0.0} s after the lock; in the 1 s wait he moved {Flat(pt.position - p1).magnitude:0.00} m, the light was at most {far1:0.00} m off, {fr} frames, the longest {dtMax * 1000f:0} ms)"); }
 
             // ---- the flash ----
             float wb0 = g.Wanted; bool b1 = g.Blind(); float tb = Time.time; bool b2 = g.Blind(); yield return Wait(0.2f); bool wasBlind = g.State == GazeState.Blind; O.Move.Place(open, yaw);

@@ -1,0 +1,5 @@
+=== WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
+  ok   33 frozen soldiers lie in the world
+EXCEPTION System.NullReferenceException: Object reference not set to an instance of an object
+  at GE.Survival.CrashWatch.EditorTools.CwProbe+<Run22>d__130.MoveNext () [0x005e0] in D:\Game Dev\Dopamine Factory\.claude\worktrees\coder3-crash-watcher-460f05\GrandEngine\Assets\_Survival\CrashWatch\Editor\CwProbeFind.cs:86 
+  at GE.Survival.CrashWatch.EditorTools.CwProbe.Step () [0x00094] in D:\Game Dev\Dopamine Factory\.claude\worktrees\coder3-crash-watcher-460f05\GrandEngine\Assets\_Survival\CrashWatch\Editor\CwProbe.cs:54 

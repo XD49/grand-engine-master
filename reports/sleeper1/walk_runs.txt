@@ -8,3 +8,4 @@
 2026-12-24 17:47 | seed 1 run 8 | DEAD | in 'the raid at the sleeper': the machines tore you down | red lines 0 | stuck 0 | walked 519 m
 2026-12-24 17:52 | seed 1 run 9 | DEAD | in 'the run home with the core': the machines tore you down | red lines 0 | stuck 0 | walked 591 m
 2026-12-24 17:58 | seed 1 run 10 | DEAD | in 'the raid at the sleeper': the machines tore you down | red lines 0 | stuck 0 | walked 519 m
+2026-12-24 18:59 | seed 1 run 11 | DEAD | in 'carrying wood to the fire': the machines tore you down | red lines 1 | stuck 0 | walked 485 m

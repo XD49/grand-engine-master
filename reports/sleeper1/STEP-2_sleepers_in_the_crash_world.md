@@ -5,13 +5,13 @@ Coder 3, 24 Dec 2026. To the Checker and the Lead together. Facts: `reports/worl
 ## Gaps and cons first
 
 1. **No bot walked there.** The test puts him at the sleeper. The walk from the wake spot, felling a tree and carrying wood are not tested. That is the walk gate, next.
-2. **He is kept alive and warm by the test.** Nobody shoots. So the 40-alive cap cut the late waves (51 to 55 of 84 machines made). The raid's difficulty is not measured.
+2. **He is kept alive and warm by the test.** Nobody shoots. So the 40-alive cap cut the late waves (56 to 58 of 84 machines made). The raid's difficulty is not measured.
 3. **The thaw's warmth is forced in the raid part** (80 C at the face), written on those stills. The sleeper's own fire was measured before that, for 75 s, not for the whole thaw.
 4. **Only sleeper 1 of each seed got the fire and the raid.** Places 2 and 3 were checked for ground, sight and rocks only.
 5. **The patrol's three machines walk to the raid.** While the patrol steps aside it does not steer them, and the swarm has one goal. They were 362 to 400 m from the wake spot at the end. They carry the raid's numbers meanwhile (bite 14, not 8).
 6. **The crash world's fire role comes on for the raid.** The patrol kept it off (dragsMax 0). The raid runs on the swarm's own numbers, so machines may drag wood off the sleeper's fire as in the siege scene. Not looked at.
 7. **Hulls and drifts are not on a raid's ground.** The sleepers stand 360 to 450 m from the crash. Only slopes and 0.3 m snow were met.
-8. **One gaze line red in the regression: "found 10.3 s after the beat"** (cw25 seed 1, limit 10.2). NOT TRACED. The same line passed on this code's parent and showed 10.5 s once before at a low frame rate. I take it for the frame step, not proven.
+8. **One gaze line was red once: "found 10.3 s after the beat"** (cw25 seed 1). Green in the 4 runs since. What the 0.3 s was: the game counted 10.0 s itself; the probe read the clock in its own step, one frame later, and that frame was long. The limit is unchanged. The probe now reads the time in the game's own frame and prints both ("the game's own count 10.00 s, the probe saw it at 10.02 s"). The red run's log is overwritten, so this is a reading of the code, not shown on that run.
 9. **The stills are at night** (he wakes at 20:00 and the test runs at once). The first one is nearly black.
 10. **The straight way crosses lake ice on 8 of 9 places** by my rough count (7 to 33 m of it). He can walk round. Walking on the ice is not tested.
 11. **Sleepers stand only where the patrol's code runs.** A test that switches the patrol off has no sleepers (so the older measured nights are unchanged).
@@ -52,12 +52,19 @@ Two things worked round, with no change in `Swarm/`:
 | Trees he can fell within 150 m (nearest) | 16 (27 m) | 12 (38 m) | 11 (35 m) |
 | Its own fire, 75 s | 69 C at the face, thaw 0.62 | the same | the same |
 | Waves sent | 9 of 9 | 9 of 9 | 9 of 9 |
-| Machines made of 84 | 55 | 54 | 51 |
-| Reached the fire or him | 55 of 55 | 51 of 54 | 50 of 51 |
-| Middle and slowest time from birth | 23.4 s, 35.1 s | 24.5 s, 38.3 s | 28.3 s, 38.4 s |
-| Stood still 6 s, over 16 m out | 1 | 0 | 1 |
-| Steepest birth place, most height | 23 deg, 10.2 m | 23 deg, 10.9 m | 22 deg, 12.9 m |
+| Machines made of 84 | 58 | 56 | 56 |
+| Reached the fire or him | 54 of 58 | 54 of 56 | 56 of 56 |
+| Middle and slowest time from birth | 26.2 s, 35.8 s | 25.6 s, 35.9 s | 24.1 s, 37.5 s |
+| Stood still 6 s, over 16 m out | 0 | 1 | 1 |
+| Steepest birth place, most height | 26 deg, 12.3 m | 22 deg, 9.3 m | 26 deg, 14.9 m |
 | Exceptions | 0 | 0 | 0 |
+
+**Corrected for the Checker (24 Dec, late).** This table is now copied from the files as they stand: seed 1 from the run after the patrol's map change, seeds 2 and 3 from the runs after the merge at b3becce2b. Over the three seeds 164 of 170 machines reached the fire or him. The numbers move from run to run (51 to 60 made on seed 1 over four runs); the first table mixed runs.
+
+- **The standing-still check was changed after a red.** At first it counted every machine that stood 6 s. That was red, because machines within 16 m of the fire wait their turn in the ring (hunt and bite tickets). The check now counts only those more than 16 m out. That is a change of the check, not of the game.
+- **"Found starts the raid clock" does not measure the start.** The line shows "0.0 s, found 0". The clock was already running from the 75 s before. The line only proves the clock runs at this sleeper. The walk gate measures it: the Watcher finds him 20 to 22 s after the match, and the clock starts then.
+- **"Quickest 0.0 s" is wrong.** Machines already alive when the part begins are counted as born then. So the quickest time, and some others, are too short. The middle and slowest times are little touched. Not fixed in the probe.
+- **The gates ran with the old body** until now. With the new body (-onePlayer): cw24 and cw29 on seed 1 pass, one run each (`reports/sleeper1/rerun/cw24_one.txt`, `cw29_one.txt`).
 
 **Slopes: the machines cope.** In the first run (on the 8 km list's place) a birth place lay on 34 degrees with 12.8 m of height, and all came through.
 
@@ -70,11 +77,11 @@ Two things worked round, with no change in `Swarm/`:
 | Compile | 0 errors |
 | Crash probe seed 1 (cw22 with the patrol) | PASS |
 | Gaze step 1, seed 1 (cw24) | PASS |
-| Gaze step 2, seed 1 (cw25) | **1 red: found 10.3 s** (gap 8) |
+| Gaze step 2, seed 1 (cw25) | 1 red once: found 10.3 s (gap 8); green since |
 | Siege field (cw26) | PASS |
 | Rocks, seed 1 (cw28) | PASS |
 | Sleepers, seed 1 (cw29) | PASS |
 
 ## A second gun in the crash world today
 
-No. My patrol code sets the gun's rifle-only switch when it arms him, which turns every other gun back to the rifle. One flag in my file.
+No. My patrol code sets the gun's rifle-only switch when it arms him, which turns every other gun back to the rifle. The one flag: `LoopGun.RifleOnly = true` in `CrashWatch/CrashWatchPatrol.cs` (two lines, where the gun is made and where he is armed). It stays ON for the sleeper play (Lead, 24 Dec); the pistol goes in only when the small wreck is in the world.
