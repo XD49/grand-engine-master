@@ -36,7 +36,7 @@ Each group in a 32 m square now has its own bound. The size is a swarm setting; 
 
 ## 4. The cleaned sounds (SND-TAIL-1)
 - **145 files copied** over the game's from `placeholder_12-18` at `f03fcd805`. No `.meta` and no code changed. In each, only the end differs from the old one.
-- 140 have the same name there. 6 have another name in the game, not 1: `core_blast_boom`, `core_blast_boom_alt`, `axe_whoosh` and `bullet_hit_metal_01` to `_03`. I matched the last five by their sound.
+- 139 have the same name there. 6 have another name in the game, not 1: `core_blast_boom`, `core_blast_boom_alt`, `axe_whoosh` and `bullet_hit_metal_01` to `_03`. I matched the last five by their sound.
 - The other 3 of the 148 (`breaker_hit_01`, `breaker_step_01`, `_02`) have no source there and are as they were.
 - **Lengths in Unity match the files: 148 of 148**, to the sample. The loops: `fire_big` 4.40 s, `fire_small` 3.14 s, `wind_light` 5.16 s, `wind_blizzard` 7.00 s.
 
