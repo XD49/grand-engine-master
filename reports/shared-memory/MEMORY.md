@@ -215,3 +215,4 @@
 - [Cloth reacts to wind](cloth-reacts-to-wind.md) — 12-24: small test ordered (CLOTH-WIND-1 Coder 4 shader, ART-CLOTH-WIND-1 mesh); cloth = how he reads the wind
 - [One balance spreadsheet](one-balance-spreadsheet.md) — 12-24: AFTER the sleeper verdict: regroup + brainstorm, then one formula spreadsheet drives all balance and the game reads it
 - [Sleeper play 1: FUN](sleeper-play-1-12-24.md) — 12-24 VERDICT "it was fun"; remove crash wind breaker, binoculars, first craft = feels-like-0 clothes, raid follows the spotlight, first sleeper = Knocker
+- [One proper world](one-proper-world.md) — 12-25: regroup order + swarm piling + Knocker first sleeper AGREED; demands one combined world with the correct UI, no debug text
