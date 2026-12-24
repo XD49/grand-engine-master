@@ -96,7 +96,7 @@ Wind also pushes the spread downwind at every size.
    - **Why anyway:** a hole he opens by day must still be open when the night's fight starts. If ice also grew by day, a hole from the morning could be closing before dusk.
    - **"One night" means one whole night of growing,** 10 minutes, at an even speed. A hole made before dusk has 5 cm at dawn.
    - **A hole made during the night is late.** Made at midnight, it has 2.5 cm at dawn, stays like that all day, and reaches 5 cm at the middle of the second night.
-   - **One small machine alone can cross at 4.1 cm,** about 8 minutes into the night. Two within 8 m still break 5 cm.
+   - **Under 5 cm, new ice counts as open water,** as the code has it. So small machines cannot cross a hole he opened by day until dawn: it is a moat all night. At 5 cm it holds one of them, and two within 8 m break it.
    - **Saving and loading must not cost any growth.**
 
 | Ice | Holds | | Who | Weight for ice | Needs |
