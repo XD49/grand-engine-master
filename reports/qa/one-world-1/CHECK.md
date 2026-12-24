@@ -1,3 +1,24 @@
+# Check: the walk gate series, corrections (ONE-WORLD-1, Coder 3)
+
+**PASS WITH NOTES.** Points 3 to 8 of the last check are closed. The new log lines answer one question the page still calls open.
+
+Checked at `850446b76` on `survival/sleeper-1` (reports only): the page, `log_lines.txt`, two of the ten play logs' headings. I ran no Unity. Newest park note: add 199.
+
+1. **He was already dead when the game answered F, in 6 of the 10 runs.** After the tree is down, the log order is "the machines tore you down", then the answer to F.
+   - e8fe272f2 runs 12 and 13 and 4488e786a run 22: dead, then "out of reach".
+   - e8fe272f2 run 15 and 4488e786a run 24: dead, and F was never answered.
+   - e8fe272f2 run 11: dead, then "took the thin tree".
+   - So all five "F took no piece" runs are of a man who died in that step. They are no proof of a fault in the bot's aim or in the game. The page still lists it as "still open: bot aim or game".
+2. **"He carries the tree with the rifle on his back" is true of 4 runs, not 10.** Those are e8fe272f2 run 14 and 4488e786a runs 21, 23 and 25. In the other six he died before he had the tree.
+3. **The step's name misleads.** "Carrying wood to the fire" starts when the tree is down. Six of the ten deaths are at the felled tree with empty hands.
+4. **Small:** the exception lines name where they come from, not what the error is.
+
+**Holds up:** warmth 0 at 281 s in all ten (5 or 4 at 271 s). Compile errors 0 in all ten. The patrol is made at 12:30, 51 s after waking, in all ten. The bot change, the 6 of 6, the lost log and the Office's walks are on the page.
+
+**Not proved:** the bot change as the cause (the run with the match search off is owed), cold against bites, the patrol's path.
+
+## Older check
+
 # Check: the walk gate series on the sleeper world (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES.** Ten of ten died at the same step, and the logs show it. But the older runs point to a cause the page calls "not explained", and it is in the bot.
