@@ -1,0 +1,78 @@
+arrives {'1': ('13:36', 100, 100, 50.9, 'extra wind', 1.5), '2': ('15:46', 79, 100, 38.3, 'extra wind', 0.91), '3': ('12:01', 100, 100, 29.4, 'extra wind', 0.47), '3 today': ('16:50', 100, 100, 28.3, 'extra wind', 0.42)}
+  10 on arrival     bed    average  {'1': 'DEAD 04:41 (fire out 01:55)', '2': 'lives, health 100 (fire out 05:45)', '3': 'DEAD 03:27 (fire out 00:18)', '3 today': 'lives, health 100 (fire out -)'}
+  10 on arrival     bed    worst    {'1': 'DEAD 03:15 (fire out 00:32)', '2': 'lives, health 100 (fire out 04:05)', '3': 'DEAD 02:22 (fire out 23:10)', '3 today': 'lives, health 100 (fire out 06:14)'}
+  10 on arrival     beside average  {'1': 'DEAD 04:41 (fire out 01:55)', '2': 'lives, health 100 (fire out 05:45)', '3': 'DEAD 03:27 (fire out 00:18)', '3 today': 'lives, health 100 (fire out -)'}
+  10 on arrival     beside worst    {'1': 'DEAD 02:33 (fire out 00:32)', '2': 'lives, health 100 (fire out 04:05)', '3': 'DEAD 02:22 (fire out 23:10)', '3 today': 'lives, health 100 (fire out 06:14)'}
+  10 at 19:00       bed    average  {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 19:00       bed    worst    {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 19:00       beside average  {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 19:00       beside worst    {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 20:00       bed    average  {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 20:00       bed    worst    {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 20:00       beside average  {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 20:00       beside worst    {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 21:00       bed    average  {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 21:00       bed    worst    {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 21:00       beside average  {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 21:00       beside worst    {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 22:00       bed    average  {'1': 'lives, health 95 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 22:00       bed    worst    {'1': 'lives, health 95 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 22:00       beside average  {'1': 'lives, health 95 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  10 at 22:00       beside worst    {'1': 'lives, health 95 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  2 now, 8 at 20:00 bed    average  {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  2 now, 8 at 20:00 bed    worst    {'1': 'lives, health 100 (fire out 06:40)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  2 now, 8 at 20:00 beside average  {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  2 now, 8 at 20:00 beside worst    {'1': 'lives, health 100 (fire out 06:40)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  2 now, 8 at 21:00 bed    average  {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  2 now, 8 at 21:00 bed    worst    {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  2 now, 8 at 21:00 beside average  {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  2 now, 8 at 21:00 beside worst    {'1': 'lives, health 100 (fire out -)', '2': 'lives, health 100 (fire out -)', '3': 'lives, health 100 (fire out -)', '3 today': 'lives, health 100 (fire out -)'}
+  least on arrival (average, worst), 60 health {'1': [12, 13], '2': [9, 10], '3': [12, 14], '3 today': [7, 8]}
+  8 on arrival {'1': ['DEAD 01:50 (fire out 22:49)', 'DEAD 00:33 (fire out 21:21)'], '2': ['DEAD 06:41 (fire out 02:50)', 'DEAD 04:34 (fire out 01:44)'], '3': ['DEAD 00:06 (fire out 20:24)', 'DEAD 23:34 (fire out 19:22)'], '3 today': ['lives, health 100 (fire out 04:51)', 'lives, health 91 (fire out 03:38)']}
+  only the 2 loose ones {'1': ['DEAD 23:03 (fire out 15:25)', 'DEAD 23:03 (fire out 15:14)'], '2': ['DEAD 23:20 (fire out 17:38)', 'DEAD 23:20 (fire out 17:29)'], '3': ['DEAD 23:30 (fire out 13:56)', 'DEAD 23:30 (fire out 13:48)'], '3 today': ['DEAD 23:32 (fire out 18:46)', 'DEAD 23:32 (fire out 18:38)']}
+WRECK HIGHER UP, where the new wind puts it (GUESS: he arrives 14:00, 80 warmth, 100 health)
+arrives {'80 m': '14:00', '95 m': '14:00', '110 m': '14:00'}
+  10 on arrival     bed    average  {'80 m': 'DEAD 04:52 (fire out 02:24)', '95 m': 'DEAD 04:42 (fire out 02:22)', '110 m': 'DEAD 04:31 (fire out 02:18)'}
+  10 on arrival     bed    worst    {'80 m': 'DEAD 03:22 (fire out 00:58)', '95 m': 'DEAD 03:10 (fire out 00:54)', '110 m': 'DEAD 03:00 (fire out 00:52)'}
+  10 on arrival     beside average  {'80 m': 'DEAD 04:52 (fire out 02:24)', '95 m': 'DEAD 04:42 (fire out 02:22)', '110 m': 'DEAD 04:30 (fire out 02:18)'}
+  10 on arrival     beside worst    {'80 m': 'DEAD 02:23 (fire out 00:58)', '95 m': 'DEAD 02:06 (fire out 00:54)', '110 m': 'DEAD 01:55 (fire out 00:52)'}
+  10 at 19:00       bed    average  {'80 m': 'lives, health 80 (fire out -)', '95 m': 'lives, health 9 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 19:00       bed    worst    {'80 m': 'lives, health 80 (fire out -)', '95 m': 'lives, health 9 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 19:00       beside average  {'80 m': 'lives, health 80 (fire out -)', '95 m': 'lives, health 9 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 19:00       beside worst    {'80 m': 'DEAD 04:41 (fire out -)', '95 m': 'DEAD 03:22 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 20:00       bed    average  {'80 m': 'lives, health 53 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 20:00       bed    worst    {'80 m': 'lives, health 53 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 20:00       beside average  {'80 m': 'lives, health 53 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 20:00       beside worst    {'80 m': 'DEAD 04:41 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 21:00       bed    average  {'80 m': 'DEAD 20:49 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 21:00       bed    worst    {'80 m': 'DEAD 20:49 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 21:00       beside average  {'80 m': 'DEAD 20:49 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 21:00       beside worst    {'80 m': 'DEAD 20:49 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 22:00       bed    average  {'80 m': 'DEAD 20:49 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 22:00       bed    worst    {'80 m': 'DEAD 20:49 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 22:00       beside average  {'80 m': 'DEAD 20:49 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  10 at 22:00       beside worst    {'80 m': 'DEAD 20:49 (fire out -)', '95 m': 'DEAD 19:23 (fire out -)', '110 m': 'DEAD 17:56 (fire out -)'}
+  2 now, 8 at 20:00 bed    average  {'80 m': 'lives, health 100 (fire out -)', '95 m': 'lives, health 96 (fire out -)', '110 m': 'lives, health 47 (fire out -)'}
+  2 now, 8 at 20:00 bed    worst    {'80 m': 'lives, health 100 (fire out 06:23)', '95 m': 'lives, health 87 (fire out 06:14)', '110 m': 'lives, health 37 (fire out 06:06)'}
+  2 now, 8 at 20:00 beside average  {'80 m': 'lives, health 100 (fire out -)', '95 m': 'lives, health 96 (fire out -)', '110 m': 'lives, health 47 (fire out -)'}
+  2 now, 8 at 20:00 beside worst    {'80 m': 'DEAD 04:41 (fire out -)', '95 m': 'DEAD 03:22 (fire out -)', '110 m': 'DEAD 02:47 (fire out -)'}
+  2 now, 8 at 21:00 bed    average  {'80 m': 'lives, health 73 (fire out -)', '95 m': 'lives, health 17 (fire out -)', '110 m': 'DEAD 20:38 (fire out 15:47)'}
+  2 now, 8 at 21:00 bed    worst    {'80 m': 'lives, health 68 (fire out -)', '95 m': 'lives, health 9 (fire out -)', '110 m': 'DEAD 20:32 (fire out 15:36)'}
+  2 now, 8 at 21:00 beside average  {'80 m': 'lives, health 73 (fire out -)', '95 m': 'lives, health 17 (fire out -)', '110 m': 'DEAD 20:38 (fire out 15:47)'}
+  2 now, 8 at 21:00 beside worst    {'80 m': 'DEAD 04:41 (fire out -)', '95 m': 'DEAD 03:20 (fire out -)', '110 m': 'DEAD 20:32 (fire out 15:36)'}
+  least on arrival (average, worst), 60 health {'80 m': [12, 13], '95 m': [12, 14], '110 m': [12, 14]}
+  8 on arrival {'80 m': ['DEAD 02:12 (fire out 23:34)', 'DEAD 00:54 (fire out 22:05)'], '95 m': ['DEAD 02:01 (fire out 23:31)', 'DEAD 00:44 (fire out 22:01)'], '110 m': ['DEAD 01:53 (fire out 23:29)', 'DEAD 00:32 (fire out 21:58)']}
+  only the 2 loose ones {'80 m': ['DEAD 21:48 (fire out 15:48)', 'DEAD 21:46 (fire out 15:37)'], '95 m': ['DEAD 21:12 (fire out 15:48)', 'DEAD 21:07 (fire out 15:37)'], '110 m': ['DEAD 20:38 (fire out 15:47)', 'DEAD 20:32 (fire out 15:36)']}
+THE 15 NEW WORLDS. wreck height, warmth on arrival {'1': (51, 99, 100), '3': (32, 100, 100), '4': (38, 95, 100), '5': (50, 35, 100), '6': (50, 100, 100), '8': (42, 84, 100), '9': (41, 88, 100), '16': (41, 84, 100), '20': (43, 67, 100), '21': (43, 82, 100), '29': (35, 100, 100), '33': (31, 100, 100), '37': (38, 87, 100), '38': (34, 82, 100), '40': (49, 81, 100)}
+  10 on arrival     bed     dies average / worst ['3', '4', '5', '6', '8', '9', '20', '29', '37', '40'] ['1', '3', '4', '5', '6', '8', '9', '16', '20', '29', '33', '37', '40'] lowest health of the living 16
+  10 on arrival     beside  dies average / worst ['3', '4', '5', '6', '8', '9', '20', '29', '37', '40'] ['1', '3', '4', '5', '6', '8', '9', '16', '20', '21', '29', '33', '37', '40'] lowest health of the living 16
+  10 at 20:00       bed     dies average / worst [] [] lowest health of the living 100
+  10 at 20:00       beside  dies average / worst [] [] lowest health of the living 100
+  2 then 8 at 20:00 bed     dies average / worst [] [] lowest health of the living 100
+  2 then 8 at 20:00 beside  dies average / worst [] [] lowest health of the living 100
+  2 then 8 at 21:00 bed     dies average / worst [] [] lowest health of the living 100
+  2 then 8 at 21:00 beside  dies average / worst [] [] lowest health of the living 100
+BY DAY on the bed, no fire: felt, warmth and health at 19:00 and 20:00, dead
+   1 -0.1 (97, 100) (88, 100) 23:02
+   2 0.7 (100, 100) (95, 100) 23:20
+   3 1.2 (100, 100) (97, 100) 23:30

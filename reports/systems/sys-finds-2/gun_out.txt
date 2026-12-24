@@ -1,0 +1,18 @@
+rifle {'shots_a_machine': 2, 'machines_a_magazine': 22, 'seconds_a_machine_firing': 0.2, 'damage_a_second': 100, 'with_reloads': 69}
+light gun as in the code {'shots_a_machine': 2, 'machines_a_magazine': 7, 'seconds_a_machine_firing': 0.5, 'damage_a_second': 40, 'with_reloads': 29}
+light gun, 20 damage {'shots_a_machine': 1, 'machines_a_magazine': 14, 'seconds_a_machine_firing': 0.25, 'damage_a_second': 80, 'with_reloads': 57}
+rifle alone, bottomless pockets of magazines
+   hits 0.3 alive at the thaw 100%, to the end   0%  dies at  132 s  health left   0  rounds  339  kills  50 of  80  most alive  40  alive at the thaw  38  over at 133 s  wood pulled  0.0, first   0 s
+   hits 0.5 alive at the thaw 100%, to the end   0%  dies at  139 s  health left   0  rounds  279  kills  69 of  84  most alive  37  alive at the thaw  34  over at 139 s  wood pulled  0.0, first   0 s
+   hits 0.7 alive at the thaw 100%, to the end  46%  dies at  143 s  health left  59  rounds  233  kills  82 of  84  most alive  34  alive at the thaw  31  over at 143 s  wood pulled  0.0, first   0 s
+   hits 0.9 alive at the thaw 100%, to the end 100%  dies at    0 s  health left  99  rounds  187  kills  84 of  84  most alive  32  alive at the thaw  28  over at 141 s  wood pulled  0.0, first   0 s
+light gun as in the code alone, bottomless pockets of magazines
+   hits 0.3 alive at the thaw   0%, to the end   0%  dies at  109 s  health left   0  rounds  152  kills  22 of  52  most alive  30  alive at the thaw   0  over at 108 s  wood pulled  0.0, first   0 s
+   hits 0.5 alive at the thaw  70%, to the end   0%  dies at  129 s  health left   0  rounds  158  kills  39 of  74  most alive  40  alive at the thaw  39  over at 127 s  wood pulled  0.0, first   0 s
+   hits 0.7 alive at the thaw 100%, to the end   0%  dies at  132 s  health left   0  rounds  143  kills  50 of  80  most alive  40  alive at the thaw  38  over at 132 s  wood pulled  0.0, first   0 s
+   hits 0.9 alive at the thaw 100%, to the end   0%  dies at  136 s  health left   0  rounds  131  kills  59 of  83  most alive  40  alive at the thaw  38  over at 136 s  wood pulled  0.0, first   0 s
+light gun, 20 damage alone, bottomless pockets of magazines
+   hits 0.3 alive at the thaw  86%, to the end   0%  dies at  131 s  health left   0  rounds  149  kills  45 of  77  most alive  40  alive at the thaw  38  over at 130 s  wood pulled  0.0, first   0 s
+   hits 0.5 alive at the thaw 100%, to the end   0%  dies at  137 s  health left   0  rounds  125  kills  63 of  84  most alive  39  alive at the thaw  37  over at 137 s  wood pulled  0.0, first   0 s
+   hits 0.7 alive at the thaw 100%, to the end   3%  dies at  141 s  health left  37  rounds  108  kills  75 of  84  most alive  35  alive at the thaw  32  over at 141 s  wood pulled  0.0, first   0 s
+   hits 0.9 alive at the thaw 100%, to the end  93%  dies at  142 s  health left  81  rounds   93  kills  84 of  84  most alive  32  alive at the thaw  29  over at 143 s  wood pulled  0.0, first   0 s

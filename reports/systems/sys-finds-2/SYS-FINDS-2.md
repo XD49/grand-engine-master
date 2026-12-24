@@ -1,44 +1,63 @@
-# SYS-FINDS-2: the wood in the small wreck
+# SYS-FINDS-2: the wood and the gun in the small wreck
 
-Systems, 24 Dec 2026, version 3, after the Checker's notes. A proposal. **Counted from the game's own cold rules, in the flight suit, with the stronger wind (1.7 m/s, SYS-WRECK-5). Shelter numbers from Art's 1.3 m door (ART-WRECK-S2). Not played. Nothing is built.**
+Systems, 24 Dec 2026, version 4. **Approved by the director today, as the Lead reported it: 10 pieces of wood in the small wreck, then we play it. And a worn light gun there as the prize of the first trip up, if a coder confirms that gun exists in that world.**
 
-**My answer: the Lead's 10 is the right number, but only if the wreck splits it. Two pieces lie loose by old ashes. Eight are tied in a bundle under the bed. More wood alone does not help.**
+This version counts the night again with 10 pieces and the wind that grows with height. It also puts the light gun beside the rifle. Counted from the game's own cold rules, in the flight suit. Not played. Nothing is built.
 
 ![sheet](SYS-FINDS-2_sheet.png)
 
 ## Weak points first
 
-1. **Ten pieces do not save a player who burns them all on arrival.** He dies on seeds 1 and 3. Twelve still fail on seed 3. He would need 14, 11 and 15. **On the 15 new worlds ten fail on 12 worlds, and in the worst wind on all 15.**
-2. **Nothing makes him wait.** The bundle is a hint. If he unties it at once, he is back at point 1.
-3. **If he never sees the bundle he dies** at about 23:00 to 23:30. So it must be in plain sight from the fire, not in the dark locker.
-4. **He must light a second fire at about 20:00.** At 22:00 seed 1 already costs him a little health. After that it goes fast.
-5. **Eight pieces in all (2 and 6) are too tight.** In the worst wind, beside the fire instead of on the bed, he dies on seed 1 at 05:31.
-6. **The bundle is a new thing** for Art to make and a coder to build.
-7. **I count that he feeds the fire until the wood is gone.** A player who stops when warm does better than my numbers.
+1. **Ten pieces lit on arrival still do not last the night.** He dies on seeds 1 and 3, on both wind sides. He lives on seed 2. The softer wind gives him 8 to 97 minutes more on the game's clock than version 3 had, which is not enough.
+2. **If the wreck moves up, ten pieces get tight.** SYS-COLD-GATE-1 wants the place that needs the suit at 80 to 110 m. The old places stand at 29 to 51 m. See section 2.
+3. **The light gun is weaker than the rifle he already has.** In the code it does the same damage a shot, and fires slower. As it is, it is a poor prize.
+4. **The crash world does not allow it today.** The code there switches every other gun back to the rifle. I only read the code. A coder has not confirmed it yet.
+5. **"Light gun" is not one of the six decided gun types.** I take it to mean the pistol.
+6. **The curve of the wind is my proposal.** Approved is only that it grows gradually.
 
-## 1. When he lights it
+## 1. Ten pieces, seeds 1 to 3
 
-Dead at, or lives. Usual wind side / worst wind side, on the bed. Seed 3 is the nearer wreck.
+On the bed. Usual wind side / worst wind side. "Lives" means with 100 health.
 
-| Pieces | Lit | Seed 1 (arrives 13:36) | Seed 2 (15:46) | Seed 3 (12:01) |
-|---|---|---|---|---|
-| 8 | on arrival | dead 01:40 / 00:22 | dead 05:23 / 03:59 | dead 23:35 / 23:30 |
-| 10 | on arrival | dead 04:33 / 03:04 | lives / lives, 48 health | dead 02:21 / 00:45 |
-| 12 | on arrival | lives / dead 05:16 | lives / lives | dead 05:17 / 03:25 |
-| 8, 10 or 12 | at 19:00 | lives / lives | lives / lives | lives / lives |
-| 8, 10 or 12 | at 20:00 | lives / lives | lives / lives | lives / lives |
+| | Seed 1 (51 m, arrives 13:36) | Seed 2 (38 m, 15:46) | Seed 3 (29 m, 12:01) |
+|---|---|---|---|
+| Extra wind up there | 1.5 m/s | 0.9 m/s | 0.5 m/s |
+| **10 lit on arrival** | **dead 04:41 / 03:15** | **lives / lives** | **dead 03:27 / 02:22** |
+| 10 lit at 19:00, 20:00 or 21:00 | lives / lives | lives / lives | lives / lives |
+| 2 on arrival, 8 at 20:00 or 21:00 | lives / lives | lives / lives | lives / lives |
+| Only 2, on arrival | dead 23:03 | dead 23:20 | dead 23:30 |
+| Least on arrival that saves him | 12 / 13 | 9 / 10 | 12 / 14 |
 
-- The least that works at 19:00 is 6, or 7 in the worst wind. At 20:00 it is 5, or 6.
-- **So the time he lights it matters more than how much he has.**
-- On seed 3's farther wreck he arrives at 16:50. There 8 on arrival is enough on the usual side and dead at 06:01 in the worst wind.
+- Beside the fire he does the same, except on seed 1 on the worst wind side: there he dies at 02:33 with all ten lit on arrival.
+- On seed 3's farther wreck he arrives at 16:50, and ten on arrival are enough.
+- **So the hour matters more than the number.** What to watch when it is played: does he light everything at once?
 
-## 2. Does he arrive cold?
+**By day the wreck needs no fire.** On the bed it feels like 0, 1 and 1 degrees. At 19:00 he still has 97 to 100 warmth, at 20:00 88 to 97. With no fire at all he is dead at about 23:00 to 23:30.
 
-**In the suit, no.** He arrives with 100, 82 and 100 warmth and full health. The first frost shows under 83, so on seed 2 he sees a thin rim. The Lead's worry still holds: a player may light a fire because it is there.
+**The 15 worlds of LD-ABOVE-2,** wrecks at 31 to 51 m:
 
-**By day the wreck needs no fire.** On the bed it feels like 0, 1 and 1 degrees. At 19:00 he still has 97 to 100 warmth. At 20:00 he has 88 to 97. Then it falls fast: about -9 at 21:00 and -12 at 23:00.
+| Wood | On the bed, usual / worst wind | Beside the fire, worst wind |
+|---|---|---|
+| 10, all on arrival | dies on 10 / 13 | dies on 14 |
+| 10 at 20:00 | lives on all, 100 health | lives on all, 100 health |
+| 2 and then 8, at 20:00 or 21:00 | lives on all, 100 health | lives on all, 100 health |
 
-## 3. The cheaper way: the wreck tells him
+## 2. If the wreck stands higher
+
+I guess that he arrives at 14:00 with 80 warmth and 100 health. On the bed, usual / worst wind side:
+
+| | 80 m | 95 m | 110 m |
+|---|---|---|---|
+| 10 on arrival | dead 04:52 / 03:22 | dead 04:42 / 03:10 | dead 04:31 / 03:00 |
+| 10 at 20:00, no fire before | lives, 53 health | **dead 19:23** | **dead 17:56** |
+| 2 on arrival, 8 at 20:00 | lives, 100 | lives, 96 / 87 health | lives, 47 / 37 health |
+| 2 on arrival, 8 at 21:00 | lives, 73 / 68 health | lives, 17 / 9 health | **dead 20:38 / 20:32** |
+
+- **From about 80 m he needs a fire by day too.** The two loose pieces then matter.
+- **Beside the fire on the worst wind side he dies in every row,** also with a burning fire. So the bed must be the clearly best place, or the wreck must stand with its good side to the wind.
+- **The wood and the place must be decided together.** At 80 m ten pieces work. At 110 m they do not.
+
+## 3. My proposal: the wreck tells him
 
 **Two loose pieces by old ashes. Eight tied under the bed.**
 
@@ -48,46 +67,57 @@ Dead at, or lives. Usual wind side / worst wind side, on the bed. Seed 3 is the 
 - The tied ones say "later". Untying takes a moment, so it is a second choice.
 - **Two on arrival and eight at 20:00: he lives all 12 nights I counted, with 100 health.** Three seeds, both wind sides, on the bed or beside the fire.
 - He may light the eight as late as 21:00 on every seed and lose nothing.
+- **The director approved ten pieces. The split is still my proposal.**
 
 **What else tells him, for free:** by day there is no frost on his screen and no shiver. If the planned weather piece shows the felt number, it reads about 0 by day and starts to fall at 19:30.
 
 **What I looked at and dropped:**
-- *Wood that burns slower.* At 60% of today's speed, 8 on arrival still dies on seed 3 in the worst wind. It also touches the burn time, which waits for the coal card.
+- *Wood that burns slower.* It touches the approved burn time. With the older, stronger wind it still did not save him.
 - *Hiding eight in the locker.* It sits in the dark corner. If he misses it he dies.
 - *A written note.* He should learn it from the place.
 
-## 3b. The 15 new worlds
+**The way home** in the suit is safe on all 15 worlds, also 30% slower and at 2 m/s. I counted that with the older, stronger wind, so it holds.
 
-The same count on every world of LD-ABOVE-2. He arrives between 11:33 and 15:19, with 64 to 100 warmth.
+## 4. The light gun beside the rifle
 
-| Wood | On the bed, usual / worst wind | Beside the fire, worst wind |
-|---|---|---|
-| 8, all on arrival | dies on all 15 / 15 | dies on 15 |
-| 10, all on arrival | dies on 12 / 15 | dies on 15 |
-| 12, all on arrival | dies on 5 / 9 | dies on 13 |
-| 2 and then 6 | lives on all | **dies on 4** (seeds 1, 5, 6, 40) |
-| **2 and then 8, at 20:00 or 21:00** | **lives on all, 100 health** | **lives on all, 100 health** |
+**My proposal: the pistol, level 1, worn. One shot fells one of the first raid's small machines.**
 
-**The way home** in the suit is safe on all 15, also 30% slower and at 2 m/s. He must leave by 10:59 on seed 21 to be home at 19:00, later on all others.
+What the director decided on 19 Dec: six types, and the pistol is one. Eight levels. Five rarities, and worn is the lowest. He carries two guns. Guns do not wear out.
 
-## 4. Is there a light gun in the crash world?
+| | Rifle (code) | Pistol (code) | **Worn pistol (my proposal)** |
+|---|---|---|---|
+| Damage a shot | 10 | 10 | **20** |
+| Shots for one small machine (20 health) | 2 | 2 | **1** |
+| Shots a second | 10 | up to 8, about 4 by hand (guess) | the same |
+| Magazine | 45 | 14 | 14 |
+| Machines a magazine, no miss | 22 | 7 | **14** |
+| Reload | 2.0 s | 1.4 s | 1.4 s |
+| Damage a second, with reloads | 69 | 29 | **57** |
+| Spread | grows while he fires | none | none |
+| Hit in the eye | x2 | x2 | x2 |
+| Weight (SYS-CARRY-1) | 10 | 4 | 4 |
+| Extra lines, mods | | | none, as worn |
 
-**No. The code has a pistol, but the crash world does not allow it.** I only read the code, on `origin/survival/one-1`.
+- **The rifle stays the main gun.** I counted the whole first raid on the snow with each gun alone and enough magazines. No new waves come after the thaw in this count. At 7 of 10 hits he lives to the end in 46% of the fights with the rifle, 3% with my pistol, and 0% with today's pistol.
+- **What the pistol then gives:** a clean single shot with no spread, and something in the hand when the rifle is empty.
+- **With it lie 3 magazines, 42 shots.** That is a guess. The pistol needs its own ammo, so later finds must hold some too.
+- **One risk:** at 20 damage it beats the rifle shot for shot. A player who never misses may stop using the rifle on small groups. The number is one line to change.
+- Against tougher machines later (40 health at tier 1 in the full siege) it needs two shots again.
 
-- The pistol is in the gun playground: 14 shots, and a plain dummy falls in 2 hits.
-- The crash world switches on "rifle only" (`CrashWatchPatrol.cs`, lines 147 and 151). Every frame the gun code then changes any other gun back to the rifle (`LoopGun.cs`, line 417). It also blocks the keys for the other guns (line 418).
-- **So a pistol find is not only a pickup.** A coder must loosen that rule, let him choose between two guns, and give pistol ammo a place in the finds. I have not sized that work.
-- **My pick: leave the gun out of the first build of the wreck.** Put a rifle magazine in its place. Add the pistol when two guns are wanted anyway.
+**What a coder must do.** The pistol exists as a grey box in the gun playground.
+- The crash world switches on "rifle only" (`CrashWatchPatrol.cs`, lines 147 and 151). `LoopGun.cs`, lines 417 and 418, then changes any other gun back and blocks the keys.
+- So the work is: that rule loosened, a pickup, a key to change between two guns, and pistol magazines. I have not sized that work.
+- **Until then a rifle magazine can lie in its place.**
 
 ## 5. Not checked
 
 - Whether a player reads "loose" and "tied" as "now" and "later".
 - Whether eight pieces fit under Art's bed. A piece is 1.1 m long.
-- What the finds on the 15 new worlds hold. Five worlds have no find on the way. The page SYS-FINDS-1 is for the old ways.
+- How fast a player really shoots the pistol, how often he hits, and how long changing guns takes.
+- What an arrival at 80 to 110 m really looks like: no way up there exists yet.
 
-## Questions for the director
+## Question for the director
 
-1. Ten pieces, two loose and eight tied? **My pick: yes.** The other choice is 15 loose pieces. On seed 3 that is exactly what the worst wind needs, with nothing over, and it is not counted on the new worlds, but then the night asks nothing of him.
-2. A pistol in the small wreck now, or later? **My pick: later.**
+**Should the worn pistol fell a small machine with one shot?** My pick: yes. Other choice: two shots, as in the code. Then it is worse than the rifle in everything but the reload and the spread.
 
-Sums: `wood2.py`, `more.py`, `all15.py`, `badday.py` (a bad morning in the wreck and the way home), each with its `_out.txt`.
+Sums: `tall.py` (the new wind) and `gun.py`, each with its `_out.txt`. The older ones (`wood2.py`, `more.py`, `all15.py`, `badday.py`) count with the old wind of the cliff edge.
