@@ -18,7 +18,8 @@ Code read: `Core/GroundChunks.cs`, `Core/SnowPrints.cs`, `Swarm/SwarmLife.cs`, a
 - `SnowPrints.OnCellChanged` hides the same point under the fine print and calls `Touch`. That marks the same chunk again, at no extra redraw.
 - A point within 2 points of an edge marks the next chunk too, at a corner up to four.
 - The "moved less than 3 mm" test that spares redraws for wind and snowfall does not apply to single points.
-- The 3 ms budget is checked only from the second far chunk on. So one far chunk is always drawn whole. Chunks within 12 m share 10 ms.
+- **With 1 or 2 chunks waiting there is no time limit at all.** All of them are drawn. The raid draws 1.5 to 1.7 a frame, so many of its frames may go this way. Nobody has counted them yet; the proving run will. (Corrected after the Checker's note 1.)
+- With more than 2 waiting, the 3 ms budget is checked only from the second far chunk on. So one far chunk is always drawn whole. Chunks within 12 m share 10 ms.
 
 ## Where the 8 ms goes
 
@@ -42,7 +43,7 @@ Now: 13.7 ms a frame by day for the ground redraw, 1.7 chunks at about 8 ms.
 
 | Way | Ground redraw after (estimate) | Risk | Files |
 |---|---|---|---|
-| **A. Same redraw, cheaper sums.** Read each height once, keep the ground colour | 6 to 8 ms | Low. Same mesh, no seams, nothing late. The kept colour must be made again when the kind of ground changes or the land shifts. The budget may use part of the gain to draw more chunks | 1 + tests |
+| **A. Same redraw, cheaper sums.** Read each height once, keep the ground colour | 6 to 8 ms | Low. Same mesh, no seams, nothing late. The kept colour must be made again when the kind of ground changes or the land shifts. When more than 2 chunks wait, the budget may use part of the gain to draw more chunks | 1 + tests |
 | **B. Redraw only the touched points** | 2 to 4 ms, mostly colliders | Medium. Holes or seams if a neighbour is missed. After the land shifts, a chunk needs one whole redraw first. The mesh must be sent in parts, which this code does not do yet | 1 + tests |
 | **C. Gather: a far chunk at most 4 times a second** | 4 to 6 ms on average | The 8 ms frames stay, only fewer. Far prints show up to 0.25 s late. No slabs: a late ground covers the print, it does not open a hole | 1 |
 | **D. Do the sums on another thread** | 3 to 5 ms | High. The ground changes while the thread reads it, so it needs a copy. Every redraw is a frame late, and near him that can show slabs | 1 or 2 |
@@ -53,7 +54,7 @@ Now: 13.7 ms a frame by day for the ground redraw, 1.7 chunks at about 8 ms.
 
 **Measured for A and B in the test program:**
 - A: the whole chunk's points and triangles in **1.7 to 2.4 ms** instead of 4.6 to 8.4.
-- B: **0.013 ms** for one track point (5 x 5 points), without sending it to the engine.
+- B: **0.013 ms** for one track point (5 x 5 points), without sending it to the engine. **It also leaves out hiding, remembering and the collider check.** Today these go over the whole chunk, 0.3 to 0.7 ms a redraw. B keeps that cost unless they too are cut down to the changed points. That is not designed or tested.
 - Both give the same mesh as today: triangles identical, slopes within 0.000003. For B that was after 200 track points, against a whole redraw. Hidden points and chunk edges were not in this test.
 
 ## 3. My pick
