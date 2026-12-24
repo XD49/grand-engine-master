@@ -279,3 +279,6 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - List: reports/level/ld-sleeper-list-5/crash_and_sleepers_game_40_v5.txt. Not in the game; the Lead says when.
 - Rule: the three sleepers at least 30 degrees apart. Seeds 8, 9 and 35 cannot (25, 24, 14 degrees). 21 far places drop out.
 - The Lead sends the next job after the director's play tonight. Start nothing new.
+
+- Checker's notes on list 4 are in the LIST-5 page: seeds 6, 8, 9 and 35 have no easy place; first sleeper of 8 and 35 lacks wood; steep ground 5 m beside the line on 19 and 23.
+- LD-BEAT-PLACE-2 file repaired: four things on seed 2 moved out of the raid ground (places 49, 50, 63, 70). Seeds 1 and 3 unchanged. Coder 5 must copy the file again if it was already taken (goes through the Lead).

@@ -2,6 +2,8 @@
 
 **On the land the game has today. Not the 8 km land.** Counted, not played. This takes the place of LD-BEAT-PLACE-1.
 
+**Repaired on 24 December 2026:** a sleeper of seed 2 moved, and four things stood inside its raid ground. K15, K16, K08 and K10 moved 22 to 39 m. Seeds 1 and 3 did not change. All three seeds are now clear for the places of [LD-SLEEPER-LIST-5](../ld-sleeper-list-5/README.md).
+
 Counted with the game's 70 degree camera and Art's real sizes. **The glow of K17 to K20 is not counted on.** Only interesting things count, no ordinary rocks or trees.
 
 ## Weak points first
@@ -26,7 +28,7 @@ I chose the places on one set of walks and counted them on another, 200 walks of
 | **Things** | **155** | **137** | **121** |
 | Things before (LD-BEAT-PLACE-1) | 110 | 51 | 71 |
 | Per square km of dry land | 54 | 50 | 43 |
-| **In sight, 600 m from the crash** | **66 %** | **64 %** | **67 %** |
+| **In sight, 600 m from the crash** | **66 %** | **63 %** | **67 %** |
 | **In sight, 1 km anywhere** | **64 %** | **69 %** | **65 %** |
 | The old file on the same walks | 58 and 52 % | 58 and 53 % | 58 and 54 % |
 | Front half, from the crash | 43 % | 47 % | 48 % |
@@ -45,7 +47,7 @@ Maps: [seed 1](places_seed1.png), [seed 2](places_seed2.png), [seed 3](places_se
 ## What is kept clear
 
 - 80 m round the crash, for today's crash and the new one of LD-CRASH-PLACE-1.
-- 70 m round every sleeper place, which holds the raid ground. The farther places of LD-SLEEPER-FAR-1 are **not** kept clear: 35 of 61, 15 of 28 and 23 of 41 on seeds 1, 2 and 3 have a thing within 70 m. This matters only when that list goes into the game.
+- 70 m round every sleeper place, old and new, which holds the raid ground. The farther places of LD-SLEEPER-FAR-1 are **not** kept clear: 35 of 61, 15 of 28 and 23 of 41 on seeds 1, 2 and 3 have a thing within 70 m. This matters only when that list goes into the game.
 - 6 m from water and ice, 60 m from the west and south edge of the land.
 - Under K09 and K10, which are 7 m wide, the ground falls 1.3 m at most. Art allows 2 m.
 - Rocks, trees and wreck parts of the game are **not** checked. A thing may touch one.
@@ -55,6 +57,7 @@ Maps: [seed 1](places_seed1.png), [seed 2](places_seed2.png), [seed 3](places_se
 - File: [beat_places_game_seeds1-3.json](beat_places_game_seeds1-3.json). **The same shape and the same kind ids as before, so only the file changes.** The counts per seed are higher.
 - Use `scene_xz`, and take the height from the game's ground.
 - Still for today's start point (8, -130). The scene places also stay right if the crash moves.
+- **If you already copied the file, copy it again.** Only four places on seed 2 differ: numbers 49, 50, 63 and 70.
 - The totals per seed (`in_sight` and so on) now stand in `crash_600m` and `anywhere_1km`. The lists of places have not changed shape.
 
-To repeat: `tools/level/ld_gen8/beat_place2.py place`, then `draw`.
+To repeat: `tools/level/ld_gen8/beat_place2.py place`, then `draw`. The repair is `beat_fix2.py`.

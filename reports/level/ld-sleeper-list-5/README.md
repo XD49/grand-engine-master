@@ -8,8 +8,10 @@
 
 1. **Three seeds do not reach 30°: seed 8 (25°), 9 (24°) and 35 (14°).** No three places there are 30° apart and keep the other rules. See "The three seeds".
 2. **Seed 1 still breaks both rules for the first walk:** 19 m of open water and a steep bank. It stays as it is, as ordered.
-3. **21 far places must now be left out of the far list,** 6 more than before. They are at the end of this page.
-4. **Nobody has walked these ways in the game.** I ran a copy of the game's place check, not the game. Rocks and trees are not counted.
+3. **Seeds 6, 8, 9 and 35 have no easy place at all.** In list 3 it was only 6 and 9. On seeds 8 and 35 the first sleeper lacks wood. See "Easy places".
+4. **Just beside two lines to place 1 the ground is too steep.** 5 m to the side it reaches 50° on seed 19 and 45° on seed 23. If he drifts there, he needs his hands. Seed 1 has its bank there too.
+5. **21 far places must now be left out of the far list,** 6 more than before. They are at the end of this page.
+6. **Nobody has walked these ways in the game.** I ran a copy of the game's place check, not the game. Rocks and trees are not counted.
 
 ## Result
 
@@ -30,6 +32,35 @@
 
 All 120 places are in [table.md](table.md).
 
+## Easy places
+
+A place is "easy" when all of this is true: 2 trees or more within 60 m and 5 or more within 100 m, no more than 20° on the way, a walk home of 6 minutes at most, no water on the way, and at most 3 of 36 directions where he sees the machines later than 40 m. The limits are my own.
+
+**The game takes the easy places first. These four seeds have none.** Bold is what fails:
+
+| Seed | Place | Trees within 60 m / 100 m | Steepest on the way | Walk home | Directions seen late |
+|---|---|---|---|---|---|
+| 6 | 1 | 5 / 11 | **23°** | 4.7 min | 0 |
+| 6 | 2 | 3 / **4** | 7° | 5.2 min | 0 |
+| 6 | 3 | **1** / **4** | 12° | 5.8 min | **11** |
+| 8 | 1 | **1** / **2** | **24°** | 3.1 min | 2 |
+| 8 | 2 | 2 / **4** | 10° | 5.5 min | 2 |
+| 8 | 3 | **1** / **2** | **27°** | **6.8 min** | **10** |
+| 9 | 1 | 4 / 6 | **21°** | 3.9 min | 0 |
+| 9 | 2 | 5 / 10 | 12° | 5.2 min | **15** |
+| 9 | 3 | **1** / 7 | 17° | 5.9 min | 2 |
+| 35 | 1 | 2 / **4** | 14° | 3.5 min | 0 |
+| 35 | 2 | 2 / **2** | 14° | 4.7 min | 0 |
+| 35 | 3 | 3 / 5 | 13° | 5.8 min | **8** |
+
+- **Wood matters most, because he needs it for the thaw.** The first sleeper of seed 8 is the worst: 2 trees within 100 m. Seed 35 is one tree short.
+- **On seeds 6 and 9 the first sleeper has enough wood.** Only the way is 3° and 1° too steep.
+- **Seeds 8 and 35 lost their easy place in list 4,** because the ground on its straight line is too steep. On seed 35 it was 41°, and my limit is 39°.
+- **Seed 26 also changed more than list 4 said.** Its place 3 is new there too, and went from easy to not easy: the way is 24° steep. Its place 1 is easy.
+- Seed 2, place 2 is marked not easy in the list, but passes every part. It changes nothing, because place 1 is easy.
+
+The table of all places now has an "easy" and a "trees" column.
+
 ## The three seeds
 
 I tried every set of three from all places my search finds, 300 to 540 m from the crash.
@@ -42,7 +73,7 @@ I tried every set of three from all places my search finds, 300 to 540 m from th
 
 0° is north and 90° is east. On seed 35, 17° is possible, but then the first sleeper is 471 m away instead of 304 m. I kept the near one.
 
-**For the Lead to decide:** are these three seeds good enough as they are? The other ways:
+**For the Lead to decide:** are these three seeds good enough as they are, also with little wood at the first sleeper of 8 and 35? The other ways:
 - Only two sleepers on seeds 9 and 35. The game would then look for a third place by its own rule.
 - For seed 8, the game takes the list in its own order instead of the easy places first. That is one small change for Coder 3.
 

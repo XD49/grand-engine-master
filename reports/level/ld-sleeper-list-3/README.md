@@ -47,7 +47,7 @@ All 120 places are in [table.md](table.md).
 
 **How would a person without the map know?** He sees the water in time. He is not told where to cross.
 
-- **He sees the open water early.** From 100 m along the straight line he sees about two thirds of it, dead ahead. From 150 m he sees all of it, about 15 m before its edge.
+- **He sees the open water early.** From 100 m along the straight line he sees about two thirds of it, dead ahead. From 150 m he sees all of it, about 24 m before its edge.
 - **He sees the white lake on his right all the way.** All of the lake ice beside the crossing is in view from 60 m on.
 - **He does not see the creek ice on his left until late.** At 100 m none of it is in view from eye height, and at 150 m about half. The bank hides it. The game's camera sits higher and sees a third of it at 100 m.
 - **So he will probably go right, not left as on my map.** That is dry too:
