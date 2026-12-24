@@ -14,3 +14,5 @@ Director, 25 Dec 2026, more comments after his first sleeper play ([[sleeper-pla
 Lead's own cautions, not his: shiny things get lost in snow and fog, so each drop needs a light that reads through fog; picking up every cloth piece one by one would be a chore, so materials and ammo are walked over and only gear needs a hand (his 12-19 rule already says ammo is picked up by walking over it).
 
 **How to apply:** 1 is a try on the raid branch; 2 and 3 get drawings and a page before code ([[cards-need-visuals]], [[plan-needs-approval]]).
+
+**25 Dec, director: "Agree to all."** Confirmed: fog try with view ~60 m + ring moved out (numbers still his to tune); the big one as the marked body, not a small Knocker; materials and ammo walked over, only gear needs a hand and gets the coloured name; every drop has a light that reads through fog.
