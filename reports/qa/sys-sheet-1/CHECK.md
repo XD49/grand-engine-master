@@ -1,3 +1,28 @@
+# Check: the start hour in the balance sheet (page START-HOUR)
+
+**PASS WITH NOTES.** The sheet now says 20, and every code line the page quotes says what the page says. The notes are small.
+
+Checked at `d13a4334a`: the page, the csv files, the spare copy read from the file, the tests, and the code at `1f88dd04e` and `948b4c29f`. I ran the drift check myself. No Unity. Newest park note: add 221. The decision: 20:00 is the default start (add 210).
+
+1. **The loader branch still carries its own copy of the old file.** `GrandEngine/Assets/StreamingAssets/Balance/numbers.csv`, line 6, says 12. "Take the new numbers.csv first" is right, but the page does not name this place.
+2. **"None" for the patrols at 23:30 is only until the next noon.** The check is by clock hour (`CrashWatchPatrol.cs:346`), so a first patrol not yet made comes when the clock passes noon, as at 08:00.
+3. **The limits are still 0 to 24.** The page says so and asks the Lead. Until it is answered, 12 is accepted and breaks the crash fires.
+
+**Holds up (each read or worked out by me):**
+- Only lines 217, 429 and 906 of `CrashWatchRig.cs` use the hour, and only the patrol follows the clock beside them, in the crash world's own code.
+- The fire table: from noon the flames end between 16:45 and 18:00; at 18:00 one hour early; at 22:00 two are out at once; at 23:30 six of nine.
+- The night gate wants 19:54 to 20:36 (`CwProbeNight.cs:112`).
+- `CrashWatchSheet.Begin` runs before the start is laid. The panel's "back to defaults" does copy the asset over the Play copy, so the sheet's numbers there are lost.
+- `numbers.csv`: one row changed, 12 to 20. The tab "To game" in the spare copy equals it, 123 of 123.
+- The drift check finds 0 differences at `1f88dd04e`, 175 places and 28 rules.
+- The two changed tests still name the one number that may differ. Moved line numbers are covered by the drift check.
+
+**Closed:** my older note 3 (the sheet said 12).
+
+**Not proved:** nothing was run in the game. The Google Sheet I cannot open, so its match is Systems' own test. I read `test_out.txt` (38 pass) and did not run `test.py`.
+
+## Older check
+
 # Check: SYS-SHEET-2, "One number" (page SYS-SHEET-1, version 4)
 
 **PASS WITH NOTES.** The director's answer is done in the sheet: one health and one time between bites, for the raid and for the patrol. The game does not do it yet, and the page says so first. Notes 1 and 2 are for the loader's page.
