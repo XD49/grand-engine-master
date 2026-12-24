@@ -8,10 +8,11 @@ namespace GE.Survival.Loop.Grid
     // reads nor writes it.
     public sealed class WallsTune : MonoBehaviour
     {
-        const string Key = "GE.WallsTune.1";
+        public const string HisKey = "GE.WallsTune.1"; public static string GateKey; // a gate that tests the keeping uses a key of its own, never his
+        static string Key => GateKey ?? HisKey;
         [System.Serializable] public class Kept { public bool wallStarts; public float joinM, landSpreadM, legM, buryM, stairLegM, stairDropM = 0.25f; }
         public bool Open; GridBuild g; Kept own; string last; GUIStyle st;
-        public static bool Mine => Application.isBatchMode || GridWorld.ForceOn;
+        public static bool Mine => GateKey == null && (Application.isBatchMode || GridWorld.ForceOn);
         static Rect Button => new Rect(Screen.width - 112f, 74f, 100f, 26f);
 
         void Start()

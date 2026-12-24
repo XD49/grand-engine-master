@@ -35,7 +35,7 @@ namespace GE.Survival.Loop.EditorTools
         static int wtPlay; static bool wtStop; static Dictionary<string, string> wtFirst; static string wtDid;
         public static void WallsWorldTwice()
         {
-            wtPlay = 1; wtStop = false; wtFirst = null; GateGo(WallsTwiceRun(), SleeperStart.LoopScene, WallsMake); EditorApplication.update -= Step; EditorApplication.update += WallsTwiceStep;
+            wtPlay = 1; wtStop = false; wtFirst = null; WallsTune.GateKey = "GE.WallsTune.gate"; PlayerPrefs.DeleteKey(WallsTune.GateKey); GateGo(WallsTwiceRun(), SleeperStart.LoopScene, WallsMake); EditorApplication.update -= Step; EditorApplication.update += WallsTwiceStep;
             Check(EditorSettings.enterPlayModeOptionsEnabled && (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) != 0, "T0: Play starts without a domain reload (else this proves nothing)");
         }
         static void WallsTwiceStep()
@@ -47,7 +47,7 @@ namespace GE.Survival.Loop.EditorTools
                 wtStop = false; wtPlay = 2; SleeperStart.Set(true); jobs.Clear(); jobs.Push(WallsTwiceRun()); EditorApplication.isPlaying = true; return;
             }
             Step(); if (!running || jobs.Count > 0 || !EditorApplication.isPlaying) return;
-            if (wtPlay == 1) { GateInput.End(); wtStop = true; EditorApplication.isPlaying = false; } else WallsEnd();
+            if (wtPlay == 1) { GateInput.End(); wtStop = true; EditorApplication.isPlaying = false; } else { PlayerPrefs.DeleteKey(WallsTune.GateKey); WallsTune.GateKey = null; WallsEnd(); }
         }
         static Dictionary<string, string> GridStatics()
         {
@@ -63,12 +63,20 @@ namespace GE.Survival.Loop.EditorTools
             Check(g.Slabs.Count == 0 && I.Inv.CountOf("stick") == 0 && I.Inv.CountOf("cobble") == 0 && Object.FindObjectsByType<GridWall>(FindObjectsSortMode.None).Length == 0, $"T{wtPlay}: Play {wtPlay} starts with no slab, no wall and nothing given");
             if (wtPlay == 1) wtFirst = now;
             else { string left = ""; foreach (var k in now) if (!wtFirst.TryGetValue(k.Key, out var w) || (w != k.Value && !(w == "null" && k.Value == "an object"))) left += $" {k.Key}: {w} -> {k.Value};"; Check(left == "", $"T2: the grid's {now.Count} statics start both Plays the same{left}"); }
+            var tune = g.GetComponent<WallsTune>(); Check(tune, $"T{wtPlay}: the Walls panel is there"); if (!tune) yield break; var asMade = tune.Take();
+            if (wtPlay == 2) { Check(!g.wallStarts && Mathf.Approximately(g.joinM, 6f), $"T2: what the panel was set to in Play 1 is kept: the slab first {!g.wallStarts}, joins within {g.joinM:0.0} m"); asMade.wallStarts = true; asMade.joinM = 8f; tune.Put(asMade); yield return Frames(3); }
             var o = firstSleeper.TryGetValue(wallsSeed, out var v) ? v : new Vector2(0f, 400f); yield return WallsGoTo(O.Valley.Player.transform.position + new Vector3(o.x, 0f, o.y));
             var pl = O.Valley.Player; var at = pl.transform.position + Vector3.forward * 6f; at.y = Gy(at); Check(g.wallStarts, $"T{wtPlay}: Play {wtPlay}: the first wall starts the grid"); var s = g.StartGrid(at, 0f); yield return Frames(5); int walls = 0, floors = 0; string why, said = "";
             for (int x = -1; x <= 1; x++) { var k = new Vector2Int(x, 2); if (g.PieceOk(s, k, 0, out why)) { g.SetWall(s, k, 0); walls++; } else said += $" {k}: {why};"; }
             yield return Frames(3); foreach (var k in new[] { new Vector2Int(0, 2), new Vector2Int(0, 3) }) { float top = g.BaseY(s, new Vector2Int(0, 2), 1); if (g.FloorOk(s, k, 1, top, out why)) { g.SetFloor(s, k, 1, top); floors++; } else said += $" floor {k}: {why};"; }
             yield return Seconds(1f); var w0 = g.PieceAt(s, new Vector2Int(0, 2), 0); bool cell = w0 && BreakCells.All.Contains(w0); if (w0) w0.Damage(9999f); yield return Seconds(4f);
             string did = $"{walls} walls, {floors} floors, a machine can find the wall: {cell}, broken: {!w0 || !w0.Blocking}, floors left {s.Floors.Count(f => f && f.Standing)}{said}";
+            {   // the slab turned back on, live, in the crash world: B holds the slab, 3 stones set it, B stays on and goes to the wall
+                foreach (var q in g.Slabs.ToList()) { foreach (var w in q.Walls.ToList()) if (w) Object.Destroy(w.gameObject); foreach (var f in q.Floors.ToList()) if (f) Object.Destroy(f.gameObject); g.Slabs.Remove(q); if (q.View) Object.Destroy(q.View.gameObject); }
+                var k = tune.Take(); k.wallStarts = false; k.joinM = 6f; tune.Put(k); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return Frames(3); for (int i = 0; i < 3; i++) I.Inv.Add("cobble", null); int st = I.Inv.CountOf("cobble");
+                g.Hold(GridBuild.Piece.None); yield return GateInput.Tap(Key.B); yield return Frames(4); var held = g.Holding; var p2 = pl.transform.position + Vector3.right * 4f; p2.y = Gy(p2); yield return GateInput.LookAt(O.Valley.Camera, p2, 0.5f); yield return Frames(4); string why2 = g.AimWhy; yield return GateInput.Click(); yield return Frames(6);
+                Check(held == GridBuild.Piece.Slab && g.Slabs.Count == 1 && !g.Slabs[0].Free && st - I.Inv.CountOf("cobble") == 3 && g.Holding == GridBuild.Piece.Wall, $"T{wtPlay}: the slab turned back on in the panel: B holds {held}, {g.Slabs.Count} slab for {st - I.Inv.CountOf("cobble")} stones, then {g.Holding} ('{why2}')"); g.Hold(GridBuild.Piece.None); GateInput.End();
+            }
             if (wtPlay == 1) wtDid = did; Check(walls == 3 && floors == 2 && cell && did == wtDid, $"T{wtPlay}: Play {wtPlay} builds and breaks: {did}{(did == wtDid ? "" : " (Play 1: " + wtDid + ")")}");
         }
 
