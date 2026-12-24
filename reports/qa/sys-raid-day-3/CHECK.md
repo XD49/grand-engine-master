@@ -1,5 +1,21 @@
 # Check: SYS-RAID-DAY-3, the raid count with the ammo box
 
+**Update at `086b155ab` (no cap on magazines): PASS WITH NOTES.** The new sums are right. Three lines still speak from before the change.
+
+Right: 128 + 450 - 230 = 348 rounds left. Ten magazines at 0.4 s take 4 s. With the 2 he brought that is 12 magazines, so 3 slots of 5. The page says that the fights were counted with 6 spare, and that 5 in a slot is a stand-in.
+
+1. **Weak point 7 (line 16) now contradicts line 52.** Line 16: "He must fill up twice". Line 52: "he need not come back to the box". The 85 rounds in line 16 hold only if he takes 6 spare and leaves the rest.
+2. **"The cap is gone" is decided, not built.** The build he played (`923aeb373`) still stops at 6 spare (`CrashWatchSettings.cs`). The page (line 29) and the sheet say it as if the game does it. Until magazines are in the pack, the old advice to fill up twice is the true one.
+3. **The sheet puts "No cap on magazines" under the heading "The box in the raid he liked".** That raid had a cap of 12. "As many slots as he likes" is also too much, because the pack has 10 slots.
+
+SYS-RAID-DAY-2 is right in the same commit: 1 + 5 magazines are all there are at the crash.
+
+**For the Lead:** the open question about the player's own ammo box now weighs more. On the walls branch a new box costs 2 sticks and comes with 10 magazines. The cap was the only limit on what he carries away from it. Without the cap only sticks and pack slots limit him.
+
+**Not proved:** no fight was counted again and nothing was run in Unity.
+
+## Older check
+
 **Update at `9fabc8a5a`: PASS.** All three notes are corrected on the page and the sheet, and the new rows are the ones I counted.
 
 - **The new place for the box, beside the ice block, fits the numbers.** One fill covers the fight, and the second fill is where he waits for the last blast. By SYS-RAID-DAY-2 he has about 14 s from the ice off to the next wave. Taking the core took the bot 4 s, and a full fill takes about 2.4 s. It stays a pick; nobody has tried it.
