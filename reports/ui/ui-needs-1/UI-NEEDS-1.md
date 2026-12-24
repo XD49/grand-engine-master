@@ -11,6 +11,7 @@ For CLOTHES-CRAFT-1, asked for by Coder 4. Drawings only. **A proposal: the row 
 - **The bench wood is not settled.** The game takes 4 pieces of dead wood today. That is the old rule. The director's wood rules of 18 Dec make the stick the wood for all crafting, so I drew sticks. The number 12 is the code's, not his.
 - **The row stands above the item bar.** He did not choose that place for the building price: he has to look down, and it covers the body. Cloth has no ghost to stand by, so I still use it for the cloth.
 - The step from the pale coat to the clear coat is small. He may not see it. The number and the line carry the meaning.
+- The price plate gets a second meaning by the bench ghost: wood laid, not wood he has. He may mix them up.
 - The cloth picture is my stand-in. The snow, the man, the body and the bench ghost are my scene.
 - Nothing is tried in the game. I do not know if a new player reads it right.
 
@@ -27,7 +28,7 @@ Each count stands where he looks for it, so it does not matter which he does fir
 
 - The row stays 3 seconds after the last change or look, then fades in half a second.
 - It does not show while the pack is open, while he aims, or once the clothes are made.
-- The plate by the ghost is the approved one of UI-BUILD-COST-1. It counts the wood laid on the bench. It shows while he looks at the ghost.
+- The plate by the ghost is the approved one of UI-BUILD-COST-1. **Its first number means something else here:** for a wall, 1/3 is what he has. For the bench, 5/12 is what already lies on it. It shows while he looks at the ghost.
 - No words. The hold F sign stays beside the bench and is not drawn here.
 
 ## If the answers change
@@ -59,7 +60,7 @@ Each count stands where he looks for it, so it does not matter which he does fir
 ## For the director
 
 1. The cloth row just above the slots: yes (my pick) or no?
-2. The bench costs sticks, as in your wood rules: yes (my pick), or keep the 4 pieces of dead wood?
+2. How many sticks does the bench cost? You already said it costs sticks. My pick is 12, the number in the code and on Systems' page. That is one and a half metres of log. The game still takes 4 pieces of dead wood until this is switched.
 
 Whole screens: [cloth by day](2_cloth_day_1080p.png), [wood by the ghost, day](3_wood_at_the_ghost_day_1080p.png), [night](4_wood_at_the_ghost_night_1080p.png), [ready at night](5_ready_night_1080p.png).
 Made by `tools/ui-mockups/ui_needs_1.py`. The snow and the bench come from `ui_drop_1_render.py`.

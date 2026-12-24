@@ -98,7 +98,7 @@ if __name__ == '__main__':
             ('1  Cloth over the slots, wood by the ghost   (my pick)', full(A1), ['The row counts only the cloth. The low teal light on the cloth is the one proposed in UI-DROP-1.']),
             ('The cloth row, by day', st('day'), ['Pale coat: not enough yet. At 3 of 3 the coat is clear and the bench joins it.', 'The bench is pale until it stands.']),
             ('The cloth row, at night', st('night'), []),
-            ('The wood, by the bench ghost', strip([B1.crop(gb), B2.crop(gb)], ['by day', 'at night'], 0), ['The approved price plate of UI-BUILD-COST-1, on the bench. Nothing new.', 'It counts the wood laid on the bench. It works the same if he lays wood before he has any cloth.']),
+            ('The wood, by the bench ghost', strip([B1.crop(gb), B2.crop(gb)], ['by day', 'at night'], 0), ['The approved price plate of UI-BUILD-COST-1, by the bench. One thing is new: the first number.', 'For a wall it is what he HAS. Here it is what already LIES on the bench. It works the same if he lays wood before he has any cloth.']),
             ('Ready', full(R2), ['The bench stands and he has 3 cloth. He looks at the bench. The hold F sign stays by the bench.']),
             ('2  Everything in the row', v1.crop((640, 860, 1280, 1080)), ['This was version 1, here with sticks.', '+ One place for the whole price.', '- He looks down for every stick, and the ghost is in front of him. You did not choose this place for a price.']),
             ('3  The cloth row at the right edge', row(TK['day', 2].copy(), 2, 'day', False, 1920 - 244, 821).crop((1280, 780, 1920, 1080)), ['+ The middle stays free.', '- The pick-up list of UI-DROP-1 wants the same place, and it is far from the slots.'])]
