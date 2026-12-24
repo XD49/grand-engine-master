@@ -1,5 +1,16 @@
 # Check: LD-SLEEPER-LIST-5 with the notes in, and the repaired LD-BEAT-PLACE-2 file
 
+**Later, at `32d42cbea`: still PASS.** Only the page changed, not the list.
+
+- **The Lead has decided: seeds 8, 9 and 35 stay as they are, below 30°** (park, add 137). The page says so.
+- **Seeds 8 and 35 are marked "not for a first play",** for the little wood at the first sleeper, as the Lead ordered (park, add 139). The mark is on the page. The list file for the game does not carry it.
+
+The question to the Lead below is answered by this.
+
+---
+
+## The check of `091ce7a7f`
+
 **PASS, both.** All my notes are repaired. One choice waits for the Lead.
 
 Checked at `091ce7a7f` on `main`. I read the changed pages, opened the play map, and measured the moved things on the Level Designer's land file. The home PC is quiet, so I ran nothing heavy.
