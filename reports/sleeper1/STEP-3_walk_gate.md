@@ -162,3 +162,10 @@ Files: `reports/sleeper1/rerun/`.
 ## For the director's play (6c02b4dd0)
 
 The start line begins at 12:00 (live switch `CrashWatchRig.DayStartHour`, 0 = the 20:00 wake). Seen once on the start line's gate. The ammo box at the sleeper is not in.
+
+Limits of the noon start, read in the code by the Checker, not tried:
+
+- Alt+R (a new start) brings back 20:00. The noon is set once per Play. It comes back only if he stops Play and uses the menu again.
+- From noon to 19:00 is about 12 minutes of play. The light starts to fall about 10 minutes in. After a death the clock goes on.
+
+Also from the Checker: the fire heals him in the raid. His health was 72 to 84 after 90 s in all six raids.
