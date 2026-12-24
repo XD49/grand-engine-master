@@ -28,7 +28,7 @@ Coder (raider), 24 Dec 2026. Branch `survival/env-1`. For Coder 3 (the gaze), Co
 | Last blast | the table waited 10 s |
 | Free for 20 s, then found again | no wave, nobody removed, then wave 5 |
 | A flash: `Hold(5)` | wave 2 came 27.0 s after wave 1 (22 + 5) |
-| Two sleepers, one after the other | each went on where it had stopped |
+| Two sleepers, one after the other | the first went on from wave 2 to 3 after the other had called. The other had finished its table, so its going on was not seen |
 | Core carried 9 s, dropped 9 s | no beat, the swarm not led to it |
 | Switched off in the middle | the old rules at once |
 | Old checks | two sieges, two plays and the bot siege pass; life gate 28 of 29, and all green after the 2c fix |

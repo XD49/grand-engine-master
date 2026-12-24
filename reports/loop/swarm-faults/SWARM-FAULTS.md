@@ -3,8 +3,12 @@
 Coder (raider), 24 Dec 2026. Branch `survival/env-1`. All numbers are in `gates.txt`.
 
 ## Gaps first
-- **The drawing fix gives no frame time I can measure here.** It draws less, but the frame stays the same within the noise.
-- **The machines are not what makes the shadow picture expensive.** In Coder 2's own numbers it takes 29 draw calls before a raid and 233 with 80 machines far off. With the machines gone and only their tracks left it still takes 229. The tracks in the snow are the bigger cost. That is Snow code, so I did not touch it.
+- **The drawing change gives no frame time I can measure here.** It draws less only behind the camera: 422 to 404 draw calls. In front it is the same, 456 and 459. Round him, where a raid ends up, it is more: 423 to 456.
+- **Coder 2's scene must decide if it stays on.** Setting the size to 0 brings the old way back.
+- **Measured with 80 machines.** The raid's limit is 40. I did not measure 40.
+- **The machines are not what makes the shadow picture expensive.** In Coder 2's own numbers it takes 29 draw calls before a raid and 233 with 80 machines far off. With the machines gone and only their tracks left it still takes 229. So by draw calls, with the machines far off, the tracks are the bigger cost. That is Snow code, so I did not touch it.
+- **By time it is about even.** In Coder 2's light times by day at 1440p, the tracks add 0.37 ms, and 80 machines add 0.44 ms on top of them.
+- **The longest frame of a siege was 985 ms** (`gates.txt`). I have not found its cause.
 - **Not measured in Coder 2's scene.** I used the siege field and an ordinary spot light in place of the lock light. Coder 2's own picture must be measured again.
 - **The new sounds were not listened to.** Only their lengths are checked.
 - One red line in one life gate run (line 2) came from the test: on a slow frame the rifle fired once more at a dead target. The test no longer counts that shot.
@@ -27,7 +31,7 @@ Each group in a 32 m square now has its own bound. The size is a swarm setting; 
 - **Cause:** the far loops are kept by name. A second swarm in the same scene gets the first one's loops, which already have a filter. Unity refuses a second filter, and the code used the missing one. That is one exception for each of the four quarters.
 - **Shown:** a second swarm in one scene gave 4 exceptions before the fix, 0 after.
 - **Found with it:** when a swarm was taken away, its two near loops kept sounding. They are quiet now.
-- **The gate:** every swarm gate now fails on any exception while it plays, and says how many came from the swarm.
+- **The gate:** every gate in `SwarmGate` now fails on any exception while it plays, and says how many came from the swarm. `MeasureGate` in `SwarmTools.cs` does not look for them yet.
 
 ## 3. A shot through a far machine (life gate line 2c)
 - **Cause:** there are 96 hit boxes. With more machines alive they move to the ones he aims at, but physics saw them only at its next step, up to 20 ms later.
@@ -41,9 +45,10 @@ Each group in a 32 m square now has its own bound. The size is a swarm setting; 
 - **Lengths in Unity match the files: 148 of 148**, to the sample. The loops: `fire_big` 4.40 s, `fire_small` 3.14 s, `wind_light` 5.16 s, `wind_blizzard` 7.00 s.
 
 ## 5. Fair deaths in the bot siege (line 5)
-- A death by a breaker or by the machines, while he was not stuck, has its own line: "DIED FAIRLY: cause, time". The run is then done once more from the core.
+- A death by a breaker or by the machines, while he was not stuck, has its own line: "DIED FAIRLY: cause, time". "Not stuck" means he had stood still for less than 2 s.
+- The run is then done once more from the core. It is not the same test: he starts with full health and warmth, and the machines stay where they are.
 - Red is a fault only: stuck, out of time, or another cause of death.
-- Two fair deaths in a row are not red. The gate then says "UNPROVEN": the escape was not seen.
+- Two fair deaths in a row are not red. The gate then says "UNPROVEN": the escape was not seen. Its last line still says "GATE PASSED"; that is being changed.
 - Every death is added to `reports/loop/siege_deaths.txt`.
 - Five sieges: all passed. One fair death (the machines, 17.3 s into the run), and the second run escaped.
 
