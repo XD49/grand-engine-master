@@ -27,7 +27,7 @@ def amber(k):
     return M4.ramp(np.clip((k - .45) / .55, 0, 1), M4.HOTS) * (k > 0)[..., None]
 
 
-def old(t, light, reach, dead, blue, held_, pack=None, start=300, heat=True):
+def old(t, light, reach, dead, blue, held_, pack=None, start=300, heat=True, trail=False):
     """the nearly broken radar of round 1, drawn larger. Its lines, slips, dead side, dots and letters are kept"""
     R, D = RB, 7
     n, f = 2 * R, RB / 376
@@ -67,6 +67,13 @@ def old(t, light, reach, dead, blue, held_, pack=None, start=300, heat=True):
             q = np.maximum(q, M4.heat(F, dd / m < min(80, reach)) * (F < .75)[..., None] * blue + q * .8)
         q = np.where((k > 0)[..., None], np.maximum(q * .5, amber(k) * .86), q)
         q = M4.rims(q, xx, yy, dd / D, R / D, .8)                     # warm things farther than it hears: only the side, as approved
+    if trail:                                                       # every other dot from him to the fire that is his. An idea, not approved
+        hx, hy = W3_.HOME[0] * m / D, -W3_.HOME[1] * m / D
+        L_ = np.hypot(hx, hy)
+        for e in np.arange(4, L_, 2):
+            i, j = int(np.floor(hx / L_ * e + n // D / 2)), int(np.floor(hy / L_ * e + n // D / 2))
+            if q[j, i, 0] < 150:                                    # it stops where the warm ground begins
+                q[j, i] = np.array(ICE) * .62
     a = np.kron(q, np.ones((D, D, 1)))
     a *= (np.arange(n) % D > 0)[:, None, None] * (np.arange(n) % D > 0)[None, :, None]
     j = 268
@@ -133,9 +140,9 @@ def face(light):
     return Image.fromarray((a * {'day': .17, 'night': .09}[light] + 4).clip(0, 255).astype('uint8'))
 
 
-def big4(src, light, t=1.1, reach=80, dead=True, blue=0, held_=False, pack=None, start=300, heat=True):
+def big4(src, light, t=1.1, reach=80, dead=True, blue=0, held_=False, pack=None, start=300, heat=True, trail=False):
     im = face(light)
-    a, d = old(t, light, reach, dead, blue, held_, pack, start, heat)
+    a, d = old(t, light, reach, dead, blue, held_, pack, start, heat, trail)
     w = 2 * RB
     k = {'day': 1.0, 'night': .88}[light]
     lay_(im, glass(w, w, np.clip(RB - d, 0, 1), light, a * k, int(t * 100)), 960 - RB, 540 - RB)

@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-RADAR-4 passed the Checker, notes put in. Queue empty",
-      "waiting": "Director, UI-RADAR-4: which circle on the sheet he means; only warm spots or blue ground too",
+      "doing": "BUILD-RADAR-4 at the Checker. Queue empty",
+      "waiting": "Checker, BUILD-RADAR-4 (the full map build page)",
       "blocked": ""
     }
   ]

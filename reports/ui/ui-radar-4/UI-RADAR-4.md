@@ -4,6 +4,10 @@
 
 **The small radar is parked.** The director: it starts to crowd the play screen. While he plays, no radar is on the screen. He sees one only when he opens the full map. The small pictures are kept in `_small_radar_parked/`.
 
+> **Locked by the director, 25 Dec: "Yes, build from this".** Circle G, heat 1, upgrades by range. To build it: [BUILD-RADAR-4](BUILD-RADAR-4.md).
+>
+> **Corrected after that:** his fire at night. The 2.7 m below came from an old fire rule. By the rule the crash world uses, it warms about 9 m. The build page draws it at its true size. The pictures here are the ones he approved.
+
 ## Weak points first
 
 - **While he walks, nothing on the screen shows where machines or home are.** He must stop and open the map, or listen.

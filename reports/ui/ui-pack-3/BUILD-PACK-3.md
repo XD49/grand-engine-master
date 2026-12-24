@@ -90,7 +90,7 @@ The director approved the drop card in full. The looks and the measurements are 
 ### Gaps first
 - **The game has none of this.** Nothing drops gear and there are no grades. A searched body puts its things straight in the pack.
 - **The light was never seen moving,** nor beside the Watcher's beam. White is weak on bright snow.
-- **The list and other panels want the same place.** An open bench covers it (x 1464 to 1920, down to y 888). So does the data column of the full map in UI-RADAR-2, which is not approved yet. What is lost is written under the list.
+- **The list and other panels want the same place.** An open bench covers it (x 1464 to 1920, down to y 888). What is lost is written under the list.
 - **No sound was made for taking gear.** Everything taken uses today's pick-up rustle until Sound has more.
 - **The dead man's coat goes on by itself today,** as the search ends. With drops it lies on the snow first, so this changes how he gets it.
 - The item names in the pictures are examples.
@@ -153,13 +153,13 @@ A searched body drops its things beside it. They do not go into the pack.
 - The same thing adds up in its line, and its time starts again.
 - A line fades after about 3 s.
 - Five lines at most, y 664 to 888. The oldest goes first **(mine)**.
-- **With the bench or the full map open: one line only,** the newest, y 848 to 888 **(mine)**. It is on top, and gone after 3 s.
+- **With the bench open: one line only,** the newest, y 848 to 888 **(mine)**. It is on top, and gone after 3 s.
   - On the bench it hides the lower half of the last row, at the right end.
-  - On the full map it hides the second lowest running line and cuts the edges of the lines above and below it. Those are machines far away. The ones that close in stand higher and stay.
+  - With the full map up there is no list. He stands still, and F drops the map ([BUILD-RADAR-4](../ui-radar-4/BUILD-RADAR-4.md)).
 - Only things from the ground show here. Moving things in the pack or from a box does not **(mine)**.
 
 ### The thermal map
-**Locked too: it is the picture he meant.** It belongs to the map and not to the pack, so its build facts stay in [UI-MAP-3](../ui-map-3/UI-MAP-3.md). It was drawn on the old tube. If UI-RADAR-2 is approved, it still has to be drawn on that map.
+**Locked too: it is the picture he meant.** It belongs to the map and not to the pack, so its build facts stay in [UI-MAP-3](../ui-map-3/UI-MAP-3.md). It was drawn on the old tube. **The full map locked on 25 December shows only warmth and machines, so this sign is not on it.** To bring it back is a question for the director.
 
 ## What changes in the code
 1. `InventoryView.Press`: the right button puts one down. Today it takes the stack back. It also needs Shift, the double click, and the check for "by hand" with a stack on the mouse.
