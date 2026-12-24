@@ -19,9 +19,21 @@ def onway(q,w,h):   # along his way: from which metre is the lamp in open sight,
     for a in P:
         nd,r=need(q,a,w['p'],w['top']); L.append(nd<=h); see=1-float(fog(r,w['top']+h/2-d['h0'])); D_.append(nd<=h*.5 and see>=DAYMIN)
     return t,P,np.array(L),np.array(D_),s[-1]
-def pickw(q,lim=6.,tmax=5.):   # THE RULE: of the ways at most 5 min away, the nearest one where at least 4 m of a 10 m mast show from the crash and the lamp shows on 80% of the walk there
-    for w in ways(q):
-        if w['t']<=tmax and w['need']<=lim and onway(q,w,10)[2].mean()>=.8: return w
+CLIMB=1.5   # minutes for the 24 m by hand, with rests. A guess
+def leads(q):   # where every way up leads: minutes from the crash to 300 m from the Watcher, by that way; and by the best gate
+    d=q['d']; X,Z=d['X'],d['Z']; N=d['N']; E=np.array(d['E'][:2]); de=np.hypot(X-E[0],Z-E[1]); T=q['t0'].reshape(N,N)/60; B=np.where((de<=300)&d['up'],T,np.inf).argmin(); b=dijkstra(graph(d,cost(d,gate=q['A']['G'])),indices=B)/60; W=ways(q)
+    for w in W: ht=np.where(d['up']&(d['sl']<=40),np.hypot(X-w['p'][0],Z-w['p'][1]),1e9).argmin(); w.update(top_i=int(ht),on=b[ht],all=w['t']+CLIMB+b[ht])
+    return W,T.flat[B]
+def pickw(q,tmax=8.,more=4.):   # THE RULE: of the ways at most 8 min away that lead towards the Watcher (at most 4 min longer than by the best gate), the nearest one where the lamp shows, from the crash or after at most 120 m of the walk
+    W,g=leads(q); q['W']=W; q['bygate']=g
+    for w in W:
+        if w['t']>tmax or w['all']>g+more: continue
+        t,P,L,_,_=onway(q,w,10)
+        if L.mean()<.5: continue
+        k=int(np.argmax(L)); 
+        if t[k]>120: continue
+        w['relay']=None if w['need']<=6 else (P[min(k+1,len(P)-1)],int(t[k]))   # not seen from the crash: a small second lamp where the big one comes into sight
+        return w
 def behind(q,w,h):   # what stands behind the tip, seen from the crash, and by how many grey steps the mast is darker than it
     d=q['d']; dd=dict(d); dd['R_']=q['H']; a=q['cr']; v=w['p']-a; r=np.hypot(*v); u=v/r; y0=hat(dd,[a[0]],[a[1]],'R_')[0]+1.7; y=w['top']+h-1; s=np.arange(r+6,2500,8.); g=hat(dd,a[0]+u[0]*s,a[1]+u[1]*s,'R_'); hit=np.where(g>=y0+(y-y0)/r*s)[0]; sm=1-float(fog(r,y-d['h0'])); m=217*(1-sm)+72*sm
     if not len(hit): return 'sky',0,217-m,217-m
@@ -30,29 +42,32 @@ def around(q,w,h,R=200):   # share of the lower land round the crash from where 
     d=q['d']; m=np.argwhere(d['home']&(d['D']<R)); return np.mean([need(q,np.array((d['X'][z,x],d['Z'][z,x])),w['p'],w['top'])[0]<=h for z,x in m])
 def blind(v): return max((len(list(g)) for k,g in itertools.groupby(v) if not k),default=0)*10
 def tellm(q,s):
-    d=q['d']; W=ways(q); w=pickw(q); h=10; t,P,L,D_,tot=onway(q,w,h); b=behind(q,w,h); ar=around(q,w,h); no=[x['foot'] for x in W].index(w['foot'])+1; q.update(w=w,P=P,L=L,D_=D_,W=W); r=w['r']
+    d=q['d']; w=pickw(q); h=10; t,P,L,D_,tot=onway(q,w,h); rl=w['relay']; W=q['W']; o=los(d,q['H'],q['cr'],rl[0],hb=3.) if rl else None; print(f"   crash to 300 m from the Watcher by this way {w['all']:.1f} min, by the best gate {q['bygate']:.1f}; second lamp {'none' if not rl else f'{rl[1]} m along, 3 m high, from the crash '+('SEEN' if o[0] else 'HIDDEN')+f' at {o[2]:.0f} m'}"); b=behind(q,w,h); ar=around(q,w,h); no=[x['foot'] for x in W].index(w['foot'])+1; q.update(w=w,P=P,L=L,D_=D_,W=W); r=w['r']
     print(f"== seed {s}: way number {no} by walk: {w['t']:.1f} min, {tot:.0f} m on foot, {r:.0f} m straight, top {w['top']-d['h0']:+.0f} m, turned {w['face']:.0f}; {10-w['need']:.1f} of 10 m show from the crash")
     print(f"   on the way: lamp seen on {L.mean()*100:.0f}%, longest blind {blind(L)} m; upper half of the mast by day {D_.mean()*100:.0f}%, blind {blind(D_)} m; lamp from {ar*100:.0f}% of the low land within 200 m of the crash")
     print(f"   from the crash by day: {100-100*float(fog(r,w['top']+5-d['h0'])):.0f}% through the fog; behind the tip: {b[0]} {b[1] and round(b[1])} m on, {b[2]:.0f} grey steps to snow or sky, {b[3]:.0f} to dark rock; 1080 line screen, 70 deg: 10 m = {7712/r:.0f} px, 1 m = {771/r:.1f} px",flush=True)
 LAMP=(255,206,120); SEEN_=(238,214,140); Q=510
 def small(q,s):   # 1.1 km round the crash and the mast: where the lamp shows
-    d=q['d']; w=q['w']; c=q['cr']*.5+w['p']*.5; h=520; W=d['N']*d['cell']; c=np.clip(c,h,W-h); m=canvas(d,(c[0]-h,c[1]-h,c[0]+h,c[1]+h)); X,Z=d['X'],d['Z']; ok=np.zeros(X.shape,bool)
+    d=q['d']; w=q['w']; c=q['cr']*.5+w['p']*.5; h=max(520,w['r']/2+130); W=d['N']*d['cell']; c=np.clip(c,h,W-h); m=canvas(d,(c[0]-h,c[1]-h,c[0]+h,c[1]+h)); X,Z=d['X'],d['Z']; ok=np.zeros(X.shape,bool)
     for z,x in np.argwhere(d['home']&(abs(X-c[0])<h+12)&(abs(Z-c[1])<h+12)): ok[z,x]=need(q,np.array((X[z,x],Z[z,x])),w['p'],w['top'])[0]<=10
     g=d['cell']; a,b,e,f=int(m.b[1]/g),int(m.b[3]/g),int(m.b[0]/g),int(m.b[2]/g); k=np.array(Image.fromarray((ok[a:b,e:f][::-1]*255).astype('u1')).resize((SZ,SZ),Image.BILINEAR))[...,None]/255.; im=np.array(m.im).astype(float); m.im=Image.fromarray((im*(1-.55*k)+np.array(SEEN_)*.55*k).astype('u1')); m.g=ImageDraw.Draw(m.im)
     lines(m,line8(d),LINE,12); P=q['P']; m.line(P[:,0],P[:,1],INK,9,True)
     for v in q['W']:
         a,b=m.p(*v['p'])
         if 30<a<SZ-30 and 30<b<SZ-30 and v is not w: m.g.polygon([(a,b-26),(a+24,b+18),(a-24,b+18)],fill=HAND,outline=(255,255,255))
-    a,b=m.p(*q['cr']); m.g.rectangle((a-22,b-22,a+22,b+22),fill=INK,outline=(255,255,255),width=5); a,b=m.p(*w['p']); m.g.ellipse((a-30,b-30,a+30,b+30),fill=(255,250,235),outline=INK,width=9); L=100/(2*h)*SZ; m.g.rectangle((20,SZ-60,40+L+20,SZ-20),fill=(250,250,250)); m.g.line((40,SZ-40,40+L,SZ-40),fill=INK,width=12); return m.im.resize((Q,Q),Image.LANCZOS)
+    a,b=m.p(*q['cr']); m.g.rectangle((a-22,b-22,a+22,b+22),fill=INK,outline=(255,255,255),width=5);
+    if w['relay']: a,b=m.p(*w['relay'][0]); m.g.ellipse((a-18,b-18,a+18,b+18),fill=(255,250,235),outline=INK,width=7)
+    a,b=m.p(*w['p']); m.g.ellipse((a-30,b-30,a+30,b+30),fill=(255,250,235),outline=INK,width=9); L=100/(2*h)*SZ; m.g.rectangle((20,SZ-60,40+L+20,SZ-20),fill=(250,250,250)); m.g.line((40,SZ-40,40+L,SZ-40),fill=INK,width=12); return m.im.resize((Q,Q),Image.LANCZOS)
 def maps6(R,out):
     S=Image.new('RGB',(SZ+2*PAD,3*(Q+86)+150+4*44+20),BG); g=ImageDraw.Draw(S); g.text((PAD,12),'A lamp at the first way up, six seeds',font=F(44,True),fill=INK)
     for j,l in enumerate(('A 10 m mast on top of the cliff. Yellow: lower land from where the lamp shows.','Calculated from the generator land. Not the game. Nothing is built.')): g.text((PAD,70+34*j),l,font=F(25),fill=INK)
     for i,(s,q) in enumerate(R):
-        x=PAD+(i%2)*(Q+20); y=150+(i//2)*(Q+86); w=q['w']; no=[v['foot'] for v in q['W']].index(w['foot'])+1; g.text((x,y),f"Seed {s}: {w['t']:.1f} min, {q['tot']:.0f} m on foot",font=F(28,True),fill=INK); g.text((x,y+36),'The nearest way' if no==1 else 'The second nearest way',font=F(23),fill=INK); S.paste(small(q,s),(x,y+70))
+        x=PAD+(i%2)*(Q+20); y=150+(i//2)*(Q+86); w=q['w']; no=[v['foot'] for v in q['W']].index(w['foot'])+1; g.text((x,y),f"Seed {s}: {w['t']:.1f} min, {q['tot']:.0f} m on foot",font=F(28,True),fill=INK); g.text((x,y+36),('The nearest way' if no==1 else f'The {("second","third","fourth","fifth")[no-2]} nearest way')+(', and a second lamp' if w['relay'] else ''),font=F(23),fill=INK); S.paste(small(q,s),(x,y+70))
     y=150+3*(Q+86)+4
-    for i,(k,c,t) in enumerate((('ring',(255,250,235),'Mast with lamp'),('box',INK,'Crash'),('box2',SEEN_,'The lamp shows from here'),('dash',INK,'His way on foot'),('tri',HAND,'Other ways up by hand'),('line',LINE,'Cliff line, closed'),('bar',INK,'100 m'))):
+    for i,(k,c,t) in enumerate((('ring',(255,250,235),'Mast with lamp'),('box',INK,'Crash'),('box2',SEEN_,'The lamp shows from here'),('dash',INK,'His way on foot'),('tri',HAND,'Other ways up by hand'),('line',LINE,'Cliff line, closed'),('bar',INK,'100 m'),('ring2',(255,250,235),'Small second lamp'))):
         x=PAD+(i%2)*(SZ//2); yy=y+44*(i//2)
         if k=='ring': g.ellipse((x+5,yy+4,x+33,yy+32),fill=c,outline=INK,width=5)
+        elif k=='ring2': g.ellipse((x+10,yy+9,x+28,yy+27),fill=c,outline=INK,width=4)
         elif k=='box': g.rectangle((x+8,yy+7,x+30,yy+29),fill=c)
         elif k=='box2': g.rectangle((x,yy+4,x+38,yy+32),fill=c,outline=INK)
         elif k=='tri': g.polygon([(x+19,yy+5),(x+32,yy+30),(x+6,yy+30)],fill=c,outline=INK)
@@ -78,7 +93,7 @@ def view(q,night,H_=300,ppd=771*np.pi/180):   # what the screen shows from the c
     return M_
 def views(R,out):
     H_=300; S=Image.new('RGB',(SZ+2*PAD,150+4*(H_+66)+10),BG); g=ImageDraw.Draw(S); g.text((PAD,12),'The mast from the crash, true size',font=F(44,True),fill=INK)
-    for j,l in enumerate(('One pixel here is one pixel on a 1080 line screen. The mast is in the middle.','Calculated from the land and the game\'s fog. Not the game, no rock pieces.')): g.text((PAD,70+34*j),l,font=F(25),fill=INK)
+    for j,l in enumerate(('One pixel here is one pixel on a 1080 line screen. The mast stands in the middle.','Calculated from the land and the game\'s fog. Not the game, no rock pieces.')): g.text((PAD,70+34*j),l,font=F(25),fill=INK)
     y=150
     for s,q in R:
         for n in(False,True):
@@ -87,4 +102,4 @@ def views(R,out):
 if __name__=='__main__':
     R=[]
     for s in _m[3:]: q=load(_m[1],s); tellm(q,s); q['tot']=onway(q,q['w'],10)[4]; R.append((s,q))
-    maps6(R,_m[2]); views([v for v in R if v[0] in '13'],_m[2])
+    maps6(R,_m[2]); views([v for v in R if v[0] in '12'],_m[2])
