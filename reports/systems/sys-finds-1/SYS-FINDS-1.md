@@ -46,7 +46,6 @@ Picture: `SYS-FINDS-1_sheet.png`. Sums: `night.py`, `wood.py`.
 | | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|
 | Before the wreck, today | Crate | **None** | Crate, then the soldier |
-| After the wreck, on the later trip | Soldier, wing | Crate, soldier | Wing, and one more wing |
 
 - **I ask the Level Designer, through the Lead, for one find on seed 2 half way to the wreck.** That also cuts the 5.4 minutes in two. A short stop costs him little: about 0.2 warmth or 0.3 health a second.
 - If SYS-WRECK-3's nearer wreck on seed 3 is taken, that way is only 4 minutes. Then one find is enough there. **He then has about 11 minutes of daylight at the wreck, not 4.** See the wood in section 4.

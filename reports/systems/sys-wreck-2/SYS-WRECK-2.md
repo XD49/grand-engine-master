@@ -4,7 +4,7 @@
 **The Watcher is not a place he walks to** (the director, 24 Dec). It is the guard he avoids. All sums for a trip to it are taken out of this page. The steps higher up are in SYS-LADDER-1.
 
 **The director has not said yes to any of this.** Nothing is built.
-Picture: `SYS-WRECK-2_sheet.png`. Land and stops: `stops.py`. Cold: `cold.py`, with the game's own air from `../cold_rules.py`.
+The old picture sheet is removed, because it showed a trip to the Watcher. It is still in commit 66dae92ae. Land and stops: `stops.py`. Cold: `cold.py`, with the game's own air from `../cold_rules.py`.
 
 **What was wrong before:** version 2 used air that was too warm. Version 3 ran the night too slowly: a night hour is 50 seconds, and the night is 10 minutes, 19:00 to 07:00. The Checker found both. It also showed how thin the plan was, so **the suit moved from the wing to the last gate.**
 

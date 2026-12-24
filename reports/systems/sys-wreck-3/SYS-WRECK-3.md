@@ -27,7 +27,6 @@ Made clothes +6 to the top, the suit +9 from there. Wind 1.2 m/s, normal speed. 
 | Wreck: minute, warmth, health | 11.0, 36, 100 | 14.6, **0, 65** | 16.4, 45, 100 |
 | 30% slower | lives, warmth 10 | **dead** | **dead**, after dark |
 | Wind 1.4 m/s, normal speed | **dead** at 9.5 | **dead** at 8.4 | **dead** at 10.8 |
-| Wreck to the cold camp and back, no fire | lives, warmth 0, health 83 | **dead** | **dead** |
 | Home the next day, in the suit | lives, warm | lives, warm | lives, warm |
 
 - **Does the new way answer seed 2?** Only in part. He now lives, but he arrives with no warmth and 65 health.
