@@ -38,7 +38,7 @@ def openfoot(d,wide=300.):   # the open slope: the nearest stretch of the line, 
 def ways(d,g,five,gap=450.,foot=20):   # hand ways: room for the cone, level foot, and ground behind the notch he can walk on, nearest to the crash first
     c=d['cell']; H=d['H']; gz,gx=np.gradient(gaussian_filter(np.where(np.abs(d['rel'])<=.021,0,d['g8']-d['h']),1)); P=np.argwhere(edge8(d)&np.isfinite(d['tfoot'])&(d['D']>BARE0)&(d['W']<=0)&(d['E8']>STORM)); q=P[:,::-1].astype(float); n=np.c_[at(gx,q),at(gz,q)]; n/=np.hypot(*n.T)[:,None]+1e-9; e=np.c_[-n[:,1],n[:,0]]
     f=at(H,q); fs=np.degrees(np.arctan((f-at(H,q-n*14/c))/14)); lv=np.abs(at(H,q+e*8/c)-at(H,q-e*8/c)); a10=at(H,q+n*10/c); bk=at(H,q+n*18/c)-a10; bs=np.degrees(np.arctan((at(H,q+n*30/c)-a10)/20)); wet=at((d['W']>0).astype(float),q-n*10/c)>0
-    from scipy.spatial import cKDTree; run5=cKDTree(five).query(q*c)[0]<=8; A=(fs<=foot)&(lv<=2)&~wet; B=A&(bs<=35)&run5; b=[]; tot=len(P); D=d['D'][P[:,0],P[:,1]]
+    from scipy.spatial import cKDTree; run5=cKDTree(five).query(q*c)[0]<=8; A=(fs<=foot)&(lv<=2)&~wet; B=A&(bs<=35)&run5; b=[]; tot=len(P); d['cand']=(P[B],n[B]); D=d['D'][P[:,0],P[:,1]]
     for i in np.argsort(D):
         z,x=P[i]
         if B[i] and all(np.hypot(z-u,x-k)*c>gap for u,k,*_ in b) and all(np.hypot(z-u,x-k)*c>250 for u,k in g): b.append((z,x,bs[i],bk[i],*n[i]))
