@@ -75,7 +75,7 @@ namespace GE.Survival.Swarm
 
         [SerializeField, HideInInspector] int swarm5; // SWARM-5: a scene saved with the old bite (7) gets the new one (14)
         void Awake() { if (swarm5 == 0) { swarm5 = 1; if (Mathf.Approximately(settings.biteHurt, 7f)) settings.biteHurt = 14f; } I = this; rig = GetComponent<SwarmRig>(); rig.Died += OnDied; rig.OnHit += OnHitBody; if (!GetComponent<SwarmDust>()) gameObject.AddComponent<SwarmDust>(); }
-        void OnDestroy() { if (rig) { rig.Died -= OnDied; rig.OnHit -= OnHitBody; } }
+        void OnDestroy() { if (rig) { rig.Died -= OnDied; rig.OnHit -= OnHitBody; } Sfx.SetLoop(bed, 0f, Vector3.zero); Sfx.SetLoop(bedUnder, 0f, Vector3.zero); foreach (var a in far) Sfx.SetLoop(a, 0f, Vector3.zero); } // the loops outlive it: quiet
         // SWARM-5: a hunter hit and alive backs off (seen: it backs away facing him), keeps its hunt ticket, gives back its bite ticket
         public int BackOffs { get; private set; }
         void OnHitBody(int k, Vector3 at, bool weak, bool dead)
@@ -573,7 +573,7 @@ namespace GE.Survival.Swarm
                 }
             for (int q = 0; q < 4; q++)
             {
-                if (!far[q]) { far[q] = Sfx.Loop("swarm_legs_loop", "swarm far " + q); if (far[q]) { var lp = far[q].gameObject.AddComponent<AudioLowPassFilter>(); lp.cutoffFrequency = S.farLowHz; } }
+                if (!far[q]) { far[q] = Sfx.Loop("swarm_legs_loop", "swarm far " + q); if (far[q]) { var lp = far[q].GetComponent<AudioLowPassFilter>(); if (!lp) lp = far[q].gameObject.AddComponent<AudioLowPassFilter>(); /* the loops are kept by name: a second swarm in the scene gets the first one's, filter and all */ lp.cutoffFrequency = S.farLowHz; } }
                 if (!far[q]) continue;
                 float near = 1f - 0.6f * Mathf.InverseLerp(S.bedNearM, S.farM, farNear[q]); // nearer = louder
                 float v = farN[q] == 0 ? 0f : S.farVol * Mathf.Clamp01(farN[q] / Mathf.Max(1f, S.farFullAt)) * near; FarLoud[q] = v;

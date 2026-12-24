@@ -73,6 +73,13 @@ namespace GE.Survival.Swarm.EditorTools
             Check(rc.NextWaveS == -1f, $"RC5: after the table: next wave {rc.NextWaveS} (-1 = none)");
             Log($"RC: swarm code worst {ms:0.0} ms, whole frame worst {frame:0} ms");
 
+            // the other sleeper has its own table; a flash (Hold) moves it; and each goes on where it stopped
+            ClearAll(rig); rc.Begin(A, pl.transform.position); float ta = Time.time; int a0 = rc.Wave; while (rc.Wave < 1 && Time.time - ta < 5f) yield return null; int a1 = rc.Wave; float w1At = Time.time;
+            yield return Seconds(3f); rc.Hold(5f); rc.Hold(2f); float left0 = rc.NextWaveS; yield return Seconds(4.5f); float left1 = rc.NextWaveS; while (rc.Wave < 2 && Time.time - ta < 60f) yield return null; float gap = Time.time - w1At;
+            Check(a0 == 0 && a1 == 1 && Mathf.Abs(gap - 27f) < 0.5f, $"RC10: a flash holds the clock 5 s (a shorter one on top adds nothing): wave 2 came {gap:0.0} s after wave 1 (22 + 5); next wave read {left0:0.0} s, {left1:0.0} s after 4.5 s");
+            rc.Begin(B, pl.transform.position); int bAgain = rc.Wave; yield return Seconds(3f); int bStill = rc.Wave; rc.Begin(A, pl.transform.position); int aAgain = rc.Wave; ta = Time.time; while (rc.Wave < 3 && Time.time - ta < 40f) yield return null;
+            Check(bAgain == 9 && bStill == 9 && aAgain == 2 && rc.Wave == 3, $"RC11: two sleepers: B again: wave {bAgain} of 9, none new ({bStill}); A again went on after wave {aAgain}, then sent wave {rc.Wave}");
+
             // the core pulled, then dropped: silent
             ClearAll(rig); rc.End(); yield return Frames(3); beats = 0; int pc = B.Pulses; float esc = B.settings.escapeM; B.settings.escapeM = 0.5f; B.TakeNow(pl.transform); yield return Seconds(9f);
             Check(B.Taken && beats == 0 && B.Pulses == pc && !rig.FollowPlayer && !B.Escaped && SwarmSleeper.LitSite() == Fire(rig), $"RC6: core carried 9 s: beats {beats}, the swarm led to him {rig.FollowPlayer}, escaped {B.Escaped}, breakers' home at the fire {SwarmSleeper.LitSite() == Fire(rig)}");
@@ -82,7 +89,7 @@ namespace GE.Survival.Swarm.EditorTools
             SwarmSleeper.WatcherRaid = false; yield return Seconds(3f);
             Check(beats > 0 && B.Leads && (rig.Target - B.DropAt).magnitude < 0.5f, $"RC7: switched off with the core on the snow: beats {beats}, the swarm's target {(rig.Target - B.DropAt).magnitude:0.0} m from it");
             B.TakeNow(pl.transform); yield return Seconds(7f); Check(rig.FollowPlayer && B.Taken, $"RC7: carried with the switch off: the swarm led to him {rig.FollowPlayer}");
-            B.Refreeze(); yield return Frames(3);
+            B.Refreeze(); yield return Frames(3); SwarmSleeper.WatcherRaid = true; rc.Begin(B, pl.transform.position); Check(rc.Wave == 0, $"RC11: B frozen again starts over: wave {rc.Wave}"); rc.End(); SwarmSleeper.WatcherRaid = false;
 
             // no sleeper: round a place
             SwarmSleeper.WatcherRaid = true; ClearAll(rig); var place = pl.transform.position; rc.Begin(null, place); float tn = Time.time; while (rc.Wave < 1 && Time.time - tn < 5f) yield return null;

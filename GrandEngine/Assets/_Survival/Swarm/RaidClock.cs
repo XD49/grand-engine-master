@@ -39,14 +39,19 @@ namespace GE.Survival.Swarm
         public int Breakers { get; private set; }
         public readonly List<float> WaveTimes = new List<float>(); public readonly List<int> WaveSizes = new List<int>(); // read-outs (gates)
         float t, holdUntil = -99f; float Speed => Mathf.Max(0.05f, settings.speed);
+        readonly Dictionary<SwarmSleeper, (float t, int wave)> been = new Dictionary<SwarmSleeper, (float t, int wave)>(); // how far each sleeper's raid got
         static SleeperSettings plain; // the spawn ring and the group shapes where there is no sleeper
 
-        // on "found". The same sleeper again goes on where it stopped; another one, or a place with no sleeper, starts from the first wave
+        // on "found". Once for each sleeper (SYS-WATCH-1): one that called before goes on where it stopped, also when another called in between; a place with no sleeper starts from the first wave
         public void Begin(SwarmSleeper source, Vector3 calledAt)
         {
             if (!SwarmSleeper.WatcherRaid) { Debug.Log("RAIDCLOCK not started: the switch (SwarmSleeper.WatcherRaid) is off"); return; }
             if (Running && source == Source) return;
-            if (!source || source != Source) Zero();
+            if (!source || source != Source)
+            {
+                if (Source) been[Source] = (t, Wave);
+                Zero(); if (source && been.TryGetValue(source, out var at)) (t, Wave) = at;
+            }
             Source = source; CalledAt = calledAt; Running = true;
             if (!source) { var rig = SwarmRig.I; if (rig) { rig.SetSite(calledAt); rig.FollowPlayer = true; } } // no fire to run at: they come for him
             Debug.Log($"RAIDCLOCK begins at {(source ? source.name : calledAt.ToString())}, wave {Wave + 1} next in {NextWaveS:0.0} s");
@@ -55,7 +60,7 @@ namespace GE.Survival.Swarm
         public void End() { if (!Running) return; Running = false; Debug.Log($"RAIDCLOCK ends after wave {Wave}: {Sent} sent"); }
         // no wave for this long, and the table waits with it. Counts also while the clock stands
         public void Hold(float seconds) { holdUntil = Mathf.Max(holdUntil, Time.time + seconds); }
-        public void Forget(SwarmSleeper s) { if (Source == s) { Running = false; Source = null; Zero(); holdUntil = -99f; } } // gates: the sleeper is frozen again
+        public void Forget(SwarmSleeper s) { been.Remove(s); if (Source == s) { Running = false; Source = null; Zero(); holdUntil = -99f; } } // gates: the sleeper is frozen again
         void Zero() { t = 0f; Wave = 0; Sent = 0; Breakers = 0; WaveTimes.Clear(); WaveSizes.Clear(); }
 
         void Update()

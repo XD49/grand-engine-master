@@ -29,9 +29,20 @@ namespace GE.Survival.Swarm.EditorTools
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
+        // any exception while a gate plays makes it red, whoever threw it (Lead 12-24: the swarm's sound code threw 4 a run and no gate saw it)
+        static bool listening; static int excs, excsSwarm; static string excFirst = "";
+        static void Listen()
+        {
+            if (listening) return; listening = true; excs = excsSwarm = 0; excFirst = "";
+            Application.logMessageReceived += (msg, stack, type) =>
+            {
+                if (type != LogType.Exception) return; excs++; if ((stack ?? "").Contains("GE.Survival.Swarm.Swarm")) excsSwarm++;
+                if (excs == 1) excFirst = msg + " at " + System.Array.Find((stack ?? "").Split('\n'), l => l.Contains("GE.Survival"));
+            };
+        }
         static void Step()
         {
-            if (!running) return;
+            if (!running) return; Listen();
             if (EditorApplication.timeSinceStartup - t0 > 2000) { fails.Add("timeout"); Done(); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return;
             if (holdCold) { var cb = Object.FindAnyObjectByType<ColdBody>(); if (cb) { cb.Hold = true; cb.Warmth = 100f; if (holdHealth) cb.Health = 100f; } }
@@ -41,7 +52,7 @@ namespace GE.Survival.Swarm.EditorTools
         }
         static void Done()
         {
-            running = false; EditorApplication.update -= Step; GateInput.End();
+            running = false; EditorApplication.update -= Step; GateInput.End(); Check(excs == 0, $"X: no exception while it played: {excs}, of them from the swarm's code {excsSwarm}{(excs > 0 ? ": first " + excFirst : "")}");
             Time.timeScale = 1f; Debug.Log(fails.Count == 0 ? "SWARMB DONE: all ok" : $"SWARMB DONE: {fails.Count} NOT: {string.Join(" | ", fails)}");
             EditorApplication.isPlaying = false; EditorApplication.delayCall += () => EditorApplication.Exit(0);
         }
@@ -145,7 +156,7 @@ namespace GE.Survival.Swarm.EditorTools
 
             // 2, judged (12-23): nobody moves, no spread, one target: two in line, the same thing twice must give the same numbers
             {
-                float sp0 = gun.rifleSpreadDeg, bl0 = gun.rifleBloomPerShot; gun.rifleSpreadDeg = 0f; gun.rifleBloomPerShot = 0f; bool fz0 = rig.Frozen; var runs = new List<string>(); bool all2 = true;
+                float sp0 = gun.rifleSpreadDeg, bl0 = gun.rifleBloomPerShot; gun.rifleSpreadDeg = 0f; gun.rifleBloomPerShot = 0f; bool fz0 = rig.Frozen; var runs = new List<string>(); var same = new List<string>(); bool all2 = true;
                 for (int r = 0; r < 2; r++)
                 {
                     Random.InitState(1223); rig.Clear(); rig.Frozen = true; pl.Place(OnGround(rig, me.x, me.z) + Vector3.up * 0.1f, 90f); yield return Frames(20);
@@ -159,10 +170,11 @@ namespace GE.Survival.Swarm.EditorTools
                         LoopGun.GateTrigger = true; yield return Frames(12); if (i == 0) first = gun.Hits - h2;
                     }
                     all2 &= !rig.IsAlive(a) && gun.PassedThrough > p1 && first >= 2;
+                    same.Add($"{gun.Hits - h1} {gun.PassedThrough - p1} {rig.Kills - k1} {rig.IsAlive(b)} {first}"); // not the shots: on a slow frame the rifle fires once more after the target is dead
                     runs.Add($"shots {gun.Shots - s1}, hits {gun.Hits - h1}, went through {gun.PassedThrough - p1}, killed {rig.Kills - k1} (the first {(rig.IsAlive(a) ? "alive" : "dead")}, the one behind {(rig.IsAlive(b) ? "alive" : "dead")}), the first shot hit {first}");
                 }
                 rig.Frozen = fz0; gun.rifleSpreadDeg = sp0; gun.rifleBloomPerShot = bl0; Random.InitState(System.Environment.TickCount);
-                Check(all2 && runs[0] == runs[1], $"2: the rifle (pierce x2, bounce, burst) at two standing in line, {rig.settings.hp:0} health: {runs[0]} | again: {runs[1]}");
+                Check(all2 && same[0] == same[1], $"2: the rifle (pierce x2, bounce, burst) at two standing in line, {rig.settings.hp:0} health: {runs[0]} | again: {runs[1]}");
             }
 
             // ===== 2c. every one you can see answers a shot: 200 spread round the player out to 85 m (inside the gun's 90 m) =====
@@ -183,7 +195,7 @@ namespace GE.Survival.Swarm.EditorTools
                     {
                         int got = SwarmRig.AgentOf(hit.collider);
                         if (got < 0 && hit.distance < d.magnitude - 0.6f) { hidden++; continue; } // the ground or the plateau in between: not seen
-                        tried++; if (got == k) answered++; else if (got >= 0) other++; else missed.Add($"{d.magnitude:0} m");
+                        tried++; if (got == k) answered++; else if (got >= 0) other++; else { bool box = false; string own = "none"; foreach (var c in Physics.OverlapSphere(tgt, 0.5f)) if (SwarmRig.AgentOf(c) == k) { box = true; own += $" [{c.name} physics {c.bounds.center - tgt} size {c.bounds.size}, drawn {c.transform.position - tgt}]"; } Physics.SyncTransforms(); bool then = Physics.Raycast(o, d.normalized, out var h9, 150f, ~0, QueryTriggerInteraction.Ignore) && SwarmRig.AgentOf(h9.collider) == k; missed.Add($"{d.magnitude:0} m: the ray met {hit.collider.name} at {hit.distance:0.0}, its own box there {box} {own}, hit once the boxes are synced {then}, at {SwarmHost.Where(rig.Pos[k])} {rig.Pos[k]}"); }
                         farthest = Mathf.Max(farthest, d.magnitude);
                     }
                     else { tried++; missed.Add($"{d.magnitude:0} m (nothing)"); }
