@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| New blast sound `core_blast_big` ("Bigger"); it replaces `core_blast_boom_new`. Not heard by him yet: the fall with distance, and the blast without the ice crack. (Told to Sound directly; not yet in the park notes.) | reports/sound/snd-pulse-2/SND-PULSE-2.md (22acb41df) |
 | The siren is a third quieter: 0.23 instead of 0.34, long and short. (Told to Sound directly; not yet in the park notes.) | reports/sound/snd-pulse-2/SND-PULSE-2.md (610aab307) |
 | The core pulse is the new one (snd-pulse-2: two files that take turns): "exactly what i want". It replaces pulse A and the short pulse. He keeps the Envato subscription until the game is finished. | envato-sounds-need-subscription, park-12-12-early (add 200) |
 | The gate of the combined world is for bugs only. A bot that dies does not block it. | park-12-12-early (add 201) |
