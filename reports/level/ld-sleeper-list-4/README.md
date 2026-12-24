@@ -57,7 +57,7 @@ The chooser now looks for a new place 60° away from the others, then 30°, then
 
 **The steep part** is the bank north of the flat ground, 292 to 305 m from the crash on the straight line. It is 14 m long and about 13 m high, and 50° at its steepest. On 11 m of it he would go on his hands, right at the limit of what he can climb without gear. He can walk round its right-hand end.
 
-**The ice on the right-hand way was described too darkly in list 3.** I wrote "8 to 9 cm". That is only the first metre at the shore, over 30 cm of water. From the third metre on it is 16 cm or more, up to the last metre at the far shore (10 cm).
+**The ice on the right-hand way was described too darkly in list 3.** I wrote "8 to 9 cm". That is only the first metre at the shore, over 30 cm of water. From the third metre on it is about 15 cm or more, up to the last metre at the far shore (10 cm).
 
 **Does the game break ice by thickness today? No, not in the crash world.** There, ice of 5 cm or more carries him, whatever he weighs. Thinner ice counts as open water. A rule with weight and cracks exists in the code (`IceField.cs`), but only the ice test scene uses it. I read the version of the sleeper work (8ca10b18a).
 
