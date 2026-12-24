@@ -107,7 +107,34 @@ namespace GE.Survival.CrashWatch.EditorTools
             var pl = T.Player; var me = pl.transform.position; var mb = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null;
             float moved = Flat(me - sOddLast30).magnitude; sOddLast30 = me; var v = pl.FlatVelocity;
             var on = Physics.OverlapCapsule(me + Vector3.up * 0.35f, me + Vector3.up * 1.6f, 0.75f, ~0, QueryTriggerInteraction.Ignore).Where(c => !c.transform.IsChildOf(pl.transform)).Select(c => $"{(c.transform.parent ? c.transform.parent.name : "")}/{c.name}").Distinct().Take(5);
-            return $"at ({me.x:0.00}, {me.y:0.00}, {me.z:0.00}), {Flat(me - sOrg30).magnitude:0.0} m from the crash, moved {moved:0.00} m since the last line; grounded {pl.Grounded}, sliding {(mb ? mb.Sliding : false)}, fall {(mb ? mb.FallDeg : -1f):0} deg, slope {(mb ? mb.SlopeDeg : -1f):0} deg; speed {pl.Speed:0.00}, flat velocity ({v.x:0.00}, {v.z:0.00}); keys W {GE.Survival.Loop.EditorTools.GateInput.Down(UnityEngine.InputSystem.Key.W)} Shift {GE.Survival.Loop.EditorTools.GateInput.Down(UnityEngine.InputSystem.Key.LeftShift)}; hands {(mb ? mb.Hands : false)}, scramble {(mb ? mb.Scramble : false)}, refused {(mb ? mb.Refused : false)}; loose {(mb ? mb.Loose : -1f):0.00}, packed {(mb ? mb.Packed : -1f):0.00}; touching [{string.Join(" | ", on)}]";
+            return $"at ({me.x:0.00}, {me.y:0.00}, {me.z:0.00}), {Flat(me - sOrg30).magnitude:0.0} m from the crash, moved {moved:0.00} m since the last line; grounded {pl.Grounded}, sliding {(mb ? mb.Sliding : false)}, fall {(mb ? mb.FallDeg : -1f):0} deg, slope {(mb ? mb.SlopeDeg : -1f):0} deg; speed {pl.Speed:0.00}, flat velocity ({v.x:0.00}, {v.z:0.00}); keys W {GE.Survival.Loop.EditorTools.GateInput.Down(UnityEngine.InputSystem.Key.W)} Shift {GE.Survival.Loop.EditorTools.GateInput.Down(UnityEngine.InputSystem.Key.LeftShift)}; hands {(mb ? mb.Hands : false)}, scramble {(mb ? mb.Scramble : false)}, refused {(mb ? mb.Refused : false)}; loose {(mb ? mb.Loose : -1f):0.00}, packed {(mb ? mb.Packed : -1f):0.00}; touching [{string.Join(" | ", on)}]; {SnowHold30(pl, me)}";
+        }
+        // OFFICE-SNOW-RELOAD-1 (Lead, the hill): who holds his walk (the walker's speed shares, each by its owner and field), the
+        // climb and act states, his stamina cap, the ground kind under him and anything solid but the ground within 2 m
+        static string SnowHold30(Walker pl, Vector3 me)
+        {
+            var bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var dict = typeof(Walker).GetField("speedShares", bf)?.GetValue(pl) as System.Collections.IDictionary;
+            var comps = pl.GetComponentsInChildren<MonoBehaviour>(true).Concat(Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Where(c => c && (c.GetType().Name.StartsWith("MixClimber") || c.GetType().Name == "ColdBody"))).Distinct().ToList();
+            var held = new List<string>();
+            if (dict != null) foreach (System.Collections.DictionaryEntry e in dict)
+            {
+                string who = e.Key is Object uo && uo ? uo.GetType().Name : null;
+                if (who == null) foreach (var c in comps) { foreach (var f in c.GetType().GetFields(bf)) if (f.FieldType == typeof(object) && ReferenceEquals(f.GetValue(c), e.Key)) { who = c.GetType().Name + "." + f.Name; break; } if (who != null) break; }
+                held.Add($"{who ?? e.Key.GetType().Name} {(float)e.Value:0.00}");
+            }
+            string st = "";
+            foreach (var c in comps)
+            {
+                var t = c.GetType(); string n = t.Name;
+                if (n == "MixBody") { object cn = t.GetProperty("ClimbNow")?.GetValue(c); st += $"; climbing {t.GetProperty("Climbing")?.GetValue(c)}, exiting {t.GetProperty("ClimbExiting")?.GetValue(c)}, climb {(cn == null ? "none" : (cn.GetType().GetField("name")?.GetValue(cn) ?? cn.ToString()))}, climb time {t.GetProperty("ClimbTime")?.GetValue(c):0.0}"; }
+                else if (n == "MoveAct") st += $"; act {t.GetProperty("Now")?.GetValue(c)}";
+                else if (n == "MixClimberWorld") { var ll = t.GetProperty("LastLedge")?.GetValue(c); st += $"; hands cap {t.GetProperty("HandsCap")?.GetValue(c)}, last ledge {(ll == null ? "none" : ll.ToString())}"; }
+            }
+            var mb = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null;
+            string kind = "?"; if (sd30 != null && sd30.Contains(me.x, me.z)) { sd30.Nearest(me.x, me.z, out int i, out int j); kind = sd30.KindAt(i, j).ToString(); }
+            var near = Physics.OverlapSphere(me + Vector3.up * 0.9f, 2f, ~0, QueryTriggerInteraction.Ignore).Where(c => !c.transform.IsChildOf(pl.transform) && !c.name.Contains("ground") && !c.name.Contains("keep-out")).Select(c => $"{(c.transform.parent ? c.transform.parent.name : "")}/{c.name} {Vector3.Distance(c.ClosestPoint(me + Vector3.up * 0.9f), me + Vector3.up * 0.9f):0.0} m").Distinct().Take(6);
+            return $"HELD BY [{string.Join(", ", held)}] (the walk's share {pl.HeldSpeedShare:0.00}){st}; stamina {(mb ? mb.Stamina : -1f):0}/{(mb ? mb.Top : -1f):0}; ground kind {kind}; solid within 2 m but the ground [{string.Join(" | ", near)}]";
         }
         // OFFICE-SNOW-RELOAD-1 (Lead): dry land (no water, not rock) with no born snow in the whole window, and the nearest such point to him
         static void SnowBare30(string when)
