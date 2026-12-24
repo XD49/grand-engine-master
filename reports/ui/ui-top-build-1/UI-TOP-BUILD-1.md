@@ -13,7 +13,7 @@ Decided by the director on 24 December: layout C, wanted line 8 px, times as a l
 ## Faults and open points first
 
 - **Not tried in Unity.** I built the top again from these sprites and numbers in Python. It matches UI-TOP-4. The halo formula has never run as a shader.
-- **The shade behind the wanted line is my pick, not decided.** The other way is a steel gutter. Keep the shade as one part, so it can be swapped.
+- **The wanted line is settled (24 December): the old version of UI-TOP-3, 8 px, no shade, no gutter.** His words: "No dark drop shadow. It looks more like light." Section 3 is corrected for it. `2_cases.png` and the UI-TOP-4 screens still show the shade: do not match the line to them.
 - **If the gutter is picked:** its metal is `steeltex(300, 160, 4)`, one picture pixel per screen pixel at 1080p. It is 19 px wide round the line. The inner 13 px are darkened to 0.42, and a lighter rim runs along both edges. The exact numbers are in `tools/ui-mockups/ui_top_4.py`, under `MODE[0] == 'steel'`.
 - **The list of eight signs is not decided** (SYS-STATE-1). Build from a list, so a sign can be added or cut.
 - **"The Watcher is blind" is redrawn.** He saw the broken pieces in UI-TOP-2. The darker shade round them is new.
@@ -33,7 +33,7 @@ Decided by the director on 24 December: layout C, wanted line 8 px, times as a l
 From back to front:
 
 1. The world. The HUD never darkens it (see section 3).
-2. The halo: rays, shade, wanted line.
+2. The halo: rays and wanted line, one layer of light.
 3. The rail.
 4. The signs.
 5. The ring.
@@ -135,7 +135,7 @@ From back to front:
 | The Watcher | What he sees |
 |---|---|
 | Wanted is 0 | No halo |
-| Wanted over 0, not locked on (wandering, turning, lost, searching) | The line and its shade. No rays |
+| Wanted over 0, not locked on (wandering, turning, lost, searching) | The line alone. No rays |
 | Locked on | The line brighter, with rays. The world gets darker too, but not by the HUD |
 | Blind, 10 s | No line. `halo_blind` at 840, 0, 240 x 180 |
 
@@ -148,33 +148,31 @@ From back to front:
 
 ```
 // p = px at 1080 from the middle of the ring, y DOWN.  level = 0..1.  k = screen height / 1080
-// clip = saturate.  Colours are 0..255, on the screen (sRGB)
+// clip = saturate.  One layer, one colour: 246 250 255 (0..255, sRGB).  It only adds light, it never darkens
 r    = length(p)
 an   = abs(degrees(atan2(p.x, p.y)))          // 0 = straight down, 180 = straight up
 end  = 12 + 118 * level
 on   = clip((end - an) * k / 2.5)
 d    = max(abs(r - 83) - 4, 0)                // px beside the line
-past = max(an - end, 0) * 0.01745 * 83        // px past its end
+line = clip((4 - abs(r - 83)) * k + 0.5) * on * (0.90 + 0.16 * n1)
 
-// layer 1, only when locked on: the light.  Colour 246 250 255, alpha:
-g    = 0.40 * exp(-max(r - 60, 0) / (4 + 5 * level))
+// locked on
 ray  = halo_rays(u)
-far  = g + clip((r - 87) / 3) * exp(-max(r - 83, 0) / (6 + 125 * level * ray * ray)) * 0.50 * sqrt(level)
-a1   = clip(r > 87 ? far * clip((450 - abs(p.x)) / 260) * clip((440 - p.y) / 200) : g)
+a    = max(line, 0.42 * exp(-d / 5) * on)                 // the line and its glow
+     + 0.40 * exp(-max(r - 60, 0) / (4 + 5 * level))
+     + clip((r - 87) / 3) * exp(-max(r - 83, 0) / (6 + 125 * level * ray * ray)) * 0.50 * sqrt(level)
+if (r > 87) a *= clip((450 - abs(p.x)) / 260) * clip((500 - p.y) / 200)
 
-// layer 2: the shade.  Colour 38 41 46, alpha:
-e    = length(float2(d, past)) + (n2 - 0.5) * 5
-a2   = 0.72 * (0.86 + 0.14 * n1) * clip(pow(clip(1.15 - max(e - 2.5, 0) / 6.5), 1.5) * clip(1.4 - past / 9))
+// not locked on.  bright = 1 on a white sky, 0 at night
+a    = line * lerp(0.68, 1, bright) + 0.16 * (1 - bright) * exp(-d / 4) * on
 
-// layer 3: the line.  Colour locked on 246 250 255, else 232 237 242, alpha:
-a3   = clip((4 - abs(r - 83)) * k + 0.5) * on * (0.92 + 0.12 * n1)
-
-// layer 4, only when locked on: a breath of light on the shade.  Colour 246 250 255, alpha:
-a4   = 0.16 * exp(-d / 2.2) * on
+alpha = clip(a)
 ```
 
-- Each layer goes over the one before with normal alpha blending.
-- The colours are blended in sRGB, like the pictures. In a linear project the shade and rays will look different. Compare with `2_cases.png` and tell me if they do.
+- One layer, normal alpha blending. `n2` is not used any more.
+- **Checked in Python, at 1080p:** the same as the old picture to 1 of 255, at 35, 60 and 100. One case differs on purpose: hiding on a white day, where the old picture had a thin dark rim. It is gone too.
+- **The price:** hiding on a white day, the line is weak against the sky. He chose that.
+- The colours are blended in sRGB, like the pictures. In a linear project the glow and rays will look different. Compare with the "before" rows of `reports/ui/ui-top-4/5_the_line_by_day.png` and tell me if they do.
 
 **The darker world while locked on: the HUD must not do it.** The Watcher's light code already does (`WatchBeamRig.Dim`, branch `survival/watch-beam-1`).
 - By day it takes the world to 0.55. It keeps the pool of light bright, and it does not darken under a roof. At night it does not darken.
@@ -244,7 +242,7 @@ The halo is never tinted.
 
 ## 8. Done when
 
-1. Your screen matches the eight cases in `2_cases.png`, at 1920 x 1080.
+1. Your screen matches the eight cases in `2_cases.png`, at 1920 x 1080, except the shade behind the wanted line.
 2. At 2560 x 1080 and 1280 x 720 the top stays in the middle and on the edge.
 3. Turning the camera turns the wind blocks the right way: with the wind in his back, the tooth is at the bottom.
 4. Two states that come and go ten times keep their order and leave no hole.
