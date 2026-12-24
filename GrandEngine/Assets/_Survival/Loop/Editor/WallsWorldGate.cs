@@ -272,18 +272,24 @@ namespace GE.Survival.Loop.EditorTools
             }
 
             // ===== 5. machines: 16 from downhill at him in the box; then the crumble is counted =====
-            foreach (var m in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (m.GetType().Name == "CrashWatchPatrol") m.enabled = false; // the crash's own patrol takes the swarm's map back every frame: off for this test
-            var rig = Object.FindAnyObjectByType<SwarmRig>(); SwarmLife life; if (rig) rig.Clear();
+            // -wallsPatrol: the crash patrol stays ON and the game alone says where the swarm's map lies and what it goes for; the run ends after the attack
+            bool patrolOn = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-wallsPatrol") >= 0;
+            if (!patrolOn) foreach (var m in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (m.GetType().Name == "CrashWatchPatrol") m.enabled = false; // the crash's own patrol takes the swarm's map back every frame: off for this test
+            if (patrolOn) { float tp = Time.time; while (!Object.FindAnyObjectByType<SwarmRig>() && Time.time - tp < 60f) { KeepHim(); yield return null; } yield return Seconds(2f); }
+            var rig = Object.FindAnyObjectByType<SwarmRig>(); SwarmLife life; if (patrolOn && !rig) { Check(false, "5: patrol ON: the game made no swarm"); WallsEnd(); yield break; }
+            string MapLine() => $"the map's middle is {new Vector2(rig.Site.x - spot.x, rig.Site.z - spot.z).magnitude:0} m from the box, the goal {new Vector2(rig.Target.x - spot.x, rig.Target.z - spot.z).magnitude:0} m from it, follows him {rig.FollowPlayer}, alive {rig.Alive}, clock {O.Clock.Face}";
+            if (rig) { if (patrolOn) Debug.Log("LOOPC WALLS patrol ON, before: " + MapLine()); rig.Clear(); }
             if (!rig) { var go = new GameObject("Swarm (walls gate)"); rig = go.AddComponent<SwarmRig>(); life = go.AddComponent<SwarmLife>(); rig.Host = WT; } else life = rig.GetComponent<SwarmLife>();
-            rig.FollowPlayer = true; rig.SetSite(spot); var inBox = g.CellWorld(slab, mid); inBox.y = Gy(inBox) + 0.1f; pl.Teleport(inBox, 0f); yield return Frames(10); rig.Target = inBox; rig.ReadGround(); yield return Seconds(1f);
+            if (!patrolOn) { rig.FollowPlayer = true; rig.SetSite(spot); } var inBox = g.CellWorld(slab, mid); inBox.y = Gy(inBox) + 0.1f; pl.Teleport(inBox, 0f); yield return Frames(10); if (!patrolOn) { rig.Target = inBox; rig.ReadGround(); } yield return Seconds(1f);
             Debug.Log($"LOOPC WALLS he stands on the box, {pl.transform.position.y - Gy(inBox):+0.00;-0.00} m over the snow under him");
             var from = spot - up * 24f; from.y = Gy(from); int made = rig.SpawnGroup(from, spot - from, 16, SwarmRig.Shape.Clump);
-            float real = Time.realtimeSinceStartup, t1 = Time.time, near = 99f, firstBreak = -1f, firstBite = -1f; int up0 = slab.Walls.Count(w => w && w.Blocking), fall0 = g.FloorsFallen, bites0 = life.Bites; bool shot = false; float under = 0f;
+            float real = Time.realtimeSinceStartup, t1 = Time.time, near = 99f, firstBreak = -1f, firstBite = -1f; int up0 = slab.Walls.Count(w => w && w.Blocking), fall0 = g.FloorsFallen, bites0 = life.Bites; bool shot = false; float under = 0f, sayMap = -1f;
             while (Time.time - t1 < 90f)
             {
                 KeepHim(); if (WorldPlayer.I.Gun) WorldPlayer.I.Gun.GateHeal(); int stand2 = slab.Walls.Count(w => w && w.Blocking); if (stand2 < up0 && firstBreak < 0f) firstBreak = Time.time - t1; if (life.Bites > bites0 && firstBite < 0f) firstBite = Time.time - t1;
                 for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { near = Mathf.Min(near, Vector3.Distance(rig.Pos[k], spot)); under = Mathf.Min(under, rig.Pos[k].y - Gy(rig.Pos[k])); }
-                if (!shot && Time.time - t1 > 12f) { shot = true; Shot(pic + "machines", spot - up * 8f + side * 7f + Vector3.up * 3.5f, spot + Vector3.up * 0.5f, "16 machines at the box, 12 s in; the crash patrol is OFF for this test"); cam.enabled = true; }
+                if (patrolOn && Time.time - t1 > sayMap) { sayMap = Time.time - t1 + 10f; Debug.Log($"LOOPC WALLS patrol ON, {Time.time - t1:0} s: {MapLine()}, pieces up {stand2} of {up0}, bites {life.Bites - bites0}, gnaws {life.Gnaws}, nearest so far {near:0.0} m"); }
+                if (!shot && Time.time - t1 > 12f) { shot = true; Shot(pic + "machines", spot - up * 8f + side * 7f + Vector3.up * 3.5f, spot + Vector3.up * 0.5f, "16 machines at the box, 12 s in; the crash patrol is " + (patrolOn ? "ON" : "OFF for this test")); cam.enabled = true; }
                 if (firstBreak >= 0f && Time.time - t1 > firstBreak + 20f) break; if (Time.realtimeSinceStartup - real > 400f) { Debug.Log("LOOPC WALLS the attack cut at 400 real seconds"); break; } yield return null;
             }
             int left = slab.Walls.Count(w => w && w.Blocking);
@@ -291,6 +297,7 @@ namespace GE.Survival.Loop.EditorTools
             Check(life.Gnaws > 0 && firstBreak > 0f, $"5: they gnaw it: the first wall broke after {firstBreak:0} s, {up0 - left} of {up0} pieces down in {Time.time - t1:0} s");
             Check(firstBite < 0f || firstBite > firstBreak, $"5: nobody bit him through a whole box (the first bite at {firstBite:0} s, -1 = none)");
             Check(under > -0.6f, $"5: none sank under the snow top (the lowest {under:0.00} m)");
+            if (patrolOn) { Debug.Log("LOOPC WALLS patrol ON, after: " + MapLine()); WallsEnd(); yield break; }
             rig.Clear();
             // the crumble rule on land: every wall but one corner goes; what nothing holds within 3 falls
             foreach (var w in slab.Walls.ToList()) if (w && w.Blocking && w.K != mid + new Vector2Int(2, 2)) w.Damage(9999f);

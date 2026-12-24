@@ -4,7 +4,7 @@ Branch `coder4/walls-cw-1`. All gates ran on a local test merge with `survival/s
 
 ## Cons and gaps first
 
-1. **The raid with the crash patrol on is not tested.** The patrol is off in every attack below. This waits for Coder 3's fix.
+1. **The patrol is off in every attack on this page.** Two attacks with it on were run later, on the downhill box at 10 degrees: see [PATROL-ON.md](PATROL-ON.md).
 2. **Above the box he gets little shelter.** With the wind blowing up the slope, a wall helps him for 1 m. On 20 degrees there is nothing from 2 m on.
 3. **He cannot walk across a box that has steps.** With W only he stopped 0.9 m short on 10 degrees (steps of 0.40 m) and 1.9 m short on 20 degrees (0.44 m). Only the walk uphill was measured, not the walk back down. Jumping was not tried.
 4. **On 20 degrees the uphill box is worse than the downhill one.** It is not level: one step of 1.41 m, and he gets no farther than the first floor. That step leaves an open gap inside: nothing closes the 1.41 m between the lower and the upper floor (`s3_20deg_up_slope_box_downhill.png`). Machines or wind coming in there is not tested.
