@@ -1,5 +1,12 @@
 # Check: RAID-FRAME-1, where a raid frame goes
 
+**Update at `b1aa6786e`: PASS.** All four corrections are on the page, and each new number matches `frames.txt`. Only the page changed.
+
+- The notes "For the Lead" and "Not proved" below still stand.
+- Neither cut is ordered or in the game.
+
+## Older check, at `3f2bd27ee`
+
 **PASS WITH NOTES.** The frame times, the split and both savings match the logs. Three lines about the cuts say more than was measured.
 
 Checked at `3f2bd27ee` (survival/raidframe-1), which sits on the play build `4a89f59e5`. I recounted every average from `frames.txt` and `split.txt` and read the probe. I did not run Unity.
