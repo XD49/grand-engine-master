@@ -1,0 +1,161 @@
+SLEEPER start: 4 of 4 switches on for this Play
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+SLEEPER-1 seed 3: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 0 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+CWPROBE === SLEEPER-1 the walk gate, seed 3: from the start line, real keys and the mouse, nothing keeps him alive ===
+CWPROBE   ok   the start line's one player is up (the new body)
+CWPROBE   ok   the crash world and the Watcher's gaze are up
+CWPROBE   ok   the rifle is in his hands
+CWPROBE   ok   3 sleepers stand (3)
+CWPROBE   COREHOME sight: he knows a machine he has a clear line to within 150 m, or one within 8 m (heard)
+CWPROBE   FORCED: the clock set from 20:00 to 12:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate
+CWPROBE   he wakes 1.3 m from the wake spot; it is 12:01; warmth 100, health 100; the rifle 43 + 1 magazines; the pack holds 3 things, 3 matches
+CWPROBE   sleeper 1 is 400 m from the crash (20 east, -400 north), easy
+CWPROBE   axe try 1: he is 1.2 m from AxeAt (); bundles 1 (1 with a body), nearest 1.2 m, 2 deg off the view; aimed True; dragged False, hands 0
+WOODFIRE took the bundle back (1)
+CWPROBE   ok   1: F takes the axe by the wake spot (taken True, bar place 2; 'took the bundle back (1)')
+WOODFIRE found: a coat, put on (+3 warmer), injector
+CWPROBE   the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer), injector'
+CWPROBE   ok   2: hold F on the crewman in the seat row gives the coat, worn at once (+3 C; 'a coat, put on (+3 warmer), injector')
+CWPROBE   STUCK (1) in 'searching for the matches' at (22.7, -131.8), 0.6 m from the point: touching [CrashSite_v02/HULL_Mid | CrashSite_v02/DEB_Mid_Crate1 | CrashSite_v02/DEB_Mid_SeatsR | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.53/-0.55/-0.46 m
+CWPROBE   search try 1 for the matches: not searched; he is 0.3 m from it (-0.3 m in height), reach 2.0 m; aimed no; 
+WOODFIRE found: matches x2, cloth
+CWPROBE   the matches: 'hold: crewman 2', 17 m from the wake spot; the search took 30 s; found: 'matches x2, cloth'
+CWPROBE   the wreck's matches: 3 in the pack before the search, 5 after
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CWPROBE   ok   2: a tap of F at the nearest ammunition case ('the hold', 3 m off) gives magazines (1 to 2 spare; 'took 1 rifle magazine, powder tin (2 spare)')
+CWPROBE   ok   2: hold F on the crewman gives the matches (5 in the pack)
+CWPROBE   STUCK (2) in 'the walk to the sleeper' at (23.3, -131.1), 391.3 m from the point: touching [CrashSite_v02/HULL_Mid | CrashSite_v02/DEB_Mid_Crate1 | CrashSite_v02/DEB_Mid_SeatsR | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.55/-0.65/-0.75 m
+CWPROBE   7 s: on ice at (21, -132), 14 m from the crash: water 0.00 m deep, ice 0.07 m thick, wet 0.00, warmth 88
+CWPROBE   walk 30 s: 58 m from the crash, 343 m to go; warmth 81, health 100, stamina 51; wet 0.00, speed 2.9 m/s; it is 12:44
+CWPROBE   30 s: on land at (10, -188), 58 m from the crash: water 0.00 m deep, ice 0.04 m thick, wet 0.00, warmth 81
+WOODFIRE a frozen soldier: hold F to search
+WOODFIRE a frozen soldier: hold F to search
+WOODFIRE a frozen soldier: hold F to search
+WOODFIRE a frozen soldier: hold F to search
+WOODFIRE a frozen soldier: hold F to search
+WOODFIRE a frozen soldier: hold F to search
+WOODFIRE a frozen soldier: hold F to search
+WOODFIRE a frozen soldier: hold F to search
+WOODFIRE a frozen soldier: hold F to search
+CWPROBE   59 s: on ice at (14, -257), 127 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.00, warmth 71
+CWPROBE   walk 60 s: 128 m from the crash, 273 m to go; warmth 70, health 100, stamina 22; wet 0.00, speed 1.9 m/s; it is 13:02
+SLEEPER-1: sleeper 1 is set on the snow and its fire laid (he is 210 m away)
+SLEEPER laid the fire: 19 pieces at 30.7,-528.8
+CWPROBE   walk 90 s: 200 m from the crash, 200 m to go; warmth 60, health 100, stamina 15; wet 0.00, speed 2.8 m/s; it is 13:20
+CWPROBE   109 s: on land at (20, -366), 235 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.00, warmth 53
+CWPROBE   walk 120 s: 261 m from the crash, 139 m to go; warmth 49, health 100, stamina 29; wet 0.00, speed 2.1 m/s; it is 13:38
+WOODFIRE the fire is down to embers: feed it
+CWPROBE   walk 150 s: 309 m from the crash, 91 m to go; warmth 37, health 100, stamina 44; wet 0.00, speed 3.0 m/s; it is 13:56
+WOODFIRE the fire is dead
+CWPROBE   walk 180 s: 381 m from the crash, 20 m to go; warmth 24, health 100, stamina 30; wet 0.00, speed 1.6 m/s; it is 14:14
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 410 m in 190 s (2.2 m/s), stuck 1 times, 0 fights on the way; warmth 91 to 20, health 100; the deepest water he waded 0.00 m, wettest 0.00; it is 14:20
+CWPROBE   the Watcher's gaze on the way: state Wandering, in its light False; the patrol: 3 alive; the raid clock is not running
+CWPROBE still walk_seed3_1_at_the_sleeper: the walk gate: he reached sleeper 1 on foot
+CWPROBE   ok   4: a tree he can fell stands within 150 m of the sleeper (45 m from it, 25 cm thick, 7.4 m tall, 9 strikes)
+CWPROBE   COREHOME order: the fire first (he is at warmth 19); the tree is left standing, the sleeper's laid fire and its log pile feed it (-cwFellFirst = the tree first)
+WOODFIRE nothing under the crosshair
+CWPROBE   ok   6: with the ice on, hold F at the core takes nothing (taken False, thaw 0.00, 1.7 m from its face)
+WOODFIRE the kindling caught (4 matches left)
+CWPROBE   ok   7: a match (C) on the laid twigs lights the sleeper's fire (1 of 5 matches; the fire 0.3 kW after 6 s; 'the kindling caught (4 matches left)')
+WOODFIRE took the split log
+WOODFIRE set the split log down
+CWPROBE   pile feed failed: 'set the split log down'; the log lies 1.8 m from the fire
+CWPROBE   fed 0 logs from the pile in 4 s (failed 1); warmth 15 to 15; thaw 0.00, face 6 C, fire 0.6 kW (lit True); raid clock off, wave 0/9; alive 3, killed 0, nearest 89.4 m; he is on the ground (-1.12 m); health 100, warmth 15; rifle 43+2, the box 10 left; bites 0; gaze Wandering; it is 14:31
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+CWPROBE   climb try 1: from the back, he is ON TOP: feet 2.22 m over the block's foot (its top 2.2 m), 1.2 m from its middle
+CWPROBE   ok   8: he climbs onto the sleeper's block by W and Space (1 tries, 12 s); thaw 0.08, face 69 C, fire 24.6 kW (lit True); raid clock off, wave 0/9; alive 3, killed 0, nearest 73.5 m; he is on top (+2.24 m); health 100, warmth 32; rifle 43+6, the box 6 left; bites 0; gaze Wandering; it is 14:39
+SLEEPER pulse 1: thaw 0.08, face 69 C, wave 0, alive 3, spawned 0
+RAIDCLOCK begins at Sleeper 1 (crash world), wave 1 next in 0.0 s
+RAIDCLOCK wave 1 of 9: 2 of 2 machines, alive 5
+CWPROBE   raid 32 s: thaw 0.24, face 69 C, fire 28.7 kW (lit True); raid clock on, wave 1/9; alive 2, killed 3, nearest 53.8 m; he is on top (+2.24 m); health 100, warmth 84; rifle 28+6, the box 6 left; bites 0; gaze Locked; it is 14:51
+SLEEPER pulse 2: thaw 0.26, face 69 C, wave 0, alive 2, spawned 0
+RAIDCLOCK wave 2 of 9: 3 of 3 machines, alive 4
+CWPROBE   raid 52 s: thaw 0.41, face 69 C, fire 26.3 kW (lit True); raid clock on, wave 2/9; alive 1, killed 7, nearest none; he is on top (+2.24 m); health 100, warmth 100; rifle 13+6, the box 6 left; bites 0; gaze Locked; it is 15:03
+SLEEPER pulse 3: thaw 0.43, face 69 C, wave 0, alive 1, spawned 0
+RAIDCLOCK wave 3 of 9: 5 of 5 machines, alive 6
+WOODFIRE from the box: a rifle magazine (6 spare); it has 5 left
+CWPROBE   raid 72 s: thaw 0.58, face 69 C, fire 23.1 kW (lit True); raid clock on, wave 3/9; alive 1, killed 12, nearest 83.3 m; he is on top (+2.24 m); health 100, warmth 100; rifle 40+6, the box 5 left; bites 0; gaze Locked; it is 15:15
+SLEEPER pulse 4: thaw 0.58, face 69 C, wave 0, alive 1, spawned 0
+RAIDCLOCK wave 4 of 9: 8 of 8 machines, alive 9
+SLEEPER pulse 5: thaw 0.70, face 69 C, wave 0, alive 3, spawned 0
+CWPROBE   raid 92 s: thaw 0.74, face 69 C, fire 21.5 kW (lit True); raid clock on, wave 4/9; alive 1, killed 20, nearest 49.1 m; he is on top (+2.24 m); health 100, warmth 100; rifle 16+6, the box 5 left; bites 0; gaze Locked; it is 15:27
+RAIDCLOCK wave 5 of 9: 10 of 10 machines, alive 10
+SLEEPER pulse 6: thaw 0.80, face 69 C, wave 0, alive 9, spawned 0
+WOODFIRE from the box: a rifle magazine (6 spare); it has 4 left
+SLEEPER pulse 7: thaw 0.88, face 68 C, wave 0, alive 0, spawned 0
+RAIDCLOCK wave 6 of 9: 12 of 12 machines, alive 12
+CWPROBE   raid 112 s: thaw 0.91, face 68 C, fire 20.1 kW (lit True); raid clock on, wave 6/9; alive 6, killed 37, nearest 36.5 m; he is on top (+2.24 m); health 100, warmth 100; rifle 9+6, the box 4 left; bites 0; gaze Locked; it is 15:39
+SLEEPER pulse 8: thaw 0.94, face 68 C, wave 0, alive 2, spawned 0
+WOODFIRE from the box: a rifle magazine (6 spare); it has 3 left
+RAIDCLOCK wave 7 of 9: 13 of 13 machines, alive 13
+SLEEPER pulse 9: thaw 0.98, face 68 C, wave 0, alive 10, spawned 0
+SLEEPER thawed: the ice cracks off
+SLEEPER last pulse blast: killed 0 within 8 m, threw 0 out to 16 m back 6 m (down 2.0 s), breakers thrown 0; 9 alive after
+CWPROBE   the raid: found 22 s after the climb began; most alive 13; killed 48 with 151 rounds; bites 0; magazines from the box 7; trigger pulled 278 frames, held back for the spread 261 frames; lowest health 100, lowest warmth 32; off the top 0 times
+CWPROBE   ok   8: he holds on the block until the ice is off: 123 s; thaw 1.00, face 68 C, fire 19.3 kW (lit True); raid clock on, wave 7/9; alive 8, killed 48, nearest 43.8 m; he is on top (+2.24 m); health 100, warmth 100; rifle 27+6, the box 3 left; bites 0; gaze Blind; it is 15:45
+CWPROBE   ok   8: the last pulse is the blast (killed 0, thrown 0); gaze Blind; 8 alive after it
+WOODFIRE from the box: a rifle magazine (6 spare); it has 2 left
+SLEEPER the quiet after the blast is over (10.0 s): the pulses go on
+SLEEPER pulse 10: thaw 1.00, face 68 C, wave 0, alive 0, spawned 0
+RAIDCLOCK wave 8 of 9: 15 of 15 machines and a wall breaker, alive 15
+SLEEPER pulse 11: thaw 1.00, face 68 C, wave 0, alive 15, spawned 0
+SLEEPER pulse 12: thaw 1.00, face 68 C, wave 0, alive 9, spawned 0
+RAIDCLOCK wave 9 of 9: 16 of 16 machines, alive 24
+CWPROBE   clearing 20 s: quiet 0 s; thaw 1.00, face 68 C, fire 18.1 kW (lit True); raid clock on, wave 9/9; alive 19, killed 68, nearest 30.6 m; he is on top (+2.24 m); health 100, warmth 100; rifle 8+6, the box 2 left; bites 0; gaze Locked; it is 15:57
+SLEEPER pulse 13: thaw 1.00, face 68 C, wave 0, alive 19, spawned 0
+SLEEPER pulse 14: thaw 1.00, face 68 C, wave 0, alive 15, spawned 0
+WOODFIRE from the box: a rifle magazine (6 spare); it has 1 left
+SLEEPER pulse 15: thaw 1.00, face 68 C, wave 0, alive 12, spawned 0
+BREAKER died
+SLEEPER pulse 16: thaw 1.00, face 68 C, wave 0, alive 9, spawned 0
+SLEEPER pulse 17: thaw 1.00, face 68 C, wave 0, alive 3, spawned 0
+SLEEPER pulse 18: thaw 1.00, face 68 C, wave 0, alive 0, spawned 0
+WOODFIRE from the box: a rifle magazine (6 spare); it has 0 left
+CWPROBE   clearing 40 s: quiet 4 s; thaw 1.00, face 68 C, fire 17.0 kW (lit True); raid clock on, wave 9/9; alive 0, killed 87, nearest none; he is on top (+2.24 m); health 100, warmth 100; rifle 45+6, the box 0 left; bites 0; gaze Locked; it is 16:09
+SLEEPER pulse 19: thaw 1.00, face 68 C, wave 0, alive 0, spawned 0
+SLEEPER pulse 20: thaw 1.00, face 68 C, wave 0, alive 0, spawned 0
+SLEEPER pulse 21: thaw 1.00, face 68 C, wave 0, alive 0, spawned 0
+SLEEPER pulse 22: thaw 1.00, face 68 C, wave 0, alive 0, spawned 0
+SLEEPER pulse 23: thaw 1.00, face 68 C, wave 0, alive 0, spawned 0
+SLEEPER pulse 24: thaw 1.00, face 68 C, wave 0, alive 0, spawned 0
+CWPROBE   the look round 1: nothing seen or heard after 26 s quiet; he takes the core (the truth: 0 alive, breaker dead or none, the raid table wave 9/9)
+CWPROBE   cleared in 62 s: thaw 1.00, face 68 C, fire 13.3 kW (lit True); raid clock on, wave 9/9; alive 0, killed 87, nearest none; he is on top (+2.24 m); health 100, warmth 100; rifle 45+6, the box 0 left; bites 0; gaze Locked; it is 16:22; the breaker: dead or none; rounds at its vent 16
+CWPROBE   warmed at the fire 0 s: warmth 100, fire 13.3 kW, it is 16:22
+SLEEPER pulse 25: thaw 1.00, face 68 C, wave 0, alive 0, spawned 0
+CWPROBE   STUCK (3) in 'taking the core' at (27.9, -531.5), 0.8 m from the point: touching [Sleeper 1 (crash world)/sleeper part | /Sleeper 1 (crash world) | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -2.07/-2.07/-2.08 m
+SLEEPER pulse 26: thaw 1.00, face 68 C, wave 0, alive 0, spawned 0
+WOODFIRE the split log is too heavy for one hand (2.1 kg): haul it
+SLEEPER core taken 67.6 s after the thaw into the pack
+CWPROBE   ON TOP: 179 s on the block (climb to the core); bites up there 0; health 100 now; rounds fired from the top 263; the rifle 45+6, the box 0 left
+CWPROBE   ok   9: hold F takes the core from the top of the block (6 s; 1 row in the pack, on his back True)
+CWPROBE still walk_seed3_4_core_taken: FORCED: the clock set to 12:00 (the first night is not in this gate). COREHOME: the core taken, on his back
+CWPROBE   WARMTH 0 m: warmth 99, health 100, 0 s since the core, speed 1.0 m/s
+CWPROBE   home by his own footsteps: 107 points from the walk out, starting at the 1th, 10 m off
+CWPROBE   WARMTH 50 m: warmth 91, health 100, 25 s since the core, speed 2.6 m/s
+CWPROBE   home 30 s: 340 m to go (footstep 16 of 108); warmth 89, health 100, stamina 62, speed 2.4; wet 0.00; alive 0, nearest none; gaze Locked; it is 16:44
+CWPROBE   WARMTH 100 m: warmth 82, health 100, 48 s since the core, speed 1.5 m/s
+CWPROBE   home 60 s: 268 m to go (footstep 34 of 108); warmth 77, health 100, stamina 14, speed 3.0; wet 0.00; alive 0, nearest none; gaze Lost; it is 17:02
+CWPROBE   WARMTH 150 m: warmth 74, health 100, 67 s since the core, speed 4.0 m/s
+CWPROBE   WARMTH 200 m: warmth 67, health 100, 87 s since the core, speed 1.8 m/s
+CWPROBE   home 90 s: 196 m to go (footstep 52 of 108); warmth 66, health 100, stamina 14, speed 3.0; wet 0.00; alive 0, nearest none; gaze Locked; it is 17:20
+CWPROBE   WARMTH 250 m: warmth 59, health 100, 110 s since the core, speed 1.9 m/s
+CWPROBE   home 120 s: 132 m to go (footstep 68 of 108); warmth 55, health 100, stamina 15, speed 1.8; wet 0.00; alive 0, nearest none; gaze Locked; it is 17:38
+CWPROBE   home 150 s: 110 m to go (footstep 74 of 108); warmth 45, health 100, stamina 65, speed 0.6; wet 0.00; alive 0, nearest none; gaze Locked; it is 17:56
+CWPROBE   WARMTH 300 m: warmth 40, health 100, 161 s since the core, speed 0.7 m/s
+CWPROBE   home 180 s: 88 m to go (footstep 78 of 108); warmth 32, health 100, stamina 85, speed 0.7; wet 0.00; alive 0, nearest none; gaze Locked; it is 18:14
+CWPROBE   home 210 s: 65 m to go (footstep 84 of 108); warmth 17, health 100, stamina 74, speed 0.8; wet 0.00; alive 0, nearest none; gaze Locked; it is 18:32
+CWPROBE   WARMTH 350 m: warmth 11, health 100, 219 s since the core, speed 3.0 m/s
+CWPROBE   home: the deepest water 0.00 m, wettest 0.00
+CWPROBE   ok   10: he walks home with the core: 389 m in 235 s, stuck 0 times, 0 fights, bitten 0 times; warmth 100 to 0, health 100 to 99; 0 alive at the take, 0 now; it is 18:47
+CWPROBE still walk_seed3_5_home: FORCED: the clock set to 12:00 (the first night is not in this gate). COREHOME: back at the crash with the core
+CWPROBE   the whole trip took 677 s of play (11.3 minutes); it is 18:47; warmth 0, health 99; the rifle 45+6 left, 265 rounds fired in all; guards 0 (0 s), climbs 1 (1 tries), off the top 0; walked 841 m
+CWPROBE RESULT cw30 seed 3 run 21: HOME with the core (FORCED: the clock set to 12:00 (the first night is not in this gate).); 0 FAILED; stuck 3 times; walked 841 m
+SLEEPER start: 4 of 4 switches off again
+CWPROBE seed 3 done, exit 0
+RAIDCLOCK ends after wave 9: 84 sent

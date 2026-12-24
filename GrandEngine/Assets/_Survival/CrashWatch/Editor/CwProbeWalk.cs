@@ -60,9 +60,29 @@ namespace GE.Survival.CrashWatch.EditorTools
         static int Nearest30(Vector3 me, out float bd)
         {
             var rig = Rig30; int best = -1; bd = 1e9f; if (!rig) return -1;
-            for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; float d = Flat(rig.Pos[k] - me).magnitude; if (d < bd) { bd = d; best = k; } }
+            for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; float d = Flat(rig.Pos[k] - me).magnitude; if (d < bd && (!Home30 || Knows30(rig.Pos[k] + Vector3.up * 0.4f, null, d))) { bd = d; best = k; } }
             return best;
         }
+        // COREHOME-1, a player's knowledge only: he knows a machine he can see (a clear line from his eye, within sight30) or one
+        // close enough to hear its steps and bites (hearM30). Other machines' bodies and his own body do not block the line
+        static float sight30 = 150f; const float hearM30 = 8f; static readonly RaycastHit[] los30 = new RaycastHit[24];
+        static bool Sees30(Vector3 at, Transform owner)
+        {
+            var cam = T.Camera; if (!cam) return true; var from = cam.transform.position; var dv = at - from; float m = dv.magnitude;
+            if (m > sight30) return false; if (m < 0.5f) return true;
+            int n = Physics.RaycastNonAlloc(from, dv / m, los30, m - 0.35f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = los30[i].collider; if (!c) continue; var t = c.transform;
+                if (owner && t.IsChildOf(owner)) continue; if (t.IsChildOf(T.Player.transform)) continue;
+                if (c.name.StartsWith("swarm hit") || c.name == "eye" || c.name.Contains("keep-out") || (t.root && t.root.name.StartsWith("Hold (hosted)"))) continue;
+                if (c.GetComponentInParent<SwarmBreaker>()) continue;
+                return false;
+            }
+            return true;
+        }
+        static bool Knows30(Vector3 at, Transform owner, float flatD) => flatD < hearM30 || Sees30(at, owner);
+        static bool SeesNow30(Vector3 at, Transform owner) => Sees30(at, owner);
         // the seeing bot's heading (the siege gate's rule, plus things that stand in the way): of 11 headings the cheapest, degrees off the straight line
         static float Pick30(CrashWatchRig r, Vector3 me, Vector3 gd, float was, float look, bool shy)
         {
@@ -153,17 +173,18 @@ namespace GE.Survival.CrashWatch.EditorTools
             float dist = Mathf.Max(1f, Vector3.Distance(cam.transform.position, tgt)), half = eye ? 0.1f : 0.2f;
             float tol = Mathf.Clamp(Mathf.Atan2(half, dist) * Mathf.Rad2Deg, 0.25f, 6f);
             bool on = Aim30(cam, tgt, tol); bool can = gun && gun.enabled && gun.Ready;
-            bool fire = on && can && gun.InMag > 0 && gun.Bloom < Mathf.Max(0.3f, tol * 0.8f);
+            bool fire = on && can && gun.InMag > 0 && gun.Bloom < Mathf.Max(0.3f, tol * 0.8f) && SeesNow30(tgt, null);
             GateInput.Mouse(fire); if (fire) shots40++; else if (on) held40++;
             GateInput.Hold(Key.R, can && gun.InMag == 0 && gun.RifleMags > 0 && !gun.Reloading && Time.frameCount % 12 < 4);
         }
         // COREHOME-1: the wall breaker. Its shell takes a twelfth of a round; the vent on its brow opens (glows, whines) only in the
         // wind-up and when it is stunned after a crash. A player sees the big machine and its glow: shoot the vent then, never the shell
-        static int ventShots40;
+        static int ventShots40; const float quietS30 = 20f;
+        static bool Breaker30Any() { foreach (var b in SwarmBreaker.All) if (b && b.Now != SwarmBreaker.State.Dead) return true; return false; } // the truth, for the log only
         static SwarmBreaker Breaker30(Vector3 at, float within)
         {
             SwarmBreaker best = null; float bd = within;
-            foreach (var b in SwarmBreaker.All) { if (!b || b.Now == SwarmBreaker.State.Dead) continue; float d = Flat(b.transform.position - at).magnitude; if (d < bd) { bd = d; best = b; } }
+            foreach (var b in SwarmBreaker.All) { if (!b || b.Now == SwarmBreaker.State.Dead) continue; float d = Flat(b.transform.position - at).magnitude; if (d < bd && Knows30(b.transform.position + Vector3.up * 1.2f, b.transform, d)) { bd = d; best = b; } }
             return best;
         }
         static Transform Vent30(SwarmBreaker b) { foreach (var t in b.GetComponentsInChildren<Transform>()) if (t.name == "eye") return t; return null; }
@@ -172,7 +193,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var v = Vent30(b); if (!v || b.Glow < 0.3f) return false;
             float dist = Mathf.Max(1f, Vector3.Distance(cam.transform.position, v.position)), tol = Mathf.Clamp(Mathf.Atan2(0.15f, dist) * Mathf.Rad2Deg, 0.25f, 6f);
             bool on = Aim30(cam, v.position, tol); bool can = gun && gun.enabled && gun.Ready;
-            bool fire = on && can && gun.InMag > 0 && gun.Bloom < Mathf.Max(0.3f, tol * 0.8f);
+            bool fire = on && can && gun.InMag > 0 && gun.Bloom < Mathf.Max(0.3f, tol * 0.8f) && SeesNow30(v.position, b.transform);
             GateInput.Mouse(fire); if (fire) ventShots40++;
             GateInput.Hold(Key.R, can && gun.InMag == 0 && gun.RifleMags > 0 && !gun.Reloading && Time.frameCount % 12 < 4);
             return true;
@@ -304,6 +325,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (Dead30) { yield return Died30(sl, inv, false); yield break; }
             Check22(OnTop30(sl), $"8: he climbs onto the sleeper's block by W and Space ({climbTries30} tries, {Time.time - tRaid:0} s); {Line(tRaid)}");
             if (!OnTop30(sl)) { End30("FAULT", "could not climb onto the sleeper"); yield break; }
+            float tTop = Time.time; int bitesTop0 = life ? life.Bites : 0; float hpTopLow = cb30.Health; int shotsAll0 = gun.RifleShots;
             phase30 = "the raid, on top of the sleeper"; float logT = Time.time, hpLow = cb30.Health, warmLow = cb30.Warmth, foundAt = -1f; int aliveMax = 0;
             while (!Dead30 && !sl.Thawed && Time.time - tRaid < 600f)
             {
@@ -326,17 +348,32 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(sl.BlastT > 0f, $"8: the last pulse is the blast (killed {sl.BlastKilled}, thrown {sl.BlastThrown}); gaze {g.State}; {(rig ? rig.Alive : 0)} alive after it");
 
             // ===== 9. what is left, cleared from the top; warm at the fire =====
-            phase30 = "clearing what is left, on top"; float tClear = Time.time; logT = Time.time;
-            while (!Dead30 && Time.time - tClear < 240f && (gun.InMag + gun.RifleMags > 0 || (box != null && box.Rifle > 0)))
+            // he leaves on what a player has: no machine or breaker seen or heard for quietS30, then a look all the way round from the
+            // top finds none. The game gives no raid-over sign to the player (RaidClock.End only writes the log), so there is none to use
+            phase30 = "clearing what is left, on top"; float tClear = Time.time; logT = Time.time; float lastKnown = Time.time; int looks = 0;
+            while (!Dead30 && Time.time - tClear < 300f && (gun.InMag + gun.RifleMags > 0 || (box != null && box.Rifle > 0)))
             {
-                var rc = RaidClock.I; bool tableDone = !(rc && rc.Running) || rc.Wave >= rc.Waves; bool none = !rig || rig.Alive == 0; var brk = Breaker30(pl.position, 150f);
-                if (tableDone && none && !brk) break;
-                if (brk && ShootVent30(cam, gun, brk)) { yield return null; continue; }
-                if (Time.time - logT > 20f) { logT = Time.time; Say($"  clearing {Time.time - tClear:0} s: {Line(tRaid)}"); }
+                if (Time.time - logT > 20f) { logT = Time.time; Say($"  clearing {Time.time - tClear:0} s: quiet {Time.time - lastKnown:0} s; {Line(tRaid)}"); }
                 if (!OnTop30(sl)) { falls30++; GateInput.Mouse(false); yield return Climb30(sl); if (!OnTop30(sl)) break; continue; }
-                int k = Nearest30(pl.position, out float bd);
+                var brk = Breaker30(pl.position, 150f); if (brk) lastKnown = Time.time;
+                if (brk && ShootVent30(cam, gun, brk)) { yield return null; continue; }
+                int k = Nearest30(pl.position, out float bd); if (k >= 0) lastKnown = Time.time;
                 if (k >= 0 && bd < 60f) { Shoot30(cam, gun, k, bd); yield return null; continue; }
-                GateInput.Mouse(false); GateInput.Hold(Key.R, false); yield return null;
+                GateInput.Mouse(false); GateInput.Hold(Key.R, gun.InMag < 30 && gun.RifleMags > 0 && !gun.Reloading && Time.frameCount % 12 < 4);
+                if (Time.time - lastKnown >= quietS30)
+                {
+                    // the look round: eight headings, a little below the horizon, a second on each
+                    looks++; bool any = false; var eyeP = cam.transform.position;
+                    for (int h = 0; h < 8 && !any && !Dead30; h++)
+                    {
+                        float a = h * 45f * Mathf.Deg2Rad; var lookAt = eyeP + new Vector3(Mathf.Sin(a), -0.15f, Mathf.Cos(a)) * 30f;
+                        yield return GateInput.LookAt(cam, lookAt, 0.8f, 120); yield return Seconds(0.25f);
+                        if (Nearest30(pl.position, out _) >= 0 || Breaker30(pl.position, 150f)) any = true;
+                    }
+                    if (!any) { Say($"  the look round {looks}: nothing seen or heard after {Time.time - lastKnown:0} s quiet; he takes the core (the truth: {(rig ? rig.Alive : 0)} alive, breaker {(Breaker30Any() ? "ALIVE" : "dead or none")}, the raid table {(RaidClock.I && RaidClock.I.Running ? $"wave {RaidClock.I.Wave}/{RaidClock.I.Waves}" : "ended")})"); break; }
+                    Say($"  the look round {looks}: something seen; he stays"); lastKnown = Time.time;
+                }
+                yield return null;
             }
             GateInput.Mouse(false); GateInput.Hold(Key.R, false);
             if (Dead30) { yield return Died30(sl, inv, false); yield break; }
@@ -357,6 +394,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (!sl.Taken) Say($"  take try {tries + 1}: not taken; {Flat(pl.position - sl.CorePos).magnitude:0.0} m from the core (within {sl.settings.takeM:0.0}), aimed {sl.Aimed}, held {sl.TakeHold:0.00} s; on top {OnTop30(sl)}");
             }
             if (Dead30) { yield return Died30(sl, inv, sl.Taken); yield break; }
+            Say($"  ON TOP: {Time.time - tTop:0} s on the block (climb to the core); bites up there {(life ? life.Bites - bitesTop0 : 0)}; health {cb30.Health:0} now; rounds fired from the top {gun.RifleShots - shotsAll0}; the rifle {gun.InMag}+{gun.RifleMags}, the box {(box != null ? box.Rifle : 0)} left");
             Check22(sl.Taken && inv.Inv.CountOf("core") == 1, $"9: hold F takes the core from the top of the block ({Time.time - tTake:0} s; {inv.Inv.CountOf("core")} row in the pack, on his back {sl.CarriedShown})");
             if (!sl.Taken) { End30("FAULT", "the core could not be taken"); yield break; }
             Shot("4_core_taken", pl.position + fwd * 4f + side * 2f + Vector3.up * 2f, pl.position + Vector3.up * 1f, $"{forced}COREHOME: the core taken, on his back"); yield return Seconds(0.2f);
@@ -364,11 +402,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ===== 11. home, the way he came, fighting what comes =====
             phase30 = "the walk home with the core"; float tRun = Time.time, wRun = walked30, warmR = cb30.Warmth, hpR = cb30.Health; int stuckR = stuck30, bitesR = life ? life.Bites : 0, fightsR = 0, alive0 = rig ? rig.Alive : 0; float walkLog = Time.time;
             var back = sl.transform.position - fwd * 4.5f; back.y = r.GroundY(back.x, back.z); yield return Go30(back, 1.0f, 20f, false);
-            var wk = T.Player; float deepR = 0f, wetR = 0f;
+            var wk = T.Player; float deepR = 0f, wetR = 0f, walkedH = 0f, nextMark = 50f; Vector3 lastH = pl.position;
+            Say($"  WARMTH 0 m: warmth {cb30.Warmth:0}, health {cb30.Health:0}, 0 s since the core, speed {wk.Speed:0.0} m/s");
             // the way he came: his own footsteps from the walk out (every 6 m), in reverse; the nearest one ahead of him first
             var way = new List<Vector3>(crumbs30); way.Reverse(); way.Add(sp); int wi = 0; { float bd = 1e9f; for (int i = 0; i < way.Count; i++) { float d = Flat(way[i] - pl.position).magnitude; if (d < bd) { bd = d; wi = i; } } }
             Say($"  home by his own footsteps: {crumbs30.Count} points from the walk out, starting at the {wi + 1}th, {Flat(way[wi] - pl.position).magnitude:0} m off");
-            System.Func<bool> homeStop = () => { deepR = Mathf.Max(deepR, wk.WaterHere); wetR = Mathf.Max(wetR, wk.Wet); if (Time.time - walkLog > 30f) { walkLog = Time.time; Nearest30(pl.position, out float b0); var mbH = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null; Say($"  home {Time.time - tRun:0} s: {Flat(pl.position - sp).magnitude:0} m to go (footstep {wi + 1} of {way.Count}); warmth {cb30.Warmth:0}, health {cb30.Health:0}, stamina {(mbH ? mbH.Stamina : 0f):0}, speed {wk.Speed:0.0}; wet {wk.Wet:0.00}; alive {(rig ? rig.Alive : 0)}, nearest {(b0 > 1e8f ? "none" : b0.ToString("0") + " m")}; gaze {g.State}; it is {O.Clock.Face}"); } return Near30(25f); };
+            System.Func<bool> homeStop = () => { walkedH += Flat(pl.position - lastH).magnitude; lastH = pl.position; if (walkedH >= nextMark) { Say($"  WARMTH {nextMark:0} m: warmth {cb30.Warmth:0}, health {cb30.Health:0}, {Time.time - tRun:0} s since the core, speed {wk.Speed:0.0} m/s"); nextMark += 50f; } deepR = Mathf.Max(deepR, wk.WaterHere); wetR = Mathf.Max(wetR, wk.Wet); if (Time.time - walkLog > 30f) { walkLog = Time.time; Nearest30(pl.position, out float b0); var mbH = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null; Say($"  home {Time.time - tRun:0} s: {Flat(pl.position - sp).magnitude:0} m to go (footstep {wi + 1} of {way.Count}); warmth {cb30.Warmth:0}, health {cb30.Health:0}, stamina {(mbH ? mbH.Stamina : 0f):0}, speed {wk.Speed:0.0}; wet {wk.Wet:0.00}; alive {(rig ? rig.Alive : 0)}, nearest {(b0 > 1e8f ? "none" : b0.ToString("0") + " m")}; gaze {g.State}; it is {O.Clock.Face}"); } return Near30(25f); };
             while (!Dead30 && Time.time - tRun < 900f && wi < way.Count)
             {
                 if (Flat(pl.position - sp).magnitude <= 8f) { wi = way.Count - 1; go30Ok = true; break; } // home: the crash camp
@@ -387,7 +426,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             bool home = go30Ok && inv.Inv.CountOf("core") == 1;
             Check22(home, $"10: he walks home with the core: {walked30 - wRun:0} m in {Time.time - tRun:0} s, stuck {stuck30 - stuckR} times, {fightsR} fights, bitten {(life ? life.Bites - bitesR : 0)} times; warmth {warmR:0} to {cb30.Warmth:0}, health {hpR:0} to {cb30.Health:0}; {alive0} alive at the take, {(rig ? rig.Alive : 0)} now; it is {O.Clock.Face}{(home ? "" : "; NOT home: " + go30Why)}");
             Shot("5_home", pl.position - Flat(sp - pl.position).normalized * 5f + Vector3.up * 2.5f, pl.position + Vector3.up * 1f, $"{forced}COREHOME: back at the crash with the core"); yield return Seconds(0.2f);
-            Say($"  the whole trip took {Time.time - tStart:0} s of play ({(Time.time - tStart) / 60f:0.0} minutes); it is {O.Clock.Face}; warmth {cb30.Warmth:0}, health {cb30.Health:0}; the rifle {gun.InMag}+{gun.RifleMags}; guards {guards30} ({guardS30:0} s), climbs {climbs30} ({climbTries30} tries), off the top {falls30}; walked {walked30:0} m");
+            Say($"  the whole trip took {Time.time - tStart:0} s of play ({(Time.time - tStart) / 60f:0.0} minutes); it is {O.Clock.Face}; warmth {cb30.Warmth:0}, health {cb30.Health:0}; the rifle {gun.InMag}+{gun.RifleMags} left, {gun.RifleShots} rounds fired in all; guards {guards30} ({guardS30:0} s), climbs {climbs30} ({climbTries30} tries), off the top {falls30}; walked {walked30:0} m");
             End30(home ? "HOME with the core" : "FAULT", home ? forced.Trim() : "the walk home: " + go30Why);
         }
 
@@ -408,6 +447,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             int pick = Mathf.Clamp((int)ArgF(System.Environment.GetCommandLineArgs(), "-cwSleeper", 1f) - 1, 0, CrashWatchSleepers.Made.Count - 1); var sl = CrashWatchSleepers.Made[pick]; var spot0 = CrashWatchSleepers.Spots[pick];
             bool night = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwNight") >= 0; string dayForced = "";
             float hour = ArgF(System.Environment.GetCommandLineArgs(), "-cwHour", 12f);
+            sight30 = night ? 30f : 150f; if (Home30) Say($"  COREHOME sight: he knows a machine he has a clear line to within {sight30:0} m{(night ? " (night: a guess, the game has no sight number; no extra light given)" : "")}, or one within {hearM30:0} m (heard)");
             if (!night) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, hour)); dayForced = $"FORCED: the clock set to {hour:00}:00 (the first night is not in this gate). "; Say($"  FORCED: the clock set from 20:00 to {hour:00}:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate"); }
             Time.captureFramerate = 30; yield return Seconds(2f);
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;

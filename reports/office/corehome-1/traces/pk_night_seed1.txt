@@ -1,0 +1,49 @@
+SLEEPER start: 4 of 4 switches on for this Play
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+CWPROBE === SLEEPER-1 the walk gate, seed 1: from the start line, real keys and the mouse, nothing keeps him alive ===
+CWPROBE   ok   the start line's one player is up (the new body)
+CWPROBE   ok   the crash world and the Watcher's gaze are up
+CWPROBE   ok   the rifle is in his hands
+CWPROBE   ok   3 sleepers stand (3)
+CWPROBE   COREHOME sight: he knows a machine he has a clear line to within 30 m (night: a guess, the game has no sight number; no extra light given), or one within 8 m (heard)
+CWPROBE   he wakes 1.3 m from the wake spot; it is 20:04; warmth 100, health 100; the rifle 43 + 1 magazines; the pack holds 3 things, 3 matches
+CWPROBE   sleeper 1 is 361 m from the crash (20 east, 360 north), easy
+CWPROBE   axe try 1: he is 1.1 m from AxeAt (); bundles 1 (1 with a body), nearest 1.1 m, 2 deg off the view; aimed True; dragged False, hands 0
+WOODFIRE took the bundle back (1)
+CWPROBE   ok   1: F takes the axe by the wake spot (taken True, bar place 2; 'took the bundle back (1)')
+WOODFIRE found: a coat, put on (+3 warmer)
+CWPROBE   the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+CWPROBE   ok   2: hold F on the crewman in the seat row gives the coat, worn at once (+3 C; 'a coat, put on (+3 warmer)')
+WOODFIRE found: matches x2, cloth
+CWPROBE   the matches: 'hold: crewman 2', 17 m from the wake spot; the search took 12 s; found: 'matches x2, cloth'
+CWPROBE   the wreck's matches: 3 in the pack before the search, 5 after
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CWPROBE   ok   2: a tap of F at the nearest ammunition case ('the hold', 5 m off) gives magazines (1 to 2 spare; 'took 1 rifle magazine, powder tin (2 spare)')
+CWPROBE   ok   2: hold F on the crewman gives the matches (5 in the pack)
+CWPROBE   walk 30 s: 75 m from the crash, 285 m to go; warmth 47, health 100, stamina 50; wet 0.00, speed 2.7 m/s; it is 21:09
+WOODFIRE the fire is down to embers: feed it
+CWPROBE   walk 60 s: 150 m from the crash, 210 m to go; warmth 11, health 100, stamina 22; wet 0.00, speed 1.8 m/s; it is 21:45
+CWPROBE   74 s: on ice at (2, 41), 171 m from the crash: water 0.00 m deep, ice 0.06 m thick, wet 0.00, warmth 0
+CWPROBE   79 s: on land at (2, 58), 187 m from the crash: water 0.01 m deep, ice 0.04 m thick, wet 0.01, warmth 0
+CWPROBE   79 s: in open water at (2, 58), 187 m from the crash: water 0.03 m deep, ice 0.04 m thick, wet 0.02, warmth 0
+CWPROBE   79 s: on ice at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.03, warmth 0
+CWPROBE   79 s: on land at (2, 58), 188 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.03, warmth 0
+CWPROBE   80 s: in open water at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.03, warmth 0
+CWPROBE   80 s: on land at (3, 59), 189 m from the crash: water 0.02 m deep, ice 0.02 m thick, wet 0.03, warmth 0
+SLEEPER-1: sleeper 1 is set on the snow and its fire laid (he is 168 m away)
+SLEEPER laid the fire: 19 pieces at 30.3,233.1
+CWPROBE   walk 90 s: 206 m from the crash, 155 m to go; warmth 0, health 49, stamina 15; wet 0.02, speed 1.3 m/s; it is 22:21
+WOODFIRE you froze
+CWPROBE   on the walk: the deepest water he waded 0.04 m, wettest 0.03; walked 241 m in 111 s; stuck 0 times
+WOODFIRE you froze. you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+CWPROBE DIED in 'the walk to the sleeper': cause 'you froze'; where: (19, 89), 219 m from the crash, 142 m from the sleeper; the nearest machine was none, 3 alive; warmth 100 after the wake
+CWPROBE   after the wake: he stands 0 m from the crash; the raid clock is not running; the sleeper: thaw 0.00, taken False, the core on the snow False; core rows in the pack 0; the pack holds 1 things
+CWPROBE   ok   his death ends the raid clock
+CWPROBE RESULT cw30 seed 1 run 31: DEAD (in 'the walk to the sleeper': you froze); 0 FAILED; stuck 0 times; walked 265 m
+SLEEPER start: 4 of 4 switches off again
+CWPROBE seed 1 done, exit 0
