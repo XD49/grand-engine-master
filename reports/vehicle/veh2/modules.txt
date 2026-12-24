@@ -1,0 +1,12 @@
+VEH-1 gate; domain reload is off, as he plays; only modules
+---- Play 1
+light scout: at home modules go in and out; 15.5 m out they are locked: "LOCKED: modules are changed only at home. home (stand-in) is 200 m away"; noticed from 40 m, with a heater 60 m
+sledge hauler: at home modules go in and out; 15.5 m out they are locked: "LOCKED: modules are changed only at home. home (stand-in) is 200 m away"; noticed from 40 m, with a heater 60 m
+heavy crawler: at home modules go in and out; 15.5 m out they are locked: "LOCKED: modules are changed only at home. home (stand-in) is 200 m away"; noticed from 40 m, with a heater 60 m
+wheeled truck: at home modules go in and out; 15.5 m out they are locked: "LOCKED: modules are changed only at home. home (stand-in) is 200 m away"; noticed from 40 m, with a heater 60 m
+---- Play 2
+light scout: at home modules go in and out; 15.5 m out they are locked: "LOCKED: modules are changed only at home. home (stand-in) is 200 m away"; noticed from 40 m, with a heater 60 m
+sledge hauler: at home modules go in and out; 15.5 m out they are locked: "LOCKED: modules are changed only at home. home (stand-in) is 200 m away"; noticed from 40 m, with a heater 60 m
+heavy crawler: at home modules go in and out; 15.5 m out they are locked: "LOCKED: modules are changed only at home. home (stand-in) is 200 m away"; noticed from 40 m, with a heater 60 m
+wheeled truck: at home modules go in and out; 15.5 m out they are locked: "LOCKED: modules are changed only at home. home (stand-in) is 200 m away"; noticed from 40 m, with a heater 60 m
+==== PASSED, 41 s
