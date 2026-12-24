@@ -1,6 +1,10 @@
 # SND-FORM-1: one sound, one clip, one picture
 
-A proposal for the Lead and the Checker. Nothing is sent to the board. No new sound was made.
+**Version 2, after the Checker's notes.** The director chose this form on 24 Dec. No new sound was made. The sound in every clip is the same as in version 1.
+
+**Changed:** the lines of `raid_02`, `raid_03`, `raid_04` and the two burning clips. Four more stand-ins are marked. The test's own text is cropped out. Every game still says that it is a test still, and where the HUD shows signs his world does not have, the clip says that too.
+
+**First card:** `raid_01` to `raid_07`, 7 sounds as 11 clips. The Lead put it on the board as snd-raid-2. States and vehicles wait for his answer.
 
 **57 sounds as 76 clips,** 3 to 8 s each. 19 sounds have an OLD and a NEW clip, always as two files.
 Each clip shows the moment, the name of the sound and one line: "You hear this when ...". A white line shows where in the sound he is.
@@ -13,9 +17,9 @@ Each clip shows the moment, the name of the sound and one line: "You hear this w
 ## Weak points first
 
 1. **Nobody has listened to the clips.** I checked length, level, format and one frame of each.
-2. **76 clips are far too many for him.** Do not send them all. My pick is below.
+2. **76 clips are far too many for him at once.** One card at a time.
 3. **They are stills, not footage.** I found no recent game footage of these moments. A still does not show him why the sound comes at that second.
-4. **14 sounds have no picture of their moment.** They carry a stand-in, and the clip says so. See the list below.
+4. **18 sounds have no picture of their moment.** They carry a stand-in, and the clip says so. See the list below.
 5. **15 sounds show a Blender picture of Art's, not the game.** The clip says so too.
 6. **The loudness is not the game's.** I raised each sound so it can be heard on a phone. Old and new of one sound were raised by the same amount, so that difference is true.
 7. **There is no wind, fire or fighting around them.** Many are harder to hear in the game.
@@ -23,13 +27,13 @@ Each clip shows the moment, the name of the sound and one line: "You hear this w
 9. **"A new wave comes" is the same sound twice.** Only the distance differs. The old clip is almost silent, and that was the fault. I left out the first 3 s, where hardly anything is heard.
 10. **"Old" for the body sounds means my first set,** the one he said sounds like different people. The game has never played it.
 11. **Five body sounds did not change** between the two sets: wet, dry, oil gone, out of the wind, back in the wind. They have one clip.
-12. **The clips are on this PC only.** They are kept out of git, so nobody sees them on another machine.
+12. **The burning sound says more than the game does.** I made it for clothes that catch fire, and for snow that puts them out. In the game the sign only means that he stands too close to a fire. The line on the clip is now true, but the sound may be too strong for it. Listen for that before `state_01` goes on a card.
+13. **`raid_09` and `raid_15` still share one picture.** Only the name and the line tell them apart.
+14. **The clips are on this PC only.** They are kept out of git, so nobody sees them on another machine.
 
 ## My pick
 
-1. **Let him judge sound in the game.** A sound is only right or wrong at its moment. A card can only ask "do you understand it".
-2. **If you want a card before that, send five pairs, not more.** He has played these moments and knows the old sounds: `raid_03` the core beats, `raid_05` all the ice comes off, `raid_07` the core is in your hands, `raid_09` you got away, `raid_14` a machine answers.
-3. **Never ask him about the body sounds on a card.** 27 clips of breath and cloth without a moment is what he complained about.
+**Let him judge sound in the game when he can.** A sound is only right or wrong at its moment. A card can only ask "do you understand it". The states are the weakest on a card: 27 clips of breath and cloth without a moment.
 
 ## What it takes to hear them in the game
 
@@ -43,7 +47,7 @@ I read the code only. I ran nothing in Unity. 56 of the 57 sounds are new to the
 
 **A. The raid, 11 sounds, 14 files.** On `survival/sleeper-1`, nearly all in `SwarmSleeper.cs`. Core beats early and late, ice off, core in hand, wave and "you got away" replace a sound that already plays there. The two melting loops and the prying are new lines. The two machine answers need a small change in `SwarmLife.cs`. The wiring is in SND-RAID-1 and SND-RUN-1.
 
-**B. The body, 12 sounds, 20 files.** Burning, frostbite, wet, too heavy, warmed, sheltered, each on and off. `HudBody.cs` on `survival/hud-sleeper-1` already decides when each sign comes and goes. The sound can play at the same point. **That branch must be merged into the sleeper world first.**
+**B. The body, 12 sounds, 20 files.** Burnt by a fire, frostbite, wet, too heavy, warmed, sheltered, each on and off. `HudBody.cs` on `survival/hud-sleeper-1` already decides when each sign comes and goes. The sound can play at the same point. **That branch must be merged into the sleeper world first.**
 
 **C. Calm air, 1 sound, 1 file.** It takes the place of `wind_light_loop`.
 
@@ -71,7 +75,11 @@ I read the code only. I ran nothing in Unity. 56 of the 57 sounds are new to the
 |---|---|
 | Prying the core out | he stands in front of it |
 | The machines leave | they still stand there |
-| You catch fire, you stop burning | a man by a fire, and a man in the snow |
+| You got away | a man alone in the fog, the core cannot be seen |
+| A machine answers, far | the same picture, no machine in sight |
+| The fire burns you, and stops | a man by a fire who is not hurt, and a man in the snow |
+| Back in the wind | the wreck he came out of |
+| The wind blows | a slope |
 | Your clothes get wet | on the lake, still dry |
 | Oil on your clothes, the oil is gone | a man in the snow |
 | Your pack is light enough again | the pack is still too heavy |
@@ -91,39 +99,39 @@ Folder: `D:\Game Dev\Dopamine Factory\reports\sound\snd-form-1\clips\`. Each is 
 | Name | You hear this when | Picture | Clip |
 |---|---|---|---|
 | Ice melts, slowly | your fire has just begun to thaw the sleeping machine | Blender picture, not the game | `raid_01_ice_melts_slowly` |
-| Ice melts, fast | the ice is nearly gone | Blender picture, not the game | `raid_02_ice_melts_fast` |
-| The core beats, early | the core in the ice calls the machines, early in the thaw | real game still | `raid_03_the_core_beats_early` OLD and NEW |
-| The core beats, late | the core calls again, just before it is free | real game still | `raid_04_the_core_beats_late` OLD and NEW |
+| Ice melts, fast | a quarter of the ice is gone. It goes on until the end | Blender picture, not the game | `raid_02_ice_melts_fast` |
+| The core beats, early | the core in the ice calls the machines, in the first half of the thaw | test still from the game | `raid_03_the_core_beats_early` OLD and NEW |
+| The core beats, late | the core calls the machines, in the last half of the thaw | test still from the game | `raid_04_the_core_beats_late` OLD and NEW |
 | All the ice comes off | the core is free and the blast throws the machines back | Blender picture, not the game: the moment before | `raid_05_all_the_ice_comes_off` OLD and NEW |
-| Prying the core out | you hold the key and pull at the core | Stand-in picture: the core is in front of him, he does not pull yet | `raid_06_prying_the_core_out` |
-| The core is in your hands | the core comes out | real game still | `raid_07_the_core_is_in_your_hands` OLD and NEW |
-| A new wave comes | more machines come out of the fog | real game still | `raid_08_a_new_wave_comes` OLD and NEW |
-| You got away | you have run 150 m with the core and they have lost you | real game still | `raid_09_you_got_away` OLD and NEW |
+| Prying the core out | you hold the key and pull at the core | Stand-in picture: he does not pull yet. The HUD and the words are not in your world yet | `raid_06_prying_the_core_out` |
+| The core is in your hands | the core comes out | test still from the game | `raid_07_the_core_is_in_your_hands` OLD and NEW |
+| A new wave comes | more machines come out of the fog | test still from the game | `raid_08_a_new_wave_comes` OLD and NEW |
+| You got away | you have run 150 m with the core and they have lost you | Stand-in picture: you cannot see the core on him | `raid_09_you_got_away` OLD and NEW |
 | The machines leave | they give up and walk off | Stand-in picture: they still stand here | `raid_10_the_machines_leave` |
 | First ice falls | a quarter of the ice is gone | Blender picture, not the game | `raid_11_first_ice_falls` |
 | More ice falls | half of the ice is gone | Blender picture, not the game | `raid_12_more_ice_falls` |
 | Last big piece falls | three quarters of the ice is gone | Blender picture, not the game | `raid_13_last_big_piece_falls` |
-| A machine answers, near | you carry the core, it beats, and a machine within 40 m hears it | real game still | `raid_14_a_machine_answers_near` OLD and NEW |
-| A machine answers, far | you carry the core, it beats, and a machine far off in the fog hears it | real game still | `raid_15_a_machine_answers_far` |
+| A machine answers, near | you carry the core, it beats, and a machine within 40 m hears it | test still from the game | `raid_14_a_machine_answers_near` OLD and NEW |
+| A machine answers, far | you carry the core, it beats, and a machine far off in the fog hears it | Stand-in picture: the machine cannot be seen | `raid_15_a_machine_answers_far` |
 
 ### What happens to his body (snd-state-2)
 
 | Name | You hear this when | Picture | Clip |
 |---|---|---|---|
-| You catch fire | a flame or spark sets your clothes on fire | Stand-in picture: no picture of him burning exists | `state_01a_you_catch_fire` OLD and NEW |
-| You stop burning | snow or water puts you out | Stand-in picture: no picture exists | `state_01b_you_stop_burning` OLD and NEW |
-| The cold starts to hurt | your warmth is empty and you lose health | real game still | `state_02a_the_cold_starts_to_hurt` OLD and NEW |
-| The cold stops hurting | your warmth comes back | real game still | `state_02b_the_cold_stops_hurting` OLD and NEW |
+| The fire burns you | you stand too close to a fire and lose health | Stand-in picture: he is not hurt here | `state_01a_the_fire_burns_you` OLD and NEW |
+| The fire stops burning you | you have stepped away from the fire | Stand-in picture: a man away from any fire | `state_01b_the_fire_stops_burning_you` OLD and NEW |
+| The cold starts to hurt | your warmth is empty and you lose health | test still from the game | `state_02a_the_cold_starts_to_hurt` OLD and NEW |
+| The cold stops hurting | your warmth comes back | test still from the game | `state_02b_the_cold_stops_hurting` OLD and NEW |
 | Your clothes get wet | you have been in water | Stand-in picture: on the lake, still dry | `state_03a_your_clothes_get_wet` |
-| Your clothes are dry | the fire has dried you | real game still | `state_03b_your_clothes_are_dry` |
+| Your clothes are dry | the fire has dried you | test still from the game | `state_03b_your_clothes_are_dry` |
 | Oil on your clothes | you stand in oil. A flame would now set you on fire | Stand-in picture: no picture with oil exists | `state_04a_oil_on_your_clothes` OLD and NEW |
 | The oil is gone | the oil has worn off, after 90 seconds | Stand-in picture: no picture with oil exists | `state_04b_the_oil_is_gone` |
 | Your pack is too heavy | you pick up more than you can carry | Playground, not the real world | `state_05a_your_pack_is_too_heavy` OLD and NEW |
 | Your pack is light enough again | you put something down | Stand-in picture: the pack is still too heavy here | `state_05b_your_pack_is_light_enough_again` OLD and NEW |
-| The fire warms you | you step close to a fire | real game still | `state_06a_the_fire_warms_you` OLD and NEW |
-| The fire no longer warms you | you walk away or the fire dies | real game still | `state_06b_the_fire_no_longer_warms_you` OLD and NEW |
-| Out of the wind | you step behind or into something that stops the wind | real game still | `state_07a_out_of_the_wind` |
-| Back in the wind | you step out again | real game still | `state_07b_back_in_the_wind` |
+| The fire warms you | you step close to a fire | test still from the game | `state_06a_the_fire_warms_you` OLD and NEW |
+| The fire no longer warms you | you walk away or the fire dies | test still from the game | `state_06b_the_fire_no_longer_warms_you` OLD and NEW |
+| Out of the wind | you step behind or into something that stops the wind | test still from the game | `state_07a_out_of_the_wind` |
+| Back in the wind | you step out again | Stand-in picture: the wreck he came out of | `state_07b_back_in_the_wind` |
 | You have eaten | you finish a meal | Playground, not the real world | `state_08a_you_have_eaten` OLD and NEW |
 | The meal wears off | the strength from your meal ends | Stand-in picture: the meal still works here | `state_08b_the_meal_wears_off` OLD and NEW |
 
@@ -155,16 +163,16 @@ Folder: `D:\Game Dev\Dopamine Factory\reports\sound\snd-form-1\clips\`. Each is 
 
 | Name | You hear this when | Picture | Clip |
 |---|---|---|---|
-| Your fire burns well | your fire has enough wood | real game still | `fire_01_your_fire_burns_well` |
-| Your fire is dying | your fire will soon be out | real game still | `fire_02_your_fire_is_dying` |
+| Your fire burns well | your fire has enough wood | test still from the game | `fire_01_your_fire_burns_well` |
+| Your fire is dying | your fire will soon be out | test still from the game | `fire_02_your_fire_is_dying` |
 
 ### Wind and coat (not on the board yet)
 
 | Name | You hear this when | Picture | Clip |
 |---|---|---|---|
-| Calm air | you are low down on a normal day | real game still | `wind_01_calm_air` OLD and NEW |
-| The wind blows | you are high up | real game still | `wind_02_the_wind_blows` |
-| Snow blows past | you are high up, in strong wind | real game still | `wind_03_snow_blows_past` |
+| Calm air | you are low down on a normal day | test still from the game | `wind_01_calm_air` OLD and NEW |
+| The wind blows | you are high up | Stand-in picture: a slope, you cannot see the wind | `wind_02_the_wind_blows` |
+| Snow blows past | you are high up, in strong wind | test still from the game | `wind_03_snow_blows_past` |
 | Your coat lifts now and then | the wind can almost get through your clothes | Stand-in picture: cloth on a pole, not his coat | `wind_04_your_coat_lifts_now_and_then` |
 | Your coat flaps without rest | the wind gets through your clothes. Turn back or warm up | Stand-in picture: cloth on a pole, not his coat | `wind_05_your_coat_flaps_without_rest` |
 
@@ -172,6 +180,6 @@ Left out: the extra versions of the same sound (`_02`, `_03`). He should judge o
 
 ## Checked and not checked
 
-- All 76: between 3 and 8 s, 1280 x 720, H.264 and AAC, no clipping. 11.5 MB together.
+- All 76: between 3 and 8 s, 1280 x 720, H.264 and AAC, no clipping. 11 MB together.
 - I looked at one frame of every clip in a sheet.
 - Not checked: how any of them sounds, how they play on the board or on his phone, and everything about Unity beyond reading the code.
