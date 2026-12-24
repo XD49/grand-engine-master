@@ -1,3 +1,22 @@
+# Check: CHARGER-BACK-1, the repairs (Coder 4)
+
+**PASS.** All five notes are repaired on the page, and the run that did not end is explained.
+
+Checked at `1eeb48a66` on `coder4/charger-back-1`: the page change, the code change, `gate_trace_close_loop.txt`. I ran no Unity. Newest park note: add 183.
+
+1. **It is not a stuck body.** In the trace his body is free between the hits (`Busy False`, `walker on True`), the gun holds 45 of 45, and no dive is refused.
+2. **It is a loop at close range.** After a hit he stands 5.5 to 5.9 m from the charger. It winds up there, and the dive that starts with the charge is too late. 16 hits in 17 charges.
+3. **He never fired in the loop because this bot shoots only at the back,** and the front was towards him.
+4. The code change is trace lines in the gate only, off unless `SWARM_GATE_TRACE` is set. No game code changed.
+
+**One small limit, and the page says it:** the log holds 12 of the 16 new runs. The other 4 have no log.
+
+**For the Lead:** new weak point 7 is about the charger as it is in the game today, not about the switch. Close to it, a dive at the start of the charge does not save him. A player with 100 health dies at the third hit. The bot never tried to walk away or to dive earlier, so how hard this is for a person is not known. The director should know it before he plays.
+
+**Not proved:** the same as before (a raid, the sleeper world, the new HUD, a real player's health and stamina).
+
+## Older check
+
 # Check: CHARGER-BACK-1, the charger's weak point at its back (Coder 4)
 
 **PASS WITH NOTES.** The switch does what was ordered, and every time in the tables is in the log. Five lines on the page need a repair before the director reads it. No new run is needed for them.
