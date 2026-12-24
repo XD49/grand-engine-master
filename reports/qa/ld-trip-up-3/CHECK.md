@@ -1,4 +1,24 @@
-# Check: LD-TRIP-UP-3, the first trip in one day or two, version of 143bc54fa
+# Check: LD-TRIP-UP-3 version 3, the first trip on the approved wind curve
+
+**PASS WITH NOTES.** All notes on version 2 are answered. Every count in the big table agrees with `trip_40.json`, and so does the picture.
+
+Checked at `012b9e3cf`: the page, the picture, the data and the script.
+
+1. **The last row is the count that Systems waits for, and it does not agree with Systems.** For "pilot and home, then the wreck on day two" with the near wreck, this page has 35 of 40 home before dusk. SYS-CLOTHES-CRAFT-1 has 25. For today's place it is 36 against 34. The page does not name the difference. Two causes are visible: this page walks the real ground, and he stays 1 minute in the wreck. Systems takes 3 minutes and an even slope.
+2. **The same row on a windy day is in the data, but not on the page.** It is also 36 and 35. Systems has 32 and 21. At today's place he freezes on seeds 24 and 32. With the near wreck nobody freezes, while Systems says that 12 do. So the danger of that trip looks much smaller here.
+3. **One minute at the pilot and one in the wreck is short for a first visit.** The page names the walking speed as a guess, but not the stay.
+
+**Holds up:** 12 and 25 in one day, 8 and 4 that freeze, 40 and 38 with the night, 9 and 14 on a windy day, 12 and 18 that freeze then, seeds 22 and 23. The page now names the approved two days and asks the Lead.
+
+**For the Lead:** the question on the page is still open: must the trip take two days on every seed? Systems' card can now use the count in note 1.
+
+**Not proved:** anything in the game.
+
+---
+
+## Older check
+
+### Check: LD-TRIP-UP-3, the first trip in one day or two, version of 143bc54fa
 
 **PASS WITH NOTES.** The counts match the data file. But the page argues for more one-day trips, and does not say that the approved trip is a two-day trip.
 
