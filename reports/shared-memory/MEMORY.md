@@ -214,4 +214,4 @@
 - [Fire status + forecast](fire-status-and-forecast.md) — 12-24 DECIDED: fire says in words if it lasts the night, no feed key, recounts on changes, counts tonight's weather; forecast tool idea → brutal blizzards
 - [Cloth reacts to wind](cloth-reacts-to-wind.md) — 12-24: small test ordered (CLOTH-WIND-1 Coder 4 shader, ART-CLOTH-WIND-1 mesh); cloth = how he reads the wind
 - [One balance spreadsheet](one-balance-spreadsheet.md) — 12-24: AFTER the sleeper verdict: regroup + brainstorm, then one formula spreadsheet drives all balance and the game reads it
-- [Sleeper play 1](sleeper-play-1-12-24.md) — 12-24: first play, no verdict yet; remove start wind breaker, gun should be found, black screen fault, night-camp enemy idea, got stuck at night
+- [Sleeper play 1: FUN](sleeper-play-1-12-24.md) — 12-24 VERDICT "it was fun"; remove crash wind breaker, binoculars, first craft = feels-like-0 clothes, raid follows the spotlight, first sleeper = Knocker
