@@ -32,7 +32,7 @@ namespace GE.Survival.Loop
             if (!s) { Debug.LogError("ONE player: no PlayerRigSettings asset; this world builds its own player"); return default; }
             var rig = PlayerRig.Build(on, s, 1000f); if (!rig) return default;
             int old = 0; foreach (var m in FindObjectsByType<ColdMannequin>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { m.gameObject.SetActive(false); old++; } // before its Start: no second body is made
-            var w = on.AddComponent<WorldPlayer>(); w.Rig = rig; w.T = on.GetComponent<TerrainOne>(); I = w;
+            var w = on.AddComponent<WorldPlayer>(); w.Rig = rig; w.T = on.GetComponent<TerrainOne>(); I = w; on.AddComponent<WorldFeet>(); // FOOT-PRINTS-1: his feet press their prints (the old body's did, and it is switched off)
             Debug.Log($"ONE player: the PlayerRig is this world's player ({old} old body switched off)");
             return (rig.Cam, rig.Player);
         }
