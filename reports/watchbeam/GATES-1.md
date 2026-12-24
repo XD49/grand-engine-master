@@ -1,13 +1,14 @@
 # GATES-1: why FreeClimb, One, MixPlay and Loop fail on 14ab78a70
 
 Coder 2, 2026-12-24. Diagnosis only, nobody's code changed. Owners are by folder and commit name (all commits have one git author).
-"Run" = I ran that old commit on this laptop. "Read" = from the code and commit history only.
+"Run" = I ran that old commit on this laptop; its FAIL lines, fog distances and drift times are in GATES-1_lines.txt. "Read" = from the code and commit history only.
 
 ## Not known, or weak
-- Loop: three lines have no commit (stick 4 cm under the snow, soft rim, catch 0 of 3). About 25 minutes a commit to run; not done.
+- Loop: the first commit is not known for the stick 4 cm under the snow, the soft rim, and the catch lines. About 25 minutes a commit to run; not done, Coder 4 has them now.
 - Each old commit was run once. The drift line is a time measurement, so its window can move with the machine.
 - FreeClimb: the two body-step lines (55 and 60 rock, 26.1 and 29.0 cm) were not in the parts I ran. They are in the list at 7da69ec38 (B18) already; first commit not found.
-- Swarm on 14ab78a70 failed one more line than I reported before: check 2 (the rifle: 28 hits, 0 killed), besides check 5. The new code passed check 2 in its one run. One run each, so I cannot say if it comes and goes.
+- Swarm on 14ab78a70 failed one more line than I reported before: check 2 (the rifle: 28 hits, 0 killed), besides check 5. The new code passed check 2 in its one run. It comes and goes: Coder 4 had one pass and one fail on 14ab78a70 (reports/vehicle/veh2/1_ENGINE_HEAT.md on coder4/veh-1). I will run it five times on each code.
+- Swarm check 5 (the wall row) already has a corrected check in 3e588dec8 on survival/one-1, test code only. It is not on this branch, so it still fails here.
 
 ## FreeClimb (Coder 6): real faults, small; 8 lines
 | Line | Since | How |
@@ -35,18 +36,21 @@ Coder 5's own list of the FreeClimb and MixPlay lines after the join: reports/on
 
 ## One (Coder 4's gate): 2 lines
 - **CLEAR midday fog.** A real fault in the look, in Weather/ code. Since 2352dc6b6 (SNOW-LADDER 1, 12-13 17:19): fog 5-41 m there, 80-650 m in the commit before it. Run. Cause (read): Weather/Look/SnowIntensity.cs sets the fog from its own snow ladder and has no exception for a clear sky.
+  - Where (read, not measured): that line works only while no weather sim is live, and nothing in the project ever sets one live. So it works in every scene with a OneRig: One, Loop, Siege, Swarm, Night1, Fire, Cold1, Hold and the Loop test scenes. Survival_Playground has no OneRig in its scene file.
+  - In the world the director plays (Survival_Loop) the day is always the snowfall kind, so a clear midday comes only with the debug key (Alt+8). The one clear time there is dusk, about 3 minutes, meant to be "calm, clear air so the far light is seen". There the ladder asks for 45 m by night at no snow, where the clear weather itself says 80-650 m; the night look then blends in its own fog and takes over when it is full. How much of the fault shows at dusk I have not measured.
 - **Drift window, slowest 1% of frames under 2 ms.** The gate passed narrowly on this laptop at the start and has failed since. Run, one try each: 1.91 ms (913568d07, pass), 2.11 (42363cd1f, 12-11 05:00, fail), 3.57 (1be71ff85, 12-11 09:45), 3.2-3.8 in all five later commits I ran, 3.10-3.37 now. So the large step came in the morning of 12-11, between 42363cd1f and 1be71ff85: the PERF-1 commits are in that window. I did not run each of them. The drift checks its clock only between pieces of work (read), so it can pass its 1.5 ms budget by one piece.
 
-## Loop (Coder 4's gate): 3 old checks, 3 lines open, 1 time limit
+## Loop (Coder 4's gate): 3 old checks, 4 faults open, 1 time limit
 Old checks, the game was changed on purpose (all read):
 - "Hands only", finds 3 matches: 11d519a14 (CAMP-ANYWHERE-1, my code) starts him with 3.
-- Cobbles in the open, 0: 7abc8ed3c (WOOD-PLENTY-1, the director's decision, my asset) set them to none.
+- Cobbles in the open, 0: 7abc8ed3c (WOOD-PLENTY-1) set them to none. The commit says "director 12-17, via the Lead" and lists these numbers under "Lead order"; the asset is mine.
 - Far ridges in fog, 100%: ccbab9943 (FAR-1, the director's decision, Coder 4) closes the fog there.
 
 Open:
 - Twig and stick 4 cm under the snow top (limit 3): passed at 7843e887e by its commit text; first failing commit not found.
 - Soft rim 27 of 31 cm (limit 80%): 22 of 33 at be180724a; commit not found.
-- Catch 0 of 3: called a known weak spot from the start (ecc1fd6ef: 1-2 of 3); when it became 0 is not found.
+- Catch [-110]: F on the tree's end does not take it to drag. A grab fault, apart from the fire: that bearing never got to the test of catching.
+- Catch, the other two bearings: dragged in and let go, not lit in 120 s. Together the gate counts 0 of 3. Called a known weak spot from the start (ecc1fd6ef: 1-2 of 3); when it became 0 is not found.
 - The gate also reaches its own 1500 s limit.
 
 ## What I would do (for the Lead to decide)
