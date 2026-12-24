@@ -120,7 +120,7 @@ namespace GE.Survival.CrashWatch
                 var toEye = r.EyeAt - gr.Spot; toEye.y = 0f; toEye.Normalize();
                 toEye = Quaternion.Euler(0f, (H01(seed, gr.Cx, gr.Cz, gr.K, 5) * 2f - 1f) * 30f, 0f) * toEye; // a long side to the Watcher, plus or minus 30 degrees
                 var away = -toEye; var along = Vector3.Cross(Vector3.up, away); var set = Kinds[gr.Kind]; float mx = 0f, my = 0f; foreach (var m in set) { mx += m.x; my += m.y; } mx /= set.Length; my /= set.Length; // the middle of the whole group on the spot
-                bool clear = true; foreach (var c in Physics.OverlapSphere(gr.Spot + Vector3.up * 1.5f, 8f, ~0, QueryTriggerInteraction.Ignore)) if (!c.name.StartsWith("Chunk")) { clear = false; whyName = c.name; break; }
+                bool clear = true; foreach (var c in Physics.OverlapSphere(gr.Spot + Vector3.up * 1.5f, 8f, ~0, QueryTriggerInteraction.Ignore)) if (!c.name.StartsWith("Chunk") && !(c.name.StartsWith("CoverRock") && !c.transform.IsChildOf(root)) /* SLEEPER-FIX-1: the last lay's rocks, going away this frame, are not "something standing" (a new start laid 5 rocks for 73) */) { clear = false; whyName = c.name; break; }
                 if (!clear) { why[6]++; continue; } // something of the world already stands here (a tree, a find): the rule does not know them
                 foreach (var m in set)
                 {
