@@ -1,5 +1,7 @@
 # Check: WALLS-CW-2, second read
 
+**Update at `43f7f6095`: PASS.** The three text fixes below are on the page, and nothing else changed. The attack with the crash patrol on is still open.
+
 **PASS WITH NOTES.** All six notes are corrected. The new runs show three small points; none of them stops the job.
 
 Checked at `9d8a23518` (coder4/walls-cw-1): the page, the gate change, the six new stills and the five new logs. All numbers in the gate table match the logs. The five runs used a merge with `8ca10b18a`, as the page says. I did not run Unity.
