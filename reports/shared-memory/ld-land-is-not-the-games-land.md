@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-12-24, found by the Level Designer during LD-RAID-GROUND-1: the round 8 km land change (`make_round.py`) lives only in the Level Designer's tools. It is NOT in `ValleyNet.cs` on Coder 3's branch, so the crash world in the game runs the older land. Seed 1: the LD's crash is at (2181, 3711), the game's at (8, -130), 4413 m apart. Six of nine sleeper proof places fail the game's own slope check there.
+12-24, found by the Level Designer during LD-RAID-GROUND-1: the round 8 km land change (`make_round.py`) lives only in the Level Designer's tools. It is NOT in `ValleyNet.cs` on Coder 3's branch, so the crash world in the game runs the older land. (The "4413 m apart" once given for seed 1 was wrong: two different coordinate systems. The game's crash is at (8, -130) from the land's own start, the LD's is at the start itself.) The differences and the coder brief: reports/level/ld-land-gap-1/README.md. Six of nine sleeper proof places fail the game's own slope check there.
 
 Hit by this: every LD position counted on the 8 km land (sleepers.json v3/v3.1, LD-CLIFF-FREE-1 finds, the cliff patch for Art, the small wreck, the pilot).
 
