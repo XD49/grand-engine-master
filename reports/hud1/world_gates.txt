@@ -1,0 +1,49 @@
+The four world gates on e050abeda (Coder 6, 12-24). Base: before the one HUD, one run each.
+
+== LoopTools.GunPlayGate
+LOOPC errors logged: 0
+LOOPC FAIL 1: heard: rifle_shot x0 (the real CC0 clip, unjudged placeholder)
+LOOPC GATE FAILED
+
+== LoopTools.PlayT0
+LOOPC errors logged: 0
+LOOPC FAIL dragged home 6.1 m in 8.5 s (0.72 m/s), F let go 4.4 m from the fire
+LOOPC FAIL F on its far end: taken to push it in
+LOOPC FAIL stones and sticks taken by F: 0 stones, 0 sticks (two axes' worth)
+LOOPC FAIL Tab, a click on BY HAND's AXE line, Tab: the axe on bar place 0 at full (-, no bar drawn when full), sticks 0 -> 0, stones 0 -> 0; still empty hands
+LOOPC GATE FAILED
+
+== LoopTools.Gate
+LOOPC errors logged: 0
+LOOPC FAIL start, short help: no key for a missing tool or match: FOUND C match
+LOOPC FAIL start, full (H) help: no key for a missing tool or match: FOUND C match
+LOOPC FAIL a thin dead tree (15 cm) refuses bare hands: no strike, no stamina
+LOOPC FAIL the first strike lands by the aim path after 1.6 s of holding: the trunk shakes (2), help "burnt tree: 2 / 12"
+LOOPC FAIL made the axe: place 4 (first free bar place 6), sticks 7 -> 6, stones 1 -> 0, kit has axe True
+LOOPC FAIL fire size = reach: the warm radius 40.9 / 41.0 / 41.0 m and the furthest out and back 641 / 641 / 641 m at 5 / 25 / 60 kW
+LOOPC FAIL cut into logs with the axe: 14 cuts in 447 s, 2 logs (1.40m/22cm/27kg 1.40m/20cm/21kg )
+LOOPC FAIL F on a log (27 kg, 22 cm, 1.4 m): NOT taken, inventory 18 -> 18; NoRun False (log in hands False, hands 0, live none)
+LOOPC FAIL the log home by arms: 127 m in 121 s (1.05 m/s), stamina spent 0, lowest 100; it lies 128.1 m from the bench
+LOOPC FAIL by the bench: 1 logs (one carried, 1 laid there by the gate), reeds 8: the sledge line is live
+LOOPC FAIL F on the bench: THE BENCH: next |  | SLEDGE |    big-wood logs by the bench   1 / 4 |    cord (reeds)   8 / 6 |  | fell a big tree with the axe, cut logs, bring them here |  | F closes
+LOOPC FAIL the sledge made beside the bench (-1.0 m off): logs by the bench 1 -> 1, reeds 8 -> 8; the list: nothing more yet
+LOOPC FAIL the fire cold ash: the run is over (grey screen, R starts again)
+LOOPC FAIL R: a new start, the dying fire laid again
+LOOPC FAIL R empties the inventory: 18 -> 18
+LOOPC FAIL after R, short help: no key for a missing tool or match: FOUND C match
+LOOPC FAIL after R, full (H) help: no key for a missing tool or match: FOUND C match
+LOOPC FAIL death drops the inventory where he fell: 3 carried, 2 pieces now within 2.5 m of that spot, inventory 8
+LOOPC FAIL death drops the axe: a bundle where he fell (none), the kit has no axe
+LOOPC FAIL R resets all: inventory 3, kit axe False, bench gone, stones laid again 15, bundles 0
+LOOPC GATE FAILED
+
+== LoopGate (stopped at its 25 min limit, so not finished)
+LOOPA NOT: hands only: kit [], matches 3
+LOOPA NOT: FOG (site): far ridges tinted, not gone (100.0 % at 1.5 km)
+LOOPA NOT: REAL: the twig set down (Q) rests on the snow top (its bottom -3 cm against it)
+LOOPA NOT: SOFT-RIM: no full-depth step at the pit edge: biggest 27 cm of 31 cm
+LOOPA NOT: CATCH [0]: 4 sticks fed first (15.4 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 3.05 m from the mark at the let-go, 3.05 m after (no slide), camp 9.52 kW
+LOOPA NOT: CATCH [110]: 4 sticks fed first (15.4 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 16.12 m from the mark at the let-go, 16.12 m after (no slide), camp 9.68 kW
+LOOPA NOT: CATCH [-110]: F on the tree's end takes it to drag
+LOOPA NOT: CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)
+LOOPA NOT: COBBLE-OPEN: cobbles lie on open ground round the start: 0 within 80 m, nearest 1000000000 m

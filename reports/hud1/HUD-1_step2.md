@@ -1,8 +1,30 @@
 # HUD-1 step 2: the one HUD in every scene, one pack screen (Coder 6, 12-24)
 Base: survival/one-1 beebf173b.
 
+## The top of the screen (UI-TOP-BUILD-1, 12-24, e050abeda)
+Built from UI's sheet 274b2abfa. Checker: PASS WITH NOTES (reports/qa/hud-1/CHECK.md).
+Cons:
+- The frost lies over the HUD. After 25 s of blizzard it covers the warmth bar and the top of the ring. Over or under: open, the Lead's question.
+- Nobody gives these yet: fed, oiled, burning by oil, wanted, locked on, blind. On the stills they are set by hand.
+- Too heavy shows its sign in the world, but the weight does nothing there yet.
+- The words "out of breath" still show, with their sound (LoopFeedback.cs, an older rule). The sign is gone.
+- The cold lowers his highest stamina. The glass hides at that height, so a frozen man who stands still has no glass.
+- Half-clear parts match the sheet exactly for one brightness behind them only: 0.65 by day, 0.2 at night.
+- Shade or gutter behind the wanted line: open, one switch (HudTopLook.asset, `behind`).
+- Every still says on it what is set by hand. HudGate.Stills makes them bare: run tools/hud/label_stills.py after it.
+
+Gates: Hud (with the top), Pack, Food, Cost, Stills passed. The climbing glass on a wall at 60 and 15 stamina (FreeClimbGate linescreen) passed. Count: the same 10 red as below.
+
+World gates run again on this code (world_gates.txt). Nothing is red that was not red in step 2:
+| Gate | Result |
+|---|---|
+| LoopTools.GunPlayGate | 1 red, the same on the base |
+| LoopTools.PlayT0 | 4 red, the same on the base |
+| LoopTools.Gate | 20 red, 19 the same on the base. Open: the first strike on a burnt tree counts 2 for 1. It did so in both runs with the one HUD, not in the one run of the base. Cause not found |
+| LoopGate | not finished: stopped at 25 min, as every time. 9 red so far, 8 the same on the base. The other: the twig at -3 cm, on the check's limit, where the base passes. The check of slow frames was not reached |
+
 ## Gaps
-- Off the screen now: "feels like", the wind and the clock. F3 brings the old rows. UI-TOP-3 gives them a place.
+- The clock is off the screen. F3 brings the old rows. "Feels like" and the wind are back since the top was built (below).
 - Key hints, the gun's effect and key lines and the test lines show only with H.
 - Weight is shown in the world, but being too heavy does nothing there. Only the playground has that rule.
 - Item places show names, not pictures.
