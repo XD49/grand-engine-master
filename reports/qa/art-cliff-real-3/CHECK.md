@@ -1,3 +1,22 @@
+# Check: ART-CLIFF-REAL-3, the seven repairs
+
+**PASS.** All seven points from the last check are on the page or on the sheet.
+
+Checked at `61d2dbc66`: the page, the sheet and the change in `sheet_band.py`. Newest park note: add 169.
+
+- The hand-typed path starts, the layout that holds for one seed only, the 41 to 42 degree feet, the 3.7 m of fill and the way path 1 passes finds 1 and 2 are all said.
+- The old climbs for all five places are the same as in the table of ART-CLIFF-REAL-2.
+- The page's first line and the line over the whole sheet say that this is Blender, and land not in the game yet.
+- The other numbers on the page are unchanged, and I ran them again last time.
+
+**For the Lead, still open:**
+- Are paths a rule of the world, or only part of this drawing? This one is the director's. The page's question 2 asks only if two are enough and if they may be easy.
+- May the rule put a ledge-rich rock at each find?
+
+**Not proved:** Unity, the speed, climbing or walking in the game, other land. I ran no script again this time.
+
+## Older check
+
 # Check: ART-CLIFF-REAL-3, big and small rocks, and two paths
 
 **PASS WITH NOTES.** Every number I ran again came out the same. Three things about the paths are missing from the page, and the director should know them before he answers.

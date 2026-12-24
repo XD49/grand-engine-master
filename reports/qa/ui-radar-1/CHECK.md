@@ -1,3 +1,28 @@
+# Check: UI-RADAR-1 v2, three looks for the radar
+
+**PASS WITH NOTES.** Six of the seven old notes are answered, and the seventh, the blue, waits for the Lead. Three small notes are left.
+
+Checked at `6b02baa54`: the page, the sheet, the new stills, the script, and 16 moments of the remade clip (shared notes folder, 00:18). Newest park note: add 169.
+
+1. **Thirty machines do not melt into a few blobs.** The picture on the sheet shows about 18 separate marks, and about 11 of them are single machines. The page's weak point, "machines far apart can still be counted", is right. The sheet's words under the picture, "he sees big groups", say less than the picture shows. The rule of 23 December is that the map never shows "machine counts", so the director should see this said at that picture.
+2. **The page says the number jumps to 35. The clip and the strip show 36.** The script gives 35.5 m.
+3. **The large look 1 stills and the 0.9 s picture show a lit dot at its old place.** They are taken at 0.9 s, and the dot jumps at 0.95 s. So the dot is white, as if just passed, beside the old 53 m. A moment a little later would show the rule right.
+
+**Holds up:**
+- In the script the nearest number changes only when the arm passes: 53 m, then 44 at 0.95 s, then 36 at 4.9 s. The clip shows the same.
+- North, his home and the height lines are drawn. The paths and the wreck are named as missing.
+- The large pictures say "a LATE radar". The nearly broken one is named as the start.
+- That looks 2 and 3 follow machines live is said on the page and the sheet.
+- Question 2 asks only what is still open.
+- The scan says "sleepers and loot", and that only the sleeper is drawn.
+
+**For the Lead:**
+- **Which changes colour, the sleeper or rare drops?** Both are blue.
+
+**Not proved:** the contrast numbers (not run again), a blizzard, and anything in the game.
+
+## Older check
+
 # Check: UI-RADAR-1, three looks for the radar
 
 **PASS WITH NOTES.** It is an honest look study, and its breaks with the "no minimap" rule are named first. Notes 1 to 3 must be on the page and sheet before the director chooses, because they change what look 1 is.
