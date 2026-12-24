@@ -8,8 +8,10 @@ def chill(air, v):
     k = v * 3.6
     if k < 4.8 or air > 10: return air
     p = k ** .16; return 13.12 + .6215 * air - 11.37 * p + .3965 * air * p
-AIR = -4.0                                   # a calm flat day feels -4 with no clothes (first-heater-unlock-idea)
-def ride(v, gear): f = chill(AIR, v) + gear; d = max(0, -f * K); t = 55 / d if d else 9e9; return f, d, t, t * v
+AIR = -6.0                                   # the day in the game since 19 Dec (cold_rules.py)
+LIMIT = {3: 0, 6: 2, 9: 4}                   # approved 24 Dec: made clothes (+6) keep out wind up to 2 m/s, the suit (+9, a proposal) up to 4; the bite is whole 1 m/s later
+def bite(v, gear): L = LIMIT.get(gear, 2); return 1. if L == 0 else min(1., max(0., v - L))
+def ride(v, gear, heat=0): f = AIR + (chill(AIR, v) - AIR) * bite(v, gear) + gear + heat; d = max(0, -f * K); t = 55 / d if d else 9e9; return f, d, t, t * v
 G, TRACK, SNOWMU, GRIP = 9.81, .12, .30, .50   # proposals: track drag on packed snow, extra per m of loose snow, grip of the track
 def sled(kw, kg, tow=0, loose=.1, cap=10, grip=GRIP, up=0):
     a = math.radians(up); mu = TRACK + SNOWMU * loose; tm = .06 + SNOWMU * loose
@@ -22,8 +24,11 @@ def steep(kw, kg, tow=0, loose=.1, grip=GRIP):
     return a
 if __name__ == "__main__":
     for r in (2200, 4000): print("one way", r, "m: walk %.1f min = %.1f game days," % (r / WALK / 60, r / WALK / DAY_S), "at 8 m/s %.1f min, at 4 m/s %.1f min" % (r / 8 / 60, r / 4 / 60))
-    for v in (0, 4, 8, 12):
-        for g in (3, 6): print("ride %2d m/s clothes +%d: feels %.1f, loses %.2f/s, shiver after %.0f s, %.0f m" % ((v, g) + ride(v, g)))
+    for v in (0, 2, 4, 5.6, 8, 10):
+        for g in (3, 6, 9): print("ride %4.1f m/s clothes +%d: feels %.1f, loses %.2f/s, shiver after %.0f s, %.0f m" % ((v, g) + ride(v, g)))
+    for g, h in ((6, 0), (9, 0), (6, 6)):     # the 2.2 km road at 5.6 m/s, no stop: warmth empty, then health falls 1.5 x as fast (cold_rules.py)
+        d = ride(5.6, g, h)[1]; T = 2200 / 5.6; e = 100 / d if d else 9e9; hp = 100 - max(0, T - e) * d * 1.5
+        print("2.2 km at 5.6 m/s, clothes +%d, heater +%d: warmth empty after %.0f m, %s" % (g, h, min(9e9, e) * 5.6, "dead after %.0f m" % ((e + 100 / d / 1.5) * 5.6) if hp <= 0 else "arrives with %.0f warmth, %.0f health" % (max(0, 100 - T * d), min(100, hp))))
     R, KW, SLED = 90, 4, 180                 # rider kg, engine kW, bare sled kg
     A, B = SLED + R + 20 + 50 + 5, SLED + R + 30 + 15 + 20   # raider: mount, plating, light. hauler: heater, rack, winch
     for nm, m in (("bare", SLED + R), ("Raider", A), ("Hauler empty", B), ("Hauler 4 logs", B + 140)):

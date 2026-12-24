@@ -11,6 +11,7 @@ Picture: `SYS-VEHICLE-1_sheet.png`. Sums: `sys_vehicle1_sim.py`. Code facts are 
 - **A ride can delete the walk.** If it comes early, he drives past everything we placed. So it comes after the second base, on ground he has already walked.
 - **Weapon mods can make him "broken". Vehicle modules must not.** Too much damage is fun. Too much speed skips the cold, the machines and the map.
 - **The base systems cannot carry this yet.** Today's sledge holds only logs, there can be only one, and I found no storage box in the code. Section 7 has the list.
+- **Without a heater the open sled does not manage the road it is made for.** The road between two bases is about 2.2 km. In made clothes, without a stop, he freezes to death after about 1.3 km. So the heater is close to a must, and the choice between Raider and Hauler is weaker than it looks. See section 2.
 - **It is a lot of feel work.** Each frame needs driving, sound, tracks in snow, a camera and co-op seats. That is why the ladder has four steps, not eight.
 - **Driving in this snow has never been tried.** A grey test vehicle was ordered on 12-16 and then parked. I found none in the code.
 
@@ -26,7 +27,7 @@ Picture: `SYS-VEHICLE-1_sheet.png`. Sums: `sys_vehicle1_sim.py`. Code facts are 
 
 **What they must not remove**
 
-1. **The cold.** Riding makes its own wind. On a calm day that feels -4° standing still, 8 m/s feels like -11.5°. (Old number: the day is -6 since 19 Dec, so riding is colder than this page says. Not counted again yet.) In made clothes he walks that day for free, but on an open sled he shivers after about 700 m.
+1. **The cold.** Riding makes its own wind. The day is -6°. At 8 m/s it feels like -14°, before clothes. In made clothes he walks that day for free. On an open sled at 5.6 m/s, its speed in loose snow, he shivers after about 430 m and freezes to death after about 1.3 km if he does not stop. In the flight suit (+9, a proposal) he shivers after about 770 m, and ends the 2.2 km alive but badly hurt. (Counted again on 24 Dec from -6°, with clothes that keep out light wind. The page said 700 m before.)
 2. **The climb.** Sleds and crawlers stop at the foot of steep ground. A monorail goes up, but only where he has climbed first to build it.
 3. **Walking exploration.** Finds lie off the drivable ground: in forest, gullies and high places. The vehicle is the camp he walks out from.
 
@@ -224,7 +225,7 @@ Both are the same Rare motor sled with 3 free slots, in made clothes, on coal, i
 |---|---|---|
 | Modules | Gun mount, plating, light | Heater, cargo rack, winch |
 | Speed | 5.6 m/s | 5.8 empty, 4.1 with 4 logs |
-| Cold on a calm day | Shivers after about 690 m | Never |
+| Cold on a calm day | Shivers after about 430 m | Never with 4 logs. Empty, after about 3 km |
 | Machines notice it from | 40 m | 60 m |
 | Health | 300 | 200 |
 | How it plays | Short, fast strikes. He must stop to warm up. | Slow and warm. He can go far, but he draws machines and cannot shoot back while driving. |
@@ -408,7 +409,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 - The fuel steps (logs 1, coal 2, oil 3 times the distance) are picked so each step is easy to feel and to count. The 70% pull on logs is picked so the swarm catches him uphill.
 - The speeds and slopes come out of one simple sum, so that load, snow and fuel all pull the same way. The sum is a tool, not a reason. If a number is not fun on the grey sled, change the number.
 - What must hold is the play: he outruns the swarm on the flat, not uphill on logs, and the mountain is climbed on foot first.
-- The -4° day is the director's first-clothes number, with no wind added.
+- The -6° day is the game's own (19 Dec), with no day wind added to the wind of riding. Low ground: higher up it is colder.
 - Turret numbers (a quarter of the speed, 14 m, 3 magazines) are starting values. How many turrets make a siege boring is not tested; the siege simulator could show it.
 - The 40 m, 60 m, start times and health are guesses to try.
 

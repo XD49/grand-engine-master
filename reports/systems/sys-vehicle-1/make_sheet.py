@@ -14,7 +14,7 @@ T(40,26,"Vehicles",52,INK,True)
 y=P(40,96,"A proposal. Built like the guns: a frame with slots. All numbers can change.",29,1000,DIM)+14
 R(30,y,1050,y+196,TILE); T(56,y+12,"The limits first",32,RED,True)
 yy=P(56,y+58,"Sleds and crawlers stop at 16-25°. He climbs to 60°.",28,960)
-P(56,yy+6,"It comes late enough that he walked the road first. No module adds speed.",28,960); y+=222
+P(56,yy+6,"It comes late enough that he walked the road first. No module adds speed. Without a heater the open sled freezes him on the 2.2 km road.",28,960); y+=222
 T(40,y,"Four steps",38,WARM,True); y+=50
 y=P(40,y,"Each one brings home the heavy part for the next.",28,1000,DIM)+10
 for fn,n,part,job,a in ((sledge,"1. Sledge","Built today: 4 logs, 6 reeds","Brings logs home. He pulls it.",("4 logs","his walk","no fuel")),
@@ -62,8 +62,8 @@ def build(x,nm,mods,rows,say):
     for i,m in enumerate(mods): R(x+20+i*156,y+180,x+168+i*156,y+246,BG,10); w=d.textlength(m,font=f(24,True))/S; T(x+94+i*156-w/2,y+197,m,24,WARM,True)
     for i,(k,v,c) in enumerate(rows): T(x+24,y+266+i*44,k,26,DIM); T(x+222,y+264+i*44,v,28,c,True)
     P(x+24,y+494,say,27,460)
-build(30,"Raider",("Gun mount","Plating","Light"),(("Speed","5.6 m/s",INK),("Cold","shivers at 690 m",RED),("Machines notice","from 40 m",INK),("Health","300",INK),("Fuel use","normal",INK)),"Short, fast strikes. He must stop to warm up.")
-build(550,"Hauler",("Heater","Cargo rack","Winch"),(("Speed","4.1 m/s, loaded",INK),("Cold","never shivers",WARM),("Machines notice","from 60 m",RED),("Health","200",INK),("Fuel use","more",INK)),"Goes far and warm. Draws machines, cannot shoot back.")
+build(30,"Raider",("Gun mount","Plating","Light"),(("Speed","5.6 m/s",INK),("Cold","shivers at 430 m",RED),("Machines notice","from 40 m",INK),("Health","300",INK),("Fuel use","normal",INK)),"Short, fast strikes. He must stop to warm up.")
+build(550,"Hauler",("Heater","Cargo rack","Winch"),(("Speed","4.1 m/s, loaded",INK),("Cold","loaded: no shiver",WARM),("Machines notice","from 60 m",RED),("Health","200",INK),("Fuel use","more",INK)),"Goes far and warm. Draws machines, cannot shoot back.")
 y+=602
 y=P(40,y,"Calm day, made clothes, on coal, 0.3 m of loose snow.",25,1000,DIM)+24
 T(40,y,"The same rules as the guns?",38,WARM,True); y+=58
@@ -95,7 +95,7 @@ def bars(title,note,rows,full):
     for nm,v,lab,c in rows:
         T(40,y,nm,27); R(400,y+5,400+max(5,420*v/full),y+33,c,4); T(412+max(5,420*v/full),y,lab,27,INK,True); y+=42
     y+=24
-bars("The ride is colder than the walk","Moving makes its own wind. How a calm day feels, before clothes.",(("Standing",4,"-4°",GREY),("Riding at 4 m/s",9.2,"-9°",COLD),("Riding at 8 m/s",11.5,"-11.5°",COLD)),13)
+bars("The ride is colder than the walk","Moving makes its own wind. How a calm day feels, before clothes.",(("Standing",6,"-6°",GREY),("Riding at 4 m/s",11.7,"-12°",COLD),("Riding at 8 m/s",14.1,"-14°",COLD)),16)
 bars("2.2 km, one way","",(("On foot",22,"22 min",GREY),("Sled on logs",9.3,"about 9.5 min",GREY),("Sled on coal",6.6,"about 6.5 min",WARM)),25)
 T(40,y,"Where it stops",34,INK,True); y+=60
 x0,y0=60,y+300
