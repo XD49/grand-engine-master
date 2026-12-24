@@ -1,3 +1,23 @@
+# Check: SYS-SHEET-2, the repeated rows (page SYS-SHEET-1, version 3)
+
+**PASS WITH NOTES.** The director's order is done in the file: one row for each number on the tabs he opens. Three small lines are left.
+
+Checked at `bf4601fe3`: the page, the picture, `sheet_v1.xlsx` cell by cell, `numbers.csv`, the test list, and the drift check run by me. The order: "Seem like we have many repeat row of same variable" (radar-and-charger-answers-12-25). Newest park note: add 175.
+
+1. **The card says "No number was changed". One result was changed:** the log behind walls, from 46.4 to 56.8 minutes. The page and the picture say it right ("No number **of the game** was changed"). The card should say the same.
+2. **The drift check still points to the wrong tab.** In `data.py` the rule "Which health and bites a patrol uses" names the tab Enemies. Those rows are in Patrol now. If that rule changes, the warning sends Systems to the wrong place.
+3. **56.8 minutes is for perfect walls. The crash hull is a little less.** The hull night runs measured a flame shelter of 0.97, not 1 (`reports/sleeper1/night/night_nobank_alone.txt` on `survival/sleeper-1`). By the same formula a log there flames for about 54 minutes. The row says "full walls", so it is not wrong, but nobody should compare it with a run in the hull.
+
+**The log in the wind is right by the code.** `WoodFire.cs:301` takes the whole wind away at shelter 1, and line 318 lets wind feed the fire by up to 0.6. I counted it again: 56.8 behind full walls, 15.7 in the open in a big fire.
+
+**Holds up:** in the nine tabs he works in, no number name and no row text stands twice. Four grey tabs at the end hold the copies. In `numbers.csv` only that one line changed, and `homes.csv` did not change. The drift check finds 0 differences at `70c76666c`, and also at the newest play branch (`eb6c80a9f`) and the HUD branch (`fad7346c7`).
+
+**For the Lead:** the question on the card, one health for patrol and raid or two, is a real choice for the director. If the answer is one number, a coder must join them in the game.
+
+**Not proved:** I cannot open the Google Sheet. That it matches the spare copy is Systems' own test. `test.py` was not run by me. The game has not confirmed the log time.
+
+## Older check
+
 # Check: SYS-SHEET-1 version 2, the balance sheet
 
 **PASS.** All seven notes are repaired. A coder can build the loader from this format when the Lead says so.

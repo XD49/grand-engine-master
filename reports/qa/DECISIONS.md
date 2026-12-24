@@ -9,7 +9,13 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
-| Every cliff band keeps at least one path a barefoot player can walk: a rule of the world. The Lead's ruling, not the director's. He is asked on card art-cliff-real-3 if the paths may be this easy. | park-12-12-early (add 172), ART-CLIFF-REAL-3 |
+| Sound: the raid sounds go back whole. "I want the sound to sound cinematic. Imagine Dune. Something big." That this holds for all sound is the Lead's reading. The Watcher's Family A stays approved. | sound-cinematic-big, park-12-12-early (add 175) |
+| The drop card (UI-DROP-MAP-2) is approved in full: light in frost, thermal map, teal, pick-up list. | park-12-12-early (add 175) |
+| The radar stays pixelated and glitchy at every level. Upgrades give range and more data, never a higher resolution. A full-screen map he can walk under, and a small radar in the toolbar. Left or right is open. | radar-and-charger-answers-12-25, park-12-12-early (add 174) |
+| The charger's core goes to the back, so he must dodge first and then shoot. He plays it before the design goes on. Art holds the charger. | radar-and-charger-answers-12-25, park-12-12-early (add 174) |
+| The first clothes cost the coat and 3 cloth, as built. | radar-and-charger-answers-12-25, park-12-12-early (add 174) |
+| The balance sheet: one row for each number on the tabs he opens. The doubles go to their own tab. | radar-and-charger-answers-12-25, park-12-12-early (add 174) |
+| Every cliff band keeps at least one path a barefoot player can walk: a rule of the world. Approved by the director on card art-cliff-real-3. | radar-and-charger-answers-12-25, park-12-12-early (add 174) |
 | A rock with many ledges at every find is a try. The Lead's ruling; the director has not seen it. | park-12-12-early (add 172), ART-CLIFF-REAL-3 |
 | The first gun is the rifle, found at the crash site: "we can have first gun as rifle right away in the crash site so it is fun because we can start with more overwhelming enemy more than pistol". It lies in the hull to pick up, not in his hands. No pistol is built. The first raid is sized for a rifle. Replaces the pistol of 24 Dec. | first-gun-rifle-and-restart, park-12-12-early (add 171) |
 | Death in the sleeper world: back at the wake-up spot, same world, everything fresh, nothing carried. Alt+R does the same. | first-gun-rifle-and-restart, park-12-12-early (add 171) |
@@ -154,7 +160,7 @@ I read the newest files in full. For older files I read the description and the 
 | Over 500 he is slow: no run, jump or dodge. Stamina does not come back. Top 600. Climbing costs double stamina. | inventory-direction-12-16, park-12-12-early (359), commit e96fb0f0c |
 | 64 px per metre for buildings and large areas, 128 for small props, at every stage. Replaces the 1 Dec line. | art-density-and-stages |
 | Machines climb walls up to 1.5 m. Left loose for now. | enemy-must-be-aggressive |
-| The M map sweeps like an old, worn, low-res radar. Glitches get fewer with upgrades. | park-12-12-early (359), ui-ammo-and-stamina-picks |
+| The M map sweeps like an old, worn, low-res radar. Glitches get fewer with upgrades. (25 Dec: the look stays pixelated at every level. Upgrades give range and more data.) | park-12-12-early (359), ui-ammo-and-stamina-picks |
 | Game day = 30 minutes, 20 + 10 (the Lead's ruling). | park-12-12-early (359) |
 | Only the environment is realistic: cold, fire, snow, wind, weather, terrain. It must stay dependable. The player, weapons, buildings and vehicles are judged by fun and readability. | realistic-world-free-player |
 | Walls are 64 px per metre (128 px for 2 m), fitted to the 1 m grid: wood, stone and steel. | art-density-and-stages |
@@ -167,7 +173,7 @@ I read the newest files in full. For older files I read the description and the 
 | Always create demand. An early material works but falls short on purpose. Wood in a turret is not enough; coal is the answer. | game-concept-12-23 |
 | Carry limit about 500, on Valheim's weight scale (Valheim: 300). It need not be realistic. | inventory-direction-12-16 |
 | HUD look: the full cold tube (B) is superseded. | ui-ammo-and-stamina-picks |
-| No minimap. The full map opens on M only, and it is the CRT radar. | ui-ammo-and-stamina-picks |
+| No minimap. The full map opens on M only, and it is the CRT radar. (Changed on 25 Dec: a small radar in the toolbar, and a full-screen map he can walk under.) | ui-ammo-and-stamina-picks |
 | Pack = places, stacks and a weight limit, like Valheim but generous. Everyday items never feel tight. Only bulk (logs, stone, metal, heavy base parts) hits the limit. | inventory-direction-12-16 |
 | The first engine vehicle comes after the second base. | game-concept-12-23 |
 | Engines can burn logs, but coal or better is the proper fuel. | game-concept-12-23 |
