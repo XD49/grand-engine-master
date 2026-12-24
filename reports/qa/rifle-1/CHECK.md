@@ -1,3 +1,14 @@
+# Check: RIFLE-1, corrected page
+
+**PASS, closed.** Checked at `7e739e605` on `survival/watch-beam-1`. I ran no Unity.
+
+- My notes are in: the fix is dropped, and the two wrong numbers are corrected.
+- Line F matches `f_lines.txt`: 18 logs, 14 passed and 4 failed. The failed ones have 6, 1, 8 and 5 crashes into bare ground, all in round 3 and all under 1 m. No passed one has any.
+- Both lines are mended on `survival/sleeper-1` by `37a1c3e91`.
+- Not proved: no new F run. The page says so.
+
+## Older check
+
 # Check: RIFLE-1, why the swarm gate's rifle line flips
 
 **PASS WITH NOTES for the cause. The proposed fix is not needed: the play branch already has one.**
