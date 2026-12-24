@@ -56,7 +56,7 @@ One line each: `reports/sleeper1/walk_runs.txt`. Full facts: `reports/sleeper1/w
 | `..._night_start.txt` | 20:00, no coat: froze 189 m out |
 | `..._day_no_coat.txt` | 08:00, no coat: froze 97 m short |
 | `..._coat_off_the_line.txt` | coat; the bot wandered 44 m east up a hill: froze (bot fault, fixed) |
-| `..._coat_on_the_line.txt` | coat, kept to the line, before the water rule: reached the sleeper dry by luck of the line |
+| `..._coat_on_the_line.txt` | coat, kept to the line, before the water rule: froze 106 m short of the sleeper (255 m from the crash) |
 | `..._through_the_river.txt` | coat, straight line: 1.9 m of open water, wet, froze |
 | `..._first_whole_loop.txt` | 08:00: core taken, torn down at the sleeper, 40 alive |
 | `..._no_magazine.txt` | 08:00, 88 rounds: torn down at thaw 0.79 |
