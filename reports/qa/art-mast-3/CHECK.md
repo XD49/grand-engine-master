@@ -13,7 +13,7 @@ Checked at `36f54fad9`: the page, all four pictures and the three FBX files. I d
 
    - So the commit text "a far twin that holds from every side" is wrong at 210 m.
    - It holds from these three at 260, 320 and 400 m.
-2. **The single cloth's far file is over the limit from 11 of 16 directions,** not from one side. The worst is 4.7. The four that Art drew are right.
+2. **The single cloth's far file is over the limit from 10 of 16 directions,** not from one side. Four of those are only just over (3.0 to 3.1). The worst is 4.7. The four that Art drew are right.
 3. **The wound sheet is 15% stronger than the single cloth from its end, not "a third".** The page's own table gives 276 against 239 at 300 m, and 150 against 131 at 400 m.
 4. **The tent look is not only at 45 degrees.** At 22.5 and 247.5 the outline also has a wing on both sides.
 
