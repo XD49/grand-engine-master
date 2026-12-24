@@ -151,6 +151,7 @@ I read the newest files in full. For older files I read the description and the 
 | The first sieges send one breaker. | balance-tiers-coop-decisions |
 | Building is one grid-block system. Fences are the Minecraft wall shape, in wood. | build-grid-block-idea |
 | Enemies drop components, wrecks give metal. Each enemy type drops exactly one named part (confirmed by the Lead, 23 Dec). | scrap-and-raw-materials-talk |
+| The flat day feels -6 without clothes, and made clothes give +6. Set by the director on 19 Dec, replaces -4 / +4. In the code all air is shifted by -6.5, so the night is -10.5 to -20.5. | loop-play-verdict-12-19 |
 | No cold by day on low ground (once clothed). Cold by height, night and storm. | free-day-hard-night, frozen-soldiers-first-clothes |
 | Weight and snow rejected as the siege fight. The fight is shooting, swarm and reload. | thaw-siege-design |
 | First clothes come from frozen soldiers. | frozen-soldiers-first-clothes |

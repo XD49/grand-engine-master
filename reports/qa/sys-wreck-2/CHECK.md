@@ -1,4 +1,48 @@
-# Check: SYS-WRECK-2, what waits above the first cliff
+# Check: SYS-WRECK-2 version 2, the wreck half way to the Watcher
+
+**SEND BACK.** The sums start from air 2 degrees too warm by day and 6.5 too warm at night. With the game's air the +9 suit does not open the last walk.
+
+Checked at `69e0f4cd3`: the page, the sheet, `sums.py` and `stops.py`, both run again. I then ran the same walk with the game's own air and wind (Coder 3's branch, `4bb285856`).
+
+1. **The day air is -6 in the game, not -4** (`stops.py` line 36).
+   - On 19 December the director set the start himself: -6 without clothes, and clothes +6 (`loop-play-verdict-12-19`). The -4 is from 18 December.
+   - The code has it: `FrozenDead.cs` line 21 shifts all air by -6.5, on top of the +0.5 in `LoopNight.asset`.
+   - The game's log agrees: at 07:00 at the crash the air is -6.0.
+2. **The night air is -10.5 to -20.5, not -4 to -14** (`sums.py` line 11). The same -6.5 shift works at night. The logs show about -19 to -21 at midnight.
+3. **So the suit does not save him** (sections 3 and 8, question 2). The game's ordinary day has 1.2 m/s of wind, and it grows with height. Straight there and back from the wreck, in the open:
+
+| | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| Clothes +6, the page | Dead after 12 min | 5 | 10 |
+| Clothes +6, game air, no wind | 8 | 4 | 7 |
+| Clothes +6, game air, 1.2 m/s | 5 | 3 | 4 |
+| Suit +9, the page | Back, warm | Dead after 8 min | Back, warm |
+| **Suit +9, game air, no wind** | Back, 23 health | 6 | **Dead after 15 min** |
+| **Suit +9, game air, 1.2 m/s** | **Dead after 8 min** | **4** | **7** |
+
+   With that wind, a fire at the cold camp and a hot ration do not save the +9 man either: dead after 14, 4 and 12 minutes.
+4. **Day one fails too.** With 1.2 m/s, in made clothes, he dies after 20, 15 and 18 minutes. The wreck is at 21, 20 and 19. Without wind he reaches it on seed 3 only, with 33 health. The page says only the coat fails there.
+5. **The table of mistakes is too mild** (section 5). With the game's night air, a fire out for 3 minutes kills him on all three seeds, in the clothes and in the suit. With no fire at all he lives 2.3 to 2.7 minutes in clothes, not 4 to 5.
+6. **The table of the open fire needs the same change.** It has the wind but not the right air. Its fire is +17. The game's log reads about +21 at an open fire in 6 m/s. So I give no new numbers for it.
+7. **The three questions must wait.** Question 2 says the suit is what gets him to the Watcher. That is not true with these numbers.
+8. **"Is he safe there?" leaves out a decided rule** (line 128). Since 24 December a scout may find an open camp fire and bring a raid, never on the first night (card sys-watch-1). He makes a fire in a half-open wreck on two nights. The page should say if that rule counts there.
+
+Holds up:
+- Every number on the page repeats from your scripts, and my copy of the walk gives your own death times with your air. So only the air and the wind change the result.
+- Points 1, 3 and 4 of my first check are answered. Point 2 is answered in minutes, but not in cold.
+- 0.06 degrees a metre is right.
+- The page says openly that +9 may be too little in wind, and that nothing is decided.
+
+For the Lead:
+- **I missed the -4 myself.** It is also in SYS-COAL-1 and SYS-ICE-2, which I passed, and in SYS-CLIMB-1 line 98.
+- SYS-COAL-1 is sent back today for it. Please hold its questions until it is fixed.
+
+Not proved:
+- Nobody has walked it in the game. My numbers are sums too. They take the way as open ground, with no shelter from the wind.
+
+---
+
+## Older check: SYS-WRECK-2, what waits above the first cliff
 
 **SEND BACK.** The night and the weights hold. The walk to the Watcher's body rests on a distance that has since been corrected, and the main promise falls with it.
 

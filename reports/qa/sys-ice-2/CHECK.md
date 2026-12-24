@@ -1,4 +1,29 @@
-# Check: SYS-ICE-2, the frozen lakes on the way
+# Check: SYS-ICE-2 again, the notes and the air
+
+**PASS WITH NOTES.** My notes are in. One table needs new numbers, because it starts from air that is too warm. I missed that the first time.
+
+Checked at `69e0f4cd3`.
+
+1. **The air is -6 by day and -10.5 to -20.5 at night in the game,** not -4 and -4 to -14 (`sums.py`, `wet`; page line 96). The director set it on 19 December (`loop-play-verdict-12-19`). Section 3, in made clothes, dead after:
+
+| | The page | With the game's air |
+|---|---|---|
+| Day, 0.3 m | Never | Never |
+| Day, 1 m | 3.2 min | 2.5 min |
+| Day, 1.2 m | 2.3 min | 2.0 min |
+| Midnight, 0.3 m | 2.9 min | 1.6 min |
+| Midnight, 1 m | 1.4 min | 1.1 min |
+| Midnight, 1.2 m | 1.3 min | 1.0 min |
+
+2. **In the coat, a wet leg by day kills him** after 7.2 minutes (line 54). The page says 61 health left after 15.
+
+Holds up:
+- The result does not change: by day the near shore, 1.5 minutes away, is still in reach. At night it is not.
+- The coat's first row, seed 3's 14 m of open water and the sheet are corrected as I asked.
+
+---
+
+## Older check: SYS-ICE-2, the frozen lakes on the way
 
 **PASS WITH NOTES.** All the numbers I ran again repeat, and the correction of SYS-ENV-1 is honest.
 

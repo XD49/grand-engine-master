@@ -1,4 +1,33 @@
-# Check: SYS-COAL-1 version 2, coal at home
+# Check: SYS-COAL-1 again, the night air
+
+**SEND BACK, for one table.** The night in the sums is 6.5 degrees warmer than in the game. I missed this when I passed the page.
+
+Checked: `sums.py` run as it is, and again with only the air changed.
+
+1. **The night air is -10.5 to -20.5 in the game, not -4 to -14** (`sums.py` line 11, page line 100).
+   - The director set the start to -6 on 19 December (`loop-play-verdict-12-19`). The code shifts day and night by -6.5 (`FrozenDead.cs` line 21).
+   - The logs show about -19 to -21 at midnight.
+2. **So one mistake costs much more than section 4 says.** Made clothes, closed hut, 7-minute logs:
+
+| | The page, wood / coal | With the game's air, wood / coal |
+|---|---|---|
+| Fed at dusk and once more | Warm / warm | Warm / warm |
+| Second feeding 1 min late | Warmth 78 / 89 | Warmth 40 / 51 |
+| **Second feeding missed** | 31 health lost / none lost | **Dead at 9.2 / dead at 9.8 min** |
+| **No wood at all** | Dead at 6.3 / alive, 44 health | **Dead at 3.2 / dead at 4.7 min** |
+
+3. **The line on the coldest hour changes:** +2.5 at a good fire, -10.5 at a coal bed, -14.5 with no fire. The page says +9, -4 and -8.
+4. **"He has a bad night, but he keeps his fire" is then not true** for a missed feeding. With coal he dies too.
+
+Holds up:
+- The burning times, the feedings and the wood counts do not use the air. They stand.
+
+Not proved:
+- The page's +17 for a good fire. The game's log reads about +27 to +33 for a fed fire in the hull, 1.3 m away. A warmer fire helps while it burns, not when it is out.
+
+---
+
+## Older check: SYS-COAL-1 version 2, coal at home
 
 **PASS WITH NOTES.** All seven notes are answered. Two facts should reach the director before he answers question 1.
 

@@ -1,4 +1,16 @@
-# Check: SYS-PRICE-1, the bench's first prices
+# Check: SYS-PRICE-1 again, the notes
+
+**PASS.** The three notes are in.
+
+Checked at `69e0f4cd3`: the changed lines of the page.
+
+- Cloth on the first evening is 2 for the careful player and 1 for the greedy one.
+- The reeds and the powder are marked as your own plan, not measured.
+- The pickaxe recipe waits for the director's yes.
+
+---
+
+## Older check: SYS-PRICE-1, the bench's first prices
 
 **PASS WITH NOTES.** The prices and what is in the game are right. One amount in the first-day table is wrong for the careful player.
 
