@@ -120,7 +120,7 @@ Demos 1 to 3 from 4 to 14 s. Demo 4 at the whole wind, with his steps.
 | 1, normal day | -38.6 dB | 0.34 |
 | 2, windy day | -29.1 dB | 0.35 |
 | 3, bad day | -22.1 dB | 0.46 |
-| 4, the whole wind | -17.2 dB | 0.76 |
+| 4, the whole wind | -17.2 dB | 0.68 |
 
 The four demos keep their distance to each other. Set the volume once, on the end of demo 4.
 
