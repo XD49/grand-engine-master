@@ -1,3 +1,20 @@
+# Check: FIRE-STATUS gate, the test text switched on
+
+**PASS WITH NOTES for the gate change. FIRE-STATUS-1 itself stays SEND BACK.**
+
+Checked at `22bfb210d` on `survival/fire-status-gate-1`: the change, the gate's lines and the three stills. I ran no Unity.
+
+1. **The stills still do not show the words.** `firestatus_1_wood_at_dusk.png` is captioned "the words under the crosshair", and there are none on any of the three. The words are proved only by the gate's lines.
+2. **The forced clock is not written on stills 2 and 3.** The gate moved dawn to 25.7 minutes away. The two walls are the test's too.
+3. **The main proof is still owed:** a fire that says "Lasts the night", left alone until dawn. In this run the fire that said so was not left; the gate took a wall away.
+4. **A wall change took 2.9 and 2.1 seconds.** Systems asks for one.
+
+**Holds up:** only the gate file changed. The switch goes on at the start and back at all six ends. The run passed with 0 errors.
+
+**New:** the count was 3% off in this run (14.4 minutes said, 14.8 real; limit 10%). The earlier run was 14% off. It is one run, and nobody has said why it is better.
+
+## Older check
+
 # Check: FIRE-STATUS-1, corrected page
 
 **SEND BACK stays.** The page is honest now, but the proof is still missing. It needs runs, and they wait for the PC.
