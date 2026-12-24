@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "The climbing screen is done (reports/ui/ui-climb-1). Now: crafting at the bench, then the pack screen",
+      "doing": "Climbing (reports/ui/ui-climb-1) and crafting at the bench (reports/ui/ui-bench-1) are done. Now: the pack screen",
       "waiting": "Director: dark shade or steel gutter behind the line (reports/ui/ui-top-4); the worn radar and its three steps, and three questions on it (reports/ui/ui-map-2); engine block left of the gun; price by the ghost",
       "blocked": ""
     }
