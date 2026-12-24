@@ -10,6 +10,7 @@
 - Snow lies pale on other rock too. After a blizzard the difference gets smaller. I did not draw that.
 - "No marker" now hangs on the bigger notch. It is a shape test, not built. Without it the way is hard to find beyond about 90 m.
 - At night he does not see the way. With a fire at the foot he sees only the heap and the lower steps.
+- **The wall in my pictures is one short piece, standing alone.** The notch is in its middle, and the camera points almost at it. In the game the cliff line runs on past both sides. Finding the notch in a long line is not tested.
 - I know where the way is. Nobody who does not know it has looked for it yet. That needs a play test.
 - Nothing tells him before the climb if his stamina is enough.
 - His life drops at once, so he does not see how much he lost.
@@ -45,6 +46,7 @@ I add no words, no flash and no red screen edge.
 | 26 and 13 m | Notch, steps and snow heap on one line | | | |
 
 - The white steps are 2.1 times as bright as the dark rock. The way as a whole is only 1.1 to 1.2 times brighter, because Art's paint is calmer now. My older 1.7 is no longer true.
+- My pixels differ a little from Art's (13 and 23 at 120 m, Art has 12 and 23). My camera is the game's, a little behind him.
 - These numbers are for a cliff at the height of the crash. The Checker found that the real ones stand about 14 to 41 m higher, where the fog is thinner. So the notch should show more, not less. I have not drawn that.
 - **At night the check fails.** At 25 m with no fire he sees nothing. I would keep it so: he finds a way by day and remembers it. If a way must be found at night, it needs a light in the world, not a sign on the screen. That is for the Lead or the director.
 - The other way is a small plate with two arrows, only when he looks at the foot from close by. Nobody misses the first way then. But he stops reading the rock and looks for arrows.

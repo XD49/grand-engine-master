@@ -132,7 +132,7 @@ def main():
     pair = lambda d: strip([far[d, t].crop((640, 330, 1177, 630)) for t in ('old', 'new')], ['the notch today', 'twice as big'], 5)
     marked = mark(fn, 940, 850)
     rows = [
-        ('Cons first', NO(), ['The glass is 14 px wide. A player who looks up for the next hold can miss it. The shaking arms should say it first. But the shake is turned down to 0.22, and nobody has tested if he notices.', 'With no marker, a new player may never learn that pale broken rock is a way up.', 'Snow lies pale on other rock too. After a blizzard the difference gets smaller.', 'Nothing tells him before the climb if his stamina is enough.', '"No marker" now hangs on a notch twice as big. Without it the way is hard to find beyond about 90 m.', 'At night he does not see the way, only its foot, and only with a fire there.', 'I know where the way is. Nobody who does not know it has looked for it yet.']),
+        ('Cons first', NO(), ['The glass is 14 px wide. A player who looks up for the next hold can miss it. The shaking arms should say it first. But the shake is turned down to 0.22, and nobody has tested if he notices.', 'With no marker, a new player may never learn that pale broken rock is a way up.', 'Snow lies pale on other rock too. After a blizzard the difference gets smaller.', 'Nothing tells him before the climb if his stamina is enough.', '"No marker" now hangs on a notch twice as big. Without it the way is hard to find beyond about 90 m.', 'At night he does not see the way, only its foot, and only with a fire there.', 'I know where the way is. Nobody who does not know it has looked for it yet.', 'The wall here is one short piece, standing alone. Finding the notch in a long cliff line is not tested.']),
         ('On the wall', full(day[1]), ['Decided on 23 Dec: the glass by his hands. It replaced the thin line 1A.', 'Nothing else is added to the screen.']),
         ('It runs out', four(day, bx, nm), ['Under 50 his arms shake. Under 30 the level is red and his knees shake. Under 14 a boot slips.', 'The shaking is in the game already. It does not show in a still.']),
         ('The same at night, fire below', four(night, bx, nm), []),
@@ -158,9 +158,9 @@ def main():
     label(night[3], 24, 180, REAL + [CUT, 'Stamina 12: a boot slips. A fire burns below.']).save(OUT + '/3_about_to_fall_night_1080p.png')
     label(rests[0], 24, 180, REAL + ['Plain test body. He rests at 11.9 m. Stamina 40, it fills.']).save(OUT + '/4_rest_1080p.png')
     label(fell, 24, 180, REAL + ['Plain test body. He fell 4 m on hard ground. Life went from 92 to 62.', 'Out of breath: the empty glass stays. White mark at 30: my proposal.']).save(OUT + '/5_fell_1080p.png')
-    label(fn, 24, 180, REAL + ['Plain test body, 13 m from the foot. No marker.']).save(OUT + '/6_foot_no_marker_1080p.png')
-    label(far[120, 'new'], 24, 180, REAL + ["The game's own day fog, copied by Art. Plain test body, 120 m away.", 'The notch is a shape test, twice as big as today.']).save(OUT + '/7_far_no_marker_1080p.png')
-    label(fd, 24, 180, REAL + ['Plain test body, 13 m from the foot, a fire beside him. No marker.']).save(OUT + '/8_foot_night_1080p.png')
+    label(fn, 24, 180, REAL + ['Plain test body, 13 m from the foot. No marker.', 'The notch is a shape test, twice as big as today. It is not built.', 'The wall is one short piece, standing alone.']).save(OUT + '/6_foot_no_marker_1080p.png')
+    label(far[120, 'new'], 24, 180, REAL + ["The game's own day fog, copied by Art. Plain test body, 120 m away.", 'The notch is a shape test, twice as big as today. It is not built.', 'The wall is one short piece, standing alone.']).save(OUT + '/7_far_no_marker_1080p.png')
+    label(fd, 24, 180, REAL + ['Plain test body, 13 m from the foot, a fire beside him. No marker.', 'The notch is a shape test, twice as big as today. It is not built.', 'The wall is one short piece, standing alone.']).save(OUT + '/8_foot_night_1080p.png')
     g = (GX - 13, GY + 4, GX + 13, GY + 134)
     print('glass contrast day', [con(i, g) for i in day], 'night', [con(i, g) for i in night], 'rest', [con(i, g) for i in rests])
     g = lambda im, b: L.lum(np.asarray(im, float))[b[1]:b[3], b[0]:b[2]]
