@@ -17,3 +17,5 @@ metadata:
 
 **24 Dec ~16:30, director's correction:** "Ok can slow down abit." then "I mean if there is nothing to push for idle coder then dont need to push them to do anything."
 **How to apply:** an idle session is fine. Refill a department only when a real job exists that serves the current aim (now: the first sleeper play, or something he asked for). Do not invent jobs to keep a queue full; the "2+ jobs in every queue" habit is dropped. Still check idle sessions each turn, but only to see whether real work is blocked. (Lead's note: the jobs given to Coder 5, Sound and Systems at ~16:20 were real, approved work and stay.)
+
+**24 Dec ~16:40, he narrowed it:** "I mean this is for current situation only okay. Dont stop system work. I want to have that too". So the slow-down is NOT a standing rule: it applied to that afternoon only. The standing rule above stays as written on 24 Dec morning (no department waits on the Lead; queues kept filled with real work). Lesson for the Lead: do not turn a remark about the moment into a permanent rule; ask the scope first.
