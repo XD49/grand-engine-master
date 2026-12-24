@@ -179,6 +179,22 @@ CWPROBE   FAIL he came back into the light 1.56 s after the loss (he left the po
 
 Logs: `runlogs/cw24relock_seed{1,2,3,7,13}_gfx.log`, `runlogs/cw24bad3_seed1_gfx.log`, `runlogs/cw24bad4_seed1_gfx.log`. The come-back lands at about 1.5 s on every seed: he turns at 1.2 s and is back in the pool a few tenths later. The probe does not test a come-back near the 5 s end of the wait.
 
+## The three gates on eb6c80a9f with the relock commit (Lead 12-25)
+
+- **Build:** survival/sleeper-1 @ eb6c80a9f, with the relock commit office/relock-1 @ 1ab6ccb21 on top. The gates are the ones on this page.
+- **The set ran on eb6c80a9f, not on e8fe272f2.** Coder 3 pushed e8fe272f2 while the set was running; the Lead ruled to finish on the build it started on. The relock commit merges cleanly into e8fe272f2.
+- **Result: 15 of 15 PASS**, windowed with graphics, real keys and mouse only. No failed checks, no exceptions, no crash in any log.
+
+| seed | cw24 | cw25 | cw28 |
+|---|---|---|---|
+| 1 | PASS, 166 s | PASS, 119 s | PASS, 193 s |
+| 2 | PASS, 178 s | PASS, 120 s | PASS, 192 s |
+| 3 | PASS, 174 s | PASS, 73 s | PASS, 186 s |
+| 7 | PASS, 167 s | PASS, 75 s | PASS, 184 s |
+| 13 | PASS, 179 s | PASS, 76 s | PASS, 204 s |
+
+Times are wall time per run. **Weak point:** the late come-back (a relock about 4 s after the loss, inside the 5 s wait) is still not a case of its own. The Lead said to build it only after the snow fix, if there is time.
+
 ## Files
 
 - `runlogs/`: trimmed and scrubbed (CWPROBE, WATCHGAZE changes, errors, the renderer line; user paths replaced with `<user>`).
@@ -187,4 +203,5 @@ Logs: `runlogs/cw24relock_seed{1,2,3,7,13}_gfx.log`, `runlogs/cw24bad3_seed1_gfx
   - **Bad cases:** `cw24bad1_seed7`, `cw24bad2_seed7`, `cw28bad_seed3`.
   - **Forced quick relock:** `cw24pole_seed1`.
   - **Relock rule 12-25:** `cw24relock_seed*`, `cw24bad3_seed1`, `cw24bad4_seed1`.
+  - **eb6c80a9f + relock, 15 runs:** `eb6_cw24|cw25|cw28_seed{1,2,3,7,13}_gfx.log`.
   - **Seed 13 diagnosis:** `cw24noroom_seed13`. This was the probe with the room check turned off and before the step limit, which is why it stuck.

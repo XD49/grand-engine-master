@@ -1,0 +1,50 @@
+    Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488)
+WATCHGAZE: the switch is ON
+CWPROBE === WATCH-GAZE step 2, the crash world, seed 7 (no core here: the beat is given by hand) ===
+CWPROBE   ok   switched on, no beat yet: the old slow search runs alone
+UnityEngine.Rendering.Universal.UniversalRenderer:OnBeforeRendering (UnityEngine.Rendering.RenderGraphModule.RenderGraph) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/UniversalRendererRenderGraph.cs:815)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnRecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/UniversalRendererRenderGraph.cs:698)
+UnityEngine.Rendering.Universal.ScriptableRenderer:RecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/ScriptableRenderer.cs:967)
+CWPROBE still gaze_seed7_1_searching: before any beat: the approved slow search, he stands free
+WATCHGAZE Wandering -> Turning at 2.91 s, frame 298 (wanted 0; it lands 750 m from the called place)
+WATCHGAZE a beat at (33,-158) calls the gaze
+WATCHGAZE the turn starts: 13.1 degrees to go at 15 a second; it lands at (290.62, 140.97, -845.54), the slow search at (290.62, 140.97, -845.54), called to (32.66, -11.08, -157.91)
+WATCHGAZE Turning -> Holding at 3.78 s, frame 409 (wanted 0; it lands 0 m from the called place)
+CWPROBE still gaze_seed7_2_wide_light_on_him: FORCED: the beat was given by hand (no core here), the hour is the crash night. The beat called it: the wide light stands on the place, not locked yet
+WATCHGAZE found 10.0 s after the beat
+WATCHGAZE Holding -> Locked at 12.91 s, frame 2526 (wanted 60; it lands 0 m from the called place)
+CWPROBE   ok   a beat while he is free calls the gaze; a second beat while it is coming does nothing
+CWPROBE   ok   found 10.0 s after the beat (a turn of 13 degrees, then held to 10 s after the call; the game's own count 10.00 s, the probe saw it at 10.01 s)
+CWPROBE   ok   he stood 15 m from the beat in the open: it locked on him (state Locked)
+CWPROBE   ok   the pool is 12 m wide and lands 0.00 m from his feet
+CWPROBE still gaze_seed7_3_locked_his_view: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool on him, seen from behind him toward the eye
+CWPROBE still gaze_seed7_4_locked_from_the_side: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool and the shaft from the side, 26 m off
+CWPROBE   ok   three beats while he is found: nothing changed
+CWPROBE   ok   the fire out after he is found: he is still found and still locked
+CWPROBE       NOT CHECKED on this seed: no hiding place from the eye outside the wreck within 110 m (1218 places tried); the wreck's roof is the only cover here
+WATCHGAZE Locked -> Returning at 24.82 s, frame 4497 (wanted 0; it lands 15 m from the called place)
+WATCHGAZE the turn starts: 3.4 degrees to go at 15 a second; it lands at (32.69, -12.89, -172.91), the slow search at (400.07, 40.67, -174.60), called to (400.07, 40.67, -174.60)
+WATCHGAZE Returning -> Wandering at 25.05 s, frame 4524 (wanted 0; it lands 370 m from the called place)
+WATCHGAZE Wandering -> Turning at 26.07 s, frame 4780 (wanted 0; it lands 398 m from the called place)
+WATCHGAZE a beat at (33,-158) calls the gaze
+WATCHGAZE the turn starts: 6.1 degrees to go at 15 a second; it lands at (291.48, 63.05, 134.65), the slow search at (291.48, 63.05, 134.65), called to (32.66, -11.08, -157.91)
+WATCHGAZE Turning -> Holding at 26.48 s, frame 4878 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Returning at 28.50 s, frame 5333 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE the fire went out before it settled: the call is taken back
+WATCHGAZE the turn starts: 15.8 degrees to go at 15 a second; it lands at (32.66, -11.08, -157.91), the slow search at (163.03, 44.43, 693.78), called to (163.03, 44.43, 693.78)
+WATCHGAZE Returning -> Wandering at 29.54 s, frame 5571 (wanted 0; it lands 1092 m from the called place)
+CWPROBE   ok   the fire out 2 s into the hold: the call is taken back, it turns away and he is never found (beat taken True, turned back True, taken back 1, found 0 more, state Wandering)
+WATCHGAZE Wandering -> Turning at 35.55 s, frame 7030 (wanted 0; it lands 1677 m from the called place)
+WATCHGAZE a beat at (33,-158) calls the gaze
+WATCHGAZE the turn starts: 34.5 degrees to go at 15 a second; it lands at (-774.47, 182.55, 1299.51), the slow search at (-774.47, 182.55, 1299.51), called to (32.66, -11.08, -157.91)
+WATCHGAZE Turning -> Holding at 37.85 s, frame 7608 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Blind at 39.87 s, frame 8094 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Blind -> Returning at 49.87 s, frame 10536 (wanted 0; it lands 41 m from the called place)
+WATCHGAZE the turn starts: 3.4 degrees to go at 15 a second; it lands at (32.58, -4.70, -117.91), the slow search at (-543.54, 88.00, -107.19), called to (-543.54, 88.00, -107.19)
+WATCHGAZE Returning -> Wandering at 50.10 s, frame 10594 (wanted 0; it lands 558 m from the called place)
+CWPROBE       the pale share after the turn home: 1.00, waited 0.09 s of at most 0.43
+CWPROBE   ok   a flash 2 s into the hold: the call is stopped, he is not found, and it turns back after the blind time
+CWPROBE   ok   blind: the wide light went pale (1.00 -> 0.35 of its strength) and is back at 1.00 after
+CWPROBE       beats 7: called 3, did nothing 4, taken back 1; told: found 1, locked 1, lost him 0, freed 1
+CWPROBE RESULT cw25 seed 7: PASS
+CWPROBE seed 7 done, exit 0
