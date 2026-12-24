@@ -9,7 +9,8 @@
 1. **The licence depends on a subscription.** See "Licence" below.
 2. **Almost all of it is deep bass.** On a phone or a small speaker most of the weight is lost.
 3. **It is stereo.** If the game plays it from a point in the world, most of the width is lost.
-4. Not checked by the Checker, and not in the game.
+4. **On a small speaker the balance changed.** Without the part under 250 Hz, the blow is 6 to 7 dB weaker than pulse A's, and about as loud as the siren.
+5. The Checker passed the sound files. The Coder part below was corrected after that check. Nothing is in the game.
 
 ## Files
 
@@ -22,27 +23,33 @@ In `ArtSource/Sound/snd_pulse_2/`. Both are stereo, 44.1 kHz, 16 bit, 8.5 s, and
 
 ## For the Coder
 
-- **Take turns:** beat 1 plays `pulse_1_big`, beat 2 plays `pulse_3_big`, then 1 again, and so on.
-- **The same two files play on every beat,** slow or fast. The 12 s rule for the pulse is gone. (It stays for the siren: long siren when the next beat is 12 s away or more, short siren when it is less.)
-- **Volume 1.0** (pulse A was 0.80). The files are quieter, so the balance stays as it was: the boom at 1.0 is 3 dB louder than the pulse.
-- **Pitch 1.0, always.** The code now changes the pitch of the old knock a little on each beat (`SwarmSleeper.cs:276`). Leave that out.
-- **Play it flat (`Play2D`) at every distance,** because he approved it in stereo. The code already does this beyond 40 m, with the volume falling with distance. The price is that the ear no longer tells him where the core is when he is near it.
-- **Let each pulse ring out** under the next one. Do not cut it off.
-- **Start the file 0.25 s or 0.12 s before the beat,** so the blow lands on it. If that is hard, start it on the beat.
-- **There is no draw-in any more,** so the first beat needs nothing special. `pulse_a_first_beat.wav` and `pulse_a_short.wav` are not needed.
-- **The siren** still comes 2.6 s after the blow, at 0.34. That is 2.85 s after the start of `pulse_1_big` and 2.72 s after the start of `pulse_3_big`.
+Line numbers are from `survival/sleeper-1`.
+
+- **Give the pulse its own name,** not `core_pulse_knock`. That old knock also plays when a machine survives a hit (`SwarmRig.cs:1101`), when the core is dropped (`SwarmSleeper.cs:208`) and when he takes it (`:336`). Leave the old knock in those three places.
+- **Replace both lines of the beat, near and far** (`SwarmSleeper.cs:276` and `:277`), with the one new pulse. The rising whine (`core_whine_rise`) goes from the beat too, because it is not in the sound he approved. It stays where it is used for other things.
+- **Take turns, starting with `pulse_3_big`,** then `pulse_1_big`, then 3 again. `Sfx` picks a file at random when several share a name (`Sfx.cs:45`), so this needs its own code or two separate names.
+- **The same two files play on every beat,** slow or fast. The 12 s rule stays only for the siren: long siren when the next beat is 12 s away or more, short siren when it is less.
+- **Pitch exactly 1.0.** `Sfx` changes every sound by up to 6 % (`Sfx.cs:44`), so the pulse must not go through that change.
+- **Play it flat (2D) at every distance,** because he approved it in stereo. The price: near the core, the ear no longer tells him where it is.
+- **Volume 1.0 near the core, falling with distance on the same curve as the blast boom.** Then the boom stays 3 dB louder than the pulse everywhere. The siren keeps 0.34. This curve is my proposal; the director has not heard it.
+- **Give it its own two sound players,** one for each file. The shared 16 cut the oldest sound when all are busy, and in a fight that could cut the 8.5 s tail. Two are enough: with beats every 3.5 s, a file comes back after 7 s, when it is almost silent.
+- **Start the file before the beat,** 0.12 s for `pulse_3_big` and 0.25 s for `pulse_1_big`, so the blow lands on it.
+- **The first beat cannot be known early,** so its file starts on the beat and the blow lands 0.12 s late. That is why `pulse_3_big` goes first.
+- `pulse_a_first_beat.wav` and `pulse_a_short.wav` are not needed: there is no draw-in any more.
+- **The siren** still comes 2.6 s after the blow. That is 2.72 s after the start of `pulse_3_big` and 2.85 s after the start of `pulse_1_big`.
 - When he takes the core the beats stop, as in SND-RAID-6.
 
 ## Checked by measuring
 
 - Beats every 3.5 s, as after the blast, with the short siren on each: the sum peaks at 0.82, so nothing clips. The old echo is about 15 dB under the next blow.
 - The last four beats with sirens and the new boom: the sum peaks at 0.92.
+- Not tested: how it sounds in the game with guns, wind and machines.
 
 ## Licence
 
 - Source: "Gritty Sci-Fi" from Envato Elements, sounds 1 and 3. Downloaded by the director with a monthly subscription.
 - The echo is made with a real tunnel recording from Freesound (846029, CC0).
-- Read on 25 Dec 2026: https://help.elements.envato.com/hc/en-us/articles/360000628966-Envato-Elements-License (last revised 6 October 2026).
+- Read in full by Sound in the browser on 25 Dec 2026 (the Checker could not open the page): https://help.elements.envato.com/hc/en-us/articles/360000628966-Envato-Elements-License (last revised 6 October 2026).
 - A game that is sold is allowed, with any number of copies, and the sounds may be changed and mixed.
 - **The licence becomes permanent only when the game is completed while the subscription is active.** If the subscription is cancelled before that, the sounds must come out. The director will keep it until the game is finished.
 - The page does not say if early access counts as completed, or what happens with updates after cancelling. Ask Envato before cancelling.
