@@ -199,3 +199,4 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Tried and dropped: breaking slopes into steps by noise. No more finds near the crash.
 - For sight between two points use sees() in free3.py. seen() looks at the whole land and is slow.
 - Next: ask the Lead.
+- LD-SLEEPER-1 version 3.1 answers the Checker's four notes: the three proof places are the first three of the rule's own list, 150 m from the crash too, one easy place on every seed, and each place has a facing (down the slope).
