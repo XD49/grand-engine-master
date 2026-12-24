@@ -5,6 +5,8 @@ The wind plan is SYS-WRECK-4 version 3 and SYS-WRECK-5 version 3. Both are propo
 
 **Version 2, after the Checker's note.** "Quiet means go" was wrong and is gone. The howl now also plays on a normal day, from the foot of the climb. Demo 4 is new: the wind grows over 40 m, in real time. The bad day became a bad morning, and the howl has an end.
 
+**Version 3, after the second check.** The clothes flap from the edge on. In version 2 they were 6 to 17 dB under the wind, so nobody could have heard them. Now single flaps stand 3 to 10 dB over it. Demos 1 to 3 are unchanged.
+
 **Listen in this order:**
 
 | Demo | What it is |
@@ -54,7 +56,7 @@ If it stays, let it be only weather, not a warning.
 9. **A night blizzard hides all of this.** The warning works by day only.
 10. **The howl and whistle were recorded indoors,** at windows and in a church. I filtered them and added a soft echo so they sound far away.
 11. **A wind that grows over 25 s is easy to miss.** Each second is only a little louder. The first gust at the edge and the flapping clothes must carry it.
-12. **Laptop speakers lose part of demo 4.** The blow at his ears is mostly deep sound. The hiss of snow and the flapping cloth stay.
+12. **Laptop speakers lose part of demo 4.** The blow at his ears is mostly deep sound. The flapping cloth stays. The hiss of snow stays too, but his own steps cover much of it.
 
 ## A fault in the game today
 
@@ -90,12 +92,14 @@ How much louder than the first 4 s of the climb. Measured on the demo's own mix 
 | | 60 to 200 Hz | 200 to 600 | 600 to 2k | 2 to 8k |
 |---|---|---|---|---|
 | End of the climb, 8 to 12 s | +6 dB | +9 | +6 | +2 |
-| Just past the edge, 13 to 17 s | +16 | +8 | +5 | +24 |
-| 20 to 26 m past it, 24 to 28 s | +25 | +9 | +6 | +29 |
-| The whole wind, 37 to 42 s | +32 | +13 | +13 | +36 |
+| Just past the edge, 13 to 17 s | +16 | +8 | +7 | +28 |
+| 20 to 26 m past it, 24 to 28 s | +26 | +11 | +12 | +35 |
+| The whole wind, 37 to 42 s | +32 | +14 | +16 | +39 |
+
+**With his steps it is less.** Each step has a hiss of its own. In the finished clip the 2 to 8 kHz part rises only 6 dB at the whole wind, not 39. So while he walks the snow hiss is half hidden. It is clear between his steps and when he stands still.
 
 - **At the edge he gets a sixth of it at once,** so that he notices the line. The rest grows over 40 m, 25 s at the 1.63 m/s of SYS-WRECK-5. The sixth is my proposal.
-- **The clothes start to flap after about 9 m** and get stronger. They are the sign that the wind is getting through.
+- **The clothes start to flap at the edge,** softly, and get stronger over the 40 m. That fits UI-WIND-1, where his coat starts to fly at the edge.
 - His own steps nearly vanish at the end. That makes him feel small, and it also hides steps behind him.
 - **Going back down must sound like relief.** Play the same change the other way, by distance to the edge.
 - **Past the edge the howl sinks** to about a fifth. He is then inside that wind.
@@ -120,7 +124,7 @@ Demos 1 to 3 from 4 to 14 s. Demo 4 at the whole wind, with his steps.
 | 1, normal day | -38.6 dB | 0.34 |
 | 2, windy day | -29.1 dB | 0.35 |
 | 3, bad day | -22.1 dB | 0.46 |
-| 4, the whole wind | -17.2 dB | 0.68 |
+| 4, the whole wind | -16.4 dB | 0.70 |
 
 The four demos keep their distance to each other. Set the volume once, on the end of demo 4.
 
