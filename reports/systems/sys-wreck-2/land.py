@@ -1,6 +1,6 @@
 # Land measured for SYS-WRECK-2 and SYS-ICE-2 on the Level Designer's 8 km dumps (read only).
 # Run: LDGEN2_DATA=<dump folder> python land.py <folder for the results>
-import sys; OUT=sys.argv[1]
+import sys; RESULTS=sys.argv[1]
 import sys; R='D:/Game Dev/Dopamine Factory/tools/level/'; sys.path[:0]=[R+'ld_gen8',R+'ld_gen2']; sys.argv=['first8.py','m','x']
 import runpy; ns=runpy.run_path(R+'ld_gen8/first8.py',run_name='x'); globals().update({k:v for k,v in ns.items() if not k.startswith('__')})
 import numpy as np, contextlib, io, pickle
@@ -16,7 +16,7 @@ def lakef(mask,x,z,c):   # NetLakeShape without its small wobble
     return np.where(f>.5,np.clip((f-.5)/.4,0,1),0)
 
 from scipy.ndimage import maximum_filter, distance_transform_edt as edt_
-S=OUT
+S=RESULTS
 for s in '123':
     with contextlib.redirect_stdout(io.StringIO()): q=plan8('m',s)
     d=q['d']; c=d['cell']; N=d['N']; X,Z=d['X'].ravel(),d['Z'].ravel(); W=d['W']; L,n=lab_(W>.4); h0=d['h0']; H=d['H'].ravel(); xy=q['xy']
