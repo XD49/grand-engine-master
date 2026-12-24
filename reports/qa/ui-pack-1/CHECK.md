@@ -1,5 +1,21 @@
 # Check: UI-PACK-1, using the pack
 
+## Second check, at `0a31aff1b`
+
+**PASS.** All six notes are answered on the page, and the sheet says the same.
+
+- The slow walk and the stop at 600 are marked as playground only, on the page and on the sheet.
+- The refused sound is listed as new.
+- The clash of the number keys is named and left open.
+- The three missing clicks are in the table.
+- Half weights now all round up: 337, 517, 468.
+- The title "drop 50 sticks" is marked as new and not drawn. Nobody has seen it yet.
+
+Still for the director, through the Lead: "by hand" on top, and number keys for the bar or the weapons.
+
+## First check
+
+
 **PASS WITH NOTES.** The weights and the click table hold. Some things the page gives as today's game are not in the game's world yet.
 
 Checked: `927d0c641` and the page as of `50c01d104`, the pictures, `ui_pack_1.py`, `weights.csv`. Code read on Coder 6's branch (`origin/claude/coder6-freeclimb-0f9443`). Nothing was run.

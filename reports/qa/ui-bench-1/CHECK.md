@@ -1,5 +1,10 @@
 # Check: UI-BENCH-1, making things at the bench
 
+## Third check, at `c7fd078c6`
+
+**PASS.** The sheet now says "My proposal, not decided" at both rules: the click belongs to the bench, and the worn coat counts for the clothes.
+
+
 ## Second check, `50c01d104`
 
 **PASS WITH ONE NOTE.** All eight notes are answered. I read the page and the changed sheet texts.
