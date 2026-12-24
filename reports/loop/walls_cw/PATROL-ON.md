@@ -10,7 +10,7 @@ Branch `coder4/walls-cw-patrol`: my walls (`43f7f6095`) merged with `survival/sl
    - The swarm's goal jumped back to the crash, 371 m (seed 1) and 402 m (seed 3) away.
    - The 16 machines kept attacking him anyway.
    - From the code, not tested: that first patrol is then counted as sent and does not come again.
-   - In real play he must be within 90 m of a sleeper when it comes due. That needs a very fast walk, so I expect it to be rare. During a real raid this code does not run.
+   - In real play he must be within 90 m of a sleeper when it comes due. On seed 1 that is about 274 m in 75 s at most, 3.7 m a second, so I expect it to be rare. During a real raid this code does not run.
 4. **No person played it.**
 
 ## Result
@@ -24,6 +24,7 @@ Branch `coder4/walls-cw-patrol`: my walls (`43f7f6095`) merged with `survival/sl
 | Pieces down | 6 of 17 in 41 s | 8 of 17 in 40 s | 5 of 17 in 38 s | 6 of 17 in 36 s |
 
 - The OFF numbers are from [WALLS-CW-2.md](WALLS-CW-2.md), the same downhill box, one run each.
+- **The goal jumped about 22 s into both attacks.** So the first broken wall was measured just before the jump. Seed 1's first bite and the "pieces down" of both seeds were measured after it. Seed 3's first bite fell at about the same moment.
 - With one run each, the small differences prove nothing.
 - Nobody bit him before a wall was down. No machine sank into the snow. 0 errors logged in both runs.
 
