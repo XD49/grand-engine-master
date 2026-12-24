@@ -74,7 +74,12 @@ namespace GE.Survival.Loop.EditorTools
             {   // the slab turned back on, live, in the crash world: B holds the slab, 3 stones set it, B stays on and goes to the wall
                 foreach (var q in g.Slabs.ToList()) { foreach (var w in q.Walls.ToList()) if (w) Object.Destroy(w.gameObject); foreach (var f in q.Floors.ToList()) if (f) Object.Destroy(f.gameObject); g.Slabs.Remove(q); if (q.View) Object.Destroy(q.View.gameObject); }
                 var k = tune.Take(); k.wallStarts = false; k.joinM = 6f; tune.Put(k); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return Frames(3); for (int i = 0; i < 3; i++) I.Inv.Add("cobble", null); int st = I.Inv.CountOf("cobble");
-                g.Hold(GridBuild.Piece.None); yield return GateInput.Tap(Key.B); yield return Frames(4); var held = g.Holding; var p2 = pl.transform.position + Vector3.right * 4f; p2.y = Gy(p2); yield return GateInput.LookAt(O.Valley.Camera, p2, 0.5f); yield return Frames(4); string why2 = g.AimWhy; yield return GateInput.Click(); yield return Frames(6);
+                g.Hold(GridBuild.Piece.None); yield return GateInput.Tap(Key.B); yield return Frames(4); var held = g.Holding; string why2 = "";
+                foreach (var way in new[] { Vector3.right, Vector3.back, Vector3.left, Vector3.forward }) // as he would: something stands there, he looks another way
+                {
+                    var p2 = pl.transform.position + way * 4f; p2.y = Gy(p2); yield return GateInput.LookAt(O.Valley.Camera, p2, 0.5f); yield return Frames(4); why2 = g.AimWhy; if (why2 == "") break;
+                    var cam2 = O.Valley.Camera.transform; string hits = ""; foreach (var h in Physics.RaycastAll(cam2.position, cam2.forward, 12f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance)) hits += $" {h.collider.name} (of {h.collider.transform.root.name}) {h.distance:0.0} m;"; Debug.Log($"LOOPC     looking {way}: '{why2}':{hits}");
+                } yield return GateInput.Click(); yield return Frames(6);
                 Check(held == GridBuild.Piece.Slab && g.Slabs.Count == 1 && !g.Slabs[0].Free && st - I.Inv.CountOf("cobble") == 3 && g.Holding == GridBuild.Piece.Wall, $"T{wtPlay}: the slab turned back on in the panel: B holds {held}, {g.Slabs.Count} slab for {st - I.Inv.CountOf("cobble")} stones, then {g.Holding} ('{why2}')"); g.Hold(GridBuild.Piece.None); GateInput.End();
             }
             if (wtPlay == 1) wtDid = did; Check(walls == 3 && floors == 2 && cell && did == wtDid, $"T{wtPlay}: Play {wtPlay} builds and breaks: {did}{(did == wtDid ? "" : " (Play 1: " + wtDid + ")")}");
