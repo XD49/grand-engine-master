@@ -24,6 +24,7 @@
 | The core's energy: `energy_loop`, growing louder as the ice melts | "yes keep it.. it is nice already" |
 | The breath in before the blast: `breath_in`, with the pulse, rise and energy pulled out under it, and 0.12 s of silence | "yes keep it" |
 | **The blast is the last beat,** in the same speeding-up rhythm | "we need to end on the same rhythm" |
+| After the blast: `blast_ringing` for 8 s, then it fades while the wind and his snow steps come back | "Yes, keep it" |
 | The rise comes back after the blast | "it can come back but it need other sound too". The other sounds wait for the escape talk. |
 
 **My proposals, not heard by him. Build these behind a switch:**
@@ -32,7 +33,10 @@
 - P3. The dying machine sound stays as it is today when the blast kills one. It is not in the clip he heard.
 - P4. The rise fades out when the fire goes out, and in again with the next beat.
 
-**Not decided:** a high ringing tone for about 8 s after the blast, while the wind and snow steps slowly come back. He asked for it and has the clip now. Do not build it yet.
+- P5. His own gun and the machines while his ears ring (see "The ringing"). The clip had only wind and his steps.
+- P6. A setting to turn the ringing off. Some players cannot stand a high tone.
+
+**Asked, no answer yet:** how long the blast stuns the machines. He spoke of "10 second stuns". In the code they are down 2 s (`blastDownS`), and the 10 s (`blastQuietS`) only means no new beat and no new wave. Leave both as they are until he answers.
 
 ## Files
 
@@ -46,6 +50,7 @@ All 44.1 kHz, 16 bit. All start and end at zero except the two loops, whose end 
 | Core energy, a loop | `snd_pulse_2/energy_loop.wav`, stereo | 21.6 s | | 0.039 growing to 0.61 |
 | Breath in | `snd_pulse_2/breath_in.wav`, stereo | 2.9 s | ends 0.12 s before the blast | 1.0 |
 | Blast | `snd_pulse_2/core_blast_big.wav`, stereo | 9.4 s | at once (full after 0.08 s) | 1.0 |
+| Ringing | `snd_pulse_2/blast_ringing.wav`, stereo | 12.6 s | starts 0.05 s after the blast | 0.162 |
 
 Not used any more: `siren_far_a`, `siren_far_a_short`, `pulse_take_a`, `pulse_a_short`, `pulse_a_first_beat`, `core_blast_boom_new`. Keep them as free backups.
 
@@ -56,7 +61,7 @@ Line numbers are from `survival/sleeper-1`.
 **All of them**
 - **Play them flat (2D),** because he approved the pulse and the blast in stereo. The price: near the core, the ear does not tell him where it is.
 - **Pitch exactly 1.0.** `Sfx` changes every sound by up to 6 % (`Sfx.cs:44`), so these must go around that.
-- **Give them their own sound players:** two for the pulse, one each for the rise, the energy, the breath and the blast. The shared 16 cut the oldest sound when all are busy.
+- **Give them their own sound players:** two for the pulse, one each for the rise, the energy, the breath, the blast and the ringing. The shared 16 cut the oldest sound when all are busy.
 - **These players must still follow `Sfx.Master`** (0.6, `Sfx.cs:12` and `:44`). The blast file peaks at 0.95 and needs that headroom.
 - **P1, volume with distance:** one curve for all of them, the one the blast has today: full up to 20 m, falling to 0.45 at 160 m. Then the balance between them is the same everywhere. Switch off = no fall with distance.
 
@@ -108,6 +113,17 @@ Line numbers are from `survival/sleeper-1`.
 - **If a pulse still sounds when the blast hits** (only with `GateThaw`), fade it out in 0.1 s. Without that the two together reach 1.62.
 - 10 s of quiet follow, as today. Then the beats come every 3.5 s.
 
+**The ringing**
+- `blast_ringing` starts 0.05 s after the blast. Its own fades are in the file: full until 8 s, gone at 12.5 s.
+- **The rest of the world goes silent and comes back.** This covers the wind, steps, fire and snow, but not the sounds on this page:
+  - It stops with the breath, 0.12 s before the blast (fade 0.05 s), and stays silent for 8 s after the blast.
+  - From 8 to 13.5 s after the blast the volume comes back: `((t - 8) / 5.5)^1.5` of normal.
+  - It comes back muffled: a low-pass at 350 Hz until 8.5 s, opening evenly in pitch to 16 kHz at 13.5 s. Then take the filter off.
+- **P5, one switch:** his own gun and the machines stay at a quarter of their volume, with the same low-pass, so a shot never feels broken. Switch off = they are silent like the wind.
+- The beats start again at 10 s, as today, at full volume and not muffled. He has not heard that together with the ringing.
+- Only for a player within 40 m of the core. Farther away there is no ringing and the world stays. My number, not heard.
+- Death, a loaded save or a restart: stop the ringing and give the world its full sound back at once. Pause: the ringing and its clock pause too.
+
 ## Checked by measuring
 
 | | Loudest 0.4 s, both ears | Without the part under 250 Hz |
@@ -122,11 +138,12 @@ Line numbers are from `survival/sleeper-1`.
 - `last_beats_breath_blast`: the sum peaks at 0.85 before the blast and 0.95 in it, before Master. This does not count a dying machine or guns.
 - Energy loop: 21.6 s, steady within 1.5 dB by the second, no step at its joins. At full thaw it is at -22 dB, 11 dB under the pulse. In the last 10 s it covers part of the rise (3 dB over it between 300 and 1500 Hz).
 - Breath: swells from -43 to -14.5 dB, then stops.
+- Ringing: two tones close together near 4800 Hz and a weaker one near 3300 Hz, -31 dB for 8 s. Together with the blast the sum peaks at 0.996 before Master (0.60 after).
 
 ## Licence
 
 - Pulse: "Gritty Sci-Fi", sounds 1 and 3. Blast: "Explosion Sci-Fi" (`ODY-1572-002`). Energy: "Horror Ambience". The breath is made from the blast played backwards and the energy pitched up. All from Envato Elements, downloaded by the director with a monthly subscription.
-- The echo on the pulse and the blast is made with a real tunnel recording from Freesound (846029, CC0). The rise is made from the same CC0 siren as before (Freesound 376039, see SND-RAID-5) and the same tunnel, no synthesis.
+- The echo on the pulse and the blast is made with a real tunnel recording from Freesound (846029, CC0). The ringing is made from the CC0 siren too, pitched up about ten times. The rise is made from the same CC0 siren as before (Freesound 376039, see SND-RAID-5) and the same tunnel, no synthesis.
 - Read in full by Sound in the browser on 25 Dec 2026 (the Checker could not open the page): https://help.elements.envato.com/hc/en-us/articles/360000628966-Envato-Elements-License (last revised 6 October 2026).
 - A game that is sold is allowed, with any number of copies, and the sounds may be changed and mixed.
 - **The licence becomes permanent only when the game is completed while the subscription is active.** If the subscription is cancelled before that, the sounds must come out. The director will keep it until the game is finished.
