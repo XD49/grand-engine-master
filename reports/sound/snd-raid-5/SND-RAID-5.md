@@ -4,7 +4,7 @@ The director's answer to SND-RAID-4, as the Lead passed it on: "I think the sire
 
 - **Pulse A is locked.** The file is not touched: `ArtSource/Sound/snd_raid_4/pulse_take_a.wav`.
 - **The thaw has no sound for now.** I made nothing for it.
-- **The siren has three new takes,** made from other recordings than last round, except the hand siren in C.
+- **The siren has three new takes,** made from other recordings than last round, except the hand siren in C. The faintest layer of B was used in SND-RAID-3.
 
 **See and hear:** `D:\Game Dev\Dopamine Factory\reports\sound\snd-raid-5\clips\index.html` on the home PC. 4 clips, 1.4 MB, not in git.
 **First one to hear:** `whole`, pulse A and then siren B. It is 15 s.
@@ -58,10 +58,10 @@ All show Creative Commons 0 on their own page. No synthesis: cut, bent in speed,
 |---|---|---|
 | [376039](https://freesound.org/s/376039/) | Siren in distance_01, kmckinney7 | siren A |
 | [617134](https://freesound.org/s/617134/) | Sirenenalarm, Sindbad13 | siren B |
-| [813503](https://freesound.org/s/813503/) | Civil Defense Siren, PortableRecorder | siren B |
+| [336640](https://freesound.org/s/336640/) | Alarm, Air Raid Siren, Test, Devonport, Sony PCM M-10, audiojacked | siren B, the faintest layer |
 | [239498](https://freesound.org/s/239498/) | Hand cranked siren, mikewest | siren C |
 | [846029](https://freesound.org/s/846029/) | Balloon Pop, 300m Long Steel Tunnel, modusmogulus | the echo in all |
 
 The wind that moves the level is our own `snd_wind_height_1/wind_blow_loop_01`. The sources of pulse A are on the SND-RAID-4 page.
 
-**One thing to know about 813503:** its page says it was recorded in Belgorod in June 2025, a city near the war in Ukraine. It may be a real alarm. It is the quietest layer in B, and I can take it out if the director prefers.
+Turned down: 813503, a siren recorded in Belgorod in June 2025. It may be a real wartime alarm, so it does not belong in a game.
