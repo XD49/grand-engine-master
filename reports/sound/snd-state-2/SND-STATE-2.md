@@ -4,7 +4,7 @@ Sound Designer, 24 Dec 2026. For the director, the Lead, the Checker and the cod
 **Version 3.** The director heard SND-STATE-1 and sent it back: the breaths came from different people, and something at second 10 sounded like a radio.
 24 clips and 1 demo in `ArtSource/Sound/snd_state_2/`. **This folder replaces `snd_state_1` whole.**
 
-**Hear this:** `demo_states_old_new.wav` (47 s). Each cue plays twice, old first, then new. The time list is below.
+**Hear this:** `demo_states_old_new.wav` (72 s). First, every cue that changed plays twice, old then new. From 51 s come the extra versions of heated and sheltered. The time list is below.
 
 ## Cons first
 
@@ -45,7 +45,9 @@ The old set mixed **six people**. Everything he breathes now comes from one reco
 
 ## 3. The rest
 
-Every other sound is as he heard it, with one exception. The ticking metal in heated on and off was replaced in version 2, because its file was made in music software.
+- **Same files as he heard:** oiled off, wet on and off, and the first version of sheltered on and off.
+- **Changed in version 2:** the ticking metal in heated on and off, because its file was made in music software.
+- **New to him:** versions 2 and 3 of heated and sheltered. They are made the same way, from other moments of mostly the same recordings.
 
 ## What plays when
 
@@ -63,6 +65,19 @@ Every other sound is as he heard it, with one exception. The ticking metal in he
 | Fed on | 33.4 s | 35.5 s |
 | Fed off | 38.3 s | 39.6 s |
 | Heated on | 41.5 s | 43.8 s |
+| Heated off | 46.7 s | 48.2 s |
+
+Then the extra versions, which he has not heard. New only:
+
+| Cue | On at | Off at |
+|---|---|---|
+| Heated, version 2 | 51.2 s | 53.7 s |
+| Heated, version 3 | 55.4 s | 57.8 s |
+| Sheltered, version 1 (as he heard it) | 59.6 s | 62.1 s |
+| Sheltered, version 2 | 64.0 s | 66.3 s |
+| Sheltered, version 3 | 68.2 s | 70.3 s |
+
+**Not in the demo:** oiled off, wet on and wet off. They are the same files he heard.
 
 ## More versions, from version 2
 
