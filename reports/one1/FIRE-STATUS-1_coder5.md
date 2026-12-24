@@ -16,7 +16,7 @@ Coder 5, 12-24. Branch `survival/one-1`. Gate: `LoopTools.FireStatusGate` (Playg
 11. **No fire that said "Lasts the night" was left to burn to dawn.** That is Systems' test in 5a. The gate left only the "Will not last" fire alone. Owed.
 12. **The words are on none of the three stills.** The still camera does not draw the fire's screen layer. The gate reads the words from the label itself. Owed: stills with the words.
 13. **Stills 2 and 3 are taken under the gate's forced clock** (dawn moved to 24.9 min away). The stills do not say so.
-14. **The same logs give 0.9 min in one row and 46 min in another.** All logs are 20 cm thick and 1.0 m long. At dusk two logs had caught only 23 s before, in an open wind of 4.8 m/s at the fire. The count runs to the last flame, and there the flame goes out after 0.9 min with wood left (2.2 min behind walls). Later four logs, well alight behind walls, flame for 46 min. That the wind blows the young flame out is my reading of the count, not proven.
+14. **The same logs give 0.9 min in one row and 46 min in another.** All logs are 20 cm thick and 1.0 m long. At dusk two logs had caught only 23 s before, in an open wind of 4.8 m/s at the fire. The count runs to the last flame, and there the flame goes out after 0.9 min with wood left (2.2 min behind walls). Later four logs, well alight behind walls, flame for 46 min. Corrected after the Checker: wind does not explain it. Behind walls at 0.1 m/s the same two logs still hold only 2.2 min in the count. So the short time comes from the logs being only just caught, or from the count itself. I do not know which. Owed: let one such fire burn to the end and compare.
 10. The third answer ("Lasts the night if you feed it") is not built, as told.
 
 ## What the director would see
@@ -64,3 +64,5 @@ Close 4.5 m, looking within 12 deg, out after 20 s with no flame, yes from 15 s 
 ## After the Checker's send-back (12-24)
 
 Owed, all need a Unity run and wait for the Lead to release the PC: a "Lasts the night" fire left to dawn; stills with the words and the forced clock written on them; the far-fire repair; the count's 14%.
+
+Two more owed, from the Checker's second check: one two-log fire behind walls left to its end, against the count's 2.2 min; and the 2.5 to 2.7 s after a wall change, where Systems asks for one second: a repair, or Systems' yes.
