@@ -15,3 +15,5 @@ metadata:
 **Why:** balance levers are the director's ([[bots-check-bugs-only]]); today the numbers live in code and in separate Systems pages, and one of those pages was wrong by 585 vs 128 rounds on 12-24 because it assumed a setup the game did not have.
 
 **How to apply:** do not start before the sleeper verdict. When it starts: one sheet (he has Google Sheets and the Ultimate Board Sheet, see [[ultimate-board-sheet]]), formulas not pasted values, the game loads its numbers from an export of the sheet so sheet and game cannot drift, Systems owns the formulas, tiers 1-8 as columns ([[balance-tiers-coop-decisions]], [[weapon-loot-decisions-12-19]]). These details are the Lead's guess, not his words; present a plan and wait for his yes ([[plan-needs-approval]]).
+
+**2026-12-24 ~20:05, director confirmed:** "Yes, I think we need a way to load the sheet into the game, not putting in by hand one by one." So loading the sheet into the game is now his requirement, not only the Lead's guess. How (export file, live link, which sheet) is still open and belongs in the plan.
