@@ -81,7 +81,16 @@ namespace GE.Survival.Playground.EditorTools
             zero = PlaygroundCrag.Whole;
             floodBar = p => InCrag(p).z > 2f && OnHill(p);
             if (RWant("pics")) yield return CragPics();
-            if (cragOnly == "catch") yield return CragCatch();
+            if (cragOnly == "catch")
+            {
+                // the same grid twice: as it was, then with the ledge kept from the ground
+                bool keep = H.Climber.S.ledge.catchKeep;
+                H.Climber.S.ledge.catchKeep = false;
+                yield return CragCatch();
+                H.Climber.S.ledge.catchKeep = true;
+                yield return CragCatch();
+                H.Climber.S.ledge.catchKeep = keep;
+            }
             if (RWant("search")) CragSearch("the whole crag", 10f);
             bool AtFind(Vector3 p)
             {
@@ -410,7 +419,9 @@ namespace GE.Survival.Playground.EditorTools
         static IEnumerator CragCatch()
         {
             zero = PlaygroundCrag.Lumps;
-            int hits = 0, asked = 0;
+            int hits = 0, asked = 0, promised = 0, caught = 0, keptUp = 0, shown = 0;
+            string sw = H.Climber.S.ledge.catchKeep ? "kept ON" : "kept OFF";
+            Log($"---- {sw}: the ledge the ground's look found {(H.Climber.S.ledge.catchKeep ? "is kept for the catch" : "is forgotten, as before")} ----");
             // Put gives him the keys, as every try does
             yield return Put(PlaygroundCrag.World(zero, -1f, 0f, -7f), Vector3.forward, false);
             for (float x = -1.6f; x <= -0.55f; x += 0.15f)
@@ -450,12 +461,23 @@ namespace GE.Survival.Playground.EditorTools
                     string last = "", story = "";
                     float topY = -9f;
                     int catches = H.Climber.JumpCatches;
+                    int keptWas = H.Climber.KeptCatches;
+                    int since = -1;
                     for (int i = 0; i < 240 && (i < 50 || Busy || !H.Player.Grounded); i++)
                     {
                         yield return null;
                         var ft = H.Player.transform.position;
                         topY = Mathf.Max(topY, ft.y - before.y);
                         string say = H.Climber.WorldNote;
+                        if (H.Climber.KeptCatches > keptWas && since < 0) since = i;
+                        if (since >= 0 && shown < 3 && (i - since == 12 || i - since == 40))
+                        {
+                            // from his left, level with the edge
+                            var side = Vector3.Cross(Vector3.up, into);
+                            var mid = before + Vector3.up * 1.9f + into * 0.4f;
+                            CliffShot($"../rock1/catch_{shown + 1}_{(i - since == 12 ? "a" : "b")}", mid - side * 3.2f - into * 1.6f + Vector3.up * 0.5f, mid, 960, 720, 50f, false);
+                            if (i - since == 40) shown++;
+                        }
                         if (say == last || Busy) continue;
                         last = say;
                         story += $" | {i} f, feet +{ft.y - before.y:0.00} m, {InCrag(ft).z - InCrag(before).z:0.00} m in, {InCrag(ft).x - InCrag(before).x:0.00} aside: {say}";
@@ -464,9 +486,16 @@ namespace GE.Survival.Playground.EditorTools
                     yield return Frames(12);
                     bool up = H.Player.transform.position.y > before.y + 1.2f;
                     if (up) hits++;
+                    int got = H.Climber.JumpCatches - catches;
+                    if (ground.Ok && ground.Height >= H.Climber.S.ledge.topTo)
+                    {
+                        promised++;
+                        if (up) keptUp++;
+                        if (got > 0) caught++;
+                    }
                     Log($"catch from {Say(before)}: {(up ? "UP" : "MISSED")}; from the ground: {ground.Verdict} {ground.Height:0.00} m, wall {Vector3.SignedAngle(Vector3.forward, ground.Into, Vector3.up):0} deg; key {Vector3.SignedAngle(Vector3.forward, into, Vector3.up):0} deg; feet rose {topY:0.00} m; caught in the air {H.Climber.JumpCatches - catches}{story}");
                 }
-            Log($"CATCH: {hits} of {asked}");
+            Log($"CATCH, {sw}: up {hits} of {asked} tries; the ground promised the ledge {promised} times: up {keptUp}, by the jump's own catch {caught}");
         }
 
         static IEnumerator CragPics()
