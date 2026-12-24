@@ -9,9 +9,10 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Radar round 4 (ui-radar-4) is approved: circle G, heat 1 (only what warms him glows), and upgrades give range. Full map only. | park-12-12-early (add 190) |
 | No small radar on the play screen until he asks again: "it start to crowd the play screen now". Only the full map is worked on. | board-answers-12-25-night, park-12-12-early (add 188) |
 | The mantle card (art-cloth-2) is approved, both points yes. | board-answers-12-25-night, park-12-12-early (add 188) |
-| Radar round 3 (ui-radar-3): "No, wrong direction". Back to "the latest circle version before we move to fan version". Which round he means is open. | board-answers-12-25-night, park-12-12-early (add 187) |
+| Radar round 3 (ui-radar-3): "No, wrong direction". Back to "the latest circle version before we move to fan version". He meant G (add 190). | board-answers-12-25-night, park-12-12-early (add 187) |
 | Raid sounds, round 5 (snd-raid-5) approved: pulse A and siren A, "one siren behind the mountains", 2.6 s after the blow. No thaw sound. | board-answers-12-25-night, park-12-12-early (add 187) |
 | The full map is a new window over the whole screen, like holding the map device to his face. He cannot walk while he looks at it, and the game does not pause. A full round radar, not a fan, with less information. The small radar sits at the top right (**dropped for now**, add 188). A try: no fire icon, only the heat map and enemy marks. A sleeper in ash colour: yes. Replaces "a full-screen map he can walk under". | board-answers-12-25-night, park-12-12-early (add 184) |
 | Raid sounds, round 4: core pulse A is locked. The siren: all three takes no; higher, and like a distant siren. The thaw has no sound for now. The siren 2.6 s after the blow: yes. | board-answers-12-25-night, park-12-12-early (add 184) |
