@@ -1,3 +1,15 @@
+# Check: OFFICE-GATEFIX-1, the 15 gate runs
+
+**PASS.** 15 of 15 logs say PASS, with no FAIL line and no exception.
+
+Checked at `e22bd3cb7` on `office/gatefix-1`: the new section and all 15 logs. I ran no Unity. Newest park note: add 211.
+
+- cw24, cw25 and cw28 ran on seeds 1, 2, 3, 7 and 13, on `eb6c80a9f` with the relock commit `1ab6ccb21`. This closes the older note 1 for that build.
+- **They are not runs of the newest build.** The page says so. The play branch is at `5db476ec6`, and the snow fix comes on top.
+- A relock between 1 and 5 s after the loss still has no case of its own. The page says so.
+
+## Older check
+
 # Check: OFFICE-GATEFIX-1 follow-ups
 
 **PASS.** The three small repairs are done, and the logs show them.

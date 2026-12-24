@@ -1,3 +1,17 @@
+# Check: OFFICE-COREHOME-1, my seven corrections
+
+**PASS.** All seven are on the page.
+
+Checked at `2bef8df6a` on `office/corehome-1`, the page only. Newest park note: add 211.
+
+- The fault is now named at the line "He gets home frozen", and in the night section.
+- The trail claim is marked "not proved". It is measured now, see `reports/qa/office-snow-reload-1/CHECK.md`: no foot presses a print in this world.
+- The cause of the snow jump, the stuck count (14), the low end of the warmth (7 an hour) and the date are corrected.
+
+**Not proved:** the day walks and the night walk home have not been run again with the snow fix.
+
+## Older check
+
 # Check: OFFICE-COREHOME-1, corrections, the snow trace and the night in the hull
 
 **PASS WITH NOTES.** All nine older points are corrected, and the snow jump is proved by the logs. One claim about his trail is not proved by the way it was measured.
