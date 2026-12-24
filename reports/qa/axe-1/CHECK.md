@@ -1,3 +1,18 @@
+# Check: AXE-1, the corrected page
+
+**PASS.** All four notes of my last check are on the page. The swing itself is superseded by the Mixamo redo (park add 214).
+
+Checked at `0a7783d03` on `survival/watch-beam-1`. I ran no Unity.
+
+- **"Nothing new is red" now holds.** The red lines of both full runs are in `gates.txt`. The new run has the same red lines, less the axe line and swarm 2c. The numbers inside some lines differ a little.
+- The lines behind the arm steps are in `axe_lines.txt`: at most 15 degrees on the way out and 16 on the way back, on the frames that were run.
+- **The held mouse:** the quoted line of this run (215 of 215 frames out of focus) is only on the page, not in a log in the repo. Six earlier runs with the window in focus also chopped the tree with the held mouse (`rerun_lines.txt:61` to `:96`), on code before the second step.
+- Hand-over to Coder 5: the swing's 1.5 s, the hit at 1.05 s, the quicker first swing (`axePressToHitS`) and who sets the length match the code. I did not check every file it names.
+
+**Not proved, and dropped with the redo:** the overhead cut on the new code, and a run of it in focus.
+
+## Older check
+
 # Check: AXE-1, the second step and the full gates
 
 **PASS WITH NOTES.** The code does what the page says, and the axe line passes in all four runs. But the lines of the new full gate run are not in the repo, so I could not check "nothing new is red".
