@@ -17,3 +17,5 @@ What the Lead saw in the trailer (16 frames, no sound heard):
 
 **Why:** it confirms [[fog-and-crt-map]] and [[elden-ring-cyberpunk]] and gives the UI one look to aim at.
 **How to apply:** take the method, not the drawings: tracking boxes, thin lines, small numbers, data that reacts to real things in the world. Do not copy their amber-on-black colours, their font, or their robots. Lead's proposal (not yet approved): a UI Designer look study for the radar in this style. Related: [[practical-ui-first]], [[no-comic-gauges]], [[the-watcher-idea]].
+
+**24 Dec, director: "I agree to all 4. And please start radar looks study."** Approved uses of the look: (1) the radar, (2) tracking boxes closing on the player when the Watcher locks on, (3) the binoculars read-out, (4) a scan read-out on sleepers and loot before a thaw. Machines only; fire, cold and the body stay plain (he did not object). UI-RADAR-1 ordered from the UI Designer the same day: 3 looks over real stills + rough sketches of uses 2-4. Look study only, nothing built.
