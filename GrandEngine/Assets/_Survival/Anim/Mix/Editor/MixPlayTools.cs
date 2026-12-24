@@ -204,7 +204,7 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return Go("unarmed_walk_forward_right", new[] { Key.W, Key.D }, true);
             yield return Go("unarmed_walk_back", new[] { Key.S }, true);
             { float keep = H.MixCopy.plainWalk; H.MixCopy.plainWalk = 0f; Log("the rifle on his back, the rifle set (plainWalk 0: as it was before this change):"); yield return Seconds(0.6f);
-              yield return Go("before_unarmed_idle", new Key[0], true); yield return Go("before_unarmed_walk", new[] { Key.W }, true); yield return Go("before_unarmed_run", new[] { Key.W, Key.LeftShift }, false); H.MixCopy.plainWalk = keep; yield return Seconds(0.6f); }
+              yield return Go("before_unarmed_idle", new Key[0], true); yield return Go("before_unarmed_walk", new[] { Key.W }, true); yield return Go("before_unarmed_run", new[] { Key.W, Key.LeftShift }, false); yield return Go("before_unarmed_walk_right", new[] { Key.D }, false); yield return Go("before_unarmed_walk_left", new[] { Key.A }, false); yield return Go("before_unarmed_walk_forward_right", new[] { Key.W, Key.D }, false); yield return Go("before_unarmed_walk_back", new[] { Key.S }, false); H.MixCopy.plainWalk = keep; yield return Seconds(0.6f); }
             // the change of set under way: he takes the rifle while walking, and puts it back
             GateInput.Hold(Key.W, true); yield return Seconds(1.2f);
             { float worst = 0f; Vector3 pl = tl.position, pr = tr.position, was = M.transform.position; M.StowKeepUntil = 0f; yield return GateInput.Tap(Key.V); pl = tl.position; pr = tr.position; was = M.transform.position;
