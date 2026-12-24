@@ -1,3 +1,26 @@
+# Check: ART-CLOTH-1, the Mantle's face cloth closed
+
+**PASS WITH NOTES.** The director's order is met: the mouth, the chin and the nose tip are covered. The notes are about what he has not seen yet.
+
+Checked at `662792ce7`: the page, both stills, the script changes, `stats.json`. I also ran Art's `render_face.py`: standing, aiming and running, each from six sides (18 pictures, not kept). Newest park note: add 184.
+
+1. **Three things he approved look different now, and he has not seen them.** The face cloth is ochre (it was dark grey), the hood is turned, and the cape is wider. He asked only for the hole to be closed. The page names all three. Only he changes what he approved, so he should see `mantle_front.jpg` before this look goes into the game.
+2. **The ochre pixel table on the page is for the old Mantle.** The page says that everything below its line is the old one. The new cape is wider and the foot rags are gone, so the row for 2 needs a new count before anybody uses it.
+3. **The page says that aiming and running were looked at, but it shows no picture of them.** My own pictures of both agree with it.
+
+**Holds up:**
+- No mouth, chin or nose tip shows in any of the 18 pictures. A small grey point in the middle of the cloth's top edge is the bridge of the nose, part of the open eye strip that the page names.
+- 1 856 triangles without the pack equals the sum in `stats.json`. The old 2 508 fits too.
+- Feet bare, trousers in, ochre for cloth: as he answered.
+- The torn bits at the right shoulder are there, as the page says.
+- Both stills say "Blender, not the game".
+
+**For the Lead:** note 1 is one look for the director: the ochre face cloth, the turned hood and the wider cape, yes or no.
+
+**Not proved, and the page says so:** climbing, crouching, swinging, and anything in the game.
+
+## Older check
+
 # Check: ART-CLOTH-1, the repairs
 
 **PASS WITH NOTES.** All seven notes are answered. Notes 1 and 2 are one line each and should be on the page before the card.
