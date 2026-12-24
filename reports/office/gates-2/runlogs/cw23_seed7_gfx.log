@@ -1,0 +1,10 @@
+﻿    Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488)
+CWPROBE === SOLDIERS-GROUND, the new start site, seed 7, the crash off ===
+CWPROBE   ok   the world asked for: start site new, no crash
+CWPROBE       38 soldiers, 13 of them past the loaded ground; there the old height was over 1.5 m wrong for 9 (worst 129.2 m)
+CWPROBE   ok   nothing is shown where the ground is not loaded yet (23 things wait for their ground)
+CWPROBE   ok   all 68 things laid (soldiers, rings, logs) lie on their ground, the worst 0.35 m off; 21 moves made
+CWPROBE   ok   where the game looks for him is where he lies
+CWPROBE   ok   back at the start: nothing is moved again
+CWPROBE RESULT cw23 seed 7: PASS
+CWPROBE seed 7 done, exit 0

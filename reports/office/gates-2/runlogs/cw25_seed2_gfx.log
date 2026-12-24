@@ -1,0 +1,27 @@
+﻿    Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488)
+CWPROBE === WATCH-GAZE step 2, the crash world, seed 2 (no core here: the beat is given by hand) ===
+CWPROBE   ok   switched on, no beat yet: the old slow search runs alone
+CWPROBE still gaze_seed2_1_searching: before any beat: the approved slow search, he stands free
+CWPROBE still gaze_seed2_2_wide_light_on_him: FORCED: the beat was given by hand (no core here), the hour is the crash night. The beat called it: the wide light stands on the place, not locked yet
+CWPROBE   ok   a beat while he is free calls the gaze; a second beat while it is coming does nothing
+CWPROBE   ok   found 10.0 s after the beat (a turn of 15 degrees, then held to 10 s after the call; the game's own count 10.00 s, the probe saw it at 10.01 s)
+CWPROBE   ok   he stood 15 m from the beat in the open: it locked on him (state Locked)
+CWPROBE   ok   the pool is 12 m wide and lands 0.00 m from his feet
+CWPROBE still gaze_seed2_3_locked_his_view: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool on him, seen from behind him toward the eye
+CWPROBE still gaze_seed2_4_locked_from_the_side: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool and the shaft from the side, 26 m off
+CWPROBE   ok   three beats while he is found: nothing changed
+CWPROBE   ok   the fire out after he is found: he is still found and still locked
+CWPROBE   ok   moved 3 m in front of the hiding place (30 m from the wake spot): it searched and locked on him again
+CWPROBE   ok   he walked behind Chunk 7,8 ground (7.4 m off): lost after 0.7 s (something solid came between)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnBeforeRendering (UnityEngine.Rendering.RenderGraphModule.RenderGraph) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/UniversalRendererRenderGraph.cs:815)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnRecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/UniversalRendererRenderGraph.cs:698)
+UnityEngine.Rendering.Universal.ScriptableRenderer:RecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/ScriptableRenderer.cs:967)
+CWPROBE still gaze_seed2_5_lost_behind_cover: FORCED: the beat was given by hand (no core here), the hour is the crash night. He is behind cover: the light is out (it goes out whole while something hides him); the gaze waits on the spot it lost him
+CWPROBE still gaze_seed2_6_searching_wide: FORCED: the beat was given by hand (no core here), the hour is the crash night. It searches wide round the lost spot; he hides
+CWPROBE   ok   he stayed hidden: never locked again, wanted ran down from 62 and he was free after 29 s
+CWPROBE   ok   the fire out 2 s into the hold: the call is taken back, it turns away and he is never found (beat taken True, turned back True, taken back 1, found 0 more, state Wandering)
+CWPROBE   ok   a flash 2 s into the hold: the call is stopped, he is not found, and it turns back after the blind time
+CWPROBE   ok   blind: the wide light went pale (1.00 -> 0.35 of its strength) and is back at 1.00 after
+CWPROBE       beats 7: called 3, did nothing 4, taken back 1; told: found 1, locked 2, lost him 2, freed 1
+CWPROBE RESULT cw25 seed 2: PASS
+CWPROBE seed 2 done, exit 0

@@ -1,0 +1,67 @@
+﻿    Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488)
+CWPROBE === ART-CRASH-FIX, seed 7: the hour is SET to 12:00, the weather is the game's own (Snowfall, wind 1.2 m/s) ===
+CWPROBE   HULL_Nose leans 18.0 degrees with the ground (the ground under it slopes 17.2); the fit: ends 19 and 20 cm under before pass 2, pitched -0.1 degrees, moved 0 cm
+CWPROBE   HULL_Nose: the floor's last 1.5 m at each end lies 18 cm and 24 cm under the snow on average (its highest bit there -27 and -1 cm under; ledges over 1 m left out)
+CWPROBE   ok   HULL_Nose: no end of the floor lies over the snow, and the lower end is 10 cm or more under it (the Lead: 10 to 30 cm)
+CWPROBE   HULL_Nose: 44.2 m2 under its roof; the floor was found under 36.7 m2 of that; it lies 14 cm under the snow on average; it stands OVER the snow on 3.3 m2, more than 35 cm over on 2.7 m2 (highest 400 cm over, at 46.2, -135.6)
+CWPROBE   ok   HULL_Nose: the hull floor is there under the roof
+CWPROBE still hull_seed7_HULL_Nose_outside: FORCED: the hour is set to 12:00. HULL_Nose from outside, noon, the weather not forced (Snowfall)
+CWPROBE still hull_seed7_HULL_Nose_into_end_a: FORCED: the hour is set to 12:00. HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+UnityEngine.Rendering.Universal.UniversalRenderer:OnBeforeRendering (UnityEngine.Rendering.RenderGraphModule.RenderGraph) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/UniversalRendererRenderGraph.cs:815)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnRecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/UniversalRendererRenderGraph.cs:698)
+UnityEngine.Rendering.Universal.ScriptableRenderer:RecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/ScriptableRenderer.cs:967)
+CWPROBE still hull_seed7_HULL_Nose_into_end_b: FORCED: the hour is set to 12:00. HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+CWPROBE still hull_seed7_HULL_Nose_end_a_25m: FORCED: the hour is set to 12:00. HULL_Nose: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+CWPROBE still hull_seed7_HULL_Nose_end_b_25m: FORCED: the hour is set to 12:00. HULL_Nose: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+CWPROBE still hull_seed7_HULL_Nose_inside: FORCED: the hour is set to 12:00. HULL_Nose from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+CWPROBE still hull_seed7_HULL_Nose_floor_patch: FORCED: the hour is set to 12:00. HULL_Nose: where the floor stands highest over the snow, from 1.6 m above
+CWPROBE   HULL_Mid leans 12.1 degrees with the ground (the ground under it slopes 11.9); the fit: ends 20 and 20 cm under before pass 2, pitched 0.0 degrees, moved 0 cm
+CWPROBE   HULL_Mid: the floor's last 1.5 m at each end lies 14 cm and 24 cm under the snow on average (its highest bit there -12 and 2 cm under; ledges over 1 m left out)
+CWPROBE   ok   HULL_Mid: no end of the floor lies over the snow, and the lower end is 10 cm or more under it (the Lead: 10 to 30 cm)
+CWPROBE   HULL_Mid: 68.9 m2 under its roof; the floor was found under 57.5 m2 of that; it lies 25 cm under the snow on average; it stands OVER the snow on 2.6 m2, more than 35 cm over on 2.1 m2 (highest 424 cm over, at 25.5, -145.3)
+CWPROBE   ok   HULL_Mid: the hull floor is there under the roof
+CWPROBE still hull_seed7_HULL_Mid_outside: FORCED: the hour is set to 12:00. HULL_Mid from outside, noon, the weather not forced (Snowfall)
+CWPROBE still hull_seed7_HULL_Mid_into_end_a: FORCED: the hour is set to 12:00. HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+CWPROBE still hull_seed7_HULL_Mid_into_end_b: FORCED: the hour is set to 12:00. HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+CWPROBE still hull_seed7_HULL_Mid_end_a_25m: FORCED: the hour is set to 12:00. HULL_Mid: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+CWPROBE still hull_seed7_HULL_Mid_end_b_25m: FORCED: the hour is set to 12:00. HULL_Mid: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+CWPROBE still hull_seed7_HULL_Mid_inside: FORCED: the hour is set to 12:00. HULL_Mid from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+CWPROBE still hull_seed7_HULL_Mid_floor_patch: FORCED: the hour is set to 12:00. HULL_Mid: where the floor stands highest over the snow, from 1.6 m above
+CWPROBE   HULL_Tail leans 20.9 degrees with the ground (the ground under it slopes 21.6); the fit: ends 20 and 20 cm under before pass 3, pitched 0.0 degrees, moved 0 cm
+CWPROBE   HULL_Tail: the floor's last 1.5 m at each end lies 18 cm and 17 cm under the snow on average (its highest bit there -21 and -19 cm under; ledges over 1 m left out)
+CWPROBE   ok   HULL_Tail: no end of the floor lies over the snow, and the lower end is 10 cm or more under it (the Lead: 10 to 30 cm)
+CWPROBE   HULL_Tail: 44.9 m2 under its roof; the floor was found under 37.4 m2 of that; it lies 25 cm under the snow on average; it stands OVER the snow on 1.9 m2, more than 35 cm over on 0.6 m2 (highest 388 cm over, at -12.3, -161.2)
+CWPROBE   ok   HULL_Tail: the hull floor is there under the roof
+CWPROBE still hull_seed7_HULL_Tail_outside: FORCED: the hour is set to 12:00. HULL_Tail from outside, noon, the weather not forced (Snowfall)
+CWPROBE still hull_seed7_HULL_Tail_into_end_a: FORCED: the hour is set to 12:00. HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+CWPROBE still hull_seed7_HULL_Tail_into_end_b: FORCED: the hour is set to 12:00. HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+CWPROBE still hull_seed7_HULL_Tail_end_a_25m: FORCED: the hour is set to 12:00. HULL_Tail: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+CWPROBE still hull_seed7_HULL_Tail_end_b_25m: FORCED: the hour is set to 12:00. HULL_Tail: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+CWPROBE still hull_seed7_HULL_Tail_inside: FORCED: the hour is set to 12:00. HULL_Tail from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+CWPROBE still hull_seed7_HULL_Tail_floor_patch: FORCED: the hour is set to 12:00. HULL_Tail: where the floor stands highest over the snow, from 1.6 m above
+CWPROBE   snow banks: 23 in the model, 23 solid shapes; 0 of them rise less than 15 cm over the snow under their top (buried)
+CWPROBE   ok   a line from above hits every solid bank (23 of 23)
+CWPROBE   ok   a shot from outside, 8 ways round at 0.4 of its height, aimed under its top, hits the bank (184 of 184; a miss can be a line past a thin end)
+CWPROBE   ok   a body let fall from 3 m over COL_BERM_NoseBank lands on it (it stops on the bank; its top is 1.6 m over the snow beside it)
+CWPROBE   ok   set 0.3 m over the top of COL_BERM_NoseBank and let go, he stands on it (-4 cm under its top after 2 s; the top is 1.6 m over the snow)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnBeforeRendering (UnityEngine.Rendering.RenderGraphModule.RenderGraph) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/UniversalRendererRenderGraph.cs:815)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnRecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/UniversalRendererRenderGraph.cs:698)
+UnityEngine.Rendering.Universal.ScriptableRenderer:RecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/ScriptableRenderer.cs:967)
+CWPROBE still hull_seed7_bank_he_stands: FORCED: the hour is set to 12:00. he stands on the snow bank COL_BERM_NoseBank, 1.6 m over the snow
+CWPROBE   FOR ART: snow faces steeper than 36 degrees after laying on the ground: 423.8 m2 in all. Most: BERM_NoseBank 27.5 m2 (steepest 64 deg); BERM_W_00 24.7 m2 (steepest 58 deg); BERM_W_02 23.3 m2 (steepest 61 deg); BERM_Wedge_Mid_Front 23.2 m2 (steepest 58 deg); BERM_W_06 23.1 m2 (steepest 53 deg); BERM_E_01 22.3 m2 (steepest 59 deg); BERM_E_07 22.0 m2 (steepest 59 deg); BERM_W_01 21.5 m2 (steepest 55 deg)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnBeforeRendering (UnityEngine.Rendering.RenderGraphModule.RenderGraph) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/UniversalRendererRenderGraph.cs:815)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnRecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/UniversalRendererRenderGraph.cs:698)
+UnityEngine.Rendering.Universal.ScriptableRenderer:RecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@bb605c4bc710/Runtime/ScriptableRenderer.cs:967)
+CWPROBE still hull_seed7_nose_bank_25m: FORCED: the hour is set to 12:00. the nose bank from 25 m on its outer side, eye 1.6 m
+CWPROBE   ok   the hull fire (in HULL_Nose) is not under a snow bank or wedge (free)
+CWPROBE   ok   his place by it (in HULL_Nose) is not under a snow bank or wedge (free)
+CWPROBE   ok   the wood pile (in HULL_Nose) is not under a snow bank or wedge (free)
+CWPROBE still hull_seed7_inside_by_fire: FORCED: the hour is set to 12:00. inside HULL_Nose by the game's own fire, noon
+CWPROBE still hull_seed7_site_outside: FORCED: the hour is set to 12:00. the crash site from 30 m, HULL_Nose in the middle, noon, the weather not forced (Snowfall)
+CWPROBE   night, 23:00 SET: 2 of 2 pieces of the hull fire burn. Whether the door ends can be seen is judged by eye on the three night stills, not measured
+CWPROBE still hull_seed7_night_by_fire: FORCED: the hour is set to 23:00. inside HULL_Nose by its fire at night
+CWPROBE still hull_seed7_night_to_end_a: FORCED: the hour is set to 23:00. from his place by the fire toward the hull's end, night: can the door end be seen?
+CWPROBE still hull_seed7_night_to_end_b: FORCED: the hour is set to 23:00. from his place by the fire toward the hull's end, night: can the door end be seen?
+CWPROBE   NOT done by the bot: walking up a bank and climbing it by the keys
+CWPROBE RESULT cw27 seed 7: PASS
+CWPROBE seed 7 done, exit 0

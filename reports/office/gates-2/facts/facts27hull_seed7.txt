@@ -1,0 +1,28 @@
+=== ART-CRASH-FIX, seed 7: the hour is SET to 12:00, the weather is the game's own (Snowfall, wind 1.2 m/s) ===
+  HULL_Nose leans 18.0 degrees with the ground (the ground under it slopes 17.2); the fit: ends 19 and 20 cm under before pass 2, pitched -0.1 degrees, moved 0 cm
+  HULL_Nose: the floor's last 1.5 m at each end lies 18 cm and 24 cm under the snow on average (its highest bit there -27 and -1 cm under; ledges over 1 m left out)
+  ok   HULL_Nose: no end of the floor lies over the snow, and the lower end is 10 cm or more under it (the Lead: 10 to 30 cm)
+  HULL_Nose: 44.2 m2 under its roof; the floor was found under 36.7 m2 of that; it lies 14 cm under the snow on average; it stands OVER the snow on 3.3 m2, more than 35 cm over on 2.7 m2 (highest 400 cm over, at 46.2, -135.6)
+  ok   HULL_Nose: the hull floor is there under the roof
+  HULL_Mid leans 12.1 degrees with the ground (the ground under it slopes 11.9); the fit: ends 20 and 20 cm under before pass 2, pitched 0.0 degrees, moved 0 cm
+  HULL_Mid: the floor's last 1.5 m at each end lies 14 cm and 24 cm under the snow on average (its highest bit there -12 and 2 cm under; ledges over 1 m left out)
+  ok   HULL_Mid: no end of the floor lies over the snow, and the lower end is 10 cm or more under it (the Lead: 10 to 30 cm)
+  HULL_Mid: 68.9 m2 under its roof; the floor was found under 57.5 m2 of that; it lies 25 cm under the snow on average; it stands OVER the snow on 2.6 m2, more than 35 cm over on 2.1 m2 (highest 424 cm over, at 25.5, -145.3)
+  ok   HULL_Mid: the hull floor is there under the roof
+  HULL_Tail leans 20.9 degrees with the ground (the ground under it slopes 21.6); the fit: ends 20 and 20 cm under before pass 3, pitched 0.0 degrees, moved 0 cm
+  HULL_Tail: the floor's last 1.5 m at each end lies 18 cm and 17 cm under the snow on average (its highest bit there -21 and -19 cm under; ledges over 1 m left out)
+  ok   HULL_Tail: no end of the floor lies over the snow, and the lower end is 10 cm or more under it (the Lead: 10 to 30 cm)
+  HULL_Tail: 44.9 m2 under its roof; the floor was found under 37.4 m2 of that; it lies 25 cm under the snow on average; it stands OVER the snow on 1.9 m2, more than 35 cm over on 0.6 m2 (highest 388 cm over, at -12.3, -161.2)
+  ok   HULL_Tail: the hull floor is there under the roof
+  snow banks: 23 in the model, 23 solid shapes; 0 of them rise less than 15 cm over the snow under their top (buried)
+  ok   a line from above hits every solid bank (23 of 23)
+  ok   a shot from outside, 8 ways round at 0.4 of its height, aimed under its top, hits the bank (184 of 184; a miss can be a line past a thin end)
+  ok   a body let fall from 3 m over COL_BERM_NoseBank lands on it (it stops on the bank; its top is 1.6 m over the snow beside it)
+  ok   set 0.3 m over the top of COL_BERM_NoseBank and let go, he stands on it (-4 cm under its top after 2 s; the top is 1.6 m over the snow)
+  FOR ART: snow faces steeper than 36 degrees after laying on the ground: 423.8 m2 in all. Most: BERM_NoseBank 27.5 m2 (steepest 64 deg); BERM_W_00 24.7 m2 (steepest 58 deg); BERM_W_02 23.3 m2 (steepest 61 deg); BERM_Wedge_Mid_Front 23.2 m2 (steepest 58 deg); BERM_W_06 23.1 m2 (steepest 53 deg); BERM_E_01 22.3 m2 (steepest 59 deg); BERM_E_07 22.0 m2 (steepest 59 deg); BERM_W_01 21.5 m2 (steepest 55 deg)
+  ok   the hull fire (in HULL_Nose) is not under a snow bank or wedge (free)
+  ok   his place by it (in HULL_Nose) is not under a snow bank or wedge (free)
+  ok   the wood pile (in HULL_Nose) is not under a snow bank or wedge (free)
+  night, 23:00 SET: 2 of 2 pieces of the hull fire burn. Whether the door ends can be seen is judged by eye on the three night stills, not measured
+  NOT done by the bot: walking up a bank and climbing it by the keys
+RESULT cw27 seed 7: PASS

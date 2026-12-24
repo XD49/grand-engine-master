@@ -1,0 +1,59 @@
+compile | exit 0 | 17 s | error CS lines 0
+cw24_seed2 | exit ? | 171 s | result: CWPROBE RESULT cw24 seed 2: 1 FAILED | crash False | rtFail True | others 2 | dev:     Renderer: Null Device | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+    CWPROBE   FAIL after the blind time it waited on the lost spot, searched and locked again in the open (19.6 s after the flash; Systems: 18); a flash inside the 20 s rest was refused
+cw24_seed3 | exit 0 | 160 s | result: CWPROBE RESULT cw24 seed 3: PASS | crash False | rtFail True | others 2 | dev:     Renderer: Null Device | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+cw24_seed7 | exit 1 | 235 s | result: CWPROBE RESULT cw24 seed 7: 5 FAILED | crash False | rtFail True | others 2 | dev:     Renderer: Null Device | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+    CWPROBE   FAIL 4 s into the wait on the lost spot the pool is still drawn (strength 0.00) and the dimming is off (its share 0.00)
+    CWPROBE   FAIL he stood in the open: locked again 45.0 s after it lost him; wanted 71.7 -> 0.0 (a new lock adds 10)
+    CWPROBE   FAIL the second lock lands 1175.25 m from his feet (state Wandering, something solid came between; narrowed 5.0 s after the lock; in the 1 s wait he moved 0.00 m, the light was at most 1360.35 m off, 242 frames, the longest 18 ms)
+    CWPROBE   FAIL a flash: blind for 0.3 s, the lock broken, wanted fell by 0.0; a second flash at once was refused
+    CWPROBE   FAIL after the blind time it waited on the lost spot, searched and locked again in the open (40.3 s after the flash; Systems: 18); a flash inside the 20 s rest was refused
+cw24_seed13 | exit 1 | 168 s | result: CWPROBE RESULT cw24 seed 13: 3 FAILED | crash False | rtFail True | others 0 | dev:     Renderer: Null Device | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+    CWPROBE   FAIL lost: the small light stayed 19.0 s on the spot, then opened
+    CWPROBE   FAIL 4 s into the wait on the lost spot the pool is still drawn (strength 1.00) and the dimming is off (its share 1.00)
+    CWPROBE   FAIL he stood in the open: locked again 19.0 s after it lost him; wanted 79.5 -> 79.5 (a new lock adds 10)
+NOGFX CW24 DONE
+cw24_seed2_gfx | exit 1 | 171 s | result: CWPROBE RESULT cw24 seed 2: 1 FAILED | crash False | rtFail False | others 2 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+    CWPROBE   FAIL after the blind time it waited on the lost spot, searched and locked again in the open (19.6 s after the flash; Systems: 18); a flash inside the 20 s rest was refused
+cw24_seed3_gfx | exit 0 | 162 s | result: CWPROBE RESULT cw24 seed 3: PASS | crash False | rtFail False | others 2 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+cw24_seed7_gfx | exit 1 | 237 s | result: CWPROBE RESULT cw24 seed 7: 5 FAILED | crash False | rtFail False | others 2 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+    CWPROBE   FAIL 4 s into the wait on the lost spot the pool is still drawn (strength 0.00) and the dimming is off (its share 0.00)
+    CWPROBE   FAIL he stood in the open: locked again 45.0 s after it lost him; wanted 71.7 -> 0.0 (a new lock adds 10)
+    CWPROBE   FAIL the second lock lands 1180.09 m from his feet (state Wandering, something solid came between; narrowed 5.0 s after the lock; in the 1 s wait he moved 0.00 m, the light was at most 1363.29 m off, 231 frames, the longest 13 ms)
+    CWPROBE   FAIL a flash: blind for 0.3 s, the lock broken, wanted fell by 0.0; a second flash at once was refused
+    CWPROBE   FAIL after the blind time it waited on the lost spot, searched and locked again in the open (40.3 s after the flash; Systems: 18); a flash inside the 20 s rest was refused
+cw24_seed13_gfx | exit 1 | 168 s | result: CWPROBE RESULT cw24 seed 13: 3 FAILED | crash False | rtFail False | others 2 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+    CWPROBE   FAIL lost: the small light stayed 19.0 s on the spot, then opened
+    CWPROBE   FAIL 4 s into the wait on the lost spot the pool is still drawn (strength 1.00) and the dimming is off (its share 1.00)
+    CWPROBE   FAIL he stood in the open: locked again 19.0 s after it lost him; wanted 79.5 -> 79.5 (a new lock adds 10)
+GFX CW24 DONE
+cw22_seed2_gfx | exit 0 | 344 s | result: CWPROBE RESULT cw22 seed 2: PASS | crash False | rtFail False | others 2 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw22_seed3_gfx | exit 0 | 424 s | result: CWPROBE RESULT cw22 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw22_seed7_gfx | exit 0 | 386 s | result: CWPROBE RESULT cw22 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw22_seed13_gfx | exit 0 | 414 s | result: CWPROBE RESULT cw22 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw23_seed2_gfx | exit 0 | 119 s | result: CWPROBE RESULT cw23 seed 2: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw23_seed3_gfx | exit 0 | 153 s | result: CWPROBE RESULT cw23 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw23_seed7_gfx | exit 0 | 141 s | result: CWPROBE RESULT cw23 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw23_seed13_gfx | exit 0 | 168 s | result: CWPROBE RESULT cw23 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw25_seed2_gfx | exit 0 | 125 s | result: CWPROBE RESULT cw25 seed 2: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw25_seed3_gfx | exit 0 | 72 s | result: CWPROBE RESULT cw25 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw25_seed7_gfx | exit 1 | 74 s | result: CWPROBE RESULT cw25 seed 7: 1 FAILED | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+    CWPROBE   FAIL blind: the wide light went pale (1.00 -> 0.35 of its strength) and is back at 0.96 after
+cw25_seed13_gfx | exit 0 | 75 s | result: CWPROBE RESULT cw25 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw27_seed2_gfx | exit 0 | 52 s | result: CWPROBE RESULT cw27 seed 2: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw27_seed3_gfx | exit 0 | 41 s | result: CWPROBE RESULT cw27 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw27_seed7_gfx | exit 0 | 41 s | result: CWPROBE RESULT cw27 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw27_seed13_gfx | exit 0 | 44 s | result: CWPROBE RESULT cw27 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw28_seed2_gfx | exit 0 | 191 s | result: CWPROBE RESULT cw28 seed 2: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw28_seed3_gfx | exit 1 | 183 s | result: CWPROBE RESULT cw28 seed 3: 1 FAILED | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+    CWPROBE   FAIL CoverRock_Low_B, standing: called to him behind the rock it settles and does not lock (Locked; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 0.0 s
+cw28_seed7_gfx | exit 0 | 183 s | result: CWPROBE RESULT cw28 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw28_seed13_gfx | exit 0 | 203 s | result: CWPROBE RESULT cw28 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw29_seed2_gfx | exit 0 | 316 s | result: CWPROBE RESULT cw29 seed 2: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw29_seed3_gfx | exit 0 | 310 s | result: CWPROBE RESULT cw29 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw29_seed7_gfx | exit 0 | 308 s | result: CWPROBE RESULT cw29 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw29_seed13_gfx | exit 0 | 312 s | result: CWPROBE RESULT cw29 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+ALL GFX DONE
+sleeper_gfx | exit 0 | 40 s | result: LOOPC GATE PASSED | focus ok 3 miss 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488)
+    LOOPC errors logged: 0
+SLEEPER DONE

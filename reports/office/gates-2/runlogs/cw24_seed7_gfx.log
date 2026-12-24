@@ -1,0 +1,26 @@
+﻿    Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488)
+CWPROBE === WATCH-GAZE step 1, the crash world, seed 7 ===
+CWPROBE   ok   switched on and not called: the old slow search runs alone (state Wandering, the pool's strength 0.00)
+CWPROBE       he stands in the open 50 m from the wake spot; the eye is 2953 m off and looks down at 23 degrees
+CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+CWPROBE   ok   it turned 16.6 degrees in 1.1 s (15 a second), wide all the way, and he was not found yet
+CWPROBE   ok   it held 8.9 s, then he was found, 10.0 s after the call (Systems: about 10 s): wanted 60, state Locked
+CWPROBE   ok   locked: the light is 12 m wide and lands 0.00 m from his feet, +0.00 m in height (his feet -0.16 m from the snow's top; the generator's land there is -0.4 m off)
+CWPROBE   ok   Coder 2's light is set there at full strength, and the ribbon runs to the same place (the day dims to 1.00, daylight 0.00)
+CWPROBE   ok   seen well for 5 s: wanted 61.0 -> 63.0
+CWPROBE   ok   a 15 s walk (1.78 m a second): locked all the way, he was never more than 0.0 m from its middle
+CWPROBE   ok   a sprint (1.81 m a second against its 2.3) left the light after 31.8 s (something solid came between)
+CWPROBE   ok   lost: the small light stayed 5.0 s on the spot, then opened
+CWPROBE   FAIL 4 s into the wait on the lost spot the pool is still drawn (strength 0.00) and the dimming is off (its share 0.00)
+CWPROBE   FAIL he stood in the open: locked again 45.0 s after it lost him; wanted 71.7 -> 0.0 (a new lock adds 10)
+CWPROBE   FAIL the second lock lands 1180.09 m from his feet (state Wandering, something solid came between; narrowed 5.0 s after the lock; in the 1 s wait he moved 0.00 m, the light was at most 1363.29 m off, 231 frames, the longest 13 ms)
+CWPROBE   FAIL a flash: blind for 0.3 s, the lock broken, wanted fell by 0.0; a second flash at once was refused
+CWPROBE   FAIL after the blind time it waited on the lost spot, searched and locked again in the open (40.3 s after the flash; Systems: 18); a flash inside the 20 s rest was refused
+CWPROBE   ok   let go: it turned back and the old slow search runs alone again, its ribbon as before (the pool's strength 0.00)
+CWPROBE   ok   the call taken back while it held (the fire out): it turned away and he was never found
+CWPROBE   ok   under the roof 42 m from the wake spot: found (wanted 60), and it went straight to the wide search
+CWPROBE   ok   it never saw him and never locked; wanted ran down and he was free after 30.0 s (60 at 2 a second)
+CWPROBE   ok   free: it turned back to the old slow search
+CWPROBE       told: found 2, locked 1, lost him 1, freed 2, blinded 0
+CWPROBE RESULT cw24 seed 7: 5 FAILED
+CWPROBE seed 7 done, exit 1
