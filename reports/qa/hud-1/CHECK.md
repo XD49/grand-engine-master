@@ -1,4 +1,32 @@
-# Check: HUD-1, second look (labels, cons, world gates)
+# Check: HUD-1, third look (wind blocks, four answers)
+
+**PASS WITH NOTES.** The wind change and the four answers hold. Keep the three dark night stills off the board: they show broken night snow.
+
+Checked at `bb48224ec` on `claude/coder6-freeclimb-0f9443`: `HudTop.cs`, `HudTopLook.asset`, `top_gate.txt`, `wind.txt`, `world_gates.txt`, `stills.txt`, the page, all 14 stills. I ran no Unity.
+
+1. **I was wrong last time.** I wrote that all 14 stills may go on the board. The pale snow was already on the dark night ones and I missed it.
+2. **The near snow does not follow the hour.** I measured `3_dark_night_real.png`, brightness of 255.
+   - Near snow: 184 at night, 207 on the white day.
+   - Ground just behind it: 19 at night, 177 on the white day.
+   - So nobody can judge from these three stills how the HUD reads at night. The by-a-fire stills do not show the fault.
+3. **"FAULT, not the HUD" is not proved.** The label states it, but the cause is open. The still script also jumps the clock to midnight (`HudStills.cs` 87), so the script could be the cause. One normal night, reached by playing, would show if the game has the fault.
+4. **The strike times have no log.** 0.46 to 0.52 s and 2.081 s are only in the page's text (line 34). They fit my own sum from the code.
+5. **Slow frames are still open.** 22 of 3154 frames over 50 ms in step 2, not reached again. The page says so.
+6. **The world gates are older than the wind change.** After it only Top, Wind and Stills ran. The page says so. The change touches only the wind blocks.
+
+Holds up:
+- The blocks go out at 0.6, 2.5, 6.5 and 10.5 m/s, as on the UI sheet (`a33318f89`).
+- Clear dusk at 0.50 to 0.51 m/s: 0 blocks and 0 changes in 60 s.
+- The base's red lines are now beside the new ones. Only two differ: the first strike, and the twig at -3 cm, on the check's limit. The page names both.
+- The missing LoopGate line is explained: the thrown stick, -4 cm before, 0 cm now.
+
+**For the Lead:**
+- The pale night snow needs an owner. It may be in the game and not only in the stills.
+- Still open for the director: frost over or under the HUD, and shade or gutter.
+
+---
+
+## Older check: HUD-1, second look (labels, cons, world gates)
 
 **PASS WITH NOTES.** The 14 stills may go on the director's board. All the changes I asked for are done.
 

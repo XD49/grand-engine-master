@@ -1,4 +1,34 @@
-# Check: WATCH-BEAM-1, the joined snow code (second read)
+# Check: WATCH-BEAM-1, answers to my notes (third read)
+
+**PASS WITH NOTES.** The raid numbers match the log. One thing must not slip through: the branch turns on a look the director has not approved.
+
+Checked at `bfd4b7c2a` (code `38cf2adab`) on `survival/watch-beam-1`: `facts_tread.txt`, `gates.txt`, `tests_core_move.txt`, the four wb10 stills, and the code change since `066c5b099`. I ran no Unity.
+
+1. **The defaults are not what he approved.** `WatchBeamSettings.asset` has `smooth: 1` and `shadowPx: 1024`. He approved the unsmoothed light with 2048. Both are waiting for his answer. If this merges before he answers, the approved look changes without him.
+2. **The change on his body is easy to see.** In `wb10_samepose_day.jpg` and `wb10_samepose_night.jpg` the ragged edge becomes a clean one, and the dark half covers more of him. I measured a strip left of the middle of the chest: 137 to 92 by day, 100 to 36 at night. The snow around him stays the same, 239 and 199.
+3. **His brightness numbers have no log line.** 208 to 202, 189 to 181, 158 to 110 and 116 to 50 are only in the message. My own measures go the same way.
+4. **"At most 1 step of 255 outside the HUD text" at night has no proof.** The log says 14,609 and 13,701 pixels differ, by up to 167 and 170. Nothing in the log splits off the text. By day the claim is proved: 0 pixels differ.
+5. **Joined snow gains nothing by day and about 1 ms at night.** Middle frame: 34.5 to 34.8 and 34.7 to 34.7 by day, 36.3 to 35.4 and 37.7 to 36.4 at night. The price is 0.7 to 0.9 ms of processor time and up to 56.5 MB. The message says this openly.
+6. **The slow frames are not explained.** About 35 ms is 28 frames a second. The earlier 16 to 27 ms run has no file here.
+7. **"Same four gates fail as before" holds, but Swarm was not run on the old code.** `gates.txt` says "OLD swarm: not run". So its red check 5 has no line to compare.
+8. **Save and load with joined snow was still not run.** Snowfall is now covered: the night runs had 1.5 cm an hour and 6 m/s of wind.
+
+Holds up:
+- The shadow check is proved. With all shadows taken away it calls 306 of 306 lost, by day and at night.
+- With one machine taken away, the same-place check finds 142 of 142 by day and 139 of 141 at night.
+- In the real run the same-place check finds 0 lost and 0 jumps, in 538 shadows by day and 556 at night.
+- The night's 6 lost and 2 jumps come from the beside check only. The same-place check reads 89 to 97% in those frames.
+- 4 of 5,026 joins took over 1.5 ms, the worst 5.07 ms.
+- 130 of 130 tests pass, now with a file.
+- The Core change is only a switch for the tests. Nothing in it touches presses or saves.
+
+**For the Lead:**
+- Ask the director before the merge: 1024 or 2048, and smooth or as approved. The two samepose stills show smooth against approved.
+- Is about 1 ms at night worth the memory? That is yours to weigh.
+
+---
+
+## Older check: WATCH-BEAM-1, the joined snow code (second read)
 
 **PASS WITH NOTES.** I found no fault in the code. Three things are right by reading only: no run shows them.
 
