@@ -8,8 +8,11 @@ What the test forced is written on every side-by-side and in `reports/hud1/sleep
 2. **No injector on the screen.** The drawing has one at the right. The world has nothing that gives him one, so its box stays away.
 3. **Oiled and fed never show.** The signs are built; nothing in this world sets them.
 4. **Two plates at a burning fire.** "Lasts the night" and the key prompt stand close together. The drawing shows the words alone.
-5. **The words count the fire that is nearest, from now to the end of the night.** The same start fires say "Will not last the night" at noon and "Lasts the night" in the middle of the night.
+5. **The words are about the fire he looks at**, within 4.5 m, not the nearest one. They count from now to the end of the night: the same start fires say "Will not last the night" at noon and "Lasts the night" in the middle of the night.
 6. **No picture for scrap, core, cloth, powder, coal and some others.** They show their names in the slot.
+
+7. **This branch carries FIRE-STATUS-1 (Coder 5's 956fc5fa8), which has not passed.** No fire that said "Lasts the night" was left alone until dawn, and its count is 14% off (limit 10%). The words can be turned off with one switch (`FireLastSettings.on`). Off or wait: the Lead's call.
+8. **No sleeper still shows these approved parts:** the stamina line, the chosen slot, the red signs other than cold, the build cost, the hold bar, the reload strip. They are shown only in the HUD's own scene (`HudGate.Hud`), not in this world.
 
 ## What differs from the drawings
 - The round count has no fine lines through it (the drawing has).
@@ -22,7 +25,7 @@ What the test forced is written on every side-by-side and in `reports/hud1/sleep
 
 ## Gone from the picture
 The "feels like" text, the block of key hints, the red bar, the grey slot boxes and the tests' panels. The old code is switched off, not deleted.
-Test panels come back with the ` key.
+Test text and test keys work only when the menu "GE/HUD/Test text and test keys in Play" is ticked. It starts unticked. The first version of this page said the ` key brought them back; that was wrong, it was H, and H also brought the old help text.
 
 ## Not built, because not decided
 The blink in the last ten seconds; good signs fading while he aims; the new too-heavy sign; "Lasts the night if you feed it"; UI-PACK-1's extras.
@@ -30,8 +33,4 @@ The blink in the last ten seconds; good signs fading while he aims; the new too-
 ## Checks
 - `HudGate.Sleeper` (new: this world, all stills, one canvas in each): PASSED, 0 errors. Its first run was void: the game had paused itself because its window was not in front.
 - `LoopTools.SleeperWorldGate`: PASSED, 0 errors.
-- `HudGate.Hud` and `HudGate.Top` (HUD alone, all screen shapes): PASSED.
-- `HudGate.Count`, two scenes (`count_sleeper_playground.txt`): one HUD and nobody else draws in both. Pack clicks in the world: all pass (made by hand, moved, halved, dropped).
-- Red in that count, 2 lines: Survival_Loop opened without the sleeper's switches has the old body. Known, carried from HUD-1.
-- Red in that count, 3 lines: the pack clicks in the **playground**. The likely cause, read in the code and not proven: the playground's own pack and the world's pack are both there and both hear the click. Joining them was already set aside for later. Not in the sleeper world.
-- Not run: the Watcher's and the crash's own button tests, whose old panels I put behind the ` key; the siege, build, grid and gun scenes.
+@@CHECKS@@
