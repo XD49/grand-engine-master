@@ -16,7 +16,7 @@
 - [Design frame](design-frame-factorio-helldivers.md) — factory ~4x shorter than Factorio, fewer chores and
 - [Game title](game-title.md) — the game is "Grand Engine Master"; role 1 renamed Grand Mechanist (GM for
 - [Lead token management](lead-token-management.md) — pace to ~100% weekly by reset; hourly token-watch
-- [Approval Board](approval-board.md) — director's phone board (v96); Lead seeds cards in db `decisions`
+- [Approval Board](approval-board.md) — v2 made 12-24 (artifact CkCdET6…): cards approve/revise/discard/hold, all media, Studio tab; db `cards` + `depts`
 - [Cards need visuals](cards-need-visuals.md) — no text-only cards for visual decisions; director wants
 - [Game length](game-length.md) — 8-12 h factory + 8-12 h fighting = 16-24 h to wake the engine, then
 - [Lock, then build](lock-then-build.md) — approved working plan: lock design before code; tracks first-10
@@ -203,3 +203,15 @@
 - [One body, one world first](one-body-one-world-first.md) — 12-23: combine climb + crash world + raid with the new character; same body/keys in every playground; raid = core pulse calls the Watcher
 - [Look before sending stills](look-before-sending-stills.md) — 12-23: open every picture first; stills must be in the approved look (white day, fog), orders name the look
 - [No one waits on the Lead](no-one-waits-on-lead.md) — 12-24: queues of 2+, continue after each push, Checker gets deliveries direct, Lead refills idle sessions first
+- [Watcher is not a destination](watcher-is-not-a-destination.md) — 12-24: never plan a route 'to the Watcher'; it is the guard to avoid, trips aim higher up
+- [More to do than cores](more-to-do-than-cores.md) — 12-24: world needs other activities besides stealing sleeper cores; use decided ones first (wrecks, components, food, landmarks)
+- [Cliffs free, loot on cliffs](cliffs-free-loot-on-cliffs.md) — 12-24: closed cliff line REJECTED (too hand made); cold is the gate; cliffs spawn freely, loot ON cliffs; simple gen rules
+- [Sleepers: many, respawn](sleepers-many-and-respawn.md) — 12-24: not easy to find, many per world, respawn at a new place so they never run out; open field + Watcher sees the raid = yes
+- [Loot modifiers on finds](loot-modifiers-on-finds.md) — 12-24: found weapons, clothes, armour roll PoE-style modifiers so a repeat find can be an upgrade; not started
+- [LD land is not the game's land](ld-land-is-not-the-games-land.md) — 12-24: LD pages are counted on the 8 km land (LD tools only); the game runs the older land; first sleeper play is on the game's land
+- [Board answers 12-24 afternoon](board-answers-12-24-afternoon.md) — wanted line settled; map warmth mode + radar-pulse dots; crafting icon grid in tabs; Minecraft-style inventory mouse; engine shown on the vehicle; whole plane designed first
+- [Sleeper hints the next zone](sleeper-hints-next-zone.md) — 12-24 idea: a zone's sleeper = the next zone's enemy, seen frozen first; sleepers and cores in 8 tiers; waits for the tier 1 verdict
+- [Fire status + forecast](fire-status-and-forecast.md) — 12-24 DECIDED: fire says in words if it lasts the night, no feed key, recounts on changes, counts tonight's weather; forecast tool idea → brutal blizzards
+- [Cloth reacts to wind](cloth-reacts-to-wind.md) — 12-24: small test ordered (CLOTH-WIND-1 Coder 4 shader, ART-CLOTH-WIND-1 mesh); cloth = how he reads the wind
+- [One balance spreadsheet](one-balance-spreadsheet.md) — 12-24: AFTER the sleeper verdict: regroup + brainstorm, then one formula spreadsheet drives all balance and the game reads it
+- [Sleeper play 1](sleeper-play-1-12-24.md) — 12-24: first play, no verdict yet; remove start wind breaker, gun should be found, black screen fault, night-camp enemy idea, got stuck at night
