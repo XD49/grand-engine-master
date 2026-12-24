@@ -2,33 +2,38 @@
 
 **Counted on the new 8 km land, on 1 m ground. A proposal: nothing is in the game.**
 
-**The idea: the cloth for a piece always lies one step below the height that piece opens.** So he must make something before he can go higher.
+**Version 2, after the Checker sent it back.** The coat is at the crash again. The soldiers now stand in empty squares, so the beat of LD-BEAT-3 keeps its 63 %.
+
+**The idea: the cloth for a piece lies one step below the height that piece opens.** So making something is the safe way up.
 
 ![Where the cloth lies on seed 1](cloth_seed1.png)
 
 ## Weak points first
 
-1. **Today cloth gates nothing.** 4 cloth lie at the crash, and the warm clothes need 3. With two soldiers he can even mend the suit without the parachute. The rule only works if the crash gives 1 cloth, not 4.
-2. **He sees the parachute from the way to the pilot on only 10 of 40 seeds.** On the others he must look around up there.
-3. **On 12 of 40 seeds the parachute costs more than 5 extra minutes,** at the worst 9.8 (seed 23). The middle is 3.1. Soldiers farther out are the other way to the 3 cloth.
-4. The suit part needs the torn suit (SYS-CLOTHES-CRAFT-1), which is not decided. The amounts are Systems' numbers, and guesses.
+1. **On a calm day he can skip the warm clothes.** In the coat alone he reaches the pilot alive on 37 of 40 seeds. If he puts the torn suit on within 10 seconds, he comes home alive on 36. After a full minute there it is 17. **On a windy day (2 m/s) he dies on the way up on all 40.** So the first step is a strong reason, not a lock.
+2. **Today cloth gates nothing.** 4 cloth lie at the crash, and the warm clothes need 3. The rule only works if the crash gives 1 cloth.
+3. **He often cannot see the soldiers from the crash.** A lone soldier shows from 55 m. On 22 of 40 seeds one shows from somewhere on the edge of the crash field, 45 m out. On the other 18 he must walk out and look.
+4. **He sees the parachute from the way to the pilot on only 7 of 40 seeds.** On the others he must look around up there.
+5. **On 15 of 40 seeds the parachute costs more than 5 extra minutes,** at the worst 10.6 (seed 23). The middle is 3.4. Soldiers farther out are the other way to the 3 cloth.
+6. The suit part needs the torn suit (SYS-CLOTHES-CRAFT-1), which is not decided. The amounts are Systems' numbers, and guesses.
 
 ## The rule
 
 | Height | What lies there | What the bench makes | It opens |
 |---|---|---|---|
-| Crash | 1 cloth | | |
-| **Under 25 m** | The two soonest things are dead soldiers: the coat and 2 cloth | **Warm clothes** (coat + 3 cloth) | 50 m |
+| Crash | The coat on the seat row body, as the director agreed, and 1 cloth | | 25 m |
+| **Under 25 m** | Two dead soldiers near the crash, 1 cloth each | **Warm clothes** (coat + 3 cloth) | 50 m |
 | **25 to 45 m** | The pilot with the torn suit, and the parachute with 3 cloth | **The mended suit** (torn suit + 3 cloth) | The wreck, 80 to 110 m |
 
-- **No thing moves.** The places are those of the beat (LD-BEAT-3). The height only decides what lies on them. So there is no path and no trail.
-- **It works on all 40 seeds:** each has two places under 25 m and one at 25 to 45 m. The first soldier is about 1 minute from the crash, the second at most 2.8.
-- **By chance it does not work.** Without the rule only 7 of 40 seeds have a parachute at that height within 8 minutes.
+- **The places come from the seed, by the rule of LD-BEAT-3.** There is no path and no trail.
+- **The soldiers go into the nearest empty squares,** so nothing tall goes away. On some seeds no empty square is near enough. There a soldier takes the place of another thing (10 of 80).
+- **The parachute hangs on a dead tree.** So the generator must put a tree there with it.
+- **It works on all 40 seeds.** The first soldier is about 1 minute from the crash, the second about 2.4, at most 3.3.
 
 ## One question for the director
 
 **May the crash give 1 cloth instead of 4?**
-- **Yes (my pick).** Then he must find two soldiers before the first warm clothes, about 3 to 4 minutes of walking.
-- **No.** Then he makes the warm clothes as soon as he has a coat, and only the suit is a real step.
+- **Yes (my pick).** Then he looks for two soldiers before he makes the first warm clothes.
+- **No.** Then he makes the warm clothes at once, and only the suit is a real step.
 
-To repeat: `tools/level/ld_gen8/cloth.py` and `cloth_draw.py`. All places are in `cloth_40.json`.
+To repeat: `tools/level/ld_gen8/cloth.py` and `cloth_draw.py`. All places, minutes and the coat-alone trips are in `cloth_40.json`.

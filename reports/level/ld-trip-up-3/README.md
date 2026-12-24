@@ -2,19 +2,24 @@
 
 **Counted on the new 8 km land, on 1 m ground. It is not in the game yet, and nobody has played it.** The wind curve is approved (SYS-COLD-GATE-1 version 2).
 
-**The answer: with the wreck soonest from the pilot, 27 of 40 seeds work in one day. All 40 work in one day or two.** With today's wreck place only 14 work in one day.
+**Version 3, with the Checker's notes.** Older one-day numbers were wrong by two: seeds 6 and 37 come home at 19:03.
+
+**The answer: with the wreck soonest from the pilot he can do the trip in one day on 25 of 40 seeds. On a calm day all 40 work in one day or two.** With today's wreck place 12 work in one day.
+
+**The director approved a trip of two days.** The near wreck moves away from that: more seeds can be done in one day. One question for the Lead is at the end.
 
 ![The first trip](first_trip.png)
 
 ## Weak points first
 
-1. **"80 to 110 m" and "soonest from the pilot" do pull against each other.** They do not break each other: all 40 seeds have a place that obeys both. The price is in the next part.
-2. **On seeds 19, 24, 32 and 38 he freezes on the way home if he does not stay the night.** Today's place has 8 such seeds.
-3. **On seeds 22 and 23 the night in the wreck kills him** if he keeps all but two pieces of wood until 20:00. He freezes before that. Both seeds work in one day, so he must go home, or light the fire sooner.
-4. **He arrives colder.** The middle warmth at the wreck is 61, and 84 at today's place. The walk after the pilot is shorter, so the suit has less time to warm him.
-5. **On a windy day (2 m/s) seed 2 is hard:** he arrives with no warmth and 42 health. Nobody dies on the way up on any seed.
-6. **If the pilot's suit is torn (SYS-CLOTHES-CRAFT-1, not decided), going straight on does not work on any seed.** On 18 of 40 he dies before the wreck. On the rest he dies on the way home.
-7. The walking minutes are a guess: about 1.75 m/s on the flat, slower uphill, no deep snow.
+1. **The near wreck makes the approved two-day trip optional on 25 seeds.** At today's place it is optional on 12.
+2. **A windy day (2 m/s, all day) is much harder with the near wreck.** One day works on 14 seeds. On 18 he freezes on the way home. The night in the wreck still works on 38.
+3. **On seeds 22 and 23 the night in the wreck kills him,** also on a calm day, if he keeps all but two pieces of wood until 20:00. On a calm day he can go home the same day. On a windy day he can do neither. There he must light the fire sooner, or bring the suit home first.
+4. **On seeds 19, 24, 32 and 38 he freezes on the way home if he does not stay the night.** Today's place has 8 such seeds.
+5. **He arrives colder.** The middle warmth at the wreck is 61, and 84 at today's place. The walk after the pilot is shorter, so the suit has less time to warm him.
+6. **On a windy day seed 39 arrives with 32 health, seed 26 with 39 and seed 2 with 42.** Nobody dies on the way up on any seed.
+7. **If the pilot's suit is torn (SYS-CLOTHES-CRAFT-1, not decided), going straight on does not work on any seed.** On 18 of 40 he dies before the wreck, on the rest on the way home. Systems' page says 37, or 30 with the nearer wreck. I believe the difference is the way home, which is in my count.
+8. The walking minutes are a guess: about 1.75 m/s on the flat, slower uphill, no deep snow.
 
 ## Do the two rules fight?
 
@@ -29,7 +34,7 @@ This is the soonest good ground from the pilot, by height. Middle of 40 seeds, a
 
 - **The height costs about two and a half minutes of walking after the pilot,** against 60 to 80 m.
 - **Soonest from the pilot means farther from home.** The way home is 8.0 minutes, and 6.3 from today's place.
-- **I would keep both rules.** The height makes the suit needed. The near place gives more seeds the trip in one day.
+- **"80 to 110 m" and "soonest from the pilot" pull against each other,** but all 40 seeds have a place that obeys both.
 
 ## Seeds 1 to 3 in full
 
@@ -54,31 +59,25 @@ Seed 1's wreck stays where it was. On seeds 2 and 3 it moves (LD-WRECK-SEEN-1).
 | | Today's place | Soonest from the pilot |
 |---|---|---|
 | Reaches the wreck alive, also on a windy day | 40 | 40 |
-| **One day: home before dusk (19:00)** | **14** | **27** |
-| Home after dusk, alive | 18 | 9 |
+| **One day: home before dusk (19:00)** | **12** | **25** |
+| Home after dusk, alive | 20 | 11 |
 | Freezes on the way home | 8 | 4 |
 | **Two days: a night in the wreck, then home** | **40** | **38** |
 | Works in one day or in two | 40 | 40 |
+| Windy all day: home before dusk | 9 | 14 |
+| Windy all day: freezes on the way home | 12 | 18 |
+| Windy all day: a night in the wreck, then home | 40 | 38 |
 | Two days the other way: pilot and home, then the wreck and home on day two | 36 | 35 |
 
-- One day works on: 1, 2, 5 to 12, 15 to 18, 21, 22, 23, 25, 28, 29, 30, 33, 34, 35, 37, 39, 40.
-- The last row is Systems' idea with the bench. It fails on 19, 24, 31, 32 and 38: he comes home after dusk, but alive.
+- With the near wreck, one day works on: 1, 2, 5, 7 to 12, 15 to 18, 21, 22, 23, 25, 28, 29, 30, 33, 34, 35, 39, 40.
+- The last row is Systems' idea with the bench. With the near wreck it fails on 19, 24, 31, 32 and 38: he comes home after dusk, but alive. At today's place it fails on 19, 24, 32 and 38, and on 24 and 32 he freezes on the way home.
+- I took out the table of the other wind curves. The curve is approved, and the table had no data file.
 
-## Kept from the first version: other curves I tried
+## For the Lead
 
-Systems' curve is approved now. This table only shows why it is a good one.
-
-Calm day, start at 07:00 in made clothes. "Dies" is without the suit.
-
-| Curve | Seed 1 | Seed 2, today | Seed 2, proposed | Seed 3, today | Seed 3, proposed |
-|---|---|---|---|---|---|
-| **Systems, 0.05 to 50 m:** warmth at the wreck | 92 | 81 | 35 | 76 | 62 |
-| without the suit | dies 13:43 | dies 15:38 | dies 12:01 | dies 14:25 | dies 12:40 |
-| windy day: warmth at the wreck | 52 | 63 | 0, health 42 | 71 | 37 |
-| **No growth:** without the suit | lives | dies 16:43 | lives | lives | lives |
-| **Gentle, 0.03 to 70 m:** without the suit | dies 13:56 | dies 16:04 | dies 12:25 | dies 14:34 | dies 12:54 |
-| **Steep, 0.1 to 35 m:** warmth at the wreck | 72 | 65 | 0, health 83 | 76 | 62 |
-| **Grows to +2.4 at 68 m,** windy day: warmth at the wreck | 15 | 0, health 79 | dies 12:14 | 0, health 90 | dies 13:28 |
+**Must the trip take two days on every seed?**
+- **No (my pick).** A quick player may do it in one day on some seeds. Most first players will be slower than my count, because they search.
+- **Yes.** Then the near wreck does not do it. The wreck has to go farther out or higher, and he finds it less often.
 
 ## To repeat
 
