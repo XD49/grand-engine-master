@@ -1,0 +1,26 @@
+# Check: ART-CLIFF-REAL-3, big and small rocks, and two paths
+
+**PASS WITH NOTES.** Every number I ran again came out the same. Three things about the paths are missing from the page, and the director should know them before he answers.
+
+Checked at `40bec878b`: the page, the sheet, and `band.py`, `check.py` and `ledges.py`, run in a copy in Blender 5.1. Newest park note: add 168.
+
+1. **The two paths start at points typed in by hand, and the page does not say so.** `band.py` has the starts (196, 137) and (172, 152) in the code. From there a line climbs 19 degrees "whatever the hill does under it" (its own comment), and the land is cut to fit. The standing decision is no "hand ways planned into the land". The newer word is "some forming a path", said about rocks. How far it goes is not decided, see below.
+2. **The rule does not keep a path clear by itself.** I ran `band.py` with two other seeds. The paths stay the same, because no seed moves them. The rocks change. With seed 1, rock blocks path 1 at one spot. With seed 2 it blocks it at 13 spots, and the narrowest floor is 0.0 m. The page says "none" and lists "other pieces of land" as not checked. It does not say that the clear path is one lucky throw.
+3. **Path 1 passes both finds of the main band.** It comes within 6 m of find 1, about 7 m below it, and within 8 m of find 2, about 9 m above it. His decision is loot on the cliffs, as places worth climbing to. The page asks about easy paths, but does not say that they lead to the loot.
+4. **The feet of both paths lie on steep snow.** The land at their first points is 41 to 42 degrees. "Up through the band" is right, "from the valley" is not shown. The test covers only the line itself.
+5. **The fill is higher than the page says.** The page says "about 3 m". `band.py` prints 3.7 m, with the drifted snow counted.
+6. **"Before" for place 3 is given, the other four are not.** The ledge table has no old column.
+7. **The line that this land is not in the game stands under the picture, not first.** On the sheet, only the first picture says "Blender, not the game".
+
+**Con 1, the hanging feet:** named openly on the page and on the sheet. `check.py` finds no open lower edge over the snow on any of the 513 rocks. So the points are the shape of the foot, not a hole. They also show in both path 1 pictures, not only in the last one.
+
+**Place 3, 9.9 m:** inside the 10 m rule, on paper. With the two other seeds it is 3.8 and 2.1 m, so it is this throw and not the place.
+
+**Holds up:** `band.json`, `heap.npy` and `paths.npy` come out the same. 234 rocks in the main band and 513 in all, 427,029 and 803,520 triangles, sizes 0.16 to 2.93, rock hides 0.57. Paths 219 and 128 m, climbs 75 and 37 m, 22 and 21 degrees, floors 3.5 and 4.3 m. All five ledges and climbs match. The sheet shows before and now from the same place, as a fair pair.
+
+**For the Lead:**
+- **Do paths belong to the rule of the world, or only to this drawing?** If the game cuts paths into the land, that is a new rule beside "no hand ways". This one is the director's.
+- **Still open from last time:** may the rule put a ledge-rich rock at each find?
+
+**Not proved:** Unity, the speed, climbing or walking in the game, other land.
+
