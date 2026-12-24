@@ -39,3 +39,12 @@ old=0 run 7: CWPROBE   walked 109 m
 old=1 run 7: CWPROBE   walked 109 m
 old=0 run 8: CWPROBE   walked 109 m
 old=1 run 8: CWPROBE   walked 109 m
+
+== the two sieges with the audit on (GATE lines of their logs)
+siege with audit, run 1: LOOPC GATE FAILED | 5: the run: escaped False in 52 s, 35 m from the sleeper; died on the way 1
+siege with audit, run 2: LOOPC GATE FAILED | 5: the run: escaped False in 7 s, 35 m from the sleeper; died on the way 1
+So with parts: 2 with the audit failed, 1 of 3 without it passed: 1 of 5. Old way: 1 of 3.
+
+== the ground he stands on, in the sixteen 50 s walks: collider height minus the snow data, 9 points round him every 2 s
+parts: 1728 points, -20 to 17 mm
+old way: 1728 points, -20 to 17 mm

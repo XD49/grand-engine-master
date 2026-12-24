@@ -60,6 +60,8 @@ The audit draws each piece again as a whole and compares it with what is on scre
 - 160 s walks: 62, 326, 17 and 377 m with parts; 377, 377, 377 and 194 m the old way.
 - 50 s walks, eight each: six of eight went the full 109 m with parts, seven of eight the old way.
 - He freezes on open snow with W held in two of those eight with parts and one of eight the old way. It happens both ways, so parts are not the only cause. Whether it is the bot's keys or the game is **not known**.
+- **Gap:** "the old way" is a switch inside the new code, not the game from before VEH-1. So these walks cannot say if VEH-1 brought the freeze. The same walks on `14ab78a70` are still to run.
+- **Gap:** the audited walk is only 62 m. A long one with the audit is still to run.
 - The sample is small. It cannot rule out that parts make it a little more frequent.
 - The ground he stands on was at most 20 mm off the snow data, the same both ways (1728 points each).
 
@@ -85,7 +87,7 @@ Other proof, all on `4e54d2746`:
 
 All on `4e54d2746`.
 
-The siege gate on `8970db18d`: 1 of 5 passed with parts, 1 of 3 the old way (`walk.txt`). Every failure is the same line: the bot dies on the run home, 35 m from the sleeper. So this gate is not a safe yes or no for anybody today.
+The siege gate on `8970db18d`: 1 of 5 passed with parts, 1 of 3 the old way (`walk.txt`). Every failure is the same line: the bot dies on the run home, 35 m from the sleeper. The Checker found the same death at 35 m before this work: 2 of 4 passed on `97ec2849f` and on `219e5ff20` (`reports/raid-fix-1/GATES.md`). So this gate is not a safe yes or no for anybody today.
 
 The 8 climb lines are the same, word for word, as on `c48cb579a`, before VEH-1. They are old faults: a hand off the rock for 0.6 to 0.9 s, and the body's step jumping 26 to 29 cm at the top of 55 and 60 degrees. I did not fix them.
 
