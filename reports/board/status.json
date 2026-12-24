@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "All five jobs are checked. Queue empty, waiting on the director's picks",
+      "doing": "UI-WIND-1 done: reading the wind before he leaves home; with the Checker",
       "waiting": "Director: closed cliff line or one open mountain foot (LD-CLIFF-1); what waits above the cliff (LD-FIRST-8); how he finds the first way up (LD-FAR-1)",
       "blocked": ""
     }
