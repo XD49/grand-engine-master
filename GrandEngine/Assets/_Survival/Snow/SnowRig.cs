@@ -469,7 +469,7 @@ namespace GE.Survival.Snow
             if (!big) return;
             // HUD-1 step 2: the one HUD draws the player's things; F3's rows and H's help still show
             bool old = !GE.Survival.Core.OldHud.Off;
-            big.enabled = signs.enabled = info.enabled = old || InfoRowsShown;
+            big.enabled = signs.enabled = info.enabled = old || InfoRowsShown && GE.Survival.Core.OldHud.Tests;
             help.enabled = old || GE.Survival.Core.OldHud.Help;
             hud.enabled = big.enabled || help.enabled;
             var r = Now; float tr = Trend, th = settings.felt.trendPerSecond; var hs = settings.hud;

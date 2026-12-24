@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using GE.Survival.CrashWatch;
 using GE.Survival.Fire;
@@ -13,6 +14,7 @@ using GE.Survival.WatchGaze;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace GE.Survival.Hud.EditorTools
 {
@@ -62,6 +64,8 @@ namespace GE.Survival.Hud.EditorTools
             Log($"   {name}: {done}");
             Log($"      on the screen: {string.Join(", ", H.OnScreen)}; ring {H.Top.Number}; fire says '{Wood.LastWords}'; felt {O.Snow.ShownFeltC:0.0}, life {Cold.Health:0}, warmth {Cold.Warmth:0}, wanted {GazeRig.I.Wanted:0}, {GazeRig.I.State}; time runs x{Time.timeScale:0.0}");
             Say(H.Canvases(out int n), $"{name}: one canvas ({n})");
+            string words = OthersCanvases(true);
+            Say(words == "", $"{name}: no text from anyone else {words}");
         }
         static void Look(Vector3 at)
         {
@@ -92,10 +96,27 @@ namespace GE.Survival.Hud.EditorTools
             yield return OverTheWorld();
             H.enabled = true;
         }
+        // the cover hides a canvas that a camera draws, so those are asked by name: every other canvas on the screen with something in it
+        static string OthersCanvases(bool onlyText = false)
+        {
+            var names = new List<string>();
+            foreach (var g in Object.FindObjectsByType<Graphic>(FindObjectsSortMode.None))
+            {
+                if (!g.isActiveAndEnabled || !g.canvas || !g.canvas.isActiveAndEnabled || g.GetComponentInParent<GameHud>()) continue;
+                if (g.canvas.rootCanvas.renderMode == RenderMode.WorldSpace || g.color.a < 0.02f || g.canvasRenderer.GetInheritedAlpha() < 0.02f) continue;
+                if (onlyText && !(g is Text)) continue;
+                if (g is Text t && string.IsNullOrWhiteSpace(t.text)) continue;
+                names.Add($"{g.canvas.rootCanvas.name}/{g.name}");
+            }
+            names.Sort();
+            return string.Join(", ", names);
+        }
         static IEnumerator TestKeys(Transform him)
         {
             yield return OthersText();
             int before = seen.Count;
+            string canvases = OthersCanvases();
+            Log($"   other canvases with something in them: {(canvases == "" ? "none" : canvases)}");
             Say(before == 0, $"nobody else draws in the sleeper world ({before} points)");
             int bad = 0;
             foreach (var k in testKeys)
@@ -112,6 +133,8 @@ namespace GE.Survival.Hud.EditorTools
                     did += $" writes on the screen ({seen.Count} points)";
                     File.WriteAllBytes(sleeperTo + $"key_{k}.png", seen.Picture.EncodeToPNG());
                 }
+                string now = OthersCanvases();
+                if (now != canvases) did += $" other canvases now: {now}";
                 if (Vector3.Distance(at, him.position) > 3f) did += $" moves him {Vector3.Distance(at, him.position):0} m";
                 if (Time.timeScale != pace) did += $" time runs x{Time.timeScale:0.0}";
                 if (O.Snow.WindDeg != wind) did += $" turns the wind to {O.Snow.WindDeg:0}";

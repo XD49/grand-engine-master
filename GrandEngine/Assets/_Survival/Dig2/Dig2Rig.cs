@@ -882,7 +882,7 @@ namespace GE.Survival.Dig2
         GUIStyle st, hi, big;
         void OnGUI()
         {
-            if (!Ready || HideHud) return;
+            if (!Ready || HideHud || !GE.Survival.Core.OldHud.Tests) return;
             if (st == null)
             {
                 st = new GUIStyle(GUI.skin.label) { fontSize = 15 }; st.normal.textColor = new Color(0.1f, 0.1f, 0.12f);
@@ -910,7 +910,7 @@ namespace GE.Survival.Dig2
             }
             GUI.Label(new Rect(16f, y, 1100f, 22f), $"last swing: {LastStrikeMs:0.0} ms (rules {LastRulesMs:0.0}, land {LastChunkMs:0.0}, fine {LastFineMs:0.0}), {LastTris} tris rebuilt    worst {WorstStrikeMs:0.0} ms", st); y += 22f;
             if (!string.IsNullOrEmpty(Status)) GUI.Label(new Rect(16f, y, 900f, 24f), Status, hi);
-            if (ShowHelp && GE.Survival.Core.OldHud.Tests && (!(H is IWindowSave) || ViewOptions.HelpShown)) // KEYS-1: H hides it with the snow rig's help
+            if (ShowHelp && (!(H is IWindowSave) || ViewOptions.HelpShown)) // KEYS-1: H hides it with the snow rig's help
             {
                 string help = "H help    WASD + mouse, Shift run, click to lock the cursor (Esc frees it).  Every swing lands where the crosshair is AT THE HIT\n" +
                               "1 shovel: press = one scoop, hold = a bigger load (up to 2-3 scoops) you carry, let go = throw to the crosshair (3 m max)\n" +

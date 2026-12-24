@@ -2,46 +2,56 @@
    0_as_it_starts: nothing done, 10 s after the start
       on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, fire words plate, fire words, aim; ring +27°; fire says 'Will not last the night'; felt 26.4, life 100, warmth 100, wanted 0, Wandering; time runs x1.0
    ok   0_as_it_starts: one canvas (1)
+   ok   0_as_it_starts: no text from anyone else 
    1_day: the clock set to noon
       on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, fire words plate, fire words, aim; ring +27°; fire says 'Will not last the night'; felt 26.4, life 100, warmth 100, wanted 0, Wandering; time runs x1.0
    ok   1_day: one canvas (1)
+   ok   1_day: no text from anyone else 
    2_night: the clock set to the middle of the night
-      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, fire words plate, fire words, aim; ring +13°; fire says 'Lasts the night'; felt 12.7, life 100, warmth 100, wanted 0, Wandering; time runs x1.0
+      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, fire words plate, fire words, aim; ring +13°; fire says 'Lasts the night'; felt 12.8, life 100, warmth 100, wanted 0, Wandering; time runs x1.0
    ok   2_night: one canvas (1)
+   ok   2_night: no text from anyone else 
+   other canvases with something in them: none
    ok   nobody else draws in the sleeper world (0 points)
-   test key H: writes on the screen (8204 points)
-   FAIL 35 test and help keys pressed in the play, 1 do something
+   ok   35 test and help keys pressed in the play, 0 do something
    3_cold_hurting: night, put 30 m or more from the fires; his warmth set to 0 and his life to 48 of 100, 4 s before; the cold and the frost are the game's own
-      on the screen: bar plate, life plate, life liquid, life glass, life frost, healing sign, warmth glass, warmth frost, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, aim; ring −20°; fire says ''; felt -20.2, life 34, warmth 0, wanted 0, Wandering; time runs x1.0
+      on the screen: bar plate, life plate, life liquid, life glass, life frost, healing sign, warmth glass, warmth frost, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, aim; ring −20°; fire says ''; felt -20.2, life 35, warmth 0, wanted 0, Wandering; time runs x1.0
    ok   3_cold_hurting: one canvas (1)
+   ok   3_cold_hurting: no text from anyone else 
    ok   the Watcher has locked on (Locked)
    5_watcher_locked: noon; put on open ground, the Watcher's gaze called to him by the test; the lock and wanted are its own
       on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warmth frost, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, aim; ring −6°; fire says ''; felt -6.0, life 100, warmth 70, wanted 62, Locked; time runs x1.0
    ok   5_watcher_locked: one canvas (1)
+   ok   5_watcher_locked: no text from anyone else 
    5b_watcher_locked_night: the same at night
       on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warmth frost, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, aim; ring −19°; fire says ''; felt -19.2, life 100, warmth 70, wanted 65, Locked; time runs x1.0
    ok   5b_watcher_locked_night: one canvas (1)
+   ok   5b_watcher_locked_night: no text from anyone else 
    6_at_the_laid_fire: noon; put before the sleeper's laid fire, looking at it
       on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warmth frost, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, prompt plate, prompt key, prompt word, aim; ring −9°; fire says ''; felt -8.5, life 100, warmth 70, wanted 0, Wandering; time runs x1.0
    ok   6_at_the_laid_fire: one canvas (1)
+   ok   6_at_the_laid_fire: no text from anyone else 
    7_the_fires_words: its 4 twigs lit by the test 25 s before
       on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, prompt plate, prompt key, prompt word, fire words plate, fire words, aim; ring +21°; fire says 'Lasts the night'; felt 20.9, life 100, warmth 100, wanted 63, Locked; time runs x1.0
    ok   7_the_fires_words: one canvas (1)
+   ok   7_the_fires_words: no text from anyone else 
    7b_the_fires_words_night: the same at night
       on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, prompt plate, prompt key, prompt word, fire words plate, fire words, aim; ring +11°; fire says 'Lasts the night'; felt 10.8, life 100, warmth 100, wanted 66, Locked; time runs x1.0
    ok   7b_the_fires_words_night: one canvas (1)
+   ok   7b_the_fires_words_night: no text from anyone else 
    ok   the raid runs
    4_raid: noon; the sleeper's thaw forced warm so the raid comes at once; its machines and the shots are the game's own, 5 alive, the nearest 20 m off; he is kept alive by the test
-      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, aim; ring +22°; fire says ''; felt 21.9, life 100, warmth 100, wanted 67, Locked; time runs x1.0
+      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, aim; ring +20°; fire says ''; felt 20.5, life 100, warmth 100, wanted 67, Locked; time runs x1.0
    ok   4_raid: one canvas (1)
+   ok   4_raid: no text from anyone else 
    8_pack: the pack opened by its key in the raid
-      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds; ring +22°; fire says ''; felt 22.5, life 100, warmth 100, wanted 68, Locked; time runs x1.0
+      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds; ring +22°; fire says ''; felt 21.9, life 100, warmth 100, wanted 67, Locked; time runs x1.0
    ok   8_pack: one canvas (1)
+   ok   8_pack: no text from anyone else 
    ok   the sleeper world: 10 places in the bar and 30 in the pack (10 and 30)
    ok   the sleeper world: a click on the axe makes one: axes 0 to 1, sticks 1 to 0, stones 1 to 0
    ok   the sleeper world: two clicks move a stack of 6 from place 3 to 40, 10 things before and 10 after
    ok   the sleeper world: the right button takes half: 3 stay and 3 move
    ok   the sleeper world: a click outside drops the 3: 3 left, bundles on the ground 1 to 2, 3 places in use
    ok   errors logged: 0
-GATE FAILED (1 lines)
-   FAIL 35 test and help keys pressed in the play, 1 do something
+GATE PASSED
