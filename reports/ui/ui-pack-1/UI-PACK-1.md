@@ -13,7 +13,7 @@
 - Ten things have no picture yet: metal, cloth, powder, reeds, components, blanket, core, gun mod, ration, coal. I drew flat white stand-ins.
 
 ## The clicks
-Tab opens and closes the pack. These clicks are in the code today.
+Tab opens and closes the pack. **Corrected 24 December:** the left clicks on places are in the game he plays (`survival/sleeper-1`). Right click and the drop outside are only on Coder 6's branch (`claude/coder6-freeclimb-0f9443`), which is not in that game.
 
 | Click | What happens |
 |---|---|

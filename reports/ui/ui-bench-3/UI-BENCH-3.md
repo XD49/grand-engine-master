@@ -2,9 +2,12 @@
 
 ![The bench as pictures in tabs](1_grid_and_card.png)
 
-The order called this UI-BENCH-2. That number was already used, for the bench with 10 and 20 rows. This page replaces it.
+The order called this UI-BENCH-2. That number was already used, for the bench with 10 and 20 rows. This page replaces that one, not UI-BENCH-1.
+
+**All of UI-BENCH-1 stays, but for the button:** the click belongs to the bench, the worn coat counts, wood and metal near by count, and walking away closes it.
 
 ## Cons first
+- **Not in the game today:** this whole panel. The game's bench shows a plain text box.
 - **A picture has no name.** He must point at it to read it. The old list had a name on every row.
 - **Versions of one gun look almost the same** at 57 px. In the gun tab, "rifle 2" and "rifle 3" are hard to tell apart.
 - More than half of a late tab is grey with a hatch. That is a busy picture.
@@ -13,6 +16,8 @@ The order called this UI-BENCH-2. That number was already used, for the bench wi
 - Making ten of one thing is ten clicks and 30 s.
 
 ## What the three games do
+
+The two middle columns are my own judgement. The linked pages only describe the menus.
 
 | | At 10 things | At 200 things | What I took |
 |---|---|---|---|
@@ -25,12 +30,12 @@ The order called this UI-BENCH-2. That number was already used, for the bench wi
 
 ## How ours works
 1. He clicks the bench. The pack opens as today, and the bench beside it.
-2. **Up to 18 things: one page, no tabs.** Ten things are two rows.
+2. **Up to 18 things: one page, no tabs.** That is my own rule. The order asked for tabs, so the first play would show none. Tabs from the start are just as easy.
 3. **From 19: six tabs.** Gun, body, tools, camp, parts, machines. The panel then keeps one size.
 4. **A thing never changes its place.** So his hand learns it. New things come at the end of their tab.
 5. **He points: the card comes.** Name, what it does, and one row for each thing it takes: what he has / what it takes.
 6. **Not enough:** the picture is grey with a hatch, as on the build ghost. In the card a white line stands over what he lacks.
-7. **One click on the picture makes it, in 3 s.** The picture itself fills. A second click stops it, and nothing is lost.
+7. **One click on the picture makes it, in 3 s.** Only the magazine's 3 s are from Systems. The others are my guess. The picture itself fills. A second click stops it, and nothing is lost.
 8. A white dot on a tab: something in there can be made now.
 
 **New against UI-BENCH-1:** the wide "make" button is gone. He clicks the thing itself.
@@ -40,7 +45,7 @@ The order called this UI-BENCH-2. That number was already used, for the bench wi
 | | 1. At the right edge, **my pick** | 2. Above the pack |
 |---|---|---|
 | Places in a tab | 5 rows of 6 = 30 | 3 rows of 10 = 30 |
-| For it | The place he said yes to. The bench, his body and the left of the world stay free | The same ten columns as the pack and the bar. The mouse moves less |
+| For it | The place he said yes to. His body and the left of the world stay free. The card covers the right end of the bench | The same ten columns as the pack and the bar. The mouse moves less |
 | Against it | The mouse travels from the pack to the edge | It covers the bench and the middle, where a machine would come from |
 | 10 things | [picture](2_right_10_1080p.png) | [picture](4_middle_10_1080p.png) |
 | 153 things | [picture](3_right_late_1080p.png), [at night](6_right_late_night_1080p.png) | [picture](5_middle_late_1080p.png) |

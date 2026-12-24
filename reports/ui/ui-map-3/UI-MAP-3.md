@@ -7,6 +7,7 @@
 ## 1. How warm the ground is
 
 ### Cons first
+- **Not in the game today:** the whole map tube, this warm picture, and the click that turns it over.
 - **On a calm day the low ground is all the same.** With clothes he is not cold there. The picture then tells him only about hills and fires.
 - **A fire warms 7 m, and no more.** On a map of 80 m that is a small spot. In the night wind it is smaller still.
 - Deep in the night everything is hatched but the warm places. That is true, but it is one simple message for a whole picture.
@@ -44,7 +45,7 @@
 4. **Frozen soldiers and loot.** They are as cold as the snow.
 5. **Shelter in a wreck he has not been to.** It shows only the ground outside.
 
-In a blizzard it reaches half as far, as today, and the amber at the rim goes.
+In a blizzard it reaches half as far, as in UI-MAP-2, and the amber at the rim goes.
 
 ### Cold ground: hatch or black
 - **A, hatch: my pick.** He already knows a hatch as "you cannot" from the build ghost.
@@ -55,6 +56,7 @@ In a blizzard it reaches half as far, as today, and the amber at the rim goes.
 ## 2. Machines as dots
 
 ### Cons first
+- **Not in the game today:** the map, its line and the dots.
 - **The dot is where the machine was** when the line passed. That is up to 4 s ago. A fast one can be somewhere else.
 - **All machines look the same.** The old red sign had one shape for all too, so nothing is lost. But nothing is gained.
 - Dots closer than 4 to 6 m run together. He sees "many", not a number.

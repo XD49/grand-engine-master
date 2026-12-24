@@ -168,15 +168,15 @@ def main():
     N.OUT = OUT
     TRY = 'A proposal, not decided. The tube is the approved one. Stills only: nothing was seen moving in the game.'
     N.sheet('1_warmth', 'The map shows how warm the ground is', TRY, [
-        ('Cons', B.NO(), ['On a calm day the low ground is all the same. The picture tells him little then.', 'A fire warms only 5 to 7 m. On this map that is a small spot.', 'He must turn the map over and lose the plain ground for a while.', 'It is one more thing to learn.']),
-        ('Two pictures on one tube', A.row([cut(old[0]), cut(day[0])], ['the ground, as today', 'how warm it is, by day']), ['Left click turns it over, with the map open. My pick, not tested.', 'Him, his home, machines and north stay in both.']),
+        ('Cons first', B.NO(), ['Not in the game today: the whole map, this picture, and the click that turns it over.', 'On a calm day the low ground is all the same. The picture tells him little then.', 'A fire warms only 5 to 7 m. On this map that is a small spot.', 'He must turn the map over and lose the plain ground for a while.', 'It is one more thing to learn.']),
+        ('Two pictures on one tube', A.row([cut(old[0]), cut(day[0])], ['the ground, as approved', 'how warm it is, by day']), ['Left click turns it over, with the map open. My pick, not tested.', 'Him, his home, machines and north stay in both.']),
         ('By day', big(cut(day[0])), ['His fire: the warm ground itself is the sign, with the flame cut out of it. It reaches 7 m from the fire.', 'North west: a wreck that still burns. It warms farther than his fire.', 'Plain ground: he can stay as long as he likes. Thin lines: the hill in the south, slowly colder.', 'Amber at the rim: something warm, farther than 80 m. Only the side, not how far and not what.']),
         ('Deep in the night, with wind', big(cut(ng[0])), ['Hatch: his warmth is gone in under 5 minutes. The same idea as "you cannot build this".', 'Warm places shrink in the wind. His fire warms less ground than the flame sign, so the sign comes back.', 'He sees where he has to be, and that the way there is cold.']),
         ('He clicks, and the arm paints it', A.row([cut(i) for i in turn], ['0.5 s', '1.8 s', '3.4 s']), ['The new picture comes with the arm, over the old one. It takes one turn, 4 s.', 'That is slow on purpose, like the rest of this old tube.']),
         ('Cold ground: hatch or black?', A.row([cut(ng[0]), cut(nb[0])], ['A  hatch, my pick', 'B  black']), ['B is calmer and darker. But black also means "too far to hear", and the dead corner is black.']),
     ], [])
     N.sheet('2_machines', 'Machines as dots', TRY, [
-        ('Cons', B.NO(), ['A dot is where the machine WAS when the arm passed. That is up to 4 s old.', 'He no longer sees what kind of machine it is. The red sign of today had a shape, but only one.', 'Dots closer than 4 to 6 m run together. He sees "many", not a number.']),
+        ('Cons first', B.NO(), ['Not in the game today: the map, its arm and the dots.', 'A dot is where the machine WAS when the arm passed. That is up to 4 s old.', 'He no longer sees what kind of machine it is. The approved red sign had a shape, but only one.', 'Dots closer than 4 to 6 m run together. He sees "many", not a number.']),
         ('One machine, after the arm has passed', A.row(pulse, ['just passed', 'after 1 s', 'after 2 s', 'before the next']), ['It flashes, then shrinks until the arm comes back.', 'It never goes out. A machine that is heard must always be on the map (decided with UI-MAP-2).', 'So it fades in size more than in light: a small full red dot still reads.']),
         ('One, and eight', A.row([cut(counts[0][0]), cut(counts[1][0])], ['1', '8']), ['A group of four in the south east, two in the north, two alone.']),
         ('Thirty', big(cut(counts[2][0])), ['He sees five groups, and where the gap is.']),
@@ -186,8 +186,8 @@ def main():
     ], [])
     from PIL import ImageDraw
     d = ImageDraw.Draw(scr)
-    d.rectangle((14, 176, 440, 262), fill=(24, 26, 32))
-    for i, q in enumerate(('MOCK-UP, not a game screen.', 'World: a real game still, he is pasted in.', 'Every mark on the map is placed by me.')):
+    d.rectangle((14, 176, 440, 287), fill=(24, 26, 32))
+    for i, q in enumerate(('MOCK-UP, not a game screen.', 'World: a real game still, he is pasted in.', 'Every mark on the map is placed by me.', 'The map is not in the game yet.')):
         d.text((24, 182 + 25 * i), q, font=N.F(20), fill=(236, 236, 236))
     scr.save(OUT + '/3_whole_screen_1080p.png')
     for n, (im, s) in dict(day=day, night=ng, one=counts[0], eight=counts[1], thirty=counts[2], both=both).items():

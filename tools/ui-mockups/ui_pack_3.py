@@ -64,16 +64,16 @@ def main():
     light_up(q1, 1, 'day')
     hand(q1, (at(1)[0] - 18, at(1)[1] - 14), None, 0, 'day')
     rows = [
-        ('Cons first', NO(), ['Nothing on the screen teaches these clicks. Minecraft does not either: people learn them from each other.', 'Right click changes its meaning with a stack picked up. Today it takes the stack back.', 'Q is one key away from Tab, so he can drop a thing by mistake. It lies in front of him.', 'The world does not stop while he sorts.']),
+        ('Cons first', NO(), ['Not in the game he plays: these three clicks, and this pack panel. There the pack knows only left click.', 'Nothing on the screen teaches these clicks. Minecraft does not either: people learn them from each other.', 'Right click changes its meaning with a stack picked up. On Coder 6\'s new screen it takes the stack back.', 'Q is one key away from Tab, so he can drop a thing by mistake. It lies in front of him.', 'The world does not stop while he sorts.']),
         ('1. Shift and click: it jumps', three([s0, s1], ['5 flares in the pack', 'one click: 7 on the bar']), ['5 flares jump to the 2 on the bar. With none there, they go to the first free place.', 'From the bar it jumps to the pack. With a box open: pack to box, box to pack. This is the click he will use most.']),
-        ('2. Right click: one by one', three([a0, a1], ['25 sticks picked up', 'one put down, 24 left']), ['He goes on clicking, and each click puts one more down.', 'So he can take exactly 7 sticks for the way. Today he can only take half.']),
+        ('2. Right click: one by one', three([a0, a1], ['25 sticks picked up', 'one put down, 24 left']), ['He goes on clicking, and each click puts one more down.', 'So he can take exactly 7 sticks for the way. In the game he plays he can only move the whole stack.']),
         ('3. Q over a thing: one falls out', three([q0, q1], ['too heavy: 517', 'one metal less: 497']), ['Our own part: the number answers at once, so he drops just enough to run again.', 'Q held: the whole stack. In the world Q already works so: a press puts one down, held puts all down.', 'The white key labels are for this page only. They are not on his screen.']),
         ('The whole screen', full(q0), ['The panel is not changed.']),
     ]
     N.sheet('1_the_mouse', 'The mouse in the pack', 'Pictures only. The world is a real game still. The panel is not changed.', rows, [])
-    MK = ['MOCK-UP, not a game screen.', 'World: a real game still. Old grey body.', 'White key labels: for this page only.']
-    for im, n in ((s0, '2_shift_1080p'), (a0, '3_one_by_one_1080p'), (q0, '4_drop_one_1080p')):
-        label(im, 24, 180, MK).save(f'{OUT}/{n}.png')
+    MK = ['MOCK-UP, not a game screen.', 'World: a real game still. Old grey body.', 'White key labels: for this page only.', 'NEW, not in the game yet: ']
+    for im, n, t in ((s0, '2_shift_1080p', 'Shift + left.'), (a0, '3_one_by_one_1080p', 'right click, one by one.'), (q0, '4_drop_one_1080p', 'Q over a thing.')):
+        label(im, 24, 180, MK[:3] + [MK[3] + t]).save(f'{OUT}/{n}.png')
     print(kg(HV), kg(h2))
 
 

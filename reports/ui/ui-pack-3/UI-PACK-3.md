@@ -4,35 +4,41 @@
 
 The order called this UI-PACK-2. That number was already used, for "drop" and the full pack.
 
+**Corrected after the Checker's notes:** my column "Today" was wrong for the game he plays.
+
 ## Cons first
+- **Not in the game he plays:** every right click, Shift + left, double left, 1 to 0 over a thing, Q over a thing, and dropping with a click outside. Nor is the pack panel in the pictures.
 - **Nothing on the screen teaches these clicks.** Minecraft does not either. A player who never played it will only find left click.
-- **Right click changes its meaning.** Today, with a stack picked up, it takes the stack back. In Minecraft it puts one down.
+- **Right click changes its meaning** against Coder 6's new screen. There it takes the picked-up stack back. In Minecraft it puts one down.
 - Q is next to Tab, so he can drop a thing by mistake. It then lies in front of him.
 - The world does not stop while he sorts his pack.
 
 ## What we take
-"Today" is what our game does now.
+- **"Played now"** is the game he plays, branch `survival/sleeper-1` (`LoopInventory.cs`). There the pack reads only the left button.
+- **"New screen"** is Coder 6's branch, `claude/coder6-freeclimb-0f9443` (`WorldHud.cs`). It is not in the game he plays.
 
-| Mouse or key | In Minecraft | Today | We take |
+| Mouse or key | In Minecraft | Played now | We take |
 |---|---|---|---|
 | **Left** on a stack | Picks it up | The same | Keep |
 | **Left**, stack picked up, on a free place | Puts it all down | The same | Keep |
 | **Left**, stack picked up, on the same thing | Fills that stack up | The same | Keep |
 | **Left**, stack picked up, on another thing | The two change places | The same | Keep |
-| **Right** on a stack | Takes half | The same | Keep |
-| **Right**, stack picked up, on a place | **Puts one down** | Takes the stack back | **Change** to one down |
+| **Right** on a stack | Takes half | Nothing. New screen: the same | Take it over from the new screen |
+| **Right**, stack picked up, on a place | **Puts one down** | Nothing. New screen: takes the stack back | **New**: one down |
 | **Shift + left** | **It jumps** to the other side: pack, bar or chest | Nothing | **New** |
 | **Double left** | Gathers the same thing from all places into one stack | Picks up and puts down | **New** |
 | **1 to 0**, mouse over a thing | It changes places with that place on the bar | Takes the bar thing in his hand | **New**, only with the pack open |
 | **Q**, mouse over a thing | Drops one | Puts down what is in his arms | **New**: one falls out. Held: the whole stack |
-| **Left** outside, stack picked up | Drops it all | The same | Keep |
-| **Right** outside, stack picked up | Drops one | Takes the stack back | **Change** to one |
+| **Left** outside, stack picked up | Drops it all | Nothing. New screen: the same | Take it over from the new screen |
+| **Right** outside, stack picked up | Drops one | Nothing. New screen: takes the stack back | **New**: drops one |
 | Hold **left** and sweep | Spreads the stack evenly | Nothing | **No** |
 | Hold **right** and sweep | One on each place | Nothing | **No** |
 | **Shift + double left** | All stacks of one kind jump | Nothing | **Later**, with the storage box |
 
 - **Why no sweeping:** Minecraft needs it to lay things out in its crafting square. We have no such square.
-- **Taking it back:** he puts it on its dark place, or closes the pack. Then it goes home by itself, as today.
+- **Taking it back:** he puts it on its dark place, or closes the pack. Then it goes home by itself, as on the new screen.
+- **Q over nothing** does what it does today: it puts down what is in his arms.
+- **Q with a stack on the mouse** does nothing. A click outside drops that stack.
 - **Q held** is ours. Minecraft uses Ctrl + Q for the whole stack. In our world, Q already means "a press puts one down, held puts all down".
 
 ## Clashes with our own rules
@@ -51,7 +57,8 @@ The order called this UI-PACK-2. That number was already used, for "drop" and th
 - Minecraft has no weight. So it never says no to a quick move, only "no place".
 - **What hangs on the mouse still weighs.** Picking up a stack does not make him lighter. Dropping it does.
 - **Shift + left from a box stops at 600.** As many go over as fit, and the rest stays in the box. With none: the refused sound.
-- Between 500 and 600 it goes on, and the number turns red. He chose it, so I would not stop him.
+- **It may go past 500. Hold F does not** (SYS-CARRY-1), so that he goes over only by choice. Hold F sweeps up all that is near. Shift + left is one stack that he points at, so I count it as his choice. The number turns red.
+- **Not built yet:** the stop at 600 and the slow walk over 500.
 - Q is the quick way back under 500. One metal is 20.
 
 **Drop**
@@ -68,7 +75,8 @@ The order called this UI-PACK-2. That number was already used, for "drop" and th
 - The world is one real game still, with the old grey body. The panel and the bar are the approved ones, drawn on top.
 - The white key labels are only for this page. They are not on his screen.
 - What lies in the pack is made up. The weights are from SYS-CARRY-1.
-- "Today" is read in the code (`LoopInventory.cs`, and the clicks listed in UI-PACK-1). I did not play it.
+- "Played now" and "new screen" are read in the code of the two branches. I did not play them.
+- **SYS-CARRY-1 has a key that puts away everything the box already holds.** It stays. Shift + double left would be the same for one kind only, so it can wait.
 - The storage box is in SYS-CARRY-1. Its screen is not drawn yet.
 - Minecraft is read from its wiki, for the PC version with a mouse. **From memory:** that left outside drops all and right outside drops one. The wiki only says that a click outside drops.
 

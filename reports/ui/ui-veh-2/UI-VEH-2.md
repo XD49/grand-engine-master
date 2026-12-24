@@ -5,11 +5,12 @@
 ![On the vehicle](1_on_the_vehicle.png)
 
 ## Cons first
+- **Not in the game today:** the firebox, fuel for the engine, and the three small signs. I show no new key.
 - **He sees it only while the camera looks at the back.** When he turns the camera, it is gone.
 - **A loaded sledge behind hides it.** With two layers of logs the lower slots are gone. With three layers I expect all of them gone.
 - It is a new part. Art has to build it, and the sled gets 16 cm longer.
 - Logs and coal glow alike. He does not see which one burns.
-- When the engine is cold, all is black. Then he cannot see how much fuel is in it.
+- When the engine is cold, all is black. Then he must walk up and look in at the door to see the fuel.
 
 ## My pick: a firebox at the tail
 - **Place:** at the back of the sled, under the log rack, over the hitch. The camera rides behind him, so it is nearly always in the picture.
@@ -23,7 +24,8 @@
 | One dull red slot | The last load |
 | Black | Cold. No machine notices it |
 
-- **He refuels there.** He gets off, walks to the tail, and presses F, as at every fire. The door opens and one load goes in, from the rack first.
+- **He refuels there.** He gets off, takes a log from the rack or from his pack, and lays it in by hand, as at every fire today. The "F feed" key of my first version did not exist, so it is gone.
+- **The door** stands open while he is there with wood in his hands. That is my proposal.
 - The ring on his back stays his own warmth.
 - The crawler has the same box, 1.7 times as large, between the tracks.
 
@@ -58,6 +60,6 @@ It is closer to the director's words. But then two rings stand one above the oth
 - In the pictures of him feeding, the camera stands farther off than it does in play.
 - Five loads in the box is my example. Systems has not set the size of the tank.
 - The heavy pack on his back does not fit the crawler's seat (Art's note). There I left it off.
-- Not drawn: the prompt should also count the loads in a cold box.
+- Not drawn: a cold box with the door open.
 
 Whole screens: [day](2_day_1080p.png), [night](2_night_1080p.png), [last load](2_last_load_1080p.png), [feeding](2_feeding_1080p.png). Scripts: `tools/ui-mockups/ui_veh_2_render.py`, then `ui_veh_2.py`.
