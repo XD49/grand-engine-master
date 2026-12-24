@@ -19,6 +19,8 @@ The runs were made at a645c16d7, when the gate was called cw34. It is cw40 now; 
 
 11. **Without the coat the marks run out.** The price is then 6 cloth, the dead at the crash hold 4, and the soldiers farther out wear no mark. Neither run tried it.
 
+12. **Each run has a fight with a machine during the cloth search.** In run 9 he goes from 88 rounds to 47, in run 10 from 88 to 80.
+
 ## The runs
 
 | | Run 9, tree by the camp | Run 10, that tree taken away by the gate |
