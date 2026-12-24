@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using GE.Survival.Core;
 using GE.Survival.CrashWatch;
+using GE.Survival.FireScene;
 using GE.Survival.Loop.EditorTools;
 using GE.Survival.Loop.GunPlay;
 using GE.Survival.One;
@@ -42,6 +43,8 @@ namespace GE.Survival.Hud.EditorTools
             };
             if (land) l.AddRange(new[] { $"seed {land.Seed}", $"fog {land.FogMode}/{land.FogStepNow}", $"flakes {ViewOptions.FlakeMul:0.0}", $"high view {land.HighView}", $"map {land.MapShown}", $"fast {land.Fast}" });
             if (gun) l.AddRange(new[] { $"ammo from the pile {gun.ammoOn}", $"rush {gun.rushOn}" });
+            var look = LookTest.I;
+            if (look) l.AddRange(new[] { $"night look {look.On}", $"look follows the clock {look.AutoNight}", $"flashlight {look.Flashlight}", $"bounce light {look.BounceOn}" });
             if (swarm) l.Add($"siege sliders {swarm.Tune}");
             return l;
         }
@@ -72,6 +75,9 @@ namespace GE.Survival.Hud.EditorTools
         static IEnumerator AltKeys(Transform him)
         {
             int bad = 0;
+            var look = LookTest.I;
+            // J and K of the look are heard only while it is on, so this part stands in the night
+            Say(look && look.On && look.AutoNight, "it is night and the night look is on, so all of its keys are heard");
             Say(RifleOut(), "the rifle is out, so the gun hears its keys");
             foreach (var k in altKeys)
             {
@@ -110,16 +116,39 @@ namespace GE.Survival.Hud.EditorTools
             yield return WithAlt(Key.Digit5);
             yield return WithAlt(Key.F8);
             yield return WithAlt(Key.O);
+            yield return WithAlt(Key.J);
+            yield return WithAlt(Key.K);
+            yield return WithAlt(Key.L);
             string on = Changed(before, World());
-            Say(on.Contains("weather") && on.Contains("ammo") && on.Contains("fog") && on.Contains("frost"), $"with F12 on the Alt test keys work: {on}");
+            Say(on.Contains("weather") && on.Contains("ammo") && on.Contains("fog") && on.Contains("frost") && on.Contains("night look") && on.Contains("follows") && on.Contains("flashlight") && on.Contains("bounce"), $"with F12 on the Alt test keys work: {on}");
             O.Snow.SetWeatherNow(kind);
             RifleOut();
             yield return WithAlt(Key.M);
             for (int i = 1; i < TerrainOne.FogSteps.Length && land.FogStepNow != fog; i++) yield return WithAlt(Key.F8);
             for (int i = 1; i < 5; i++) yield return WithAlt(Key.O);
+            yield return WithAlt(Key.L);
+            yield return WithAlt(Key.J);
+            yield return WithAlt(Key.K);
+            // no key gives the look back to the clock
+            look.AutoNight = true;
             yield return GateInput.Tap(Key.F12);
             string left = Changed(before, World());
             Say(left == "" && !OldHud.ShowTests, $"all put back, the switch is off {left}");
+
+            // by day the look is off: L must not turn it on
+            float hourT = O.Clock.T;
+            O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f);
+            yield return Wait(2);
+            bool off = !look.On;
+            before = World();
+            yield return WithAlt(Key.L);
+            yield return WithAlt(Key.J);
+            yield return WithAlt(Key.K);
+            yield return Wait(0.3);
+            string day = Changed(before, World());
+            Say(off && day == "", $"at noon, the switch off: Alt+L, J and K do nothing {day}");
+            O.Clock.Set(hourT);
+            yield return Wait(2);
         }
         // last, for it starts the world again. The save file is the one a play by hand uses: it is kept aside and put back
         static IEnumerator AltStays(Transform him)
