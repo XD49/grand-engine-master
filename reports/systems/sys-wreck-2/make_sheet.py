@@ -8,10 +8,10 @@ def bl(items,c,z=28,x=40):
     for t in items: E(x+1,y+13,x+11,y+23,c); y=P(x+26,y,t,z,1010-x-26)+4
 ROCK=(92,100,110); SNOW=(214,222,230)
 T(40,26,"Half way to the Watcher",52,INK,True)
-y=P(40,96,"A proposal, version 2. Nothing is decided and nothing is built.",29,1000,DIM)+14
+y=P(40,96,"A proposal, version 3. Nothing is decided and nothing is built.",29,1000,DIM)+14
 R(30,y,1050,y+346,TILE); T(56,y+12,"The weak points",32,RED,True); y+=62
-bl(("In the clothes he has, the cold kills him before he gets there.","It takes three days, not two. He sleeps in the wreck twice.","The days have no slack. Load, deep snow and wind are not counted.","Seed 2 does not work yet. Its way climbs too high.","On seeds 1 and 2 nobody has seen the body from 300 m."),RED,27,60)
-y+=98; H1("The way, with three stops")
+bl(("He cannot reach the Watcher on this trip. It is too cold up there.","He gets to the wing almost frozen.","Seed 2 does not work. He dies before the wing.","The first day is full: 19 to 21 minutes, and a day has 20.","If he turns back at the wing, he dies in the dark."),RED,27,60)
+y+=98; H1("The way")
 y=P(40,y,"Minutes from the crash, one way. Red line: 20 minutes, the day is over.",27,1000,DIM)+10
 Q={s:pickle.load(open(f"{SC}/r_{s}.pkl","rb")) for s in '123'}
 for s in '123':
@@ -22,10 +22,10 @@ for s in '123':
     y+=96
 x=40
 for c,t in ((INK,"Gate"),(COLD,"Torn wing"),(WARM,"Wreck"),(COLD,"Cold camp"),(SNOW,"300 m from the Watcher")): E(x,y+8,x+22,y+30,c); T(x+32,y,t,25,INK); x+=62+d.textlength(t,font=f(25,False))/S
-y+=50; y=P(40,y,"No walk after the gate is longer than 6.5 minutes. Today it is 17 to 21.",28,1000,INK,True)+24
-H1("Three days")
-for n,j,c in (("Day 1","Up to the wreck. He gets there at dusk. Night in the wreck.",INK),("Day 2","The new suit on, to the Watcher, back at dusk. Second night.",WARM),("Day 3","Home, with what he can carry.",INK)):
-    T(40,y,n,30,c,True); y=P(170,y+2,j,27,850)+8
+y+=50; y=P(40,y,"This trip ends at the wreck. The rest is for later, with warmer gear.",28,1000,INK,True)+24
+H1("Two days, one night")
+for n,j,c in (("Minute 14","The wing. He is half frozen. A dead pilot in a warm suit.",WARM),("Then","Home is 14 minutes back, and it gets dark. A lamp blinks ahead.",INK),("Minute 20","The wreck. A roof, his fire, the night.",WARM),("Day 2","Home, warm in the suit. He knows now that the Watcher needs more.",INK)):
+    T(40,y,n,30,c,True); y=P(230,y+2,j,27,800)+8
 y+=22; H1("Where, on the real land")
 def cmap(s,x0,y0,w,h):
     q=pickle.load(open(f"{SC}/r_{s}.pkl","rb")); H=q['H']; c=q['c']; N=q['N']; X,Z=q['X'],q['Z']; b=q['way']; st=q['st']; up=q['up']
@@ -42,13 +42,13 @@ def cmap(s,x0,y0,w,h):
 for s,h in (("1",430),("2",430),("3",430)): y=int(y); cmap(s,30,y,1020,h); y+=h+12
 y=P(40,y,"Dark ground lies below the cliff line, pale ground above it. White line: his way. On seed 2 the last part is a steep side.",26,1000,DIM)+26
 H1("The cold is the lock")
-y=P(40,y,"By day, no wind. From the wreck to 300 m from the Watcher and back.",27,1000,DIM)+10
-R(30,y,1050,y+252,TILE)
+y=P(40,y,"By day, the game's ordinary light wind. How he gets there:",27,1000,DIM)+10
+R(30,y,1050,y+312,TILE)
 for x,h_ in ((560,"Seed 1"),(730,"Seed 2"),(900,"Seed 3")): T(x,y+12,h_,26,DIM,True)
-for i,(n,v) in enumerate((("Dead man's coat, +3",("Dead",)*3),("Made clothes, +6",("Dead",)*3),("Flight suit, +9",("Back","Dead","Back")))):
+for i,(n,v) in enumerate((("Clothes +6, to the wing",("8 warmth","Dead","2 warmth")),("Clothes +6, to the wreck",("Dead",)*3),("Suit +9 from the wing",("Lives","-","Lives")),("Suit +9, to the Watcher",("Dead",)*3))):
     T(56,y+62+i*60,n,28,WARM if i==2 else INK,True)
-    for x,q in zip((560,730,900),v): T(x,y+62+i*60,q,28,WARM if q=="Back" else RED,True)
-y+=268; y=P(40,y,"So the wreck holds the key to the last walk: a warmer suit.",30,1000,INK,True)+26
+    for x,q in zip((560,730,900),v): T(x,y+62+i*60,q,28,WARM if q=="Lives" else RED if q=="Dead" else INK,True)
+y+=328; y=P(40,y,"The Watcher needs +14. So it comes later.",30,1000,INK,True)+26
 H1("The wreck")
 t=y; R(30,t,1050,t+440,(34,41,50)); b=t+430
 G([(30,b),(30,t+372),(300,t+360),(760,t+352),(1050,t+330),(1050,b)],SNOW)
@@ -61,24 +61,24 @@ E(540,t+320,554,t+334,COLD); L([(552,t+334),(604,t+346)],10,COLD); L([(560,t+312
 for i in range(6): L([(760+i*44,t+190+i*13%40),(800+i*44,t+190+i*13%40)],2,GREY)
 T(56,t+196,"Half a roof",26,INK,True); T(56,t+228,"and a fire: warm",25,DIM); T(700,t+92,"A lamp still blinks",26,RED,True); T(724,t+216,"Wind",24,DIM); T(330,t+396,"The blanket from the crash closes the open side",25,(40,46,54),True)
 y=t+456
-for n,j,c in (("A flight suit, +9","The pilot's, fur inside. The reason to climb. Worn at once.",WARM),("An officer's ration","Hot, it warms him for 4 minutes.",INK),("2 powder","Two magazines at the bench.",INK),("40 metal","He can take about 15. So he comes back.",INK),("2 pieces of wood","A third of a night. He brings the rest.",COLD)):
+for n,j,c in (("A flight suit, +9","NOT here: on the pilot, at the wing. The reason to climb.",WARM),("A roof for the night","And his camp for the later trip to the Watcher.",INK),("An officer's ration","Hot, it warms him for 4 minutes.",INK),("2 powder","Two magazines at the bench.",INK),("40 metal","He can take about 17. So he comes back.",INK),("2 pieces of wood","A third of the night. He brings the rest.",COLD)):
     T(40,y,n,30,c,True); y=P(400,y+2,j,27,640,DIM)+10
 y+=16; H1("What he must bring")
-y=P(40,y,"Two nights take about 12 wreck pieces. 2 lie there. He brings 10, and 2 matches.",28,1000)+12
-R(40,y,1010,y+44,GREY,6); R(40,y,40+970*50/500,y+44,WARM,6); T(150,y+5,"50 of the 500 he can carry",26,BG,True); y+=60
-y=P(40,y,"Carrying is easy. Forgetting is the danger: wood for one night only, and the second kills him.",27,1000,DIM)+26
-H1("If the fire goes out for 3 minutes")
-R(30,y,1050,y+192,TILE)
+y=P(40,y,"One night takes 6 wreck pieces. 2 lie there. He brings 4, a match, kindling and the blanket.",28,1000)+12
+R(40,y,1010,y+44,GREY,6); R(40,y,40+970*20/500,y+44,WARM,6); T(110,y+5,"The wood is 20 of the 500 he can carry",26,BG,True); y+=60
+y=P(40,y,"The blanket closes the open side. It also hides his fire from scouts.",27,1000,DIM)+26
+H1("The night in the wreck, in the suit")
+R(30,y,1050,y+312,TILE)
 for x,h_ in ((560,"Seed 1"),(730,"Seed 2"),(900,"Seed 3")): T(x,y+12,h_,26,DIM,True)
-for i,(n,v) in enumerate((("Night 1, made clothes",("-75","Dead","-87")),("Night 2, flight suit",("-3","-49","-13")))):
+for i,(n,v) in enumerate((("Wreck and a fed fire",("Warm",)*3),("Fire out for 2 minutes",("1 health","Dead","Dead")),("No fire",("Dead",)*3),("A fire, but no wreck",("51 health","Dead","17 health")))):
     T(56,y+62+i*60,n,28,INK,True)
-    for x,q in zip((560,730,900),v): T(x,y+62+i*60,q,28,RED if i==0 else INK,True)
-y+=208; y=P(40,y,"Health lost, of 100. At the crash the same mistake costs 25. With no fire at all he dies in both, in 4 to 7 minutes.",26,1000,DIM)+26
-H1("The two small stops")
-for n,g_,b_,c in (("The torn wing, before the wreck","The wing of the same plane. 4 pieces of wood, 1 powder.","It points the way: the plane is near.",INK),("The cold camp, after the wreck","Three frozen soldiers round a dead fire, behind a rock. A little laid wood, 2 cloth, a flare.","If only one can be built, this one.",WARM)):
+    for x,q in zip((560,730,900),v): T(x,y+62+i*60,q,28,WARM if q=="Warm" else RED if q in("Dead","1 health") else INK,True)
+y+=328; y=P(40,y,"With no fire he lives about 4 minutes. So he must light it as the dark comes.",26,1000,DIM)+26
+H1("The stops round it")
+for n,g_,b_,c in (("The torn wing, before the wreck","The wing of the same plane. The pilot in his warm suit, 1 powder.","He must see it from the gate. Not checked yet.",WARM),("The cold camp, after the wreck","Three frozen soldiers round a dead fire, behind a rock. A little laid wood, 2 cloth, a flare.","Only for the later trip. Not needed now.",INK)):
     R(30,y,1050,y+162,TILE); T(56,y+12,n,30,c,True); k=P(56,y+54,g_,26,960); P(56,k+2,b_,26,960,DIM); y+=174
 y+=14; H1("To decide")
-for q,a in (("1. A small wreck half way to the Watcher, 20 minutes from the crash, where he sleeps twice?","My pick: yes."),("2. Is a warmer flight suit the reason to climb?","My pick: yes. Without it he cannot reach the Watcher."),("3. A torn wing before the wreck, and a cold camp after it?","My pick: yes. If only one, the cold camp.")):
+for q,a in (("1. Two trips instead of one: first the wing and the wreck, and the Watcher later with warmer gear?","My pick: yes. The cold makes it so."),("2. A warmer flight suit at the torn wing as the reason to climb?","My pick: yes. Without it he does not live to see the wreck.")):
     y=P(40,y,q,30,1000,INK,True)+2; y=P(40,y,a,28,1000,WARM)+16
 y=P(40,y+4,"Times from the Level Designer's land and walking formula. Nobody has walked it in the game.",24,1000,DIM)+20
 assert y<6200; im=im.crop((0,0,W*S,int(y)*S)).resize((W,int(y)),Image.LANCZOS); im.save("SYS-WRECK-2_sheet.png"); print(im.size)

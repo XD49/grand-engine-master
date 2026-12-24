@@ -12,7 +12,7 @@ It rests on LD-CLIFF-1, and **the cliff lines themselves are not decided.** If t
 
 1. **Today the first cliff is no test.** It costs 13 of his 100 stamina. He cannot fall from it unless he arrives tired.
 2. **At the first cliff, gear changes almost nothing.** It saves 5 minutes or more on only 9, 13 and 2% of the land above. I add one small gain. It does not make the first cliff a reason to want gear.
-3. **Cold, not rock, may stop him first.** At the foot of the second line, in made clothes on a calm day, his warmth lasts 3 to 6 minutes. He must light a fire up there, or he cannot stay.
+3. **Cold, not rock, may stop him first.** At the foot of the second line, in made clothes on a calm day, his warmth lasts 1.4 to 2 minutes. In the first pages I wrote 3 to 6, with air that was too warm. He must light a fire up there, or he cannot stay.
 4. **A cliff top is nearly free safety.** Machines climb 1.5 m, and the cliff is 25 m. My rule for that is in section 5, and it needs enemy code.
 5. **If he dies above the second line, his gear lies up there.** Then he walks round by a gate, or fetches another set.
 6. **Nobody has tested that a shelf stops a fall.** If it does not, a fall from 11 m or more kills him.
@@ -76,11 +76,11 @@ The second line is also about 25 m of wall. The table gives stamina for one 6 m 
 
 | Calm day, made clothes (+6) | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|
-| **Top of the first line** | Feels 0. No hurry | Feels -3. Warmth lasts 5 min | Feels 0. No hurry |
-| **Foot of the second line** | Feels -3. 6 min | Feels -6. 3 min | Feels -3. 6 min |
-| **Top of the second line** | Feels -4. 4 min | Feels -7. 2 min | Feels -4. 4 min |
+| **Top of the first line** | Feels -5. Warmth lasts 3.3 min | Feels -9. 1.8 min | Feels -5. 3.1 min |
+| **Foot of the second line** | Feels -8. 2 min | Feels -12. 1.4 min | Feels -8. 2 min |
+| **Top of the second line** | Feels -10. 1.6 min | Feels -14. 1.2 min | Feels -10. 1.6 min |
 
-In the dead man's coat (+3) the foot of the second line gives him only 2 to 3 minutes. So made clothes come first, then the climb.
+In the dead man's coat (+3) the foot of the second line gives him only 1.1 to 1.4 minutes. **Made clothes are not enough for the second line either.** He needs something warmer first, or a fire at every stop.
 
 **Seed 2 is the hard one.** Its lines lie 50 m higher over the crash than on the other seeds. The Level Designer may want to look at it.
 
@@ -95,7 +95,7 @@ In the dead man's coat (+3) the foot of the second line gives him only 2 to 3 mi
 - Nothing was played. The bare-hand cost is worked out from the game's settings. It fits Coder 6's test: 3 stamina for 6 m.
 - The gear numbers for 6 m come from Coder 6's test CLIMB-1e. The sums for load multiply them. The blizzard sums use the code's rule, checked against their blizzard test.
 - The blizzard rows count stamina only. In a blizzard, cold may stop him sooner. That is not worked out.
-- Warmth uses -4 on a calm day at the crash, and 0.06° colder for each metre up. It leaves out wind.
+- Warmth uses the game's own cold (`../cold_rules.py`): -6 by day at the crash, 0.06° colder for each metre up, and the ordinary day wind of 1.2 m/s. He stands in the open. Out of the wind it feels 3 to 5 degrees warmer.
 - I did not measure how long he walks from the first line to the second.
 - The 15 seconds is a guess. I did not look at how machines choose their way round.
 

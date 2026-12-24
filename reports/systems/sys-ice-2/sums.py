@@ -1,7 +1,8 @@
 # SYS-ICE-2 sums: a man with a day-one pack on the lakes of seeds 1-3. Run: python sums.py <folder with w_1..3.pkl from ../sys-wreck-2/land.py>
 # Ice holds 3.5 x cm2 kg; him 80 kg + pack/5. Ice today = the game's formula (ValleyMap.WaterLevelM). Plan = SYS-ENV-1: 6 cm for 4 m, then 7 m up to 30.
 # Pick = the same with a 2 m edge and no water deeper than 1.2 m. Every one is open within 6 m of a river mouth and full from 31 m.
-import sys,pickle,numpy as np
+import sys,os,pickle,numpy as np
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); import cold_rules as C   # the game's own air
 from scipy.ndimage import distance_transform_edt as edt
 K=.104; HX=1.5; V=1.75; CAP=1.2
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
@@ -13,7 +14,7 @@ def lake(D,s,k):
 def wet(dep,cloth,night):
     wt=min(1,dep/1.2); w=hp=100.; t=0; e=None
     while t<900:
-        a=-4 if not night else -4-10*(1-(1-min(1,(t/60+5)/10))**3); x=a+cloth-15*wt; wt=max(0,wt-.0015)
+        a=C.DAY if not night else C.nair(t/60+5); x=a+cloth-15*wt; wt=max(0,wt-.0015)
         if w<=0 and x<0: hp+=K*x*HX
         else: w=min(100,max(0,w+K*x))
         if w<=0 and e is None: e=t

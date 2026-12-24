@@ -30,8 +30,8 @@ lk('3','Sleeper',"Seed 3, to the sleeper",430); y=P(40,y,"192 m of ice, 7 s save
 for c,t,x in ((WARM,"His way",40),(OPEN,"Open water",230),(BREAK,"Breaks under him",460),(DARK,"Under 20 cm",770)): R(x,y+4,x+26,y+30,c,4); T(x+36,y,t,25,INK)
 y+=62; H1("If he falls in")
 y=P(40,y,"He always climbs out. The cold does the rest. Minutes to live without a fire, in made clothes:",28,1000)+10
-for n,vv,c in (("Day, knee deep",4.2,GREY),("Day, 1 m",3.2,WARM),("Day, 1.2 m or more",2.3,WARM),("Midnight, knee deep",2.9,COLD),("Midnight, 1 m",1.4,COLD),("Midnight, 1.2 m or more",1.25,COLD)):
-    T(40,y+4,n,27,INK,True); X=420; k=135; R(X,y+6,X+k*vv,y+38,c,5); T(max(X+k*vv+12,X+k*1.5+14) if vv<4 else X+16,y+4,"no danger" if vv>4 else str(1.3 if vv==1.25 else vv),27,INK if vv<4 else BG,True); y+=50
+for n,vv,c in (("Day, knee deep",4.2,GREY),("Day, 1 m",2.5,WARM),("Day, 1.2 m or more",2.0,WARM),("Midnight, knee deep",1.6,COLD),("Midnight, 1 m",1.1,COLD),("Midnight, 1.2 m or more",1.0,COLD)):
+    T(40,y+4,n,27,INK,True); X=420; k=135; R(X,y+6,X+k*vv,y+38,c,5); T(max(X+k*vv+12,X+k*1.5+14) if vv<4 else X+16,y+4,"no danger" if vv>4 else str(vv),27,INK if vv<4 else BG,True); y+=50
 yy=y; [L([(420+135*m_,yy-300),(420+135*m_,yy-4)],3,RED) for m_ in (1.5,)]
 y=P(40,y+4,"Red line: 1.5 minutes, the walk home from the near shore. From the far shore it takes 3 to 4.",27,1000,RED)+6
 y=P(40,y,"By day he can repair the mistake. At night he needs a fire within a minute.",30,1000,INK,True)+26

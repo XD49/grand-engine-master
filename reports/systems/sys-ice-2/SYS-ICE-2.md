@@ -45,13 +45,13 @@ Falling in does not kill him. He climbs out soaked, as decided. The cold does th
 | In made clothes (+6), if he makes no fire | Warmth empty | Dead |
 |---|---|---|
 | **Day,** knee deep, 0.3 m | Never | No |
-| **Day,** 1 m | 1.7 min | 3.2 min |
-| **Day,** 1.2 m or deeper | 1.3 min | 2.3 min |
-| **Midnight,** 0.3 m | 1.6 min | 2.9 min |
-| **Midnight,** 1 m | 50 s | 1.4 min |
-| **Midnight,** 1.2 m or deeper | 44 s | 1.3 min |
+| **Day,** 1 m | 1.4 min | 2.5 min |
+| **Day,** 1.2 m or deeper | 1.1 min | 2.0 min |
+| **Midnight,** 0.3 m | 57 s | 1.6 min |
+| **Midnight,** 1 m | 37 s | 1.1 min |
+| **Midnight,** 1.2 m or deeper | 34 s | 1.0 min |
 
-In the dead man's coat (+3) these times are about a quarter shorter. **The first row changes more:** by day, knee deep, his warmth is empty after 10.8 minutes, and after 15 minutes he has 61 health left. So in the coat even a wet leg needs a fire.
+In the dead man's coat (+3) these times are about a quarter shorter. **The first row changes more:** by day, knee deep, he is dead after 7.2 minutes. So in the coat even a wet leg needs a fire.
 
 The seconds saved on the ice are printed by `../sys-wreck-2/land.py`.
 
@@ -93,7 +93,7 @@ Five small things, in this order. The first is a fault. The rest make it fair.
 - **Nobody has walked it.** The ice playground has a pond, not a lake of this size.
 - **The land is measured on a grid of 9.8 m.** The shore's shape follows the game's own smoothing, without its small wobble. So single metres can be off.
 - **The mouths** are where the dump's rivers meet the lake. The game skips dry streams, so there may be fewer.
-- **The cold** here starts from -4 on a calm day, as in SYS-CLIMB-1. SYS-ENV-1 used a warmer day, so its times are longer.
+- **The cold** here is the game's own: -6 by day and down to -20.5 at night (`../cold_rules.py`). Before the Checker's note I used -4 and -14, and the times were too long. Wind is not counted here. SYS-ENV-1 used a warmer day, so its times are longer.
 - **Night sight on ice.** I assume he cannot tell dark ice from dark snow. A still at night would settle it.
 
 ## 7. For the director

@@ -39,12 +39,12 @@ y+=292; y=P(40,y,"Light means a pack up to 500. Over that he falls on the second
 H1("The gear")
 bl(("Two ice axes, boot spikes and gloves, on a dead climber.","He puts it on and climbs that wall at once.","Three places, on different sides of home. Not placed yet.","A niche out of the wind, with a little dry wood for a fire."),COLD); y+=20
 H1("How long his warmth lasts up there")
-y=P(40,y,"A calm day, in made clothes, without a fire.",27,1000,DIM)+10
+y=P(40,y,"An ordinary day, in made clothes, in the open, without a fire.",27,1000,DIM)+10
 R(30,y,1050,y+186,TILE)
 for x,s in ((520,"Seed 1"),(700,"Seed 2"),(880,"Seed 3")): T(x,y+12,s,26,DIM)
-for i,(n,v) in enumerate((("Top of the first cliff",("no hurry","5 min","no hurry")),("Foot of the second",("6 min","3 min","6 min")),("Top of the second",("4 min","2 min","4 min")))):
+for i,(n,v) in enumerate((("Top of the first cliff",("3.3 min","1.8 min","3.1 min")),("Foot of the second",("2 min","1.4 min","2 min")),("Top of the second",("1.6 min","1.2 min","1.6 min")))):
     T(56,y+52+i*42,n,27,INK,True)
-    for x,s in zip((520,700,880),v): T(x,y+52+i*42,s,27,RED if s in("2 min","3 min") else INK)
+    for x,s in zip((520,700,880),v): T(x,y+52+i*42,s,27,INK if s[0]=="3" else RED)
 y+=212
 H1("Safe on top?")
 y=P(40,y,"Machines climb 1.5 m. So my rule: a machine that cannot reach him for 15 seconds stops standing in his fire. It hides, goes round by a gate, or breaks his buildings. You liked high ground on 20 December, so this stays switched off until you say yes.",28,1000)+26
