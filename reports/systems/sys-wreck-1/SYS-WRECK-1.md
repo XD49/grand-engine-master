@@ -34,7 +34,7 @@ With nothing on, that is **33 s at 21:00, 29 s at 23:00 and 18 s in the blizzard
 | **Flare** KEEP | Lit and thrown, its light and heat pull the machines to it. | Burns 40 s. Pulls machines that are more than 25 m from him. 1 flare. | 0 | Break off a fight, or cross open ground. |
 | **Blanket** KEEP | Hung up, it stops the wind for whatever is behind it. | Blocks the wind on one side, 2 m wide. | 0 / 0 / about **+11**, only behind it (target, not measured) | A camp anywhere. It moves with him. |
 | **Ammo case** KEEP | Gives rifle rounds. | 1 magazine (45) + 1 powder tin. | 0 | Ammo and powder in every wreck. |
-| **First craft: ammo** KEEP | At the bench, powder and metal become a magazine. | 1 powder + 1 metal = 45 rounds, hold 3 s. The empty case is the metal. | 0. The bench costs 4 wood, so it competes with the fire. | The steady ammo source: powder from wrecks, metal from wrecks. |
+| **First craft: ammo** KEEP | At the bench, powder and metal become a magazine. | 1 powder + 1 metal = 45 rounds, one click, then 3 s (`../sys-price-1/SYS-PRICE-1.md`). The empty case is the metal. | 0. The bench costs 4 wood, so it competes with the fire. | The steady ammo source: powder from wrecks, metal from wrecks. |
 | **Scarf** CUT | A second, smaller coat. | - | at +1 degree: +2 / +2 / +1 | None. Show it as part of the coat. |
 | **Gloves** CUT | Steadier aim when cold. | - | 0 | Hold for the climbing gear. |
 | **Goggles** CUT | See farther in the blizzard. | - | 0 | Hold for storms and height. |
