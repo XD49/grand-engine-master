@@ -13,3 +13,8 @@ Director answered four cards in the board walk-through (25 Dec, about 02:40).
 - **Balance sheet (sys-sheet-2): approved, "One number"**: a machine has the same health and bite time on patrol and in the raid.
 
 **How to apply:** orders went to Sound, UI, Art, Systems and the loader coder at 02:45. Do not make thaw sounds until he asks. Any map design must block walking and must not pause the game.
+
+**25 Dec ~03:20, next round.**
+- **Sirens (snd-raid-5): approved.** He picked siren A, "one siren behind the mountains" (written as a point note; Sound's pick was B). Far enough: yes. Raid sound is now pulse A + siren A 2.6 s after the blow, no thaw sound. Sound makes short forms for the fast end beats; Coder 3 wires it in SwarmSleeper.cs later.
+- **Radar pass 3 (ui-radar-3): revise, "No, wrong direction", no to all five points.** "I think I still like the old circle one... the latest circle version before we move to fan version.. can we go back and go from there ?" He pressed approve by mistake first and corrected it himself on the board. OPEN: whether he means the full map, the small radar or both, and which round exactly. UI was told to show the older circle versions side by side and start pass 4 from the newest.
+- Mantle card (art-cloth-2) still open.
