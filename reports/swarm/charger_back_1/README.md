@@ -10,7 +10,7 @@ A test switch. It is off at the start of every Play. Branch `coder4/charger-back
 4. **With the plain switch a dodge in the open does not open the back.** The vent is shut in the charge and in the 2.2 s stop after it, as today. His shot comes later, when it starts the next wind-up while still turning round.
 5. **So I added a third setting that was not asked for.** The back also stays open, and glows, through the charge and the stop. It makes the charger very easy after one dodge: dead in about 1 s.
 6. **Standing and shooting the front should kill the player, not the charger.** The bot needed 125 hits and was run down 5 or 6 times, 45 health each. Its health was held full. A player with 100 health dies at the third hit.
-7. **Close to it, a late dive does not save him. This is so in every setting, also as built.** A hit throws him to about 5.5 m, and the next charge starts from there. A dive begun when that charge starts is too late, so he is hit again. In the trace this went on 15 times in a row. He is free for about 2.8 s between hits, so he could walk away; the bot does not. Not changed here.
+7. **Close to it, a late dive does not save him. Seen with the setting as built; the charge is the same in all three.** A hit throws him to about 5.5 m, and the next charge starts from there. A dive begun when that charge starts is too late, so he is hit again. In the trace this went on 15 times in a row. He is free for about 2.8 s between hits, so he could walk away; the bot does not. Not changed here.
 8. **His breath is not tested.** The bot's stamina was filled at the start and before every dive. With the plain switch he needs 2 to 4 dodges.
 9. **Only bots have played it,** alone on flat ground, with one charger and no swarm. No play in the sleeper world. A raid may give him no room to dodge.
 
@@ -42,7 +42,7 @@ Before F12 these keys do nothing. It should work in the sleeper world too, but t
 - With the plain switch the bot needed 2 to 4 charges in the open. With the third setting it needed one.
 - In the row "only in the wind-up" one shot of the third setting did reach the back from the front bot, while the charger was turning.
 - **The two dodge rows are not how the charger as built is played.** This bot shoots only at the back, in all three settings, and as built the weak point is in front. The fair pair is: as built, from the front, 1.4 to 7.7 s; with the plain switch, at the back after dodges, 11 to 23 s.
-- **The run that was not dead** is the close loop of weak point 7. It also happened in both such runs of the void log, so 3 of 4. I ran the same case 16 times more to trace it: 15 ended, one did not. His body was not stuck and the gun was loaded. He was never behind it, so he never fired. An earlier version of this page said he stopped reloading; that was wrong.
+- **The run that was not dead** is the close loop of weak point 7. Both such runs of the void log look the same (45 rounds, 12 and 13 hits), but they were not traced. I ran the same case 16 times more to trace it: 15 ended, one did not. His body was not stuck and the gun was loaded. He was never behind it, so he never fired. An earlier version of this page said he stopped reloading; that was wrong.
 - The times count from his first round. From the first wind-up the plain switch takes 15.7 to 27.7 s in the open, the third setting 5.2 to 6.1 s.
 
 ## It moves as before
