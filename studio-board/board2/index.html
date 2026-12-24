@@ -197,6 +197,9 @@ function h(tag,props,kids){
   (kids||[]).forEach(function(c){if(c)e.appendChild(c);});
   return e;
 }
+function optsOf(c){return arr(c&&c.options).map(function(o,i){
+  if(o&&typeof o==="object"){var l=str(o.label||o.text||o.title||o.id);return {id:str(o.id||l||("o"+i)),label:l,tag:o.tag,detail:o.detail};}
+  var t=str(o);return {id:t||("o"+i),label:t};});}
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function safeSrc(s,dir){return typeof s==="string"&&new RegExp("^"+dir+"/[A-Za-z0-9_.\\-]+$").test(s)?s:null;}
 function arr(a){return Array.isArray(a)?a:[];}
@@ -324,7 +327,7 @@ function cardEl(c){
 
   if(moreBox)kids.push(moreBox);
   if(open){
-    var opts=arr(c.options);
+    var opts=optsOf(c);
     if(opts.length){
       kids.push(h("p",{class:"label",text:"Pick one"}));
       kids.push(h("div",{class:"opts"},opts.map(function(o){
@@ -384,7 +387,7 @@ function answer(c,a){
   if(a[0]==="revise"&&!note){toast("Write a note first, so the department knows what to change.");var t=document.getElementById("note-"+c.id);if(t)t.focus();return;}
   if(!S.db){toast("Not connected, so nothing was saved. Reload the page and try again.");return;}
   var ans={action:a[0],note:note,at:Date.now()};
-  var opts=arr(c.options);
+  var opts=optsOf(c);
   if(opts.length){
     var pick=opts.filter(function(o){return str(o.id)===d.opt;})[0];
     if(a[0]==="approve"&&!pick){toast("Tap one of the options first, then Approve.");return;}
@@ -448,7 +451,7 @@ var T=(function(){
     if(arr(c.cons).length){out.push({k:null,text:"Weak points."});arr(c.cons).forEach(function(x){add(x,true);});}
     if(arr(c.summary).length){out.push({k:null,text:"What it is."});arr(c.summary).forEach(function(x){add(x,true);});}
     if(open){
-      if(arr(c.options).length){out.push({k:null,text:"Pick one."});arr(c.options).forEach(function(o){add(str(o.label)+". "+(o.tag?str(o.tag)+". ":"")+str(o.detail),true);});}
+      if(optsOf(c).length){out.push({k:null,text:"Pick one."});optsOf(c).forEach(function(o){add(str(o.label)+". "+(o.tag?str(o.tag)+". ":"")+str(o.detail),true);});}
       arr(c.items).forEach(function(it,ix){add("Question "+(ix+1)+". "+str(it.q)+(it.pick?" The pick: "+str(it.pick):""),true);});
     }
     return out;
