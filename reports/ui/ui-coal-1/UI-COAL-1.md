@@ -1,96 +1,79 @@
-# UI-COAL-1: how the fire shows how long its fuel still lasts
+# UI-COAL-1: does the fire last the night?
 
-**Version 2, after the Checker's notes: the black coal now also holds behind bad walls, the numbers follow the newer SYS-COAL-2, and Systems' words stand beside my moons.**
+**Version 3, after the Checker's six notes, the Lead's rulings and a note from Systems. There is now one answer, counted by the game. My own rule, the three moons and the time line are gone.**
 
 **A proposal. Nothing is built. Mock-ups, not game screens.**
 All pictures on one sheet: [1_the_fire_shows_it.png](1_the_fire_shows_it.png)
 
 ## Cons first
 
-- He must learn the rule of the black coal. Nothing on the screen explains it.
-- The coal is careful. In a hut as tight as the hull it can be all red and still last this night. So he sometimes feeds it about 5 minutes early.
-- The rule holds only at dusk, and not in a hut that stops less than a quarter of the wind, nor in a blizzard.
-- From where he stands he sees black against red, but he cannot count the lumps.
-- Far away the fire tells him nothing. Only the smoke does, and not at night or in thick fog.
-- The moons are a guess. They count with the wind that gets in now. A new gap burns the fuel up to 2.5 times as fast, and on the second evening that turns two bright moons into one.
+- The answer is a guess. The game counts with the wind that gets in now. A new gap or a blizzard makes it wrong.
+- They are words to read, on a screen that has almost none.
+- He gets the answer only when he looks at the fire from close by. If he never looks, only the sinking flame and the dark tell him, in the last 10 minutes.
+- Red coal cannot turn black again. If he closes a gap, the words can say yes while the coal still looks like no. That is the safe way round.
 - Coal on the fire has no model from Art yet. That is new work.
-- The crate of 100 minutes (89 in the hull) is Systems' proposal (SYS-COAL-2), not decided. If it becomes two nights, there are two moons and not three.
 
-## My pick
+## The answer
 
-**1. The fire itself. Black coal at dusk = the fire lasts the night.**
-- Coal lies black on top and burns from below. The black goes red, the heap sinks.
-- The last black lump goes red when 17 minutes of fuel are left, counted in still air. Wind burns it faster, so that is one night in every hut that stops a quarter of the wind or more:
+It is the one in SYS-COAL-2: **does the fuel that is left reach the next dawn, with the wind that gets in?**
+I ran Systems' own `wind.py` for it. The night is 10 minutes. Minutes until the fire goes out, and the answer:
 
-  | Walls keep out | One night uses | Fed no more, the last black lump lasts |
-  |---|---|---|
-  | 85%, the best | 11.2 min of fuel | 15.6 min |
-  | 75%, the hull | 12.0 | 14.7 |
-  | 59% | 13.4 | 13.3 |
-  | 42% | 14.8 | 12.0 |
-  | 25% | 16.1 | 10.8 |
-
-  The night is 10 minutes. The sums use Systems' own `wind.py`.
-
-- In the last 10 minutes: grey ash, small flames, the hut gets darker. He sees this without looking at the fire.
-- Until then flame and heat stay the same, as Systems asks.
-- Wood uses the steps Art's fire already has: full, half, embers. Two logs last 6 of the night's 10 minutes in the hull, so wood never looks safe. That is true.
-
-**2. The plain sign: three moons under "F feed".**
-- It shows only while he looks at the fire from close by.
-- Bright moon: the fire lasts through that night. Grey moon: it does not.
-- A line under a grey moon says how much of that night is covered. Wood at dusk, in the hull: 6 of 10 minutes.
-- Nothing is red. Feeding is easy, so it is no danger sign.
-
-**Systems asks for words in the same place** (SYS-COAL-2): "Lasts the night" or "Goes out tonight". Both are drawn on the sheet. It is one question for the director.
-- For the words: nothing to learn.
-- Against: words to read on the screen. They do not say how much is missing, or how many nights are left.
-- If a player does not understand the moons at once, take the words. Either way the game must do the same sum.
-
-**3. The approved fire sign at the top gets a time line.** This changes something approved in two ways, so it is a question.
-- UI-TOP-BUILD-1 gives this sign no line at all.
-- The approved lines measure the time left against the full time it began with. This one measures against one night of 10 minutes. By the old measure new wood would show a full line, and he would think it is safe.
-- It shows when the fire goes out in less than 10 minutes. With coal that is the end. **With wood it is always there.**
-- It shows only while the fire warms him.
-
-**4. Outside: the smoke over the roof.** Dark and thick, then a thin pale wisp, then none. It needs a hole in the roof or a chimney.
-
-**5. On the home heater: the five glowing slots and the chimney smoke he approved on 9 December, unchanged.**
-- One slot is a fifth of a crate, about 18 minutes in the hull. Two or more at dusk: the fire lasts the night, also behind walls that stop only a quarter of the wind (13 minutes).
-- Con: wood lights only one slot.
-- The heater comes from the older plan. I found nothing that says it is in the game now.
-
-## The numbers behind the pictures
-
-In a hut as tight as the crashed hull, fed at dusk:
-
-| | fuel, still air | goes out in | black lumps | slots | moons |
+| Walls keep out | 85% | 75%, the hull | 59% | 42% | 25% |
 |---|---|---|---|---|---|
-| coal, just fed | 100 min | 89 min | 17 of 20 | 5 | 3 |
-| second evening | 66 | 59 | 11 | 4 | 2 |
-| third evening | 33 | 29 | 4 | 2 | 1 |
-| fourth day | 10 | 9 | 0 | 1 | 0 |
-| wood at dusk | 7 | 6 | none | 1 | 0, the line at 6/10 |
+| Crate of coal, fed at dusk | 94, yes | 89, yes | 83, yes | 78, yes | 72, yes |
+| Same crate, third dusk in the hull (33 left) | 31, yes | 30, yes | 28, yes | 26, yes | 24, yes |
+| The Checker's case, 10.2 left at dusk | 9.0, no | 8.4, no | 7.7, no | 7.2, no | 6.8, no |
+| Two logs at dusk | 6.4, no | 6.1, no | 5.7, no | 5.5, no | 5.3, no |
+| Two more logs when the first are burnt | yes | yes | yes | **no** | **no** |
 
-## What I looked at and did not pick
+The last row is wood in a bad hut: he must feed it a third time, and the sign says so.
 
-- **A dial** in the metal of the approved ring (drawn on the sheet). Only a heater can carry it, not an open fire. The slots already say the same.
-- **A count, "14 of 20"**, as in Valheim. Familiar, but wood and coal burn 14 times differently, so the number does not say how long.
-- **A clock, "59:00"**. Exact, but he must do the sum about the night himself.
+## How it is shown: two looks for the same answer
 
-## Questions for the director
+**A. Words under "F feed". My pick.** "Lasts the night" or "Will not last the night".
+- Nothing to learn. A wrong guess here can kill him.
+- It shows only while he looks at the fire from close by.
 
-1. Coal goes from black to red: yes, or another look?
-2. Under "F feed": three moons (my pick), or Systems' words "Lasts the night" / "Goes out tonight"?
-3. A time line on the approved fire sign when the fire goes out in less than 10 minutes, measured against one night, so with wood it is always there: yes (my pick) or leave the sign alone?
+**B. One moon under "F feed".** Bright: yes. Grey: no.
+- For it: no words, and smaller.
+- Against: he must learn it. A grey moon can also mean "it is not night".
+
+**I changed one of Systems' words.** "Goes out tonight" is not true for wood by day: laid at noon, it goes out in 6 minutes. "Will not last the night" is true at any hour.
+
+## What the fire itself does, from the same count
+
+- **Coal:** black on top while the answer is yes, all red when it is no. It burns from below and the heap sinks. This is Systems' rule. So the coal and the words come from one sum. The words are the sign; nobody has to learn the coal.
+- **The last 10 minutes:** the flame sinks, grey ash, the hut gets darker. Before that the flame and the heat stay the same.
+- **Wood:** Art's fire already has full, half and embers. Two logs last less than 10 minutes, so wood sinks all the time. It gets no black or red mark. The words are its sign.
+- **Smoke over the roof:** thin when the flame sinks, gone when it is out. It needs a hole in the roof or a chimney. He does not see it at night or in thick fog.
+
+## What does not change
+
+- The approved signs at the top stay as they are. No time line.
+- The heater keeps the five slots and the smoke approved on 9 December. The slots show how much fuel is in it, a fifth of a crate each. The answer stands in the same words beside it.
+- I found nothing that says this heater is in the game now.
+
+## The Checker's six notes
+
+1. Black coal went red at a fixed time: gone. The count decides, also behind bad walls.
+2. Old numbers: now 100 minutes for a crate in still air and 89 in the hull. A slot is a fifth of a crate.
+3. Two signs for one thing: now one answer, with two looks to choose from.
+4. The time line measured against the night: dropped.
+5. The line was always there with wood: dropped with it.
+6. Two logs at dusk: 6 minutes in the hull, not 7.
+
+## Question for the director
+
+Words (my pick) or one moon?
 
 ## What is real
 
 - Art's models: the fire of sticks, the heater, the body. Mine: the hut, the coal, the flames, the smoke.
-- The game already makes flames and smoke follow the fire. It shows no time left anywhere.
-- The feels-like numbers are from SYS-COAL-2 or between its values.
+- The lumps are drawn for 100, 66, 33 and 10 minutes of fuel, with 17, 11, 4 and 0 of 20 black. By the hull's own count the third would have 5.
+- The game already makes flames and smoke follow the fire. It counts no answer yet.
+- The crate of 100 minutes is Systems' proposal, not decided. The feels-like numbers are from SYS-COAL-2 or between its values.
 - "Out" is shown by day. At night the hut would be black.
-- Not checked: nobody but me has looked at these pictures, and nothing was tried in the game.
+- Not checked: no player has seen these pictures, and nothing was tried in the game.
 
-Full screens: [coal, second evening](2_coal_second_evening_1080p.png), [wood at dusk](3_wood_at_dusk_1080p.png), [nearly out](4_nearly_out_1080p.png), [heater](5_heater_1080p.png).
-Made by `tools/ui-mockups/ui_coal_1.py`, the scene by `ui_coal_1_render.py`.
+Full screens: [coal, second dusk](2_coal_second_dusk_1080p.png), [wood at dusk](3_wood_at_dusk_1080p.png), [nearly out](4_nearly_out_1080p.png), [heater](5_heater_1080p.png), [look B](6_look_b_moon_1080p.png).
+Made by `tools/ui-mockups/ui_coal_1.py` (`numbers` prints the table), the scene by `ui_coal_1_render.py`.

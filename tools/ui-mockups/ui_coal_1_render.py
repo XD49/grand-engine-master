@@ -158,7 +158,7 @@ def pad(r, z, m):
 
 
 def coal(left):
-    """a crate, 20 lumps, with this many of its 100 still-air minutes left. The last black lump goes red at 17: a night takes 16.1 behind walls that stop a quarter of the wind"""
+    """a crate, 20 lumps, with this many of its 100 still-air minutes left. In the game the count for the night decides when the last black lump goes red (SYS-COAL-2); 17 here is only for the picture"""
     size = .62 + .38 * left / 100
     o = [pad(.50, .05, ASH)]
     r = np.random.default_rng(11)

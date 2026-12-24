@@ -9,22 +9,27 @@ OUT = out('ui-coal-1')
 S = OUT + '/_stills/'
 still = lambda n: Image.open(S + n + '.jpg').convert('RGB')
 META = lambda n: json.load(open(S + n + '.json'))
-NIGHT, DAY = 10., 20.                                             # minutes, the game's clock. All 'left' here are real minutes in a hut like the hull; fuel is in still-air minutes
+YES, NOT = 'Lasts the night', 'Will not last the night'
 
 
-# ---------------------------------------------------------------- the rules of this proposal
-def nights(left, to_dusk):
-    """for each of the next three nights: the share of it that the fire covers. to_dusk < 0: that night has already begun"""
-    o = []
-    for i in range(3):
-        a, b = to_dusk + i * (DAY + NIGHT), to_dusk + i * (DAY + NIGHT) + NIGHT
-        a0 = max(a, 0)
-        o.append(float(clip((left - a0) / max(b - a0, 1e-6))))
-    return o
+# ---------------------------------------------------------------- the one answer, as the game would count it (SYS-COAL-2, wind.py)
+def rule():
+    here, p = os.getcwd(), os.path.abspath('../../reports/systems/sys-coal-2')
+    sys.path.insert(0, p)
+    os.chdir(p)
+    from wind import lasts
+    os.chdir(here)
+    return lasts
 
 
+def answer(fuel, minute, walls=.75):
+    """fuel in still-air minutes, minute of the day (0 dawn, 20 dusk, 30 dawn). (minutes until it goes out, does it reach the next dawn)"""
+    left = LASTS(fuel, minute, walls) if fuel else 0
+    return left, left >= 30 - minute % 30
+
+
+LASTS = rule()
 slots = lambda fuel: int(np.ceil(fuel / 20))                      # the heater's five slots, a fifth of a crate each
-black = lambda fuel: int(np.ceil(17 * (fuel - 17) / 83)) if fuel > 17 else 0      # as in the render script
 
 
 # ---------------------------------------------------------------- flames and smoke
@@ -95,24 +100,18 @@ S1.SH['moon'] = ([np.vstack([_o, _i])], [])
 INK = (222, 230, 238)
 
 
-def moon(im, x, y, share, light, seed=0, s=36):
-    """a night. Bright = the fire lasts through it. Grey = it does not; the line says how much of it"""
+def moon(im, x, y, on, light, seed=0, s=36):
+    """look B: the same answer as a sign. Bright = lasts the night, grey = will not"""
     lay(im, V.nine(cut(('tile_a', 'tile_b', 'tile_c')[seed % 3], 0, 0, 69, 69), s, s, 9), x, y, light)
-    on = share >= .999
     px = 23
-    k = np.asarray(shape('moon', px, s, s, (s - px) / 2, (s - px) / 2 - (0 if on or not share else 2)), float) / 255
+    k = np.asarray(shape('moon', px, s, s, (s - px) / 2, (s - px) / 2), float) / 255
     L.put(im, x, y, np.zeros((s, s, 3)) + np.array(INK if on else (78, 84, 92)) * T.SMALLM[light], k * (.96 if on else .9))
-    if 0 < share < .999:
-        w = s - 8
-        L.put(im, x + 4, y + s - 8, np.zeros((4, w, 3)) + 8, np.full((4, w), .85))
-        L.put(im, x + 4, y + s - 7, np.zeros((2, w, 3)) + np.array((244, 176, 96)) * T.SMALLM[light], np.broadcast_to(clip(w * share - np.arange(w)), (2, w)))
 
 
-def ask(im, light, sh, dx=0, dy=0, word='feed', line=None):
-    """the approved F plate, and three nights under it"""
+def ask(im, light, ok, look='words', word='feed'):
+    """the approved F plate, and the answer under it"""
     G = U.G
     X, Y, w, h = U.BOX['prompt_plate']
-    q = im.copy() if dx or dy else im
     x, y = X, Y
     F.bracket(im, x, y, w, h, light, 31, None, 3)
     F.well(im, x + G, y + G, w - 12, h - 12, light, 32)
@@ -121,31 +120,18 @@ def ask(im, light, sh, dx=0, dy=0, word='feed', line=None):
     U._worn.clear()
     U.text(im, 'prompt key', 'F', WHITE, light)
     U.text(im, 'prompt word', word, WHITE, light)
-    if line:                                                      # the words of SYS-COAL-2 in place of the moons
-        w2 = 236
+    if look == 'words':
+        w2, t = (190, YES) if ok else (272, NOT)
         lay(im, V.nine(cut('tile_b', 0, 0, 69, 69), w2, 38, 9), x, y + h + 4, light)
-        T.words(im, x + w2 / 2, y + h + 23, line, 21, WHITE, light, 'm', False, name='lasts ' + line)
-    elif sh is not None:
-        for i, v in enumerate(sh):
-            moon(im, x + (w - 3 * 36 - 2 * 6) // 2 + i * 42, y + h + 5, v, light, i)
+        T.words(im, x + w2 / 2, y + h + 23, t, 21, WHITE, light, 'm', False, name='lasts ' + t)
+    elif look == 'moon':
+        moon(im, x, y + h + 5, ok, light)
     return im
 
 
-def fire_line(left):
-    """the fire's sign in the approved row gets the approved time line, only when less than a night of fuel is left"""
-    n, m, c, _, b, z = ALL['fire']
-    ALL['fire'] = (n, m, c, left * 60 if left < NIGHT else None, b, z)
-    SPAN['fire'] = NIGHT * 60
-
-
-def screen(world, sh, left, v, light='fire', warm=.9, prompt=True):
-    old = ALL['fire']
-    fire_line(left)
-    try:
-        im = whole(world, light, ['fire', 'roof'] if left else ['roof'], v, (-90, 1, 0), warm, .95)
-    finally:
-        ALL['fire'] = old
-    return ask(im, light, sh) if prompt else im
+def screen(world, ok, v, light='fire', warm=.9, prompt=True, look='words'):
+    im = whole(world, light, ['fire', 'roof'], v, (-90, 1, 0), warm, .95)
+    return ask(im, light, ok, look) if prompt else im
 
 
 def dial(share, light='fire', px=300):
@@ -175,9 +161,9 @@ def dial(share, light='fire', px=300):
 
 
 HEAD = ['MOCK-UP, not a game screen. The hut, the coal and the flames are mine.', "Fire of sticks, heater and body: Art's models. Burning times: SYS-COAL-2, a proposal."]
-ST = [('coal_100', 'just fed', 89, 0), ('coal_66', 'second evening', 59, 0), ('coal_33', 'third evening', 29, 0), ('coal_10', 'fourth day', 9, 10), ('coal_0', 'out', 0, 5)]
-FUEL = dict(coal_100=100, coal_66=66, coal_33=33, coal_10=10, coal_0=0)
-WD = [('wood_full', 'just fed, 6 min', 6.1, 0), ('wood_half', '3 min left', 3, -3), ('wood_low', 'embers', 1, -5)]
+# still, what it is, fuel, minute of the day
+ST = [('coal_100', 'first dusk', 100, 20), ('coal_66', 'second dusk', 66, 20), ('coal_33', 'third dusk', 33, 20), ('coal_10', 'fourth day', 10, 10), ('coal_0', 'out', 0, 12)]
+WD = [('wood_full', 'two logs at dusk', 7, 20), ('wood_half', '3 min left', 3.5, 23), ('wood_low', 'embers', 1, 25)]
 NB = (420, 0, 1440, 900)                                         # the fire in the near view
 HB = (560, 380, 1240, 860)                                        # the fire in his own view
 
@@ -188,73 +174,55 @@ def main():
     W = [scene('near', s[0]) for s in WD]
     H = {s[0]: scene('hut', s[0]) for s in ST + WD}
     heat = {n: still(f'hut_heat_{n}') for n in range(6)}
-    row = lambda sts: strip([ask(Image.new('RGB', (1920, 1080), (46, 34, 26)), 'fire', nights(s[2], s[3])).crop((1095, 540, 1300, 660)) for s in sts], [s[1].replace(', ', ',\n').replace('second ', 'second\n').replace('third ', 'third\n').replace('fourth ', 'fourth\n') for s in sts], 4)
-    A1 = screen(H['coal_66'], nights(59, 0), 59, 20)
-    A2 = screen(H['wood_full'], nights(6.1, 0), 6.1, 14)
-    A3_ = screen(H['coal_10'], None, 9, 17, prompt=False)
-    A4 = screen(heat[4], nights(59, 0), 59, 20)
+    small = lambda q, look, w=300: ask(Image.new('RGB', (1920, 1080), (46, 34, 26)), 'fire', q, look).crop((1095, 540, 1095 + w, 660))
+    ok = lambda f, m, c=.75: answer(f, m, c)[1]
+    A1 = screen(H['coal_66'], ok(66, 20), 20)
+    A2 = screen(H['wood_full'], ok(7, 20), 14)
+    A3_ = screen(H['coal_10'], None, 17, prompt=False)
+    A4 = screen(heat[4], ok(66, 20), 20)
+    A5 = screen(H['wood_full'], ok(7, 20), 14, look='moon')
     o = [smoke(still('out'), 1, (92, 92, 95)), smoke(still('out'), .16, (176, 178, 182)), still('out')]
-    sg = []
-    for l in (12, 6.1, 2):
-        old = ALL['fire']
-        fire_line(l)
-        g = Image.new('RGB', (1920, 1080), (46, 34, 26))
-        V.lc(g, ['fire', 'roof'], 'fire')
-        P.weather(g, 'A', 17, (-90, 1, 0), 'fire')
-        ALL['fire'] = old
-        sg.append(g.crop((CX - 80, 0, CX + 190, 140)))
     rows = [
-        ('Cons first', NO(), ['He must learn the rule of the black coal. Nothing on the screen explains it.',
-                              'The coal is careful. In a tight hut it can be all red and still last this night. So he sometimes feeds it 5 minutes early.',
-                              'It holds at dusk only, and not in a hut that stops less than a quarter of the wind, nor in a blizzard.',
-                              'From where he stands the fire is small. Black against red still reads, the number of lumps does not.',
-                              'The fire says nothing when he is far away. Then only the smoke over the roof tells him, and not at night.',
-                              'The moons are a guess. They count with the wind that gets in now. A new gap or a blizzard turns a bright moon grey.',
+        ('Cons first', NO(), ['The answer is a guess. The game counts with the wind that gets in now. A new gap or a blizzard makes it wrong.',
+                              'They are words to read, on a screen that has almost none.',
+                              'He gets the answer only when he looks at the fire from close by.',
+                              'Red coal cannot turn black again. If he closes a gap, the words can say yes while the coal still looks like no.',
+                              'If he never looks, only the sinking flame and the dark tell him. That is the last ten minutes.',
                               'The coal here is not modelled by Art. I built it to show the idea.']),
-        ('1  Coal on the fire itself', third(C[:3], NB, ['just fed', 'second evening', 'third evening']), ['PROPOSAL. My rule: if he sees black coal at dusk, the fire lasts the night.', 'The last black lump goes red while there is still a night of fuel, even for a bad hut.', 'It burns from below. The top goes red last, and the heap sinks.', 'The flame and the heat stay the same all that time, as Systems wants.']),
-        ('The last ten minutes, and out', third(C[3:], NB, ['9 minutes left', 'out, by day'], 2), ['No black left, grey ash, the flame sinks, the hut gets darker. This is the loudest sign, and he sees it without looking at the fire.']),
-        ('Wood says the same thing faster', third(W, NB, [s[1] for s in WD]), ["Art's own fire already has these three steps. Nothing new to make.", 'It never lasts a night. Behind good walls he feeds it once more, as decided. Behind bad walls twice.']),
-        ('As he sees it, 4 m from the camera, true size', third([H['coal_100'], H['coal_33'], H['coal_10']], (640, 420, 1000, 760), ['just fed', 'third evening', '9 minutes left']), []),
-        ('2  The plain sign: three nights under "F feed"', full(A1), ['It shows only while he looks at the fire, close enough to feed it. Nothing new stands on the screen otherwise.', 'A bright moon: the fire lasts through that night.', 'Here: the second evening on coal. This night and the next are safe.']),
-        ('The moons as the coal burns down', row(ST[:4]), ['On the fourth day no moon is bright. He must feed it before dark.']),
-        ('The same sign with wood, at dusk', full(A2), ['The first moon is grey. The line under it says how much of the night the wood covers: 6 of 10 minutes, in a hut as tight as the crashed hull.', 'He knows at dusk that he must get up once.']),
-        ('Or words, as Systems asks (SYS-COAL-2)', strip([ask(Image.new('RGB', (1920, 1080), (46, 34, 26)), 'fire', None, line=q).crop((1095, 540, 1365, 660)) for q in ('Lasts the night', 'Goes out tonight')], ['second evening, coal', 'wood at dusk'], 4), ['+ Nothing to learn. - Words to read on the screen, and it does not say how much is missing or how many nights are left.', 'ONE question for you: moons or words? I pick the moons. If a player does not understand them at once, take the words.']),
-        ('If he does not look at the fire', full(A3_), ['The fire sign is already in the approved row. PROPOSAL: it gets a time line when the fire goes out in less than 10 minutes. With wood that is always.', 'The approved lines measure against the full time. This one measures against one night: 6 minutes of wood is a line of 6 tenths.', 'It shows only while the fire warms him. It is not red: feeding it is easy.']),
-        ('That line, three times as large', strip([g.crop((132, 0, 236, 50)).resize((312, 150), LS) for g in sg], ['12 min left: no line', '6 min, or new wood', '2 minutes'], 4), []),
-        ('From outside: the smoke', third(o, (700, 120, 1500, 1000), ['it burns', 'last ten minutes', 'out']), ['Dark and thick, then a thin pale wisp, then nothing. Smoke that follows the fire is already in the game.', 'It needs a hole in the roof or a chimney. In the fog he sees it only from near.']),
-        ('3  On the home heater', full(A4), ['You approved its five glowing slots and its smoke on 9 December. I keep them as they are.', 'One slot is a fifth of a crate, 18 minutes in a tight hut. Two slots or more at dusk: the fire lasts the night, also behind bad walls.', 'Con: wood lights only one slot. That is honest, but it looks almost empty at once.', 'The heater comes from the older plan. Whether it is in the game now is not decided.']),
-        ('The slots: 5, 4, 2, 1, 0', strip([heat[n].crop((880, 420, 1060, 650)).resize((196, 250), LS) for n in (5, 4, 2, 1, 0)], ['just fed', 'second\nevening', 'third\nevening', 'fourth day,\nor wood', 'out,\nby day'], 5), []),
-        ('Other ways I looked at', strip([dial(1), dial(.55), dial(.1)], ['a dial: full', 'half', 'nearly out'], 8), ['A dial in the metal of the approved ring. It can only sit on a heater, never on an open fire.', '- One more thing to read where the slots already say it. So no, unless you like it better than the slots.', 'A count of fuel as in Valheim, "14 of 20". Familiar, but he must work out himself how long that lasts, and wood and coal differ 14 times.', 'A clock, "59:00". Exact, but it asks him to do sums about the night.']),
-        ('What is real', NO(), HEAD + ['The feels-like numbers are from SYS-COAL-2, or between them. A crate of 100 minutes, 89 in a tight hut, is not decided.', 'I know what to look for. Nobody else has looked at these pictures yet.'])]
-    N.sheet('1_the_fire_shows_it', 'How long the fire still lasts', 'Mock-ups, a proposal. The fire itself first, a plain sign second.', rows, [])
-    for n, im in (('2_coal_second_evening', A1), ('3_wood_at_dusk', A2), ('4_nearly_out', A3_), ('5_heater', A4)):
+        ('One answer, counted by the game', full(A1), ['The answer is the one in SYS-COAL-2: does the fuel that is left reach the next dawn, with the wind that gets in?', 'It stands under "F feed", only while he looks at the fire from close by. Second dusk on coal: yes.']),
+        ('The same with wood, at dusk', full(A2), ['Two logs last 6 minutes in a hut as tight as the crashed hull. The night is 10. So: no.']),
+        ('He feeds it again in the night', strip([small(ok(7, 20), 'words'), small(ok(7, 26), 'words')], ['two logs, at dusk', 'two more, 6 min later'], 4), ['Now it says yes, and he can sleep. Behind bad walls it still says no, and it is right.']),
+        ('Look A: words', strip([small(True, 'words'), small(False, 'words')], ['A, words: yes', 'A, words: no'], 4), ['My pick. Nothing to learn, and a wrong guess here kills him.']),
+        ('Look B: one moon', strip([small(True, 'moon'), small(False, 'moon')], ['B, one moon: yes', 'B, one moon: no'], 4), ['+ No words, smaller. - He must learn it, and a grey moon can mean "it is not night".']),
+        ('Look B on the full screen', full(A5), []),
+        ('I changed one of the words', NO(), ['SYS-COAL-2 says "Goes out tonight". By day that is not true for wood: laid at noon, it goes out in 6 minutes, not tonight.', '"Will not last the night" is true at any hour.']),
+        ('The coal on the fire', third(C[:3], NB, ['first dusk', 'second dusk', 'third dusk']), ['The same count drives the coal. Black on top: the answer is yes. All red: no. So coal and words do not say two things.', 'It burns from below, and the heap sinks. Nobody has to learn this. The words say it.', 'The flame and the heat stay the same all that time, as Systems wants.']),
+        ('The last ten minutes, and out', third(C[3:], NB, ['9 minutes left', 'out, by day'], 2), ['The flame sinks when the same count says 10 minutes or less. Grey ash, and the hut gets darker.']),
+        ('Wood', third(W, NB, ['just fed, 6 min', '3 min left', 'embers']), ["Art's own fire already has these three steps. Wood is always in its last ten minutes, so it sinks all the time."]),
+        ('As he sees it, 4 m from the camera, true size', third([H['coal_100'], H['coal_33'], H['coal_10']], (640, 420, 1000, 760), ['first dusk', 'third dusk', '9 minutes left']), []),
+        ('If he does not look at the fire', full(A3_), ['The approved signs at the top stay as they are. The hut is darker and the fire is small. Nothing else tells him.']),
+        ('From outside: the smoke', third(o, (700, 120, 1500, 1000), ['it burns', 'last ten minutes', 'out']), ['Smoke that follows the fire is already in the game. It gets thin when the flame sinks.', 'It needs a hole in the roof or a chimney. In fog and at night he does not see it.']),
+        ('On the home heater', full(A4), ['The same line. The five slots and the smoke you approved on 9 December stay as they are. They show how much fuel is in it, not if it lasts the night.', 'Whether this heater is in the game now is not decided.']),
+        ('The slots: 5, 4, 2, 1, 0', strip([heat[n].crop((880, 420, 1060, 650)).resize((196, 250), LS) for n in (5, 4, 2, 1, 0)], ['first\ndusk', 'second\ndusk', 'third\ndusk', 'fourth day,\nor wood', 'out,\nby day'], 5), []),
+        ('What I dropped', NO(), ['Coal that goes red at a fixed 10 or 17 minutes. That was a second rule, and with 10 it was wrong behind bad walls.', 'Three moons for three nights, and a time line on the approved fire sign. More to read, with a measure of their own.', 'A dial, a count of lumps, a clock: he would have to do the sum himself.']),
+        ('What is real', NO(), HEAD + ['The feels-like numbers are from SYS-COAL-2, or between them. A crate of 100 minutes, 89 in a tight hut, is not decided.', 'I know what to look for. No player has seen these pictures.'])]
+    N.sheet('1_the_fire_shows_it', 'Does the fire last the night?', 'Mock-ups, a proposal. One answer, counted by the game.', [r for r in rows], [])
+    for n, im in (('2_coal_second_dusk', A1), ('3_wood_at_dusk', A2), ('4_nearly_out', A3_), ('5_heater', A4), ('6_look_b_moon', A5)):
         label(im, 24, 180, HEAD).save(f'{OUT}/{n}_1080p.png')
 
 
 def numbers():
-    sys.path.insert(0, os.path.abspath('../../reports/systems/sys-coal-2'))
-    here = os.getcwd()
-    os.chdir('../../reports/systems/sys-coal-2')
-    from wind import lasts, wind
-    os.chdir(here)
-    for cut in (.85, .75, .59, .42, .25):
-        use = sum(1 + .25 * wind(20 + s / 60) * (1 - cut) for s in range(600)) / 60
-        end = [round(lasts(f, 20, cut), 1) for f in (100, 20.1, 17.1, 7)]
-        print(f'walls stop {cut:.0%}: a night takes {use:.1f} | fed at dusk: a crate, two slots, the last black lump, two logs last', end)
-    left, t = 100., 20.
-    while left > 0:                                               # the hull, fed at dusk
-        if round(t * 60) % 1800 == 1200 or round(t * 60) == 6000:
-            print('hull, minute', round(t - 20), 'fuel', round(left, 1), 'left', round(lasts(left, t % 30, .75), 1), 'black', black(left), 'slots', slots(left))
-        left -= (1 + .25 * wind(t) * .25) / 60
-        t += 1 / 60
-    for s in ST + WD:
-        print(s[0], [round(x, 2) for x in nights(s[2], s[3])])
-    for n in ('coal_100', 'coal_66', 'coal_33', 'coal_10', 'coal_0'):
-        a = np.asarray(scene('hut', n), float).mean(-1)
-        print(n, 'wall behind the fire', round(a[300:420, 800:1100].mean(), 1), 'whole picture', round(a.mean(), 1))
-    im = screen(scene('hut', 'coal_66'), nights(59, 0), 59, 20)
-    x = 1113 + (171 - 120) // 2
-    print('contrast: bright moon', con(im, (x + 7, 615, x + 30, 638)), 'grey moon', con(im, (x + 84 + 7, 615, x + 84 + 30, 638)))
+    W_ = (.85, .75, .59, .42, .25)
+    print('walls stop', W_)
+    for n, f, m in (('crate at dusk', 100, 20), ('66 at dusk', 66, 20), ('33 at dusk', 33, 20), ('10.2 at dusk (the Checker)', 10.2, 20), ('10 at noon', 10, 10), ('two logs at noon', 7, 10), ('two logs at dusk', 7, 20)):
+        print(n, [(round(a, 1), 'yes' if b else 'no') for a, b in (answer(f, m, c) for c in W_)])
+    r = []
+    for c in W_:                                                  # the second wood feeding, when the first is burnt
+        t = answer(7, 20, c)[0]
+        a, b = answer(7, 20 + t, c)
+        r.append((round(t, 1), round(a, 1), 'yes' if b else 'no'))
+    print('wood again when the first is out', r)
+    print('two more logs at minute 6 of the night, hull', answer(7, 26))
 
 
 if __name__ == '__main__':
