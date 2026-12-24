@@ -8,7 +8,9 @@ msg="$1"
 [ -z "$msg" ] && { echo "give the message as the first argument"; exit 2; }
 cd "$(dirname "$0")/../.."
 stamp="$(date '+%Y-%m-%d %H:%M')"
-blob=$(printf '%s\n\n(%s)\n' "$msg" "$stamp" | git hash-object -w --stdin)
+# Second word "board": the bell also opens the Approval Board, which reads the cards aloud.
+mark=""; [ "$2" = "board" ] && mark="@board"
+blob=$(printf '%s\n%s\n(%s)\n' "$msg" "$mark" "$stamp" | git hash-object -w --stdin)
 tree=$(printf '100644 blob %s\tping.txt\n' "$blob" | git mktree)
 commit=$(git commit-tree "$tree" -m "bell: $stamp")
 git push -q -f origin "$commit:refs/heads/notify"

@@ -143,6 +143,43 @@ textarea{width:100%;min-height:64px;resize:vertical;border:1px solid var(--line)
 .morebtn[aria-expanded="true"]{margin-bottom:8px}
 .after{margin:6px 0;padding:8px 10px;border-left:3px solid #c98a2b;background:rgba(201,138,43,.12);border-radius:6px;font-size:.92rem}
 .unlocks{margin:6px 0;padding:8px 10px;border-left:3px solid #3f8f5f;background:rgba(63,143,95,.12);border-radius:6px;font-size:.92rem}
+
+/* walk-through: one card at a time, read aloud, answered step by step */
+#walk{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
+#walk.on{display:flex}
+.whead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.whead .where{font:700 20px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;margin-right:auto}
+.whead button,.wnav button{border:1px solid var(--line);background:var(--sunk);border-radius:999px;min-height:40px;padding:0 14px;font:600 15px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.wbody{flex:1;overflow:auto;padding:16px}
+.wcol{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.wsplit{display:flex;flex-direction:column;gap:14px}
+@media (min-width:1000px){.wsplit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);align-items:start}.wsplit>.wside{order:2;position:sticky;top:0}.wsplit>.wmedia{order:1}.wsplit.solo{grid-template-columns:minmax(0,760px)}}
+.wside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.wcol h2{font:700 30px/1.05 var(--display);margin:0}
+.wcol .q{font-size:19px}
+#wnow{min-height:54px;border-left:4px solid var(--accent);background:var(--sunk);border-radius:6px;padding:10px 14px;font-size:18px;line-height:1.35}
+#wnow:empty::before{content:"\00a0"}
+.wmedia{display:flex;flex-direction:column;gap:10px}
+.wmedia .thumbs{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.wvids{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.wvids div{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.wstep{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px}
+.wstep .big{font:600 22px/1.2 var(--display);margin:0}
+.wstep .pick{color:var(--muted);margin:0}
+.wbtns{display:flex;gap:10px;flex-wrap:wrap}
+.wbtns button{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-height:54px;padding:8px 22px;font:600 20px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;min-width:130px}
+.wbtns button.go{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.wbtns button.y{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.wbtns button.n{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.wbtns button kbd{font:500 12px/1 var(--body);opacity:.7;margin-left:8px;text-transform:none;letter-spacing:0}
+.wstep .opts .opt{font-size:17px;min-height:50px}
+.wtype{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--sunk);color:var(--ink);font:400 18px/1.3 var(--body);padding:12px}
+.wtype:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wnav{display:flex;gap:8px;justify-content:space-between}
+.wgate{max-width:620px;margin:8vh auto 0;display:flex;flex-direction:column;gap:16px;padding:0 16px}
+.wgate h2{font:700 40px/1 var(--display);margin:0;text-transform:uppercase}
+.wgate ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:17px}
+.walkbtn{border:1px solid transparent;background:var(--accent);color:var(--accent-ink);border-radius:999px;min-height:44px;padding:0 18px;font:600 16px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;align-self:flex-start}
 </style>
 </head>
 <body>
@@ -158,6 +195,7 @@ textarea{width:100%;min-height:64px;resize:vertical;border:1px solid var(--line)
   <div id="view"></div>
 </div>
 
+<div id="walk" role="dialog" aria-label="Walk through the cards"></div>
 <div id="zoom" role="dialog" aria-label="Picture viewer">
   <div id="zbar">
     <button id="zprev" aria-label="Previous picture">&#8249;</button>
@@ -235,6 +273,7 @@ function renderDecisions(){
       [h("b",{text:n[f[0]]}),h("span",{text:f[1]})]);
   }));
   var box=h("div",{class:"list"},[chips]);
+  if(n.open&&S.loaded)box.appendChild(h("button",{class:"walkbtn",on:{click:function(){W.start();}},text:"Read them to me, one by one"}));
   var shown=all.filter(function(c){return bucket(c)===S.filter;});
   if(!S.loaded&&!S.error)box.appendChild(h("div",{class:"notice",text:"Loading the cards…"}));
   else if(S.error)box.appendChild(h("div",{class:"notice err",text:S.error}));
@@ -382,7 +421,7 @@ function cardEl(c){
   return h("article",{class:"card s-"+st},kids);
 }
 
-function answer(c,a){
+function answer(c,a,done){
   var d=draft(c.id),note=(d.note||"").trim();
   if(a[0]==="revise"&&!note){toast("Write a note first, so the department knows what to change.");var t=document.getElementById("note-"+c.id);if(t)t.focus();return;}
   if(!S.db){toast("Not connected, so nothing was saved. Reload the page and try again.");return;}
@@ -395,7 +434,7 @@ function answer(c,a){
   }
   if(arr(c.items).length)ans.items=arr(c.items).map(function(_,ix){return d.items[ix]==="no"?"no":"yes";});
   S.db.doc("cards/"+c.id).update({status:a[1],answer:ans}).then(function(){
-    delete S.drafts[c.id];snap();toast(a[2]+" saved: "+str(c.title));
+    delete S.drafts[c.id];snap();toast(a[2]+" saved: "+str(c.title));if(done)done();
   }).catch(function(e){toast("Could not save. "+(e&&e.message?e.message:"Try again."));});
 }
 
@@ -471,6 +510,7 @@ var T=(function(){
   t.read=function(c){run++;syn.cancel();q=lines(c);t.card=c.id;t.paused=false;render();var my=run;setTimeout(function(){next(my);},60);};
   t.stop=function(){run++;q=[];if(t.ok)syn.cancel();t.card=null;t.paused=false;mark(null);render();};
   t.pause=function(){if(!t.card)return;if(t.paused){syn.resume();t.paused=false;}else{syn.pause();t.paused=true;}render();};
+  t.voice=voice;
   t.speed=function(){t.rate=RATES[(RATES.indexOf(t.rate)+1)%RATES.length];render();};
   if(t.ok){try{syn.getVoices();syn.onvoiceschanged=function(){};}catch(e){}window.addEventListener("pagehide",function(){syn.cancel();});}
   return t;
@@ -569,6 +609,222 @@ var Z=(function(){
   return{open:open};
 })();
 
+/* ---------- walk-through ---------- */
+var W=(function(){
+  var el=document.getElementById("walk"),syn=window.speechSynthesis;
+  var w={touched:false,on:false,gate:false,ids:[],ix:0,step:0,now:"",dismissed:false,seen:{},busy:false},run=0;
+  function openIds(){return sortedCards().filter(function(c){return statusOf(c)==="open";}).map(function(c){return c.id;});}
+  function card(){var id=w.ids[w.ix],c=S.cards[id];if(c)c.id=id;return c||null;}
+  function steps(c){
+    var out=[{kind:"intro"}];
+    if(optsOf(c).length)out.push({kind:"opt"});
+    arr(c.items).forEach(function(it,i){out.push({kind:"item",i:i});});
+    out.push({kind:"verdict"});
+    return out;
+  }
+  function paintNow(){var n=document.getElementById("wnow");if(n)n.textContent=w.now;}
+  function hush(){run++;if(T.ok)syn.cancel();w.now="";paintNow();}
+  function say(list,done){
+    if(T.card)T.stop();
+    run++;var my=run;
+    if(!T.ok){w.now=list.filter(Boolean).join(" ");paintNow();if(done)done();return;}
+    syn.cancel();
+    var q=list.filter(function(x){return str(x).trim();});
+    function next(){
+      if(my!==run)return;
+      var t=q.shift();
+      if(t==null){w.now="";paintNow();if(done)done();return;}
+      var u=new SpeechSynthesisUtterance(str(t)),v=T.voice();
+      if(v){u.voice=v;u.lang=v.lang;}else u.lang="en-US";
+      u.rate=T.rate;
+      u.onstart=function(){if(my===run){w.now=str(t);paintNow();}};
+      u.onend=next;
+      u.onerror=function(e){if(my!==run)return;if(e&&(e.error==="interrupted"||e.error==="canceled"))return;next();};
+      w._u=u;syn.speak(u);
+    }
+    setTimeout(next,90);
+  }
+  function words(c,st){
+    var n=w.ids.length,items=arr(c.items);
+    if(st.kind==="intro"){
+      var cons=arr(c.cons),out=["Card "+(w.ix+1)+" of "+n+". "+(str(c.dept)?str(c.dept)+". ":"")+str(c.title)+".",str(c.question)];
+      arr(c.summary).forEach(function(x){out.push(str(x));});
+      if(cons.length){out.push("Weak points.");cons.slice(0,3).forEach(function(x){out.push(str(x));});
+        if(cons.length>3)out.push("And "+(cons.length-3)+" more on the screen.");}
+      var hasV=arr(c.video).length||arr(c.audio).length,hasI=arr(c.images).length;
+      out.push((hasV?"Play the clips. ":hasI?"Look at the pictures. ":"")+"Then press Next.");
+      return out;
+    }
+    if(st.kind==="opt"){var o=["Pick one."];optsOf(c).forEach(function(x,i){o.push((i+1)+". "+str(x.label)+".");});return o;}
+    if(st.kind==="item"){var it=items[st.i];return ["Question "+(st.i+1)+" of "+items.length+". "+str(it.q),it.pick?"My pick: "+str(it.pick)+".":"","Yes takes my pick. Yes, or no?"];}
+    return ["Approve, revise, hold, or discard?"];
+  }
+  function speakStep(){var c=card();if(!c)return;say(words(c,steps(c)[w.step]));}
+  function recap(c){
+    var d=draft(c.id),bits=[],o=optsOf(c).filter(function(x){return str(x.id)===d.opt;})[0];
+    if(o)bits.push("Picked: "+str(o.label)+".");
+    var items=arr(c.items);
+    if(items.length){var no=items.map(function(_,i){return d.items[i]==="no"?i+1:0;}).filter(Boolean);
+      bits.push(no.length?"No to question "+no.join(", ")+". Yes to the rest.":"Yes to every question.");}
+    return bits.join(" ");
+  }
+  function go(d){
+    var c=card();if(!c)return;var n=steps(c).length;
+    var s=w.step+d;if(s<0){if(w.ix>0){w.ix--;w.step=0;paintCard();speakStep();}return;}
+    if(s>=n)return;
+    w.step=s;paintStep();speakStep();
+  }
+  function nextCard(){
+    var open=openIds();
+    do{w.ix++;}while(w.ix<w.ids.length&&open.indexOf(w.ids[w.ix])<0);
+    if(w.ix>=w.ids.length){
+      say(["That was all. Thank you."],function(){close(true);});
+      el.replaceChildren(h("div",{class:"wgate"},[h("h2",{text:"That was all"}),h("p",{text:"Every card is answered. The departments have your answers."}),
+        h("button",{class:"walkbtn",on:{click:function(){close(true);}},text:"Back to the board"})]));
+      return;
+    }
+    w.step=0;paintCard();speakStep();
+  }
+  function send(action,note){
+    var c=card();if(!c||w.busy)return;
+    var a=ACTIONS.filter(function(x){return x[0]===action;})[0];if(!a)return;
+    var d=draft(c.id);
+    if(note!=null&&note!=="")d.note=note;
+    if(action==="revise"&&!(d.note||"").trim()){
+      say(["Tell me what to change. Type it, then press Enter."]);
+      var t=document.getElementById("wtype");if(t){t.value="revise: ";t.focus();}
+      return;
+    }
+    if(action==="approve"&&optsOf(c).length&&!d.opt){w.step=1;paintStep();speakStep();return;}
+    w.busy=true;hush();
+    var timer=setTimeout(function(){w.busy=false;},6000);
+    answer(c,a,function(){clearTimeout(timer);w.busy=false;say([a[2]+" saved."],nextCard);});
+  }
+  function typed(v){
+    var m=/^\s*(approved?|ok|okay|yes|revise|hold|discard)\b[\s:,.\-]*([\s\S]*)$/i.exec(v||"");
+    if(!m){toast("Type approve, revise, hold or discard. A note can follow it.");return;}
+    var k=m[1].toLowerCase();if(/^(approved|ok|okay|yes)$/.test(k))k="approve";
+    send(k,m[2].trim());
+  }
+  function media(c){
+    var kids=[];
+    var imgs=arr(c.images).filter(function(i){return i&&safeSrc(i.src,"img");});
+    if(imgs.length)kids.push(h("div",{class:"thumbs"},imgs.map(function(im,ix){
+      return h("button",{class:"thumb","aria-label":"Zoom: "+str(im.caption),on:{click:function(){Z.open(imgs,ix);}}},[
+        h("img",{src:im.src,alt:str(im.caption),loading:"lazy"}),h("i",{text:"Zoom"}),h("span",{text:str(im.caption)})]);})));
+    var vids=arr(c.video).filter(function(v){return v&&safeSrc(v.src,"vid");});
+    var auds=arr(c.audio).filter(function(a){return a&&safeSrc(a.src,"snd");});
+    if(vids.length||auds.length)kids.push(h("div",{class:"wvids"},vids.map(function(v){
+      var e=h("video",{controls:true,playsinline:true,preload:"metadata",src:v.src});e.addEventListener("play",hush);
+      return h("div",null,[h("span",{text:str(v.caption)}),e]);
+    }).concat(auds.map(function(a){
+      var e=h("audio",{controls:true,preload:"none",src:a.src});e.addEventListener("play",hush);
+      return h("div",null,[h("span",{text:str(a.caption)}),e]);
+    }))));
+    return kids.length?h("div",{class:"wmedia"},kids):null;
+  }
+  function paintStep(){
+    var box=document.getElementById("wstep"),c=card();if(!box||!c)return;
+    var st=steps(c)[w.step],d=draft(c.id),kids=[];
+    if(st.kind==="intro"){
+      if(arr(c.summary).length)kids.push(h("ul",{class:"sum"},arr(c.summary).map(function(t){return h("li",{text:str(t)});})));
+      if(arr(c.cons).length){kids.push(h("p",{class:"label",text:"Weak points"}));kids.push(h("ul",{class:"sum cons"},arr(c.cons).map(function(t){return h("li",{text:str(t)});})));}
+      kids.push(h("div",{class:"wbtns"},[h("button",{class:"go",id:"wgo",on:{click:function(){go(1);}}},[document.createTextNode("Next"),h("kbd",{text:"Space"})])]));
+    }else if(st.kind==="opt"){
+      kids.push(h("p",{class:"big",text:"Pick one"}));
+      kids.push(h("div",{class:"opts"},optsOf(c).map(function(o,i){
+        var id=str(o.id);
+        return h("button",{class:"opt","aria-pressed":d.opt===id?"true":"false",on:{click:function(){d.opt=id;snap();go(1);}}},[
+          h("em",{text:"Key "+(i+1)}),h("span",{text:str(o.label)}),o.detail?h("small",{text:str(o.detail)}):null]);
+      })));
+    }else if(st.kind==="item"){
+      var it=arr(c.items)[st.i];
+      kids.push(h("p",{class:"label",text:"Question "+(st.i+1)+" of "+arr(c.items).length}));
+      kids.push(h("p",{class:"big",text:str(it.q)}));
+      if(it.pick)kids.push(h("p",{class:"pick",text:"My pick: "+str(it.pick)}));
+      kids.push(h("div",{class:"wbtns"},[
+        h("button",{class:"y",on:{click:function(){d.items[st.i]="yes";snap();go(1);}}},[document.createTextNode("Yes"),h("kbd",{text:"Y"})]),
+        h("button",{class:"n",on:{click:function(){d.items[st.i]="no";snap();go(1);}}},[document.createTextNode("No"),h("kbd",{text:"N"})])]));
+    }else{
+      var r=recap(c);if(r)kids.push(h("p",{class:"pick",text:r}));
+      kids.push(h("p",{class:"big",text:"Approve, revise, hold or discard?"}));
+      var ta=h("input",{class:"wtype",id:"wtype",type:"text",autocomplete:"off",placeholder:"Type approve, revise, hold or discard. A note can follow, then Enter.","aria-label":"Your answer"});
+      ta.value=d.note?("revise: "+d.note):"";
+      ta.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();typed(ta.value);}e.stopPropagation();if(e.key==="Escape")ta.blur();});
+      kids.push(ta);
+      kids.push(h("div",{class:"acts"},ACTIONS.map(function(a){
+        return h("button",{class:"a-"+a[0],text:a[2],on:{click:function(){
+          var v=ta.value.replace(/^\s*(approved?|ok|okay|yes|revise|hold|discard)\b[\s:,.\-]*/i,"").trim();send(a[0],v);}}});
+      })));
+    }
+    kids.push(h("div",{class:"wnav"},[
+      h("button",{on:{click:function(){go(-1);}},text:"Back"}),
+      h("button",{on:{click:function(){hush();nextCard();}},text:"Skip this card"})]));
+    box.replaceChildren.apply(box,kids);
+    var f=document.getElementById(st.kind==="verdict"?"wtype":"wgo");if(f)try{f.focus({preventScroll:true});}catch(e){}
+  }
+  function paintCard(){
+    var c=card();if(!c){close(true);return;}
+    var head=h("div",{class:"whead"},[
+      h("span",{class:"where",text:"Card "+(w.ix+1)+" of "+w.ids.length+(str(c.dept)?" · "+str(c.dept):"")}),
+      h("button",{on:{click:speakStep},text:"Say again"}),
+      h("button",{on:{click:function(e){T.speed();e.currentTarget.textContent=T.rate+"x";}},text:T.rate+"x"}),
+      h("button",{on:{click:hush},text:"Quiet"}),
+      h("button",{on:{click:function(){close(true);}},text:"Full board"})]);
+    var col=h("div",{class:"wcol"},[
+      h("h2",{text:str(c.title)}),
+      c.question?h("p",{class:"q",text:str(c.question)}):null,
+      (function(){var m=media(c);return h("div",{class:m?"wsplit":"wsplit solo"},[
+        h("div",{class:"wside"},[h("div",{id:"wnow","aria-live":"off"}),h("div",{class:"wstep",id:"wstep"})]),m]);})()]);
+    el.replaceChildren(head,h("div",{class:"wbody"},[col]));
+    paintStep();
+  }
+  function start(){
+    var ids=openIds();if(!ids.length){toast("Nothing is waiting for you.");return;}
+    w.ids=ids;w.ix=0;w.step=0;w.on=true;w.gate=false;el.classList.add("on");
+    paintCard();speakStep();
+  }
+  function close(dismiss){hush();w.on=false;w.gate=false;if(dismiss)w.dismissed=true;el.classList.remove("on");el.replaceChildren();render();}
+  function gate(ids){
+    w.gate=true;el.classList.add("on");
+    var b=h("button",{class:"walkbtn",on:{click:start},text:"Start: read them to me"});
+    el.replaceChildren(h("div",{class:"wgate"},[
+      h("h2",{text:ids.length+(ids.length===1?" card waits for you":" cards wait for you")}),
+      h("ol",null,ids.map(function(id){var c=S.cards[id];return h("li",{text:(str(c.dept)?str(c.dept)+": ":"")+str(c.title)});})),
+      h("p",{class:"sub",text:"I read each card aloud and wait for your answer. Space is Next, Y and N answer a question, and you can type approve, revise, hold or discard. Keep this page open and new cards are read to you as they arrive."}),
+      b,
+      h("button",{class:"link",on:{click:function(){close(true);}},text:"Open the full board instead"})]));
+    try{b.focus();}catch(e){}
+  }
+  function check(){
+    if(w.on)return;
+    var ids=openIds(),fresh=ids.filter(function(id){return !w.seen[id];});
+    ids.forEach(function(id){w.seen[id]=1;});
+    if(fresh.length)w.dismissed=false;
+    if(!ids.length){if(w.gate)close(false);return;}
+    if(w.dismissed||S.tab!=="decisions")return;
+    var f=document.activeElement,typing=f&&(f.tagName==="TEXTAREA"||f.tagName==="INPUT");
+    if(fresh.length&&w.touched&&!typing){start();return;}
+    if(typing){if(fresh.length)toast(fresh.length+(fresh.length===1?" new card waits for you.":" new cards wait for you."));return;}
+    if(fresh.length||!w.gate)gate(ids);
+  }
+  window.addEventListener("keydown",function(e){
+    if(!w.on||document.getElementById("zoom").classList.contains("on"))return;
+    var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA")return;
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    var c=card();if(!c)return;var st=steps(c)[w.step],d=draft(c.id),k=e.key;
+    if(k==="Escape"){close(true);}
+    else if(k==="ArrowLeft"||k==="Backspace"){e.preventDefault();go(-1);}
+    else if(k==="r"||k==="R"){e.preventDefault();speakStep();}
+    else if(st.kind==="intro"&&(k===" "||k==="Enter"||k==="ArrowRight")){e.preventDefault();go(1);}
+    else if(st.kind==="item"&&/^[yn]$/i.test(k)){e.preventDefault();d.items[st.i]=/y/i.test(k)?"yes":"no";snap();go(1);}
+    else if(st.kind==="opt"&&/^[1-9]$/.test(k)){e.preventDefault();var o=optsOf(c)[+k-1];if(o){d.opt=str(o.id);snap();go(1);}}
+  });
+  ["pointerdown","keydown"].forEach(function(ev){window.addEventListener(ev,function(){w.touched=true;},true);});
+  window.addEventListener("pagehide",function(){if(T.ok)syn.cancel();});
+  return{start:start,check:check,close:close};
+})();
+
 /* ---------- data ---------- */
 function connect(){
   var timer=setTimeout(function(){if(!S.loaded){S.error="The board did not load. Check that you are signed in, then reload the page.";render();}},10000);
@@ -579,7 +835,7 @@ function connect(){
     S.db=db;
     db.collection("cards").onSnapshot(function(q){
       clearTimeout(timer);var m={};q.docs.forEach(function(d){m[d.id]=clone(d.data());});
-      S.cards=m;S.loaded=true;S.error="";render();
+      S.cards=m;S.loaded=true;S.error="";render();W.check();
     },fail);
     db.collection("depts").onSnapshot(function(q){
       var m={};q.docs.forEach(function(d){m[d.id]=clone(d.data());});S.depts=m;render();

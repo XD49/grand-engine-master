@@ -8,6 +8,7 @@
 param(
   [string]$Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path,
   [int]$EverySeconds = 20,
+  [string]$BoardUrl = 'https://claude.ai/artifact/CkCdET6ZBkZ8vv3gSPWPjL',
   [switch]$Once
 )
 
@@ -25,6 +26,9 @@ function Get-Ping {
 }
 
 function Invoke-Bell([string]$text) {
+  # A line "@board" means: cards wait, so open the Approval Board, which reads them aloud.
+  $openBoard = $text -match '(?m)^@board\s*$'
+  $text = ($text -replace '(?m)^@board\s*\r?\n?', '').Trim()
   # The window first, in its own process, so the sound does not wait for a click.
   Set-Content -LiteralPath $msgFile -Value $text -Encoding UTF8
   $cmd = "`$t = Get-Content -LiteralPath '$msgFile' -Raw -Encoding UTF8; " +
@@ -57,6 +61,7 @@ function Invoke-Bell([string]$text) {
       try { (New-Object System.Media.SoundPlayer 'C:\Windows\Media\Alarm01.wav').PlaySync() } catch { [console]::Beep(880, 600) }
     }
   }
+  if ($openBoard) { try { Start-Process $BoardUrl } catch {} }
 }
 
 $last = ''
