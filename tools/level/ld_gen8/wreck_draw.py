@@ -29,9 +29,9 @@ def maps(out):
         b=ex[1]-W*.07-200; zz=ex[2]+H*.1; ax.plot([b,b+200],[zz]*2,color='white',lw=10); ax.plot([b,b+200],[zz]*2,color=INK,lw=5); ax.text(b+100,zz+H*.05,'200 m',ha='center',fontsize=15,weight='bold',bbox=dict(fc='white',ec='none',pad=2))
         ax.text(ex[0]+W*.03,ex[3]-H*.05,f"Seed {s}: "+{0:'no pieces needed',1:'1 piece'}.get(n['chain']['pieces'],f"{n['chain']['pieces']} pieces lead him"),fontsize=19,weight='bold',color=INK,va='top',bbox=dict(fc='white',ec='none',pad=5),zorder=10)
     fig.legend(handles=[Patch(fc=c,ec='#888',label=t) for (_,_,c),t in zip(B,('0 to 20 m up','20 to 50 m','50 to 80 m','over 80 m'))]+[Patch(fc='#5c544f',label='Rock over 42°'),Patch(fc='#a9c9dc',label='Ice'),Line2D([],[],marker='o',ls='',ms=17,mfc='white',mec=BLUE,mew=3,label='A torn piece'),Line2D([],[],color=BLUE,lw=4,label='His way'),Line2D([],[],color=RED,lw=4,ls=(0,(2,1.2)),label='Way today')],loc='lower center',ncol=5,fontsize=14,frameon=False,bbox_to_anchor=(.5,.006)); fig.savefig(out,facecolor='white'); plt.close(fig)
-def view(s,e,p,things,wd=1080,hg=520):   # what a 60 degree, 1080 line picture shows round the wreck: 1 m ground, day fog of the model; no snow, trees or rocks
+def view(s,e,p,things,wd=1080,hg=520,down=0.,extra=None):   # what a 60 degree, 1080 line picture shows round the wreck: 1 m ground, day fog of the model; no snow, trees or rocks
     d=Q[s]; h=d['raw']; at=lambda x,z: map_coordinates(h,[z+1000,x+1000],order=1,mode='nearest'); ey=float(at(np.array([e[0]]),np.array([e[1]]))[0])+1.7; az0=np.arctan2(p[0]-e[0],p[1]-e[1]); Dp=np.hypot(p[0]-e[0],p[1]-e[1]); pit=np.arctan2(float(at(np.array([p[0]]),np.array([p[1]]))[0])-ey,Dp); f=float(PX); FOG=.80; I=np.full((hg,wd),FOG); Zb=np.full((hg,wd),1e9)
-    R=np.r_[np.arange(2,60,.5),np.arange(60,900,1.)]; gz,gx=np.gradient(h); sun=np.array([-.45,.65,.45]); sun/=np.linalg.norm(sun); hz=hg*.55+f*np.tan(pit); fogv=np.vectorize(T1.fog)
+    R=np.r_[np.arange(2,60,.5),np.arange(60,900,1.)]; gz,gx=np.gradient(h); sun=np.array([-.45,.65,.45]); sun/=np.linalg.norm(sun); hz=hg*.55+f*np.tan(pit)-down; fogv=np.vectorize(T1.fog)
     dr=np.array([fogv(x,np.array([0,20,40,60,80,100,130])) for x in R])
     for c in range(wd):
         a=az0+np.arctan((c-wd/2)/f); q=np.cos(a-az0); X=e[0]+np.sin(a)*R; Z=e[1]+np.cos(a)*R; m=(abs(X)<998)&(abs(Z)<998); X,Z,r=X[m],Z[m],R[m]; y=at(X,Z); row=hz-f*(y-ey)/(r*q); nx,nz=at_(gx,X,Z),at_(gz,X,Z); sh=np.clip((-nx*sun[0]+sun[1]-nz*sun[2])/np.sqrt(1+nx**2+nz**2),0,1); base=.42+.5*sh; base[np.degrees(np.arctan(np.hypot(nx,nz)))>48]*=.45
@@ -48,6 +48,7 @@ def view(s,e,p,things,wd=1080,hg=520):   # what a 60 degree, 1080 line picture s
         from matplotlib.path import Path; yy,xx=np.mgrid[0:hg,0:wd]
         for pl in poly:
             m=Path([(cx+x*k,cy-y*k) for x,y in pl]).contains_points(np.c_[xx.ravel()+.5,yy.ravel()+.5]).reshape(hg,wd)&(Zb>D-3); I[m]=dark
+    if extra: extra(I,Zb,lambda x,y,z:(lambda D,a:(wd/2+f*np.tan(a),hz-f*(y-ey)/(D*np.cos(a)),D))(np.hypot(x-e[0],z-e[1]),(np.arctan2(x-e[0],z-e[1])-az0+np.pi)%(2*np.pi)-np.pi),at)
     return I
 def at_(F,X,Z): return map_coordinates(F,[Z+1000,X+1000],order=1,mode='nearest')
 def views(out):

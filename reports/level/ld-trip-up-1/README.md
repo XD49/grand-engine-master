@@ -11,6 +11,9 @@ Crash, then the pilot with the suit and the mast, then the small wreck with ten 
 - The mast stands beside the pilot.
 - The first finds lie on open low ground. Finds on rock start with the suit.
 - A world with no rock near the crash is all right.
+- The pilot is look B: belted into his torn-out seat, with a dull amber light.
+
+**Not decided:** the 80 to 110 m for the wreck is the Lead's pick, and the wind that grows with height is on a card.
 
 ## Faults first
 
@@ -18,8 +21,10 @@ Crash, then the pilot with the suit and the mast, then the small wreck with ten 
 2. **On seed 2 the pilot and the wreck lie on opposite sides of the crash.** He walks 10 minutes from one to the other and passes close to home. 16 of the 40 seeds are like that.
 3. **He may miss the wreck.** By day about a third of it comes through the fog from the crash, on these three seeds. Nothing else tells him that it is there. On seeds 19, 32 and 38 it is nearly hidden.
 4. **Ten pieces lit on arrival kill him on seeds 1 and 3.** The fire is out before morning. He must keep most of the wood for the night, and nothing tells him so.
-5. **Walking 30% slower, as in deep snow, breaks seed 2.** He arrives at 22:19 with a third of his health. With wind on top he dies before he arrives.
-6. **It starts in made clothes, with full warmth, at 07:00.** Making the clothes comes before, and is not counted.
+5. **He cannot sleep through the night there.** SYS-FINDS-2 says that he must add a piece about every 75 seconds. "Night in the wreck" here means that he stays awake by the fire.
+6. **"Two pieces and then eight" means one piece at a time.** Eight laid on together at 20:00 kill him on all 40 seeds, by Systems' rough count (from the Checker).
+7. **Walking 30% slower, as in deep snow, breaks seed 2.** He arrives at 22:19 with a third of his health. With wind on top he dies before he arrives.
+8. **It starts in made clothes, with full warmth, at 07:00.** Making the clothes comes before, and is not counted.
 
 ## Seeds 1 to 3
 
@@ -54,9 +59,9 @@ Sheets: [seed 1](trip_seed1.png), [seed 2](trip_seed2.png), [seed 3](trip_seed3.
 ## All 40 seeds
 
 - **Every seed has a place for the wreck now,** and he reaches it alive and before dark, if he starts at 07:00 on a calm day. That takes 8.7 to 18.3 minutes.
-- **On 14 seeds he can go up and home in one day:** 1, 5, 6, 7, 9, 12, 13, 15, 16, 18, 30, 33, 35 and 37.
+- **On 14 seeds he can go up and home in one day:** 1, 5, 6, 7, 9, 12, 13, 15, 16, 18, 30, 33, 35 and 37. **Seeds 6 and 37 need exactly 20.0 minutes, so they have no time left.** Any stop makes them two-day trips.
 - **On 8 seeds he dies on the way home** if he does not stay: 2, 19, 21, 22, 24, 26, 32 and 38.
-- **Two pieces and then eight keep him alive on all 40.** Seed 30 is the hardest, with 21 health left.
+- **Two pieces and then eight, fed one at a time, keep him alive on all 40.** Seed 30 is the hardest, with 21 health left.
 - **Ten pieces lit at once kill him on 16 seeds** in the night, and on 30 with the wind on the bad side.
 - **30% slower, he dies before the wreck on seeds 19, 24 and 26.** With wind as well, on 9 seeds.
 
@@ -81,7 +86,7 @@ The soonest reached spot from the crash that has all of these:
 
 ## What this means
 
-- It is a two-day trip on 26 of 40 seeds. I think that is good: the wood in the wreck then has a clear use, and the night up there is the event.
+- It is a two-day trip on 26 of 40 seeds. The director has not said whether that is wanted.
 - But the game must show him that he should stay, and that the wood is for the night.
 
 ## What is a guess
@@ -95,4 +100,5 @@ The soonest reached spot from the crash that has all of these:
 ## For the others
 
 - [trips.json](trips.json): every seed, with ways, clock, warmth and nights.
+- The 1 m land files are too big for the repository and are not in it. They must be dumped again.
 - To repeat, in `tools/level/ld_gen8/`: `patch/raid.cs.txt` with the box `-1000 -1000 2001 2001`, then `land1m.py`, then `trip1.py` and `trip1_draw.py` with `FINE` set to the dump folder.

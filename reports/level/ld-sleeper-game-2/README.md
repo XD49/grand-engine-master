@@ -13,6 +13,23 @@
 5. **Seeds 6, 8 and 10 needed a wider search,** 540 m from the crash and not 460. Seed 8 has only one tree within 60 m at two of its places.
 6. **Rocks are not in the count,** and the minutes are my guess (1.7 m/s, no deep snow).
 
+## The rule, and what happens when places are used up
+
+**Weak: places can run out near the crash.** Within 540 m each seed holds 4 to 15 places, 10 in the middle. Seed 9 has only four. Seeds 6, 36 and 39 have five.
+
+The rule can be run again with a list of places to avoid:
+
+1. Take a spot 300 to 460 m from the crash that is 150 m or more from every place on the list.
+2. The ground, the water, the Watcher's sight and the walk from the crash must be good, as in the game's own check.
+3. Prefer more dead trees near it, a shorter and flatter way, and open sight round it.
+4. If fewer than three are left, look out to 540 m. Then accept one tree, then none.
+5. Then look farther out. **I have not counted beyond 540 m:** my piece of land ends there. The rule has no upper limit in itself.
+
+- I tried it on seed 1 with its three places on the list. It gave three new ones, 385, 375 and 443 m from the crash. None is easy.
+- The later places are harder: on most seeds only a few of them are easy. That fits "not easy to find".
+- The extra places have not been through the game's own check. Only the first 120 have.
+- How many sleepers a world has, and when they come back, is not decided here.
+
 ## Which seeds to play
 
 - **First play: seed 1, place 1.** Nothing changes there. Seeds 1 to 3 are the same as in LD-RAID-GROUND-1.
@@ -80,4 +97,5 @@ Each place: metres east and north of the crash; walk, steepest part of the way, 
 
 - [first_sleepers_game_40.txt](first_sleepers_game_40.txt): the same columns as `first_sleepers.txt`. It can replace that file.
 - [sleepers_game_land_40.json](sleepers_game_land_40.json): the same fields as before, plus `open_water_on_way_m` and `crash_stands` (what is under the crash).
-- To repeat: `tools/level/ld_gen8/sleeper_game2.py`. Seed 11 needs the extra words `430,30 450,60`: the Watcher does not see those two spots.
+- To repeat: `tools/level/ld_gen8/sleeper_game2.py`. Seed 11 needs the extra words `430,30 450,60`: the Watcher does not see those two spots. Add `avoid=x,z` for every place to avoid. Add `all` to list every place left.
+- [more_places.json](more_places.json): the places left on each seed after the first three.

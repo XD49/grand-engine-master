@@ -226,3 +226,10 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-WRECK-SEEN-1 (8 km land, proposal): put the wreck at the good place soonest from the pilot; torn pieces where he still cannot see it; footprints as a second try.
 - Art allows humps of 0.15 m under the wreck, not my 0.6. Only seeds 11, 15 and 34 have such a place. Waiting for the Lead: deeper snow foot or not.
 - Next: ask the Lead.
+
+## 2026-12-24, later: the Lead's four-job queue
+- LD-SLEEPER-GAME-2: the rule takes places to avoid (`avoid=x,z`, `all`). 4 to 15 places per seed within 540 m. Beyond that a bigger land dump is needed.
+- LD-WRECK-SEEN-1 version 2: three_ways.png from his eyes. My pick changed to the gunner's footprints, smoke second, torn pieces last.
+- LD-TRIP-UP-3: the trip already used Systems' curve (0.05, 20 m, 1.5). Nothing moves. Curve not decided.
+- LD-TRIP-UP-1 and LD-PLAY-MAP-1 have the Checker's notes.
+- Humps under the wreck: keep 0.6 m as a guess until Art answers the Lead.

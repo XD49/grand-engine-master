@@ -1,6 +1,7 @@
 # LD-SLEEPER-GAME-2: the sleeper rule on the land the game has today, any seed. Same rule and same count as raid2.py's second half.
 # Dumps: patch/raid_game.cs.txt with SCALE=0.75 EDGE=5000, box -592 -730 1200 1200 -> <folder>/liveN_0.bin and its printed lines in <folder>/logN.txt
 # python sleeper_game2.py <folder> <out.json> <seed> [x,z ...]   the last: spots the game's own sight line refuses because of land outside the dumped box (printed SEEN ... False); none within 30 m of them is taken
+#   avoid=x,z   a place used before: nothing within 150 m of it. all   goes on until no place is left inside 540 m and lists them in 'more'
 import sys,re,json,math; a_=sys.argv; sys.argv=['raid2.py','','']
 src=open('tools/level/ld_gen8/raid2.py',encoding='utf8').read(); exec(src[:src.index('F=_y[1]; O=[]')])
 F,s=a_[1],int(a_[3]); log=open(f'{F}/log{s}.txt').read(); sx,sy,sz=map(float,re.search(r'SEAT (\S+) (\S+) (\S+)',log).groups())
@@ -19,9 +20,10 @@ def search(lo,hi,need):
     K=[]; no=dict(ring=0,steep=0,water=0,unseen=0,noway=0,wood=0)
     for z in range(-hi,hi+1,10):
         for x in range(-hi,hi+1,10):
-            if not lo<=math.hypot(x,z)<=hi: continue
+            if not lo<=math.hypot(x,z)<=hi or max(abs(x),abs(z))>530: continue   # 530: the count needs 62 m of land on every side
             no['ring']+=1
             if any(math.hypot(x-u,z-v)<=30 for u,v in BAD): no['unseen']+=1; continue
+            if any(math.hypot(x-u,z-v)<150 for u,v in USED): continue
             t=np.hypot(L.T[:,0]-x,L.T[:,1]-z)
             if float(L.at(L.dw,x,z)[0])<=29: no['water']+=1; continue
             if L.steep(x,z)>19: no['steep']+=1; continue
@@ -37,7 +39,7 @@ def search(lo,hi,need):
         if (T<=60).sum()<need: continue
         o=count(L,float(x),float(z),way(x,z),see); R.append((o['late_dirs']*.5+max(0,40-o['first_min'])*.1+max(0,o['way_steep']-12)*.15+o['way_over15']*.03+o['way_ice']*.015+o['home_min']*.5-1.2*min(5,o['trees60'])-.4*min(9,o['trees100']),x,z,o))
     R.sort(key=lambda r:r[:3]); return R,no,len(K)
-BAD=[tuple(map(float,q.split(','))) for q in a_[4:]]; best=None; tried=[]
+ALL='all' in a_; USED=[tuple(map(float,q[6:].split(','))) for q in a_[4:] if q.startswith('avoid=')]; BAD=[tuple(map(float,q.split(','))) for q in a_[4:] if q!='all' and not q.startswith('avoid=')]; best=None; tried=[]
 for lo,hi,need in((300,460,2),(300,540,2),(300,540,1),(300,540,0)):   # nearer first; then farther; then with less wood
     R,no,n=search(lo,hi,need); P=[]
     for gap in(250,150):
@@ -46,8 +48,13 @@ for lo,hi,need in((300,460,2),(300,540,2),(300,540,1),(300,540,0)):   # nearer f
     tried.append(dict(ring=[lo,hi],trees60=need,good=n,refused=no,places=len(P)))
     if best is None or len(P)>len(best[0]): best=(P,[lo,hi],need)
     if len(P)==3: break
+M=[]
+if ALL:   # what is left after the first three, nearer and better wooded first
+    for lo,hi,need in((300,460,2),(300,540,2),(300,540,1),(300,540,0)):
+        for r in search(lo,hi,need)[0]:
+            if all(math.hypot(r[1]-q[1],r[2]-q[2])>=150 for q in best[0]+M): M.append(r)
 O=[]
 for r in best[0]:
     o=r[3]; x,z=o['xz']; i,j=round(x+600),round(z+600); w=L.raw[j-10:j+11,i-10:i+11]; g=np.arange(-10,11); gx=(w*g).sum(); gz=(w*g[:,None]).sum(); O.append(dict(place=len(O)+1,easy=easy(o),faces=round(math.degrees(math.atan2(-gx,-gz))%360),**o))
-json.dump(dict(seed=s,crash=crash,ring=best[1],trees60_at_least=best[2],tried=tried,places=O),open(a_[2],'w'))
+json.dump(dict(seed=s,crash=crash,ring=best[1],trees60_at_least=best[2],tried=tried,places=O,more=[dict(xz=r[3]['xz'],easy=easy(r[3]),trees60=r[3]['trees60'],home_min=r[3]['home_min'],way_steep=r[3]['way_steep']) for r in M]),open(a_[2],'w'))
 print(s,crash,'ring',best[1],'wood',best[2],[(o['xz'],'E' if o['easy'] else '-',o['trees60'],o['trees100'],o['way_steep'],o['way_ice'],o['home_min'],o['late_dirs']) for o in O],tried[-1]['refused'],tried[-1]['good'],flush=True)

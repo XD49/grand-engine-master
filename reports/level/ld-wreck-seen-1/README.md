@@ -2,24 +2,28 @@
 
 **Counted on the new 8 km land, on 1 m ground. It is not in the game yet.** A proposal. Nobody has played it.
 
+**Version 2.** I drew each way from his eyes, and that changed my pick: the footprints now come before the torn pieces.
+
 **My pick, in this order:**
 
 1. **Change the place rule.** The wreck lies at the good place he reaches soonest **from the pilot**, not from the crash. This costs no art. On seed 2 the walk from the pilot drops from 10 to 3 minutes, and the wreck stands in sight against the sky.
-2. **Where he still cannot see it, let torn pieces of the aircraft lie along the line** from the pilot to the wreck. Seed 1 needs three, seed 3 needs two, seed 2 none.
-3. **Keep the dead gunner's footprints as a second try,** if the pieces are not enough.
+2. **Let the dead gunner's footprints start at the pilot.** They only have to lead him about 150 m. From there he sees the wreck itself, on 27 of 40 seeds. On nine of those he sees it from the pilot at once.
+3. **If he still misses it, let thin smoke rise from the wreck on the first day.** It is the clearest of the three, and the nearest to a marker.
+
+![three ways](three_ways.png)
 
 ![maps](maps.png)
 
 ## Weak points first
 
-1. **No place on seeds 1 to 3 is flat enough for the wreck as Art built it.** Art says now: humps of 0.15 m at most. The flattest places have 0.37, 0.33 and 0.44 m. Of 40 seeds only 11, 15 and 34 have a place that flat. So the wreck needs a deeper snow foot, about 0.6 m. This is true with the old rule too.
+1. **No place on seeds 1 to 3 is flat enough for the wreck as Art built it.** Art says now: humps of 0.15 m at most. My limit so far is 0.6 m, a guess, and I keep it until Art answers. The flattest places have 0.37, 0.33 and 0.44 m. Of 40 seeds only 11, 15 and 34 have a place that flat. So the wreck needs a deeper snow foot, about 0.6 m. This is true with the old rule too.
 2. **He gets there earlier and colder.** On seed 2 he reaches the wreck with 35 warmth, before 81. On seed 3 with 62, before 76. In a wind of 2 m/s he arrives on seed 2 with no warmth and 42 health.
-3. **He must wait longer for the night.** With two pieces of wood on arrival and eight at 20:00, he lives through the night on seeds 1 to 3. On seeds 22 and 23 he freezes before 20:00. There he must go home the same day, or bring more wood.
+3. **He must wait longer for the night.** With two pieces of wood on arrival and eight from 20:00, fed one at a time, he lives through the night on seeds 1 to 3. He cannot sleep through it. On seeds 22 and 23 he freezes before 20:00. There he must go home the same day, or bring more wood.
 4. **The wreck lies farther from the crash:** 8.1 minutes in the middle of 40 seeds, before 6.4.
 5. **Seeds 24 and 38 get worse.** There the old place must stay.
 6. **"He notices it" is my guess:** 15 lines tall on a 1080-line screen, with 40 % of its darkness left in the fog. The fog is my model, not measured in the game.
-7. **Seeds 1 and 3 are close to that line.** The hull is 10 lines tall and about 40 % clear. A careful player may find it without any piece, but it could pass for a rock.
-8. **Trees, rocks and falling snow are not in the count.** They can hide the pieces and the wreck.
+7. **Seeds 1 and 3 are close to that line.** The hull is 10 lines tall and about 40 % clear. A careful player may find it without help, but it could pass for a rock.
+8. **Trees, rocks and falling snow are not in the count.** They can hide the wreck and the prints.
 
 ![view](view_from_pilot.png)
 
@@ -50,39 +54,48 @@ A day has 20 minutes of light. A strict "same side" rule (within 45°) would lea
 | Home before dark in one go | 14 seeds | 27 seeds |
 | Dies on the way home in one go | 8 seeds | 4 seeds (19, 24, 32, 38) |
 
-## The three ways, counted
+## The three ways
 
-| | Seed 1 | Seed 2 | Seed 3 | Cost |
-|---|---|---|---|---|
-| **A. Torn pieces on the line** (new place rule) | 3 pieces, walk 0.6 min longer | none needed | 2 pieces, 0.1 min longer | A rule that places them. One or two new pieces of the hull from Art |
-| A, with today's place | 3 pieces | 5 pieces | 2 pieces | the same |
-| **B. The wreck against the sky, near enough to notice** | no such place | yes, the pick itself | no such place | Nothing, but it cannot be a rule |
-| **C. The gunner's footprints** | 445 m | 241 m | 430 m | Prints laid before he arrives, and new snow must not fill them |
+**A. Torn pieces on the line from the pilot to the wreck**
+- Weak: **on seed 3 they look like specks,** no clearer than the wreck itself. On seed 1, two of the three lie close beside the pilot and the wreck and do little.
+- Weak: he will look for loot in every piece, and they mix with the crash field.
+- Weak: on seed 1 the wreck, the pilot and the crash make a sharp bend. A falling aircraft drops things in a line.
+- Needed: 3 pieces on seed 1, none on seed 2, 2 on seed 3. With today's wreck place: 3, 5 and 2.
+- Cost: a rule that places them, and one or two new hull pieces from Art.
 
-**A. Torn pieces.**
-- Each piece is in sight from the one before, and the wreck from the last one.
-- I counted with things as tall as the torn wing (3.7 m) and the chute (5 m), in turn.
-- On seed 1, piece 1 lies 32 m from the pilot and piece 3 lies 29 m from the wreck. Piece 2 does most of the work.
-- Weak: he will look for loot in every piece. They also mix with the crash field if the first one lies too near it.
-- Weak: a falling aircraft drops things in a line. On seed 1 the wreck, the pilot and the crash make a sharp bend. The aircraft must have turned as it fell, or the wreck is a sister ship's.
+**B. Thin smoke from the wreck, by day**
+- Weak: it is close to a marker, and it says "come here" from everywhere.
+- Weak: it needs a cause. The gunner kept a fire and died when his wood ran out. The smoke then stops after the first day.
+- Weak: smoke means heat, and heat draws machines in this game. Systems must say if that counts here.
+- Strong: seen at once from the pilot on seeds 2 and 3. A warm fire place also tells him that a man can stay here.
+- Cost: one smoke effect, 60 m high in my picture. The darkness of the smoke is my guess.
 
-**B. Against the sky.**
-- In this fog the sky and a far hill look nearly the same. Being near helps more than having sky behind.
-- With the new rule nine seeds get both for free.
+**C. The gunner's footprints (my pick)**
+- Weak: falling snow and wind fill prints in the game. They must be kept open until he has been there, and I have not tested that.
+- Weak: he sees them only from beside the pilot. His own prints and bad weather can confuse them.
+- Weak: on 13 of 40 seeds 150 m is not enough. There the prints must go on, up to the whole way.
+- Strong: a man walked away from here. That is a story, and the player chooses to follow it.
+- Length: 445 m on seed 1, 241 m on seed 2, 430 m on seed 3, if they go the whole way. The wreck comes into sight after 132, 0 and 136 m.
+- Cost: prints laid when the world is made, about 200 for 150 m.
 
-**C. Footprints.**
-- The dead gunner in the wreck walked there from the pilot. That is a story without a word.
-- It is about 590, 320 and 570 prints, at 0.75 m a step.
-- Weak: he sees prints from perhaps 15 m (a guess), so he must stumble on them at the pilot.
-- Weak: new snow and wind fill prints in the game. They would have to be kept open until he has been there.
+**What I left out**
+- **Against the sky:** no such place near enough on seeds 1 and 3. In fog the sky and a far hill look the same.
+- **A second mast lamp:** it is a marker, and it shows only at dusk.
+- **Birds:** the game has none.
+
+## What tells him to stay the night
+
+Nothing tells him today. On seeds 1 and 2 he can be home before dark, so staying is his choice there. On seed 3 he gets home after dark.
+
+My proposal: he sees three things from the door. A black fire place, a bed beside it, and wood stacked by a man who meant to stay. All three already belong in the wreck, except the burnt fire place.
 
 ## To decide
 
 1. Place the wreck soonest from the pilot, and keep the old place where that is nearer (seeds 24 and 38)?
 2. Ask Art for a snow foot 0.6 m deep on the new small wreck?
-3. Try A first, and C only if A is not enough?
+3. Try the footprints first, and the smoke only if they are not enough?
 
 ## Files
 
 - [wreck_places.json](wreck_places.json): both places, the pieces and the trip for all 40 seeds.
-- To repeat: `tools/level/ld_gen8/wreck_seen.py` and `wreck_draw.py`. The trip and the night come from `trip1.py` on the new places.
+- To repeat: `tools/level/ld_gen8/wreck_seen.py` `wreck_draw.py` and `wreck_three.py`. The trip and the night come from `trip1.py` on the new places.
