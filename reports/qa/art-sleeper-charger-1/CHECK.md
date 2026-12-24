@@ -1,4 +1,22 @@
-# Check: ART-SLEEPER-CHARGER-1, the charger of the first raid in three frozen poses
+# Check: ART-SLEEPER-CHARGER-1, second read
+
+**PASS.** All the notes are answered at `a0db20703`.
+
+- There is a row from 30 m without a fire, and the old row says his fire is lit.
+- Whole ice is shown from the side and from behind. The page says that A and B are close from behind. The picture agrees.
+- A's line names the foot and the glowing vent.
+- The grey box is called Art's own drawing, with what differs from the game's.
+- The size line gives the three differences, and the file list has the plane's folder.
+
+I read the changed scripts and looked at the whole new sheet. I did not run the stills again.
+
+**Still for the Lead:** the new skin is a second question on this card, and the vent's hit size (my pick: it stays 0.36 m).
+
+---
+
+## Older check
+
+### Check: ART-SLEEPER-CHARGER-1, the charger of the first raid in three frozen poses
 
 **PASS WITH NOTES.** The sizes hold, and it does what the director asked for: the four-legged charger, three poses. The notes are lines on the page and the sheet.
 
