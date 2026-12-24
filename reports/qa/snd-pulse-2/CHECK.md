@@ -1,3 +1,27 @@
+# Check: SND-PULSE-2, the endless rise replaces the siren (Sound)
+
+**PASS WITH NOTES.** The loop joins, the volume is the one in the clip he heard, and no siren rule is left in the Coder part. Two measured numbers on the page are a little off.
+
+Checked at main `31846aed3`: the page, the new file, and the clips `rise_third_speed_with_pulses` and `rise_third_speed_alone`. I measured the files and did not listen. Newest park note: add 209.
+
+1. **The level is -30.8 dB in the game, not -29.7.** That is the loudest 0.4 s, both ears, the way the page measures the pulse and the blast. By the same measure the siren was at -23.7, as the page says. So the rise is 7 dB under the siren and 20 dB under the pulse, not 6 and 19. The volume 0.20 is right: the clip he heard has 0.20.
+2. **"Loudness steady within 1 dB" holds only over 3 s or longer** (0.6 dB). Over 0.4 s it moves by 4.2 dB, over 1 s by 2.0 dB.
+3. **The join has a very small kink.** The step is 0.010, as the page says, and the level and the tone run on. But the direction of the wave changes there, and above 6 kHz the join is the loudest moment of the file. At volume 0.20 it is near -81 dB, so I expect nobody hears it. The clip of the rise alone (49 s) runs past the join, and there the rise plays at 0.90.
+4. **P4 does not say what happens when the raid stops in another way:** he dies, loads a save, or leaves the area. A loop that runs by itself needs a stop for each.
+
+**Holds up:**
+- 36.0 s, stereo, peak 0.50, no flat tops.
+- The sound after 36 s is the same as at the start, so the climb does not jump.
+- Pulse and rise together: 0.80 at most. Blast and the fading rise: 0.96 at the worst moment I found. The page's 1.05 is a safe upper limit.
+- The siren is named only as replaced, as not used any more, and as the source of the rise. SND-RAID-6 points to this page.
+- P4 is marked as a proposal he has not heard, behind one switch. The page says no clip has the rise and the blast together.
+
+**For the Lead:** his choice of the rise was told to Sound directly. It is not in the park notes yet. The question "siren on every beat or every second beat" is gone.
+
+**Not proved:** the rise in the game with guns, wind and machines. The page says so.
+
+## Older check
+
 # Check: SND-PULSE-2, the three notes on the blast
 
 **PASS.** Both ice cracks are under one switch, the dying machine is listed as P3, and the pulse fades out in 0.1 s at the blast.
