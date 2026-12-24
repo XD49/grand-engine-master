@@ -2,6 +2,17 @@
 
 Level Designer, 24 Dec 2026. A proposal. **Calculated on the real generator's land, seeds 1 to 40. Not the game. Nothing is built.**
 
+> **This page is old. Do not build from it.** The Lead refused the 6 m cut (rule 5): the mast stands on the slope instead. The Watcher is no longer the goal of any trip, so the 45 minutes and rule 7 are dropped too. The list "Good worlds with my pick" is old. The new rule and the new list are in `../ld-mark-4`.
+>
+> **Corrections after the check:**
+> - **With the storm at 1.5 km or more, the third row throws away 17, not 16.** The best spot of seed 8 lies at 1,452 m.
+> - **The 2 m limit along the cliff costs worlds too.** With the back stay up to 6 m higher, 25 are thrown away at 2 m and 21 at 5 m. With 10 m behind and 5 m along it is 16.
+> - **"With 3 m the count does not change" is true for my pick only.** With 1 m it is 27.
+> - **The time in "How long it takes" does not fit rule 7.** Rule 7 compares all spots: 2.8 minutes on average, 8.5 at most. The 2 minutes stop at the first good spot.
+> - **Sight and ground were tested at two different places.** LD-MARK-4 tests both where the mast really stands.
+> - **"Land as it lies" measured the side stay in the wrong place,** on the edge and not beside the mast. Those rows throw away too many worlds.
+> - **The "155 ways" check had no file behind it.** I took the line out.
+
 **My answer:**
 1. **The whole rule as ordered throws away 36 of 40 worlds.** That is too strict.
 2. **My pick throws away 25 of 40.** The worst run is 7 bad worlds, so the 8th try works.
@@ -112,6 +123,5 @@ One core, my Python script:
 - The land after the cut: if the mast's whole length still shows, and how the back wall of the cut looks.
 - Walking times are my formula (1.75 m/s) and 1.5 minutes for the climb.
 - The ice is counted on the shortest way. If he walks straight at the mast instead, one more world is lost (seed 29).
-- The check against LD-MARK-2: 155 ways on seeds 1 and 3 give exactly the same numbers in both scripts.
 
 Scripts: `tools/level/ld_gen8/mark3.py` tests, `mark3_read.py` counts, `mark3_draw.py` draws. All counts: `counts.txt`.
