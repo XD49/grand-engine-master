@@ -186,6 +186,7 @@ namespace GE.Survival.Loop.EditorTools
                 rig.QAll(); yield return null;
             }
         }
+        static string unproven = ""; // what a gate without a fault could not show; the last line then says so (the exit code stays 0: it is not a fault)
         static void OnLog(string msg, string stack, LogType type)
         {
             if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
@@ -197,7 +198,7 @@ namespace GE.Survival.Loop.EditorTools
             Debug.Log($"LOOPC errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
             foreach (var f in fails) Debug.Log("LOOPC FAIL " + f);
             bool ok = errors == 0 && fails.Count == 0;
-            Debug.Log(ok ? "LOOPC GATE PASSED" : "LOOPC GATE FAILED");
+            Debug.Log(!ok ? "LOOPC GATE FAILED" : unproven != "" ? "LOOPC GATE UNPROVEN: no fault, but " + unproven : "LOOPC GATE PASSED"); unproven = "";
             EditorApplication.Exit(ok ? 0 : 1);
         }
         static void Step()

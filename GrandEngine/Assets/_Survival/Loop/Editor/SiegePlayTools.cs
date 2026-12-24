@@ -366,7 +366,10 @@ namespace GE.Survival.Loop.EditorTools
                 }
                 Shot("siege_5_core_taken", pl.transform.position - away * -3f + Vector3.up * 2.2f + side * 1.5f, pl.transform.position + Vector3.up * 1.2f, "SIEGE: the core on his back, glowing");
                 var goal = A.transform.position + new Vector3(170f, 0f, -40f); goal.y = o.Valley.Ground.SurfaceHeight(goal.x, goal.z);
-                float tr = Time.time; int deathsRun = cb.Deaths; float rtT = -9f, rtH = cb.Health; var rt0 = pl.transform.position; int rtB = life ? life.Bites : 0; var brk = Object.FindObjectsByType<SwarmBreaker>(FindObjectsSortMode.None);
+                // Lead 12-24: a fair death (a breaker or the machines, he was not stuck) is not red: it gets its own line and the run is done once more from the core.
+                // Red is a fault only: stuck, another cause, out of time. Every death is added to reports/loop/siege_deaths.txt
+                int fair = 0; for (int tryN = 1; tryN <= 2; tryN++) {
+                float tr = Time.time; int deathsRun = cb.Deaths; float stoodS = 0f; float rtT = -9f, rtH = cb.Health; var rt0 = pl.transform.position; int rtB = life ? life.Bites : 0; var brk = Object.FindObjectsByType<SwarmBreaker>(FindObjectsSortMode.None);
                 var trace = new System.Text.StringBuilder(); string runCause = ""; var runAt = pl.transform.position; int stuckN2 = 0;
                 // he looks where he runs: of 11 headings round the way out (up to 75 deg off it) the one with the most room between the machines, no bank in the way, and across the line
                 // of a breaker that winds up or charges. Keys and camera only. (He ran blind in a straight line before: into whatever stood on it, dead in about 1 run of 3.)
@@ -411,6 +414,7 @@ namespace GE.Survival.Loop.EditorTools
                             Debug.Log($"LOOPC SIEGE STANDS STILL (a bank, a thing, or knocked down) at {me} heading {hd} ({Time.time - tr:0.0} s): ground {G.SurfaceHeight(me.x, me.z) - me.y:0.00}, rise ahead at 0.5/1/2 m {G.SurfaceHeight(me.x + hd.x * 0.5f, me.z + hd.z * 0.5f) - me.y:0.00}/{G.SurfaceHeight(me.x + hd.x, me.z + hd.z) - me.y:0.00}/{G.SurfaceHeight(me.x + hd.x * 2f, me.z + hd.z * 2f) - me.y:0.00}; W down {GateInput.Down(Key.W)}; touching [{string.Join(" | ", on)}]");
                             if (stuckN2 == 1) Shot("siege_5_stuck", me + new Vector3(3f, 3.5f, -4f), me + Vector3.up * 0.6f, "SIEGE: he does not move with W held");
                         }
+                        { var kd = pl.GetComponent<KnockDown>(); stoodS = Time.time - tr > 1f && FlatD(me, runAt) < 0.25f && !cb.Dying && !(kd && kd.Down) ? stoodS + 0.5f : cb.Dying ? stoodS : 0f; } // on his feet, W held, and not moving
                         runAt = me; float nb = 999f, ahead = 999f; int in3 = 0; var gd = goal - me; gd.y = 0f; gd.Normalize();
                         for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { float dk = FlatD(rig.Pos[k], me); nb = Mathf.Min(nb, dk); if (dk < 3f) in3++; var v = rig.Pos[k] - me; v.y = 0f; if (Vector3.Dot(v.normalized, gd) > 0.85f) ahead = Mathf.Min(ahead, dk); }
                         string bs = string.Join(" ", brk.Where(q => q).Select(q => $"{q.Now} {FlatD(q.transform.position, me):0.0} m"));
@@ -421,9 +425,20 @@ namespace GE.Survival.Loop.EditorTools
                 }
                 GateInput.Hold(Key.W, false); GateInput.Hold(Key.LeftShift, false);
                 Debug.Log($"LOOPC SIEGE RUN {(blind ? "blind, a straight line" : "looking where he runs")}: bites {(life ? life.Bites - rtB : 0)}, health {cb.Health:0}, cause '{runCause}': {trace}");
-                Check(A.Escaped, $"5: the run: escaped {A.Escaped} in {Time.time - tr:0} s, {FlatD(pl.transform.position, A.transform.position):0} m from the sleeper; died on the way {cb.Deaths - deathsRun}");
+                bool died = cb.Deaths != deathsRun || cb.Dying; bool fairly = !A.Escaped && died && stoodS < 2f && (runCause == "a breaker ran you down" || runCause == "the machines tore you down");
+                if (died) System.IO.File.AppendAllText(System.IO.Path.Combine(Application.dataPath, "../../reports/loop/siege_deaths.txt"), $"{System.DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)} | run {tryN}{(blind ? " blind" : "")} | {(fairly ? "fair" : "FAULT")} | {runCause} | {Time.time - tr:0.0} s, {FlatD(pl.transform.position, rt0):0} m gone | bites {(life ? life.Bites - rtB : 0)} | stood still {stoodS:0.0} s\n");
+                if (fairly)
+                {
+                    fair++; Debug.Log($"LOOPC DIED FAIRLY 5 (run {tryN}): {runCause}, {Time.time - tr:0.0} s into the run, bites {(life ? life.Bites - rtB : 0)}");
+                    if (tryN == 2) { Debug.Log("LOOPC UNPROVEN 5: two fair deaths: nothing is wrong, but the escape was not seen in this run of the gate"); unproven = "the escape was not seen (two fair deaths)"; break; }
+                    // once more: he wakes, is stood back at the core by the gate and has it on his back again; the machines stay as they are
+                    float tk = Time.time; while (cb.Dying && Time.time - tk < 15f) yield return null; yield return Seconds(1f);
+                    pl.Place(coreStand, 0f); cb.Health = 100f; cb.Warmth = 100f; yield return null; A.TakeNow(pl.transform); yield return null; continue;
+                }
+                Check(A.Escaped, $"5: the run: escaped {A.Escaped} in {Time.time - tr:0} s, {FlatD(pl.transform.position, A.transform.position):0} m from the sleeper; died on the way {cb.Deaths - deathsRun}{(died ? $" ('{runCause}', stood still {stoodS:0.0} s)" : "")}{(fair > 0 ? ", on the second run after a fair death" : "")}"); if (!A.Escaped) break;
                 yield return Seconds(2f);
-                Shot("siege_5_escaped", pl.transform.position + new Vector3(-6f, 4f, -4f), pl.transform.position + Vector3.up, "SIEGE: escaped: the core dark, the swarm loses him");
+                Shot("siege_5_escaped", pl.transform.position + new Vector3(-6f, 4f, -4f), pl.transform.position + Vector3.up, "SIEGE: escaped: the core dark, the swarm loses him"); break;
+                }
             }
             realMs.Sort(); bigMs.Sort();
             string Ms(List<float> l) { var k = l.Where(x => x < 1000f).ToList(); return k.Count == 0 ? "none" : $"{k.Average():0.0} ms mean, {k[(int)(k.Count * 0.95f)]:0.0} p95, {k[k.Count - 1]:0.0} max over {k.Count} frames ({l.Count - k.Count} hitches over 1 s left out: the stills and the wake)"; }

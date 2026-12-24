@@ -87,12 +87,15 @@ namespace GE.Survival.Loop.IcePlay
             GUILayout.BeginHorizontal(); if (B("Send 20 machines")) Send20(); if (B("Send a breaker")) SendBreaker(); if (B("Clear them")) Clear(); GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal(); if (B("Sled block, 120 kg")) SendBlock(IceField.Body.Sled); if (B("Crawler block, 4,000 kg")) SendBlock(IceField.Body.Crawler); GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal(); if (B("New ice")) ice.NewIce(); if (B("Day")) SetNight(false); if (B("Night")) SetNight(true); if (B("Light a fire on the river ice")) LayFire(new Vector3(-26f, 0f, IceHost.RiverZ), true); GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal(); if (B("Skip a night")) ice.Freeze(1f); if (B("Save the holes")) said = $"saved {ice.SaveHoles()} points of ice"; if (B("Load the holes")) { int n = ice.LoadHoles(); said = n < 0 ? "no holes saved yet" : $"{n} points of ice are back"; } GUILayout.EndHorizontal();
             GUILayout.Label("The ice (press New ice after a thickness)", big);
             s.strength = Row("How strong: kilos per cm x cm", s.strength, 1f, 8f, "0.0"); s.edgeCm = Row("Pond edge, cm", s.edgeCm, 5f, 20f, "0"); s.middleCm = Row("Pond middle, cm", s.middleCm, 5f, 50f, "0"); s.riverCm = Row("River, cm", s.riverCm, 5f, 40f, "0");
             s.patchM = Row("Weights add up across, m", s.patchM, 2f, 12f, "0.0"); s.creakFrom = Row("Creaks from this share", s.creakFrom, 0.5f, 1f, "0.00"); s.breakS = Row("From crack to break, s", s.breakS, 0.3f, 4f, "0.0"); s.landX = Row("A landing counts, times", s.landX, 1f, 4f, "0.0");
             GUILayout.Label("Weight", big);
             GUILayout.Label("Your pack weighs nothing in the game yet. This slider pretends: how heavy the ice thinks your pack is. It does not slow you.", st);
             s.packFill = Row($"Pack: {s.emptyKg + s.packFill / 500f * s.fullPackKg:0} kg with you in it", s.packFill, 0f, 500f, "0"); s.fullPackKg = Row("A full pack weighs, kg", s.fullPackKg, 0f, 250f, "0"); s.machineKg = Row("A small machine, kg", s.machineKg, 20f, 200f, "0"); s.breakerKg = Row("A breaker, kg", s.breakerKg, 500f, 5000f, "0");
+            GUILayout.Label("A hole freezes over again, at night only", big);
+            s.holesFreeze = GUILayout.Toggle(s.holesFreeze, "  holes freeze over"); s.fullNights = Row("As thick as before after, nights", s.fullNights, 1.5f, 8f, "0.0");
             GUILayout.Label("Water and fire", big);
             s.wetChillC = Row("Soaked feels colder by, deg", s.wetChillC, 0f, 40f, "0"); s.axeHoleM = Row("Axe or shovel hole, m across", s.axeHoleM, 1f, 3f, "0.0"); s.blastShare = Row("Blast hole, share of the blast", s.blastShare, 0.2f, 1.5f, "0.0");
             s.fireThins = GUILayout.Toggle(s.fireThins, "  a fire thaws the ice under it"); s.fireSpeed = Row("Thaw speed (1 = real, 15 min)", s.fireSpeed, 1f, 20f, "0");

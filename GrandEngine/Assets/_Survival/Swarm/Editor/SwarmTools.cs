@@ -73,8 +73,10 @@ namespace GE.Survival.Swarm.EditorTools
             EditorApplication.update += Tick;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
+        static int excs; static bool listening;
         static void Tick()
         {
+            if (!listening) { listening = true; excs = 0; Application.logMessageReceived += (msg, stack, type) => { if (type == LogType.Exception) excs++; }; }
             if (EditorApplication.timeSinceStartup - t0 > 900) { Debug.Log("SWARM measure TIMEOUT"); Finish(); return; }
             if (!EditorApplication.isPlaying) return;
             var rig = Object.FindAnyObjectByType<SwarmRig>(); var cb = Object.FindAnyObjectByType<ColdBody>();
@@ -82,6 +84,10 @@ namespace GE.Survival.Swarm.EditorTools
             if (!started && rig != null && rig.Host != null && rig.Host.Ready && Time.time > 3f) { started = true; meas = SwarmMeasure.Run(rig); }
             if (meas != null && meas.Done) { foreach (var l in meas.Lines) Debug.Log(l); Finish(); }
         }
-        static void Finish() { EditorApplication.update -= Tick; EditorApplication.isPlaying = false; EditorApplication.delayCall += () => EditorApplication.Exit(0); }
+        static void Finish()
+        {
+            EditorApplication.update -= Tick; Debug.Log($"SWARM measure {(excs == 0 ? "ok" : "NOT")}: no exception while it played: {excs}");
+            EditorApplication.isPlaying = false; EditorApplication.delayCall += () => EditorApplication.Exit(excs == 0 ? 0 : 1);
+        }
     }
 }

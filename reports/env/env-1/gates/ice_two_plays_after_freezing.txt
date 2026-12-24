@@ -1,0 +1,23 @@
+ICE scene written: Assets/_Survival/Loop/IcePlay/Scenes/Survival_IcePlay.unity
+ICE pad 140 x 104 m, 281 x 209 points; pond 6-30 cm, river 15 cm
+ICE slow 8.1 ms: snow off 0.6, weighing 1.0, cracks and holes 3.3 (all holes: picture 0.0, the swarm's ground 0.0, slabs 0.0), drowned 0.2, climb/blocks/fire 3.0, picture to the card 0.0, lines 0.0; in those: new crack lines 0.0, sounds 0.0, log lines 0.0
+ICE start: the camp fire lit at (27.00, 0.12, 33.50), 37 m from the pond's mouth
+LOOPC ok: 0: the scene came up after 0 s
+ICE slow 9.4 ms: snow off 0.0, weighing 0.4, cracks and holes 7.5 (all holes: picture 0.0, the swarm's ground 0.0, slabs 0.0), drowned 0.0, climb/blocks/fire 0.0, picture to the card 0.0, lines 1.5; in those: new crack lines 2.5, sounds 3.1, log lines 0.0
+ICE a hole of 5.3 m2 at -26.0,16.0: 180 kg on 6.0 cm of ice that holds 126 (he)
+ICE slow 8.4 ms: snow off 0.0, weighing 0.0, cracks and holes 4.7 (all holes: picture 0.1, the swarm's ground 0.0, slabs 0.8), drowned 0.0, climb/blocks/fire 0.0, picture to the card 1.4, lines 2.3; in those: new crack lines 0.0, sounds 0.1, log lines 0.3
+LOOPC ok: 8: Play 1: he breaks 6 cm with a full pack once (1)
+ICE a hole of 17.3 m2 at -20.0,16.0: a blast
+LOOPC ok: 8: Play 1: one blast, one hole (1: more = a listener left from the last Play)
+ICE a hole of 9.3 m2 at -30.0,-26.0: the gate
+ICE pad 140 x 104 m, 281 x 209 points; pond 6-30 cm, river 15 cm
+ICE start: the camp fire lit at (27.00, 0.12, 33.50), 37 m from the pond's mouth
+LOOPC ok: 0: the scene came up after 0 s
+LOOPC ok: 8: Play 2 loads the holes that Play 1 saved: 37 of 37 points, the hole is open
+ICE a hole of 5.3 m2 at -26.0,16.0: 180 kg on 6.0 cm of ice that holds 126 (he)
+LOOPC ok: 8: Play 2: he breaks 6 cm with a full pack once (1)
+ICE a hole of 17.3 m2 at -20.0,16.0: a blast
+LOOPC ok: 8: Play 2: one blast, one hole (1: more = a listener left from the last Play)
+LOOPC ok: 8: Play 2 starts like Play 1: [creaks 0, cracks 0, breaks 0, holes 0, drowned 0, patches 0, blocks 0, machines 0, breakers 0] / [creaks 0, cracks 0, breaks 0, holes 0, drowned 0, patches 0, blocks 0, machines 0, breakers 0]
+LOOPC errors logged: 0
+LOOPC GATE PASSED

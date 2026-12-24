@@ -1,0 +1,73 @@
+ICE scene written: Assets/_Survival/Loop/IcePlay/Scenes/Survival_IcePlay.unity
+ICE pad 140 x 104 m, 281 x 209 points; pond 6-30 cm, river 15 cm
+ICE slow 8.1 ms: snow off 0.7, weighing 0.9, cracks and holes 3.1 (all holes: picture 0.0, the swarm's ground 0.0, slabs 0.0), drowned 0.3, climb/blocks/fire 3.2, picture to the card 0.0, lines 0.0; in those: new crack lines 0.0, sounds 0.0, log lines 0.0
+ICE start: the camp fire lit at (27.00, 0.12, 33.50), 37 m from the pond's mouth
+LOOPC ok: 0: the scene came up after 0 s
+LOOPC ok: 1: ice that was 15 cm: 2.5, 5.0, 10.0, 15.0, 15.0 cm after 0.5, 1, 2, 3, 9 nights; 3 nights in 30 steps 15.00
+LOOPC ok: 1: ice that was 30 cm: 2.5, 5.0, 17.5, 30.0, 30.0 cm after 0.5, 1, 2, 3, 9 nights; 3 nights in 30 steps 30.00
+LOOPC ok: 1: ice that was 6 cm: 2.5, 5.0, 5.5, 6.0, 6.0 cm after 0.5, 1, 2, 3, 9 nights; 3 nights in 30 steps 6.00
+ICE a hole of 9.3 m2 at -30.0,-26.0: the gate
+LOOPC still ice_night_0_hole: ENV-1: the hole by day
+LOOPC ok: 2: a whole day: still open, 0.0 cm, 37 points
+LOOPC ok: 2: nine tenths of the night: 4.6 cm, still open
+LOOPC ok: 2: after the night: 5.02 cm, 37 of 37 points carry again
+LOOPC ok: 2: the small machines may walk there again
+LOOPC still ice_night_1_skin: ENV-1: the same place after one night, 5 cm
+ICE slow 6.9 ms: snow off 0.0, weighing 0.6, cracks and holes 4.5 (all holes: picture 0.0, the swarm's ground 0.0, slabs 0.0), drowned 0.0, climb/blocks/fire 0.1, picture to the card 0.0, lines 1.7; in those: new crack lines 2.5, sounds 0.1, log lines 0.0
+LOOPC ok: 2: he stands on it with no pack: it holds
+LOOPC ok: 2: after two nights 10.0 cm, after three 15.0; most any point differs from before the hole: 0.000 cm; points still thin: 0
+ICE a hole of 9.3 m2 at -30.0,-26.0: the gate
+ICE a hole of 5.3 m2 at -30.0,-26.0: 180 kg on 5.0 cm of ice that holds 88 (he)
+LOOPC ok: 2: he stands on one night's ice with a full pack: through, 0.6 m of water
+ICE a hole of 5.3 m2 at -26.0,16.0: the gate
+LOOPC NOT: 3: the test did not get him to (-38.00, 0.00, -26.00): 45.4 m off, he was in the act Climb
+ICE a hole of 5.3 m2 at -38.0,-26.0: the gate
+ICE a hole of 5.3 m2 at -24.0,16.0: the gate
+ICE a hole of 5.3 m2 at -34.0,-26.0: the gate
+ICE a hole of 5.3 m2 at -22.0,16.0: the gate
+ICE a hole of 5.3 m2 at -30.0,-26.0: the gate
+ICE a hole of 5.3 m2 at -20.0,16.0: the gate
+ICE a hole of 5.3 m2 at -26.0,-26.0: the gate
+LOOPC NOT: 3: in the hole for two nights, 8 holes, out by holding W: 1 stuck: pond 0 deg 1.1 s; river 45 deg STUCK at (-26.00, -0.10, 17.79) (open False, low -0.10); pond 90 deg 1.1 s; river 135 deg 1.1 s; pond 180 deg 1.1 s; river 225 deg 1.1 s; pond 270 deg 1.1 s; river 315 deg 1.1 s;
+LOOPC ok: 3: he is gone: the next night shuts it
+ICE a fire on the ice: the dark pool, 10.0 of 15 cm left, 27 kW
+LOOPC NOT: 4: a fire thinned 15 cm to 11.0; a night with it burning: 10.0 cm
+LOOPC ok: 4: the fire out, one more night: 15.0 cm, the pool is gone
+ICE a hole of 9.3 m2 at -30.0,-26.0: the gate
+ICE a hole of 5.3 m2 at -26.0,16.0: the gate
+ICE a hole of 3.3 m2 at -40.0,-26.0: the gate
+LOOPC ok: 5: saved 71 points (349 bytes), new ice, loaded 71: most any point differs 0.0000 cm; two open, one with its night-old skin (5.0 cm)
+LOOPC still ice_night_2_loaded: ENV-1: loaded: an open hole and a night-old one
+LOOPC ok: 5: one night after the load: the open one shut, the older one 10.0 cm
+ICE a hole of 5.3 m2 at -50.0,-26.0: the gate
+ICE a hole of 5.3 m2 at -46.5,-26.0: the gate
+ICE a hole of 5.5 m2 at -43.3,-26.0: the gate
+ICE a hole of 5.5 m2 at -39.8,-26.0: the gate
+ICE a hole of 5.3 m2 at -36.5,-26.0: the gate
+ICE a hole of 5.3 m2 at -33.0,-26.0: the gate
+ICE a hole of 5.3 m2 at -29.5,-26.0: the gate
+ICE a hole of 5.8 m2 at -26.1,-26.0: the gate
+ICE a hole of 5.5 m2 at -22.8,-26.0: the gate
+ICE a hole of 5.3 m2 at -19.5,-26.0: the gate
+ICE a hole of 5.3 m2 at -16.0,-26.0: the gate
+ICE a hole of 5.3 m2 at -12.5,-26.0: the gate
+ICE a hole of 5.3 m2 at -27.0,13.0: the gate
+ICE a hole of 5.3 m2 at -23.0,13.0: the gate
+ICE a hole of 5.3 m2 at -19.0,13.0: the gate
+ICE a hole of 5.3 m2 at -15.0,13.0: the gate
+ICE a hole of 5.3 m2 at -11.0,13.0: the gate
+ICE a hole of 5.3 m2 at -7.0,13.0: the gate
+ICE a hole of 5.3 m2 at -27.0,19.0: the gate
+ICE a hole of 5.3 m2 at -23.0,19.0: the gate
+ICE a hole of 5.3 m2 at -19.0,19.0: the gate
+ICE a hole of 5.3 m2 at -15.0,19.0: the gate
+ICE a hole of 5.3 m2 at -11.0,19.0: the gate
+ICE a hole of 5.3 m2 at -7.0,19.0: the gate
+LOOPC ok: 6: 509 points shut in one night
+LOOPC measure the ice's slowest frame that night: 2.7 ms (2.7 ms: snow off 0.0, weighing 0.0, cracks and holes 0.0 (all holes: picture 0.0, the swarm's ground 0.0, slabs 0.0), drowned 0.0, climb/blocks/fire 2.7, picture to the card 0.0, lines 0.0; in those: new crack lines 0.0, sounds 0.0, log lines 0.0)
+LOOPC ok: errors 0 
+LOOPC errors logged: 0
+LOOPC FAIL 3: the test did not get him to (-38.00, 0.00, -26.00): 45.4 m off, he was in the act Climb
+LOOPC FAIL 3: in the hole for two nights, 8 holes, out by holding W: 1 stuck: pond 0 deg 1.1 s; river 45 deg STUCK at (-26.00, -0.10, 17.79) (open False, low -0.10); pond 90 deg 1.1 s; river 135 deg 1.1 s; pond 180 deg 1.1 s; river 225 deg 1.1 s; pond 270 deg 1.1 s; river 315 deg 1.1 s;
+LOOPC FAIL 4: a fire thinned 15 cm to 11.0; a night with it burning: 10.0 cm
+LOOPC GATE FAILED

@@ -54,7 +54,7 @@ namespace GE.Survival.Swarm.EditorTools
         }
         static void TwoStep()
         {
-            if (!running) { EditorApplication.update -= TwoStep; return; }
+            if (!running) { EditorApplication.update -= TwoStep; return; } Listen();
             if (EditorApplication.timeSinceStartup - t0 > 900) { fails.Add("timeout"); TwoEnd(); return; }
             if (twoStopping)
             {

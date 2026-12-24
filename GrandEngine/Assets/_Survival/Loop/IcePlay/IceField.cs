@@ -4,7 +4,9 @@ using GE.Survival.Dig2;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Loop.GunPlay;
+using GE.Survival.One;
 using GE.Survival.Swarm;
+using GE.Survival.World;
 using UnityEngine;
 
 namespace GE.Survival.Loop.IcePlay
@@ -71,7 +73,8 @@ namespace GE.Survival.Loop.IcePlay
             Swim(); double d = T();
             Out(dt);
             Drive(dt);
-            if (S.fireThins) Thin(dt); double e = T();
+            if (S.fireThins) Thin(dt);
+            Night(); double e = T();
             Look.Tick();
             Ms = (float)T();
             if (Ms > 5f) Slow++;
@@ -198,7 +201,7 @@ namespace GE.Survival.Loop.IcePlay
                 for (int j = Mathf.Max(0, b0); j <= Mathf.Min(g.Nz - 1, b1); j++) for (int i = Mathf.Max(0, a0); i <= Mathf.Min(g.Nx - 1, a1); i++)
                     {
                         float dx = g.Origin.x + i * g.Cell - d.x, dz = g.Origin.y + j * g.Cell - d.z; if (dx * dx + dz * dz > d.y * d.y || !g.HasWater(i, j)) continue; float t = g.IceAt(i, j); if (t < GroundData.MinWalkIce) continue;
-                        thick = Mathf.Max(thick, t); g.ChangeIce(i, j, -t); n++; i0 = Mathf.Min(i0, i); j0 = Mathf.Min(j0, j); i1 = Mathf.Max(i1, i); j1 = Mathf.Max(j1, j); mid += new Vector3(dx + d.x, 0f, dz + d.z);
+                        thick = Mathf.Max(thick, t); g.ChangeIce(i, j, -t); hurt.Add(j * g.Nx + i); n++; i0 = Mathf.Min(i0, i); j0 = Mathf.Min(j0, j); i1 = Mathf.Max(i1, i); j1 = Mathf.Max(j1, j); mid += new Vector3(dx + d.x, 0f, dz + d.z);
                     }
             }
             if (n == 0) return 0; mid /= n; mid.y = IceHost.Level; Holes++; Why = why;
@@ -226,8 +229,83 @@ namespace GE.Survival.Loop.IcePlay
         }
         public void NewIce()
         {
-            host.Refreeze(); Patches.Clear(); Look.ClearAll(); foreach (var m in Melts) if (m.Pool) Destroy(m.Pool); Melts.Clear(); Changed(0, 0, g.Nx - 1, g.Nz - 1);
+            hurt.Clear(); toFreeze.Clear(); owed = 0f; host.Refreeze(); Patches.Clear(); Look.ClearAll(); foreach (var m in Melts) if (m.Pool) Destroy(m.Pool); Melts.Clear(); Changed(0, 0, g.Nx - 1, g.Nz - 1);
         }
+
+        // ---------------- a hole freezes over again (SYS-ENV-1 section 3, rule 6) ----------------
+        // At night only: skinCm after one night, as thick as before after fullNights. The thickness itself is all it needs to know, so the
+        // save's own ice number is enough to go on from. Nights come from the clock, so a jump of the clock counts too.
+        readonly HashSet<int> hurt = new HashSet<int>();                                        // the grid points thinner than they were made
+        readonly Queue<(List<int> n, float nights)> toFreeze = new Queue<(List<int>, float)>(); // one 8 m square a frame
+        OneRig oneRig; float clockT = -1f, owed; public int Hurt => hurt.Count; public int FrozenOver { get; private set; } // points that carry again
+        // ice of now cm that was full cm, after so many nights
+        public static float Regrown(IceSettings s, float now, float full, float nights)
+        {
+            float skin = Mathf.Min(s.skinCm + 0.01f, full); // a hair over: 5 cm must count as ice
+            if (now < skin) { float rate = (s.skinCm + 0.01f) * 1.002f, need = (skin - now) / rate; if (nights < need) return now + rate * nights; nights -= need; now = skin; }
+            return Mathf.Min(full, now + Mathf.Max(0f, full - s.skinCm) / Mathf.Max(0.05f, s.fullNights - 1f) * nights);
+        }
+        // how much of the night is behind at this time of the clock, 0 to 1
+        static float NightGone(DayClockSettings s, float t) => Mathf.Clamp01((t - DayClock.DayS(s)) / DayClock.NightS(s));
+        void Night()
+        {
+            if (!oneRig) oneRig = FindAnyObjectByType<OneRig>(); var c = oneRig ? oneRig.Clock : null; if (c == null) return;
+            float t = c.T; if (clockT >= 0f && t != clockT) owed += Mathf.Max(0f, NightGone(c.S, t) - NightGone(c.S, clockT) + (t < clockT ? 1f : 0f)); clockT = t;
+            if (!S.holesFreeze || hurt.Count == 0) owed = 0f;
+            float gone = NightGone(c.S, t); if (owed >= 0.1f || owed > 0f && (gone <= 0f || gone >= 1f)) { Freeze(owed); owed = 0f; } // ten steps a night, and the rest at dawn
+            if (toFreeze.Count > 0) { var (n, k) = toFreeze.Dequeue(); FreezeSquare(n, k); }
+        }
+        // so many nights pass for every hole
+        public void Freeze(float nights)
+        {
+            for (int i = Melts.Count - 1; i >= 0; i--) { var m = Melts[i]; if (m.Stage < 3 && !Burning(m)) { if (m.Pool) Destroy(m.Pool); Melts.RemoveAt(i); } } // a dead fire's pool freezes; a new fire there starts from the ice it finds
+            var sq = new Dictionary<int, List<int>>(); int per = Mathf.Max(1, Mathf.RoundToInt(8f / g.Cell));
+            foreach (int n in hurt) { int k = n / g.Nx / per * 4096 + n % g.Nx / per; if (!sq.TryGetValue(k, out var l)) sq[k] = l = new List<int>(); l.Add(n); }
+            foreach (var l in sq.Values) toFreeze.Enqueue((l, nights));
+        }
+        static bool Burning(Melt m) => Time.time - m.SeenT < 5f;
+        void FreezeSquare(List<int> pts, float nights)
+        {
+            int i0 = int.MaxValue, j0 = int.MaxValue, i1 = -1, j1 = -1;
+            foreach (int n in pts)
+            {
+                if (!hurt.Contains(n)) continue; int i = n % g.Nx, j = n / g.Nx; float less = -g.EditAt(i, j).Ice; if (less <= 1e-5f) { hurt.Remove(n); continue; }
+                var p = new Vector3(g.Origin.x + i * g.Cell, 0f, g.Origin.y + j * g.Cell); bool warm = false; foreach (var m in Melts) if (m.Stage < 3 && Burning(m) && Flat2(m.At, p) < (m.R + 0.5f) * (m.R + 0.5f)) { warm = true; break; } if (warm) continue;
+                float now = g.IceAt(i, j) * 100f, full = now + less * 100f, to = Regrown(S, now, full, nights); bool closes = now * 0.01f < GroundData.MinWalkIce && to * 0.01f >= GroundData.MinWalkIce;
+                if (closes && Kept(p)) { to = Mathf.Max(now, 4.9f); closes = false; }
+                g.ChangeIce(i, j, to >= full - 0.001f ? less : (to - now) * 0.01f); if (to >= full - 0.001f) hurt.Remove(n);
+                if (closes) FrozenOver++; if (to * 0.01f >= GroundData.MinWalkIce) { i0 = Mathf.Min(i0, i); j0 = Mathf.Min(j0, j); i1 = Mathf.Max(i1, i); j1 = Mathf.Max(j1, j); }
+            }
+            if (i1 >= 0) Changed(i0, j0, i1, j1);
+        }
+        static float Flat2(Vector3 a, Vector3 b) { float x = a.x - b.x, z = a.z - b.z; return x * x + z * z; }
+        // the water stays open round anyone who stands in it: nobody is ever shut in under the ice
+        bool Kept(Vector3 p)
+        {
+            var pl = host.Player; if (Open(pl.transform.position) && Flat2(pl.transform.position, p) < 2.5f * 2.5f) return true;
+            foreach (var b in SwarmBreaker.All) if (b && b.Now != SwarmBreaker.State.Dead && Open(b.transform.position) && Flat2(b.transform.position, p) < 9f) return true;
+            foreach (var b in Blocks) if (b.Sunk && Flat2(b.T.position, p) < 9f) return true;
+            return false;
+        }
+
+        // ---------------- the holes in the save ----------------
+        // the world's own save format (WorldSave), which already carries the ice change of a point
+        public WorldSave.Data Capture()
+        {
+            if (owed > 0f) { Freeze(owed); owed = 0f; } // the part of the night not yet given to the ice (up to a tenth) goes in first, or the load would lose it
+            while (toFreeze.Count > 0) { var (n, k) = toFreeze.Dequeue(); FreezeSquare(n, k); }
+            var d = new WorldSave.Data { Cell = g.Cell, Player = host.Player.transform.position };
+            foreach (int n in hurt) { float e = g.EditAt(n % g.Nx, n / g.Nx).Ice; if (e != 0f) d.Edits.Add(new WorldSave.Edit { Gx = n % g.Nx, Gz = n / g.Nx, Value = new CellEdit { Ice = e } }); }
+            return d;
+        }
+        public void Restore(WorldSave.Data d)
+        {
+            NewIce(); clockT = -1f; foreach (var e in d.Edits) { if (!g.InRange(e.Gx, e.Gz) || !g.HasWater(e.Gx, e.Gz)) continue; g.ChangeIce(e.Gx, e.Gz, e.Value.Ice); hurt.Add(e.Gz * g.Nx + e.Gx); }
+            Changed(0, 0, g.Nx - 1, g.Nz - 1);
+        }
+        public static string SavePath => WorldSave.PathFor("iceplay");
+        public int SaveHoles() { var d = Capture(); WorldSave.Write(SavePath, d); return d.Edits.Count; }
+        public int LoadHoles() { if (!WorldSave.TryRead(SavePath, out var d)) return -1; Restore(d); return d.Edits.Count; }
 
         // ---------------- in the water ----------------
         void Swim()
@@ -308,7 +386,7 @@ namespace GE.Survival.Loop.IcePlay
             for (int j = cj - k; j <= cj + k; j++) for (int i = ci - k; i <= ci + k; i++)
                 {
                     if (!g.InRange(i, j) || !g.HasWater(i, j)) continue; float dx = g.Origin.x + i * g.Cell - m.At.x, dz = g.Origin.y + j * g.Cell - m.At.z; if (dx * dx + dz * dz > m.R * m.R) continue;
-                    float want = Mathf.Max(0.052f, m.Cm0 * 0.01f * leftShare), t = g.IceAt(i, j); if (t < GroundData.MinWalkIce || t - want < 0.01f && !(leftShare < 0.4f && t - want > 0.004f)) continue; g.ChangeIce(i, j, want - t); n++; // it carries the fire until it is through: the warning keeps its time
+                    float want = Mathf.Max(0.052f, m.Cm0 * 0.01f * leftShare), t = g.IceAt(i, j); if (t < GroundData.MinWalkIce || t - want < 0.01f && !(leftShare < 0.4f && t - want > 0.004f)) continue; g.ChangeIce(i, j, want - t); hurt.Add(j * g.Nx + i); n++; // it carries the fire until it is through: the warning keeps its time
                 }
             if (n > 0) Look.Paint(ci - k, cj - k, ci + k, cj + k);
         }
