@@ -11,11 +11,12 @@
 
 ## How it works
 1. He looks at the bench and clicks it. F also works, as today.
-2. The pack he knows opens, not changed. The bench opens on the right, flush to the edge.
+2. The pack he knows opens (UI-PSD-1 v5, not changed). The bench opens on the right, flush to the edge.
 3. Top: what he can make. Grey = not yet, so he sees what to look for.
 4. Below it: what the chosen thing needs. Enough: only the price. Not enough: `1/4` and a white line.
 5. Last: the button. One click, and it fills in 3 s. A second click stops it, and nothing is lost.
 6. If he walks away from the bench, it closes.
+7. While the sign "make" is up, the click belongs to the bench, so he does not swing the axe. With the gun up to his eye, the click still fires. This rule is my proposal.
 
 ## Materials from near by
 - The pack, the ground within 5 m, and a box at home count together. The box is a proposal in SYS-CARRY-1.
@@ -27,9 +28,13 @@
 |---|---|---|
 | Make | The button fills | Work on the bench |
 | Done, a magazine | The spare count goes from 3 to 4. Powder and metal go down | A press clicks |
-| Done, another thing | It lands in the pack, and its place lights up for 1 s | The thing itself |
-| Done, but the pack is full | It lies on the bench | The same |
+| Done, a magazine, but he has 6 spare | It lies on the bench | The same |
+| Done, warm clothes | He wears them at once, as in the game today | Cloth |
+| Done, a sledge | It stands beside the bench, as in the game today | Wood set down |
+| Done, a pickaxe | It lands in the pack, and its place lights up for 1 s. Pack full: it lies on the bench | The thing itself |
 | Not enough | Nothing moves | The dull refused sound, already in the game |
+
+**The coat for the clothes:** the one he wears counts, and so does one in the pack. This is my proposal. In the pictures it is in the pack.
 
 ## My pick
 **The list on the right.** New players know it from Valheim, and every thing has a name.
@@ -38,12 +43,15 @@ The other way puts all of it in the pack, one row higher. It shows more of the w
 
 ## Decided, or not
 - Decided: he clicks the bench, tools are apart from building, things near by count.
-- Decided: 1 powder and 1 metal make 45 rounds. A coat and 3 cloth make warm clothes.
-- **Different from SYS-WRECK-1:** it says hold for 3 s. I drew one click that takes 3 s.
+- Decided: ammo is the first thing he makes, and the bench turns a coat into warm clothes.
+- Not decided, numbers from Systems to tune in play: 1 powder and 1 metal for 45 rounds, and 3 cloth for the clothes. In the game today the clothes cost 3 cloth and no coat.
+- **Two changes against SYS-WRECK-1:** it says hold for 3 s, and I drew one click. It lets the magazine lie on the bench, and I send it to the gun.
+- The 3 s are its number for the magazine only. I use them for all four things.
 - In the game today: the sledge costs 4 logs and 6 reeds, and the bench shows a plain text box.
-- Not decided: the pickaxe. It is a proposal from Systems, and its price is my guess.
+- Not decided: the pickaxe. It is a proposal from Systems. Its price, 4 metal and 2 sticks, is my guess.
 
 ## What is real
+- **Corrected 24 December** after the Checker's notes: where each thing lands, what is decided, and the weight in the pack.
 - The world is one real game still. I mirrored it, cut it, and blew it up 1.6 times. The bench and the body are grey test shapes. The log is in the still.
 - The bench panel is put together from Art's own metal of the pack and the state list. Art should make a proper one.
 - The night is the day still, darkened by hand.

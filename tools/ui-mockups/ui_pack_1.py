@@ -150,7 +150,7 @@ def main():
     rows = [
         ('Cons first', NO(), ['With the pack open he cannot see his own feet, and the world does not stop.', 'Most places show a picture and no name. He must point at a thing to read it.', 'With a stack picked up, a click outside throws it on the ground. A wrong click does that too.', 'Ten things here have no picture yet. I drew flat white stand-ins.']),
         ('Today in the game', full(now), ['A real screen, with nothing drawn on it. The places and clicks already work.']),
-        ('The approved look on it', full(a), ['Nothing in the panel is changed. 10 places on the bar and 30 in the pack, as decided.']),
+        ('Our look on it', full(a), ['Nothing in the panel is changed since UI-PSD-1 v5. 10 places on the bar and 30 in the pack, as decided.', 'The approved picture had 20 places, with "by hand" on the right. We have no recorded yes for "by hand" on top.']),
         ('Moving a stack', two([m0, m1], ['one click picks it up', 'the next click puts it down']), ['Its old place goes dark until he puts it down. If he closes the pack, it is still there.', 'On the same thing: the stack fills up to 50. On another thing: the two change places.', 'A thing on the bar is a key: 3 takes a stick in his hand.']),
         ('Half of it', two([h0, h1], ['right click takes half', 'left click puts it down']), ['Half a stack cannot change places with another thing: refused sound.']),
         ('What is it, and how heavy', pt.crop(box).resize((1080, 576), LS), ['New: he points at a thing, and the word "pack" turns into its name and weight.', 'It needs no new box. Here: 6 metal of 20 each are 120. So he sees why metal is the heavy one.']),
@@ -160,7 +160,7 @@ def main():
         ('What he wears', full(wn), ['A proposal, not approved. One column beside the pack: body, face, back, feet.', 'My pick: do not build it yet. Today only the coat can be worn, so three places would stay empty.', 'It comes with the second thing he can wear.']),
         ('Dark night', full(overn), ['I darkened the day still by hand.']),
     ]
-    N.sheet('1_the_pack', 'Using the pack', 'Pictures only. The world is a real game still. The approved panel is not changed.', rows, [])
+    N.sheet('1_the_pack', 'Using the pack', 'Pictures only. The world is a real game still. The panel (UI-PSD-1 v5) is not changed.', rows, [])
     MK = ['MOCK-UP, not a game screen.', 'World: a real game still. Old grey body.']
     label(a, 24, 180, MK).save(OUT + '/2_pack_1080p.png')
     label(m0, 24, 180, MK + ['Moving a stack of 50 sticks.']).save(OUT + '/3_moving_1080p.png')

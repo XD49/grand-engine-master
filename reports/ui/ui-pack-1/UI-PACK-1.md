@@ -2,7 +2,9 @@
 
 ![Using the pack](1_the_pack.png)
 
-**The order said 10 slots. I drew 10 on the bar and 30 in the pack.** The director decided 40 places on 23 December, and that panel is approved. I changed nothing in it.
+**The order said 10 slots. I drew 10 on the bar and 30 in the pack.** The director decided 40 places on 23 December. The panel is the one from UI-PSD-1 v5, and I changed nothing in it.
+
+**One thing has no recorded yes:** the approved picture had 20 places, with "by hand" on the right. With 30 places I put "by hand" on top. The Checker found no decision for that.
 
 ## Cons first
 - With the pack open he cannot see his own feet, and the world does not stop.

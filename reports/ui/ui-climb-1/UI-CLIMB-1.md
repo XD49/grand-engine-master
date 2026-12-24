@@ -3,9 +3,10 @@
 ![Climbing with bare hands](1_climbing.png)
 
 ## Cons first
-- The glass is 14 px wide. A player who looks up for the next hold can miss it. The shaking arms must say it first.
+- The glass is 14 px wide. A player who looks up for the next hold can miss it. The shaking arms should say it first. But the shake is turned down to 0.22 of full, and nobody has tested if a player notices it.
 - With no marker, a new player may never learn that pale broken rock is a way up.
 - Snow lies pale on other rock too. After a blizzard the difference gets smaller. I did not draw that.
+- From 150 m the way is still faint. The Checker measured 5.6 grey steps against the rock. I show it from 13 and 26 m only.
 - At night without a fire at the foot he will not see the way.
 - Nothing tells him before the climb if his stamina is enough.
 - His life drops at once, so he does not see how much he lost.
@@ -20,10 +21,11 @@ The order says "stamina line, pick 1A". On 23 December he replaced it with **the
 | Under 50 | The level falls | His arms shake |
 | Under 30 | The level is red | Arms and knees shake hard, breath and heart |
 | Under 14 | Red | A boot slips |
-| Empty | The glass is gone at once | He falls |
+| Empty | The empty glass stays, also while he falls | He falls |
+| Holding still on a face of 42 to 60 degrees | It fills 1.5 a second, with no wait. Over 500: nothing | He rests on the wall |
 | On a rest | After 2 s it fills, 5 a second. Full: it goes after 1 s | He stands |
 | On a rest, pack over 500 | It stays still. The load sign is up | Slow |
-| He lands | Life drops. A 4 m fall costs 30 | The view dips, a thud, a grunt |
+| He lands | Life drops. A 4 m fall costs 30 on hard ground, 15 in loose snow over 30 cm. The empty glass stays until it is full again |  The view dips, a thud, a grunt |
 | With climbing gear | The same glass. It falls half as fast (proposal) | He wears the gear |
 
 I add no words, no flash and no red screen edge.
@@ -35,10 +37,13 @@ I add no words, no flash and no red screen edge.
 - Middle way: no marker, and the first hand way he meets stands right on his path.
 
 ## For the coder
+- **Corrected 24 December.** My first version hid the glass when it was empty. He decided that it shows on the ground too. So the glass is up whenever it is not full.
+- Until the level is over 30 he is out of breath. The white mark at 30 is my proposal from UI-SIGNS-1.
 - Red starts under 30, on the thin line of the glass. My older pictures turned red under 25. The game's own warning starts at 30.
 - The glass goes when it is full, not when he stands. So he can see it fill on a rest.
 
 ## What is real
+- Only way A of the cliff is drawn. Way B has another shape. The cliff's lines are not decided.
 - The rock is Art's cliff kit v08, rendered by me in Blender from the game's camera distance. It is not the game.
 - The climber is cut out of a real game still of 23 December and put on the rock. The rest and foot pictures show a plain test body.
 - The picture of him letting go is the last moment on the wall. I have no good still of the fall.
