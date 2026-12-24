@@ -1,5 +1,27 @@
 # AXE-1: the axe's blow lands at the same angle on a fast and a slow frame
 
+**Superseded by the Mixamo redo** (the director's order, 25 Dec; Coder 5 does it). Nothing more is done on this swing. What the redo needs to know is in the next part.
+
+## For Coder 5: what the swing does now, and what must stay
+
+**The clock and the damage are not in the animation.**
+- The clock is in `Dig2/Dig2Rig.cs` (`SwingUpdate`). An axe swing is 0.93 s wind-up, 0.12 s strike and 0.45 s back: 1.5 s in all (0.62 / 0.08 / 0.30 times 1.5, `WoodAxe.swingTimeMul`). A tired body makes it slower.
+- The hit is the first frame at or past wind-up + strike, 1.05 s into the swing. There `Strike()` calls `WoodAxe.Hit` once. That call is the damage. It runs whatever the arms show.
+- The first swing of a press is quicker: `LoopCraft.QuickAxe` pushes the clock so the hit lands 0.58 s after the press (`axePressToHitS`). Later swings of a held button run the full 1.05 s. So a clip has to follow the clock's position, not play at a fixed speed.
+- Where `Loop/GunPlay/LoopGun.cs` is in the scene and the axe is in the hand, that file sets the swing's length instead (`AxeTime`, `axeSwingS`) and gets the hit first (`AxeHit`): enemies in the arc take it, else the wood. Read the length from the clock, never from a number.
+- A slow frame passes the hit moment late: 1 to 29 ms in the plain runs. A clip read straight from the clock shows that late pose in the hit frame.
+
+**What `Loop/LoopSwing.cs` does.** It runs after the animator and turns the chest, the spine and both upper arms by script; there is no clip in it.
+- It reads the clock by reflection (`swingT`, `swingTool`, `Timing`) and never writes it.
+- It picks the kind of cut once, when the swing starts: sideways at a standing tree, overhead at lying wood.
+- Sideways: wound 90 degrees back, -25 at the hit, on to -55, then back to 0. Overhead: 150 degrees at the top, 70 at the hit, then back to 0.
+- In the hit frame it shows the hit pose itself, however late the frame is. Then it follows through from there and makes up the lost time on the way back.
+
+**Who else reads it.** `Loop/LoopGrip.cs` holds the axe in the hands by `SwingT`, `SwingUp`, `SwingStrike`, `SwingBack` and `SideSwing`; if those go, the axe stops following the arms. The Loop gate reads `Contacts` (its line "SWING axe on a thin dead tree" wants -25 within 3 degrees sideways, 70 within 3 overhead), so that line will need new numbers with the clips. `LoopFixPlay.cs` and `LoopGripProbe.cs` read the clock values too. The same file also draws the fist, which is not part of the axe.
+
+**Old fault to look out for:** in the fourth blow his body stands up straight in the frame of the hit. It was there before this work; the cause is not known.
+
+
 Coder 2, 24 Dec 2026. To the Checker and the Lead together. Commit 5fb45019b on survival/watch-beam-1, one file: `Loop/LoopSwing.cs`. The check and its -28 limit are unchanged. All runs line by line: `axe_lines.txt`.
 
 ## Weak points first
@@ -7,11 +29,11 @@ Coder 2, 24 Dec 2026. To the Checker and the Lead together. Commit 5fb45019b on 
 1. **My first version of this fix was wrong and failed 10 of 10.** Commit 423851b45, never pushed. It counted the same blow again on every frame of the follow-through (22 to 60 contacts, where there are 3). The gate caught it.
 2. **One launch never reached the game.** Plain run 5: the editor hung while starting and my 30-minute limit closed it. It is neither a pass nor a fail. Run 6 is its replacement. Why it hung: not known.
 3. **The check can no longer fail because of a late frame.** The fix puts the pose at -25 in the contact frame, so the angle there is -25 by construction. The check still catches a missing blow, a blow counted twice, or a wrong hit pose.
-4. **After a late frame the arm jumped 27 to 30 degrees in the next frame.** Filmed and seen on stills (below). Mended by the second step, 6adb2b769: now 15 degrees at most. The price is on the way back, where the arm now makes up the lost time: steps up to 16 degrees there, against 11 before.
+4. **After a late frame the arm jumped 27 to 30 degrees in the next frame.** Filmed and seen on stills (below). Mended by the second step, 6adb2b769: now 15 degrees at most. The price is on the way back, where the arm now makes up the lost time: steps up to 16 degrees there, against 11 before. The 16 holds for the frames that were run (24 to 59 ms on the way back). The Checker works out up to 21 degrees for a hit 84 ms late followed by 50 ms frames, about 30 with 80 ms frames, and 12 or less with 17 to 30 ms frames.
 5. **One case is not handled:** a frame longer than the rest of the swing would skip the blow's contact. The longest contact frame here was 114 ms. Old code has the same gap.
 6. **The slow frames were forced** by a sleep of 15, 35 or 55 ms on top of the frame's own time, just before the hit.
-7. **Only the sideways cut into a standing tree is run by this check.** The overhead cut into lying wood uses the same lines but was not run.
-8. **The full gates are not all green**, but no line is red that was not red before the axe work (table at the end). In the Loop gate the editor did not have the focus: the held mouse was not counted, the gate held the strike itself. So holding the mouse to chop is not proven by this run.
+7. **Only the sideways cut into a standing tree is run by this check.** The overhead cut into lying wood runs the new code too, with the sideways cut's share of the way back (`After` uses `sideFollowShare`), and was not run. The run was dropped with the redo.
+8. **The full gates are not all green**, but no line is red that was not red before the axe work (table at the end). Corrected 25 Dec: I had written that holding the mouse to chop was not proven. It was the fist's held mouse that was not counted, because the editor had no focus. The axe's own line: "real mouse held: 4 contacts, tree 15 cm falling True; unfocused 215 of 215 frames". That mouse is the test's virtual one. A run in focus was planned and dropped with the redo.
 
 ## The cause
 
@@ -69,9 +91,11 @@ After the hit the follow-through starts from the hit pose, whatever the clock sa
 
 Moving clips, not in git, on this laptop: `axe_new_forced_side_slow4x.gif`, `axe_old_forced_side_slow4x.gif` (before any fix), `axe_new_plain_game.gif` (the game's camera, real speed). They hold four frames before each hit to six after, not whole swings. Nobody but me has looked at them.
 
+The lines behind both tables, hit to the end of the swing: end of `axe_lines.txt`.
+
 ## The full gates on 6adb2b769
 
-Compared line by line with the last full run before the axe work (ea8d7330b). Nothing new is red.
+Compared line by line with the last full run before the axe work (ea8d7330b). Nothing new is red. The red lines of both runs: end of `gates.txt`.
 
 | Gate | Before | Now | Red lines now |
 |---|---|---|---|

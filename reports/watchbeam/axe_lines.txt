@@ -567,3 +567,30 @@ AXEW blow 16: pose -25.0, 83.9 ms after the hit moment, contact frame 96.5 ms (u
 AXEW blow 17: pose -25.0, 53.1 ms after the hit moment, contact frame 75.4 ms (unscaled 75.4), t 563.933; frames before, ms(pose): 21.3(84.9deg) 26.1(86.6deg) 22.1(87.8deg) 22.4(88.8deg) 22.2(89.5deg) 27.3(89.9deg) 20.3(89.7deg) 18.5(85.4deg) 18.3(75.7deg) 20.
 AXEW blow 18: pose -25.0, 34.5 ms after the hit moment, contact frame 62.1 ms (unscaled 62.1), t 565.436; frames before, ms(pose): 25.9(84.2deg) 44.4(87.1deg) 22.4(88.2deg) 19.8(89.0deg) 25.4(89.7deg) 18.1(89.9deg) 18.2(89.9deg) 18.5(85.9deg) 20.2(75.4deg) 28.
 LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.79m side -25/90deg 0.80m side -25/90deg 0.81m
+
+== The arm after each hit: pose in degrees (the frame's ms), hit to the end of the swing; steps in degrees between them. From the filmed runs
+-- before any fix 2c3a48e94, hit forced late
+blow 1: -32(76) -50(67) -55(50) -51(40) -44(36) -31(50) -22(29) -13(35) -6(33) -2(25) 0(35) | steps 18 5 4 7 13 8 9 7 4 2 | biggest out 18, back 13
+blow 2: -36(85) -52(65) -55(44) -51(33) -44(36) -36(32) -28(31) -18(35) -10(32) -4(30) -0(38) | steps 17 2 4 7 8 9 10 8 6 4 | biggest out 17, back 10
+blow 3: -54(157) -53(48) -48(36) -42(26) -34(29) -23(40) -16(27) -9(29) -2(41) -0(26) | steps 1 6 6 8 11 7 7 7 2 | biggest out 0, back 11
+blow 4: -31(55) -42(41) -49(28) -54(33) -51(60) -46(28) -40(27) -31(32) | steps 11 7 6 3 5 6 9 | biggest out 11, back 9
+-- first step 5fb45019b, hit forced late
+blow 1: -25(48) -52(81) -55(36) -52(32) -48(28) -40(33) -31(34) -22(32) -14(32) -3(56) -0(29) | steps 27 3 2 5 7 9 9 8 11 2 | biggest out 27, back 11
+blow 2: -25(86) -54(57) -53(49) -48(35) -40(36) -32(29) -24(29) -14(36) -6(33) -2(29) | steps 29 1 6 8 8 8 10 7 4 | biggest out 29, back 10
+blow 3: -25(99) -55(94) -51(36) -43(40) -36(28) -28(26) -18(37) -11(29) -4(33) -0(43) | steps 30 4 8 7 7 10 7 7 4 | biggest out 30, back 10
+blow 4: -25(78) -55(91) -54(33) -43(66) -34(31) -24(36) -16(30) -9(29) | steps 30 1 11 8 10 8 7 | biggest out 30, back 11
+-- first step 5fb45019b, nothing forced
+blow 1: -25(38) -38(36) -46(28) -55(49) -54(31) -50(28) -41(45) -33(29) -26(27) -16(36) -9(28) -4(29) -0(34) | steps 13 8 9 1 4 10 8 7 10 7 5 3 | biggest out 13, back 10
+blow 2: -25(37) -33(37) -41(29) -49(32) -55(48) -53(32) -47(34) -40(32) -34(24) -26(28) -17(32) -11(24) -6(24) -1(32) | steps 8 8 8 6 2 6 7 6 8 9 6 5 5 | biggest out 8, back 9
+blow 3: -25(37) -38(40) -49(38) -54(27) -55(25) -53(26) -46(46) -38(31) -31(27) -20(36) -13(28) -7(28) -2(35) 0(27) | steps 13 10 5 1 2 8 8 7 10 7 6 5 2 | biggest out 13, back 10
+blow 4: -25(40) -38(36) -51(52) -55(36) -52(44) -44(37) -36(32) -26(39) | steps 12 14 4 4 7 8 11 | biggest out 14, back 11
+-- second step 6adb2b769, hit forced late
+blow 1: -25(74) -40(96) -49(35) -55(52) -51(29) -43(31) -33(27) -24(25) -11(38) 0(59) | steps 15 9 6 4 8 10 9 13 11 | biggest out 15, back 13
+blow 2: -25(94) -34(56) -46(43) -53(32) -55(26) -52(45) -42(33) -25(40) -13(31) -3(32) | steps 9 12 7 2 3 10 16 12 9 | biggest out 12, back 16
+blow 3: -25(81) -40(144) -51(43) -55(37) -50(32) -34(38) -20(27) -8(28) -1(27) | steps 15 11 4 6 16 14 12 7 | biggest out 15, back 16
+blow 4: -25(68) -40(90) -52(48) -55(32) -52(32) -47(24) -39(27) -29(31) | steps 15 12 3 3 5 8 10 | biggest out 15, back 10
+-- second step 6adb2b769, nothing forced
+blow 1: -25(30) -29(36) -42(50) -50(30) -54(26) -52(56) -46(30) -36(38) -28(29) -18(31) -6(48) -1(31) | steps 4 13 8 4 2 6 10 9 10 12 5 | biggest out 13, back 12
+blow 2: -25(29) -30(43) -43(45) -51(32) -55(32) -53(42) -46(38) -33(49) -22(42) -13(32) -6(32) -2(27) 0(27) | steps 6 12 8 4 2 7 12 12 8 7 4 2 | biggest out 12, back 12
+blow 3: -25(27) -31(47) -38(25) -45(24) -52(32) -55(30) -53(28) -47(37) -39(34) -31(28) -21(35) -13(30) -7(23) -3(26) 0(36) | steps 6 7 7 7 3 2 6 8 8 10 8 5 5 3 | biggest out 7, back 10
+blow 4: -25(43) -28(29) -34(28) -44(35) -50(26) -54(24) -55(26) -51(38) | steps 3 6 10 6 4 1 4 | biggest out 10, back 4
