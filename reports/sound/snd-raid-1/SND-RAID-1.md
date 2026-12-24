@@ -12,7 +12,7 @@ Ten new clips and one demo, in `ArtSource/Sound/snd_raid_1/`. The code was read 
 4. **The beat has a short rising motor whine in it.** It lasts under 2 s and dies away. It holds no note for long, but it is not free of pitch.
 5. **The raid leaving is feet only.** The leg loops the game already plays also thin out as the machines walk off. The new clip may turn out to be unnecessary.
 6. **There is one version of the ice, the prying, the taking and the leaving.** Each happens about once in a raid.
-7. **The drips are the same 46 real drops, set out again by me.** The slow loop is 9 s and the fast loop is 8 s. A 180 s thaw will repeat them about 20 times.
+7. **The drips are the same 46 real drops, set out again by me.** The slow loop is 9 s and the fast loop is 8 s. The first raid thaws in 120 s, so he hears about 15 repeats. The normal setting is 180 s, about 20.
 
 ## Faults found in the game today
 
@@ -40,8 +40,8 @@ Ten new clips and one demo, in `ArtSource/Sound/snd_raid_1/`. The code was read 
 |---|---|---|
 | `thaw_drip_slow_loop` | thaw under a quarter done | drops on a metal gutter |
 | `thaw_drip_fast_loop` | the rest of the thaw | the same drops, and a dripping icicle |
-| `core_beat_early_01`, `_02` | each beat, first half | engine turning twice, motor rising and giving up |
-| `core_beat_late_01`, `_02` | each beat, second half | faster and higher, three and four turns |
+| `core_beat_early_01`, `_02` | each beat in the first half of the thaw, and while the core is carried or lies on the snow | engine turning twice, motor rising and giving up |
+| `core_beat_late_01`, `_02` | each beat in the second half of the thaw | faster and higher, three and four turns |
 | `core_ice_off_01` | the ice falls off the core | a big piece of ice dropped, ice cubes sliding |
 | `core_pry_01` | the 1.2 s hold on F | creaking steel lamp neck, grinding ice |
 | `core_take_01` | the core in his hands | steel bar pulled free, motor running down |
@@ -49,13 +49,25 @@ Ten new clips and one demo, in `ArtSource/Sound/snd_raid_1/`. The code was read 
 
 ## Wiring, for the coder who holds the sleeper
 
-All in `SwarmSleeper.cs` unless named. Line numbers are from `survival/one-1`.
+All in `SwarmSleeper.cs` unless named. Line numbers are from `survival/one-1`. On `survival/env-1` they move:
+
+| What | `one-1` | `env-1` |
+|---|---|---|
+| Beat | 266, 267 | 276, 277 |
+| Wave cue | 285, in `Cue` | 308, in `CueAt` |
+| Taking | 346 | 336 |
+| Old escape | 359 | 349 |
+| Blast | 405 | 397 |
+| Ice off | 422 | 415 |
+
 
 1. **Thaw.** Two `Sfx.Loop` sources at the core, volume 0.6. Slow under 25% thaw, fast after it, 1 s fade between them. When the fire goes out, fade both to nothing over 2 s. That silence tells him the thaw has stopped.
 2. **Beat (lines 266 and 267).** One call replaces the knock and the whine: `core_beat_early` under 50% thaw, `core_beat_late` from 50%. Volume 0.8, pitch 1. Keep the far branch in 2D.
+   - **Carried, or dropped on the snow:** the same two lines play there too, and the thaw is full by then. Use `core_beat_early` at volume 0.6, chosen by `Taken || Dropped` before the thaw is looked at. The core is out of the heat and tires, so it goes back to the slow beat. This is my choice, and the demo does not hold it.
+   - Under the Watcher raid a carried or dropped core does not beat, so nothing plays.
 3. **Ice off (lines 405 and 422).** `core_ice_off`, volume 1, pitch 1, once. Take out both `ice_crack_big` calls.
 4. **Prying and taking (line 346).** `core_pry` when the hold begins. `core_take` when the core comes free, volume 0.9, in place of the crack and the knock. `Sfx` cannot stop a one-shot, so a hold let go early still plays to its end, at most 1.3 s.
-5. **Wave cue (line 285).** Play it on the line from him to the wave, never more than 20 m from him. `CrashWatchPatrol.cs` line 229 already does exactly this. `RaidClock` uses the same `CueAt`, so one change covers both.
+5. **Wave cue (line 285).** Play it on the line from him to the wave, never more than 20 m from him. `CrashWatchPatrol.cs` line 229 already does exactly this. On `survival/env-1` the cue is `CueAt` and `RaidClock` uses it too, so there one change covers both. `survival/one-1` has only `Cue`.
 6. **Leaving.** `raid_leave` once, when the group turns to walk off, placed the same way, at most 15 m from him. If the core was freed, wait until `watch_free` and its silence are over.
 7. **Old escape (line 359).** Take out the slowed siren. Play `raid_leave` or nothing.
 
@@ -76,7 +88,7 @@ Loudness and distance follow the game's own numbers. The core is 4 m away, with 
 | 1:30 | Leaving, **old**: the slowed siren |
 | 1:52 | Leaving, **new**: feet thinning out and going away |
 
-The demo squeezes the thaw from 180 s to 18 s. The beats at the end are 3.5 s apart, as in the game.
+The demo squeezes the thaw from 120 s to 18 s. The beats at the end are 3.5 s apart, as in the game.
 
 ## Measured
 
