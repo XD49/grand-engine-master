@@ -1,3 +1,16 @@
+# Check: SND-PULSE-2, the last three lines and the quieter siren
+
+**PASS WITH NOTES.** The three missing lines are on the page: the master volume, the siren on the pulse's distance curve, and `pulse_3_big` first after a fire is lit again.
+
+Checked at `610aab307` (main): both pages only; no sound file changed.
+
+1. **Weak point 4 is out of date.** It says that on a small speaker the blow is "about as loud as the siren". That was true at 0.34. At 0.23 the siren is 3.4 dB quieter, so the blow is about 1 to 3 dB louder than it.
+2. **For the Lead:** the siren at 0.23 is the director's choice as Sound reports it. I find it on Sound's page only, not in the park notes up to add 201. It is in `DECISIONS.md` with that source.
+
+**Holds up:** 0.23 is a third less than 0.34. The sums on the page were made at 0.34, and the page says so.
+
+## Older check
+
 # Check: SND-PULSE-2, the corrected Coder part
 
 **PASS WITH NOTES.** All eight notes are answered on the page. Three small lines are still missing for the Coder.
