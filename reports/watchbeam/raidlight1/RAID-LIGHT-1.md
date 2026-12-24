@@ -31,9 +31,9 @@ The office's taught bot (office/corehome-1 @ 2266063e8) lights the sleeper, figh
 
 **What these trips do not show: what the light adds.** They did not start equal. When he took the core in the run-home pair, 8 machines were alive with the light on and 21 with it off. The light had pulled for 0 s until then, so that difference is not the light's. One trip each cannot separate the two.
 
-The early take is the one that answers the director's question (can he just run?). The run-home pair is the plainest case: he takes the core as soon as the ice is off and runs. **He does not shoot on the way, which a player would.**
+The early take is the one that answers the director's question (can he just run?). The run-home pair is the plainest case: he takes the core as soon as the ice is off and does not stop for machines. **He does not run from the first step:** he first walks to a point 4.5 m in front of the block, so only 3 m are gone after 5 s of the 23 s. **He does not shoot on the way, which a player would.**
 
-| core taken | BEFORE clearing, runs home | | BEFORE clearing, stands and shoots | | AFTER clearing | |
+| core taken | BEFORE clearing, goes home without stopping | | BEFORE clearing, stands and shoots | | AFTER clearing | |
 |---|---|---|---|---|---|---|
 | the light rule | **on** | **off** | on | off | on | off |
 | **the raid at the sleeper**: s | 126 | 127 | 127 | 130 | 128 | 127 |
@@ -41,13 +41,15 @@ The early take is the one that answers the director's question (can he just run?
 | within 25 m / reached him / bites | 0 / 0 / 0 | 34 / 4 / 2 | 12 / 1 / 1 | 6 / 1 / 0 | 1 / 1 / 1 | 13 / 0 / 0 |
 | **after the thaw, before the core**: s | 6 | 6 | 6 | 6 | 49 | 64 |
 | within 25 m / reached him / bites | 0 / 0 / 0 | 8 / 0 / 0 | 7 / 0 / 0 | 0 / 0 / 0 | 41 / 0 / 0 | 40 / 7 / 0 |
-| **the walk home**: does he get home | **no, dead after 23 s, 34 m** | **no, dead after 23 s, 25 m** | no, dead after 37 s, 11 m | no, dead after 35 s, 11 m | yes, 257 s | yes, 260 s |
+| **the walk home**: does he get home | **no, dead after 23 s, 34 m** | **no, dead after 23 s, 25 m** | no, dead after 37 s, 11 m | no, dead after 35 s, 11 m | yes, 258 s | yes, 260 s |
 | within 25 m | 26 | 28 | 46 | 39 | 0 | 0 |
 | reached him | 5 + the breaker | 11 | 2 + the breaker | 8 + the breaker | 0 | 0 |
 | bites | 8 | 8 | 0 | 1 | 0 | 0 |
-| health / warmth at the end | 0 / 91 | 0 / 91 | 0 / 85 | 0 / 86 | 69 / 0 | 51 / 0 |
+| health / warmth at the end | 0 / 91 | 0 / 91 | 0 / 85 | 0 / 86 | 68 / 0 | 51 / 0 |
 
 - **Do the light and the machines stay with him?** Run-home, light on: the light is on him 11 s and off him 12 s of the 23 s. The machines are within 25 m from the 5th second to the end. Light off: on him 10 s, off him 12 s; machines within 25 m the whole time. He dies too early to say what happens over a longer run.
+- **What killed him.** Run-home pair: the small machines, 8 bites at 14 points each. Stand-and-shoot pair: nearly all of it the charger (the wall breaker), 45 points a hit; only 0 and 1 bites there.
+- **The two trips that got home also waited** 49 and 64 s before the take, until waves 8 and 9 had come and were dead. In the four early trips those waves were still to come. So "clearing first decides it" rests on one seed, and on the wait as well as the clearing.
 - **After clearing, the walk home is empty.** No machine is alive, so the light has nothing to pull. The cold is what is left: he comes home at warmth 0 both times.
 - **The raid clock still says "on" (wave 9) with nobody alive**, the whole way home. There is no sign that a raid is over. The office found the same.
 - **Snow under him:** 0.20 m loose on the way out and on the way back over the same ground, at all 13 points measured in the run-home pair (7 and 6). That is only the first 34 m. In both trips that got home he is slowed to 0.7 m/s from about 57 to 17 m before the crash; the office tester has the trace of that snow jump.
