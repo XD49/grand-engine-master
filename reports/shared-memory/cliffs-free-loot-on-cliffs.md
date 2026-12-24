@@ -19,3 +19,5 @@ metadata:
 
 Same day, on the mast card (approved, all seven yes): "the cloths is too blocky. Can we use texture alpha for edge tear?" -> yes, ART-SIGN-3 does exactly this (card art-sign-3).
 Same day, on the sleeper road card (approved, walls yes, day/dusk yes, chase out yes): "Player shouldnt plan a siege at night anyway. Doing that should be very hard."
+
+Same hour, on the cliff LOOK card art-cliff-1 (revise): "It is still too rigid. It looks too much like a straight plain. Can you research how real cliff should look like? The idea of having small ledge to climb is a great idea. I like it. However the way it present is still too rigid". -> small ledges to climb = LIKED; flat straight wall = rejected; research real cliffs first (ART-CLIFF-REAL-1).
