@@ -37,9 +37,27 @@ namespace GE.Survival.Loop.Grid
         BoxCollider colPole; readonly BoxCollider[] colArms = new BoxCollider[4];
         float leanDeg, leanGoal; float hitSndT = -9f;
 
+        // WALLS-CW-1: on real land a ground piece has feet: its pole and arms go on down to the firm ground (FootM under its bottom), so
+        // no gap shows on a slope or when the snow under it goes. LegM = how far its bottom stands over the snow now
+        public float FootM { get; private set; } public float LegM { get; private set; }
+        readonly Transform[] feet = new Transform[5]; readonly BoxCollider[] colFeet = new BoxCollider[5]; Material footMat; bool[] nbNow = new bool[4];
+        public void Feet(float down, float leg) { FootM = down; LegM = leg; if (stump) stump.transform.localPosition = new Vector3(0f, 0.12f - LegM, 0f); ShapeFeet(); }
+        void ShapeFeet()
+        {
+            if (FootM <= 0.001f) return; bool live = Stage < 3;
+            for (int i = 0; i < 5; i++)
+            {
+                bool on = Stair ? i == 4 : i == 4 ? HasPole : nbNow[i];
+                if (on && !feet[i]) { feet[i] = Part(transform, PrimitiveType.Cube, Vector3.zero, Vector3.one, footMat).transform; feet[i].name = i == 4 ? "foot pole" : "foot arm " + i; var g = new GameObject("col " + feet[i].name); g.transform.SetParent(transform, false); colFeet[i] = g.AddComponent<BoxCollider>(); }
+                if (!feet[i]) continue;
+                var d = i < 4 ? new Vector3(D4[i].x, 0f, D4[i].y) * 0.25f : Vector3.zero;
+                var size = Stair ? new Vector3(0.96f, FootM, 0.96f) : i == 4 ? new Vector3(Pole, FootM, Pole) : D4[i].x != 0 ? new Vector3(0.5f, FootM, Arm) : new Vector3(Arm, FootM, 0.5f);
+                feet[i].gameObject.SetActive(on && live); feet[i].localPosition = colFeet[i].center = d + Vector3.down * (FootM * 0.5f); feet[i].localScale = colFeet[i].size = size; colFeet[i].enabled = live && on;
+            }
+        }
         public bool Blocking => Stage < 3;
         public bool Solid { get { if (colPole && colPole.enabled) return true; foreach (var c in colArms) if (c && c.enabled) return true; return false; } }
-        public IEnumerable<BoxCollider> Colliders { get { if (colPole) yield return colPole; foreach (var c in colArms) if (c) yield return c; foreach (var c in colSteps) if (c) yield return c; if (colRamp) yield return colRamp; } }
+        public IEnumerable<BoxCollider> Colliders { get { if (colPole) yield return colPole; foreach (var c in colArms) if (c) yield return c; foreach (var c in colSteps) if (c) yield return c; if (colRamp) yield return colRamp; foreach (var c in colFeet) if (c) yield return c; } }
         public Bounds Bounds
         {
             get
@@ -52,7 +70,7 @@ namespace GE.Survival.Loop.Grid
             }
         }
         Bounds lastLive; bool hasLive;
-        public Bounds StumpBounds => new Bounds(transform.position + Vector3.up * 0.15f, new Vector3(0.45f, 0.3f, 0.45f));
+        public Bounds StumpBounds => new Bounds(transform.position + Vector3.up * (0.15f - LegM), new Vector3(0.45f, 0.3f, 0.45f));
         public Vector3 Mid => transform.position + Vector3.up * 0.5f;
         public Vector3 Top => transform.position + Vector3.up * (Stair || HasPole || Tall ? PoleH : ArmH);
 
@@ -60,7 +78,7 @@ namespace GE.Survival.Loop.Grid
         {
             var go = new GameObject("wood wall piece (GRID-2)"); go.transform.SetParent(parent, true);
             go.transform.SetPositionAndRotation(basePos, Quaternion.Euler(0f, yaw, 0f));
-            var w = go.AddComponent<GridWall>(); w.onStage = onStage; w.Hp = w.MaxHp;
+            var w = go.AddComponent<GridWall>(); w.onStage = onStage; w.Hp = w.MaxHp; w.footMat = wood;
             w.body = new GameObject("body").transform; w.body.SetParent(go.transform, false);
             w.pole = Part(w.body, PrimitiveType.Cube, Vector3.zero, Vector3.one, post ? post : wood).transform; w.pole.name = "pole";
             for (int i = 0; i < 4; i++) { w.arms[i] = Part(w.body, PrimitiveType.Cube, Vector3.zero, Vector3.one, wood).transform; w.arms[i].name = "arm " + i; }
@@ -105,6 +123,7 @@ namespace GE.Survival.Loop.Grid
             bool live = Stage < 3;
             colPole.enabled = live && HasPole; colPole.center = pole.localPosition; colPole.size = pole.localScale;
             for (int i = 0; i < 4; i++) { colArms[i].enabled = live && nb[i]; if (nb[i]) { colArms[i].center = arms[i].localPosition; colArms[i].size = arms[i].localScale; } }
+            for (int i = 0; i < 4; i++) nbNow[i] = nb[i]; ShapeFeet();
         }
         // STAIR-1: make this piece a stair (no pole, no arms, no joining): steps of stepM, the high end on side face
         public void BeStair(int face, float stepM, Material wood, Material tread)
@@ -178,7 +197,7 @@ namespace GE.Survival.Loop.Grid
             rt.localRotation = Quaternion.LookRotation(d) * Quaternion.Euler(-Mathf.Atan2(up, Mathf.Max(0.01f, run)) * Mathf.Rad2Deg, 0f, 0f);
             var mid = d * (-0.5f + run * 0.5f) + Vector3.up * (rise + up * 0.5f);
             rt.localPosition = mid - (rt.localRotation * Vector3.up) * (thick * 0.5f);
-            colRamp.center = Vector3.zero; colRamp.size = new Vector3(0.96f, thick, Mathf.Sqrt(run * run + up * up));
+            colRamp.center = Vector3.zero; colRamp.size = new Vector3(0.96f, thick, Mathf.Sqrt(run * run + up * up)); ShapeFeet();
         }
         static GameObject Part(Transform parent, PrimitiveType t, Vector3 local, Vector3 scale, Material m)
         {
@@ -205,7 +224,7 @@ namespace GE.Survival.Loop.Grid
             if (s >= 3)
             {
                 // it falls apart: a stump, nothing to stop a body or the wind
-                body.gameObject.SetActive(false); stump.SetActive(Level == 0); // a piece up a stack leaves no stump in the air (SWARM-3b cascade)
+                body.gameObject.SetActive(false); ShapeFeet(); stump.SetActive(Level == 0); // a piece up a stack leaves no stump in the air (SWARM-3b cascade)
                 foreach (var c in Colliders) c.enabled = false;
                 BreakCells.Changed();
                 Sfx.Play("wood_crack", Mid, 0.9f, 0.85f); Sfx.Play("log_drop_snow", Mid, 0.7f);

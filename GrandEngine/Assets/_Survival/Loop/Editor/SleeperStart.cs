@@ -20,6 +20,7 @@ namespace GE.Survival.Loop.EditorTools
         {
             ("the one player (new body, crouch, climbs)", "GE.Survival.Loop.WorldPlayer", "PlayOn"),
             ("the crash site and the Watcher", "GE.Survival.CrashWatch.CrashWatchRig", "PlayOn"),
+            ("the build grid (walls, floors, stairs)", "GE.Survival.Loop.Grid.GridWorld", "PlayOn"),
             ("the Watcher's light on him", "GE.Survival.WatchBeam.WatchBeamRig", "ForceOn"),
             ("the Watcher's gaze (found, locked, lost)", "GE.Survival.WatchGaze.GazeRig", "ForceOn"),
         };
