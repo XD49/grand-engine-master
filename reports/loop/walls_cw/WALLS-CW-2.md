@@ -6,8 +6,8 @@ Branch `coder4/walls-cw-1`. All gates ran on a local test merge with `survival/s
 
 1. **The raid with the crash patrol on is not tested.** The patrol is off in every attack below. This waits for Coder 3's fix.
 2. **Above the box he gets little shelter.** With the wind blowing up the slope, a wall helps him for 1 m. On 20 degrees there is nothing from 2 m on.
-3. **He cannot walk across a box that has steps.** With W only he stopped 0.9 m short on 10 degrees (steps of 0.40 m) and 1.9 m short on 20 degrees (0.44 m). Jumping was not tried.
-4. **On 20 degrees the uphill box is worse than the downhill one.** It is not level: one step of 1.41 m, and he gets no farther than the first floor.
+3. **He cannot walk across a box that has steps.** With W only he stopped 0.9 m short on 10 degrees (steps of 0.40 m) and 1.9 m short on 20 degrees (0.44 m). Only the walk uphill was measured, not the walk back down. Jumping was not tried.
+4. **On 20 degrees the uphill box is worse than the downhill one.** It is not level: one step of 1.41 m, and he gets no farther than the first floor. That step leaves an open gap inside: nothing closes the 1.41 m between the lower and the upper floor (`s3_20deg_up_slope_box_downhill.png`). Machines or wind coming in there is not tested.
 5. **I changed one check after it failed.** It asked for 0.05 more shelter out to 3 m below the box. The bare slope already stops 78 to 96 % there, so it could not be met. The checks now are: walls never make it worse in any wind, feet add something below the box, and a quarter more 1 m behind the wall in the other two winds.
    For the wind below the box the feet check now passes on any gain over 0.005, so read the wind table there, not "passed".
 6. **Walls are not saved.** There is no saving code for walls, floors, stairs or the grid. A loaded game has none of them.
@@ -29,7 +29,7 @@ Branch `coder4/walls-cw-1`. All gates ran on a local test merge with `survival/s
 
 **On 20 degrees it is not level.** It is about 1.5 m from highest to lowest, with one step of 1.41 m. There neither box gives him a floor he can cross. The sleeper's own ground is 6 to 11 degrees on seeds 1 to 3.
 
-Its feet help shelter a fire below the box. For his body they add nothing from 1 to 3 m.
+What its feet add to the shelter below the box changes from run to run. Mostly they help a fire and not his body. But on seed 1 at 10 degrees his body once had 0.84 without them and 0.96 with them, 2 m off. On seed 3 at 20 degrees a fire once got nothing from them at 1, 2 or 3 m.
 
 Its con is the look from below: 0.76 m of foot on fresh snow, and about 1.1 m once the snow round it is trodden or dug away in the attack.
 
