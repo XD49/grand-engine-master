@@ -1,6 +1,6 @@
 # LD-CRASH-PLACE-1: where the crash stands on seeds 1 to 40
 
-**The sleeper places here are replaced by [LD-SLEEPER-LIST-3](../ld-sleeper-list-3/README.md) (17 seeds change). The crash places stay.**
+**The sleeper places here are replaced by [LD-SLEEPER-LIST-4](../ld-sleeper-list-4/README.md). The crash places stay.**
 
 **Counted on the land the game has today. Not the 8 km land.** Counted, not run in the game.
 

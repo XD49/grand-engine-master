@@ -264,3 +264,11 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Rules now: dry way at most 50 m longer (8 m from open water, ice 7.2 cm or more); place 1's straight line clear of open water; the game takes easy places first, so an easy place must not stand behind a place 1 that is not easy. Seed 1 never moves.
 - LD-PLAY-MAP-3: the Checker's five notes are worked in (dry_far.py holds the far and beat check).
 - Open with the Lead: a game picture at the bank of seed 1, scene (16, 20) looking north; 12 far places to leave out.
+
+
+## 24 Dec 2026: LD-SLEEPER-LIST-4 done, resting
+
+- List: reports/level/ld-sleeper-list-4/crash_and_sleepers_game_40_v4.txt. Not in the game; the Lead says when.
+- New rule for place 1: at most 35 degrees along the straight line, 39 under it (game: hands from 42, refused over 50, packed snow slides from 39).
+- Ice: the crash world carries him on 5 cm or more whatever he weighs; the weight rule (IceField.cs) runs only in the ice test scene.
+- Open with the Lead: a least angle between the sleepers (seeds 15 and 35 are under 10 degrees); seed 1 after WATER-LOOK-1.

@@ -1,5 +1,7 @@
 # LD-SLEEPER-LIST-3: the near sleeper list, and nobody's first walk ends in open water
 
+**Replaced by [LD-SLEEPER-LIST-4](../ld-sleeper-list-4/README.md): 15 seeds change. Two things here are corrected there: the ice on the right-hand way of seed 1 is thin only at the shore, and the direction and distance between places.**
+
 **Land: the one the game's crash world runs on 24 December 2026 (5 km), with the new crash places of LD-CRASH-PLACE-1. Not the 8 km land.** Except on seed 1, these crash places are not in the game yet. The list must go in together with them.
 
 **The list for the game:** [crash_and_sleepers_game_40_v3.txt](crash_and_sleepers_game_40_v3.txt). It replaces `ld-crash-place-1/crash_and_sleepers_game_40.txt`. The columns are the same. Heights and open water stand in lines that begin with `#`, and the game skips those.

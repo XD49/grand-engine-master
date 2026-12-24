@@ -1,6 +1,6 @@
 # LD-SLEEPER-FAR-1: sleeper places farther out than 540 m
 
-**12 of these far places must be left out, because new near places stand close to them: see the end of [LD-SLEEPER-LIST-3](../ld-sleeper-list-3/README.md).**
+**15 of these far places must be left out, because new near places stand close to them: see the end of [LD-SLEEPER-LIST-4](../ld-sleeper-list-4/README.md).**
 
 **Counted on the land the game has today, seeds 1 to 40. Not the 8 km land.** Counted, not played.
 
