@@ -170,3 +170,9 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-ABOVE-1 version 2 (cc37b1a1c) passed with notes. LD-ABOVE-2 is in the Lead's queue, not sent yet.
 - Open for the director: closed cliff line or open slope (my pick closed), lamp on a mast (yes), build the test stretch first (yes).
 - Queue empty. Nothing was checked in the game.
+
+## 2026-12-24 LD-MARK-3 and LD-ABOVE-2
+- LD-MARK-3 (c6abddf1f, wording ca60dd8ae) passed with notes. The Lead ruled: no hill cutting, the mast stands on a slope (ART-MAST-5), storm not nearer than 1.5 km. LD-MARK-4 must recount, and its list replaces "Good worlds".
+- LD-ABOVE-2 (reports/level/ld-above-2): wreck places and finds on the 15 worlds of the OLD list. After LD-MARK-4 run above2.py again on the new places (30 s a world), then above2_draw.py.
+- The land gives no cover from the Watcher up there. My pick: none on the first trip, build it for the later one.
+- Order: LD-CLIFF-TEST-3, LD-MARK-4. The Lead sends them.

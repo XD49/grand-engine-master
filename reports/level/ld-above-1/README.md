@@ -1,5 +1,7 @@
 # LD-ABOVE-1: the way above the cliff, from the first way up to the Watcher
 
+**Replaced by [LD-ABOVE-2](../ld-above-2/README.md), 24 Dec 2026:** new crash places, 15 worlds, a nearer wreck. The places and times below are old.
+
 Level Designer, 24 Dec 2026, **version 2**. A proposal, for the director through the Lead. **Calculated on the generator's land and with the game's own cold. Not walked in the game. Nothing is built.**
 
 **My answer:**

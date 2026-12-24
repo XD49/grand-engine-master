@@ -33,8 +33,8 @@
     },
     {
       "dept": "level",
-      "doing": "LD-MARK-2 (5df39cfa9, crash places on seeds 1-12) and LD-CLIFF-TEST-2 (be5558a7c, test stretch with 15 degree turns) done. Both with the Checker. LD-ABOVE-1 passed. Queue empty",
-      "waiting": "Director: closed cliff line or open foot; a slow blinking lamp on a mast for the first way up (LD-MARK-1); the first trip by the marked way straight to the wreck (LD-ABOVE-1)",
+      "doing": "LD-ABOVE-2 done and with the Checker (15 worlds: small wreck 8-14 min from the crash, at most two small finds on the way). LD-MARK-3 passed with notes. Next: LD-CLIFF-TEST-3, then LD-MARK-4 (recount without cutting the hill)",
+      "waiting": "Director: closed cliff line or open foot; a slow blinking lamp on a mast for the first way up; the first trip by the marked way straight to the wreck",
       "blocked": ""
     },
     {
