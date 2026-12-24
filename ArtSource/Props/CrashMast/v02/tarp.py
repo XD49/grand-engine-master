@@ -1,0 +1,4 @@
+# the tarpaulin's picture: 128 pixels for 2 m, from the crash kit's own fabric photo (Fabric061, already in the repo), dark, stained, frost in the folds. python tarp.py
+import os, numpy as np; from PIL import Image, ImageFilter; H = os.path.dirname(os.path.abspath(__file__)); f = Image.open(H+"/../../CrashField/v02_stage1/photo_src/Fabric061_1K-JPG_Color.jpg").convert("L"); w = np.asarray(f.resize((128, 128), Image.LANCZOS)).astype(float); w = (w-w.mean())/max(w.std(), 1)
+r = np.random.default_rng(4); n = lambda k: np.asarray(Image.fromarray((np.tile(r.random((k, k)), (3, 3))*255).astype(np.uint8)).resize((384, 384), Image.BICUBIC)).astype(float)[128:256, 128:256]/255
+st, fr = n(5), n(9)*.6+n(23)*.4; g = 40+4*w+22*(st-.5); a = np.stack([g*1.04, g, g*.95], 2); m = np.clip((fr-.62)/.1, 0, 1)[..., None]*.45; a = a*(1-m)+np.array([150, 154, 160])*m; Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(H+"/tex/Tarp_Dark_128.png")

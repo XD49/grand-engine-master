@@ -11,7 +11,7 @@
 
 1. **From the crash it is small.** At 300 m it is 22 to 24 pixels tall on a 1080 screen. A player who looks along the cliff's top can find it. It will not call him.
 2. **At 400 m it is close to the limit.** It is 17 to 18 pixels tall there, and paler.
-3. **On seed 3 it does not help.** The Level Designer found that no hand way faces the crash there.
+3. **My stills have only sky behind the mast. The real land can stand behind it.** On seed 2 the land behind covers the sky for the lowest 8.5 m at 346 m, and it would take about 18 m to stand clear at 405 m (LD-FAR-1). The Level Designer now marks another way on seed 3, where 6 m of the 10 m show (LD-MARK-1).
 4. **At night the mast itself cannot be seen at all, not even from 50 m.** Only the lamp shows.
 5. **The night picture needs a glow that fog does not swallow.** Normal light is gone after about 55 m. The Coder already has such a glow for the old far light. I copied its shape and guessed its size and strength.
 6. **The mast's own steel cuts a little out of the glow.** Look B at 300 m, look A at 50 m. The Coder should draw the glow a little nearer the camera.
@@ -55,7 +55,8 @@ The Level Designer takes about 7 grey steps as the least he can make out on a bi
 ## Not verified
 
 - Nothing was tried in the game. The game's edge smoothing may treat a thin shape differently from Blender.
-- No far version is made. I would make one after the pick.
-- Nothing was measured on seeds 1 and 2. This is one test wall.
+- Nothing was measured on real seeds. This is one test wall.
+- The far version and three ways to make it show better by day are in ART-MAST-2.
+- The script that counted the pixels for this page is not in the folder. `CrashMast/v02/count_mast.py` does it again: for look B it gives the same heights, 24 and 18 pixels, and 16 grey steps where this page says 15.
 
 Files: `ArtSource/Props/CrashMast/v01/` (`fbx/Crash_Mast_A.fbx`, `Crash_Mast_B.fbx`; scripts `mast.py`, `render_mast.py`, `sheet_mast.py`). Full size stills are beside this page.
