@@ -32,7 +32,7 @@ Picture: `SYS-COAL-2_sheet.png`. Sums: `sums.py`, `wind.py`, each with its `_out
 - **Why 100 minutes:** three days and nights are 90 minutes. The game burns fuel faster in wind, and no wall stops all of it. In the hull a crate of 100 lasts 89. Fed by day there, it goes out by day, or so near dawn that he is safe.
 - **In other huts it can still go out in the dark.** Walls that stop 59% of the wind make it 83 to 85 minutes. If he fed it in the first four minutes of the day, it goes out 5 to 7 minutes into the third night, and he dies if he does nothing. In a tighter hut that happens after a feeding at dusk. In a bad hut that stops only 25%, a crate lasts 72 to 76 minutes, and a feeding 5 to 14 minutes after dawn kills.
 - **Wood has the same problem.** Two feedings, the first at dusk, last 11.9 minutes in the hull, 10.6 behind walls that stop 59%, and 9.4 at 42%. The night is 10. So "once in the night" holds only behind good walls.
-- **So the fire tells him.** When he looks at it, one line says "Lasts the night" or "Goes out tonight". The game counts it from the coal that is left and the wind that gets in. He adds coal at dusk, or he does not, but he knows.
+- **So the fire tells him.** When he looks at it, one line says "Lasts the night" or "Will not last the night". The game counts it from the coal that is left and the wind that gets in. He adds coal at dusk, or he does not, but he knows.
 - **No special rule.** Each lump burns the full time and gives its share of the heat, like any piece of wood. Fewer lumps give a weaker fire, not a shorter one.
 - **Coal needs a burning wood fire to catch.** That is all it needs from wood.
 
@@ -90,7 +90,7 @@ So the feeding does not leave the game. It moves out to where he goes next.
 
 - A lump as a piece of fuel with its own burning time and heat. Not a change to the wood settings: forest fires use those.
 - The far-away fire must use the same time (`WoodFireAway.cs`).
-- The line on the fire: "Lasts the night" or "Goes out tonight". It must also be right for wood. In the last 10 minutes the flames sink as well.
+- The line on the fire: "Lasts the night" or "Will not last the night". It must also be right for wood. In the last 10 minutes the flames sink as well.
 
 ## Not checked
 

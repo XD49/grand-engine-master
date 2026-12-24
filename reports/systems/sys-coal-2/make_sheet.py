@@ -29,7 +29,7 @@ for n,marks,c in (("Wood",[20,27,50,57,80,87],WOODC),("Coal",[18],WARM)):
     y+=100
 for q in range(3): T(x0+(q*30+6)*k,y,f"Day {q+1}",25,DIM); T(x0+(q*30+21.5)*k,y,"Night",25,DIM)
 y+=48; y=P(40,y,"That is for a hut as tight as the crashed hull. Walls with gaps burn it faster. Then it can go out in the third night.",27,1000,DIM)+30
-H1("So the fire tells him"); R(30,y,540,y+84,TILE); flame(74,y+70,54); T(116,y+22,"Lasts the night",32,GRN,True); R(556,y,1050,y+84,TILE); flame(600,y+70,30); T(642,y+22,"Goes out tonight",32,RED,True); y+=98; y=P(40,y,"One line when he looks at it. The game counts the coal left and the wind that gets in.",27,1000,DIM)+30
+H1("So the fire tells him"); R(30,y,540,y+84,TILE); flame(74,y+70,54); T(116,y+22,"Lasts the night",32,GRN,True); R(556,y,1050,y+84,TILE); flame(600,y+70,30); T(642,y+22,"Will not last the night",32,RED,True); y+=98; y=P(40,y,"One line when he looks at it. The game counts the coal left and the wind that gets in.",27,1000,DIM)+30
 H1("What the extra heat gives"); T(560,y,"Wood",26,DIM); T(810,y,"Coal",26,DIM); y+=40
 for a,b,c,cb,cc in (("Closed hut","Warm","Warm",GRN,GRN),("Bad walls","Warmth 24","Stays full",WARM,GRN),("No walls","Dead, 7.6 min","Loses 28 health",RED,WARM),("Highest safe camp","150 m","225 m",INK,INK)):
     R(30,y,1050,y+58,TILE,8); T(52,y+11,a,28,INK,True); T(560,y+11,b,28,cb,True); T(810,y+11,c,28,cc,True); y+=66
