@@ -56,7 +56,7 @@ def build(name, s, tris=640):
     for e in edge:
         q = [v.co for v in e.verts]
         if all(abs(p.x+4) < eps for p in q) or all(abs(p.x-4) < eps for p in q): continue
-        (top if (q[0].z+q[1].z)/2 > 4 else bot).append(e)
+        (top if (q[0].z+q[1].z)/2 > 2 else bot).append(e)
     def ext(E, f):
         N = {}
         for e in E:

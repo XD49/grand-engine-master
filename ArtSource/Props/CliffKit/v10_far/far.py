@@ -1,10 +1,10 @@
 # ART-CLIFF-5: a far twin of every rock and cap of the game kit, plus one merged 48 m block. blender -b --factory-startup -P far.py
 # Same zero point, same outline, same side ends as the near piece, front only (no backs). All far rock shares one picture, 1024 x 512, baked from the near pieces' own pictures.
 # How: the front of a piece is one height picture y(x, z). Points are added where the simple shape is most wrong until the triangle count is reached.
-import sys, os; HF = os.path.dirname(os.path.abspath(__file__)); K0 = HF+"/.."; sys.path[:0] = [K0+"/"+f for f in ("v02", "v03_hand", "v04_ledge", "v05_way", "v06_top", "v07_read", "v09_rest")]
+import sys, os; HF = os.path.dirname(os.path.abspath(__file__)); K0 = HF+"/.."; sys.path[:0] = [K0+"/"+f for f in ("v02", "v03_hand", "v04_ledge", "v05_way", "v06_top", "v07_read", "v09_rest", "v13_notch")]
 import bpy, bmesh, math, numpy as np; from mathutils import Vector as V, geometry as GE; from mathutils.bvhtree import BVHTree
-import cliff2 as C, face as F, ledge as LG, top as TP; S0 = dict(C.KIT); import way9 as W; from cliff2 import rdp, wave, SET
-bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(); bpy.context.preferences.filepaths.save_version = 0; os.makedirs(HF+"/fbx", exist_ok=True)
+import cliff2 as C, face as F, ledge as LG, top as TP; S0 = dict(C.KIT); import way13 as W; from cliff2 import rdp, wave, SET
+bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(); bpy.context.preferences.filepaths.save_version = 0; FBX = os.environ.get("OUTF", HF+"/fbx"); os.makedirs(FBX, exist_ok=True)
 with bpy.data.libraries.load(K0+"/v08_game/CliffGame_v08.blend") as (s, d): names = [n for n in s.objects if not n.startswith("COL_")]; d.objects = names[:]
 NEAR = dict(zip(names, d.objects)); ALL = {**S0, **LG.KIT, **TP.KIT, **W.KIT}; N1 = int(os.environ.get("TRIS", 46)); NB = int(os.environ.get("BLOCK", 520))
 def spec(n):
@@ -120,10 +120,11 @@ if __name__ == "__main__":
     for q in kt: x, y, z = (float(A[q, -1]) for A in (X, Y, Z)); top, low = rimline(TB, f0, min(max(x, -23.98), 23.98), z); vs += [V((x, y-.15, min(low, z-.05))), V((x, y-.05, max(top, z+.10))), V((x, y+5.6, 23.67))]; uv += [white]*3
     for a in range(len(kt)-1):
         for j in range(2): p = i+a*3+j; fs += [(p, p+3, p+4), (p, p+4, p+1)]
-    o = mesh("Cliff_Block48_Far", vs, fs, uv); print("BLOCK tris", len(fs), "worst error %.2f m" % err); png = HF+"/CliffFarBlock_1024x512.png"
+    o = mesh("Cliff_Block48_Far", vs, fs, uv); print("BLOCK tris", len(fs), "worst error %.2f m" % err); png = HF+"/not_used/CliffFarBlock_1024x512.png"
     if not quick:
         xs, tz = X[:, 0], Z[:, -1]; a = bake(TB, lambda x, y, z: V((x, y, z)), -24-48*2/1020, 24+48*2/1020, lambda x: float(wave(((x+24) % 8)-4)), lambda x: float(np.interp(x, xs, tz)), BZ0-(BZ1-BZ0)*2/500, BZ1+(BZ1-BZ0)*10/500, 1024, 512, 2); a[505:] = SNOW; save(a, png)
     o.data.materials.append(material("CliffFarBlock", png))
     for o in OUT:
-        bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.export_scene.fbx(filepath=f"{HF}/fbx/{o.name}.fbx", use_selection=True, object_types={"MESH"}, axis_forward="-Z", axis_up="Y", bake_space_transform=True, apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
+        if "Block" in o.name: continue                                          # dropped by the Lead on 24 Dec, it stays in the blend and in not_used/
+        bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.export_scene.fbx(filepath=f"{FBX}/{o.name}.fbx", use_selection=True, object_types={"MESH"}, axis_forward="-Z", axis_up="Y", bake_space_transform=True, apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
     bpy.ops.wm.save_as_mainfile(filepath=HF+"/CliffFar_v10.blend")

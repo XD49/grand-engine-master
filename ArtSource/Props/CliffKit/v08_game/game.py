@@ -1,21 +1,21 @@
 # ART-CLIFF-4: the cliff kit ready for the game. blender -b --factory-startup -P game.py
-# Reads the finished pieces (v02, v04, v06, v09), writes one FBX for each into fbx/ with its solid shape as COL_<name>, plus new snow pieces: a cap for every top piece and a skirt for each end.
+# Reads the finished pieces (v02, v04, v06, v13; the cones from v09), writes one FBX for each into fbx/ with its solid shape as COL_<name>, plus new snow pieces: a cap for every top piece and a skirt for each end.
 # Snow pieces carry no texture: uv 0 = (1, 1) and uv 1 x = bend, for the game's own snow shader (GE/Survival/GroundVertexLit), the same as the crash drifts of ART-BANK-1.
-import sys, os; H8 = os.path.dirname(os.path.abspath(__file__)); K0 = H8+"/.."; sys.path[:0] = [K0+"/v02", K0+"/v03_hand", K0+"/v04_ledge", K0+"/v05_way", K0+"/v06_top", K0+"/v07_read", K0+"/v09_rest"]
+import sys, os; H8 = os.path.dirname(os.path.abspath(__file__)); K0 = H8+"/.."; sys.path[:0] = [K0+"/v02", K0+"/v03_hand", K0+"/v04_ledge", K0+"/v05_way", K0+"/v06_top", K0+"/v07_read", K0+"/v09_rest", K0+"/v13_notch"]
 import bpy, bmesh, math, numpy as np; from mathutils import Vector as V
-import cliff2 as C, face as F, ledge as LG, top as TP; S0 = dict(C.KIT); import way9 as W; sys.path.insert(0, K0+"/../../Levels/CrashSite/v03_drifts"); from keep_snow import mark; sm = F.sm; FBX = os.environ.get("OUTF", H8+"/fbx"); os.makedirs(FBX, exist_ok=True)
+import cliff2 as C, face as F, ledge as LG, top as TP; S0 = dict(C.KIT); import way13 as W; sys.path.insert(0, K0+"/../../Levels/CrashSite/v03_drifts"); from keep_snow import mark; sm = F.sm; FBX = os.environ.get("OUTF", H8+"/fbx"); os.makedirs(FBX, exist_ok=True)
 bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(); bpy.context.preferences.filepaths.save_version = 0
 RET = ("Shelf_",)                                                         # replaced pieces stay in their old folders
-SRC = [("v02/CliffSteep_v02.blend",), ("v04_ledge/CliffLedge_v04.blend",), ("v06_top/CliffTop_v06.blend",), ("v09_rest/CliffRest_v09.blend",)]; ROCK = []
+SRC = [("v02/CliffSteep_v02.blend",), ("v04_ledge/CliffLedge_v04.blend",), ("v06_top/CliffTop_v06.blend",), ("v13_notch/CliffNotch_v13.blend",), ("v09_rest/CliffRest_v09.blend",)]; ROCK = []
 for (f,) in SRC:
-    with bpy.data.libraries.load(os.environ.get("WAY") if "v09" in f and "WAY" in os.environ else K0+"/"+f) as (s, d): d.objects = [n for n in s.objects if not any(q in n for q in RET)]
+    with bpy.data.libraries.load(os.environ.get("WAY") if "v13" in f and "WAY" in os.environ else K0+"/"+f) as (s, d): d.objects = [n for n in s.objects if not any(q in n for q in RET) and ("v09" not in f or "Cone" in n)]          # of v09 only the cones are still used
     for o in d.objects: bpy.context.scene.collection.objects.link(o); ROCK.append(o)
 def noise(x, y): return .5*np.sin(1.3*x+.8*y+1)+.3*np.sin(2.7*x-1.9*y+2)+.2*np.sin(4.3*x+3.1*y)
 #        t = metres back from the rock's edge, u = height over the snow's own level there, b = bend
 ROLL = [(.22, -.22, .25), (-.10, -.34, .25), (-.30, -.02, .25), (-.20, .26, -.35), (.25, .40, -.1), (1.1, .34, 0), (2.2, .22, 0), (3.3, .14, 0), (4.4, .08, 0), (5.6, -.45, 0)]
 def cap(name, s, k, bend=None, hand=False, deep=1.):
     x, y, z = C.grid(s); ex, ey, ez = x[:, -1], y[:, -1], z[:, -1]; brk = LG.TOPS[s["top"]] if "top" in s else [tuple(q) for q in F.WAVE]; xs = [q[0] for q in brk]
-    for _ in range(3): xs = sorted(xs+[(p+q)/2 for p, q in zip(xs, xs[1:]) if q-p > .75 or q-p > .3 and abs(np.interp(q, ex, ez)-np.interp(p, ex, ez)) > .7])
+    for _ in range(3): xs = sorted(xs+[(p+q)/2 for p, q in zip(xs, xs[1:]) if q-p > .75 or q-p > (.14 if hand else .3) and abs(np.interp(q, ex, ez)-np.interp(p, ex, ez)) > .7])
     xs = np.array(xs); fy, fz = np.interp(xs, ex, ey), np.interp(xs, ex, ez); w = sm(0, 1.1, 4-np.abs(xs)); vs, bd = [], []; calm = np.array([np.interp(q+np.linspace(-.9, .9, 13), ex, ez).mean() for q in xs])
     notch = sm(-.4, -1.3, fz-8)*w if hand else 0*xs; ln = noise(xs*.8, k*3.7); lobes = .42*ln*w; thick = np.clip(1+.75*noise(xs*.6+9, k*2.1)*w, .35, 1.7); hill = 8.12+(np.minimum(np.array([np.interp(q, ex, ez) for q in xs])-8, 0) if hand else 0*xs)*sm(-.3, -1.2, fz-8)
     for i, q in enumerate(xs):

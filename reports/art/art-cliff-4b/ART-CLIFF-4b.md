@@ -11,7 +11,7 @@ Page: `ART-CLIFF-4b_sheet.png`. Files: `ArtSource/Props/CliffKit/v08_game/`, the
 
 ## Cons first
 
-1. **From far, both ways are now about half as visible.** This is the price of the calmer paint.
+1. **From far, both ways are much harder to see.** About half is left at 150 m and about a quarter at 75 m. This is the price of the calmer paint.
 
    | Lighter than the wall beside it, in steps of 255 | Before | Now |
    |---|---|---|
@@ -19,6 +19,10 @@ Page: `ART-CLIFF-4b_sheet.png`. Files: `ArtSource/Props/CliffKit/v08_game/`, the
    | Way B, 150 m, day fog | 6.2 | 3.2 |
    | Way A, 75 m, day fog | 7.4 | 2.1 |
    | Way B, 75 m, day fog | 7.1 | 1.7 |
+
+   How I measured: the mean grey of a strip 5.2 m wide down the way, minus the mean of two strips of wall 12 m wide, starting 8 to 10 m from its middle, ledges included.
+   The Checker compared the way with the wall right beside it and finds less at 150 m: 5.9 to 1.7 for way A, 5.7 to 1.7 for way B. That is less than a third left. Trust that number more, because the eye also compares neighbours.
+   All of this is with my old, too thin fog. See ART-CLIFF-5.
 
    At 75 m the white treads still show one by one. At 150 m I would not count on the paint at all. ART-CLIFF-1e tries shape instead.
 2. **Way B looks a little less like slanting ramps.** It now has three level rests and five slanting steps.

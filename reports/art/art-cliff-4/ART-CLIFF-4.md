@@ -3,7 +3,9 @@
 Page: `ART-CLIFF-4_sheet.png`. For the board: `cliff_A_day_70deg.png`, `cliff_B_day_70deg.png`, `cliff_night_70deg.png`.
 **Take everything from one folder: `ArtSource/Props/CliffKit/v08_game/`.** `fbx/` holds 44 pieces and `tex/` holds 7 pictures. I wrote nothing into Unity.
 
-**Changed by ART-CLIFF-4b on 24 Dec:** way B has a third level rest, and both hand ways have calmer paint. Take the new `Cliff_Hand_` files and the new `CliffRest_` pictures. The old `CliffRead_` pictures are gone. See `reports/art/art-cliff-4b/`.
+**Changed by ART-CLIFF-1f on 24 Dec:** the notch is twice as deep and both ways end at about 20 m. Take all six new `Cliff_Hand_` files, the two `Cliff_Snow_Cap_Hand_` files, and the `CliffNotch_` pictures. The `CliffRest_A` and `B` pictures are gone. `CliffRest_Cones` stays. See `reports/art/art-cliff-1f/`.
+
+**Changed by ART-CLIFF-4b on 24 Dec:** way B has a third level rest, and both hand ways have calmer paint. The old `CliffRead_` pictures are gone. See `reports/art/art-cliff-4b/`.
 
 ## Cons and gaps first
 
@@ -20,7 +22,7 @@ Page: `ART-CLIFF-4_sheet.png`. For the board: `cliff_A_day_70deg.png`, `cliff_B_
 - **12 snow caps** for the top edge, one shape for each kind of top piece.
 - **2 snow drifts** for the ends, left and right.
 - **A solid shape in every file.** Each FBX has the drawn mesh and a second mesh named `COL_` plus the piece's name.
-- Rock solids have a quarter fewer triangles than the drawn rock. The surface moves 7 cm at most.
+- Rock solids have a quarter fewer triangles than the drawn rock. The surface moves 7 cm at most on most pieces. At one or two points it is more: 19 cm on Hand_A2, 14 on In_Row1, 12 on Ledge_4b, 10 on Ledge_2, 8 on Hand_A1. The climb tests pass.
 
 ## Placing rules
 
@@ -44,18 +46,18 @@ Page: `ART-CLIFF-4_sheet.png`. For the board: `cliff_A_day_70deg.png`, `cliff_B_
 7. Any wall, top or ledge may stand beside any other in its row.
 8. **Two plain pieces on each side of a hand way in row 1.** Otherwise he steps from the cone onto a ledge.
 9. Never put two hand ways side by side. Nobody has tested that.
-10. Keep one letter together: A1, A2, A3 straight above each other. The same for B. The Checker found that mixing worked on the older way B. The new one is not tested mixed.
+10. **Never mix the letters:** A1, A2, A3 straight above each other, and the same for B. The Checker tested all eight mixes of ART-CLIFF-4b. At 3.2 m of reach all work. At 2.9 m only AAA, AAB, ABB and BBB reach the top; the others stop at 5.5 or 14.4 m.
 11. Nothing stands on a row 3 piece.
-12. Use Ledge_4b only where the ground meets its foot. From about 0.9 m of snow he can get onto it. Where snow gets deep, use Ledge_6.
+12. Use Ledge_4b only where the ground meets its foot. From about 0.8 m of snow he can get onto it (at 3.2 m of reach). Where snow gets deep, use Ledge_6.
 
 **Hand way**
 
 13. Cone_A goes at the same place as A1, and Cone_B at the same place as B1.
 14. Leave 10 m of room in front, on ground of 20 degrees or less. The 20 is the Level Designer's guess.
 15. Cone_A is 14.6 m wide and 3.0 m high. Cone_B is 11.2 m wide and 2.7 m high.
-16. The ground behind the notch dips 2 m. The dip runs back about 8 m, then the ground rises again.
-17. Way A's dip is 2.2 m wide at the bottom and 5 m at the top. Its middle is 0.5 m left of the piece's middle, seen from the front.
-18. Way B's dip is 2.5 m wide at the bottom and 4.5 m at the top. Its middle is 0.8 m to the right.
+16. The ground behind the notch dips about 4 m. It keeps that depth for about 5 m behind the edge and may be back at full height about 19 m behind the edge.
+17. The dip is about 4.8 m wide at the bottom and 7 m at the top, for both ways. Its middle is 0.2 m left of the piece's middle, seen from the front.
+18. Nothing dark may stand behind the notch where he sees it through the gap from below: no rock, tree or wreck.
 19. The ground is back at full height where the piece ends.
 
 **Ground**
@@ -113,7 +115,8 @@ Page: `ART-CLIFF-4_sheet.png`. For the board: `cliff_A_day_70deg.png`, `cliff_B_
 | Solids closed and the right way out | all, except the two cones, which are open underneath |
 
 - "Any bare-hand way" was tested without snow lying at the foot, without drifts and without his jump.
-- **I did not test if a drift helps him up an end piece.** The drifts are up to about 2.6 m high. The ends must be hidden in the hill anyway.
+- **A drift does not help him up an end piece.** The Checker tested row 1 on flat ground, both ends: the highest he gets is 1.8 m, on the drift. On the banks of rows 2 and 3 it is not tested.
+- The Checker also found: Ledge_4 and Ledge_2 may stand right beside a hand way in rows 2 and 3, and the snow caps open no way up on any wall, corner or end.
 - The game's own ledge finder has not been tried on these shapes.
 
 Rebuild: `game.py`, then `check8.py`, `dens8.py`, `render8.py`, `sheet8.py`.

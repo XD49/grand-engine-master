@@ -10,11 +10,11 @@ for o in D.values():
     elif m not in seen: seen.add(m); fog(m, m.node_tree.nodes["Principled BSDF"])
 ss = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((np.asarray(x, float)-a)/(b-a), 0, 1))
 def noise(x, y): return .5*np.sin(.11*x+.07*y+1)+.35*np.sin(.23*x-.17*y+2)+.18*np.sin(.47*x+.39*y)+.08*np.sin(1.1*x-.8*y+3)
-HALF = 32.; DIP = (-8.5, 2.2, 5.0)
+HALF = 32.; DIP = (-8.2, 4.8, 6.4); DEEP = 4.1      # the big notch of ART-CLIFF-1f
 def ground(x, y):
     """level strip at the foot, a bank of about 40 degrees past each end, the hill behind at the height of the top, dipped behind the notch"""
     n = noise(x, y); bank = np.clip((np.abs(x)-HALF+5.+.7*n)*1., 0, 25); bank = np.where(bank < 2, bank**2/4, bank-1); bank = np.where(bank > 22, 22+2.3*(1-np.exp(-(bank-22)/2.3)), bank); foot = .12+.12*n
-    w = DIP[1]/2+(DIP[2]-DIP[1])/2; dip = 2.05*ss(w+.4, DIP[1]/2, np.abs(x-DIP[0]))*ss(20, 12, y); top = 24+.25*n*ss(8, 14, y)+.07*np.maximum(y-10, 0)-dip
+    w = DIP[1]/2+(DIP[2]-DIP[1])/2; dip = DEEP*ss(w+.4, DIP[1]/2, np.abs(x-DIP[0]))*ss(24, 10, y); top = 24+.25*n*ss(8, 14, y)+.07*np.maximum(y-10, 0)-dip
     front = np.maximum(foot, bank*ss(-34, -6, y)); return np.where(y > cut(x), top, front), top
 def cut(x): return np.where(np.abs(x) > HALF+20, 99, 6.9+1.2*ss(2, 0, np.abs(x-DIP[0])-1.5))
 def hill():
@@ -39,7 +39,7 @@ R = lambda x, y: (setattr(sc.render, "resolution_x", x), setattr(sc.render, "res
 if __name__ == "__main__":
     R(1600, 900)
     for k in "AB":
-        DIP = (-8.5, 2.2, 5.0) if k == "A" else (-7.2, 2.5, 4.5); scene(k); b = body(-5, -5, .3); b.location.z = float(ground(np.array(-5.), np.array(-5.))[0]); light("day")
+        scene(k); b = body(-5, -5, .3); b.location.z = float(ground(np.array(-5.), np.array(-5.))[0]); light("day")
         look((-4, -52, 4.5), (3, 3, 12), 70); shoot(f"{OUT}/{k}_day.png")
         if k == "A":
             look((-14, -150, 3), (0, 0, 12), 70); shoot(OUT+"/far150.png"); look((20, -10, 5), (36, 3, 10), 70); shoot(OUT+"/end_R.png"); look((-20, -12, 5), (-36, 3, 10), 70); shoot(OUT+"/end_L.png"); look((8, -6, 29), (-6, 5, 23.5), 70); shoot(OUT+"/top.png")
