@@ -1,0 +1,92 @@
+DAY, wind 1.2 m/s (the only day wind in the game today). warmth empty / dead, minutes
+     0 m  feels bare   -6.0    coat      5.3/8.9   made     no limit   suit     no limit
+    10 m  feels bare   -6.6    coat      4.5/7.4   made    26.7/44.5   suit     no limit
+    20 m  feels bare   -7.2    coat      3.8/6.4   made    13.4/22.3   suit     no limit
+    30 m  feels bare   -7.8    coat      3.3/5.6   made     8.9/14.9   suit     no limit
+    35 m  feels bare  -10.7    coat      2.1/3.5   made      3.4/5.7   suit     9.6/16.0
+    40 m  feels bare  -11.1    coat      2.0/3.3   made      3.2/5.3   suit     7.8/13.0
+    50 m  feels bare  -11.8    coat      1.8/3.0   made      2.8/4.6   suit      5.7/9.5
+    75 m  feels bare  -13.7    coat      1.5/2.5   made      2.1/3.5   suit      3.4/5.6
+   100 m  feels bare  -15.7    coat      1.3/2.1   made      1.7/2.8   suit      2.4/4.0
+   125 m  feels bare  -17.6    coat      1.1/1.8   made      1.4/2.3   suit      1.9/3.1
+   150 m  feels bare  -19.5    coat      1.0/1.6   made      1.2/2.0   suit      1.5/2.5
+   200 m  feels bare  -23.4    coat      0.8/1.3   made      0.9/1.5   suit      1.1/1.9
+   250 m  feels bare  -27.3    coat      0.7/1.1   made      0.8/1.3   suit      0.9/1.5
+   300 m  feels bare  -31.3    coat      0.6/1.0   made      0.7/1.1   suit      0.7/1.2
+   400 m  feels bare  -38.4    coat      0.5/0.8   made      0.5/0.8   suit      0.6/0.9
+DAY, wind 2.0
+     0 m  feels bare   -9.5    coat      2.5/4.1   made      4.6/7.7   suit    34.5/57.5
+    10 m  feels bare  -10.3    coat      2.2/3.7   made      3.8/6.3   suit    12.7/21.2
+    20 m  feels bare  -11.1    coat      2.0/3.3   made      3.2/5.3   suit     7.8/13.0
+    30 m  feels bare  -11.9    coat      1.8/3.0   made      2.7/4.6   suit      5.6/9.3
+    35 m  feels bare  -12.3    coat      1.7/2.9   made      2.6/4.3   suit      4.9/8.2
+    40 m  feels bare  -12.7    coat      1.7/2.8   made      2.4/4.0   suit      4.4/7.3
+    50 m  feels bare  -13.5    coat      1.5/2.6   made      2.1/3.6   suit      3.6/6.0
+    75 m  feels bare  -15.5    coat      1.3/2.2   made      1.7/2.8   suit      2.5/4.1
+   100 m  feels bare  -17.5    coat      1.1/1.9   made      1.4/2.3   suit      1.9/3.2
+   125 m  feels bare  -19.5    coat      1.0/1.6   made      1.2/2.0   suit      1.5/2.6
+   150 m  feels bare  -21.5    coat      0.9/1.4   made      1.0/1.7   suit      1.3/2.1
+   200 m  feels bare  -25.6    coat      0.7/1.2   made      0.8/1.4   suit      1.0/1.6
+   250 m  feels bare  -29.7    coat      0.6/1.0   made      0.7/1.2   suit      0.8/1.3
+   300 m  feels bare  -33.8    coat      0.5/0.9   made      0.6/1.0   suit      0.7/1.1
+   400 m  feels bare  -41.2    coat      0.4/0.7   made      0.5/0.8   suit      0.5/0.8
+NIGHT from 19:00
+     0 m  feels bare   -6.0    coat      2.0/2.7   made      2.5/3.4   suit      3.2/4.1
+    10 m  feels bare   -6.6    coat      1.9/2.6   made      2.4/3.2   suit      3.1/4.0
+    20 m  feels bare   -7.2    coat      1.8/2.5   made      2.3/3.1   suit      2.9/3.9
+    30 m  feels bare   -7.8    coat      1.7/2.4   made      2.1/3.0   suit      2.8/3.7
+    35 m  feels bare  -10.7    coat      1.7/2.4   made      2.1/2.9   suit      2.7/3.7
+    40 m  feels bare  -11.1    coat      1.6/2.3   made      2.0/2.8   suit      2.6/3.6
+    50 m  feels bare  -11.8    coat      1.6/2.2   made      1.9/2.7   suit      2.5/3.4
+    75 m  feels bare  -13.7    coat      1.4/2.0   made      1.7/2.4   suit      2.1/3.0
+   100 m  feels bare  -15.7    coat      1.3/1.8   made      1.5/2.2   suit      1.9/2.6
+   125 m  feels bare  -17.6    coat      1.1/1.7   made      1.3/2.0   suit      1.6/2.4
+   150 m  feels bare  -19.5    coat      1.0/1.5   made      1.2/1.8   suit      1.4/2.1
+   200 m  feels bare  -23.4    coat      0.8/1.3   made      0.9/1.5   suit      1.1/1.7
+   250 m  feels bare  -27.3    coat      0.7/1.1   made      0.7/1.3   suit      0.9/1.4
+   300 m  feels bare  -31.3    coat      0.6/0.9   made      0.6/1.1   suit      0.7/1.2
+   400 m  feels bare  -38.4    coat      0.4/0.8   made      0.5/0.8   suit      0.6/0.9
+NIGHT from 21:00
+     0 m  feels bare  -15.5    coat      1.2/1.9   made      1.5/2.3   suit      1.9/2.7
+    10 m  feels bare  -16.1    coat      1.1/1.8   made      1.4/2.2   suit      1.8/2.6
+    20 m  feels bare  -16.7    coat      1.1/1.7   made      1.3/2.1   suit      1.7/2.5
+    30 m  feels bare  -17.3    coat      1.1/1.7   made      1.3/2.0   suit      1.6/2.4
+    35 m  feels bare  -17.6    coat      1.0/1.7   made      1.3/2.0   suit      1.6/2.4
+    40 m  feels bare  -17.9    coat      1.0/1.6   made      1.2/1.9   suit      1.5/2.3
+    50 m  feels bare  -18.5    coat      1.0/1.6   made      1.2/1.9   suit      1.5/2.3
+    75 m  feels bare  -20.0    coat      0.9/1.5   made      1.1/1.7   suit      1.3/2.1
+   100 m  feels bare  -21.5    coat      0.8/1.4   made      1.0/1.6   suit      1.2/1.9
+   125 m  feels bare  -23.0    coat      0.8/1.3   made      0.9/1.5   suit      1.1/1.7
+   150 m  feels bare  -24.5    coat      0.7/1.2   made      0.8/1.4   suit      1.0/1.6
+   200 m  feels bare  -27.5    coat      0.7/1.1   made      0.7/1.2   suit      0.8/1.4
+   250 m  feels bare  -30.5    coat      0.6/1.0   made      0.7/1.1   suit      0.7/1.2
+   300 m  feels bare  -33.5    coat      0.5/0.9   made      0.6/1.0   suit      0.7/1.1
+   400 m  feels bare  -39.5    coat      0.4/0.7   made      0.5/0.8   suit      0.5/0.9
+NIGHT from 00:00 (windy)
+     0 m  feels bare  -28.0    coat      0.6/1.0   made      0.7/1.1   suit      0.8/1.3
+    10 m  feels bare  -28.9    coat      0.6/1.0   made      0.7/1.1   suit      0.8/1.2
+    20 m  feels bare  -29.8    coat      0.6/0.9   made      0.6/1.1   suit      0.7/1.2
+    30 m  feels bare  -30.7    coat      0.6/0.9   made      0.6/1.0   suit      0.7/1.1
+    35 m  feels bare  -31.1    coat      0.6/0.9   made      0.6/1.0   suit      0.7/1.1
+    40 m  feels bare  -31.6    coat      0.5/0.9   made      0.6/1.0   suit      0.7/1.1
+    50 m  feels bare  -32.5    coat      0.5/0.9   made      0.6/1.0   suit      0.7/1.1
+    75 m  feels bare  -34.7    coat      0.5/0.8   made      0.5/0.9   suit      0.6/1.0
+   100 m  feels bare  -36.9    coat      0.5/0.8   made      0.5/0.8   suit      0.6/0.9
+   125 m  feels bare  -39.1    coat      0.4/0.7   made      0.5/0.8   suit      0.5/0.9
+   150 m  feels bare  -41.4    coat      0.4/0.7   made      0.4/0.7   suit      0.5/0.8
+   200 m  feels bare  -45.8    coat      0.4/0.6   made      0.4/0.7   suit      0.4/0.7
+   250 m  feels bare  -50.3    coat      0.3/0.6   made      0.4/0.6   suit      0.4/0.6
+   300 m  feels bare  -54.8    coat      0.3/0.5   made      0.3/0.6   suit      0.3/0.6
+   400 m  feels bare  -62.6    coat      0.3/0.4   made      0.3/0.5   suit      0.3/0.5
+UP AND BACK, highest place above the crash, m, warmth left (in brackets: he just lives)
+  day   1 up in 10   2.18   m/s |   coat 25 (35) with 1 min there 20   made 45 (55) with 1 min there 40   suit 65 (80) with 1 min there 60
+  day   1 up in 10   1.2   m/s |   coat 15 (25) with 1 min there 10   made 35 (45) with 1 min there 35   suit 55 (65) with 1 min there 50
+  day   1 in 4   2.18   m/s |   coat 45 (65) with 1 min there 30   made 70 (90) with 1 min there 55   suit 95 (120) with 1 min there 80
+  day   1 in 4   1.2   m/s |   coat 30 (45) with 1 min there 25   made 50 (65) with 1 min there 45   suit 75 (90) with 1 min there 65
+  day   1 in 2   2.18   m/s |   coat 70 (95) with 1 min there 40   made 95 (125) with 1 min there 70   suit 125 (155) with 1 min there 100
+  day   1 in 2   1.2   m/s |   coat 45 (65) with 1 min there 30   made 70 (90) with 1 min there 55   suit 95 (120) with 1 min there 80
+  night from   19:00   1 in 4, 2.18 |   coat 25 (35)   made 35 (45)   suit 40 (55)
+  night from   21:00   1 in 4, 2.18 |   coat 15 (25)   made 20 (30)   suit 25 (35)
+  night from   00:00   1 in 4, 2.18 |   coat 5 (15)   made 10 (15)   suit 10 (15)
+one fire in the open by day at height, felt (full warmth): {0: 31, 10: 30, 20: 30, 30: 29, 35: 26, 40: 26, 50: 25, 75: 23, 100: 20, 125: 18, 150: 16, 200: 11, 250: 7, 300: 2, 400: -6}
+a niche that stops 85% of all wind (closed), made clothes by day: {0: 'no limit', 10: '26.7/44.5', 20: '13.4/22.3', 30: '8.9/14.9', 35: '7.6/12.7', 40: '6.7/11.2', 50: '5.3/8.9', 75: '3.6/5.9', 100: '2.7/4.5', 125: '2.1/3.6', 150: '1.8/3.0', 200: '1.4/2.2', 250: '1.1/1.8', 300: '0.9/1.5', 400: '0.7/1.1'}
