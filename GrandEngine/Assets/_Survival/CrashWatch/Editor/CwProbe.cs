@@ -1409,7 +1409,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Say($"  open: the same fire laid in the open, {Flat(fireAt - hullFire).magnitude:0} m from the hull fire's place; he stands 1.3 m to its lee, body shelter there {sn.ShelterAt(bodyAt, 1.8f):0.00}, flame shelter {sn.FireShelterAt(fireAt):0.00}");
             }
             else Say($"  the hull spot: in {part}, {Flat(hullBody - sp).magnitude:0.0} m from where he wakes; body shelter {sn.ShelterAt(hullBody, 1.8f):0.00}; the fire's place 1.3 m from him, flame shelter {sn.FireShelterAt(hullFire):0.00}");
-            bodyAt.y = T.Gen.Height(bodyAt.x, bodyAt.z); float yaw = Mathf.Atan2((fireAt - bodyAt).x, (fireAt - bodyAt).z) * Mathf.Rad2Deg; if (!Cw34) O.Move.Place(bodyAt, yaw); var pt = O.Valley.Player.transform; if (Cw34) yield return Walk34(r, bodyAt, yaw);
+            bodyAt.y = T.Gen.Height(bodyAt.x, bodyAt.z); float yaw = Mathf.Atan2((fireAt - bodyAt).x, (fireAt - bodyAt).z) * Mathf.Rad2Deg; if (!Cw34) O.Move.Place(bodyAt, yaw); var pt = O.Valley.Player.transform; if (Cw34) { yield return Walk34(r, bodyAt, yaw); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw34walk") >= 0) { Say($"RESULT cw34 walk only: {(walk34Ok ? "PASS" : "1 FAILED")}"); Done(walk34Ok ? 0 : 1); yield break; } }
             yield return Seconds(3f);
             // what wood lies about today (the world's own scatter is made real within 35 m of him): loose, cold, not the site's fires
             { var site = new HashSet<WoodPiece>(); foreach (var l in r.FireWood) foreach (var p in l) site.Add(p);

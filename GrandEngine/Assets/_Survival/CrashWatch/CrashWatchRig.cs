@@ -651,6 +651,17 @@ namespace GE.Survival.CrashWatch
             return y;
         }
         public bool StandFree(float x, float y, float z, float head, out Collider by) { by = null; foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + head - 0.3f, z), 0.3f)) if (WalkHit(c)) { by = c; return false; } return true; }
+        // ONE-WORLD-1 (12-25, the night gate): the way ran through a lone boulder of the world 8 m from the wake spot (seed 1, at (1.5, -135.7)) and the bot pushed against it for 80 s. The way now also goes round the world's own fixed things (rocks, trees); loose wood, the ground and his own body are not things
+        bool WorldThing(float x, float y, float z, float head)
+        {
+            foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.6f, z), new Vector3(x, y + head - 0.3f, z), 0.3f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (c is CharacterController || c.GetComponentInParent<CharacterController>() || c.name == "body keep-out" || c.attachedRigidbody && !c.attachedRigidbody.isKinematic && c.attachedRigidbody.mass < 200f || c.name.StartsWith("Chunk") || c.GetComponentInParent<GE.Survival.Core.GroundChunks>()) continue; // (the world's rocks are MeshColliders under the terrain too: only the ground itself is left out)
+                if (crashRoot && c.transform.IsChildOf(crashRoot)) continue; // the wreck's own: StandFree's rule
+                return true;
+            }
+            return false;
+        }
         // WORLD-CW-12: a way on foot between two points round the wreck's own colliders (0.25 m cells, a standing body: head room `head`, radius 0.3 m), or null
         public List<Vector3> WayOnFoot(Vector3 from, Vector3 to, float head = 1.8f)
         {
@@ -658,7 +669,7 @@ namespace GE.Survival.CrashWatch
             var free = new bool[nx * nz]; var hy = new float[nx * nz];
             for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
             {
-                float x = x0 + i * cell, z = z0 + j * cell, y = StandY(x, z); hy[j * nx + i] = y; free[j * nx + i] = StandFree(x, y, z, head, out _);
+                float x = x0 + i * cell, z = z0 + j * cell, y = StandY(x, z); hy[j * nx + i] = y; free[j * nx + i] = StandFree(x, y, z, head, out _) && !WorldThing(x, y, z, head);
             }
             int Near(Vector3 p) { int best = -1; float bd = 0.75f * 0.75f; for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) { if (!free[j * nx + i]) continue; float dx = x0 + i * cell - p.x, dz = z0 + j * cell - p.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = j * nx + i; } } return best; }
             int a = Near(from), b = Near(to); if (a < 0 || b < 0) return null;

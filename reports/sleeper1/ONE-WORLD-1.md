@@ -211,3 +211,34 @@ Owed notes from the Checker's pass on the clothes merge:
 - "F took no piece: still open, bot aim or game" is WRONG as written. In all five of those runs he was already dead in that step: the game says "the machines tore you down" before it answers F (e8fe272f2 runs 12, 13, 15; 4488e786a runs 22, 24). They prove no fault in the bot's aim and none in the game. The standing-still run with the crosshair ray printed is still to be done, on the Lead's order.
 - "He carries the tree with the rifle on his back" is true of 4 runs only: e8fe272f2 run 14, 4488e786a runs 21, 23, 25. In the other six he died at the felled tree before he had it (run 11 took it after the death line).
 - The exception lines in `log_lines.txt` name where they come from (the UIElements render chain), not what the error is. The error's own text is not on the page yet.
+
+## The hull creep (12-25): NOT a game bug. It was the bot's route
+
+- Proof: `reports/sleeper1/hull_creep_readout.txt` (three stuck points, seed 1, 20:00 start). At (1.5, -135.7), 8 m from the wake spot, the ground 0.2 m ahead of his feet reads +2.18 m on a collider named 'boulder'. Loose snow 0.20 m, slope 10 to 11 degrees, no climb, aim, slide or refuse state, speed 0.00 m/s.
+- Cause: the bots' route rule (`CrashWatchRig.WayOnFoot`) knew only the wreck's own colliders. It drew the way through a lone world boulder. He pushed against it for 80 s.
+- Change, in `CrashWatch/CrashWatchRig.cs` only: the route also goes round the world's fixed things. Left out: the ground, loose pieces under 200 kg that are not fixed, his own body. Only the night probe uses this rule. No game rule and no balance number changed.
+- Two wrong tries came first (the rocks have a fixed physics body, and they are meshes under the terrain); both took the old route again.
+- A player sees the boulder and walks round it. Not tried by hand.
+
+## The first night gate cw34 (12-25): PASS on seed 1, one run
+
+Facts: `reports/world/crash-watcher/facts34night_seed1.txt`.
+
+| check | result |
+|---|---|
+| 1 the world starts at 20:00 | ok, he woke at 20:01 |
+| 2 he reaches his place in the hull on his own feet | ok: 42.0 m in 17 s, stuck 0 times |
+| 3 alive in the morning | ok: lowest warmth 84, lowest health 100 |
+| 4 the probe never put him at his place | ok: helped 0, put back 0 |
+| 5 he fed the fire from the pile himself | ok: 5 laths, 0 missed, 5 of 5 on the fire |
+
+- FORCED: the probe shot the 3 patrol machines for him. He does not aim or fire in this gate.
+- The Watcher found him 0 times and locked 0 times all night. Whether it should find a man at a fire in the hull is a design fact for the director, not checked here.
+- 0 exception lines in the log.
+- One seed, one run. The earlier lowest warmth of 7 and health 35 came from the stuck walk, not from the night.
+- The start hour is still a menu tick, noon by default. The Lead decides when 20:00 becomes the default.
+
+## Merge: the office's cw24 relock rule (office/relock-1 at 1ab6ccb21), on the Lead's word
+
+- One test file, `CwProbeGaze.cs`. No conflict. Compile 0 errors.
+- cw24 seed 1 after the merge: PASS.
