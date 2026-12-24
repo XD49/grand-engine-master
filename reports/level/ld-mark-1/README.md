@@ -20,7 +20,10 @@ Pictures: `mark1_maps.png` first, then `mark1_views.png` (seeds 1 and 2).
 6. **The lamp has the colour of fire today.** At the crash several fires burn at the same time. Only the blinking tells them apart.
 7. **If he strays he can lose it.** On seed 3 the main lamp shows from only 42% of the low land within 200 m of the crash, on seed 6 from 79%.
 8. **On seed 5 the marked way is 3 minutes longer to the Watcher** than the best gate.
-9. **All of this counts on the closed cliff line,** which the director has not decided. With an open slope he needs no marker.
+9. **He sees the lamp at night but cannot walk to it at night.** At midnight he dies after about 1 minute in the open. He must remember the direction and go by day. (The Checker's sums.)
+10. **The marked way does not pass the last gate,** where SYS-WRECK-2 puts the warm suit. Without it he dies above. LD-ABOVE-1 proposes the suit at the top of the marked way.
+11. **The limits sit close to single seeds.** Seed 2 fails at 7 minutes instead of 8, seed 5 at 3 minutes longer instead of 4, seed 3 at 90 m instead of 120 m or at 55% of the walk instead of 50%.
+12. **All of this counts on the closed cliff line,** which the director has not decided. With an open slope he needs no marker.
 
 ## The rule, for the generator
 
@@ -62,7 +65,7 @@ The Watcher's eye already shines weaker by day and stronger at night. The lamp c
 
 | | Good | Bad |
 |---|---|---|
-| **A. Mast and lamp. My pick** | Works at night on all six seeds | Small by day. Seed 3 needs a second lamp |
+| **A. Mast and lamp. My pick** | Shows at night on all six seeds | Small by day. Seed 3 needs a second lamp |
 | **B. A trail of debris to the foot** | Good by day. A 3 m piece shows at 60 m | 4 to 6 pieces on every map. Useless at night. It mixes with the crash field, and he will look for loot in every piece |
 | **C. Lamp only** | Cheapest | By day there is nothing |
 | **D. A big wreck piece on the edge** | Wider than a mast, so better by day | He expects a wreck up there and finds a scrap. It steals the surprise from the small roofed wreck |
@@ -73,7 +76,7 @@ Systems wants a blinking lamp on the small wreck above (SYS-WRECK-2). I would us
 
 - White stays the Watcher's.
 - Steady orange stays fire.
-- By a decision of 20 December scouts notice only his body and his gunfire. So the lamp does not call them.
+- Scouts notice his body, his gunfire and, since 24 December, an open camp fire. Whether a lamp calls them is not decided. My pick: no.
 
 ## For the director
 
@@ -83,7 +86,7 @@ Systems wants a blinking lamp on the small wreck above (SYS-WRECK-2). I would us
 
 ## What I guessed
 
-- **15% through the fog** is my limit for "the mast shows by day". That is about 20 grey steps of 255.
+- **15% through the fog** is my limit for "the mast shows by day". That is about 20 grey steps of 255 for a solid dark pole. Art's real models are about half as dark (ART-MAST-1), so the day mast is weaker than this page counts.
 - **8 minutes, 4 minutes longer, 120 m and half of the walk** are my limits. I set them after seeing six seeds, so a seventh may fail.
 - **1.5 minutes for the climb** is a guess. It is in the times to the Watcher.
 - **The land has points 9.8 m apart.** Rocks and trees are not in it. A tree near the crash can hide the lamp.
