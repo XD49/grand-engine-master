@@ -1,4 +1,25 @@
-# Check: BEAT-PLACE-1, placeholder things in the crash world
+# Check: BEAT-PLACE-1, with the second places file
+
+**PASS WITH NOTES.** The right list is in now, and the gate passed on seeds 1 to 3. One thing must be settled before it meets the new sleeper list: on seed 2 four things stand in a raid ground.
+
+Checked at `985394185` on `survival/beat-place-1`. I compared the files, read the gate lines, opened the three new pictures and measured the things against LD-SLEEPER-LIST-4. I did not run it.
+
+1. **Seed 2: four things stand within 70 m of the new sleeper place 3.** They are K10 (40 m), K15 (52 m), K16 (59 m) and K08 (69 m), round scene (-92, 445). The things were placed before list 4 moved the sleepers. Seeds 1 and 3 are clear. All three seeds are also clear for 80 m round the new crash places. This is the Level Designer's to repair, in the file. LIST-5 will move sleepers again, so it should be measured after that.
+2. **On the real walk he had nothing in front of him for 504 seconds in one stretch.** The whole walk took 948 seconds, and he met 2 different things. The page says this.
+3. **One number of the gate is not on the page.** A thing was within 100 m and inside the screen for 16 seconds, 2% of the walk. The page gives only the 30% for the front half.
+4. **The land is torn in `beat_1_day_nearest.png`.** In front of the thing there is a step with grey streaks and a flat brown wall. The page does not name it. The cause is not known. It may be land that was still loading.
+5. **The night light can still not be seen** in `beat_2_night_tall_light.png`. The gate's line says that the light is on.
+6. **The east of seed 2 is not measured by the gate.** Coder 5 says so. My own count there is 0% at 90° and 120°.
+7. The gate still prints the old "42 to 44%" of the Level Designer.
+
+Holds up: the places file is the same file as LD-BEAT-PLACE-2 on `main`. 155, 137 and 121 things, none hanging, none in water, none in the hull. The count by sum gives 47%, 34% and a mean of 57%, as I counted.
+
+Not proved: the raid ground in the game, whether land or fog hides a thing, and seeds 2 and 3 on foot.
+
+---
+
+## Older check
+
 
 **SEND BACK.** It loads the Level Designer's old list. The new one has been on `main` since `aa7b31f62`.
 
