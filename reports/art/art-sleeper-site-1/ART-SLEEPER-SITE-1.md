@@ -6,6 +6,8 @@
 
 *Blender, not the game. The fire is a flat stand-in flame.*
 
+**Newer: [ART-SLEEPER-ICE-1](../art-sleeper-ice-1/ART-SLEEPER-ICE-1.md)** has the thaw in four stages, a low drift and a far version. Use its files, not the one on this page.
+
 ## Cons first
 
 1. **The machine is my own guess.** The director has approved it as a stand-in for the first play. The real one is chosen later. Its low dome head comes from the raiders, so that it belongs to them.
