@@ -17,19 +17,35 @@ The earlier wins (runs 9, 10, 11 and the first seed 2 and seed 3 runs, commit 22
 - **0 bites on top of the block in every raid** (5 of 5 players-only runs, and every earlier run that reached the top). He spent 144 to 179 s up there each time and his health never dropped there. Run pk_r2 took 1 bite on the ground before he climbed. **Nothing could hurt him on top on this build, so a won raid says little about how hard the raid is.**
 - **Rounds:** 223 to 265 fired in all per run, and he finished with 41+6 or 45+6. The sleeper's box was empty at the end in 4 of 5 runs (1 magazine left in pk_r3). Run 9 (hidden knowledge) ended 27+5 with the box empty.
 - **The clock is forced to noon.** The gate's own line, "FORCED: the clock set from 20:00 to 12:00", is not a key press, so the first night is not tested by the 3 of 3. The one night run (seed 1, the game's real 20:04 start) froze 111 s into the walk out.
-- **The gaze read Locked on the whole walk home**, every 30 s line of every run. Locked means the Watcher's light pool follows him (`GazeRig`, case Locked). With no machines alive it did nothing I could see: no bites, no fights, no new raid clock (`RAIDCLOCK ends` appears only at the end of the log). *Read from the logs; I did not test it with machines still alive.*
+- **The gaze was Locked on the walk home, with short losses.** 35 of 36 of the 30 s lines read Locked. The exception is pk_s3 at 60 s, which reads Lost (corrected; my first text said every line).
+  - The game's own WATCHGAZE lines show the losses on each walk home: pk_r1, pk_r2 and pk_r3 had 1 each; pk_s2 had 3; pk_s3 had 3, of which 2 relocked. Each time it went Lost, then Searching 5 s later, then Locked again about 3 s after that. *Read.*
+  - Locked means the Watcher's light pool follows him (`GazeRig`, case Locked). With no machines alive it did nothing I could see: no bites, no fights, no new raid clock (`RAIDCLOCK ends` appears only at the end of the log). *Read from the logs; I did not test it with machines still alive.*
 
 ## Weak points
 
-1. **The seed 1 walk home only just fits the warmth bar** (table below). Warmth falls about 0.25 a second for the first 300 m. Then it falls 26 → 0 in about 65 s, and speed drops to 0.7 m/s with stamina stuck at 60. Seed 3 shows the same fall at 300 m, also after about 18:15 on the clock.
-   - *Read:* warmth loss is `zeroK × the felt temperature` (`Fire/Cold.cs`). Low warmth lowers the top of the stamina bar to 60% (`MoveSettings.topByWarmth`).
-   - *Guessed:* the evening air turns colder, and the cold slows him. I did not read the hourly temperature curve.
-   - A player taking the same route will meet the same.
+1. **The seed 1 walk home only just fits the warmth bar, because the last 90 m are deep loose snow** (warmth table and slow-walk trace below).
+   - Warmth falls about 0.25 a second for the first 300 m. On the last stretch he walks at 0.65–0.70 m/s, so the same loss costs far more warmth per metre.
+   - **My first guess, "the cold slows him", was wrong.** With health on, the legs slow only by health under `stumbleHealth` (`FireScene/ColdBody.cs`, about line 138), not by warmth. The trace shows the cold/health share at 1.00 all through the slow stretch, until health falls under 60.
+   - **The cause** comes from a trace of every share `Move/MoveBody.cs:112` multiplies, once a second (run trace_s1, seed 1):
+     - From footstep 80 of 104 (168 s after the core), the loose snow under him is **0.58 m** (0.20 m on the rest of the way). The snow share falls from 0.75 to **0.33**, and his speed from 2.6 to **0.65–0.70 m/s**.
+     - In that snow he cannot run: run is refused when the snow is deep for his legs (`MoveRules.Ground`, line 93, `CanRun = ratio < runMaxRatio`). Sprint stays off even with 61–67 stamina.
+     - Clean all through that stretch: slope 0–3°; wind share 1.00 (a 0.3–0.5 m/s tailwind); load 1.00 (0 kg); steering 1° off his footstep line; the view along the walk.
+     - *Read.*
+   - **When the snow came:** on the walk out he crossed the same ground (his footsteps are that path) at about 2.5 m/s. That is not possible at a 0.33 snow share, so the deep loose snow is newer than his walk out. Snowfall and drift both add loose snow (`Move/MovePack.cs`: "New snow falls as loose snow on top, so a path fades as it fills"). *Guessed: afternoon snowfall or drift by the wreck. I did not log the snow there on the walk out.*
+   - **A player would meet the same.** It is the game's snow on the only path he knows, and the bot steers straight. Whether a way round the deep patch is shallower I did not test.
+   - Seed 3: not traced. The Lead's note (0.6 m/s at warmth 45, then 3.0 at warmth 11) fits the same pattern of patches, but that is a guess.
 2. **The night start kills on the walk out.** Warmth fell 100 → 47 in 30 s and 0 at 90 s, and he froze 142 m short of the sleeper. A player would die of the same, so per the brief I stopped there. Night sight was set to 30 m, a guess, since the game has no sight number. He met no machine on the way, so sight did not matter in this run.
-3. **The sleeper's pile logs are not reliable.** Sometimes F takes nothing although the crosshair is on a split log at 0.4 m (runs 5 and 7, the seed 3 runs, pk_r1). Other runs took 3 or 4 from the same pile. The bot gives up after one failed take. Not looked into: game code.
+3. **The pile logs that "would not come off" are a bot fault, not the game's** (trace below). The game never refused: in runs 5, 7 and pk_r1 the bot never pressed F.
+   - It wants the nearest log by its middle and presses F only when the crosshair is on that log.
+   - The game puts the crosshair on the log on top of the pile.
+   - The two seed 3 runs ("set the split log down") are a different thing, also most likely the bot's aim.
 4. **The breaker can only be killed while it is stunned or winding up** (the vent is open only then; the shell takes 8%). From the block it charges the sleeper, crashes, and stands stunned 2.5 s with the vent glowing; the bot shoots the vent then. The one death to a breaker came when the bot ignored it and stepped down (run 6).
 5. **The wreck snags him on the way back in** (seat row and hull, 60 s lost in run 7). Retracing his own footprints from the wake spot fixed it.
 6. **The game gives the player no raid-over sign.** `RaidClock.End()` (Swarm/RaidClock.cs:66) only writes the log, with no sound and nothing on screen. The bot leaves on quiet time and a look round. In all 5 runs it left when the truth was 0 alive, breaker dead and the table done, so it never left early.
+
+7. **Two gaps in what the bot knows** (no rerun):
+   - **`Sees30` has no facing check.** He "sees" all round, behind his back too. A clear line within 150 m counts in any direction. A player sees about the front half; he turns to sounds.
+   - **`Pick30` steers round machines by their place, with no sight check** (the `shy` part, CwProbeWalk.cs about line 102). **In these runs it was not in use:** every `-cwHome` walk calls Go30 with `shy` off. That covers the walk out with the patrol of 3 alive, the climb, the core and the walk home. Only plain cw30's run home (line 708) has it on, and `-cwHome` never reaches that line. *Read.* Pick30's other costs (water, a bank, a rock or hull within 6 m) are things he sees in front of him.
 
 ## What the bot knows, and why a player knows it
 
@@ -62,6 +78,46 @@ Each cell: warmth / health / seconds since the core / speed m/s, at every 50 m w
 | 300 | 26 / 100 / 164 / 1.7 | 26 / 100 / 164 / 1.7 | 26 / 100 / 164 / 1.7 | 62 / 100 / 130 / 1.4 | 40 / 100 / 161 / 0.7 |
 | 350 | 0 / 79 / 229 / 0.7 | 0 / 76 / 230 / 0.7 | 0 / 75 / 230 / 0.7 | 52 / 100 / 163 / 1.1 | 11 / 100 / 219 / 3.0 |
 | home | 0 / 29 / 266 s | 0 / 24 / 268 s | 0 / 27 / 266 s | 49 / 100 / 171 s | 0 / 99 / 235 s |
+
+## The slow last stretch (trace_s1, seed 1, run 21, the same run as pk_r1)
+
+One windowed run with a once-a-second read-out of what `MoveBody.cs:112` multiplies; it also printed the pile trace below. Result: HOME, 363 m in 272 s, warmth 0, health 15. The warmth table matches pk_r1 within 1 point. A few lines:
+
+| s after the core | footstep | speed m/s | snow share (loose m) | wind | load | slope | cold/health share | run | stamina / top | warmth | health |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 150 | 72 of 104 | 1.65 | 0.75 (0.20) | 1.00 | 1.00 | 0° | 1.00 | no (stamina low) | 14/87 | 33 | 100 |
+| 166 | 80 | 2.65 | 0.75 (0.20) | 1.00 | 1.00 | -1° | 1.00 | yes | 19/80 | 25 | 100 |
+| 168 | 80 | 0.83 | **0.33 (0.58)** | 1.00 | 1.00 | -1° | 1.00 | no | 16/80 | 25 | 100 |
+| 180 | 82 | 0.70 | 0.33 (0.58) | 1.00 | 1.00 | 0° | 1.00 | no | 37/75 | 19 | 100 |
+| 195 | 86 | 0.68 | 0.33 (0.58) | 1.00 | 1.00 | 1° | 1.00 | **no, with 67 stamina** | 67/67 | 9 | 100 |
+| 207 | 88 | 0.67 | 0.33 (0.58) | 1.00 | 1.00 | 2° | 1.00 | no | 60/60 | 0 | 100 |
+| 230 | 92 | 0.65 | 0.33 (0.58) | 1.00 | 1.00 | 3° | 1.00 | no | 60/60 | 0 | 73 |
+| 243 | 94 | 0.44 | 0.33 (0.58) | 1.00 | 1.00 | 3° | **0.68** (health under 60) | no | 60/60 | 0 | 56 |
+
+The full read-out is the `SLOW` lines in `traces/trace_s1_seed1.txt`.
+
+## The pile logs: what F met and what the game answered (trace_s1, `-cwPileTrace`, a test-only switch)
+
+**Case 1: "could not take" (runs 5, 7 and pk_r1).** *Read from the trace and WoodFireRig.cs:*
+- In trace_s1 the third log the bot wanted, #819, lay **under #823**: the same place on the map, 0.19 m lower.
+  - From sides 0, 180 and 60 the crosshair was on #823 (a direct hit, 0.84–0.99 m from him). The bot does not press F unless the crosshair is on the log it chose, so it moved on.
+  - From side -60 the crosshair reached #819; F took it, and it went on the fire.
+- The game's pick (`WoodFireRig.cs`, about lines 300–318): of the pieces within reach, the crosshair goes to the one nearest the view line, and a piece the line meets before the ground wins outright. So on a pile it is the top log.
+- In pk_r1, runs 5 and 7, the crosshair was on "split log 0.4 m" from all 6 sides: another 0.44 m split log, the same kind. *Guessed:* the same case, the wanted log under another one from every side the bot tried.
+- **F was never pressed, so the game never refused.** A player takes the log the crosshair is on. This is a bot fault: it chooses a log by its middle's distance, not by what it can reach with the crosshair.
+- A test press of F on the crosshair's piece was built for this case (side -120 only), but the case did not come up at side -120 in this run, so the game's answer to F there is not in the log.
+
+**Case 2: "set the split log down" (both seed 3 runs).** *Read:*
+- With a log in the arms, Q lays it on the fire only if the crosshair's point on the ground is within `feedReachM` 1.6 m of a burning fire (`FireScene/WoodFireHold.cs` lines 71–75 and 171). The crash scene's own rule must also agree: hot wood within `feedOnM` of the piece (`CrashWatchRig.cs:505`).
+- In trace_s1 all three feeds worked. He stood 1.58–1.63 m from the fire's middle and looked 15 cm above it, so the crosshair met the ground 2.25–2.59 m from him, 0.63–1.03 m past the middle. The game said "the split log on the fire".
+- *Guessed for seed 3:* the same look from the same distance carried the crosshair's point past the 1.6 m reach, for example where the ground falls away behind the fire. The log then lay 1.6–1.8 m from the fire. A bot fault (where it aims), not the game's.
+
+**Coder 3's case, "F takes a piece of the felled tree"** (cw30base_w, plain cw30, read from that log):
+- Side 0: the crosshair was on nothing.
+- Side 180: the crosshair was on a 0.7 m stick.
+- Side 60: F reached the "thin tree", and the game answered `'the thin tree is out of reach (2.6 m): step up to it'`.
+- That answer is the game's rule for a heavy log taken in the arms: it is taken only where the crosshair meets it, within `logReachM` of the body (`WoodFireRig.Take`, FIX-PLAY 3).
+- So there the game did answer F, unlike on the pile. *Guessed:* the bot stood 1 m from the piece's middle, but on a long trunk the crosshair met it 2.6 m away.
 
 ## Part 1: why no bot brought a core home (cw30, seed 1, windowed)
 
@@ -99,6 +155,7 @@ The axe failing 3 times and the 16.8 m to the matches in my first note came from
 | **pk_r3** | 1 | **players-only** | **HOME** | 361 m in 266 s | warmth 0, health 27; 177 s on top, 0 bites; 223 rounds, 45+6 left |
 | **pk_s2** | 2 | **players-only** | **HOME** | 352 m in 171 s | warmth 49, health 100; 144 s on top, 0 bites; 265 rounds, 41+6 left |
 | **pk_s3** | 3 | **players-only** | **HOME** | 389 m in 235 s | warmth 0, health 99; 179 s on top, 0 bites; 265 rounds, 45+6 left |
+| trace_s1 | 1 | players-only + trace read-outs (outside the 3 of 3) | HOME | 363 m in 272 s | warmth 0, health 15; the slow-walk and pile traces |
 | pk_night | 1 | players-only, **night start (outside the 3 of 3)** | dead | the walk out, 219 m from the crash, froze | warmth 100 → 0 in 90 s |
 
 In every players-only run the look round found nothing after 26 s quiet. Each time the truth was 0 alive, the breaker dead and the raid table done.
