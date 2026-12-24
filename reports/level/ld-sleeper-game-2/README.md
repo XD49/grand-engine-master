@@ -4,6 +4,8 @@
 
 **Every one of the 40 seeds has three places. No seed has none.** All 120 pass the game's own check exactly as listed, and the Watcher sees all 120. (I ran a copy of Coder 3's check outside Unity.)
 
+**Overtaken by LD-CRASH-PLACE-1 (56cef4b60).** The crash now moves on 31 seeds, and 19 of these 120 places change. Use `crash_and_sleepers_game_40.txt` from that page. The numbers below are for the old crash point.
+
 ## Weak points first
 
 1. **Five seeds have no easy place: 6, 8, 12, 20 and 35.** Do not use them for a first play.
@@ -11,7 +13,9 @@
 3. **On eight more seeds the crash stands on a slope over 20°:** 8 (38°), 25 (34°), 40 (30°), 35 (29°), 21 (29°), 30 (28°), 38 (22°) and 26 (22°). On seeds 3, 14 and 19 it stands on ice.
 4. **Why:** the game puts the crash at one fixed point, 8 m east and 130 m south of the land's start, on every seed. That point was chosen for seed 1. I did not check how the hull looks there.
 5. **Seeds 6, 8 and 10 needed a wider search,** 540 m from the crash and not 460. Seed 8 has only one tree within 60 m at two of its places.
-6. **Rocks are not in the count,** and the minutes are my guess (1.7 m/s, no deep snow).
+6. **There is ice on the way to 50 of the 89 easy places.** On 17 of them it is more than 33 m, and up to 113 m (seed 14, place 2). No ice crossing has been tried in the game.
+7. **My "easy" is wider than the game's.** The game calls a way easy only with no ice and nothing over 15° (`CrashWatchSleepers.cs`, line 151). Mine allows ice and 20°.
+8. **Rocks are not in the count,** and the minutes are my guess (1.7 m/s, no deep snow).
 
 ## The rule, and what happens when places are used up
 
@@ -34,6 +38,8 @@ The rule can be run again with a list of places to avoid:
 
 - **First play: seed 1, place 1.** Nothing changes there. Seeds 1 to 3 are the same as in LD-RAID-GROUND-1.
 - **Good seeds after that, by the numbers:** 7, 13, 18, 24, 29 and 33. All stand on land under 10°. Their first place has 5 trees or more within 60 m, 10 or more within 100 m, and is 3 to 4 minutes from home.
+- **Ice on the way to place 1:** 25 m on seed 7, 35 m on seed 18, 31 m on seed 24. None on 13, 29 and 33.
+- **Seed 11 fits these words too and belongs on the list.** The Checker found that I had left it out. Its weak point: the way to place 1 has a stretch of 20°, the steepest that still counts as easy.
 - **Only one easy place:** seeds 10 and 19.
 
 ## What "easy" means here

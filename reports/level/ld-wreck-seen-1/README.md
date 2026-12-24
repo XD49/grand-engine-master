@@ -2,6 +2,8 @@
 
 **Counted on the new 8 km land, on 1 m ground. It is not in the game yet.** A proposal. Nobody has played it.
 
+**The director sent this page back, and LD-BEAT-3 (ef0cd5d83) takes its place.** Agreed: the wreck lies soonest from the pilot. No trail is made for one wreck; the whole land carries things to see.
+
 **Version 2.** I drew each way from his eyes, and that changed my pick: the footprints now come before the torn pieces.
 
 **My pick, in this order:**
@@ -16,10 +18,10 @@
 
 ## Weak points first
 
-1. **No place on seeds 1 to 3 is flat enough for the wreck as Art built it.** Art's page ART-PLANE-1 says humps of about 0.15 m at most under this wreck, and that a new one can get a deeper foot. I counted with 0.6 m, a guess, and keep it until the Lead and Art settle which one we build. The flattest places have 0.37, 0.33 and 0.44 m. Of 40 seeds only 11, 15 and 34 have a place that flat. So the wreck needs a deeper snow foot, about 0.6 m. This is true with the old rule too.
+1. **Humps under the wreck are solved by Art.** Version 5 of the snow foot (ART-WRECK-FOOT-1, 0d8fa9dfd) allows humps up to 0.6 m, and leaves no gap at any of my 40 places. I measured the humps on points 2 m apart, so small ones can be missed. The snow at 15° is 14.3 x 16.3 m: 2.9 m to one side of the zero point and 13.4 m to the other.
 2. **He gets there earlier and colder.** On seed 2 he reaches the wreck with 35 warmth, before 81. On seed 3 with 62, before 76. In a wind of 2 m/s he arrives on seed 2 with no warmth and 42 health.
 3. **He must wait longer for the night.** With two pieces of wood on arrival and eight from 20:00, fed one at a time, he lives through the night on seeds 1 to 3. He cannot sleep through it. On seeds 22 and 23 he freezes before 20:00. There he must go home the same day, or bring more wood.
-4. **The wreck lies farther from the crash:** 8.1 minutes in the middle of 40 seeds, before 6.4.
+4. **The wreck lies farther from the crash:** 8.1 minutes in the middle of 40 seeds, before 6.4. This counts more if the pilot's suit is torn (SYS-CLOTHES-CRAFT-1, not decided). Then he goes home first and walks to the wreck from the crash.
 5. **Seeds 24 and 38 get worse.** There the old place must stay.
 6. **"He notices it" is my guess:** 15 lines tall on a 1080-line screen, with 40 % of its darkness left in the fog. The fog is my model, not measured in the game.
 7. **Seeds 1 and 3 are close to that line.** The hull is 10 lines tall and about 40 % clear. A careful player may find it without help, but it could pass for a rock.
@@ -89,11 +91,11 @@ Nothing tells him today. On seeds 1 and 2 he can be home before dark, so staying
 
 My proposal: he sees three things from the door. A black fire place, a bed beside it, and wood stacked by a man who meant to stay. All three already belong in the wreck, except the burnt fire place.
 
-## To decide
+## Decided
 
-1. Place the wreck soonest from the pilot, and keep the old place where that is nearer (seeds 24 and 38)?
-2. Ask Art for a snow foot 0.6 m deep on the new small wreck?
-3. Try the footprints first, and the smoke only if they are not enough?
+1. The wreck lies soonest from the pilot: yes.
+2. A deeper snow foot: done by Art, version 5.
+3. Footprints: not now, as the Lead reads the answer.
 
 ## Files
 
