@@ -1,5 +1,7 @@
 # UI-RADAR-2: small dot radar, full-screen map
 
+**Replaced on 25 Dec by [UI-RADAR-3](../ui-radar-3/UI-RADAR-3.md).** The fan, the data column and the place beside the item bar are dropped. The ash colour for the sleeper stays.
+
 25 Dec 2026, UI Designer. Pictures only. Nothing was tried in Unity.
 
 ## Weak points first
