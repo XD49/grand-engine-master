@@ -419,9 +419,11 @@ namespace GE.Survival.Core
         void LateUpdate() { using (pLate.Auto()) { if (Application.isPlaying) { FlushBudget(); JoinStill(); } else Flush(); } }
         // still tiles are drawn as sheets of 8 x 8 m (PrintSheets): a raid's tracks cost a few draw calls, not one a tile. Play only
         PrintSheets sheets;
-        void JoinStill() { if (Data == null || meshes.Count == 0) return; sheets ??= new PrintSheets(transform); using (pJoin.Auto()) sheets.Tick(TileCells * Data.Cell); }
+        void JoinStill() { if (Data == null || meshes.Count == 0 || !ProbeJoins) return; sheets ??= new PrintSheets(transform); using (pJoin.Auto()) sheets.Tick(TileCells * Data.Cell); }
         static readonly Unity.Profiling.ProfilerMarker pJoin = new("GE.Prints.Join");
         public void ProbeApart(bool on) => sheets?.Apart(on); // the checks' before/after: each tile by itself again
+        public bool ProbeJoins { get; private set; } = true; public void ProbeJoin(bool on) // the checks: off = as before there were sheets, none is made; on = made again
+        { if (on == ProbeJoins) return; ProbeJoins = on; sheets?.Clear(); sheets = null; if (on) { sheets = new PrintSheets(transform); foreach (var m in meshes.Values) if (m && m.gameObject.activeSelf) sheets.Built(m, false); } }
         public (int sheets, int joined, int loose, float ms) JoinState => sheets == null ? (0, 0, meshes.Count, 0f) : (sheets.Count, sheets.Joined, sheets.Loose, sheets.LastMs);
         static readonly Unity.Profiling.ProfilerMarker pLate = new("GE.Prints.Late"), pHeights = new("GE.Prints.Heights"), pVerts = new("GE.Prints.Verts"), pUpload = new("GE.Prints.Upload");
 
@@ -538,7 +540,7 @@ namespace GE.Survival.Core
             var m = mf.sharedMesh; m.Clear();
             m.indexFormat = vs.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             m.SetVertices(vs); m.SetNormals(ns); m.SetColors(cs); if (uvs.Count == vs.Count) m.SetUVs(0, uvs); m.SetUVs(1, bends); m.SetTriangles(tris, 0); m.RecalculateBounds();
-            if (Application.isPlaying) (sheets ??= new PrintSheets(transform)).Built(mf, false);
+            if (Application.isPlaying && ProbeJoins) (sheets ??= new PrintSheets(transform)).Built(mf, false);
         }
     }
 }

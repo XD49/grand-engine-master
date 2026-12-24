@@ -27,6 +27,7 @@ namespace GE.Survival.WatchBeam
         [Tooltip("By day: shadows and far sides inside the pool are darker than the dimmed world by this share")] [Range(0f, 0.8f)] public float shadowDark = 0.3f;
         [Tooltip("The soft edge of a shadow, m")] [Range(0f, 0.3f)] public float shadowSoftM = 0.04f;
         [Tooltip("The shadow picture's size, pixels each way, over a 15 m square (2048 = 7 mm a pixel, 1024 = 15, 512 = 29, 256 = 59). The soft edge is never narrower than one and a half of its pixels")] public int shadowPx = 1024;
+        [Tooltip("ON: footprint walls and his body are lit smoothly. OFF: exactly as the director approved it on 12-24 (flat triangles in the prints, ragged patches on him); his call")] public bool smooth = true;
         [Header("The day dims while he is found (the director 12-23: agree with A)")]
         [Tooltip("While the gaze is on him the whole view darkens by this share; the pool does not")] [Range(0f, 0.9f)] public float foundDim = 0.45f;
         [Tooltip("Seconds to darken / to come back")] [Range(0.05f, 10f)] public float foundInS = 0.8f;

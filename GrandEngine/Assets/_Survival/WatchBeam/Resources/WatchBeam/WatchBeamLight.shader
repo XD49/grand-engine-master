@@ -9,6 +9,7 @@ Shader "GE/WatchBeamLight"
     {
         Tags { "Queue" = "Transparent-290" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
         HLSLINCLUDE
+        #pragma multi_compile_local _ WB_AS_APPROVED // the look before the smoothing, whole (WatchBeamSettings.smooth off)
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
@@ -56,9 +57,19 @@ Shader "GE/WatchBeamLight"
         float Cast(float3 w, float d, float3 N)
         {
             float3 q = float3(dot(_WbShX, float4(w, 1)), dot(_WbShY, float4(w, 1)), dot(_WbShZ, float4(w, 1))); if (any(q.xy < 0.002) || any(q.xy > 0.998)) return 1;
-            float lev = max(0.04, -_WbDir.y), k = length(_WbShX.xyz), n = -dot(N, _WbDir.xyz), gn = max(n, 0.06);
+            float lev = max(0.04, -_WbDir.y), k = length(_WbShX.xyz), n = -dot(N, _WbDir.xyz), geo = n, gn = max(n, 0.06);
             float2 lean = clamp(float2(dot(N, _WbShX.xyz), dot(N, _WbShY.xyz)) / (k * k * gn), -16 / k, 16 / k); // metres deeper for a whole picture's width across
             float bias = min(0.12, 0.012 + _WbShP.y * 1.5 * sqrt(saturate(1 - gn * gn)) / gn);
+        #if defined(WB_AS_APPROVED)
+            // how squarely it faces the eye: only from picture points that are this same surface, not from what lies behind its edge
+            float2 t = q.xy * round(1 / (k * _WbShP.y)) - 0.5, f = frac(t); int2 t0 = int2(t); float nw = 1e-4; n = 0;
+            [unroll] for (int c = 0; c < 4; c++)
+            {
+                int2 o = int2(c & 1, c >> 1); float2 m = LOAD_TEXTURE2D(_WbShN, t0 + o).rg; float2 wo = lerp(1 - f, f, o);
+                float a = wo.x * wo.y * saturate(2 - abs(m.g - q.z) / (bias + 0.03)); n += m.r * a; nw += a;
+            }
+            n = nw > 0.01 ? n / nw : saturate(geo);
+        #endif
             float r = _WbShP.w * _WbShP.y * k, v = 0;
             [unroll] for (int i = 0; i < 8; i++)
             {
@@ -68,12 +79,26 @@ Shader "GE/WatchBeamLight"
             #endif
                 v += SAMPLE_TEXTURE2D_SHADOW(_WbSh, sampler_WbSh, float3(q.xy + o, z)).r;
             }
+        #if defined(WB_AS_APPROVED)
+            v *= smoothstep(-0.2, 0, geo);
+        #else
             float cut = min(0.12, 0.5 * lev); n = saturate((n - cut) / (1 - cut)); lev = (lev - cut) / (1 - cut); // dark a little before it turns away: there the flat faces of a round thing shade each other
+        #endif
             float g = lerp(n / lev, (n + 0.15) / (lev + 0.15), saturate(n / lev)); // level snow 1; toward the eye up to about twice that
             g = lerp(lerp(1, min(g, 1.8), _WbR.z), 1, saturate((d - 80) / 200)); // far off the slopes are smaller than a pixel
             return lerp(1, g * v / 8, _WbShP.z);
         }
-        float3 Slope(float2 uv) { float4 n = SAMPLE_TEXTURE2D_LOD(_WbShN, sampler_WbShN, uv, 0); return n.a > 0.5 ? normalize(n.rgb * 2 - 1) : float3(0, 1, 0); }
+    #if defined(WB_AS_APPROVED)
+        float3 Slope(float2 uv, float3 w, float3 cam, float d) // from the depth: the nearer neighbour each way, so edges do not smear
+        {
+            if (d > 150) return float3(0, 1, 0);
+            float2 px = 1 / _ScreenParams.xy; float3 r = At(uv + float2(px.x, 0)) - w, l = w - At(uv - float2(px.x, 0)), u = At(uv + float2(0, px.y)) - w, o = w - At(uv - float2(0, px.y));
+            float3 n = cross(dot(r, r) < dot(l, l) ? r : l, dot(u, u) < dot(o, o) ? u : o); n = dot(n, n) > 1e-14 ? normalize(n) : float3(0, 1, 0);
+            return dot(n, cam - w) < 0 ? -n : n;
+        }
+    #else
+        float3 Slope(float2 uv, float3 w, float3 cam, float d) { float4 n = SAMPLE_TEXTURE2D_LOD(_WbShN, sampler_WbShN, uv, 0); return n.a > 0.5 ? normalize(n.rgb * 2 - 1) : float3(0, 1, 0); }
+    #endif
         // the surface at a pixel: how much of the pool and of the ring it has (fog in), and how much of the light gets to it
         bool Lit(float2 uv, float raw, float3 cam, out float pool, out float ring, out float face)
         {
@@ -85,7 +110,7 @@ Shader "GE/WatchBeamLight"
             }
             else w = ComputeWorldSpacePosition(uv, raw, UNITY_MATRIX_I_VP);
             float d = distance(w, cam), x = Axis(w) / _WbP.x; if (x > _WbP.z) return false;
-            if (!Sky(raw) && x < 1 && _WbShP.z > 0) face = Cast(w, d, Slope(uv));
+            if (!Sky(raw) && x < 1 && _WbShP.z > 0) face = Cast(w, d, Slope(uv, w, cam, d));
             float seen = lerp(1, _WbQ.w, Fog(d)) * _WbCol.w;
             pool = (1 - smoothstep(1 - _WbP.y, 1 + 1e-3, x)) * lerp(_WbR.y, 1, exp(-x * x / (_WbR.x * _WbR.x))) * seen; // bright middle, falling off
             ring = smoothstep(1 - _WbP.y, 1.05, x) * (1 - smoothstep(1.05, _WbP.z, x)) * seen; return true;
@@ -147,11 +172,11 @@ Shader "GE/WatchBeamLight"
             #pragma vertex sv
             #pragma fragment sf
             #pragma multi_compile_instancing
-            struct SA { float4 p : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct SV { float4 p : SV_POSITION; };
+            struct SA { float4 p : POSITION; float3 n : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct SV { float4 p : SV_POSITION; float4 n : TEXCOORD0; };
             SV sv(SA i)
             {
-                SV o; UNITY_SETUP_INSTANCE_ID(i); float4 w = float4(TransformObjectToWorld(i.p.xyz), 1);
+                SV o; UNITY_SETUP_INSTANCE_ID(i); float4 w = float4(TransformObjectToWorld(i.p.xyz), 1); o.n = float4(TransformObjectToWorldNormal(i.n), dot(_WbShZ, w));
                 float x = dot(_WbShX, w) * 2 - 1, y = dot(_WbShY, w) * 2 - 1, z = dot(_WbShZ, w) / _WbShP.x;
             #if UNITY_UV_STARTS_AT_TOP
                 y = -y;
@@ -163,7 +188,11 @@ Shader "GE/WatchBeamLight"
             #endif
                 o.p = float4(x, y, z, 1); return o;
             }
+        #if defined(WB_AS_APPROVED)
+            float4 sf(SV i) : SV_Target { return float4(saturate(-dot(normalize(i.n.xyz), _WbDir.xyz)), i.n.w, 0, 1); }
+        #else
             void sf(SV i) {}
+        #endif
             ENDHLSL
         }
         Pass
