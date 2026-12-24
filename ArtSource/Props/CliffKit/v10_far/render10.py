@@ -11,7 +11,8 @@ def her(d, xa, xb, va, vb, ma, mb): h = xb-xa; t = np.clip((d-xa)/h, 0, 1); retu
 def veil(d):
     l, h, n, k, c, ls = 30., 90., 135., 180., .98, .1; s0, s1, s2, s3 = ls/l, (.5-ls)/(h-l), .4/(n-h), (c-.9)/(k-n); m0, m1, m2 = min(s0, 3*s1), .5*(s1+s2), min(.5*(s2+s3), 3*s3)
     return ls*d/l if d <= l else her(d, l, h, ls, .5, m0, m1) if d <= h else her(d, h, n, .5, .9, m1, m2) if d <= n else her(d, n, k, .9, c, m2, 0) if d <= k else c
-MODE = []
+MODE = []; FOOT = []
+def lift(h): [setattr(q, "default_value", 10.+h) for q in FOOT]        # the cliff's foot stands h metres over the crash: the game's fog is thinner up there
 for m in {m for m in bpy.data.materials if m.node_tree and any(k.name in m.node_tree.nodes and m.node_tree.nodes[k.name] == k for k, _ in FOG)}:
     t = m.node_tree; N, L = t.nodes.new, t.links.new; mx = next(n for n in t.nodes if n.type == "MIX_SHADER"); cd = next(n for n in t.nodes if n.type == "CAMERA"); g = N("ShaderNodeNewGeometry"); xy = N("ShaderNodeSeparateXYZ"); L(g.outputs["Position"], xy.inputs[0])
     def M(op, a, b=None, c=None):
@@ -23,7 +24,7 @@ for m in {m for m in bpy.data.materials if m.node_tree and any(k.name in m.node_
         return q.outputs[0]
     z = cd.outputs["View Z Depth"]; r = N("ShaderNodeValToRGB"); e = r.color_ramp.elements; P = [0, 15, 30, 42, 55, 65, 75, 85, 95, 105, 115, 125, 135, 145, 155, 165, 175, 185]
     for i, d in enumerate(P): q = e[i] if i < 2 else e.new(d/200); q.position = d/200; v = veil(d); q.color = (v, v, v, 1)
-    L(M("DIVIDE", z, 200.), r.inputs[0]); k = M("SUBTRACT", 1., M("DIVIDE", M("ADD", xy.outputs[2], 10.), 110.)); q = k.node; q.use_clamp = True; kk = M("MULTIPLY", M("MULTIPLY", k, k), M("SUBTRACT", 3., M("MULTIPLY", k, 2.))); v = M("MULTIPLY", r.outputs[0], M("ADD", .35, M("MULTIPLY", kk, .65)))
+    foot = N("ShaderNodeValue"); foot.outputs[0].default_value = 10.; FOOT.append(foot.outputs[0]); L(M("DIVIDE", z, 200.), r.inputs[0]); k = M("SUBTRACT", 1., M("DIVIDE", M("ADD", xy.outputs[2], foot.outputs[0]), 110.)); q = k.node; q.use_clamp = True; kk = M("MULTIPLY", M("MULTIPLY", k, k), M("SUBTRACT", 3., M("MULTIPLY", k, 2.))); v = M("MULTIPLY", r.outputs[0], M("ADD", .35, M("MULTIPLY", kk, .65)))
     b = M("DIVIDE", M("SUBTRACT", z, 180.), 670.); b.node.use_clamp = True; game = M("SUBTRACT", 1., M("MULTIPLY", M("SUBTRACT", 1., v), M("SUBTRACT", 1., b))); nz = M("MULTIPLY", z, .05); night = M("SUBTRACT", 1., M("EXPONENT", M("MULTIPLY", M("MULTIPLY", nz, nz), -1.)))
     sel, on = N("ShaderNodeValue"), N("ShaderNodeValue"); MODE.append((sel.outputs[0], on.outputs[0])); f = M("ADD", M("MULTIPLY", game, M("SUBTRACT", 1., sel.outputs[0])), M("MULTIPLY", night, sel.outputs[0])); L(M("MULTIPLY", f, on.outputs[0]), mx.inputs[0])
 def air(kind): light("night" if kind == "night" else "day", 0); [(setattr(a, "default_value", 1. if kind == "night" else 0.), setattr(b, "default_value", 0. if kind == "clear" else 1.)) for a, b in MODE]

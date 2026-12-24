@@ -89,7 +89,7 @@ def front(fs, vs): return [f if (vs[f[1]]-vs[f[0]]).cross(vs[f[2]]-vs[f[0]]).y <
 if __name__ == "__main__":
     rocks = sorted(n for n in NEAR if "Snow" not in n and "Cone" not in n); quick = os.environ.get("QUICK")
     for k, n in enumerate(rocks):
-        s, row = spec(n); f = bend(s, row); X, Y, Z = C.grid(s); cuts = () if "bend" not in s else (0,) if s["bend"][0] == "corner" else tuple(np.array([-1.2, 1.0])*(1 if s["bend"][1] > 0 else -1)); fixed, lines = edgekeys(X, Y, Z, "top" in s, cuts); vp, fs, err = fit(X, Y, Z, fixed, lines, max(N1, len(fixed)+8))
+        s, row = spec(n); f = bend(s, row); X, Y, Z = C.grid(s); cuts = () if "bend" not in s else (0,) if s["bend"][0] == "corner" else tuple(np.array([-1.2, 1.0])*(1 if s["bend"][1] > 0 else -1)); fixed, lines = edgekeys(X, Y, Z, "top" in s, cuts); vp, fs, err = fit(X, Y, Z, fixed, lines, max(N1, len(fixed)+8, 110 if "End" in n or n.startswith("Cliff_Hand") and n[-1] == "3" else 0))        # the notch and the bent ends keep more of their outline; there are few on a map
         flat = [V((X[p], Y[p], Z[p])) for p in vp]; fs = front(fs, flat); cx, cy = (k % 8)*TW, (k//8)*TH; tu = lambda x, z: ((cx+2+(x+4)/8*(TW-4))/1024, (cy+2+(z-Z0)/(Z1-Z0)*(TH-4))/512); vs = [f(*p) for p in flat]; uv = [tu(p.x, p.z) for p in flat]
         RIM[n] = (f, [(float(X[p]), float(Y[p]), float(Z[p])) for p in sorted(q for q in fixed if q[1] == X.shape[1]-1)])
         i = len(vs); vs += [f(-4, float(Y[:, 0].max())+.15, -.9), f(4, float(Y[:, 0].max())+.15, -.9), f(4, float(Y[:, 0].max())+.15, .8), f(-4, float(Y[:, 0].max())+.15, .8)]; uv += [tu(-4, 0), tu(4, 0), tu(4, .8), tu(-4, .8)]; fs = fs+[(i, i+1, i+2), (i, i+2, i+3)]      # a plate behind the foot closes the gap under it

@@ -11,7 +11,7 @@ The two hand ways now end in a notch about 4 m deep, twice as deep as before. Th
 1. **Close to the wall the notch does not help.** From 7 m out, looking along the wall, the rock in front hides it.
 2. **It reads at 40 and 60 m along the wall if he walks about 25 m out.** At 80 m almost nothing is left. That is my eye on stills, not a test with a player.
 3. **The Level Designer must shape a bigger dip.** Without it the hill fills the gap and the sign is gone.
-4. **Seen from behind, a thin strip of bare rock shows between the snow and the notch's sides.**
+4. **Closed by ART-CLIFF-8:** seen from behind, a thin strip of bare rock showed between the snow and the notch's sides.
 5. **The two snow caps cost more.** 486 and 504 triangles, up from 360. A longer edge than our 1.95 m limit made me split them.
 6. **It is not a night sign.** Only a light can do that. That goes with the mast.
 7. **Nothing was tried in the game.** The fog is the game's rule rebuilt in Blender. The climb is my own test program.
@@ -32,9 +32,9 @@ Steps are rounded to 0.1 m, so one step of way B prints as 3.0 at a reach of 2.9
 ## Other checks
 
 - All 44 near files read back with no fault. Sides meet at 0.000 m.
-- Rock through the snow: 0.3% on A3, 0% on B3.
-- Near to far swap at 120 m in the day fog: 0.39 grey steps on average, 2.7 in the worst patch.
-- 40 far files. A far column with its cap is 192 to 222 triangles.
+- Rock through the snow: 0% on both, since ART-CLIFF-8.
+- The near to far swap is now 210 m, not 120 m. See ART-CLIFF-5.
+- 40 far files. A far hand way with its cap is about 280 triangles.
 - 64 pixels a metre on all six pieces.
 
 ## Placing rules for the Level Designer

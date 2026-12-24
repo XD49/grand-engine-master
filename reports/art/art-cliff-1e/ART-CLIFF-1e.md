@@ -14,7 +14,9 @@ For the board, whole view at 150 m, today above and double below: `far150_wayA_t
 2. **At 150 m it is still faint.** Sky and rock are only 8 grey steps of 255 apart. At 120 m it is 18, at 90 m it is 37. He must look at the top line to find it.
 3. **The rock in the pictures is the old piece, bent.** The steps near the top are squeezed closer together. Nobody tested if he can climb it. A real piece must be built and tested again.
 4. **The double cone buries the first 5 to 6 m of the way.** It is 22 to 26 m wide and reaches about 11 m out. It covers the foot of the pieces on both sides, and the lowest rests of the way.
-5. The fog is my copy of Coder 3's numbers. The sky is one flat tone. Not seen in Unity.
+5. **The wall was shown alone.** Finding the notch in a long line of cliff was not tested.
+6. **The cliff's foot was at the crash's height.** The real feet stand 14 to 41 m higher, where the fog is thinner. That should make the day sign clearer. I did not draw it.
+7. The fog is my copy of Coder 3's numbers. The sky is one flat tone. Not seen in Unity.
 
 ## How big it looks, 1920 x 1080, 70 degree view
 

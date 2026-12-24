@@ -3,6 +3,8 @@
 Page: `ART-CLIFF-4_sheet.png`. For the board: `cliff_A_day_70deg.png`, `cliff_B_day_70deg.png`, `cliff_night_70deg.png`.
 **Take everything from one folder: `ArtSource/Props/CliffKit/v08_game/`.** `fbx/` holds 44 pieces and `tex/` holds 7 pictures. I wrote nothing into Unity.
 
+**Changed by ART-CLIFF-8 on 24 Dec:** the two `Cliff_Snow_Cap_Hand_` files are new again. No bare strip shows behind the notch.
+
 **Changed by ART-CLIFF-1f on 24 Dec:** the notch is twice as deep and both ways end at about 20 m. Take all six new `Cliff_Hand_` files, the two `Cliff_Snow_Cap_Hand_` files, and the `CliffNotch_` pictures. The `CliffRest_A` and `B` pictures are gone. `CliffRest_Cones` stays. See `reports/art/art-cliff-1f/`.
 
 **Changed by ART-CLIFF-4b on 24 Dec:** way B has a third level rest, and both hand ways have calmer paint. The old `CliffRead_` pictures are gone. See `reports/art/art-cliff-4b/`.

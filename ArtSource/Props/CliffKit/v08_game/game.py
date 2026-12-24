@@ -18,10 +18,11 @@ def cap(name, s, k, bend=None, hand=False, deep=1.):
     for _ in range(3): xs = sorted(xs+[(p+q)/2 for p, q in zip(xs, xs[1:]) if q-p > .75 or q-p > (.14 if hand else .3) and abs(np.interp(q, ex, ez)-np.interp(p, ex, ez)) > .7])
     xs = np.array(xs); fy, fz = np.interp(xs, ex, ey), np.interp(xs, ex, ez); w = sm(0, 1.1, 4-np.abs(xs)); vs, bd = [], []; calm = np.array([np.interp(q+np.linspace(-.9, .9, 13), ex, ez).mean() for q in xs])
     notch = sm(-.4, -1.3, fz-8)*w if hand else 0*xs; ln = noise(xs*.8, k*3.7); lobes = .42*ln*w; thick = np.clip(1+.75*noise(xs*.6+9, k*2.1)*w, .35, 1.7); hill = 8.12+(np.minimum(np.array([np.interp(q, ex, ez) for q in xs])-8, 0) if hand else 0*xs)*sm(-.3, -1.2, fz-8)
+    slope = np.array([abs(np.interp(q+.2, ex, ez)-np.interp(q-.2, ex, ez))/.4 for q in xs]); flank = sm(.5, 1.4, slope)*(1 if hand else 0)        # ART-CLIFF-8: on the notch's steep sides the snow comes out to the rock's edge, so no bare rim shows from the top
     for i, q in enumerate(xs):
         for t, u, b in ROLL:
             far = float(sm(3.1, 5.0, t)) if fz[i] > 8.05 else float(sm(.4, 2.8, t)); fr = max(fz[i]+.02, .45*fz[i]+.55*calm[i]) if w[i] > 0 and not notch[i] else fz[i]; lev = fr*(1-far)+hill[i]*far; tt = t*(deep if t > 1 else 1); u = u*(thick[i] if u < 0 or t < 2 else 1)*(1-.45*notch[i]) if t < 5 else u
-            yy = fy[i]+tt+(lobes[i]*float(sm(1.2, .2, t)) if t < 1.2 else 0)+.75*notch[i]*float(sm(2.5, 1, t))-(.14*w[i]*noise(q*2.3, k) if t <= 0 else 0); zz = lev+u+(.09*noise(q*.7+t*.5, t*1.6+k)*w[i]*float(sm(.1, 1, t)) if t < 5 else 0)
+            yy = fy[i]+tt+(lobes[i]*float(sm(1.2, .2, t)) if t < 1.2 else 0)+.75*notch[i]*(1-flank[i])*float(sm(2.5, 1, t))-.22*flank[i]*notch[i]*float(sm(1.2, .3, t))-(.14*w[i]*noise(q*2.3, k) if t <= 0 else 0); zz = lev+u+(.09*noise(q*.7+t*.5, t*1.6+k)*w[i]*float(sm(.1, 1, t)) if t < 5 else 0)
             if .2 < t < 4.5 and u > 0: zz = max(zz, fz[i]+.10)
             vs.append((q, yy, zz)); bd.append(b)
     m = len(ROLL); FC = [(i*m+j, (i+1)*m+j, (i+1)*m+j+1, i*m+j+1) for i in range(len(xs)-1) for j in range(m-1)]; return finish(name, vs, FC, bd, bend, 2)

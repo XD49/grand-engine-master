@@ -42,7 +42,7 @@ Heights are in metres above the foot of the low stretch. x runs along the wall f
 | The same two tests on the solid shapes, read back from FBX | 0 and 0 |
 | Bare rock through the snow behind the edge | 0 % |
 | Texture | about 57 pixels a metre, a little under the 64 |
-| Swap to the far piece at 120 m, day fog | worst patch 2.4 to 3.7 grey steps, at the edge of what I call invisible |
+| Swap to the far piece at 120 m, day fog | worst patch 2.4 to 3.7 grey steps, at the edge of what I call invisible. **Tested at the wrong height: the swap is now 210 m, see ART-CLIFF-5.** The step pieces were not drawn again at 210 m |
 
 ## Files
 
