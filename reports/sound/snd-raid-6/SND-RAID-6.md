@@ -4,23 +4,29 @@ The director approved SND-RAID-5 and picked **siren A, one siren behind the moun
 
 Those two sounds are too long when the beats come fast. This page adds a short form of each. They are the same two sounds, not new ideas.
 
-**See and hear:** `D:\Game Dev\Dopamine Factory\reports\sound\snd-raid-6\clips\index.html` on the home PC. 4 clips, 1.8 MB, not in git.
-**First one to hear:** `fast`, the last five beats at their real speed. It is 30 s.
+**See and hear:** `D:\Game Dev\Dopamine Factory\reports\sound\snd-raid-6\clips\index.html` on the home PC. 6 clips, 3.2 MB, not in git.
+**First one to hear:** `ending`, the last four beats and then the blast. It is 30 s.
+
+**Corrected after the Checker's first look:** I had counted the beats with a 3 minute thaw. In the crash world the thaw takes 2 minutes, so the beats are fewer and further apart. The `fast` clip is gone and `ending` takes its place. The two short sounds did not change.
 
 ## Weak points first
 
 1. **Nobody has listened to any of this.**
-2. **In the last two gaps the siren runs into the next pulse.** Those gaps are 4.4 and 3.7 s, and the siren is loudest 4.6 s after its blow. The blow is still 9.5 dB louder on full-range speakers, but only about 2 dB on a phone. I kept the 2.6 s wait because he approved it.
-3. **Every short beat is the same recording.** About seven play in the last 45 s, so he may notice the repeat. A small random change of speed in the game helps. Real variants can come next.
+2. **The boom of the blast is weaker than the new pulse.** It should be the biggest sound of the raid. Its loudest part is 4 dB quieter than the pulse's blow, and 7 dB quieter on a phone. It is my old sound from 20 December, and it also clicks at its start and its end. I did not change it, because nobody has ordered that. In these clips I only faded its two ends.
+3. **After the blast the beats are only 3.5 s apart,** and the short siren is 4.2 s long. With a siren on every beat, one runs into the next without a pause. On a phone the blow is only about 2 dB louder than the siren.
 4. **The short siren climbs less.** It starts near 590 Hz, peaks near 790 and ends near 560. The long one holds near 830 for some seconds, and that hold is what I took out.
 5. **The change from long to short is sudden:** one beat is long and the next is short. The `change` clip is there to judge that.
-6. **The machines, the guns and the fire are not in these clips.** In the real last minute they are all sounding too.
+6. **Every short beat is the same recording.** Five play before the blast, and more after it if he waits. A small random change of speed in the game helps. Real variants can come next.
+7. **The machines, the guns, the fire and the breaking ice are not in these clips.**
+8. **I worked the times out from the code.** I did not measure them in a running game.
 
 ## The clips
 
 | Clip | What it is |
 |---|---|
-| `fast` | the last five beats before the ice is gone, with the game's own gaps: 7.5, 6.3, 5.3 and 4.4 s |
+| `ending` | the last four beats with a full fire, then the blast. The gaps are 9.2, 7.1 and 5.4 s, and the blast comes 2.4 s after the last beat. That beat has no siren |
+| `after_every` | the blast, 10 s of quiet, then beats 3.5 s apart with a siren on every beat |
+| `after_second` | the same, with a siren on every second beat |
 | `change` | one long beat, then one short beat |
 | `pulse_short` | the pulse alone, 3.7 s |
 | `siren_short` | the siren alone, 4.2 s |
@@ -31,7 +37,7 @@ Those two sounds are too long when the beats come fast. This page adds a short f
 
 ## For the Coder, when it is wired
 
-The gaps come from `SwarmSleeper.cs` on `origin/survival/sleeper-1`: 22 s at first, 3.5 s at the end. With a full fire that is 14 beats in 3 minutes.
+The times come from `SwarmSleeper.cs` and `CrashWatchSettings.cs` on `origin/survival/sleeper-1`. The thaw takes 120 s with a full fire. That gives 9 beats before the blast: 4 long and 5 short. The gaps go from 22 s down to 5.4 s. A weaker fire thaws more slowly and gives more beats.
 
 | | Long | Short |
 |---|---|---|
@@ -42,23 +48,28 @@ The gaps come from `SwarmSleeper.cs` on `origin/survival/sleeper-1`: 22 s at fir
 | Siren starts, after the pulse file starts | 4.72 s | 3.20 s |
 | Siren volume, against the pulse | 0.42 | 0.42 |
 
-- **Start the pulse file early,** by 2.12 or 0.60 s, so that the blow lands on the beat and on the flash. If the file starts on the beat instead, the blow comes late, and by a different amount in each form.
+- **Start the pulse file early** when the next beat is known, by 2.12 or 0.60 s, so that the blow lands on the beat and on the flash. If the file starts on the beat instead, the blow comes late, and by a different amount in each form.
+- **The first beat is not known early.** It comes when the thaw passes 0.08, or when the fire is lit again. My advice is to wait 2.12 s from that moment and let the pulse draw in first. The first wave then also comes 2.12 s later, so the Lead must agree. If not, start the long file 2.12 s in, at the blow, for that beat only.
+- **If the beat is called off while the pulse draws in,** because the fire goes out or he takes the core, fade the pulse out in 0.2 s.
 - The siren is always 2.6 s after the blow.
 - Let the siren ring out over the next pulse. Do not cut it.
+- **At the blast, drop a siren that is still waiting.** With a full fire the last siren would start 0.2 s after the boom, in the quiet that is meant to be his chance. If a siren is already sounding, fade it out in 0.5 s under the boom.
+- **After the blast it is quiet for 10 s.** Then a beat comes every 3.5 s until he takes the core, if the fire still burns. Use the short files. Whether the siren is on every beat or every second one is question 2.
 - When he carries the core, the gaps go from 6 s to 20 s. The same 12 s rule works there.
 - If the fire goes out, no new beat comes. A siren already waiting for its 2.6 s should still play: the core did call.
-- The siren and the next blow together reach 0.9 of full volume in the fastest beats, before any other sound. The mix needs room for that.
+- A siren and the next blow together can reach 0.9 of full volume, before any other sound. The mix needs room for that.
 
 ## Questions for him
 
 1. Do the last beats feel right: yes, too much siren, or too busy?
-2. Is the change from long to short fine: yes or no?
+2. After the blast: a siren on every beat, or on every second beat?
+3. Is the change from long to short fine: yes or no?
 
-If it is too much siren, my first fix is to play it on every second beat when the gap is under 6 s. That needs no new sound.
+My pick for question 2, unheard: every second beat. The blow then lands clear of the siren half the time.
 
 ## Files
 
-`ArtSource/Sound/snd_raid_6/`, 4 files: mono, 44.1 kHz, 16 bit, peak 0.70 or lower. The two `demo_` files are for listening only. Nothing is in Unity and nothing is wired.
+`ArtSource/Sound/snd_raid_6/`, 6 files: mono, 44.1 kHz, 16 bit, peak 0.70 or lower. The four `demo_` files are for listening only. Nothing is in Unity and nothing is wired.
 
 ![Spectrograms](spectrograms.jpg)
 
