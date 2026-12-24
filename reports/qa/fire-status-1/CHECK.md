@@ -1,4 +1,29 @@
-# Check: FIRE-STATUS-1, the fire says if it lasts the night
+# Check: FIRE-STATUS-1, corrected page
+
+**SEND BACK stays.** The page is honest now, but the proof is still missing. It needs runs, and they wait for the PC.
+
+Checked at `fcf5df153` on `survival/one-1`. I read the changed page and the gate's own lines. No game code changed for the fire.
+
+**Still owed, and named on the page:**
+1. A fire that says "Lasts the night", left alone until dawn.
+2. Pictures with the words, and with the forced clock written on them.
+3. The repair of the rule for a fire he walks away from.
+4. The count's error: 14%, the limit is 10%. The gate is red on this line.
+
+**New from the gate lines:**
+
+5. **The explanation of 0.9 against 46 minutes covers only half.** The page says that the wind blows the young flame out. Behind walls the wind at that fire was 0.1 m/s, and the count still gave only 2.2 minutes. So for that row wind is not the cause. The page calls it a reading, not a proof.
+6. **Those 2.2 minutes were not left to the end.** The gate followed that fire for one minute and then laid on more logs. It did follow the count: 36, 30 and 18 kW.
+7. **The change after a wall is taken away still takes 2.5 to 2.7 seconds.** Systems asks for one. The page's list of what is owed leaves this out. It needs Systems' yes or a repair.
+
+For the Lead: at dusk, two thick logs laid on burning sticks lose their flame in about 1 minute in the open wind and 2 minutes behind walls, by the count. Four logs that burn well hold 46 minutes. The approved number is 7 minutes for a log. This makes fire hard to rely on in the evening, and it still has no owner.
+
+Repaired: the log sizes are given, the missing words on the stills are named, and the gate lines are committed.
+
+---
+
+## Older check
+
 
 **SEND BACK.** No test let a fire that said "Lasts the night" burn to dawn, and none of the three pictures shows the words.
 

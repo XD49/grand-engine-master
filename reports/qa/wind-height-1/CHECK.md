@@ -1,4 +1,19 @@
-# Check: WIND-HEIGHT-1, and the walker list with the revert
+# Check: WIND-HEIGHT-1, corrected page
+
+**PASS WITH NOTES.** The clothes table is right now, and the gate's lines are committed.
+
+Checked at `fcf5df153` on `survival/one-1`. I read the changed page against the gate's own lines.
+
+1. **The note about the pictures is on the page, not on the pictures.** He was set at 78 m by the gate, and the HUD shows 3 m/s where the rule used 4.7. Rule: anything forced is written on the still. It can wait for the next run.
+2. **The gate is red on two lines, by 8 frames of 9,336 and 1 of 8,838.** The largest error at him is 0.03 m/s. The page names it.
+3. **The false -14 m/s wind at nightfall still has no owner.** The page gives the cause and says that the Lead decides.
+
+Holds up: at 2.8 to 2.9 m/s made clothes keep out 0.6 to 0.9 degrees, the suit all of it (6.4 to 6.6), the coat nothing. These are the numbers in the gate lines.
+
+---
+
+## Older check
+
 
 **PASS WITH NOTES.** The curve and the clothes limits are the approved ones. One picture shows a wind that does not fit its own numbers, and I found the cause of the -14 m/s wind.
 
