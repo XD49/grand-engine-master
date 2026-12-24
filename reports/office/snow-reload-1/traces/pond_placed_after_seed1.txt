@@ -1,0 +1,41 @@
+CWPROBE === SLEEPER-1 the walk gate, seed 1: from the start line, real keys and the mouse, nothing keeps him alive ===
+CWPROBE   ok   the start line's one player is up (the new body)
+CWPROBE   ok   the crash world and the Watcher's gaze are up
+CWPROBE   ok   the rifle is in his hands
+CWPROBE   ok   3 sleepers stand (3)
+CWPROBE   COREHOME sight: he knows a machine he has a clear line to within 150 m, or one within 8 m (heard)
+CWPROBE   FORCED: the clock set from 20:00 to 12:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate
+CWPROBE   SNOWGEN: the generator's born snow 0.350 m, crust 0.150 m, crust share 0.429; the window streams
+CWPROBE   SNOWX start point 0 (1.5, -135.7), 9.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 18.53
+CWPROBE   SNOWX start point 1 (2.2, -135.0), 8.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 18.31
+CWPROBE   SNOWX start point 2 (3.0, -134.3), 7.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 18.12
+CWPROBE   SNOWX start point 3 (3.7, -133.7), 6.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 17.94
+CWPROBE   SNOWX start point 4 (4.4, -133.0), 5.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 17.79
+CWPROBE   BARE start: 3428 of 670631 dry land points (no water, not rock) in the window have no born snow; the nearest 68 m from him at (-51, -95), 69 m from the crash, bearing off his view -49 deg
+CWPROBE   SNOWTRACE on: map 168x168 points every 3 m within 250 m of the crash; the window 512 x 512 m at (-256, -384), cell 0.50 m
+CWPROBE   SNOWMAP start: 21783 points read (6441 outside the circle or the window), loose mean 0.16 m, 1 at 0.5 m or more
+CWPROBE   ROCKS start: 43 rock colliders within 250 m of the crash: Crash site (LD grey box CrashSite_v02) 34; start rock bank (WIND-1) 7; Terrain1b 2; 
+CWPROBE   SNOWMAP +5 s: 21783 points read (6441 outside the circle or the window), loose mean 0.16 m, 1 at 0.5 m or more; against the start: 18 rose > 0.1 m (most +0.27 at 26 m from the crash, 14 east -22 north), 8 fell > 0.1 m (most -0.20); ground height moved > 0.1 m at 0 (most 0.00)
+CWPROBE   ROCKS +5 s: 53 rock colliders within 250 m of the crash (CHANGED): Crash site (LD grey box CrashSite_v02) 34; Terrain1b 19; 
+CWPROBE   SNOWX +5 s point 0 (1.5, -135.7), 9.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 18.53
+CWPROBE   SNOWX +5 s point 1 (2.2, -135.0), 8.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 18.31
+CWPROBE   SNOWX +5 s point 2 (3.0, -134.3), 7.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 18.12
+CWPROBE   SNOWX +5 s point 3 (3.7, -133.7), 6.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 17.94
+CWPROBE   SNOWX +5 s point 4 (4.4, -133.0), 5.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 17.79
+CWPROBE   BARE +5 s: 3428 of 670631 dry land points (no water, not rock) in the window have no born snow; the nearest 68 m from him at (-51, -95), 69 m from the crash, bearing off his view -49 deg
+CWPROBE   POND place: he is placed by Walker.Teleport at (-97.0, 7.5, -308.0), 35 m from the patch
+CWPROBE   SNOWWIN 8.6 s: the ground window moved -192, -384 points (move 1); now at (-352, -576); he is 207 m from the crash; phase: the start; the crash is inside the window
+CWPROBE   BARE 1 s after window move 1: 2397 of 723802 dry land points (no water, not rock) in the window have no born snow; the nearest 56 m from him at (-122, -258), 183 m from the crash, bearing off his view -16 deg
+CWPROBE   SNOWMAP 10 s (1 s after window move 1; he is 207 m from the crash; window moves 1): 12296 points read (15928 outside the circle or the window), loose mean 0.16 m, 1 at 0.5 m or more; against the start: 19 rose > 0.1 m (most +0.35 at 222 m from the crash, -49 east -217 north), 10 fell > 0.1 m (most -0.20); ground height moved > 0.1 m at 0 (most 0.00)
+CWPROBE   ROCKS after window move 1: 50 rock colliders within 250 m of the crash (CHANGED): Crash site (LD grey box CrashSite_v02) 34; Terrain1b 16; 
+CWPROBE   SNOWX 1 s after window move 1 point 0 (1.5, -135.7), 9.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 18.53
+CWPROBE   SNOWX 1 s after window move 1 point 1 (2.2, -135.0), 8.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 18.31
+CWPROBE   SNOWX 1 s after window move 1 point 2 (3.0, -134.3), 7.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 18.12
+CWPROBE   SNOWX 1 s after window move 1 point 3 (3.7, -133.7), 6.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 17.94
+CWPROBE   SNOWX 1 s after window move 1 point 4 (4.4, -133.0), 5.1 m from the crash: packedGen 0.150, snowGen 0.350, pressed 0.000, loose 0.200, packed 0.150; THE FEET READ 0.20; ground 17.79
+CWPROBE   SNOWMAP 10 s (every 10 s; he is 207 m from the crash; window moves 1): 12296 points read (15928 outside the circle or the window), loose mean 0.16 m, 1 at 0.5 m or more; against the start: 21 rose > 0.1 m (most +0.37 at 222 m from the crash, -49 east -217 north), 13 fell > 0.1 m (most -0.20); ground height moved > 0.1 m at 0 (most 0.00)
+CWPROBE   SNOWMAP 20 s (every 10 s; he is 207 m from the crash; window moves 1): 12296 points read (15928 outside the circle or the window), loose mean 0.16 m, 1 at 0.5 m or more; against the start: 21 rose > 0.1 m (most +0.37 at 222 m from the crash, -49 east -217 north), 13 fell > 0.1 m (most -0.20); ground height moved > 0.1 m at 0 (most 0.00)
+CWPROBE   POND placed and settled after 12.0 s: the ground window moved 1 times; he stands at (-97.0, -308.0), 35 m from the patch (drawn within 128 m: yes); the patch (15 m): 2822 dry points, 0 with no born snow, born snow mean 0.350 m, loose at its middle 0.200 m; camera bob: none in the scene; BodyRig: none in the scene
+CWPROBE   POND still pond_placed_after.png (place): he stands at (-97, -308); camera at (-104.8, 15.1, -290.6) looking at (-115.4, 5.6, -266.8), field of view 55 deg, 1920x1080, no HUD; clock 12:12; dry land points in view (drawn: within 128 m of him; not checked for hiding) 31296, with no born snow 617; the patch (15 m): 2322 dry points, born snow mean 0.350 m
+CWPROBE RESULT pond still: done, the walk not run
+CWPROBE seed 1 done, exit 0

@@ -139,7 +139,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var fc = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>();
             object fv = typeof(Walker).GetField("flatVel", bf)?.GetValue(pl), vyv = typeof(Walker).GetField("vy", bf)?.GetValue(pl);
             var cc = pl.GetComponent<CharacterController>();
-            st += $"; free climber {(fc ? (fc.OnWall ? "ON the wall (" + fc.Now + ": " + fc.Note + ")" : "off") : "none")}; Held {pl.Held}; rules {(pl.Rules == null ? "none" : pl.Rules.GetType().Name)}; controller velocity {(cc ? cc.velocity.ToString("0.00") : "-")}; walk flatVel {fv}; vy {vyv:0.00}";
+            st += $"; free climber {(fc ? (fc.OnWall ? "ON the wall (" + fc.Now + ": " + fc.Note + ")" : "off") + $", attaches {fc.Attaches}, face {fc.FaceDeg:0} deg" : "none")}; {SnowLive30()}; Held {pl.Held}; rules {(pl.Rules == null ? "none" : pl.Rules.GetType().Name)}; controller velocity {(cc ? cc.velocity.ToString("0.00") : "-")}; walk flatVel {fv}; vy {vyv:0.00}";
             return $"HELD BY [{string.Join(", ", held)}] (the walk's share {pl.HeldSpeedShare:0.00}){st}; stamina {(mb ? mb.Stamina : -1f):0}/{(mb ? mb.Top : -1f):0}; ground kind {kind}; solid within 2 m but the ground [{string.Join(" | ", near)}]";
         }
         // OFFICE-SNOW-RELOAD-1 (Lead): dry land (no water, not rock) with no born snow in the whole window, and the nearest such point to him
@@ -158,6 +158,18 @@ namespace GE.Survival.CrashWatch.EditorTools
         // OFFICE-SNOW-RELOAD-1 (Lead): one still pair by a pond at the start, no walking first. -cwPond pick: the run without the fix finds
         // the largest patch of dry land with no born snow away from any water's edge and with a pond near it, and writes the camera to
         // stills/pond_spot.txt; -cwPond use: the run with the fix reads that file. A test camera of its own renders to a texture (no HUD).
+        // Lead: is the camera bob (WalkPlayCam) live here, and the old body (BodyRig)? Each by its enabled state, with the bob's size
+        static float SnowLooseAt30(Vector3 p) { if (sd30 == null || !sd30.Contains(p.x, p.z)) return -1f; sd30.Nearest(p.x, p.z, out int i, out int j); return sd30.LooseAt(i, j); }
+        static string SnowLive30()
+        {
+            // by type name: the probe's assembly does not reference the WalkPlay or Anim assemblies
+            var all = Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var cams = all.Where(x => x && x.GetType().Name == "WalkPlayCam").ToList(); var bodies = all.Where(x => x && x.GetType().Name == "BodyRig").ToList();
+            System.Func<object, string, float> fl = (o, n) => { if (o == null) return -1f; var f = o.GetType().GetField(n); return f != null ? System.Convert.ToSingle(f.GetValue(o)) : -1f; };
+            string c = cams.Count == 0 ? "camera bob: none in the scene" : "camera bob: " + string.Join(", ", cams.Select(x => { var feel = x.GetType().GetField("Feel")?.GetValue(x); return $"{(x.isActiveAndEnabled ? "LIVE" : "off")} (bob {fl(feel, "bobCm"):0.0} cm, sway {fl(feel, "swayCm"):0.0} cm)"; }));
+            string b = bodies.Count == 0 ? "BodyRig: none in the scene" : "BodyRig: " + string.Join(", ", bodies.Select(x => $"{(x.isActiveAndEnabled ? "LIVE" : "off")} on {x.gameObject.name}"));
+            return c + "; " + b;
+        }
         static IEnumerator SnowPond30()
         {
             var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-cwPond"); string mode = ai >= 0 && ai + 1 < args.Length ? args[ai + 1] : "pick";
@@ -198,6 +210,19 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (!System.IO.File.Exists(spotF)) { Say("  POND: no pond_spot.txt (run -cwPond pick first)"); yield break; }
                 var v = System.IO.File.ReadAllText(spotF).Split(' ').Select(t => float.Parse(t, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
                 cp = new Vector3(v[0], v[1], v[2]); look = new Vector3(v[3], v[4], v[5]); patch = new Vector3(v[6], v[7], v[8]); pond = new Vector3(v[9], v[10], v[11]);
+                if (mode == "place")
+                {
+                    // Lead: he is PLACED, with the game's own teleport (Walker.Teleport), 35 m from the patch on the camera's side, and waits until the ground settles
+                    var dir = Flat(patch - pond); dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward; var at = patch + dir * 35f;
+                    int sh0 = sShifts30; float yawP = Mathf.Atan2(-dir.x, -dir.z) * Mathf.Rad2Deg;
+                    if (d.Contains(at.x, at.z)) at.y = d.GroundHeight(at.x, at.z) + 0.6f; else at.y = cp.y;
+                    T.Player.Teleport(at, yawP); Say($"  POND place: he is placed by Walker.Teleport at ({at.x:0.0}, {at.y:0.0}, {at.z:0.0}), {Flat(at - patch).magnitude:0} m from the patch");
+                    float tw = Time.time, lastSh = Time.time; int shSeen = sShifts30;
+                    while (Time.time - tw < 60f) { if (sShifts30 != shSeen) { shSeen = sShifts30; lastSh = Time.time; } if (Time.time - tw >= 12f && Time.time - lastSh >= 8f) break; yield return null; }
+                    var me = T.Player.transform.position; d = sd30;
+                    float sg = 0f; int sn = 0, sb = 0; for (int j = 0; j < d.Nz; j++) for (int i = 0; i < d.Nx; i++) { var pp = d.PointAt(i, j); if (Flat(pp - patch).magnitude > 15f || d.HasWater(i, j) || d.KindAt(i, j) == GroundKind.Rock) continue; sn++; sg += d.BaseSnowAt(i, j); if (d.BaseSnowAt(i, j) <= 0.001f) sb++; }
+                    Say($"  POND placed and settled after {Time.time - tw:0.0} s: the ground window moved {sShifts30 - sh0} times; he stands at ({me.x:0.0}, {me.z:0.0}), {Flat(me - patch).magnitude:0} m from the patch (drawn within 128 m: {(Flat(me - patch).magnitude < 128f ? "yes" : "NO")}); the patch (15 m): {sn} dry points, {sb} with no born snow, born snow mean {(sn > 0 ? sg / sn : 0f):0.000} m, loose at its middle {SnowLooseAt30(patch):0.000} m; {SnowLive30()}");
+                }
             }
             var go = new GameObject("pond test camera"); var cam = go.AddComponent<Camera>(); var mc = Camera.main; if (mc) cam.CopyFrom(mc);
             cam.transform.position = cp; cam.transform.rotation = Quaternion.LookRotation(look - cp); cam.fieldOfView = fov; cam.nearClipPlane = 0.1f; cam.farClipPlane = 2000f;
