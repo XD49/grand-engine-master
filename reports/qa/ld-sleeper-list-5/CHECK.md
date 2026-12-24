@@ -1,9 +1,9 @@
 # Check: LD-SLEEPER-LIST-5 with the notes in, and the repaired LD-BEAT-PLACE-2 file
 
-**Later, at `dadae4755`: still PASS.** Only the page changed, not the list.
+**Later, at `32d42cbea`: still PASS.** Only the page changed, not the list.
 
 - **The Lead has decided: seeds 8, 9 and 35 stay as they are, below 30°** (park, add 137). The page says so.
-- **One mark is missing.** The Lead also ordered seeds 8 and 35 marked "not for a first play", for the little wood at the first sleeper (park, add 139). The page and the list do not have it yet.
+- **Seeds 8 and 35 are marked "not for a first play",** for the little wood at the first sleeper, as the Lead ordered (park, add 139). The mark is on the page. The list file for the game does not carry it.
 
 The question to the Lead below is answered by this.
 
