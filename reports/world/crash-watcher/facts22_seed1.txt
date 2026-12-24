@@ -34,12 +34,12 @@
   ok   the same seed gives the same contents in the same places in the second Play
   ok   the second Play: seat row: crewman is searched and the coat is on
       the wood words, at F1, by his own hand:
-  ok   set on the flames: crosshair 2 cm from hot wood, 0.2 m from the fire's middle; the game said: "the stick on the fire"; caught after 1.1 s
-  ok   set beside the fire, inside the old 1.6 m: crosshair 110 cm from hot wood, 1.4 m from the fire's middle; the game said: "set the stick down"; did not catch
-  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 104 cm from hot wood, 1.4 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.9 s
-  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 31 cm from hot wood, 0.1 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 3.3 s
-  ok   set on embers with no flame: crosshair 3 cm from hot wood, 0.1 m from the fire's middle; the game said: "the stick on the fire", then after 7.0 s "the stick caught"; caught after 7.0 s
-  ok   set on the last moment of the glow: crosshair 3 cm from hot wood, 0.1 m from the fire's middle; the game said: "the stick on the fire", then after 26.1 s "the stick caught"; caught after 26.1 s
+  ok   set on the flames: crosshair 0 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire"; caught after 1.0 s
+  ok   set beside the fire, inside the old 1.6 m: crosshair 103 cm from hot wood, 1.4 m from the fire's middle; the game said: "set the stick down"; did not catch
+  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 97 cm from hot wood, 1.4 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.7 s
+  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 18 cm from hot wood, 0.1 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.3 s
+  ok   set on embers with no flame: crosshair 1 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 3.9 s "the stick caught"; caught after 3.9 s
+  ok   set on the last moment of the glow: crosshair 1 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 9.4 s "the stick caught"; caught after 9.4 s
   ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
   ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
 === WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===

@@ -9,6 +9,7 @@ namespace GE.Survival.WatchGaze
     {
         [Tooltip("The switch (watcherRaid). Off = nothing is made")] public bool on = false;
         [Header("The gaze")]
+        [Tooltip("Crouching: the two points of him the eye must see, m over his feet (standing they are 1.6 and 0.9)")] public float crouchHeadM = 1.1f, crouchBodyM = 0.6f;
         [Tooltip("Turn speed, degrees a second")] [Range(5f, 60f)] public float turnDegS = 15f;
         [Tooltip("Settle time on the called place, s")] [Range(0f, 15f)] public float settleS = 5f;
         [Tooltip("Light width when locked, m (decided: the 6 m pool)")] [Range(6f, 120f)] public float lockedWidthM = 12f;

@@ -1,9 +1,9 @@
 === ART-CRASH-FIX, seed 2: the hour is SET to 12:00, the weather is the game's own (Snowfall, wind 1.2 m/s) ===
-  HULL_Nose: 44.1 m2 under its roof; the floor was found under 17.5 m2 of that; it lies 26 cm under the snow on average; it stands OVER the snow on 5.6 m2 (highest 35 cm over, at 37.1, -102.7)
+  HULL_Nose: 44.1 m2 under its roof; the floor was found under 36.4 m2 of that; it lies 33 cm under the snow on average; it stands OVER the snow on 13.9 m2, more than 35 cm over on 8.8 m2 (highest 179 cm over, at 41.4, -96.7)
   ok   HULL_Nose: the hull floor is there under the roof
-  HULL_Mid: 69.4 m2 under its roof; the floor was found under 19.1 m2 of that; it lies 33 cm under the snow on average; it stands OVER the snow on 5.1 m2 (highest 35 cm over, at 21.7, -130.4)
+  HULL_Mid: 69.4 m2 under its roof; the floor was found under 59.3 m2 of that; it lies 37 cm under the snow on average; it stands OVER the snow on 24.4 m2, more than 35 cm over on 19.3 m2 (highest 171 cm over, at 15.9, -130.6)
   ok   HULL_Mid: the hull floor is there under the roof
-  HULL_Tail: 43.7 m2 under its roof; the floor was found under 28.3 m2 of that; it lies -3 cm under the snow on average; it stands OVER the snow on 16.3 m2 (highest 35 cm over, at 12.2, -172.3)
+  HULL_Tail: 43.7 m2 under its roof; the floor was found under 35.5 m2 of that; it lies 2 cm under the snow on average; it stands OVER the snow on 14.9 m2, more than 35 cm over on 1.8 m2 (highest 404 cm over, at 14.2, -165.3)
   ok   HULL_Tail: the hull floor is there under the roof
   snow banks: 17 in the model, 1 with a collider (the others are look only)
   ok   a line from above hits every solid bank (1 of 1)

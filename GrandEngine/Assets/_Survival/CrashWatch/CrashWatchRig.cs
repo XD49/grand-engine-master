@@ -172,6 +172,7 @@ namespace GE.Survival.CrashWatch
             // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
             if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
+            CrashWatchRocks.Tick(this); // the cover rocks need the crash laid and the Watcher's eye placed
             HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }

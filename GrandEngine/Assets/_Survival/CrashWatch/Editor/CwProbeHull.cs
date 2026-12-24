@@ -29,18 +29,24 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var ax = rr.transform.right; { float best = 0f; foreach (var a in new[] { rr.transform.right, rr.transform.up, rr.transform.forward }) { var f = Flat(a); if (m) { var loc = rr.transform.InverseTransformDirection(a); float len = Mathf.Abs(loc.x) * m.bounds.size.x + Mathf.Abs(loc.y) * m.bounds.size.y + Mathf.Abs(loc.z) * m.bounds.size.z; len *= f.magnitude; if (len > best) { best = len; ax = f.normalized; } } } }
                 var side = new Vector3(-ax.z, 0f, ax.x);
                 // the floor against the snow, and a place to stand inside
-                const float cell = 0.25f; int roofed = 0, floorN = 0, shows = 0; float sum = 0f, worst = -9f; Vector3 worstAt = b.center, inAt = b.center; float inBest = 1e9f; bool gotIn = false;
+                const float cell = 0.25f; int roofed = 0, floorN = 0, shows = 0, high = 0; float sum = 0f, worst = -9f; Vector3 worstAt = b.center, inAt = b.center; float inBest = 1e9f; bool gotIn = false;
                 for (float x = b.min.x; x <= b.max.x; x += cell) for (float z = b.min.z; z <= b.max.z; z += cell)
                 {
                     float y = r.GroundY(x, z); float head = -1f;
                     foreach (var hit in Physics.RaycastAll(new Vector3(x, y + 0.7f, z), Vector3.up, 12f)) if (hit.collider.name == name && (head < 0f || hit.distance < head)) head = hit.distance;
                     if (head < 0f) continue; roofed++;
-                    float top = -99f; foreach (var hit in Physics.RaycastAll(new Vector3(x, y + 0.6f, z), Vector3.down, 1.6f)) if (hit.collider.name == name && Mathf.Abs(hit.normal.y) > 0.8f && hit.point.y < y + 0.35f && hit.point.y > top) top = hit.point.y;
-                    if (top > -90f) { floorN++; float over = top - y; sum += over; if (over > 0f) shows++; if (over > worst) { worst = over; worstAt = new Vector3(x, top, z); } }
+                    // the floor: the lowest up-facing face of this hull that has the hull over it, at ANY height (Checker: the 0.35 m limit hid floor in the air)
+                    float top = -99f; var from = new Vector3(x, b.max.y + 1f, z); float left = b.size.y + 4f;
+                    for (int k = 0; k < 16 && left > 0f && Physics.Raycast(from, Vector3.down, out var fh, left, ~0, QueryTriggerInteraction.Ignore); k++)
+                    {
+                        if (fh.collider.name == name && fh.normal.y > 0.8f) { bool under = false; foreach (var up in Physics.RaycastAll(fh.point + Vector3.up * 0.1f, Vector3.up, 12f)) if (up.collider.name == name) under = true; if (under) top = fh.point.y; }
+                        left -= fh.distance + 0.02f; from = fh.point + Vector3.down * 0.02f;
+                    }
+                    if (top > -90f) { floorN++; float over = top - y; sum += over; if (over > 0f) shows++; if (over > 0.35f) high++; if (over > worst) { worst = over; worstAt = new Vector3(x, top, z); } }
                     bool free = true; foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + 0.8f, z), 0.3f)) if (Mine(c)) free = false;
                     float d = (new Vector3(x, 0f, z) - Flat(b.center)).sqrMagnitude; if (free && head > 0.6f && d < inBest) { inBest = d; inAt = new Vector3(x, y, z); gotIn = true; }
                 }
-                Say($"  {name}: {roofed * cell * cell:0.0} m2 under its roof; the floor was found under {floorN * cell * cell:0.0} m2 of that; it lies {(floorN > 0 ? -sum / floorN * 100f : 0f):0} cm under the snow on average; it stands OVER the snow on {shows * cell * cell:0.0} m2 (highest {worst * 100f:0} cm over, at {worstAt.x:0.0}, {worstAt.z:0.0})");
+                Say($"  {name}: {roofed * cell * cell:0.0} m2 under its roof; the floor was found under {floorN * cell * cell:0.0} m2 of that; it lies {(floorN > 0 ? -sum / floorN * 100f : 0f):0} cm under the snow on average; it stands OVER the snow on {shows * cell * cell:0.0} m2, more than 35 cm over on {high * cell * cell:0.0} m2 (highest {worst * 100f:0} cm over, at {worstAt.x:0.0}, {worstAt.z:0.0})");
                 Check22(floorN > 0, $"{name}: the hull floor is there under the roof");
                 // the stills
                 Vector3 camOut = b.center + side * (b.extents.magnitude + 9f) + ax * 5f; camOut.y = r.GroundY(camOut.x, camOut.z) + 3.2f;
@@ -69,7 +75,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Check22(lands, $"a body let fall from 3 m over {tallest.name} lands on it ({(lands ? "it stops on the bank" : "it does NOT stop on the bank")}; its top is {tallH:0.0} m over the snow beside it)");
                 O.Move.Place(tallTop + Vector3.up * 0.05f, 0f); yield return Wait(2f); float sink = tallTop.y - pt.position.y;
                 Say($"      he was set on its top with the bot's own placing and is {sink * 100f:0} cm under the top after 2 s (the placing puts him on the snow, so this may be the bot and not the bank)");
-                var cam = tallTop + new Vector3(6f, 2.5f, 6f); Shot("bank_he_stands", cam, pt.position + Vector3.up * 0.9f, $"he stands on the snow bank {tallest.name}"); yield return null;
+                var cam = tallTop + new Vector3(6f, 2.5f, 6f); Shot("bank_solid", cam, tallTop, sink < 0.3f ? $"he stands on the snow bank {tallest.name}" : $"the solid snow bank {tallest.name}. He is NOT on it: the bot's placing left him {sink * 100f:0} cm under its top"); yield return null;
             }
             Say("  NOT done by the bot: walking up a bank and climbing it by the keys");
             Say($"RESULT cw27 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);

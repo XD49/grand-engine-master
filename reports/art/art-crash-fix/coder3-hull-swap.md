@@ -57,3 +57,9 @@ Seeds 1 to 3 pass with the new model, 0 exceptions (`facts22_seed1..3.txt`).
 
 ## My suggestion
 The patches need a decision, not a tweak by me. Either the hulls sink deeper (today 25 cm), or the floor is left out of the model and the snow is the floor, or the bare steel floor is wanted. The tail hull needs it most.
+
+## Added after the Checker's notes on 9a3eaa482
+
+1. The bare-floor table is too low. My measure dropped all floor more than 0.35 m over the snow. Seed 2's middle hull has an open end in the air and still got the smallest number. A new measure without that limit comes with the next push.
+2. The still "bank he stands" shows nobody on the bank. The facts have him 205 cm under its top. The still and its caption are wrong and will be replaced or removed.
+3. The solid bank's top against the snow beside it: 0.1 m over on seed 1, 1.4 m UNDER on seed 2, 1.6 m over on seed 3. So on seed 2 the bank is buried and does nothing.

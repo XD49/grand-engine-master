@@ -91,13 +91,23 @@ namespace GE.Survival.WatchGaze
 
         // nothing solid between the eye and his head or his hips
         static readonly RaycastHit[] hits = new RaycastHit[16];
+        // crouching helps him hide (director 12-24): the two test points come down. CrouchForce: -1 = the body says, 0 / 1 = a gate forces it
+        public static int CrouchForce = -1; GE.Survival.AnimMix.MixBody mixBody; Transform mixOf;
+        public bool IsCrouched { get { if (CrouchForce >= 0) return CrouchForce == 1; var him = Host != null ? Host.Him : null; if (!him) return false; if (mixOf != him) { mixOf = him; mixBody = him.GetComponentInChildren<GE.Survival.AnimMix.MixBody>(); } return mixBody && mixBody.Crouched; } }
+        bool L0(Vector3 feet, float h, Transform him) { int n = Physics.RaycastNonAlloc(feet + Vector3.up * 0.1f, Vector3.up, hits, h - 0.1f, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (hits[i].collider is MeshCollider && !hits[i].collider.transform.IsChildOf(him)) return false; return true; }
         public bool SightFree(Vector3 feet)
         {
-            var eye = Host.Eye; Transform him = Host.Him;
-            foreach (float h in new[] { 1.6f, 0.9f })
+            var eye = Host.Eye; Transform him = Host.Him; bool low = IsCrouched;
+            foreach (float h in low ? new[] { S.crouchHeadM, S.crouchBodyM } : new[] { 1.6f, 0.9f })
             {
-                var p = feet + Vector3.up * h; var dir = (eye - p).normalized; int n = Physics.RaycastNonAlloc(p + dir * 0.4f, dir, hits, 400f, ~0, QueryTriggerInteraction.Ignore); bool blocked = false;
-                for (int i = 0; i < n && !blocked; i++) if (!hits[i].collider.transform.IsChildOf(him)) blocked = true;
+                // the line starts AT him, so a rock he is pressed against or under counts (ART-ROCK-1, con 11). In the first 0.4 m only a solid
+                // shape of the world (a mesh: rock, hull, ground) hides him: what he holds or wears does not
+                // rock between his feet and this point (a low overhang he is pressed under): that part of him is in the rock's shadow, not in the eye's view
+                if (!L0(feet, h, him)) continue;
+                var p = feet + Vector3.up * h; var dir = (eye - p).normalized; int n = Physics.RaycastNonAlloc(p, dir, hits, 400.4f, ~0, QueryTriggerInteraction.Ignore); bool blocked = false;
+                for (int i = 0; i < n && !blocked; i++) if (!hits[i].collider.transform.IsChildOf(him) && (hits[i].distance > 0.4f || hits[i].collider is MeshCollider)) blocked = true;
+                // a point INSIDE a rock sees out through it (a mesh has no inner faces): a line back from 12 m out toward him finds the rock's outer face
+                if (!blocked) { int m = Physics.RaycastNonAlloc(p + dir * 12f, -dir, hits, 11.95f, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < m && !blocked; i++) if (hits[i].collider is MeshCollider && !hits[i].collider.name.StartsWith("Chunk") && !hits[i].collider.transform.IsChildOf(him)) blocked = true; }
                 if (!blocked && !Host.FarBlocked(eye, p)) return true;
             }
             return false;

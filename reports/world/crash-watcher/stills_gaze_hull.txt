@@ -4,7 +4,6 @@ hull_seed1_HULL_Mid_outside.png: HULL_Mid from outside, noon, the weather not fo
 hull_seed1_HULL_Mid_inside.png: HULL_Mid from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
 hull_seed1_HULL_Tail_outside.png: HULL_Tail from outside, noon, the weather not forced (Snowfall)
 hull_seed1_HULL_Tail_inside.png: HULL_Tail from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
-hull_seed1_bank_he_stands.png: he stands on the snow bank BERM_NoseBank
 hull_seed2_HULL_Nose_outside.png: HULL_Nose from outside, noon, the weather not forced (Snowfall)
 hull_seed2_HULL_Mid_outside.png: HULL_Mid from outside, noon, the weather not forced (Snowfall)
 hull_seed2_HULL_Tail_outside.png: HULL_Tail from outside, noon, the weather not forced (Snowfall)
@@ -29,3 +28,69 @@ gaze_seed1_3_locked_his_view.png: FORCED: the beat was given by hand (no core he
 gaze_seed1_4_locked_from_the_side.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool and the shaft from the side, 26 m off
 gaze_seed1_5_lost_behind_cover.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. He is behind cover: the light is out (it goes out whole while something hides him); the gaze waits on the spot it lost him
 gaze_seed1_6_searching_wide.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. It searches wide round the lost spot; he hides
+hull_seed1_bank_solid.png: the solid snow bank BERM_NoseBank. He is NOT on it: the bot's placing left him 205 cm under its top
+hull_seed2_bank_solid.png: the solid snow bank BERM_NoseBank. He is NOT on it: the bot's placing left him 201 cm under its top
+hull_seed3_bank_solid.png: the solid snow bank BERM_NoseBank. He is NOT on it: the bot's placing left him 206 cm under its top
+rock_seed1_CoverRock_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_A from behind, he stands at its best hidden place
+rock_seed1_CoverRock_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_A_own_light.png: CoverRock_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_B from behind, he stands at its best hidden place
+rock_seed1_CoverRock_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_B_own_light.png: CoverRock_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_C_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_C from behind, he stands at its best hidden place
+rock_seed1_CoverRock_C_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_C from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_C_own_light.png: CoverRock_C in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_D_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_D from behind, he stands at its best hidden place
+rock_seed1_CoverRock_D_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_D from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_D_own_light.png: CoverRock_D in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_E_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_E from behind, he stands at its best hidden place
+rock_seed1_CoverRock_E_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_E from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_E_own_light.png: CoverRock_E in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_Low_A_own_light.png: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_Low_B_own_light.png: CoverRock_Low_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed2_CoverRock_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_A from behind, he stands at its best hidden place
+rock_seed2_CoverRock_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed2_CoverRock_A_own_light.png: CoverRock_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed2_CoverRock_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_B from behind, he stands at its best hidden place
+rock_seed2_CoverRock_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed2_CoverRock_B_own_light.png: CoverRock_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed2_CoverRock_C_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_C from behind, he stands at its best hidden place
+rock_seed2_CoverRock_C_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_C from the Watcher's side, along its own line of sight, 12 m off
+rock_seed2_CoverRock_C_own_light.png: CoverRock_C in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed2_CoverRock_D_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_D from behind, he stands at its best hidden place
+rock_seed2_CoverRock_D_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_D from the Watcher's side, along its own line of sight, 12 m off
+rock_seed2_CoverRock_D_own_light.png: CoverRock_D in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed2_CoverRock_E_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_E from behind, he stands at its best hidden place
+rock_seed2_CoverRock_E_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_E from the Watcher's side, along its own line of sight, 12 m off
+rock_seed2_CoverRock_E_own_light.png: CoverRock_E in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed2_CoverRock_Low_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands at its best hidden place
+rock_seed2_CoverRock_Low_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed2_CoverRock_Low_A_own_light.png: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed2_CoverRock_Low_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from behind, he stands at its best hidden place
+rock_seed2_CoverRock_Low_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed2_CoverRock_Low_B_own_light.png: CoverRock_Low_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed3_CoverRock_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_A from behind, he stands at its best hidden place
+rock_seed3_CoverRock_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed3_CoverRock_A_own_light.png: CoverRock_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed3_CoverRock_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_B from behind, he stands at its best hidden place
+rock_seed3_CoverRock_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed3_CoverRock_B_own_light.png: CoverRock_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed3_CoverRock_C_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_C from behind, he stands at its best hidden place
+rock_seed3_CoverRock_C_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_C from the Watcher's side, along its own line of sight, 12 m off
+rock_seed3_CoverRock_C_own_light.png: CoverRock_C in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed3_CoverRock_D_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_D from behind, he stands at its best hidden place
+rock_seed3_CoverRock_D_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_D from the Watcher's side, along its own line of sight, 12 m off
+rock_seed3_CoverRock_D_own_light.png: CoverRock_D in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed3_CoverRock_E_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_E from behind, he stands at its best hidden place
+rock_seed3_CoverRock_E_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_E from the Watcher's side, along its own line of sight, 12 m off
+rock_seed3_CoverRock_E_own_light.png: CoverRock_E in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed3_CoverRock_Low_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands at its best hidden place
+rock_seed3_CoverRock_Low_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed3_CoverRock_Low_A_own_light.png: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed3_CoverRock_Low_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from behind, he stands at its best hidden place
+rock_seed3_CoverRock_Low_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed3_CoverRock_Low_B_own_light.png: CoverRock_Low_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place

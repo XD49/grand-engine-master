@@ -150,5 +150,10 @@ namespace GE.Survival.CrashWatch
         [Tooltip("The stand lies this far from every crash fire and the wake spot, m (min, max)")] public Vector2 standM = new Vector2(100f, 130f);
         [Tooltip("Trees in the stand, and how far apart they stand, m (min, max): lone and thin")] [Range(1, 20)] public int standN = 6; public Vector2 standGapM = new Vector2(8f, 16f);
         [Tooltip("A stand tree: thickness at the butt / the top, cm; height, m (0 = the night scene's own snag sizes)")] public float standButtCm = 0f, standTopCm = 0f, standH = 0f;
+
+        [Header("Cover rocks (ART-ROCK-1): a test placing, one of each of Art's seven")]
+        [Tooltip("Lay the seven rocks round the wake spot, a long side to the Watcher")] public bool coverRocks = true;
+        [Tooltip("How far from the wake spot, m (min, max)")] public Vector2 coverRockM = new Vector2(28f, 58f);
+        [Tooltip("Rocks A to E sink this deep into the snow, m (LD-ROCK-1: 0.2 to 0.4); the two low rocks never")] [Range(0f, 0.4f)] public float coverRockSinkM = 0.3f;
     }
 }
