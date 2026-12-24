@@ -28,3 +28,10 @@ Checked at `1df0079ea`: the page, the sheet, two full screens and the drawing sc
 - That coal has no model and that the heater is from the older plan are both said.
 
 **Not proved:** anything in the game. The page says so.
+
+**Second read, `f42525cee` (version 2): the six notes are answered. Wait for version 3 before it goes to the director.**
+
+1. **A newer version is already in the working folder, not pushed.** Its sheet drops the black coal rule, the three moons and the time line, and picks the words "Lasts the night" / "Will not last the night". So the three questions of version 2 are out of date. I checked the page and the sums of version 2, not its pictures.
+2. **The sums of version 2 are right.** By my own count 17 minutes of fuel at dusk last 15.5, 14.7, 13.3, 11.9 and 10.7 minutes behind walls that stop 85, 75, 59, 42 and 25%. The page has the same within 0.1. With no walls it is 9.1, so the page's limit of "a quarter of the wind" is right.
+3. **Two slots at dusk hold too:** 13.2 minutes at 25%, as the page says.
+4. **SYS-COAL-2 still says "Goes out tonight".** Version 3 changes those words, so both pages must say the same when it is pushed.
