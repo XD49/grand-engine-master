@@ -91,7 +91,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var hide = gotS ? bestS : bestC; GazeRig.CrouchForce = crouchRun ? 1 : 0; float yaw = Mathf.Atan2(toEye.x, toEye.z) * Mathf.Rad2Deg;
                 if (g.Found) g.LetGo(); yield return Until(() => g.State == GazeState.Wandering, 60f);
                 // GATEFIX-1: placed, settled 1 s, then tested where his feet really are with the game's own check; the next safe cell if he shows
-                bool gfHid = false; int gfTried = 0; foreach (var cand in crouchRun ? safeC : safeS) { if (gfTried++ >= 6) break; O.Move.Place(cand, yaw); yield return Wait(1f); if (!g.SightFree(pt.position)) { hide = cand; gfHid = true; break; } }
+                bool gfHid = false; int gfTried = 0, gfShown = 0; var gfList = crouchRun ? safeC : safeS; foreach (var cand in gfList) { if (gfTried >= 6) break; gfTried++; O.Move.Place(cand, yaw); yield return Wait(1f); if (!g.SightFree(pt.position)) { hide = cand; gfHid = true; break; } gfShown++; }
+                Say($"      {rock.name}, {(crouchRun ? "crouching" : "standing")}: safe places tried {gfTried} (of {gfList.Count} on the grid), {gfShown} of them showed him where his feet settled{(gfHid ? $", the {gfTried}th hid him" : ", none hid him")}");
                 if (!gfHid) { Check22(false, $"{rock.name}, {(crouchRun ? "crouching (forced)" : "standing")}: NO SAFE HIDDEN PLACE once he stands there: in {gfTried} safe cells the game's check sees him where his feet settle"); GazeRig.CrouchForce = -1; continue; }
                 Say($"      {rock.name}: he settled at {Flat(pt.position - c).magnitude:0.0} m from the rock's middle, his feet {pt.position.y - r.GroundY(pt.position.x, pt.position.z):+0.00;-0.00} m from the ground the grid tests; hidden by the game's check there");
                 int l0 = locked; bool beat = g.Calls.Beat(pt.position); yield return Until(() => g.Found, 40f); yield return Wait(S.relockS + 2f);

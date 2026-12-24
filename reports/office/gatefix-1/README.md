@@ -50,7 +50,7 @@ On 2026-12-24 `survival/sleeper-1` was at `70c76666c`. Its three probe files are
 9. **cw28 CoverRock_Low_A on seeds 3 and 7 has no safe standing place** (0 of 5 and 0 of 4 hidden standing cells keep all their neighbours hidden).
    - The standing case is **not tested** on that rock there. It is reported as its own result, and the run is crouching (forced) only.
    - Low_A was never a "big" rock, so it has no standing gate check, as before.
-10. **The bad cases ran before the last two probe changes** (the 1 s run-on and the path rules). The code paths they test (the stop check, no second lock, the cw28 settle check) did not change after.
+10. **Bad cases 1 and the cw28 bad case ran before the last two probe changes** (the 1 s run-on and the path rules). The code paths they test (no second lock, the cw28 settle check) did not change after. **Bad case 2 was rerun on the final probe** (`runlogs/cw24bad2final_seed7_gfx.log`): it is still red at the stop check, with the same message.
 11. **My first cw28 bad-case attempt had a bug in my temporary line**: it commented out the `gotS` assignment. That gave 4 false reds on rocks A-D. It was fixed and rerun, and only the correct run is kept.
 
 ## Reds left
@@ -80,10 +80,17 @@ On 2026-12-24 `survival/sleeper-1` was at `70c76666c`. Its three probe files are
 | case | what was forced | result and message |
 |---|---|---|
 | cw24 bad 1, seed 7 | after the stop check passed, he is moved behind CoverRock_B | `FAIL NO SECOND LOCK: 45.0 s after the loss the state is Wandering (locks 1 -> 1, wanted 0.0); the view to him: 1.6 m: 'CoverRock_B' 1.3 m from him toward the eye; 0.9 m: 'CoverRock_B' 1.7 m ...`, then NOT TESTED; **1 FAILED** |
-| cw24 bad 2, seed 7 | moved behind CoverRock_B before the stop check | `FAIL where he stopped, both of the gaze's points (1.6 and 0.9 m) are free: NOT: 1.6 m: 'CoverRock_B' 1.3 m ...; 0.9 m: 'CoverRock_B' 1.7 m ...`, then NOT TESTED; **1 FAILED** |
+| cw24 bad 2, seed 7 (rerun on the final probe) | moved behind CoverRock_B before the stop check | `FAIL where he stopped, both of the gaze's points (1.6 and 0.9 m) are free: NOT: 1.6 m: 'CoverRock_B' 1.3 m ...; 0.9 m: 'CoverRock_B' 1.7 m ...`, then NOT TESTED; **1 FAILED** |
 | cw28 bad, seed 3 | Low_B given the old nearest-the-middle cell (no margin) | `FAIL CoverRock_Low_B, standing: NO SAFE HIDDEN PLACE once he stands there: in 1 safe cells the game's check sees him where his feet settle`; the other rocks ok; **1 FAILED** |
-| cw24 pole, before the run-on fix | a thin pole on the path | `FAIL where he stopped ... NOT: 1.6 m: 'GFPOLE thin trunk (test only)' 2.5 m ...` (the gap in weak point 2) |
+| cw24 pole, before the run-on fix | a thin pole on the path | `FAIL where he stopped ... NOT: 1.6 m: 'GFPOLE thin trunk (test only)' 2.5 m ...` (the gap in weak point 2). **The full log of this run was not kept** (the later pole run overwrote it); the evidence is line 31 of my run summary, quoted below |
 | cw24, seed 13 with the old path rule | no step limit | `FAIL a sprint (0.27 m a second ...) ...; NO clean loss (state Locked; he stopped 38.8 m along the run, ...; the ground 1 m ahead +0.85 m from his feet)` (the "in front of him: body keep-out" in that log is the hold's capsule that follows him, now left out) |
+
+The red pole run, before the run-on fix (line 31 of my run summary `office-runs/gatefix1/summary.txt`, not in this commit; the run's full log was not kept):
+```
+CWPROBE   FAIL where he stopped, both of the gaze's points (1.6 and 0.9 m) are free: NOT: 1.6 m: 'GFPOLE thin trunk (test only)' 2.5 m from him toward the eye; 0.9 m: 'GFPOLE thin trunk (test only)' 2.5 m from him toward the eye;
+```
+
+**cw28: safe places tried per rock.** cw28 now prints, for every rock, how many safe places it tried (at most 6), how many showed him where his feet settled, and which one hid him. On seed 1 on the final probe (`runlogs/cw28count_seed1_gfx.log`, PASS), every rock was hidden at the first place tried, with 0 shown. Rocks B, Low_B, C, E, Low_A, A and D had 11, 4, 16, 15, 6, 29 and 15 safe places on the grid. The line reads "the 1th hid him", clumsy wording in a test line. I left it so the code matches the log.
 
 ## Results per gate and seed (final probe, graphics on)
 
