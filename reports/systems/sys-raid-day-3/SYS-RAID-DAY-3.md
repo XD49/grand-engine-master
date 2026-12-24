@@ -26,7 +26,7 @@ The director, 24 Dec: "Yes, ammo box at the sleeper". Nothing was run in Unity.
 | When it is empty | it stays empty | `BoxesTick` |
 
 - **It fills only his spare magazines.** He still reloads by hand, 2 s each.
-- **The cap on spare magazines goes away** (decided by the director on 25 Dec, not built yet: `spareMagsMax` is still 6 in the build he played). Magazines are a pack item that stacks, 5 in a slot as a stand-in. He carries as many as he has room for in his ten slots. My count below was made with 6 spare. More can only help him, so the fight results are a lower limit.
+- **The cap on spare magazines goes away** (decided by the director on 25 Dec, not built yet: `spareMagsMax` is still 6 in the build he played). Magazines are a pack item that stacks, 6 in a slot (the Lead's reading of the director's "until 6"). He carries as many as he has room for in his ten slots. My count below was made with 6 spare. More can only help him, so the fight results are a lower limit.
 - **In that raid he placed the box himself.** So the code gives no fixed place for it at a sleeper.
 
 ## Does he hold until the ice is off?
@@ -50,7 +50,7 @@ The director, 24 Dec: "Yes, ammo box at the sleeper". Nothing was run in Unity.
 
 At one hit in four, 128 rounds and the box: 348 are left. Without the cap he can carry all of them. With today's cap of 6 it is 315. Without the box he had none.
 **Until the cap is out of the game, he must stand by the box once more before he goes.** Six magazines take about 2.4 s.
-**After that he need not come back.** He can take all ten magazines before he lights the fire: 4 s, and 3 slots with the 2 he brought. The price is pack space. If he leaves some, he must stand by the box once more before he goes.
+**After that he need not come back.** He can take all ten magazines before he lights the fire: 4 s, and 2 slots with the 2 he brought. The price is pack space. **Open:** the director wants the ammo cases at the crash to stop at 6 magazines. Nobody has said if the box here stops at 6 too. If it does, he must come back to it as today. If he leaves some, he must stand by the box once more before he goes.
 
 ## One thing Coder 3 needs: where the box stands
 

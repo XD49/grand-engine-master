@@ -23,7 +23,7 @@ for a,parts in (("He has",((128,COLD,"128 carried"),(450,GRN,"450 in the box")))
     T(40,y+6,a,28,INK,True); x=0
     for v,c,t in parts: R(g(x),y,g(x+v)-3,y+50,c,6); T(g(x)+10,y+8,t,22 if v==128 else 26,(24,28,33),True); x+=v
     y+=64
-y=P(40,y+4,"The build of today stops at 6 spare: he fills up before the fire and again before he runs, with 315. The cap goes away (decided, not built). Then he can take all ten before the fire: 4 s, and 3 of his 10 pack slots with the 2 he brought.",27,1000,DIM)+40
+y=P(40,y+4,"The build of today stops at 6 spare: he fills up before the fire and again before he runs, with 315. The cap goes away (decided, not built). Then he can take all ten before the fire: 4 s, and 2 of his 10 pack slots with the 2 he brought. Open: if the box stops at 6, as the cases will, he must come back.",27,1000,DIM)+40
 H1("The box in the raid he liked")
 for t in ("10 magazines, 450 rounds. When it is empty it stays empty.","He stands within 1.4 m. One magazine every 0.4 s.","It fills his spares only. He still reloads by hand.","There he could carry 12 spare. My count used 6, as in the crash world today."):
     E(47,y+13,57,y+23,WARM); y=P(72,y,t,28,960)+8

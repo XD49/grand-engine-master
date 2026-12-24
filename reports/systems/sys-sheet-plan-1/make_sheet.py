@@ -46,7 +46,7 @@ for a,t,add in (("World","day, night, wind",1),("Cold","clothes, air, warmth",0)
     R(40,y,250,y+44,GRN if not add else COLD,8); T(56,y+4,a,26,DK,True); T(272,y+4,t,27); y+=52
 y=P(40,y+4,"Green: the Lead's list. Blue: added by me. Walking, climbing, walls, food and vehicles come later.",27,1000,DIM)+36
 H1("How a change reaches the game")
-for i,(a,t) in enumerate((("Google Sheet","You change a yellow cell: magazines in an ammo case, 1 to 2."),("Tab \"To game\"","File, Download, CSV. You never type in this tab."),("Unity: Load the numbers","One button. It shows old and new: 1 -> 2."),("Play","The test panel shows the date of the numbers."))):
+for i,(a,t) in enumerate((("Google Sheet","You change a yellow cell: machine health, 20 to 30."),("Tab \"To game\"","File, Download, CSV. You never type in this tab."),("Unity: Load the numbers","One button. It shows old and new: 20 -> 30."),("Play","The test panel shows the date of the numbers."))):
     R(40,y,1040,y+104,TILE); R(40,y,104,y+104,WARM,14); T(60,y+26,str(i+1),40,DK,True); T(126,y+10,a,29,INK,True); T(126,y+54,t,26,DIM); y+=104
     if i<3: arrow(72,y+2,y+34); y+=36
 y=P(40,y+16,"Or you say \"load the sheet\", and a session does steps 2 and 3.",27,1000,INK,True)
