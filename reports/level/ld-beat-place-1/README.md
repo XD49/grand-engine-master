@@ -1,5 +1,7 @@
 # LD-BEAT-PLACE-1: places for the 20 placeholders, seeds 1 to 3
 
+**Out of date. Use [LD-BEAT-PLACE-2](../ld-beat-place-2/README.md).**
+
 **On the land the game has today. Not the 8 km land.** Counted, not played. Nothing is in the game yet.
 
 Only interesting things count here: made by people, or one-off nature. Ordinary rocks and trees do not count.

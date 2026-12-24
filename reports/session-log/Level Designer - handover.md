@@ -253,3 +253,5 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Next: ask the Lead.
 - The Checker has passed LD-BEAT-4 v2, LD-SLEEPER-FAR-1 and LD-WRECK-SEEN-1 v3. The last notes (captions with the 70 degree view) are worked in. Captions on the two wreck pictures were changed on the picture itself, not in the drawing scripts.
 - The queue is empty. Resume with: "Read the Level Designer handover, then ask the Lead for the next job."
+- LD-BEAT-PLACE-2 takes the place of LD-BEAT-PLACE-1: 155/137/121 things on seeds 1 to 3, 64 to 69 % in sight with 70 degrees, no glow counted. Script `beat_place2.py`; chosen on one set of walks, counted on another.
+- The soldiers of LD-CRAFT-CLOTHES-1 are laid again only after the director's answers on 'in sight' and the cloth (Lead).
