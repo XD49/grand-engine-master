@@ -90,6 +90,7 @@ namespace GE.Survival.Snow
         void OnDestroy()
         {
             if (flakeMat) Destroy(flakeMat); if (flakeTex) Destroy(flakeTex);
+            Worn = Clothes.None; // WIND-HEIGHT-1: the clothes go with the world
         }
 
         // (re)bind to the valley's ground: fresh snow from the generator, the wall, the fire
@@ -301,6 +302,7 @@ namespace GE.Survival.Snow
             var r = ReadingAt(feet, tall);
             if (w.Settings != null && w.Wet > 0f) { r.WetC = w.Wet * w.Settings.wetChillC; r.FeltC -= r.WetC; } // ICE-WET-1
             if (ClothesC != 0f && w == Host.Player) { r.ClothesC = ClothesC; r.FeltC += ClothesC; } // FROZEN-1
+            if (Worn != Clothes.None && w == Host.Player && r.ChillC > 0f) { float kept = r.ChillC * (1f - Felt.Through(settings.felt, WindKeepMs, r.WindMs)); r.KeptC = kept; r.ChillC -= kept; r.FeltC += kept; } // WIND-HEIGHT-1
             e.Fed = true; e.WetC = r.WetC; e.Wind = WindToward * r.WindMs; e.WindMs = r.WindMs; e.OpenWindMs = r.OpenWindMs; e.Shelter = r.Shelter;
             e.AirC = r.AirC; e.ChillC = r.ChillC; e.HeatC = r.HeatC; e.FeltC = r.FeltC;
             if (w == Host.Player) { Now = r; nowFrame = Time.frameCount; }
@@ -458,11 +460,16 @@ namespace GE.Survival.Snow
         // PERF-1 (e): each line is rebuilt only when something it shows has changed (it allocated ~62 KB a frame). The keys are
         // conservative: a number shown rounded to whole units keys on floor(x * 2), which steps at every point where any
         // rounding could flip, so the text is always what the old code would have written this frame.
-        (int, int, bool, int, int, bool, string, string) bigKey; (int, int, int, int) signsKey; (int, bool, int, int, string, float, int, int, string, bool) infoKey;
+        (int, int, bool, int, int, bool, string, string) bigKey; (int, int, int, int, int) signsKey; (int, bool, int, int, string, float, int, int, string, bool) infoKey;
         bool hudBuilt; static int K2(float x) => Mathf.FloorToInt(x * 2f);
         // WIND-1 (Lead 12-18): the HUD line names the body's shelter in a wind (set by the camp's WindShelter; off = as before)
         public static bool ShelterWord;
         public static float ClothesC; // FROZEN-1: worn clothes, deg C on the player's feels-like (Camp/FrozenDead sets it)
+        // WIND-HEIGHT-1: what he wears against the wind. The coat keeps out no wind; made clothes and the flight suit keep out a wind up to
+        // FeltSettings.keepMadeMs / keepSuitMs. Whoever gives him the clothes sets it (no made clothes or suit are in the game yet: the gate sets it).
+        public enum Clothes { None, Coat, Made, Suit }
+        public static Clothes Worn;
+        public float WindKeepMs => Worn == Clothes.Made ? settings.felt.keepMadeMs : Worn == Clothes.Suit ? settings.felt.keepSuitMs : 0f;
         string Word(float openMs, float shelter) => !ShelterWord || openMs < settings.hud.calmMs ? null : shelter >= 0.5f ? "sheltered" : "in the wind";
         void Hud()
         {
@@ -480,7 +487,7 @@ namespace GE.Survival.Snow
                 string wind = hs.showWind ? "   <size=20>" + SnowHud.Wind(hs, open, here, from) + (bk.Item8 != null ? "  ·  " + bk.Item8 : "") + "</size>" : "";
                 big.text = "feels like " + Deg(shownFelt) + (tr > th ? "  ↑" : tr < -th ? "  ↓" : "") + wind;
             }
-            var sk = (r.ChillC > 1f ? K2(r.ChillC) : int.MinValue, r.HeatC > 0.5f ? K2(r.HeatC) : int.MinValue, r.WetC >= 0.5f ? K2(r.WetC) : int.MinValue, r.ClothesC > 0.5f ? K2(r.ClothesC) : int.MinValue);
+            var sk = (r.ChillC > 1f ? K2(r.ChillC) : int.MinValue, r.HeatC > 0.5f ? K2(r.HeatC) : int.MinValue, r.WetC >= 0.5f ? K2(r.WetC) : int.MinValue, r.ClothesC > 0.5f ? K2(r.ClothesC) : int.MinValue, r.KeptC > 1f ? K2(r.KeptC) : int.MinValue);
             if (!hudBuilt || !sk.Equals(signsKey))
             {
                 signsKey = sk;
@@ -489,6 +496,7 @@ namespace GE.Survival.Snow
                 if (r.ChillC > 1f) s.Append("wind chill −").Append(Mathf.RoundToInt(r.ChillC)).Append("°   ");
                 if (r.HeatC > 0.5f) s.Append("fire +").Append(Mathf.RoundToInt(r.HeatC)).Append("°   ");
                 if (r.ClothesC > 0.5f) s.Append("clothes +").Append(Mathf.RoundToInt(r.ClothesC)).Append("°   "); // FROZEN-1
+                if (r.KeptC > 1f) s.Append("wind kept out +").Append(Mathf.RoundToInt(r.KeptC)).Append("°   "); // WIND-HEIGHT-1
                 if (r.WetC >= 0.5f) s.Append("wet −").Append(Mathf.RoundToInt(r.WetC)).Append("°   "); // ICE-WET-1: a plain hint
                 signs.text = s.ToString();
             }

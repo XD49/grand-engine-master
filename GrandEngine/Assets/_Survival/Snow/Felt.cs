@@ -20,7 +20,11 @@ namespace GE.Survival.Snow
         // floorY: the height the cold is measured up from (NaN: the settings' floorY; CAP-A: a host's start ground)
         public static float Air(FeltSettings s, float floorAirC, float y, float floorY = float.NaN) => floorAirC - s.coolPerM * Mathf.Max(0f, y - Floor(s, floorY));
         public static float Wind(FeltSettings s, float openWindMs, float y, float shelter, float floorY = float.NaN) =>
-            Mathf.Max(0f, openWindMs * Gain(s, y, floorY) * (1f - s.shelterCut * Mathf.Clamp01(shelter)));
+            Mathf.Max(0f, (openWindMs * Gain(s, y, floorY) + Up(s, y, floorY)) * (1f - s.shelterCut * Mathf.Clamp01(shelter)));
+        // WIND-HEIGHT-1: the extra wind high up, m/s: none up to windUpFromM over the floor, windUpPerM for every m above, flat at windUpMaxMs
+        public static float Up(FeltSettings s, float y, float floorY = float.NaN) => s.windUpMaxMs > 0f ? Mathf.Clamp(s.windUpPerM * (y - Floor(s, floorY) - s.windUpFromM), 0f, s.windUpMaxMs) : 0f;
+        // WIND-HEIGHT-1: the share of the wind chill that gets through clothes that keep out a wind up to keepMs: none up to keepMs, whole from keepMs + keepOverMs
+        public static float Through(FeltSettings s, float keepMs, float windMs) => keepMs <= 0f ? 1f : s.keepOverMs <= 0f ? (windMs > keepMs ? 1f : 0f) : Mathf.Clamp01((windMs - keepMs) / s.keepOverMs);
         // COLD-H: wind growth with height, capped at windMaxGain
         public static float Gain(FeltSettings s, float y, float floorY = float.NaN) { float g = 1f + s.windPer10m * Mathf.Max(0f, y - Floor(s, floorY)) / 10f; return s.windMaxGain > 0f ? Mathf.Min(g, s.windMaxGain) : g; }
         static float Floor(FeltSettings s, float floorY) => float.IsNaN(floorY) ? s.floorY : floorY;
@@ -38,6 +42,7 @@ namespace GE.Survival.Snow
             public float AirC, WindMs, Shelter, ChillC, HeatC, FeltC;
             public float OpenWindMs; // the wind at this height with no shelter (shown only: SNOW-UI-1)
             public float ClothesC;   // FROZEN-1: warmer by worn clothes, deg C (in FeltC; the walker's reading only)
+            public float KeptC;      // WIND-HEIGHT-1: wind chill kept out by worn clothes, deg C (already taken off ChillC and out of FeltC; the player's reading only)
             public float WetC;       // ICE-WET-1: colder by wet clothes, deg C (in FeltC; set by the walker's reading only)
         }
         public static Reading At(FeltSettings s, float floorAirC, float openWindMs, float y, float shelter, float heatC, float floorY = float.NaN)

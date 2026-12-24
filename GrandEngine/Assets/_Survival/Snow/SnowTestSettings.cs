@@ -102,6 +102,12 @@ namespace GE.Survival.Snow
         [Tooltip("Air cools this much per m above the valley floor, deg C (a game number; COLD-H 12-16: 0.06 = 6 C per 100 m, the scale the director agreed)")] public float coolPerM = 0.06f;
         [Tooltip("Wind grows this share per 10 m above the floor (COLD-H: 0.033 = double at 300 m)")] public float windPer10m = 0.033f;
         [Tooltip("COLD-H: the wind's growth with height stops at this many times the floor wind (0 or less = no cap)")] public float windMaxGain = 2f;
+        [Tooltip("WIND-HEIGHT-1 (SYS-COLD-GATE-1 v2): above this height over the cold floor (the crash) the wind gets stronger, m")] public float windUpFromM = 20f;
+        [Tooltip("WIND-HEIGHT-1: ... by this much for every m higher, m/s")] public float windUpPerM = 0.05f;
+        [Tooltip("WIND-HEIGHT-1: ... until it is this much stronger, m/s; flat above (20 m + 1.5 / 0.05 = 50 m). 0 = off")] public float windUpMaxMs = 1.5f;
+        [Tooltip("WIND-HEIGHT-1: made clothes keep out a wind up to this, m/s (no wind chill under it)")] public float keepMadeMs = 2f;
+        [Tooltip("WIND-HEIGHT-1: the flight suit keeps out a wind up to this, m/s")] public float keepSuitMs = 4f;
+        [Tooltip("WIND-HEIGHT-1: above what the clothes keep out the wind chill comes in evenly over this many m/s (1 = whole at 3 m/s in made clothes)")] public float keepOverMs = 1f;
         [Tooltip("Valley floor height, m")] public float floorY = 0f;
         [Tooltip("Rays cast upwind for shelter")] [Range(1, 9)] public int rays = 5;
         [Tooltip("Their spread, deg")] public float raySpreadDeg = 40f;

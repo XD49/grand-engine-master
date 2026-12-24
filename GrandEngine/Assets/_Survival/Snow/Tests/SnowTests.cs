@@ -27,12 +27,32 @@ namespace GE.Survival.Snow.Tests
         public void WindGrowthWithHeightIsCapped()
         {
             // COLD-H (Lead 12-16): 0.033 per 10 m doubles the wind at about 300 m; above that it stays x2 (windMaxGain)
-            var s = new FeltSettings { floorY = 0f, coolPerM = 0.06f, windPer10m = 0.033f, windMaxGain = 2f, shelterCut = 0f };
+            var s = new FeltSettings { floorY = 0f, coolPerM = 0.06f, windPer10m = 0.033f, windMaxGain = 2f, shelterCut = 0f, windUpMaxMs = 0f }; // WIND-HEIGHT-1's extra off: its own test is below
             Assert.AreEqual(4f * (1f + 0.033f * 15f), Felt.Wind(s, 4f, 150f, 0f), 1e-3f, "below the cap the wind grows with height");
             Assert.AreEqual(8f, Felt.Wind(s, 4f, 600f, 0f), 1e-3f, "x2 at 600 m, not x2.98");
             Assert.AreEqual(Felt.Wind(s, 4f, 400f, 0f), Felt.Wind(s, 4f, 1100f, 0f), 1e-3f, "flat above the cap");
             s.windMaxGain = 0f; Assert.Greater(Felt.Wind(s, 4f, 600f, 0f), 11f, "0 = no cap");
             Assert.AreEqual(-15f - 36f, Felt.Air(s, -15f, 600f), 1e-3f, "6 C per 100 m");
+        }
+
+        [Test]
+        public void WindHeight1ExtraWindAndClothes()
+        {
+            // SYS-COLD-GATE-1 v2: as today up to 20 m, +0.05 m/s per m from 20 to 50 m, flat at +1.5; the table's calm day (1.2 m/s)
+            var s = new FeltSettings { floorY = 0f, shelterCut = 0.85f };
+            Assert.AreEqual(0f, Felt.Up(s, 20f), 1e-4f); Assert.AreEqual(0.5f, Felt.Up(s, 30f), 1e-4f); Assert.AreEqual(1f, Felt.Up(s, 40f), 1e-4f);
+            Assert.AreEqual(1.5f, Felt.Up(s, 50f), 1e-4f); Assert.AreEqual(1.5f, Felt.Up(s, 200f), 1e-4f, "flat above 50 m");
+            Assert.AreEqual(1.2f * (1f + 0.033f * 2f), Felt.Wind(s, 1.2f, 20f, 0f), 1e-3f, "as today up to 20 m");
+            Assert.AreEqual(1.8f, Felt.Wind(s, 1.2f, 30f, 0f), 0.05f); Assert.AreEqual(2.4f, Felt.Wind(s, 1.2f, 40f, 0f), 0.05f);
+            Assert.AreEqual(2.9f, Felt.Wind(s, 1.2f, 50f, 0f), 0.05f); Assert.AreEqual(3.1f, Felt.Wind(s, 1.2f, 100f, 0f), 0.05f); Assert.AreEqual(3.5f, Felt.Wind(s, 1.2f, 200f, 0f), 0.05f);
+            Assert.AreEqual(3.8f, Felt.Wind(s, 2f, 50f, 0f), 0.05f, "the windy day at 50 m");
+            Assert.AreEqual((1.2f * (1f + 0.033f * 5f) + 1.5f) * 0.15f, Felt.Wind(s, 1.2f, 50f, 1f), 1e-3f, "the extra is cut by shelter like the rest");
+            Assert.AreEqual(0.5f, Felt.Up(s, 130f, 100f), 1e-4f, "counted from the host's cold floor (the crash) when it gives one");
+            // clothes: nothing under what they keep out, whole 1 m/s above
+            Assert.AreEqual(1f, Felt.Through(s, 0f, 0.5f), 1e-4f, "no clothes: all of it");
+            Assert.AreEqual(0f, Felt.Through(s, 2f, 2f), 1e-4f); Assert.AreEqual(0.5f, Felt.Through(s, 2f, 2.5f), 1e-4f); Assert.AreEqual(1f, Felt.Through(s, 2f, 3f), 1e-4f);
+            Assert.AreEqual(0f, Felt.Through(s, 4f, 3.8f), 1e-4f, "the suit keeps out the windy day at 50 m"); Assert.AreEqual(1f, Felt.Through(s, 4f, 5.2f), 1e-4f);
+            s.windUpMaxMs = 0f; Assert.AreEqual(0f, Felt.Up(s, 500f), 1e-4f, "0 = off");
         }
 
         [Test]
