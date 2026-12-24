@@ -1,0 +1,12 @@
+---
+name: more-to-do-than-cores
+description: 12-24 director - the world needs other things to do besides stealing sleeper cores; each tier's loop must not be sleeper + raid only
+metadata:
+  type: project
+---
+
+Director, 24 Dec 2026, right after saying the sleeper + raid loop repeats on each of eight tiers ([[watcher-is-not-a-destination]]): "In the world. There should be other things to do other than steal sleeper core too."
+
+**Why:** eight repeats of one loop would be thin; the world is a sandbox he wants to explore ([[simulation-sandbox-survival]], [[exploration-and-cold-pillars]]).
+
+**How to apply:** when planning a tier, list what else the player does there. Already decided or agreed, so use these first, do not invent: wrecks = metal + lockers + found guns, new ones uncovered by blizzards, sometimes a scout waits ([[scrap-and-raw-materials-talk]]); enemies drop components for upgrades; frozen soldiers and small thaws ([[frozen-soldiers-first-clothes]]); found food, fishing, foraging, farming later ([[food-and-healing-system]]); river-source landmarks with rewards ([[river-source-landmarks]]); machine species living by their own rules, tracks to follow ([[machine-ecology-idea-12-15]], direction only); building, vehicles, climbing. Every activity must feed a need ([[need-loop-automation-late]]) and nothing gets built before tier 1 is fun ([[first-raid-one-fun]]). Lead ordered SYS-TODO-1 (one page, proposal). The Lead's pick of which two to add to tier 1 is the Lead's, not his.
