@@ -154,3 +154,10 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - If Art doubles the notch (ART-CLIFF-1e): only the dips change in shape() of test1.py; make a new ground.bin.
 - LD-FIRST-8 was sent back and is corrected (53e16f2a2): the body was seen in the game's log at 300 m on seed 3 only, never at 820 m. 28-31 min to 300 m, 16-20 of them empty. New pick: a small wreck with a roof half way between the last gate and the Watcher. The old pick (3-5 min past the first gate) is withdrawn.
 - LD-FAR-1: the mast is a test for Art first, not yet a question for the director.
+
+## 2026-12-24 LD-MARK-1 version 2 and LD-ABOVE-1
+- LD-MARK-1 (77df54e04) replaces 4c84a5017: version 1 marked ways on seeds 2 and 3 that lead away from the Watcher. The rule now asks that the way leads on. Seed 2 is weak (7.2 min out, unseen by day), seed 3 needs a second lamp.
+- LD-ABOVE-1 (f70f5f4ce): wreck 6.4 / 5.4 / 11.8 min past the marked way, camp half way from there to 300 m. Scripts mark1.py, above1.py in tools/level/ld_gen8 (above1 about 1.5 min a seed).
+- Open conflict: SYS-WRECK-2 version 5 puts the flight suit at the last gate. The marked way does not pass it. My pick: move the suit to the marked way. The cold on my way is not counted, that is for Systems.
+- SYS-WRECK-2 version 5 asks the Level Designer, through the Lead: a lower way on seed 2, a shorter one on seed 1, and the torn wing seen from the gate. The marked way may answer the first two. The third is not started.
+- Queue empty. Not verified in the game: all sight lines and walking times.

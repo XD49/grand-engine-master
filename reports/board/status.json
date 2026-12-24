@@ -33,8 +33,8 @@
     },
     {
       "dept": "level",
-      "doing": "LD-CLIFF-TEST-1 done (f7179b17c, one test stretch near the crash, every piece and the ground under it). LD-FIRST-8 corrected after the send-back and LD-FAR-1 notes worked in (53e16f2a2). All with the Checker. Queue empty",
-      "waiting": "Director: closed cliff line or open foot, and the test stretch first (cliff lines card); what waits on the way to the Watcher (LD-FIRST-8)",
+      "doing": "LD-MARK-1 version 2 (77df54e04, replaces 4c84a5017) and LD-ABOVE-1 (f70f5f4ce, two stops above the cliff) done. Both with the Checker. Queue empty",
+      "waiting": "Director: closed cliff line or open foot; a slow blinking lamp on a mast for the first way up (LD-MARK-1); the first trip by the marked way straight to the wreck (LD-ABOVE-1)",
       "blocked": ""
     },
     {
