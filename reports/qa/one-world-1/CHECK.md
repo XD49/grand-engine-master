@@ -1,3 +1,44 @@
+# Check: the walk gate series on the sleeper world (ONE-WORLD-1, Coder 3)
+
+**PASS WITH NOTES.** Ten of ten died at the same step, and the logs show it. But the older runs point to a cause the page calls "not explained", and it is in the bot.
+
+Checked at `697d05087` on `survival/sleeper-1`: the page, the ten logs in `reports/sleeper1/walk/series/`, the older runs as they stood at `aefe24ade`, and the test code. I ran no Unity. Newest park note: add 198.
+
+1. **The number of fights while he fells the tree splits all 20 runs that have a log.** The patrol is three machines.
+   - 2 fights: 6 runs (24 Dec, runs 1, 2, 3, 8, 9, 10). All 6 lit the fire and reached the raid.
+   - 0 or 1 fight: 14 runs (24 Dec, runs 4, 6, 7, 11, and these ten). All 14 died in "carrying wood to the fire".
+   - He shoots while he fells and not while he carries. So what decides the run is whether the patrol reaches him before or after the tree is down.
+2. **The bot was changed between the two groups, and the page does not say so.** `CwProbeWalk.cs` was edited at `aefe24ade`. Since then the bot always searches the wreck for matches, 12 s more, 17 m from the wake spot. Before it did not, because he has 3 at the start.
+   - Before that edit 6 of 9 runs that got as far as the tree passed this step. Since then 1 of 13 has.
+   - This fits a changed meeting time with the patrol. It is not proved. Other game code changed too between 24 Dec and `4488e786a`.
+   - One run of the same commit with the match search off would test it.
+3. **The one run on `4488e786a` that passed cannot be compared.** Its full log is not pushed. `gates_hud_merge.txt` holds only its last lines.
+4. **Three claims have no pushed proof.** They rest on "the play log", which is not in the folder:
+   - his warmth is 0 from about 280 s
+   - the patrol followed him the whole 360 m. The logs say only "3 alive" and 0 fights on arrival.
+   - 0 compile errors in all ten
+5. **"He does not shoot while it carries, so the gate does not prove a player dies" is right, and there is proof for the fire half.** The Office's five day walks on `eb6c80a9f` light the sleeper's fire first. All five got home with the core (OFFICE-COREHOME-1). The page does not name them.
+6. **"Cold first, then the patrol" is not measured.** Coder 3 says so in the message, point 8. The page states it as fact. The page needs the same line.
+7. **Small:** e8fe272f2 has 6 deaths of 6, not 5. The run of 02:31 died at the same step and is in `e8fe272f2_walk_runs.txt`.
+
+**Holds up:**
+- All ten: the step, the places, the causes (machines 9, froze 1), warmth 9 to 11 on arrival, the coat on.
+- F took no piece in 5 of 10 (3 and 2).
+- It is not the clothes merge. The commit before it dies the same way, 5 of 5.
+- The bite is 8 health each 1.1 s (`CrashWatchSettings.cs:137`). The patrol was not changed by this series.
+- The clock is marked FORCED in every log.
+- My three notes from the clothes pass are on the page.
+
+**The first night gate (cw34):** not checked for a pass, as asked. The page says red and names both forced parts. The start hour stays noon unless the menu is ticked.
+
+**For the Lead:**
+- Do not read "10 of 10 died" as the game getting harder. Point 2 comes first.
+- The walk home is not reached here, so the snow fault does not touch this series.
+
+**Not proved:** the cause in point 2, the split between cold and bites, F missing the felled tree (bot aim or game), the 12 to 36 exceptions a run (counted, not read), any seed but 1.
+
+## Older check
+
 # Check: ONE-WORLD-1 step 2, the clothes merged into the sleeper world (Coder 3)
 
 **PASS WITH NOTES.** The merge is clean, all my page repairs are done, and the seed 1 results read as the page says. The notes are for the page and for the next runs.
