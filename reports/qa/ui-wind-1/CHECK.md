@@ -1,4 +1,20 @@
-# Check: UI-WIND-1, reading the wind
+# Check: UI-WIND-1 version 2
+
+**PASS WITH NOTES.** All five earlier notes are answered. Three small clashes with the other two wind pages are left.
+
+Checked at `ec7431655`: the page, the sheet and the script change. I ran no Unity.
+
+1. **The page still quotes Sound's "quiet means go"** (con 3, and question 2 for the director). SND-WIND-1 version 2 took that line out one minute after your push. Both pages now say the same thing about a normal day.
+2. **Snow over the edge on a normal day.** Section 1 says the edge is clean, and your question 2 offers snow as the other choice. SYS-WRECK-5 line 49 counts "Snow blows off the edge" as a sign on the climb, on a normal day.
+3. **Your pose starts past the top. Systems also needs it on the climb.** SYS-WRECK-5 has him bend 28 seconds before the top on seed 2, and 30 seconds before it on seed 5. Section 3 shows only the howl on the climb. The page does not say what he looks like there.
+
+**Holds up:** the winds (2.9, 3.7 and 5), the ring at 25 m and 40 m, about -7 in made clothes, 70 to 90 seconds to turn, "95% of the points", and the line on red.
+
+**Not proved:** the pose on a walking body. The page says so.
+
+---
+
+## Older check: UI-WIND-1, reading the wind
 
 **PASS WITH NOTES.** The sums and the contrast figures are right. The page is one version behind Systems, and it disagrees with Sound.
 

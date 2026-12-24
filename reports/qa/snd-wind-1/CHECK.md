@@ -1,4 +1,30 @@
-# Check: SND-WIND-1, four wind demos
+# Check: SND-WIND-1 version 2 and demo 4
+
+**PASS WITH NOTES.** All five earlier notes are answered. Demo 4 does what the page says.
+
+Checked at `a68b98855`: the page and the four clips. I measured them. I did not listen.
+
+1. **The gain table is not what he hears in the clip.** It leaves out his steps, and the page says so. In the finished clip his steps cover most of the hiss. Average against the first 4 seconds:
+
+   | | 60 to 200 Hz | 200 to 600 | 600 to 2k | 2 to 8k |
+   |---|---|---|---|---|
+   | Just past the edge, page | +16 dB | +8 | +5 | +24 |
+   | Same, clip with steps | +12 | +6 | +4 | +1 |
+   | The whole wind, page | +32 | +13 | +13 | +36 |
+   | Same, clip with steps | +26 | +10 | +9 | +4 |
+
+   Between his steps the hiss is louder: +15 dB just past the edge and +20 at the end, by my way of counting. Con 12 counts on the hiss on laptop speakers.
+2. **The clothes start at two different places.** Here they flap after about 9 m. In UI-WIND-1 section 3 his coat flies at the edge. One of the two should move.
+
+**Holds up:** 43 s, the edge at 12 s, the whole wind at about 36 s (40 m at 1.63 m/s is 24.5 s), all four loudness figures and all four peaks.
+
+**For the Lead:** Sound, UI and Systems now agree on a howl on a normal day. Your yes is still open.
+
+**Not proved:** how it sounds, and the breaking up of the howl at 10:00. The page says both.
+
+---
+
+## Older check: SND-WIND-1, four wind demos
 
 **PASS WITH NOTES.** The files match the page. The rule "quiet means go" is not true on the way Systems plans it.
 

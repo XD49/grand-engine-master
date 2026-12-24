@@ -1,4 +1,17 @@
-# Check: SYS-LADDER-1, the cold of eight tiers
+# Check: the Watcher sums taken out of the older pages
+
+**PASS WITH NOTES.** The sums for a trip to the Watcher are gone from the text of all four pages.
+
+Checked at `66dae92ae`: SYS-WRECK-2, 3, 4, SYS-ICE-2 and the two sheets.
+
+1. **The sheet of SYS-WRECK-2 still shows the whole trip.** It has the title "Half way to the Watcher", the minutes to 300 m from it, "The Watcher needs +14. So it comes later", and the question about two trips. The red bar on top says it is old. But the page says that all sums are taken out, and it still names this sheet as its picture.
+2. **Two leftovers of the later trip:** SYS-WRECK-3 line 30 has a row "Wreck to the cold camp and back". SYS-FINDS-1 line 49 has "After the wreck, on the later trip". Neither names the Watcher.
+
+**Holds up:** the sheet of SYS-WRECK-3 is clean. The one Watcher line left in SYS-WRECK-2 (it sees the wreck from about 900 m) is about its gaze, and that fits the decision.
+
+---
+
+## Older check: SYS-LADDER-1, the cold of eight tiers
 
 **PASS WITH NOTES.** The scripts give the saved outputs again. One figure in the table is not in them.
 
