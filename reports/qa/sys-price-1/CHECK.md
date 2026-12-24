@@ -1,6 +1,6 @@
 # Check: coal and pickaxe after the director's yes
 
-**PASS WITH ONE NOTE.** Checked at `7a2673711`: the changed lines of SYS-PRICE-1, SYS-DEMAND-1, SYS-VEHICLE-1, VEHICLE-QUESTIONS-1 and SYS-COAL-2.
+**PASS.** Checked at `7a2673711`: the changed lines of SYS-PRICE-1, SYS-DEMAND-1, SYS-VEHICLE-1, VEHICLE-QUESTIONS-1 and SYS-COAL-2.
 
 - A crate for three nights, and one machine part in the pickaxe, are in all of them.
 - The old "comfort only" is marked as replaced in the text of SYS-VEHICLE-1, but not on its sheet.
@@ -12,7 +12,7 @@
 
 The Hauler holds too: with its heater it never shivers with 4 logs, and after 3.2 km when empty.
 
-**Still open, found at `4d8e9ff9f`. I missed it in my first read, when I opened no sheet:** the last line under "Decided" on `SYS-VEHICLE-1_sheet.png` still says "Fires at home may burn coal, as a comfort only". The director decided three nights a crate. The same sheet says "Coal: 3 nights a crate" further up.
+**Found at `4d8e9ff9f`, closed at `29a9508a3`. I missed it in my first read, when I opened no sheet:** the last line under "Decided" on `SYS-VEHICLE-1_sheet.png` still said "Fires at home may burn coal, as a comfort only". The director decided three nights a crate. The same sheet says "Coal: 3 nights a crate" further up.
 
 **In another department:** UI-BENCH-1 (line 51) still calls the pickaxe not decided, with 4 metal and 2 sticks.
 
