@@ -14,7 +14,7 @@ Level Designer, 24 Dec 2026. A proposal. **Calculated on the real generator's la
 
 1. **Even my pick loses more than half of the worlds.** The level ground for the mast is the reason. Without it 16 of 40 are lost.
 2. **The check is slow.** One world takes about 2 minutes on one core with my script, and up to 8. Finding a good world takes about 6 minutes on average.
-3. **40 worlds are few.** 25 of 40 can be anything from about 47% to 78% for all worlds.
+3. **40 worlds are few.** 25 of 40 can be anything from about 47% to 76% for all worlds.
 4. **The land has points 9.8 m apart.** I cannot see rocks or small dips. The pilot's 1 by 1.4 m cannot be checked at all. On a cut level place he fits.
 5. **6 m deep is a real cut in the hill.** It is about 23 m long and 26 m wide, 0 m deep at the front and 6 m at the back. I have not drawn it, and I have not looked at it from the crash.
 6. **"Level" is my own number.** Along the cliff I allow 2 m up or down over the 15 m to the stay. With 3 m the count does not change.
@@ -69,7 +69,7 @@ The mast is 16 m tall here, with a stay along the cliff and one straight back, 1
 | Land lost within 2 km of the crash | None | **About 4%** |
 | Worlds thrown away with my pick, of 40 | 34 | 26 |
 
-- **So it takes a slice off one side,** not off the way to the Watcher. The mountain lies elsewhere.
+- **It takes a slice off one side.** I did not check on every world that this side is not the Watcher's.
 - **It takes away freedom:** on that side he meets the end of the world on the first day.
 - **It saves 8 of 40 worlds.** I think that is worth it.
 
@@ -86,8 +86,8 @@ One core, my Python script:
 | **One world, stopping at the first good spot** | **About 2 min, the slowest about 8** |
 
 - **The game's own code should be faster.** I did not measure it, so I do not promise a number.
-- **With my pick 1 player in 1,000 would need 15 tries or more.** With the whole rule as ordered, 66.
-- **So: make a list.** A machine on our side checks some thousand seeds in some days. A new game takes the next good seed from the list. Every player still gets his own world, and the start costs no time.
+- **With my pick about 1 player in 1,000 would need more than 15 tries.** With the whole rule as ordered, more than 65.
+- **So: make a list.** A machine on our side with 8 cores checks some thousand seeds in a day. A new game takes the next good seed from the list. Every player still gets his own world, and the start costs no time.
 - **If a player types in his own seed,** the game needs an answer. Either it checks and says "no good place, next one", or it uses the best place it finds.
 
 ## The rule, for the generator
