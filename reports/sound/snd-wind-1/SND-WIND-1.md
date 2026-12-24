@@ -5,7 +5,7 @@ The wind plan is SYS-WRECK-4 version 3 and SYS-WRECK-5 version 3. Both are propo
 
 **Version 2, after the Checker's note.** "Quiet means go" was wrong and is gone. The howl now also plays on a normal day, from the foot of the climb. Demo 4 is new: the wind grows over 40 m, in real time. The bad day became a bad morning, and the howl has an end.
 
-**Version 3, after the second check.** The clothes flap from the edge on. In version 2 they were 6 to 17 dB under the wind, so nobody could have heard them. Now single flaps stand 3 to 10 dB over it. Demos 1 to 3 are unchanged.
+**Version 3, after the second check.** The clothes flap from the edge on. In version 2 they were 6 to 17 dB under the wind, so nobody could have heard them. Now single flaps stand 3 to 10 dB over it from about 6 s past the edge. In the first 3 s they are only level with the wind, so the start is easy to miss. Demos 1 to 3 are unchanged.
 
 **Listen in this order:**
 
@@ -99,7 +99,7 @@ How much louder than the first 4 s of the climb. Measured on the demo's own mix 
 **With his steps it is less.** Each step has a hiss of its own. In the finished clip the 2 to 8 kHz part rises only 6 dB at the whole wind, not 39. So while he walks the snow hiss is half hidden. It is clear between his steps and when he stands still.
 
 - **At the edge he gets a sixth of it at once,** so that he notices the line. The rest grows over 40 m, 25 s at the 1.63 m/s of SYS-WRECK-5. The sixth is my proposal.
-- **The clothes start to flap at the edge,** softly, and get stronger over the 40 m. That fits UI-WIND-1, where his coat starts to fly at the edge.
+- **The clothes start to flap at the edge,** softly, and get stronger over the 40 m. UI-WIND-1 is being changed to match: his coat flaps from the edge too, not after 9 m.
 - His own steps nearly vanish at the end. That makes him feel small, and it also hides steps behind him.
 - **Going back down must sound like relief.** Play the same change the other way, by distance to the edge.
 - **Past the edge the howl sinks** to about a fifth. He is then inside that wind.
