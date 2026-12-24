@@ -9,6 +9,10 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Found weapons, clothes and armour can carry random modifiers, so the same find can still be an upgrade. Recorded only. The first play's finds stay fixed (the Lead's reading). | loot-modifiers-on-finds |
+| The stand-in sleeper is "good enough for first play". | park-12-12-early (add 86), card art-sleeper-site-1 |
+| There are many sleepers, and they come back, never at the same place. They need no marker and need not be easy to find. How many and how often is open. | sleepers-many-and-respawn |
+| The sleeper may stand in the open with machines from every side. The Watcher may see him in the first raid. | sleepers-many-and-respawn, park-12-12-early (add 85) |
 | Ten pieces of wood at the small wreck. A worn light gun there as the prize of the first trip up, if a coder confirms that it exists in that world. "Yes to both lead pick". | park-12-12-early (add 83), card sys-finds-1, in chat |
 | Clothes keep out light wind: made clothes up to 2 m/s, the flight suit up to 4. The wind grows with height, gradually, with no step at a cliff edge. High ground needs the suit. "Yes to both." The curve itself is Systems' proposal. | park-12-12-early (add 82), card sys-wreck-3, in chat |
 | A crate of coal lasts three nights, and the pickaxe needs a machine part. "yes yes yes to both". | park-12-12-early (add 81), card sys-coal-2, in chat |

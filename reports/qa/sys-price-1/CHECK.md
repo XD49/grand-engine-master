@@ -8,6 +8,8 @@
 
 1. **SYS-VEHICLE-1's cold for riding is an old number.** The page now says so itself: -4 instead of -6, not counted again. Do not use its 700 m on an open sled.
 
+**Closed at `4d8e9ff9f`:** counted again from -6, and the sums repeat. In made clothes he shivers after 430 m on an open sled and is dead after 1.3 km. The page now says that the open sled needs a heater for the road between two bases.
+
 **In another department:** UI-BENCH-1 (line 51) still calls the pickaxe not decided, with 4 metal and 2 sticks.
 
 ---

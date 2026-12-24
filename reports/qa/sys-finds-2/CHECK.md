@@ -1,4 +1,29 @@
-# Check: SYS-FINDS-2 version 3, the wood in the small wreck
+# Check: SYS-FINDS-2 version 4, ten pieces with the new wind, and the light gun
+
+**PASS WITH NOTES.** Every night and every gun number on the page repeats.
+
+Checked at `248da8c67`: the page, the sheet, `tall.py` and `gun.py` run again in a copy. Nothing was played.
+
+1. **"By day the wreck needs no fire" has no script.** The three lines for 19:00 and 20:00 stand at the end of `tall_out.txt`, but `tall.py` does not make them, and no other file in the folder does. The page needs them for a claim.
+2. **The page and the sheet give a different height for "tight".** The page says from about 80 m he needs a fire by day too. The sheet says ten get tight at 95 m or more.
+3. **The wood places differ from the Lead's last order.** Here all ten lie inside, 2 loose and 8 tied. The park note (add 84) tells Art 2 loose, 4 under the bed and 4 outside. The Lead must settle it.
+
+**Holds up:**
+- 10 lit on arrival: dead on seeds 1 and 3, alive on seed 2. The new wind gives 8 to 97 minutes more.
+- 2 and then 8 at 20:00 or 21:00: alive on seeds 1 to 3 and on all 15 worlds, with 100 health.
+- At 95 and 110 m ten at 20:00 kill him.
+- The gun table, and 46, 3 and 0 in a hundred at 7 of 10 hits.
+- The page says plainly that the pistol is its own reading of "light gun", and that the split and the 20 damage are proposals.
+
+**For the Lead:** the question to the director is one shot or two for a small machine.
+
+**Not proved:** arrival at 80 to 110 m, shots a second, and the pistol in the crash world. The page says all three.
+
+---
+
+## Older check: version 3
+
+### Check: SYS-FINDS-2 version 3, the wood in the small wreck
 
 **PASS.** My three notes on the first version are answered.
 

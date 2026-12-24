@@ -1,0 +1,25 @@
+# Check: LD-SLEEPER-1, versions 2 and 3, where sleepers stand
+
+**PASS WITH NOTES.** The ground numbers repeat. The three places for the first proof do not come from the rule on the page, and the page does not say so.
+
+Checked at `b5a99fbf5` (version 2) and `e5662d1ae` (version 3): the page, the four pictures, the list, `sleeper1.py` run again on 8 worlds and `sleeper2.py` on 9. I ran no Unity.
+
+**Version 3:**
+
+1. **The three proof places are picked by a second method.** The page says "one rule that gives all good places". But the script has its own function for the three (`three` in `sleeper2.py`). It scores the way, the ice and the distance.
+   - On 9 worlds, 25 of the 27 proof places are not among the rule's places. They lie 14 to 127 m from the nearest one.
+   - So a coder who uses the rule's places and the three together breaks the page's own 150 m.
+   - The Lead's order was a rule that can be run again for the first proof too.
+2. **The rule may put a sleeper 100 m from the crash.** The page asks for 150 m from everything he has built, because he has escaped at 150 m. On 7 of the 9 worlds the rule has a place closer than 150 m, the nearest 104 m. A fight there reaches his home.
+3. **Two worlds have no easy place among the three: seeds 9 and 31.** Easy means here: dry, no more than 20 degrees on the way, no more than 10 near the sleeper. Version 2 has an easy one on both. The page gives the three faults apart, but not which worlds have no good choice.
+4. **The three do not say which way the sleeper faces.** The fire stands 2.2 m in front of its face (`SwarmSleeper.cs`), and Art's drift lies on its back. A coder needs a direction for each place.
+
+**Holds up:**
+- Version 2: 8 of 8 worlds give the same place and the same numbers. On the 39 good ones the walk is 3.9 to 4.4 minutes, at most 15 degrees, no ice.
+- Version 3: 9 of 9 worlds give the same three places and the same counts.
+- 19 of 120 ways over 25 degrees, 10 over lake ice, 18 places with more than 10 degrees near.
+- The second run with 20 used places works.
+- Nothing uses the closed cliff line, a gate or a hand-made way.
+- The director's answers are on the page.
+
+**Not proved:** small banks, how far he sees a sleeper in the snow, and the game's own walk. The page says all three.
