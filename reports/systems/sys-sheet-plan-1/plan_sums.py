@@ -2,7 +2,7 @@
 import math
 print("bar at felt -6, s:", round(100/(0.104*6)), " loss/s:", round(0.104*6,2))
 for stop in (0,.85): w=6*(1-stop); m=7/(1+.25*w); print(f"log, 6 m/s, {stop:.0%} stopped: {m:.1f} min, logs for 10 min: {math.ceil(10/m)}")
-print("rounds at the crash:",43+(1+5)*45,"| most carried with 6 / 12 spare:",45*7,45*13)
+for c in (1,2): n=1+5*c; print(c,"magazine(s) in a case: rounds",43+n*45,"| spare",n,"| slots of 5:",math.ceil(n/5))
 at=[0,22,42,60,75,86,96,103,108]; n=[2,3,5,8,10,12,13,15,16]; print("come by wave 7:",sum(n[:7]),"at",at[6],"s")
 own=[0,1,1,2,2,3,3,3]; arrive=[0,0,1,1,2,2,3,3]
 for base in (20,40):

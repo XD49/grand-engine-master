@@ -17,7 +17,7 @@ y+=40; H1("Rounds")
 gx=lambda v:330+660*v/585
 for a,v,c in (("My first count",585,GREY),("Six spare",313,GRN),("The bot, run 1",128,RED)):
     T(40,y+6,a,28,INK,True); R(330,y,gx(v),y+46,c,6); T(gx(v)-70 if v>500 else gx(v)+14,y+6,str(v),28,INK,True); y+=60
-y=P(40,y+4,"At the crash lie five cases with one magazine each. The bot opened one. With all five he has six spare magazines, and that is the most he can carry. The patrol took 4 to 62 rounds before the fire was lit.",27,1000,DIM)+40
+y=P(40,y+4,"At the crash lie five cases with one magazine each. The bot opened one. With all five he has six spare magazines, and that is all there are at the crash. The patrol took 4 to 62 rounds before the fire was lit.",27,1000,DIM)+40
 H1("Does he live until the ice is off?")
 T(330,y,"The bot's 128 (run 1)",27,RED,True); T(700,y,"All cases, 313 rounds",27,GRN,True); y+=46
 for h,a,b in (("20% hit",0,93),("25% hit",3,100),("30% hit",24,100),("40% hit",92,100)):

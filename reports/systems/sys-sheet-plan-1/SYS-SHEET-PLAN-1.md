@@ -1,6 +1,6 @@
 # SYS-SHEET-PLAN-1: one spreadsheet that runs the balance
 
-Systems, 25 Dec 2026, version 1. A plan, for the director's yes. **No sheet is built.** Picture: `SYS-SHEET-PLAN-1_sheet.png`. Sums: `plan_sums.py`. Today's numbers were read in the code of the build he played (`survival/sleeper-1`, 923aeb373). Nothing was run.
+Systems, 25 Dec 2026, version 2. A plan, for the director's yes. **No sheet is built.** Picture: `SYS-SHEET-PLAN-1_sheet.png`. Sums: `plan_sums.py`. Today's numbers were read in the code of the build he played (`survival/sleeper-1`, 923aeb373). Nothing was run.
 
 **The plan in one line:** he changes a number in a Google Sheet, the formulas update the rest, one file goes into the game, and the game reads its numbers from that file.
 
@@ -20,11 +20,11 @@ The Lead's list, with three things added. About 80 numbers (my estimate).
 |---|---|---|
 | Cold and clothes | air by day, coat +3, made clothes +6 | Lead's list |
 | Fire and wood | how long a log burns, what wind takes | Lead's list |
-| Rifle and ammo | damage 10, magazine 45, spare magazines | Lead's list |
+| Rifle and ammo | damage 10, magazine 45, **magazines in a pack slot 5** | Lead's list |
 | First raid | nine waves, their times and sizes | Lead's list |
 | First sleeper | thaw 120 s, breaker, most alive at once | Lead's list |
 | **World** | day 20 min, night 10 min, wind | **Added:** cold and fire both need them |
-| **Finds and recipes** | five ammo cases, 3 cloth for the clothes | **Added:** they decide his ammo, and the clothes are the next craft |
+| **Finds and recipes** | five ammo cases, **magazines in a case 1**, 3 cloth for the clothes | **Added:** they decide his ammo, and the clothes are the next craft |
 | **Tiers** | x1.3 health a tier | **Added:** only tier 1 goes to the game now; tiers 2 to 8 are shown in grey |
 
 **Left out for now:** walking, climbing, the Watcher, looks, sound, walls, food, vehicles. They move in later, one group at a time.
@@ -38,8 +38,8 @@ Yellow cells are his to change. White cells are formulas. Each row is one thing.
 | World | one fact about day, night or weather | Night: **10 min** |
 | Cold | one piece of clothing, or one place and hour | Flat ground by day, no clothes: feels **-6**. Loses 0.104 x 6 = 0.62 warmth a second. A full bar of 100 lasts **160 s** |
 | Fire | one fuel | Log: **7 min** in still air. In the hull on a 6 m/s night: 7 / (1 + 0.25 x 0.9) = **5.7 min**, so 2 logs for the night |
-| Guns | one gun | Rifle: damage **10**, magazine **45**, spare **6** |
-| Finds | one place or one recipe | Ammo case at the crash: **5** cases, 1 magazine each. All rounds: 43 + (1 + 5) x 45 = **313** |
+| Guns | one gun | Rifle: damage **10**, magazine **45**, **5** magazines in a pack slot (stand-in, his to set). No cap on how many he carries |
+| Finds | one place or one recipe | Ammo case at the crash: **5** cases, 1 magazine each. All rounds: 43 + (1 + 5) x 45 = **313**. The 6 spare take 2 slots |
 | Enemies | one enemy | Swarm machine: health **20** on tier 1 |
 | Raid | one wave | Wave 7: at **96 s**, **13** machines. 53 have come by then |
 | Sleeper | one sleeper | First sleeper: thaw **120 s** |
@@ -85,10 +85,10 @@ A copy of the exported file is kept in the project. So every build has its own n
 
 ## 5. How he changes a number
 
-1. He opens the sheet and changes a yellow cell, for example spare magazines from 6 to 12.
-2. The white cells change at once: he can carry 585 rounds, not 315. A result outside its limits turns red.
+1. He opens the sheet and changes a yellow cell, for example magazines in an ammo case from 1 to 2.
+2. The white cells change at once: the crash holds 538 rounds for him, not 313, and they take 3 slots, not 2. A result outside its limits turns red.
 3. He opens the tab "To game" and picks File, Download, CSV.
-4. In Unity he presses one button, "Load the numbers". It shows what changes, old and new: "spare magazines 6 -> 12".
+4. In Unity he presses one button, "Load the numbers". It shows what changes, old and new: "magazines in a case 1 -> 2".
 5. He presses Play. The test panel shows the date of the numbers in use.
 
 **Or he says "load the sheet" to the Lead,** and a session does steps 3 and 4.
@@ -102,7 +102,7 @@ A copy of the exported file is kept in the project. So every build has its own n
 | Number | Its homes today |
 |---|---|
 | Swarm machine health | 40 in `SwarmRig`, 20 in `FirstRaid`, 20 for the patrol and 20 for the raid in `CrashWatchSettings`, 40 in the tier draft of 19 December |
-| Spare rifle magazines | 6 in `LoopGun`, 6 in `CrashWatchSettings`, 12 in `FirstRaid` |
+| Spare rifle magazines | 6 in `LoopGun`, 6 in `CrashWatchSettings`, 12 in `FirstRaid`. All three are caps, and the cap is gone since 25 Dec: these go away, and the slot size takes their place |
 | How long a log burns | He approved 7 minutes. The code I read for SYS-COAL-2 gives about 50 |
 
 | Group | Where it lives now (under `_Survival/`) |

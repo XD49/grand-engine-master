@@ -42,11 +42,11 @@ for i,r in enumerate(rows):
     y+=46
 y=P(40,y+12,"Only tier 1 goes to the game now. The table already shows something: the two growth numbers nearly cancel. A machine takes 2 or 3 body hits on every tier.",27,1000,DIM)+36
 H1("What goes in first")
-for a,t,add in (("World","day, night, wind",1),("Cold","clothes, air, warmth",0),("Fire","how long a log burns",0),("Guns","rifle, magazines",0),("Finds","ammo cases, clothes recipe",1),("Enemies","health, bite",0),("Raid","nine waves",0),("Sleeper","thaw time",0),("Tiers","growth, 1 to 8",1)):
+for a,t,add in (("World","day, night, wind",1),("Cold","clothes, air, warmth",0),("Fire","how long a log burns",0),("Guns","damage, magazines in a pack slot",0),("Finds","magazines in a case, clothes recipe",1),("Enemies","health, bite",0),("Raid","nine waves",0),("Sleeper","thaw time",0),("Tiers","growth, 1 to 8",1)):
     R(40,y,250,y+44,GRN if not add else COLD,8); T(56,y+4,a,26,DK,True); T(272,y+4,t,27); y+=52
 y=P(40,y+4,"Green: the Lead's list. Blue: added by me. Walking, climbing, walls, food and vehicles come later.",27,1000,DIM)+36
 H1("How a change reaches the game")
-for i,(a,t) in enumerate((("Google Sheet","You change a yellow cell: spare magazines 6 to 12."),("Tab \"To game\"","File, Download, CSV. You never type in this tab."),("Unity: Load the numbers","One button. It shows old and new: 6 -> 12."),("Play","The test panel shows the date of the numbers."))):
+for i,(a,t) in enumerate((("Google Sheet","You change a yellow cell: magazines in an ammo case, 1 to 2."),("Tab \"To game\"","File, Download, CSV. You never type in this tab."),("Unity: Load the numbers","One button. It shows old and new: 1 -> 2."),("Play","The test panel shows the date of the numbers."))):
     R(40,y,1040,y+104,TILE); R(40,y,104,y+104,WARM,14); T(60,y+26,str(i+1),40,DK,True); T(126,y+10,a,29,INK,True); T(126,y+54,t,26,DIM); y+=104
     if i<3: arrow(72,y+2,y+34); y+=36
 y=P(40,y+16,"Or you say \"load the sheet\", and a session does steps 2 and 3.",27,1000,INK,True)

@@ -26,7 +26,7 @@ The director, 24 Dec: "Yes, ammo box at the sleeper". Nothing was run in Unity.
 | When it is empty | it stays empty | `BoxesTick` |
 
 - **It fills only his spare magazines.** He still reloads by hand, 2 s each.
-- **The raid he liked also let him carry 12 spare magazines** (`FirstRaid.cs`). The crash world allows 6. Only the box was decided, so I count with 6.
+- **The cap on spare magazines is gone** (the director, 25 Dec). Magazines are a pack item that stacks, 5 in a slot as a stand-in. He carries as many as he has room for. My count below was made with 6 spare. More can only help him, so the fight results are a lower limit.
 - **In that raid he placed the box himself.** So the code gives no fixed place for it at a sleeper.
 
 ## Does he hold until the ice is off?
@@ -48,13 +48,13 @@ The director, 24 Dec: "Yes, ammo box at the sleeper". Nothing was run in Unity.
 
 ## What he has left for the run
 
-At one hit in four, 128 rounds and the box: 348 are left. He can carry 315 of them. Without the box he had none.
-**He must stand by the box once more just before he goes.** Six magazines take about 2.4 s.
+At one hit in four, 128 rounds and the box: 348 are left. With no cap he can carry all of them. Without the box he had none.
+**With no cap he need not come back to the box.** He can take all ten magazines before he lights the fire: 4 s, and 3 slots with the 2 he brought. The price is pack space. If he leaves some, he must stand by the box once more before he goes.
 
 ## One thing Coder 3 needs: where the box stands
 
 **My pick: beside the ice block, about 2 m from its side, one step from where he stands in the last seconds.**
-He fills up there before he lights the fire. He comes back there for the last blast, fills up again, takes the core and runs.
+He fills up there before he lights the fire. He comes back there for the last blast, takes any magazines he left, takes the core and runs.
 In the fight itself he does not need the box. (The first version of this page put it at the fight spot. That was a weaker reason.)
 The blast in the code hurts only machines, so it does not break the box. I did not check if the machines attack it.
 This is a pick, not a count. The next ten bot runs will show if it works.

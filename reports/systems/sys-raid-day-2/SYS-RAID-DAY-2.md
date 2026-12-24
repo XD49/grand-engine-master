@@ -73,7 +73,7 @@ The runs: `survival/sleeper-1` at `8ca10b18a`, `reports/sleeper1/STEP-3_walk_gat
 ## What a careful person needs to win it once
 
 **1. Before he goes**
-- **All five cases at the crash.** They lie up to 63 m from where he wakes. The round is about 225 m, or 2 minutes. Then he carries 6 spare magazines, the most he can. He wakes with 43 in the rifle, so that is 313 rounds.
+- **All five cases at the crash.** They lie up to 63 m from where he wakes. The round is about 225 m, or 2 minutes. Then he carries 6 spare magazines, all there are at the crash. (Since 25 Dec there is no cap: magazines stack in the pack, 5 in a slot as a stand-in.) He wakes with 43 in the rifle, so that is 313 rounds.
 - **In the coat that round costs 32 to 41 warmth, and the walk costs 86 more.** So with only the coat he must warm up before the walk, and again before the fight.
 - **Made clothes, not only the coat.** In them the round costs nothing on low ground.
 - **He shoots the patrol's three machines first, before he takes wood in his arms.** They killed two of the ten. In the six raids 4 to 62 rounds were gone before the fire was lit.
@@ -108,5 +108,5 @@ The runs: `survival/sleeper-1` at `8ca10b18a`, `reports/sleeper1/STEP-3_walk_gat
 
 ## Two things for the Lead
 
-1. **"The ammo stays as it is for the first play" (DECISIONS.md, line 17) was approved with 12 spare magazines and a box. The crash world has 6 spare at most and no box.** My pick: leave it as the crash world has it. By my count six is enough, and the cases give him something to look for.
+1. **"The ammo stays as it is for the first play" (DECISIONS.md, line 17) was approved with 12 spare magazines and a box. The crash world had 6 spare at most and no box.** (Closed: the box was decided on 24 Dec, and the cap is gone since 25 Dec.) My pick: leave it as the crash world has it. By my count six is enough, and the cases give him something to look for.
 2. **The next bot run would prove more with two changes to the bot, not the game:** it opens all five cases, and it wears made clothes. Then a death means the fight and not the ammo or the cold.
