@@ -1,0 +1,45 @@
+climb height {'1': 15.2, '2': 10.6, '3': 9.6}
+grows from 0 m before to 0 m past: suit lives 36 lowest health 100 | no suit lives 0 hurried ['DEAD 7.1', 'DEAD 10.6', 'DEAD 7.3']
+   seed 1 warmth at the top 84 signs, s past the top {'bite': 1, 'frost': 2, 'w70': 21, 'shiver': 55, 'empty': 115, 'slow': 154} dead 209 | last turn back 80 warning from frost 78 from shiver 25
+   seed 2 warmth at the top 64 signs, s past the top {'frost': -100, 'w70': -28, 'bite': 1, 'shiver': 26, 'empty': 85, 'slow': 121} dead 175 | last turn back 60 warning from frost 160 from shiver 34
+   seed 3 warmth at the top 82 signs, s past the top {'frost': -9, 'bite': 1, 'w70': 19, 'shiver': 57, 'empty': 122, 'slow': 163} dead 223 | last turn back 85 warning from frost 94 from shiver 28
+grows from 10 m before to 0 m past: suit lives 35 lowest health 0 | no suit lives 0 hurried ['DEAD 6.9', 'DEAD 10.3', 'DEAD 7.1']
+   seed 1 warmth at the top 77 signs, s past the top {'bite': -22, 'frost': -11, 'w70': 11, 'shiver': 46, 'empty': 104, 'slow': 143} dead 201 | last turn back 70 warning from frost 81 from shiver 24
+   seed 2 warmth at the top 53 signs, s past the top {'frost': -100, 'bite': -35, 'w70': -33, 'shiver': 11, 'empty': 70, 'slow': 106} dead 160 | last turn back 45 warning from frost 145 from shiver 34
+   seed 3 warmth at the top 71 signs, s past the top {'bite': -36, 'frost': -26, 'w70': 2, 'shiver': 41, 'empty': 106, 'slow': 147} dead 208 | last turn back 70 warning from frost 96 from shiver 29
+grows from 20 m before to 0 m past: suit lives 34 lowest health 0 | no suit lives 0 hurried ['DEAD 6.8', 'DEAD 10.1', 'DEAD 6.9']
+   seed 1 warmth at the top 71 signs, s past the top {'bite': -45, 'frost': -24, 'w70': 1, 'shiver': 37, 'empty': 96, 'slow': 134} dead 193 | last turn back 60 warning from frost 84 from shiver 23
+   seed 2 warmth at the top 42 signs, s past the top {'frost': -100, 'bite': -69, 'w70': -50, 'shiver': -4, 'empty': 55, 'slow': 92} dead 145 | last turn back 30 warning from frost 130 from shiver 34
+   seed 3 warmth at the top 61 signs, s past the top {'bite': -71, 'frost': -47, 'w70': -16, 'shiver': 26, 'empty': 92, 'slow': 131} dead 194 | last turn back 55 warning from frost 102 from shiver 29
+grows from 40 m before to 0 m past: suit lives 33 lowest health 0 | no suit lives 0 hurried ['DEAD 6.6', 'DEAD 9.9', 'DEAD 6.7']
+   seed 1 warmth at the top 60 signs, s past the top {'bite': -87, 'frost': -46, 'w70': -17, 'shiver': 22, 'empty': 82, 'slow': 119} dead 178 | last turn back 50 warning from frost 96 from shiver 28
+   seed 2 warmth at the top 0 signs, s past the top {'frost': -100, 'bite': -92, 'w70': -64, 'shiver': -20, 'empty': 41, 'slow': 77} dead 130 | last turn back 15 warning from frost 115 from shiver 35
+   seed 3 warmth at the top 51 signs, s past the top {'bite': -92, 'frost': -63, 'w70': -34, 'shiver': 10, 'empty': 78, 'slow': 117} dead 178 | last turn back 40 warning from frost 103 from shiver 30
+grows from 0 m before to 20 m past: suit lives 36 lowest health 100 | no suit lives 0 hurried ['DEAD 7.1', 'DEAD 10.7', 'w0 h20 @7.1']
+   seed 1 warmth at the top 84 signs, s past the top {'frost': 6, 'bite': 9, 'w70': 27, 'shiver': 62, 'empty': 121, 'slow': 160} dead 215 | last turn back 85 warning from frost 79 from shiver 23
+   seed 2 warmth at the top 64 signs, s past the top {'frost': -100, 'w70': -28, 'bite': 8, 'shiver': 31, 'empty': 91, 'slow': 127} dead 182 | last turn back 65 warning from frost 165 from shiver 34
+   seed 3 warmth at the top 82 signs, s past the top {'frost': -9, 'bite': 9, 'w70': 26, 'shiver': 64, 'empty': 129, 'slow': 170} dead 230 | last turn back 90 warning from frost 99 from shiver 26
+grows from 0 m before to 40 m past: suit lives 36 lowest health 100 | no suit lives 0 hurried ['DEAD 7.3', 'DEAD 10.7', 'w0 h31 @7.0']
+   seed 1 warmth at the top 84 signs, s past the top {'frost': 6, 'bite': 16, 'w70': 33, 'shiver': 67, 'empty': 127, 'slow': 167} dead 219 | last turn back 90 warning from frost 84 from shiver 23
+   seed 2 warmth at the top 64 signs, s past the top {'frost': -100, 'w70': -28, 'bite': 15, 'shiver': 37, 'empty': 97, 'slow': 133} dead 187 | last turn back 70 warning from frost 170 from shiver 33
+   seed 3 warmth at the top 82 signs, s past the top {'frost': -9, 'bite': 16, 'w70': 33, 'shiver': 70, 'empty': 135, 'slow': 176} dead 236 | last turn back 95 warning from frost 104 from shiver 25
+grows from 0 m before to 80 m past: suit lives 36 lowest health 100 | no suit lives 0 hurried ['DEAD 7.5', 'DEAD 10.9', 'w0 h47 @6.9']
+   seed 1 warmth at the top 84 signs, s past the top {'frost': 6, 'bite': 29, 'w70': 45, 'shiver': 78, 'empty': 140, 'slow': 179} dead 231 | last turn back 100 warning from frost 94 from shiver 22
+   seed 2 warmth at the top 64 signs, s past the top {'frost': -100, 'w70': -28, 'bite': 28, 'shiver': 49, 'empty': 109, 'slow': 146} dead 200 | last turn back 85 warning from frost 185 from shiver 36
+   seed 3 warmth at the top 82 signs, s past the top {'frost': -9, 'bite': 30, 'w70': 45, 'shiver': 81, 'empty': 148, 'slow': 189} dead 248 | last turn back 110 warning from frost 119 from shiver 29
+grows from 0 m before to 120 m past: suit lives 36 lowest health 100 | no suit lives 1 hurried ['DEAD 7.7', 'DEAD 11.1', 'w0 h63 @6.8']
+   seed 1 warmth at the top 84 signs, s past the top {'frost': 6, 'bite': 41, 'w70': 53, 'shiver': 89, 'empty': 153, 'slow': 190} dead 243 | last turn back 115 warning from frost 109 from shiver 26
+   seed 2 warmth at the top 64 signs, s past the top {'frost': -100, 'w70': -28, 'bite': 42, 'shiver': 60, 'empty': 122, 'slow': 158} dead 212 | last turn back 95 warning from frost 195 from shiver 35
+   seed 3 warmth at the top 82 signs, s past the top {'frost': -9, 'bite': 44, 'w70': 55, 'shiver': 94, 'empty': 161, 'slow': 201} dead -245 | last turn back 120 warning from frost 129 from shiver 26
+grows from 10 m before to 40 m past: suit lives 36 lowest health 100 | no suit lives 0 hurried ['DEAD 7.2', 'DEAD 10.7', 'w0 h28 @7.0']
+   seed 1 warmth at the top 84 signs, s past the top {'frost': 6, 'bite': 13, 'w70': 32, 'shiver': 66, 'empty': 126, 'slow': 166} dead 218 | last turn back 90 warning from frost 84 from shiver 24
+   seed 2 warmth at the top 64 signs, s past the top {'frost': -100, 'w70': -28, 'bite': 13, 'shiver': 36, 'empty': 96, 'slow': 132} dead 187 | last turn back 70 warning from frost 170 from shiver 34
+   seed 3 warmth at the top 82 signs, s past the top {'frost': -9, 'bite': 13, 'w70': 31, 'shiver': 68, 'empty': 133, 'slow': 174} dead 234 | last turn back 95 warning from frost 104 from shiver 27
+grows from 10 m before to 80 m past: suit lives 36 lowest health 100 | no suit lives 0 hurried ['DEAD 7.4', 'DEAD 10.9', 'w0 h45 @6.9']
+   seed 1 warmth at the top 84 signs, s past the top {'frost': 6, 'bite': 27, 'w70': 44, 'shiver': 77, 'empty': 139, 'slow': 178} dead 229 | last turn back 100 warning from frost 94 from shiver 23
+   seed 2 warmth at the top 64 signs, s past the top {'frost': -100, 'w70': -28, 'bite': 26, 'shiver': 48, 'empty': 108, 'slow': 145} dead 198 | last turn back 80 warning from frost 180 from shiver 32
+   seed 3 warmth at the top 82 signs, s past the top {'frost': -9, 'bite': 27, 'w70': 43, 'shiver': 80, 'empty': 147, 'slow': 188} dead 247 | last turn back 110 warning from frost 119 from shiver 30
+grows from 0 m before to 160 m past: suit lives 36 lowest health 100 | no suit lives 1 hurried ['DEAD 7.9', 'DEAD 11.3', 'w0 h74 @6.8']
+   seed 1 warmth at the top 84 signs, s past the top {'frost': 6, 'bite': 56, 'w70': 60, 'shiver': 101, 'empty': 167, 'slow': 202} dead 257 | last turn back 130 warning from frost 124 from shiver 29
+   seed 2 warmth at the top 64 signs, s past the top {'frost': -100, 'w70': -28, 'bite': 55, 'shiver': 67, 'empty': 134, 'slow': 171} dead 225 | last turn back 105 warning from frost 205 from shiver 38
+   seed 3 warmth at the top 82 signs, s past the top {'frost': -9, 'bite': 58, 'w70': 60, 'shiver': 106, 'empty': 174, 'slow': 214} dead -245 | last turn back 135 warning from frost 144 from shiver 29
