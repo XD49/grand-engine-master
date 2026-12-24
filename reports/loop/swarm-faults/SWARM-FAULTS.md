@@ -31,7 +31,7 @@ Each group in a 32 m square now has its own bound. The size is a swarm setting; 
 - **Cause:** the far loops are kept by name. A second swarm in the same scene gets the first one's loops, which already have a filter. Unity refuses a second filter, and the code used the missing one. That is one exception for each of the four quarters.
 - **Shown:** a second swarm in one scene gave 4 exceptions before the fix, 0 after.
 - **Found with it:** when a swarm was taken away, its two near loops kept sounding. They are quiet now.
-- **The gate:** every gate in `SwarmGate` now fails on any exception while it plays, and says how many came from the swarm. `MeasureGate` in `SwarmTools.cs` does not look for them yet.
+- **The gate:** every gate in `SwarmGate` now fails on any exception while it plays, and says how many came from the swarm. `MeasureGate` in `SwarmTools.cs` now does too: 0 in its run.
 
 ## 3. A shot through a far machine (life gate line 2c)
 - **Cause:** there are 96 hit boxes. With more machines alive they move to the ones he aims at, but physics saw them only at its next step, up to 20 ms later.
@@ -48,9 +48,9 @@ Each group in a 32 m square now has its own bound. The size is a swarm setting; 
 - A death by a breaker or by the machines, while he was not stuck, has its own line: "DIED FAIRLY: cause, time". "Not stuck" means he had stood still for less than 2 s.
 - The run is then done once more from the core. It is not the same test: he starts with full health and warmth, and the machines stay where they are.
 - Red is a fault only: stuck, out of time, or another cause of death.
-- Two fair deaths in a row are not red. The gate then says "UNPROVEN": the escape was not seen. Its last line still says "GATE PASSED"; that is being changed.
+- Two fair deaths in a row are not red. The gate then says "UNPROVEN": the escape was not seen. Its last line now says "GATE UNPROVEN". I have not seen that line in a run, because no run had two fair deaths. The exit code stays 0.
 - Every death is added to `reports/loop/siege_deaths.txt`.
-- Five sieges: all passed. One fair death (the machines, 17.3 s into the run), and the second run escaped.
+- Six sieges: all passed. One fair death (the machines, 17.3 s into the run), and the second run escaped.
 
 ## 6. The raid clock, the Checker's notes
 - `Hold` for a flash has a gate line: 5 s held, wave 2 came 27.0 s after wave 1 (22 + 5).

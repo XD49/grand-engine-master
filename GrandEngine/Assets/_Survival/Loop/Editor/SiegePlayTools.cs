@@ -430,7 +430,7 @@ namespace GE.Survival.Loop.EditorTools
                 if (fairly)
                 {
                     fair++; Debug.Log($"LOOPC DIED FAIRLY 5 (run {tryN}): {runCause}, {Time.time - tr:0.0} s into the run, bites {(life ? life.Bites - rtB : 0)}");
-                    if (tryN == 2) { Debug.Log("LOOPC UNPROVEN 5: two fair deaths: nothing is wrong, but the escape was not seen in this run of the gate"); break; }
+                    if (tryN == 2) { Debug.Log("LOOPC UNPROVEN 5: two fair deaths: nothing is wrong, but the escape was not seen in this run of the gate"); unproven = "the escape was not seen (two fair deaths)"; break; }
                     // once more: he wakes, is stood back at the core by the gate and has it on his back again; the machines stay as they are
                     float tk = Time.time; while (cb.Dying && Time.time - tk < 15f) yield return null; yield return Seconds(1f);
                     pl.Place(coreStand, 0f); cb.Health = 100f; cb.Warmth = 100f; yield return null; A.TakeNow(pl.transform); yield return null; continue;

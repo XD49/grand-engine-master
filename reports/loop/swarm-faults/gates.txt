@@ -191,3 +191,24 @@ LOOPC SIEGE BENCH by swarm size (hold only): 100-149 alive none; 150-199 alive n
 LOOPC SIEGE BENCH (real frame time, windowed): the whole siege 13.0 ms mean, 18.0 p95, 984.8 max over 4799 frames (3 hitches over 1 s left out: the stills and the wake); with 15+ alive 14.8 ms mean, 19.8 p95, 58.3 max over 677 frames (0 hitches over 1 s left out: the stills and the wake); most alive 40
 LOOPC errors logged: 0
 LOOPC GATE PASSED
+
+=== after the Checker's notes: MeasureGate looks for exceptions; siege once more ===
+SWARM measure   0 alive: frame avg 7.2 ms (138 fps), 95% 10.1 ms, 99% 12.0 ms | swarm cpu avg 0.06 ms, max 0.18 ms | one flow rebuild 2.82 ms | 830 frames
+SWARM measure  50 alive: frame avg 9.4 ms (106 fps), 95% 13.1 ms, 99% 16.8 ms | swarm cpu avg 0.58 ms, max 4.32 ms | one flow rebuild 2.82 ms | 637 frames
+SWARM measure 100 alive: frame avg 10.5 ms (95 fps), 95% 14.9 ms, 99% 17.5 ms | swarm cpu avg 1.11 ms, max 4.49 ms | one flow rebuild 3.25 ms | 570 frames
+SWARM measure 200 alive: frame avg 13.2 ms (76 fps), 95% 18.2 ms, 99% 20.7 ms | swarm cpu avg 1.90 ms, max 4.39 ms | one flow rebuild 2.94 ms | 454 frames
+SWARM measure 400 alive: frame avg 18.8 ms (53 fps), 95% 24.4 ms, 99% 33.4 ms | swarm cpu avg 3.36 ms, max 11.33 ms | one flow rebuild 2.98 ms | 320 frames
+SWARM measure on DESKTOP-A9FBBS9 | AMD Ryzen 5 7600 6-Core Processor  | NVIDIA GeForce RTX 5060 Ti | 2048x960 | editor True
+SWARM measure   0 alive: at the player 0, on the plateau 0, on the 15/30 deg ramps 0/0, unreachable now 0 |
+SWARM measure   0 alive: frame avg 7.2 ms (138 fps), 95% 10.1 ms, 99% 12.0 ms | swarm cpu avg 0.06 ms, max 0.18 ms | one flow rebuild 2.82 ms | 830 frames
+SWARM measure  50 alive: at the player 2, on the plateau 0, on the 15/30 deg ramps 0/0, unreachable now 0 |
+SWARM measure  50 alive: frame avg 9.4 ms (106 fps), 95% 13.1 ms, 99% 16.8 ms | swarm cpu avg 0.58 ms, max 4.32 ms | one flow rebuild 2.82 ms | 637 frames
+SWARM measure 100 alive: at the player 5, on the plateau 0, on the 15/30 deg ramps 2/0, unreachable now 0 |
+SWARM measure 100 alive: frame avg 10.5 ms (95 fps), 95% 14.9 ms, 99% 17.5 ms | swarm cpu avg 1.11 ms, max 4.49 ms | one flow rebuild 3.25 ms | 570 frames
+SWARM measure 200 alive: at the player 20, on the plateau 0, on the 15/30 deg ramps 1/0, unreachable now 0 |
+SWARM measure 200 alive: frame avg 13.2 ms (76 fps), 95% 18.2 ms, 99% 20.7 ms | swarm cpu avg 1.90 ms, max 4.39 ms | one flow rebuild 2.94 ms | 454 frames
+SWARM measure 400 alive: at the player 48, on the plateau 0, on the 15/30 deg ramps 1/0, unreachable now 0 |
+SWARM measure 400 alive: frame avg 18.8 ms (53 fps), 95% 24.4 ms, 99% 33.4 ms | swarm cpu avg 3.36 ms, max 11.33 ms | one flow rebuild 2.98 ms | 320 frames
+SWARM measure ok: no exception while it played: 0
+LOOPC errors logged: 0
+LOOPC GATE PASSED

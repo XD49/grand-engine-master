@@ -19,6 +19,10 @@ namespace GE.Survival.Loop.IcePlay
         [Header("opening it")]
         [Tooltip("An axe or shovel hit opens a hole this wide, m across")] public float axeHoleM = 1.4f;
         [Tooltip("A blast opens the ice out to this share of its radius")] public float blastShare = 0.8f;
+        [Header("freezing over again (at night only)")]
+        [Tooltip("Off: a hole stays open")] public bool holesFreeze = true;
+        [Tooltip("After one night a hole carries this much ice, cm (5 = the least he can stand on)")] public float skinCm = 5f;
+        [Tooltip("After this many nights the ice is as thick as it was")] public float fullNights = 3f;
         [Header("fire on ice")]
         [Tooltip("Off: a fire does not touch the ice")] public bool fireThins = true;
         [Tooltip("A steady camp fire, kW: it thins the ice by cmPerMin; a bigger one faster in proportion, at most bigX")] public float campKw = 25f, cmPerMin = 1f, bigX = 3f;
