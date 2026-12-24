@@ -3,7 +3,8 @@
 Branch `coder4/veh-1`, code `1cedc228a`. Test: `heat_gate.txt`, two Plays, passed. Stills `1` to `4`.
 
 ## Not good, or not decided
-- **A choice for the director:** an engine is noticed from 40 m, a small wood fire from 14 m. 40 m is my starting number, a slider.
+- **A choice for the director: an engine draws far more machines than a fire.** In the same crowd of 24 raiders, a wood fire of 8 pieces 11 m away brought 4. A hot engine 25 m away brought all 24. With both burning, 24 (Play 1) and 22 (Play 2) ended at the engine. So a running engine beside a camp pulls them off the fire and onto the vehicle.
+- **How far is not decided.** An engine is noticed from 40 m (60 m with the heater module), that small wood fire from 14 m. The 40 and the 60 come from the design page SYS-VEHICLE-1 (lines 211 and 228), not from me, and nobody has decided them. Both are sliders.
 - **They cannot hurt a vehicle yet.** They run up to it and stand round it.
 - **Only the raiders come.** With the game's own mix that is 8 of 24. The ones that go for walls, and the guards, do not care about heat.
 - 24 machines pressed round the scout hide almost all of it (still 2).
@@ -44,4 +45,8 @@ It is red, and it was red before my work. It ends without an error even then, so
 | `271794cc1` | failed | | failed |
 | `1cedc228a` | failed | failed | |
 
+The four runs, every check line: `swarm_runs.txt`.
+
 The wall row fails every time. The other two come and go. I did not fix them: they are not part of this job.
+
+Commit `3e588dec8` (on `survival/one-1`, test code only) corrects two of these checks: the wall row (climbing over a 1.4 m row is allowed now, so it tests the gnawing with climbing off) and the three breaker deaths (tested without swarm bites). It does not touch the rifle check. It is not on this branch and I have not run it.
