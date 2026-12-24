@@ -5,9 +5,9 @@ The runs: `survival/sleeper-1` at `8ca10b18a`, `reports/sleeper1/STEP-3_walk_gat
 **I ran nothing in Unity.** I read the ten files and the code, and counted again.
 
 **Short answer**
-- **SYS-RAID-DAY-1 was wrong for the crash world.** I counted 585 rounds. The bot had 128.
+- **SYS-RAID-DAY-1 was wrong for the crash world.** I counted 585 rounds. The bot had 71 to 129 when the fire was lit.
 - With the bot's rounds, my count also says he dies: at 98 to 118 s if 15% to 30% of his shots hit. The bot died at 95 to 123 s.
-- **To hold until the ice is off, a careful person needs all five ammunition cases at the crash (315 rounds) and one hit in four shots.** I cannot count whether he then gets home.
+- **To hold until the ice is off, a careful person needs all five ammunition cases at the crash (about 313 rounds, less what the patrol costs him) and one hit in four shots.** I cannot count whether he then gets home.
 - **The cold on the walk is the approved rule, not a fault.** The day is free in made clothes (+6). The bot wore the coat (+3).
 
 ## Weak points first
@@ -18,13 +18,14 @@ The runs: `survival/sleeper-1` at `8ca10b18a`, `reports/sleeper1/STEP-3_walk_gat
 4. **The share of shots that hit is still a guess for a person.** The bot's kills fit about 15% to 33% in my count.
 5. **My count has no eye hits (one shot kills), no patrol, no breaker and no wood pulled off the fire.** He also stands still in it.
 6. **Only seed 1 and sleeper 1 have been tried.** The height of the ground along the walk is not in the files, so part of the cold is worked out backwards.
-7. **I did not check that he can make the clothes in the crash world on this branch.** No bot has done it.
+7. **There are no walls in my count.** The approved sleeper road says "walls yes" (DECISIONS.md, line 44). The bot built none either. So I cannot say how much a wall helps.
+8. **I did not check that he can make the clothes in the crash world on this branch.** No bot has done it.
 
 ## My number, the bot's number, why
 
 | | SYS-RAID-DAY-1 | The bot | Why they differ |
 |---|---|---|---|
-| **Rounds** | 585 carried, 450 more in a box | 128 when the fire is lit | **My wrong assumption.** I took the test scene's setup of 20 Dec. In the crash world he wakes with 1 spare magazine, and each of 5 cases holds 1. The bot opened one case |
+| **Rounds** | 585 carried, 450 more in a box | 128, 71, 123, 129, 129 and 117 when the fire is lit | **My wrong assumption.** I took the test scene's setup of 20 Dec. In the crash world he wakes with 1 spare magazine, and each of 5 cases holds 1. The bot opened one case |
 | **Rounds he uses to the ice off** | about 310 at 25% hits | 71 to 129, then empty, in all six raids | The same: he had no more |
 | **Rounds for one kill** | 8 at 25% hits | 6.1 to 14.2 | The bot's aim. It holds the trigger, and the rifle spreads from 0.5° to 4° |
 | **Kills** | about 38 | 5 to 21 | Rounds, then aim |
@@ -63,23 +64,25 @@ The runs: `survival/sleeper-1` at `8ca10b18a`, `reports/sleeper1/STEP-3_walk_gat
 | **Coat +3 (the bot)** | **-3** | **72 on flat ground, 86 in the runs** |
 | Made clothes +6 | 0 | 0 on flat ground, about 14 with this hill |
 
-- **The other 14 are the height.** Each metre up is 0.06° colder, and the sleeper stands 24 m higher than the crash. There the coat feels -4.4. The last 20 s of the run show -4.6.
-- **From 180 to 210 s he lost more, as if it felt -5.4.** The rule has a step: about 34 m over the crash the wind begins to count, and it feels 2.5° colder at once. I think the way goes over such a rise for some seconds. That is a guess. The files give no height.
+- **The other 14 are the height.** Each metre up is 0.06° colder, and the sleeper stands 24 m higher than the crash (measured: `reports/world/crash-watcher/facts29sleepers_seed1.txt` at `8ca10b18a`, line 3). There the coat feels -4.4. The last 20 s of the run show -4.6.
+- **From 180 to 210 s he lost more, as if it felt -5.4.** The rule has a step: about 34 m over the crash the wind begins to count, and it feels 2.5° colder at once. I think the way goes over such a rise for some seconds. That is a guess. The files give no heights along the way.
+- **That step may not fit an approved rule.** DECISIONS.md, line 38 says made clothes keep out wind up to 2 m/s, and the wind grows with no step at a cliff edge. The step here is in the cold rule in the code (`Felt.cs`). If made clothes keep that wind out, he loses less than the 14.
 - **Then the tree and the wood cost 80 to 90 s more,** about 40 warmth. He has 11. So his health falls before he lights the fire.
 - **In made clothes he would arrive with about 83 warmth** and light the fire with about 70.
 
 ## What a careful person needs to win it once
 
 **1. Before he goes**
-- **All five cases at the crash.** They lie up to 63 m from where he wakes. The round is about 225 m, or 2 minutes. Then he carries 6 spare magazines, the most he can: 315 rounds.
-- **Made clothes, not only the coat.** If he has only the coat, he must get warm again before the fight.
-- **He shoots the patrol's three machines first, before he takes wood in his arms.** They killed two of the ten.
+- **All five cases at the crash.** They lie up to 63 m from where he wakes. The round is about 225 m, or 2 minutes. Then he carries 6 spare magazines, the most he can. He wakes with 43 in the rifle, so that is 313 rounds.
+- **In the coat that round costs 32 to 41 warmth, and the walk costs 86 more.** So with only the coat he must warm up before the walk, and again before the fight.
+- **Made clothes, not only the coat.** In them the round costs nothing on low ground.
+- **He shoots the patrol's three machines first, before he takes wood in his arms.** They killed two of the ten. In the six raids 4 to 62 rounds were gone before the fire was lit.
 
 **2. Rounds and kills**
 
 300 counted fights for each number. How often he lives until the ice is off:
 
-| Shots that hit | 128 rounds (the bot) | 180 (3 spare) | 225 (4 spare) | 270 (5 spare) | 315 (6 spare) |
+| Shots that hit | 128 rounds (the bot, run 1) | 180 (3 spare) | 225 (4 spare) | 270 (5 spare) | 313 (6 spare) |
 |---|---|---|---|---|---|
 | 20% | 0% | 15% | 62% | 89% | 93% |
 | **25%** | **3%** | 66% | 98% | 100% | **100%** |
@@ -87,9 +90,10 @@ The runs: `survival/sleeper-1` at `8ca10b18a`, `reports/sleeper1/STEP-3_walk_gat
 | 40% | 92% | 100% | 100% | 100% | 100% |
 
 - **About 29 kills of the 53 that come, with about 230 rounds.** That is 8 rounds a kill.
-- **Four spare magazines are just enough at one hit in four. Six leave about 85 rounds for the run.**
+- **Four spare magazines are just enough at one hit in four.**
+- **The patrol comes off the 313.** If it costs him 4 rounds, about 80 are left for the run. If it costs 62, he starts the fight with about 251. Then he still lives at one hit in four (100%), and 83% of the time at 20%. But only about 20 rounds are left for the run.
 - With slower hands (1 s to the next machine) 25% gives 80%, and 30% gives 97%.
-- **With the bot's 128 rounds he needs four hits in ten.**
+- **With 128 rounds, as in run 1, he needs four hits in ten.**
 - Short bursts help. The spread grows with every shot and settles in about a third of a second. An eye hit kills with one round.
 
 **3. Where he stands**
@@ -100,7 +104,7 @@ The runs: `survival/sleeper-1` at `8ca10b18a`, `reports/sleeper1/STEP-3_walk_gat
 **4. The run**
 - The ice is off at 120 s. **He has until about 134 s before wave 8, and the breaker comes with it.** The bot needed 4 s to take the core.
 - If he goes at 122 s he is about 38 m out when wave 8 is born, 40 to 55 m from the sleeper. None is born within 25 m of him.
-- About 24 machines are still alive then. **So he keeps one full magazine for this and does not stop to fight.**
+- About 24 machines are still alive then. **So he should keep one full magazine for this and not stop to fight.** That works only if the patrol costs him few rounds.
 
 ## Two things for the Lead
 

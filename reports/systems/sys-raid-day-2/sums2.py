@@ -58,6 +58,9 @@ if __name__=="__main__":
         for h in (.2,.25,.3,.4,.5): print(f"  rounds {r} hits {h:.2f}:",many(h,r))
     print("   hands a little slower: 1 s to the next machine")
     for h in (.25,.3,.4,.5): print(f"  315, hits {h:.2f}:",many(h,315,aim=1.))
+    print("   he wakes with 43 in the rifle: 313; and after the patrol cost 62: 251")
+    for q in (313,251):
+        for h in (.2,.25,.3): print(f"  rounds {q} hits {h:.2f}:",many(h,q))
     print("D. waves in by the end of the thaw (120 s):",[(a+21,n) for a,n in zip(AT,N) if a+21<=120],"sum",sum(n for a,n in zip(AT,N) if a+21<=120))
     print("E. THE WALK AT NOON, coat +3")
     k=C.K; f=lambda h,cl:C.felt(C.DAY,C.DAYWIND,h=h,cloth=cl)

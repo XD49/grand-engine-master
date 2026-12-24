@@ -3,7 +3,7 @@ GRN=(120,176,140); DK=(44,50,57)
 def H1(t):
     global y; T(40,y,t,38,WARM,True); y+=58
 T(40,26,"The raid: my count and the bot",50,INK,True); y=P(40,96,"Ten bot runs on seed 1, sleeper 1, at noon. All ten died. Counted by Systems, nothing run in Unity.",28,1000,DIM)+16
-bad=("My first count was wrong here: 585 rounds. The bot had 128.","Nobody has won this raid yet.","The run home is not in my count.","The share of shots that hit is a guess for a person.","No bot has tried it in made clothes.")
+bad=("My first count was wrong here: 585 rounds. The bot had 71 to 129.","Nobody has won this raid yet.","The run home is not in my count.","The share of shots that hit is a guess for a person.","No bot has tried it in made clothes.","No walls in the count. The approved road allows them.")
 R(30,y,1050,y+62+len(bad)*44+14,TILE); T(56,y+12,"Weak points",30,RED,True); y+=62
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+8
 y+=40; H1("How the ten runs ended")
@@ -15,11 +15,11 @@ for n,c,t in ((5,RED,"5: the raid, gun empty"),(1,RED,"1: the run home, gun empt
     R(40,y+8,62,y+30,c,4); T(78,y,t,28); y+=42
 y+=40; H1("Rounds")
 gx=lambda v:330+660*v/585
-for a,v,c in (("My first count",585,GREY),("Six spare",315,GRN),("The bot",128,RED)):
+for a,v,c in (("My first count",585,GREY),("Six spare",313,GRN),("The bot, run 1",128,RED)):
     T(40,y+6,a,28,INK,True); R(330,y,gx(v),y+46,c,6); T(gx(v)-70 if v>500 else gx(v)+14,y+6,str(v),28,INK,True); y+=60
-y=P(40,y+4,"At the crash lie five cases with one magazine each. The bot opened one. With all five he has six spare magazines, and that is the most he can carry.",27,1000,DIM)+40
+y=P(40,y+4,"At the crash lie five cases with one magazine each. The bot opened one. With all five he has six spare magazines, and that is the most he can carry. The patrol took 4 to 62 rounds before the fire was lit.",27,1000,DIM)+40
 H1("Does he live until the ice is off?")
-T(330,y,"The bot's 128 rounds",27,RED,True); T(700,y,"All cases, 315 rounds",27,GRN,True); y+=46
+T(330,y,"The bot's 128 (run 1)",27,RED,True); T(700,y,"All cases, 313 rounds",27,GRN,True); y+=46
 for h,a,b in (("20% hit",0,93),("25% hit",3,100),("30% hit",24,100),("40% hit",92,100)):
     T(40,y+4,h,28,INK,True)
     for x0,v,c in ((330,a,RED if a<50 else GRN),(700,b,GRN)):
@@ -27,7 +27,7 @@ for h,a,b in (("20% hit",0,93),("25% hit",3,100),("30% hit",24,100),("40% hit",9
         if v: R(x0,y,x0+max(8,2.4*v),y+42,c,4)
         T(x0+254,y+4,f"{v}%",27)
     y+=56
-y=P(40,y+6,"With 315 rounds and one hit in four he kills about 29 of 53 machines and uses about 230 rounds.",27,1000,DIM)+40
+y=P(40,y+6,"With 313 rounds and one hit in four he kills about 29 of 53 machines and uses about 230 rounds. If the patrol costs him 62 first, 20% hits give 83% and 25% still give 100%.",27,1000,DIM)+40
 H1("The walk at noon: warmth left")
 X0,X1=110,900; base=y+300; px=lambda s:X0+(X1-X0)*s/231; py=lambda w:base-280*w/100
 for w in (0,50,100): L([(X0,py(w)),(X1,py(w))],1,GREY); T(50,py(w)-18,str(w),24,DIM)

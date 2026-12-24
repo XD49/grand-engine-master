@@ -57,6 +57,13 @@ C. A CAREFUL PERSON: every magazine at the crash (45 in the gun + 6 spare = 315)
   315, hits 0.30: lives to the ice off  97%  dies at  119 s  gun empty   0% at    0 s  rounds  175  kills 26.2  alive at the end 26.7  | of those who live: kills 26.3 rounds  175 health  87 machines left 26.7, inside 8 m  1.7
   315, hits 0.40: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  141  kills 27.9  alive at the end 25.1  | of those who live: kills 27.9 rounds  141 health  98 machines left 25.1, inside 8 m  0.4
   315, hits 0.50: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  117  kills 29.0  alive at the end 24.0  | of those who live: kills 29.0 rounds  117 health 100 machines left 24.0, inside 8 m  0.0
+   he wakes with 43 in the rifle: 313; and after the patrol cost 62: 251
+  rounds 313 hits 0.20: lives to the ice off  93%  dies at  119 s  gun empty   4% at  118 s  rounds  265  kills 26.3  alive at the end 26.4  | of those who live: kills 26.6 rounds  265 health  86 machines left 26.4, inside 8 m  1.5
+  rounds 313 hits 0.25: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  230  kills 28.6  alive at the end 24.4  | of those who live: kills 28.6 rounds  230 health  97 machines left 24.4, inside 8 m  0.4
+  rounds 313 hits 0.30: lives to the ice off 100%  dies at    0 s  gun empty   0% at    0 s  rounds  202  kills 30.2  alive at the end 22.8  | of those who live: kills 30.2 rounds  202 health 100 machines left 22.8, inside 8 m  0.1
+  rounds 251 hits 0.20: lives to the ice off  83%  dies at  119 s  gun empty  72% at  115 s  rounds  246  kills 24.4  alive at the end 28.0  | of those who live: kills 25.2 rounds  247 health  73 machines left 27.8, inside 8 m  2.8
+  rounds 251 hits 0.25: lives to the ice off 100%  dies at    0 s  gun empty  14% at  118 s  rounds  228  kills 28.4  alive at the end 24.6  | of those who live: kills 28.4 rounds  228 health  96 machines left 24.6, inside 8 m  0.5
+  rounds 251 hits 0.30: lives to the ice off 100%  dies at    0 s  gun empty   0% at  119 s  rounds  202  kills 30.2  alive at the end 22.8  | of those who live: kills 30.2 rounds  202 health 100 machines left 22.8, inside 8 m  0.1
 D. waves in by the end of the thaw (120 s): [(21, 2), (43, 3), (63, 5), (81, 8), (96, 10), (107, 12), (117, 13)] sum 53
 E. THE WALK AT NOON, coat +3
   flat ground felt, warmth a second: coat -3.0 0.312 | made clothes 0.0 | none -6.0
