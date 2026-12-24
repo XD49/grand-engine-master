@@ -412,8 +412,8 @@ namespace GE.Survival.Loop.GunPlay
             var kb = Keyboard.current; var ms = Mouse.current;
             bool alt = kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
             if (kb != null && kb.kKey.wasPressedThisFrame && !alt && !RifleOnly) { PanelOpen = !PanelOpen; CursorFree(PanelOpen); Snd("cloth_pack_open", "cloth_pack_open", Me, 0.35f); }
-            if (kb != null && alt && kb.mKey.wasPressedThisFrame) SetAmmo(!ammoOn);
-            if (kb != null && alt && kb.rKey.wasPressedThisFrame) SetRush(!rushOn);
+            if (kb != null && alt && kb.mKey.wasPressedThisFrame && GE.Survival.Core.OldHud.Tests) SetAmmo(!ammoOn);
+            if (kb != null && alt && kb.rKey.wasPressedThisFrame && GE.Survival.Core.OldHud.Tests) SetRush(!rushOn);
             if (RifleOnly) { if (FrameNow != GunFrame.Rifle) SetFrame(GunFrame.Rifle, true); if (PanelOpen) { PanelOpen = false; CursorFree(false); } } // FIRST-RAID-1
             if (kb != null && !alt && !RifleOnly) { if (kb.digit1Key.wasPressedThisFrame) SetFrame(GunFrame.Pistol); if (kb.digit2Key.wasPressedThisFrame) SetFrame(GunFrame.Launcher); if (kb.digit3Key.wasPressedThisFrame) SetFrame(GunFrame.Axe); if (kb.digit4Key.wasPressedThisFrame) SetFrame(GunFrame.Rifle); }
             RifleNumbers();

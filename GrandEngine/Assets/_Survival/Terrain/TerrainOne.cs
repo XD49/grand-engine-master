@@ -207,7 +207,7 @@ namespace GE.Survival.Terrain
                 if ((GE.Survival.Core.ViewOptions.DebugKeysNeedAlt ? kb.f10Key : kb.f4Key).wasPressedThisFrame) SetFast(!Fast);
                 HoldKeys(kb);
                 if (kb.f8Key.wasPressedThisFrame) SetFogStep(fogStep + 1);
-                if (kb.f9Key.wasPressedThisFrame) SetFlakeStep(flakeStep + 1);
+                if (kb.f9Key.wasPressedThisFrame && GE.Survival.Core.OldHud.Tests) SetFlakeStep(flakeStep + 1);
             }
             // live shaping: wait for the numbers to settle (dragging a curve), then make the land again where the walker stands
             var k = Key();

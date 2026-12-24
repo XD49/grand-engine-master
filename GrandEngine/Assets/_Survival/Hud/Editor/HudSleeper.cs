@@ -203,6 +203,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return Still("2_night", "the clock set to the middle of the night");
 
             yield return TestKeys(him);
+            yield return AltKeys(him);
 
             // away from the fires, to an open place the eye sees
             keepWell = true;
@@ -313,6 +314,7 @@ namespace GE.Survival.Hud.EditorTools
             GateInput.End();
             yield return Frames(3);
             yield return WorldClicks("the sleeper world", H);
+            yield return AltStays(him);
             yield return Play(false);
             SleeperStart.Set(false);
             Say(errors.Count == 0, $"errors logged: {errors.Count}{(errors.Count > 0 ? " (" + errors[0] + ")" : "")}");
