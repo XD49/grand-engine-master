@@ -21,7 +21,7 @@ ROAD = [(-72, 50), (-56, 40), (-36, 28), (-16, 15), (0, 0), (10, -20), (6, -44)]
 ROAD2 = [(0, 0), (14, 24), (22, 52), (44, 74), (58, 84), (66, 112), (40, 140)]
 #        kind, right, ahead at 0 s, metres a second towards him
 PACK = [('small', 17, 43, 2.2), ('small', 21, 47, 2.2), ('small', 27, 41, 2.2), ('small', 38, 36, 2.0), ('big', 33, 50, 1.5), ('small', 15, 52, 2.2),
-        ('small', -9, -31, 1.2), ('small', -70, 92, .6), ('small', -76, 97, .6), ('small', -64, 99, .6), ('big', 18, 138, .4), ('small', 96, 88, 0.0)]
+        ('small', -9, -31, 1.2), ('small', -70, 92, .6), ('small', -76, 97, .6), ('small', -64, 99, .6), ('big', 18, 138, .4), ('small', 96, 88, .5)]          # nothing stands still: what makes no sound is not on the map
 TURN = 4.0                                                          # the ring of light runs out once in 4 s, as the arm did
 
 
@@ -334,7 +334,8 @@ def bigmap(im, light, t=1.6, g=3, op=1.0, keep=True, ringheld=False, stam=True):
     for r in range(40, reach + 1, 40):                              # metres on the fan's left edge
         q = np.radians(-FAN)
         X, Y = AX + R_(r) * np.sin(q), AY - R_(r) * np.cos(q)
-        ink.text(max(X - 8, 66), Y - 4, f'{r} M', ICE, 2, 'r' if X > 80 else 'l')
+        l_, r__ = ink.text(max(X - 8, 66), Y - 4, f'{r} M', ICE, 2, 'r' if X > 80 else 'l')
+        taken.append((l_ - 4, Y - 6, r__ + 4, Y + 20))
     for a in range(-45, 46, 15):                                    # the compass on the rim. He faces 12 degrees here
         h = (12 + a) % 360
         q = np.radians(a)
@@ -375,8 +376,9 @@ def bigmap(im, light, t=1.6, g=3, op=1.0, keep=True, ringheld=False, stam=True):
         x0, x1 = min(p[0] for p in pts) - r0, max(p[0] for p in pts) + r0
         y0, y1 = min(p[1] for p in pts) - r0, max(p[1] for p in pts) + r0
         n_ = min(b, key=lambda z: dist(z[1], z[2]))
-        dn, sp = dist(n_[1], n_[2]), max(z[3] for z in b)
-        big = any(z[0] == 'big' for z in b)
+        dn, sp = dist(n_[1], n_[2]), n_[3]                           # every word of a box is about its nearest machine
+        big = n_[0] == 'big'
+        more = [dist(z[1], z[2]) for z in b if z[0] == 'big' and z is not n_]
         c = HOT if i == 0 else k_(HOT, .84)
         seats.append(((x0 + x1) / 2, (y0 + y1) / 2, c, dn, sp, n_, big))
         taken.append((x0, y0, x1, y1))
@@ -391,6 +393,8 @@ def bigmap(im, light, t=1.6, g=3, op=1.0, keep=True, ringheld=False, stam=True):
                 rows.append((f'here in {dn / sp:.0f} S', c, 2))
             rows.append(('loud, a big one' if big else 'light steps', c, 2))
             rows.append((f'at {pct(n_[1], n_[2])}', c, 2))
+            if more:
+                rows.append((f'big one {min(more):.0f} M', c, 2))
         todo.append((x0, y0, x1, y1, rows))
     for q in todo:
         tag(*q)
@@ -401,7 +405,7 @@ def bigmap(im, light, t=1.6, g=3, op=1.0, keep=True, ringheld=False, stam=True):
     X, Y = S_(*SLEEPER)
     if g >= 2:
         ink.box(X - 27, Y - 24, X + 27, Y + 24, SLEEP_C, 3, 12)
-    tag(X - 27, Y - 24, X + 27, Y + 24, [(q, SLEEP_C, 2) for q in (f'{dist(*SLEEPER):.0f} M', 'asleep', 'ice 0.4 M thick')[:g]])
+    tag(X - 27, Y - 24, X + 27, Y + 24, [(q, SLEEP_C, 2) for q in (f'{dist(*SLEEPER):.0f} M', 'asleep', 'found before')[:g]])
     if inside(*HOME):
         X, Y = S_(*HOME)
         tag(X - 20, Y - 22, X + 20, Y + 24, [(q, AMBER, 2) for q in ((f'home {dist(*HOME):.0f} M', 'fire is lit') if g == 3 else (f'home {dist(*HOME):.0f} M',))], None)
@@ -438,8 +442,8 @@ def bigmap(im, light, t=1.6, g=3, op=1.0, keep=True, ringheld=False, stam=True):
         ink.text(COL, yy, f'home {dist(*HOME):.0f} M', AMBER, 3)
         ink.text(COL + 250, yy + 6, 'at ' + pct(*HOME), AMBER, 2)
         yy += 46
-    if g == 3:                                                      # the rise and fall of the ground ahead, then lines that run
-        ink.text(COL, yy, 'ground ahead, rise 14 M', ICE, 2)
+    if g == 3:                                                      # the rise and fall of the way he walked, back home, then lines that run
+        ink.text(COL, yy, 'way home, climb 14 M', ICE, 2)
         yy += 28
         z = np.random.default_rng(8)
         hgt = ND.gaussian_filter1d(np.cumsum(z.normal(0, 1, 60)), 3)
@@ -450,13 +454,13 @@ def bigmap(im, light, t=1.6, g=3, op=1.0, keep=True, ringheld=False, stam=True):
         yy += 74
         ink.text(COL, yy, 'wind 6 M/S from 300', ICE, 2)
         yy += 24
-        ink.text(COL, yy, 'feels -19 here, -24 on the hill', ICE, 2)
+        ink.text(COL, yy, f"feels {-6 if light == 'day' else -19} here", ICE, 2)
         yy += 34
         LOG = []
         for q in seats:
             LOG.append((f'{q[3]:.0f} M  {pct(q[5][1], q[5][2])}  ' + ('stands still' if not q[4] else 'loud, slow' if q[6] and q[4] < 1 else 'closing' if q[4] > 1 else 'slow'), HOT))
         LOG[1:1] = [(f'{dist(q[1], q[2]):.0f} M  behind  closing', HOT) for q in rear]
-        LOG.insert(3, (f'{dist(*SLEEPER):.0f} M  asleep, no sound', SLEEP_C))
+        LOG.insert(3, (f'{dist(*SLEEPER):.0f} M  asleep, found before', SLEEP_C))
         LOG += [('home  fire is lit', AMBER), ('wreck  no sound', ICE), ('snow slide, far', ICE), ('wind up 1 M/S', ICE)]
         i = 0
         while yy < 890 and i < len(LOG):
@@ -542,7 +546,11 @@ def row(ims, names, w, gap=6):
     return o
 
 
-def stack(rows, gap=10):
+def stack(rows, gap=10, head=None):
+    if head:                                                        # a sheet says on itself that it is a mock-up
+        q = Image.new('RGB', (rows[0].width, 40), (20, 22, 25))
+        ImageDraw.Draw(q).text((10, 20), head, font=N.F(20), fill=(226, 230, 234), anchor='lm')
+        rows = [q] + rows
     o = Image.new('RGB', (max(q.width for q in rows), sum(q.height + gap for q in rows) - gap), (20, 22, 25))
     y = 0
     for q in rows:
@@ -567,11 +575,11 @@ def everything():
     note2(ng, MOCK, W_NIGHT, 'Full map at night, late radar. The white boxes say he is held, never from where.').save(OUT_ + '/7_full_night_late.png')
     nm = [f"{q['name'].upper()}: {q['reach']} m" for q in STEP.values()]
     cr = (850, 520, 1490, 900)
-    stack([row([big[g] for g in STEP], nm, 640), row([big[g].crop(cr) for g in STEP], ['the same corner, 1 to 1: same dots', '', ''], 640)]).save(OUT_ + '/8_three_steps_full.png')
+    stack([row([big[g] for g in STEP], nm, 640), row([big[g].crop(cr) for g in STEP], ['the same corner, 1 to 1: same dots', '', ''], 640)], head=MOCK).save(OUT_ + '/8_three_steps_full.png')
     sm = [small(day_.copy(), 'day', 'right', 1.6, g).crop((1338, 861, 1557, 1080)).resize((636, 636), Image.NEAREST) for g in STEP]
     sn = [small(nig.copy(), 'night', 'right', 1.6, g).crop((1338, 861, 1557, 1080)).resize((636, 636), Image.NEAREST) for g in STEP]
     ns = [f"{q['name'].upper()}: shows {q['small']} m round him" for q in STEP.values()]
-    stack([row(sm, ns, 636), row(sn, ['the same at night', '', ''], 636)]).save(OUT_ + '/9_three_steps_small.png')
+    stack([row(sm, ns, 636), row(sn, ['the same at night', '', ''], 636)], head=MOCK).save(OUT_ + '/9_three_steps_small.png')
     fr = []
     for i, (t, w) in enumerate(OPEN):
         a = walk(i)
