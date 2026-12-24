@@ -82,6 +82,7 @@ namespace GE.Survival.Loop
             return uaR && laR && hR;
         }
 
+        Vector3? swingAim;
         void LateUpdate()
         {
             InHand = false; PalmCm = -1f; HasAim = false; LeanDeg = 0f;
@@ -178,6 +179,8 @@ namespace GE.Survival.Loop
 
             // the aimed point: the wood the axe will bite (Dig2Rig.AxeTarget), else the crosshair in reach
             Vector3? aim = dig.AxeTarget?.Invoke(); if (aim == null && dig.HasAim && dig.AimInReach) aim = dig.AimPoint;
+            // AXE-MIX: the blow that fells the tree (or cuts the round off) takes the wood away in the frame of the hit: the swing keeps the point it was going for
+            if (t < 0f) swingAim = null; else if (aim.HasValue && (t < up || !swingAim.HasValue)) swingAim = aim; else if (swingAim.HasValue) aim = swingAim; // from the strike on, the point stays
             HasAim = aim.HasValue; if (HasAim) AimAt = aim.Value;
             float L = (HeadLocal - new Vector3(0f, 0f, settings.gripAlong)).magnitude;
             Quaternion Q = Quaternion.identity; float steerDeg = 0f;
