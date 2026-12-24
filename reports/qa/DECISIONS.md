@@ -1,6 +1,6 @@
 # Decision list (QA)
 
-Built from `reports/shared-memory/` at `0b52d7d3a`, 24 Dec 2026. Newest first.
+Built from `reports/shared-memory/` at `0a915ce2c`, 24 Dec 2026. Newest first.
 The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
@@ -9,6 +9,13 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The beat has a number: something he can explore is in sight about 60 to 70% of the time, and there is empty nature too. The card on finding the small wreck was sent back with this. That no special trail is built for one place is the Lead's reading. | beat-rule-and-terrain-v2-12-14, card ld-wreck-seen-1 |
+| The first trip up is approved: a trip of two days, with the wreck unmarked. The mast's foot is approved. | board-answers-12-24-afternoon, cards ld-trip-up-1, art-mast-6 |
+| The first sleeper raid: "take the core and run" is the right end, ammo stays for the first play, and the first play is by day. | board-answers-12-24-afternoon, card sleeper-raid-1 |
+| The sleeper's ice melts in four steps. The core may be taken only when the ice is fully off. | board-answers-12-24-afternoon, card art-sleeper-ice-1 |
+| The wind curve: as today to 20 m, +0.05 m/s for each metre to 50 m, then flat. The small wreck may lie at 80 to 110 m. | board-answers-12-24-afternoon, card sys-cold-gate-1 |
+| Crafting stays part of the progress: "not all cloths are given but many some are crafts". How is not decided. | board-answers-12-24-afternoon, card sys-cold-gate-1 |
+| Ten pieces of wood stay in the small wreck, and the fire warns him. The gun there is a pistol for now; its numbers can change later. A separate gun talk comes later. | board-answers-12-24-afternoon, card sys-finds-2 |
 | The fire shows in words if it lasts: "Lasts the night" / "Will not last the night". No feed key, he feeds by hand. It counts again when the surroundings change. Until the sleeper verdict it counts the wind as it is now (the newest word; earlier the same day he wanted tonight's weather). | fire-status-and-forecast |
 | Idea only, not started: a weather forecast tool, and with it very hard blizzards. It waits for the sleeper verdict. | fire-status-and-forecast |
 | Idea only: the sleeper of one zone is the enemy of the next zone, and cores have eight tiers. Waits for the sleeper verdict. | sleeper-hints-next-zone |

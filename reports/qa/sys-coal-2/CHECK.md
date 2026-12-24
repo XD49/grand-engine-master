@@ -1,4 +1,23 @@
-# Check: SYS-COAL-2, version 3, coal and the fire's words
+# Check: SYS-COAL-2, version 4
+
+**PASS.** All four notes on version 3 are answered at `31ebab2c2`.
+
+- The fire counts the wind of now. Tonight's weather and "The wind will rise tonight" wait for the verdict.
+- The ordinary night is on the page, with the hour the fire goes out. The minutes match my own count.
+- The sheet shows the same words, and says that near the limit they can be wrong.
+- The third answer is still a question, not a decision.
+
+One small thing: the proposal line says "about 90 minutes in a good hut", the table 89 in the hull and 83 to 85 behind weaker walls. That agrees.
+
+**For the Lead, still open:** the wind of the moment, or the ordinary night's known wind? Systems picks the first.
+
+**Not proved:** nothing was run in Unity.
+
+---
+
+## Older check
+
+### Check: SYS-COAL-2, version 3, coal and the fire's words
 
 **PASS WITH NOTES.** The sums repeat. Section 5 and question 2 go against the newest decision.
 

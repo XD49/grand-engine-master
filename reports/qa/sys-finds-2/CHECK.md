@@ -1,4 +1,24 @@
-# Check: SYS-FINDS-2, version 7, the ten pieces and the first night
+# Check: SYS-FINDS-2, version 9
+
+**PASS.** All notes on version 7 are answered. I ran `now.py` again and every line came out the same.
+
+Checked at `c0004593f`, with the sheet.
+
+- Both ways to count the wind stand side by side. They match my count to within a few minutes.
+- The new line is right: if he burns nothing until the words turn, he dies on seeds 30 and 32, worst side.
+- The page and the sheet say that these numbers are for the 8 km land, not for the first sleeper play.
+- The four logs are marked as not shown, and are still a question.
+- The pistol has today's numbers. That fits the newest decision.
+
+One small thing: the top of the page holds two approvals in one paragraph, and the older one still says "light gun".
+
+**Not proved:** a heap of wood burning, and the gun in the crash world.
+
+---
+
+## Older check
+
+### Check: SYS-FINDS-2, version 7, the ten pieces and the first night
 
 **PASS WITH NOTES.** The sums repeat and all ten of my notes on version 5 are answered. One basis is overtaken by a newer decision.
 
