@@ -1,0 +1,24 @@
+# Check: SYS-SHEET-1, the balance sheet, version 1
+
+**PASS WITH NOTES.** Today's numbers in it are right wherever I looked, and it follows the approved plan. Notes 1 to 3 must be settled before a coder builds the loader.
+
+Checked at `c370af886`: both pages, the picture, `sheet_v1.xlsx`, `numbers.csv`, `homes.csv` and the scripts. I ran `test.py`: 27 checks pass, with the same output as theirs. I also ran five cases of my own. Newest park note: add 169.
+
+1. **The time between a patrol machine's bites is not in the sheet.** The row "Small machine: seconds between bites" (1.1) reaches only the raid. On patrol the game uses its own number, `patrolBiteEveryS` in `CrashWatchSettings.cs:137`, set in `CrashWatchPatrol.cs` `Live()`. `homes.csv` marks it `used` = no, and LOADER-FORMAT calls all such rows "old copies". So he changes 1.1, and the patrol does not follow. Health and bite do have a patrol row of their own.
+2. **The sheet allows ammo cases that the game must refuse.** I typed 8 cases. The sheet said OK, and the export said highest 20. LOADER-FORMAT says "more than five: refuse", and a refused file loads nothing. The highest should be 5 until there are more places.
+3. **A wrong wave order is red in the sheet, but the file does not say so.** I set wave 5 to 50 s, before wave 4 at 60 s. The sheet shows OUT. `numbers.csv` carries 50 with limits 0 to 1800, so by LOADER-FORMAT the game loads it. The loader needs this rule, or the export must stop it.
+4. **Pairs of least and most are not checked.** Cloth at least 4 and at most 2, and machines at least 80 m and at most 55 m out, both show OK.
+5. **The blue column is headed "Approved, not in the game", but one number in it is not approved.** Patrols at night, times 2, is the page's own stand-in. How many more patrols is the director's number, still open. Its note says so, the header does not. The big one's numbers are approved with SYS-BRUTE-1, as stand-ins he can tune.
+6. **The drift check already misses a coming change.** On Coder 2's RAID-LIGHT-1 branch (`b913298cf`) all machines of a wave come from one side, 30 degrees apart. The sheet's "at most 4 sides" then means something else. The check names only the ammo box there, and that is because the branch is older. The page states this limit in general. This is a real case, to add when RAID-LIGHT-1 merges.
+
+**Holds up:**
+- 174 places and 24 rules agree with `70c76666c`, and also with the newest play build, `d4b4285d2`.
+- I searched the scenes and settings files for every number that is said to count in code. No saved value in the play build overrides one. The other values sit in old test scenes.
+- 18 numbers with different copies, and 168 places: counted again, right.
+- His run is 3.48 m/s, and SYS-BRUTE-1 is corrected.
+- Today's numbers are in the yellow cells and nothing in the game was changed, as the plan says.
+- That it does not change the game yet stands first on the page and in red on the picture.
+
+**For the Lead:** nothing new for the director. The card can go up; none of the notes changes what he tries on it.
+
+**Not proved:** the Google Sheet itself, which is private and which I did not open. The game was not run, so which copy counts is read from the code, by them and by me.

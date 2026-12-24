@@ -1,3 +1,21 @@
+# Check: SND-RAID-3, the six repairs
+
+**PASS.** All six points from the last check are on the page and on the clips.
+
+Checked at `8672f4d3b`: the page, and a picture and the peak of all 19 clips in the folder on the home PC (00:18). Newest park note: add 169.
+
+- The four siren clips say "together with its pulse". Clip `both` says the later siren is a proposal.
+- "You got away" says it is not in the Watcher raid.
+- All 19 peaks lie between 0.68 and 0.73, measured in the finished clips. The page says 0.70.
+- The thaw and ice-off clips name the Knocker, and say that the first sleeper is now the charger.
+- The slow and fast thaw forms, and the source of the quote, are on the page.
+
+**For the Lead:** the board card still needs the corrected clips. Sound says you have the list of 8.
+
+**Not proved:** how it sounds. I measured and did not listen. I did not look at the board.
+
+## Older check
+
 # Check: SND-RAID-3, the second round of raid sounds
 
 **PASS WITH NOTES.** The files, counts and pairs are right. Three lines need correcting, because the director reads them as he picks.
