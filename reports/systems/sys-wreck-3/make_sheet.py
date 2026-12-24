@@ -4,8 +4,8 @@ W=K.W; S30=K.S30; BEST={'1':'up','2':'up','3':'near'}; ROCK=(92,100,110); SNOW=(
 def H1(t):
     global y; T(40,y,t,38,WARM,True); y+=56
 T(40,26,"Room for error",52,INK,True); y=P(40,96,"The first trip above the cliff, by the marked hand way. A proposal. Nothing is decided and nothing is built.",29,1000,DIM)+14
-R(30,y,1050,y+326,TILE); T(56,y+12,"The weak points",32,RED,True); y+=62
-for t in ("Today a little wind kills him on all three seeds: 1.4 m/s.","Even at the crash, in made clothes, that wind kills him in 11 minutes.","With my change, 3 m/s still kills him. He must stay home on such a day.","With my change he can reach the wreck without the suit, if he makes no mistake.","All of this is counted, not played."):
+R(30,y,1050,y+368,TILE); T(56,y+12,"The weak points",32,RED,True); y+=62
+for t in ("Today a little wind kills him on all three seeds: 1.4 m/s.","Even at the crash, in made clothes, that wind kills him in 11 minutes.","With my change, 3 m/s still kills him. He must stay home on such a day.","With my change he can reach the wreck without the suit, if he makes no mistake.","With my change, nights behind walls get milder too.","All of this is counted, not played."):
     E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+6
 y+=40; H1("He dies or he lives")
 y=P(40,y,"Each square is one walk from the crash to the wreck, with the suit found at the top.",27,1000,DIM)+14

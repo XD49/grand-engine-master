@@ -1,6 +1,6 @@
 # SYS-WRECK-3: room for error on the first trip up
 
-Systems, 24 Dec 2026. A proposal. **Counted from the game's own cold rules on the Level Designer's land. Not played. Nothing is built.**
+Systems, 24 Dec 2026, version 2, after the Checker's notes. A proposal. **Counted from the game's own cold rules on the Level Designer's land. Not played. Nothing is built.**
 
 **My answer: today a light wind kills him on every seed. Two changes fix it: clothes that keep out a wind up to 2 m/s, and a nearer wreck on seed 3.**
 
@@ -14,6 +14,8 @@ Picture sheet: `SYS-WRECK-3_sheet.png`. Sums: `cold.py`, full output in `cold_ou
 4. **My change makes the suit weaker as a reward.** Without the suit he now reaches the wreck at normal speed, hurt on seeds 1 and 2. At 30% slower he dies there without it. So the suit becomes his room for error, not his ticket.
 5. **Seed 2 stays the tight one.** The suit is 9 minutes away. A slow man reaches the wreck 40 seconds after dark.
 6. **Too much in the pack is not covered on seed 2.** Over 500 kg he walks 40% slower and dies there.
+7. **Nights behind walls get milder too.** Inside the wreck the night's 6 m/s is only 1.46, and today that still bites. In made clothes or the suit the bite goes away, up to 4.5 degrees. The Checker's example: a shelter 70% closed with a small fire (+15). Today he ends the night with no warmth and 12 health. With the change he is warm all night.
+8. **The nearer wreck on seed 3 is not agreed with the Level Designer.** From there to 820 m from the Watcher and back is 26 minutes, longer than a day. It works only because the Watcher trip now starts at the cold camp.
 
 ## 1. The cold on the marked way, as the game is today
 
@@ -50,7 +52,7 @@ The test is twelve walks a seed: normal, 15% and 30% slower, in 1.2, 1.4, 1.7 an
 | | Change | What it costs | What it gives |
 |---|---|---|---|
 | 1 | **Made clothes and the suit keep out a wind up to 2 m/s** | One rule in the felt number | Seeds 1 and 2 live all twelve walks with full health. On seed 3 a man 30% slower comes in at minute 23, with no warmth and 39 health |
-| 2 | **Seed 3: the wreck 3.8 minutes past the top, not 11.8** | A limit in the generator: crash to wreck at most about 14 minutes | Seed 3 lives all twelve with full health |
+| 2 | **Seed 3: the wreck 3.8 minutes past the top, not 11.8** | A new limit in the generator, my proposal: crash to wreck at most about 14 minutes | Seed 3 lives all twelve with full health |
 | 3 | Suit +10 instead of +9 | One number | Seed 2 arrives at full warmth, not 72. Not needed |
 
 **With changes 1 and 2 he lives all 36 walks, with full health. The lowest warmth at the wreck is 72.** The lowest on the way is 41, on seed 2 at the top.
@@ -58,7 +60,7 @@ The test is twelve walks a seed: normal, 15% and 30% slower, in 1.2, 1.4, 1.7 an
 How change 1 works:
 
 - **It sits in the clothes, not in the air.** The weather stays real. Bare, or in a dead man's coat, the wind bites as today. So the first night does not change.
-- **The limit is 2 m/s on low ground.** Up to 60 m higher the same wind is 2.4, and that is kept out too. From 2.4 to 3.4 the bite comes in, and above it is whole. The night's 6 m/s stays as hard as now.
+- **The limit is 2 m/s on low ground.** Up to 60 m higher the same wind is 2.4, and that is kept out too. From 2.4 to 3.4 the bite comes in, and above it is whole. In the open the night's 6 m/s stays as hard as now. Behind walls the night gets milder (weak point 7). The wreck alone and a fire alone still kill him in made clothes, and both together save him.
 - **At -6, a wind of 2 m/s takes 3.5 degrees from bare skin.** The public formula is made for bare skin, so a rule for good clothes does not break it. That the clothes stop all of it is my choice.
 
 **What does not work:**
@@ -97,17 +99,19 @@ Things he could earn. **None is decided.**
 
 ## For the director
 
-**Do made clothes keep out a light wind, up to 2 m/s?** My pick: yes. Without it, the first windy day kills him at his own crash.
+**Do made clothes keep out a light wind, up to 2 m/s?** My pick: yes. Without it, the first windy day kills him at his own crash. The price: nights behind walls get milder too, up to 4.5 degrees.
 
 The flight suit under the mast and "the Watcher comes later" are already on the card "Your first trip above the cliff".
 
 ## What I guessed and did not check
 
 - **Guesses:** 30 seconds for the suit, 90 seconds for a fire, +3 for a layer, +5 for the heat pack.
-- **The way:** the Level Designer's committed script (f70f5f4ce), 9.8 m between points, no rocks or trees. The climb is 1.5 minutes.
+- **The way:** the Level Designer's committed script (f70f5f4ce). Its newer version (cc37b1a1c) gives exactly the same ways. 9.8 m between points, no rocks or trees. The climb is 1.5 minutes.
 - **Nobody has walked it in the game.** The measured walk at the crash is 1.6 to 1.85 m/s. The sums use 1.75.
 - **How deep the loose snow lies up there** is not measured. The world's setting is about 20 cm on flat ground.
 - **Not counted:** machines, stamina, a gust, a wrong turn. Standing lost at the top for 3 minutes is fine on all seeds with the changes.
+- **Health coming back** is counted as in the code today, 0.67 a second from 50 warmth. The new food rules may change it. The rows with lost health may then move. The main result does not, because nobody loses health in it.
+- **The Level Designer has him at the seed 2 wreck with 1 warmth,** I have 0 and 65 health. I count 30 seconds in the open to take the suit. Both say the same: too thin.
 - **Seeds 4 to 6** are not counted.
 
 Scripts: `ways.py` saves the way into `ways.json`. `cold.py` counts. `make_sheet.py` draws. Shared rules: `../cold_rules.py`.
