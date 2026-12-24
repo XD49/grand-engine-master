@@ -1,0 +1,20 @@
+{
+ "what": "LD-BEAT-4. The 8 km land. dry = no water; gentle = up to 25 degrees also in the cells round it, share of the dry land",
+ "seeds": {
+  "1": {
+   "dry_km2_whole": 49.5,
+   "gentle_whole": 0.34,
+   "gentle_near_crash": 0.37
+  },
+  "2": {
+   "dry_km2_whole": 49.3,
+   "gentle_whole": 0.32,
+   "gentle_near_crash": 0.32
+  },
+  "3": {
+   "dry_km2_whole": 49.6,
+   "gentle_whole": 0.33,
+   "gentle_near_crash": 0.38
+  }
+ }
+}

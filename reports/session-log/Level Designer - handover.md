@@ -241,3 +241,13 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-CRAFT-CLOTHES-1 v2: coat at the crash, two soldiers in empty squares, parachute near the pilot. beat3.py places them.
 - LD-TRIP-UP-3 v3: one day on 25 of 40 seeds (12 at today's place). Windy days counted.
 - Open: burnt trees in the beat, 1 cloth at the crash (director); two days on every seed (Lead).
+
+## 2026-12-24, late: only interesting things count
+- LD-BEAT-PLACE-1 (acee20b1a): 110/51/71 placeholders on seeds 1 to 3, game land. For Coder 5.
+- LD-BEAT-4 v2 (8 km land): 34 per square km for 65 %, 29 if 1 in 5 is lit from 150 m. In front of him only: twice as many. 24 kinds. Ordinary rocks and trees do not count (director).
+- LD-SLEEPER-FAR-1 (game land): 1,685 more places out to 1,400 m on 40 seeds, all through the copy of the game's check. 682 fit in one day, 65 are easy.
+- The game's camera is 70 degrees (OneValleySettings, fov). beat4.py and wreck_seen.py use it now. LD-BEAT-3 and LD-BEAT-PLACE-1 were counted with 60.
+- LD-WRECK-SEEN-1 v3: no trail to the wreck. He sees it at once from the pilot on 4 of 40 seeds, not 9.
+- The game's land is 5 km across (ValleyNet.worldM).
+- Open: all round or in front (director), 1 cloth at the crash (director), two days on every seed (Lead). LD-CRAFT-CLOTHES-1's soldiers must be laid again with LD-BEAT-4.
+- Next: ask the Lead.

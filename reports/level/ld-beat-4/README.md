@@ -6,17 +6,23 @@ What counts: things made by people, and one-off nature (one giant tree, a strang
 
 **Version 2: counted again with the game's camera of 70 degrees.** Version 1 used 60. The numbers went up by about 3 %.
 
-**Short answer: about 29 things on each square km, 1 in 5 of them lit. That is about 80 in the 2 km round the crash and about 1,400 on the whole land. 24 kinds keep repeats rare.** This gives 65 % in sight, all round him.
+**Short answer, for 65 % in sight all round him:**
+
+- **About 34 things on each square km if none is lit.** That is 96 in the 2 km round the crash and about 1,650 on the whole land.
+- **About 29 if 1 in 5 is lit and shows from 150 m.** That is 82 and about 1,400. Nobody has tested that light in the game.
+- Both hold only if a thing is about 3 m high.
+- 24 kinds keep repeats rare.
 
 ## Weak points first
 
 1. **"In sight" is all round him.** For 65 % in front of him only, it takes twice as many.
-2. **Long empty stretches stay.** Even at 70 % the worst 1 km walk has 12 to 13 minutes with nothing. More things hardly help: they stand on ground up to 25°, and the empty stretches are on steep land.
+2. **Long empty stretches stay.** Even at 70 % the worst 1 km walk has 12 to 13 minutes with nothing, as an average of the arrangements. The longest single one near 65 % has 27 minutes (seed 3). More things hardly help: they stand on ground up to 25°, and the empty stretches are on steep land.
 3. **"Tall" alone does not work in the day fog.** Something dark shows at 150 m only if it stands about 50 m high. So the 1 in 5 must be **lit**.
-4. **Being noticed is a guess:** 15 lines tall on a 1080 screen, with 40 % of its darkness left in the fog. Ordinary things are counted as 3 m high. Smaller things need a higher number.
-5. **One arrangement differs from the next** by about 4 points, and more on some seeds. Single walks on the picture go from 24 to 96 %.
-6. The whole-land number is the number near the crash times the dry land. The share of gentle ground is about the same (0.32 to 0.38 near the crash, 0.32 to 0.34 on the whole land). I did not walk the rest.
-7. About 1,400 things is a cost for Art and for the machine. I did not check either.
+4. **Being noticed is a guess:** 15 lines tall on a 1080 screen, with 40 % of its darkness left in the fog. 
+5. **3 m is taller than most of Art's placeholders:** 12 of the 20 are 2 m or lower. The Checker counted with Art's real sizes: about 34 per square km with the four that glow, and 39 if their glow does not show from afar. So the placeholder walk will feel emptier than 29 with things of 3 m.
+6. **One arrangement differs from the next** by about 4 points, and more on some seeds. Single walks on the picture go from 24 to 96 %.
+7. The whole-land number is the number near the crash times the dry land. The share of gentle ground is about the same (0.32 to 0.38 near the crash, 0.32 to 0.34 on the whole land). I did not walk the rest.
+8. About 1,400 things is a cost for Art and for the machine. I did not check either.
 
 ## 1. How many things
 
@@ -104,7 +110,7 @@ Candidate kinds for tier 1. No design, names only. K01 to K20 have placeholder s
 - new: huge boulder balanced on a small one
 - new: hollow burnt trunk, big enough to stand in
 
-**Nature has a gap:** it has no natural light, so a giant tree or a waterfall will not show at 150 m by day. The lit 1 in 5 comes from people's things unless nature gets something that glows.
+**Nature has a gap:** it has no natural light, so a giant tree or a waterfall will not show at 150 m by day. So who carries the light is open. Of the names above only K09 and K10 are lit, which is 1 in 10. In Art's placeholders it is the other way round: K17 to K20 glow, all four nature. For 1 in 5, two more of people's things need a light, or one-off nature gets a glow.
 
 ## 4. The longest empty stretch
 
@@ -123,10 +129,11 @@ The front half for the same counts as "in front of him" above, none lit: 12.0 / 
 
 ![Seed 1](seed1_65_percent.png)
 
-Seed 1 with 1 in 5 tall or lit. It is the arrangement nearest to the average of eight, not the best one.
+Seed 1 with 1 in 5 tall or lit. It is the arrangement nearest to the average of eight, not the best one. **The four stars are K09, K10, K19 and K20. The giant tree and the ice pillar (K19, K20) would need a glow to count as here.**
 
 ## Files
 
 - [count.json](count.json): every count. `rows` is named by share lit @ distance; `d` is things per square km of dry land.
 - [kinds.json](kinds.json): repeats by number of kinds, dealt with care and by chance.
+- [land.json](land.json): dry land and the share of gentle ground, near the crash and on the whole land.
 - Script: `tools/level/ld_gen8/beat4.py` (`count`, `kinds`, `show`).
