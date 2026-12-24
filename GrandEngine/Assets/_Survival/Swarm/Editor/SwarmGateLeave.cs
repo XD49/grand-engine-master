@@ -74,7 +74,7 @@ namespace GE.Survival.Swarm.EditorTools
             string Tell() { string o = ""; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) o += $" [m{k} {rig.Doing[k]} leaving {rig.Leaving[k]} {FlatD(rig.Pos[k], pl.transform.position):0} m from him, {FlatD(rig.Pos[k], rig.Born[k]):0} m from its birth, {FlatD(rig.Pos[k], B.transform.position):0} m from the sleeper, run {rig.HasRunTo[k]} to {FlatD(rig.RunTo[k], rig.Pos[k]):0} m]"; foreach (var b in SwarmBreaker.All) o += $" [breaker {b.Now} hunting {b.Hunting} clear {b.ClearOfWake} leaving {b.LeaveTo != null} {FlatD(b.transform.position, pl.transform.position):0} m from him, {FlatD(b.transform.position, b.Born):0} m from its birth, {FlatD(b.transform.position, B.transform.position):0} m from the sleeper]"; return o; }
             Log($"L2: left over:{Tell()}; turned back {lv.TurnedBack}; his picture reaches {cam.farClipPlane:0} m; he is {FlatD(pl.transform.position, B.transform.position):0} m from the sleeper"); yield return Seconds(3f); Log($"L2: 3 s on:{Tell()}");
             Check(firstLeave > 7f && firstLeave < 10f, $"L2: free, nothing within {near:0} m: the first goes after {firstLeave:0.0} s (8), all after {allLeave:0.0} s");
-            Check(judged > 0 && closer * 10 >= judged * 9 /* one may be going round a rock; the line below wants every one gone */, $"L2: six seconds on, {closer} of {judged} are nearer to where they came from");
+            Check(judged > 0 && judged - closer <= Mathf.Max(1, judged / 10) /* one may be going round a rock; the line below wants every one gone */, $"L2: six seconds on, {closer} of {judged} are nearer to where they came from");
             int withHim = 0, rest = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { if (FlatD(rig.Pos[k], pl.transform.position) <= near) withHim++; else rest++; } foreach (var b in SwarmBreaker.All) if (FlatD(b.transform.position, pl.transform.position) <= near) withHim++; else rest++; // met him on the way: the rule says they hunt him
             Check(rest == 0 && withHim <= lv.TurnedBack && lv.Gone - gone0 == n0 - withHim && rig.Kills == kills0, $"L2: {lv.Gone - gone0} of {n0} taken away in {Time.time - free:0} s, {withHim} met him on their way and hunt him (turned back {lv.TurnedBack}), {rest} left over; none as a kill ({rig.Kills - kills0}); left {rig.Alive} machines, {SwarmBreaker.All.Count} breakers; when he turned away {seenLeaving} were left");
             Check(inPic == 0 && worstClose >= S.goneM - 0.5f, $"L2: taken away in his picture: {inPic}; the nearest at {worstClose:0} m;{gones}");
@@ -106,10 +106,31 @@ namespace GE.Survival.Swarm.EditorTools
             int l0 = Leaving(rig); rc.Begin(A, pl.transform.position); yield return Seconds(1f); int l1 = Leaving(rig); rc.End(); SwarmSleeper.WatcherRaid = false; yield return Seconds(12f); int l2 = Leaving(rig);
             Check(l0 == 3 && l1 == 0 && l2 == 0, $"L6: leaving {l0}; found again {l1}; the switch off for 12 s {l2}"); ClearAll(rig);
 
-            // he stands where one came from: it comes home, meets him and hunts him; it is not taken away and does not walk round him
-            SwarmSleeper.WatcherRaid = true; var bornAt = PlaceFrom(rig, B.transform.position, 60f, 0f); rig.RaidSpawn = true; id = rig.Spawn(bornAt, 0f); rig.RaidSpawn = false; rig.SetSite(B.transform.position); rig.FollowPlayer = false; rig.Target = B.transform.position; PutHim(rig, bornAt + (bornAt - B.transform.position).normalized * 45f, bornAt); t = Time.time; while (!rig.Leaving[id] && Time.time - t < 20f) yield return null; bool left8 = rig.Leaving[id]; float away8 = FlatD(rig.Pos[id], bornAt);
-            PutHim(rig, bornAt, B.transform.position); back0 = lv.TurnedBack; t = Time.time; bool met = false; while (Time.time - t < 45f && !met) { met = left8 && rig.IsAlive(id) && !rig.Leaving[id]; yield return null; } float metS = Time.time - t; yield return Seconds(6f);
-            Check(left8 && met && rig.IsAlive(id) && !rig.Leaving[id], $"L8: it leaves from {away8:0} m out; he stands where it came from: after {metS:0} s it turns on him; 6 s on it is {FlatD(rig.Pos[id], pl.transform.position):0} m from him, {rig.Doing[id]}, still there (so one that meets him on its way stays with him)"); ClearAll(rig); SwarmSleeper.WatcherRaid = false; yield return Frames(2);
+            // a clear day for the next two: the scene's look sets the camera back to the fog's end every frame, so it stands still here
+            var looks = Object.FindObjectsByType<GE.Survival.Core.SurvivalLook>(FindObjectsSortMode.None).Where(l => l.enabled).ToArray(); foreach (var l in looks) l.enabled = false; float far0 = cam.farClipPlane; cam.farClipPlane = 500f; float min0 = GE.Survival.Core.ViewOptions.FarClipMinM; GE.Survival.Core.ViewOptions.FarClipMinM = 500f; // the weather's fog sets it too
+            // a dry line through a place: him this far on one side, its home this far on the other
+            bool Line(Vector3 at, float himM, float homeM, out Vector3 him, out Vector3 home)
+            {
+                var g = rig.Host.Ground; for (int a = 0; a < 72; a++) { var d = Quaternion.Euler(0f, a * 5f, 0f) * Vector3.forward; bool ok = true; for (float m = -homeM - 5f; m <= himM + 2f && ok; m += 2f) { var q = at + d * m; ok = g.Contains(q.x, q.z) && g.WaterDepth(q.x, q.z) <= 0.01f; } if (!ok) continue; him = at + d * himM; home = at - d * homeM; home.y = g.SurfaceHeight(home.x, home.z); return true; }
+                him = home = at; return false;
+            }
+            IEnumerator OneLeaves(Vector3 at) { at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z); rig.RaidSpawn = true; id = rig.Spawn(at, 0f); rig.RaidSpawn = false; rig.SetSite(at); rig.FollowPlayer = false; rig.Target = at; t = Time.time; while (!rig.Leaving[id] && Time.time - t < 20f) { LookAtIt(); yield return null; } }
+            void LookAtIt() { cam.farClipPlane = 500f; var d = rig.Pos[id] - pl.transform.position; if (rig.Host.Camera) rig.Host.Camera.ResetView(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); }
+            // L8: on its way home he waits at the home, far from it: it walks up, meets him and hunts him
+            SwarmSleeper.WatcherRaid = true; var mid = B.transform.position + Vector3.forward * 12f; PutHim(rig, PlaceFrom(rig, mid, 60f, 0f), mid); yield return OneLeaves(mid); bool left8 = rig.Leaving[id], line8 = Line(rig.Pos[id], 60f, 45f, out _, out var home8);
+            rig.Born[id] = home8; PutHim(rig, home8, rig.Pos[id]); yield return null; float away8 = FlatD(rig.Pos[id], pl.transform.position); back0 = lv.TurnedBack; t = Time.time; bool met = false; while (Time.time - t < 60f && !met && rig.IsAlive(id)) { LookAtIt(); met = left8 && !rig.Leaving[id]; yield return null; }
+            float metS = Time.time - t, metM = FlatD(rig.Pos[id], pl.transform.position); yield return Seconds(6f);
+            Check(line8 && left8 && met && metS > 3f && away8 > near + 10f && rig.IsAlive(id) && !rig.Leaving[id] && lv.TurnedBack == back0 + 1, $"L8: on its way home, he waits there {away8:0} m off: it walks {metS:0} s, turns on him at {metM:0} m; 6 s on it is {FlatD(rig.Pos[id], pl.transform.position):0} m from him, {rig.Doing[id]}"); ClearAll(rig); yield return Frames(2);
+            // L9: he looks at it all the way: it is there until farM
+            PutHim(rig, PlaceFrom(rig, mid, 60f, 0f), mid); yield return OneLeaves(mid); bool line9 = Line(rig.Pos[id], 110f, 60f, out var him9, out var home9); rig.Born[id] = home9; PutHim(rig, him9, rig.Pos[id]);
+            int gone9 = lv.Gone, unseen = 0; float from9 = FlatD(rig.Pos[id], him9), least = 999f; t = Time.time;
+            while (Time.time - t < 90f && rig.IsAlive(id))
+            {
+                LookAtIt(); yield return null; least = Mathf.Min(least, cam.farClipPlane); if (!rig.IsAlive(id)) break;
+                var v9 = cam.WorldToViewportPoint(rig.Pos[id] + Vector3.up * 0.5f); if (!(v9.z > 0f && v9.x > 0f && v9.x < 1f && v9.y > 0f && v9.y < 1f)) unseen++;
+            }
+            float last9 = FlatD(lv.LastGone, pl.transform.position); Check(line9 && lv.Gone == gone9 + 1 && last9 >= S.farM && last9 < S.farM + 2f, $"L9: he looks at it from {from9:0} m on, all the way (out of his picture {unseen} frames), the camera draws {least:0} m: taken away at {last9:0.0} m ({S.farM:0}) after {Time.time - t:0} s");
+            GE.Survival.Core.ViewOptions.FarClipMinM = min0; cam.farClipPlane = far0; foreach (var l in looks) l.enabled = true; ClearAll(rig); SwarmSleeper.WatcherRaid = false; yield return Frames(2);
 
             // the raid round a place with no sleeper: free, they no longer know where he is
             SwarmSleeper.WatcherRaid = true; var place = pl.transform.position; rc.Begin(null, place); t = Time.time; while (rc.Wave < 1 && Time.time - t < 8f) yield return null; bool led = rig.FollowPlayer; rc.End(); yield return Frames(2); var last = rig.Target;
