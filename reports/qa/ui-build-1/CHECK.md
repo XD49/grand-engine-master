@@ -1,3 +1,28 @@
+# Check: UI-BUILD-1 merged with the play branch, seed 1
+
+**PASS WITH NOTES.** The HUD works on today's play build. Note 1 is still open from my last check and should be settled before he plays.
+
+Checked at `4bfe898f9` on `survival/hud-sleeper-1` (`70c76666c` inside): the page, the code since `72aff2a21`, the three gate files and four of the 11 stills. I ran no Unity. Newest park note: add 166.
+
+1. **The Alt test keys still do not ask the F12 switch.** `OneRig.cs`, `LoopGun.cs` and `ColdBody.cs` have no line for it, and `TerrainOne.cs` has it only for its text. By the code, Alt+5 to 8, Alt+N, Alt+R, Alt+M, Alt+F1 to F3 and others work with F12 off. The page now says "work only after F12", which is not true for them. The Lead's ruling is one switch. Coder 6's message does not name this.
+2. **The start fire's words are now different, and the page has the old ones.** Weak point 5 says these fires read "Lasts the night" in the middle of the night. In this run they read "Will not last the night" (`sleeper.txt`, `2_night`). The likely cause is the wind bank that was taken away; I have not proved it.
+3. **The world gate is red on one line, and it is not the HUD's.** The rifle is 18 degrees off the view when he walks and aims (limit 12). Coder 3's file at `70c76666c` has the same line and number. It still has no owner that I can find.
+4. **The page's check list is out of date.** It still lists `SleeperWorldGate` as PASSED twice, above the section that says it is red. Weak point 9 says no machine is in the raid still; the new still shows a small dark shape by the snow shelter that looks like a broken or distant machine.
+
+Holds up:
+- `HudGate.Sleeper` passes with 0 errors, and F12 on and off is tested by the real key.
+- With F12 off, the Watcher's and the beam light's open sliders go away too.
+- cw31 passes on seed 1, all six faults.
+- The page says that one hung run was thrown away, and why.
+
+For the Lead:
+- **Fire words off, or wait for Coder 5?** My pick is still off.
+- **For the director:** frost over or under the HUD?
+
+Not proved: other seeds; siege, build, grid and gun scenes; frame time. The Alt keys are read in the code, not pressed.
+
+## Older check
+
 # Check: UI-BUILD-1 again, the approved HUD in the sleeper world
 
 **PASS WITH NOTES.** Eight of my ten notes are answered, one of them (the test keys) not fully. The other two wait for a decision. Note 1 below should be settled before the merge.
