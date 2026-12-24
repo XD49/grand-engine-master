@@ -35,3 +35,8 @@ if W3 == "far":
                 for d in D3: aim((0, -d, 1.75), (0, 0, 2.6), 70); shoot(f"{OUT}/f_{k}_{d}_{t:g}_{f}.png")
             for d in D3: O.setdefault(d, []).append(change(f"{OUT}/f_{k}_{d}_{t:g}_0.png", f"{OUT}/f_{k}_{d}_{t:g}_1.png")[2])
         for d in D3: print("FAR", k, d, "m:", " ".join("%.1f" % q for q in O[d]), "worst %.1f" % max(O[d]), "over 3:", sum(q > 3 for q in O[d]))
+if W3 == "slope":                                                      # the camp on 5, 8 and 12 degrees, the hill rising to its left; and how far its snow and posts stand off the ground
+    for sl in (5, 8, 12):
+        lay3("camp", True, slope=sl); g = math.tan(math.radians(sl)); H = lambda x, y: -g*x+.10*math.sin(x*.9+y*.35); air3("clear"); w = next(o for o in OBJ if o.name.startswith("Sign_Camp3_Snow")); E_ = [v.co for v in w.data.vertices if v.co.z < -.3]
+        print("SLOPE", sl, "snow edge over the ground: most %.2f m" % max(v.z-H(v.x, v.y) for v in E_), "| ends at x", round(min(v.x for v in E_), 1), round(max(v.x for v in E_), 1), "| ground at the posts", [round(H(x, .6), 2) for x in (-1.55, 1.42)])
+        for n, c, t in (("front", (-2.0, -7.5, 1.9), (.2, .3, .7)), ("wind", (3.5, 7.5, 1.9), (.2, .5, .6))): b = body(2.9, -1.6, .4); b.location.z = H(2.9, -1.6); aim((c[0], c[1], c[2]+H(c[0], c[1])), t, 65); shoot(f"{OUT}/sl{sl}_{n}.png")

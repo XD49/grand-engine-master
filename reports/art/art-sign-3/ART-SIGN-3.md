@@ -56,6 +56,15 @@ A difference over 3 grey steps can be seen. Counted from 16 directions in day fo
 
 ## Files
 
-- `ArtSource/Props/SmallSigns/v03/fbx/`: `Sign_Camp3`, `Sign_Chute3`, each with `_Far`. Use them instead of the older camp and chute.
-- `ArtSource/Props/CrashMast/v06/fbx/`: S and X, each for a 3 m and a 6 m rise, each with `_Far`. Use them instead of v05. Only the cloth changed.
+- `ArtSource/Props/SmallSigns/v03/fbx/`: `Sign_Camp3`, `Sign_Chute3`, each with `_Far`, and `Sign_Wing3` (its far file is still `v02/fbx/Sign_Wing2_Far`). Use them instead of the older ones.
+- The mast: use `ArtSource/Props/CrashMast/v07/fbx/` from ART-MAST-6. It has this cloth. `v06` is one step older.
 - `ArtSource/Props/TornCloth/v01/`: `tex/` holds the two pictures, `paint.py` paints them, `torn.py` builds the cloth. The cloth photo was already in the project.
+
+## Added after the Checker's read of ART-SIGN-2 (24 December)
+
+- **The snow heaps are solid now** (`COL_..._Snow`) for the camp, the chute and the wing. Before, he would have walked into them. The strips against the cloth and at the heap's ends are too steep to climb; the rest of the camp's heap he can walk up.
+- **The camp stands on 12 degrees now.** Before, its snow edge stood 0.6 m in the air there. The edge now runs further out and deeper, for the wing too. The hill was tested across the wind only.
+- **The ground on 12 degrees covers part of the ammo case** at the higher end. Place the finds on the real ground.
+- **The far swap was counted before this change to the snow,** and on level ground.
+
+![the camp on slopes](slope.jpg)

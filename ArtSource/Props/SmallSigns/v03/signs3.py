@@ -17,6 +17,10 @@ def bare(f):                                                          # the find
         s, w, p, d = f(); p = [(n, (q[0], q[1]-.16), t) if n == "CF_Crewman_Slumped" else (n, q, t) for n, q, t in p]; o = Shape(); o.warp = lambda q: q; [o.face([V(s.v[i]) for i in q], u, m) for q, u, m in zip(s.F, s.uv, s.mi) if m != CL]; return o, w, p, d
     return g
 signs2.SIGN2 = dict(chute=bare(signs.s_chute3), camp=bare(signs2.s_camp2)); signs2.NAME2 = NAME3 = dict(chute="Sign_Chute3", camp="Sign_Camp3")
+build2 = signs2.build
+def deep(k):                                                          # the snow's outer edge goes 1.05 m deeper and about 1.5 m further out, so it stays under the ground on slopes up to 12 degrees
+    s, w, p, f = build2(k); c = sum((V(q) for q in w.v), V((0, 0, 0)))/len(w.v); w.v = [V((c.x+(q[0]-c.x)*1.35, c.y+(q[1]-c.y)*1.35, q[2]-1.05)) if q[2] < -.3 else q for q in w.v]; return s, w, p, f
+signs2.build = deep
 def cloth3(k, mats, link, far=False): return torn.cloth_obj([(torn.sheet(**ARG[k], step=FAR[k] if far else (1, 1)), "Cloth_Torn_A")], NAME3[k]+"_Cloth"+("_Far" if far else ""), mats, link)
 def near3(k, mats, cm, link): T, p, f = signs2.make2_(k, mats, link); return T+[cloth3(k, cm, link)], p, f
 def far3(k, src, mats, cm, link): return signs2.far2(k, src, mats, link)+[cloth3(k, cm, link, True)]
@@ -31,6 +35,9 @@ if __name__ == "__main__":
         bpy.ops.export_scene.fbx(filepath=f"{O}/{n}.fbx", use_selection=True, object_types={"MESH", "EMPTY"}, axis_forward="-Z", axis_up="Y", bake_space_transform=True, apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
     def col(v, F, n): me = bpy.data.meshes.new("COL"); me.from_pydata(v, [], F); c = bpy.data.objects.new(n, me); Lk(c); return c
     for k, n in NAME3.items():
-        T, props, f = near3(k, ms, cm, Lk); s = signs2.build(k)[0]; v, F, _ = torn.sheet(**ARG[k], step=(3, 3), solid=True); E = [col(s.v, s.F, "COL_"+n), col(v, F+[q[::-1] for q in F], "COL_"+n+"_Cloth")]
+        T, props, f = near3(k, ms, cm, Lk); s = signs2.build(k)[0]; v, F, _ = torn.sheet(**ARG[k], step=(3, 3), solid=True); E = [col(s.v, s.F, "COL_"+n), col(v, F+[q[::-1] for q in F], "COL_"+n+"_Cloth"), col(signs2.build(k)[1].v, signs2.build(k)[1].F, "COL_"+n+"_Snow")]          # the heap is solid too: he walks over it
         for i, (m, p, t) in enumerate(props): e = bpy.data.objects.new(f"PLACE_{n}_{i}_{m}", None); e.location = p; e.rotation_euler.z = t; Lk(e); E.append(e)
         out(T+E, n); F = far3(k, src, ms, cm, Lk); bpy.data.objects.remove(F.pop(1)); out(F, n+"_Far")
+    signs2.SIGN2["wing"], signs2.NAME2["wing"] = s_wing2, "Sign_Wing3"; T, props, f = signs2.make2_("wing", ms, Lk); q = signs2.build("wing"); E = [col(q[0].v, q[0].F, "COL_Sign_Wing3"), col(q[1].v, q[1].F, "COL_Sign_Wing3_Snow")]          # v02's wing, only its snow is solid now
+    for i, (m, p, t) in enumerate(props): e = bpy.data.objects.new(f"PLACE_Sign_Wing3_{i}_{m}", None); e.location = p; e.rotation_euler.z = t; Lk(e); E.append(e)
+    out(T+E, "Sign_Wing3")

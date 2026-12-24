@@ -65,3 +65,11 @@ The camp at 100 m fails from one direction of the 16.
 ## A fault in my test pictures
 
 The burnt campfire was drawn without fog in my earlier pictures. I fixed it and counted ART-SIGN-1's camp again. The numbers move by 3 pixels or less. I also drew look N of the small wreck again at night: it looks the same.
+
+## Added after the Checker's read (24 December)
+
+- **The snow heap behind the camp is not solid in these files.** It is up to 1.49 m high, and he would walk into it. The files of ART-SIGN-3 (`v03`) fix this for all three finds.
+- **The snow covers 55 to 76 % of the standing cloth** over most of the width, not "up to about half".
+- **The wing's highest point is 2.63 m** above flat ground, not "about 2 m".
+- **At 120 m the Checker counted** 82 to 278 pixels for the wing and 57 to 274 for the camp. The first camp had 106 at its weakest, so the new one is fainter there.
+- **The camp was tested on 5 degrees only.** ART-SIGN-3 has it on 12.
