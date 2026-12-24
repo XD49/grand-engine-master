@@ -39,6 +39,8 @@ TRUST = ('him', 'fire', 'raider')
 CAMP = [('fire', 13, 17), ('wreck', -40, 45), ('metal', 20, -55), ('sled', -14, -20), ('warm', 44, 58), ('raider', 60, -26)]
 BLIZ = CAMP[:-1] + [('raider', 27, -14)]
 AT = (-13, -17)
+UNDER = [None]                                          # UI-MAP-3 puts another picture of the ground here. None = the height lines
+MARKS = [None]                                          # and other marks on the whole screen
 SPIN, FROM = 90.0, 300.0                                # degrees a second, where the arm is at 0 s
 
 
@@ -117,7 +119,10 @@ def tube(im, light, t, cause='', g=1, view='near', warm=1.0, marks=None, seed=0,
         hx, hy = T.HERE[0] * ppm, -T.HERE[1] * ppm
     else:
         gr = T.ground(n, n, ppm, at[0], at[1], 2.6)
-        lit(gr * (.13 + .62 * fresh) * (d < see), PALE)
+        if UNDER[0] is None:
+            lit(gr * (.13 + .62 * fresh) * (d < see), PALE)
+        else:
+            v = np.maximum(v, UNDER[0](x, y, r, ppm, gr, fresh, past, see))
         hx = hy = 0
         lit(np.clip(1 - np.abs(d - r * .5), 0, 1) * .3 + np.clip(1 - np.abs(d - r + 2), 0, 1) * .3, PALE)
     dh = np.hypot(x - hx, y - hy)
@@ -130,6 +135,7 @@ def tube(im, light, t, cause='', g=1, view='near', warm=1.0, marks=None, seed=0,
     dead = patch(x, y, r) if G_['dead'] else np.zeros((n, n), bool)
     trust, spots = np.zeros((n, n, 3)), []
     lost = {'metal'} if G_['drop'] and not far else set()   # this one misses this turn
+    marks = MARKS[0] if marks is None else marks
     things = marks if marks is not None else ([(k, a, b) for k, a, b, _ in T.THINGS] + [('raider', -128, 226)] if far else BLIZ if blz else CAMP)
     shake = int(rnd.integers(-1, 2)) if G_['jit'] and ('hit' in cause or 'watcher' in cause) else 0    # they shake together, or they would run into each other
     for k, mx, mz in things + [('him', 0, 0)]:
