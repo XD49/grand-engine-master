@@ -1,3 +1,26 @@
+# Check: AXE-1, the arm pictures
+
+**PASS WITH NOTES.** The pictures show what the page says, and the page does not hide that the skip has moved to the next frame. The full gates are still owed.
+
+Checked at `310b3a550` on survival/watch-beam-1. I opened all five pictures and compared every angle with the page. I did not run Unity.
+
+1. **The skip after a late frame is still there, one frame later.** The arm goes from -25 to -52 .. -55 in one frame, in 4 of 4 forced blows. The page says so first. The Lead has already ordered a second step (park add 162).
+2. **The frame times on the page are too low.** It says that filming makes frames 25 to 40 ms. With nothing forced, the picture shows frames of 45 to 52 ms and one of 82 ms.
+3. **Weak point 4 is out of date.** Line 10 still says "Nobody has looked at this by eye". The new part, from line 39, does that.
+4. **The filmed runs have no lines in the repo.** "The gate's line passes, 3 of 3" and "fails, 0 of 3" for these runs rest on the page's word. The angles can be read on the pictures.
+
+**Holds up:**
+- FORCED is written on all four forced pictures, in the title and on every frame. The fifth says "nothing forced".
+- New code, forced: -25 at the hit in 4 of 4. Old code, forced: -32, -36, -54, -31. New code, nothing forced: -25 in 4 of 4.
+- The next step is 27 to 30 degrees new and forced, 8 to 13 with nothing forced, and 1 to 18 in the old code. All three match.
+- From the game's camera the axe head cannot be seen at the hit or just after it, in the old code and the new.
+- In blow 4 the body stands up straight in the frame of the hit, in all three side pictures. So it does not come from this fix. Nobody has this fault yet.
+- Both notes of my last check are repaired at `26a98e2ff`.
+
+**Not proved:** how it looks in motion, the overhead cut, other trees, and the whole Loop gate on this commit.
+
+## Older check
+
 # Check: AXE-1, the axe's blow lands at the same angle on a slow frame
 
 **PASS WITH NOTES.** The fix does what the page says, and no blow is lost or counted twice in the runs. It is not proved by eye, and not yet by the whole gate.

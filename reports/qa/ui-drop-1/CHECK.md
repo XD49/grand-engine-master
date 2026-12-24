@@ -1,3 +1,27 @@
+# Check: UI-DROP-1 version 3, how dropped loot looks on the ground
+
+**PASS WITH NOTES.** All seven of my earlier findings are repaired. Two small notes remain; neither stops the card.
+
+Checked at `8335e0130`. I opened all nine pictures. I ran the 30 m measurement again with the script of `ba12bfb32`; since then the script only changed B's name plates, words and the magazine count. Newest decisions: park add 159 to 162.
+
+1. **"If he judges by fog alone, B wins" is true only from Normal up.** In fog the pick is ahead for the two smallest: Ammo 74 to 58, Worn 92 to 88. The agreed rule is that every drop has a light that reads through fog, so the smallest drops count too.
+2. **The board card may still show the older pictures.** I did not open the board. The Lead should see that it carries version 3.
+
+**Holds up:**
+- Every drop now has a light, as agreed. Only gear has a name.
+- All 54 numbers in the table are the same in my run.
+- The page and sheet 1 both say that B is clearer in fog, and that height over a fold is reasoned, not drawn.
+- Every picture says that it is a mock-up. Pictures 2 to 5 also say that five ranks at once is forced.
+- The magazine count goes from 3 to 5 with "+2".
+- The name plates are the same in A, B and C, so the choice is only about the light.
+- C breaks the fog rule for ammo (0 points), and the page and the sheet say so.
+
+**For the Lead:** still open from before: SYS-BRUTE-1 has an amber light on the big one's load, and this page keeps amber for heat.
+
+**Not proved:** the light over a fold, beside the gaze beam, in a blizzard, or in the game.
+
+## Older check
+
 # Check: UI-DROP-1, how dropped loot looks on the ground
 
 **SEND BACK.** The page breaks one rule that the director has agreed, and does not say so. The rest is small.
