@@ -45,6 +45,7 @@ I add no words, no flash and no red screen edge.
 | 26 and 13 m | Notch, steps and snow heap on one line | | | |
 
 - The white steps are 2.1 times as bright as the dark rock. The way as a whole is only 1.1 to 1.2 times brighter, because Art's paint is calmer now. My older 1.7 is no longer true.
+- These numbers are for a cliff at the height of the crash. The Checker found that the real ones stand about 14 to 41 m higher, where the fog is thinner. So the notch should show more, not less. I have not drawn that.
 - **At night the check fails.** At 25 m with no fire he sees nothing. I would keep it so: he finds a way by day and remembers it. If a way must be found at night, it needs a light in the world, not a sign on the screen. That is for the Lead or the director.
 - The other way is a small plate with two arrows, only when he looks at the foot from close by. Nobody misses the first way then. But he stops reading the rock and looks for arrows.
 - Middle way: no marker, and the first hand way he meets stands right on his path.

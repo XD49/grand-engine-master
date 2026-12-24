@@ -2,10 +2,13 @@
 
 ![The order](1_order_for_art.png)
 
+**Corrected 24 December** after the Checker's notes on the magazine, the component and the core.
+
 ## Cons first
 - Eight of the 14 things have no model. Art must make these from nothing.
 - For the other six I used old models of Art's. Nobody has said yes to them for this job.
-- What a component, a core and a gun mod look like is my guess. Nobody has decided it.
+- What a component and a gun mod look like is my guess. Nobody has decided it.
+- **The component is several pictures, not one.** Each enemy type drops its own named part (DECISIONS, 20 December).
 - Real pictures beside flat signs look unfinished. So the rest should follow soon after the first three.
 
 ## The three that matter first
@@ -21,11 +24,11 @@ Pack = pack and bar. Price = what a thing costs at the bench. List = what he can
 | | Thing | px on screen | Must not look like | What helps |
 |---|---|---|---|---|
 | 1 | Powder tin | pack 59, price 57 | food tin, ration bar | Tall, a screw cap, a drop of powder |
-| 2 | Magazine | list 59 | injector, gun mod | Curved, brass tips at the top |
+| 2 | Magazine | pack 59, list 59 | injector, gun mod | Curved, brass tips at the top |
 | 3 | Cloth | pack 59, price 57 | blanket, coat | A torn, loose rag |
 | 4 | Reeds | pack 59, price 57 | stick, kindling | A tied bunch with brown heads |
 | 5 | Blanket | pack 59 | cloth, coat | A roll with two straps |
-| 6 | Core | pack 59 | injector, food tin | Dark, with an amber glow. White light is only the Watcher |
+| 6 | Core | pack 59 | injector, food tin | A round drum, spokes and a fan in front, amber inside. White light is only the Watcher |
 | 7 | Gun mod | pack 59 | magazine, injector | A short part with a thread. One shape is enough now |
 | 8 | Ration bar | pack 59 | matches, powder tin | A flat bar in paper, one end open |
 
@@ -36,8 +39,13 @@ Pack = pack and bar. Price = what a thing costs at the bench. List = what he can
 | Pickaxe | pack 59, list 59 | `Props/Pick/d0_256` | Works as it is |
 | Sledge | list 59 | `Buildings/Sledge/d0_512_A` | Works as it is |
 | Coal | pack 59 | `Props/Pickups/CoalHeap/d0_256_A` | I cut it free from its snow. Four clean lumps are better |
-| Component | pack 59 | `Props/Pickups/ScrapChunk/d0_256_C` | A machine arm. My guess |
+| Component | pack 59 | `Props/Pickups/ScrapChunk/d0_256_C` | A machine arm, only a stand-in. One picture for each enemy type |
 | Log | price 57 | `Props/Pickups/LogPile/d0_256_A` | Looks like a pipe. It needs bark and a pale cut end |
+
+## Three things Art should know
+- **Magazine:** SYS-CARRY-1 gives it a weight and a stack of 6. So it may lie in the pack too, not only on the bench list.
+- **Component:** the scrap talk names springs, wire and small machine pieces. Wait with these until the enemy types and their parts are named.
+- **Core:** on 15 December the director liked the core from Art's older boards, with a fan inside. Art built that drum for the fire maker (22 cm). It is not locked for this game's raids. My pick: start from it.
 
 ## How a picture must be
 - 276 x 276 px, clear background. Check it at 59 px on dark metal.

@@ -31,22 +31,22 @@ def slot(x_im, x, y, n, light='day', flat=None, new=False):
 
 # thing, what it is, what it must not look like, why / what helps
 NEED = [('powder', 'Powder tin', ['tin', 'ration'], 'Tall, a screw cap, a drop of powder. The food tin is low and open'),
-        ('rounds', 'Magazine', ['injector', 'mod'], 'Curved, brass tips at the top. Only at the bench, never in the pack'),
+        ('rounds', 'Magazine', ['injector', 'mod'], 'Curved, brass tips at the top. At the bench, and in the pack as spares'),
         ('cloth', 'Cloth', ['blanket', 'coat'], 'A torn, loose rag. The blanket is a tight roll'),
         ('reeds', 'Reeds', ['stick', 'kindling'], 'A tied bunch with brown heads'),
         ('blanket', 'Blanket', ['cloth', 'coat'], 'A roll with two straps'),
-        ('core', 'Core', ['injector', 'tin'], 'Heavy, dark, with an amber glow. No white glow: white light is the Watcher'),
+        ('core', 'Core', ['injector', 'tin'], 'A round drum, spokes and a fan in front, amber inside. No white glow'),
         ('mod', 'Gun mod', ['rounds', 'injector'], 'A short part with a thread. Ten kinds may come. One base shape is enough now'),
         ('ration', 'Ration bar', ['match', 'powder'], 'A flat bar in paper, one end open. The match box is dark card')]
 HAS = [('metal', 'Metal', ['part', 'cobble'], 'Scrap chunk A. It works as it is'),
        ('pick', 'Pickaxe', ['axe', None], 'It works as it is. Point on one side, so not the axe'),
        ('sledge', 'Sledge', ['log', None], 'It works as it is. Only at the bench'),
        ('coal', 'Coal', ['cobble', None], 'I cut the heap free from its snow. Four clean lumps are better'),
-       ('part', 'Component', ['metal', None], 'Scrap chunk C, a machine arm. It is my guess what a component is'),
+       ('part', 'Component', ['metal', None], 'Scrap chunk C, only a stand-in. Each enemy type drops its own part, so one picture for each'),
        ('log', 'Log', ['stick', None], 'At this size it looks like a pipe. It needs bark and a pale cut end')]
 W1 = 118
 PACK, PRICE, LIST = 'pack 59', 'price 57', 'list 59'               # px on screen at 1080p. Held with the mouse: 72
-SIZE = dict(powder=(PACK, PRICE), rounds=(LIST,), cloth=(PACK, PRICE), reeds=(PACK, PRICE), blanket=(PACK,), core=(PACK,), mod=(PACK,), ration=(PACK,),
+SIZE = dict(powder=(PACK, PRICE), rounds=(PACK, LIST), cloth=(PACK, PRICE), reeds=(PACK, PRICE), blanket=(PACK,), core=(PACK,), mod=(PACK,), ration=(PACK,),
             metal=(PACK, PRICE), pick=(PACK, LIST), sledge=(LIST,), coal=(PACK,), part=(PACK,), log=(PRICE,))
 
 
@@ -94,7 +94,7 @@ def main():
     BN.FLAT |= {'metal', 'part', 'coal'}
     U._worn.clear()
     bx = (582, 738, 1338, 938)
-    rows = [('Cons first', NO(), ['Eight things have no model. Art must make these from nothing.', 'Six tries here use old models of Art\'s. Nobody has said yes to them for this job.', 'I guessed what a component, a core and a gun mod look like. Nobody has decided that.']),
+    rows = [('Cons first', NO(), ['Eight things have no model. Art must make these from nothing.', 'Six tries here use old models of Art\'s. Nobody has said yes to them for this job.', 'What a component and a gun mod look like is my guess. The core has an older drawing, not locked.', 'Each enemy type drops its own named part. So the component is several pictures, not one.']),
             ('The three that matter first', NO(), ['1. Powder tin   2. Magazine   3. Cloth', 'He meets all three on the first evening: two lie in the ammo case and one on the bodies (SYS-WRECK-1).', 'Powder and the magazine are also his first craft.']),
             ('No model yet, in this order', table(NEED, False), ['True size in the slot. White = my flat stand-in.', 'Pack = pack and bar. Price = what a thing costs at the bench. List = what he can make there. In his mouse all are 72 px.']),
             ('Art has a model already', table(HAS, True), ['I took these pictures myself, with the camera and light of the other items.', 'So Art has nothing to do for metal, pickaxe and sledge, unless Art sees something wrong.']),

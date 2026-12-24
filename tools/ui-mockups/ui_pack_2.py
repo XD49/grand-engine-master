@@ -81,6 +81,7 @@ def main():
     dr, drn, dr0 = dropping('day'), dropping('dark'), dropping('day', False, False)
     base = {l: shut(l) for l in ('day', 'dark')}
     ok, a, an, hv = plate(base['day'].copy(), 'day'), plate(base['day'].copy(), 'day', 'full'), plate(base['dark'].copy(), 'dark', 'full'), plate(shut('day', ['load']), 'day', 'load', False)
+    st = plate(base['day'].copy(), 'day', 'full', False)
     b = plate(base['day'].copy(), 'day')
     for i in range(10):
         frame_(b, 588 + i * ST, 1011, QQ, QQ, 'day', 1, 3)
@@ -92,12 +93,13 @@ def main():
             ('1. Drop: the mouse is outside the pack', full(dr), ['The word "pack" turns into "drop 50 sticks". Back over the pack it says "pack" again.', 'An arrow down lies on the stack, right at his mouse. Both are new.', 'Over the pack, the bar and the list on the left, a click never drops.']),
             ('Before, and now', strip([q.crop((1330, 440, 1630, 640)).resize((537, 358), LS) for q in (dr0, dr)], ['UI-PACK-1', 'with the arrow'], 6), []),
             ('The title', dr.crop((582, 735, 1338, 855)).resize((PW, 171), LS), ['In the game today it says "stick x50: a place, or outside = drop", all the time.']),
-            ('2. Full, pack closed: the three ways', NO(), ['All 40 places are taken: 10 on the bar and 30 in the pack. He looks at a stick on the snow.', 'In the code today the stick then goes into his arms, and nothing says why.', 'When he takes many at once, a line of text says "the inventory is full". That line can go.']),
+            ('2. Full, pack closed: the three ways', NO(), ['All 40 places are taken: 10 on the bar and 30 in the pack. He looks at a stick on the snow.', 'In the code today the stick then goes into his arms, and nothing says why. Only wood does that.', 'A stone, a reed or a tin is refused: it stays on the ground.', 'When he takes many at once, a line of text says "the inventory is full". That line can go.']),
             ('A: a sign beside "take". My pick', z([ok, a], ['there is room', 'full'], pb, 256), ['A pack with things that stick out of it. The white bar says it holds him back.', 'He knows it BEFORE he presses. F still works: the stick goes into his arms.']),
+            ('A: wood, and everything else', z([a, st], ['a stick', 'a stone, a reed, a tin'], pb, 256), ['White "take": it goes into his arms. Grey "take": it stays on the ground, with the dull refused sound.', 'I drew the grey plate on the same still. He looks at a stick there, not at a stone.', 'My rule: grey always means that F takes nothing.']),
             ('A, whole screen', full(a), []),
             ('B: the bar lights up after he presses', b.crop((500, 940, 1420, 1080)).resize((PW, 164), LS), ['No new sign. All ten places light up for half a second, with the dull refused sound.', 'Con: he learns it only after he pressed. And it looks as if he should pick a place.']),
             ('C: a sign by the ring, all the time', c.crop((600, 0, 1320, 130)).resize((PW, 195), LS), ['Con: a full pack is normal on the way home. So the sign would stand there for hours.']),
-            ('At 600, nothing more goes in', z([a, hv], ['no place left: arms', '600: not at all'], pb, 256), ['The same plate, the other sign. "F take" turns grey, because the key does nothing.', 'He presses it anyway: the dull refused sound.', 'If his arms are full too, it is the same: grey, with the full pack.', 'The stop at 600 is decided. In the world it is not built yet.']),
+            ('At 600, nothing more goes in', z([a, hv], ['no place left: arms', '600: not at all'], pb, 256), ['The same plate, the other sign. "F take" turns grey, because the key does nothing.', 'He presses it anyway: the dull refused sound.', 'Arms full too: grey, with the full pack.', 'The stop at 600 is decided. In the world it is not built yet.']),
             ('Full, pack open', op.crop((576, 735, 1344, 1080)).resize((PW, 485), LS), ['No sign is needed here. There is no dark place left on the bar or in the pack.']),
             ('Dark night', strip([drn.crop((1330, 440, 1630, 640)).resize((537, 358), LS), an.crop((960, 510, 1290, 640)).resize((537, 212), LS)], ['drop', 'full'], 6), ['I darkened the day still by hand.'])]
     N.sheet('1_drop_and_full', 'Drop, and a full pack', 'Pictures only. The world is a real game still. The approved panel, bar and key plate are not changed.', rows, [])

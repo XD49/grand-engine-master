@@ -2,11 +2,13 @@
 
 ![The bench with 10 and 20 recipes](1_ten_and_twenty.png)
 
+**Corrected 24 December** after the Checker's notes: the axe is out, the plain gun is in, the flashbang is named as decided.
+
 ## Cons first
 - With tabs he sees only one kind at a time. The dot on a sign has to be learned.
 - With 10 recipes tabs are half empty. A plain list would be enough there.
 - The panel is two rows higher than in UI-BENCH-1. It covers more of the world on the right.
-- 16 of the 20 recipes are my examples to fill the list, not proposals for the game.
+- 14 of the 20 recipes are my examples to fill the list, not proposals for the game.
 
 ## The three ways
 
@@ -29,9 +31,12 @@
 - The other way of UI-BENCH-1, recipes in the ten columns of the pack, cannot hold 20.
 
 ## Decided, or not
-- Nothing here is decided. The tabs, the four kinds, the dot and the number 7 are my proposals.
+- How the list works is not decided. The tabs, the four kinds, the dot and the number 7 are my proposals.
 - UI-BENCH-1 itself is still on the director's board.
-- Magazine, warm clothes, sledge and pickaxe come from UI-BENCH-1. The pickaxe is still a proposal from Systems, and its price is my guess.
+- Magazine, warm clothes, sledge and pickaxe come from UI-BENCH-1. Their prices are now in SYS-PRICE-1. The pickaxe is still a proposal.
+- **Flashbang: decided.** 1 core gives about 4, and he carries two at most.
+- **Plain gun at the bench: decided.** Its parts and its price are not. The rifle picture is a stand-in.
+- The axe is not here: he makes it by hand, in the pack.
 - Which of the examples are white or grey is made up too.
 
 ## What is real

@@ -2,6 +2,8 @@
 
 ![Drop, and a full pack](1_drop_and_full.png)
 
+**Corrected 24 December** after the Checker's notes: only wood goes into his arms, and the sound must stay.
+
 ## Cons first
 - The title is far from his mouse. So I added a small arrow on the stack itself.
 - The full sign is one more sign to learn, beside the eight states.
@@ -24,11 +26,14 @@ Full means all 40 places are taken, 10 on the bar and 30 in the pack, and the th
 | C | The sign stands by the ring all the time | A full pack is normal on the way home, so it would stand there for hours |
 
 **With A:**
-- F still works. The stick goes into his arms, as in the code today.
+- **Wood he can carry:** "take" is white. F still works, and the stick goes into his arms, as in the code today.
+- **Everything else (stone, reed, tin):** "take" is grey, and it stays on the ground. The code refuses it today too.
+- One rule: grey always means that F takes nothing.
 - At 600 the plate has the "too heavy" sign, and "F take" is grey. The key gives the dull refused sound.
 - Arms full too: grey, with the full pack.
 - With the pack open no sign is needed. There is no dark place left.
 - The text "the inventory is full" can go.
+- **For the coder: keep the refused sound.** Today that text starts it (`LoopInventory.cs:424`), so without the text the sound would go too.
 
 ## Decided, or not
 - Decided: 40 places, 500 is the limit, 600 is the stop. In the world the stop is not built yet.
