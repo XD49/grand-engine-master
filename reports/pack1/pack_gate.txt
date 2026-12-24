@@ -116,12 +116,11 @@ G9 the switch
    ok   off: no bar, Tab does nothing, the numbers jump to the lanes
    ok   what he had is kept
 G10 the second Play
-   STATIC left over from the first Play: GE.Survival.Core.BreakCells.<Version>k__BackingField: 36 -> 108
    STATIC left over from the first Play: GE.Survival.Core.Sfx.clips: 0 entries -> 4 entries
    STATIC left over from the first Play: GE.Survival.Core.Sfx.pool: 0 entries -> 16 entries
    STATIC left over from the first Play: GE.Survival.Core.Sfx.next: 0 -> 6
    STATIC left over from the first Play: GE.Survival.Core.Sfx.root: null -> a destroyed object
-   609 static fields in the game: 604 the same at the start of both Plays, 0 made once and kept
+   618 static fields in the game: 614 the same at the start of both Plays, 0 made once and kept
    ok   the switch is off, the limit 55 kg and the rule 'slow', as he left them
    ok   back at the asset's numbers nothing is kept: new ones from Systems will show
    ok   an empty pack, 63 things on the ground

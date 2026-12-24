@@ -20,6 +20,7 @@ G2, G3 the food, by its keys
    ok   the countdown reads 1:29 with 88.3 s left
    ok   his hand is empty again
    ok   the pack open: two states listed left of it, level with it, (x:40.00, y:381.00, width:325.00, height:176.00): '+4 degrees, stamina and health return faster'
+   ok   this window's room by that sum: 325 (the game's 325)
    ok   16:9: the line of FedHot ends at 519 of 565, letters 20 px
    ok   16:9: the line of FedCold ends at 518 of 565, letters 20 px
    ok   16:9: the line of Heated ends at 459 of 565, letters 20 px
@@ -28,6 +29,10 @@ G2, G3 the food, by its keys
    ok   16:10: the line of FedCold ends at 432 of 469, letters 16 px
    ok   16:10: the line of Heated ends at 444 of 469, letters 19 px
    ok   16:10: the line of Sheltered ends at 451 of 469, letters 20 px
+   ok   this window: the line of FedHot ends at 296 of 325, letters 10 px
+   ok   this window: the line of FedCold ends at 295 of 325, letters 10 px
+   ok   this window: the line of Heated ends at 297 of 325, letters 11 px
+   ok   this window: the line of Sheltered ends at 306 of 325, letters 12 px
    ok   closed: the list is gone
    ok   a hot tin gives stamina a second: 2.00 (wanted 2.00, within 0.10)
    ok   he begins a cold one away from the fire
