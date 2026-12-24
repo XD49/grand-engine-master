@@ -4,14 +4,16 @@
 
 *Blender, not the game. Nothing was tried in Unity. The sheet compares the snow of version 4 (left) with the new one (right).*
 
+**Snow files changed on 24 December, after the Checker.** A small edge of the snow stood open at 14 of the 40 places, by up to 0.21 m. It is closed now. Take the four snow files again; the wreck, the door leaf and the far file are the same.
+
 **This is its own job, not part of ART-PLANE-1.** The current wreck needs the foot whichever aircraft wins.
 
 ## Cons first
 
 1. **The real ground is rougher than 0.6 m.** The Level Designer's 0.6 m was counted on squares of 2 m. On the full 1 m ground, the same 40 places have 0.71 to 0.96 m. I sized the foot for that.
 2. **It needs a rule for the height.** The wreck cannot just be put on the middle of the slope. The rule is below.
-3. **The snow costs twice as much:** 838 triangles, up from 412. Most of the new part is under the ground and never seen.
-4. **Two made cases on a 20 degree hill still show a gap:** 0.29 m where the ground also leans 0.6 m toward the door, and 0.04 m on a hump. No real place of the 40 is like that.
+3. **The snow costs twice as much:** 854 triangles, up from 412. Most of the new part is under the ground and never seen.
+4. **One made case on a 20 degree hill still shows a gap:** 0.17 m, where the ground also leans 0.6 m toward the door. No real place of the 40 is like that.
 5. **A few folds show in the snow** on the door's side, left of the ramp, where the ground falls away.
 6. **The marks for the four outside pieces of wood are wrong on rough ground,** by up to 0.61 m too high or 0.42 m too low. The game must drop the wood and the door leaf onto the snow.
 7. **The ramp can be steeper than before:** 40 degrees at the worst of the 40 places. He walks up to 42.
@@ -54,6 +56,8 @@ At the 40 places this moves the wreck between 0.15 m down and 0.37 m up. The exa
 - The ground is the Level Designer's 1 m land for seeds 1 to 40, at the places in LD-WRECK-SEEN-1.
 - The snow is wider than the 14 x 14 m on which humps are measured. The gap check does not use that square. It follows the snow's own edge, on 41 x 41 m of land round each place.
 - I also tried six made grounds on each slope: flat, hump, hollow, leaning to the door, leaning away, and a saddle.
+- **How the edge was counted again:** 27 points on each open edge, and whether a standing man can see it from 7 or 11 m. At 15 places the count still marks one corner. It is the last 4 cm of an edge, where it meets closed snow, and I saw no hole in close pictures of three of them.
+- All 40 places have slopes of 10 to 16 degrees, so the 3 and 20 degree files were only tried on made ground.
 - Not tested: the wind in the room, how he fits inside, and what he sees from far. The hull did not change, so the older numbers should hold.
 - The drift under the fin was not walked. It is outside the way to the door.
 
@@ -63,5 +67,5 @@ At the 40 places this moves the wreck between 0.15 m down and 0.37 m up. The exa
 
 - `Small_Wreck_T5.fbx`: the wreck, 1,356 triangles, with its marks and collider.
 - `Small_Wreck_T5_DoorLeaf.fbx`: the torn-off door, 12 triangles. Its mark in the snow files is `PLACE_DoorLeaf_` with the slope in the name.
-- `Small_Wreck_T5_Snow_3deg.fbx`, `_11deg`, `_15deg`, `_20deg`: 838 triangles each, 32 more in the door, and a collider.
+- `Small_Wreck_T5_Snow_3deg.fbx`, `_11deg`, `_15deg`, `_20deg`: 854 triangles each, 32 more in the door, and a collider.
 - `Small_Wreck_T5_Far.fbx`: 620 triangles.

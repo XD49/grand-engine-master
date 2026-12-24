@@ -9,7 +9,7 @@ def made(kind, sl, A=.6):
     t = math.tan(math.radians(sl)); e = {"flat": lambda x, y: 0, "hump": lambda x, y: A*(2*math.exp(-(x*x+(y-3.7)**2)/18)-1), "hollow": lambda x, y: -A*(2*math.exp(-(x*x+(y-3.7)**2)/18)-1), "leans to the door": lambda x, y: A*math.tanh(x/3), "leans from the door": lambda x, y: -A*math.tanh(x/3), "saddle": lambda x, y: A*math.cos(x*.45)*math.sin((y-3.7)*.45)}[kind]; return lambda x, y: (3.7-y)*t+e(x, y)
 def test(g, sl, new=1):
     s, w, pl, li, f = SH[sl, new]; G = rise(sl); base = G(3.7); up = seat(lambda x, y: g(x, y)+base, sl) if new else 0; hi = lambda x, y: g(x, y)+base-up      # the ground, seen from the wreck
-    E = Counter(tuple(sorted((tuple(np.round(w.v[a], 3)), tuple(np.round(w.v[b], 3))))) for F in w.F for a, b in zip(F, F[1:]+F[:1])); pts = [tuple(np.array(e[0])*(1-t)+np.array(e[1])*t) for e, k in E.items() if k == 1 for t in (.15, .5, .85)]; out = [p for p in pts if (abs(p[0]) > 2.2 or p[1] < -.6 or p[1] > 7.9) and p[2] < hi(p[0], p[1])+3]
+    E = Counter(tuple(sorted((tuple(np.round(w.v[a], 3)), tuple(np.round(w.v[b], 3))))) for F in w.F for a, b in zip(F, F[1:]+F[:1])); pts = [tuple(np.array(e[0])*(1-t)+np.array(e[1])*t) for e, k in E.items() if k == 1 for t in np.linspace(.03, .97, 21)]; out = [p for p in pts if (abs(p[0]) > 2.2 or p[1] < -.6 or p[1] > 7.9) and p[2] < hi(p[0], p[1])+3]
     T = BVHTree.FromPolygons(w.v, w.F); bad = [p[2]-hi(p[0], p[1]) for p in out if p[2] > hi(p[0], p[1])-.02 and not (lambda h: h[0] is not None and h[0].z > p[2]+.005)(T.ray_cast(V((p[0], p[1], 9)), DN))]
     fl = max(hi(x*.2, y*.2) for x in range(-6, 7) for y in range(1, 27))-.05; run = f["ramp"][0]; n = []; x = -1.7
     top = lambda x, y: max(hi(x, y), (lambda h: h[0].z if h[0] else -99)(T.ray_cast(V((x, y, .6)), DN)))

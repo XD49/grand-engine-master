@@ -13,7 +13,7 @@
 5. **The inside is not drawn.** Only the outside is new here.
 
 6. **Today's nose must lose a seat.** It has two, and the pilot's torn-out seat makes a third.
-7. **The engine must be made again:** its body is 6.4 m long here, against 8.0 m today.
+7. **The engine needs a small change:** its body gets shorter, 6.4 m here against 8.0 m today.
 
 *Corrected on 24 December, after the Checker: the crew, the seats, the fin and the engine.*
 
@@ -39,7 +39,7 @@
 
 ## One answer for the Level Designer
 
-**May the ground under the small wreck have humps up to 0.6 m? Yes, with version 5 of its snow.** This changed on 24 December. Version 4 allowed only 0.15 m. The new foot is in [ART-WRECK-FOOT-1](../art-wreck-foot-1/ART-WRECK-FOOT-1.md), with a rule for the height.
+**May the ground under the small wreck have humps up to 0.6 m? Yes, with version 5 of its snow.** The 0.6 m was counted on squares of 2 m. On the 1 m ground the same 40 places have 0.71 to 0.96 m, and the foot is made for that. This changed on 24 December. Version 4 allowed only 0.15 m. The new foot is in [ART-WRECK-FOOT-1](../art-wreck-foot-1/ART-WRECK-FOOT-1.md), with a rule for the height.
 
 ## Torn pieces to scatter
 
