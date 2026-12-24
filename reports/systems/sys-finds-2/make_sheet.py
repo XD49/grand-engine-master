@@ -5,7 +5,7 @@ W=WAYS; ROCK=(92,100,110); SNOW=(214,222,230); GREEN=(120,176,140); AMB=(214,168
 def H1(t):
     global y; T(40,y,t,38,WARM,True); y+=56
 T(40,26,"The small wreck: wood and gun",48,INK,True); y=P(40,92,"Ten pieces and a worn light gun are approved. The night is counted again with the wind that grows with height. Not played.",29,1000,DIM)+14
-y0=y; y+=62; bad=("Ten pieces lit on arrival still do not last. He dies on seeds 1 and 3.","If the wreck moves up to 95 m or more, ten pieces get tight.","The light gun is weaker than his rifle. As a prize it needs a gift of its own.","The crash world blocks every gun but the rifle. A coder must open that.")
+y0=y; y+=62; bad=("Ten pieces lit on arrival still do not last. He dies on seeds 1 and 3.","If the wreck moves up to 80 m or more, ten pieces get tight.","The light gun is weaker than his rifle. As a prize it needs a gift of its own.","The crash world blocks every gun but the rifle. A coder must open that.")
 hh=62+sum(42 if d.textlength(t,font=f(28,False))/S<930 else 78 for t in bad)+40; R(30,y0,1050,y0+hh,TILE); T(56,y0+12,"The weak points",32,RED,True)
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+6
 y=y0+hh+36; H1("Ten pieces through the night")

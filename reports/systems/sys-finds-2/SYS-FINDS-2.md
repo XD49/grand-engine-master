@@ -9,7 +9,7 @@ This version counts the night again with 10 pieces and the wind that grows with 
 ## Weak points first
 
 1. **Ten pieces lit on arrival still do not last the night.** He dies on seeds 1 and 3, on both wind sides. He lives on seed 2. The softer wind gives him 8 to 97 minutes more on the game's clock than version 3 had, which is not enough.
-2. **If the wreck moves up, ten pieces get tight.** SYS-COLD-GATE-1 wants the place that needs the suit at 80 to 110 m. The old places stand at 29 to 51 m. See section 2.
+2. **If the wreck moves up, ten pieces get tight from 80 m on.** They then keep him well only as two fires, one by day and one by night. SYS-COLD-GATE-1 wants the place that needs the suit at 80 to 110 m. The old places stand at 29 to 51 m. See section 2.
 3. **The light gun is weaker than the rifle he already has.** In the code it does the same damage a shot, and fires slower. As it is, it is a poor prize.
 4. **The crash world does not allow it today.** The code there switches every other gun back to the rifle. I only read the code. A coder has not confirmed it yet.
 5. **"Light gun" is not one of the six decided gun types.** I take it to mean the pistol.
@@ -53,9 +53,9 @@ I guess that he arrives at 14:00 with 80 warmth and 100 health. On the bed, usua
 | 2 on arrival, 8 at 20:00 | lives, 100 | lives, 96 / 87 health | lives, 47 / 37 health |
 | 2 on arrival, 8 at 21:00 | lives, 73 / 68 health | lives, 17 / 9 health | **dead 20:38 / 20:32** |
 
-- **From about 80 m he needs a fire by day too.** The two loose pieces then matter.
+- **From 80 m on he needs a fire by day too.** Without one, at 80 m his warmth is empty by 19:00 and he has 79 health. The two loose pieces then matter.
 - **Beside the fire on the worst wind side he dies in every row,** also with a burning fire. So the bed must be the clearly best place, or the wreck must stand with its good side to the wind.
-- **The wood and the place must be decided together.** At 80 m ten pieces work. At 110 m they do not.
+- **The wood and the place must be decided together.** At 80 m ten pieces work, as two fires. At 110 m he only just lives, and only if he lights the second one by 20:00.
 
 ## 3. My proposal: the wreck tells him
 
@@ -68,6 +68,12 @@ I guess that he arrives at 14:00 with 80 warmth and 100 health. On the bed, usua
 - **Two on arrival and eight at 20:00: he lives all 12 nights I counted, with 100 health.** Three seeds, both wind sides, on the bed or beside the fire.
 - He may light the eight as late as 21:00 on every seed and lose nothing.
 - **The director approved ten pieces. The split is still my proposal.**
+
+**Open, for the Lead: where do the eight lie?** The Lead's order to Art says 2 loose, 4 under the bed and 4 outside. This page has all eight under the bed.
+
+- If he finds all ten, both work the same.
+- **If he misses the four outside, he has 2 and then 4, and that is not enough.** Lit at 20:00, he dies on seeds 1 and 2 on both wind sides, and on seed 3 on the worst side. On the 15 worlds he dies on 9 of 15, and on all 15 on the worst side.
+- **My pick: all eight inside.** Snow and dark can hide wood outside, and then a missed find kills him. The other choice keeps a small job outside. Then the four must be seen from the door.
 
 **What else tells him, for free:** by day there is no frost on his screen and no shiver. If the planned weather piece shows the felt number, it reads about 0 by day and starts to fall at 19:30.
 
