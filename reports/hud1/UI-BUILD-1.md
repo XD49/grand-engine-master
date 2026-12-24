@@ -15,7 +15,7 @@ What the test forced is written on every side-by-side and in `reports/hud1/sleep
 8. **No sleeper still shows these approved parts:** the stamina line, the chosen slot, the red signs other than cold, the build cost, the hold bar, the reload strip. They are shown only in the HUD's own scene (`HudGate.Hud`), not in this world.
 9. **The raid still shows no machine that I can name.** 4 are alive, the nearest 20 m off. A small dark shape stands by the snow shelter; it is in the same place in the later pack still, so I do not claim it as one.
 
-10. **Some test keys still work in a play, with Alt held** (the Checker's note; read in the code, not pressed by my check). They are the weather, the clock, start over, save and load (OneRig), the fog, high view, map and new land (TerrainOne), endless ammo and the rush (LoopGun), and the frost's softness (ColdBody). They are behind Alt by an older ruling, not behind F12. The Lead decides.
+10. **Alt+R does not start a new game yet.** In this world it sets the clock back to the morning, and he stays where he is. In one run of my check, Alt+R was pressed twice in the middle with F12 on. After that the Watcher never locked on, the raid did not run, and an old text of the fire came back. In the next run, with Alt+R alone at the end, no text came back; the Watcher and the raid were not tried after it. I did not trace the cause. The real new start is Coder 3's to build.
 
 ## What differs from the drawings
 - The pack: its words are "Made by hand", "Pack", "Axe", "Bench" and "500 kg"; the drawing has small letters and no "kg". The game also writes what a thing needs. The drawing's plates that explain the signs are not built (UI-PACK-1's extras, not decided).
@@ -29,7 +29,18 @@ What the test forced is written on every side-by-side and in `reports/hud1/sleep
 
 ## Gone from the picture
 The "feels like" text, the block of key hints, the red bar, the grey slot boxes and the tests' panels. The old code is switched off, not deleted.
-Test text, and the test keys that need no Alt, work only after **F12** (the Lead's ruling: one switch, starts off; F12 again hides all of it). The menu "GE/HUD/Test text and test keys in Play" has them on from the start of a Play; it starts unticked. The first version of this page said the ` key brought them back; that was wrong, it was H, and H also brought the old help text.
+Test text, and the test keys that need no Alt, work only after **F12** (the Lead's ruling: one switch, starts off; F12 again hides all of it). The test keys with Alt need F12 too, except three: see "The keys that stay". The menu "GE/HUD/Test text and test keys in Play" has them on from the start of a Play; it starts unticked. The first version of this page said the ` key brought them back; that was wrong, it was H, and H also brought the old help text.
+
+## The keys that stay (a line for the director's play note)
+**Alt+R starts over, Alt+F5 saves, Alt+F9 loads. Every other test key does nothing until you press F12.**
+I found no play note for this world to put the line in, so it stands here.
+
+What was changed for it, all small:
+- `Core/ViewOptions.cs`: Alt alone is enough only for R, F5 and F9.
+- `Loop/GunPlay/LoopGun.cs`, two lines: endless ammo (Alt+M) and the rush (Alt+R) need F12. Before, Alt+R also turned the rush on or off.
+- `Terrain/TerrainOne.cs`, one line, **more than the two files the Lead named**: Alt+F9 also stepped the falling snow; now only with F12.
+- Alt+P was the pause and also stopped the day's clock for good. Now it is only the pause.
+- The siege test keys (`SwarmPlay`, Alt+1 to 4, 0 and T) have their own Alt check, which I left. In this world they do nothing. In the siege scene they still work on Alt alone.
 
 ## Not built, because not decided
 The blink in the last ten seconds; good signs fading while he aims; the new too-heavy sign; "Lasts the night if you feed it"; UI-PACK-1's extras.
@@ -53,3 +64,12 @@ This branch with `survival/sleeper-1` at 70c76666c inside it. The merge had no c
 - The HUD check passed, F12 on and off included (`sleeper.txt`).
 - Coder 3's check of the six fixes passed (`merged_fix1_gate.txt`).
 - One run of that check hung and was thrown away: the game pauses when its window loses focus. The run that counts has that pause switched off.
+
+## The merged world again, with the Alt keys (25 December)
+This branch with `survival/sleeper-1` at d4b4285d2 inside it.
+- **Red, not from the HUD:** the same one line of the sleeper world check, the rifle 18 degrees off the view (limit 12).
+- `HudGate.Sleeper` PASSED, 0 errors. New in it: 29 test keys pressed with Alt and F12 off, none does anything. It reads the weather, wind, clock, frost, pace, fog, falling snow, map, land, ammo, rush and the number of machines. With F12 on, four of them were tried and work (weather, ammo, fog, frost).
+- Alt+F5, Alt+F9 and Alt+R work with F12 off. The save file of a play by hand is kept aside and put back.
+- Two earlier runs were red through faults in my own test (it paused the game; it started over in the middle). They do not count.
+- After these runs I took in eb6c80a9f from sleeper-1. In the game code it adds one switch for a test, which starts off, and a longer log line. So I only compiled it and did not run again.
+- Not run again: Coder 3's check of the six fixes, the siege, build, grid and gun scenes.
