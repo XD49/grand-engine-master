@@ -20,7 +20,7 @@ This builds on SYS-WRECK-4 version 2 (`90bbb7c86`): made clothes keep out 2 m/s,
 4. **Growing over the last metres of the climb makes it worse.** The cold starts earlier, so he has less time at the top. In the suit's case he still wears made clothes on the climb, and 1 to 3 of the 36 walks then die. All of them are on seed 2, 30% slower, on a windy day.
 5. **On a windy day seed 2 misses the one minute.** At 2 m/s he has 65, 40 and 70 seconds.
 6. **The gain in time is small.** One step at the top gives 80, 60 and 85 seconds. Mine gives 5 to 10 more. What it really adds is a wind he feels growing.
-7. **The climb is only 10 to 15 m high.** So "the last 20 and 40 m" begin below its foot. I counted height on the climb and metres of way before it.
+7. **The climb is only 10 to 15 m high on the old ways, and 4.5 to 20.4 m on the 15 new worlds.** So "the last 20 and 40 m" begin below its foot. I counted height on the climb and metres of way before it.
 8. **Three signs are new work:** the howl, the snow blowing off the edge, and the bent walk. The frost, the shiver, the heartbeat and the gasps are in the game.
 9. **The game must know where the cliff edge is, and how far he is past it.** On seed 2 height alone does not work.
 10. **At 1.6 m/s with this growth, a player 15% faster than the plan reaches the seed 3 wreck without the suit.** That is why I moved to 1.7.
@@ -57,7 +57,7 @@ Normal day, no suit. Seconds from the top of the climb.
 
 - **The turn back moment is the first shiver.** If he turns within 5 seconds of it he lives. That holds on all three seeds, at 1.2, 1.7 and 2 m/s. His health is 75 or more at the foot of the climb, and 67 or more at the crash.
 - **From the first shiver he has only 18 to 34 seconds.** So the shiver is the last call, not the warning.
-- **The warning is the bend.** From there he has 53, 98 and 59 seconds. On a windy day 50, 114 and 60. On seed 2 it comes on the climb, 28 seconds before the top, or 74 on a windy day. **So the bend must also work while he climbs:** he stops, shakes and pulls his arms in.
+- **The warning is the bend.** From there he has 53, 98 and 59 seconds. On a windy day 50, 114 and 60. On seed 2 it comes on the climb, 28 seconds before the top, or 74 on a windy day. On the new seed 5 it also comes on the climb, 30 seconds before the top. **So the bend must also work while he climbs:** he stops, shakes and pulls his arms in.
 - **The heartbeat comes too late.** If he turns back at the heartbeat he is dead on every seed.
 - Turning back within 60, 40 and 60 seconds costs him no health at all.
 - **The way home at 1.7 m/s is safe in the suit.** Full warmth and health on all seeds, also 30% slower and at 2 m/s (`../sys-finds-2/badday.py`).
@@ -86,7 +86,7 @@ My pick, on every world of LD-ABOVE-2. The list of worlds may still change with 
 - **From the shiver back to the crash:** home on all 15 worlds, with 66 health or more. That also holds 15% faster. 30% slower he dies on seed 5 at 2 m/s.
 - **More wind does not repair seeds 6 and 29.** At 1.9 m/s he still lives there without the suit, and one suit walk on seed 5 fails. Distance repairs it.
 - **Why 5 minutes:** without the suit, a player 20% faster than the plan gets at most 298 seconds of way past the top (seed 3). 15% faster it is 286, 30% faster 320.
-- **5 minutes for all is a hard rule.** Seven of the 15 worlds have a nearer wreck today. **The softer way:** the generator counts it for each world. Then only the four must change. On seed 40, for example, 3.9 minutes is enough for the 20% faster player. **My pick: the softer way.**
+- **5 minutes for all is a hard rule.** Seven of the 15 worlds have a nearer wreck today. **The softer way:** the generator counts it for each world. Then only the four must change, also for a player 25% faster. On seed 40, for example, 3.9 minutes is enough for the 20% faster player. **My pick: the softer way.**
 - **I do not know how fast he can really go in the game,** with running and stamina. A Coder must tell us. If he can keep more than 20% over the plan, the wreck must stand farther.
 - **Growing the wind over the last 10 m before the top** fails here too: 175 of 180 in the suit.
 
