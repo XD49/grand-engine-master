@@ -1,5 +1,15 @@
 # Check: SYS-BRUTE-1, the big one in the swarm
 
+**Update at `10a83f176`: PASS.** All five notes below are repaired, on the page and in the picture. It can go to the director.
+
+- The new table (health 40, 60 and 80 at one hit in five and one in four) matches `sums_out.txt`.
+- His run of 4.0 m/s is in the code: `sprintSpeed`, `Move/MoveSettings.cs` line 22, at `923aeb373`.
+- Holding F is named in SYS-RAID-DAY-2 line 76 and SYS-SHEET-PLAN-1 line 27, as the director confirmed. Both stay PASS.
+- Still open for the Lead: does the charger stay in the first zone?
+- Not proved: nothing was run in Unity, and how often a person hits is a guess. The page says both.
+
+## Older check, at `07eacc714`
+
 **PASS WITH NOTES.** The count is right, but notes 1 to 3 should be repaired before the director reads it.
 
 Checked at `07eacc714`. Game code read at `923aeb373`, the build he played. The newest decisions are of 25 Dec, park add 159 (`c9114d14b`), which came after this page.
