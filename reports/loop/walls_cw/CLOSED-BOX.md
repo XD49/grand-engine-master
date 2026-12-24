@@ -4,7 +4,9 @@ Branch `coder4/walls-cw-patrol`, on top of WALLS-STEP-1. One switch, **off by de
 
 ## The rule, in plain words
 
-**Stand on the ground inside a ring of walls with no gap, and the wind is broken for you and your fire. On any slope, in any wind.**
+**Stand on the ground inside a ring of walls with no gap, and the wind is broken for you and your fire. On a slope too.**
+
+Tested on 10 and 20 degrees, in eight wind directions, at five places inside. Flat ground was not run. How strong the wind is plays no part in the rule.
 
 | Word | What counts |
 |---|---|
@@ -12,9 +14,9 @@ Branch `coder4/walls-cw-patrol`, on top of WALLS-STEP-1. One switch, **off by de
 | **A gap** | One missing wall or one broken wall. Then the box counts for nothing. A wall that is damaged but still stands counts. |
 | **Wall height** | One wall high (1 m) is enough. More gives nothing extra by this rule. |
 | **Roof** | Not needed. |
-| **Size** | Any size. The smallest is 8 walls round one cell (24 sticks). |
-| **A stair** | Is not a wall. A stair standing in the ring is a gap. |
-| **Inside** | On the ground inside the ring, right up to the planks. Not on top of a wall, and not up on a floor. Under a floor counts. |
+| **Size** | Any size. The smallest is 8 walls round one cell (24 sticks): **not tested**, read from the code. Only rings of 16 walls were run. |
+| **A stair** | Is not a wall. A stair standing in the ring is a gap: **not tested**, read from the code. |
+| **Inside** | On the ground inside the ring, right up to the planks. Not on top of a wall, and not up on a floor. Under a floor counts: **not tested**, read from the code. |
 | **How much** | What one wall gives close behind it on flat ground: 0.59 of full shelter for him, 0.98 for a fire. If the wind rays already give more, he keeps more. |
 
 ## Weak points first
@@ -41,7 +43,11 @@ The same box begun downhill on 20 degrees (seed 3), the same fire, the game's ow
 | Switch on | 3.2 m/s | 0.59 | 0.98 | +28 | **0** |
 | Switch on, one wall missing | 6.4 m/s | 0.00 | 0.34 | +20 | **-11** |
 
-Forced by the test: his place, 23:00, the wind up the slope, a lit fire of 8 sticks. The numbers are the middle of 6 s. The fire was laid new for each picture.
+Forced by the test: his place, 23:00, the wind up the slope, a lit fire of 8 sticks. The numbers are the middle of 6 s.
+
+His screen in the pictures says slope 34, 32 and 29 degrees, not 20. The 20 is the land over 10 m. The screen reads the snow surface right at his feet, over one ground cell to each side, so a local dip or bank changes it. Why it differs between the three pictures was not measured.
+
+The fire was laid new for each picture.
 
 ## The five places inside
 
@@ -57,7 +63,17 @@ Box begun downhill on 20 degrees, wind up the slope, snow nobody has touched. Th
 
 Seed 3. On seed 1 all these numbers are the same.
 
-**A box with a gap does not shelter.** One wall taken out of the downhill side:
+**The same on 10 degrees** (box begun downhill, seed 3). The switch changes a lot here too:
+
+| Place, cells from the middle | Him: off | Him: on | Fire: off | Fire: on |
+|---|---|---|---|---|
+| the middle | 0.57 | 0.59 | 0.57 | 0.98 |
+| one to the left | 0.58 | 0.59 | 0.65 | 0.98 |
+| one to the right | 0.11 | 0.59 | 0.57 | 0.98 |
+| one downhill | 0.59 | 0.59 | 0.98 | 0.98 |
+| one uphill | 0.00 | 0.59 | 0.56 | 0.98 |
+
+**A box with a gap does not shelter.** On 20 degrees, one wall taken out of the downhill side:
 
 | Place | Him: off | Him: on | Fire: off | Fire: on |
 |---|---|---|---|---|
@@ -73,7 +89,7 @@ What is left there is the wind rays alone, as before. One corner missing: the sw
 
 - 225 points inside, up to the planks: none without shelter, for him or a fire.
 - 864 points on the walls and outside: none changed by the switch.
-- Eight wind directions: the least inside is 0.59 for him, 0.98 for a fire.
+- Eight wind directions, at the five places: the least is 0.59 for him, 0.98 for a fire.
 - Break one wall of the whole box: it stops counting.
 - The burning wood itself reads the same shelter as the fire (0.98).
 
@@ -95,4 +111,4 @@ It now goes red when the first box gives less than 0.50 at any of the five place
 
 ## How to try it
 
-"Walls" button at the top right: "a closed box always shelters him and his fire". It is kept between Plays.
+"Walls" button at the top right: "a closed box always shelters him and his fire". The code saves it between Plays. **Not tested:** the two-Plays gate checks other settings of this panel, not this switch.
