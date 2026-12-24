@@ -1,0 +1,608 @@
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode False, screen 2560x1256 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  input: batch False, update mode ProcessEventsInDynamicUpdate, pumped False (0 pump frames), focused True, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 4 devices)
+  he wakes 1.3 m from the wake spot at (8, -130); the Level Designer's first point (8, -130) is 1 m from it; sleeper 1 at (28, 230), 361 m
+  at the start: warmth 100, health 100, feels 27.6 C (air -6.3, clothes +0, wet +0.0), warmth rate +2.87/s; wind open -1.0 m/s, on him 0.0 m/s (shelter 0.00); height 17.6 m (+0.4 on the crash); at (7, -130) on land, wet 0.00; 12:01; the pack holds 3 things; scraps 0; the bench rule 4 pieces of thin dead wood; the clothes +6 C for 3 scraps
+  ok   0: the clothes rule is in the crash world (FrozenDead True, the bench makes clothes True)
+  still 0_wake: said '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+  ok   1: hold F on the crewman in the seat row gives the coat (+3 C) at 6 s
+  still 1_coat_on: said 'found: a coat, put on (+3 warmer)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  ok   the teaching is in the world
+  ok   2: F takes the axe (bar place 2) at 10 s
+  cloth is held by 4 places in the wreck: 'hold: crewman 2' 17 m from the wake spot; 'nose: pilot' 43 m from the wake spot; 'under the wing: crewman' 32 m from the wake spot; 'by the engine: crewman' 34 m from the wake spot
+  still 2_cloth_on_the_dead_1: said 'took the bundle back (1)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb 'F search'
+  cloth: 'hold: crewman 2', 17 m from the wake spot; the search took 5 s; found: 'matches x2, cloth'
+  still 3_found_1: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 19 m off; verb ''
+  ok   3: the cloth on him is gone once taken (4 -> 3 marked)
+  ok   3: the line says what the cloth is for: 'found: matches x2, cloth (warm clothes: 1 / 3)'
+    scraps 0 -> 1; the pack holds 7 things; 'found: matches x2, cloth (warm clothes: 1 / 3)'
+  still 2_cloth_on_the_dead_2: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'under the wing: crewman', 32 m from the wake spot; the search took 5 s; found: 'cloth, injector'
+  still 3_found_2: said 'found: cloth, injector (warm clothes: 2 / 3)'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 33 m off; verb ''
+  ok   3: the cloth on him is gone once taken (3 -> 2 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth, injector (warm clothes: 2 / 3)'
+    scraps 1 -> 2; the pack holds 9 things; 'found: cloth, injector (warm clothes: 2 / 3)'
+  still 2_cloth_on_the_dead_3: said 'the fire is down to embers: feed it'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'by the engine: crewman', 34 m from the wake spot; the search took 5 s; found: 'cloth'
+  still 3_found_3: said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 112 m off; verb ''
+  ok   3: the cloth on him is gone once taken (2 -> 1 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth (enough for warm clothes: a bench makes them)'
+    scraps 2 -> 3; the pack holds 10 things; 'found: cloth (enough for warm clothes: a bench makes them)'
+  ok   3: hold F on the dead gives 3 cloth scraps (needs 3) from 3 searches in 83 s (at 94 s)
+  ok   3b: with 3 cloth the bench's ghost stands by itself: 9.5 m from the fire, 37.1 m from the wake spot; said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'
+    a machine 8.6 m off in 'searching for cloth': the rifle out (hands 0), a fight
+  still 4_bench_ghost: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 129 m off; verb ''
+  ok   3b: he can walk to it (9.5 m from the hull fire; )
+  still 5_tree_seen_from_the_bench: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 129 m off; verb ''
+  the marked tree stands 130 m from the bench
+  ok   4: a dead tree wears the cloth
+  ok   4: a tree he can fell stands within 120 m (129 m off, 13 cm thick, 3.9 m tall, 4 strikes)
+  still 6_tree_40m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 41 m off; verb ''
+  still 6_tree_15m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 16 m off; verb ''
+  still 6_tree_5m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 6 m off; verb ''
+  ok   4: the axe and the left mouse fell it: 4 strikes in 91 s, 0 fights; 6 pieces, 1 fit the bench (1 thin tree) (at 243 s)
+    cut 1: the thin tree 3.9 m x 10 cm, the axe's guide on it True, 2 strikes: cut; 1 pieces now fit the bench (0.7 m x 12 cm); 'a length off'
+    cut 2: the thin tree 3.2 m x 9 cm, the axe's guide on it True, 2 strikes: cut; 2 pieces now fit the bench (0.7 m x 12 cm, 0.7 m x 11 cm); 'a length off'
+    cut 3: the thin tree 2.5 m x 8 cm, the axe's guide on it True, 2 strikes: cut; 3 pieces now fit the bench (0.7 m x 12 cm, 0.7 m x 11 cm, 0.7 m x 10 cm); 'a length off'
+    cut 4: the split log 1.8 m x 8 cm, the axe's guide on it True, 2 strikes: cut; 5 pieces now fit the bench (0.7 m x 12 cm, 0.7 m x 11 cm, 0.7 m x 10 cm, 1.1 m x 8 cm, 0.7 m x 7 cm); 'a length off'
+  ok   5: the axe cuts the trunk to the ghost's length: 4 cuts in 23 s; 5 pieces fit the bench, 4 needed; 1 trees felled (at 267 s)
+  trip 1: 3 pieces with him (1 in the arms, 12 things in the pack)
+  STUCK (1) in 'building the bench' at (22.5, -144.6), 38.3 m from the point: touching [Chunk 6,7/Chunk 6,7 ground | Hold (hosted)/body keep-out | Hold (hosted)/log]; rise ahead at 0.5/1/2 m -0.01/-0.03/-0.06 m
+  STUCK (2) in 'building the bench' at (22.1, -147.8), 36.8 m from the point: touching [Chunk 6,7/Chunk 6,7 ground | Hold (hosted)/log | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.02/-0.02/-0.01 m
+  bench try 1: the crosshair on it False, in reach and looked at False; 37.8 m from it; wood aimed none
+  bench try 2: the crosshair on it False, in reach and looked at False; 38.1 m from it; wood aimed none
+  bench try 3: the crosshair on it False, in reach and looked at False; 39.6 m from it; wood aimed none
+  bench try 4: the crosshair on it False, in reach and looked at False; 39.6 m from it; wood aimed none
+  the carrying: 1 trips, 368 s
+DIED in 'building the bench': cause 'you froze'; where (24, -169), 42 m from the crash; the nearest machine none; it is 08:48
+  batch stand-in use: 0 frames of the axe, 0 frames of the rifle trigger by the left mouse
+RESULT cw32 clothes seed 1 run 1: DEAD (in 'building the bench': you froze); 0 FAILED; stuck 2 times; walked 763 m
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode False, screen 1920x1080 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  input: batch False, update mode ProcessEventsInDynamicUpdate, pumped False (0 pump frames), focused True, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 4 devices)
+  he wakes 1.3 m from the wake spot at (8, -130); the Level Designer's first point (8, -130) is 1 m from it; sleeper 1 at (28, 230), 361 m
+  at the start: warmth 100, health 100, feels 27.6 C (air -6.3, clothes +0, wet +0.0), warmth rate +2.87/s; wind open -1.0 m/s, on him 0.0 m/s (shelter 0.00); height 17.6 m (+0.4 on the crash); at (7, -130) on land, wet 0.00; 12:01; the pack holds 3 things; scraps 0; the bench rule 4 pieces of thin dead wood; the clothes +6 C for 3 scraps
+  ok   0: the clothes rule is in the crash world (FrozenDead True, the bench makes clothes True)
+  still 0_wake: said '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+  ok   1: hold F on the crewman in the seat row gives the coat (+3 C) at 6 s
+  still 1_coat_on: said 'found: a coat, put on (+3 warmer)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  ok   the teaching is in the world
+  ok   2: F takes the axe (bar place 2) at 10 s
+  cloth is held by 4 places in the wreck: 'hold: crewman 2' 17 m from the wake spot; 'nose: pilot' 43 m from the wake spot; 'under the wing: crewman' 32 m from the wake spot; 'by the engine: crewman' 34 m from the wake spot
+  still 2_cloth_on_the_dead_1: said 'took the bundle back (1)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb 'F search'
+  cloth: 'hold: crewman 2', 17 m from the wake spot; the search took 5 s; found: 'matches x2, cloth'
+  still 3_found_1: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 19 m off; verb ''
+  ok   3: the cloth on him is gone once taken (4 -> 3 marked)
+  ok   3: the line says what the cloth is for: 'found: matches x2, cloth (warm clothes: 1 / 3)'
+    scraps 0 -> 1; the pack holds 7 things; 'found: matches x2, cloth (warm clothes: 1 / 3)'
+  still 2_cloth_on_the_dead_2: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'under the wing: crewman', 32 m from the wake spot; the search took 5 s; found: 'cloth, injector'
+  still 3_found_2: said 'found: cloth, injector (warm clothes: 2 / 3)'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 33 m off; verb ''
+  ok   3: the cloth on him is gone once taken (3 -> 2 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth, injector (warm clothes: 2 / 3)'
+    scraps 1 -> 2; the pack holds 9 things; 'found: cloth, injector (warm clothes: 2 / 3)'
+  still 2_cloth_on_the_dead_3: said 'the fire is down to embers: feed it'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'by the engine: crewman', 34 m from the wake spot; the search took 5 s; found: 'cloth'
+  still 3_found_3: said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 107 m off; verb ''
+  ok   3: the cloth on him is gone once taken (2 -> 1 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth (enough for warm clothes: a bench makes them)'
+    scraps 2 -> 3; the pack holds 10 things; 'found: cloth (enough for warm clothes: a bench makes them)'
+  ok   3: hold F on the dead gives 3 cloth scraps (needs 3) from 3 searches in 83 s (at 94 s)
+  ok   3b: with 3 cloth the bench's ghost stands by itself: 3.0 m from the wake spot, 2.5 m from the camp fire; said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'
+    a machine 8.7 m off in 'searching for cloth': the rifle out (hands 0), a fight
+  still 4_bench_ghost: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 102 m off; verb ''
+  ok   3b: he can walk to it (46.6 m from the hull fire; )
+  still 5_tree_seen_from_the_bench: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 102 m off; verb ''
+  the marked tree stands 102 m from the bench
+  ok   4: a dead tree wears the cloth
+  ok   4: a tree he can fell stands within 120 m (102 m off, 14 cm thick, 3.6 m tall, 4 strikes)
+  6 pieces of cloth lie on the way; warmth 100 at 122 s
+  still 5b_on_the_way: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 74 m off; verb ''
+  still 6_tree_40m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 41 m off; verb ''
+  still 6_tree_5m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 6 m off; verb ''
+  ok   4: the axe and the left mouse fell it: 4 strikes in 66 s, 0 fights; 6 pieces, 1 fit the bench (1 thin tree) (at 187 s)
+    cut 1: the thin tree 3.6 m x 10 cm, the axe's guide on it True, 2 strikes: cut; 1 pieces now fit the bench (0.7 m x 13 cm); 'a length off'
+    cut 2: the thin tree 2.9 m x 9 cm, the axe's guide on it True, 2 strikes: cut; 2 pieces now fit the bench (0.7 m x 13 cm, 0.7 m x 12 cm); 'a length off'
+    cut 3: the thin tree 2.2 m x 9 cm, the axe's guide on it True, 2 strikes: cut; 3 pieces now fit the bench (0.7 m x 13 cm, 0.7 m x 12 cm, 0.7 m x 10 cm); 'a length off'
+    cut 4: the split log 1.5 m x 8 cm, the axe's guide on it True, 2 strikes: cut; 5 pieces now fit the bench (0.7 m x 13 cm, 0.7 m x 12 cm, 0.7 m x 10 cm, 0.8 m x 8 cm, 0.7 m x 7 cm); 'a length off'
+  ok   5: the axe cuts the trunk to the ghost's length: 4 cuts in 23 s; 5 pieces fit the bench, 4 needed; 1 trees felled (at 211 s)
+  trip 1: 2 pieces with him (1 in the arms, 11 things in the pack); warmth 70, 230 s; wood 0.7 m x 13 cm 4.8 kg, 0.7 m x 12 cm 3.7 kg, 0.7 m x 10 cm 2.8 kg, 0.8 m x 8 cm 2.3 kg, 0.7 m x 7 cm 1.3 kg; [split log 0.7 m 3.7 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_1_1: said 'the fire is down to embers: feed it'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 49 m off; verb ''
+  STUCK (1) in 'building the bench' at (24.1, -132.6), 13.4 m from the point: touching [Chunk 6,7/Chunk 6,7 ground | Hold (hosted)/body keep-out | Hold (hosted)/log]; rise ahead at 0.5/1/2 m 0.05/0.12/0.13 m
+  STUCK (2) in 'building the bench' at (22.1, -129.6), 10.5 m from the point: touching [Chunk 6,7/Chunk 6,7 ground | Hold (hosted)/body keep-out | Hold (hosted)/log]; rise ahead at 0.5/1/2 m 0.02/0.03/0.04 m
+  STUCK (3) in 'building the bench' at (19.6, -129.7), 8.1 m from the point: touching [Chunk 6,7/Chunk 6,7 ground | Hold (hosted)/log | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m 0.58/0.63/0.73 m
+    the bench 1 / 4; 'the bench: 1 / 4'
+    the bench 2 / 4; 'the bench: 2 / 4'
+  still 7_bench_half: said 'the bench: 2 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 102 m off; verb ''
+  trip 2: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 14, 410 s; wood 0.7 m x 13 cm 4.8 kg, 0.7 m x 12 cm 3.7 kg, 0.7 m x 10 cm 2.8 kg, 0.8 m x 8 cm 2.3 kg, 0.7 m x 7 cm 1.3 kg; [split log 0.7 m 2.8 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_2_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 49 m off; verb ''
+    the bench 3 / 4; 'the bench: 3 / 4'
+  trip 3: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 0, 598 s; wood 0.7 m x 13 cm 4.8 kg, 0.7 m x 12 cm 3.7 kg, 0.7 m x 10 cm 2.8 kg, 0.8 m x 8 cm 2.3 kg, 0.7 m x 7 cm 1.3 kg; [split log 0.7 m 4.8 kg not taken: [0: the crosshair is on nothing] [180: the crosshair is on nothing] [60: the crosshair is on nothing] [-60: the crosshair is on nothing] [120: the crosshair is on nothing] [-120: the crosshair is on stick 0.7 m] ] 
+  still 6b_way_back_3_1: said 'you froze'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 3/4; next 27 m off; verb ''
+  the carrying: 3 trips, 439 s
+DIED in 'building the bench': cause 'you froze'; where (88, -127), 80 m from the crash; the nearest machine none; it is 08:48
+  FAIL he died before the end: in 'building the bench': you froze
+  batch stand-in use: 0 frames of the axe, 0 frames of the rifle trigger by the left mouse
+RESULT cw32 clothes seed 1 run 2: DEAD (in 'building the bench': you froze); 1 FAILED; stuck 3 times; walked 770 m
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode False, screen 1920x1080 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  input: batch False, update mode ProcessEventsInDynamicUpdate, pumped False (0 pump frames), focused True, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 4 devices)
+  he wakes 1.3 m from the wake spot at (8, -130); the Level Designer's first point (8, -130) is 1 m from it; sleeper 1 at (28, 230), 361 m
+  at the start: warmth 100, health 100, feels 27.6 C (air -6.3, clothes +0, wet +0.0), warmth rate +2.87/s; wind open -1.0 m/s, on him 0.0 m/s (shelter 0.00); height 17.6 m (+0.4 on the crash); at (7, -130) on land, wet 0.00; 12:01; the pack holds 3 things; scraps 0; the bench rule 4 pieces of thin dead wood; the clothes +6 C for 3 scraps
+  ok   0: the clothes rule is in the crash world (FrozenDead True, the bench makes clothes True)
+  still 0_wake: said '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+  ok   1: hold F on the crewman in the seat row gives the coat (+3 C) at 6 s
+  still 1_coat_on: said 'found: a coat, put on (+3 warmer)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  ok   the teaching is in the world
+  ok   2: F takes the axe (bar place 2) at 10 s
+  cloth is held by 4 places in the wreck: 'hold: crewman 2' 17 m from the wake spot; 'nose: pilot' 43 m from the wake spot; 'under the wing: crewman' 32 m from the wake spot; 'by the engine: crewman' 34 m from the wake spot
+  still 2_cloth_on_the_dead_1: said 'took the bundle back (1)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb 'F search'
+  cloth: 'hold: crewman 2', 17 m from the wake spot; the search took 5 s; found: 'matches x2, cloth'
+  still 3_found_1: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 19 m off; verb ''
+  ok   3: the cloth on him is gone once taken (4 -> 3 marked)
+  ok   3: the line says what the cloth is for: 'found: matches x2, cloth (warm clothes: 1 / 3)'
+    scraps 0 -> 1; the pack holds 7 things; 'found: matches x2, cloth (warm clothes: 1 / 3)'
+  still 2_cloth_on_the_dead_2: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'under the wing: crewman', 32 m from the wake spot; the search took 5 s; found: 'cloth, injector'
+  still 3_found_2: said 'found: cloth, injector (warm clothes: 2 / 3)'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 33 m off; verb ''
+  ok   3: the cloth on him is gone once taken (3 -> 2 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth, injector (warm clothes: 2 / 3)'
+    scraps 1 -> 2; the pack holds 9 things; 'found: cloth, injector (warm clothes: 2 / 3)'
+  still 2_cloth_on_the_dead_3: said 'the fire is down to embers: feed it'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'by the engine: crewman', 34 m from the wake spot; the search took 5 s; found: 'cloth'
+  still 3_found_3: said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 107 m off; verb ''
+  ok   3: the cloth on him is gone once taken (2 -> 1 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth (enough for warm clothes: a bench makes them)'
+    scraps 2 -> 3; the pack holds 10 things; 'found: cloth (enough for warm clothes: a bench makes them)'
+  ok   3: hold F on the dead gives 3 cloth scraps (needs 3) from 3 searches in 83 s (at 93 s)
+  ok   3b: with 3 cloth the bench's ghost stands by itself: 3.0 m from the wake spot, 2.5 m from the camp fire; said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'
+    a machine 8.6 m off in 'searching for cloth': the rifle out (hands 0), a fight
+  still 4_bench_ghost: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 102 m off; verb ''
+  ok   3b: he can walk to it (46.6 m from the hull fire; )
+  still 5_tree_seen_from_the_bench: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 102 m off; verb ''
+  the marked tree stands 102 m from the bench
+  ok   4: a dead tree wears the cloth
+  ok   4: a tree he can fell stands within 120 m (102 m off, 14 cm thick, 3.6 m tall, 4 strikes)
+  6 pieces of cloth lie on the way; warmth 100 at 120 s
+  still 5b_on_the_way: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 74 m off; verb ''
+  still 6_tree_40m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 41 m off; verb ''
+  still 6_tree_5m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 6 m off; verb ''
+  ok   4: the axe and the left mouse fell it: 4 strikes in 66 s, 0 fights; 6 pieces, 1 fit the bench (1 thin tree) (at 185 s)
+  trees by distance from the bench: 104 m 13 cm 3.9 m, 113 m 14 cm 3.7 m, 115 m 14 cm 4.2 m, 117 m 16 cm 3.5 m, 127 m 16 cm 4.1 m
+  still 6a_the_felled_tree: said 'hands empty'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 101 m off; verb ''
+  FAIL 5a: F takes the 3.6 m x 10 cm 14.9 kg stem by its end; the line was 'hands empty' [0: F took nothing; 'the thin tree's end is out of reach (2.0 m): walk to its end'] [180: F took nothing; 'the thin tree's end is out of reach (2.0 m): walk to its end'] [60: F took nothing; 'the thin tree's end is out of reach (1.1 m): walk to its end'] [-60: F took nothing; 'the thin tree's end is out of reach (1.2 m): walk to its end'] [120: F took nothing; 'the thin tree's end is out of reach (1.1 m): walk to its end'] [-120: F took nothing; 'the thin tree's end is out of reach (1.2 m): walk to its end'] 
+    cut 1: the thin tree 3.6 m x 10 cm, the axe's guide on it True, 2 strikes: cut; 1 pieces now fit the bench (1.0 m x 13 cm); 'a length off'
+    cut 2: the thin tree 2.6 m x 9 cm, the axe's guide on it True, 2 strikes: cut; 2 pieces now fit the bench (1.0 m x 13 cm, 1.0 m x 11 cm); 'a length off'
+    cut 3: the split log 1.6 m x 8 cm, the axe's guide on it True, 2 strikes: cut; 4 pieces now fit the bench (1.0 m x 13 cm, 1.0 m x 11 cm, 0.9 m x 9 cm, 0.7 m x 7 cm); 'a length off'
+  ok   5: the axe cuts the trunk to the ghost's length: 3 cuts in 17 s; 4 pieces fit the bench, 4 needed; 1 trees felled (at 240 s)
+  trip 1: 2 pieces with him (1 in the arms, 11 things in the pack); warmth 58, 267 s; wood 1.0 m x 13 cm 6.5 kg, 1.0 m x 11 cm 4.5 kg, 0.9 m x 9 cm 2.6 kg, 0.7 m x 7 cm 1.3 kg; [split log 1.0 m 4.5 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_1_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 56 m off; verb ''
+    the bench 1 / 4; 'the bench: 1 / 4'
+    the bench 2 / 4; 'the bench: 2 / 4'
+  still 7_bench_half: said 'the bench: 2 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 2 m off; verb ''
+  trip 2: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 14, 409 s; wood 1.0 m x 13 cm 6.5 kg, 1.0 m x 11 cm 4.5 kg, 0.9 m x 9 cm 2.6 kg, 0.7 m x 7 cm 1.3 kg; [split log 0.9 m 2.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_2_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 56 m off; verb ''
+  STUCK (1) in 'building the bench' at (19.7, -122.5), 9.3 m from the point: touching [Chunk 6,8/Chunk 6,8 ground | Hold (hosted)/log | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m 0.74/0.77/0.91 m
+    the bench 3 / 4; 'the bench: 3 / 4'
+  trip 3: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 0, 555 s; wood 1.0 m x 13 cm 6.5 kg, 1.0 m x 11 cm 4.5 kg, 0.9 m x 9 cm 2.6 kg, 0.7 m x 7 cm 1.3 kg; 
+  still 6b_way_back_3_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 3/4; next 56 m off; verb ''
+  the carrying: 3 trips, 410 s
+DIED in 'building the bench': cause 'you froze'; where (34, -127), 26 m from the crash; the nearest machine none; it is 08:48
+  FAIL he died before the end: in 'building the bench': you froze
+  batch stand-in use: 0 frames of the axe, 0 frames of the rifle trigger by the left mouse
+RESULT cw32 clothes seed 1 run 3: DEAD (in 'building the bench': you froze); 2 FAILED; stuck 1 times; walked 795 m
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode False, screen 1920x1080 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  input: batch False, update mode ProcessEventsInDynamicUpdate, pumped False (0 pump frames), focused True, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 4 devices)
+  he wakes 1.3 m from the wake spot at (8, -130); the Level Designer's first point (8, -130) is 1 m from it; sleeper 1 at (28, 230), 361 m
+  at the start: warmth 100, health 100, feels 27.6 C (air -6.3, clothes +0, wet +0.0), warmth rate +2.87/s; wind open -1.0 m/s, on him 0.0 m/s (shelter 0.00); height 17.6 m (+0.4 on the crash); at (7, -130) on land, wet 0.00; 12:01; the pack holds 3 things; scraps 0; the bench rule 4 pieces of thin dead wood; the clothes +6 C for 3 scraps
+  ok   0: the clothes rule is in the crash world (FrozenDead True, the bench makes clothes True)
+  still 0_wake: said '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+  ok   1: hold F on the crewman in the seat row gives the coat (+3 C) at 6 s
+  still 1_coat_on: said 'found: a coat, put on (+3 warmer)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  ok   the teaching is in the world
+  ok   2: F takes the axe (bar place 2) at 10 s
+  cloth is held by 4 places in the wreck: 'hold: crewman 2' 17 m from the wake spot; 'nose: pilot' 43 m from the wake spot; 'under the wing: crewman' 32 m from the wake spot; 'by the engine: crewman' 34 m from the wake spot
+  still 2_cloth_on_the_dead_1: said 'took the bundle back (1)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb 'F search'
+  cloth: 'hold: crewman 2', 17 m from the wake spot; the search took 5 s; found: 'matches x2, cloth'
+  still 3_found_1: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 19 m off; verb ''
+  ok   3: the cloth on him is gone once taken (4 -> 3 marked)
+  ok   3: the line says what the cloth is for: 'found: matches x2, cloth (warm clothes: 1 / 3)'
+    scraps 0 -> 1; the pack holds 7 things; 'found: matches x2, cloth (warm clothes: 1 / 3)'
+  still 2_cloth_on_the_dead_2: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'under the wing: crewman', 32 m from the wake spot; the search took 5 s; found: 'cloth, injector'
+  still 3_found_2: said 'found: cloth, injector (warm clothes: 2 / 3)'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 33 m off; verb ''
+  ok   3: the cloth on him is gone once taken (3 -> 2 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth, injector (warm clothes: 2 / 3)'
+    scraps 1 -> 2; the pack holds 9 things; 'found: cloth, injector (warm clothes: 2 / 3)'
+  still 2_cloth_on_the_dead_3: said 'the fire is down to embers: feed it'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'by the engine: crewman', 34 m from the wake spot; the search took 5 s; found: 'cloth'
+  still 3_found_3: said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 107 m off; verb ''
+  ok   3: the cloth on him is gone once taken (2 -> 1 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth (enough for warm clothes: a bench makes them)'
+    scraps 2 -> 3; the pack holds 10 things; 'found: cloth (enough for warm clothes: a bench makes them)'
+  ok   3: hold F on the dead gives 3 cloth scraps (needs 3) from 3 searches in 83 s (at 94 s)
+  ok   3b: with 3 cloth the bench's ghost stands by itself: 3.0 m from the wake spot, 2.5 m from the camp fire; said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'
+    a machine 8.7 m off in 'searching for cloth': the rifle out (hands 0), a fight
+  still 4_bench_ghost: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 102 m off; verb ''
+  ok   3b: he can walk to it (46.6 m from the hull fire; )
+  still 5_tree_seen_from_the_bench: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 102 m off; verb ''
+  the marked tree stands 102 m from the bench
+  ok   4: a dead tree wears the cloth
+  ok   4: a tree he can fell stands within 120 m (102 m off, 14 cm thick, 3.6 m tall, 4 strikes)
+  6 pieces of cloth lie on the way; warmth 100 at 126 s
+  still 5b_on_the_way: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 74 m off; verb ''
+  still 6_tree_40m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 41 m off; verb ''
+  still 6_tree_5m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 6 m off; verb ''
+  ok   4: the axe and the left mouse fell it: 4 strikes in 66 s, 0 fights; 6 pieces, 1 fit the bench (1 thin tree) (at 191 s)
+  trees by distance from the bench: 104 m 13 cm 3.9 m, 113 m 14 cm 3.7 m, 115 m 14 cm 4.2 m, 117 m 16 cm 3.5 m, 127 m 16 cm 4.1 m
+  still 6a_the_felled_tree: said 'F at its end: drag the whole tree to the bench'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 101 m off; verb ''
+  ok   5a: F takes the 3.6 m x 10 cm 14.9 kg stem by its end; the line was 'F at its end: drag the whole tree to the bench' 
+  still 6b_dragging: said 'took the thin tree by one end: drag it, walk into the fire to push it in, F let go'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 55 m off; verb ''
+    half way: 36 s, warmth 71, speed share 0.87, still dragged True
+  still 6c_at_the_bench: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 3 m off; verb ''
+  ok   5a: the whole tree is at the bench in one trip: 98 m in 85 s, warmth 83 -> 56; no other tree is marked meanwhile (True); 'the bench: thin dead wood 0 / 4' 
+    cut 1: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 2: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 3: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 4: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 5: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 6: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 7: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 8: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 9: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 10: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 11: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 12: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 13: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+    cut 14: the thin tree 4.0 m x 11 cm, the axe's guide on it False, 0 strikes: NOT cut; 0 pieces now fit the bench (); 'axe in the hand (1)'
+  FAIL 5: the axe cuts the trunk to the ghost's length: 0 cuts in 166 s; 0 pieces fit the bench, 4 needed; 1 trees felled (at 443 s)
+  batch stand-in use: 0 frames of the axe, 0 frames of the rifle trigger by the left mouse
+RESULT cw32 clothes seed 1 run 4: FAULT (0 bench pieces of 4); 1 FAILED; stuck 0 times; walked 395 m
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode False, screen 1920x1080 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  input: batch False, update mode ProcessEventsInDynamicUpdate, pumped False (0 pump frames), focused True, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 4 devices)
+  he wakes 1.3 m from the wake spot at (8, -130); the Level Designer's first point (8, -130) is 1 m from it; sleeper 1 at (28, 230), 361 m
+  at the start: warmth 100, health 100, feels 27.6 C (air -6.4, clothes +0, wet +0.0), warmth rate +2.87/s; wind open -1.0 m/s, on him 0.0 m/s (shelter 0.00); height 17.6 m (+0.4 on the crash); at (7, -130) on land, wet 0.00; 12:01; the pack holds 3 things; scraps 0; the bench rule 4 pieces of thin dead wood; the clothes +6 C for 3 scraps
+  ok   0: the clothes rule is in the crash world (FrozenDead True, the bench makes clothes True)
+  still 0_wake: said '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+  ok   1: hold F on the crewman in the seat row gives the coat (+3 C) at 6 s
+  still 1_coat_on: said 'found: a coat, put on (+3 warmer)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  ok   the teaching is in the world
+  ok   2: F takes the axe (bar place 2) at 10 s
+  cloth is held by 4 places in the wreck: 'hold: crewman 2' 17 m from the wake spot; 'nose: pilot' 43 m from the wake spot; 'under the wing: crewman' 32 m from the wake spot; 'by the engine: crewman' 34 m from the wake spot
+  still 2_cloth_on_the_dead_1: said 'took the bundle back (1)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb 'F search'
+  cloth: 'hold: crewman 2', 17 m from the wake spot; the search took 5 s; found: 'matches x2, cloth'
+  still 3_found_1: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 19 m off; verb ''
+  ok   3: the cloth on him is gone once taken (4 -> 3 marked)
+  ok   3: the line says what the cloth is for: 'found: matches x2, cloth (warm clothes: 1 / 3)'
+    scraps 0 -> 1; the pack holds 7 things; 'found: matches x2, cloth (warm clothes: 1 / 3)'
+  still 2_cloth_on_the_dead_2: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'under the wing: crewman', 32 m from the wake spot; the search took 5 s; found: 'cloth, injector'
+  still 3_found_2: said 'found: cloth, injector (warm clothes: 2 / 3)'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 33 m off; verb ''
+  ok   3: the cloth on him is gone once taken (3 -> 2 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth, injector (warm clothes: 2 / 3)'
+    scraps 1 -> 2; the pack holds 9 things; 'found: cloth, injector (warm clothes: 2 / 3)'
+  still 2_cloth_on_the_dead_3: said 'the fire is down to embers: feed it'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'by the engine: crewman', 34 m from the wake spot; the search took 5 s; found: 'cloth'
+  still 3_found_3: said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 30 m off; verb ''
+  ok   3: the cloth on him is gone once taken (2 -> 1 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth (enough for warm clothes: a bench makes them)'
+    scraps 2 -> 3; the pack holds 10 things; 'found: cloth (enough for warm clothes: a bench makes them)'
+  ok   3: hold F on the dead gives 3 cloth scraps (needs 3) from 3 searches in 83 s (at 93 s)
+  ok   3b: with 3 cloth the bench's ghost stands by itself: 3.0 m from the wake spot, 2.5 m from the camp fire; said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'
+    a machine 8.7 m off in 'searching for cloth': the rifle out (hands 0), a fight
+  still 4_bench_ghost: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 5 m off; verb ''
+  ok   3b: he can walk to it (46.6 m from the hull fire; )
+  ok   4: the cloth is on the lying tree, 4.0 m x 11 cm, 5.1 m from the bench
+  still 5_lying_tree_from_the_bench: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 5 m off; verb ''
+  still 6_lying_tree: said 'this dead tree fits the bench: cut it to length with the axe'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 2 m off; verb ''
+  ok   4: beside it the line says what to do: 'this dead tree fits the bench: cut it to length with the axe'
+    cut 1: the thin tree 4.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 1 pieces now fit the bench (1.0 m x 11 cm); 'a length off'
+    cut 2: the thin tree 3.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 2 pieces now fit the bench (1.0 m x 11 cm, 1.0 m x 11 cm); 'a length off'
+    cut 3: the thin tree 2.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 4 pieces now fit the bench (1.0 m x 11 cm, 1.0 m x 11 cm, 1.0 m x 11 cm, 1.0 m x 11 cm); 'a length off'
+  ok   5: the axe cuts the trunk to the ghost's length: 3 cuts in 17 s; 4 pieces fit the bench, 4 needed; 0 trees felled (at 145 s)
+  trip 1: 1 pieces with him (0 in the arms, 10 things in the pack); warmth 85, 171 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] [180: the crosshair is on split log 1.0 m] [60: the crosshair is on split log 1.0 m] [-60: the crosshair is on split log 1.0 m] [120: the crosshair is on split log 1.0 m] [-120: the crosshair is on split log 1.0 m] ] 
+  still 6b_way_back_1_1: said 'set the split log down'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 6 m off; verb ''
+  trip 2: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 79, 192 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_2_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 7 m off; verb ''
+    the bench 1 / 4; 'the bench: 1 / 4'
+  trip 3: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 72, 215 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_3_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 1/4; next 6 m off; verb ''
+    the bench 2 / 4; 'the bench: 2 / 4'
+  still 7_bench_half: said 'the bench: 2 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 2 m off; verb ''
+  trip 4: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 66, 234 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_4_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 6 m off; verb ''
+    the bench 3 / 4; 'the bench: 3 / 4'
+  trip 5: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 63, 242 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; 
+  still 6b_way_back_5_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 3/4; next 4 m off; verb ''
+    the bench 4 / 4; 'the bench is built: F on it makes the warm clothes'
+  the carrying: 5 trips, 101 s
+  warmth 62, health 99 at the bench
+  ok   6: the bench is built from 4 pieces carried to it by F in 123 s (at 246 s)
+  still 8_bench_built: said 'F: make the warm clothes'; asks open True done False [coat 1/1, scrap 3/3] bench True/True deadwood 4/4; next 2 m off; verb 'F make the warm clothes'
+  ok   7: F on the built bench makes the clothes and he wears them (on True; worn +3 -> +6 C; scraps left 0; 'made clothes from the scraps: worn (+6 warmer)') at 252 s of play, 14:33
+  still 9_clothes_on: said 'made clothes from the scraps: worn (+6 warmer)'; asks open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''
+  clothes made at 252 s (4.2 min), 14:33
+  BEFORE, the coat on, at the bench: warmth 60, health 99, feels -3.0 C (air -6.0, clothes +3, wet +0.0), warmth rate -0.31/s; wind open 1.2 m/s, on him 1.1 m/s (shelter 0.10); height 17.0 m (-0.3 on the crash); at (12, -128) on land, wet 0.00; 14:32
+  AFTER, the clothes on, at the bench: warmth 60, health 100, feels 0.0 C (air -6.0, clothes +6, wet +0.0), warmth rate +0.00/s; wind open 1.2 m/s, on him 1.1 m/s (shelter 0.10); height 17.0 m (-0.3 on the crash); at (12, -128) on land, wet 0.00; 14:34
+  ok   8: the teaching stops once they are made (open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''; 0 marked, the tree clear)
+  STUCK (1) in 'making the clothes' at (-0.1, -142.9), 29.3 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Chunk 8,7/Chunk 8,7 ground | Hold (hosted)/body keep-out | items set by hand/boulder]; rise ahead at 0.5/1/2 m 0.10/0.04/-0.15 m
+  STUCK (2) in 'making the clothes' at (-0.2, -142.9), 29.3 m from the point: touching [Hold (hosted)/body keep-out | items set by hand/boulder]; rise ahead at 0.5/1/2 m -0.46/-0.52/-0.70 m
+  STUCK (3) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | items set by hand/boulder | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.04/-0.13/-0.34 m
+  STUCK (4) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | items set by hand/boulder | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.08/-0.16/-0.37 m
+  STUCK (5) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | items set by hand/boulder | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.08/-0.16/-0.37 m
+  STUCK (6) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | items set by hand/boulder | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.09/-0.17/-0.38 m
+  STUCK (7) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | items set by hand/boulder | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.09/-0.17/-0.38 m
+  STUCK (8) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | items set by hand/boulder | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.09/-0.17/-0.38 m
+  STUCK (9) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | items set by hand/boulder | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.09/-0.17/-0.38 m
+    stuck on the way to (-14, -169): round by (8, -130) (back out by the wake spot)
+  still 10_open_flat: said 'made clothes from the scraps: worn (+6 warmer)'; asks open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''
+  ok   8: on the open flat 1 m off, clothes on, it feels 2.3 C (wants 0 or better; red below -0.5): warmth 60, health 100, feels 2.3 C (air -6.0, clothes +6, wet +0.0), warmth rate +0.23/s; wind open 1.2 m/s, on him 1.2 m/s (shelter 0.00); height 17.6 m (+0.3 on the crash); at (8, -131) on land, wet 0.00; 15:32
+  the whole run: 351 s of play; clothes made at 252 s (4.2 min), 14:33
+  batch stand-in use: 0 frames of the axe, 0 frames of the rifle trigger by the left mouse
+RESULT cw32 clothes seed 1 run 5: CLOTHES ON (clothes made at 252 s (4.2 min), 14:33); 0 FAILED; stuck 9 times; walked 282 m
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode False, screen 2560x1256 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  input: batch False, update mode ProcessEventsInDynamicUpdate, pumped False (0 pump frames), focused True, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 4 devices)
+  he wakes 1.3 m from the wake spot at (8, -130); the Level Designer's first point (8, -130) is 1 m from it; sleeper 1 at (28, 230), 361 m
+  at the start: warmth 100, health 100, feels 27.6 C (air -6.3, clothes +0, wet +0.0), warmth rate +2.87/s; wind open -1.0 m/s, on him 0.0 m/s (shelter 0.00); height 17.6 m (+0.4 on the crash); at (7, -130) on land, wet 0.00; 12:01; the pack holds 3 things; scraps 0; the bench rule 4 pieces of thin dead wood; the clothes +6 C for 3 scraps
+  ok   0: the clothes rule is in the crash world (FrozenDead True, the bench makes clothes True)
+  still 0_wake: said '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+  ok   1: hold F on the crewman in the seat row gives the coat (+3 C) at 6 s
+  FORCED: 1 lying trees taken away by the gate (-cwFell): the standing tree is the only wood
+  still 1_coat_on: said 'found: a coat, put on (+3 warmer)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  ok   the teaching is in the world
+  ok   2: F takes the axe (bar place 2) at 10 s
+  cloth is held by 4 places in the wreck: 'hold: crewman 2' 17 m from the wake spot; 'nose: pilot' 43 m from the wake spot; 'under the wing: crewman' 32 m from the wake spot; 'by the engine: crewman' 34 m from the wake spot
+  still 2_cloth_on_the_dead_1: said 'took the bundle back (1)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb 'F search'
+  cloth: 'hold: crewman 2', 17 m from the wake spot; the search took 5 s; found: 'matches x2, cloth'
+  still 3_found_1: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 19 m off; verb ''
+  ok   3: the cloth on him is gone once taken (4 -> 3 marked)
+  ok   3: the line says what the cloth is for: 'found: matches x2, cloth (warm clothes: 1 / 3)'
+    scraps 0 -> 1; the pack holds 7 things; 'found: matches x2, cloth (warm clothes: 1 / 3)'
+  still 2_cloth_on_the_dead_2: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'under the wing: crewman', 32 m from the wake spot; the search took 5 s; found: 'cloth, injector'
+  still 3_found_2: said 'found: cloth, injector (warm clothes: 2 / 3)'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 33 m off; verb ''
+  ok   3: the cloth on him is gone once taken (3 -> 2 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth, injector (warm clothes: 2 / 3)'
+    scraps 1 -> 2; the pack holds 9 things; 'found: cloth, injector (warm clothes: 2 / 3)'
+  still 2_cloth_on_the_dead_3: said 'the fire is down to embers: feed it'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'by the engine: crewman', 34 m from the wake spot; the search took 5 s; found: 'cloth'
+  still 3_found_3: said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 107 m off; verb ''
+  ok   3: the cloth on him is gone once taken (2 -> 1 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth (enough for warm clothes: a bench makes them)'
+    scraps 2 -> 3; the pack holds 10 things; 'found: cloth (enough for warm clothes: a bench makes them)'
+  ok   3: hold F on the dead gives 3 cloth scraps (needs 3) from 3 searches in 83 s (at 94 s)
+  ok   3b: with 3 cloth the bench's ghost stands by itself: 3.0 m from the wake spot, 2.5 m from the camp fire; said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'
+    a machine 8.6 m off in 'searching for cloth': the rifle out (hands 0), a fight
+    a machine 8.7 m off in 'searching for cloth': the rifle out (hands 0), a fight
+  still 4_bench_ghost: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 102 m off; verb ''
+  ok   3b: he can walk to it (46.6 m from the hull fire; )
+  still 5_tree_seen_from_the_bench: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 102 m off; verb ''
+  the marked tree stands 102 m from the bench
+  ok   4: the cloth is on the standing tree
+  ok   4: a dead tree wears the cloth
+  ok   4: a tree he can fell stands within 120 m (102 m off, 14 cm thick, 3.6 m tall, 4 strikes)
+  6 pieces of cloth lie on the way; warmth 100 at 122 s
+  still 5b_on_the_way: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 74 m off; verb ''
+  still 6_tree_40m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 41 m off; verb ''
+  still 6_tree_5m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 6 m off; verb ''
+  ok   4: the axe and the left mouse fell it: 4 strikes in 66 s, 0 fights; 6 pieces, 1 fit the bench (1 thin tree) (at 187 s)
+  trees by distance from the bench: 104 m 13 cm 3.9 m, 113 m 14 cm 3.7 m, 115 m 14 cm 4.2 m, 117 m 16 cm 3.5 m, 127 m 16 cm 4.1 m
+  still 6a_the_felled_tree: said 'F at its end: drag the whole tree to the bench'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 14 m off; verb ''
+  ok   5a: F takes the 3.6 m x 10 cm 14.9 kg stem by its end; the line was 'F at its end: drag the whole tree to the bench' 
+  still 6b_dragging: said 'took the thin tree by one end: drag it, walk into the fire to push it in, F let go'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 50 m off; verb ''
+    half way: 36 s, warmth 72, speed share 0.87, still dragged True
+  still 6c_at_the_bench: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 101 m off; verb ''
+  FAIL 5a: the whole tree is at the bench in one trip: 98 m in 85 s, warmth 83 -> 57; no other tree is marked meanwhile (False); 'the bench: thin dead wood 0 / 4' 
+  ok   5a: Q lets the tree go with the crosshair on the bench
+    cut 1: the thin tree 3.6 m x 10 cm, the axe's guide on it True, 2 strikes: cut; 1 pieces now fit the bench (1.0 m x 13 cm); 'a length off'
+    cut 2: the thin tree 2.6 m x 9 cm, the axe's guide on it True, 2 strikes: cut; 2 pieces now fit the bench (1.0 m x 13 cm, 1.0 m x 11 cm); 'a length off'
+    cut 3: the split log 1.6 m x 8 cm, the axe's guide on it True, 2 strikes: cut; 4 pieces now fit the bench (1.0 m x 13 cm, 1.0 m x 11 cm, 0.9 m x 9 cm, 0.7 m x 7 cm); 'a length off'
+  ok   5: the axe cuts the trunk to the ghost's length: 3 cuts in 17 s; 4 pieces fit the bench, 4 needed; 1 trees felled (at 291 s)
+  trip 1: 2 pieces with him (1 in the arms, 11 things in the pack); warmth 45, 310 s; wood 1.0 m x 13 cm 6.5 kg, 1.0 m x 11 cm 4.5 kg, 0.9 m x 9 cm 2.6 kg, 0.7 m x 7 cm 1.3 kg; [split log 1.0 m 4.5 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_1_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 5 m off; verb ''
+    the bench 1 / 4; 'the bench: 1 / 4'
+    the bench 2 / 4; 'the bench: 2 / 4'
+  still 7_bench_half: said 'the bench: 2 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 2 m off; verb ''
+  trip 2: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 38, 333 s; wood 1.0 m x 13 cm 6.5 kg, 1.0 m x 11 cm 4.5 kg, 0.9 m x 9 cm 2.6 kg, 0.7 m x 7 cm 1.3 kg; [split log 0.9 m 2.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_2_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 6 m off; verb ''
+    the bench 3 / 4; 'the bench: 3 / 4'
+  trip 3: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 35, 342 s; wood 1.0 m x 13 cm 6.5 kg, 1.0 m x 11 cm 4.5 kg, 0.9 m x 9 cm 2.6 kg, 0.7 m x 7 cm 1.3 kg; 
+  still 6b_way_back_3_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 3/4; next 6 m off; verb ''
+    the bench 4 / 4; 'the bench is built: F on it makes the warm clothes'
+  the carrying: 3 trips, 56 s
+  warmth 33, health 100 at the bench
+  ok   6: the bench is built from 4 pieces carried to it by F in 226 s (at 348 s)
+  still 8_bench_built: said 'F: make the warm clothes'; asks open True done False [coat 1/1, scrap 3/3] bench True/True deadwood 4/4; next 2 m off; verb 'F make the warm clothes'
+  ok   7: F on the built bench makes the clothes and he wears them (on True; worn +3 -> +6 C; scraps left 0; 'made clothes from the scraps: worn (+6 warmer)') at 355 s of play, 15:34
+  still 9_clothes_on: said 'made clothes from the scraps: worn (+6 warmer)'; asks open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''
+  clothes made at 355 s (5.9 min), 15:34
+  BEFORE, the coat on, at the bench: warmth 31, health 100, feels -3.0 C (air -6.0, clothes +3, wet +0.0), warmth rate -0.31/s; wind open 1.2 m/s, on him 1.1 m/s (shelter 0.09); height 17.0 m (-0.3 on the crash); at (12, -127) on land, wet 0.00; 15:33
+  AFTER, the clothes on, at the bench: warmth 31, health 100, feels 0.0 C (air -6.0, clothes +6, wet +0.0), warmth rate +0.00/s; wind open 1.2 m/s, on him 1.1 m/s (shelter 0.09); height 17.0 m (-0.3 on the crash); at (12, -127) on land, wet 0.00; 15:35
+  ok   8: the teaching stops once they are made (open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''; 0 marked, the tree clear)
+  STUCK (1) in 'making the clothes' at (-0.1, -142.8), 29.3 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Chunk 8,7/Chunk 8,7 ground | Hold (hosted)/body keep-out | items set by hand/boulder]; rise ahead at 0.5/1/2 m 0.13/0.09/-0.10 m
+  STUCK (2) in 'making the clothes' at (-0.1, -142.9), 29.3 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Chunk 8,7/Chunk 8,7 ground | Hold (hosted)/body keep-out | items set by hand/boulder]; rise ahead at 0.5/1/2 m -0.27/-0.33/-0.51 m
+  STUCK (3) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out | items set by hand/boulder]; rise ahead at 0.5/1/2 m -0.03/-0.13/-0.34 m
+  STUCK (4) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out | items set by hand/boulder]; rise ahead at 0.5/1/2 m -0.08/-0.16/-0.37 m
+  STUCK (5) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out | items set by hand/boulder]; rise ahead at 0.5/1/2 m -0.08/-0.16/-0.37 m
+  STUCK (6) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out | items set by hand/boulder]; rise ahead at 0.5/1/2 m -0.09/-0.17/-0.38 m
+  STUCK (7) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out | items set by hand/boulder]; rise ahead at 0.5/1/2 m -0.09/-0.17/-0.38 m
+  STUCK (8) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out | items set by hand/boulder]; rise ahead at 0.5/1/2 m -0.09/-0.17/-0.38 m
+  STUCK (9) in 'making the clothes' at (-0.9, -148.9), 23.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out | items set by hand/boulder]; rise ahead at 0.5/1/2 m -0.09/-0.17/-0.38 m
+    stuck on the way to (-14, -169): round by (8, -130) (back out by the wake spot)
+  still 10_open_flat: said 'the fire is dead'; asks open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''
+  ok   8: on the open flat 1 m off, clothes on, it feels 0.0 C (wants 0 or better; red below -0.5): warmth 30, health 100, feels 0.0 C (air -6.0, clothes +6, wet +0.0), warmth rate +0.00/s; wind open 1.2 m/s, on him 1.2 m/s (shelter 0.00); height 17.6 m (+0.3 on the crash); at (8, -131) on land, wet 0.00; 16:33
+  the whole run: 453 s of play; clothes made at 355 s (5.9 min), 15:34
+  batch stand-in use: 0 frames of the axe, 0 frames of the rifle trigger by the left mouse
+RESULT cw32 clothes seed 1 run 6: CLOTHES ON (clothes made at 355 s (5.9 min), 15:34); 1 FAILED; stuck 9 times; walked 465 m
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode False, screen 1920x1080 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  input: batch False, update mode ProcessEventsInDynamicUpdate, pumped False (0 pump frames), focused True, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 4 devices)
+  he wakes 1.3 m from the wake spot at (8, -130); the Level Designer's first point (8, -130) is 1 m from it; sleeper 1 at (28, 230), 361 m
+  at the start: warmth 100, health 100, feels 27.6 C (air -6.4, clothes +0, wet +0.0), warmth rate +2.87/s; wind open -1.0 m/s, on him 0.0 m/s (shelter 0.00); height 17.6 m (+0.4 on the crash); at (7, -130) on land, wet 0.00; 12:01; the pack holds 3 things; scraps 0; the bench rule 4 pieces of thin dead wood; the clothes +6 C for 3 scraps
+  ok   0: the clothes rule is in the crash world (FrozenDead True, the bench makes clothes True)
+  still 0_wake: said '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+  ok   1: hold F on the crewman in the seat row gives the coat (+3 C) at 6 s
+  still 1_coat_on: said 'found: a coat, put on (+3 warmer)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  ok   the teaching is in the world
+  ok   2: F takes the axe (bar place 2) at 10 s
+  cloth is held by 4 places in the wreck: 'hold: crewman 2' 17 m from the wake spot; 'nose: pilot' 43 m from the wake spot; 'under the wing: crewman' 32 m from the wake spot; 'by the engine: crewman' 34 m from the wake spot
+  still 2_cloth_on_the_dead_1: said 'took the bundle back (1)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb 'F search'
+  cloth: 'hold: crewman 2', 17 m from the wake spot; the search took 5 s; found: 'matches x2, cloth'
+  still 3_found_1: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 19 m off; verb ''
+  ok   3: the cloth on him is gone once taken (4 -> 3 marked)
+  ok   3: the line says what the cloth is for: 'found: matches x2, cloth (warm clothes: 1 / 3)'
+    scraps 0 -> 1; the pack holds 7 things; 'found: matches x2, cloth (warm clothes: 1 / 3)'
+  still 2_cloth_on_the_dead_2: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'under the wing: crewman', 32 m from the wake spot; the search took 5 s; found: 'cloth, injector'
+  still 3_found_2: said 'found: cloth, injector (warm clothes: 2 / 3)'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 33 m off; verb ''
+  ok   3: the cloth on him is gone once taken (3 -> 2 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth, injector (warm clothes: 2 / 3)'
+    scraps 1 -> 2; the pack holds 9 things; 'found: cloth, injector (warm clothes: 2 / 3)'
+  still 2_cloth_on_the_dead_3: said 'the fire is down to embers: feed it'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'by the engine: crewman', 34 m from the wake spot; the search took 5 s; found: 'cloth'
+  still 3_found_3: said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 30 m off; verb ''
+  ok   3: the cloth on him is gone once taken (2 -> 1 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth (enough for warm clothes: a bench makes them)'
+    scraps 2 -> 3; the pack holds 10 things; 'found: cloth (enough for warm clothes: a bench makes them)'
+  ok   3: hold F on the dead gives 3 cloth scraps (needs 3) from 3 searches in 83 s (at 94 s)
+  ok   3b: with 3 cloth the bench's ghost stands by itself: 3.0 m from the wake spot, 2.5 m from the camp fire; said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'
+    a machine 8.7 m off in 'searching for cloth': the rifle out (hands 0), a fight
+  still 4_bench_ghost: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 5 m off; verb ''
+  ok   3b: he can walk to it (46.6 m from the hull fire; )
+  ok   4: the cloth is on the lying tree, 4.0 m x 11 cm, 5.1 m from the bench
+  still 5_lying_tree_from_the_bench: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 5 m off; verb ''
+  still 6_lying_tree: said 'this dead tree fits the bench: cut it to length with the axe'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 2 m off; verb ''
+  ok   4: beside it the line says what to do: 'this dead tree fits the bench: cut it to length with the axe'
+    cut 1: the thin tree 4.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 1 pieces now fit the bench (1.0 m x 11 cm); 'a length off'
+    cut 2: the thin tree 3.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 2 pieces now fit the bench (1.0 m x 11 cm, 1.0 m x 11 cm); 'a length off'
+    cut 3: the thin tree 2.0 m x 11 cm, the axe's guide on it True, 2 strikes: cut; 4 pieces now fit the bench (1.0 m x 11 cm, 1.0 m x 11 cm, 1.0 m x 11 cm, 1.0 m x 11 cm); 'a length off'
+  ok   5: the axe cuts the trunk to the ghost's length: 3 cuts in 17 s; 4 pieces fit the bench, 4 needed; 0 trees felled (at 144 s)
+  trip 1: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 88, 162 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] [180: the crosshair is on split log 1.0 m] ] 
+  still 6b_way_back_1_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 5 m off; verb ''
+    the bench 1 / 4; 'the bench: 1 / 4'
+  trip 2: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 82, 181 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_2_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 1/4; next 6 m off; verb ''
+    the bench 2 / 4; 'the bench: 2 / 4'
+  still 7_bench_half: said 'the bench: 2 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 2 m off; verb ''
+  trip 3: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 76, 198 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; [split log 1.0 m 4.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_3_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 6 m off; verb ''
+    the bench 3 / 4; 'the bench: 3 / 4'
+  trip 4: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 74, 207 s; wood 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg, 1.0 m x 11 cm 4.6 kg; 
+  still 6b_way_back_4_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 3/4; next 3 m off; verb ''
+    the bench 4 / 4; 'the bench is built: F on it makes the warm clothes'
+  the carrying: 4 trips, 67 s
+  warmth 73, health 100 at the bench
+  ok   6: the bench is built from 4 pieces carried to it by F in 89 s (at 210 s)
+  still 8_bench_built: said 'F: make the warm clothes'; asks open True done False [coat 1/1, scrap 3/3] bench True/True deadwood 4/4; next 2 m off; verb 'F make the warm clothes'
+  ok   7: F on the built bench makes the clothes and he wears them (on True; worn +3 -> +6 C; scraps left 0; 'made clothes from the scraps: worn (+6 warmer)') at 217 s of play, 14:11
+  still 9_clothes_on: said 'made clothes from the scraps: worn (+6 warmer)'; asks open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''
+  clothes made at 217 s (3.6 min), 14:11
+  BEFORE, the coat on, at the bench: warmth 71, health 100, feels -3.0 C (air -6.0, clothes +3, wet +0.0), warmth rate -0.31/s; wind open 1.2 m/s, on him 1.1 m/s (shelter 0.10); height 17.0 m (-0.3 on the crash); at (12, -128) on land, wet 0.00; 14:10
+  AFTER, the clothes on, at the bench: warmth 71, health 100, feels 0.0 C (air -6.0, clothes +6, wet +0.0), warmth rate +0.00/s; wind open 1.2 m/s, on him 1.1 m/s (shelter 0.10); height 17.0 m (-0.3 on the crash); at (12, -128) on land, wet 0.00; 14:12
+  ok   8: the teaching stops once they are made (open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''; 0 marked, the tree clear)
+  still 10_open_flat: said 'made clothes from the scraps: worn (+6 warmer)'; asks open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''
+  ok   8: on the open flat 43 m from the wake spot and its fire, clothes on, it feels 0.0 C (wants 0 or better; red below -0.5): warmth 71, health 100, feels 0.0 C (air -6.0, clothes +6, wet +0.0), warmth rate +0.00/s; wind open 1.2 m/s, on him 1.2 m/s (shelter 0.00); height 13.1 m (-4.1 on the crash); at (51, -129) on ice 30 cm, wet 0.00; 14:30
+  FORCED: the clock set to 23:00 by the gate. The same spot at night, clothes on: warmth 64, health 100, feels -12.7 C (air -18.7, clothes +6, wet +0.0), warmth rate -1.32/s; wind open 0.5 m/s, on him 0.5 m/s (shelter 0.00); height 13.1 m (-4.1 on the crash); at (51, -129) on ice 30 cm, wet 0.00; 23:09
+  still 11_same_spot_at_night: said 'made clothes from the scraps: worn (+6 warmer)'; asks open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''
+  ok   8: the night stays hard with the clothes on: -12.7 C (it was 0.0 C by day)
+  the whole run: 256 s of play; clothes made at 217 s (3.6 min), 14:11
+  batch stand-in use: 0 frames of the axe, 0 frames of the rifle trigger by the left mouse
+RESULT cw32 clothes seed 1 run 7: CLOTHES ON (clothes made at 217 s (3.6 min), 14:11); 0 FAILED; stuck 0 times; walked 241 m
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode False, screen 1920x1080 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  input: batch False, update mode ProcessEventsInDynamicUpdate, pumped False (0 pump frames), focused True, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 4 devices)
+  he wakes 1.3 m from the wake spot at (8, -130); the Level Designer's first point (8, -130) is 1 m from it; sleeper 1 at (28, 230), 361 m
+  at the start: warmth 100, health 100, feels 27.6 C (air -6.4, clothes +0, wet +0.0), warmth rate +2.87/s; wind open -1.0 m/s, on him 0.0 m/s (shelter 0.00); height 17.6 m (+0.4 on the crash); at (7, -130) on land, wet 0.00; 12:01; the pack holds 3 things; scraps 0; the bench rule 4 pieces of thin dead wood; the clothes +6 C for 3 scraps
+  ok   0: the clothes rule is in the crash world (FrozenDead True, the bench makes clothes True)
+  still 0_wake: said '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'; asks open False done False [coat 0/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+  ok   1: hold F on the crewman in the seat row gives the coat (+3 C) at 6 s
+  FORCED: 1 lying trees taken away by the gate (-cwFell): the standing tree is the only wood
+  still 1_coat_on: said 'found: a coat, put on (+3 warmer)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb ''
+  ok   the teaching is in the world
+  ok   2: F takes the axe (bar place 2) at 10 s
+  cloth is held by 4 places in the wreck: 'hold: crewman 2' 17 m from the wake spot; 'nose: pilot' 43 m from the wake spot; 'under the wing: crewman' 32 m from the wake spot; 'by the engine: crewman' 34 m from the wake spot
+  still 2_cloth_on_the_dead_1: said 'took the bundle back (1)'; asks open False done False [coat 1/1, scrap 0/3] bench False/False deadwood 0/4; next none; verb 'F search'
+  cloth: 'hold: crewman 2', 17 m from the wake spot; the search took 5 s; found: 'matches x2, cloth'
+  still 3_found_1: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 19 m off; verb ''
+  ok   3: the cloth on him is gone once taken (4 -> 3 marked)
+  ok   3: the line says what the cloth is for: 'found: matches x2, cloth (warm clothes: 1 / 3)'
+    scraps 0 -> 1; the pack holds 7 things; 'found: matches x2, cloth (warm clothes: 1 / 3)'
+  still 2_cloth_on_the_dead_2: said 'found: matches x2, cloth (warm clothes: 1 / 3)'; asks open True done False [coat 1/1, scrap 1/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'under the wing: crewman', 32 m from the wake spot; the search took 5 s; found: 'cloth, injector'
+  still 3_found_2: said 'found: cloth, injector (warm clothes: 2 / 3)'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 33 m off; verb ''
+  ok   3: the cloth on him is gone once taken (3 -> 2 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth, injector (warm clothes: 2 / 3)'
+    scraps 1 -> 2; the pack holds 9 things; 'found: cloth, injector (warm clothes: 2 / 3)'
+  still 2_cloth_on_the_dead_3: said 'the fire is down to embers: feed it'; asks open True done False [coat 1/1, scrap 2/3] bench False/False deadwood 0/4; next 5 m off; verb ''
+  cloth: 'by the engine: crewman', 34 m from the wake spot; the search took 5 s; found: 'cloth'
+  still 3_found_3: said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 107 m off; verb ''
+  ok   3: the cloth on him is gone once taken (2 -> 1 marked)
+  ok   3: the line says what the cloth is for: 'found: cloth (enough for warm clothes: a bench makes them)'
+    scraps 2 -> 3; the pack holds 10 things; 'found: cloth (enough for warm clothes: a bench makes them)'
+  ok   3: hold F on the dead gives 3 cloth scraps (needs 3) from 3 searches in 83 s (at 94 s)
+  ok   3b: with 3 cloth the bench's ghost stands by itself: 3.0 m from the wake spot, 2.5 m from the camp fire; said 'enough cloth for warm clothes: the bench by the fire needs 4 pieces of thin dead wood'
+    a machine 8.5 m off in 'searching for cloth': the rifle out (hands 0), a fight
+  still 4_bench_ghost: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 102 m off; verb ''
+  ok   3b: he can walk to it (46.6 m from the hull fire; )
+  still 5_tree_seen_from_the_bench: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 102 m off; verb ''
+  the marked tree stands 102 m from the bench
+  ok   4: the cloth is on the standing tree
+  ok   4: a dead tree wears the cloth
+  ok   4: a tree he can fell stands within 120 m (102 m off, 14 cm thick, 3.6 m tall, 4 strikes)
+  6 pieces of cloth lie on the way; warmth 100 at 129 s
+  still 5b_on_the_way: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 74 m off; verb ''
+  still 6_tree_40m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 41 m off; verb ''
+  still 6_tree_5m: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 6 m off; verb ''
+  ok   4: the axe and the left mouse fell it: 4 strikes in 66 s, 0 fights; 6 pieces, 1 fit the bench (1 thin tree) (at 195 s)
+  trees by distance from the bench: 104 m 13 cm 3.9 m, 113 m 14 cm 3.7 m, 115 m 14 cm 4.2 m, 117 m 16 cm 3.5 m, 127 m 16 cm 4.1 m
+  still 6a_the_felled_tree: said 'F at its end: drag the whole tree to the bench'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 101 m off; verb ''
+  ok   5a: F takes the 3.6 m x 10 cm 14.9 kg stem by its end; the line was 'F at its end: drag the whole tree to the bench' 
+  still 6b_dragging: said 'took the thin tree by one end: drag it, walk into the fire to push it in, F let go'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 55 m off; verb ''
+    half way: 36 s, warmth 71, speed share 0.87, still dragged True
+  still 6c_at_the_bench: said 'the bench: thin dead wood 0 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 3 m off; verb ''
+  ok   5a: the whole tree is at the bench in one trip: 98 m in 86 s, warmth 82 -> 55; no other tree is marked meanwhile (True); 'the bench: thin dead wood 0 / 4' 
+  ok   5a: Q lets the tree go with the crosshair on the bench
+    cut 1: the thin tree 3.6 m x 10 cm, the axe's guide on it True, 2 strikes: cut; 1 pieces now fit the bench (1.0 m x 13 cm); 'a length off'
+    cut 2: the thin tree 2.6 m x 9 cm, the axe's guide on it True, 2 strikes: cut; 2 pieces now fit the bench (1.0 m x 13 cm, 1.0 m x 11 cm); 'a length off'
+    cut 3: the split log 1.6 m x 8 cm, the axe's guide on it True, 2 strikes: cut; 4 pieces now fit the bench (1.0 m x 13 cm, 1.0 m x 11 cm, 0.9 m x 9 cm, 0.7 m x 7 cm); 'a length off'
+  ok   5: the axe cuts the trunk to the ghost's length: 3 cuts in 17 s; 4 pieces fit the bench, 4 needed; 1 trees felled (at 300 s)
+  trip 1: 2 pieces with him (1 in the arms, 11 things in the pack); warmth 39, 332 s; wood 1.0 m x 13 cm 6.5 kg, 1.0 m x 11 cm 4.5 kg, 0.9 m x 9 cm 2.6 kg, 0.7 m x 7 cm 1.3 kg; [split log 1.0 m 4.5 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] [180: the crosshair is on split log 1.0 m] ] 
+  still 6b_way_back_1_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 0/4; next 4 m off; verb ''
+    the bench 1 / 4; 'the bench: 1 / 4'
+    the bench 2 / 4; 'the bench: 2 / 4'
+  still 7_bench_half: said 'the bench: 2 / 4'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 2 m off; verb ''
+  trip 2: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 32, 355 s; wood 1.0 m x 13 cm 6.5 kg, 1.0 m x 11 cm 4.5 kg, 0.9 m x 9 cm 2.6 kg, 0.7 m x 7 cm 1.3 kg; [split log 0.9 m 2.6 kg not taken: [0: F took a split log; 'the hands hold the split log: Q sets it down'] ] 
+  still 6b_way_back_2_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 2/4; next 6 m off; verb ''
+    the bench 3 / 4; 'the bench: 3 / 4'
+  trip 3: 1 pieces with him (1 in the arms, 10 things in the pack); warmth 30, 364 s; wood 1.0 m x 13 cm 6.5 kg, 1.0 m x 11 cm 4.5 kg, 0.9 m x 9 cm 2.6 kg, 0.7 m x 7 cm 1.3 kg; 
+  still 6b_way_back_3_1: said 'took the split log'; asks open True done False [coat 1/1, scrap 3/3] bench True/False deadwood 3/4; next 5 m off; verb ''
+    the bench 4 / 4; 'the bench is built: F on it makes the warm clothes'
+  the carrying: 3 trips, 69 s
+  warmth 28, health 100 at the bench
+  ok   6: the bench is built from 4 pieces carried to it by F in 240 s (at 369 s)
+  still 8_bench_built: said 'F: make the warm clothes'; asks open True done False [coat 1/1, scrap 3/3] bench True/True deadwood 4/4; next 2 m off; verb 'F make the warm clothes'
+  ok   7: F on the built bench makes the clothes and he wears them (on True; worn +3 -> +6 C; scraps left 0; 'made clothes from the scraps: worn (+6 warmer)') at 376 s of play, 15:47
+  still 9_clothes_on: said 'made clothes from the scraps: worn (+6 warmer)'; asks open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''
+  clothes made at 376 s (6.3 min), 15:47
+  BEFORE, the coat on, at the bench: warmth 26, health 100, feels -3.0 C (air -6.0, clothes +3, wet +0.0), warmth rate -0.31/s; wind open 1.2 m/s, on him 1.1 m/s (shelter 0.09); height 17.0 m (-0.3 on the crash); at (12, -127) on land, wet 0.00; 15:46
+  AFTER, the clothes on, at the bench: warmth 26, health 100, feels 0.0 C (air -6.0, clothes +6, wet +0.0), warmth rate +0.00/s; wind open 1.2 m/s, on him 1.1 m/s (shelter 0.09); height 17.0 m (-0.3 on the crash); at (12, -127) on land, wet 0.00; 15:48
+  ok   8: the teaching stops once they are made (open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''; 0 marked, the tree clear)
+  still 10_open_flat: said 'made clothes from the scraps: worn (+6 warmer)'; asks open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''
+  ok   8: on the open flat 43 m from the wake spot and its fire, clothes on, it feels 0.0 C (wants 0 or better; red below -0.5): warmth 26, health 100, feels 0.0 C (air -6.0, clothes +6, wet +0.0), warmth rate +0.00/s; wind open 1.2 m/s, on him 1.2 m/s (shelter 0.00); height 13.1 m (-4.1 on the crash); at (51, -129) on ice 30 cm, wet 0.00; 16:05
+  FORCED: the clock set to 23:00 by the gate. The same spot at night, clothes on: warmth 20, health 100, feels -12.7 C (air -18.7, clothes +6, wet +0.0), warmth rate -1.32/s; wind open 0.5 m/s, on him 0.5 m/s (shelter 0.00); height 13.1 m (-4.1 on the crash); at (51, -129) on ice 30 cm, wet 0.00; 23:09
+  still 11_same_spot_at_night: said 'made clothes from the scraps: worn (+6 warmer)'; asks open False done True [coat 1/1, scrap 0/3] bench True/True deadwood 4/4; next none; verb ''
+  ok   8: the night stays hard with the clothes on: -12.7 C (it was 0.0 C by day)
+  the whole run: 415 s of play; clothes made at 376 s (6.3 min), 15:47
+  batch stand-in use: 0 frames of the axe, 0 frames of the rifle trigger by the left mouse
+RESULT cw32 clothes seed 1 run 8: CLOTHES ON (clothes made at 376 s (6.3 min), 15:47); 0 FAILED; stuck 0 times; walked 441 m
