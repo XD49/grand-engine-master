@@ -1,3 +1,29 @@
+# Check: SYS-SHEET-1 version 2, the balance sheet
+
+**PASS.** All seven notes are repaired. A coder can build the loader from this format when the Lead says so.
+
+Checked at `255ffe776`: both pages, the picture, the csv files and the scripts. I ran `test.py`: 30 checks pass, with the same output as theirs. Newest park note: add 171.
+
+**My own test:** I typed nine bad entries at once. All nine rows went red or said EMPTY, and "To game" said WRONG or MISSING for each. So the loader would refuse the file. They were:
+- 8 ammo cases, a negative damage, and a word in place of the patrol's health
+- wave 5 before wave 4
+- all five pairs, with the least above the most
+
+**Holds up:**
+- The patrol's time between bites has its own row and is marked as the one that counts. The code agrees (`CrashWatchPatrol.cs:269`).
+- The blue column says "Planned", and the patrol row says that its number is open.
+- 0 differ on the newest play build, `d4b4285d2`.
+- On RAID-LIGHT-1 (`b913298cf`) the check now names the changed sides. It also names the box's magazines, because that branch is older.
+- The rows for hunters and biters: the raid sets 12 and 3, and the patrol keeps the start values, as the page says.
+
+**One small thing:** the page says a patrol of 3 never reaches the limit of 5 biters. That is true today. But `patrol.machines` in the same sheet can be set up to 40, and above 5 the patrol's hidden limit counts. More patrols at night are decided too. One line in the note of that row would do.
+
+**For the Lead:** the row "at most 4 sides" needs new words when RAID-LIGHT-1 merges. Someone must tell Systems on that day.
+
+**Not proved:** the Google Sheet itself, which I did not open. Nobody has run the game with it.
+
+## Older check
+
 # Check: SYS-SHEET-1, the balance sheet, version 1
 
 **PASS WITH NOTES.** Today's numbers in it are right wherever I looked, and it follows the approved plan. Notes 1 to 3 must be settled before a coder builds the loader.
