@@ -1,23 +1,19 @@
-# The pick: made 2, suit 4, 1.5 m/s more above the cliff, and the nights. Run: python -B nights.py
-import math; from gust import *
+# The pick: made 2, suit 4, a flat 1.6 m/s more above the cliff edge, day and night. Run: python -B nights.py
+import math; from flat import *
 sys.path.insert(0,O+'/../sys-finds-1'); import wood as F
-MADE,SUIT,RAMP,G=2.,4.,1.,1.5; LO,HI=12.,25.
-def extra(h): return G*min(1,max(0,(h-LO)/(HI-LO)))          # only for htrip and the nights; every wreck stands above 25 m
-class H(Q.R):
-    def tick(z,h,c,dt,heat=0,cut=0):
-        b=z.wind; z.wind=b+extra(h)/min(2,1+.0033*h)*1.; 
-        try: super().tick(h,c,dt,heat,cut)
-        finally: z.wind=b
-def trip(s,slow,wind,got=True,to=None,G=G): return walkg(s,slow,wind,MADE,SUIT,RAMP,G,got=got,to=to)      # the extra wind starts at the cliff line
-def home(s,slow,wind):
-    q=W[s]; z=Q.R(slow,wind+G,keep(SUIT,RAMP)).go(q[BEST[s]][::-1],9); z.wind=wind; return z.go(q['climb'][::-1],9).go(q['low'][::-1],9)
-def htrip(s,slow,wind):                                     # the same by height alone: does not work, seed 2's low way climbs to 26 m
-    q=W[s]; z=H(slow,wind,keep(MADE,RAMP)).go(q['low'],6).go(q['climb'],6).stand(30,q['climb'][-1][0],6); z.ch=keep(SUIT,RAMP); return z.go(q[BEST[s]],9)
+MADE,SUIT,RAMP,G=2.,4.,1.,1.6; hp=lambda z: 0 if z.dead else round(z.hp)
+def extra(h): return G if h>25 else 0.                       # nights only: every wreck stands above 25 m, the crash is at 0
+def trip(s,slow,wind,got=True,to=None,G=G): return ftrip(s,slow,wind,G,MADE,SUIT,RAMP,got,to)
+def home(s,slow,wind,G=G):
+    q=W[s]; z=X(slow,wind,keep(SUIT,RAMP)); z.ex=G; z.go(q[BEST[s]][::-1],9); z.ex=0; return z.go(q['climb'][::-1],9).go(q['low'][::-1],9)
 def turn(s,sec):                                            # without the suit: this many seconds past the top, then back to the top. Health there
-    q=W[s]; z=Q.R(1,1.2,keep(MADE,RAMP)).go(q['low'],6).go(q['climb'],6); z.wind=1.2+G
+    q=W[s]; z=X(1,1.2,keep(MADE,RAMP)).go(q['low'],6).go(q['climb'],6); z.ex=G
     way=[];left=sec
     for h,t in q[BEST[s]]: way.append((h,min(t,left))); left-=t; 
     way=[p for p in way if p[1]>0]; return z.go(way,6).go(way[::-1],6)
+class H(X):                                                 # by height alone, 12 to 25 m: does not work
+    def tick(z,h,c,dt,heat=0,cut=0): z.ex=G*min(1,max(0,(h-12)/13)); super().tick(h,c,dt,heat,cut)
+def htrip(s,slow,wind): q=W[s]; z=H(slow,wind,keep(MADE,RAMP)).go(q['low'],6).go(q['climb'],6).stand(30,q['climb'][-1][0],6); z.ch=keep(SUIT,RAMP); return z.go(q[BEST[s]],9)
 def night(h,sf,sb,c,ch,fire=True,g=True,w=100.):               # as in SYS-FINDS-1, with the extra wind
     hp=100.;low=w;t=0.;x0=99
     while t<NIGHT:
@@ -31,6 +27,7 @@ def pieces(h,sf,g=True):
     s=0;t=F.real(20)
     while t<F.real(29.5): s+=1+.25*(nwind(t)*min(2,1+.0033*h)+(extra(h) if g else 0))*(1-.85*sf); t+=1/60
     return round(s/F.PIECE,1)
+def wx(): z=X(1,1.2,keep(SUIT,RAMP)); z.ex=G; return z
 if __name__=='__main__':
     P=print; P('lowest and highest place above the top',{s:(min(p[0] for p in W[s][BEST[s]]),max(p[0] for p in W[s][BEST[s]]),'the low way at most',max(p[0] for p in W[s]['low'])) for s in W})
     a={(s,x,v):trip(s,x,v) for s in W for x,v in CASES}; P('36 walks: lives',sum(z.dead is None for z in a.values()),'lowest health',round(min(hp(z) for z in a.values())),'lowest warmth',round(min(z.low for z in a.values())))
@@ -49,4 +46,4 @@ if __name__=='__main__':
         for n,ch,g in(('today',none,False),('new',keep(SUIT,RAMP),True)):
             P(f'  seed {s} {n:6} average {night(h,.92,.89,9,ch,g=g):26} worst {night(h,.75,.71,9,ch,g=g):26} no fire {night(h,.92,.89,9,ch,False,g):10} fire only {night(h,0,0,9,ch,g=g):10} wood {pieces(h,.92,g)} / {pieces(h,.75,g)}')
         P(f'         made +6 new, average {night(h,.92,.89,6,keep(MADE,RAMP))} worst {night(h,.75,.71,6,keep(MADE,RAMP))}')
-    P('the Watcher much later: degrees needed, camp to 300 m and back, suit rule, today / new',{s:(next((c for c in range(6,40) if (z:=Q.R(1,1.2,C.chill).go(W[s]['last'],c).go(W[s]['last'][::-1],c)).dead is None and z.lowh>=99),None),next((c for c in range(6,40) if (z:=H(1,1.2,keep(SUIT,RAMP)).go(W[s]['last'],c).go(W[s]['last'][::-1],c)).dead is None and z.lowh>=99),None)) for s in W})
+    P('the Watcher much later: degrees needed, camp to 300 m and back, suit rule, today / new',{s:(next((c for c in range(6,40) if (z:=Q.R(1,1.2,C.chill).go(W[s]['last'],c).go(W[s]['last'][::-1],c)).dead is None and z.lowh>=99),None),next((c for c in range(6,40) if (z:=wx().go(W[s]['last'],c).go(W[s]['last'][::-1],c)).dead is None and z.lowh>=99),None)) for s in W})

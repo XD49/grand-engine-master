@@ -6,12 +6,12 @@ def H1(t):
 def pic(p,box,x,y0,w,h):
     q=Image.open(A+p).convert("RGB").crop(box).resize((w*S,h*S),Image.LANCZOS); im.paste(q,(x*S,int(y0*S)))
 T(40,26,"What the finds hold",52,INK,True); y=P(40,96,"The first trip above the cliff. A proposal. Nothing is decided and nothing is built. Pictures: Art, Blender, not the game.",28,1000,DIM)+14
-WK=("With the wood at the wreck alone, a fire lit on arrival is too short on seeds 1 and 2.","The roof hole sits over the fire. Snow may put it out. Not tested.","The snow in the door is a model. In the game it must be snow he can dig.","Seed 2 has no small find before the wreck. He gets less there.","The gun in the wreck is my wish. Without it, the wreck gives nothing new.","All of this is counted, not played.")
+WK=("8 pieces do not feed one fire from his arrival. He needs two short fires.","The roof hole sits over the fire. A heap falling in is not tested.","The snow in the door is a model. In the game it must be snow he can dig.","Seed 2 has no small find before the wreck. He gets less there.","The crash world allows only the rifle today. The pistol must be allowed first.","All of this is counted, not played.")
 R(30,y,1050,y+72+len(WK)*42,TILE); T(56,y+12,"The weak points",32,RED,True); y+=62
 for t in WK: E(57,y+13,67,y+23,RED); T(82,y,t,26); y+=42
 y+=44; H1("What lies where")
 C=[("The pilot, at the top","art-pilot-1/look_seat.jpg",(170,90,690,430),[("Flight suit, +9","worn at once"),("Nothing else","so he looks at the suit")]),
-("The wreck","art-wreck-s1/close.jpg",(1050,570,1750,1028),[("4 wood inside, 4 outside","enough if he lights it at dark"),("2 matches, kindling","without them he dies"),("1 injector",""),("1 officer's ration","hot: +4 for 4 minutes"),("A worn light gun","beside a dead crewman"),("2 powder, 40 metal","he can carry about 17 metal")]),
+("The wreck","art-wreck-s1/close.jpg",(1050,570,1750,1028),[("4 wood inside, 4 outside","2 on arrival, 6 at dark"),("2 matches, kindling","without them he dies"),("1 injector",""),("1 officer's ration","hot: +4 for 4 minutes"),("A worn pistol","beside a dead crewman"),("2 powder, 40 metal","he can carry about 17 metal")]),
 ("Crate under a chute","art-sign-1/sheet.jpg",(180,500,640,801),[("1 rifle magazine",""),("1 tin of food","")]),
 ("Dead soldier's camp","art-sign-1/sheet.jpg",(1010,900,1540,1247),[("1 rifle magazine","in the open case"),("2 matches, no wood","he froze with matches left"),("1 cloth","his coat stays on him")]),
 ("Torn wing","art-sign-1/sheet.jpg",(230,40,690,341),[("1 powder","in the bag")])]
@@ -36,11 +36,11 @@ def row(t,parts,note=""):
     for n,c in parts:
         for _ in range(n): R(x,y,x+38,y+36,c,4); x+=45
     T(x+8,y+3,note,24,DIM); y+=54
-row("Lit at dark, 20:00",[(6,GREEN)],"6"); row("Lit on arrival, seed 1",[(12,RED)],"12"); row("Seed 2",[(10,RED)],"10"); row("Seed 3",[(8,RED)],"8"); y+=10
+row("Two fires",[(2,GREEN),(6,GREEN)],"2 + 6"); row("Lit at dark, 20:00",[(6,GREEN)],"6"); row("From arrival, seed 1",[(12,RED)],"12"); row("Seed 2",[(10,RED)],"10"); row("Seed 3",[(8,RED)],"8"); row("Seed 3, nearer wreck",[(13,RED)],"13"); y+=10
 row("What there is",[(4,WARM),(4,COLD),(4,GREY)],"12"); x=400
 for t,c in(("In the wreck",WARM),("Outside",COLD),("From home",GREY)): R(x,y+2,x+26,y+28,c,4); T(x+36,y-2,t,25,INK); x+=66+d.textlength(t,font=f(25))/S
 y+=54; y=P(40,y,"Numbers are for the worst wind direction. The four from home weigh 20 of 500. They are his room for error, not a must.",26,1000,DIM)+20
 H1("Questions for the director")
-for i,t in enumerate(("Enough wood lies at the wreck, if he waits for the dark to light it? My pick: yes. He cannot know on the first trip that he will sleep there.","A worn light gun in the wreck? My pick: yes. Otherwise the wreck gives only more of what he has.")):
+for i,t in enumerate(("Enough wood lies at the wreck, if he makes two short fires? My pick: yes. He cannot know on the first trip that he will sleep there.","A worn pistol in the wreck? My pick: yes. Otherwise the wreck gives only more of what he has.")):
     T(40,y,f"{i+1}.",28,WARM,True); y=P(84,y,t,28,940)+10
 im=im.crop((0,0,im.width,int(y+30)*S)).resize((1080,int(y+30)),Image.LANCZOS); im.save("SYS-FINDS-1_sheet.png"); print(im.size)
