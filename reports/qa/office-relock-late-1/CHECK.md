@@ -1,3 +1,19 @@
+# Check: OFFICE-RELOCK-LATE-1, the two notes mended
+
+**PASS, closed.** Take `3874548f5`, not the first version.
+
+Checked at `3874548f5` on `office/relock-late-1`: the change, the page and all seven logs. I ran no Unity. Newest park note: add 220.
+
+**Holds up:**
+- The +10 check now compares with the fallen value in all three places. With a false +10 it misses by 10 points at 1.54 s and at 3.95 s; the margin is 1.
+- Back after the wait is now a new try, at most three. It counts from the same frame as the game's own wait, so the edge is safe.
+- The logs are in the repo and match the page. Seeds 1 and 2 pass. Both false cases fail twice on seed 1.
+- Test code only. It merges without a clash with `survival/sleeper-1` at `1f88dd04e`.
+
+**Not proved:** the "too late" try has never happened in a run; the page says so. The run from the 20:00 start is the first version on another branch (`28ab0d672`), and its log is not in the repo.
+
+## Older check
+
 # Check: OFFICE-RELOCK-LATE-1, the late come-back case in cw24
 
 **PASS WITH NOTES. It can go to Coder 3.** It tests the game's own rule: back in the light within the wait on the lost spot is the same lock.

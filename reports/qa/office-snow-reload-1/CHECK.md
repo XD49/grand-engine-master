@@ -1,3 +1,20 @@
+# Check: OFFICE-SNOW-RELOAD-1, page corrections and the pond stills
+
+**PASS WITH ONE NOTE.** My wall count was wrong. The page's count is right.
+
+Checked at `810fd23f7` on `office/snow-reload-1`: the page changes, the new traces and the still pair. I ran no Unity. Newest park note: add 220.
+
+1. **The pond still does not say on itself that he was placed.** It reads only "before" and "after". The page says it, and the Lead's note says "placed, test camera". The rule is that anything forced is written on the still.
+
+**My mistake:** I gave the climbed wall as 29 to 51 degrees with about 20 readings under 40. Counted again from the "on the wall" notes: 29 to 50 in `hill2`, 29 to 49 in `hill3`, 16 of 70 under 40 in each. The page stands.
+
+**Holds up:**
+- The seed 3 speeds are corrected.
+- The pond pair shows the change clearly: grey bare ground before, snow after. The same place, camera and hour in both traces. Bare points round the patch: 2,690 of 2,822 before, 0 after.
+- The speed number: the trace shows no camera bob and no old body in the crash world. The breath is from the code only, and the page says so.
+
+## Older check
+
 # Check: OFFICE-SNOW-RELOAD-1, seeds 2 and 3 and the corrected page
 
 **PASS WITH NOTES.** My page corrections are in, and seed 3 shows the same fault and the same cure as seed 1.
