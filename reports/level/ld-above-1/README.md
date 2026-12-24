@@ -1,5 +1,7 @@
 # LD-ABOVE-1: the way above the cliff, from the first way up to the Watcher
 
+> **VOID as a rule, 24 December 2026.** The director rejected the closed cliff line and the planned ways ("too hand made"). Cold is the gate, cliffs come where the land makes them, and loot goes on cliffs. Kept for its numbers only. Do not build from this page.
+
 **Replaced by [LD-ABOVE-2](../ld-above-2/README.md), 24 Dec 2026:** new crash places, 15 worlds, a nearer wreck. The places and times below are old.
 
 Level Designer, 24 Dec 2026, **version 2**. A proposal, for the director through the Lead. **Calculated on the generator's land and with the game's own cold. Not walked in the game. Nothing is built.**

@@ -1,5 +1,7 @@
 # LD-CLIFF-3: the cliff line on the round 8 km land, six seeds
 
+> **VOID as a rule, 24 December 2026.** The director rejected the closed cliff line and the planned ways ("too hand made"). Cold is the gate, cliffs come where the land makes them, and loot goes on cliffs. Kept for its numbers only. Do not build from this page.
+
 Level Designer, 24 Dec 2026. For the Lead and the Checker. **Planning only. Nothing is built.** The land is the real generator's. The line, the gates and the ways up are my rule, run by a script.
 
 **The answer: the rule works on all six seeds.** Three gates come 7-11 minutes from the crash, and the first way up by hand is 251-313 m away. Both versions of LD-CLIFF-1 question 1 are ready. **My pick stays the closed line.**

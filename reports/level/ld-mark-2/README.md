@@ -1,5 +1,7 @@
 # LD-MARK-2: choose the crash by the mast
 
+> **VOID as a rule, 24 December 2026.** The director rejected the closed cliff line and the planned ways ("too hand made"). Cold is the gate, cliffs come where the land makes them, and loot goes on cliffs. Kept for its numbers only. Do not build from this page.
+
 Level Designer, 24 Dec 2026. For the Lead and the Checker. **Calculated only. Nothing is built, and nothing was looked at in the game.**
 
 > **This page is history. Do not build from it.** LD-MARK-4 replaces its rule and its places. The Watcher is no longer a goal of any trip, so every limit here that counts minutes to the Watcher is dropped.

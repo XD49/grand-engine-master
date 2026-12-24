@@ -1,5 +1,7 @@
 # LD-CLIFF-TEST-3: the 16 m mast on the test stretch, and the banks at the wall ends
 
+> **VOID as a rule, 24 December 2026.** The director rejected the closed cliff line and the planned ways ("too hand made"). Cold is the gate, cliffs come where the land makes them, and loot goes on cliffs. Kept for its numbers only. Do not build from this page.
+
 Level Designer, 24 Dec 2026. For the Lead and the Checker. **Planning only. Nothing is built.** It adds to LD-CLIFF-TEST-2. The ground file and the piece list there stay as they are.
 
 ## Faults first

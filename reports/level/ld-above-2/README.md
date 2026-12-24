@@ -1,5 +1,7 @@
 # LD-ABOVE-2, version 2: from the mast to the small wreck, on the 32 worlds of LD-MARK-4
 
+> **VOID as a rule, 24 December 2026.** The director rejected the closed cliff line and the planned ways ("too hand made"). Cold is the gate, cliffs come where the land makes them, and loot goes on cliffs. Kept for its numbers only. Do not build from this page.
+
 Level Designer, 24 Dec 2026. A proposal. **Calculated on the real generator's land with Systems' cold sums. Not walked in the game. Nothing is built.** Version 1 is replaced: its worlds were old, and it aimed the trip at the Watcher.
 
 **My answer:**

@@ -1,5 +1,7 @@
 # LD-MARK-4: the mast on the slope, counted again
 
+> **VOID as a rule, 24 December 2026.** The director rejected the closed cliff line and the planned ways ("too hand made"). Cold is the gate, cliffs come where the land makes them, and loot goes on cliffs. Kept for its numbers only. Do not build from this page.
+
 Level Designer, 24 Dec 2026. A proposal. **Calculated on the real generator's land, seeds 1 to 40. Not the game. Nothing is built.**
 
 **The answers:**

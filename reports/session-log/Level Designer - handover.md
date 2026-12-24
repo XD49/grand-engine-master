@@ -186,7 +186,8 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The Watcher is never the goal of a trip (director, 24 Dec). Trips aim at the next thing higher up; its gaze is a danger on the way.
 - LD-UP-1 and LD-WATCH-WAY-1 are cancelled: the first sleeper must be proven fun first.
 
-## 2026-12-24 LD-SLEEPER-1
-- 31 of 32 worlds have a place at 340-460 m; seed 32 has one at 310 m. List for the coder: reports/level/ld-sleeper-1/sleepers.json.
-- Seeds 2 and 3 have other crash places in today's game than in LD-ABOVE-2, so they have two answers.
-- Next: LD-MARK-4 page (the Checker's five notes, one picture of the drift), then the cliff-test leftovers, then ask the Lead.
+## 2026-12-24 LD-SLEEPER-1, and the cliff decision
+- READ FIRST: memory cliffs-free-loot-on-cliffs. The director rejected the closed cliff line, gates, planned hand ways and seed lists. Cold is the gate. Simple rules. Loot goes on cliffs. LD-MARK, LD-ABOVE and LD-CLIFF-TEST pages carry a VOID line.
+- The snow drift at a marked way is stopped, so the LD-MARK-4 correction was not made.
+- LD-SLEEPER-1 version 2 is on plain seeds: all 40 have a place, seed 37 a poor one. List: reports/level/ld-sleeper-1/sleepers.json.
+- Next: LD-CLIFF-FREE-1 (cliffs where the land is steep, loot on cliffs, cold as gate, three seeds). Art's ART-CLIFF-FREE-1 waits for it. Then ask the Lead.

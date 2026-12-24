@@ -1,5 +1,7 @@
 # LD-CLIFF-TEST-2: the test stretch with 15 degree turns and the bigger notch, seed 1
 
+> **VOID as a rule, 24 December 2026.** The director rejected the closed cliff line and the planned ways ("too hand made"). Cold is the gate, cliffs come where the land makes them, and loot goes on cliffs. Kept for its numbers only. Do not build from this page.
+
 Level Designer, 24 Dec 2026. For the Lead, the Checker, and the coder who builds it. **Planning only. Nothing is built.** Building it waits for the director's yes on the cliff lines card.
 
 **The mast's place on this stretch is in [LD-CLIFF-TEST-3](../ld-cliff-test-3/README.md).**

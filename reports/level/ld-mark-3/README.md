@@ -1,5 +1,7 @@
 # LD-MARK-3: the mast rule as a check on every new world
 
+> **VOID as a rule, 24 December 2026.** The director rejected the closed cliff line and the planned ways ("too hand made"). Cold is the gate, cliffs come where the land makes them, and loot goes on cliffs. Kept for its numbers only. Do not build from this page.
+
 Level Designer, 24 Dec 2026. A proposal. **Calculated on the real generator's land, seeds 1 to 40. Not the game. Nothing is built.**
 
 > **This page is old. Do not build from it.** The Lead refused the 6 m cut (rule 5): the mast stands on the slope instead. The Watcher is no longer the goal of any trip, so the 45 minutes and rule 7 are dropped too. The list "Good worlds with my pick" is old. The new rule and the new list are in `../ld-mark-4`.
