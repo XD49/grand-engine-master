@@ -1,5 +1,7 @@
 # UI-RADAR-3: the map held to his face, and a small map top right
 
+**Sent back on 25 Dec: "No, wrong direction". It goes on in [UI-RADAR-4](../ui-radar-4/UI-RADAR-4.md), from the older round radar.**
+
 25 Dec 2026, UI Designer. Pictures only. Nothing was tried in Unity.
 
 ## Weak points first
