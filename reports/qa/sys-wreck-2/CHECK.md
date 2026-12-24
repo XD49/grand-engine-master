@@ -1,4 +1,21 @@
-# Check: SYS-WRECK-2 version 4, the suit at the last gate
+# Check: SYS-WRECK-2 version 5, the open fire put right
+
+**PASS.** Every fault from version 4 is fixed, and the new numbers come out the same in my run.
+
+Checked at `20041492b`: the changes, the sheet and `cold.py`, run again. I ran no Unity.
+
+- A fed fire and no wreck: he dies after 7.6 minutes at the crash in made clothes, and after 7.5, 6.5 and 7.3 in the suit. Page, sheet and sums agree, and so do the game's logs.
+- The page says that version 4 was wrong, and that he wore no clothes in the game's runs.
+- 1.3 m/s now stands in the weak points, on the page and on the sheet.
+- The page says what the suit takes from coal. The sheet does not, but the coal sheet does.
+
+For the Lead: does a scout's call at an old wreck bring a full raid or a few machines? Still open. The two questions for the director can go out.
+
+Not proved, and the page says so: the walk in the game, load and deep snow, the shelter of half a roof and a blanket, the wing seen from the gate. Seed 2 still fails.
+
+---
+
+## Older check: SYS-WRECK-2 version 4, the suit at the last gate
 
 **SEND BACK, for one statement to the director.** The page says his rule "a fire alone freezes him" is weak. The game's own runs say it holds. The new plan's other numbers are right.
 

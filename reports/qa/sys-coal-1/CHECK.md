@@ -1,4 +1,18 @@
-# Check: SYS-COAL-1 version 4, the bed at +4 again
+# Check: SYS-COAL-1 version 5, coal and the flight suit
+
+**PASS.** Both notes from version 4 are in, and the new table comes out the same in my run.
+
+Checked at `20041492b`: the changes, the sheet and `sums.py`, run again. I ran no Unity.
+
+1. **"Coal must come first" holds by distance only** (section 4). First coal is 5, 8 and 6 minutes from the crash (`reports/level/ld-first-8/README.md`, line 32). The last gate, with the suit, is 10, 13 and 9. Nothing stops him from fetching the suit first. This needs no change on the page.
+
+For the Lead: show the director this page and SYS-WRECK-2 together. The suit takes away most of what coal gives.
+
+Not proved, and the page says so: the bed's heat, the 5 lumps, a hut with wind.
+
+---
+
+## Older check: SYS-COAL-1 version 4, the bed at +4 again
 
 **PASS WITH NOTES.** The clock is right and every number on the page came out the same.
 
