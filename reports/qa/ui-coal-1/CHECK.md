@@ -35,3 +35,27 @@ Checked at `1df0079ea`: the page, the sheet, two full screens and the drawing sc
 2. **The sums of version 2 are right.** By my own count 17 minutes of fuel at dusk last 15.5, 14.7, 13.3, 11.9 and 10.7 minutes behind walls that stop 85, 75, 59, 42 and 25%. The page has the same within 0.1. With no walls it is 9.1, so the page's limit of "a quarter of the wind" is right.
 3. **Two slots at dusk hold too:** 13.2 minutes at 25%, as the page says.
 4. **SYS-COAL-2 still says "Goes out tonight".** Version 3 changes those words, so both pages must say the same when it is pushed.
+
+---
+
+# Check: UI-COAL-1 version 3, does the fire last the night?
+
+**PASS WITH NOTES.** There is one answer now, and it is counted right. The page leaves out two moments when the fire looks different from the words.
+
+Checked at `00406ce53`: the page, the sheet, the "nearly out" screen and the script's table. I counted every answer again with my own program.
+
+1. **The flame can sink while the words say "Lasts the night".** The flame sinks in the last 10 minutes, and the night is 10 minutes long. In the hull, 15 minutes of fuel at dusk last 12.8 minutes, so the answer is yes. But the flame starts to sink 2.8 minutes into the night, and the hut gets darker. Wood fed again at minute 6 does the same: yes, with a sinking flame. The page names only the other mixed case, red coal after he closes a gap.
+2. **The answer changes at dawn, and nothing happened to the fire.** At dawn the count starts to ask about the next night. In the hull the crate has 21 minutes of fuel left on the last morning. Just before dawn the answer is yes, just after it is no. So by the page's rule the black coal turns all red at that moment. The page does not say this.
+3. **The black and red coal is called "Systems' rule", but no page of Systems has it.** I found nothing about black coal in SYS-COAL-2. The page speaks of "a note from Systems". The rule must stand in SYS-COAL-2, or be named as the UI Designer's.
+4. **SYS-COAL-2 still says "Goes out tonight"** (lines 35 and 93). The new words are right: wood laid at noon in the hull goes out in 6.5 minutes. The UI Designer has asked Systems to change it.
+
+**Holds up:**
+- All 25 answers in the table. My minutes agree within 0.3, and every yes and no is the same.
+- The wood row: yes at 85, 75 and 59%, no at 42 and 25%.
+- The five slots: 5, 4, 2, 1, 0.
+- The six old notes are closed. The three moons, the time line and the fixed limit are gone, as the Lead ruled.
+- The full screen I opened has "MOCK-UP, not a game screen" on it. The drawn lumps are named as 4 where the count gives 5.
+
+**For the Lead:** one question is left for the director, words or one moon. The answer rests on SYS-COAL-2, which is not decided yet, so that card comes first.
+
+**Not proved:** nothing was tried in the game. The page says so.

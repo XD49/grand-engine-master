@@ -43,3 +43,9 @@ Checked at `0b4eb5815` (survival/env-1). I read the code change, the tests and t
 - `LastWaiting` is what my first check asked for in note 2. It counts only while the timers are on.
 
 **Not proved:** anything on the laptop or in a raid. The message says so.
+
+**Added for the Lead: would the tests catch a wrong mesh? Yes.**
+- **The test compares with the real old code.** I compared the test's copy of the old fill with the game's code before the change (`9d18ea1f6`). It is the same, word for word. The helpers both use (snow cover, packed snow, ground colour, triangles) did not change in this commit.
+- **I tried 53 wrong meshes** in my own small copy of the height sums, on the test's land and with its limit of 0.00001. Each one reads one neighbour height from the wrong point, or measures the slope wrong at the edge of the land. All 53 would turn the test red.
+- **One gap:** no whole 32 m chunk (64 x 64 cells) is compared. The test's land is 47 x 39 points, so its largest piece is smaller. The size is only a number in the code, so I see no reason for a difference.
+- **Not into main** until I have seen both laptop runs, as you ruled.
