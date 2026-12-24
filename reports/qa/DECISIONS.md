@@ -9,6 +9,12 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| No closed cliff line, no gates and no hand ways planned into the land. "This is too hand made." Cliffs come freely, where the land makes them. | cliffs-free-loot-on-cliffs, card ld-cliff-1 |
+| **Cold is the main gate, not the cliff.** | cliffs-free-loot-on-cliffs, card ld-cliff-1 |
+| Loot goes on the cliffs, not behind them. Rules for making the world stay simple. | cliffs-free-loot-on-cliffs, card ld-cliff-1 |
+| The cliff look is not approved: "still too rigid", it looks like a straight plain. Research real cliffs first. Small ledges to climb: "a great idea, I like it". | cliffs-free-loot-on-cliffs, card art-cliff-1 |
+| The sleeper road is approved: walls yes, winnable by day or dusk, no chase in the first proof. "Player shouldnt plan a siege at night anyway. Doing that should be very hard." | park-12-12-early (add 79), card sleeper-road-1 |
+| The mast is approved, all seven answers: look B, 16 m, short cloth, amber lamp. His note: "the cloths is too blocky. Can we use texture alpha for edge tear?" | park-12-12-early (add 79), card ld-far-1 |
 | The three small finds above the cliff are approved. His note: "make the fabric tear a bit more realistic". | park-12-12-early (add 68), ART-SIGN-1 |
 | The Watcher's light: "All smoothed, small shadow". | park-12-12-early (add 68), watch-beam-light |
 | The Watcher's gaze is approved (card watch-gaze-2). The Watcher has already shot the aircraft down, so it does not come to finish him. | park-12-12-early (add 68), watch-gaze-2 |
@@ -223,7 +229,7 @@ I read the newest files in full. For older files I read the description and the 
 - The price of stairs. The code uses 3 sticks; the card of 24 Dec did not ask about it (SYS-COST-1).
 - Oil as the fuel after coal, and whether the first turret waits for coal (SYS-DEMAND-1).
 - The rock-free 200 m across at the crash (LD-ROCK-1). The decided 120 m of 17 Dec is the flat ground, not this.
-- A closed cliff line round the start (LD-CLIFF-1). On 14 Dec he asked for a mountain foot he can simply walk up from the start (terrain-direction-12-14). "One way on foot always stays open" is the Level Designer's own rule, not a decision.
+- A closed cliff line round the start (LD-CLIFF-1). On 14 Dec he asked for a mountain foot he can simply walk up from the start (terrain-direction-12-14). "One way on foot always stays open" is the Level Designer's own rule, not a decision. **Settled 24 Dec: he rejected the closed line.**
 - Whether his body weight and heavy movement may be loosened. The Lead reads the liked feel as staying (realistic-world-free-player: "do not loosen them without asking").
 - Gun mod sequence, gun building from parts, leagues, swarm boss.
 
