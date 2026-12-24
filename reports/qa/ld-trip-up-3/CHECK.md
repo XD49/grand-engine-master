@@ -6,8 +6,8 @@ Checked at `143bc54fa`: the page, `first_trip.png`, `trip_40.json` and `trip3.py
 
 1. **The approved trip takes two days.** The director approved "a trip of two days, with the wreck unmarked" (`board-answers-12-24-afternoon`, card ld-trip-up-1). The page says "I would keep both rules", because "the near place gives more seeds the trip in one day". It goes from 14 to 27 one-day seeds, which is away from the approved trip. The page must say so. I gave the same note on LD-TRIP-UP-1.
 2. **Two of the one-day seeds are not home before 19:00.** Seeds 6 and 37 come home at 19:03 in the file, in both columns. By the page's own words the numbers are 12 and 25, not 14 and 27. The picture shows both seeds blue.
-3. **The windy day is counted only on the way up.** The way home and the night on a windy day are not on the page, and that gap is not named. With the near wreck, seed 32 arrives with 39 health, seed 39 with 26.
-4. **Seed 2 is not the hardest on a windy day.** The page names only seed 2, with 42 health. Seeds 32 (39) and 39 (26) are worse.
+3. **The windy day is counted only on the way up.** The way home and the night on a windy day are not on the page, and that gap is not named. With the near wreck, seed 39 arrives with 32 health and seed 26 with 39.
+4. **Seed 2 is not the hardest on a windy day.** The page names only seed 2, with 42 health. Seed 39 (32 health) and seed 26 (39) are worse.
 5. **Systems' page gives other numbers for the torn suit.** SYS-CLOTHES-CRAFT-1, line 89, says that he dies on 37 seeds, or on 30 with the nearer wreck. This page says all 40. The Level Designer told me the reason: this count has the walk home in it. The page does not mention the difference.
 6. **The table of other curves still has no data file.** Only the row of Systems' curve can be checked. I gave this note on the first version.
 7. **The bench row is told for one column only.** "He comes home after dusk, but alive" is true for the near wreck. At today's place seeds 24 and 32 freeze on the way home.
