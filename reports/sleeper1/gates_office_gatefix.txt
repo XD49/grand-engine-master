@@ -1,0 +1,130 @@
+##### cw24
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 27148)
+VBCSCompiler prewarm took 29.88 ms
+exit 0
+0
+exit 0 0 exceptions 0
+=== WATCH-GAZE step 1, the crash world, seed 1 ===
+  ok   switched on and not called: the old slow search runs alone (state Wandering, the pool's strength 0.00)
+      the run: 100 m with both points free all the way; the ground falls 8.7 m over its first 60 m
+      he stands in the open 30 m from the wake spot; the eye is 2449 m off and looks down at 27 degrees
+  ok   a call is taken once; a second call while it is coming is refused
+  ok   it turned 18.8 degrees in 1.3 s (15 a second), wide all the way, and he was not found yet
+  ok   it held 8.7 s, then he was found, 10.0 s after the call (Systems: about 10 s): wanted 60, state Locked
+  ok   locked: the light is 12 m wide and lands 0.00 m from his feet, +0.00 m in height (his feet -0.15 m from the snow's top; the generator's land there is -0.4 m off)
+  ok   Coder 2's light is set there at full strength, and the ribbon runs to the same place (the day dims to 1.00, daylight 0.00)
+  ok   seen well for 5 s: wanted 61.0 -> 63.0
+  ok   a 15 s walk (1.87 m a second): locked all the way, he was never more than 0.0 m from its middle
+  ok   a sprint (2.98 m a second against its 2.3) left the light after 8.8 s (he left the pool)
+  ok   where he stopped, both of the gaze's points (1.6 and 0.9 m) are free
+  ok   lost: the small light stayed 5.0 s on the spot, then opened
+  ok   4 s into the wait on the lost spot the pool is still drawn (strength 1.00) and the dimming is off (its share 0.00)
+  ok   he stood in the open: locked again 8.0 s after it lost him (a new lock, locks 1 -> 2); wanted 62.5 -> 73.6 (a new lock adds 10)
+  ok   the second lock lands 0.00 m from his feet (state Locked; narrowed 1.0 s after the lock; in the 1 s wait he moved 0.00 m, the light was at most 0.00 m off, 125 frames, the longest 17 ms)
+  ok   a flash: blind for 10.0 s, the lock broken, wanted fell by 20.0; a second flash at once was refused
+  ok   after the blind time it waited on the lost spot, searched 3.0 s (at most 11.0: its reach 80 m at 10 m a second, then 3 s in the open) and locked again in the open (18.0 s after the flash; expected 18.0); a flash inside the 20 s rest was refused
+  ok   let go: it turned back and the old slow search runs alone again, its ribbon as before (the pool's strength 0.00)
+  ok   the call taken back while it held (the fire out): it turned away and he was never found
+  ok   under the roof 44 m from the wake spot: found (wanted 60), and it went straight to the wide search
+  ok   it never saw him and never locked; wanted ran down and he was free after 30.0 s (60 at 2 a second)
+  ok   free: it turned back to the old slow search
+      told: found 2, locked 3, lost him 1, freed 2, blinded 1
+RESULT cw24 seed 1: PASS
+##### cw25
+0
+exit 0 0 exceptions 0
+=== WATCH-GAZE step 2, the crash world, seed 1 (no core here: the beat is given by hand) ===
+  ok   switched on, no beat yet: the old slow search runs alone
+  ok   a beat while he is free calls the gaze; a second beat while it is coming does nothing
+  ok   found 10.0 s after the beat (a turn of 17 degrees, then held to 10 s after the call; the game's own count 10.00 s, the probe saw it at 10.02 s)
+  ok   he stood 15 m from the beat in the open: it locked on him (state Locked)
+  ok   the pool is 12 m wide and lands 0.00 m from his feet
+  ok   three beats while he is found: nothing changed
+  ok   the fire out after he is found: he is still found and still locked
+  ok   moved 3 m in front of the hiding place (18 m from the wake spot): it searched and locked on him again
+  ok   he walked behind ENG_Stub (2.2 m off): lost after 2.1 s (something solid came between)
+  ok   he stayed hidden: never locked again, wanted ran down from 63 and he was free after 29 s
+  ok   the fire out 2 s into the hold: the call is taken back, it turns away and he is never found (beat taken True, turned back True, taken back 1, found 0 more, state Wandering)
+      the pale share after the turn home: 1.00, waited 0.03 s of at most 0.43
+  ok   a flash 2 s into the hold: the call is stopped, he is not found, and it turns back after the blind time
+  ok   blind: the wide light went pale (1.00 -> 0.35 of its strength) and is back at 1.00 after
+      beats 7: called 3, did nothing 4, taken back 1; told: found 1, locked 2, lost him 2, freed 1
+RESULT cw25 seed 1: PASS
+exit 0 0 exceptions 0
+=== WATCH-GAZE step 2, the siege field: a real sleeper's beat (host FieldGazeHost, first raid on) ===
+      he stands 12 m from sleeper B; the eye is 2417 m off, 1000 m up; a free line to it: True
+  ok   no fire lit: no beat, the gaze wanders (state Wandering, beats 0)
+  ok   the raid switch is on with the gaze: the beat made no machine (0 alive) and the clock stands
+  ok   the fire lit: the sleeper's first beat called the gaze (state Holding, 1 degrees to turn)
+  ok   found 10.0 s after the first beat (Systems: about 10 s)
+  ok   he stood in the open by the fire: locked, the pool 12 m wide, 0.00 m from his feet on the field's own ground; Coder 2's light is set there (strength 1.00, the view drawn times 0.55)
+  ok   found started the raid clock: wave 1 (2 machines) came 0.0 s after found; wave 2 in 19 s
+  ok   2 more beats while he is found: none called it again
+  ok   the fire out after he is found: he is still found (state Locked, wanted 76); the beats stopped
+  ok   the fire is out and the raid goes on: wave 2 (3 machines) came 22.0 s after wave 1 (Systems: 22)
+  ok   a flash: the next wave was 1.0 s off and is now 10.7 s off (held for the 10 s blind time)
+  ok   the wave after the flash really came late: wave 3 was 1.0 s off at the flash and came 10.9 s after it (the 10 s hold); he is still found (Lost)
+  ok   free: the raid clock stopped (the living machines stay)
+  ok   lit again: the next beat called it; the fire out 1.5 s into the hold: the call is taken back and he is never found
+  ok   free, then found again by the same sleeper: the clock runs again from wave 3 (not from wave 1); wave 4 was 18.0 s off at found and came 18.0 s after it, 8 machines
+      beats 6: called 3, did nothing 3, silent 0, taken back 1; machines alive 18 (the raid clock sent them; a beat itself makes none)
+RESULT cw26 the siege field: PASS
+##### cw28
+exit 0
+0
+compile errors 0
+== cw28 seed 1
+exit 0
+0
+exceptions 0
+=== ART-ROCK-1 by LD-ROCK-1, seed 1: 31 groups, 73 rocks laid; the eye looks down at 27 degrees; standing and crouching are FORCED by the gate (points 1.6/0.9 m and 1.1/0.6 m) ===
+      LD-ROCK-1 within 500 m: 1600 spots tried, 275 allowed, 31 groups laid (73 rocks); refused: near the start 29, over 25 degrees 501, bare field 195, not seen by the Watcher 56, cover within 45 m 80, near water 68, something stands there 1 (last: snag 21 m); the rule took 3180 ms, all of it 3234 ms
+  groups: 13 Lone rock, 11 Two stones, 7 Long wall; nearest to the start 174 m; nearest two groups 65 m apart; 17 of 31 have a neighbour within 80 m; steepest spot 24 degrees
+  ok   groups of all three kinds were laid (31 groups)
+  ok   no group within 100 m of the start (nearest 174 m)
+  ok   no two groups nearer than 62 m (nearest 65 m)
+  ok   every group stands on 25 degrees or less (24) where the Watcher sees the land (0 not seen)
+  the sled road: the crash world has no sled road, so the rule's 12 m limit is NOT applied and NOT checked
+  the gate's Lone rock: 174 m from the wake spot
+  the gate's Two stones: 196 m from the wake spot
+  the gate's Long wall: 234 m from the wake spot
+  ok   a drift lies at the foot of every rock (73 of 73)
+      CoverRock_B: hidden cells with all neighbours hidden too: standing 11 of 23, crouching 18 of 34
+  CoverRock_B: 172 m from the wake spot; shows 4.0 m over the snow; hidden ground behind it: standing 5.8 m2, crouching 8.5 m2; under its overhang 1.4 m2 with room for a body, seen there standing on 0.2 m2, crouching on 0.2 m2
+      seen under the overhang: 0.2 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+  ok   CoverRock_B: a standing man has a hidden place behind it (with all its neighbours hidden too)
+  FOR ART (not in the Lead's gate): CoverRock_B, pressed under its overhang: SEEN on 0.2 m2 of 1.4 m2 tried, standing
+      CoverRock_B: he settled at 0.5 m from the rock's middle, his feet -0.15 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_B, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.8 s
+      CoverRock_Low_B: hidden cells with all neighbours hidden too: standing 4 of 13, crouching 12 of 24
+  CoverRock_Low_B: 176 m from the wake spot; shows 2.1 m over the snow; hidden ground behind it: standing 3.3 m2, crouching 6.0 m2; under its overhang 0.3 m2 with room for a body, seen there standing on 0.3 m2, crouching on 0.3 m2
+      seen under the overhang: 0.3 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.2 m2
+      CoverRock_Low_B: he settled at 4.1 m from the rock's middle, his feet -0.15 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_Low_B, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.8 s
+      CoverRock_C: hidden cells with all neighbours hidden too: standing 16 of 24, crouching 21 of 39
+  CoverRock_C: 192 m from the wake spot; shows 3.7 m over the snow; hidden ground behind it: standing 6.0 m2, crouching 9.8 m2; under its overhang 0.8 m2 with room for a body, seen there standing on 0.7 m2, crouching on 0.7 m2
+      seen under the overhang: 0.7 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+  ok   CoverRock_C: a standing man has a hidden place behind it (with all its neighbours hidden too)
+      CoverRock_C: he settled at 0.9 m from the rock's middle, his feet +0.11 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_C, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.8 s
+      CoverRock_E: hidden cells with all neighbours hidden too: standing 15 of 20, crouching 18 of 37
+  CoverRock_E: 197 m from the wake spot; shows 3.2 m over the snow; hidden ground behind it: standing 5.0 m2, crouching 9.3 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+      CoverRock_E: he settled at 0.9 m from the rock's middle, his feet +0.09 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_E, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.8 s
+      CoverRock_Low_A: hidden cells with all neighbours hidden too: standing 6 of 7, crouching 7 of 14
+  CoverRock_Low_A: 201 m from the wake spot; shows 2.1 m over the snow; hidden ground behind it: standing 1.8 m2, crouching 3.5 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+      CoverRock_Low_A: he settled at 2.7 m from the rock's middle, his feet -0.12 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_Low_A, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+      CoverRock_A: hidden cells with all neighbours hidden too: standing 29 of 38, crouching 33 of 47
+  CoverRock_A: 236 m from the wake spot; shows 4.6 m over the snow; hidden ground behind it: standing 9.5 m2, crouching 11.8 m2; under its overhang 1.1 m2 with room for a body, seen there standing on 0.2 m2, crouching on 0.1 m2
+      seen under the overhang: 0.2 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+  ok   CoverRock_A: a standing man has a hidden place behind it (with all its neighbours hidden too)
+  FOR ART (not in the Lead's gate): CoverRock_A, pressed under its overhang: SEEN on 0.2 m2 of 1.1 m2 tried, standing
+      CoverRock_A: he settled at 1.0 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_A, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.8 s
+      CoverRock_D: hidden cells with all neighbours hidden too: standing 15 of 30, crouching 22 of 43
+  CoverRock_D: 232 m from the wake spot; shows 3.6 m over the snow; hidden ground behind it: standing 7.5 m2, crouching 10.8 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+  ok   CoverRock_D: a standing man has a hidden place behind it (with all its neighbours hidden too)
+      CoverRock_D: he settled at 0.4 m from the rock's middle, his feet +0.04 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_D, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.8 s
+RESULT cw28 seed 1: PASS

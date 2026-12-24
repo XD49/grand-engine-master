@@ -1,0 +1,107 @@
+=== WORLD-CW-11 (real pieces: hull fire in HULL_Nose (floor under it and the step to his place: 23 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 3 cm, HULL_Nose 23 cm, HULL_Tail 3 cm; his way out passes 1.25 m from the fire; the fire lies 20 cm below his feet; his shelter 0.91 (best in the nose 0.96); most level spot among the well sheltered 23 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 5.9 m from his place (the model's fire point 7, 8.9 m from the hull fire; turned -30 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid) worked, seed 1 ===  start 20:00; a night is 10 real minutes (one game hour = 50 s)
+  the wood rule in this world: burnSpeed 3, fuelLastsMul 3, a 1 cm piece lives 120 s x cm^1.6, flame until 15 % is left, 5000 kJ/kg; felt warmth near a fire 11 C per kW (soft cap 70), edge 2.4 + 0.74 x sqrt(kW) m
+  by that rule, one dry piece burning well: stick 2 cm x 0.7 m: 0.11 kg, starts at 3.0 kW, flames 4.5 game hours (0.4 of this night); branch 4 cm x 1 m: 0.63 kg, starts at 5.7 kW, flames 13.5 game hours (1.3 of this night); log 11 cm x 0.45 m: 2.14 kg, starts at 3.8 kW, flames 68.2 game hours (6.5 of this night); the wreck lath 1.8 cm x 1.1 m: 0.14 kg, starts at 4.6 kW, flames 3.8 game hours (0.4 of this night)
+  the hull spot: in HULL_Nose, 42.4 m from where he wakes; body shelter 0.83; the fire's place 1.3 m from him, flame shelter 0.97
+  loose cold wood about him today, within 10 / 20 / 35 m: branch 8 / 8 / 8; twig 0 / 0 / 3; stick 0 / 0 / 4; nearest stick 30.8 m, nearest loose log none; one bar place holds 10 sticks; wood over 1 m or 1.5 kg is hauled, one piece a trip
+  the site's own fires hold 0 logs (11 cm): a burning piece can be taken by its cold end (carryFire True)
+  the wreck wood: 8 laths (1.8 cm x 1.1 m, dry) at each of the site's 1 fire points; from him: F0 6 m
+  the fire: 2 lit laths 1.3 m from him; he goes for one more lath whenever the fire is under 5.5 kW, but never sooner than 1 game hours after the last one (SURE-CATCH: a fresh piece touching flame catches within 15 s = 18 game minutes, on hot embers within 30 s = 36 game minutes)
+  the way to the pile: the straight line from his place passes 1.25 m from the fire's middle: clear
+  !! NO way on foot from his place to the pile for a standing body: he walks the straight line
+  20:05  Clear, open wind 0.7 m/s, air -11.0 C | him (at the fire): shelter 0.89, wind 0.2 m/s, fire heat +33.0, feels 22.0 C, warmth +2.29/s -> warmth 100, health 100 | fire 9.0 kW, 8 seg in flame, 0 ember, 0.27 kg of wood on it, snow on it 0.00 kg, fed 0
+  20:30  Clear, open wind 0.5 m/s, air -14.5 C | him (at the fire): shelter 0.89, wind 0.1 m/s, fire heat +33.1, feels 18.6 C, warmth +1.94/s -> warmth 100, health 100 | fire 8.4 kW, 8 seg in flame, 0 ember, 0.24 kg of wood on it, snow on it 0.00 kg, fed 0
+  21:00  Clear, open wind 0.5 m/s, air -15.5 C | him (at the fire): shelter 0.89, wind 0.1 m/s, fire heat +33.0, feels 17.4 C, warmth +1.81/s -> warmth 100, health 100 | fire 7.7 kW, 8 seg in flame, 0 ember, 0.20 kg of wood on it, snow on it 0.00 kg, fed 0
+  21:30  Clear, open wind 0.5 m/s, air -16.5 C | him (at the fire): shelter 0.89, wind 0.1 m/s, fire heat +32.8, feels 16.3 C, warmth +1.70/s -> warmth 100, health 100 | fire 6.9 kW, 8 seg in flame, 0 ember, 0.16 kg of wood on it, snow on it 0.00 kg, fed 0
+  22:00  Clear, open wind 0.5 m/s, air -17.3 C | him (at the fire): shelter 0.89, wind 0.1 m/s, fire heat +32.5, feels 15.2 C, warmth +1.59/s -> warmth 100, health 100 | fire 6.2 kW, 8 seg in flame, 0 ember, 0.13 kg of wood on it, snow on it 0.00 kg, fed 0
+  22:27  the fire is at 5.5 kW: he goes for lath 1 to the pile at F0, 5.9 m off (12 m there and back at 2.7 m/s + 3 s for the hands = 7 s, 9 game minutes); warmth 100 as he leaves
+  22:30  Clear, open wind 0.5 m/s, air -17.9 C | him (OUT at the pile): shelter 0.90, wind 0.1 m/s, fire heat +31.9, feels 13.9 C, warmth +1.45/s -> warmth 100, health 100 | fire 5.4 kW, 8 seg in flame, 0 ember, 0.10 kg of wood on it, snow on it 0.00 kg, fed 0
+  22:39  he is STUCK on the way to the pile (3.3 m to go): he steps to the side
+  22:42  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  22:45  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  22:49  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  22:52  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  22:55  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  22:58  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  23:00  Clear, open wind 0.5 m/s, air -18.5 C | him (OUT at the pile): shelter 0.95, wind 0.1 m/s, fire heat +18.8, feels 0.2 C, warmth +0.03/s -> warmth 100, health 100 | fire 4.7 kW, 8 seg in flame, 0 ember, 0.07 kg of wood on it, snow on it 0.00 kg, fed 0
+  23:01  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  23:04  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  23:07  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  23:10  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  23:13  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  23:16  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  23:19  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  23:21  !! the trip is not done after 45 s (3.1 m to go, leg 0): the probe PUTS him at his place (help, counted)
+  23:23  back with lath 1 after 46.6 s on his own feet (56 game minutes): warmth 100 -> 100 (it felt as low as -2.5 C out there), health 100; the fire was at 4.1 kW; the game says on the fire; he stands 0.08 m from his place
+  23:27  3 s after he set it down: the piece is on the hot wood; its nearest point 1.07 m from his feet
+  23:30  Clear, open wind 0.5 m/s, air -19.0 C | him (at the fire): shelter 0.89, wind 0.1 m/s, fire heat +33.1, feels 14.1 C, warmth +1.47/s -> warmth 100, health 100 | fire 8.5 kW, 12 seg in flame, 0 ember, 0.19 kg of wood on it, snow on it 0.00 kg, fed 1
+  00:00  Blizzard, open wind 3.9 m/s, air -19.4 C | him (at the fire): shelter 0.89, wind 0.9 m/s, fire heat +29.0, feels 9.6 C, warmth +0.99/s -> warmth 100, health 100 | fire 6.2 kW, 4 seg in flame, 8 ember, 0.15 kg of wood on it, snow on it 0.00 kg, fed 1
+  00:24  the fire is at 5.5 kW: he goes for lath 2 to the pile at F0, 5.9 m off (12 m there and back at 2.8 m/s + 3 s for the hands = 7 s, 9 game minutes); warmth 100 as he leaves
+  00:30  Blizzard, open wind 6.0 m/s, air -19.7 C | him (OUT at the pile): shelter 0.90, wind 1.4 m/s, fire heat +26.4, feels 2.3 C, warmth +0.24/s -> warmth 100, health 100 | fire 5.4 kW, 4 seg in flame, 8 ember, 0.13 kg of wood on it, snow on it 0.00 kg, fed 1
+  00:30  he is STUCK on the way to the pile (5.3 m to go): he steps to the side
+  00:36  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  00:39  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  00:42  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  00:45  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  00:48  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  00:51  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  00:54  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  00:57  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  01:00  Blizzard, open wind 6.0 m/s, air -20.0 C | him (OUT at the pile): shelter 0.90, wind 1.4 m/s, fire heat +0.0, feels -24.4 C, warmth -2.53/s -> warmth 51, health 100 | fire 4.6 kW, 4 seg in flame, 8 ember, 0.10 kg of wood on it, snow on it 0.00 kg, fed 1
+  01:00  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  01:03  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  01:06  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  01:09  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  01:12  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  01:15  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  01:18  !! the trip is not done after 45 s (3.1 m to go, leg 0): the probe PUTS him at his place (help, counted)
+  01:20  back with lath 2 after 46.6 s on his own feet (56 game minutes): warmth 100 -> 11 (it felt as low as -24.5 C out there), health 100; the fire was at 4.1 kW; the game says on the fire; he stands 0.06 m from his place
+  01:24  3 s after he set it down: the piece is on the hot wood; its nearest point 1.10 m from his feet
+  01:30  Blizzard, open wind 6.0 m/s, air -20.2 C | him (at the fire): shelter 0.89, wind 1.5 m/s, fire heat +27.4, feels 2.8 C, warmth +0.29/s -> warmth 13, health 100 | fire 8.5 kW, 8 seg in flame, 8 ember, 0.21 kg of wood on it, snow on it 0.00 kg, fed 2
+  02:00  Blizzard, open wind 6.0 m/s, air -20.3 C | him (at the fire): shelter 0.89, wind 1.5 m/s, fire heat +27.3, feels 2.5 C, warmth +0.26/s -> warmth 19, health 100 | fire 7.5 kW, 8 seg in flame, 8 ember, 0.17 kg of wood on it, snow on it 0.00 kg, fed 2
+  02:30  Blizzard, open wind 6.0 m/s, air -20.4 C | him (at the fire): shelter 0.89, wind 1.5 m/s, fire heat +27.0, feels 2.1 C, warmth +0.22/s -> warmth 25, health 100 | fire 6.5 kW, 8 seg in flame, 8 ember, 0.14 kg of wood on it, snow on it 0.00 kg, fed 2
+  03:00  Blizzard, open wind 6.0 m/s, air -20.5 C | him (at the fire): shelter 0.89, wind 1.5 m/s, fire heat +26.7, feels 1.7 C, warmth +0.17/s -> warmth 30, health 100 | fire 5.6 kW, 8 seg in flame, 8 ember, 0.11 kg of wood on it, snow on it 0.00 kg, fed 2
+  03:04  the fire is at 5.5 kW: he goes for lath 3 to the pile at F0, 5.9 m off (12 m there and back at 2.9 m/s + 3 s for the hands = 7 s, 8 game minutes); warmth 31 as he leaves
+  03:10  he is STUCK on the way to the pile (5.5 m to go): he steps to the side
+  03:16  he is STUCK on the way to the pile (3.3 m to go): he steps to the side
+  03:22  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  03:25  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  03:28  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  03:30  Blizzard, open wind 6.0 m/s, air -20.5 C | him (OUT at the pile): shelter 0.95, wind 1.2 m/s, fire heat +0.0, feels -20.5 C, warmth -2.13/s -> warmth 0, health 99 | fire 3.9 kW, 4 seg in flame, 4 ember, 0.08 kg of wood on it, snow on it 0.00 kg, fed 2
+  03:31  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  03:34  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  03:37  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  03:40  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  03:43  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  03:46  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  03:52  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  03:55  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  03:58  !! the trip is not done after 45 s (3.1 m to go, leg 0): the probe PUTS him at his place (help, counted)
+  04:00  Blizzard, open wind 6.0 m/s, air -20.5 C | him (OUT at the pile): shelter 0.89, wind 1.5 m/s, fire heat +23.5, feels -1.5 C, warmth -0.16/s -> warmth 0, health 16 | fire 3.3 kW, 4 seg in flame, 4 ember, 0.06 kg of wood on it, snow on it 0.00 kg, fed 2
+  04:00  back with lath 3 after 46.6 s on his own feet (56 game minutes): warmth 31 -> 0 (it felt as low as -25.1 C out there), health 16; the fire was at 3.3 kW; the game says on the fire; he stands 0.02 m from his place
+  04:04  3 s after he set it down: the piece is on the hot wood; its nearest point 1.13 m from his feet
+  04:30  Blizzard, open wind 6.0 m/s, air -20.5 C | him (at the fire): shelter 0.89, wind 1.4 m/s, fire heat +27.2, feels 2.2 C, warmth +0.23/s -> warmth 4, health 15 | fire 7.0 kW, 8 seg in flame, 4 ember, 0.16 kg of wood on it, snow on it 0.00 kg, fed 3
+  05:00  Blizzard, open wind 6.0 m/s, air -19.4 C | him (at the fire): shelter 0.89, wind 1.4 m/s, fire heat +26.9, feels 3.1 C, warmth +0.32/s -> warmth 11, health 15 | fire 6.1 kW, 8 seg in flame, 4 ember, 0.13 kg of wood on it, snow on it 0.00 kg, fed 3
+  05:05  the fire is at 5.4 kW: he goes for lath 4 to the pile at F0, 5.9 m off (12 m there and back at 2.9 m/s + 3 s for the hands = 7 s, 8 game minutes); warmth 12 as he leaves
+  05:20  he is STUCK on the way to the pile (3.2 m to go): he steps to the side
+  !! 05:25: he is dead of cold here (health 3); the probe keeps the body alive from here, so the warmth lines below are not real
+  05:26  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  05:29  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  05:30  Blizzard, open wind 6.0 m/s, air -15.9 C | him (OUT at the pile): shelter 0.89, wind 1.5 m/s, fire heat +0.0, feels -19.8 C, warmth -2.06/s -> warmth 60, health 60 (kept alive) | fire 4.7 kW, 4 seg in flame, 8 ember, 0.10 kg of wood on it, snow on it 0.00 kg, fed 3
+  05:32  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  05:35  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  05:38  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  05:41  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  05:44  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  05:47  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  05:50  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  05:53  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  05:56  he is STUCK on the way to the pile (3.1 m to go): he steps to the side
+  05:59  !! the trip is not done after 45 s (3.1 m to go, leg 0): the probe PUTS him at his place (help, counted)
+  06:00  Snowfall, open wind 1.2 m/s, air -11.5 C | him (OUT at the pile): shelter 0.89, wind 0.3 m/s, fire heat +29.6, feels 18.1 C, warmth +1.89/s -> warmth 62, health 61 (kept alive) | fire 4.0 kW, 4 seg in flame, 8 ember, 0.08 kg of wood on it, snow on it 0.00 kg, fed 3
+  06:00  back with lath 4 after 46.6 s on his own feet (56 game minutes): warmth 12 -> 63 (it felt as low as -24.8 C out there), health 61; the fire was at 4.0 kW; the game says on the fire; he stands 0.01 m from his place
+  06:04  3 s after he set it down: the piece is on the hot wood; its nearest point 1.16 m from his feet
+  (the run ends here: he is dead)
+  RESULT worked: laths fetched 4 at 23:23, 01:20, 04:00, 06:00; walks one way 6 m, 6 m, 6 m, 6 m; walked in all 47 m; feeds missed 0
+  RESULT warmth: lowest 0 at 03:29; lowest health 3; shivering (under 45) first 01:02, 262 game minutes in all; freezing (under 25) first 01:12, 205 game minutes; warmth 0 first 03:29, 41 game minutes; dead at 05:25
+  RESULT real trips: he walked 39 m on his own feet; stuck 54 times; the probe helped (put him at his place) 4 times; fed pieces at rest: on, on, on, on; on the fire 4 of 4; caught by morning 4 of 4; laid by the crash's own rule 4 (last gap 1.0 cm), wood held in place 30 times; the farthest he drifted from his place while at the fire 0.08 m; the most his feet were off its height when he came back 0.2 m
+  RESULT wood at the morning (06:10): 4 laths left on the site of 8; 0.21 kg unburnt on the fire; the probe put him back in place 0 times; fed pieces put back on the fire 0 times; feet in the flame 0.0 s

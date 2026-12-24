@@ -51,13 +51,25 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 var mc = rock.GetComponentInChildren<MeshCollider>(); var b = mc.bounds; var c = b.center; float dist = Flat(c - sp).magnitude; toEye = Flat(r.EyeAt - c).normalized; side = new Vector3(-toEye.z, 0f, toEye.x); down = Mathf.Atan2(r.EyeAt.y - c.y, Flat(r.EyeAt - c).magnitude) * Mathf.Rad2Deg;
                 bool Free(Vector3 q) { foreach (var o in Physics.OverlapCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) if (!o.name.StartsWith("Chunk") && !o.name.EndsWith(" drift") && !o.transform.IsChildOf(pt)) return false; return true; }
-                int cells = 0, hidS = 0, hidC = 0, under = 0, underSeenS = 0, underSeenC = 0, seenFront = 0, seenBack = 0, seenLowRoof = 0; Vector3 bestS = c, bestC = c; float bS = 1e9f, bC = 1e9f; bool gotS = false, gotC = false; const float cell = 0.5f;
+                int cells = 0, hidS = 0, hidC = 0, under = 0, underSeenS = 0, underSeenC = 0, seenFront = 0, seenBack = 0, seenLowRoof = 0; Vector3 bestS = c, bestC = c; bool gotS = false, gotC = false; const float cell = 0.5f;
+                // GATEFIX-1: every cell is kept; a hiding place must have all 8 neighbours hidden too (or no room to stand there), so a small slip
+                // or a few cm of height cannot show him. Nearest-the-middle first, as before
+                var gfFree = new HashSet<(int, int)>(); var gfS = new Dictionary<(int, int), (Vector3 q, float d)>(); var gfC = new Dictionary<(int, int), (Vector3 q, float d)>();
                 for (float u = -1f; u <= 8f; u += cell) for (float v = -5f; v <= 5f; v += cell)
                 {
-                    var q = c - toEye * u + side * v; q.y = r.GroundY(q.x, q.z); if (!Free(q)) continue; cells++;
+                    var q = c - toEye * u + side * v; q.y = r.GroundY(q.x, q.z); if (!Free(q)) continue; cells++; var key = (Mathf.RoundToInt((u + 1f) / cell), Mathf.RoundToInt((v + 5f) / cell)); gfFree.Add(key);
                     GazeRig.CrouchForce = 0; bool hs = !g.SightFree(q); GazeRig.CrouchForce = 1; bool hc = !g.SightFree(q);
-                    float d = Mathf.Abs(v) + u * 0.3f; if (hs) { hidS++; if (d < bS) { bS = d; bestS = q; gotS = true; } } if (hc) { hidC++; if (d < bC) { bC = d; bestC = q; gotC = true; } }
+                    float d = Mathf.Abs(v) + u * 0.3f; if (hs) { hidS++; gfS[key] = (q, d); } if (hc) { hidC++; gfC[key] = (q, d); }
                 }
+                List<Vector3> GfSafe(Dictionary<(int, int), (Vector3 q, float d)> hid)
+                {
+                    var l = new List<(Vector3 q, float d)>();
+                    foreach (var kv in hid) { bool all = true; for (int du = -1; du <= 1 && all; du++) for (int dv = -1; dv <= 1 && all; dv++) { var n = (kv.Key.Item1 + du, kv.Key.Item2 + dv); if (gfFree.Contains(n) && !hid.ContainsKey(n)) all = false; } if (all) l.Add(kv.Value); }
+                    l.Sort((a2, b2) => a2.d.CompareTo(b2.d)); var o = new List<Vector3>(); foreach (var x in l) o.Add(x.q); return o;
+                }
+                var safeS = GfSafe(gfS); var safeC = GfSafe(gfC);
+                gotS = safeS.Count > 0; gotC = safeC.Count > 0; if (gotS) bestS = safeS[0]; if (gotC) bestC = safeC[0];
+                Say($"      {rock.name}: hidden cells with all neighbours hidden too: standing {safeS.Count} of {gfS.Count}, crouching {safeC.Count} of {gfC.Count}");
                 // pressed under an overhang: rock overhead, room for a body against it (a finer grid, a thin body)
                 for (float x = b.min.x - 0.5f; x <= b.max.x + 0.5f; x += 0.25f) for (float z = b.min.z - 0.5f; z <= b.max.z + 0.5f; z += 0.25f)
                 {
@@ -70,14 +82,19 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Say($"  {rock.name}: {dist:0} m from the wake spot; shows {b.max.y - r.GroundY(c.x, c.z):0.0} m over the snow; hidden ground behind it: standing {hidS * cell * cell:0.0} m2, crouching {hidC * cell * cell:0.0} m2; under its overhang {under * 0.0625f:0.0} m2 with room for a body, seen there standing on {underSeenS * 0.0625f:0.0} m2, crouching on {underSeenC * 0.0625f:0.0} m2");
                 if (underSeenS > 0) Say($"      seen under the overhang: {seenFront * 0.0625f:0.0} m2 on the Watcher's side of the rock, {seenBack * 0.0625f:0.0} m2 on the far side; the rock over him is lower than his head (1.6 m) on {seenLowRoof * 0.0625f:0.0} m2");
                 bool big = !rock.name.Contains("Low") && !rock.name.EndsWith("_E"); bool crouchRun = !gotS && gotC;
-                if (big) Check22(gotS, $"{rock.name}: a standing man has a hidden place behind it");
+                if (big) Check22(gotS, $"{rock.name}: a standing man has a hidden place behind it (with all its neighbours hidden too)");
                 if (rock.name == "CoverRock_A" || rock.name == "CoverRock_B") Say($"  FOR ART (not in the Lead's gate): {rock.name}, pressed under its overhang: {(underSeenS == 0 ? "not seen anywhere" : "SEEN on " + (underSeenS * 0.0625f).ToString("0.0") + " m2")} of {under * 0.0625f:0.0} m2 tried, standing");
                 shots.Add((rock.name, c, gotS ? bestS : gotC ? bestC : c - toEye * 3f, gotS ? "he stands at its best hidden place" : gotC ? "he stands where only a CROUCHING man is hidden (the body cannot crouch here; a standing man has no hidden place)" : "he stands 3 m behind it; nobody is hidden there", toEye, down));
-                if (!gotS && !gotC) { Say($"      {rock.name}: nobody is hidden behind it, standing or crouching: no run with the gaze"); continue; }
+                if (!gotS && gfS.Count > 0) Say($"      {rock.name}: NO SAFE STANDING PLACE ({gfS.Count} hidden standing cells, none with all its neighbours hidden): the standing case is not tested here (its own result, not a pass)");
+                if (!gotS && !gotC) { Say($"      {rock.name}: NO SAFE HIDDEN PLACE (no hidden cell with all its neighbours hidden), standing or crouching: no run with the gaze (its own result, not a pass)"); continue; }
                 // ---- the real gaze: called to him behind the rock, then he steps out ----
                 var hide = gotS ? bestS : bestC; GazeRig.CrouchForce = crouchRun ? 1 : 0; float yaw = Mathf.Atan2(toEye.x, toEye.z) * Mathf.Rad2Deg;
                 if (g.Found) g.LetGo(); yield return Until(() => g.State == GazeState.Wandering, 60f);
-                O.Move.Place(hide, yaw); yield return Wait(1f); int l0 = locked; bool beat = g.Calls.Beat(pt.position); yield return Until(() => g.Found, 40f); yield return Wait(S.relockS + 2f);
+                // GATEFIX-1: placed, settled 1 s, then tested where his feet really are with the game's own check; the next safe cell if he shows
+                bool gfHid = false; int gfTried = 0; foreach (var cand in crouchRun ? safeC : safeS) { if (gfTried++ >= 6) break; O.Move.Place(cand, yaw); yield return Wait(1f); if (!g.SightFree(pt.position)) { hide = cand; gfHid = true; break; } }
+                if (!gfHid) { Check22(false, $"{rock.name}, {(crouchRun ? "crouching (forced)" : "standing")}: NO SAFE HIDDEN PLACE once he stands there: in {gfTried} safe cells the game's check sees him where his feet settle"); GazeRig.CrouchForce = -1; continue; }
+                Say($"      {rock.name}: he settled at {Flat(pt.position - c).magnitude:0.0} m from the rock's middle, his feet {pt.position.y - r.GroundY(pt.position.x, pt.position.z):+0.00;-0.00} m from the ground the grid tests; hidden by the game's check there");
+                int l0 = locked; bool beat = g.Calls.Beat(pt.position); yield return Until(() => g.Found, 40f); yield return Wait(S.relockS + 2f);
                 bool stayedHidden = locked == l0 && g.State != GazeState.Locked; var st = g.State; float slid = Flat(pt.position - hide).magnitude;
                 Vector3 outAt = hide; bool gotOut = false; for (float k = 4f; k <= 14f && !gotOut; k += 1f) foreach (var sg in new[] { 1f, -1f }) { var q = hide + side * sg * k; q.y = r.GroundY(q.x, q.z); if (Free(q) && g.SightFree(q)) { outAt = q; gotOut = true; break; } }
                 O.Move.Place(outAt, yaw); yield return Wait(0.3f); if (g.Free) g.Calls.Beat(pt.position); float t0 = Time.time; yield return Until(() => g.State == GazeState.Locked, 30f); bool lockedOut = g.State == GazeState.Locked;
