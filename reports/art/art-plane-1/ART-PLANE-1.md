@@ -36,6 +36,29 @@
 
 **May the ground under the small wreck have humps up to 0.6 m? Yes, with version 5 of its snow.** This changed on 24 December. Version 4 allowed only 0.15 m. The new foot is in [ART-WRECK-FOOT-1](../art-wreck-foot-1/ART-WRECK-FOOT-1.md), with a rule for the height.
 
+## Torn pieces for a trail to the wreck
+
+*Added on 24 December, for the Level Designer's trail. Block-outs, drawn for aircraft A only.*
+
+![trail pieces](trail_pieces.jpg)
+
+**My pick: the engine front with its propeller, then the ribs. The torn wing we already have is the third.**
+
+| Piece | Over the snow | Does it say "aircraft" at 50 m? My reading |
+|---|---|---|
+| 1. Engine front with propeller | 3.7 m | Yes, the clearest of all |
+| 2. End of a wing | 5.5 m | Seen best, but it can also be a slab. We already have a torn wing |
+| 3. Bare ribs of the hull | 3.9 m | It says "wreck". With the propeller near, it says "aircraft" |
+| 4. Hull wall with windows | 3.7 m | No. At 50 m it looks like a small house |
+| 5. Half of the tailplane | 4.8 m | The same as the wing |
+| 6. Landing ski with wheels | 2.7 m | No. Too small, and it looks like a machine |
+
+- **At 50 m every piece is small.** The two far pictures are enlarged three times. On his screen they are a third of that.
+- **The propeller must face him.** Seen from the side it is only a thin bar.
+- **Only I judged them.** Nobody else has said what they see at 50 m.
+- **They stand on flat snow with no drift.** The real ones need a snow foot like the small wreck's.
+- **With B the pieces change.** With C I have not looked. I will not build any before the aircraft is chosen.
+
 ## Files
 
-The shapes: `ArtSource/Vehicles/Plane1/v01/plane.py`. The stills: `render_plane.py`. The sheets: `sheet_plane.py`.
+The shapes: `ArtSource/Vehicles/Plane1/v01/plane.py`. The stills: `render_plane.py`. The sheets: `sheet_plane.py`. The torn pieces: `trail.py`, `render_trail.py`, `sheet_trail.py`.
