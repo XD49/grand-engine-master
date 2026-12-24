@@ -17,6 +17,7 @@ namespace GE.Survival.CrashWatch
     [DefaultExecutionOrder(7000)]
     public sealed class CrashWatchRig : MonoBehaviour
     {
+        public static bool ProbeKeepBank;
         public static bool ForceOn;                 // a probe's switch (the asset on disk stays off)
         public static bool ProbeClearAir;            // a probe: a truly clear day (the land's own fog pushed out past the far clip)
         public static float ShowOverride = -1f;     // a probe: the body's show share, whatever the hour (-1 = the settings)
@@ -171,7 +172,7 @@ namespace GE.Survival.CrashWatch
         // does not stand in the crash world. Taken out here, the camp's own code is not touched: its pieces leave the snow rig's shelter walls and the bank is switched off
         GE.Survival.Camp.WindShelter bankWs; public static int BanksRemoved { get; private set; }
         void BankOffTick()
-        {
+        { if (ProbeKeepBank) return; /* a probe: the night with the bank standing, to compare */
             if (!S.startBankOff) return; if (!bankWs) { if (Time.frameCount % 30 != 0) return; bankWs = FindAnyObjectByType<GE.Survival.Camp.WindShelter>(); if (!bankWs) return; }
             var b = bankWs.Bank; if (!b || !b.gameObject.activeSelf) return;
             foreach (var c in b.GetComponentsInChildren<Collider>(true)) { one.Snow.ExtraWalls.Remove(c); one.Snow.ExtraShare.Remove(c); }
@@ -1036,23 +1037,17 @@ namespace GE.Survival.CrashWatch
         // SLEEPER-FIX-1 (director 12-24: "the whole screen turned black"): in his first Play the body's warmth became NaN (the play log: 84, then NaN, 17.7 m from a fire
         // that had just gone down to embers). A NaN warmth makes the cold look's colour strength NaN and the whole picture goes black, and it never comes back.
         // Where the bad number is made is NOT found yet. Until it is: the last good warmth and health are kept here and put back the same frame, and every input is written once to the log
-        GE.Survival.FireScene.ColdBody nanBody; float okWarmth = 100f, okHealth = 100f, nanSaidT = -99f; public static int NanCaught { get; private set; }
+        GE.Survival.FireScene.ColdBody nanBody; float nanSaidT = -99f; int nanSeenWas; public static int NanCaught { get; private set; }
+        // the NaN's cure is in ColdBody (it does not take a reading that is not a number, and counts it); here only the one red log line, with every reading, so the source can be named
         void NanGuard()
         {
-            if (!nanBody) { if (Time.frameCount % 30 != 0) return; nanBody = FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); if (!nanBody) return; }
-            bool bw = float.IsNaN(nanBody.Warmth) || float.IsInfinity(nanBody.Warmth), bh = float.IsNaN(nanBody.Health) || float.IsInfinity(nanBody.Health);
-            if (!bw && !bh) { okWarmth = nanBody.Warmth; okHealth = nanBody.Health; return; }
-            NanCaught++;
-            if (Time.time - nanSaidT > 5f)
-            {
-                nanSaidT = Time.time; var pl = one != null && one.Valley != null ? one.Valley.Player : null; var w = pl ? pl.GetComponent<GE.Survival.Core.Walker>() : null; var p = pl ? pl.transform.position : nanBody.transform.position;
-                Debug.LogError($"CW NaN guard: warmth {nanBody.Warmth} health {nanBody.Health} at ({p.x:0.0}, {p.y:0.0}, {p.z:0.0}), frame {Time.frameCount}, dt {Time.deltaTime}; felt {nanBody.FeltNow}, eff {nanBody.EffNow}, heat {nanBody.HeatNow}, rate {nanBody.RateNow}, health rate {nanBody.HealthRateNow}"
-                    + (w ? $"; walker: fed {w.Env.Fed}, air {w.Env.AirC}, chill {w.Env.ChillC}, heat {w.Env.HeatC}, felt {w.Env.FeltC}, wind {w.Env.WindMs}, shelter {w.Env.Shelter}, wet {w.Wet}, speed {w.Speed}" : "; no walker on the body")
-                    + $". Put back: warmth {okWarmth:0.0}, health {okHealth:0.0} ({NanCaught} times so far)");
-            }
-            if (bw) nanBody.Warmth = okWarmth; if (bh) nanBody.Health = okHealth;
-            // the frost and the legs follow the warmth and would stay NaN: their setters are private (FireScene/ColdBody.cs is not this folder's), so they are put back by name. The proper place for all of this is one line in ColdBody itself
-            if (bw) foreach (var n in new[] { "FrostShown", "LegsShown" }) { var pi = typeof(GE.Survival.FireScene.ColdBody).GetProperty(n); if (pi != null && pi.CanWrite && pi.GetValue(nanBody) is float f && (float.IsNaN(f) || float.IsInfinity(f))) pi.SetValue(nanBody, okWarmth); }
+            if (!nanBody) { if (Time.frameCount % 30 != 0) return; nanBody = FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); if (!nanBody) return; nanSeenWas = nanBody.NanSeen; }
+            if (nanBody.NanSeen == nanSeenWas) return; NanCaught += nanBody.NanSeen - nanSeenWas; nanSeenWas = nanBody.NanSeen;
+            if (Time.time - nanSaidT < 5f) return; nanSaidT = Time.time;
+            var pl = one != null && one.Valley != null ? one.Valley.Player : null; var w = pl ? pl.GetComponent<GE.Survival.Core.Walker>() : null; var p = pl ? pl.transform.position : nanBody.transform.position;
+            Debug.LogError($"CW NaN: a cold reading was not a number and was not taken (warmth stays {nanBody.Warmth:0.0}, health {nanBody.Health:0.0}) at ({p.x:0.0}, {p.y:0.0}, {p.z:0.0}), frame {Time.frameCount}, dt {Time.deltaTime}; felt {nanBody.FeltNow}, eff {nanBody.EffNow}, heat {nanBody.HeatNow}"
+                + (w ? $"; walker: fed {w.Env.Fed}, air {w.Env.AirC}, chill {w.Env.ChillC}, heat {w.Env.HeatC}, felt {w.Env.FeltC}, wind {w.Env.WindMs}, shelter {w.Env.Shelter}, wet {w.Wet}, speed {w.Speed}" : "; no walker on the body")
+                + $" ({NanCaught} times so far)");
         }
         void LateUpdate()
         {
