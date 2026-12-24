@@ -205,3 +205,9 @@ Owed notes from the Checker's pass on the clothes merge:
 - e8fe272f2 is 6 deaths of 6, not 5 of 5: the 02:31 run on the clothes merge died at the same step.
 - The full log of the one 4488e786a run that passed this step is gone: the next run 1 wrote over `cw30_1_1.log`. Nobody can count its fights.
 - "No fire first": the Office's five day walks light the sleeper's fire first, and all five got home with the core (eb6c80a9f). The Lead has now said the gate's bot may do the same, and shoot the patrol inside 10 m, with the old bot kept behind a switch.
+
+### Second corrections, after the Checker's pass on 850446b76 (12-25)
+
+- "F took no piece: still open, bot aim or game" is WRONG as written. In all five of those runs he was already dead in that step: the game says "the machines tore you down" before it answers F (e8fe272f2 runs 12, 13, 15; 4488e786a runs 22, 24). They prove no fault in the bot's aim and none in the game. The standing-still run with the crosshair ray printed is still to be done, on the Lead's order.
+- "He carries the tree with the rifle on his back" is true of 4 runs only: e8fe272f2 run 14, 4488e786a runs 21, 23, 25. In the other six he died at the felled tree before he had it (run 11 took it after the death line).
+- The exception lines in `log_lines.txt` name where they come from (the UIElements render chain), not what the error is. The error's own text is not on the page yet.
