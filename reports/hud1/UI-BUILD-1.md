@@ -11,7 +11,7 @@ What the test forced is written on every side-by-side and in `reports/hud1/sleep
 5. **The words are about the fire he looks at**, within 4.5 m, not the nearest one. They count from now to the end of the night: the same start fires say "Will not last the night" at noon and "Lasts the night" in the middle of the night.
 6. **No picture for scrap, core, cloth, powder, coal and some others.** They show their names in the slot.
 
-7. **This branch carries FIRE-STATUS-1 (Coder 5's 956fc5fa8), which has not passed.** No fire that said "Lasts the night" was left alone until dawn, and its count is 14% off (limit 10%). The words can be turned off with one switch (`FireLastSettings.on`). Off or wait: the Lead's call. In my own runs the same laid fire, lit the same way at noon, said "Will not last the night" in one run and "Lasts the night" in the next.
+7. **This branch carries FIRE-STATUS-1 (Coder 5's 956fc5fa8), which has not passed.** No fire that said "Lasts the night" was left alone until dawn, and its count is 14% off (limit 10%). The words can be turned off with one switch (`FireLastSettings.on`). Off or wait: the Lead's call. In my own runs the same laid fire, lit the same way at noon, said "Lasts the night" in four runs and "Will not last the night" in one.
 8. **No sleeper still shows these approved parts:** the stamina line, the chosen slot, the red signs other than cold, the build cost, the hold bar, the reload strip. They are shown only in the HUD's own scene (`HudGate.Hud`), not in this world.
 9. **The raid still shows no machine this time.** He faces the fire; the raid runs, the machines are out of the picture.
 
@@ -37,8 +37,8 @@ The blink in the last ten seconds; good signs fading while he aims; the new too-
 - `LoopTools.SleeperWorldGate`: PASSED, 0 errors.
 - `HudGate.Sleeper`: PASSED (`sleeper.txt`). New in it, after the Checker's notes: 35 test and help keys are pressed in the play and none does anything; no text from anyone else in any still; the pack's clicks (made by hand, moved, halved, dropped) pass in **this** world.
 - What the new part found first: H, I, Insert, F3 and the Watcher's keys did things in a play. One of my own runs said PASSED while F3 had brought all the old text back; I saw it in the stills. The check now looks at every canvas.
-- `LoopTools.SleeperWorldGate`: PASSED, 0 errors (`sleeper_world_gate.txt`). It ran before the last three guards (digging text, land text, weather rows).
-- `HudGate.Hud` and `HudGate.Top`: PASSED with the new line; their pictures are from these runs. They ran before the last guards too.
+- `LoopTools.SleeperWorldGate`: PASSED, 0 errors (`sleeper_world_gate.txt`).
+- `HudGate.Hud` and `HudGate.Top`: PASSED with the new line; their pictures are from these runs.
 - The Watcher's light buttons (`WatchBeamTools`): all work with the test switch on.
 - The Watcher's own test (`CwProbe -cw5`): every key works with the switch on. **Red, 1 line: a click on its "Watcher" button does not open the sliders.** The same line is red on `survival/sleeper-1` 923aeb373 without my work. Not fixed; the . key opens the same sliders.
 - **An old error in the Watcher's light:** Unity logs that the shader `GE/WatchBeamLight` does not suit the batching (`_WbShX`). It is in the log of every run and older than this job. The check counted it in one run of five only. Not fixed; it belongs to the light.
