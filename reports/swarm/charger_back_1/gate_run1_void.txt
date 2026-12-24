@@ -1,0 +1,113 @@
+SWARMB 0: ready: wall cells 40, burning pieces 2, gun mods free; flow window 128x128
+SWARMB ok: B0: off at the start (Front); before F12 the keys do nothing True; after F12 the backslash steps Back BackLonger Front ; Page Up made 1 charger; F12 again: test keys on False
+SWARMB M: flat spot -30,-38: rise within 5 m 0.00 m
+SWARMB still stand_front_1_wind_up_his_view.png
+SWARMB still stand_front_2_wind_up_side.png
+SWARMB still stand_front_4_stop_after.png
+SWARMB B run | Front | stand 1 | DEAD | 7.6 s after his first round, 6.3 s after its first wind-up | rounds 52, vent 4, shell 26 | charges 1, crashes 0, hit him 1 | first wind-up 2.42 s, charge 1.53 s 17.9 m turned 0.0 deg, stop 2.15 s
+SWARMB M: flat spot -30,-38: rise within 5 m 0.00 m
+SWARMB B run | Front | stand 2 | DEAD | 7.7 s after his first round, 6.4 s after its first wind-up | rounds 53, vent 4, shell 31 | charges 1, crashes 0, hit him 1 | first wind-up 2.41 s, charge 1.53 s 17.8 m turned 0.0 deg, stop 2.17 s
+SWARMB M: flat spot -30,-38: rise within 5 m 0.00 m
+SWARMB still dodge_front_1_wind_up_his_view.png
+SWARMB still dodge_front_2_wind_up_side.png
+SWARMB still dodge_front_3_charge_gone_past.png
+SWARMB still dodge_front_4_stop_after.png
+BREAKER crashed into a tree (dead tree 27 cm x 8.1 m) after a 25.1 m charge: stunned 2.5 s
+SWARMB still dodge_front_5_stunned.png
+SWARMB B run | Front | dodge 1 | DEAD | 42.1 s after his first round, 46.9 s after its first wind-up | rounds 170, vent 0, shell 125 | charges 6, crashes 1, hit him 0 | first wind-up 2.43 s, charge 2.81 s 34.0 m turned 0.0 deg, stop 2.21 s
+SWARMB M: flat spot -30,-29: rise within 5 m 0.00 m
+BREAKER crashed into a wall () after a 28.5 m charge: stunned 2.5 s
+BREAKER crashed into a tree (dead tree 38 cm x 7.5 m) after a 23.4 m charge: stunned 2.5 s
+SWARMB B run | Front | dodge 2 | DEAD | 36.8 s after his first round, 41.6 s after its first wind-up | rounds 160, vent 0, shell 125 | charges 5, crashes 2, hit him 0 | first wind-up 2.42 s, charge 2.87 s 34.0 m turned 0.0 deg, stop 2.18 s
+SWARMB M: flat spot -30,-20: rise within 5 m 0.00 m
+SWARMB still rock_front_1_wind_up_his_view.png
+SWARMB still rock_front_2_wind_up_side.png
+SWARMB still rock_front_3_charge_gone_past.png
+BREAKER crashed into a rock (gate rock) after a 23.8 m charge: stunned 2.5 s
+SWARMB still rock_front_5_stunned.png
+SWARMB still rock_front_4_stop_after.png
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 3.3 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper) after a 3.7 m charge: stunned 2.5 s
+SWARMB B run | Front | rock 1 | alive, health 66 | 84.0 s after his first round, 88.7 s after its first wind-up | rounds 45, vent 0, shell 42 | charges 15, crashes 3, hit him 13 | first wind-up 2.43 s, charge 1.97 s 23.8 m turned 0.0 deg, stop 2.20 s
+SWARMB M: flat spot -30,-8: rise within 5 m 0.00 m
+BREAKER crashed into a rock (gate rock) after a 23.7 m charge: stunned 2.5 s
+BREAKER crashed into a tree (dead tree 31 cm x 6.9 m) after a 0.7 m charge: stunned 2.5 s
+BREAKER crashed into a tree (dead tree 33 cm x 6.1 m) after a 2.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (dead tree 33 cm x 8.3 m) after a 1.0 m charge: stunned 2.5 s
+SWARMB B run | Front | rock 2 | alive, health 64 | 83.9 s after his first round, 88.7 s after its first wind-up | rounds 45, vent 0, shell 45 | charges 16, crashes 4, hit him 12 | first wind-up 2.38 s, charge 2.01 s 23.7 m turned 0.0 deg, stop 2.22 s
+SWARMB M: flat spot -30,1: rise within 5 m 0.00 m
+SWARMB still stand_back_1_wind_up_his_view.png
+SWARMB still stand_back_2_wind_up_side.png
+SWARMB still stand_back_4_stop_after.png
+SWARMB B run | Back | stand 1 | DEAD | 27.8 s after his first round, 26.5 s after its first wind-up | rounds 146, vent 0, shell 125 | charges 5, crashes 0, hit him 5 | first wind-up 2.40 s, charge 1.62 s 18.3 m turned 0.0 deg, stop 2.13 s
+SWARMB M: flat spot -30,1: rise within 5 m 0.00 m
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 15.5 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+SWARMB B run | Back | stand 2 | DEAD | 20.3 s after his first round, 19.0 s after its first wind-up | rounds 146, vent 0, shell 125 | charges 2, crashes 3, hit him 0 | first wind-up 2.42 s, charge 1.35 s 15.5 m turned 0.0 deg, stop 2.19 s
+SWARMB M: flat spot -30,1: rise within 5 m 0.00 m
+SWARMB still dodge_back_1_wind_up_his_view.png
+SWARMB still dodge_back_2_wind_up_side.png
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 15.5 m charge: stunned 2.5 s
+SWARMB still dodge_back_5_stunned.png
+SWARMB still dodge_back_4_stop_after.png
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a tree (snag 15 cm x 4.0 m) after a 0.0 m charge: stunned 2.5 s
+SWARMB B run | Back | dodge 1 | alive, health 100 | 0.0 s after his first round, 88.6 s after its first wind-up | rounds 0, vent 0, shell 0 | charges 8, crashes 12, hit him 0 | first wind-up 2.40 s, charge 1.29 s 15.5 m turned 0.0 deg, stop 2.18 s
+SWARMB M: flat spot -27,-20: rise within 5 m 0.00 m
+SWARMB B run | Back | dodge 2 | DEAD | 10.1 s after his first round, 15.0 s after its first wind-up | rounds 46, vent 4, shell 30 | charges 2, crashes 0, hit him 0 | first wind-up 2.40 s, charge 2.87 s 34.0 m turned 0.0 deg, stop 2.21 s
+SWARMB M: flat spot -27,-14: rise within 5 m 0.00 m
+SWARMB still rock_back_1_wind_up_his_view.png
+SWARMB still rock_back_2_wind_up_side.png
+SWARMB still rock_back_3_charge_gone_past.png
+BREAKER crashed into a rock (gate rock) after a 23.7 m charge: stunned 2.5 s
+SWARMB still rock_back_5_stunned.png
+SWARMB B run | Back | rock 1 | DEAD | 0.5 s after his first round, 5.2 s after its first wind-up | rounds 5, vent 5, shell 0 | charges 1, crashes 1, hit him 0 | first wind-up 2.43 s, charge 1.98 s 23.7 m turned 0.0 deg, stop 0.00 s
+SWARMB M: flat spot -24,-35: rise within 5 m 0.00 m
+BREAKER crashed into a rock (gate rock) after a 23.8 m charge: stunned 2.5 s
+SWARMB B run | Back | rock 2 | DEAD | 0.5 s after his first round, 5.3 s after its first wind-up | rounds 5, vent 5, shell 0 | charges 1, crashes 1, hit him 0 | first wind-up 2.41 s, charge 2.04 s 23.8 m turned 0.0 deg, stop 0.00 s
+SWARMB M: flat spot -21,-35: rise within 5 m 0.00 m
+SWARMB still stand_backlong_1_wind_up_his_view.png
+SWARMB still stand_backlong_2_wind_up_side.png
+SWARMB still stand_backlong_4_stop_after.png
+SWARMB B run | BackLonger | stand 1 | DEAD | 27.7 s after his first round, 26.4 s after its first wind-up | rounds 143, vent 0, shell 125 | charges 5, crashes 0, hit him 5 | first wind-up 2.41 s, charge 1.49 s 17.9 m turned 0.0 deg, stop 2.20 s
+SWARMB M: flat spot -21,-35: rise within 5 m 0.00 m
+SWARMB B run | BackLonger | stand 2 | DEAD | 28.2 s after his first round, 26.8 s after its first wind-up | rounds 149, vent 0, shell 125 | charges 5, crashes 0, hit him 5 | first wind-up 2.36 s, charge 1.48 s 17.8 m turned 0.0 deg, stop 2.21 s
+SWARMB M: flat spot -21,-35: rise within 5 m 0.00 m
+SWARMB still dodge_backlong_1_wind_up_his_view.png
+SWARMB still dodge_backlong_2_wind_up_side.png
+SWARMB still dodge_backlong_3_charge_gone_past.png
+SWARMB still dodge_backlong_4_stop_after.png
+SWARMB B run | BackLonger | dodge 1 | DEAD | 0.9 s after his first round, 5.6 s after its first wind-up | rounds 9, vent 5, shell 4 | charges 1, crashes 0, hit him 0 | first wind-up 2.42 s, charge 2.89 s 34.1 m turned 0.0 deg, stop 0.00 s
+SWARMB M: flat spot -21,-29: rise within 5 m 0.00 m
+SWARMB B run | BackLonger | dodge 2 | DEAD | 0.6 s after his first round, 5.3 s after its first wind-up | rounds 6, vent 5, shell 1 | charges 1, crashes 0, hit him 0 | first wind-up 2.38 s, charge 2.89 s 34.2 m turned 0.0 deg, stop 0.00 s
+SWARMB M: flat spot -21,-26: rise within 5 m 0.00 m
+SWARMB still rock_backlong_1_wind_up_his_view.png
+SWARMB still rock_backlong_2_wind_up_side.png
+SWARMB still rock_backlong_3_charge_gone_past.png
+BREAKER crashed into a rock (gate rock) after a 23.5 m charge: stunned 2.5 s
+SWARMB still rock_backlong_5_stunned.png
+SWARMB B run | BackLonger | rock 1 | DEAD | 0.5 s after his first round, 5.3 s after its first wind-up | rounds 5, vent 5, shell 0 | charges 1, crashes 1, hit him 0 | first wind-up 2.44 s, charge 2.00 s 23.5 m turned 0.0 deg, stop 0.00 s
+SWARMB M: flat spot -21,-14: rise within 5 m 0.00 m
+BREAKER crashed into a rock (gate rock) after a 23.7 m charge: stunned 2.5 s
+SWARMB B run | BackLonger | rock 2 | DEAD | 0.5 s after his first round, 5.3 s after its first wind-up | rounds 5, vent 5, shell 0 | charges 1, crashes 1, hit him 0 | first wind-up 2.45 s, charge 2.07 s 23.7 m turned 0.0 deg, stop 0.00 s
+SWARMB ok: B1: as built, he stands and fires at the front: dead in 7.6-7.7 s
+SWARMB ok: B2 Back: the same bot: dead after 20.3-27.8 s, vent hits 0
+SWARMB ok: B3 Back: dodged into a rock, fired at the back: dead True in 0.5-0.5 s
+SWARMB B4 Back: dodged in the open, fired at the back: dead False in 0.0-10.1 s, vent hits 0 and 4 (as built 36.8-42.1 s)
+SWARMB ok: B2 BackLonger: the same bot: dead after 27.7-28.2 s, vent hits 0
+SWARMB ok: B3 BackLonger: dodged into a rock, fired at the back: dead True in 0.5-0.5 s
+SWARMB B4 BackLonger: dodged in the open, fired at the back: dead True in 0.6-0.9 s, vent hits 5 and 5 (as built 36.8-42.1 s)
+SWARMB ok: B5: it winds up, charges and turns as before: Front: wind-up 2.43 s, 34.0 m in 2.81 s, turned 0.0; Back: wind-up 2.40 s, 15.5 m in 1.29 s, turned 0.0; BackLonger: wind-up 2.42 s, 34.1 m in 2.89 s, turned 0.0;
+SWARMB exception System.NullReferenceException: Object reference not set to an instance of an object
+SWARMB ok: X: no exception while it played: 0, of them from the swarm's code 0
+SWARMB DONE: 1 NOT: exception

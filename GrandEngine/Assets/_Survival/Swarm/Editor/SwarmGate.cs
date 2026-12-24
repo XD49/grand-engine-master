@@ -93,6 +93,7 @@ namespace GE.Survival.Swarm.EditorTools
             int burning0 = 0; foreach (var p in W.W.Pieces) if (p.AnyBurning) burning0++;
             Log($"0: ready: wall cells {BreakCells.All.Count}, burning pieces {burning0}, gun mods free; flow window {rig.Nx}x{rig.Nz}");
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "5") { SwarmRig.GateOldMove = System.Environment.GetEnvironmentVariable("SWARM_OLD_MOVE") == "1"; yield return WallProbe(rig, life, pl); SwarmRig.GateOldMove = false; yield break; } // step 5 alone, every crossing logged
+            if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "B") { yield return ChargerBack(rig, gun); yield break; } // CHARGER-BACK-1 alone
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "W") { yield return WakeLoop(rig, Object.FindAnyObjectByType<ColdBody>()); yield break; }
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "K") { var kcb = Object.FindAnyObjectByType<ColdBody>(); yield return KnockLoop(rig, kcb); yield return WakeLoop(rig, kcb); yield break; } // KNOCK-FIX + WAKE-LOOP alone
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "4") { yield return Health(rig, gun, pl, fc); yield break; } // SWARM-4 alone

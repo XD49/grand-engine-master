@@ -1,0 +1,95 @@
+SWARMB 0: ready: wall cells 40, burning pieces 2, gun mods free; flow window 128x128
+SWARMB B place 28,-50: badness 0.0 (things and slopes within 38 m); the test wall row taken away
+SWARMB ok: B0: off at the start (Front); before F12 the keys do nothing True; after F12 the backslash steps Back BackLonger Front ; Page Up made 1 charger; F12 again: test keys on False
+SWARMB still stand_front_1_wind_up_his_view.png
+SWARMB still stand_front_2_wind_up_side.png
+SWARMB still stand_front_4_stop_after.png
+SWARMB B run | Front | stand 1 | DEAD | 7.7 s after his first round, 6.4 s after its first wind-up | rounds 53, vent 4 [WindUp,WindUp,WindUp,WindUp], shell 30 | charges 1, crashes 0, hit him 1 | first wind-up 2.42 s, charge 1.47 s 17.9 m turned 0.0 deg, stop 2.22 s
+SWARMB B run | Front | stand 2 | DEAD | 7.6 s after his first round, 6.3 s after its first wind-up | rounds 52, vent 4 [WindUp,WindUp,WindUp,WindUp], shell 28 | charges 1, crashes 0, hit him 1 | first wind-up 2.41 s, charge 1.50 s 17.8 m turned 0.0 deg, stop 2.20 s
+SWARMB B run | Front | wait 1 | DEAD | 1.4 s after his first round, 1.4 s after its first wind-up | rounds 15, vent 5 [WindUp,WindUp,WindUp,WindUp,WindUp], shell 4 | charges 0, crashes 0, hit him 0 | first wind-up 0.00 s, charge 0.00 s 0.0 m turned 0.0 deg, stop 0.00 s
+SWARMB B run | Front | wait 2 | DEAD | 6.2 s after his first round, 6.2 s after its first wind-up | rounds 26, vent 5 [WindUp,WindUp,WindUp,WindUp,WindUp], shell 7 | charges 1, crashes 0, hit him 1 | first wind-up 2.40 s, charge 1.49 s 17.8 m turned 0.0 deg, stop 2.20 s
+SWARMB still dodge_front_1_wind_up_his_view.png
+SWARMB still dodge_front_2_wind_up_side.png
+SWARMB still dodge_front_3_charge_gone_past.png
+SWARMB still dodge_front_4_stop_after.png
+SWARMB B run | Front | dodge 1 | DEAD | 46.0 s after his first round, 50.7 s after its first wind-up | rounds 193, vent 0 [], shell 125 | charges 7, crashes 0, hit him 0 | first wind-up 2.41 s, charge 2.86 s 34.1 m turned 0.0 deg, stop 2.19 s
+SWARMB B run | Front | dodge 2 | DEAD | 45.3 s after his first round, 50.0 s after its first wind-up | rounds 186, vent 0 [], shell 125 | charges 7, crashes 0, hit him 0 | first wind-up 2.41 s, charge 2.86 s 34.1 m turned 0.0 deg, stop 2.18 s
+SWARMB B run | Front | dodge 3 | DEAD | 46.0 s after his first round, 50.7 s after its first wind-up | rounds 191, vent 0 [], shell 125 | charges 7, crashes 0, hit him 0 | first wind-up 2.41 s, charge 2.85 s 34.1 m turned 0.0 deg, stop 2.19 s
+SWARMB B run | Front | dodge 4 | DEAD | 51.7 s after his first round, 56.5 s after its first wind-up | rounds 193, vent 0 [], shell 125 | charges 8, crashes 0, hit him 0 | first wind-up 2.41 s, charge 2.82 s 34.1 m turned 0.0 deg, stop 2.22 s
+SWARMB still rock_front_1_wind_up_his_view.png
+SWARMB still rock_front_2_wind_up_side.png
+SWARMB still rock_front_3_charge_gone_past.png
+BREAKER crashed into a rock (gate rock) after a 23.8 m charge: stunned 2.5 s
+SWARMB still rock_front_5_stunned.png
+SWARMB still rock_front_4_stop_after.png
+SWARMB B run | Front | rock 1 | DEAD | 51.1 s after his first round, 55.8 s after its first wind-up | rounds 179, vent 0 [], shell 125 | charges 7, crashes 1, hit him 2 | first wind-up 2.42 s, charge 1.99 s 23.8 m turned 0.0 deg, stop 2.15 s
+BREAKER crashed into a rock (gate rock) after a 23.8 m charge: stunned 2.5 s
+SWARMB B run | Front | rock 2 | alive, health 66 | 84.0 s after his first round, 88.7 s after its first wind-up | rounds 45, vent 0 [], shell 42 | charges 17, crashes 1, hit him 16 | first wind-up 2.39 s, charge 2.01 s 23.8 m turned 0.0 deg, stop 2.21 s
+SWARMB still stand_back_1_wind_up_his_view.png
+SWARMB still stand_back_2_wind_up_side.png
+SWARMB still stand_back_4_stop_after.png
+SWARMB B run | Back | stand 1 | DEAD | 28.1 s after his first round, 26.8 s after its first wind-up | rounds 149, vent 0 [], shell 125 | charges 5, crashes 0, hit him 5 | first wind-up 2.42 s, charge 1.50 s 17.8 m turned 0.0 deg, stop 2.18 s
+SWARMB B run | Back | stand 2 | DEAD | 27.8 s after his first round, 26.5 s after its first wind-up | rounds 146, vent 0 [], shell 125 | charges 5, crashes 0, hit him 5 | first wind-up 2.39 s, charge 1.54 s 17.9 m turned 0.0 deg, stop 2.19 s
+SWARMB still wait_back_1_wind_up_his_view.png
+SWARMB still wait_back_2_wind_up_side.png
+SWARMB still wait_back_4_stop_after.png
+SWARMB B run | Back | wait 1 | DEAD | 27.5 s after his first round, 27.6 s after its first wind-up | rounds 131, vent 0 [], shell 125 | charges 5, crashes 0, hit him 5 | first wind-up 2.40 s, charge 1.48 s 17.8 m turned 0.0 deg, stop 2.23 s
+SWARMB B run | Back | wait 2 | DEAD | 30.8 s after his first round, 30.9 s after its first wind-up | rounds 136, vent 0 [], shell 125 | charges 6, crashes 0, hit him 6 | first wind-up 2.40 s, charge 1.49 s 17.9 m turned 0.0 deg, stop 2.19 s
+SWARMB still dodge_back_1_wind_up_his_view.png
+SWARMB still dodge_back_2_wind_up_side.png
+SWARMB still dodge_back_3_charge_gone_past.png
+SWARMB still dodge_back_4_stop_after.png
+SWARMB B run | Back | dodge 1 | DEAD | 18.0 s after his first round, 22.8 s after its first wind-up | rounds 87, vent 3 [WindUp,WindUp,WindUp], shell 65 | charges 3, crashes 0, hit him 0 | first wind-up 2.43 s, charge 2.82 s 34.1 m turned 0.0 deg, stop 2.22 s
+SWARMB B run | Back | dodge 2 | DEAD | 16.2 s after his first round, 20.9 s after its first wind-up | rounds 71, vent 3 [WindUp,WindUp,WindUp], shell 50 | charges 3, crashes 0, hit him 0 | first wind-up 2.41 s, charge 2.87 s 34.0 m turned 0.0 deg, stop 2.18 s
+SWARMB B run | Back | dodge 3 | DEAD | 11.0 s after his first round, 15.7 s after its first wind-up | rounds 57, vent 4 [WindUp,WindUp,WindUp,WindUp], shell 39 | charges 2, crashes 0, hit him 0 | first wind-up 2.41 s, charge 2.86 s 34.1 m turned 0.0 deg, stop 2.21 s
+SWARMB B run | Back | dodge 4 | DEAD | 23.0 s after his first round, 27.7 s after its first wind-up | rounds 101, vent 2 [WindUp,WindUp], shell 75 | charges 4, crashes 0, hit him 0 | first wind-up 2.38 s, charge 2.84 s 34.0 m turned 0.0 deg, stop 2.21 s
+SWARMB still rock_back_1_wind_up_his_view.png
+SWARMB still rock_back_2_wind_up_side.png
+SWARMB still rock_back_3_charge_gone_past.png
+BREAKER crashed into a rock (gate rock) after a 23.8 m charge: stunned 2.5 s
+SWARMB still rock_back_5_stunned.png
+SWARMB B run | Back | rock 1 | DEAD | 0.4 s after his first round, 5.1 s after its first wind-up | rounds 5, vent 5 [Stunned,Stunned,Stunned,Stunned,Stunned], shell 0 | charges 1, crashes 1, hit him 0 | first wind-up 2.41 s, charge 1.98 s 23.8 m turned 0.0 deg, stop 0.00 s
+BREAKER crashed into a rock (gate rock) after a 23.8 m charge: stunned 2.5 s
+SWARMB B run | Back | rock 2 | DEAD | 0.4 s after his first round, 5.1 s after its first wind-up | rounds 5, vent 5 [Stunned,Stunned,Stunned,Stunned,Stunned], shell 0 | charges 1, crashes 1, hit him 0 | first wind-up 2.40 s, charge 2.01 s 23.8 m turned 0.0 deg, stop 0.00 s
+SWARMB still stand_backlong_1_wind_up_his_view.png
+SWARMB still stand_backlong_2_wind_up_side.png
+SWARMB still stand_backlong_4_stop_after.png
+SWARMB B run | BackLonger | stand 1 | DEAD | 27.7 s after his first round, 26.4 s after its first wind-up | rounds 145, vent 0 [], shell 125 | charges 5, crashes 0, hit him 5 | first wind-up 2.42 s, charge 1.51 s 17.8 m turned 0.0 deg, stop 2.17 s
+SWARMB B run | BackLonger | stand 2 | DEAD | 28.0 s after his first round, 26.7 s after its first wind-up | rounds 148, vent 0 [], shell 125 | charges 5, crashes 0, hit him 5 | first wind-up 2.41 s, charge 1.47 s 17.9 m turned 0.0 deg, stop 2.21 s
+SWARMB still wait_backlong_1_wind_up_his_view.png
+SWARMB still wait_backlong_2_wind_up_side.png
+SWARMB still wait_backlong_4_stop_after.png
+SWARMB B run | BackLonger | wait 1 | DEAD | 27.9 s after his first round, 27.9 s after its first wind-up | rounds 134, vent 0 [], shell 125 | charges 5, crashes 0, hit him 5 | first wind-up 2.42 s, charge 1.51 s 17.9 m turned 0.0 deg, stop 2.17 s
+SWARMB B run | BackLonger | wait 2 | DEAD | 22.8 s after his first round, 22.8 s after its first wind-up | rounds 109, vent 1 [WindUp], shell 100 | charges 4, crashes 0, hit him 4 | first wind-up 2.39 s, charge 1.50 s 17.8 m turned 0.0 deg, stop 2.20 s
+SWARMB still dodge_backlong_1_wind_up_his_view.png
+SWARMB still dodge_backlong_2_wind_up_side.png
+SWARMB still dodge_backlong_3_charge_gone_past.png
+SWARMB still dodge_backlong_4_stop_after.png
+SWARMB B run | BackLonger | dodge 1 | DEAD | 1.4 s after his first round, 6.1 s after its first wind-up | rounds 15, vent 5 [Charge,Charge,Recover,Recover,Recover], shell 7 | charges 1, crashes 0, hit him 0 | first wind-up 2.41 s, charge 2.86 s 34.1 m turned 0.0 deg, stop 0.00 s
+SWARMB B run | BackLonger | dodge 2 | DEAD | 0.7 s after his first round, 5.4 s after its first wind-up | rounds 8, vent 5 [Charge,Charge,Charge,Charge,Recover], shell 3 | charges 1, crashes 0, hit him 0 | first wind-up 2.40 s, charge 2.83 s 34.0 m turned 0.0 deg, stop 0.00 s
+SWARMB B run | BackLonger | dodge 3 | DEAD | 0.6 s after his first round, 5.3 s after its first wind-up | rounds 7, vent 5 [Charge,Charge,Charge,Recover,Recover], shell 2 | charges 1, crashes 0, hit him 0 | first wind-up 2.41 s, charge 2.85 s 34.0 m turned 0.0 deg, stop 0.00 s
+SWARMB B run | BackLonger | dodge 4 | DEAD | 0.4 s after his first round, 5.2 s after its first wind-up | rounds 5, vent 5 [Charge,Charge,Charge,Charge,Charge], shell 0 | charges 1, crashes 0, hit him 0 | first wind-up 2.40 s, charge 0.00 s 0.0 m turned 0.0 deg, stop 0.00 s
+SWARMB still rock_backlong_1_wind_up_his_view.png
+SWARMB still rock_backlong_2_wind_up_side.png
+SWARMB still rock_backlong_3_charge_gone_past.png
+BREAKER crashed into a rock (gate rock) after a 23.8 m charge: stunned 2.5 s
+SWARMB still rock_backlong_5_stunned.png
+SWARMB B run | BackLonger | rock 1 | DEAD | 0.4 s after his first round, 5.1 s after its first wind-up | rounds 5, vent 5 [Stunned,Stunned,Stunned,Stunned,Stunned], shell 0 | charges 1, crashes 1, hit him 0 | first wind-up 2.39 s, charge 2.06 s 23.8 m turned 0.0 deg, stop 0.00 s
+BREAKER crashed into a rock (gate rock) after a 23.8 m charge: stunned 2.5 s
+SWARMB B run | BackLonger | rock 2 | DEAD | 0.5 s after his first round, 5.2 s after its first wind-up | rounds 5, vent 5 [Stunned,Stunned,Stunned,Stunned,Stunned], shell 0 | charges 1, crashes 1, hit him 0 | first wind-up 2.41 s, charge 2.01 s 23.8 m turned 0.0 deg, stop 0.00 s
+SWARMB ok: B1: as built, he stands and fires at the front: dead in 7.6-7.7 s
+SWARMB ok: B2 Back: the same bot: dead after 27.8-28.1 s, vent hits 0
+SWARMB ok: B3 Back: dodged into a rock, fired at the back: dead True in 0.4-0.4 s
+SWARMB ok: B4 Back: dodged in the open, fired at the back: all dead True: 18.0 s (3 charges, vent 3); 16.2 s (3 charges, vent 3); 11.0 s (2 charges, vent 4); 23.0 s (4 charges, vent 2); as built 45.3-46.0 s
+SWARMB B6 Back: he stands and fires at the front only in the wind-up: dead True in 27.5-30.8 s (as built 1.4-6.2 s)
+SWARMB ok: B2 BackLonger: the same bot: dead after 27.7-28.0 s, vent hits 0
+SWARMB ok: B3 BackLonger: dodged into a rock, fired at the back: dead True in 0.4-0.5 s
+SWARMB ok: B4 BackLonger: dodged in the open, fired at the back: all dead True: 1.4 s (1 charges, vent 5); 0.7 s (1 charges, vent 5); 0.6 s (1 charges, vent 5); 0.4 s (1 charges, vent 5); as built 45.3-46.0 s
+SWARMB B6 BackLonger: he stands and fires at the front only in the wind-up: dead True in 22.8-27.9 s (as built 1.4-6.2 s)
+SWARMB ok: B5: it winds up, charges and turns as before: Front: wind-up 2.41 s, 34.1 m in 2.86 s, turned 0.0; Back: wind-up 2.43 s, 34.1 m in 2.82 s, turned 0.0; BackLonger: wind-up 2.41 s, 34.1 m in 2.86 s, turned 0.0;
+SWARMB still night_Front_wind_up_his_view.png
+SWARMB still night_Front_wind_up_behind.png
+SWARMB still night_Back_wind_up_his_view.png
+SWARMB still night_Back_wind_up_behind.png
+SWARMB ok: X: no exception while it played: 0, of them from the swarm's code 0
+SWARMB DONE: all ok

@@ -76,6 +76,18 @@ namespace GE.Survival.Swarm
         float stateT, yaw, stepT, gait; Vector3 chargeDir; float chargeYaw0;
         static readonly Color glowC = new Color(1f, 0.38f, 0.1f);
 
+        // CHARGER-BACK-1 (director 12-25, a test switch, off at the start: ChargerWeak): the vent and its light sit at its back instead of its
+        // brow. The light on the snow in front stays: it is the warning of the charge. Read-outs for the gate
+        public int VentHits { get; private set; } public int ShellHits { get; private set; } public string VentIn { get; private set; } = ""; // the state it was in at each vent hit
+        public Vector3 BackPoint => body.TransformPoint(new Vector3(0f, settings.bodyM.y * 0.9f, -(settings.bodyM.z * 0.5f + 0.2f)));
+        public Vector3 BrowPoint => body.TransformPoint(new Vector3(0f, settings.bodyM.y * 0.9f, settings.bodyM.z * 0.5f + 0.2f));
+        ChargerWeak.Spot ventAt; bool wasLong; bool LongOpen => ChargerWeak.Now == ChargerWeak.Spot.BackLonger && (Now == State.Charge || Now == State.Recover);
+        void PlaceVent()
+        {
+            ventAt = ChargerWeak.Now; float side = ventAt == ChargerWeak.Spot.Front ? 1f : -1f; var b = settings.bodyM;
+            vent.localPosition = new Vector3(0f, b.y * 0.9f, side * (b.z * 0.5f + 0.2f)); vent.localRotation = Quaternion.Euler(0f, side > 0f ? 0f : 180f, 0f);
+        }
+
         public static SwarmBreaker Make(Vector3 at, Vector3 face)
         {
             var go = new GameObject("wall breaker"); go.transform.position = at;
@@ -104,6 +116,7 @@ namespace GE.Survival.Swarm
             ventMat = Mat(new Color(0.25f, 0.12f, 0.06f), Color.black, 0.6f); vent.GetComponent<Renderer>().sharedMaterial = ventMat;
             ventCol = vent.GetComponent<Collider>(); ventCol.enabled = false;
             ventLight = new GameObject("vent light").AddComponent<Light>(); ventLight.transform.SetParent(vent, false); ventLight.transform.localPosition = Vector3.forward * 1.5f;
+            PlaceVent();
             ventLight.type = LightType.Point; ventLight.color = glowC; ventLight.range = 10f; ventLight.intensity = 0f; ventLight.shadows = LightShadows.None;
             // FIRST-RAID-1b: a light on the snow in front of it (a lit patch reads through near fog where a small glowing eye does not)
             groundLight = new GameObject("ground light").AddComponent<Light>(); groundLight.transform.SetParent(body, false); groundLight.transform.localPosition = new Vector3(0f, 1.6f, b.z * 0.5f + 0.6f); groundLight.transform.localRotation = Quaternion.Euler(70f, 0f, 0f);
@@ -227,6 +240,9 @@ namespace GE.Survival.Swarm
                     if (now - stateT >= S.recoverS) Go(State.Walk);
                     break;
             }
+            if (ventAt != ChargerWeak.Now) PlaceVent();
+            if (LongOpen) { ventCol.enabled = true; Glow = Mathf.Max(Glow, 0.6f); wasLong = true; } // the third setting: open through the charge and the stop after it, and it glows while it is open
+            else if (wasLong) { wasLong = false; ventCol.enabled = Now == State.WindUp || Now == State.Stunned; }
             // seen: it crouches, the vent glows; heard: the whine rises with the wind-up
             body.localPosition = new Vector3(0f, 0.6f - 0.35f * Lowered, 0f); body.localRotation = Quaternion.Euler(6f * Lowered, 0f, 0f);
             if (Now == State.Stunned) { float k = Time.time - stateT; float shake = Mathf.Exp(-k * 1.6f); body.localRotation *= Quaternion.Euler(-14f * shake + Mathf.Sin(k * 9f) * 3f * shake, 0f, Mathf.Sin(k * 6.5f) * 9f * shake); } // the stagger
@@ -332,7 +348,7 @@ namespace GE.Survival.Swarm
         public void Hit(float dmg, Vector3 point, bool weakPoint)
         {
             if (Now == State.Dead) return; var S = settings;
-            bool open = weakPoint && (Now == State.WindUp || Now == State.Stunned); Hunting = true; clearOfWake = true; holding = false; lostDown = false; huntTo = Mathf.Max(huntTo, Time.time + 8f); // shot: it has him again (8 s, then reach decides)
+            bool open = weakPoint && (Now == State.WindUp || Now == State.Stunned || LongOpen); if (open) { VentHits++; VentIn += (VentIn == "" ? "" : ",") + Now; } else ShellHits++; Hunting = true; clearOfWake = true; holding = false; lostDown = false; huntTo = Mathf.Max(huntTo, Time.time + 8f); // shot: it has him again (8 s, then reach decides)
             Hp -= open ? dmg : dmg * S.armourX;
             // the hit sound is the gun's (bullet_hit_b); the breaker adds none (Lead 12-19)
             if (Hp <= 0f) Die();
