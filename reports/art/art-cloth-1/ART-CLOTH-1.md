@@ -10,6 +10,10 @@ His note: "please make cloth that cover the mouth not have any hole.. now it is 
 
 ![play camera](mantle_play.jpg)
 
+Aiming and running. Blender, not the game:
+
+![aiming and running](mantle_poses.jpg)
+
 Still weak:
 - The strip round his eyes is open, and the grey there is the test body. What his eyes look like is still an open question.
 - A few ragged bits of the hood stick through the cape at his right shoulder.
@@ -25,6 +29,7 @@ What I changed on 2:
 4. The cape stands a little wider, because the grey sleeve came through it at the left shoulder.
 5. The foot rags are gone, as he picked.
 6. It has 1 856 triangles without the pack (it had 2 508).
+7. From behind with the pack on it shows 34 307 ochre pixels (it had 32 251). The table further down has the old number.
 
 **Everything below is the card as he saw it, with the old Mantle.** The model file has the new one.
 
