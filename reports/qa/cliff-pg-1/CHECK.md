@@ -1,3 +1,23 @@
+# Check: CLIFF-PG-1, second read (Coder 6)
+
+**PASS.** The corrections are in; the job is closed as void work.
+
+Checked at `4239d6455` on `claude/coder6-freeclimb-0f9443`, not on main.
+
+- The page says VOID at the top and keeps con 2 for every rock.
+- The stop at 7.0 m is named as having another cause, not found.
+- `climb_B_upper.png` says "TEST ONLY: walk rules OFF" on its last frame.
+- Con 6 now gives 6 of 13 with the rules on and 10 with them off.
+- The mended swap gives its numbers: 20.4 straight on, 121 from the side, limit 3.
+- The log now holds the second set of 3 tries for each way, the see-through counts, the fit of the solid shapes and the 16.4 m.
+- `swap/bend_clear_0m_straighton_400.png` shows the slits at 400 m.
+
+**Still open, for the walk-rule fix:** what stops him at 7.0 m. Coder 6 says that the gate will list that case by itself.
+
+**Not proved:** the faint slits in fog at 210 m have no picture. The wall is void, so nothing needs doing.
+
+---
+
 # Check: CLIFF-PG-1, second pass (Coder 6)
 
 **PASS WITH NOTES.** The two main faults repeat, but the walk rules are only one of two things that stop him in the notch.
