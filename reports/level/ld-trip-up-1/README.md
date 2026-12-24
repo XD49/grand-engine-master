@@ -1,35 +1,43 @@
 # LD-TRIP-UP-1: the first trip up
 
-**Counted on the new 8 km land, which is not in the game yet.** The pilot, the mast and the small wreck have places only there.
+**Counted on the new 8 km land. None of it is in the game yet.** The pilot, the mast and the small wreck have places only there.
 
-Crash, then the pilot with the suit and the mast, then the small wreck with ten pieces of wood and a worn light gun. Counted with Systems' cold rules, not played.
+Version 2, on 1 m ground. Version 1 stood on 9.8 m cells, and its numbers are replaced.
 
-**Taken as true, not yet answered by the director:** the mast stands beside the pilot, the first finds lie on open low ground, and a seed with no rock near the crash is all right. These are the Lead's picks.
+Crash, then the pilot with the suit and the mast, then the small wreck with ten pieces of wood and a worn light gun. Counted with Systems' cold rules and their wind that grows with height. Nobody has played it.
+
+**The Lead's picks. The director has not answered yet:**
+
+- The mast stands beside the pilot: **assumed, not decided.**
+- The first finds lie on open low ground: **assumed, not decided.**
+- A world with no rock near the crash is all right: **assumed, not decided.**
 
 ## Faults first
 
-1. **Going up and home in one day works on seed 1 only.** Seed 2 needs 29.6 minutes and seed 3 needs 25.9. The day has 20, and he dies in the dark on the way home. My earlier page said one day is enough. That was wrong, and the Checker found it.
-2. **On seed 2 the pilot and the wreck lie on opposite sides of the crash.** He walks 14 minutes from one to the other, back past the crash. He must leave by 07:45, or it is dark before he reaches the wreck.
-3. **He may never find the wreck.** On seeds 2 and 3, 0 to 15 parts in 100 of it come through the day fog, from the crash or from the pilot. On seed 1 it is 35 to 39. Nothing else tells him that it is there.
-4. **If he walks 30% slower, as in deep snow, seed 2 kills him before he reaches the wreck.** On seed 3 he arrives at 22:00 with half his health.
-5. **On seed 1 ten pieces lit on arrival kill him.** The fire is out before morning, and he dies at 04:21. He must keep most of the wood for the night.
+1. **One day is enough on seed 1 only, of these three.** Seed 2 needs 23.4 minutes and the day has 20. He dies on the way home at 22:52. On seed 3 he gets home alive at 20:38, after dark.
+2. **On seed 2 the pilot and the wreck lie on opposite sides of the crash.** He walks 10 minutes from one to the other and passes close to home. 16 of the 40 seeds are like that.
+3. **He may miss the wreck.** By day about a third of it comes through the fog from the crash, on these three seeds. Nothing else tells him that it is there. On seeds 19, 32 and 38 it is nearly hidden.
+4. **Ten pieces lit on arrival kill him on seeds 1 and 3.** The fire is out before morning. He must keep most of the wood for the night, and nothing tells him so.
+5. **Walking 30% slower, as in deep snow, breaks seed 2.** He arrives at 22:19 with a third of his health. With wind on top he dies before he arrives.
 6. **It starts in made clothes, with full warmth, at 07:00.** Making the clothes comes before, and is not counted.
 
 ## Seeds 1 to 3
 
 | | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|
-| Crash to pilot | 4 min, 36 m up | 4 min, 34 m up | 4 min, 25 m up |
-| Warmth at the pilot, made clothes | 82 | 83 | 91 |
-| Pilot to wreck | 6 min, 81 m up | 14 min, 80 m up | 11 min, 86 m up |
-| He reaches the wreck at | 13:38 | 18:14 | 16:37 |
-| Warmth there, in the suit | 91 | 87 | 75 |
-| Lowest warmth on the way, suit | 66 | 69 | 75 |
-| The same on a windy day (2 m/s) | 17 | 18 | 67 |
-| Leaves the crash by, at the latest | 12:15 | 07:45 | 09:15 |
-| Without the suit | dead 13:41 | dead 16:55 | dead 15:28 |
-| Wreck to home | 6 min | 10 min | 9 min |
-| **Up and home in one go** | **18.1 min, home 17:51** | **29.6 min, dies 22:30** | **25.9 min, dies 22:41** |
+| Pilot, metres east and north of the crash | 332, -50 | -304, -108 | -366, -28 |
+| Small wreck | 274, 352 | 364, 206 | -258, -438 |
+| Crash to pilot | 4.0 min, 36 m up | 4.9 min, 37 m up | 4.3 min, 25 m up |
+| Warmth at the pilot, made clothes | 81 | 65 | 89 |
+| Pilot to wreck | 6.3 min, 81 m up | 10.3 min, 89 m up | 7.6 min, 105 m up |
+| He reaches the wreck at | 13:47 | 16:42 | 14:43 |
+| Warmth there, in the suit | 92 | 81 | 76 |
+| Lowest warmth on the way, suit | 65 | 46 | 76 |
+| The same on a windy day (2 m/s) | 14 | 0, alive | 60 |
+| Leaves the crash by, at the latest | 12:06 | 09:15 | 11:12 |
+| Without the suit | dead 13:43 | dead 15:38 | dead 14:25 |
+| Wreck to home | 6.0 min | 6.2 min | 7.5 min |
+| **Up and home in one go** | **18.3 min, home 17:59** | **23.4 min, dies 22:52** | **21.4 min, home 20:38** |
 | **Night in the wreck, home next day** | lives | lives | lives |
 
 Sheets: [seed 1](trip_seed1.png), [seed 2](trip_seed2.png), [seed 3](trip_seed3.png).
@@ -38,35 +46,53 @@ Sheets: [seed 1](trip_seed1.png), [seed 2](trip_seed2.png), [seed 3](trip_seed3.
 
 ## Where he needs a fire
 
-- **On the way up, by day: nowhere,** on these three seeds, calm or windy.
-- **In the wreck at night: always.** With no wood he dies between 20:55 and 22:11.
-- **The ten pieces are enough on all three seeds, if he makes two fires:** two pieces when he arrives, eight at 20:00. He then keeps full health and walks home warm in the morning.
-- He sleeps on the bed inside. I counted the usual wind side and the worst one, and both are safe.
+- **On the way up, by day: nowhere,** on these three seeds, calm or windy. On seed 2 a windy day takes all his warmth on the way, but not his life.
+- **In the wreck: always.** With no wood he dies at 20:53, 21:22 and 18:54.
+- **Ten pieces are enough if he makes two fires:** two pieces when he arrives, eight at 20:00. That works on all three, with the wind on either side, and he walks home warm in the morning.
+- On seed 3 the first fire is a must. It stands 105 m up, and without it he is dead before 20:00.
 
 ## All 40 seeds
 
-- **Three have no wreck place:** 17, 19 and 32. My rule wants flat dry ground 80 to 110 m up that he can reach and leave warm in the suit. It finds none there.
-- **On seed 27 he dies on the way from the pilot.** The shortest way climbs over 109 m.
-- **On the other 36 he reaches the wreck before dark,** if he starts at 07:00. He gets there after 8 to 20 minutes, 14.6 on the middle seed.
-- **Only 8 let him go up and home in one day:** 1, 8, 10, 12, 28, 30, 31 and 34. On 19 other seeds he dies on the way home.
-- **On all 36, two pieces and then eight keep him alive.** Seed 10 is the hardest, with 31 health left.
-- **Ten pieces lit at once kill him on 13 seeds,** and on 21 with the wind on the bad side.
-- **30% slower, he dies before the wreck on 12 seeds.**
+- **Every seed has a place for the wreck now,** and he reaches it alive and before dark, if he starts at 07:00 on a calm day. That takes 8.7 to 18.3 minutes.
+- **On 14 seeds he can go up and home in one day:** 1, 5, 6, 7, 9, 12, 13, 15, 16, 18, 30, 33, 35 and 37.
+- **On 8 seeds he dies on the way home** if he does not stay: 2, 19, 21, 22, 24, 26, 32 and 38.
+- **Two pieces and then eight keep him alive on all 40.** Seed 30 is the hardest, with 21 health left.
+- **Ten pieces lit at once kill him on 16 seeds** in the night, and on 30 with the wind on the bad side.
+- **30% slower, he dies before the wreck on seeds 19, 24 and 26.** With wind as well, on 9 seeds.
+
+## What the 1 m ground changed
+
+- **The old wreck places were not near water.** The nearest creek or lake was 100 m or more away. So they did not have the sleepers' fault.
+- **But better places were hidden.** On seeds 2 and 3 the old ground had humps of 0.6 to 1.6 m or a 20° slope. The fine ground shows flatter spots that he reaches sooner. The 9.8 m cells had smoothed them away.
+- Seed 2's trip went from 29.6 to 23.4 minutes, seed 3's from 25.9 to 21.4.
+- Seeds 17, 19, 27 and 32 failed before. They work now.
+- The pilot stays within 60 m of its old place on 38 seeds. Seeds 24 and 38 got a new one.
+- **No way crosses open water.** Some cross ice: 42, 90 and 188 m on the way up on seeds 1 to 3.
+- **He walks all the way.** A faster way with climbing saves at most a minute on these three seeds, but asks for up to 64 m of climbing in one go. A full stamina bar gives about 13 m.
+
+## The rule for the wreck, for any seed
+
+The soonest reached spot from the crash that has all of these:
+
+- 80 to 110 m above the crash, on ground he can walk to.
+- 15° or less over 14 x 14 m, with no hump or hollow over 0.6 m. Art says 15° is fine.
+- More than 25 m from any water, and he can walk all round it.
+- He gets home warm in the suit, but not in made clothes.
 
 ## What this means
 
-- The trip is a two-day trip on most seeds. I think that is good: the wood in the wreck then has a clear use, and the night up there is the event.
-- But the game must show him that he should stay. By 16:37 or 18:14 the light is going, and home is 9 or 10 minutes away.
-- The pilot and the wreck are placed by a rule about walking time and clothes. LD-CLIFF-FREE-1 says how. Whether that is all right is a question for the Lead.
+- It is a two-day trip on 26 of 40 seeds. I think that is good: the wood in the wreck then has a clear use, and the night up there is the event.
+- But the game must show him that he should stay, and that the wood is for the night.
 
 ## What is a guess
 
-- His speed (2.18 m/s on firm ground, slower on slopes), one minute at each place, and a full warmth at the start.
-- Systems' wind curve above 20 m, and the suit's +9.
-- The ground is on 9.8 m cells. Creeks and small banks are missing, so the real ways are a little longer.
-- How far the mast's lamp carries in fog. A third of the mast itself comes through from the crash.
+- His speed (about 1.75 m/s on the flat, slower on slopes), one minute at each place, and full warmth at the start.
+- Systems' wind curve, and the suit's +9.
+- The 0.6 m for humps is mine. Art has not tested humps, only slopes.
+- I looked 1,000 m around the crash. Nothing farther was searched.
+- Loose rocks and trees are not in the ways.
 
 ## For the others
 
 - [trips.json](trips.json): every seed, with ways, clock, warmth and nights.
-- To repeat, in `tools/level/ld_gen8/`: `free1.py`, `free2.py`, then `trip1.py` and `trip1_draw.py`.
+- To repeat, in `tools/level/ld_gen8/`: `patch/raid.cs.txt` with the box `-1000 -1000 2001 2001`, then `land1m.py`, then `trip1.py` and `trip1_draw.py` with `FINE` set to the dump folder.

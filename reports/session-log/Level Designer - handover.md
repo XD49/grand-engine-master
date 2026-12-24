@@ -215,3 +215,6 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-LAND-GAP-1: what the 8 km land needs in the game. make_round.py still fits Coder 3's ValleyNet.cs of today.
 - Corrected: "crash places 4,413 m apart" was wrong (two coordinate systems). LD-CLIFF-FREE-1 has the Checker's seven notes.
 - Next: ask the Lead.
+- LD-TRIP-UP-1 version 2 (Lead's order): counted on 1 m ground with land1m.py. All 40 seeds have a wreck place now, and one day is enough on 14. Version 1's numbers (8 seeds, 36 seeds, 29.6 min) are dead.
+- Use walking ways only. The fastest way climbs up to 78 m by hand in one go.
+- LD-RAID-GROUND-1 has the Checker's six notes. LD-LAND-GAP-1 lists which pages to recount.

@@ -10,7 +10,7 @@ A proposal. Counted from the numbers of 40 plain seeds. Nothing is built, and no
 2. **In made clothes he gets almost none of these finds.** On 28 of 40 seeds he gets none within 10 minutes and home warm. Rock starts too high, in the cold. So the first loot must lie on open ground, and rock is for the man with the suit.
 3. **Many climbs are longer than one bar of stamina.** One bar climbs about 13 m. Within 15 minutes of the crash 4 in 10 finds need more, and on the whole map 8 in 10. Without small ledges to rest on, he falls.
 4. **My land points are 9.8 m apart.** I cannot see a cliff lower than about 10 m, or any ledge. The game may show more small rock than I count, also near the crash.
-5. **Seeds 17, 19 and 32 have no place for the small wreck** that he can reach and leave warm. There he needs a fire on the way.
+5. **Seeds 17, 19 and 32 have no place for the small wreck** that he can reach and leave warm. There he needs a fire on the way. **Update:** on 1 m ground all three have a place. All pilot and wreck places on this page are replaced by [LD-TRIP-UP-1](../ld-trip-up-1/README.md), version 2.
 6. **The small wreck can be missed.** On 24 of 37 seeds he can see it from the crash or from the pilot. On 13 he must come across it. **That counts hills only, not fog.** The 22 wrecks in line with the crash stand 396 to 931 m away. By the game's day fog about a third shows at 450 m, and nothing past 820 m. So in fog he will miss it more often. On the middle seed 3 parts in 10 of the lamp's mast come through; how far its light carries is not counted.
 
 ## Three seeds

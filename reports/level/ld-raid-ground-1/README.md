@@ -12,7 +12,7 @@ Everything here is counted from numbers. Nobody has played it, and nothing is bu
 1. **My sleeper list was for a land the game does not have.** LD-SLEEPER-1 used the new round 8 km land. The crash world still runs the old land. (An earlier version of this page said that the two crash places are 4,413 m apart. That number was wrong and means nothing: I compared positions from two different systems.) On the old land, 6 of the 9 listed places fail the game's own check even after its 20 m move.
 2. **Five of the nine listed places are poor even on the 8 km land.** I had checked them on 9.8 m cells, which hide creeks and banks. On 1 m ground, seed 1 places 2 and 3 stand 1 m from water and cannot be moved clear within 20 m. Seed 2 place 1 and seed 3 place 3 have banks of about 30°. The listed way to seed 2 place 2 crosses 91 m of open water; the best way I find now still crosses 9 m. Seed 1 place 1, seed 2 place 3 and seed 3 place 2 fail only by a little: the check moves them 5 to 10 m. Only seed 2 place 2 and seed 3 place 1 pass as listed. If the 8 km land goes in, the sleeper list must be made again on 1 m ground.
 3. **The ice numbers in LD-SLEEPER-1 were too low.** It counted lakes only, not creeks.
-4. **The wood is not certain.** The trees here are the land's lone dead trees. Coder 3's log calls them "drawn only", and the axe's list held 0 trees. If that is still so, he cannot cut them.
+4. **The wood is not proved.** Coder 3's newest log (24 Dec, 14:17, not committed yet) says that he can fell 16 dead trees within 150 m of the pick, the nearest at 27 m. Felling one and carrying the wood is not tested.
 5. **Rocks are not in my count.** Cover rocks can hide a machine, and can be cover from the Watcher. The game lays them after the sleepers.
 6. **The walking minutes are a guess:** 1.7 m/s on the flat, slower uphill and downhill, no deep snow, no load.
 
@@ -37,15 +37,16 @@ Sheets: [seed 1](game_today_seed1.png), [seed 2](game_today_seed2.png), [seed 3]
 
 ### Why seed 1, place 1
 
-- It has the most wood of the nine: 10 dead trees within 100 m, the nearest at 27 m.
-- He sees every machine at 48 m or more. They start 40 to 55 m out.
+- It has the most wood of the nine within 100 m: 10 dead trees, the nearest at 27 m. Within 60 m it has 4, and the reserve has 5.
+- On bare ground he sees every machine at 48 m or more. They start 40 to 55 m out. Coder 3's log has a cover rock 31 m from the pick. Whether it hides a machine is not tested.
 - The way home goes down 32 m and up only 8 m.
 - Its weak point: 9 m of the way home is steeper than 15°, 72 m from the sleeper. There are 19 m of ice.
-- He comes from behind it. It faces down the slope, away from the crash.
+- He comes from its right side. It faces down the slope (39°), and his way arrives from 135°. An earlier version said "from behind"; that holds only for the straight line from the crash.
 
 ### Why seed 2, place 1 is the reserve
 
 - The ground is the flattest round the sleeper, and he sees every machine at 55 m.
+- He comes from the front here, 44° off its face.
 - The nearest tree is 38 m away. The land rises on 17 of 36 sides, so machines come down on him.
 
 ### Hardest
@@ -76,8 +77,8 @@ Sheets: [seed 1](new_8km_seed1.png), [seed 2](new_8km_seed2.png), [seed 3](new_8
 
 - [sleepers_game_land.json](sleepers_game_land.json) has the nine places with facing, way and scene position.
 - [first_sleepers_game_today.txt](first_sleepers_game_today.txt) has the nine places in the same columns as `first_sleepers.txt`. The crash is the scene's (8, -130).
-- **Why the coder's own rule finds no place on seed 1:** it wants a straight way from the crash with nothing over 25° and no water. On a 10 m grid that leaves 2 of 846 good spots on seed 1, 92 of 857 on seed 2 and 0 of 440 on seed 3. He does not walk straight, he goes round. My ways go round: on seed 1 place 1 the steepest is 18°, where the straight line has 50°.
-- The coder's rule also wants 60° between sleepers as seen from the crash. Mine are 150 m apart, not 60°: seed 1 places 1 and 2 are 37° apart.
+- **Why the coder's older rule found no place on seed 1** (his file of today only ranks places by the straight way, it no longer refuses them): it wanted a straight way from the crash with nothing over 25° and no water. On a 10 m grid that left 2 of 846 good spots on seed 1, 92 of 857 on seed 2 and 0 of 440 on seed 3. He does not walk straight, he goes round. My ways go round: on seed 1 place 1 the steepest is 18°, where the straight line has 50°.
+- His rule also wanted 60° between sleepers as seen from the crash. Mine are 150 m apart, not 60°: seed 1 places 1 and 2 are 37° apart.
 
 ## What differs between the two lands
 
@@ -85,7 +86,7 @@ That list, and the job of putting the 8 km land into the game, are in [LD-LAND-G
 
 ## What the game must check
 
-1. Can he cut the lone dead trees, and does loose wood lie under them?
+1. Does felling one of the 16 dead trees give wood he can carry to a fire?
 2. Do machines cross the ice, and do they stop at open water?
 3. Does a rock hide any side at the picked place?
 4. Is the way home clear with the wreck and rocks laid?

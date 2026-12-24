@@ -37,8 +37,17 @@ A brief for a later coder job. Read from Coder 3's branch on 24 Dec 2026, not ru
 
 ## Which of my pages stand on the 8 km land
 
-- **Still in use:** LD-SLEEPER-1, LD-CLIFF-FREE-1, LD-CLIFF-PATCH-1, LD-TRIP-UP-1, and the second table of LD-RAID-GROUND-1.
-- **Older:** LD-MAP8-1, LD-FIRST-8, LD-CLIFF-1 to 3, LD-CLIFF-TEST-1 to 3, LD-ABOVE-1 and 2, LD-FAR-1, LD-MARK-1 to 4.
-- **On the game's land of today:** the first table of LD-RAID-GROUND-1.
+The order is the order of work once the land is in the game.
 
-**So Art's rock patch, seed 2 of LD-CLIFF-PATCH-1, is a real piece of the 8 km land.** It cannot be found in the game today.
+| Page | When the land goes in |
+|---|---|
+| LD-SLEEPER-1, and the second table of LD-RAID-GROUND-1 | **Make the list again on 1 m ground.** Seven of the nine places fail or must move |
+| LD-TRIP-UP-1 | Counted on 1 m ground already. Check seeds 1 to 3 against the game, then done |
+| LD-CLIFF-FREE-1 | **Count the finds again on 1 m ground.** The rule stays. Its pilot and wreck places are replaced by LD-TRIP-UP-1 |
+| LD-CLIFF-PATCH-1 | The heights came from the game's own code with this land. Its "small wreck" mark is out of date, the rock is not |
+| LD-FAR-1, LD-FIRST-8, LD-MAP8-1 | Far views and maps. Compare the maps, no recount |
+| LD-CLIFF-1 to 3, LD-CLIFF-TEST-1 to 3, LD-ABOVE-1 and 2, LD-MARK-1 to 4 | **No recount.** They stand on the cliff line and the planned ways, which the director dropped. The mast's place is in LD-TRIP-UP-1 now |
+
+**On the game's land of today:** the first table of LD-RAID-GROUND-1. When the 8 km land goes in, that list is dead and `sleepers_game_land.json` must be replaced.
+
+**Art's rock patch, seed 2 of LD-CLIFF-PATCH-1, is a real piece of the 8 km land.** It cannot be found in the game today.
