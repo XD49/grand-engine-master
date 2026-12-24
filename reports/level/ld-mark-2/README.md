@@ -2,6 +2,15 @@
 
 Level Designer, 24 Dec 2026. For the Lead and the Checker. **Calculated only. Nothing is built, and nothing was looked at in the game.**
 
+> **This page is history. Do not build from it.** LD-MARK-4 replaces its rule and its places. The Watcher is no longer a goal of any trip, so every limit here that counts minutes to the Watcher is dropped.
+>
+> **Corrections after the check:**
+> - **The 45 minute limit rejects nothing on these 12 seeds.** Seed 2 passes it with 41 to 44.7 minutes. At 40 minutes seeds 2, 7 and 11 have no place, with the wider rules.
+> - **The walk to the small wreck from the new crash is not on this page.** LD-ABOVE-1's cold numbers for seeds 2 and 3 belong to the old crash and the old way. They must not be used. LD-ABOVE-2 counts them again.
+> - **Today's rules offer few spots at all:** 1, 8, 13, 1, 2, 2, 10, 6, 1, 3, 1 and 3 on seeds 1 to 12. On seeds 1, 4, 9 and 11 there was only one to try. The row "Spots tested" below belongs only to "Any flat, dry spot".
+> - **"About 2000 m from the storm" is wrong.** The generator starts at 2000 m and goes down in steps of 250 m until it finds a spot. Today's crashes lie 1330 to 2353 m from the storm. Seed 11 is nearer than 1500 m.
+> - **"All 10 m in sight" is not met on way A** with Art's real pieces: 0.9 to 1.3 m are hidden there. Up to 3 m hidden changes no count, so the rule may allow it.
+
 **The question:** we choose where the crash lies. So how many places let him see the marked way up at once, on seeds 1 to 12?
 
 **The answer:** with today's crash rules, 8 of 12 seeds have such a place. Seeds 2, 10, 11 and 12 have none. If the crash rules give a little, only seed 11 has none.

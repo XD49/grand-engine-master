@@ -5,7 +5,7 @@ for s in SE:
     a=np.loadtxt(f'{DATA}/m_{s}.wide',ndmin=2); W[s]={int(v[0]):v for v in a}; G[s]={int(l.split()[0]) for l in open(f'{DATA}/m_{s}.cand')}; d=pickle.load(open(f'{DATA}/mark2_base_{s}.pkl','rb'))[0]; C[s]=int(d['i0'])
 L0=dict(t=4.,need=0.,lamp=.9,longer=4.,rmin=250.)
 def way(e,L,k='any',):   # the best way that passes
-    w=[w for w in e[k] if w[0]<=L['t'] and w[1]<=L['need'] and w[2]>=L['lamp']-1e-9 and w[4]<=L['longer'] and w[5]>=L['rmin']]; return min(w,key=lambda w:w[0]) if w else None
+    w=[w for w in e[k] if w[0]<=L['t'] and w[1]<=L['need'] and w[2]>=L['lamp']-1e-9 and w[4]<=L['longer'] and w[5]>=L['rmin'] and e.get('bygate',0)+w[4]<=L.get('all',1e9)]; return min(w,key=lambda w:w[0]) if w else None
 def old(e,sl=7.,coal=1e9): return e.get('nsl',0)>0 and e['sleeper']<=sl and e.get('ncoal',0)>0 and e['trees']<=1.6 and len(e['gates'])>=3
 def water(s,i): v=W[s].get(i); return v is not None and (v[4]<=300 or v[5]<=150)
 def zone(s,i,z):   # which spots count
@@ -22,9 +22,9 @@ if __name__=='__main__':
     for z in('today','near','all'):
         for k in('ways','any'):
             for o in(False,True): show(f'{z} {k} old rules {o}',count(z,k=k,o=o))
-    print('--- sensitivity, near + any'); 
-    for z in('near','all'):
-        for n,L in(('4 min -> 3',dict(t=3.)),('4 -> 5',dict(t=5.)),('4 -> 6',dict(t=6.)),('whole mast -> 1 m hidden',dict(need=1.)),('3 m hidden',dict(need=3.)),('lamp 100%',dict(lamp=1.)),('lamp 80%',dict(lamp=.8)),('lamp 70%',dict(lamp=.7)),('longer 2',dict(longer=2.)),('longer 6',dict(longer=6.)),('longer 8',dict(longer=8.)),('longer 0',dict(longer=0.)),('not nearer than 200',dict(rmin=200.)),('300',dict(rmin=300.))): show(z+' '+n,count(z,{**L0,**L}))
+    print('--- sensitivity'); 
+    for z in('today','near','all'):
+        for n,L in(('4 min -> 3',dict(t=3.)),('4 -> 5',dict(t=5.)),('4 -> 6',dict(t=6.)),('whole mast -> 1 m hidden',dict(need=1.)),('3 m hidden',dict(need=3.)),('lamp 100%',dict(lamp=1.)),('lamp 80%',dict(lamp=.8)),('lamp 70%',dict(lamp=.7)),('longer 2',dict(longer=2.)),('longer 6',dict(longer=6.)),('longer 8',dict(longer=8.)),('longer 0',dict(longer=0.)),('not nearer than 200',dict(rmin=200.)),('300',dict(rmin=300.)),('at most 45 min to the Watcher',dict(all=45.)),('at most 40',dict(all=40.)),('at most 35',dict(all=35.))): show(z+' '+n,count(z,{**L0,**L}))
     print('--- crash today')
     for s,i,e in R:
         if i==C[s]:
