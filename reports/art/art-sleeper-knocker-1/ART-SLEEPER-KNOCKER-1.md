@@ -4,7 +4,7 @@
 
 ![sheet](sheet.jpg)
 
-**Corrected on 25 December, after the Checker:** a row of 30 m pictures with whole ice, weak points 3 and 6, the hammer of B, and the line on the art direction. The model is the same.
+**Corrected on 24 December, after the Checker:** a row of 30 m pictures with whole ice, weak points 3 and 6, the hammer of B, and the line on the art direction. The model is the same.
 
 *Block-outs drawn in Blender. They are not the game and not finished models. The ice and the flame are stand-ins.*
 
