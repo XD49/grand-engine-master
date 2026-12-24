@@ -1,0 +1,230 @@
+using System.Linq;
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.Loop;
+using GE.Survival.Move;
+using UnityEditor;
+using UnityEngine;
+
+namespace GE.Survival.CrashWatch.EditorTools
+{
+    // OFFICE-COREHOME-1, the snow trace (Lead 12-26): where does the deep loose snow on the way home come from? Print only, nothing changed.
+    // -cwSnowTrace with -cw30 -cwHome:
+    //  - SNOWMAP: a 3 m grid of loose snow and ground height within 250 m of the crash, taken at the start and 5 s later; every 10 s the
+    //    whole map is compared with the start (how many points rose or fell by more than 0.1 m, the most, and where)
+    //  - SNOWPT: fixed points on his way out (his crumbs 9, 15, 21 near the crash and 43 as a control), every 10 s once laid: loose,
+    //    packed and total snow, the body's own loose reading, ground height, and the start and +5 s values from the map; "outside the window"
+    //  - SNOWWIN: each time the ground window moves (GroundData.Shifted), and the map compared again 1 s after it
+    //  - ROCKS: the rocks and their colliders within 250 m of the crash, at the start, +5 s, after each window move and every 60 s, when they change
+    //  - SLOWOUT: on the walk out, once a second, the same shares as the SLOW lines of the walk home
+    // OFFICE-SNOW-RELOAD-1 step 1 (Lead 12-26), print only: at each fixed point the grid point's five values (packedGen = BasePackedAt,
+    // snowGen = BaseSnowAt, PressedAt, loose, packed) and the generator's crust share; at the start, +5 s, just before its page leaves
+    // (PageExported) and right after it comes back (PageImported: the seed's FillPage, then the stored page on top; FillPage alone sets
+    // snowGen and packedGen, ImportPage only loose and packed, so the two base values printed then are FillPage's). SNOWX: the point
+    // (1.5, -135.7) and 4 more 1 m apart towards the crash, the same values, and the SLOW shares while he is within 2 m of one.
+    public static partial class CwProbe
+    {
+        static bool SnowTrace30 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSnowTrace") >= 0;
+        static readonly int[] snowCrumbs30 = { 9, 15, 21, 43 };
+        const float SnowR30 = 250f, SnowStep30 = 3f;
+        static GroundData sd30; static Vector3 sOrg30; static float sT0 = -1f, sNext30, sRockNext30, sOutLog30, sShiftAt30 = -1f;
+        static float[] sLoose0, sGround0, sLoose5, sGround5; static int sN30; static bool s5Done30; static int sShifts30;
+        static readonly Vector3[] sX30 = new Vector3[5]; static float sXLog30 = -9f;
+        static float sOddLog30 = -9f; static Vector3 sOddLast30; static string sStillDir30;
+        static string sRocks30 = ""; static readonly Dictionary<int, Vector3> sPts30 = new Dictionary<int, Vector3>();
+
+        static void SnowBegin30(Vector3 crash)
+        {
+            if (!SnowTrace30) return;
+            var mb = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null; sd30 = mb ? mb.Data : null;
+            if (sd30 == null) { Say("  SNOWTRACE: no ground data on the body; no trace"); return; }
+            sOrg30 = crash; sN30 = Mathf.CeilToInt(2f * SnowR30 / SnowStep30) + 1; sPts30.Clear(); s5Done30 = false; sShifts30 = 0; sShiftAt30 = -1f; sRocks30 = "";
+            SnowTake30(out sLoose0, out sGround0); sT0 = Time.time; sNext30 = sT0 + 10f; sRockNext30 = sT0 + 60f; sOutLog30 = -9f;
+            sd30.Shifted -= SnowShifted30; sd30.Shifted += SnowShifted30;
+            sd30.PageExported -= SnowPageOut30; sd30.PageExported += SnowPageOut30; sd30.PageImported -= SnowPageIn30; sd30.PageImported += SnowPageIn30;
+            { var x0 = new Vector3(1.5f, 0f, -135.7f); var d = Flat(sOrg30 - x0); d = d.sqrMagnitude > 0.01f ? d.normalized : Vector3.forward; for (int n = 0; n < sX30.Length; n++) sX30[n] = x0 + d * n; }
+            var tg = Object.FindAnyObjectByType<GE.Survival.Terrain.TerrainOne>(); var gen = tg ? tg.Gen : null;
+            Say($"  SNOWGEN: the generator's born snow {(gen != null ? gen.BornSnowM : -1f):0.000} m, crust {(gen != null ? gen.BornPackedM : -1f):0.000} m, crust share {(gen != null ? gen.PackedShare : -1f):0.000}; the window {(tg && tg.Window != null ? "streams" : "does not stream")}");
+            SnowXs30("start"); SnowBare30("start");
+            sStillDir30 = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "../../../office-runs/snowreload1/stills")); System.IO.Directory.CreateDirectory(sStillDir30);
+            EditorApplication.update -= SnowTick30; EditorApplication.update += SnowTick30;
+            Say($"  SNOWTRACE on: map {sN30}x{sN30} points every {SnowStep30:0} m within {SnowR30:0} m of the crash; the window {sd30.SizeX:0} x {sd30.SizeZ:0} m at ({sd30.Origin.x:0}, {sd30.Origin.y:0}), cell {sd30.Cell:0.00} m");
+            Say($"  SNOWMAP start: {SnowStats30(sLoose0, sGround0, null, null)}");
+            SnowRocks30("start", true);
+        }
+        static void SnowEnd30() { EditorApplication.update -= SnowTick30; if (sd30 != null) { sd30.Shifted -= SnowShifted30; sd30.PageExported -= SnowPageOut30; sd30.PageImported -= SnowPageIn30; } sT0 = -1f; }
+        // the five values of the grid point nearest (x, z), and the generator's crust for that much born snow
+        static string SnowFive30(Vector3 p)
+        {
+            if (sd30 == null || !sd30.Contains(p.x, p.z)) return "outside the window";
+            sd30.Nearest(p.x, p.z, out int i, out int j);
+            return $"packedGen {sd30.BasePackedAt(i, j):0.000}, snowGen {sd30.BaseSnowAt(i, j):0.000}, pressed {sd30.PressedAt(i, j):0.000}, loose {sd30.LooseAt(i, j):0.000}, packed {sd30.PackedAt(i, j):0.000}";
+        }
+        static bool InPage30(Vector3 p, GroundData.Page pg, int i0, int j0)
+        {
+            if (!sd30.Contains(p.x, p.z)) return false; sd30.Nearest(p.x, p.z, out int i, out int j);
+            return i >= i0 && j >= j0 && i < i0 + pg.W && j < j0 + pg.H;
+        }
+        static void SnowPageOut30(GroundData.Page pg, int i0, int j0) => SnowPageSay30(pg, i0, j0, sd30.SaveExport ? "read for a save" : "just before its page leaves", true);
+        static void SnowPageIn30(GroundData.Page pg, int i0, int j0) => SnowPageSay30(pg, i0, j0, "right after its page came back (FillPage, then ImportPage)", false);
+        static void SnowPageSay30(GroundData.Page pg, int i0, int j0, string when, bool outgoing)
+        {
+            if (sT0 < 0f || sd30 == null) return;
+            var mb = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null;
+            foreach (var kv in sPts30) if (InPage30(kv.Value, pg, i0, j0)) Say($"  SNOWPAGE {Time.time - sT0:0.0} s crumb {kv.Key}, {when} (page changed {pg.Changed}, snow stored {pg.Loose != null}): {SnowFive30(kv.Value)}{(outgoing || !mb ? "" : $"; THE FEET READ {mb.LooseUnder(kv.Value.x, kv.Value.z):0.00}")}");
+            for (int n = 0; n < sX30.Length; n++) if (InPage30(sX30[n], pg, i0, j0)) Say($"  SNOWPAGE {Time.time - sT0:0.0} s SNOWX {n}, {when} (page changed {pg.Changed}, snow stored {pg.Loose != null}): {SnowFive30(sX30[n])}");
+        }
+        static void SnowXs30(string when)
+        {
+            var mb = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null;
+            for (int n = 0; n < sX30.Length; n++) { var p = sX30[n]; Say($"  SNOWX {when} point {n} ({p.x:0.0}, {p.z:0.0}), {Flat(p - sOrg30).magnitude:0.0} m from the crash: {SnowFive30(p)}{(mb && sd30.Contains(p.x, p.z) ? $"; THE FEET READ {mb.LooseUnder(p.x, p.z):0.00}; ground {sd30.GroundHeight(p.x, p.z):0.00}" : "")}"); }
+        }
+
+        static void SnowShifted30(int di, int dj)
+        {
+            sShifts30++; var p = T && T.Player ? T.Player.transform.position : Vector3.zero;
+            Say($"  SNOWWIN {Time.time - sT0:0.0} s: the ground window moved {di}, {dj} points (move {sShifts30}); now at ({sd30.Origin.x:0}, {sd30.Origin.y:0}); he is {Flat(p - sOrg30).magnitude:0} m from the crash; phase: {phase30}; the crash is {(sd30.Contains(sOrg30.x, sOrg30.z) ? "inside" : "OUTSIDE")} the window");
+            sShiftAt30 = Time.time + 1f;
+        }
+
+        static void SnowTick30()
+        {
+            if (sT0 < 0f || sd30 == null || !Application.isPlaying) return;
+            float t = Time.time;
+            if (!s5Done30 && t - sT0 >= 5f) { s5Done30 = true; SnowTake30(out sLoose5, out sGround5); Say($"  SNOWMAP +5 s: {SnowStats30(sLoose5, sGround5, sLoose0, sGround0)}"); SnowRocks30("+5 s", false); SnowXs30("+5 s"); SnowBare30("+5 s"); foreach (var c in sPts30.Keys) Say($"  SNOWPT +5 s crumb {c}: {SnowPt30(c)}"); }
+            if (t - sXLog30 >= 1f && T && T.Player) { var pp = T.Player.transform.position; for (int n = 0; n < sX30.Length; n++) if (Flat(pp - sX30[n]).magnitude < 2f) { sXLog30 = t; Say($"  SNOWX {t - sT0:0} s he is {Flat(pp - sX30[n]).magnitude:0.0} m from point {n} ({phase30}): {SnowShares30()}"); break; } }
+            for (int n = 0; n < snowCrumbs30.Length; n++) { int c = snowCrumbs30[n]; if (!sPts30.ContainsKey(c) && crumbs30.Count > c) { sPts30[c] = crumbs30[c]; Say($"  SNOWPT crumb {c} laid at {Flat(crumbs30[c] - sOrg30).magnitude:0} m from the crash ({t - sT0:0} s): {SnowPt30(c)}"); } }
+            if (sShiftAt30 > 0f && t >= sShiftAt30) { sShiftAt30 = -1f; SnowBare30($"1 s after window move {sShifts30}"); if (phase30 == "the walk to the sleeper" || phase30 == "the walk home with the core") SnowStill30($"move{sShifts30}"); SnowCompare30($"1 s after window move {sShifts30}"); SnowPath30($"1 s after window move {sShifts30}"); SnowRocks30($"after window move {sShifts30}", false); foreach (var c in sPts30.Keys) Say($"  SNOWPT 1 s after window move {sShifts30} crumb {c}: {SnowPt30(c)}"); SnowXs30($"1 s after window move {sShifts30}"); }
+            if (t >= sNext30) { sNext30 = t + 10f; SnowCompare30("every 10 s"); SnowPath30("every 10 s"); foreach (var c in sPts30.Keys) { Say($"  SNOWPT {t - sT0:0} s crumb {c}: {SnowPt30(c)}"); Say($"  TRAIL {t - sT0:0} s crumb {c}: {SnowTrail30(sPts30[c])}"); } }
+            if (t >= sRockNext30) { sRockNext30 = t + 60f; SnowRocks30($"{t - sT0:0} s", false); }
+            if (phase30 == "the walk to the sleeper" && T && T.Player && t - sOddLog30 >= 0.5f) { float dc = Flat(T.Player.transform.position - sOrg30).magnitude; if (dc >= 285f && dc <= 312f) { sOddLog30 = t; Say($"  ODD {t - sT0:0.0} s: {SnowOdd30()}"); } }
+            if (phase30 == "the walk to the sleeper" && t - sOutLog30 >= 1f) { sOutLog30 = t; Say($"  SLOWOUT {t - sT0:0} s, crumb {crumbs30.Count - 1}, {Flat(T.Player.transform.position - sOrg30).magnitude:0} m from the crash: {SnowShares30()}"); }
+        }
+
+        // OFFICE-SNOW-RELOAD-1 (Lead): the stretch 285 to 312 m out, every 0.5 s: where he is, how far he got, grounded or sliding, what he touches
+        static string SnowOdd30()
+        {
+            var pl = T.Player; var me = pl.transform.position; var mb = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null;
+            float moved = Flat(me - sOddLast30).magnitude; sOddLast30 = me; var v = pl.FlatVelocity;
+            var on = Physics.OverlapCapsule(me + Vector3.up * 0.35f, me + Vector3.up * 1.6f, 0.75f, ~0, QueryTriggerInteraction.Ignore).Where(c => !c.transform.IsChildOf(pl.transform)).Select(c => $"{(c.transform.parent ? c.transform.parent.name : "")}/{c.name}").Distinct().Take(5);
+            return $"at ({me.x:0.00}, {me.y:0.00}, {me.z:0.00}), {Flat(me - sOrg30).magnitude:0.0} m from the crash, moved {moved:0.00} m since the last line; grounded {pl.Grounded}, sliding {(mb ? mb.Sliding : false)}, fall {(mb ? mb.FallDeg : -1f):0} deg, slope {(mb ? mb.SlopeDeg : -1f):0} deg; speed {pl.Speed:0.00}, flat velocity ({v.x:0.00}, {v.z:0.00}); keys W {GE.Survival.Loop.EditorTools.GateInput.Down(UnityEngine.InputSystem.Key.W)} Shift {GE.Survival.Loop.EditorTools.GateInput.Down(UnityEngine.InputSystem.Key.LeftShift)}; hands {(mb ? mb.Hands : false)}, scramble {(mb ? mb.Scramble : false)}, refused {(mb ? mb.Refused : false)}; loose {(mb ? mb.Loose : -1f):0.00}, packed {(mb ? mb.Packed : -1f):0.00}; touching [{string.Join(" | ", on)}]";
+        }
+        // OFFICE-SNOW-RELOAD-1 (Lead): dry land (no water, not rock) with no born snow in the whole window, and the nearest such point to him
+        static void SnowBare30(string when)
+        {
+            if (sd30 == null) return; int n = 0, dry = 0; float best = float.MaxValue; Vector3 bp = default; var me = T && T.Player ? T.Player.transform.position : sOrg30;
+            for (int j = 0; j < sd30.Nz; j++) for (int i = 0; i < sd30.Nx; i++)
+            {
+                if (sd30.HasWater(i, j) || sd30.KindAt(i, j) == GroundKind.Rock) continue; dry++;
+                if (sd30.BaseSnowAt(i, j) > 0.001f) continue; n++;
+                var p = new Vector3(sd30.Origin.x + i * sd30.Cell, 0f, sd30.Origin.y + j * sd30.Cell); float d = Flat(p - me).magnitude; if (d < best) { best = d; bp = p; }
+            }
+            string near = n > 0 ? $"; the nearest {best:0} m from him at ({bp.x:0}, {bp.z:0}), {Flat(bp - sOrg30).magnitude:0} m from the crash, bearing off his view {(T && T.Camera ? Mathf.DeltaAngle(T.Camera.Yaw, Mathf.Atan2(bp.x - me.x, bp.z - me.z) * Mathf.Rad2Deg) : 0f):0} deg" : "";
+            Say($"  BARE {when}: {n} of {dry} dry land points (no water, not rock) in the window have no born snow{near}");
+        }
+        static void SnowStill30(string name)
+        {
+            string f = System.IO.Path.Combine(sStillDir30, $"{System.Environment.GetEnvironmentVariable("CW_STILLTAG") ?? "run"}_{name}.png");
+            ScreenCapture.CaptureScreenshot(f); var me = T.Player.transform.position; Say($"  STILL {name}: {System.IO.Path.GetFileName(f)}, he is at ({me.x:0}, {me.z:0}), {Flat(me - sOrg30).magnitude:0} m from the crash");
+        }
+        // OFFICE-SNOW-RELOAD-1 (Checker point 1): the trail read at the sole prints themselves (the soles press on the 0.1 m fine grid,
+        // not the body's middle): within 1.2 m of the crumb, the deepest print A, a second print B 0.35 to 1.2 m from A, and the point
+        // halfway between them; what the fine prints say and what the feet read at each
+        static string SnowTrail30(Vector3 c)
+        {
+            var mb = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null; var sp = mb ? mb.Prints : null;
+            if (!sp || sp.Data == null || !sd30.Contains(c.x, c.z)) return "outside the window or no prints";
+            float f = sp.Fine; var o = sp.Data.Origin; int ci = Mathf.RoundToInt((c.x - o.x) / f), cj = Mathf.RoundToInt((c.z - o.y) / f), r = Mathf.CeilToInt(1.2f / f);
+            var cells = new List<(Vector3 p, float d)>();
+            for (int dj = -r; dj <= r; dj++) for (int di = -r; di <= r; di++)
+            {
+                if (di * di + dj * dj > r * r) continue; float d = sp.PressAt(ci + di, cj + dj); if (d > 0.01f) cells.Add((new Vector3(o.x + (ci + di) * f, 0f, o.y + (cj + dj) * f), d));
+            }
+            string at(Vector3 p) => $"print {sp.PressDepth(p.x, p.z):0.000}, the feet read {mb.LooseUnder(p.x, p.z):0.00}";
+            if (cells.Count == 0) return $"no sole print within 1.2 m (fine cells deeper than 0.01 m: 0); at the crumb: {at(c)}";
+            var a = cells.OrderByDescending(x => x.d).First(); var bs = cells.Where(x => Flat(x.p - a.p).magnitude >= 0.35f).OrderByDescending(x => x.d).ToList();
+            string s = $"{cells.Count} fine cells pressed within 1.2 m; print A ({a.p.x:0.0}, {a.p.z:0.0}) {at(a.p)}";
+            if (bs.Count > 0) { var b = bs[0]; var m = (a.p + b.p) * 0.5f; s += $"; print B {Flat(b.p - a.p).magnitude:0.00} m from A, {at(b.p)}; halfway between, {at(m)}"; } else s += "; no second print 0.35 m or more from A";
+            return s + $"; at the crumb (the body's middle) {at(c)}";
+        }
+        static void SnowTake30(out float[] loose, out float[] ground)
+        {
+            loose = new float[sN30 * sN30]; ground = new float[sN30 * sN30];
+            for (int j = 0; j < sN30; j++) for (int i = 0; i < sN30; i++)
+            {
+                float x = sOrg30.x - SnowR30 + i * SnowStep30, z = sOrg30.z - SnowR30 + j * SnowStep30; int k = j * sN30 + i;
+                if ((x - sOrg30.x) * (x - sOrg30.x) + (z - sOrg30.z) * (z - sOrg30.z) > SnowR30 * SnowR30 || !sd30.Contains(x, z)) { loose[k] = float.NaN; ground[k] = float.NaN; continue; }
+                loose[k] = sd30.LooseDepth(x, z); ground[k] = sd30.GroundHeight(x, z);
+            }
+        }
+        static string SnowStats30(float[] l, float[] g, float[] l0, float[] g0)
+        {
+            int n = 0, outN = 0, up = 0, down = 0, gMoved = 0, deep = 0; float sum = 0f, upMax = 0f, downMax = 0f, gMax = 0f; int upK = -1;
+            for (int k = 0; k < l.Length; k++)
+            {
+                if (float.IsNaN(l[k])) { outN++; continue; }
+                n++; sum += l[k]; if (l[k] >= 0.5f) deep++;
+                if (l0 == null || float.IsNaN(l0[k])) continue;
+                float d = l[k] - l0[k]; if (d > 0.1f) { up++; if (d > upMax) { upMax = d; upK = k; } } else if (d < -0.1f) { down++; downMax = Mathf.Min(downMax, d); }
+                float dg = Mathf.Abs(g[k] - g0[k]); if (dg > 0.1f) { gMoved++; gMax = Mathf.Max(gMax, dg); }
+            }
+            string s = $"{n} points read ({outN} outside the circle or the window), loose mean {(n > 0 ? sum / n : 0f):0.00} m, {deep} at 0.5 m or more";
+            if (l0 != null) s += $"; against the start: {up} rose > 0.1 m (most +{upMax:0.00}{(upK >= 0 ? " at " + SnowWhere30(upK) : "")}), {down} fell > 0.1 m (most {downMax:0.00}); ground height moved > 0.1 m at {gMoved} (most {gMax:0.00})";
+            return s;
+        }
+        static string SnowWhere30(int k) { var p = new Vector3(sOrg30.x - SnowR30 + (k % sN30) * SnowStep30, 0f, sOrg30.z - SnowR30 + (k / sN30) * SnowStep30); var d = p - sOrg30; d.y = 0f; return $"{d.magnitude:0} m from the crash, {d.x:0} east {d.z:0} north"; }
+        static void SnowCompare30(string when)
+        {
+            SnowTake30(out var l, out var g);
+            Say($"  SNOWMAP {Time.time - sT0:0} s ({when}; he is {Flat(T.Player.transform.position - sOrg30).magnitude:0} m from the crash; window moves {sShifts30}): {SnowStats30(l, g, sLoose0, sGround0)}");
+        }
+        // his whole way out (every crumb): how many are inside the window, how many the fine prints still call trodden, and what the feet read there
+        static void SnowPath30(string when)
+        {
+            var mb = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null; if (!mb || crumbs30.Count < 3) return;
+            int inN = 0, trod = 0, deep = 0, packedN = 0; float feet = 0f, grid = 0f; int firstDeep = -1, lastDeep = -1;
+            for (int c = 2; c < crumbs30.Count; c++)
+            {
+                var p = crumbs30[c]; if (!sd30.Contains(p.x, p.z)) continue; inN++;
+                if (mb.Prints && mb.Prints.PressDepth(p.x, p.z) > 0.01f) trod++;
+                if (sd30.PackedDepth(p.x, p.z) > 0.05f) packedN++;
+                float fr = mb.LooseUnder(p.x, p.z); feet += fr; grid += sd30.LooseDepth(p.x, p.z);
+                if (fr >= 0.45f) { deep++; if (firstDeep < 0) firstDeep = c; lastDeep = c; }
+            }
+            Say($"  SNOWPATH {Time.time - sT0:0} s ({when}; he is {Flat(T.Player.transform.position - sOrg30).magnitude:0} m from the crash; window moves {sShifts30}; print shifts taken {(mb.Prints ? mb.Prints.ShiftsTaken : -1)}): his way out has {crumbs30.Count - 2} crumbs, {inN} inside the window; fine prints trodden at {trod}; grid packed > 0.05 m at {packedN}; the feet would read loose {(inN > 0 ? feet / inN : 0f):0.00} m on average (the grid {(inN > 0 ? grid / inN : 0f):0.00}); {deep} crumbs read 0.45 m or more{(deep > 0 ? $" (crumbs {firstDeep} to {lastDeep})" : "")}");
+        }
+        static string SnowPt30(int c)
+        {
+            var p = sPts30[c]; if (!sd30.Contains(p.x, p.z)) return "outside the window";
+            var mb = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null;
+            int i = Mathf.Clamp(Mathf.RoundToInt((p.x - sOrg30.x + SnowR30) / SnowStep30), 0, sN30 - 1), j = Mathf.Clamp(Mathf.RoundToInt((p.z - sOrg30.z + SnowR30) / SnowStep30), 0, sN30 - 1); int k = j * sN30 + i;
+            string at0 = sLoose0 != null && !float.IsNaN(sLoose0[k]) ? $"{sLoose0[k]:0.00}" : "-", at5 = sLoose5 != null && !float.IsNaN(sLoose5[k]) ? $"{sLoose5[k]:0.00}" : "-";
+            return $"loose {sd30.LooseDepth(p.x, p.z):0.00} m, packed {sd30.PackedDepth(p.x, p.z):0.00}, total {sd30.SnowDepth(p.x, p.z):0.00}, the pack reads loose {(mb && mb.Pack != null ? mb.Pack.LooseDepth(p.x, p.z) : -1f):0.00}; THE FEET READ {(mb ? mb.LooseUnder(p.x, p.z) : -1f):0.00}{SnowPointLP30(mb, p)} [{SnowFive30(p)}] (fine print pressed {(mb && mb.Prints ? mb.Prints.PressDepth(p.x, p.z) : -1f):0.000} m: {(mb && mb.Prints && mb.Prints.PressDepth(p.x, p.z) > 0.01f ? "trodden" : "NOT trodden")}); ground {sd30.GroundHeight(p.x, p.z):0.00}; the map's nearest point (within {SnowStep30 * 0.71f:0.0} m) had loose {at0} at the start, {at5} at +5 s";
+        }
+        // the nearest point of the body's ground: its loose snow and the snow pressed by walking (what LooseUnder adds back where nothing is trodden)
+        static string SnowPointLP30(MoveBody mb, Vector3 p)
+        {
+            if (!mb || mb.Pack == null || !mb.Pack.Ground.NearestPoint(p.x, p.z, out int i, out int j)) return "";
+            var g = mb.Pack.Ground; return $" [its point: loose {g.PointLoose(i, j):0.000}, pressed by walking {g.PointPressed(i, j):0.000}]";
+        }
+        static string SnowShares30()
+        {
+            var mbS = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null; var wk = T.Player; if (!mbS) return "no body";
+            return $"speed {wk.Speed:0.00}; shares: snow {mbS.SnowShare:0.00} (loose {mbS.Loose:0.00} m, packed {mbS.Packed:0.00}, sunk {mbS.Sunk:0.00}), wind {mbS.WindShare:0.00}, load {mbS.LoadShare:0.00} ({wk.CarriedKg:0.0} kg), wade {mbS.WadeShare:0.00}, all {mbS.SpeedShare:0.00}; slope {mbS.SlopeDeg:0} deg; held (cold/health) {wk.HeldSpeedShare:0.00}; sprinting {mbS.Sprinting}, stamina {mbS.Stamina:0}/{mbS.Top:0}; warmth {cb30.Warmth:0}";
+        }
+        static void SnowRocks30(string when, bool always)
+        {
+            var seen = new SortedDictionary<string, int>();
+            foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None))
+            {
+                if (!c || c is TerrainCollider || !c.enabled || !c.gameObject.activeInHierarchy) continue;
+                string nm = c.transform.root.name + "/" + c.name; if (nm.IndexOf("rock", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (Flat(c.bounds.center - sOrg30).magnitude > SnowR30) continue;
+                string key = c.transform.root.name; seen[key] = seen.TryGetValue(key, out int v) ? v + 1 : 1;
+            }
+            var sb = new System.Text.StringBuilder(); int all = 0; foreach (var kv in seen) { sb.Append(kv.Key).Append(' ').Append(kv.Value).Append("; "); all += kv.Value; }
+            string now = sb.ToString(); if (!always && now == sRocks30) return;
+            Say($"  ROCKS {when}: {all} rock colliders within {SnowR30:0} m of the crash{(sRocks30.Length > 0 && now != sRocks30 ? " (CHANGED)" : "")}: {now}"); sRocks30 = now;
+        }
+    }
+}
