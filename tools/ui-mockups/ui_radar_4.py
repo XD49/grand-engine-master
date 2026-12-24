@@ -1,6 +1,7 @@
 """UI-RADAR-4: every round radar from before the fan on one sheet, and pass 4, which goes on from the newest. Pictures only.
-   python ui_radar_4.py [try]   -> reports/ui/ui-radar-4/
-   Pass 4 = look1(bad=1) of ui_radar_1.py, larger. Places are (metres east, metres north), all mine."""
+   python ui_radar_4.py [small]   -> reports/ui/ui-radar-4/
+   Pass 4 = look1(bad=1) of ui_radar_1.py, larger. Places are (metres east, metres north), all mine.
+   The small radar is parked by the director, 25 Dec. small draws it into _small_radar_parked/"""
 import sys
 import ui_radar_3 as R3
 from ui_radar_3 import *
@@ -212,7 +213,7 @@ MOCK4 = 'MOCK-UP, not the game. The radar, its marks and its numbers are drawn b
 def versions():
     """every round one from before the fan, oldest first, as it was sent"""
     o = lambda f: Image.open(REP + f).convert('RGB')
-    sq = lambda im: im.resize((620, 620), LS)
+    sq = lambda im: im.resize((560, 560), LS)
     ring_ = (960 - 410, M.LOW - 410, 960 + 410, M.LOW + 410)
     day = RD.base('day')
     e = M4.W3
@@ -222,11 +223,9 @@ def versions():
          ('D  UI-MAP-3 v2, 25 Dec: B as a heat picture', sq(M.cut(M4.tube('day', 2.9, e.EIGHT, e.WDAY)[0]))),
          ('E  UI-MAP-3 v2, 25 Dec: heat, fine lines', sq(M.cut(M4.fine('day', 2.9, e.EIGHT)))),
          ('F  RADAR round 1: fine lines, good parts', sq(o('ui-radar-1/1_fine_lines_on_M_day_1080p.png').crop(ring_))),
-         ('G  RADAR round 1: the same, nearly broken', sq(RD.look1(day.copy(), 'day', 1.1, 1).crop(ring_))),
-         ('H  RADAR round 1: small one, in the corner', sq(o('ui-radar-1/3_dots_in_the_corner_day_1080p.png').crop((0, 0, 394, 394)))),
-         ('I  RADAR round 2: small one, sent with the fan', sq(o('ui-radar-2/2_small_right_day.png').crop((1338, 861, 1557, 1080))))]
-    r = [row([q for _, q in v[i:i + 3]], [k for k, _ in v[i:i + 3]], 620) for i in (0, 3, 6)]
-    stack(r, head='MOCK-UPS, not the game. All my round radars from before the fan, oldest first. Which one do you mean?').save(OUT_ + '/1_which_circle.png')
+         ('G  RADAR round 1: the same, nearly broken', sq(RD.look1(day.copy(), 'day', 1.1, 1).crop(ring_)))]
+    r = [row([q for _, q in v[i:j]], [k for k, _ in v[i:j]], 560) for i, j in ((0, 4), (4, 7))]
+    stack(r, head='MOCK-UPS, not the game. All my round full maps from before the fan, oldest first. Which one do you mean?').save(OUT_ + '/1_which_circle.png')
 
 
 def everything():
@@ -236,19 +235,24 @@ def everything():
     d1, k1 = big4(a, 'day'), big4(b, 'night')
     lab(d1.copy(), 'MOCK-UP, not the game.', 'Pass 4: radar G from round 1,', 'over the whole screen. By day.').save(OUT_ + '/2_full_map_day.png')
     lab(big4(b, 'night', held_=True), 'MOCK-UP, not the game.', 'Pass 4: at night, with wind.', 'The white boxes: the Watcher', 'holds him. Never from where.').save(OUT_ + '/3_full_map_night.png')
-    s1, s2 = small4(a.copy(), 'day'), small4(b.copy(), 'night')
-    lab(s1.copy(), MOCK4, 'World: a real still, white day with fog. Its test words are painted out.', 'Small radar, top right.').save(OUT_ + '/4_small_radar_day.png')
-    lab(s2.copy(), MOCK4, 'World: a real still, dark night, the Watcher holds him.', 'Small radar, top right.').save(OUT_ + '/5_small_radar_night.png')
     c = (456, 36, 1464, 1044)
     n1, n2 = big4(a, 'day', blue=.42), big4(b, 'night', blue=.42)
-    stack([row([d1.crop(c), n1.crop(c)], ['1: only what warms him glows (my pick)', '2: the cold ground in blue too'], 800), row([k1.crop(c), n2.crop(c)], ['at night, with wind', ''], 800)], head=MOCK4).save(OUT_ + '/6_how_much_heat.png')
+    stack([row([d1.crop(c), n1.crop(c)], ['1: only what warms him glows (my pick)', '2: the cold ground in blue too'], 800), row([k1.crop(c), n2.crop(c)], ['at night, with wind', ''], 800)], head=MOCK4).save(OUT_ + '/4_how_much_heat.png')
     st = [d1, big4(a, 'day', reach=120, dead=False), big4(a, 'day', reach=160, dead=False)]
-    stack([row([q.crop(c) for q in st], ['EARLY: 80 m, one dead side', 'MIDDLE: 120 m', 'LATE: 160 m'], 636)], head=MOCK4 + ' The dots stay the same size.').save(OUT_ + '/7_three_steps.png')
+    stack([row([q.crop(c) for q in st], ['EARLY: 80 m, one dead side', 'MIDDLE: 120 m', 'LATE: 160 m'], 636)], head=MOCK4 + ' The dots stay the same size.').save(OUT_ + '/5_three_steps.png')
     m = RB / 80
     at = lambda x, y, s=26: (int(960 + x * m - s), int(540 - y * m - s), int(960 + x * m + s), int(540 - y * m + s))
     cs = found(1.1, 80)
     for n, im in (('day', d1), ('night', k1)):
         print(n, 'him', con(im, at(0, 0)), 'sleeper', con(im, at(*SLEEPER)), 'machines', [con(im, at(q[1], q[2])) for q in cs], 'home', con(im, at(*W3_.HOME, 40)))
+
+
+def parked():
+    a, b = R2.day(), R2.night()
+    lab = lambda im, *l: label(im, 24, 24, l, 18)
+    s1, s2 = small4(a.copy(), 'day'), small4(b.copy(), 'night')
+    lab(s1.copy(), MOCK4, 'World: a real still, white day with fog. Its test words are painted out.', 'Small radar, top right.').save(OUT_ + '/_small_radar_parked/4_small_radar_day.png')
+    lab(s2.copy(), MOCK4, 'World: a real still, dark night, the Watcher holds him.', 'Small radar, top right.').save(OUT_ + '/_small_radar_parked/5_small_radar_night.png')
     for n, src, im in (('day', a, s1), ('night', b, s2)):
         d = (np.asarray(src) != np.asarray(im)).any(-1)
         d[:SQ, 1920 - SQ:] = False
@@ -256,14 +260,8 @@ def everything():
 
 
 if __name__ == '__main__':
-    if 'try' in sys.argv:
-        a, b = R2.day(), R2.night()
-        T_ = [big4(a, 'day'), big4(b, 'night', held_=True), small4(a.copy(), 'day'), small4(b.copy(), 'night')]
-        o = Image.new('RGB', (1924, 1084))
-        for i, q in enumerate(T_):
-            q = q if i < 2 else q.crop((960, 0, 1920, 540))
-            o.paste(q.resize((960, 540), LS), (i % 2 * 964, i // 2 * 544))
-        o.save(sys.argv[2])
+    if 'small' in sys.argv:
+        parked()
     elif 'v' in sys.argv:
         versions()
     else:
