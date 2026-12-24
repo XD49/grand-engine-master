@@ -1,12 +1,12 @@
 # SYS-COAL-2: coal is a better fuel, and that is it
 
-Systems, 24 Dec 2026, version 2, after the Checker's notes: a crate is 100 minutes, not 90, because some wind always gets into a hut. **Approved by the director on 24 Dec: a crate lasts three nights, and the pickaxe needs one part from a machine.** It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
+Systems, 24 Dec 2026, version 3. New: section 5, how the fire counts whether it lasts the night. A crate is 100 minutes, not 90, because some wind always gets into a hut. **Approved by the director on 24 Dec: a crate lasts three nights, and the pickaxe needs one part from a machine.** It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
 
 **Decided, 24 Dec:** a log burns 7 minutes, so he feeds a wood fire once in the night. Coal is only a better fuel: it burns longer and gives more heat. The end of feeding the fire every night is progress.
 
 **The proposal: a crate of coal burns about 90 minutes in a good hut and gives 1.2 times the heat of wood. He feeds the fire every three days, and the fire tells him if it will last the night.**
 
-Picture: `SYS-COAL-2_sheet.png`. Sums: `sums.py`, `wind.py`, each with its `_out.txt`.
+Picture: `SYS-COAL-2_sheet.png`. Sums: `sums.py`, `wind.py`, `line.py`, each with its `_out.txt`.
 
 ## Weak points first
 
@@ -14,7 +14,7 @@ Picture: `SYS-COAL-2_sheet.png`. Sums: `sums.py`, `wind.py`, each with its `_out
 2. **With coal, a calm night at home asks nothing of him.** That is the reward, but it is also an empty night. See section 4.
 3. **A fire that goes out unseen kills.** In made clothes and a closed hut: if it goes out at dusk and he does not relight it, he is dead in 3.4 minutes. After three quiet days he will have forgotten it. **No burning time prevents this**, because every hut lets in a different wind. So the fire must tell him (section 1).
 4. **8 lumps of 20 are enough in a closed hut**, if heat goes by the share of the crate. So a clever player gets about a week from one crate, not three days. I would leave that to him. If it feels too cheap, a crate holds fewer lumps.
-5. **He cannot bring coal home today.** Mining is not designed. The pickaxe waits for the director's yes. The sledge takes only logs.
+5. **He cannot bring coal home today.** Mining is not designed. The sledge takes only logs.
 6. **On paper coal is far better than wood for its weight.** A crate weighs as much as one log and burns 13 to 14 times as long. In an engine it only goes twice as far. Real coal is not that much better. I choose it for the three days.
 
 ## 1. The two fuels
@@ -32,7 +32,7 @@ Picture: `SYS-COAL-2_sheet.png`. Sums: `sums.py`, `wind.py`, each with its `_out
 - **Why 100 minutes:** three days and nights are 90 minutes. The game burns fuel faster in wind, and no wall stops all of it. In the hull a crate of 100 lasts 89. Fed by day there, it goes out by day, or so near dawn that he is safe.
 - **In other huts it can still go out in the dark.** Walls that stop 59% of the wind make it 83 to 85 minutes. If he fed it in the first four minutes of the day, it goes out 5 to 7 minutes into the third night, and he dies if he does nothing. In a tighter hut that happens after a feeding at dusk. In a bad hut that stops only 25%, a crate lasts 72 to 76 minutes, and a feeding 5 to 14 minutes after dawn kills.
 - **Wood has the same problem.** Two feedings, the first at dusk, last 11.9 minutes in the hull, 10.6 behind walls that stop 59%, and 9.4 at 42%. The night is 10. So "once in the night" holds only behind good walls.
-- **So the fire tells him.** When he looks at it, one line says "Lasts the night" or "Will not last the night". The game counts it from the coal that is left and the wind that gets in. He adds coal at dusk, or he does not, but he knows.
+- **So the fire tells him.** When he looks at it, one line says "Lasts the night" or "Will not last the night". The game counts it from the coal that is left and the wind that gets in. He adds coal at dusk, or he does not, but he knows. **Approved by the director on 24 Dec, in these words.** Section 5 says how it counts.
 - **No special rule.** Each lump burns the full time and gives its share of the heat, like any piece of wood. Fewer lumps give a weaker fire, not a shorter one.
 - **Coal needs a burning wood fire to catch.** That is all it needs from wood.
 
@@ -81,30 +81,79 @@ Picture: `SYS-COAL-2_sheet.png`. Sums: `sums.py`, `wind.py`, each with its `_out
 |---|---|---|
 | **A raid** | Hold the base and load the turret | The raid is decided. How often is not |
 | **A scout sees an open fire** | Close the hut, or fight | Decided, never on the first night |
-| **A blizzard** | Wind gets in through a gap or a broken wall. The fire burns up to 2.5 times as fast, and he must close it | **New, my proposal** |
+| **A blizzard** | Wind gets in through a gap or a broken wall. In the open the fire burns up to 4 times as fast. He must close the gap | **New, my proposal** |
 | **The next camp, away from home** | Wood, walls and feeding all over again | Follows from the numbers above |
 
 So the feeding does not leave the game. It moves out to where he goes next.
 
-## 5. What a coder would need
+## 5. How the fire counts whether it lasts the night
+
+**Decided by the director, as the Lead reported it:** the words show when he looks at the fire from close by. Feeding stays by hand. The answer can change when something around the fire changes. And he must be able to plan for a blizzard tonight.
+
+**The weak points of this first:**
+
+1. **"Lasts the night" speaks about the fire, not about him.** Behind walls that keep out only a quarter of the wind, he dies in a blizzard before 03:00, beside a wood fire that burns all night.
+2. **It tells him tonight's weather for nothing.** Whoever looks at the fire at noon learns that the night will be bad. A later forecast tool must then give more than that.
+3. **Two answers are not enough for wood.** Two logs burn about 6 minutes in a good hut, and the night is 10. So a wood fire would say "Will not last the night" every evening.
+
+**What the count takes:**
+
+| | What exactly |
+|---|---|
+| **The fuel on the fire** | How long the pieces that burn now, or that will catch, still last. Not the pile beside it |
+| **The wind that reaches the fire** | Through the walls and the roof as they stand now |
+| **Tonight's wind, hour by hour** | From now to 07:00. Not only the wind of this moment |
+| **The time** | By day it counts the rest of the day too |
+
+**When it counts again:** fuel laid on or taken off, a wall, door or roof opened, closed or broken, and when the weather to come changes. Nothing else moves it, so it does not flicker with every gust.
+
+**What tonight's weather does.** Fuel the fire needs at dusk to reach the morning, in minutes of still air:
+
+| Walls keep out | Ordinary night | Late blizzard, from 01:00 | Blizzard all night |
+|---|---|---|---|
+| 85%, no gap | 11 | 13 | 15 |
+| 76%, as the crashed hull | 12 | 14 | 18 |
+| 59%, a small gap | 13 | 18 | 23 |
+| 25%, bad walls | 16 | 24 | 34 |
+
+- **In a good hut a blizzard costs little.** Behind bad walls it doubles the fuel. So closing the wall is worth more than fuel.
+
+**One evening as an example.** Coal with 17 minutes left at dusk, walls that keep out 59%, a blizzard comes and blows all night:
+
+| What happens | What the fire says |
+|---|---|
+| The same evening before an ordinary night | Lasts the night |
+| A blizzard is coming, the air is still calm | **Will not last the night** (it would go out at 03:38) |
+| He closes the gap, to 85% | Lasts the night |
+| Or he adds coal | Lasts the night |
+| A machine breaks the wall again | Will not last the night |
+
+**When tonight is worse than now, it says the truth about tonight.** It says so while the air is still calm. **My proposal: then a second line gives the reason, "The wind will rise tonight".** It shows only if the same fuel would last an ordinary night. Otherwise he looks for a fault in his hut that is not there.
+
+**My proposal for wood: a third answer, "Lasts the night if you feed it".** It counts the wood that he carries or that lies beside the fire, fed piece by piece. If that is not enough either, it says "Will not last the night". "Lasts the night" alone always means that he may sleep. SYS-FINDS-2 needs this answer too: the thin wood in the small wreck never lasts the night by itself.
+
+**Can the game know the coming wind?** I read the code, I did not run it.
+
+- **In the crash world: yes.** Every night has the same wind there. It rises to 6 m/s at about midnight.
+- **With the changing weather that is written but not used there: also yes.** One seed always gives the same weather (`WeatherSim.cs`). A copy can run ahead to the morning. A coder must confirm that.
+- **Then no answer turns out wrong because of the weather.** That is a must. If it lies once, he stops believing it.
+
+## 6. What a coder would need
 
 - A lump as a piece of fuel with its own burning time and heat. Not a change to the wood settings: forest fires use those.
 - The far-away fire must use the same time (`WoodFireAway.cs`).
-- The line on the fire: "Lasts the night" or "Will not last the night". It must also be right for wood. In the last 10 minutes the flames sink as well.
+- The line on the fire, counted as in section 5, for wood and for coal. In the last 10 minutes the flames sink as well.
 
 ## Not checked
 
 - **Guesses:** 100 minutes, 1.2 times, 20 lumps, the pickaxe part.
 - **That a part of a crate gives the same part of the heat** is my reading. Nobody ran it.
-- **The blizzard at home** I did not count. The 2.5 is the wind of a normal night, 6 m/s. A storm is stronger.
-- If the pickaxe part is approved, SYS-PRICE-1 and SYS-DEMAND-1 must be corrected.
+- **The blizzard is a guess in part.** Its wind (15 m/s) and length come from the weather code: 10 to 14 minutes with its rise and fall. That it starts at dusk, and that the air is as cold as in an ordinary night, are my guesses. Snow that falls into the fire is not counted.
 - The time to mine a crate is not known.
-- The line on the fire needs the night's wind in advance. A blizzard that he cannot foresee can make it wrong.
-- Two older pages still say that coal only holds the fire: SYS-DEMAND-1 and SYS-VEHICLE-1. I correct them when these numbers are approved.
 
 ## For the director
 
-Decided already: the fire goes out only every few nights, and coal is just a better fuel.
+Decided on 24 Dec: a crate lasts three nights, the pickaxe needs a part from a machine, and the fire says in words if it lasts the night.
 
-1. **Is "every few nights" three?** My pick: yes. The other choice is two: coal is then used up faster, and he goes out for it more often.
-2. **Does the pickaxe need a part from a machine?** My pick: yes. The other choice is metal and sticks only: easier, but he may have coal on day two, before wood has asked anything of him.
+1. **May the fire give a third answer, "Lasts the night if you feed it"?** My pick: yes. The other choice is the two answers alone. Then either a wood fire says "Will not last the night" every evening, or "Lasts the night" counts the wood beside it too, and he sleeps while the fire goes out.
+2. **When only tonight's weather is the reason, does the fire say so: "The wind will rise tonight"?** My pick: yes. The other choice is the two answers alone. Then he sees that it will not last, but not why.
