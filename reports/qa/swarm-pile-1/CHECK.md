@@ -1,3 +1,22 @@
+# Check: SWARM-PILE-1, corrections (raider coder)
+
+**PASS.** All six notes are repaired.
+
+Checked at `5ffc2a9da` on `survival/swarm-pile-1`: the page change, `early_lines.txt`, all 24 stills. No code changed since `0f1d1439e`. I ran no Unity.
+
+1. Safe height: now about 2.8 m, marked as from the code.
+2. "7 machines": now only for the back of the block (2.06 m); 10 above about 2.18 m; other sides not tested.
+3. Raw lines: `early_lines.txt` shows the wall leak in 3 waves off and 1 on, and frames of 175, 264, 392 and 468 ms.
+4. Stills: all 24 now say what the test forced.
+5. Stick wall: both waves are shown and labelled.
+6. The torn earth bank is on the page. Its cause is unknown.
+
+**Still open, as the page says:** the machine through a standing wall, the ledge's two answers, the breaker past the wall on a long frame.
+
+**For the Lead:** unchanged. The switch takes away the high ground the director liked on 20 December, so turning it on is their call.
+
+## Older check
+
 # Check: SWARM-PILE-1, the swarm climbs by piling up (raider coder)
 
 **PASS WITH NOTES.** The switch is off by default and the off path holds in the code, but one safety number on the page is wrong.
