@@ -1,6 +1,6 @@
 # SYS-COAL-1: coal at home, as a comfort only
 
-Systems, 24 Dec 2026, version 4 (the cold and the clock corrected after the Checker's notes: the game's night is 6.5 degrees colder than I first used, and 10 minutes long). A proposal, for the director through the Lead. Picture: `SYS-COAL-1_sheet.png`. Sums: `sums.py`. Nothing here was run in Unity.
+Systems, 24 Dec 2026, version 5 (the cold and the clock corrected after the Checker's notes: the game's night is 6.5 degrees colder than I first used, and 10 minutes long). A proposal, for the director through the Lead. Picture: `SYS-COAL-1_sheet.png`. Sums: `sums.py`. Nothing here was run in Unity.
 
 **The rule in one sentence:** coal keeps the fire alive, wood keeps him warm.
 
@@ -75,7 +75,16 @@ At the coldest hour he feels +14 at a good fire, -10 at a coal bed, and -14 with
 
 So a man with coal still gets up for wood. If he misses one feeding, he has a bad night and lives. If he brings no wood at all, coal does not save him.
 
-**This makes question 1 harder.** With 7-minute logs and no coal yet, one missed feeding costs almost half his health. It is a near thing: with logs of 6.5 minutes he dies after 9.3 minutes. Today, with 50-minute logs, neither can happen.
+**This makes question 1 harder.** With 7-minute logs and no coal yet, one missed feeding costs almost half his health. It is a near thing: with logs of 6.5 minutes he dies after 9.3 minutes. With coal he then still loses 18 health. Today, with 50-minute logs, neither can happen.
+
+**A warmer suit takes away most of what coal gives.** SYS-WRECK-2 proposes a flight suit of +9. The same missed feeding, with 7-minute logs:
+
+| | Wood only | With a coal bed |
+|---|---|---|
+| Made clothes, +6 | **45 health lost** | Warmth falls to 20 |
+| **Flight suit, +9** | **Warmth falls to 9. No health lost** | Warmth falls to 51 |
+
+So coal matters most before he has the suit. With no wood at all he still dies in the suit, after 4.3 minutes without coal and 6.1 with it. If the director says yes to both pages, coal must come first.
 
 ## 5. The other ways I looked at
 
@@ -107,4 +116,4 @@ So a man with coal still gets up for wood. If he misses one feeding, he has a ba
 ## 8. Questions for the director
 
 1. **Should a log burn 7 minutes, so he feeds the fire once in the night?** My pick: yes. **It takes back more than your wish of 17 Dec gave.** Then you asked that wood last three times longer. A log flamed 17 minutes before that, 50 now, and would flame 7. Sticks keep your three times. In the open night wind a log would last 3 minutes, not 20. **It is also dangerous:** without coal, one missed feeding costs almost half his health. Today a load laid at dusk is still burning the next night, and nothing pulls him out of bed. If you like the calm night, say no, and coal at home can wait.
-2. **Does coal only hold the fire, with wood still needed for warmth?** My pick: yes. **The card you approved showed a heater that burns until morning. This does less.** It forgives one mistake and does not end the feeding.
+2. **Does coal only hold the fire, with wood still needed for warmth?** My pick: yes. **The card you approved showed a heater that burns until morning. This does less.** It forgives one mistake and does not end the feeding. With the flight suit of SYS-WRECK-2 he needs that help much less.

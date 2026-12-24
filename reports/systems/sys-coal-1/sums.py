@@ -22,5 +22,5 @@ if __name__=="__main__":
     for b in (7.0,6.5):
      print('logs of',b,'min')
      for nm,f in (("both feedings",(0,b)),("second one missed",(0,)),("second one 1 min late",(0,b+1)),("both missed",())):
-         for c in BED: print("%-22s bed %+3d"%(nm,c),night(f,b,c), "| no clothes:",night(f,b,c,0))
+         for c in BED: print("%-22s bed %+3d"%(nm,c),night(f,b,c), "| no clothes:",night(f,b,c,0),"| flight suit +9:",night(f,b,c,9))
     print("felt at the coldest: good fire %+.0f, no fire %+.0f, beds"%(C.nair(8*C.HOUR)+CLOTH+C.FIRE,C.nair(8*C.HOUR)+CLOTH),[round(C.nair(8*C.HOUR)+CLOTH+c,1) for c in BED[1:]])

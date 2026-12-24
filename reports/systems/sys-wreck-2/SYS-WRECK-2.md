@@ -1,4 +1,4 @@
-# SYS-WRECK-2: the wreck half way to the Watcher (proposal, version 4)
+# SYS-WRECK-2: the wreck half way to the Watcher (proposal, version 5)
 
 **The director has not said yes to any of this.** Nothing is built.
 Picture: `SYS-WRECK-2_sheet.png`. Land and stops: `stops.py`. Cold: `cold.py`, with the game's own air from `../cold_rules.py`.
@@ -12,10 +12,11 @@ Picture: `SYS-WRECK-2_sheet.png`. Land and stops: `stops.py`. Cold: `cold.py`, w
 - **He cannot reach the Watcher on this trip.** In the flight suit (+9) he dies 8, 4 and 7 minutes after leaving the wreck. The last walk needs +14 on seeds 1 and 3. Nothing in the game gives that.
 - **Seed 2 does not work at all.** He reaches its last gate with 7 warmth and dies before the wreck, also in the suit. The land there climbs too fast. That is for the Level Designer.
 - **Seed 1 forgives little.** A walk 8% slower costs 16 health. At 12% slower he dies before the wreck. Seed 3 forgives 20%. Load and deep snow are not in these times.
-- **A little more wind ends the trip.** The game's day has 1.2 m/s, every day. At 1.4 m/s he dies in made clothes after 8.4 to 8.8 minutes, before the gate, on all three seeds.
+- **A little more wind ends the trip.** The game's day has 1.2 m/s, every day. At **1.3 m/s** he already dies, after 10.3, 11.7 and 18.0 minutes. At 1.4 m/s he dies before the gate, after 8.4 to 8.8 minutes.
 - **The first day is full.** The wreck is 19 to 21 minutes away and a day has 20.
 - **If he turns back at the wing, he dies** in the dark, 4 minutes into the night. He must turn at the gate or not at all.
 - **The wreck itself gives less than before.** The big find now lies at the gate.
+- **The suit takes away most of what coal gives at home** (SYS-COAL-1). In the suit, one missed feeding costs no health, also without coal.
 - **It needs one new thing to wear,** a step beside coat and clothes, and a look for the body.
 
 ## 2. The way in minutes
@@ -103,14 +104,14 @@ Calm day, the game's ordinary wind of 1.2 m/s, open ground:
 |---|---|---|---|---|
 | **Wreck and a fed fire** | Warm | Warm | Warm | Warm |
 | **Wreck, no fire** | Dead after 3.4 min | After 3.6 | After 3.1 | After 3.5 |
-| **Fed fire, no wreck** | 89 health | 77 health | Dead after 7.8 min | 50 health |
+| **Fed fire, no wreck** | Dead after 7.6 min | After 7.5 | After 6.5 | After 7.3 |
 | Fire out for 1 minute | No health lost | No health lost | No health lost | No health lost |
 | **Fire out for 2 minutes** | **Dead** | **Dead** | **Dead** | **Dead** |
 
 - **Without a fire he dies.** That half of the rule holds everywhere.
 - **He does not arrive with full warmth.** With no fire he then lives only **2.5 minutes on seed 1 and 3.2 on seed 3.** One minute without a fire costs him no health. Two minutes cost him 52 on seed 1.
 - **When the fire goes out matters.** At minute 7, not 5, he lives through 2 minutes on seeds 1 and 3, with 11 and 1 health.
-- **The other half of the rule is weak in my sums, also at the crash:** a fire that never goes out keeps him alive in the open on seeds 1 and 3. These sums do not count his trips for wood, so in play it is worse.
+- **With a fire but no wreck he dies too.** So the whole rule holds. The game's own four runs at an open fire say the same: he is dead between 01:26 and 02:30, there without clothes. In version 4 I wrote that this half is weak. That was wrong: I had left out that the gale eats the fire's heat.
 - **He must light the fire as he arrives.** He comes with the dark.
 
 ## 6. Is he safe there?
@@ -127,7 +128,7 @@ Calm day, the game's ordinary wind of 1.2 m/s, open ground:
 - **The whole way counts as open ground.** Valleys and rocks would shelter him, so the way may be a little kinder.
 - **The wind chill starts with a jump.** At 1.2 m/s it is nothing up to 33 m above the crash, and 2.6 degrees colder at 34 m. That comes from the real formula, which only starts at 4.8 km/h. The heights here lie on both sides of that jump, so a small change in wind or height moves these results a lot. In made clothes, 1.4 m/s starts it on the flat ground at home too.
 - **I take the wreck to be as closed as the crash hull** (89% shelter in the log). Half a roof and a blanket must be tested.
-- **The heat of a fire** is read from the crash logs: +29 in the hull, +21 in the open in 6 m/s of wind.
+- **The heat of a fire** is read from the crash logs: +29 in the hull. In the open it is +31 in calm air and +17 in a wind of 6 m/s, the mean of four runs (+9 to +21).
 - **Can he see the wing from the gate?** Not checked. He must, or he has no reason to go on.
 - **The closed cliff line** is not decided. Every time here counts on it.
 

@@ -8,9 +8,9 @@ def bl(items,c,z=28,x=40):
     for t in items: E(x+1,y+13,x+11,y+23,c); y=P(x+26,y,t,z,1010-x-26)+4
 ROCK=(92,100,110); SNOW=(214,222,230)
 T(40,26,"Half way to the Watcher",52,INK,True)
-y=P(40,96,"A proposal, version 4. Nothing is decided and nothing is built.",29,1000,DIM)+14
+y=P(40,96,"A proposal, version 5. Nothing is decided and nothing is built.",29,1000,DIM)+14
 R(30,y,1050,y+346,TILE); T(56,y+12,"The weak points",32,RED,True); y+=62
-bl(("He cannot reach the Watcher on this trip. It is too cold up there.","Seed 2 does not work. He dies before the wreck.","On seed 1, a walk 12% slower kills him.","A little more wind, 1.4 m/s, kills him before the gate.","The first day is full: 19 to 21 minutes, and a day has 20.","If he turns back at the wing, he dies in the dark."),RED,27,60)
+bl(("He cannot reach the Watcher on this trip. It is too cold up there.","Seed 2 does not work. He dies before the wreck.","On seed 1, a walk 12% slower kills him.","A little more wind kills him: 1.3 m/s. Today it is 1.2.","The first day is full: 19 to 21 minutes, and a day has 20.","If he turns back at the wing, he dies in the dark."),RED,27,60)
 y+=98; H1("The way")
 y=P(40,y,"Minutes from the crash, one way. Red line: 20 minutes, the day is over.",27,1000,DIM)+10
 Q={s:pickle.load(open(f"{SC}/r_{s}.pkl","rb")) for s in '123'}
@@ -70,7 +70,7 @@ y=P(40,y,"The blanket closes the open side. It also hides his fire from scouts."
 H1("The night in the wreck, in the suit")
 R(30,y,1050,y+312,TILE)
 for x,h_ in ((560,"Seed 1"),(730,"Seed 2"),(900,"Seed 3")): T(x,y+12,h_,26,DIM,True)
-for i,(n,v) in enumerate((("Wreck and a fed fire",("Warm",)*3),("Fire out for 2 minutes",("Dead",)*3),("No fire",("Dead",)*3),("A fire, but no wreck",("77 health","Dead","50 health")))):
+for i,(n,v) in enumerate((("Wreck and a fed fire",("Warm",)*3),("Fire out for 2 minutes",("Dead",)*3),("No fire",("Dead",)*3),("A fire, but no wreck",("Dead",)*3))):
     T(56,y+62+i*60,n,28,INK,True)
     for x,q in zip((560,730,900),v): T(x,y+62+i*60,q,28,WARM if q=="Warm" else RED if q in("Dead","1 health") else INK,True)
 y+=328; y=P(40,y,"From full warmth. The fire goes out at minute 5. As he really arrives, with no fire he lives 2.5 to 3.2 minutes.",26,1000,DIM)+26

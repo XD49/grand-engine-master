@@ -42,7 +42,7 @@ y=yy+290
 H1("Why not a heater that burns until morning?")
 bl(("Anything with full heat for over 10 minutes ends the feeding.","On coal, the turret needs no refill at night.","So the fire is the last thing he must get up for.","Later, a machine at home may do the feeding."),COLD); y+=22
 H1("To decide")
-for q,a in (("1. Should a log burn 7 minutes, so he feeds the fire once in the night?","My pick: yes. A log flamed 17 minutes before your wish of 17 December, and 50 now. Sticks keep your three times longer. But without coal, one missed feeding then costs almost half his health. Today a load laid at dusk still burns the next night."),("2. Does coal only hold the fire, with wood still needed for warmth?","My pick: yes. It is less than the heater on the card you approved. It forgives one mistake, not two, and keeps the feeding.")):
+for q,a in (("1. Should a log burn 7 minutes, so he feeds the fire once in the night?","My pick: yes. A log flamed 17 minutes before your wish of 17 December, and 50 now. Sticks keep your three times longer. But without coal, one missed feeding then costs almost half his health. Today a load laid at dusk still burns the next night."),("2. Does coal only hold the fire, with wood still needed for warmth?","My pick: yes. It is less than the heater on the card you approved. It forgives one mistake and keeps the feeding. In the +9 flight suit he needs it much less.")):
     y=P(40,y,q,30,1000,INK,True)+2; y=P(40,y,a,28,1000,WARM)+16
 y=P(40,y+4,"Sums from the game's own fire and cold rules, in a closed hut and made clothes. No wind or blizzard counted. Not played.",24,1000,DIM)+20
 assert y<4200; im=im.crop((0,0,W*S,int(y)*S)).resize((W,int(y)),Image.LANCZOS); im.save("SYS-COAL-1_sheet.png"); print(im.size)

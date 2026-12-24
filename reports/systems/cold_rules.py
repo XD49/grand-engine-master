@@ -13,7 +13,8 @@ def nair(t): return float(np.interp(t/HOUR,_T,_A))     # t = real minutes after 
 def nwind(t): return float(np.interp(t/HOUR,_T,_W))
 NIGHT=10.0        # minutes, 19:00 to 07:00
 HULL=.89          # shelter the log shows in the crashed hull
-FIRE=29.; OPENFIRE=21.; EMBER=.5   # fed fire of 6 to 9 kW: in the hull, and in the open at 6 m/s (log); embers half of it for 0.55 min (guess)
+FIRE=29.; EMBER=.5   # fed fire of 6 to 9 kW in the hull (log); embers half of it for 0.55 min (guess)
+def openfire(v): return float(np.interp(v,[1.3,3.9,6],[31,22.5,17]))   # a fed fire in the open: the wind eats it. Mean of the four open-fire logs (facts10open_seed1, facts11open_seed1 to 3); the best of them has 21 at 6 m/s
 def chill(a,v):
     v*=3.6
     if v<4.8: return a

@@ -25,8 +25,8 @@ if __name__=="__main__":
         print("  only to the cold camp and back, +6:",walk([two[0],two[3]],6),"| fire there:",walk([two[0],two[3]],6,warm=(0,)),"| +9:",walk([two[0],two[3]],9,warm=(0,)))
         h=hs[1]; on=lambda t:FIRE
         def gap(a,m): return lambda t:FIRE if t<a or t>=a+m else FIRE*EMBER if t<a+.55 else 0
-        for c in (6,9): print(f"  night in the wreck +{c}: fed {say(night(c,on,h))} | out 1 min {say(night(c,gap(5,1),h))} | 2 min {say(night(c,gap(5,2),h))} | 3 min {say(night(c,gap(5,3),h))} | no fire {say(night(c,lambda t:0,h))} || open fire {say(night(c,lambda t:32 if nwind(t)<1.3 else OPENFIRE,h,0))}")
-    print("crash +6: out 1, 2, 3 min",[say(night(6,gap(5,m))) for m in(1,2,3)],"no fire",say(night(6,lambda t:0)),"open",say(night(6,lambda t:32 if nwind(t)<1.3 else OPENFIRE,0,0)))
+        for c in (6,9): print(f"  night in the wreck +{c}: fed {say(night(c,on,h))} | out 1 min {say(night(c,gap(5,1),h))} | 2 min {say(night(c,gap(5,2),h))} | 3 min {say(night(c,gap(5,3),h))} | no fire {say(night(c,lambda t:0,h))} || open fire {say(night(c,lambda t:openfire(nwind(t)),h,0))}")
+    print("crash +6: out 1, 2, 3 min",[say(night(6,gap(5,m))) for m in(1,2,3)],"no fire",say(night(6,lambda t:0)),"open",say(night(6,lambda t:openfire(nwind(t)),0,0)))
     print("THE PLAN: made clothes to the last gate, the flight suit from there")
     for s,q in D.items():
         L=legs(q)
