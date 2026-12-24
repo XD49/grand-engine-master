@@ -1,5 +1,7 @@
 # SND-WIND-HEIGHT-1: the wind grows as he climbs
 
+**Version 2, after the Checker's notes:** the wiring now covers the starting coat, the night, shelter and the old loops. I also found a fault of my own. In version 1 the flapping in the demo was 3.3 times louder than the clip can play in the game. `cloth_flap_loop_01` and the demo are new, at volumes the game can reach.
+
 Five loops and one demo in `ArtSource/Sound/snd_wind_height_1/`. This replaces the parts of SND-WIND-1 that spoke of a cliff edge. It follows the approved curve in SYS-COLD-GATE-1 version 2.
 
 **Hear first:** `demo_wind_height.wav`, 95 s. A normal day, 1.2 m/s at the crash. He walks up from 15 to 55 m without a stop, in real time.
@@ -27,10 +29,11 @@ By SYS-COLD-GATE-1 he then still has time. From full health and warmth he lives 
 2. **A slow change is easy to miss.** The biggest change in one second is 2.7 dB. That is what was asked for, no step. The start of the flapping must carry the warning.
 3. **He may think the coat flaps because it looks good.** Nothing tells him that it means danger. The first time, the cold itself must teach him.
 4. **The flapping is far louder than nature.** At 2 or 3 m/s a real coat hardly moves.
-5. **It may tire the ear.** At 50 m the cloth is about 6 dB over the wind and never stops. If he works long at that height, turn it down after a minute.
+5. **It may tire the ear.** At 50 m the cloth is about 4 dB over the wind and never stops. If he works long at that height, turn it down after a minute.
 6. **On a windy day the coat lifts already at the crash.** There the wind is 2.0, right at the limit. That is true by the rule, but the warning is then weaker.
 7. **The howl from the cliff in SND-WIND-1 has lost its reason.** There is no edge any more. I would drop it on normal days and keep it only for the bad morning, if that still exists. The Lead decides.
 8. **UI-WIND-1 still speaks of the edge.** The flapping in the picture should follow the same two numbers.
+9. **At night the cloth no longer warns him of height.** It flaps everywhere outside.
 
 ## The loops
 
@@ -46,21 +49,36 @@ All lengths differ, so together they do not repeat for a long time.
 
 ## Wiring
 
-Five looping 2D sources. `w` is the wind at him in m/s, with height and shelter. `k` is what his clothes keep out: 0 for the coat, 2 for made clothes, 4 for the suit.
+**Two rules it needs are not in the game yet:** the wind that grows with height, and what clothes keep out (both SYS-COLD-GATE-1). Without them only the calm loop makes sense.
 
-| Loop | Volume |
+Five looping 2D sources. The numbers are `Sfx.SetLoop` volumes, before the master volume.
+
+- `w` is the open wind at his height, **without** shelter (`rig.WindMs` plus the height rule). It drives calm, blow and hiss. They are then turned down by `WindShelter.Quiet`, as the loops are today.
+- `b` is the wind that reaches his body, **with** shelter. It drives the cloth. The cloth is **not** turned down by `Quiet` again.
+- `k` is what his clothes keep out: 2 for made clothes, 4 for the suit. **For the starting coat use 1.6 in the sound,** though it keeps out nothing. With less it would move at the crash already.
+
+| Loop | At 1.2 m/s | 1.55 | 2.0 | 2.9 and over |
+|---|---|---|---|---|
+| calm | 0.10 | 0.085 | 0.07 | 0.04 |
+| blow | 0 | 0.04 | 0.11 | 0.69 |
+| hiss | 0 | 0.02 | 0.05 | 0.27 |
+
+| Loop | Volume by `b - k` |
 |---|---|
-| calm | full at 1.2 m/s, falls to 40% at 2.9 |
-| blow | silent at 1.2, then rises evenly in dB (30 dB) to full at 2.9 |
-| hiss | the same, over 28 dB |
-| cloth lift | 0 at `w - k` = -0.4, up to 75% at 0, down to 30% at +0.5 |
-| cloth flap | 0 at `w - k` = -0.05, full at +1.0, never over 115% |
+| cloth lift | 0 at -0.4, 0.72 at 0, 0.29 from +0.5 |
+| cloth flap | 0 at -0.05, 0.9 from +1.0 |
 
 1. **Volumes only, no switches.** No line in the world starts or stops anything.
 2. Smooth each volume over about 1 s, so entering a hut is quick but not a click.
 3. Going down plays the same thing backwards. The coat goes quiet: he is safe.
-4. **The coat with `k` = 0 would flap everywhere.** For the starting coat use 1.2, so that it is still at the crash.
-5. While the Watcher locks him, take the wind and the cloth down by a third.
+4. While the Watcher locks him, take the wind and the cloth down by a third.
+5. **`wind_calm_loop` takes the place of `wind_light_loop`.** Do not play both.
+
+**The night and the blizzard**
+
+6. `wind_rise_night` and `wind_blizzard_loop` stay as they are today.
+7. As the blizzard loop comes in (`blizIn` in `LoopSfx`), calm, blow and hiss go out: times `1 - blizIn`. So there is never a second wind on top.
+8. The cloth stays, at half volume. The night wind reaches 6 m/s, so outside it flaps at any height, in the suit too. **At night it does not tell him about height. It tells him that he stands in a wind his clothes do not hold.** In a hut it goes quiet, because `b` is small there.
 
 ## Measured
 
@@ -71,10 +89,10 @@ Level in the demo, before his steps are added. The suit is the last part.
 | 15 m | -45 dB | none |
 | 20 m | -42 | none |
 | 30 m | -39 | -39 dB |
-| 35 m | -38 | -31 |
-| 40 m | -31 | -24 |
-| 45 m | -28 | -19 |
-| 50 m | -21 | -15 |
+| 35 m | -38 | -32 |
+| 40 m | -31 | -26 |
+| 45 m | -28 | -21 |
+| 50 m | -21 | -18 |
 | 55 m, suit | -22 | none |
 
 The wind's own gusts are in these numbers, so they do not rise evenly.
@@ -85,7 +103,7 @@ The wind's own gusts are in these numbers, so they do not rise evenly.
 | `wind_blow_loop_01` | 0.60 | 0.102 | 0.005 |
 | `wind_snow_hiss_loop_01` | 0.50 | 0.098 | 0.025 |
 | `cloth_lift_loop_01` | 0.50 | 0.026 | 0.000 |
-| `cloth_flap_loop_01` | 0.60 | 0.053 | 0.031 |
+| `cloth_flap_loop_01` | 0.70 | 0.146 | 0.067 |
 
 The jumps of the hiss and the cloth are smaller than their normal movement. Mono, 44.1 kHz, 16 bit.
 

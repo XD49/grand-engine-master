@@ -69,7 +69,7 @@ All in `SwarmSleeper.cs` unless named. Line numbers are from `survival/one-1`. O
 4. **Prying and taking (line 346).** `core_pry` when the hold begins. `core_take` when the core comes free, volume 0.9, in place of the crack and the knock. `Sfx` cannot stop a one-shot, so a hold let go early still plays to its end, at most 1.3 s.
 5. **Wave cue (line 285).** Play it on the line from him to the wave, never more than 20 m from him. `CrashWatchPatrol.cs` line 229 already does exactly this. On `survival/env-1` the cue is `CueAt` and `RaidClock` uses it too, so there one change covers both. `survival/one-1` has only `Cue`.
 6. **Leaving.** `raid_leave` once, when the group turns to walk off, placed the same way, at most 15 m from him. If the core was freed, wait until `watch_free` and its silence are over.
-7. **Old escape (line 359).** Take out the slowed siren. Play `raid_leave` or nothing.
+7. **Old escape (line 359).** Take out the slowed siren. **Play `core_quiet` from SND-RUN-1, step 5.** (This said "`raid_leave` or nothing" before.)
 
 Leave `core_whine_rise_02` in the project for now. `SwarmLife.cs` line 242 still uses it, sped up, as a machine's short call. That is not one of the four moments, so I did not touch it.
 

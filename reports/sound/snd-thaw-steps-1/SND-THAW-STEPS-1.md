@@ -20,7 +20,7 @@ Three new clips and one demo in `ArtSource/Sound/snd_thaw_steps_1/`. The fourth 
 
 ## The clips
 
-Each is steam that bursts out, a slab that slides faster and faster, and its fall in the snow. Every step is bigger than the one before.
+Each is steam that bursts out, a slab that slides faster and faster, and its fall in the snow. Every step is longer and heavier than the one before. In the files step 3 is a little quieter than step 2 (0.119 against 0.127), so the volumes below put that right.
 
 | Clip | At thaw | What falls | Lands after |
 |---|---|---|---|
@@ -39,13 +39,15 @@ A crack is one very short spike in silence. I measured how far the loudest momen
 | `core_ice_off_01` | 5 times |
 | `ice_crack_big_01`, `_02`, the lake | 142 and 144 times |
 
+The Checker measured it another way and got 11 to 15 times for step 3, and 42 to 187 for the lake. The answer is the same.
+
 ## Wiring
 
 In `SwarmSleeper.cs`, where Art's four models are swapped (ART-SLEEPER-ICE-1, step 2).
 
 1. **Play the sound first, then swap the model 0.12 s later.** The steam needs that long to be near its loudest.
-2. `Sfx.Play("ice_step_a", core, 0.9)` at 25%, `b` at 50%, `c` at 75%.
-3. At 100% `core_ice_off`, as SND-RAID-1 step 3 says. He may take the core only then, so this sound also means "now".
+2. `Sfx.Play("ice_step_a", core, 0.8)` at 25%, `b` at 50% with 0.85, `c` at 75% with 1.0.
+3. At 100% `core_ice_off`, once. **Take out `ice_crack_big` in both places:** in `Blast` (line 397) and in `IceOff` (line 415), on `survival/sleeper-1`. If one stays, he hears the lake. He may take the core only then, so this sound also means "now".
 4. Each step only once, also if the thaw jumps over one.
 5. **If a beat is due within 1 s of a step, let the beat wait 1 s.** Only if it is easy.
 6. If the steam puff is made, start it with the sound.

@@ -14,7 +14,7 @@ Five new clips and one demo in `ArtSource/Sound/snd_run_1/`. The rest is sound w
 ## Doubts first
 
 1. **Nobody has listened to it.** Meters and pictures only. Nothing is wired or run in Unity.
-2. **He may not understand that he is free.** The core goes quiet, but the beats are 9 to 11 s apart by then. He knows it for sure only when the next beat does not come.
+2. **He may not understand that he is free.** The core goes quiet, but by then the beats are far apart. The last one came at 34 s, the next would come at 48 s, and he is free at about 45 s. So he can be sure only when no beat follows.
 3. **This is only for the first raid.** Under the Watcher's raid a carried core does not beat, so nothing here plays. The run there needs its own thought.
 4. **Only about four beats fall in the run.** The code makes them slower as he runs, so the run gets calmer towards its end. A chase should get tighter. I would keep the beat at about 7 s until he is free. Systems decides, since each beat also calls machines.
 5. **The answers do not say how many machines come.** Two or three answer, also when thirty come. The legs loop tells him the number.
@@ -22,6 +22,8 @@ Five new clips and one demo in `ArtSource/Sound/snd_run_1/`. The rest is sound w
 7. **In the demo I guessed where the machines are.** Nobody recorded a real run for it.
 
 ## What we have and keep
+
+**The beats and `core_take` are made but not in the game yet.** SND-RAID-1 steps 2 and 4 must go in first. Today every carried beat still plays the knock and the siren.
 
 | Moment | Clip | Volume |
 |---|---|---|
@@ -46,11 +48,11 @@ Five new clips and one demo in `ArtSource/Sound/snd_run_1/`. The rest is sound w
 
 On `survival/sleeper-1`.
 
-1. **The answer, in `SwarmSleeper.Pulse`,** where a carried beat calls `life.Call(pl.position, S.callM)`. Take up to three of the machines that were called, on different sides of him. The nearest answers first.
+1. **The answer, in `SwarmSleeper.Pulse`,** where a carried beat calls `life.Call(pl.position, S.callM)`. Take up to three of the machines that were called, on different sides of him. The nearest answers first. **`SwarmLife.Call` needs a small change for this:** today it gives back only how many it called, not which.
 2. **Wait until the beat is over.** The first answer comes 2.1 s after the beat, the next ones 0.3 to 0.7 s apart. In my first version they came too early and the beat covered them.
 3. **Place each one on the line from him to the machine, at most 20 m away.** `Sfx` cuts everything beyond 45 m. Near clip under 40 m, far clip over it. Volume 0.75 up to 20 m, then falling to a third of that at 120 m.
 4. **`SwarmLife.Refilled`:** play `machine_answer_near` at `callVol`, pitch 1, instead of the siren. Under 45 m only.
-5. **`Escape`:** play `core_quiet` in 2D at 0.8 instead of the slowed siren. Take out the siren.
+5. **`Escape`:** play `core_quiet` in 2D at 0.8 instead of the slowed siren. Take out the siren. This replaces step 7 of SND-RAID-1.
 6. **Let the legs loops fade over 5 s after that,** also if the machines are still near. They have lost him, and he should hear it.
 7. **No answer after `Escaped`.** Drop answers that still wait.
 8. If he drops the core, the beat goes on at the core. Nobody is called then, so nobody answers.
