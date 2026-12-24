@@ -30,6 +30,7 @@ namespace GE.Survival.CrashWatch
 
         [Header("WORLD-CW-11: the hull night (director 12-22: the hull + fire night asks for 5-6 wood trips)")]
         [Tooltip("On: a small fire of thin wreck wood burns in the hull's nose, a pile of the same wood lies a short walk off, and no log fire or loose dead wood lies near the hull")] public bool hullNight = true;
+        [Tooltip("SLEEPER-FIX-1 (director 12-24): the camp's rock bank upwind of the start fire does not stand in the crash world")] public bool startBankOff = true;
         [Tooltip("The wreck wood: thickness cm / length m. Over the one-hand length (1 m) it is hauled one piece a trip")] public float wreckWoodCm = 1.8f;
         public float wreckWoodLenM = 1.1f;
         [Tooltip("How many pieces burn at the hull-side fire at the start")] [Range(1, 6)] public int hullFireLit = 2;
