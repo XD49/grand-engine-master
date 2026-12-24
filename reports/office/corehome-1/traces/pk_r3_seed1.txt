@@ -165,3 +165,8 @@ CWPROBE RESULT cw30 seed 1 run 23: HOME with the core (FORCED: the clock set to 
 SLEEPER start: 4 of 4 switches off again
 CWPROBE seed 1 done, exit 0
 RAIDCLOCK ends after wave 9: 84 sent
+
+# Added 12-26 (Checker): the game's WATCHGAZE lines on the walk home, from the full log (lines 11461 to 11842)
+WATCHGAZE Locked -> Lost at 543.61 s, frame 16419 (wanted 100; it lands 92 m from the called place)
+WATCHGAZE Lost -> Searching at 548.61 s, frame 16569 (wanted 90; it lands 92 m from the called place)
+WATCHGAZE Searching -> Locked at 551.65 s, frame 16660 (wanted 100; it lands 114 m from the called place)

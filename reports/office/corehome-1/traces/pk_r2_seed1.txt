@@ -162,3 +162,8 @@ CWPROBE   the whole trip took 737 s of play (12.3 minutes); it is 19:47; warmth 
 CWPROBE RESULT cw30 seed 1 run 22: HOME with the core (FORCED: the clock set to 12:00 (the first night is not in this gate).); 0 FAILED; stuck 1 times; walked 806 m
 SLEEPER start: 4 of 4 switches off again
 CWPROBE seed 1 done, exit 0
+
+# Added 12-26 (Checker): the game's WATCHGAZE lines on the walk home, from the full log (lines 19437 to 19757)
+WATCHGAZE Locked -> Lost at 544.89 s, frame 16577 (wanted 100; it lands 92 m from the called place)
+WATCHGAZE Lost -> Searching at 549.89 s, frame 16727 (wanted 90; it lands 92 m from the called place)
+WATCHGAZE Searching -> Locked at 552.92 s, frame 16818 (wanted 100; it lands 114 m from the called place)

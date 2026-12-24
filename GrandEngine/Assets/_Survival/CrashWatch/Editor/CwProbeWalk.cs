@@ -253,7 +253,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static void End30(string how, string detail)
         {
-            GateInput.Mouse(false); foreach (var k in new[] { Key.W, Key.LeftShift, Key.F, Key.R }) GateInput.Hold(k, false);
+            GateInput.Mouse(false); foreach (var k in new[] { Key.W, Key.LeftShift, Key.F, Key.R }) GateInput.Hold(k, false); SnowEnd30();
             int run = (int)ArgF(System.Environment.GetCommandLineArgs(), "-cwRun", 0f);
             Say($"RESULT cw30 seed {T.Seed}{(run > 0 ? $" run {run}" : "")}: {how}{(detail.Length > 0 ? " (" + detail + ")" : "")}; {fails22} FAILED; stuck {stuck30} times; walked {walked30:0} m");
             System.IO.File.AppendAllText(outDir + "../../sleeper1/walk_runs.txt", $"{System.DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)} | seed {T.Seed} run {run} | {how} | {detail} | red lines {fails22} | stuck {stuck30} | walked {walked30:0} m\n");
@@ -262,7 +262,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         // he is dying: wait for the wake, write the death, end the run
         static IEnumerator Died30(SwarmSleeper sl, LoopInventory inv, bool carried)
         {
-            GateInput.Mouse(false); foreach (var k in new[] { Key.W, Key.LeftShift, Key.F, Key.R }) GateInput.Hold(k, false);
+            GateInput.Mouse(false); foreach (var k in new[] { Key.W, Key.LeftShift, Key.F, Key.R }) GateInput.Hold(k, false); SnowEnd30();
             var r = CrashWatchRig.I; var pl = T.Player.transform; var at = pl.position; Nearest30(at, out float bd); var rig = Rig30; int alive = rig ? rig.Alive : 0;
             string cause = cb30.Cause ?? ""; float t = Time.time; while (cb30.Deaths == deaths30 && Time.time - t < 25f) { if (string.IsNullOrEmpty(cause)) cause = cb30.Cause ?? ""; yield return null; }
             if (string.IsNullOrEmpty(cause)) cause = cb30.Cause ?? "no cause given";
@@ -415,6 +415,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // the way he came: his own footsteps from the walk out (every 6 m), in reverse; the nearest one ahead of him first
             var way = new List<Vector3>(crumbs30); way.Reverse(); way.Add(sp); int wi = 0; { float bd = 1e9f; for (int i = 0; i < way.Count; i++) { float d = Flat(way[i] - pl.position).magnitude; if (d < bd) { bd = d; wi = i; } } }
             Say($"  home by his own footsteps: {crumbs30.Count} points from the walk out, starting at the {wi + 1}th, {Flat(way[wi] - pl.position).magnitude:0} m off");
+            if (SnowTrace30) Say($"  SNOWPT on the way home: crumb 9, 15, 21, 43 are footsteps {crumbs30.Count - 9}, {crumbs30.Count - 15}, {crumbs30.Count - 21}, {crumbs30.Count - 43} of {way.Count}");
             float slowLog = -9f; System.Func<bool> homeStop = () => { if (Time.time - slowLog >= 1f) { slowLog = Time.time; var mbS = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null; var vS = wk.FlatVelocity; var toS = Flat(way[Mathf.Min(wi, way.Count - 1)] - pl.position); var fS = Flat(T.Camera.transform.forward); Say($"  SLOW {Time.time - tRun:0} s, footstep {wi + 1}/{way.Count} {toS.magnitude:0.0} m off: speed {wk.Speed:0.00}; heading off the footstep {(vS.sqrMagnitude > 0.01f ? Vector3.Angle(vS, toS) : -1f):0} deg, view off the walk {(vS.sqrMagnitude > 0.01f ? Vector3.Angle(vS, fS) : -1f):0} deg" + (mbS ? $"; shares: snow {mbS.SnowShare:0.00} (loose {mbS.Loose:0.00} m, sunk {mbS.Sunk:0.00}), wind {mbS.WindShare:0.00} (headwind {mbS.Headwind:0.0}), load {mbS.LoadShare:0.00} ({wk.CarriedKg:0.0} kg), wade {mbS.WadeShare:0.00}, all {mbS.SpeedShare:0.00}; slope {mbS.SlopeDeg:0} deg; held (cold/health) {wk.HeldSpeedShare:0.00}; sprinting {mbS.Sprinting}, stamina {mbS.Stamina:0}/{mbS.Top:0}, exhausted {mbS.Exhausted}; hands {mbS.Hands}, refused {mbS.Refused}, scramble {mbS.Scramble}, sliding {mbS.Sliding}; warmth {cb30.Warmth:0}, health {cb30.Health:0}" : "")); } walkedH += Flat(pl.position - lastH).magnitude; lastH = pl.position; if (walkedH >= nextMark) { Say($"  WARMTH {nextMark:0} m: warmth {cb30.Warmth:0}, health {cb30.Health:0}, {Time.time - tRun:0} s since the core, speed {wk.Speed:0.0} m/s"); nextMark += 50f; } deepR = Mathf.Max(deepR, wk.WaterHere); wetR = Mathf.Max(wetR, wk.Wet); if (Time.time - walkLog > 30f) { walkLog = Time.time; Nearest30(pl.position, out float b0); var mbH = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null; Say($"  home {Time.time - tRun:0} s: {Flat(pl.position - sp).magnitude:0} m to go (footstep {wi + 1} of {way.Count}); warmth {cb30.Warmth:0}, health {cb30.Health:0}, stamina {(mbH ? mbH.Stamina : 0f):0}, speed {wk.Speed:0.0}; wet {wk.Wet:0.00}; alive {(rig ? rig.Alive : 0)}, nearest {(b0 > 1e8f ? "none" : b0.ToString("0") + " m")}; gaze {g.State}; it is {O.Clock.Face}"); } return Near30(25f); };
             while (!Dead30 && Time.time - tRun < 900f && wi < way.Count)
             {
@@ -623,6 +624,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             float hour = ArgF(System.Environment.GetCommandLineArgs(), "-cwHour", 12f);
             sight30 = night ? 30f : 150f; if (Home30) Say($"  COREHOME sight: he knows a machine he has a clear line to within {sight30:0} m{(night ? " (night: a guess, the game has no sight number; no extra light given)" : "")}, or one within {hearM30:0} m (heard)");
             if (!night) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, hour)); dayForced = $"FORCED: the clock set to {hour:00}:00 (the first night is not in this gate). "; Say($"  FORCED: the clock set from 20:00 to {hour:00}:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate"); }
+            if (Home30) SnowBegin30(sp); // the snow trace, -cwSnowTrace only (print only)
             Time.captureFramerate = 30; yield return Seconds(2f);
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             if (Home30) { crumbs30.Add(sp); crumbs30.Add(pl.position); crumbOn30 = true; }

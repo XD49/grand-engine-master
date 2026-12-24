@@ -15,32 +15,35 @@ The earlier wins (runs 9, 10, 11 and the first seed 2 and seed 3 runs, commit 22
 
 - **He gets home frozen on seed 1.** All three players-only wins arrived at **warmth 0**, with **health 29, 24 and 27**. Seed 3 arrived at warmth 0 and health 99, seed 2 at warmth 49 and health 100. Runs 7 and 8 (older code) froze 18 m and 7 m short of the crash.
 - **0 bites on top of the block in every raid** (5 of 5 players-only runs, and every earlier run that reached the top). He spent 144 to 179 s up there each time and his health never dropped there. Run pk_r2 took 1 bite on the ground before he climbed. **Nothing could hurt him on top on this build, so a won raid says little about how hard the raid is.**
+- **He kills every machine before he takes the core.** In all five runs he stays on the block 62 to 69 s after the ice is off, until 87 of 87 are dead, then walks home with 0 alive. The approved end, "take the core and run" with machines still about, **is not tested** here (Checker, 12-26). *Read: "cleared in 68/69/68/66/62 s ... killed 87".*
+- **He wears only the wreck's coat (+3 warmer).** No made clothes. So these runs show the cold for a man in the coat alone; the game's made clothes are warmer (+6 by the Checker's reading, which I did not look up).
+- **The ice melted with almost no feeding.** Logs fed from the pile: pk_r1 1, pk_r2 1, pk_r3 1, pk_s2 4, pk_s3 **0** (one try failed). On seed 3 the ice was off after 123 s on the block with no log fed by him, the game's own fire alone. *Read: "fed N logs from the pile".*
 - **Rounds:** 223 to 265 fired in all per run, and he finished with 41+6 or 45+6. The sleeper's box was empty at the end in 4 of 5 runs (1 magazine left in pk_r3). Run 9 (hidden knowledge) ended 27+5 with the box empty.
 - **The clock is forced to noon.** The gate's own line, "FORCED: the clock set from 20:00 to 12:00", is not a key press, so the first night is not tested by the 3 of 3. The one night run (seed 1, the game's real 20:04 start) froze 111 s into the walk out.
 - **The gaze was Locked on the walk home, with short losses.** 35 of 36 of the 30 s lines read Locked. The exception is pk_s3 at 60 s, which reads Lost (corrected; my first text said every line).
-  - The game's own WATCHGAZE lines show the losses on each walk home: pk_r1, pk_r2 and pk_r3 had 1 each; pk_s2 had 3; pk_s3 had 3, of which 2 relocked. Each time it went Lost, then Searching 5 s later, then Locked again about 3 s after that. *Read.*
+  - The game's own WATCHGAZE lines show the losses on each walk home: pk_r1, pk_r2 and pk_r3 had 1 each; pk_s2 had 3; pk_s3 had 3, of which 2 relocked before he was home. The usual course was Lost, then Searching 5 s later, then Locked about 3 s after that; pk_s2's third loss relocked straight from Lost in 0.27 s. *Read from the full logs; the pushed pk traces did not hold these lines, so they are now added at the end of each `traces/pk_*.txt` (Checker, 12-26).*
   - Locked means the Watcher's light pool follows him (`GazeRig`, case Locked). With no machines alive it did nothing I could see: no bites, no fights, no new raid clock (`RAIDCLOCK ends` appears only at the end of the log). *Read from the logs; I did not test it with machines still alive.*
 
 ## Weak points
 
 1. **The seed 1 walk home only just fits the warmth bar, because the last 90 m are deep loose snow** (warmth table and slow-walk trace below).
-   - Warmth falls about 0.25 a second for the first 300 m. On the last stretch he walks at 0.65–0.70 m/s, so the same loss costs far more warmth per metre.
+   - Warmth falls about **0.45 a second** for the first 300 m on seed 1 (99 to 26 in 164 s; seed 3 0.37, seed 2 0.29; corrected, my first text said 0.25). On the last stretch the loss is **faster still, about 0.67 a second** (trace_s1: warmth 25 at 170 s, 5 at 200 s), and he walks at 0.65–0.70 m/s. **So two things cost him on seed 1: the deep snow, and a faster warmth loss on that stretch** (corrected, my first text said "the same loss"). Why the loss is faster there I did not trace: it is 19:00–19:55 by then, late in the day.
    - **My first guess, "the cold slows him", was wrong.** With health on, the legs slow only by health under `stumbleHealth` (`FireScene/ColdBody.cs`, about line 138), not by warmth. The trace shows the cold/health share at 1.00 all through the slow stretch, until health falls under 60.
    - **The cause** comes from a trace of every share `Move/MoveBody.cs:112` multiplies, once a second (run trace_s1, seed 1):
      - From footstep 80 of 104 (168 s after the core), the loose snow under him is **0.58 m** (0.20 m on the rest of the way). The snow share falls from 0.75 to **0.33**, and his speed from 2.6 to **0.65–0.70 m/s**.
      - In that snow he cannot run: run is refused when the snow is deep for his legs (`MoveRules.Ground`, line 93, `CanRun = ratio < runMaxRatio`). Sprint stays off even with 61–67 stamina.
      - Clean all through that stretch: slope 0–3°; wind share 1.00 (a 0.3–0.5 m/s tailwind); load 1.00 (0 kg); steering 1° off his footstep line; the view along the walk.
      - *Read.*
-   - **When the snow came:** on the walk out he crossed the same ground (his footsteps are that path) at about 2.5 m/s. That is not possible at a 0.33 snow share, so the deep loose snow is newer than his walk out. Snowfall and drift both add loose snow (`Move/MovePack.cs`: "New snow falls as loose snow on top, so a path fades as it fills"). *Guessed: afternoon snowfall or drift by the wreck. I did not log the snow there on the walk out.*
+   - **Where the snow comes from (traced 12-26, section "The 0.58 m snow" below): it is no snowfall.** The snow on the ground never changes there. What the feet read jumps from 0.20 to 0.58 m when that ground comes back into the ground window on the way home. *Corrected: my first guess, afternoon snowfall or drift, was wrong.*
    - **A player would meet the same.** It is the game's snow on the only path he knows, and the bot steers straight. Whether a way round the deep patch is shallower I did not test.
    - Seed 3: not traced. The Lead's note (0.6 m/s at warmth 45, then 3.0 at warmth 11) fits the same pattern of patches, but that is a guess.
-2. **The night start kills on the walk out.** Warmth fell 100 → 47 in 30 s and 0 at 90 s, and he froze 142 m short of the sleeper. A player would die of the same, so per the brief I stopped there. Night sight was set to 30 m, a guess, since the game has no sight number. He met no machine on the way, so sight did not matter in this run.
+2. **The night start kills on the walk out.** Warmth fell 100 → 47 in 30 s and was 0 by 74 s (corrected, my first text said 90 s), and he froze 142 m short of the sleeper. A player would die of the same, so per the brief I stopped there. Night sight was set to 30 m, a guess, since the game has no sight number. He met no machine on the way, so sight did not matter in this run.
 3. **The pile logs that "would not come off" are a bot fault, not the game's** (trace below). The game never refused: in runs 5, 7 and pk_r1 the bot never pressed F.
    - It wants the nearest log by its middle and presses F only when the crosshair is on that log.
    - The game puts the crosshair on the log on top of the pile.
    - The two seed 3 runs ("set the split log down") are a different thing, also most likely the bot's aim.
 4. **The breaker can only be killed while it is stunned or winding up** (the vent is open only then; the shell takes 8%). From the block it charges the sleeper, crashes, and stands stunned 2.5 s with the vent glowing; the bot shoots the vent then. The one death to a breaker came when the bot ignored it and stepped down (run 6).
-5. **The wreck snags him on the way back in** (seat row and hull, 60 s lost in run 7). Retracing his own footprints from the wake spot fixed it.
+5. **The wreck snags him on the way back in** (seat row and hull, 60 s lost in run 7). Retracing his stored way from the wake spot fixed it.
 6. **The game gives the player no raid-over sign.** `RaidClock.End()` (Swarm/RaidClock.cs:66) only writes the log, with no sound and nothing on screen. The bot leaves on quiet time and a look round. In all 5 runs it left when the truth was 0 alive, breaker dead and the table done, so it never left early.
 
 7. **Two gaps in what the bot knows** (no rerun):
@@ -58,7 +61,7 @@ The earlier wins (runs 9, 10, 11 and the first seed 2 and seed 3 runs, commit 22
 | The ammunition box | It stands 1 m from the block, in plain sight. He takes magazines by standing near it, as the game gives them. |
 | The log pile | It lies beside the fire, in plain sight. |
 | His warmth, health, ammunition and stamina | The HUD. |
-| The way home | **His own footprints** (`Core/SnowPrints.cs` draws them in the snow, ANIM-1), and his memory of the way he came. The path is recorded every 4 m from the wake spot and walked in reverse, cutting to the furthest point ahead within 12 m. |
+| The way home | **The way he came, from memory:** the bot follows the points it stored on the walk out, not prints it sees. A player could follow his own footprints (`Core/SnowPrints.cs` draws them, ANIM-1); **whether they still show under the 0.58 m of new loose snow on the last stretch was not looked at** (Checker, 12-26). The path is recorded every 4 m from the wake spot and walked in reverse, cutting to the furthest point ahead within 12 m. |
 | Where the sleeper is | The same as cw30 (unchanged): the walk gate's route to sleeper 1. |
 
 Still in the code (step 9): the clearing loop also stops if he has no rifle rounds and the box is empty (`box.Rifle`). A player sees the box, but not an exact count. It never fired in these runs.
@@ -95,6 +98,38 @@ One windowed run with a once-a-second read-out of what `MoveBody.cs:112` multipl
 | 243 | 94 | 0.44 | 0.33 (0.58) | 1.00 | 1.00 | 3° | **0.68** (health under 60) | no | 60/60 | 0 | 56 |
 
 The full read-out is the `SLOW` lines in `traces/trace_s1_seed1.txt`.
+
+## The 0.58 m snow: a jump at a window move (Lead 12-26, `-cwSnowTrace`, print only)
+
+Three runs on seed 1 at noon: `snowtrace` and `snowtrace2` on 70c76666c, and `snowtrace_eb6` on survival/sleeper-1 @ eb6c80a9f (Coder 3's newer build, with its SnowRig change). All three had the same test code. The results: HOME (363 m in 268 s, health 29); froze 29 m from the crash on the way home; HOME (363 m in 265 s, health 30).
+
+**Verdict: a jump at a window move, most likely a game fault.** It was not a slow rise (weather), and the snow was not there from the start. **It still happens on eb6c80a9f.**
+
+What was printed:
+- loose, packed and total snow every 10 s at fixed points on his way out (crumbs 9, 15 and 21, which became footsteps 94, 88 and 82 of 104 on the way home; crumb 43, footstep 60, as the control), with what the feet read there (`MoveBody.LooseUnder`) and the ground grid point's loose snow and snow pressed by walking;
+- a line at each ground window move (`GroundData.Shifted`);
+- a 3 m map of loose snow and ground height within 250 m of the crash, compared with the start every 10 s;
+- the rock colliders near the crash;
+- the SLOW shares once a second on the walk out (SLOWOUT).
+
+What it shows (snowtrace_eb6; the other two are the same):
+
+| when | footstep 82 (crumb 21): grid loose / packed / total | grid point pressed by walking | the feet read | fine prints |
+|---|---|---|---|---|
+| laid on the walk out, 50 s | 0.09 / 0.19 / 0.28 | 0.044 | **0.20** | not trodden |
+| 230 s, before the window took it out | 0.09 / 0.19 / 0.28 | 0.044 | 0.20 | not trodden |
+| 240 to 540 s | outside the window | | | |
+| 550 s, after window move 6 brought it back | 0.09 / 0.19 / 0.28 | **0.194** | **0.58** | not trodden |
+| to home | the same | 0.194 | 0.58 | not trodden |
+
+- **Control, footstep 60** (crumb 43, 144 m out; never outside the window): 0.044 pressed and 0.20 read, all trip.
+- **The whole way out:** 0 crumbs read 0.45 m or more until window move 6 (on the way home, 258 m from the crash). 1 s after it, crumbs 3 to 23 (16 of them) read 0.58 m and stay so. They are the ground that window moves 4 and 5 had taken out.
+- **Why 0.58:** where the fine prints say the ground is not trodden, `LooseUnder` (`Move/MoveBody.cs`, about line 221) reads the snow "as if no trail were there": loose + pressed by walking / density (0.4). Before: 0.09 + 0.044 / 0.4 = 0.20. After: 0.09 + 0.194 / 0.4 = 0.58.
+- So the grid's snow does not change, but its "pressed by walking" share grows by 0.15 m when the page comes back. My guess, not read in the code: the page store or reload counts the generated crust as snow pressed by walking.
+- **Second find:** the fine prints call none of his way out trodden, at any time, even seconds after he walked there (pressed 0.000 m at every crumb). So his own trail never counts as trail when the feet read the snow.
+- **The snow map:** no point within 250 m rose by more than 0.27 m all trip, and ground height moved at 0 points. The deep snow is only in what the feet read.
+- **Rocks:** "start rock bank (WIND-1)" has 7 rock colliders at the start and 0 at +5 s, the group that vanishes. SLEEPER-FIX-1's note says "camp rock bank out", so this may be meant. The crash site's own 34 rock colliders stay all trip; the terrain's rocks come and go with the window.
+- No game change. Traces: `traces/snowtrace_seed1.txt`, `traces/snowtrace2_seed1.txt`, `traces/snowtrace_eb6_seed1.txt`.
 
 ## The pile logs: what F met and what the game answered (trace_s1, `-cwPileTrace`, a test-only switch)
 
@@ -148,7 +183,7 @@ On seed 1 the night's readings were 0.24 to 0.38. The first bright one was 0.641
 - **What came to him: nothing.** 0 machines alive all night, the gaze Wandering, 0 bites, matches 5 to 5.
 - **The walk out (06:41):** 436 m in 259 s, warmth 100 to 0 on arrival at 09:26, health 100, 0 fights, stuck once leaving the hull's nose.
 - **The raid:** fire lit with 1 match, climbed on the first try, held 88 s on top, 84 killed, 0 bites, health and warmth 100 on top.
-- **The walk home:** 362 m in 260 s by his own footsteps, warmth 100 to 0, health 100 to 99, 0 fights, 0 bites. It is 14:08.
+- **The walk home:** 362 m in 260 s by his stored way, warmth 100 to 0, health 100 to 99, 0 fights, 0 bites. It is 14:08.
 
 What the game showed (read from the logs, not changed):
 - A trip out to the pile at night costs much more than a trip by day. Trip 5 took 34 s and cost 43 warmth (47 to 4). Inside by the fire he regains about 20 to 70 warmth per game hour (70 with the fire at 5 kW and the hull still warm at 22:30, about 25 after 03:00).
@@ -202,8 +237,8 @@ The axe failing 3 times and the 16.8 m to the matches in my first note came from
 | **pk_r3** | 1 | **players-only** | **HOME** | 361 m in 266 s | warmth 0, health 27; 177 s on top, 0 bites; 223 rounds, 45+6 left |
 | **pk_s2** | 2 | **players-only** | **HOME** | 352 m in 171 s | warmth 49, health 100; 144 s on top, 0 bites; 265 rounds, 41+6 left |
 | **pk_s3** | 3 | **players-only** | **HOME** | 389 m in 235 s | warmth 0, health 99; 179 s on top, 0 bites; 265 rounds, 45+6 left |
-| trace_s1 | 1 | players-only + trace read-outs (outside the 3 of 3) | HOME | 363 m in 272 s | warmth 0, health 15; the slow-walk and pile traces |
-| pk_night | 1 | players-only, **night start (outside the 3 of 3)** | dead | the walk out, 219 m from the crash, froze | warmth 100 → 0 in 90 s |
+| trace_s1 | 1 | players-only + trace read-outs (outside the 3 of 3) | HOME | 363 m in 272 s | warmth 0, health 15; the slow-walk and pile traces; **5 bites on the ground** before he climbed (lowest health then 46; 0 bites on top) |
+| pk_night | 1 | players-only, **night start (outside the 3 of 3)** | dead | the walk out, 219 m from the crash, froze | warmth 100 → 0 by 74 s |
 | hullnight 1–8 | 1 | night in the hull, bot faults (see that section) | dead | in or by the hull | 7 and 8 lived through the night, missed first light |
 | **hullnight 9** | 1 | **night in the hull (outside the 3 of 3)** | **HOME** | 362 m in 260 s | left at first light 06:41 at warmth 100; home at warmth 0, health 99; 0 bites |
 
