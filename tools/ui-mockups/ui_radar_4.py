@@ -66,6 +66,7 @@ def old(t, light, reach, dead, blue, held_, pack=None, start=300, heat=True):
         if blue:
             q = np.maximum(q, M4.heat(F, dd / m < min(80, reach)) * (F < .75)[..., None] * blue + q * .8)
         q = np.where((k > 0)[..., None], np.maximum(q * .5, amber(k) * .86), q)
+        q = M4.rims(q, xx, yy, dd / D, R / D, .8)                     # warm things farther than it hears: only the side, as approved
     a = np.kron(q, np.ones((D, D, 1)))
     a *= (np.arange(n) % D > 0)[:, None, None] * (np.arange(n) % D > 0)[None, :, None]
     j = 268
@@ -218,7 +219,7 @@ def versions():
     day = RD.base('day')
     e = M4.W3
     v = [('A  UI-TUBE-1, 23 Dec: the first one', sq(o('ui-tube-1/2_the_map.png').crop((0, 1391, 534, 1925)))),
-         ('B  UI-MAP-2, 24 Dec: worn, coarse dots', sq(M.full('day').crop((530, 150, 1390, 1010)))),
+         ('B  UI-MAP-2, 23-24 Dec: worn, coarse dots', sq(M.full('day').crop((530, 150, 1390, 1010)))),
          ('C  UI-MAP-3, 24 Dec: B with warm spots, machines', sq(M.cut(e.shot('day', 2.9, e.DAYF, e.EIGHT, e.WDAY)[0]))),
          ('D  UI-MAP-3 v2, 25 Dec: B as a heat picture', sq(M.cut(M4.tube('day', 2.9, e.EIGHT, e.WDAY)[0]))),
          ('E  UI-MAP-3 v2, 25 Dec: heat, fine lines', sq(M.cut(M4.fine('day', 2.9, e.EIGHT)))),
@@ -234,10 +235,10 @@ def everything():
     lab = lambda im, *l: label(im, 24, 24, l, 18)
     d1, k1 = big4(a, 'day'), big4(b, 'night')
     lab(d1.copy(), 'MOCK-UP, not the game.', 'Pass 4: radar G from round 1,', 'over the whole screen. By day.').save(OUT_ + '/2_full_map_day.png')
-    lab(big4(b, 'night', held_=True), 'MOCK-UP, not the game.', 'Pass 4: at night, with wind.', 'The white boxes: the Watcher', 'holds him. Never from where.').save(OUT_ + '/3_full_map_night.png')
+    lab(big4(b, 'night', held_=True), 'MOCK-UP, not the game.', 'Pass 4: at night, with wind.', 'White boxes: the Watcher holds him.', 'His fire is drawn larger than the', 'ground it warms: 5.8 m, really 2.7.').save(OUT_ + '/3_full_map_night.png')
     c = (456, 36, 1464, 1044)
     n1, n2 = big4(a, 'day', blue=.42), big4(b, 'night', blue=.42)
-    stack([row([d1.crop(c), n1.crop(c)], ['1: only what warms him glows (my pick)', '2: the cold ground in blue too'], 800), row([k1.crop(c), n2.crop(c)], ['at night, with wind', ''], 800)], head=MOCK4).save(OUT_ + '/4_how_much_heat.png')
+    stack([row([d1.crop(c), n1.crop(c)], ['1: only what warms him glows (my pick)', '2: the cold ground in blue too, as you approved in D'], 800), row([k1.crop(c), n2.crop(c)], ['at night, with wind', ''], 800)], head=MOCK4).save(OUT_ + '/4_how_much_heat.png')
     st = [d1, big4(a, 'day', reach=120, dead=False), big4(a, 'day', reach=160, dead=False)]
     stack([row([q.crop(c) for q in st], ['EARLY: 80 m, one dead side', 'MIDDLE: 120 m', 'LATE: 160 m'], 636)], head=MOCK4 + ' The dots stay the same size.').save(OUT_ + '/5_three_steps.png')
     m = RB / 80
