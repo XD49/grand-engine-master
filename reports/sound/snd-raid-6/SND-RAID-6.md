@@ -12,7 +12,7 @@ Those two sounds are too long when the beats come fast. This page adds a short f
 ## Weak points first
 
 1. **Nobody has listened to any of this.**
-2. **The new boom is very dense.** I pushed it hard to make it the biggest sound. On good headphones its first half second may sound rough.
+2. **The new boom is still dense,** so it may sound rough on good headphones. The first version was also clipped flat in its first half second, and the Checker caught it. That is gone, and it cost 1 dB of loudness.
 3. **After the blast the beats are only 3.5 s apart,** and the short siren is 4.2 s long. With a siren on every beat, one runs into the next without a pause. On a phone the blow is only about 2 dB louder than the siren.
 4. **The short siren climbs less.** It starts near 590 Hz, peaks near 790 and ends near 560. The long one holds near 830 for some seconds, and that hold is what I took out.
 5. **The change from long to short is sudden:** one beat is long and the next is short. The `change` clip is there to judge that.
@@ -22,6 +22,8 @@ Those two sounds are too long when the beats come fast. This page adds a short f
 9. **I worked the times out from the code.** I did not measure them in a running game.
 
 ## The clips
+
+All clips play at the volumes the game should use, so he can compare them. That makes `siren_short` quiet when heard alone.
 
 | Clip | What it is |
 |---|---|
@@ -44,7 +46,9 @@ Those two sounds are too long when the beats come fast. This page adds a short f
 |---|---|---|
 | Old boom | -13.0 dB | -23.6 dB |
 | Pulse A, the blow | -9.0 dB | -16.2 dB |
-| **New boom** | **-6.9 dB** | **-13.0 dB** |
+| **New boom** | **-8.0 dB** | **-14.3 dB** |
+
+These are the files at full volume. In the game the pulse plays at 0.80, so the boom is 3 dB louder than the pulse, and about 4 dB louder on a phone. It also stays loud for much longer.
 
 "Phone" means everything under 250 Hz is taken away. It is a simulation.
 
@@ -64,7 +68,7 @@ The times come from `SwarmSleeper.cs` and `CrashWatchSettings.cs` on `origin/sur
 | Pulse volume | 0.80 | 0.80 |
 | Siren volume | 0.34 | 0.34 |
 
-- **Volumes:** the boom plays at 1.0 and the pulse at 0.80, so the boom is about 4 dB louder. The siren is still 0.42 of the pulse, which gives 0.34.
+- **Volumes:** the boom plays at 1.0 and the pulse at 0.80, so the boom is 3 dB louder. The siren is still 0.42 of the pulse, which gives 0.34.
 - **Start the pulse file early** when the next beat is known, by 2.12 or 0.60 s, so that the blow lands on the beat and on the flash. If the file starts on the beat instead, the blow comes late, and by a different amount in each form.
 - **The first beat has no draw-in** (the Lead's ruling, because this beat also calls the Watcher's gaze: a wait would move the gaze and the raid too, not only the first wave). It comes when the thaw passes 0.08, or when the fire is lit again, and nothing knows that time before. Play `snd_raid_6/pulse_a_first_beat.wav` on the beat: its blow is at 0 s. The siren starts 2.60 s later, long or short by the 12 s rule, because a fire lit again late can have fast beats at once. Every later beat has the draw-in.
 - **If the beat is called off while the pulse draws in,** because the fire goes out or he takes the core, fade the pulse out in 0.2 s.
