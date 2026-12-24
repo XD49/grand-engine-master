@@ -251,3 +251,5 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The game's land is 5 km across (ValleyNet.worldM).
 - Open: all round or in front (director), 1 cloth at the crash (director), two days on every seed: answered by the Lead, no, as the land gives it. LD-CRAFT-CLOTHES-1's soldiers must be laid again with LD-BEAT-4.
 - Next: ask the Lead.
+- The Checker has passed LD-BEAT-4 v2, LD-SLEEPER-FAR-1 and LD-WRECK-SEEN-1 v3. The last notes (captions with the 70 degree view) are worked in. Captions on the two wreck pictures were changed on the picture itself, not in the drawing scripts.
+- The queue is empty. Resume with: "Read the Level Designer handover, then ask the Lead for the next job."

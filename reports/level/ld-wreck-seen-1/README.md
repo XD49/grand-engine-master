@@ -19,7 +19,7 @@
 
 - **This changes an approved trip.** The director approved a trip of two days. With today's place he can be home before dark in one go on 12 seeds, with this place on 25 (LD-TRIP-UP-3). The Lead's answer: one day or two, as the land gives it.
 - **Without a trail he can miss the wreck.** On 23 seeds he must walk more than 150 m the right way before it shows.
-- **The three pictures were drawn with 60 degrees.** In the game everything on them looks about a fifth smaller.
+- **Two pictures were drawn with 60 degrees** (the three ways, and the view from the pilot). In the game everything on them looks about a fifth smaller. They say so themselves. The line counts on them are for 70 degrees.
 
 1. **Humps under the wreck are solved by Art.** Version 5 of the snow foot (ART-WRECK-FOOT-1, 0d8fa9dfd) allows humps up to 0.6 m, and leaves no gap at any of my 40 places. I measured the humps on points 2 m apart, so small ones can be missed. The snow at 15° is 14.3 x 16.3 m: 2.9 m to one side of the zero point and 13.4 m to the other.
 2. **He gets there earlier and colder.** On seed 2 he reaches the wreck with 35 warmth, before 81. On seed 3 with 62, before 76. In a wind of 2 m/s he arrives on seed 2 with no warmth and 42 health.
@@ -27,7 +27,7 @@
 4. **The wreck lies farther from the crash:** 8.0 minutes in the middle of 40 seeds, before 6.3. This counts more if the pilot's suit is torn (SYS-CLOTHES-CRAFT-1, not decided). Then he goes home first and walks to the wreck from the crash.
 5. **Seeds 24 and 38 get worse.** There the old place must stay.
 6. **"He notices it" is my guess:** 15 lines tall on a 1080-line screen, with 40 % of its darkness left in the fog. The fog is my model, not measured in the game.
-7. **Seeds 1 and 3 are close to that line.** The hull is 8 lines tall and about 40 % clear. A careful player may find it without help, but it could pass for a rock.
+7. **All three seeds are close to that line.** On seed 2 the hull is 15.5 lines tall, only just enough. On seeds 1 and 3 it falls short. There the hull is 8 lines tall and about 40 % clear. A careful player may find it without help, but it could pass for a rock.
 8. **Trees, rocks and falling snow are not in the count.** They can hide the wreck and the prints.
 
 ![view](view_from_pilot.png)
@@ -66,7 +66,7 @@ A day has 20 minutes of light. A strict "same side" rule (within 45°) would lea
 - Weak: **on seed 3 they look like specks,** no clearer than the wreck itself. On seed 1, two of the three lie close beside the pilot and the wreck and do little.
 - Weak: he will look for loot in every piece, and they mix with the crash field.
 - Weak: on seed 1 the wreck, the pilot and the crash make a sharp bend. A falling aircraft drops things in a line.
-- Needed: 3 pieces on seed 1, none on seed 2, 2 on seed 3. With today's wreck place: 3, 5 and 2.
+- Needed: 3 pieces on seed 1, none on seed 2, 2 on seed 3. With today's wreck place: 3 and 5, and on seed 3 no line of pieces works.
 - Cost: a rule that places them, and one or two new hull pieces from Art.
 
 **B. Thin smoke from the wreck, by day**
@@ -103,5 +103,5 @@ My proposal: he sees three things from the door. A black fire place, a bed besid
 
 ## Files
 
-- [wreck_places.json](wreck_places.json): both places, the pieces and the trip for all 40 seeds.
+- [wreck_places.json](wreck_places.json): both places, the pieces and the trip for all 40 seeds. Its trip numbers are older: it gives 27 seeds home before dark. The 25 on this page, from LD-TRIP-UP-3, is the one that counts.
 - To repeat: `tools/level/ld_gen8/wreck_seen.py` `wreck_draw.py` and `wreck_three.py`. The trip and the night come from `trip1.py` on the new places.
