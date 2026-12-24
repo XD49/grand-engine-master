@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.WatchBeam.RaidLight.Editor",
+    "rootNamespace": "GE.Survival.WatchBeam.RaidLight",
+    "references": ["GE.Survival.WatchBeam.RaidLight", "Unity.InputSystem", "GE.Survival.Rig", "GE.Survival.WeatherLook", "GE.Survival.WatchBeam", "GE.Survival.WatchGaze", "GE.Survival.CrashWatch", "GE.Survival.CrashWatch.Editor", "GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Loop", "GE.Survival.Loop.Editor", "GE.Survival.Camp", "GE.Survival.Swarm", "GE.Survival.Move", "GE.Survival.LoopScene.Editor"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

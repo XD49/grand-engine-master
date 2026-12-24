@@ -1,0 +1,6 @@
+{
+    "name": "GE.Survival.WatchBeam.RaidLight",
+    "rootNamespace": "GE.Survival.WatchBeam.RaidLight",
+    "references": ["GE.Survival.WatchBeam", "GE.Survival.WatchGaze", "GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.Swarm", "GE.Survival.Camp", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.WeatherLook", "GE.Survival.Weather"],
+    "autoReferenced": true
+}

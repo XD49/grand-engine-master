@@ -21,7 +21,7 @@ namespace GE.Survival.Swarm
     public sealed class RaidClock : MonoBehaviour
     {
         public static RaidClock I { get; private set; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; plain = null; DiedInRaid = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; plain = null; DiedInRaid = null; Side = null; }
         // made on the swarm's own object the first time (a sleeper that arms does it); null while the scene has no swarm
         public static RaidClock Ensure()
         {
@@ -79,16 +79,20 @@ namespace GE.Survival.Swarm
             if (t < settings.atS[Wave] || !rig.FlowReady) return; // the way map is made anew when the swarm's place changes: a few frames
             Send(rig, rig.Host.Player.transform.position);
         }
+        // RAID-LIGHT-1 (Lead 12-25; WatchBeam/RaidLight fills it): where a sleeper's wave comes from: the middle of its ring, where it heads, and
+        // the side it comes from, degrees (null = all round). Empty, or a null answer = the raid as it was, the same random draws
+        public static System.Func<SwarmSleeper, (Vector3 centre, Vector3 goal, float? side)?> Side;
         void Send(SwarmRig rig, Vector3 him)
         {
-            var S = Source ? Source.settings : plain ??= new SleeperSettings(); var centre = Source ? Source.transform.position : CalledAt; var goal = Source ? Source.FireSpot : him;
+            var S = Source ? Source.settings : plain ??= new SleeperSettings(); var centre = Source ? Source.transform.position : CalledAt; var goal = Source ? Source.FireSpot : him; float? side = null;
+            if (Source && Side != null) { var q = Side(Source); if (q != null) (centre, goal, side) = q.Value; }
             int want = Mathf.RoundToInt(settings.machines[Wave] * settings.size), n = Mathf.Min(want, settings.maxAlive - rig.Alive), made = 0;
             Wave++;
-            rig.RaidSpawn = true; if (n > 0) made = SwarmWaves.Send(rig, S, centre, goal, n, him, Wave, SwarmSleeper.CueAt);
+            rig.RaidSpawn = true; if (n > 0) made = SwarmWaves.Send(rig, S, centre, goal, n, him, Wave, SwarmSleeper.CueAt, side);
             rig.RaidSpawn = false; Sent += made; WaveTimes.Add(Time.time); WaveSizes.Add(made); bool br = false;
             if (Wave == settings.breakerWave && SwarmBreaker.All.Count < S.breakersMax)
             {
-                var p = SwarmWaves.Spot(rig, S, centre, Random.value * 360f, 8f, him);
+                var p = SwarmWaves.Spot(rig, S, centre, side ?? Random.value * 360f, 8f, him);
                 if (p != null) { SwarmBreaker.Make(p.Value, him - p.Value).FromRaid = true; Breakers++; br = true; }
             }
             Debug.Log($"RAIDCLOCK wave {Wave} of {Waves}: {made} of {want} machines{(br ? " and a wall breaker" : "")}, alive {rig.Alive}");
@@ -99,14 +103,14 @@ namespace GE.Survival.Swarm
     public static class SwarmWaves
     {
         // split into groups of at most groupMax, shared round up to sidesMax sides (a big wave comes from several sides at once); clumps and lines by turns
-        public static int Send(SwarmRig rig, SleeperSettings S, Vector3 centre, Vector3 goal, int n, Vector3 player, int turn, System.Action<Vector3> cue)
+        public static int Send(SwarmRig rig, SleeperSettings S, Vector3 centre, Vector3 goal, int n, Vector3 player, int turn, System.Action<Vector3> cue, float? from = null) // from: one side only, its groups 30 degrees apart (null = all round)
         {
             int groups = Mathf.Max(1, Mathf.CeilToInt(n / (float)Mathf.Max(1, S.groupMax))), sides = Mathf.Clamp(groups, 1, Mathf.Max(1, S.sidesMax));
-            float a0 = Random.value * 360f; int made = 0, left = n;
+            float a0 = from ?? Random.value * 360f; int made = 0, left = n;
             for (int gi = 0; gi < groups; gi++)
             {
                 int size = Mathf.CeilToInt(left / (float)(groups - gi)); left -= size;
-                float side = a0 + (gi % sides) * 360f / sides + Random.Range(-18f, 18f), extra = (gi / sides) * 7f; // more groups on one side come from further back
+                float side = a0 + (from == null ? (gi % sides) * 360f / sides : (gi % sides - (sides - 1) * 0.5f) * 30f) + Random.Range(-18f, 18f), extra = (gi / sides) * 7f; // more groups on one side come from further back
                 var p = Spot(rig, S, centre, side, extra, player); if (p == null) continue;
                 made += rig.SpawnGroup(p.Value, goal - p.Value, size, (turn + gi) % 3 == 0 ? SwarmRig.Shape.Line : SwarmRig.Shape.Clump);
                 if (gi == 0) cue?.Invoke(p.Value);

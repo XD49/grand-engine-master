@@ -1,0 +1,62 @@
+RUN NEW, draw seed 2, the view closes in: off, he stays at the fire; the light pulls from 30 m; 12:04; reach 25 m, hunt tickets 20, bite tickets 5, body health 20, machine speed (2.00, 2.35)
+  rocks 'Lone rock' 32 m from the sleeper: 5 places out of the eye's sight
+  he hides 2.4 m from the middle of the group, 35 m from the sleeper
+he leaves at wave 1, 2 alive (2 sent)
+    0 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 60, sees him Well, light 3 m from him; raid on, alive 2: 0 within 25 m, 0 within 10, 0 at him, nearest 57 m; hunters 0, bites 0; goes to the fire
+    5 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 62, sees him Well, light 0 m from him; raid on, alive 2: 0 within 25 m, 0 within 10, 0 at him, nearest 49 m; hunters 0, bites 0; goes to the fire
+   10 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 64, sees him Well, light 0 m from him; raid on, alive 2: 0 within 25 m, 0 within 10, 0 at him, nearest 40 m; hunters 0, bites 0; goes to the fire
+   15 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 66, sees him Well, light 0 m from him; raid on, alive 2: 0 within 25 m, 0 within 10, 0 at him, nearest 32 m; hunters 0, bites 0; goes to the fire
+   20 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 68, sees him Well, light 0 m from him; raid on, alive 2: 2 within 25 m, 0 within 10, 0 at him, nearest 23 m; hunters 2, bites 0; goes to the fire
+  wave 2 at 22 s: 3 made, their middle 53 m from the sleeper, 56 m from the light, 56 m from him; the nearest group 54 m from the eye: the fog hides 22 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Locked
+    picture wave2_0s: fog ends at 850 m; this wave's in it 3, 53 to 55 m, 3 nearer than that; older ones past 10 m 
+    picture wave2_3s: fog ends at 850 m; this wave's in it 3, 49 to 50 m, 3 nearer than that; older ones past 10 m 
+   25 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 70, sees him Well, light 0 m from him; raid on, alive 5: 2 within 25 m, 0 within 10, 0 at him, nearest 15 m; hunters 2, bites 0; goes to the fire
+    picture wave2_6s: fog ends at 850 m; this wave's in it 3, 44 to 45 m, 3 nearer than that; older ones past 10 m 
+   30 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 72, sees him Well, light 0 m from him; raid on, alive 5: 2 within 25 m, 2 within 10, 0 at him, nearest 6 m; hunters 2, bites 0; goes to the fire
+   35 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 74, sees him Well, light 0 m from him; raid on, alive 5: 2 within 25 m, 2 within 10, 2 at him, nearest 1 m; hunters 2, bites 2; goes to the fire
+   40 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 76, sees him Well, light 0 m from him; raid on, alive 5: 4 within 25 m, 2 within 10, 2 at him, nearest 1 m; hunters 4, bites 5; goes to the fire
+  wave 3 at 42 s: 5 made, their middle 44 m from the sleeper, 38 m from the light, 38 m from him; the nearest group 39 m from the eye: the fog hides 14 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Locked
+    picture wave3_0s: fog ends at 850 m; this wave's in it 5, 40 to 40 m, 5 nearer than that; older ones past 10 m 
+    picture wave3_3s: fog ends at 850 m; this wave's in it 5, 35 to 36 m, 5 nearer than that; older ones past 10 m 
+   45 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 78, sees him Well, light 0 m from him; raid on, alive 10: 5 within 25 m, 2 within 10, 2 at him, nearest 3 m; hunters 5, bites 7; goes to the fire
+    picture wave3_6s: fog ends at 850 m; this wave's in it 5, 30 to 32 m, 5 nearer than that; older ones past 10 m 
+   50 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 80, sees him Well, light 0 m from him; raid on, alive 10: 8 within 25 m, 5 within 10, 2 at him, nearest 1 m; hunters 8, bites 10; goes to the fire
+   55 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 82, sees him Well, light 0 m from him; raid on, alive 10: 10 within 25 m, 5 within 10, 5 at him, nearest 1 m; hunters 10, bites 14; goes to the fire
+  wave 4 at 60 s: 8 made, their middle 3 m from the sleeper, 10 m from the light, 10 m from him; the nearest group 54 m from the eye: the fog hides 22 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Locked
+    picture wave4_0s: fog ends at 850 m; this wave's in it 4, 53 to 55 m, 4 nearer than that; older ones past 10 m 
+   60 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 84, sees him Well, light 0 m from him; raid on, alive 18: 10 within 25 m, 10 within 10, 5 at him, nearest 1 m; hunters 10, bites 19; goes to the fire
+    picture wave4_3s: fog ends at 850 m; this wave's in it 4, 48 to 50 m, 4 nearer than that; older ones past 10 m 
+   65 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 86, sees him Well, light 0 m from him; raid on, alive 18: 10 within 25 m, 10 within 10, 10 at him, nearest 1 m; hunters 10, bites 25; goes to the fire
+    picture wave4_6s: fog ends at 850 m; this wave's in it 4, 43 to 45 m, 4 nearer than that; older ones past 10 m 
+   70 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 88, sees him Well, light 0 m from him; raid on, alive 18: 14 within 25 m, 10 within 10, 10 at him, nearest 1 m; hunters 12, bites 31; goes to the fire
+  wave 5 at 75 s: 10 made, their middle 2 m from the sleeper, 8 m from the light, 8 m from him; the nearest group 47 m from the eye: the fog hides 18 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Locked
+    picture wave5_0s: fog ends at 850 m; this wave's in it 5, 46 to 48 m, 5 nearer than that; older ones past 10 m 
+   75 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 90, sees him Well, light 0 m from him; raid on, alive 28: 14 within 25 m, 11 within 10, 10 at him, nearest 2 m; hunters 12, bites 38; goes to the fire
+    picture wave5_3s: fog ends at 850 m; this wave's in it 5, 41 to 44 m, 5 nearer than that; older ones past 10 m 
+   80 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 92, sees him Well, light 0 m from him; raid on, alive 28: 18 within 25 m, 14 within 10, 11 at him, nearest 1 m; hunters 12, bites 44; goes to the fire
+    picture wave5_6s: fog ends at 850 m; this wave's in it 5, 36 to 39 m, 5 nearer than that; older ones past 10 m 
+   85 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 94, sees him Well, light 0 m from him; raid on, alive 28: 18 within 25 m, 15 within 10, 12 at him, nearest 2 m; hunters 12, bites 51; goes to the fire
+  wave 6 at 86 s: 12 made, their middle 7 m from the sleeper, 14 m from the light, 14 m from him; the nearest group 49 m from the eye: the fog hides 19 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Locked
+    picture wave6_0s: fog ends at 850 m; this wave's in it 6, 49 to 49 m, 6 nearer than that; older ones past 10 m 28 30 30 30 31
+    picture wave6_3s: fog ends at 850 m; this wave's in it 6, 44 to 46 m, 6 nearer than that; older ones past 10 m 23 25 25 26 27
+   90 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 96, sees him Well, light 0 m from him; raid on, alive 40: 23 within 25 m, 17 within 10, 13 at him, nearest 1 m; hunters 12, bites 58; goes to the fire
+    picture wave6_6s: fog ends at 850 m; this wave's in it 6, 40 to 42 m, 6 nearer than that; older ones past 10 m 19 20 21 21 22
+   95 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 98, sees him Well, light 0 m from him; raid on, alive 40: 28 within 25 m, 17 within 10, 13 at him, nearest 1 m; hunters 12, bites 65; goes to the fire
+  wave 7 at 96 s: 0 made, their middle -; the nearest group 49 m from the eye: the fog hides 19 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Locked
+    picture wave7_0s: fog ends at 850 m; this wave's in it 0, 0 nearer than that; older ones past 10 m 12 14 15 15 16 34 34 34 35 35 37
+    picture wave7_3s: fog ends at 850 m; this wave's in it 0, 0 nearer than that; older ones past 10 m 10 11 12 29 30 30 31 31 33
+  100 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 100, sees him Well, light 0 m from him; raid on, alive 40: 34 within 25 m, 23 within 10, 12 at him, nearest 1 m; hunters 12, bites 70; goes to the fire
+    picture wave7_6s: fog ends at 850 m; this wave's in it 0, 0 nearer than that; older ones past 10 m 24 25 25 27 27 29
+  wave 8 at 103 s: 0 made, their middle -; the nearest group 49 m from the eye: the fog hides 19 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Locked
+    picture wave8_0s: fog ends at 850 m; this wave's in it 0, 0 nearer than that; older ones past 10 m 23 24 24 25 25 28
+  105 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 100, sees him Well, light 0 m from him; raid on, alive 40: 39 within 25 m, 26 within 10, 16 at him, nearest 1 m; hunters 12, bites 78; goes to the fire
+    picture wave8_3s: fog ends at 850 m; this wave's in it 0, 0 nearer than that; older ones past 10 m 19 19 19 21 21 24
+  wave 9 at 108 s: 0 made, their middle -; the nearest group 49 m from the eye: the fog hides 19 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Locked
+    picture wave9_0s: fog ends at 850 m; this wave's in it 0, 0 nearer than that; older ones past 10 m 16 17 17 19 19 21
+  110 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 100, sees him Well, light 0 m from him; raid on, alive 40: 40 within 25 m, 32 within 10, 15 at him, nearest 1 m; hunters 12, bites 83; goes to the fire
+    picture wave9_3s: fog ends at 850 m; this wave's in it 0, 0 nearer than that; older ones past 10 m 11 12 12 14 15 17
+    picture wave9_6s: fog ends at 850 m; this wave's in it 0, 0 nearer than that; older ones past 10 m 10 11 13
+  115 s:   7 m from the sleeper, 31 m to go; gaze Locked, wanted 100, sees him Well, light 0 m from him; raid on, alive 40: 40 within 25 m, 39 within 10, 17 at him, nearest 1 m; hunters 12, bites 89; goes to the fire
+RESULT new-stay seed 2: in the first 60 s 5 machines reached him (4 m), 10 came within 25 m; at the fire; bites in all 98; stuck 0; found True, raid on, wave 9, alive 40, sent 40; map moved 0 times; frames: average 18.4 ms, 95 of 100 under 28.9, worst 236.6, over 50 ms 27 of 6509; swarm walk 0.29 ms
+waves made 2 3 5 8 10 12 0 0 0; breakers 1; 13:28
+exit 0

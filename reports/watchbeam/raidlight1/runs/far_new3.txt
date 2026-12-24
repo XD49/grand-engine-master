@@ -1,0 +1,39 @@
+RUN NEW, draw seed 3, the view closes in: off, he runs to the rocks; the light pulls from 30 m; 12:04; reach 25 m, hunt tickets 20, bite tickets 5, body health 20, machine speed (2.00, 2.35)
+  rocks 'Lone rock' 32 m from the sleeper: 5 places out of the eye's sight
+  rocks 'Lone rock' 98 m from the sleeper: 13 places out of the eye's sight
+  he hides 2.4 m from the middle of the group, 100 m from the sleeper
+he leaves at wave 3, 10 alive (10 sent)
+    0 s:   7 m from the sleeper, 97 m to go; gaze Locked, wanted 78, sees him Well, light 0 m from him; raid on, alive 10: 5 within 25 m, 5 within 10, 2 at him, nearest 2 m; hunters 5, bites 0; goes to the fire
+    5 s:  18 m from the sleeper, 83 m to go; gaze Locked, wanted 80, sees him Well, light 2 m from him; raid on, alive 10: 5 within 25 m, 2 within 10, 0 at him, nearest 7 m; hunters 5, bites 1; goes to the fire
+   10 s:  32 m from the sleeper, 69 m to go; gaze Locked, wanted 82, sees him Well, light 5 m from him; raid on, alive 10: 5 within 25 m, 0 within 10, 0 at him, nearest 12 m; hunters 5, bites 1; goes to the light
+   15 s:  46 m from the sleeper, 54 m to go; gaze Lost, wanted 72, sees him Not, light 20 m from him; raid on, alive 10: 4 within 25 m, 0 within 10, 0 at him, nearest 19 m; hunters 5, bites 1; goes to the light
+  wave 4 at 15 s: 8 made, their middle 25 m from the sleeper, 4 m from the light, 23 m from him; the nearest group 46 m from the eye: the fog hides 18 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Searching
+   20 s:  61 m from the sleeper, 39 m to go; gaze Locked, wanted 83, sees him Well, light 1 m from him; raid on, alive 18: 0 within 25 m, 0 within 10, 0 at him, nearest 26 m; hunters 2, bites 1; goes to the light
+   25 s:  76 m from the sleeper, 24 m to go; gaze Locked, wanted 85, sees him Well, light 4 m from him; raid on, alive 18: 0 within 25 m, 0 within 10, 0 at him, nearest 33 m; hunters 0, bites 1; goes to the light
+   30 s:  91 m from the sleeper, 9 m to go; gaze Lost, wanted 83, sees him Not, light 11 m from him; raid on, alive 18: 0 within 25 m, 0 within 10, 0 at him, nearest 38 m; hunters 0, bites 1; goes to the light
+  wave 5 at 30 s: 10 made, their middle 48 m from the sleeper, 33 m from the light, 46 m from him; the nearest group 47 m from the eye: the fog hides 18 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Lost
+  HIDDEN at 32.6 s: the eye sees him no more; gaze Lost, the light 18 m from him, it lost him last 18 m from here
+   35 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 73, sees him Not, light 10 m from him; raid on, alive 28: 0 within 25 m, 0 within 10, 0 at him, nearest 37 m; hunters 0, bites 1; goes to the light
+   40 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 63, sees him Not, light 36 m from him; raid on, alive 28: 0 within 25 m, 0 within 10, 0 at him, nearest 30 m; hunters 0, bites 1; goes to the light
+  wave 6 at 42 s: 12 made, their middle 46 m from the sleeper, 5 m from the light, 52 m from him; the nearest group 47 m from the eye: the fog hides 18 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Searching
+   45 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 53, sees him Not, light 37 m from him; raid on, alive 40: 0 within 25 m, 0 within 10, 0 at him, nearest 37 m; hunters 0, bites 1; goes to the light
+   50 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 43, sees him Not, light 36 m from him; raid on, alive 40: 0 within 25 m, 0 within 10, 0 at him, nearest 32 m; hunters 0, bites 1; goes to the light
+  wave 7 at 52 s: 0 made, their middle -; the nearest group 47 m from the eye: the fog hides 18 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Searching
+   55 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 33, sees him Not, light 3 m from him; raid on, alive 40: 1 within 25 m, 0 within 10, 0 at him, nearest 24 m; hunters 1, bites 1; goes to the light
+  wave 8 at 59 s: 0 made, their middle -; the nearest group 47 m from the eye: the fog hides 18 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Searching
+   60 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 23, sees him Not, light 53 m from him; raid on, alive 40: 14 within 25 m, 0 within 10, 0 at him, nearest 15 m; hunters 12, bites 1; goes to the light
+  wave 9 at 64 s: 0 made, their middle -; the nearest group 47 m from the eye: the fog hides 18 % of it, 10 % at 30 m, 20 % at 50 m; view share 0.00, gaze Searching
+   65 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 13, sees him Not, light 38 m from him; raid on, alive 40: 15 within 25 m, 3 within 10, 0 at him, nearest 6 m; hunters 12, bites 1; goes to the light
+   70 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 3, sees him Not, light 64 m from him; raid on, alive 40: 12 within 25 m, 12 within 10, 6 at him, nearest 1 m; hunters 12, bites 3; goes to the light
+   75 s:  98 m from the sleeper, 2 m to go; gaze Wandering, wanted 0, sees him Not, light 1399 m from him; raid over, alive 40: 12 within 25 m, 12 within 10, 12 at him, nearest 1 m; hunters 12, bites 10; goes to the fire
+   80 s:  98 m from the sleeper, 2 m to go; gaze Holding, wanted 0, sees him Not, light 98 m from him; raid over, alive 40: 12 within 25 m, 12 within 10, 12 at him, nearest 1 m; hunters 12, bites 17; goes to the fire
+   85 s:  98 m from the sleeper, 2 m to go; gaze Holding, wanted 0, sees him Not, light 98 m from him; raid over, alive 40: 12 within 25 m, 12 within 10, 12 at him, nearest 1 m; hunters 12, bites 25; goes to the fire
+   90 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 55, sees him Not, light 79 m from him; raid on, alive 40: 12 within 25 m, 12 within 10, 12 at him, nearest 1 m; hunters 12, bites 31; goes to the light
+   95 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 45, sees him Not, light 123 m from him; raid on, alive 40: 12 within 25 m, 12 within 10, 12 at him, nearest 1 m; hunters 12, bites 39; goes to the light
+  100 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 35, sees him Not, light 108 m from him; raid on, alive 40: 12 within 25 m, 12 within 10, 12 at him, nearest 2 m; hunters 12, bites 46; goes to the light
+  105 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 25, sees him Not, light 73 m from him; raid on, alive 40: 12 within 25 m, 12 within 10, 12 at him, nearest 1 m; hunters 12, bites 52; goes to the light
+  110 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 15, sees him Not, light 83 m from him; raid on, alive 40: 12 within 25 m, 12 within 10, 12 at him, nearest 1 m; hunters 12, bites 61; goes to the light
+  115 s:  98 m from the sleeper, 2 m to go; gaze Searching, wanted 5, sees him Not, light 114 m from him; raid on, alive 40: 12 within 25 m, 12 within 10, 12 at him, nearest 1 m; hunters 12, bites 68; goes to the light
+RESULT new seed 3: in the first 60 s 2 machines reached him (4 m), 14 came within 25 m; hidden after 32.6 s, 21 m from where the light lost him; behind the rock 12 reached him, the first 34.2 s after he hid, 75 bites there; nearest machine on average 11 m; bites in all 76; stuck 0; found False, raid over, wave 9, alive 40, sent 40; map moved 25 times; frames: average 21.1 ms, 95 of 100 under 30.6, worst 54.7, over 50 ms 7 of 5686; swarm walk 0.82 ms
+waves made 2 3 5 8 10 12 0 0 0; breakers 1; 13:54
+exit 0
