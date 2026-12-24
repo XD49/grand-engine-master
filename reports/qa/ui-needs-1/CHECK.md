@@ -1,3 +1,27 @@
+# Check: UI-NEEDS-1 version 2, what the first clothes still need
+
+**PASS WITH NOTES.** All six findings are repaired. The page now names both of his approved rules and what is not settled.
+
+Checked at `14f2f4d16`. I opened all five pictures and ran the script again. Newest park note: add 163.
+
+1. **"Nothing new" about the plate by the ghost is not right** (sheet 1). In UI-BUILD-COST-1, which he approved, "1/3" is the number of sticks he HAS. Here "5/12" is what already lies on the bench. It is the same plate with another meaning. The page says what it counts (line 30), but not that this differs from the wall and the floor.
+2. **The second question is half answered already.** "The bench costs sticks" is in the numbers of 18 Dec that he said yes to (`wood-and-building-rules-12-18`). What he has not decided is how many. The question does not ask that.
+
+**Holds up:**
+- The wood is sticks. Page, sheet and pictures 3 and 4 say that the game takes 4 dead wood today and that 12 is not approved.
+- The wood stands by the ghost, as he chose. The page names the con of the row over the slots.
+- Both prices of the clothes have their source.
+- The order does not matter any more: each count has its own place.
+- The cloth has the low teal light, and the sheet says that it is only proposed.
+- All pictures say "Mock-up, not the game". Pictures 3 to 5 say what he looks at.
+- The contrast is the same in my run: 9.8, 9.8 and 10.7.
+
+**For the Lead:** which bench the play world gets is still open: sticks (how many?) or the 4 old pieces. Coder 4 needs it for CLOTHES-CRAFT-1.
+
+**Not proved:** that a new player reads it right. Nothing is in the game.
+
+## Older check
+
 # Check: UI-NEEDS-1, what the first clothes still need
 
 **SEND BACK.** The row goes against two things the director has approved, and the page does not tell him. The drawing itself is clean and the numbers are right.
