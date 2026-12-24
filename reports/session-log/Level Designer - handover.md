@@ -284,3 +284,5 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-BEAT-PLACE-2 file repaired: four things on seed 2 moved out of the raid ground (places 49, 50, 63, 70). Seeds 1 and 3 unchanged. Coder 5 must copy the file again if it was already taken (goes through the Lead).
 
 - Lead's ruling: seeds 8, 9 and 35 stay below 30 degrees. The Checker passed LIST-5 with notes (6dd358112); all are in. The list goes in after the director's sleeper verdict and the Lead's word. No new job until then.
+
+- Lead's ruling: seeds 8 and 35 keep their places, marked "not for a first play: too little wood at sleeper 1". Seed 2 beat-file note goes to Coder 5 through the Lead.

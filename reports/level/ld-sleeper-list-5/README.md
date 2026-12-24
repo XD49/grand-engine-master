@@ -8,7 +8,7 @@
 
 1. **Three seeds are below 30°, accepted by the Lead: seed 8 (25°), 9 (24°) and 35 (14°).** No three places there are 30° apart and keep the other rules. See "The three seeds".
 2. **Seed 1 still breaks both rules for the first walk:** 19 m of open water and a steep bank. It stays as it is, as ordered.
-3. **Seeds 6, 8, 9 and 35 have no easy place at all.** In list 3 it was only 6 and 9. On seeds 8 and 35 the first sleeper lacks wood. See "Easy places".
+3. **Seeds 6, 8, 9 and 35 have no easy place at all.** In list 3 it was only 6 and 9. **Seeds 8 and 35 are not for a first play: too little wood at sleeper 1.** See "Easy places".
 4. **Just beside two lines to place 1 the ground is too steep.** 5 m to the side it reaches 50° on seed 19 and 45° on seed 23. If he drifts there, he needs his hands. Seed 1 has its bank there too.
 5. **21 far places must now be left out of the far list,** 6 more than before. They are at the end of this page.
 6. **Nobody has walked these ways in the game.** I ran a copy of the game's place check, not the game. Rocks and trees are not counted.
@@ -53,7 +53,8 @@ A place is "easy" when all of this is true: 2 trees or more within 60 m and 5 or
 | 35 | 2 | 2 / **2** | 14° | 4.7 min | 0 |
 | 35 | 3 | 3 / 5 | 13° | 5.8 min | **8** |
 
-- **Wood matters most, because he needs it for the thaw.** The first sleeper of seed 8 is the worst: 2 trees within 100 m. Seed 35 is one tree short.
+- **Wood matters most, because he needs it for the thaw.** The first sleeper of seed 8 is the worst: 2 trees within 100 m. Seed 35 has 4, one tree short.
+- **Decided by the Lead on 24 December 2026: both seeds keep their places, marked "not for a first play: too little wood at sleeper 1".** Seed 35 does not get its old first place back, because a 41° side slope is worse.
 - **On seeds 6 and 9 the first sleeper has enough wood.** Only the way is 3° and 1° too steep.
 - **Seeds 8 and 35 lost their easy place in list 4,** because the ground on its straight line is too steep. On seed 35 it was 41°, and my limit is 39°.
 - **Seed 26 also changed more than list 4 said.** Its place 3 is new there too, and went from easy to not easy: the way is 24° steep. Its place 1 is easy.
