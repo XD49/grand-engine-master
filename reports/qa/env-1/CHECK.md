@@ -3,7 +3,7 @@
 **PASS WITH NOTES.** The growth follows the approved rule and the gate is green. A hole made during the night, or loaded during the night, stays open a whole day longer, and the page does not say so.
 
 **Update, 24 Dec:** Systems answered note 6. Ice grows at night only (SYS-ENV-1 rule 6, `a0a376c63`). It is Systems' ruling, not the director's. Notes 1 and 2 are written into the rule; the code does not meet note 2 yet.
-- **One new line there does not fit the game.** It says one small machine (60 kg) can cross at 4.1 cm, about 8 minutes into the night. The sum is right. But the code treats all ice under 5 cm as open water (`MinWalkIce`), so nothing crosses before dawn.
+- One line there did not fit the code (a machine crossing at 4.1 cm). Systems corrected it in `e577d3d45`: under 5 cm counts as open water, so the hole is a moat all night. Closed.
 
 Checked at `14389bdc9` on `survival/env-1`: the page, the freezing code, the gate code, the green run, both red runs, the three re-runs and the three pictures. I ran no Unity. Notes 1 and 2 come from reading the code and doing its sum by hand.
 
