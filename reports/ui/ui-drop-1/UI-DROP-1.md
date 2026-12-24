@@ -42,7 +42,7 @@ Two rules are the director's (24 Dec), and everything here follows them:
 | B A lamp on the thing | Quiet. The clearest at night on flat snow. | A fold hides it. It can be taken for the eye of a live machine. |
 | C Coloured smoke | Strong by day. | **Breaks the rule:** small drops are lost in fog at 30 m. Faint at night. A blizzard would blow it away. Smoke already means a fire. |
 
-**Why A:** it can be seen in all three lights, though B is clearer at night and in fog. I still pick A because the ground here is not flat, and height should show over a fold. That is reasoned, not drawn. If he judges by fog alone, B wins.
+**Why A:** it can be seen in all three lights, though B is clearer at night and in fog. I still pick A because the ground here is not flat, and height should show over a fold. That is reasoned, not drawn. If he judges gear by fog alone, B wins from Normal up. For ammo and Worn gear A is a little ahead (74 to 58, 92 to 88).
 
 The name plates are the same in all three. The choice is only about the light.
 
