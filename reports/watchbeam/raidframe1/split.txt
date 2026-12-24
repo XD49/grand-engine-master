@@ -1,0 +1,1567 @@
+== prof 1
+seed 1, sleeper 1, PROFILER ON, picture 2560x1440, 12:07; vsync 0, physics step 20.0 ms; machines alive 0; 4 twigs of the sleeper's fire lit; the one player on
+PROFILE before the raid: 246 frames, alive 0, average 17.9 ms, worst 132.1 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 6.1, waiting 11.8
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.56  x4
+      PlayerLoop  14.50  x3
+        RenderPlayModeViewCameras  1.12  x1
+          GUI.Repaint  0.95  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.19  x2
+            GE.Survival.WatchGaze.dll!GE.Survival.WatchGaze::GazeRig.OnGUI() [Invoke]  0.15  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.30  x32
+              EditorResources.Load  0.19  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.13  x64
+        UpdateScene  13.37  x1
+          FixedUpdate.PhysicsFixedUpdate  0.30  x0.9
+            Physics.RunSimulationStage  0.24  x0.9
+              Physics.Simulate  0.24  x0.9
+                PxScene.simulate  0.23  x0.9
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  0.15  x0.9
+            FixedBehaviourUpdate  0.15  x0.9
+          PostLateUpdate.PlayerUpdateCanvases  0.34  x1
+            UIEvents.WillRenderCanvases  0.33  x1
+              UGUI.Rendering.UpdateBatches  0.33  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.29  x1
+                  Render  0.28  x1
+          PostLateUpdate.UpdateAllRenderers  0.15  x1
+          PostLateUpdate.UpdateAllSkinnedMeshes  0.11  x1
+            MeshSkinning.Update  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationBegin  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.16  x1
+            Director.ProcessFrame  0.16  x1
+              Animators.Update  0.16  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  2.09  x1
+            LateBehaviourUpdate  2.09  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.18  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  0.61  x1
+                GE.Chunks.Flush  0.30  x1
+                  Physics.BakePhysXCollisionMeshData  0.13  x0
+                GE.Chunks.Recheck  0.28  x1
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.14  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.18  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.33  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.LateUpdate() [Invoke]  0.11  x1
+              GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]  0.12  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.23  x1
+            GarbageCollector.CollectIncremental  0.21  x1
+              GC.Collect  0.11  x0
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  3.11  x1
+            Inl_UniversalRenderTotal  3.08  x1
+              Inl_RenderCameraStack  3.01  x1
+                Inl_ScriptableRenderContext.Submit  0.73  x1
+                  Shadows.PrepareDrawShadows  0.13  x4
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.54  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  2.13  x1
+                  CullScriptable  1.11  x1
+                  Inl_ExecuteRenderGraph  0.41  x1
+                  Inl_RecordRenderGraph  0.36  x1
+          Update.ScriptRunBehaviourUpdate  5.71  x1
+            BehaviourUpdate  5.71  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  0.91  x1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  0.81  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.42  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.70  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]  0.64  x3
+                LogStringToConsole  0.15  x0
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.19  x1
+              GE.Survival.WatchGaze.dll!GE.Survival.WatchGaze::GazeRig.Update() [Invoke]  0.16  x1
+      Profiler.FlushCounters  0.71  x1
+        Profiler.FlushMemoryCounters  0.64  x1
+  OWN TIME by name, the 45 most:
+    2.56 ms  x4  0.0 KB  EditorLoop
+    1.70 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    0.80 ms  x1  176.2 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.79 ms  x1  46.3 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    0.73 ms  x1  0.0 KB  CreateCommittedResourceWithTag
+    0.64 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    0.42 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.37 ms  x3  42.2 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]
+    0.33 ms  x27.9  0.0 KB  WaitForJobGroupID
+    0.31 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.28 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.28 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.25 ms  x1  0.0 KB  Inl_On Record Render Graph
+    0.22 ms  x0.1  0.0 KB  GC.Collect
+    0.18 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.16 ms  x1  0.4 KB  GE.Chunks.Flush
+    0.16 ms  x2936.5  362.3 KB  GC.Alloc
+    0.16 ms  x1  0.3 KB  GE.Survival.WatchGaze.dll!GE.Survival.WatchGaze::GazeRig.Update() [Invoke]
+    0.15 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.15 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.14 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.13 ms  x0  0.1 KB  LogStringToConsole
+    0.13 ms  x0  0.0 KB  Physics.BakePhysXCollisionMeshData
+    0.12 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.12 ms  x1  0.0 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.11 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.11 ms  x1  348.5 KB  UpdateScene
+    0.11 ms  x0.9  0.0 KB  PxScene.simulate
+    0.11 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.10 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.10 ms  x25  0.0 KB  Material.SetPassFast
+    0.10 ms  x1  0.1 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.08 ms  x1  0.0 KB  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera
+    0.08 ms  x1.1  0.0 KB  ExecuteRenderQueueJob
+    0.08 ms  x10  0.0 KB  Shadows.ExecuteDrawShadows
+    0.08 ms  x1  13.8 KB  GUI.Repaint
+    0.07 ms  x1  3.7 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.LateUpdate() [Invoke]
+    0.07 ms  x3  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.07 ms  x1  320.6 KB  BehaviourUpdate
+    0.07 ms  x33  0.0 KB  EditorResources.Load
+    0.07 ms  x8  0.2 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIStyle.GetMeshInfo() [Invoke]
+    0.07 ms  x16.1  0.0 KB  Physics.RaycastNonAlloc
+    0.07 ms  x1  0.0 KB  ParticleSystem.Update
+    0.06 ms  x36.7  0.0 KB  TransformChangeSystem
+    0.06 ms  x1  0.0 KB  Inl_RenderCameraStack
+  LONG FRAME 132.1 ms: LogStringToConsole 31.4 (x4); GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke] 30.4 (x3); SoundManager.LoadFMODSound 14.4 (x2); UnityEngine.CoreModule.dll!UnityEngine::StackTraceUtility.ExtractStackTrace() [Invoke] 4.7 (x4); Loading.LoadFileHeaders 4.2 (x3); UnityEngine.IMGUIModule.dll!UnityEngine::GUIStyle.GetMeshInfo() [Invoke] 3.6 (x8); EditorLoop 3
+  LONG FRAME 51.8 ms: CreateCommittedResourceWithTag 34.3 (x1); EditorLoop 2.9 (x4); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Chunks.Recheck 0.9 (x1); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 0.7 (x1); Profiler.FlushMemoryCounters 0.6 (x1); GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke] 0.6 (x1); GE.Su
+  LONG FRAME 34.3 ms: GE.Chunks.Flush 6.8 (x1); EditorLoop 4.0 (x4); Physics.BakePhysXCollisionMeshData 3.8 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 2.5 (x1); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 1.3 (x1); GE.Chunks.Recheck 1.2 (x1); Profiler.FlushMemoryCounters 1.0 (x1); CreateCommittedResourceWithTag 0.7 (x1); GE.Survival.Loo
+  LONG FRAME 32.2 ms: Physics.BakePhysXCollisionMeshData 6.8 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 5.7 (x1); GE.Chunks.Flush 4.4 (x1); EditorLoop 2.2 (x4); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 0.7 (x1); Profiler.FlushMemoryCounters 0.6 (x1); CreateCom
+the raid starts, 12:16
+PROFILE wave 5: 246 frames, alive 28, average 24.1 ms, worst 48.4 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 6.6, waiting 17.5; job workers, all together busy 2.4, waiting 67.0
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.83  x4
+      PlayerLoop  20.26  x3
+        RenderPlayModeViewCameras  1.09  x1
+          GUI.Repaint  0.91  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.19  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.32  x32
+              EditorResources.Load  0.20  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.14  x64
+        UpdateScene  19.17  x1
+          FixedUpdate.PhysicsFixedUpdate  0.49  x1.2
+            Physics.PrepareSimulationStage  0.10  x1.2
+            Physics.RunSimulationStage  0.35  x1.2
+              Physics.Simulate  0.35  x1.2
+                PxScene.simulate  0.34  x1.2
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  0.50  x1.2
+            FixedBehaviourUpdate  0.50  x1.2
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]  0.40  x1.2
+                Physics.RunSimulationStage  0.18  x0.4
+                  Physics.Simulate  0.18  x0.4
+          Gfx.EndAsyncJobFrame  0.30  x1
+            WaitForRenderJobs  0.30  x1
+              WaitForJobGroupID  0.30  x1
+                Idle  0.22  x1
+          PostLateUpdate.PlayerUpdateCanvases  0.36  x1
+            UIEvents.WillRenderCanvases  0.35  x1
+              UGUI.Rendering.UpdateBatches  0.35  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.29  x1
+                  Render  0.29  x1
+          PostLateUpdate.UpdateAllRenderers  0.15  x1
+          PostLateUpdate.UpdateAudio  0.12  x1
+            AudioManager.Update  0.12  x1
+          PreLateUpdate.DirectorUpdateAnimationBegin  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.17  x1
+            Director.ProcessFrame  0.17  x1
+              Animators.Update  0.17  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  6.11  x1
+            LateBehaviourUpdate  6.11  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.20  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  3.60  x1
+                GE.Chunks.Bake  0.46  x1
+                  Physics.BakePhysXCollisionMeshData  0.32  x0.1
+                GE.Chunks.Flush  2.79  x1
+                  Physics.BakePhysXCollisionMeshData  0.83  x0.3
+                GE.Chunks.Recheck  0.30  x1
+              GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]  0.96  x1
+                GE.Prints.Late  0.95  x1
+                  GE.Prints.Heights  0.13  x3
+                  GE.Prints.Join  0.16  x1
+                  GE.Prints.Upload  0.14  x3
+                  GE.Prints.Verts  0.50  x3
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.11  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.16  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.35  x1
+              GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]  0.17  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.23  x1
+            GarbageCollector.CollectIncremental  0.22  x1
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  3.98  x1
+            Inl_UniversalRenderTotal  3.94  x1
+              Inl_RenderCameraStack  3.88  x1
+                Inl_RenderPipeline.BeginCameraRendering  1.16  x1
+                  CullScriptable  0.93  x1
+                  Watch beam shadow picture  0.10  x1
+                Inl_ScriptableRenderContext.Submit  0.76  x1
+                  Shadows.PrepareDrawShadows  0.18  x4
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.52  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  1.79  x1
+                  CullScriptable  0.78  x1
+                  Inl_ExecuteRenderGraph  0.40  x1
+                  Inl_RecordRenderGraph  0.37  x1
+          Update.ScriptRunBehaviourUpdate  5.73  x1
+            BehaviourUpdate  5.73  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  1.00  x1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  0.89  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.43  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.79  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]  0.46  x1
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.17  x1
+      Profiler.FlushCounters  0.94  x1
+        Profiler.FlushMemoryCounters  0.86  x1
+  OWN TIME by name, the 45 most:
+    2.83 ms  x4  0.0 KB  EditorLoop
+    1.97 ms  x1  3.2 KB  GE.Chunks.Flush
+    1.79 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    1.15 ms  x0.5  0.0 KB  Physics.BakePhysXCollisionMeshData
+    1.04 ms  x2  0.0 KB  CreateCommittedResourceWithTag
+    0.86 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    0.85 ms  x1  176.3 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.84 ms  x1  54.5 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    0.50 ms  x3  0.0 KB  GE.Prints.Verts
+    0.48 ms  x34.5  0.0 KB  WaitForJobGroupID
+    0.46 ms  x1  8.3 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.43 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.32 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.30 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.28 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.25 ms  x1  0.0 KB  Inl_On Record Render Graph
+    0.24 ms  x1.9  0.0 KB  Idle
+    0.23 ms  x1.6  0.0 KB  PxScene.simulate
+    0.21 ms  x0.1  0.0 KB  GC.Collect
+    0.19 ms  x2.3  0.0 KB  ExecuteRenderQueueJob
+    0.17 ms  x1  0.1 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.17 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.17 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.17 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.16 ms  x1.2  8.8 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]
+    0.16 ms  x2835.9  348.0 KB  GC.Alloc
+    0.14 ms  x1  0.4 KB  GE.Chunks.Bake
+    0.13 ms  x1  0.1 KB  GE.Prints.Join
+    0.13 ms  x3  0.0 KB  GE.Prints.Heights
+    0.12 ms  x1  0.0 KB  Inl_RenderPipeline.BeginCameraRendering
+    0.12 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.12 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.12 ms  x1  334.3 KB  UpdateScene
+    0.11 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.11 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.11 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.10 ms  x25.6  0.0 KB  Material.SetPassFast
+    0.10 ms  x3  0.3 KB  GE.Prints.Upload
+    0.09 ms  x4  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.09 ms  x12  0.0 KB  RenderLoop.ScheduleDraw
+    0.09 ms  x47.1  0.0 KB  TransformChangeSystem
+    0.09 ms  x1  0.1 KB  GE.Survival.Move.dll!GE.Survival.Move::MoveRig.Update() [Invoke]
+    0.08 ms  x1  13.7 KB  GUI.Repaint
+    0.08 ms  x1  0.0 KB  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera
+    0.08 ms  x1  3.7 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.LateUpdate() [Invoke]
+  LONG FRAME 48.4 ms: GE.Chunks.Flush 7.1 (x1); Physics.BakePhysXCollisionMeshData 6.8 (x2); EditorLoop 5.0 (x4); GE.Survival.Camp.dll!GE.Survival.Camp::PitScorch.Update() [Invoke] 2.7 (x1); GE.Prints.Verts 1.8 (x8); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 1.6 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); CreateCommittedResourceWithTag 1.3
+  LONG FRAME 46.2 ms: GE.Survival.Move.dll!GE.Survival.Move::MoveRig.Update() [Invoke] 18.8 (x1); GE.Chunks.Flush 4.7 (x1); EditorLoop 3.7 (x4); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); CreateCommittedResourceWithTag 1.0 (x2); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 1.0 (x1); Profiler.FlushMemoryCounters 0.9 (x1); GE.Survival.FireScene.dll!
+  LONG FRAME 43.2 ms: GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 8.4 (x1); EditorLoop 4.2 (x4); GC.Collect 3.9 (x1); GE.Chunks.Flush 3.8 (x1); GarbageCollector.CollectIncremental 3.0 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Chunks.Recheck 1.4 (x1); Profiler.FlushMemoryCounters 1.1 (x1); CreateCommittedResourceWithTag 1.0 (x2); GE.Surv
+  LONG FRAME 40.1 ms: GE.Chunks.Flush 5.4 (x1); Physics.BakePhysXCollisionMeshData 4.7 (x2); GC.Collect 4.2 (x1); EditorLoop 3.2 (x4); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.8 (x1); GarbageCollector.CollectIncremental 1.8 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.7 (x1); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() 
+PROFILE wave 6, near the limit: 246 frames, alive 40, average 27.6 ms, worst 60.0 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 6.8, waiting 20.8; job workers, all together busy 2.6, waiting 80.2
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.87  x4
+      PlayerLoop  23.63  x3
+        RenderPlayModeViewCameras  1.05  x1
+          GUI.Repaint  0.88  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.19  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.30  x32
+              EditorResources.Load  0.19  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.13  x64
+        UpdateScene  22.58  x1
+          FixedUpdate.PhysicsFixedUpdate  0.57  x1.4
+            Physics.PrepareSimulationStage  0.13  x1.4
+              Physics.SyncTransforms  0.12  x1.4
+            Physics.RunSimulationStage  0.40  x1.4
+              Physics.Simulate  0.40  x1.4
+                PxScene.simulate  0.39  x1.4
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  0.67  x1.4
+            FixedBehaviourUpdate  0.67  x1.4
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]  0.58  x1.4
+                Physics.RunSimulationStage  0.25  x0.5
+                  Physics.Simulate  0.25  x0.5
+          Gfx.EndAsyncJobFrame  0.28  x1
+            WaitForRenderJobs  0.28  x1
+              WaitForJobGroupID  0.28  x1
+                Idle  0.20  x1.1
+          PostLateUpdate.PlayerUpdateCanvases  0.36  x1
+            UIEvents.WillRenderCanvases  0.35  x1
+              UGUI.Rendering.UpdateBatches  0.35  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.29  x1
+                  Render  0.29  x1
+          PostLateUpdate.UpdateAllRenderers  0.15  x1
+          PostLateUpdate.UpdateAudio  0.13  x1
+            AudioManager.Update  0.12  x1
+          PreLateUpdate.DirectorUpdateAnimationBegin  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.16  x1
+            Director.ProcessFrame  0.16  x1
+              Animators.Update  0.16  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  8.61  x1
+            LateBehaviourUpdate  8.61  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.20  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  5.34  x1
+                GE.Chunks.Bake  0.46  x1
+                  Physics.BakePhysXCollisionMeshData  0.32  x0.1
+                GE.Chunks.Flush  4.59  x1
+                  Physics.BakePhysXCollisionMeshData  1.57  x0.6
+                GE.Chunks.Recheck  0.26  x1
+              GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]  1.73  x1
+                GE.Prints.Late  1.73  x1
+                  GE.Prints.Heights  0.23  x5.4
+                  GE.Prints.Join  0.25  x1
+                  GE.Prints.Upload  0.21  x5.4
+                  GE.Prints.Verts  1.02  x5.4
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.11  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.15  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.33  x1
+              GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]  0.18  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.24  x1
+            GarbageCollector.CollectIncremental  0.23  x1
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  4.07  x1
+            Inl_UniversalRenderTotal  4.03  x1
+              Inl_RenderCameraStack  3.97  x1
+                Inl_RenderPipeline.BeginCameraRendering  1.17  x1
+                  CullScriptable  0.94  x1
+                  Watch beam shadow picture  0.11  x1
+                Inl_ScriptableRenderContext.Submit  0.82  x1
+                  Shadows.PrepareDrawShadows  0.20  x4.5
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.54  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  1.82  x1
+                  CullScriptable  0.79  x1
+                  Inl_ExecuteRenderGraph  0.36  x1
+                  Inl_RecordRenderGraph  0.41  x1
+          Update.ScriptRunBehaviourUpdate  6.28  x1
+            BehaviourUpdate  6.28  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  0.95  x1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  1.22  x1
+                LogStringToConsole  0.23  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.42  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.78  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmLife.Update() [Invoke]  0.15  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]  0.56  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]  0.24  x3
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.16  x1
+      Profiler.FlushCounters  1.04  x1
+        Profiler.FlushMemoryCounters  0.96  x1
+  OWN TIME by name, the 45 most:
+    3.00 ms  x1  5.7 KB  GE.Chunks.Flush
+    2.87 ms  x4  0.0 KB  EditorLoop
+    1.89 ms  x0.8  0.0 KB  Physics.BakePhysXCollisionMeshData
+    1.78 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    1.02 ms  x2  0.0 KB  CreateCommittedResourceWithTag
+    1.02 ms  x5.4  0.0 KB  GE.Prints.Verts
+    0.96 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    0.93 ms  x1  60.1 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    0.80 ms  x1  176.5 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.54 ms  x1  11.5 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.50 ms  x34.4  0.0 KB  WaitForJobGroupID
+    0.42 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.31 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.28 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.27 ms  x1.9  0.0 KB  PxScene.simulate
+    0.26 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.25 ms  x1  0.6 KB  Inl_On Record Render Graph
+    0.25 ms  x0.1  0.0 KB  GC.Collect
+    0.24 ms  x2.1  0.0 KB  Idle
+    0.23 ms  x5.4  0.0 KB  GE.Prints.Heights
+    0.22 ms  x1  0.2 KB  GE.Prints.Join
+    0.22 ms  x3  38.3 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]
+    0.21 ms  x1.4  15.8 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]
+    0.21 ms  x2.3  0.0 KB  ExecuteRenderQueueJob
+    0.18 ms  x3323.3  408.6 KB  GC.Alloc
+    0.18 ms  x1  0.1 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.16 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.16 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.16 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.15 ms  x5.4  0.4 KB  GE.Prints.Upload
+    0.14 ms  x1  0.1 KB  GE.Chunks.Bake
+    0.13 ms  x1  2.0 KB  LogStringToConsole
+    0.13 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.12 ms  x1  0.0 KB  Inl_RenderPipeline.BeginCameraRendering
+    0.12 ms  x1  1.2 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmLife.Update() [Invoke]
+    0.12 ms  x1  394.8 KB  UpdateScene
+    0.12 ms  x1  1.4 KB  UnityEngine.CoreModule.dll!UnityEngine::StackTraceUtility.ExtractStackTrace() [Invoke]
+    0.12 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.11 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.11 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.10 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.09 ms  x4.3  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.09 ms  x12  0.0 KB  RenderLoop.ScheduleDraw
+    0.09 ms  x11.6  0.0 KB  Shadows.ExecuteDrawShadows
+    0.09 ms  x49  0.0 KB  TransformChangeSystem
+  LONG FRAME 60.0 ms: GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 10.3 (x1); GE.Prints.Verts 7.8 (x29); GE.Chunks.Flush 6.1 (x1); GC.Collect 5.5 (x2); Physics.BakePhysXCollisionMeshData 4.7 (x2); EditorLoop 3.8 (x4); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); GE.Prints.Heights 1.3 (x29); CreateCommittedResourceWithTag 1.3 (x2); Pro
+  LONG FRAME 49.0 ms: GE.Chunks.Flush 10.6 (x1); Physics.BakePhysXCollisionMeshData 9.5 (x3); EditorLoop 2.6 (x4); GE.Prints.Verts 2.5 (x8); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.9 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); CreateCommittedResourceWithTag 1.3 (x2); GE.Chunks.Bake 1.3 (x1); Profiler.FlushMemoryCounters 
+  LONG FRAME 45.4 ms: GE.Chunks.Flush 7.6 (x1); GE.Prints.Verts 7.2 (x22); Physics.BakePhysXCollisionMeshData 6.4 (x2); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 2.3 (x1); EditorLoop 2.0 (x4); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Prints.Heights 1.2 (x22); Profiler.FlushMemoryCounters 0.9 (x1); CreateCommittedResourceWith
+  LONG FRAME 44.9 ms: GE.Chunks.Flush 8.9 (x1); Physics.BakePhysXCollisionMeshData 4.3 (x2); EditorLoop 3.6 (x4); GC.Collect 3.5 (x1); GarbageCollector.CollectIncremental 3.2 (x1); GE.Prints.Verts 2.0 (x13); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.3 (x1); Profiler.FlushMemoryCounters
+PROFILE after wave 9: 246 frames, alive 40, average 22.7 ms, worst 41.9 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 6.6, waiting 16.1; job workers, all together busy 2.7, waiting 71.2
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.57  x4
+      PlayerLoop  18.92  x3
+        RenderPlayModeViewCameras  1.08  x1
+          GUI.Repaint  0.91  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.19  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.31  x32
+              EditorResources.Load  0.19  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.13  x64
+        UpdateScene  17.84  x1
+          FixedUpdate.PhysicsFixedUpdate  0.49  x1.1
+            Physics.PrepareSimulationStage  0.10  x1.1
+            Physics.RunSimulationStage  0.35  x1.1
+              Physics.Simulate  0.35  x1.1
+                PxScene.simulate  0.34  x1.1
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  0.50  x1.1
+            FixedBehaviourUpdate  0.50  x1.1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]  0.41  x1.1
+                Physics.RunSimulationStage  0.18  x0.5
+                  Physics.Simulate  0.18  x0.5
+          Gfx.EndAsyncJobFrame  0.27  x1
+            WaitForRenderJobs  0.27  x1
+              WaitForJobGroupID  0.27  x1
+                Idle  0.18  x1.1
+          PostLateUpdate.PlayerUpdateCanvases  0.36  x1
+            UIEvents.WillRenderCanvases  0.35  x1
+              UGUI.Rendering.UpdateBatches  0.35  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.30  x1
+                  Render  0.29  x1
+          PostLateUpdate.UpdateAllRenderers  0.16  x1
+          PostLateUpdate.UpdateAudio  0.12  x1
+            AudioManager.Update  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationBegin  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.16  x1
+            Director.ProcessFrame  0.16  x1
+              Animators.Update  0.16  x1
+          PreLateUpdate.ParticleSystemBeginUpdateAll  0.11  x1
+            ParticleSystem.Update  0.10  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  3.85  x1
+            LateBehaviourUpdate  3.85  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.19  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  1.83  x1
+                GE.Chunks.Flush  1.49  x1
+                  Physics.BakePhysXCollisionMeshData  0.66  x0.3
+                GE.Chunks.Recheck  0.27  x1
+              GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]  0.52  x1
+                GE.Prints.Late  0.52  x1
+                  GE.Prints.Join  0.13  x1
+                  GE.Prints.Verts  0.29  x1.1
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.11  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.16  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.32  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.LateUpdate() [Invoke]  0.10  x1
+              GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]  0.17  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.25  x1
+            GarbageCollector.CollectIncremental  0.24  x1
+              GC.Collect  0.13  x0
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  4.16  x1
+            Inl_UniversalRenderTotal  4.13  x1
+              Inl_RenderCameraStack  4.06  x1
+                Inl_RenderPipeline.BeginCameraRendering  1.21  x1
+                  CullScriptable  0.97  x1
+                  Watch beam shadow picture  0.11  x1
+                Inl_ScriptableRenderContext.Submit  0.82  x1
+                  Shadows.PrepareDrawShadows  0.18  x4.6
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.57  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  1.87  x1
+                  CullScriptable  0.78  x1
+                  Inl_ExecuteRenderGraph  0.44  x1
+                  Inl_RecordRenderGraph  0.39  x1
+          Update.ScriptRunBehaviourUpdate  6.46  x1
+            BehaviourUpdate  6.45  x1
+              GE.Survival.Camp.dll!GE.Survival.Camp::PitScorch.Update() [Invoke]  0.16  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  0.88  x1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  1.48  x1
+                LogStringToConsole  0.38  x1.4
+                  UnityEngine.CoreModule.dll!UnityEngine::StackTraceUtility.ExtractStackTrace() [Invoke]  0.16  x1.4
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.43  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.78  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmBreaker.Update() [Invoke]  0.11  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmLife.Update() [Invoke]  0.10  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]  0.57  x1
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.18  x1
+      Profiler.FlushCounters  1.14  x1
+        Profiler.FlushMemoryCounters  1.07  x1
+  OWN TIME by name, the 45 most:
+    2.57 ms  x4  0.0 KB  EditorLoop
+    1.78 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    1.07 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    1.04 ms  x1  61.2 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    1.01 ms  x2  0.0 KB  CreateCommittedResourceWithTag
+    0.83 ms  x1  2.0 KB  GE.Chunks.Flush
+    0.77 ms  x1  177.8 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.68 ms  x0.3  0.0 KB  Physics.BakePhysXCollisionMeshData
+    0.57 ms  x1  11.6 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.53 ms  x34.1  0.0 KB  WaitForJobGroupID
+    0.42 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.30 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.29 ms  x1.1  0.0 KB  GE.Prints.Verts
+    0.28 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.27 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.25 ms  x1  0.3 KB  Inl_On Record Render Graph
+    0.24 ms  x1.7  0.0 KB  PxScene.simulate
+    0.24 ms  x0.1  0.0 KB  GC.Collect
+    0.21 ms  x2.1  0.0 KB  Idle
+    0.21 ms  x2.4  0.0 KB  ExecuteRenderQueueJob
+    0.20 ms  x1.4  2.3 KB  LogStringToConsole
+    0.17 ms  x1.4  1.6 KB  UnityEngine.CoreModule.dll!UnityEngine::StackTraceUtility.ExtractStackTrace() [Invoke]
+    0.17 ms  x3084  379.5 KB  GC.Alloc
+    0.17 ms  x1  0.1 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.16 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.16 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.16 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.14 ms  x1.1  6.0 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]
+    0.12 ms  x1  0.0 KB  Inl_RenderPipeline.BeginCameraRendering
+    0.12 ms  x1  0.0 KB  GE.Prints.Join
+    0.12 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.12 ms  x1  40.0 KB  GE.Survival.Camp.dll!GE.Survival.Camp::PitScorch.Update() [Invoke]
+    0.12 ms  x1  366.0 KB  UpdateScene
+    0.11 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.11 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.11 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.11 ms  x28.6  0.0 KB  Material.SetPassFast
+    0.11 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.10 ms  x1  0.9 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmLife.Update() [Invoke]
+    0.10 ms  x4.3  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.09 ms  x1  0.3 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmBreaker.Update() [Invoke]
+    0.09 ms  x11.9  0.0 KB  Shadows.ExecuteDrawShadows
+    0.09 ms  x12  0.0 KB  RenderLoop.ScheduleDraw
+    0.09 ms  x47.5  0.0 KB  TransformChangeSystem
+    0.09 ms  x1  0.0 KB  ParticleSystem.Update
+  LONG FRAME 41.9 ms: GE.Chunks.Flush 6.0 (x1); Physics.BakePhysXCollisionMeshData 5.8 (x2); GE.Survival.Camp.dll!GE.Survival.Camp::PitScorch.Update() [Invoke] 3.5 (x1); EditorLoop 3.0 (x4); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.8 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); GE.Prints.Verts 1.2 (x4); CreateCommittedReso
+  LONG FRAME 40.8 ms: GE.Chunks.Flush 5.4 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 5.1 (x1); Physics.BakePhysXCollisionMeshData 4.7 (x2); EditorLoop 3.4 (x4); GE.Prints.Verts 2.7 (x8); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); Profiler.FlushMemoryCounters 1.2 (x1); CreateCommittedResourceWithTag 1.0 (x2); GE.Chunks.Rechec
+  LONG FRAME 39.3 ms: GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 4.9 (x1); EditorLoop 4.0 (x4); GE.Chunks.Flush 3.6 (x1); Physics.BakePhysXCollisionMeshData 3.3 (x1); GE.Prints.Verts 1.7 (x4); Profiler.FlushMemoryCounters 1.6 (x1); CreateCommittedResourceWithTag 1.4 (x2); GE.Prints.Join 1.1 (x1); GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invo
+  LONG FRAME 38.5 ms: GE.Chunks.Flush 5.7 (x1); GE.Prints.Verts 5.6 (x17); Physics.BakePhysXCollisionMeshData 4.6 (x2); EditorLoop 2.5 (x4); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.7 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); Profiler.FlushMemoryCounters 1.1 (x1); CreateCommittedResourceWithTag 1.0 (x2); GE.Chunks.Reche
+waves made 2 3 5 8 10 12 0 0 0; alive 40; 13:27; breakers 1
+at the end: alive 40, he took 0 deaths
+exit 0
+== prof 2
+seed 1, sleeper 1, PROFILER ON, picture 2560x1440, 12:07; vsync 0, physics step 20.0 ms; machines alive 0; 4 twigs of the sleeper's fire lit; the one player on
+PROFILE before the raid: 246 frames, alive 0, average 17.8 ms, worst 96.2 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 5.8, waiting 12.0; job workers, all together busy 1.7, waiting 18.1
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.41  x4
+      PlayerLoop  14.67  x3
+        RenderPlayModeViewCameras  1.05  x1
+          GUI.Repaint  0.89  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.18  x2
+            GE.Survival.WatchGaze.dll!GE.Survival.WatchGaze::GazeRig.OnGUI() [Invoke]  0.12  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.29  x32
+              EditorResources.Load  0.18  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.12  x64
+        UpdateScene  13.62  x1
+          FixedUpdate.PhysicsFixedUpdate  0.25  x0.9
+            Physics.RunSimulationStage  0.18  x0.9
+              Physics.Simulate  0.18  x0.9
+                PxScene.simulate  0.17  x0.9
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  0.60  x0.9
+            FixedBehaviourUpdate  0.60  x0.9
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]  0.53  x0.9
+                Physics.RunSimulationStage  0.26  x0.6
+                  Physics.Simulate  0.26  x0.6
+          PostLateUpdate.PlayerUpdateCanvases  0.34  x1
+            UIEvents.WillRenderCanvases  0.33  x1
+              UGUI.Rendering.UpdateBatches  0.33  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.29  x1
+                  Render  0.28  x1
+          PostLateUpdate.UpdateAllRenderers  0.15  x1
+          PreLateUpdate.DirectorUpdateAnimationBegin  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.16  x1
+            Director.ProcessFrame  0.15  x1
+              Animators.Update  0.15  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  2.18  x1
+            LateBehaviourUpdate  2.18  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.18  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  0.60  x1
+                GE.Chunks.Flush  0.26  x1
+                GE.Chunks.Recheck  0.30  x1
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.14  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.33  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.31  x1
+              GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]  0.13  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.21  x1
+            GarbageCollector.CollectIncremental  0.20  x1
+              GC.Collect  0.10  x0
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  3.01  x1
+            Inl_UniversalRenderTotal  2.97  x1
+              Inl_RenderCameraStack  2.91  x1
+                Inl_ScriptableRenderContext.Submit  0.69  x1
+                  Shadows.PrepareDrawShadows  0.12  x4
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.51  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  2.07  x1
+                  CullScriptable  1.11  x1
+                  Inl_ExecuteRenderGraph  0.38  x1
+                  Inl_RecordRenderGraph  0.35  x1
+          Update.ScriptRunBehaviourUpdate  5.67  x1
+            BehaviourUpdate  5.67  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  0.98  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.Update() [Invoke]  0.11  x1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  0.77  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.43  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.68  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]  0.51  x3
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.28  x1
+              GE.Survival.WatchGaze.dll!GE.Survival.WatchGaze::GazeRig.Update() [Invoke]  0.16  x1
+      Profiler.FlushCounters  0.67  x1
+        Profiler.FlushMemoryCounters  0.61  x1
+  OWN TIME by name, the 45 most:
+    2.41 ms  x4  0.0 KB  EditorLoop
+    1.68 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    0.84 ms  x1  176.2 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.75 ms  x1  46.2 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    0.74 ms  x1  0.0 KB  CreateCommittedResourceWithTag
+    0.61 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    0.43 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.36 ms  x30.4  0.0 KB  WaitForJobGroupID
+    0.35 ms  x3  36.7 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]
+    0.30 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.30 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.28 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.28 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.26 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.24 ms  x1  0.0 KB  Inl_On Record Render Graph
+    0.23 ms  x0.1  0.0 KB  GC.Collect
+    0.20 ms  x0.9  7.4 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]
+    0.17 ms  x1.5  0.0 KB  PxScene.simulate
+    0.17 ms  x1  0.4 KB  GE.Chunks.Flush
+    0.16 ms  x2919.2  360.2 KB  GC.Alloc
+    0.16 ms  x1  0.3 KB  GE.Survival.WatchGaze.dll!GE.Survival.WatchGaze::GazeRig.Update() [Invoke]
+    0.16 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.14 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.14 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.13 ms  x1  0.0 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.12 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.10 ms  x1  346.4 KB  UpdateScene
+    0.10 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.09 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.09 ms  x0  0.0 KB  Physics.BakePhysXCollisionMeshData
+    0.09 ms  x1  0.1 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.09 ms  x25  0.0 KB  Material.SetPassFast
+    0.08 ms  x1  9.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.Update() [Invoke]
+    0.08 ms  x1  0.0 KB  ExecuteRenderQueueJob
+    0.08 ms  x42.2  0.0 KB  TransformChangeSystem
+    0.07 ms  x1  0.0 KB  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera
+    0.07 ms  x1  3.7 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.LateUpdate() [Invoke]
+    0.07 ms  x10  0.0 KB  Shadows.ExecuteDrawShadows
+    0.07 ms  x1  13.8 KB  GUI.Repaint
+    0.07 ms  x3  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.07 ms  x0  0.0 KB  SoundManager.LoadFMODSound
+    0.07 ms  x1  315.0 KB  BehaviourUpdate
+    0.07 ms  x33  0.0 KB  EditorResources.Load
+    0.06 ms  x16.1  0.0 KB  Physics.RaycastNonAlloc
+    0.06 ms  x8  0.2 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIStyle.GetMeshInfo() [Invoke]
+  LONG FRAME 96.2 ms: GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke] 29.2 (x3); SoundManager.LoadFMODSound 17.0 (x2); LogStringToConsole 4.2 (x4); UnityEngine.CoreModule.dll!UnityEngine::StackTraceUtility.ExtractStackTrace() [Invoke] 3.9 (x4); EditorLoop 3.5 (x4); GE.Survival.WatchGaze.dll!GE.Survival.WatchGaze::GazeRig.Update() [Invoke] 2.6 (x1); Loading.LoadFileHeaders 2
+  LONG FRAME 65.0 ms: GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 17.8 (x1); GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke] 15.9 (x1); EditorLoop 3.6 (x4); GarbageCollector.CollectIncremental 3.4 (x1); GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke] 3.4 (x1); GC.Collect 3.0 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Upda
+  LONG FRAME 61.7 ms: CreateCommittedResourceWithTag 44.3 (x1); EditorLoop 4.5 (x4); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.8 (x1); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 0.6 (x1); GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke] 0.6 (x1); Profiler.FlushMemoryCounters 0.5 (x1); GE.Survival.FireScene.dll!GE.Surv
+  LONG FRAME 54.2 ms: GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke] 24.0 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 7.5 (x1); GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.Update() [Invoke] 4.7 (x1); EditorLoop 2.4 (x4); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke] 1.9 (x1); GE.Survival.Core.dll!GE.Surv
+a footprint every 0.70 m walked, at most 2 ground pieces redrawn a frame (in memory only)
+the raid starts, 12:16
+PROFILE wave 5: 246 frames, alive 28, average 22.6 ms, worst 42.1 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 6.1, waiting 16.5; job workers, all together busy 2.0, waiting 85.3
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.50  x4
+      PlayerLoop  19.11  x3
+        RenderPlayModeViewCameras  0.95  x1
+          GUI.Repaint  0.80  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.16  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.27  x32
+              EditorResources.Load  0.17  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.12  x64
+        UpdateScene  18.16  x1
+          FixedUpdate.PhysicsFixedUpdate  0.32  x1.1
+            Physics.RunSimulationStage  0.26  x1.1
+              Physics.Simulate  0.26  x1.1
+                PxScene.simulate  0.25  x1.1
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  0.94  x1.1
+            FixedBehaviourUpdate  0.94  x1.1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]  0.87  x1.1
+                Physics.PrepareSimulationStage  0.14  x1
+                  Physics.SyncTransforms  0.14  x1
+                Physics.RunSimulationStage  0.42  x1
+                  Physics.Simulate  0.42  x1
+          Gfx.EndAsyncJobFrame  0.28  x1
+            WaitForRenderJobs  0.28  x1
+              WaitForJobGroupID  0.27  x1
+                Idle  0.20  x1
+          PostLateUpdate.PlayerUpdateCanvases  0.35  x1
+            UIEvents.WillRenderCanvases  0.34  x1
+              UGUI.Rendering.UpdateBatches  0.34  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.29  x1
+                  Render  0.28  x1
+          PostLateUpdate.UpdateAllRenderers  0.15  x1
+          PostLateUpdate.UpdateAudio  0.11  x1
+            AudioManager.Update  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationBegin  0.10  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.15  x1
+            Director.ProcessFrame  0.15  x1
+              Animators.Update  0.15  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  5.62  x1
+            LateBehaviourUpdate  5.62  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.18  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  3.29  x1
+                GE.Chunks.Bake  0.26  x1
+                  Physics.BakePhysXCollisionMeshData  0.18  x0.1
+                GE.Chunks.Flush  2.74  x1
+                  Physics.BakePhysXCollisionMeshData  0.93  x0.4
+                GE.Chunks.Recheck  0.26  x1
+              GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]  0.89  x1
+                GE.Prints.Late  0.89  x1
+                  GE.Prints.Heights  0.12  x3
+                  GE.Prints.Join  0.13  x1
+                  GE.Prints.Upload  0.12  x3
+                  GE.Prints.Verts  0.50  x3
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.10  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.15  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.32  x1
+              GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]  0.16  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.22  x1
+            GarbageCollector.CollectIncremental  0.21  x1
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  3.75  x1
+            Inl_UniversalRenderTotal  3.72  x1
+              Inl_RenderCameraStack  3.66  x1
+                Inl_RenderPipeline.BeginCameraRendering  1.13  x1
+                  CullScriptable  0.90  x1
+                  Watch beam shadow picture  0.10  x1
+                Inl_ScriptableRenderContext.Submit  0.72  x1
+                  Shadows.PrepareDrawShadows  0.16  x4
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.50  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  1.64  x1
+                  CullScriptable  0.73  x1
+                  Inl_ExecuteRenderGraph  0.33  x1
+                  Inl_RecordRenderGraph  0.35  x1
+          Update.ScriptRunBehaviourUpdate  5.31  x1
+            BehaviourUpdate  5.31  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  0.91  x1
+                GC.Collect  0.10  x0
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  0.78  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.42  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.78  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]  0.42  x1
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.16  x1
+      Profiler.FlushCounters  0.94  x1
+        Profiler.FlushMemoryCounters  0.87  x1
+  OWN TIME by name, the 45 most:
+    2.50 ms  x4  0.0 KB  EditorLoop
+    1.80 ms  x1  3.6 KB  GE.Chunks.Flush
+    1.78 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    1.12 ms  x0.5  0.0 KB  Physics.BakePhysXCollisionMeshData
+    0.98 ms  x2  0.0 KB  CreateCommittedResourceWithTag
+    0.87 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    0.76 ms  x1  53.1 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    0.74 ms  x1  176.4 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.50 ms  x3  0.0 KB  GE.Prints.Verts
+    0.49 ms  x34.2  0.0 KB  WaitForJobGroupID
+    0.41 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.41 ms  x1  8.1 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.31 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.28 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.27 ms  x1.1  13.5 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]
+    0.26 ms  x2.1  0.0 KB  PxScene.simulate
+    0.26 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.24 ms  x1  0.0 KB  Inl_On Record Render Graph
+    0.22 ms  x0.1  0.0 KB  GC.Collect
+    0.22 ms  x1.8  0.0 KB  Idle
+    0.19 ms  x2.4  0.0 KB  ExecuteRenderQueueJob
+    0.16 ms  x1  0.1 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.16 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.15 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.15 ms  x2862  351.6 KB  GC.Alloc
+    0.15 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.13 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.12 ms  x3  0.0 KB  GE.Prints.Heights
+    0.12 ms  x1  0.4 KB  GE.Prints.Join
+    0.12 ms  x1  0.0 KB  Inl_RenderPipeline.BeginCameraRendering
+    0.11 ms  x1  337.9 KB  UpdateScene
+    0.11 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.10 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.10 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.10 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.09 ms  x12  0.0 KB  RenderLoop.ScheduleDraw
+    0.09 ms  x48.6  0.0 KB  TransformChangeSystem
+    0.09 ms  x4  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.08 ms  x3  0.5 KB  GE.Prints.Upload
+    0.08 ms  x25.6  0.0 KB  Material.SetPassFast
+    0.08 ms  x10  0.0 KB  Shadows.ExecuteDrawShadows
+    0.08 ms  x1  0.0 KB  GE.Chunks.Bake
+    0.07 ms  x1  0.0 KB  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera
+    0.07 ms  x1  3.7 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.LateUpdate() [Invoke]
+    0.07 ms  x1  13.7 KB  GUI.Repaint
+  LONG FRAME 42.1 ms: GE.Chunks.Flush 8.1 (x1); Physics.BakePhysXCollisionMeshData 6.4 (x2); EditorLoop 4.2 (x4); GE.Prints.Verts 2.3 (x9); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); Profiler.FlushMemoryCounters 1.2 (x1); CreateCommittedResourceWithTag 1.1 (x2); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 1.0 (x1); WaitForJobGroupID 0.8 (x39); GE
+  LONG FRAME 41.8 ms: GE.Chunks.Flush 6.6 (x1); Physics.BakePhysXCollisionMeshData 4.8 (x2); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 3.8 (x1); EditorLoop 3.4 (x4); GE.Prints.Verts 2.2 (x9); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.5 (x1); Profiler.FlushMemoryCounters 1.3 (x1); CreateCommittedResourceWithTag 1.1 (x2); GE.Chunks.Bake 1
+  LONG FRAME 41.7 ms: GE.Chunks.Flush 7.0 (x1); Physics.BakePhysXCollisionMeshData 4.6 (x2); EditorLoop 3.1 (x4); GarbageCollector.CollectIncremental 3.0 (x1); GE.Prints.Verts 2.4 (x11); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 2.2 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Upd
+  LONG FRAME 41.0 ms: GE.Chunks.Flush 6.8 (x1); Physics.BakePhysXCollisionMeshData 5.8 (x2); EditorLoop 2.9 (x4); GC.Collect 2.9 (x1); GarbageCollector.CollectIncremental 2.6 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.6 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Prints.Verts 1.3 (x4); CreateCommittedResourceWithTa
+PROFILE wave 6, near the limit: 246 frames, alive 40, average 23.3 ms, worst 46.9 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 6.3, waiting 17.0; job workers, all together busy 2.0, waiting 88.5
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.57  x4
+      PlayerLoop  19.60  x3
+        RenderPlayModeViewCameras  0.95  x1
+          GUI.Repaint  0.79  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.16  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.28  x32
+              EditorResources.Load  0.17  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.12  x64
+        UpdateScene  18.65  x1
+          FixedUpdate.PhysicsFixedUpdate  0.51  x1.2
+            Physics.PrepareSimulationStage  0.13  x1.2
+              Physics.SyncTransforms  0.12  x1.2
+            Physics.RunSimulationStage  0.34  x1.2
+              Physics.Simulate  0.34  x1.2
+                PxScene.simulate  0.33  x1.2
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  0.48  x1.2
+            FixedBehaviourUpdate  0.48  x1.2
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]  0.40  x1.2
+                Physics.RunSimulationStage  0.17  x0.4
+                  Physics.Simulate  0.17  x0.4
+          Gfx.EndAsyncJobFrame  0.28  x1
+            WaitForRenderJobs  0.28  x1
+              WaitForJobGroupID  0.27  x1
+                Idle  0.20  x1.1
+          PostLateUpdate.PlayerUpdateCanvases  0.35  x1
+            UIEvents.WillRenderCanvases  0.34  x1
+              UGUI.Rendering.UpdateBatches  0.34  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.29  x1
+                  Render  0.28  x1
+          PostLateUpdate.UpdateAllRenderers  0.16  x1
+          PostLateUpdate.UpdateAudio  0.11  x1
+            AudioManager.Update  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationBegin  0.10  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.15  x1
+            Director.ProcessFrame  0.15  x1
+              Animators.Update  0.15  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  5.80  x1
+            LateBehaviourUpdate  5.80  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.18  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  3.18  x1
+                GE.Chunks.Bake  0.26  x1
+                  Physics.BakePhysXCollisionMeshData  0.19  x0.1
+                GE.Chunks.Flush  2.61  x1
+                  Physics.BakePhysXCollisionMeshData  0.78  x0.3
+                GE.Chunks.Recheck  0.27  x1
+              GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]  1.20  x1
+                GE.Prints.Late  1.20  x1
+                  GE.Prints.Heights  0.15  x3.7
+                  GE.Prints.Join  0.21  x1
+                  GE.Prints.Upload  0.15  x3.7
+                  GE.Prints.Verts  0.68  x3.7
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.10  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.14  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.32  x1
+              GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]  0.16  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.22  x1
+            GarbageCollector.CollectIncremental  0.20  x1
+              GC.Collect  0.11  x0
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  3.78  x1
+            Inl_UniversalRenderTotal  3.75  x1
+              Inl_RenderCameraStack  3.69  x1
+                Inl_RenderPipeline.BeginCameraRendering  1.13  x1
+                  CullScriptable  0.91  x1
+                  Watch beam shadow picture  0.10  x1
+                Inl_ScriptableRenderContext.Submit  0.73  x1
+                  Shadows.PrepareDrawShadows  0.16  x4
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.50  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  1.66  x1
+                  CullScriptable  0.75  x1
+                  Inl_ExecuteRenderGraph  0.34  x1
+                  Inl_RecordRenderGraph  0.35  x1
+          Update.ScriptRunBehaviourUpdate  5.79  x1
+            BehaviourUpdate  5.79  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  0.86  x1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  0.92  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.42  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.76  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmLife.Update() [Invoke]  0.10  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]  0.52  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]  0.27  x3
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.16  x1
+      Profiler.FlushCounters  1.04  x1
+        Profiler.FlushMemoryCounters  0.96  x1
+  OWN TIME by name, the 45 most:
+    2.57 ms  x4  0.0 KB  EditorLoop
+    1.83 ms  x1  3.2 KB  GE.Chunks.Flush
+    1.76 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    0.97 ms  x2  0.0 KB  CreateCommittedResourceWithTag
+    0.96 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    0.96 ms  x0.4  0.0 KB  Physics.BakePhysXCollisionMeshData
+    0.85 ms  x1  56.1 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    0.71 ms  x1  177.0 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.68 ms  x3.7  0.0 KB  GE.Prints.Verts
+    0.52 ms  x1  11.7 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.50 ms  x34.1  0.0 KB  WaitForJobGroupID
+    0.41 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.30 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.28 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.27 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.24 ms  x3  42.0 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]
+    0.23 ms  x1  0.0 KB  Inl_On Record Render Graph
+    0.23 ms  x2  0.0 KB  Idle
+    0.22 ms  x0.1  0.0 KB  GC.Collect
+    0.22 ms  x1.5  0.0 KB  PxScene.simulate
+    0.20 ms  x2.3  0.0 KB  ExecuteRenderQueueJob
+    0.18 ms  x1  0.1 KB  GE.Prints.Join
+    0.17 ms  x3269.6  401.9 KB  GC.Alloc
+    0.16 ms  x1  0.1 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.16 ms  x1.2  10.4 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]
+    0.15 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.15 ms  x3.7  0.0 KB  GE.Prints.Heights
+    0.15 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.15 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.11 ms  x1  0.0 KB  Inl_RenderPipeline.BeginCameraRendering
+    0.11 ms  x1  388.0 KB  UpdateScene
+    0.11 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.10 ms  x3.7  0.4 KB  GE.Prints.Upload
+    0.10 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.10 ms  x1  1.0 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmLife.Update() [Invoke]
+    0.10 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.10 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.09 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.09 ms  x47.1  0.0 KB  TransformChangeSystem
+    0.09 ms  x12  0.0 KB  RenderLoop.ScheduleDraw
+    0.09 ms  x4  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.08 ms  x25.6  0.0 KB  Material.SetPassFast
+    0.08 ms  x10  0.0 KB  Shadows.ExecuteDrawShadows
+    0.07 ms  x1  0.0 KB  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera
+    0.07 ms  x1  0.0 KB  GE.Chunks.Bake
+  LONG FRAME 46.9 ms: GE.Chunks.Flush 5.5 (x1); GE.Prints.Verts 5.1 (x19); Physics.BakePhysXCollisionMeshData 4.5 (x2); GarbageCollector.CollectIncremental 3.3 (x1); GC.Collect 3.1 (x1); EditorLoop 2.9 (x4); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.7 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); CreateCommittedResourceWithT
+  LONG FRAME 42.7 ms: GE.Chunks.Flush 4.3 (x1); CustomRenderTextures.Update 4.1 (x1); EditorLoop 3.2 (x4); GC.Collect 3.1 (x1); GameObject.ActivateAwakeRecursively 2.9 (x17); Physics.BakePhysXCollisionMeshData 2.3 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Survival.Camp.dll!GE.Survival.Camp::PitScorch.Update() [Invoke] 1.3 (x1); GE.Chunks.Recheck 1.2 (x1); 
+  LONG FRAME 39.8 ms: GE.Chunks.Flush 6.3 (x1); GC.Collect 3.5 (x1); EditorLoop 3.2 (x4); GarbageCollector.CollectIncremental 3.0 (x1); Physics.BakePhysXCollisionMeshData 2.4 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Prints.Verts 1.3 (x5); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.2 (x1); GE.Chunks.Recheck 1.2 (x1); C
+  LONG FRAME 37.2 ms: GE.Chunks.Flush 5.4 (x1); Physics.BakePhysXCollisionMeshData 4.3 (x2); EditorLoop 3.5 (x4); GC.Collect 3.0 (x1); GE.Prints.Verts 2.1 (x11); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); CreateCommittedResourceWithTag 1.1 (x2); Profiler.FlushMemoryCounters 0.9 (x1); GE.Chunks.Recheck 0.9 (x1); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() 
+PROFILE after wave 9: 246 frames, alive 40, average 18.3 ms, worst 46.2 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 5.7, waiting 12.6; job workers, all together busy 1.9, waiting 69.1
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.20  x4
+      PlayerLoop  15.01  x3
+        RenderPlayModeViewCameras  0.91  x1
+          GUI.Repaint  0.76  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.15  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.27  x32
+              EditorResources.Load  0.17  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.12  x64
+        UpdateScene  14.10  x1
+          FixedUpdate.PhysicsFixedUpdate  0.46  x0.9
+            Physics.PrepareSimulationStage  0.14  x0.9
+              Physics.SyncTransforms  0.13  x0.9
+            Physics.RunSimulationStage  0.29  x0.9
+              Physics.Simulate  0.29  x0.9
+                PxScene.simulate  0.28  x0.9
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  0.11  x0.9
+            FixedBehaviourUpdate  0.11  x0.9
+          Gfx.EndAsyncJobFrame  0.23  x1
+            WaitForRenderJobs  0.22  x1
+              WaitForJobGroupID  0.22  x1
+                Idle  0.15  x1
+          PostLateUpdate.PlayerUpdateCanvases  0.34  x1
+            UIEvents.WillRenderCanvases  0.33  x1
+              UGUI.Rendering.UpdateBatches  0.33  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.28  x1
+                  Render  0.27  x1
+          PostLateUpdate.UpdateAllRenderers  0.16  x1
+          PostLateUpdate.UpdateAudio  0.11  x1
+            AudioManager.Update  0.10  x1
+          PreLateUpdate.DirectorUpdateAnimationBegin  0.10  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.15  x1
+            Director.ProcessFrame  0.15  x1
+              Animators.Update  0.15  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  2.38  x1
+            LateBehaviourUpdate  2.38  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.18  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  0.83  x1
+                GE.Chunks.Flush  0.54  x1
+                  Physics.BakePhysXCollisionMeshData  0.26  x0.1
+                GE.Chunks.Recheck  0.25  x1
+              GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]  0.19  x1
+                GE.Prints.Late  0.19  x1
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.10  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.17  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.30  x1
+              GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]  0.14  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.19  x1
+            GarbageCollector.CollectIncremental  0.18  x1
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  3.63  x1
+            Inl_UniversalRenderTotal  3.59  x1
+              Inl_RenderCameraStack  3.53  x1
+                Inl_RenderPipeline.BeginCameraRendering  1.09  x1
+                  CullScriptable  0.88  x1
+                Inl_ScriptableRenderContext.Submit  0.71  x1
+                  Shadows.PrepareDrawShadows  0.15  x4
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.49  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  1.58  x1
+                  CullScriptable  0.70  x1
+                  Inl_ExecuteRenderGraph  0.33  x1
+                  Inl_RecordRenderGraph  0.33  x1
+          Update.ScriptRunBehaviourUpdate  5.42  x1
+            BehaviourUpdate  5.42  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  0.83  x1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  0.80  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.42  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.76  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]  0.58  x1
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.16  x1
+      Profiler.FlushCounters  1.05  x1
+        Profiler.FlushMemoryCounters  0.99  x1
+  OWN TIME by name, the 45 most:
+    2.20 ms  x4  0.0 KB  EditorLoop
+    1.76 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    0.99 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    0.94 ms  x2  0.0 KB  CreateCommittedResourceWithTag
+    0.76 ms  x1  53.2 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    0.74 ms  x1  177.0 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.57 ms  x1  11.6 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.47 ms  x33.1  0.0 KB  WaitForJobGroupID
+    0.42 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.29 ms  x1  0.7 KB  GE.Chunks.Flush
+    0.29 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.27 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.26 ms  x0.1  0.0 KB  Physics.BakePhysXCollisionMeshData
+    0.25 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.23 ms  x1  0.0 KB  Inl_On Record Render Graph
+    0.18 ms  x2.4  0.0 KB  ExecuteRenderQueueJob
+    0.18 ms  x0.1  0.0 KB  GC.Collect
+    0.17 ms  x1.9  0.0 KB  Idle
+    0.16 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.14 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.14 ms  x2808.1  345.4 KB  GC.Alloc
+    0.14 ms  x1  0.1 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.14 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.14 ms  x0.9  0.0 KB  PxScene.simulate
+    0.11 ms  x1  0.0 KB  Inl_RenderPipeline.BeginCameraRendering
+    0.11 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.10 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.10 ms  x1  331.8 KB  UpdateScene
+    0.10 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.10 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.09 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.09 ms  x0.4  0.0 KB  GE.Prints.Verts
+    0.09 ms  x12  0.0 KB  RenderLoop.ScheduleDraw
+    0.08 ms  x4  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.08 ms  x42.6  0.0 KB  TransformChangeSystem
+    0.08 ms  x25.4  0.0 KB  Material.SetPassFast
+    0.07 ms  x10  0.0 KB  Shadows.ExecuteDrawShadows
+    0.07 ms  x1  0.0 KB  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera
+    0.07 ms  x1  13.6 KB  GUI.Repaint
+    0.07 ms  x1  3.7 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.LateUpdate() [Invoke]
+    0.06 ms  x1  303.6 KB  BehaviourUpdate
+    0.06 ms  x1  0.0 KB  GE.Prints.Join
+    0.06 ms  x33  0.0 KB  EditorResources.Load
+    0.06 ms  x1  0.0 KB  ParticleSystem.Update
+    0.06 ms  x1  0.0 KB  Inl_RenderCameraStack
+  LONG FRAME 46.2 ms: GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 10.4 (x1); EditorLoop 4.0 (x4); GarbageCollector.CollectIncremental 3.0 (x1); GE.Chunks.Flush 3.0 (x1); GC.Collect 2.8 (x1); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 2.8 (x1); Physics.BakePhysXCollisionMeshData 2.5 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update()
+  LONG FRAME 31.2 ms: GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 5.2 (x1); EditorLoop 3.1 (x4); GarbageCollector.CollectIncremental 3.0 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.3 (x1); Profiler.FlushMemoryCounters 1.2 (x1); GE.Survival.Swarm.dll!GE.Survival.
+  LONG FRAME 29.5 ms: GE.Chunks.Flush 4.1 (x1); Physics.BakePhysXCollisionMeshData 3.5 (x1); EditorLoop 2.7 (x4); GE.Prints.Verts 1.7 (x4); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); CreateCommittedResourceWithTag 1.1 (x2); Profiler.FlushMemoryCounters 1.0 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 0.9 (x1); GE.Survival.Core
+  LONG FRAME 29.3 ms: GE.Chunks.Flush 5.4 (x1); Physics.BakePhysXCollisionMeshData 5.3 (x2); EditorLoop 2.2 (x4); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Prints.Verts 1.3 (x4); CreateCommittedResourceWithTag 0.9 (x2); GE.Chunks.Recheck 0.9 (x1); Profiler.FlushMemoryCounters 0.8 (x1); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 0.7 (x1); GE.
+waves made 2 3 5 8 10 12 0 0 0; alive 40; 13:26; breakers 1
+at the end: alive 40, he took 0 deaths
+exit 0
+== prof 3
+seed 1, sleeper 1, PROFILER ON, picture 2560x1440, 12:07; vsync 0, physics step 20.0 ms; machines alive 0; 4 twigs of the sleeper's fire lit; the one player on
+PROFILE before the raid: 246 frames, alive 0, average 17.1 ms, worst 110.6 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 6.1, waiting 11.1
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.46  x4
+      PlayerLoop  13.82  x3
+        RenderPlayModeViewCameras  0.97  x1
+          GUI.Repaint  0.82  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.17  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.28  x32
+              EditorResources.Load  0.18  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.12  x64
+        UpdateScene  12.85  x1
+          FixedUpdate.PhysicsFixedUpdate  0.26  x0.9
+            Physics.RunSimulationStage  0.21  x0.9
+              Physics.Simulate  0.21  x0.9
+                PxScene.simulate  0.20  x0.9
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  0.33  x0.9
+            FixedBehaviourUpdate  0.33  x0.9
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]  0.25  x0.9
+                Physics.RunSimulationStage  0.11  x0.2
+                  Physics.Simulate  0.11  x0.2
+          PostLateUpdate.PlayerUpdateCanvases  0.34  x1
+            UIEvents.WillRenderCanvases  0.33  x1
+              UGUI.Rendering.UpdateBatches  0.33  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.29  x1
+                  Render  0.28  x1
+          PostLateUpdate.UpdateAllRenderers  0.15  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.15  x1
+            Director.ProcessFrame  0.15  x1
+              Animators.Update  0.15  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  1.96  x1
+            LateBehaviourUpdate  1.96  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.17  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  0.60  x1
+                GE.Chunks.Flush  0.30  x1
+                  Physics.BakePhysXCollisionMeshData  0.12  x0
+                GE.Chunks.Recheck  0.26  x1
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.13  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.16  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.32  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.23  x1
+            GarbageCollector.CollectIncremental  0.21  x1
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  3.18  x1
+            Inl_UniversalRenderTotal  3.15  x1
+              Inl_RenderCameraStack  3.09  x1
+                Inl_ScriptableRenderContext.Submit  0.68  x1
+                  Shadows.PrepareDrawShadows  0.12  x4
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.50  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  2.27  x1
+                  CullScriptable  1.25  x1
+                  Inl_ExecuteRenderGraph  0.39  x1
+                  Inl_RecordRenderGraph  0.39  x1
+          Update.ScriptRunBehaviourUpdate  5.19  x1
+            BehaviourUpdate  5.19  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  0.89  x1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  0.79  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.41  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.60  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]  0.34  x3
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.18  x1
+              GE.Survival.WatchGaze.dll!GE.Survival.WatchGaze::GazeRig.Update() [Invoke]  0.15  x1
+      Profiler.FlushCounters  0.68  x1
+        Profiler.FlushMemoryCounters  0.62  x1
+  OWN TIME by name, the 45 most:
+    2.46 ms  x4  0.0 KB  EditorLoop
+    1.60 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    0.88 ms  x1  0.0 KB  CreateCommittedResourceWithTag
+    0.76 ms  x1  176.2 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.74 ms  x1  46.2 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    0.62 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    0.40 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.35 ms  x28.1  0.0 KB  WaitForJobGroupID
+    0.30 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.28 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.27 ms  x1  0.0 KB  Inl_On Record Render Graph
+    0.26 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.26 ms  x3  36.0 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]
+    0.21 ms  x0.1  0.0 KB  GC.Collect
+    0.18 ms  x1  0.5 KB  GE.Chunks.Flush
+    0.17 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.16 ms  x2887.1  356.3 KB  GC.Alloc
+    0.15 ms  x1  0.2 KB  GE.Survival.WatchGaze.dll!GE.Survival.WatchGaze::GazeRig.Update() [Invoke]
+    0.14 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.14 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.13 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.13 ms  x1.1  0.0 KB  PxScene.simulate
+    0.12 ms  x0  0.0 KB  Physics.BakePhysXCollisionMeshData
+    0.12 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.11 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.11 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.10 ms  x1  342.5 KB  UpdateScene
+    0.10 ms  x0.9  5.8 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]
+    0.10 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.09 ms  x1  0.0 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.09 ms  x1  0.1 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.08 ms  x25  0.0 KB  Material.SetPassFast
+    0.08 ms  x1  0.0 KB  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera
+    0.08 ms  x1  0.0 KB  ExecuteRenderQueueJob
+    0.08 ms  x0.8  0.0 KB  Idle
+    0.07 ms  x1  13.8 KB  GUI.Repaint
+    0.07 ms  x1  3.7 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.LateUpdate() [Invoke]
+    0.07 ms  x3  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.07 ms  x10  0.0 KB  Shadows.ExecuteDrawShadows
+    0.07 ms  x1  0.0 KB  Profiler.CollectUIStats
+    0.07 ms  x1  312.7 KB  BehaviourUpdate
+    0.06 ms  x38.2  0.0 KB  TransformChangeSystem
+    0.06 ms  x33  0.0 KB  EditorResources.Load
+    0.06 ms  x16.1  0.0 KB  Physics.RaycastNonAlloc
+    0.06 ms  x1  0.0 KB  Inl_RenderCameraStack
+  LONG FRAME 110.6 ms: CreateCommittedResourceWithTag 77.8 (x1); Inl_On Record Render Graph 9.7 (x1); EditorLoop 4.1 (x4); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.8 (x1); Profiler.FlushMemoryCounters 1.8 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Chunks.Recheck 1.1 (x1); SoundHandle.Instance.CreateChannel 0.9 (x1); G
+  LONG FRAME 57.4 ms: EditorLoop 26.3 (x4); Idle 8.0 (x2); Profiler.CollectUIStats 7.9 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); Profiler.FlushMemoryCounters 1.0 (x1); CreateCommittedResourceWithTag 0.9 (x1); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 0.7 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+  LONG FRAME 44.2 ms: SoundManager.LoadFMODSound 10.6 (x2); GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke] 10.3 (x3); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 3.0 (x1); EditorLoop 2.7 (x4); GE.Survival.WatchGaze.dll!GE.Survival.WatchGaze::GazeRig.Update() [Invoke] 1.8 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invok
+  LONG FRAME 36.6 ms: Physics.CalculateChangedColliderTransforms 8.8 (x4); GE.Chunks.Flush 4.5 (x1); EditorLoop 2.8 (x4); Physics.BakePhysXCollisionMeshData 2.7 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.6 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 0.9 (
+a footprint every 0.70 m walked, at most 2 ground pieces redrawn a frame (in memory only)
+the raid starts, 12:16
+PROFILE wave 5: 246 frames, alive 28, average 23.9 ms, worst 84.7 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 6.4, waiting 17.5; job workers, all together busy 2.1, waiting 90.8
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.73  x4
+      PlayerLoop  20.21  x3
+        RenderPlayModeViewCameras  1.01  x1
+          GUI.Repaint  0.85  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.17  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.29  x32
+              EditorResources.Load  0.18  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.13  x64
+        UpdateScene  19.21  x1
+          FixedUpdate.PhysicsFixedUpdate  0.33  x1.2
+            Physics.RunSimulationStage  0.29  x1.2
+              Physics.Simulate  0.29  x1.2
+                PxScene.simulate  0.27  x1.2
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  1.29  x1.2
+            FixedBehaviourUpdate  1.29  x1.2
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]  1.22  x1.2
+                Physics.PrepareSimulationStage  0.17  x1.2
+                  Physics.SyncTransforms  0.17  x1.2
+                Physics.RunSimulationStage  0.62  x1.2
+                  Physics.Simulate  0.62  x1.2
+          Gfx.EndAsyncJobFrame  0.29  x1
+            WaitForRenderJobs  0.29  x1
+              WaitForJobGroupID  0.28  x1
+                Idle  0.20  x1
+          PostLateUpdate.PlayerUpdateCanvases  0.36  x1
+            UIEvents.WillRenderCanvases  0.35  x1
+              UGUI.Rendering.UpdateBatches  0.35  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.29  x1
+                  Render  0.29  x1
+          PostLateUpdate.UpdateAllRenderers  0.15  x1
+          PostLateUpdate.UpdateAudio  0.12  x1
+            AudioManager.Update  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationBegin  0.10  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.16  x1
+            Director.ProcessFrame  0.16  x1
+              Animators.Update  0.15  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  6.01  x1
+            LateBehaviourUpdate  6.01  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.19  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  3.60  x1
+                GE.Chunks.Bake  0.49  x1
+                  Physics.BakePhysXCollisionMeshData  0.34  x0.1
+                GE.Chunks.Flush  2.78  x1
+                  Physics.BakePhysXCollisionMeshData  0.78  x0.3
+                GE.Chunks.Recheck  0.29  x1
+              GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]  0.95  x1
+                GE.Prints.Late  0.95  x1
+                  GE.Prints.Heights  0.13  x3
+                  GE.Prints.Join  0.15  x1
+                  GE.Prints.Upload  0.14  x3
+                  GE.Prints.Verts  0.52  x3
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.10  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.15  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.33  x1
+              GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]  0.17  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.21  x1
+            GarbageCollector.CollectIncremental  0.20  x1
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  4.06  x1
+            Inl_UniversalRenderTotal  4.02  x1
+              Inl_RenderCameraStack  3.96  x1
+                Inl_RenderPipeline.BeginCameraRendering  1.15  x1
+                  CullScriptable  0.91  x1
+                  Watch beam shadow picture  0.11  x1
+                Inl_ScriptableRenderContext.Submit  0.92  x1
+                  Shadows.PrepareDrawShadows  0.16  x4
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.69  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  1.73  x1
+                  CullScriptable  0.77  x1
+                  Inl_ExecuteRenderGraph  0.37  x1
+                  Inl_RecordRenderGraph  0.35  x1
+          Update.ScriptRunBehaviourUpdate  5.27  x1
+            BehaviourUpdate  5.27  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  0.85  x1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  0.78  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.42  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.78  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]  0.44  x1
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.17  x1
+      Profiler.FlushCounters  0.91  x1
+        Profiler.FlushMemoryCounters  0.83  x1
+  OWN TIME by name, the 45 most:
+    2.73 ms  x4  0.0 KB  EditorLoop
+    2.00 ms  x1  2.5 KB  GE.Chunks.Flush
+    1.78 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    1.12 ms  x0.4  0.0 KB  Physics.BakePhysXCollisionMeshData
+    1.00 ms  x2  0.0 KB  CreateCommittedResourceWithTag
+    0.83 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    0.76 ms  x1  47.7 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    0.73 ms  x1  176.3 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.52 ms  x3  0.0 KB  GE.Prints.Verts
+    0.50 ms  x34.8  0.0 KB  WaitForJobGroupID
+    0.42 ms  x1  8.2 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.42 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.37 ms  x1.2  22.3 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]
+    0.33 ms  x2.4  0.0 KB  PxScene.simulate
+    0.31 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.29 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.28 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.24 ms  x1  0.0 KB  Inl_On Record Render Graph
+    0.23 ms  x1.9  0.0 KB  Idle
+    0.22 ms  x10  0.0 KB  Shadows.ScheduleRenderJobs
+    0.21 ms  x0.1  0.0 KB  GC.Collect
+    0.19 ms  x2.4  0.0 KB  ExecuteRenderQueueJob
+    0.16 ms  x1  0.1 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.16 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.16 ms  x2896.4  355.4 KB  GC.Alloc
+    0.15 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.15 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.14 ms  x1  0.5 KB  GE.Chunks.Bake
+    0.13 ms  x1  0.0 KB  Inl_RenderPipeline.BeginCameraRendering
+    0.13 ms  x1  0.1 KB  GE.Prints.Join
+    0.13 ms  x3  0.0 KB  GE.Prints.Heights
+    0.11 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.11 ms  x2.4  0.0 KB  PxsContext.contactManagerDiscreteUpdate
+    0.11 ms  x1  341.7 KB  UpdateScene
+    0.11 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.10 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.10 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.10 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.09 ms  x3  0.3 KB  GE.Prints.Upload
+    0.09 ms  x25.6  0.0 KB  Material.SetPassFast
+    0.09 ms  x4  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.09 ms  x53.2  0.0 KB  TransformChangeSystem
+    0.09 ms  x12  0.0 KB  RenderLoop.ScheduleDraw
+    0.08 ms  x10  0.0 KB  Shadows.ExecuteDrawShadows
+    0.08 ms  x1  0.0 KB  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera
+  LONG FRAME 84.7 ms: Shadows.ScheduleRenderJobs 42.5 (x10); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 6.0 (x1); Physics.BakePhysXCollisionMeshData 4.3 (x1); EditorLoop 4.1 (x4); CreateCommittedResourceWithTag 2.0 (x2); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.9 (x1); GE.Chunks.Bake 1.6 (x1); GE.Chunks.Recheck 1.4 (x1); Profiler.FlushM
+  LONG FRAME 54.5 ms: GE.Chunks.Flush 6.6 (x1); Physics.BakePhysXCollisionMeshData 6.3 (x2); EditorLoop 4.7 (x4); GE.Prints.Verts 2.1 (x8); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.7 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke] 1.7 (x5); PxScene.simulate 1.6 (x10); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Up
+  LONG FRAME 46.4 ms: GE.Chunks.Flush 7.5 (x1); Physics.BakePhysXCollisionMeshData 4.6 (x2); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke] 3.7 (x2); EditorLoop 3.6 (x4); GarbageCollector.CollectIncremental 3.0 (x1); GC.Collect 3.0 (x1); GE.Prints.Verts 2.2 (x9); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); CreateCommittedResourceW
+  LONG FRAME 44.3 ms: GE.Chunks.Flush 8.1 (x1); EditorLoop 5.9 (x4); Physics.BakePhysXCollisionMeshData 2.6 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 2.0 (x1); GE.Survival.Camp.dll!GE.Survival.Camp::PitScorch.Update() [Invoke] 1.8 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); Profiler.FlushMemoryCounters 1.6 (x1); GE.Chu
+PROFILE wave 6, near the limit: 246 frames, alive 40, average 26.0 ms, worst 48.8 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 6.6, waiting 19.5; job workers, all together busy 2.1, waiting 99.3
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.90  x4
+      PlayerLoop  22.03  x3
+        RenderPlayModeViewCameras  1.01  x1
+          GUI.Repaint  0.86  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.17  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.30  x32
+              EditorResources.Load  0.19  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.13  x64
+        UpdateScene  21.01  x1
+          FixedUpdate.PhysicsFixedUpdate  0.51  x1.3
+            Physics.RunSimulationStage  0.38  x1.3
+              Physics.Simulate  0.38  x1.3
+                PxScene.simulate  0.36  x1.3
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  0.63  x1.3
+            FixedBehaviourUpdate  0.63  x1.3
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]  0.55  x1.3
+                Physics.RunSimulationStage  0.24  x0.6
+                  Physics.Simulate  0.24  x0.6
+          Gfx.EndAsyncJobFrame  0.26  x1
+            WaitForRenderJobs  0.26  x1
+              WaitForJobGroupID  0.25  x1
+                Idle  0.18  x1
+          PostLateUpdate.PlayerUpdateCanvases  0.35  x1
+            UIEvents.WillRenderCanvases  0.34  x1
+              UGUI.Rendering.UpdateBatches  0.34  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.29  x1
+                  Render  0.28  x1
+          PostLateUpdate.UpdateAllRenderers  0.16  x1
+          PostLateUpdate.UpdateAudio  0.12  x1
+            AudioManager.Update  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationBegin  0.10  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.15  x1
+            Director.ProcessFrame  0.15  x1
+              Animators.Update  0.15  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  8.09  x1
+            LateBehaviourUpdate  8.09  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.19  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  5.18  x1
+                GE.Chunks.Bake  0.52  x1
+                  Physics.BakePhysXCollisionMeshData  0.37  x0.2
+                GE.Chunks.Flush  4.36  x1
+                  Physics.BakePhysXCollisionMeshData  1.48  x0.6
+                GE.Chunks.Recheck  0.27  x1
+              GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]  1.43  x1
+                GE.Prints.Late  1.43  x1
+                  GE.Prints.Heights  0.20  x4.8
+                  GE.Prints.Join  0.21  x1
+                  GE.Prints.Upload  0.21  x4.8
+                  GE.Prints.Verts  0.78  x4.8
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.11  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.14  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.33  x1
+              GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]  0.17  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.26  x1
+            GarbageCollector.CollectIncremental  0.25  x1
+              GC.Collect  0.13  x0
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  3.86  x1
+            Inl_UniversalRenderTotal  3.83  x1
+              Inl_RenderCameraStack  3.77  x1
+                Inl_RenderPipeline.BeginCameraRendering  1.14  x1
+                  CullScriptable  0.91  x1
+                  Watch beam shadow picture  0.11  x1
+                Inl_ScriptableRenderContext.Submit  0.77  x1
+                  Shadows.PrepareDrawShadows  0.20  x4
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.50  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  1.70  x1
+                  CullScriptable  0.75  x1
+                  Inl_ExecuteRenderGraph  0.36  x1
+                  Inl_RecordRenderGraph  0.36  x1
+          Update.ScriptRunBehaviourUpdate  5.65  x1
+            BehaviourUpdate  5.64  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  0.85  x1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  0.84  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.42  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.77  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]  0.54  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]  0.27  x3
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.15  x1
+      Profiler.FlushCounters  1.02  x1
+        Profiler.FlushMemoryCounters  0.95  x1
+  OWN TIME by name, the 45 most:
+    2.90 ms  x4  0.0 KB  EditorLoop
+    2.87 ms  x1  5.4 KB  GE.Chunks.Flush
+    1.84 ms  x0.8  0.0 KB  Physics.BakePhysXCollisionMeshData
+    1.77 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    0.99 ms  x2  0.0 KB  CreateCommittedResourceWithTag
+    0.95 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    0.79 ms  x1  53.5 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    0.78 ms  x4.8  0.0 KB  GE.Prints.Verts
+    0.72 ms  x1  176.4 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.54 ms  x1  11.7 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.50 ms  x34.1  0.0 KB  WaitForJobGroupID
+    0.41 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.31 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.28 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.27 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.27 ms  x1.9  0.0 KB  PxScene.simulate
+    0.26 ms  x0.1  0.0 KB  GC.Collect
+    0.24 ms  x1  0.0 KB  Inl_On Record Render Graph
+    0.23 ms  x3  37.6 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmSleeper.Update() [Invoke]
+    0.21 ms  x1.9  0.0 KB  Idle
+    0.21 ms  x2.4  0.0 KB  ExecuteRenderQueueJob
+    0.20 ms  x4.8  0.0 KB  GE.Prints.Heights
+    0.19 ms  x1  0.1 KB  GE.Prints.Join
+    0.19 ms  x1.3  11.2 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]
+    0.17 ms  x1  0.1 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.17 ms  x3200.2  393.0 KB  GC.Alloc
+    0.16 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.16 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.15 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.15 ms  x1  0.2 KB  GE.Chunks.Bake
+    0.13 ms  x4.8  0.5 KB  GE.Prints.Upload
+    0.12 ms  x1  0.0 KB  Inl_RenderPipeline.BeginCameraRendering
+    0.12 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.11 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.11 ms  x1  379.1 KB  UpdateScene
+    0.11 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.10 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.09 ms  x4  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.09 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.09 ms  x25.5  0.0 KB  Material.SetPassFast
+    0.09 ms  x12  0.0 KB  RenderLoop.ScheduleDraw
+    0.08 ms  x47.7  0.0 KB  TransformChangeSystem
+    0.08 ms  x10  0.0 KB  Shadows.ExecuteDrawShadows
+    0.08 ms  x1  0.0 KB  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera
+    0.08 ms  x1  13.8 KB  GUI.Repaint
+  LONG FRAME 48.8 ms: GE.Chunks.Flush 8.8 (x1); Physics.BakePhysXCollisionMeshData 5.3 (x2); EditorLoop 4.1 (x4); GC.Collect 3.1 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 2.1 (x1); GE.Prints.Verts 2.1 (x10); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); CreateCommittedResourceWithTag 1.4 (x2); Profiler.FlushMemoryCounters 1.1 
+  LONG FRAME 42.9 ms: Physics.BakePhysXCollisionMeshData 6.9 (x3); GE.Chunks.Flush 5.2 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 3.9 (x1); EditorLoop 3.8 (x4); GE.Prints.Verts 2.2 (x13); Profiler.FlushMemoryCounters 1.1 (x1); GE.Chunks.Recheck 1.1 (x1); GE.Survival.Camp.dll!GE.Survival.Camp::PitScorch.Update() [Invoke] 1.0 (x1); CreateCommittedResourceWithTag 1.0 (x2);
+  LONG FRAME 42.0 ms: GE.Chunks.Flush 6.7 (x1); EditorLoop 5.7 (x4); Physics.BakePhysXCollisionMeshData 4.9 (x2); GE.Prints.Verts 1.6 (x16); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke] 1.2 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.1 (x1); Profiler.FlushMemoryC
+  LONG FRAME 41.3 ms: GE.Chunks.Flush 4.9 (x1); Physics.BakePhysXCollisionMeshData 4.7 (x2); GC.Collect 4.1 (x1); EditorLoop 3.6 (x4); GarbageCollector.CollectIncremental 2.6 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Prints.Verts 1.3 (x12); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.1 (x1); Profiler.FlushMemoryCounters
+PROFILE after wave 9: 246 frames, alive 40, average 21.2 ms, worst 39.0 (the profiler's own cost is in these)
+  other threads, ms a frame: Render Thread busy 6.3, waiting 14.9; job workers, all together busy 2.5, waiting 95.8
+  TREE (whole time under each, ms a frame; calls a frame), 0.10 ms and more:
+      EditorLoop  2.32  x4
+      PlayerLoop  17.66  x3
+        RenderPlayModeViewCameras  0.97  x1
+          GUI.Repaint  0.81  x1
+            GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]  0.17  x2
+            UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]  0.28  x32
+              EditorResources.Load  0.17  x32
+                AssetDatabase.GetAssetPathToGUIDV2  0.12  x64
+        UpdateScene  16.69  x1
+          FixedUpdate.PhysicsFixedUpdate  0.32  x1.1
+            Physics.RunSimulationStage  0.28  x1.1
+              Physics.Simulate  0.28  x1.1
+                PxScene.simulate  0.26  x1.1
+          FixedUpdate.ScriptRunBehaviourFixedUpdate  0.87  x1.1
+            FixedBehaviourUpdate  0.87  x1.1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]  0.80  x1.1
+                Physics.PrepareSimulationStage  0.18  x1.1
+                  Physics.SyncTransforms  0.18  x1.1
+                Physics.RunSimulationStage  0.37  x1.1
+                  Physics.Simulate  0.37  x1.1
+          Gfx.EndAsyncJobFrame  0.26  x1
+            WaitForRenderJobs  0.26  x1
+              WaitForJobGroupID  0.25  x1
+                Idle  0.17  x1.1
+          PostLateUpdate.PlayerUpdateCanvases  0.35  x1
+            UIEvents.WillRenderCanvases  0.34  x1
+              UGUI.Rendering.UpdateBatches  0.34  x1
+                UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]  0.29  x1
+                  Render  0.29  x1
+          PostLateUpdate.UpdateAllRenderers  0.16  x1
+          PostLateUpdate.UpdateAudio  0.11  x1
+            AudioManager.Update  0.11  x1
+          PreLateUpdate.DirectorUpdateAnimationBegin  0.10  x1
+          PreLateUpdate.DirectorUpdateAnimationEnd  0.15  x1
+            Director.ProcessFrame  0.15  x1
+              Animators.Update  0.15  x1
+          PreLateUpdate.ParticleSystemBeginUpdateAll  0.10  x1
+            ParticleSystem.Update  0.10  x1
+          PreLateUpdate.ScriptRunBehaviourLateUpdate  3.38  x1
+            LateBehaviourUpdate  3.37  x1
+              GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]  0.19  x1
+              GE.Survival.Core.dll!GE.Survival.Core::GroundChunks.LateUpdate() [Invoke]  1.56  x1
+                GE.Chunks.Flush  1.27  x1
+                  Physics.BakePhysXCollisionMeshData  0.59  x0.2
+                GE.Chunks.Recheck  0.26  x1
+              GE.Survival.Core.dll!GE.Survival.Core::SnowPrints.LateUpdate() [Invoke]  0.40  x1
+                GE.Prints.Late  0.40  x1
+                  GE.Prints.Join  0.12  x1
+                  GE.Prints.Verts  0.22  x0.8
+              GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]  0.10  x1
+              GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]  0.16  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]  0.31  x1
+              GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]  0.15  x1
+          TimeUpdate.WaitForLastPresentationAndUpdateTime  0.23  x1
+            GarbageCollector.CollectIncremental  0.22  x1
+              GC.Collect  0.12  x0
+          UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]  3.96  x1
+            Inl_UniversalRenderTotal  3.93  x1
+              Inl_RenderCameraStack  3.87  x1
+                Inl_RenderPipeline.BeginCameraRendering  1.15  x1
+                  CullScriptable  0.93  x1
+                  Watch beam shadow picture  0.11  x1
+                Inl_ScriptableRenderContext.Submit  0.85  x1
+                  Shadows.PrepareDrawShadows  0.19  x5.8
+                  UniversalRenderPipeline.RenderSingleCameraInternal: Camera  0.59  x1
+                Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Camera  1.71  x1
+                  CullScriptable  0.76  x1
+                  Inl_ExecuteRenderGraph  0.34  x1
+                  Inl_RecordRenderGraph  0.36  x1
+          Update.ScriptRunBehaviourUpdate  5.91  x1
+            BehaviourUpdate  5.91  x1
+              GE.Survival.Camp.dll!GE.Survival.Camp::PitScorch.Update() [Invoke]  0.13  x1
+              GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]  0.83  x1
+              GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]  1.22  x1
+                LogStringToConsole  0.24  x1
+                  UnityEngine.CoreModule.dll!UnityEngine::StackTraceUtility.ExtractStackTrace() [Invoke]  0.10  x1
+              GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]  0.41  x1
+              GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]  1.77  x1
+              GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]  0.57  x1
+              GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]  0.15  x1
+      Profiler.FlushCounters  1.12  x1
+        Profiler.FlushMemoryCounters  1.06  x1
+  OWN TIME by name, the 45 most:
+    2.32 ms  x4  0.0 KB  EditorLoop
+    1.77 ms  x1  0.1 KB  GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke]
+    1.06 ms  x1  0.0 KB  Profiler.FlushMemoryCounters
+    0.99 ms  x2  0.0 KB  CreateCommittedResourceWithTag
+    0.95 ms  x1  59.3 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke]
+    0.71 ms  x1  177.9 KB  GE.Survival.Core.dll!GE.Survival.Core::Walker.Update() [Invoke]
+    0.67 ms  x1  1.7 KB  GE.Chunks.Flush
+    0.59 ms  x0.2  0.0 KB  Physics.BakePhysXCollisionMeshData
+    0.57 ms  x1  11.6 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmRig.Update() [Invoke]
+    0.52 ms  x33.4  0.0 KB  WaitForJobGroupID
+    0.41 ms  x1  4.8 KB  GE.Survival.Loop.dll!GE.Survival.Loop::LoopRig.Update() [Invoke]
+    0.29 ms  x1  0.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.LateUpdate() [Invoke]
+    0.29 ms  x2.1  0.0 KB  PxScene.simulate
+    0.28 ms  x1  0.0 KB  CanvasUpdate.PreRender
+    0.26 ms  x1  0.0 KB  GE.Chunks.Recheck
+    0.23 ms  x1  0.2 KB  Inl_On Record Render Graph
+    0.23 ms  x1.1  8.8 KB  GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.FixedUpdate() [Invoke]
+    0.22 ms  x0.8  0.0 KB  GE.Prints.Verts
+    0.21 ms  x2.2  0.0 KB  Idle
+    0.20 ms  x2.2  0.0 KB  ExecuteRenderQueueJob
+    0.19 ms  x0.1  0.0 KB  GC.Collect
+    0.16 ms  x3061.9  376.6 KB  GC.Alloc
+    0.15 ms  x1  0.1 KB  GE.Survival.WatchBeam.dll!GE.Survival.WatchBeam::WatchBeamRig.LateUpdate() [Invoke]
+    0.15 ms  x1  20.1 KB  GE.Survival.Terrain.dll!GE.Survival.Terrain::TerrainOne.Update() [Invoke]
+    0.15 ms  x1  5.0 KB  GE.Survival.AnimMix.dll!GE.Survival.AnimMix::MixBody.LateUpdate() [Invoke]
+    0.14 ms  x66  0.0 KB  AssetDatabase.GetAssetPathToGUIDV2
+    0.13 ms  x1  1.6 KB  LogStringToConsole
+    0.11 ms  x1  0.0 KB  Inl_RenderPipeline.BeginCameraRendering
+    0.11 ms  x15.4  0.0 KB  Shadows.ExecuteDrawShadows
+    0.11 ms  x1  14.2 KB  GE.Survival.Dig2.dll!GE.Survival.Dig2::Dig2Rig.LateUpdate() [Invoke]
+    0.11 ms  x2  3.0 KB  GE.Survival.Loop.dll!GE.Survival.Loop.GunPlay::LoopGun.OnGUI() [Invoke]
+    0.11 ms  x1  363.0 KB  UpdateScene
+    0.11 ms  x1  39.2 KB  GE.Survival.Camp.dll!GE.Survival.Camp::PitScorch.Update() [Invoke]
+    0.11 ms  x1  1.1 KB  UnityEngine.CoreModule.dll!UnityEngine::StackTraceUtility.ExtractStackTrace() [Invoke]
+    0.11 ms  x1  0.0 KB  GE.Prints.Join
+    0.10 ms  x1  0.0 KB  GE.Survival.CrashWatch.dll!GE.Survival.CrashWatch::CrashWatchRig.LateUpdate() [Invoke]
+    0.10 ms  x1  0.0 KB  GarbageCollector.CollectIncremental
+    0.10 ms  x32  5.8 KB  UnityEngine.IMGUIModule.dll!UnityEngine::GUIUtility.BeginGUI() [Invoke]
+    0.09 ms  x12  0.0 KB  RenderLoop.ScheduleDraw
+    0.09 ms  x1  0.0 KB  ParticleSystem.Update
+    0.08 ms  x4.9  0.0 KB  QueuePrepareIntegrateMainThreadObjects
+    0.08 ms  x28.3  0.0 KB  Material.SetPassFast
+    0.08 ms  x1  0.7 KB  GE.Survival.Swarm.dll!GE.Survival.Swarm::SwarmLife.Update() [Invoke]
+    0.08 ms  x47.8  0.0 KB  TransformChangeSystem
+    0.08 ms  x15.4  0.0 KB  Shadows.ScheduleRenderJobs
+  LONG FRAME 39.0 ms: GE.Chunks.Flush 6.3 (x1); Physics.BakePhysXCollisionMeshData 5.6 (x2); CreateCommittedResourceWithTag 4.3 (x2); EditorLoop 3.0 (x4); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.5 (x1); Profiler.FlushMemoryCounters 1.2 (x1); GE.Prints.Verts 1.2 (x4); GE.Survival.Swar
+  LONG FRAME 35.3 ms: GE.Chunks.Flush 5.9 (x1); Physics.BakePhysXCollisionMeshData 5.3 (x2); EditorLoop 2.7 (x4); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.9 (x1); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); Profiler.FlushMemoryCounters 1.1 (x1); GE.Prints.Verts 1.1 (x4); CreateCommittedResourceWithTag 1.0 (x2); GE.Survival.Core
+  LONG FRAME 34.4 ms: GE.Chunks.Flush 7.7 (x1); Physics.BakePhysXCollisionMeshData 6.3 (x2); EditorLoop 2.0 (x4); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.6 (x1); GE.Prints.Verts 1.4 (x4); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.2 (x1); CreateCommittedResourceWithTag 1.2 (x2); Profiler.FlushMemoryCounters 1.1 (x1); GE.Survival.Core
+  LONG FRAME 34.1 ms: GE.Chunks.Flush 5.6 (x1); Physics.BakePhysXCollisionMeshData 4.9 (x2); EditorLoop 3.1 (x4); GE.Survival.Snow.dll!GE.Survival.Snow::SnowRig.Update() [Invoke] 1.5 (x1); GE.Prints.Verts 1.3 (x4); CreateCommittedResourceWithTag 1.2 (x2); GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update() [Invoke] 1.1 (x1); Profiler.FlushMemoryCounters 1.1 (x1); WaitForJobGroupI
+waves made 2 3 5 8 10 12 0 0 0; alive 40; 13:27; breakers 1
+at the end: alive 40, he took 0 deaths
+exit 0
