@@ -200,3 +200,11 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - For sight between two points use sees() in free3.py. seen() looks at the whole land and is slow.
 - Next: ask the Lead.
 - LD-SLEEPER-1 version 3.1 answers the Checker's four notes: the three proof places are the first three of the rule's own list, 150 m from the crash too, one easy place on every seed, and each place has a facing (down the slope).
+
+## 2026-12-24 LD-CLIFF-PATCH-1 and LD-RAID-GROUND-1
+- LD-CLIFF-PATCH-1 landed (91acbcf61). The game's land code runs outside Unity: tools/level/ld_gen8/patch.
+- FAULT: the crash world runs the old land (start (8, -130) on the world's middle, no roundR). The 8 km land is only in my tools. Everything placed for it (sleepers, finds, patch, small wreck) does not fit the game yet.
+- raid_game.cs.txt gives the game's own land; it matches Coder 3's logs. Use it for anything the director plays now. The Watcher's eye is 925 m over its seat and 65 m forward.
+- v3.1 sleeper places were checked on 9.8 m cells and miss creeks and banks. Check places on 1 m ground.
+- Pick: seed 1, place 1 (20, 360 from the crash). Reserve seed 2, place 1 (-290, 220).
+- Next: LD-TRIP-UP-1, after the director's answers on the mast and the low finds.

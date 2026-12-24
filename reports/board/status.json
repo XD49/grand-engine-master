@@ -33,8 +33,8 @@
     },
     {
       "dept": "level",
-      "doing": "Done and with the Checker: LD-SLEEPER-1 version 3 (one rule gives all sleeper places, about 36 within 1 km of the crash) and LD-CLIFF-FREE-1 (free cliffs, finds on the rock, cold as the only gate). Waiting for the Lead's next job.",
-      "waiting": "Director: closed cliff line or open foot; a slow blinking lamp on a mast for the first way up; the first trip by the marked way straight to the wreck",
+      "doing": "Done and with the Checker: LD-RAID-GROUND-1 (ground for the first fight; pick: seed 1, place 1 on the land the game has today) and LD-CLIFF-PATCH-1. Fault found: the 8 km land is not in the game. Next: LD-TRIP-UP-1, after two answers from the director.",
+      "waiting": "Director: mast beside the pilot? first finds on open low ground? Lead: which land is the first play on?",
       "blocked": ""
     },
     {
