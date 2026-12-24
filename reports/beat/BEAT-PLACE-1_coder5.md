@@ -72,4 +72,4 @@ The Level Designer moved four things on seed 2 out of the raid ground of sleeper
 
 ## 12-24, night: the gate on the moved places (run b5, file from main 091ce7a7f)
 
-Gate passed on seeds 1 to 3, 0 errors. Seed 2: 137 of 137 stand, none hangs, all solid, none in water, in the hull or within 80 m of the crash; 11 lowered more than 0.3 m for a slope (before 9). Seed 1 numbers as before (walk 29 29%, inside the screen 2%, by sum mean 57%). **Still not checked by the gate: the raid ground.** That the four moved things are clear of sleeper 3 rests on the Level Designer's and the Checker's counts. The gate lines file now holds this run. The changed gate line compiled.
+Gate passed on seeds 1 to 3, 0 errors. Seed 2: 137 of 137 stand, none hangs, all solid, none in water, in the hull or within 80 m of the crash; 11 lowered more than 0.3 m for a slope (before 9). Seed 1 numbers as before (walk 29%, inside the screen 2%, by sum mean 57%). **Still not checked by the gate: the raid ground.** That the four moved things are clear of sleeper 3 rests on the Level Designer's and the Checker's counts. The gate lines file now holds this run. The changed gate line compiled.
