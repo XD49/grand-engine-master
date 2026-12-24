@@ -1,3 +1,21 @@
+# Check: SND-PULSE-2, the corrected Coder part
+
+**PASS WITH NOTES.** All eight notes are answered on the page. Three small lines are still missing for the Coder.
+
+Checked at `e7710b67d` (main): the page only; the two sound files did not change. Code read on `survival/sleeper-1`. I ran no Unity. Newest park note: add 201.
+
+1. **The pulse's own two players must still follow the game's master volume.** `Sfx` plays everything at 0.6 of its volume (`Sfx.cs:12` and `:44`), the boom too. A player outside `Sfx` at 1.0 would be 4.4 dB louder than planned. Then the pulse is louder than the boom, not 3 dB weaker.
+2. **The siren keeps 0.34 at every distance, but the pulse now falls to 0.45.** So far from the core the siren is up to 7 dB stronger against the pulse than in the clip he approved. The page does not say so.
+3. **A fire that is lit again also starts with a beat nobody knows early** (`SwarmSleeper.cs`, `nextPulse = now`). If it is then the turn of `pulse_1_big`, the blow is 0.25 s late. The page covers only the first beat of all.
+
+**Closed:** own name, both beat lines, turns, pitch, the whine, the small-speaker loss, the late first beat, who read the licence. The curve with distance is written down and marked as Sound's proposal that he has not heard.
+
+**Holds up:** a file comes back after 7 s at the fastest, and both are at about -45 dB there. The sums stay under 0.92 with either file first.
+
+**Not proved:** the licence text (only Sound has read it) and how it sounds in the game.
+
+## Older check
+
 # Check: SND-PULSE-2, the core pulse the director chose
 
 **PASS WITH NOTES.** The two sound files are clean and all measured numbers hold. The wiring lines are not complete: followed as they stand, the game will not play the pulse as he approved it.
