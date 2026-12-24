@@ -67,7 +67,7 @@ namespace GE.Survival.Loop.Grid
         public enum Piece { None, Wall, Box, Slab, BigSlab, Floor, Stair }
         public Piece Holding { get; private set; }
         public sealed class Cell { public Vector2Int K; public Vector3 At; public bool Valid; public float Spread; public AmmoBox Box; }
-        public sealed class Slab { public Vector3 At; public float Yaw, R; public Transform Root; public readonly Dictionary<Vector2Int, Cell> Cells = new Dictionary<Vector2Int, Cell>(); public readonly List<GridWall> Walls = new List<GridWall>(); public readonly List<GridFloor> Floors = new List<GridFloor>(); public int ValidN; public MeshFilter View; public readonly List<Collider> Drifts = new List<Collider>(); /* WALLS-CW-1 */ public bool Free; /* WALLS-CW-2: begun by a wall, no slab */ }
+        public sealed class Slab { public int ClosedFrame = -1; public readonly HashSet<Vector2Int> ClosedWalls = new HashSet<Vector2Int>(), ClosedIn = new HashSet<Vector2Int>(); /* CLOSED-BOX-1 */ public Vector3 At; public float Yaw, R; public Transform Root; public readonly Dictionary<Vector2Int, Cell> Cells = new Dictionary<Vector2Int, Cell>(); public readonly List<GridWall> Walls = new List<GridWall>(); public readonly List<GridFloor> Floors = new List<GridFloor>(); public int ValidN; public MeshFilter View; public readonly List<Collider> Drifts = new List<Collider>(); /* WALLS-CW-1 */ public bool Free; /* WALLS-CW-2: begun by a wall, no slab */ }
         public sealed class AmmoBox { public Slab S; public Cell C; public Transform Root; public int Mags, Shells, Rifle; /* GUN-4: rifle magazines */ public readonly List<GameObject> Shown = new List<GameObject>(); public bool In; public int MarkMags = -1, MarkShells = -1, MarkRifle = -1; public float FlyT = -9f, BeatT = -9f; public GridFloor On; /* FLOOR-1: set on a floor unit */ }
         public readonly List<Slab> Slabs = new List<Slab>();
         public readonly List<AmmoBox> Boxes = new List<AmmoBox>();
@@ -89,6 +89,7 @@ namespace GE.Survival.Loop.Grid
             if (!root) Make();
             if (gun) LoopGun.TriggerTaken = () => Holding != Piece.None;
             if (!stocked && (!gun || gun.Ready)) Stock();
+            ClosedHook(closedShelters);
             if (stonesDueT > 0f && Time.time >= stonesDueT) { stonesDueT = 0f; LayStones(); }
             if (LoopRig.MouseHint != hintMine) { hintPrev = LoopRig.MouseHint; hintMine = Hint; LoopRig.MouseHint = hintMine; }
             Keys();
@@ -111,6 +112,7 @@ namespace GE.Survival.Loop.Grid
         [Tooltip("Land: a stair's bottom stands at most this far over the lowest snow at its edges, m, so he can walk onto its first step (0.25 m; he steps 0.3). Its top may then end this much under the floor")] public float stairLegM = 0.04f;
         [Tooltip("Land: ... but on a steep slope its top ends at most this much under the wall or floor beside it, m (he steps up 0.3); its ramp goes on down to the snow")] public float stairDropM = 0.25f;
         public int FeetDeepened; // read-out (gates)
+        [Header("the closed box (CLOSED-BOX-1)"), Tooltip("On: inside a closed ring of walls he and his fire always get the shelter a wall gives on flat ground, on any slope. Off: only the wind rays count, as before")] public bool closedShelters;
         [Header("no slab (WALLS-CW-2)"), Tooltip("On: the first wall starts the grid, no stone slab. Off: the stone slab first, as in the old scenes")] public bool wallStarts;
         [Tooltip("No slab: a wall this near to a standing piece, m, joins that grid's rows; farther off it starts a new grid")] public float joinM = 8f;
         bool stocked; float stonesDueT; System.Func<string> hintPrev, hintMine;
@@ -522,6 +524,52 @@ namespace GE.Survival.Loop.Grid
                     }
                 }
             sn.ExtraWalls.RemoveAll(c => c == null); windMine.RemoveWhere(c => c == null);
+        }
+        // ---------------- the closed box (CLOSED-BOX-1) ----------------
+        // CLOSED: from a cell you cannot get out to the open past the standing ground walls, going side to side or corner to corner, so
+        // every wall of the ring touches the next one. One missing or broken wall, a corner too, opens it; a stair is no wall. Any size,
+        // one wall high is enough, no roof asked. INSIDE: on the ground in such a cell, up to the wall's face; on a wall or a floor: no.
+        const float ClosedGroundM = 0.5f; // he counts as on the ground up to this far over it
+        GE.Survival.Snow.SnowRig closedSnow; System.Func<Vector3, bool> closedFn; GridWoodSnow closedWood; System.Func<Vector2, float> closedWoodFn;
+        void ClosedHook(bool on)
+        {
+            var sn = on ? one.Snow : null; var ws = on ? rig.W.Snow as GridWoodSnow : null;
+            if (closedFn == null) { closedFn = InClosedBox; closedWoodFn = xz => { var p = new Vector3(xz.x, 0f, xz.y); if (!closedSnow || !ClosedCellAt(p, out var s) || !Here(p)) return 0f; p.y = Land(s, p.x, p.z); return closedSnow.FireShelterAt(p); }; }
+            if (closedSnow != sn) { if (closedSnow && closedSnow.ClosedIn == closedFn) closedSnow.ClosedIn = null; closedSnow = sn; if (sn) sn.ClosedIn = closedFn; }
+            if (closedWood != ws) { if (closedWood != null && closedWood.ClosedShelter == closedWoodFn) closedWood.ClosedShelter = null; closedWood = ws; if (ws != null) ws.ClosedShelter = closedWoodFn; }
+        }
+        public bool InClosedBox(Vector3 at) => ClosedCellAt(at, out var s) && Here(at) && at.y <= Land(s, at.x, at.z) + ClosedGroundM;
+        bool ClosedCellAt(Vector3 at, out Slab box)
+        {
+            foreach (var s in Slabs)
+            {
+                var c = ClosedCells(s); if (c.Count == 0) continue;
+                var l = ToLocal(s, at); var k = new Vector2Int(Mathf.RoundToInt(l.x), Mathf.RoundToInt(l.y)); box = s; if (c.Contains(k)) return true;
+                if (!s.ClosedWalls.Contains(k)) continue;
+                // in a wall's own cell: beside its planks it is the cell on that side he stands in
+                float half = GridWall.Arm * 0.5f / cellM; var o = l - k; int sx = o.x > half ? 1 : o.x < -half ? -1 : 0, sy = o.y > half ? 1 : o.y < -half ? -1 : 0;
+                if ((sx != 0 && c.Contains(k + new Vector2Int(sx, 0))) || (sy != 0 && c.Contains(k + new Vector2Int(0, sy))) || (sx != 0 && sy != 0 && c.Contains(k + new Vector2Int(sx, sy)))) return true;
+            }
+            box = null; return false;
+        }
+        // the cells of a grid the open cannot reach; worked out again only when a ground wall came, went or broke (looked at once a frame)
+        HashSet<Vector2Int> ClosedCells(Slab s)
+        {
+            if (s.ClosedFrame == Time.frameCount) return s.ClosedIn; s.ClosedFrame = Time.frameCount;
+            int n = 0, same = 0; foreach (var w in s.Walls) if (w && w.Blocking && w.Level == 0 && !w.Stair) { n++; if (s.ClosedWalls.Contains(w.K)) same++; }
+            if (n == same && n == s.ClosedWalls.Count) return s.ClosedIn;
+            s.ClosedWalls.Clear(); s.ClosedIn.Clear(); var lo = new Vector2Int(int.MaxValue, int.MaxValue); var hi = new Vector2Int(int.MinValue, int.MinValue);
+            foreach (var w in s.Walls) if (w && w.Blocking && w.Level == 0 && !w.Stair) { s.ClosedWalls.Add(w.K); lo = Vector2Int.Min(lo, w.K); hi = Vector2Int.Max(hi, w.K); }
+            if (n < 4) return s.ClosedIn; lo -= Vector2Int.one; hi += Vector2Int.one;
+            var open = new HashSet<Vector2Int> { lo }; var todo = new Stack<Vector2Int>(); todo.Push(lo);
+            while (todo.Count > 0)
+            {
+                var k = todo.Pop();
+                for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++)
+                    { var q = k + new Vector2Int(x, y); if (q.x < lo.x || q.y < lo.y || q.x > hi.x || q.y > hi.y || s.ClosedWalls.Contains(q) || !open.Add(q)) continue; todo.Push(q); }
+            }
+            for (int x = lo.x; x <= hi.x; x++) for (int y = lo.y; y <= hi.y; y++) { var q = new Vector2Int(x, y); if (!open.Contains(q) && !s.ClosedWalls.Contains(q)) s.ClosedIn.Add(q); }
+            return s.ClosedIn;
         }
         public AmmoBox SetBox(Slab s, Cell c, GridFloor on = null)
         {
@@ -970,7 +1018,7 @@ namespace GE.Survival.Loop.Grid
             g.transform.SetParent(parent, false); g.transform.localPosition = local; g.transform.localScale = scale; g.GetComponent<MeshRenderer>().sharedMaterial = m; return g;
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        void OnDisable() { BreakCells.UnregisterStack(this); LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
+        void OnDisable() { if (closedFn != null) ClosedHook(false); BreakCells.UnregisterStack(this); LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
 
         void OnGUI()
         {

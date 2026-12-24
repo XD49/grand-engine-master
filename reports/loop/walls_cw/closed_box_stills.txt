@@ -1,0 +1,35 @@
+Log: Logs/cb_stills.log
+LOOPC ok: 0: the crash world is up with the one player and the grid (1 s, seed 3)
+LOOPC ok: 0: the land rules are on and nothing is given (0 sticks, 0 stones)
+LOOPC ok: 1: at the crash 77 cells lie in a hull part or a rock, 77 refused (edge_rock: a rock, a tree or a wreck stands there)
+LOOPC ok: 1: of the 3730 other cells not too steep, 3476 take a wall
+LOOPC WALLS drifts: 219 cells read a solid drift as their ground, 208 of them take a wall
+LOOPC ok: 2: the slope: 20.0 degrees over 10 m, 58 m from the sleeper's place, 0.35 m of snow (seed 3)
+LOOPC WALLS the clock: 13.0
+LOOPC ok: 3: the real B key holds the wood wall at once, no slab (Wall: 'build: WOOD WALL (3 sticks, you have 30)   left mouse: set   right mouse: take back   B: next piece')
+LOOPC ok: 3: B did not also start the old post wall
+LOOPC still walls_cw/s3_20deg_first_ghost: WALLS-CW-2: his view: B, and the first wall's ghost, no slab
+LOOPC ok: 3: the first wall by the real aim and left mouse starts the grid: 1 grid, 3 sticks (3), no stone ('' 'a wood wall piece set: alone (27 sticks left)')
+LOOPC ok: 3: CLOSED-BOX-1: the switch is off by default
+LOOPC WALLS CLOSED-BOX-1: the closed-box rule is off (the default) in this run
+LOOPC WALLS grid: 0 of 49 cells flat by the old rule, 49 by the land rule; its rows run 7 deg off the slope
+LOOPC ok: 3: the build mode stays on after the first piece (Wall)
+LOOPC ok: 3: the second wall joins it by the real aim, B not pressed again: set, end, 3 sticks (3)
+LOOPC ok: 3: a wall 6 m along joins the same rows: cell (6, 0), 1 grid, 95 cells now
+LOOPC ok: 3: right mouse takes it back, 3 sticks (3)
+LOOPC ok: 3: a wall 24 m off starts its own grid: 2 grids ('' 'a wood wall piece set: alone (21 sticks left)')
+LOOPC ok: 3: its only wall taken back, that grid is gone and the next wall starts a new one (2 grids)
+LOOPC WALLS the box that gets the floor, the stair and the attack is begun DOWNHILL
+LOOPC ok: 3: the 5 x 5 box closes on the slope: 16 of 16 walls ()
+LOOPC WALLS trace, box 1 begun DOWNHILL, untouched snow (16 of 16 walls), wind 1, 0.60 m behind, the wall's top 0.40 m over his snow: body with the low ray at (m): 0.15:0.59 0.25:0.59 0.35:0.59 0.40:0.00 0.45:0.00 0.48:0.00 0.50:0.00 0.52:0.00 0.55:0.00 0.60:0.00; fire 0.59
+LOOPC WALLS trace, box 1 begun DOWNHILL, untouched snow (16 of 16 walls), wind 1, 0.80 m behind, the wall's top 0.32 m over his snow: body with the low ray at (m): 0.15:0.59 0.25:0.59 0.35:0.00 0.40:0.00 0.45:0.00 0.48:0.00 0.50:0.00 0.52:0.00 0.55:0.00 0.60:0.00; fire 0.59
+LOOPC WALLS trace, box 1 begun DOWNHILL, untouched snow (16 of 16 walls), wind 1, 1.00 m behind, the wall's top 0.23 m over his snow: body with the low ray at (m): 0.15:0.59 0.25:0.00 0.35:0.00 0.40:0.00 0.45:0.00 0.48:0.00 0.50:0.00 0.52:0.00 0.55:0.00 0.60:0.00; fire 0.00
+LOOPC WALLS trace, box 1 begun DOWNHILL, untouched snow (16 of 16 walls), wind 1, 1.25 m behind, the wall's top 0.13 m over his snow: body with the low ray at (m): 0.15:0.00 0.25:0.00 0.35:0.00 0.40:0.00 0.45:0.00 0.48:0.00 0.50:0.00 0.52:0.00 0.55:0.00 0.60:0.00; fire 0.00
+LOOPC WALLS trace, box 1 begun DOWNHILL, untouched snow (16 of 16 walls), wind 1, 1.50 m behind, the wall's top 0.02 m over his snow: body with the low ray at (m): 0.15:0.00 0.25:0.00 0.35:0.00 0.40:0.00 0.45:0.00 0.48:0.00 0.50:0.00 0.52:0.00 0.55:0.00 0.60:0.00; fire 0.00
+LOOPC WALLS trace, box 1 begun DOWNHILL, untouched snow (16 of 16 walls), wind 1, INSIDE on the snow, cell from the middle (no wall -> wall): (0, 0): body 0.00 -> 0.00 (ray at 0.35: 0.00), fire 0.00 -> 0.11; (-1, 0): body 0.00 -> 0.00 (ray at 0.35: 0.12), fire 0.00 -> 0.23; (1, 0): body 0.00 -> 0.00 (ray at 0.35: 0.12), fire 0.00 -> 0.12; (0, -1): body 0.00 -> 0.59 (ray at 0.35: 0.59), fire 0.00 -> 0.59; (0, 1): body 0.00 -> 0.00 (ray at 0.35: 0.00), fire 0.00 -> 0.00;
+LOOPC CLOSED stills: the night's own wind has risen to 5.5 m/s after 209 s
+LOOPC CLOSED still closed_off: the switch OFF, 16 of 16 walls, FORCED: 23:00, the wind up the slope, a lit fire of 8 sticks; Blizzard; the middle of the last 6 s: open wind 6.4 m/s, on him 6.4 m/s, shelter 0.00, the fire's shelter 0.11, the fire 38.0 kW, its heat on him 21.3 C, feels like -9.9 C
+LOOPC CLOSED still closed_on: the switch ON, 16 of 16 walls, FORCED: 23:00, the wind up the slope, a lit fire of 8 sticks; Blizzard; the middle of the last 6 s: open wind 6.4 m/s, on him 3.2 m/s, shelter 0.59, the fire's shelter 0.98, the fire 36.3 kW, its heat on him 27.6 C, feels like -0.2 C
+LOOPC CLOSED still gap_on: the switch ON, 15 of 16 walls, FORCED: 23:00, the wind up the slope, a lit fire of 8 sticks; Blizzard; the middle of the last 6 s: open wind 6.4 m/s, on him 6.4 m/s, shelter 0.00, the fire's shelter 0.34, the fire 42.0 kW, its heat on him 19.9 C, feels like -11.3 C
+LOOPC errors logged: 0
+LOOPC GATE PASSED

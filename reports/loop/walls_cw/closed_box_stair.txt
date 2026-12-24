@@ -1,0 +1,47 @@
+Log: Logs/cb_stair.log
+LOOPC STAIR settings: step 0.25 m, 3 sticks; the look: Art's Stair_v01 (Resources/Stair/Stair_v01); his walker steps up 0.30 m, slope limit 55 deg; climb (MoveAct) up to 1.10 m
+LOOPC STAIR the slab at (-48.00, 0.34, -34.00) (spread 0.00 m over 16 m): 197 cells, 197 flat
+LOOPC ok: s: R out of the build mode reloads: started True, the magazine 0 -> 45 in 1.8 s; in the build mode it did not (no reload)
+LOOPC ok: s: a stair by the real aim and left mouse beside the 1 m floor: set, it took 3 sticks
+LOOPC ok: s: it faced the floor beside it by itself: aim face 0 (0 = +x, the floor's side), set face 0
+LOOPC ok: s: the real R turns it a quarter (0 -> 2), 4 turns back to 0; R did not reload the gun in the build mode (no reload)
+LOOPC STAIR walk: at (-52.72, 0.35, -30.96) (4.72 m to go, -0.96 m to the goal's height), cam fwd (0.98, 0.12, 0.13), to the goal (0.98, 0.20, -0.01), act None
+LOOPC STAIR walk: at (-51.68, 0.34, -30.82) (3.69 m to go, -0.96 m to the goal's height), cam fwd (0.98, 0.12, 0.13), to the goal (0.97, 0.25, -0.05), act None
+LOOPC STAIR walk: at (-50.65, 0.59, -30.68) (2.67 m to go, -0.72 m to the goal's height), cam fwd (0.98, 0.12, 0.13), to the goal (0.96, 0.26, -0.12), act None
+LOOPC STAIR walk: at (-49.62, 1.35, -30.54) (1.68 m to go, +0.04 m to the goal's height), cam fwd (0.98, 0.12, 0.13), to the goal (0.96, -0.02, -0.27), act None
+LOOPC STAIR walk: at (-48.59, 1.33, -30.40) (0.84 m to go, +0.03 m to the goal's height), cam fwd (0.98, 0.12, 0.13), to the goal (0.70, -0.03, -0.71), act None
+LOOPC ok: 1: W only, up the stair onto the 1 m floor (0.97 m): he stands +0.00 m off its top, 0.68 m from the goal; climbs 0, no Space; the most he rose in a frame 0.099 m
+LOOPC ok: look: Art's Stair_v01 is the look (loaded from Resources/Stair/Stair_v01), 298 vertices, materials wall wood (grey box, the mock-up's wood), floor wood (grey box)
+LOOPC ok: look: its size at scale 1: 1.000 m high, 1.000 m deep along the walk
+LOOPC ok: look: its high side is toward the stair's face (where he walks up to): the top part sits +0.38 m that way from the middle
+LOOPC ok: look: the top tread 1.305, the floor top beside it 1.305: +0.000 m (no stretch, no lift: scale 1)
+LOOPC still stair/stair_1m_floor: STAIR-1: a stair beside a 1 m floor (Art's Stair_v01); his camera
+LOOPC ok: 2: the 2 m floor past the level-2 stair's top is held by it: dist 0 (and one more unit, dist 1); 1.97 m up
+LOOPC STAIR walk: at (-53.65, 0.34, -34.96) (5.65 m to go, -1.96 m to the goal's height), cam fwd (0.97, 0.23, 0.11), to the goal (0.94, 0.33, -0.01), act None
+LOOPC STAIR walk: at (-52.61, 0.34, -34.85) (4.61 m to go, -1.96 m to the goal's height), cam fwd (0.97, 0.23, 0.11), to the goal (0.92, 0.39, -0.03), act None
+LOOPC STAIR walk: at (-51.57, 0.67, -34.73) (3.58 m to go, -1.64 m to the goal's height), cam fwd (0.97, 0.23, 0.11), to the goal (0.91, 0.42, -0.07), act None
+LOOPC STAIR walk: at (-50.54, 1.70, -34.62) (2.57 m to go, -0.60 m to the goal's height), cam fwd (0.97, 0.23, 0.11), to the goal (0.96, 0.23, -0.14), act None
+LOOPC STAIR walk: at (-49.51, 2.34, -34.50) (1.59 m to go, +0.04 m to the goal's height), cam fwd (0.97, 0.23, 0.11), to the goal (0.95, -0.03, -0.31), act None
+LOOPC ok: 2: W only, a straight run of 2 stairs onto the 2 m floor: he stands +0.01 m off its top; climbs 0; the most he rose in a frame 0.109 m
+LOOPC still stair/stair_2m_run: STAIR-1: a straight run to a 2 m floor: a stair, a stair on a wall piece, the floor held by its top; his camera
+LOOPC still stair/stair_break_he_falls: STAIR-1 x: the piece under the level-2 stair broke: the stair drops, he falls; his camera
+LOOPC ok: x: the level-2 stair, its piece broken under it: dropped (Grid's no-hold rule)
+LOOPC ok: x: he fell 2.01 m with it, now 0.00 m over the ground (on the stair below or the ground; nothing caught him in the air)
+LOOPC ok: x: the 2 m floor held only by that stair's top crumbled: 2 of 2 units fell
+LOOPC STAIR walk: at (-53.91, 0.35, -36.99) (3.92 m to go, -0.96 m to the goal's height), cam fwd (0.99, 0.13, 0.06), to the goal (0.97, 0.24, -0.06), act None
+LOOPC STAIR walk: at (-52.88, 0.35, -36.93) (2.90 m to go, -0.96 m to the goal's height), cam fwd (0.99, 0.13, 0.06), to the goal (0.94, 0.31, -0.10), act None
+LOOPC STAIR walk: at (-51.84, 0.35, -36.87) (1.88 m to go, -0.96 m to the goal's height), cam fwd (0.99, 0.13, 0.06), to the goal (0.87, 0.45, -0.18), act None
+LOOPC STAIR walk: at (-50.80, 1.34, -36.81) (0.91 m to go, +0.04 m to the goal's height), cam fwd (0.99, 0.13, 0.06), to the goal (0.87, -0.04, -0.48), act None
+LOOPC STAIR walk: at (-50.33, 1.55, -36.69) (1.72 m to go, -0.76 m to the goal's height), cam fwd (-0.04, 0.25, 0.97), to the goal (0.17, 0.40, 0.90), act None
+LOOPC ok: t: W only, up a stair to a 1 m landing (a floor unit on a wall piece) (+0.15 m off it while over it), a quarter turn, up the next stair onto the 2 m floor (+0.04 m off it); climbs 0; the most he rose in a frame 0.120 m
+LOOPC still stair/stair_turn_landing: STAIR-1: the turn: a stair, a 1 m landing, a stair at 90 degrees, the 2 m floor; his camera
+LOOPC ok: r: nothing goes on a stair: refused: nothing goes on a stair
+LOOPC ok: r: taking the stair back while a floor rests on its top step: refused: a floor rests on its top step: take the floor up first
+LOOPC ok: r: no ammo box on a stair: refused: a wall piece is there
+LOOPC ok: r: the step slider: at 0.50 m the stairs standing take 2 steps, back at 0.25 m 4 (the look stays the 4-step model: the slider changes the walk only)
+LOOPC ok: r: the stair sliders (step height, sticks) are on the floor panel beside Alt+T
+LOOPC ok: w: the stair is a wall piece to the swarm: in BreakCells yes, pieces high 1, the flow map reads its top 0.97 m over the ground
+LOOPC STAIR w: 25 s, 8 sent at him on a 1 m floor with a stair to it: climbs 0, bites 10, gnaws 783; frames with a body in the stair's cell 0, their feet at most 0.00 m over the ground; the stair stands (60 hp)
+LOOPC ok: w: facts only (logged)
+LOOPC errors logged: 0
+LOOPC GATE PASSED

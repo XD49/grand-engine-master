@@ -58,8 +58,11 @@ namespace GE.Survival.FireScene
             var d = field.Drift; if (d == null) return 0f; float c = field.Data.Cell;
             int lx = Mathf.FloorToInt((xz.x - field.Data.Origin.x + c * 0.5f) / d.Cell) - field.WinX0, lz = Mathf.FloorToInt((xz.y - field.Data.Origin.y + c * 0.5f) / d.Cell) - field.WinZ0;
             float sh = lx >= 0 && lz >= 0 && lx < d.Nx && lz < d.Nz ? d.Shelter[d.Index(lx, lz)] : 0f;
-            return RayShelter == null ? sh : Mathf.Max(sh, RayCached(xz));
+            if (RayShelter != null) sh = Mathf.Max(sh, RayCached(xz));
+            return ClosedShelter == null ? sh : Mathf.Max(sh, ClosedShelter(xz));
         }
+        // CLOSED-BOX-1: the wood's own place, not its cached 1 m cell's middle (that may lie past the wall). Null: the rule is off
+        public System.Func<Vector2, float> ClosedShelter;
         // WIND-1 (director 12-18): walls (the lean-to, the start's rock bank, a snow wall) shelter the burning wood too: the snow rig's
         // fire rays, cached per 1 m cell for 2 s (set by WindShelter; null = the drift's shelter alone, as before)
         public System.Func<Vector3, float> RayShelter;

@@ -2,6 +2,8 @@
 
 Branch `coder4/walls-cw-patrol`. Not in `survival/sleeper-1`. The Checker checked `e69c0f701`. This page is repaired after that check, and the lost shelter is traced. No game code or number changed since `e69c0f701`, only the gate.
 
+**Later:** the lost shelter inside has a repair behind a switch, off by default: [CLOSED-BOX.md](CLOSED-BOX.md). This page is as it was before it.
+
 ## Weak points first
 
 - **On 20 degrees, a box begun downhill gives his body almost no shelter when the wind blows up the slope.** Inside, standing on the snow, 4 of 5 places give 0.00. 1 m above the box it is 0.00 too. Seed 3 and seed 1 are the same. **A fire fails there too:** inside it gets 0.11, 0.23, 0.12, 0.59 and 0.00, and 1 m above the box 0.00 (0.59 without the cap). The old gate never measured this box. See the next part. Not repaired.

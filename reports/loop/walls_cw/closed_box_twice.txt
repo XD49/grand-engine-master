@@ -1,0 +1,19 @@
+Log: Logs/cb_twice.log
+LOOPC ok: T0: Play starts without a domain reload (else this proves nothing)
+LOOPC ok: 0: the crash world is up with the one player and the grid (1 s, seed 3)
+LOOPC ok: T1: Play 1 starts with no slab, no wall and nothing given
+LOOPC ok: T1: the Walls panel is there
+LOOPC ok: T1: Play 1: the first wall starts the grid
+LOOPC ok: T1: the slab turned back on in the panel: B holds Slab, 1 slab for 3 stones, then Wall ('')
+LOOPC ok: T1: Play 1 builds and breaks: 3 walls, 2 floors, a machine can find the wall: True, broken: True, floors left 0
+LOOPC ok: 0: the crash world is up with the one player and the grid (0 s, seed 3)
+LOOPC ok: T2: Play 2 starts with no slab, no wall and nothing given
+LOOPC ok: T2: the grid's 15 statics start both Plays the same
+LOOPC ok: T2: the Walls panel is there
+LOOPC ok: T2: WALLS-STEP-1: the biggest step set in Play 1 is kept: 0.20 m
+LOOPC ok: T2: what the panel was set to in Play 1 is kept: the slab first True, joins within 6.0 m
+LOOPC ok: T2: Play 2: the first wall starts the grid
+LOOPC ok: T2: the slab turned back on in the panel: B holds Slab, 1 slab for 3 stones, then Wall ('')
+LOOPC ok: T2: Play 2 builds and breaks: 3 walls, 2 floors, a machine can find the wall: True, broken: True, floors left 0
+LOOPC errors logged: 0
+LOOPC GATE PASSED

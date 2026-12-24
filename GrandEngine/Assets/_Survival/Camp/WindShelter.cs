@@ -54,7 +54,7 @@ namespace GE.Survival.Camp
             var snow = one.Snow;
             GE.Survival.Snow.SnowRig.ShelterWord = S.on;
             rig.Fire.windEatPerMs = S.on ? S.eatPerMs : 0f;
-            if (rig.W.Snow is GridWoodSnow gs) gs.RayShelter = S.on ? (System.Func<Vector3, float>)snow.FireShelterAt : null;
+            if (rig.W.Snow is GridWoodSnow gs) gs.RayShelter = S.on ? (System.Func<Vector3, float>)snow.FireRaysAt : null;
             // the heat: wrap the rig's own hook once (again if someone set it anew)
             if (S.on)
             {

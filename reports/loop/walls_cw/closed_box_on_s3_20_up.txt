@@ -1,0 +1,108 @@
+Log: Logs/cb_on_s3_20_up.log
+LOOPC ok: 0: the crash world is up with the one player and the grid (1 s, seed 3)
+LOOPC ok: 0: the land rules are on and nothing is given (0 sticks, 0 stones)
+LOOPC ok: 1: at the crash 77 cells lie in a hull part or a rock, 77 refused (edge_rock: a rock, a tree or a wreck stands there)
+LOOPC ok: 1: of the 3730 other cells not too steep, 3476 take a wall
+LOOPC WALLS drifts: 219 cells read a solid drift as their ground, 208 of them take a wall
+LOOPC ok: 2: the slope: 20.0 degrees over 10 m, 58 m from the sleeper's place, 0.35 m of snow (seed 3)
+LOOPC WALLS the clock: 13.0
+LOOPC ok: 3: the real B key holds the wood wall at once, no slab (Wall: 'build: WOOD WALL (3 sticks, you have 30)   left mouse: set   right mouse: take back   B: next piece')
+LOOPC ok: 3: B did not also start the old post wall
+LOOPC still walls_cw/s3_20deg_up_first_ghost: WALLS-CW-2: his view: B, and the first wall's ghost, no slab
+LOOPC ok: 3: the first wall by the real aim and left mouse starts the grid: 1 grid, 3 sticks (3), no stone ('' 'a wood wall piece set: alone (27 sticks left)')
+LOOPC ok: 3: CLOSED-BOX-1: the switch is off by default
+LOOPC WALLS CLOSED-BOX-1: the closed-box rule is ON (the TEST switched it on) in this run
+LOOPC WALLS grid: 0 of 49 cells flat by the old rule, 49 by the land rule; its rows run 7 deg off the slope
+LOOPC ok: 3: the build mode stays on after the first piece (Wall)
+LOOPC ok: 3: the second wall joins it by the real aim, B not pressed again: set, end, 3 sticks (3)
+LOOPC ok: 3: a wall 6 m along joins the same rows: cell (6, 0), 1 grid, 95 cells now
+LOOPC ok: 3: right mouse takes it back, 3 sticks (3)
+LOOPC ok: 3: a wall 24 m off starts its own grid: 2 grids ('' 'a wood wall piece set: alone (21 sticks left)')
+LOOPC ok: 3: its only wall taken back, that grid is gone and the next wall starts a new one (2 grids)
+LOOPC WALLS the box that gets the floor, the stair and the attack is begun UPHILL
+LOOPC ok: 3: the 5 x 5 box closes on the slope: 16 of 16 walls ()
+LOOPC WALLS trace, box 1 begun UPHILL, untouched snow (16 of 16 walls), wind 1, 0.60 m behind, the wall's top 0.68 m over his snow: body with the low ray at (m): 0.15:0.59 0.25:0.59 0.35:0.59 0.40:0.59 0.45:0.59 0.48:0.59 0.50:0.59 0.52:0.59 0.55:0.59 0.60:0.59; fire 0.99
+LOOPC WALLS trace, box 1 begun UPHILL, untouched snow (16 of 16 walls), wind 1, 0.80 m behind, the wall's top 0.60 m over his snow: body with the low ray at (m): 0.15:0.59 0.25:0.59 0.35:0.59 0.40:0.59 0.45:0.59 0.48:0.59 0.50:0.59 0.52:0.59 0.55:0.59 0.60:0.59; fire 0.59
+LOOPC WALLS trace, box 1 begun UPHILL, untouched snow (16 of 16 walls), wind 1, 1.00 m behind, the wall's top 0.52 m over his snow: body with the low ray at (m): 0.15:0.59 0.25:0.59 0.35:0.59 0.40:0.59 0.45:0.59 0.48:0.59 0.50:0.59 0.52:0.59 0.55:0.00 0.60:0.00; fire 0.59
+LOOPC WALLS trace, box 1 begun UPHILL, untouched snow (16 of 16 walls), wind 1, 1.25 m behind, the wall's top 0.41 m over his snow: body with the low ray at (m): 0.15:0.58 0.25:0.58 0.35:0.58 0.40:0.58 0.45:0.00 0.48:0.00 0.50:0.00 0.52:0.00 0.55:0.00 0.60:0.00; fire 0.58
+LOOPC WALLS trace, box 1 begun UPHILL, untouched snow (16 of 16 walls), wind 1, 1.50 m behind, the wall's top 0.31 m over his snow: body with the low ray at (m): 0.15:0.58 0.25:0.58 0.35:0.00 0.40:0.00 0.45:0.00 0.48:0.00 0.50:0.00 0.52:0.00 0.55:0.00 0.60:0.00; fire 0.58
+LOOPC WALLS trace, box 1 begun UPHILL, untouched snow (16 of 16 walls), wind 1, INSIDE on the snow, cell from the middle (no wall -> wall): (0, 0): body 0.59 -> 0.96 (ray at 0.35: 0.96), fire 0.98 -> 0.98; (-1, 0): body 0.59 -> 0.96 (ray at 0.35: 0.96), fire 0.98 -> 0.98; (1, 0): body 0.59 -> 0.96 (ray at 0.35: 0.96), fire 0.98 -> 0.98; (0, -1): body 0.59 -> 0.98 (ray at 0.35: 0.98), fire 0.98 -> 0.98; (0, 1): body 0.59 -> 0.59 (ray at 0.35: 0.59), fire 0.98 -> 0.98;
+LOOPC CLOSED the first box, begun UPHILL, wind up the slope, switch OFF: (0, 0): body 0.96, fire 0.96, burning wood 0.96; (-1, 0): body 0.96, fire 0.96, burning wood 0.96; (1, 0): body 0.96, fire 0.96, burning wood 0.96; (0, -1): body 0.98, fire 0.98, burning wood 0.97; (0, 1): body 0.56, fire 0.94, burning wood 0.94;
+LOOPC CLOSED the first box, begun UPHILL, wind up the slope, switch ON: (0, 0): body 0.96, fire 0.98, burning wood 0.98; (-1, 0): body 0.96, fire 0.98, burning wood 0.98; (1, 0): body 0.96, fire 0.98, burning wood 0.98; (0, -1): body 0.98, fire 0.98, burning wood 0.98; (0, 1): body 0.59, fire 0.98, burning wood 0.98;
+LOOPC ok: 3c: CLOSED-BOX-1: switch on: of 225 points inside, up to the planks, 0 are without shelter for him or a fire
+LOOPC ok: 3c: CLOSED-BOX-1: switch on: of 864 points on the walls and outside, 0 changed
+LOOPC ok: 3c: CLOSED-BOX-1: inside counts on the ground (True), not 1.2 m over it as on a floor (False), not on a wall's top (False)
+LOOPC ok: 3c: CLOSED-BOX-1: switch on, eight winds: the least at the five places 0.59 for him, 0.98 for a fire
+LOOPC CLOSED a gap in the downhill side, 15 of 16 walls, switch OFF: (0, 0): body 0.57, fire 0.57, burning wood 0.77; (-1, 0): body 0.96, fire 0.96, burning wood 0.77; (1, 0): body 0.57, fire 0.57, burning wood 0.57; (0, -1): body 0.78, fire 0.78, burning wood 0.58; (0, 1): body 0.45, fire 0.75, burning wood 0.75;
+LOOPC CLOSED a gap in the downhill side, 15 of 16 walls, switch ON: (0, 0): body 0.57, fire 0.57, burning wood 0.77; (-1, 0): body 0.96, fire 0.96, burning wood 0.77; (1, 0): body 0.57, fire 0.57, burning wood 0.57; (0, -1): body 0.78, fire 0.78, burning wood 0.58; (0, 1): body 0.45, fire 0.75, burning wood 0.75;
+LOOPC ok: 3c: CLOSED-BOX-1: a gap in the downhill side: the box does not count, the switch changes nothing at the five places
+LOOPC CLOSED a corner missing, 15 of 16 walls, switch OFF: (0, 0): body 0.96, fire 0.96, burning wood 0.96; (-1, 0): body 0.96, fire 0.96, burning wood 0.96; (1, 0): body 0.77, fire 0.77, burning wood 0.57; (0, -1): body 0.98, fire 0.98, burning wood 0.97; (0, 1): body 0.45, fire 0.75, burning wood 0.75;
+LOOPC CLOSED a corner missing, 15 of 16 walls, switch ON: (0, 0): body 0.96, fire 0.96, burning wood 0.96; (-1, 0): body 0.96, fire 0.96, burning wood 0.96; (1, 0): body 0.77, fire 0.77, burning wood 0.57; (0, -1): body 0.98, fire 0.98, burning wood 0.97; (0, 1): body 0.45, fire 0.75, burning wood 0.75;
+LOOPC ok: 3c: CLOSED-BOX-1: a corner missing: the box does not count, the switch changes nothing at the five places
+LOOPC ok: 3c: the first box, begun UPHILL, wind up the slope, the switch ON: the least shelter at five places inside: 0.59 for him, 0.98 for a fire (0.50 at least)
+LOOPC ok: 3: no piece's foot ends over the firm ground (the worst +0.00 m; the longest foot 1.80 m, the most over the snow 1.23 m)
+LOOPC WALLS tops: 14 of 16 joints level, the biggest step 0.30 m
+LOOPC ok: 3: WALLS-STEP-1: no step between two walls over the cap: the biggest 0.30 m (0.30 at most)
+LOOPC STEP walls: the biggest step 0.30 m, the longest foot in sight 1.23 m, the deepest in the snow 0.03 m, the lowest wall top 0.88 m over the snow at its middle
+LOOPC ok: 4: a floor on the wall by the real aim and left mouse: set, 2 sticks (2)
+LOOPC ok: 4: the floor across the box: 25 of 25 units ()
+LOOPC ok: 4: a stair by the real aim and left mouse: set, 3 sticks (3)
+LOOPC WALLS the stair: its bottom +2.10 m from the snow where he stands, his feet +0.24 m, 4 steps
+LOOPC     up the stair: -3.18 m off the floor, 4.3 m from its middle
+LOOPC     up the stair: -2.34 m off the floor, 3.3 m from its middle
+LOOPC     up the stair: -1.42 m off the floor, 2.2 m from its middle
+LOOPC     up the stair: -0.42 m off the floor, 1.1 m from its middle
+LOOPC ok: 4: he walks up the stair with W only onto the floor (-0.05 m off it)
+LOOPC ok: 4: WALLS-STEP-1: no step between two floors over the cap: the biggest 0.30 m over 40 joints
+LOOPC ok: 4: WALLS-STEP-1: W only over the floors, uphill: he gets to the middle of the last floor in 4.1 s, +0.04 m from that floor's top
+LOOPC ok: 4: WALLS-STEP-1: W only over the floors, downhill: he gets to the middle of the last floor in 2.2 s, +0.15 m from that floor's top
+LOOPC ok: 4: WALLS-STEP-1: W only over the floors, across: he gets to the middle of the last floor in 2.5 s, +0.04 m from that floor's top
+LOOPC ok: 4: WALLS-STEP-1: W only over the floors, corner to corner, up: he gets to the middle of the last floor in 5.2 s, +0.04 m from that floor's top
+LOOPC still walls_cw/s3_20deg_up_slope_box: WALLS-CW-1: the 5 x 5 box with its floor and stair on a 20 degree slope, from the side
+LOOPC still walls_cw/s3_20deg_up_slope_box_downhill: WALLS-CW-1: the same box from downhill: the feet
+LOOPC ok: 4: the snow round the downhill wall taken away: 1.29 to 1.58 m of foot in sight, the gap under it -0.05 m
+LOOPC still walls_cw/s3_20deg_up_snow_gone: the TEST took the snow away here: the wall's feet stand on the ground
+LOOPC WALLS he stands on the box, +0.05 m over the snow under him
+LOOPC still walls_cw/s3_20deg_up_machines: 16 machines at the box, 12 s in; the crash patrol is OFF for this test
+LOOPC ok: 5: 16 machines came up the slope to the box (the nearest 0.1 m from its middle)
+LOOPC ok: 5: they gnaw it: the first wall broke after 16 s, 9 of 17 pieces down in 36 s
+LOOPC ok: 5: nobody bit him through a whole box (the first bite at 23 s, -1 = none)
+LOOPC ok: 5: none sank under the snow top (the lowest -0.11 m)
+LOOPC ok: 5: the crumble: 15 units fell, 10 stand round the one wall left (standing), 0 of them out of its reach
+LOOPC still walls_cw/s3_20deg_up_begun_uphill: WALLS-CW-2: the same box begun UPHILL, from his eye height, 7 m off
+LOOPC still walls_cw/s3_20deg_up_begun_uphill_side: WALLS-CW-2: the same box begun UPHILL, from his eye height, 7 m off, from its side
+LOOPC ok: 5b: begun uphill, the box steps down once a foot would pass 1.2 m: 16 of 16 walls, 0.60 m between the highest and the lowest, 1.22 m of foot in sight downhill
+LOOPC still walls_cw/s3_20deg_up_slope_box_level: WALLS-CW-1: the same box begun at its uphill side: level
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 0, 0.60 m behind: body with the low ray at (m): 0.15:0.99 0.25:0.99 0.35:0.99 0.40:0.99 0.45:0.99 0.48:0.99 0.50:0.99 0.52:0.99 0.55:0.99 0.60:0.99; fire 0.99
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 0, 0.80 m behind: body with the low ray at (m): 0.15:0.99 0.25:0.99 0.35:0.99 0.40:0.99 0.45:0.99 0.48:0.99 0.50:0.99 0.52:0.99 0.55:0.99 0.60:0.99; fire 0.99
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 0, 1.00 m behind: body with the low ray at (m): 0.15:0.98 0.25:0.98 0.35:0.98 0.40:0.98 0.45:0.98 0.48:0.98 0.50:0.98 0.52:0.98 0.55:0.98 0.60:0.98; fire 0.98
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 0, 1.25 m behind: body with the low ray at (m): 0.15:0.97 0.25:0.97 0.35:0.97 0.40:0.97 0.45:0.97 0.48:0.97 0.50:0.97 0.52:0.97 0.55:0.97 0.60:0.97; fire 0.97
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 0, 1.50 m behind: body with the low ray at (m): 0.15:0.97 0.25:0.97 0.35:0.97 0.40:0.97 0.45:0.97 0.48:0.97 0.50:0.97 0.52:0.97 0.55:0.97 0.60:0.97; fire 0.97
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 0, INSIDE on the snow, cell from the middle (no wall -> wall): (0, 0): body 0.92 -> 0.96 (ray at 0.35: 0.96), fire 0.98 -> 0.98; (-1, 0): body 0.91 -> 0.96 (ray at 0.35: 0.96), fire 0.98 -> 0.98; (1, 0): body 0.92 -> 0.96 (ray at 0.35: 0.96), fire 0.98 -> 0.98; (0, -1): body 0.91 -> 0.94 (ray at 0.35: 0.94), fire 0.98 -> 0.98; (0, 1): body 0.92 -> 0.98 (ray at 0.35: 0.98), fire 0.98 -> 0.98;
+LOOPC WALLS wind down the slope, he is below the box (the share of the wind stopped, no wall -> wall):  1 m: body 0.90 -> 0.98 (no feet 0.96), fire 0.95 -> 0.98 (no feet 0.95);  2 m: body 0.90 -> 0.96 (no feet 0.90), fire 0.94 -> 0.96 (no feet 0.94);  3 m: body 0.89 -> 0.92 (no feet 0.89), fire 0.93 -> 0.94 (no feet 0.93);  5 m: body 0.87 -> 0.88 (no feet 0.87), fire 0.93 -> 0.93 (no feet 0.93);
+LOOPC ok: 5c: wind 0: the walls never stop less of it than the bare slope does
+LOOPC ok: 5c: below the box the feet stop some of it themselves
+LOOPC WALLS above the box: 1 m behind the wall its top stands 0.47 m over the snow he stands on
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 1, 0.60 m behind, the wall's top 0.63 m over his snow: body with the low ray at (m): 0.15:0.59 0.25:0.59 0.35:0.59 0.40:0.59 0.45:0.59 0.48:0.59 0.50:0.59 0.52:0.59 0.55:0.59 0.60:0.59; fire 0.59
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 1, 0.80 m behind, the wall's top 0.55 m over his snow: body with the low ray at (m): 0.15:0.59 0.25:0.59 0.35:0.59 0.40:0.59 0.45:0.59 0.48:0.59 0.50:0.59 0.52:0.59 0.55:0.00 0.60:0.00; fire 0.59
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 1, 1.00 m behind, the wall's top 0.47 m over his snow: body with the low ray at (m): 0.15:0.59 0.25:0.59 0.35:0.59 0.40:0.59 0.45:0.59 0.48:0.00 0.50:0.00 0.52:0.00 0.55:0.00 0.60:0.00; fire 0.59
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 1, 1.25 m behind, the wall's top 0.36 m over his snow: body with the low ray at (m): 0.15:0.58 0.25:0.58 0.35:0.58 0.40:0.00 0.45:0.00 0.48:0.00 0.50:0.00 0.52:0.00 0.55:0.00 0.60:0.00; fire 0.58
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 1, 1.50 m behind, the wall's top 0.25 m over his snow: body with the low ray at (m): 0.15:0.58 0.25:0.58 0.35:0.00 0.40:0.00 0.45:0.00 0.48:0.00 0.50:0.00 0.52:0.00 0.55:0.00 0.60:0.00; fire 0.58
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 1, INSIDE on the snow, cell from the middle (no wall -> wall): (0, 0): body 0.59 -> 0.65 (ray at 0.35: 0.65), fire 0.98 -> 0.98; (-1, 0): body 0.59 -> 0.66 (ray at 0.35: 0.66), fire 0.98 -> 0.98; (1, 0): body 0.59 -> 0.81 (ray at 0.35: 0.81), fire 0.98 -> 0.98; (0, -1): body 0.59 -> 0.98 (ray at 0.35: 0.98), fire 0.98 -> 0.98; (0, 1): body 0.59 -> 0.59 (ray at 0.35: 0.59), fire 0.98 -> 0.98;
+LOOPC WALLS wind up the slope, he is above the box (the share of the wind stopped, no wall -> wall):  1 m: body 0.00 -> 0.00 (no feet 0.00), fire 0.00 -> 0.59 (no feet 0.59);  2 m: body 0.00 -> 0.00 (no feet 0.00), fire 0.00 -> 0.00 (no feet 0.00);  3 m: body 0.00 -> 0.00 (no feet 0.00), fire 0.00 -> 0.00 (no feet 0.00);  5 m: body 0.00 -> 0.00 (no feet 0.00), fire 0.00 -> 0.00 (no feet 0.00);
+LOOPC ok: 5c: wind 1: the walls never stop less of it than the bare slope does
+LOOPC NOT: 5c: wind 1: 1 m behind the wall it stops a quarter more, for his body and for a fire
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 2, 0.60 m behind: body with the low ray at (m): 0.15:0.99 0.25:0.99 0.35:0.99 0.40:0.99 0.45:0.99 0.48:0.99 0.50:0.99 0.52:0.99 0.55:0.99 0.60:0.99; fire 0.99
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 2, 0.80 m behind: body with the low ray at (m): 0.15:0.99 0.25:0.99 0.35:0.99 0.40:0.99 0.45:0.99 0.48:0.99 0.50:0.99 0.52:0.99 0.55:0.99 0.60:0.99; fire 0.99
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 2, 1.00 m behind: body with the low ray at (m): 0.15:0.98 0.25:0.98 0.35:0.98 0.40:0.98 0.45:0.98 0.48:0.98 0.50:0.98 0.52:0.98 0.55:0.98 0.60:0.98; fire 0.98
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 2, 1.25 m behind: body with the low ray at (m): 0.15:0.97 0.25:0.97 0.35:0.97 0.40:0.97 0.45:0.97 0.48:0.97 0.50:0.97 0.52:0.97 0.55:0.97 0.60:0.97; fire 0.97
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 2, 1.50 m behind: body with the low ray at (m): 0.15:0.97 0.25:0.97 0.35:0.97 0.40:0.97 0.45:0.97 0.48:0.97 0.50:0.97 0.52:0.97 0.55:0.97 0.60:0.97; fire 0.97
+LOOPC WALLS trace, box 2 begun UPHILL (16 of 16 walls), wind 2, INSIDE on the snow, cell from the middle (no wall -> wall): (0, 0): body 0.59 -> 0.88 (ray at 0.35: 0.88), fire 0.98 -> 0.98; (-1, 0): body 0.59 -> 0.98 (ray at 0.35: 0.98), fire 0.98 -> 0.98; (1, 0): body 0.59 -> 0.86 (ray at 0.35: 0.86), fire 0.98 -> 0.98; (0, -1): body 0.59 -> 0.96 (ray at 0.35: 0.96), fire 0.98 -> 0.98; (0, 1): body 0.59 -> 0.88 (ray at 0.35: 0.88), fire 0.98 -> 0.98;
+LOOPC WALLS wind across the slope, he is beside the box (the share of the wind stopped, no wall -> wall):  1 m: body 0.31 -> 0.98 (no feet 0.98), fire 0.35 -> 0.98 (no feet 0.98);  2 m: body 0.31 -> 0.88 (no feet 0.88), fire 0.35 -> 0.96 (no feet 0.96);  3 m: body 0.31 -> 0.74 (no feet 0.74), fire 0.35 -> 0.75 (no feet 0.75);  5 m: body 0.31 -> 0.56 (no feet 0.56), fire 0.35 -> 0.72 (no feet 0.72);
+LOOPC ok: 5c: wind 2: the walls never stop less of it than the bare slope does
+LOOPC ok: 5c: wind 2: 1 m behind the wall it stops a quarter more, for his body and for a fire
+LOOPC ok: 5d: CLOSED-BOX-1: the box counts while whole (True), not once a wall is broken (False)
+LOOPC ok: 6: a wall breaker breaks the row on the slope: 1 of 5 pieces after 9 s
+LOOPC errors logged: 0
+LOOPC FAIL 5c: wind 1: 1 m behind the wall it stops a quarter more, for his body and for a fire
+LOOPC GATE FAILED

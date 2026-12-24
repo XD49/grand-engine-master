@@ -309,9 +309,20 @@ namespace GE.Survival.Snow
         // 0..1: how much of the wind is blocked upwind of a body standing here (rays against the ground and the wall)
         // FIRESHELTER: the one-point form is the FIRE's (its only caller): rays at campfire height, so a knee-high wall shelters it.
         public float ShelterAt(Vector3 fireGround) => FireShelterAt(fireGround);
-        public float FireShelterAt(Vector3 fireGround) => Rays(settings.felt, bound, fireGround, WindToward, settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider, ExtraWalls, ExtraShare);
+        public float FireShelterAt(Vector3 fireGround) => Closed(fireGround, settings.felt.fireRayLowM, settings.felt.fireRayHighM, FireRaysAt(fireGround));
+        public float FireRaysAt(Vector3 fireGround) => Rays(settings.felt, bound, fireGround, WindToward, settings.felt.fireRayLowM, settings.felt.fireRayHighM, WallCollider, ExtraWalls, ExtraShare); // the rays alone, no closed-box rule
         // a body: rays at its knee and chest (x tall = its height / 1.8 m), as the felt cold has always read them
-        public float ShelterAt(Vector3 feet, float tall) => Rays(settings.felt, bound, feet, WindToward, settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider, ExtraWalls, ExtraShare);
+        public float ShelterAt(Vector3 feet, float tall) => Closed(feet, settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, Rays(settings.felt, bound, feet, WindToward, settings.felt.bodyRayLowM * tall, settings.felt.bodyRayHighM * tall, WallCollider, ExtraWalls, ExtraShare));
+        // CLOSED-BOX-1 (Lead 12-25, waits for the director): the build grid says whether this point is on the ground inside a closed box of
+        // walls (null: the rule is off, as before). Inside he gets at least what one whole wall 1 m upwind gives on flat ground: the rays
+        // lower than that wall count as stopped, whatever the slope does to the real ones
+        public System.Func<Vector3, bool> ClosedIn; public const float ClosedWallM = 0.875f;
+        float Closed(Vector3 at, float lowH, float highH, float rays)
+        {
+            if (ClosedIn == null || bound == null || !bound.Contains(at.x, at.z)) return rays;
+            float give = Mathf.Sqrt(Mathf.Max(0f, 1f - 1f / settings.felt.rayReach)) * (highH < ClosedWallM ? 1f : lowH < ClosedWallM ? 0.6f : 0f);
+            return rays >= give || !ClosedIn(at) ? rays : give;
+        }
         // LEAN-TO 1 (Coder 4, the Lead's OK 12-13): more walls the shelter rays meet (a built lean-to's back wall); the owner adds
         // and removes its own colliders
         public readonly List<Collider> ExtraWalls = new List<Collider>();

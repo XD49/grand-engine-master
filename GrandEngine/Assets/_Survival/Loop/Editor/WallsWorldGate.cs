@@ -201,6 +201,8 @@ namespace GE.Survival.Loop.EditorTools
             if (g.Slabs.Count == n0) { var fs0 = g.StartGrid(low, Quaternion.LookRotation(up).eulerAngles.y); g.SetWall(fs0, Vector2Int.zero, 0); }
             var slab = g.Slabs[g.Slabs.Count - 1]; yield return Frames(4);
             { var ca = System.Environment.GetCommandLineArgs(); int ci = System.Array.IndexOf(ca, "-wallsCap"); if (ci >= 0) { g.stepCapM = float.Parse(ca[ci + 1], System.Globalization.CultureInfo.InvariantCulture); Debug.Log($"LOOPC WALLS the TEST sets the step cap to {g.stepCapM:0.00} m"); } }
+            bool closedRun = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-wallsClosed") >= 0; Check(!g.closedShelters, "3: CLOSED-BOX-1: the switch is off by default"); // -wallsClosed: the closed-box rule on for this run
+            g.closedShelters = closedRun; Debug.Log($"LOOPC WALLS CLOSED-BOX-1: the closed-box rule is {(closedRun ? "ON (the TEST switched it on)" : "off (the default)")} in this run");
             Debug.Log($"LOOPC WALLS grid: {slab.Cells.Values.Count(q => q.Valid)} of {slab.Cells.Count} cells flat by the old rule, {slab.Cells.Values.Count(q => g.WallGround(q))} by the land rule; its rows run {Mathf.Abs(Mathf.DeltaAngle(slab.Yaw, Quaternion.LookRotation(up).eulerAngles.y)):0} deg off the slope");
             Check(g.Holding == GridBuild.Piece.Wall, $"3: the build mode stays on after the first piece ({g.Holding})");
             // the box: 5 x 5, the first wall in the middle of its downhill side
@@ -240,8 +242,67 @@ namespace GE.Survival.Loop.EditorTools
                 string ins = ""; foreach (var kI in new[] { new Vector2Int(0, 0), new Vector2Int(-1, 0), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(0, 1) }) { var q = g.CellWorld(slab, mid + kI); q.y = Gy(q); float b1 = sn.ShelterAt(q, 1f), f1 = sn.FireShelterAt(q); ft.bodyRayLowM = 0.35f; float b35 = sn.ShelterAt(q, 1f); ft.bodyRayLowM = low0; var keep = new List<Collider>(sn.ExtraWalls); sn.ExtraWalls.Clear(); ins += $" {kI}: body {sn.ShelterAt(q, 1f):0.00} -> {b1:0.00} (ray at 0.35: {b35:0.00}), fire {sn.FireShelterAt(q):0.00} -> {f1:0.00};"; sn.ExtraWalls.AddRange(keep); }
                 Debug.Log($"{tag}, INSIDE on the snow, cell from the middle (no wall -> wall):{ins}");
             }
+            // CLOSED-BOX-1: he and a fire at five places inside, the switch off and on; other winds; a box with a gap; what lies outside. The wind blows up the slope
+            var five = new[] { new Vector2Int(0, 0), new Vector2Int(-1, 0), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(0, 1) };
+            var wood = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>();
+            Vector3 On(Vector2 local) { var q = g.CellWorld(slab, local); q.y = Gy(q); return q; }
+            (float body, float fire, float wood, string line) Five()
+            {
+                float b = 9f, f = 9f, wd = 9f; string z = "";
+                foreach (var kI in five) { var q = On(mid + kI); float b1 = O.Snow.ShelterAt(q, 1f), f1 = O.Snow.FireShelterAt(q), w1 = wood.W.Snow.ShelterAt(new Vector2(q.x, q.z)); b = Mathf.Min(b, b1); f = Mathf.Min(f, f1); wd = Mathf.Min(wd, w1); z += $" {kI}: body {b1:0.00}, fire {f1:0.00}, burning wood {w1:0.00};"; }
+                return (b, f, wd, z);
+            }
+            // every 0.25 m over the box and 2 m round it: the value there with the switch as it is now
+            List<(Vector2 at, float body, float fire)> Map() { var l = new List<(Vector2, float, float)>(); for (float x = -4f; x <= 4.001f; x += 0.25f) for (float y = -4f; y <= 4.001f; y += 0.25f) { var q = On(mid + new Vector2(x, y)); l.Add((new Vector2(x, y), O.Snow.ShelterAt(q, 1f), O.Snow.FireShelterAt(q))); } return l; }
+            IEnumerator Switch(bool on) { g.closedShelters = on; yield return Seconds(2.3f); } // the burning wood reads its rays again every 2 s
+            IEnumerator ClosedTest()
+            {
+                string begun = wallsUphill ? "UPHILL" : "DOWNHILL"; yield return Switch(false); var off = Five(); var offMap = Map(); yield return Switch(true); var on = Five(); var onMap = Map();
+                Debug.Log($"LOOPC CLOSED the first box, begun {begun}, wind up the slope, switch OFF:{off.line}"); Debug.Log($"LOOPC CLOSED the first box, begun {begun}, wind up the slope, switch ON:{on.line}");
+                int outside = 0, changed = 0, inside = 0, bare = 0; for (int i = 0; i < onMap.Count; i++)
+                {
+                    float m = Mathf.Max(Mathf.Abs(onMap[i].at.x), Mathf.Abs(onMap[i].at.y)); // the planks' faces lie 2 -+ 0.19 m from the middle
+                    if (m < 1.8f) { inside++; if (onMap[i].body < 0.5f || onMap[i].fire < 0.5f) bare++; } else if (m >= 2f) { outside++; if (Mathf.Abs(onMap[i].body - offMap[i].body) > 0.001f || Mathf.Abs(onMap[i].fire - offMap[i].fire) > 0.001f) changed++; }
+                }
+                Check(bare == 0 && inside > 100, $"3c: CLOSED-BOX-1: switch on: of {inside} points inside, up to the planks, {bare} are without shelter for him or a fire");
+                Check(changed == 0 && outside > 100, $"3c: CLOSED-BOX-1: switch on: of {outside} points on the walls and outside, {changed} changed");
+                { var q = On(mid); var up1 = q + Vector3.up * 1.2f; bool ground = g.InClosedBox(q), air = g.InClosedBox(up1); var wt = g.PieceAt(slab, new Vector2Int(0, 4), 0).Top; Check(ground && !air && !g.InClosedBox(wt), $"3c: CLOSED-BOX-1: inside counts on the ground ({ground}), not 1.2 m over it as on a floor ({air}), not on a wall's top ({g.InClosedBox(wt)})"); }
+                float wd0 = O.Snow.WindDeg, lowB = 9f, lowF = 9f; for (int k = 0; k < 8; k++) { O.Snow.WindDeg = Mathf.Repeat(wd0 + k * 45f, 360f); yield return Seconds(2.3f); var w8 = Five(); lowB = Mathf.Min(lowB, w8.body); lowF = Mathf.Min(lowF, Mathf.Min(w8.fire, w8.wood)); } O.Snow.WindDeg = wd0; yield return Seconds(2.3f);
+                Check(lowB >= 0.5f && lowF >= 0.5f, $"3c: CLOSED-BOX-1: switch on, eight winds: the least at the five places {lowB:0.00} for him, {lowF:0.00} for a fire");
+                // a gap: one wall lifted out (its colliders too), then set back as it was
+                foreach (var (name, gapK) in new[] { ("a gap in the downhill side", first + Vector2Int.right), ("a corner missing", mid + new Vector2Int(2, -2)) })
+                {
+                    var gw = g.PieceAt(slab, gapK, 0); if (!gw) { Check(false, $"3c: no wall at {gapK} to take out"); continue; } int at = slab.Walls.IndexOf(gw); slab.Walls.RemoveAt(at); gw.gameObject.SetActive(false); g.ReshapeAround(slab, gapK, 0);
+                    yield return Switch(false); var g0 = Five(); yield return Switch(true); var g1 = Five();
+                    Debug.Log($"LOOPC CLOSED {name}, 15 of 16 walls, switch OFF:{g0.line}"); Debug.Log($"LOOPC CLOSED {name}, 15 of 16 walls, switch ON:{g1.line}");
+                    Check(g0.line == g1.line && !g.InClosedBox(On(mid)), $"3c: CLOSED-BOX-1: {name}: the box does not count, the switch changes nothing at the five places");
+                    slab.Walls.Insert(at, gw); gw.gameObject.SetActive(true); g.ReshapeAround(slab, gapK, 0); yield return Frames(4);
+                }
+                yield return Switch(closedRun); var now = Five();
+                Check(now.body >= 0.5f && now.fire >= 0.5f, $"3c: the first box, begun {begun}, wind up the slope, the switch {(closedRun ? "ON" : "off")}: the least shelter at five places inside: {now.body:0.00} for him, {now.fire:0.00} for a fire (0.50 at least)");
+            }
+            // -wallsStills: only the stills, then the run ends. His own screen, he stands in the middle of the box behind a fire. FORCED by the TEST: his place, the hour (23:00, set anew for each still: the wind is the game's own night), the wind's way, the lit fire (8 sticks, laid new for each still)
+            IEnumerator ClosedStills()
+            {
+                var ck = O.Clock; float bt = 0f, bo = 99f; for (float q = 0f; q < 7200f; q += 5f) { float o3 = Mathf.Abs(GE.Survival.One.DayClock.Hour(ck.S, q) - 23f); if (o3 < bo) { bo = o3; bt = q; } } float wd = O.Snow.WindDeg; ck.Set(bt); { float tn = Time.time; while (Time.time - tn < 420f && O.Snow.Weather.WindMs < 5.5f) { KeepHim(); yield return null; } Debug.Log($"LOOPC CLOSED stills: the night's own wind has risen to {O.Snow.Weather.WindMs:0.0} m/s after {Time.time - tn:0} s"); } g.Hold(GridBuild.Piece.None); var gapK = first + Vector2Int.right; var laid = new List<GE.Survival.Fire.WoodPiece>();
+                foreach (var (name, on, gap) in new[] { ("closed_off", false, false), ("closed_on", true, false), ("gap_on", true, true) })
+                {
+                    foreach (var q in laid) wood.W.Pieces.Remove(q); laid.Clear(); g.closedShelters = on; ck.Set(bt);
+                    if (gap) { var gw = g.PieceAt(slab, gapK, 0); slab.Walls.Remove(gw); gw.gameObject.SetActive(false); g.ReshapeAround(slab, gapK, 0); }
+                    pl.Teleport(On(mid + new Vector2(0f, 0.95f)) + Vector3.up * 0.05f, 0f); var fire = On(mid);
+                    for (int k = 0; k < 8; k++)
+                    {
+                        var d = Quaternion.Euler(0f, k * 45f + 10f, 0f) * Vector3.forward; var pc = wood.W.MakeOf("stick", 3f, 0.9f, 0f, fire - d * 0.45f, fire + d * 0.45f); wood.W.Pieces.Add(pc); laid.Add(pc); wood.PlaceAt(pc, fire + Quaternion.Euler(0f, 90f, 0f) * d * 0.08f, d, false);
+                        for (int n = 0; n < pc.S.Length; n++) { var sg = pc.S[n]; sg.S = GE.Survival.Fire.SegState.Burning; sg.Heat = 1f; sg.Charred = true; pc.S[n] = sg; }
+                    }
+                    cam.ResetView(Quaternion.LookRotation(-up).eulerAngles.y); cam.Pitch = 20f; float ts = Time.time, kw = 0f, fl = 0f, sh = 0f, on1 = 0f, op = 0f, heat = 0f; int c = 0;
+                    while (Time.time - ts < 14f) { KeepHim(); O.Snow.WindDeg = wd; if (Time.time - ts > 8f) { var rd = O.Snow.Now; c++; fl += rd.FeltC; sh += rd.Shelter; on1 += rd.WindMs; op += rd.OpenWindMs; heat += rd.HeatC; var gr = wood.W.Groups.OrderBy(q => (q.At - fire).sqrMagnitude).FirstOrDefault(); if (gr != null) kw += gr.Kw; } yield return null; }
+                    Debug.Log($"LOOPC CLOSED still {name}: the switch {(on ? "ON" : "OFF")}, {slab.Walls.Count(w => w && w.Blocking)} of 16 walls, FORCED: 23:00, the wind up the slope, a lit fire of 8 sticks; {O.Snow.Weather.Kind}; the middle of the last 6 s: open wind {op / c:0.0} m/s, on him {on1 / c:0.0} m/s, shelter {sh / c:0.00}, the fire's shelter {O.Snow.FireShelterAt(fire):0.00}, the fire {kw / c:0.0} kW, its heat on him {heat / c:0.0} C, feels like {fl / c:0.0} C");
+                    ScreenCapture.CaptureScreenshot(System.IO.Path.GetFullPath(Out + pic + name + ".png")); yield return Seconds(0.5f);
+                }
+            }
             // the first box, on snow nobody has touched yet: the wind up the slope, then as it was
-            { float wasT = O.Snow.WindDeg; O.Snow.WindDeg = Mathf.Repeat(Quaternion.LookRotation(-up).eulerAngles.y + 180f, 360f); yield return Seconds(1f); var tw = O.Snow.WindToward; Trace(1, g.CellWorld(slab, new Vector2Int(0, 4)), new Vector3(tw.x, 0f, tw.y).normalized, $"1 begun {(wallsUphill ? "UPHILL" : "DOWNHILL")}, untouched snow"); O.Snow.WindDeg = wasT; yield return Seconds(0.3f); }
+            { float wasT = O.Snow.WindDeg; O.Snow.WindDeg = Mathf.Repeat(Quaternion.LookRotation(-up).eulerAngles.y + 180f, 360f); yield return Seconds(1f); var tw = O.Snow.WindToward; Trace(1, g.CellWorld(slab, new Vector2Int(0, 4)), new Vector3(tw.x, 0f, tw.y).normalized, $"1 begun {(wallsUphill ? "UPHILL" : "DOWNHILL")}, untouched snow"); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-wallsStills") >= 0) { yield return ClosedStills(); WallsEnd(); yield break; } yield return ClosedTest(); O.Snow.WindDeg = wasT; yield return Seconds(0.3f); }
             float gapMost = 0f, stepMost = 0f, footMost = 0f, legMost = 0f; int joints = 0, steps = 0;
             foreach (var w in slab.Walls)
             {
@@ -359,6 +420,9 @@ namespace GE.Survival.Loop.EditorTools
                     Check(!less, $"5c: wind {way3}: the walls never stop less of it than the bare slope does"); if (way3 == 0) Check(feetTell, "5c: below the box the feet stop some of it themselves"); else Check(much, $"5c: wind {way3}: 1 m behind the wall it stops a quarter more, for his body and for a fire");
                 }
                 sn.WindDeg = was;
+                // CLOSED-BOX-1: a broken wall opens the box
+                bool keepOn = g.closedShelters; g.closedShelters = true; yield return Frames(4); int stood = slab.Walls.Count(w => w && w.Blocking); bool whole = g.InClosedBox(On(mid)); var hit = slab.Walls.FirstOrDefault(w => w && w.Blocking); if (hit) hit.Damage(9999f); yield return Frames(4);
+                Check(hit && whole == (stood == 16) && !g.InClosedBox(On(mid)), $"5d: CLOSED-BOX-1: the second box, {stood} of 16 walls: it counts only if whole ({whole}), not once a wall is broken ({g.InClosedBox(On(mid))})"); g.closedShelters = keepOn;
             }
 
             // ===== 6. a breaker at a fresh wall =====
