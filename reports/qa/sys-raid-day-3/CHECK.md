@@ -1,5 +1,9 @@
 # Check: SYS-RAID-DAY-3, the raid count with the ammo box
 
+**Update at `5bdbc4db5`: PASS.** The three lines are repaired on the page and in the picture. Both now say that the end of the cap is decided but not built, and that he fills up twice until then. SYS-RAID-DAY-2 says the same.
+
+## Older check
+
 **Update at `086b155ab` (no cap on magazines): PASS WITH NOTES.** The new sums are right. Three lines still speak from before the change.
 
 Right: 128 + 450 - 230 = 348 rounds left. Ten magazines at 0.4 s take 4 s. With the 2 he brought that is 12 magazines, so 3 slots of 5. The page says that the fights were counted with 6 spare, and that 5 in a slot is a stand-in.
