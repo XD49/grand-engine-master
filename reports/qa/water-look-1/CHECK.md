@@ -1,4 +1,27 @@
-# Check: WATER-LOOK-1, can he tell open water from ice on the way to sleeper 1
+# Check: WATER-LOOK-1, corrected page
+
+**PASS.** All three notes are repaired, and the new far counts are right.
+
+Checked at `70d0a4e8b` on `coder4/water-look-1`. I counted the painted water in the test pictures again.
+
+| Before the water | The page now | My count |
+|---|---|---|
+| 150 m | 5 pixels, far right, none ahead | 5, the same |
+| 100 m | 92 ahead, 109 far right | 92 and 109, the same |
+| 50 m | 805 | 805, the same |
+
+1. **My first check was wrong too.** It said that 0 pixels at 150 m and 100 m fit the test pictures. My colour cut was too hard for red that the haze had faded. Coder 4 found it.
+2. The comparison with the Level Designer is now right: the 150 m line fits the 24 m still, the 100 m line is not tested.
+3. The counts at 24 m and 10 m are "at least" numbers, because their test pictures were not kept. The page says so.
+
+The yes and no answers did not change.
+
+Not proved: a still at 74 m before the water, dusk, night, falling snow, other seeds, and a person's eye.
+
+---
+
+## Older check, of `ec8c160c3`
+
 
 **PASS WITH NOTES.** The stills carry the yes and no answers. The "disagreement" with the Level Designer is mostly a mix-up of two ways to measure, and must be corrected.
 
@@ -19,7 +42,7 @@ Checked at `ec8c160c3` on `coder4/water-look-1`. I opened all the stills, compar
 6. **The ice colour is a mean over all ice in the picture,** near and far. The page calls it approximate. At 50 m the strip and the ice differ by 10 in red and blue.
 7. **The water count at 50 m does not match its own test picture.** The page says 372 pixels, about 120 x 5. In `3_50m_test.png` I count 805 red pixels, in a field of 136 x 12. The answer "no" can stay, the number needs a look.
 
-Holds up: the 0 pixels at 150 m and 100 m fit the test pictures. The forced things are written on each still. The water is one flat colour (0.28, 0.42, 0.52), smoothness 0.85, no texture, and the code calls it a stand-in. The yes and no answers are marked as the coder's own judgment.
+Holds up: (wrong, see above: the 0 pixels at 150 m and 100 m). The forced things are written on each still. The water is one flat colour (0.28, 0.42, 0.52), smoothness 0.85, no texture, and the code calls it a stand-in. The yes and no answers are marked as the coder's own judgment.
 
 For the Level Designer: the page says that 150 m along the line is "about 15 m before its edge". By its own table the water starts at 174 m, so it is 24 m.
 
