@@ -3,12 +3,16 @@
 **PASS WITH ONE NOTE.** Checked at `7a2673711`: the changed lines of SYS-PRICE-1, SYS-DEMAND-1, SYS-VEHICLE-1, VEHICLE-QUESTIONS-1 and SYS-COAL-2.
 
 - A crate for three nights, and one machine part in the pickaxe, are in all of them.
-- The old "comfort only" is marked as replaced.
+- The old "comfort only" is marked as replaced in the text of SYS-VEHICLE-1, but not on its sheet.
 - The page says that the machine part is not an item in the game yet, and that the pickaxe now waits for a fight.
 
 1. **SYS-VEHICLE-1's cold for riding is an old number.** The page now says so itself: -4 instead of -6, not counted again. Do not use its 700 m on an open sled.
 
 **Closed at `4d8e9ff9f`:** counted again from -6, and the sums repeat. In made clothes he shivers after 430 m on an open sled and is dead after 1.3 km. The page now says that the open sled needs a heater for the road between two bases.
+
+The Hauler holds too: with its heater it never shivers with 4 logs, and after 3.2 km when empty.
+
+**Still open, found at `4d8e9ff9f`. I missed it in my first read, when I opened no sheet:** the last line under "Decided" on `SYS-VEHICLE-1_sheet.png` still says "Fires at home may burn coal, as a comfort only". The director decided three nights a crate. The same sheet says "Coal: 3 nights a crate" further up.
 
 **In another department:** UI-BENCH-1 (line 51) still calls the pickaxe not decided, with 4 metal and 2 sticks.
 
