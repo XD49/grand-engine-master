@@ -6,7 +6,7 @@ T(40,26,"The first sleeper raid",52,INK,True); y=P(40,96,"Can he live through it
 for x,c,a,b in ((30,GRN,"By day: yes","Take the core and run. Staying to shoot is death."),(550,WARM,"At dusk: with a camp","The fight can be won. Then he needs warmth within 200 m.")):
     R(x,y,x+500,y+150,TILE); R(x,y,x+10,y+150,c,0); T(x+32,y+14,a,36,c,True); P(x+32,y+66,b,27,440)
 y+=180
-bad=("At dusk 400 m is too far to walk home.","Up to 40 machines are alive when the core comes free.","In the bot's runs out, 6 of 24 died.","A wall one piece high does not stop them.","Two high, on three sides: 90 sticks.","The rifle and this raid exist in one test scene only.")
+bad=("At dusk 400 m is too far to walk home.","Up to 40 machines are alive when the core comes free.","The run out is risky: the newest bot died once in 10.","A wall one piece high does not stop them.","Two high, on three sides: 90 sticks.","The rifle and this raid exist in one test scene only.")
 R(30,y,1050,y+62+len(bad)*44+14,TILE); T(56,y+12,"Weak points",30,RED,True); y+=62
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+8
 y+=44; H1("The fight"); 
@@ -51,6 +51,6 @@ for a,v in (("Leaves 17:48","225 m"),("Leaves 19:00","150 m"),("Leaves 21:00","5
     R(30,y,1050,y+52,TILE); T(56,y+9,a,28,INK,True); T(560,y+9,v,28,RED if v in("none","50 m") else WARM,True); y+=60
 y=P(40,y+4,"In the dark he also sees them later. If he first shoots at 15 m, 30% hits no longer give 100% but 45%. That distance is a guess.",26,1000,DIM)+36
 H1("My picks for the first test")
-for t in ("Start in the morning. Then the test is about the raid only.","Leave the raid's numbers alone until you have played it.","Fix the run out and the breaker first. That is where the bot dies."): E(45,y+13,57,y+25,GRN); y=P(74,y,t,28,950)+10
+for t in ("Start in the morning. Then the test is about the raid only.","Leave the raid's numbers alone until you have played it.","Watch the run out first. Its first 20 seconds are the most dangerous."): E(45,y+13,57,y+25,GRN); y=P(74,y,t,28,950)+10
 y+=30; H1("To decide, when dusk is tested"); y=P(40,y,"May dusk ask him to prepare a camp first?",29,1000,INK,True)+4; y=P(74,y,"My pick: yes. Other choice: the sleeper 200 m from the crash.",28,950,WARM)
 im=im.crop((0,0,im.width,int(y+26)*S)).resize((1080,int(y+26)),Image.LANCZOS); im.save("SYS-RAID-DAY-1_sheet.png")

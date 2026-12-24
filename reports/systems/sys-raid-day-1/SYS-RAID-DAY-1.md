@@ -17,7 +17,7 @@ Setup: the raid of 20 Dec, a sleeper 400 m from home, its own fire, the rifle, 1
 
 1. **The end is the dangerous part, not the middle.** Waves 8 and 9 start 7 and 2 seconds before the thaw is done. They need about 20 s to walk in. So up to 40 machines are alive when the core comes free.
 2. **Standing still after the thaw is death in my count.** That is true at every hit share up to 50%. With 20% to 50% hits he dies 8 to 19 s after the thaw.
-3. **The run out is not safe either.** In the bot runs on file, 18 of 24 got away. The other 6 died between 11 and 29 s into the run, two of them to the breaker. A bot runs worse than a player, or better: I do not know.
+3. **The run out is not safe either.** The newest bot, which sees machines and banks, got away in 9 of 10 runs. The breaker killed it once. Older bots did worse: 6 of 10, and 3 of 4 for one that ran blind. The raider coder says those early deaths were the bot's fault, not the game's (`RAID-FAULTS.md`). No player has tried it at 400 m.
 4. **A wall one piece high does not stop them.** They climb anything up to 1.5 m in 1 s. A piece is 1 m high.
 5. **A wall two pieces high costs a lot.** Three sides of 5 m are 30 pieces, so 90 sticks. That is about two big trees.
 6. **He cannot shoot over a two-high wall from the ground.** He needs a floor or a gap.
@@ -37,13 +37,13 @@ Setup: the raid of 20 Dec, a sleeper 400 m from home, its own fire, the rifle, 1
 
 **Once he carries the core, no new machine comes.** The living ones within 120 m are called to him.
 
-**My count against the bot's siege:** 77 to 80 machines sent and about 39 alive at the thaw, if a quarter to a third of the shots hit. The bot's siege sent 77 and 69, with 40 alive at most. So the wave part fits. The bites are not checked against anything.
+**My count against the bot's siege:** 77 to 80 machines sent and about 39 alive at the thaw, if a quarter to a third of the shots hit. The bot's siege sent 77 (`reports/loop/swarm-faults/gates.txt`) and 69 (`reports/loop/watch-raid-clock/gates.txt`, both on `survival/env-1`), with 40 alive at most. So the wave part fits. The bites are not checked against anything.
 
 ## The fight by how well he shoots
 
 He stands beside the fire on the snow, with no wall. 300 counted fights for each row.
 
-| Shots that hit | Alive when the core is free | If he then stays and shoots | Rounds used |
+| Shots that hit | Alive when the core is free | If he takes the core, then stays and shoots | Rounds used |
 |---|---|---|---|
 | 10% | 0% | dead at 101 s | 364 |
 | 15% | 5% | dead at 112 s | 363 |
@@ -53,6 +53,7 @@ He stands beside the fire on the snow, with no wall. 300 counted fights for each
 | 50% | 100% | dead at 139 s | 279 |
 | 70% | 100% | 46% live | 233 |
 
+- **If he leaves the core in the ice, it is worse.** The fire still burns, so 10 s after the thaw new waves of 16 come every 3.5 s, up to 40 alive. Then nobody lives, not even at 70% hits, on the snow or on the stand (the Checker's count).
 - **About one shot in four must hit.** Below that he is overrun before the thaw.
 - **If he is slow to turn to the next machine** (1 s, not 0.4 s), 30% hits give only 52% alive at the thaw.
 - **Three machines can bite at once, 14 health a bite.** From full health that is death in about 3 to 4 s.
@@ -125,7 +126,7 @@ Now he leaves a warm home, walks out, fights and walks back, all in the dark. **
 
 1. **Start the test in the morning.** Then it is about the raid only.
 2. **Leave the raid's numbers alone until the director has played it.** They liked it as it was on 20 Dec.
-3. **Put the run out and the breaker first on the bug list,** because that is where the bot dies.
+3. **Look at the run out first when it is played,** and at the breaker in it. The first 10 to 20 s are the most dangerous part.
 4. **For dusk: his own camp (A).** Nothing to build for the proof, if the walls are in.
 
 **One question for the director, when dusk is tested:** may dusk ask him to prepare a camp first? My pick: yes. The other choice is a sleeper at 200 m.
