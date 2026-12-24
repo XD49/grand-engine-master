@@ -1,3 +1,20 @@
+# Check: SND-PULSE-2, the page after my notes on the endless rise (Sound)
+
+**PASS.** All four notes are on the page and match what I measured.
+
+Checked at main `22cc21e09`, the page only. The sound files did not change. Newest park note: add 209.
+
+- The level is now -30.8 dB, 7 dB under the siren and 20 dB under the pulse.
+- The steadiness is given for both 3 s and 0.4 s.
+- The small kink at the join is written down.
+- The loop has a stop rule for death, for loading or restarting, for going out of range and for pause, with the switch on or off.
+
+**For the Lead:** Sound says one question is still with the director: does the rise come back after the blast? He may also send a new loop sound for the core.
+
+**Not proved:** the rise in the game. The stop rules are not built or heard yet.
+
+## Older check
+
 # Check: SND-PULSE-2, the endless rise replaces the siren (Sound)
 
 **PASS WITH NOTES.** The loop joins, the volume is the one in the clip he heard, and no siren rule is left in the Coder part. Two measured numbers on the page are a little off.
