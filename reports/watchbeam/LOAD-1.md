@@ -5,6 +5,7 @@ Coder 2, 2026-12-24, the code of ea8d7330b. Diagnosis only: nothing in the game 
 ## Worse than I said, or not known
 - After a big raid the slabs last up to 17 s by day and 22-23 s by night, not 5 s. (My earlier 3.4-4.9 s was a small raid.) Those are the times to the last piece; the nearest go first, and I did not time when the last VISIBLE slab goes.
 - Loading takes 2.1-2.4 s before any of this.
+- Every way that spreads the work also has one long single frame of 205-287 ms before the slabs are gone (3, 8 and 16 ms alike). I did not find out what it is.
 - The fix prices below are measured, except where it says not measured. No fix is built.
 - Footprints lose their soft edge each time their piece of land leaves and comes back, not only on a save. Read in the code, not run.
 

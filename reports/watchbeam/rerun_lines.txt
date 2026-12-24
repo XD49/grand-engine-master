@@ -1,0 +1,97 @@
+== Swarm LifeGate, 5 runs on 14ab78a70, then 5 on ec9ca0f22 (WB-11), 2026-12-24
+#### 14ab78a70 12-23 20:05 Merge survival/raid-fix-1 94d24cfda into survival/siege-join: raid s
+== rifle_14ab78a70_1 exit 0 (583 s), errors 0
+SWARMB DONE: 1 NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB ok: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 28 hits, 1 killed, best one shot 1 killed; colliders on 21
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 30 far ones aimed at (beyond the nearest 96, out to 87 m) 28 hit, 2 hit one in front, 0 passed through; 10 hidden by the ground; choosing the pool at 200 to
+== rifle_14ab78a70_2 exit 0 (555 s), errors 0
+SWARMB DONE: 2 NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through | F: three breaker deaths in a row, two sleepers: 2 of 3 clean; lines said after the wakes: the fire catches 
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB ok: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 26 hits, 2 killed, best one shot 2 killed; colliders on 20
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 37 far ones aimed at (beyond the nearest 96, out to 87 m) 28 hit, 9 hit one in front, 0 passed through; 3 hidden by the ground; choosing the pool at 200 too
+== rifle_14ab78a70_3 exit 0 (555 s), errors 0
+SWARMB DONE: 2 NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 26 hits, 0 killed, best one shot 0 killed; colliders on 22 | 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after 
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 26 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 29 far ones aimed at (beyond the nearest 96, out to 87 m) 26 hit, 3 hit one in front, 0 passed through; 11 hidden by the ground; choosing the pool at 200 to
+== rifle_14ab78a70_4 exit 0 (556 s), errors 0
+SWARMB DONE: 1 NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB ok: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 30 hits, 1 killed, best one shot 1 killed; colliders on 21
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 31 far ones aimed at (beyond the nearest 96, out to 87 m) 27 hit, 4 hit one in front, 0 passed through; 9 hidden by the ground; choosing the pool at 200 too
+== rifle_14ab78a70_5 exit 0 (590 s), errors 0
+SWARMB DONE: 3 NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 40 hits, 0 killed, best one shot 0 killed; colliders on 22 | 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after 
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 40 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 32 far ones aimed at (beyond the nearest 96, out to 87 m) 28 hit, 4 hit one in front, 0 passed through; 8 hidden by the ground; choosing the pool at 200 too
+#### ec9ca0f22 12-24 11:36 LOAD-1: the slabs after a load, the soft edges a save loses, the spl
+== rifle_ec9ca0f22_1 exit 0 (576 s), errors 0
+SWARMB DONE: 2 NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 30 hits, 0 killed, best one shot 0 killed; colliders on 22 | 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after 
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 30 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 30 far ones aimed at (beyond the nearest 96, out to 87 m) 27 hit, 3 hit one in front, 0 passed through; 10 hidden by the ground; choosing the pool at 200 to
+== rifle_ec9ca0f22_2 exit 0 (560 s), errors 0
+SWARMB DONE: 1 NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB ok: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 26 hits, 1 killed, best one shot 1 killed; colliders on 21
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 27 far ones aimed at (beyond the nearest 96, out to 87 m) 22 hit, 5 hit one in front, 0 passed through; 13 hidden by the ground; choosing the pool at 200 to
+== rifle_ec9ca0f22_3 exit 0 (582 s), errors 0
+SWARMB DONE: 3 NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 34 hits, 0 killed, best one shot 0 killed; colliders on 22 | 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after 
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 34 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 28 far ones aimed at (beyond the nearest 96, out to 86 m) 27 hit, 1 hit one in front, 0 passed through; 12 hidden by the ground; choosing the pool at 200 to
+== rifle_ec9ca0f22_4 exit 0 (552 s), errors 0
+SWARMB DONE: 2 NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 32 hits, 0 killed, best one shot 0 killed; colliders on 22 | 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after 
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 32 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 28 far ones aimed at (beyond the nearest 96, out to 84 m) 28 hit, 0 hit one in front, 0 passed through; 12 hidden by the ground; choosing the pool at 200 to
+== rifle_ec9ca0f22_5 exit 0 (553 s), errors 0
+SWARMB DONE: 1 NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB ok: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 28 hits, 3 killed, best one shot 1 killed; colliders on 19
+SWARMB ok: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 34 far ones aimed at (beyond the nearest 96, out to 86 m) 28 hit, 6 hit one in front, 0 passed through; 6 hidden by the ground; choosing the pool at 200 too
+
+== Loop axe on a thin dead tree, 3 runs on 38cf2adab and 3 on ec9ca0f22, taking turns, 2026-12-24
+#### 38cf2adab run 1, compile errors 0
+AXEW blow 16: pose -26.3, 19.8 ms after the hit moment, contact frame 69.2 ms (unscaled 69.2), t 560.732; frames before, ms(pose): 19.2(62.0deg) 19.6(66.8deg) 29.9(75.5deg) 21.8(78.1deg) 20.1(81.3deg) 19.4(84.2deg) 27.4(88.1deg) 19.1(88.9deg) 21.7(89.9deg) 22.1(85.4deg) 23.9(50.2deg) 69.2(-26.3deg)
+AXEW blow 17: pose -25.2, 7.5 ms after the hit moment, contact frame 20.5 ms (unscaled 20.5), t 562.244; frames before, ms(pose): 28.9(85.2deg) 21.2(86.6deg) 19.3(87.6deg) 21.0(88.6deg) 27.0(89.5deg) 19.5(89.8deg) 18.4(90.0deg) 21.8(87.4deg) 22.4(77.0deg) 43.5(33.8deg) 23.2(-1.5deg) 20.5(-25.2deg)
+AXEW blow 18: pose -27.4, 27.5 ms after the hit moment, contact frame 35.1 ms (unscaled 35.1), t 563.779; frames before, ms(pose): 22.9(85.3deg) 27.1(87.0deg) 22.6(88.2deg) 26.9(89.2deg) 19.8(89.7deg) 22.6(90.0deg) 24.7(88.2deg) 29.6(74.0deg) 22.8(53.6deg) 21.1(27.3deg) 23.7(-10.8deg) 35.1(-27.4deg)
+AXEW blow 19: pose -26.6, 22.2 ms after the hit moment, contact frame 34.0 ms (unscaled 34.0), t 565.278; frames before, ms(pose): 28.7(82.8deg) 23.0(84.6deg) 20.1(86.0deg) 33.0(87.8deg) 40.9(89.4deg) 25.2(89.9deg) 21.4(90.0deg) 21.9(85.5deg) 31.1(66.1deg) 28.4(34.8deg) 25.0(-3.5deg) 34.0(-26.6deg)
+LOOPA swing axe, real mouse held: 4 contacts, tree 15 cm falling True; unfocused 0 of 210 frames
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.80m side -27/90deg 0.79m side -27/90deg 0.80m
+#### ec9ca0f22 run 1, compile errors 0
+AXEW blow 15: pose -29.4, 37.9 ms after the hit moment, contact frame 39.3 ms (unscaled 39.3), t 560.926; frames before, ms(pose): 24.6(62.2deg) 31.0(70.9deg) 18.8(73.1deg) 56.0(87.3deg) 23.6(88.5deg) 18.2(89.1deg) 26.4(89.8deg) 20.8(90.0deg) 22.1(74.2deg) 20.1(42.6deg) 21.5(-22.2deg) 39.3(-29.4deg)
+AXEW blow 16: pose -26.5, 21.1 ms after the hit moment, contact frame 24.0 ms (unscaled 24.0), t 562.430; frames before, ms(pose): 20.5(85.6deg) 23.9(87.1deg) 34.3(88.7deg) 26.1(89.5deg) 20.5(89.9deg) 20.3(90.0deg) 28.1(83.5deg) 21.0(70.5deg) 20.8(50.6deg) 20.7(24.0deg) 26.1(-19.4deg) 24.0(-26.5deg)
+AXEW blow 17: pose -26.2, 19.2 ms after the hit moment, contact frame 20.6 ms (unscaled 20.6), t 563.935; frames before, ms(pose): 29.5(87.6deg) 23.9(88.7deg) 21.8(89.4deg) 19.9(89.8deg) 17.5(90.0deg) 25.6(87.2deg) 19.6(78.3deg) 18.1(64.7deg) 18.2(45.6deg) 18.2(21.3deg) 25.9(-22.4deg) 20.6(-26.2deg)
+AXEW blow 18: pose -26.4, 20.6 ms after the hit moment, contact frame 64.2 ms (unscaled 64.2), t 565.449; frames before, ms(pose): 22.1(83.0deg) 31.8(85.4deg) 28.0(87.1deg) 20.5(88.2deg) 20.3(89.0deg) 24.7(89.6deg) 29.9(90.0deg) 23.5(87.0deg) 19.1(78.1deg) 17.6(64.8deg) 20.2(43.4deg) 64.2(-26.4deg)
+LOOPA swing axe, real mouse held: 4 contacts, tree 15 cm falling True; unfocused 0 of 205 frames
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -26/90deg 0.79m side -26/90deg 0.80m side -26/90deg 0.81m
+#### 38cf2adab run 2, compile errors 0
+AXEW blow 15: pose -25.2, 7.6 ms after the hit moment, contact frame 21.1 ms (unscaled 21.1), t 561.007; frames before, ms(pose): 24.8(68.1deg) 20.9(71.8deg) 18.5(75.2deg) 20.0(79.3deg) 31.1(85.6deg) 20.8(86.9deg) 19.0(88.4deg) 18.8(89.5deg) 26.2(86.5deg) 29.6(38.1deg) 22.0(-0.6deg) 21.1(-25.2deg)
+AXEW blow 16: pose -25.8, 15.2 ms after the hit moment, contact frame 20.6 ms (unscaled 20.6), t 562.515; frames before, ms(pose): 21.4(80.7deg) 22.8(82.7deg) 33.5(85.3deg) 25.7(86.9deg) 22.6(88.1deg) 20.5(88.9deg) 78.4(87.4deg) 26.1(74.5deg) 30.9(45.1deg) 20.1(17.8deg) 19.5(-14.9deg) 20.6(-25.8deg)
+AXEW blow 17: pose -25.4, 10.9 ms after the hit moment, contact frame 20.1 ms (unscaled 20.1), t 564.015; frames before, ms(pose): 18.0(86.8deg) 14.8(87.6deg) 17.8(88.4deg) 24.2(89.3deg) 27.8(89.9deg) 21.1(90.0deg) 19.8(86.8deg) 21.0(76.6deg) 30.7(48.9deg) 20.5(22.1deg) 18.6(-8.1deg) 20.1(-25.4deg)
+AXEW blow 18: pose -26.3, 20.0 ms after the hit moment, contact frame 30.5 ms (unscaled 30.5), t 565.547; frames before, ms(pose): 18.6(86.3deg) 22.8(87.6deg) 26.3(88.7deg) 23.0(89.5deg) 22.2(89.9deg) 18.9(90.0deg) 33.2(81.7deg) 18.9(69.1deg) 18.4(51.4deg) 19.7(26.4deg) 20.2(-5.6deg) 30.5(-26.3deg)
+LOOPA swing axe, real mouse held: 4 contacts, tree 15 cm falling True; unfocused 0 of 217 frames
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -26/89deg 0.79m side -25/90deg 0.80m side -26/90deg 0.81m
+#### ec9ca0f22 run 2, compile errors 0
+AXEW blow 15: pose -25.4, 11.3 ms after the hit moment, contact frame 31.2 ms (unscaled 31.2), t 561.073; frames before, ms(pose): 23.2(61.6deg) 24.1(67.5deg) 24.2(72.9deg) 35.5(81.7deg) 22.4(83.6deg) 19.2(85.3deg) 19.5(87.5deg) 25.3(89.6deg) 19.8(90.0deg) 27.9(66.5deg) 26.6(10.0deg) 31.2(-25.4deg)
+AXEW blow 16: pose -25.5, 11.6 ms after the hit moment, contact frame 36.1 ms (unscaled 36.1), t 562.580; frames before, ms(pose): 65.8(84.6deg) 25.4(86.3deg) 28.8(87.9deg) 21.9(88.8deg) 19.6(89.4deg) 19.9(89.8deg) 18.4(90.0deg) 26.6(86.1deg) 28.2(69.8deg) 21.4(48.9deg) 23.8(17.1deg) 36.1(-25.5deg)
+AXEW blow 17: pose -26.5, 21.6 ms after the hit moment, contact frame 23.3 ms (unscaled 23.3), t 564.092; frames before, ms(pose): 23.4(85.7deg) 23.1(87.1deg) 27.4(88.4deg) 20.5(89.2deg) 20.1(89.7deg) 18.5(89.9deg) 25.8(88.8deg) 21.9(80.7deg) 27.6(59.5deg) 24.6(30.4deg) 31.8(-21.6deg) 23.3(-26.5deg)
+AXEW blow 18: pose -25.3, 9.2 ms after the hit moment, contact frame 23.2 ms (unscaled 23.2), t 565.597; frames before, ms(pose): 20.3(83.4deg) 20.6(84.9deg) 26.7(86.7deg) 21.6(87.8deg) 20.8(88.7deg) 21.7(89.4deg) 18.4(89.8deg) 47.0(86.1deg) 25.0(72.2deg) 24.8(48.6deg) 34.0(0.4deg) 23.2(-25.3deg)
+LOOPA swing axe, real mouse held: 4 contacts, tree 15 cm falling True; unfocused 0 of 208 frames
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.79m side -27/90deg 0.80m side -25/90deg 0.81m
+#### 38cf2adab run 3, compile errors 0
+AXEW blow 15: pose -26.2, 18.9 ms after the hit moment, contact frame 18.9 ms (unscaled 18.9), t 560.622; frames before, ms(pose): 19.0(69.2deg) 19.0(72.9deg) 19.2(76.8deg) 18.7(80.1deg) 28.3(85.7deg) 21.8(87.4deg) 31.5(89.9deg) 24.5(89.1deg) 29.1(48.8deg) 20.8(18.7deg) 19.1(-25.0deg) 18.9(-26.2deg)
+AXEW blow 16: pose -31.1, 45.5 ms after the hit moment, contact frame 45.9 ms (unscaled 45.9), t 562.158; frames before, ms(pose): 26.9(86.5deg) 22.1(87.7deg) 18.9(88.6deg) 35.1(89.6deg) 23.8(90.0deg) 25.1(88.3deg) 18.3(81.3deg) 28.7(59.5deg) 18.7(38.3deg) 17.9(12.6deg) 21.1(-24.2deg) 45.9(-31.1deg)
+AXEW blow 17: pose -25.2, 7.1 ms after the hit moment, contact frame 19.8 ms (unscaled 19.8), t 563.627; frames before, ms(pose): 20.2(85.0deg) 19.0(86.3deg) 18.7(87.4deg) 17.8(88.2deg) 30.0(89.3deg) 22.0(89.8deg) 22.1(90.0deg) 22.7(87.0deg) 31.2(69.5deg) 33.2(33.8deg) 23.4(-1.9deg) 19.8(-25.2deg)
+AXEW blow 18: pose -26.7, 22.9 ms after the hit moment, contact frame 24.3 ms (unscaled 24.3), t 565.143; frames before, ms(pose): 17.6(86.4deg) 20.1(87.5deg) 29.2(88.8deg) 35.0(89.8deg) 18.9(90.0deg) 18.6(89.2deg) 19.8(83.0deg) 32.0(59.7deg) 20.2(36.5deg) 18.5(9.6deg) 18.3(-22.3deg) 24.3(-26.7deg)
+LOOPA swing axe, real mouse held: 4 contacts, tree 15 cm falling True; unfocused 0 of 219 frames
+LOOPA NOT: SWING axe on a thin dead tree: 2 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -31/90deg 0.80m side -25/90deg 0.79m side -27/90deg 0.80m
+#### ec9ca0f22 run 3, compile errors 0
+AXEW blow 15: pose -25.0, 2.5 ms after the hit moment, contact frame 19.1 ms (unscaled 19.1), t 560.630; frames before, ms(pose): 20.0(64.2deg) 18.8(68.3deg) 29.9(77.0deg) 26.2(81.0deg) 19.5(83.0deg) 19.8(85.7deg) 25.4(88.7deg) 21.1(89.6deg) 22.2(89.7deg) 25.8(61.8deg) 25.0(4.6deg) 19.1(-25.0deg)
+AXEW blow 16: pose -25.4, 11.2 ms after the hit moment, contact frame 19.6 ms (unscaled 19.6), t 562.160; frames before, ms(pose): 42.3(87.4deg) 22.7(88.4deg) 21.6(89.2deg) 19.0(89.7deg) 25.2(90.0deg) 20.1(88.5deg) 19.3(81.4deg) 18.5(69.0deg) 18.9(50.6deg) 22.0(22.0deg) 19.4(-9.5deg) 19.6(-25.4deg)
+AXEW blow 17: pose -25.7, 14.4 ms after the hit moment, contact frame 19.8 ms (unscaled 19.8), t 563.679; frames before, ms(pose): 22.0(87.0deg) 20.8(88.1deg) 19.8(88.9deg) 19.9(89.5deg) 29.2(90.0deg) 20.6(89.5deg) 21.8(82.8deg) 19.0(70.9deg) 25.7(45.5deg) 19.5(19.2deg) 20.4(-14.8deg) 19.8(-25.7deg)
+AXEW blow 18: pose -25.0, 1.9 ms after the hit moment, contact frame 19.9 ms (unscaled 19.9), t 565.172; frames before, ms(pose): 28.2(85.8deg) 19.9(87.0deg) 22.0(88.1deg) 20.7(89.0deg) 40.3(89.9deg) 20.1(90.0deg) 18.8(86.7deg) 18.1(78.2deg) 24.5(58.4deg) 19.2(36.2deg) 19.9(6.9deg) 19.9(-25.0deg)
+LOOPA swing axe, real mouse held: 4 contacts, tree 15 cm falling True; unfocused 0 of 220 frames
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.81m side -26/90deg 0.79m side -25/90deg 0.79m
