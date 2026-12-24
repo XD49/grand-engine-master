@@ -1,4 +1,22 @@
-# Check: CLOTH-WIND-1, a torn cloth moved by the game's wind (with ART-CLOTH-WIND-1)
+# Check: CLOTH-WIND-1, second read (096710581)
+
+**PASS.** All seven notes are answered. The stills can go to the director.
+
+Checked at `096710581`: the new page and all 11 stills. Pictures and text only; no code changed. I ran no Unity.
+
+- Every still says on the picture what the bench forced: the wind, the turned wind, the clock, the 200 cloths.
+- The page lists the cons first, with the stronger winds not tried, the v01 cloth, and the wind at the cloth's height.
+- Its numbers match the gate log.
+
+**One thing to watch:** the clip has no words on it. Whoever shows it must say that the bench set its wind to 1.2, 2 and 4 m/s. The page does not say where the clip is: `GE-merge-12-13/GrandEngine/Logs/cloth_wind.mp4`, on this PC only.
+
+**For the Lead, still open:** which cloth goes on, v01 as tested or v02? v02 needs a new wind mesh from Art.
+
+---
+
+## Older check
+
+### Check: CLOTH-WIND-1, a torn cloth moved by the game's wind (with ART-CLOTH-WIND-1)
 
 **PASS WITH NOTES.** Everything the order asked for is there and the numbers match the gate log. Write the forced wind on the stills before the director sees them.
 
