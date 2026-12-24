@@ -233,3 +233,11 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-TRIP-UP-3: the trip already used Systems' curve (0.05, 20 m, 1.5). Nothing moves. Curve not decided.
 - LD-TRIP-UP-1 and LD-PLAY-MAP-1 have the Checker's notes.
 - Humps under the wreck: keep 0.6 m as a guess until Art answers the Lead.
+
+## 2026-12-24, night: the five-job queue, after the Checker
+- LD-CRASH-PLACE-1 v2 (a6ea7ddf0): hull middles come from CrashSite_v02.fbx. Seed 1 stays at (8, -130) by the Lead's order, though it breaks two limits. Not for the game before the Checker passes it. The first play stays on seed 1.
+- LD-PLAY-MAP-2: maps for seeds 7 and 13. Seed 7 needs the new crash place in the game.
+- LD-BEAT-3 v2: 63 % mean on 40 seeds. No rocks in the rule. The wreck's fin (8.2 m) must stay in Art's next look.
+- LD-CRAFT-CLOTHES-1 v2: coat at the crash, two soldiers in empty squares, parachute near the pilot. beat3.py places them.
+- LD-TRIP-UP-3 v3: one day on 25 of 40 seeds (12 at today's place). Windy days counted.
+- Open: burnt trees in the beat, 1 cloth at the crash (director); two days on every seed (Lead).
