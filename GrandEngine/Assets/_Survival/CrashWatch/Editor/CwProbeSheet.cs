@@ -79,7 +79,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (sh) Check22(sh.Results.TryGetValue("check.hits_small", out float want) && want == n, $"in the raid it takes the hits the check row worked out ({n})");
                 }
             }
-            if (sh) { sh.Open = true; yield return Until(() => false, 1f); sh.Open = true; ScreenCapture.CaptureScreenshot(outDir + pre + "panel.png"); yield return Until(() => false, 1f); Say("PANEL\n" + sh.Text()); }
+            if (sh) { GE.Survival.Core.OldHud.ShowTests = true; yield return Until(() => false, 1f); Say($"the test switch (F12) opens the panel: {sh.Open}"); ScreenCapture.CaptureScreenshot(outDir + pre + "panel.png"); yield return Until(() => false, 1f); Say("PANEL\n" + sh.Text()); }
             Say($"RESULT cw41 seed {T.Seed}{Tag41}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
         }
         // every fault of the format page, on the text of a good file (judged only: the running game's numbers do not move)

@@ -29,22 +29,23 @@ namespace GE.Survival.CrashWatch.EditorTools
             var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-cwSeed");
             if (ai >= 0 && ai + 1 < args.Length && int.TryParse(args[ai + 1], out int sd)) seed = sd;
             lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0; cw4 = System.Array.IndexOf(args, "-cw4") >= 0; cw5 = System.Array.IndexOf(args, "-cw5") >= 0; cw6 = System.Array.IndexOf(args, "-cw6") >= 0; cw6walk = System.Array.IndexOf(args, "-cw6walk") >= 0; { int a8 = System.Array.IndexOf(args, "-cw8"); cw8 = a8 >= 0; if (cw8 && a8 + 1 < args.Length) kase8 = args[a8 + 1]; } cw9 = System.Array.IndexOf(args, "-cw9") >= 0; cw13 = System.Array.IndexOf(args, "-cw13") >= 0; cw14 = System.Array.IndexOf(args, "-cw14") >= 0; cw15 = System.Array.IndexOf(args, "-cw15") >= 0; cw16 = System.Array.IndexOf(args, "-cw16") >= 0; cw17 = System.Array.IndexOf(args, "-cw17") >= 0; cw19 = System.Array.IndexOf(args, "-cw19") >= 0; cw20 = System.Array.IndexOf(args, "-cw20") >= 0; cw18 = System.Array.IndexOf(args, "-cw18") >= 0; model10 = System.Array.IndexOf(args, "-cwModel") >= 0; { int a10 = System.Array.IndexOf(args, "-cw10"); cw10 = a10 >= 0; if (cw10 && a10 + 1 < args.Length) mode10 = args[a10 + 1]; cm10 = ArgF(args, "-cwCm", cm10); len10 = ArgF(args, "-cwLen", len10); feedKw10 = ArgF(args, "-cwFeedKw", feedKw10); gapH10 = ArgF(args, "-cwGapH", gapH10); hold10 = ArgF(args, "-cwHold", hold10); start10 = (int)ArgF(args, "-cwStart", start10); pile10 = (int)ArgF(args, "-cwPile", pile10); missAt10 = (int)ArgF(args, "-cwMissAt", missAt10); int at = System.Array.IndexOf(args, "-cwTag"); if (at >= 0 && at + 1 < args.Length) tag10 = "_" + args[at + 1]; }
-            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = cw20 ? $"seed{seed}_" : cw3 || cw4 || cw5 || cw6 || cw6walk || cw8 ? $"seed{seed}_" : $"cw2_seed{seed}_";
+            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); if (Cw40) outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/loop/clothes_craft/")); Directory.CreateDirectory(outDir); pre = cw20 ? $"seed{seed}_" : cw3 || cw4 || cw5 || cw6 || cw6walk || cw8 ? $"seed{seed}_" : $"cw2_seed{seed}_";
             set = CwTools.Prepare(); h0 = set.heightM; art0 = set.artSeat;
             CrashWatchRig.ForceOn = !off && !Cw23; GE.Survival.WatchGaze.GazeRig.ForceOn = Cw24 || Cw25 || Cw28 || Cw29 || Cw41; GE.Survival.WatchBeam.WatchBeamRig.ForceOn = Cw24 || Cw25 || Cw28 || Cw29 || Cw41; CrashWatchRig.ShowOverride = -1f; CrashWatchPatrol.ProbeOff = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw19") < 0 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw20") < 0 && !PatrolNight;
+            if (Cw34) { cw10 = true; mode10 = "worked"; model10 = false; guardKills = 0; }
             CrashWatchRig.ProbeHearthOff = false;
             CrashWatchRig.ProbeKeepBank = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwKeepBank") >= 0;
-            if (Cw30) { CrashWatchRig.ForceOn = false; CrashWatchPatrol.ProbeOff = false; CrashWatchRig.DayStartHour = 0f; GE.Survival.Loop.EditorTools.SleeperStart.Set(true); } // the walk gate: the director's start line throws the switches, nothing else
+            if (Cw30 || Cw40 || Cw34) { CrashWatchRig.ForceOn = false; CrashWatchPatrol.ProbeOff = false; CrashWatchRig.DayStartHour = 0f; GE.Survival.Loop.EditorTools.SleeperStart.Set(true); } // the walk gate: the director's start line throws the switches, nothing else
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; siteWas = land.startSiteOn; if (Cw23) land.startSiteOn = !OldCamp; // in memory only
             EditorSceneManager.OpenScene(ScenePath);
-            running = true; jobs.Clear(); jobs.Push(Cw41 ? Run41() : Cw33 ? Run33() : Cw32 ? Run32() : Cw31 ? Run31() : Cw30 ? Run30() : Cw29 ? Run29() : Cw28 ? Run28() : Cw27 ? Run27() : Cw25 ? Run25() : Cw24 ? Run24() : Cw23 ? Run23() : Cw22 ? Run22(1) : Cw21 ? Run21() : cw20 ? Run20() : cw19 && Cold19On ? Cold19() : cw19 ? Run19() : cw18 ? Run18() : cw17 ? Run17() : cw16 ? Run16() : cw15 ? Run15() : cw14 ? Run14() : cw13 ? Run13() : cw10 ? Run10() : cw9 ? Run9() : cw8 ? Run8() : cw6walk ? Run6Walk() : cw6 ? Run6() : cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
+            running = true; jobs.Clear(); jobs.Push(Cw41 ? Run41() : Cw40 ? Run40() : Cw33 ? Run33() : Cw32 ? Run32() : Cw31 ? Run31() : Cw30 ? Run30() : Cw29 ? Run29() : Cw28 ? Run28() : Cw27 ? Run27() : Cw25 ? Run25() : Cw24 ? Run24() : Cw23 ? Run23() : Cw22 ? Run22(1) : Cw21 ? Run21() : cw20 ? Run20() : cw19 && Cold19On ? Cold19() : cw19 ? Run19() : cw18 ? Run18() : cw17 ? Run17() : cw16 ? Run16() : cw15 ? Run15() : cw14 ? Run14() : cw13 ? Run13() : cw10 ? Run10() : cw9 ? Run9() : cw8 ? Run8() : cw6walk ? Run6Walk() : cw6 ? Run6() : cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void Done(int code)
         {
             running = false; EditorApplication.update -= Step; LoopSceneTools.Land().seed = seedWas; LoopSceneTools.Land().startSiteOn = siteWas; if (set) { set.searchOn = true; set.heightM = h0; set.artSeat = art0; if (pw0 >= 0f) { set.patrolAfterWakeS = pw0; set.patrolAfterAxeS = pa0; pw0 = pa0 = -1f; } }
-            if (Cw30) GE.Survival.Loop.EditorTools.SleeperStart.Set(false); CrashWatchRig.ForceOn = false; GE.Survival.WatchGaze.GazeRig.ForceOn = false; GE.Survival.WatchBeam.WatchBeamRig.ForceOn = false; CrashWatchRig.ShowOverride = -1f; CrashWatchPatrol.ProbeOff = false; CrashWatchPatrol.ProbeHold = false; CrashWatchRig.ProbeKeepBank = false; CrashWatchPatrol.RocksBlock = true; if (Cw31 || Cw32) CrashWatchRig.PlayOn = false; CrashWatchRig.ProbeClearAir = false; CrashWatchRig.HideBeam = false; CrashWatchRig.HideGlow = false; CrashWatchRig.HideBody = false; GE.Survival.Camp.DayFog.ForceLift = -1f;
+            if (Cw30 || Cw40 || Cw34) GE.Survival.Loop.EditorTools.SleeperStart.Set(false); CrashWatchRig.ForceOn = false; GE.Survival.WatchGaze.GazeRig.ForceOn = false; GE.Survival.WatchBeam.WatchBeamRig.ForceOn = false; CrashWatchRig.ShowOverride = -1f; CrashWatchPatrol.ProbeOff = false; CrashWatchPatrol.ProbeHold = false; CrashWatchRig.ProbeKeepBank = false; CrashWatchPatrol.RocksBlock = true; if (Cw31 || Cw32) CrashWatchRig.PlayOn = false; CrashWatchRig.ProbeClearAir = false; CrashWatchRig.HideBeam = false; CrashWatchRig.HideGlow = false; CrashWatchRig.HideBody = false; GE.Survival.Camp.DayFog.ForceLift = -1f;
             Debug.Log($"CWPROBE seed {seed} done, exit {code}"); EditorApplication.Exit(code);
         }
         static GE.Survival.Camp.PlayLog hush;
@@ -52,14 +53,14 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             if (!running) return;
             if (EditorApplication.isPlaying && !hush) { hush = Object.FindAnyObjectByType<GE.Survival.Camp.PlayLog>(); if (hush) { hush.enabled = false; if (Time.timeScale == 0f) { Time.timeScale = 1f; AudioListener.volume = 1f; Say("the play log had paused the game before the gate could stop it: let go"); } } } // the play log pauses the game when someone clicks another window: a gate stood still for 25 minutes (12-25; the same line as WatchBeamTools)
-            if (EditorApplication.timeSinceStartup - t0 > (Cw30 || Cw22 ? 3000 : 1500)) { Say("TIMEOUT"); Done(2); return; }
+            if (EditorApplication.timeSinceStartup - t0 > (Cw30 || Cw40 || Cw22 ? 3000 : 1500)) { Say("TIMEOUT"); Done(2); return; }
             if (stop22) { if (EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode) return; stop22 = false; Next22(); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return;
-            try { if (Cw30) GE.Survival.Loop.EditorTools.GateInput.Tick(); if (PatrolNight) Guard(); var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
+            try { if (Cw30 || Cw40) GE.Survival.Loop.EditorTools.GateInput.Tick(); if (PatrolNight || Cw34) Guard(); var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
             catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
-        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(Cw41 ? "41sheet" + Tag41 : Cw33 ? "33way" : Cw32 ? "32nan" : Cw31 ? "31fix1" : Cw30 ? "30walk" : Cw29 ? "29sleepers" : Cw28 ? "28rocks" : Cw27 ? "27hull" : Cw26 ? "26field" : Cw25 ? "25" : Cw24 ? "24" : Cw23 ? "23" + (OldCamp ? "old" : "") : Cw22 ? "22" : Cw21 ? "21" : cw20 ? "20" : cw19 ? "19" + tag19 : cw18 ? "18" : cw17 ? "17" : cw16 ? "16" : cw15 ? "13a" : cw14 ? "14" : cw13 ? "13" : cw10 ? (real11 ? (model10 ? "11" : "12") : "10") + mode10 + tag10 + (PatrolNight ? "_patrol" : "") : cw9 ? "9" : cw8 ? "8" + kase8 : cw6walk ? "6walk" + (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideCrash") >= 0 ? "_nocrash" : System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideWatcher") >= 0 ? "_nowatcher" : "") : cw6 ? "6" : cw5 ? "5" : cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
+        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(Cw41 ? "41sheet" + Tag41 : Cw34 ? "34night" : Cw40 ? "40" + Tag40 : Cw33 ? "33way" : Cw32 ? "32nan" : Cw31 ? "31fix1" : Cw30 ? "30walk" : Cw29 ? "29sleepers" : Cw28 ? "28rocks" : Cw27 ? "27hull" : Cw26 ? "26field" : Cw25 ? "25" : Cw24 ? "24" : Cw23 ? "23" + (OldCamp ? "old" : "") : Cw22 ? "22" : Cw21 ? "21" : cw20 ? "20" : cw19 ? "19" + tag19 : cw18 ? "18" : cw17 ? "17" : cw16 ? "16" : cw15 ? "13a" : cw14 ? "14" : cw13 ? "13" : cw10 ? (real11 ? (model10 ? "11" : "12") : "10") + mode10 + tag10 + (PatrolNight ? "_patrol" : "") : cw9 ? "9" : cw8 ? "8" + kase8 : cw6walk ? "6walk" + (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideCrash") >= 0 ? "_nocrash" : System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideWatcher") >= 0 ? "_nowatcher" : "") : cw6 ? "6" : cw5 ? "5" : cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
 
         static TerrainOne T => Object.FindAnyObjectByType<TerrainOne>();
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
@@ -211,7 +212,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (r == null || !r.Built) { Say("the Watcher did not build"); Done(2); yield break; }
             yield return Seconds(2f); var P = r.GetComponent<CrashWatchPanel>();
             Say($"=== WORLD-CW-5, seed {T.Seed}, screen {Screen.width} x {Screen.height} ===");
-            In5.Begin(); int bad = 0;
+            In5.Begin(); int bad = 0; GE.Survival.Core.OldHud.ShowTests = true;
             System.Func<Key, IEnumerator> tap = k => Tap5(k);
             System.Action<bool, string> chk = (ok, what) => { if (!ok) bad++; Say($"{(ok ? "ok  " : "FAIL")} {what}"); };
             yield return tap(Key.Period); chk(P.Open, "'.' opens the sliders");
@@ -224,7 +225,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return tap(Key.Period); chk(P.Open, "Alt+. still opens the sliders"); yield return tap(Key.Period); chk(!P.Open, "Alt+. still closes them");
             In5.Hold(Key.LeftAlt, false); In5.Tick(); yield return null; yield return null;
             // the mouse: Esc frees the cursor, then a click on the button
-            yield return tap(Key.Escape); var br = CrashWatchPanel.ButtonRect; var at = new Vector2(br.center.x, Screen.height - br.center.y);
+            GE.Survival.Core.OldHud.ShowTests = true; yield return tap(Key.Escape); var br = CrashWatchPanel.ButtonRect; var at = new Vector2(br.center.x, Screen.height - br.center.y);
             Say($"after Esc the cursor is {Cursor.lockState}");
             yield return Click5(at); chk(P.Open, "a click on the 'Watcher' button opens the sliders");
             yield return Click5(at); chk(!P.Open, "a click on it again closes them");
@@ -1410,7 +1411,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Say($"  open: the same fire laid in the open, {Flat(fireAt - hullFire).magnitude:0} m from the hull fire's place; he stands 1.3 m to its lee, body shelter there {sn.ShelterAt(bodyAt, 1.8f):0.00}, flame shelter {sn.FireShelterAt(fireAt):0.00}");
             }
             else Say($"  the hull spot: in {part}, {Flat(hullBody - sp).magnitude:0.0} m from where he wakes; body shelter {sn.ShelterAt(hullBody, 1.8f):0.00}; the fire's place 1.3 m from him, flame shelter {sn.FireShelterAt(hullFire):0.00}");
-            bodyAt.y = T.Gen.Height(bodyAt.x, bodyAt.z); float yaw = Mathf.Atan2((fireAt - bodyAt).x, (fireAt - bodyAt).z) * Mathf.Rad2Deg; O.Move.Place(bodyAt, yaw); var pt = O.Valley.Player.transform;
+            bodyAt.y = T.Gen.Height(bodyAt.x, bodyAt.z); float yaw = Mathf.Atan2((fireAt - bodyAt).x, (fireAt - bodyAt).z) * Mathf.Rad2Deg; if (!Cw34) O.Move.Place(bodyAt, yaw); var pt = O.Valley.Player.transform; if (Cw34) { yield return Walk34(r, bodyAt, yaw); if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw34walk") >= 0) { Say($"RESULT cw34 walk only: {(walk34Ok ? "PASS" : "1 FAILED")}"); Done(walk34Ok ? 0 : 1); yield break; } }
             yield return Seconds(3f);
             // what wood lies about today (the world's own scatter is made real within 35 m of him): loose, cold, not the site's fires
             { var site = new HashSet<WoodPiece>(); foreach (var l in r.FireWood) foreach (var p in l) site.Add(p);
@@ -1604,7 +1605,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (Mathf.Floor(hn * 2f) != lastHalf)
                 {
                     lastHalf = Mathf.Floor(hn * 2f); var rd = sn.Now;
-                    Say($"  {O.Clock.Face}  {sn.Weather.Kind}, open wind {sn.Weather.WindMs:0.0} m/s, air {rd.AirC:0.0} C | him ({(onTrip ? "OUT at the pile" : "at the fire")}): shelter {rd.Shelter:0.00}, wind {rd.WindMs:0.0} m/s, fire heat {cb.HeatNow:+0.0;-0.0} [{FireWhere()}], feels {cb.FeltNow:0.0} C, warmth {cb.RateNow:+0.00;-0.00}/s -> warmth {cb.Warmth:0}, health {cb.Health:0}{(kept ? " (kept alive)" : "")} | fire {kw:0.0} kW, {flames} seg in flame, {embers} ember, {kg:0.00} kg of wood on it, snow on it {SnowOn(mine):0.00} kg, fed {fed}");
+                    Say($"  {O.Clock.Face}  {sn.Weather.Kind}, open wind {sn.Weather.WindMs:0.0} m/s, air {rd.AirC:0.0} C | him ({(onTrip ? "OUT at the pile" : "at the fire")}): shelter {rd.Shelter:0.00}, wind {rd.WindMs:0.0} m/s, fire heat {cb.HeatNow:+0.0;-0.0} [{FireWhere()}], feels {cb.FeltNow:0.0} C, warmth {cb.RateNow:+0.00;-0.00}/s -> warmth {cb.Warmth:0}, health {cb.Health:0}{(kept ? " (kept alive)" : "")} | fire {kw:0.0} kW, {flames} seg in flame, {embers} ember, {kg:0.00} kg of wood on it, snow on it {SnowOn(mine):0.00} kg, fed {fed}{(Cw34 ? Gaze34() : "")}");
                 }
                 yield return null;
             }
@@ -1613,6 +1614,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  RESULT warmth: lowest {minW:0} at {minWAt}; lowest health {minHealth:0}; shivering (under {cs.shiverAt}) first {shiverAt ?? "never"}, {shiverS / hourS * 60f:0} game minutes in all; freezing (under {cs.freezeAt}) first {freezeAt ?? "never"}, {freezeS / hourS * 60f:0} game minutes; warmth 0 first {zeroAt ?? "never"}, {zeroS / hourS * 60f:0} game minutes; dead at {deadAt ?? "never"}");
             if (walk10) { if (stuckAt.Length > 0) Say("  where he stuck:" + stuckAt); Say($"  RESULT real trips: he walked {walkedM:0} m on his own feet; stuck {stuck} times; the probe helped (put him at his place) {helped} times; fed pieces at rest: {(rests.Length > 0 ? rests : "-")}; on the fire {onFireSaid} of {fed}; caught by morning {fedList.FindAll(q => System.Array.Exists(q.S, g => g.S != SegState.Cold)).Count} of {fedList.Count}; laid by the crash's own rule {r.FeedsLaid} (last gap {r.FeedGapM * 100f:0.0} cm), wood held in place {r.HearthHolds} times; the farthest he drifted from his place while at the fire {maxDrift:0.00} m; the most his feet were off its height when he came back {upMax:0.0} m"); In5.End(); }
             Say($"  RESULT wood at the morning ({O.Clock.Face}): {left} laths left on the site of {piles.Count * pile10}; {kgEnd:0.00} kg unburnt on the fire; the probe put him back in place {moved} times; fed pieces put back on the fire {putBack} times; feet in the flame {burnS:0.0} s{(burnWhen.Length > 0 ? " at " + burnWhen : "")}");
+            if (Cw34) { if (walk10) In5.End(); Done(End34(deadAt, helped, moved, fed, missed, minW, minHealth, stuck, 0)); yield break; }
             Done(0);
         }
         static float SnowOn(List<WoodPiece> l) { float k = 0f; foreach (var p in l) k += p.SnowKg; return k; }

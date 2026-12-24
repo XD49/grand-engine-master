@@ -2,6 +2,7 @@
     "name": "GE.Survival.Playground.Editor",
     "rootNamespace": "GE.Survival.Playground.EditorTools",
     "references": [
+        "GE.Survival.Hud",
         "GE.Survival.Core",
         "GE.Survival.Move",
         "GE.Survival.Playground",

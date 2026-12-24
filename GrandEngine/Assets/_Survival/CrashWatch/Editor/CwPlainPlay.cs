@@ -15,11 +15,19 @@ namespace GE.Survival.CrashWatch.EditorTools
         const string Pref = "GE.CwPlainPlay.On", Menu = "GE/Plain Play starts the sleeper world", SleeperKey = "GE.SleeperStart.PlayOn"; // SleeperStart's own session key: its hook re-throws after the domain reload and takes the switches off after the Play
         public static bool On { get => EditorPrefs.GetBool(Pref, true); set => EditorPrefs.SetBool(Pref, value); }
         public static bool UnderAGate => Application.isBatchMode || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-executeMethod") >= 0;
-        static CwPlainPlay() { EditorApplication.playModeStateChanged += Changed; }
+        static CwPlainPlay() { EditorApplication.playModeStateChanged += Changed; ApplyHour(); /* also after the domain reload on Play */ }
         [MenuItem(Menu, priority = -99)] static void Toggle() { On = !On; Debug.Log($"PLAIN PLAY: the Play button {(On ? "starts the sleeper world" : "plays the scene as it is on disk (the old camp)")}"); }
         [MenuItem(Menu, true)] static bool ToggleShown() { UnityEditor.Menu.SetChecked(Menu, On); return true; }
+        // ONE-WORLD-1 item 2 (Lead 12-25): the start hour as a switch. Ticked: the crash's own 20:00 wake, the first night at the hull. Not ticked: the noon start of the director's first play.
+        // One editor's choice (EditorPrefs); the gates and probes set the hour themselves and are not touched. Noon stays the default until the night gate (cw34) has passed and the Lead says so.
+        const string NightPref = "GE.CwPlainPlay.NightStart", NightMenu = "GE/Sleeper world starts at night (20:00)";
+        public static bool NightStart { get => EditorPrefs.GetBool(NightPref, false); set => EditorPrefs.SetBool(NightPref, value); }
+        static void ApplyHour() { if (!UnderAGate) CrashWatchRig.DayStartHour = NightStart ? 0f : 12f; }
+        [MenuItem(NightMenu, priority = -98)] static void ToggleNight() { NightStart = !NightStart; ApplyHour(); Debug.Log($"SLEEPER start: the next Play begins at {(NightStart ? "20:00, the first night at the crash" : "noon")}"); }
+        [MenuItem(NightMenu, true)] static bool ToggleNightShown() { UnityEditor.Menu.SetChecked(NightMenu, NightStart); return true; }
         static void Changed(PlayModeStateChange st)
         {
+            if (st == PlayModeStateChange.ExitingEditMode) ApplyHour();
             if (st != PlayModeStateChange.ExitingEditMode || !On || UnderAGate) return;
             if (EditorSceneManager.GetActiveScene().path != GE.Survival.Loop.EditorTools.SleeperStart.LoopScene) return;
             if (SessionState.GetBool(SleeperKey, false)) return; // the menu already did it

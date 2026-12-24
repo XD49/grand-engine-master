@@ -805,9 +805,12 @@ namespace GE.Survival.Loop.Grid
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         void OnDisable() { BreakCells.UnregisterStack(this); LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
 
+        // HUD-1 step 2: for the one HUD
+        public string BuildWord => Holding == Piece.None ? "" : aimOk ? $"{Name(Holding).ToLowerInvariant()}: set it" : $"{Name(Holding).ToLowerInvariant()}: {aimWhy}";
+        public string BuildLine => Holding == Piece.None ? "" : $"{Cost(Holding)}     right mouse: take back{(Holding == Piece.Stair ? "     R: turn" : "")}     B: next";
         void OnGUI()
         {
-            if (Holding == Piece.None) return;
+            if (Holding == Piece.None || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { fontSize = 15 }; st.normal.textColor = aimOk ? new Color(0.75f, 1f, 0.75f) : new Color(1f, 0.75f, 0.7f);
             string s = $"BUILD: {Name(Holding)}   ({Cost(Holding)})   {(aimOk ? "left mouse: set it" : aimWhy)}   right mouse: take back{(Holding == Piece.Stair ? "   R: turn" : "")}   B: next";
             GUI.Label(new Rect(Screen.width * 0.5f - 420f, Screen.height * 0.5f + 40f, 840f, 26f), s, st);

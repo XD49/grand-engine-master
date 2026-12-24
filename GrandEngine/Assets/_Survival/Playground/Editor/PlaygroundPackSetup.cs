@@ -11,7 +11,7 @@ namespace GE.Survival.Playground.EditorTools
     /// <summary>PLAY-INV-1: writes the asset that hands the game's inventory numbers to the pack. -executeMethod ...PlaygroundPackSetup.Make</summary>
     public static class PlaygroundPackSetup
     {
-        const string At = "Assets/_Survival/Playground/Resources/PlaygroundPackRefs.asset", CarryAt = "Assets/_Survival/Inventory/Settings/CarrySettings.asset";
+        const string At = "Assets/_Survival/Playground/Resources/PlaygroundPackRefs.asset", CarryAt = "Assets/_Survival/Inventory/Resources/CarrySettings.asset";
         const string Csv = "../reports/systems/sys-carry-1/weights.csv";
 
         /// <summary>Systems' weights.csv (id, name, weight, stack, ...) into the asset: weights and stacks only, the limit and its rule stay as set</summary>
@@ -30,9 +30,9 @@ namespace GE.Survival.Playground.EditorTools
             {
                 var f = lines[i].Split(',');
                 if (f.Length < 4) continue;
-                // sticks: the wood rules say how many (the table's note); the soldiers' cloth is 'scrap' in the code
+                // the soldiers' cloth is 'scrap' in the code
                 string id = f[0] == "scrap_cloth" ? "scrap" : f[0];
-                rows.Add(new CarrySettings.Row(id, float.Parse(f[2], CultureInfo.InvariantCulture), id == "stick" ? 0 : int.Parse(f[3])));
+                rows.Add(new CarrySettings.Row(id, float.Parse(f[2], CultureInfo.InvariantCulture), int.Parse(f[3])));
             }
             c.weights = rows;
             EditorUtility.SetDirty(c);
@@ -51,7 +51,7 @@ namespace GE.Survival.Playground.EditorTools
             r.carry = AssetDatabase.LoadAssetAtPath<CarrySettings>(CarryAt);
             if (!r.carry)
             {
-                if (!AssetDatabase.IsValidFolder("Assets/_Survival/Inventory/Settings")) AssetDatabase.CreateFolder("Assets/_Survival/Inventory", "Settings");
+                if (!AssetDatabase.IsValidFolder("Assets/_Survival/Inventory/Resources")) AssetDatabase.CreateFolder("Assets/_Survival/Inventory", "Resources");
                 r.carry = ScriptableObject.CreateInstance<CarrySettings>();
                 AssetDatabase.CreateAsset(r.carry, CarryAt);
                 Weights(r.carry);

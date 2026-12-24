@@ -10,7 +10,7 @@ namespace GE.Survival.Core
         public static float FarClipMinM = 0f;
         // KEYS-2 (Lead 12-18, the key 9 lesson): in play the debug keys need Alt held (OneRig sets it from DebugKeysNeedAlt)
         public static bool DebugKeysNeedAlt;
-        public static bool DebugOk(UnityEngine.InputSystem.Keyboard kb) => kb != null && (!DebugKeysNeedAlt || kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
+        public static bool DebugOk(UnityEngine.InputSystem.Keyboard kb) => kb != null && (!DebugKeysNeedAlt || (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed) && (OldHud.Tests || kb.rKey.wasPressedThisFrame || kb.f5Key.wasPressedThisFrame || kb.f9Key.wasPressedThisFrame)); // Lead 12-25: over the one HUD the Alt test keys need F12 too; start over (R), save (F5) and load (F9) stay on Alt alone
         public static bool HelpShown = true; // KEYS-1: H (the snow rig's key) shows or hides every help line in the scene
         public static void Reset() { FogEndM = 0f; FogStartM = -1f; FlakeMul = 1f; HelpShown = true; FarClipMinM = 0f; }
     }

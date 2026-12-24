@@ -11,7 +11,6 @@ using GE.Survival.One;
 using GE.Survival.Snow;
 using GE.Survival.Swarm;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace GE.Survival.CrashWatch
 {
@@ -27,7 +26,7 @@ namespace GE.Survival.CrashWatch
     {
         public const string FileName = "Balance/numbers.csv";
         public static CrashWatchSheet I { get; private set; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; oldHud = null; oldHudLooked = false; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; }
 
         // ---------------- the file ----------------
         public sealed class Row { public string Name, Text, Unit; public float Value, Lo, Hi; public bool Ok; }
@@ -289,7 +288,7 @@ namespace GE.Survival.CrashWatch
         }
         void Update()
         {
-            KeyTick(); if (Data == null || Data.Refused) return; if (t0 < 0f) t0 = Time.time;
+            if (Data == null || Data.Refused) return; if (t0 < 0f) t0 = Time.time;
             if (!readBack && Time.time - t0 >= 1f)
             {
                 readBack = true; var done = new HashSet<Type>(); foreach (var h in homes) if (done.Add(h.On)) foreach (var o in Live(h.On)) ReadOne(o);
@@ -368,14 +367,8 @@ namespace GE.Survival.CrashWatch
         public string LogLine = "";
 
         // ---------------- the test panel (F12) ----------------
-        // F12 is the one switch of the test lines (OldHud.ShowTests on the HUD branch). It is looked up by name once: while that code is not on this branch the panel reads F12 itself
-        static System.Reflection.PropertyInfo oldHudP; static System.Reflection.FieldInfo oldHud; static bool oldHudLooked; public bool Open; GUIStyle st; string text = ""; float textT = -9f;
-        void KeyTick()
-        {
-            if (!oldHudLooked) { oldHudLooked = true; var t = Type.GetType("GE.Survival.Core.OldHud, GE.Survival.Core", false); if (t != null) { oldHud = t.GetField("ShowTests"); oldHudP = t.GetProperty("ShowTests"); } }
-            if (oldHud != null) Open = (bool)oldHud.GetValue(null); else if (oldHudP != null) Open = (bool)oldHudP.GetValue(null);
-            else { var kb = Keyboard.current; if (kb != null && kb.f12Key.wasPressedThisFrame) Open = !Open; }
-        }
+        // F12 is the one switch of the test lines (the HUD's OldHud.ShowTests)
+        public bool Open => GE.Survival.Core.OldHud.ShowTests; GUIStyle st; string text = ""; float textT = -9f;
         public string Text()
         {
             var b = new System.Text.StringBuilder(); b.Append("balance sheet ").Append(Data.Date).Append("   (F12)\n");

@@ -38,12 +38,15 @@ Nothing here is merged from another coder yet. The HUD merge (UI-BUILD-1) is the
 | hull + fed fire, first run (bot stuck) | alive, WEAK | 0 for 27 min (from 03:34) | 33 | overwritten; numbers here |
 | hull + fed fire, clean run | alive at 07:12 | 85 (at 04:08) | 100 | `night/night_nobank_worked.txt` |
 | hull alone, no fire | DEAD 22:06 | 0 at 21:22 | - | `night/night_nobank_alone.txt` |
-| fire alone, open ground | DEAD 22:05 | 0 at 21:21 | - | `night/night_nobank_open.txt` |
+| fire alone, open ground (valid run, 12-25; the hold rule FORCED off) | DEAD 02:02 | 0 at 01:15 | 3 | `night/night_nobank_open_FIXED_with_trace.txt` |
+| ~~fire alone, open ground~~ VOID (no fire beside him, weak point 4) | ~~DEAD 22:05~~ | - | - | `night/night_nobank_open.txt`, void |
 
 - Clean run: 5 trips of 9 to 10 s (11 to 12 game minutes), stuck 0 times, helped 0 times. The worst trip cost 15 warmth at -29.4 felt in the blizzard. 5 of 5 laths on the fire and caught. 3 of 8 left at morning. Never shivering.
 - The bank held nothing up: it stood 40 m from the hull spot. His shelter in the hull is 0.89 without it.
 - No balance number changed. 0 exceptions and 0 NaN lines in every night.
-- Before any of these, with the way search still broken (no way found at all), the very first hull + fire night ended DEAD at 05:25: `night/night_bank_off_worked.txt` (and `night_bank_off_open.txt`, fire alone, dead 22:05). So three hull + fire runs in all: dead (bot found no way), weak (bot stuck on the way home), clean.
+- Before any of these, with the way search still broken (no way found at all), the very first hull + fire night ended DEAD at 05:25: `night/night_bank_off_worked.txt` (and `night_bank_off_open.txt`, fire alone: VOID, the same fault as weak point 4). So three hull + fire runs in all: dead (bot found no way), weak (bot stuck on the way home), clean.
+- The valid fire-alone run was made with a trace version of the probe: its lines carry a longer bracket (the wood's own felt heat, the groups, the pieces' places) than the pushed probe prints. The pushed probe prints only "the nearest fire the game counts is N m from him".
+- The office gate fixes ran on seed 1 only here. The office runs cw24, cw25 and cw28 on eb6c80a9f for seeds 1, 2, 3, 7 and 13 (the Office Lead's word, 12-25); not run by me.
 - The bank-kept nights were not run. With the bank 40 m off there is nothing to compare.
 
 ### Why the bot stuck (the Checker asked for this by itself)
@@ -105,3 +108,137 @@ Three reds, said plainly:
 
 Not run for this push: the bank-kept nights; any seed but 1; a windowed hand try of plain Play; a director-build still.
 The "exceptions" counts 4 and 12 in the two windowed runs are the editor's own UI render lines (`UIElements.UIR`), not game code.
+
+## Step 1: the HUD is merged (12-25, after eb6c80a9f)
+
+Two merges of Coder 6's `survival/hud-sleeper-1`: 3d7343f1c, then fad7346c7 (the Alt test keys behind F12; Alt+R, Alt+F5, Alt+F9 stay live). No conflict in either. On the Lead's word. The Checker had passed UI-BUILD-1 merged; **the Checker had not read fad7346c7 when I merged it.**
+
+Weak points first:
+- **The walk gate still ends DEAD**, this time on the run home with the core (the machines tore him down). 0 checks failed, stuck 0, 583 m walked. "F takes a piece of the felled tree" passed in this run; in the run before the merge it failed. The office traced that failure to the bot's aim (the crosshair meets the long trunk 2.6 m off); one case is untested (F on the top log when the wanted log lies under it). Not settled.
+- **The burning-stand cost test is red again: 0.230 ms against 0.200**, in the full EditMode run with other Unity processes open. Still not run on a quiet machine.
+- **SleeperWorldGate is red on the one known rifle line** (18 deg, limit 12). Coder 5's.
+- cw28 still runs the old night start (73 rocks). Not run in the sleeper start.
+- Not run on the merge: the three hull nights, cw32, cw33, any seed but 1. Not tried by hand: F12, plain Play.
+- The "exceptions" counts in the three windowed runs (4, 16, 8) are the editor's own UI render lines (`UIElements.UIR`), as before.
+
+| gate, seed 1, on the merged world | result |
+|---|---|
+| cw31 (7 checks) | PASS |
+| cw22 | PASS |
+| cw24 | PASS |
+| cw25, cw26 | PASS, PASS |
+| cw28 | PASS (73 rocks, old night start) |
+| cw29 | PASS |
+| EditMode, all | 595 pass, 1 FAIL (burning-stand cost 0.230 ms), 9 skipped of 605 |
+| SleeperWorldGate | RED, the rifle line only |
+| walk gate cw30, 1 run (the clock FORCED from 20:00 to 12:00 by the gate) | DEAD on the run home with the core; 0 checks failed |
+| HudGate.Sleeper | PASSED |
+
+Full output: `reports/sleeper1/gates_hud_merge.txt`, `reports/sleeper1/editmode_hud_merge.xml`.
+
+The rock group that goes 2 s after the start (the Checker's note 4): it stood **410 m from the wake spot** (cw31 log). The fog and the distance hide it; I did not take a still to prove that.
+
+Repairs after the Checker's read of 4488e786a (12-25):
+- **The fire's words came in with the HUD merge and were ON** (`FireLastSettings.on = true`), while FIRE-STATUS-1 is still sent back by the Checker. I did not say so above. Lead ruling 12-25: off in the director's play, behind F12, until FIRE-STATUS-1 passes. Done in the next push: one line, `FireScene/WoodFireLast.cs` 159 (not my file; on the Lead's word). The setting itself is untouched.
+- The 410 m line and every "Exception" line of the windowed runs are now in a pushed file: `reports/sleeper1/gates_clothes_merge_log_lines.txt` (from the clothes-merge runs; the same lines).
+- The Checker has since read fad7346c7: pass.
+
+## Step 2: CLOTHES-CRAFT-1 is merged (12-25)
+
+Coder 4's `coder4/clothes-craft-1` at 3b6b05bcb, on the Lead's word after the Checker's pass. No conflict. The price (coat + 3 cloth) is as built. One line of mine on top, as Coder 4 asked: `CrashWatch/ClothesTeach.cs` OnGUI draws only behind F12.
+
+Weak points first:
+- **The walk gate is red again in the old place**: DEAD while carrying wood to the sleeper's fire, and check 5 failed ("he carries it 38 m to the sleeper's fire ... it lies 33.0 m from the fire spot": he died with the tree 33 m short). In the run on the HUD merge the same gate got through that part and died later. One run each time; I cannot say the clothes merge changed anything. The clock is FORCED from 20:00 to 12:00 by the gate.
+- **With the fire's words behind F12, `Loop/Editor/FireStatusGate.cs` will read no words** unless it switches the test text on. Not my file; not run; told to the Lead.
+- Burning-stand cost red in the full EditMode run, machine not quiet. Rifle line red as known.
+- After the fire-words line only HudGate.Sleeper was run again (PASSED). The other gates below ran just before that line.
+- Not run: the hull nights, any seed but 1. Not tried by hand: F12, plain Play, making the clothes.
+
+| gate, seed 1, on the clothes merge | result |
+|---|---|
+| cw40 (Coder 4's clothes gate) | clothes made at 235 s, red lines 0, stuck 0 |
+| cw31 | PASS |
+| cw22, cw24, cw25, cw26, cw28, cw29 | PASS, all six |
+| EditMode, all | 595 pass, 1 FAIL (burning-stand cost), 9 skipped of 605 |
+| SleeperWorldGate | RED, the rifle line only |
+| walk gate cw30, 1 run (clock FORCED to 12:00) | DEAD carrying wood to the fire; 1 check failed (5) |
+| HudGate.Sleeper (before and after the fire-words line) | PASSED, PASSED |
+
+Full output: `reports/sleeper1/gates_clothes_merge.txt`, `editmode_clothes_merge.xml`, `gates_clothes_merge_log_lines.txt`.
+
+## The walk gate series (12-25): 10 of 10 died, on both commits
+
+Seed 1, noon start (clock FORCED from 20:00), real keys, nothing keeps him alive. Facts: `reports/sleeper1/walk/series/`.
+
+| commit | runs | died | step | cause said | F took no piece |
+|---|---|---|---|---|---|
+| e8fe272f2 (clothes merged) | 5 | 5 | carrying wood to the fire | the machines, 5 of 5 | 3 of 5 |
+| 4488e786a (before the clothes merge) | 5 | 5 | carrying wood to the fire | the machines 4, froze 1 | 2 of 5 |
+
+- It is not a flaky bot and it is not the clothes merge. The same death comes on the commit before.
+- Where: about 333 m from the crash, 30 to 34 m from the sleeper, by the felled tree (8, 204). One froze 12 m from the sleeper. Two runs print the crash as the place; that is read after the game moved him back, not where he died.
+- What kills him: cold first, then the patrol. He leaves with warmth 100 at 12:01 and reaches the sleeper with warmth 9 to 11 at 14:33, coat on. The play log has his warmth at 0 from about 280 s, while he fells the tree. The three patrol machines followed him the 360 m (0 fights on the way) and stand 3 m from him when he dies. Their bite is 8 health each 1.1 s. He carries the tree with the rifle on his back.
+- The bot's part: it does not light a fire at the sleeper before it fells, and it does not shoot while it carries. So the gate does not prove a player dies here. It proves a walk with no fire stop ends at warmth 0.
+- The bot's aim: in 5 of 10 runs F took no piece of the felled tree ("the crosshair is on nothing", or the thin tree 1.6 to 2.1 m out of reach). Still open: bot aim or game.
+- Not explained: one earlier run on 4488e786a passed this step and died later, on the run home with the core. Five of five now die earlier on the same commit.
+- No balance number was changed.
+
+Owed notes from the Checker's pass on the clothes merge:
+- The walk gate wears the coat only, never the new clothes. No run makes the clothes and then walks.
+- The burning-stand cost read 0.292 ms (0.230 on the HUD merge, limit 0.200). One run on a quiet machine is still owed.
+- HudGate.Sleeper only logs what the fire says. It does not fail if words show with F12 off. Its PASSED does not prove the fire-words line.
+
+## The first night gate cw34 (12-25): RED, work in progress
+
+- 20:00 start, seed 1. He did not reach his place in the hull on his own feet: 26 m off after 90 s, about 0.09 m/s for 80 s near (1.5, -135.7). Cause not found yet. FORCED: placed at the hull.
+- After that he lived to the morning: fed 5 of 5 laths himself, lowest warmth 7, lowest health 35. FORCED: the probe shot the 3 patrol machines.
+- The start hour is a menu tick, noon by default until this gate passes.
+
+### Corrections to the walk gate series, after the Checker's pass (12-25)
+
+- The bot changed at aefe24ade: since then `CwProbeWalk.cs` always searches the wreck for matches, 12 s more. The Checker counted: before that edit 6 of 9 runs passed the carrying step, since then 1 of 13. So the series compares the game with a slower bot, not with the bot of the earlier green runs.
+- The Checker's count over the 20 runs with a log: with 2 fights while he fells the tree he reached the raid, 6 of 6. With 0 or 1 he died carrying wood, 14 of 14. Likely he now meets the patrol at another moment. Not proved: other game code changed too. One run with the match search off, same commit, is owed.
+- "Cold first, then the patrol" is NOT split by number. The play log has no health column. It rests on warmth 0 from about 280 s and on the cause line the game prints. Health by cause is being added.
+- The lines those claims rest on are pushed now: `reports/sleeper1/walk/series/log_lines.txt` (patrol lines, fights, the game's own words, compile count, exception kinds, warmth rows) and the ten play logs beside it (`*_playlog.csv`).
+- The patrol "following the whole 360 m" rests on: 0 fights on the way, "3 alive" at the sleeper, and the nearest machine 3.0 m off at the death. No line logs their path. Marked as read from those three, not seen.
+- Exceptions in the ten runs, read now: only the UIElements render lines (UIRenderDevice / RenderChainCommand), as in earlier runs.
+- e8fe272f2 is 6 deaths of 6, not 5 of 5: the 02:31 run on the clothes merge died at the same step.
+- The full log of the one 4488e786a run that passed this step is gone: the next run 1 wrote over `cw30_1_1.log`. Nobody can count its fights.
+- "No fire first": the Office's five day walks light the sleeper's fire first, and all five got home with the core (eb6c80a9f). The Lead has now said the gate's bot may do the same, and shoot the patrol inside 10 m, with the old bot kept behind a switch.
+
+### Second corrections, after the Checker's pass on 850446b76 (12-25)
+
+- "F took no piece: still open, bot aim or game" is WRONG as written. In all five of those runs he was already dead in that step: the game says "the machines tore you down" before it answers F (e8fe272f2 runs 12, 13, 15; 4488e786a runs 22, 24). They prove no fault in the bot's aim and none in the game. The standing-still run with the crosshair ray printed is still to be done, on the Lead's order.
+- "He carries the tree with the rifle on his back" is true of 4 runs only: e8fe272f2 run 14, 4488e786a runs 21, 23, 25. In the other six he died at the felled tree before he had it (run 11 took it after the death line).
+- The exception lines in `log_lines.txt` name where they come from (the UIElements render chain), not what the error is. The error's own text is not on the page yet.
+
+## The hull creep (12-25): NOT a game bug. It was the bot's route
+
+- Proof: `reports/sleeper1/hull_creep_readout.txt` (three stuck points, seed 1, 20:00 start). At (1.5, -135.7), 8 m from the wake spot, the ground 0.2 m ahead of his feet reads +2.18 m on a collider named 'boulder'. Loose snow 0.20 m, slope 10 to 11 degrees, no climb, aim, slide or refuse state, speed 0.00 m/s.
+- Cause: the bots' route rule (`CrashWatchRig.WayOnFoot`) knew only the wreck's own colliders. It drew the way through a lone world boulder. He pushed against it for 80 s.
+- Change, in `CrashWatch/CrashWatchRig.cs` only: the route also goes round the world's fixed things. Left out: the ground, loose pieces under 200 kg that are not fixed, his own body. Only the night probe uses this rule. No game rule and no balance number changed.
+- Two wrong tries came first (the rocks have a fixed physics body, and they are meshes under the terrain); both took the old route again.
+- A player sees the boulder and walks round it. Not tried by hand.
+
+## The first night gate cw34 (12-25): PASS on seed 1, one run
+
+Facts: `reports/world/crash-watcher/facts34night_seed1.txt`.
+
+| check | result |
+|---|---|
+| 1 the world starts at 20:00 | ok, he woke at 20:01 |
+| 2 he reaches his place in the hull on his own feet | ok: 42.0 m in 17 s, stuck 0 times |
+| 3 alive in the morning | ok: lowest warmth 84, lowest health 100 |
+| 4 the probe never put him at his place | ok: helped 0, put back 0 |
+| 5 he fed the fire from the pile himself | ok: 5 laths, 0 missed, 5 of 5 on the fire |
+
+- FORCED: the probe shot the 3 patrol machines for him. He does not aim or fire in this gate.
+- The Watcher found him 0 times and locked 0 times all night. Whether it should find a man at a fire in the hull is a design fact for the director, not checked here.
+- 0 exception lines in the log.
+- One seed, one run. The earlier lowest warmth of 7 and health 35 came from the stuck walk, not from the night.
+- The start hour is still a menu tick, noon by default. The Lead decides when 20:00 becomes the default.
+
+## Merge: the office's cw24 relock rule (office/relock-1 at 1ab6ccb21), on the Lead's word
+
+- One test file, `CwProbeGaze.cs`. No conflict. Compile 0 errors.
+- cw24 seed 1 after the merge: PASS.

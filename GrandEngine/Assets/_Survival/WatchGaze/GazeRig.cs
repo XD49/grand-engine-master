@@ -123,7 +123,7 @@ namespace GE.Survival.WatchGaze
             }
             if (!Host.Ready) return;
             float dt = Time.deltaTime; var feet = Host.Him.position; var eye = Host.Eye; float wide = SearchW;
-            if (S.testKeys && Keyboard.current != null) { var kb = Keyboard.current; if (kb.insertKey.wasPressedThisFrame) { if (Calls) Calls.Beat(feet); else Call(feet); } if (kb.deleteKey.wasPressedThisFrame) Blind(); if (kb.pageDownKey.wasPressedThisFrame) LetGo(); }
+            if (S.testKeys && GE.Survival.Core.OldHud.Tests && Keyboard.current != null) { var kb = Keyboard.current; if (kb.insertKey.wasPressedThisFrame) { if (Calls) Calls.Beat(feet); else Call(feet); } if (kb.deleteKey.wasPressedThisFrame) Blind(); if (kb.pageDownKey.wasPressedThisFrame) LetGo(); }
             if (Time.time - sightT >= 1f / Mathf.Max(1f, S.sightHz)) { sightT = Time.time; LineFree = State != GazeState.Wandering && SightFree(feet); }
 
             // the light's width: the pool when locked or waiting on the lost spot, wide otherwise
@@ -211,7 +211,7 @@ namespace GE.Survival.WatchGaze
         void OnDestroy() { if (Host != null) { Host.Wide(null); Host.Pale(1f); } if (!released) WatchBeamRig.Release(); if (I == this) I = null; }
         void OnGUI()
         {
-            if (!S || !S.readout || !Ready) return;
+            if (!S || !S.readout || !Ready || !GE.Survival.Core.OldHud.Tests) return;
             GUI.Label(new Rect(12f, Screen.height - 54f, 700f, 22f), $"GAZE {State} | wanted {Wanted:0} | sees him {Sees} | light {WidthM:0} m{(Calls ? $" | beats {Calls.Beats}, called {Calls.Taken}" : "")}" + (S.testKeys ? "   [Insert = a core beat where he stands, Delete flash, PgDn let go]" : ""));
         }
     }

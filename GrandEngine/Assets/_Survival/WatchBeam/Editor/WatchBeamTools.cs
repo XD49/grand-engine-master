@@ -126,6 +126,7 @@ namespace GE.Survival.WatchBeam.EditorTools
         }
         static IEnumerator RunLock()
         {
+            GE.Survival.Core.OldHud.ShowTests = true; // its buttons are drawn; Play clears the switch
             forced = "time, camera, place; "; File.WriteAllText(dir + "labels.txt", ""); float t = Time.time; T = null; CrashWatchRig.HideBeam = false;
             while (Time.time - t < 300f) { T = Object.FindAnyObjectByType<TerrainOne>(); O = Object.FindAnyObjectByType<OneRig>(); R = CrashWatchRig.I; var n = Object.FindAnyObjectByType<NightScene>(); if (T && T.Ready && O && O.Ready && n && n.Done && R && R.Built && R.CrashLaid) break; yield return null; }
             if (!R || !R.Built || !B) { Say("did not come up"); Done(2); yield break; }

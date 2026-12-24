@@ -157,6 +157,7 @@ namespace GE.Survival.AnimMix
 
         void OnGUI()
         {
+            if (GE.Survival.Core.OldHud.Off) return;
             if (Event.current.type != EventType.Repaint || !Climb || !Climb.Cam) return;
             if (!Place(Climb.Cam.Cam, Screen.width, Screen.height, out var back, out var fill, out var ink, out var backing)) return;
             // under the test panels

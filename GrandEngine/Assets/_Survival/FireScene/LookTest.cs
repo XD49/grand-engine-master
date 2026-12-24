@@ -194,7 +194,7 @@ namespace GE.Survival.FireScene
             var k = Keyboard.current; if (k == null) return;
             // COLD-1 keys (Lead 12-13): plain keys, no Ctrl: the editor keeps Ctrl+letters in Play (Ctrl+O opened a scene, Ctrl+B builds)
             // NIGHT-1 play (Lead 12-13): KeysNeedAlt = the look test's L / J / K only with Alt held (L alone is the lean-to ghost)
-            if (KeysNeedAlt && !(k.leftAltKey.isPressed || k.rightAltKey.isPressed)) return;
+            if (KeysNeedAlt && (!GE.Survival.Core.OldHud.Tests || !(k.leftAltKey.isPressed || k.rightAltKey.isPressed))) return; // over the one HUD they need F12 too
             if (k.lKey.wasPressedThisFrame) { AutoNight = false; Weight = 1f; Set(!On); }
             if (On && k.kKey.wasPressedThisFrame) { BounceOn = !BounceOn; foreach (var b in bounces) if (b) b.enabled = BounceOn; }
             if (On && k.jKey.wasPressedThisFrame) { Flashlight = !Flashlight; if (flash) flash.enabled = Flashlight; if (spill) spill.enabled = Flashlight; if (flashBeam) flashBeam.enabled = Flashlight; }

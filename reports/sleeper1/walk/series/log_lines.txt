@@ -1,0 +1,499 @@
+== e8fe272f2_run11 (play log 2026-12-25_02-58-00_Survival_Loop.csv)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+WOODFIRE took the bundle back (1)
+WOODFIRE found: a coat, put on (+3 warmer)
+WOODFIRE found: matches x2, cloth (warm clothes: 1 / 3)
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 12:30, 51 s after waking
+WOODFIRE the fire is down to embers: feed it
+CW-17 patrol: he is at a sleeper, the swarm's map is round it
+WOODFIRE the fire is dead
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 229 s (1.8 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 14:33
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE timber: it falls away from you
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 43 s, 0 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+WOODFIRE hands empty
+WOODFIRE the machines tore you down
+WOODFIRE took the thin tree
+WOODFIRE you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+WOODFIRE the fire catches
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 3 still alive lose him and walk off at 08:48
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE the fire catches
+WOODFIRE nothing in the hands
+compile: 0 lines with 'error CS'
+exception lines by kind:
+      8 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEn
+      8 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System
+warmth (cold_reserve) rows play_s,clock,x,z,cold_reserve:
+  261,759,31.6,232.3,9
+  271,769,18.7,214.6,5
+  281,779,14.1,208.9,0
+  291,790,14.1,208.9,0
+  301,800,14.1,208.9,0
+  311,810,12.3,208.5,0
+  321,820,8.2,204.0,0
+  331,830,8.1,202.0,0
+  341,183,8.2,-129.5,100
+== e8fe272f2_run12 (play log 2026-12-25_03-03-29_Survival_Loop.csv)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+WOODFIRE took the bundle back (1)
+WOODFIRE found: a coat, put on (+3 warmer)
+WOODFIRE found: matches x2, cloth (warm clothes: 1 / 3)
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 12:30, 51 s after waking
+WOODFIRE the fire is down to embers: feed it
+CW-17 patrol: he is at a sleeper, the swarm's map is round it
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE the fire is dead
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 229 s (1.8 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 14:33
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE hands empty
+WOODFIRE axe in the hand (1)
+WOODFIRE timber: it falls away from you
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 43 s, 1 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+WOODFIRE hands empty
+WOODFIRE the machines tore you down
+WOODFIRE the thin tree is out of reach (2.1 m): step up to it
+WOODFIRE you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+WOODFIRE the fire catches
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 2 still alive lose him and walk off at 08:48
+compile: 0 lines with 'error CS'
+exception lines by kind:
+      6 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEn
+      6 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System
+warmth (cold_reserve) rows play_s,clock,x,z,cold_reserve:
+  251,749,27.5,219.0,14
+  261,759,31.6,232.7,9
+  271,769,19.0,214.9,5
+  281,779,14.1,208.9,0
+  291,789,14.1,208.9,0
+  301,800,14.1,208.9,0
+  311,810,12.1,208.3,0
+  321,820,8.9,205.9,0
+  331,182,8.2,-129.5,100
+== e8fe272f2_run13 (play log 2026-12-25_03-08-46_Survival_Loop.csv)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+WOODFIRE took the bundle back (1)
+WOODFIRE found: a coat, put on (+3 warmer)
+WOODFIRE found: matches x2, cloth (warm clothes: 1 / 3)
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 12:30, 51 s after waking
+WOODFIRE the fire is down to embers: feed it
+CW-17 patrol: he is at a sleeper, the swarm's map is round it
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE the fire is dead
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 234 s (1.7 m/s), stuck 1 times, 0 fights on the way; warmth 96 to 9, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 14:36
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE timber: it falls away from you
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 43 s, 0 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+WOODFIRE hands empty
+WOODFIRE the machines tore you down
+WOODFIRE the thin tree is out of reach (1.7 m): step up to it
+WOODFIRE you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+WOODFIRE the fire catches
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 3 still alive lose him and walk off at 08:48
+compile: 0 lines with 'error CS'
+exception lines by kind:
+      6 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEn
+      6 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System
+warmth (cold_reserve) rows play_s,clock,x,z,cold_reserve:
+  251,749,27.0,210.1,14
+  261,759,32.2,234.3,9
+  271,770,24.9,222.3,4
+  281,780,13.9,208.9,0
+  291,790,13.9,208.9,0
+  301,800,13.9,208.9,0
+  311,810,13.7,208.3,0
+  321,820,11.1,207.9,0
+  331,830,8.5,203.9,0
+== e8fe272f2_run14 (play log 2026-12-25_03-13-26_Survival_Loop.csv)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+WOODFIRE took the bundle back (1)
+WOODFIRE found: a coat, put on (+3 warmer)
+WOODFIRE found: matches x2, cloth (warm clothes: 1 / 3)
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 12:30, 51 s after waking
+WOODFIRE the fire is down to embers: feed it
+CW-17 patrol: he is at a sleeper, the swarm's map is round it
+WOODFIRE the fire is dead
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 231 s (1.7 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 10, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 14:34
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE timber: it falls away from you
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 42 s, 0 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+WOODFIRE hands empty
+WOODFIRE took the thin tree
+WOODFIRE the machines tore you down
+WOODFIRE set the thin tree down
+WOODFIRE you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+WOODFIRE the fire catches
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 3 still alive lose him and walk off at 08:48
+compile: 0 lines with 'error CS'
+exception lines by kind:
+      6 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEn
+      6 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System
+warmth (cold_reserve) rows play_s,clock,x,z,cold_reserve:
+  251,749,27.2,216.0,14
+  261,759,32.4,234.8,9
+  271,769,21.3,217.7,4
+  281,779,14.0,208.9,0
+  291,790,14.0,208.9,0
+  301,800,14.0,208.9,0
+  311,810,12.6,207.7,0
+  321,820,10.4,205.0,0
+  331,830,9.3,202.4,0
+== e8fe272f2_run15 (play log 2026-12-25_03-18-21_Survival_Loop.csv)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+WOODFIRE took the bundle back (1)
+WOODFIRE found: a coat, put on (+3 warmer)
+WOODFIRE found: matches x2, cloth (warm clothes: 1 / 3)
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 12:30, 51 s after waking
+WOODFIRE the fire is down to embers: feed it
+CW-17 patrol: he is at a sleeper, the swarm's map is round it
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE the fire is dead
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 229 s (1.8 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 14:33
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE hands empty
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE timber: it falls away from you
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 44 s, 1 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+WOODFIRE hands empty
+WOODFIRE the machines tore you down
+WOODFIRE you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+WOODFIRE the fire catches
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 2 still alive lose him and walk off at 08:48
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE the fire catches
+compile: 0 lines with 'error CS'
+exception lines by kind:
+      6 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEn
+      6 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System
+warmth (cold_reserve) rows play_s,clock,x,z,cold_reserve:
+  241,739,26.7,199.7,19
+  251,749,27.5,219.0,14
+  261,759,31.6,232.5,9
+  271,769,18.9,214.8,5
+  281,779,14.1,208.9,0
+  291,789,14.1,208.9,0
+  301,800,14.1,208.9,0
+  311,810,12.6,208.0,0
+  321,820,10.1,206.9,0
+== 4488e786a_run21 (play log 2026-12-25_03-24-00_Survival_Loop.csv)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+WOODFIRE took the bundle back (1)
+WOODFIRE found: a coat, put on (+3 warmer)
+WOODFIRE found: matches x2, cloth
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 12:30, 51 s after waking
+WOODFIRE the fire is down to embers: feed it
+CW-17 patrol: he is at a sleeper, the swarm's map is round it
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE the fire is dead
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 231 s (1.7 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 10, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 14:34
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE timber: it falls away from you
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 42 s, 0 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+WOODFIRE hands empty
+WOODFIRE took the thin tree
+WOODFIRE you froze
+WOODFIRE set the thin tree down
+WOODFIRE you froze. you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+WOODFIRE the fire catches
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 3 still alive lose him and walk off at 08:48
+compile: 0 lines with 'error CS'
+exception lines by kind:
+      8 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEn
+      8 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System
+warmth (cold_reserve) rows play_s,clock,x,z,cold_reserve:
+  271,769,21.0,217.4,4
+  281,779,14.0,209.0,0
+  291,790,14.0,209.0,0
+  301,800,14.0,209.0,0
+  311,810,13.5,208.2,0
+  321,820,9.3,204.7,0
+  331,830,11.7,205.6,0
+  341,840,18.3,215.2,0
+  351,850,21.6,220.3,0
+== 4488e786a_run22 (play log 2026-12-25_03-29-14_Survival_Loop.csv)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+WOODFIRE took the bundle back (1)
+WOODFIRE found: a coat, put on (+3 warmer)
+WOODFIRE found: matches x2, cloth
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 12:30, 51 s after waking
+WOODFIRE the fire is down to embers: feed it
+CW-17 patrol: he is at a sleeper, the swarm's map is round it
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE the fire is dead
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 229 s (1.8 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 14:33
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE timber: it falls away from you
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 43 s, 0 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+WOODFIRE hands empty
+WOODFIRE the machines tore you down
+WOODFIRE the thin tree is out of reach (1.6 m): step up to it
+WOODFIRE you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+WOODFIRE the fire catches
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 3 still alive lose him and walk off at 08:48
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE the fire catches
+compile: 0 lines with 'error CS'
+exception lines by kind:
+      6 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEn
+      6 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System
+warmth (cold_reserve) rows play_s,clock,x,z,cold_reserve:
+  241,739,26.7,199.8,19
+  251,749,27.5,219.1,14
+  261,759,31.9,232.4,9
+  271,769,18.8,214.7,5
+  281,779,14.1,208.9,0
+  291,789,14.1,208.9,0
+  301,800,14.1,208.9,0
+  311,810,11.7,207.6,0
+  321,820,8.4,205.4,0
+== 4488e786a_run23 (play log 2026-12-25_03-33-48_Survival_Loop.csv)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+WOODFIRE took the bundle back (1)
+WOODFIRE found: a coat, put on (+3 warmer)
+WOODFIRE found: matches x2, cloth
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 12:30, 51 s after waking
+WOODFIRE the fire is down to embers: feed it
+CW-17 patrol: he is at a sleeper, the swarm's map is round it
+WOODFIRE the fire is dead
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 229 s (1.8 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.07 m, wettest 0.05; it is 14:33
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE timber: it falls away from you
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 43 s, 0 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+WOODFIRE hands empty
+WOODFIRE took the thin tree
+WOODFIRE the machines tore you down
+WOODFIRE set the thin tree down
+WOODFIRE you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+WOODFIRE the fire catches
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 3 still alive lose him and walk off at 08:48
+compile: 0 lines with 'error CS'
+exception lines by kind:
+     16 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEn
+     16 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System
+warmth (cold_reserve) rows play_s,clock,x,z,cold_reserve:
+  251,749,27.5,220.1,14
+  261,759,31.5,231.7,9
+  271,770,18.4,214.2,4
+  281,780,14.1,208.9,0
+  291,790,14.1,208.9,0
+  301,800,14.1,208.9,0
+  311,810,13.1,207.7,0
+  321,820,9.6,206.1,0
+  331,830,7.8,203.7,0
+== 4488e786a_run24 (play log 2026-12-25_03-38-35_Survival_Loop.csv)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+WOODFIRE took the bundle back (1)
+WOODFIRE found: a coat, put on (+3 warmer)
+WOODFIRE found: matches x2, cloth
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 12:30, 51 s after waking
+WOODFIRE the fire is down to embers: feed it
+CW-17 patrol: he is at a sleeper, the swarm's map is round it
+WOODFIRE the fire is dead
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 229 s (1.8 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.07 m, wettest 0.05; it is 14:33
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE timber: it falls away from you
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 43 s, 0 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+WOODFIRE hands empty
+WOODFIRE the machines tore you down
+WOODFIRE you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+WOODFIRE the fire catches
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 3 still alive lose him and walk off at 08:48
+compile: 0 lines with 'error CS'
+exception lines by kind:
+     18 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEn
+     18 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System
+warmth (cold_reserve) rows play_s,clock,x,z,cold_reserve:
+  251,749,27.5,220.1,14
+  261,759,31.5,231.7,9
+  271,770,18.4,214.2,4
+  281,780,14.1,208.9,0
+  291,790,14.1,208.9,0
+  301,800,14.1,208.9,0
+  311,810,11.8,208.4,0
+  321,820,9.3,205.2,0
+  331,830,7.5,203.2,0
+== 4488e786a_run25 (play log 2026-12-25_03-43-25_Survival_Loop.csv)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+CW-17 patrol: 0 cover rocks (0 shapes) are closed ground on the swarm's map
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 73 cover rocks (73 shapes) are closed ground on the swarm's map
+CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+WOODFIRE took the bundle back (1)
+WOODFIRE found: a coat, put on (+3 warmer)
+WOODFIRE found: matches x2, cloth
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 12:30, 51 s after waking
+WOODFIRE the fire is down to embers: feed it
+CW-17 patrol: he is at a sleeper, the swarm's map is round it
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE the fire is dead
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 229 s (1.8 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 14:33
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE timber: it falls away from you
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 43 s, 0 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+WOODFIRE hands empty
+WOODFIRE took the thin tree
+WOODFIRE the machines tore you down
+WOODFIRE set the thin tree down
+WOODFIRE you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+WOODFIRE the fire catches
+CW-17 patrol: the swarm's map is round the crash again
+CW-17 patrol: 3 still alive lose him and walk off at 08:48
+compile: 0 lines with 'error CS'
+exception lines by kind:
+      6 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEn
+      6 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System
+warmth (cold_reserve) rows play_s,clock,x,z,cold_reserve:
+  251,749,27.5,219.3,14
+  261,759,31.9,232.3,9
+  271,769,18.8,214.6,5
+  281,779,14.0,209.0,0
+  291,789,14.0,209.0,0
+  301,800,14.0,209.0,0
+  311,810,12.3,208.0,0
+  321,820,9.5,204.9,0
+  331,830,8.0,203.0,0

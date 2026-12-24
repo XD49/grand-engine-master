@@ -1,0 +1,18 @@
+LoopTools.Gate, the first strike on a burnt tree, timed in three runs (Coder 6, 12-24). Lines of the logs.
+Made with a line put in the check at LoopTools.cs 297 for these runs only; it is not in the code. Times from the button down.
+
+== run 1
+STRIKE 1 at 0.498 s after the button
+STRIKE window: ends 2.091 s after the button, 1 strikes, 9.7 ms a frame
+LOOPC ok: the first strike lands by the aim path after 1.6 s of holding: the trunk shakes (1), help "burnt tree: 1 / 12"
+
+== run 2
+STRIKE 1 at 0.515 s after the button
+STRIKE window: ends 2.099 s after the button, 1 strikes, 11.4 ms a frame
+LOOPC ok: the first strike lands by the aim path after 1.6 s of holding: the trunk shakes (1), help "burnt tree: 1 / 12"
+
+== run 3
+STRIKE 1 at 0.459 s after the button
+STRIKE 2 at 2.081 s after the button
+STRIKE window: ends 2.109 s after the button, 2 strikes, 31.6 ms a frame
+LOOPC NOT: the first strike lands by the aim path after 1.6 s of holding: the trunk shakes (2), help "burnt tree: 2 / 12"

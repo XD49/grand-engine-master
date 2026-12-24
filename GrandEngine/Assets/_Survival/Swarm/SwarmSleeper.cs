@@ -324,7 +324,7 @@ namespace GE.Survival.Swarm
             var d = core.position - pl.position; d.y = 0f; var cf = cam.forward; cf.y = 0f; var tc = core.position - cam.position; tc.y = 0f;
             if (d.magnitude > S.takeM || Vector3.Angle(cf, tc) > S.takeDeg) { TakeHold = 0f; return; }
             Aimed = true; var kb = Keyboard.current; bool hold = (kb != null && kb.fKey.isPressed) || GateTake;
-            var say = fire; // the top-line word, as the buried box and the frozen soldier
+            var say = GE.Survival.Core.OldHud.Off ? null : fire; // the top-line word, as the buried box and the frozen soldier; the one HUD has its own prompt for it
             if (!hold) { TakeHold = 0f; if (say) say.Say("the core: hold F to take it", 0.3f); return; }
             TakeHold += Time.deltaTime; if (say) say.Say("prying it loose...", 0.3f);
             if (TakeHold >= S.takeHoldS) TakeNow(pl);

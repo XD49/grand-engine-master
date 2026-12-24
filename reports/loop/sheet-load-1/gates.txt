@@ -1,0 +1,10 @@
+before/cw22: ok 29, CWPROBE TIMEOUT
+before/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
+before/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS
+after/cw22: ok 32, CWPROBE RESULT cw22 seed 1: PASS
+after/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
+after/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS
+merged/cw22: ok 32, CWPROBE RESULT cw22 seed 1: PASS
+merged/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
+merged/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS
+mergedoff/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS

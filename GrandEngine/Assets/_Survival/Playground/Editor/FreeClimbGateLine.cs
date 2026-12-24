@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using GE.Survival.AnimMix;
 using GE.Survival.Core;
+using GE.Survival.Hud;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -274,7 +275,14 @@ namespace GE.Survival.Playground.EditorTools
                         return false;
                     });
                     Log($"-- the game's own screen {Screen.width} x {Screen.height}, panel {panel}, stamina {left:0}: the line {share * 100f:0} %, red {red}; drawn {line.Drawn - was} times in 0.5 s; settings kept {(tune.Tune ? tune.Tune.Changed : -1)}");
-                    if (line.Drawn == was) Fail("the stamina line is not drawn on the game's own screen");
+                    // with the one HUD in the scene the glass is its part, and the old line keeps still
+                    var one = Object.FindAnyObjectByType<PlaygroundHud>();
+                    if (!one && line.Drawn == was) Fail("the stamina line is not drawn on the game's own screen");
+                    if (!one) continue;
+                    if (line.Drawn != was) Fail("the old stamina line is drawn beside the one HUD's");
+                    float glass = one.Hud.Drawn(HudParts.ClimbFill).height / Mathf.Max(1f, one.Hud.Drawn(HudParts.ClimbGlass).height);
+                    if (Mathf.Abs(glass - left / 100f) > 0.04f) Fail($"the one HUD's glass is filled {glass * 100f:0} % with stamina {left:0}");
+                    if (!one.Hud.OnScreen.Contains(HudParts.ClimbGlass)) Fail("the one HUD's stamina glass is not on the screen");
                 }
                 Tap(Key.LeftCtrl);
                 yield return Go(5f, () => Settled(0.4f));
