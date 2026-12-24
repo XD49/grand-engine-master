@@ -38,12 +38,15 @@ Nothing here is merged from another coder yet. The HUD merge (UI-BUILD-1) is the
 | hull + fed fire, first run (bot stuck) | alive, WEAK | 0 for 27 min (from 03:34) | 33 | overwritten; numbers here |
 | hull + fed fire, clean run | alive at 07:12 | 85 (at 04:08) | 100 | `night/night_nobank_worked.txt` |
 | hull alone, no fire | DEAD 22:06 | 0 at 21:22 | - | `night/night_nobank_alone.txt` |
-| fire alone, open ground | DEAD 22:05 | 0 at 21:21 | - | `night/night_nobank_open.txt` |
+| fire alone, open ground (valid run, 12-25; the hold rule FORCED off) | DEAD 02:02 | 0 at 01:15 | 3 | `night/night_nobank_open_FIXED_with_trace.txt` |
+| ~~fire alone, open ground~~ VOID (no fire beside him, weak point 4) | ~~DEAD 22:05~~ | - | - | `night/night_nobank_open.txt`, void |
 
 - Clean run: 5 trips of 9 to 10 s (11 to 12 game minutes), stuck 0 times, helped 0 times. The worst trip cost 15 warmth at -29.4 felt in the blizzard. 5 of 5 laths on the fire and caught. 3 of 8 left at morning. Never shivering.
 - The bank held nothing up: it stood 40 m from the hull spot. His shelter in the hull is 0.89 without it.
 - No balance number changed. 0 exceptions and 0 NaN lines in every night.
-- Before any of these, with the way search still broken (no way found at all), the very first hull + fire night ended DEAD at 05:25: `night/night_bank_off_worked.txt` (and `night_bank_off_open.txt`, fire alone, dead 22:05). So three hull + fire runs in all: dead (bot found no way), weak (bot stuck on the way home), clean.
+- Before any of these, with the way search still broken (no way found at all), the very first hull + fire night ended DEAD at 05:25: `night/night_bank_off_worked.txt` (and `night_bank_off_open.txt`, fire alone: VOID, the same fault as weak point 4). So three hull + fire runs in all: dead (bot found no way), weak (bot stuck on the way home), clean.
+- The valid fire-alone run was made with a trace version of the probe: its lines carry a longer bracket (the wood's own felt heat, the groups, the pieces' places) than the pushed probe prints. The pushed probe prints only "the nearest fire the game counts is N m from him".
+- Owed: the office gate fixes ran on seed 1 only. Seeds 2, 3, 7 and 13 of cw24, cw25 and cw28 are not run.
 - The bank-kept nights were not run. With the bank 40 m off there is nothing to compare.
 
 ### Why the bot stuck (the Checker asked for this by itself)
