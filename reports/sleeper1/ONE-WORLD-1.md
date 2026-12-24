@@ -165,3 +165,31 @@ Weak points first:
 | HudGate.Sleeper (before and after the fire-words line) | PASSED, PASSED |
 
 Full output: `reports/sleeper1/gates_clothes_merge.txt`, `editmode_clothes_merge.xml`, `gates_clothes_merge_log_lines.txt`.
+
+## The walk gate series (12-25): 10 of 10 died, on both commits
+
+Seed 1, noon start (clock FORCED from 20:00), real keys, nothing keeps him alive. Facts: `reports/sleeper1/walk/series/`.
+
+| commit | runs | died | step | cause said | F took no piece |
+|---|---|---|---|---|---|
+| e8fe272f2 (clothes merged) | 5 | 5 | carrying wood to the fire | the machines, 5 of 5 | 3 of 5 |
+| 4488e786a (before the clothes merge) | 5 | 5 | carrying wood to the fire | the machines 4, froze 1 | 2 of 5 |
+
+- It is not a flaky bot and it is not the clothes merge. The same death comes on the commit before.
+- Where: about 333 m from the crash, 30 to 34 m from the sleeper, by the felled tree (8, 204). One froze 12 m from the sleeper. Two runs print the crash as the place; that is read after the game moved him back, not where he died.
+- What kills him: cold first, then the patrol. He leaves with warmth 100 at 12:01 and reaches the sleeper with warmth 9 to 11 at 14:33, coat on. The play log has his warmth at 0 from about 280 s, while he fells the tree. The three patrol machines followed him the 360 m (0 fights on the way) and stand 3 m from him when he dies. Their bite is 8 health each 1.1 s. He carries the tree with the rifle on his back.
+- The bot's part: it does not light a fire at the sleeper before it fells, and it does not shoot while it carries. So the gate does not prove a player dies here. It proves a walk with no fire stop ends at warmth 0.
+- The bot's aim: in 5 of 10 runs F took no piece of the felled tree ("the crosshair is on nothing", or the thin tree 1.6 to 2.1 m out of reach). Still open: bot aim or game.
+- Not explained: one earlier run on 4488e786a passed this step and died later, on the run home with the core. Five of five now die earlier on the same commit.
+- No balance number was changed.
+
+Owed notes from the Checker's pass on the clothes merge:
+- The walk gate wears the coat only, never the new clothes. No run makes the clothes and then walks.
+- The burning-stand cost read 0.292 ms (0.230 on the HUD merge, limit 0.200). One run on a quiet machine is still owed.
+- HudGate.Sleeper only logs what the fire says. It does not fail if words show with F12 off. Its PASSED does not prove the fire-words line.
+
+## The first night gate cw34 (12-25): RED, work in progress
+
+- 20:00 start, seed 1. He did not reach his place in the hull on his own feet: 26 m off after 90 s, about 0.09 m/s for 80 s near (1.5, -135.7). Cause not found yet. FORCED: placed at the hull.
+- After that he lived to the morning: fed 5 of 5 laths himself, lowest warmth 7, lowest health 35. FORCED: the probe shot the 3 patrol machines.
+- The start hour is a menu tick, noon by default until this gate passes.
