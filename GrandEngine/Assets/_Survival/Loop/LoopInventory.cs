@@ -503,7 +503,7 @@ namespace GE.Survival.Loop
             bool on = craft && PackShown; byRoot.gameObject.SetActive(on);
             if (on)
             {
-                bool axeOk = craft.CanAxe, benchOk = craft.TheBench == null;
+                bool axeOk = craft.CanAxe, benchOk = craft.TheBench == null || (craft.TheBench.Filled == 0 && !craft.TheBench.Built);
                 byRows[0].box.color = axeOk ? new Color(0.5f, 0.5f, 0.5f, 0.95f) : new Color(0.26f, 0.26f, 0.26f, 0.9f);
                 byRows[0].txt.color = axeOk ? Color.white : new Color(0.62f, 0.62f, 0.62f);
                 byRows[0].txt.text = "AXE    " + craft.AxeNeeds;
