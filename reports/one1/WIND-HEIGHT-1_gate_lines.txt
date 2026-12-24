@@ -1,0 +1,70 @@
+LOOPC WIND-HEIGHT settings: from 20 m, +0.05 m/s per m, up to +1.5 m/s; made clothes keep out 2 m/s, the suit 4, whole 1 m/s above; the old growth 3.3% per 10 m (cap x2)
+LOOPC ok: 0: the world gives the cold floor: 17.3 m; he stands at the crash at 17.6 m, that is +0.3 m from the floor (the heights below are counted from the floor)
+LOOPC WIND-HEIGHT the hull's middle is at (-7, -130), ground there 18.0 m = +0.7 m from the cold floor
+LOOPC ok: 0: ground 56 m above the cold floor found 220 m from the crash
+LOOPC ok: 0: a way up no steeper than 27 deg (past 40 m; the last metres to the high ground are steeper): 288 m long in 72 steps, from +0.1 m to 48.1 m above the cold floor
+LOOPC WIND-HEIGHT no clothes: first frame off: weather wind 0.05309296, y 40.86974, floor 17.30038, gain 1.077779, up 0.1784683, shelter 0.710023, reading open 0.1496409 here 0.0593297, air -15.47572
+LOOPC WIND-HEIGHT no clothes: set on the high ground at 78.1 m: extra wind +1.50, open 9.0, at him 4.7 m/s; kept out +0.0; clothes +0.0; feels like -27.6
+LOOPC WIND-HEIGHT no clothes: NAMED, not this rule: on 146 frames the weather gave a wind under zero (about -14 m/s for some seconds); his reading stayed above zero; those frames are left out of the check
+LOOPC WIND-HEIGHT no clothes: walked 325 m in 317 s (set past a block by the gate 12 times, 4 m each), up to 78.1 m above the cold floor; weather wind 6.0 m/s; strongest wind at him 4.7 m/s; most kept out +0.0; coldest feels-like -27.6
+LOOPC WIND-HEIGHT no clothes |   0 m: extra wind +0.00, open 0.5, at him 0.2 m/s (shelter 0.59); air -13.7; wind chill -0.0; kept out +0.0; feels like 20.7
+LOOPC WIND-HEIGHT no clothes |  10 m: extra wind +0.00, open 0.5, at him 0.3 m/s (shelter 0.56); air -14.2; wind chill -0.0; kept out +0.0; feels like -14.2
+LOOPC WIND-HEIGHT no clothes |  20 m: extra wind +0.00, open 0.5, at him 0.3 m/s (shelter 0.61); air -14.8; wind chill -0.0; kept out +0.0; feels like -14.8
+LOOPC WIND-HEIGHT no clothes |  25 m: extra wind +0.22, open 2.3, at him 0.9 m/s (shelter 0.69); air -15.1; wind chill -0.0; kept out +0.0; feels like -15.1
+LOOPC WIND-HEIGHT no clothes |  30 m: extra wind +0.47, open 7.1, at him 2.9 m/s (shelter 0.70); air -15.4; wind chill -6.5; kept out +0.0; feels like -21.9
+LOOPC WIND-HEIGHT no clothes |  35 m: extra wind +0.72, open 7.4, at him 2.8 m/s (shelter 0.72); air -15.7; wind chill -6.5; kept out +0.0; feels like -22.2
+LOOPC WIND-HEIGHT no clothes |  40 m: extra wind +1.02, open 7.8, at him 2.9 m/s (shelter 0.74); air -16.1; wind chill -6.6; kept out +0.0; feels like -22.7
+LOOPC ok: no clothes: he walked up to 42.2 m above the cold floor by real keys (through the growing part, 20 to 50 m), and was set by the gate on ground at 78.1 m for the flat part; clothes warmth in his reading +0.0 (set by the frozen-dead rule, not by this gate)
+LOOPC NOT: no clothes: on every one of 9336 frames the wind at him is the rule's (as today to 20 m, +0.05 per m, flat at +1.5; off on 8 frames, worst at 23.6 m: open 0.15 against 0.24, at him 0.06 against 0.09)
+LOOPC ok: no clothes: on every frame the wind chill, what the clothes keep out and feels-like add up (off on 0 frames, worst 0.00 deg)
+LOOPC ok: no clothes: nothing of the wind is kept out (0.0)
+LOOPC WIND-HEIGHT the coat (+3): set on the high ground at 78.1 m: extra wind +1.50, open 9.0, at him 4.7 m/s; kept out +0.0; clothes +0.0; feels like -27.5
+LOOPC WIND-HEIGHT the coat (+3): walked 290 m in 288 s (set past a block by the gate 8 times, 4 m each), up to 78.1 m above the cold floor; weather wind 6.0 m/s; strongest wind at him 6.0 m/s; most kept out +0.0; coldest feels-like -27.5
+LOOPC WIND-HEIGHT the coat (+3) |   0 m: extra wind +0.00, open 6.0, at him 3.4 m/s (shelter 0.52); air -13.7; wind chill -6.7; kept out +0.0; feels like -8.0
+LOOPC WIND-HEIGHT the coat (+3) |  10 m: extra wind +0.00, open 6.2, at him 3.3 m/s (shelter 0.56); air -14.2; wind chill -6.7; kept out +0.0; feels like -20.9
+LOOPC WIND-HEIGHT the coat (+3) |  20 m: extra wind +0.00, open 6.4, at him 3.0 m/s (shelter 0.63); air -14.8; wind chill -6.4; kept out +0.0; feels like -21.2
+LOOPC WIND-HEIGHT the coat (+3) |  25 m: extra wind +0.28, open 6.8, at him 3.0 m/s (shelter 0.65); air -15.2; wind chill -6.6; kept out +0.0; feels like -21.8
+LOOPC WIND-HEIGHT the coat (+3) |  30 m: extra wind +0.47, open 7.1, at him 2.8 m/s (shelter 0.70); air -15.4; wind chill -6.4; kept out +0.0; feels like -21.8
+LOOPC WIND-HEIGHT the coat (+3) |  35 m: extra wind +0.78, open 7.5, at him 2.9 m/s (shelter 0.73); air -15.8; wind chill -6.5; kept out +0.0; feels like -22.3
+LOOPC WIND-HEIGHT the coat (+3) |  40 m: extra wind +1.00, open 7.8, at him 2.9 m/s (shelter 0.74); air -16.0; wind chill -6.6; kept out +0.0; feels like -22.6
+LOOPC ok: the coat (+3): he walked up to 39.9 m above the cold floor by real keys (through the growing part, 20 to 50 m), and was set by the gate on ground at 78.1 m for the flat part; clothes warmth in his reading +0.0 (set by the frozen-dead rule, not by this gate)
+LOOPC ok: the coat (+3): on every one of 8509 frames the wind at him is the rule's (as today to 20 m, +0.05 per m, flat at +1.5; off on 0 frames)
+LOOPC ok: the coat (+3): on every frame the wind chill, what the clothes keep out and feels-like add up (off on 0 frames, worst 0.00 deg)
+LOOPC ok: the coat (+3): nothing of the wind is kept out (0.0)
+LOOPC WIND-HEIGHT made clothes (+6): set on the high ground at 78.1 m: extra wind +1.50, open 9.0, at him 4.7 m/s; kept out +0.0; clothes +0.0; feels like -27.5
+LOOPC WIND-HEIGHT made clothes (+6): walked 319 m in 321 s (set past a block by the gate 13 times, 4 m each), up to 78.1 m above the cold floor; weather wind 6.0 m/s; strongest wind at him 6.0 m/s; most kept out +4.7; coldest feels-like -27.5
+LOOPC WIND-HEIGHT made clothes (+6) |   0 m: extra wind +0.00, open 6.0, at him 3.4 m/s (shelter 0.52); air -13.7; wind chill -6.7; kept out +0.0; feels like -18.8
+LOOPC WIND-HEIGHT made clothes (+6) |  10 m: extra wind +0.00, open 6.2, at him 3.3 m/s (shelter 0.56); air -14.2; wind chill -6.7; kept out +0.0; feels like -20.9
+LOOPC WIND-HEIGHT made clothes (+6) |  20 m: extra wind +0.00, open 6.4, at him 3.0 m/s (shelter 0.62); air -14.8; wind chill -6.6; kept out +0.0; feels like -21.4
+LOOPC WIND-HEIGHT made clothes (+6) |  25 m: extra wind +0.28, open 6.8, at him 2.9 m/s (shelter 0.67); air -15.2; wind chill -5.9; kept out +0.6; feels like -21.0
+LOOPC WIND-HEIGHT made clothes (+6) |  30 m: extra wind +0.51, open 7.1, at him 2.9 m/s (shelter 0.70); air -15.4; wind chill -5.7; kept out +0.7; feels like -21.2
+LOOPC WIND-HEIGHT made clothes (+6) |  35 m: extra wind +0.72, open 7.4, at him 2.9 m/s (shelter 0.72); air -15.7; wind chill -5.6; kept out +0.9; feels like -21.3
+LOOPC WIND-HEIGHT made clothes (+6) |  40 m: extra wind +0.99, open 7.8, at him 2.9 m/s (shelter 0.74); air -16.0; wind chill -5.9; kept out +0.7; feels like -22.0
+LOOPC ok: made clothes (+6): he walked up to 42.2 m above the cold floor by real keys (through the growing part, 20 to 50 m), and was set by the gate on ground at 78.1 m for the flat part; clothes warmth in his reading +0.0 (set by the frozen-dead rule, not by this gate)
+LOOPC ok: made clothes (+6): on every one of 9444 frames the wind at him is the rule's (as today to 20 m, +0.05 per m, flat at +1.5; off on 0 frames)
+LOOPC ok: made clothes (+6): on every frame the wind chill, what the clothes keep out and feels-like add up (off on 0 frames, worst 0.00 deg)
+LOOPC ok: made clothes (+6): the clothes kept wind chill out on the way (up to +4.7 deg)
+LOOPC still windheight_made_clothes_top: WIND-HEIGHT-1: at the top of the walk in made clothes
+LOOPC WIND-HEIGHT the flight suit (+9): first frame off: weather wind 6, y 52.21251, floor 17.30038, gain 1.11521, up 0.7456068, shelter 0.7336761, reading open 7.363854 here 2.771573, air -15.66541
+LOOPC WIND-HEIGHT the flight suit (+9): set on the high ground at 78.1 m: extra wind +1.50, open 9.0, at him 4.7 m/s; kept out +3.0; clothes +0.0; feels like -24.5
+LOOPC WIND-HEIGHT the flight suit (+9): walked 296 m in 299 s (set past a block by the gate 8 times, 4 m each), up to 78.1 m above the cold floor; weather wind 6.0 m/s; strongest wind at him 6.0 m/s; most kept out +7.4; coldest feels-like -24.5
+LOOPC WIND-HEIGHT the flight suit (+9) |   0 m: extra wind +0.00, open 6.0, at him 3.7 m/s (shelter 0.44); air -13.7; wind chill -0.0; kept out +7.2; feels like -13.7
+LOOPC WIND-HEIGHT the flight suit (+9) |  10 m: extra wind +0.00, open 6.2, at him 3.3 m/s (shelter 0.56); air -14.2; wind chill -0.0; kept out +6.7; feels like -14.2
+LOOPC WIND-HEIGHT the flight suit (+9) |  20 m: extra wind +0.00, open 6.4, at him 3.1 m/s (shelter 0.61); air -14.8; wind chill -0.0; kept out +6.6; feels like -14.8
+LOOPC WIND-HEIGHT the flight suit (+9) |  25 m: extra wind +0.22, open 6.7, at him 2.8 m/s (shelter 0.68); air -15.1; wind chill -0.0; kept out +6.3; feels like -15.1
+LOOPC WIND-HEIGHT the flight suit (+9) |  30 m: extra wind +0.52, open 7.1, at him 2.9 m/s (shelter 0.70); air -15.5; wind chill -0.0; kept out +6.5; feels like -15.5
+LOOPC WIND-HEIGHT the flight suit (+9) |  35 m: extra wind +0.75, open 7.4, at him 2.8 m/s (shelter 0.73); air -15.7; wind chill -0.0; kept out +6.4; feels like -15.7
+LOOPC WIND-HEIGHT the flight suit (+9) |  40 m: extra wind +1.02, open 7.8, at him 2.9 m/s (shelter 0.74); air -16.1; wind chill -0.0; kept out +6.6; feels like -16.1
+LOOPC ok: the flight suit (+9): he walked up to 40.4 m above the cold floor by real keys (through the growing part, 20 to 50 m), and was set by the gate on ground at 78.1 m for the flat part; clothes warmth in his reading +0.0 (set by the frozen-dead rule, not by this gate)
+LOOPC NOT: the flight suit (+9): on every one of 8838 frames the wind at him is the rule's (as today to 20 m, +0.05 per m, flat at +1.5; off on 1 frames, worst at 34.9 m: open 7.36 against 7.44, at him 2.77 against 2.80)
+LOOPC ok: the flight suit (+9): on every frame the wind chill, what the clothes keep out and feels-like add up (off on 0 frames, worst 0.00 deg)
+LOOPC ok: the flight suit (+9): the clothes kept wind chill out on the way (up to +7.4 deg)
+LOOPC still windheight_suit_top: WIND-HEIGHT-1: at the top of the walk in the flight suit
+LOOPC WIND-HEIGHT table | no clothes             | top  78.1 m | strongest wind  4.7 m/s | kept out up to + 0.0 | coldest feels-like  -27.6
+LOOPC WIND-HEIGHT table | the coat (+3)          | top  78.1 m | strongest wind  6.0 m/s | kept out up to + 0.0 | coldest feels-like  -27.5
+LOOPC WIND-HEIGHT table | made clothes (+6)      | top  78.1 m | strongest wind  6.0 m/s | kept out up to + 4.7 | coldest feels-like  -27.5
+LOOPC WIND-HEIGHT table | the flight suit (+9)   | top  78.1 m | strongest wind  6.0 m/s | kept out up to + 7.4 | coldest feels-like  -24.5
+LOOPC errors logged: 0
+LOOPC FAIL no clothes: on every one of 9336 frames the wind at him is the rule's (as today to 20 m, +0.05 per m, flat at +1.5; off on 8 frames, worst at 23.6 m: open 0.15 against 0.24, at him 0.06 against 0.09)
+LOOPC FAIL the flight suit (+9): on every one of 8838 frames the wind at him is the rule's (as today to 20 m, +0.05 per m, flat at +1.5; off on 1 frames, worst at 34.9 m: open 7.36 against 7.44, at him 2.77 against 2.80)
+LOOPC GATE FAILED

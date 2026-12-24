@@ -13,6 +13,10 @@ Coder 5, 12-24. Branch `survival/one-1`. Gate: `LoopTools.FireStatusGate` (Playg
 7. **The words sit outside the one HUD**, as a plain label under the crosshair. UI's look is not applied.
 8. **The count ignores** snow falling on the fire, melt, and wood that rolls off. It counts wood only, no coal.
 9. **"Tonight's wind" equals the wind now.** In the world the wind rises through the night. Until a forecast feeds the input, a calm dusk may say "Lasts" and be wrong later.
+11. **No fire that said "Lasts the night" was left to burn to dawn.** That is Systems' test in 5a. The gate left only the "Will not last" fire alone. Owed.
+12. **The words are on none of the three stills.** The still camera does not draw the fire's screen layer. The gate reads the words from the label itself. Owed: stills with the words.
+13. **Stills 2 and 3 are taken under the gate's forced clock** (dawn moved to 24.9 min away). The stills do not say so.
+14. **The same logs give 0.9 min in one row and 46 min in another.** All logs are 20 cm thick and 1.0 m long. At dusk two logs had caught only 23 s before, in an open wind of 4.8 m/s at the fire. The count runs to the last flame, and there the flame goes out after 0.9 min with wood left (2.2 min behind walls). Later four logs, well alight behind walls, flame for 46 min. That the wind blows the young flame out is my reading of the count, not proven.
 10. The third answer ("Lasts the night if you feed it") is not built, as told.
 
 ## What the director would see
@@ -52,3 +56,11 @@ Close 4.5 m, looking within 12 deg, out after 20 s with no flame, yes from 15 s 
 ## Files
 
 `FireScene/WoodFireLast.cs` (new), one line in `FireScene/WoodFireRig.cs`, `Loop/Editor/FireStatusGate.cs` (new).
+
+## The gate's own lines
+
+`reports/one1/FIRE-STATUS-1_gate_lines.txt` (run m1, 12-24).
+
+## After the Checker's send-back (12-24)
+
+Owed, all need a Unity run and wait for the Lead to release the PC: a "Lasts the night" fire left to dawn; stills with the words and the forced clock written on them; the far-fire repair; the count's 14%.

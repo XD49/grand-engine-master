@@ -5,7 +5,7 @@ Coder 5, 12-24. Branch `survival/one-1`. Gate: `LoopTools.WindHeightGate` (crash
 ## Red lines and gaps first
 
 1. **RED, named "reading a frame behind".** In each walk of about 9,000 frames, 1 to 8 frames have the wind at him up to 0.09 m/s off the rule (limit in the gate 0.1 on the sum of two readings). They fall where he steps up fast or the weather's wind is moving. All other frames match. Three of four walks are red by this line only; the made-clothes walk is clean.
-2. **NAMED, not this rule: the weather gave a wind under zero.** For 146 frames (about 5 s) in the first walk the weather's own wind read about -14 m/s. His reading stayed above zero. I did not find the cause. A weather change with a wind shift left over is my guess, not proven.
+2. **NAMED, not this rule: the weather gave a wind under zero.** For 146 frames (about 5 s) in the first walk the weather's own wind read about -14 m/s. His reading stayed above zero. The Checker found the cause in the code: at dusk the night scene (`NightScene.cs:178`) takes off the blizzard's whole 15 m/s at once while the weather (`Felt.cs:78-83`) still blends up from 0.5. It also reaches the burning wood (`WoodFireRig.cs:265`). It is older than this job. The Lead decides who repairs it.
 3. **Made clothes and the flight suit do not exist as items.** The rule is there with a switch (`SnowRig.Worn`). Nothing in the game sets it. The director sees no change until an item sets it.
 4. **The clothes' warmth (+3, +6, +9) is not in the gate's readings.** The frozen-dead rule sets that number every frame and held it at 0 here. The gate proves only the wind part.
 5. **He walked only to 40 to 42 m by keys.** The way up no steeper than 27 deg ends at 48 m. For the flat part the gate set him on ground at 78 m and held him there.
@@ -18,7 +18,7 @@ Coder 5, 12-24. Branch `survival/one-1`. Gate: `LoopTools.WindHeightGate` (crash
 
 Today nothing changes for him below 20 m. Above it the wind on the HUD grows as he climbs: +0.5 m/s at 30 m, +1.0 at 40 m, +1.5 from 50 m up. With no made clothes in the game the cold up there is simply harder. Once an item sets made clothes or the suit, the HUD shows "wind kept out +N" and feels-like stays near the air's own cold while the wind is under 2 m/s (made) or 4 m/s (suit).
 
-Stills: `reports/loop/windheight_made_clothes_top.png`, `windheight_suit_top.png`.
+Stills: `reports/loop/windheight_made_clothes_top.png`, `windheight_suit_top.png`. Read them with care: the gate had set him at 78 m (he did not walk there), the rule used 4.7 m/s at him, and the HUD on the still shows 3 m/s because the HUD shows an average over the last seconds.
 
 ## The numbers from the gate (weather wind 6 m/s, shelter on the slope about 0.7)
 
@@ -31,12 +31,14 @@ Stills: `reports/loop/windheight_made_clothes_top.png`, `windheight_suit_top.png
 | 40 m | +1.02 | 7.8 | 2.9 |
 | 78 m (set there) | +1.50 | 9.0 | 4.7 |
 
-| Clothes | Wind chill at him, 2.8 m/s | At 78 m, 4.7 m/s | Coldest feels-like |
+| Clothes | At 2.9 m/s on the slope (30 to 40 m) | At 78 m, 4.7 m/s | Coldest feels-like |
 |---|---|---|---|
-| None | -6.5 | whole | -27.6 |
-| The coat | -6.5 (keeps no wind out) | whole | -27.5 |
-| Made clothes (2 m/s) | kept out up to +4.7 | kept out 0 | -27.5 |
-| The flight suit (4 m/s) | all kept out, +6.6 | kept out +3.0 | -24.5 |
+| None | wind chill -6.5, nothing kept out | whole | -27.6 |
+| The coat | wind chill -6.5, nothing kept out | whole | -27.5 |
+| Made clothes (2 m/s) | kept out +0.6 to +0.9, wind chill left -5.6 to -5.9 | kept out 0 | -27.5 |
+| The flight suit (4 m/s) | all kept out, +6.4 to +6.6 | kept out +3.0 | -24.5 |
+
+Corrected after the Checker's note: the first table gave "+4.7" for made clothes. That was the most kept out anywhere on the walk, at a moment of weaker wind, not the value at 2.8 m/s. By the rule, made clothes at 2.8 to 2.9 m/s let 80 to 90% of the chill through.
 
 On every frame the wind chill, what the clothes keep out and feels-like add up (0 frames off in all four walks).
 
@@ -47,3 +49,7 @@ On every frame the wind chill, what the clothes keep out and feels-like add up (
 ## Files
 
 `Snow/SnowTestSettings.cs`, `Snow/Felt.cs`, `Snow/SnowRig.cs`, `Snow/Tests/SnowTests.cs`, `Loop/Editor/WindHeightGate.cs` (new).
+
+## The gate's own lines
+
+`reports/one1/WIND-HEIGHT-1_gate_lines.txt` (run h3, 12-24).
