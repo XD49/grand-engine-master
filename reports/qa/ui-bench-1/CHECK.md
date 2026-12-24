@@ -1,5 +1,18 @@
 # Check: UI-BENCH-1, making things at the bench
 
+## Second check, `50c01d104`
+
+**PASS WITH ONE NOTE.** All eight notes are answered. I read the page and the changed sheet texts.
+
+1. **The two new rules are proposals on the page, but not on the sheet.**
+   - The click belongs to the bench while "make" is up: the sheet states it as a rule.
+   - The coat he wears counts: the sheet does not say it at all.
+   - If only the sheet goes to the director, he cannot see that these are open.
+
+Still the director's: one click or hold, list or pack row, "by hand" on top, and now these two rules.
+
+## First check
+
 **PASS WITH NOTES.** The four things you asked about mostly hold. The page says "lands in the pack" for things that cannot or do not go there, and it calls some prices decided that are Systems' numbers.
 
 Checked at `4bd4c5c84`: the page, the sheet, the four whole screens and the script. I compared them with the bench code on Coder 6's branch (`dfbef6fb5`), SYS-WRECK-1 and SYS-CARRY-1. I ran no Unity.

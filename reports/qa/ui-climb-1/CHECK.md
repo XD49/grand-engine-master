@@ -1,5 +1,16 @@
 # Check: UI-CLIMB-1, the screen while he climbs
 
+## Second check, `50c01d104`
+
+**PASS.** All six notes are answered. I read the page and the changed sheet texts, and opened `5_fell_1080p.png`.
+
+- The empty glass stays while he falls and on the ground, with the white mark at 30. The mark is named as a proposal.
+- Resting on the wall, 15 in loose snow, the shake at 0.22, the faint view from 150 m and "only way A" are all on the page.
+
+Still the director's: marker or no marker at the hand way.
+
+## First check
+
 **PASS WITH NOTES.** The numbers you asked about are right. One rule goes against a decision: the glass must not go away when it is empty.
 
 Checked at `95b9a9cdd`: the page, the sheet, the five whole screens and the scripts. I compared the numbers with the game's settings on Coder 6's branch (`dfbef6fb5`). I ran no Unity.
