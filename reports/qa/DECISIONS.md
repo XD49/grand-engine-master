@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The Watcher and the top come last: about eight tiers of progress unlock them. He called it "like the last boss". No trip is planned to it. | watcher-is-not-a-destination |
 | Crouching helps him hide from the Watcher. The code does not do it yet. | Approval Board, 24 Dec, relayed by the Lead, LD-ROCK-1 |
 | Fields may stay fully bare, up to about 170 m from cover. About 30% of the ground is bare on purpose. | Approval Board, 24 Dec, relayed by the Lead, LD-ROCK-1 |
 | The land generator may cut short ramps for the sled. His note: "The ramps need to looks natural okay". | Approval Board, 24 Dec, relayed by the Lead, LD-GEN-2 |
