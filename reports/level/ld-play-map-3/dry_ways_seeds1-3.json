@@ -1,5 +1,6 @@
 {
 "land": "The land the game's crash world runs on 24 Dec 2026. NOT the 8 km land.",
+"crash_places": "The new ones of LD-CRASH-PLACE-1. On seeds 2 and 3 this crash place is NOT IN THE GAME YET. Seed 1 is the same",
 "units": "metres from the crash, x east, z north; min = my guess at 1.7 m/s on the flat",
 "ways": [
 {

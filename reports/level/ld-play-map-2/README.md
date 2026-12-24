@@ -1,5 +1,7 @@
 # LD-PLAY-MAP-2: play maps for seeds 7 and 13
 
+**The seed 7 map here is replaced by [LD-SLEEPER-LIST-3](../ld-sleeper-list-3/README.md): place 1 is another place now.**
+
 **Counted on the land the game has today, with the crash places and sleeper places of LD-CRASH-PLACE-1. Not the 8 km land.** Nobody has played these.
 
 ## Weak points first

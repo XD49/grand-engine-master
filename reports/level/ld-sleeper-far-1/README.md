@@ -1,5 +1,7 @@
 # LD-SLEEPER-FAR-1: sleeper places farther out than 540 m
 
+**12 of these far places must be left out, because new near places stand close to them: see the end of [LD-SLEEPER-LIST-3](../ld-sleeper-list-3/README.md).**
+
 **Counted on the land the game has today, seeds 1 to 40. Not the 8 km land.** Counted, not played.
 
 **Every seed has 20 to 63 more places within 1,400 m of the crash, after its first three.** The usual seed has about 41. All 1,685 pass a copy of the game's own check, and the Watcher sees them all.

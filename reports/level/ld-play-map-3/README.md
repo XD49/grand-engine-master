@@ -1,6 +1,6 @@
 # LD-PLAY-MAP-3: the dry way to each sleeper
 
-**Counted on the land the game has today. Not the 8 km land.** Counted, not played. The crash places are the new ones of LD-CRASH-PLACE-1. Seed 1 is the same in both lists.
+**Counted on the land the game has today. Not the 8 km land.** Counted, not played. The crash places are the new ones of LD-CRASH-PLACE-1. Seed 1 is the same in both lists. **On seeds 2 and 3 this crash place is not in the game yet:** there the maps do not fit a play today.
 
 **The land files agree with the game: there is open water on the straight line on seed 1.** I find 19 m of it, 174 to 192 m from the crash. The bot found 24 m, 173 to 197 m. The fault is in how my list was worded, and in what it left out.
 
@@ -15,10 +15,13 @@
 7. **The minutes are a guess,** 1.7 m/s and slower uphill. The bot walked 401 m in 230 s, where I would say 4.5 minutes. So a runner may be faster than my number.
 8. **Rocks are not in the count,** and nobody has walked these ways in the game.
 
+9. **"ok" in the lists does not prove a dry way in the game.** I kept 3 m from open water, and my edges can be 5 m off. With 8 m the Checker counts 8 failures on the new list, not 5: also seed 10 place 3, seed 12 place 2 and seed 19 place 1.
+10. **5 cm of ice carries him only with an empty pack.** With a full pack he needs 7.2 cm (SYS-ENV-1). The thinnest on any of these ways is 7.0 cm, on seed 31 place 3.
+
 ## 1. Why my sheet and the game disagree
 
 - My list has a column "ice on the way". It is counted on **the easiest way round**, not on the straight line. The list never said that, and it gives no points to walk by.
-- So "19 m of ice, no open water" was true for a way that nobody could see from the list. The bot walked straight.
+- So "19 m of ice, no open water" was true for a way that nobody could see from the list. On its first run the bot walked straight. After that it crossed on the ice, 15 m west of the straight line.
 - That way also passed 1 m beside open water. That is too close to be a safe answer.
 - The map of LD-PLAY-MAP-1 does show the open water, and its text says to cross left of it. The map is right. The list is what misled.
 - The rule for ice is the same in both: under 5 cm is open water.
@@ -77,6 +80,8 @@ I propose two parts, because the first alone misses seed 1:
 - I have not chosen new places for the five. That changes the list Coder 3 is given, so the Lead decides.
 - 75 of the 120 shortest dry ways use ice somewhere.
 
-**Files:** `near_places_new_list.txt` and `near_places_list_in_game.txt` have all 120 lines each. `dry_ways_seeds1-3.json` has the points of the nine ways, in metres from the crash.
+**Taken further in [LD-SLEEPER-LIST-3](../ld-sleeper-list-3/README.md):** the Lead said yes to the rule, and that list uses 8 m and 7.2 cm.
+
+**Files:** `far_places_line_water.txt` and `beat_things_ground.txt` are the checks of the far places and the beat things (`tools/level/ld_gen8/dry_far.py`). `near_places_new_list.txt` and `near_places_list_in_game.txt` have all 120 lines each. `dry_ways_seeds1-3.json` has the points of the nine ways, in metres from the crash.
 
 To repeat: `tools/level/ld_gen8/dry1.py` (the count) and `dry_draw.py` (the maps). The land files are not in the repository.

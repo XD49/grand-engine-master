@@ -256,3 +256,11 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-BEAT-PLACE-2 takes the place of LD-BEAT-PLACE-1: 155/137/121 things on seeds 1 to 3, 64 to 69 % in sight with 70 degrees, no glow counted. Script `beat_place2.py`; chosen on one set of walks, counted on another.
 - The soldiers of LD-CRAFT-CLOTHES-1 are laid again only after the director's answers on 'in sight' and the cloth (Lead).
 - LD-PLAY-MAP-3 (game land): the land files agree with the game; my list's 'ice on the way' is for the easiest way, not the straight line. 46 of 120 near places have open water on the straight line, 5 fail a 50 m dry-detour rule (10 in the list the game has today). Scripts dry1.py, dry_draw.py. Open with the Lead: new places for the five failing ones (seeds 2, 23, 26, 29, 33)?
+
+
+## 24 Dec 2026: LD-SLEEPER-LIST-3 done, resting
+
+- New list: reports/level/ld-sleeper-list-3/crash_and_sleepers_game_40_v3.txt (game land, new crash places; '#' lines are skipped by the game). Replaces the sleeper places of LD-CRASH-PLACE-1.
+- Rules now: dry way at most 50 m longer (8 m from open water, ice 7.2 cm or more); place 1's straight line clear of open water; the game takes easy places first, so an easy place must not stand behind a place 1 that is not easy. Seed 1 never moves.
+- LD-PLAY-MAP-3: the Checker's five notes are worked in (dry_far.py holds the far and beat check).
+- Open with the Lead: a game picture at the bank of seed 1, scene (14, 20) looking north; 12 far places to leave out.

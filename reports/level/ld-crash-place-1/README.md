@@ -1,5 +1,7 @@
 # LD-CRASH-PLACE-1: where the crash stands on seeds 1 to 40
 
+**The sleeper places here are replaced by [LD-SLEEPER-LIST-3](../ld-sleeper-list-3/README.md) (17 seeds change). The crash places stay.**
+
 **Counted on the land the game has today. Not the 8 km land.** Counted, not run in the game.
 
 **Version 2. Throw version 1 away, and both its lists.** In version 1 I had guessed the middles of the hull parts, up to 4 m wrong. The Checker found it. Now they come from the game's own model, and 16 seeds got another crash point.
