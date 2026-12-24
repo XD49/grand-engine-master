@@ -35,7 +35,7 @@ Level Designer, 24 Dec 2026. A short note for the Lead. Nothing is built. Sizes 
 | **Height** | 19 to 35 m, leaving out the lowest and highest twentieth. Only 18-37% is 20-26 m | Always 24 m | **Set the top 24 m over the foot,** instead of lifting the land by 18 m |
 | **Hand ways** | Any place, drawn by lot | 10 m of room at the foot, 20 degrees or less, and a dip behind the top | **Only take places that fit, nearest to the crash first** |
 | **Bends** | Soft, any angle | Straight, then 45 degrees at once | See fault 1. A piece that turns 15 degrees would help most |
-| **Rest shelves** | 3 m deep (LD-CLIFF-1) | Typical depth: way A 1.0, 1.6 and 1.9 m going up; way B 1.4-1.7 m, two of its three slant | **I take Art's for the first game test.** He can stand and rest on them. I do not count on them to stop a fall, least of all the 1.0 m one. If they must, Art makes them deeper |
+| **Rest shelves** | 3 m deep (LD-CLIFF-1) | Typical depth: way A 1.0, 1.6 and 1.9 m going up; way B 1.7, 1.9 and 2.8 m going up, all three level since ART-CLIFF-4b, at 5.3, 10.9 and 16.8 m | **I take Art's for the first game test.** He can stand and rest on them. I do not count on them to stop a fall, least of all the 1.0 m one. If they must, Art makes them deeper |
 | **Gates** | A ramp through the line | The cliff's ends must run into a slope | **Let the cliff sink into the hill on both sides of each gate.** That is 6 ends on the map |
 
 **Three rules for whoever places the pieces**
