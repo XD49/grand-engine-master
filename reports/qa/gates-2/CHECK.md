@@ -1,4 +1,21 @@
-# Check: GATES-2 and FOG-CLEAR-1
+# Check: GATES-2 and FOG-CLEAR-1, second read (38098b605)
+
+**PASS.** All my notes are answered in the page or with saved lines.
+
+Checked at `38098b605` on `coder4/gates-2`: the changed page and the added lines, compared with the logs on this PC. It is text only; no game or gate code changed. I ran no Unity.
+
+- Notes 1 to 4: the two extra red lines are named first, with "no cause". The three passes, the times (1710, 726 and 250 s) and the clear midday now have saved lines, and the logs hold the same.
+- Notes 5 to 7: the twig above the snow, the clear night, and the bearing that is not always the upwind one are on the page.
+
+**Still open, and the page says so:** no Loop run after the fog fix. The Loop gate and the One gate still fail. The axe swing (1 of 3) and the 87 slow frames have no cause.
+
+**For the Lead:** Coder 4's three questions still wait: repair the gate, the rim's limit, and the drift marks.
+
+---
+
+## Older check
+
+### Check: GATES-2 and FOG-CLEAR-1
 
 **PASS WITH NOTES.** The causes and commits agree with the saved lines. But two red lines of the full run are not named, and three results have no saved line.
 
