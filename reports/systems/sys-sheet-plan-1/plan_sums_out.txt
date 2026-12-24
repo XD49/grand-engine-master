@@ -1,0 +1,7 @@
+bar at felt -6, s: 160  loss/s: 0.62
+log, 6 m/s, 0% stopped: 2.8 min, logs for 10 min: 4
+log, 6 m/s, 85% stopped: 5.7 min, logs for 10 min: 2
+rounds at the crash: 313 | most carried with 6 / 12 spare: 315 585
+come by wave 7: 53 at 96 s
+base 20 health [20, 26, 34, 44, 57, 74, 97, 125] damage [10, 17, 17, 29, 29, 49, 49, 49] arrive [2, 3, 2, 3, 2, 3, 2, 3] own [2, 2, 2, 2, 2, 2, 2, 3]
+base 40 health [40, 52, 68, 88, 114, 149, 193, 251] damage [10, 17, 17, 29, 29, 49, 49, 49] arrive [4, 6, 4, 6, 4, 6, 4, 6] own [4, 4, 4, 4, 4, 4, 4, 6]
