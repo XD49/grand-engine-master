@@ -1,5 +1,7 @@
 # ART-WRECK-S3: the wreck T, third version
 
+**This is not the current version. Use [ART-WRECK-S4](../art-wreck-s4/ART-WRECK-S4.md):** same wreck, new places for the wood and the gun.
+
 ![sheet](sheet.jpg)
 
 *Blender, not the game. Inside: firelight. Outside: clear day light. Nothing was tried in Unity.*
@@ -12,11 +14,12 @@
 2. **From below, at 20 degrees, it is weakest.** He sees the wreck's belly on a mound, not a wreck lying in the snow. This is where I say it breaks: **15 is fine, 20 is the limit, and above 20 it needs another spot.**
 3. **The mound gets big.** At 20 degrees its foot reaches 8 m to the side and 14.5 m down the hill. That ground must be free.
 4. **The pistol is hard to see.** From the door it is a few pixels by his foot.
-5. **Four pieces in, four out does not match the newer Systems page,** SYS-FINDS-2 version 3: 2 loose and 8 under the bed. I built places for both. Please pick one.
+5. **Four pieces in, four out does not match the newer Systems page,** SYS-FINDS-2 version 3: 2 loose and 8 under the bed. I built places for both. The Lead has decided since: 2 loose, 4 under the bed, 4 outside. See S4.
 6. **The roof does not stop the snow by itself.** The game needs the wreck's roof entered as a roof, or it will snow on the fire.
 7. **A very low, driven snow still gets in.** When it flies 45 degrees or flatter, about 5 % of the lines reach the fire, mostly through the door. Version 2 had about the same.
 8. **The slope runs only along the wreck.** A hill that also leans sideways was not tested.
-9. **The solid shape is the full model,** 1,368 triangles.
+9. **There is no picture of a slope between two files,** such as 7 degrees with the 3 or the 11 degree snow.
+10. **The solid shape is the full model,** 1,368 triangles.
 
 ## What you asked
 
@@ -26,11 +29,9 @@
 | Smoke's way out | Up to the ceiling at 2.7 m, along it, and out. The hole's top edge is 7 cm under the ceiling. This is from the shape only; no smoke was tested |
 | Snow on the fire | Straight down: 0 % of the lines reach it, and 0 % up to 30 degrees. Version 2 let in 67 % straight down |
 | Locker | Behind the fire, open, lit by it |
-| Crewman and pistol | He sits against the far wall, straight ahead from the door. **A proposal, not decided** |
-| Wood inside | Four loose pieces by the wall, 3 m from the fire, so they cannot catch. Eight more fit under the bed with their ends showing |
+| Crewman and pistol | He sits against the far wall, straight ahead from the door. Approved since, as a worn light gun; see S4 |
+| Wood inside | Four loose pieces by the wall, 2.5 to 2.6 m from the fire. Eight more fit under the bed, 1.7 to 1.9 m from it. They cannot catch because of the game's rule, not because of the distance |
 | Wood outside | Four at the broken end, in front of it |
-
-The pistol breaks the rule that the crash world has only the rifle. Systems would leave it out of the first build.
 
 ## The lift on each slope
 
@@ -70,7 +71,7 @@ The ramp's steepest part is 27 degrees. He walks up to 42.
 
 ## The wood, changed on 24 December
 
-**Two pieces lie loose by the old ashes and eight lie under the bed** (SYS-FINDS-2). This is the main version now.
+**Two pieces lie loose by the old ashes and eight lie under the bed** (SYS-FINDS-2). The Lead has changed this since; see S4.
 
 - The marks in the files are `PLACE_Wood_Loose_1` to `2` and `PLACE_Wood_UnderBed_1` to `8`.
 - My older plan, four inside and four outside, is still there as `PLACE_WoodOther_...`. **Use only one of the two.**

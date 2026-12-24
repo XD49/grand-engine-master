@@ -7,15 +7,17 @@ Blender, not the game. The new crag is 29 m wide and stands 14.4 m high.
 ## What is weak
 
 - It has not been in Unity, and nobody has climbed it. The ledges come from a test on the model, not from the game's climbing code.
+- **The same kind of test was wrong last time.** It said both ways up ART-CLIFF-1c reach the top. In the game Coder 6's bot reached the notch in 1 of 22 tries on way A and 4 of 20 on way B (CLIFF-PG-1, `fe9a8e6b8`). Part of that was the walk code.
+- **The test does not look at how steep the face is.** The game climbs ledges only on faces of 75 degrees or more, and bare hands climb slopes up to 60. On four of the eight steps to the find, part of the face lies between the two.
 - It is about 0.4 m taller than the 14 m you asked for, at one corner of the top.
-- It is easy. 41 of its 51 ledges can be reached with bare hands from the front, and so can the top.
+- If the test is right, it is easy: 41 of its 51 ledges can be reached with bare hands from the front, and so can the top.
 - The rock has no texture layout of its own. Unity needs a material that lays the rock picture on from three sides; without one it will look wrong.
 - The dark corners and layer bands in the pictures are made in the picture script. They are not in the exported files yet.
 - The rock is darker than the old wall. I set it by eye.
 - The snow slope and the snow cones are mine, made for the pictures. In the game the ground has to do that, or the lumps will look set down on the snow.
 - In flat light the cones hardly show, so the right-hand buttress can look as if it hangs over the snow.
 - A few big blocks still have a broad, nearly flat side a couple of metres across.
-- At 100 m in day fog only the outline is left. The old wall is much bigger, so the two are not the same size in the pictures.
+- At 100 m in day fog only the outline is left. The old wall is much bigger, so the two are not the same size in the pictures. The front pictures are taken from 46 m (old) and 27 m (new).
 
 ## What makes a real cliff not look like a wall
 
@@ -43,7 +45,7 @@ Points 1 to 10 are my reading of the photographs. The pages I also used: [buttre
 ## Climbing with bare hands
 
 - Orange in the sheet is a ledge he can reach without walking round the back. The test uses 2.9 m reach, a floor flatter than 40 degrees and 1.2 m of free room.
-- Blue is my pick for the find. It is 8.3 m up and 0.8 square metres, so there is room for one crate and little else.
+- Blue is my pick for the find. It is 8.3 m up and 0.8 square metres, so there is room for one crate and little else. The ledge is 0.2 to 1.0 m deep, 0.5 m on average.
 - The way there has eight steps up. The largest is 2.3 m.
 
 ## Cost, and making more
@@ -55,9 +57,10 @@ Points 1 to 10 are my reading of the photographs. The pages I also used: [buttre
 | **New crag, all** | **8,558** |
 | Old wall, 56 m wide and 24 m high | 35,046 |
 
+- Per square metre of front that is 26 triangles for the old wall and 20 for the new crag. So the saving comes mostly from its size.
 - Yes, it can come from a few pieces. The crag is also cut into four loose lumps of 1,149 to 4,300 triangles with their snow.
 - The last picture is a second cliff from three of those lumps, one of them used twice. I do not see the repeat there, but that is one try.
-- The lumps are turned by up to 48 degrees there. They must back into a rising slope, because their backs are open below the snow.
+- The lumps are turned by up to 48 degrees there. Two are also enlarged, 1.1 and 1.15 times, and one is sunk 3.2 m. They must back into a rising slope, because their backs are open below the snow.
 - For many cliffs I would make eight to ten lumps. The script makes a new one from a new seed in about a minute, but each needs a look.
 - The collision can be the rock mesh itself. I have not tested what that costs.
 

@@ -8,10 +8,10 @@
 
 ## Cons first
 
-1. **The machine is my own guess.** Nobody has chosen how a sleeper looks. Its low dome head comes from the raiders, so that it belongs to them. The director must choose the real one later.
+1. **The machine is my own guess.** The director has approved it as a stand-in for the first play. The real one is chosen later. Its low dome head comes from the raiders, so that it belongs to them.
 2. **From 100 m it is fainter than the dead trees.** It is 24 pixels tall and 45 wide on a 1920 x 1080 screen, and pale from ice and snow. He sees a low lump between trees, not a machine. Lit, its core and fire are a small yellow spot there.
 3. **The ice needs new code.** Today the game resizes a box for the ice. My ice has its own shape, so the game must fade it out instead.
-4. **He can walk up the drift at its back.** That may give him, and the machines, a way onto its roof. I did not test it.
+4. **The drift at its back is a way onto the roof.** It is under 42 degrees up to about 1.6 m, so he walks that far. Then it rises at up to 63 degrees to the roof at 2.5 m. The machines may use it too; not tested.
 5. **The five trees are placed by hand** for the picture, about 16 to 45 m away. The Level Designer expects 6 to 7 within 100 m.
 6. **The ground is flat in my pictures.** The Level Designer's places have up to 4 degrees. The snow's edge goes 0.5 m down. I did not test a slope.
 7. **Nothing was tried in Unity,** and there is no far version yet.
@@ -37,9 +37,11 @@ Read from the code on `survival/one-1`, and from its pictures.
 
 - `Sleeper1`, `Sleeper1_Ice`, `Sleeper1_Core` and `Sleeper1_Snow` are separate, so each can change by itself.
 - `CORE_`, `FIRE_` and `LOGPILE_Sleeper1` mark the places. They are the playground's own numbers, so the thaw and the take should not need new ones.
-- `COL_Sleeper1` and `COL_Sleeper1_Snow` are solid. The legs reach further out than today's box: 5.0 x 4.2 m.
+- `COL_Sleeper1` and `COL_Sleeper1_Snow` are solid. The body is 5.0 x 4.2 m and the snow 12.6 x 9.1 m.
+- **The code still tests "inside the sleeper" with the old 3.2 x 2.4 m box** (`SwarmSleeper.cs`, line 110). That must grow with the model.
 - Materials to make: `Ice_Clear` (see-through) and `Core_Glow`. The rest are the wreck's steel and the ground's snow.
 
-## One question
+## Decided on 24 December
 
-**May the first sleeper stay hard to see from 100 m?** My pick: yes, for the first play. The way there can be shown by something else. The other choice is a taller dark part, for example a longer broken stack.
+- The first sleeper may stay hard to see from 100 m for the first play (Lead).
+- This model is approved as a stand-in (director).

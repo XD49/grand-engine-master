@@ -2,6 +2,8 @@
 
 ![sheet](sheet.jpg)
 
+**Newer files:** the camp and the chute are now `Sign_Camp4` and `Sign_Chute4`, see [ART-CLOTH-2](../art-cloth-2/ART-CLOTH-2.md). The mast is in `CrashMast/v08`.
+
 *Old on the left, new on the right. Blender, not the game. Nothing was tried in Unity.*
 
 The director's note: the fabric should tear more realistically.
@@ -47,7 +49,7 @@ A difference over 3 grey steps can be seen. Counted from 16 directions in day fo
 | | Swap at | Worst there | Closer |
 |---|---|---|---|
 | Camp | 120 m | 2.4 | 3.5 at 100 m, too much |
-| Chute | 100 m | 2.2 | 3.1 at 80 m, just too much |
+| Chute | 100 m | 2.2 | 3.5 at 80 m, too much from 3 of 16 sides (the Checker's count) |
 | Mast S | 260 m | 2.6 | 4.5 at 210 m, too much |
 
 ## Still solid to the wind
@@ -63,7 +65,10 @@ A difference over 3 grey steps can be seen. Counted from 16 directions in day fo
 ## Added after the Checker's read of ART-SIGN-2 (24 December)
 
 - **The snow heaps are solid now** (`COL_..._Snow`) for the camp, the chute and the wing. Before, he would have walked into them. The strips against the cloth and at the heap's ends are too steep to climb; the rest of the camp's heap he can walk up.
-- **The camp stands on 12 degrees now.** Before, its snow edge stood 0.6 m in the air there. The edge now runs further out and deeper, for the wing too. The hill was tested across the wind only.
+- **The camp stands on 12 degrees now.** Before, its snow edge stood 0.6 m in the air there. The edge now runs further out and deeper, for the wing too. The Checker counted all four ways on 12 degrees: at worst the edge is 0.10 m off the ground.
+- **12 degrees is the limit for this camp and this wing.** On 15 degrees the camp's edge stands 0.20 to 0.50 m off the ground, and the wing's up to 0.22 m.
+- **This chute is for level ground only.** Its snow edge stands up to 0.20 m in the air on 5 degrees and 0.66 m on 12. `Sign_Chute4` fixes that.
+- **The soldier still touches this camp's cloth** by up to 2 cm. `Sign_Camp4` fixes that.
 - **The ground on 12 degrees covers part of the ammo case** at the higher end. Place the finds on the real ground.
 - **The far swap was counted before this change to the snow,** and on level ground.
 

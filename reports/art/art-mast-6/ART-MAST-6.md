@@ -1,6 +1,6 @@
 # ART-MAST-6: the mast's foot on 11, 17, 22 and 26 degrees
 
-**Yes, the two skids bridge all four slopes.** It stays believable up to 26 degrees, the steepest I tried. I did not find the angle where it breaks. So the foot is no reason to throw a world away.
+**Yes, the two skids bridge all four slopes. 26 degrees is the limit for the short cloth (S).** So the foot is no reason to throw a world away.
 
 ![sheet](sheet.jpg)
 
@@ -11,8 +11,8 @@
 1. **At 26 degrees the front of the skids stands 1.0 m over the snow,** on two short posts. It looks like a built platform on a hill. I still believe it, but that is my eye; the Lead and the director should look.
 2. **I had to change the foot's snow.** Its edge stood in the air when the hill was not exactly the file's own slope. Now it runs 2 m further out and into the ground. The mast itself is the same.
 3. **The table for choosing the file is new.** The old one let the level file stand on 11 degrees, and there its snow looked like a shelf.
-4. **At 5 m rise the back wire ends only 0.6 m under the snow.** A dip at that spot would show its end.
-5. **My hill rises straight behind the mast.** A foot that also leans sideways was not tested, and neither were real bumps.
+4. **The back wire ends only 0.6 m under the snow** at 2 m rise with R3 and at 5 m rise with R6. A dip at that spot would show its end.
+5. **My hill rises straight behind the mast.** The Checker also tried 5 degrees of side lean: it holds up to 17 degrees of slope. On 26 degrees with that lean, the snow's edge leaves the ground by 16 cm, about 7 m behind the mast. Real bumps were not tested.
 6. **The big cloth (X) still touches the snow on the steepest hills,** from about 7.5 m rise. The short one (S) does not.
 7. **Nothing was tried in Unity.**
 

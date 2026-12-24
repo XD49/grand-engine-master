@@ -1,15 +1,18 @@
 # blender -b --factory-startup -P render_cloth.py -- <out> <1|2> signs|mast|far|farmast       ART-CLOTH-2 stills with the cloth of ../v01 or ../v02: close, at 15 m in day fog; far = near file against far file. Blender, not the game
 import sys, os; HC2 = os.path.dirname(os.path.abspath(__file__)); AX = sys.argv[sys.argv.index("--")+1:]; sys.path[:0] = [f"{HC2}/../v0{AX[1]}"]; import spec, torn; cut_ = sys.argv[:sys.argv.index("--")+1]; V_ = AX[1]
 def run(p, end, args): sys.argv = cut_+args; sys.path[:0] = [os.path.dirname(p)]; s = open(p, encoding="utf8").read(); globals()["__file__"] = p; exec(compile(s[:s.index(end)], p, "exec"), globals())
-if AX[2] in ("signs", "far"):
+if AX[2] in ("signs", "far", "slope"):
     run(HC2+"/../../SmallSigns/v03/render_signs3.py", 'if W3 == "close"', [AX[0], "none"])
+    if V_ == "2": sys.path[:0] = [HC2+"/../../SmallSigns/v04"]; import signs4; NN.update(signs3.NAME3)          # the new files: the chute's deeper snow, the soldier 5 cm further out
+    if AX[2] == "slope":
+        for k in ("chute", "camp"): lay3(k, slope=12.); air3("clear"); aim((-5.5, -7.5, 1.9), (0, 0, 1.2), 55); shoot(f"{OUT}/{k}_slope_{V_}.png")
     if AX[2] == "signs":
         C = dict(camp=((2.6, -1.4), dict(hole=((-.9, -1.75, 1.45), (-.55, .6, 1.15), 50), tear=((1.15, -1.5, 1.5), (.75, .6, 1.2), 50))), chute=((-1.7, -.9), dict(tear=((-.3, -3.0, 1.75), (.75, -.5, 2.6), 55))))
         for k, (man, cams) in C.items():
             lay3(k); body(*man, .4); air3("clear")
             for n, (c, t, f) in cams.items(): aim(c, t, f); shoot(f"{OUT}/{k}_{n}_{V_}.png")
             air3("game"); aim((-2., -15, 1.75), (0, 0, 1.6), 45); shoot(f"{OUT}/{k}_15_{V_}.png")
-    else:
+    if AX[2] == "far":
         for k in ("camp", "chute"):
             ds = [int(q) for q in AX[3:]]; O_ = {d: [] for d in ds}
             for t in ALL:

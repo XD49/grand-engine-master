@@ -6,6 +6,12 @@
 
 Pictures are from Blender, not the game.
 
+**Changed again on 24 December, after the Checker's notes on ART-SIGN-3.** Take the camp and chute files again.
+
+- The chute's snow now reaches as deep and as far out as the camp's. Its edge stays under the ground on 12 degrees, whichever way the hill falls. Before, it stood up to 0.66 m in the air.
+- The camp's snow edge is deeper at the corners, for the same reason.
+- The soldier sits 5 cm further from the camp's cloth. He is now 2 cm clear of it; before, he touched it.
+
 ## Gaps and cons first
 
 1. **The gain is close up only.** At 15 m the camp and the chute look almost the same as before, and so does the mast.
@@ -14,7 +20,8 @@ Pictures are from Blender, not the game.
 4. **The camp's tear still has short threads sticking out sideways in rows.** Very close, they look a little like a comb.
 5. **The snow on the camp's hem is a row of soft lumps.** It is painted on, so it has no thickness from the side.
 6. **The pictures are still 128 pixels per metre.** From less than about a metre, single threads look like small steps.
-7. **Not tried in Unity.** Alpha clip at 0.5 and "preserve coverage" are needed, as before.
+7. **The chute's snow now needs more free ground,** about 8 x 8 m.
+8. **Not tried in Unity.** Alpha clip at 0.5 and "preserve coverage" are needed, as before.
 
 ## What changed
 
@@ -22,7 +29,7 @@ Pictures are from Blender, not the game.
 - Small worn holes sit near the big tears.
 - A little snow lies on the top hem and on the lower lip of the holes.
 - The old square, stepped edges of the big holes are gone.
-- Nothing else on the three models changed.
+- Apart from the snow edges and the soldier above, nothing else on the models changed.
 
 ## Triangles, cloth only
 
@@ -45,11 +52,14 @@ Pictures are from Blender, not the game.
 
 - **The mast's cloth over the snow:** the lowest point is 1.57 m on S and 1.36 m on X, with the ground beside it up to 2 m higher or lower.
 
+- **The snow edge on a slope,** from 24 directions. Under the ground everywhere on 5 and 12 degrees. On 15 degrees it stands up to 0.47 m in the air at the camp and 0.16 m at the chute, so **12 degrees is the limit.**
+- The far swaps of the camp and the chute were counted again after the snow changed. They are the same.
+
 ## Not checked
 
 - The far swap of mast X, and of mast S at the 0 m and 6 m rises.
-- The camp and the chute on a slope with this cloth.
-- Whether the soldier's back touches the camp's cloth. I see no fault in the pictures, but I did not measure it.
+- The far swaps on a slope.
+- The wing is unchanged: its limit is 12 degrees too.
 
 ## Files
 
