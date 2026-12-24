@@ -8,6 +8,7 @@
 - **The full map can get him killed.** It hides the whole world, and the arm turns once in 4 s. In my example the map still says 20 m when the machine hits him. See part 3.
 - **Without the fire sign, home can be lost.** At night in wind his own fire warms too little ground to show amber. The burning wreck still does. So the bright spot on the map is not his home. See part 4.
 - **Two fires look the same by day too.** Only their size differs.
+- **The strip shows the old charger, with its core in front.** On 25 December the director asked for the core at the back.
 - **He can still count machines,** as on the map already approved. No number of machines is written.
 - **The small map covers more of the sky** than the one in round 2: 268 px square, it was 219.
 - **On the small map a crowd runs together.** At 44 m and beyond it is one red group near the edge.
@@ -21,8 +22,8 @@
 - It covers the whole screen, like a device held to his face. No world is seen round it.
 - He cannot walk. The game does not pause.
 - A full circle. North is up.
-- It shows warmth, machines, himself, north and three rings with metres. Only the nearest machine has a box and a number.
-- The sleeper is there in ash, only after he found it himself.
+- It shows warmth, machines, himself, north and three rings with metres. Of the machines that move, only the nearest has a box and a number.
+- The sleeper is there in ash, with its metres, only after he found it himself.
 - Gone from round 2: the data column, the running lines, the paths, the wreck sign, the words at the boxes.
 - Dots are 6 px, the same as in round 2.
 - **Kept on top: his health and warmth bars.** That is my choice. He stands still in the cold, so he must see both. Item bar, gun and the ring at the top are hidden.
@@ -32,7 +33,7 @@
 
 **What does not change:** it shows only machines that make a sound. Never the Watcher. The arm turns once in 4 s.
 
-**One thing gets simpler.** Heat was switched on with a left click. Now it is always on, so that click is no longer needed.
+**This changes something he approved.** Heat was switched on with a left click. Here it is always on, because he asked for only heat and machines. The click would go. It is in question 1.
 
 ## 2. The small map, top right
 
@@ -41,6 +42,7 @@
 ![before and now](5_small_map_before_and_now.png)
 
 - Flush in the top right corner.
+- **It is a square, filled to the corners. The full map is a circle.** A square shows more ground in the same corner. It is in question 3.
 - 65 x 65 dots of 4 px. It was 34 x 34 dots of 6 px, so about 3.7 times as many dots.
 - His own arrow is now a small part of it. The ground, the heat and the machines fill the rest.
 - It shows 60 m to each side. The ring is 30 m.
@@ -61,6 +63,8 @@ The first big machine, with the game's own numbers: it walks 2.2 m/s, stops at 2
 | 3.5 s | 26 m | 20 m, winding up |
 | 6.0 s | 20 m | 10 m, running |
 | 6.8 s | 20 m | It hits him: 45 health, thrown 4 m, down 1.8 s |
+
+**Which charger this is:** the old one, with its core in front, as it is in the game's code now. With the core at the back, the 2.5 s are for a dodge, not for a shot. He shoots after it has run past. The times stay the same only if the new one keeps these speeds.
 
 So the map alone cannot save him. **His ears can.** The wind-up already has a rising whine in the game, and it starts about 4 s before the hit. In the bottom row he hears it, presses M, and has 2.5 s left.
 
@@ -111,9 +115,9 @@ It hears farther: 80, 120, 160 m. The dots never get finer. The first radar has 
 
 ## Questions for the director
 
-1. The full map: is this the one?
+1. The full map: is this the one? It has two choices of mine in it. Heat is always on, with no left click. His health and warmth bars stay on top.
 2. The fire: A no sign, B a thin ring, or C the sign? My pick: B.
-3. The small map: is this enough to see?
+3. The small map: is this enough to see? And square, or a circle like the full map? My pick: square.
 4. The three rules in part 3: yes or no?
 
 Made by `tools/ui-mockups/ui_radar_3.py` and `ui_radar_3_render.py`.

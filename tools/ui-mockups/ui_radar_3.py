@@ -286,8 +286,8 @@ def everything():
         if f is None:
             g = g.crop((700, 220, 1340, 580)).resize((1920, 1080), LS)
         low.append(g)
-    r3 = row(low, [w for f, w in ((0, '4.0 s: he hears the whine and presses M'), (0, '4.1 s: he lowers it'), (0, '4.25 s: it is down'), (0, 'enlarged: the vent is open, 2.5 s left'))], 636)
-    stack([r1, r2, r3], head='MOCK-UP, not the game. Top: all he sees. Middle: the same moment without the map. Bottom: he hears it and lowers the map. World: Blender, Art\'s charger. No screen marks are drawn there.').save(OUT_ + '/8_what_the_map_hides.png')
+    r3 = row(low, [w for f, w in ((0, '4.0 s: he hears the whine and presses M'), (0, '4.1 s: he lowers it'), (0, '4.25 s: it is down'), (0, 'enlarged: 2.5 s left to jump aside'))], 636)
+    stack([r1, r2, r3], head='MOCK-UP, not the game. Top: all he sees. Middle: the same moment without the map. Bottom: he hears it and lowers the map. World: Blender, the OLD charger, core in front.').save(OUT_ + '/8_what_the_map_hides.png')
     # checks
     m = RAD / 80
     at = lambda x, y, s=22: (int(CX_ + x * m - s), int(CY_ - y * m - s), int(CX_ + x * m + s), int(CY_ - y * m + s))
