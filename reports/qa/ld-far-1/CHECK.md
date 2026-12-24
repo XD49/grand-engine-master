@@ -1,4 +1,17 @@
-# Check: LD-FAR-1, what he sees of the cliff line
+# Check: LD-FAR-1, second check
+
+**PASS.** All my notes are in.
+
+Checked at `53e16f2a2`: the README. I also ran `far1.py` again on seeds 1 and 2: same distances and same shares through the fog.
+
+- It says the closed line is not decided.
+- It says the fog's height rule is on Coder 3's branch only.
+- It names both ways on seed 2: 8.5 m of mast for the one at 346 m, 18 m for the one at 405 m.
+- It says the mast is not ready to decide.
+
+---
+
+## Older check: LD-FAR-1, what he sees of the cliff line
 
 **PASS WITH NOTES.** Both answers hold on the calculated land. Nobody has looked in the game.
 

@@ -1,4 +1,16 @@
-# Check: UI-ICONS-1, order for Art
+# Check: UI-ICONS-1, second check
+
+**PASS.** All my notes are in.
+
+Checked at `8835abfb8`: the page and the list. I ran no Unity.
+
+- The magazine is on the list.
+- The component is one picture per enemy type, and waits until the parts are named.
+- The core names its source of 15 December and says it is not locked.
+
+---
+
+## Older check: UI-ICONS-1, order for Art
 
 **PASS WITH NOTES.** The order is sound. Three items need one more line before Art draws them.
 

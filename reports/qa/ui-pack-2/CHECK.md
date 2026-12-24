@@ -1,4 +1,16 @@
-# Check: UI-PACK-2, drop and full pack
+# Check: UI-PACK-2, second check
+
+**PASS.** All my notes are in.
+
+Checked at `8835abfb8`: the page and the sheet. I ran no Unity.
+
+- Wood now shows a white "take", because it goes into his arms. Stone, reed and tin show grey, because they stay on the ground.
+- The coder is told to keep the refused sound.
+- The sheet says that the grey plate is drawn on the same still.
+
+---
+
+## Older check: UI-PACK-2, drop and full pack
 
 **PASS WITH NOTES.** The wood case is right. Other things behave differently today, and the page does not say so.
 

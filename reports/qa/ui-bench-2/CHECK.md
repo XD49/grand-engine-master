@@ -1,4 +1,19 @@
-# Check: UI-BENCH-2, 10 and 20 recipes
+# Check: UI-BENCH-2, second check
+
+**PASS.** All my notes are in.
+
+Checked at `8835abfb8`: the page, the sheet and the stills. I ran no Unity.
+
+- The axe is out and the plain gun is in.
+- The flashbang is named as decided.
+- The page, the sheet and the stills say that 14 of the 20 recipes are examples.
+- Prices point to SYS-PRICE-1.
+
+For the Lead: UI-BENCH-1 is still a question on the director's board.
+
+---
+
+## Older check: UI-BENCH-2, 10 and 20 recipes
 
 **PASS WITH NOTES.** The page says openly that 16 recipes are examples. Three examples go against rules we already have.
 
