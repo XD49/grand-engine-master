@@ -1,4 +1,28 @@
-# Check: LD-CRASH-PLACE-1, where the crash stands on seeds 1 to 40
+# Check: LD-CRASH-PLACE-1 version 2, where the crash stands on seeds 1 to 40
+
+**PASS WITH NOTES.** The faults of version 1 are gone, and my own run gives the same answer on all 40 seeds. The list can go to Coder 3.
+
+Checked at `a6ea7ddf0`: the page, both lists, the script and the picture. I ran the rule again on the Level Designer's land files, for the old and the new points. I did not run Unity.
+
+1. **The list covers seeds 1 to 40 only.** The page does not say what the game does with any other seed. Without the rule in the game, such a world gets the old point, which was good on only 7 of these 40.
+2. **The turn is still not compared with the game.** The page says that nobody has seen the places. One log line of the turn on seeds 2 and 3 would settle it.
+3. **The place numbers have changed.** "Seed 2, place 1" is not the old one. Every older page or test that names a place by number needs `was_place`. The page says it, but old pages do not.
+
+**Holds up:**
+- The hull middles are those of the game's model.
+- Points, turns and near ties: the same on all 40. Limits hold on 39, also for every near tie. Seed 1 breaks two, as the page says.
+- 16 points differ from version 1. 8 stay, the furthest moves 84 m, the median is 31.
+- 95 easy places, 49 with ice, at most 60 m. Only seed 6 has none. 20 places change, on 17 seeds.
+- The Watcher sees all 120 sleeper places by the list. My run of its line to the wake place gives 34, and 35 before.
+- The json and the text file agree.
+
+**Not proved:** anything in the game, and walking on ice.
+
+---
+
+## Older check
+
+### Check: LD-CRASH-PLACE-1, where the crash stands on seeds 1 to 40
 
 **SEND BACK.** The middles of the hull parts were guessed. With the middles from the game's own model, six of the 40 places break the page's own limits, and seed 1 is one of them.
 

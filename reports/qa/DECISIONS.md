@@ -9,6 +9,9 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Only interesting things count for the 60 to 70%: made by people, or one-off nature. "Normal scattered rocks and trees shouldnt count in this." How many things that needs is being counted (LD-BEAT-4). | beat-rule-and-terrain-v2-12-14, on LD-BEAT-3 |
+| Things to find may repeat. Placeholders go into the game now, each kind with its own colour or shape, so he can sense repeats on foot. 20 kinds is the Lead's first guess. | beat-rule-and-terrain-v2-12-14 |
+| In the crash world the first wall starts the grid, with no slab of three stones. Old scenes keep the slab. The Lead's decision, can be taken back. | park-12-12-early (add 112), WALLS-CW-1 |
 | The beat has a number: something he can explore is in sight about 60 to 70% of the time, and there is empty nature too. The card on finding the small wreck was sent back with this. That no special trail is built for one place is the Lead's reading. | beat-rule-and-terrain-v2-12-14, card ld-wreck-seen-1 |
 | The first trip up is approved: a trip of two days, with the wreck unmarked. The mast's foot is approved. | board-answers-12-24-afternoon, cards ld-trip-up-1, art-mast-6 |
 | The first sleeper raid: "take the core and run" is the right end, ammo stays for the first play, and the first play is by day. | board-answers-12-24-afternoon, card sleeper-raid-1 |

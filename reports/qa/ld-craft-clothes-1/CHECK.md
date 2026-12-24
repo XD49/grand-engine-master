@@ -1,4 +1,26 @@
-# Check: LD-CRAFT-CLOTHES-1, where the cloth for made clothes lies
+# Check: LD-CRAFT-CLOTHES-1 version 2, where the cloth for made clothes lies
+
+**PASS WITH NOTES.** All seven notes on version 1 are answered, and the numbers agree with the data file and with my own runs.
+
+Checked at `012b9e3cf`: the page, the picture, `cloth_40.json` and `cloth.py`.
+
+1. **"The beat keeps its 63%" is out of date.** The director ruled on 24 December that ordinary trees do not count (`beat-rule-and-terrain-v2-12-14`). The places here come from the rule of LD-BEAT-3, so they must be laid again when LD-BEAT-4 is done.
+2. **He needs both soldiers, and the page counts one.** One of them shows from the edge of the crash field on 22 seeds. Both show on only 3 of 40.
+3. **"Two dead soldiers near the crash" can be far.** The farthest is 289 m away.
+4. **The page does not say which cloth goes away.** SYS-WRECK-1 (lines 69 to 76) puts the four on hold crewman 2, the nose pilot and two outer bodies. With 1 cloth left, three of these bodies need something else or nothing.
+5. **"The coat on the seat row body, as the director agreed" says too much.** The director agreed that the coat can be worn at once (`wreck-finds-decisions`). The seat row body is Systems' place.
+
+**Holds up:** 37, 36 and 17 of 40 in the coat alone, none on a windy day. 7 and 15 of 40 for the parachute, middle 3.4 minutes, worst 10.6. 10 of 80 soldiers in a full square. The json now comes from the script. The first line names the land.
+
+**Not decided, and the page says so for the first two:** the torn suit, 1 cloth at the crash, and the parachute that gives cloth.
+
+**Not proved:** anything in the game.
+
+---
+
+## Older check
+
+### Check: LD-CRAFT-CLOTHES-1, where the cloth for made clothes lies
 
 **SEND BACK, for three things the page does not say.** The counts are right. But the coat alone often gets him past the first step, the rule weakens the beat, and it moves the coat away from the crash.
 

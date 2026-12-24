@@ -1,4 +1,27 @@
-# Check: LD-BEAT-3, something worth walking to 60 to 70% of the time
+# Check: LD-BEAT-3 version 2, something worth walking to 60 to 70% of the time
+
+**SEND BACK. A ruling of the director overtakes it.** The counts are right, but the 63% counts what the director now says does not count.
+
+Checked at `012b9e3cf`, with the data of `60f05c760`: the page, the seed 1 map, `beat_checks_40.json` and the script.
+
+1. **The page's question is already answered: no.** The director on 24 December: "I think normal scattered rocks and trees shouldnt count in this." Only interesting things count: made by people, or one-off nature (`beat-rule-and-terrain-v2-12-14`, commit `99aacc567`). The rule places 51 burnt trees and 11 things made by people on a middle world. So 63% is not the number asked for.
+2. **By the page's own test the share is then 31, 11 and 24% on seeds 1 to 3.** That still counts reeds. The 40 seeds have no such number. LD-BEAT-4 is ordered for it.
+3. **The wreck table leans on the same trees.** "With the rule" means that he walks from burnt tree to burnt tree. The row "nothing else on the land" is the only one without them.
+4. **Two other pages use the 63%:** LD-CRAFT-CLOTHES-1 says that its places cost the beat nothing. That was true for this rule only.
+
+**Holds up:**
+- 63% mean, 48 to 78%, ten seeds under 55%, 16 seeds between 60 and 70% when rounded.
+- 37% with one try, 68% with one empty square in seven, 62 and 47% with rocks.
+- The kinds fit Systems' list on average: 2 crates, 1 camp, 4 soldiers, 4 torn pieces. Four seeds have no camp.
+- The fin is counted now, and the question about a tail is gone.
+
+**Not proved:** the fog, "15 lines tall", and anything in the game. The page says so.
+
+---
+
+## Older check
+
+### Check: LD-BEAT-3, something worth walking to 60 to 70% of the time
 
 **SEND BACK, for two inputs.** The counting is right, but both questions to the director rest on numbers that do not fit the other departments' pages.
 
