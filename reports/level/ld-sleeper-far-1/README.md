@@ -9,7 +9,7 @@ This is what the land can hold. It says nothing about how many sleepers a world 
 ## Weak points first
 
 1. **They do run out in the end if a used place is never used again.** Seed 8 holds 20 more, seed 5 holds 25 and seed 26 holds 27. I did not count beyond 1,400 m. The land goes on there on every seed.
-2. **Only 682 of the 1,685 fit in one day,** there and back, before any time for the raid. That is 8 to 28 per seed, 17 in the middle. A day has 20 minutes. Already at 750 to 1,000 m two thirds take longer, and beyond 1,000 m nearly all.
+2. **Only 682 of the 1,685 fit in one day,** there and back, before any time for the raid. That is 8 to 28 per seed, 17 in the middle. A day has 20 minutes. Already at 750 to 1,000 m two thirds take longer, and beyond 1,000 m all of them do.
 3. **Hardly any is easy: 65 of 1,685,** all within 540 m. Seeds 3, 8, 9, 14, 28, 35 and 36 have no easy one left after the first three. On 12 to 19 % of them the way home has a stretch steeper than 25°. About two thirds have ice on the way. No ice crossing has been tried in the game.
 4. **About 1 in 9 has fewer than two dead trees within 60 m,** so little cover.
 5. **The machines were not tried out there.** I checked the place itself, the way home and the Watcher's sight. I did not check that machines find their way over 1 km.
