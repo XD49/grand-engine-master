@@ -217,6 +217,22 @@ namespace GE.Survival.Loop
             }
             pick.SetPositionAndRotation(handPos, handRot);
             HeadAt = pick.TransformPoint(HeadLocal); EdgeAt = pick.TransformPoint(EdgeLocal);
+            // AXE-MIX: on a clip the arm's pose is the clip's own, and the shoulder's steering above cannot always bring the head to the wood (44 to 57 cm off,
+            // measured). So the hand turns the handle onto the point and the arm's two bones carry the fist the rest of the way: at the hit the head is on the aimed point
+            if (sw && sw.ClipSwing && HasAim && steer > 0f && hw > 0f)
+            {
+                var want = Vector3.Lerp(HeadAt, AimAt, steer * hw);
+                for (int it = 0; it < 4; it++)
+                {
+                    // first the hand turns the handle so the head lies on the line from the fist to the point, then the arm takes up what is left along it
+                    var f0 = Fist(laR, hR, midR, idxR); var hd = pick.TransformPoint(HeadLocal); if ((want - hd).sqrMagnitude < 1e-6f) break;
+                    var q = Quaternion.FromToRotation(hd - f0, want - f0); hR.rotation = q * hR.rotation; var f1 = Fist(laR, hR, midR, idxR);
+                    pick.SetPositionAndRotation(f1 + q * (pick.position - f0), q * pick.rotation);
+                    var dlt = want - pick.TransformPoint(HeadLocal); if (dlt.sqrMagnitude < 1e-6f) break;
+                    var hr = hR.rotation; var hp0 = hR.position; Reach(uaR, laR, hR, hp0 + dlt, laR.position, 1f); hR.rotation = hr; pick.position += hR.position - hp0;
+                }
+                HeadAt = pick.TransformPoint(HeadLocal); EdgeAt = pick.TransformPoint(EdgeLocal);
+            }
             InHand = handW > 0.5f;
             if (InHand) PalmCm = DistToLine(palm, pick.position, D) * 100f;
             if (InHand && (hit || top))
