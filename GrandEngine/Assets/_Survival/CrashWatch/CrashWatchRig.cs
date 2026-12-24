@@ -167,6 +167,16 @@ namespace GE.Survival.CrashWatch
         void OnEnable() { RenderPipelineManager.beginCameraRendering += OnCam; }
         void OnDisable() { if (fire && fire.LandsOn == LandsOnFire) fire.LandsOn = null; catchWait.Clear(); RenderPipelineManager.beginCameraRendering -= OnCam; if (I == this) I = null; }
 
+        // SLEEPER-FIX-1 (director 12-24: "it felt off, you can remove it"): the camp's rock bank upwind of the start fire (WIND-1, a row of grey domes by the hull)
+        // does not stand in the crash world. Taken out here, the camp's own code is not touched: its pieces leave the snow rig's shelter walls and the bank is switched off
+        GE.Survival.Camp.WindShelter bankWs; public static int BanksRemoved { get; private set; }
+        void BankOffTick()
+        {
+            if (!S.startBankOff) return; if (!bankWs) { if (Time.frameCount % 30 != 0) return; bankWs = FindAnyObjectByType<GE.Survival.Camp.WindShelter>(); if (!bankWs) return; }
+            var b = bankWs.Bank; if (!b || !b.gameObject.activeSelf) return;
+            foreach (var c in b.GetComponentsInChildren<Collider>(true)) { one.Snow.ExtraWalls.Remove(c); one.Snow.ExtraShare.Remove(c); }
+            b.gameObject.SetActive(false); BanksRemoved++; Debug.Log($"CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), {b.childCount} pieces at ({b.position.x:0}, {b.position.z:0})");
+        }
         public static readonly int[] BadCrashSeeds = { 8, 12, 20, 21, 25, 26, 30, 35, 38, 40 }; public static int SeedRefused { get; private set; }
         void Update()
         {
@@ -175,12 +185,12 @@ namespace GE.Survival.CrashWatch
             // Lead 12-24 (the Level Designer's fault list): the crash is the fixed point on every seed, and on these ten it is open water or a 22 to 38 degree slope. Until a crash place per seed is in (LD-CRASH-PLACE-1) such a seed is refused: the world is seed 1
             if (System.Array.IndexOf(BadCrashSeeds, T.Seed) >= 0) { Debug.LogWarning($"CW crash: seed {T.Seed} is REFUSED (the crash point there is open water or a steep slope; Level Designer 12-24). The world is made on seed 1 instead"); SeedRefused = T.Seed; T.NewSeed(1); return; }
             // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
-            if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); }
-            // Lead 12-24 (the director's first play): the start line begins by day. The decided first night (the hull with a fed fire) is not in this play: at 20:00 the walk to the sleeper freezes him 190 m out. Once per Play, live switch DayStartHour (0 = the 20:00 wake as before)
+            if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); dayStartDone = false; /* SLEEPER-FIX-1: a new start (Alt+R, a new seed) lays 20:00 again, so the noon switch is applied again */ }
+            // Lead 12-24 (the director's first play): the start line begins by day. The decided first night (the hull with a fed fire) is not in this play: at 20:00 the walk to the sleeper freezes him 190 m out. Once per start (SLEEPER-FIX-1: also after Alt+R), live switch DayStartHour (0 = the 20:00 wake as before)
             if (PlayOn && DayStartHour > 0f && !dayStartDone && one.Clock != null && one.DaySettings) { dayStartDone = true; one.Clock.Set(HourToT(one.DaySettings.clock, DayStartHour)); Debug.Log($"CW crash: the start line begins by day, the clock set to {one.Clock.Face} (CrashWatchRig.DayStartHour {DayStartHour:0.#})"); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
             CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); // the cover rocks need the crash laid and the Watcher's eye placed
-            HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick();
+            HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
 
@@ -1023,9 +1033,30 @@ namespace GE.Survival.CrashWatch
         // the nearest distance at which the fog share reaches `share` (-1: never within 8 km)
         public float FogReach(float share) { for (float d = 5f; d <= LutMaxM; d += 5f) if (FogShare(d) >= share) return d; return -1f; }
 
+        // SLEEPER-FIX-1 (director 12-24: "the whole screen turned black"): in his first Play the body's warmth became NaN (the play log: 84, then NaN, 17.7 m from a fire
+        // that had just gone down to embers). A NaN warmth makes the cold look's colour strength NaN and the whole picture goes black, and it never comes back.
+        // Where the bad number is made is NOT found yet. Until it is: the last good warmth and health are kept here and put back the same frame, and every input is written once to the log
+        GE.Survival.FireScene.ColdBody nanBody; float okWarmth = 100f, okHealth = 100f, nanSaidT = -99f; public static int NanCaught { get; private set; }
+        void NanGuard()
+        {
+            if (!nanBody) { if (Time.frameCount % 30 != 0) return; nanBody = FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); if (!nanBody) return; }
+            bool bw = float.IsNaN(nanBody.Warmth) || float.IsInfinity(nanBody.Warmth), bh = float.IsNaN(nanBody.Health) || float.IsInfinity(nanBody.Health);
+            if (!bw && !bh) { okWarmth = nanBody.Warmth; okHealth = nanBody.Health; return; }
+            NanCaught++;
+            if (Time.time - nanSaidT > 5f)
+            {
+                nanSaidT = Time.time; var pl = one != null && one.Valley != null ? one.Valley.Player : null; var w = pl ? pl.GetComponent<GE.Survival.Core.Walker>() : null; var p = pl ? pl.transform.position : nanBody.transform.position;
+                Debug.LogError($"CW NaN guard: warmth {nanBody.Warmth} health {nanBody.Health} at ({p.x:0.0}, {p.y:0.0}, {p.z:0.0}), frame {Time.frameCount}, dt {Time.deltaTime}; felt {nanBody.FeltNow}, eff {nanBody.EffNow}, heat {nanBody.HeatNow}, rate {nanBody.RateNow}, health rate {nanBody.HealthRateNow}"
+                    + (w ? $"; walker: fed {w.Env.Fed}, air {w.Env.AirC}, chill {w.Env.ChillC}, heat {w.Env.HeatC}, felt {w.Env.FeltC}, wind {w.Env.WindMs}, shelter {w.Env.Shelter}, wet {w.Wet}, speed {w.Speed}" : "; no walker on the body")
+                    + $". Put back: warmth {okWarmth:0.0}, health {okHealth:0.0} ({NanCaught} times so far)");
+            }
+            if (bw) nanBody.Warmth = okWarmth; if (bh) nanBody.Health = okHealth;
+            // the frost and the legs follow the warmth and would stay NaN: their setters are private (FireScene/ColdBody.cs is not this folder's), so they are put back by name. The proper place for all of this is one line in ColdBody itself
+            if (bw) foreach (var n in new[] { "FrostShown", "LegsShown" }) { var pi = typeof(GE.Survival.FireScene.ColdBody).GetProperty(n); if (pi != null && pi.CanWrite && pi.GetValue(nanBody) is float f && (float.IsNaN(f) || float.IsInfinity(f))) pi.SetValue(nanBody, okWarmth); }
+        }
         void LateUpdate()
         {
-            JumpLate();
+            JumpLate(); NanGuard();
             if (ProbeClearAir) { RenderSettings.fogStartDistance = 4000f; RenderSettings.fogEndDistance = 30000f; }
             if (!Built || hideWatcher) return;
             float day = one && one.Clock != null ? one.Clock.Light : 1f;

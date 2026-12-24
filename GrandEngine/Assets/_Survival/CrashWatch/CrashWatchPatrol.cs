@@ -22,6 +22,7 @@ namespace GE.Survival.CrashWatch
     [DefaultExecutionOrder(-500)] // before the Loop's inventory reads the number keys
     public sealed class CrashWatchPatrol : MonoBehaviour
     {
+        public static bool ProbeHold; public bool RockUnder(Vector3 p) => UnderRock(p.x, p.z); // a probe's (SLEEPER-FIX-1)
         public static bool ProbeOff;   // a probe: no CW-17 (the earlier measured nights stay as they were)
         public static CrashWatchPatrol I { get; private set; }
         CrashWatchRig r; CrashWatchSettings S => r.S;
@@ -38,6 +39,7 @@ namespace GE.Survival.CrashWatch
         public int Spawned { get; private set; }
         public bool Left { get; private set; }
         public Vector3 LastSpawnAt { get; private set; }
+        public int PatrolsHeld { get; private set; } bool heldSaid;
         public string Note { get; private set; } = "";
         public sealed class Case { public GameObject Closed, Open; public Transform Root; public Vector3 At; public int Mags; public string Name; public readonly List<(string word, int n)> Left = new List<(string, int)>(); public bool Empty => Left.Count == 0; }
         public readonly List<Case> Cases = new List<Case>();
@@ -70,7 +72,7 @@ namespace GE.Survival.CrashWatch
 
         void Begin()
         {
-            Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; Spawned = 0; Left = false; standDone = false; standTries = 0; standNext = 0f; Note = "";
+            Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; PatrolsHeld = 0; heldSaid = false; Spawned = 0; Left = false; standDone = false; standTries = 0; standNext = 0f; Note = "";
             one = FindAnyObjectByType<OneRig>(); ns = FindAnyObjectByType<NightScene>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>(); cb = FindAnyObjectByType<ColdBody>(); axe = FindAnyObjectByType<WoodAxe>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || CaseInReach() != null || tookFrame == Time.frameCount; }
             LayCases();
@@ -80,7 +82,7 @@ namespace GE.Survival.CrashWatch
         void Clear()
         {
             if (Swarm) { Swarm.Clear(); Destroy(Swarm.gameObject); } Swarm = null; Life = null;
-            foreach (var c in Cases) if (c.Root) Destroy(c.Root.gameObject); Cases.Clear(); CasesTaken = 0;
+            foreach (var c in Cases) if (c.Root) Destroy(c.Root.gameObject); Cases.Clear(); CasesTaken = 0; foreach (var b in Boxes) if (b.Root) Destroy(b.Root.gameObject); Boxes.Clear(); BoxBeats = BoxDryClicks = 0;
             Stand.Clear(); StandNote = "";
         }
         void OnDestroy()
@@ -88,7 +90,7 @@ namespace GE.Survival.CrashWatch
             if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; }
             if (Gun) { if (Gun.Held) Gun.Held.gameObject.SetActive(false); Destroy(Gun); LoopGun.RifleOnly = false; }
             if (Swarm) Destroy(Swarm.gameObject);
-            foreach (var c in Cases) if (c.Root) Destroy(c.Root.gameObject);
+            foreach (var c in Cases) if (c.Root) Destroy(c.Root.gameObject); foreach (var b in Boxes) if (b.Root) Destroy(b.Root.gameObject);
             if (I == this) I = null;
         }
 
@@ -120,6 +122,44 @@ namespace GE.Survival.CrashWatch
             var src = Resources.Load<GameObject>("CrashWatch/" + res); if (!src) { Debug.LogError("CW-17: model missing: " + res); return null; }
             var go = Instantiate(src, parent, false); go.name = res; foreach (var mr in go.GetComponentsInChildren<Renderer>(true)) mr.sharedMaterial = caseMat; foreach (var col in go.GetComponentsInChildren<Collider>(true)) Destroy(col);
             return go;
+        }
+        // SLEEPER-FIX-1 (director 12-24: "Yes, ammo box at the sleeper"): one ammo box beside each sleeper's ice block, as the box of the raid he called fun
+        // (tag first-raid-fun-12-20, Loop/Grid/GridBuild BOX-1). The three values are that box's own, copied, not new: it comes FULL with 10 rifle magazines (boxFullMags),
+        // standing within 1.4 m (boxTakeM) tops his spares up one magazine every 0.4 s (boxBeatS) while he is below the most he carries; empty it gives nothing and clicks dry.
+        // Not copied: that box is one he builds on his own floor from 2 sticks. This one stands there from the start. Live switch SleeperBoxOn, ON
+        public static bool SleeperBoxOn = true; public const int BoxFullMags = 10; public const float BoxTakeM = 1.4f, BoxBeatS = 0.4f;
+        public sealed class SleeperBox { public SwarmSleeper By; public Transform Root; public GameObject Closed, Open; public int Rifle; public bool In, Seated; public float BeatT = -9f; }
+        public readonly List<SleeperBox> Boxes = new List<SleeperBox>(); public int BoxBeats { get; private set; } public int BoxDryClicks { get; private set; }
+        void SleeperBoxTick()
+        {
+            for (int i = Boxes.Count - 1; i >= 0; i--) if (!Boxes[i].By || !SleeperBoxOn) { if (Boxes[i].Root) Destroy(Boxes[i].Root.gameObject); Boxes.RemoveAt(i); }
+            if (!SleeperBoxOn || !Gun) return;
+            foreach (var sl in CrashWatchSleepers.Made)
+            {
+                if (!sl) continue; bool have = false; foreach (var b in Boxes) if (b.By == sl) have = true; if (have) continue;
+                // beside the block: 1 m clear of its right side, level with its middle (the fire spot is in front, 4 m and more from here)
+                var p = sl.transform.position + sl.transform.right * (sl.settings.blockM.x * 0.5f + 1f); p.y = G(p.x, p.z);
+                if (!caseMat) { var sh = Shader.Find("Universal Render Pipeline/Lit"); caseMat = new Material(sh) { name = "Ammo case (grey-box)", color = new Color(0.33f, 0.36f, 0.24f) }; }
+                var root = new GameObject("Ammo box (sleeper)").transform; root.SetPositionAndRotation(p, Quaternion.Euler(0f, sl.transform.eulerAngles.y + 90f, 0f));
+                var nb = new SleeperBox { By = sl, Root = root, Rifle = BoxFullMags, Closed = Prop("CF_AmmoCase_Closed", root), Open = Prop("CF_AmmoCase_Open", root) }; if (nb.Open) nb.Open.SetActive(false);
+                Boxes.Add(nb); Debug.Log($"CW ammo box: at a sleeper, ({p.x:0.0}, {p.z:0.0}), {Flat(p - sl.FireSpot).magnitude:0.0} m from its fire spot, {nb.Rifle} rifle magazines (first-raid-fun-12-20: full {BoxFullMags}, within {BoxTakeM} m, one every {BoxBeatS} s)");
+            }
+            if (!one || one.Valley == null || !one.Valley.Player) return; var me = one.Valley.Player.transform.position;
+            foreach (var b in Boxes)
+            {
+                if (!b.Seated && r.T.Ground != null && r.T.Ground.Contains(b.Root.position.x, b.Root.position.z)) { var q = b.Root.position; q.y = G(q.x, q.z); b.Root.position = q; b.Seated = true; } // on the snow, once the fine ground lies under it (made far off it stood on the bare ground under the snow: the gate's still showed no box)
+                bool at = Flat(b.Root.position - me).magnitude <= BoxTakeM && Mathf.Abs(b.Root.position.y - me.y) < 2.2f;
+                if (at)
+                {
+                    if (!b.In) { b.BeatT = Time.time - BoxBeatS * 0.5f; if (b.Rifle == 0) { BoxDryClicks++; Say("the ammo box is empty"); GE.Survival.Core.Sfx.Play("rifle_empty", b.Root.position + Vector3.up * 0.4f, 0.6f, 0.8f); } }
+                    if (b.Rifle > 0 && Gun.RifleMags < Gun.rifleSpareMax && Time.time - b.BeatT >= BoxBeatS)
+                    {
+                        b.BeatT = Time.time; int got = Gun.TopUpRifle(1);
+                        if (got > 0) { b.Rifle -= got; BoxBeats++; Say($"from the box: a rifle magazine ({Gun.RifleMags} spare); it has {b.Rifle} left"); GE.Survival.Core.Sfx.Play("reload_end", b.Root.position + Vector3.up * 0.4f, 0.55f); if (b.Rifle == 0) { if (b.Closed) b.Closed.SetActive(false); if (b.Open) b.Open.SetActive(true); } /* seen: it stands open, empty */ }
+                    }
+                }
+                b.In = at;
+            }
         }
         public Case CaseInReach()
         {
@@ -189,10 +229,38 @@ namespace GE.Survival.CrashWatch
             }
             else { Swarm.settings.hp = hpWas; Life.settings.huntTickets = huntWas; Life.settings.biteTickets = biteTicketsWas; Swarm.FollowPlayer = false; Debug.Log($"CW-17 patrol is back: the raid is over ({Swarm.Alive} alive)"); }
         }
+        // SLEEPER-FIX-1 (director 12-24: a machine came out through the rock he sat behind): the cover rocks are closed ground on the swarm's map, so the
+        // flow leads round them and no body steps in. A cell is closed when its middle or one of four points 0.45 m off it lies under a rock's own shape, 0.5 m or more over the ground.
+        // The rocks are laid after the swarm is made: the map is read again once when their number changes (RocksOnMap)
+        public static bool RocksBlock = true; public int RocksOnMap { get; private set; } = -1; public int RockCellsAsked { get; private set; }
+        readonly System.Collections.Generic.List<Collider> rockCols = new System.Collections.Generic.List<Collider>();
+        bool UnderRock(float x, float z)
+        {
+            float gy = G(x, z);
+            for (int i = 0; i < rockCols.Count; i++)
+            {
+                var c = rockCols[i]; if (!c) continue; var b = c.bounds; if (x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z) continue;
+                if (c.Raycast(new Ray(new Vector3(x, b.max.y + 1f, z), Vector3.down), out var h, b.size.y + 2f) && h.point.y > gy + 0.5f) return true;
+            }
+            return false;
+        }
+        bool RockAt(float x, float z)
+        {
+            if (!RocksBlock || rockCols.Count == 0) return false; bool near = false;
+            for (int i = 0; i < rockCols.Count && !near; i++) { var c = rockCols[i]; if (!c) continue; var b = c.bounds; near = x > b.min.x - 0.5f && x < b.max.x + 0.5f && z > b.min.z - 0.5f && z < b.max.z + 0.5f; }
+            if (!near) return false; RockCellsAsked++;
+            return UnderRock(x, z) || UnderRock(x + 0.45f, z) || UnderRock(x - 0.45f, z) || UnderRock(x, z + 0.45f) || UnderRock(x, z - 0.45f);
+        }
+        void RocksTick()
+        {
+            if (!Swarm || CrashWatchRocks.Rocks.Count == RocksOnMap) return; RocksOnMap = CrashWatchRocks.Rocks.Count; rockCols.Clear();
+            foreach (var t in CrashWatchRocks.Rocks) if (t) foreach (var c in t.GetComponentsInChildren<Collider>(true)) rockCols.Add(c);
+            Physics.SyncTransforms(); Swarm.SetSite(Swarm.Site); Debug.Log($"CW-17 patrol: {RocksOnMap} cover rocks ({rockCols.Count} shapes) are closed ground on the swarm's map");
+        }
         void MakeSwarm()
         {
             var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>();
-            Swarm.Host = r.T; Swarm.FollowPlayer = false; Swarm.SetSite(r.SpawnAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
+            Swarm.Host = r.T; Swarm.Blocked = RockAt; RocksOnMap = -1; Swarm.FollowPlayer = false; Swarm.SetSite(r.SpawnAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
             hpWas = Swarm.settings.hp; biteHurtWas = Life.settings.biteHurt; biteEveryWas = Life.settings.biteEveryS; reachWas = Life.settings.reachM; bedFullWas = Life.settings.bedFullAt; farFullWas = Life.settings.farFullAt; bedNearWas = Life.settings.bedNearM; huntWas = Life.settings.huntTickets; biteTicketsWas = Life.settings.biteTickets;
         }
         void Live()
@@ -238,6 +306,7 @@ namespace GE.Survival.CrashWatch
             }
             return at;
         }
+        bool RouteOnGround(int route) { var g = r.T.Ground; if (g == null) return true; var at = RoutePoint(route, S.patrolSpawnM, out _); return g.Contains(at.x - 6f, at.z - 6f) && g.Contains(at.x + 6f, at.z + 6f); }
         public int SpawnPatrol(int n, int route)
         {
             if (!Swarm) MakeSwarm(); Live();
@@ -264,6 +333,7 @@ namespace GE.Survival.CrashWatch
             { bool busy = Swarm && CrashWatchSleepers.RaidBusy(Swarm); StepAside(busy); if (busy) return; }
             // a sleeper takes the swarm's map to itself when it is set up (Swarm/SwarmSleeper.Arm). No raid: the map is the crash's again
             // Coder 4 (WALLS-CW-1): the map follows him. Within 90 m of a sleeper it is round that sleeper (so a box built there is on the map before any raid); he leaves it past 110 m and it is the crash's again
+            RocksTick(); if (ProbeHold) return; // a probe steers the swarm itself
             if (Swarm)
             {
                 Vector3 me = one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SpawnAt; Vector3 want = r.SpawnAt; SwarmSleeper near = null;
@@ -273,8 +343,10 @@ namespace GE.Survival.CrashWatch
             float now = Time.time - WokeAt, hour = Evening(one.Clock.HourNow);
             if (AxeAtS < 0f && r.AxeTaken) AxeAtS = now;
             bool late = hour >= Evening(S.noSpawnAfterHour);
-            if (Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { Patrol1AtS = now; SpawnPatrol(S.patrolN, 0); }
-            if (Patrol2AtS < 0f && S.patrol2On && !late && hour >= Evening(S.patrol2Hour)) { Patrol2AtS = now; SpawnPatrol(S.patrol2N, S.patrol2Route); }
+            // SLEEPER-FIX-1 (Coder 4 12-24): a patrol that comes due while the swarm's map is round a sleeper found its crash route off the map: 0 of 3 were made and it never came again. It is HELD until the map is the crash's again (he is past 110 m from the sleeper), then made
+            bool held = (Swarm && (Swarm.Site - r.SpawnAt).sqrMagnitude > 1f) || !RouteOnGround(0); /* and the fine ground must lie under the route's start: it follows him, and a body is not made off it (the gate found 0 of 3 the frame the map came back) */ if (held && !heldSaid && Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { heldSaid = true; PatrolsHeld++; Debug.Log($"CW-17 patrol: due {now:0} s after waking, HELD: the swarm's map is round a sleeper or the fine ground is not under the route's start"); }
+            if (Patrol1AtS < 0f && !held && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { Patrol1AtS = now; SpawnPatrol(S.patrolN, 0); }
+            if (Patrol2AtS < 0f && !held && RouteOnGround(S.patrol2Route) && S.patrol2On && !late && hour >= Evening(S.patrol2Hour)) { Patrol2AtS = now; SpawnPatrol(S.patrol2N, S.patrol2Route); }
             if (!Swarm) return;
             Live();
             if (!Left && hour >= Evening(S.patrolLeaveHour)) { Left = true; Life.Lost = true; { var e = RoutePoint(0, 9999f, out _); var o = Flat(e - r.SpawnAt); Swarm.Target = e + (o.sqrMagnitude > 1f ? o.normalized : Vector3.forward) * 150f; } Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
@@ -336,7 +408,7 @@ namespace GE.Survival.CrashWatch
         void Update()
         {
             if (!r || !r.CrashLaid || one == null) return;
-            GunTick();
+            GunTick(); SleeperBoxTick();
             var kb = Keyboard.current; if (kb != null && kb.fKey.wasPressedThisFrame) { var c = CaseInReach(); if (c != null) TakeCase(c); }
             PatrolTick(); StandTick();
         }
