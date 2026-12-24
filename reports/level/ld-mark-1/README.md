@@ -1,5 +1,7 @@
 # LD-MARK-1: how he finds the first way up
 
+**The rule for seeds 2 and 3 is replaced by [LD-MARK-2](../ld-mark-2/README.md):** the crash is now chosen by the mast. The mast, the lamp and what he sees stay as written here.
+
 Level Designer, 24 Dec 2026. A proposal, for the director through the Lead. **Calculated, not looked at in the game. Nothing is built.**
 
 **My answer: a 10 m mast with a slow blinking lamp, on top of the cliff beside one way up by hand.** The lamp does the work at night. The mast helps by day, but it is small.
