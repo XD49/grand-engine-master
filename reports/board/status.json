@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-DROP-1 v3 passed the Checker, waits for the director; UI-NEEDS-1 waits for the Checker",
+      "doing": "UI-DROP-1 v3 passed and waits for the director; UI-NEEDS-1 v2 waits for the Checker",
       "waiting": "Director: closed cliff line or one open mountain foot (LD-CLIFF-1); what waits above the cliff (LD-FIRST-8); how he finds the first way up (LD-FAR-1)",
       "blocked": ""
     }

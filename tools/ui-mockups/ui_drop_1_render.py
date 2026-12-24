@@ -286,3 +286,14 @@ shots('body', P, S, (*F0, h(*F0)))
 for o in TAKE:                                                   # and after he took the rifle and walked over the magazines
     o.hide_render = True
 shots('taken', dict(body=P['body']), S[2:], (*F0, h(*F0)))
+# UI-NEEDS-1: his camp, first without the bench, then with it (the ghost is cut out from the two depths)
+for o in list(bpy.data.objects):
+    if o not in near and o.type == 'MESH' and not (o.data.materials and o.data.materials[0] == COAT):
+        o.hide_render = True
+C = dict(bench=(2.35, 1.1))
+eye((2.0, -4.0, 2.15), (1.15, 1.2, .45), 66)
+shots('camp', C, [], (*F0, h(*F0)))
+B_ = fbx('Buildings/Bench/d0_512_A/BenchA_d0_512.fbx')
+group(B_, *C['bench'], -18)
+print('# bench', [tuple(round(x, 2) for x in o.dimensions) for o in B_ if o.type == 'MESH'][:3])
+shots('bench', C, [], (*F0, h(*F0)))
