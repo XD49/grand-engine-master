@@ -1,2295 +1,2512 @@
 [
  {
   "seed": 1,
-  "crash": [
-   2181.3725781440735,
-   3710.784363269806
+  "crash_xz_world": [
+   2181.4,
+   3710.8
   ],
-  "mast": [
+  "top_xz": [
    294.0,
    -29.0
   ],
-  "t": 2.611553857923203,
-  "top": 4.111553857923203,
+  "top_min": 4.1,
   "wreck": {
    "xz": [
-    912.0,
-    49.0
+    814.0,
+    -10.0
    ],
-   "h": 51.040367126464844,
-   "slope": 9.908089637756348,
-   "watcher": 1416.5740142868835,
-   "places": 3,
-   "cap": 11,
-   "walk": 7.8423982312331235,
-   "at": 12.453952089156328,
-   "lampfirst": 1.1909895427588926,
-   "lamphole": 1.1909895427588926,
-   "lampshare": 0.6984126984126984,
-   "hidden": false,
-   "hid": 517.3833324748229,
-   "off": 0.10788249033595321
+   "height": 43.9,
+   "slope": 10.9,
+   "front_end_turn": 171,
+   "min": 11.1,
+   "min_past_top": 6.5,
+   "slow_man_min": 14.3,
+   "watcher_sees_it": true,
+   "watcher_m": 1458
   },
-  "camp": {
-   "xz": [
-    1706.0,
-    -69.0
-   ],
-   "h": 42.526756286621094,
-   "slope": 3.6316144466400146,
-   "watcher": 841.4232905191623,
-   "walk": 9.034603254322526,
-   "on": 9.038505391675772,
-   "hid": 277.4700370004071
-  },
-  "cover": [
-   1.0,
-   0.0,
-   7.8423982312331235
+  "places_up_to_11_deg": 19,
+  "finds": [
+   {
+    "xz": [
+     569.0,
+     -69.0
+    ],
+    "slope": 13,
+    "in_sight_past_top": 2.1,
+    "reached_past_top": 3.5
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   7.842398231233123,
-   -8.881784197001252e-16
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     1.4,
-     1.5,
-     1.5
-    ],
-    "end": 7.355061533555071,
-    "signs": [
-     {
-      "xz": [
-       520.0,
-       -39.0
-      ],
-      "see": 1.4,
-      "at": 3.1,
-      "slope": 15,
-      "h": 35,
-      "turn": 263
-     },
-     {
-      "xz": [
-       784.0,
-       -49.0
-      ],
-      "see": 4.6,
-      "at": 5.9,
-      "slope": 19,
-      "h": 49,
-      "turn": 270
-     }
-    ]
+  "longest_empty_min": 2.1,
+  "lamp_min_past_top": 1.2,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.6",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 9.0,
+    "angle": 57,
+    "seen": 8.6,
+    "h": 6.4
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     1.7,
-     1.7,
-     1.8
-    ],
-    "end": 7.806819954824285,
-    "signs": [
-     {
-      "xz": [
-       1108.0,
-       29.0
-      ],
-      "see": 1.7,
-      "at": 2.9,
-      "slope": 28,
-      "h": 26,
-      "turn": 277
-     },
-     {
-      "xz": [
-       1392.0,
-       -49.0
-      ],
-      "see": 4.6,
-      "at": 6.0,
-      "slope": 5,
-      "h": 29,
-      "turn": 270
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 10.4
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     2.5,
-     1.6,
-     2.6
-    ],
-    "end": 8.494288207300688,
-    "signs": [
-     {
-      "xz": [
-       1941.0,
-       -304.0
-      ],
-      "see": 2.5,
-      "at": 3.5,
-      "slope": 0,
-      "h": 52,
-      "turn": 319
-     },
-     {
-      "xz": [
-       2020.0,
-       -422.0
-      ],
-      "see": 5.0,
-      "at": 5.9,
-      "slope": 23,
-      "h": 73,
-      "turn": 331
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.2,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 14.0
    }
   },
-  "cold": {
-   "now": "w10 h100 @12.5",
-   "nowworst": "DEAD 6.2",
-   "late": "w99 h100 @12.5",
-   "lateworst": "w99 h100 @17.6",
-   "home": "w100 h100 @17.1",
-   "nosuit": "w0 h36 @12.7",
-   "campback": "DEAD 23.8",
-   "campbacknow": "w76 h100 @19.6"
+  "places_nearer_than_5_min": 17,
+  "crash_spot": 308670,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "L",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 4.8
+  }
+ },
+ {
+  "seed": 2,
+  "crash_xz_world": [
+   4848.0,
+   2044.1
+  ],
+  "top_xz": [
+   -294.0,
+   -108.0
+  ],
+  "top_min": 4.9,
+  "wreck": {
+   "xz": [
+    -392.0,
+    -520.0
+   ],
+   "height": 53.1,
+   "slope": 6.7,
+   "front_end_turn": 294,
+   "min": 12.6,
+   "min_past_top": 7.2,
+   "slow_man_min": 16.2,
+   "watcher_sees_it": true,
+   "watcher_m": 2723
+  },
+  "places_up_to_11_deg": 1,
+  "finds": [
+   {
+    "xz": [
+     -402.0,
+     -206.0
+    ],
+    "slope": 19,
+    "in_sight_past_top": 0.9,
+    "reached_past_top": 2.9
+   }
+  ],
+  "longest_empty_min": 2.1,
+  "lamp_min_past_top": 0.0,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 8.1",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 11.0,
+    "angle": 57,
+    "seen": 9.7,
+    "h": 6.9
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 10.5
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.1,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 14.5
+   }
+  },
+  "places_nearer_than_5_min": 1,
+  "crash_spot": 170222,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "L",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 4.6
   }
  },
  {
   "seed": 3,
-  "crash": [
-   4142.156918048859,
-   2161.7647347450256
+  "crash_xz_world": [
+   4142.2,
+   2161.8
   ],
-  "mast": [
+  "top_xz": [
    216.0,
    147.0
   ],
-  "t": 2.3438016347552324,
-  "top": 3.8438016347552324,
+  "top_min": 3.8,
   "wreck": {
    "xz": [
-    235.0,
-    520.0
+    255.0,
+    578.0
    ],
-   "h": 31.617971420288086,
-   "slope": 10.175418853759766,
-   "watcher": 1628.5950188242207,
-   "places": 1,
-   "cap": 11,
-   "walk": 5.0088502919628395,
-   "at": 9.352651926718071,
-   "lampfirst": 1.1380159071095028,
-   "lamphole": 1.1380159071095028,
-   "lampshare": 0.7105263157894737,
-   "hidden": false,
-   "hid": 691.0895601516335,
-   "off": 0.2904360457576658
+   "height": 46.6,
+   "slope": 10.3,
+   "front_end_turn": 36,
+   "min": 10.1,
+   "min_past_top": 5.7,
+   "slow_man_min": 13.0,
+   "watcher_sees_it": true,
+   "watcher_m": 1567
   },
-  "camp": {
-   "xz": [
-    324.0,
-    1225.0
-   ],
-   "h": 34.30181121826172,
-   "slope": 3.8345088958740234,
-   "watcher": 969.4685857823922,
-   "walk": 9.723773571586007,
-   "on": 9.709668531390498,
-   "hid": 206.11565021888822
-  },
-  "cover": [
-   1.0,
-   0.0,
-   5.0088502919628395
+  "places_up_to_11_deg": 12,
+  "finds": [
+   {
+    "xz": [
+     304.0,
+     343.0
+    ],
+    "slope": 13,
+    "in_sight_past_top": 1.3,
+    "reached_past_top": 2.9
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   5.008850291962837,
-   -2.6645352591003757e-15
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     1.3,
-     0.1
-    ],
-    "end": 3.0521300704591203,
-    "signs": [
-     {
-      "xz": [
-       304.0,
-       343.0
-      ],
-      "see": 1.3,
-      "at": 2.9,
-      "slope": 13,
-      "h": 22,
-      "turn": 172
-     }
-    ]
+  "longest_empty_min": 1.3,
+  "lamp_min_past_top": 1.1,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 8.0",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 9.0,
+    "angle": 57,
+    "seen": 8.6,
+    "h": 5.3
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     2.0,
-     2.1,
-     1.6
-    ],
-    "end": 8.56318953912496,
-    "signs": [
-     {
-      "xz": [
-       176.0,
-       794.0
-      ],
-      "see": 2.0,
-      "at": 3.4,
-      "slope": 22,
-      "h": 45,
-      "turn": 166
-     },
-     {
-      "xz": [
-       127.0,
-       1078.0
-      ],
-      "see": 5.5,
-      "at": 7.0,
-      "slope": 3,
-      "h": 23,
-      "turn": 166
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 7.0,
+    "angle": 0,
+    "seen": 11.0,
+    "h": 7.5
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     1.9,
-     1.6,
-     1.7
-    ],
-    "end": 8.30437270339332,
-    "signs": [
-     {
-      "xz": [
-       618.0,
-       1255.0
-      ],
-      "see": 1.9,
-      "at": 3.5,
-      "slope": 5,
-      "h": 54,
-      "turn": 263
-     },
-     {
-      "xz": [
-       735.0,
-       1471.0
-      ],
-      "see": 5.1,
-      "at": 6.6,
-      "slope": 9,
-      "h": 79,
-      "turn": 186
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 0.8,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "dist": 15.0,
+    "y": 24.0,
+    "h": 7.2,
+    "seen_to": 15.0
    }
   },
-  "cold": {
-   "now": "w100 h100 @9.4",
-   "nowworst": "DEAD 7.3",
-   "late": "w100 h100 @9.4",
-   "lateworst": "w100 h100 @13.1",
-   "home": "w100 h100 @12.6",
-   "nosuit": "w41 h100 @9.4",
-   "campback": "DEAD 23.7",
-   "campbacknow": "w80 h100 @20.9"
+  "places_nearer_than_5_min": 19,
+  "crash_spot": 179942,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 1.1
   }
  },
  {
   "seed": 4,
-  "crash": [
-   5730.392233371735,
-   3612.7451462745667
+  "crash_xz_world": [
+   5730.4,
+   3612.7
   ],
-  "mast": [
+  "top_xz": [
    -118.0,
    275.0
   ],
-  "t": 2.969382369392998,
-  "top": 4.4693823693929975,
+  "top_min": 4.5,
   "wreck": {
    "xz": [
-    -333.0,
-    392.0
+    -667.0,
+    265.0
    ],
-   "h": 37.83223342895508,
-   "slope": 18.00082778930664,
-   "watcher": 1682.9616475278222,
-   "places": 2,
-   "cap": 20,
-   "walk": 3.174990583460158,
-   "at": 8.144372952853155,
-   "lampfirst": 2.097564630994227,
-   "lamphole": 2.097564630994227,
-   "lampshare": 0.391304347826087,
-   "hidden": false,
-   "hid": 310.0272257244452,
-   "off": 0.6643866019307403
+   "height": 79.7,
+   "slope": 11.0,
+   "front_end_turn": 290,
+   "min": 11.5,
+   "min_past_top": 6.6,
+   "slow_man_min": 14.9,
+   "watcher_sees_it": true,
+   "watcher_m": 1541
   },
-  "camp": {
-   "xz": [
-    -363.0,
-    1431.0
-   ],
-   "h": 46.68027877807617,
-   "slope": 3.510272264480591,
-   "watcher": 1262.9325456823385,
-   "walk": 13.664661445246871,
-   "on": 13.68138641830589,
-   "hid": 58.823530197143555
-  },
-  "cover": [
-   1.0,
-   0.0,
-   3.174990583460158
+  "places_up_to_11_deg": 10,
+  "finds": [
+   {
+    "xz": [
+     -373.0,
+     284.0
+    ],
+    "slope": 16,
+    "in_sight_past_top": 1.7,
+    "reached_past_top": 3.2
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   3.1749905834601595,
-   1.3322676295501878e-15
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     2.1
-    ],
-    "end": 2.097564630994227,
-    "signs": []
+  "longest_empty_min": 1.7,
+  "lamp_min_past_top": 0.0,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.9",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 9.0,
+    "angle": 57,
+    "seen": 8.6,
+    "h": 4.7
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     2.3,
-     2.1,
-     2.6,
-     2.7
-    ],
-    "end": 12.419312001578124,
-    "signs": [
-     {
-      "xz": [
-       -176.0,
-       608.0
-      ],
-      "see": 2.3,
-      "at": 3.8,
-      "slope": 29,
-      "h": 64,
-      "turn": 173
-     },
-     {
-      "xz": [
-       -176.0,
-       794.0
-      ],
-      "see": 5.9,
-      "at": 6.1,
-      "slope": 29,
-      "h": 50,
-      "turn": 146
-     },
-     {
-      "xz": [
-       -255.0,
-       1108.0
-      ],
-      "see": 8.7,
-      "at": 9.8,
-      "slope": 4,
-      "h": 31,
-      "turn": 187
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 7.0,
+    "angle": 0,
+    "seen": 11.0,
+    "h": 5.4
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     1.9,
-     2.1,
-     2.0,
-     2.1
-    ],
-    "end": 12.230440542061144,
-    "signs": [
-     {
-      "xz": [
-       -559.0,
-       1647.0
-      ],
-      "see": 1.9,
-      "at": 3.1,
-      "slope": 12,
-      "h": 64,
-      "turn": 141
-     },
-     {
-      "xz": [
-       -843.0,
-       1529.0
-      ],
-      "see": 5.2,
-      "at": 6.8,
-      "slope": 21,
-      "h": 88,
-      "turn": 104
-     },
-     {
-      "xz": [
-       -1039.0,
-       1392.0
-      ],
-      "see": 8.8,
-      "at": 10.1,
-      "slope": 24,
-      "h": 121,
-      "turn": 56
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 0.4,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "dist": 15.5,
+    "y": 24.5,
+    "h": 5.4,
+    "seen_to": 15.5
    }
   },
-  "cold": {
-   "now": "w65 h100 @8.1",
-   "nowworst": "DEAD 6.3",
-   "late": "w95 h100 @8.1",
-   "lateworst": "w95 h100 @11.4",
-   "home": "w100 h100 @10.9",
-   "nosuit": "w36 h100 @8.1",
-   "campback": "DEAD 23.7",
-   "campbacknow": "DEAD 23.2"
+  "places_nearer_than_5_min": 8,
+  "crash_spot": 300872,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 0.4
   }
  },
  {
   "seed": 5,
-  "crash": [
-   1985.294144153595,
-   5377.451052188873
+  "crash_xz_world": [
+   2024.5,
+   5161.8
   ],
-  "mast": [
-   265.0,
-   49.0
+  "top_xz": [
+   225.0,
+   265.0
   ],
-  "t": 2.9430829829778067,
-  "top": 4.443082982977806,
+  "top_min": 5.1,
   "wreck": {
    "xz": [
-    549.0,
-    343.0
+    -20.0,
+    716.0
    ],
-   "h": 49.75262451171875,
-   "slope": 17.080795288085938,
-   "watcher": 2168.400959737686,
-   "places": 2,
-   "cap": 20,
-   "walk": 6.949374945973145,
-   "at": 11.89245792895095,
-   "lampfirst": 0.35261361650106526,
-   "lamphole": 1.4580010273289732,
-   "lampshare": 0.7407407407407407,
-   "hidden": false,
-   "hid": 13.86483903191062,
-   "off": 0.441615608687151
+   "height": 85.6,
+   "slope": 14.1,
+   "front_end_turn": 339,
+   "min": 12.5,
+   "min_past_top": 6.9,
+   "slow_man_min": 16.1,
+   "watcher_sees_it": true,
+   "watcher_m": 2732
   },
-  "camp": {
-   "xz": [
-    1431.0,
-    451.0
-   ],
-   "h": 36.283973693847656,
-   "slope": 10.085748672485352,
-   "watcher": 1408.7139892693576,
-   "walk": 15.03200175194007,
-   "on": 12.597973045825597,
-   "hid": 136.55282807008007
-  },
-  "cover": [
-   1.0,
-   0.07272727272727272,
-   6.515966418431853
+  "places_up_to_11_deg": 0,
+  "finds": [
+   {
+    "xz": [
+     98.0,
+     500.0
+    ],
+    "slope": 23,
+    "in_sight_past_top": 1.9,
+    "reached_past_top": 3.8
+   }
   ],
-  "cover2": [
-   1.0,
-   0.10909090909090909,
-   6.065193816538665,
-   0.10815242629965205
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     2.0,
-     2.2
-    ],
-    "end": 6.318734263335501,
-    "signs": [
-     {
-      "xz": [
-       294.0,
-       333.0
-      ],
-      "see": 2.0,
-      "at": 4.1,
-      "slope": 25,
-      "h": 51,
-      "turn": 204
-     }
-    ]
+  "longest_empty_min": 2.4,
+  "lamp_min_past_top": 3.5,
+  "watcher_sees_way": 0.98,
+  "suit_walks_alive": "10/12",
+  "suit_low_health": 0,
+  "no_suit": "DEAD 7.8",
+  "pilot": {
+   "beside the mast": {
+    "dist": 14.5,
+    "walk": 10.0,
+    "angle": 70,
+    "seen": 14.5,
+    "h": 6.3
    },
-   "camp": {
-    "ok": false,
-    "gaps": [
-     3.4,
-     7.4,
-     0
-    ],
-    "end": 13.784128854438192,
-    "signs": [
-     {
-      "xz": [
-       676.0,
-       127.0
-      ],
-      "see": 3.4,
-      "at": 5.2,
-      "slope": 28,
-      "h": 69,
-      "turn": 315
-     },
-     {
-      "xz": [
-       1343.0,
-       392.0
-      ],
-      "see": 12.6,
-      "at": 13.8,
-      "slope": 28,
-      "h": 37,
-      "turn": 225
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 10.0,
+    "angle": 0,
+    "seen": 8.0,
+    "h": 10.2
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     2.6,
-     2.6,
-     2.3
-    ],
-    "end": 10.24657824567544,
-    "signs": [
-     {
-      "xz": [
-       1755.0,
-       294.0
-      ],
-      "see": 2.6,
-      "at": 3.8,
-      "slope": 3,
-      "h": 45,
-      "turn": 302
-     },
-     {
-      "xz": [
-       2020.0,
-       69.0
-      ],
-      "see": 6.5,
-      "at": 8.0,
-      "slope": 3,
-      "h": 77,
-      "turn": 312
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.5,
+    "from_mast": 16.1
+   },
+   "ahead": {
+    "seen_to": 13.0
    }
   },
-  "cold": {
-   "now": "DEAD 10.3",
-   "nowworst": "DEAD 5.8",
-   "late": "w64 h100 @11.9",
-   "lateworst": "w52 h100 @16.8",
-   "home": "w100 h100 @16.3",
-   "nosuit": "DEAD 12.0",
-   "campback": "DEAD 24.6",
-   "campbacknow": "DEAD 6.0"
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 429422,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 16.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 2.7
   }
  },
  {
   "seed": 6,
-  "crash": [
-   2828.4314103126526,
-   5279.411835193634
+  "crash_xz_world": [
+   2965.7,
+   5397.1
   ],
-  "mast": [
-   294.0,
-   -225.0
+  "top_xz": [
+   -353.0,
+   -39.0
   ],
-  "t": 3.5052950231407323,
-  "top": 5.005295023140732,
+  "top_min": 4.8,
   "wreck": {
    "xz": [
-    520.0,
-    -324.0
+    -833.0,
+    167.0
    ],
-   "h": 50.002986907958984,
-   "slope": 19.41632080078125,
-   "watcher": 1482.6266908307998,
-   "places": 2,
-   "cap": 20,
-   "walk": 3.181474851100062,
-   "at": 8.686769874240795,
-   "lampfirst": 0.0,
-   "lamphole": 0.0,
-   "lampshare": 1.0,
-   "hidden": false,
-   "hid": 339.75928789242204,
-   "off": 0.2577232162850649
+   "height": 22.7,
+   "slope": 6.4,
+   "front_end_turn": 320,
+   "min": 11.3,
+   "min_past_top": 5.9,
+   "slow_man_min": 14.5,
+   "watcher_sees_it": true,
+   "watcher_m": 2834
   },
-  "camp": {
-   "xz": [
-    1127.0,
-    10.0
-   ],
-   "h": 129.62673950195312,
-   "slope": 25.88705062866211,
-   "watcher": 1116.6024242859985,
-   "walk": 11.581799794513175,
-   "on": 11.74342688528593,
-   "hid": 232.41705390956707
-  },
-  "cover": [
-   1.0,
-   0.0,
-   3.181474851100062
+  "places_up_to_11_deg": 39,
+  "finds": [
+   {
+    "xz": [
+     -588.0,
+     -20.0
+    ],
+    "slope": 21,
+    "in_sight_past_top": 1.5,
+    "reached_past_top": 2.5
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   3.181474851100062,
-   0.0
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     0.6
-    ],
-    "end": 0.5965804428683492,
-    "signs": []
+  "longest_empty_min": 1.5,
+  "lamp_min_past_top": 0.0,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 8.9",
+  "pilot": {
+   "beside the mast": {
+    "dist": 8.2,
+    "walk": 9.0,
+    "angle": 68,
+    "seen": 9.7,
+    "h": 5.4
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     2.0,
-     1.9,
-     1.1
-    ],
-    "end": 9.987699899154775,
-    "signs": [
-     {
-      "xz": [
-       765.0,
-       -304.0
-      ],
-      "see": 2.0,
-      "at": 3.9,
-      "slope": 26,
-      "h": 101,
-      "turn": 249
-     },
-     {
-      "xz": [
-       941.0,
-       -127.0
-      ],
-      "see": 5.8,
-      "at": 8.9,
-      "slope": 29,
-      "h": 75,
-      "turn": 164
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 9.0,
+    "angle": 0,
+    "seen": 9.0,
+    "h": 7.7
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     2.9,
-     2.9,
-     0
-    ],
-    "end": 9.859627256716461,
-    "signs": [
-     {
-      "xz": [
-       1353.0,
-       -216.0
-      ],
-      "see": 2.9,
-      "at": 5.4,
-      "slope": 14,
-      "h": 51,
-      "turn": 285
-     },
-     {
-      "xz": [
-       1657.0,
-       -343.0
-      ],
-      "see": 8.2,
-      "at": 9.9,
-      "slope": 16,
-      "h": 77,
-      "turn": 276
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.4,
+    "from_mast": 10.0
+   },
+   "ahead": {
+    "seen_to": 11.0
    }
   },
-  "cold": {
-   "now": "w87 h100 @8.7",
-   "nowworst": "DEAD 9.4",
-   "late": "w100 h100 @8.7",
-   "lateworst": "w100 h100 @12.2",
-   "home": "w100 h100 @11.7",
-   "nosuit": "w55 h100 @8.7",
-   "campback": "DEAD 7.6",
-   "campbacknow": "DEAD 4.8"
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 449102,
+  "other_spot_than_ld_mark_4": true,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 12.0,
+   "rise_behind_m": 0.6
   }
  },
  {
-  "seed": 8,
-  "crash": [
-   5495.09811258316,
-   1985.294144153595
+  "seed": 7,
+  "crash_xz_world": [
+   6240.2,
+   3573.5
   ],
-  "mast": [
-   -333.0,
-   -20.0
+  "top_xz": [
+   -255.0,
+   69.0
   ],
-  "t": 3.160692799296371,
-  "top": 4.6606927992963705,
+  "top_min": 4.5,
   "wreck": {
    "xz": [
-    -608.0,
-    98.0
+    -833.0,
+    49.0
    ],
-   "h": 41.705848693847656,
-   "slope": 11.445921897888184,
-   "watcher": 2133.3784286339483,
-   "places": 31,
-   "cap": 16,
-   "walk": 3.631246692984278,
-   "at": 8.791939492280648,
-   "lampfirst": 0.7050599713581054,
-   "lamphole": 0.9646807152503536,
-   "lampshare": 0.5357142857142857,
-   "hidden": false,
-   "hid": 319.19256496951783,
-   "off": 0.49052726812130487
+   "height": 48.9,
+   "slope": 6.8,
+   "front_end_turn": 134,
+   "min": 11.9,
+   "min_past_top": 7.0,
+   "slow_man_min": 15.4,
+   "watcher_sees_it": true,
+   "watcher_m": 1933
   },
-  "camp": {
-   "xz": [
-    -1225.0,
-    402.0
-   ],
-   "h": 53.09857940673828,
-   "slope": 19.57488441467285,
-   "watcher": 1451.93920920974,
-   "walk": 13.176523388043325,
-   "on": 19.231486643704663,
-   "hid": 197.3001182959869
-  },
-  "cover": [
-   1.0,
-   0.0,
-   3.631246692984278
+  "places_up_to_11_deg": 16,
+  "finds": [
+   {
+    "xz": [
+     -500.0,
+     69.0
+    ],
+    "slope": 22,
+    "in_sight_past_top": 2.6,
+    "reached_past_top": 3.3
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   3.631246692984278,
-   0.0
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     0.8,
-     0.7
-    ],
-    "end": 3.0985180750866608,
-    "signs": [
-     {
-      "xz": [
-       -490.0,
-       49.0
-      ],
-      "see": 0.8,
-      "at": 2.4,
-      "slope": 13,
-      "h": 48,
-      "turn": 117
-     }
-    ]
+  "longest_empty_min": 2.6,
+  "lamp_min_past_top": 2.6,
+  "watcher_sees_way": 0.97,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.4",
+  "pilot": {
+   "beside the mast": {
+    "dist": 10.3,
+    "walk": 9.0,
+    "angle": 47,
+    "seen": 7.9,
+    "h": 9.2
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     1.0,
-     2.6,
-     2.2
-    ],
-    "end": 10.817600801004478,
-    "signs": [
-     {
-      "xz": [
-       -804.0,
-       88.0
-      ],
-      "see": 1.0,
-      "at": 3.8,
-      "slope": 25,
-      "h": 61,
-      "turn": 146
-     },
-     {
-      "xz": [
-       -1078.0,
-       167.0
-      ],
-      "see": 6.3,
-      "at": 8.6,
-      "slope": 29,
-      "h": 96,
-      "turn": 111
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 9.0,
+    "angle": 0,
+    "seen": 9.0,
+    "h": 13.7
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     1.4,
-     2.3,
-     2.5,
-     2.6,
-     2.4,
-     1.7
-    ],
-    "end": 18.277188118772322,
-    "signs": [
-     {
-      "xz": [
-       -1304.0,
-       559.0
-      ],
-      "see": 1.4,
-      "at": 2.0,
-      "slope": 27,
-      "h": 41,
-      "turn": 153
-     },
-     {
-      "xz": [
-       -1588.0,
-       422.0
-      ],
-      "see": 4.3,
-      "at": 5.7,
-      "slope": 27,
-      "h": 35,
-      "turn": 83
-     },
-     {
-      "xz": [
-       -1902.0,
-       363.0
-      ],
-      "see": 8.2,
-      "at": 9.3,
-      "slope": 1,
-      "h": 35,
-      "turn": 101
-     },
-     {
-      "xz": [
-       -2020.0,
-       608.0
-      ],
-      "see": 11.8,
-      "at": 13.2,
-      "slope": 13,
-      "h": 86,
-      "turn": 145
-     },
-     {
-      "xz": [
-       -2245.0,
-       716.0
-      ],
-      "see": 15.6,
-      "at": 16.5,
-      "slope": 29,
-      "h": 120,
-      "turn": 103
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.9,
+    "from_mast": 10.8
+   },
+   "ahead": {
+    "seen_to": 12.0
    }
   },
-  "cold": {
-   "now": "w13 h100 @8.8",
-   "nowworst": "DEAD 6.5",
-   "late": "w85 h100 @8.8",
-   "lateworst": "w81 h100 @12.3",
-   "home": "w100 h100 @11.8",
-   "nosuit": "w17 h100 @8.8",
-   "campback": "DEAD 17.4",
-   "campbacknow": "DEAD 9.0"
+  "places_nearer_than_5_min": 1,
+  "crash_spot": 297660,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 16.0,
+   "rise_behind_m": 3.4
   }
  },
  {
   "seed": 9,
-  "crash": [
-   2848.0392537117004,
-   2200.9804215431213
+  "crash_xz_world": [
+   2691.2,
+   2259.8
   ],
-  "mast": [
-   265.0,
-   176.0
+  "top_xz": [
+   216.0,
+   -176.0
   ],
-  "t": 3.1462315856200562,
-  "top": 4.646231585620056,
+  "top_min": 4.1,
   "wreck": {
    "xz": [
-    745.0,
-    382.0
+    500.0,
+    137.0
    ],
-   "h": 41.24730682373047,
-   "slope": 10.149818420410156,
-   "watcher": 1168.6433427117865,
-   "places": 1,
-   "cap": 11,
-   "walk": 6.301245200597625,
-   "at": 11.447476786217681,
-   "lampfirst": 4.078883356324032,
-   "lamphole": 4.078883356324032,
-   "lampshare": 0.2857142857142857,
-   "hidden": false,
-   "hid": 653.0471649301354,
-   "off": 0.16043801229510635
+   "height": 48.3,
+   "slope": 10.7,
+   "front_end_turn": 159,
+   "min": 9.8,
+   "min_past_top": 5.2,
+   "slow_man_min": 12.6,
+   "watcher_sees_it": true,
+   "watcher_m": 1602
   },
-  "camp": {
-   "xz": [
-    1059.0,
-    824.0
-   ],
-   "h": 44.40061569213867,
-   "slope": 6.997328281402588,
-   "watcher": 794.9814219469987,
-   "walk": 7.778180497880012,
-   "on": 6.887009717029226,
-   "hid": 456.1721678212159
-  },
-  "cover": [
-   1.0,
-   0.0,
-   6.301245200597625
+  "places_up_to_11_deg": 32,
+  "finds": [
+   {
+    "xz": [
+     363.0,
+     -20.0
+    ],
+    "slope": 16,
+    "in_sight_past_top": 1.1,
+    "reached_past_top": 2.6
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   6.301245200597625,
-   0.0
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     1.7,
-     2.0
-    ],
-    "end": 5.200630933789783,
-    "signs": [
-     {
-      "xz": [
-       480.0,
-       324.0
-      ],
-      "see": 1.7,
-      "at": 3.2,
-      "slope": 10,
-      "h": 39,
-      "turn": 228
-     }
-    ]
+  "longest_empty_min": 1.9,
+  "lamp_min_past_top": 0.0,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.5",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 9.0,
+    "angle": 57,
+    "seen": 8.6,
+    "h": 6.3
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     1.6,
-     1.7,
-     1.5
-    ],
-    "end": 7.376109288746798,
-    "signs": [
-     {
-      "xz": [
-       892.0,
-       451.0
-      ],
-      "see": 1.6,
-      "at": 2.4,
-      "slope": 22,
-      "h": 64,
-      "turn": 236
-     },
-     {
-      "xz": [
-       1098.0,
-       657.0
-      ],
-      "see": 4.1,
-      "at": 5.9,
-      "slope": 2,
-      "h": 30,
-      "turn": 214
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 9.9
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     1.6,
-     1.6
-    ],
-    "end": 4.055302638297195,
-    "signs": [
-     {
-      "xz": [
-       1235.0,
-       814.0
-      ],
-      "see": 1.6,
-      "at": 2.5,
-      "slope": 26,
-      "h": 68,
-      "turn": 270
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.1,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 14.0
    }
   },
-  "cold": {
-   "now": "w3 h100 @11.4",
-   "nowworst": "DEAD 5.8",
-   "late": "w88 h100 @11.4",
-   "lateworst": "w86 h100 @16.1",
-   "home": "w100 h100 @15.6",
-   "nosuit": "w0 h53 @11.5",
-   "campback": "DEAD 23.4",
-   "campbacknow": "w12 h100 @17.1"
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 187954,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 1.8
   }
  },
  {
-  "seed": 16,
-  "crash": [
-   4436.274569034576,
-   6044.1177277565
+  "seed": 10,
+  "crash_xz_world": [
+   4142.2,
+   1671.6
   ],
-  "mast": [
-   -196.0,
-   -196.0
+  "top_xz": [
+   294.0,
+   -186.0
   ],
-  "t": 2.5955266695281605,
-  "top": 4.0955266695281605,
+  "top_min": 5.1,
   "wreck": {
    "xz": [
-    -235.0,
-    -824.0
+    667.0,
+    -118.0
    ],
-   "h": 41.37358474731445,
-   "slope": 7.240922927856445,
-   "watcher": 1451.6773260331113,
-   "places": 25,
-   "cap": 11,
-   "walk": 7.252554912890482,
-   "at": 11.848081582418644,
-   "lampfirst": 5.4035513466763625,
-   "lamphole": 5.4035513466763625,
-   "lampshare": 0.25,
-   "hidden": false,
-   "hid": 442.37311071723883,
-   "off": 0.1480757674501625
+   "height": 59.0,
+   "slope": 10.9,
+   "front_end_turn": 83,
+   "min": 11.0,
+   "min_past_top": 5.4,
+   "slow_man_min": 14.1,
+   "watcher_sees_it": true,
+   "watcher_m": 1839
   },
-  "camp": {
-   "xz": [
-    69.0,
-    -1245.0
-   ],
-   "h": 41.19791030883789,
-   "slope": 11.502629280090332,
-   "watcher": 934.0524498727146,
-   "walk": 6.311705213213317,
-   "on": 8.2729063903927,
-   "hid": 685.9943497290479
-  },
-  "cover": [
-   1.0,
-   0.0,
-   7.252554912890482
+  "places_up_to_11_deg": 1,
+  "finds": [
+   {
+    "xz": [
+     461.0,
+     -216.0
+    ],
+    "slope": 29,
+    "in_sight_past_top": 1.1,
+    "reached_past_top": 2.8
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   7.252554912890484,
-   1.7763568394002505e-15
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     2.1,
-     1.8
-    ],
-    "end": 5.4035513466763625,
-    "signs": [
-     {
-      "xz": [
-       -216.0,
-       -490.0
-      ],
-      "see": 2.1,
-      "at": 3.6,
-      "slope": 12,
-      "h": 54,
-      "turn": 0
-     }
-    ]
+  "longest_empty_min": 1.6,
+  "lamp_min_past_top": 1.9,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "11/12",
+  "suit_low_health": 0,
+  "no_suit": "DEAD 7.4",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 9.0,
+    "angle": 57,
+    "seen": 8.6,
+    "h": 5.8
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     2.1,
-     1.7
-    ],
-    "end": 5.034276536950643,
-    "signs": [
-     {
-      "xz": [
-       -118.0,
-       -1088.0
-      ],
-      "see": 2.1,
-      "at": 3.3,
-      "slope": 23,
-      "h": 31,
-      "turn": 353
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 7.0,
+    "angle": 0,
+    "seen": 11.0,
+    "h": 11.5
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     1.2,
-     0
-    ],
-    "end": 3.0400332156522176,
-    "signs": [
-     {
-      "xz": [
-       167.0,
-       -1431.0
-      ],
-      "see": 1.2,
-      "at": 3.0,
-      "slope": 20,
-      "h": 64,
-      "turn": 339
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.2,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 15.5
    }
   },
-  "cold": {
-   "now": "w0 h25 @12.4",
-   "nowworst": "DEAD 5.8",
-   "late": "w85 h100 @11.8",
-   "lateworst": "w82 h100 @16.7",
-   "home": "w100 h100 @16.2",
-   "nosuit": "DEAD 12.9",
-   "campback": "w100 h100 @19.5",
-   "campbacknow": "w45 h100 @14.1"
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 139142,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 5.7
+  }
+ },
+ {
+  "seed": 11,
+  "crash_xz_world": [
+   3240.2,
+   1906.9
+  ],
+  "top_xz": [
+   -216.0,
+   255.0
+  ],
+  "top_min": 5.0,
+  "wreck": {
+   "xz": [
+    -245.0,
+    -147.0
+   ],
+   "height": 46.1,
+   "slope": 10.2,
+   "front_end_turn": 320,
+   "min": 11.8,
+   "min_past_top": 6.4,
+   "slow_man_min": 15.2,
+   "watcher_sees_it": true,
+   "watcher_m": 1853
+  },
+  "places_up_to_11_deg": 6,
+  "finds": [
+   {
+    "xz": [
+     -314.0,
+     108.0
+    ],
+    "slope": 21,
+    "in_sight_past_top": 1.3,
+    "reached_past_top": 2.7
+   }
+  ],
+  "longest_empty_min": 2.2,
+  "lamp_min_past_top": 2.8,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.7",
+  "pilot": {
+   "beside the mast": {
+    "dist": 10.8,
+    "walk": 9.0,
+    "angle": 62,
+    "seen": 10.4,
+    "h": 6.1
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 11.9
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.3,
+    "from_mast": 12.2
+   },
+   "ahead": {
+    "seen_to": 14.5
+   }
+  },
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 158634,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 12.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 4.6
+  }
+ },
+ {
+  "seed": 12,
+  "crash_xz_world": [
+   3691.2,
+   2201.0
+  ],
+  "top_xz": [
+   -324.0,
+   118.0
+  ],
+  "top_min": 5.0,
+  "wreck": {
+   "xz": [
+    -618.0,
+    167.0
+   ],
+   "height": 44.9,
+   "slope": 10.5,
+   "front_end_turn": 27,
+   "min": 10.2,
+   "min_past_top": 4.7,
+   "slow_man_min": 13.1,
+   "watcher_sees_it": true,
+   "watcher_m": 2119
+  },
+  "places_up_to_11_deg": 0,
+  "finds": [
+   {
+    "xz": [
+     -480.0,
+     176.0
+    ],
+    "slope": 24,
+    "in_sight_past_top": 0.7,
+    "reached_past_top": 2.5
+   }
+  ],
+  "longest_empty_min": 0.8,
+  "lamp_min_past_top": 3.3,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 8.1",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 8.0,
+    "angle": 57,
+    "seen": 8.2,
+    "h": 4.9
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 7.0,
+    "angle": 0,
+    "seen": 11.0,
+    "h": 7.6
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 0.8,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "dist": 15.0,
+    "y": 24.0,
+    "h": 7.3,
+    "seen_to": 15.0
+   }
+  },
+  "places_nearer_than_5_min": 4,
+  "crash_spot": 183160,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 0.9
+  }
+ },
+ {
+  "seed": 13,
+  "crash_xz_world": [
+   5671.6,
+   3299.0
+  ],
+  "top_xz": [
+   304.0,
+   29.0
+  ],
+  "top_min": 4.5,
+  "wreck": {
+   "xz": [
+    382.0,
+    -275.0
+   ],
+   "height": 40.3,
+   "slope": 8.4,
+   "front_end_turn": 287,
+   "min": 9.8,
+   "min_past_top": 4.8,
+   "slow_man_min": 12.5,
+   "watcher_sees_it": true,
+   "watcher_m": 2610
+  },
+  "places_up_to_11_deg": 0,
+  "finds": [
+   {
+    "xz": [
+     343.0,
+     -69.0
+    ],
+    "slope": 26,
+    "in_sight_past_top": 0.0,
+    "reached_past_top": 2.3
+   }
+  ],
+  "longest_empty_min": 1.6,
+  "lamp_min_past_top": 3.0,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.7",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 8.0,
+    "angle": 57,
+    "seen": 8.2,
+    "h": 5.9
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 0.0,
+    "angle": 0,
+    "seen": 18.0,
+    "h": 11.3
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.0,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 16.0
+   }
+  },
+  "places_nearer_than_5_min": 1,
+  "crash_spot": 274754,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "L",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 3.1
+  }
+ },
+ {
+  "seed": 18,
+  "crash_xz_world": [
+   5926.5,
+   5240.2
+  ],
+  "top_xz": [
+   -157.0,
+   304.0
+  ],
+  "top_min": 5.1,
+  "wreck": {
+   "xz": [
+    -480.0,
+    667.0
+   ],
+   "height": 76.5,
+   "slope": 10.3,
+   "front_end_turn": 352,
+   "min": 12.3,
+   "min_past_top": 6.7,
+   "slow_man_min": 15.8,
+   "watcher_sees_it": false,
+   "watcher_m": 3064
+  },
+  "places_up_to_11_deg": 1,
+  "finds": [
+   {
+    "xz": [
+     -167.0,
+     373.0
+    ],
+    "slope": 22,
+    "in_sight_past_top": 0.0,
+    "reached_past_top": 1.4
+   },
+   {
+    "xz": [
+     -382.0,
+     618.0
+    ],
+    "slope": 24,
+    "in_sight_past_top": 3.8,
+    "reached_past_top": 5.8
+   }
+  ],
+  "longest_empty_min": 2.4,
+  "lamp_min_past_top": 3.1,
+  "watcher_sees_way": 0.88,
+  "suit_walks_alive": "9/12",
+  "suit_low_health": 0,
+  "no_suit": "DEAD 7.7",
+  "pilot": {
+   "beside the mast": {
+    "dist": 13.9,
+    "walk": 9.0,
+    "angle": 78,
+    "seen": 14.9,
+    "h": 4.6
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 9.0,
+    "angle": 0,
+    "seen": 9.0,
+    "h": 14.6
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.8,
+    "from_mast": 16.0
+   },
+   "ahead": {
+    "seen_to": 12.5
+   }
+  },
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 436348,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 16.0,
+   "behind_m": 12.0,
+   "rise_behind_m": 5.8
+  }
+ },
+ {
+  "seed": 19,
+  "crash_xz_world": [
+   2397.1,
+   3142.2
+  ],
+  "top_xz": [
+   -127.0,
+   -343.0
+  ],
+  "top_min": 5.1,
+  "wreck": {
+   "xz": [
+    176.0,
+    -725.0
+   ],
+   "height": 32.4,
+   "slope": 6.3,
+   "front_end_turn": 259,
+   "min": 13.9,
+   "min_past_top": 8.2,
+   "slow_man_min": 17.9,
+   "watcher_sees_it": true,
+   "watcher_m": 2839
+  },
+  "places_up_to_11_deg": 7,
+  "finds": [
+   {
+    "xz": [
+     -69.0,
+     -529.0
+    ],
+    "slope": 19,
+    "in_sight_past_top": 0.9,
+    "reached_past_top": 2.5
+   },
+   {
+    "xz": [
+     0.0,
+     -716.0
+    ],
+    "slope": 24,
+    "in_sight_past_top": 3.9,
+    "reached_past_top": 5.6
+   }
+  ],
+  "longest_empty_min": 1.4,
+  "lamp_min_past_top": 0.0,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 9.8",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 8.0,
+    "angle": 57,
+    "seen": 8.2,
+    "h": 4.9
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 7.0,
+    "angle": 0,
+    "seen": 11.0,
+    "h": 9.5
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.0,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 15.0
+   }
+  },
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 261364,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "L",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 3.1
   }
  },
  {
   "seed": 20,
-  "crash": [
-   6259.804005146027,
-   3789.2157368659973
+  "crash_xz_world": [
+   6259.8,
+   3789.2
   ],
-  "mast": [
-   -88.0,
+  "top_xz": [
+   -78.0,
    275.0
   ],
-  "t": 2.991758876321368,
-  "top": 4.491758876321368,
+  "top_min": 4.4,
   "wreck": {
    "xz": [
     -392.0,
-    284.0
+    294.0
    ],
-   "h": 42.989990234375,
-   "slope": 14.624170303344727,
-   "watcher": 1818.1594753549389,
-   "places": 1,
-   "cap": 16,
-   "walk": 4.473445890399031,
-   "at": 9.4652047667204,
-   "lampfirst": 3.6019469197582152,
-   "lamphole": 3.6019469197582152,
-   "lampshare": 0.16129032258064516,
-   "hidden": false,
-   "hid": 329.5634615368451,
-   "off": 0.8012590664590746
+   "height": 44.2,
+   "slope": 9.0,
+   "front_end_turn": 33,
+   "min": 9.5,
+   "min_past_top": 4.6,
+   "slow_man_min": 12.2,
+   "watcher_sees_it": true,
+   "watcher_m": 1812
   },
-  "camp": {
-   "xz": [
-    -961.0,
-    1461.0
-   ],
-   "h": 42.356353759765625,
-   "slope": 1.9850603342056274,
-   "watcher": 881.8789639622065,
-   "walk": 18.539312225133152,
-   "on": 10.54821772757813,
-   "hid": 206.8139548174307
-  },
-  "cover": [
-   1.0,
-   0.0,
-   4.473445890399031
+  "places_up_to_11_deg": 0,
+  "finds": [
+   {
+    "xz": [
+     -265.0,
+     304.0
+    ],
+    "slope": 20,
+    "in_sight_past_top": 0.7,
+    "reached_past_top": 2.6
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   4.47344589039903,
-   -8.881784197001252e-16
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     1.0,
-     0.6
-    ],
-    "end": 3.6019469197582152,
-    "signs": [
-     {
-      "xz": [
-       -284.0,
-       265.0
-      ],
-      "see": 1.0,
-      "at": 3.0,
-      "slope": 19,
-      "h": 55,
-      "turn": 45
-     }
-    ]
+  "longest_empty_min": 0.8,
+  "lamp_min_past_top": 3.4,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.6",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 9.0,
+    "angle": 57,
+    "seen": 8.6,
+    "h": 7.0
    },
-   "camp": {
-    "ok": false,
-    "gaps": [
-     2.7,
-     1.7,
-     4.1,
-     4.0,
-     0
-    ],
-    "end": 17.316249510213314,
-    "signs": [
-     {
-      "xz": [
-       -559.0,
-       490.0
-      ],
-      "see": 2.7,
-      "at": 3.9,
-      "slope": 29,
-      "h": 54,
-      "turn": 153
-     },
-     {
-      "xz": [
-       -647.0,
-       735.0
-      ],
-      "see": 5.6,
-      "at": 7.4,
-      "slope": 26,
-      "h": 42,
-      "turn": 135
-     },
-     {
-      "xz": [
-       -686.0,
-       1137.0
-      ],
-      "see": 11.5,
-      "at": 12.6,
-      "slope": 30,
-      "h": 45,
-      "turn": 143
-     },
-     {
-      "xz": [
-       -902.0,
-       1461.0
-      ],
-      "see": 16.6,
-      "at": 17.8,
-      "slope": 13,
-      "h": 42,
-      "turn": 104
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 12.5
    },
-   "300": {
-    "ok": false,
-    "gaps": [
-     3.7,
-     4.9
-    ],
-    "end": 9.434753750607795,
-    "signs": [
-     {
-      "xz": [
-       -1216.0,
-       1480.0
-      ],
-      "see": 3.7,
-      "at": 4.6,
-      "slope": 30,
-      "h": 98,
-      "turn": 101
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.4,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 14.5
    }
   },
-  "cold": {
-   "now": "w0 h70 @9.5",
-   "nowworst": "DEAD 6.5",
-   "late": "w76 h100 @9.5",
-   "lateworst": "w69 h100 @13.3",
-   "home": "w100 h100 @12.8",
-   "nosuit": "w0 h88 @9.5",
-   "campback": "DEAD 23.1",
-   "campbacknow": "DEAD 7.2"
+  "places_nearer_than_5_min": 2,
+  "crash_spot": 315614,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 5.0
   }
  },
  {
   "seed": 21,
-  "crash": [
-   3514.7059292793274,
-   1887.2549271583557
+  "crash_xz_world": [
+   3514.7,
+   1887.3
   ],
-  "mast": [
+  "top_xz": [
    -69.0,
    304.0
   ],
-  "t": 3.4649607767661044,
-  "top": 4.964960776766104,
+  "top_min": 5.0,
   "wreck": {
    "xz": [
-    176.0,
-    941.0
+    373.0,
+    471.0
    ],
-   "h": 42.87879943847656,
-   "slope": 13.505288124084473,
-   "watcher": 1490.601335346081,
-   "places": 3,
-   "cap": 16,
-   "walk": 8.393564878211762,
-   "at": 13.858525654977868,
-   "lampfirst": 0.9907266451166806,
-   "lamphole": 1.7237617287451747,
-   "lampshare": 0.5384615384615384,
-   "hidden": false,
-   "hid": 671.2644312613152,
-   "off": 0.0008397868555718446
+   "height": 51.9,
+   "slope": 9.8,
+   "front_end_turn": 141,
+   "min": 11.7,
+   "min_past_top": 6.2,
+   "slow_man_min": 15.1,
+   "watcher_sees_it": true,
+   "watcher_m": 1608
   },
-  "camp": {
-   "xz": [
-    1020.0,
-    1108.0
-   ],
-   "h": 87.85362243652344,
-   "slope": 19.35710334777832,
-   "watcher": 700.264947842625,
-   "walk": 12.893625842144916,
-   "on": 7.136754530149546,
-   "hid": 369.0496171767304
-  },
-  "cover": [
-   1.0,
-   0.0,
-   8.393564878211762
+  "places_up_to_11_deg": 1,
+  "finds": [
+   {
+    "xz": [
+     137.0,
+     363.0
+    ],
+    "slope": 20,
+    "in_sight_past_top": 1.2,
+    "reached_past_top": 3.5
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   8.393564878211764,
-   1.7763568394002505e-15
-  ],
-  "legs": {
-   "wreck": {
-    "ok": false,
-    "gaps": [
-     2.6,
-     0,
-     3.1
-    ],
-    "end": 7.782913914161001,
-    "signs": [
-     {
-      "xz": [
-       0.0,
-       618.0
-      ],
-      "see": 2.6,
-      "at": 4.0,
-      "slope": 14,
-      "h": 42,
-      "turn": 186
-     },
-     {
-      "xz": [
-       69.0,
-       627.0
-      ],
-      "see": 3.5,
-      "at": 4.7,
-      "slope": 25,
-      "h": 54,
-      "turn": 233
-     }
-    ]
+  "longest_empty_min": 1.2,
+  "lamp_min_past_top": 2.7,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.8",
+  "pilot": {
+   "beside the mast": {
+    "dist": 10.8,
+    "walk": 10.0,
+    "angle": 62,
+    "seen": 10.8,
+    "h": 5.5
    },
-   "camp": {
-    "ok": false,
-    "gaps": [
-     3.2,
-     4.2,
-     3.2
-    ],
-    "end": 12.081915636178008,
-    "signs": [
-     {
-      "xz": [
-       461.0,
-       1127.0
-      ],
-      "see": 3.2,
-      "at": 4.4,
-      "slope": 24,
-      "h": 59,
-      "turn": 284
-     },
-     {
-      "xz": [
-       775.0,
-       1186.0
-      ],
-      "see": 8.6,
-      "at": 8.9,
-      "slope": 29,
-      "h": 67,
-      "turn": 291
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 7.0,
+    "angle": 0,
+    "seen": 11.0,
+    "h": 9.8
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     2.2,
-     2.2
-    ],
-    "end": 5.891182281894033,
-    "signs": [
-     {
-      "xz": [
-       1216.0,
-       1167.0
-      ],
-      "see": 2.2,
-      "at": 3.7,
-      "slope": 1,
-      "h": 35,
-      "turn": 256
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.1,
+    "from_mast": 12.2
+   },
+   "ahead": {
+    "seen_to": 14.5
    }
   },
-  "cold": {
-   "now": "DEAD 12.8",
-   "nowworst": "DEAD 5.8",
-   "late": "w92 h100 @13.9",
-   "lateworst": "w91 h100 @19.6",
-   "home": "w100 h100 @19.1",
-   "nosuit": "DEAD 14.0",
-   "campback": "DEAD 23.2",
-   "campbacknow": "DEAD 10.5"
+  "places_nearer_than_5_min": 3,
+  "crash_spot": 157030,
+  "other_spot_than_ld_mark_4": true,
+  "mast": {
+   "side": "R",
+   "beside_m": 12.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 3.0
+  }
+ },
+ {
+  "seed": 22,
+  "crash_xz_world": [
+   1573.5,
+   4259.8
+  ],
+  "top_xz": [
+   314.0,
+   -10.0
+  ],
+  "top_min": 4.7,
+  "wreck": {
+   "xz": [
+    735.0,
+    137.0
+   ],
+   "height": 52.9,
+   "slope": 10.0,
+   "front_end_turn": 312,
+   "min": 10.6,
+   "min_past_top": 5.4,
+   "slow_man_min": 13.7,
+   "watcher_sees_it": true,
+   "watcher_m": 1889
+  },
+  "places_up_to_11_deg": 6,
+  "finds": [
+   {
+    "xz": [
+     539.0,
+     10.0
+    ],
+    "slope": 12,
+    "in_sight_past_top": 1.5,
+    "reached_past_top": 2.7
+   }
+  ],
+  "longest_empty_min": 1.5,
+  "lamp_min_past_top": 1.5,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.5",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 9.0,
+    "angle": 57,
+    "seen": 8.6,
+    "h": 5.6
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 0.0,
+    "angle": 0,
+    "seen": 18.0,
+    "h": 9.8
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 0.8,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 16.0
+   }
+  },
+  "places_nearer_than_5_min": 5,
+  "crash_spot": 354304,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 4.2
+  }
+ },
+ {
+  "seed": 24,
+  "crash_xz_world": [
+   5887.3,
+   4181.4
+  ],
+  "top_xz": [
+   245.0,
+   -127.0
+  ],
+  "top_min": 3.9,
+  "wreck": {
+   "xz": [
+    402.0,
+    -696.0
+   ],
+   "height": 38.0,
+   "slope": 3.0,
+   "front_end_turn": 68,
+   "min": 11.0,
+   "min_past_top": 6.5,
+   "slow_man_min": 14.1,
+   "watcher_sees_it": true,
+   "watcher_m": 3041
+  },
+  "places_up_to_11_deg": 43,
+  "finds": [
+   {
+    "xz": [
+     314.0,
+     -353.0
+    ],
+    "slope": 3,
+    "in_sight_past_top": 1.4,
+    "reached_past_top": 2.7
+   }
+  ],
+  "longest_empty_min": 1.5,
+  "lamp_min_past_top": 0.0,
+  "watcher_sees_way": 0.93,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 8.7",
+  "pilot": {
+   "beside the mast": {
+    "dist": 6.4,
+    "walk": 7.0,
+    "angle": 62,
+    "seen": 6.9,
+    "h": 5.1
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 0.0,
+    "angle": 0,
+    "seen": 18.0,
+    "h": 12.1
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.1,
+    "from_mast": 8.0
+   },
+   "ahead": {
+    "seen_to": 16.0
+   }
+  },
+  "places_nearer_than_5_min": 16,
+  "crash_spot": 348216,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "L",
+   "beside_m": 8.0,
+   "behind_m": 12.0,
+   "rise_behind_m": 6.0
+  }
+ },
+ {
+  "seed": 25,
+  "crash_xz_world": [
+   3514.7,
+   2083.3
+  ],
+  "top_xz": [
+   -265.0,
+   20.0
+  ],
+  "top_min": 4.1,
+  "wreck": {
+   "xz": [
+    -569.0,
+    520.0
+   ],
+   "height": 46.9,
+   "slope": 10.9,
+   "front_end_turn": 50,
+   "min": 12.9,
+   "min_past_top": 8.3,
+   "slow_man_min": 16.6,
+   "watcher_sees_it": true,
+   "watcher_m": 2474
+  },
+  "places_up_to_11_deg": 13,
+  "finds": [
+   {
+    "xz": [
+     -422.0,
+     206.0
+    ],
+    "slope": 17,
+    "in_sight_past_top": 2.7,
+    "reached_past_top": 3.7
+   }
+  ],
+  "longest_empty_min": 2.7,
+  "lamp_min_past_top": 3.4,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.1",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 8.0,
+    "angle": 57,
+    "seen": 8.2,
+    "h": 6.1
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 11.0
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.1,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 15.0
+   }
+  },
+  "places_nearer_than_5_min": 2,
+  "crash_spot": 173350,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 4.4
+  }
+ },
+ {
+  "seed": 26,
+  "crash_xz_world": [
+   2985.3,
+   1906.9
+  ],
+  "top_xz": [
+   -314.0,
+   -20.0
+  ],
+  "top_min": 4.8,
+  "wreck": {
+   "xz": [
+    -647.0,
+    -275.0
+   ],
+   "height": 41.0,
+   "slope": 13.8,
+   "front_end_turn": 51,
+   "min": 11.3,
+   "min_past_top": 5.9,
+   "slow_man_min": 14.5,
+   "watcher_sees_it": true,
+   "watcher_m": 2583
+  },
+  "places_up_to_11_deg": 0,
+  "finds": [
+   {
+    "xz": [
+     -471.0,
+     -127.0
+    ],
+    "slope": 25,
+    "in_sight_past_top": 1.8,
+    "reached_past_top": 3.0
+   }
+  ],
+  "longest_empty_min": 1.8,
+  "lamp_min_past_top": 4.8,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.8",
+  "pilot": {
+   "beside the mast": {
+    "dist": 12.0,
+    "walk": 9.0,
+    "angle": 75,
+    "seen": 13.1,
+    "h": 5.0
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 14.0
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.6,
+    "from_mast": 14.0
+   },
+   "ahead": {
+    "seen_to": 14.0
+   }
+  },
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 158608,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 14.0,
+   "behind_m": 12.0,
+   "rise_behind_m": 5.9
+  }
+ },
+ {
+  "seed": 28,
+  "crash_xz_world": [
+   5416.7,
+   3769.6
+  ],
+  "top_xz": [
+   265.0,
+   10.0
+  ],
+  "top_min": 3.7,
+  "wreck": {
+   "xz": [
+    873.0,
+    10.0
+   ],
+   "height": 16.3,
+   "slope": 4.4,
+   "front_end_turn": 100,
+   "min": 10.7,
+   "min_past_top": 6.5,
+   "slow_man_min": 13.8,
+   "watcher_sees_it": true,
+   "watcher_m": 2960
+  },
+  "places_up_to_11_deg": 52,
+  "finds": [
+   {
+    "xz": [
+     500.0,
+     10.0
+    ],
+    "slope": 1,
+    "in_sight_past_top": 1.6,
+    "reached_past_top": 2.9
+   }
+  ],
+  "longest_empty_min": 1.6,
+  "lamp_min_past_top": 0.8,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 9.5",
+  "pilot": {
+   "beside the mast": {
+    "dist": 10.8,
+    "walk": 9.0,
+    "angle": 62,
+    "seen": 10.4,
+    "h": 5.4
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 0.0,
+    "angle": 0,
+    "seen": 18.0,
+    "h": 10.5
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 0.8,
+    "from_mast": 12.2
+   },
+   "ahead": {
+    "seen_to": 16.5
+   }
+  },
+  "places_nearer_than_5_min": 11,
+  "crash_spot": 313896,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "L",
+   "beside_m": 12.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 2.6
   }
  },
  {
   "seed": 29,
-  "crash": [
-   4926.470654010773,
-   5593.1373295784
+  "crash_xz_world": [
+   4926.5,
+   5593.1
   ],
-  "mast": [
-   343.0,
-   -127.0
+  "top_xz": [
+   137.0,
+   265.0
   ],
-  "t": 3.4341738975995044,
-  "top": 4.934173897599504,
+  "top_min": 4.6,
   "wreck": {
    "xz": [
-    147.0,
-    -216.0
+    49.0,
+    706.0
    ],
-   "h": 35.344566345214844,
-   "slope": 16.692506790161133,
-   "watcher": 2024.0884887385243,
-   "places": 1,
-   "cap": 20,
-   "walk": 3.061327812137164,
-   "at": 8.495501709736669,
-   "lampfirst": 0.0,
-   "lamphole": 0.7177956827794352,
-   "lampshare": 0.7391304347826086,
-   "hidden": false,
-   "hid": 157.16882113648305,
-   "off": 0.9979104614371792
+   "height": 45.3,
+   "slope": 12.5,
+   "front_end_turn": 291,
+   "min": 10.6,
+   "min_past_top": 5.5,
+   "slow_man_min": 13.6,
+   "watcher_sees_it": true,
+   "watcher_m": 2944
   },
-  "camp": {
-   "xz": [
-    -78.0,
-    -980.0
-   ],
-   "h": 35.59235382080078,
-   "slope": 3.5922369956970215,
-   "watcher": 1265.9648723908501,
-   "walk": 13.139163293032924,
-   "on": 13.21632373886351,
-   "hid": 133.34775186602616
-  },
-  "cover": [
-   1.0,
-   0.0,
-   3.061327812137164
+  "places_up_to_11_deg": 0,
+  "finds": [
+   {
+    "xz": [
+     196.0,
+     471.0
+    ],
+    "slope": 22,
+    "in_sight_past_top": 1.1,
+    "reached_past_top": 2.6
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   3.0613278121371637,
-   -4.440892098500626e-16
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     1.0
-    ],
-    "end": 0.993352982599167,
-    "signs": []
+  "longest_empty_min": 2.1,
+  "lamp_min_past_top": 2.0,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 8.3",
+  "pilot": {
+   "beside the mast": {
+    "dist": 12.6,
+    "walk": 10.0,
+    "angle": 67,
+    "seen": 12.6,
+    "h": 4.7
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     2.8,
-     2.2,
-     2.9
-    ],
-    "end": 11.732918598070247,
-    "signs": [
-     {
-      "xz": [
-       69.0,
-       -500.0
-      ],
-      "see": 2.8,
-      "at": 5.1,
-      "slope": 26,
-      "h": 107,
-      "turn": 21
-     },
-     {
-      "xz": [
-       -29.0,
-       -725.0
-      ],
-      "see": 7.2,
-      "at": 8.9,
-      "slope": 29,
-      "h": 88,
-      "turn": 45
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 7.0,
+    "angle": 0,
+    "seen": 11.0,
+    "h": 8.5
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     2.4,
-     2.5
-    ],
-    "end": 6.444456763783359,
-    "signs": [
-     {
-      "xz": [
-       176.0,
-       -1225.0
-      ],
-      "see": 2.4,
-      "at": 3.9,
-      "slope": 9,
-      "h": 56,
-      "turn": 312
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 0.7,
+    "from_mast": 14.1
+   },
+   "ahead": {
+    "seen_to": 15.5
    }
   },
-  "cold": {
-   "now": "w99 h100 @8.5",
-   "nowworst": "DEAD 7.0",
-   "late": "w100 h100 @8.5",
-   "lateworst": "w100 h100 @11.9",
-   "home": "w100 h100 @11.4",
-   "nosuit": "w51 h100 @8.5",
-   "campback": "DEAD 11.8",
-   "campbacknow": "DEAD 5.5"
+  "places_nearer_than_5_min": 2,
+  "crash_spot": 465622,
+  "other_spot_than_ld_mark_4": true,
+  "mast": {
+   "side": "L",
+   "beside_m": 14.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 3.4
+  }
+ },
+ {
+  "seed": 30,
+  "crash_xz_world": [
+   5161.8,
+   6181.4
+  ],
+  "top_xz": [
+   176.0,
+   -294.0
+  ],
+  "top_min": 5.1,
+  "wreck": {
+   "xz": [
+    539.0,
+    -608.0
+   ],
+   "height": 57.0,
+   "slope": 10.1,
+   "front_end_turn": 175,
+   "min": 12.5,
+   "min_past_top": 6.9,
+   "slow_man_min": 16.1,
+   "watcher_sees_it": true,
+   "watcher_m": 2625
+  },
+  "places_up_to_11_deg": 1,
+  "finds": [
+   {
+    "xz": [
+     333.0,
+     -471.0
+    ],
+    "slope": 22,
+    "in_sight_past_top": 1.4,
+    "reached_past_top": 3.1
+   }
+  ],
+  "longest_empty_min": 1.6,
+  "lamp_min_past_top": 4.6,
+  "watcher_sees_way": 0.83,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 8.3",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 10.0,
+    "angle": 57,
+    "seen": 9.1,
+    "h": 5.9
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 7.2
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.0,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 13.0
+   }
+  },
+  "places_nearer_than_5_min": 4,
+  "crash_spot": 514606,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "L",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 1.3
+  }
+ },
+ {
+  "seed": 31,
+  "crash_xz_world": [
+   6161.8,
+   3259.8
+  ],
+  "top_xz": [
+   29.0,
+   304.0
+  ],
+  "top_min": 4.8,
+  "wreck": {
+   "xz": [
+    -118.0,
+    471.0
+   ],
+   "height": 61.8,
+   "slope": 14.8,
+   "front_end_turn": 96,
+   "min": 10.3,
+   "min_past_top": 5.1,
+   "slow_man_min": 13.3,
+   "watcher_sees_it": true,
+   "watcher_m": 2243
+  },
+  "places_up_to_11_deg": 0,
+  "finds": [
+   {
+    "xz": [
+     0.0,
+     480.0
+    ],
+    "slope": 19,
+    "in_sight_past_top": 0.9,
+    "reached_past_top": 3.6
+   }
+  ],
+  "longest_empty_min": 0.9,
+  "lamp_min_past_top": 0.0,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.9",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 9.0,
+    "angle": 57,
+    "seen": 8.6,
+    "h": 5.2
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 8.3
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 0.9,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 14.5
+   }
+  },
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 271540,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "L",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 2.7
+  }
+ },
+ {
+  "seed": 32,
+  "crash_xz_world": [
+   5671.6,
+   3024.5
+  ],
+  "top_xz": [
+   147.0,
+   -235.0
+  ],
+  "top_min": 4.0,
+  "wreck": {
+   "xz": [
+    -147.0,
+    -755.0
+   ],
+   "height": 23.7,
+   "slope": 5.4,
+   "front_end_turn": 226,
+   "min": 11.0,
+   "min_past_top": 6.5,
+   "slow_man_min": 14.1,
+   "watcher_sees_it": false,
+   "watcher_m": 3075
+  },
+  "places_up_to_11_deg": 32,
+  "finds": [
+   {
+    "xz": [
+     39.0,
+     -490.0
+    ],
+    "slope": 4,
+    "in_sight_past_top": 1.9,
+    "reached_past_top": 2.9
+   }
+  ],
+  "longest_empty_min": 1.9,
+  "lamp_min_past_top": 0.0,
+  "watcher_sees_way": 0.7,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 9.1",
+  "pilot": {
+   "beside the mast": {
+    "dist": 10.8,
+    "walk": 9.0,
+    "angle": 62,
+    "seen": 10.4,
+    "h": 6.5
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 0.0,
+    "angle": 0,
+    "seen": 18.0,
+    "h": 14.2
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.3,
+    "from_mast": 12.2
+   },
+   "ahead": {
+    "seen_to": 16.0
+   }
+  },
+  "places_nearer_than_5_min": 17,
+  "crash_spot": 251906,
+  "other_spot_than_ld_mark_4": true,
+  "mast": {
+   "side": "R",
+   "beside_m": 12.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 7.1
   }
  },
  {
   "seed": 33,
-  "crash": [
-   4769.60790681839,
-   5789.215763568878
+  "crash_xz_world": [
+   4769.6,
+   5789.2
   ],
-  "mast": [
-   -353.0,
+  "top_xz": [
+   -343.0,
    -98.0
   ],
-  "t": 3.803005980069298,
-  "top": 5.3030059800692975,
+  "top_min": 5.2,
   "wreck": {
    "xz": [
-    -382.0,
-    -471.0
+    -471.0,
+    -588.0
    ],
-   "h": 31.16554069519043,
-   "slope": 9.285621643066406,
-   "watcher": 1477.6807053656187,
-   "places": 4,
-   "cap": 11,
-   "walk": 5.417096593644177,
-   "at": 11.220102573713476,
-   "lampfirst": 0.30638553158886694,
-   "lamphole": 0.3380189942592082,
-   "lampshare": 0.9047619047619048,
-   "hidden": false,
-   "hid": 464.83410781913415,
-   "off": 0.694289344588686
+   "height": 48.3,
+   "slope": 7.7,
+   "front_end_turn": 189,
+   "min": 12.2,
+   "min_past_top": 6.5,
+   "slow_man_min": 15.7,
+   "watcher_sees_it": true,
+   "watcher_m": 1349
   },
-  "camp": {
-   "xz": [
-    -833.0,
-    -951.0
-   ],
-   "h": 34.020103454589844,
-   "slope": 2.4790406227111816,
-   "watcher": 895.6537716395334,
-   "walk": 7.871525763963325,
-   "on": 7.7999576690585055,
-   "hid": 122.84278679837978
-  },
-  "cover": [
-   1.0,
-   0.0,
-   5.417096593644177
+  "places_up_to_11_deg": 25,
+  "finds": [
+   {
+    "xz": [
+     -480.0,
+     -412.0
+    ],
+    "slope": 2,
+    "in_sight_past_top": 2.6,
+    "reached_past_top": 3.8
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   5.417096593644175,
-   -2.6645352591003757e-15
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     0.8,
-     2.5
-    ],
-    "end": 4.887212840288765,
-    "signs": [
-     {
-      "xz": [
-       -402.0,
-       -255.0
-      ],
-      "see": 0.8,
-      "at": 2.4,
-      "slope": 27,
-      "h": 29,
-      "turn": 21
-     }
-    ]
+  "longest_empty_min": 2.6,
+  "lamp_min_past_top": 0.3,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 8.9",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 9.0,
+    "angle": 57,
+    "seen": 8.6,
+    "h": 5.9
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     0.9,
-     2.0,
-     0.7
-    ],
-    "end": 6.591992557574068,
-    "signs": [
-     {
-      "xz": [
-       -520.0,
-       -608.0
-      ],
-      "see": 0.9,
-      "at": 2.8,
-      "slope": 25,
-      "h": 53,
-      "turn": 49
-     },
-     {
-      "xz": [
-       -667.0,
-       -863.0
-      ],
-      "see": 4.8,
-      "at": 5.9,
-      "slope": 22,
-      "h": 24,
-      "turn": 27
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 11.6
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     1.8,
-     1.6,
-     1.6
-    ],
-    "end": 7.208968430736576,
-    "signs": [
-     {
-      "xz": [
-       -971.0,
-       -1147.0
-      ],
-      "see": 1.8,
-      "at": 2.6,
-      "slope": 9,
-      "h": 47,
-      "turn": 31
-     },
-     {
-      "xz": [
-       -1225.0,
-       -1078.0
-      ],
-      "see": 4.2,
-      "at": 5.6,
-      "slope": 4,
-      "h": 62,
-      "turn": 104
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.2,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 15.0
    }
   },
-  "cold": {
-   "now": "w100 h100 @11.2",
-   "nowworst": "DEAD 6.3",
-   "late": "w100 h100 @11.2",
-   "lateworst": "w100 h100 @15.8",
-   "home": "w100 h100 @15.3",
-   "nosuit": "w19 h100 @11.2",
-   "campback": "DEAD 23.6",
-   "campbacknow": "w71 h100 @17.2"
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 481926,
+  "other_spot_than_ld_mark_4": true,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 4.8
+  }
+ },
+ {
+  "seed": 34,
+  "crash_xz_world": [
+   3553.9,
+   1867.6
+  ],
+  "top_xz": [
+   245.0,
+   -98.0
+  ],
+  "top_min": 4.3,
+  "wreck": {
+   "xz": [
+    539.0,
+    275.0
+   ],
+   "height": 38.8,
+   "slope": 10.9,
+   "front_end_turn": 21,
+   "min": 10.9,
+   "min_past_top": 6.1,
+   "slow_man_min": 14.1,
+   "watcher_sees_it": false,
+   "watcher_m": 2309
+  },
+  "places_up_to_11_deg": 7,
+  "finds": [
+   {
+    "xz": [
+     353.0,
+     59.0
+    ],
+    "slope": 23,
+    "in_sight_past_top": 1.0,
+    "reached_past_top": 2.9
+   }
+  ],
+  "longest_empty_min": 1.0,
+  "lamp_min_past_top": 2.5,
+  "watcher_sees_way": 0.97,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.2",
+  "pilot": {
+   "beside the mast": {
+    "dist": 7.5,
+    "walk": 7.0,
+    "angle": 48,
+    "seen": 5.9,
+    "h": 5.8
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 11.7
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.2,
+    "from_mast": 8.2
+   },
+   "ahead": {
+    "seen_to": 14.5
+   }
+  },
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 155402,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 8.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 4.4
+  }
+ },
+ {
+  "seed": 36,
+  "crash_xz_world": [
+   4377.5,
+   5926.5
+  ],
+  "top_xz": [
+   -88.0,
+   275.0
+  ],
+  "top_min": 4.4,
+  "wreck": {
+   "xz": [
+    -137.0,
+    853.0
+   ],
+   "height": 35.1,
+   "slope": 14.1,
+   "front_end_turn": 48,
+   "min": 13.1,
+   "min_past_top": 8.3,
+   "slow_man_min": 16.9,
+   "watcher_sees_it": true,
+   "watcher_m": 3141
+  },
+  "places_up_to_11_deg": 0,
+  "finds": [
+   {
+    "xz": [
+     -147.0,
+     510.0
+    ],
+    "slope": 24,
+    "in_sight_past_top": 1.8,
+    "reached_past_top": 3.9
+   }
+  ],
+  "longest_empty_min": 1.9,
+  "lamp_min_past_top": 5.9,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 8.0",
+  "pilot": {
+   "beside the mast": {
+    "dist": 9.1,
+    "walk": 9.0,
+    "angle": 57,
+    "seen": 8.6,
+    "h": 5.7
+   },
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 0.0,
+    "angle": 0,
+    "seen": 18.0,
+    "h": 9.5
+   },
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 0.8,
+    "from_mast": 10.2
+   },
+   "ahead": {
+    "seen_to": 16.0
+   }
+  },
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 493310,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 3.4
   }
  },
  {
   "seed": 37,
-  "crash": [
-   6063.725571155548,
-   3593.137302875519
+  "crash_xz_world": [
+   6063.7,
+   3828.4
   ],
-  "mast": [
-   78.0,
-   373.0
+  "top_xz": [
+   275.0,
+   69.0
   ],
-  "t": 3.7181027418331487,
-  "top": 5.218102741833149,
+  "top_min": 4.3,
   "wreck": {
    "xz": [
     196.0,
-    706.0
+    490.0
    ],
-   "h": 37.9719352722168,
-   "slope": 14.14854621887207,
-   "watcher": 2067.145996706433,
-   "places": 2,
-   "cap": 16,
-   "walk": 4.644044912988506,
-   "at": 10.362147654821655,
-   "lampfirst": 1.640392778742418,
-   "lamphole": 1.640392778742418,
-   "lampshare": 0.6470588235294118,
-   "hidden": true,
-   "hid": 0.0,
-   "off": 0.29159380351689634
+   "height": 36.3,
+   "slope": 9.3,
+   "front_end_turn": 340,
+   "min": 10.8,
+   "min_past_top": 6.0,
+   "slow_man_min": 13.9,
+   "watcher_sees_it": false,
+   "watcher_m": 2044
   },
-  "camp": {
-   "xz": [
-    -500.0,
-    676.0
-   ],
-   "h": 49.32933044433594,
-   "slope": 18.976591110229492,
-   "watcher": 1452.3602745178582,
-   "walk": 11.37931772355355,
-   "on": 19.190559592656083,
-   "hid": 130.80062982604673
-  },
-  "cover": [
-   0.8857142857142857,
-   0.22857142857142856,
-   3.808319887238633
+  "places_up_to_11_deg": 1,
+  "finds": [
+   {
+    "xz": [
+     167.0,
+     167.0
+    ],
+    "slope": 14,
+    "in_sight_past_top": 0.4,
+    "reached_past_top": 1.9
+   }
   ],
-  "cover2": [
-   0.8857142857142857,
-   0.22857142857142856,
-   3.8083198872386332,
-   -8.881784197001252e-16
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     2.1
-    ],
-    "end": 2.0979985010659075,
-    "signs": []
+  "longest_empty_min": 1.5,
+  "lamp_min_past_top": 3.1,
+  "watcher_sees_way": 0.89,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.5",
+  "pilot": {
+   "beside the mast": {
+    "dist": 8.2,
+    "walk": 9.0,
+    "angle": 68,
+    "seen": 9.7,
+    "h": 5.2
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     2.1,
-     2.5,
-     2.4
-    ],
-    "end": 9.88548964730521,
-    "signs": [
-     {
-      "xz": [
-       -69.0,
-       676.0
-      ],
-      "see": 2.1,
-      "at": 3.8,
-      "slope": 27,
-      "h": 34,
-      "turn": 97
-     },
-     {
-      "xz": [
-       -324.0,
-       892.0
-      ],
-      "see": 6.3,
-      "at": 7.5,
-      "slope": 13,
-      "h": 36,
-      "turn": 148
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 7.0,
+    "angle": 0,
+    "seen": 11.0,
+    "h": 7.0
    },
-   "300": {
-    "ok": false,
-    "gaps": [
-     0,
-     5.2,
-     3.5,
-     2.4
-    ],
-    "end": 16.47708942911222,
-    "signs": [
-     {
-      "xz": [
-       -608.0,
-       637.0
-      ],
-      "see": 0.0,
-      "at": 2.2,
-      "slope": 25,
-      "h": 81,
-      "turn": 72
-     },
-     {
-      "xz": [
-       -902.0,
-       882.0
-      ],
-      "see": 7.4,
-      "at": 8.5,
-      "slope": 29,
-      "h": 33,
-      "turn": 125
-     },
-     {
-      "xz": [
-       -1225.0,
-       1108.0
-      ],
-      "see": 12.0,
-      "at": 14.0,
-      "slope": 25,
-      "h": 40,
-      "turn": 122
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 0.6,
+    "from_mast": 10.0
+   },
+   "ahead": {
+    "dist": 14.5,
+    "y": 23.5,
+    "h": 6.5,
+    "seen_to": 14.5
    }
   },
-  "cold": {
-   "now": "w1 h100 @10.4",
-   "nowworst": "DEAD 7.3",
-   "late": "w89 h100 @10.4",
-   "lateworst": "w87 h100 @14.6",
-   "home": "w100 h100 @14.1",
-   "nosuit": "w2 h100 @10.4",
-   "campback": "DEAD 23.7",
-   "campbacknow": "DEAD 22.7"
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 318858,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "L",
+   "beside_m": 10.0,
+   "behind_m": 12.0,
+   "rise_behind_m": 2.9
   }
  },
  {
   "seed": 38,
-  "crash": [
-   6240.196161746979,
-   4593.137316226959
+  "crash_xz_world": [
+   6220.6,
+   4710.8
   ],
-  "mast": [
-   -275.0,
-   -167.0
+  "top_xz": [
+   -284.0,
+   78.0
   ],
-  "t": 3.2243179412406393,
-  "top": 4.724317941240639,
+  "top_min": 4.6,
   "wreck": {
    "xz": [
-    -804.0,
-    -529.0
+    -745.0,
+    59.0
    ],
-   "h": 34.35826873779297,
-   "slope": 3.313422918319702,
-   "watcher": 2036.1489337890007,
-   "places": 56,
-   "cap": 11,
-   "walk": 8.053797046183206,
-   "at": 13.278114987423844,
-   "lampfirst": 4.531904971747208,
-   "lamphole": 4.531904971747209,
-   "lampshare": 0.48148148148148145,
-   "hidden": false,
-   "hid": 31.002722572444522,
-   "off": 0.978301820514691
+   "height": 37.0,
+   "slope": 10.6,
+   "front_end_turn": 20,
+   "min": 11.0,
+   "min_past_top": 5.9,
+   "slow_man_min": 14.1,
+   "watcher_sees_it": true,
+   "watcher_m": 1888
   },
-  "camp": {
-   "xz": [
-    -1667.0,
-    -206.0
-   ],
-   "h": 36.53550338745117,
-   "slope": 1.148201584815979,
-   "watcher": 1120.224917853934,
-   "walk": 12.040236142431796,
-   "on": 12.011456840764607,
-   "hid": 793.0881837714846
-  },
-  "cover": [
-   1.0,
-   0.05454545454545454,
-   7.636164811973573
+  "places_up_to_11_deg": 1,
+  "finds": [
+   {
+    "xz": [
+     -520.0,
+     59.0
+    ],
+    "slope": 21,
+    "in_sight_past_top": 1.5,
+    "reached_past_top": 3.2
+   }
   ],
-  "cover2": [
-   1.0,
-   0.05454545454545454,
-   7.636164811973571,
-   -1.7763568394002505e-15
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     2.0,
-     2.3
-    ],
-    "end": 5.870448017640245,
-    "signs": [
-     {
-      "xz": [
-       -480.0,
-       -353.0
-      ],
-      "see": 2.0,
-      "at": 3.5,
-      "slope": 18,
-      "h": 43,
-      "turn": 48
-     }
-    ]
+  "longest_empty_min": 1.5,
+  "lamp_min_past_top": 4.6,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 100,
+  "no_suit": "DEAD 7.8",
+  "pilot": {
+   "beside the mast": {
+    "dist": 7.5,
+    "walk": 7.0,
+    "angle": 48,
+    "seen": 5.9,
+    "h": 6.2
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     2.3,
-     2.7,
-     2.5
-    ],
-    "end": 10.791745957548509,
-    "signs": [
-     {
-      "xz": [
-       -1010.0,
-       -392.0
-      ],
-      "see": 2.3,
-      "at": 4.2,
-      "slope": 18,
-      "h": 45,
-      "turn": 90
-     },
-     {
-      "xz": [
-       -1324.0,
-       -245.0
-      ],
-      "see": 6.9,
-      "at": 8.3,
-      "slope": 12,
-      "h": 31,
-      "turn": 90
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 8.0,
+    "angle": 0,
+    "seen": 10.0,
+    "h": 11.4
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     1.3,
-     0.6,
-     2.2
-    ],
-    "end": 7.784165846263021,
-    "signs": [
-     {
-      "xz": [
-       -1843.0,
-       -49.0
-      ],
-      "see": 1.3,
-      "at": 2.9,
-      "slope": 17,
-      "h": 55,
-      "turn": 135
-     },
-     {
-      "xz": [
-       -2000.0,
-       20.0
-      ],
-      "see": 3.5,
-      "at": 5.6,
-      "slope": 30,
-      "h": 88,
-      "turn": 121
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.2,
+    "from_mast": 8.2
+   },
+   "ahead": {
+    "seen_to": 15.0
    }
   },
-  "cold": {
-   "now": "w10 h38 @14.6",
-   "nowworst": "DEAD 6.4",
-   "late": "w82 h100 @13.3",
-   "lateworst": "w76 h100 @18.8",
-   "home": "w100 h100 @18.3",
-   "nosuit": "DEAD 12.8",
-   "campback": "DEAD 23.7",
-   "campbacknow": "DEAD 23.2"
+  "places_nearer_than_5_min": 5,
+  "crash_spot": 392314,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "L",
+   "beside_m": 8.0,
+   "behind_m": 14.0,
+   "rise_behind_m": 5.1
   }
  },
  {
   "seed": 40,
-  "crash": [
-   1926.4706139564514,
-   3044.117687702179
+  "crash_xz_world": [
+   1906.9,
+   3004.9
   ],
-  "mast": [
-   255.0,
-   -29.0
+  "top_xz": [
+   -59.0,
+   255.0
   ],
-  "t": 2.5754319223105715,
-  "top": 4.075431922310571,
+  "top_min": 4.4,
   "wreck": {
    "xz": [
-    500.0,
-    -29.0
+    -382.0,
+    98.0
    ],
-   "h": 48.97396469116211,
-   "slope": 19.840457916259766,
-   "watcher": 1671.6001768997555,
-   "places": 1,
-   "cap": 20,
-   "walk": 3.005536624490559,
-   "at": 7.58096854680113,
-   "lampfirst": 1.4329586982575864,
-   "lamphole": 1.4329586982575864,
-   "lampshare": 0.48,
-   "hidden": false,
-   "hid": 254.3357243971766,
-   "off": 0.26954164369015743
+   "height": 54.8,
+   "slope": 11.3,
+   "front_end_turn": 289,
+   "min": 11.1,
+   "min_past_top": 6.2,
+   "slow_man_min": 14.3,
+   "watcher_sees_it": true,
+   "watcher_m": 2565
   },
-  "camp": {
-   "xz": [
-    1265.0,
-    39.0
-   ],
-   "h": 38.84377670288086,
-   "slope": 1.5609769821166992,
-   "watcher": 972.4342555277391,
-   "walk": 12.04767370431497,
-   "on": 8.480052367366588,
-   "hid": 221.83742451056992
-  },
-  "cover": [
-   1.0,
-   0.0,
-   3.005536624490559
+  "places_up_to_11_deg": 3,
+  "finds": [
+   {
+    "xz": [
+     -206.0,
+     245.0
+    ],
+    "slope": 24,
+    "in_sight_past_top": 1.3,
+    "reached_past_top": 3.1
+   }
   ],
-  "cover2": [
-   1.0,
-   0.0,
-   3.005536624490559,
-   0.0
-  ],
-  "legs": {
-   "wreck": {
-    "ok": true,
-    "gaps": [
-     1.4
-    ],
-    "end": 1.4329586982575864,
-    "signs": []
+  "longest_empty_min": 1.4,
+  "lamp_min_past_top": 4.4,
+  "watcher_sees_way": 1.0,
+  "suit_walks_alive": "12/12",
+  "suit_low_health": 75,
+  "no_suit": "DEAD 7.4",
+  "pilot": {
+   "beside the mast": {
+    "dist": 10.3,
+    "walk": 9.0,
+    "angle": 47,
+    "seen": 7.9,
+    "h": 9.3
    },
-   "camp": {
-    "ok": true,
-    "gaps": [
-     1.9,
-     2.5,
-     0.1,
-     2.3
-    ],
-    "end": 10.740405153776063,
-    "signs": [
-     {
-      "xz": [
-       667.0,
-       0.0
-      ],
-      "see": 1.9,
-      "at": 2.5,
-      "slope": 28,
-      "h": 53,
-      "turn": 257
-     },
-     {
-      "xz": [
-       941.0,
-       -108.0
-      ],
-      "see": 4.9,
-      "at": 6.1,
-      "slope": 28,
-      "h": 39,
-      "turn": 297
-     },
-     {
-      "xz": [
-       1039.0,
-       -69.0
-      ],
-      "see": 6.2,
-      "at": 8.4,
-      "slope": 23,
-      "h": 39,
-      "turn": 214
-     }
-    ]
+   "at the end of the dip": {
+    "dist": 18.0,
+    "walk": 9.0,
+    "angle": 0,
+    "seen": 9.0,
+    "h": 14.6
    },
-   "300": {
-    "ok": true,
-    "gaps": [
-     1.2,
-     1.2
-    ],
-    "end": 3.928123105274542,
-    "signs": [
-     {
-      "xz": [
-       1490.0,
-       -20.0
-      ],
-      "see": 1.2,
-      "at": 2.7,
-      "slope": 2,
-      "h": 47,
-      "turn": 284
-     }
-    ]
+   "at once": {
+    "dist": 3.0,
+    "u": 0.0,
+    "y": 12.0,
+    "angle": 0,
+    "h": 1.8,
+    "from_mast": 10.8
+   },
+   "ahead": {
+    "seen_to": 13.0
    }
   },
-  "cold": {
-   "now": "w21 h100 @7.6",
-   "nowworst": "DEAD 6.7",
-   "late": "w82 h100 @7.6",
-   "lateworst": "w77 h100 @10.6",
-   "home": "w100 h100 @10.1",
-   "nosuit": "w26 h100 @7.6",
-   "campback": "DEAD 23.3",
-   "campbacknow": "DEAD 10.7"
+  "places_nearer_than_5_min": 0,
+  "crash_spot": 249890,
+  "other_spot_than_ld_mark_4": false,
+  "mast": {
+   "side": "R",
+   "beside_m": 10.0,
+   "behind_m": 16.0,
+   "rise_behind_m": 4.3
   }
  }
 ]

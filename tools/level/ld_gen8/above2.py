@@ -1,7 +1,7 @@
 # LD-ABOVE-2: from the marked way to the small wreck, with a next thing in sight at most every 3 minutes. On the crash places of LD-MARK-3.
 # LDGEN2_DATA=<dump folder> python above2.py <name> <mark3.pkl> <outdir> <seeds...>
-import sys; _z=sys.argv; sys.argv=[_z[0],_z[2],'']
-from mark3_read import best; import mark3_read as MR
+import sys; _z=sys.argv
+if __name__=='__main__': sys.argv=[_z[0],_z[2],'']; from mark3_read import best; import mark3_read as MR   # above3.py takes its places from LD-MARK-4
 sys.argv=[_z[0],'','']
 from mark3 import *; import above1 as A1, pickle, json
 sys.argv=_z; sys.path.insert(0,'D:/Game Dev/Dopamine Factory/reports/systems/sys-wreck-3'); import cold as CW   # Systems' own sums, given my new ways

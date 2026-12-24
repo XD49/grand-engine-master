@@ -4,9 +4,9 @@ Level Designer, 24 Dec 2026. For the Lead and the Checker. **Planning only. Noth
 
 ## Faults first
 
-1. **No place at hand way A puts the mast against the sky from the crash.** The hill behind is 7 to 10 m higher than the mast's top there. A mast of about 26 m would be needed.
+1. **No place at hand way A puts the mast against the sky from the crash.** The hill behind is 7 to 10 m higher than the mast's top there. A mast of 26 to 27 m would be needed.
 2. **The before and after picture of the banks is Art's, not mine.** Art made the drifts on this same ground while I worked on this: [ART-CLIFF-11](../../art/art-cliff-11/ART-CLIFF-11.md). I made no second set.
-3. **The banks are still big mounds.** They must hide the wall's ends and stay too steep to walk up. Art tested walking on all four: he gets 8.4 m up at most, of 24 m. A jump and grab onto the new rocks was not tried.
+3. **The banks are still big mounds.** They must hide the wall's ends and stay too steep to walk up. Art tested walking on all four: he gets 8.4 m up at most, of 24 m. **That does not keep him down if he may use his hands.** The game lets his hands go to 50 degrees, and 60 is decided. The Checker reached the top of all four banks at 48 degrees. The Lead has this question.
 4. **My old place for the mast was wrong: 5.5 m to the side and 8 m behind the front.** Its snow foot hangs over the notch there, and one side of its steel stands where the ground jumps. The new place is below.
 5. **Nothing here has run in Unity.** The steel in the picture is a plain dark grey, not Art's material.
 
@@ -25,7 +25,7 @@ Level Designer, 24 Dec 2026. For the Lead and the Checker. **Planning only. Noth
 | The hill that stands behind it | 740 m behind the mast | 120 m behind the mast |
 | When he has walked half way | 9 m against the sky | 13 m against the sky |
 
-- **At A the mast still reads.** It is dark, and the hill is snow.
+- **At A the mast still reads in clear air.** It is dark, and the hill is snow. In day fog it is weak: Art's rock at 182 m is only 13 of 255 steps darker than the sky (UI-WIND-1), and the mast stands at 195 m.
 - **In day fog A's hill is gone.** It stands about 940 m from the crash, and the game's day fog hides everything past 820 m. So the hill matters only on a clear day.
 - At A the mast begins to rise over the hill after about 40 m of walking.
 - **The best ground is at the right end of the East wall**, columns 14 to 16. The top 7 m stand on the sky there. That is beside way B, not A.

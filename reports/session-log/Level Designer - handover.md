@@ -176,3 +176,12 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-ABOVE-2 (reports/level/ld-above-2): wreck places and finds on the 15 worlds of the OLD list. After LD-MARK-4 run above2.py again on the new places (30 s a world), then above2_draw.py.
 - The land gives no cover from the Watcher up there. My pick: none on the first trip, build it for the later one.
 - Order: LD-CLIFF-TEST-3, LD-MARK-4. The Lead sends them.
+
+## 2026-12-24 LD-CLIFF-TEST-3, LD-MARK-4, LD-ABOVE-2 version 2
+- LD-CLIFF-TEST-3 passed with notes; the four notes are on the page. Open with the Lead: hands reach the top of the end banks at 48 degrees or more.
+- LD-MARK-4 (fb0e7a222): 32 of 40 worlds good without cutting. Out: 8, 14, 15, 16, 23, 27, 35, 39. Check still open.
+- LD-ABOVE-2 version 2: 31 of the 32 have a wreck place, seed 17 has none in 14 min. On seeds 6, 21, 29, 32, 33 the wreck forces another crash place than LD-MARK-4: use places.json of LD-ABOVE-2.
+- The pilot must sit on the dip's floor straight ahead of the climb. Beside the mast the notch hides him.
+- To repeat: mark4b.py, then above3.py <mark4b.pkl> <outdir> <seeds> (STEEP=15 TRY=12 for seeds 5 26 29 31 36 40), then above3_draw.py. About 1 min a crash spot.
+- The Watcher is never the goal of a trip (director, 24 Dec). Trips aim at the next thing higher up; its gaze is a danger on the way.
+- Next: LD-UP-1, when the Lead sends it.
