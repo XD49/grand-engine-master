@@ -2,7 +2,7 @@
 
 **PASS WITH NOTES.** The numbers on the page match the run files, but the fog try was never run while he flees, and the light was not tested with the rock fix of SLEEPER-FIX-1.
 
-Checked at `b913298cf` (`survival/raidlight-1`, cut from `923aeb373`): the page, all 22 run files, the four pictures, `RaidLight.cs`, `WatchedView.cs` and the `RaidClock.cs` change. I ran no Unity.
+Checked at `b913298cf` (`survival/raidlight-1`, cut from `923aeb373`): the page, all 25 run files, the four pictures, `RaidLight.cs`, `WatchedView.cs` and the `RaidClock.cs` change. I ran no Unity.
 
 ## Findings
 
