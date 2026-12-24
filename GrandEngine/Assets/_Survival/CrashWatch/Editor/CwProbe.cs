@@ -322,11 +322,14 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (rr.name != "HULL_Mid" && rr.name != "HULL_Nose" && rr.name != "HULL_Tail") continue;
                 var b = rr.bounds; int cells = 0, roofed = 0, stand = 0, crouch = 0, reach = 0; float cell = 0.25f; float headMin = 99f, headMax = 0f;
                 int nx = Mathf.CeilToInt(b.size.x / cell) + 8, nz = Mathf.CeilToInt(b.size.z / cell) + 8; var free = new bool[nx * nz]; var roof = new bool[nx * nz]; var tall = new bool[nx * nz];
-                float x0 = b.min.x - 4 * cell, z0 = b.min.z - 4 * cell;
+                float x0 = b.min.x - 4 * cell, z0 = b.min.z - 4 * cell; var ys6 = new float[nx * nz];
                 for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
                 {
                     float x = x0 + i * cell, z = z0 + j * cell, y = T.Gen.Height(x, z); cells++;
-                    bool Hit(Collider c) => c && r.CrashRoot && c.transform.IsChildOf(r.CrashRoot);
+                    bool Bank(Collider c) => c && (c.name.StartsWith("COL_") || c.name.StartsWith("BERM_")); bool Hit(Collider c) => c && r.CrashRoot && c.transform.IsChildOf(r.CrashRoot) && !Bank(c);
+                    // 12-24: he stands on a solid drift wedge or on the bare steel floor where either lies over the snow (as CrashWatchRig.HullCells does)
+                    foreach (var hit in Physics.RaycastAll(new Vector3(x, y + 6f, z), Vector3.down, 7f, ~0, QueryTriggerInteraction.Ignore)) if (Bank(hit.collider) && hit.point.y > y) y = hit.point.y;
+                    if (Physics.Raycast(new Vector3(x, y + 1f, z), Vector3.down, out var fl, 1.3f, ~0, QueryTriggerInteraction.Ignore) && Hit(fl.collider) && fl.normal.y > 0.7f && fl.point.y > y) y = fl.point.y; ys6[j * nx + i] = y;
                     bool Free(float top) { foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + top - 0.3f, z), 0.3f)) if (Hit(c)) return false; return true; }
                     float head = -1f; foreach (var hit in Physics.RaycastAll(new Vector3(x, y + 0.3f, z), Vector3.up, 12f)) if (Hit(hit.collider) && hit.collider.name.StartsWith("HULL_") && (head < 0f || hit.distance + 0.3f < head)) head = hit.distance + 0.3f;
                     bool cr = Free(1.1f), st = cr && Free(1.8f); free[j * nx + i] = cr; tall[j * nx + i] = st; roof[j * nx + i] = head > 0f;
@@ -336,7 +339,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var seen = new bool[nx * nz]; var q = new Queue<int>();
                 for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) if ((i == 0 || j == 0 || i == nx - 1 || j == nz - 1) && free[j * nx + i]) { seen[j * nx + i] = true; q.Enqueue(j * nx + i); }
                 while (q.Count > 0) { int k = q.Dequeue(), i = k % nx, j = k / nx; foreach (var d in new[] { 1, -1, nx, -nx }) { int n = k + d; if (n < 0 || n >= nx * nz || seen[n] || !free[n]) continue; if ((d == 1 || d == -1) && n / nx != j) continue; seen[n] = true; q.Enqueue(n); } }
-                Vector3 sum = Vector3.zero; for (int k = 0; k < nx * nz; k++) if (seen[k] && roof[k]) { reach++; inCells.Add((rr.name, new Vector3(x0 + (k % nx) * cell, T.Gen.Height(x0 + (k % nx) * cell, z0 + (k / nx) * cell), z0 + (k / nx) * cell))); sum += new Vector3(x0 + (k % nx) * cell, 0f, z0 + (k / nx) * cell); }
+                Vector3 sum = Vector3.zero; for (int k = 0; k < nx * nz; k++) if (seen[k] && roof[k]) { reach++; inCells.Add((rr.name, new Vector3(x0 + (k % nx) * cell, ys6[k], z0 + (k / nx) * cell))); sum += new Vector3(x0 + (k % nx) * cell, 0f, z0 + (k / nx) * cell); }
                 Say($"  {rr.name}: box {b.size.x:0.0} x {b.size.y:0.0} x {b.size.z:0.0} m; ground under a hull face (a roof overhead): {roofed * cell * cell:0.0} m2; of that a crouching body (1.1 m) fits on {crouch * cell * cell:0.0} m2, a standing body (1.8 m) on {stand * cell * cell:0.0} m2; headroom there {(crouch > 0 ? $"{headMin:0.0}-{headMax:0.0} m" : "-")}; reachable on foot from outside (crouching, 0.6 m wide): {reach * cell * cell:0.0} m2");
                 if (reach > bestRoof) { bestRoof = reach; var c = sum / reach; float bd = 1e9f; for (int k = 0; k < nx * nz; k++) if (seen[k] && roof[k]) { var w = new Vector3(x0 + (k % nx) * cell, 0f, z0 + (k / nx) * cell); float d = (w - c).sqrMagnitude; if (d < bd) { bd = d; bestIn = w; } } bestPart = rr.name; }
             }
@@ -352,12 +355,15 @@ namespace GE.Survival.CrashWatch.EditorTools
                     wt = O.Snow.WindToward; up = new Vector3(-wt.x, 0f, -wt.y); var outAtP = bestIn + up * 25f; outAtP.y = T.Gen.Height(outAtP.x, outAtP.z);
                     // every reachable roofed cell, by the game's own shelter rays for a standing body
                     float bestSh = -1f; var byPart = new Dictionary<string, (int n, float sum, int half, float best)>();
+                    var byBody = new Dictionary<string, (int n, float sum, float best)>(); float bestBody = -1f; Vector3 bestBodyIn = default; string bestBodyPart = "-";
                     foreach (var (part, cellAt) in inCells)
                     {
-                        float sh = O.Snow.ShelterAt(cellAt, 1.8f); byPart.TryGetValue(part, out var v); byPart[part] = (v.n + 1, v.sum + sh, v.half + (sh >= 0.5f ? 1 : 0), Mathf.Max(v.best, sh));
+                        float sh = O.Snow.ShelterAt(cellAt, 1.8f); byPart.TryGetValue(part, out var v); float shB = O.Snow.ShelterAt(cellAt, 1f); byBody.TryGetValue(part, out var vb); byBody[part] = (vb.n + 1, vb.sum + shB, Mathf.Max(vb.best, shB)); if (shB > bestBody) { bestBody = shB; bestBodyIn = cellAt; bestBodyPart = part; } byPart[part] = (v.n + 1, v.sum + sh, v.half + (sh >= 0.5f ? 1 : 0), Mathf.Max(v.best, sh));
                         if (sh > bestSh) { bestSh = sh; bestIn = cellAt; bestPart = part; }
                     }
                     foreach (var kv in byPart) Say($"  {kind}, wind toward ({wt.x:0.00}, {wt.y:0.00}): {kv.Key} roofed floor: shelter mean {kv.Value.sum / kv.Value.n:0.00}, best {kv.Value.best:0.00}; half sheltered or better on {kv.Value.half * 0.0625f:0.0} of {kv.Value.n * 0.0625f:0.0} m2");
+                    foreach (var kv in byBody) Say($"  {kind}: {kv.Key} roofed floor, by the rays of his own body (knee and chest; the line above uses rays 1.8 times as high): shelter mean {kv.Value.sum / kv.Value.n:0.00}, best {kv.Value.best:0.00}");
+                    { var rb = O.Snow.ReadingAt(bestBodyIn); Say($"  {kind}: the best spot by his own body's rays: in {bestBodyPart}, shelter {rb.Shelter:0.00}, wind on him {rb.WindMs:0.0} m/s, feels like {rb.FeltC:0.0} C"); }
                     foreach (var (name, at) in new[] { ("outside, 25 m upwind of the hull", outAtP), ($"inside {bestPart}, its best spot", bestIn) })
                     {
                         var rd = O.Snow.ReadingAt(at);

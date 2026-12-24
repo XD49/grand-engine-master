@@ -1,14 +1,14 @@
 === WATCH-GAZE step 2, the crash world, seed 1 (no core here: the beat is given by hand) ===
   ok   switched on, no beat yet: the old slow search runs alone
   ok   a beat while he is free calls the gaze; a second beat while it is coming does nothing
-  ok   found 6.5 s after the beat (a turn of 20 degrees, then 5 s)
+  ok   found 6.2 s after the beat (a turn of 17 degrees, then 5 s)
   ok   he stood 15 m from the beat in the open: it locked on him (state Locked)
   ok   the pool is 12 m wide and lands 0.00 m from his feet
   ok   three beats while he is found: nothing changed
   ok   the fire out after he is found: he is still found and still locked
-  ok   moved 4 m in front of the hiding place (30 m from the wake spot): it searched and locked on him again
-  ok   he walked behind dead tree (11.0 m off): lost after 0.8 s (something solid came between)
-  ok   he stayed hidden: never locked again, wanted ran down from 62 and he was free after 28 s
+  ok   moved 3 m in front of the hiding place (18 m from the wake spot): it searched and locked on him again
+  ok   he walked behind ENG_Stub (2.2 m off): lost after 2.2 s (something solid came between)
+  ok   he stayed hidden: never locked again, wanted ran down from 63 and he was free after 29 s
   ok   the fire out 2 s into the hold: the call is taken back, it turns away and he is never found (beat taken True, turned back True, taken back 1, found 0 more, state Wandering)
   ok   a flash 2 s into the hold: the call is stopped, he is not found, and it turns back after the blind time
   ok   blind: the wide light went pale (1.00 -> 0.35 of its strength) and is back at 1.00 after

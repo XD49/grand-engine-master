@@ -1,36 +1,36 @@
-hull_seed1_HULL_Nose_outside.png: HULL_Nose from outside, noon, the weather not forced (Snowfall)
-hull_seed1_HULL_Nose_inside.png: HULL_Nose from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
-hull_seed1_HULL_Mid_outside.png: HULL_Mid from outside, noon, the weather not forced (Snowfall)
-hull_seed1_HULL_Mid_inside.png: HULL_Mid from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
-hull_seed1_HULL_Tail_outside.png: HULL_Tail from outside, noon, the weather not forced (Snowfall)
-hull_seed1_HULL_Tail_inside.png: HULL_Tail from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
-hull_seed2_HULL_Nose_outside.png: HULL_Nose from outside, noon, the weather not forced (Snowfall)
-hull_seed2_HULL_Mid_outside.png: HULL_Mid from outside, noon, the weather not forced (Snowfall)
-hull_seed2_HULL_Tail_outside.png: HULL_Tail from outside, noon, the weather not forced (Snowfall)
-hull_seed3_HULL_Nose_outside.png: HULL_Nose from outside, noon, the weather not forced (Snowfall)
-hull_seed3_HULL_Mid_outside.png: HULL_Mid from outside, noon, the weather not forced (Snowfall)
-hull_seed3_HULL_Tail_outside.png: HULL_Tail from outside, noon, the weather not forced (Snowfall)
-hull_seed1_HULL_Nose_into_end_a.png: HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
-hull_seed1_HULL_Nose_into_end_b.png: HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
-hull_seed1_HULL_Mid_into_end_a.png: HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
-hull_seed1_HULL_Mid_into_end_b.png: HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
-hull_seed1_HULL_Tail_into_end_a.png: HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
-hull_seed1_HULL_Tail_into_end_b.png: HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
-hull_seed2_HULL_Nose_into_end_a.png: HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
-hull_seed2_HULL_Mid_into_end_a.png: HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
-hull_seed2_HULL_Tail_into_end_a.png: HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
-hull_seed3_HULL_Nose_into_end_a.png: HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
-hull_seed3_HULL_Mid_into_end_a.png: HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
-hull_seed3_HULL_Tail_into_end_a.png: HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed1_HULL_Nose_outside.png: FORCED: the hour is set to 12:00. HULL_Nose from outside, noon, the weather not forced (Snowfall)
+hull_seed1_HULL_Nose_inside.png: FORCED: the hour is set to 12:00. HULL_Nose from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+hull_seed1_HULL_Mid_outside.png: FORCED: the hour is set to 12:00. HULL_Mid from outside, noon, the weather not forced (Snowfall)
+hull_seed1_HULL_Mid_inside.png: FORCED: the hour is set to 12:00. HULL_Mid from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+hull_seed1_HULL_Tail_outside.png: FORCED: the hour is set to 12:00. HULL_Tail from outside, noon, the weather not forced (Snowfall)
+hull_seed1_HULL_Tail_inside.png: FORCED: the hour is set to 12:00. HULL_Tail from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+hull_seed2_HULL_Nose_outside.png: FORCED: the hour is set to 12:00. HULL_Nose from outside, noon, the weather not forced (Snowfall)
+hull_seed2_HULL_Mid_outside.png: FORCED: the hour is set to 12:00. HULL_Mid from outside, noon, the weather not forced (Snowfall)
+hull_seed2_HULL_Tail_outside.png: FORCED: the hour is set to 12:00. HULL_Tail from outside, noon, the weather not forced (Snowfall)
+hull_seed3_HULL_Nose_outside.png: FORCED: the hour is set to 12:00. HULL_Nose from outside, noon, the weather not forced (Snowfall)
+hull_seed3_HULL_Mid_outside.png: FORCED: the hour is set to 12:00. HULL_Mid from outside, noon, the weather not forced (Snowfall)
+hull_seed3_HULL_Tail_outside.png: FORCED: the hour is set to 12:00. HULL_Tail from outside, noon, the weather not forced (Snowfall)
+hull_seed1_HULL_Nose_into_end_a.png: FORCED: the hour is set to 12:00. HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed1_HULL_Nose_into_end_b.png: FORCED: the hour is set to 12:00. HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed1_HULL_Mid_into_end_a.png: FORCED: the hour is set to 12:00. HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed1_HULL_Mid_into_end_b.png: FORCED: the hour is set to 12:00. HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed1_HULL_Tail_into_end_a.png: FORCED: the hour is set to 12:00. HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed1_HULL_Tail_into_end_b.png: FORCED: the hour is set to 12:00. HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed2_HULL_Nose_into_end_a.png: FORCED: the hour is set to 12:00. HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed2_HULL_Mid_into_end_a.png: FORCED: the hour is set to 12:00. HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed2_HULL_Tail_into_end_a.png: FORCED: the hour is set to 12:00. HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed3_HULL_Nose_into_end_a.png: FORCED: the hour is set to 12:00. HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed3_HULL_Mid_into_end_a.png: FORCED: the hour is set to 12:00. HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed3_HULL_Tail_into_end_a.png: FORCED: the hour is set to 12:00. HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
 gaze_seed1_1_searching.png: before any beat: the approved slow search, he stands free
 gaze_seed1_2_wide_light_on_him.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. The beat called it: the wide light stands on the place, not locked yet
 gaze_seed1_3_locked_his_view.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool on him, seen from behind him toward the eye
 gaze_seed1_4_locked_from_the_side.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool and the shaft from the side, 26 m off
 gaze_seed1_5_lost_behind_cover.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. He is behind cover: the light is out (it goes out whole while something hides him); the gaze waits on the spot it lost him
 gaze_seed1_6_searching_wide.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. It searches wide round the lost spot; he hides
-hull_seed1_bank_solid.png: the solid snow bank BERM_NoseBank. He is NOT on it: the bot's placing left him 205 cm under its top
-hull_seed2_bank_solid.png: the solid snow bank BERM_NoseBank. He is NOT on it: the bot's placing left him 201 cm under its top
-hull_seed3_bank_solid.png: the solid snow bank BERM_NoseBank. He is NOT on it: the bot's placing left him 206 cm under its top
+hull_seed1_bank_solid.png: the solid snow bank COL_BERM_NoseBank. He is NOT on it: the bot's placing left him 185 cm under its top
+hull_seed2_bank_solid.png: the solid snow bank COL_BERM_NoseBank. He is NOT on it: the bot's placing left him 181 cm under its top
+hull_seed3_bank_solid.png: the solid snow bank COL_BERM_NoseBank. He is NOT on it: the bot's placing left him 185 cm under its top
 rock_seed1_CoverRock_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_A from behind, he stands at its best hidden place
 rock_seed1_CoverRock_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_A from the Watcher's side, along its own line of sight, 12 m off
 rock_seed1_CoverRock_A_own_light.png: CoverRock_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
@@ -46,9 +46,9 @@ rock_seed1_CoverRock_D_own_light.png: CoverRock_D in the world's own light (the 
 rock_seed1_CoverRock_E_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_E from behind, he stands at its best hidden place
 rock_seed1_CoverRock_E_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_E from the Watcher's side, along its own line of sight, 12 m off
 rock_seed1_CoverRock_E_own_light.png: CoverRock_E in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
-rock_seed1_CoverRock_Low_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands where only a CROUCHING man is hidden (the body cannot crouch here; a standing man has no hidden place)
 rock_seed1_CoverRock_Low_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from the Watcher's side, along its own line of sight, 12 m off
-rock_seed1_CoverRock_Low_A_own_light.png: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_A_own_light.png: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands where only a CROUCHING man is hidden (the body cannot crouch here; a standing man has no hidden place)
 rock_seed1_CoverRock_Low_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from behind, he stands at its best hidden place
 rock_seed1_CoverRock_Low_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from the Watcher's side, along its own line of sight, 12 m off
 rock_seed1_CoverRock_Low_B_own_light.png: CoverRock_Low_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
@@ -88,9 +88,69 @@ rock_seed3_CoverRock_D_own_light.png: CoverRock_D in the world's own light (the 
 rock_seed3_CoverRock_E_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_E from behind, he stands at its best hidden place
 rock_seed3_CoverRock_E_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_E from the Watcher's side, along its own line of sight, 12 m off
 rock_seed3_CoverRock_E_own_light.png: CoverRock_E in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
-rock_seed3_CoverRock_Low_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands at its best hidden place
+rock_seed3_CoverRock_Low_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands where only a CROUCHING man is hidden (the body cannot crouch here; a standing man has no hidden place)
 rock_seed3_CoverRock_Low_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from the Watcher's side, along its own line of sight, 12 m off
-rock_seed3_CoverRock_Low_A_own_light.png: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed3_CoverRock_Low_A_own_light.png: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands where only a CROUCHING man is hidden (the body cannot crouch here; a standing man has no hidden place)
 rock_seed3_CoverRock_Low_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from behind, he stands at its best hidden place
 rock_seed3_CoverRock_Low_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from the Watcher's side, along its own line of sight, 12 m off
 rock_seed3_CoverRock_Low_B_own_light.png: CoverRock_Low_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+hull_seed1_HULL_Mid_end_a_25m.png: FORCED: the hour is set to 12:00. HULL_Mid: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed1_HULL_Mid_end_b_25m.png: FORCED: the hour is set to 12:00. HULL_Mid: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed1_HULL_Mid_floor_patch.png: FORCED: the hour is set to 12:00. HULL_Mid: where the floor stands highest over the snow, from 1.6 m above
+hull_seed1_HULL_Nose_end_a_25m.png: FORCED: the hour is set to 12:00. HULL_Nose: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed1_HULL_Nose_end_b_25m.png: FORCED: the hour is set to 12:00. HULL_Nose: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed1_HULL_Nose_floor_patch.png: FORCED: the hour is set to 12:00. HULL_Nose: where the floor stands highest over the snow, from 1.6 m above
+hull_seed1_HULL_Tail_end_a_25m.png: FORCED: the hour is set to 12:00. HULL_Tail: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed1_HULL_Tail_end_b_25m.png: FORCED: the hour is set to 12:00. HULL_Tail: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed1_HULL_Tail_floor_patch.png: FORCED: the hour is set to 12:00. HULL_Tail: where the floor stands highest over the snow, from 1.6 m above
+hull_seed1_bank_he_stands.png: FORCED: the hour is set to 12:00. he stands on the snow bank COL_BERM_NoseBank, 1.7 m over the snow
+hull_seed1_inside_by_fire.png: FORCED: the hour is set to 12:00. inside HULL_Nose by the game's own fire, noon
+hull_seed1_night_by_fire.png: FORCED: the hour is set to 23:00. inside HULL_Nose by its fire at night
+hull_seed1_night_to_end_a.png: FORCED: the hour is set to 23:00. from his place by the fire toward the hull's end, night: can the door end be seen?
+hull_seed1_night_to_end_b.png: FORCED: the hour is set to 23:00. from his place by the fire toward the hull's end, night: can the door end be seen?
+hull_seed1_nose_bank_25m.png: FORCED: the hour is set to 12:00. the nose bank from 25 m on its outer side, eye 1.6 m
+hull_seed1_site_outside.png: FORCED: the hour is set to 12:00. the crash site from 30 m, HULL_Nose in the middle, noon, the weather not forced (Snowfall)
+hull_seed2_HULL_Mid_end_a_25m.png: FORCED: the hour is set to 12:00. HULL_Mid: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed2_HULL_Mid_end_b_25m.png: FORCED: the hour is set to 12:00. HULL_Mid: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed2_HULL_Mid_floor_patch.png: FORCED: the hour is set to 12:00. HULL_Mid: where the floor stands highest over the snow, from 1.6 m above
+hull_seed2_HULL_Mid_inside.png: FORCED: the hour is set to 12:00. HULL_Mid from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+hull_seed2_HULL_Mid_into_end_b.png: FORCED: the hour is set to 12:00. HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed2_HULL_Nose_end_a_25m.png: FORCED: the hour is set to 12:00. HULL_Nose: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed2_HULL_Nose_end_b_25m.png: FORCED: the hour is set to 12:00. HULL_Nose: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed2_HULL_Nose_floor_patch.png: FORCED: the hour is set to 12:00. HULL_Nose: where the floor stands highest over the snow, from 1.6 m above
+hull_seed2_HULL_Nose_inside.png: FORCED: the hour is set to 12:00. HULL_Nose from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+hull_seed2_HULL_Nose_into_end_b.png: FORCED: the hour is set to 12:00. HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed2_HULL_Tail_end_a_25m.png: FORCED: the hour is set to 12:00. HULL_Tail: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed2_HULL_Tail_end_b_25m.png: FORCED: the hour is set to 12:00. HULL_Tail: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed2_HULL_Tail_floor_patch.png: FORCED: the hour is set to 12:00. HULL_Tail: where the floor stands highest over the snow, from 1.6 m above
+hull_seed2_HULL_Tail_inside.png: FORCED: the hour is set to 12:00. HULL_Tail from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+hull_seed2_HULL_Tail_into_end_b.png: FORCED: the hour is set to 12:00. HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed2_bank_he_stands.png: FORCED: the hour is set to 12:00. he stands on the snow bank COL_BERM_NoseBank, 1.7 m over the snow
+hull_seed2_inside_by_fire.png: FORCED: the hour is set to 12:00. inside HULL_Mid by the game's own fire, noon
+hull_seed2_night_by_fire.png: FORCED: the hour is set to 23:00. inside HULL_Mid by its fire at night
+hull_seed2_night_to_end_a.png: FORCED: the hour is set to 23:00. from his place by the fire toward the hull's end, night: can the door end be seen?
+hull_seed2_night_to_end_b.png: FORCED: the hour is set to 23:00. from his place by the fire toward the hull's end, night: can the door end be seen?
+hull_seed2_nose_bank_25m.png: FORCED: the hour is set to 12:00. the nose bank from 25 m on its outer side, eye 1.6 m
+hull_seed2_site_outside.png: FORCED: the hour is set to 12:00. the crash site from 30 m, HULL_Mid in the middle, noon, the weather not forced (Snowfall)
+hull_seed3_HULL_Mid_end_a_25m.png: FORCED: the hour is set to 12:00. HULL_Mid: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed3_HULL_Mid_end_b_25m.png: FORCED: the hour is set to 12:00. HULL_Mid: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed3_HULL_Mid_floor_patch.png: FORCED: the hour is set to 12:00. HULL_Mid: where the floor stands highest over the snow, from 1.6 m above
+hull_seed3_HULL_Mid_inside.png: FORCED: the hour is set to 12:00. HULL_Mid from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+hull_seed3_HULL_Mid_into_end_b.png: FORCED: the hour is set to 12:00. HULL_Mid: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed3_HULL_Nose_end_a_25m.png: FORCED: the hour is set to 12:00. HULL_Nose: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed3_HULL_Nose_end_b_25m.png: FORCED: the hour is set to 12:00. HULL_Nose: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed3_HULL_Nose_floor_patch.png: FORCED: the hour is set to 12:00. HULL_Nose: where the floor stands highest over the snow, from 1.6 m above
+hull_seed3_HULL_Nose_inside.png: FORCED: the hour is set to 12:00. HULL_Nose from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+hull_seed3_HULL_Nose_into_end_b.png: FORCED: the hour is set to 12:00. HULL_Nose: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed3_HULL_Tail_end_a_25m.png: FORCED: the hour is set to 12:00. HULL_Tail: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed3_HULL_Tail_end_b_25m.png: FORCED: the hour is set to 12:00. HULL_Tail: its end and the drift wedge from 25 m, eye 1.6 m (the Checker: do steep snow faces draw as grey rock?)
+hull_seed3_HULL_Tail_floor_patch.png: FORCED: the hour is set to 12:00. HULL_Tail: where the floor stands highest over the snow, from 1.6 m above
+hull_seed3_HULL_Tail_inside.png: FORCED: the hour is set to 12:00. HULL_Tail from inside, eye 1.5 m over the snow, looking along the hull and down at the floor
+hull_seed3_HULL_Tail_into_end_b.png: FORCED: the hour is set to 12:00. HULL_Tail: looking in from 2.5 m beyond its end, eye 1.5 m, at the floor in the middle
+hull_seed3_bank_he_stands.png: FORCED: the hour is set to 12:00. he stands on the snow bank COL_BERM_NoseBank, 1.7 m over the snow
+hull_seed3_inside_by_fire.png: FORCED: the hour is set to 12:00. inside HULL_Nose by the game's own fire, noon
+hull_seed3_night_by_fire.png: FORCED: the hour is set to 23:00. inside HULL_Nose by its fire at night
+hull_seed3_night_to_end_a.png: FORCED: the hour is set to 23:00. from his place by the fire toward the hull's end, night: can the door end be seen?
+hull_seed3_night_to_end_b.png: FORCED: the hour is set to 23:00. from his place by the fire toward the hull's end, night: can the door end be seen?
+hull_seed3_nose_bank_25m.png: FORCED: the hour is set to 12:00. the nose bank from 25 m on its outer side, eye 1.6 m
+hull_seed3_site_outside.png: FORCED: the hour is set to 12:00. the crash site from 30 m, HULL_Nose in the middle, noon, the weather not forced (Snowfall)

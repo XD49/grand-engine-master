@@ -28,11 +28,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"=== ART-ROCK-1, seed {T.Seed}: {CrashWatchRocks.Rocks.Count} of 7 rocks laid; the eye looks down at {down:0} degrees; standing and crouching are FORCED by the gate (points 1.6/0.9 m and {S.crouchHeadM:0.0}/{S.crouchBodyM:0.0} m) ===");
             if (CrashWatchRocks.Note != "") Say("      " + CrashWatchRocks.Note);
             Check22(CrashWatchRocks.Rocks.Count == 7, "all seven rocks found a place");
-            var shots = new List<(string name, Vector3 at, Vector3 hide)>();
+            Check22(CrashWatchRocks.Drifts == CrashWatchRocks.Rocks.Count, $"a drift lies at the foot of every rock ({CrashWatchRocks.Drifts} of {CrashWatchRocks.Rocks.Count})");
+            var shots = new List<(string name, Vector3 at, Vector3 hide, string how)>();
             foreach (var rock in CrashWatchRocks.Rocks)
             {
                 var mc = rock.GetComponentInChildren<MeshCollider>(); var b = mc.bounds; var c = b.center; float dist = Flat(c - sp).magnitude;
-                bool Free(Vector3 q) { foreach (var o in Physics.OverlapCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) if (!o.name.StartsWith("Chunk") && !o.transform.IsChildOf(pt)) return false; return true; }
+                bool Free(Vector3 q) { foreach (var o in Physics.OverlapCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) if (!o.name.StartsWith("Chunk") && !o.name.EndsWith(" drift") && !o.transform.IsChildOf(pt)) return false; return true; }
                 int cells = 0, hidS = 0, hidC = 0, under = 0, underSeenS = 0, underSeenC = 0, seenFront = 0, seenBack = 0, seenLowRoof = 0; Vector3 bestS = c, bestC = c; float bS = 1e9f, bC = 1e9f; bool gotS = false, gotC = false; const float cell = 0.5f;
                 for (float u = -1f; u <= 8f; u += cell) for (float v = -5f; v <= 5f; v += cell)
                 {
@@ -54,7 +55,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 bool big = !rock.name.Contains("Low") && !rock.name.EndsWith("_E"); bool crouchRun = !gotS && gotC;
                 if (big) Check22(gotS, $"{rock.name}: a standing man has a hidden place behind it");
                 if (rock.name == "CoverRock_A" || rock.name == "CoverRock_B") Say($"  FOR ART (not in the Lead's gate): {rock.name}, pressed under its overhang: {(underSeenS == 0 ? "not seen anywhere" : "SEEN on " + (underSeenS * 0.0625f).ToString("0.0") + " m2")} of {under * 0.0625f:0.0} m2 tried, standing");
-                shots.Add((rock.name, c, gotS ? bestS : gotC ? bestC : c - toEye * 3f));
+                shots.Add((rock.name, c, gotS ? bestS : gotC ? bestC : c - toEye * 3f, gotS ? "he stands at its best hidden place" : gotC ? "he stands where only a CROUCHING man is hidden (the body cannot crouch here; a standing man has no hidden place)" : "he stands 3 m behind it; nobody is hidden there"));
                 if (!gotS && !gotC) { Say($"      {rock.name}: nobody is hidden behind it, standing or crouching: no run with the gaze"); continue; }
                 // ---- the real gaze: called to him behind the rock, then he steps out ----
                 var hide = gotS ? bestS : bestC; GazeRig.CrouchForce = crouchRun ? 1 : 0; float yaw = Mathf.Atan2(toEye.x, toEye.z) * Mathf.Rad2Deg;
@@ -69,12 +70,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             // ---- stills: the world's own light first, then noon (the hour SET) ----
             if (g.Found) g.LetGo(); GE.Survival.WatchGaze.GazeRig.CrouchForce = -1;
-            foreach (var (name, at, hide) in shots) { O.Move.Place(hide, 0f); yield return Wait(0.4f); Shot(name + "_own_light", at - toEye * 9f + side * 7f + Vector3.up * 3f, at + Vector3.up * 1.2f, $"{name} in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place"); yield return null; }
+            foreach (var (name, at, hide, how) in shots) { O.Move.Place(hide, 0f); yield return Wait(0.4f); Shot(name + "_own_light", at - toEye * 9f + side * 7f + Vector3.up * 3f, at + Vector3.up * 1.2f, $"{name} in the world's own light (the crash night, nothing forced but his place): from behind, {how}"); yield return null; }
             O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); yield return Wait(6f);
-            foreach (var (name, at, hide) in shots)
+            foreach (var (name, at, hide, how) in shots)
             {
                 O.Move.Place(hide, 0f); yield return Wait(0.4f);
-                Shot(name + "_noon_behind", at - toEye * 9f + side * 7f + Vector3.up * 3f, at + Vector3.up * 1.2f, $"FORCED: the hour is set to 12:00. {name} from behind, he stands at its best hidden place"); yield return null;
+                Shot(name + "_noon_behind", at - toEye * 9f + side * 7f + Vector3.up * 3f, at + Vector3.up * 1.2f, $"FORCED: the hour is set to 12:00. {name} from behind, {how}"); yield return null;
                 Shot(name + "_noon_watcher_side", at + toEye * 12f + Vector3.up * (12f * Mathf.Tan(down * Mathf.Deg2Rad)), at + Vector3.up * 1f, $"FORCED: the hour is set to 12:00. {name} from the Watcher's side, along its own line of sight, 12 m off"); yield return null;
             }
             Say($"RESULT cw28 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);

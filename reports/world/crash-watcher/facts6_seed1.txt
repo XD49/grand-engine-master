@@ -1,145 +1,56 @@
-=== WORLD-CW-6, seed 1 ===  start 20:00; 8 fires; hull parts in the wind-shelter rays: 14; a night is 10 real minutes
-  F1: 8 m from the spawn, 10 pieces (log 11cm, log 11cm, log 11cm, log 11cm, branch 4cm, branch 4cm, branch 4cm, stick 2cm, stick 2cm, stick 2cm); plan: big (4 logs): to the morning
-  F2: 17 m from the spawn, 6 pieces (branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, twig 1.2cm, twig 1.2cm); plan: small (4 pieces of 1.2 cm): flames planned to 22:00
-  F3: 23 m from the spawn, 6 pieces (branch 1.7cm, branch 1.7cm, branch 1.7cm, branch 1.7cm, stick 1.7cm, stick 1.7cm); plan: small (4 pieces of 1.7 cm): flames planned to 23:30
-  F4: 30 m from the spawn, 6 pieces (branch 2.1cm, branch 2.1cm, branch 2.1cm, branch 2.1cm, stick 2cm, stick 2cm); plan: small (4 pieces of 2.1 cm): flames planned to 01:00
-  F5: 37 m from the spawn, 5 pieces (log 11cm, log 11cm, branch 4cm, stick 2cm, stick 2cm); plan: big (2 logs): to the morning
-  F6: 29 m from the spawn, 0 pieces (); plan: none (the hull night: no site fire within 30 m of the hull fire)
-  F7: 37 m from the spawn, 0 pieces (); plan: none (the hull night: no site fire within 30 m of the hull fire)
-  F8: 62 m from the spawn, 5 pieces (log 11cm, log 11cm, branch 4cm, stick 2cm, stick 2cm); plan: big (2 logs): to the morning
-  20:00  weather Clear, wind 1.2 m/s, air -2 C; he feels 27; frames since the last line: mean 0.2 ms, 95% 0.2 ms, worst 0 ms (1 frames)
-      F1 45.2 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 100 %)
-      F2 16.1 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 99 %)
-      F3 18.4 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 99 %)
-      F4 20.1 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 100 %)
-      F5 20.7 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 100 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 21.2 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 100 %)
-  21:00  weather Clear, wind 0.5 m/s, air -16 C; he feels 16; frames since the last line: mean 5.1 ms, 95% 7.7 ms, worst 4423 ms (9741 frames)
-      F1 39.9 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 96 %)
-      F2 10.1 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 45 %)
-      F3 14.1 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 66 %)
-      F4 16.2 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 76 %)
-      F5 18.4 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 96 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 18.5 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 96 %)
-  22:00  weather Clear, wind 0.5 m/s, air -17 C; he feels 13; frames since the last line: mean 4.5 ms, 95% 7.2 ms, worst 40 ms (11226 frames)
-      F1 37.6 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 92 %)
-      F2 3.3 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 13 %)
-      F3 10.8 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 39 %)
-      F4 13.8 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 54 %)
-      F5 17.3 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 93 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 17.2 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 92 %)
-  23:00  weather Clear, wind 0.5 m/s, air -19 C; he feels 9; frames since the last line: mean 5.0 ms, 95% 8.8 ms, worst 41 ms (9926 frames)
-      F1 35.1 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 89 %)
-      F2 1.1 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 4 %)
-      F3 7.5 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 19 %)
-      F4 11.2 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 36 %)
-      F5 16.0 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 89 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 16.0 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 89 %)
-  00:00  weather Blizzard, wind 3.9 m/s, air -19 C; he feels -6; frames since the last line: mean 5.2 ms, 95% 8.8 ms, worst 43 ms (9560 frames)
-      F1 36.7 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 85 %)
-      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F3 3.1 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 9 %)
-      F4 9.4 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 22 %)
-      F5 16.2 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 86 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 16.3 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 86 %)
-  !! at 00:55 he would be freezing where he woke (warmth under 30 of 100); the probe keeps him alive from here
-  01:00  weather Blizzard, wind 6.0 m/s, air -20 C; he feels -18; frames since the last line: mean 4.8 ms, 95% 8.4 ms, worst 61 ms (10428 frames)
-      F1 33.7 kW (17 flame, 6 ember, 0 cold, 0 ash; wood left 80 %)
-      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F3 1.0 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 3 %)
-      F4 3.2 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 8 %)
-      F5 14.3 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 81 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 14.9 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 81 %)
-  02:00  weather Blizzard, wind 6.0 m/s, air -20 C; he feels -20; frames since the last line: mean 4.8 ms, 95% 8.4 ms, worst 51 ms (10405 frames)
-      F1 30.8 kW (17 flame, 0 ember, 0 cold, 6 ash; wood left 74 %)
-      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F3 0.2 kW (0 flame, 2 ember, 0 cold, 10 ash; wood left 1 %)
-      F4 1.3 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 3 %)
-      F5 13.0 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 77 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 13.3 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 76 %)
-  03:00  weather Blizzard, wind 6.0 m/s, air -20 C; he feels -22; frames since the last line: mean 4.7 ms, 95% 8.3 ms, worst 47 ms (10650 frames)
-      F1 28.7 kW (17 flame, 0 ember, 0 cold, 6 ash; wood left 69 %)
-      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F5 11.8 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 73 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 12.0 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 71 %)
-  04:00  weather Blizzard, wind 6.0 m/s, air -20 C; he feels -23; frames since the last line: mean 4.5 ms, 95% 7.9 ms, worst 37 ms (11102 frames)
-      F1 26.4 kW (17 flame, 0 ember, 0 cold, 6 ash; wood left 64 %)
-      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F5 10.8 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 69 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 10.6 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 67 %)
-  05:00  weather Blizzard, wind 6.0 m/s, air -19 C; he feels -24; frames since the last line: mean 4.3 ms, 95% 7.6 ms, worst 29 ms (11558 frames)
-      F1 21.5 kW (8 flame, 9 ember, 0 cold, 6 ash; wood left 60 %)
-      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F5 8.2 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 66 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 7.8 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 64 %)
-  06:00  weather Snowfall, wind 1.2 m/s, air -11 C; he feels -8; frames since the last line: mean 4.3 ms, 95% 7.6 ms, worst 38 ms (11694 frames)
-      F1 16.1 kW (8 flame, 9 ember, 0 cold, 6 ash; wood left 57 %)
-      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F5 6.3 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 64 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 5.9 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 62 %)
-  07:00  weather Snowfall, wind 1.2 m/s, air -6 C; he feels -4; frames since the last line: mean 4.5 ms, 95% 8.0 ms, worst 59 ms (11014 frames)
-      F1 15.5 kW (8 flame, 9 ember, 0 cold, 6 ash; wood left 55 %)
-      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %)
-      F5 6.0 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 62 %)
-      F6 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F7 0.0 kW (0 flame, 0 ember, 0 cold, 0 ash; wood left 0 %)
-      F8 5.5 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 61 %)
+=== WORLD-CW-6, seed 1 ===  start 20:00; 9 fires; hull parts in the wind-shelter rays: 14; a night is 10 real minutes
+  F1: 3 m from the spawn, 6 pieces (branch 1.8cm, branch 1.8cm, branch 1.8cm, branch 1.8cm, stick 1.8cm, stick 1.8cm); plan: 4 pieces of 1.8 cm: flames planned to 23:30
+  F2: 31 m from the spawn, 9 pieces (branch 1.3cm, branch 1.3cm, branch 1.3cm, branch 1.3cm, branch 1.3cm, branch 1.3cm, branch 1.3cm, twig 1.3cm, twig 1.3cm); plan: 7 pieces of 1.3 cm: flames planned to 22:00
+  F3: 30 m from the spawn, 9 pieces (branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, stick 1.6cm, stick 1.6cm); plan: 7 pieces of 1.6 cm: flames planned to 23:00
+  F4: 37 m from the spawn, 8 pieces (branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, twig 1.4cm, twig 1.4cm); plan: 6 pieces of 1.4 cm: flames planned to 22:30
+  F5: 25 m from the spawn, 8 pieces (branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, stick 1.9cm, stick 1.9cm); plan: 6 pieces of 1.9 cm: flames planned to 23:45
+  F6: 37 m from the spawn, 8 pieces (branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, stick 1.9cm, stick 1.9cm); plan: 6 pieces of 1.9 cm: flames planned to 24:00
+  F7: 97 m from the spawn, 7 pieces (branch 1.1cm, branch 1.1cm, branch 1.1cm, branch 1.1cm, branch 1.1cm, twig 1.1cm, twig 1.1cm); plan: 5 pieces of 1.1 cm: flames planned to 21:30
+  F8: 28 m from the spawn, 8 pieces (branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, twig 1.2cm, twig 1.2cm); plan: 6 pieces of 1.2 cm: flames planned to 21:45
+  F9: 52 m from the spawn, 8 pieces (branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, twig 1.4cm, twig 1.4cm); plan: 6 pieces of 1.4 cm: flames planned to 22:15
+  20:00  weather Clear, wind 1.2 m/s, air -2 C; he feels 29; frames since the last line: mean 0.2 ms, 95% 0.2 ms, worst 0 ms (1 frames)
+      F1 18.8 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 99 %)
+      F3 23.9 kW (18 flame, 0 ember, 0 cold, 0 ash; wood left 99 %)
+      F4 27.2 kW (18 flame, 0 ember, 0 cold, 0 ash; wood left 99 %)
+      F5 22.5 kW (16 flame, 0 ember, 0 cold, 0 ash; wood left 99 %)
+      F6 24.5 kW (16 flame, 0 ember, 0 cold, 0 ash; wood left 100 %)
+      F7 24.9 kW (16 flame, 0 ember, 0 cold, 0 ash; wood left 100 %)
+      F8 17.4 kW (14 flame, 0 ember, 0 cold, 0 ash; wood left 99 %)
+      F9 20.9 kW (16 flame, 0 ember, 0 cold, 0 ash; wood left 99 %)
+      F10 22.4 kW (16 flame, 0 ember, 0 cold, 0 ash; wood left 99 %)
   F1: no flame from - (flames to the morning); no glow at all from - (glows to the morning)
-  F2: no flame from 21:51; no glow at all from 23:45
-  F3: no flame from 23:26; no glow at all from 02:53
-  F4: no flame from 00:25; no glow at all from 02:41
+  F2: no flame from - (flames to the morning); no glow at all from - (glows to the morning)
+  F3: no flame from - (flames to the morning); no glow at all from - (glows to the morning)
+  F4: no flame from - (flames to the morning); no glow at all from - (glows to the morning)
   F5: no flame from - (flames to the morning); no glow at all from - (glows to the morning)
-  F6: no flame from 20:00; no glow at all from 20:00
-  F7: no flame from 20:00; no glow at all from 20:00
+  F6: no flame from - (flames to the morning); no glow at all from - (glows to the morning)
+  F7: no flame from - (flames to the morning); no glow at all from - (glows to the morning)
   F8: no flame from - (flames to the morning); no glow at all from - (glows to the morning)
-  HULL_Mid: box 16.4 x 4.5 x 9.7 m; ground under a hull face (a roof overhead): 70.6 m2; of that a crouching body (1.1 m) fits on 13.9 m2, a standing body (1.8 m) on 13.6 m2; headroom there 2.9-4.0 m; reachable on foot from outside (crouching, 0.6 m wide): 13.9 m2
-  HULL_Nose: box 9.1 x 5.1 x 11.9 m; ground under a hull face (a roof overhead): 44.1 m2; of that a crouching body (1.1 m) fits on 15.4 m2, a standing body (1.8 m) on 14.3 m2; headroom there 1.1-4.0 m; reachable on foot from outside (crouching, 0.6 m wide): 15.2 m2
-  HULL_Tail: box 8.4 x 4.4 x 12.4 m; ground under a hull face (a roof overhead): 60.4 m2; of that a crouching body (1.1 m) fits on 23.5 m2, a standing body (1.8 m) on 20.8 m2; headroom there 1.1-6.4 m; reachable on foot from outside (crouching, 0.6 m wide): 23.5 m2
-  Calm, wind toward (0.17, -0.98): HULL_Mid roofed floor: shelter mean 0.84, best 0.97; half sheltered or better on 13.4 of 13.9 m2
-  Calm, wind toward (0.17, -0.98): HULL_Nose roofed floor: shelter mean 0.68, best 1.00; half sheltered or better on 11.9 of 15.2 m2
-  Calm, wind toward (0.17, -0.98): HULL_Tail roofed floor: shelter mean 0.36, best 1.00; half sheltered or better on 8.4 of 23.5 m2
-  01:00, Calm (open wind 1.0 m/s): outside, 25 m upwind of the hull: feels like 0.0 C  (air 0.0, wind on him 1.0 m/s, shelter 0.00, wind chill 0.0, fire heat +0.0)
-  01:00, Calm (open wind 1.0 m/s): inside HULL_Nose, its best spot: feels like 0.0 C  (air 0.0, wind on him 0.2 m/s, shelter 0.90, wind chill 0.0, fire heat +0.0)
-  Blizzard, wind toward (0.17, -0.98): HULL_Mid roofed floor: shelter mean 0.84, best 0.97; half sheltered or better on 13.4 of 13.9 m2
-  Blizzard, wind toward (0.17, -0.98): HULL_Nose roofed floor: shelter mean 0.68, best 1.00; half sheltered or better on 11.9 of 15.2 m2
-  Blizzard, wind toward (0.17, -0.98): HULL_Tail roofed floor: shelter mean 0.36, best 1.00; half sheltered or better on 8.4 of 23.5 m2
-  01:00, Blizzard (open wind 15.0 m/s): outside, 25 m upwind of the hull: feels like -25.1 C  (air -12.6, wind on him 13.5 m/s, shelter 0.12, wind chill 12.6, fire heat +0.0)
-  01:00, Blizzard (open wind 15.0 m/s): inside HULL_Nose, its best spot: feels like -19.2 C  (air -12.6, wind on him 3.5 m/s, shelter 0.90, wind chill 6.6, fire heat +0.0)
-  by the same rule at air -12.6 C, open wind 15.0 m/s: open ground (shelter 0.00): wind on him 15.0 m/s, feels like -25.6 C
-  by the same rule at air -12.6 C, open wind 15.0 m/s: a lean-to, bare lattice (shelter 0.10): wind on him 13.7 m/s, feels like -25.2 C
-  by the same rule at air -12.6 C, open wind 15.0 m/s: a lean-to, half its snow wall (shelter 0.50): wind on him 8.6 m/s, feels like -23.0 C
-  by the same rule at air -12.6 C, open wind 15.0 m/s: a lean-to, full snow wall (shelter 0.90): wind on him 3.5 m/s, feels like -19.2 C
-  by the same rule at air -12.6 C, open wind 15.0 m/s: a perfect wall (shelter 1.00): wind on him 2.3 m/s, feels like -17.5 C
-  the best hull spot: in HULL_Nose, 41.5 m from where he wakes, shelter 0.90, wind on him 3.5 m/s, feels like -19.2 C; where he wakes: shelter 0.85, wind 4.1 m/s, feels like -18.1 C (fire heat +1.7)
+  F9: no flame from - (flames to the morning); no glow at all from - (glows to the morning)
+  HULL_Mid: box 16.4 x 4.8 x 9.5 m; ground under a hull face (a roof overhead): 67.5 m2; of that a crouching body (1.1 m) fits on 38.4 m2, a standing body (1.8 m) on 35.8 m2; headroom there 2.0-3.8 m; reachable on foot from outside (crouching, 0.6 m wide): 30.6 m2
+  HULL_Nose: box 9.5 x 7.4 x 12.1 m; ground under a hull face (a roof overhead): 45.1 m2; of that a crouching body (1.1 m) fits on 20.3 m2, a standing body (1.8 m) on 16.8 m2; headroom there 1.6-4.2 m; reachable on foot from outside (crouching, 0.6 m wide): 15.8 m2
+  HULL_Tail: box 8.6 x 5.8 x 12.5 m; ground under a hull face (a roof overhead): 60.1 m2; of that a crouching body (1.1 m) fits on 38.6 m2, a standing body (1.8 m) on 28.9 m2; headroom there 1.1-6.5 m; reachable on foot from outside (crouching, 0.6 m wide): 38.6 m2
+  Calm, wind toward (0.17, -0.98): HULL_Mid roofed floor: shelter mean 0.85, best 1.00; half sheltered or better on 29.4 of 30.6 m2
+  Calm, wind toward (0.17, -0.98): HULL_Nose roofed floor: shelter mean 0.67, best 1.00; half sheltered or better on 11.6 of 15.8 m2
+  Calm, wind toward (0.17, -0.98): HULL_Tail roofed floor: shelter mean 0.63, best 1.00; half sheltered or better on 24.7 of 38.6 m2
+  Calm: HULL_Mid roofed floor, by the rays of his own body (knee and chest; the line above uses rays 1.8 times as high): shelter mean 0.83, best 0.99
+  Calm: HULL_Nose roofed floor, by the rays of his own body (knee and chest; the line above uses rays 1.8 times as high): shelter mean 0.73, best 0.99
+  Calm: HULL_Tail roofed floor, by the rays of his own body (knee and chest; the line above uses rays 1.8 times as high): shelter mean 0.64, best 1.00
+  Calm: the best spot by his own body's rays: in HULL_Tail, shelter 1.00, wind on him 0.2 m/s, feels like -4.8 C
+  01:00, Calm (open wind 1.0 m/s): outside, 25 m upwind of the hull: feels like -4.8 C  (air -4.8, wind on him 1.0 m/s, shelter 0.00, wind chill 0.0, fire heat +0.0)
+  01:00, Calm (open wind 1.0 m/s): inside HULL_Mid, its best spot: feels like -5.0 C  (air -5.0, wind on him 0.7 m/s, shelter 0.37, wind chill 0.0, fire heat +0.0)
+  Blizzard, wind toward (0.17, -0.98): HULL_Mid roofed floor: shelter mean 0.85, best 1.00; half sheltered or better on 29.4 of 30.6 m2
+  Blizzard, wind toward (0.17, -0.98): HULL_Nose roofed floor: shelter mean 0.67, best 1.00; half sheltered or better on 11.6 of 15.8 m2
+  Blizzard, wind toward (0.17, -0.98): HULL_Tail roofed floor: shelter mean 0.63, best 1.00; half sheltered or better on 24.7 of 38.6 m2
+  Blizzard: HULL_Mid roofed floor, by the rays of his own body (knee and chest; the line above uses rays 1.8 times as high): shelter mean 0.83, best 0.99
+  Blizzard: HULL_Nose roofed floor, by the rays of his own body (knee and chest; the line above uses rays 1.8 times as high): shelter mean 0.73, best 0.99
+  Blizzard: HULL_Tail roofed floor, by the rays of his own body (knee and chest; the line above uses rays 1.8 times as high): shelter mean 0.64, best 1.00
+  Blizzard: the best spot by his own body's rays: in HULL_Tail, shelter 1.00, wind on him 2.3 m/s, feels like -17.6 C
+  01:00, Blizzard (open wind 15.0 m/s): outside, 25 m upwind of the hull: feels like -25.2 C  (air -12.6, wind on him 13.8 m/s, shelter 0.10, wind chill 12.7, fire heat +0.0)
+  01:00, Blizzard (open wind 15.0 m/s): inside HULL_Mid, its best spot: feels like -24.0 C  (air -12.7, wind on him 10.4 m/s, shelter 0.37, wind chill 11.3, fire heat +0.0)
+  by the same rule at air -12.7 C, open wind 15.0 m/s: open ground (shelter 0.00): wind on him 15.1 m/s, feels like -25.8 C
+  by the same rule at air -12.7 C, open wind 15.0 m/s: a lean-to, bare lattice (shelter 0.10): wind on him 13.8 m/s, feels like -25.4 C
+  by the same rule at air -12.7 C, open wind 15.0 m/s: a lean-to, half its snow wall (shelter 0.50): wind on him 8.7 m/s, feels like -23.2 C
+  by the same rule at air -12.7 C, open wind 15.0 m/s: a lean-to, full snow wall (shelter 0.90): wind on him 3.5 m/s, feels like -19.4 C
+  by the same rule at air -12.7 C, open wind 15.0 m/s: a perfect wall (shelter 1.00): wind on him 2.3 m/s, feels like -17.7 C
+  the best hull spot: in HULL_Mid, 8.1 m from where he wakes, shelter 0.37, wind on him 10.4 m/s, feels like -24.0 C; where he wakes: shelter 0.11, wind 13.6 m/s, feels like -15.9 C (fire heat +9.3)
