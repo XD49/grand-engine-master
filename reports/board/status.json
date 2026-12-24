@@ -33,14 +33,14 @@
     },
     {
       "dept": "level",
-      "doing": "LD-MAP8-1 done (938a7ddc5): round 8 km land rule on six seeds and a natural ramp still, ready for a coder. Next: refit crash, sleeper, scouts and rocks to the new land. The Checker passed it. LD-CLIFF-2: what the cliff line must change to fit Art's kit, the Checker's notes worked in. LD-CLIFF-1 waits on the director",
+      "doing": "Refit to the 8 km land done: LD-CLIFF-3 (77cb4f67e, cliff line on six seeds, closed and open), LD-FIRST-8 (379e4bc5f, the first two hours) and LD-FAR-1 (791ffe569, what he sees of the cliff). All three are with the Checker. Waiting for the next job",
       "waiting": "Director comments on update 5",
       "blocked": ""
     },
     {
       "dept": "ui",
       "doing": "Climbing, the bench and the pack are done, with the Checker's notes fixed on all three. Waiting for the next job",
-      "waiting": "Director: dark shade or steel gutter behind the line (reports/ui/ui-top-4); the worn radar and its three steps, and three questions on it (reports/ui/ui-map-2); engine block left of the gun; price by the ghost",
+      "waiting": "Director: closed cliff line or one open mountain foot (LD-CLIFF-1); what waits above the cliff (LD-FIRST-8); how he finds the first way up (LD-FAR-1)",
       "blocked": ""
     }
   ]

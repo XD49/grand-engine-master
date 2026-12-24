@@ -136,3 +136,12 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-CLIFF-2: Checker PASS WITH NOTES (451856a9f), worked in. New first fault (cliff_kit4.py): with 45 degree turns only, 24% of the pieces are corners and the ground changes over 0.5 m under 70-77% of them, so lay the pieces first and shape the fine ground to them. Asked Art for a 15 degree wall. Hand ways on the calmer line: 6 / 6 / 8. LD-MAP8-1 is PASS.
 - LD-CLIFF-2 is PASS (eaf3dfb69). The Checker's run with 15 degree turns: 0.8 m off the line, ground steps over 0.5 m on 39-48% instead of 71-77%. Waiting: director on LD-CLIFF-1, Lead's go for the refit to 8 km.
 - LD-CLIFF-2 follows ART-CLIFF-1c and 3: plain walls may be buried 2 m, Ledge_4b (4.2 m up) and hand ways never; dip follows the notch (way A 2.2 m wide at the bottom, 5 m at the top; way B 2.5 and 4.5), full height again at the piece's edges; real cone sizes; shelves 1.0-1.9 m, not counted on to stop a fall.
+
+## 2026-12-24 LD-CLIFF-3, LD-FIRST-8, LD-FAR-1: the refit to the round 8 km land
+- Pages: reports/level/ld-cliff-3 (77cb4f67e), ld-first-8 (379e4bc5f), ld-far-1 (791ffe569). Sent to the Lead and the Checker together, no verdict yet.
+- Scripts in tools/level/ld_gen8: cliff8.py (the line; writes cliff8_<seed>.pkl to LDGEN2_DATA), then cliff8_draw.py, first8.py, far1.py. The land data (m_1..6.bin and .edge) is in the session's scratch folder gen8/out and can be made again, see LD-MAP8-1.
+- Line rule: lowest eighth only on land over 800 m inside the storm edge; straight out through the sinking strip; no gates or ways in the last 400 m; a hand way needs five straight pieces (10-15% of the line fits).
+- Sled ramps of LD-MAP8-1 are not in the cliff numbers.
+- The cliff hides land from the Watcher: always work out its sight with the 24 m on top (raised() in first8.py).
+- Day fog is a low layer: it thins with height over the crash's ground. Use fog(distance, height) in first8.py, not the plain "90% at 135 m". Read from the Coder's branch, not on main, not measured.
+- Open for the director: closed line or open foot (my pick closed); what waits above the cliff (my pick one small wreck with a roof, 3-5 min past the first gate); how he finds the first way up (my pick a 10 m broken mast beside the nearest hand way; does not work on seed 3).
