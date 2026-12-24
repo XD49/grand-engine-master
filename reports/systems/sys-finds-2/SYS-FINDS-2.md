@@ -1,6 +1,6 @@
 # SYS-FINDS-2: the wood in the small wreck
 
-Systems, 24 Dec 2026, version 2 (section 3b, the 15 new worlds). A proposal. **Counted from the game's own cold rules, in the flight suit, with the stronger wind (1.7 m/s, SYS-WRECK-5). Shelter numbers from Art's 1.3 m door (ART-WRECK-S2). Not played. Nothing is built.**
+Systems, 24 Dec 2026, version 3, after the Checker's notes. A proposal. **Counted from the game's own cold rules, in the flight suit, with the stronger wind (1.7 m/s, SYS-WRECK-5). Shelter numbers from Art's 1.3 m door (ART-WRECK-S2). Not played. Nothing is built.**
 
 **My answer: the Lead's 10 is the right number, but only if the wreck splits it. Two pieces lie loose by old ashes. Eight are tied in a bundle under the bed. More wood alone does not help.**
 
@@ -43,6 +43,8 @@ Dead at, or lives. Usual wind side / worst wind side, on the bed. Seed 3 is the 
 **Two loose pieces by old ashes. Eight tied under the bed.**
 
 - The loose ones say "now". He burns them on arrival, sees fire, and gets his small comfort.
+- **The second match and the second kindling are tied into the bundle.** So the first fire cannot use them up. Loose by the ashes lie one match and one handful of kindling. If he brings more matches, he can still do it wrong.
+- **This list replaces the wood places in SYS-FINDS-1** (4 inside, 4 outside). All 10 pieces now lie inside. The trips outside for wood are gone, and with them that bit of work.
 - The tied ones say "later". Untying takes a moment, so it is a second choice.
 - **Two on arrival and eight at 20:00: he lives all 12 nights I counted, with 100 health.** Three seeds, both wind sides, on the bed or beside the fire.
 - He may light the eight as late as 21:00 on every seed and lose nothing.
@@ -85,7 +87,7 @@ The same count on every world of LD-ABOVE-2. He arrives between 11:33 and 15:19,
 
 ## Questions for the director
 
-1. Ten pieces, two loose and eight tied? **My pick: yes.** The other choice is 15 loose pieces. That worked on seeds 1 to 3 and is not counted on the new worlds, but then the night asks nothing of him.
+1. Ten pieces, two loose and eight tied? **My pick: yes.** The other choice is 15 loose pieces. On seed 3 that is exactly what the worst wind needs, with nothing over, and it is not counted on the new worlds, but then the night asks nothing of him.
 2. A pistol in the small wreck now, or later? **My pick: later.**
 
 Sums: `wood2.py`, `more.py`, `all15.py`, `badday.py` (a bad morning in the wreck and the way home), each with its `_out.txt`.

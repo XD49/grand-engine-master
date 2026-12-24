@@ -40,7 +40,7 @@ for r,k in((0,3),(1,3),(2,2)):
 L([(290,b-64),(290,b-14)],4,INK); L([(384,b-64),(384,b-14)],4,INK)
 log(650,b-32); log(668,b-48)
 for k in range(9): a=k*math.pi*2/9; E(790+44*math.cos(a)-10,b-24+8*math.sin(a)-8,790+44*math.cos(a)+10,b-24+8*math.sin(a)+8,ROCK)
-T(210,y+128,"8 tied, under the bed",28,INK,True); T(210,y+168,"For the night",26,WARM); T(640,y+186,"2 loose, by old ashes",28,INK,True); T(640,y+226,"For now",26,WARM)
+T(210,y+128,"8 tied, under the bed",28,INK,True); T(210,y+168,"For the night. A match and kindling inside",26,WARM); T(640,y+206,"2 loose, by old ashes",28,INK,True); T(640,y+244,"For now. One match",26,WARM)
 P(56,b+26,"Untying the bundle takes a moment. It is a second choice, not a lock.",26,980,INK)
 y+=462; H1("Ten pieces, two fires")
 y=P(40,y,"Two on arrival, eight at 20:00. Seeds 1 to 3, both wind sides, on the bed or beside the fire.",27,1000,DIM)+10

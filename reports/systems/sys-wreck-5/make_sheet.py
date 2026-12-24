@@ -4,7 +4,7 @@ W=WAYS; ROCK=(92,100,110); SNOW=(214,222,230); GREEN=(120,176,140); AMB=(214,168
 def H1(t):
     global y; T(40,y,t,38,WARM,True); y+=56
 T(40,26,"Time to turn back",52,INK,True); y=P(40,96,"The wind above the cliff grows as he walks. A proposal. Counted, not played.",29,1000,DIM)+14
-y0=y; y+=62; bad=("If it grows before the top, he loses time and one to three suit walks fail.","On a windy day seed 2 still gives him only 40 seconds.","The howl, the snow at the edge and the bent walk are new work.","On 2 of 15 new worlds the wreck is so near that he gets there without the suit. It must stand 4.5 minutes past the top.")
+y0=y; y+=62; bad=("If it grows before the top, he loses time and one to three suit walks fail.","On a windy day seed 2 still gives him only 40 seconds.","The howl, the snow at the edge and the bent walk are new work.","On 2 of 15 new worlds the wreck is so near that he gets there without the suit. 5 minutes past the top is safe.")
 hh=62+len(bad)*42+52; R(30,y0,1050,y0+hh,TILE); T(56,y0+12,"The weak points",32,RED,True)
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+6
 y=y0+hh+36; H1("The rule")
@@ -27,9 +27,9 @@ for s in '123':
     T(X(dead)-110,ye-36,f"Dead {dead}",25,RED,True)
     sh=g['shiver']; L([(X(sh),ye-8),(X(sh),ye+74)],5,INK); T(X(sh)-20,ye+76,f"First shiver {sh}",25,INK,True)
     if g['w70']>0: bx=g['w70']; L([(X(bx),ye-8),(X(bx),ye+58)],4,WARM); T(X(bx)-64,ye-38,f"Bends {bx}",25,WARM,True)
-    else: T(X(0)-64,ye-38,"Bends 0",25,WARM,True); L([(X(0),ye-8),(X(0),ye+58)],4,WARM)
+    else: bx=g['w70']; T(X(bx)-110,ye-38,f"Bends {-bx} before",25,WARM,True); L([(X(bx),ye-8),(X(bx),ye+58)],4,WARM)
     y+=164
-y=P(40,y+4,"If he turns back at the first shiver he lives, on all 15 new worlds too, at every day wind up to 2 m/s. He comes down hurt, with 70 health or more.",29,1000,COLD,True)+30
+y=P(40,y+4,"If he turns back at the first shiver he lives, on all 15 new worlds too. He walks home with no warmth left and reaches the crash with 66 health or more.",29,1000,COLD,True)+30
 H1("Seconds he has past the top")
 y=P(40,y,"The last moment he can turn and live. The old ways of seeds 1 to 3.",27,1000,DIM)+10
 T(46,y,"The wind grows over",25,DIM); T(330,y,"Seed 1",25,DIM); T(480,y,"Seed 2",25,DIM); T(630,y,"Seed 3",25,DIM); T(780,y,"Suit walks lived",25,DIM); y+=40

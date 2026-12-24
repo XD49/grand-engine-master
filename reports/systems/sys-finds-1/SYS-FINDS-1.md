@@ -26,12 +26,12 @@ Picture: `SYS-FINDS-1_sheet.png`. Sums: `night.py`, `wood.py`.
 | Find | Holds | Why there |
 |---|---|---|
 | **The pilot,** at the top of the hand way | **The flight suit, +9,** worn at once. Nothing else | One body, one thing. He should look at the suit |
-| **The wreck T, inside** | **4 pieces of wood, 2 matches, a handful of kindling** | The fire he needs, laid ready but never lit |
+| **The wreck T, inside** | **4 pieces of wood, 2 matches, a handful of kindling** (replaced by SYS-FINDS-2: all 10 pieces inside) | The fire he needs, laid ready but never lit |
 | | **1 injector** | A first-aid tin at the bunk. He carries 2 at most |
 | | **1 officer's ration** | Hot: +4 for 4 minutes |
 | | **1 worn pistol,** one magazine in it | Beside a dead crewman on the floor, seen from the door |
 | | **2 powder, 40 metal** | Two magazines at the bench. He can carry about 17 metal, so there is a reason to come back |
-| **The wreck T, outside** | **4 pieces of wood** at the broken end, 5 m from the door | He can fetch them before dark, or in the storm |
+| **The wreck T, outside** | (replaced by SYS-FINDS-2) **4 pieces of wood** at the broken end, 5 m from the door | He can fetch them before dark, or in the storm |
 | **Crate under a chute** | **1 rifle magazine, 1 tin** | A supply drop for this mission |
 | **Dead soldier's camp** | **1 rifle magazine** in the open case, **2 matches** in the bag, **1 cloth** from the body | He had matches left, but no wood. Therefore he froze. The player reads: bring wood |
 | **Torn wing** | **1 powder** in the kit bag | Off the same plane |
