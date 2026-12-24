@@ -26,7 +26,7 @@ namespace GE.Survival.Loop
         float heelShare = 0.45f, tipShare = 0.55f, widthShare = 0.42f, runLonger = 1.3f, traceDepthShare = 0.2f, traceMaxM = 0.1f, traceWidthShare = 0.3f, rimM = 0.08f, minLooseM = 0.02f;
         bool dragTrace = true, read;
         // a foot has landed: the toe is the low one and slow against the ground (the old body's two numbers: AnimSettings.feet)
-        float plantSpeedShare = 0.45f, plantSpeedMin = 0.35f; const float LowBandM = 0.06f; // the two speeds copied: the old body keeps them in its own settings file (AnimSettings.feet)
+        const float LowBandM = 0.06f; // the two speeds are the new body's own (MixSettings.plantSpeedShare, plantSpeedMin: the same numbers the old body has)
 
         struct Foot { public Transform Ankle, Toe; public Vector3 Prev; public bool Have, Down; public float Speed; }
         Foot l, r; MixBody bones; Vector3 lastPrint; bool hasLast; MoveBody body;
@@ -68,7 +68,7 @@ namespace GE.Survival.Loop
         {
             var toe = k.Toe.position; var v = k.Have ? toe - k.Prev : Vector3.zero; v.y = 0f; k.Speed = v.magnitude / dt; bool had = k.Have; k.Prev = toe; k.Have = true;
             if (v.sqrMagnitude > 9f) { k.Down = false; return; } // he was put somewhere else
-            float go = w.Speed, slow = Mathf.Max(plantSpeedMin, plantSpeedShare * go);
+            var ms = bones.Settings; float go = w.Speed, slow = Mathf.Max(ms.plantSpeedMin, ms.plantSpeedShare * go);
             bool moving = onFeet && go > 0.05f && had, lowNow = toe.y - low < LowBandM;
             if (!k.Down && moving && lowNow && k.Speed < slow) { k.Down = true; Lands++; Press(k.Ankle.position, toe); }
             else if (k.Down && (!moving || !lowNow || k.Speed > slow * 2.5f)) k.Down = false;

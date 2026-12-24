@@ -92,7 +92,7 @@ namespace GE.Survival.Loop.EditorTools
                 if (pass == 1 || pass == 4)
                 {
                     yield return Seconds(0.5f);
-                    Shot("trail_world_after_pass_" + pass, camAt, lookAt, $"FOOT-PRINTS-1, the crash world: the same 30 m line after pass {pass} (same camera both times; he stands at the line's end, out of the picture)"); yield return null;
+                    Shot("trail_world_after_pass_" + pass, camAt, lookAt, $"FOOT-PRINTS-1, the crash world: the same 30 m line after pass {pass} (same camera both times; after pass 1 he is the figure at the far end, after pass 4 he is behind the camera)"); yield return null;
                     cam.enabled = true;
                 }
             }
