@@ -5,10 +5,10 @@ Branch `survival/sleeper-1`. Seed 1, sleeper 1 (361 m north of the crash). Windo
 ## Cons first
 
 1. **No run brought the core home. 10 of 10 died.**
-2. **At 20:00, the hour he wakes, the walk kills him.** He froze 189 m out, about 80 s after leaving the fire. So the gate sets the clock to 12:00. That is FORCED and written in every facts file.
-3. **By day he still arrives almost frozen.** With the dead man's coat on, warmth goes 97 to 11 on the 230 s walk. At 08:00 and at 12:00 alike. Without the coat he froze 97 m short.
-4. **The straight line to the sleeper crosses open water.** 24 m of it, up to 1.9 m deep, 173 to 197 m from the crash. He came out fully wet and froze. The Level Designer's sheet says ice there, no open water. The bot now walks the bank and crosses on ice 15 m to the west.
-5. **The raid as set is not won by this bot.** 128 rounds (the rifle, one spare, one more from the nearest case). It kills 12 to 21. At thaw's end 27 to 40 machines are alive. The blast killed 0 to 8 of them.
+2. **At 20:00, the hour he wakes, the walk kills him.** He froze 189 m out, about 80 s after leaving the fire. That run had no coat; the night walk with the coat was not run. So the gate sets the clock to 12:00. That is FORCED and written in every facts file.
+3. **By day he still arrives almost frozen.** With the dead man's coat on, warmth goes 97 to about 11 on the 230 s walk at 12:00 (10 to 12 over the runs). At 08:00 it was worse: 2, 5, 12 and 13. Without the coat he froze 97 m short. When the fire was lit his health was 23 to 37 and his warmth 0 to 6, in all six raids. So he enters every raid at about a third of his health.
+4. **The straight line to the sleeper crosses open water.** 24 m of it, up to 1.9 m deep, 173 to 197 m from the crash. He came out fully wet and froze. The Level Designer's sheet is right: its way (field "way") bends west at the river, 19 m of ice and no open water. The water is on the straight line, 16 m off that way. My first wording blamed the sheet wrongly. The bot now crosses dry, 1 to 3 m from the sheet's way. The comment in Go30 that says the straight line was checked is wrong; it was not.
+5. **The raid as set is not won by this bot.** 128 rounds at most (the rifle, one spare, one more from the nearest case). It kills 5 to 21 (run 2: 5 kills with 71 rounds). Only run 9 of the ten reached the thaw's end: 33 alive after the blast. The others died earlier with 23 to 36 alive. "27 to 40 alive at thaw's end" in my first wording was not measured. He fed the fire 0 times in every raid.
 6. **The patrol kills him while he carries wood.** The rifle is on his back then. Two runs.
 7. The bot is a bot. It fells the tree before it lights the fire, it does not build walls, it needs 6 to 10 rounds a kill. Balance is the director's; this only shows where the loop breaks.
 8. Only seed 1, only sleeper 1. Sleepers 2 and 3 have never been raided.
@@ -47,7 +47,7 @@ One line each: `reports/sleeper1/walk_runs.txt`. Full facts: `reports/sleeper1/w
 
 - Run 6 and 7: "5: he carries it to the sleeper's fire" (the patrol killed him on the way).
 - cw24 seed 1: "the second lock lands 1.93 m from his feet" (from the last push; not traced).
-- No other red line. The deaths are results, not red lines.
+- In the ten runs, no other red line. The deaths are results, not red lines. The earlier single runs have red lines too: `first_whole_loop` has three and `0800_run2` has one. Two of those checks were reworded afterwards (wood "fed" became wood "burns where set down"; "the blast ends the clock" became "the blast blinds the Watcher, the clock is held").
 
 ## Earlier single runs (kept)
 
@@ -56,6 +56,7 @@ One line each: `reports/sleeper1/walk_runs.txt`. Full facts: `reports/sleeper1/w
 | `..._night_start.txt` | 20:00, no coat: froze 189 m out |
 | `..._day_no_coat.txt` | 08:00, no coat: froze 97 m short |
 | `..._coat_off_the_line.txt` | coat; the bot wandered 44 m east up a hill: froze (bot fault, fixed) |
+| `..._coat_on_the_line.txt` | coat, kept to the line, before the water rule: reached the sleeper dry by luck of the line |
 | `..._through_the_river.txt` | coat, straight line: 1.9 m of open water, wet, froze |
 | `..._first_whole_loop.txt` | 08:00: core taken, torn down at the sleeper, 40 alive |
 | `..._no_magazine.txt` | 08:00, 88 rounds: torn down at thaw 0.79 |
@@ -63,6 +64,10 @@ One line each: `reports/sleeper1/walk_runs.txt`. Full facts: `reports/sleeper1/w
 | `..._0800_run2.txt` | froze carrying wood |
 
 ## Small things seen
+
+- Run 5 stuck on a bank about 26 m west of the sheet's way. It does not show that the sheet's way is blocked.
+- The gate runs at a fixed 30 pictures a second (Time.captureFramerate).
+- Stills 1 and 2 do not say that the clock was forced. On stills 3 and 4 the HUD text covers the words. Not fixed yet.
 
 - He sticks about 3 s in the felled tree's sticks when he walks in to pick a piece up. A jump frees him.
 - The start has 3 matches in the pack already; the crewman's matches were not needed.
@@ -144,3 +149,16 @@ Side effect to watch: the patrol's machines now have a map at the sleeper before
 | cw22, cw29 after the light fix | not re-run |
 
 Files: `reports/sleeper1/rerun/`.
+
+## Notes from the Checker on step 3b (448dfdd73), said here, not yet changed in code
+
+- The two runs after the gaze fix had no long frame (22 and 48 ms). So they do not show the fix. It is right by reading only.
+- The fix has a side effect. When he steps back into the light after it lost him, the light now jumps onto him, up to 6 m in one frame. Before, it followed at 2.3 m/s. To be limited to a real narrowing.
+- After midnight the patrol's walk-off goal is set once. A map change after that sets the goal to a fire again and nothing sends them off. A fault of my map change.
+- `cw24_one.txt` and `cw29_one.txt` do not say which body was used. The logs do (the one player on).
+- A refused seed is told only in the log, not on the screen.
+- No code was changed for these: the director plays tonight and the editor is open.
+
+## For the director's play (6c02b4dd0)
+
+The start line begins at 12:00 (live switch `CrashWatchRig.DayStartHour`, 0 = the 20:00 wake). Seen once on the start line's gate. The ammo box at the sleeper is not in.
