@@ -1,4 +1,30 @@
-# Check: SYS-RAID-DAY-1, can he live through the first sleeper raid?
+# Check: SYS-RAID-DAY-1, version 2, day, dusk and night
+
+**PASS WITH NOTES.** The new dusk and night sums repeat line for line. The two main notes on version 1 are still open.
+
+Checked at `5d31a2256`: the page, the sheet, `dusk_night.py` run again in a copy, the code at `1e017d397`. I ran no Unity.
+
+**Still open from version 1:**
+1. **"If he then stays and shoots": 46% is wrong unless he has taken the core.** New waves of 16 come from 130 s on. With them it is 0%. The new page and sheet keep the old number or its advice; the advice itself gets stronger.
+2. **"18 of 24 got away" still mixes four bots,** and pick 3 still says "that is where the bot dies". The newest bot got away 9 times in 10. ESCAPE-1 (`94b29e665`) now says it is mostly the bot.
+
+**New:**
+
+3. **A camp "150 to 200 m" away is too far for some of the page's own rows.** Lit at 19:00 the safe distance is 175 m in the coat. In deep snow it is 150 in the coat and 175 in made clothes. Nearer than 150 is ruled out too. So in the coat in deep snow there is no room at all.
+4. **The camp fire has less time left than the page says.** "Back in about 3.5 minutes" starts when he lights the sleeper's fire. He also walks there from the camp first, 1.1 to 1.5 minutes. Together that is about 4.5 to 5.3 of the 7 minutes, before he lays the second fire.
+5. **The suit's +9 is a proposal, and this page does not say so.** SYS-COLD-GATE-1 does.
+
+**Holds up:** every number of the three new tables, the latest hours for 400 m, 17 warmth in the coat behind walls that stop 42%, and the table for the dark. After an escape the swarm does go back to the sleeper's fire (`SwarmSleeper.cs`, `Escape`).
+
+**Against the decision of today** (day and dusk yes, night very hard): it now fits, if a camp counts. The page asks that question openly.
+
+**Not proved:** how far he sees at night, and the bites carried into the cold. The page says both.
+
+---
+
+## Older check
+
+### Check: SYS-RAID-DAY-1, can he live through the first sleeper raid?
 
 **PASS WITH NOTES.** The sums repeat line for line and the constants I looked up match the code. One column of the fight table is wrong, and the bot count mixes old bots with the good one.
 

@@ -1,4 +1,38 @@
-# Check: ENV-1, holes freeze over again and are saved
+# Check: ENV-1 after the save fix, and ESCAPE-1
+
+Checked at `d10584967` and `94b29e665` on `survival/env-1`: both pages, the changed code, the gate files, the three pictures, and the traces of all 24 bot runs, counted again. I ran no Unity.
+
+## ENV-1
+
+**PASS.** All five open notes are closed.
+
+- **The save at night is fixed, and it was a real fault.** The red run shows 4.55, 4.65 and 4.76 cm at dawn, open. The green run shows 5.02 cm, shut, all three times.
+- The hole made after dusk is on the page and in the gate: 4.8 and 2.5 cm at dawn, open one more day.
+- `ice_night_0_hole.png` now shows the hole. The other two pictures show what they say.
+- "He only stands on it for 3 s" is said. The 8 m line is up to date.
+- Two Plays: 37 of 37 points come back and the hole is open.
+- The fire's limit is still 11. The test now reads in the middle of a step. The red run is kept.
+
+One thing for whoever merges: **the snow redraw, way A (`0b4eb5815`), sits on this branch under ENV-1.** Taking `survival/env-1` takes way A too. It was not to go into main before the two laptop runs are seen.
+
+## ESCAPE-1
+
+**PASS WITH NOTES.** "Mostly the bot" holds. Some details are firmer on the page than in the traces.
+
+1. **"A hit and three bites kill him from full health" is wrong.** 45 and 3 times 14 is 87. From 100 he has 13 left. It kills him from 82, which is where that run started.
+2. **The bank was logged in one of the four runs.** In the other three it is read from the place where he stopped, 13 to 15 m out. The table gives it as seen.
+3. **In one of the four he was already bitten five times before the bank** (sees machines, run 4). The bites came at 10.7 to 13.5 m, and he reached 14.8 m after them. So the machines slowed him there first.
+4. **"He stood there for 8 s" is 12 s in the trace,** from 6 to 18 s. Small.
+
+Holds up: 24 runs, 6 deaths, the killers, 7 of 15, 4 of 10, 1 of 10, five of six deaths within 18 s and 22 m, machines 8 to 18 m away at the start, health 82 to 99.
+
+Not proved, and the page says so: the walk with the Watcher's raid, the three red runs on `survival/one-1`, and how hard it is for a man.
+
+---
+
+## Older check
+
+### Check: ENV-1, holes freeze over again and are saved
 
 **PASS WITH NOTES.** The growth follows the approved rule and the gate is green. A hole made during the night, or loaded during the night, stays open a whole day longer, and the page does not say so.
 

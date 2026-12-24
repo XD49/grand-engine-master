@@ -1,4 +1,30 @@
-# Check: LD-ABOVE-2, from the mast to the small wreck
+# Check: LD-ABOVE-2, version 2, 31 worlds
+
+**SEND BACK, for the decision of today and not for the sums.** The table matches the data. But the page is built on things the director's answer ended.
+
+Checked at `1a186f7a2`: the page, `places.json` and `ways.json` for all 31 worlds, against the decision on card ld-cliff-1 (memory `cliffs-free-loot-on-cliffs`). I did not run the search again and ran no Unity.
+
+1. **It stands on lists and ways that are void now.**
+   - The worlds, the crash spots and the places of the mast come from LD-MARK-4.
+   - Rule 6 moves the crash until the land fits the wreck.
+   - Rule 7 puts finds along one planned way.
+   - The pilot must sit in line with one climb.
+   - The director: "This is too hand made", and "stop trying to force too much". The first trip may stay as "up into colder ground". That is the Lead's wording, not the director's.
+2. **"The suit is the ticket" needs two things nobody has approved:** the stronger wind past the top, and clothes that keep out 2 and 4 m/s of wind. The page says it about the wind. It does not say it about the clothes.
+3. **It does not agree with SYS-COLD-GATE-1 (`93ebc1169`), which is newer.** That page wants nothing he must have between 55 and 90 m. Six wrecks stand there: seeds 4, 5, 10, 18, 30 and 31, at 57 to 86 m above the crash. It also counts without the stronger wind and without the clothes' wind rule.
+4. **The three weak seeds are said plainly:** 5, 10 and 18 live 10, 11 and 9 of the 12 walks in the suit.
+
+**My six notes on version 1 are answered.** The new search, the count for each world, the 11 of 15, no Watcher as a goal, a map for each world, and the 200 m called a guess are all there.
+
+**Holds up:** 31 rows, the latest arrival at 13.9 minutes, the longest gap of 2.7, dead without the suit on all 31, five wrecks on 12 to 15 degrees, finds over 20 degrees on 16 worlds, the Watcher on 27, the five other crash places.
+
+**Not checked by me:** the pilot's sight, the way along the edge, and the search itself. If the Lead keeps part of the page, I will check that part.
+
+---
+
+## Older check
+
+### Check: LD-ABOVE-2, from the mast to the small wreck
 
 **PASS WITH NOTES.** The tables match the data. Four worlds break a rule that Systems made since.
 
