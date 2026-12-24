@@ -1,4 +1,38 @@
-# Check: ENV-1 ice playground and the raid faults, second delivery
+# Check: ENV-1, holes freeze over again and are saved
+
+**PASS WITH NOTES.** The growth follows the approved rule and the gate is green. A hole made during the night, or loaded during the night, stays open a whole day longer, and the page does not say so.
+
+Checked at `14389bdc9` on `survival/env-1`: the page, the freezing code, the gate code, the green run, both red runs, the three re-runs and the three pictures. I ran no Unity. Notes 1 and 2 come from reading the code and doing its sum by hand.
+
+1. **Only a hole made before dusk is shut at dawn.** The ice needs one whole night to reach 5 cm, and by day nothing grows.
+   - Made 30 s into the 10 minute night: 4.8 cm at dawn. Made at midnight: 2.5 cm.
+   - Both then stay open all the next day and shut during the second night.
+   - Fights at night will make many such holes. The gate only makes holes by day.
+2. **Loading at night loses up to a tenth of a night.** The code adds ice in ten steps a night. The part since the last step is not in the save, and loading sets it to 0.
+   - A hole made before dusk can then have 4.5 to 4.97 cm at dawn, just under the 5 cm that carries. It stays open one day more.
+   - The gate saves and loads by day only, so it cannot see this.
+3. **`ice_night_0_hole.png` shows no hole.** It is captioned "the hole by day" and the page points to it. The gate takes the picture in the same frame as it makes the hole, which is probably why. The other two pictures do show what they say.
+4. **"He crosses with no pack" was not walked.** The gate puts him on the 5 cm ice and he stands there for 3 s. It holds.
+5. **Gap 3 of the page is out of date.** It still says the approved page has 2 m for adding up weights. The director approved 8 m on 24 Dec (SYS-ENV-1 line 5).
+6. **"At night only" is not in the rule.** Rule 6 says "in one night". The table in section 2 says "Cold: grows back" (line 38), and the day is -12 degrees. The page marks it openly as the coder's reading. Systems should say yes or no, with note 1 in mind.
+
+Holds up:
+- 5 cm after one night, 10 after two and 15 after three on river ice. After three nights no point differs from before the hole.
+- With a full pack he goes through one night's ice (180 kg on ice that holds 88).
+- He is not shut in: 8 holes, two nights each, 0 stuck.
+- A burning fire keeps its ice thin. When it is out, the ice grows back.
+- 71 points saved and loaded with no difference. The save format did not change.
+- Both red runs are kept, and "he was still climbing" is in the second one.
+- The re-runs are green: 48 holes with 0 stuck, 0 of 5,760 frames over 50 ms, two Plays, fire through 15 cm in 13.8 min.
+- The scenes in `14389bdc9` are the same as before the gate runs. Do not use `01cbf303e`.
+
+Swarm faults and raid clock: my notes are closed. The UNPROVEN last line has not been seen in a run, and the page says so.
+
+Not proved, and the page says so: a real close and restart of the game, a log or a dead machine in the hole, and the one world, which has no breaking ice yet.
+
+---
+
+## Older check: ENV-1 ice playground and the raid faults, second delivery
 
 **PASS WITH NOTES.** Accept. What I sent back is answered.
 
