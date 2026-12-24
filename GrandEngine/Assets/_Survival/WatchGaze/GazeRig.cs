@@ -63,6 +63,7 @@ namespace GE.Survival.WatchGaze
 
         Vector3 dir; float stateT, openT, blindUntil = -99f, restUntil = -99f, sightT = -9f, lockT; Vector3 target, lockFrom, searchTo, drift; int searchN; bool released = true, fromBlind; float pale = 1f; float turnT = -1f; public string LostBy { get; private set; } = "";
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+        float callT = -999f; // when the last call was taken: "found" comes S.foundAfterS after it at the soonest
         void Go(GazeState s) { if (s != GazeState.Lost) fromBlind = false; Debug.Log($"WATCHGAZE {State} -> {s} at {Time.time:0.00} s, frame {Time.frameCount} (wanted {Wanted:0}; it lands {Vector3.Distance(LandAt, target):0} m from the called place)"); State = s; stateT = Time.time; }
         float SearchW => Host.DrawsWide && Host.WideWidthM > 0f ? Host.WideWidthM : S.searchWidthM;
         Vector3 OnGround(Vector3 p) { p.y = Host.Surface(p.x, p.z); return p; }
@@ -73,7 +74,7 @@ namespace GE.Survival.WatchGaze
         {
             if (!Ready || Found || State == GazeState.Turning || State == GazeState.Holding || State == GazeState.Blind) return false;
             if (State == GazeState.Wandering) LandAt = Host.WanderAt;
-            target = OnGround(at); Go(GazeState.Turning); return true;
+            target = OnGround(at); callT = Time.time; Go(GazeState.Turning); return true;
         }
         // the fire went out before the gaze had settled: it turns back
         public bool CallOff() { if (State != GazeState.Turning && State != GazeState.Holding) return false; Go(GazeState.Returning); return true; }
@@ -134,7 +135,7 @@ namespace GE.Survival.WatchGaze
             {
                 case GazeState.Wandering: LandAt = Host.WanderAt; break;
                 case GazeState.Turning: if (Turn(eye, target, dt)) Go(GazeState.Holding); break;
-                case GazeState.Holding: if (StateS >= S.settleS) Settle(feet, poorly); break;
+                case GazeState.Holding: if (StateS >= S.settleS && Time.time - callT >= S.foundAfterS) Settle(feet, poorly); break;
                 case GazeState.Locked:
                 {
                     // it narrows from where the wide light stood onto him; then it follows at its own speed
@@ -181,12 +182,15 @@ namespace GE.Survival.WatchGaze
         }
 
         // the gaze swings toward a place at its turn speed; true: it is there
+        Vector3 dir0; float ang0, turned;
         bool Turn(Vector3 eye, Vector3 to, float dt)
         {
-            if (turnT != stateT) { turnT = stateT; dir = (LandAt - eye).normalized; Debug.Log($"WATCHGAZE the turn starts: {Vector3.Angle(dir, (to - eye).normalized):0.0} degrees to go at {S.turnDegS:0} a second; it lands at {LandAt}, the slow search at {Host.WanderAt}, called to {to}"); } // the way it looks is kept through the turn: the landing point on rough ground does not steer it
-            var b = (to - eye).normalized; float left = Vector3.Angle(dir, b), step = S.turnDegS * dt;
-            if (left <= step) { LandAt = to; return true; }
-            dir = Vector3.RotateTowards(dir, b, step * Mathf.Deg2Rad, 0f);
+            if (turnT != stateT) { turnT = stateT; dir = (LandAt - eye).normalized; dir0 = dir; ang0 = Vector3.Angle(dir, (to - eye).normalized); turned = 0f; Debug.Log($"WATCHGAZE the turn starts: {Vector3.Angle(dir, (to - eye).normalized):0.0} degrees to go at {S.turnDegS:0} a second; it lands at {LandAt}, the slow search at {Host.WanderAt}, called to {to}"); } // the way it looks is kept through the turn: the landing point on rough ground does not steer it
+            // the degrees turned are counted, not measured each frame: at a high frame rate a small angle between two near lines
+            // is below what Vector3.Angle can tell, and the turn crawled (the siege field at 250 frames a second: 1 degree took 9.6 s)
+            var b = (to - eye).normalized; turned += S.turnDegS * dt;
+            if (turned >= ang0) { LandAt = to; return true; }
+            dir = Vector3.Slerp(dir0, b, turned / Mathf.Max(0.0001f, ang0)).normalized;
             // where that line meets the ground: walk it, then halve in
             float far = Vector3.Distance(eye, to) + 1500f, lo = 0f, hi = -1f;
             for (float d = 32f; d <= far; d += 32f) { var q = eye + dir * d; if (q.y <= Host.Surface(q.x, q.z)) { hi = d; break; } lo = d; }

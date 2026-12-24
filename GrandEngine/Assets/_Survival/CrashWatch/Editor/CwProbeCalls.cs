@@ -58,7 +58,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Shot("2_wide_light_on_him", Behind(pt.position, 9f, 3.2f), pt.position + Vector3.up * 2f + toEye * 30f, "FORCED: the beat was given by hand (no core here), the hour is the crash night. The beat called it: the wide light stands on the place, not locked yet");
             yield return Until(() => g.Found, 30f); float foundS = Time.time - tb;
             Check22(b1 && !b2 && calls.Taken == 1 && calls.Unheard == 1, "a beat while he is free calls the gaze; a second beat while it is coming does nothing");
-            Check22(g.Found && found == 1 && Mathf.Abs(foundS - (ang / S.turnDegS + S.settleS)) < 0.7f && Mathf.Abs(calls.FoundAfterS - foundS) < 0.2f, $"found {foundS:0.0} s after the beat (a turn of {ang:0} degrees, then {S.settleS:0} s)");
+            Check22(g.Found && found == 1 && Mathf.Abs(foundS - Mathf.Max(S.foundAfterS, ang / S.turnDegS + S.settleS)) < 0.7f && Mathf.Abs(calls.FoundAfterS - foundS) < 0.2f, $"found {foundS:0.0} s after the beat (a turn of {ang:0} degrees, then held to {S.foundAfterS:0} s after the call)");
             Check22(g.State == GazeState.Locked && locked == 1, $"he stood 15 m from the beat in the open: it locked on him (state {g.State})");
             yield return Until(() => g.Narrow >= 1f, 5f); yield return Wait(1.5f);
             Check22(Flat(pt.position - g.LandAt).magnitude < 0.5f && Mathf.Abs(g.WidthM - S.lockedWidthM) < 0.01f && wb.Strength > 0.99f, $"the pool is {g.WidthM:0} m wide and lands {Flat(pt.position - g.LandAt).magnitude:0.00} m from his feet");
@@ -148,7 +148,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             int alive0 = rig.Alive; Check22(SwarmSleeper.WatcherRaid && calls.RaidOn && alive0 == 0 && (RaidClock.I == null || !RaidClock.I.Running), $"the raid switch is on with the gaze: the beat made no machine ({alive0} alive) and the clock stands");
             Check22(B.Pulses > p0 && calls.Taken == 1 && (g.State == GazeState.Turning || g.State == GazeState.Holding) && calls.Source == B, $"the fire lit: the sleeper's first beat called the gaze (state {g.State}, {ang:0} degrees to turn)");
             yield return Until(() => g.Found, 60f); float foundS = Time.time - tb;
-            Check22(g.Found && found == 1 && Mathf.Abs(foundS - (ang / S.turnDegS + S.settleS)) < 1f, $"found {foundS:0.0} s after the first beat (Systems: about 10 s)");
+            Check22(g.Found && found == 1 && Mathf.Abs(foundS - Mathf.Max(S.foundAfterS, ang / S.turnDegS + S.settleS)) < 1f, $"found {foundS:0.0} s after the first beat (Systems: about 10 s)");
             yield return Until(() => g.State == GazeState.Locked && g.Narrow >= 1f, 15f); yield return Wait(1.5f);
             Check22(g.State == GazeState.Locked && Flat(pt.position - g.LandAt).magnitude < 0.6f && Mathf.Abs(g.LandAt.y - pt.position.y) < 0.6f && (wb.LandAt - g.LandAt).magnitude < 0.01f && wb.Strength > 0.99f,
                 $"he stood in the open by the fire: locked, the pool {g.WidthM:0} m wide, {Flat(pt.position - g.LandAt).magnitude:0.00} m from his feet on the field's own ground; Coder 2's light is set there (strength {wb.Strength:0.00}, the view drawn times {wb.DimNow:0.00})");

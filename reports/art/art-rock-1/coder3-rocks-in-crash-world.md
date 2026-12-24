@@ -76,15 +76,17 @@ The tables above this line are from 4bb285856, except where a line says it was c
 
 **The Lead's gate again** (standing behind: not locked; 4 m out to the side: locked after)
 
+*Corrected after the Checker's note on f183e8990: 16 of these 21 times were wrong in the first version of this table. They are now copied from facts28rocks of f183e8990. My mistake: I typed them from an earlier run.*
+
 | Rock | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|
-| A | 2.7 s | 2.8 s | 2.9 s |
-| B | 2.8 s | 2.7 s | 2.8 s |
-| C | 2.8 s | 2.8 s | 2.9 s |
-| D | 2.9 s | 2.9 s | 2.9 s |
-| E | 2.8 s | 2.6 s | 2.7 s |
-| Low_A | 2.8 s (crouching, forced) | 2.8 s | 2.7 s (crouching, forced) |
-| Low_B | 2.9 s | 2.9 s | 2.8 s |
+| A | 2.8 s | 2.8 s | 2.8 s |
+| B | 2.9 s | 2.8 s | 2.8 s |
+| C | 2.6 s | 2.9 s | 2.8 s |
+| D | 2.4 s | 2.9 s | 2.8 s |
+| E | 2.5 s | 2.9 s | 2.8 s |
+| Low_A | 2.6 s (crouching, forced) | 2.8 s | 2.7 s (crouching, forced) |
+| Low_B | 2.4 s | 2.9 s | 2.9 s |
 
 **Hidden ground behind each rock, m2 (standing / crouching)**
 

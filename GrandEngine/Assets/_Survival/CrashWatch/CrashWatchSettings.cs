@@ -159,7 +159,12 @@ namespace GE.Survival.CrashWatch
 
         [Header("Cover rocks (ART-ROCK-1): a test placing, one of each of Art's seven")]
         [Tooltip("Lay the seven rocks round the wake spot, a long side to the Watcher")] public bool coverRocks = true;
-        [Tooltip("How far from the wake spot, m (min, max)")] public Vector2 coverRockM = new Vector2(28f, 58f);
+        [Tooltip("LD-ROCK-1: groups are laid by the Level Designer's rule within this many metres of the wake spot (the rule itself covers the whole map; cells are not streamed yet)")] [Range(150f, 1200f)] public float coverRockRuleM = 500f;
+        [Tooltip("LD-ROCK-1: no group within this many metres of the start")] public float coverRockStartM = 100f;
+        [Tooltip("LD-ROCK-1 slider: groups stand at least this far apart, m")] public float coverRockSpaceM = 62f;
+        [Tooltip("LD-ROCK-1 slider: bare fields: the noise's wavelength, m")] public float coverRockFieldM = 140f;
+        [Tooltip("LD-ROCK-1 slider: bare where the noise is over this")] [Range(0f, 1f)] public float coverRockBare = 0.70f;
+        [Tooltip("LD-ROCK-1 slider: the shares of Lone rock and Two stones (the rest is Long wall)")] public Vector2 coverRockShares = new Vector2(0.4f, 0.4f);
         [Tooltip("Rocks A to E sink this deep into the snow, m (LD-ROCK-1: 0.2 to 0.4)")] [Range(0f, 0.4f)] public float coverRockSinkM = 0.25f;
         [Tooltip("The two low rocks sink this deep, m (the Lead 12-24: every rock 0.1 to 0.3)")] [Range(0f, 0.3f)] public float coverRockLowSinkM = 0.1f;
         [Tooltip("A rock leans with the ground under it, at most this many degrees")] [Range(0f, 15f)] public float coverRockLeanDeg = 8f;

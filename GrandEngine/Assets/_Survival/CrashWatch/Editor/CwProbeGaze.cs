@@ -49,7 +49,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             float holdS = Time.time - h0;
             Check22(c1 && !c2, "a call is taken once; a second call while it is coming is refused");
             Check22(Mathf.Abs(turnS - ang / S.turnDegS) < 0.5f && wideAll && !earlyFound, $"it turned {ang:0.0} degrees in {turnS:0.0} s ({S.turnDegS:0} a second), wide all the way, and he was not found yet");
-            Check22(Mathf.Abs(holdS - S.settleS) < 0.3f && g.Found && g.State == GazeState.Locked && Mathf.Abs(g.Wanted - S.wantedFound) < 1f && found == 1 && locked == 1, $"it held {holdS:0.0} s, then he was found: wanted {g.Wanted:0}, state {g.State}");
+            Check22(Mathf.Abs(holdS - Mathf.Max(S.settleS, S.foundAfterS - turnS)) < 0.3f && Mathf.Abs(turnS + holdS - Mathf.Max(S.foundAfterS, turnS + S.settleS)) < 0.5f && g.Found && g.State == GazeState.Locked && Mathf.Abs(g.Wanted - S.wantedFound) < 1f && found == 1 && locked == 1, $"it held {holdS:0.0} s, then he was found, {turnS + holdS:0.0} s after the call (Systems: about {S.foundAfterS:0} s): wanted {g.Wanted:0}, state {g.State}");
             yield return Until(() => g.Narrow >= 1f, 5f); yield return Wait(1.5f);
             float gy = T.Ground.SurfaceHeight(pt.position.x, pt.position.z);
             Check22(Mathf.Abs(g.WidthM - S.lockedWidthM) < 0.01f && OffXZ() < 0.5f && Mathf.Abs(g.LandAt.y - pt.position.y) < 0.5f, $"locked: the light is {g.WidthM:0} m wide and lands {OffXZ():0.00} m from his feet, {g.LandAt.y - pt.position.y:+0.00;-0.00} m in height (his feet {pt.position.y - gy:+0.00;-0.00} m from the snow's top; the generator's land there is {T.Gen.Height(pt.position.x, pt.position.z) - gy:+0.0;-0.0} m off)");

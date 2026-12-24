@@ -3,16 +3,16 @@
   ok   no fire lit: no beat, the gaze wanders (state Wandering, beats 0)
   ok   the raid switch is on with the gaze: the beat made no machine (0 alive) and the clock stands
   ok   the fire lit: the sleeper's first beat called the gaze (state Holding, 1 degrees to turn)
-  ok   found 5.0 s after the first beat (Systems: about 10 s)
+  ok   found 10.0 s after the first beat (Systems: about 10 s)
   ok   he stood in the open by the fire: locked, the pool 12 m wide, 0.00 m from his feet on the field's own ground; Coder 2's light is set there (strength 1.00, the view drawn times 0.55)
   ok   found started the raid clock: wave 1 (2 machines) came 0.0 s after found; wave 2 in 19 s
   ok   2 more beats while he is found: none called it again
-  ok   the fire out after he is found: he is still found (state Locked, wanted 78); the beats stopped
+  ok   the fire out after he is found: he is still found (state Locked, wanted 76); the beats stopped
   ok   the fire is out and the raid goes on: wave 2 (3 machines) came 22.0 s after wave 1 (Systems: 22)
-  ok   a flash: the next wave was 14.0 s off and is now 23.8 s off (held for the 10 s blind time)
-  ok   the wave after the flash really came late: wave 4 was 14.0 s off at the flash and came 24.0 s after it (the 10 s hold); he is still found (Locked)
+  ok   a flash: the next wave was 0.9 s off and is now 10.7 s off (held for the 10 s blind time)
+  ok   the wave after the flash really came late: wave 3 was 0.9 s off at the flash and came 10.9 s after it (the 10 s hold); he is still found (Lost)
   ok   free: the raid clock stopped (the living machines stay)
   ok   lit again: the next beat called it; the fire out 1.5 s into the hold: the call is taken back and he is never found
-  ok   free, then found again by the same sleeper: the clock runs again from wave 4 (not from wave 1); wave 5 was 15.0 s off at found and came 15.0 s after it, 10 machines
-      beats 6: called 3, did nothing 3, silent 0, taken back 1; machines alive 28 (the raid clock sent them; a beat itself makes none)
+  ok   free, then found again by the same sleeper: the clock runs again from wave 3 (not from wave 1); wave 4 was 18.0 s off at found and came 18.0 s after it, 8 machines
+      beats 6: called 3, did nothing 3, silent 0, taken back 1; machines alive 18 (the raid clock sent them; a beat itself makes none)
 RESULT cw26 the siege field: PASS

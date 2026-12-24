@@ -1,26 +1,37 @@
-=== ART-ROCK-1, seed 1: 7 of 7 rocks laid; the eye looks down at 27 degrees; standing and crouching are FORCED by the gate (points 1.6/0.9 m and 1.1/0.6 m) ===
-  ok   all seven rocks found a place
-  ok   a drift lies at the foot of every rock (7 of 7)
-  CoverRock_A: 42 m from the wake spot; shows 4.0 m over the snow; hidden ground behind it: standing 22.3 m2, crouching 31.5 m2; under its overhang 1.3 m2 with room for a body, seen there standing on 0.3 m2, crouching on 0.0 m2
-      seen under the overhang: 0.3 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
-  ok   CoverRock_A: a standing man has a hidden place behind it
-  FOR ART (not in the Lead's gate): CoverRock_A, pressed under its overhang: SEEN on 0.3 m2 of 1.3 m2 tried, standing
-  ok   CoverRock_A, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.8 s
-  CoverRock_B: 58 m from the wake spot; shows 4.0 m over the snow; hidden ground behind it: standing 11.5 m2, crouching 15.8 m2; under its overhang 1.3 m2 with room for a body, seen there standing on 0.3 m2, crouching on 0.3 m2
-      seen under the overhang: 0.3 m2 on the Watcher's side of the rock, 0.1 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+=== ART-ROCK-1 by LD-ROCK-1, seed 1: 31 groups, 73 rocks laid; the eye looks down at 27 degrees; standing and crouching are FORCED by the gate (points 1.6/0.9 m and 1.1/0.6 m) ===
+      LD-ROCK-1 within 500 m: 1600 spots tried, 275 allowed, 31 groups laid (73 rocks); refused: near the start 29, over 25 degrees 501, bare field 201, not seen by the Watcher 56, cover within 45 m 84, near water 68, something stands there 1 (last: snag 21 m); the rule took 3344 ms, all of it 3404 ms
+  groups: 13 Lone rock, 11 Two stones, 7 Long wall; nearest to the start 174 m; nearest two groups 65 m apart; 17 of 31 have a neighbour within 80 m; steepest spot 24 degrees
+  ok   groups of all three kinds were laid (31 groups)
+  ok   no group within 100 m of the start (nearest 174 m)
+  ok   no two groups nearer than 62 m (nearest 65 m)
+  ok   every group stands on 25 degrees or less (24) where the Watcher sees the land (0 not seen)
+  the sled road: the crash world has no sled road, so the rule's 12 m limit is NOT applied and NOT checked
+  the gate's Lone rock: 174 m from the wake spot
+  the gate's Two stones: 196 m from the wake spot
+  the gate's Long wall: 234 m from the wake spot
+  ok   a drift lies at the foot of every rock (73 of 73)
+  CoverRock_B: 172 m from the wake spot; shows 4.0 m over the snow; hidden ground behind it: standing 5.8 m2, crouching 8.5 m2; under its overhang 1.4 m2 with room for a body, seen there standing on 0.2 m2, crouching on 0.2 m2
+      seen under the overhang: 0.2 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
   ok   CoverRock_B: a standing man has a hidden place behind it
-  FOR ART (not in the Lead's gate): CoverRock_B, pressed under its overhang: SEEN on 0.3 m2 of 1.3 m2 tried, standing
-  ok   CoverRock_B, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.9 s
-  CoverRock_C: 58 m from the wake spot; shows 3.7 m over the snow; hidden ground behind it: standing 14.5 m2, crouching 21.3 m2; under its overhang 0.1 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+  FOR ART (not in the Lead's gate): CoverRock_B, pressed under its overhang: SEEN on 0.2 m2 of 1.4 m2 tried, standing
+  ok   CoverRock_B, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.8 s
+  CoverRock_Low_B: 176 m from the wake spot; shows 2.1 m over the snow; hidden ground behind it: standing 3.3 m2, crouching 6.0 m2; under its overhang 0.3 m2 with room for a body, seen there standing on 0.3 m2, crouching on 0.3 m2
+      seen under the overhang: 0.3 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.2 m2
+  ok   CoverRock_Low_B, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.7 s
+  CoverRock_C: 192 m from the wake spot; shows 3.7 m over the snow; hidden ground behind it: standing 6.0 m2, crouching 9.8 m2; under its overhang 0.8 m2 with room for a body, seen there standing on 0.7 m2, crouching on 0.7 m2
+      seen under the overhang: 0.7 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
   ok   CoverRock_C: a standing man has a hidden place behind it
-  ok   CoverRock_C, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.6 s
-  CoverRock_D: 53 m from the wake spot; shows 3.1 m over the snow; hidden ground behind it: standing 9.5 m2, crouching 15.0 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+  ok   CoverRock_C, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.7 s
+  CoverRock_E: 197 m from the wake spot; shows 3.2 m over the snow; hidden ground behind it: standing 5.0 m2, crouching 9.3 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+  ok   CoverRock_E, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.7 s
+  CoverRock_Low_A: 201 m from the wake spot; shows 2.1 m over the snow; hidden ground behind it: standing 1.8 m2, crouching 3.5 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+  ok   CoverRock_Low_A, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.7 s
+  CoverRock_A: 236 m from the wake spot; shows 4.6 m over the snow; hidden ground behind it: standing 9.5 m2, crouching 11.8 m2; under its overhang 1.1 m2 with room for a body, seen there standing on 0.2 m2, crouching on 0.1 m2
+      seen under the overhang: 0.2 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+  ok   CoverRock_A: a standing man has a hidden place behind it
+  FOR ART (not in the Lead's gate): CoverRock_A, pressed under its overhang: SEEN on 0.2 m2 of 1.1 m2 tried, standing
+  ok   CoverRock_A, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.8 s
+  CoverRock_D: 232 m from the wake spot; shows 3.6 m over the snow; hidden ground behind it: standing 7.5 m2, crouching 10.8 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
   ok   CoverRock_D: a standing man has a hidden place behind it
-  ok   CoverRock_D, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.4 s
-  CoverRock_E: 28 m from the wake spot; shows 2.7 m over the snow; hidden ground behind it: standing 2.5 m2, crouching 5.5 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
-  ok   CoverRock_E, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.5 s
-  CoverRock_Low_A: 36 m from the wake spot; shows 1.8 m over the snow; hidden ground behind it: standing 0.0 m2, crouching 2.0 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
-  ok   CoverRock_Low_A, crouching (forced): called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.6 s
-  CoverRock_Low_B: 44 m from the wake spot; shows 2.1 m over the snow; hidden ground behind it: standing 2.3 m2, crouching 6.0 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
-  ok   CoverRock_Low_B, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.4 s
+  ok   CoverRock_D, standing: called to him behind the rock it settles and does not lock (Searching); 4 m out to the side it locks after 2.7 s
 RESULT cw28 seed 1: PASS

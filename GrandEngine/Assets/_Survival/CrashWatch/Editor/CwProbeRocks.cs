@@ -25,14 +25,31 @@ namespace GE.Survival.CrashWatch.EditorTools
             IEnumerator Until(System.Func<bool> ok, float max) { float until = Time.time + max; while (Time.time < until && !ok()) { Keep(); yield return null; } }
             var toEye = Flat(r.EyeAt - sp).normalized; var side = new Vector3(-toEye.z, 0f, toEye.x);
             float down = Mathf.Atan2(r.EyeAt.y - sp.y, Flat(r.EyeAt - sp).magnitude) * Mathf.Rad2Deg;
-            Say($"=== ART-ROCK-1, seed {T.Seed}: {CrashWatchRocks.Rocks.Count} of 7 rocks laid; the eye looks down at {down:0} degrees; standing and crouching are FORCED by the gate (points 1.6/0.9 m and {S.crouchHeadM:0.0}/{S.crouchBodyM:0.0} m) ===");
+            Say($"=== ART-ROCK-1 by LD-ROCK-1, seed {T.Seed}: {CrashWatchRocks.Groups.Count} groups, {CrashWatchRocks.Rocks.Count} rocks laid; the eye looks down at {down:0} degrees; standing and crouching are FORCED by the gate (points 1.6/0.9 m and {S.crouchHeadM:0.0}/{S.crouchBodyM:0.0} m) ===");
             if (CrashWatchRocks.Note != "") Say("      " + CrashWatchRocks.Note);
-            Check22(CrashWatchRocks.Rocks.Count == 7, "all seven rocks found a place");
-            Check22(CrashWatchRocks.Drifts == CrashWatchRocks.Rocks.Count, $"a drift lies at the foot of every rock ({CrashWatchRocks.Drifts} of {CrashWatchRocks.Rocks.Count})");
-            var shots = new List<(string name, Vector3 at, Vector3 hide, string how)>();
-            foreach (var rock in CrashWatchRocks.Rocks)
+            // ---- the rule's own limits, measured on what was laid ----
             {
-                var mc = rock.GetComponentInChildren<MeshCollider>(); var b = mc.bounds; var c = b.center; float dist = Flat(c - sp).magnitude;
+                var G = CrashWatchRocks.Groups; int[] kinds = new int[3]; float nearStart = 1e9f, nearPair = 1e9f, steep = 0f; int unseen = 0, half80 = 0;
+                for (int a = 0; a < G.Count; a++)
+                {
+                    kinds[G[a].Kind]++; nearStart = Mathf.Min(nearStart, Flat(G[a].Spot - sp).magnitude); steep = Mathf.Max(steep, CrashWatchRocks.SlopeDeg(r, G[a].Spot.x, G[a].Spot.z)); if (!CrashWatchRocks.LandSeen(r, G[a].Spot.x, G[a].Spot.z)) unseen++;
+                    float nn = 1e9f; for (int b2 = 0; b2 < G.Count; b2++) if (b2 != a) nn = Mathf.Min(nn, Flat(G[a].Spot - G[b2].Spot).magnitude); nearPair = Mathf.Min(nearPair, nn); if (nn <= 80f) half80++;
+                }
+                Say($"  groups: {kinds[0]} Lone rock, {kinds[1]} Two stones, {kinds[2]} Long wall; nearest to the start {nearStart:0} m; nearest two groups {nearPair:0} m apart; {half80} of {G.Count} have a neighbour within 80 m; steepest spot {steep:0} degrees");
+                Check22(G.Count >= 3 && kinds[0] > 0 && kinds[1] > 0 && kinds[2] > 0, $"groups of all three kinds were laid ({G.Count} groups)");
+                Check22(nearStart > r.S.coverRockStartM, $"no group within {r.S.coverRockStartM:0} m of the start (nearest {nearStart:0} m)");
+                Check22(nearPair >= r.S.coverRockSpaceM, $"no two groups nearer than {r.S.coverRockSpaceM:0} m (nearest {nearPair:0} m)");
+                Check22(steep <= 25f && unseen == 0, $"every group stands on 25 degrees or less ({steep:0}) where the Watcher sees the land ({unseen} not seen)");
+                // the sled road: none exists in the crash world. The marked band on the snow near the crash is measured against instead, if the game can name it
+                Say("  the sled road: the crash world has no sled road, so the rule's 12 m limit is NOT applied and NOT checked");
+            }
+            // the gate runs on the nearest group of each kind (a run on every rock would take an hour)
+            var gate = new List<Transform>(); for (int kd = 0; kd < 3; kd++) { CrashWatchRocks.Group best = null; foreach (var gg in CrashWatchRocks.Groups) if (gg.Kind == kd && (best == null || Flat(gg.Spot - sp).sqrMagnitude < Flat(best.Spot - sp).sqrMagnitude)) best = gg; if (best != null) { Say($"  the gate's {CrashWatchRocks.KindName[kd]}: {Flat(best.Spot - sp).magnitude:0} m from the wake spot"); gate.AddRange(best.Rocks); } }
+            Check22(CrashWatchRocks.Drifts == CrashWatchRocks.Rocks.Count, $"a drift lies at the foot of every rock ({CrashWatchRocks.Drifts} of {CrashWatchRocks.Rocks.Count})");
+            var shots = new List<(string name, Vector3 at, Vector3 hide, string how, Vector3 toEye, float down)>();
+            foreach (var rock in gate)
+            {
+                var mc = rock.GetComponentInChildren<MeshCollider>(); var b = mc.bounds; var c = b.center; float dist = Flat(c - sp).magnitude; toEye = Flat(r.EyeAt - c).normalized; side = new Vector3(-toEye.z, 0f, toEye.x); down = Mathf.Atan2(r.EyeAt.y - c.y, Flat(r.EyeAt - c).magnitude) * Mathf.Rad2Deg;
                 bool Free(Vector3 q) { foreach (var o in Physics.OverlapCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) if (!o.name.StartsWith("Chunk") && !o.name.EndsWith(" drift") && !o.transform.IsChildOf(pt)) return false; return true; }
                 int cells = 0, hidS = 0, hidC = 0, under = 0, underSeenS = 0, underSeenC = 0, seenFront = 0, seenBack = 0, seenLowRoof = 0; Vector3 bestS = c, bestC = c; float bS = 1e9f, bC = 1e9f; bool gotS = false, gotC = false; const float cell = 0.5f;
                 for (float u = -1f; u <= 8f; u += cell) for (float v = -5f; v <= 5f; v += cell)
@@ -55,25 +72,26 @@ namespace GE.Survival.CrashWatch.EditorTools
                 bool big = !rock.name.Contains("Low") && !rock.name.EndsWith("_E"); bool crouchRun = !gotS && gotC;
                 if (big) Check22(gotS, $"{rock.name}: a standing man has a hidden place behind it");
                 if (rock.name == "CoverRock_A" || rock.name == "CoverRock_B") Say($"  FOR ART (not in the Lead's gate): {rock.name}, pressed under its overhang: {(underSeenS == 0 ? "not seen anywhere" : "SEEN on " + (underSeenS * 0.0625f).ToString("0.0") + " m2")} of {under * 0.0625f:0.0} m2 tried, standing");
-                shots.Add((rock.name, c, gotS ? bestS : gotC ? bestC : c - toEye * 3f, gotS ? "he stands at its best hidden place" : gotC ? "he stands where only a CROUCHING man is hidden (the body cannot crouch here; a standing man has no hidden place)" : "he stands 3 m behind it; nobody is hidden there"));
+                shots.Add((rock.name, c, gotS ? bestS : gotC ? bestC : c - toEye * 3f, gotS ? "he stands at its best hidden place" : gotC ? "he stands where only a CROUCHING man is hidden (the body cannot crouch here; a standing man has no hidden place)" : "he stands 3 m behind it; nobody is hidden there", toEye, down));
                 if (!gotS && !gotC) { Say($"      {rock.name}: nobody is hidden behind it, standing or crouching: no run with the gaze"); continue; }
                 // ---- the real gaze: called to him behind the rock, then he steps out ----
                 var hide = gotS ? bestS : bestC; GazeRig.CrouchForce = crouchRun ? 1 : 0; float yaw = Mathf.Atan2(toEye.x, toEye.z) * Mathf.Rad2Deg;
                 if (g.Found) g.LetGo(); yield return Until(() => g.State == GazeState.Wandering, 60f);
                 O.Move.Place(hide, yaw); yield return Wait(1f); int l0 = locked; bool beat = g.Calls.Beat(pt.position); yield return Until(() => g.Found, 40f); yield return Wait(S.relockS + 2f);
-                bool stayedHidden = locked == l0 && g.State != GazeState.Locked; var st = g.State;
+                bool stayedHidden = locked == l0 && g.State != GazeState.Locked; var st = g.State; float slid = Flat(pt.position - hide).magnitude;
                 Vector3 outAt = hide; bool gotOut = false; for (float k = 4f; k <= 14f && !gotOut; k += 1f) foreach (var sg in new[] { 1f, -1f }) { var q = hide + side * sg * k; q.y = r.GroundY(q.x, q.z); if (Free(q) && g.SightFree(q)) { outAt = q; gotOut = true; break; } }
                 O.Move.Place(outAt, yaw); yield return Wait(0.3f); if (g.Free) g.Calls.Beat(pt.position); float t0 = Time.time; yield return Until(() => g.State == GazeState.Locked, 30f); bool lockedOut = g.State == GazeState.Locked;
                 string how = crouchRun ? "crouching (forced)" : "standing";
-                Check22(beat && stayedHidden && gotOut && lockedOut, $"{rock.name}, {how}: called to him behind the rock it settles and does not lock ({st}); {Flat(outAt - hide).magnitude:0} m out to the side it locks after {Time.time - t0:0.0} s");
+                Check22(beat && stayedHidden && gotOut && lockedOut, $"{rock.name}, {how}: called to him behind the rock it settles and does not lock ({st}; he moved {slid:0.0} m from his place while he waited); {Flat(outAt - hide).magnitude:0} m out to the side it locks after {Time.time - t0:0.0} s");
                 GazeRig.CrouchForce = -1; g.LetGo(); yield return Wait(0.5f);
             }
             // ---- stills: the world's own light first, then noon (the hour SET) ----
             if (g.Found) g.LetGo(); GE.Survival.WatchGaze.GazeRig.CrouchForce = -1;
-            foreach (var (name, at, hide, how) in shots) { O.Move.Place(hide, 0f); yield return Wait(0.4f); Shot(name + "_own_light", at - toEye * 9f + side * 7f + Vector3.up * 3f, at + Vector3.up * 1.2f, $"{name} in the world's own light (the crash night, nothing forced but his place): from behind, {how}"); yield return null; }
+            foreach (var (name, at, hide, how, te, dn) in shots) { toEye = te; side = new Vector3(-te.z, 0f, te.x); O.Move.Place(hide, 0f); yield return Wait(0.4f); Shot(name + "_own_light", at - toEye * 9f + side * 7f + Vector3.up * 3f, at + Vector3.up * 1.2f, $"{name} in the world's own light (the crash night, nothing forced but his place): from behind, {how}"); yield return null; }
             O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); yield return Wait(6f);
-            foreach (var (name, at, hide, how) in shots)
+            foreach (var (name, at, hide, how, te, dn) in shots)
             {
+                toEye = te; side = new Vector3(-te.z, 0f, te.x); down = dn;
                 O.Move.Place(hide, 0f); yield return Wait(0.4f);
                 Shot(name + "_noon_behind", at - toEye * 9f + side * 7f + Vector3.up * 3f, at + Vector3.up * 1.2f, $"FORCED: the hour is set to 12:00. {name} from behind, {how}"); yield return null;
                 Shot(name + "_noon_watcher_side", at + toEye * 12f + Vector3.up * (12f * Mathf.Tan(down * Mathf.Deg2Rad)), at + Vector3.up * 1f, $"FORCED: the hour is set to 12:00. {name} from the Watcher's side, along its own line of sight, 12 m off"); yield return null;

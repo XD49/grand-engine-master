@@ -12,6 +12,7 @@ namespace GE.Survival.WatchGaze
         [Tooltip("Crouching: the two points of him the eye must see, m over his feet (standing they are 1.6 and 0.9)")] public float crouchHeadM = 1.1f, crouchBodyM = 0.6f;
         [Tooltip("Turn speed, degrees a second")] [Range(5f, 60f)] public float turnDegS = 15f;
         [Tooltip("Settle time on the called place, s")] [Range(0f, 15f)] public float settleS = 5f;
+        [Tooltip("SYS-WATCH-1 (director approved, Lead 12-24): \"found\" comes about this long after the call, s. The hold on the called place is stretched to reach it; 0 = turn and settle only")] [Range(0f, 20f)] public float foundAfterS = 10f;
         [Tooltip("Light width when locked, m (decided: the 6 m pool)")] [Range(6f, 120f)] public float lockedWidthM = 12f;
         [Tooltip("Light width when searching, m (decided; the crash world takes its own approved ribbon's)")] [Range(12f, 240f)] public float searchWidthM = 160f;
         [Tooltip("Seconds to narrow onto him / to open again")] [Range(0.05f, 5f)] public float narrowS = 1f;
