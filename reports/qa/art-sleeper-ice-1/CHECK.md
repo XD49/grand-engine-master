@@ -6,7 +6,7 @@ Checked at `37a6afd61`: the page, the sheet, both fbx files, Art's walk test and
 
 1. **The look says "take the core" too early.** Con 5 says "if he may take it only at the end, the look and the rule do not agree". The code settles the "if": he can take it only when the thaw is complete (`SwarmSleeper.cs` line 249). The core looks out from the second stage, a quarter of the way in. The sheet writes "3 HALF: the core is free", which is wrong under that rule.
 2. **"He" and "a machine" on the roof are walking only.** The page says so. The crash world lets him climb by hand, so "nobody gets up" is not shown. The commit title, "a low drift nobody walks up", is right as far as walking goes.
-3. **The page does not say that at 100 m the far version fails from every side.** "Can be seen" is true from 16 of 16 sides, in all stages. This strengthens Art's choice of 130 m.
+3. **The page does not say that at 100 m the far version fails from most sides.** The change is over the limit from all 16 sides in the first three stages, and from 12 of 16 in the last. This supports the 130 m on the page.
 4. **The page does not say how big the new solids are.** The drift's solid is 10.2 x 7.5 m. The old code uses one box of 3.6 x 2.8 m. The place needs that much free, even ground.
 
 **Holds up:**
