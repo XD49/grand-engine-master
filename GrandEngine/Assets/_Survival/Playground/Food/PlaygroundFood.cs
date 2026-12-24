@@ -313,7 +313,7 @@ namespace GE.Survival.Playground
             setting = food;
             if (!mix.Act(ArmAct.SetDown, -1f, Camp.NextAt(out _))) Touched(ArmAct.SetDown);
         }
-        const string PickOne = "no food in the hand: 1 to 0 pick one";
+        string PickOne => "no food in the hand: " + (Host.ShowReadout ? "close the test panel (`), then " : "") + "1 to 0 pick one";
         void Touched(ArmAct kind)
         {
             if (kind != ArmAct.SetDown || setting < 0) return;

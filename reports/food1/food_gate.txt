@@ -4,29 +4,46 @@ G1 the switch is off
    ok   a walk, a run and the four keys: the same with and without the part (largest difference 0.0000)
 G2, G3 the food, by its keys
    ok   on: the camp stands, the fire gives 18.8 kW, 88 things more
-   ok   E took 2 tins and 1 bar
+   ok   F took 2 tins and 1 bar into the pack
+   ok   they weigh 2.5 kg there (the table: 1, 1 and 0.5)
+   ok   Z with empty hands: 'no food in the hand: close the test panel (`), then 1 to 0 pick one'
    by the fire he feels 34.1 degrees; 6 m off 0.0, 12 m off 0.0
-   ok   E set one tin by the fire
+   ok   E set the tin in his hand by the fire (the movement takes 0.0 s)
    ok   the tin is hot after, s: 19.90 (wanted 20.00, within 0.30)
    ok   eaten after, s: 3.00 (wanted 3.00, within 0.15)
+   ok   his arms eat (True), the tin is in his left hand (True)
    ok   he is fed hot by the tin; the one in the pack is still there
    ok   it lasts, s: 90.00 (wanted 90.00, within 0.10)
    ok   it warms, degrees: 4.00 (wanted 4.00, within 0.01)
    ok   a cold tin over a hot one: 'a hot meal still lasts'
    ok   the row: FedHot, Heated
    ok   the countdown reads 1:29 with 88.3 s left
+   ok   his hand is empty again
+   ok   the pack open: two states listed left of it, level with it, (x:40.00, y:381.00, width:325.00, height:176.00): '+4 degrees, stamina and health return faster'
+   ok   16:9: the line of FedHot ends at 519 of 565, letters 20 px
+   ok   16:9: the line of FedCold ends at 518 of 565, letters 20 px
+   ok   16:9: the line of Heated ends at 459 of 565, letters 20 px
+   ok   16:9: the line of Sheltered ends at 451 of 565, letters 20 px
+   ok   16:10: the line of FedHot ends at 433 of 469, letters 16 px
+   ok   16:10: the line of FedCold ends at 432 of 469, letters 16 px
+   ok   16:10: the line of Heated ends at 444 of 469, letters 19 px
+   ok   16:10: the line of Sheltered ends at 451 of 469, letters 20 px
+   ok   closed: the list is gone
    ok   a hot tin gives stamina a second: 2.00 (wanted 2.00, within 0.10)
    ok   he begins a cold one away from the fire
    ok   he walks: broken off, nothing eaten
+   ok   put down while he eats it: 'broken off (it is not in the pack any more): nothing used'
+   ok   F takes it up again
    ok   cold ration bar: fed cold, no warmth
    ok   it lasts, s: 75.00 (wanted 75.00, within 0.10)
 G4 the injector
-   ok   he took 3 times and carries 2: 'he carries 2 at most'
+   ok   he took 3 times and carries 2: 'he carries 2 at most: injector'
    ok   the post bit 4 times, health 44
    ok   he was hurt 3.6 s ago
    ok   used after, s: 1.00 (wanted 1.00, within 0.12)
    ok   with the run key down he slows from 3.5 to 2.2 m/s and still walks (walk speed 2.6)
    ok   he does not aim and takes hold of nothing meanwhile
+   ok   his left arm does it, the injector in the hand
    ok   the wait begins, s: 15.00 (wanted 15.00, within 0.10)
    ok   the square: count 1, wait 0:15, shot left 84 %; climbing is back
    ok   health it gave: 50.00 (wanted 50.00, within 1.50)
@@ -51,19 +68,19 @@ the cold, a roof, death
    ok   he begins again after, s: 3.02 (wanted 3.00, within 0.10)
    ok   on his feet at the start: health 100, nothing carried
 the switch goes off again
+   ok   no food in the pack and none on the ground, the put down tin neither
    ok   the camp is gone; new since before it, besides the sound player and his tracks in the snow: nothing
    ok   the walk is the one from before (0.0000)
    ok   the rows are written: on=1, bite=20, tin.hotC=6, injCarry=3
    Play is stopped in the middle of an injection
 G8, G9 the second Play, ready at 0.1 s
-   STATIC left over from the first Play: GE.Survival.Core.BreakCells.<Version>k__BackingField: 36 -> 108
    STATIC left over from the first Play: GE.Survival.Core.Sfx.clips: 0 entries -> 7 entries
    STATIC left over from the first Play: GE.Survival.Core.Sfx.loops: 0 entries -> 1 entries
    STATIC left over from the first Play: GE.Survival.Core.Sfx.pool: 0 entries -> 16 entries
-   STATIC left over from the first Play: GE.Survival.Core.Sfx.next: 0 -> 11
+   STATIC left over from the first Play: GE.Survival.Core.Sfx.next: 0 -> 14
    STATIC left over from the first Play: GE.Survival.FireScene.FireView.all: 0 entries -> 1 entries
-   STATIC left over from the first Play: GE.Survival.FireScene.FireView.rankEye: (0.00, 0.00, 0.00) -> (273.40, 2.22, -4.81)
-   597 static fields in the game: 577 the same at the start of both Plays, 13 made once and kept
+   STATIC left over from the first Play: GE.Survival.FireScene.FireView.rankEye: (0.00, 0.00, 0.00) -> (273.40, 2.21, -4.81)
+   618 static fields in the game: 599 the same at the start of both Plays, 13 made once and kept
    ok   the switch is on, as it was left
    ok   the three numbers are as they were left (4 rows changed)
    ok   he himself is new: nothing carried, not fed, unhurt

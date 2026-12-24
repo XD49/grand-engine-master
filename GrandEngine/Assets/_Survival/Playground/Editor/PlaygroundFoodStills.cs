@@ -93,7 +93,7 @@ namespace GE.Survival.Playground.EditorTools
             yield return Hand(1);
             Tap(Key.E);
             yield return Go(12f);
-            yield return Picture("fire_tin_heating");
+            yield return Picture("fire_bar_heating");
             yield return Go(14f, () => E.Camp.HotOne != null);
             Tap(Key.Z);
             yield return Go(6f, () => E.Rules.Fed);
@@ -103,6 +103,11 @@ namespace GE.Survival.Playground.EditorTools
             Tap(Key.Tab);
             yield return Go(0.4f);
             yield return Picture("pack_open_state_list");
+            PlayModeWindow.SetCustomRenderingResolution(1920, 1200, "Food1 1920x1200");
+            yield return Go(0.4f);
+            yield return Picture("pack_open_state_list_16_10");
+            PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "Food1 1920x1080");
+            yield return Go(0.4f);
             Tap(Key.Tab);
             yield return Go(0.4f);
 

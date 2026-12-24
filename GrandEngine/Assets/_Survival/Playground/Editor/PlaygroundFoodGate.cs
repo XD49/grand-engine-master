@@ -207,7 +207,16 @@ namespace GE.Survival.Playground.EditorTools
             Tap(Key.Tab);
             yield return Frames(6);
             var room = E.Pack.View.LeftRoom;
-            Say(E.Pack.Open && E.Hud.ListHigh == 176f && room.height == 176f && room.x == 40f && room.y == 516f && Mathf.Abs(room.width - 565f) < 1f, $"the pack open: two states listed left of it, {room}: '{E.Hud.Line(FoodHud.Tile.FedHot)}'");
+            // the batch window is narrow, so the shapes of real screens are asked for by themselves
+            float u = Screen.height / 1080f;
+            var pack = E.Pack.View.PlateRect;
+            Say(E.Pack.Open && E.Hud.ListHigh == 176f && room.height == 176f && room.x == 40f && Mathf.Abs(room.y * u - pack.y) < 1f && room.xMax * u <= pack.x, $"the pack open: two states listed left of it, level with it, {room}: '{E.Hud.Line(FoodHud.Tile.FedHot)}'");
+            foreach (var (shape, wide, least) in new[] { ("16:9", 565f, 20f), ("16:10", 469f, 15f) })
+                foreach (FoodHud.Tile tile in System.Enum.GetValues(typeof(FoodHud.Tile)))
+                {
+                    float px = E.Hud.LinePx(tile, wide, 1f), end = FoodHud.ListTextX + E.Hud.TextWide(E.Hud.Line(tile), px, 1f);
+                    Say(px >= least && end <= wide, $"{shape}: the line of {tile} ends at {end:0} of {wide:0}, letters {px:0} px");
+                }
             Tap(Key.Tab);
             yield return Frames(6);
             Say(!E.Pack.Open && E.Pack.View.LeftHigh == 0f, "closed: the list is gone");
@@ -422,6 +431,12 @@ namespace GE.Survival.Playground.EditorTools
             {
                 Say(false, $"no {id} on the bar");
                 yield break;
+            }
+            // with the test panel open 1 to 0 jump to the lanes
+            if (H.ShowReadout)
+            {
+                Tap(Key.Backquote);
+                yield return Frames(6);
             }
             if (E.Pack.Inv.Selected != at) Tap(at == 9 ? Key.Digit0 : Key.Digit1 + at);
             yield return Frames(6);

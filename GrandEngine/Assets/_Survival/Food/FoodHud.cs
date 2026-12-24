@@ -34,7 +34,7 @@ namespace GE.Survival.Food
         public const float RowX = 40f, RowY = 912f, Square = 64f, Pitch = 76f, TimeY = 993f, TimePx = 22f, Inset = 4f;
         public const float InjRight = 40f, InjY = 860f, InjWaitY = 843f, CountPx = 24f, CountRight = 7f, CountY = 47f;
         /// <summary>The list left of the pack: one state, px at 1080</summary>
-        public const float ListPitch = 88f, ListIn = 12f, ListTextX = 90f;
+        public const float ListPitch = 88f, ListIn = 12f, ListTextX = 90f, RoomEnd = 16f;
         public const float FadeS = 0.2f, SettleS = 1f, BlinkFromS = 10f;
         static readonly Color back = C(14, 16, 19, 0.86f), edge = C(96, 104, 114, 0.8f), plate = C(14, 16, 19, 0.92f), line = C(176, 186, 197), orange = C(232, 138, 40), pale = C(190, 208, 224), text = C(228, 234, 240), grey = C(112, 120, 130);
         static Color C(int r, int g, int b, float a = 1f) => new Color(r / 255f, g / 255f, b / 255f, a);
@@ -142,6 +142,21 @@ namespace GE.Survival.Food
             Tile.Heated => "A fire warms you. Warmer heals faster",
             _ => "Less wind, so you lose warmth slower",
         };
+        /// <summary>The line's size, px at 1080: 20, or smaller where the list is narrow (a 16:10 screen), so it never runs in under the pack</summary>
+        public float LinePx(Tile t, float wide, float u)
+        {
+            float room = wide - ListTextX - RoomEnd, w = TextWide(Line(t), 20f, u);
+            return w <= room || w <= 0f ? 20f : Mathf.Floor(20f * room / w);
+        }
+        /// <summary>How wide a text is drawn, px at 1080</summary>
+        public float TextWide(string s, float px, float u)
+        {
+            if (glyphs == null) Load();
+            style ??= new GUIStyle { wordWrap = false, clipping = TextClipping.Overflow };
+            style.font = font;
+            style.fontSize = Mathf.Max(8, Mathf.RoundToInt(px * u));
+            return style.CalcSize(new GUIContent(s)).x / u;
+        }
         // UI-STATE-1, 2: the same squares, each with its name, its time and what it does
         void DrawList(Rect at, float u)
         {
@@ -157,8 +172,8 @@ namespace GE.Survival.Food
                 if (!Numbers) Fill(x, y + ListIn, u, fed && now.Total > 0f ? now.Left / now.Total : 1f, col, t.Alpha);
                 Glyph(glyphs[(int)t.What], x, y + ListIn, u, col, t.Alpha);
                 Text(Name(t.What), at.x + ListTextX, y + 30f, 24f, text, t.Alpha, u, TextAnchor.MiddleLeft);
-                if (fed && FedTime != "" && t.On) Text(FedTime, at.xMax - 16f, y + 30f, 24f, text, t.Alpha, u, TextAnchor.MiddleRight);
-                Text(Line(t.What), at.x + ListTextX, y + 60f, 20f, line, t.Alpha, u, TextAnchor.MiddleLeft);
+                if (fed && FedTime != "" && t.On) Text(FedTime, at.xMax - RoomEnd, y + 30f, 24f, text, t.Alpha, u, TextAnchor.MiddleRight);
+                Text(Line(t.What), at.x + ListTextX, y + 60f, LinePx(t.What, at.width, u), line, t.Alpha, u, TextAnchor.MiddleLeft);
                 Drawn++;
             }
         }
