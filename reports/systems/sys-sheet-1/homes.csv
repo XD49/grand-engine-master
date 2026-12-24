@@ -92,17 +92,17 @@ soldier.cloth_least,1,1.0,yes,This one counts,Camp/FrozenDead.cs:24
 soldier.cloth_most,2,2.0,yes,This one counts,Camp/FrozenDead.cs:24
 clothes.cloth,3,3.0,yes,This one counts,Camp/FrozenDead.cs:23
 swarm.health,20,20.0,yes,This one counts,CrashWatch/CrashWatchSettings.cs:174
+swarm.health,20,20.0,yes,"The machine on patrol: the same number, so write it here too",CrashWatch/CrashWatchSettings.cs:136
 swarm.health,20,40.0,no,"Start value, overwritten",Swarm/SwarmRig.cs:23
 swarm.health,20,20.0,no,The siege scene only,Swarm/FirstRaid.cs:20
 swarm.health,20,40.0,no,An old test scene,Loop/IcePlay/Scenes/Survival_IcePlay.unity:1227
 swarm.health,20,40.0,no,A paper: the tier draft of 19 December,tools/balance/tiersim/tiers_draft1.json:8
-patrol.health,20,20.0,yes,This one counts,CrashWatch/CrashWatchSettings.cs:136
 swarm.bite,14,14.0,yes,This one counts,Swarm/SwarmLife.cs:24
 swarm.bite,14,14.0,no,An old test scene,Loop/IcePlay/Scenes/Survival_IcePlay.unity:1162
 swarm.bite,14,7.0,no,"The siege scene, raised to 14 at the start",Loop/Siege/Scenes/Survival_SiegePlay.unity:810
 patrol.bite,8,8.0,yes,This one counts,CrashWatch/CrashWatchSettings.cs:137
 swarm.bite_every_s,1.1,1.1,yes,This one counts,Swarm/SwarmLife.cs:24
-patrol.bite_every_s,1.1,1.1,yes,This one counts,CrashWatch/CrashWatchSettings.cs:137
+swarm.bite_every_s,1.1,1.1,yes,"The machine on patrol: the same number, so write it here too",CrashWatch/CrashWatchSettings.cs:137
 swarm.bite_wind_s,0.4,0.4,yes,This one counts,Swarm/SwarmLife.cs:28
 swarm.speed_low,0.92,0.92,yes,This one counts,Swarm/SwarmRig.cs:56
 swarm.speed_high,1.08,1.08,yes,This one counts,Swarm/SwarmRig.cs:56

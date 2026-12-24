@@ -20,7 +20,7 @@ def tab(name,head,widths,cols,sub):
     for i,(h,w) in enumerate(zip(cols,widths)): L=chr(65+i); ws.column_dimensions[L].width=w; put(ws,f"{L}4",h,HEAD,A(bold=True,color="FFFFFF"),True)
     ws.row_dimensions[4].height=30; ws.freeze_panes="A5" if head is None else head; return ws
 COLS=["Name in the game","What it is","In the game today","Planned, not in the game","Unit","Lowest","Highest","Status","Note","Where it lives in the game"]; WID=[25,54,13,16,12,9,9,9,64,42]
-SUBT={"World":"Day, night and weather","Cold":"How warmth and health go down and come back","Fire":"How long wood lasts and how far it warms","Guns":"The rifle and the axe","Finds":"What lies at the crash, at a sleeper and on the frozen soldiers","Enemies":"The small machine, the charger and the approved big one","Raid":"What comes, when and how many","Patrol":"The few machines that come before any raid. They have their own health and bite","Sleeper":"The thaw and the core"}
+SUBT={"World":"Day, night and weather","Cold":"How warmth and health go down and come back","Fire":"How long wood lasts and how far it warms","Guns":"The rifle and the axe","Finds":"What lies at the crash, at a sleeper and on the frozen soldiers","Enemies":"The small machine, the charger and the approved big one","Raid":"What comes, when and how many","Patrol":"The few machines that come before any raid. Only their bite is their own number","Sleeper":"The thaw and the core"}
 TABS=list(SUBT); ST={}
 def status(ws,r,first="C"): put(ws,f"H{r}",f'=IF(NOT(ISNUMBER({first}{r})),"EMPTY",IF(OR({first}{r}<F{r},{first}{r}>G{r}),"OUT","OK"))',al="center")
 start=wb.create_sheet("Start here")
@@ -109,9 +109,7 @@ res("Guns","check.rounds_crash","... and with every case at the crash","={check.
 res("Guns",None,"A magazine is empty after","={rifle.magazine}/{rifle.rounds_per_s}","seconds",0.5,60,"",key="g1")
 res("Guns",None,"Damage a second while he fires","={rifle.damage}*{rifle.rounds_per_s}","health",5,2000,"Every round hits the body.",key="g2")
 section("Enemies","What follows from it",RC)
-res("Enemies","check.hits_small","Body hits to kill a small machine","="+hit("{swarm.health}","{rifle.damage}"),"hits",1,6,"Health / damage, rounded up. An eye hit always kills it.",fmt="0")
-section("Patrol","What follows from it",RC)
-res("Patrol","check.hits_patrol","Body hits to kill a machine on patrol","="+hit("{patrol.health}","{rifle.damage}"),"hits",1,6,"",fmt="0")
+res("Enemies","check.hits_small","Body hits to kill a small machine","="+hit("{swarm.health}","{rifle.damage}"),"hits",1,6,"Health / damage, rounded up. The same on patrol. An eye hit always kills it.",fmt="0")
 res("Enemies",None,"Axe hits to kill a small machine","="+hit("{swarm.health}","{axe.damage}"),"hits",1,6,"",fmt="0",key="e1")
 res("Enemies",None,"Bites that kill him from full health","=ROUNDUP(100/MAX({swarm.bite},0.01),0)","bites",2,50,"",fmt="0",key="e2")
 res("Enemies","check.walk_ms","He walks","={player.walk}*{player.walk_x}","m/s",0.5,6,"")

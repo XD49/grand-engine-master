@@ -15,15 +15,23 @@ One page for the coder. [numbers.csv](numbers.csv) here is a real one, with toda
 | A number for the game | `swarm.health,20,health,1,500` | Load it |
 | A result, name starts with `check.` | `check.hits_small,2,hits,1.98,2.02` | **Do not load it.** Work it out in the game and compare |
 
-- Version 1 has 1 date, 102 numbers and 22 results. The order of the rows means nothing.
+- It has 1 date, 100 numbers and 21 results. The order of the rows means nothing.
 - A name never changes and is never used again for something else.
+- **Three names are gone since 25 December:** `patrol.health`, `patrol.bite_every_s` and `check.hits_patrol`. The director decided that a machine on patrol has the raid's health and bite time. `swarm.health` and `swarm.bite_every_s` now count for both. `patrol.bite` stays.
 - `value` is the word `MISSING` when a cell in the sheet is empty.
 - `value` is the word `WRONG` when the sheet itself says no: outside its limits, a wave that comes before the one above it, or a least that is more than its most. So the loader needs no rule of its own for that.
 - `unit` is only for reading.
 
 ## Where each number goes
 
-[homes.csv](homes.csv) has `name,sheet,found,used,why,where`. **Write to the row with `used` = yes.** Never write to the others: they are old copies, or are overwritten.
+[homes.csv](homes.csv) has `name,sheet,found,used,why,where`. **Write to every row with `used` = yes.** Never write to the others: they are old copies, or are overwritten.
+
+Two names have two rows with yes, one for the raid and one for the patrol:
+
+| Name | Write it to |
+|---|---|
+| `swarm.health` | `raidHp` and `patrolHp` in `CrashWatchSettings.cs` |
+| `swarm.bite_every_s` | `biteEveryS` in `SwarmLife.cs` and `patrolBiteEveryS` in `CrashWatchSettings.cs` |
 
 Four are not plain settings:
 
@@ -45,7 +53,7 @@ Four are not plain settings:
 | Fault | What the game does |
 |---|---|
 | The game has a name that no file has ever had | Keeps its own value, lists it as "not in the sheet" |
-| A name that was in the last good file is gone | Refuses the whole file, keeps the last good one, names the number |
+| A name that was in the last good file is gone (not the three gone names above) | Refuses the whole file, keeps the last good one, names the number |
 | `value` is `MISSING`, `WRONG`, not a number, or outside `lowest` and `highest` | The same: refuses the file and names the row |
 | A name twice | The same |
 | A name the game does not know | Loads the rest and shows the name |
@@ -68,7 +76,7 @@ All on flat ground, height 0, full warmth and health 100, no fire. "Hull" in a n
 | `check.log_flame_still_min`, `check.log_flame_hull_min` | One `log` lit whole, in a steady fire, until its flame ends. Wind 0, and the night's wind (6 m/s) with `ShelterAt` = 1. At shelter 1 no wind reaches the wood, so both give 56.8. In the open wind it is a different number: do not use that one |
 | `check.warm_edge_10kw_m` | `WoodFire.WarmEdgeM` at 10 kW |
 | `check.rounds_start`, `check.rounds_crash` | Rounds in the rifle and pack once he has the rifle, and after all cases |
-| `check.hits_small`, `check.hits_patrol` | Body hits with `SwarmRig.HitAgent` until one is dead, in a raid and on patrol |
+| `check.hits_small` | Body hits with `SwarmRig.HitAgent` until one is dead. Run it in a raid and on patrol: both must give the same |
 | `check.charger_hits_open` | Rounds on the charger's open weak spot until it is dead |
 | `check.walk_ms`, `check.run_ms`, `check.swarm_fast_ms` | His walk and run on flat hard ground, and the swarm's top speed |
 | `check.raid_total`, `check.raid_last_s` | The sum of the waves, and the time of the last one |
@@ -76,4 +84,4 @@ All on flat ground, height 0, full warmth and health 100, no fire. "Hull" in a n
 
 ## First step
 
-Load only `swarm.health`. Set it to 30 in the file. The first machine of the raid must take 3 body hits, not 2. Then move the other groups over, one at a time.
+Load only `swarm.health`. Set it to 30 in the file. The first machine of the raid must take 3 body hits, not 2, and so must a machine on patrol. Then move the other groups over, one at a time.

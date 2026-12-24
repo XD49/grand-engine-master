@@ -12,8 +12,8 @@ def crop(pdf,page,first,last,right,rings=()):      # from the row holding `first
 parts=[("t","The balance sheet: each number now stands once",INK,54),("s","No number of the game was changed. 'Now' is printed from your Google Sheet, 'before' from its spare copy.",GR,32),
 ("t","Before: the tab Enemies had the same machine twice",RED,40),("i",crop("pa/tab_7.pdf",0,"swarm.health","patrol.bite_every_s","Lowest",("patrol.health","patrol.bite")))
 ,("t","Before: the tab Homes had 168 rows for 102 numbers",RED,40),("i",crop("pa/tab_13.pdf",0,"world.day_min","world.night_min","File and line")),
-("t","Now: Enemies has one health, one bite, one time",GRN,40),("i",crop("g.pdf",6,"swarm.health","swarm.bite_wind_s","Lowest")),
-("t","Now: the patrol has its own small tab",GRN,40),("i",crop("g.pdf",8,"patrol.health","patrol.after_axe_s","Lowest")),
+("t","Now: one health and one bite time, in the raid and on patrol",GRN,40),("i",crop("g.pdf",6,"swarm.health","swarm.bite_wind_s","Lowest")),
+("t","Now: on patrol only the bite is its own number",GRN,40),("i",crop("g.pdf",8,"patrol.bite","patrol.after_axe_s","Lowest")),
 ("t","Now: 66 old copies are in a grey tab at the end. You never need it.",GRN,40),("i",crop("g.pdf",15,"world.day_min","world.start_hour","File and line"))]
 im=Image.new("RGB",(W,4000),"white"); d=ImageDraw.Draw(im); y=40
 for q in parts:
