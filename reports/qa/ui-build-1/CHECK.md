@@ -1,3 +1,48 @@
+# Check: UI-BUILD-1 again, the approved HUD in the sleeper world
+
+**PASS WITH NOTES.** Eight of my ten notes are answered, one of them (the test keys) not fully. The other two wait for a decision. Note 1 below should be settled before the merge.
+
+Checked at `72aff2a21` on `survival/hud-sleeper-1`: the page, the code change, `sleeper.txt`, `sleeper_world_gate.txt` and all 11 sleeper stills. I ran no Unity. Newest park note: add 164.
+
+1. **By the code, the test keys still work with Alt held.** The check presses 35 keys alone, each with a short tap, never with Alt. These do not ask the new switch (`OldHud.Tests`):
+   - `One/OneRig.cs` 170 to 190: Alt+5 to 8 sets the weather, Alt+N jumps the clock, Alt+Y changes the time, Alt+R starts over, Alt+F9 loads the test save.
+   - `Terrain/TerrainOne.cs` 202 to 212: Alt+F1 changes the fog, Alt+F2 the high view, Alt+F3 the map. Alt+End held for 1 s makes a new land.
+   - `Loop/GunPlay/LoopGun.cs` 415 and 416: Alt+M gives endless ammo, Alt+R switches the old rush.
+   - `FireScene/ColdBody.cs` 100: Alt+O changes the frost.
+   - So "Test text and test keys work only when the menu is ticked" (page line 30) is not true for these. I read this in the code and did not press them. They are older than this job, and he needs two keys to hit one.
+2. **"0 do something" is narrower than it sounds.** The check sees text, a jump of more than 3 m, the pace of time, the wind, the Watcher's state and a large change of fog. It would not see a change of weather, clock, ammo, life or things in the pack.
+3. **The same laid fire gave two answers.** Lit the same way at noon, it said "Lasts the night" in four runs and "Will not last the night" in one. The page says so. This is new evidence against FIRE-STATUS-1, which is still sent back: he cannot depend on words that change by themselves.
+4. **It is built on the play branch before SLEEPER-FIX-1** (`923aeb373`). The merge into today's `70c76666c` has no text conflict; I tried it without changing anything. Both gates must run again after the merge.
+5. **The raid still shows no machine.** The page says so. The HUD during a fight in this world is still unseen.
+
+My ten notes:
+
+| | Note | Now |
+|---|---|---|
+| 1 | Fire words come with it | Lead's decision, said on the page |
+| 2 | Frost hides the HUD | director's decision, said on the page |
+| 3 | H brought old text back | done: H, I, Insert, F3 |
+| 4 | The Watcher's keys | done; see note 1 for the Alt keys |
+| 5 | Approved parts not seen here | said on the page |
+| 6 | Pack beside its drawing | done |
+| 7 | Forced words on every still | done, all 11 |
+| 8 | "The fire he looks at" | done |
+| 9 | Gate files | done; I did not open the new Top pictures |
+| 10 | Pack clicks in this world | done: make, move, halve, drop |
+
+Holds up:
+- `HudGate.Sleeper` and `SleeperWorldGate` say PASSED with 0 errors in their files.
+- One canvas and no old text on every sleeper still.
+- The two red lines are named and not hidden: the "Watcher" button, and the old error in the Watcher's light. That both are older than this job is the page's word; no log for it is in the commit.
+
+For the Lead:
+- **The fire words:** merge the HUD with them switched off (`FireLastSettings.on`), or wait for Coder 5's owed runs? My pick is off. Note 3 makes it stronger.
+- **For the director:** frost over or under the HUD?
+
+Not proved: the siege, build, grid and gun scenes; frame time in this world; `HudGate.Hud` and `HudGate.Top` (the page's word).
+
+## Older check
+
 # Check: UI-BUILD-1, the approved HUD in the sleeper world
 
 **PASS WITH NOTES.** The HUD matches the approved drawings. Notes 1 to 4 should be settled before it goes into the play branch.
