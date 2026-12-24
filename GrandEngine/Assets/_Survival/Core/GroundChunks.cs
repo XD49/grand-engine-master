@@ -377,7 +377,9 @@ namespace GE.Survival.Core
         }
         // gates: the kept pieces that wait for nothing, against a whole fill now. gapM = the worst height; over = vertices further off than the piece's own
         // redraw threshold; quads = triangles split the other way; cover = the worst snow cover / packed share. Returns the pieces compared.
-        public int CompareKept(out float gapM, out int over, out int quads, out float cover, float late = 0f)
+        // gates: where the worst points were (metres from Focus) and what was allowed there. Quad = the height at the middle of a quad split the other way.
+        public sealed class KeptWorst { public float Gap, GapAt, GapLimit, Cover, CoverAt, CoverLimit, Quad, QuadAt, QuadLimit; public int CoverOver, QuadOver; }
+        public int CompareKept(out float gapM, out int over, out int quads, out float cover, float late = 0f, KeptWorst worst = null)
         {
             gapM = cover = 0f; over = quads = 0; int seen = 0; if (filters == null) return 0;
             foreach (var k in kept)
@@ -385,6 +387,7 @@ namespace GE.Survival.Core
                 if (k.N < 0 || dirty.Contains(k.N) || touched.ContainsKey(k.N) || k.Look != LookNow() || k.Hide != HideUnder) continue;
                 int cx = k.N % ChunksX, cz = k.N / ChunksX; float eps = Mathf.Max(EpsFor(cx, cz), k.Eps) + late + 1e-4f; seen++;
                 var f = FillChunkArrays(Data, look, cx * CellsPerChunk, cz * CellsPerChunk, CellsPerChunk, new MeshArrays()); HideIn(f, cx, cz, Box.All);
+                if (worst != null) Worst(worst, f, k.A, cx * CellsPerChunk, cz * CellsPerChunk, eps, eps - late - 1e-4f, late);
                 for (int v = 0; v < f.VertexCount; v++)
                 {
                     float g = Mathf.Abs(f.Vertices[v].y - k.A.Vertices[v].y); gapM = Mathf.Max(gapM, g); if (g > eps) over++;
@@ -393,6 +396,29 @@ namespace GE.Survival.Core
                 for (int t = 2; t < f.IndexCount; t += 6) if (f.Triangles[t] != k.A.Triangles[t]) quads++;
             }
             return seen;
+        }
+        void Worst(KeptWorst w, MeshArrays f, MeshArrays a, int i0, int j0, float eps, float bare, float late)
+        {
+            int wide = Mathf.Min(i0 + CellsPerChunk, Data.Nx - 1) - i0 + 1; float cov = Mathf.Min(0.5f, RedrawCoverEps * bare / Mathf.Max(1e-6f, RedrawEps)) + 1e-3f;
+            float covX = cov + late / Mathf.Max(0.01f, look != null ? look.snowCoverDepth : 1f), covY = cov + late / LooseHidesPacked;
+            float At(int v) => new Vector2(Data.Origin.x + (i0 + v % wide) * Data.Cell - Focus.x, Data.Origin.y + (j0 + v / wide) * Data.Cell - Focus.z).magnitude;
+            for (int v = 0; v < f.VertexCount; v++)
+            {
+                float g = Mathf.Abs(f.Vertices[v].y - a.Vertices[v].y); if (g > w.Gap) { w.Gap = g; w.GapAt = At(v); w.GapLimit = eps; }
+                float x = Mathf.Abs(f.Cover[v].x - a.Cover[v].x), y = Mathf.Abs(f.Cover[v].y - a.Cover[v].y); if (x > covX || y > covY) w.CoverOver++;
+                if (Mathf.Max(x, y) > w.Cover) { w.Cover = Mathf.Max(x, y); w.CoverAt = At(v); w.CoverLimit = x > y ? covX : covY; }
+            }
+            for (int t = 2; t < f.IndexCount; t += 6)
+            {
+                if (f.Triangles[t] == a.Triangles[t]) continue;
+                int c = f.Triangles[t - 2]; float g = Mathf.Abs(Middle(f, t, c) - Middle(a, t, c)); if (g > eps) w.QuadOver++;
+                if (g > w.Quad) { w.Quad = g; w.QuadAt = At(c); w.QuadLimit = eps; }
+            }
+        }
+        static float Middle(MeshArrays m, int t, int c)
+        {
+            int up = m.Triangles[t - 1];
+            return m.Triangles[t] == c + 1 ? (m.Vertices[c + 1].y + m.Vertices[up].y) * 0.5f : (m.Vertices[c].y + m.Vertices[up + 1].y) * 0.5f;
         }
 
         // SMOOTH-1: a player's edit (a scoop, a swing) rebuilds only the chunks it marked itself. Before, the strike called Flush()
