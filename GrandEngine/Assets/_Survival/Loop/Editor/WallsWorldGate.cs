@@ -18,11 +18,12 @@ namespace GE.Survival.Loop.EditorTools
     public static partial class LoopTools
     {
         static readonly Dictionary<int, Vector2> firstSleeper = new Dictionary<int, Vector2> { [1] = new Vector2(20f, 360f), [2] = new Vector2(100f, 350f), [3] = new Vector2(20f, -400f), [4] = new Vector2(320f, -310f), [5] = new Vector2(-330f, 200f) };
-        static int wallsSeed, wallsSeedWas;
+        static int wallsSeed, wallsSeedWas; static float wallsDeg = 10f;
         static TerrainSettings wallsLand;
         static void WallsMake()
         {
             var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-wallsSeed"); wallsSeed = i >= 0 ? int.Parse(a[i + 1]) : 1;
+            i = System.Array.IndexOf(a, "-wallsDeg"); wallsDeg = i >= 0 ? float.Parse(a[i + 1], System.Globalization.CultureInfo.InvariantCulture) : 10f;
             wallsLand = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset"); wallsSeedWas = wallsLand.seed; wallsLand.seed = wallsSeed; // in memory only
             SleeperStart.Set(true); GridWorld.ForceOn = true;
         }
@@ -63,7 +64,7 @@ namespace GE.Survival.Loop.EditorTools
             if (wtPlay == 1) wtFirst = now;
             else { string left = ""; foreach (var k in now) if (!wtFirst.TryGetValue(k.Key, out var w) || (w != k.Value && !(w == "null" && k.Value == "an object"))) left += $" {k.Key}: {w} -> {k.Value};"; Check(left == "", $"T2: the grid's {now.Count} statics start both Plays the same{left}"); }
             var o = firstSleeper.TryGetValue(wallsSeed, out var v) ? v : new Vector2(0f, 400f); yield return WallsGoTo(O.Valley.Player.transform.position + new Vector3(o.x, 0f, o.y));
-            var pl = O.Valley.Player; var at = pl.transform.position + Vector3.forward * 6f; at.y = Gy(at); var s = g.SetSlab(at, 0f, 4f); yield return Frames(5); int walls = 0, floors = 0; string why, said = "";
+            var pl = O.Valley.Player; var at = pl.transform.position + Vector3.forward * 6f; at.y = Gy(at); Check(g.wallStarts, $"T{wtPlay}: Play {wtPlay}: the first wall starts the grid"); var s = g.StartGrid(at, 0f); yield return Frames(5); int walls = 0, floors = 0; string why, said = "";
             for (int x = -1; x <= 1; x++) { var k = new Vector2Int(x, 2); if (g.PieceOk(s, k, 0, out why)) { g.SetWall(s, k, 0); walls++; } else said += $" {k}: {why};"; }
             yield return Frames(3); foreach (var k in new[] { new Vector2Int(0, 2), new Vector2Int(0, 3) }) { float top = g.BaseY(s, new Vector2Int(0, 2), 1); if (g.FloorOk(s, k, 1, top, out why)) { g.SetFloor(s, k, 1, top); floors++; } else said += $" floor {k}: {why};"; }
             yield return Seconds(1f); var w0 = g.PieceAt(s, new Vector2Int(0, 2), 0); bool cell = w0 && BreakCells.All.Contains(w0); if (w0) w0.Damage(9999f); yield return Seconds(4f);
@@ -94,17 +95,18 @@ namespace GE.Survival.Loop.EditorTools
         }
         static string LandUnder(GridBuild g, Vector3 c, string name)
         {
-            int slabs = 0, flat = 0, cells = 0, boxes = 0, boxTry = 0; var spreads = new List<float>(); var snow = new List<float>(); var solid = new List<float>();
+            int slabs = 0, flat = 0, land = 0, landBox = 0, cells = 0, boxes = 0, boxTry = 0; var spreads = new List<float>(); var snow = new List<float>(); var solid = new List<float>();
             for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) for (int y = 0; y < 2; y++)
             {
                 var s = g.SetSlab(c + new Vector3(i * 5f, 0f, j * 5f), y * 45f, 4f); slabs++;
-                foreach (var q in s.Cells.Values) { cells++; if (q.Valid) flat++; spreads.Add(q.Spread); snow.Add(q.At.y - Firm(q.At)); if (Physics.Raycast(q.At + Vector3.up * 8f, Vector3.down, out var h, 9f, ~0, QueryTriggerInteraction.Ignore) && h.point.y > q.At.y + 0.08f) solid.Add(h.point.y - q.At.y); }
+                foreach (var q in s.Cells.Values) { cells++; if (q.Valid) flat++; if (g.PieceOk(s, q.K, 0, out _) || (q.K == Vector2Int.zero && g.WallGround(q))) land++; spreads.Add(q.Spread); snow.Add(q.At.y - Firm(q.At)); if (Physics.Raycast(q.At + Vector3.up * 8f, Vector3.down, out var h, 9f, ~0, QueryTriggerInteraction.Ignore) && h.point.y > q.At.y + 0.08f) solid.Add(h.point.y - q.At.y); }
                 bool all = true; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Mathf.Max(Mathf.Abs(a), Mathf.Abs(b)) == 2 && s.Cells.TryGetValue(new Vector2Int(a, b), out var q2) && !q2.Valid) all = false;
                 boxTry++; if (all) boxes++;
+                bool allL = true; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Mathf.Max(Mathf.Abs(a), Mathf.Abs(b)) == 2 && !g.PieceOk(s, new Vector2Int(a, b), 0, out _)) allL = false; if (allL) landBox++;
                 g.Slabs.Remove(s); if (s.View) Object.Destroy(s.View.gameObject); Object.Destroy(s.Root.gameObject);
             }
             spreads.Sort(); snow.Sort(); float P(List<float> l, float k) => l.Count == 0 ? 0f : l[Mathf.Min(l.Count - 1, (int)(l.Count * k))];
-            return $"{name}: {flat * 100f / cells:0} % of cells flat enough; a whole 5 x 5 box fits at {boxes} of {boxTry} slabs; spread middle {P(spreads, 0.5f):0.00}, 90 % {P(spreads, 0.9f):0.00} m; snow under a cell middle {P(snow, 0.5f):0.00}, 90 % {P(snow, 0.9f):0.00} m; something solid over {solid.Count * 100f / cells:0} % of cells";
+            return $"{name}: {flat * 100f / cells:0} % of cells flat enough; a whole 5 x 5 box fits at {boxes} of {boxTry} slabs; BY THE LAND RULE {land * 100f / cells:0} % of cells hold a wall (rocks and trees counted out), a box fits at {landBox} of {boxTry}; spread middle {P(spreads, 0.5f):0.00}, 90 % {P(spreads, 0.9f):0.00} m; snow under a cell middle {P(snow, 0.5f):0.00}, 90 % {P(snow, 0.9f):0.00} m; something solid over {solid.Count * 100f / cells:0} % of cells";
         }
         static IEnumerator WallsProbeRun()
         {
@@ -128,7 +130,7 @@ namespace GE.Survival.Loop.EditorTools
         public static void WallsWorldGate() => GateGo(WallsGateRun(), SleeperStart.LoopScene, WallsMake);
         static IEnumerator WallsGateRun()
         {
-            yield return WallsUp(); var g = GridWorld.Grid; if (!g) { WallsEnd(); yield break; } System.IO.Directory.CreateDirectory(Out + "walls_cw");
+            yield return WallsUp(); var g = GridWorld.Grid; if (!g) { WallsEnd(); yield break; } System.IO.Directory.CreateDirectory(Out + "walls_cw"); string pic = $"walls_cw/s{wallsSeed}_{wallsDeg:0}deg_";
             var pl = O.Valley.Player; var cam = O.Valley.Camera; var crash = pl.transform.position; Time.captureFramerate = 30;
             Check(g.onLand && I.Inv.CountOf("stick") == 0 && I.Inv.CountOf("cobble") == 0, $"0: the land rules are on and nothing is given ({I.Inv.CountOf("stick")} sticks, {I.Inv.CountOf("cobble")} stones)");
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
@@ -155,42 +157,61 @@ namespace GE.Survival.Loop.EditorTools
                 Debug.Log($"LOOPC WALLS drifts: {onDrift} cells read a solid drift as their ground, {driftOk} of them take a wall");
             }
 
-            // ===== 2. the slope: the spot nearest to 10 degrees over 10 m within 60 m of the sleeper, no tree or rock in it =====
+            // ===== 2. the slope: the spot nearest to wallsDeg (10) degrees over 10 m within 100 m of the sleeper, no tree or rock in it =====
             var o = firstSleeper.TryGetValue(wallsSeed, out var v) ? v : new Vector2(0f, 400f); var sl = crash + new Vector3(o.x, 0f, o.y);
             yield return WallsGoTo(sl); sl = pl.transform.position;
             Vector3 spot = sl, up = Vector3.forward; float deg = 0f, bestOff = 99f;
-            for (int i = -6; i <= 6; i++) for (int j = -6; j <= 6; j++)
+            for (int i = -12; i <= 12; i++) for (int j = -12; j <= 12; j++)
             {
                 var c = sl + new Vector3(i * 8f, 0f, j * 8f); if (!O.Valley.Ground.Contains(c.x - 14f, c.z - 14f) || !O.Valley.Ground.Contains(c.x + 14f, c.z + 14f)) continue;
                 var gr = new Vector3(Gy(c + Vector3.right * 5f) - Gy(c + Vector3.left * 5f), 0f, Gy(c + Vector3.forward * 5f) - Gy(c + Vector3.back * 5f)) / 10f; float a = Mathf.Atan(gr.magnitude) * Mathf.Rad2Deg;
                 c.y = Gy(c); if (Physics.OverlapBox(c + Vector3.up * 2.5f, new Vector3(6f, 1f, 6f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore).Any(h => !(h is MeshCollider) && !h.transform.IsChildOf(pl.transform))) continue;
                 if (Gy(c) - Firm(c) < 0.25f) continue; // real snow on it
-                if (Mathf.Abs(a - 10f) < bestOff) { bestOff = Mathf.Abs(a - 10f); deg = a; spot = c; up = gr.normalized; }
+                if (Mathf.Abs(a - wallsDeg) < bestOff) { bestOff = Mathf.Abs(a - wallsDeg); deg = a; spot = c; up = gr.normalized; }
             }
             Check(bestOff < 1.5f, $"2: the slope: {deg:0.0} degrees over 10 m, {Vector3.Distance(spot, sl):0} m from the sleeper's place, {Gy(spot) - Firm(spot):0.00} m of snow (seed {wallsSeed})");
 
             { var ck = O.Clock; float bt = 0f, bo = 99f; for (float q = 0f; q < 7200f; q += 5f) { float off = Mathf.Abs(GE.Survival.One.DayClock.Hour(ck.S, q) - 13f); if (off < bo) { bo = off; bt = q; } } ck.Set(bt); yield return Seconds(1f); Debug.Log($"LOOPC WALLS the clock: {ck.HourNow:0.0}"); }
 
-            // ===== 3. by hand: the slab, a wall, the costs =====
+            // ===== 3. by hand: no slab, the first wall starts the grid (WALLS-CW-2), the costs =====
             void Give(string id, int n) { for (int i = 0; i < n; i++) I.Inv.Add(id, id == "stick" ? (object)Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>().W.MakeOf("stick", 3f, 0.9f, 0f, spot, spot + Vector3.right) : null); }
-            int Sticks() => I.Inv.CountOf("stick"); Give("cobble", 3); Give("stick", 30);
+            int Sticks() => I.Inv.CountOf("stick"); Give("stick", 30);
             var stand = spot - up * 5.5f; stand.y = Gy(stand) + 0.2f; pl.Place(stand, 0f); yield return Frames(20); KeepHim();
             var post = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(m => m.GetType().Name == "PostWall"); bool PostOn() => post && post.isActiveAndEnabled && (bool)post.GetType().GetProperty("Building").GetValue(post); bool postWas = PostOn();
             yield return GateInput.Tap(Key.B); yield return Frames(4);
-            Check(g.Holding == GridBuild.Piece.Slab, $"3: the real B key holds the stone slab ({g.Holding}: '{g.LastLine}')");
+            Check(g.wallStarts && g.Holding == GridBuild.Piece.Wall, $"3: the real B key holds the wood wall at once, no slab ({g.Holding}: '{g.LastLine}')");
             Check(PostOn() == postWas, "3: B did not also start the old post wall");
-            cam.ResetView(Quaternion.LookRotation(up).eulerAngles.y); yield return Frames(10);
-            yield return GateInput.LookAt(cam, spot, 0.5f); yield return Frames(4); int n0 = g.Slabs.Count; yield return GateInput.Click(); yield return Frames(6);
-            Check(g.Slabs.Count == n0 + 1 && I.Inv.CountOf("cobble") == 0, $"3: the slab by the real aim and left mouse: {g.Slabs.Count - n0} set, {3 - I.Inv.CountOf("cobble")} stones paid ('{g.AimWhy}' '{g.LastLine}')");
-            if (g.Slabs.Count == n0) g.SetSlab(spot, Quaternion.LookRotation(up).eulerAngles.y, g.slabR);
+            var low = spot - up * 2f; low.y = Gy(low); cam.ResetView(Quaternion.LookRotation(up).eulerAngles.y); yield return Frames(10);
+            yield return GateInput.LookAt(cam, low, 0.5f); yield return Frames(4); int n0 = g.Slabs.Count, st = Sticks(); string aimW = g.AimWhy; Vector3 eye = cam.transform.position, eyeF = cam.transform.forward;
+            Shot(pic + "first_ghost", null, null, "WALLS-CW-2: his view: B, and the first wall's ghost, no slab"); yield return GateInput.Click(); yield return Frames(6);
+            Check(g.Slabs.Count == n0 + 1 && g.Slabs[g.Slabs.Count - 1].Free && g.Slabs[g.Slabs.Count - 1].Walls.Count == 1 && st - Sticks() == 3 && I.Inv.CountOf("cobble") == 0, $"3: the first wall by the real aim and left mouse starts the grid: {g.Slabs.Count - n0} grid, {st - Sticks()} sticks (3), no stone ('{aimW}' '{g.LastLine}')");
+            if (g.Slabs.Count == n0) { var fs0 = g.StartGrid(low, Quaternion.LookRotation(up).eulerAngles.y); g.SetWall(fs0, Vector2Int.zero, 0); }
             var slab = g.Slabs[g.Slabs.Count - 1]; yield return Frames(4);
-            Debug.Log($"LOOPC WALLS slab: {slab.Cells.Values.Count(q => q.Valid)} of {slab.Cells.Count} cells flat by the old rule, {slab.Cells.Values.Count(q => g.WallGround(q))} by the land rule");
-            // the box: 5 x 5 with the slab in the middle, its near side (downhill is where he stands)
-            var ring = new List<Vector2Int>(); for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Mathf.Max(Mathf.Abs(a), Mathf.Abs(b)) == 2) ring.Add(new Vector2Int(a, b));
-            var first = ring.Where(k => k.x == 0 || k.y == 0).OrderBy(k => Vector3.Distance(g.CellWorld(slab, k), pl.transform.position)).First(); // the middle of the downhill side
-            yield return GateInput.Tap(Key.B); if (g.Holding != GridBuild.Piece.Wall) { Debug.Log($"LOOPC WALLS after B: {g.Holding}, held to the wall by the gate"); g.Hold(GridBuild.Piece.Wall); }
-            int st = Sticks(); yield return GateInput.LookAt(cam, slab.Cells[first].At, 0.5f); yield return Frames(4); string aimW = g.AimWhy; yield return GateInput.Click(); yield return Frames(6);
-            var w0 = g.PieceAt(slab, first, 0); Check(w0 && st - Sticks() == 3, $"3: a wall on the slope by the real aim and left mouse: {(w0 ? "set" : "NOT set: " + aimW)}, {st - Sticks()} sticks (3)");
+            Debug.Log($"LOOPC WALLS grid: {slab.Cells.Values.Count(q => q.Valid)} of {slab.Cells.Count} cells flat by the old rule, {slab.Cells.Values.Count(q => g.WallGround(q))} by the land rule; its rows run {Mathf.Abs(Mathf.DeltaAngle(slab.Yaw, Quaternion.LookRotation(up).eulerAngles.y)):0} deg off the slope");
+            Check(g.Holding == GridBuild.Piece.Wall, $"3: the build mode stays on after the first piece ({g.Holding})");
+            // the box: 5 x 5, the first wall in the middle of its downhill side
+            var mid = new Vector2Int(0, 2); var ring = new List<Vector2Int>(); for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Mathf.Max(Mathf.Abs(a), Mathf.Abs(b)) == 2) ring.Add(mid + new Vector2Int(a, b));
+            var first = Vector2Int.zero; var next = new Vector2Int(1, 0);
+            st = Sticks(); yield return GateInput.LookAt(cam, slab.Cells[next].At, 0.5f); yield return Frames(4); aimW = g.AimWhy; yield return GateInput.Click(); yield return Frames(6);
+            var w0 = g.PieceAt(slab, next, 0); Check(w0 && st - Sticks() == 3, $"3: the second wall joins it by the real aim, B not pressed again: {(w0 ? "set, " + w0.ShapeName : "NOT set: " + aimW)}, {st - Sticks()} sticks (3)");
+            // the grid's edge: a wall 6 m off joins the same rows; one 20 m off starts its own grid; taken back, that grid is gone
+            {
+                int g0 = g.Slabs.Count; var side6 = g.CellWorld(slab, new Vector2(6f, 0f)); side6.y = Gy(side6); st = Sticks();
+                var by = side6 - up * 3f; by.y = Gy(by) + 0.2f; pl.Place(by, 0f); yield return Frames(20); yield return GateInput.LookAt(cam, side6, 0.5f); yield return Frames(4); aimW = g.AimWhy; yield return GateInput.Click(); yield return Frames(6);
+                var far6 = slab.Walls.FirstOrDefault(w => w && w.K.x >= 5); Check(g.Slabs.Count == g0 && far6, $"3: a wall 6 m along joins the same rows: {(far6 ? "cell " + far6.K : "NOT: " + aimW + " " + g.LastLine)}, {g.Slabs.Count} grid, {slab.Cells.Count} cells now");
+                if (far6) { g.Hold(GridBuild.Piece.Wall); st = Sticks(); yield return GateInput.LookAt(cam, far6.Mid, 0.3f); yield return Frames(4); GridBuild.GateRight = true; yield return Frames(4); Check(Sticks() - st == 3, $"3: right mouse takes it back, {Sticks() - st} sticks (3)"); foreach (var w in slab.Walls.ToList()) if (w && w.K.x >= 5) { Object.DestroyImmediate(w.gameObject); } slab.Walls.RemoveAll(w => !w); }
+                var off = spot + up * 22f; off.y = Gy(off); by = off - up * 3f; by.y = Gy(by) + 0.2f; pl.Place(by, 0f); yield return Frames(20); yield return GateInput.LookAt(cam, off, 0.5f); yield return Frames(4); aimW = g.AimWhy; yield return GateInput.Click(); yield return Frames(6);
+                int g1 = g.Slabs.Count; var own = g.Slabs[g1 - 1]; bool made2 = g1 == g0 + 1 && own.Walls.Count == 1;
+                Check(made2, $"3: a wall {Vector3.Distance(off, spot):0} m off starts its own grid: {g1} grids ('{aimW}' '{g.LastLine}')");
+                if (made2) { yield return GateInput.LookAt(cam, own.Walls[0].Mid, 0.3f); yield return Frames(4); GridBuild.GateRight = true; yield return Frames(4); st = Sticks(); yield return GateInput.LookAt(cam, off + Vector3.Cross(Vector3.up, up), 0.3f); yield return Frames(4); yield return GateInput.Click(); yield return Frames(6);
+                    Check(g.Slabs.Count == g1 && !g.Slabs.Contains(own), $"3: its only wall taken back, that grid is gone and the next wall starts a new one ({g.Slabs.Count} grids)");
+                    var gone = g.Slabs[g.Slabs.Count - 1]; if (gone != slab) { foreach (var w in gone.Walls.ToList()) if (w) Object.Destroy(w.gameObject); g.Slabs.Remove(gone); if (gone.View) Object.Destroy(gone.View.gameObject); } }
+                pl.Place(stand, 0f); yield return Frames(20);
+            }
+            void HisEye(string name, string note)
+            {   // his eye, 1.65 m over the snow, downhill and a little to the side: where he comes home from
+                var sd = Vector3.Cross(Vector3.up, up); var e = spot - up * 7f + sd * 4f; e.y = Gy(e) + 1.65f; Shot(pic + name, e, spot - up * 1f + Vector3.up * 0.4f, note); e = spot + sd * 7.5f - up * 1f; e.y = Gy(e) + 1.65f; Shot(pic + name + "_side", e, spot + Vector3.up * 0.4f, note + ", from its side"); cam.enabled = true;
+            }
             int refusedWalls = 0; string whyW = ""; pl.Place(stand, 0f);
             foreach (var k in ring.OrderBy(k => Vector2Int.Distance(k, first))) if (!g.PieceAt(slab, k, 0)) { if (g.PieceOk(slab, k, 0, out var why)) g.SetWall(slab, k, 0); else { refusedWalls++; whyW = why; } }
             yield return Seconds(1f);
@@ -203,39 +224,39 @@ namespace GE.Survival.Loop.EditorTools
                 foreach (var d in new[] { Vector2Int.right, Vector2Int.up }) { var q = g.PieceAt(slab, w.K + d, 0); if (!q) continue; joints++; float dy = Mathf.Abs(q.transform.position.y - w.transform.position.y); stepMost = Mathf.Max(stepMost, dy); if (dy > 0.02f) steps++; }
             }
             Check(gapMost <= 0f, $"3: no piece's foot ends over the firm ground (the worst {gapMost:+0.00;-0.00} m; the longest foot {footMost:0.00} m, the most over the snow {legMost:0.00} m)");
-            Debug.Log($"LOOPC WALLS tops: {joints - steps} of {joints} joints level, the biggest step {stepMost:0.00} m");
+            Debug.Log($"LOOPC WALLS tops: {joints - steps} of {joints} joints level, the biggest step {stepMost:0.00} m"); HisEye("begun_downhill", "WALLS-CW-2: the box begun DOWNHILL, from his eye height, 7 m off");
 
             // ===== 4. a floor and a stair by hand; the floor across the box; the crumble =====
             // the floor from the uphill side, close (from downhill he sees no wall top: the wall is at his eyes)
             var fk = ring.OrderByDescending(k => Vector3.Dot(g.CellWorld(slab, k) - spot, up)).First(); var fw = g.PieceAt(slab, fk, 0); var fs = g.CellWorld(slab, fk) + up * 2.2f; fs.y = Gy(fs) + 0.2f; pl.Place(fs, 0f); yield return Frames(20);
             g.Hold(GridBuild.Piece.Floor); st = Sticks(); yield return GateInput.LookAt(cam, (fw ? fw.Top : spot) - Vector3.up * 0.01f, 0.3f); yield return Frames(4); aimW = g.AimWhy; yield return GateInput.Click(); yield return Frames(6);
             Check(g.FloorAt(slab, fk, 1) && st - Sticks() == 2, $"4: a floor on the wall by the real aim and left mouse: {(g.FloorAt(slab, fk, 1) ? "set" : "NOT set: " + aimW)}, {st - Sticks()} sticks (2)");
-            var all = new List<Vector2Int>(); for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) all.Add(new Vector2Int(a, b));
+            var all = new List<Vector2Int>(); for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) all.Add(mid + new Vector2Int(a, b));
             string whyF = ""; for (int pass = 0; pass < 6; pass++) foreach (var k in all) if (!g.FloorAt(slab, k, 1)) { float top = g.PieceAt(slab, k, 0) ? g.BaseY(slab, k, 1) : float.NaN; if (float.IsNaN(top)) foreach (var d in GridWall.D4) { var f = g.FloorAt(slab, k + d, 1); if (f) { top = f.TopY; break; } } if (float.IsNaN(top)) continue; if (g.FloorOk(slab, k, 1, top, out var why)) g.SetFloor(slab, k, 1, top); else whyF = why; }
             int floors = slab.Floors.Count(f => f && f.Standing); Check(floors == 25, $"4: the floor across the box: {floors} of 25 units ({whyF})");
-            var outK = first + (Mathf.Abs(first.x) == 2 && Mathf.Abs(first.y) < 2 ? new Vector2Int(first.x / 2, 0) : new Vector2Int(0, first.y / 2));
+            var outK = first + Vector2Int.down;
             g.Hold(GridBuild.Piece.Stair); stand = g.CellWorld(slab, outK + (outK - first) * 3); stand.y = Gy(stand) + 0.2f; pl.Place(stand, 0f); yield return Frames(20);
             st = Sticks(); yield return GateInput.LookAt(cam, slab.Cells.TryGetValue(outK, out var oc) ? oc.At : g.CellWorld(slab, outK), 0.5f); yield return Frames(4); aimW = g.AimWhy; yield return GateInput.Click(); yield return Frames(6);
             var stair = g.PieceAt(slab, outK, 0); Check(stair && stair.Stair && st - Sticks() == 3, $"4: a stair by the real aim and left mouse: {(stair ? "set" : "NOT set: " + aimW)}, {st - Sticks()} sticks (3)");
             g.Hold(GridBuild.Piece.None);
             if (stair) Debug.Log($"LOOPC WALLS the stair: its bottom {stair.transform.position.y - Gy(stand):+0.00;-0.00} m from the snow where he stands, his feet {pl.transform.position.y - Gy(pl.transform.position):+0.00;-0.00} m, {stair.Steps} steps");
             if (stair) { var goal = g.CellWorld(slab, first); var ff = g.FloorAt(slab, first, 1); goal.y = ff ? ff.TopY : goal.y; yield return GateInput.LookAt(cam, goal + Vector3.up * 1.4f, 2f); GateInput.Hold(Key.W, true); float tw = Time.time; float nextS = 0f; while (Time.time - tw < 8f && Mathf.Abs(pl.transform.position.y - goal.y) > 0.15f) { KeepHim(); if (Time.time > nextS) { nextS = Time.time + 1f; Debug.Log($"LOOPC     up the stair: {pl.transform.position.y - goal.y:+0.00;-0.00} m off the floor, {Vector2.Distance(new Vector2(pl.transform.position.x, pl.transform.position.z), new Vector2(goal.x, goal.z)):0.0} m from its middle"); } yield return null; } GateInput.Hold(Key.W, false); yield return Frames(10); Check(Mathf.Abs(pl.transform.position.y - goal.y) < 0.3f, $"4: he walks up the stair with W only onto the floor ({pl.transform.position.y - goal.y:+0.00;-0.00} m off it)"); }
-            var side = Vector3.Cross(Vector3.up, up); Shot("walls_cw/slope_box", spot + side * 9f + Vector3.up * 2.2f, spot + Vector3.up * 0.7f, $"WALLS-CW-1: the 5 x 5 box with its floor and stair on a {deg:0} degree slope, from the side"); cam.enabled = true;
-            Shot("walls_cw/slope_box_downhill", spot - up * 9f + side * 3f + Vector3.up * 1.7f, spot + Vector3.up * 0.7f, "WALLS-CW-1: the same box from downhill: the feet"); cam.enabled = true; yield return Frames(4);
+            var side = Vector3.Cross(Vector3.up, up); Shot(pic + "slope_box", spot + side * 9f + Vector3.up * 2.2f, spot + Vector3.up * 0.7f, $"WALLS-CW-1: the 5 x 5 box with its floor and stair on a {deg:0} degree slope, from the side"); cam.enabled = true;
+            Shot(pic + "slope_box_downhill", spot - up * 9f + side * 3f + Vector3.up * 1.7f, spot + Vector3.up * 0.7f, "WALLS-CW-1: the same box from downhill: the feet"); cam.enabled = true; yield return Frames(4);
             // the snow under the downhill wall goes: the feet show, no gap
             {
                 var dw = slab.Walls.OrderByDescending(w => w ? w.LegM : 0f).First(); float leg = dw.LegM; var F = O.Dig ? O.Dig.Fine : null;
                 if (F != null) { for (float x = -1.5f; x <= 1.5f; x += F.Fine) for (float z = -1.5f; z <= 1.5f; z += F.Fine) F.AddS(Mathf.RoundToInt((dw.transform.position.x + x - F.Data.Origin.x) / F.Fine), Mathf.RoundToInt((dw.transform.position.z + z - F.Data.Origin.y) / F.Fine), -2f); F.Commit(); }
                 yield return Seconds(1.5f); float worst = -9f; foreach (var c in new[] { new Vector2(-.5f, -.5f), new Vector2(.5f, -.5f), new Vector2(-.5f, .5f), new Vector2(.5f, .5f) }) worst = Mathf.Max(worst, dw.transform.position.y - dw.FootM - Firm(g.CellWorld(slab, dw.K + c)));
                 Check(dw.LegM > leg + 0.1f && worst <= 0f, $"4: the snow round the downhill wall taken away: {leg:0.00} to {dw.LegM:0.00} m of foot in sight, the gap under it {worst:+0.00;-0.00} m");
-                Shot("walls_cw/snow_gone", dw.transform.position - up * 5f + side * 2f + Vector3.up * 1.2f, dw.transform.position + Vector3.up * 0.3f, "WALLS-CW-1: the snow under a wall is gone: its feet stand on the ground"); cam.enabled = true; yield return Frames(4);
+                Shot(pic + "snow_gone", dw.transform.position - up * 5f + side * 2f + Vector3.up * 1.2f, dw.transform.position + Vector3.up * 0.3f, "the TEST took the snow away here: the wall's feet stand on the ground"); cam.enabled = true; yield return Frames(4);
             }
 
             // ===== 5. machines: 16 from downhill at him in the box; then the crumble is counted =====
             foreach (var m in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (m.GetType().Name == "CrashWatchPatrol") m.enabled = false; // the crash's own patrol takes the swarm's map back every frame: off for this test
             var rig = Object.FindAnyObjectByType<SwarmRig>(); SwarmLife life; if (rig) rig.Clear();
             if (!rig) { var go = new GameObject("Swarm (walls gate)"); rig = go.AddComponent<SwarmRig>(); life = go.AddComponent<SwarmLife>(); rig.Host = WT; } else life = rig.GetComponent<SwarmLife>();
-            rig.FollowPlayer = true; rig.SetSite(spot); var inBox = g.CellWorld(slab, new Vector2Int(0, 1)); inBox.y = Gy(inBox) + 0.1f; pl.Teleport(inBox, 0f); yield return Frames(10); rig.Target = inBox; rig.ReadGround(); yield return Seconds(1f);
+            rig.FollowPlayer = true; rig.SetSite(spot); var inBox = g.CellWorld(slab, mid); inBox.y = Gy(inBox) + 0.1f; pl.Teleport(inBox, 0f); yield return Frames(10); rig.Target = inBox; rig.ReadGround(); yield return Seconds(1f);
             Debug.Log($"LOOPC WALLS he stands on the box, {pl.transform.position.y - Gy(inBox):+0.00;-0.00} m over the snow under him");
             var from = spot - up * 24f; from.y = Gy(from); int made = rig.SpawnGroup(from, spot - from, 16, SwarmRig.Shape.Clump);
             float real = Time.realtimeSinceStartup, t1 = Time.time, near = 99f, firstBreak = -1f, firstBite = -1f; int up0 = slab.Walls.Count(w => w && w.Blocking), fall0 = g.FloorsFallen, bites0 = life.Bites; bool shot = false; float under = 0f;
@@ -243,7 +264,7 @@ namespace GE.Survival.Loop.EditorTools
             {
                 KeepHim(); if (WorldPlayer.I.Gun) WorldPlayer.I.Gun.GateHeal(); int stand2 = slab.Walls.Count(w => w && w.Blocking); if (stand2 < up0 && firstBreak < 0f) firstBreak = Time.time - t1; if (life.Bites > bites0 && firstBite < 0f) firstBite = Time.time - t1;
                 for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { near = Mathf.Min(near, Vector3.Distance(rig.Pos[k], spot)); under = Mathf.Min(under, rig.Pos[k].y - Gy(rig.Pos[k])); }
-                if (!shot && Time.time - t1 > 12f) { shot = true; Shot("walls_cw/machines", spot - up * 8f + side * 7f + Vector3.up * 3.5f, spot + Vector3.up * 0.5f, "WALLS-CW-1: 16 machines at the box, 12 s in"); cam.enabled = true; }
+                if (!shot && Time.time - t1 > 12f) { shot = true; Shot(pic + "machines", spot - up * 8f + side * 7f + Vector3.up * 3.5f, spot + Vector3.up * 0.5f, "16 machines at the box, 12 s in; the crash patrol is OFF for this test"); cam.enabled = true; }
                 if (firstBreak >= 0f && Time.time - t1 > firstBreak + 20f) break; if (Time.realtimeSinceStartup - real > 400f) { Debug.Log("LOOPC WALLS the attack cut at 400 real seconds"); break; } yield return null;
             }
             int left = slab.Walls.Count(w => w && w.Blocking);
@@ -253,9 +274,9 @@ namespace GE.Survival.Loop.EditorTools
             Check(under > -0.6f, $"5: none sank under the snow top (the lowest {under:0.00} m)");
             rig.Clear();
             // the crumble rule on land: every wall but one corner goes; what nothing holds within 3 falls
-            foreach (var w in slab.Walls.ToList()) if (w && w.Blocking && w.K != new Vector2Int(2, 2)) w.Damage(9999f);
-            yield return Seconds(8f); int hold = slab.Floors.Count(f => f && f.Standing); bool corner = g.PieceAt(slab, new Vector2Int(2, 2), 0);
-            int far = slab.Floors.Count(f => f && f.Standing && Mathf.Abs(f.K.x - 2) + Mathf.Abs(f.K.y - 2) > 3);
+            foreach (var w in slab.Walls.ToList()) if (w && w.Blocking && w.K != mid + new Vector2Int(2, 2)) w.Damage(9999f);
+            yield return Seconds(8f); int hold = slab.Floors.Count(f => f && f.Standing); bool corner = g.PieceAt(slab, mid + new Vector2Int(2, 2), 0);
+            int far = slab.Floors.Count(f => f && f.Standing && Mathf.Abs(f.K.x - 2) + Mathf.Abs(f.K.y - 4) > 3);
             Check(g.FloorsFallen > fall0 && far == 0 && (corner || hold == 0), $"5: the crumble: {g.FloorsFallen - fall0} units fell, {hold} stand round the one wall left ({(corner ? "standing" : "gone")}), {far} of them out of its reach");
 
             // ===== 5b. the same box begun at its uphill side: every top at one height =====
@@ -264,13 +285,35 @@ namespace GE.Survival.Loop.EditorTools
             foreach (var k in ring.OrderByDescending(k => Vector3.Dot(g.CellWorld(slab, k) - spot, up))) if (g.PieceOk(slab, k, 0, out _)) g.SetWall(slab, k, 0);
             yield return Seconds(1f);
             { float lo = 1e9f, hi = -1e9f, leg = 0f; int n = 0; foreach (var w in slab.Walls) if (w && w.Blocking) { n++; lo = Mathf.Min(lo, w.transform.position.y); hi = Mathf.Max(hi, w.transform.position.y); leg = Mathf.Max(leg, w.LegM); }
-              Check(n == 16 && hi - lo < 0.02f, $"5b: begun uphill, the box is level: {n} of 16 walls, {hi - lo:0.00} m between the highest and the lowest, {leg:0.00} m of foot in sight downhill");
-              Shot("walls_cw/slope_box_level", spot + side * 9f + Vector3.up * 2.2f, spot + Vector3.up * 0.7f, "WALLS-CW-1: the same box begun at its uphill side: level"); cam.enabled = true; yield return Frames(4); }
+              HisEye("begun_uphill", "WALLS-CW-2: the same box begun UPHILL, from his eye height, 7 m off");
+              Check(n == 16 && (hi - lo < 0.02f || wallsDeg > 13f), $"5b: begun uphill, the box{(hi - lo < 0.02f ? " is level" : " steps down once a foot would pass " + g.legM.ToString("0.0") + " m")}: {n} of 16 walls, {hi - lo:0.00} m between the highest and the lowest, {leg:0.00} m of foot in sight downhill");
+              Shot(pic + "slope_box_level", spot + side * 9f + Vector3.up * 2.2f, spot + Vector3.up * 0.7f, "WALLS-CW-1: the same box begun at its uphill side: level"); cam.enabled = true; yield return Frames(4); }
+
+            // ===== 5c. the wind behind the box's downhill side, its feet included (the wind comes down the slope, he stands below) =====
+            {
+                var sn = O.Snow; float was = sn.WindDeg; float down = Quaternion.LookRotation(-up).eulerAngles.y; var F2 = O.Dig ? O.Dig.Fine : null;
+                foreach (bool below in new[] { true, false })
+                {
+                    sn.WindDeg = below ? down : Mathf.Repeat(down + 180f, 360f); yield return Seconds(0.3f); var tw = sn.WindToward; var way = new Vector3(tw.x, 0f, tw.y);
+                    float along = Vector3.Dot(way, below ? -up : up); var at0 = g.CellWorld(slab, first); string line = ""; bool stops = true, feetTell = false;
+                    foreach (float m in new[] { 1f, 2f, 3f, 5f })
+                    {
+                        var p = at0 + way * m; if (!below) p = g.CellWorld(slab, new Vector2Int(0, 4)) + way * m; p.y = Gy(p);
+                        float body = sn.ShelterAt(p, 1f), fire = sn.FireShelterAt(p); var off2 = new List<Collider>(); foreach (var w in slab.Walls) if (w) foreach (var c in w.Colliders) if (c.enabled && c.name.StartsWith("col foot")) { c.enabled = false; off2.Add(c); }
+                        float bodyF = sn.ShelterAt(p, 1f), fireF = sn.FireShelterAt(p); foreach (var c in off2) c.enabled = true;
+                        var keep = new List<Collider>(sn.ExtraWalls); sn.ExtraWalls.Clear(); float body0 = sn.ShelterAt(p, 1f), fire0 = sn.FireShelterAt(p); sn.ExtraWalls.AddRange(keep);
+                        line += $"  {m:0} m: body {body0:0.00} -> {body:0.00} (no feet {bodyF:0.00}), fire {fire0:0.00} -> {fire:0.00} (no feet {fireF:0.00});"; if (m <= 3f && (body < body0 + 0.05f || fire < fire0 + 0.05f)) stops = false; if (fire > fireF + 0.02f || body > bodyF + 0.02f) feetTell = true;
+                    }
+                    Debug.Log($"LOOPC WALLS wind {(below ? "down the slope, he is below the box" : "up the slope, he is above it")} (off the slope's line by {Mathf.Acos(Mathf.Clamp(along, -1f, 1f)) * Mathf.Rad2Deg:0} deg; share of the wind stopped, no wall -> wall):{line}");
+                    if (below) { Check(stops, "5c: below the box in a wind down the slope the walls stop more of it for his body and for a fire, to 3 m"); Check(feetTell, "5c: the feet stop some of it themselves (less without them)"); }
+                }
+                sn.WindDeg = was;
+            }
 
             // ===== 6. a breaker at a fresh wall =====
             foreach (var w in slab.Walls.ToList()) if (w) Object.Destroy(w.gameObject); slab.Walls.Clear(); foreach (var f in slab.Floors.ToList()) if (f) Object.Destroy(f.gameObject); slab.Floors.Clear(); yield return Seconds(1f);
-            int row = 0; for (int a = -2; a <= 2; a++) if (g.PieceOk(slab, new Vector2Int(a, -2), 0, out _)) { g.SetWall(slab, new Vector2Int(a, -2), 0); row++; }
-            var rowAt = g.CellWorld(slab, new Vector2Int(0, -2)); var outward = (rowAt - g.CellWorld(slab, Vector2Int.zero)); outward.y = 0f; outward.Normalize(); var bat = rowAt + outward * 20f; bat.y = Gy(bat);
+            int row = 0; for (int a = -2; a <= 2; a++) if (g.PieceOk(slab, new Vector2Int(a, 0), 0, out _)) { g.SetWall(slab, new Vector2Int(a, 0), 0); row++; }
+            var rowAt = g.CellWorld(slab, first); var outward = (rowAt - g.CellWorld(slab, mid)); outward.y = 0f; outward.Normalize(); var bat = rowAt + outward * 20f; bat.y = Gy(bat);
             var br = SwarmBreaker.Make(bat, -outward); float t2 = Time.time; int rowUp = row; while (Time.time - t2 < 60f) { KeepHim(); if (WorldPlayer.I.Gun) WorldPlayer.I.Gun.GateHeal(); rowUp = slab.Walls.Count(w => w && w.Blocking); if (rowUp < row) break; yield return null; }
             Check(rowUp < row, $"6: a wall breaker breaks the row on the slope: {row - rowUp} of {row} pieces after {Time.time - t2:0} s"); if (br) Object.Destroy(br.gameObject);
             WallsEnd();

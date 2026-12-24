@@ -25,7 +25,8 @@ namespace GE.Survival.Loop.Grid
             if (!Grid)
             {
                 Grid = fire.gameObject.AddComponent<GridBuild>();
-                Grid.startStones = Grid.startSticks = Grid.looseStones = Grid.looseSticks = 0; Grid.startAmmo = false; Grid.testSlab = false; Grid.onLand = true;
+                Grid.startStones = Grid.startSticks = Grid.looseStones = Grid.looseSticks = 0; Grid.startAmmo = false; Grid.testSlab = false; Grid.onLand = true; Grid.wallStarts = true; // WALLS-CW-2: no slab here
+                if (!Grid.GetComponent<WallsTune>()) Grid.gameObject.AddComponent<WallsTune>();
                 Debug.Log("GRID in the one world: on (no start pack)");
             }
             enabled = false;
