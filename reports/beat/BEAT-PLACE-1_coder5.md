@@ -65,3 +65,7 @@ Only the places file changed. Gate passed again on seeds 1 to 3. The numbers abo
 2. **A thing inside the screen's frame within 100 m: 16 s, 2% of the walk.** The 30% counts the whole front half round him, also what is off the screen to the sides. Within 100 m all round: 64%.
 3. The gate printed the Level Designer's old "42 to 44%" in one line. The line is changed in the code; not compiled or run yet, the PC is held.
 4. Seed 2 has four things within 70 m of sleeper 3 (LD-SLEEPER-LIST-4), by the Checker's count. The Level Designer repairs that in the places file.
+
+## 12-24, late: the places file copied again (main 091ce7a7f)
+
+The Level Designer moved four things on seed 2 out of the raid ground of sleeper 3. Seeds 1 and 3 are the same. **The gate has NOT run on this file**: the PC is held for the director's play. Owed at the next run.
