@@ -9,7 +9,7 @@ Raid coder, 24 Dec 2026. Branch survival/env-1. All of it works only with the Wa
 3. **In the crash world, one he looks at stays until it is 150 m away, also in thick fog.** The code asks what the camera draws, not what the fog hides, and the camera there draws far beyond 150 m. On the siege field it draws only about 45 m, so there they can vanish at that distance in his direction. Read in the code; not run in the crash world.
 4. **One that meets him on its way home turns on him.** Then it stays with him until he kills it or gets 25 m away for 90 s.
 5. **Tested on the flat siege field with an 8 s wait,** not 90 s, and not on the crash world's land.
-6. **Co-op is not tested.** "Out of his picture" looks through one camera only. The other co-op fault is fixed in the code: while one player lies dead, another living one still holds them. No test has two players.
+6. **Co-op is not tested.** "Out of his picture" looks through one camera only. The other co-op fault is fixed in the code: while one player lies dead, another living one still holds them. That fix does nothing in play yet: only a test fills the list of players (`SwarmLife.Players`). No leaving test has two players.
 7. **If the eye finds him while he lies dead, no raid starts.** The clock refuses for those 4.5 s. The eye should not find a dead man: Coder 3's side.
 8. **The eye is not joined yet.** The two lines for it belong in Coder 3's file and have not been compiled there.
 
@@ -35,7 +35,8 @@ What I changed in the test, so it asks less than at first:
 New tests:
 - **The 150 m rule (L9).** He looks at one machine all the way on a clear day. It is taken away at 150.0 m, in both runs.
 - **A meeting on the way home (L8).** He waits at its home, 45 m off. It walks 10 s, turns on him at 24 m and hunts him.
-- **After his death (D6).** Five were there. The first left 8 s after he died, and all five were taken away within 25 s of it. None counted as a kill. Death gate run 3 was red because the test began its count only after he woke; run 4 is green.
+- **What L8 and L9 set by hand:** the machine's home, the camera's far distance (500 m), and the scene's look, which is off.
+- **After his death (D6).** Five were there. The first left 8 s after he died, and all five were taken away within 25 s of it. The last one is partly the test's doing: at 25 s the test turns his view away, and it went in that same second. None counted as a kill. Death gate run 3 was red because the test began its count only after he woke; run 4 is green.
 
 ## The rule for a sleeper in the wild (proposed, built)
 
