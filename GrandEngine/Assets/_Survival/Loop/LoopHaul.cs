@@ -134,8 +134,19 @@ namespace GE.Survival.Loop
 
         // no run with a log in the arms, dragged, or the rope in the hand: the walker's own input is set aside for the loop's (the same
         // keys, Shift not read); the gate's autopilot (MoveRig.Drive) is left alone
+        /// <summary>The full map is up: he stands still, a log in his arms or not</summary>
+        public static bool StandStill;
         void Runless()
         {
+            if (StandStill)
+            {
+                if (ownInput)
+                {
+                    one.Valley.Player.Move = Vector2.zero;
+                    one.Valley.Player.Sprint = false;
+                }
+                return;
+            }
             NoRun = settings.haulNoRun && (LogInHands != null || Roped);
             var sv = one.FixedValley; var input = sv ? sv.Input : null; if (!input) return;
             bool driven = one.Move && one.Move.Current != null && !one.Move.Current.Done;

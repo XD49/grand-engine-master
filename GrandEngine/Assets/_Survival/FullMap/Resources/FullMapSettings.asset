@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a410c5ccaaef7549a3ed4ef65f4626f, type: 3}
+  m_Name: FullMapSettings
+  m_EditorClassIdentifier: GE.Survival.FullMap::GE.Survival.FullMap.FullMapSettings
+  on: 0
+  radar: 0
+  openFire: 0
+  moveS: 0.25
+  turnS: 4
+  walkedM: 25
+  findM: 30
+  budgetMs: 2.5
+  heightSteps: 5
+  ring: {fileID: 2800000, guid: 350c8006a35092348967fb36e5bd78fa, type: 3}
+  plate: {fileID: 2800000, guid: 84b29f165d43f5c49b997bb5c7fdb72e, type: 3}
+  plateNormal: {fileID: 2800000, guid: 55cfd4374f7e0b6488c6ec308e27f3fd, type: 3}
+  glassShader: {fileID: 4800000, guid: 507ce199326339a41bc2f06b18ab137b, type: 3}
+  plateShader: {fileID: 4800000, guid: 0c11fd7d94e8a0540a71033215975f83, type: 3}

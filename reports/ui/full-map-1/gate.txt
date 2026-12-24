@@ -1,0 +1,63 @@
+   ok   the crash world, the HUD and the map are there
+-- up and down
+   ok   the mouse is his before
+   ok   M raises it in 0.26 s (one frame is 0.029)
+   ok   the sound is as loud as before, the game does not pause
+   ok   his keys are held, the mouse is still locked
+   ok   of the HUD only the two bars are left ()
+   ok   the mouse turns nothing
+   ok   M drops it: his keys are back, the mouse is locked
+   ok   the rest of the HUD is back
+-- a key that acts drops it and is then done
+   ok   while it drops he stands (0.00 m)
+   ok   W still held: he walks right after (2.3 m in 1.2 s)
+   ok   M while he walks: it stays up and he stands, W held (0.00 m)
+   ok   dropped with M: he walks on (1.2 m)
+   ok   Space held: down, then one jump (1)
+   ok   Escape drops it, the mouse stays locked
+   ok   Digit5 drops it, the mouse stays locked
+   ok   LeftCtrl drops it, the mouse stays locked
+   ok   and he crouches
+   ok   Tab: the map is down and the pack is open with a free mouse
+   ok   Tab again: closed
+-- in the air it is refused
+   ok   falling: refused (he is in the air), not a word
+-- with a log
+   the log 1.3 m off, 19 kg; aimed: wood split log 20cm 1.20m id 161 direct True cost 10.359; no item; bundle False; 
+   after F: hands 1, held True, still lying about True, said 'took the split log'
+   a log (split log) taken with F: True (dragged False, no run True)
+   ok   the map is up over a log, he stands
+   ok   W: he stands till it is down (0.00 m), then hauls on (1.2 m), the log still his
+-- hits
+   ok   health and warmth fall by cold: it stays up
+   ok   a real bite: gone in the same frame (a bite, frames 1746 and 1746), 1 bite
+   ok   his keys are back at once
+   the charger did not reach him (map up True, ): not proved
+-- the save
+   saved (debug, world): 1240 KB, 25 pages
+   loaded (debug save)
+   ok   saved and loaded: 3 of 3 places walked, 0 of 0 sleepers, radar Middle120
+   ok   an old save without a map: loads, the map knows nothing
+-- the amber's edge
+   ok   the amber's edge: 17 of 17
+   noon: 516 amber dots of 1.1 m, open wind 1.2 m/s; at the edge the ring agrees at 17 of 17 places
+   ok   the amber's edge: 17 of 17
+   night: 326 amber dots of 1.1 m, open wind 0.5 m/s; at the edge the ring agrees at 17 of 17 places
+-- stills
+   the night's own weather after 151 s: Blizzard
+   still 0_night_80_nothing_placed: clock 0.00 light, weather Blizzard, wind 2.9 m/s, felt -8.4, warmth 88, life 100, machines drawn 2, warm dots 29, ground dots 400, radar Early80, sleepers found 0, fires known 5, gaze Wandering, the map's asking: mean 0.9 ms a frame, worst 12.9 ms, height step 5 m
+   still 1_night_80: clock 0.00 light, weather Blizzard, wind 4.5 m/s, felt -10.2, warmth 78, life 100, machines drawn 10, warm dots 1, ground dots 1140, radar Early80, sleepers found 0, fires known 5, gaze Wandering, the map's asking: mean 1.0 ms a frame, worst 12.5 ms, height step 5 m
+   still 1b_night_80_open_fires_shown: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -16.1, warmth 65, life 100, machines drawn 7, warm dots 160, ground dots 1140, radar Early80, sleepers found 0, fires known 5, gaze Wandering, the map's asking: mean 1.0 ms a frame, worst 12.8 ms, height step 5 m
+   still 2_night_120: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -17.2, warmth 48, life 100, machines drawn 12, warm dots 0, ground dots 1330, radar Middle120, sleepers found 0, fires known 4, gaze Wandering, the map's asking: mean 0.6 ms a frame, worst 7.2 ms, height step 5 m
+   still 3_night_160: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -18.1, warmth 30, life 100, machines drawn 13, warm dots 0, ground dots 527, radar Late160, sleepers found 0, fires known 4, gaze Wandering, the map's asking: mean 0.7 ms a frame, worst 17.7 ms, height step 15 m
+-- a sleeper found, and the Watcher's hold
+   ok   a sleeper seen from 19 m is found
+   still 6_sleeper_and_hold: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -25.7, warmth 76, life 100, machines drawn 0, warm dots 0, ground dots 0, radar Early80, sleepers found 1, fires known 4, gaze Wandering, the map's asking: mean 0.1 ms a frame, worst 4.6 ms, height step 30 m
+-- the clip
+   still 4_day_80: clock 1.00 light, weather Snowfall, wind 1.2 m/s, felt -0.7, warmth 93, life 100, machines drawn 0, warm dots 66, ground dots 1140, radar Early80, sleepers found 1, fires known 4, gaze Wandering, the map's asking: mean 0.4 ms a frame, worst 8.9 ms, height step 5 m
+-- forty machines
+   still 5_forty_machines_day: clock 1.00 light, weather Snowfall, wind 1.2 m/s, felt -1.0, warmth 93, life 100, machines drawn 40, warm dots 60, ground dots 1140, radar Early80, sleepers found 1, fires known 4, gaze Wandering, the map's asking: mean 0.8 ms a frame, worst 9.4 ms, height step 5 m
+   ok   40 drawn of 40 alive in reach
+-- the end
+   ok   errors logged: 0
+GATE PASSED
