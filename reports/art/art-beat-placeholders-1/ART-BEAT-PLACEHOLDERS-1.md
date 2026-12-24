@@ -43,7 +43,10 @@ Twelve are small, four are big (K09, K10, K15, K16) and four are tall (K17 to K2
 
 I drew each one alone, 80 m away in the day fog, turned 0, 30, 60 and 90 degrees. Then I compared all 190 pairs by colour and by outline.
 
-- **No pair is close in both.** The pairs with the closest colours have quite different outlines, 38 % overlap at most.
+- **No pair is close in both.** "Close" has no fixed limit here, so these are the nearest pairs in both: the cone and the steps (colour difference 14, outline overlap 71 %), and the arch and the ball (12 and 64 %). A colour difference of 2 to 3 is just seen side by side.
+- The pairs with the closest colours have quite different outlines, 38 % overlap at most.
+- **This holds for 80 m only.** At 120 m, by the Checker's count, the mushroom and the ring are at 8 and 55 %, and the reel and the steps at 8 and 56 %. The small markers are only 4 to 14 pixels tall there.
+- **I tested the four glowing ones without their glow.** The Checker drew them glowing at strength 1, and the result is the same.
 - The closest pair by outline is the box and the ball, 81 %. One is red, the other green.
 - The closest pair by colour is the table and the diamond. One is a small table, the other is five times as tall.
 - My first colours were bad. Brown, navy, wine, dark green and black all became the same grey in the fog. I picked new ones by how they look at 80 m.
