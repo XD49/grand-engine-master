@@ -30,7 +30,7 @@ namespace GE.Survival.WatchBeam.RaidLight
 
         public Vector3? Spot { get; private set; }  // where the raid goes now; null = the raid is as it was
         public int Recentres { get; private set; }  // read-outs
-        bool away;
+        bool away, homeDue; // homeDue: the map is still to go back to the sleeper (a pile stands on it)
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         // the light's spot while it is on him, on the spot where it lost him, or searching. Blinded: the last spot it had
@@ -48,10 +48,11 @@ namespace GE.Survival.WatchBeam.RaidLight
                 on = away || rc.Source.Taken || rc.Source.Dropped;
             }
             else away = false;
+            if (homeDue && Spot == null) Home();
             var at = on ? Light() : null;
             if (at == null) { LetGo(); return; }
             if (Spot == null) Debug.Log($"RAIDLIGHT the raid follows the light, {Flat(at.Value - rc.Source.transform.position).magnitude:0} m from the sleeper");
-            Spot = at; var off = Flat(at.Value - rig.Site);
+            Spot = at; homeDue = false; var off = Flat(at.Value - rig.Site);
             if (off.sqrMagnitude > recentreM * recentreM && rig.Piles == 0) { rig.SetSite(at.Value); Recentres++; } // a pile keeps cells of this map: it waits until none stands
             rig.FollowPlayer = false; rig.Target = at.Value;
             foreach (var b in SwarmBreaker.All) if (b && b.FromRaid && b.Now != SwarmBreaker.State.Dead) b.LeaveTo = at;
@@ -61,8 +62,13 @@ namespace GE.Survival.WatchBeam.RaidLight
         {
             if (Spot == null) return; Spot = null; foreach (var b in SwarmBreaker.All) if (b) b.LeaveTo = null;
             var rc = RaidClock.I; var rig = SwarmRig.I; if (!rc || !rc.Source || !rig) return;
-            if (Flat(rig.Site - rc.Source.transform.position).sqrMagnitude > 1f) rig.SetSite(rc.Source.transform.position); rig.Target = rc.Source.FireSpot;
+            rig.Target = rc.Source.FireSpot; homeDue = true; Home();
             Debug.Log("RAIDLIGHT the raid is the fire's again");
+        }
+        void Home() // the map back to the sleeper; a pile keeps cells of this map, so it waits until none stands
+        {
+            var rc = RaidClock.I; var rig = SwarmRig.I; if (!rc || !rc.Source || !rig) { homeDue = false; return; }
+            if (rig.Piles > 0) return; homeDue = false; if (Flat(rig.Site - rc.Source.transform.position).sqrMagnitude > 1f) rig.SetSite(rc.Source.transform.position);
         }
         // the raid clock asks at each wave
         (Vector3, Vector3, float?)? Where(SwarmSleeper s)

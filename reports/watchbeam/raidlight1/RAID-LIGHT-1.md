@@ -5,6 +5,7 @@ the raid follows the light (`RaidLight.follow`, on in this branch) and the view 
 
 ## Weak points first
 
+0. **The trips home below are one seed, one trip each, and did not start equal.** They show that the early take is deadly. They do not show what the light adds.
 1. **Hiding behind a rock no longer saves him.** In all 9 runs with the light on, a group of machines reached him behind the rock and bit until the run ended, though the Watcher never found him again. This is the 25 m rule: machines hunt within 25 m without seeing him. Measured, not changed.
 2. **In the first 60 s after he leaves the fire, no more machines reach him than before** (far rock: old 5, 4, 2; new 2, 4, 2; these are the ones that were at him when he left). The new raid needs about 65 s to get to a rock 98 m off. The difference in 60 s is how many are closing in: 5, 5, 5 within 25 m before, 21, 22, 14 now.
 3. **At the near rock (32 m) the light changes almost nothing.** The 25 m rule already brought them there.
@@ -17,6 +18,51 @@ the raid follows the light (`RaidLight.follow`, on in this branch) and the view 
 10. The view closes by day only. By night the world's own fog is already nearer than 60 m, so nothing changes then. Not run at night.
 11. Only 40 machines can be alive at once, so waves 7 to 9 made none in every run (nobody was shot). Old behaviour, same in all runs.
 12. The full gates are not run on this branch. Run: the raid clock's own gate (below).
+13. **With the light on, waves are made close to him while he flees**: 26 to 48 m from his eye, where the fog hides only 9 to 19 %. Before, 91 to 131 m at the far rock, one at 46 m. They can be seen appearing.
+14. The raid's table is over about 75 s after he leaves (far rock). The machines at him bite on.
+15. The way map was rebuilt 22 to 27 times a run with the light on, never with it off. That may be part of the frame cost; not traced.
+16. **The rock and fire runs below were made without SLEEPER-FIX-1** (70c76666c) and are not repeated. No run has both switches on while he flees. The trips home above have the fix.
+17. New since b913298cf: the map now waits to move back until no machine pile stands on it. It compiles and the trips ran with it, but no run made that exact moment happen, so it is not proven.
+
+## The trip home with the core
+
+**Core taken BEFORE the raid was cleared: he dies, light on or off (4 of 4 trips). Core taken AFTER it was cleared: he gets home, light on or off (2 of 2 trips).**
+The office's taught bot (office/corehome-1 @ 2266063e8) lights the sleeper, fights from the top, takes the core and goes back 362 m along his own footsteps. Seed 1, one trip each.
+
+**What these trips do not show: what the light adds.** They did not start equal. When he took the core in the run-home pair, 8 machines were alive with the light on and 21 with it off. The light had pulled for 0 s until then, so that difference is not the light's. One trip each cannot separate the two.
+
+The early take is the one that answers the director's question (can he just run?). The run-home pair is the plainest case: he takes the core as soon as the ice is off and runs. **He does not shoot on the way, which a player would.**
+
+| core taken | BEFORE clearing, runs home | | BEFORE clearing, stands and shoots | | AFTER clearing | |
+|---|---|---|---|---|---|---|
+| the light rule | **on** | **off** | on | off | on | off |
+| **the raid at the sleeper**: s | 126 | 127 | 127 | 130 | 128 | 127 |
+| sent / killed | 53 / 48 | 53 / 35 | 53 / 41 | 53 / 48 | 53 / 37 | 53 / 44 |
+| within 25 m / reached him / bites | 0 / 0 / 0 | 34 / 4 / 2 | 12 / 1 / 1 | 6 / 1 / 0 | 1 / 1 / 1 | 13 / 0 / 0 |
+| **after the thaw, before the core**: s | 6 | 6 | 6 | 6 | 49 | 64 |
+| within 25 m / reached him / bites | 0 / 0 / 0 | 8 / 0 / 0 | 7 / 0 / 0 | 0 / 0 / 0 | 41 / 0 / 0 | 40 / 7 / 0 |
+| **the walk home**: does he get home | **no, dead after 23 s, 34 m** | **no, dead after 23 s, 25 m** | no, dead after 37 s, 11 m | no, dead after 35 s, 11 m | yes, 257 s | yes, 260 s |
+| within 25 m | 26 | 28 | 46 | 39 | 0 | 0 |
+| reached him | 5 + the breaker | 11 | 2 + the breaker | 8 + the breaker | 0 | 0 |
+| bites | 8 | 8 | 0 | 1 | 0 | 0 |
+| health / warmth at the end | 0 / 91 | 0 / 91 | 0 / 85 | 0 / 86 | 69 / 0 | 51 / 0 |
+
+- **Do the light and the machines stay with him?** Run-home, light on: the light is on him 11 s and off him 12 s of the 23 s. The machines are within 25 m from the 5th second to the end. Light off: on him 10 s, off him 12 s; machines within 25 m the whole time. He dies too early to say what happens over a longer run.
+- **After clearing, the walk home is empty.** No machine is alive, so the light has nothing to pull. The cold is what is left: he comes home at warmth 0 both times.
+- **The raid clock still says "on" (wave 9) with nobody alive**, the whole way home. There is no sign that a raid is over. The office found the same.
+- **Snow under him:** 0.20 m loose on the way out and on the way back over the same ground, at all 13 points measured in the run-home pair (7 and 6). That is only the first 34 m. In both trips that got home he is slowed to 0.7 m/s from about 57 to 17 m before the crash; the office tester has the trace of that snow jump.
+- Two more run-home trips with the light on are void: the game pauses itself when its window loses the focus. The recorder now switches that off. No pause in the two run-home trips shown. The trip "after clearing, light off" had six such pauses on the way home, each over at once.
+
+Pictures from an extra camera (no screen effects, no HUD). Trip forced: clock set to 12:00, seed 1. Weather: the game's own. Warmth and health are his own here, nothing held.
+
+![run home, light on](runhome_on.jpg)
+![run home, light off](runhome_off.jpg)
+
+**Three test lines changed in `CrashWatch/Editor/CwProbeWalk.cs`, for whoever merges later** (the office changes the same file; all off by default):
+1. `phase30 = "clearing what is left, on top"; ...`: `-cwEarly` skips the clearing.
+2. `float tWarm = Time.time; while (!early && ...`: `-cwEarly` skips the warming up.
+3. `System.Func<bool> homeStop = ...`: `-cwRunHome` makes him not stop for machines.
+With `-cwEarly` the log's "cleared in ... s" is meaningless.
 
 ## What it does
 
@@ -51,7 +97,7 @@ The pictures from above come from an extra camera and are over-bright in the lig
 - He stays at the fire: the machines went for the fire in every line of all six runs, light on him or not.
 - The core taken (by code) while he stands there, one run each: they go for the light. 27 machines reached him in 60 s, against 15 with the switch off. Bites over 120 s: 100 against 134.
 - Hook empty: 420 machines in 45 waves stand in exactly the same places, with the same next random number, as with the old `Send`.
-- The raid clock's own gate: all checks pass, no exceptions (siege scene, with nothing in the hook).
+- The raid clock's own gate: all checks pass, no exceptions (siege scene, with nothing in the hook), on b913298cf and again on the merged code: `runs/raidclock_gate.txt`.
 
 ## The view closes in (he stays at the fire, seeds 1, 2, 3)
 

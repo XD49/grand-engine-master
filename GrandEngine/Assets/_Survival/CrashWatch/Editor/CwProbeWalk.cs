@@ -326,7 +326,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(sl.BlastT > 0f, $"8: the last pulse is the blast (killed {sl.BlastKilled}, thrown {sl.BlastThrown}); gaze {g.State}; {(rig ? rig.Alive : 0)} alive after it");
 
             // ===== 9. what is left, cleared from the top; warm at the fire =====
-            phase30 = "clearing what is left, on top"; float tClear = Time.time; logT = Time.time;
+            phase30 = "clearing what is left, on top"; bool early = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwEarly") >= 0; float tClear = early ? -1e4f : Time.time; /* -cwEarly (RAID-LIGHT-1): no clearing, he takes the core as soon as the ice is off */ logT = Time.time;
             while (!Dead30 && Time.time - tClear < 240f && (gun.InMag + gun.RifleMags > 0 || (box != null && box.Rifle > 0)))
             {
                 var rc = RaidClock.I; bool tableDone = !(rc && rc.Running) || rc.Wave >= rc.Waves; bool none = !rig || rig.Alive == 0; var brk = Breaker30(pl.position, 150f);
@@ -341,7 +341,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             GateInput.Mouse(false); GateInput.Hold(Key.R, false);
             if (Dead30) { yield return Died30(sl, inv, false); yield break; }
             { var bl = Breaker30(pl.position, 1e4f); Say($"  cleared in {Time.time - tClear:0} s: {Line(tRaid)}; the breaker: {(bl ? $"ALIVE {Flat(bl.transform.position - pl.position).magnitude:0} m off, {bl.Now}, hp {bl.Hp:0}, crashes {bl.Crashes}" : "dead or none")}; rounds at its vent {ventShots40}"); }
-            float tWarm = Time.time; while (!Dead30 && cb30.Warmth < 95f && Time.time - tWarm < 150f) { int k = Nearest30(pl.position, out float bd); if (k >= 0 && bd < 60f && OnTop30(sl)) Shoot30(cam, gun, k, bd); else GateInput.Mouse(false); yield return null; }
+            float tWarm = Time.time; while (!early && !Dead30 && cb30.Warmth < 95f && Time.time - tWarm < 150f) { int k = Nearest30(pl.position, out float bd); if (k >= 0 && bd < 60f && OnTop30(sl)) Shoot30(cam, gun, k, bd); else GateInput.Mouse(false); yield return null; }
             GateInput.Mouse(false);
             Say($"  warmed at the fire {Time.time - tWarm:0} s: warmth {cb30.Warmth:0}, fire {Kw():0.0} kW, it is {O.Clock.Face}");
 
@@ -368,7 +368,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // the way he came: his own footsteps from the walk out (every 6 m), in reverse; the nearest one ahead of him first
             var way = new List<Vector3>(crumbs30); way.Reverse(); way.Add(sp); int wi = 0; { float bd = 1e9f; for (int i = 0; i < way.Count; i++) { float d = Flat(way[i] - pl.position).magnitude; if (d < bd) { bd = d; wi = i; } } }
             Say($"  home by his own footsteps: {crumbs30.Count} points from the walk out, starting at the {wi + 1}th, {Flat(way[wi] - pl.position).magnitude:0} m off");
-            System.Func<bool> homeStop = () => { deepR = Mathf.Max(deepR, wk.WaterHere); wetR = Mathf.Max(wetR, wk.Wet); if (Time.time - walkLog > 30f) { walkLog = Time.time; Nearest30(pl.position, out float b0); var mbH = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null; Say($"  home {Time.time - tRun:0} s: {Flat(pl.position - sp).magnitude:0} m to go (footstep {wi + 1} of {way.Count}); warmth {cb30.Warmth:0}, health {cb30.Health:0}, stamina {(mbH ? mbH.Stamina : 0f):0}, speed {wk.Speed:0.0}; wet {wk.Wet:0.00}; alive {(rig ? rig.Alive : 0)}, nearest {(b0 > 1e8f ? "none" : b0.ToString("0") + " m")}; gaze {g.State}; it is {O.Clock.Face}"); } return Near30(25f); };
+            System.Func<bool> homeStop = () => { deepR = Mathf.Max(deepR, wk.WaterHere); wetR = Mathf.Max(wetR, wk.Wet); if (Time.time - walkLog > 30f) { walkLog = Time.time; Nearest30(pl.position, out float b0); var mbH = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null; Say($"  home {Time.time - tRun:0} s: {Flat(pl.position - sp).magnitude:0} m to go (footstep {wi + 1} of {way.Count}); warmth {cb30.Warmth:0}, health {cb30.Health:0}, stamina {(mbH ? mbH.Stamina : 0f):0}, speed {wk.Speed:0.0}; wet {wk.Wet:0.00}; alive {(rig ? rig.Alive : 0)}, nearest {(b0 > 1e8f ? "none" : b0.ToString("0") + " m")}; gaze {g.State}; it is {O.Clock.Face}"); } return Near30(25f) && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwRunHome") < 0; }; /* -cwRunHome (RAID-LIGHT-1): he runs on */
             while (!Dead30 && Time.time - tRun < 900f && wi < way.Count)
             {
                 if (Flat(pl.position - sp).magnitude <= 8f) { wi = way.Count - 1; go30Ok = true; break; } // home: the crash camp

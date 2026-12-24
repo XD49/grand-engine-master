@@ -54,13 +54,14 @@ namespace GE.Survival.WatchBeam.RaidLight
         void Ring()
         {
             var rc = RaidClock.I; var rig = SwarmRig.I; bool want = on && moveRing && rc && rc.Running && rc.Source && rig;
-            if (want && ringOf != rc.Source)
+            // the map changes only while no pile stands on it (a pile keeps cells of it): until then the ring stays as it was too
+            if (want && ringOf != rc.Source && rig.Piles == 0)
             {
                 RingBack(); ringOf = rc.Source; ringWas = ringOf.settings.spawnM; mapOf = rig; mapWas = rig.settings.windowM;
                 ringOf.settings.spawnM = ringM; rig.settings.windowM = Mathf.Max(mapWas, 2f * (ringM.y + 10f)); if (rig.settings.windowM > mapWas) rig.SetSite(rig.Site);
             }
-            else if (want) ringOf.settings.spawnM = ringM; // live
-            else if (ringOf || mapOf) RingBack();
+            else if (want && ringOf == rc.Source) ringOf.settings.spawnM = ringM; // live
+            else if (!want && (ringOf || mapOf) && (!mapOf || mapOf.Piles == 0)) RingBack();
         }
         void RingBack()
         {

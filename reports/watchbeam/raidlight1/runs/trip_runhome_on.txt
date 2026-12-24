@@ -1,0 +1,46 @@
+LEG the way to the sleeper: warmth 100, health 100; alive 0, the raid off
+RESULT light on, the way to the sleeper: 270 s, 433 m; reached him (4 m) 0, within 25 m 0, nearest 90.4 m; bites 0, killed 0, sent 0; warmth 100 to 5, health 100 to 99; the light pulled 0 s (next: the raid at the sleeper)
+    the light: on him 0 s, not 270 s, more than 10 m from him 270 s; no machine within 25 m for 270 s in all, 270 s at the longest; slower than 0.9 m/s for 15 s over 11 m
+LEG the raid at the sleeper: warmth 5, health 99; alive 3, the raid off
+    0 s:   4 m from the sleeper, walked 0; warmth 5, health 99; gaze Wandering, light 720 m from him, pulls no; raid over wave 0, alive 3, 0 within 25 m, nearest 90; bites 0, reached 0
+   10 s:   4 m from the sleeper, walked 4; warmth 15, health 99; gaze Wandering, light 1312 m from him, pulls no; raid over wave 0, alive 3, 0 within 25 m, nearest 76; bites 0, reached 0
+   20 s:   3 m from the sleeper, walked 8; warmth 41, health 99; gaze Holding, light 3 m from him, pulls no; raid over wave 0, alive 3, 0 within 25 m, nearest 67; bites 0, reached 0
+   30 s:   2 m from the sleeper, walked 17; warmth 68, health 100; gaze Lost, light 0 m from him, pulls no; raid on wave 1, alive 5, 0 within 25 m, nearest 43; bites 0, reached 0
+   40 s:   1 m from the sleeper, walked 21; warmth 93, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 1, alive 3, 0 within 25 m, nearest 45; bites 0, reached 0
+   50 s:   1 m from the sleeper, walked 21; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 2, alive 2, 0 within 25 m, nearest 44; bites 0, reached 0
+   60 s:   1 m from the sleeper, walked 21; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 2, alive 1, 0 within 25 m, nearest 44; bites 0, reached 0
+   70 s:   1 m from the sleeper, walked 21; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 3, alive 4, 0 within 25 m, nearest 38; bites 0, reached 0
+   80 s:   1 m from the sleeper, walked 21; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 3, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+   90 s:   1 m from the sleeper, walked 21; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 4, alive 4, 0 within 25 m, nearest 46; bites 0, reached 0
+  100 s:   1 m from the sleeper, walked 21; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 4, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  110 s:   1 m from the sleeper, walked 21; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 5, alive 4, 0 within 25 m, nearest 35; bites 0, reached 0
+  120 s:   1 m from the sleeper, walked 21; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 6, alive 5, 0 within 25 m, nearest 39; bites 0, reached 0
+RESULT light on, the raid at the sleeper: 126 s, 21 m; reached him (4 m) 0, within 25 m 0, nearest 31.3 m; bites 0, killed 48, sent 53; warmth 5 to 100, health 99 to 100; the light pulled 0 s (next: after the thaw, before the core)
+    the light: on him 99 s, not 27 s, first lost at 30 s, more than 10 m from him 18 s; no machine within 25 m for 126 s in all, 126 s at the longest; slower than 0.9 m/s for 3 s over 2 m
+LEG after the thaw, before the core: warmth 100, health 100; alive 8, the raid on, wave 7
+    0 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Blind, light 0 m from him, pulls no; raid on wave 7, alive 8, 0 within 25 m, nearest 45; bites 0, reached 0
+RESULT light on, after the thaw, before the core: 6 s, 2 m; reached him (4 m) 0, within 25 m 0, nearest 35.2 m; bites 0, killed 0, sent 0; warmth 100 to 100, health 100 to 100; the light pulled 0 s (next: the walk home with the core)
+    the light: on him 0 s, not 6 s, more than 10 m from him 3 s; no machine within 25 m for 6 s in all, 6 s at the longest; slower than 0.9 m/s for 0 s over 0 m
+LEG the walk home with the core: warmth 100, health 100; alive 8, the raid on, wave 7
+    0 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Blind, light 22 m from him, pulls yes; raid on wave 7, alive 8, 0 within 25 m, nearest 35; bites 0, reached 0
+         361 m from home, at (28, 230); speed 0.0, shares: snow and slope 0.75, held by others (the cold) 1.00, snow x0.75  wind x1.00  load x1.00, slope 0 deg, loose snow 0.20 m, stamina 100
+    5 s:   3 m from the sleeper, walked 3; warmth 100, health 100; gaze Lost, light 3 m from him, pulls yes; raid on wave 7, alive 8, 2 within 25 m, nearest 25; bites 0, reached 0
+         358 m from home, at (26, 228); speed 1.4, shares: snow and slope 0.65, held by others (the cold) 1.00, snow x0.75  wind x1.00  load x1.00, slope 5 deg, loose snow 0.20 m, stamina 100
+SNOW 355 m from home at (26, 225), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (154 s later); speed 3.0 then, 2.4 now
+SNOW 352 m from home at (27, 222), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (157 s later); speed 1.9 then, 1.4 now
+SNOW 348 m from home at (27, 218), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (161 s later); speed 1.9 then, 2.2 now
+   10 s:  13 m from the sleeper, walked 14; warmth 98, health 100; gaze Searching, light 10 m from him, pulls yes; raid on wave 8, alive 23, 3 within 25 m, nearest 17, breaker 44; bites 0, reached 0
+         348 m from home, at (27, 218); speed 2.2, shares: snow and slope 0.63, held by others (the cold) 1.00, snow x0.75  wind x1.00  load x1.00, slope 6 deg, loose snow 0.20 m, stamina 93
+SNOW 344 m from home at (27, 214), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (165 s later); speed 1.9 then, 1.6 now
+SNOW 340 m from home at (27, 210), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (169 s later); speed 1.9 then, 1.9 now
+   15 s:  23 m from the sleeper, walked 24; warmth 95, health 100; gaze Locked, light 0 m from him, pulls yes; raid on wave 9, alive 39, 14 within 25 m, nearest 8, breaker 28; bites 0, reached 0
+         338 m from home, at (27, 208); speed 1.9, shares: snow and slope 0.54, held by others (the cold) 1.00, snow x0.75  wind x1.00  load x1.00, slope 11 deg, loose snow 0.20 m, stamina 84
+SNOW 336 m from home at (27, 206), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (174 s later); speed 1.9 then, 1.3 now
+   20 s:  29 m from the sleeper, walked 32; warmth 93, health 44; gaze Locked, light 0 m from him, pulls yes; raid on wave 9, alive 39, 20 within 25 m, nearest 0, breaker 20; bites 4, reached 5
+         331 m from home, at (25, 201); speed 1.2, shares: snow and slope 0.48, held by others (the cold) 0.70, snow x0.75  wind x1.00  load x1.00, slope 15 deg, loose snow 0.20 m, stamina 77
+SNOW 331 m from home at (25, 201), 2.5 m from his way out: loose 0.20 m then, 0.20 m now (180 s later); speed 1.9 then, 1.2 now
+RESULT light on, the walk home with the core: 23 s, 34 m; reached him (4 m) 5 and a breaker, within 25 m 26, nearest 0.2 m; bites 8, killed 0, sent 31; warmth 100 to 91, health 100 to 0; the light pulled 23 s (next: after the thaw, before the core)
+    the light: on him 11 s, not 12 s, more than 10 m from him 7 s; no machine within 25 m for 5 s in all, 5 s at the longest; slower than 0.9 m/s for 3 s over 1 m
+LEG after the thaw, before the core: warmth 91, health 0; alive 39, the raid off
+RESULT light on, after the thaw, before the core: 0 s, 0 m; reached him (4 m) 0, within 25 m 0, nearest none; bites 0, killed 0, sent 0; warmth 91 to 91, health 0 to 0; the light pulled 0 s (HE DIED)
+    the light: on him 0 s, not 0 s, more than 10 m from him 0 s; no machine within 25 m for 0 s in all, 0 s at the longest; slower than 0.9 m/s for 0 s over 0 m

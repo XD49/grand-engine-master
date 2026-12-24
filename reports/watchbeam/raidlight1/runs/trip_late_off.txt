@@ -1,0 +1,56 @@
+RUN the raid follows the light: OFF; the light pulls from 30 m, spawn at the light False, the view closes in False
+LEG the way to the sleeper: warmth 100, health 100; alive 0, the raid off
+RESULT light off, the way to the sleeper: 267 s, 432 m; reached him (4 m) 0, within 25 m 0, nearest 95.0 m; bites 0, killed 0, sent 0; warmth 100 to 6, health 100 to 100; the light pulled 0 s (next: the raid at the sleeper)
+LEG the raid at the sleeper: warmth 6, health 100; alive 3, the raid off
+    0 s:   5 m from the sleeper, walked 0; warmth 6, health 100; gaze Wandering, light 931 m from him, pulls no; raid over wave 0, alive 3, 0 within 25 m, nearest 95; bites 0, reached 0
+   10 s:   4 m from the sleeper, walked 3; warmth 15, health 100; gaze Wandering, light 1236 m from him, pulls no; raid over wave 0, alive 3, 0 within 25 m, nearest 78; bites 0, reached 0
+   20 s:   3 m from the sleeper, walked 5; warmth 41, health 100; gaze Holding, light 3 m from him, pulls no; raid over wave 0, alive 3, 0 within 25 m, nearest 64; bites 0, reached 0
+   30 s:   3 m from the sleeper, walked 10; warmth 68, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 1, alive 5, 0 within 25 m, nearest 36; bites 0, reached 0
+   40 s:   1 m from the sleeper, walked 19; warmth 93, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 1, alive 5, 2 within 25 m, nearest 23; bites 0, reached 0
+   50 s:   1 m from the sleeper, walked 20; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 2, alive 5, 0 within 25 m, nearest 46; bites 0, reached 0
+   60 s:   1 m from the sleeper, walked 20; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 2, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+   70 s:   1 m from the sleeper, walked 20; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 3, alive 5, 0 within 25 m, nearest 52; bites 0, reached 0
+   80 s:   1 m from the sleeper, walked 20; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 3, alive 4, 0 within 25 m, nearest 38; bites 0, reached 0
+   90 s:   1 m from the sleeper, walked 20; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 4, alive 8, 0 within 25 m, nearest 35; bites 0, reached 0
+  100 s:   1 m from the sleeper, walked 20; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 4, alive 8, 4 within 25 m, nearest 19; bites 0, reached 0
+  110 s:   1 m from the sleeper, walked 20; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 5, alive 10, 0 within 25 m, nearest 26; bites 0, reached 0
+  120 s:   1 m from the sleeper, walked 20; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 6, alive 8, 0 within 25 m, nearest 33; bites 0, reached 0
+RESULT light off, the raid at the sleeper: 127 s, 20 m; reached him (4 m) 0, within 25 m 13, nearest 12.4 m; bites 0, killed 44, sent 53; warmth 6 to 100, health 100 to 100; the light pulled 0 s (next: after the thaw, before the core)
+LEG after the thaw, before the core: warmth 100, health 100; alive 12, the raid on, wave 7
+    0 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Blind, light 0 m from him, pulls no; raid on wave 7, alive 12, 0 within 25 m, nearest 34; bites 0, reached 0
+   10 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Lost, light 0 m from him, pulls no; raid on wave 7, alive 9, 0 within 25 m, nearest 25; bites 0, reached 0
+   20 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 39, 8 within 25 m, nearest 12, breaker 32; bites 0, reached 0
+   30 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 28, 22 within 25 m, nearest 18; bites 0, reached 0
+   40 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 14, 14 within 25 m, nearest 7; bites 0, reached 0
+   50 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 5, 5 within 25 m, nearest 2; bites 0, reached 5
+   60 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 7
+RESULT light off, after the thaw, before the core: 64 s, 2 m; reached him (4 m) 7, within 25 m 40, nearest 1.1 m; bites 0, killed 43, sent 31; warmth 100 to 100, health 100 to 100; the light pulled 0 s (next: the walk home with the core)
+LEG the walk home with the core: warmth 100, health 100; alive 0, the raid on, wave 9
+    0 s:   1 m from the sleeper, walked 0; warmth 100, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+   10 s:  13 m from the sleeper, walked 14; warmth 98, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+   20 s:  31 m from the sleeper, walked 32; warmth 93, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+   30 s:  47 m from the sleeper, walked 47; warmth 87, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+   40 s:  59 m from the sleeper, walked 60; warmth 81, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+   50 s:  63 m from the sleeper, walked 66; warmth 76, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+   60 s:  67 m from the sleeper, walked 73; warmth 71, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+   70 s:  91 m from the sleeper, walked 97; warmth 67, health 100; gaze Locked, light 5 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+   80 s: 120 m from the sleeper, walked 126; warmth 63, health 100; gaze Searching, light 22 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+   90 s: 146 m from the sleeper, walked 152; warmth 60, health 100; gaze Locked, light 2 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  100 s: 166 m from the sleeper, walked 174; warmth 57, health 100; gaze Locked, light 1 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  110 s: 188 m from the sleeper, walked 198; warmth 53, health 100; gaze Locked, light 2 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  120 s: 202 m from the sleeper, walked 218; warmth 49, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  130 s: 220 m from the sleeper, walked 236; warmth 44, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  140 s: 239 m from the sleeper, walked 256; warmth 40, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  150 s: 260 m from the sleeper, walked 277; warmth 36, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  160 s: 279 m from the sleeper, walked 296; warmth 31, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  170 s: 296 m from the sleeper, walked 313; warmth 27, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  180 s: 304 m from the sleeper, walked 320; warmth 22, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  190 s: 310 m from the sleeper, walked 327; warmth 19, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  200 s: 317 m from the sleeper, walked 334; warmth 13, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  210 s: 324 m from the sleeper, walked 340; warmth 6, health 100; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  220 s: 330 m from the sleeper, walked 347; warmth 0, health 99; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  230 s: 337 m from the sleeper, walked 353; warmth 0, health 88; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  240 s: 343 m from the sleeper, walked 360; warmth 0, health 76; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  250 s: 349 m from the sleeper, walked 366; warmth 0, health 64; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+  260 s: 354 m from the sleeper, walked 371; warmth 0, health 52; gaze Locked, light 0 m from him, pulls no; raid on wave 9, alive 0, 0 within 25 m, nearest none; bites 0, reached 0
+RESULT light off, the walk home with the core: 260 s, 371 m; reached him (4 m) 0, within 25 m 0, nearest none; bites 0, killed 0, sent 0; warmth 100 to 0, health 100 to 51; the light pulled 0 s (the editor closed)
