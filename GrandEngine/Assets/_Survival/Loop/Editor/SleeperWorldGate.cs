@@ -76,6 +76,7 @@ namespace GE.Survival.Loop.EditorTools
                     while (Time.time - t0 < 2.6f) { yield return null; float a2 = held ? Vector3.Angle(held.forward, cam.transform.forward) : 0f; if (mix.State.StartsWith("Turn")) { inTurn += Time.deltaTime; if (a2 > tw2) { tw2 = a2; at2 = $"{Time.time - t0:0.00} s"; } } keepMost = Mathf.Max(keepMost, Mathf.Abs(mix.AimKeepDeg)); if (Time.frameCount % 3 == 0) tl.Append($"{a2:0}{(mix.State.StartsWith("Turn") ? "t" : "")} "); }
                     float end2 = held ? Vector3.Angle(held.forward, cam.transform.forward) : 0f;
                     Debug.Log($"LOOPC     standing and aiming, the view jumps {jump:+0;-0} deg: {mix.Turns - turns0} turn step(s), {inTurn:0.00} s in the step; rifle off the view in the step at most {tw2:0} deg (at {at2}), {end2:0} deg at the end; the chest turned back by at most {keepMost:0} deg; every 0.1 s (t = in the step): {tl}");
+                    Check(held && mix.Turns - turns0 >= 1 && inTurn > 0.2f, $"2: standing and aiming, the view jumps {jump:+0;-0} deg: the rifle is there and he took a turn step (rifle {(bool)held}, turn steps {mix.Turns - turns0}, {inTurn:0.00} s in it)");
                     Check(tw2 < 12f, $"2: standing and aiming, the view jumps {jump:+0;-0} deg: the rifle stays along the view through the turn step (at most {tw2:0} deg off; limit 12)");
                 }
                 // an open way first (he wakes facing the crash fire and its boulders: at a rock the body turns the rifle away, its own rule, and he does not walk)
