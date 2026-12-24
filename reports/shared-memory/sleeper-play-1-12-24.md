@@ -35,3 +35,5 @@ His comments after the full play (his words, shortened):
 - Earlier in the same play: gun should be found, not in hand; feet leave no snow tracks; night idea (enemies check the camp fire at night); black screen after a few metres (cause not known).
 
 **How to apply:** treat "fun" as the go-ahead for the regroup, not for building everything. Bring one status report + brainstorm page; plans still need his yes ([[plan-needs-approval]]). Clear faults (pathfinding through rocks, black screen, walk lean) can be fixed without asking.
+
+- After the verdict he added: "I think high ground could make the few first raid too easy too. Should we make the swarm can climb up too ?" (links the 12-20 pile-climb try in [[first-raid-verdict-12-20]]; Lead: yes as piling, behind a switch, slow). Regroup page: reports/lead/REGROUP-12-25.md (order of next steps + four questions; his yes owed).
