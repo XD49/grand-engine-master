@@ -33,6 +33,11 @@ namespace GE.Survival.Swarm.EditorTools
             rc.Begin(B, B.transform.position); bool on2 = rc.Running && rc.Wave == wave; t = Time.time; while (rc.Wave == wave && Time.time - t < 15f) yield return null;
             Check(on2 && rc.Wave == wave + 1, $"D4: found again after the death: it goes on after wave {wave}, wave {rc.Wave} came");
             rc.End(); holdHealth = holdCold = false; cb.Hold = false; cb.Kill("the gate"); yield return Seconds(1f); Check(told == 1, $"D5: he dies with no raid on: told {told} time(s) in all"); while (cb.Dying) yield return null; holdCold = holdHealth = true;
+            // the machines after his death: they stay their time (8 s here), then leave
+            ClearAll(rig); rc.settings.leaveAfterS = 8f; var lv = rig.GetComponent<SwarmLeave>(); rc.Forget(B); rc.Begin(B, B.transform.position); t = Time.time; while (rc.Wave < 2 && Time.time - t < 30f) yield return null; yield return Seconds(2f);
+            int there = rig.Alive + SwarmBreaker.All.Count, g0 = lv.Gone; kills = rig.Kills; holdHealth = holdCold = false; cb.Hold = false; cb.Kill("the gate"); float w0 = Time.time, first = -1f, upS = 0f; while (cb.Dying) { if (first < 0f && lv.Gone > g0) first = Time.time - w0; yield return null; } upS = Time.time - w0; holdCold = holdHealth = true; PutHim(rig, PlaceFrom(rig, B.transform.position, 80f, 40f), B.transform.position);
+            while (Time.time - w0 < 150f && rig.Alive + SwarmBreaker.All.Count > 0) { if (first < 0f && (Leaving(rig) > 0 || lv.Gone > g0)) first = Time.time - w0; if (Time.time - w0 > 25f && Time.time - w0 < 25.1f) PutHim(rig, pl.transform.position, pl.transform.position * 2f - B.transform.position); yield return null; }
+            Check(told == 2 && there > 0 && first > 7.5f && first < 11f && lv.Gone - g0 == there && rig.Kills == kills, $"D6: he dies, wakes, stands 80 m off: {there} were there, he is up after {upS:0.0} s, the first leaves {first:0.0} s after the death, {lv.Gone - g0} taken away in {Time.time - w0:0} s");
             RaidClock.DiedInRaid -= on; SwarmSleeper.WatcherRaid = false; ClearAll(rig); yield return Frames(2);
         }
     }

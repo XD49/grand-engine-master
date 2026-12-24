@@ -1,0 +1,32 @@
+SWARMB ok: L0: they leave after 90 s by default, taken away 40 m from him out of his picture, or 150 m in it
+RAIDCLOCK begins at Sleeper B (open), wave 1 next in 0.0 s
+RAIDCLOCK wave 1 of 9: 2 of 2 machines, alive 2
+RAIDCLOCK wave 2 of 9: 3 of 3 machines and a wall breaker, alive 5
+RAIDCLOCK wave 3 of 9: 5 of 5 machines, alive 10
+RAIDCLOCK wave 4 of 9: 8 of 8 machines, alive 18
+RAIDCLOCK wave 5 of 9: 10 of 10 machines, alive 28
+RAIDCLOCK wave 6 of 9: 12 of 12 machines, alive 40
+SWARMB ok: L1: while the clock runs nobody leaves: 10 machines and 1 breaker, 0 leaving after 12 s
+SWARMB L2: walls standing 0, the nearest to a machine 999 m
+RAIDCLOCK ends after wave 6: 40 sent
+SWARMB L2: left over: [m5 Chase leaving False 2 m from him, 41 m from its birth, 81 m from the sleeper, run 0 to 20 m] [m6 Chase leaving False 3 m from him, 38 m from its birth, 77 m from the sleeper, run 0 to 15 m] [m7 Chase leaving False 3 m from him, 40 m from its birth, 79 m from the sleeper, run 0 to 19 m] [m8 Chase leaving False 1 m from him, 43 m from its birth, 81 m from the sleeper, run 0 to 16 m] [m9 Chase leaving False 3 m from him, 46 m from its birth, 83 m from the sleeper, run 0 to 18 m]; turned back 5; his picture reaches 46 m; he is 80 m from the sleeper
+SWARMB L2: 3 s on: [m5 Chase leaving False 2 m from him, 42 m from its birth, 82 m from the sleeper, run 0 to 20 m] [m6 Chase leaving False 1 m from him, 40 m from its birth, 79 m from the sleeper, run 0 to 17 m] [m7 Chase leaving False 3 m from him, 41 m from its birth, 80 m from the sleeper, run 0 to 20 m] [m8 Chase leaving False 1 m from him, 44 m from its birth, 81 m from the sleeper, run 0 to 17 m] [m9 Chase leaving False 3 m from him, 46 m from its birth, 83 m from the sleeper, run 0 to 19 m]
+SWARMB ok: L2: free, nothing within 25 m: the first goes after 8.0 s (8), all after 8.3 s
+SWARMB ok: L2: six seconds on, 24 of 25 are nearer to where they came from
+SWARMB ok: L2: 36 of 41 taken away in 153 s, 5 met him on their way and hunt him (turned back 5), 0 left over; none as a kill (0); left 5 machines, 0 breakers; when he turned away 16 were left
+SWARMB ok: L2: taken away in his picture: 0; the nearest at 63 m; 8s/99m 8s/100m 8s/103m 8s/101m 8s/85m 8s/98m 8s/88m 11s/86m 14s/84m 18s/84m 28s/63m 28s/68m 28s/65m 30s/73m 30s/76m 33s/70m 34s/63m 35s/65m 35s/97m
+SWARMB ok: L3: (went True, hunts True, turned back 1) one leaves after 8.2 s; he steps to 14 m: it hunts him after 0.3 s; he is gone again: it leaves after 8.1 s
+SWARMB ok: L4: machines the clock did not send: 4 of 4 still there after 14 s, 0 leaving
+SWARMB ok: L5: a wall standing 15 m away holds 3 of 3 for 14 s; the walls down: 3 leave within 11 s
+RAIDCLOCK begins at Sleeper A (bank), wave 1 next in 0.0 s
+RAIDCLOCK wave 1 of 9: 2 of 2 machines, alive 5
+RAIDCLOCK ends after wave 1: 2 sent
+SWARMB ok: L6: leaving 3; found again 0; the switch off for 12 s 0
+SWARMB ok: L8: on its way home, he waits there 45 m off: it walks 10 s, turns on him at 24 m; 6 s on it is 12 m from him, Chase
+SWARMB ok: L9: he looks at it from 110 m on, all the way (out of his picture 0 frames), the camera draws 500 m: taken away at 150.0 m (150) after 19 s
+RAIDCLOCK begins at (27.35, 0.30, 79.84), wave 1 next in 0.0 s
+RAIDCLOCK wave 1 of 9: 2 of 2 machines, alive 2
+RAIDCLOCK ends after wave 1: 2 sent
+SWARMB ok: L7: no sleeper: led to him True; free, he moves 50 m: they still go for the old place, 50 m from him
+SWARMB ok: X: no exception while it played: 0, of them from the swarm's code 0
+SWARMB DONE: all ok

@@ -71,8 +71,8 @@ namespace GE.Survival.Swarm
         }
         bool Held(Vector3 p, float near)
         {
-            float r2 = near * near;
-            if (!(body && body.Dying)) { if (SwarmLife.Players.Count == 0) { if (Flat(rig.Host.Player.transform.position, p) <= r2) return true; } else foreach (var t in SwarmLife.Players) if (t && Flat(t.position, p) <= r2) return true; }
+            float r2 = near * near; var me = rig.Host.Player.transform; bool dead = body && body.Dying; // the dead one holds none; another player still does
+            if (SwarmLife.Players.Count == 0) { if (!dead && Flat(me.position, p) <= r2) return true; } else foreach (var t in SwarmLife.Players) if (t && !(dead && t == me) && Flat(t.position, p) <= r2) return true;
             var all = BreakCells.All; for (int i = 0; i < all.Count; i++) { var c = all[i]; if (c != null && c.Blocking && Flat(c.Bounds.ClosestPoint(p), p) <= r2) return true; }
             return false;
         }
