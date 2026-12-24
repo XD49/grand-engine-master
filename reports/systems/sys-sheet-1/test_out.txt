@@ -5,7 +5,7 @@ PASS check.night_empty_s sheet 30.525, counted again 30.53
 PASS check.night_death_s sheet 50.875, counted again 50.88
 PASS check.night_hull_felt_c sheet -14.5, counted again -14.5
 PASS check.log_flame_still_min sheet 56.821, counted again 56.82
-PASS check.log_flame_hull_min sheet 46.384, counted again 46.38
+PASS check.log_flame_hull_min sheet 56.821, counted again 56.82
 PASS check.hits_small sheet 2, counted again 2
 PASS check.rounds_crash sheet 315, counted again 315
 PASS check.raid_total sheet 84, counted again 84
@@ -15,17 +15,24 @@ PASS names are unique
 PASS every row has a plain number inside its limits 
 PASS no comma inside a cell 
 PASS every number of the game is exported with today's value 102
+PASS each name stands once in the tabs he works in, and none is lost 117
+PASS no two rows there say the same words 167
+PASS a log in the open night wind, counted again 15.67
+PASS numbers.csv: same names, order and values as before, except the one log time ['check.log_flame_hull_min']
+PASS homes.csv has not changed 
 PASS health 20 -> 30: 3 hits, exported, nothing else red (3.0, 'tiers', [3, 4, 3, 4, 3, 4, 3, 4])
 PASS empty cell, too high, waves out of order: all named See the red cells on: Guns Enemies Raid 
 PASS 8 ammo cases, and every pair the wrong way round: refused by name, nothing else See the red cells on: Guns Finds Enemies Raid Sleeper 
 PASS the patrol's bites have their own number 
-PASS today's code: no drift 70c76666c: 174 places and 26 rules read, 0 differ from the sheet
+PASS today's code: no drift 70c76666c: 175 places and 28 rules read, 0 differ from the sheet
+PASS the feed of the wind is changed RULE CHANGED    Wind feeds a fire (Fire/WoodFire.cs:317). The tabs that copy it: Fire
+PASS the walls reach the wood another way RULE CHANGED    The wind that reaches the wood (Fire/WoodFire.cs:301). The tabs that copy it: Fire
 PASS a rule is changed, all numbers the same RULE CHANGED    Warmth from the felt cold (Fire/Cold.cs:62). The tabs that copy it: Cold
 PASS wind chill changed RULE CHANGED    Wind chill (Snow/Felt.cs:13). The tabs that copy it: Cold
 PASS a number is changed in the code NUMBER CHANGED  swarm.health: the sheet was filled with 20, the code has 25 (CrashWatch/CrashWatchSettings.cs:174)
 PASS a number is renamed NUMBER LOST     swarm.health: CrashWatch/CrashWatchSettings.cs: not found
-PASS only a comment is changed (must stay quiet) 70c76666c: 174 places and 26 rules read, 0 differ from the sheet
-PASS RAID-LIGHT-1, not merged yet: its new rule for the sides is caught b913298cf: 174 places and 26 rules read, 2 differ from the sheet
+PASS only a comment is changed (must stay quiet) 70c76666c: 175 places and 28 rules read, 0 differ from the sheet
+PASS RAID-LIGHT-1, not merged yet: its new rule for the sides is caught b913298cf: 175 places and 28 rules read, 2 differ from the sheet
 PASS the game prints the same results 
 PASS the game prints another result RESULT DIFFERS  check.day_empty_s: sheet 160.256, game 128.205. A rule has changed
 ALL PASS

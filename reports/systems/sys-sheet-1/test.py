@@ -13,15 +13,24 @@ def live(felt,health=False,dt=.01):   # step by step, as the game does it
         if w<=0 and not health: break
     return t
 def burn(cm,wind,dt=.05):             # the flame line of WoodFire.cs, stepped
-    life=N["fire.life_s"]*cm**N["fire.life_pow"]; kg=1.; t=0.; c=2/life; eat=1+N["fire.wind_eats"]*min(wind,12)
+    life=N["fire.life_s"]*cm**N["fire.life_pow"]; kg=1.; t=0.; c=2/life; eat=(1+N["fire.wind_eats"]*min(wind,12))*(1+.6*min(wind/8,1))   # wood in a well-fed fire
     while kg>N["fire.ember_share"]: kg=max(0,kg-c*math.sqrt(kg)*dt*N["fire.burn_speed"]/N["fire.wood_lasts_x"]*eat); t+=dt
     return t/60
 day=N["world.day_air_c"]+N["world.cold_shift_c"]; ngt=N["world.dawn_air_c"]+N["world.cold_shift_c"]; hull=N["world.wind_night_ms"]*(1-N["cold.wall_stops"])
 near=lambda a,b,p=.005:abs(a-b)<=max(.02,abs(b)*p)
-for n,v in [("check.day_felt_c",chill(day,1.2)),("check.day_empty_s",live(chill(day,1.2))),("check.night_felt_c",chill(ngt,6)),("check.night_empty_s",live(chill(ngt,6))),("check.night_death_s",live(chill(ngt,6),True)),("check.night_hull_felt_c",chill(ngt,hull)+6),("check.log_flame_still_min",burn(11,0)),("check.log_flame_hull_min",burn(11,hull)),("check.hits_small",math.ceil(20/10)),("check.rounds_crash",45*7),("check.raid_total",sum(D.NM)),("check.run_ms",2.4*1.45),("check.thaw_25c_s",120/.5)]: ok(n,near(N[n],v),f"sheet {N[n]:g}, counted again {v:.4g}")
+for n,v in [("check.day_felt_c",chill(day,1.2)),("check.day_empty_s",live(chill(day,1.2))),("check.night_felt_c",chill(ngt,6)),("check.night_empty_s",live(chill(ngt,6))),("check.night_death_s",live(chill(ngt,6),True)),("check.night_hull_felt_c",chill(ngt,hull)+6),("check.log_flame_still_min",burn(11,0)),("check.log_flame_hull_min",burn(11,N["world.wind_night_ms"]*(1-1.))),("check.hits_small",math.ceil(20/10)),("check.rounds_crash",45*7),("check.raid_total",sum(D.NM)),("check.run_ms",2.4*1.45),("check.thaw_25c_s",120/.5)]: ok(n,near(N[n],v),f"sheet {N[n]:g}, counted again {v:.4g}")
 raw=list(csv.reader(open("numbers.csv",encoding="utf-8"))); names=[r[0] for r in raw[1:]]
 ok("names are unique",len(set(names))==len(names)); ok("every row has a plain number inside its limits",all(float(r[3])<=float(r[1])<=float(r[4]) for r in raw[2:])); ok("no comma inside a cell",all(len(r)==5 and "," not in "".join(r) for r in raw))
 today={n:t for n,t,h in K.allrows() if n and h and not n.startswith(("night.","wood."))}; ok("every number of the game is exported with today's value",all(near(N[n],t,1e-9) for n,t in today.items()) and len(today)==len(names)-1-sum(n.startswith("check.") for n in names),len(today))
+wb0=load_workbook("sheet_v1.xlsx",data_only=True); MINE=["World","Cold","Fire","Guns","Finds","Enemies","Raid","Patrol","Sleeper"]; seen=[]; lab=[]
+for t_ in MINE:
+    for r in wb0[t_].iter_rows(min_row=5,max_col=2,values_only=True):
+        if r[0] and "." in str(r[0]): seen.append(r[0])
+        if r[1] and r[1] not in("Result","Wave","Clock"): lab.append(r[1])
+nw=[n for n in names if n!="sheet.date" and not n.startswith("raid.wave")]; ok("each name stands once in the tabs he works in, and none is lost",len(set(seen))==len(seen) and set(nw)<=set(seen),len(seen)); d2={l for l in lab if lab.count(l)>1}; ok("no two rows there say the same words",not d2,d2 or len(lab))
+fire=[r for r in wb0["Fire"].iter_rows(min_row=5,values_only=True) if r[1]=="Split log in the open, night wind"][0][2]; ok("a log in the open night wind, counted again",near(fire,burn(11,N["world.wind_night_ms"])),round(fire,2))
+OLD=list(csv.reader(io.StringIO(subprocess.run(["git","show","a4d890c2c:./numbers.csv"],capture_output=True).stdout.decode()))); chd=[r[0] for r,o_ in zip(raw,OLD) if r!=o_]; ok("numbers.csv: same names, order and values as before, except the one log time",[r[0] for r in raw]==[r[0] for r in OLD] and set(chd)<={"sheet.date","check.log_flame_hull_min"},chd)
+ok("homes.csv has not changed",subprocess.run(["git","show","a4d890c2c:./homes.csv"],capture_output=True).stdout.decode().replace("\r","")==open("homes.csv",encoding="utf-8",newline="").read().replace("\r",""))
 def variant(ch,tag):
     p=os.path.join(TMP,f"v_{tag}.xlsx"); wb=load_workbook("sheet_v1.xlsx")
     for t,name,v in ch:
@@ -33,7 +42,7 @@ def st(w,t,n): return [r[7] for r in w[t].iter_rows(min_row=5,values_only=True) 
 def out(w): return [r[1] for r in w["Start here"].iter_rows(values_only=True) if r[0]=="Out of range now"][0]
 g,w=variant([("Enemies","swarm.health",30)],"30"); ok("health 20 -> 30: 3 hits, exported, nothing else red",g["swarm.health"]==30 and g["check.hits_small"]==3 and out(w)=="Nothing",(g["check.hits_small"],"tiers",[c.value for c in w["Tiers"][11]][2:10]))
 g,w=variant([("Enemies","swarm.health",None),("Guns","rifle.damage",900),("Raid","raid.wave5",50)],"bad"); ok("empty cell, too high, waves out of order: all named",g["swarm.health"]=="MISSING" and g["rifle.damage"]==g["raid.wave5_at_s"]=="WRONG" and g["patrol.health"]==20 and st(w,"Enemies","swarm.health")=="EMPTY" and st(w,"Guns","rifle.damage")=="OUT" and st(w,"Raid","raid.wave5")=="OUT",out(w))
-g,w=variant([("Finds","crash.ammo_cases",8),("Finds","soldier.cloth_least",4),("Raid","raid.spawn_near_m",80),("Enemies","swarm.speed_low",1.2),("Guns","rifle.start_spare",7),("Sleeper","sleeper.heat_none_c",40),("Enemies","patrol.bite_every_s",2)],"pairs")
+g,w=variant([("Finds","crash.ammo_cases",8),("Finds","soldier.cloth_least",4),("Raid","raid.spawn_near_m",80),("Enemies","swarm.speed_low",1.2),("Guns","rifle.start_spare",7),("Sleeper","sleeper.heat_none_c",40),("Patrol","patrol.bite_every_s",2)],"pairs")
 W=["crash.ammo_cases"]+[n for p in D.PAIRS for n in p[:2]]; ok("8 ammo cases, and every pair the wrong way round: refused by name, nothing else",sorted(k for k,v in g.items() if v=="WRONG")==sorted(W),out(w)); ok("the patrol's bites have their own number",g["patrol.bite_every_s"]==2 and g["swarm.bite_every_s"]==1.1)
 def drift(ov=None,csvres=None):
     K.OVER.clear(); K.OVER.update(ov or {}); b=io.StringIO()
@@ -41,7 +50,7 @@ def drift(ov=None,csvres=None):
     K.OVER.clear(); return n,b.getvalue().strip().split("\n")
 def chg(f,a,b): t=K.text(f,D.COMMIT); assert a in t,(f,a); return {D.ROOT+f:t.replace(a,b,1)}
 n,o=drift(); ok("today's code: no drift",n==0,o[-1])
-for w_,f,a,b,exp in [("a rule is changed, all numbers the same",D.COLD,"=> s.zeroK * feltC;","=> s.zeroK * feltC * 0.8f;","RULE CHANGED    Warmth from the felt cold"),("wind chill changed","Snow/Felt.cs","- 11.37f * p","- 9f * p","RULE CHANGED    Wind chill"),("a number is changed in the code",D.CW,"raidHp = 20f","raidHp = 25f","NUMBER CHANGED  swarm.health"),("a number is renamed",D.CW,"raidHp = 20f","raidHealth = 20f","NUMBER LOST     swarm.health"),("only a comment is changed (must stay quiet)",D.WF,"// WIND-1 (director 12-18)","// other words",None)]:
+for w_,f,a,b,exp in [("the feed of the wind is changed",D.WF,"* windF * fed)","* windF * fed * 2f)","RULE CHANGED    Wind feeds a fire"),("the walls reach the wood another way",D.WF,"pw[k] = Snow != null && !Pieces[k].Held ? windMs * (1f -","pw[k] = Snow != null && !Pieces[k].Held ? windMs * (1f - 0.85f *","RULE CHANGED    The wind that reaches the wood"),("a rule is changed, all numbers the same",D.COLD,"=> s.zeroK * feltC;","=> s.zeroK * feltC * 0.8f;","RULE CHANGED    Warmth from the felt cold"),("wind chill changed","Snow/Felt.cs","- 11.37f * p","- 9f * p","RULE CHANGED    Wind chill"),("a number is changed in the code",D.CW,"raidHp = 20f","raidHp = 25f","NUMBER CHANGED  swarm.health"),("a number is renamed",D.CW,"raidHp = 20f","raidHealth = 20f","NUMBER LOST     swarm.health"),("only a comment is changed (must stay quiet)",D.WF,"// WIND-1 (director 12-18)","// other words",None)]:
     n,o=drift(chg(f,a,b)); ok(w_,(n==0) if exp is None else any(l.startswith(exp) for l in o),o[0])
 b=io.StringIO()
 with contextlib.redirect_stdout(b): K.main("b913298cf")

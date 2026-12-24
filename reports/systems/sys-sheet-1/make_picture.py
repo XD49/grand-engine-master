@@ -1,18 +1,22 @@
-# the card's picture: the Enemies tab today, and what the sheet answers when one cell is changed. Crops of the real workbook, printed by Excel
+# the card's picture: the tab Enemies before (Excel print of the old build) and now (pdf export of the real Google Sheet)
+#   python -B make_picture.py <folder with pylib, pa/tab_7.pdf, pa/tab_13.pdf, g.pdf>
 import sys; S=sys.argv[1]; sys.path.insert(0,S+"/pylib"); import pymupdf; from PIL import Image,ImageDraw,ImageFont
-def page(d):
-    p=pymupdf.open(f"{S}/{d}/tab_7.pdf")[0]; m=p.get_pixmap(dpi=330); return Image.frombytes("RGB",(m.width,m.height),m.samples)
-k=330/150; a,b=page("pa"),page("pb"); cut=lambda im,x0,y0,x1,y1:im.crop(tuple(int(v*k) for v in(x0,y0,x1,y1)))
-f=lambda z,bold=True:ImageFont.truetype("arialbd.ttf" if bold else "arial.ttf",z); W=1980; H=2430; im=Image.new("RGB",(W,H),(255,255,255)); d=ImageDraw.Draw(im); INK=(30,38,45); RED=(200,60,40)
-d.text((50,40),"The balance sheet, version 1: the tab Enemies",INK,f(54)); d.text((50,112),"Yellow is yours to change. Blue is planned, not in the game. White is counted by the sheet.",(80,90,98),f(32,False))
-full=cut(a,112,192,910,838); s=(W-100)/full.width; full=full.resize((W-100,int(full.height*s)),Image.LANCZOS); im.paste(full,(50,180)); y=180+full.height+40
-def box(x0,y0,x1,y1):  # page coordinates of the 150 dpi print -> ring on the big crop
-    g=lambda x,y_:(50+(x-112)*k*s,180+(y_-192)*k*s); d.rounded_rectangle([*g(x0,y0),*g(x1,y1)],10,outline=RED,width=6)
-box(546,223,621,237.5); box(546,651.8,621,665.8)
-d.line([(50,y),(W-50,y)],(190,198,204),3); y+=30; d.text((50,y),"Try it: one cell, 20 to 30",INK,f(46)); y+=80
-for t,p,c in [("Today",a,INK),("You type 30",b,RED)]:
-    d.text((50,y+34),t,c,f(36)); x=330
-    for y0 in (223.5,652.4):
-        c1=cut(p,250,y0,622,y0+13); q=2.1*330/150/k; c1=c1.resize((int(c1.width*.98),int(c1.height*1.0)*1),Image.LANCZOS) if 0 else c1; w=780; c1=c1.resize((w,int(c1.height*w/c1.width)),Image.LANCZOS); im.paste(c1,(x,y+38)); d.rectangle([x,y+36,x+w,y+40+c1.height],outline=(190,198,204),width=2); x+=w+40
-    y+=100
-y+=20; y+=0; d.text((50,y),"Not joined to the game yet: a coder must first build the loader. Until then it only shows what would follow.",RED,f(34)); im.crop((0,0,W,y+80)).save("SYS-SHEET-1_picture.png"); print(y+80)
+f=lambda z,bold=True:ImageFont.truetype("arialbd.ttf" if bold else "arial.ttf",z); INK=(30,38,45); RED=(200,60,40); GRN=(40,130,80); GR=(80,90,98); W=1980
+def crop(pdf,page,first,last,right,rings=()):      # from the row holding `first` to the row holding `last`, left edge to the word `right`
+    p=pymupdf.open(f"{S}/{pdf}")[page]; a=p.search_for(first)[0]; ys=[r for r in p.search_for(last) if r.y0>=a.y0-1]; b=ys[0]; x1=p.search_for(right)[0].x0-2; x0=a.x0-2; q=pymupdf.Rect(x0,a.y0-.9,x1,b.y1+.4); z=1880/q.width
+    m=p.get_pixmap(matrix=pymupdf.Matrix(z,z),clip=q); im=Image.frombytes("RGB",(m.width,m.height),m.samples); d=ImageDraw.Draw(im)
+    for t in rings:
+        for r in p.search_for(t):
+            if q.contains(r): d.rounded_rectangle([3,(r.y0-q.y0)*z-5,im.width-4,(r.y1-q.y0)*z+5],8,outline=RED,width=4)
+    return im
+parts=[("t","The balance sheet: each number now stands once",INK,54),("s","No number of the game was changed. 'Now' is printed from your Google Sheet, 'before' from its spare copy.",GR,32),
+("t","Before: the tab Enemies had the same machine twice",RED,40),("i",crop("pa/tab_7.pdf",0,"swarm.health","patrol.bite_every_s","Lowest",("patrol.health","patrol.bite")))
+,("t","Before: the tab Homes had 168 rows for 102 numbers",RED,40),("i",crop("pa/tab_13.pdf",0,"world.day_min","world.night_min","File and line")),
+("t","Now: Enemies has one health, one bite, one time",GRN,40),("i",crop("g.pdf",6,"swarm.health","swarm.bite_wind_s","Lowest")),
+("t","Now: the patrol has its own small tab",GRN,40),("i",crop("g.pdf",8,"patrol.health","patrol.after_axe_s","Lowest")),
+("t","Now: 66 old copies are in a grey tab at the end. You never need it.",GRN,40),("i",crop("g.pdf",15,"world.day_min","world.start_hour","File and line"))]
+im=Image.new("RGB",(W,4000),"white"); d=ImageDraw.Draw(im); y=40
+for q in parts:
+    if q[0]=="i": im.paste(q[1],(50,y)); d.rectangle([48,y-2,52+q[1].width,y+q[1].height+2],outline=(190,198,204),width=2); y+=q[1].height+45
+    else: d.text((50,y),q[1],q[2],f(q[3],q[0]=="t")); y+=q[3]+(28 if q[0]=="s" else 18)
+im.crop((0,0,W,y)).save("SYS-SHEET-1_picture.png"); print(y)

@@ -65,7 +65,7 @@ All on flat ground, height 0, full warmth and health 100, no fire. "Hull" is she
 | `check.night_hull_felt_c` | The same at night, shelter 1, plus the made clothes |
 | `check.day_empty_s`, `check.night_empty_s` | 100 / -`Cold.ZeroRate` of the felt cold |
 | `check.night_death_s` | The line above + 100 / -`Cold.HealthRate` at warmth 0 |
-| `check.log_flame_still_min`, `check.log_flame_hull_min` | One `log` lit whole, in a steady fire, until its flame ends. Wind 0, and the night's wind at shelter 1 |
+| `check.log_flame_still_min`, `check.log_flame_hull_min` | One `log` lit whole, in a steady fire, until its flame ends. Wind 0, and the night's wind (6 m/s) with `ShelterAt` = 1. At shelter 1 no wind reaches the wood, so both give 56.8. In the open wind it is a different number: do not use that one |
 | `check.warm_edge_10kw_m` | `WoodFire.WarmEdgeM` at 10 kW |
 | `check.rounds_start`, `check.rounds_crash` | Rounds in the rifle and pack once he has the rifle, and after all cases |
 | `check.hits_small`, `check.hits_patrol` | Body hits with `SwarmRig.HitAgent` until one is dead, in a raid and on patrol |

@@ -111,7 +111,7 @@ check.night_empty_s,30.525,seconds,30.22,30.83
 check.night_death_s,50.875,seconds,50.366,51.384
 check.night_hull_felt_c,-14.5,°C,-14.645,-14.355
 check.log_flame_still_min,56.821,minutes,56.253,57.389
-check.log_flame_hull_min,46.384,minutes,45.92,46.848
+check.log_flame_hull_min,56.821,minutes,56.253,57.389
 check.warm_edge_10kw_m,4.74,m,4.693,4.787
 check.rounds_start,90,rounds,89.1,90.9
 check.rounds_crash,315,rounds,311.85,318.15
