@@ -11,7 +11,7 @@ Coder 2, 24 Dec 2026. To the Checker and the Lead together. Commit 5fb45019b on 
 5. **One case is not handled:** a frame longer than the rest of the swing would skip the blow's contact. The longest contact frame here was 114 ms. Old code has the same gap.
 6. **The slow frames were forced** by a sleep of 15, 35 or 55 ms on top of the frame's own time, just before the hit.
 7. **Only the sideways cut into a standing tree is run by this check.** The overhead cut into lying wood uses the same lines but was not run.
-8. **Not run yet:** the whole Loop gate to its end and the other gates on this commit. They come with the two snow fixes.
+8. **The full gates are not all green**, but no line is red that was not red before the axe work (table at the end). In the Loop gate the editor did not have the focus: the held mouse was not counted, the gate held the strike itself. So holding the mouse to chop is not proven by this run.
 
 ## The cause
 
@@ -69,4 +69,17 @@ After the hit the follow-through starts from the hit pose, whatever the clock sa
 
 Moving clips, not in git, on this laptop: `axe_new_forced_side_slow4x.gif`, `axe_old_forced_side_slow4x.gif` (before any fix), `axe_new_plain_game.gif` (the game's camera, real speed). They hold four frames before each hit to six after, not whole swings. Nobody but me has looked at them.
 
-Still owed: the full gates on this commit.
+## The full gates on 6adb2b769
+
+Compared line by line with the last full run before the axe work (ea8d7330b). Nothing new is red.
+
+| Gate | Before | Now | Red lines now |
+|---|---|---|---|
+| Compile | ok | ok | 0 |
+| Free climb | red | red | the same 8 |
+| Move, Snow, Grid play | green | green | 0 |
+| One world | red | red | the same 2 (clear midday sky; the drift window's cost, 3.12 before and 3.37 ms now) |
+| Climb and body (Anim) | red | red | the same 11 |
+| Loop | red | red | one fewer: the axe line, 2 of 3 before, passes now. The rest are the same, and it still runs into its time limit |
+| Swarm | 3 red | 2 red | the rifle line and the wall row, both known. The far shot (2c) passed this time |
+| Tests | 130 of 130 | 130 of 130 | 0 |
