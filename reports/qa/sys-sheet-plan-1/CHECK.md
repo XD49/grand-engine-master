@@ -1,5 +1,7 @@
 # Check: SYS-SHEET-PLAN-1, one spreadsheet for the balance
 
+**Late note, 25 Dec:** I passed this without the newest line of the park file (add 157). The Lead now reads the stack as 6 magazines in a slot, not 5, and a tap on an ammo case fills the pack up to 6. The slot counts on the page must follow. The rounds stay right.
+
 **PASS, version 3 (`68ff7c1ea`).** All eight points of the first check are repaired, on the page and in the picture. It can go to the director.
 
 - The example is now magazines in an ammo case, 1 to 2. I ran the new sums: 538 rounds instead of 313, 3 slots instead of 2. They match.
