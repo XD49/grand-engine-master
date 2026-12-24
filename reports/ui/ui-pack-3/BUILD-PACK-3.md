@@ -7,7 +7,7 @@ UI Designer, 25 Dec 2026. For the coder. The director locked the table on 24 Dec
 ## Gaps first
 - **Nothing here was tried in Unity.** Code facts are read from `origin/survival/hud-sleeper-1`, not played.
 - **The stop at 600 and the slow walk over 500 are not in the world.** Only the playground has them (`PlaygroundPack.Room`). The clicks work without them, but he can then carry any weight.
-- **A clash, not settled: dropped things may jump straight back.** Q and a click outside drop things right before him. The director also agreed on 25 December that materials and ammo are taken by walking over them. The Lead has to settle it. My pick: what he dropped himself is not taken by walking. He takes it with F. **Do not build the walk-over and these drops together before that answer.**
+- **What he dropped himself he takes only with F,** never by walking over it (the Lead's ruling, 25 December). Other materials and ammo are taken by walking over them. So a dropped thing must remember that he dropped it.
 - **Magazines are not a pack item in the game yet.** The director decided it on 25 December: 6 to a place, no other cap. The clicks must read the limit from the thing, so magazines work when they come.
 - **There is no storage box yet.** Shift + left goes between pack and bar until then.
 - **"No" has no answer today.** `InventoryView` sends `Refused`, but `WorldHud` does not listen. So he hears nothing.
