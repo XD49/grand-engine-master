@@ -39,9 +39,9 @@ namespace GE.Survival.Loop
         WoodAxe axeC; bool side;
         // gates: one line a contact: the pose then, against the swing's most (did the hit land at the swing's far end), and how far the
         // hand travelled (body-local, m) since the last contact
-        public struct Contact { public bool Axe, Side; public float Pose, MaxPose, HandTravel, HandFwdAt, HandFwdMax; public float At; }
+        public struct Contact { public bool Axe, Side; public float Pose, MaxPose, HandTravel, HandFwdAt, HandFwdMax; public float At, Late; } // Late: s, how long after the hit moment this frame came
         public readonly System.Collections.Generic.List<Contact> Contacts = new System.Collections.Generic.List<Contact>();
-        float lastFist = -10f, lastAxeT = -1f, maxPose, fwdMax = -9f; Vector3 hMin = Vector3.one * 9f, hMax = -Vector3.one * 9f; Transform hand;
+        float lastFist = -10f, lastAxeT = -1f, late, maxPose, fwdMax = -9f; Vector3 hMin = Vector3.one * 9f, hMax = -Vector3.one * 9f; Transform hand;
 
         void Awake() { loop = GetComponent<LoopRig>(); axeC = GetComponent<WoodAxe>(); }
         bool Bones()
@@ -75,6 +75,10 @@ namespace GE.Survival.Loop
             // the axe (the dig rig's swing)
             if (one.Dig && AxeClock(one.Dig, out float t, out float up, out float strike, out float back))
             {
+                // the hit lands in the first frame past up + strike. A slow frame comes late, with the swing already in its follow-through
+                // (45 ms late: -31 deg, not -25), so that one frame shows the hit pose itself; the next goes on by the clock. LoopGrip
+                // reads SwingT, so the axe in the hands is held back with the arms. lastAxeT keeps the real clock, or the hit would count again
+                float clock = t; bool hit = lastAxeT >= 0f && lastAxeT < up + strike && t >= up + strike; late = hit ? t - up - strike : 0f; if (hit) t = up + strike;
                 SwingT = t; SwingUp = up; SwingStrike = strike; SwingBack = back;
                 if (lastAxeT < 0f || t < lastAxeT) // a new swing: standing tree or lying wood
                     side = axeC && ((axeC.GateTree != null && !axeC.GateTree.Falling) || (axeC.OnTree != null && !axeC.OnTree.Falling));
@@ -96,8 +100,7 @@ namespace GE.Survival.Loop
                     if (spine) Turn(spine, upAx, ty * 0.45f); Turn(chest, upAx, spine ? ty * 0.55f : ty);
                     Turn(uaR, right, -arm2); if (uaL) Turn(uaL, right, -arm2);
                     Turn(uaR, upAx, y * sideArmShare); if (uaL) Turn(uaL, upAx, y * sideArmShare);
-                    bool hitS = lastAxeT >= 0f && lastAxeT < up + strike && t >= up + strike; lastAxeT = t;
-                    Track(y, true, hitS); return;
+                    lastAxeT = clock; Track(y, true, hit); return;
                 }
                 float a, lean;
                 if (t < up) { float k = Mathf.SmoothStep(0f, 1f, t / Mathf.Max(0.01f, up)); a = axeTop * k; lean = -axeLeanBack * k; }
@@ -105,8 +108,7 @@ namespace GE.Survival.Loop
                 else { float k = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, (t - up - strike) / Mathf.Max(0.01f, back))); a = Mathf.Lerp(axeHit, 0f, k); lean = Mathf.Lerp(axeLeanIn, 0f, k); }
                 AxeSwing = true; AxePose = a;
                 Turn(chest, right, lean); Turn(uaR, right, -a); if (uaL) Turn(uaL, right, -a);
-                bool hitNow = lastAxeT >= 0f && lastAxeT < up + strike && t >= up + strike; lastAxeT = t;
-                Track(a, true, hitNow); return;
+                lastAxeT = clock; Track(a, true, hit); return;
             }
             // the fist (the loop's hands)
             float since = Time.time - loop.FistHitAt, ph = loop.FistPhase, arm = 0f, wind = 0f;
@@ -136,7 +138,7 @@ namespace GE.Survival.Loop
             var h = body.InverseTransformPoint(hand.position); hMin = Vector3.Min(hMin, h); hMax = Vector3.Max(hMax, h);
             float fwd = Vector3.Dot(hand.position - chest.position, body.forward); fwdMax = Mathf.Max(fwdMax, fwd); maxPose = Mathf.Max(maxPose, pose);
             if (!contact) return;
-            Contacts.Add(new Contact { Axe = axe, Side = axe && side, Pose = pose, MaxPose = maxPose, HandTravel = (hMax - hMin).magnitude, HandFwdAt = fwd, HandFwdMax = fwdMax, At = Time.time });
+            Contacts.Add(new Contact { Axe = axe, Side = axe && side, Pose = pose, MaxPose = maxPose, HandTravel = (hMax - hMin).magnitude, HandFwdAt = fwd, HandFwdMax = fwdMax, At = Time.time, Late = axe ? late : 0f });
             maxPose = -999f; fwdMax = -9f; hMin = Vector3.one * 9f; hMax = -Vector3.one * 9f;
         }
         static void Turn(Transform b, Vector3 axis, float deg) { if (b && deg != 0f) b.rotation = Quaternion.AngleAxis(deg, axis) * b.rotation; }
