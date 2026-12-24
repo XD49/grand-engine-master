@@ -1,0 +1,16 @@
+# LD-TRIP-UP-3: the picture. python trip3_draw.py <trip_40.json> <folder with tripN.json, soonest> <out.png>
+import json,sys,numpy as np,matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; from matplotlib.patches import Rectangle; plt.rcParams['font.family']='Segoe UI'
+R=json.load(open(sys.argv[1])); INK='#20242a'; BLUE,PALE='#1f5f8c','#c9d3da'; H=1720; fig=plt.figure(figsize=(10.8,H/100),dpi=100,facecolor='white'); f=lambda y,t,**k: fig.text(.03,1-y/H,t,va='center',color=INK,**k)
+f(38,'The first trip on the approved wind',fontsize=29,weight='bold'); f(82,'New 8 km land, wreck soonest from the pilot, calm day. Counted, not played.',fontsize=17)
+hr=lambda c:int(c[:2])+int(c[3:])/60
+for i,s in enumerate((1,2,3)):
+    t=json.load(open(f'{sys.argv[2]}/trip{s}.json'))[0]; ax=fig.add_axes([.085,1-(440+i*330)/H,.885,245/H]); a=hr(t['pilot_arrive']['clock']); b=hr(t['wreck_arrive']['clock']); c=hr(t['home_same_day']['clock']); st=36/60; X=[7,a,a+st,b,b+st,c]; p,w=t['pilot']['up'],t['wreck']['up']; Y=[0,p,p,w,w,0]
+    ax.axvspan(19,21.5,color='#d5d8dc',zorder=0); ax.axhspan(0,45,xmax=1,color='#f1f1ee',zorder=-1); ax.plot(X,Y,color=BLUE,lw=5,solid_capstyle='round',zorder=3); ax.plot(X,Y,'o',ms=9,color=INK,zorder=4)
+    ax.text(a,p+13,f"Pilot, suit\n{p} m",ha='center',va='bottom',fontsize=16,color=INK); ax.text(b+st/2,w+11,f"Wreck, {w} m, warmth {t['wreck_arrive']['warmth']}",ha='center',va='bottom',fontsize=16,color=INK); ax.text(c,9,f"Home {t['home_same_day']['clock']}",ha='left' if c<20 else 'right',va='bottom',fontsize=16,weight='bold',color=INK,bbox=dict(fc='white',ec='none',pad=2,alpha=.8)) if c<20 else ax.text(c+.1,30,f"Home {t['home_same_day']['clock']}",ha='center',fontsize=16,weight='bold',color=INK)
+    ax.set(xlim=(7,21.5),ylim=(0,150),xticks=range(7,22,2),yticks=[0,45,80,110]); ax.set_xticklabels([f'{h:02d}:00' for h in range(7,22,2)],fontsize=15); ax.set_yticklabels(['0','45','80','110 m'],fontsize=15); ax.spines[['top','right']].set_visible(False); ax.set_title(f'Seed {s}'+('   (grey = after dusk)' if i==0 else ''),loc='left',fontsize=19,weight='bold',color=INK)
+f(1165,'How many of 40 seeds are home the same day, before dusk',fontsize=22,weight='bold')
+for i,(k,n) in enumerate((('today',"Today's wreck place"),('soonest','Wreck soonest from the pilot'))):
+    y=1215+i*150; o=[r['seed'] for r in R if r[k]['one_day']]; f(y,f'{n}: {len(o)}',fontsize=19)
+    ax=fig.add_axes([.03,1-(y+112)/H,.94,88/H]); ax.set(xlim=(0,20),ylim=(0,2)); ax.axis('off')
+    for s in range(1,41): j,q=(s-1)%20,1-(s-1)//20; ax.add_patch(Rectangle((j+.04,q+.05),.92,.9,fc=BLUE if s in o else PALE)); ax.text(j+.5,q+.48,str(s),ha='center',va='center',fontsize=16,color='white' if s in o else INK)
+f(1535,'Blue: home before dusk. Grey: he must stay the night, or he comes home late or freezes.',fontsize=17); n=sum(r['soonest']['night'] for r in R); f(1580,f"With a night in the wreck and wood kept for 20:00, today's place works on {sum(r['today']['night'] for r in R)} seeds",fontsize=17); f(1610,f'and the place soonest from the pilot on {n}.',fontsize=17); f(1655,'The walking minutes are a guess: about 1.75 m a second, no deep snow.',fontsize=17); fig.savefig(sys.argv[3],facecolor='white')
