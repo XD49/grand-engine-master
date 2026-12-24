@@ -17,3 +17,5 @@ if __name__=='__main__':
     print('ALL 40 SEEDS, mean seconds between two thin pieces, lowest and highest',{sh:[round(x) for x in(lambda L:(min(L),max(L)))([(f[-1]-f[0])*60/(len(f)-1) for k in ST for f in[feeds(k,PIECE,sh)]])] for sh in SH})
     print('HE FALLS ASLEEP: 2 thin by day, then the wood below at 20:00 and never again. dead at')
     for nm,m in(('1 thin piece',188/PIECE),('8 thin, all at once',188/PIECE),('two logs',420/PIECE)): print('  ',nm,{k:[show(S(k,2+m,-99,sh,(2,real(20)))) for sh in SH] for k in K3},'dead of 40',[sum(S(k,2+m,-99,sh,(2,real(20)))['dead'] is not None for k in ST) for sh in SH])
+    print('THE SAME, first and last hour of death over all 40 seeds, usual / worst')
+    for nm,m in(('thin',188/PIECE),('two logs',420/PIECE)): print('  ',nm,[(ck(min(d)),ck(max(d))) for sh in SH for d in[[S(k,2+m,-99,sh,(2,real(20)))['dead'] for k in ST]]])

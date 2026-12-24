@@ -149,11 +149,11 @@ From 20:00 to 07:00 is 9 real minutes. Usual / worst wind side, seeds 1 to 3:
 
 | In the wreck he burns | One lasts, still air | He must lay wood every | Times in the night | If he sleeps from 20:00 |
 |---|---|---|---|---|
-| **Thin pieces, one by one (approved)** | 106 s | **78 s / 65 s** | 7 or 8 / 9 | **Dead by 02:00 / 01:47, on all 40 seeds** |
+| **Thin pieces, one by one (approved)** | 106 s | **78 s / 65 s** | 7 or 8 / 9 | **Dead on all 40 seeds, between 01:47 and 02:26 / 01:31 and 01:55** |
 | Thin pieces, if he feeds as well as possible | 188 s | 138 s / 114 s | 4 or 5 / 5 | The same |
-| **Two logs a load (my proposal, 3a)** | 7 min | **5.4 min / 4.8 min** | 2 / 2 | Dead by 04:56 / 04:07 |
+| **Two logs a load (my proposal, 3a)** | 7 min | **5.4 min / 4.8 min, then 3.6 min** | 2 / 2 | Dead on all 40 seeds, between 04:41 and 05:25 / 03:50 and 04:13 |
 
-- **With eight pieces on the worst side** the ninth is missing: the fire is out by 06:07 to 06:20, and he lives.
+- **With eight pieces on the worst side** the ninth is missing: the fire is out by 06:07 to 06:20, and he lives. With four logs it is the same: out by 05:58 to 06:11, and he lives with 92 health or more.
 - **With logs he can sleep in two parts.** He wakes once, by about 02:30, or 01:45 on the worst side. Who does not wake dies too.
 - **Throwing all eight thin pieces on does not let him sleep.** They burn together and are gone by 23:20.
 - **Do the two pages use the same burn time? The same wind rule, but not the same wood.** The thin piece is measured in the crash world as it is today. The 7 minutes for logs are decided but not in the code, where a log burns about 50 minutes.

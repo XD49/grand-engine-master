@@ -28,3 +28,6 @@ HE FALLS ASLEEP: 2 thin by day, then the wood below at 20:00 and never again. de
    1 thin piece {'1': ['DEAD 02:00 (fire out 23:19)', 'DEAD 01:47 (fire out 23:04)'], '2': ['DEAD 01:56 (fire out 23:20)', 'DEAD 01:42 (fire out 23:05)'], '3': ['DEAD 01:48 (fire out 23:20)', 'DEAD 01:32 (fire out 23:04)']} dead of 40 [40, 40]
    8 thin, all at once {'1': ['DEAD 02:00 (fire out 23:19)', 'DEAD 01:47 (fire out 23:04)'], '2': ['DEAD 01:56 (fire out 23:20)', 'DEAD 01:42 (fire out 23:05)'], '3': ['DEAD 01:48 (fire out 23:20)', 'DEAD 01:32 (fire out 23:04)']} dead of 40 [40, 40]
    two logs {'1': ['DEAD 04:56 (fire out 02:29)', 'DEAD 04:07 (fire out 01:46)'], '2': ['DEAD 04:53 (fire out 02:29)', 'DEAD 04:04 (fire out 01:46)'], '3': ['DEAD 04:42 (fire out 02:26)', 'DEAD 03:54 (fire out 01:43)']} dead of 40 [40, 40]
+THE SAME, first and last hour of death over all 40 seeds, usual / worst
+   thin [('01:47', '02:26'), ('01:31', '01:55')]
+   two logs [('04:41', '05:25'), ('03:50', '04:13')]
