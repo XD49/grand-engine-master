@@ -1,5 +1,7 @@
 # LD-CLIFF-FREE-1: free cliffs, with the finds on them
 
+**Counted on the new round 8 km land, which is not in the game yet.** These places do not fit the land the game runs today (24 Dec). 
+
 A proposal. Counted from the numbers of 40 plain seeds. Nothing is built, and nothing is played in the game.
 
 ## Weak points first

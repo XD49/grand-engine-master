@@ -72,6 +72,7 @@ Sheets: [seed 1](new_8km_seed1.png), [seed 2](new_8km_seed2.png), [seed 3](new_8
 
 ## For the coder
 
+- [sleepers_game_land.json](sleepers_game_land.json) has the nine places with facing, way and scene position.
 - [first_sleepers_game_today.txt](first_sleepers_game_today.txt) has the nine places in the same columns as `first_sleepers.txt`. The crash is the scene's (8, -130).
 - **Why the coder's own rule finds no place on seed 1:** it wants a straight way from the crash with nothing over 25° and no water. On a 10 m grid that leaves 2 of 846 good spots on seed 1, 92 of 857 on seed 2 and 0 of 440 on seed 3. He does not walk straight, he goes round. My ways go round: on seed 1 place 1 the steepest is 18°, where the straight line has 50°.
 - The coder's rule also wants 60° between sleepers as seen from the crash. Mine are 150 m apart, not 60°: seed 1 places 1 and 2 are 37° apart.

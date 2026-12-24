@@ -1,5 +1,7 @@
 # LD-SLEEPER-1, version 3.1: where sleepers stand
 
+**Counted on the new round 8 km land, which is not in the game yet.** These places do not fit the land the game runs today (24 Dec). For the first play use [LD-RAID-GROUND-1](../ld-raid-ground-1/README.md). On 1 m ground, seven of the nine places of seeds 1 to 3 fail the game's check, and creek ice was missed, so this list must be made again when the 8 km land goes in.
+
 Counted from the land's numbers. Nothing is built, and nothing is played in the game.
 
 **The director's answers, 24 December:** the sleeper may stand in the open with machines from every side. The Watcher may see him in the first raid. The sleeper needs no marker. There must be many, and they come back, but not at the same place. So version 3 is one rule that gives **all** good places, and not a list.
