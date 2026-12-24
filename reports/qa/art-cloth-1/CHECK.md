@@ -1,3 +1,28 @@
+# Check: ART-CLOTH-1, the repairs
+
+**PASS WITH NOTES.** All seven notes are answered. Notes 1 and 2 are one line each and should be on the page before the card.
+
+Checked at `8b73a3c0c`: the page, both pictures, `numbers.json`, `stats.json` and the scripts. Newest park note: add 177.
+
+1. **The two "10 m" pictures after the search are enlarged about 2.4 times, and the sheet does not say so.** The line higher on the sheet says that 10 m is "the real pixels of a 1920 picture". So the roll and its light look much larger there than he would see them (`sheet_cloth.py` crops 240 px to 580).
+2. **The night is a stand-in, and the page does not say where it comes from.** It says that only the day fog and the camera are copied from the game. The night light is typed into `render_extra.py`. So "0 ochre pixels" holds for this Blender night, not for the game's night.
+3. **"He sees from afar that it is done" is not shown.** There is no picture of the bare body at 30 m. Until he picks it up, the roll beside the body is ochre too.
+
+**Holds up:**
+- All pixel numbers on the page equal `numbers.json`, with the new night table. The four triangle numbers equal the sums in `stats.json`.
+- After the search follows the director's rule: to the ground first, materials walked over, low teal light.
+- The thigh no longer shows through in the run pictures. The back patch is lighter.
+- The small new faults (weak point 10) are named.
+- Trousers and feet are now questions 3 and 4, and the feet question names his barefoot rule.
+
+**For the Lead:**
+- "Ochre always means cloth, and the real blanket is whole and grey" is Art's proposal. It is not among the four questions. Somebody must say yes to it, because it fixes how the blanket will look.
+- The pick for the feet is bare, but every picture shows rags. If he picks clothes 1, 2 or 3 from the picture, he picks a look with rags.
+
+**Not proved:** the pixel numbers in a new render, climbing, crouching, swinging, and anything in the game.
+
+## Older check
+
 # Check: ART-CLOTH-1, cloth on the dead and the made clothes
 
 **PASS WITH NOTES.** Both halves of the order are answered, with weak points first. Notes 1 to 3 should be on the page before the card.
