@@ -51,6 +51,8 @@ Look A sits against another side of the mast. I did not draw A from here. The sn
 
 ![red light](light.jpg)
 
+The Lead asked for dull amber instead. That still is in ART-WRECK-S2.
+
 - It is seen at 20 m and is still a small red dot at 40 m. Without it he cannot be seen at all at 40 m.
 - It lights the snow and the mast beside him, but hardly him. Up close he is a black shape with a red edge.
 - It has to shine through the fog as the mast lamp does. That is the Coder's no-fog glow.

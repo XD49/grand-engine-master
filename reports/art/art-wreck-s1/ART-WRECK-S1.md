@@ -12,7 +12,7 @@
 1. **T hides his fire.** At night at 60 m only the lamp shows. That is good against scouts, but he cannot find his way home by his own fire.
 2. **T needs a digging action at the door,** or the game must let him walk the snow down. I do not know which the Coder has. If he cannot clear it, he freezes outside.
 3. **T's roof has a hole over the fire.** The smoke goes out there, but snow can fall on the fire. How the game treats that is not tested.
-4. **T's door is tight:** 2 cm to spare for a man 60 cm wide. He also steps over a sill of about 30 cm. The Coder should try it with the real body before anything is painted.
+4. **T's door is tight. Corrected 24 Dec:** the game's body needs 39 cm from its middle, not 30. Measured to the walls the door leaves 40 cm, so 1 cm to spare. ART-WRECK-S2 has a wider door. He also steps over a sill of about 30 cm. The Coder should try it with the real body before anything is painted.
 5. **N does not save the fire if the wind blows into its mouth.** Then the walls stop only 11 % of it. The Level Designer would have to turn N away from the storm, or he must hang the blanket.
 6. **The blanket does not close N well.** With a sheet 2.1 m high over the mouth, the worst wind still gets through by half. The mouth is about 3.7 m wide, so one blanket may not even cover it.
 7. **At 60 m in day fog both are small:** a dark hull and a tall tick. The lamp has to do the calling from further away.
@@ -34,7 +34,7 @@ T. It keeps out the wind from every side, so the Level Designer may turn it any 
 |---|---|---|
 | Floor, width x length | about 2.6 x 4.7 m | about 2.6 x 4.9 m |
 | Headroom where he stands (he is 1.79 m) | 2.6 m | 2.7 m |
-| Tightest place on the way in, from his middle (he needs 0.30 m) | 0.34 m | 0.32 m |
+| Tightest place on the way in, from his middle (corrected: he needs 0.39 m; walls only, not the floor or sill) | 0.90 m or more | 0.40 m |
 | Fire to bed | 1.4 m | 1.3 m |
 | Lamp above the snow (the Level Designer counts on 8 m) | 8.1 m | 7.9 m |
 

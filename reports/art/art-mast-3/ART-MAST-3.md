@@ -7,11 +7,11 @@
 
 ![close](close.jpg)
 
-**Corrected 24 Dec: swap this mast to its far file at 240 m from the mast, not 210 m.** My table below measured 210 m from the cliff's foot, which is about 11 m further from the mast. Measured again from the mast itself, all the way round, it fails at 210 m.
+**Corrected again 24 Dec: swap this mast to its far file at 260 m from the mast.** From 16 directions, 240 m still fails from one (3.4, limit 3). At 260 m the worst is 2.0 (the Checker's number). ART-MAST-4 breaks the tent look. My table below measured 210 m from the cliff's foot, which is about 11 m further from the mast. Measured again from the mast itself, all the way round, it fails at 210 m.
 
 ## Cons first
 
-1. **From one corner the two cloths look like a tent.** That is the view turned 45 degrees. A player may expect a shelter there.
+1. **From one corner the two cloths look like a tent.** That is the view turned 45 degrees, and also 22 and 247. A player may expect a shelter there.
 2. **It is no louder than the single cloth's best view.** It only removes the bad view. At 300 m it is still a small mark on the skyline.
 3. **It needs more room.** Each cloth's stay cable meets flat ground about 15 m from the mast, on two sides. If the ground drops there, the cable ends in the air.
 4. **In the view turned 90 degrees the new stay runs over the hand way.** The cloth's lowest corner is 2.9 m above the mast's foot. The Level Designer should turn the mast so no stay crosses the path.
@@ -25,7 +25,7 @@
 
 Two crossed cloths. The Level Designer no longer has to aim the mast at the crash. They only have to find room for the stays.
 
-The wound sheet needs no extra room, but it is weak. From its end it is only a third stronger than the single cloth, and from the front it loses almost half.
+The wound sheet needs no extra room, but it is weak. From its end it is only 15 % stronger than the single cloth, and from the front it loses almost half.
 
 ![fog](fog.jpg)
 
@@ -48,7 +48,7 @@ The two crossed cloths are 20 to 21 steps darker than the sky at 300 m, and 17 a
 
 ## The far version, and a fault in the old one
 
-**The far file of ART-MAST-2 is over the limit from one side.** I had measured only one direction then. Turned 90 degrees at 210 m, its worst patch is 4.5 grey steps. The limit is 3. Its upper bars did not follow the near model's bars.
+**The far file of ART-MAST-2 is over the limit from 10 of 16 directions** (the Checker's count). I had measured only one direction then. Turned 90 degrees at 210 m, its worst patch is 4.5 grey steps. The limit is 3. Its upper bars did not follow the near model's bars.
 
 The new far file has the near model's own bars.
 
