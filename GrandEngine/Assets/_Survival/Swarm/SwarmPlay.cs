@@ -94,6 +94,7 @@ namespace GE.Survival.Swarm
                 rg.settings.climbWallM = Mathf.Round(Row(ref y, x, w, "climb walls up to, m (0 = off: go round or gnaw)", rg.settings.climbWallM, 0f, 3f, "0.0") * 10f) / 10f;
                 // PILE-1 (director 12-20): at a wall too high to climb they pile up on each other (off = as before)
                 rg.settings.pileOn = GUI.Toggle(new Rect(x, y, w, 24f), rg.settings.pileOn, $"  swarm climbs over each other (off = as before; {rg.Piles} piles, {rg.PileClimbs} over)", st); y += 28f;
+                rg.settings.pileSPer2M = Mathf.Round(Row(ref y, x, w, "pile: seconds for each 2 m up (0 = quick, walls only)", rg.settings.pileSPer2M, 0f, 60f, "0"));
                 rg.settings.pileLayerN = Mathf.RoundToInt(Row(ref y, x, w, "pile: bodies a layer", rg.settings.pileLayerN, 1f, 8f, "0"));
                 rg.settings.pileMaxM = Mathf.Round(Row(ref y, x, w, "pile up to, m", rg.settings.pileMaxM, 0.6f, 4f, "0.0") * 10f) / 10f;
                 Overlay = GUI.Toggle(new Rect(x, y, w, 24f), Overlay, "  show H over hunters, B over biters", st); y += 30f;

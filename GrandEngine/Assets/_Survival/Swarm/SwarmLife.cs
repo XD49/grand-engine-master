@@ -358,7 +358,7 @@ namespace GE.Survival.Swarm
                         continue;
                     }
                     // waiting for a ticket: on the ring, rested
-                    bool ready = !blocked && now - biteT[k] >= S.biteEveryS && dd <= (S.pressMOf(rig) + 1.5f) * (S.pressMOf(rig) + 1.5f);
+                    bool ready = !blocked && (!rig.HighOn || rig.Perched(k)) /* SWARM-PILE-1: he is up on something: the bite turns go to the ones up there */ && now - biteT[k] >= S.biteEveryS && dd <= (S.pressMOf(rig) + 1.5f) * (S.pressMOf(rig) + 1.5f);
                     if (!ready) { waitFrom[k] = -1f; continue; }
                     if (waitFrom[k] < 0f) waitFrom[k] = now;
                 }

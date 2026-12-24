@@ -105,7 +105,7 @@ namespace GE.Survival.Swarm.EditorTools
         {
             var host = rig.Host; var pl = host.Player; var life = rig.GetComponent<SwarmLife>(); var RS = rig.settings; var cam = host.Camera.GetComponent<Camera>();
             var cbp = Object.FindAnyObjectByType<ColdBody>(); bool on0 = RS.pileOn; float gn0 = life.settings.gnawDps, cw0 = RS.climbWallM; life.settings.gnawDps = 0f;
-            if (cbp) { cbp.Hold = true; cbp.Health = 100f; cbp.Warmth = 100f; } SwarmRig.PileWhy = true;
+            if (cbp) { cbp.Hold = true; cbp.Health = 100f; cbp.Warmth = 100f; } SwarmRig.PileWhy = true; float slow0 = RS.pileSPer2M; RS.pileSPer2M = 0f; /* SWARM-PILE-1: FR12 is PILE-1's quick pile */
             rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) Object.Destroy(o.gameObject); yield return Frames(2);
             var home = pl.transform.position; var me = home; bool flat = false; const float H = 3.5f;
             for (int a = 0; a < 16 && !flat; a++)
@@ -191,7 +191,7 @@ namespace GE.Survival.Swarm.EditorTools
             yield return Wave(12, 25f, false, null);
             Check(rig.PileJoins == 0 && overs == 0 && cdN == 0 && inside == 0, $"FR12: switch off: 12 at the box 25 s: joins {rig.PileJoins}, climbs over {cdN}, inside {inside} (as before: they cannot cross 2.4 m)");
             foreach (var g in made) if (g) Object.Destroy(g); BreakCells.Changed(); rig.Clear();
-            SwarmRig.PileWhy = false; life.settings.gnawDps = gn0; RS.pileOn = on0; RS.climbWallM = cw0; pl.Teleport(home + Vector3.up * 0.1f, pl.Yaw); yield return Frames(3);
+            SwarmRig.PileWhy = false; RS.pileSPer2M = slow0; life.settings.gnawDps = gn0; RS.pileOn = on0; RS.climbWallM = cw0; pl.Teleport(home + Vector3.up * 0.1f, pl.Yaw); yield return Frames(3);
         }
         static IEnumerator FrShot(string name)
         {
