@@ -119,7 +119,7 @@ namespace GE.Survival.CrashWatch
             if (madeFor == r.CrashRoot)
             {
                 // the fine ground (snow surface, wood physics) reaches only round him: a sleeper is set on the snow and its fire laid when he is near
-                var g = r.T.Ground; if (g == null) return; TreeTick(r);
+                var g = r.T.Ground; if (g == null) return; TreeTick(r); CoreTick();
                 for (int i = 0; i < Made.Count; i++)
                 {
                     var sl = Made[i]; if (!sl || sl.layFire) continue; var q = sl.transform.position; const float m = 30f;
@@ -175,6 +175,14 @@ namespace GE.Survival.CrashWatch
                 if (!d.gameObject.activeSelf) continue; var p = d.position;
                 foreach (var t in trees) if (t.Real && (p.x - t.At.x) * (p.x - t.At.x) + (p.z - t.At.z) * (p.z - t.At.z) < 0.09f) { d.gameObject.SetActive(false); DrawnHidden++; break; }
             }
+        }
+        // the core: into the pack when taken (hold F, only with the ice off: the sleeper's own rule), out of it when he dies carrying it.
+        // One row for one core: the other sleepers' cores in the pack are not touched
+        static GE.Survival.Loop.LoopInventory coreInv;
+        static void CoreTick()
+        {
+            if (!coreInv) coreInv = Object.FindAnyObjectByType<GE.Survival.Loop.LoopInventory>(); if (!coreInv || coreInv.Inv == null) return;
+            foreach (var s in Made) { if (!s || s.GiveCore != null) continue; var inv = coreInv; s.GiveCore = () => inv && inv.Inv != null && inv.Inv.Add("core", "core") >= 0; s.LoseCore = () => { if (inv && inv.Inv != null && inv.Inv.CountOf("core") > 0) inv.TakeOne("core"); }; }
         }
         public static SwarmSleeper Lit() { foreach (var s in Made) if (s && s.FireLit && !s.Taken) return s; return null; }
         public static bool RaidBusy(SwarmRig rig)
