@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The three near sleepers lie at least 30° apart, seen from the crash. Seeds 8, 9 and 35 stay below it. Seeds 8 and 35 are marked "not for a first play", because the first sleeper has little wood. The Lead's decisions. | park-12-12-early (add 135, 137, 139) |
 | The first sleeper raid gets the ammo box of the 20 Dec raid: "Yes, ammo box at the sleeper". Behind a live switch. The five cases at the crash stay. Replaces "ammo stays" for the first play. | first-raid-verdict-12-20, park-12-12-early (add 128) |
 | Only interesting things count for the 60 to 70%: made by people, or one-off nature. "Normal scattered rocks and trees shouldnt count in this." How many things that needs is being counted (LD-BEAT-4). | beat-rule-and-terrain-v2-12-14, on LD-BEAT-3 |
 | Things to find may repeat. Placeholders go into the game now, each kind with its own colour or shape, so he can sense repeats on foot. 20 kinds is the Lead's first guess. | beat-rule-and-terrain-v2-12-14 |
