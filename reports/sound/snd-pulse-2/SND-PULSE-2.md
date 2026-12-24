@@ -22,7 +22,8 @@
 
 **My proposals, not heard by him. Build these behind a switch:**
 - P1. The volume with distance (the curve below) for the pulse and the siren.
-- P2. The ice crack left out of the blast.
+- P2. Both ice cracks left out at the blast.
+- P3. The dying machine sound stays as it is today when the blast kills one. It is not in the clip he heard.
 
 **Open, he has the clips now:** after the blast, a siren on every beat or on every second beat.
 
@@ -66,7 +67,9 @@ Line numbers are from `survival/sleeper-1`.
 
 **The blast**
 - Its own name, played where `core_blast_boom` plays now (`SwarmSleeper.cs:397`).
-- **P2, the ice crack:** the same line also plays `ice_crack_big`. It is not in the sound he approved, so leave it out. Switch on = the crack plays too.
+- **P2, the ice cracks:** two play at the blast today, at the same moment: one with the blast (`:397`) and one when the ice comes off (`IceOff`, `:415`). Neither is in the sound he approved, so leave out both. One switch for both: on = both play, as today. If the last blast is turned off (`lastBlast`), the crack in `IceOff` always plays, because then it is the only sound.
+- **P3, the dying machine:** `machine_die` (`:398`) also plays at full volume when the blast kills one. Leave it as it is.
+- **Fade a pulse that is still sounding out in 0.1 s,** starting at the blast. The thaw can finish right after a beat, and without the fade the two together reach 1.62 (0.97 after Master), which leaves no room for guns. With it the sum never goes above the blast's own 0.95 (0.57 after Master).
 - Drop a waiting siren, and fade a sounding one out in 0.5 s.
 - 10 s of quiet follow, as today. Then the beats come every 3.5 s with the short siren.
 
@@ -79,7 +82,7 @@ Line numbers are from `survival/sleeper-1`.
 
 - The blast file is the same, byte for byte, as the one in the clip he chose. Peak 0.95, no flat tops. At 9.2 s it is at -66 dB, before the first beat after the quiet.
 - Beats every 3.5 s with the siren on each: the sum peaks at 0.80.
-- The last two beats, siren and blast together: the sum peaks at 1.11 before `Sfx.Master`, 0.66 after it. Without Master it would distort.
+- Pulse and blast together, with the blast at any moment up to 3.5 s after a hit: 1.62 at worst without the 0.1 s fade, 0.95 with it. In the clip he heard, the pulse was not faded, but it was already far below the blast there. This does not count the ice cracks, a dying machine or guns.
 
 ## Licence
 
