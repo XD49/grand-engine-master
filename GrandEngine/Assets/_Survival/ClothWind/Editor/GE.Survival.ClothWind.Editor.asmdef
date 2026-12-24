@@ -1,0 +1,23 @@
+{
+    "name": "GE.Survival.ClothWind.Editor",
+    "rootNamespace": "GE.Survival.ClothBlow.EditorTools",
+    "references": [
+        "GE.Survival.ClothWind",
+        "GE.Survival.Core",
+        "GE.Survival.One",
+        "GE.Survival.Snow",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

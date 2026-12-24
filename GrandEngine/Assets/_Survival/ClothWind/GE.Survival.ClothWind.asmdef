@@ -1,0 +1,19 @@
+{
+    "name": "GE.Survival.ClothWind",
+    "rootNamespace": "GE.Survival.ClothBlow",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.One",
+        "GE.Survival.Snow",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
