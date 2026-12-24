@@ -16,14 +16,14 @@ for h,a,b in (("15% hit",0,51),("20% hit",0,93),("25% hit",3,100),("30% hit",24,
         if v: R(x0,y,x0+max(8,2.4*v),y+42,c,4)
         T(x0+254,y+4,f"{v}%",27)
     y+=56
-y=P(40,y+6,"At one hit in four he kills about 29 of 53 machines. With slower hands (1 s to the next machine) the box gives 80%, not 100%.",27,1000,DIM)+40
+y=P(40,y+6,"He needs 0.4 s to aim at the next machine. With 1 s, one hit in four gives 80%, not 100%. One fill before the fight is enough.",27,1000,DIM)+40
 H1("Rounds, at one hit in four")
 g=lambda v:330+640*v/578
 for a,parts in (("He has",((128,COLD,"128 carried"),(450,GRN,"450 in the box"))),("He uses",((230,RED,"230"),)),("He can take",((315,WARM,"315 for the run"),))):
     T(40,y+6,a,28,INK,True); x=0
     for v,c,t in parts: R(g(x),y,g(x+v)-3,y+50,c,6); T(g(x)+10,y+8,t,22 if v==128 else 26,(24,28,33),True); x+=v
     y+=64
-y=P(40,y+4,"He must stand by the box once more before he goes. Six magazines take about 2.4 s.",27,1000,DIM)+40
+y=P(40,y+4,"He fills up before he lights the fire, and once more before he runs. Six magazines take 2.4 s.",27,1000,DIM)+40
 H1("The box in the raid he liked")
 for t in ("10 magazines, 450 rounds. When it is empty it stays empty.","He stands within 1.4 m. One magazine every 0.4 s.","It fills his spares only. He still reloads by hand.","There he could carry 12 spare. The crash world allows 6."):
     E(47,y+13,57,y+23,WARM); y=P(72,y,t,28,960)+8
@@ -31,8 +31,8 @@ y+=40; H1("My pick for its place")
 m0=y; R(30,m0,1050,m0+400,(196,206,216),12); D=(40,46,53); k=34; cx,cy=330,m0+90
 R(cx-1.6*k,cy-1.2*k,cx+1.6*k,cy+1.2*k,COLD,4); T(cx-20,cy-17,"ice",24,D,True)
 fy=cy+3.4*k; E(cx-14,fy-14,cx+14,fy+14,WARM); T(cx-75,fy-18,"fire",24,D,True)
-hx,hy=cx+1.5*k,cy+6.8*k; E(hx-12,hy-12,hx+12,hy+12,RED); bx=hx+1.1*k; R(bx-12,hy-8,bx+12,hy+8,D,2)
-L([(bx+14,hy),(580,hy-12)],3,D); P(592,hy-34,"The box, one step from where he fights",26,430,D,True)
-ex=cx+2.6*k; E(ex-12,cy-12,ex+12,cy+12,(40,130,76)); L([(ex+14,cy),(580,cy)],3,D); P(592,cy-20,"The last seconds: beside the ice, 7 m from the box. He fills up first",26,430,(24,96,54),True)
+hx,hy=cx+1.5*k,cy+6.8*k; E(hx-12,hy-12,hx+12,hy+12,RED); ex=cx+2.6*k; bx=ex+1.1*k; R(bx-12,cy-8,bx+12,cy+8,D,2)
+L([(hx+14,hy),(580,hy-12)],3,D); P(592,hy-34,"The fight. He carries enough, 315 rounds",26,430,(160,50,40),True)
+ex=cx+2.6*k; E(ex-12,cy-12,ex+12,cy+12,(40,130,76)); L([(bx+14,cy),(580,cy)],3,D); P(592,cy-20,"The box (dark), one step from where he stands in the last seconds (green)",26,430,(24,96,54),True)
 y=m0+420; y=P(40,y,"A pick, not a count. The next bot runs will show if it works.",27,1000,DIM)
 im=im.crop((0,0,W*S,int((y+30)*S))); im.resize((W,int(y+30)),Image.LANCZOS).save("SYS-RAID-DAY-3_sheet.png"); print(y)

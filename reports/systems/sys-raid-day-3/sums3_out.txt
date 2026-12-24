@@ -43,6 +43,12 @@ all five cases: 313 carried + box
 128 + box, starts with health 35
   hits 0.20: holds  93%  of those who hold: rounds 266 (9 of 10 use under 296), kills 26.7, health  87, machines left 26.3, rounds left 312, he can carry 312
   hits 0.25: holds 100%  of those who hold: rounds 230 (9 of 10 use under 258), kills 28.6, health  97, machines left 24.4, rounds left 348, he can carry 315
+one fill before the fight: 315 rounds, then no box
+  hits 0.15: holds  47%  of those who hold: rounds 299 (9 of 10 use under 315), kills 24.3, health  59, machines left 28.7, rounds left  16, he can carry  16
+  hits 0.20: holds  93%  of those who hold: rounds 265 (9 of 10 use under 296), kills 26.7, health  86, machines left 26.3, rounds left  50, he can carry  50
+  hits 0.25: holds 100%  of those who hold: rounds 230 (9 of 10 use under 258), kills 28.6, health  97, machines left 24.4, rounds left  85, he can carry  85
+  hits 0.30: holds 100%  of those who hold: rounds 202 (9 of 10 use under 225), kills 30.2, health 100, machines left 22.8, rounds left 113, he can carry 113
+  hits 0.25, 1 s to the next machine: holds  80%  of those who hold: rounds 197 (9 of 10 use under 225), kills 25.1, health  67, machines left 27.9, rounds left 118, he can carry 118
 the smallest stock at hits 0.25 (carried and box together)
   180: holds  66%  of those who hold: rounds 180 (9 of 10 use under 180), kills 23.8, health  57, machines left 29.2, rounds left   0, he can carry   0
   200: holds  88%  of those who hold: rounds 200 (9 of 10 use under 200), kills 25.4, health  73, machines left 27.6, rounds left   0, he can carry   0

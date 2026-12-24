@@ -1,7 +1,7 @@
 # SYS-RAID-DAY-3: the count of SYS-RAID-DAY-2 (sys-raid-day-2/sums2.py, unchanged) with the ammo box.
 # The box, read from the code at tag first-raid-fun-12-20 (Loop/Grid/GridBuild.cs): boxFullMags 10, boxTakeM 1.4 m, boxBeatS 0.4 s a magazine,
 # fills the spares only, up to the most he may carry. Rifle magazine 45 (LoopGun.cs). Crash world: 6 spare at most (CrashWatchSettings.cs, 8ca10b18a).
-# The count takes the box as rounds he has at once: he stands inside 1.4 m of it.
+# The count takes the box as rounds he has at once. One fill before the fight (315) gives the same, see the rows below.
 import sys,os,random,statistics as st
 sys.dont_write_bytecode=True; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","sys-raid-day-2"))
 from sums2 import fight
@@ -19,5 +19,8 @@ if __name__=="__main__":
     for h in (.15,.2,.25,.3): print(f"  hits {h:.2f}:",row(h,128+BOX,aim=1.))
     print("128 + box, starts with health 35")
     for h in (.2,.25): print(f"  hits {h:.2f}:",row(h,128+BOX,hp0=35))
+    print("one fill before the fight: 315 rounds, then no box")
+    for h in (.15,.2,.25,.3): print(f"  hits {h:.2f}:",row(h,315))
+    print("  hits 0.25, 1 s to the next machine:",row(.25,315,aim=1.))
     print("the smallest stock at hits 0.25 (carried and box together)")
     for r in (180,200,215,230,245,260): print(f"  {r}:",row(.25,r))

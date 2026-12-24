@@ -12,8 +12,8 @@ The director, 24 Dec: "Yes, ammo box at the sleeper". Nothing was run in Unity.
 3. **The five cases at the crash are no longer needed for the fight.** They only help against the patrol and on the way.
 4. **The box does not help slow hands.** If he needs 1 s to aim at the next machine, one hit in four holds only 80%.
 5. **The patrol is not counted.** It killed two of the ten bots before they reached the fight. The box only helps if he gets to it.
-6. **Walls are not counted.** The approved road allows them.
-7. **My count takes him as standing by the box the whole fight.** If he must leave it, he has only what he carries.
+6. **Walls are not counted.** The approved road allows them. The build menu of Coder 4 (`coder4/walls-cw-1`, not on by default) can already make this same box in the crash world: 2 sticks, and it comes full. This was read in the code, not tried. So the player could make more boxes.
+7. **He must fill up twice:** once before he lights the fire, once before he runs. If he forgets the second time, he runs with about 85 rounds.
 8. **How often a person hits is a guess.** The bot's kills fit about 15% to 33%.
 
 ## The box, read from the code at `first-raid-fun-12-20`
@@ -31,7 +31,7 @@ The director, 24 Dec: "Yes, ammo box at the sleeper". Nothing was run in Unity.
 
 ## Does he hold until the ice is off?
 
-300 counted fights for each number. The fight is the one from SYS-RAID-DAY-2, not changed.
+300 counted fights for each number. The fight is the one from SYS-RAID-DAY-2, not changed. **He needs 0.4 s to aim at the next machine. The 100% depends on that:** with 1 s it is 80%.
 
 | Shots that hit | 128 rounds, no box (bot run 1) | 128 and the box | Rounds he uses with the box |
 |---|---|---|---|
@@ -43,7 +43,7 @@ The director, 24 Dec: "Yes, ammo box at the sleeper". Nothing was run in Unity.
 
 - **At one hit in four he kills about 29 of 53 machines.** Nine times in ten he uses fewer than 260 rounds.
 - **He starts with 71, 128 or 313 rounds: with the box the result is the same.**
-- He needs about 245 rounds in all, carried and in the box together. The box alone holds 450.
+- He needs about 245 rounds in all. **So one fill before the fight (315 rounds) does the same as standing by the box:** 47% at 15% hits, 93% at 20%, 100% at 25%. He is free to move in the fight.
 - **Below one hit in four, time kills him and not the ammo.** The machines come faster than he drops them.
 
 ## What he has left for the run
@@ -53,6 +53,8 @@ At one hit in four, 128 rounds and the box: 348 are left. He can carry 315 of th
 
 ## One thing Coder 3 needs: where the box stands
 
-**My pick: beside the place where he fights, 3 to 4 m from the fire, on the side away from the ice.** There he needs it for the longest time.
-The spot beside the block, for the last seconds, is about 7 m from there. So he fills up first and then moves.
+**My pick: beside the ice block, about 2 m from its side, one step from where he stands in the last seconds.**
+He fills up there before he lights the fire. He comes back there for the last blast, fills up again, takes the core and runs.
+In the fight itself he does not need the box. (The first version of this page put it at the fight spot. That was a weaker reason.)
+The blast in the code hurts only machines, so it does not break the box. I did not check if the machines attack it.
 This is a pick, not a count. The next ten bot runs will show if it works.
