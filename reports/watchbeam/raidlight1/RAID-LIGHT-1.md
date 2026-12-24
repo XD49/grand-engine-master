@@ -48,7 +48,7 @@ the raid follows the light (`RaidLight.follow`, on in this branch) and the view 
 - **Not forced:** where the Watcher looks (22 m from him at the take, in both), and the bot's own steps.
 - About 5 points of health go in the first 5 s without a bite, in both. Probably the jump off the block; not looked into.
 - Waves 8 and 9 came during the run in both, 28 machines in all in each trip. With the light on they are made on the light's side.
-- **He is slow.** 1.5 m/s on average is slower than the machines (2.0 to 2.35 m/s), so they catch him.
+- **He is slow.** 1.5 m/s on average, with the snow and the slope in it. The machines' 2.0 to 2.35 m/s is their set speed without snow; snow slows them too. Their real speed here was not measured.
 - **Not looked into:** the log's share "held by others (the cold)" drops from 1.00 to 0.64-0.70 from the 15th second in both trips, with his warmth at 90 to 94.
 - With the light off the log counts 8 hits by small machines against 7 bites; not looked into.
 - He got 33 m at most, so these trips say nothing about the ground near the crash.
