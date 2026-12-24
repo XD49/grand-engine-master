@@ -6,7 +6,7 @@ The director's answer to SND-RAID-4, as the Lead passed it on: "I think the sire
 - **The thaw has no sound for now.** I made nothing for it.
 - **The siren has three new takes,** made from other recordings than last round, except the hand siren in C. The faintest layer of B was used in SND-RAID-3.
 
-**See and hear:** `D:\Game Dev\Dopamine Factory\reports\sound\snd-raid-5\clips\index.html` on the home PC. 4 clips, 1.4 MB, not in git.
+**See and hear:** `D:\Game Dev\Dopamine Factory\reports\sound\snd-raid-5\clips\index.html` on the home PC. 6 clips, 2 MB, not in git.
 **First one to hear:** `whole`, pulse A and then siren B. It is 15 s.
 
 ## Weak points first
@@ -28,6 +28,7 @@ The director's answer to SND-RAID-4, as the Lead passed it on: "I think the sire
 | `siren_b` | many sirens in different places, out of tune, crossing each other. The main recording is several villages in one Swiss valley | moves between about 500 and 1000 Hz |
 | `siren_c` | one hand siren cries out high, then sinks for a long time | 1000 to 2000 Hz at first, ends near 700 |
 | `whole` | pulse A, then siren B 2.6 s after the blow | |
+| `whole_a`, `whole_c` | the same moment with siren A and with siren C | |
 
 Last round's three sirens had their main tone between 75 and 450 Hz. The Watcher's held tone is near 340 Hz, so the two no longer meet.
 
@@ -42,7 +43,14 @@ The blow is 9 dB louder than the siren on full-range speakers, and about 2 dB lo
 ## Questions for him
 
 1. Which siren: A, B, C or none?
-2. Is it far enough away: yes, further, or nearer?
+2. In the `whole` clips, is it far enough away: yes, further, or nearer? Please judge this only there. In them the siren is about 7 dB quieter than in its own clip, so alone it always seems nearer.
+
+## For the Coder, when it is wired
+
+- `pulse_take_a.wav` draws in first. **The blow is 2.1 s into the file.**
+- **Start the siren 4.7 s after the pulse file starts.** That is 2.6 s after the blow.
+- Play the siren at 0.42 of the pulse's volume to match the `whole` clips.
+- If the blow must land on the beat, start the pulse file 2.1 s before it.
 
 ## Files
 
