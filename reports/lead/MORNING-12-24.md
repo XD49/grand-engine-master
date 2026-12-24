@@ -4,6 +4,15 @@ Lead. Everything here passed the Checker, and I opened every picture named.
 Nothing on this page was seen moving in the game.
 Take them one at a time, in this order.
 
+## Your first sleeper play: the map (LD-PLAY-MAP-1)
+
+![map](../level/ld-play-map-1/play_map_seed1.png)
+
+- World 1, on the land the game has today. A map from numbers, not a game picture.
+- From the crash go 400 m north, uphill, about 5 minutes. Cross the creek left of the open water.
+- Ten dead trees stand within 100 m of the sleeper.
+- **Not playable yet.** Coder 3 has sleepers in the crash world; the start line and a bot walk of the whole loop are still missing.
+
 ## 1. Listen: the Watcher's sounds (SND-WATCH-1)
 
 - Three demos, 47 s each: `ArtSource/Sound/snd_watch_1/` demo_a, demo_b, demo_c.

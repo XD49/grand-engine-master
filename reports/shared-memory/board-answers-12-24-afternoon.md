@@ -18,3 +18,10 @@ metadata:
 - Small wreck (art-wreck-s1): "Is it possible to design the whole plane look first because we have to fly in by one."
 
 **How to apply (Lead's interpretation):** UI at scale must hold hundreds of craftable items (see [[factorio-scale-tech]]); familiar inventory handling first ([[practical-ui-first]]); state shown on the object itself where it can be (heater on his back, engine on the vehicle). Wreck art waits for one aircraft design (ART-PLANE-1); every wreck piece comes from that machine. He prefers the shorter cards with the long text folded away ([[approval-board]]).
+
+**Later the same afternoon (second round of cards):**
+- First sleeper raid: yes ×3: "take the core and run" is the right end; ammo stays for the first play; first play by day.
+- Sleeper ice in four steps: approved; the core may be taken only when the ice is fully off.
+- Wind curve (as today to 20 m, +0.05 m/s per metre to 50 m, then flat): approved; the small wreck may move up to 80-110 m. His note: "Agree all. The progression should still consider crafting too. So not all cloths are given but many some are crafts".
+- Wood + gun: keep 10 pieces, the fire warns. Gun: "We will have separate gun design talk later. Just have him have a pistol first is okay. We can change the pistol spec later".
+- Owed to him: a separate gun design talk (after the sleeper verdict unless he raises it).
