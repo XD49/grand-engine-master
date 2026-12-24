@@ -31,10 +31,10 @@ Line numbers are from `survival/sleeper-1`.
 - **The same two files play on every beat,** slow or fast. The 12 s rule stays only for the siren: long siren when the next beat is 12 s away or more, short siren when it is less.
 - **Pitch exactly 1.0.** `Sfx` changes every sound by up to 6 % (`Sfx.cs:44`), so the pulse must not go through that change.
 - **Play it flat (2D) at every distance,** because he approved it in stereo. The price: near the core, the ear no longer tells him where it is.
-- **Volume 1.0 near the core, falling with distance on the same curve as the blast boom.** Then the boom stays 3 dB louder than the pulse everywhere. The siren keeps 0.34. This curve is my proposal; the director has not heard it.
-- **Give it its own two sound players,** one for each file. The shared 16 cut the oldest sound when all are busy, and in a fight that could cut the 8.5 s tail. Two are enough: with beats every 3.5 s, a file comes back after 7 s, when it is almost silent.
+- **Volume 1.0 near the core, falling with distance on the same curve as the blast boom.** Then the boom stays 3 dB louder than the pulse everywhere. The siren follows the same curve, so it keeps its place behind the pulse at every distance. **The siren's own volume is open:** the director finds 0.34 too loud and is choosing a lower one. This curve is my proposal; the director has not heard it.
+- **Give it its own two sound players,** one for each file. The shared 16 cut the oldest sound when all are busy, and in a fight that could cut the 8.5 s tail. Two are enough: with beats every 3.5 s, a file comes back after 7 s, when it is almost silent. **These two players must still follow `Sfx.Master`** (0.6, `Sfx.cs:12` and `:44`). Without it the pulse is 4.4 dB too loud, louder than the boom.
 - **Start the file before the beat,** 0.12 s for `pulse_3_big` and 0.25 s for `pulse_1_big`, so the blow lands on it.
-- **The first beat cannot be known early,** so its file starts on the beat and the blow lands 0.12 s late. That is why `pulse_3_big` goes first.
+- **The first beat cannot be known early,** so its file starts on the beat and the blow lands 0.12 s late. That is why `pulse_3_big` goes first. **The same after a fire is lit again:** that beat is not known early either, so start the turns again with `pulse_3_big`.
 - `pulse_a_first_beat.wav` and `pulse_a_short.wav` are not needed: there is no draw-in any more.
 - **The siren** still comes 2.6 s after the blow. That is 2.72 s after the start of `pulse_3_big` and 2.85 s after the start of `pulse_1_big`.
 - When he takes the core the beats stop, as in SND-RAID-6.
