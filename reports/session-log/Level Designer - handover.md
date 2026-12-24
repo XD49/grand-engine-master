@@ -249,5 +249,5 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The game's camera is 70 degrees (OneValleySettings, fov). beat4.py and wreck_seen.py use it now. LD-BEAT-3 and LD-BEAT-PLACE-1 were counted with 60.
 - LD-WRECK-SEEN-1 v3: no trail to the wreck. He sees it at once from the pilot on 4 of 40 seeds, not 9.
 - The game's land is 5 km across (ValleyNet.worldM).
-- Open: all round or in front (director), 1 cloth at the crash (director), two days on every seed (Lead). LD-CRAFT-CLOTHES-1's soldiers must be laid again with LD-BEAT-4.
+- Open: all round or in front (director), 1 cloth at the crash (director), two days on every seed: answered by the Lead, no, as the land gives it. LD-CRAFT-CLOTHES-1's soldiers must be laid again with LD-BEAT-4.
 - Next: ask the Lead.

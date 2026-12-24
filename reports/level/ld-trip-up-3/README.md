@@ -6,7 +6,7 @@
 
 **The answer: with the wreck soonest from the pilot he can do the trip in one day on 25 of 40 seeds. On a calm day all 40 work in one day or two.** With today's wreck place 12 work in one day.
 
-**The director approved a trip of two days.** The near wreck moves away from that: more seeds can be done in one day. One question for the Lead is at the end.
+**The director approved a trip of two days.** The near wreck moves away from that: more seeds can be done in one day. The Lead's answer: one day or two, as the land gives it.
 
 ![The first trip](first_trip.png)
 
@@ -76,11 +76,9 @@ Seed 1's wreck stays where it was. On seeds 2 and 3 it moves (LD-WRECK-SEEN-1).
 - **The last two rows do not agree with SYS-CLOTHES-CRAFT-1.** Systems has 34 and 25 on a calm day, 32 and 21 on a windy day. On a windy day Systems has 12 seeds that freeze with the near wreck. I have none there, and 24 and 32 at today's place. Two causes that I can see: I walk the real ground, Systems an even slope; and Systems stays 3 minutes in the wreck. Until one of us repeats it with the same stay, take the lower number.
 - I took out the table of the other wind curves. The curve is approved, and the table had no data file.
 
-## For the Lead
+## Answered by the Lead
 
-**Must the trip take two days on every seed?**
-- **No (my pick).** A quick player may do it in one day on some seeds. Most first players will be slower than my count, because they search.
-- **Yes.** Then the near wreck does not do it. The wreck has to go farther out or higher, and he finds it less often.
+**Must the trip take two days on every seed? No.** One day or two, as the land gives it.
 
 ## To repeat
 

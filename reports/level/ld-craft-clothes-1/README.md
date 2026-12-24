@@ -33,7 +33,7 @@
 ## One question for the director
 
 **May the crash give 1 cloth instead of 4?**
-- **Yes (my pick).** Then he looks for two soldiers before he makes the first warm clothes. Systems puts the four cloth of today on four bodies (SYS-WRECK-1: hold crewman 2, the nose pilot and two outer bodies). Three of them then need something else, or nothing.
+- **Yes (my pick).** Then he looks for two soldiers before he makes the first warm clothes. Systems puts the four cloth of today on four bodies (SYS-WRECK-1: hold crewman 2, the nose pilot and two outer bodies). Three of them then need something else, or nothing. My pick is that hold crewman 2 keeps the one cloth. Which body it is changes none of my counts, and it is for Systems to say.
 - **No.** Then he makes the warm clothes at once, and only the suit is a real step.
 
 To repeat: `tools/level/ld_gen8/cloth.py` and `cloth_draw.py`. All places, minutes and the coat-alone trips are in `cloth_40.json`.

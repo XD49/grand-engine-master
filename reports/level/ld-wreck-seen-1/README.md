@@ -17,7 +17,7 @@
 
 ## Weak points first
 
-- **This changes an approved trip.** The director approved a trip of two days. With today's place he can be home before dark in one go on 12 seeds, with this place on 25 (LD-TRIP-UP-3). Whether the trip must take two days on every seed is a question for the Lead.
+- **This changes an approved trip.** The director approved a trip of two days. With today's place he can be home before dark in one go on 12 seeds, with this place on 25 (LD-TRIP-UP-3). The Lead's answer: one day or two, as the land gives it.
 - **Without a trail he can miss the wreck.** On 23 seeds he must walk more than 150 m the right way before it shows.
 - **The three pictures were drawn with 60 degrees.** In the game everything on them looks about a fifth smaller.
 
