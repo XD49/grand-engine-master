@@ -69,3 +69,7 @@ Only the places file changed. Gate passed again on seeds 1 to 3. The numbers abo
 ## 12-24, late: the places file copied again (main 091ce7a7f)
 
 The Level Designer moved four things on seed 2 out of the raid ground of sleeper 3. Seeds 1 and 3 are the same. **The gate has NOT run on this file**: the PC is held for the director's play. Owed at the next run.
+
+## 12-24, night: the gate on the moved places (run b5, file from main 091ce7a7f)
+
+Gate passed on seeds 1 to 3, 0 errors. Seed 2: 137 of 137 stand, none hangs, all solid, none in water, in the hull or within 80 m of the crash; 11 lowered more than 0.3 m for a slope (before 9). Seed 1 numbers as before (walk 29

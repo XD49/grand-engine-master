@@ -5,14 +5,14 @@ LOOPC ok: 1: seed 1: 155 places; 21 things stand now; of the 11 within 260 m of 
 LOOPC ok: 5: the switch off (BeatRig.Off): 0 things stand
 BEAT laid: seed 1: 155 places in 154 pieces of 40 m; 14 lowered more than 0.3 m for a slope (most 1.1 m)
 LOOPC ok: 5: the switch on again: 21 things stand (before: 21)
-LOOPC BEAT frame cost, middle ms of 300 frames (95th): none 14.93 (27.3); the 21 near him 18.63 (32.5); all 155 16.57 (30.9). The editor window, the day, looking one way from the crash
-LOOPC ok: 2: all 155 things standing cost +1.65 ms a frame against none; the near ones +3.71 ms (the editor's own frames move by more than this from run to run)
+LOOPC BEAT frame cost, middle ms of 300 frames (95th): none 13.65 (23.8); the 21 near him 15.34 (40.7); all 155 13.32 (24.7). The editor window, the day, looking one way from the crash
+LOOPC ok: 2: all 155 things standing cost -0.33 ms a frame against none; the near ones +1.69 ms (the editor's own frames move by more than this from run to run)
 LOOPC ok: 3: a way of 600 m from the crash, no steeper than 22 deg and dry: 600 m, heading 120 deg, ends 361 m from the crash
-LOOPC ok: 3: he walked 874 m by real keys in 948 s (0.9 m/s); the gate set him past a tree, a rock or the hull 47 times, 4 m each (188 m in all; the way is planned on the bare land)
-LOOPC BEAT walk, seed 1, 874 m, 948 s: at least one thing within 100 m in FRONT of him (the front half of the camera) for 280 s = 30%; within 100 m and inside the screen's frame 16 s = 2%; within 100 m all round 605 s = 64%. The longest stretch with nothing in front: 504 s. Not tested: whether land or fog hides it
+LOOPC ok: 3: he walked 879 m by real keys in 955 s (0.9 m/s); the gate set him past a tree, a rock or the hull 48 times, 4 m each (192 m in all; the way is planned on the bare land)
+LOOPC BEAT walk, seed 1, 879 m, 955 s: at least one thing within 100 m in FRONT of him (the front half of the camera) for 279 s = 29%; within 100 m and inside the screen's frame 16 s = 2%; within 100 m all round 613 s = 64%. The longest stretch with nothing in front: 513 s. Not tested: whether land or fog hides it
 LOOPC BEAT walk: 2 different things came within 100 m in front, of 2 kinds; kinds met more than once: none
-LOOPC BEAT walk: at most 29 of 155 things stood at once; mean frame 11.7 ms (the gate's own 30-a-second clock, editor window)
-LOOPC ok: 3: something was in front of him within 100 m for 280 of 948 s (the Level Designer counted 42 to 44% for the front half)
+LOOPC BEAT walk: at most 29 of 155 things stood at once; mean frame 11.5 ms (the gate's own 30-a-second clock, editor window)
+LOOPC ok: 3: something was in front of him within 100 m for 279 of 955 s (the Level Designer's count for the front half is in LD-BEAT-PLACE-2)
 LOOPC BEAT by sum, seed 1: share of a straight 600 m from the crash with at least one thing within 100 m in front: 0 deg 67%, 30 deg 76%, 60 deg 74%, 90 deg 47%, 120 deg 34%, 150 deg 69%, 180 deg 55%, 210 deg 53%, 240 deg 65%, 270 deg 52%, 300 deg 36%, 330 deg 51%; mean 57% (the walk went toward 120 deg)
 LOOPC still beat_1_day_nearest: BEAT-PLACE-1: K18 hourglass by day
 LOOPC ok: 3: night: the tall K18 hourglass has its light on (range 22 m, intensity 6.0); small kinds carry none (0 lights on them)
@@ -26,9 +26,9 @@ LOOPC ok: 4 seed 1: none in water or on ice (0); the nearest water is within 6 m
 LOOPC ok: 4 seed 1: none in the hull (0; the crash has 158 parts; the nearest thing is 39 m from a part; 0 things within the 80 m the Level Designer kept clear round the crash at (8, -130))
 LOOPC BEAT seed 1: the raid ground: NOT CHECKED: this branch has no sleeper places in the crash world (they are on survival/sleeper-1). The Level Designer kept 70 m round each on paper
 LOOPC BEAT seed 1: 155 things: K01 7, K02 7, K03 8, K04 7, K05 7, K06 8, K07 8, K08 8, K09 10, K10 8, K11 8, K12 8, K13 8, K14 8, K15 6, K16 8, K17 8, K18 7, K19 8, K20 8
-BEAT laid: seed 2: 137 places in 137 pieces of 40 m; 9 lowered more than 0.3 m for a slope (most 1.1 m)
+BEAT laid: seed 2: 137 places in 137 pieces of 40 m; 11 lowered more than 0.3 m for a slope (most 1.1 m)
 LOOPC ok: 4 seed 2: every place has its thing: 137 of 137 stand
-LOOPC ok: 4 seed 2: on the ground: 0 have air under a side of the foot, 0 are not Art's size, 0 show less than half their height; 9 are lowered more than 0.3 m for a slope (most 1.1 m)
+LOOPC ok: 4 seed 2: on the ground: 0 have air under a side of the foot, 0 are not Art's size, 0 show less than half their height; 11 are lowered more than 0.3 m for a slope (most 1.1 m)
 LOOPC ok: 4 seed 2: solid: 137 of 137 are hit by a ray from above (a body to walk into)
 LOOPC ok: 4 seed 2: none in water or on ice (0); the nearest water is within 6 m of a thing (the Level Designer kept 6 m)
 LOOPC ok: 4 seed 2: none in the hull (0; the crash has 138 parts; the nearest thing is 78 m from a part; 0 things within the 80 m the Level Designer kept clear round the crash at (8, -130))
@@ -39,7 +39,7 @@ LOOPC ok: 4 seed 3: every place has its thing: 121 of 121 stand
 LOOPC ok: 4 seed 3: on the ground: 0 have air under a side of the foot, 0 are not Art's size, 0 show less than half their height; 9 are lowered more than 0.3 m for a slope (most 1.2 m)
 LOOPC ok: 4 seed 3: solid: 121 of 121 are hit by a ray from above (a body to walk into)
 LOOPC ok: 4 seed 3: none in water or on ice (0); the nearest water is within 6 m of a thing (the Level Designer kept 6 m)
-LOOPC ok: 4 seed 3: none in the hull (0; the crash has 130 parts; the nearest thing is 30 m from a part; 0 things within the 80 m the Level Designer kept clear round the crash at (8, -130))
+LOOPC ok: 4 seed 3: none in the hull (0; the crash has 155 parts; the nearest thing is 30 m from a part; 0 things within the 80 m the Level Designer kept clear round the crash at (8, -130))
 LOOPC BEAT seed 3: the raid ground: NOT CHECKED: this branch has no sleeper places in the crash world (they are on survival/sleeper-1). The Level Designer kept 70 m round each on paper
 LOOPC BEAT seed 3: 121 things: K01 7, K02 7, K03 5, K04 5, K05 7, K06 5, K07 6, K08 6, K09 7, K10 5, K11 7, K12 6, K13 5, K14 5, K15 7, K16 7, K17 6, K18 6, K19 7, K20 5
 BEAT laid: seed 1: 155 places in 154 pieces of 40 m; 14 lowered more than 0.3 m for a slope (most 1.1 m)
