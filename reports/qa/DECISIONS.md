@@ -9,6 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Clothes keep out light wind: made clothes up to 2 m/s, the flight suit up to 4. The wind grows with height, gradually, with no step at a cliff edge. High ground needs the suit. "Yes to both." The curve itself is Systems' proposal. | park-12-12-early (add 82), card sys-wreck-3, in chat |
+| A crate of coal lasts three nights, and the pickaxe needs a machine part. "yes yes yes to both". | park-12-12-early (add 81), card sys-coal-2, in chat |
 | No closed cliff line, no gates and no hand ways planned into the land. "This is too hand made." Cliffs come freely, where the land makes them. | cliffs-free-loot-on-cliffs, card ld-cliff-1 |
 | **Cold is the main gate, not the cliff.** | cliffs-free-loot-on-cliffs, card ld-cliff-1 |
 | Loot goes on the cliffs, not behind them. Rules for making the world stay simple. | cliffs-free-loot-on-cliffs, card ld-cliff-1 |

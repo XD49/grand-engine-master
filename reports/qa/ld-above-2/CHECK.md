@@ -10,8 +10,8 @@ Checked at `1a186f7a2`: the page, `places.json` and `ways.json` for all 31 world
    - Rule 7 puts finds along one planned way.
    - The pilot must sit in line with one climb.
    - The director: "This is too hand made", and "stop trying to force too much". The first trip may stay as "up into colder ground". That is the Lead's wording, not the director's.
-2. **"The suit is the ticket" needs two things nobody has approved:** the stronger wind past the top, and clothes that keep out 2 and 4 m/s of wind. The page says it about the wind. It does not say it about the clothes.
-3. **It does not agree with SYS-COLD-GATE-1 (`93ebc1169`), which is newer.** That page wants nothing he must have between 55 and 90 m. Six wrecks stand there: seeds 4, 5, 10, 18, 30 and 31, at 57 to 86 m above the crash. It also counts without the stronger wind and without the clothes' wind rule.
+2. **Its wind is replaced.** It counts with 1.5 m/s more, all at once, past the top. Since then the director approved a wind that grows slowly with height, and clothes that keep out 2 and 4 m/s. SYS-COLD-GATE-1, version 2 (`c5030e643`) has the new curve.
+3. **By that new curve most of these wrecks stand too low.** The place that needs the suit must now be 80 to 110 m above the crash. The wrecks here stand at 16 to 86 m.
 4. **The three weak seeds are said plainly:** 5, 10 and 18 live 10, 11 and 9 of the 12 walks in the suit.
 
 **My six notes on version 1 are answered.** The new search, the count for each world, the 11 of 15, no Watcher as a goal, a map for each world, and the 200 m called a guess are all there.
