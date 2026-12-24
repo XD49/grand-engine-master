@@ -1,0 +1,28 @@
+using System.Collections.Generic; using UnityEditor; using UnityEngine; using GE.Survival.Loop;
+// temporary, never committed: runs the Loop gate, logs the frame times at each blow, quits after the axe line
+public static class AxeWatch
+{
+    static LoopSwing sw; static int seen, last = -1; static bool end; static int slept, lastSleep = -1; static readonly int[] L = { 15, 35, 55 }; static readonly List<string> f = new List<string>();
+    static readonly List<(int n, int i)> open = new List<(int, int)>();
+    public static void Run()
+    {
+        Application.logMessageReceived += (m, s, t) => { if (m.Contains("SWING axe on a thin dead tree")) end = true; };
+        EditorApplication.update += Tick; GE.Survival.LoopScene.EditorTools.LoopGate.RunAndQuit();
+    }
+    static void Tick()
+    {
+        if (!EditorApplication.isPlaying) return;
+        if (Time.frameCount != last)
+        {
+            last = Time.frameCount; if (!sw) { sw = Object.FindAnyObjectByType<LoopSwing>(); seen = 0; f.Clear(); }
+            if (sw)
+            {
+                f.Add($"{Time.deltaTime * 1000f:0.0}({sw.AxePose:0.0}deg)"); if (f.Count > 12) f.RemoveAt(0);
+                for (; seen < sw.Contacts.Count; seen++) { var c = sw.Contacts[seen]; var fl = typeof(LoopSwing.Contact).GetField("Late"); float ms = (fl != null ? (float)fl.GetValue(c) : sw.SwingT - sw.SwingUp - sw.SwingStrike) * 1000f; if (c.Axe) Debug.Log($"AXEW blow {seen}: pose {c.Pose:0.0}, {ms:0.0} ms after the hit moment, contact frame {Time.deltaTime * 1000f:0.0} ms (unscaled {Time.unscaledDeltaTime * 1000f:0.0}), t {Time.time:0.000}; frames before, ms(pose): {string.Join(" ", f)}"); }
+            }
+        }
+        // AXE_SLOW=1: the frame that lands the hit is made late, by 15, 35, 55 ms and the frame's own time, in turn
+        if (sw && sw.SwingT >= 0f && System.Environment.GetEnvironmentVariable("AXE_SLOW") == "1" && lastSleep != Time.frameCount) { float left = sw.SwingUp + sw.SwingStrike - sw.SwingT; if (left > 0f && left < 0.03f) { lastSleep = Time.frameCount; System.Threading.Thread.Sleep((int)(left * 1000f) + L[slept++ % L.Length]); } }
+        if (end) { EditorApplication.update -= Tick; EditorApplication.Exit(0); }
+    }
+}

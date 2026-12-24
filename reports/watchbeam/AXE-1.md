@@ -26,10 +26,12 @@ The frame that lands the hit shows the hit pose itself. The swing's own clock is
 | Code | Frames | Passed | Angle at the blow | How late the frame came |
 |---|---|---|---|---|
 | Before (2c3a48e94) | forced slow | 0 of 2 | -25.0 to -39.6 | 0 to 77 ms |
-| First version (423851b45) | plain | 0 of 5 | the same blow counted 56 to 60 times | |
-| First version (423851b45) | forced slow | 0 of 5 | the same blow counted 22 to 24 times | |
+| First version (423851b45) | plain | 0 of 5 | 56 to 60 contacts counted for 3 blows | |
+| First version (423851b45) | forced slow | 0 of 5 | 22 to 24 contacts counted for 3 blows | |
 | **This fix (5fb45019b)** | plain | **5 of 5** | -25.0 every time | 1 to 29 ms |
 | **This fix (5fb45019b)** | forced slow | **6 of 6** | -25.0 every time | 32 to 84 ms |
 
 On plain runs the swing's old code failed now and then: 1 of 4 on 38cf2adab, 0 of 1 on 14ab78a70, 1 of 4 on ec9ca0f22 (RERUN-1).
 Six forced slow runs because the first was a trial before the ten. A pass is the gate's own line: 3 of 3 contacts at the hit pose.
+
+To repeat the test: `axe_watch/` holds the code that forces the slow frames and prints the "AXEW blow" lines, as text so the game does not compile it. Copy both files to `Assets/_TmpC2/Editor/` without the `.txt`, then start the editor windowed with `-executeMethod AxeWatch.Run`; `AXE_SLOW=1` in the environment forces the slow frames.
