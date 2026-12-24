@@ -10,10 +10,10 @@ Checked at `4fdfc5838`: the page, all four pictures, the scripts and both FBX fi
    - I walked a round body through both models in 5 cm steps. At T a radius of 0.37 m gets in and 0.39 m does not. At N 0.45 m still gets in.
    - Unity keeps a skin of 4 cm round the body. With it he needs 0.39 m if it counts in full. So T's door is the first thing to try in the game.
 2. **T's sill is about 0.34 m at its highest, not 0.30.** From snow at the height of the drawing that is over his automatic step of 0.30 m. The snow drawn in front of the door is 0.15 m high, and from there he steps over it. The comment in `check_wreck.py`, "the game steps up to 1.10 m by itself", is not right: from 0.35 m up it is a climb with a key (`MoveAct.cs` line 20).
-3. **"A roof changes nothing in the game today" is only half right (line 66).** The wind rule does not look at roofs. The fire has a roof rule: under a roof no snow lands on it, and wet wood dries (`WoodFire.cs` lines 232 and 373).
+3. **"A roof changes nothing in the game today" is only half right (line 59).** The wind rule does not look at roofs. The fire has a roof rule: under a roof no snow lands on it, and wet wood dries (`WoodFire.cs` lines 232 and 373).
    - A roof has to be entered by hand as a box. Today only one test board is.
    - So the Coder must enter the wreck's roof. The box also decides whether T's hole over the fire counts. That answers part of con 3.
-4. **"Stops 92% of the wind" is not what he feels.** The game takes off 85% of that number at most. 92% becomes 78%, and N's 11% becomes 9%. The comparison with the crash hull's 89% is right, because both are the same kind of number.
+4. **"Stops 92% of the wind" is not what he feels.** The game counts only 85% of that number. 92% becomes 78%, and N's 11% becomes 9%. The comparison with the crash hull's 89% is right, because both are the same kind of number.
 
 Holds up:
 - All 16 shelter numbers, the floors, the headroom, the distances and the lamp heights repeat.
