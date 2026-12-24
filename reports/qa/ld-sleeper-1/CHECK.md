@@ -1,4 +1,30 @@
-# Check: LD-SLEEPER-1, versions 2 and 3, where sleepers stand
+# Check: LD-SLEEPER-1, version 3.1, the fixes
+
+**PASS WITH NOTES.** All four of my notes are answered, and the numbers repeat.
+
+Checked at `4bc944baf`: the page, the list, and `sleeper2.py` run again on seeds 2, 9, 31 and 37. The proof places and both counts came out the same. I ran no Unity.
+
+1. **The proof places are still picked by the second method.** `three` in `sleeper2.py` picks them, and then they are put first in the rule's list. So the list now fits them, and no two places are closer than 150 m. But the plain rule alone would not give them.
+2. **So the rule for the whole world now carries a part made for the first proof:** three places 300 to 600 m from the crash, in three directions, one of them easy. The page puts this inside the rule. The order of today is that no rule makes the generator serve a hand-made plan. My own note led to this, so it is a question for the Lead, not a fault of the Level Designer.
+3. **Seed 37 has one easy place, and the other two cross lake ice** for 137 and 157 m. The page's table shows it.
+
+**Holds up, over all 40 seeds:**
+- Nearest proof place to the crash: 301 m. The rule itself now keeps 150 m.
+- 86 of 120 proof places are easy, and every seed has one.
+- 16 ways go over 25 degrees, 10 cross ice, 17 have ground over 10 degrees near the sleeper.
+- Directions 75 degrees or more apart on seeds 9, 24, 31 and 37, and 90 on the others.
+- 83 of 120 sleepers face the side he comes from. The page says seven in ten.
+- Places within 1 km: 24 / 35 / 42. On the whole map: 216 / 252 / 275.
+
+**For the Lead:** may the three first places stay in the world rule, or are they only for the proof?
+
+**Not proved:** how far he sees a sleeper in the snow, and the game's own walk. The page says both.
+
+---
+
+## Older check: versions 2 and 3
+
+### Check: LD-SLEEPER-1, versions 2 and 3, where sleepers stand
 
 **PASS WITH NOTES.** The ground numbers repeat. The three places for the first proof do not come from the rule on the page, and the page does not say so.
 
