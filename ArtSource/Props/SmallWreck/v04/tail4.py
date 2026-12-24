@@ -4,7 +4,7 @@
 # Export: blender -b --factory-startup -P tail4.py -- <folder>
 import sys, os, math; H9 = os.path.dirname(os.path.abspath(__file__)); H3_ = H9+"/../v03"; sys.path[:0] = [H3_, H3_+"/../v02", H3_+"/../v01"]; import tail3
 from tail3 import V, Shape
-CASE = (.62, 3.80, .05); LID = .335                                    # LID: the case's top over the floor
+CASE = (.62, 3.80, .05); LID = .250                                    # LID: the case's top over the floor
 tail3.FINDS[:] = [(n, *((CASE, 1.35) if n == "CF_AmmoCase_Closed" else (p, t))) for n, p, t in tail3.FINDS if n != "Pistol"]
 GUN = ((CASE[0]-.02, CASE[1], CASE[2]+LID+.022), 2.5)                  # it lies on its side: the middle and the turn
 RAG = ((CASE[0]-.02, CASE[1], CASE[2]+LID), 1.35)

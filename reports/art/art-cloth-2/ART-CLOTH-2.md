@@ -21,7 +21,9 @@ Pictures are from Blender, not the game.
 5. **The snow on the camp's hem is a row of soft lumps.** It is painted on, so it has no thickness from the side.
 6. **The pictures are still 128 pixels per metre.** From less than about a metre, single threads look like small steps.
 7. **The chute's snow now needs more free ground,** about 8 x 8 m.
-8. **Not tried in Unity.** Alpha clip at 0.5 and "preserve coverage" are needed, as before.
+8. **The long mast cloth X needs a hill close to the file's.** On ground 1.5 m steeper than the file it comes down to 0.46 m over the snow, and on ground 3 m steeper it reaches into it (the Checker's measure, R6). The short cloth S keeps 1.46 m or more.
+9. **Only the near cloth got lighter at the camp and the chute.** Their far cloth has as many triangles as before.
+10. **Not tried in Unity.** Alpha clip at 0.5 and "preserve coverage" are needed, as before.
 
 ## What changed
 

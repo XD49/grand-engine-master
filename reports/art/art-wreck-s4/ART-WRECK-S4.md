@@ -6,6 +6,10 @@
 
 **Changed from version 3:** the places of the wood, the gun, and the ammo case, which moved beside the crewman. The wreck, its snow, its door and the crewman are the same.
 
+**Corrected on 24 December, after the Checker.** The rag and the gun hung about 8 cm over the ammo case. They now lie on it. Take `Small_Wreck_T4.fbx` again; the snow and far files are the same.
+
+**The director has since sent this wreck back.** He wants the whole aircraft designed first (ART-PLANE-1).
+
 ## Cons first
 
 1. **The gun is small from the door,** at most about 60 pixels wide in a 1600 pixel picture. He sees a pale rag with something dark on it. The pictures marked "enlarged" show it three times bigger than he would see it.
@@ -13,11 +17,11 @@
 3. **The wood outside is on the door's side only.** If he comes from the far side of the wreck, he sees none of it until he walks round.
 4. **From 15 m down the hill he sees fewer:** 3 of the 4 on 11 degrees, and 2 on 15 and 20.
 5. **If he misses the four outside, the night is not safe.** That is Systems' warning; they would have put 8 inside. Your split of 2, 4 and 4 stands here.
-6. **The loose wood lies close to the fire,** 0.85 and 1.31 m from its middle at the nearest point. I did not test whether it catches.
+6. **The loose wood lies close to the fire,** 0.85 and 1.31 m from its middle. The Checker read the fire code: a fire under 200 kW does not light it.
 7. **The ashes glow in my pictures.** In the game they must be cold when he arrives.
 8. **The wood is a plain stand-in.** The game has its own.
 9. **The three magazines, the second match and the kindling have no model or mark here.** SYS-FINDS-2 puts the match and the kindling in the bundle under the bed.
-10. **I did not measure whether the case touches the crewman's coat.** I see no fault in the pictures.
+10. **The case stands only 5 cm from the crewman** (the Checker's measure).
 
 ## The ten pieces
 
