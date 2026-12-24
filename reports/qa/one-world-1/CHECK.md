@@ -1,3 +1,32 @@
+# Check: ONE-WORLD-1 step 1, the HUD merged into the sleeper world (Coder 3)
+
+**PASS WITH NOTES.** Both merges are clean and the seed 1 gates read as the page says. One thing that came in with the merge is not on the page.
+
+Checked at `4488e786a` on `survival/sleeper-1`: the new section, `gates_hud_merge.txt`, `editmode_hud_merge.xml`, the cw31 facts, both merge commits. I ran no Unity. Newest park note: add 179.
+
+1. **The fire's words are now in the build he will play, switched on, and the page does not say it.** `FireLastSettings.on` is true. "Lasts the night" and "Will not last the night" come from FIRE-STATUS-1, and that is still SEND BACK: no fire that says "Lasts the night" was ever left alone until dawn, and the count is up to 14 % short (limit 10 %). The same laid fire also gave two answers in different runs (`ui-build-1`). Add it to the weak points.
+2. **"410 m from the wake spot (cw31 log)" is not in any pushed log.** I searched the gate output and `facts31fix1_seed1.txt`. Push the line, or name the file. No still was taken, and the page says so.
+3. **The walk gate's noon is missing from the new section.** The log says FORCED: the clock set from 20:00 to 12:00, because at night he freezes on the way. Put it in the table row.
+4. **The 28 "exceptions" are only counted in the log.** The page says that they are the editor's own drawing lines. The log has the numbers 4, 16 and 8 and no text, so I cannot confirm it.
+
+**Settled:** the page says that I had not read `fad7346c7` when it was merged. I have read it since: PASS (`reports/qa/ui-build-1/CHECK.md`).
+
+**Holds up:**
+- Neither merge commit needed a change by hand, and after the second merge no game code was changed.
+- cw31, cw22, cw24, cw25, cw26, cw28 and cw29 pass on seed 1. HudGate.Sleeper passes.
+- EditMode: 595 of 605, 9 skipped, 1 failed. The failed one is the cost of a burning stand, 0.230 ms against 0.200.
+- The rifle is 18 degrees off, limit 12. Coder 5 has it.
+- The walk gate: dead on the run home with the core, 40 machines alive, 583 m walked, 0 checks failed.
+- My three notes on `eb6c80a9f` are done: the fire alone reads 02:02, the two old files are marked void, the trace version is named.
+
+**For the Lead:**
+- Fire words on or off for his play is still your call. My pick stays off until FIRE-STATUS-1 passes. It is one switch.
+- The cost test has now been red twice with other programs running. It needs one run on a quiet machine to say if it is real.
+
+**Not proved, and the page says so:** the hull nights, cw32, cw33, other seeds than 1, cw28 in the sleeper start, F12 and plain Play by hand.
+
+## Older check
+
 # Check: ONE-WORLD-1 step a, the repairs
 
 **PASS WITH NOTES.** The fire-alone night is explained and run again, and it now proves what it should. Two lines on the page still carry the old result.
