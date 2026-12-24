@@ -45,3 +45,5 @@ Holds up:
 - Notes on SND-STATE-1, SND-WATCH-1 and SND-TAIL-1 are worked in at `6abbd5e6c`.
 
 For the director: listen to `demo_states_2.wav` (54 s). Nobody has.
+
+**Second read, `d0923e58f`: PASS.** Notes 1 and 2 are done. The demo is 72 s. I found heated off and all extra versions of heated and sheltered in it at the times on the page. The page now says that oiled off and wet are not in the demo, because they are the files he heard. The card should hold this demo.
