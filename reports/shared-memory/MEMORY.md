@@ -222,3 +222,4 @@
 - [Night siege rule](night-siege-rule.md) — 12-24 DECIDED: night is hard only by more patrols + cold; rifle stays the first gun for now
 - [Nomiad interface reference](nomiad-interface-reference.md) — 12-24: data-art tracking look (Ikeda/TouchDesigner) for radar + many places; PS2 res, cold; method not copy
 - [Board answers 12-24 night](board-answers-12-24-night.md) — first sleeper = four-legged CHARGER (Knocker = 2nd idea); drop colours white/blue/gold/orange-red; map warmth thermal; raid sounds rejected
+- [First gun rifle + restart](first-gun-rifle-and-restart.md) — 25 Dec: rifle found at the crash site (no pistol), death = fresh restart, 3 Alt keys live, no uphill sprint past the Watcher
