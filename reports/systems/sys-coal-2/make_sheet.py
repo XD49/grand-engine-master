@@ -1,5 +1,5 @@
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE); src=open("../sys-food-2/make_sheet.py",encoding="utf-8").read(); exec(src[:src.index('T(40,26,"Food')].replace("H=3900","H=5200"))
-WOODC=(190,140,92); NIGHT=(30,40,62); DAYC=(92,108,124); COALC=(20,22,25)
+WOODC=(190,140,92); NIGHT=(30,40,62); GRN=(120,176,140); DAYC=(92,108,124); COALC=(20,22,25)
 def H1(t):
     global y; T(40,y,t,38,WARM,True); y+=58
 def flame(x,yb,h):
@@ -10,11 +10,11 @@ def logs(x,yb):
 def crate(x,yb):
     for i,(dx,dy) in enumerate(((-44,-58),(-18,-66),(10,-62),(36,-57))): G([(x+dx-17,yb+dy+12),(x+dx-12,yb+dy-9),(x+dx+5,yb+dy-15),(x+dx+18,yb+dy-3),(x+dx+13,yb+dy+14)],COALC); L([(x+dx-12,yb+dy-9),(x+dx+5,yb+dy-15)],2,GREY)
     R(x-66,yb-54,x+66,yb,WOODC,4); L([(x-66,yb-36),(x+66,yb-36)],3,(120,84,52)); L([(x-66,yb-18),(x+66,yb-18)],3,(120,84,52))
-T(40,26,"Coal is a better fuel",52,INK,True); y=P(40,96,"A proposal. Counted, not played. It replaces SYS-COAL-1.",29,1000,DIM)+14
+T(40,26,"Coal is a better fuel",52,INK,True); y=P(40,96,"Version 2. A proposal. Counted, not played.",29,1000,DIM)+14
 y0=y; y+=62; bad=("Coal lies near. He could have it on day two.","A calm night at home then asks nothing of him.","A fire that goes out unseen at dusk kills in 3.4 minutes.","Mining is not designed. The sledge takes only logs today."); R(30,y0,1050,y0+62+len(bad)*42+14,TILE); T(56,y0+12,"The weak points",32,RED,True)
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+6
 y=y0+62+len(bad)*42+50; H1("The two fuels")
-for i,(n,p,h,rows) in enumerate((("Wood, 2 logs",logs,84,(("Burns","7 min"),("Heat","+29"),("Feed it","Dusk and once more"))),("Coal, 1 crate",crate,102,(("Burns","90 min"),("Heat","+35"),("Feed it","Every 3 days"))))):
+for i,(n,p,h,rows) in enumerate((("Wood, 2 logs",logs,84,(("Burns","7 min"),("Heat","+29"),("Feed it","Dusk and once more"))),("Coal, 1 crate",crate,102,(("Burns","89 min in a good hut"),("Heat","+35"),("Feed it","Every 3 days"))))):
     x=30+i*518; R(x,y,x+502,y+330,TILE); T(x+24,y+14,n,31,INK,True); p(x+130,y+160); flame(x+330,y+160,h)
     for j,(a,b) in enumerate(rows): T(x+24,y+186+j*44,a,28,DIM); T(x+160,y+184+j*44,b,30,WARM if i else INK,True)
 y+=366; H1("Three days and nights"); y=P(40,y,"Each mark is one time he feeds the fire.",27,1000,DIM)+14
@@ -28,9 +28,9 @@ for n,marks,c in (("Wood",[20,27,50,57,80,87],WOODC),("Coal",[18],WARM)):
     for m in marks: G([(x0+m*k-13,y+12),(x0+m*k+13,y+12),(x0+m*k,y+44)],INK)
     y+=100
 for q in range(3): T(x0+(q*30+6)*k,y,f"Day {q+1}",25,DIM); T(x0+(q*30+21.5)*k,y,"Night",25,DIM)
-y+=48; y=P(40,y,"The coal fire goes out on day 4, at the same hour he fed it. Fed by day, behind walls, it never goes out in the dark.",27,1000,DIM)+30
+y+=48; y=P(40,y,"That is for a hut as tight as the crashed hull. Walls with gaps burn it faster. Then it can go out in the third night.",27,1000,DIM)+30
+H1("So the fire tells him"); R(30,y,540,y+84,TILE); flame(74,y+70,54); T(116,y+22,"Lasts the night",32,GRN,True); R(556,y,1050,y+84,TILE); flame(600,y+70,30); T(642,y+22,"Goes out tonight",32,RED,True); y+=98; y=P(40,y,"One line when he looks at it. The game counts the coal left and the wind that gets in.",27,1000,DIM)+30
 H1("What the extra heat gives"); T(560,y,"Wood",26,DIM); T(810,y,"Coal",26,DIM); y+=40
-GRN=(120,176,140)
 for a,b,c,cb,cc in (("Closed hut","Warm","Warm",GRN,GRN),("Bad walls","Warmth 24","Stays full",WARM,GRN),("No walls","Dead, 7.6 min","Loses 28 health",RED,WARM),("Highest safe camp","150 m","225 m",INK,INK)):
     R(30,y,1050,y+58,TILE,8); T(52,y+11,a,28,INK,True); T(560,y+11,b,28,cb,True); T(810,y+11,c,28,cc,True); y+=66
 y+=32; H1("When he gets it")
@@ -41,5 +41,5 @@ for i,(a,b) in enumerate((("Wood nights","He feeds the fire"),("First raid","A m
 y+=184; H1("What the night asks then")
 for a,b in (("A calm night","Nothing. He earned it."),("Some nights","A raid, a scout at an open fire, or a blizzard through a gap in the wall."),("Away from home","Wood, walls and feeding, all over again.")): T(40,y,a,28,INK,True); y=P(330,y,b,28,710,DIM)+10
 y+=28; H1("To decide")
-for i,(q,a) in enumerate((("Does one crate keep the fire for three days and nights?","My pick: yes. Other choice: one day and night."),("Does the pickaxe need a part from a machine?","My pick: yes. Other choice: metal and sticks only."),("May a calm night at home be easy once he has coal?","My pick: yes. Other choice: a new small task every night."))): y=P(40,y,f"{i+1}. {q}",30,1000,INK,True)+2; y=P(76,y,a,28,960,WARM)+14
+for i,(q,a) in enumerate((("Is \"every few nights\" three?","My pick: yes. Other choice: two."),("Does the pickaxe need a part from a machine?","My pick: yes. Other choice: metal and sticks only."))): y=P(40,y,f"{i+1}. {q}",30,1000,INK,True)+2; y=P(76,y,a,28,960,WARM)+14
 im=im.crop((0,0,im.width,int(y+26)*S)).resize((1080,int(y+26)),Image.LANCZOS); im.save(HERE+"/SYS-COAL-2_sheet.png"); print(im.size)

@@ -1,7 +1,7 @@
 # SYS-COAL-2: coal as a plain better fuel. Run: python -B sums.py > sums_out.txt
 import os,sys
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); import cold_rules as C
-LOG=7.; COAL=90.; DAYNIGHT=30.; UP=1.2        # minutes a log, minutes a crate, day + night, heat against wood (the last two are my proposals)
+LOG=7.; COAL=100.; DAYNIGHT=30.; UP=1.2        # minutes a log, minutes a crate, day + night, heat against wood (the last two are my proposals)
 WOOD=C.FIRE; HOT=WOOD*UP
 def n(cloth,heat,**k): return C.say(C.night(cloth,heat,**k))
 def windy(k): return lambda t:k*C.openfire(C.nwind(t))

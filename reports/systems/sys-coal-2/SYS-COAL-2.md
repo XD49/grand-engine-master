@@ -1,35 +1,38 @@
 # SYS-COAL-2: coal is a better fuel, and that is it
 
-Systems, 24 Dec 2026. A proposal. It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
+Systems, 24 Dec 2026, version 2, after the Checker's notes: a crate is 100 minutes, not 90, because some wind always gets into a hut. A proposal. It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
 
 **Decided, 24 Dec:** a log burns 7 minutes, so he feeds a wood fire once in the night. Coal is only a better fuel: it burns longer and gives more heat. The end of feeding the fire every night is progress.
 
-**The proposal: a crate of coal burns 90 minutes and gives 1.2 times the heat of wood. He feeds the fire every three days.**
+**The proposal: a crate of coal burns about 90 minutes in a good hut and gives 1.2 times the heat of wood. He feeds the fire every three days, and the fire tells him if it will last the night.**
 
-Picture: `SYS-COAL-2_sheet.png`. Sums: `sums.py`, `sums_out.txt`.
+Picture: `SYS-COAL-2_sheet.png`. Sums: `sums.py`, `wind.py`, each with its `_out.txt`.
 
 ## Weak points first
 
 1. **Coal may come too early.** It lies only 5 to 8 minutes from the crash. He could have it on day two. Then the night feeding lasts one or two nights and he never misses it. Section 3 has my way out.
 2. **With coal, a calm night at home asks nothing of him.** That is the reward, but it is also an empty night. See section 4.
-3. **A fire that goes out unseen kills.** In made clothes and a closed hut: if it goes out at dusk and he does not relight it, he is dead in 3.4 minutes. After three quiet days he will have forgotten it. The fire must show that it is running low.
+3. **A fire that goes out unseen kills.** In made clothes and a closed hut: if it goes out at dusk and he does not relight it, he is dead in 3.4 minutes. After three quiet days he will have forgotten it. **No burning time prevents this**, because every hut lets in a different wind. So the fire must tell him (section 1).
 4. **Half a crate is enough in a closed hut.** A clever player halves the price. I would leave that to him.
 5. **He cannot bring coal home today.** Mining is not designed. The pickaxe waits for the director's yes. The sledge takes only logs.
-6. **On paper coal is far better than wood for its weight.** A crate weighs as much as one log and burns 13 times as long. In an engine it only goes twice as far. Real coal is not that much better. I choose it for the three days.
+6. **On paper coal is far better than wood for its weight.** A crate weighs as much as one log and burns 13 to 14 times as long. In an engine it only goes twice as far. Real coal is not that much better. I choose it for the three days.
 
 ## 1. The two fuels
 
 | | Wood | Coal |
 |---|---|---|
 | **One load on the fire** | 2 logs | 1 crate, 20 lumps |
-| **Burns, behind walls** | 7 minutes | **90 minutes**, three days and nights |
-| **Burns, in the open night wind** | 3 minutes | 36 minutes |
+| **Burns, in still air** | 7 minutes | **100 minutes** |
+| **Burns, in a hut as tight as the crashed hull** | About 6 minutes | **89 minutes**, three days and nights |
+| **Burns, in the open night wind** | 3 minutes | 40 minutes |
 | **Heat, in a closed hut** | +29 | **+35** |
 | **He feeds it** | At dusk and once in the night | **Every three days** |
 | **He feels, at the coldest hour, in made clothes** | +14 | +20 |
 
-- **Why 90 minutes:** a day and a night are 30 minutes. So the fire goes out at the same hour he fed it, three days later. If he feeds it by day, behind walls, it never goes out in the dark. With 75 minutes it could.
-- **No special rule.** Each lump burns 90 minutes and gives its share of the heat, like any piece of wood. Fewer lumps give a weaker fire, not a shorter one.
+- **Why 100 minutes:** three days and nights are 90 minutes. The game burns fuel faster in wind, and no wall stops all of it. In the hull a crate of 100 lasts 89. Fed by day there, it goes out by day, or so near dawn that he is safe.
+- **In other huts it can still go out in the dark.** Walls that stop 59% of the wind make it 83 to 85 minutes. If he fed it in the first four minutes of the day, it goes out 5 to 7 minutes into the third night, and he dies if he does nothing. In a tighter hut that happens after a feeding at dusk.
+- **So the fire tells him.** When he looks at it, one line says "Lasts the night" or "Goes out tonight". The game counts it from the coal that is left and the wind that gets in. He adds coal at dusk, or he does not, but he knows.
+- **No special rule.** Each lump burns the full time and gives its share of the heat, like any piece of wood. Fewer lumps give a weaker fire, not a shorter one.
 - **Coal needs a burning wood fire to catch.** That is all it needs from wood.
 
 **What the extra heat gives him:**
@@ -86,18 +89,20 @@ So the feeding does not leave the game. It moves out to where he goes next.
 
 - A lump as a piece of fuel with its own burning time and heat. Not a change to the wood settings: forest fires use those.
 - The far-away fire must use the same time (`WoodFireAway.cs`).
-- A sign of a low fire. For example, in the last 10 minutes the flames sink, and a word stands there when he looks at it.
+- The line on the fire: "Lasts the night" or "Goes out tonight". It must also be right for wood. In the last 10 minutes the flames sink as well.
 
 ## Not checked
 
-- **Guesses:** 90 minutes, 1.2 times, 20 lumps, the pickaxe part.
+- **Guesses:** 100 minutes, 1.2 times, 20 lumps, the pickaxe part.
 - **That a part of a crate gives the same part of the heat** is my reading. Nobody ran it.
 - **The blizzard at home** I did not count. The 2.5 is the wind of a normal night, 6 m/s. A storm is stronger.
 - The time to mine a crate is not known.
+- The line on the fire needs the night's wind in advance. A blizzard that he cannot foresee can make it wrong.
 - Two older pages still say that coal only holds the fire: SYS-DEMAND-1 and SYS-VEHICLE-1. I correct them when these numbers are approved.
 
 ## For the director
 
-1. **Does one crate of coal keep the fire for three days and nights?** My pick: yes. The other choice is one day and night: then he still feeds it every day, but never in the dark.
+Decided already: the fire goes out only every few nights, and coal is just a better fuel.
+
+1. **Is "every few nights" three?** My pick: yes. The other choice is two: coal is then used up faster, and he goes out for it more often.
 2. **Does the pickaxe need a part from a machine?** My pick: yes. The other choice is metal and sticks only: easier, but he may have coal on day two, before wood has asked anything of him.
-3. **Is a calm night at home allowed to be easy once he has coal?** My pick: yes, with raids and blizzards on some nights. The other choice is a new small task every night.

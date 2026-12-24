@@ -1,0 +1,21 @@
+crate (still air) | walls cut the wind by | lasts, shortest-longest | fed at which whole minute of the day does he lose health or die, nobody relights
+   90 | 85% | 84-85 min | dies: [0, 1, 2] | hurt: [3]
+   90 | 75% | 80-81 min | dies: [0, 1, 2, 3, 4, 5, 6, 7] | hurt: -
+   90 | 59% | 74-77 min | dies: [4, 5, 6, 7, 8, 9, 10, 11, 12] | hurt: [13]
+   90 | 25% | 66-67 min | dies: [13, 14, 15, 16, 17, 18, 19, 20] | hurt: -
+   95 | 85% | 89-89 min | dies: - | hurt: -
+   95 | 75% | 85-86 min | dies: [0, 1, 2] | hurt: [3]
+   95 | 59% | 79-81 min | dies: [0, 1, 2, 3, 4, 5, 6, 7, 8] | hurt: -
+   95 | 25% | 68-71 min | dies: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] | hurt: -
+  100 | 85% | 93-94 min | dies: [17, 18, 19, 20] | hurt: -
+  100 | 75% | 89-89 min | dies: - | hurt: -
+  100 | 59% | 83-85 min | dies: [0, 1, 2, 3] | hurt: [4]
+  100 | 25% | 72-76 min | dies: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14] | hurt: [15]
+  105 | 85% | 98-98 min | dies: [12, 13, 14, 15, 16, 17, 18, 19] | hurt: [20]
+  105 | 75% | 94-94 min | dies: [16, 17, 18, 19, 20] | hurt: -
+  105 | 59% | 88-88 min | dies: - | hurt: [0]
+  105 | 25% | 76-80 min | dies: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] | hurt: [11]
+  110 | 85% | 102-103 min | dies: [7, 8, 9, 10, 11, 12, 13, 14] | hurt: [15]
+  110 | 75% | 98-99 min | dies: [12, 13, 14, 15, 16, 17, 18, 19] | hurt: [20]
+  110 | 59% | 92-92 min | dies: [18, 19, 20] | hurt: -
+  110 | 25% | 80-84 min | dies: [0, 1, 2, 3, 4, 5, 6] | hurt: [7]
