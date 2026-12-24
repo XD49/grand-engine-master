@@ -7,7 +7,7 @@ Blender, not the game. Three directions for each half. Nothing here is final.
 ## Weak points first
 
 1. Nothing was tried in the game. The camera (1.85 m back, 0.4 m right, 70 degrees) and the day fog are copied from it by value.
-2. **At night the cloth is no sign.** At 10 m without a lamp its colour is gone (0 ochre pixels for all). At 30 m nothing of it can be seen.
+2. **At night the cloth is no sign.** At 10 m without a lamp its colour is gone (0 ochre pixels for all). At 30 m nothing of it can be seen. This holds for my own Blender night. It is not copied from the game, so the game's night must be looked at.
 3. **A and B look like a blanket, and a blanket is a find of its own** (it hangs up against the wind). He sees a blanket and gets cloth. See "Blanket or cloth" below.
 4. **I went past the recipe.** The craft says coat + 3 cloth. I also drew trousers and foot rags in all three. Both are separate parts and can come off.
 5. His face is still an open question. 1 leaves an eye slit, 2 covers the mouth inside a hood, 3 covers the chin. The grey behind it is the test body, not a face.
@@ -45,13 +45,14 @@ This is my proposal, not a rule yet. It follows his rule that things drop to the
 
 - He searches the body. The cloth goes from the body and lies beside him as a crumpled roll, with the approved low teal light of materials.
 - He walks over it to pick it up. No name, no hand needed.
-- The body stays bare, so he sees from afar that it is done.
+- The body stays bare. At 30 m a sitting body goes from 198 ochre pixels (A) to 33 when the roll lies there; on his side from 217 to 31. The sheet shows it.
+- Until he picks the roll up, a small ochre spot and the teal light stay. With the roll gone, no ochre is left.
 - In B the strut stays standing. In C the strips go.
 - The teal light on the sheet is a stand-in for the approved drawing (UI-DROP-1).
 
 ### Blanket or cloth
 
-My proposal: **ochre always means cloth.** The cloth on the dead is torn and too ragged to hang up. The real blanket is whole, grey, and lies folded in its locker, never on a body. The grey blanket is not drawn.
+My proposal, and it needs the director's yes (question 5): **ochre always means cloth.** The cloth on the dead is torn and too ragged to hang up. The real blanket is whole, grey, and lies folded in its locker, never on a body. The grey blanket is not drawn.
 
 ### Night
 
@@ -60,7 +61,7 @@ My proposal: **ochre always means cloth.** The cloth on the dead is torn and too
 | 10 m, no lamp | 0 | 0 | 0 | 0 |
 | 4 m, small warm lamp at the player | 0 | 2908 | 2795 | 1198 |
 
-The lamp is a stand-in, not a light of the game. At 10 m only the shape is left, and B's is the clearest. So bodies are searched by day, or close by with a light.
+The night and the lamp are stand-ins that I set by hand in Blender; neither comes from the game. At 10 m only the shape is left, and B's is the clearest. So bodies are searched by day, or close by with a light.
 
 ## (b) The made clothes
 
@@ -92,5 +93,6 @@ Running, 1 2 3 from the front, then 1 2 3 from behind:
 2. Which clothes: 1, 2 or 3?
 3. Do the made clothes include trousers, or only what coat + 3 cloth can give? My pick: with trousers, as part of the look. The cost stays the same.
 4. Do they cover his feet? Bare feet are his harsh start on purpose, and only gear takes that away. My rags are **only a look**; they do not help him walk. Rags that change nothing would mislead him. My pick: feet stay bare until he finds boots.
+5. Does ochre always mean cloth, with the real blanket grey and kept off the bodies? My pick: yes.
 
 Files: `ArtSource/Props/MadeClothes/v01/` (`made_clothes.py`, `dead_cloth.py`, `paint_wear.py`, `paint_cloth.py`, `render_dead.py`, `render_wear.py`, `render_extra.py`, `sheet_cloth.py`), numbers in `numbers.json`.

@@ -79,6 +79,22 @@
   "warmth": 22.9,
   "high": 11
  },
+ "Slumped after the search 10 m": {
+  "ochre_pixels": 264,
+  "teal_pixels": 129
+ },
+ "Slumped after the search 30 m": {
+  "ochre_pixels": 33,
+  "teal_pixels": 14
+ },
+ "Side after the search 10 m": {
+  "ochre_pixels": 240,
+  "teal_pixels": 137
+ },
+ "Side after the search 30 m": {
+  "ochre_pixels": 31,
+  "teal_pixels": 21
+ },
  "behind him, 0": {
   "ochre_pixels": 2054
  },
