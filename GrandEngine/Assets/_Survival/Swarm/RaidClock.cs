@@ -21,7 +21,7 @@ namespace GE.Survival.Swarm
     public sealed class RaidClock : MonoBehaviour
     {
         public static RaidClock I { get; private set; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; plain = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; plain = null; DiedInRaid = null; }
         // made on the swarm's own object the first time (a sleeper that arms does it); null while the scene has no swarm
         public static RaidClock Ensure()
         {
@@ -31,6 +31,9 @@ namespace GE.Survival.Swarm
         void OnDestroy() { if (I == this) I = null; }
 
         public RaidClockSettings settings = new RaidClockSettings();
+        public static event System.Action DiedInRaid; // he died while it ran: the clock has ended, the call is over (the gaze lets him go)
+        GE.Survival.FireScene.ColdBody body; float lookT = -9f;
+        bool Dead { get { if (!body && Time.time - lookT > 1f) { lookT = Time.time; body = FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); } return body && body.Dying; } }
         public bool Running { get; private set; }
         public int Wave { get; private set; }              // waves sent so far
         public int Waves => Mathf.Min(settings.atS.Length, settings.machines.Length);
@@ -48,6 +51,7 @@ namespace GE.Survival.Swarm
         public void Begin(SwarmSleeper source, Vector3 calledAt)
         {
             if (!SwarmSleeper.WatcherRaid) { Debug.Log("RAIDCLOCK not started: the switch (SwarmSleeper.WatcherRaid) is off"); return; }
+            if (Dead) { Debug.Log("RAIDCLOCK not started: he is dead"); return; }
             if (Running && source == Source) return;
             if (!source || source != Source)
             {
@@ -68,6 +72,7 @@ namespace GE.Survival.Swarm
         void Update()
         {
             if (!Running) return; if (!SwarmSleeper.WatcherRaid) { End(); return; }
+            if (Dead) { Debug.Log("RAIDCLOCK he died: he is free"); End(); DiedInRaid?.Invoke(); return; }
             var rig = SwarmRig.I; if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
             if (Time.time < holdUntil || Wave >= Waves) return;
             if (t < settings.atS[Wave]) t += Time.deltaTime * Speed;
