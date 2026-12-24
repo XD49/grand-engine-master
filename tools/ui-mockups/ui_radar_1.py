@@ -131,15 +131,15 @@ def fresh(x, y, t):
 
 def seen(t, who=None):
     """where the arm last found each machine. It stays there until the arm passes again. Adds how many degrees ago"""
+    es = np.arange(0, 4.4, .01)
+    cs = [contacts(t - e) for e in es]
     o = []
-    for q in contacts(t):
+    for j, q in enumerate(cs[0]):
         if q[0] == 'sleeper' or (who and q[3] != who):
             continue
-        past = 0
-        for _ in range(4):
-            q = [z for z in contacts(t - past / 90) if z[0] == q[0] and z[3] == q[3]][0]
-            past = (spin(t) - np.degrees(np.arctan2(q[1], q[2]))) % 360
-        o.append((*q, past))
+        f = [(spin(t - e) - np.degrees(np.arctan2(c[j][1], c[j][2])) + 180) % 360 - 180 for e, c in zip(es, cs)]
+        k = next(i for i in range(len(es) - 1) if f[i] >= 0 > f[i + 1] and f[i] < 90)      # the last time the arm met it, not its old place
+        o.append((*cs[k][j], es[k] * 90))
     return o
 
 
@@ -174,7 +174,7 @@ FLAME = [[q == '#' for q in w] for w in M.BITS['fire']]
 HOME = (-12, -34)                                                 # my place for his fire, in metres
 
 
-def look1(im, light, t=.9, bad=0, crowd=None):
+def look1(im, light, t=1.1, bad=0, crowd=None):
     R, X, Y = 376, 960, M.LOW
     n = 2 * R + 1
     p, c, m = Pen(n, n), R, R / 80
@@ -314,7 +314,7 @@ def warp(a, q, size):
     return a.transform(size, Image.PERSPECTIVE, c, Image.BICUBIC)
 
 
-def look2(im, light, t=.9, at=(1010, 335), s=.94):
+def look2(im, light, t=1.1, at=(1010, 335), s=.94):
     dv, q = Image.open(ST + 'device.png'), json.load(open(ST + 'device.json'))
     k = .8 if light == 'day' else .34
     r, g, b, a = dv.split()
@@ -337,7 +337,7 @@ def look2(im, light, t=.9, at=(1010, 335), s=.94):
 
 
 # ---------------------------------------------------------------- look 3: a dot screen in the corner
-def look3(im, light, t=.9):
+def look3(im, light, t=1.1):
     w, h, px = 372, 372, 6
     n = w // px
     c, m = n / 2 - .5, (n / 2 - 1) / 60
@@ -497,11 +497,11 @@ def page():
         v.save(f'{OUT_}/{NAMES_[i]}_{l}_1080p.png')
     import ui_map_3 as W3
     N.OUT = OUT_
-    many = look1(base('day'), 'day', .9, crowd=W3.THIRTY)
-    bad = look1(base('day'), 'day', .9, 1)
+    many = look1(base('day'), 'day', 1.1, crowd=W3.THIRTY)
+    bad = look1(base('day'), 'day', 1.1, 1)
     ring, slate, corner = (548, 168, 1372, 992), (1100, 370, 1890, 1000), (0, 0, 396, 396)
-    fr = strip([look1(base('day'), 'day', t).crop(ring).resize((356, 356), LS) for t in (.9, 2.2, 3.5)], ['0.9 s', '2.2 s', '3.5 s'], 6)
-    fr2 = strip([look1(base('day'), 'day', t).crop(ring).resize((356, 356), LS) for t in (4.8, 6.1, 7.4)], ['4.8 s', '6.1 s', '7.4 s'], 6)
+    fr = strip([look1(base('day'), 'day', t).crop(ring).resize((356, 356), LS) for t in (1.1, 2.2, 3.5)], ['1.1 s', '2.2 s', '3.5 s'], 6)
+    fr2 = strip([look1(base('day'), 'day', t).crop(ring).resize((356, 356), LS) for t in (5.1, 6.1, 7.4)], ['5.1 s', '6.1 s', '7.4 s'], 6)
     full_ = lambda i, l='day': full(d1[l, i])
     pair = lambda i, b: strip([d1[l, i].crop(b).resize((536, round(536 * (b[3] - b[1]) / (b[2] - b[0]))), LS) for l in ('day', 'night')], ['by day', 'at night'], 8)
     label(lockon(), 12, 392, ['Rough sketch, not the game. Real night still, boxes drawn on it.'], 16).save(OUT_ + '/6_lock_on_sketch.png')
@@ -517,7 +517,7 @@ def page():
         ('How to read all three', NO(), ['He is the pale arrow. In look 1 north is up, as on your map, and he happens to face north. In looks 2 and 3 ahead is up.', 'Red: machines. Dots in look 1, as you liked them on the map. In look 2 a dart is small and a diamond is big. Blue: the sleeper.', 'White box closing on him: the Watcher holds him. White is only for the Watcher.', 'It never says where the Watcher is. The radar does not know.', 'It never writes a number of machines.']),
         ('1  Fine lines, in the map on M   (my pick)', full_(0), ['A thin arm turns once in 4 s. It lights each dot as it passes. Then the dot waits there, smaller, until the next pass. So does its number.', 'Only the nearest has a box and a number. This is a late radar, with good parts.', '+ No new thing to carry and no new key.', '+ It is the largest, so it reads best.', '- I left out the paths and the wreck, which your approved map shows. They must come back in, and that will be fuller.', '- It covers the fight while it is open. He walks at half speed, as you approved.']),
         ('', pair(0, ring), ['The night still is on open ground, without the sleeper. The radar shows the same moment.']),
-        ('Look 1 with 30 machines', many.crop(ring).resize((700, 700), LS), ['Close ones run together. He sees big groups, and the gaps between them. The places are the ones from UI-MAP-3.']),
+        ('Look 1 with 30 machines', many.crop(ring).resize((700, 700), LS), ['Weak point: about 11 of the 30 stand alone, so he can still count many. Only close ones run together. The places are the ones from UI-MAP-3.']),
         ('Look 1 on a nearly broken radar: where he starts', bad.crop(ring).resize((700, 700), LS), ['You asked for an old, worn, almost broken radar. This keeps that: coarse, slipping, one side dead.', 'The marks and numbers stay sharp, so he can still trust them. You decided that better tubes glitch less and are never clean. New here: they would also turn coarse dots into fine lines.']),
         ('2  A slate in his hand', full_(1), ['It shows only what is ahead. Rings of light run outward. On the right: the nearest of each kind.', '+ He still sees the world. It feels most like a machine he carries.', '- Nothing behind him is shown, and a raid at the side is pushed to the edge.', '- The box is my stand-in and floats. Hands and a way to hold it are not made.']),
         ('', pair(1, slate), []),
@@ -528,7 +528,7 @@ def page():
         ('Rough: binoculars', op('7_binoculars_sketch'), ['One box, one mark, one distance. The still is real, enlarged. The 42 m is an example.', 'They would let him see a machine before it hears him, but not count the raid for him.']),
         ('Rough: a scan of a sleeper before the thaw', op('8_scan_sketch'), ['How tall it is, how thick the ice is, and where its core sits. The numbers are examples.', 'You agreed to a scan of sleepers and loot. Only the sleeper is drawn.', 'It should not say how many machines will come. That is the risk he takes.'])]
     N.sheet('0_radar_looks', 'Three looks for the radar', 'Mock-up, not the game. The world and the HUD are real test stills, the radar is drawn on them. The method comes from NOMIAD. The colours, letters and marks do not.', rows, [])
-    for w, i, b in (('raid number 53 m', 0, (936, 308, 1002, 334)), ('ring number 40', 0, (788, 674, 820, 696)), ('slate 44 m', 1, (1616, 696, 1694, 728)), ('corner 44 m', 2, (165, 64, 216, 84))):
+    for w, i, b in (('raid number 44 m', 0, (931, 350, 997, 376)), ('ring number 40', 0, (788, 674, 820, 696)), ('slate 44 m', 1, (1616, 696, 1694, 728)), ('corner 44 m', 2, (165, 64, 216, 84))):
         print(w, 'day', con(d1['day', i], b), 'night', con(d1['night', i], b))
 
 

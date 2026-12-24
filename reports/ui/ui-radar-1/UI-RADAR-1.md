@@ -26,7 +26,7 @@ All pictures on one sheet: [0_radar_looks.png](0_radar_looks.png)
 **How look 1 shows machines**
 - They are the red dots from UI-MAP-3, which the director liked on the board.
 - The arm turns once in 4 s. It lights a dot, and the dot then waits there, smaller, until the next pass. It never goes out.
-- **The dot and its number are where the machine was at the last pass,** up to 4 s ago. In the clip the number stands at 53 m, then jumps to 44, then 35.
+- **The dot and its number are where the machine was at the last pass,** up to 4 s ago. In the clip the number stands at 53 m, then jumps to 44, then 36.
 - Only the nearest has a box and a number.
 - With 30 machines, those closer than about 6 m run together. He sees groups and the gaps between them. It is drawn on the sheet.
 - The large look 1 pictures are a **late radar, with good parts**. He starts with the nearly broken one.
@@ -52,7 +52,7 @@ All pictures on one sheet: [0_radar_looks.png](0_radar_looks.png)
 - Mine: the place of his home. The height lines are real ground of seed 1, but not the ground in the still.
 - Mine too: the raid, its places, its speed (2.2 m/s, big one 1.5), all distances, and the slate, which floats because no hands are made.
 
-**Measured** (number against its ground, day / night): look 1 raid number 7.0 / 7.0, ring number 14.8 / 14.8, look 2 raid number 8.5 / 8.6, look 3 raid number 6.0 / 6.1. The glass is dark and solid, so fog does not change these. I did not draw a blizzard. The dots themselves are not measured in fine lines; by eye they are clear.
+**Measured** (number against its ground, day / night): look 1 raid number 7.2 / 7.2, ring number 14.8 / 14.8, look 2 raid number 8.6 / 8.6, look 3 raid number 6.1 / 6.1. The glass is dark and solid, so fog does not change these. I did not draw a blizzard. The dots themselves are not measured in fine lines; by eye they are clear.
 
 **Questions for the director**
 1. Which look: 1, 2 or 3? My pick: 1.
