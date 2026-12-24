@@ -1,3 +1,19 @@
+# Check: SND-PULSE-2, the three notes on the blast
+
+**PASS.** Both ice cracks are under one switch, the dying machine is listed as P3, and the pulse fades out in 0.1 s at the blast.
+
+Checked at `69749531b` (main): the page only. I made the sums again from the sound files. I ran no Unity. Newest park note: add 201.
+
+1. **Small, no answer needed:** "never goes above 0.95" is true for the pulse and the blast alone. With a siren also fading out in its 0.5 s, I get 1.02 (short siren) to 1.06 (long siren). After `Sfx.Master` that is 0.61 to 0.63, so nothing clips.
+
+**Holds up:** without the fade 1.64 at worst (Sound: 1.62), with it 0.95. The page says that the pulse was not faded in the clip he heard. If the last blast is off, the ice still cracks.
+
+**Not proved:** how it sounds in the game. The director has not heard P1, P2 and P3.
+
+**Open with the director:** after the blast, a siren on every beat or on every second beat.
+
+## Older check
+
 # Check: SND-PULSE-2, the new blast and the one wiring page
 
 **PASS WITH NOTES.** The blast file is clean and the page's numbers hold. The Coder part misses a second ice crack that plays at the same moment.
