@@ -109,7 +109,11 @@ MonoBehaviour:
   - 3
   - 7
   - 11
-  windHold: 0.5
+  windOff:
+  - 0.6
+  - 2.5
+  - 6.5
+  - 10.5
   wetOn: 0.1
   wetOff: 0.05
   heatedOnC: 5

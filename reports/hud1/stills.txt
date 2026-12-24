@@ -4,7 +4,7 @@
    ok   it is a blizzard: 15.4 m/s
    2_blizzard: felt -26.8, wind 15.4 m/s, heat 0.0, shelter 0.00, light 1.00, warmth 92, stamina 63 of 100 | ring −27°, blocks 4, left: , right: , glass True
    ok   2_blizzard: the stamina glass stands beside him on the ground
-   3_dark_night: felt -20.6, wind 0.5 m/s, heat 0.0, shelter 0.00, light 0.00, warmth 94, stamina 63 of 100 | ring −20°, blocks 1, left: , right: , glass True
+   3_dark_night: felt -20.6, wind 0.5 m/s, heat 0.0, shelter 0.00, light 0.00, warmth 94, stamina 63 of 100 | ring −20°, blocks 0, left: , right: , glass True
    ok   3_dark_night: the stamina glass stands beside him on the ground
    the match: Lit
    4_by_a_fire: felt 30.0, wind 1.0 m/s, heat 33.2, shelter 0.78, light 0.00, warmth 100, stamina 66 of 100 | ring +30°, blocks 1, left: , right: heated 1056 (36) sheltered 1095 (36), glass True

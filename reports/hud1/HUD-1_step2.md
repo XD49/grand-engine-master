@@ -12,16 +12,28 @@ Cons:
 - Half-clear parts match the sheet exactly for one brightness behind them only: 0.65 by day, 0.2 at night.
 - Shade or gutter behind the wanted line: open, one switch (HudTopLook.asset, `behind`).
 - Every still says on it what is set by hand. HudGate.Stills makes them bare: run tools/hud/label_stills.py after it.
+- FAULT, not the HUD: on the dark night stills the near snow stays pale while the rest goes dark. Cause open, and not known if a normal night shows it. The stills say so.
 
-Gates: Hud (with the top), Pack, Food, Cost, Stills passed. The climbing glass on a wall at 60 and 15 stamina (FreeClimbGate linescreen) passed. Count: the same 10 red as below.
+The wind blocks, corrected (UI's sheet a33318f89; HudGate.Wind, wind.txt):
+- The first block goes off under 0.6 m/s, the others under 2.5, 6.5 and 10.5.
+- The game's clear dusk is 0.5 m/s: no block. The day before it is 1.2 m/s: one block.
+- The weather table's own "Calm" is 1.0 m/s, not 0.5, so it shows one block.
+- Flicker of the first block: none in the game as it is, because the area's wind has no gusts. With gusts set by hand it changed at most 5 times a minute (0.7 m/s, gusts 0.5), and never stayed under 4.4 s. One minute each.
+- The gutter was checked against the sheet's new note: same metal, 19 px wide, 13 px darkened to 0.42, a rim on both edges. Nothing changed.
 
-World gates run again on this code (world_gates.txt). Nothing is red that was not red in step 2:
+Gates: Hud (with the top), Pack, Food, Cost, Stills passed. After the wind change only Top, Wind and Stills were run again. The climbing glass on a wall at 60 and 15 stamina (FreeClimbGate linescreen) passed. Count: the same 10 red as below.
+
+World gates run again on this code. The red lines of the base and of now are both in world_gates.txt. Nothing is red that was not red in step 2:
 | Gate | Result |
 |---|---|
 | LoopTools.GunPlayGate | 1 red, the same on the base |
 | LoopTools.PlayT0 | 4 red, the same on the base |
-| LoopTools.Gate | 20 red, 19 the same on the base. Open: the first strike on a burnt tree counts 2 for 1. It did so in both runs with the one HUD, not in the one run of the base. Cause not found |
+| LoopTools.Gate | 20 red, 19 the same on the base. The other: the first strike on a burnt tree counts 2 for 1. It is the check, not the HUD (below) |
 | LoopGate | not finished: stopped at 25 min, as every time. 9 red so far, 8 the same on the base. The other: the twig at -3 cm, on the check's limit, where the base passes. The check of slow frames was not reached |
+
+The double first strike, timed in three runs: the first strike lands at 0.46 to 0.52 s, the next one about 1.6 s later. The check stops counting at 2.09 to 2.11 s and wants one. Run 3 had its second strike at 2.081 s and was red; runs 1 and 2 stopped just before it and passed. The game is right. The check's window (LoopTools.cs 297) should end sooner; I have not changed it.
+Slow frames are OPEN: it is not known if the HUD adds them. In step 2, 22 of 3154 frames were over 50 ms. The base run and the last run stopped before that check.
+LoopGate, 9 red the same in step 2 and 8 now: the one that is gone is "the stick thrown (G) rests on the snow top". It was reached and passed: 0 cm now, -4 cm before.
 
 ## Gaps
 - The clock is off the screen. F3 brings the old rows. "Feels like" and the wind are back since the top was built (below).

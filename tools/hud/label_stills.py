@@ -1,5 +1,5 @@
 """Writes on every still of HudGate.Stills what is set by hand (qa/DECISIONS.md: anything forced is written on the still).
-Run it from the worktree's root after HudGate.Stills. A still that has its label is left alone.
+Run it from the worktree's root after HudGate.Stills. A still that has its label is left alone; a changed label is written over the old one.
 The label stands between the item bar and the right edge, where these stills show no HUD."""
 import glob, os, sys
 from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
@@ -15,6 +15,8 @@ def lines(name):
     if n in "45":
         world += ", the fire"
     out = [SKY[n] + ". SET BY HAND for this still:", "- " + world]
+    if n == "3":
+        out.insert(1, "FAULT, not the HUD: the near snow stays pale at night")
     if n in "26":
         out.append("- the night script (NightScene) is off")
     if n == "5":
@@ -35,13 +37,16 @@ font = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 19)
 bold = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 19)
 for p in sorted(glob.glob(DIR + "*.png")):
     im = Image.open(p)
-    if im.info.get("label"):
-        print("has its label:", os.path.basename(p))
-        continue
+    old = im.info.get("label", "")
     if im.size != (1920, 1080):
         sys.exit(p + ": not 1920 x 1080")
     im = im.convert("RGB")
     t = lines(os.path.splitext(os.path.basename(p))[0])
+    if old == " | ".join(t):
+        print("has its label:", os.path.basename(p))
+        continue
+    if len(old.split(" | ")) > len(t):
+        sys.exit(p + ": its old label is higher than the new one, make the still again")
     d = ImageDraw.Draw(im)
     w = max(d.textlength(s, font=bold) for s in t) + 24
     x, y = 1908 - w, 1068 - 25 * len(t) - 14

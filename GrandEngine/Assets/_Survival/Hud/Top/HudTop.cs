@@ -272,7 +272,7 @@ namespace GE.Survival.Hud
             }
             int now = 0;
             for (int i = 0; i < look.windSteps.Length && i < 4; i++)
-                if (s.WindMs >= look.windSteps[i] - (i < blocks ? look.windHold : 0f)) now = i + 1;
+                if (s.WindMs >= (i < blocks && i < look.windOff.Length ? look.windOff[i] : look.windSteps[i])) now = i + 1;
             blocks = now;
             On(wind, on && blocks > 0);
             if (blocks == 0) return;

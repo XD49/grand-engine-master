@@ -79,8 +79,8 @@ namespace GE.Survival.Hud.EditorTools
             Say(Row(false) == "wet 828 (36)", "both gone, no hole: " + Row(false));
 
             Log("-- the wind and the number");
-            float[] ms = { 0.5f, 0.8f, 0.4f, 0.2f, 3.1f, 2.6f, 2.4f, 7f, 11.2f, 10.6f, 10.4f, 0f };
-            int[] want = { 0, 1, 1, 0, 2, 2, 1, 3, 4, 4, 3, 0 };
+            float[] ms = { 0.5f, 0.7f, 0.8f, 0.65f, 0.5f, 0.7f, 3.1f, 2.6f, 2.4f, 7f, 6.6f, 11.2f, 10.6f, 10.4f, 6.4f, 0.5f };
+            int[] want = { 0, 0, 1, 1, 0, 0, 2, 2, 1, 3, 3, 4, 4, 3, 2, 0 };
             var got = new List<int>();
             foreach (var w in ms)
             {

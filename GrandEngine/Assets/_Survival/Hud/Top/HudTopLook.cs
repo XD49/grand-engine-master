@@ -50,7 +50,7 @@ namespace GE.Survival.Hud
         [Header("The number and the wind")]
         [Tooltip("The number changes only when the felt temperature is this far from it, degrees")] public float numberHold = 0.7f;
         [Tooltip("Wind in the open from which there are 1, 2, 3, 4 blocks, m/s")] public float[] windSteps = { 0.75f, 3f, 7f, 11f };
-        [Tooltip("A step goes down only this far under its line, m/s")] public float windHold = 0.5f;
+        [Tooltip("Under this wind 1, 2, 3, 4 blocks go down one step, m/s: a little under the line above, so it does not flicker. The first is over clear weather's 0.5")] public float[] windOff = { 0.6f, 2.5f, 6.5f, 10.5f };
 
         [Header("States: on and off (SYS-STATE-1, section 8)")]
         [Range(0f, 1f)] public float wetOn = 0.10f;
