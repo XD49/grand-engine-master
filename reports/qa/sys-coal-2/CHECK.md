@@ -1,4 +1,32 @@
-# Check: SYS-COAL-2, coal as a plain better fuel
+# Check: SYS-COAL-2 version 2, a crate of 100 minutes
+
+**PASS WITH NOTES.** All seven notes are answered. The 100 minutes come out the same in my own count. The page can go to the director.
+
+Checked at `ea2133886`: the changes, the sheet, `sums.py` run again, and `wind_out.txt` against my own count with the same wind rule. I ran no Unity.
+
+1. **In a leaky hut one wood feeding in the night is not enough.** The page now counts wind for wood as well ("about 6 minutes" in the hull). Two feedings, the first at dusk, then last:
+
+   | Walls keep out | Two feedings of wood last | The night is 10 min |
+   |---|---|---|
+   | 75%, the hull | 11.9 min | Enough |
+   | 59% | 10.6 min | Just enough |
+   | 42% | 9.4 min | Goes out before dawn |
+
+   The director said yes to "feeds the fire once a night". That holds behind good walls only, and the page does not say so. The sheet says "Burns 7 min" for wood in still air, beside "89 min in a good hut" for coal.
+2. **The page shows one leaky hut, and a worse one is in its own file.** At 25% a crate lasts 72 to 76 minutes, and a feeding 5 to 14 minutes after dawn kills on the third night (`wind_out.txt`). The new line on the fire covers this, so it is a gap in the text only.
+
+**Holds up:**
+- In the hull a crate lasts 89 minutes, and no feeding hour by day costs him health.
+- At 59% it lasts 83 to 85 minutes, and a feeding in the first four minutes kills.
+- With 8 lumps of 20, one crate lasts about a week.
+- "Every few nights" is now written as decided. The two questions left, three nights or two and the pickaxe part, are both open.
+- The turret on wood comes before coal, as decided on 23 December. The two older pages with another pickaxe price are named.
+
+**Not proved:** that the game can work out "Lasts the night" in advance, and how a coal fire burns in the game. The page says both.
+
+---
+
+## Older check: SYS-COAL-2, coal as a plain better fuel
 
 **SEND BACK, for one number.** "Fed by day, behind walls, it never goes out in the dark" is not true by the game's own wind rule. The rest is sound, and `sums.py` gives the same output in my run.
 
