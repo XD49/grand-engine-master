@@ -1,3 +1,22 @@
+# Check: OFFICE-GATEFIX-1 follow-ups
+
+**PASS.** The three small repairs are done, and the logs show them.
+
+Checked at `3a0ebf362` on `office/gatefix-1`, against `435f80b8c`. I ran no Unity.
+
+- **The number of safe places tried is printed now** (note 5 below). On seed 1 all seven rocks hid him at the first place tried, with 0 that showed him, and the gate passes. Only seed 1 was run with the new line.
+- **Bad case 2 was run again on the final probe.** It is still red, 1 FAILED, with the same message.
+- **The page says the red pole log was not kept** and quotes the one line that is left. That line cannot be checked, and the page is open about it.
+
+Still open from the check below:
+- Note 1: the gates have not run on today's play build. That waits for Coder 3's merge.
+- Note 3: the Lead ruled that the whole 5 s is the same lock. The gate does not have it yet.
+- Notes 2, 4, 6 and 7 are accepted limits; nothing changed there.
+
+---
+
+## Older check
+
 # Check: OFFICE-GATEFIX-1, the repaired cw24, cw25 and cw28 gates
 
 **PASS WITH NOTES.** The repair is sound and the bad cases go red. The green results are for the older play build, so the three gates must run again on today's build.
