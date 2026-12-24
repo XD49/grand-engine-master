@@ -7,7 +7,7 @@
 - Con 8 gives the size of the drift, 10.2 x 7.5 m.
 - Con 6 already says that climbing by hand is not tested.
 
-**Still for the Lead:** may the core be seen from the second stage, and who writes the lines for the model swap? If it may not, stages 2 to 4 are made again.
+**Corrected, 24 Dec:** the four steps are approved, and the core may be taken only when the ice is fully off (`board-answers-12-24-afternoon`). So the first question is answered. Still open for the Lead: who writes the lines for the model swap?
 
 ---
 
