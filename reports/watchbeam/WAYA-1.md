@@ -1,14 +1,14 @@
 # WAYA-1: the faster ground redraw (way A) in a big raid, before and after
 
-Coder 2, 2026-12-24. Before: 0b81a409f. After: the same code with 0b4eb5815 on top, a local cherry-pick that is not pushed. Three good launches each, 80 machines walking, three turns by day and three by night in each launch: 9 raids a cell. This laptop, in the editor. All lines: facts_waya.txt.
+Coder 2, 2026-12-24. Before: 0b81a409f. After: the same code with 0b4eb5815 on top, commit 9734d79dd. That very commit is the head of survival/waya-1, so the code there is the code of these runs. It is merged nowhere. Three good launches each, 80 machines walking, three turns by day and three by night in each launch: 9 raids a cell. This laptop, in the editor. All lines: facts_waya.txt.
 
 ## Weak points first
-- By day it passes the 8 ms limit in 9 of 9 raids, but by at most 1.3 ms. By night it goes over in 4 of 9, worst 8.16 ms. The limit was only set for day.
+- By day it passes the 8 ms limit in 9 of 9 raids, but by at most 1.3 ms. By night it goes over in 4 of 9, worst 8.16 ms. OPEN: no limit was set for night.
 - A raid is still slow: 30-33 ms a frame on average, about 30-33 frames a second.
 - The worst single frames are not better: 57-85 ms after, 59-80 ms before, by day.
-- The queue never empties. More than 2 chunks wait in 99-100% of raid frames.
+- The queue never empties. More than 2 chunks wait in 89-100% of raid frames (100% before; after: 89-100% before the late step, 97-100% by LastWaiting). I first wrote 99-100%, which was wrong.
 - One before launch froze at the start (the game clock stood still for 120 s) and gave no numbers. Cause not known; it happened once before, days ago. I ran a fourth in its place.
-- Not done: the author's own tests (GroundFillTests), a look at the picture, and a real build.
+- Not done: a look at the picture, and a real build.
 
 ## Result, average (lowest-highest) of 9 raids, ms a frame
 
@@ -46,3 +46,6 @@ So yes: part of the gain goes into drawing more chunks. One chunk costs 2.6-2.7 
 
 ## Memory
 Scripts, after a clean-up, before the raids: 128.4-128.7 MB before, 134.8 MB after, so 6.1-6.4 MB more. Inside the author's 5-8.5 MB. After the day raids: 129.5-129.7 against 135.8-135.9 MB. The engine's own memory shows no difference larger than its spread.
+
+## The author's own tests
+Run on 9734d79dd, in the editor without a window: GroundFillTests 13 of 13 pass, the whole Core set 80 of 80. They check that the new fill gives the old mesh at every point, in six setups, and that the part timers change nothing.
