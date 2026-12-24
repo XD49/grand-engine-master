@@ -1,7 +1,7 @@
 # python test1_check.py <cut1.npz> <test1.npz> <pieces.csv> : is the ground of test1.py right under the pieces, and where can he walk
-import sys,csv,glob,os,numpy as np,heapq; from test1 import *; from scipy.ndimage import label
+import sys,csv,glob,os,numpy as np,heapq; from test1 import *; import test1 as T_; from scipy.ndimage import label
 q=np.load(sys.argv[2]); X,Z,G,nat=q['X'],q['Z'],q['G'],q['nat']; ground(sys.argv[1]); P=list(csv.DictReader(open(sys.argv[3])))
-K='../../../ArtSource/Props/CliffKit/'; have={os.path.basename(f)[:-4] for v in('v08_game','v11_step') for f in glob.glob(K+v+'/fbx/*.fbx')}; print('files missing:',sorted({p['file'] for p in P}-have))
+K='../../../ArtSource/Props/CliffKit/'; have={os.path.basename(f)[:-4] for v in('v08_game','v11_step','v14_turn15','v15_turn15b') for f in glob.glob(K+v+'/fbx/*.fbx')}; print('files missing:',sorted({p['file'] for p in P}-have))
 g=RB(Z[:,0],X[0],G,kx=1,ky=1); H=lambda s,u,y:(lambda p:g.ev(p[1],p[0]))(world(s,u,y))
 for s in(WEST,EAST):
     h=4*s['n']; U=np.arange(-h,h+.1,.5); 
@@ -13,7 +13,7 @@ for s in(WEST,EAST):
             a=sg*(h+8*r); print('   row',r+1,'left' if sg<0 else 'right','end: ground over the foot of the piece, 1 m in front, at its outer edge and 4, 8 m further in',np.round([H(s,a-sg*k,2*r-1)-s['L']-8*r-(2 if s['step'] and sg>0 else 0) for k in(0,1.2,4,8)],1))
     for m,k in hands(s):
         L=s['L']+(2 if m>ustep(s) else 0); u,y=np.meshgrid(np.arange(-12,12.1,1),np.arange(-14,-.9,1)); v=H(s,m+u,y)-L; print(k,'cone room 24 x 14 m: off level',np.round([v.min(),v.max()],2))
-        c=m+(-.5 if k=='HA' else .8); print('   dip along its middle, y 7..24',np.round(H(s,c,np.arange(7,25,1.))-L-24,2),'across at y 10',np.round(H(s,m+np.arange(-4,4.1,1),10)-L-24,2))
+        c=m+(-.5 if k=='HA' else .8) if not hasattr(T_,'dip') else m-.2; print('   dip along its middle, y 7..24',np.round(H(s,c,np.arange(7,25,1.))-L-24,2),'across at y 10',np.round(H(s,m+np.arange(-4,4.1,1),10)-L-24,2))
 gz,gx=np.gradient(G,CELL); sl=np.degrees(np.arctan(np.hypot(gx,gz)))
 a,b=map(np.array,(GATE['a'],GATE['b'])); e=(b-a)/GATE['L']; print('gate',{k:np.round(v,2) for k,v in GATE.items()},'slope',round(np.degrees(np.arctan((GATE['hb']-GATE['ha'])/GATE['L'])),1))
 wid=[]

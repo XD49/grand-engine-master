@@ -1,0 +1,13 @@
+{
+ "what": "LD-CLIFF-TEST-2 ground, seed 1 of the round 8 km land",
+ "crash_on_map": [
+  2181.373,
+  3710.784
+ ],
+ "x0": -240.0,
+ "z0": 110.0,
+ "cell": 0.5,
+ "nx": 881,
+ "nz": 381,
+ "order": "z rows from south to north, x from west to east; two little-endian float32 for each point: height over the crash ground in m, weight 0..1"
+}

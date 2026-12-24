@@ -1,5 +1,7 @@
 # LD-CLIFF-TEST-1: one test stretch of the cliff, near the crash, seed 1
 
+**Replaced by [LD-CLIFF-TEST-2](../ld-cliff-test-2/README.md). Do not build from this page.** Its ground has a fault: at the step piece, top row, snow pokes out through the rock by up to 0.42 m.
+
 Level Designer, 24 Dec 2026. For the Lead, the Checker, and the coder who builds it. **Planning only. Nothing is built.** Building it waits for the director's yes on the cliff lines card.
 
 **What it is:** two walls, 24 m high, with one gate between them. They stand 285 m from end to end, north of the crash. Hand way A is 182 m from the crash, hand way B 184 m. The step piece is in it too.
@@ -96,7 +98,7 @@ Then only the dips change. Floor 4 m down, 4.5 m wide, 7 m at the top, full heig
 ## What I checked, and what I did not
 
 - **Checked by script:** foot level, cone room, dips, bank cover at all row ends, file names. With the gate and both ends shut, no walk under 42° leads up.
-- **Seen in Blender with Art's real files:** no holes in the eight views above. No fog in them.
+- **Seen in Blender with Art's real files:** I wrote "no holes" here, and that was wrong, see the top of the page. No fog in them.
 - **Not checked in Unity:** nothing at all. Climbing is not tested on this ground.
 - **The gate's 14 m and the foot's 12 m are my guess.** The walking minutes come from a formula, without snow depth, wind or load.
 - **The banks look very even.** They are plain cones of snow. If that shows in the game, they need rocks or drifts from Art.
