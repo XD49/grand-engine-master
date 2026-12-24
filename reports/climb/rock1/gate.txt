@@ -1,0 +1,470 @@
+the crag: 10 solid meshes; reach of his hands 3.2 m; gear off
+put on the find's ledge he stands at 8.8 m (x 1.8, 0.8 in)
+search, the whole crag: 11404 places, 2083 on the rock, the highest at 9.0 m
+   Art's 51 ledges: Art's test reaches 41; the game's finder reaches 29 of those and 0 more
+   not in the game: 1.6 m (x -3.6, 0.6 in, 0.8 m2), 5.4 m (x 11.7, 2.4 in, 1.2 m2), 7.2 m (x 3.7, 7.3 in, 0.3 m2), 8.2 m (x 3.4, 1.8 in, 0.5 m2), 9.0 m (x 3.1, 4.7 in, 5.6 m2), 9.4 m (x 2.1, 8.3 in, 2.4 m2), 9.5 m (x 3.2, 9.3 in, 0.4 m2), 9.6 m (x -9.4, 7.1 in, 24.2 m2), 9.9 m (x 2.1, 1.7 in, 0.3 m2), 11.3 m (x 1.0, 5.4 in, 7.8 m2), 13.0 m (x -5.5, 6.8 in, 18.1 m2), 13.5 m (x -1.8, 5.8 in, 20.6 m2)
+      1.6 m (x -3.6, 0.6 in, 0.8 m2): 7 places near and under, the highest -0.3 m under it; the finder says 'nothing' x24, 'not facing' x4, 'steep slope' x3, 'a hold 1.7 m up, not on it' x2
+      5.4 m (x 11.7, 2.4 in, 1.2 m2): 19 places near and under, the highest 0.2 m under it; the finder says 'nothing' x60, 'a hold 2.0 m up, not on it' x16, 'steep slope' x5, 'a hold 2.1 m up, not on it' x5
+      7.2 m (x 3.7, 7.3 in, 0.3 m2): 33 places near and under, the highest 0.9 m under it; the finder says 'nothing' x114, 'steep slope' x49, 'too high' x2
+      8.2 m (x 3.4, 1.8 in, 0.5 m2): no room to stand at its middle; 181 places near and under, the highest -0.2 m under it; the finder says 'nothing' x330, 'too thin' x155, 'steep slope' x137, 'too high' x100
+      9.0 m (x 3.1, 4.7 in, 5.6 m2): 138 places near and under, the highest 2.5 m under it; the finder says 'nothing' x425, 'too high' x126, 'steep slope' x39, 'not facing' x27
+      9.4 m (x 2.1, 8.3 in, 2.4 m2): its middle leans 70 deg; no place of his within 2 m of its rim; the nearest is 6.1 m (x 5.5, 6.7 in), 3.7 m to the side and 3.3 m under
+      9.5 m (x 3.2, 9.3 in, 0.4 m2): no place of his within 2 m of its rim; the nearest is 6.1 m (x 5.5, 6.7 in), 3.5 m to the side and 3.5 m under
+      9.6 m (x -9.4, 7.1 in, 24.2 m2): 93 places near and under, the highest 3.0 m under it; the finder says 'steep slope' x196, 'nothing' x159, 'not facing' x50, 'too thin' x31
+      9.9 m (x 2.1, 1.7 in, 0.3 m2): no room to stand at its middle; 120 places near and under, the highest 0.9 m under it; the finder says 'too thin' x241, 'steep slope' x149, 'not facing' x81, 'nothing' x58
+      11.3 m (x 1.0, 5.4 in, 7.8 m2): 22 places near and under, the highest 6.8 m under it; the finder says 'too high' x80, 'steep slope' x13, 'nothing' x10, 'not facing' x7
+      13.0 m (x -5.5, 6.8 in, 18.1 m2): 95 places near and under, the highest 6.4 m under it; the finder says 'steep slope' x213, 'not facing' x96, 'nothing' x57, 'too thin' x35
+      13.5 m (x -1.8, 5.8 in, 20.6 m2): 110 places near and under, the highest 8.0 m under it; the finder says 'steep slope' x170, 'too thin' x150, 'not facing' x93, 'too high' x23
+   only in the game: none
+front, try 1: find YES, top NO (no way on from 0.1 m (x 0.9, -2.8 in)); ends at 0.1 m (x 0.9, -2.8 in); 3 climbs, 0 misses, 0 times held by the walk, 1 small steps by Space, 3 new starts, 27 s, stamina never under 100 (at 6.1 m)
+      up 2.5 m, 0.1 m (x 0.8, -2.7 in) to 2.6 m (x 1.1, -2.3 in); stamina 100 to 100
+      W did not do it, W + Space did: 2.6 m (x 1.1, -2.3 in) to 3.0 m (x 1.5, -1.4 in)
+      up 3.1 m, 2.9 m (x 1.3, -1.2 in) to 6.0 m (x 1.1, -0.3 in); stamina 100 to 100
+      up 2.2 m, 6.1 m (x 1.5, -0.2 in) to 8.3 m (x 1.9, 0.6 in); stamina 100 to 100
+      AT THE FIND after 20 s, stamina 100
+      no way on from 8.3 m (x 1.9, 0.6 in)
+      no way on from 0.1 m (x 0.9, -2.8 in)
+      no way on from 0.1 m (x 0.9, -2.8 in)
+front, try 2: find YES, top NO (no way on from 2.6 m (x 1.1, -2.1 in)); ends at 2.6 m (x 1.1, -2.1 in); 5 climbs, 0 misses, 0 times held by the walk, 0 small steps by Space, 3 new starts, 39 s, stamina never under 100 (at 0.0 m)
+      up 2.5 m, 0.1 m (x 0.7, -2.9 in) to 2.6 m (x 1.1, -2.1 in); stamina 100 to 100
+      up 3.1 m, 2.9 m (x 1.3, -0.9 in) to 6.0 m (x 1.2, -0.3 in); stamina 100 to 100
+      up 2.3 m, 6.1 m (x 1.8, 0.0 in) to 8.4 m (x 2.0, 0.5 in); stamina 100 to 100
+      AT THE FIND after 24 s, stamina 100
+      no way on from 8.4 m (x 2.0, 0.5 in)
+      up 2.5 m, 0.1 m (x 0.7, -2.9 in) to 2.6 m (x 1.1, -2.1 in); stamina 100 to 100
+      no way on from 2.6 m (x 1.1, -2.1 in)
+      up 2.5 m, 0.1 m (x 0.7, -2.9 in) to 2.6 m (x 1.1, -2.1 in); stamina 100 to 100
+      no way on from 2.6 m (x 1.1, -2.1 in)
+front, try 3: find YES, top NO (no way on from -0.2 m (x 1.4, -7.0 in)); ends at -0.2 m (x 1.4, -7.0 in); 5 climbs, 1 misses, 0 times held by the walk, 1 small steps by Space, 3 new starts, 62 s, stamina never under 100 (at 2.7 m)
+      up 2.1 m, 0.1 m (x -1.1, -2.0 in) to 2.2 m (x -1.3, -0.8 in); stamina 100 to 100
+      up 1.5 m, 2.7 m (x 0.1, -0.3 in) to 4.2 m (x 0.0, 0.8 in); stamina 100 to 100
+      MISSED a 1.9 m step at 4.1 m (x 0.0, 0.4 in), now at 2.7 m (x 0.0, -0.3 in): no climb: the wall is 110 deg off where he faces; stamina 100 to 100
+      up 1.3 m, 2.5 m (x -0.6, -0.3 in) to 3.7 m (x -0.3, 0.0 in); stamina 100 to 100
+      W did not do it, W + Space did: 3.7 m (x -0.3, 0.0 in) to 4.0 m (x -0.4, 0.2 in)
+      up 2.1 m, 4.0 m (x -0.3, 0.2 in) to 6.1 m (x 0.9, 0.0 in); stamina 100 to 100
+      up 2.3 m, 6.1 m (x 2.0, 0.0 in) to 8.4 m (x 2.2, 0.8 in); stamina 100 to 100
+      AT THE FIND after 60 s, stamina 100
+      no way on from 8.4 m (x 2.2, 0.8 in)
+      no way on from -0.2 m (x 1.4, -7.0 in)
+      no way on from -0.2 m (x 1.4, -7.0 in)
+front, try 4: find NO, top NO (held by the walk at 0.8 m (x 0.7, 0.1 in)); ends at 0.8 m (x 0.7, 0.1 in); 1 climbs, 0 misses, 41 times held by the walk, 2 small steps by Space, 0 new starts, 185 s, stamina never under 100 (at 0.1 m)
+      up 2.3 m, 0.1 m (x 1.2, -3.0 in) to 2.4 m (x 1.5, -2.7 in); stamina 100 to 100
+      W did not do it, W + Space did: 2.4 m (x 1.5, -2.7 in) to 3.2 m (x 2.0, -2.1 in)
+      W did not do it, W + Space did: 2.6 m (x 0.5, -1.1 in) to 2.6 m (x 0.3, -1.1 in)
+      W does not bring him from 0.7 m (x 0.9, 0.0 in) to 0.9 m (x 0.5, 0.5 in): nor does Space: he stood 0.4 m from it, now at 0.9 m (x 0.7, 0.3 in); the walk rules read 20 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.7, 0.3 in) to 1.0 m (x 0.3, 0.7 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 0.9 m (x 0.4, 0.6 in): nor does Space: he stood 0.5 m from it, now at 0.8 m (x 0.7, 0.2 in); the walk rules read 13 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.2 in) to 1.0 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.3 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.3 in) to 1.0 m (x 0.3, 0.7 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.2 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.2 in) to 1.0 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.3 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.8, 0.1 in) to 0.6 m (x 0.4, 0.1 in): nor does Space: he stood 0.4 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read -2 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.5 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 20 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.5 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 20 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.5 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.7, 0.1 in) to 0.9 m (x 0.3, 0.6 in): nor does Space: he stood 0.6 m from it, now at 0.8 m (x 0.7, 0.1 in); the walk rules read 21 degrees, the land under him is 0.1 m down
+front, try 5: find YES, top NO (no way on from -0.1 m (x 3.0, -7.0 in)); ends at -0.1 m (x 3.0, -7.0 in); 5 climbs, 0 misses, 2 times held by the walk, 0 small steps by Space, 3 new starts, 72 s, stamina never under 100 (at 6.1 m)
+      W does not bring him from 0.0 m (x 2.3, -3.9 in) to 0.0 m (x 2.1, -3.5 in): nor does Space: he stood 0.4 m from it, now at 0.1 m (x 1.2, -2.8 in); the walk rules read 3 degrees, the land under him is 0.0 m down
+      up 2.5 m, 0.1 m (x 0.6, -2.4 in) to 2.6 m (x 0.8, -1.8 in); stamina 100 to 100
+      no way on from 0.1 m (x 3.9, -2.0 in)
+      W does not bring him from 0.0 m (x 2.3, -3.9 in) to 0.0 m (x 2.1, -3.5 in): nor does Space: he stood 0.4 m from it, now at 0.1 m (x 1.2, -2.8 in); the walk rules read 3 degrees, the land under him is 0.0 m down
+      up 1.6 m, 0.1 m (x 0.4, -2.4 in) to 1.7 m (x 0.5, -1.9 in); stamina 100 to 100
+      up 1.1 m, 1.7 m (x 0.5, -1.9 in) to 2.8 m (x 1.1, -1.7 in); stamina 100 to 100
+      up 3.2 m, 2.9 m (x 1.3, -1.0 in) to 6.1 m (x 1.1, -0.3 in); stamina 100 to 100
+      up 2.3 m, 6.1 m (x 1.9, -0.2 in) to 8.4 m (x 2.3, 0.8 in); stamina 100 to 100
+      AT THE FIND after 71 s, stamina 100
+      no way on from 8.4 m (x 2.3, 0.8 in)
+      no way on from -0.1 m (x 3.0, -7.0 in)
+front, try 6: find NO, top NO (held by the walk at 0.3 m (x 1.9, -2.3 in)); ends at 0.3 m (x 1.9, -2.3 in); 2 climbs, 1 misses, 41 times held by the walk, 2 small steps by Space, 0 new starts, 208 s, stamina never under 100 (at 3.0 m)
+      W does not bring him from 0.0 m (x 2.3, -3.9 in) to 0.0 m (x 2.1, -3.5 in): nor does Space: he stood 0.4 m from it, now at 0.1 m (x 1.2, -2.8 in); the walk rules read 3 degrees, the land under him is 0.0 m down
+      up 2.5 m, 0.1 m (x 0.6, -2.4 in) to 2.6 m (x 0.8, -1.8 in); stamina 100 to 100
+      W did not do it, W + Space did: 2.6 m (x 0.8, -1.8 in) to 3.0 m (x 1.5, -1.0 in)
+      W did not do it, W + Space did: 2.5 m (x 0.1, -1.1 in) to 3.0 m (x 0.2, -0.7 in)
+      up 1.3 m, 3.0 m (x 0.1, -0.4 in) to 4.2 m (x 0.0, 0.8 in); stamina 100 to 100
+      MISSED a 1.9 m step at 4.1 m (x 0.0, 0.4 in), now at 2.7 m (x 0.0, -0.3 in): no climb: the wall is 110 deg off where he faces; stamina 100 to 100
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+      W does not bring him from 0.3 m (x 1.9, -2.3 in) to 0.1 m (x 1.9, -1.7 in): nor does Space: he stood 0.6 m from it, now at 0.3 m (x 1.9, -2.3 in); the walk rules read 3 degrees, the land under him is 0.2 m down
+FROM THE FRONT: the find's ledge in 4 of 6 tries, the top in 0 of 6
+left, try 1: find YES, top NO (no way on from 0.2 m (x -2.2, -1.9 in)); ends at 0.2 m (x -2.2, -1.9 in); 4 climbs, 0 misses, 0 times held by the walk, 1 small steps by Space, 3 new starts, 70 s, stamina never under 100 (at 2.3 m)
+      up 2.0 m, 0.2 m (x -2.0, -1.9 in) to 2.2 m (x -1.5, -0.9 in); stamina 100 to 100
+      up 1.2 m, 2.3 m (x -1.1, -0.4 in) to 3.5 m (x -0.3, -0.1 in); stamina 100 to 100
+      W did not do it, W + Space did: 3.5 m (x -0.3, -0.1 in) to 4.0 m (x -0.3, 0.3 in)
+      up 2.1 m, 4.0 m (x -0.3, 0.2 in) to 6.1 m (x 0.9, 0.0 in); stamina 100 to 100
+      up 2.3 m, 6.1 m (x 2.1, -0.1 in) to 8.4 m (x 2.2, 0.8 in); stamina 100 to 100
+      AT THE FIND after 35 s, stamina 100
+      no way on from 1.4 m (x 0.8, 1.1 in)
+      no way on from 0.2 m (x -2.2, -1.9 in)
+      no way on from 0.2 m (x -2.2, -1.9 in)
+left, try 2: find YES, top NO (no way on from 0.2 m (x -2.2, -1.9 in)); ends at 0.2 m (x -2.2, -1.9 in); 6 climbs, 1 misses, 1 times held by the walk, 0 small steps by Space, 3 new starts, 118 s, stamina never under 100 (at 2.2 m)
+      up 1.9 m, 0.2 m (x -2.5, -1.5 in) to 2.0 m (x -2.0, -1.4 in); stamina 100 to 100
+      up 1.8 m, 2.2 m (x -1.5, -0.2 in) to 4.0 m (x -0.5, 1.0 in); stamina 100 to 100
+      up 1.7 m, 2.4 m (x -1.1, 0.0 in) to 4.1 m (x 0.1, 0.3 in); stamina 100 to 100
+      up 1.9 m, 4.1 m (x -0.2, 0.4 in) to 6.1 m (x 1.0, -0.3 in); stamina 100 to 100
+      up 2.4 m, 6.1 m (x 2.1, -0.1 in) to 8.4 m (x 2.3, 0.8 in); stamina 100 to 100
+      AT THE FIND after 56 s, stamina 100
+      W does not bring him from 8.3 m (x 1.6, 0.6 in) to 8.3 m (x 1.4, 0.7 in): nor does Space: he stood 0.7 m from it, now at 7.4 m (x 1.4, 0.1 in); the walk rules read 27 degrees, the land under him is 6.7 m down
+      MISSED a 3.0 m step at 6.3 m (x 0.6, 0.1 in), now at 6.2 m (x 0.6, 0.1 in): no climb: no place to stand on the top (nothing 0.3 to 0.5 m in from the edge, limit 30 cm); stamina 100 to 100
+      up 2.3 m, 6.1 m (x 2.1, -0.2 in) to 8.4 m (x 2.2, 0.8 in); stamina 100 to 100
+      no way on from 8.4 m (x 2.2, 0.8 in)
+      no way on from 0.2 m (x -2.5, -2.2 in)
+      no way on from 0.2 m (x -2.2, -1.9 in)
+left, try 3: find YES, top NO (no way on from 0.2 m (x -2.2, -1.9 in)); ends at 0.2 m (x -2.2, -1.9 in); 3 climbs, 0 misses, 0 times held by the walk, 0 small steps by Space, 3 new starts, 54 s, stamina never under 100 (at 6.1 m)
+      up 2.5 m, 0.1 m (x 0.7, -2.4 in) to 2.6 m (x 0.9, -1.9 in); stamina 100 to 100
+      up 3.2 m, 2.9 m (x 1.3, -1.3 in) to 6.1 m (x 1.1, -0.3 in); stamina 100 to 100
+      up 2.3 m, 6.1 m (x 1.9, -0.2 in) to 8.4 m (x 2.3, 0.8 in); stamina 100 to 100
+      AT THE FIND after 25 s, stamina 100
+      no way on from 8.4 m (x 2.3, 0.8 in)
+      no way on from 0.2 m (x -2.2, -1.9 in)
+      no way on from 0.2 m (x -2.2, -1.9 in)
+left, try 4: find NO, top NO (the test's time is up); ends at 1.7 m (x 0.7, 0.1 in); 3 climbs, 0 misses, 30 times held by the walk, 2 small steps by Space, 0 new starts, 273 s, stamina never under 100 (at 2.3 m)
+      up 2.0 m, 0.2 m (x -2.0, -1.9 in) to 2.2 m (x -1.5, -0.9 in); stamina 100 to 100
+      up 1.2 m, 2.3 m (x -1.1, -0.4 in) to 3.5 m (x -0.3, -0.1 in); stamina 100 to 100
+      W did not do it, W + Space did: 3.5 m (x -0.3, -0.1 in) to 4.0 m (x -0.3, 0.3 in)
+      up 2.1 m, 4.0 m (x -0.3, 0.2 in) to 6.1 m (x 0.9, 0.0 in); stamina 100 to 100
+      W did not do it, W + Space did: 2.6 m (x 0.4, -1.1 in) to 2.6 m (x 0.2, -1.0 in)
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 0.9 m (x 0.3, 0.5 in): nor does Space: he stood 0.4 m from it, now at 0.9 m (x 0.7, 0.3 in); the walk rules read 11 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.7, 0.3 in) to 1.0 m (x 0.3, 0.7 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 0.9 m (x 0.3, 0.5 in): nor does Space: he stood 0.5 m from it, now at 0.8 m (x 0.8, 0.3 in); the walk rules read 6 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.8, 0.3 in) to 1.0 m (x 0.3, 0.7 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 20 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.6 m (x 0.3, 0.1 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -2 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 0.7, 0.5 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 29 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 1.0, 0.4 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 22 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.5, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -26 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.7 m (x 1.1, 0.1 in): nor does Space: he stood 0.5 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 2 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.8, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -27 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 0.7, 0.5 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 29 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.6 m (x 0.3, 0.1 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -2 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 1.0, 0.4 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 22 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.5, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -26 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.7 m (x 1.1, 0.1 in): nor does Space: he stood 0.5 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 2 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.8, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -27 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 0.7, 0.5 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 29 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.6 m (x 0.3, 0.1 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -2 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 1.0, 0.4 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 22 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.5, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -26 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.7 m (x 1.1, 0.1 in): nor does Space: he stood 0.5 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 2 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.8, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -27 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 0.7, 0.5 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 29 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.6 m (x 0.3, 0.1 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -2 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 1.0, 0.4 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 22 degrees, the land under him is 1.0 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.5, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -26 degrees, the land under him is 1.0 m down
+left, try 5: find YES, top NO (no way on from 0.2 m (x -2.2, -1.8 in)); ends at 0.2 m (x -2.2, -1.8 in); 3 climbs, 0 misses, 1 times held by the walk, 1 small steps by Space, 3 new starts, 61 s, stamina never under 100 (at 6.1 m)
+      up 2.1 m, 0.1 m (x 0.3, -2.1 in) to 2.3 m (x 0.5, -1.7 in); stamina 100 to 100
+      W did not do it, W + Space did: 2.3 m (x 0.5, -1.7 in) to 2.9 m (x 1.2, -1.0 in)
+      up 3.2 m, 2.9 m (x 1.2, -1.0 in) to 6.1 m (x 1.2, -0.2 in); stamina 100 to 100
+      up 2.2 m, 6.1 m (x 1.7, -0.2 in) to 8.3 m (x 2.2, 0.6 in); stamina 100 to 100
+      AT THE FIND after 30 s, stamina 100
+      W does not bring him from 8.3 m (x 1.7, 0.6 in) to 8.3 m (x 1.5, 0.7 in): nor does Space: he stood 0.7 m from it, now at 7.4 m (x 1.5, 0.1 in); the walk rules read 27 degrees, the land under him is 6.7 m down
+      no way on from 7.4 m (x 1.5, 0.1 in)
+      no way on from 0.2 m (x -2.2, -1.8 in)
+      no way on from 0.2 m (x -2.2, -1.8 in)
+left, try 6: find NO, top NO (the test's time is up); ends at 1.7 m (x 0.7, 0.1 in); 2 climbs, 0 misses, 32 times held by the walk, 1 small steps by Space, 0 new starts, 253 s, stamina never under 100 (at 2.3 m)
+      up 1.9 m, 0.2 m (x -2.1, -2.0 in) to 2.1 m (x -1.8, -1.2 in); stamina 100 to 100
+      up 1.0 m, 2.3 m (x -1.1, -0.4 in) to 3.4 m (x -0.3, -0.1 in); stamina 100 to 100
+      W did not do it, W + Space did: 3.4 m (x -0.3, -0.1 in) to 4.2 m (x 0.0, 1.0 in)
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 0.9 m (x 0.4, 0.5 in): nor does Space: he stood 0.4 m from it, now at 0.8 m (x 0.8, 0.3 in); the walk rules read 8 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.8 m (x 0.8, 0.3 in) to 1.0 m (x 0.3, 0.7 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.3 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.3 in) to 1.0 m (x 0.3, 0.7 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.3 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.3 in) to 1.0 m (x 0.3, 0.7 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.3 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.3 in) to 1.0 m (x 0.3, 0.7 in): nor does Space: he stood 0.6 m from it, now at 0.9 m (x 0.8, 0.4 in); the walk rules read 22 degrees, the land under him is 0.1 m down
+      W does not bring him from 0.9 m (x 0.8, 0.4 in) to 1.1 m (x 0.3, 0.8 in): nor does Space: he stood 0.6 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 20 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.6 m (x 0.3, 0.1 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -2 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 0.7, 0.5 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 29 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 1.0, 0.4 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 22 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.5, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -26 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.7 m (x 1.1, 0.1 in): nor does Space: he stood 0.5 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 2 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.8, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -27 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 0.7, 0.5 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 29 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.6 m (x 0.3, 0.1 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -2 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 1.0, 0.4 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 22 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.5, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -26 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.7 m (x 1.1, 0.1 in): nor does Space: he stood 0.5 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 2 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.8, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -27 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 0.7, 0.5 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 29 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.6 m (x 0.3, 0.1 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -2 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 1.0, 0.4 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 22 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.5, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -26 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.7 m (x 1.1, 0.1 in): nor does Space: he stood 0.5 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 2 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.5 m (x 0.8, -0.2 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -27 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.9 m (x 0.7, 0.5 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read 29 degrees, the land under him is 1.1 m down
+      W does not bring him from 1.7 m (x 0.7, 0.1 in) to 0.6 m (x 0.3, 0.1 in): nor does Space: he stood 0.4 m from it, now at 1.7 m (x 0.7, 0.1 in); the walk rules read -2 degrees, the land under him is 1.1 m down
+FROM THE LEFT: the find's ledge in 4 of 6 tries, the top in 0 of 6
+search, the lumps: 13406 places, 2561 on the rock, the highest at 10.2 m
+lumps, try 1: top NO; ends at 3.3 m (x -1.3, 3.3 in); 12 climbs, 11 misses, 0 times held by the walk, 3 small steps by Space, 2 new starts, 224 s, stamina never under 100 (at 1.1 m)
+      W did not do it, W + Space did: 0.0 m (x -0.9, 0.1 in) to 0.4 m (x -0.8, 0.7 in)
+      up 2.2 m, 1.1 m (x -1.1, 2.1 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.7, 3.1 in); stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.8, 3.1 in); stamina 100 to 100
+      no way on from 1.8 m (x -2.6, 3.7 in)
+      W did not do it, W + Space did: 0.0 m (x -0.9, 0.1 in) to 0.4 m (x -0.8, 0.7 in)
+      up 2.2 m, 1.1 m (x -1.1, 2.1 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.7, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.0, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.24 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.7, 3.1 in); stamina 100 to 100
+      MISSED a 2.2 m step at 3.3 m (x -0.9, 3.3 in), now at 3.3 m (x -1.5, 3.6 in): top 2.24 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.5, 3.4 in), now at 3.3 m (x -1.1, 3.5 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.4 m (x -1.0, 2.5 in) to 3.3 m (x -1.0, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.0, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.24 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.2 m step at 3.3 m (x -1.2, 3.3 in), now at 3.3 m (x -1.4, 3.6 in): top 2.19 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.0, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.26 m: the jump, then the catch; stamina 100 to 100
+      up 2.2 m, 1.1 m (x -1.2, 2.2 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 1.1 m (x -1.1, 2.0 in), now at 1.4 m (x -1.3, 2.5 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.4 m (x -1.1, 2.5 in) to 3.3 m (x -1.0, 3.1 in); stamina 100 to 100
+      MISSED a 2.2 m step at 3.4 m (x -0.7, 3.2 in), now at 3.3 m (x -1.5, 3.6 in): top 2.23 m: the jump, then the catch; stamina 100 to 100
+      no way on from 3.3 m (x -1.2, 3.2 in)
+      W did not do it, W + Space did: 0.0 m (x -0.9, 0.1 in) to 0.4 m (x -0.8, 0.7 in)
+      up 2.2 m, 1.1 m (x -1.1, 2.1 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.7, 3.1 in); stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.8, 3.1 in); stamina 100 to 100
+lumps, try 2: top NO; ends at 7.1 m (x -1.3, 5.8 in); 10 climbs, 8 misses, 15 times held by the walk, 2 small steps by Space, 1 new starts, 237 s, stamina never under 100 (at 1.0 m)
+      W did not do it, W + Space did: -0.1 m (x -1.2, 0.0 in) to 0.3 m (x -0.8, 0.5 in)
+      up 2.3 m, 1.0 m (x -1.1, 1.9 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.0, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.26 m: the jump, then the catch; stamina 100 to 100
+      up 2.2 m, 1.1 m (x -1.1, 2.0 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      up 1.9 m, 1.4 m (x -1.0, 2.5 in) to 3.3 m (x -0.9, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.0, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.24 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.5, 3.3 in), now at 3.3 m (x -1.2, 3.6 in): top 2.22 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.5, 3.4 in), now at 3.3 m (x -1.0, 3.5 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 1.8 m, 1.5 m (x -0.5, 2.3 in) to 3.3 m (x -0.6, 3.1 in); stamina 100 to 100
+      no way on from 1.4 m (x -2.7, 3.1 in)
+      W did not do it, W + Space did: -0.1 m (x -1.2, 0.0 in) to 0.3 m (x -0.8, 0.5 in)
+      up 2.3 m, 1.0 m (x -1.1, 1.9 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.2, 3.3 in), now at 3.3 m (x -1.4, 3.6 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.0, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.26 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.26 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.8, 3.1 in); stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.7, 3.1 in); stamina 100 to 100
+      up 1.9 m, 1.4 m (x -0.9, 2.5 in) to 3.3 m (x -1.0, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.26 m: the jump, then the catch; stamina 100 to 100
+      up 2.2 m, 3.4 m (x -1.1, 3.0 in) to 5.6 m (x -1.3, 4.1 in); stamina 100 to 100
+      up 1.3 m, 5.7 m (x -1.3, 4.3 in) to 7.0 m (x -1.2, 5.7 in); stamina 100 to 100
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+lumps, try 3: top NO (held by the walk at 7.1 m (x -1.2, 5.8 in)); ends at 7.1 m (x -1.2, 5.8 in); 5 climbs, 2 misses, 41 times held by the walk, 1 small steps by Space, 0 new starts, 213 s, stamina never under 100 (at 5.8 m)
+      W did not do it, W + Space did: 0.0 m (x -0.9, 0.1 in) to 0.4 m (x -0.8, 0.7 in)
+      up 2.2 m, 1.1 m (x -1.1, 2.1 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.6, 3.1 in); stamina 100 to 100
+      up 1.9 m, 1.4 m (x -0.9, 2.4 in) to 3.3 m (x -0.8, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 2.2 m, 3.4 m (x -1.1, 3.0 in) to 5.6 m (x -1.3, 4.1 in); stamina 100 to 100
+      up 1.3 m, 5.8 m (x -1.3, 4.3 in) to 7.0 m (x -1.2, 5.7 in); stamina 100 to 100
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+      W does not bring him from 7.1 m (x -1.2, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.2, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+lumps, try 4: top NO; ends at 7.1 m (x -1.3, 5.8 in); 12 climbs, 17 misses, 1 times held by the walk, 0 small steps by Space, 1 new starts, 174 s, stamina never under 100 (at 1.0 m)
+      up 2.3 m, 1.0 m (x -1.0, 1.9 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.8, 3.1 in); stamina 100 to 100
+      MISSED a 2.2 m step at 3.3 m (x -1.3, 3.4 in), now at 3.3 m (x -1.2, 3.5 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.9, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.4 in), now at 3.3 m (x -1.5, 3.6 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.8, 2.4 in) to 3.3 m (x -0.8, 3.1 in); stamina 100 to 100
+      MISSED a 2.4 m step at 3.3 m (x -1.5, 3.5 in), now at 3.3 m (x -1.0, 3.5 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.2, 3.4 in), now at 3.3 m (x -1.3, 3.6 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.26 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.5, 3.3 in), now at 3.3 m (x -1.1, 3.5 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.8, 3.3 in), now at 3.3 m (x -1.5, 3.6 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.5, 3.5 in), now at 3.3 m (x -1.0, 3.5 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.4 m (x -0.9, 2.4 in) to 3.3 m (x -0.9, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.24 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.7, 2.3 in) to 3.3 m (x -0.8, 3.1 in); stamina 100 to 100
+      no way on from 1.4 m (x -2.7, 3.2 in)
+      up 2.3 m, 1.0 m (x -1.0, 1.9 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      up 2.2 m, 1.1 m (x -1.2, 2.2 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.2 m step at 3.3 m (x -1.1, 3.2 in), now at 3.3 m (x -1.3, 3.6 in): top 2.20 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.8, 3.3 in), now at 3.3 m (x -1.5, 3.6 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.2, 3.3 in), now at 3.3 m (x -1.4, 3.6 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.2 m step at 3.3 m (x -1.3, 3.3 in), now at 3.3 m (x -1.2, 3.5 in): top 2.24 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.7, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.0, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.24 m: the jump, then the catch; stamina 100 to 100
+      up 2.1 m, 1.2 m (x -1.1, 2.2 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.2 m step at 3.3 m (x -1.1, 3.2 in), now at 3.3 m (x -1.3, 3.6 in): top 2.19 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.26 m: the jump, then the catch; stamina 100 to 100
+      up 2.2 m, 3.4 m (x -1.1, 3.0 in) to 5.6 m (x -1.3, 4.1 in); stamina 100 to 100
+      up 1.3 m, 5.8 m (x -1.3, 4.3 in) to 7.0 m (x -1.2, 5.7 in); stamina 100 to 100
+      W does not bring him from 7.1 m (x -1.3, 5.8 in) to 7.6 m (x -1.7, 5.4 in): nor does Space: he stood 0.6 m from it, now at 7.1 m (x -1.3, 5.8 in); the walk rules read 0 degrees, the land under him is 3.1 m down
+lumps, try 5: top NO (no way on from 1.4 m (x -2.7, 3.2 in)); ends at 1.4 m (x -2.7, 3.2 in); 11 climbs, 6 misses, 3 times held by the walk, 0 small steps by Space, 3 new starts, 157 s, stamina never under 100 (at 1.3 m)
+      up 2.3 m, 1.0 m (x -1.1, 1.9 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      up 2.3 m, 3.3 m (x -1.1, 3.2 in) to 5.6 m (x -1.2, 4.0 in); stamina 100 to 100
+      W does not bring him from 5.5 m (x -1.4, 4.0 in) to 5.4 m (x -1.5, 4.5 in): nor does Space: he stood 0.8 m from it, now at 3.3 m (x -1.5, 3.6 in); the walk rules read 1 degrees, the land under him is 1.4 m down
+      up 2.0 m, 1.3 m (x -0.8, 2.2 in) to 3.3 m (x -0.9, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.0, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.26 m: the jump, then the catch; stamina 100 to 100
+      no way on from 1.4 m (x -2.7, 3.2 in)
+      up 2.3 m, 1.0 m (x -1.1, 1.9 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      up 2.3 m, 3.3 m (x -1.1, 3.2 in) to 5.6 m (x -1.2, 4.0 in); stamina 100 to 100
+      W does not bring him from 5.5 m (x -1.4, 4.0 in) to 5.4 m (x -1.5, 4.5 in): nor does Space: he stood 0.8 m from it, now at 3.3 m (x -1.5, 3.6 in); the walk rules read 1 degrees, the land under him is 1.4 m down
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.7, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.0, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.4 m (x -0.9, 2.4 in) to 3.3 m (x -0.8, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.8, 3.2 in), now at 3.3 m (x -1.5, 3.6 in): top 2.23 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.5, 3.5 in), now at 3.3 m (x -1.0, 3.5 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.6, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.5, 3.5 in), now at 3.3 m (x -1.0, 3.5 in): top 2.24 m: the jump, then the catch; stamina 100 to 100
+      no way on from 1.4 m (x -2.7, 3.2 in)
+      up 2.3 m, 1.0 m (x -1.1, 1.9 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      up 2.3 m, 3.3 m (x -1.1, 3.2 in) to 5.6 m (x -1.2, 4.0 in); stamina 100 to 100
+      W does not bring him from 5.5 m (x -1.4, 4.0 in) to 5.4 m (x -1.5, 4.5 in): nor does Space: he stood 0.8 m from it, now at 3.3 m (x -1.5, 3.6 in); the walk rules read 1 degrees, the land under him is 1.4 m down
+      up 2.0 m, 1.3 m (x -0.8, 2.2 in) to 3.3 m (x -0.9, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.0, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.26 m: the jump, then the catch; stamina 100 to 100
+      no way on from 1.4 m (x -2.7, 3.2 in)
+lumps, try 6: top YES; ends at 9.7 m (x -0.8, 5.4 in); 11 climbs, 11 misses, 0 times held by the walk, 1 small steps by Space, 1 new starts, 138 s, stamina never under 100 (at 1.0 m)
+      up 2.3 m, 1.0 m (x -1.0, 1.9 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.8, 3.1 in); stamina 100 to 100
+      MISSED a 2.2 m step at 3.3 m (x -1.3, 3.4 in), now at 3.3 m (x -1.2, 3.5 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.6, 2.3 in) to 3.3 m (x -0.9, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.4 in), now at 3.3 m (x -1.5, 3.6 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.8, 2.4 in) to 3.3 m (x -0.8, 3.1 in); stamina 100 to 100
+      MISSED a 2.4 m step at 3.3 m (x -1.5, 3.5 in), now at 3.3 m (x -1.0, 3.5 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.2, 3.4 in), now at 3.3 m (x -1.3, 3.6 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.26 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.5, 3.3 in), now at 3.3 m (x -1.1, 3.5 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.8, 3.3 in), now at 3.3 m (x -1.5, 3.6 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -1.5, 3.5 in), now at 3.3 m (x -1.0, 3.5 in): top 2.25 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.4 m (x -0.9, 2.4 in) to 3.3 m (x -0.9, 3.1 in); stamina 100 to 100
+      MISSED a 2.3 m step at 3.3 m (x -0.9, 3.5 in), now at 3.3 m (x -1.5, 3.6 in): top 2.24 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.5 m (x -0.7, 2.3 in) to 3.3 m (x -0.8, 3.1 in); stamina 100 to 100
+      no way on from 1.4 m (x -2.7, 3.2 in)
+      up 2.3 m, 1.0 m (x -1.0, 1.9 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      MISSED a 2.3 m step at 1.1 m (x -1.1, 2.0 in), now at 1.4 m (x -1.3, 2.5 in): top 2.27 m: the jump, then the catch; stamina 100 to 100
+      up 1.9 m, 1.4 m (x -1.3, 2.5 in) to 3.3 m (x -1.1, 3.2 in); stamina 100 to 100
+      up 2.3 m, 3.3 m (x -1.1, 3.2 in) to 5.6 m (x -1.2, 4.0 in); stamina 100 to 100
+      W did not do it, W + Space did: 5.6 m (x -1.2, 4.0 in) to 5.8 m (x -1.3, 4.3 in)
+      up 1.9 m, 5.7 m (x -1.3, 4.3 in) to 7.6 m (x -1.4, 5.4 in); stamina 100 to 100
+      up 2.0 m, 7.6 m (x -1.4, 5.4 in) to 9.7 m (x -0.8, 5.4 in); stamina 100 to 100
+THE LUMPS: within 1 m of the highest place the finder knows (10.2 m) in 1 of 6 tries
+FAIL crag search, the whole crag: he comes only to 9.0 m
+FAIL crag: the top is not reached from the front
+FAIL crag: the top is not reached from the left

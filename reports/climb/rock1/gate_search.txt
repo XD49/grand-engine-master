@@ -1,0 +1,18 @@
+the crag: 10 solid meshes; reach of his hands 3.2 m; gear off
+search, the whole crag: 11404 places, 2083 on the rock, the highest at 9.0 m
+   Art's 51 ledges: Art's test reaches 41; the game's finder reaches 29 of those and 0 more
+   not in the game: 1.6 m (x -3.6, 0.6 in, 0.8 m2), 5.4 m (x 11.7, 2.4 in, 1.2 m2), 7.2 m (x 3.7, 7.3 in, 0.3 m2), 8.2 m (x 3.4, 1.8 in, 0.5 m2), 9.0 m (x 3.1, 4.7 in, 5.6 m2), 9.4 m (x 2.1, 8.3 in, 2.4 m2), 9.5 m (x 3.2, 9.3 in, 0.4 m2), 9.6 m (x -9.4, 7.1 in, 24.2 m2), 9.9 m (x 2.1, 1.7 in, 0.3 m2), 11.3 m (x 1.0, 5.4 in, 7.8 m2), 13.0 m (x -5.5, 6.8 in, 18.1 m2), 13.5 m (x -1.8, 5.8 in, 20.6 m2)
+      1.6 m (x -3.6, 0.6 in, 0.8 m2): 7 places near and under, the highest -0.3 m under it; the finder says 'nothing' x24, 'not facing' x4, 'steep slope' x3, 'a hold 1.7 m up, not on it' x2
+      5.4 m (x 11.7, 2.4 in, 1.2 m2): 19 places near and under, the highest 0.2 m under it; the finder says 'nothing' x60, 'a hold 2.0 m up, not on it' x16, 'steep slope' x5, 'a hold 2.1 m up, not on it' x5
+      7.2 m (x 3.7, 7.3 in, 0.3 m2): 33 places near and under, the highest 0.9 m under it; the finder says 'nothing' x114, 'steep slope' x49, 'too high' x2
+      8.2 m (x 3.4, 1.8 in, 0.5 m2): no room to stand at its middle; 181 places near and under, the highest -0.2 m under it; the finder says 'nothing' x330, 'too thin' x155, 'steep slope' x137, 'too high' x100
+      9.0 m (x 3.1, 4.7 in, 5.6 m2): 138 places near and under, the highest 2.5 m under it; the finder says 'nothing' x425, 'too high' x126, 'steep slope' x39, 'not facing' x27
+      9.4 m (x 2.1, 8.3 in, 2.4 m2): its middle leans 70 deg; no place of his within 2 m of its rim; the nearest is 6.1 m (x 5.5, 6.7 in), 3.7 m to the side and 3.3 m under
+      9.5 m (x 3.2, 9.3 in, 0.4 m2): no place of his within 2 m of its rim; the nearest is 6.1 m (x 5.5, 6.7 in), 3.5 m to the side and 3.5 m under
+      9.6 m (x -9.4, 7.1 in, 24.2 m2): 93 places near and under, the highest 3.0 m under it; the finder says 'steep slope' x196, 'nothing' x159, 'not facing' x50, 'too thin' x31
+      9.9 m (x 2.1, 1.7 in, 0.3 m2): no room to stand at its middle; 120 places near and under, the highest 0.9 m under it; the finder says 'too thin' x241, 'steep slope' x149, 'not facing' x81, 'nothing' x58
+      11.3 m (x 1.0, 5.4 in, 7.8 m2): 22 places near and under, the highest 6.8 m under it; the finder says 'too high' x80, 'steep slope' x13, 'nothing' x10, 'not facing' x7
+      13.0 m (x -5.5, 6.8 in, 18.1 m2): 95 places near and under, the highest 6.4 m under it; the finder says 'steep slope' x213, 'not facing' x96, 'nothing' x57, 'too thin' x35
+      13.5 m (x -1.8, 5.8 in, 20.6 m2): 110 places near and under, the highest 8.0 m under it; the finder says 'steep slope' x170, 'too thin' x150, 'not facing' x93, 'too high' x23
+   only in the game: none
+FAIL crag search, the whole crag: he comes only to 9.0 m

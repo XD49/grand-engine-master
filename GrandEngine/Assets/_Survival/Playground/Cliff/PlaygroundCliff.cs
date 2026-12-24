@@ -24,7 +24,7 @@ namespace GE.Survival.Playground
                 g = CliffGround.Main.Height(x - X, z - Z);
                 return true;
             }
-            if (!BendLand.Contains(p)) return false;
+            if (!BendLand.Contains(p)) return PlaygroundCrag.GroundAt(x, z, out g);
             var l = Quaternion.Euler(0f, -BendYaw, 0f) * new Vector3(x - BendX, 0f, z - BendZ);
             g = CliffGround.Bend.Height(l.x, l.z);
             return true;
@@ -63,7 +63,14 @@ namespace GE.Survival.Playground
             var kb = Keyboard.current;
             if (kb == null || !Host.Input.enabled || !kb.uKey.wasPressedThisFrame) return;
             if (Host.Mix && Host.Mix.Climbing) return;
-            int to = went++ % 3;
+            int to = went++ % 5;
+            // the crag first: the closed wall behind it was rejected
+            if (to < 2)
+            {
+                Host.GoTo(PlaygroundCrag.World(to == 0 ? PlaygroundCrag.Whole : PlaygroundCrag.Lumps, 1.8f, 0f, -18f));
+                return;
+            }
+            to -= 2;
             Host.GoTo(to < 2 ? Foot(CliffGround.Main.Hands[to], 14f) : new Vector3(BendX - 25f, SnowM, BendZ));
         }
     }

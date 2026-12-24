@@ -285,6 +285,7 @@ namespace GE.Survival.Playground.EditorTools
             top = null;
             void Put1(Node n)
             {
+                if (n.From != null && floodBar != null && floodBar(n.P)) return;
                 if (seen.TryGetValue(KeyOf(n.P, grid), out var had) && had.Cost <= n.Cost) return;
                 seen[KeyOf(n.P, grid)] = n;
                 int k = Mathf.RoundToInt(n.Cost * 20f);
@@ -306,7 +307,7 @@ namespace GE.Survival.Playground.EditorTools
                 if (first.Value.Count == 0) open.Remove(first.Key);
                 left--;
                 if (seen[KeyOf(n.P, grid)] != n) continue;
-                if (n.P.y - o.y >= stopY)
+                if (floodGoal != null ? floodGoal(n.P) : n.P.y - o.y >= stopY)
                 {
                     top ??= n;
                     // the cheapest way up is all the climber asks
@@ -323,6 +324,7 @@ namespace GE.Survival.Playground.EditorTools
                     if (Vector3.Angle(nn, Vector3.up) > WalkDeg || rise > grid * Mathf.Tan(WalkDeg * Mathf.Deg2Rad) + 0.1f || !RoomAt(p)) continue;
                     if (Physics.Raycast(n.P + Vector3.up * 0.9f, d, grid, ~(1 << H.Player.gameObject.layer))) continue;
                     if (careful && Edge(p)) continue;
+                    if (walkBan.Any(b => Flat(b.at - n.P).sqrMagnitude < 0.0625f && Flat(b.to - p).sqrMagnitude < 0.0625f)) continue;
                     Put1(new Node { P = p, From = n, Cost = n.Cost + grid * 0.25f });
                 }
                 // the finder only where rock is near
