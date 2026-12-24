@@ -1,3 +1,27 @@
+# Check: AXE-1, the second step and the full gates
+
+**PASS WITH NOTES.** The code does what the page says, and the axe line passes in all four runs. But the lines of the new full gate run are not in the repo, so I could not check "nothing new is red".
+
+Checked at `f76d6dfe0` (page) and `6adb2b769` (code) on `survival/watch-beam-1`. I read the code change and every line in `axe_lines.txt`, and calculated the swing outside the game. I ran no Unity. Newest park note: add 213.
+
+1. **The new full gate run has no lines in the repo.** `gates.txt` was last changed on 24 December and ends with the run before the axe work. The page's table is the only proof of "the same 8", "the same 11" and "the same lines". Please add the red lines of this run, as for the runs before.
+2. **The arm steps after the hit have no lines either.** `axe_lines.txt` gives the frames before each hit, not after. So the row 15 / 12 / 15 / 15 and "16 against 11 on the way back" rest on the page's word.
+3. **"15 degrees at most" is true for the first two steps after the hit, not for the way back.** The page's 16 there holds for the frames it ran. By my calculation, with a hit 84 ms late, the way back steps up to 21 degrees if the frames after it take 50 ms, and about 30 if they take 80 ms. With 17 to 30 ms frames it stays at 12 or less.
+4. **The overhead cut uses the new code too, and was never run with it.** The page says it was not tested. Its "through the wood" share is the one set for the sideways cut (`After` uses `sideFollowShare`).
+5. **It is not in the play branch.** `survival/sleeper-1` still has the old swing. This branch merges there without a clash today.
+
+**Holds up:**
+- One file changed. The hit frame and the count of hits use the real clock, as before.
+- The lost time is made up exactly by the end of the swing, so the swing does not get longer.
+- The two frames through the wood cannot pass 15 degrees each: half of that part is half of 30 degrees.
+- Plain 1 of 1 and forced late 3 of 3, all at -25.0 degrees; the hit frames were 0 to 84 ms late.
+- The older red lines on the page match `gates.txt`. The axe line was red there, 2 of 3.
+- The weak points come first, and they name the lost focus, the two runs not made and the time limit.
+
+**Not proved:** how it looks in motion (only Coder 2 has seen the clips), holding the mouse to chop, the overhead cut, and everything in the Loop gate after its time limit.
+
+## Older check
+
 # Check: AXE-1, the arm pictures
 
 **PASS WITH NOTES.** The pictures show what the page says, and the page does not hide that the skip has moved to the next frame. The full gates are still owed.
