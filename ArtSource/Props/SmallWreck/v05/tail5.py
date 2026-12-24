@@ -46,7 +46,7 @@ def seat(ground, slope):
 FILE = lambda sl: min(tail3.SLOPES, key=lambda q: abs(q-sl))
 def skyward(o):
     """all snow faces look up: the game draws and stands on one side only"""
-    import bmesh; o = tail3.smooth(o); b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.reverse_faces(b, faces=[f for f in b.faces if f.normal.z < 0]); b.to_mesh(o.data); b.free(); return o
+    import bmesh; o = tail3.smooth(o); b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.triangulate(b, faces=b.faces); b.normal_update(); bmesh.ops.reverse_faces(b, faces=[f for f in b.faces if f.normal.z < 0]); b.to_mesh(o.data); b.free(); return o
 def make5(mats, link, slope=0., door=DOOR_W, far=False, name="Small_Wreck_T5"):
     s, w, pl, li, f = tail5(slope, door, far); o, m = tail3.obj, tail3.smooth
     return [o(s, name+("_Far" if far else ""), mats, link), skyward(o(w, f"{name}_Snow{slope:g}{'_Far' if far else ''}", mats, link)), m(o(pl, f"{name}_DoorSnow{slope:g}", mats, link))], li, f

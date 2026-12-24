@@ -17,7 +17,7 @@
 1. **The real ground is rougher than 0.6 m.** The Level Designer's 0.6 m was counted on squares of 2 m. On the full 1 m ground, the same 40 places have 0.71 to 0.96 m. I sized the foot for that.
 2. **It needs a rule for the height.** The wreck cannot just be put on the middle of the slope. The rule is below.
 3. **The snow costs twice as much:** 856 triangles, up from 412. Most of the new part is under the ground and never seen.
-4. **The solid snow is not proved in Unity.** I checked in the files that every face looks up. Nobody has walked on it.
+4. **The solid snow is not proved in Unity.** I checked the four files triangle by triangle (`chk_up.py`): in the solid snow, and in the same snow he sees, none looks down. Nobody has walked on it.
 5. **A few folds show in the snow** on the door's side, left of the ramp, where the ground falls away.
 6. **The marks for the four outside pieces of wood are wrong on rough ground,** by up to 0.61 m too high or 0.42 m too low. The game must drop the wood and the door leaf onto the snow.
 7. **The ramp can be steeper than before:** 40 degrees at the worst of the 40 places. He walks up to 42.
