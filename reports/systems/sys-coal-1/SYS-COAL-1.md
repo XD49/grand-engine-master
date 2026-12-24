@@ -1,5 +1,7 @@
 # SYS-COAL-1: coal at home, as a comfort only
 
+**OLD. Answered by the director on 24 Dec and replaced by SYS-COAL-2.** Yes to the 7-minute log. No to coal that only holds the fire.
+
 Systems, 24 Dec 2026, version 5 (the cold and the clock corrected after the Checker's notes: the game's night is 6.5 degrees colder than I first used, and 10 minutes long). A proposal, for the director through the Lead. Picture: `SYS-COAL-1_sheet.png`. Sums: `sums.py`. Nothing here was run in Unity.
 
 **The rule in one sentence:** coal keeps the fire alive, wood keeps him warm.

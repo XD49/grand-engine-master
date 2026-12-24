@@ -1,0 +1,42 @@
+fire heat, closed hut: wood +29, coal +35
+felt at the coldest, +6 clothes, closed hut: wood +14.5 coal +20.3 none -14.5
+closed hut, clothes +6, fire burns all night: wood warmth 100, health 100 | coal warmth 100, health 100
+closed hut, clothes +9, fire burns all night: wood warmth 100, health 100 | coal warmth 100, health 100
+walls keep out 0% of the wind, +6: wood dead 7.6 min | coal warmth 0, health 72 | felt at the coldest -8.5 / -5.1
+walls keep out 25% of the wind, +6: wood warmth 24, health 100 | coal warmth 100, health 100 | felt at the coldest -3.4 / 0.7
+walls keep out 42% of the wind, +6: wood warmth 100, health 100 | coal warmth 100, health 100 | felt at the coldest 0.2 / 4.8
+walls keep out 59% of the wind, +6: wood warmth 100, health 100 | coal warmth 100, health 100 | felt at the coldest 4.2 / 9.3
+walls keep out 75% of the wind, +6: wood warmth 100, health 100 | coal warmth 100, health 100 | felt at the coldest 8.6 / 14.2
+few lumps, heat = share of a crate (linear, a guess), closed hut, no wood:
+   3 lumps +5: dead 5.2 min | suit +9 dead 7.1 min
+   5 lumps +9: dead 7.6 min | suit +9 warmth 26, health 100
+   8 lumps +14: warmth 91, health 100 | suit +9 warmth 100, health 100
+  10 lumps +17: warmth 100, health 100 | suit +9 warmth 100, health 100
+  12 lumps +21: warmth 100, health 100 | suit +9 warmth 100, health 100
+  15 lumps +26: warmth 100, health 100 | suit +9 warmth 100, health 100
+  20 lumps +35: warmth 100, health 100 | suit +9 warmth 100, health 100
+  5 lumps that burn at full heat, one after the other: 22.5 min
+warmth 0 to 100 at the fire, evening air -9.4, closed hut: wood 38 s, coal 31 s
+nights: goes out, laid at dusk, after minutes [(7, 0.23), (14, 0.47), (30, 1.0), (45, 1.5), (60, 2.0), (90, 3.0), (120, 4.0)]
+  45 min: goes out 15 min after dusk of night 2 -> warmth 100, health 100
+  60 min: goes out 0 min after dusk of night 3 -> dead 3.4 min
+  75 min: goes out 15 min after dusk of night 3 -> warmth 100, health 100
+  90 min: goes out 0 min after dusk of night 4 -> dead 3.4 min
+highest closed camp that lives, wood, +6: 150 m, no health lost
+highest closed camp that lives, wood, +9: 200 m, no health lost
+highest closed camp that lives, coal, +6: 225 m, no health lost
+highest closed camp that lives, coal, +9: 275 m, no health lost
+3 nights: wood 12 logs = 2.0 big trees = 8 min chopping; coal 1 crate
+fire kept burning day and night for 90 min on wood: 26 logs
+a sledge (4 crates), turret off: 12 nights
+a sledge (4 crates), turret runs every night: 3 nights
+walk there and back to the first coal, minutes, seeds 1 to 3: [10, 16, 12]
+open wind 6 m/s, burn time / 2.5: log 2.8, coal crate 36
+how much hotter should it be? open field in the night wind, no walls, fire burns all night; and the highest closed camp in +6
+  x1.00 (+29 closed): +6 dead 7.6 min | +9 warmth 0, health 55 | camp to 150 m | 5 lumps closed hut dead 6.3 min | wall 25%: warmth 24, health 100
+  x1.10 (+32 closed): +6 warmth 0, health 2 | +9 warmth 15, health 100 | camp to 200 m | 5 lumps closed hut dead 6.9 min | wall 25%: warmth 74, health 100
+  x1.20 (+35 closed): +6 warmth 0, health 72 | +9 warmth 57, health 100 | camp to 225 m | 5 lumps closed hut dead 7.6 min | wall 25%: warmth 100, health 100
+  x1.25 (+36 closed): +6 warmth 3, health 100 | +9 warmth 77, health 100 | camp to 250 m | 5 lumps closed hut dead 8.0 min | wall 25%: warmth 100, health 100
+  x1.30 (+38 closed): +6 warmth 25, health 100 | +9 warmth 95, health 100 | camp to 275 m | 5 lumps closed hut warmth 0, health 0 | wall 25%: warmth 100, health 100
+  x1.40 (+41 closed): +6 warmth 67, health 100 | +9 warmth 100, health 100 | camp to 300 m | 5 lumps closed hut warmth 0, health 48 | wall 25%: warmth 100, health 100
+  x1.50 (+44 closed): +6 warmth 100, health 100 | +9 warmth 100, health 100 | camp to 350 m | 5 lumps closed hut warmth 0, health 92 | wall 25%: warmth 100, health 100
