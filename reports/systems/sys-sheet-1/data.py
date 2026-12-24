@@ -1,5 +1,5 @@
 # SYS-SHEET-1: every number of the sheet, where it lives in the game, and how to find it there again. Used by build.py and check_drift.py.
-COMMIT="70c76666c"; ROOT="GrandEngine/Assets/_Survival/"
+COMMIT="1f88dd04e"; ROOT="GrandEngine/Assets/_Survival/"
 LN="Loop/Settings/LoopNight.asset"; ND="FireScene/Settings/NightDaySettings.asset"; NS="FireScene/Night/NightSettings.cs"; CW="CrashWatch/CrashWatchSettings.cs"; SC="LoopScene/Scenes/Survival_Loop.unity"
 WF="Fire/WoodFire.cs"; GUN="Loop/GunPlay/LoopGun.cs"; ICE="Loop/IcePlay/Scenes/Survival_IcePlay.unity"; FR="Swarm/FirstRaid.cs"; RIG="Swarm/SwarmRig.cs"; LIFE="Swarm/SwarmLife.cs"; BR="Swarm/SwarmBreaker.cs"; SL="Swarm/SwarmSleeper.cs"; RC="Swarm/RaidClock.cs"; PAT="CrashWatch/CrashWatchPatrol.cs"; FD="Camp/FrozenDead.cs"; WS="Camp/WindShelter.cs"; MV="Move/Settings/MoveSettings.asset"; OSN="One/Settings/OneSnowSettings.asset"; SIE="Loop/Siege/Scenes/Survival_SiegePlay.unity"; TIER="/tools/balance/tiersim/tiers_draft1.json"; COLD="Fire/Cold.cs"
 N=r"(-?\d*\.?\d+)"
@@ -16,7 +16,7 @@ OD="One/Settings/OneDaySettings.asset"
 r("World","world.day_min","Length of the day","minutes",20,1,120,(ND,ya("dayMin")),more=[(OD,ya("dayMin"),False,"An unused copy"),("One/DayClock.cs",cs("dayMin"),False,"Start value, overwritten")])
 r("World","world.night_min","Length of the night","minutes",10,1,60,(ND,ya("nightMin")),more=[(OD,ya("nightMin"),False,"An unused copy"),("One/DayClock.cs",cs("nightMin"),False,"Start value, overwritten")])
 r("World","world.turn_min","Light turns at dusk and dawn over","minutes",2,0.1,10,(ND,ya("turnMin")),more=[(OD,ya("turnMin"),False,"An unused copy")])
-r("World","world.start_hour","The sleeper play starts at","clock hour",12,0,24,("CrashWatch/CrashWatchRig.cs",cs("DayStartHour")),"The crash story starts at 20. The start line for the sleeper play sets noon.",more=[(CW,cs("startHour"),False,"The crash story's hour, set aside by the start line")])
+r("World","world.start_hour","The sleeper play starts at","clock hour",20,0,24,("CrashWatch/Resources/CrashWatch/CrashWatchSettings.asset",ya("startHour")),"The crash story's own hour, the first night. The crash fires are laid for a start between 19 and 21.",more=[(CW,cs("startHour"),False,"Start value, same")])
 r("World","world.day_air_c","Air by day, before the cold shift","°C",0.5,-40,20,(LN,ya("dayAirC")),more=[(NS,cs("dayAirC"),False,"Start value, overwritten"),(ND,ya("dayC"),False,"The day clock's own air, moved away by the line above"),(OD,ya("dayC"),False,"An unused copy")])
 r("World","world.dusk_air_c","Air at dusk, before the cold shift","°C",-4,-60,20,(LN,ya("nightDuskC")),more=[(NS,cs("nightDuskC"),False,"Start value, same")])
 r("World","world.dawn_air_c","Air at the coldest hour, before the cold shift","°C",-14,-60,20,(LN,ya("nightDawnC")),more=[(NS,cs("nightDawnC"),False,"Start value, same"),(LN,ya("nightAirC"),False,"Off while the night gets colder hour by hour"),(ND,ya("nightC"),False,"The day clock's own air, moved away"),(OD,ya("nightC"),False,"An unused copy")])

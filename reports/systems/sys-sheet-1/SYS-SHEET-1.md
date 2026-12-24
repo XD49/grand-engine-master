@@ -11,6 +11,8 @@
 
 **Version 4, 25 December.** The director decided: **one number.** A machine on patrol has the same health and the same time between bites as in the raid. See [below](#one-machine-one-health).
 
+**The start hour, 25 December.** The play now starts at 20:00, by the director's ruling. `world.start_hour` is 20, it was 12. [START-HOUR.md](START-HOUR.md) says where it lives and which hours are safe.
+
 ## One machine, one health
 
 - **The game does not do it yet.** It still holds two numbers each, today equal. The loader must write the one number to both places. Its coder was told before the file changed.
@@ -67,7 +69,7 @@ The loader's coder doubted `check.log_flame_hull_min`. The doubt was right: the 
 ## Weak points first
 
 - **It does not change the game yet.** The loader is a coder's job.
-- **I did not run the game.** All numbers and rules are read from the code and the scene files of the play build, `survival/sleeper-1` at 70c76666c.
+- **I did not run the game.** All numbers and rules are read from the code and the scene files of the play build, `survival/sleeper-1` at 1f88dd04e.
 - **The sheet holds its own copy of each rule.** So it can be wrong while it looks right. Two checks catch that, see below. The better one needs the game to print 21 results, and nothing prints them yet.
 - **Which copy of a number counts is my reading of the code.** The loader must read each number back in Play to prove it.
 - **The hits count body hits that land.** How often he misses is not known.

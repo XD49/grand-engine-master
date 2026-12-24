@@ -33,6 +33,8 @@ Two names have two rows with yes, one for the raid and one for the patrol:
 | `swarm.health` | `raidHp` and `patrolHp` in `CrashWatchSettings.cs` |
 | `swarm.bite_every_s` | `biteEveryS` in `SwarmLife.cs` and `patrolBiteEveryS` in `CrashWatchSettings.cs` |
 
+`world.start_hour` goes to `startHour` in `CrashWatchSettings`, no longer to `DayStartHour`. [START-HOUR.md](START-HOUR.md) says why, and which hours are safe.
+
 Four are not plain settings:
 
 | Name | Why |

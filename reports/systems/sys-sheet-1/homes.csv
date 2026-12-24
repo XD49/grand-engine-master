@@ -7,8 +7,8 @@ world.night_min,10,10.0,no,An unused copy,One/Settings/OneDaySettings.asset:17
 world.night_min,10,10.0,no,"Start value, overwritten",One/DayClock.cs:15
 world.turn_min,2,2.0,yes,This one counts,FireScene/Settings/NightDaySettings.asset:18
 world.turn_min,2,2.0,no,An unused copy,One/Settings/OneDaySettings.asset:18
-world.start_hour,12,12.0,yes,This one counts,CrashWatch/CrashWatchRig.cs:32
-world.start_hour,12,20.0,no,"The crash story's hour, set aside by the start line",CrashWatch/CrashWatchSettings.cs:13
+world.start_hour,20,20.0,yes,This one counts,CrashWatch/Resources/CrashWatch/CrashWatchSettings.asset:16
+world.start_hour,20,20.0,no,"Start value, same",CrashWatch/CrashWatchSettings.cs:13
 world.day_air_c,0.5,0.5,yes,This one counts,Loop/Settings/LoopNight.asset:26
 world.day_air_c,0.5,-4.7,no,"Start value, overwritten",FireScene/Night/NightSettings.cs:97
 world.day_air_c,0.5,-10.0,no,"The day clock's own air, moved away by the line above",FireScene/Settings/NightDaySettings.asset:20
@@ -88,8 +88,8 @@ crash.injectors,1,1.0,yes,This one counts,CrashWatch/CrashWatchSettings.cs:109
 pack.most_injectors,2,2.0,yes,This one counts,CrashWatch/CrashWatchSettings.cs:111
 soldier.injector_share,0.125,0.125,yes,This one counts,CrashWatch/CrashWatchSettings.cs:110
 soldier.food_share,0.25,0.25,yes,This one counts,CrashWatch/CrashWatchSettings.cs:110
-soldier.cloth_least,1,1.0,yes,This one counts,Camp/FrozenDead.cs:24
-soldier.cloth_most,2,2.0,yes,This one counts,Camp/FrozenDead.cs:24
+soldier.cloth_least,1,1.0,yes,This one counts,Camp/FrozenDead.cs:25
+soldier.cloth_most,2,2.0,yes,This one counts,Camp/FrozenDead.cs:25
 clothes.cloth,3,3.0,yes,This one counts,Camp/FrozenDead.cs:23
 swarm.health,20,20.0,yes,This one counts,CrashWatch/CrashWatchSettings.cs:174
 swarm.health,20,20.0,yes,"The machine on patrol: the same number, so write it here too",CrashWatch/CrashWatchSettings.cs:136
