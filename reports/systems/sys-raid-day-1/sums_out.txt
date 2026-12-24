@@ -1,0 +1,56 @@
+machines 84 rounds for all 168 carried 585 with the box 1035 hit share that just empties carried 0.29 with box 0.16
+ON THE SNOW, no wall
+ hit 0.10 alive at the thaw   0%, to the end   0%  dies at  101 s  health left   0  rounds  364  kills  18 of  42  most alive  25  alive at the thaw   0  over at 101 s  wood pulled  0.0, first   0 s
+ hit 0.15 alive at the thaw   5%, to the end   0%  dies at  112 s  health left   0  rounds  363  kills  27 of  60  most alive  35  alive at the thaw  39  over at 113 s  wood pulled  0.0, first   0 s
+ hit 0.20 alive at the thaw  56%, to the end   0%  dies at  128 s  health left   0  rounds  374  kills  37 of  73  most alive  40  alive at the thaw  39  over at 124 s  wood pulled  0.0, first   0 s
+ hit 0.25 alive at the thaw  95%, to the end   0%  dies at  131 s  health left   0  rounds  362  kills  45 of  77  most alive  40  alive at the thaw  39  over at 131 s  wood pulled  0.0, first   0 s
+ hit 0.30 alive at the thaw 100%, to the end   0%  dies at  132 s  health left   0  rounds  339  kills  50 of  80  most alive  40  alive at the thaw  38  over at 133 s  wood pulled  0.0, first   0 s
+ hit 0.40 alive at the thaw 100%, to the end   0%  dies at  137 s  health left   0  rounds  307  kills  61 of  84  most alive  39  alive at the thaw  37  over at 137 s  wood pulled  0.0, first   0 s
+ hit 0.50 alive at the thaw 100%, to the end   0%  dies at  139 s  health left   0  rounds  279  kills  69 of  84  most alive  37  alive at the thaw  34  over at 139 s  wood pulled  0.0, first   0 s
+ hit 0.70 alive at the thaw 100%, to the end  46%  dies at  143 s  health left  59  rounds  233  kills  82 of  84  most alive  34  alive at the thaw  31  over at 143 s  wood pulled  0.0, first   0 s
+ON A DECK two pieces high
+ hit 0.10 alive at the thaw   1%, to the end   0%  dies at  111 s  health left   0  rounds  418  kills  20 of  54  most alive  34  alive at the thaw  39  over at 110 s  wood pulled  0.0, first   0 s  deck falls 100% at 108 s
+ hit 0.15 alive at the thaw  51%, to the end   3%  dies at  120 s  health left  68  rounds  440  kills  32 of  67  most alive  40  alive at the thaw  39  over at 126 s  wood pulled  0.0, first   0 s  deck falls 100% at 117 s
+ hit 0.20 alive at the thaw  97%, to the end   0%  dies at  134 s  health left   0  rounds  422  kills  41 of  73  most alive  40  alive at the thaw  39  over at 133 s  wood pulled  0.0, first   0 s  deck falls 100% at 130 s
+ hit 0.25 alive at the thaw 100%, to the end   0%  dies at  135 s  health left   0  rounds  387  kills  48 of  77  most alive  40  alive at the thaw  39  over at 135 s  wood pulled  0.0, first   0 s  deck falls 100% at 132 s
+ hit 0.30 alive at the thaw 100%, to the end   0%  dies at  137 s  health left   0  rounds  361  kills  54 of  80  most alive  40  alive at the thaw  38  over at 137 s  wood pulled  0.0, first   0 s  deck falls 100% at 133 s
+ hit 0.40 alive at the thaw 100%, to the end   0%  dies at  141 s  health left   0  rounds  325  kills  65 of  84  most alive  39  alive at the thaw  37  over at 141 s  wood pulled  0.0, first   0 s  deck falls 100% at 137 s
+ hit 0.50 alive at the thaw 100%, to the end   0%  dies at  143 s  health left   0  rounds  296  kills  73 of  84  most alive  37  alive at the thaw  34  over at 143 s  wood pulled  0.0, first   0 s  deck falls 100% at 140 s
+ hit 0.70 alive at the thaw 100%, to the end  98%  dies at  145 s  health left  94  rounds  239  kills  84 of  84  most alive  34  alive at the thaw  31  over at 145 s  wood pulled  0.0, first   0 s  deck falls  14% at 144 s
+guess check, hit .3 on the snow:
+  swing 0.25 see 35 alive at the thaw 100%, to the end   0%  dies at  134 s  health left   0  rounds  376  kills  56 of  82  most alive  40  alive at the thaw  38  over at 135 s  wood pulled  0.0, first   0 s
+  swing 0.7 see 35 alive at the thaw  91%, to the end   0%  dies at  131 s  health left   0  rounds  288  kills  43 of  76  most alive  40  alive at the thaw  39  over at 130 s  wood pulled  0.0, first   0 s
+  swing 1.0 see 35 alive at the thaw  52%, to the end   0%  dies at  128 s  health left   0  rounds  240  kills  36 of  72  most alive  40  alive at the thaw  39  over at 124 s  wood pulled  0.0, first   0 s
+  swing 0.4 see 25 alive at the thaw  94%, to the end   0%  dies at  131 s  health left   0  rounds  308  kills  46 of  76  most alive  40  alive at the thaw  38  over at 130 s  wood pulled  0.0, first   0 s
+  swing 0.4 see 45 alive at the thaw 100%, to the end   0%  dies at  134 s  health left   0  rounds  362  kills  54 of  82  most alive  40  alive at the thaw  38  over at 134 s  wood pulled  0.0, first   0 s
+  swing 1.0 hit 0.2 alive at the thaw   1%, to the end   0%  dies at  111 s  health left   0  rounds  260  kills  26 of  58  most alive  34  alive at the thaw  39  over at 112 s  wood pulled  0.0, first   0 s
+  swing 1.0 hit 0.3 alive at the thaw  52%, to the end   0%  dies at  128 s  health left   0  rounds  240  kills  36 of  72  most alive  40  alive at the thaw  39  over at 124 s  wood pulled  0.0, first   0 s
+  swing 1.0 hit 0.4 alive at the thaw  90%, to the end   0%  dies at  130 s  health left   0  rounds  213  kills  42 of  75  most alive  40  alive at the thaw  39  over at 129 s  wood pulled  0.0, first   0 s
+three biters kill 100 health in about 3.3 s after the first is in reach; slowest one 0.104
+COLD. day, standing, minutes until warmth is empty: {'coat': 5.3, 'made': 'never', 'suit': 'never', 'none': 2.7}
+firm snow 3.1 min coat last light with warmth left at home: 4.5 min before 19:00 | last light that he lives: 3.5 min before 19:00 | lit at 19:00: warmth 0 health -2
+firm snow 3.1 min made last light with warmth left at home: 3.75 min before 19:00 | last light that he lives: 2.75 min before 19:00 | lit at 19:00: warmth 0 health -2
+firm snow 3.1 min suit last light with warmth left at home: 3.0 min before 19:00 | last light that he lives: 2.0 min before 19:00 | lit at 19:00: warmth 0 health -2
+deep snow 5.6 min coat last light with warmth left at home: never | last light that he lives: 6.75 min before 19:00 | lit at 19:00: warmth 0 health -2
+deep snow 5.6 min made last light with warmth left at home: 6.25 min before 19:00 | last light that he lives: 5.25 min before 19:00 | lit at 19:00: warmth 0 health -2
+deep snow 5.6 min suit last light with warmth left at home: 5.5 min before 19:00 | last light that he lives: 4.5 min before 19:00 | lit at 19:00: warmth 0 health -2
+day, coat: warmth after 400 m at 2.18 43
+day, coat: warmth after 400 m at 1.2 -4
+dies in the open from full warmth, light clothes 6, no fire, from 21:00/24:00: [3.4, 2.7, 2.3, 1.1]
+STAYING at the sleeper's fire all night, fed, (full warmth / half):
+   coat  wind cut  0  |  dead 6.7 min  dead 5.4 min
+   coat  wind cut  0.42  |  warmth 17, health 100  dead 6.0 min
+   coat  wind cut  0.59  |  warmth 100, health 100  dead 6.4 min
+   coat  wind cut  0.75  |  warmth 100, health 100  dead 7.1 min
+   made  wind cut  0  |  dead 7.6 min  dead 5.7 min
+   made  wind cut  0.42  |  warmth 90, health 100  dead 6.5 min
+   made  wind cut  0.59  |  warmth 100, health 100  dead 7.2 min
+   made  wind cut  0.75  |  warmth 100, health 100  dead 8.6 min
+   suit  wind cut  0  |  warmth 0, health 55  dead 6.1 min
+   suit  wind cut  0.42  |  warmth 100, health 100  dead 7.3 min
+   suit  wind cut  0.59  |  warmth 100, health 100  warmth 0, health 9
+   suit  wind cut  0.75  |  warmth 100, health 100  warmth 16, health 100
+bot runs out to 150 m (siege_escape_runs.txt): 18 of 24 lived
+clock of a light m min before 19:00 (20 min of day = 07:00 to 19:00): {6.75: '14:57', 6.25: '15:15', 5.5: '15:42', 5.25: '15:51', 4.5: '16:18', 3.75: '16:45', 3.5: '16:54', 3: '17:12', 2.75: '17:21', 2: '17:48'}
+no walls against walls: one 1 m piece has 60 health; one machine 6 a second = 10 s, four = 2.5 s
+ring: 1 m cells. U of 3 sides 5+5+5 m = 15 pieces, two high = 30 pieces, 90 sticks; six pieces one high = 18
