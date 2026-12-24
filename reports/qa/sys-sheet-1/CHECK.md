@@ -16,7 +16,7 @@ Checked at `255ffe776`: both pages, the picture, the csv files and the scripts. 
 - On RAID-LIGHT-1 (`b913298cf`) the check now names the changed sides. It also names the box's magazines, because that branch is older.
 - The rows for hunters and biters: the raid sets 12 and 3, and the patrol keeps the start values, as the page says.
 
-**One thing for later:** the page says a patrol of 3 never reaches 5 biters. That is true today. More patrols at night are decided, and two patrols of 3 make 6. The sheet has no row for the patrol's own limit.
+**One small thing:** the page says a patrol of 3 never reaches the limit of 5 biters. That is true today. But `patrol.machines` in the same sheet can be set up to 40, and above 5 the patrol's hidden limit counts. More patrols at night are decided too. One line in the note of that row would do.
 
 **For the Lead:** the row "at most 4 sides" needs new words when RAID-LIGHT-1 merges. Someone must tell Systems on that day.
 
