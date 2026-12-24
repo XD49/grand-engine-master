@@ -5,14 +5,14 @@ using UnityEngine;
 namespace GE.Survival.Playground
 {
     /// <summary>
-    /// CLIFF-PG-1: the wall itself, piece by piece from CliffGround.Rows. This object stands at the middle of row 1's front, at the foot's height;
+    /// CLIFF-PG-1: the wall itself, piece by piece from a CliffLine. This object stands at the middle of row 1's front, at the foot's height;
     /// its +Z goes into the hill, its +X to the right as he faces the wall. Nothing is scaled or mirrored.
     /// </summary>
     public sealed class CliffWall : MonoBehaviour
     {
         /// <summary>The pieces' own front looks to +Z at turn 0 (seen in Unity on Cliff_Hand_Cone_A, 12-24), so they stand turned half round here</summary>
         public const float Turn = 180f;
-        [Tooltip("Farther than this from the camera a piece is drawn by its far version, m (0 = never)")] public float swapAt = 120f;
+        [Tooltip("Farther than this from the camera a piece is drawn by its far version, m (0 = never)")] public float swapAt = 210f;
 
         public sealed class Part
         {
@@ -25,39 +25,43 @@ namespace GE.Survival.Playground
         }
         public readonly List<Part> Parts = new List<Part>();
         public readonly List<string> Missing = new List<string>();
+        public CliffLine Line { get; private set; }
         CliffKit kit;
         Material snow;
 
         /// <summary>groundAt: the drawn ground's height in the world, for the end drifts</summary>
-        public static CliffWall Build(Transform parent, Vector3 foot, float yaw, CliffKit kit, Material snow, Func<float, float, float> groundAt)
+        public static CliffWall Build(CliffLine line, Transform parent, Vector3 foot, float yaw, CliffKit kit, Material snow, Func<float, float, float> groundAt)
         {
             var go = new GameObject("Cliff test wall");
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(foot, Quaternion.Euler(0f, yaw, 0f));
             var w = go.AddComponent<CliffWall>();
+            w.Line = line;
             w.kit = kit;
             w.snow = snow;
             for (int r = 0; r < 3; r++)
             {
-                var row = CliffGround.Rows[r].Split(' ');
-                for (int i = 0; i < row.Length; i++) w.Column(row[i], r, CliffGround.Col(i, r), groundAt);
+                var row = line.Rows[r];
+                for (int i = 0; i < row.Length; i++) w.Column(row[i], r, i - r, groundAt);
             }
             if (w.Missing.Count > 0) Debug.LogError("CLIFF-PG-1 missing: " + string.Join(", ", w.Missing));
             return w;
         }
 
-        void Column(string n, int r, float u, Func<float, float, float> groundAt)
+        void Column(string n, int r, int c, Func<float, float, float> groundAt)
         {
-            var at = new Vector3(u, r * CliffGround.RowUp, r * CliffGround.RowBack);
+            var at = Line.Place(c, r);
+            float yaw = Line.Yaw(c);
             bool hand = n == "HA" || n == "HB";
-            string rock = hand ? $"Cliff_Hand_{n[1]}{r + 1}" : "Cliff_Steep_" + (r == 2 ? "Top_" : "") + n;
-            Add(rock, r + 1, at, null);
-            if (r == 0 && hand) Add("Cliff_Hand_Cone_" + n[1], 1, at, null);
-            if (r == 2) Add("Cliff_Snow_Cap_" + (hand ? "Hand_" + n[1] : n), 3, at, null);
-            if (n.StartsWith("End")) Add("Cliff_Snow_Skirt_" + n, r + 1, new Vector3(u, 0f, at.z), groundAt);
+            bool turns = CliffLine.Turn(n) != 0f;
+            string rock = hand ? $"Cliff_Hand_{n[1]}{r + 1}" : turns ? $"Cliff_Steep_Turn15_{n}_Row{r + 1}" : "Cliff_Steep_" + (r == 2 ? "Top_" : "") + n;
+            Add(rock, r + 1, at, yaw, null);
+            if (r == 0 && hand) Add("Cliff_Hand_Cone_" + n[1], 1, at, yaw, null);
+            if (r == 2) Add("Cliff_Snow_Cap_" + (hand ? "Hand_" + n[1] : turns ? "Turn15_" + n : n), 3, at, yaw, null);
+            if (n.StartsWith("End")) Add("Cliff_Snow_Skirt_" + n, r + 1, new Vector3(at.x, 0f, at.z), yaw, groundAt);
         }
 
-        public Part Add(string n, int row, Vector3 at, Func<float, float, float> layOn)
+        public Part Add(string n, int row, Vector3 at, float yaw, Func<float, float, float> layOn)
         {
             var p = kit.Find(n);
             if (p == null || !p.near || !p.solid)
@@ -68,7 +72,7 @@ namespace GE.Survival.Playground
             var go = new GameObject(n);
             go.transform.SetParent(transform, false);
             go.transform.localPosition = at;
-            go.transform.localRotation = Quaternion.Euler(0f, Turn, 0f);
+            go.transform.localRotation = Quaternion.Euler(0f, yaw + Turn, 0f);
             var part = new Part { Name = n, Row = row, At = go.transform };
             var near = layOn != null ? Laid(p.near, go.transform, layOn) : p.near;
             var solid = layOn != null ? Laid(p.solid, go.transform, layOn) : p.solid;

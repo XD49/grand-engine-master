@@ -22,10 +22,21 @@ namespace GE.Survival.Hud.EditorTools
 
         public static void CliffStills()
         {
+            cLine = CliffGround.Main;
             Begin("cliff_stills.txt", RunCliffStills());
         }
 
-        static IEnumerator RunCliffStills()
+        // what CliffWorld leaves for the runs after it
+        static float cNoon, cNight, cYaw;
+        // which of the two test walls stands in the world
+        static CliffLine cLine = CliffGround.Main;
+        static Vector3 cFoot;
+        static Quaternion cInto, cBack;
+        static CliffWall cWall;
+        static MeshRenderer cHill;
+        static Material cSnow;
+
+        static IEnumerator CliffWorld()
         {
             EditorSceneManager.OpenScene(AssetDatabase.FindAssets("t:Scene Survival_Loop").Select(AssetDatabase.GUIDToAssetPath).First(p => p.EndsWith("/Survival_Loop.unity")));
             yield return Play(true);
@@ -89,25 +100,45 @@ namespace GE.Survival.Hud.EditorTools
             var chunk = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Where(r => r.sharedMaterial && r.sharedMaterial.shader.name.Contains("GroundVertexLit")).OrderBy(r => (r.bounds.center - foot).sqrMagnitude).First();
             var snow = chunk.sharedMaterial;
             var kit = Resources.Load<CliffKit>("CliffKit");
-            Vector3 P(float u, float y) => foot + into * new Vector3(u, 0f, y);
             var back = Quaternion.Inverse(into);
             float At(float x, float z)
             {
                 var l = back * (new Vector3(x, foot.y, z) - foot);
-                return Mathf.Max(ground.SurfaceHeight(x, z), foot.y + CliffGround.Height(l.x, l.z));
+                return Mathf.Max(ground.SurfaceHeight(x, z), foot.y + cLine.Height(l.x, l.z));
             }
-            var wall = CliffWall.Build(null, foot, yaw, kit, snow, At);
+            var wall = CliffWall.Build(cLine, null, foot, yaw, kit, snow, At);
             var hill = Hill(foot, into, snow);
             Log($"   the wall: {wall.Parts.Count} pieces, missing {wall.Missing.Count}; ground material {snow.name}, {snow.shader.name}");
             Say(wall.Missing.Count == 0, "no piece missing");
+            cNoon = noon;
+            cNight = night;
+            cYaw = yaw;
+            cFoot = foot;
+            cInto = into;
+            cBack = back;
+            cWall = wall;
+            cHill = hill;
+            cSnow = snow;
+        }
+
+        static IEnumerator RunCliffStills()
+        {
+            yield return CliffWorld();
+            float noon = cNoon, night = cNight, yaw = cYaw;
+            var foot = cFoot;
+            var into = cInto;
+            var back = cBack;
+            var wall = cWall;
+            var hill = cHill;
+            var ground = O.Valley.Ground;
+            Vector3 P(float u, float y) => foot + into * new Vector3(u, 0f, y);
             var fog = Object.FindAnyObjectByType<DayFog>();
-            var a = CliffGround.Hands[0];
+            var a = CliffGround.Main.Hands[0];
             var shots = new (string name, WeatherKind sky, float time, float u, float from, float swap, string note)[]
             {
-                ("1_day_foot", WeatherKind.Snowfall, noon, a.U + 6f, 14f, 120f, ""),
-                ("2_day_120m_near_pieces", WeatherKind.Calm, noon, 0f, 116f, 0f, ""),
-                ("3_day_120m_far_pieces", WeatherKind.Calm, noon, 0f, 116f, 1f, ""),
-                ("4_night_foot", WeatherKind.Snowfall, night, a.U + 6f, 14f, 120f, ""),
+                ("1_day_foot", WeatherKind.Snowfall, noon, a.U + 6f, 14f, 210f, ""),
+                ("2_day_120m", WeatherKind.Calm, noon, 0f, 116f, 210f, ""),
+                ("4_night_foot", WeatherKind.Snowfall, night, a.U + 6f, 14f, 210f, ""),
             };
             foreach (var s in shots)
             {
@@ -124,6 +155,22 @@ namespace GE.Survival.Hud.EditorTools
                 Log($"   {s.name}: the eye {-dist:0.0} m from the wall, {wall.FarNow} pieces far; fog share there {(fog ? fog.ShareAt(-dist) : -1f):0.00}; light {O.Clock.Light:0.00}; rock rule {Shader.GetGlobalVector("_GE_Rock")}");
                 yield return Shot();
                 File.WriteAllBytes($"{CliffOut}{s.name}.png", shot.EncodeToPNG());
+            }
+
+            // Art's own view (ART-CLIFF-1f, foot40_wayA): 25 m out, 40 m along the wall, eye 1.7 m up, 70 degrees wide, aimed at the way's middle
+            O.Clock.Set(noon);
+            O.Snow.SetWeatherNow(WeatherKind.Calm);
+            wall.swapAt = 210f;
+            {
+                var at = P(a.U + 40f, -25f);
+                at.y = ground.SurfaceHeight(at.x, at.z);
+                O.Valley.Player.Place(P(a.U + 60f, -30f), yaw);
+                yield return Wait(8);
+                var eye = new Vector3(at.x, Mathf.Max(at.y, foot.y) + 1.7f, at.z);
+                Log($"   5_day_wayA_40m_along: the eye {eye.y - foot.y:0.0} m over the wall's foot; light {O.Clock.Light:0.00}; fog share at 25 / 47 / 100 m {(fog ? fog.ShareAt(25f) : -1f):0.00} / {(fog ? fog.ShareAt(47f) : -1f):0.00} / {(fog ? fog.ShareAt(100f) : -1f):0.00}");
+                var t = Eye(eye, P(a.U, 3f) + Vector3.up * 12f, false);
+                File.WriteAllBytes($"{CliffOut}5_day_wayA_40m_along.png", t.EncodeToPNG());
+                Object.Destroy(t);
             }
 
             // does steep snow draw as grey rock? the same view of the snow alone, with the game's rock rule and without it
@@ -155,6 +202,45 @@ namespace GE.Survival.Hud.EditorTools
             TerrainOne.DebugHud = true;
             yield return Play(false);
             Say(errors.Count == 0, $"errors logged: {errors.Count}{(errors.Count > 0 ? " (" + errors[0] + ")" : "")}");
+        }
+
+        /// <summary>The game's own camera moved for one picture, 1920 x 1080 and 70 degrees wide; clear = no fog and no veil</summary>
+        static Texture2D Eye(Vector3 at, Vector3 to, bool clear)
+        {
+            var cam = Camera.main;
+            var p = cam.transform.position;
+            var r = cam.transform.rotation;
+            float fov = cam.fieldOfView, far = cam.farClipPlane;
+            bool fog = RenderSettings.fog;
+            var veil = GameObject.Find("day fog veil");
+            var vr = veil ? veil.GetComponent<MeshRenderer>() : null;
+            bool vOn = vr && vr.enabled;
+            cam.transform.position = at;
+            cam.transform.LookAt(to);
+            cam.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(35f * Mathf.Deg2Rad) * 9f / 16f) * Mathf.Rad2Deg;
+            cam.farClipPlane = Mathf.Max(far, 3000f);
+            if (clear)
+            {
+                RenderSettings.fog = false;
+                if (vr) vr.enabled = false;
+            }
+            var rt = RenderTexture.GetTemporary(1920, 1080, 24);
+            var was = cam.targetTexture;
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var t = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            t.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            t.Apply();
+            RenderTexture.active = null;
+            cam.targetTexture = was;
+            RenderTexture.ReleaseTemporary(rt);
+            cam.transform.SetPositionAndRotation(p, r);
+            cam.fieldOfView = fov;
+            cam.farClipPlane = far;
+            RenderSettings.fog = fog;
+            if (vr) vr.enabled = vOn;
+            return t;
         }
 
         static Color[] Alone(Vector3 eye, Vector3 to, Vector4 rule, bool on, out int all)
@@ -200,7 +286,7 @@ namespace GE.Survival.Hud.EditorTools
                 for (int i = 0; i < nu; i++)
                 {
                     float u = -125f + i * g, y = -40f + j * g;
-                    h[j * nu + i] = CliffGround.Height(u, y);
+                    h[j * nu + i] = cLine.Height(u, y);
                     v[j * nu + i] = foot + into * new Vector3(u, h[j * nu + i] > 0.15f ? h[j * nu + i] : -4f, y);
                 }
             var tri = new System.Collections.Generic.List<int>();

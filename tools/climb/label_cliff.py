@@ -6,9 +6,9 @@ DIR = "reports/climb/cliffpg1/"
 SAME = ["- TEST WALL: stands here for the still only, it is not in the world", "- the hill behind and the end banks are stand-ins", "- place, hour and weather"]
 STILLS = {
     "1_day_foot": ["White day, 14 m from the foot. SET BY HAND:"] + SAME,
-    "2_day_120m_near_pieces": ["Calm day, about 120 m off, NEAR pieces. SET BY HAND:"] + SAME + ["- near pieces forced (the swap is at 120 m)"],
-    "3_day_120m_far_pieces": ["Calm day, the same view, FAR pieces. SET BY HAND:"] + SAME + ["- far pieces forced (the swap is at 120 m)"],
+    "2_day_120m": ["Calm day, about 120 m off (near pieces: the swap is at 210 m). SET BY HAND:"] + SAME,
     "4_night_foot": ["Dark night, 14 m from the foot. SET BY HAND:"] + SAME,
+    "5_day_wayA_40m_along": ["Calm day, 25 m out, hand way A 40 m along the wall. SET BY HAND:"] + SAME + ["- the camera: not the player's view, 70 degrees wide as in Art's still"],
 }
 font = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 19)
 bold = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 19)

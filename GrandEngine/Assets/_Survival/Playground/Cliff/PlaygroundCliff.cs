@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace GE.Survival.Playground
 {
-    /// <summary>CLIFF-PG-1: the cliff wall in the climbing playground, on flat ground past the short lanes. U goes to the foot of way A, U again to way B.</summary>
+    /// <summary>CLIFF-PG-1: the cliff wall in the climbing playground, on flat ground past the short lanes. U goes to the foot of way A, then of way B, then to the wall that bends.</summary>
     public sealed class PlaygroundCliff : MonoBehaviour
     {
         // the middle of row 1's front; he comes from the south and faces +Z
@@ -11,16 +11,28 @@ namespace GE.Survival.Playground
         /// <summary>The part of the bench's ground that is the wall's: flat snow in front, the hill behind</summary>
         public static readonly Rect Land = Rect.MinMaxRect(X - 125f, Z - 125f, X + 125f, Z + 115f);
 
+        /// <summary>The wall of 15 degree turns: he comes from the west and faces +X</summary>
+        public const float BendX = 372f, BendZ = 175f, BendYaw = 90f;
+        public static readonly Rect BendLand = Rect.MinMaxRect(328f, 50f, 436f, 300f);
+
         public static bool GroundAt(float x, float z, out float g)
         {
             g = 0f;
-            if (!Land.Contains(new Vector2(x, z))) return false;
-            g = CliffGround.Height(x - X, z - Z);
+            var p = new Vector2(x, z);
+            if (Land.Contains(p))
+            {
+                g = CliffGround.Main.Height(x - X, z - Z);
+                return true;
+            }
+            if (!BendLand.Contains(p)) return false;
+            var l = Quaternion.Euler(0f, -BendYaw, 0f) * new Vector3(x - BendX, 0f, z - BendZ);
+            g = CliffGround.Bend.Height(l.x, l.z);
             return true;
         }
 
         public PlaygroundHost Host { get; private set; }
         public CliffWall Wall { get; private set; }
+        public CliffWall Bend { get; private set; }
         int went;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -30,7 +42,7 @@ namespace GE.Survival.Playground
             if (h && !h.GetComponent<PlaygroundCliff>()) h.gameObject.AddComponent<PlaygroundCliff>().Host = h;
         }
 
-        public static Vector3 Foot(CliffGround.Hand h, float before) => new Vector3(X + h.U, SnowM, Z - before);
+        public static Vector3 Foot(CliffLine.Hand h, float before) => new Vector3(X + h.U, SnowM, Z - before);
 
         void Update()
         {
@@ -45,13 +57,14 @@ namespace GE.Survival.Playground
                     return;
                 }
                 var data = Host.Course.Data;
-                Wall = CliffWall.Build(transform, new Vector3(X, SnowM, Z), 0f, kit, Host.Settings.groundMaterial, (x, z) => data.SurfaceHeight(x, z));
+                Wall = CliffWall.Build(CliffGround.Main, transform, new Vector3(X, SnowM, Z), 0f, kit, Host.Settings.groundMaterial, (x, z) => data.SurfaceHeight(x, z));
+                Bend = CliffWall.Build(CliffGround.Bend, transform, new Vector3(BendX, SnowM, BendZ), BendYaw, kit, Host.Settings.groundMaterial, (x, z) => data.SurfaceHeight(x, z));
             }
             var kb = Keyboard.current;
             if (kb == null || !Host.Input.enabled || !kb.uKey.wasPressedThisFrame) return;
             if (Host.Mix && Host.Mix.Climbing) return;
-            var hand = CliffGround.Hands[went++ % CliffGround.Hands.Count];
-            Host.GoTo(Foot(hand, 14f));
+            int to = went++ % 3;
+            Host.GoTo(to < 2 ? Foot(CliffGround.Main.Hands[to], 14f) : new Vector3(BendX - 25f, SnowM, BendZ));
         }
     }
 }

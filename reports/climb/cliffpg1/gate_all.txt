@@ -1,0 +1,433 @@
+== facing, holes, search, climb from the foot, push, banks (its fall part was cut, see fall)
+CLIMB1 the wall: 82 pieces, missing 0; the bend: 68, missing 0; reach of his hands 3.2 m; gear off
+CLIMB1 backs, bend wall, near pieces, ground, 4.0 m before the front: 125 looks; a rock back in 0, a snow back in 33 (over 20 of 230400 pixels); mean 0.001 % and 0.007 %, worst look 0.05 %, rock alone 0.01 %
+CLIMB1 backs, bend wall, near pieces, ground, 10.0 m before the front: 125 looks; a rock back in 3, a snow back in 57 (over 20 of 230400 pixels); mean 0.002 % and 0.010 %, worst look 0.07 %, rock alone 0.01 %
+CLIMB1 backs, bend wall, near pieces, ground, 25.0 m before the front: 125 looks; a rock back in 60, a snow back in 48 (over 20 of 230400 pixels); mean 0.009 % and 0.011 %, worst look 0.05 %, rock alone 0.02 %
+CLIMB1 backs, bend wall, near pieces, ground, 40.0 m before the front: 125 looks; a rock back in 60, a snow back in 23 (over 20 of 230400 pixels); mean 0.008 % and 0.006 %, worst look 0.04 %, rock alone 0.02 %
+CLIMB1 backs, bend wall, near pieces, on the wall, half way, 2.5 m before the front: 125 looks; a rock back in 8, a snow back in 45 (over 20 of 230400 pixels); mean 0.002 % and 0.014 %, worst look 0.13 %, rock alone 0.02 %
+CLIMB1 backs, bend wall, near pieces, at the top, before the edge, 1.5 m before the front: 125 looks; a rock back in 99, a snow back in 108 (over 20 of 230400 pixels); mean 0.106 % and 0.080 %, worst look 0.59 %, rock alone 0.50 %
+CLIMB1 backs, bend wall, near pieces, on the top, -9.0 m before the front: 125 looks; a rock back in 5, a snow back in 79 (over 20 of 230400 pixels); mean 0.001 % and 0.048 %, worst look 0.54 %, rock alone 0.02 %
+CLIMB1 backs, bend wall, far pieces, ground, 25.0 m before the front: 125 looks; a rock back in 38, a snow back in 110 (over 20 of 230400 pixels); mean 0.093 % and 0.045 %, worst look 1.27 %, rock alone 1.07 %
+CLIMB1 backs, bend wall, far pieces, ground, 40.0 m before the front: 125 looks; a rock back in 28, a snow back in 58 (over 20 of 230400 pixels); mean 0.032 % and 0.016 %, worst look 0.62 %, rock alone 0.52 %
+CLIMB1 backs, straight wall, near pieces, ground, 4.0 m before the front: 155 looks; a rock back in 5, a snow back in 47 (over 20 of 230400 pixels); mean 0.002 % and 0.008 %, worst look 0.05 %, rock alone 0.05 %
+CLIMB1 backs, straight wall, near pieces, ground, 10.0 m before the front: 155 looks; a rock back in 6, a snow back in 71 (over 20 of 230400 pixels); mean 0.002 % and 0.010 %, worst look 0.06 %, rock alone 0.03 %
+CLIMB1 backs, straight wall, near pieces, ground, 25.0 m before the front: 155 looks; a rock back in 47, a snow back in 80 (over 20 of 230400 pixels); mean 0.007 % and 0.011 %, worst look 0.05 %, rock alone 0.01 %
+CLIMB1 backs, straight wall, near pieces, ground, 40.0 m before the front: 155 looks; a rock back in 40, a snow back in 44 (over 20 of 230400 pixels); mean 0.006 % and 0.007 %, worst look 0.03 %, rock alone 0.02 %
+CLIMB1 backs, straight wall, near pieces, on the wall, half way, 2.5 m before the front: 155 looks; a rock back in 0, a snow back in 59 (over 20 of 230400 pixels); mean 0.001 % and 0.015 %, worst look 0.10 %, rock alone 0.01 %
+CLIMB1 backs, straight wall, near pieces, at the top, before the edge, 1.5 m before the front: 155 looks; a rock back in 103, a snow back in 106 (over 20 of 230400 pixels); mean 0.068 % and 0.051 %, worst look 0.55 %, rock alone 0.47 %
+CLIMB1 backs, straight wall, near pieces, on the top, -9.0 m before the front: 155 looks; a rock back in 0, a snow back in 60 (over 20 of 230400 pixels); mean 0.000 % and 0.026 %, worst look 0.51 %, rock alone 0.00 %
+CLIMB1 backs, straight wall, far pieces, ground, 25.0 m before the front: 155 looks; a rock back in 0, a snow back in 146 (over 20 of 230400 pixels); mean 0.001 % and 0.028 %, worst look 0.06 %, rock alone 0.01 %
+CLIMB1 backs, straight wall, far pieces, ground, 40.0 m before the front: 155 looks; a rock back in 0, a snow back in 127 (over 20 of 230400 pixels); mean 0.000 % and 0.013 %, worst look 0.03 %, rock alone 0.00 %
+CLIMB1 search, every place he can come to from the foot by walking and by the game's ledge finder (7117 places); by column, the highest place, m over the foot:
+CLIMB1    1 End_L 5.6; 2 B 1.1; 3 A 1.0; 4 HA 24.2; 5 C 1.2; 6 A 0.0; 7 Ledge_6 0.0; 8 B 0.0; 9 C 0.1; 10 A 0.0; 11 B 0.6; 12 HB 24.2; 13 C 1.0; 14 A 0.0; 15 B 1.2; 16 End_R 6.0;
+CLIMB1    way A: 6 climbs: 3.1 m to 5.8, 2.7 m to 8.6, 3.1 m to 11.7, 2.5 m to 14.3, 3.0 m to 17.3, 2.8 m to 20.3
+CLIMB1    way A: places beside it, off its own 8 m, 4 to 22 m up: 0
+CLIMB1    way B: 7 climbs: 3.1 m to 5.3, 3.0 m to 8.2, 2.6 m to 10.8, 3.2 m to 14.0, 2.7 m to 16.8, 1.3 m to 18.2, 1.9 m to 20.1
+CLIMB1    way B: places beside it, off its own 8 m, 4 to 22 m up: 0
+CLIMB1       the dip, -0.8 m off its middle, height by m behind the front (slope): 5.0: 17.8 (9)  5.5: 17.8 (11)  6.0: 20.0 (3)  6.5: 20.2 (9)  7.0: 20.2 (3)  7.5: 20.3 (5)  8.0: 20.3 (6)  8.5: 20.2 (5)  9.0: 20.2 (5)  9.5: 20.2 (5)  10.0: 20.2 (24)  10.5: 20.0 (4)  11.0: 20.1 (4)  11.5: 20.1 (9)  12.0: 20.2 (9)  12.5: 20.3 (12)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (21)
+CLIMB1       the dip, 0.0 m off its middle, height by m behind the front (slope): 5.0: 17.7 (7)  5.5: 17.8 (7)  6.0: 17.9 (7)  6.5: 20.1 (54)  7.0: 20.2 (3)  7.5: 20.2 (3)  8.0: 20.2 (10)  8.5: 20.2 (2)  9.0: 20.2 (2)  9.5: 20.2 (2)  10.0: 20.2 (2)  10.5: 20.2 (2)  11.0: 20.1 (4)  11.5: 20.1 (6)  12.0: 20.2 (9)  12.5: 20.3 (14)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (19)
+CLIMB1       the dip, 0.8 m off its middle, height by m behind the front (slope): 5.0: 17.8 (13)  5.5: 17.8 (13)  6.0: 17.9 (23)  6.5: 20.1 (7)  7.0: 20.1 (2)  7.5: 20.1 (2)  8.0: 20.1 (7)  8.5: 20.1 (7)  9.0: 20.2 (3)  9.5: 20.2 (1)  10.0: 20.2 (1)  10.5: 20.2 (25)  11.0: 20.1 (4)  11.5: 20.1 (6)  12.0: 20.2 (9)  12.5: 20.3 (12)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (21)
+CLIMB1 way A, try 1, real keys, bare hands: NOT UP: the test's time is up, ends 0.0 m up, 0.6 m behind the front; 5 climbs, 7 misses, 12 spots left for a better one, 1 new starts, 391 s, stamina never under 100
+CLIMB1       missed at 1.3 m: low top (0.66 m): the jump
+CLIMB1       2.4 to 5.6 m (3.2)
+CLIMB1       5.8 to 8.6 m (2.8)
+CLIMB1       missed at 8.6 m: no climb: no wall under the top (1 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       5.9 to 8.8 m (2.8)
+CLIMB1       8.8 to 12.0 m (3.2)
+CLIMB1       missed at 11.9 m: top 2.30 m: the jump, then the catch; at the top of the jump 0.34 m up, the finder: not facing, 0.00 m over his feet, 0 degrees off his body, 0.48 m from where he stood; game: top 2.30 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.42 m (Cliff_Hand_A2), 0.6 m on: 0.04 m (Cliff_Hand_A2); up/forward each 2nd frame (g = stands, c = waits for the catch): 0.32/0.44c 0.33/0.51c 0.29/0.55 0.23/0.57 0.15/0.59 0.05/0.64 -0.02/0.69g -0.01/0.74g -0.01/0.79g -0.01/0.84g 0.00/0.89g 0.00/0.94g 0.00/0.99g 0.01/1.04g 0.01/1.09g 0.01/1.14g 0.01/1.19g 0.02/1.24g 0.02/1.30g 0.03/1.35g
+CLIMB1       missed at 11.9 m: top 2.45 m: the jump, then the catch; at the top of the jump 0.36 m up, the finder: steep slope, 0.00 m over his feet, 4 degrees off his body, 0.44 m from where he stood; game: top 2.45 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: 0.75 m (Cliff_Hand_A2), 0.4 m on: 0.22 m (Cliff_Hand_A2), 0.6 m on: free; up/forward each 2nd frame (g = stands, c = waits for the catch): 0.34/0.39c 0.36/0.42c 0.31/0.45 0.25/0.48 0.17/0.51 0.06/0.54 -0.07/0.56g -0.07/0.59g -0.07/0.61g -0.07/0.63g -0.08/0.66g -0.08/0.68g -0.08/0.71g -0.08/0.74g -0.08/0.78g -0.08/0.78g -0.08/0.78g -0.08/0.78g -0.08/0.78g -0.08/0.78g
+CLIMB1       10.7 to 11.8 m (1.0)
+CLIMB1       missed at 11.8 m: turns round 66 deg to the wall first (0.15 s)
+CLIMB1       missed at 11.0 m: up 0.86 m by 'climb low b' (clip made for 2.09 m: -1.23 m made up), top 8 deg, depth 1.0 m, face 95 deg
+CLIMB1       missed at 11.8 m: top 2.42 m: the jump, then the catch; at the top of the jump 0.35 m up, the finder: steep slope, 0.00 m over his feet, 23 degrees off his body, 0.49 m from where he stood; game: top 2.42 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: 0.72 m (Cliff_Hand_A2), 0.4 m on: 0.20 m (Cliff_Hand_A2), 0.6 m on: 2.72 m (Cliff_Hand_A3); up/forward each 2nd frame (g = stands, c = waits for the catch): 0.34/0.45c 0.33/0.48c 0.28/0.51 0.20/0.54 0.10/0.57 0.07/0.59g 0.08/0.62g 0.08/0.64g 0.08/0.66g 0.08/0.69g 0.07/0.71g 0.06/0.73g 0.05/0.76g 0.05/0.78g 0.05/0.80g 0.04/0.82g 0.02/0.85g 0.01/0.87g 0.00/0.89g -0.01/0.92g
+CLIMB1       no way on from 11.8 m (u -1.5, 3.4 behind): begins once more at the foot
+CLIMB1 way A, try 2, real keys, bare hands: NOT UP: , ends 11.8 m up, 3.3 m behind the front; 9 climbs, 22 misses, 38 spots left for a better one, 0 new starts, 175 s, stamina never under 100
+CLIMB1       missed at 1.3 m: low top (0.69 m): the jump
+CLIMB1       2.5 to 5.6 m (3.2)
+CLIMB1       5.9 to 8.6 m (2.7)
+CLIMB1       missed at 8.6 m: no climb: no wall under the top (1 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       5.9 to 8.6 m (2.7)
+CLIMB1       8.7 to 11.7 m (3.0)
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.40 m up, the finder: not facing, 0.00 m over his feet, 0 degrees off his body, 0.57 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.48 m (Cliff_Hand_A2), 0.6 m on: -0.05 m (Cliff_Hand_A2); up/forward each 2nd frame (g = stands, c = waits for the catch): 0.36/0.47c 0.39/0.51c 0.40/0.54c 0.38/0.57 0.32/0.60 0.25/0.63 0.15/0.66 0.03/0.69 -0.07/0.72g -0.07/0.74g -0.08/0.76g -0.08/0.79g -0.08/0.82g -0.08/0.86g -0.08/0.88g -0.08/0.88g -0.08/0.88g -0.08/0.88g -0.08/0.88g -0.08/0.88g
+CLIMB1       missed at 11.1 m: up 0.77 m by 'climb low b' (clip made for 2.09 m: -1.32 m made up), top 8 deg, depth 1.0 m, face 95 deg
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.39 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.44 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.49 m (Cliff_Hand_A2), 0.6 m on: -0.02 m (Cliff_Hand_A2); up/forward each 2nd frame (g = stands, c = waits for the catch): 0.35/0.37c 0.38/0.40c 0.39/0.43c 0.37/0.47 0.32/0.50 0.24/0.53 0.15/0.56 0.03/0.59 0.00/0.61g 0.00/0.63g 0.00/0.66g -0.01/0.68g -0.01/0.70g -0.01/0.73g -0.01/0.75g -0.02/0.77g -0.02/0.80g -0.02/0.82g -0.03/0.84g -0.03/0.87g
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.39 m up, the finder: steep slope, 0.00 m over his feet, 23 degrees off his body, 0.53 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.49 m (Cliff_Hand_A2), 0.6 m on: 0.00 m (Cliff_Hand_A2); up/forward each 2nd frame (g = stands, c = waits for the catch): 0.35/0.44c 0.38/0.49c 0.39/0.52c 0.35/0.55 0.28/0.58 0.20/0.61 0.09/0.64 0.08/0.66g 0.09/0.68g 0.09/0.71g 0.10/0.73g 0.10/0.75g 0.10/0.78g 0.09/0.80g 0.08/0.82g 0.07/0.84g 0.07/0.87g 0.07/0.89g 0.05/0.91g 0.03/0.94g
+CLIMB1       missed at 11.8 m: top 2.30 m: the jump, then the catch; at the top of the jump 0.29 m up, the finder: steep slope, 0.00 m over his feet, 36 degrees off his body, 0.43 m from where he stood; game: top 2.30 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.46 m up, the finder: steep slope, 0.00 m over his feet, 27 degrees off his body, 0.69 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       10.5 to 11.8 m (1.4)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.39 m up, the finder: steep slope, 0.00 m over his feet, 42 degrees off his body, 0.53 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1       missed at 11.1 m: up 0.79 m by 'climb low b' (clip made for 2.09 m: -1.30 m made up), top 9 deg, depth 1.0 m, face 95 deg
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.48 m up, the finder: steep slope, 0.00 m over his feet, 3 degrees off his body, 0.72 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       missed at 11.7 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.43 m up, the finder: steep slope, 0.00 m over his feet, 28 degrees off his body, 0.62 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1       missed at 12.0 m: top 2.04 m: the jump, then the catch; at the top of the jump 0.30 m up, the finder: too narrow, 1.70 m over his feet, 31 degrees off his body, 0.27 m from where he stood; game: no climb: steep slope
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.43 m up, the finder: steep slope, 0.00 m over his feet, 17 degrees off his body, 0.65 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1       missed at 12.0 m: no climb: steep slope
+CLIMB1       missed at 11.8 m: top 2.45 m: the jump, then the catch; at the top of the jump 0.45 m up, the finder: steep slope, 0.00 m over his feet, 27 degrees off his body, 0.66 m from where he stood; game: top 2.45 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 4 degrees off his body, 0.56 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.48 m: the jump, then the catch; at the top of the jump 0.47 m up, the finder: steep slope, 0.00 m over his feet, 4 degrees off his body, 0.68 m from where he stood; game: top 2.48 m: the jump, then the catch
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.8 m: top 2.47 m: the jump, then the catch; at the top of the jump 0.45 m up, the finder: steep slope, 0.00 m over his feet, 7 degrees off his body, 0.68 m from where he stood; game: top 2.47 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.45 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.69 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.9 m: top 2.37 m: the jump, then the catch; at the top of the jump 0.37 m up, the finder: not facing, 0.00 m over his feet, 0 degrees off his body, 0.68 m from where he stood; game: top 2.37 m: the jump, then the catch
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.8 m: top 2.40 m: the jump, then the catch; at the top of the jump 0.40 m up, the finder: steep slope, 0.00 m over his feet, 44 degrees off his body, 0.48 m from where he stood; game: top 2.40 m: the jump, then the catch
+CLIMB1 way A, try 3, real keys, bare hands: NOT UP: the test's time is up, ends 0.0 m up, 1.3 m behind the front; 10 climbs, 25 misses, 23 spots left for a better one, 1 new starts, 277 s, stamina never under 100
+CLIMB1       missed at 1.3 m: low top (0.64 m): the jump
+CLIMB1       2.5 to 5.7 m (3.2)
+CLIMB1       5.9 to 8.6 m (2.7)
+CLIMB1       8.7 to 11.7 m (3.0)
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.40 m up, the finder: not facing, 0.00 m over his feet, 0 degrees off his body, 0.56 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.47 m (Cliff_Hand_A2), 0.6 m on: -0.06 m (Cliff_Hand_A2); up/forward each 2nd frame (g = stands, c = waits for the catch): 0.36/0.47c 0.39/0.51c 0.40/0.54c 0.37/0.57 0.32/0.60 0.25/0.63 0.15/0.66 0.03/0.69 -0.07/0.72g -0.07/0.74g -0.07/0.76g -0.08/0.79g -0.08/0.82g -0.08/0.86g -0.08/0.87g -0.08/0.87g -0.08/0.87g -0.08/0.87g -0.08/0.87g -0.08/0.87g
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.38 m up, the finder: steep slope, 0.00 m over his feet, 4 degrees off his body, 0.50 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.31 m (Cliff_Hand_A2), 0.6 m on: free; up/forward each 2nd frame (g = stands, c = waits for the catch): 0.35/0.39c 0.38/0.43c 0.36/0.46c 0.31/0.49 0.24/0.52 0.14/0.55 0.02/0.58 -0.03/0.60g -0.04/0.62g -0.04/0.65g -0.04/0.67g -0.04/0.69g -0.05/0.72g -0.05/0.74g -0.05/0.76g -0.06/0.79g -0.06/0.82g -0.06/0.86g -0.06/0.87g -0.06/0.87g
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.8 m: top 2.42 m: the jump, then the catch; at the top of the jump 0.36 m up, the finder: steep slope, 0.00 m over his feet, 23 degrees off his body, 0.50 m from where he stood; game: top 2.42 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: 0.74 m (Cliff_Hand_A2), 0.4 m on: 0.23 m (Cliff_Hand_A2), 0.6 m on: 2.78 m (Cliff_Hand_A3); up/forward each 2nd frame (g = stands, c = waits for the catch): 0.34/0.46c 0.34/0.49c 0.28/0.52 0.21/0.55 0.11/0.58 0.08/0.60g 0.08/0.63g 0.08/0.65g 0.09/0.67g 0.09/0.70g 0.10/0.72g 0.10/0.74g 0.09/0.76g 0.08/0.79g 0.06/0.81g 0.05/0.83g 0.04/0.85g 0.04/0.87g 0.03/0.90g 0.02/0.92g
+CLIMB1       missed at 10.9 m: up 0.89 m by 'climb low b' (clip made for 2.09 m: -1.20 m made up), top 8 deg, depth 1.0 m, face 95 deg
+CLIMB1       11.8 to 14.3 m (2.5)
+CLIMB1       missed at 14.4 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       missed at 11.9 m: no climb: steep slope
+CLIMB1       missed at 12.1 m: no climb: steep slope
+CLIMB1       missed at 11.8 m: top 2.40 m: the jump, then the catch; at the top of the jump 0.32 m up, the finder: steep slope, 0.00 m over his feet, 23 degrees off his body, 0.33 m from where he stood; game: top 2.40 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.47 m: the jump, then the catch; at the top of the jump 0.46 m up, the finder: steep slope, 0.00 m over his feet, 27 degrees off his body, 0.68 m from where he stood; game: top 2.47 m: the jump, then the catch
+CLIMB1       9.9 to 11.8 m (1.9)
+CLIMB1       missed at 8.7 m: no climb: no wall under the top (3 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       8.2 to 10.0 m (1.9)
+CLIMB1       missed at 9.9 m: turns round 110 deg to the wall first (0.24 s)
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.7 m: top 2.41 m: the jump, then the catch; at the top of the jump 0.40 m up, the finder: steep slope, 0.00 m over his feet, 28 degrees off his body, 0.54 m from where he stood; game: top 2.41 m: the jump, then the catch
+CLIMB1       missed at 12.0 m: top 2.11 m: the jump, then the catch; at the top of the jump 0.36 m up, the finder: steep slope, 0.00 m over his feet, 20 degrees off his body, 0.19 m from where he stood; game: top 2.11 m: the jump, then the catch
+CLIMB1       missed at 12.0 m: top 2.05 m: the jump, then the catch; at the top of the jump 0.21 m up, the finder: ledge, 1.82 m over his feet, 32 degrees off his body, 0.17 m from where he stood; game: no climb: steep slope
+CLIMB1       missed at 11.9 m: top 2.28 m: the jump, then the catch; at the top of the jump 0.25 m up, the finder: not facing, 0.00 m over his feet, 0 degrees off his body, 0.36 m from where he stood; game: top 2.28 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.45 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 28 degrees off his body, 0.69 m from where he stood; game: top 2.45 m: the jump, then the catch
+CLIMB1       missed at 12.0 m: top 2.05 m: the jump, then the catch; at the top of the jump 0.39 m up, the finder: too narrow, 1.64 m over his feet, 30 degrees off his body, 0.25 m from where he stood; game: no climb: steep slope
+CLIMB1       missed at 12.0 m: top 2.07 m: the jump, then the catch; at the top of the jump 0.42 m up, the finder: steep slope, 0.00 m over his feet, 5 degrees off his body, 0.40 m from where he stood; game: no climb: steep slope
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.44 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.63 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.8 m: top 2.47 m: the jump, then the catch; at the top of the jump 0.44 m up, the finder: steep slope, 0.00 m over his feet, 4 degrees off his body, 0.61 m from where he stood; game: top 2.47 m: the jump, then the catch
+CLIMB1       missed at 11.9 m: top 2.47 m: the jump, then the catch; at the top of the jump 0.36 m up, the finder: steep slope, 0.00 m over his feet, 9 degrees off his body, 0.54 m from where he stood; game: top 2.47 m: the jump, then the catch
+CLIMB1       10.7 to 11.8 m (1.1)
+CLIMB1       missed at 11.8 m: top 2.48 m: the jump, then the catch; at the top of the jump 0.48 m up, the finder: steep slope, 0.00 m over his feet, 9 degrees off his body, 0.71 m from where he stood; game: top 2.48 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.43 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 28 degrees off his body, 0.47 m from where he stood; game: top 2.43 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.44 m up, the finder: steep slope, 0.00 m over his feet, 27 degrees off his body, 0.59 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       no way on from 11.8 m (u -1.5, 3.3 behind): begins once more at the foot
+CLIMB1 way A: up in the notch in 0 of 3 tries
+CLIMB1       the dip, -0.8 m off its middle, height by m behind the front (slope): 5.0: 16.9 (6)  5.5: 18.1 (12)  6.0: 18.2 (17)  6.5: 18.3 (19)  7.0: 20.2 (66)  7.5: 20.4 (11)  8.0: 20.4 (11)  8.5: 20.4 (13)  9.0: 20.3 (4)  9.5: 20.3 (2)  10.0: 20.3 (5)  10.5: 20.4 (5)  11.0: 20.2 (27)  11.5: 20.1 (9)  12.0: 20.2 (9)  12.5: 20.3 (12)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (21)
+CLIMB1       the dip, 0.0 m off its middle, height by m behind the front (slope): 5.0: 16.9 (7)  5.5: 18.3 (11)  6.0: 18.3 (17)  6.5: 18.4 (23)  7.0: 20.1 (2)  7.5: 20.2 (8)  8.0: 20.3 (7)  8.5: 20.3 (17)  9.0: 20.3 (1)  9.5: 20.3 (4)  10.0: 20.3 (5)  10.5: 20.3 (7)  11.0: 20.3 (25)  11.5: 20.1 (6)  12.0: 20.2 (9)  12.5: 20.3 (14)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (19)
+CLIMB1       the dip, 0.8 m off its middle, height by m behind the front (slope): 5.0: 16.9 (6)  5.5: 18.4 (14)  6.0: 18.5 (13)  6.5: 18.6 (16)  7.0: 20.2 (59)  7.5: 20.3 (8)  8.0: 20.3 (8)  8.5: 20.3 (8)  9.0: 20.3 (5)  9.5: 20.3 (5)  10.0: 20.3 (7)  10.5: 20.3 (7)  11.0: 20.2 (7)  11.5: 20.1 (6)  12.0: 20.2 (9)  12.5: 20.3 (12)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (21)
+CLIMB1 way B, try 1, real keys, bare hands: NOT UP: no way on from 4.5 m (u -3.7, 0.7 behind), ends 4.5 m up, 0.7 m behind the front; 5 climbs, 4 misses, 6 spots left for a better one, 3 new starts, 56 s, stamina never under 100
+CLIMB1       2.3 to 5.3 m (3.0)
+CLIMB1       2.0 to 5.2 m (3.2)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       no way on from 4.5 m (u -3.7, 0.7 behind): begins once more at the foot
+CLIMB1       2.6 to 5.3 m (2.8)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       no way on from 4.5 m (u -3.7, 0.7 behind): begins once more at the foot
+CLIMB1       2.4 to 5.3 m (2.9)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       no way on from 3.7 m (u -4.1, 0.6 behind): begins once more at the foot
+CLIMB1       2.6 to 5.3 m (2.8)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1 way B, try 2, real keys, bare hands: NOT UP: no way on from 3.7 m (u -4.1, 0.6 behind), ends 3.7 m up, 0.6 m behind the front; 4 climbs, 5 misses, 3 spots left for a better one, 3 new starts, 51 s, stamina never under 100
+CLIMB1       2.6 to 5.3 m (2.8)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (5 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 12 heights have a face within 0.45 m of the edge)
+CLIMB1       no way on from 4.6 m (u -3.7, 0.7 behind): begins once more at the foot
+CLIMB1       2.4 to 5.3 m (2.9)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       no way on from 3.7 m (u -4.1, 0.6 behind): begins once more at the foot
+CLIMB1       2.6 to 5.3 m (2.8)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       no way on from 4.5 m (u -3.7, 0.7 behind): begins once more at the foot
+CLIMB1       2.4 to 5.3 m (2.9)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1 way B, try 3, real keys, bare hands: NOT UP: no way on from 3.7 m (u -4.1, 0.6 behind), ends 3.7 m up, 0.6 m behind the front; 4 climbs, 4 misses, 3 spots left for a better one, 3 new starts, 84 s, stamina never under 100
+CLIMB1       2.6 to 5.3 m (2.8)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       no way on from 4.6 m (u -3.7, 0.7 behind): begins once more at the foot
+CLIMB1       2.4 to 5.3 m (2.9)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       no way on from 3.7 m (u -4.1, 0.6 behind): begins once more at the foot
+CLIMB1       2.6 to 5.3 m (2.8)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       no way on from 4.5 m (u -3.7, 0.7 behind): begins once more at the foot
+CLIMB1       2.4 to 5.3 m (2.9)
+CLIMB1       missed at 5.3 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1 way B: up in the notch in 0 of 3 tries
+CLIMB1 push: 112 runs at the plain wall, 1 m apart, 6 s each, Space all the time; by column, highest in the air / highest he stood, m:
+CLIMB1    1 End_L 7.6/7.6; 2 B 0.8/0.8; 3 A 2.8/2.3; 5 C 2.6/2.5; 6 A 1.6/1.4; 7 Ledge_6 2.1/2.0; 8 B 1.2/1.2; 9 C 2.3/2.2; 10 A 1.4/1.1; 11 B 3.8/3.5; 13 C 2.3/2.2; 14 A 1.4/1.1; 15 B 3.0/3.0; 16 End_R 7.5/7.5
+CLIMB1 bank left, from u -80, -40 m, going (0.00, 0.00, 1.00): highest 12.1 m in 45 s, ends at (-80.04, 11.87, -17.88), steepest ground under him 48 degrees
+CLIMB1 bank left, from u -86, -40 m, going (0.00, 0.00, 1.00): highest 13.2 m in 45 s, ends at (-90.18, 12.90, -11.14), steepest ground under him 45 degrees
+CLIMB1 bank left, from u -50, -8 m, going (-1.00, 0.00, 0.00): highest 13.9 m in 45 s, ends at (-68.56, 13.60, -9.88), steepest ground under him 47 degrees
+CLIMB1 bank left, from u -115, 5 m, going (1.00, 0.00, 0.00): highest 12.4 m in 45 s, ends at (-92.53, 12.08, 5.05), steepest ground under him 47 degrees
+CLIMB1 bank left, from u -110, 25 m, going (1.00, 0.00, 0.00): highest 14.1 m in 45 s, ends at (-91.76, 13.82, 24.29), steepest ground under him 47 degrees
+CLIMB1 bank left, from u -61, -5 m, going (0.00, 0.00, 1.00): highest 5.0 m in 45 s, ends at (-54.26, 0.13, 0.01), steepest ground under him 1 degrees
+CLIMB1 bank left, from u -63, -5 m, going (-0.50, 0.00, 1.00): highest 7.1 m in 45 s, ends at (-55.22, 1.10, 0.22), steepest ground under him 26 degrees
+CLIMB1 bank left, from u -58, -4 m, going (-1.00, 0.00, 0.40): highest 9.0 m in 45 s, ends at (-56.05, 1.02, 0.22), steepest ground under him 46 degrees
+CLIMB1 bank right, from u 80, -40 m, going (0.00, 0.00, 1.00): highest 12.4 m in 45 s, ends at (79.99, 12.11, -17.52), steepest ground under him 47 degrees
+CLIMB1 bank right, from u 86, -40 m, going (0.00, 0.00, 1.00): highest 12.9 m in 45 s, ends at (90.00, 12.66, -12.36), steepest ground under him 46 degrees
+CLIMB1 bank right, from u 50, -8 m, going (1.00, 0.00, 0.00): highest 13.3 m in 45 s, ends at (67.82, 13.03, -9.77), steepest ground under him 47 degrees
+CLIMB1 bank right, from u 115, 5 m, going (-1.00, 0.00, 0.00): highest 12.6 m in 45 s, ends at (92.28, 12.30, 5.04), steepest ground under him 48 degrees
+CLIMB1 bank right, from u 110, 25 m, going (-1.00, 0.00, 0.00): highest 13.5 m in 45 s, ends at (92.19, 13.24, 24.43), steepest ground under him 47 degrees
+CLIMB1 bank right, from u 61, -5 m, going (0.00, 0.00, 1.00): highest 4.9 m in 45 s, ends at (54.09, 2.36, 0.16), steepest ground under him 2 degrees
+CLIMB1 bank right, from u 63, -5 m, going (0.50, 0.00, 1.00): highest 7.0 m in 45 s, ends at (55.78, 3.94, 0.61), steepest ground under him 27 degrees
+CLIMB1 bank right, from u 58, -4 m, going (1.00, 0.00, 0.40): highest 7.6 m in 45 s, ends at (61.09, 7.42, -1.17), steepest ground under him 45 degrees
+CLIMB1 fall: over the top edge; where he comes to rest
+CLIMB1    column 2 (row 1 B, row 2 C), walking: from 24.5 m; first on his feet at 18.1 m, rests at 16.4 m, 3.4 m behind the front, life 100 to 58
+CLIMB1       from there the finder leads up to 16.4 m; walking outwards he comes down to 0.0 m
+CLIMB1    column 2 (row 1 B, row 2 C), running: from 24.3 m; first on his feet at 16.9 m, rests at 16.3 m, 3.4 m behind the front, life 100 to 34
+CLIMB1       from there the finder leads up to 16.3 m; walking outwards he comes down to 0.0 m
+CLIMB1    column 7 (row 1 Ledge_6, row 2 C), walking: from 24.1 m; first on his feet at 18.5 m, rests at 16.7 m, 3.3 m behind the front, life 100 to 62
+CLIMB1       from there the finder leads up to 16.7 m; walking outwards he comes down to 0.0 m
+CLIMB1    column 7 (row 1 Ledge_6, row 2 C), running: from 24.3 m; first on his feet at 18.1 m, rests at 16.8 m, 3.3 m behind the front, life 100 to 41
+CLIMB1       from there the finder leads up to 16.8 m; walking outwards he comes down to 0.0 m
+CLIMB1    column 8 (row 1 B, row 2 A), walking: from 24.5 m; first on his feet at 18.1 m, rests at 16.4 m, 3.4 m behind the front, life 100 to 58
+CLIMB1       from there the finder leads up to 16.4 m; walking outwards he comes down to 0.0 m
+CLIMB1    column 8 (row 1 B, row 2 A), running: from 24.3 m; first on his feet at 16.9 m, rests at 16.3 m, 3.4 m behind the front, life 100 to 34
+CLIMB1       from there the finder leads up to 16.3 m; walking outwards he comes down to 0.0 m
+CLIMB1    column 9 (row 1 C, row 2 Ledge_4), walking: from 24.3 m; first on his feet at 21.0 m, rests at 18.6 m, 3.8 m behind the front, life 100 to 79
+CLIMB1       from there the finder leads up to 18.6 m; walking outwards he comes down to 0.0 m
+CLIMB1    column 9 (row 1 C, row 2 Ledge_4), running: from 24.3 m; first on his feet at 20.6 m, rests at 18.8 m, 3.7 m behind the front, life 100 to 74
+CLIMB1       from there the finder leads up to 18.8 m; walking outwards he comes down to 4.2 m
+CLIMB1    column 10 (row 1 A, row 2 B), walking: from 24.3 m; first on his feet at 18.0 m, rests at 16.5 m, 3.4 m behind the front, life 100 to 46
+CLIMB1       from there the finder leads up to 16.5 m; walking outwards he comes down to 0.0 m
+CLIMB1    column 10 (row 1 A, row 2 B), running: from 24.3 m; first on his feet at 12.9 m, rests at 10.0 m, 2.2 m behind the front, life 100 to 0
+CLIMB1       from there the finder leads up to 10.0 m; walking outwards he comes down to 0.0 m
+CLIMB1    column 11 (row 1 B, row 2 C), walking: from 24.1 m; first on his feet at 16.5 m, rests at 16.5 m, 5.1 m behind the front, life 100 to 90
+CLIMB1       from there the finder leads up to 16.7 m; walking outwards he comes down to 0.4 m
+== caps
+CLIMB1 the wall: 82 pieces, missing 0; the bend: 68, missing 0; reach of his hands 3.2 m; gear off
+CLIMB1 caps, 6.4 m behind the front, walk rules on: 13 walks of 7 m: 13 times off the edge and down, 0 times stopped, 0 times told to slide by land in the rock (up to 0 degrees); feet off the solid snow 0 cm at most
+CLIMB1 caps, 6.4 m behind the front, walk rules off (test only): 13 walks of 7 m: 13 times off the edge and down, 0 times stopped, 0 times told to slide by land in the rock (up to 0 degrees); feet off the solid snow 0 cm at most
+CLIMB1 caps, 7.2 m behind the front, walk rules on: 13 walks of 7 m: 10 times off the edge and down, 3 times stopped (-14,19.2,4.8) (18,19.2,4.8) (50,19.2,4.8), 13 times told to slide by land in the rock (up to 85 degrees); feet off the solid snow 0 cm at most
+CLIMB1 caps, 7.2 m behind the front, walk rules off (test only): 13 walks of 7 m: 0 times off the edge and down, 10 times stopped (-47,24.3,7.2) (-26,24.1,7.1) (-21,24.2,7.1) (-14,24.1,7.3) (1,24.3,7.2) (11,24.2,7.1) (18,24.1,7.3) (46,24.1,7.1) (50,24.1,7.3) (57,24.3,7.2), 0 times told to slide by land in the rock (up to 0 degrees); feet off the solid snow 0 cm at most
+CLIMB1 caps, 8.0 m behind the front, walk rules on: 13 walks of 7 m: 6 times off the edge and down, 0 times stopped, 6 times told to slide by land in the rock (up to 85 degrees); feet off the solid snow 0 cm at most
+CLIMB1 caps, 8.0 m behind the front, walk rules off (test only): 13 walks of 7 m: 0 times off the edge and down, 6 times stopped (-47,24.3,8.0) (-12,24.8,8.0) (1,24.3,8.0) (20,24.8,8.0) (52,24.8,8.0) (57,24.3,8.0), 0 times told to slide by land in the rock (up to 0 degrees); feet off the solid snow 0 cm at most
+CLIMB1 caps, 9.0 m behind the front, walk rules on: 13 walks of 7 m: 0 times off the edge and down, 6 times stopped (-47,24.3,9.0) (-12,24.6,9.1) (1,24.3,9.0) (20,24.6,9.1) (52,24.6,9.1) (57,24.3,9.0), 0 times told to slide by land in the rock (up to 0 degrees); feet off the solid snow 0 cm at most
+CLIMB1 caps, 9.0 m behind the front, walk rules off (test only): 13 walks of 7 m: 0 times off the edge and down, 6 times stopped (-47,24.3,9.0) (-12,24.6,9.1) (1,24.3,9.0) (20,24.6,9.1) (52,24.6,9.1) (57,24.3,9.0), 0 times told to slide by land in the rock (up to 0 degrees); feet off the solid snow 0 cm at most
+CLIMB1 caps, 10.5 m behind the front, walk rules on: 13 walks of 7 m: 0 times off the edge and down, 3 times stopped (-47,24.1,10.8) (1,24.1,10.8) (57,24.1,10.8), 0 times told to slide by land in the rock (up to 0 degrees); feet off the solid snow 0 cm at most
+CLIMB1 caps, 10.5 m behind the front, walk rules off (test only): 13 walks of 7 m: 0 times off the edge and down, 3 times stopped (-47,24.1,10.8) (1,24.1,10.8) (57,24.1,10.8), 0 times told to slide by land in the rock (up to 0 degrees); feet off the solid snow 0 cm at most
+CLIMB1 errors logged: 0
+CLIMB1 GATE FAILED (7 lines)
+CLIMB1    FAIL upper: none of the 3220 places holds him
+CLIMB1    FAIL upper: none of the 3705 places holds him
+CLIMB1    FAIL caps 6.4: 13 falls, 0 stops of 13
+CLIMB1    FAIL caps 7.2: 10 falls, 3 stops of 13
+CLIMB1    FAIL caps 8.0: 6 falls, 0 stops of 13
+CLIMB1    FAIL caps 9.0: 0 falls, 6 stops of 13
+CLIMB1    FAIL caps 10.5: 0 falls, 3 stops of 13
+== upper half of A and B
+CLIMB1 the wall: 82 pieces, missing 0; the bend: 68, missing 0; reach of his hands 3.2 m; gear off
+CLIMB1    put at 14.1 m, 3.6 behind, u 0.3, land reads 0 deg: (0.00 0.03 0.00 g) (0.00 0.03 0.00 g) (0.00 0.03 0.00 g) (0.00 0.03 0.00 g) (0.00 0.03 0.00 g) (0.00 0.03 0.00 g) (0.00 0.03 0.00 g)
+CLIMB1       the dip, -0.8 m off its middle, height by m behind the front (slope): 5.0: 17.8 (9)  5.5: 17.8 (11)  6.0: 20.0 (3)  6.5: 20.2 (9)  7.0: 20.2 (3)  7.5: 20.3 (5)  8.0: 20.3 (6)  8.5: 20.2 (5)  9.0: 20.2 (5)  9.5: 20.2 (5)  10.0: 20.2 (24)  10.5: 20.0 (4)  11.0: 20.1 (4)  11.5: 20.1 (9)  12.0: 20.2 (9)  12.5: 20.3 (12)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (21)
+CLIMB1       the dip, 0.0 m off its middle, height by m behind the front (slope): 5.0: 17.7 (7)  5.5: 17.8 (7)  6.0: 17.9 (7)  6.5: 20.1 (54)  7.0: 20.2 (3)  7.5: 20.2 (3)  8.0: 20.2 (10)  8.5: 20.2 (2)  9.0: 20.2 (2)  9.5: 20.2 (2)  10.0: 20.2 (2)  10.5: 20.2 (2)  11.0: 20.1 (4)  11.5: 20.1 (6)  12.0: 20.2 (9)  12.5: 20.3 (14)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (19)
+CLIMB1       the dip, 0.8 m off its middle, height by m behind the front (slope): 5.0: 17.8 (13)  5.5: 17.8 (13)  6.0: 17.9 (23)  6.5: 20.1 (7)  7.0: 20.1 (2)  7.5: 20.1 (2)  8.0: 20.1 (7)  8.5: 20.1 (7)  9.0: 20.2 (3)  9.5: 20.2 (1)  10.0: 20.2 (1)  10.5: 20.2 (25)  11.0: 20.1 (4)  11.5: 20.1 (6)  12.0: 20.2 (9)  12.5: 20.3 (12)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (21)
+CLIMB1 way A, from 14.1 m, try 1, real keys, bare hands: NOT UP: , ends 11.8 m up, 3.2 m behind the front; 12 climbs, 21 misses, 30 spots left for a better one, 1 new starts, 123 s, stamina never under 100
+CLIMB1       missed at 14.6 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.37 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.40 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.32 m (Cliff_Hand_A2), 0.6 m on: free; up/forward each 2nd frame (g = stands, c = waits for the catch): 0.34/0.35c 0.36/0.38c 0.35/0.41c 0.30/0.44 0.22/0.47 0.13/0.50 0.01/0.53 -0.05/0.56g -0.05/0.58g -0.05/0.60g -0.06/0.63g -0.06/0.65g -0.06/0.67g -0.07/0.70g -0.07/0.72g -0.07/0.75g -0.07/0.78g -0.08/0.82g -0.07/0.82g -0.07/0.82g
+CLIMB1       5.9 to 8.6 m (2.7)
+CLIMB1       8.7 to 11.7 m (3.1)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.38 m up, the finder: steep slope, 0.00 m over his feet, 17 degrees off his body, 0.48 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: 0.83 m (Cliff_Hand_A2), 0.4 m on: 0.29 m (Cliff_Hand_A2), 0.6 m on: free; up/forward each 2nd frame (g = stands, c = waits for the catch): 0.35/0.41c 0.38/0.44c 0.36/0.47 0.31/0.50 0.23/0.53 0.13/0.56 0.02/0.59 0.00/0.61g 0.00/0.64g 0.00/0.66g 0.00/0.68g -0.01/0.71g -0.01/0.73g -0.01/0.75g -0.02/0.78g -0.02/0.80g -0.02/0.82g -0.03/0.85g -0.03/0.87g -0.03/0.90g
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.59 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.53 m (Cliff_Hand_A2), 0.6 m on: 0.01 m (Cliff_Hand_A2); up/forward each 2nd frame (g = stands, c = waits for the catch): 0.36/0.50c 0.39/0.55c 0.41/0.58c 0.38/0.61 0.33/0.64 0.26/0.67 0.16/0.70 0.06/0.73g 0.05/0.75g 0.03/0.78g 0.02/0.80g 0.02/0.82g 0.02/0.85g 0.02/0.87g 0.01/0.89g 0.01/0.92g 0.01/0.94g 0.00/0.96g 0.00/0.99g 0.00/1.01g
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.47 m up, the finder: steep slope, 0.00 m over his feet, 8 degrees off his body, 0.64 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.30 m: the jump, then the catch; at the top of the jump 0.29 m up, the finder: steep slope, 0.00 m over his feet, 32 degrees off his body, 0.45 m from where he stood; game: top 2.30 m: the jump, then the catch
+CLIMB1       missed at 11.9 m: no climb: not facing
+CLIMB1       missed at 12.1 m: no climb: steep slope
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.43 m up, the finder: steep slope, 0.00 m over his feet, 24 degrees off his body, 0.57 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       10.1 to 11.8 m (1.8)
+CLIMB1       missed at 8.7 m: no climb: no wall under the top (1 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       8.1 to 10.0 m (1.9)
+CLIMB1       missed at 10.0 m: turns round 156 deg to the wall first (0.35 s)
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 23 degrees off his body, 0.59 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.45 m: the jump, then the catch; at the top of the jump 0.43 m up, the finder: steep slope, 0.00 m over his feet, 27 degrees off his body, 0.66 m from where he stood; game: top 2.45 m: the jump, then the catch
+CLIMB1       missed at 12.0 m: no climb: steep slope
+CLIMB1       missed at 11.8 m: top 2.42 m: the jump, then the catch; at the top of the jump 0.38 m up, the finder: steep slope, 0.00 m over his feet, 43 degrees off his body, 0.52 m from where he stood; game: top 2.42 m: the jump, then the catch
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       8.6 to 11.8 m (3.2)
+CLIMB1       missed at 11.7 m: top 2.47 m: the jump, then the catch; at the top of the jump 0.50 m up, the finder: steep slope, 0.00 m over his feet, 27 degrees off his body, 0.79 m from where he stood; game: top 2.47 m: the jump, then the catch
+CLIMB1       missed at 12.0 m: top 2.05 m: the jump, then the catch; at the top of the jump 0.33 m up, the finder: too narrow, 1.70 m over his feet, 31 degrees off his body, 0.22 m from where he stood; game: no climb: the wall is 62 deg off where he faces
+CLIMB1       missed at 11.9 m: top 2.11 m: the jump, then the catch; at the top of the jump 0.33 m up, the finder: not facing, 0.00 m over his feet, 0 degrees off his body, 0.31 m from where he stood; game: top 2.11 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.48 m: the jump, then the catch; at the top of the jump 0.47 m up, the finder: steep slope, 0.00 m over his feet, 4 degrees off his body, 0.73 m from where he stood; game: top 2.48 m: the jump, then the catch
+CLIMB1       8.7 to 11.7 m (3.0)
+CLIMB1       missed at 11.8 m: top 2.45 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.49 m from where he stood; game: top 2.45 m: the jump, then the catch
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       11.8 to 14.4 m (2.5)
+CLIMB1       14.5 to 16.0 m (1.6)
+CLIMB1       no way on from 16.0 m (u -2.0, 4.8 behind): begins once more at the foot
+CLIMB1       missed at 14.6 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1 way A, from 14.1 m, try 2, real keys, bare hands: NOT UP: , ends 11.8 m up, 3.2 m behind the front; 12 climbs, 21 misses, 30 spots left for a better one, 1 new starts, 123 s, stamina never under 100
+CLIMB1       missed at 14.6 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.37 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.40 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.32 m (Cliff_Hand_A2), 0.6 m on: free; up/forward each 2nd frame (g = stands, c = waits for the catch): 0.34/0.35c 0.36/0.38c 0.35/0.41c 0.30/0.44 0.22/0.47 0.13/0.50 0.01/0.53 -0.05/0.56g -0.05/0.58g -0.05/0.60g -0.06/0.63g -0.06/0.65g -0.06/0.67g -0.07/0.70g -0.07/0.72g -0.07/0.75g -0.07/0.78g -0.08/0.82g -0.07/0.82g -0.07/0.82g
+CLIMB1       5.9 to 8.6 m (2.7)
+CLIMB1       8.7 to 11.7 m (3.1)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.38 m up, the finder: steep slope, 0.00 m over his feet, 17 degrees off his body, 0.48 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: 0.83 m (Cliff_Hand_A2), 0.4 m on: 0.29 m (Cliff_Hand_A2), 0.6 m on: free; up/forward each 2nd frame (g = stands, c = waits for the catch): 0.35/0.41c 0.38/0.44c 0.36/0.47 0.31/0.50 0.23/0.53 0.13/0.56 0.02/0.59 0.00/0.61g 0.00/0.64g 0.00/0.66g 0.00/0.68g -0.01/0.71g -0.01/0.73g -0.01/0.75g -0.02/0.78g -0.02/0.80g -0.02/0.82g -0.03/0.85g -0.03/0.87g -0.03/0.90g
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.59 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.53 m (Cliff_Hand_A2), 0.6 m on: 0.01 m (Cliff_Hand_A2); up/forward each 2nd frame (g = stands, c = waits for the catch): 0.36/0.50c 0.39/0.55c 0.41/0.58c 0.38/0.61 0.33/0.64 0.26/0.67 0.16/0.70 0.06/0.73g 0.05/0.75g 0.03/0.78g 0.02/0.80g 0.02/0.82g 0.02/0.85g 0.02/0.87g 0.01/0.89g 0.01/0.92g 0.01/0.94g 0.00/0.96g 0.00/0.99g 0.00/1.01g
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.47 m up, the finder: steep slope, 0.00 m over his feet, 8 degrees off his body, 0.64 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.30 m: the jump, then the catch; at the top of the jump 0.29 m up, the finder: steep slope, 0.00 m over his feet, 32 degrees off his body, 0.45 m from where he stood; game: top 2.30 m: the jump, then the catch
+CLIMB1       missed at 11.9 m: no climb: not facing
+CLIMB1       missed at 12.1 m: no climb: steep slope
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.43 m up, the finder: steep slope, 0.00 m over his feet, 24 degrees off his body, 0.57 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       10.1 to 11.8 m (1.8)
+CLIMB1       missed at 8.7 m: no climb: no wall under the top (1 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       8.1 to 10.0 m (1.9)
+CLIMB1       missed at 10.0 m: turns round 156 deg to the wall first (0.35 s)
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 23 degrees off his body, 0.59 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.45 m: the jump, then the catch; at the top of the jump 0.43 m up, the finder: steep slope, 0.00 m over his feet, 27 degrees off his body, 0.66 m from where he stood; game: top 2.45 m: the jump, then the catch
+CLIMB1       missed at 12.0 m: no climb: steep slope
+CLIMB1       missed at 11.8 m: top 2.42 m: the jump, then the catch; at the top of the jump 0.38 m up, the finder: steep slope, 0.00 m over his feet, 43 degrees off his body, 0.52 m from where he stood; game: top 2.42 m: the jump, then the catch
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       8.6 to 11.8 m (3.2)
+CLIMB1       missed at 11.7 m: top 2.47 m: the jump, then the catch; at the top of the jump 0.50 m up, the finder: steep slope, 0.00 m over his feet, 27 degrees off his body, 0.79 m from where he stood; game: top 2.47 m: the jump, then the catch
+CLIMB1       missed at 12.0 m: top 2.05 m: the jump, then the catch; at the top of the jump 0.33 m up, the finder: too narrow, 1.70 m over his feet, 31 degrees off his body, 0.22 m from where he stood; game: no climb: the wall is 62 deg off where he faces
+CLIMB1       missed at 11.9 m: top 2.11 m: the jump, then the catch; at the top of the jump 0.33 m up, the finder: not facing, 0.00 m over his feet, 0 degrees off his body, 0.31 m from where he stood; game: top 2.11 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.48 m: the jump, then the catch; at the top of the jump 0.47 m up, the finder: steep slope, 0.00 m over his feet, 4 degrees off his body, 0.73 m from where he stood; game: top 2.48 m: the jump, then the catch
+CLIMB1       8.7 to 11.7 m (3.0)
+CLIMB1       missed at 11.8 m: top 2.45 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.49 m from where he stood; game: top 2.45 m: the jump, then the catch
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       11.8 to 14.4 m (2.5)
+CLIMB1       14.5 to 16.0 m (1.6)
+CLIMB1       no way on from 16.0 m (u -2.0, 4.8 behind): begins once more at the foot
+CLIMB1       missed at 14.6 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1 way A, from 14.1 m, try 3, real keys, bare hands: NOT UP: , ends 11.8 m up, 3.2 m behind the front; 12 climbs, 21 misses, 30 spots left for a better one, 1 new starts, 123 s, stamina never under 100
+CLIMB1       missed at 14.6 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.37 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.40 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.32 m (Cliff_Hand_A2), 0.6 m on: free; up/forward each 2nd frame (g = stands, c = waits for the catch): 0.34/0.35c 0.36/0.38c 0.35/0.41c 0.30/0.44 0.22/0.47 0.13/0.50 0.01/0.53 -0.05/0.56g -0.05/0.58g -0.05/0.60g -0.06/0.63g -0.06/0.65g -0.06/0.67g -0.07/0.70g -0.07/0.72g -0.07/0.75g -0.07/0.78g -0.08/0.82g -0.07/0.82g -0.07/0.82g
+CLIMB1       5.9 to 8.6 m (2.7)
+CLIMB1       8.7 to 11.7 m (3.1)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.38 m up, the finder: steep slope, 0.00 m over his feet, 17 degrees off his body, 0.48 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: 0.83 m (Cliff_Hand_A2), 0.4 m on: 0.29 m (Cliff_Hand_A2), 0.6 m on: free; up/forward each 2nd frame (g = stands, c = waits for the catch): 0.35/0.41c 0.38/0.44c 0.36/0.47 0.31/0.50 0.23/0.53 0.13/0.56 0.02/0.59 0.00/0.61g 0.00/0.64g 0.00/0.66g 0.00/0.68g -0.01/0.71g -0.01/0.73g -0.01/0.75g -0.02/0.78g -0.02/0.80g -0.02/0.82g -0.03/0.85g -0.03/0.87g -0.03/0.90g
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.59 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1                free over his head 0.0 m on: free, 0.2 m on: free, 0.4 m on: 0.53 m (Cliff_Hand_A2), 0.6 m on: 0.01 m (Cliff_Hand_A2); up/forward each 2nd frame (g = stands, c = waits for the catch): 0.36/0.50c 0.39/0.55c 0.41/0.58c 0.38/0.61 0.33/0.64 0.26/0.67 0.16/0.70 0.06/0.73g 0.05/0.75g 0.03/0.78g 0.02/0.80g 0.02/0.82g 0.02/0.85g 0.02/0.87g 0.01/0.89g 0.01/0.92g 0.01/0.94g 0.00/0.96g 0.00/0.99g 0.00/1.01g
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.47 m up, the finder: steep slope, 0.00 m over his feet, 8 degrees off his body, 0.64 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.30 m: the jump, then the catch; at the top of the jump 0.29 m up, the finder: steep slope, 0.00 m over his feet, 32 degrees off his body, 0.45 m from where he stood; game: top 2.30 m: the jump, then the catch
+CLIMB1       missed at 11.9 m: no climb: not facing
+CLIMB1       missed at 12.1 m: no climb: steep slope
+CLIMB1       missed at 11.8 m: top 2.46 m: the jump, then the catch; at the top of the jump 0.43 m up, the finder: steep slope, 0.00 m over his feet, 24 degrees off his body, 0.57 m from where he stood; game: top 2.46 m: the jump, then the catch
+CLIMB1       10.1 to 11.8 m (1.8)
+CLIMB1       missed at 8.7 m: no climb: no wall under the top (1 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1       8.1 to 10.0 m (1.9)
+CLIMB1       missed at 10.0 m: turns round 156 deg to the wall first (0.35 s)
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       missed at 11.8 m: top 2.44 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 23 degrees off his body, 0.59 m from where he stood; game: top 2.44 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.45 m: the jump, then the catch; at the top of the jump 0.43 m up, the finder: steep slope, 0.00 m over his feet, 27 degrees off his body, 0.66 m from where he stood; game: top 2.45 m: the jump, then the catch
+CLIMB1       missed at 12.0 m: no climb: steep slope
+CLIMB1       missed at 11.8 m: top 2.42 m: the jump, then the catch; at the top of the jump 0.38 m up, the finder: steep slope, 0.00 m over his feet, 43 degrees off his body, 0.52 m from where he stood; game: top 2.42 m: the jump, then the catch
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       8.6 to 11.8 m (3.2)
+CLIMB1       missed at 11.7 m: top 2.47 m: the jump, then the catch; at the top of the jump 0.50 m up, the finder: steep slope, 0.00 m over his feet, 27 degrees off his body, 0.79 m from where he stood; game: top 2.47 m: the jump, then the catch
+CLIMB1       missed at 12.0 m: top 2.05 m: the jump, then the catch; at the top of the jump 0.33 m up, the finder: too narrow, 1.70 m over his feet, 31 degrees off his body, 0.22 m from where he stood; game: no climb: the wall is 62 deg off where he faces
+CLIMB1       missed at 11.9 m: top 2.11 m: the jump, then the catch; at the top of the jump 0.33 m up, the finder: not facing, 0.00 m over his feet, 0 degrees off his body, 0.31 m from where he stood; game: top 2.11 m: the jump, then the catch
+CLIMB1       missed at 11.8 m: top 2.48 m: the jump, then the catch; at the top of the jump 0.47 m up, the finder: steep slope, 0.00 m over his feet, 4 degrees off his body, 0.73 m from where he stood; game: top 2.48 m: the jump, then the catch
+CLIMB1       8.7 to 11.7 m (3.0)
+CLIMB1       missed at 11.8 m: top 2.45 m: the jump, then the catch; at the top of the jump 0.41 m up, the finder: steep slope, 0.00 m over his feet, 15 degrees off his body, 0.49 m from where he stood; game: top 2.45 m: the jump, then the catch
+CLIMB1       10.0 to 11.8 m (1.8)
+CLIMB1       11.8 to 14.4 m (2.5)
+CLIMB1       14.5 to 16.0 m (1.6)
+CLIMB1       no way on from 16.0 m (u -2.0, 4.8 behind): begins once more at the foot
+CLIMB1       missed at 14.6 m: no climb: no wall under the top (0 of 11 heights have a face within 0.45 m of the edge)
+CLIMB1 way A, begun at 14.1 m: up in the notch in 0 of 3 tries
+CLIMB1    put at 13.5 m, 4.1 behind, u 0.1, land reads 0 deg: (0.00 0.03 0.00 g) (0.00 0.03 0.00 g) (0.00 0.03 0.00 g) (0.00 0.03 0.00 g) (0.00 0.03 0.00 g) (0.00 0.03 0.00 g) (0.00 0.03 0.00 g)
+CLIMB1       the dip, -0.8 m off its middle, height by m behind the front (slope): 5.0: 16.9 (6)  5.5: 18.1 (12)  6.0: 18.2 (17)  6.5: 18.3 (19)  7.0: 20.2 (66)  7.5: 20.4 (11)  8.0: 20.4 (11)  8.5: 20.4 (13)  9.0: 20.3 (4)  9.5: 20.3 (2)  10.0: 20.3 (5)  10.5: 20.4 (5)  11.0: 20.2 (27)  11.5: 20.1 (9)  12.0: 20.2 (9)  12.5: 20.3 (12)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (21)
+CLIMB1       the dip, 0.0 m off its middle, height by m behind the front (slope): 5.0: 16.9 (7)  5.5: 18.3 (11)  6.0: 18.3 (17)  6.5: 18.4 (23)  7.0: 20.1 (2)  7.5: 20.2 (8)  8.0: 20.3 (7)  8.5: 20.3 (17)  9.0: 20.3 (1)  9.5: 20.3 (4)  10.0: 20.3 (5)  10.5: 20.3 (7)  11.0: 20.3 (25)  11.5: 20.1 (6)  12.0: 20.2 (9)  12.5: 20.3 (14)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (19)
+CLIMB1       the dip, 0.8 m off its middle, height by m behind the front (slope): 5.0: 16.9 (6)  5.5: 18.4 (14)  6.0: 18.5 (13)  6.5: 18.6 (16)  7.0: 20.2 (59)  7.5: 20.3 (8)  8.0: 20.3 (8)  8.5: 20.3 (8)  9.0: 20.3 (5)  9.5: 20.3 (5)  10.0: 20.3 (7)  10.5: 20.3 (7)  11.0: 20.2 (7)  11.5: 20.1 (6)  12.0: 20.2 (9)  12.5: 20.3 (12)  13.0: 20.4 (17)  13.5: 20.6 (17)  14.0: 20.8 (21)
+CLIMB1 way B, from 13.5 m, try 1, real keys, bare hands: NOT UP: stuck in the notch, ends 23.2 m up, 19.1 m behind the front; 3 climbs, 0 misses, 1 spots left for a better one, 0 new starts, 38 s, stamina never under 100
+CLIMB1       13.6 to 16.8 m (3.2)
+CLIMB1       16.9 to 18.3 m (1.4)
+CLIMB1       18.3 to 20.1 m (1.8)
+CLIMB1       in the notch: walks from 20.1 m, 6.9 behind, to 20.1 m, 7.0 behind; ground under him 0 degrees
+CLIMB1             Space there: no climb: nothing
+CLIMB1       in the notch: walks from 20.3 m, 7.5 behind, to 20.3 m, 7.4 behind; ground under him 78 degrees
+CLIMB1             Space there: no climb: nothing
+CLIMB1             he stands at 20.3 m; the land in the rock under him is at 0.0 m, 1 m on at 15.2 m; the rules read 74 degrees, refused True, sliding False
+CLIMB1             the same walk with the walk rules off (test only): to 23.2 m, 19.1 behind
+CLIMB1 way B, from 13.5 m, try 2, real keys, bare hands: NOT UP: stuck in the notch, ends 23.2 m up, 19.1 m behind the front; 3 climbs, 0 misses, 1 spots left for a better one, 0 new starts, 38 s, stamina never under 100
+CLIMB1       13.6 to 16.8 m (3.2)
+CLIMB1       16.9 to 18.3 m (1.4)
+CLIMB1       18.3 to 20.1 m (1.8)
+CLIMB1       in the notch: walks from 20.1 m, 6.9 behind, to 20.1 m, 7.0 behind; ground under him 0 degrees
+CLIMB1             Space there: no climb: nothing
+CLIMB1       in the notch: walks from 20.3 m, 7.5 behind, to 20.3 m, 7.4 behind; ground under him 78 degrees
+CLIMB1             Space there: no climb: nothing
+CLIMB1             he stands at 20.3 m; the land in the rock under him is at 0.0 m, 1 m on at 15.2 m; the rules read 74 degrees, refused True, sliding False
+CLIMB1             the same walk with the walk rules off (test only): to 23.2 m, 19.1 behind
+CLIMB1 way B, from 13.5 m, try 3, real keys, bare hands: NOT UP: stuck in the notch, ends 23.2 m up, 19.1 m behind the front; 3 climbs, 0 misses, 1 spots left for a better one, 0 new starts, 38 s, stamina never under 100
+CLIMB1       13.6 to 16.8 m (3.2)
+CLIMB1       16.9 to 18.3 m (1.4)
+CLIMB1       18.3 to 20.1 m (1.8)
+CLIMB1       in the notch: walks from 20.1 m, 6.9 behind, to 20.1 m, 7.0 behind; ground under him 0 degrees
+CLIMB1             Space there: no climb: nothing
+CLIMB1       in the notch: walks from 20.3 m, 7.5 behind, to 20.3 m, 7.4 behind; ground under him 78 degrees
+CLIMB1             Space there: no climb: nothing
+CLIMB1             he stands at 20.3 m; the land in the rock under him is at 0.0 m, 1 m on at 15.2 m; the rules read 74 degrees, refused True, sliding False
+CLIMB1             the same walk with the walk rules off (test only): to 23.2 m, 19.1 behind
+CLIMB1 way B, begun at 13.5 m: up in the notch in 3 of 3 tries
+CLIMB1 errors logged: 0
+CLIMB1 GATE PASSED
+== the notch
+CLIMB1 the wall: 82 pieces, missing 0; the bend: 68, missing 0; reach of his hands 3.2 m; gear off
+CLIMB1 notch A, walk rules on , put at 17.8 m, 5.2 behind: STUCK, 16.2 m, 7.0 behind after 8.8 s; stops at 16.2 m, 7.0 behind (rules read 0 deg), Space; stops at 16.2 m, 7.0 behind (rules read 0 deg), Space; stops at 16.2 m, 7.0 behind (rules read 0 deg), Space; stops at 16.2 m, 7.0 behind (rules read 0 deg), Space
+CLIMB1 notch A, walk rules on , put at 20.2 m, 7.5 behind: STUCK, 20.2 m, 7.4 behind after 14.0 s
+CLIMB1 notch A, walk rules on , put at 20.2 m, 8.5 behind: STUCK, 20.2 m, 7.1 behind after 14.0 s
+CLIMB1 notch A, walk rules on , put at 20.2 m, 9.5 behind: OUT, 23.6 m, 20.0 behind after 9.0 s
+CLIMB1 notch A, walk rules on , put at 20.1 m, 11.0 behind: OUT, 23.6 m, 20.0 behind after 8.2 s
+CLIMB1 notch A, walk rules off (test only), put at 17.8 m, 5.2 behind: STUCK, 16.2 m, 7.0 behind after 8.7 s; stops at 16.2 m, 7.0 behind (rules read 0 deg), Space; stops at 16.2 m, 7.0 behind (rules read 0 deg), Space; stops at 16.2 m, 7.0 behind (rules read 0 deg), Space; stops at 16.2 m, 7.0 behind (rules read 0 deg), Space
+CLIMB1 notch A, walk rules off (test only), put at 20.2 m, 7.5 behind: OUT, 23.6 m, 20.0 behind after 4.9 s
+CLIMB1 notch A, walk rules off (test only), put at 20.2 m, 8.5 behind: OUT, 23.6 m, 20.0 behind after 4.5 s
+CLIMB1 notch A, walk rules off (test only), put at 20.2 m, 9.5 behind: OUT, 23.6 m, 20.0 behind after 4.1 s
+CLIMB1 notch A, walk rules off (test only), put at 20.1 m, 11.0 behind: OUT, 23.6 m, 20.0 behind after 3.5 s
+CLIMB1 notch B, walk rules on , put at 18.2 m, 5.2 behind: STUCK, 20.1 m, 7.0 behind after 6.2 s; stops at 18.4 m, 6.2 behind (rules read 0 deg), Space; stops at 20.1 m, 7.0 behind (rules read 0 deg), Space; stops at 20.1 m, 7.0 behind (rules read 0 deg), Space; stops at 20.1 m, 7.0 behind (rules read 0 deg), Space
+CLIMB1 notch B, walk rules on , put at 20.2 m, 7.5 behind: STUCK, 20.3 m, 7.4 behind after 14.0 s
+CLIMB1 notch B, walk rules on , put at 20.3 m, 8.5 behind: STUCK, 20.1 m, 7.1 behind after 14.0 s
+CLIMB1 notch B, walk rules on , put at 20.3 m, 9.5 behind: OUT, 23.6 m, 20.0 behind after 9.0 s
+CLIMB1 notch B, walk rules on , put at 20.3 m, 11.0 behind: OUT, 23.6 m, 20.0 behind after 8.2 s
+CLIMB1 notch B, walk rules off (test only), put at 18.2 m, 5.2 behind: STUCK, 20.1 m, 7.0 behind after 6.5 s; stops at 18.4 m, 6.2 behind (rules read 0 deg), Space; stops at 20.1 m, 7.0 behind (rules read 0 deg), Space; stops at 20.1 m, 7.0 behind (rules read 0 deg), Space; stops at 20.1 m, 7.0 behind (rules read 0 deg), Space
+CLIMB1 notch B, walk rules off (test only), put at 20.2 m, 7.5 behind: OUT, 23.6 m, 20.0 behind after 4.9 s
+CLIMB1 notch B, walk rules off (test only), put at 20.3 m, 8.5 behind: OUT, 23.6 m, 20.0 behind after 4.5 s
+CLIMB1 notch B, walk rules off (test only), put at 20.3 m, 9.5 behind: OUT, 23.6 m, 20.0 behind after 4.1 s
+CLIMB1 notch B, walk rules off (test only), put at 20.3 m, 11.0 behind: OUT, 23.6 m, 20.0 behind after 3.5 s
+CLIMB1 errors logged: 0
+CLIMB1 GATE FAILED (6 lines)
+CLIMB1    FAIL notch A: from 5.2 m behind: STUCK
+CLIMB1    FAIL notch A: from 7.5 m behind: STUCK
+CLIMB1    FAIL notch A: from 8.5 m behind: STUCK
+CLIMB1    FAIL notch B: from 5.2 m behind: STUCK
+CLIMB1    FAIL notch B: from 7.5 m behind: STUCK
+CLIMB1    FAIL notch B: from 8.5 m behind: STUCK
+== stills and grey rock
+HUD1    ok   the world is there
+HUD1    the wall stands 113 m from the camp, turned 135; the ground there is uneven by 0.4 m; its foot is -3.9 m over the camp
+HUD1    the wall: 82 pieces, missing 0; ground material SurvivalGround, GE/Survival/GroundVertexLit
+HUD1    ok   no piece missing
+HUD1    1_day_foot: the eye 15.8 m from the wall, 0 pieces far; fog share there 0.05; light 1.00; rock rule (0.81, 0.69, 1.00, 0.55)
+HUD1    2_day_120m: the eye 117.8 m from the wall, 0 pieces far; fog share there 0.77; light 1.00; rock rule (0.81, 0.69, 1.00, 0.55)
+HUD1    4_night_foot: the eye 15.8 m from the wall, 0 pieces far; fog share there 0.00; light 0.00; rock rule (0.81, 0.69, 1.00, 0.55)
+HUD1    5_day_wayA_40m_along: the eye 1.7 m over the wall's foot; light 1.00; fog share at 25 / 47 / 100 m 0.08 / 0.18 / 0.59
+HUD1    ok   the game's rock rule is on ((0.81, 0.69, 1.00, 0.55))
+HUD1    grey rock on caps, from 30 m off, u -40: 0.0 % of what is seen of it (22389 pixels)
+HUD1    grey rock on caps, from 30 m off, u 0: 0.0 % of what is seen of it (23716 pixels)
+HUD1    grey rock on caps, from 30 m off, u 40: 0.0 % of what is seen of it (22936 pixels)
+HUD1    grey rock on end drifts, from 30 m off, u -80: 0.0 % of what is seen of it (29936 pixels)
+HUD1    grey rock on end drifts, from 30 m off, u 80: 0.0 % of what is seen of it (29618 pixels)
+HUD1    grey rock on stand-in hill and banks, from 30 m off, u -80: 88.9 % of what is seen of it (367147 pixels)
+HUD1    grey rock on stand-in hill and banks, from 30 m off, u 80: 88.9 % of what is seen of it (368103 pixels)
+HUD1    ok   errors logged: 0
+HUD1 GATE PASSED

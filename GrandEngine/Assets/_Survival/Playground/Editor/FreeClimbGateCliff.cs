@@ -14,7 +14,7 @@ namespace GE.Survival.Playground.EditorTools
 {
     /// <summary>
     /// CLIFF-PG-1: the bot at the cliff wall, bare hands. -executeMethod GE.Survival.Playground.EditorTools.FreeClimbGate.Cliff
-    /// env CLIFF_ONLY = holes,search,climb,push,fall,caps,pics (empty = all). Writes reports/climb/cliffpg1/.
+    /// env CLIFF_ONLY = holes,search,climb,upper,notch,push,banks,fall,caps,pics,backs,bend (empty = all). Writes reports/climb/cliffpg1/.
     /// </summary>
     public static partial class FreeClimbGate
     {
@@ -22,6 +22,9 @@ namespace GE.Survival.Playground.EditorTools
         static string cliffOnly = "";
         static bool CWant(string p) => cliffOnly == "" || cliffOnly.Split(',').Contains(p);
         static PlaygroundCliff Yard;
+        static CliffLine Main => CliffGround.Main;
+        // ART-CLIFF-1f: the notch's floor is at 20 m; Art's own test counts the top from 19.4 m
+        const float NotchM = 19.4f;
 
         public static void Cliff()
         {
@@ -63,11 +66,13 @@ namespace GE.Survival.Playground.EditorTools
             bones = new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftToes, HumanBodyBones.RightToes }.Select(H.Mix.Anim.GetBoneTransform).ToArray();
             hips = H.Mix.Anim.GetBoneTransform(HumanBodyBones.Hips);
             head = H.Mix.Anim.GetBoneTransform(HumanBodyBones.Head);
-            Log($"the wall: {Yard.Wall.Parts.Count} pieces, missing {Yard.Wall.Missing.Count}; reach of his hands {H.Climber.S.ledge.maxHeight:0.0} m; gear off");
+            Log($"the wall: {Yard.Wall.Parts.Count} pieces, missing {Yard.Wall.Missing.Count}; the bend: {Yard.Bend.Parts.Count}, missing {Yard.Bend.Missing.Count}; reach of his hands {H.Climber.S.ledge.maxHeight:0.0} m; gear off");
             if (CWant("pics")) yield return CliffPics();
+            if (CWant("backs")) yield return CliffBacks();
+            if (CWant("bend")) yield return CliffBend();
             if (CWant("holes")) CliffHoles();
             if (CWant("search")) CliffSearch();
-            if (CWant("climb")) foreach (var h in CliffGround.Hands)
+            if (CWant("climb")) foreach (var h in Main.Hands)
                 {
                     notches = 0;
                     const int tries = 3;
@@ -75,6 +80,41 @@ namespace GE.Survival.Playground.EditorTools
                     Log($"way {(h.A ? "A" : "B")}: up in the notch in {notches} of {tries} tries");
                     if (notches == 0) Fail($"way {(h.A ? "A" : "B")} not climbed");
                 }
+            // the upper half on its own: he is put on the first hold over 12.5 m of the way the finder knows
+            if (cliffOnly.Split(',').Contains("upper")) foreach (var h in Main.Hands)
+                {
+                    float foot = Yard.Wall.transform.position.y;
+                    var all = Flood(Round(PlaygroundCliff.Foot(h, 5f)), h.U - 5f, h.U + 5f, NotchM, out _, 0.2f);
+                    // not every place the finder names holds him: the first where he still stands after a second
+                    Vector3? held = null;
+                    int tried = 0;
+                    foreach (var n in all.Values.Where(n => n.P.y - foot > 13.5f && n.P.y - foot < 18.6f).OrderBy(n => n.P.y).Where((n, i) => i % 5 == 0))
+                    {
+                        yield return Put(PlaygroundCliff.Foot(h, 12f), Vector3.forward, false);
+                        rec = null;
+                        H.Player.Teleport(n.P + Vector3.up * 0.03f, 0f);
+                        string went = "";
+                        for (int i = 0; i < 40; i++)
+                        {
+                            yield return null;
+                            var q = H.Player.transform.position - n.P;
+                            if (i < 3 || i % 10 == 9) went += $" ({q.x:0.00} {q.y:0.00} {q.z:0.00}{(H.Player.Grounded ? " g" : "")}{(H.Body.Sliding ? " slides" : "")}{(H.Body.Refused ? " refused" : "")})";
+                        }
+                        if (tried++ < 12) Log($"   put at {n.P.y - foot:0.0} m, {n.P.z - Yard.Wall.transform.position.z:0.0} behind, u {n.P.x - Yard.Wall.transform.position.x - h.U:0.0}, land reads {H.Body.SlopeDeg:0} deg:{went}");
+                        if (!H.Player.Grounded || (H.Player.transform.position - n.P).magnitude > 0.5f) continue;
+                        held = H.Player.transform.position;
+                        break;
+                    }
+                    if (held == null)
+                    {
+                        Fail($"upper: none of the {all.Count} places holds him");
+                        continue;
+                    }
+                    notches = 0;
+                    for (int i = 1; i <= 3; i++) yield return CliffClimb(h, i, held.Value);
+                    Log($"way {(h.A ? "A" : "B")}, begun at {held.Value.y - foot:0.0} m: up in the notch in {notches} of 3 tries");
+                }
+            if (CWant("notch")) yield return CliffNotch();
             if (CWant("push")) yield return CliffPush();
             if (CWant("banks")) yield return CliffBanks();
             if (CWant("fall")) yield return CliffFall();
@@ -86,6 +126,7 @@ namespace GE.Survival.Playground.EditorTools
         static IEnumerator CliffPics()
         {
             Yard.Wall.swapAt = 0f;
+            Yard.Bend.swapAt = 0f;
             var fog = RenderSettings.fog;
             yield return Frames(5);
             var from = new (string n, Vector3 at, Vector3 to)[]
@@ -103,6 +144,7 @@ namespace GE.Survival.Playground.EditorTools
                 CliffShot("bare_" + f.n, o + f.at, o + f.to, 1600, 900, 60f, true);
                 yield return Frames(3);
             }
+            BendPics();
             RenderSettings.fog = fog;
         }
         static void CliffShot(string name, Vector3 at, Vector3 to, int w, int h, float fov, bool noFog)
@@ -138,7 +180,7 @@ namespace GE.Survival.Playground.EditorTools
             var o = Yard.Wall.transform.position;
             var bad = new SortedDictionary<int, int>();
             int n = 0;
-            float half = CliffGround.Columns * 4f;
+            float half = Main.Columns * 4f;
             for (float u = -half + 0.1f; u < half; u += 0.2f)
                 for (float y = 0.4f; y < 23f; y += 0.2f)
                 {
@@ -146,7 +188,7 @@ namespace GE.Survival.Playground.EditorTools
                     if (!Physics.Raycast(o + new Vector3(u, y, -3f), Vector3.forward, out var hit, 30f) || LedgeFind.IsTerrain(hit.collider))
                     {
                         // a notch is open on purpose
-                        bool notch = y > 20.5f && CliffGround.Hands.Any(h => Mathf.Abs(u - h.Dip) < 3f);
+                        bool notch = y > 19.3f && Main.Hands.Any(h => Mathf.Abs(u - h.Dip) < 3.8f);
                         if (notch) continue;
                         int col = Mathf.FloorToInt((u + half) / 8f) + 1;
                         bad[col] = bad.TryGetValue(col, out int k) ? k + 1 : 1;
@@ -275,7 +317,7 @@ namespace GE.Survival.Playground.EditorTools
                 {
                     var d = Quaternion.Euler(0f, 45f * i, 0f) * Vector3.forward;
                     var x = n.P + d * grid;
-                    if (x.x < o.x + uMin || x.x > o.x + uMax || x.z < o.z - 7f || x.z > o.z + 16f) continue;
+                    if (floodIn.HasValue ? !floodIn.Value.Contains(new Vector2(x.x, x.z)) : x.x < o.x + uMin || x.x > o.x + uMax || x.z < o.z - 7f || x.z > o.z + 16f) continue;
                     if (!LedgeFind.Down(q, x + Vector3.up * 1f, 4f, out var p, out var nn, out _)) continue;
                     float rise = p.y - n.P.y;
                     if (Vector3.Angle(nn, Vector3.up) > WalkDeg || rise > grid * Mathf.Tan(WalkDeg * Mathf.Deg2Rad) + 0.1f || !RoomAt(p)) continue;
@@ -326,28 +368,28 @@ namespace GE.Survival.Playground.EditorTools
         static void CliffSearch()
         {
             var o = Yard.Wall.transform.position;
-            float half = CliffGround.Columns * 4f;
+            float half = Main.Columns * 4f;
             H.Player.Place(o + new Vector3(0f, 0f, -60f), 0f);
             Physics.SyncTransforms();
-            var row = CliffGround.Rows[0].Split(' ');
-            var seen = Flood(FootOf(-half + 1f, half - 1f), -half, half, 23.2f, out _);
+            var row = Main.Rows[0];
+            var seen = Flood(FootOf(-half + 1f, half - 1f), -half, half, 21f, out _);
             Log($"search, every place he can come to from the foot by walking and by the game's ledge finder ({seen.Count} places); by column, the highest place, m over the foot:");
             var sb = new StringBuilder("   ");
-            for (int c = 0; c < CliffGround.Columns; c++)
+            for (int c = 0; c < Main.Columns; c++)
             {
-                float u = CliffGround.Col(c, 0);
+                float u = Main.Col(c);
                 var here = seen.Values.Where(n => Mathf.Abs(n.P.x - o.x - u) <= 4f).ToList();
                 float up = here.Count > 0 ? here.Max(n => n.P.y) - o.y : 0f;
                 sb.Append($"{c + 1} {row[c]} {up:0.0}; ");
                 bool handHere = row[c][0] == 'H';
                 bool next = c > 0 && row[c - 1][0] == 'H' || c + 1 < row.Length && row[c + 1][0] == 'H';
                 if (!handHere && !next && up > 6f) Fail($"search: he comes to {up:0.0} m in column {c + 1} ({row[c]})");
-                if (handHere && up < 20f) Fail($"search: he comes only to {up:0.0} m on way {row[c]}");
+                if (handHere && up < NotchM) Fail($"search: he comes only to {up:0.0} m on way {row[c]}");
             }
             Log(sb.ToString());
-            foreach (var h in CliffGround.Hands)
+            foreach (var h in Main.Hands)
             {
-                Flood(FootOf(h.U - 6f, h.U + 6f), h.U - 7f, h.U + 7f, 23.2f, out var top, 0.2f);
+                Flood(FootOf(h.U - 6f, h.U + 6f), h.U - 7f, h.U + 7f, 21f, out var top, 0.2f);
                 if (top == null)
                 {
                     CliffWhy(h);
@@ -358,13 +400,13 @@ namespace GE.Survival.Playground.EditorTools
                 Log($"   way {(h.A ? "A" : "B")}: {way.Count(n => n.Climb)} climbs: " + string.Join(", ", way.Where(n => n.Climb).Select(n => $"{n.Up:0.0} m to {n.P.y - o.y:0.0}")));
                 // the walls beside it, reached from its rests
                 var all = Flood(FootOf(h.U - 6f, h.U + 6f), h.U - 20f, h.U + 20f, 99f, out _);
-                var off = all.Values.Where(n => Mathf.Abs(n.P.x - o.x - h.U) > 4f && n.P.y - o.y > 4f && n.P.y - o.y < 22f && n.P.z - o.z < 8f).ToList();
+                var off = all.Values.Where(n => Mathf.Abs(n.P.x - o.x - h.U) > 4f && n.P.y - o.y > 4f && n.P.y - o.y < 19f && n.P.z - o.z < 8f).ToList();
                 Log($"   way {(h.A ? "A" : "B")}: places beside it, off its own 8 m, 4 to 22 m up: {off.Count}{(off.Count > 0 ? $", farthest {off.Max(n => Mathf.Abs(n.P.x - o.x - h.U)):0.0} m from its middle" : "")}");
             }
         }
 
         // why the finder stops: every verdict round the highest rest
-        static void CliffWhy(CliffGround.Hand h)
+        static void CliffWhy(CliffLine.Hand h)
         {
             var o = Yard.Wall.transform.position;
             var all = Flood(FootOf(h.U - 6f, h.U + 6f), h.U - 7f, h.U + 7f, 99f, out _, 0.2f);
@@ -418,7 +460,7 @@ namespace GE.Survival.Playground.EditorTools
             }
         }
         // the way out: the solid snow and rock along the middle of the dip, as the walker meets it
-        static void CliffDip(CliffGround.Hand h)
+        static void CliffDip(CliffLine.Hand h)
         {
             var o = Yard.Wall.transform.position;
             for (float side = -0.8f; side <= 0.81f; side += 0.8f)
@@ -447,13 +489,15 @@ namespace GE.Survival.Playground.EditorTools
             return string.Join(", ", all);
         }
 
-        static IEnumerator CliffClimb(CliffGround.Hand h, int round)
+        static IEnumerator CliffClimb(CliffLine.Hand h, int round, Vector3? from0 = null)
         {
-            string name = "way " + (h.A ? "A" : "B") + ", try " + round;
+            string name = "way " + (h.A ? "A" : "B") + (from0.HasValue ? $", from {from0.Value.y - Yard.Wall.transform.position.y:0.0} m" : "") + ", try " + round;
             var o = Yard.Wall.transform.position;
             if (round == 1) CliffDip(h);
             bool notch = false;
             yield return Put(PlaygroundCliff.Foot(h, 12f), Vector3.forward, false);
+            // Place would put him on the land's height, inside the rock
+            if (from0.HasValue) H.Player.Teleport(from0.Value + Vector3.up * 0.03f, 0f);
             rec = null;
             banned.Clear();
             (Vector3, Vector3)? led = null;
@@ -467,7 +511,7 @@ namespace GE.Survival.Playground.EditorTools
             shotEvery = 999f;
             bool done = false;
             string stop = "";
-            yield return WalkTo(PlaygroundCliff.Foot(h, 5f) + Vector3.right * (0.6f * (round - 2)), 0.3f, 8f);
+            if (!from0.HasValue) yield return WalkTo(PlaygroundCliff.Foot(h, 5f) + Vector3.right * (0.6f * (round - 2)), 0.3f, 8f);
             for (int turn = 0; turn < 70 && !done && stop == ""; turn++)
             {
                 yield return Rested(10f);
@@ -477,12 +521,12 @@ namespace GE.Survival.Playground.EditorTools
                     break;
                 }
                 var at = H.Player.transform.position;
-                if (at.z - o.z > 14f && at.y - o.y > 20f)
+                if (at.z - o.z > 14f && at.y - o.y > NotchM)
                 {
                     done = true;
                     break;
                 }
-                if (at.y - o.y > 21f && turn < 68)
+                if (at.y - o.y > NotchM && turn < 68)
                 {
                     // up in the notch: straight out through the dip
                     notch = true;
@@ -512,8 +556,8 @@ namespace GE.Survival.Playground.EditorTools
                     steps.Add($"      the same walk with the walk rules off (test only): to {free.y - o.y:0.0} m, {free.z - o.z:0.0} behind");
                     break;
                 }
-                Flood(Round(at), h.U - 5f, h.U + 5f, 21.2f, out var top, 0.2f, true, true);
-                if (top == null) Flood(Round(at), h.U - 5f, h.U + 5f, 21.2f, out top, 0.2f, false, true);
+                Flood(Round(at), h.U - 5f, h.U + 5f, NotchM, out var top, 0.2f, true, true);
+                if (top == null) Flood(Round(at), h.U - 5f, h.U + 5f, NotchM, out top, 0.2f, false, true);
                 if (top == null && falls < 3 && (at.y - o.y < 1f || banned.Count == 0 || again >= 5))
                 {
                     falls++;
@@ -524,6 +568,7 @@ namespace GE.Survival.Playground.EditorTools
                     else if (led.HasValue) banned.Add(led.Value);
                     led = null;
                     yield return Put(PlaygroundCliff.Foot(h, 5f), Vector3.forward, false);
+                    if (from0.HasValue) H.Player.Teleport(from0.Value + Vector3.up * 0.03f, 0f);
                     rec = null;
                     continue;
                 }
@@ -622,7 +667,7 @@ namespace GE.Survival.Playground.EditorTools
             string from = Out + "cliff_" + (h.A ? "A" : "B") + ".png";
             if (File.Exists(from))
             {
-                if (notch) File.Copy(from, COut + "climb_" + (h.A ? "A" : "B") + ".png", true);
+                if (notch) File.Copy(from, COut + "climb_" + (h.A ? "A" : "B") + (from0.HasValue ? "_upper" : "") + ".png", true);
                 File.Delete(from);
             }
             Log($"{name}, real keys, bare hands: {(done ? "ON TOP and out of the dip" : "NOT UP: " + stop)}, ends {end.y - o.y:0.0} m up, {end.z - o.z:0.0} m behind the front; {climbs} climbs, {misses} misses, {spots} spots left for a better one, {falls} new starts, {Time.time - started:0} s, stamina never under {least:0}");
@@ -634,14 +679,14 @@ namespace GE.Survival.Playground.EditorTools
         static IEnumerator CliffPush()
         {
             var o = Yard.Wall.transform.position;
-            float half = CliffGround.Columns * 4f;
+            float half = Main.Columns * 4f;
             var best = new SortedDictionary<int, (float up, float u)>();
             var held = new SortedDictionary<int, float>();
             int runs = 0;
             for (float u = -half + 0.5f; u < half; u += 1f)
             {
                 int col = Mathf.FloorToInt((u + half) / 8f);
-                if (CliffGround.Rows[0].Split(' ')[col][0] == 'H') continue;
+                if (Main.Rows[0][col][0] == 'H') continue;
                 runs++;
                 yield return Put(o + new Vector3(u, 0f, -5f), Vector3.forward, false);
                 rec = null;
@@ -665,7 +710,7 @@ namespace GE.Survival.Playground.EditorTools
                 if (!best.TryGetValue(col, out var b) || up > b.up) best[col] = (up, u);
                 held[col] = Mathf.Max(held.TryGetValue(col, out float hh) ? hh : 0f, hold);
             }
-            var row = CliffGround.Rows[0].Split(' ');
+            var row = Main.Rows[0];
             Log($"push: {runs} runs at the plain wall, 1 m apart, 6 s each, Space all the time; by column, highest in the air / highest he stood, m:");
             Log("   " + string.Join("; ", best.Select(b => $"{b.Key + 1} {row[b.Key]} {b.Value.up:0.0}/{held[b.Key]:0.0}")));
             foreach (var b in held) if (b.Value > 3.3f) Fail($"push: he stood {b.Value:0.0} m up in column {b.Key + 1} ({row[b.Key]})");
@@ -708,13 +753,13 @@ namespace GE.Survival.Playground.EditorTools
         {
             var o = Yard.Wall.transform.position;
             var pg = H.GetComponent<PlaygroundFreeClimb>();
-            var row1 = CliffGround.Rows[0].Split(' ');
+            var row1 = Main.Rows[0];
             Log("fall: over the top edge; where he comes to rest");
             var cols = new[] { 1, 6, 7, 8, 9, 10, 13 };
             foreach (int c in cols)
                 foreach (bool run in new[] { false, true })
                 {
-                    float u = CliffGround.Col(c, 0) + 1f;
+                    float u = Main.Col(c) + 1f;
                     yield return Put(o + new Vector3(u, 26f, run ? 13f : 9f), Vector3.back, false);
                     rec = null;
                     pg.AddHealth(100f);
@@ -745,7 +790,7 @@ namespace GE.Survival.Playground.EditorTools
                     yield return Rested(8f);
                     yield return Frames(180);
                     var e = H.Player.transform.position - o;
-                    string[] r2 = CliffGround.Rows[1].Split(' ');
+                    string[] r2 = Main.Rows[1];
                     Log($"   column {c + 1} (row 1 {row1[c]}, row 2 {r2[c + 1]}), {(run ? "running" : "walking")}: from {topY:0.0} m; {(off ? $"first on his feet at {firstStop:0.0} m, rests at {e.y:0.0} m, {e.z:0.0} m behind the front, life {life:0} to {pg.Health:0}" : $"did not go over ({note})")}");
                     if (off && e.y > 4f)
                     {
@@ -773,9 +818,11 @@ namespace GE.Survival.Playground.EditorTools
                     float worst = 0f, steep = 0f;
                     string where = "";
                     var rules = H.Player.Rules;
-                    for (int c = 1; c < CliffGround.Columns; c++)
+                    for (int c = 1; c < Main.Columns; c++)
                     {
-                        float u = CliffGround.Col(c, 0) - 3.5f;
+                        // the 4 m deep notch is no place for a walk along the edge
+                        if (Main.Rows[0][c][0] == 'H') continue;
+                        float u = Main.Col(c) - 3.5f;
                         yield return Put(o + new Vector3(u, 24f, back), Vector3.right, false);
                         rec = null;
                         if (!LedgeFind.Down(H.Climber.Query(), o + new Vector3(u, 30f, back), 10f, out var top, out _, out _)) continue;

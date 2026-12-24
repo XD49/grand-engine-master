@@ -17,32 +17,32 @@ MonoBehaviour:
     near: {fileID: -5794188254175259665, guid: 1591e4fa6b0eda64c9cd784b52cdc78f, type: 3}
     solid: {fileID: 3563062938282743094, guid: 1591e4fa6b0eda64c9cd784b52cdc78f, type: 3}
     far: {fileID: -4307912274824642398, guid: c239aee7423049c48a416f53dac0f955, type: 3}
-    rock: {fileID: 2100000, guid: 297c961672bb12c4d8c6d3f931540b06, type: 2}
+    rock: {fileID: 2100000, guid: 618f716afe3f8914b85fbe146e5932cc, type: 2}
   - name: Cliff_Hand_A2
     near: {fileID: 5772071136328509918, guid: 3f96d67f51b0a4e4f9e474bf0f1af2b6, type: 3}
     solid: {fileID: 2140128105218452981, guid: 3f96d67f51b0a4e4f9e474bf0f1af2b6, type: 3}
     far: {fileID: 2397388380589009993, guid: f04ad6186f428eb45900d77e2af9ec8e, type: 3}
-    rock: {fileID: 2100000, guid: 297c961672bb12c4d8c6d3f931540b06, type: 2}
+    rock: {fileID: 2100000, guid: 618f716afe3f8914b85fbe146e5932cc, type: 2}
   - name: Cliff_Hand_A3
     near: {fileID: 4767537257173574658, guid: ed365c9c444c412469900cce5b3a5bcd, type: 3}
     solid: {fileID: -2664010218436734973, guid: ed365c9c444c412469900cce5b3a5bcd, type: 3}
     far: {fileID: -6390265664248135862, guid: 695a98f8b973ec742a8a1204e4478eda, type: 3}
-    rock: {fileID: 2100000, guid: 297c961672bb12c4d8c6d3f931540b06, type: 2}
+    rock: {fileID: 2100000, guid: 618f716afe3f8914b85fbe146e5932cc, type: 2}
   - name: Cliff_Hand_B1
     near: {fileID: -2780145215307131186, guid: 745606d433625694496bcb0c9d0f93f5, type: 3}
     solid: {fileID: 2586672384865287138, guid: 745606d433625694496bcb0c9d0f93f5, type: 3}
     far: {fileID: 2159434641725494515, guid: 238459b42b9e5414599a861e114795a2, type: 3}
-    rock: {fileID: 2100000, guid: bac26d400fcba874e85a9f1b45228608, type: 2}
+    rock: {fileID: 2100000, guid: a9ca93ecd4320224c9358ca58e12d2c2, type: 2}
   - name: Cliff_Hand_B2
     near: {fileID: 5045573865216115786, guid: 72b65309599b3fa4c928472dcdfef895, type: 3}
     solid: {fileID: -593476386757506171, guid: 72b65309599b3fa4c928472dcdfef895, type: 3}
     far: {fileID: -3425963743027756750, guid: 7196eb6021fb8f0448a911b1ecdb8610, type: 3}
-    rock: {fileID: 2100000, guid: bac26d400fcba874e85a9f1b45228608, type: 2}
+    rock: {fileID: 2100000, guid: a9ca93ecd4320224c9358ca58e12d2c2, type: 2}
   - name: Cliff_Hand_B3
     near: {fileID: 502516859314115025, guid: 8e99e914cf9dc9144882fbb346d5d734, type: 3}
     solid: {fileID: 2399897273446741509, guid: 8e99e914cf9dc9144882fbb346d5d734, type: 3}
     far: {fileID: 6873281557073542024, guid: cc1f6e58291ad5b418c9a9a8d3b02c3f, type: 3}
-    rock: {fileID: 2100000, guid: bac26d400fcba874e85a9f1b45228608, type: 2}
+    rock: {fileID: 2100000, guid: a9ca93ecd4320224c9358ca58e12d2c2, type: 2}
   - name: Cliff_Hand_Cone_A
     near: {fileID: 3738642792162843653, guid: 01631cfe2775a564a83f7f7bb2a9b4cb, type: 3}
     solid: {fileID: 5482936941276406931, guid: 01631cfe2775a564a83f7f7bb2a9b4cb, type: 3}
@@ -112,6 +112,26 @@ MonoBehaviour:
     near: {fileID: -2232834099220797655, guid: ad334cf90724e1f4da7b0c926cf85921, type: 3}
     solid: {fileID: -4583839574506216628, guid: ad334cf90724e1f4da7b0c926cf85921, type: 3}
     far: {fileID: -3869949188677761653, guid: e8a34329524b4b74fb70afcf655c6053, type: 3}
+    rock: {fileID: 0}
+  - name: Cliff_Snow_Cap_Turn15_In
+    near: {fileID: -2723914048505974376, guid: 1335ae4fb453b0b40a59a16bd6ce9654, type: 3}
+    solid: {fileID: 6847229629753242536, guid: 1335ae4fb453b0b40a59a16bd6ce9654, type: 3}
+    far: {fileID: -2247743538277188485, guid: c2724379fbb2b114f81541e30655442c, type: 3}
+    rock: {fileID: 0}
+  - name: Cliff_Snow_Cap_Turn15_InB
+    near: {fileID: -8753084062561441402, guid: b8cebdb3e0af05241b14da675088447c, type: 3}
+    solid: {fileID: -355249910510478590, guid: b8cebdb3e0af05241b14da675088447c, type: 3}
+    far: {fileID: 41999878675338602, guid: b904ffac1ccae0444a77e7cfa26e1972, type: 3}
+    rock: {fileID: 0}
+  - name: Cliff_Snow_Cap_Turn15_Out
+    near: {fileID: -4222793745373082058, guid: 67233b5ad2e967f4ca697a7faf96518e, type: 3}
+    solid: {fileID: -4884785237013854493, guid: 67233b5ad2e967f4ca697a7faf96518e, type: 3}
+    far: {fileID: 1164432227196054501, guid: 0a86553fa06eaed41904d790c499aa5e, type: 3}
+    rock: {fileID: 0}
+  - name: Cliff_Snow_Cap_Turn15_OutB
+    near: {fileID: -7485861107491815305, guid: c41c5796a4b04464f90f5f6ae3cec4b6, type: 3}
+    solid: {fileID: -1322628900963711356, guid: c41c5796a4b04464f90f5f6ae3cec4b6, type: 3}
+    far: {fileID: 3061390758727198026, guid: 1f275b7b19d0f6a47bfa1d3f5b9504cf, type: 3}
     rock: {fileID: 0}
   - name: Cliff_Snow_Skirt_End_L
     near: {fileID: -746094292201543338, guid: 51c26e82302a21849a03edb6ae55b0eb, type: 3}
@@ -232,5 +252,65 @@ MonoBehaviour:
     near: {fileID: -3667508546883474925, guid: b3da76bdbb302b744bd779621b311b32, type: 3}
     solid: {fileID: 7044741530536511299, guid: b3da76bdbb302b744bd779621b311b32, type: 3}
     far: {fileID: 7262792109294956968, guid: 6d69bd5a7e2dc8b42b25f12cf1cd797d, type: 3}
+    rock: {fileID: 2100000, guid: fe55aefda718b234ca5f7a43b532a9a8, type: 2}
+  - name: Cliff_Steep_Turn15_In_Row1
+    near: {fileID: -2527729276095380975, guid: 50c99dc8384f6ce4bafa1945ce534724, type: 3}
+    solid: {fileID: 2316867440391384170, guid: 50c99dc8384f6ce4bafa1945ce534724, type: 3}
+    far: {fileID: 5455212449400694687, guid: 0e86f1798b25b6b44b7ae001b069a4db, type: 3}
+    rock: {fileID: 2100000, guid: a9b89c633e10db44e88b01800a41a265, type: 2}
+  - name: Cliff_Steep_Turn15_In_Row2
+    near: {fileID: -4842698991747959478, guid: c71d28d8eadef0740810b90f3970924a, type: 3}
+    solid: {fileID: -3813225551581892070, guid: c71d28d8eadef0740810b90f3970924a, type: 3}
+    far: {fileID: -3640888089769787072, guid: 1fa8e56adedcc674dba244e5f34d9315, type: 3}
+    rock: {fileID: 2100000, guid: a9b89c633e10db44e88b01800a41a265, type: 2}
+  - name: Cliff_Steep_Turn15_In_Row3
+    near: {fileID: -483943296649981832, guid: 4c6e71e47ef0f5f44b308e96288611ae, type: 3}
+    solid: {fileID: -8325456697475305822, guid: 4c6e71e47ef0f5f44b308e96288611ae, type: 3}
+    far: {fileID: 3139723779830251906, guid: 65344081d7e6e98479eb2ac98c1c41b2, type: 3}
+    rock: {fileID: 2100000, guid: 663865fe3aab2d14790c7e9c98d00671, type: 2}
+  - name: Cliff_Steep_Turn15_InB_Row1
+    near: {fileID: 3956036890270170450, guid: 7bab6ced0a862874bbd762d8bbedc08e, type: 3}
+    solid: {fileID: -6867753211715189788, guid: 7bab6ced0a862874bbd762d8bbedc08e, type: 3}
+    far: {fileID: -7971586315837378865, guid: d8f37c78587a494428af4f1d7774e530, type: 3}
+    rock: {fileID: 2100000, guid: a9b89c633e10db44e88b01800a41a265, type: 2}
+  - name: Cliff_Steep_Turn15_InB_Row2
+    near: {fileID: -4417696885417148646, guid: 6a9b1c51daf4ea449997ef1142095417, type: 3}
+    solid: {fileID: 228533271406695997, guid: 6a9b1c51daf4ea449997ef1142095417, type: 3}
+    far: {fileID: 5582263272843939706, guid: 6b4750fb8de43bf409867f809428ae03, type: 3}
+    rock: {fileID: 2100000, guid: a9b89c633e10db44e88b01800a41a265, type: 2}
+  - name: Cliff_Steep_Turn15_InB_Row3
+    near: {fileID: 1520821986747655498, guid: d1d13780edcab3743b2c922b259a365b, type: 3}
+    solid: {fileID: 2193118686118267613, guid: d1d13780edcab3743b2c922b259a365b, type: 3}
+    far: {fileID: -1765626642827086685, guid: 7b6d429f078e45149a3ffda1ea0e3f29, type: 3}
+    rock: {fileID: 2100000, guid: fe55aefda718b234ca5f7a43b532a9a8, type: 2}
+  - name: Cliff_Steep_Turn15_Out_Row1
+    near: {fileID: -4272065808422402802, guid: 879a6437701702f4d847fee7142f83f9, type: 3}
+    solid: {fileID: -2303515669053974988, guid: 879a6437701702f4d847fee7142f83f9, type: 3}
+    far: {fileID: -1490147906317477769, guid: b9cc8613e803e37488c58840aa398c04, type: 3}
+    rock: {fileID: 2100000, guid: a9b89c633e10db44e88b01800a41a265, type: 2}
+  - name: Cliff_Steep_Turn15_Out_Row2
+    near: {fileID: 4952094502354341214, guid: 42ae22cacd505254481717096e7cf2e4, type: 3}
+    solid: {fileID: 602577624819286696, guid: 42ae22cacd505254481717096e7cf2e4, type: 3}
+    far: {fileID: 6499689541051054001, guid: 5492b83093c65364b9445b0abb424e8a, type: 3}
+    rock: {fileID: 2100000, guid: a9b89c633e10db44e88b01800a41a265, type: 2}
+  - name: Cliff_Steep_Turn15_Out_Row3
+    near: {fileID: -4621869518547154242, guid: 227f867bd3d2287479f9e31d2be865da, type: 3}
+    solid: {fileID: 3486763235559399600, guid: 227f867bd3d2287479f9e31d2be865da, type: 3}
+    far: {fileID: -419745386484091383, guid: 3002bd0989df1d14dbed40147ac39d59, type: 3}
+    rock: {fileID: 2100000, guid: 663865fe3aab2d14790c7e9c98d00671, type: 2}
+  - name: Cliff_Steep_Turn15_OutB_Row1
+    near: {fileID: -8274293334783728067, guid: 2a10a47f8304af54da5ca197d52a70c6, type: 3}
+    solid: {fileID: 8728386336310651719, guid: 2a10a47f8304af54da5ca197d52a70c6, type: 3}
+    far: {fileID: 5695236790420733212, guid: f4a63f01f4b62c440882c370158a3d84, type: 3}
+    rock: {fileID: 2100000, guid: a9b89c633e10db44e88b01800a41a265, type: 2}
+  - name: Cliff_Steep_Turn15_OutB_Row2
+    near: {fileID: 8833912948964890208, guid: 02c3925104e23234f949d6931cb50f28, type: 3}
+    solid: {fileID: -1346657252469373873, guid: 02c3925104e23234f949d6931cb50f28, type: 3}
+    far: {fileID: 1350480648452292840, guid: e98e5386a62cc084eb190141d9f7b577, type: 3}
+    rock: {fileID: 2100000, guid: a9b89c633e10db44e88b01800a41a265, type: 2}
+  - name: Cliff_Steep_Turn15_OutB_Row3
+    near: {fileID: -7854079971433638122, guid: c7ef8effe15a0004a9daf3bcf4386e47, type: 3}
+    solid: {fileID: -7498309793786642118, guid: c7ef8effe15a0004a9daf3bcf4386e47, type: 3}
+    far: {fileID: 5551623472529122032, guid: d4064aaaed0ce2a4dbd51194176f666f, type: 3}
     rock: {fileID: 2100000, guid: fe55aefda718b234ca5f7a43b532a9a8, type: 2}
   farRock: {fileID: 2100000, guid: 2b11b5cf3f5af134d9062f9bffc8fa1e, type: 2}

@@ -1,0 +1,80 @@
+== MAIN WALL, files as they are. Number = worst 8 x 8 patch, how far its grey moves at the swap, of 255 (Art's limit 3)
+HUD1    calm noon, light 1.00; the crash floor at 17.3 m; the tail's end 465 m; fog share on the floor at 100 / 150 / 210 / 300 m: 0.59 / 0.96 / 0.98 / 0.98
+HUD1    SWAP day fog foot  0 m over the eye, straight on| 90 m: 27.5 | 120 m: 9.8 | 150 m: 6.4 | 180 m: 4.9 | 210 m: 4.7 | 240 m: 3.6 | 300 m: 1.7 | 400 m: 1.4
+HUD1    SWAP day fog foot  0 m over the eye, side 45    | 90 m: 32.6 | 120 m: 12.7 | 150 m: 9.0 | 180 m: 8.0 | 210 m: 7.6 | 240 m: 7.2 | 300 m: 6.8 | 400 m: 4.7
+HUD1    SWAP day fog foot  0 m over the eye, side 20    | 90 m: 29.4 | 120 m: 12.4 | 150 m: 7.9 | 180 m: 8.6 | 210 m: 5.9 | 240 m: 6.5 | 300 m: 5.4 | 400 m: 2.6
+HUD1    SWAP NO FOG  foot  0 m over the eye, straight on| 90 m: 107.2 | 120 m: 97.7 | 150 m: 88.8 | 180 m: 75.5 | 210 m: 68.4 | 240 m: 48.2 | 300 m: 29.6 | 400 m: 31.3
+HUD1    SWAP NO FOG  foot  0 m over the eye, side 45    | 90 m: 128.3 | 120 m: 127.8 | 150 m: 125.8 | 180 m: 124.8 | 210 m: 125.0 | 240 m: 126.4 | 300 m: 125.9 | 400 m: 123.3
+HUD1    SWAP NO FOG  foot  0 m over the eye, side 20    | 90 m: 124.8 | 120 m: 125.2 | 150 m: 124.7 | 180 m: 116.8 | 210 m: 105.7 | 240 m: 122.1 | 300 m: 104.5 | 400 m: 44.0
+HUD1    SWAP day fog foot 20 m over the eye, straight on| 90 m: 30.3 | 120 m: 16.0 | 150 m: 10.9 | 180 m: 9.4 | 210 m: 7.6 | 240 m: 5.2 | 300 m: 3.8 | 400 m: 1.8
+HUD1    SWAP day fog foot 20 m over the eye, side 45    | 90 m: 34.9 | 120 m: 21.3 | 150 m: 18.4 | 180 m: 17.2 | 210 m: 16.5 | 240 m: 15.6 | 300 m: 13.7 | 400 m: 10.5
+HUD1    SWAP day fog foot 20 m over the eye, side 20    | 90 m: 34.1 | 120 m: 20.7 | 150 m: 17.5 | 180 m: 13.8 | 210 m: 13.1 | 240 m: 14.3 | 300 m: 9.7 | 400 m: 4.0
+HUD1    SWAP NO FOG  foot 20 m over the eye, straight on| 90 m: 100.8 | 120 m: 92.2 | 150 m: 84.7 | 180 m: 67.4 | 210 m: 56.9 | 240 m: 44.8 | 300 m: 33.6 | 400 m: 23.2
+HUD1    SWAP NO FOG  foot 20 m over the eye, side 45    | 90 m: 125.8 | 120 m: 125.5 | 150 m: 126.6 | 180 m: 125.1 | 210 m: 125.7 | 240 m: 124.6 | 300 m: 125.1 | 400 m: 117.4
+HUD1    SWAP NO FOG  foot 20 m over the eye, side 20    | 90 m: 122.2 | 120 m: 121.3 | 150 m: 123.3 | 180 m: 100.6 | 210 m: 104.9 | 240 m: 119.0 | 300 m: 87.4 | 400 m: 45.2
+HUD1    SWAP day fog foot 40 m over the eye, straight on| 90 m: 45.2 | 120 m: 23.0 | 150 m: 13.5 | 180 m: 15.7 | 210 m: 10.6 | 240 m: 9.8 | 300 m: 6.1 | 400 m: 3.3
+HUD1    SWAP day fog foot 40 m over the eye, side 45    | 90 m: 41.0 | 120 m: 33.2 | 150 m: 31.1 | 180 m: 30.1 | 210 m: 27.4 | 240 m: 25.6 | 300 m: 21.8 | 400 m: 12.7
+HUD1    SWAP day fog foot 40 m over the eye, side 20    | 90 m: - | 120 m: - | 150 m: 28.4 | 180 m: 20.8 | 210 m: 19.5 | 240 m: 21.4 | 300 m: 15.9 | 400 m: 6.2
+HUD1    SWAP NO FOG  foot 40 m over the eye, straight on| 90 m: 147.3 | 120 m: 87.2 | 150 m: 57.9 | 180 m: 68.4 | 210 m: 48.2 | 240 m: 48.9 | 300 m: 32.0 | 400 m: 22.4
+HUD1    SWAP NO FOG  foot 40 m over the eye, side 45    | 90 m: 119.7 | 120 m: 118.4 | 150 m: 116.5 | 180 m: 117.7 | 210 m: 114.3 | 240 m: 112.5 | 300 m: 110.6 | 400 m: 78.4
+HUD1    SWAP NO FOG  foot 40 m over the eye, side 20    | 90 m: - | 120 m: - | 150 m: 103.1 | 180 m: 79.3 | 210 m: 79.0 | 240 m: 94.3 | 300 m: 76.4 | 400 m: 37.6
+== BEND WALL, files as they are. Number = worst 8 x 8 patch, how far its grey moves at the swap, of 255 (Art's limit 3)
+HUD1    calm noon, light 1.00; the crash floor at 17.3 m; the tail's end 465 m; fog share on the floor at 100 / 150 / 210 / 300 m: 0.59 / 0.96 / 0.98 / 0.98
+HUD1    SWAP day fog foot  0 m over the eye, straight on| 90 m: 33.9 | 120 m: 9.9 | 150 m: 5.8 | 180 m: 5.6 | 210 m: 3.8 | 240 m: 3.3 | 300 m: 3.5 | 400 m: 2.1
+HUD1    SWAP day fog foot  0 m over the eye, side 45    | 90 m: 29.0 | 120 m: 10.4 | 150 m: 6.1 | 180 m: 4.8 | 210 m: 4.3 | 240 m: 3.6 | 300 m: 2.8 | 400 m: 2.0
+HUD1    SWAP day fog foot  0 m over the eye, side 20    | 90 m: 0.0 | 120 m: 0.0 | 150 m: 0.0 | 180 m: 0.0 | 210 m: 0.0 | 240 m: 2.1 | 300 m: 3.3 | 400 m: 2.2
+HUD1    SWAP NO FOG  foot  0 m over the eye, straight on| 90 m: 103.9 | 120 m: 86.9 | 150 m: 75.8 | 180 m: 62.0 | 210 m: 46.7 | 240 m: 41.7 | 300 m: 37.0 | 400 m: 27.4
+HUD1    SWAP NO FOG  foot  0 m over the eye, side 45    | 90 m: 100.4 | 120 m: 85.4 | 150 m: 68.5 | 180 m: 66.8 | 210 m: 58.7 | 240 m: 45.7 | 300 m: 34.7 | 400 m: 32.2
+HUD1    SWAP NO FOG  foot  0 m over the eye, side 20    | 90 m: 0.0 | 120 m: 0.0 | 150 m: 0.0 | 180 m: 0.0 | 210 m: 0.1 | 240 m: 27.0 | 300 m: 32.7 | 400 m: 31.3
+HUD1    SWAP day fog foot 20 m over the eye, straight on| 90 m: 47.5 | 120 m: 19.8 | 150 m: 8.7 | 180 m: 6.0 | 210 m: 5.4 | 240 m: 4.9 | 300 m: 3.6 | 400 m: 2.0
+HUD1    SWAP day fog foot 20 m over the eye, side 45    | 90 m: 36.1 | 120 m: 12.7 | 150 m: 8.7 | 180 m: 6.5 | 210 m: 5.5 | 240 m: 5.5 | 300 m: 4.3 | 400 m: 2.4
+HUD1    SWAP day fog foot 20 m over the eye, side 20    | 90 m: 49.8 | 120 m: 25.8 | 150 m: 9.3 | 180 m: 2.8 | 210 m: 2.0 | 240 m: 2.0 | 300 m: 1.5 | 400 m: 1.0
+HUD1    SWAP NO FOG  foot 20 m over the eye, straight on| 90 m: 156.4 | 120 m: 146.7 | 150 m: 94.5 | 180 m: 78.7 | 210 m: 57.4 | 240 m: 42.3 | 300 m: 40.7 | 400 m: 25.6
+HUD1    SWAP NO FOG  foot 20 m over the eye, side 45    | 90 m: 145.3 | 120 m: 113.7 | 150 m: 112.5 | 180 m: 60.7 | 210 m: 66.5 | 240 m: 41.4 | 300 m: 35.8 | 400 m: 21.9
+HUD1    SWAP NO FOG  foot 20 m over the eye, side 20    | 90 m: 138.6 | 120 m: 117.3 | 150 m: 86.9 | 180 m: 67.5 | 210 m: 57.2 | 240 m: 55.5 | 300 m: 45.5 | 400 m: 37.3
+HUD1    SWAP day fog foot 40 m over the eye, straight on| 90 m: 56.3 | 120 m: 29.0 | 150 m: 14.5 | 180 m: 15.2 | 210 m: 10.5 | 240 m: 7.5 | 300 m: 6.4 | 400 m: 3.7
+HUD1    SWAP day fog foot 40 m over the eye, side 45    | 90 m: 37.2 | 120 m: 16.4 | 150 m: 13.2 | 180 m: 12.3 | 210 m: 10.0 | 240 m: 7.0 | 300 m: 5.1 | 400 m: 3.4
+HUD1    SWAP day fog foot 40 m over the eye, side 20    | 90 m: - | 120 m: - | 150 m: 14.8 | 180 m: 8.6 | 210 m: 6.4 | 240 m: 6.0 | 300 m: 3.6 | 400 m: 2.3
+HUD1    SWAP NO FOG  foot 40 m over the eye, straight on| 90 m: 158.7 | 120 m: 147.5 | 150 m: 101.1 | 180 m: 73.9 | 210 m: 105.9 | 240 m: 73.9 | 300 m: 31.9 | 400 m: 26.5
+HUD1    SWAP NO FOG  foot 40 m over the eye, side 45    | 90 m: 128.9 | 120 m: 110.0 | 150 m: 86.7 | 180 m: 80.4 | 210 m: 62.9 | 240 m: 50.8 | 300 m: 34.2 | 400 m: 29.5
+HUD1    SWAP NO FOG  foot 40 m over the eye, side 20    | 90 m: - | 120 m: - | 150 m: 87.7 | 180 m: 84.2 | 210 m: 68.5 | 240 m: 64.5 | 300 m: 46.1 | 400 m: 43.2
+== MAIN WALL, far caps' bend values mended in memory (test only). Number = worst 8 x 8 patch, how far its grey moves at the swap, of 255 (Art's limit 3)
+HUD1    calm noon, light 1.00; the crash floor at 17.3 m; the tail's end 465 m; fog share on the floor at 100 / 150 / 210 / 300 m: 0.59 / 0.96 / 0.98 / 0.98
+HUD1    SWAP day fog foot  0 m over the eye, straight on| 90 m: 17.6 | 120 m: 6.9 | 150 m: 3.4 | 180 m: 2.7 | 210 m: 3.5 | 240 m: 1.9 | 300 m: 1.1 | 400 m: 0.6
+HUD1    SWAP day fog foot  0 m over the eye, side 45    | 90 m: 27.6 | 120 m: 11.3 | 150 m: 7.8 | 180 m: 7.4 | 210 m: 7.5 | 240 m: 6.7 | 300 m: 6.3 | 400 m: 3.7
+HUD1    SWAP day fog foot  0 m over the eye, side 20    | 90 m: 14.9 | 120 m: 5.4 | 150 m: 3.5 | 180 m: 3.1 | 210 m: 2.6 | 240 m: 2.5 | 300 m: 1.4 | 400 m: 1.5
+HUD1    SWAP NO FOG  foot  0 m over the eye, straight on| 90 m: 74.2 | 120 m: 46.9 | 150 m: 33.4 | 180 m: 30.5 | 210 m: 20.4 | 240 m: 22.2 | 300 m: 12.0 | 400 m: 9.7
+HUD1    SWAP NO FOG  foot  0 m over the eye, side 45    | 90 m: 123.7 | 120 m: 120.2 | 150 m: 119.3 | 180 m: 122.0 | 210 m: 121.1 | 240 m: 114.7 | 300 m: 108.0 | 400 m: 90.3
+HUD1    SWAP NO FOG  foot  0 m over the eye, side 20    | 90 m: 59.8 | 120 m: 57.6 | 150 m: 41.9 | 180 m: 41.3 | 210 m: 43.6 | 240 m: 36.8 | 300 m: 19.3 | 400 m: 17.3
+HUD1    SWAP day fog foot 20 m over the eye, straight on| 90 m: 19.1 | 120 m: 8.8 | 150 m: 5.8 | 180 m: 3.6 | 210 m: 2.8 | 240 m: 2.3 | 300 m: 1.4 | 400 m: 0.6
+HUD1    SWAP day fog foot 20 m over the eye, side 45    | 90 m: 26.1 | 120 m: 15.3 | 150 m: 16.8 | 180 m: 16.0 | 210 m: 14.0 | 240 m: 12.5 | 300 m: 10.3 | 400 m: 6.4
+HUD1    SWAP day fog foot 20 m over the eye, side 20    | 90 m: 31.2 | 120 m: 9.8 | 150 m: 6.0 | 180 m: 6.1 | 210 m: 5.6 | 240 m: 5.0 | 300 m: 1.9 | 400 m: 1.2
+HUD1    SWAP NO FOG  foot 20 m over the eye, straight on| 90 m: 68.3 | 120 m: 55.7 | 150 m: 41.3 | 180 m: 31.8 | 210 m: 18.7 | 240 m: 21.9 | 300 m: 13.9 | 400 m: 7.3
+HUD1    SWAP NO FOG  foot 20 m over the eye, side 45    | 90 m: 87.4 | 120 m: 95.5 | 150 m: 109.1 | 180 m: 114.6 | 210 m: 106.6 | 240 m: 94.6 | 300 m: 85.3 | 400 m: 63.3
+HUD1    SWAP NO FOG  foot 20 m over the eye, side 20    | 90 m: 99.6 | 120 m: 58.0 | 150 m: 44.3 | 180 m: 40.9 | 210 m: 41.9 | 240 m: 33.2 | 300 m: 14.8 | 400 m: 12.2
+HUD1    SWAP day fog foot 40 m over the eye, straight on| 90 m: 45.2 | 120 m: 10.3 | 150 m: 7.3 | 180 m: 7.1 | 210 m: 6.5 | 240 m: 4.8 | 300 m: 2.2 | 400 m: 0.9
+HUD1    SWAP day fog foot 40 m over the eye, side 45    | 90 m: 21.4 | 120 m: 20.0 | 150 m: 18.2 | 180 m: 17.7 | 210 m: 21.9 | 240 m: 22.1 | 300 m: 13.1 | 400 m: 7.7
+HUD1    SWAP day fog foot 40 m over the eye, side 20    | 90 m: - | 120 m: - | 150 m: 10.9 | 180 m: 11.3 | 210 m: 9.0 | 240 m: 8.0 | 300 m: 3.4 | 400 m: 2.7
+HUD1    SWAP NO FOG  foot 40 m over the eye, straight on| 90 m: 147.3 | 120 m: 41.4 | 150 m: 31.7 | 180 m: 31.1 | 210 m: 31.0 | 240 m: 22.9 | 300 m: 13.3 | 400 m: 7.6
+HUD1    SWAP NO FOG  foot 40 m over the eye, side 45    | 90 m: 54.2 | 120 m: 65.6 | 150 m: 61.6 | 180 m: 64.4 | 210 m: 88.5 | 240 m: 92.5 | 300 m: 61.9 | 400 m: 42.5
+HUD1    SWAP NO FOG  foot 40 m over the eye, side 20    | 90 m: - | 120 m: - | 150 m: 44.1 | 180 m: 45.5 | 210 m: 36.4 | 240 m: 34.2 | 300 m: 18.3 | 400 m: 17.3
+== BEND WALL, far caps' bend values mended in memory (test only). Number = worst 8 x 8 patch, how far its grey moves at the swap, of 255 (Art's limit 3)
+HUD1    calm noon, light 1.00; the crash floor at 17.3 m; the tail's end 465 m; fog share on the floor at 100 / 150 / 210 / 300 m: 0.59 / 0.96 / 0.98 / 0.98
+HUD1    SWAP day fog foot  0 m over the eye, straight on| 90 m: 17.7 | 120 m: 6.1 | 150 m: 5.8 | 180 m: 3.8 | 210 m: 3.4 | 240 m: 3.1 | 300 m: 2.6 | 400 m: 1.2
+HUD1    SWAP day fog foot  0 m over the eye, side 45    | 90 m: 11.5 | 120 m: 4.6 | 150 m: 3.5 | 180 m: 2.5 | 210 m: 1.9 | 240 m: 1.7 | 300 m: 1.6 | 400 m: 1.0
+HUD1    SWAP day fog foot  0 m over the eye, side 20    | 90 m: 0.0 | 120 m: 0.0 | 150 m: 0.0 | 180 m: 0.0 | 210 m: 0.0 | 240 m: 0.6 | 300 m: 2.2 | 400 m: 1.2
+HUD1    SWAP NO FOG  foot  0 m over the eye, straight on| 90 m: 70.2 | 120 m: 44.5 | 150 m: 39.1 | 180 m: 40.0 | 210 m: 25.3 | 240 m: 21.3 | 300 m: 13.8 | 400 m: 10.1
+HUD1    SWAP NO FOG  foot  0 m over the eye, side 45    | 90 m: 51.9 | 120 m: 36.0 | 150 m: 31.8 | 180 m: 28.0 | 210 m: 25.9 | 240 m: 22.0 | 300 m: 17.1 | 400 m: 10.4
+HUD1    SWAP NO FOG  foot  0 m over the eye, side 20    | 90 m: 0.0 | 120 m: 0.0 | 150 m: 0.0 | 180 m: 0.0 | 210 m: 0.2 | 240 m: 0.6 | 300 m: 8.2 | 400 m: 10.4
+HUD1    SWAP day fog foot 20 m over the eye, straight on| 90 m: 47.7 | 120 m: 19.9 | 150 m: 5.4 | 180 m: 3.7 | 210 m: 3.3 | 240 m: 2.0 | 300 m: 2.0 | 400 m: 1.1
+HUD1    SWAP day fog foot 20 m over the eye, side 45    | 90 m: 36.2 | 120 m: 12.8 | 150 m: 5.3 | 180 m: 3.4 | 210 m: 2.7 | 240 m: 2.3 | 300 m: 1.6 | 400 m: 1.0
+HUD1    SWAP day fog foot 20 m over the eye, side 20    | 90 m: 33.9 | 120 m: 22.6 | 150 m: 9.2 | 180 m: 2.8 | 210 m: 2.2 | 240 m: 2.0 | 300 m: 1.5 | 400 m: 1.0
+HUD1    SWAP NO FOG  foot 20 m over the eye, straight on| 90 m: 156.4 | 120 m: 146.7 | 150 m: 94.6 | 180 m: 78.7 | 210 m: 57.2 | 240 m: 40.4 | 300 m: 40.7 | 400 m: 24.5
+HUD1    SWAP NO FOG  foot 20 m over the eye, side 45    | 90 m: 145.3 | 120 m: 113.7 | 150 m: 112.5 | 180 m: 60.7 | 210 m: 66.5 | 240 m: 40.6 | 300 m: 29.0 | 400 m: 19.9
+HUD1    SWAP NO FOG  foot 20 m over the eye, side 20    | 90 m: 138.5 | 120 m: 117.3 | 150 m: 86.9 | 180 m: 67.5 | 210 m: 57.2 | 240 m: 55.5 | 300 m: 45.5 | 400 m: 37.3
+HUD1    SWAP day fog foot 40 m over the eye, straight on| 90 m: 55.8 | 120 m: 29.0 | 150 m: 11.8 | 180 m: 7.9 | 210 m: 10.5 | 240 m: 7.0 | 300 m: 2.8 | 400 m: 1.9
+HUD1    SWAP day fog foot 40 m over the eye, side 45    | 90 m: 37.2 | 120 m: 16.4 | 150 m: 9.4 | 180 m: 8.3 | 210 m: 5.8 | 240 m: 4.8 | 300 m: 2.9 | 400 m: 1.9
+HUD1    SWAP day fog foot 40 m over the eye, side 20    | 90 m: - | 120 m: - | 150 m: 8.0 | 180 m: 8.6 | 210 m: 6.4 | 240 m: 6.0 | 300 m: 3.5 | 400 m: 2.3
+HUD1    SWAP NO FOG  foot 40 m over the eye, straight on| 90 m: 158.7 | 120 m: 147.1 | 150 m: 100.7 | 180 m: 73.8 | 210 m: 105.7 | 240 m: 73.7 | 300 m: 28.0 | 400 m: 26.5
+HUD1    SWAP NO FOG  foot 40 m over the eye, side 45    | 90 m: 128.9 | 120 m: 110.0 | 150 m: 86.7 | 180 m: 80.4 | 210 m: 62.9 | 240 m: 50.8 | 300 m: 34.2 | 400 m: 29.5
+HUD1    SWAP NO FOG  foot 40 m over the eye, side 20    | 90 m: - | 120 m: - | 150 m: 87.7 | 180 m: 84.2 | 210 m: 68.5 | 240 m: 64.5 | 300 m: 46.1 | 400 m: 43.2

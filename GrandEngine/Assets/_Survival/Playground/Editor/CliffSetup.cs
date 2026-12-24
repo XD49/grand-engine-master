@@ -151,7 +151,7 @@ namespace GE.Survival.Playground.EditorTools
         static void Facing(CliffKit kit)
         {
             Log("FACING, raw file, turn 0, Unity's own axes:");
-            foreach (var n in new[] { "Cliff_Hand_Cone_A", "Cliff_Hand_Cone_B", "Cliff_Steep_A", "Cliff_Hand_A1", "Cliff_Hand_A3" })
+            foreach (var n in new[] { "Cliff_Hand_Cone_A", "Cliff_Hand_Cone_B", "Cliff_Steep_A", "Cliff_Hand_A1", "Cliff_Hand_A3", "Cliff_Steep_Turn15_Out_Row1", "Cliff_Steep_Turn15_InB_Row1" })
             {
                 var m = kit.Find(n).near;
                 var v = m.vertices;
@@ -162,7 +162,7 @@ namespace GE.Survival.Playground.EditorTools
                 float toZ = v.Where(q => q.z > 0f).Count() / (float)v.Length;
                 Log($"  {n}: open faces look to {(sum.magnitude > 1f ? (sum.z > 0f ? "+Z" : "-Z") : "no side")} (sum {sum.x:0.0}, {sum.z:0.0} m2); {toZ:P0} of its points lie at +Z; z {m.bounds.min.z:0.0} to {m.bounds.max.z:0.0}");
             }
-            // mirrored or not: Art's notch A lies 0.5 m to the left of the middle, seen from the front; B 0.8 m to the right
+            // mirrored or not: the notch of A and of B lies 0.2 m left of the middle, seen from the front (ART-CLIFF-1f)
             foreach (var n in new[] { "Cliff_Hand_A3", "Cliff_Hand_B3" })
             {
                 var m = kit.Find(n).near;
