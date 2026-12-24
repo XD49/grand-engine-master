@@ -1,3 +1,33 @@
+# Check: the hull creep, the first night gate cw34 and the relock merge (ONE-WORLD-1, Coder 3)
+
+**PASS WITH NOTES.** cw34 passes and the relock merge is clean. The bot's route is the likely cause of the creep, but the page's proof covers only 3 of the 20 stuck points, so "NOT a game bug" is stronger than the proof.
+
+Checked at `5db476ec6` on `survival/sleeper-1`: the page, the three proof files, the code change since `850446b76`, and the local play logs `cw34_1d` to `cw34_1h` and `cw24_1`. I ran no Unity. Newest park note: add 209.
+
+1. **13 of the 20 stuck points show no rock.** The readout run (`cw34_1d.log`) printed 20 points. At 7 of them the ground reading 0.2 to 0.9 m ahead hits a boulder. At the other 13 it finds only his own body and open ground, and his speed is 0.00 to 0.03 m/s. The proof file keeps the first three points, and all three show the boulder. The page does not mention the other 17.
+2. **The readout cannot clear those 13 points either way.**
+   - "In his way: nothing", "at the ankle nothing" and "touching" leave out everything under the player's root object (`CwProbeNight.cs`, `IsChildOf(pl.root)`). The player and the world's items are built under the same object, so a boulder is always left out.
+   - The ground reading starts 2.2 m above his feet, so it misses a boulder taller than that.
+   - So a rock may have been there. The log does not show it.
+3. **"He pushed against it for 80 s" is wrong.** He crept about 8 m, from (1.5, -135.7) to (-5.4, -139.8), and was stuck all along that way. One lone boulder at the first point does not explain that.
+4. **A second red is not on the page.** The full run before the fix (`cw34_1e.log`) also failed check 4. On the way back with the first lath he was stuck 11 times, and after 45 s the probe put him at his place. It did not happen in the two later full runs. The cause is not named.
+5. **Small:** the page says cw34 passed in one run. The logs hold two full passes (`cw34_1f`, `cw34_1h`) and one pass of the walk alone (`cw34_1g`), all on seed 1.
+
+**What supports the route as the cause:** with the new route rule the same walk is 42.0 m in 17 s, stuck 0 times, in all three runs. Before it, he did not arrive in 90 s.
+
+**What would settle it:** the positions and sizes of the boulders along the old route, set against the 20 points. Or the same readout with only his own body left out.
+
+**Holds up:**
+- cw34: 5 of 5 checks, woke 20:01, lowest warmth 84, health 100, 5 laths fed, 0 missed, helped 0. No exceptions in the log.
+- The patrol shot by the probe is written as FORCED in the facts file and on the page.
+- Only test code calls the route rule. No game rule or balance number changed.
+- The relock test file is the same as the office's at `1ab6ccb21`. cw24 passes on seed 1, and a relock 1.59 s after the loss counts as the same lock.
+- The three corrections from my last check are on the page.
+
+**Not proved:** any other seed, and a player walking round the boulder by hand. The page says both.
+
+## Older check
+
 # Check: the walk gate series, corrections (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES.** Points 3 to 8 of the last check are closed. The new log lines answer one question the page still calls open.
