@@ -12,7 +12,7 @@
         "GE.Survival.FireScene.Editor",
         "GE.Survival.One",
         "GE.Survival.Dig2",
-        "GE.Survival.Snow",
+        "GE.Survival.Snow", "GE.Survival.WeatherLook",
         "GE.Survival.Anim",
         "GE.Survival.Terrain",
         "GE.Survival.Terrain.Editor",

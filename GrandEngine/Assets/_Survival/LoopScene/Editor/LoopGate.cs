@@ -110,7 +110,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 Check(same == n, $"WATER-W: ValleyMap.WaterWithin agrees with WaterNear at {same} / {n} points ({wet} with water in reach 1.5/4/12 m); {tNew:0} us a call vs {tOld:0} us");
             }
             // 2. the start: a dying fire, hands only, the burnt patch, the snags and the stand
-            Check(ns.Settings.startKit.Count == 0 && rig.Matches == 0, $"hands only: kit [{string.Join(",", ns.Settings.startKit)}], matches {rig.Matches}");
+            Check(ns.Settings.startKit.Count == 0 && rig.Matches == ls.startMatches, $"hands only, but for his matches (CAMP-ANYWHERE-1): kit [{string.Join(",", ns.Settings.startKit)}], matches {rig.Matches} of {ls.startMatches}");
             Check(!loop.CampDead(), $"the starter fire is alive: {ns.CampKw():0.0} kW");
             float fireFromHome = Flat(ns.Camp - O.Valley.Player.transform.position).magnitude;
             var camp = Object.FindAnyObjectByType<GE.Survival.Camp.CampRig>(); var cs = camp.settings; var homeP = camp.HomeAt;
@@ -165,7 +165,8 @@ namespace GE.Survival.LoopScene.EditorTools
               Debug.Log("LOOPA fog " + Read("low drift"));
               bool site = T.Settings.startSiteOn; // PULL-1 (Lead 12-17): the new site has its own fog targets: near things readable to 60 m, far ridges tinted, not gone
               if (site && df != null) { Check(df.ShareAt(60f) < 0.4f, $"FOG (site): near things readable to 60 m ({df.ShareAt(60f) * 100f:0} % at 60 m)");
-                                Check(df.ShareAt(1500f) < 0.99f, $"FOG (site): far ridges tinted, not gone ({df.ShareAt(1500f) * 100f:0.0} % at 1.5 km)"); }
+                                float edge = ts.farRadius * ts.farFogShut; // FAR-1 (director 12-18): the haze is total before the far land's edge; nearer it is not
+                                Check(df.ShareAt(edge) >= 0.999f && df.ShareAt(edge * 0.5f) < 0.999f, $"FOG (site): the haze closes at the far land's edge, not before: {df.ShareAt(edge * 0.5f) * 100f:0.0} % at {edge * 0.5f:0} m, {df.ShareAt(edge) * 100f:0.0} % at {edge:0} m"); }
               if (!site && df != null) { Check(Mathf.Abs(df.ShareAt(30f) - 0.5f) < 0.08f && Mathf.Abs(df.ShareAt(45f) - 0.9f) < 0.05f, $"FOG: the near fade (half at 30 m, 90 % at 45 m): {df.ShareAt(30f) * 100f:0} % / {df.ShareAt(45f) * 100f:0} % (weather scale {df.Scale:0.00})");
                                 Check(df.ShareAt(100f) >= 0.999f, $"FOG: low drift: gone by 100 m ({df.ShareAt(100f) * 100f:0.0} %)");  Check(df.ShareAt(3f) > 0.015f && df.ShareAt(3f) < 0.05f && Mathf.Abs(df.ShareAt(10f) - 0.10f) < 0.03f, $"FOG: the body keeps a light fog: {df.ShareAt(3f) * 100f:0.0} % at 3 m, {df.ShareAt(10f) * 100f:0.0} % at 10 m (fogLowShare {df.LowShare:0.00} at {df.LowM:0} m)"); }
               Shot("01f_fog_low_drift", eye, eye + dir * 60f, $"seed {seed}: day fog, the tail at its nearest ({(df ? df.TailEndM : 0f):0} m)");
@@ -235,7 +236,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 float dd = Flat(it.transform.position - p0).magnitude; if (dd < sd2) { sd2 = dd; stone = it; }
             }
             Check(stone != null, $"stones on a bank near home: nearest {(stone ? sd2.ToString("0") + " m" : "none")}");
-            { // COBBLE-OPEN (director 12-17): single cobbles lying on open ground round the start, about one per 100 m2 of fitting land
+            { // WOOD-PLENTY-1 (director 12-17): no single cobbles on open ground any more (COBBLE-OPEN before it wanted one per 100 m2)
               int open = 0, openNear = 0; ItemThing oc = null; float od = 1e9f, R = 80f;
               foreach (var it in Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None))
               {
@@ -243,7 +244,7 @@ namespace GE.Survival.LoopScene.EditorTools
                   if (dd <= R) openNear++; if (dd < od) { od = dd; oc = it; }
               }
               Debug.Log($"LOOPA cobbles on open ground: {openNear} within {R:0} m of home ({openNear / (Mathf.PI * R * R / 100f):0.00} per 100 m2 of the disc), {open} in all, nearest {od:0} m");
-              Check(openNear >= 10, $"COBBLE-OPEN: cobbles lie on open ground round the start: {openNear} within {R:0} m, nearest {od:0} m");
+              Check(open == 0, $"WOOD-PLENTY-1: no cobbles on open ground: {openNear} within {R:0} m, {open} in all");
               if (oc) { var sp = oc.transform.position; var back = Flat(p0 - sp); back = back.sqrMagnitude > 1e-3f ? back.normalized : Vector3.back;
                         var eye = sp + back * 3f; eye.y = O.Valley.Ground.SurfaceHeight(eye.x, eye.z) + 1.6f; Shot("03d_cobble_open_ground", eye, sp, $"seed {seed}: the nearest cobble on open ground, {od:0} m from home"); } }
             if (stone)
