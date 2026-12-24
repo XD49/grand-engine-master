@@ -35,7 +35,8 @@ UI Designer, 25 Dec 2026. For the coder. The director locked it: "Yes, build fro
 For the code:
 - **To hold him still, do as `LoopHaul` does** when he drags a log (`Loop/LoopHaul.cs:144`): switch `WalkerInput` off, and lock the mouse again in the same frame, because its `OnDisable` frees it. Set `Move` to zero and `Sprint` off once. That also stops the view, and Esc then only drops the map.
 - Setting `Move` to zero alone does nothing. `WalkerInput.Update` writes it again every frame.
-- `LoopHaul` switches the same thing. If he opens the map while he drags, the two must not switch each other back on.
+- **With a log in his arms or on the rope, `WalkerInput` is already off.** `LoopHaul.Keys` then moves him and turns the view itself, every frame (`Loop/LoopHaul.cs:145`). It must stop too while the map is up, or he walks under the map.
+- The two must not switch `WalkerInput` back on for each other.
 - **A hit = `SwarmLife.Bites` goes up, or `PlayerHits` of any `SwarmBreaker` goes up.** Do not watch health: a bite and the cold take the same `ColdBody.Health`. Cold must not knock the map away.
 - His own blast knocks it away too **(mine)**. That one is in `LoopGun.Hp`.
 - A new kind of enemy needs the same count, or its hits leave the map up.
@@ -165,7 +166,7 @@ For the code:
 My pick: build the map without it, let him play, and add it only if he walks to the wrong fire.
 
 ## What a check must show
-1. M up and down in 0.25 s. W held while it drops: he walks right after.
+1. M up and down in 0.25 s. W held while it drops: he walks right after. The same with a log in his arms, and with one on the rope: he stands still while the map is up, and hauls on after.
 2. A bite with the map up: it is gone in the same frame. A charger's hit: the same. Cold damage: it stays.
 3. The sound level with the map up is the same as without.
 4. Walk to the edge of the amber by day and by night. The number in the ring crosses 0 there, within one dot (1.1 m).
