@@ -19,7 +19,7 @@ def tab(name,head,widths,cols,sub):
     put(ws,"A1",name,font=A(size=15,bold=True)); put(ws,"A2",sub,font=A(color="5A6670"))
     for i,(h,w) in enumerate(zip(cols,widths)): L=chr(65+i); ws.column_dimensions[L].width=w; put(ws,f"{L}4",h,HEAD,A(bold=True,color="FFFFFF"),True)
     ws.row_dimensions[4].height=30; ws.freeze_panes="A5" if head is None else head; return ws
-COLS=["Name in the game","What it is","In the game today","Approved, not in the game","Unit","Lowest","Highest","Status","Note","Where it lives in the game"]; WID=[25,54,13,16,12,9,9,9,64,42]
+COLS=["Name in the game","What it is","In the game today","Planned, not in the game","Unit","Lowest","Highest","Status","Note","Where it lives in the game"]; WID=[25,54,13,16,12,9,9,9,64,42]
 SUBT={"World":"Day, night and weather","Cold":"How warmth and health go down and come back","Fire":"How long wood lasts and how far it warms","Guns":"The rifle and the axe","Finds":"What lies at the crash, at a sleeper and on the frozen soldiers","Enemies":"The small machine, the charger and the approved big one","Raid":"What comes, when and how many","Sleeper":"The thaw and the core"}
 TABS=list(SUBT); ST={}
 def status(ws,r,first="C"): put(ws,f"H{r}",f'=IF(NOT(ISNUMBER({first}{r})),"EMPTY",IF(OR({first}{r}<F{r},{first}{r}>G{r}),"OUT","OK"))',al="center")
@@ -39,13 +39,16 @@ for t in TABS:
         if len(x["note"])>68 or len(x["what"])>56: ws.row_dimensions[y].height=27
         y+=1
     last[t]=y+1
+for a,b,s in D.PAIRS:      # both rows go red
+    (t,ya),(_,yb)=[re.match(r"'(.+)'!\$C\$(\d+)",REF[n]).groups() for n in (a,b)]
+    for y,o in ((ya,yb),(yb,ya)): put(wb[t],f"H{y}",f'=IF(NOT(ISNUMBER(C{y})),"EMPTY",IF(OR(C{y}<F{y},C{y}>G{y},AND(ISNUMBER(C{o}),C{ya}>{"=" if s else ""}C{yb})),"OUT","OK"))',al="center")
 q=lambda k:ST[[s for s in ST if k in s][0]]
 REF.update({"big.x":q("Big one (approved)"),"big.eye":q("an eye hit counts"),"big.every":q("one machine in every"),"big.gear":q("carries gear"),"big.bite":q("Big one: bite"),"night.patrols":q("Patrols at night"),"pack.slot":q("one pack slot")})
 def section(t,title,cols):
     ws=wb[t]; y=last[t]; put(ws,f"A{y}",title,font=A(size=12,bold=True)); y+=1
     for i,h in enumerate(cols): put(ws,f"{chr(65+i)}{y}",h,SUB,A(bold=True),True)
     last[t]=y+1; return ws
-RC=["Check name","Result","With today's numbers","With the approved numbers","Unit","Lowest","Highest","Status","How it is counted"]
+RC=["Check name","Result","With today's numbers","With the planned numbers","Unit","Lowest","Highest","Status","How it is counted"]
 def res(t,name,what,f,unit,lo=None,hi=None,how="",appr=None,fmt="0.0#",key=None):
     ws=wb[t]; y=last[t]; put(ws,f"A{y}",name or "",font=A(color="5A6670",size=9)); put(ws,f"B{y}",what,wrap=True); put(ws,f"C{y}",f).number_format=fmt
     if appr: put(ws,f"D{y}",appr,BLU).number_format=fmt
@@ -98,7 +101,7 @@ res("Fire","check.warm_edge_10kw_m","Warm circle of a 10 kW fire","={fire.warm_e
 # Guns, Enemies
 section("Guns","What follows from it",RC)
 hit=lambda h,d:f"ROUNDUP({h}/{d}-0.000001,0)"
-res("Guns","check.rounds_start","Rounds when he wakes, a full rifle and the spares","={rifle.magazine}*(1+{rifle.start_spare})","rounds",1,5000,"")
+res("Guns","check.rounds_start","Rounds with the rifle: it is full, plus its spares","={rifle.magazine}*(1+{rifle.start_spare})","rounds",1,5000,"")
 res("Guns","check.rounds_crash","... and with every case at the crash","={check.rounds_start}+{rifle.magazine}*MAX(0,MIN({crash.ammo_cases}*{crash.case_magazines},{rifle.most_spare}-{rifle.start_spare}))","rounds",1,5000,"The most he can carry today cuts it off.")
 res("Guns",None,"A magazine is empty after","={rifle.magazine}/{rifle.rounds_per_s}","seconds",0.5,60,"",key="g1")
 res("Guns",None,"Damage a second while he fires","={rifle.damage}*{rifle.rounds_per_s}","health",5,2000,"Every round hits the body.",key="g2")
@@ -169,10 +172,10 @@ for i,(h,w) in enumerate(zip(order,[30,16,14,12,12])): ws.column_dimensions[chr(
 # &"" : as text, or Google exports the shown, rounded number
 put(ws,"A2","sheet.date"); put(ws,"B2",'=TEXT(TODAY(),"yyyy-mm-dd")'); ws.freeze_panes="A2"; y=3
 for n,t,r,u in EXPORT:
-    put(ws,f"A{y}",n); put(ws,f"B{y}",f'=IF(ISNUMBER({t}!$C${r}),{t}!$C${r}&"","MISSING")'); put(ws,f"C{y}",u); put(ws,f"D{y}",f'={t}!$F${r}&""'); put(ws,f"E{y}",f'={t}!$G${r}&""'); y+=1
+    put(ws,f"A{y}",n); put(ws,f"B{y}",f'=IF(ISNUMBER({t}!$C${r}),IF({t}!$H${r}="OUT","WRONG",{t}!$C${r}&""),"MISSING")'); put(ws,f"C{y}",u); put(ws,f"D{y}",f'={t}!$F${r}&""'); put(ws,f"E{y}",f'={t}!$G${r}&""'); y+=1
 for i in range(9):
     for suf,L,u,hi in [("at_s","C","seconds",1800),("machines","F","machines",60)]:
-        r=w0+i; put(ws,f"A{y}",f"raid.wave{i+1}_{suf}"); put(ws,f"B{y}",f"=IF(ISNUMBER('Raid'!${L}${r}),'Raid'!${L}${r}&\"\",\"MISSING\")"); put(ws,f"C{y}",u); put(ws,f"D{y}",0); put(ws,f"E{y}",hi); y+=1
+        r=w0+i; put(ws,f"A{y}",f"raid.wave{i+1}_{suf}"); put(ws,f"B{y}",f"=IF(ISNUMBER('Raid'!${L}${r}),IF('Raid'!$H${r}=\"OUT\",\"WRONG\",'Raid'!${L}${r}&\"\"),\"MISSING\")"); put(ws,f"C{y}",u); put(ws,f"D{y}",0); put(ws,f"E{y}",hi); y+=1
 nnum=y-3; CH=[n for n in REF if n.startswith("check.")]
 UN={}
 for ws2 in [wb[t] for t in TABS]:
@@ -208,7 +211,7 @@ put(ws,"A1","Balance sheet, version 1",font=A(size=16,bold=True)); put(ws,"A2","
 def P(a,b,fill=None,bold=False):
     global y; put(ws,f"A{y}",a,fill,A(bold=True)); put(ws,f"B{y}",b,font=A(bold=bold),wrap=True); ws.row_dimensions[y].height=28 if len(b)>125 else 17; y+=1
 P("Not joined to the game yet","Changing a cell here does not change the game yet. A coder must first build the loader.",RED,True); y+=1
-P("Yellow","Yours to change. It holds the number that is in the game today.",YEL); P("Blue","Approved or a first try, but not in the game. It is not sent to the game.",BLU); P("White","A formula. Do not type over it."); P("Red","Outside its lowest or highest, or a different value in another place.",RED); y+=1
+P("Yellow","Yours to change. It holds the number that is in the game today.",YEL); P("Blue","Planned, not in the game, and not sent to it. The note says whether it is approved or only a stand-in.",BLU); P("White","A formula. Do not type over it."); P("Red","Outside its lowest or highest, in the wrong order, or a different value in another place. The game takes no file while one of its numbers is red.",RED); y+=1
 P("Try this","Go to Enemies. Change the health of the small machine in the raid from 20 to 30. Further down, the hits to kill go from 2 to 3. Then put 20 back."); y+=1
 for t,d in list(SUBT.items())+[("Tiers","How tiers 2 to 8 would grow. Not in the game"),("To game","The list the game will read. Only formulas, do not type there. File, Download, CSV"),("Check","Results to compare with what the game works out itself"),("Homes","Every place in the game's files that holds each number, and which one counts")]:
     P(t,d+"."); ws[f"A{y-1}"].hyperlink=f"#'{t}'!A1"; ws[f"A{y-1}"].font=A(bold=True,color="1F5FA8",underline="single")

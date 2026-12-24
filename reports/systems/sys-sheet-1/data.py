@@ -48,11 +48,11 @@ r("Guns","rifle.damage","Damage of one round","health",10,1,500,(GUN,cs("rifleDa
 r("Guns","rifle.rounds_per_s","Rounds a second","rounds",10,0.5,30,(GUN,cs("rifleRps")))
 r("Guns","rifle.magazine","Rounds in a magazine","rounds",45,1,200,(GUN,cs("rifleMag")),more=[(ICE,ya("rifleMag"),False,"An old test scene")])
 r("Guns","rifle.reload_s","Reload","seconds",2,0.2,10,(GUN,cs("rifleReloadS")))
-r("Guns","rifle.start_spare","Spare magazines when he wakes","magazines",1,0,50,(CW,cs("startSpareMags")),more=[(GUN,cs("rifleSpareStart"),False,"Start value, overwritten"),(ICE,ya("rifleSpareStart"),False,"An old test scene")])
+r("Guns","rifle.start_spare","Spare magazines that come with the rifle","magazines",1,0,50,(CW,cs("startSpareMags")),more=[(GUN,cs("rifleSpareStart"),False,"Start value, overwritten"),(ICE,ya("rifleSpareStart"),False,"An old test scene")])
 r("Guns","rifle.most_spare","The most spare magazines he carries","magazines",6,1,99,(CW,cs("spareMagsMax")),"Approved: no cap. The slot size below takes its place, so this row goes away then.",more=[(GUN,cs("rifleSpareMax"),False,"Overwritten every frame"),(FR,cs("rifleSpare"),False,"The siege scene only"),(ICE,ya("rifleSpareMax"),False,"An old test scene")])
 r("Guns",None,"Magazines in one pack slot","magazines",None,1,50,None,"Approved, not built.",new=6)
 r("Guns","axe.damage","Axe, one hit","health",30,1,500,(GUN,cs("axeDmg")))
-r("Finds","crash.ammo_cases","Ammo cases at the crash","cases",5,0,20,(CW,"@count:FindModel.AmmoCase, at"),"In the game this is a list of places. The loader can only take cases away, not place new ones.")
+r("Finds","crash.ammo_cases","Ammo cases at the crash","cases",5,0,5,(CW,"@count:FindModel.AmmoCase, at"),"In the game this is a list of places. It has five places, so 5 is the most until a coder adds a place.")
 r("Finds","crash.case_magazines","Magazines in one case","magazines",1,0,20,(CW,"@case"),"In the game it is a word in a list, not a number.")
 r("Finds",None,"A case fills him up to","magazines",None,0,50,None,"Approved, not built. If he holds F he takes more.",new=6)
 r("Finds","sleeper.box_magazines","Magazines in the box at a sleeper","magazines",10,0,99,(PAT,cs("BoxFullMags")),more=[("Loop/Grid/GridBuild.cs","@boxfull",False,"The ammo box he builds, not in this play")])
@@ -67,15 +67,16 @@ r("Enemies","swarm.health","Small machine: health in the raid","health",20,1,500
 r("Enemies","patrol.health","Small machine: health on patrol","health",20,1,500,(CW,cs("patrolHp")),"A second number for the same machine.")
 r("Enemies","swarm.bite","Small machine: bite in the raid","health",14,0,100,(LIFE,cs("biteHurt")),more=[(ICE,ya("biteHurt"),False,"An old test scene"),(SIE,ya("biteHurt"),False,"The siege scene, raised to 14 at the start")])
 r("Enemies","patrol.bite","Small machine: bite on patrol","health",8,0,100,(CW,cs("patrolBiteHurt")))
-r("Enemies","swarm.bite_every_s","Small machine: seconds between bites","seconds",1.1,0.2,20,(LIFE,cs("biteEveryS")),more=[(CW,cs("patrolBiteEveryS"),False,"The patrol's own copy")])
+r("Enemies","swarm.bite_every_s","Small machine: seconds between bites in the raid","seconds",1.1,0.2,20,(LIFE,cs("biteEveryS")))
+r("Enemies","patrol.bite_every_s","Small machine: seconds between bites on patrol","seconds",1.1,0.2,20,(CW,cs("patrolBiteEveryS")))
 r("Enemies","swarm.bite_wind_s","Small machine: warning before a bite","seconds",0.4,0,5,(LIFE,cs("biteWindS")))
 r("Enemies","swarm.speed_low","Small machine: slowest, as a share of his walk","share",0.92,0.1,3,(RIG,v2("walkShare",0)))
 r("Enemies","swarm.speed_high","Small machine: fastest, as a share of his walk","share",1.08,0.1,3,(RIG,v2("walkShare",1)))
 r("Enemies","player.walk","His walk, before the next line","m/s",1.5,0.2,10,(MV,ya("walkSpeed")),"Walking is not one of the first groups. It is here because the machines' speed hangs on it.")
 r("Enemies","player.walk_x","His walk and run, times","times",1.45,0.2,5,(MV,ya("walkSpeedMul")),more=[("Move/MoveSettings.cs",cs("walkSpeedMul"),False,"Start value, overwritten")])
 r("Enemies","player.run","His run, before the line above","m/s",2.4,0.2,10,(MV,ya("sprintSpeed")),more=[("Move/MoveSettings.cs",cs("sprintSpeed"),False,"Start value, overwritten")])
-r("Enemies","swarm.hunters","Small machines that hunt him at the same time","machines",12,0,60,(CW,cs("raidHuntTickets")),more=[(LIFE,cs("huntTickets"),False,"Start value, overwritten in the raid"),(FR,cs("huntTickets"),False,"The siege scene only"),(ICE,ya("huntTickets"),False,"An old test scene")])
-r("Enemies","swarm.biters","... and bite him at the same time","machines",3,0,20,(CW,cs("raidBiteTickets")),more=[(LIFE,cs("biteTickets"),False,"Start value, overwritten in the raid"),(FR,cs("biteTickets"),False,"The siege scene only")])
+r("Enemies","swarm.hunters","Small machines that hunt him at the same time in the raid","machines",12,0,60,(CW,cs("raidHuntTickets")),more=[(LIFE,cs("huntTickets"),False,"Overwritten in the raid. On patrol it still counts, but 3 machines never reach it"),(FR,cs("huntTickets"),False,"The siege scene only"),(ICE,ya("huntTickets"),False,"An old test scene")])
+r("Enemies","swarm.biters","... and bite him at the same time","machines",3,0,20,(CW,cs("raidBiteTickets")),more=[(LIFE,cs("biteTickets"),False,"Overwritten in the raid. On patrol it still counts, but 3 machines never reach it"),(FR,cs("biteTickets"),False,"The siege scene only")])
 r("Enemies","charger.health","Charger: health","health",100,1,5000,(BR,cs("hp")))
 r("Enemies","charger.shell_share","Charger: share of a shot that goes through the shell","share",0.08,0,1,(BR,cs("armourX")))
 r("Enemies","charger.hit","Charger: its hit","health",45,0,200,(BR,cs("hurt")))
@@ -93,7 +94,7 @@ r("Raid","raid.spawn_far_m","... at most","m",55,10,300,(SL,v2("spawnM",1)))
 r("Raid","patrol.machines","Patrol: machines","machines",3,0,40,(CW,cs("patrolN")))
 r("Raid","patrol.after_wake_s","Patrol: comes this long after he wakes","seconds",75,0,1800,(CW,cs("patrolAfterWakeS")))
 r("Raid","patrol.after_axe_s","... or this long after he takes the axe","seconds",45,0,1800,(CW,cs("patrolAfterAxeS")))
-r("Raid",None,"Patrols at night, times day","times",None,0,20,None,"Decided: more patrols at night. The 2 is my stand-in. The game has one patrol, no count by day and night yet.",new=2)
+r("Raid",None,"Patrols at night, times day","times",None,0,20,None,"Decided: more patrols at night. How many more is open: the 2 is only my stand-in. The game has one patrol, no count by day and night yet.",new=2)
 r("Sleeper","sleeper.count","Sleepers in the world","sleepers",3,0,3,(CW,cs("sleeperN")))
 r("Sleeper","sleeper.thaw_s","Thaw at full heat","seconds",120,5,1800,(CW,cs("sleeperThawS")),more=[(SL,cs("thawS"),False,"Start value, overwritten"),(FR,cs("thawS"),False,"The siege scene only"),(SIE,ya("thawS"),False,"The siege scene, overwritten there")])
 r("Sleeper","sleeper.heat_none_c","No thaw under a heat of","°C",10,0,100,(SL,cs("stallC")))
@@ -115,5 +116,7 @@ RULES=[("Warmth from the felt cold","Cold",COLD,"public static float ZeroRate(",
 ("The clock","World","One/DayClock.cs","public static float Hour(",6),("Life of a piece of wood","Fire",WF,"public float LifeS(",1),("Wind eats wood","Fire",WF,"float eat = 1f +",1),
 ("How flames burn wood away","Fire",WF,"case SegState.Burning:",5),("How embers burn away","Fire",WF,"g.Kg = Mathf.Max(0f, g.Kg - Mathf.Min(g.Kg, s.emberShare",3),("Warm circle of a fire","Fire",WF,"public static float WarmEdgeM(",1),
 ("A hit takes health, an eye hit kills","Enemies, Guns",RIG,"if (!IsAlive(k)) return; float top",1),("A machine's speed from his walk","Enemies",RIG,"if (mb && mb.Spec != null) w =",4),("A shot on the charger","Enemies",BR,"Hp -= open ? dmg",1),
-("Which health the raid uses","Enemies",PAT,"Asides++; Swarm.settings.hp",2),("The raid clock","Raid",RC,"if (t < settings.atS[Wave]) t +=",3),("Size of a wave","Raid",RC,"int want = Mathf.RoundToInt(settings.machines",1),
-("Magazines when he wakes, and the cap","Guns",PAT,"Armed = true; LoopGun.RifleOnly",2),("Speed of the thaw","Sleeper",SL,"float rate = !FireLit",1)]
+("Which health the raid uses","Enemies",PAT,"Asides++; Swarm.settings.hp",2),("The raid clock","Raid",RC,"if (t < settings.atS[Wave]) t +=",3),("Which health and bites a patrol uses","Enemies",PAT,"Swarm.settings.hp = Mathf.Max(1f, S.patrolHp)",1),("From which sides a wave comes","Raid",RC,"float a0 =",5),("Size of a wave","Raid",RC,"int want = Mathf.RoundToInt(settings.machines",1),
+("Magazines that come with the rifle, and the cap","Guns",PAT,"Armed = true; LoopGun.RifleOnly",2),("Speed of the thaw","Sleeper",SL,"float rate = !FireLit",1)]
+# two numbers that belong together: the first may not be more than the second ("<": must be less)
+PAIRS=[("soldier.cloth_least","soldier.cloth_most",""),("raid.spawn_near_m","raid.spawn_far_m",""),("swarm.speed_low","swarm.speed_high",""),("rifle.start_spare","rifle.most_spare",""),("sleeper.heat_none_c","sleeper.heat_full_c","<")]

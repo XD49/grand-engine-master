@@ -15,21 +15,22 @@ One page for the coder. [numbers.csv](numbers.csv) here is a real one, with toda
 | A number for the game | `swarm.health,20,health,1,500` | Load it |
 | A result, name starts with `check.` | `check.hits_small,2,hits,1.98,2.02` | **Do not load it.** Work it out in the game and compare |
 
-- Version 1 has 1 date, 101 numbers and 22 results. The order of the rows means nothing.
+- Version 1 has 1 date, 102 numbers and 22 results. The order of the rows means nothing.
 - A name never changes and is never used again for something else.
 - `value` is the word `MISSING` when a cell in the sheet is empty.
+- `value` is the word `WRONG` when the sheet itself says no: outside its limits, a wave that comes before the one above it, or a least that is more than its most. So the loader needs no rule of its own for that.
 - `unit` is only for reading.
 
 ## Where each number goes
 
-[homes.csv](homes.csv) has `name,sheet,found,used,why,where`. **Write to the row with `used` = yes.** The others are old copies.
+[homes.csv](homes.csv) has `name,sheet,found,used,why,where`. **Write to the row with `used` = yes.** Never write to the others: they are old copies, or are overwritten.
 
 Four are not plain settings:
 
 | Name | Why |
 |---|---|
 | `sleeper.box_magazines` | It is a `const` in `CrashWatchPatrol.cs`. It must become a setting |
-| `crash.ammo_cases` | It is a list of five places. Fewer: leave out the last ones. More than five: refuse, there is no place for a sixth |
+| `crash.ammo_cases` | It is a list of five places. Fewer: leave out the last ones. `highest` is 5: there is no place for a sixth |
 | `crash.case_magazines` | It is a word in the same list |
 | `raid.waveN_at_s`, `raid.waveN_machines` | N is 1 to 9: item N-1 of `atS` and `machines` in `RaidClock.cs` |
 
@@ -45,7 +46,7 @@ Four are not plain settings:
 |---|---|
 | The game has a name that no file has ever had | Keeps its own value, lists it as "not in the sheet" |
 | A name that was in the last good file is gone | Refuses the whole file, keeps the last good one, names the number |
-| `value` is `MISSING`, not a number, or outside `lowest` and `highest` | The same: refuses the file and names the row |
+| `value` is `MISSING`, `WRONG`, not a number, or outside `lowest` and `highest` | The same: refuses the file and names the row |
 | A name twice | The same |
 | A name the game does not know | Loads the rest and shows the name |
 
@@ -66,7 +67,7 @@ All on flat ground, height 0, full warmth and health 100, no fire. "Hull" is she
 | `check.night_death_s` | The line above + 100 / -`Cold.HealthRate` at warmth 0 |
 | `check.log_flame_still_min`, `check.log_flame_hull_min` | One `log` lit whole, in a steady fire, until its flame ends. Wind 0, and the night's wind at shelter 1 |
 | `check.warm_edge_10kw_m` | `WoodFire.WarmEdgeM` at 10 kW |
-| `check.rounds_start`, `check.rounds_crash` | Rounds in the rifle and pack when he wakes, and after all cases |
+| `check.rounds_start`, `check.rounds_crash` | Rounds in the rifle and pack once he has the rifle, and after all cases |
 | `check.hits_small`, `check.hits_patrol` | Body hits with `SwarmRig.HitAgent` until one is dead, in a raid and on patrol |
 | `check.charger_hits_open` | Rounds on the charger's open weak spot until it is dead |
 | `check.walk_ms`, `check.run_ms`, `check.swarm_fast_ms` | His walk and run on flat hard ground, and the swarm's top speed |

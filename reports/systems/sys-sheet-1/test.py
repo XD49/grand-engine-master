@@ -32,7 +32,9 @@ def variant(ch,tag):
 def st(w,t,n): return [r[7] for r in w[t].iter_rows(min_row=5,values_only=True) if r[0]==n][0]
 def out(w): return [r[1] for r in w["Start here"].iter_rows(values_only=True) if r[0]=="Out of range now"][0]
 g,w=variant([("Enemies","swarm.health",30)],"30"); ok("health 20 -> 30: 3 hits, exported, nothing else red",g["swarm.health"]==30 and g["check.hits_small"]==3 and out(w)=="Nothing",(g["check.hits_small"],"tiers",[c.value for c in w["Tiers"][11]][2:10]))
-g,w=variant([("Enemies","swarm.health",None),("Guns","rifle.damage",900),("Raid","raid.wave5",50)],"bad"); ok("empty cell, too high, waves out of order: all named",g["swarm.health"]=="MISSING" and st(w,"Enemies","swarm.health")=="EMPTY" and st(w,"Guns","rifle.damage")=="OUT" and st(w,"Raid","raid.wave5")=="OUT",out(w))
+g,w=variant([("Enemies","swarm.health",None),("Guns","rifle.damage",900),("Raid","raid.wave5",50)],"bad"); ok("empty cell, too high, waves out of order: all named",g["swarm.health"]=="MISSING" and g["rifle.damage"]==g["raid.wave5_at_s"]=="WRONG" and g["patrol.health"]==20 and st(w,"Enemies","swarm.health")=="EMPTY" and st(w,"Guns","rifle.damage")=="OUT" and st(w,"Raid","raid.wave5")=="OUT",out(w))
+g,w=variant([("Finds","crash.ammo_cases",8),("Finds","soldier.cloth_least",4),("Raid","raid.spawn_near_m",80),("Enemies","swarm.speed_low",1.2),("Guns","rifle.start_spare",7),("Sleeper","sleeper.heat_none_c",40),("Enemies","patrol.bite_every_s",2)],"pairs")
+W=["crash.ammo_cases"]+[n for p in D.PAIRS for n in p[:2]]; ok("8 ammo cases, and every pair the wrong way round: refused by name, nothing else",sorted(k for k,v in g.items() if v=="WRONG")==sorted(W),out(w)); ok("the patrol's bites have their own number",g["patrol.bite_every_s"]==2 and g["swarm.bite_every_s"]==1.1)
 def drift(ov=None,csvres=None):
     K.OVER.clear(); K.OVER.update(ov or {}); b=io.StringIO()
     with contextlib.redirect_stdout(b): n=K.results(csvres) if csvres else K.main(D.COMMIT)
@@ -41,6 +43,9 @@ def chg(f,a,b): t=K.text(f,D.COMMIT); assert a in t,(f,a); return {D.ROOT+f:t.re
 n,o=drift(); ok("today's code: no drift",n==0,o[-1])
 for w_,f,a,b,exp in [("a rule is changed, all numbers the same",D.COLD,"=> s.zeroK * feltC;","=> s.zeroK * feltC * 0.8f;","RULE CHANGED    Warmth from the felt cold"),("wind chill changed","Snow/Felt.cs","- 11.37f * p","- 9f * p","RULE CHANGED    Wind chill"),("a number is changed in the code",D.CW,"raidHp = 20f","raidHp = 25f","NUMBER CHANGED  swarm.health"),("a number is renamed",D.CW,"raidHp = 20f","raidHealth = 20f","NUMBER LOST     swarm.health"),("only a comment is changed (must stay quiet)",D.WF,"// WIND-1 (director 12-18)","// other words",None)]:
     n,o=drift(chg(f,a,b)); ok(w_,(n==0) if exp is None else any(l.startswith(exp) for l in o),o[0])
+b=io.StringIO()
+with contextlib.redirect_stdout(b): K.main("b913298cf")
+ok("RAID-LIGHT-1, not merged yet: its new rule for the sides is caught","RULE CHANGED    From which sides a wave comes" in b.getvalue(),b.getvalue().strip().split("\n")[-1])
 p=os.path.join(TMP,"game.csv"); R=[(k,v) for k,v in N.items() if k.startswith("check.")]
 csv.writer(open(p,"w",newline="")).writerows(R); ok("the game prints the same results",drift(csvres=p)[0]==0)
 csv.writer(open(p,"w",newline="")).writerows([(k,v*.8 if k=="check.day_empty_s" else v) for k,v in R]); n,o=drift(csvres=p); ok("the game prints another result",n==1,o[0])

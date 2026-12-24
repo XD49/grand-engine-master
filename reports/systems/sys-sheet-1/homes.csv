@@ -102,7 +102,7 @@ swarm.bite,14,14.0,no,An old test scene,Loop/IcePlay/Scenes/Survival_IcePlay.uni
 swarm.bite,14,7.0,no,"The siege scene, raised to 14 at the start",Loop/Siege/Scenes/Survival_SiegePlay.unity:810
 patrol.bite,8,8.0,yes,This one counts,CrashWatch/CrashWatchSettings.cs:137
 swarm.bite_every_s,1.1,1.1,yes,This one counts,Swarm/SwarmLife.cs:24
-swarm.bite_every_s,1.1,1.1,no,The patrol's own copy,CrashWatch/CrashWatchSettings.cs:137
+patrol.bite_every_s,1.1,1.1,yes,This one counts,CrashWatch/CrashWatchSettings.cs:137
 swarm.bite_wind_s,0.4,0.4,yes,This one counts,Swarm/SwarmLife.cs:28
 swarm.speed_low,0.92,0.92,yes,This one counts,Swarm/SwarmRig.cs:56
 swarm.speed_high,1.08,1.08,yes,This one counts,Swarm/SwarmRig.cs:56
@@ -112,11 +112,11 @@ player.walk_x,1.45,1.15,no,"Start value, overwritten",Move/MoveSettings.cs:107
 player.run,2.4,2.4,yes,This one counts,Move/Settings/MoveSettings.asset:165
 player.run,2.4,4.0,no,"Start value, overwritten",Move/MoveSettings.cs:22
 swarm.hunters,12,12.0,yes,This one counts,CrashWatch/CrashWatchSettings.cs:174
-swarm.hunters,12,20.0,no,"Start value, overwritten in the raid",Swarm/SwarmLife.cs:27
+swarm.hunters,12,20.0,no,"Overwritten in the raid. On patrol it still counts, but 3 machines never reach it",Swarm/SwarmLife.cs:27
 swarm.hunters,12,12.0,no,The siege scene only,Swarm/FirstRaid.cs:20
 swarm.hunters,12,20.0,no,An old test scene,Loop/IcePlay/Scenes/Survival_IcePlay.unity:1163
 swarm.biters,3,3.0,yes,This one counts,CrashWatch/CrashWatchSettings.cs:174
-swarm.biters,3,5.0,no,"Start value, overwritten in the raid",Swarm/SwarmLife.cs:28
+swarm.biters,3,5.0,no,"Overwritten in the raid. On patrol it still counts, but 3 machines never reach it",Swarm/SwarmLife.cs:28
 swarm.biters,3,3.0,no,The siege scene only,Swarm/FirstRaid.cs:20
 charger.health,100,100.0,yes,This one counts,Swarm/SwarmBreaker.cs:25
 charger.shell_share,0.08,0.08,yes,This one counts,Swarm/SwarmBreaker.cs:25
