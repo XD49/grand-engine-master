@@ -1,5 +1,7 @@
 # SYS-TODO-1: what else he does in the world, besides the core
 
+**PARKED, 24 Dec. Do not build or discuss from this page.** The director: "Dont start on anything yet. We need to prove sleeper is fun first".
+
 Systems, 24 Dec 2026. A proposal. Nothing here is new work until tier 1 is fun. I read the decisions and the code (`origin/survival/one-1`, `1e017d397`). I did not run the game.
 
 **My answer: add wrecks to visit and machine tracks to follow. Fishing comes later.** Wrecks give powder for his gun. Tracks lead to machines, and they drop the part for his pickaxe. Most of the tracks part is already in the game.
