@@ -1,11 +1,13 @@
 # LD-SLEEPER-GAME-2: the sleeper rule on the land the game has today, any seed. Same rule and same count as raid2.py's second half.
 # Dumps: patch/raid_game.cs.txt with SCALE=0.75 EDGE=5000, box -592 -730 1200 1200 -> <folder>/liveN_0.bin and its printed lines in <folder>/logN.txt
 # python sleeper_game2.py <folder> <out.json> <seed> [x,z ...]   the last: spots the game's own sight line refuses because of land outside the dumped box (printed SEEN ... False); none within 30 m of them is taken
+#   OXZ=x,z in the environment: the crash's place in the scene when it is not (8,-130)
+#   keep=x,z,e   a place the seed had before, e = 1 if it was easy: it stays when it still passes everything (and is still easy)
 #   avoid=x,z   a place used before: nothing within 150 m of it. all   goes on until no place is left inside 540 m and lists them in 'more'
 import sys,re,json,math; a_=sys.argv; sys.argv=['raid2.py','','']
 src=open('tools/level/ld_gen8/raid2.py',encoding='utf8').read(); exec(src[:src.index('F=_y[1]; O=[]')])
-F,s=a_[1],int(a_[3]); log=open(f'{F}/log{s}.txt').read(); sx,sy,sz=map(float,re.search(r'SEAT (\S+) (\S+) (\S+)',log).groups())
-L=Land(f'{F}/live{s}_0',-600,-600,1200,1200); L.T=L.T-[8,-130]; ex,ez=sx-8,sz+130; k=1-65/math.hypot(ex,ez); eye=(ex*k,sy+925,ez*k); 
+import os; OX,OZ=map(float,os.environ.get('OXZ','8,-130').split(',')); F,s=a_[1],int(a_[3]); log=open(f'{F}/log{s}.txt').read(); sx,sy,sz=map(float,re.search(r'SEAT (\S+) (\S+) (\S+)',log).groups())
+L=Land(f'{F}/live{s}_0',-600,-600,1200,1200); L.T=L.T-[OX,OZ]; ex,ez=sx-OX,sz-OZ; k=1-65/math.hypot(ex,ez); eye=(ex*k,sy+925,ez*k); 
 def land_seen(x,z):   # CrashWatchRocks.LandSeen: 10 m samples from 1.6 m up, no grace
     y=float(L.at(L.raw,x,z)[0])+1.6; n=math.ceil(math.hypot(eye[0]-x,eye[2]-z)/10); u=np.arange(1,n)/n; X,Z,Y=x+(eye[0]-x)*u,z+(eye[2]-z)*u,y+(eye[1]-y)*u; k=(X>L.x0)&(X<L.x0+1199)&(Z>L.z0)&(Z<L.z0+1199); return bool((L.at(L.raw,X[k],Z[k])<=Y[k]).all())
 see=lambda x,z:sight(L,eye,x,z)
@@ -16,6 +18,9 @@ if shut[600,600]:   # the crash stands in or beside open water: the way starts w
     for q in np.linspace(0,1,4*n+1): j_,i_=round(600+(sj-600)*q),round(600+(si-600)*q); shut[max(0,j_-4):j_+5,max(0,i_-4):i_+5]=False
 L.open=shut; D,way,C=routes(L); L.open=op   # seeds 4 on: the way keeps 5 m off open water (seeds 1 to 3 stay as LD-RAID-GROUND-1 has them)
 def easy(o): return o['way_steep']<=20 and o['home_min']<=6 and o['way_water']==0 and o['trees60']>=2 and o['trees100']>=5 and o['late_dirs']<=3
+def still(x,z,e):
+    if not 300<=math.hypot(x,z)<=540 or max(abs(x),abs(z))>530 or float(L.at(L.dw,x,z)[0])<=29 or L.steep(x,z)>19 or not see(x,z) or not land_seen(x,z) or any(math.hypot(x-u,z-v)<=30 for u,v in BAD) or not np.isfinite(D[round((z+600)/C),round((x+600)/C)]): return None
+    o=count(L,x,z,way(x,z),see); return None if e and not easy(o) else (-99,x,z,o)
 def search(lo,hi,need):
     K=[]; no=dict(ring=0,steep=0,water=0,unseen=0,noway=0,wood=0)
     for z in range(-hi,hi+1,10):
@@ -39,9 +44,9 @@ def search(lo,hi,need):
         if (T<=60).sum()<need: continue
         o=count(L,float(x),float(z),way(x,z),see); R.append((o['late_dirs']*.5+max(0,40-o['first_min'])*.1+max(0,o['way_steep']-12)*.15+o['way_over15']*.03+o['way_ice']*.015+o['home_min']*.5-1.2*min(5,o['trees60'])-.4*min(9,o['trees100']),x,z,o))
     R.sort(key=lambda r:r[:3]); return R,no,len(K)
-ALL='all' in a_; USED=[tuple(map(float,q[6:].split(','))) for q in a_[4:] if q.startswith('avoid=')]; BAD=[tuple(map(float,q.split(','))) for q in a_[4:] if q!='all' and not q.startswith('avoid=')]; best=None; tried=[]
+ALL='all' in a_; USED=[tuple(map(float,q[6:].split(','))) for q in a_[4:] if q.startswith('avoid=')]; BAD=[tuple(map(float,q.split(','))) for q in a_[4:] if q!='all' and not q.startswith(('avoid=','keep='))]; best=None; tried=[]; KEEP=[r for r in (still(*map(float,q[5:].split(','))) for q in a_[4:] if q.startswith('keep=')) if r]
 for lo,hi,need in((300,460,2),(300,540,2),(300,540,1),(300,540,0)):   # nearer first; then farther; then with less wood
-    R,no,n=search(lo,hi,need); P=[]
+    R,no,n=search(lo,hi,need); P=list(KEEP)
     for gap in(250,150):
         for r in R:
             if len(P)<3 and all(math.hypot(r[1]-q[1],r[2]-q[2])>=gap for q in P): P.append(r)
