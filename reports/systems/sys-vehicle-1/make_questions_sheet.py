@@ -51,11 +51,11 @@ def d4(t):
 q("4","Does a running engine draw machines, as a fire does?","yes. Speed then has a price.","he never drives in peace near machines.",200,d4)
 def d5(t):
     g=t+150
-    for x,h,s,n in ((120,"Wood fire","feed it about twice a night",2),(660,"Coal heater","burns until morning",1)):
+    for x,h,s,n in ((120,"Wood fire","feed it about twice a night",2),(660,"Coal heater","a crate, three nights",1)):
         T(x+110,t+20,h,30,INK,True); T(x+110,t+62,s,27,DIM)
         if n==2: L([(x-40,g-6),(x+40,g-20)],12,GREY); L([(x-40,g-20),(x+40,g-6)],12,GREY); flame(x,g-18,1.1)
         else: R(x-36,g-90,x+36,g,GREY,6); R(x-20,g-52,x+20,g-18,WARM,3); R(x-8,g-116,x+8,g-88,GREY,2)
-q("5","Do fires at home want coal too?","yes, as a comfort only. The wood fire keeps the plan you approved to try.","a coal heater ends the night feeding, and its tension.",170,d5)
+q("5","Do fires at home want coal too?","yes. One crate of coal lasts three nights.","it ends the night feeding, and its tension.",170,d5)
 H1("Decide after you have driven")
 R(30,y,1050,y+26+6*76,TILE); y+=14
 for a,b in (("6. Does a cold engine need time to start?","Start with yes: cold 25 s, warm 5 s."),("7. How many seats?","Start with sled 2, crawler 4."),("8. What does each module take from him?","Rack, plating, gun: weight. Heater, light: he is noticed."),("9. How many free places for modules?","Start with 1 to 4, by rarity."),("10. Is there a truck on wheels?","Not yet. Fast on packed snow, stuck in deep snow and on loose slopes."),("11. Does a skill level limit what he may drive, as with guns?","No. This leaves your weapon system. The heavy part is already the lock.")):

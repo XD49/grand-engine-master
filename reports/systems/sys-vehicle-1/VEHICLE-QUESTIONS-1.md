@@ -64,7 +64,7 @@ SYS-VEHICLE-1 lists 23 rules he was never asked about. This page sorts them:
 
 ### 5. Do fires at home want coal too?
 
-**Decided: yes, as a comfort only.** The wood fire keeps the plan he approved to try: about two feedings a night.
+**Decided first: yes, as a comfort only. Replaced on 24 Dec: one crate of coal lasts three nights.** The wood fire keeps the plan he approved to try: about two feedings a night.
 
 - **Changed after his yes:** the card and its picture showed a coal heater that burns until morning. SYS-COAL-1 then proposed less. **Approved on 24 Dec instead: one crate of coal burns three nights (SYS-COAL-2).** That replaces the answer above.
 - **Today in the code a log burns 50 minutes,** so the night feeding is already gone.
