@@ -10,21 +10,25 @@ OUT = out('ui-drop-1')
 S = OUT + '/_stills/'
 RANK = ['worn', 'normal', 'rare', 'special', 'unique']
 # what the names are written in, and the darker one that colours snow by day
-INK = dict(worn=(158, 152, 142), normal=(228, 234, 240), rare=(92, 214, 128), special=(72, 146, 250), unique=(240, 160, 255))
-DEEP = dict(rare=(12, 132, 62), special=(22, 74, 214), unique=(150, 24, 196))
-NAME = dict(worn='Worn pistol', normal='Kit bag', rare='Steady rifle', special='Flight suit', unique='The Long Quiet')
+# the director, 24 Dec: normal white, rare blue, special gold, unique orange-red. Four grades: what was "worn" is a normal thing now
+_W, _B, _G, _O = (240, 244, 248), (72, 146, 250), (255, 214, 64), (255, 92, 40)
+INK = dict(worn=_W, normal=_W, rare=_B, special=_G, unique=_O)
+DEEP = dict(worn=(255, 255, 255), normal=(255, 255, 255), rare=(22, 74, 214), special=(214, 158, 0), unique=(214, 44, 4))      # white by day is brighter than this snow, the others are darker
+GRADE = dict(worn=1, normal=1, rare=2, special=3, unique=4)
+FOUR = ['normal', 'rare', 'special', 'unique']
+NAME = dict(worn='Old pistol', normal='Kit bag', rare='Steady rifle', special='Flight suit', unique='The Long Quiet')
 GOOD = ['rare', 'special', 'unique']
-# the director, 24 Dec: every drop has a light that reads through fog. The ordinary ones share one quiet teal (white is the Watcher's)
+# the director, 24 Dec: every drop has a light that reads through fog. Ammo and materials have no grade and keep one quiet teal
 SMALL = ['mag', 'metal', 'cloth']
 PLAIN = SMALL + ['worn', 'normal']
-GLOW = {**INK, **{k: (112, 206, 214) for k in PLAIN}}
-DEEP.update({k: (16, 104, 116) for k in PLAIN})
+GLOW = {**INK, **{k: (112, 206, 214) for k in SMALL}}
+DEEP.update({k: (16, 104, 116) for k in SMALL})
 HOLD2 = .9                                                       # the ordinary ones are small, so fog may take less from them
-FLOOR = dict(mag=14, metal=14, cloth=14, worn=18, normal=22)      # px: never lower than this on the screen
-LEVEL = dict(mag=-1.6, metal=-1.6, cloth=-1.6, worn=-1., normal=-.6, rare=0, special=1, unique=2)
-TALL = dict(mag=.35, metal=.35, cloth=.35, worn=.6, normal=.9, rare=1.5, special=2.4, unique=3.8)
-SIZE = dict(mag=.5, metal=.5, cloth=.5, worn=.65, normal=.8, rare=1., special=1.25, unique=1.6)
-PUFF = dict(mag=.25, metal=.25, cloth=.25, worn=.38, normal=.5, rare=.75, special=1., unique=1.35)
+FLOOR = dict(mag=14, metal=14, cloth=14, worn=22, normal=22)      # px: never lower than this on the screen
+LEVEL = dict(mag=-1.6, metal=-1.6, cloth=-1.6, worn=-.6, normal=-.6, rare=0, special=1, unique=2)
+TALL = dict(mag=.35, metal=.35, cloth=.35, worn=.9, normal=.9, rare=1.5, special=2.4, unique=3.8)
+SIZE = dict(mag=.5, metal=.5, cloth=.5, worn=.8, normal=.8, rare=1., special=1.25, unique=1.6)
+PUFF = dict(mag=.25, metal=.25, cloth=.25, worn=.5, normal=.5, rare=.75, special=1., unique=1.35)
 FOG = dict(day=(250, (152, 156, 162)), fog=(60, (150, 154, 160)), night=(250, (22, 28, 36)))      # metres where 98 % is gone
 LIGHT = dict(day='day', fog='day', night='fire')
 HOLD = .55                                                       # a drop's own light never falls below this share in fog
@@ -182,9 +186,9 @@ def wide(s, px):
 
 
 def notches(im, x, y, k, c, w=7):
-    """1 to 5 cuts: the rank for eyes that do not tell the colours apart"""
+    """1 to 4 cuts: the grade for eyes that do not tell the colours apart"""
     d = ImageDraw.Draw(im)
-    n = RANK.index(k) + 1
+    n = GRADE[k]
     for i in range(n):
         d.rectangle([x + i * (w + 3), y, x + i * (w + 3) + w - 1, y + 3], fill=c)
     return n * (w + 3) - 3
@@ -201,7 +205,7 @@ def plate(im, k, x, y, light, key=False, name=None, px=20, side='m'):
         T.words(im, x0 + 23, y + 18, 'F', 20, WHITE, light, 'm', False, name='key')
         ImageDraw.Draw(im).line([x0 + 37, y + 9, x0 + 37, y + H - 10], fill=(96, 100, 106))
     T.words(im, x0 + (w + (34 if key else 0)) / 2, y + 17, s, px, INK[k], light, 'm', False, name='n ' + k)
-    n = RANK.index(k) + 1
+    n = GRADE[k]
     notches(im, int(x0 + (w + (34 if key else 0)) / 2 - (n * 10 - 3) / 2), y + 31, k, INK[k])
     return x0, w
 
@@ -307,11 +311,11 @@ def three():
         im.paste(q.rotate(90, expand=True), (22, y0 + j * (H_ + 6)))
     y = 1012
     x = 78
-    for k in RANK:
+    for k in FOUR:
         plate(im, k, x + 90, y, 'day', name=k.capitalize())
         x += 160
-    d.text((x + 24, y - 2), 'The same colours and cuts in all three. The cuts, 1 to 5, are for eyes that do not tell the colours apart.', font=F_(20), fill=(200, 205, 212))
-    d.text((x + 24, y + 24), 'No white light (the Watcher), no amber (heat), no red (danger). Ordinary drops share a low teal light.', font=F_(20), fill=(200, 205, 212))
+    d.text((x + 24, y - 2), 'The same colours and cuts in all three. The cuts, 1 to 4, are for eyes that do not tell the colours apart.', font=F_(20), fill=(200, 205, 212))
+    d.text((x + 24, y + 24), 'Your colours. Ammo and materials have no grade and keep the low teal light.', font=F_(20), fill=(200, 205, 212))
     im.save(OUT + '/1_three_directions_1080p.png')
 
 
@@ -338,7 +342,7 @@ def hud(im, l, spare=3, forced=True):
         im = whole(im, LIGHT[l], ['fire'] if l == 'night' else [], -14 if l == 'night' else -6, (-90, 1, 0), .62 if l == 'night' else .5, .8)
     finally:
         U.screen = old
-    return label(im, 24, 22, ['Mock-up, not the game' + (': five ranks at once is forced' if forced else '')])
+    return label(im, 24, 22, ['Mock-up, not the game' + (': this many at once is forced' if forced else '')])
 
 
 def full():
@@ -369,18 +373,41 @@ def measure():
     for l in ('day', 'night', 'fog'):
         z = lab(ground('far', l, None))
         for h in 'ABC':
-            for k in ['mag', 'worn', 'normal'] + GOOD:
+            for k in ['mag', 'normal'] + GOOD:
                 e = np.linalg.norm(lab(ground('far', l, h, only=[k])) - lab(ground('far', l, None, only=[k])), axis=-1)
                 print(l, h, k, int((e > 12).sum()), round(float(np.percentile(e[e > 2], 99)) if (e > 2).any() else 0))
     M = dict(normal=np.eye(3), red_weak=np.array([[.152, 1.053, -.205], [.115, .786, .099], [-.004, -.048, 1.052]]), green_weak=np.array([[.367, .861, -.228], [.280, .673, .047], [-.012, .043, .969]]))
     for n, m in M.items():
         q = {}
-        for k, c in dict(plain=GLOW['worn'], **{g: INK[g] for g in GOOD}).items():
+        for k, c in dict(teal=GLOW['mag'], heat=(232, 138, 40), danger=(242, 92, 74), **{g: INK[g] for g in FOUR}).items():
             u = np.array(c) / 255
             u = np.where(u > .04045, ((u + .055) / 1.055) ** 2.4, u / 12.92) @ m.T
             u = clip(u)
             q[k] = lab(np.where(u > .0031308, 1.055 * u ** (1 / 2.4) - .055, 12.92 * u) * 255)
-        print(n, sorted((round(float(np.linalg.norm(q[a] - q[b]))), a, b) for i, a in enumerate(q) for b in list(q)[i + 1:])[:3])
+        print(n, sorted((round(float(np.linalg.norm(q[a] - q[b]))), a, b) for i, a in enumerate(q) for b in list(q)[i + 1:] if {a, b} != {'heat', 'danger'})[:6])
+
+
+def colours():
+    """the four colours alone: near and far, in the three lights"""
+    im = Image.new('RGB', (1920, 1080), (18, 20, 24))
+    d = ImageDraw.Draw(im)
+    d.text((24, 14), 'The four colours, near and far', font=F_(34, True), fill=(236, 238, 242))
+    d.text((24, 58), 'Mock-up, not the game. Large: 5 m. Small: 30 m, twice its size on the screen. The light is direction A.', font=F_(21), fill=(176, 182, 190))
+    for j, l in enumerate(('day', 'fog', 'night')):
+        n, f = names(ground('near', l, 'A'), 'near', l, 'A', None), ground('far', l, 'A')
+        for i, k in enumerate(FOUR):
+            x, y = 78 + i * 460, 140 + j * 310
+            px, py, _ = pt(view('near'), view('near')['m']['drops'][k])
+            qx, qy, _ = pt(view('far'), view('far')['m']['drops'][k])
+            im.paste(n.crop((int(px - 150), int(py - 235), int(px + 150), int(py + 65))), (x, y))
+            im.paste(f.crop((int(qx - 37), int(qy - 110), int(qx + 38), int(qy + 40))).resize((150, 300), LS), (x + 304, y))
+            if not j:
+                d.text((x, y - 36), k.capitalize(), font=F_(26, True), fill=INK[k])
+    for j, t in enumerate(('Day', 'Fog, 60 m', 'Night, by the fire')):
+        q = Image.new('RGB', (300, 40), (18, 20, 24))
+        ImageDraw.Draw(q).text((150, 20), t, font=F_(24, True), fill=(236, 238, 242), anchor='mm')
+        im.paste(q.rotate(90, expand=True), (22, 140 + j * 310))
+    im.save(OUT + '/0_four_colours_1080p.png')
 
 
 if __name__ == '__main__':

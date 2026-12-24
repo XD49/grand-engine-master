@@ -1,5 +1,16 @@
 # UI-DROP-1: how dropped loot looks on the ground
 
+**Version 4, 25 Dec.** The director's colours are in: "normal = white, blue = rare, yellow / gold = special, orange / red = unique". So there are four grades now, not five. Nothing else has changed.
+
+![the four colours](0_four_colours_1080p.png)
+
+**Do they read?** Yes, all four, on this snow, in 60 m fog and at night. But his colours meet three older rules:
+- **White is the weak one.** By day it shows only because the snow in my still is grey. On bright snow, or inside the Watcher's pool, the white light should disappear (reasoned, not drawn). The name plate still reads.
+- **White was only for the Watcher.** This light is small, stands up from the ground and never moves. I used it because he asked for white.
+- **Orange-red is close to danger red and to fire.** For green-weak eyes it is almost the same as the heat amber (difference 3). Only the height, the four cuts and the name tell them apart.
+- **Gold is safe from amber** for normal eyes (difference 38). I made it yellow, not orange.
+- Ammo and materials have no grade, so they keep the low teal light.
+
 Drawings only. The look is not approved yet.
 
 Two rules are the director's (24 Dec), and everything here follows them:
@@ -10,55 +21,53 @@ Two rules are the director's (24 Dec), and everything here follows them:
 
 ## Weak points first
 
-- **The game has none of this today.** Nothing drops gear. There are no ranks. A searched body puts its things straight in the pack.
+- **The game has none of this today.** Nothing drops gear. There are no grades. A searched body puts its things straight in the pack.
 - The column of light is the genre's own sign. I made it from grains of lit frost, but he will still know where it comes from.
 - The Watcher's gaze is also a beam. Ours stands up, is coloured and is small. The two were never seen together.
-- On flat snow B shows more colour than my pick, at night and in fog, for every rank from Rare up. In fog C also beats it for Unique. Fog is the case the director named.
-- Every drop has a light now, so a big fight leaves many lights. The ordinary ones are low and share one colour to keep it calm. I have not drawn a big fight.
-- The ordinary teal is close to violet for green-weak eyes. The height tells them apart: under 1 m against 3.8 m.
-- The item names are my examples. Five ranks side by side is forced, to compare them.
+- On flat snow B shows more colour than my pick, at night and in fog, for every grade. In fog C also beats it, but not for Rare or ammo. Fog is the case the director named.
+- Every drop has a light now, so a big fight leaves many lights. The ordinary ones are low to keep it calm. I have not drawn a big fight.
+- The item names are my examples. This many side by side is forced, to compare them.
 - Fog, light, smoke, names and signs are drawn over a Blender picture. The snow, the bodies and the distances are real 3D. The dead machine and the rifles are grey stand-ins.
 
-## The five ranks
+## The four grades
 
-| Rank | Name colour | Cuts | Light |
+| Grade | Colour | Cuts | Light |
 |---|---|---|---|
 | Materials, ammo | no name | none | teal 112 206 214, 0.35 m high |
-| Worn | dull grey 158 152 142 | 1 | the same teal, 0.6 m high |
-| Normal | bone white 228 234 240 | 2 | the same teal, 0.9 m high |
-| Rare | green 92 214 128 | 3 | green, 1.5 m high |
-| Special | blue 72 146 250 | 4 | blue, 2.4 m high |
-| Unique | violet 240 160 255 | 5 | violet, 3.8 m high |
+| Normal | white 240 244 248 | 1 | white, 0.9 m high |
+| Rare | blue 72 146 250 | 2 | blue, 1.5 m high |
+| Special | gold 255 214 64 | 3 | gold, 2.4 m high |
+| Unique | orange-red 255 92 40 | 4 | orange-red, 3.8 m high |
 
-- The best is violet, not gold, because amber means heat here. White light is the Watcher's. Red is danger.
-- The cuts under the name and the height of the light say the rank without colour. Blue and violet are the closest pair for red-weak eyes.
-- By day a light cannot be brighter than snow. So by day it colours the snow, in a darker shade. At night it glows.
+- What was "Worn" is a Normal thing now.
+- The cuts under the name and the height of the light say the grade without colour.
+- By day a light cannot be brighter than snow. So by day it colours the snow, in a darker shade. White cannot do that, so it is a brighter spot. At night it glows.
 
 ## Three directions
 
 | | For | Against |
 |---|---|---|
-| **A Light in the frost (my pick)** | Its height should show over a fold, a drift or a body. Height also tells the rank. | The genre's own sign. Many at once would look like a fair. |
+| **A Light in the frost (my pick)** | Its height should show over a fold, a drift or a body. Height also tells the grade. | The genre's own sign. Many at once would look like a fair. |
 | B A lamp on the thing | Quiet. The clearest at night on flat snow. | A fold hides it. It can be taken for the eye of a live machine. |
 | C Coloured smoke | Strong by day. | **Breaks the rule:** small drops are lost in fog at 30 m. Faint at night. A blizzard would blow it away. Smoke already means a fire. |
 
-**Why A:** it can be seen in all three lights, though B is clearer at night and in fog. I still pick A because the ground here is not flat, and height should show over a fold. That is reasoned, not drawn. If he judges gear by fog alone, B wins from Normal up. For ammo and Worn gear A is a little ahead (74 to 58, 92 to 88).
+**Why A:** it can be seen in all three lights, though B is clearer at night and in fog. I still pick A because the ground here is not flat, and height should show over a fold. That is reasoned, not drawn. In fog B is ahead for every grade. For ammo A is a little ahead (74 to 58).
 
 The name plates are the same in all three. The choice is only about the light.
 
 Measured at 30 m on a 1920x1080 picture: how many screen points clearly change colour (dE over 12).
 
-| | Ammo | Worn | Normal | Rare | Special | Unique |
-|---|---|---|---|---|---|---|
-| Day, A | 80 | 97 | 115 | 338 | 617 | 1361 |
-| Day, B | 40 | 58 | 82 | 249 | 474 | 1042 |
-| Day, C | 0 | 14 | 38 | 325 | 603 | 1461 |
-| Night, A | 177 | 238 | 285 | 546 | 661 | 1231 |
-| Night, B | 169 | 274 | 401 | 987 | 957 | 1993 |
-| Night, C | 20 | 15 | 28 | 207 | 330 | 1013 |
-| Fog 60 m, A | 74 | 92 | 115 | 182 | 377 | 883 |
-| Fog 60 m, B | 58 | 88 | 136 | 215 | 445 | 1084 |
-| Fog 60 m, C | 0 | 9 | 32 | 169 | 346 | 1039 |
+| | Ammo | Normal | Rare | Special | Unique |
+|---|---|---|---|---|---|
+| Day, A | 80 | 113 | 420 | 678 | 1040 |
+| Day, B | 40 | 103 | 308 | 545 | 743 |
+| Day, C | 0 | 134 | 389 | 741 | 1206 |
+| Night, A | 177 | 329 | 433 | 1001 | 1251 |
+| Night, B | 169 | 525 | 639 | 1987 | 2041 |
+| Night, C | 20 | 122 | 223 | 545 | 740 |
+| Fog 60 m, A | 74 | 110 | 251 | 418 | 587 |
+| Fog 60 m, B | 58 | 132 | 289 | 525 | 692 |
+| Fog 60 m, C | 0 | 134 | 220 | 482 | 726 |
 
 I made A wider at 30 m after a first measurement, because it was the weakest in fog. The ordinary lights in A are also never lower than 14 to 22 points on the screen. The sizes of all three are mine, so read this as a guide.
 
@@ -82,7 +91,7 @@ I made A wider at 30 m after a first measurement, because it was the weakest in 
 ## Two kinds
 
 - **Materials and ammo:** walked over. One small grey sign for a heap, only close by. No name. A low teal light, one for the heap.
-- **Gear:** needs a hand. Name, cuts, and a light in its colour from Rare up. Worn and Normal keep the teal.
+- **Gear:** needs a hand. Name, cuts, and a light in its own colour.
 
 ## A searched body, and the pick-up
 
@@ -100,8 +109,8 @@ He takes it: the light goes out and the name moves to the right edge, over the i
 ## For the director
 
 1. Which direction: A light in the frost (my pick), B lamp, or C smoke?
-2. Violet for the best, because gold would read as heat: yes (my pick) or no?
-3. One low teal light for everything ordinary, because white is the Watcher's: yes (my pick) or no?
+2. The colours: answered, and drawn here.
+3. Low teal for ammo and materials only: yes (my pick) or no?
 4. The small list on the right edge when he takes something: yes (my pick) or no?
 
 Made by `tools/ui-mockups/ui_drop_1_render.py` and `ui_drop_1.py`.
