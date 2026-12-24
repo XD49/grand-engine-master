@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-DROP-1 done: dropped loot in three directions, waits for the Checker and the director",
+      "doing": "UI-DROP-1 version 2: every drop has a light that reads through fog; waits for the Checker and the director",
       "waiting": "Director: closed cliff line or one open mountain foot (LD-CLIFF-1); what waits above the cliff (LD-FIRST-8); how he finds the first way up (LD-FAR-1)",
       "blocked": ""
     }

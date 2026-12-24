@@ -14,6 +14,17 @@ INK = dict(worn=(158, 152, 142), normal=(228, 234, 240), rare=(92, 214, 128), sp
 DEEP = dict(rare=(12, 132, 62), special=(22, 74, 214), unique=(150, 24, 196))
 NAME = dict(worn='Worn pistol', normal='Kit bag', rare='Steady rifle', special='Flight suit', unique='The Long Quiet')
 GOOD = ['rare', 'special', 'unique']
+# the director, 24 Dec: every drop has a light that reads through fog. The ordinary ones share one quiet teal (white is the Watcher's)
+SMALL = ['mag', 'metal', 'cloth']
+PLAIN = SMALL + ['worn', 'normal']
+GLOW = {**INK, **{k: (112, 206, 214) for k in PLAIN}}
+DEEP.update({k: (16, 104, 116) for k in PLAIN})
+HOLD2 = .9                                                       # the ordinary ones are small, so fog may take less from them
+FLOOR = dict(mag=14, metal=14, cloth=14, worn=18, normal=22)      # px: never lower than this on the screen
+LEVEL = dict(mag=-1.6, metal=-1.6, cloth=-1.6, worn=-1., normal=-.6, rare=0, special=1, unique=2)
+TALL = dict(mag=.35, metal=.35, cloth=.35, worn=.6, normal=.9, rare=1.5, special=2.4, unique=3.8)
+SIZE = dict(mag=.5, metal=.5, cloth=.5, worn=.65, normal=.8, rare=1., special=1.25, unique=1.6)
+PUFF = dict(mag=.25, metal=.25, cloth=.25, worn=.38, normal=.5, rare=.75, special=1., unique=1.35)
 FOG = dict(day=(250, (152, 156, 162)), fog=(60, (150, 154, 160)), night=(250, (22, 28, 36)))      # metres where 98 % is gone
 LIGHT = dict(day='day', fog='day', night='fire')
 HOLD = .55                                                       # a drop's own light never falls below this share in fog
@@ -59,23 +70,25 @@ def pool(v, a, k, at, R, s, l, hold):
     d = np.linalg.norm(v['w'] - np.array(at), axis=-1)
     f = np.exp(-(d / R) ** 2) * s * hold
     if l == 'night':
-        return a + np.array(INK[k], float) * (f * v['alb'] * .85)[..., None]
+        return a + np.array(GLOW[k], float) * (f * v['alb'] * .85)[..., None]
     t = np.array(DEEP[k], float) / 255
     return a * (1 - f[..., None] * (1 - (.25 + .75 * t)) * 1.15).clip(0, 1)
 
 
 def column(v, a, k, at, l, hold):
     """light standing in the frost over the thing"""
-    H = dict(rare=1.5, special=2.4, unique=3.8)[k]
+    H = TALL[k]
     x, y, z = pt(v, at)
     _, yt, _ = pt(v, (at[0], at[1], at[2] + H))
     ppm = (y - yt) / H
+    H = max(H, FLOOR.get(k, 0) / ppm)
+    yt = y - H * ppm
     Y, X = np.mgrid[0:1080, 0:1920]
     q = clip((y - Y) / (y - yt))
     w = max(.055 * ppm, 4.2) * (1 + .9 * q)
     r = np.random.default_rng(5)
     f = np.exp(-((X - x) / (w * 1.5)) ** 2) * (1 - q) ** 1.1 * (Y <= y + 1) * .40
-    n = int(5200 * dict(rare=.6, special=1., unique=1.6)[k])                    # grains of frost that catch it: this is what he sees
+    n = int(5200 * H / 2.4)                    # grains of frost that catch it: this is what he sees
     t = r.random(n) ** 1.35 * H
     g = np.array(at) + np.c_[r.normal(0, 1, n) * np.maximum(.05 + .035 * t, 3.2 / ppm), r.normal(0, .05, n), t]
     gx, gy, gz = project(v['m']['m'], g)
@@ -84,7 +97,7 @@ def column(v, a, k, at, l, hold):
     wide = np.exp(-((X - x) / (w * 3.6)) ** 2) * (1 - q) ** 1.5 * (Y <= y + 1) * .20
     see = v['z'] > z - .25
     n = l == 'night'
-    return put(a, clip(f * (.85 if n else .95) + wide) * see * hold, INK[k] if n else DEEP[k], n)
+    return put(a, clip(f * (.85 if n else .95) + wide) * see * hold, GLOW[k] if n else DEEP[k], n)
 
 
 def lamp(v, a, k, at, l, hold):
@@ -93,15 +106,15 @@ def lamp(v, a, k, at, l, hold):
     Y, X = np.mgrid[0:1080, 0:1920]
     d = np.hypot(X - x, Y - y)
     see = (v['z'] > z - .5) | (v['z'] > 3.6) & (np.abs(Y - y) < 400) & (v['z'] > z * .55)
-    n, s = l == 'night', dict(rare=1., special=1.25, unique=1.6)[k] * (8.2 / z) ** .6
-    a = put(a, (np.exp(-(d / (15 * s)) ** 2) * .55 + np.exp(-d / (30 * s)) * (.42 if n or l == 'fog' else .22)) * see * hold, INK[k] if n else DEEP[k], n)
-    return put(a, clip(max(1.6, 4.2 * s) - d + .5) * see, [min(255, c + 40) for c in INK[k]], False)
+    n, s = l == 'night', SIZE[k] * (8.2 / z) ** .6
+    a = put(a, (np.exp(-(d / (15 * s)) ** 2) * .55 + np.exp(-d / (30 * s)) * (.42 if n or l == 'fog' else .22)) * see * hold, GLOW[k] if n else DEEP[k], n)
+    return put(a, clip(max(1.6, 4.2 * s) - d + .5) * see, [min(255, c + 40) for c in GLOW[k]], False)
 
 
 def smoke(v, a, k, at, l, hold):
     """coloured smoke that leans with the wind"""
     r, n = np.random.default_rng(9), 90000
-    s = dict(rare=.75, special=1., unique=1.35)[k]
+    s = PUFF[k]
     t = r.random(n) ** .8
     p = np.array(at) + np.c_[t ** 1.25 * 1.5 * s, np.zeros(n), t * 2.4 * s] + r.normal(0, 1, (n, 3)) * (.05 + .26 * t[:, None]) * s
     p[:, 0] += np.sin(t * 9) * .12 * t
@@ -127,11 +140,12 @@ def ground(vn, l, how, night_fire=True, drops=None, only=None):
         a = a * (1 - f[..., None])
     a = fogged(v, l, a)
     if how:
-        for k in GOOD:
-            if k in v['m']['drops'] and (only is None or k in only):
-                at = v['m']['drops'][k]
-                hold = max(float(thru(pt(v, at)[2], l)), HOLD)
-                i = GOOD.index(k)
+        spots = {**{k: at for k, at in v['m']['drops'].items() if k in RANK}, **{k: list(np.mean([q[1:] for q in v['m']['small'] if q[0] == k], 0)) for k in {q[0] for q in v['m']['small']}}}
+        for k in sorted(spots, key=LEVEL.get):                    # one light for a heap of the same
+            if only is None or k in only:
+                at = spots[k]
+                hold = max(float(thru(pt(v, at)[2], l)), HOLD2 if k in PLAIN else HOLD)
+                i = LEVEL[k]
                 if how == 'A':
                     a = column(v, pool(v, a, k, at, .55 + .13 * i, .62 + .08 * i, l, hold), k, at, l, hold)
                 if how == 'B':
@@ -273,14 +287,14 @@ def far(l, how):
 F_ = lambda px, b=False: ImageFont.truetype('C:/Windows/Fonts/' + ('arialbd.ttf' if b else 'arial.ttf'), px)
 HOW = dict(A=('A  Light in the frost   (my pick)', ['Height finds it over a fold or a body. Weakest: it is the', 'genre\'s own sign, and many at once would look like a fair.']),
            B=('B  A lamp on the thing', ['Quiet, and very clear on flat snow. Weakest: a fold hides', 'it, and it can be taken for the eye of a live machine.']),
-           C=('C  Coloured smoke', ['Strong by day. Weakest: faint at night,', 'and a blizzard would blow it away.']))
+           C=('C  Coloured smoke', ['Strong by day. Weakest: breaks the rule: small drops are', 'lost in fog at 30 m. Faint at night, and wind blows it away.']))
 
 
 def three():
     im = Image.new('RGB', (1920, 1080), (18, 20, 24))
     d = ImageDraw.Draw(im)
     d.text((24, 14), 'What falls on the ground: three directions', font=F_(34, True), fill=(236, 238, 242))
-    d.text((24, 58), 'Mock-up, not the game. Weak points first: nothing drops gear today, ranks and these names do not exist yet, and all five ranks at once is forced.', font=F_(21), fill=(176, 182, 190))
+    d.text((24, 58), 'Mock-up, not the game. Weak points first: nothing drops gear today, ranks and these names do not exist yet, and this many at once is forced.', font=F_(21), fill=(176, 182, 190))
     x0, W_, y0, H_ = 78, 608, 196, 262
     for i, h in enumerate('ABC'):
         x = x0 + i * (W_ + 8)
@@ -305,7 +319,7 @@ def three():
         plate(im, k, x + 90, y, 'day', name=k.capitalize())
         x += 160
     d.text((x + 24, y - 2), 'The same colours and cuts in all three. The cuts, 1 to 5, are for eyes that do not tell the colours apart.', font=F_(20), fill=(200, 205, 212))
-    d.text((x + 24, y + 24), 'No white light (the Watcher), no amber (heat), no red (danger). So the best is violet, not gold.', font=F_(20), fill=(200, 205, 212))
+    d.text((x + 24, y + 24), 'No white light (the Watcher), no amber (heat), no red (danger). Ordinary drops share a low teal light.', font=F_(20), fill=(200, 205, 212))
     im.save(OUT + '/1_three_directions_1080p.png')
 
 
@@ -340,7 +354,7 @@ def pick():
     for l, n in (('night', 6), ('day', 8)):
         a = signs(names(ground('body', l, 'A'), 'body', l, 'A', 'rare'), 'body', l)
         hud(a, l).save(f'{OUT}/{n}_searched_{l}_1080p.png')
-        b = signs(ground('taken', l, None), 'taken', l)
+        b = signs(ground('taken', l, 'A'), 'taken', l)
         gather(hud(b, l), l, [('mag', '+2'), ('rare', NAME['rare'])]).save(f'{OUT}/{n + 1}_taken_{l}_1080p.png')
 
 
@@ -357,18 +371,18 @@ def measure():
     for l in ('day', 'night', 'fog'):
         z = lab(ground('far', l, None))
         for h in 'ABC':
-            for k in GOOD:
+            for k in ['mag', 'worn', 'normal'] + GOOD:
                 e = np.linalg.norm(lab(ground('far', l, h, only=[k])) - lab(ground('far', l, None, only=[k])), axis=-1)
                 print(l, h, k, int((e > 12).sum()), round(float(np.percentile(e[e > 2], 99)) if (e > 2).any() else 0))
     M = dict(normal=np.eye(3), red_weak=np.array([[.152, 1.053, -.205], [.115, .786, .099], [-.004, -.048, 1.052]]), green_weak=np.array([[.367, .861, -.228], [.280, .673, .047], [-.012, .043, .969]]))
     for n, m in M.items():
         q = {}
-        for k, c in INK.items():
+        for k, c in dict(plain=GLOW['worn'], **{g: INK[g] for g in GOOD}).items():
             u = np.array(c) / 255
             u = np.where(u > .04045, ((u + .055) / 1.055) ** 2.4, u / 12.92) @ m.T
             u = clip(u)
             q[k] = lab(np.where(u > .0031308, 1.055 * u ** (1 / 2.4) - .055, 12.92 * u) * 255)
-        print(n, sorted((round(float(np.linalg.norm(q[a] - q[b]))), a, b) for i, a in enumerate(RANK) for b in RANK[i + 1:])[:3])
+        print(n, sorted((round(float(np.linalg.norm(q[a] - q[b]))), a, b) for i, a in enumerate(q) for b in list(q)[i + 1:])[:3])
 
 
 if __name__ == '__main__':
