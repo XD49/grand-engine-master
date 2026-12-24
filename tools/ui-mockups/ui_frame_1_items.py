@@ -231,7 +231,61 @@ def bench():
     return [q for q in sc.objects if q.type == 'MESH'], (0, 0, 20), 0
 
 
-ITEMS = [bench, axe, rifle, rifle_side, stick, tin, coat, injector, flare, kindling, match, flake, cobble]      # no log: it is hauled, never in a slot
+def cloth():                                    # NO MODEL: mine. A folded rag of coat cloth, torn on one side
+    from mathutils import noise
+    col, out_ = ((.33, .31, .27), (.27, .26, .235), (.37, .35, .305)), []
+    for k in range(3):
+        m = mat(f'rag{k}', col[k], .98)
+        N = 26
+        w, d = .30 - .012 * k, .21 - .010 * k
+        vs = []
+        for i in range(N + 1):
+            for j in range(N + 1):
+                u, v = i / N - .5, j / N - .5
+                z = .016 * k + .012 * noise.noise(Vector((u * 5, v * 5, k * 3))) + .006 * noise.noise(Vector((u * 16, v * 16, k)))
+                z -= .02 * max(0, abs(v) - .40) * 10 * (abs(v) > .40)                      # the fold rolls over
+                x = u * w * (1 + .05 * noise.noise(Vector((v * 6, k, 0))))
+                vs.append((x, v * d + .008 * noise.noise(Vector((u * 7, k, 5))), z))
+        def there(i, j):                                                                   # the torn side: teeth and one long rip
+            e = N - 2 - 2.6 * abs(noise.noise(Vector((j * .55, k * 7, 1)))) * 2 - (6 if (j + 5 * k) % 11 == 4 else 0)
+            return i < e
+        fs = [(i * (N + 1) + j, (i + 1) * (N + 1) + j, (i + 1) * (N + 1) + j + 1, i * (N + 1) + j + 1) for i in range(N) for j in range(N) if there(i, j)]
+        me = bpy.data.meshes.new('rag')
+        me.from_pydata(vs, [], fs)
+        me.materials.append(m)
+        me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+        o = bpy.data.objects.new('rag', me)
+        q = o.modifiers.new('t', 'SOLIDIFY')
+        q.thickness = .007
+        o.rotation_euler = (0, 0, (.0, .10, -.07)[k])
+        sc.collection.objects.link(o)
+        out_.append(o)
+    bpy.context.view_layer.update()
+    return out_, (0, 0, 24), 0
+
+
+def deadwood():                                 # NO MODEL: mine. One bent dead branch with a broken fork: what he carries to the bench
+    m, c = mat('dead', (.20, .165, .135), .95), mat('core', (.44, .35, .25), .9)
+    pts = [(-.62, 0, .0), (-.30, .02, .05), (.02, 0, .035), (.34, -.02, .09), (.66, .01, .07)]
+    r, o = (.072, .064, .058, .048, .040), []
+    def seg(a, b, ra, rb):
+        a, b = Vector(a), Vector(b)
+        bpy.ops.mesh.primitive_cone_add(vertices=9, radius1=ra, radius2=rb, depth=(b - a).length * 1.04, location=(a + b) / 2, rotation=(b - a).to_track_quat('Z', 'Y').to_euler())
+        q = bpy.context.object
+        q.data.materials.append(m)
+        q.data.materials.append(c)
+        for p in q.data.polygons:
+            if len(p.vertices) > 4:
+                p.material_index = 1
+        o.append(q)
+    for i in range(4):
+        seg(pts[i], pts[i + 1], r[i], r[i + 1])
+    seg((.05, 0, .04), (.30, .06, .26), .036, .022)
+    seg((-.34, .01, .05), (-.46, -.05, .20), .026, .016)
+    return o, (0, 0, 16), 0
+
+
+ITEMS = [bench, axe, rifle, rifle_side, stick, tin, coat, injector, flare, kindling, match, flake, cobble, cloth, deadwood]      # no log: it is hauled, never in a slot
 if '--' in sys.argv:                            # only some: ... -P this.py -- stick match
     ITEMS = [f for f in ITEMS if f.__name__ in sys.argv]
 

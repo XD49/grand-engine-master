@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-DROP-1 version 3 with the Checker's points; now the needs row for the first clothes",
+      "doing": "UI-DROP-1 v3 and UI-NEEDS-1 (needs row for the first clothes) wait for the Checker and the director",
       "waiting": "Director: closed cliff line or one open mountain foot (LD-CLIFF-1); what waits above the cliff (LD-FIRST-8); how he finds the first way up (LD-FAR-1)",
       "blocked": ""
     }
