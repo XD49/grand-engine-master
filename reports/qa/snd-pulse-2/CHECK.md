@@ -1,0 +1,24 @@
+# Check: SND-PULSE-2, the core pulse the director chose
+
+**PASS WITH NOTES.** The two sound files are clean and all measured numbers hold. The wiring lines are not complete: followed as they stand, the game will not play the pulse as he approved it.
+
+Checked at `cc31931fa` (main) against `SwarmSleeper.cs`, `SwarmRig.cs` and `Sfx.cs` on `survival/sleeper-1`. I measured both wavs, the sums and two clips. I ran no Unity and cannot listen. Newest park note: add 201.
+
+1. **Pitch 1.0 will not happen by changing line 276.** The game's sound player changes the pitch of every sound by up to 6 % up or down (`Sfx.cs:44`). The far line, `SwarmSleeper.cs:277`, also plays the knock at 0.9. The page names only line 276.
+2. **The old knock is used in four other places.** `core_pulse_knock` also plays when a machine survives a hit (`SwarmRig.cs:1101`), when the core is dropped (`SwarmSleeper.cs:208`) and when he takes it (`:336`). If the new files are put in under the old name, an 8.5 s pulse sounds on every such hit and at the take, where the beats should stop. The new pulse needs its own name.
+3. **Taking turns needs new code.** `Sfx.cs:45` picks one file at random from those with the same name.
+4. **The rising whine is not mentioned.** The game plays `core_whine_rise` with every beat (lines 276 and 277). It is not in the clip he approved. The page must say if it goes.
+5. **The volume with distance is not settled.** "Volume 1.0" and "the volume falling with distance" are both on the page. Today the pulse is 1.0 inside 40 m and jumps to 0.8 there, down to 0.25 at 160 m. The boom falls only to 0.45. So "the boom is 3 dB louder" is true near the core; at 160 m it would be about 8 dB.
+6. **On a small speaker the balance did change.** Without the part under 250 Hz the new blow is 6 to 7 dB weaker than pulse A's was (-21.1 and -22.6 dB against -15.5). The siren at 0.34 is then about as loud as the blow (-20.3 dB). The page says that the weight is lost, but also that "the balance stays as it was".
+7. **The first beat comes late by 0.25 s.** Nobody knows that beat before it comes (SND-RAID-6), so its file cannot start early. The page says it "needs nothing special".
+8. **The licence is not confirmed by me.** Envato's help page refuses automatic reading (error 403). The licence text on the page stands on Sound's reading alone.
+
+**Holds up:**
+- Both files: stereo, 44.1 kHz, 16 bit, 8.5 s, first and last sample zero, peaks 0.67 and 0.70, no clipping.
+- Loudest 0.4 s: -11.2 and -11.1 dB, so they are equally loud. The boom is 3 dB louder.
+- The blows are at 0.25 s and 0.12 s.
+- Sums: 0.82 for beats every 3.5 s with the short siren, 0.91 for the last four beats with sirens and boom (page 0.92).
+- The old echo is 16 to 17 dB under the next blow (page: about 15).
+- `pulse_beats.mp4`, which he heard, has the same two files taking turns.
+
+**Not proved:** how it sounds in the game with guns, wind and machines; whether 16 shared sound players are enough to let each 8.5 s pulse ring out in a fight, because the oldest sound is cut when all are used (`Sfx.cs:43`).

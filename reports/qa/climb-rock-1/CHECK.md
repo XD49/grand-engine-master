@@ -1,3 +1,24 @@
+# Check: CLIMB-ROCK-1, the jump's catch repaired (Coder 6)
+
+**PASS WITH NOTES.** The repair does what the page says: same 27 places, 20 promised ledges, his own catch 1 before and 20 now.
+
+Checked at `7dc823476` (`claude/coder6-freeclimb-0f9443`): the page, both logs line by line, the code change, the six catch pictures. I ran no Unity. Newest park note: add 201.
+
+1. **The kept ledge is not checked again for room.** `TryKept` (`MixClimberWorld.cs`) asks only if the top is still at the same height, near enough and in front of him. The look in the air also asks if his body fits there (`LedgeFind.cs`, "blocked"), and that answer is now overruled. So a machine or a new block standing on the ledge would not stop him. The page says "only when it is still there" and lists a ledge taken away as untested, but not a ledge that is occupied.
+2. **"The full climb gate PASSED on the same code" has no log.** The newest `reports/climb/gate_full.txt` is from `0f42ab284`, before this change. The two ANIM-2 logs are missing too, and the message says so; the page does not.
+3. **The pictures do not show what the page says.** In the three (a) pictures I see no hand on the edge, and one arm hangs behind him. In the three (b) pictures he is still bent over with a hand on the ledge and his foot at the edge, not standing on it. They prove that he gets up there, not that the movement looks right. The page gives no number for how far the hands are from the edge.
+4. **Small:** the repair is on by default (`catchKeep = true`), so it comes along with a merge. The page only says that a switch turns it off.
+
+**Holds up:**
+- 20 of 20 against 1 of 20. The seven places where he still misses are places where the ground's look promised nothing.
+- In the crag gate that jump is missed 53 times in the old log and 0 times in the new one. Three other misses are left.
+- Lumps 3 of 6 (1 before), find 3 of 6 from the front (4 before) and 4 of 6 from the left, top 0 of 12. All as written.
+- The three red lines are the same three as before.
+
+**Not proved:** a player's hand, a ledge that changes while he is in the air, and why the find's ledge went from 4 to 3.
+
+## Older check
+
 # Check: CLIMB-ROCK-1, two small page notes (Coder 6)
 
 **PASS.** Both notes are repaired.

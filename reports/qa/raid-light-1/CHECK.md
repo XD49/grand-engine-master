@@ -1,3 +1,28 @@
+# Check: RAID-LIGHT-1, the pair with an equal start (Coder 2)
+
+**PASS WITH NOTES.** The start is equal where it matters, the numbers match both logs, and the page draws no more from one pair than it can.
+
+Checked at `1512b0095` (`survival/raidlight-1`): the page, both trip logs, the machine list, the code change, both picture sheets. I ran no Unity and did not see the clips. Newest park note: add 201.
+
+1. **The page does not say how slowly he runs.** He makes 31 m in 20 s and 33 m in 22 s, about 1.5 m/s. The logs give 2.0 to 2.5 m/s at first and 0.9 to 1.2 from the 15th second, on a slope of 14 to 17 degrees. So "can he just run" was tested on slow ground, and that belongs next to the result.
+2. **Something else slows him late in both trips, and it is not named.** The log's share "held by others (the cold)" drops from 1.00 to 0.64-0.70 from the 15th second, while his warmth is 90 to 94. The cause is not looked into.
+3. **Small:** in the light-off trip the log counts 8 hits by small machines (7, and 1 at the death) against 7 bites.
+
+**Closed from the last check:** he runs from the first step (9 m after 5 s, before 3 m), both trips start from the same 12 machines, and the page says what killed him.
+
+**Holds up:**
+- Same wave (7), same next wave (7.0 s), no charger alive at the take in either trip.
+- Within 25 m: 22 against 6. Reached him: 8 against 3. Charger 26 and 68 m off at 15 s.
+- Snow 0.20 m out and back at 8 points in each trip.
+- The new test line does nothing without `-cwRunNow`.
+- The pictures say on them what is forced.
+
+**For the Lead:** the pair shows that the light brings more machines near him. It does not show that this costs him anything, because he dies at about the same time either way.
+
+**Not proved:** more than one seed, a player who shoots or dodges, the full gates on this branch.
+
+## Older check
+
 # Check: RAID-LIGHT-1, the trips home with the core
 
 **PASS WITH NOTES.** The trip numbers match the six logs, and the page says itself that they do not show what the light adds. Two facts are missing that change how "he cannot just run" reads.
