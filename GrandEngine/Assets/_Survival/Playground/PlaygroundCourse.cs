@@ -104,6 +104,13 @@ namespace GE.Survival.Playground
                         else { d.SetGenerated(i, j, pg, 0.35f, GroundKind.FrozenSoil); d.SetGeneratedPacked(i, j, 0.1f); } // 10 cm packed under 25 cm loose: a snow top on the banks
                         continue;
                     }
+                    // CLIFF-PG-1: the cliff wall's own flat snow and the hill behind it
+                    if (PlaygroundCliff.GroundAt(x, z, out float cliff))
+                    {
+                        d.SetGenerated(i, j, cliff, PlaygroundCliff.SnowM, GroundKind.FrozenSoil);
+                        d.SetGeneratedPacked(i, j, PlaygroundCliff.SnowM);
+                        continue;
+                    }
                     if (!inLane) { d.SetGenerated(i, j, 0f, FloorSnowM, GroundKind.FrozenSoil); d.SetGeneratedPacked(i, j, FloorSnowM); continue; }
                     var l = Lanes[k]; float g = LaneGround(l, z);
                     switch (l.Ground)

@@ -1,0 +1,53 @@
+Cliff_Hand_A1              924 tris, solid   692, far   48; x -4.00..4.00 y -1.34..8.74 z -5.00..0.35; CliffRest_A
+Cliff_Hand_A2              924 tris, solid   692, far   48; x -4.00..4.00 y -1.34..8.74 z -5.00..0.82; CliffRest_A
+Cliff_Hand_A3              964 tris, solid   722, far   49; x -4.00..4.00 y -1.34..8.33 z -5.00..0.72; CliffRest_A
+Cliff_Hand_B1              924 tris, solid   692, far   48; x -4.00..4.00 y -1.34..8.74 z -5.00..0.46; CliffRest_B
+Cliff_Hand_B2              924 tris, solid   692, far   48; x -4.00..4.00 y -1.34..8.74 z -5.00..1.02; CliffRest_B
+Cliff_Hand_B3              944 tris, solid   708, far   49; x -4.00..4.00 y -1.34..8.40 z -5.00..1.18; CliffRest_B
+Cliff_Hand_Cone_A          650 tris, solid   486, far    0; x -7.32..7.32 y -0.18..3.04 z -0.98..4.37; CliffRest_Cones
+Cliff_Hand_Cone_B          615 tris, solid   460, far    0; x -5.41..5.79 y -0.18..2.72 z -0.98..6.08; CliffRest_Cones
+Cliff_Snow_Cap_A           324 tris, solid   484, far   56; x -4.00..4.00 y 6.84..9.32 z -8.04..-1.30; snow, both UV sets True
+Cliff_Snow_Cap_B           306 tris, solid   460, far   68; x -4.00..4.00 y 6.90..9.03 z -8.30..-1.19; snow, both UV sets True
+Cliff_Snow_Cap_C           288 tris, solid   436, far   60; x -4.00..4.00 y 7.47..9.23 z -8.10..-1.32; snow, both UV sets True
+Cliff_Snow_Cap_D           324 tris, solid   484, far   60; x -4.00..4.00 y 7.11..9.03 z -8.01..-1.21; snow, both UV sets True
+Cliff_Snow_Cap_E           324 tris, solid   484, far   60; x -4.00..4.00 y 7.13..9.41 z -8.25..-1.32; snow, both UV sets True
+Cliff_Snow_Cap_End_L       306 tris, solid   460, far   60; x -4.00..2.80 y 7.24..9.12 z -10.35..-1.41; snow, both UV sets True
+Cliff_Snow_Cap_End_R       288 tris, solid   436, far   64; x -2.80..4.00 y 7.03..8.70 z -10.35..-1.57; snow, both UV sets True
+Cliff_Snow_Cap_Hand_A      324 tris, solid   484, far   52; x -4.00..4.00 y 5.66..8.90 z -8.14..-1.65; snow, both UV sets True
+Cliff_Snow_Cap_Hand_B      324 tris, solid   484, far   60; x -4.00..4.00 y 5.79..8.85 z -8.27..-1.39; snow, both UV sets True
+Cliff_Snow_Cap_In          342 tris, solid   508, far   52; x -8.82..4.00 y 7.50..9.20 z -5.15..2.83; snow, both UV sets True
+Cliff_Snow_Cap_Out         342 tris, solid   508, far   52; x 1.17..4.00 y 7.40..9.20 z -5.15..-1.36; snow, both UV sets True
+Cliff_Snow_Cap_Plain       342 tris, solid   508, far   48; x -4.00..4.00 y 7.44..9.12 z -8.23..-1.13; snow, both UV sets True
+Cliff_Snow_Skirt_End_L     238 tris, solid   380, far    0; x -4.60..7.49 y -0.15..2.52 z -5.88..3.58; snow, both UV sets True
+Cliff_Snow_Skirt_End_R     238 tris, solid   380, far    0; x -7.49..4.60 y -0.15..2.49 z -5.88..3.59; snow, both UV sets True
+Cliff_Steep_A              804 tris, solid   602, far   48; x -4.00..4.00 y -1.34..8.74 z -3.60..0.33; CliffSteep_Walls
+Cliff_Steep_B              804 tris, solid   602, far   48; x -4.00..4.00 y -1.34..8.74 z -3.60..0.44; CliffSteep_Walls
+Cliff_Steep_C              804 tris, solid   602, far   48; x -4.00..4.00 y -1.34..8.74 z -3.60..0.32; CliffSteep_Walls
+Cliff_Steep_End_L         1098 tris, solid   822, far   50; x -4.00..2.80 y -1.34..8.74 z -6.40..0.32; CliffSteep_Shelves
+Cliff_Steep_End_R         1084 tris, solid   812, far   48; x -2.80..4.00 y -1.34..8.74 z -6.40..0.22; CliffSteep_Shelves
+Cliff_Steep_In_Row1        862 tris, solid   646, far   48; x -5.37..4.00 y -1.34..8.74 z -3.60..2.86; CliffSteep_Walls
+Cliff_Steep_In_Row2        862 tris, solid   646, far   48; x -6.79..4.00 y -1.34..8.74 z -3.60..3.45; CliffSteep_Walls
+Cliff_Steep_In_Row3        862 tris, solid   646, far   48; x -8.20..4.00 y -1.34..8.74 z -3.60..4.04; CliffSteep_Walls
+Cliff_Steep_Ledge_2        804 tris, solid   602, far   48; x -4.00..4.00 y -1.34..8.74 z -5.20..0.75; CliffLedge_Ledges
+Cliff_Steep_Ledge_4        804 tris, solid   602, far   48; x -4.00..4.00 y -1.34..8.74 z -5.20..0.49; CliffLedge_Ledges
+Cliff_Steep_Ledge_4b       804 tris, solid   602, far   48; x -4.00..4.00 y -1.34..8.74 z -5.20..1.18; CliffTop_Tops
+Cliff_Steep_Ledge_6        804 tris, solid   602, far   48; x -4.00..4.00 y -1.34..8.74 z -5.20..0.34; CliffLedge_Ledges
+Cliff_Steep_Out_Row1       878 tris, solid   658, far   48; x -2.86..4.00 y -1.34..8.74 z -5.37..0.23; CliffSteep_Walls
+Cliff_Steep_Out_Row2       878 tris, solid   658, far   48; x -1.45..4.00 y -1.34..8.74 z -4.79..0.23; CliffSteep_Walls
+Cliff_Steep_Out_Row3       878 tris, solid   658, far   48; x -0.04..4.00 y -1.34..8.74 z -4.20..0.23; CliffSteep_Walls
+Cliff_Steep_Top_A          828 tris, solid   620, far   48; x -4.00..4.00 y -1.34..8.95 z -3.60..0.46; CliffTop_Tops
+Cliff_Steep_Top_B          828 tris, solid   620, far   49; x -4.00..4.00 y -1.34..8.50 z -3.60..0.42; CliffTop_Tops
+Cliff_Steep_Top_C          828 tris, solid   620, far   49; x -4.00..4.00 y -1.34..8.85 z -3.60..0.48; CliffTop_Tops
+Cliff_Steep_Top_D          804 tris, solid   602, far   49; x -4.00..4.00 y -1.34..8.46 z -3.60..0.32; CliffLedge_Ledges
+Cliff_Steep_Top_E          804 tris, solid   602, far   49; x -4.00..4.00 y -1.34..8.86 z -3.60..0.32; CliffLedge_Ledges
+Cliff_Steep_Top_End_L     1068 tris, solid   800, far   49; x -4.00..2.80 y -1.34..8.50 z -6.40..0.56; CliffTop_Tops
+Cliff_Steep_Top_End_R     1054 tris, solid   790, far   50; x -2.80..4.00 y -1.34..8.35 z -6.40..0.22; CliffTop_Tops
+FACING, raw file, turn 0, Unity's own axes:
+  Cliff_Hand_Cone_A: open faces look to +Z (sum 0.1, 20.0 m2); 70 % of its points lie at +Z; z -1.0 to 4.4
+  Cliff_Hand_Cone_B: open faces look to +Z (sum -0.1, 15.2 m2); 72 % of its points lie at +Z; z -1.0 to 6.1
+  Cliff_Steep_A: open faces look to no side (sum 0.0, 0.0 m2); 8 % of its points lie at +Z; z -3.6 to 0.3
+  Cliff_Hand_A1: open faces look to no side (sum 0.0, 0.0 m2); 12 % of its points lie at +Z; z -5.0 to 0.3
+  Cliff_Hand_A3: open faces look to no side (sum 0.0, 0.0 m2); 14 % of its points lie at +Z; z -5.0 to 0.7
+  Cliff_Hand_A3: highest rock by x, m: -3.5:8.2  -3.0:7.8  -2.5:8.3  -2.0:8.0  -1.0:6.9  -0.5:6.0  0.0:6.0  0.5:6.0  1.5:6.1  2.0:6.9  2.5:8.2  3.0:8.3  3.5:8.3
+  Cliff_Hand_B3: highest rock by x, m: -3.5:8.4  -3.0:8.3  -2.5:7.5  -2.0:6.4  -1.0:5.6  0.5:6.3  1.0:7.7  1.5:8.3  2.0:8.1  2.5:7.5  3.0:7.9  3.5:7.9
+44 pieces, all good

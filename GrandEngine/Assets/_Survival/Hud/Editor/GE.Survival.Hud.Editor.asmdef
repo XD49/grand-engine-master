@@ -11,6 +11,8 @@
         "GE.Survival.Terrain",
         "GE.Survival.One",
         "GE.Survival.Loop",
+        "GE.Survival.Camp",
+        "GE.Survival.Playground",
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.View",
         "UnityEngine.UI",
