@@ -12,3 +12,5 @@ metadata:
 
 **Why:** the raid he played did not account for the escape; the code today stops sending waves after wave 9 and leaves the raid clock "on" with an empty world (Coder 2's trace, Swarm/RaidClock.cs).
 **How to apply:** do not add a "raid won" end. Waves must keep coming until escape (how fast is his number). The gym must use the same code and the same settings as the combined world, so tuning is numbers only. Lead's proposal 25 Dec is in the park note; wait for his yes before ordering. See [[bots-check-bugs-only]], [[lab-gym-game-workflow]], [[the-watcher-idea]].
+
+**25 Dec later:** director and Lead agree the gym WAITS until the combined world is finished and he has played it. Do not order it before. Under "raid never ends", the wave pace after wave 9 is also left for the gym; no code change to the raid end now.
