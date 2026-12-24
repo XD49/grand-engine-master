@@ -18,12 +18,12 @@ namespace GE.Survival.Loop.EditorTools
     public static partial class LoopTools
     {
         static readonly Dictionary<int, Vector2> firstSleeper = new Dictionary<int, Vector2> { [1] = new Vector2(20f, 360f), [2] = new Vector2(100f, 350f), [3] = new Vector2(20f, -400f), [4] = new Vector2(320f, -310f), [5] = new Vector2(-330f, 200f) };
-        static int wallsSeed, wallsSeedWas; static float wallsDeg = 10f;
+        static int wallsSeed, wallsSeedWas; static float wallsDeg = 10f; static bool wallsUphill; // -wallsUp: the box that gets the floor, the stair and the attack is begun at its uphill side
         static TerrainSettings wallsLand;
         static void WallsMake()
         {
             var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-wallsSeed"); wallsSeed = i >= 0 ? int.Parse(a[i + 1]) : 1;
-            i = System.Array.IndexOf(a, "-wallsDeg"); wallsDeg = i >= 0 ? float.Parse(a[i + 1], System.Globalization.CultureInfo.InvariantCulture) : 10f;
+            wallsUphill = System.Array.IndexOf(a, "-wallsUp") >= 0; i = System.Array.IndexOf(a, "-wallsDeg"); wallsDeg = i >= 0 ? float.Parse(a[i + 1], System.Globalization.CultureInfo.InvariantCulture) : 10f;
             wallsLand = AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset"); wallsSeedWas = wallsLand.seed; wallsLand.seed = wallsSeed; // in memory only
             SleeperStart.Set(true); GridWorld.ForceOn = true;
         }
@@ -143,7 +143,7 @@ namespace GE.Survival.Loop.EditorTools
         public static void WallsWorldGate() => GateGo(WallsGateRun(), SleeperStart.LoopScene, WallsMake);
         static IEnumerator WallsGateRun()
         {
-            yield return WallsUp(); var g = GridWorld.Grid; if (!g) { WallsEnd(); yield break; } System.IO.Directory.CreateDirectory(Out + "walls_cw"); string pic = $"walls_cw/s{wallsSeed}_{wallsDeg:0}deg_";
+            yield return WallsUp(); var g = GridWorld.Grid; if (!g) { WallsEnd(); yield break; } System.IO.Directory.CreateDirectory(Out + "walls_cw"); string pic = $"walls_cw/s{wallsSeed}_{wallsDeg:0}deg{(wallsUphill ? "_up" : "")}_";
             var pl = O.Valley.Player; var cam = O.Valley.Camera; var crash = pl.transform.position; Time.captureFramerate = 30;
             Check(g.onLand && I.Inv.CountOf("stick") == 0 && I.Inv.CountOf("cobble") == 0, $"0: the land rules are on and nothing is given ({I.Inv.CountOf("stick")} sticks, {I.Inv.CountOf("cobble")} stones)");
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
@@ -226,7 +226,8 @@ namespace GE.Survival.Loop.EditorTools
                 var sd = Vector3.Cross(Vector3.up, up); var e = spot - up * 7f + sd * 4f; e.y = Gy(e) + 1.65f; Shot(pic + name, e, spot - up * 1f + Vector3.up * 0.4f, note); e = spot + sd * 7.5f - up * 1f; e.y = Gy(e) + 1.65f; Shot(pic + name + "_side", e, spot + Vector3.up * 0.4f, note + ", from its side"); cam.enabled = true;
             }
             int refusedWalls = 0; string whyW = ""; pl.Place(stand, 0f);
-            foreach (var k in ring.OrderBy(k => Vector2Int.Distance(k, first))) if (!g.PieceAt(slab, k, 0)) { if (g.PieceOk(slab, k, 0, out var why)) g.SetWall(slab, k, 0); else { refusedWalls++; whyW = why; } }
+            if (wallsUphill) { Bare(); yield return Seconds(1f); } Debug.Log($"LOOPC WALLS the box that gets the floor, the stair and the attack is begun {(wallsUphill ? "UPHILL" : "DOWNHILL")}");
+            foreach (var k in wallsUphill ? ring.OrderByDescending(k => Vector3.Dot(g.CellWorld(slab, k) - spot, up)) : ring.OrderBy(k => Vector2Int.Distance(k, first))) if (!g.PieceAt(slab, k, 0)) { if (g.PieceOk(slab, k, 0, out var why)) g.SetWall(slab, k, 0); else { refusedWalls++; whyW = why; } }
             yield return Seconds(1f);
             Check(refusedWalls == 0, $"3: the 5 x 5 box closes on the slope: {ring.Count(k => g.PieceAt(slab, k, 0))} of 16 walls ({whyW})");
             float gapMost = 0f, stepMost = 0f, footMost = 0f, legMost = 0f; int joints = 0, steps = 0;
@@ -237,7 +238,7 @@ namespace GE.Survival.Loop.EditorTools
                 foreach (var d in new[] { Vector2Int.right, Vector2Int.up }) { var q = g.PieceAt(slab, w.K + d, 0); if (!q) continue; joints++; float dy = Mathf.Abs(q.transform.position.y - w.transform.position.y); stepMost = Mathf.Max(stepMost, dy); if (dy > 0.02f) steps++; }
             }
             Check(gapMost <= 0f, $"3: no piece's foot ends over the firm ground (the worst {gapMost:+0.00;-0.00} m; the longest foot {footMost:0.00} m, the most over the snow {legMost:0.00} m)");
-            Debug.Log($"LOOPC WALLS tops: {joints - steps} of {joints} joints level, the biggest step {stepMost:0.00} m"); HisEye("begun_downhill", "WALLS-CW-2: the box begun DOWNHILL, from his eye height, 7 m off");
+            Debug.Log($"LOOPC WALLS tops: {joints - steps} of {joints} joints level, the biggest step {stepMost:0.00} m"); if (!wallsUphill) HisEye("begun_downhill", "WALLS-CW-2: the box begun DOWNHILL, from his eye height, 7 m off");
 
             // ===== 4. a floor and a stair by hand; the floor across the box; the crumble =====
             // the floor from the uphill side, close (from downhill he sees no wall top: the wall is at his eyes)
@@ -254,6 +255,11 @@ namespace GE.Survival.Loop.EditorTools
             g.Hold(GridBuild.Piece.None);
             if (stair) Debug.Log($"LOOPC WALLS the stair: its bottom {stair.transform.position.y - Gy(stand):+0.00;-0.00} m from the snow where he stands, his feet {pl.transform.position.y - Gy(pl.transform.position):+0.00;-0.00} m, {stair.Steps} steps");
             if (stair) { var goal = g.CellWorld(slab, first); var ff = g.FloorAt(slab, first, 1); goal.y = ff ? ff.TopY : goal.y; yield return GateInput.LookAt(cam, goal + Vector3.up * 1.4f, 2f); GateInput.Hold(Key.W, true); float tw = Time.time; float nextS = 0f; while (Time.time - tw < 8f && Mathf.Abs(pl.transform.position.y - goal.y) > 0.15f) { KeepHim(); if (Time.time > nextS) { nextS = Time.time + 1f; Debug.Log($"LOOPC     up the stair: {pl.transform.position.y - goal.y:+0.00;-0.00} m off the floor, {Vector2.Distance(new Vector2(pl.transform.position.x, pl.transform.position.z), new Vector2(goal.x, goal.z)):0.0} m from its middle"); } yield return null; } GateInput.Hold(Key.W, false); yield return Frames(10); Check(Mathf.Abs(pl.transform.position.y - goal.y) < 0.3f, $"4: he walks up the stair with W only onto the floor ({pl.transform.position.y - goal.y:+0.00;-0.00} m off it)"); }
+            {   // a measure, no check: he walks with W only over the floors to the uphill edge, from the downhill one
+                var a0 = g.CellWorld(slab, first); var f0 = g.FloorAt(slab, first, 1); a0.y = (f0 ? f0.TopY : Gy(a0)) + 0.1f; var b0 = g.CellWorld(slab, first + new Vector2Int(0, 4)); var f1 = g.FloorAt(slab, first + new Vector2Int(0, 4), 1); b0.y = f1 ? f1.TopY : Gy(b0); pl.Teleport(a0, 0f); yield return Frames(20);
+                yield return GateInput.LookAt(cam, b0 + Vector3.up * 1.4f, 2f); GateInput.Hold(Key.W, true); float t9 = Time.time, best9 = 99f; while (Time.time - t9 < 10f && best9 > 0.5f) { KeepHim(); var q9 = pl.transform.position; best9 = Mathf.Min(best9, Vector2.Distance(new Vector2(q9.x, q9.z), new Vector2(b0.x, b0.z))); yield return null; } GateInput.Hold(Key.W, false);
+                Debug.Log($"LOOPC WALLS walking over the floors, W only, 4 m uphill: {(best9 <= 0.5f ? "he gets across" : $"he stops {best9:0.0} m short")} in {Time.time - t9:0.0} s, he ends {pl.transform.position.y - b0.y:+0.00;-0.00} m from the last floor's top"); yield return Frames(5);
+            }
             var side = Vector3.Cross(Vector3.up, up); Shot(pic + "slope_box", spot + side * 9f + Vector3.up * 2.2f, spot + Vector3.up * 0.7f, $"WALLS-CW-1: the 5 x 5 box with its floor and stair on a {deg:0} degree slope, from the side"); cam.enabled = true;
             Shot(pic + "slope_box_downhill", spot - up * 9f + side * 3f + Vector3.up * 1.7f, spot + Vector3.up * 0.7f, "WALLS-CW-1: the same box from downhill: the feet"); cam.enabled = true; yield return Frames(4);
             // the snow under the downhill wall goes: the feet show, no gap
