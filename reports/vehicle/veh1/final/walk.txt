@@ -48,3 +48,27 @@ So with parts: 2 with the audit failed, 1 of 3 without it passed: 1 of 5. Old wa
 == the ground he stands on, in the sixteen 50 s walks: collider height minus the snow data, 9 points round him every 2 s
 parts: 1728 points, -20 to 17 mm
 old way: 1728 points, -20 to 17 mm
+
+== the same 50 s walks on 14ab78a70, the game before VEH-1 (sixteen, 12-24)
+before VEH-1, run 1: CWPROBE   walked 37 m; 2 s without a step: 13
+before VEH-1, run 2: CWPROBE   walked 109 m; 2 s without a step: 2
+before VEH-1, run 3: CWPROBE   walked 109 m; 2 s without a step: 2
+before VEH-1, run 4: CWPROBE   walked 42 m; 2 s without a step: 12
+before VEH-1, run 5: CWPROBE   walked 109 m; 2 s without a step: 2
+before VEH-1, run 6: CWPROBE   walked 109 m; 2 s without a step: 2
+before VEH-1, run 7: CWPROBE   walked 109 m; 2 s without a step: 2
+before VEH-1, run 8: CWPROBE   walked 109 m; 2 s without a step: 2
+before VEH-1, run 9: CWPROBE   walked 109 m; 2 s without a step: 2
+before VEH-1, run 10: CWPROBE   walked 109 m; 2 s without a step: 2
+before VEH-1, run 11: CWPROBE   walked 109 m; 2 s without a step: 2
+before VEH-1, run 12: CWPROBE   walked 83 m; 2 s without a step: 5
+before VEH-1, run 13: CWPROBE   walked 109 m; 2 s without a step: 2
+before VEH-1, run 14: CWPROBE   walked 109 m; 2 s without a step: 2
+before VEH-1, run 15: CWPROBE   walked 33 m; 2 s without a step: 13
+before VEH-1, run 16: CWPROBE   walked 109 m; 2 s without a step: 2
+
+== long walks with the audit on, d056a6759
+audited walk 1: 9 m
+Play 1 (Survival_Loop): 414 redraws, 102 of them in part; 12351 pieces compared, worst height 8.92 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 25, worst cover 0.223 | worst height was 39.8 m from him, allowed there 13.1 mm; worst cover 39.8 m from him, allowed there 0.301, points past it 0; quads split otherwise: worst middle 1.2 mm, 52.5 m from him, allowed there 13.1 mm, quads past it 0
+audited walk 2: 377 m
+Play 1 (Survival_Loop): 2778 redraws, 2050 of them in part; 8875 pieces compared, worst height 8.94 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 90, worst cover 0.223 | worst height was 76.6 m from him, allowed there 13.1 mm; worst cover 39.8 m from him, allowed there 0.301, points past it 0; quads split otherwise: worst middle 76.1 mm, 121.4 m from him, allowed there 13.1 mm, quads past it 57

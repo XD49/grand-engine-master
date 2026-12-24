@@ -43,6 +43,7 @@ The audit draws each piece again as a whole and compares it with what is on scre
 | World | Commit | Pieces compared | Heights past the limit | Worst height | Allowed there | Worst cover | Allowed there | Squares folded otherwise | of them past the limit |
 |---|---|---|---|---|---|---|---|---|---|
 | Crash world, he walks 62 m | `8970db18d` | 12214 | 0 | 8.92 mm, 39.8 m away | 13.1 mm | 0.223, 39.8 m away | 0.301 | 52 | **48** |
+| Crash world, he walks 377 m | `d056a6759` | 8875 | 0 | 8.94 mm, 76.6 m away | 13.1 mm | 0.223, 39.8 m away | 0.301 | 90 | **57**, worst 76.1 mm, 121.4 m away |
 | Siege | `8970db18d` | 11397 | 0 | 27.29 mm, 73.6 m away | 40.1 mm | 0.163, 74.0 m away | 0.551 | 3789 | 0 |
 | Siege, again | `8970db18d` | 7606 | 0 | 9.30 mm, 31.9 m away | 20.1 mm | 0.083, 32.1 m away | 0.228 | 1363 | 0 |
 | Siege, the older run | `4e54d2746` | 9933 | 0 | 18.05 mm | not saved | 0.126 | not saved | 2212 | not saved |
@@ -51,7 +52,7 @@ The audit draws each piece again as a whole and compares it with what is on scre
 
 `8970db18d` is `4e54d2746` with a fuller audit. Only the audit's own code changed.
 
-**Not good:** in the crash world 48 folded squares are past the limit. The worst middle is 44.8 mm off, 20.4 m from him, where 13.1 mm is allowed.
+**Not good:** in the crash world 48 folded squares are past the limit. The worst middle is 44.8 mm off, 20.4 m from him, where 13.1 mm is allowed. On the 377 m walk it is 57 squares, the worst 76.1 mm off, 121.4 m from him.
 - Their corners are all within the limit. Only the fold differs, so there is no hole.
 - The rule that decides when to redraw looks at corners only. It is the same rule as on `c48cb579a`, before VEH-1, so I expect the old way to do the same. I read that in the code; the audit cannot measure the old way.
 - I did not fix it.
@@ -60,8 +61,8 @@ The audit draws each piece again as a whole and compares it with what is on scre
 - 160 s walks: 62, 326, 17 and 377 m with parts; 377, 377, 377 and 194 m the old way.
 - 50 s walks, eight each: six of eight went the full 109 m with parts, seven of eight the old way.
 - He freezes on open snow with W held in two of those eight with parts and one of eight the old way. It happens both ways, so parts are not the only cause. Whether it is the bot's keys or the game is **not known**.
-- **Gap:** "the old way" is a switch inside the new code, not the game from before VEH-1. So these walks cannot say if VEH-1 brought the freeze. The same walks on `14ab78a70` are still to run.
-- **Gap:** the audited walk is only 62 m. A long one with the audit is still to run.
+- **On `14ab78a70`, the game before VEH-1, he stops dead too:** 4 of 16 walks came short (33, 37, 42 and 83 m), the other twelve went the full 109 m. So VEH-1 did not bring the freeze. The cause is still not known. "The old way" above is a switch inside the new code.
+- One of two more audited walks went 377 m, on `d056a6759`: 0 heights past the limit. The other stopped after 9 m.
 - The sample is small. It cannot rule out that parts make it a little more frequent.
 - The ground he stands on was at most 20 mm off the snow data, the same both ways (1728 points each).
 
