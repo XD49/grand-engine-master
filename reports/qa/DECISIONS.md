@@ -22,6 +22,9 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| A night siege is hard only because more enemies patrol and because of the cold: "Only that". No bigger waves, no other night rule. How many more patrols is his number, still open. | night-siege-rule, park-12-12-early (add 163) |
+| The first gun stays the rifle for now: "No rifle is okay for now". That it means "the rifle stays" is the Lead's reading. The pistol waits for the gun talk. | night-siege-rule, park-12-12-early (add 163) |
+| Sound goes to him as one sound per short clip over a picture of its moment: "Second way now". No long files with many sounds. | sound-judged-by-clips, park-12-12-early (add 162) |
 | The sleeper loop is played: "I played it. and I think it was fun". | sleeper-play-1-12-24, park-12-12-early (add 149) |
 | One spreadsheet runs the balance, and the game loads it: "a way to load the sheet into the game, not putting in by hand one by one". How is open, it waits for his yes on SYS-SHEET-PLAN-1. | one-balance-spreadsheet |
 | The three near sleepers lie at least 30° apart, seen from the crash. Seeds 8, 9 and 35 stay below it. Seeds 8 and 35 are marked "not for a first play", because the first sleeper has little wood. The Lead's decisions. | park-12-12-early (add 135, 137, 139) |
