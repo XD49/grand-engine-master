@@ -1,12 +1,12 @@
 # LD-SLEEPER-LIST-5: the three sleepers lie in different directions
 
-**Land: the one the game's crash world runs on 24 December 2026 (5 km), with the new crash places of LD-CRASH-PLACE-1. Not the 8 km land.** The list is not in the game, and goes in only on the Lead's word, together with the crash places.
+**Land: the one the game's crash world runs on 24 December 2026 (5 km), with the new crash places of LD-CRASH-PLACE-1. Not the 8 km land.** The list is not in the game, and goes in only after the Checker's pass, the director's sleeper verdict and the Lead's word, together with the crash places.
 
 **The list:** [crash_and_sleepers_game_40_v5.txt](crash_and_sleepers_game_40_v5.txt). It replaces the one of LD-SLEEPER-LIST-4. The columns are the same.
 
 ## Weak points first
 
-1. **Three seeds do not reach 30°: seed 8 (25°), 9 (24°) and 35 (14°).** No three places there are 30° apart and keep the other rules. See "The three seeds".
+1. **Three seeds are below 30°, accepted by the Lead: seed 8 (25°), 9 (24°) and 35 (14°).** No three places there are 30° apart and keep the other rules. See "The three seeds".
 2. **Seed 1 still breaks both rules for the first walk:** 19 m of open water and a steep bank. It stays as it is, as ordered.
 3. **Seeds 6, 8, 9 and 35 have no easy place at all.** In list 3 it was only 6 and 9. On seeds 8 and 35 the first sleeper lacks wood. See "Easy places".
 4. **Just beside two lines to place 1 the ground is too steep.** 5 m to the side it reaches 50° on seed 19 and 45° on seed 23. If he drifts there, he needs his hands. Seed 1 has its bank there too.
@@ -20,9 +20,9 @@
 | 6 | 22° | 31° | Place 3 is new |
 | 15 | 9° | 59° | Old place 2 is out, place 3 is new |
 | 39 | 26° | 35° | Old place 2 is out, place 3 is new |
-| 8 | 20° | **25°** | Place 2 is new |
-| 9 | 19° | **24°** | Places 2 and 3 are new |
-| 35 | 3° | **14°** | Place 3 is new |
+| 8 | 20° | **25°**, below 30, accepted by the Lead | Place 2 is new |
+| 9 | 19° | **24°**, below 30, accepted by the Lead | Places 2 and 3 are new |
+| 35 | 3° | **14°**, below 30, accepted by the Lead | Place 3 is new |
 
 - **37 of 40 seeds have at least 30° between any two sleepers.**
 - **Place 1 did not move on any seed.** So the rules for the first walk still hold on 39 of 40 seeds.
@@ -73,9 +73,9 @@ I tried every set of three from all places my search finds, 300 to 540 m from th
 
 0° is north and 90° is east. On seed 35, 17° is possible, but then the first sleeper is 471 m away instead of 304 m. I kept the near one.
 
-**For the Lead to decide:** are these three seeds good enough as they are, also with little wood at the first sleeper of 8 and 35? The other ways:
-- Only two sleepers on seeds 9 and 35. The game would then look for a third place by its own rule.
-- For seed 8, the game takes the list in its own order instead of the easy places first. That is one small change for Coder 3.
+**Decided by the Lead on 24 December 2026: these three seeds stay as they are, below 30°.** Three sleepers with a near first place matter more than the angle. No seed gets only two sleepers, and the game's code does not change.
+
+For the record, on seed 8: if the game took the list in its own order, the seed would reach 37° and also get an easy place, as place 2 or 3. That is not planned.
 
 ## Far places that must be left out
 
