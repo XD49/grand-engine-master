@@ -1,4 +1,23 @@
-# Check: ART-WRECK-FOOT-1, the snow foot after the second fix
+# Check: ART-WRECK-FOOT-1, the snow foot after the third fix
+
+**PASS.** The last note is closed.
+
+Checked at `36b17c820`: the page text, the four exported snow files and the scripts. I did not open the new sheet picture.
+
+**Holds up:**
+- By my own test no triangle of the 856 looks down, in the solid snow and in the visible snow, in all four files.
+- `check5.py` gives 0 of 40 places with a gap. `chk_edge.py` gives 0 of 40, and marks none of the 24 made grounds.
+- The sentence on the page is corrected.
+
+**A correction of mine:** the "about 0.3 m²" in the check below is the area seen from straight above. The faces themselves had 1.11 m² in the 15 degree file, as Art says.
+
+**Not proved:** walking on the snow in Unity. The page says so.
+
+---
+
+## Older check
+
+### Check: ART-WRECK-FOOT-1, the snow foot after the second fix
 
 **PASS WITH NOTES.** Both faults are fixed in the exported files. One sentence on the page is a little too strong.
 
