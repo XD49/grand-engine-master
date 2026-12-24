@@ -1,0 +1,27 @@
+﻿CWPROBE === SLEEPER-1, seed 2: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+CWPROBE   SLEEPER-1 seed 2: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+CWPROBE   place 1: 364 m from the crash (-290 east, 220 north), -10 m in height; easy; steepest within 25 m on the game's ground 10.2 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 30 m (CROSSES ICE); as listed
+CWPROBE   place 2: 364 m from the crash (100 east, 350 north), -5 m in height; easy; steepest within 25 m on the game's ground 11.2 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 14 m (CROSSES ICE); as listed
+CWPROBE   place 3: 419 m from the crash (-270 east, -320 north), -16 m in height; NOT easy; steepest within 25 m on the game's ground 15.0 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 0 m; as listed
+CWPROBE   ok   3 places and as many sleepers (3 places, 3 sleepers)
+CWPROBE   place 1: the Watcher sees its ground; the eye is 2271 m off; nearest cover rock 81 m; bearing from the crash 307 degrees
+CWPROBE   ok   place 1: no cover rock within 28 m (nearest 81.3 m)
+CWPROBE   place 2: the Watcher sees its ground; the eye is 1866 m off; nearest cover rock 41 m; bearing from the crash 16 degrees
+CWPROBE   ok   place 2: no cover rock within 28 m (nearest 41.1 m)
+CWPROBE   place 3: the Watcher sees its ground; the eye is 2552 m off; nearest cover rock 76 m; bearing from the crash 220 degrees
+CWPROBE   ok   place 3: no cover rock within 28 m (nearest 75.7 m)
+CWPROBE   the rocks' rule refused 11 spots for standing within 28 m of a sleeper; 33 groups laid
+CWPROBE   ok   sleepers at least 150 m apart (nearest two 411 m)
+CWPROBE   ok   all 300 to 600 m from the crash, none within 150 m (nearest 364 m, farthest 419 m)
+CWPROBE   ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 15.0; 0 moved, 0 failed)
+CWPROBE   ok   an easy place is among them (2 easy)
+CWPROBE   ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+CWPROBE   ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+CWPROBE   ok   one swarm rig in the crash world (1)
+CWPROBE --- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+CWPROBE   ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+CWPROBE   wood: 12 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 12; the nearest 38 m from the sleeper; drawn copies hidden 12
+CWPROBE   ok   at least 3 trees he can fell within 150 m, one within 60 m (12; nearest 38 m). Felling one and carrying the wood is NOT tested here
+CWPROBE   the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+RenderTexture.Create failed
+Crash!!!

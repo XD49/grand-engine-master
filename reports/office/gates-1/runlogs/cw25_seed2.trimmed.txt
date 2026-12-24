@@ -1,0 +1,4 @@
+﻿CWPROBE === WATCH-GAZE step 2, the crash world, seed 2 (no core here: the beat is given by hand) ===
+CWPROBE   ok   switched on, no beat yet: the old slow search runs alone
+RenderTexture.Create failed
+Crash!!!

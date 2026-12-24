@@ -1,0 +1,588 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="80" result="Passed" total="80" passed="80" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:18Z" duration="17.0842835">
+  <test-suite type="TestSuite" id="1000" name="Grand Engine (graybox)" fullname="Grand Engine (graybox)" runstate="Runnable" testcasecount="604" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:18Z" duration="17.084284" total="80" passed="80" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1127" name="GE.Survival.Core.Tests.dll" fullname="D:/Game Dev/Grand Engine Master/GE-play-office/GrandEngine/Library/ScriptAssemblies/GE.Survival.Core.Tests.dll" runstate="Runnable" testcasecount="80" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:18Z" duration="17.076367" total="80" passed="80" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="26592" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1128" name="GE" fullname="GE" runstate="Runnable" testcasecount="80" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:18Z" duration="17.075678" total="80" passed="80" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1129" name="Survival" fullname="GE.Survival" runstate="Runnable" testcasecount="80" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:18Z" duration="17.075167" total="80" passed="80" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1130" name="Core" fullname="GE.Survival.Core" runstate="Runnable" testcasecount="80" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:18Z" duration="17.074664" total="80" passed="80" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1131" name="Tests" fullname="GE.Survival.Core.Tests" runstate="Runnable" testcasecount="80" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:18Z" duration="17.074046" total="80" passed="80" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1050" name="FirmGroundTests" fullname="GE.Survival.Core.Tests.FirmGroundTests" classname="GE.Survival.Core.Tests.FirmGroundTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:01Z" duration="0.037658" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1051" name="FreshSnowIsAllLooseAndTheFirmTopIsTheGround" fullname="GE.Survival.Core.Tests.FirmGroundTests.FreshSnowIsAllLooseAndTheFirmTopIsTheGround" methodname="FreshSnowIsAllLooseAndTheFirmTopIsTheGround" classname="GE.Survival.Core.Tests.FirmGroundTests" runstate="Runnable" seed="758578665" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:01Z" duration="0.011319" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1053" name="LakeIceIsFirmOpenWaterIsTheBed" fullname="GE.Survival.Core.Tests.FirmGroundTests.LakeIceIsFirmOpenWaterIsTheBed" methodname="LakeIceIsFirmOpenWaterIsTheBed" classname="GE.Survival.Core.Tests.FirmGroundTests" runstate="Runnable" seed="1242444573" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:01Z" duration="0.001023" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1052" name="PackedSnowIsFirmAndNeverMoreThanTheSnow" fullname="GE.Survival.Core.Tests.FirmGroundTests.PackedSnowIsFirmAndNeverMoreThanTheSnow" methodname="PackedSnowIsFirmAndNeverMoreThanTheSnow" classname="GE.Survival.Core.Tests.FirmGroundTests" runstate="Runnable" seed="1142029775" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:01Z" duration="0.005485" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1055" name="TheFirmMeshFollowsTheFirmHeights" fullname="GE.Survival.Core.Tests.FirmGroundTests.TheFirmMeshFollowsTheFirmHeights" methodname="TheFirmMeshFollowsTheFirmHeights" classname="GE.Survival.Core.Tests.FirmGroundTests" runstate="Runnable" seed="641931102" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:01Z" duration="0.005759" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1054" name="WalkersAndChunksStayAsBeforeUnlessTheyOptIn" fullname="GE.Survival.Core.Tests.FirmGroundTests.WalkersAndChunksStayAsBeforeUnlessTheyOptIn" methodname="WalkersAndChunksStayAsBeforeUnlessTheyOptIn" classname="GE.Survival.Core.Tests.FirmGroundTests" runstate="Runnable" seed="864230537" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:01Z" duration="0.003049" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1056" name="GeneratedPackedTests" fullname="GE.Survival.Core.Tests.GeneratedPackedTests" classname="GE.Survival.Core.Tests.GeneratedPackedTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:02Z" duration="0.582835" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1059" name="BornValleyStartsOnAPackedBase" fullname="GE.Survival.Core.Tests.GeneratedPackedTests.BornValleyStartsOnAPackedBase" methodname="BornValleyStartsOnAPackedBase" classname="GE.Survival.Core.Tests.GeneratedPackedTests" runstate="Runnable" seed="1529633246" result="Passed" start-time="2026-12-24 11:05:01Z" end-time="2026-12-24 11:05:02Z" duration="0.577966" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[PACKED-BASE valley: born drift 198 ms (coarse 66, fine 64, points 27); 3 levels, 47775 fine drift cells, 48 steps; snow 15122.3 -> 15122.3 m3 (packed 6364.6, loose 8757.8); depth 0.00..2.32 m; bare 7.7% (bare before the wind 2.5%), scoured to the crust 34.1%, crust stripped 414 m3; worst rise over repose 0.0 cm (0 of 190221 points over by 2+ cm)
+]]></output>
+                </test-case>
+                <test-case id="1058" name="EditsRoundTripAndClearGoesBackToTheCrust" fullname="GE.Survival.Core.Tests.GeneratedPackedTests.EditsRoundTripAndClearGoesBackToTheCrust" methodname="EditsRoundTripAndClearGoesBackToTheCrust" classname="GE.Survival.Core.Tests.GeneratedPackedTests" runstate="Runnable" seed="637896483" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.002410" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1057" name="TheGeneratedPackedBaseIsFirmSnowButNotAnEdit" fullname="GE.Survival.Core.Tests.GeneratedPackedTests.TheGeneratedPackedBaseIsFirmSnowButNotAnEdit" methodname="TheGeneratedPackedBaseIsFirmSnowButNotAnEdit" classname="GE.Survival.Core.Tests.GeneratedPackedTests" runstate="Runnable" seed="136881447" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000307" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1029" name="GroundDataTests" fullname="GE.Survival.Core.Tests.GroundDataTests" classname="GE.Survival.Core.Tests.GroundDataTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.006495" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1033" name="EditsAreASeparateLayer" fullname="GE.Survival.Core.Tests.GroundDataTests.EditsAreASeparateLayer" methodname="EditsAreASeparateLayer" classname="GE.Survival.Core.Tests.GroundDataTests" runstate="Runnable" seed="1619949931" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000758" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1034" name="EditsOutsideTheGridAreIgnored" fullname="GE.Survival.Core.Tests.GroundDataTests.EditsOutsideTheGridAreIgnored" methodname="EditsOutsideTheGridAreIgnored" classname="GE.Survival.Core.Tests.GroundDataTests" runstate="Runnable" seed="211548064" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000132" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1030" name="HeightsAreRealWorldYAndBilinear" fullname="GE.Survival.Core.Tests.GroundDataTests.HeightsAreRealWorldYAndBilinear" methodname="HeightsAreRealWorldYAndBilinear" classname="GE.Survival.Core.Tests.GroundDataTests" runstate="Runnable" seed="1690470970" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000177" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1032" name="KindIsTheNearestPoint" fullname="GE.Survival.Core.Tests.GroundDataTests.KindIsTheNearestPoint" methodname="KindIsTheNearestPoint" classname="GE.Survival.Core.Tests.GroundDataTests" runstate="Runnable" seed="856602833" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000228" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1031" name="SlopeOfAPlane" fullname="GE.Survival.Core.Tests.GroundDataTests.SlopeOfAPlane" methodname="SlopeOfAPlane" classname="GE.Survival.Core.Tests.GroundDataTests" runstate="Runnable" seed="1214859718" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000385" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1060" name="GroundFillTests" fullname="GE.Survival.Core.Tests.GroundFillTests" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.318648" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1075" name="PrintTheCost" fullname="GE.Survival.Core.Tests.GroundFillTests.PrintTheCost" methodname="PrintTheCost" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="2056797950" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.144049" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[the sums of one 32 m chunk, best of 40: 2.54 ms was, 0.75 ms is
+]]></output>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1070" name="TheDrawnChunksStayTheOldOnesThroughMarksAndShifts" fullname="GE.Survival.Core.Tests.GroundFillTests.TheDrawnChunksStayTheOldOnesThroughMarksAndShifts" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.104001" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1068" name="TheDrawnChunksStayTheOldOnesThroughMarksAndShifts(False)" fullname="GE.Survival.Core.Tests.GroundFillTests.TheDrawnChunksStayTheOldOnesThroughMarksAndShifts(False)" methodname="TheDrawnChunksStayTheOldOnesThroughMarksAndShifts" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="633325648" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.062422" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[hidden points False: 21420 points the same
+]]></output>
+                  </test-case>
+                  <test-case id="1069" name="TheDrawnChunksStayTheOldOnesThroughMarksAndShifts(True)" fullname="GE.Survival.Core.Tests.GroundFillTests.TheDrawnChunksStayTheOldOnesThroughMarksAndShifts(True)" methodname="TheDrawnChunksStayTheOldOnesThroughMarksAndShifts" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="2077863156" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.040762" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[hidden points True: 21420 points the same
+]]></output>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="1067" name="TheFillGivesTheOldMeshAtEveryPoint" fullname="GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.045298" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1061" name="TheFillGivesTheOldMeshAtEveryPoint(&quot;game&quot;)" fullname="GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint(&quot;game&quot;)" methodname="TheFillGivesTheOldMeshAtEveryPoint" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="1483697030" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.008189" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[game: 6307 points the same
+]]></output>
+                  </test-case>
+                  <test-case id="1062" name="TheFillGivesTheOldMeshAtEveryPoint(&quot;old edge&quot;)" fullname="GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint(&quot;old edge&quot;)" methodname="TheFillGivesTheOldMeshAtEveryPoint" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="1632526262" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.006393" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[old edge: 6307 points the same
+]]></output>
+                  </test-case>
+                  <test-case id="1063" name="TheFillGivesTheOldMeshAtEveryPoint(&quot;old drawing&quot;)" fullname="GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint(&quot;old drawing&quot;)" methodname="TheFillGivesTheOldMeshAtEveryPoint" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="1737679363" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.006157" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[old drawing: 6307 points the same
+]]></output>
+                  </test-case>
+                  <test-case id="1064" name="TheFillGivesTheOldMeshAtEveryPoint(&quot;reach 1&quot;)" fullname="GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint(&quot;reach 1&quot;)" methodname="TheFillGivesTheOldMeshAtEveryPoint" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="907083566" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.007468" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[reach 1: 6307 points the same
+]]></output>
+                  </test-case>
+                  <test-case id="1065" name="TheFillGivesTheOldMeshAtEveryPoint(&quot;reach 3&quot;)" fullname="GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint(&quot;reach 3&quot;)" methodname="TheFillGivesTheOldMeshAtEveryPoint" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="1083855631" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.007669" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[reach 3: 6307 points the same
+]]></output>
+                  </test-case>
+                  <test-case id="1066" name="TheFillGivesTheOldMeshAtEveryPoint(&quot;no look&quot;)" fullname="GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint(&quot;no look&quot;)" methodname="TheFillGivesTheOldMeshAtEveryPoint" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="1421684082" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.007537" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[no look: 6307 points the same
+]]></output>
+                  </test-case>
+                </test-suite>
+                <test-case id="1072" name="TheKeptColourFollowsAShift" fullname="GE.Survival.Core.Tests.GroundFillTests.TheKeptColourFollowsAShift" methodname="TheKeptColourFollowsAShift" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="1885784892" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.005478" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1071" name="TheKeptColourIsMadeAgainWhenTheKindChanges" fullname="GE.Survival.Core.Tests.GroundFillTests.TheKeptColourIsMadeAgainWhenTheKindChanges" methodname="TheKeptColourIsMadeAgainWhenTheKindChanges" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="70796870" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.007262" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1073" name="TheKeptColourIsMadeAgainWhenTheLookChanges" fullname="GE.Survival.Core.Tests.GroundFillTests.TheKeptColourIsMadeAgainWhenTheLookChanges" methodname="TheKeptColourIsMadeAgainWhenTheLookChanges" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="789820950" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.004974" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1074" name="ThePartTimersAreOffAndChangeNothing" fullname="GE.Survival.Core.Tests.GroundFillTests.ThePartTimersAreOffAndChangeNothing" methodname="ThePartTimersAreOffAndChangeNothing" classname="GE.Survival.Core.Tests.GroundFillTests" runstate="Runnable" seed="122088841" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.006235" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1076" name="PerfChunkTests" fullname="GE.Survival.Core.Tests.PerfChunkTests" classname="GE.Survival.Core.Tests.PerfChunkTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.050438" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1079" name="AFarFirmChangeWaitsUntilABodyComesOrTheTimer" fullname="GE.Survival.Core.Tests.PerfChunkTests.AFarFirmChangeWaitsUntilABodyComesOrTheTimer" methodname="AFarFirmChangeWaitsUntilABodyComesOrTheTimer" classname="GE.Survival.Core.Tests.PerfChunkTests" runstate="Runnable" seed="1113839471" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.013238" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1080" name="AStrikeBakesAtOnceAndTheDrawnColliderFollowsTheMesh" fullname="GE.Survival.Core.Tests.PerfChunkTests.AStrikeBakesAtOnceAndTheDrawnColliderFollowsTheMesh" methodname="AStrikeBakesAtOnceAndTheDrawnColliderFollowsTheMesh" classname="GE.Survival.Core.Tests.PerfChunkTests" runstate="Runnable" seed="1766097484" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.008230" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1081" name="FarChunksInTheFogRedrawCoarserAndSharpenWhenNear" fullname="GE.Survival.Core.Tests.PerfChunkTests.FarChunksInTheFogRedrawCoarserAndSharpenWhenNear" methodname="FarChunksInTheFogRedrawCoarserAndSharpenWhenNear" classname="GE.Survival.Core.Tests.PerfChunkTests" runstate="Runnable" seed="1944906745" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.010243" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1078" name="LooseSnowRedrawsDoNotBakeTheFirmCollider" fullname="GE.Survival.Core.Tests.PerfChunkTests.LooseSnowRedrawsDoNotBakeTheFirmCollider" methodname="LooseSnowRedrawsDoNotBakeTheFirmCollider" classname="GE.Survival.Core.Tests.PerfChunkTests" runstate="Runnable" seed="1243417058" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.002981" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1077" name="ReusedArraysDrawTheSameAsFreshOnes" fullname="GE.Survival.Core.Tests.PerfChunkTests.ReusedArraysDrawTheSameAsFreshOnes" methodname="ReusedArraysDrawTheSameAsFreshOnes" classname="GE.Survival.Core.Tests.PerfChunkTests" runstate="Runnable" seed="539705549" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.014046" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1082" name="RestRuleTests" fullname="GE.Survival.Core.Tests.RestRuleTests" classname="GE.Survival.Core.Tests.RestRuleTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.008277" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1088" name="AWokenPieceWakesWhatRestsOnItOnceItMoves" fullname="GE.Survival.Core.Tests.RestRuleTests.AWokenPieceWakesWhatRestsOnItOnceItMoves" methodname="AWokenPieceWakesWhatRestsOnItOnceItMoves" classname="GE.Survival.Core.Tests.RestRuleTests" runstate="Runnable" seed="224477270" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.004516" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1084" name="BenchGroundRisenIntoItWakesIt" fullname="GE.Survival.Core.Tests.RestRuleTests.BenchGroundRisenIntoItWakesIt" methodname="BenchGroundRisenIntoItWakesIt" classname="GE.Survival.Core.Tests.RestRuleTests" runstate="Runnable" seed="710037360" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000356" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1086" name="Fire2BuriedPieceStaysTillDugFreeThenDrops" fullname="GE.Survival.Core.Tests.RestRuleTests.Fire2BuriedPieceStaysTillDugFreeThenDrops" methodname="Fire2BuriedPieceStaysTillDugFreeThenDrops" classname="GE.Survival.Core.Tests.RestRuleTests" runstate="Runnable" seed="1155415731" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000280" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1085" name="Fire2SnowBuildingUpBuriesIt" fullname="GE.Survival.Core.Tests.RestRuleTests.Fire2SnowBuildingUpBuriesIt" methodname="Fire2SnowBuildingUpBuriesIt" classname="GE.Survival.Core.Tests.RestRuleTests" runstate="Runnable" seed="1706416303" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000195" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1083" name="GroundDugAwayWakesIt" fullname="GE.Survival.Core.Tests.RestRuleTests.GroundDugAwayWakesIt" methodname="GroundDugAwayWakesIt" classname="GE.Survival.Core.Tests.RestRuleTests" runstate="Runnable" seed="1522441496" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000430" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1089" name="HeldPiecesAreLeftAlone" fullname="GE.Survival.Core.Tests.RestRuleTests.HeldPiecesAreLeftAlone" methodname="HeldPiecesAreLeftAlone" classname="GE.Survival.Core.Tests.RestRuleTests" runstate="Runnable" seed="1694619578" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000241" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1087" name="SmallChangeOrOutsideTheBoxLeavesItFrozen" fullname="GE.Survival.Core.Tests.RestRuleTests.SmallChangeOrOutsideTheBoxLeavesItFrozen" methodname="SmallChangeOrOutsideTheBoxLeavesItFrozen" classname="GE.Survival.Core.Tests.RestRuleTests" runstate="Runnable" seed="1779529420" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000171" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1090" name="SmoothDrawTests" fullname="GE.Survival.Core.Tests.SmoothDrawTests" classname="GE.Survival.Core.Tests.SmoothDrawTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.005358" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1095" name="AStrikeRebuildsOnlyTheChunksItChanged" fullname="GE.Survival.Core.Tests.SmoothDrawTests.AStrikeRebuildsOnlyTheChunksItChanged" methodname="AStrikeRebuildsOnlyTheChunksItChanged" classname="GE.Survival.Core.Tests.SmoothDrawTests" runstate="Runnable" seed="765339629" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.002917" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1091" name="CoverRidesInUvAndTheColourIsTheGround" fullname="GE.Survival.Core.Tests.SmoothDrawTests.CoverRidesInUvAndTheColourIsTheGround" methodname="CoverRidesInUvAndTheColourIsTheGround" classname="GE.Survival.Core.Tests.SmoothDrawTests" runstate="Runnable" seed="533794669" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000391" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1092" name="PackedTopRidesInUvY" fullname="GE.Survival.Core.Tests.SmoothDrawTests.PackedTopRidesInUvY" methodname="PackedTopRidesInUvY" classname="GE.Survival.Core.Tests.SmoothDrawTests" runstate="Runnable" seed="639709100" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000148" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1093" name="QuadsSplitAlongADiagonalStep" fullname="GE.Survival.Core.Tests.SmoothDrawTests.QuadsSplitAlongADiagonalStep" methodname="QuadsSplitAlongADiagonalStep" classname="GE.Survival.Core.Tests.SmoothDrawTests" runstate="Runnable" seed="1689712820" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000722" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1094" name="TrianglesFaceUp" fullname="GE.Survival.Core.Tests.SmoothDrawTests.TrianglesFaceUp" methodname="TrianglesFaceUp" classname="GE.Survival.Core.Tests.SmoothDrawTests" runstate="Runnable" seed="894599500" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000345" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1096" name="SnowLayerTests" fullname="GE.Survival.Core.Tests.SnowLayerTests" classname="GE.Survival.Core.Tests.SnowLayerTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.002436" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1098" name="MovesKeepTheSnow" fullname="GE.Survival.Core.Tests.SnowLayerTests.MovesKeepTheSnow" methodname="MovesKeepTheSnow" classname="GE.Survival.Core.Tests.SnowLayerTests" runstate="Runnable" seed="87133024" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000284" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1097" name="NewSnowIsLooseAndTakingTakesLooseFirst" fullname="GE.Survival.Core.Tests.SnowLayerTests.NewSnowIsLooseAndTakingTakesLooseFirst" methodname="NewSnowIsLooseAndTakingTakesLooseFirst" classname="GE.Survival.Core.Tests.SnowLayerTests" runstate="Runnable" seed="1516931661" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000236" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1100" name="RawLayerWritesAreSeenAndMarked" fullname="GE.Survival.Core.Tests.SnowLayerTests.RawLayerWritesAreSeenAndMarked" methodname="RawLayerWritesAreSeenAndMarked" classname="GE.Survival.Core.Tests.SnowLayerTests" runstate="Runnable" seed="1732622040" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000184" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1099" name="TheEditViewReportsSnowAgainstTheGenerated" fullname="GE.Survival.Core.Tests.SnowLayerTests.TheEditViewReportsSnowAgainstTheGenerated" methodname="TheEditViewReportsSnowAgainstTheGenerated" classname="GE.Survival.Core.Tests.SnowLayerTests" runstate="Runnable" seed="118695667" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.000408" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1035" name="ValleyGenTests" fullname="GE.Survival.Core.Tests.ValleyGenTests" classname="GE.Survival.Core.Tests.ValleyGenTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:04Z" duration="2.384084" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1045" name="CellSizeOneMetreGivesTheSameValleyShape" fullname="GE.Survival.Core.Tests.ValleyGenTests.CellSizeOneMetreGivesTheSameValleyShape" methodname="CellSizeOneMetreGivesTheSameValleyShape" classname="GE.Survival.Core.Tests.ValleyGenTests" runstate="Runnable" seed="1176794940" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.442217" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1037" name="NeighbouringSeedsPutTheGentleSideOnOppositeSides" fullname="GE.Survival.Core.Tests.ValleyGenTests.NeighbouringSeedsPutTheGentleSideOnOppositeSides" methodname="NeighbouringSeedsPutTheGentleSideOnOppositeSides" classname="GE.Survival.Core.Tests.ValleyGenTests" runstate="Runnable" seed="63616185" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:02Z" duration="0.001426" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1036" name="SameSeedSameValley_OtherSeedOther" fullname="GE.Survival.Core.Tests.ValleyGenTests.SameSeedSameValley_OtherSeedOther" methodname="SameSeedSameValley_OtherSeedOther" classname="GE.Survival.Core.Tests.ValleyGenTests" runstate="Runnable" seed="2035920805" result="Passed" start-time="2026-12-24 11:05:02Z" end-time="2026-12-24 11:05:03Z" duration="0.246447" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1044" name="SnowIsThinOnRockAndDeeperInHollowsThanOnTheFloor" fullname="GE.Survival.Core.Tests.ValleyGenTests.SnowIsThinOnRockAndDeeperInHollowsThanOnTheFloor" classname="GE.Survival.Core.Tests.ValleyGenTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-24 11:05:03Z" end-time="2026-12-24 11:05:03Z" duration="0.664654" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1042" name="SnowIsThinOnRockAndDeeperInHollowsThanOnTheFloor(1)" fullname="GE.Survival.Core.Tests.ValleyGenTests.SnowIsThinOnRockAndDeeperInHollowsThanOnTheFloor(1)" methodname="SnowIsThinOnRockAndDeeperInHollowsThanOnTheFloor" classname="GE.Survival.Core.Tests.ValleyGenTests" runstate="Runnable" seed="623046215" result="Passed" start-time="2026-12-24 11:05:03Z" end-time="2026-12-24 11:05:03Z" duration="0.312312" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1043" name="SnowIsThinOnRockAndDeeperInHollowsThanOnTheFloor(2)" fullname="GE.Survival.Core.Tests.ValleyGenTests.SnowIsThinOnRockAndDeeperInHollowsThanOnTheFloor(2)" methodname="SnowIsThinOnRockAndDeeperInHollowsThanOnTheFloor" classname="GE.Survival.Core.Tests.ValleyGenTests" runstate="Runnable" seed="2099781416" result="Passed" start-time="2026-12-24 11:05:03Z" end-time="2026-12-24 11:05:03Z" duration="0.351657" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="1041" name="TheGullyIsWalkable" fullname="GE.Survival.Core.Tests.ValleyGenTests.TheGullyIsWalkable" classname="GE.Survival.Core.Tests.ValleyGenTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-24 11:05:03Z" end-time="2026-12-24 11:05:04Z" duration="1.028088" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1038" name="TheGullyIsWalkable(1)" fullname="GE.Survival.Core.Tests.ValleyGenTests.TheGullyIsWalkable(1)" methodname="TheGullyIsWalkable" classname="GE.Survival.Core.Tests.ValleyGenTests" runstate="Runnable" seed="46127893" result="Passed" start-time="2026-12-24 11:05:03Z" end-time="2026-12-24 11:05:04Z" duration="0.330523" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1039" name="TheGullyIsWalkable(2)" fullname="GE.Survival.Core.Tests.ValleyGenTests.TheGullyIsWalkable(2)" methodname="TheGullyIsWalkable" classname="GE.Survival.Core.Tests.ValleyGenTests" runstate="Runnable" seed="652809292" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.329309" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1040" name="TheGullyIsWalkable(3)" fullname="GE.Survival.Core.Tests.ValleyGenTests.TheGullyIsWalkable(3)" methodname="TheGullyIsWalkable" classname="GE.Survival.Core.Tests.ValleyGenTests" runstate="Runnable" seed="1582384688" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.366814" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+              <test-suite type="TestFixture" id="1046" name="WalkerAndMeshTests" fullname="GE.Survival.Core.Tests.WalkerAndMeshTests" classname="GE.Survival.Core.Tests.WalkerAndMeshTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.093506" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1048" name="ChunkMeshesMeetWithoutASeam" fullname="GE.Survival.Core.Tests.WalkerAndMeshTests.ChunkMeshesMeetWithoutASeam" methodname="ChunkMeshesMeetWithoutASeam" classname="GE.Survival.Core.Tests.WalkerAndMeshTests" runstate="Runnable" seed="239747004" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.091914" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1049" name="LastChunkIsClampedToTheData" fullname="GE.Survival.Core.Tests.WalkerAndMeshTests.LastChunkIsClampedToTheData" methodname="LastChunkIsClampedToTheData" classname="GE.Survival.Core.Tests.WalkerAndMeshTests" runstate="Runnable" seed="939589328" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.000369" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1047" name="SnowSlowsOnlyPastTheKnee" fullname="GE.Survival.Core.Tests.WalkerAndMeshTests.SnowSlowsOnlyPastTheKnee" methodname="SnowSlowsOnlyPastTheKnee" classname="GE.Survival.Core.Tests.WalkerAndMeshTests" runstate="Runnable" seed="139968147" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.000284" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1101" name="WindowShiftTests" fullname="GE.Survival.Core.Tests.WindowShiftTests" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.062640" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1116" name="ABoxMarkRebuildsOnlyPrintsWhoseSnowChanged" fullname="GE.Survival.Core.Tests.WindowShiftTests.ABoxMarkRebuildsOnlyPrintsWhoseSnowChanged" methodname="ABoxMarkRebuildsOnlyPrintsWhoseSnowChanged" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="831240402" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.016085" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1113" name="ChunksFollowAWholeChunkShift" fullname="GE.Survival.Core.Tests.WindowShiftTests.ChunksFollowAWholeChunkShift" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.026576" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1110" name="ChunksFollowAWholeChunkShift(10,0)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ChunksFollowAWholeChunkShift(10,0)" methodname="ChunksFollowAWholeChunkShift" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="507496594" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.011694" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1111" name="ChunksFollowAWholeChunkShift(0,-10)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ChunksFollowAWholeChunkShift(0,-10)" methodname="ChunksFollowAWholeChunkShift" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="2121930888" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.008849" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1112" name="ChunksFollowAWholeChunkShift(-20,10)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ChunksFollowAWholeChunkShift(-20,10)" methodname="ChunksFollowAWholeChunkShift" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="1383973989" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.004752" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1114" name="NoShiftIsTheOldGrid" fullname="GE.Survival.Core.Tests.WindowShiftTests.NoShiftIsTheOldGrid" methodname="NoShiftIsTheOldGrid" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="70695772" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.000348" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1109" name="PageCarriesChangesOutAndBack" fullname="GE.Survival.Core.Tests.WindowShiftTests.PageCarriesChangesOutAndBack" methodname="PageCarriesChangesOutAndBack" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="1289579709" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.000997" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1115" name="PrintsFollowAShiftAndComeBackWithTheirPage" fullname="GE.Survival.Core.Tests.WindowShiftTests.PrintsFollowAShiftAndComeBackWithTheirPage" methodname="PrintsFollowAShiftAndComeBackWithTheirPage" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="544422203" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.009272" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1108" name="ShiftKeepsEachPointOverItsLand" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.008154" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1102" name="ShiftKeepsEachPointOverItsLand(3,0)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(3,0)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="732148519" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.001128" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1103" name="ShiftKeepsEachPointOverItsLand(-3,0)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(-3,0)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="250277983" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.000428" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1104" name="ShiftKeepsEachPointOverItsLand(0,4)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(0,4)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="822258133" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.000375" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1105" name="ShiftKeepsEachPointOverItsLand(0,-4)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(0,-4)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="1040853238" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.000363" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1106" name="ShiftKeepsEachPointOverItsLand(5,-2)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(5,-2)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="102941135" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.000455" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1107" name="ShiftKeepsEachPointOverItsLand(-2,7)" fullname="GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(-2,7)" methodname="ShiftKeepsEachPointOverItsLand" classname="GE.Survival.Core.Tests.WindowShiftTests" runstate="Runnable" seed="1135321359" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:04Z" duration="0.003844" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+              <test-suite type="TestFixture" id="1117" name="WorldDriftTests" fullname="GE.Survival.Core.Tests.WorldDriftTests" classname="GE.Survival.Core.Tests.WorldDriftTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:18Z" duration="13.519501" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1120" name="ADayGivesTheSameRipplesAtAnyTimeScale" fullname="GE.Survival.Core.Tests.WorldDriftTests.ADayGivesTheSameRipplesAtAnyTimeScale" methodname="ADayGivesTheSameRipplesAtAnyTimeScale" classname="GE.Survival.Core.Tests.WorldDriftTests" runstate="Runnable" seed="2074657192" result="Passed" start-time="2026-12-24 11:05:04Z" end-time="2026-12-24 11:05:17Z" duration="12.558829" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[CALM TIMESCALE ripples rms x1 7.02 cm, x60 7.02 cm, x1440 7.02 cm
+]]></output>
+                </test-case>
+                <test-case id="1126" name="APassIsSpreadOverFramesInsideTheBudget" fullname="GE.Survival.Core.Tests.WorldDriftTests.APassIsSpreadOverFramesInsideTheBudget" methodname="APassIsSpreadOverFramesInsideTheBudget" classname="GE.Survival.Core.Tests.WorldDriftTests" runstate="Runnable" seed="995879529" result="Passed" start-time="2026-12-24 11:05:17Z" end-time="2026-12-24 11:05:17Z" duration="0.121349" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[frames p99 0.139 ms, mean 0.071 ms, worst 0.225 ms (the editor's own hiccups); a whole pass 46.1 ms
+]]></output>
+                </test-case>
+                <test-case id="1121" name="CalmShareIsPerGameHour" fullname="GE.Survival.Core.Tests.WorldDriftTests.CalmShareIsPerGameHour" methodname="CalmShareIsPerGameHour" classname="GE.Survival.Core.Tests.WorldDriftTests" runstate="Runnable" seed="1941205848" result="Passed" start-time="2026-12-24 11:05:17Z" end-time="2026-12-24 11:05:17Z" duration="0.000426" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1119" name="FlatNoisySnowGrowsNoRipples" fullname="GE.Survival.Core.Tests.WorldDriftTests.FlatNoisySnowGrowsNoRipples" methodname="FlatNoisySnowGrowsNoRipples" classname="GE.Survival.Core.Tests.WorldDriftTests" runstate="Runnable" seed="1643227866" result="Passed" start-time="2026-12-24 11:05:17Z" end-time="2026-12-24 11:05:17Z" duration="0.286910" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1123" name="TheLeeOfTheRidgeGainsAndTheCrestLoses" fullname="GE.Survival.Core.Tests.WorldDriftTests.TheLeeOfTheRidgeGainsAndTheCrestLoses" methodname="TheLeeOfTheRidgeGainsAndTheCrestLoses" classname="GE.Survival.Core.Tests.WorldDriftTests" runstate="Runnable" seed="294317224" result="Passed" start-time="2026-12-24 11:05:17Z" end-time="2026-12-24 11:05:18Z" duration="0.173337" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1125" name="ThePackedCrustStaysAndAPlayersChangeIsKept" fullname="GE.Survival.Core.Tests.WorldDriftTests.ThePackedCrustStaysAndAPlayersChangeIsKept" methodname="ThePackedCrustStaysAndAPlayersChangeIsKept" classname="GE.Survival.Core.Tests.WorldDriftTests" runstate="Runnable" seed="1103064324" result="Passed" start-time="2026-12-24 11:05:18Z" end-time="2026-12-24 11:05:18Z" duration="0.000890" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1118" name="TheTotalIsKeptAndTheSnowMoves" fullname="GE.Survival.Core.Tests.WorldDriftTests.TheTotalIsKeptAndTheSnowMoves" methodname="TheTotalIsKeptAndTheSnowMoves" classname="GE.Survival.Core.Tests.WorldDriftTests" runstate="Runnable" seed="1136368896" result="Passed" start-time="2026-12-24 11:05:18Z" end-time="2026-12-24 11:05:18Z" duration="0.171892" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1124" name="TheViewShowsTheBornSnowAtFirstAndKeepsTheVolumeOnThePoints" fullname="GE.Survival.Core.Tests.WorldDriftTests.TheViewShowsTheBornSnowAtFirstAndKeepsTheVolumeOnThePoints" methodname="TheViewShowsTheBornSnowAtFirstAndKeepsTheVolumeOnThePoints" classname="GE.Survival.Core.Tests.WorldDriftTests" runstate="Runnable" seed="621614183" result="Passed" start-time="2026-12-24 11:05:18Z" end-time="2026-12-24 11:05:18Z" duration="0.029549" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1122" name="WithTheWorldsShelterRuleTheLeeStillGains" fullname="GE.Survival.Core.Tests.WorldDriftTests.WithTheWorldsShelterRuleTheLeeStillGains" methodname="WithTheWorldsShelterRuleTheLeeStillGains" classname="GE.Survival.Core.Tests.WorldDriftTests" runstate="Runnable" seed="1687832748" result="Passed" start-time="2026-12-24 11:05:18Z" end-time="2026-12-24 11:05:18Z" duration="0.172539" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:/Users/<user>/AppData/LocalLow/DefaultCompany/Grand Engine (graybox)\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

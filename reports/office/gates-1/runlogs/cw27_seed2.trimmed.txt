@@ -1,0 +1,8 @@
+﻿CWPROBE === ART-CRASH-FIX, seed 2: the hour is SET to 12:00, the weather is the game's own (Snowfall, wind 1.2 m/s) ===
+CWPROBE   HULL_Nose leans 27.8 degrees with the ground (the ground under it slopes 27.2); the fit: ends 19 and 20 cm under before pass 2, pitched 0.0 degrees, moved 0 cm
+CWPROBE   HULL_Nose: the floor's last 1.5 m at each end lies 18 cm and 27 cm under the snow on average (its highest bit there -26 and -15 cm under; ledges over 1 m left out)
+CWPROBE   ok   HULL_Nose: no end of the floor lies over the snow, and the lower end is 10 cm or more under it (the Lead: 10 to 30 cm)
+CWPROBE   HULL_Nose: 42.6 m2 under its roof; the floor was found under 34.4 m2 of that; it lies 9 cm under the snow on average; it stands OVER the snow on 3.4 m2, more than 35 cm over on 2.6 m2 (highest 440 cm over, at 35.9, -103.8)
+CWPROBE   ok   HULL_Nose: the hull floor is there under the roof
+RenderTexture.Create failed
+Crash!!!

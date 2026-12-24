@@ -1,0 +1,34 @@
+cw29_seed2 | exit -1073741819 | 123 s | result: (none) | crash True | rtFail True
+cw22_seed2 | exit 0 | 336 s | result: CWPROBE RESULT cw22 seed 2: PASS | crash False | rtFail False
+cw22_seed3 | exit 0 | 412 s | result: CWPROBE RESULT cw22 seed 3: PASS | crash False | rtFail False
+cw22_seed7 | exit 0 | 376 s | result: CWPROBE RESULT cw22 seed 7: PASS | crash False | rtFail False
+cw22_seed13 | exit 0 | 412 s | result: CWPROBE RESULT cw22 seed 13: PASS | crash False | rtFail False
+cw23_seed2 | exit 0 | 117 s | result: CWPROBE RESULT cw23 seed 2: PASS | crash False | rtFail False
+cw23_seed3 | exit 0 | 151 s | result: CWPROBE RESULT cw23 seed 3: PASS | crash False | rtFail False
+cw23_seed7 | exit 0 | 145 s | result: CWPROBE RESULT cw23 seed 7: PASS | crash False | rtFail False
+cw23_seed13 | exit 0 | 168 s | result: CWPROBE RESULT cw23 seed 13: PASS | crash False | rtFail False
+cw24_seed2 | exit 1 | 176 s | result: CWPROBE RESULT cw24 seed 2: 1 FAILED | crash False | rtFail True
+    CWPROBE   FAIL after the blind time it waited on the lost spot, searched and locked again in the open (19.5 s after the flash; Systems: 18); a flash inside the 20 s rest was refused
+cw24: needs graphics, other seeds skipped
+cw25_seed2 | exit -1073741819 | 37 s | result:  | crash True | rtFail True
+cw25: needs graphics, other seeds skipped
+cw27_seed2 | exit -1073741819 | 43 s | result:  | crash True | rtFail True
+cw27: needs graphics, other seeds skipped
+cw28_seed2 | exit -1073741819 | 267 s | result:  | crash True | rtFail True
+cw28: needs graphics, other seeds skipped
+cw26 | exit 0 | 114 s | result: CWPROBE RESULT cw26 the siege field: PASS | crash False | rtFail True
+ALL DONE
+cw24_seed3 | exit 0 | 180 s | result: CWPROBE RESULT cw24 seed 3: PASS | crash False | rtFail True
+cw24_seed7 | exit 1 | 305 s | result: CWPROBE RESULT cw24 seed 7: 5 FAILED | crash False | rtFail True
+    CWPROBE   FAIL 4 s into the wait on the lost spot the pool is still drawn (strength 0.00) and the dimming is off (its share 0.00)
+    CWPROBE   FAIL he stood in the open: locked again 45.0 s after it lost him; wanted 71.7 -> 0.0 (a new lock adds 10)
+    CWPROBE   FAIL the second lock lands 1203.23 m from his feet
+    CWPROBE   FAIL a flash: blind for 0.3 s, the lock broken, wanted fell by 0.0; a second flash at once was refused
+    CWPROBE   FAIL after the blind time it waited on the lost spot, searched and locked again in the open (40.3 s after the flash; Systems: 18); a flash inside the 20 s rest was refused
+cw24_seed13 | exit 1 | 230 s | result: CWPROBE RESULT cw24 seed 13: 5 FAILED | crash False | rtFail True
+    CWPROBE   FAIL 4 s into the wait on the lost spot the pool is still drawn (strength 0.00) and the dimming is off (its share 0.00)
+    CWPROBE   FAIL he stood in the open: locked again 45.0 s after it lost him; wanted 62.6 -> 0.0 (a new lock adds 10)
+    CWPROBE   FAIL the second lock lands 1114.11 m from his feet
+    CWPROBE   FAIL a flash: blind for 0.2 s, the lock broken, wanted fell by 0.0; a second flash at once was refused
+    CWPROBE   FAIL after the blind time it waited on the lost spot, searched and locked again in the open (40.2 s after the flash; Systems: 18); a flash inside the 20 s rest was refused
+CW24 DONE

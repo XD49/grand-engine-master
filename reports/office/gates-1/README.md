@@ -1,4 +1,4 @@
-# OFFICE-GATES-1: survival/sleeper-1 gates on seeds 2, 3, 7, 13
+﻿# OFFICE-GATES-1: survival/sleeper-1 gates on seeds 2, 3, 7, 13
 
 Office PC, 24 Dec 2026. Tested commit: `b3becce2ba8bfec43aa37ea00be70fa6a91c0116` (origin/survival/sleeper-1, detached). Unity 6000.6.10f1, the same as ProjectVersion. knobs.csv as committed. No code changed.
 
@@ -32,7 +32,7 @@ Caution, NOT TRACED: every cw24 run logged `RenderTexture.Create failed` (no gra
 
 ## Files
 
-- `logs/summary.txt`: one line per run (exit, seconds, result).
-- `logs/*.trimmed.txt`: the CWPROBE lines plus crash and error lines from each Unity log. Full logs (up to 20 MB) are kept on the office PC. Licence lines and the user path have been removed.
-- `logs/core_tests.xml`: the EditMode result.
+- `runlogs/summary.txt`: one line per run (exit, seconds, result).
+- `runlogs/*.trimmed.txt`: the CWPROBE lines plus crash and error lines from each Unity log. Full logs (up to 20 MB) are kept on the office PC. Licence lines and the user path have been removed.
+- `runlogs/core_tests.xml`: the EditMode result.
 - `facts/`: the facts files these runs wrote into reports/world/crash-watcher/. They were copied here and the worktree was restored.
