@@ -35,6 +35,13 @@ namespace GE.Survival.Playground.EditorTools
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
 
+        // any gate with MOVE_LAND_ONLY=1 runs on the old rule, to compare
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void LandOnlyFromEnv()
+        {
+            if (System.Environment.GetEnvironmentVariable("MOVE_LAND_ONLY") == "1") MoveBody.TestLandOnly = true;
+        }
+
         static IEnumerator RulesRun()
         {
             while (true)
@@ -59,6 +66,7 @@ namespace GE.Survival.Playground.EditorTools
             foreach (string lane in new[] { "0 packed", "20 packed", "35 deep 45", "40 rock", "45 packed", "45 rock", "55 packed", "20 ice", "36 scree" }) yield return RulesPlain(lane);
             Log("-- a level floor laid over a slope");
             yield return RulesFloor();
+            yield return RulesBlocks();
             Log("-- the rock's notch (the Lead's case)");
             yield return RulesNotch();
             MoveBody.TestLandOnly = false;
@@ -136,6 +144,50 @@ namespace GE.Survival.Playground.EditorTools
             }
             MoveBody.TestLandOnly = false;
             Object.Destroy(slab);
+        }
+
+        // he stands still on a block, in its middle and near each edge, looking along it and across: he may not move and the rules read its top (Coder 5's walker gate, 12-24)
+        static IEnumerator RulesBlocks()
+        {
+            Lane("0 packed", 0f, out var foot);
+            Log("-- blocks on level ground, he stands still");
+            foreach (float high in new[] { 0.3f, 0.4f, 0.5f, 0.6f, 0.8f, 1f, 1.2f, 1.4f, 1.7f, 2.2f, 3f })
+                foreach (float lean in new[] { 0f, 10f, 20f })
+                {
+                    var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    box.transform.localScale = new Vector3(2f, 6f, 2f);
+                    box.transform.rotation = Quaternion.Euler(lean, 0f, 0f);
+                    box.transform.position = foot + new Vector3(0f, high, 4f) - box.transform.up * 3f;
+                    Physics.SyncTransforms();
+                    float worst = 0f, read = 0f, readOld = 0f;
+                    string where = "";
+                    for (int k = 0; k < 2; k++)
+                        foreach (var at in new[] { Vector2.zero, new Vector2(0.7f, 0f), new Vector2(-0.7f, 0f), new Vector2(0f, 0.7f), new Vector2(0f, -0.7f) })
+                        {
+                            MoveBody.TestLandOnly = k == 1;
+                            yield return Put(foot, Vector3.forward, false);
+                            rec = null;
+                            var on = box.transform.position + box.transform.rotation * new Vector3(at.x, 3f, at.y);
+                            H.Player.Teleport(on + Vector3.up * 0.05f, at.x != 0f ? 90f : 0f);
+                            yield return Frames(20);
+                            var was = H.Player.transform.position;
+                            for (int i = 0; i < 60; i++)
+                            {
+                                yield return null;
+                                if (k == 0) read = Mathf.Max(read, H.Body.FallDeg);
+                                else readOld = Mathf.Max(readOld, H.Body.FallDeg);
+                            }
+                            float off = (H.Player.transform.position - was).magnitude;
+                            if (k == 1 || off <= worst) continue;
+                            worst = off;
+                            where = $" at {at.x:0.0}, {at.y:0.0} from its middle";
+                        }
+                    Log($"block {high:0.0} m, top {lean:0} degrees: moved {worst * 100f:0.0} cm{where}; the rules read up to {read:0} degrees (without the fix {readOld:0})");
+                    if (worst > 0.03f || read > lean + 12f) Fail($"rules, block {high:0.0} m, top {lean:0}: moved {worst * 100f:0.0} cm, read {read:0} degrees");
+                    Object.Destroy(box);
+                    yield return null;
+                }
+            MoveBody.TestLandOnly = false;
         }
 
         // what is in front of him, by height over his feet

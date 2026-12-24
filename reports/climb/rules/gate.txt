@@ -11,6 +11,40 @@
 -- a level floor laid over a slope
 floor, the fix: 3.1 m in 1.5 s, the rules read up to 0 degrees, held or sliding 0 frames
 floor, without it (test only): 0.3 m in 1.5 s, the rules read up to 43 degrees, held or sliding 0 frames
+-- blocks on level ground, he stands still
+block 0.3 m, top 0 degrees: moved 0.0 cm; the rules read up to 9 degrees (without the fix 0)
+block 0.3 m, top 10 degrees: moved 0.0 cm; the rules read up to 14 degrees (without the fix 0)
+block 0.3 m, top 20 degrees: moved 0.0 cm; the rules read up to 16 degrees (without the fix 0)
+block 0.4 m, top 0 degrees: moved 0.0 cm; the rules read up to 0 degrees (without the fix 0)
+block 0.4 m, top 10 degrees: moved 0.0 cm; the rules read up to 14 degrees (without the fix 0)
+block 0.4 m, top 20 degrees: moved 0.0 cm; the rules read up to 16 degrees (without the fix 0)
+block 0.5 m, top 0 degrees: moved 0.0 cm; the rules read up to 0 degrees (without the fix 0)
+block 0.5 m, top 10 degrees: moved 0.0 cm; the rules read up to 16 degrees (without the fix 0)
+block 0.5 m, top 20 degrees: moved 0.0 cm; the rules read up to 19 degrees (without the fix 0)
+block 0.6 m, top 0 degrees: moved 0.0 cm; the rules read up to 0 degrees (without the fix 0)
+block 0.6 m, top 10 degrees: moved 0.0 cm; the rules read up to 7 degrees (without the fix 0)
+block 0.6 m, top 20 degrees: moved 0.0 cm; the rules read up to 21 degrees (without the fix 0)
+block 0.8 m, top 0 degrees: moved 0.0 cm; the rules read up to 0 degrees (without the fix 0)
+block 0.8 m, top 10 degrees: moved 0.0 cm; the rules read up to 7 degrees (without the fix 0)
+block 0.8 m, top 20 degrees: moved 0.0 cm; the rules read up to 13 degrees (without the fix 0)
+block 1.0 m, top 0 degrees: moved 0.0 cm; the rules read up to 0 degrees (without the fix 0)
+block 1.0 m, top 10 degrees: moved 0.0 cm; the rules read up to 7 degrees (without the fix 0)
+block 1.0 m, top 20 degrees: moved 0.0 cm; the rules read up to 13 degrees (without the fix 0)
+block 1.2 m, top 0 degrees: moved 0.0 cm; the rules read up to 0 degrees (without the fix 0)
+block 1.2 m, top 10 degrees: moved 0.0 cm; the rules read up to 7 degrees (without the fix 0)
+block 1.2 m, top 20 degrees: moved 0.0 cm; the rules read up to 13 degrees (without the fix 0)
+block 1.4 m, top 0 degrees: moved 0.0 cm; the rules read up to 0 degrees (without the fix 0)
+block 1.4 m, top 10 degrees: moved 0.0 cm; the rules read up to 7 degrees (without the fix 0)
+block 1.4 m, top 20 degrees: moved 0.0 cm; the rules read up to 13 degrees (without the fix 0)
+block 1.7 m, top 0 degrees: moved 0.0 cm; the rules read up to 0 degrees (without the fix 0)
+block 1.7 m, top 10 degrees: moved 0.0 cm; the rules read up to 7 degrees (without the fix 0)
+block 1.7 m, top 20 degrees: moved 0.0 cm; the rules read up to 13 degrees (without the fix 0)
+block 2.2 m, top 0 degrees: moved 0.0 cm; the rules read up to 0 degrees (without the fix 0)
+block 2.2 m, top 10 degrees: moved 0.0 cm; the rules read up to 7 degrees (without the fix 0)
+block 2.2 m, top 20 degrees: moved 0.0 cm; the rules read up to 13 degrees (without the fix 0)
+block 3.0 m, top 0 degrees: moved 0.0 cm; the rules read up to 0 degrees (without the fix 0)
+block 3.0 m, top 10 degrees: moved 0.0 cm; the rules read up to 7 degrees (without the fix 0)
+block 3.0 m, top 20 degrees: moved 0.0 cm; the rules read up to 13 degrees (without the fix 0)
 -- the rock's notch (the Lead's case)
 notch A, the fix, from 5.2 m behind: stops at 5.7 m behind, 17.9 m up; the rules read 3 there; at most 7 degrees, refused 0 frames
       under him Cliff_Hand_A3 0.04 m under his feet, 7 deg; the land 17.87 m under his feet; ahead 0.1 m: Cliff_Hand_A3 0.43 m off, 91 deg, 0.3 m: Cliff_Hand_A3 0.43 m off, 91 deg, 0.6 m: Cliff_Hand_A3 0.42 m off, 91 deg, 1.0 m: Cliff_Hand_A3 0.41 m off, 91 deg, 1.5 m: Cliff_Hand_A3 0.40 m off, 91 deg
@@ -24,7 +58,7 @@ notch A, without it, from 7.5 m behind: stops at 7.0 m behind, 20.2 m up; the ru
 notch A, without it, from 8.5 m behind: stops at 7.3 m behind, 20.2 m up; the rules read 0 there, SLIDING; at most 86 degrees, refused 219 frames
 notch A, without it, from 9.5 m behind: OUT; at most 26 degrees, refused 0 frames
 notch A, without it, from 11.0 m behind: OUT; at most 26 degrees, refused 0 frames
-notch B, the fix, from 5.2 m behind: stops at 6.2 m behind, 18.4 m up; the rules read 4 there; at most 6 degrees, refused 0 frames
+notch B, the fix, from 5.2 m behind: stops at 6.2 m behind, 18.4 m up; the rules read 4 there; at most 9 degrees, refused 0 frames
       under him Cliff_Hand_B3 0.06 m under his feet, 17 deg; the land 18.44 m under his feet; ahead 0.1 m: Cliff_Hand_B3 0.39 m off, 90 deg, 0.3 m: Cliff_Hand_B3 0.39 m off, 90 deg, 0.6 m: Cliff_Hand_B3 0.39 m off, 90 deg, 1.0 m: Cliff_Hand_B3 0.39 m off, 90 deg, 1.5 m: Cliff_Hand_B3 0.39 m off, 90 deg
       NOT the rules: see what is ahead of him (an upright wall is climbed with Space)
 notch B, the fix, from 7.5 m behind: OUT; at most 26 degrees, refused 0 frames
