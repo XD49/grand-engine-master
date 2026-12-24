@@ -1,3 +1,42 @@
+# Check: RAID-LIGHT-1, the trips home with the core
+
+**PASS WITH NOTES.** The trip numbers match the six logs, and the page says itself that they do not show what the light adds. Two facts are missing that change how "he cannot just run" reads.
+
+Checked at `c0f5568bd` (`survival/raidlight-1`): the page, the six trip logs, the gate log, the code change and four pictures. I ran no Unity and did not see the two clips.
+
+## Findings
+
+1. **He does not run at first, and the page does not say so.** The bot walks from the block to a point 4.5 m in front of it before it runs (`CwProbeWalk.cs`, step 11, `Go30(back, 1.0f, 20f, false)`: the last value is "run"). Both logs show 3 m gone after 5 s of the 23 s. The page says he takes the core "and runs". A player who jumps off and runs at once would be further away, so the trip is not yet the plainest case.
+2. **The page does not say what killed him, and it is not the same thing in all four trips.** In the run-home pair it was the small machines: 8 bites at 14 points each. In the pair that stands and shoots he had 0 and 1 bites and still died. There the charger must have done nearly all of it, at 45 points a hit (`SwarmBreaker.cs:27`). In both logs his health drops from 100 to 55 with the charger 6 m off.
+3. **"Clearing the raid decides it" holds for these six trips only.** It is one seed, and the two trips that got home did not only clear. They also waited 49 and 64 s, until waves 8 and 9 had come and were dead. In all four early trips those waves were still to come at the take.
+4. **Small:** the "after clearing" trips end at 258 s with health 68 (light on), where the page has 257 and 69.
+
+## The older notes
+
+- Closed: waves made close to him in flight, the missing fix, the map rebuilds, the raid that is over while they bite, the gate log, the picture captions, the over-bright label.
+- Closed in code, not proved: the map now waits until no pile stands, in both `RaidLight.cs` and `WatchedView.cs`. The page says no run made that moment happen.
+- Still open, and the page says so: no flight with both switches on, and the rock runs are without SLEEPER-FIX-1.
+
+## Holds up
+
+- Dead in 4 of 4 early trips, home in 2 of 2 late ones, light on or off.
+- The two sides did not start equal: 8 against 21 alive in one pair, 15 against 8 in the other.
+- Snow: 0.20 m out and back at 7 and 6 points.
+- The three test lines in `CwProbeWalk.cs` do nothing without their switches.
+- The raid clock's gate is "all ok" on the merged code.
+
+## For the Lead
+
+- Nothing here says what the light adds. That needs both trips to start from the same machines.
+- Before this answers "can he just run?", one trip should run from the first step.
+- In both trips that got home he arrived at warmth 0, with health 68 and 51. Whether that is wanted is the director's (already on the open list).
+
+## Not proved
+
+More than one seed, a player who shoots while he flees, night, the full gates, the clips.
+
+## Older check
+
 # Check: RAID-LIGHT-1, the raid follows the Watcher's light
 
 **PASS WITH NOTES.** The numbers on the page match the run files, but the fog try was never run while he flees, and the light was not tested with the rock fix of SLEEPER-FIX-1.
