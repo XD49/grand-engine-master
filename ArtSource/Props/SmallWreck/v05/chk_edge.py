@@ -15,7 +15,7 @@ if __name__ == "__main__":
     m = 0; C = {}
     for sl in tail3.SLOPES:
         for kd in ("flat", "hump", "hollow", "leans to the door", "leans from the door", "saddle"):
-            r = [q for q in opn(made(kd, sl), sl) if .03 <= q[2] <= .97]; r and print("MADE", sl, kd, max(r)[0], len(r), max(r)[1])
+            r = [q for q in opn(made(kd, sl), sl) if .03 <= q[2] <= .97]; [print("MADE", sl, kd, "%.2f m" % max(q[0] for q in r if q[1] == e), "at", sorted(q[2] for q in r if q[1] == e), [tuple(round(float(x), 2) for x in y) for y in e]) for e in {q[1] for q in r}]
     for k in sorted(Z.files, key=int):
         g, sl, h = real(k); r = opn(g, FILE(sl))
         if r: m += 1; [C.setdefault((FILE(sl), q[1]), []).append((k, round(q[0], 2), q[2])) for q in r]

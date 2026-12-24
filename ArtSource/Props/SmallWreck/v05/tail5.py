@@ -28,8 +28,9 @@ def tail5(slope=0., door=DOOR_W, far=False):
         lo = [p[k]+V((0, e*3.5, -2.95)) for p in c]
         for i in range(3): q = [c[i][k], lo[i], lo[i+1], c[i+1][k]]; w.face(q if e < 0 else q[::-1], [(0, 0)]*4, SN)
         u = V((c[4][k].x+.6, lo[3].y, c[4][k].z-1.7)); q = [c[3][k], lo[3], u, c[4][k]]; w.face(q if e < 0 else q[::-1], [(0, 0)]*4, SN)          # the corner between the side and the front
-    xm = -1.95-run; D_ = lambda p: V((-.25, .05*math.copysign(1, p.y-MID), -1.2)) if p.x < xm-.6 and abs(p.y-MID) < hw+.02 else V((-.45, .75*math.copysign(1, p.y-MID), -.85)) if p.x < xm-.6 else V((-.1, .9*math.copysign(1, p.y-MID), -.85))
+    xm = -1.95-run; D_ = lambda p: V((-.25, .05*math.copysign(1, p.y-MID), -1.2)) if p.x < xm-.6 and abs(p.y-MID) < hw+.02 else V((-.45, .75*math.copysign(1, p.y-MID), -.85)) if p.x < xm-.6 else V((-.1, 1.6*math.copysign(1, p.y-MID), -1.5))
     for F in EDGE: a, b = F; w.face([a, a+D_(a), b+D_(b), b], [(0, 0)]*4, SN)          # the old ramp's sides ended in the open, up to .21 m over the ground (the Checker's find)
+    for k in (0, 1): q = [c[3][k], c[3][k]+D_(c[3][k]), c[4][k]]; w.face(q if k else q[::-1], [(0, 0)]*3, SN)          # that strip's free end is joined to the ramp's front
     if not far:                                                       # 4. a drift under the tip of the low fin: it hung .59 m over the snow
         t = min((V(p) for p in s.v if p[1] > 6 and abs(p[0]) > 1.5), key=lambda p: p.z); tn = math.tan(math.radians(slope)); q = [[t+V((d*k*math.cos(a), d*k*math.sin(a)*1.15, h-max(0, d*k*math.sin(a)*1.15)*tn*1.25)) for i in range(10) for a, k in [(i*math.pi/5, 1+r.uniform(-.14, .14))]] for d, h in ((.45, .10), (1.3, -.42), (2.5, -1.35), (3.9, -3.2))]; c0 = t+V((0, 0, .22))
         for i in range(10): j = (i+1) % 10; w.face([c0, q[0][i], q[0][j]], [(0, 0)]*3, SN); [w.face([A[i], B[i], B[j], A[j]], [(0, 0)]*4, SN) for A, B in zip(q, q[1:])]
@@ -43,15 +44,19 @@ def seat(ground, slope):
     R = [ground(-1.95-run*t, MID+e*.65)-(0+(g0)*t) for t in (0, .25, .5, .75) for e in (-1, 0, 1)]
     return max(max(U), max(R)+.02, -.15)
 FILE = lambda sl: min(tail3.SLOPES, key=lambda q: abs(q-sl))
+def skyward(o):
+    """all snow faces look up: the game draws and stands on one side only"""
+    import bmesh; o = tail3.smooth(o); b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.reverse_faces(b, faces=[f for f in b.faces if f.normal.z < 0]); b.to_mesh(o.data); b.free(); return o
 def make5(mats, link, slope=0., door=DOOR_W, far=False, name="Small_Wreck_T5"):
     s, w, pl, li, f = tail5(slope, door, far); o, m = tail3.obj, tail3.smooth
-    return [o(s, name+("_Far" if far else ""), mats, link), m(o(w, f"{name}_Snow{slope:g}{'_Far' if far else ''}", mats, link)), m(o(pl, f"{name}_DoorSnow{slope:g}", mats, link))], li, f
+    return [o(s, name+("_Far" if far else ""), mats, link), skyward(o(w, f"{name}_Snow{slope:g}{'_Far' if far else ''}", mats, link)), m(o(pl, f"{name}_DoorSnow{slope:g}", mats, link))], li, f
 if __name__ == "__main__":
     p = H10+"/../v04/tail4.py"; s = open(p, encoding="utf8").read(); m = s[s.index('    p = H3_+"/tail3.py"'):]
     def r5(a, b):
         global m; assert m.count(a) == 1, a; m = m.replace(a, b)
-    r5('\'n = "Small_Wreck_T4"\'', '\'n = "Small_Wreck_T5"\''); r5('g.update(rag_=rag_,', 'g.update(make3=make5, tail3=tail5, make5=make5, tail5=tail5, LEAF_AT=LEAF_AT, rag_=rag5,'); r5('r("far=True)", "far=True, name=n)")', 'r("out(make3(ms, Lk, 3, far=True)[0][:1], n+\\"_Far\\")", "out(make3(ms, Lk, 3, far=True, name=n)[0][:1], n+\\"_Far\\"); LF = tail5(3)[4][\\"leaf\\"]; out([obj(LF, n+\\"_DoorLeaf\\", ms, Lk), col(LF, n+\\"_DoorLeaf\\")], n+\\"_DoorLeaf\\")")')
+    r5('\'n = "Small_Wreck_T4"\'', '\'n = "Small_Wreck_T5"\''); r5('g.update(rag_=rag_,', 'g.update(make3=make5, tail3=tail5, make5=make5, tail5=tail5, LEAF_AT=LEAF_AT, rag_=rag5, skyward=skyward,'); r5('r("far=True)", "far=True, name=n)")', 'r("out(make3(ms, Lk, 3, far=True)[0][:1], n+\\"_Far\\")", "out(make3(ms, Lk, 3, far=True, name=n)[0][:1], n+\\"_Far\\"); LF = tail5(3)[4][\\"leaf\\"]; out([obj(LF, n+\\"_DoorLeaf\\", ms, Lk), col(LF, n+\\"_DoorLeaf\\")], n+\\"_DoorLeaf\\")")')
     r5('"tail4 export"', '"tail5 export"'); r5("m=m", "m=m") if False else None
-    m = m.replace('    import textwrap;', '    r(\'pt("GROUND_"+nm, (0, 0, gz(0)))\', \'pt("GROUND_"+nm, (0, 0, gz(0))), pt("PLACE_DoorLeaf_"+str(sl)+"deg", (LEAF_AT.x, LEAF_AT.y, gz(LEAF_AT.y)))\')\n    import textwrap;')
+    # the ramp's solid copy looked down, he would have sunk through it (since v03): skyward()
+    m = m.replace('    import textwrap;', '    r(\'out(X+[col(w, nm),\', \'out(X+[skyward(col(w, nm)),\')\n    r(\'pt("GROUND_"+nm, (0, 0, gz(0)))\', \'pt("GROUND_"+nm, (0, 0, gz(0))), pt("PLACE_DoorLeaf_"+str(sl)+"deg", (LEAF_AT.x, LEAF_AT.y, gz(LEAF_AT.y)))\')\n    import textwrap;')
     def rag5(link): o = tail4.rag_(link); o.name = "Small_Wreck_T5_Rag"; return o
     import textwrap; from tail4 import GUN, lay, rag_; exec(compile(textwrap.dedent(m), "tail4 main", "exec"), {**globals(), "H3_": H3_})
