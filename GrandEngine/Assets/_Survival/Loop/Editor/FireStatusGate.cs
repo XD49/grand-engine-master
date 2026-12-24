@@ -21,12 +21,17 @@ namespace GE.Survival.Loop.EditorTools
     {
         public static void FireStatusGate() => GateGo(FireStatusRun(), PlaygroundTools.ScenePath, () => { GateInput.StopToTurn = true; PlaygroundTools.MakeScene(); });
 
+        // The fire's words are test text now: off by default, behind F12 (Coder 3, FireScene/WoodFireLast.cs, e8fe272f2), until FIRE-STATUS-1 passes the
+        // Checker. This gate reads those words, so it switches the test text on for its run and puts the switch back when it ends.
+        static bool fsTests0;
+        static void FsDone() { GE.Survival.Core.OldHud.ShowTests = fsTests0; Debug.Log($"LOOPC the test text switch is back to {fsTests0}"); Done(); }
         static IEnumerator FireStatusRun()
         {
+            fsTests0 = GE.Survival.Core.OldHud.ShowTests; GE.Survival.Core.OldHud.ShowTests = true; Debug.Log($"LOOPC the test text switched on for this gate (it was {fsTests0})");
             float t = Time.time; PlaygroundWorld pw = null; PlaygroundHost host = null;
             while ((W == null || !W.Ready || K == null || I == null || I.Inv == null || L == null || (pw = Object.FindAnyObjectByType<PlaygroundWorld>()) == null || !pw.Started || pw.Relaid < 3
                 || (host = Object.FindAnyObjectByType<PlaygroundHost>()) == null || !host.Ready) && Time.time - t < 120f) yield return null;
-            if (pw == null || !pw.Started || host == null) { Check(false, "the playground with the world's rigs did not come up"); Done(); yield break; }
+            if (pw == null || !pw.Started || host == null) { Check(false, "the playground with the world's rigs did not come up"); FsDone(); yield break; }
             var rig = W; var o = O; var ls = L.settings; var pl = o.Valley.Player.transform; var g = o.Valley.Ground; var sn = o.Snow; var clock = o.Clock; var cam = o.Valley.Camera;
             Time.captureFramerate = 30;
             yield return Seconds(2f);
@@ -41,7 +46,7 @@ namespace GE.Survival.Loop.EditorTools
             // (Camp/WindShelter, as CampRig adds it in the world: the wind eats the wood, the wood reads the walls).
             pw.Held = false;
             var wsT = System.Type.GetType("GE.Survival.Camp.WindShelter, GE.Survival.Camp"); var campSet = UnityEditor.AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Survival/Camp/Settings/CampSettings.asset");
-            if (wsT == null || !campSet) { Check(false, "the camp's wind rule (Camp/WindShelter) or its settings were not found"); Done(); yield break; }
+            if (wsT == null || !campSet) { Check(false, "the camp's wind rule (Camp/WindShelter) or its settings were not found"); FsDone(); yield break; }
             var ws = rig.GetComponent(wsT) ?? rig.gameObject.AddComponent(wsT); wsT.GetField("settings").SetValue(ws, campSet);
             const float windWant = 6f; // the night's wind in the world (NightSettings.nightWindMs)
             // the wind held by the gate: a weather kind the night scene does not drive keeps the wind it is given
@@ -69,7 +74,7 @@ namespace GE.Survival.Loop.EditorTools
                 while (Time.time - t1 < 4f && !lit) { lit = rig.W.Pieces.Any(p => p.AnyHot && Flat(p.Mid - lay).magnitude < 1.5f); yield return null; }
             }
             Check(lit, $"0: the kindling pile lit with a match ({tries} tries), by day, open wind {sn.Weather.WindMs:0.0} m/s");
-            if (!lit) { Done(); yield break; }
+            if (!lit) { FsDone(); yield break; }
             var logs = new List<WoodPiece>();
             void Feed(int n, string why, int sticks = 0, float cm = 0f)
             {
@@ -107,7 +112,7 @@ namespace GE.Survival.Loop.EditorTools
             // the first feeding in the calm before dusk, as a player lays a fire: sticks on the kindling, two logs on the sticks
             Feed(2, "the first feeding, before dusk", 6);
             float tc = Time.time; while (Time.time - tc < 150f && Hot(logs) < 2) { Warm(); yield return null; }
-            if (Fire() == null) { Check(false, $"1: the fire went out before the logs caught ({Time.time - tc:0} s)"); Done(); yield break; }
+            if (Fire() == null) { Check(false, $"1: the fire went out before the logs caught ({Time.time - tc:0} s)"); FsDone(); yield break; }
             clock.Set(day); yield return Frames(3); HoldWind(windWant); // dusk: the night begins, with the night's wind
             clock.Set(day); clock.Paused = true; yield return Seconds(1.2f); // the count is asked AT dusk
             Check(Hot(logs) >= 1 && Mathf.Abs(sn.Weather.WindMs - windWant) < 0.3f && rig.Fire.windEatPerMs > 0f, $"1: dusk ({clock.Face}), the logs caught after {Time.time - tc:0} s (burning or embers: {Hot(logs)} of 2); open wind {sn.Weather.WindMs:0.0} m/s (held by the gate at {windWant:0}), blowing toward ({sn.WindToward.x:0.0}, {sn.WindToward.y:0.0}); the wind eats the wood x(1 + {rig.Fire.windEatPerMs:0.00} per m/s)");
@@ -129,7 +134,7 @@ namespace GE.Survival.Loop.EditorTools
                 var w = GameObject.CreatePrimitive(PrimitiveType.Cube); w.name = "gate wall (FIRE-STATUS-1)"; w.transform.SetPositionAndRotation(On(mid) + Vector3.up * 1.1f, Quaternion.LookRotation(facing)); w.transform.localScale = new Vector3(len, 2.4f, 0.15f);
                 var c = w.GetComponent<Collider>(); walls.Add(c); sn.ExtraWalls.Add(c); sn.ExtraShare[c] = 1f;
             }
-            if (Fire() == null) { Check(false, "2: the fire is out at dusk: nothing to wall in"); Done(); yield break; }
+            if (Fire() == null) { Check(false, "2: the fire is out at dusk: nothing to wall in"); FsDone(); yield break; }
             float openWind = rig.LastWindAt(Fire());
             Wall(lay + up * 1.6f, up, 3.6f); Wall(lay + up * 0.2f - across * 1.8f, across, 3.2f); Physics.SyncTransforms(); // upwind, and the side he does not stand on
             yield return Seconds(2.6f); yield return LookAtFire(); yield return Counted();
@@ -210,7 +215,7 @@ namespace GE.Survival.Loop.EditorTools
             clock.Paused = true; yield return LookAtFire(); yield return Seconds(1f);
             Debug.Log($"LOOPC FIRE-STATUS at the end: clock {clock.Face}, the words '{rig.LastWords}', fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW");
             foreach (var c in walls) { sn.ExtraWalls.Remove(c); sn.ExtraShare.Remove(c); }
-            Done();
+            FsDone();
         }
     }
 }
