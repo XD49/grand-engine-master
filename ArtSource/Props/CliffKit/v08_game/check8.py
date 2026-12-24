@@ -48,4 +48,4 @@ for o in [o for o in D if o.name.startswith("DRAWN_")]: D.remove(o)
 
 with bpy.data.libraries.load(H+"/../v02/CliffSteep_v02.blend") as (s, d): d.objects = [n for n in s.objects if "Shelf" in n]
 for o in d.objects: bpy.context.scene.collection.objects.link(o)          # only check2 and the control of check5 ask for them
-print("READ BACK", len(R), "files"); print("RESULT", "PASS" if not BAD else BAD); bpy.ops.wm.save_as_mainfile(filepath=sys.argv[-1])
+print("READ BACK", len(R), "files"); print("RESULT", "PASS" if not BAD else BAD); sys.argv[-1].endswith(".blend") and bpy.ops.wm.save_as_mainfile(filepath=sys.argv[-1])          # only with an output name: without one this would overwrite the script

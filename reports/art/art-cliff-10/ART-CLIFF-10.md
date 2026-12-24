@@ -50,7 +50,9 @@ The tops were picked by the bare-hand test. For Out, tops A and B gave holds and
 
 The last four rows of the sheet show them, near beside far. The worst change was 2.5 grey steps, over four views and a foot 0 to 40 m up. These are the pictures from that test, not a new run.
 
-210 m as the swap distance is still my proposal, not a decision.
+210 m is the Lead's working number for the swap, until Coder 6 has tested it in the game.
+
+**Do not rebuild these files over the ones in the repository.** A second build is not the same as the first: points can move by up to 0.36 m. The older `game.py` does it too. I have not found the cause.
 
 ## Files
 

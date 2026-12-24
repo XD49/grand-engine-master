@@ -8,7 +8,7 @@ Art, 24 Dec 2026. For the Lead, the Level Designer and Coder 3. Nothing was seen
 
 ![Near and far](ART-CLIFF-5_sheet.png)
 
-**Decided by the Lead, 24 Dec:** the far pieces are taken. The Lead took the swap at 120 m; the 210 m is new and still waits for the Lead's word. **The 48 m block is dropped. Do not import it.** It now lies in `v10_far/not_used/`.
+**Decided by the Lead, 24 Dec:** the far pieces are taken. The Lead took the swap at 120 m; 210 m has since replaced it: the Lead said yes to it as the working number, until Coder 6 has tested it in the game. **The 48 m block is dropped. Do not import it.** It now lies in `v10_far/not_used/`.
 
 ## Faults first
 

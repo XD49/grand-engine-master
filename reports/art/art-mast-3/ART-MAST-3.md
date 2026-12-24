@@ -7,6 +7,8 @@
 
 ![close](close.jpg)
 
+**Corrected 24 Dec: swap this mast to its far file at 240 m from the mast, not 210 m.** My table below measured 210 m from the cliff's foot, which is about 11 m further from the mast. Measured again from the mast itself, all the way round, it fails at 210 m.
+
 ## Cons first
 
 1. **From one corner the two cloths look like a tent.** That is the view turned 45 degrees. A player may expect a shelter there.
@@ -16,7 +18,7 @@
 5. **Two hanging cloths now need to sway,** not one.
 6. **The cloths and stays have no solid shape,** as before.
 7. **It costs more:** 1,422 triangles near instead of 1,248, and 516 far instead of 348.
-8. **I measured four directions,** 45 degrees apart, not the full circle.
+8. **The fog counts are from four directions,** 45 degrees apart. The far file is now measured from eight.
 9. **Not tried in Unity.**
 
 ## My pick
@@ -50,7 +52,16 @@ The two crossed cloths are 20 to 21 steps darker than the sky at 300 m, and 17 a
 
 The new far file has the near model's own bars.
 
-| Worst patch at 210 m (limit 3) | Turned 0 | 45 | 90 | 135 |
+Measured from the mast, eight sides, 45 degrees apart (`ring3.py`):
+
+| Worst patch of the eight (limit 3) | 210 m | 240 m | 270 m |
+|---|---|---|---|
+| One cloth, old far file | 4.5 | 3.8 | 3.0 |
+| Two crossed, new far file | **3.9** | **2.8** | 2.3 |
+
+The first test, 210 m from the cliff's foot, about 221 m from the mast:
+
+| Worst patch (limit 3) | Turned 0 | 45 | 90 | 135 |
 |---|---|---|---|---|
 | One cloth, old far file | 2.2 | 3.0 | **4.5** | 3.0 |
 | Two crossed, new far file | 2.2 | 2.7 | 2.8 | 2.9 |

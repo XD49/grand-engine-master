@@ -9,6 +9,12 @@
 
 ![looks](looks.jpg)
 
+**Corrected 24 Dec, after the Checker's test:**
+
+- **The far files fail at 210 m when seen from the sides.** I had measured one side. By the Checker's test tall + cloth holds from 260 m, today's mast from 320 m, and the tall mast at 400 m but not at 320 m. My own later ring gives 270 m for tall + cloth. ART-MAST-3 has a better far file.
+- **"Five times as much" is summed darkness.** Counted in changed pixels it is 3.8 times (445 against 118).
+- **The lamp still shows today's mast,** not tall + cloth.
+
 ## Cons first
 
 1. **No way makes the mast shout.** Even tall + cloth is 38 pixels tall on a 1080 screen at 300 m, and about 21 grey steps darker than the sky. He will see it if he looks along the cliff's top. It will not pull his eye from the side of the screen.
@@ -18,14 +24,14 @@
 5. **He may search every plate for loot.** The trail can also mix with the crash field. This is the Level Designer's warning too.
 6. **The cloth can look like a sail or half a tent.** That may be good, because it looks like somebody hung it. It is still a new story detail for the director to accept.
 7. **The cloth stands still.** A hanging cloth that never moves will look wrong up close in wind. The Coder would need to sway it.
-8. **The cloth was drawn side-on to the crash, its best view.** Seen from the end it is a thin line. The Level Designer has to turn the mast.
+8. **The cloth was drawn side-on to the crash, its best view.** Turned by up to 45 degrees it keeps 399 to 445 pixels at 300 m. From its end it keeps 239. The Level Designer has to turn the mast.
 9. **Bare dark rock behind the mast would still hide it.** I drew a snow hill behind it, and there it stays readable. I did not draw rock.
 10. **The new stay cables, the cloth and the trail plates have no solid shape yet.** I did not test climbing or standing on the mast.
 11. **Not tried in Unity.**
 
 ## My pick
 
-Tall + cloth. It darkens about five times as much of the picture as today's mast, at both distances. The tall mast alone and the cloth alone each give about twice.
+Tall + cloth. It changes 3.8 times as many pixels as today's mast, at both distances. Darkness added up, it is about five times. The tall mast alone and the cloth alone each give about twice.
 
 I would leave the trail out for now. If the walk to the cliff feels empty in play, add three or four plates then.
 
@@ -55,14 +61,13 @@ The trail:
 
 ## The far version
 
-All four have one. Swap at 210 m, the same as the cliff.
+All four have one. The table is from one side only. See the correction at the top for the swap distances.
 
 | Worst patch, grey steps (limit 3) | Today | Tall | Cloth | Tall + cloth |
 |---|---|---|---|---|
 | 210 m | 2.6 | 2.8 | 1.0 | 2.2 |
 | 150 m | 3.7 | 6.2 | 1.5 | 2.8 |
 
-- Do not swap the tall mast nearer than 210 m.
 - I measured one viewing side only, with the cliff's foot 25 m above the crash.
 - The far file has no snow foot. Keep the near one's snow foot, or let the cliff's edge hide it.
 
