@@ -1,4 +1,23 @@
-# Check: SYS-CLOTHES-CRAFT-1, found clothes and made clothes
+# Check: SYS-CLOTHES-CRAFT-1, version 2
+
+**PASS WITH NOTES.** All five notes on version 1 are answered, and the advice changed for a good reason. Two small gaps are left.
+
+Checked at `9a2958b49`: the page, the sheet and `near.py`. I ran it again: the same output.
+
+1. **The windy day is missing in the new table.** `near_out.txt` has it. With the wreck near the pilot he is home before dark on 21 of 40, not 25. If he does not stay the night, he dies on the way home on 12, not 4. A slow player on a windy day was not counted.
+2. **The test of the even slope is only told for the old place.** For the place near the pilot the file has 36, 34 and 52, and the Level Designer 92, 35 and 62. So there it fails on seed 1, and is close on seeds 2 and 3. In all six cases it is on the cold side. The danger may be smaller than the page says.
+
+**Holds up:** every other number in the trip table, 18 and 15 of 40, 8.5 against 3.1 minutes, 37 and 30 of 40 in the torn suit. The sheet says the same as the page. The question names the extra day and the parachute.
+
+**For the Lead:** the page itself says that the card should wait until the Level Designer has counted the walk from home.
+
+**Not proved:** anything in the game.
+
+---
+
+## Older check
+
+### Check: SYS-CLOTHES-CRAFT-1, found clothes and made clothes
 
 **PASS WITH NOTES.** The sums repeat line by line. The danger of the new walk is told too mildly.
 

@@ -1,4 +1,25 @@
-# Check: SYS-SMALL-FINDS-1, what each find gives
+# Check: SYS-SMALL-FINDS-1, version 2
+
+**PASS.** All six notes are answered.
+
+Checked at `3fbaea282`: the page, the sheet and the sums. I added the sums up by hand and did not run the script again.
+
+- Finds give powder and no whole magazine, so a full belt no longer makes a find worthless. The limit of 6 is named.
+- The seed deals the finds out by a rule. No list by hand is left.
+- Dead soldiers keep the rule of the game. Only the powder or tin for the others is new.
+- 15 cloth against 6 needed is on the page and on the sheet. So is the missing reed and stone.
+
+**For the Lead:**
+- In the crash world of today powder has no use, so these finds give no ammo there. The page says so.
+- The camp's rifle magazine from SYS-FINDS-1 becomes powder. The page says so. I did not look up if the director approved that magazine.
+
+**Not proved:** all amounts are guesses, and LD-BEAT-3 is not in.
+
+---
+
+## Older check
+
+### Check: SYS-SMALL-FINDS-1, what each find gives
 
 **PASS WITH NOTES.** The sums repeat. But "never empty" can fail in the game, and one rule asks for a table by hand.
 

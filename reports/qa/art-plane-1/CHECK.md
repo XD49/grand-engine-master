@@ -1,4 +1,33 @@
-# Check: ART-PLANE-1, the whole aircraft
+# Check: ART-PLANE-1, corrected, with ten torn pieces
+
+**PASS WITH NOTES.** My six notes are answered. The new pieces are judged honestly.
+
+Checked at `3d10928b0`: the page, `scatter_pieces.jpg` and `plane_pick.jpg`. I did not build the ten pieces again, so their sizes are not measured.
+
+1. **The answer on humps has no measure.** "Up to 0.6 m? Yes" does not say on what land. On 1 m land the 40 places have 0.71 to 0.96 m, by ART-WRECK-FOOT-1. That foot also leaves a small corner open at 14 places.
+2. **The engine is called two things.** Con 7 says it "must be made again". The sheet says "small change".
+
+**You asked for my reading.** I knew the names too, so it is not blind either.
+
+| Piece | What I see at 40 to 80 m | Your verdict |
+|---|---|---|
+| Tail end, nose, engine | An aircraft, from both sides | Agrees |
+| Slice of the hull | A cabin. From the other side it could be a bus | Agrees |
+| Propeller, tail fin | Clear from one side, a stick from the other | Agrees |
+| Landing leg | Not clear | Agrees |
+| Broken wing, wing end, bare ribs | A plank, a slab, a cage | Agrees |
+
+**Holds up:** the crew of nine, the seat, the fin (1.3 to 1.4 m), the engine (8.0 to 6.4 m). The sister ship and the mast are marked open. The sheet says "not the game" and "enlarged 3 times".
+
+**For the Lead, both for the director:** the sister ship, and where the mast comes from.
+
+**Not proved:** the pieces at their true size on a screen, in snowfall or at night, and on rough ground.
+
+---
+
+## Older check
+
+### Check: ART-PLANE-1, the whole aircraft
 
 **PASS WITH NOTES.** The big sizes on the sheets are right. The crew count behind pick A is not.
 

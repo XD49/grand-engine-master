@@ -1,4 +1,20 @@
-# Check: UI-MAP-3, warmth on the map and the dots
+# Check: UI-MAP-3, after the corrections
+
+**PASS.** The notes are answered.
+
+Checked at `78cc07bee`: the page's changes and the whole screen.
+
+- The fire's heat in wind is counted as in the game now: 0.45 kW for each m/s, full push at 8 m/s. The new numbers, 1.5 m for 12 kW and 6.4 and 3.6 m for 40 kW, are the ones I had.
+- The whole screen names what is not in the game: the map, the warm picture, the dots and the left click.
+- "As long as he likes" is now "20 minutes and more". The two extra guesses are in the list. "The old pictures" is now one old picture.
+
+**Not proved:** the contrast numbers, and anything in the game.
+
+---
+
+## Older check
+
+### Check: UI-MAP-3, warmth on the map and the dots
 
 **PASS WITH NOTES.** It keeps the approved map rules. The warm circles in wind are drawn a little too big, and one picture does not say what is new.
 

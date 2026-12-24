@@ -1,4 +1,27 @@
-# Check: SYS-COAL-2, version 5, section 5a (the exact fire count)
+# Check: SYS-COAL-2, version 6, section 5a (the exact fire count)
+
+**PASS.** All five notes are answered, and the wind rule is now that of the live fire. Coder 5 can build from it.
+
+Checked at `3fbaea282`, line by line against `WoodFire.cs` on `survival/sleeper-1`. I ran nothing in Unity.
+
+| Rule on the page | In the live fire |
+|---|---|
+| Speed of flame and of glow | Same, lines 318 and 321 |
+| Eaten wood only makes wood go faster, never more heat | Same, line 363 |
+| Heat a flame needs, after the walls | Same, line 362 |
+| No wind for that inside a fire of 1 kW or more | Same, line 424 |
+| A glow that turns back to a flame always feels the wind | Same |
+
+- The three new tests catch the old fault: full walls, no extra heat, and a run in strong wind against the game.
+- Weak point 2 names the second difference.
+
+**Not proved:** the count itself. The three tests must run in the game first.
+
+---
+
+## Older check
+
+### Check: SYS-COAL-2, version 5, section 5a (the exact fire count)
 
 **SEND BACK, for one step of the count.** As written, it can call a sheltered fire dead too early on a windy night. The rest of the section holds.
 

@@ -1,4 +1,22 @@
-# Check: UI-BENCH-3, the bench as pictures in tabs
+# Check: UI-BENCH-3, after the corrections
+
+**PASS.** All six notes are answered.
+
+Checked at `81d5d2282`: the page's changes. I did not open the pictures again.
+
+- The card over the right end of the bench is named. The approved answers of UI-BENCH-1 stay, and the page says so.
+- "No tabs up to 18 things" is marked as the UI Designer's own rule, against the order. The three seconds and the two middle columns are marked as guess and own judgement.
+- The first con says that the panel is not in the game.
+
+**For the Lead:** the order asked for tabs, and the first play would show none. The page says so, but it is not one of its two questions to the director.
+
+**Not proved:** anything in the game.
+
+---
+
+## Older check
+
+### Check: UI-BENCH-3, the bench as pictures in tabs
 
 **PASS WITH NOTES.** It does what the director asked for: pictures in tabs, more on pointing, and the three games looked at.
 

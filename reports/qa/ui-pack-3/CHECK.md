@@ -1,4 +1,23 @@
-# Check: UI-PACK-3, the pack's mouse and keys next to Minecraft
+# Check: UI-PACK-3, after the corrections
+
+**PASS.** All seven notes are answered.
+
+Checked at `81d5d2282`: the page's changes and the three whole screens.
+
+- "Played now" and "new screen" are two things now, each with its branch.
+- Each screen names what is new in it: Shift + left, right click one by one, Q over a thing.
+- Going past 500, Q over nothing, Q with a stack on the mouse and the box key are answered.
+- The stop at 600 and the slow walk are marked as not built.
+
+**Still for the Lead:** which pack is the game's, the one on `survival/sleeper-1` or Coder 6's?
+
+**Not proved:** nobody played it. The page says so.
+
+---
+
+## Older check
+
+### Check: UI-PACK-3, the pack's mouse and keys next to Minecraft
 
 **SEND BACK.** The column "Today" is not the game the director plays, and three stills show keys that the game lacks without saying so.
 

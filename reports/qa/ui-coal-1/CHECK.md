@@ -1,4 +1,24 @@
-# Check: UI-COAL-1, how the fire shows its fuel
+# Check: UI-COAL-1, version 4, does the fire last the night?
+
+**PASS.** The "F feed" key is gone, and the words are the approved ones.
+
+Checked at `81d5d2282`: the page, the sheet and the screen with the third answer.
+
+- "Lasts the night" and "Will not last the night" stand alone. He feeds by hand, as decided.
+- It counts the wind of the last minute, as SYS-COAL-2 does. The page says that near the limit a yes can be wrong.
+- The four steps of the evening agree with the test table of SYS-COAL-2.
+- The third answer is marked as not approved, on the page and on the picture.
+- The first con says what the game does not have.
+
+**For the Lead:** the third answer for wood is one open question on two pages, UI-COAL-1 and SYS-COAL-2. The director should get it once.
+
+**Not proved:** nothing is built. SYS-COAL-2's count is sent back for its wind rule. That does not change this page.
+
+---
+
+## Older check
+
+### Check: UI-COAL-1, how the fire shows its fuel
 
 **SEND BACK.** The first pick, "black coal at dusk = the fire lasts the night", is not always true. The numbers are also from the older coal page.
 
@@ -38,7 +58,7 @@ Checked at `1df0079ea`: the page, the sheet, two full screens and the drawing sc
 
 ---
 
-# Check: UI-COAL-1 version 3, does the fire last the night?
+### Check: UI-COAL-1 version 3, does the fire last the night?
 
 **PASS WITH NOTES.** There is one answer now, and it is counted right. The page leaves out two moments when the fire looks different from the words.
 
