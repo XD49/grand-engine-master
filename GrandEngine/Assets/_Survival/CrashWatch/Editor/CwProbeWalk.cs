@@ -438,6 +438,172 @@ namespace GE.Survival.CrashWatch.EditorTools
             End30(home ? "HOME with the core" : "FAULT", home ? forced.Trim() : "the walk home: " + go30Why);
         }
 
+        // ===== NIGHT IN THE HULL (Lead 12-25, test only: -cwHullNight with -cwNight) =====
+        // He waits out the night at the hull fire the game lays, feeds it with wood he takes and carries himself, and leaves when he sees first light:
+        // the brightness of his own view out of the hull (his camera, rendered small) rises well over the night's darkest. No clock change, no skipped time.
+        static bool HullNight30 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHullNight") >= 0;
+        static float Lum30(Camera cam, string save = null)
+        {
+            const int Wd = 320, Ht = 180; var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = old;
+            var prev = RenderTexture.active; RenderTexture.active = rt; var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
+            // the bright part of what he sees (the sky or lit snow through the opening): the brightest 1% of the frame, the HUD's words left out (top band, lower left)
+            var px = tex.GetPixels(); var lv = new List<float>(); for (int y = (int)(Ht * 0.20f); y < (int)(Ht * 0.88f); y++) for (int x = (int)(Wd * 0.32f); x < (int)(Wd * 0.95f); x++) { var c = px[y * Wd + x]; lv.Add(0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b); }
+            lv.Sort(); float sum = lv.Count > 0 ? lv[(int)(lv.Count * 0.99f)] * Wd * Ht : 0f;
+            if (save != null) { try { var dir = System.Environment.GetEnvironmentVariable("CH_VIEWS"); if (!string.IsNullOrEmpty(dir)) { System.IO.Directory.CreateDirectory(dir); System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, save + ".png"), tex.EncodeToPNG()); } } catch { } }
+            Object.DestroyImmediate(tex); return sum / (Wd * Ht);
+        }
+        // a walk that stops for a machine he sees or hears within 28 m and fights it, as every other walk of his does, then goes on
+        static IEnumerator GoGuard30(Vector3 to, float within, float maxS)
+        {
+            float t0 = Time.time;
+            while (!Dead30 && Time.time - t0 < maxS)
+            {
+                yield return Guard30(28f); if (Dead30) yield break;
+                yield return Go30(to, within, maxS - (Time.time - t0), false, false, () => Near30(28f));
+                if (go30Why != "stopped") yield break;
+            }
+        }
+        // the hull's walls and berms: he goes in and out along the trail he walked in by, and leaves it where a straight line is free
+        static readonly List<Vector3> hullTrail30 = new List<Vector3>();
+        static string hullWalk30 = "";
+        static bool LineFree30(Vector3 a, Vector3 b)
+        {   // knee to chest height, the ground and loose wood not counted: walls, berms and wreck parts block
+            var pr = T.Player.transform.root; var d = Flat(b - a); if (d.magnitude < 0.05f) return true;
+            foreach (float hgt in new[] { 0.7f, 1.3f })
+                foreach (var h in Physics.SphereCastAll(a + Vector3.up * hgt, 0.25f, d.normalized, d.magnitude, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    var t = h.collider.transform; if (t.root == pr || t.root.name.StartsWith("Hold") || h.collider is TerrainCollider || t.name.ToLower().Contains("ground") || t.GetComponentInParent<Rigidbody>() != null) continue;
+                    return false;
+                }
+            return true;
+        }
+        static IEnumerator HullOut30(Vector3 to, float within, float maxS)
+        {   // from his place: back along the trail (its last 15 points at most) until the line to the target is free
+            int n = hullTrail30.Count, lo = Mathf.Max(0, n - 15), k = lo; bool free = false; for (int i = n - 1; i >= lo; i--) if (LineFree30(hullTrail30[i], to)) { k = i; free = true; break; }
+            int walked = 0; for (int i = n - 1; i > k && !Dead30; i--) { if (Flat(T.Player.transform.position - hullTrail30[i]).magnitude < 0.6f) continue; walked++; yield return GoGuard30(hullTrail30[i], 0.5f, 6f); }
+            hullWalk30 = $"out: {walked} trail points{(free ? "" : " (no free line found)")}";
+            if (!Dead30) yield return GoGuard30(to, within, maxS);
+        }
+        static IEnumerator HullIn30(Vector3 body, float maxS)
+        {   // back to his place: to the trail point nearest his place he can walk to straight, then along the trail
+            var me = T.Player.transform.position; int n = hullTrail30.Count, k = -1; for (int i = n - 1; i >= Mathf.Max(0, n - 15); i--) if (LineFree30(me, hullTrail30[i])) { k = i; break; }
+            if (k < 0) { float bd = 1e9f; for (int i = 0; i < n; i++) { float d = Flat(hullTrail30[i] - me).magnitude; if (d < bd) { bd = d; k = i; } } }
+            int walked = 0; for (int i = Mathf.Max(0, k); i < n && !Dead30; i++) { if (Flat(T.Player.transform.position - hullTrail30[i]).magnitude < 0.6f) continue; walked++; yield return GoGuard30(hullTrail30[i], 0.5f, 6f); }
+            hullWalk30 += $", in: {walked} trail points";
+            if (!Dead30) yield return GoGuard30(body, 0.4f, maxS);
+        }
+        // a player takes the piece under his crosshair: he looks at the wood he wants, and takes it if F may (a piece lying on it is as good)
+        static WoodPiece took30P;
+        static IEnumerator TakeAimed30(WoodPiece want, System.Func<WoodPiece, bool> ok, float maxS)
+        {
+            took30 = false; took30P = null; take30Note = ""; var cam = T.Camera; var pl = T.Player.transform; float t0 = Time.time;
+            if (W.Dragged != null || W.Hands.Count > 0) { took30 = true; took30P = W.Dragged ?? W.Hands[W.Hands.Count - 1]; take30Note = "[already in his hands] "; yield break; }
+            for (int tries = 0; tries < 6 && !Dead30 && Time.time - t0 < maxS; tries++)
+            {
+                if (!W.W.Pieces.Contains(want) || want.Held) { take30Note += "[gone] "; break; }
+                var dir = Flat(pl.position - want.Mid); if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward; dir = Quaternion.Euler(0f, tries * 60f, 0f) * dir.normalized;
+                if (tries > 0 || Flat(want.Mid - pl.position).magnitude > 1.3f) { var at = want.Mid + dir * 0.9f; at.y = CrashWatchRig.I.GroundY(at.x, at.z); yield return GoGuard30(at, 0.4f, 6f); if (Dead30) yield break; }
+                WoodPiece on = null; foreach (var pt in new[] { want.Mid, Vector3.Lerp(want.A, want.B, 0.3f), Vector3.Lerp(want.A, want.B, 0.7f) }) { yield return GateInput.LookAt(cam, pt, 1.2f, 200); yield return Seconds(0.25f); on = W.Aimed; if (on != null) break; }
+                string why = "";
+                if (on == null || !ok(on) || !W.CanTake(on, out why)) { take30Note += $"[{(on == null ? "nothing" : on.Name)} under the crosshair{(why != "" ? ": " + why : "")}] "; continue; }
+                int h0 = W.Hands.Count; yield return GateInput.Tap(Key.F); yield return Seconds(0.4f);
+                if (W.Dragged != null || W.Hands.Count > h0) { took30 = true; took30P = W.Dragged ?? W.Hands[W.Hands.Count - 1]; if (took30P != on) take30Note += $"[F took the {took30P.Name}, not the {on.Name} aimed] "; yield break; }
+                take30Note += $"['{W.LastSay}'] ";
+            }
+        }
+        static IEnumerator HullNightRun30(CrashWatchRig r, LoopInventory inv, GazeRig g)
+        {
+            phase30 = "the night in the hull"; var cam = T.Camera; var pl = T.Player.transform; var rig = Rig30; var life = rig ? rig.GetComponent<SwarmLife>() : null;
+            if (!r.HullNightLaid) { Say("  HULL: the game laid no hull fire tonight; there is no hull night to wait out"); yield break; }
+            var body = r.HullBodyAt; var fire = r.HullFireAt; var pileAt = Vector3.zero; int pileN = 0; foreach (var p in r.PileWood) if (W.W.Pieces.Contains(p)) { pileAt += p.Mid; pileN++; }
+            if (pileN > 0) pileAt /= pileN; else pileAt = body + Flat(body - fire).normalized * 5f;
+            var outDir = Flat(pileAt - body).sqrMagnitude > 0.01f ? Flat(pileAt - body).normalized : Vector3.forward; var outLook = body + outDir * 10f + Vector3.up * (1.6f + 4.7f); // out of the hull, 25 degrees up
+            WoodGroup Grp() { WoodGroup best = null; float bd = 1.3f; foreach (var gr in W.W.Groups) { if (gr.Held || (gr.Kw <= 0f && gr.EmberKw <= 0f)) continue; float d = Flat(gr.At - fire).magnitude; if (d < bd) { bd = d; best = gr; } } return best; }
+            hullTrail30.Clear(); hullTrail30.Add(pl.position); { var from = pl.position; int n = Mathf.CeilToInt(Flat(body - from).magnitude / 1.0f); for (int i = 1; i < n && !Dead30; i++) { var w = Vector3.Lerp(from, body, i / (float)n); w.y = r.GroundY(w.x, w.z); yield return GoGuard30(w, 0.5f, 15f); hullTrail30.Add(pl.position); } }
+            yield return GoGuard30(body, 0.4f, 120f); hullTrail30.Add(pl.position); if (Dead30) yield break;
+            Say($"  HULL: the trail in has {hullTrail30.Count} points from {Flat(hullTrail30[0] - body).magnitude:0.0} m off{(go30Ok ? "" : $"; his place not reached ({go30Why}), {Flat(pl.position - body).magnitude:0.0} m off")}");
+            var awayF = Flat(body - fire).normalized; var sideF = Vector3.Cross(Vector3.up, awayF); var stockAt = body + awayF * 1.0f; bool stockFree = false;
+            foreach (var cand in new[] { body + awayF * 1.0f, body + (awayF + sideF).normalized * 1.0f, body + (awayF - sideF).normalized * 1.0f, body + sideF * 1.0f, body - sideF * 1.0f })
+                if (LineFree30(body, cand) && Flat(cand - fire).magnitude >= 2.1f) { stockAt = cand; stockFree = true; break; }
+            stockAt.y = r.GroundY(stockAt.x, stockAt.z);
+            var lost = new HashSet<WoodPiece>(); // wood his crosshair cannot find: he gives up on it
+            bool InStock(WoodPiece p) => !lost.Contains(p) && Flat(p.Mid - stockAt).magnitude < 1.0f && Flat(p.Mid - fire).magnitude > 1.6f;
+            bool Cold(WoodPiece p) => p != null && !p.Held && !p.AnyHot && !p.AllAsh && !p.Fixed && p != W.Dragged && p.Kg < 6f;
+            {   // the way his eye sees out of the hull: of 24 headings and 3 heights, the one whose line of sight runs farthest before it meets anything
+                var eye = cam.Cam.transform.position; var pr = pl.root; float bestD = -1f; Vector3 bestDir = outDir; string seen = "";
+                for (int yaw = 0; yaw < 360; yaw += 15) foreach (float pitch in new[] { 8f, 18f, 30f })
+                {
+                    var dir = Quaternion.Euler(-pitch, yaw, 0f) * Vector3.forward; float dd = 80f;
+                    foreach (var h in Physics.RaycastAll(eye, dir, 80f, ~0, QueryTriggerInteraction.Ignore)) if (h.collider.transform.root != pr && h.distance < dd) { dd = h.distance; }
+                    if (dd > bestD) { bestD = dd; bestDir = dir; }
+                }
+                outLook = eye + bestDir * 10f; Say($"  HULL: his view out: heading {Mathf.Atan2(bestDir.x, bestDir.z) * Mathf.Rad2Deg:0} deg, {Mathf.Asin(bestDir.y) * Mathf.Rad2Deg:0} deg up; the line of sight runs {(bestD >= 80f ? "past 80 m (open sky)" : bestD.ToString("0.0") + " m")}");
+            }
+            yield return GateInput.LookAt(cam, outLook, 1.0f, 120); yield return Seconds(0.3f);
+            float lum0 = Lum30(cam.Cam), lumMin = lum0, tH = Time.time, kgFed = 0f, tFeed = -99f, tFetch = -99f, lastHalf = -1f, minW = 999f, minHp = 999f, outS = 0f, coldOut = 0f;
+            int fed = 0, failed = 0, lumUp = 0, trips = 0, bites0 = life ? life.Bites : 0, matches0 = inv.Inv.CountOf(LoopInventory.Match); string came = "", minWAt = "";
+            { var gr0 = Grp(); Say($"  HULL start {O.Clock.Face}: he stands {Flat(pl.position - body).magnitude:0.0} m from his place by the hull fire ({r.HullPart}); warmth {cb30.Warmth:0}, health {cb30.Health:0}; the fire's flame {(gr0 != null ? gr0.FlameM : 0f):0.00} m; the pile: {pileN} pieces {Flat(pileAt - body).magnitude:0.0} m off; his stock goes {Flat(stockAt - body).magnitude:0.0} m from his place, {Flat(stockAt - fire).magnitude:0.0} m from the fire{(stockFree ? "" : " (no free spot found: behind him)")}; his view out of the hull: brightness {lum0:0.000}"); }
+            while (!Dead30 && Time.time - tH < 2700f)
+            {
+                if (Near30(28f)) { int k = Nearest30(pl.position, out float bd); came += $"[{O.Clock.Face}: a machine {bd:0} m off, {(rig ? rig.Alive : 0)} alive] "; yield return Guard30(28f); if (Dead30) break; yield return HullIn30(body, 20f); }
+                var gr = Grp(); float flame = gr != null ? gr.FlameM : 0f; bool glow = gr != null && gr.EmberKw > 0.01f;
+                var stock = W.W.Pieces.Where(p => Cold(p) && InStock(p)).ToList();
+                if (flame < 0.42f && stock.Count > 0 && Time.time - tFeed > 10f)
+                {   // he feeds from his stock: thin wood when the flame is small, a split log when it holds
+                    tFeed = Time.time; bool small = flame < 0.15f;
+                    var want = (small ? stock.OrderBy(p => p.Cm) : stock.OrderByDescending(p => p.Kind == "log" ? 1 : 0).ThenByDescending(p => p.Cm)).First();
+                    yield return TakeAimed30(want, p => Cold(p) && InStock(p), 12f); if (Dead30) break;
+                    if (!took30) { failed++; lost.Add(want); Say($"  HULL {O.Clock.Face}: could not take the {want.Name} from his stock ({Flat(want.Mid - body).magnitude:0.0} m from his place, {want.Mid.y - body.y:0.00} m up): {take30Note}; he gives up on it"); }
+                    else
+                    {
+                        var pc = took30P; yield return GoGuard30(body, 0.4f, 8f); yield return GateInput.LookAt(cam, fire, 1.0f, 120); yield return Seconds(0.2f);
+                        yield return GateInput.Tap(W.Dragged == pc ? Key.F : Key.Q); yield return Seconds(0.5f);
+                        bool on = W.LastSay.Contains("on the fire") || Flat(pc.Mid - fire).magnitude < 0.8f; if (on) { fed++; kgFed += pc.Kg; } else failed++;
+                        Say($"  HULL {O.Clock.Face}: {(on ? "fed" : "NOT fed")} a {pc.Name} ({pc.Cm:0} cm, {pc.Kg:0.0} kg) from his stock at a flame of {flame:0.00} m{(glow ? ", glowing" : "")}; '{W.LastSay}'; it lies {Flat(pc.Mid - fire).magnitude:0.0} m from the fire's middle; {stock.Count - 1} left in the stock");
+                    }
+                }
+                else if (Time.time - tFetch > 4f && ((stock.Count < 6 && cb30.Warmth >= 70f && flame >= 0.2f) || (stock.Count == 0 && flame < 0.35f && cb30.Warmth >= 25f)))
+                {   // a trip out for one piece (the pile's pieces go one at a time), set down in his stock, or on the fire if it is low
+                    var far = W.W.Pieces.Where(p => Cold(p) && !lost.Contains(p) && !InStock(p) && Flat(p.Mid - fire).magnitude > 1.6f && Flat(p.Mid - body).magnitude < 30f && (r.PileWood.Contains(p) || Sees30(p.Mid + Vector3.up * 0.1f, null)))
+                        .OrderBy(p => Flat(p.Mid - body).magnitude).ToList();
+                    tFetch = Time.time;
+                    if (far.Count == 0) { if (failed++ % 20 == 0) Say($"  HULL {O.Clock.Face}: no cold wood he knows of within 30 m; the stock {stock.Count}"); }
+                    else
+                    {
+                        trips++; var want = far[0]; float tS = Time.time, w0 = cb30.Warmth; string ck = O.Clock.Face; hullWalk30 = "";
+                        yield return Guard30(28f); if (Dead30) break; yield return HullOut30(want.Mid, 1.6f, 15f); if (Dead30) break;
+                        yield return TakeAimed30(want, p => Cold(p) && !InStock(p), 15f); if (Dead30) break; if (!took30) lost.Add(want);
+                        var pc = took30P; string tn = take30Note; yield return HullIn30(body, 20f); if (Dead30) break;
+                        string put = "nothing taken";
+                        if (pc != null)
+                        {
+                            var gr2 = Grp(); bool toFire = (gr2 == null ? 0f : gr2.FlameM) < 0.35f;
+                            yield return GateInput.LookAt(cam, toFire ? fire : stockAt, 1.0f, 140); yield return Seconds(0.2f);
+                            yield return GateInput.Tap(W.Dragged == pc ? Key.F : Key.Q); yield return Seconds(0.5f);
+                            bool onF = W.LastSay.Contains("on the fire") || Flat(pc.Mid - fire).magnitude < 0.8f; if (onF) { fed++; kgFed += pc.Kg; }
+                            put = onF ? "on the fire" : InStock(pc) ? "in his stock" : $"set down {Flat(pc.Mid - stockAt).magnitude:0.0} m from the stock spot";
+                        }
+                        outS += Time.time - tS; coldOut += Mathf.Max(0f, w0 - cb30.Warmth);
+                        Say($"  HULL trip {trips} ({ck}): for the {want.Name} {Flat(want.Mid - body).magnitude:0.0} m off{(r.PileWood.Contains(want) ? " (the pile)" : " (seen)")}: {(pc != null ? $"took a {pc.Name} ({pc.Cm:0} cm, {pc.Kg:0.0} kg)" : "took nothing " + tn)}; {put}; '{W.LastSay}'; {hullWalk30}; {Time.time - tS:0} s, warmth {w0:0} to {cb30.Warmth:0}; back {Flat(pl.position - body).magnitude:0.0} m from his place");
+                        if (W.Hands.Count > 0 || W.Dragged != null) { yield return GateInput.Tap(W.Dragged != null ? Key.F : Key.Q); yield return Seconds(0.3f); }
+                    }
+                }
+                if (cb30.Warmth < minW) { minW = cb30.Warmth; minWAt = O.Clock.Face; } minHp = Mathf.Min(minHp, cb30.Health);
+                float hn = Mathf.Repeat(O.Clock.HourNow - 20f, 24f);
+                if (Mathf.Floor(hn * 2f) != lastHalf)
+                {
+                    lastHalf = Mathf.Floor(hn * 2f); yield return GateInput.LookAt(cam, outLook, 0.8f, 120); yield return Seconds(0.2f); float lum = Lum30(cam.Cam, lastHalf % 2f == 0f ? "view_" + O.Clock.Face.Replace(":", "") : null); lumMin = Mathf.Min(lumMin, lum);
+                    Say($"  HULL {O.Clock.Face}: warmth {cb30.Warmth:0}, health {cb30.Health:0}; the fire's flame {flame:0.00} m{(glow ? ", glowing" : "")} ({(gr != null ? gr.Kw : 0f):0.0} kW, not seen by him); fed {fed} ({kgFed:0.0} kg); the stock {W.W.Pieces.Count(p => Cold(p) && InStock(p))}; he is {Flat(pl.position - body).magnitude:0.0} m from his place; the bright part of his view out {lum:0.000} (the night's darkest {lumMin:0.000}); gaze {g.State}; alive {(rig ? rig.Alive : 0)}");
+                    // first light: after midnight, the bright part of his view out at 0.5 or more and twice the night's darkest, two readings in a row; he goes when warm (90), or two readings later
+                    bool light = hn > 4f && lum >= 0.5f && lum >= lumMin * 2f;
+                    lumUp = light ? lumUp + 1 : 0; if (lumUp >= 2 && (cb30.Warmth >= 90f || lumUp >= 4)) { Say($"  HULL first light {O.Clock.Face}: the view out is {lum:0.000}, {lum / Mathf.Max(lumMin, 1e-4f):0.0} times the night's darkest; he leaves"); break; }
+                }
+                yield return Seconds(1f);
+            }
+            if (Dead30) { Say($"  HULL: he died in the hull at {O.Clock.Face}; fed {fed} ({kgFed:0.0} kg); {trips} trips out ({outS:0} s, {coldOut:0} warmth lost out there); coldest {minW:0} at {minWAt}"); yield break; }
+            Say($"  HULL night: {Time.time - tH:0} s of play; fed {fed} pieces ({kgFed:0.0} kg), {failed} failed; {trips} trips out ({outS:0} s, {coldOut:0} warmth lost out there); coldest warmth {minW:0} at {minWAt}, lowest health {minHp:0}; machines that came: {(came == "" ? "none" : came)}; bites {(life ? life.Bites - bites0 : 0)}; matches {matches0} to {inv.Inv.CountOf(LoopInventory.Match)}; it is {O.Clock.Face}");
+            sight30 = 150f; Say($"  HULL: by day he knows machines within {sight30:0} m by sight again");
+        }
         static IEnumerator Run30()
         {
             fails22 = 0; stuck30 = 0; walked30 = 0f; phase30 = "the start"; guards30 = 0; guardS30 = 0f; ventShots40 = 0; crumbs30.Clear(); crumbOn30 = false; shots40 = 0; held40 = 0; climbs30 = 0; climbTries30 = 0; falls30 = 0;
@@ -515,6 +681,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(matches > 0, ms != null && ms.Searched ? $"2: hold F on the crewman gives the matches ({matches} in the pack)" : $"2: he has matches ({matches} in the pack from the start; no search was needed{(ms == null ? "; no place in the wreck holds matches" : "")})");
             if (matches == 0) { inv.GiveMatches(2); matchForced = true; Say("  FORCED: 2 matches given by the gate so the rest of the loop can be tested"); }
 
+            if (HullNight30 && Home30) { yield return HullNightRun30(r, inv, g); if (Dead30) { yield return Died30(sl, inv, false); yield break; } }
             // ===== 3. the walk to the sleeper =====
             phase30 = "the walk to the sleeper"; float tWalk = Time.time, w0 = walked30; int stuck0 = stuck30, fights = 0; float warm0 = cb30.Warmth;
             var dirS = Flat(sl.transform.position - sp).normalized; float walkLog = Time.time, deepest = 0f, wettest = 0f; string under = "on land"; var wk = T.Player;

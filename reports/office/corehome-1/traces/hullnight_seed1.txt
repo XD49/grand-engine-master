@@ -1,0 +1,1142 @@
+SLEEPER start: 4 of 4 switches on for this Play
+WATCHGAZE: the switch is ON
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: stick 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: kindling 1 cm after 0.3 s
+WOODFIRE caught: stick 4 cm after 0.6 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+CWPROBE === SLEEPER-1 the walk gate, seed 1: from the start line, real keys and the mouse, nothing keeps him alive ===
+CWPROBE   ok   the start line's one player is up (the new body)
+CWPROBE   ok   the crash world and the Watcher's gaze are up
+CWPROBE   ok   the rifle is in his hands
+CWPROBE   ok   3 sleepers stand (3)
+CWPROBE   COREHOME sight: he knows a machine he has a clear line to within 30 m (night: a guess, the game has no sight number; no extra light given), or one within 8 m (heard)
+CWPROBE   he wakes 1.3 m from the wake spot; it is 20:04; warmth 100, health 100; the rifle 43 + 1 magazines; the pack holds 3 things, 3 matches
+CWPROBE   sleeper 1 is 361 m from the crash (20 east, 360 north), easy
+CWPROBE   axe try 1: he is 1.1 m from AxeAt (); bundles 1 (1 with a body), nearest 1.1 m, 2 deg off the view; aimed True; dragged False, hands 0
+WOODFIRE took the bundle back (1)
+CWPROBE   ok   1: F takes the axe by the wake spot (taken True, bar place 2; 'took the bundle back (1)')
+WOODFIRE found: a coat, put on (+3 warmer)
+CWPROBE   the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+CWPROBE   ok   2: hold F on the crewman in the seat row gives the coat, worn at once (+3 C; 'a coat, put on (+3 warmer)')
+WOODFIRE found: matches x2, cloth
+CWPROBE   the matches: 'hold: crewman 2', 17 m from the wake spot; the search took 12 s; found: 'matches x2, cloth'
+CWPROBE   the wreck's matches: 3 in the pack before the search, 5 after
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CWPROBE   ok   2: a tap of F at the nearest ammunition case ('the hold', 5 m off) gives magazines (1 to 2 spare; 'took 1 rifle magazine, powder tin (2 spare)')
+CWPROBE   ok   2: hold F on the crewman gives the matches (5 in the pack)
+CWPROBE   STUCK (1) in 'the night in the hull' at (-11.6, -132.8), 1.1 m from the point: touching [CrashSite_v02/HULL_Mid | CrashDrifts_col/COL_BERM_Wedge_Mid_Front | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.17/-0.03/0.19 m
+CWPROBE   STUCK (2) in 'the night in the hull' at (-11.8, -132.9), 1.1 m from the point: touching [CrashSite_v02/HULL_Mid | CrashDrifts_col/COL_BERM_Wedge_Mid_Front | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.24/-0.10/0.11 m
+CWPROBE   STUCK (3) in 'the night in the hull' at (-12.2, -133.0), 1.8 m from the point: touching [CrashSite_v02/HULL_Mid | CrashDrifts_col/COL_BERM_Wedge_Mid_Front | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.33/-0.21/0.02 m
+CWPROBE   STUCK (4) in 'the night in the hull' at (-12.9, -133.3), 2.5 m from the point: touching [CrashSite_v02/HULL_Mid | CrashDrifts_col/COL_BERM_Wedge_Mid_Front | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.44/-0.27/-0.03 m
+CWPROBE   STUCK (5) in 'the night in the hull' at (-13.4, -138.7), 0.7 m from the point: touching [CrashSite_v02/DEB_Drum_03 | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.06/-0.13/-0.36 m
+CWPROBE   STUCK (6) in 'the night in the hull' at (-14.4, -139.6), 0.6 m from the point: touching [CrashSite_v02/DEB_Drum_03 | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m 0.16/0.25/0.53 m
+CWPROBE   HULL: the trail in has 32 points from 30.8 m off
+CWPROBE   HULL: his view out: heading 0 deg, 8 deg up; the line of sight runs past 80 m (open sky)
+CWPROBE   HULL start 22:15: he stands 0.1 m from his place by the hull fire (HULL_Nose); warmth 16, health 87; the fire's flame 0.47 m; the pile: 8 pieces 5.9 m off; his stock goes 1.0 m from his place, 2.3 m from the fire; his view out of the hull: brightness 0.397
+CWPROBE   HULL 22:16: warmth 17, health 87; the fire's flame 0.47 m (5.8 kW, not seen by him); fed 0 (0.0 kg); the stock 0; he is 0.1 m from his place; the bright part of his view out 0.399 (the night's darkest 0.397); gaze Wandering; alive 0
+CWPROBE   HULL 22:30: warmth 39, health 87; the fire's flame 0.46 m (5.4 kW, not seen by him); fed 0 (0.0 kg); the stock 0; he is 0.1 m from his place; the bright part of his view out 0.354 (the night's darkest 0.354); gaze Wandering; alive 0
+WOODFIRE took the stick
+CWPROBE   STUCK (7) in 'the night in the hull' at (-22.8, -151.7), 3.3 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | CrashSite_v02/HULL_Nose | Hold (hosted)/body keep-out | Hold (hosted)/branch]; rise ahead at 0.5/1/2 m -0.36/-0.31/-0.33 m
+WOODFIRE set the stick down
+CWPROBE   HULL trip 1 (22:52): for the stick 5.7 m off (the pile): took a stick (2 cm, 0.1 kg); in his stock; 'set the stick down'; out: 7 trail points, in: 5 trail points; 30 s, warmth 70 to 100; back 0.4 m from his place
+CWPROBE   HULL 23:29: warmth 100, health 100; the fire's flame 0.44 m (4.8 kW, not seen by him); fed 0 (0.0 kg); the stock 0; he is 0.4 m from his place; the bright part of his view out 0.239 (the night's darkest 0.239); gaze Wandering; alive 0
+WOODFIRE took the stick
+CWPROBE   STUCK (8) in 'the night in the hull' at (-22.7, -151.8), 3.3 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | CrashSite_v02/HULL_Nose | Hold (hosted)/body keep-out | Hold (hosted)/branch]; rise ahead at 0.5/1/2 m -0.40/-0.38/-0.37 m
+WOODFIRE the stick on the fire
+CWPROBE   HULL trip 2 (23:31): for the stick 5.7 m off (the pile): took a stick (2 cm, 0.1 kg); on the fire; 'the stick on the fire'; out: 7 trail points, in: 5 trail points; 30 s, warmth 100 to 94; back 0.5 m from his place
+CWPROBE   HULL 00:08: warmth 94, health 100; the fire's flame 0.41 m (3.8 kW, not seen by him); fed 1 (0.1 kg); the stock 1; he is 0.5 m from his place; the bright part of his view out 0.249 (the night's darkest 0.239); gaze Wandering; alive 0
+WOODFIRE caught: stick 2 cm after 7.6 s
+WOODFIRE the fire catches
+WOODFIRE the stick caught
+CWPROBE   HULL 00:34: could not take the stick from his stock (1.0 m from his place, 0.38 m up): [nothing under the crosshair] ; he gives up on it
+CWPROBE   HULL 00:35: warmth 100, health 100; the fire's flame 0.00 m, glowing (1.8 kW, not seen by him); fed 1 (0.1 kg); the stock 0; he is 0.5 m from his place; the bright part of his view out 0.299 (the night's darkest 0.239); gaze Wandering; alive 0
+WOODFIRE took the stick
+CWPROBE   STUCK (9) in 'the night in the hull' at (-22.7, -151.8), 3.2 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | CrashSite_v02/HULL_Nose | Hold (hosted)/branch | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.43/-0.43/-0.39 m
+WOODFIRE set the stick down
+CWPROBE   HULL trip 3 (00:37): for the stick 5.7 m off (the pile): took a stick (2 cm, 0.1 kg); in his stock; 'set the stick down'; out: 7 trail points, in: 5 trail points; 34 s, warmth 100 to 77; back 0.4 m from his place
+CWPROBE   HULL 01:18: warmth 77, health 100; the fire's flame 0.42 m, glowing (5.2 kW, not seen by him); fed 1 (0.1 kg); the stock 0; he is 0.4 m from his place; the bright part of his view out 0.307 (the night's darkest 0.239); gaze Wandering; alive 0
+WOODFIRE took the stick
+CWPROBE   STUCK (10) in 'the night in the hull' at (-22.7, -151.8), 3.3 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | CrashSite_v02/HULL_Nose | Hold (hosted)/branch | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.42/-0.42/-0.38 m
+WOODFIRE set the stick down
+CWPROBE   HULL trip 4 (01:19): for the stick 1.5 m off (the pile): took a stick (2 cm, 0.1 kg); in his stock; 'set the stick down'; out: 7 trail points, in: 5 trail points; 34 s, warmth 78 to 44; back 0.4 m from his place
+CWPROBE   HULL 02:01: warmth 44, health 100; the fire's flame 0.40 m, glowing (3.7 kW, not seen by him); fed 1 (0.1 kg); the stock 2; he is 0.4 m from his place; the bright part of his view out 0.285 (the night's darkest 0.239); gaze Wandering; alive 0
+CWPROBE   HULL 02:19: could not take the stick from his stock (1.1 m from his place, 0.38 m up): [stick under the crosshair] ; he gives up on it
+WOODFIRE took the stick
+WOODFIRE the stick on the fire
+CWPROBE   HULL 02:25: fed a stick (2 cm, 0.1 kg) from his stock at a flame of 0.35 m, glowing; 'the stick on the fire'; it lies 0.1 m from the fire's middle; 0 left in the stock
+WOODFIRE caught: stick 2 cm after 4.9 s
+WOODFIRE the stick caught
+WOODFIRE took the stick
+CWPROBE   STUCK (11) in 'the night in the hull' at (-22.8, -151.7), 3.3 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | CrashSite_v02/HULL_Nose | Hold (hosted)/branch | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.41/-0.42/-0.37 m
+WOODFIRE set the stick down
+CWPROBE   HULL trip 5 (02:26): for the stick 5.9 m off (the pile): took a stick (2 cm, 0.1 kg); in his stock; 'set the stick down'; out: 7 trail points, in: 5 trail points; 34 s, warmth 47 to 4; back 0.4 m from his place
+CWPROBE   HULL 03:08: warmth 4, health 98; the fire's flame 0.34 m, glowing (7.0 kW, not seen by him); fed 2 (0.3 kg); the stock 0; he is 0.4 m from his place; the bright part of his view out 0.382 (the night's darkest 0.239); gaze Wandering; alive 0
+CWPROBE   HULL 03:30: warmth 13, health 98; the fire's flame 0.48 m (5.9 kW, not seen by him); fed 2 (0.3 kg); the stock 1; he is 0.4 m from his place; the bright part of his view out 0.316 (the night's darkest 0.239); gaze Wandering; alive 0
+WOODFIRE took the stick
+WOODFIRE the stick on the fire
+CWPROBE   HULL 04:18: fed a stick (2 cm, 0.1 kg) from his stock at a flame of 0.41 m, glowing; 'the stick on the fire'; it lies 0.2 m from the fire's middle; 0 left in the stock
+CWPROBE   HULL 04:19: warmth 29, health 98; the fire's flame 0.41 m, glowing (4.1 kW, not seen by him); fed 3 (0.4 kg); the stock 0; he is 0.4 m from his place; the bright part of his view out 0.311 (the night's darkest 0.239); gaze Wandering; alive 0
+WOODFIRE caught: stick 2 cm after 3.9 s
+WOODFIRE the stick caught
+CWPROBE   HULL 04:31: warmth 33, health 98; the fire's flame 0.53 m, glowing (8.3 kW, not seen by him); fed 3 (0.4 kg); the stock 0; he is 0.4 m from his place; the bright part of his view out 0.284 (the night's darkest 0.239); gaze Wandering; alive 0
+CWPROBE   HULL 05:01: warmth 47, health 98; the fire's flame 0.50 m, glowing (7.3 kW, not seen by him); fed 3 (0.4 kg); the stock 0; he is 0.4 m from his place; the bright part of his view out 0.307 (the night's darkest 0.239); gaze Wandering; alive 0
+CWPROBE   HULL 05:30: warmth 68, health 100; the fire's flame 0.48 m, glowing (6.4 kW, not seen by him); fed 3 (0.4 kg); the stock 0; he is 0.4 m from his place; the bright part of his view out 0.281 (the night's darkest 0.239); gaze Wandering; alive 0
+WOODFIRE took the stick
+CWPROBE   STUCK (12) in 'the night in the hull' at (-22.7, -151.8), 3.2 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | CrashSite_v02/HULL_Nose | Hold (hosted)/body keep-out | Hold (hosted)/branch]; rise ahead at 0.5/1/2 m -0.43/-0.44/-0.39 m
+WOODFIRE set the stick down
+CWPROBE   HULL trip 6 (05:33): for the stick 5.9 m off (the pile): took a stick (2 cm, 0.1 kg); in his stock; 'set the stick down'; out: 7 trail points, in: 5 trail points; 34 s, warmth 70 to 58; back 0.4 m from his place
+CWPROBE   HULL 06:14: warmth 60, health 100; the fire's flame 0.48 m, glowing (4.5 kW, not seen by him); fed 3 (0.4 kg); the stock 0; he is 0.4 m from his place; the bright part of his view out 0.641 (the night's darkest 0.239); gaze Wandering; alive 0
+WOODFIRE took the stick
+WOODFIRE the stick on the fire
+CWPROBE   HULL 06:40: fed a stick (2 cm, 0.1 kg) from his stock at a flame of 0.37 m, glowing; 'the stick on the fire'; it lies 0.1 m from the fire's middle; 0 left in the stock
+CWPROBE   HULL 06:41: warmth 100, health 100; the fire's flame 0.37 m, glowing (3.9 kW, not seen by him); fed 4 (0.6 kg); the stock 0; he is 0.4 m from his place; the bright part of his view out 0.705 (the night's darkest 0.239); gaze Wandering; alive 0
+CWPROBE   HULL first light 06:41: the view out is 0.705, 3.0 times the night's darkest; he leaves
+CWPROBE   HULL night: 422 s of play; fed 4 pieces (0.6 kg), 2 failed; 6 trips out (196 s, 118 warmth lost out there); coldest warmth 4 at 03:07, lowest health 87; machines that came: none; bites 0; matches 5 to 5; it is 06:41
+CWPROBE   HULL: by day he knows machines within 150 m by sight again
+WOODFIRE caught: stick 2 cm after 4.3 s
+WOODFIRE the stick caught
+CWPROBE   STUCK (13) in 'the walk to the sleeper' at (-21.0, -155.0), 380.6 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | CrashSite_v02/HULL_Nose | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.35/-0.23/0.01 m
+CWPROBE   walk 30 s: 6 m from the crash, 357 m to go; warmth 91, health 100, stamina 57; wet 0.00, speed 2.9 m/s; it is 07:08
+WOODFIRE the fire is dead
+CWPROBE   walk 60 s: 84 m from the crash, 277 m to go; warmth 81, health 100, stamina 13; wet 0.00, speed 1.7 m/s; it is 07:26
+CWPROBE   walk 90 s: 149 m from the crash, 211 m to go; warmth 72, health 100, stamina 22; wet 0.00, speed 2.8 m/s; it is 07:44
+CWPROBE   103 s: on ice at (2, 41), 171 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.00, warmth 68
+CWPROBE   105 s: in open water at (1, 46), 175 m from the crash: water 0.03 m deep, ice 0.05 m thick, wet 0.02, warmth 67
+CWPROBE   106 s: on ice at (0, 46), 176 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.05, warmth 67
+CWPROBE   111 s: in open water at (1, 57), 186 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.04, warmth 65
+CWPROBE   111 s: on ice at (1, 57), 187 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.04, warmth 65
+CWPROBE   111 s: on land at (2, 58), 187 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.04, warmth 65
+CWPROBE   111 s: in open water at (2, 58), 187 m from the crash: water 0.02 m deep, ice 0.04 m thick, wet 0.04, warmth 65
+CWPROBE   112 s: on ice at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.04, warmth 65
+CWPROBE   112 s: on land at (2, 58), 188 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.04, warmth 65
+CWPROBE   112 s: in open water at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.04, warmth 65
+CWPROBE   112 s: on land at (3, 59), 189 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.04, warmth 65
+SLEEPER-1: sleeper 1 is set on the snow and its fire laid (he is 168 m away)
+SLEEPER laid the fire: 19 pieces at 30.3,233.1
+CWPROBE   walk 120 s: 202 m from the crash, 159 m to go; warmth 62, health 100, stamina 36; wet 0.03, speed 2.7 m/s; it is 08:02
+CWPROBE   walk 150 s: 244 m from the crash, 116 m to go; warmth 51, health 100, stamina 13; wet 0.00, speed 1.1 m/s; it is 08:20
+CWPROBE   walk 180 s: 285 m from the crash, 76 m to go; warmth 40, health 100, stamina 21; wet 0.00, speed 1.5 m/s; it is 08:38
+CWPROBE   walk 210 s: 299 m from the crash, 61 m to go; warmth 26, health 100, stamina 6; wet 0.00, speed 6.3 m/s; it is 08:56
+CWPROBE   walk 240 s: 327 m from the crash, 34 m to go; warmth 9, health 100, stamina 21; wet 0.00, speed 1.9 m/s; it is 09:14
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 436 m in 259 s (1.7 m/s), stuck 1 times, 0 fights on the way; warmth 100 to 0, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 09:26
+CWPROBE   the Watcher's gaze on the way: state Wandering, in its light False; the patrol: 0 alive; the raid clock is not running
+CWPROBE still walk_seed1_1_at_the_sleeper: the walk gate: he reached sleeper 1 on foot
+CWPROBE   ok   4: a tree he can fell stands within 150 m of the sleeper (27 m from it, 31 cm thick, 8.5 m tall, 14 strikes)
+CWPROBE   COREHOME order: the fire first (he is at warmth 0); the tree is left standing, the sleeper's laid fire and its log pile feed it (-cwFellFirst = the tree first)
+WOODFIRE nothing under the crosshair
+CWPROBE   ok   6: with the ice on, hold F at the core takes nothing (taken False, thaw 0.00, 1.7 m from its face)
+WOODFIRE the kindling caught (4 matches left)
+CWPROBE   ok   7: a match (C) on the laid twigs lights the sleeper's fire (1 of 5 matches; the fire 0.3 kW after 6 s; 'the kindling caught (4 matches left)')
+WOODFIRE caught: kindling 1 cm after 158.2 s
+WOODFIRE caught: kindling 1 cm after 158.6 s
+WOODFIRE caught: kindling 1 cm after 160.6 s
+WOODFIRE caught: stick 2 cm after 160.9 s
+WOODFIRE caught: stick 2 cm after 160.9 s
+WOODFIRE caught: stick 2 cm after 161.2 s
+WOODFIRE caught: stick 2 cm after 161.6 s
+WOODFIRE took the split log
+WOODFIRE caught: split log 11 cm after 166.2 s
+WOODFIRE the split log on the fire
+WATCHGAZE Wandering -> Turning at 819.66 s, frame 24778 (wanted 0; it lands 765 m from the called place)
+WATCHGAZE a beat at (28,230) calls the gaze
+SLEEPER pulse 1: thaw 0.08, face 69 C, wave 0, alive 0, spawned 0
+WATCHGAZE the turn starts: 15.9 degrees to go at 15 a second; it lands at (-617.41, 167.40, 621.95), the slow search at (-617.41, 167.40, 621.95), called to (28.20, 41.56, 230.46)
+WOODFIRE caught: split log 11 cm after 168.9 s
+WOODFIRE caught: split log 11 cm after 169.0 s
+WOODFIRE the split log lies beside the fire: it will not catch there
+WATCHGAZE Turning -> Holding at 820.69 s, frame 24809 (wanted 0; it lands 0 m from the called place)
+WOODFIRE caught: split log 11 cm after 7.4 s
+RAIDCLOCK begins at Sleeper 1 (crash world), wave 1 next in 0.0 s
+WATCHGAZE found 10.0 s after the beat
+WATCHGAZE Holding -> Locked at 829.66 s, frame 25078 (wanted 60; it lands 0 m from the called place)
+RAIDCLOCK wave 1 of 9: 2 of 2 machines, alive 2
+WOODFIRE took the split log
+WOODFIRE the split log on the fire
+SLEEPER pulse 2: thaw 0.26, face 69 C, wave 0, alive 2, spawned 0
+CWPROBE   fed 2 logs from the pile in 35 s (failed 0); warmth 0 to 84; thaw 0.27, face 69 C, fire 32.0 kW (lit True); raid clock on, wave 1/9; alive 2, killed 0, nearest 20.8 m; he is on the ground (-0.42 m); health 100, warmth 84; rifle 36+4, the box 8 left; bites 0; gaze Locked; it is 09:55
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE caught: split log 11 cm after 6.0 s
+WOODFIRE the split log caught
+WATCHGAZE Locked -> Lost at 847.79 s, frame 25622 (wanted 67; it lands 2 m from the called place)
+WATCHGAZE Lost -> Locked at 848.59 s, frame 25646 (wanted 66; it lands 2 m from the called place)
+WATCHGAZE Locked -> Lost at 848.86 s, frame 25654 (wanted 66; it lands 2 m from the called place)
+WATCHGAZE Lost -> Locked at 849.66 s, frame 25678 (wanted 64; it lands 2 m from the called place)
+CWPROBE   climb try 1: from the back, he is ON TOP: feet 2.22 m over the block's foot (its top 2.2 m), 1.2 m from its middle
+RAIDCLOCK wave 2 of 9: 3 of 3 machines, alive 5
+CWPROBE   ok   8: he climbs onto the sleeper's block by W and Space (1 tries, 11 s); thaw 0.36, face 69 C, fire 34.5 kW (lit True); raid clock on, wave 2/9; alive 5, killed 0, nearest 7.6 m; he is on top (+2.24 m); health 100, warmth 100; rifle 36+6, the box 6 left; bites 0; gaze Locked; it is 10:01
+SLEEPER pulse 3: thaw 0.43, face 69 C, wave 0, alive 3, spawned 0
+RAIDCLOCK wave 3 of 9: 5 of 5 machines, alive 5
+CWPROBE   raid 31 s: thaw 0.53, face 69 C, fire 32.2 kW (lit True); raid clock on, wave 3/9; alive 5, killed 5, nearest 46.7 m; he is on top (+2.24 m); health 100, warmth 100; rifle 24+6, the box 6 left; bites 0; gaze Locked; it is 10:13
+SLEEPER pulse 4: thaw 0.58, face 69 C, wave 0, alive 2, spawned 0
+RAIDCLOCK wave 4 of 9: 8 of 8 machines, alive 9
+CWPROBE   raid 51 s: thaw 0.69, face 69 C, fire 29.2 kW (lit True); raid clock on, wave 4/9; alive 5, killed 13, nearest 43.2 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+6, the box 6 left; bites 0; gaze Locked; it is 10:25
+WOODFIRE from the box: a rifle magazine (6 spare); it has 5 left
+SLEEPER pulse 5: thaw 0.70, face 69 C, wave 0, alive 5, spawned 0
+RAIDCLOCK wave 5 of 9: 10 of 10 machines, alive 10
+SLEEPER pulse 6: thaw 0.80, face 69 C, wave 0, alive 10, spawned 0
+CWPROBE   raid 71 s: thaw 0.86, face 69 C, fire 27.7 kW (lit True); raid clock on, wave 5/9; alive 4, killed 24, nearest 41.5 m; he is on top (+2.24 m); health 100, warmth 100; rifle 6+6, the box 5 left; bites 0; gaze Locked; it is 10:37
+SLEEPER pulse 7: thaw 0.88, face 69 C, wave 0, alive 2, spawned 0
+RAIDCLOCK wave 6 of 9: 12 of 12 machines, alive 14
+WOODFIRE from the box: a rifle magazine (6 spare); it has 4 left
+SLEEPER pulse 8: thaw 0.94, face 69 C, wave 0, alive 8, spawned 0
+RAIDCLOCK wave 7 of 9: 13 of 13 machines, alive 21
+SLEEPER pulse 9: thaw 0.98, face 69 C, wave 0, alive 21, spawned 0
+SLEEPER thawed: the ice cracks off
+SLEEPER last pulse blast: killed 0 within 8 m, threw 0 out to 16 m back 6 m (down 2.0 s), breakers thrown 0; 21 alive after
+WATCHGAZE Locked -> Blind at 930.06 s, frame 28090 (wanted 96; it lands 3 m from the called place)
+WOODFIRE the core: hold F to take it
+CWPROBE   the raid: found 11 s after the climb began; most alive 21; killed 32 with 100 rounds; bites 0; magazines from the box 4; trigger pulled 198 frames, held back for the spread 201 frames; lowest health 100, lowest warmth 100; off the top 0 times
+CWPROBE   ok   8: he holds on the block until the ice is off: 88 s; thaw 1.00, face 69 C, fire 26.6 kW (lit True); raid clock on, wave 7/9; alive 21, killed 32, nearest 18.2 m; he is on top (+2.24 m); health 100, warmth 100; rifle 26+6, the box 4 left; bites 0; gaze Blind; it is 10:47
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+CWPROBE   ok   8: the last pulse is the blast (killed 0, thrown 0); gaze Blind; 21 alive after it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+SLEEPER the quiet after the blast is over (10.0 s): the pulses go on
+SLEEPER pulse 10: thaw 1.00, face 69 C, wave 0, alive 10, spawned 0
+WATCHGAZE Blind -> Lost at 940.06 s, frame 28390 (wanted 76; it lands 1 m from the called place)
+WOODFIRE from the box: a rifle magazine (6 spare); it has 3 left
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+RAIDCLOCK wave 8 of 9: 15 of 15 machines and a wall breaker, alive 22
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+SLEEPER pulse 11: thaw 1.00, face 69 C, wave 0, alive 21, spawned 0
+WATCHGAZE Lost -> Searching at 945.06 s, frame 28540 (wanted 78; it lands 1 m from the called place)
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+SLEEPER pulse 12: thaw 1.00, face 69 C, wave 0, alive 16, spawned 0
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+RAIDCLOCK wave 9 of 9: 16 of 16 machines, alive 31
+WATCHGAZE Searching -> Locked at 948.09 s, frame 28631 (wanted 90; it lands 28 m from the called place)
+CWPROBE   clearing 20 s: quiet 0 s; thaw 1.00, face 69 C, fire 25.4 kW (lit True); raid clock on, wave 9/9; alive 27, killed 57, nearest 29.1 m; he is on top (+2.24 m); health 100, warmth 100; rifle 16+6, the box 3 left; bites 0; gaze Locked; it is 11:00
+SLEEPER pulse 13: thaw 1.00, face 69 C, wave 0, alive 27, spawned 0
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+SLEEPER pulse 14: thaw 1.00, face 69 C, wave 0, alive 22, spawned 0
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE from the box: a rifle magazine (6 spare); it has 2 left
+SLEEPER pulse 15: thaw 1.00, face 69 C, wave 0, alive 21, spawned 0
+BREAKER died
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+SLEEPER pulse 16: thaw 1.00, face 69 C, wave 0, alive 17, spawned 0
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+SLEEPER pulse 17: thaw 1.00, face 69 C, wave 0, alive 11, spawned 0
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+SLEEPER pulse 18: thaw 1.00, face 69 C, wave 0, alive 6, spawned 0
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+CWPROBE   clearing 40 s: quiet 0 s; thaw 1.00, face 69 C, fire 24.3 kW (lit True); raid clock on, wave 9/9; alive 2, killed 82, nearest 18.1 m; he is on top (+2.24 m); health 100, warmth 100; rifle 2+6, the box 2 left; bites 0; gaze Locked; it is 11:12
+SLEEPER pulse 19: thaw 1.00, face 69 C, wave 0, alive 1, spawned 0
+WOODFIRE from the box: a rifle magazine (6 spare); it has 1 left
+SLEEPER pulse 20: thaw 1.00, face 69 C, wave 0, alive 0, spawned 0
+SLEEPER pulse 21: thaw 1.00, face 69 C, wave 0, alive 0, spawned 0
+SLEEPER pulse 22: thaw 1.00, face 69 C, wave 0, alive 0, spawned 0
+SLEEPER pulse 23: thaw 1.00, face 69 C, wave 0, alive 0, spawned 0
+SLEEPER pulse 24: thaw 1.00, face 69 C, wave 0, alive 0, spawned 0
+CWPROBE   clearing 60 s: quiet 18 s; thaw 1.00, face 69 C, fire 23.3 kW (lit True); raid clock on, wave 9/9; alive 0, killed 84, nearest none; he is on top (+2.24 m); health 100, warmth 100; rifle 44+6, the box 1 left; bites 0; gaze Locked; it is 11:24
+SLEEPER pulse 25: thaw 1.00, face 69 C, wave 0, alive 0, spawned 0
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+SLEEPER pulse 26: thaw 1.00, face 69 C, wave 0, alive 0, spawned 0
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+CWPROBE   the look round 1: nothing seen or heard after 26 s quiet; he takes the core (the truth: 0 alive, breaker dead or none, the raid table wave 9/9)
+CWPROBE   cleared in 68 s: thaw 1.00, face 69 C, fire 22.9 kW (lit True); raid clock on, wave 9/9; alive 0, killed 84, nearest none; he is on top (+2.24 m); health 100, warmth 100; rifle 44+6, the box 1 left; bites 0; gaze Locked; it is 11:28; the breaker: dead or none; rounds at its vent 12
+CWPROBE   warmed at the fire 0 s: warmth 100, fire 22.9 kW, it is 11:28
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+SLEEPER pulse 27: thaw 1.00, face 69 C, wave 0, alive 0, spawned 0
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+CWPROBE   STUCK (14) in 'taking the core' at (28.8, 229.5), 0.8 m from the point: touching [Sleeper 1 (crash world)/sleeper part | /Sleeper 1 (crash world) | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -2.13/-2.11/-2.11 m
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE the core: hold F to take it
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE nothing under the crosshair
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+SLEEPER pulse 28: thaw 1.00, face 69 C, wave 0, alive 0, spawned 0
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+WOODFIRE prying it loose...
+SLEEPER core taken 73.7 s after the thaw into the pack
+CWPROBE   ON TOP: 151 s on the block (climb to the core); bites up there 0; health 100 now; rounds fired from the top 217; the rifle 44+6, the box 1 left
+CWPROBE   ok   9: hold F takes the core from the top of the block (6 s; 1 row in the pack, on his back True)
+CWPROBE still walk_seed1_4_core_taken: COREHOME: the core taken, on his back
+WOODFIRE machine scrap
+WOODFIRE machine scrap
+WATCHGAZE Locked -> Lost at 1007.26 s, frame 30406 (wanted 100; it lands 1 m from the called place)
+WATCHGAZE Lost -> Locked at 1008.06 s, frame 30430 (wanted 98; it lands 1 m from the called place)
+CWPROBE   WARMTH 0 m: warmth 99, health 100, 0 s since the core, speed 1.0 m/s
+CWPROBE   home by his own footsteps: 136 points from the walk out, starting at the 2th, 4 m off
+CWPROBE   SLOW 5 s, footstep 4/137 8.1 m off: speed 0.52; heading off the footstep 42 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.05), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.65; slope 5 deg; held (cold/health) 1.00; sprinting False, stamina 100/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 99, health 100
+CWPROBE   SLOW 6 s, footstep 4/137 6.0 m off: speed 2.42; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.07), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.69; slope 3 deg; held (cold/health) 1.00; sprinting True, stamina 98/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 99, health 100
+CWPROBE   SLOW 7 s, footstep 4/137 3.6 m off: speed 2.39; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.07), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.69; slope 3 deg; held (cold/health) 1.00; sprinting True, stamina 97/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 98, health 100
+CWPROBE   SLOW 8 s, footstep 6/137 9.6 m off: speed 2.28; heading off the footstep 1 deg, view off the walk 1 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.05), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.65; slope 5 deg; held (cold/health) 1.00; sprinting True, stamina 95/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 98, health 100
+CWPROBE   SLOW 9 s, footstep 6/137 7.3 m off: speed 2.17; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.62; slope 6 deg; held (cold/health) 1.00; sprinting True, stamina 94/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 97, health 100
+CWPROBE   SLOW 10 s, footstep 6/137 5.2 m off: speed 2.15; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.62; slope 7 deg; held (cold/health) 1.00; sprinting True, stamina 92/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 97, health 100
+CWPROBE   SLOW 11 s, footstep 6/137 3.0 m off: speed 2.09; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.60; slope 8 deg; held (cold/health) 1.00; sprinting True, stamina 90/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 96, health 100
+CWPROBE   SLOW 12 s, footstep 8/137 9.2 m off: speed 2.03; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.58; slope 9 deg; held (cold/health) 1.00; sprinting True, stamina 89/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 96, health 100
+CWPROBE   SLOW 13 s, footstep 8/137 7.2 m off: speed 1.98; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.57; slope 9 deg; held (cold/health) 1.00; sprinting True, stamina 87/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 95, health 100
+CWPROBE   SLOW 14 s, footstep 8/137 5.3 m off: speed 1.92; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.55; slope 10 deg; held (cold/health) 1.00; sprinting True, stamina 86/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 95, health 100
+CWPROBE   SLOW 15 s, footstep 8/137 3.4 m off: speed 1.83; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.53; slope 12 deg; held (cold/health) 1.00; sprinting True, stamina 84/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 94, health 100
+CWPROBE   SLOW 16 s, footstep 10/137 9.9 m off: speed 1.73; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.50; slope 14 deg; held (cold/health) 1.00; sprinting True, stamina 83/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 94, health 100
+CWPROBE   SLOW 17 s, footstep 10/137 8.2 m off: speed 1.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.47; slope 15 deg; held (cold/health) 1.00; sprinting True, stamina 81/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 94, health 100
+CWPROBE   SLOW 18 s, footstep 10/137 6.6 m off: speed 1.58; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.45; slope 17 deg; held (cold/health) 1.00; sprinting True, stamina 79/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 93, health 100
+CWPROBE   SLOW 19 s, footstep 10/137 5.0 m off: speed 1.54; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.44; slope 18 deg; held (cold/health) 1.00; sprinting True, stamina 78/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 93, health 100
+CWPROBE   SLOW 20 s, footstep 10/137 3.5 m off: speed 1.55; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.45; slope 17 deg; held (cold/health) 1.00; sprinting True, stamina 76/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 92, health 100
+CWPROBE   SLOW 21 s, footstep 12/137 10.1 m off: speed 1.57; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.45; slope 17 deg; held (cold/health) 1.00; sprinting True, stamina 74/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 92, health 100
+CWPROBE   SLOW 22 s, footstep 12/137 8.6 m off: speed 1.59; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.46; slope 17 deg; held (cold/health) 1.00; sprinting True, stamina 73/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 91, health 100
+CWPROBE   SLOW 23 s, footstep 12/137 7.0 m off: speed 1.57; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.45; slope 17 deg; held (cold/health) 1.00; sprinting True, stamina 71/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 91, health 100
+CWPROBE   SLOW 24 s, footstep 12/137 5.4 m off: speed 1.54; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.44; slope 18 deg; held (cold/health) 1.00; sprinting True, stamina 69/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 90, health 100
+CWPROBE   SLOW 25 s, footstep 12/137 3.9 m off: speed 1.49; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.43; slope 19 deg; held (cold/health) 1.00; sprinting True, stamina 68/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 90, health 100
+CWPROBE   SLOW 26 s, footstep 14/137 10.3 m off: speed 0.60; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.43; slope 19 deg; held (cold/health) 1.00; sprinting False, stamina 66/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 89, health 100
+CWPROBE   SLOW 27 s, footstep 14/137 9.0 m off: speed 1.54; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.44; slope 18 deg; held (cold/health) 1.00; sprinting True, stamina 64/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 88, health 100
+CWPROBE   SLOW 28 s, footstep 14/137 7.4 m off: speed 1.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.47; slope 15 deg; held (cold/health) 1.00; sprinting True, stamina 63/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 88, health 100
+CWPROBE   SLOW 29 s, footstep 14/137 5.6 m off: speed 1.79; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.51; slope 13 deg; held (cold/health) 1.00; sprinting True, stamina 61/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 87, health 100
+CWPROBE   SLOW 30 s, footstep 14/137 3.8 m off: speed 1.86; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.53; slope 11 deg; held (cold/health) 1.00; sprinting True, stamina 59/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 86, health 100
+CWPROBE   home 30 s: 313 m to go (footstep 14 of 137); warmth 86, health 100, stamina 59, speed 1.9; wet 0.00; alive 0, nearest none; gaze Locked; it is 11:50
+CWPROBE   SLOW 31 s, footstep 16/137 10.2 m off: speed 0.89; heading off the footstep 1 deg, view off the walk 3 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.51; slope 12 deg; held (cold/health) 1.00; sprinting True, stamina 58/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 86, health 100
+CWPROBE   SLOW 32 s, footstep 16/137 8.5 m off: speed 1.85; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.53; slope 12 deg; held (cold/health) 1.00; sprinting True, stamina 56/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 85, health 100
+CWPROBE   SLOW 33 s, footstep 16/137 6.5 m off: speed 2.06; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.3), load 1.00 (0.0 kg), wade 1.00, all 0.59; slope 8 deg; held (cold/health) 1.00; sprinting True, stamina 55/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 84, health 100
+CWPROBE   WARMTH 50 m: warmth 84, health 100, 33 s since the core, speed 2.1 m/s
+CWPROBE   SLOW 34 s, footstep 16/137 4.3 m off: speed 2.44; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.70; slope 2 deg; held (cold/health) 1.00; sprinting True, stamina 53/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 83, health 100
+CWPROBE   SLOW 35 s, footstep 18/137 9.6 m off: speed 7.72; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 52/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 83, health 100
+CWPROBE   SLOW 36 s, footstep 18/137 9.3 m off: speed 4.38; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 52/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 82, health 100
+CWPROBE   SLOW 37 s, footstep 18/137 8.9 m off: speed 6.78; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 52/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 82, health 100
+CWPROBE   SLOW 38 s, footstep 18/137 8.5 m off: speed 3.95; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 52/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 81, health 100
+CWPROBE   SLOW 39 s, footstep 18/137 8.0 m off: speed 6.44; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 52/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 81, health 100
+CWPROBE   SLOW 40 s, footstep 18/137 7.7 m off: speed 4.81; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 52/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 80, health 100
+CWPROBE   SLOW 41 s, footstep 18/137 7.3 m off: speed 5.63; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 52/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 80, health 100
+CWPROBE   SLOW 42 s, footstep 18/137 6.9 m off: speed 8.19; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 52/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 79, health 100
+CWPROBE   SLOW 43 s, footstep 18/137 6.5 m off: speed 4.17; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 52/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 79, health 100
+CWPROBE   SLOW 44 s, footstep 18/137 6.2 m off: speed 8.23; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 52/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 78, health 100
+CWPROBE   SLOW 45 s, footstep 18/137 5.7 m off: speed 5.02; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 52/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 78, health 100
+CWPROBE   SLOW 46 s, footstep 18/137 5.3 m off: speed 5.46; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 77, health 100
+CWPROBE   SLOW 47 s, footstep 18/137 5.0 m off: speed 6.14; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 77, health 100
+CWPROBE   SLOW 48 s, footstep 18/137 4.5 m off: speed 4.87; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 76, health 100
+CWPROBE   SLOW 49 s, footstep 18/137 4.1 m off: speed 7.88; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 76, health 100
+CWPROBE   SLOW 50 s, footstep 18/137 3.8 m off: speed 4.84; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 75, health 100
+CWPROBE   SLOW 51 s, footstep 18/137 3.5 m off: speed 6.79; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 75, health 100
+CWPROBE   SLOW 52 s, footstep 18/137 3.0 m off: speed 5.23; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 74, health 100
+CWPROBE   SLOW 53 s, footstep 18/137 2.6 m off: speed 6.82; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 74, health 100
+CWPROBE   SLOW 54 s, footstep 20/137 8.9 m off: speed 7.08; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 73, health 100
+CWPROBE   SLOW 55 s, footstep 20/137 8.7 m off: speed 3.32; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 73, health 100
+CWPROBE   SLOW 56 s, footstep 20/137 8.2 m off: speed 6.17; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 72, health 100
+CWPROBE   SLOW 57 s, footstep 20/137 7.7 m off: speed 6.78; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 72, health 100
+CWPROBE   SLOW 58 s, footstep 20/137 7.3 m off: speed 4.35; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 71, health 100
+CWPROBE   SLOW 59 s, footstep 20/137 6.9 m off: speed 7.96; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 71, health 100
+CWPROBE   SLOW 60 s, footstep 20/137 6.3 m off: speed 5.53; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 51/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 70, health 100
+CWPROBE   home 60 s: 294 m to go (footstep 20 of 137); warmth 70, health 100, stamina 51, speed 6.0; wet 0.00; alive 0, nearest none; gaze Locked; it is 12:08
+CWPROBE   SLOW 61 s, footstep 20/137 5.8 m off: speed 6.90; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 50/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 70, health 100
+CWPROBE   SLOW 62 s, footstep 20/137 5.6 m off: speed 4.94; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.79 (loose 0.16 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.91; slope -19 deg; held (cold/health) 0.00; sprinting True, stamina 50/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 69, health 100
+CWPROBE   SLOW 63 s, footstep 20/137 4.3 m off: speed 0.00; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.67 (loose 0.28 m, sunk 0.00), wind 1.00 (headwind -0.2), load 1.00 (0.0 kg), wade 1.00, all 0.77; slope -31 deg; held (cold/health) 0.00; sprinting True, stamina 50/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 69, health 100
+CWPROBE   SLOW 64 s, footstep 20/137 3.0 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.2), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -32 deg; held (cold/health) 1.00; sprinting True, stamina 49/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 69, health 100
+CWPROBE   SLOW 65 s, footstep 22/137 7.8 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.2), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -32 deg; held (cold/health) 1.00; sprinting True, stamina 48/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 68, health 100
+CWPROBE   SLOW 66 s, footstep 22/137 4.8 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -22 deg; held (cold/health) 1.00; sprinting True, stamina 46/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 68, health 100
+CWPROBE   SLOW 67 s, footstep 24/137 10.0 m off: speed 1.67; heading off the footstep 6 deg, view off the walk 8 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -18 deg; held (cold/health) 1.00; sprinting True, stamina 45/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 67, health 100
+CWPROBE   SLOW 68 s, footstep 24/137 7.0 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -18 deg; held (cold/health) 1.00; sprinting True, stamina 43/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 67, health 100
+CWPROBE   SLOW 69 s, footstep 24/137 4.0 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -17 deg; held (cold/health) 1.00; sprinting True, stamina 41/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 66, health 100
+CWPROBE   SLOW 70 s, footstep 26/137 9.3 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -17 deg; held (cold/health) 1.00; sprinting True, stamina 40/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 66, health 100
+CWPROBE   SLOW 71 s, footstep 26/137 6.3 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -17 deg; held (cold/health) 1.00; sprinting True, stamina 38/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 66, health 100
+CWPROBE   SLOW 72 s, footstep 26/137 3.3 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -17 deg; held (cold/health) 1.00; sprinting True, stamina 37/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 65, health 100
+CWPROBE   SLOW 73 s, footstep 28/137 8.6 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -17 deg; held (cold/health) 1.00; sprinting True, stamina 35/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 65, health 100
+CWPROBE   WARMTH 100 m: warmth 65, health 100, 73 s since the core, speed 3.0 m/s
+WATCHGAZE Locked -> Lost at 1077.89 s, frame 32525 (wanted 100; it lands 92 m from the called place)
+CWPROBE   SLOW 74 s, footstep 28/137 5.6 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -17 deg; held (cold/health) 1.00; sprinting True, stamina 34/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 64, health 100
+CWPROBE   SLOW 75 s, footstep 28/137 2.6 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -16 deg; held (cold/health) 1.00; sprinting True, stamina 32/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 64, health 100
+CWPROBE   SLOW 76 s, footstep 30/137 7.8 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -16 deg; held (cold/health) 1.00; sprinting True, stamina 30/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 64, health 100
+CWPROBE   SLOW 77 s, footstep 30/137 4.8 m off: speed 3.00; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -16 deg; held (cold/health) 1.00; sprinting True, stamina 29/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 63, health 100
+CWPROBE   SLOW 78 s, footstep 32/137 10.0 m off: speed 1.23; heading off the footstep 0 deg, view off the walk 1 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -16 deg; held (cold/health) 1.00; sprinting False, stamina 27/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 63, health 100
+WATCHGAZE Lost -> Searching at 1082.89 s, frame 32675 (wanted 90; it lands 92 m from the called place)
+CWPROBE   SLOW 79 s, footstep 32/137 7.1 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -16 deg; held (cold/health) 1.00; sprinting True, stamina 26/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 63, health 100
+CWPROBE   SLOW 80 s, footstep 32/137 4.1 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -16 deg; held (cold/health) 1.00; sprinting True, stamina 24/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 62, health 100
+CWPROBE   SLOW 81 s, footstep 34/137 9.4 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -16 deg; held (cold/health) 1.00; sprinting True, stamina 23/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 62, health 100
+WATCHGAZE Searching -> Locked at 1085.92 s, frame 32766 (wanted 100; it lands 114 m from the called place)
+CWPROBE   SLOW 82 s, footstep 34/137 6.4 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -23 deg; held (cold/health) 1.00; sprinting True, stamina 21/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 62, health 100
+CWPROBE   SLOW 83 s, footstep 34/137 3.3 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -22 deg; held (cold/health) 1.00; sprinting True, stamina 19/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 61, health 100
+CWPROBE   SLOW 84 s, footstep 36/137 8.6 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -20 deg; held (cold/health) 1.00; sprinting True, stamina 18/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 61, health 100
+CWPROBE   SLOW 85 s, footstep 36/137 5.6 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -19 deg; held (cold/health) 1.00; sprinting True, stamina 16/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 61, health 100
+CWPROBE   SLOW 86 s, footstep 36/137 2.6 m off: speed 3.01; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -18 deg; held (cold/health) 1.00; sprinting True, stamina 14/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 60, health 100
+CWPROBE   SLOW 87 s, footstep 38/137 8.0 m off: speed 3.01; heading off the footstep 17 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.05), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -19 deg; held (cold/health) 1.00; sprinting True, stamina 13/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 60, health 100
+CWPROBE   SLOW 88 s, footstep 38/137 5.4 m off: speed 1.88; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -14 deg; held (cold/health) 1.00; sprinting False, stamina 12/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 60, health 100
+CWPROBE   SLOW 89 s, footstep 38/137 3.5 m off: speed 1.88; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -13 deg; held (cold/health) 1.00; sprinting False, stamina 12/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 59, health 100
+CWPROBE   SLOW 90 s, footstep 40/137 10.0 m off: speed 1.88; heading off the footstep 13 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -0.2), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -11 deg; held (cold/health) 1.00; sprinting False, stamina 13/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 59, health 100
+CWPROBE   home 90 s: 218 m to go (footstep 40 of 137); warmth 59, health 100, stamina 13, speed 1.9; wet 0.00; alive 0, nearest none; gaze Locked; it is 12:26
+CWPROBE   SLOW 91 s, footstep 40/137 8.1 m off: speed 1.88; heading off the footstep 14 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -12 deg; held (cold/health) 1.00; sprinting False, stamina 15/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 59, health 100
+CWPROBE   SLOW 92 s, footstep 40/137 6.4 m off: speed 1.88; heading off the footstep 30 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.04), wind 1.00 (headwind -0.2), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -10 deg; held (cold/health) 1.00; sprinting False, stamina 17/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 58, health 100
+CWPROBE   WARMTH 150 m: warmth 58, health 100, 92 s since the core, speed 1.9 m/s
+CWPROBE   SLOW 93 s, footstep 40/137 4.6 m off: speed 1.88; heading off the footstep 14 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.06), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -12 deg; held (cold/health) 1.00; sprinting False, stamina 19/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 58, health 100
+CWPROBE   SLOW 94 s, footstep 40/137 2.8 m off: speed 1.88; heading off the footstep 28 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.05), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -11 deg; held (cold/health) 1.00; sprinting False, stamina 21/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 58, health 100
+CWPROBE   SLOW 95 s, footstep 42/137 8.6 m off: speed 3.01; heading off the footstep 14 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.05), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -7 deg; held (cold/health) 1.00; sprinting True, stamina 21/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 57, health 100
+CWPROBE   SLOW 96 s, footstep 42/137 6.0 m off: speed 2.92; heading off the footstep 30 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.06), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.84; slope -6 deg; held (cold/health) 1.00; sprinting True, stamina 19/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 57, health 100
+CWPROBE   SLOW 97 s, footstep 42/137 3.7 m off: speed 2.90; heading off the footstep 47 deg, view off the walk 1 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.05), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.83; slope -5 deg; held (cold/health) 1.00; sprinting True, stamina 17/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 57, health 100
+CWPROBE   SLOW 98 s, footstep 44/137 9.4 m off: speed 2.34; heading off the footstep 17 deg, view off the walk 6 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.06), wind 1.00 (headwind -0.2), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope -1 deg; held (cold/health) 1.00; sprinting True, stamina 16/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 56, health 100
+CWPROBE   SLOW 99 s, footstep 44/137 6.8 m off: speed 2.70; heading off the footstep 14 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.08), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.78; slope -2 deg; held (cold/health) 1.00; sprinting True, stamina 14/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 56, health 100
+CWPROBE   SLOW 100 s, footstep 44/137 4.1 m off: speed 2.73; heading off the footstep 23 deg, view off the walk 8 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.07), wind 1.00 (headwind -0.4), load 1.00 (0.0 kg), wade 1.00, all 0.78; slope -2 deg; held (cold/health) 1.00; sprinting True, stamina 13/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 56, health 100
+CWPROBE   SLOW 101 s, footstep 46/137 9.8 m off: speed 0.00; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.07), wind 1.00 (headwind -0.6), load 1.00 (0.0 kg), wade 1.00, all 0.82; slope -5 deg; held (cold/health) 1.00; sprinting False, stamina 12/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 56, health 100
+CWPROBE   SLOW 102 s, footstep 46/137 8.0 m off: speed 1.88; heading off the footstep 1 deg, view off the walk 1 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.06), wind 1.00 (headwind -0.4), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -9 deg; held (cold/health) 1.00; sprinting False, stamina 12/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 55, health 100
+CWPROBE   SLOW 103 s, footstep 46/137 6.2 m off: speed 1.88; heading off the footstep 15 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.08), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -10 deg; held (cold/health) 1.00; sprinting False, stamina 13/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 55, health 100
+CWPROBE   SLOW 104 s, footstep 46/137 4.4 m off: speed 1.88; heading off the footstep 14 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.05), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.86; slope -8 deg; held (cold/health) 1.00; sprinting False, stamina 15/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 55, health 100
+CWPROBE   SLOW 105 s, footstep 48/137 10.1 m off: speed 1.29; heading off the footstep 6 deg, view off the walk 0 deg; shares: snow 0.89 (loose 0.08 m, sunk 0.00), wind 1.00 (headwind -0.4), load 1.00 (0.0 kg), wade 1.00, all 1.02; slope -13 deg; held (cold/health) 1.00; sprinting False, stamina 17/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 54, health 100
+CWPROBE   SLOW 106 s, footstep 48/137 7.2 m off: speed 3.33; heading off the footstep 14 deg, view off the walk 0 deg; shares: snow 0.94 (loose 0.05 m, sunk 0.00), wind 1.00 (headwind -0.3), load 1.00 (0.0 kg), wade 1.00, all 0.96; slope -2 deg; held (cold/health) 1.00; sprinting True, stamina 16/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 54, health 100
+CWPROBE   SLOW 107 s, footstep 48/137 4.2 m off: speed 3.28; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.94 (loose 0.05 m, sunk 0.00), wind 1.00 (headwind -0.5), load 1.00 (0.0 kg), wade 1.00, all 0.94; slope 0 deg; held (cold/health) 1.00; sprinting True, stamina 14/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 54, health 100
+CWPROBE   SLOW 108 s, footstep 50/137 9.1 m off: speed 3.57; heading off the footstep 15 deg, view off the walk 0 deg; shares: snow 0.95 (loose 0.04 m, sunk 0.00), wind 1.00 (headwind -0.6), load 1.00 (0.0 kg), wade 1.00, all 1.02; slope -4 deg; held (cold/health) 1.00; sprinting True, stamina 13/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 53, health 100
+CWPROBE   SLOW 109 s, footstep 50/137 6.8 m off: speed 2.03; heading off the footstep 14 deg, view off the walk 0 deg; shares: snow 0.94 (loose 0.04 m, sunk 0.00), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.94; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 12/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 53, health 100
+CWPROBE   SLOW 110 s, footstep 50/137 4.8 m off: speed 2.05; heading off the footstep 14 deg, view off the walk 0 deg; shares: snow 0.94 (loose 0.05 m, sunk 0.00), wind 1.00 (headwind -0.8), load 1.00 (0.0 kg), wade 1.00, all 0.94; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 12/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 52, health 100
+CWPROBE   SLOW 111 s, footstep 50/137 2.8 m off: speed 2.16; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.94 (loose 0.05 m, sunk 0.00), wind 1.00 (headwind -0.8), load 1.00 (0.0 kg), wade 1.00, all 0.99; slope -3 deg; held (cold/health) 1.00; sprinting False, stamina 13/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 52, health 100
+CWPROBE   SLOW 112 s, footstep 52/137 8.5 m off: speed 3.41; heading off the footstep 6 deg, view off the walk 1 deg; shares: snow 0.94 (loose 0.05 m, sunk 0.00), wind 1.00 (headwind -0.8), load 1.00 (0.0 kg), wade 1.00, all 0.98; slope -2 deg; held (cold/health) 1.00; sprinting True, stamina 13/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 51, health 100
+CWPROBE   SLOW 113 s, footstep 52/137 5.6 m off: speed 1.82; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.95 (loose 0.04 m, sunk 0.00), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.84; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 12/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 51, health 100
+CWPROBE   WARMTH 200 m: warmth 51, health 100, 113 s since the core, speed 1.8 m/s
+CWPROBE   SLOW 114 s, footstep 52/137 3.9 m off: speed 1.34; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.87 (loose 0.10 m, sunk 0.00), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.62; slope 10 deg; held (cold/health) 1.00; sprinting False, stamina 12/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 50, health 100
+CWPROBE   SLOW 115 s, footstep 52/137 2.7 m off: speed 1.16; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.53; slope 12 deg; held (cold/health) 1.00; sprinting False, stamina 13/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 50, health 100
+CWPROBE   SLOW 116 s, footstep 54/137 9.3 m off: speed 2.22; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.05), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.64; slope 6 deg; held (cold/health) 1.00; sprinting True, stamina 13/100, exhausted False; hands False, refused False, scramble False, sliding False; warmth 49, health 100
+CWPROBE   SLOW 117 s, footstep 54/137 7.5 m off: speed 1.36; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.05), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.62; slope 6 deg; held (cold/health) 1.00; sprinting False, stamina 12/99, exhausted False; hands False, refused False, scramble False, sliding False; warmth 49, health 100
+CWPROBE   SLOW 118 s, footstep 54/137 6.1 m off: speed 1.35; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.62; slope 6 deg; held (cold/health) 1.00; sprinting False, stamina 12/99, exhausted False; hands False, refused False, scramble False, sliding False; warmth 49, health 100
+CWPROBE   SLOW 119 s, footstep 54/137 4.8 m off: speed 1.34; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.62; slope 7 deg; held (cold/health) 1.00; sprinting False, stamina 13/99, exhausted False; hands False, refused False, scramble False, sliding False; warmth 48, health 100
+CWPROBE   SLOW 120 s, footstep 54/137 3.4 m off: speed 1.32; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.61; slope 7 deg; held (cold/health) 1.00; sprinting False, stamina 15/98, exhausted False; hands False, refused False, scramble False, sliding False; warmth 48, health 100
+CWPROBE   home 120 s: 163 m to go (footstep 54 of 137); warmth 48, health 100, stamina 15, speed 1.3; wet 0.09; alive 0, nearest none; gaze Locked; it is 12:44
+CWPROBE   SLOW 121 s, footstep 56/137 10.3 m off: speed 0.89; heading off the footstep 0 deg, view off the walk 3 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.63; slope 6 deg; held (cold/health) 1.00; sprinting True, stamina 17/98, exhausted False; hands False, refused False, scramble False, sliding False; warmth 47, health 100
+CWPROBE   SLOW 122 s, footstep 56/137 7.8 m off: speed 2.64; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.04), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope 0 deg; held (cold/health) 1.00; sprinting True, stamina 15/97, exhausted False; hands False, refused False, scramble False, sliding False; warmth 47, health 100
+CWPROBE   SLOW 123 s, footstep 56/137 5.2 m off: speed 2.68; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.77; slope -1 deg; held (cold/health) 1.00; sprinting True, stamina 14/97, exhausted False; hands False, refused False, scramble False, sliding False; warmth 46, health 100
+CWPROBE   SLOW 124 s, footstep 59/137 11.8 m off: speed 1.80; heading off the footstep 40 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.77; slope -1 deg; held (cold/health) 1.00; sprinting False, stamina 12/97, exhausted False; hands False, refused False, scramble False, sliding False; warmth 46, health 100
+CWPROBE   SLOW 125 s, footstep 59/137 10.3 m off: speed 1.64; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.05), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 12/96, exhausted False; hands False, refused False, scramble False, sliding False; warmth 45, health 100
+CWPROBE   SLOW 126 s, footstep 59/137 8.7 m off: speed 1.63; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.06), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 12/96, exhausted False; hands False, refused False, scramble False, sliding False; warmth 45, health 100
+CWPROBE   SLOW 127 s, footstep 59/137 7.0 m off: speed 1.63; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.08), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 14/96, exhausted False; hands False, refused False, scramble False, sliding False; warmth 44, health 100
+CWPROBE   SLOW 128 s, footstep 59/137 5.4 m off: speed 1.64; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.06), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 16/95, exhausted False; hands False, refused False, scramble False, sliding False; warmth 44, health 100
+CWPROBE   SLOW 129 s, footstep 59/137 3.7 m off: speed 1.64; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.06), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 18/95, exhausted False; hands False, refused False, scramble False, sliding False; warmth 44, health 100
+CWPROBE   SLOW 130 s, footstep 61/137 10.3 m off: speed 0.00; heading off the footstep -1 deg, view off the walk -1 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.05), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 20/95, exhausted False; hands False, refused False, scramble False, sliding False; warmth 43, health 100
+CWPROBE   SLOW 131 s, footstep 61/137 8.0 m off: speed 2.48; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.71; slope 2 deg; held (cold/health) 1.00; sprinting True, stamina 19/94, exhausted False; hands False, refused False, scramble False, sliding False; warmth 43, health 100
+CWPROBE   SLOW 132 s, footstep 61/137 5.5 m off: speed 2.53; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.73; slope 1 deg; held (cold/health) 1.00; sprinting True, stamina 17/94, exhausted False; hands False, refused False, scramble False, sliding False; warmth 42, health 100
+CWPROBE   SLOW 133 s, footstep 61/137 3.0 m off: speed 2.54; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.73; slope 1 deg; held (cold/health) 1.00; sprinting True, stamina 15/94, exhausted False; hands False, refused False, scramble False, sliding False; warmth 42, health 100
+CWPROBE   SLOW 134 s, footstep 63/137 8.8 m off: speed 2.58; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.74; slope 0 deg; held (cold/health) 1.00; sprinting True, stamina 14/93, exhausted False; hands False, refused False, scramble False, sliding False; warmth 41, health 100
+CWPROBE   SLOW 135 s, footstep 63/137 6.2 m off: speed 2.56; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.73; slope 1 deg; held (cold/health) 1.00; sprinting True, stamina 12/93, exhausted False; hands False, refused False, scramble False, sliding False; warmth 41, health 100
+CWPROBE   SLOW 136 s, footstep 63/137 4.5 m off: speed 1.60; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.74; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 12/93, exhausted False; hands False, refused False, scramble False, sliding False; warmth 41, health 100
+CWPROBE   SLOW 137 s, footstep 63/137 2.9 m off: speed 1.60; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.74; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 12/92, exhausted False; hands False, refused False, scramble False, sliding False; warmth 40, health 100
+CWPROBE   SLOW 138 s, footstep 65/137 9.2 m off: speed 2.57; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.74; slope 1 deg; held (cold/health) 1.00; sprinting True, stamina 12/92, exhausted False; hands False, refused False, scramble False, sliding False; warmth 40, health 100
+CWPROBE   SLOW 139 s, footstep 65/137 7.6 m off: speed 1.63; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 12/92, exhausted False; hands False, refused False, scramble False, sliding False; warmth 39, health 100
+CWPROBE   SLOW 140 s, footstep 65/137 6.0 m off: speed 1.61; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.74; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 12/91, exhausted False; hands False, refused False, scramble False, sliding False; warmth 39, health 100
+CWPROBE   WARMTH 250 m: warmth 39, health 100, 141 s since the core, speed 1.6 m/s
+CWPROBE   SLOW 141 s, footstep 65/137 4.4 m off: speed 1.59; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.73; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 14/91, exhausted False; hands False, refused False, scramble False, sliding False; warmth 39, health 100
+CWPROBE   SLOW 142 s, footstep 65/137 2.8 m off: speed 1.61; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.74; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 16/91, exhausted False; hands False, refused False, scramble False, sliding False; warmth 38, health 100
+CWPROBE   SLOW 143 s, footstep 67/137 9.0 m off: speed 2.59; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting True, stamina 16/90, exhausted False; hands False, refused False, scramble False, sliding False; warmth 38, health 100
+CWPROBE   SLOW 144 s, footstep 67/137 6.4 m off: speed 2.63; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.04), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope 0 deg; held (cold/health) 1.00; sprinting True, stamina 14/90, exhausted False; hands False, refused False, scramble False, sliding False; warmth 37, health 100
+CWPROBE   SLOW 145 s, footstep 67/137 3.7 m off: speed 2.59; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.74; slope 0 deg; held (cold/health) 1.00; sprinting True, stamina 12/90, exhausted False; hands False, refused False, scramble False, sliding False; warmth 37, health 100
+CWPROBE   SLOW 146 s, footstep 69/137 10.1 m off: speed 1.63; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 12/89, exhausted False; hands False, refused False, scramble False, sliding False; warmth 37, health 100
+CWPROBE   SLOW 147 s, footstep 69/137 8.5 m off: speed 1.63; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 12/89, exhausted False; hands False, refused False, scramble False, sliding False; warmth 36, health 100
+CWPROBE   SLOW 148 s, footstep 69/137 6.9 m off: speed 1.63; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 13/89, exhausted False; hands False, refused False, scramble False, sliding False; warmth 36, health 100
+CWPROBE   SLOW 149 s, footstep 69/137 5.2 m off: speed 1.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 15/88, exhausted False; hands False, refused False, scramble False, sliding False; warmth 35, health 100
+CWPROBE   home 150 s: 108 m to go (footstep 69 of 137); warmth 35, health 100, stamina 17, speed 1.6; wet 0.05; alive 0, nearest none; gaze Locked; it is 13:02
+CWPROBE   SLOW 150 s, footstep 69/137 3.6 m off: speed 1.63; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 17/88, exhausted False; hands False, refused False, scramble False, sliding False; warmth 35, health 100
+CWPROBE   SLOW 151 s, footstep 71/137 10.3 m off: speed 1.33; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope 0 deg; held (cold/health) 1.00; sprinting True, stamina 19/88, exhausted False; hands False, refused False, scramble False, sliding False; warmth 35, health 100
+CWPROBE   SLOW 152 s, footstep 71/137 7.7 m off: speed 2.63; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope 0 deg; held (cold/health) 1.00; sprinting True, stamina 17/87, exhausted False; hands False, refused False, scramble False, sliding False; warmth 34, health 100
+CWPROBE   SLOW 153 s, footstep 71/137 5.1 m off: speed 2.67; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.77; slope -1 deg; held (cold/health) 1.00; sprinting True, stamina 16/87, exhausted False; hands False, refused False, scramble False, sliding False; warmth 34, health 100
+CWPROBE   SLOW 154 s, footstep 73/137 10.2 m off: speed 1.72; heading off the footstep 0 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 14/87, exhausted False; hands False, refused False, scramble False, sliding False; warmth 34, health 100
+CWPROBE   SLOW 155 s, footstep 73/137 7.8 m off: speed 2.61; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.21 m, sunk 0.00), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting True, stamina 12/87, exhausted False; hands False, refused False, scramble False, sliding False; warmth 33, health 100
+CWPROBE   SLOW 156 s, footstep 73/137 5.8 m off: speed 1.64; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 12/86, exhausted False; hands False, refused False, scramble False, sliding False; warmth 33, health 100
+CWPROBE   SLOW 157 s, footstep 73/137 4.1 m off: speed 1.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope -1 deg; held (cold/health) 1.00; sprinting False, stamina 12/86, exhausted False; hands False, refused False, scramble False, sliding False; warmth 32, health 100
+CWPROBE   SLOW 158 s, footstep 75/137 10.3 m off: speed 0.75; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 13/86, exhausted False; hands False, refused False, scramble False, sliding False; warmth 32, health 100
+CWPROBE   SLOW 159 s, footstep 75/137 8.1 m off: speed 2.64; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope 0 deg; held (cold/health) 1.00; sprinting True, stamina 12/85, exhausted False; hands False, refused False, scramble False, sliding False; warmth 32, health 100
+CWPROBE   SLOW 160 s, footstep 75/137 6.2 m off: speed 1.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope -1 deg; held (cold/health) 1.00; sprinting False, stamina 12/85, exhausted False; hands False, refused False, scramble False, sliding False; warmth 31, health 100
+CWPROBE   SLOW 161 s, footstep 75/137 4.6 m off: speed 1.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope -1 deg; held (cold/health) 1.00; sprinting False, stamina 12/85, exhausted False; hands False, refused False, scramble False, sliding False; warmth 31, health 100
+CWPROBE   SLOW 162 s, footstep 75/137 2.9 m off: speed 1.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope -1 deg; held (cold/health) 1.00; sprinting False, stamina 13/84, exhausted False; hands False, refused False, scramble False, sliding False; warmth 31, health 100
+CWPROBE   SLOW 163 s, footstep 77/137 9.2 m off: speed 2.64; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.02), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope -1 deg; held (cold/health) 1.00; sprinting True, stamina 14/84, exhausted False; hands False, refused False, scramble False, sliding False; warmth 30, health 100
+CWPROBE   SLOW 164 s, footstep 77/137 6.6 m off: speed 2.64; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope -1 deg; held (cold/health) 1.00; sprinting True, stamina 12/84, exhausted False; hands False, refused False, scramble False, sliding False; warmth 30, health 100
+CWPROBE   SLOW 165 s, footstep 77/137 4.8 m off: speed 1.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope -1 deg; held (cold/health) 1.00; sprinting False, stamina 12/84, exhausted False; hands False, refused False, scramble False, sliding False; warmth 29, health 100
+CWPROBE   WARMTH 300 m: warmth 29, health 100, 166 s since the core, speed 1.6 m/s
+CWPROBE   SLOW 166 s, footstep 77/137 3.1 m off: speed 1.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope -1 deg; held (cold/health) 1.00; sprinting False, stamina 12/83, exhausted False; hands False, refused False, scramble False, sliding False; warmth 29, health 100
+CWPROBE   SLOW 167 s, footstep 79/137 9.5 m off: speed 2.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope -1 deg; held (cold/health) 1.00; sprinting True, stamina 12/83, exhausted False; hands False, refused False, scramble False, sliding False; warmth 29, health 100
+CWPROBE   SLOW 168 s, footstep 79/137 7.5 m off: speed 1.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 12/83, exhausted False; hands False, refused False, scramble False, sliding False; warmth 28, health 100
+CWPROBE   SLOW 169 s, footstep 79/137 5.9 m off: speed 1.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 12/83, exhausted False; hands False, refused False, scramble False, sliding False; warmth 28, health 100
+CWPROBE   SLOW 170 s, footstep 79/137 4.2 m off: speed 1.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.76; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 13/82, exhausted False; hands False, refused False, scramble False, sliding False; warmth 28, health 100
+CWPROBE   SLOW 171 s, footstep 79/137 2.6 m off: speed 1.64; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.75 (loose 0.20 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.75; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 15/82, exhausted False; hands False, refused False, scramble False, sliding False; warmth 27, health 100
+CWPROBE   SLOW 172 s, footstep 81/137 9.6 m off: speed 0.72; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.33; slope -1 deg; held (cold/health) 1.00; sprinting False, stamina 15/82, exhausted False; hands False, refused False, scramble False, sliding False; warmth 27, health 100
+CWPROBE   SLOW 173 s, footstep 81/137 8.9 m off: speed 0.71; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.02), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.33; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 15/81, exhausted False; hands False, refused False, scramble False, sliding False; warmth 27, health 100
+CWPROBE   SLOW 174 s, footstep 81/137 8.2 m off: speed 0.71; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.33; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 16/81, exhausted False; hands False, refused False, scramble False, sliding False; warmth 26, health 100
+CWPROBE   SLOW 175 s, footstep 81/137 7.5 m off: speed 0.70; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 18/81, exhausted False; hands False, refused False, scramble False, sliding False; warmth 26, health 100
+CWPROBE   SLOW 176 s, footstep 81/137 6.8 m off: speed 0.70; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 20/81, exhausted False; hands False, refused False, scramble False, sliding False; warmth 26, health 100
+CWPROBE   SLOW 177 s, footstep 81/137 6.1 m off: speed 0.70; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 22/80, exhausted False; hands False, refused False, scramble False, sliding False; warmth 25, health 100
+CWPROBE   SLOW 178 s, footstep 81/137 5.4 m off: speed 0.70; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 24/80, exhausted False; hands False, refused False, scramble False, sliding False; warmth 25, health 100
+CWPROBE   SLOW 179 s, footstep 81/137 4.7 m off: speed 0.70; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 26/80, exhausted False; hands False, refused False, scramble False, sliding False; warmth 25, health 100
+CWPROBE   home 180 s: 60 m to go (footstep 81 of 137); warmth 25, health 100, stamina 28, speed 0.7; wet 0.00; alive 0, nearest none; gaze Locked; it is 13:20
+CWPROBE   SLOW 180 s, footstep 81/137 4.0 m off: speed 0.70; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 28/80, exhausted False; hands False, refused False, scramble False, sliding False; warmth 25, health 100
+CWPROBE   SLOW 181 s, footstep 81/137 3.3 m off: speed 0.70; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 30/79, exhausted False; hands False, refused False, scramble False, sliding False; warmth 24, health 100
+CWPROBE   SLOW 182 s, footstep 81/137 2.6 m off: speed 0.70; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 32/79, exhausted False; hands False, refused False, scramble False, sliding False; warmth 24, health 100
+CWPROBE   SLOW 183 s, footstep 83/137 10.1 m off: speed 0.70; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 34/79, exhausted False; hands False, refused False, scramble False, sliding False; warmth 24, health 100
+CWPROBE   SLOW 184 s, footstep 83/137 9.4 m off: speed 0.71; heading off the footstep 2 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 36/79, exhausted False; hands False, refused False, scramble False, sliding False; warmth 23, health 100
+CWPROBE   SLOW 185 s, footstep 83/137 8.7 m off: speed 0.70; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 38/78, exhausted False; hands False, refused False, scramble False, sliding False; warmth 23, health 100
+CWPROBE   SLOW 186 s, footstep 83/137 8.0 m off: speed 0.69; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 40/78, exhausted False; hands False, refused False, scramble False, sliding False; warmth 23, health 100
+CWPROBE   SLOW 187 s, footstep 83/137 7.3 m off: speed 0.69; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 42/78, exhausted False; hands False, refused False, scramble False, sliding False; warmth 22, health 100
+CWPROBE   SLOW 188 s, footstep 83/137 6.6 m off: speed 0.68; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 44/78, exhausted False; hands False, refused False, scramble False, sliding False; warmth 22, health 100
+CWPROBE   SLOW 189 s, footstep 83/137 5.9 m off: speed 0.69; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 46/77, exhausted False; hands False, refused False, scramble False, sliding False; warmth 22, health 100
+CWPROBE   SLOW 190 s, footstep 83/137 5.2 m off: speed 0.69; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 48/77, exhausted False; hands False, refused False, scramble False, sliding False; warmth 21, health 100
+CWPROBE   SLOW 191 s, footstep 83/137 4.6 m off: speed 0.68; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 50/77, exhausted False; hands False, refused False, scramble False, sliding False; warmth 21, health 100
+CWPROBE   SLOW 192 s, footstep 83/137 3.9 m off: speed 0.68; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 52/77, exhausted False; hands False, refused False, scramble False, sliding False; warmth 21, health 100
+CWPROBE   SLOW 193 s, footstep 83/137 3.2 m off: speed 0.68; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 54/76, exhausted False; hands False, refused False, scramble False, sliding False; warmth 20, health 100
+CWPROBE   SLOW 194 s, footstep 83/137 2.5 m off: speed 0.68; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 56/76, exhausted False; hands False, refused False, scramble False, sliding False; warmth 20, health 100
+CWPROBE   SLOW 195 s, footstep 85/137 10.0 m off: speed 0.68; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 58/76, exhausted False; hands False, refused False, scramble False, sliding False; warmth 20, health 100
+CWPROBE   SLOW 196 s, footstep 85/137 9.3 m off: speed 0.69; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 60/76, exhausted False; hands False, refused False, scramble False, sliding False; warmth 20, health 100
+CWPROBE   SLOW 197 s, footstep 85/137 8.7 m off: speed 0.68; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.02), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 62/75, exhausted False; hands False, refused False, scramble False, sliding False; warmth 19, health 100
+CWPROBE   SLOW 198 s, footstep 85/137 8.0 m off: speed 0.68; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 64/75, exhausted False; hands False, refused False, scramble False, sliding False; warmth 19, health 100
+CWPROBE   SLOW 199 s, footstep 85/137 7.3 m off: speed 0.67; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 66/75, exhausted False; hands False, refused False, scramble False, sliding False; warmth 19, health 100
+CWPROBE   SLOW 200 s, footstep 85/137 6.6 m off: speed 0.67; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 68/75, exhausted False; hands False, refused False, scramble False, sliding False; warmth 18, health 100
+CWPROBE   SLOW 201 s, footstep 85/137 6.0 m off: speed 0.67; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 70/74, exhausted False; hands False, refused False, scramble False, sliding False; warmth 18, health 100
+CWPROBE   SLOW 202 s, footstep 85/137 5.3 m off: speed 0.67; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 72/74, exhausted False; hands False, refused False, scramble False, sliding False; warmth 18, health 100
+CWPROBE   SLOW 203 s, footstep 85/137 4.6 m off: speed 0.67; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 74/74, exhausted False; hands False, refused False, scramble False, sliding False; warmth 17, health 100
+CWPROBE   SLOW 204 s, footstep 85/137 4.0 m off: speed 0.67; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 74/74, exhausted False; hands False, refused False, scramble False, sliding False; warmth 17, health 100
+CWPROBE   SLOW 205 s, footstep 85/137 3.3 m off: speed 0.67; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.2), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 73/73, exhausted False; hands False, refused False, scramble False, sliding False; warmth 17, health 100
+CWPROBE   SLOW 206 s, footstep 85/137 2.6 m off: speed 0.67; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 73/73, exhausted False; hands False, refused False, scramble False, sliding False; warmth 16, health 100
+CWPROBE   SLOW 207 s, footstep 87/137 10.0 m off: speed 0.68; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 73/73, exhausted False; hands False, refused False, scramble False, sliding False; warmth 16, health 100
+CWPROBE   SLOW 208 s, footstep 87/137 9.4 m off: speed 0.67; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 73/73, exhausted False; hands False, refused False, scramble False, sliding False; warmth 16, health 100
+CWPROBE   SLOW 209 s, footstep 87/137 8.7 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 72/72, exhausted False; hands False, refused False, scramble False, sliding False; warmth 15, health 100
+CWPROBE   home 210 s: 40 m to go (footstep 87 of 137); warmth 15, health 100, stamina 72, speed 0.7; wet 0.00; alive 0, nearest none; gaze Locked; it is 13:38
+CWPROBE   SLOW 210 s, footstep 87/137 8.0 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 72/72, exhausted False; hands False, refused False, scramble False, sliding False; warmth 15, health 100
+CWPROBE   SLOW 211 s, footstep 87/137 7.4 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 72/72, exhausted False; hands False, refused False, scramble False, sliding False; warmth 15, health 100
+CWPROBE   SLOW 212 s, footstep 87/137 6.7 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 72/72, exhausted False; hands False, refused False, scramble False, sliding False; warmth 15, health 100
+CWPROBE   SLOW 213 s, footstep 87/137 6.0 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 71/71, exhausted False; hands False, refused False, scramble False, sliding False; warmth 14, health 100
+CWPROBE   SLOW 214 s, footstep 87/137 5.4 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 71/71, exhausted False; hands False, refused False, scramble False, sliding False; warmth 14, health 100
+CWPROBE   SLOW 215 s, footstep 87/137 4.7 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 71/71, exhausted False; hands False, refused False, scramble False, sliding False; warmth 14, health 100
+CWPROBE   SLOW 216 s, footstep 87/137 4.1 m off: speed 0.66; heading off the footstep 2 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 71/71, exhausted False; hands False, refused False, scramble False, sliding False; warmth 13, health 100
+CWPROBE   SLOW 217 s, footstep 87/137 3.4 m off: speed 0.67; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 70/70, exhausted False; hands False, refused False, scramble False, sliding False; warmth 13, health 100
+CWPROBE   SLOW 218 s, footstep 87/137 2.7 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.02), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 70/70, exhausted False; hands False, refused False, scramble False, sliding False; warmth 13, health 100
+CWPROBE   SLOW 219 s, footstep 89/137 10.2 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 70/70, exhausted False; hands False, refused False, scramble False, sliding False; warmth 12, health 100
+CWPROBE   SLOW 220 s, footstep 89/137 9.5 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 70/70, exhausted False; hands False, refused False, scramble False, sliding False; warmth 12, health 100
+CWPROBE   SLOW 221 s, footstep 89/137 8.9 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 69/69, exhausted False; hands False, refused False, scramble False, sliding False; warmth 12, health 100
+CWPROBE   SLOW 222 s, footstep 89/137 8.2 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 69/69, exhausted False; hands False, refused False, scramble False, sliding False; warmth 11, health 100
+CWPROBE   SLOW 223 s, footstep 89/137 7.6 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 69/69, exhausted False; hands False, refused False, scramble False, sliding False; warmth 11, health 100
+CWPROBE   SLOW 224 s, footstep 89/137 6.9 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 69/69, exhausted False; hands False, refused False, scramble False, sliding False; warmth 11, health 100
+CWPROBE   SLOW 225 s, footstep 89/137 6.2 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.02), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 68/68, exhausted False; hands False, refused False, scramble False, sliding False; warmth 10, health 100
+CWPROBE   SLOW 226 s, footstep 89/137 5.6 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -0.7), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 68/68, exhausted False; hands False, refused False, scramble False, sliding False; warmth 10, health 100
+CWPROBE   SLOW 227 s, footstep 89/137 4.9 m off: speed 0.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.8), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 3 deg; held (cold/health) 1.00; sprinting False, stamina 68/68, exhausted False; hands False, refused False, scramble False, sliding False; warmth 10, health 100
+CWPROBE   SLOW 228 s, footstep 89/137 4.3 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 68/68, exhausted False; hands False, refused False, scramble False, sliding False; warmth 10, health 100
+CWPROBE   SLOW 229 s, footstep 89/137 3.6 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 67/67, exhausted False; hands False, refused False, scramble False, sliding False; warmth 9, health 100
+CWPROBE   SLOW 230 s, footstep 89/137 3.0 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 67/67, exhausted False; hands False, refused False, scramble False, sliding False; warmth 9, health 100
+CWPROBE   SLOW 231 s, footstep 91/137 10.4 m off: speed 0.53; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 67/67, exhausted False; hands False, refused False, scramble False, sliding False; warmth 9, health 100
+CWPROBE   WARMTH 350 m: warmth 9, health 100, 231 s since the core, speed 0.7 m/s
+CWPROBE   SLOW 232 s, footstep 91/137 9.8 m off: speed 0.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.02), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 3 deg; held (cold/health) 1.00; sprinting False, stamina 67/67, exhausted False; hands False, refused False, scramble False, sliding False; warmth 8, health 100
+CWPROBE   SLOW 233 s, footstep 91/137 9.1 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 66/66, exhausted False; hands False, refused False, scramble False, sliding False; warmth 8, health 100
+CWPROBE   SLOW 234 s, footstep 91/137 8.5 m off: speed 0.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 3 deg; held (cold/health) 1.00; sprinting False, stamina 66/66, exhausted False; hands False, refused False, scramble False, sliding False; warmth 8, health 100
+CWPROBE   SLOW 235 s, footstep 91/137 7.8 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 66/66, exhausted False; hands False, refused False, scramble False, sliding False; warmth 7, health 100
+CWPROBE   SLOW 236 s, footstep 91/137 7.1 m off: speed 0.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 3 deg; held (cold/health) 1.00; sprinting False, stamina 66/66, exhausted False; hands False, refused False, scramble False, sliding False; warmth 7, health 100
+CWPROBE   SLOW 237 s, footstep 91/137 6.5 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 65/65, exhausted False; hands False, refused False, scramble False, sliding False; warmth 7, health 100
+CWPROBE   SLOW 238 s, footstep 91/137 5.8 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -0.9), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 65/65, exhausted False; hands False, refused False, scramble False, sliding False; warmth 6, health 100
+CWPROBE   SLOW 239 s, footstep 91/137 5.2 m off: speed 0.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 3 deg; held (cold/health) 1.00; sprinting False, stamina 65/65, exhausted False; hands False, refused False, scramble False, sliding False; warmth 6, health 100
+CWPROBE   home 240 s: 20 m to go (footstep 91 of 137); warmth 6, health 100, stamina 65, speed 0.7; wet 0.00; alive 0, nearest none; gaze Locked; it is 13:56
+CWPROBE   SLOW 240 s, footstep 91/137 4.5 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 65/65, exhausted False; hands False, refused False, scramble False, sliding False; warmth 6, health 100
+CWPROBE   SLOW 241 s, footstep 91/137 3.9 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 64/64, exhausted False; hands False, refused False, scramble False, sliding False; warmth 6, health 100
+CWPROBE   SLOW 242 s, footstep 91/137 3.2 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 64/64, exhausted False; hands False, refused False, scramble False, sliding False; warmth 5, health 100
+CWPROBE   SLOW 243 s, footstep 91/137 2.6 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 64/64, exhausted False; hands False, refused False, scramble False, sliding False; warmth 5, health 100
+CWPROBE   SLOW 244 s, footstep 93/137 10.1 m off: speed 0.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 3 deg; held (cold/health) 1.00; sprinting False, stamina 64/64, exhausted False; hands False, refused False, scramble False, sliding False; warmth 5, health 100
+CWPROBE   SLOW 245 s, footstep 93/137 9.4 m off: speed 0.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.00), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 3 deg; held (cold/health) 1.00; sprinting False, stamina 63/63, exhausted False; hands False, refused False, scramble False, sliding False; warmth 4, health 100
+CWPROBE   SLOW 246 s, footstep 93/137 8.8 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 63/63, exhausted False; hands False, refused False, scramble False, sliding False; warmth 4, health 100
+CWPROBE   SLOW 247 s, footstep 93/137 8.1 m off: speed 0.66; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 63/63, exhausted False; hands False, refused False, scramble False, sliding False; warmth 4, health 100
+CWPROBE   SLOW 248 s, footstep 93/137 7.5 m off: speed 0.68; heading off the footstep 16 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 63/63, exhausted False; hands False, refused False, scramble False, sliding False; warmth 3, health 100
+CWPROBE   SLOW 249 s, footstep 93/137 6.8 m off: speed 0.68; heading off the footstep 17 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.02), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 62/62, exhausted False; hands False, refused False, scramble False, sliding False; warmth 3, health 100
+CWPROBE   SLOW 250 s, footstep 93/137 6.1 m off: speed 0.70; heading off the footstep 17 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 62/62, exhausted False; hands False, refused False, scramble False, sliding False; warmth 3, health 100
+CWPROBE   SLOW 251 s, footstep 93/137 5.5 m off: speed 0.70; heading off the footstep 16 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.05), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.32; slope 0 deg; held (cold/health) 1.00; sprinting False, stamina 62/62, exhausted False; hands False, refused False, scramble False, sliding False; warmth 2, health 100
+CWPROBE   SLOW 252 s, footstep 93/137 4.8 m off: speed 0.68; heading off the footstep 16 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.06), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 62/62, exhausted False; hands False, refused False, scramble False, sliding False; warmth 2, health 100
+CWPROBE   SLOW 253 s, footstep 93/137 4.2 m off: speed 0.68; heading off the footstep 16 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.05), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 61/61, exhausted False; hands False, refused False, scramble False, sliding False; warmth 2, health 100
+CWPROBE   SLOW 254 s, footstep 93/137 3.5 m off: speed 0.67; heading off the footstep 16 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.07), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 1 deg; held (cold/health) 1.00; sprinting False, stamina 61/61, exhausted False; hands False, refused False, scramble False, sliding False; warmth 1, health 100
+CWPROBE   SLOW 255 s, footstep 93/137 2.9 m off: speed 0.67; heading off the footstep 17 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.06), wind 1.00 (headwind -1.1), load 1.00 (0.0 kg), wade 1.00, all 0.31; slope 2 deg; held (cold/health) 1.00; sprinting False, stamina 61/61, exhausted False; hands False, refused False, scramble False, sliding False; warmth 1, health 100
+CWPROBE   SLOW 256 s, footstep 95/137 10.4 m off: speed 0.65; heading off the footstep 0 deg, view off the walk 1 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.06), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 3 deg; held (cold/health) 1.00; sprinting False, stamina 61/61, exhausted False; hands False, refused False, scramble False, sliding False; warmth 1, health 100
+CWPROBE   SLOW 257 s, footstep 95/137 9.7 m off: speed 0.63; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.04), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.29; slope 4 deg; held (cold/health) 1.00; sprinting False, stamina 60/60, exhausted False; hands False, refused False, scramble False, sliding False; warmth 1, health 100
+CWPROBE   SLOW 258 s, footstep 95/137 9.1 m off: speed 0.65; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.01), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.30; slope 3 deg; held (cold/health) 1.00; sprinting False, stamina 60/60, exhausted False; hands False, refused False, scramble False, sliding False; warmth 0, health 100
+CWPROBE   SLOW 259 s, footstep 95/137 8.4 m off: speed 0.64; heading off the footstep 1 deg, view off the walk 0 deg; shares: snow 0.32 (loose 0.58 m, sunk 0.03), wind 1.00 (headwind -1.0), load 1.00 (0.0 kg), wade 1.00, all 0.29; slope 3 deg; held (cold/health) 1.00; sprinting False, stamina 60/60, exhausted False; hands False, refused False, scramble False, sliding False; warmth 0, health 100
+CWPROBE   home: the deepest water 0.14 m, wettest 0.11
+CWPROBE   ok   10: he walks home with the core: 362 m in 260 s, stuck 0 times, 0 fights, bitten 0 times; warmth 100 to 0, health 100 to 99; 0 alive at the take, 0 now; it is 14:08
+CWPROBE still walk_seed1_5_home: COREHOME: back at the crash with the core
+CWPROBE   the whole trip took 1261 s of play (21.0 minutes); it is 14:08; warmth 0, health 99; the rifle 44+6 left, 226 rounds fired in all; guards 3 (3 s), climbs 1 (1 tries), off the top 0; walked 1001 m
+CWPROBE RESULT cw30 seed 1 run 32: HOME with the core; 0 FAILED; stuck 14 times; walked 1001 m
+SLEEPER start: 4 of 4 switches off again
+CWPROBE seed 1 done, exit 0
+RAIDCLOCK ends after wave 9: 84 sent

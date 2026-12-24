@@ -7,7 +7,7 @@ Every run is windowed with graphics, real keys and mouse only, sleeper 1.
 ## Result
 
 **On the players-only code the core came home in 5 of 5 daytime runs: seed 1 three of three, seed 2 and seed 3 once each.** Before this job the count was 0 of 11.
-The night run on seed 1 (outside the 3 of 3) froze on the walk out.
+The night run on seed 1 (outside the 3 of 3) froze on the walk out. **The night run that waits in the hull (Lead 12-25, run hullnight 9) got home with the core**: he kept the hull fire going from 22:15, saw first light at 06:41, left at warmth 100 and came home at warmth 0, health 99. See "The night in the hull".
 
 The earlier wins (runs 9, 10, 11 and the first seed 2 and seed 3 runs, commit 2266063e8) count as **"home, with hidden knowledge of the count"**. That bot decided to leave the block on the alive count, the raid table and a breaker search that did not need sight. They are listed below but do not count.
 
@@ -119,6 +119,53 @@ The full read-out is the `SLOW` lines in `traces/trace_s1_seed1.txt`.
 - That answer is the game's rule for a heavy log taken in the arms: it is taken only where the crosshair meets it, within `logReachM` of the body (`WoodFireRig.Take`, FIX-PLAY 3).
 - So there the game did answer F, unlike on the pile. *Guessed:* the bot stood 1 m from the piece's middle, but on a long trunk the crosshair met it 2.6 m away.
 
+## The night in the hull (Lead 12-25: seed 1, the real 20:04 start, outside the 3 of 3)
+
+Switches: `-cw30 -cwHome -cwNight -cwHullNight`. The clock is never set and no time is skipped. The HUD shows no key to sleep or pass the night, so he waits it out in real play time (about 2 game minutes per real second).
+He takes the axe, the coat, the matches and a magazine as in every run. Then he walks to his place by the hull fire the game lays (`HULL_Nose`, 1.3 m from the fire) and stays there.
+Wood is only what he finds and carries himself, by F and Q with the crosshair on it: the game's pile of 8 pieces 5.9 m outside the nose, or wood he can see.
+**First light is what he sees.** Every half hour he looks out of the hull along the line of sight that runs farthest (here: heading 0, 8 degrees up, open sky past 80 m). He reads the bright part of that view: the brightest 1% of the frame, the HUD's words left out.
+He leaves when that is at least 0.5 and at least twice the night's darkest, two readings in a row, and he is warm (90).
+On seed 1 the night's readings were 0.24 to 0.38. The first bright one was 0.641 at 06:14 (`views/hull_0614_first_bright.png`; night: `views/hull_0308_night.png`).
+
+**Result (hullnight 9): HOME with the core.** Whole trip 1261 s of play; 0 bites all trip; 226 rounds; health never under 87.
+
+| Clock | Warmth | Health | The fire's flame | What he did |
+|---|---|---|---|---|
+| 22:15 | 16 | 87 | 0.47 m | reaches his place (the wreck search and the walk in, in the dark, cost him 84 warmth) |
+| 22:52 | 70 → 100 | 100 | 0.46 m | trip 1: a stick from the pile into his stock (30 s) |
+| 23:31 | 100 → 94 | 100 | 0.44 m | trip 2: a stick straight onto the fire |
+| 00:34 | 100 | 100 | 0 (glowing) | a stick in his stock his crosshair cannot find: he gives up on it |
+| 00:37 | 100 → 77 | 100 | 0 → 0.42 m | trip 3 |
+| 01:19 | 78 → 44 | 100 | 0.42 m | trip 4 |
+| 02:25 | 47 → 4 | 98 | 0.35 m | fed a stick from his stock, then trip 5: **coldest of the night, 4 at 03:07** |
+| 04:18 | 29 | 98 | 0.41 → 0.53 m | fed a stick from his stock |
+| 05:33 | 70 → 58 | 100 | 0.48 m | trip 6 |
+| 06:40 | 100 | 100 | 0.37 m | fed a stick from his stock |
+| 06:41 | 100 | 100 | | **first light seen; he leaves** |
+
+- **Wood burnt:** the game's 2 lit pieces (1.8 cm x 1.1 m) and 4 sticks he fed (2 cm, 0.6 kg in all). 6 trips out took 196 s of play and cost 118 warmth in all. The fire's flame never went out for long: 0 (glowing) for about 40 minutes around 00:30, otherwise 0.34 to 0.53 m, 3.7 to 8.3 kW.
+- **What came to him: nothing.** 0 machines alive all night, the gaze Wandering, 0 bites, matches 5 to 5.
+- **The walk out (06:41):** 436 m in 259 s, warmth 100 to 0 on arrival at 09:26, health 100, 0 fights, stuck once leaving the hull's nose.
+- **The raid:** fire lit with 1 match, climbed on the first try, held 88 s on top, 84 killed, 0 bites, health and warmth 100 on top.
+- **The walk home:** 362 m in 260 s by his own footsteps, warmth 100 to 0, health 100 to 99, 0 fights, 0 bites. It is 14:08.
+
+What the game showed (read from the logs, not changed):
+- A trip out to the pile at night costs much more than a trip by day. Trip 5 took 34 s and cost 43 warmth (47 to 4). Inside by the fire he regains about 20 to 70 warmth per game hour (70 with the fire at 5 kW and the hull still warm at 22:30, about 25 after 03:00).
+- The pile's pieces go one at a time. The game marks them carried alone (`CostOf` = 0, WORLD-CW-11), so F with one in the hands answers "the hands hold the stick: Q sets it down".
+- Twice a stick he had set down in his stock, 1 m from his place, lay 0.38 m up. From his place the crosshair found nothing on it. I did not look into why (it may rest on part of the hull). **Open question, not a proven fault.**
+- The game's laid fire burns about 2 game hours on its own before the flame drops to a glow. One 2 cm stick brings the flame back to about 0.5 m.
+
+**Bot faults on the way to this run.** Each was fixed in the bot only, and none of these runs count:
+1. hullnight 1: he walked to his place without stopping for machines and was torn down there.
+2. hullnight 2: a straight walk to the pile stuck him on the snow berm at the nose. He froze outside, 2.8 m from his place.
+3. hullnight 3 to 5: the free-line check counted the ground as a wall, so every trip walked the whole 31 m trail in and out. He froze while out.
+4. hullnight 4 and 5: the bot tried to gather an armful from the pile, which the game does not allow for these pieces.
+5. hullnight 6: the bot missed a stick F took when it lay on the one he aimed at, and kept it in his hands.
+6. hullnight 7 and 8: both **lived through the night** (warmth 100 at 08:00 in 7) but missed first light. The first "view out" was the hull's own wall, lit by the fire. Then the whole-frame average of his third-person view barely changed (0.05 to 0.10). He sat on into the day and froze when the wood ran out (16:49, 19:31).
+
+Trace: `traces/hullnight_seed1.txt`.
+
 ## Part 1: why no bot brought a core home (cw30, seed 1, windowed)
 
 `traces/cw30base_w_seed1.txt`:
@@ -157,6 +204,8 @@ The axe failing 3 times and the 16.8 m to the matches in my first note came from
 | **pk_s3** | 3 | **players-only** | **HOME** | 389 m in 235 s | warmth 0, health 99; 179 s on top, 0 bites; 265 rounds, 45+6 left |
 | trace_s1 | 1 | players-only + trace read-outs (outside the 3 of 3) | HOME | 363 m in 272 s | warmth 0, health 15; the slow-walk and pile traces |
 | pk_night | 1 | players-only, **night start (outside the 3 of 3)** | dead | the walk out, 219 m from the crash, froze | warmth 100 → 0 in 90 s |
+| hullnight 1–8 | 1 | night in the hull, bot faults (see that section) | dead | in or by the hull | 7 and 8 lived through the night, missed first light |
+| **hullnight 9** | 1 | **night in the hull (outside the 3 of 3)** | **HOME** | 362 m in 260 s | left at first light 06:41 at warmth 100; home at warmth 0, health 99; 0 bites |
 
 In every players-only run the look round found nothing after 26 s quiet. Each time the truth was 0 alive, the breaker dead and the raid table done.
 
