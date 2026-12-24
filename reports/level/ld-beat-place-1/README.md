@@ -7,12 +7,15 @@ Only interesting things count here: made by people, or one-off nature. Ordinary 
 ## Weak points first
 
 1. **"65 % in sight" is all round him.** Counting only what is in front of him, it is 42 to 44 %.
-2. **It is a guess from numbers.** I assume that he notices a thing 15 lines tall on a 1080 screen with 40 % of its darkness left in the day fog. The game may differ. That is what this test is for.
-3. **The four tall ones (K17 to K20) are counted as visible from 150 m.** Art says that they glow by their material only. If the glow does not cut the fog, he sees less than I count.
-4. **Single walks differ a lot:** 21 to 91 % on seed 1. On seed 3 one slow walk uphill has 10.6 minutes with nothing.
-5. **Some corners are empty.** Things stand only on ground up to 25°, so steep land has few. Seed 2 has only 51 things for that reason.
-6. **I tried 96 arrangements a seed and took the one nearest to 65 %.** So the number of things per seed is not a rule yet. LD-BEAT-4 gives that.
-7. K07 is 0.45 m high (Art's number). He will see it only from about 28 m.
+2. **The count used a camera of 60 degrees, and the game has 70.** The Checker counted again: 62, 62 and 64 % on seeds 1, 2 and 3. If the glow of the tall ones does not cut the fog either, it is 56, 55 and 60 %. On the 1 km walks it is then 53, 55 and 50 %.
+3. **I chose the arrangement on the same walks that give the 65 %.** On other walks from the crash the Checker gets 65 to 77 %, 61 to 75 % and 50 to 73 %.
+4. **On the 1 km walks the longest empty stretch is 13.4, 16.4 and 17.8 minutes.** The 5.3, 5.0 and 10.6 below are only for the 600 m walks.
+5. **It is a guess from numbers.** I assume that he notices a thing 15 lines tall on a 1080 screen with 40 % of its darkness left in the day fog. The game may differ. That is what this test is for.
+6. **The four tall ones (K17 to K20) are counted as visible from 150 m.** Art says that they glow by their material only. If the glow does not cut the fog, he sees less than I count.
+7. **Single walks differ a lot:** 21 to 91 % on seed 1. On seed 3 one slow walk uphill has 10.6 minutes with nothing.
+8. **Some corners are empty.** Things stand only on ground up to 25°, so steep land has few. Seed 2 has only 51 things for that reason.
+9. **I tried 96 arrangements a seed and took the one nearest to 65 %.** So the number of things per seed is not a rule yet. LD-BEAT-4 gives that.
+10. K07 is 0.45 m high (Art's number). He will see it only from about 23 m.
 
 ## The numbers
 
@@ -23,7 +26,7 @@ Only interesting things count here: made by people, or one-off nature. Ordinary 
 | In sight, 20 walks of 600 m from the crash | 65 % | 65 % | 68 % |
 | In sight, 60 walks of 1 km anywhere | 62 % | 66 % | 63 % |
 | In sight, only the front half | 44 % | 42 % | 44 % |
-| Longest empty stretch | 5.3 min | 5.0 min | 10.6 min |
+| Longest empty stretch, 600 m walks | 5.3 min | 5.0 min | 10.6 min |
 | Nearest two of one kind | 469 m | 812 m | 653 m |
 | 1 km walks where he sees one kind twice | 36 of 60 | 18 of 60 | 18 of 60 |
 

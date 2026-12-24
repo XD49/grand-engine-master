@@ -18,6 +18,9 @@
 8. **The Watcher's line to the wake place** is lost on seeds 8 and 14 and won on 26. In all, 34 of 40 have it. Before it was 35.
 9. **There is ice on the way to 49 of the 95 easy places,** up to 60 m. No ice crossing has been tried in the game.
 10. Rocks are not in the count.
+11. **The list covers seeds 1 to 40 only.** Any other seed gets the old point unless the game runs the rule itself. The old point was good on only 7 of these 40.
+12. **The turn of the wreck is not compared with the game yet.** One line of the game's log on seeds 2 and 3 would settle it.
+13. **Place numbers have changed.** Older pages and tests that say "seed 2, place 1" mean another place. `was_place` in the json gives the old number.
 
 ![Eight seeds, before and after](crash_moves.png)
 

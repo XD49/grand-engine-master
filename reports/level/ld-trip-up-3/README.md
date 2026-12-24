@@ -20,6 +20,7 @@
 6. **On a windy day seed 39 arrives with 32 health, seed 26 with 39 and seed 2 with 42.** Nobody dies on the way up on any seed.
 7. **If the pilot's suit is torn (SYS-CLOTHES-CRAFT-1, not decided), going straight on does not work on any seed.** On 18 of 40 he dies before the wreck, on the rest on the way home. Systems' page says 37, or 30 with the nearer wreck. I believe the difference is the way home, which is in my count.
 8. The walking minutes are a guess: about 1.75 m/s on the flat, slower uphill, no deep snow.
+9. **One minute at the pilot and one in the wreck is short for a first visit.** Systems counts 3 minutes. With longer stops fewer seeds work in one day.
 
 ## Do the two rules fight?
 
@@ -68,9 +69,11 @@ Seed 1's wreck stays where it was. On seeds 2 and 3 it moves (LD-WRECK-SEEN-1).
 | Windy all day: freezes on the way home | 12 | 18 |
 | Windy all day: a night in the wreck, then home | 40 | 38 |
 | Two days the other way: pilot and home, then the wreck and home on day two | 36 | 35 |
+| The same on a windy day | 36 | 35 |
 
 - With the near wreck, one day works on: 1, 2, 5, 7 to 12, 15 to 18, 21, 22, 23, 25, 28, 29, 30, 33, 34, 35, 39, 40.
 - The last row is Systems' idea with the bench. With the near wreck it fails on 19, 24, 31, 32 and 38: he comes home after dusk, but alive. At today's place it fails on 19, 24, 32 and 38, and on 24 and 32 he freezes on the way home.
+- **The last two rows do not agree with SYS-CLOTHES-CRAFT-1.** Systems has 34 and 25 on a calm day, 32 and 21 on a windy day. On a windy day Systems has 12 seeds that freeze with the near wreck. I have none there, and 24 and 32 at today's place. Two causes that I can see: I walk the real ground, Systems an even slope; and Systems stays 3 minutes in the wreck. Until one of us repeats it with the same stay, take the lower number.
 - I took out the table of the other wind curves. The curve is approved, and the table had no data file.
 
 ## For the Lead

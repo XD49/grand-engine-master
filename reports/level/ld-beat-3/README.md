@@ -2,6 +2,8 @@
 
 **Counted on the new 8 km land, on 1 m ground. It is not in the game yet.** Seeds 1 to 40, about 1 km round the crash. A proposal. Nobody has played it.
 
+**OVERTAKEN by [LD-BEAT-4](../ld-beat-4/README.md).** The director ruled on 24 December that ordinary rocks and trees do not count. Most of the 63 % here comes from burnt trees. Without them it is 31, 11 and 24 % on seeds 1 to 3.
+
 **Version 2, after the Checker sent it back.** New: the wreck's real fin, no bare rocks, Systems' list of finds, the cloth places of LD-CRAFT-CLOTHES-1, and all 40 seeds.
 
 **The answer: with the rule 63 % of a walk has something in sight. That is the middle of all 40 seeds.** With only the mast and the small wreck it is 16 %. The rule is one line: in every square of 160 m, three times out of four, one thing stands at the spot that shows best.

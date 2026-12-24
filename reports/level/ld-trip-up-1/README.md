@@ -13,7 +13,7 @@ Crash, then the pilot with the suit and the mast, then the small wreck with ten 
 - A world with no rock near the crash is all right.
 - The pilot is look B: belted into his torn-out seat, with a dull amber light.
 
-**Not decided:** the 80 to 110 m for the wreck is the Lead's pick, and the wind that grows with height is on a card.
+**Decided on 24 December:** the wreck at 80 to 110 m, the wind that grows with height, and a first trip of two days with the wreck unmarked. The wreck now lies soonest from the pilot, so the newest numbers are in [LD-TRIP-UP-3](../ld-trip-up-3/README.md).
 
 ## Faults first
 
@@ -86,7 +86,7 @@ The soonest reached spot from the crash that has all of these:
 
 ## What this means
 
-- It is a two-day trip on 26 of 40 seeds. The director has not said whether that is wanted.
+- It is a two-day trip on 26 of 40 seeds. The director approved a two-day trip. **So on the other 14 seeds the trip is shorter than the approved one.**
 - But the game must show him that he should stay, and that the wood is for the night.
 
 ## What is a guess
