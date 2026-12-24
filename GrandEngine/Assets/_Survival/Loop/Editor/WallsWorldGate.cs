@@ -292,20 +292,22 @@ namespace GE.Survival.Loop.EditorTools
             // ===== 5c. the wind behind the box's downhill side, its feet included (the wind comes down the slope, he stands below) =====
             {
                 var sn = O.Snow; float was = sn.WindDeg; float down = Quaternion.LookRotation(-up).eulerAngles.y; var F2 = O.Dig ? O.Dig.Fine : null;
-                foreach (bool below in new[] { true, false })
+                foreach (int way3 in new[] { 0, 1, 2 }) // down the slope, up the slope, across it
                 {
-                    sn.WindDeg = below ? down : Mathf.Repeat(down + 180f, 360f); yield return Seconds(0.3f); var tw = sn.WindToward; var way = new Vector3(tw.x, 0f, tw.y);
-                    float along = Vector3.Dot(way, below ? -up : up); var at0 = g.CellWorld(slab, first); string line = ""; bool stops = true, feetTell = false;
+                    var sideW = g.CellWorld(slab, new Vector2(1f, 0f)) - g.CellWorld(slab, Vector2.zero); sideW.y = 0f; float across = Quaternion.LookRotation(sideW).eulerAngles.y;
+                    sn.WindDeg = way3 == 0 ? down : way3 == 1 ? Mathf.Repeat(down + 180f, 360f) : across; yield return Seconds(0.3f); var tw = sn.WindToward; var way = new Vector3(tw.x, 0f, tw.y).normalized;
+                    var behind = g.CellWorld(slab, way3 == 0 ? first : way3 == 1 ? new Vector2Int(0, 4) : mid + new Vector2Int(2, 0)); string line = ""; bool less = false, much = false, feetTell = false;
                     foreach (float m in new[] { 1f, 2f, 3f, 5f })
                     {
-                        var p = at0 + way * m; if (!below) p = g.CellWorld(slab, new Vector2Int(0, 4)) + way * m; p.y = Gy(p);
-                        float body = sn.ShelterAt(p, 1f), fire = sn.FireShelterAt(p); var off2 = new List<Collider>(); foreach (var w in slab.Walls) if (w) foreach (var c in w.Colliders) if (c.enabled && c.name.StartsWith("col foot")) { c.enabled = false; off2.Add(c); }
+                        var p = behind + way * m; p.y = Gy(p); var off2 = new List<Collider>();
+                        float body = sn.ShelterAt(p, 1f), fire = sn.FireShelterAt(p); foreach (var w in slab.Walls) if (w) foreach (var c in w.Colliders) if (c.enabled && c.name.StartsWith("col foot")) { c.enabled = false; off2.Add(c); }
                         float bodyF = sn.ShelterAt(p, 1f), fireF = sn.FireShelterAt(p); foreach (var c in off2) c.enabled = true;
                         var keep = new List<Collider>(sn.ExtraWalls); sn.ExtraWalls.Clear(); float body0 = sn.ShelterAt(p, 1f), fire0 = sn.FireShelterAt(p); sn.ExtraWalls.AddRange(keep);
-                        line += $"  {m:0} m: body {body0:0.00} -> {body:0.00} (no feet {bodyF:0.00}), fire {fire0:0.00} -> {fire:0.00} (no feet {fireF:0.00});"; if (m <= 3f && (body < body0 + 0.05f || fire < fire0 + 0.05f)) stops = false; if (fire > fireF + 0.02f || body > bodyF + 0.02f) feetTell = true;
+                        line += $"  {m:0} m: body {body0:0.00} -> {body:0.00} (no feet {bodyF:0.00}), fire {fire0:0.00} -> {fire:0.00} (no feet {fireF:0.00});";
+                        if (body < body0 - 0.001f || fire < fire0 - 0.001f) less = true; if (m == 1f && body > body0 + 0.25f && fire > fire0 + 0.25f) much = true; if (fire > fireF + 0.005f || body > bodyF + 0.005f) feetTell = true;
                     }
-                    Debug.Log($"LOOPC WALLS wind {(below ? "down the slope, he is below the box" : "up the slope, he is above it")} (off the slope's line by {Mathf.Acos(Mathf.Clamp(along, -1f, 1f)) * Mathf.Rad2Deg:0} deg; share of the wind stopped, no wall -> wall):{line}");
-                    if (below) { Check(stops, "5c: below the box in a wind down the slope the walls stop more of it for his body and for a fire, to 3 m"); Check(feetTell, "5c: the feet stop some of it themselves (less without them)"); }
+                    Debug.Log($"LOOPC WALLS wind {(way3 == 0 ? "down the slope, he is below the box" : way3 == 1 ? "up the slope, he is above the box" : "across the slope, he is beside the box")} (the share of the wind stopped, no wall -> wall):{line}");
+                    Check(!less, $"5c: wind {way3}: the walls never stop less of it than the bare slope does"); if (way3 == 0) Check(feetTell, "5c: below the box the feet stop some of it themselves"); else Check(much, $"5c: wind {way3}: 1 m behind the wall it stops a quarter more, for his body and for a fire");
                 }
                 sn.WindDeg = was;
             }

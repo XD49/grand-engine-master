@@ -107,6 +107,7 @@ namespace GE.Survival.Loop.Grid
         [Tooltip("Land: a piece takes the height of the standing piece beside it (level tops) while its bottom is at most this far over the snow, m; beyond it steps down to its own ground")] public float legM = 1.2f;
         [Tooltip("Land: ... and while the snow stands at most this far up its foot, m; beyond it steps up")] public float buryM = 0.25f;
         [Tooltip("Land: a stair's bottom stands at most this far over the lowest snow at its edges, m, so he can walk onto its first step (0.25 m; he steps 0.3). Its top may then end this much under the floor")] public float stairLegM = 0.04f;
+        [Tooltip("Land: ... but on a steep slope its top ends at most this much under the wall or floor beside it, m (he steps up 0.3); its ramp goes on down to the snow")] public float stairDropM = 0.25f;
         public int FeetDeepened; // read-out (gates)
         [Header("no slab (WALLS-CW-2)"), Tooltip("On: the first wall starts the grid, no stone slab. Off: the stone slab first, as in the old scenes")] public bool wallStarts;
         [Tooltip("No slab: a wall this near to a standing piece, m, joins that grid's rows; farther off it starts a new grid")] public float joinM = 8f;
@@ -376,7 +377,7 @@ namespace GE.Survival.Loop.Grid
             {   // level tops: the height of the standing column beside it, while its bottom stays near the snow (the nearest one, if they differ)
                 float best = float.MaxValue, by = 0f;
                 foreach (var d in GridWall.D4) { var q = PieceAt(s, k + d, 0); if (!q || (q.Stair && !stair)) continue; float y = q.transform.position.y, off = y - gy; if (off > legM || off < -buryM || Mathf.Abs(off) >= best) continue; best = Mathf.Abs(off); by = y; }
-                if (stair) { float y = Mathf.Min(best < float.MaxValue ? by : gy - 0.03f, EdgeLow(s, k) + stairLegM); return y + lv * GridWall.LevelH; }
+                if (stair) { float y = Mathf.Min(best < float.MaxValue ? by : gy - 0.03f, EdgeLow(s, k) + stairLegM); if (best < float.MaxValue) y = Mathf.Max(y, by - stairDropM); return y + lv * GridWall.LevelH; }
                 if (best < float.MaxValue) return by + lv * GridWall.LevelH;
             }
             return gy - 0.03f + lv * GridWall.LevelH;
