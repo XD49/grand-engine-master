@@ -1,3 +1,15 @@
+# Check: BUILD-BENCH-3, the repairs
+
+**PASS.** All three notes are answered.
+
+Checked at `88f5e5dbd`: the page's changes. Newest park note: add 171.
+
+- The magazine goes into the pack, 6 to a place, and the page tells the coder to leave it out until it is a pack item.
+- Every other place in the code that uses the list is named, with the five tests.
+- The 5 m and the click with the gun up are marked as not seen by the director.
+
+## Older check
+
 # Check: BUILD-BENCH-3, the build page for the bench
 
 **PASS WITH NOTES.** The page follows what the director approved, but note 1 goes against a newer decision. Settle it before a coder starts.

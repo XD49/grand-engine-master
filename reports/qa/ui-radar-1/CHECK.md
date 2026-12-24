@@ -10,7 +10,7 @@ Checked at `21d2588fe`: the page, the sheet, the large day still of look 1, and 
 
 **Still open, for the Lead:** the sleeper and rare drops are both blue.
 
-**Not proved:** the new contrast numbers, and anything in the game. I did not see the clip made again; the page and the older clip agree.
+**Not proved:** the new contrast numbers, and anything in the game. The clip made again (00:28) shows 53, 44, 36, each change only when the arm passes.
 
 ## Older check
 

@@ -1,3 +1,25 @@
+# Check: CLIMB-ROCK-1, the repairs
+
+**PASS WITH NOTES.** My three notes on the page are answered, and the missed catch has a tested cause. The fault itself is not repaired, and the page says so.
+
+Checked at `f6cd406a2` on `claude/coder6-freeclimb-0f9443`: the page, `gate_catch.txt` and the new test. I ran no Unity. Newest park note: add 171.
+
+1. **Two of the three good catches read "caught in the air 0" in the file.** The third reads 1. The page does not explain it. Either the counter misses catches, or he got up in another way.
+2. **"Up to 0.3 m closer" is a little low.** One miss goes 0.44 m in.
+
+**Holds up:**
+- I counted the file again: the ground read gave a good ledge 20 times. He got up 3 times.
+- All 17 misses end on "steep slope", some after "blocked" or "too thin".
+- The log's last line says 3 of 27, because 7 of the jumps had no good ledge from the ground. The page's 3 of 20 is the right count.
+- The page has 53 missed and 7 made, 9.7 m, and the camera in the rock and snow.
+- The repair it names is marked as not built and not tested.
+
+**For the Lead:** who repairs the catch? Coder 6 has found the place and waits for a word. The small steps at the foot are still open too.
+
+**Not proved:** that this is the cause at other ledges. The test covers one ledge on one crag.
+
+## Older check
+
 # Check: CLIMB-ROCK-1, Art's crag with bare hands
 
 **PASS WITH NOTES.** The numbers agree with the gate files, and the bad news comes first. The most common failure is missing from the page.

@@ -1,3 +1,16 @@
+# Check: BUILD-PACK-3, the repairs
+
+**PASS.** Both notes are answered.
+
+Checked at `88f5e5dbd`: the page's changes. Newest park note: add 171.
+
+- The clash between dropping and walk-over pickup is named, and the page says not to build both before the answer.
+- Magazines have their limit of 6 in the stack, Shift + left and double left.
+
+**For the Lead:** how do dropped things stay on the ground? The UI Designer's pick: what he dropped himself is taken with F only.
+
+## Older check
+
 # Check: BUILD-PACK-3, the build page for the clicks in the pack
 
 **PASS WITH NOTES.** The two tables match the one the director approved. Two newer decisions are missing.

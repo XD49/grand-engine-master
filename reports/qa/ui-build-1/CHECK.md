@@ -1,3 +1,24 @@
+# Check: UI-BUILD-1, the page after four notes
+
+**PASS WITH NOTES.** The page now tells the truth on all four points. The Alt keys still need a change in the code.
+
+Checked at `3d7343f1c` on `survival/hud-sleeper-1`: the page's changes. No code changed since my last check. Newest park note: add 171.
+
+1. **The Alt question is decided, and the code does not follow it yet.** The page says "The Lead decides". The director confirmed on 25 December: Alt+R, Alt+F5 and Alt+F9 stay live, and all other test keys need F12 first (`first-gun-rifle-and-restart`). At this commit Alt+5 to 8, Alt+N, Alt+Y, Alt+M, Alt+O and Alt+F1 to F3 still work without F12.
+
+**Holds up:**
+- The start fires' words are corrected, and the page says that the two runs differ.
+- The sleeper world check is called red on the merged world.
+- The page says what the key check would miss.
+- The dark shape in the raid still is described and not claimed as a machine.
+- The claim that the light's error is older than this job is taken back as not proven.
+
+**For the Lead:** who puts the Alt keys behind F12, and is it before the HUD merge or after it? The park gives the merge your word (add 170).
+
+**Not proved:** as in my last check. Nothing was run again.
+
+## Older check
+
 # Check: UI-BUILD-1 merged with the play branch, seed 1
 
 **PASS WITH NOTES.** The HUD works on today's play build. Note 1 is still open from my last check and should be settled before he plays.
