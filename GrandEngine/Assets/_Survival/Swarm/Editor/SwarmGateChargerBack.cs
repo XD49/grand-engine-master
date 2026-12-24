@@ -54,7 +54,7 @@ namespace GE.Survival.Swarm.EditorTools
             body.ResetStamina(); pl.Place(spot + Vector3.up * 0.1f, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg); Physics.SyncTransforms(); gun.GateFill(); yield return Frames(4);
             var bAt = OnGround(rig, spot.x + away.x * 23f, spot.z + away.z * 23f); yield return GateInput.LookAt(fc, bAt + Vector3.up * 1.4f, 1f);
             var br = SwarmBreaker.Make(bAt, -away); yield return Frames(2);
-            float t0 = Time.time, fire0 = -1f, wind0 = -1f, sw = -1f, sc = -1f, sr = -1f; int r0 = gun.RifleShots, side = n % 2 == 0 ? 1 : -1; var was = br.Now; bool dove = false, s1 = false, s2 = false, s3 = false, s4 = false;
+            float t0 = Time.time, fire0 = -1f, wind0 = -1f, sw = -1f, sc = -1f, sr = -1f; int r0 = gun.RifleShots, side = n % 2 == 0 ? 1 : -1; var was = br.Now; float tr = 0f; bool trace = System.Environment.GetEnvironmentVariable("SWARM_GATE_TRACE") == "1"; bool dove = false, s1 = false, s2 = false, s3 = false, s4 = false;
             string tag = spotNow == ChargerWeak.Spot.Front ? "front" : spotNow == ChargerWeak.Spot.Back ? "back" : "backlong";
             string word = "Weak point " + ChargerWeak.Words + ". ";
             while (br && br.Now != SwarmBreaker.State.Dead && Time.time - t0 < 90f)
@@ -70,6 +70,7 @@ namespace GE.Survival.Swarm.EditorTools
                 bool busy = act.Now != MoveAct.Act.None; bool front = kind == "stand" || kind == "wait"; bool canFire = !busy && !(kind == "wait" && br.Now != SwarmBreaker.State.WindUp) && (front ? facing > 0.2f : facing < -0.2f);
                 var at = front ? br.BrowPoint : facing < 0f ? br.BackPoint : br.BrowPoint; yield return GateInput.LookAt(fc, at, 0.6f, 2); if (!br) break;
                 var c = fc.transform; float off = Vector3.Angle(c.forward, at - c.position); LoopGun.GateHold = canFire && off < 2.5f;
+                if (trace && Time.time - tr > (br.Now == SwarmBreaker.State.Charge && Flat(br.transform.position - pl.transform.position) < 9f ? 0.04f : 0.5f)) { tr = Time.time; var pp = pl.transform.position; Log($"trace {kind} {n + 1} t {Time.time - t0:0.0} {br.Now} hp {br.Hp:0} hits {br.PlayerHits} gap {Flat(br.transform.position - pl.transform.position):0.0} m | act {act.Now}, down for {MoveAct.KnockedUntil - Time.time:0.0} s, Busy {MoveAct.Busy}, walk share {pl.HeldSpeedShare:0.00}, Held {pl.Held}, walker on {pl.enabled}, stamina {body.Stamina:0}, dives {act.Dives} refused {act.Refusals} | mag {gun.InMag} reloading {gun.Reloading} frame {gun.FrameNow} | he {pp.x:0.0},{pp.y:0.0},{pp.z:0.0} it {br.transform.position.x:0.0},{br.transform.position.z:0.0} facing {facing:0.00} off {off:0.0} dove {dove} canFire {canFire} cam {fc.enabled}"); }
                 if (gun.InMag == 0 && !gun.Reloading) LoopGun.GateReload = true;
                 if (rock && br.Crashes > 0 && br.Now != SwarmBreaker.State.Stunned) { Object.Destroy(rock); rock = null; }
                 if (LoopGun.GateHold && fire0 < 0f) fire0 = Time.time;
@@ -105,6 +106,7 @@ namespace GE.Survival.Swarm.EditorTools
             yield return GateInput.Tap(Key.PageUp); int made = SwarmBreaker.All.Count; yield return GateInput.Tap(Key.F12);
             Check(s0 == ChargerWeak.Spot.Front && quiet && steps == "Back BackLonger Front " && made == 1 && !ChargerWeak.Tests, $"B0: off at the start ({s0}); before F12 the keys do nothing {quiet}; after F12 the backslash steps {steps}; Page Up made {made} charger; F12 again: test keys on {ChargerWeak.Tests}");
             var res = new System.Collections.Generic.Dictionary<string, BackRun>();
+            if (System.Environment.GetEnvironmentVariable("SWARM_GATE_TRACE") == "1") { for (int n = 0; n < 16; n++) { var o = new BackRun(); yield return BackFight(rig, gun, ChargerWeak.Spot.Front, "rock", n, o, false); if (!o.Dead) break; } holdHealth = false; yield break; } // only the case that did not end
             foreach (var m in new[] { ChargerWeak.Spot.Front, ChargerWeak.Spot.Back, ChargerWeak.Spot.BackLonger })
                 foreach (var kind in new[] { "stand", "wait", "dodge", "rock" }) for (int n = 0; n < (kind == "dodge" ? 4 : 2); n++) { var o = new BackRun(); yield return BackFight(rig, gun, m, kind, n, o, n == 0); res[$"{m} {kind} {n}"] = o; }
             float T(string k) => Mathf.Max(res[k + " 0"].FromFire, res[k + " 1"].FromFire); bool D(string k) => res[k + " 0"].Dead && res[k + " 1"].Dead; float Min(string k) => Mathf.Min(res[k + " 0"].FromFire, res[k + " 1"].FromFire);

@@ -9,8 +9,10 @@ A test switch. It is off at the start of every Play. Branch `coder4/charger-back
 3. **With the plain switch the glow lies for a moment.** The vent still glows as the charge goes past him, but it is shut, and shots there do 8 %. Today's front vent does the same, but there he does not see it.
 4. **With the plain switch a dodge in the open does not open the back.** The vent is shut in the charge and in the 2.2 s stop after it, as today. His shot comes later, when it starts the next wind-up while still turning round.
 5. **So I added a third setting that was not asked for.** The back also stays open, and glows, through the charge and the stop. It makes the charger very easy after one dodge: dead in about 1 s.
-6. **The front can still kill it.** It takes 125 rounds, three magazines. The bot could not die. A player who stands there is hit five times, 45 health each.
-7. **Only bots have played it,** alone on flat ground, with one charger and no swarm. No play in the sleeper world. A raid may give him no room to dodge.
+6. **Standing and shooting the front should kill the player, not the charger.** The bot needed 125 hits and was run down 5 or 6 times, 45 health each. Its health was held full. A player with 100 health dies at the third hit.
+7. **Close to it, a late dive does not save him. This is so in every setting, also as built.** A hit throws him to about 5.5 m, and the next charge starts from there. A dive begun when that charge starts is too late, so he is hit again. In the trace this went on 15 times in a row. He is free for about 2.8 s between hits, so he could walk away; the bot does not. Not changed here.
+8. **His breath is not tested.** The bot's stamina was filled at the start and before every dive. With the plain switch he needs 2 to 4 dodges.
+9. **Only bots have played it,** alone on flat ground, with one charger and no swarm. No play in the sleeper world. A raid may give him no room to dodge.
 
 ## What the front takes with the switch on
 
@@ -26,7 +28,7 @@ A test switch. It is off at the start of every Play. Branch `coder4/charger-back
 3. **\ (backslash)** steps: front (as built), back, back and open longer. It also changes chargers that already stand there.
 4. **Page Up** puts a charger 35 m ahead.
 
-Before F12 these keys do nothing. The switch also works in the sleeper world once it is merged. The coming HUD has its own F12; the same press turns both on.
+Before F12 these keys do nothing. It should work in the sleeper world too, but that was not tried. The coming HUD has its own F12; the same press turns both on.
 
 ## Times, from the bot's first round to its death
 
@@ -39,7 +41,9 @@ Before F12 these keys do nothing. The switch also works in the sleeper world onc
 
 - With the plain switch the bot needed 2 to 4 charges in the open. With the third setting it needed one.
 - In the row "only in the wind-up" one shot of the third setting did reach the back from the front bot, while the charger was turning.
-- The run that was not dead is the setting as built. The bot was knocked down 16 times and stopped reloading. I did not trace why; it may be my bot.
+- **The two dodge rows are not how the charger as built is played.** This bot shoots only at the back, in all three settings, and as built the weak point is in front. The fair pair is: as built, from the front, 1.4 to 7.7 s; with the plain switch, at the back after dodges, 11 to 23 s.
+- **The run that was not dead** is the close loop of weak point 7. It also happened in both such runs of the void log, so 3 of 4. I ran the same case 16 times more to trace it: 15 ended, one did not. His body was not stuck and the gun was loaded. He was never behind it, so he never fired. An earlier version of this page said he stopped reloading; that was wrong.
+- The times count from his first round. From the first wind-up the plain switch takes 15.7 to 27.7 s in the open, the third setting 5.2 to 6.1 s.
 
 ## It moves as before
 
@@ -51,7 +55,7 @@ Before F12 these keys do nothing. The switch also works in the sleeper world onc
 
 ## Stills
 
-All are from the bot run. Health and warmth were held full and magazines were endless. The night ones have the clock set.
+All are from the bot run. Health and warmth were held full, magazines were endless, and stamina was filled before every dive (the black line on the pictures leaves the stamina out). The night ones have the clock set to 18:40, dusk.
 
 | | |
 |---|---|
@@ -65,5 +69,7 @@ All are from the bot run. Health and warmth were held full and magazines were en
 
 - `gate_run2.txt`: the run quoted here. All checks ok, no exception. The test wall row was taken away for it.
 - `gate_run1_void.txt`: the first run, not used. The bot's place moved between runs, next to trees, and the night part failed.
+- `gate_trace_close_loop.txt`: 12 runs of the case that did not end; the last one is the loop, line by line. The other 4 of the 16 were an earlier run, all ended.
+- Based on sleeper-1 at `eb6c80a9f`. It has moved on since, with the new HUD. Nothing was run on the two together.
 - To run it: `SWARM_GATE_ONLY=B`, method `SwarmGate.LifeGate`, windowed.
 - Not run again: the older charger checks (D1 to D4, M5).
