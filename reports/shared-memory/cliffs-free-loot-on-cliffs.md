@@ -21,3 +21,5 @@ Same day, on the mast card (approved, all seven yes): "the cloths is too blocky.
 Same day, on the sleeper road card (approved, walls yes, day/dusk yes, chase out yes): "Player shouldnt plan a siege at night anyway. Doing that should be very hard."
 
 Same hour, on the cliff LOOK card art-cliff-1 (revise): "It is still too rigid. It looks too much like a straight plain. Can you research how real cliff should look like? The idea of having small ledge to climb is a great idea. I like it. However the way it present is still too rigid". -> small ledges to climb = LIKED; flat straight wall = rejected; research real cliffs first (ART-CLIFF-REAL-1).
+
+**12-24 later, on Art's second try (ART-CLIFF-REAL-1, a crag of broken blocks), said in chat:** "I agree with lead one more pass. However blocky is not that bad. But can we see it in a bigger terrain and how it fits with the world ?" So: blocky rock is acceptable (do not round it away); a cliff must be judged IN the terrain, at world scale, not as a lone model on flat snow. How to apply: every cliff/rock sheet for him shows a real piece of a seed, 300 m or more wide.
