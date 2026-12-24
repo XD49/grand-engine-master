@@ -13,7 +13,7 @@ Picture: `SYS-COAL-2_sheet.png`. Sums: `sums.py`, `wind.py`, each with its `_out
 1. **Coal may come too early.** It lies only 5 to 8 minutes from the crash. He could have it on day two. Then the night feeding lasts one or two nights and he never misses it. Section 3 has my way out.
 2. **With coal, a calm night at home asks nothing of him.** That is the reward, but it is also an empty night. See section 4.
 3. **A fire that goes out unseen kills.** In made clothes and a closed hut: if it goes out at dusk and he does not relight it, he is dead in 3.4 minutes. After three quiet days he will have forgotten it. **No burning time prevents this**, because every hut lets in a different wind. So the fire must tell him (section 1).
-4. **Half a crate is enough in a closed hut.** A clever player halves the price. I would leave that to him.
+4. **8 lumps of 20 are enough in a closed hut**, if heat goes by the share of the crate. So a clever player gets about a week from one crate, not three days. I would leave that to him. If it feels too cheap, a crate holds fewer lumps.
 5. **He cannot bring coal home today.** Mining is not designed. The pickaxe waits for the director's yes. The sledge takes only logs.
 6. **On paper coal is far better than wood for its weight.** A crate weighs as much as one log and burns 13 to 14 times as long. In an engine it only goes twice as far. Real coal is not that much better. I choose it for the three days.
 
@@ -64,9 +64,9 @@ Picture: `SYS-COAL-2_sheet.png`. Sums: `sums.py`, `wind.py`, each with its `_out
 
 ## 3. How coal stays an upgrade
 
-**My pick: the pickaxe needs one part that a machine drops.** So he must win a fight first. It is already decided that machines drop parts and wrecks give metal.
+**My pick: the pickaxe needs one part that a machine drops.** So he must win a fight first. It is already decided that machines drop parts and wrecks give metal. **This changes my own older pages:** SYS-PRICE-1 has the pickaxe at 4 metal and 2 sticks, and SYS-DEMAND-1 has wreck metal and sticks. It would become 4 metal, 2 sticks and 1 part.
 
-- **Then the order is:** nights with wood, the first raid, the pickaxe, the coal, and then the turret and the quiet fire together.
+- **Then the order is:** nights with wood, the first raid, a turret that burns wood and falls short (decided 23 Dec), the pickaxe, the coal, and then the quiet fire and a turret that keeps up.
 - **Its bad side:** a player who avoids every fight never gets coal. For him the feeding stays.
 - **The other way:** put the coal farther away. But the first turret needs coal within a walk from home. So I would not.
 
@@ -96,6 +96,7 @@ So the feeding does not leave the game. It moves out to where he goes next.
 - **Guesses:** 100 minutes, 1.2 times, 20 lumps, the pickaxe part.
 - **That a part of a crate gives the same part of the heat** is my reading. Nobody ran it.
 - **The blizzard at home** I did not count. The 2.5 is the wind of a normal night, 6 m/s. A storm is stronger.
+- If the pickaxe part is approved, SYS-PRICE-1 and SYS-DEMAND-1 must be corrected.
 - The time to mine a crate is not known.
 - The line on the fire needs the night's wind in advance. A blizzard that he cannot foresee can make it wrong.
 - Two older pages still say that coal only holds the fire: SYS-DEMAND-1 and SYS-VEHICLE-1. I correct them when these numbers are approved.

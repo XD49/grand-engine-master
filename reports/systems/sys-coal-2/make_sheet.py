@@ -11,7 +11,7 @@ def crate(x,yb):
     for i,(dx,dy) in enumerate(((-44,-58),(-18,-66),(10,-62),(36,-57))): G([(x+dx-17,yb+dy+12),(x+dx-12,yb+dy-9),(x+dx+5,yb+dy-15),(x+dx+18,yb+dy-3),(x+dx+13,yb+dy+14)],COALC); L([(x+dx-12,yb+dy-9),(x+dx+5,yb+dy-15)],2,GREY)
     R(x-66,yb-54,x+66,yb,WOODC,4); L([(x-66,yb-36),(x+66,yb-36)],3,(120,84,52)); L([(x-66,yb-18),(x+66,yb-18)],3,(120,84,52))
 T(40,26,"Coal is a better fuel",52,INK,True); y=P(40,96,"Version 2. A proposal. Counted, not played.",29,1000,DIM)+14
-y0=y; y+=62; bad=("Coal lies near. He could have it on day two.","A calm night at home then asks nothing of him.","A fire that goes out unseen at dusk kills in 3.4 minutes.","Mining is not designed. The sledge takes only logs today."); R(30,y0,1050,y0+62+len(bad)*42+14,TILE); T(56,y0+12,"The weak points",32,RED,True)
+y0=y; y+=62; bad=("Coal lies near. He could have it on day two.","A calm night at home then asks nothing of him.","A clever player gets a week from one crate.","A fire that goes out unseen at dusk kills in 3.4 minutes.","Mining is not designed. The sledge takes only logs today."); R(30,y0,1050,y0+62+len(bad)*42+14,TILE); T(56,y0+12,"The weak points",32,RED,True)
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+6
 y=y0+62+len(bad)*42+50; H1("The two fuels")
 for i,(n,p,h,rows) in enumerate((("Wood, 2 logs",logs,84,(("Burns","7 min"),("Heat","+29"),("Feed it","Dusk and once more"))),("Coal, 1 crate",crate,102,(("Burns","89 min in a good hut"),("Heat","+35"),("Feed it","Every 3 days"))))):
@@ -35,7 +35,7 @@ for a,b,c,cb,cc in (("Closed hut","Warm","Warm",GRN,GRN),("Bad walls","Warmth 24
     R(30,y,1050,y+58,TILE,8); T(52,y+11,a,28,INK,True); T(560,y+11,b,28,cb,True); T(810,y+11,c,28,cc,True); y+=66
 y+=32; H1("When he gets it")
 xs=[30,238,446,654,862]
-for i,(a,b) in enumerate((("Wood nights","He feeds the fire"),("First raid","A machine drops a part"),("Pickaxe","Needs that part"),("Coal","4 crates on a sledge"),("Quiet fire","And the turret"))):
+for i,(a,b) in enumerate((("Wood nights","He feeds the fire"),("First raid","A part. A wood turret"),("Pickaxe","Needs that part"),("Coal","4 crates on a sledge"),("Quiet fire","The turret keeps up"))):
     R(xs[i],y,xs[i]+188,y+150,TILE); P(xs[i]+14,y+14,a,27,170,WARM if i>2 else INK,True); P(xs[i]+14,y+62,b,25,164,DIM)
     if i: G([(xs[i]-17,y+62),(xs[i]-17,y+88),(xs[i]-3,y+75)],WARM)
 y+=184; H1("What the night asks then")
