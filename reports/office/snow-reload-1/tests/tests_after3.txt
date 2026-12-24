@@ -1,0 +1,4 @@
+edit-mode tests (Core, Terrain, Move, Snow): total 214, passed 214, failed 0, skipped 0
+Passed GE.Survival.Terrain.Tests.PageReturnTests.AFirstFilledPageIsWhatTheGeneratorGives  | first reached on foot (FillPage) against a load there (Generate): pages with water 24, points that differ 0; dry pages with a shore lip 4, points that differ 0; plain dry pages 228, points that differ 0;
+Passed GE.Survival.Terrain.Tests.PageReturnTests.ARefilledPageHasTheFirstFillsBornSnowAndCrust  | walked back (FillPage) against the first fill (Generate): pages with water 88, points that differ 0; dry pages with a shore lip 4, points that differ 0; plain dry pages 164, points that differ 0;
+Passed GE.Survival.Terrain.Tests.PageReturnTests.AWalkedPageLeavesAndComesBackTheSame  
