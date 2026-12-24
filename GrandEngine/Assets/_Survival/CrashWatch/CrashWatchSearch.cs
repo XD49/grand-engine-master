@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GE.Survival.Camp;
 using GE.Survival.Core;
 using GE.Survival.FireScene;
 using GE.Survival.Loop;
@@ -11,15 +12,16 @@ namespace GE.Survival.CrashWatch
 {
     // WORLD-CW-18 (Lead 12-23): the wreck can be searched. Dead crew, lockers and kit bags at the Level Designer's places: aim at one
     // within reach and hold F (the frozen soldier's 1.5 s). What each holds comes from ONE table, CrashWatchSettings.finds (the ammo
-    // cases are rows of the same table; a case is a tap of F and is laid by the patrol). The things only enter the pack: what a coat,
-    // a tin, a flare or a blanket DOES is not decided and not built. Art's grey models (CrashField v01_grey, approved).
+    // cases are rows of the same table; a case is a tap of F and is laid by the patrol). The things only enter the pack: what a
+    // tin, a flare or a blanket DOES is not built. CW-20 (12-23): one injector in the wreck and more on the frozen soldiers, all placed by
+    // the seed; the coat is worn at once; what does not fit (places, weight, two injectors) stays where it lies. Art's grey models (CrashField v01_grey, approved).
     [DefaultExecutionOrder(-490)] // before the Loop's inventory reads F
     public sealed class CrashWatchSearch : MonoBehaviour
     {
         public static CrashWatchSearch I { get; private set; }
         CrashWatchRig r; CrashWatchSettings S => r.S;
         OneRig one; WoodFireRig fire; LoopInventory inv;
-        public sealed class Spot { public CrashWatchSettings.Find Row; public Transform Root; public Vector3 At; public bool Searched; public Renderer[] Look; public readonly List<(string word, int n)> Left = new List<(string, int)>(); public string Got = ""; public float MovedM; }
+        public sealed class Spot { public CrashWatchSettings.Find Row; public Transform Root; public Vector3 At; public bool Searched; public Renderer[] Look; public readonly List<(string word, int n)> Left = new List<(string, int)>(); public string Got = "", Holds = ""; public float MovedM; }
         public readonly List<Spot> Spots = new List<Spot>();
         public Spot Aimed { get; private set; }
         public float HoldT { get; private set; }
@@ -27,7 +29,7 @@ namespace GE.Survival.CrashWatch
         public int MarkersHidden { get; private set; }
         public string LastSaid { get; private set; } = "";
         public string Note { get; private set; } = "";
-        Material mat, done; System.Func<bool> fPrev; bool fHooked; int tookFrame = -1; bool needUp, laid; float beganAt;
+        Material mat, done; System.Func<bool> fPrev; bool fHooked; int tookFrame = -1; bool needUp, laid, moving; float beganAt;
 
         public static void Lay(CrashWatchRig rig)
         {
@@ -56,6 +58,11 @@ namespace GE.Survival.CrashWatch
             }
             return list;
         }
+        // CW-20: the pack's own rule beside its places (the weight limit): may one more of this kind go in? Null = no such rule in this world
+        public static System.Func<GE.Survival.Inventory.Inventory, string, bool> PackTakes;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; PackTakes = null; }
+        static CrashWatchSettings Set => CrashWatchRig.I ? CrashWatchRig.I.S : null;
+        static string Name(string w) => w == "bar" ? "ration bar" : w == "officer" ? "officer's ration" : w;
         // gives what fits; what does not fit stays in the list. Words the game knows: magazine (the rifle's spare), matches, cloth (the
         // frozen soldier's cloth scrap). Any other word enters the pack under its own name and does nothing yet
         public static string Give(List<(string word, int n)> left, LoopInventory inv, LoopGun gun, out int got)
@@ -65,23 +72,47 @@ namespace GE.Survival.CrashWatch
             {
                 var (w, n) = left[i]; int g = 0;
                 if (w == "magazine" || w == "magazines") { if (gun) g = gun.TopUpRifle(n); }
+                else if (w == "coat" && !FrozenDead.ClothesOn && FrozenDead.CoatC <= 0f && FrozenDead.I && Set) { FrozenDead.CoatC = Set.coatC; g = 1; said.Add($"a coat, put on (+{Set.coatC:0} warmer)"); left[i] = (w, n - 1); got++; continue; }
                 else if (inv && inv.Inv != null)
                 {
                     string id = w == "matches" || w == "match" ? LoopInventory.Match : w == "cloth" ? "scrap" : w;
-                    for (int k = 0; k < n; k++) { if (inv.Inv.Add(id, id) < 0) break; g++; }
+                    for (int k = 0; k < n; k++) { if (id == "injector" && Set && inv.Inv.CountOf(id) >= Set.injectorsMost) break; if (PackTakes != null && !PackTakes(inv.Inv, id)) break; if (inv.Inv.Add(id, id) < 0) break; g++; }
                 }
-                if (g > 0) { said.Add(w == "magazine" || w == "magazines" ? $"{g} rifle magazine{(g == 1 ? "" : "s")}" : g > 1 ? $"{w} x{g}" : w); got += g; }
+                if (g > 0) { said.Add(w == "magazine" || w == "magazines" ? $"{g} rifle magazine{(g == 1 ? "" : "s")}" : g > 1 ? $"{Name(w)} x{g}" : Name(w)); got += g; }
                 left[i] = (w, n - g);
             }
             left.RemoveAll(x => x.n <= 0);
             return string.Join(", ", said);
         }
 
+        // why something was left, for the player
+        static string Left(List<(string word, int n)> left, LoopInventory inv) => left.Exists(x => x.word != "injector") || !inv || inv.Inv == null || !Set || inv.Inv.CountOf("injector") < Set.injectorsMost ? "no room" : $"you carry {Set.injectorsMost} injectors at most";
+
+        // ---------------- by the seed (CW-20) ----------------
+        static uint Hash(int seed, int a, int b, int c) { unchecked { uint h = 2166136261u; foreach (int v in new[] { seed, a, b, c }) { h = (h ^ (uint)v) * 16777619u; h ^= h >> 15; } h *= 2246822519u; h ^= h >> 13; return h; } }
+        readonly Dictionary<FrozenDead.Body, List<(string word, int n)>> dead = new Dictionary<FrozenDead.Body, List<(string, int)>>();
+        // what a frozen soldier holds: his cloth, and for a set share of all of them an injector or a ration bar. Picked by where he lies, so the order they were laid in does not matter
+        public List<(string word, int n)> HeldBy(FrozenDead.Body b)
+        {
+            if (dead.TryGetValue(b, out var have)) return have;
+            dead.Clear(); var all = new List<FrozenDead.Body>(FrozenDead.I.Bodies); int seed = r.T.Seed;
+            uint H(FrozenDead.Body x) => Hash(seed, Mathf.RoundToInt(x.At.x * 10f), Mathf.RoundToInt(x.At.z * 10f), 20);
+            all.Sort((x, y) => H(x).CompareTo(H(y)));
+            int inj = all.Count == 0 || S.soldierInjector <= 0f ? 0 : Mathf.Max(1, Mathf.RoundToInt(all.Count * S.soldierInjector)), bars = Mathf.RoundToInt(all.Count * S.soldierBar);
+            for (int i = 0; i < all.Count; i++) { var l = new List<(string, int)>(); if (all[i].Searched) { dead[all[i]] = l; continue; } if (i < inj) l.Add(("injector", 1)); else if (i < inj + bars) l.Add(("bar", 1)); if (all[i].Scraps > 0) l.Add(("cloth", all[i].Scraps)); dead[all[i]] = l; }
+            return dead.TryGetValue(b, out have) ? have : new List<(string, int)>();
+        }
+        bool SoldierFinds(FrozenDead.Body b, out int got, out string say)
+        {
+            var left = HeldBy(b); string s = Give(left, inv, null, out got);
+            say = left.Count == 0 ? $"found: {s}" : got > 0 ? $"found: {s} ({Left(left, inv)}: the rest stays on him)" : $"{Left(left, inv)}: it stays on him"; return left.Count == 0;
+        }
+
         void Begin()
         {
             Clear(); I = this; one = FindAnyObjectByType<OneRig>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || Aimed != null || tookFrame == Time.frameCount; }
-            laid = false; beganAt = Time.time;
+            laid = false; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
         }
         // laid once the hull night is (its fire, his place and the pile must be known), or after a short wait
         public bool Laid => laid;
@@ -118,6 +149,11 @@ namespace GE.Survival.CrashWatch
                 foreach (var mr in sp.Look) mr.sharedMaterial = mat;
                 sp.Left.AddRange(Parse(row.holds)); Spots.Add(sp);
             }
+            // the wreck's injectors: which crewmen, the seed says
+            var crew = Spots.FindAll(x => x.Row.model == CrashWatchSettings.FindModel.CrewSlumped || x.Row.model == CrashWatchSettings.FindModel.CrewSide); int sd = r.T.Seed;
+            crew.Sort((a, b) => Hash(sd, Mathf.RoundToInt(a.Row.at.x * 10f), Mathf.RoundToInt(a.Row.at.y * 10f), 7).CompareTo(Hash(sd, Mathf.RoundToInt(b.Row.at.x * 10f), Mathf.RoundToInt(b.Row.at.y * 10f), 7)));
+            for (int i = 0; i < crew.Count && i < S.wreckInjectors; i++) crew[i].Left.Add(("injector", 1));
+            foreach (var x in Spots) x.Holds = string.Join(", ", x.Left.ConvertAll(q => q.n > 1 ? $"{q.word} x{q.n}" : q.word));
             // the model's own orange markers where a real prop now lies are put away (no double)
             MarkersHidden = 0;
             if (r.CrashRoot) foreach (var t in r.CrashRoot.GetComponentsInChildren<Transform>(true))
@@ -129,7 +165,7 @@ namespace GE.Survival.CrashWatch
             Debug.Log($"CW-18 search: {Spots.Count} places to search laid; {MarkersHidden} of the model's markers put away");
         }
         void Clear() { foreach (var s in Spots) if (s.Root) Destroy(s.Root.gameObject); Spots.Clear(); Aimed = null; HoldT = 0f; Searches = 0; }
-        void OnDestroy() { if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; } Clear(); if (I == this) I = null; }
+        void OnDestroy() { if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; } if (FrozenDead.Finds == SoldierFinds) FrozenDead.Finds = null; if (moving) { moving = false; FrozenDead.Searching(Aimed != null ? Aimed.At : transform.position, S.searchHoldS, -1f); } Clear(); if (I == this) I = null; }
 
         public Spot InAim()
         {
@@ -151,7 +187,7 @@ namespace GE.Survival.CrashWatch
             if (got.Length > 0) s.Got = s.Got.Length > 0 ? s.Got + ", " + got : got;
             if (s.Left.Count == 0) { s.Searched = true; Searches++; foreach (var mr in s.Look) if (mr) mr.sharedMaterial = done; } // seen: it goes dark, searched
             Sfx.Play("pickup_rustle", s.At, 1f, 0.8f);
-            LastSaid = empty ? $"{WordOf(s.Row.model)}: nothing" : s.Left.Count == 0 ? $"found: {got}" : n > 0 ? $"found: {got} (no room for the rest)" : "no room in the pack";
+            LastSaid = empty ? $"{WordOf(s.Row.model)}: nothing" : s.Left.Count == 0 ? $"found: {got}" : n > 0 ? $"found: {got} ({Left(s.Left, inv)}: the rest stays here)" : $"{Left(s.Left, inv)}: it stays here";
             if (fire) fire.Say(LastSaid, 4f);
             return got;
         }
@@ -160,11 +196,12 @@ namespace GE.Survival.CrashWatch
         {
             if (!r || !r.CrashLaid || one == null) return;
             if (!laid) { if (S.hullNight && !r.HullNightLaid && Time.time - beganAt < 40f) return; LaySpots(); }
-            var best = InAim(); if (best != Aimed) HoldT = 0f; Aimed = best;
-            var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed;
-            if (!hold) needUp = false;
+            var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false;
+            if (moving && (best != Aimed || !hold)) { moving = false; if (Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); }
+            if (best != Aimed) HoldT = 0f; Aimed = best;
             if (Aimed == null || !hold || needUp) { HoldT = 0f; return; }
-            HoldT += Time.deltaTime; if (HoldT >= S.searchHoldS) Search(Aimed);
+            FrozenDead.Searching(Aimed.At, S.searchHoldS, Mathf.Clamp01(HoldT / Mathf.Max(0.01f, S.searchHoldS))); moving = true;
+            HoldT += Time.deltaTime; if (HoldT >= S.searchHoldS) { moving = false; FrozenDead.Searching(Aimed.At, S.searchHoldS, 1f); Search(Aimed); }
         }
         void OnGUI()
         {

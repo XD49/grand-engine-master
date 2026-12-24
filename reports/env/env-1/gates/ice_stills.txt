@@ -1,0 +1,25 @@
+ICE scene written: Assets/_Survival/Loop/IcePlay/Scenes/Survival_IcePlay.unity
+ICE pad 140 x 104 m, 281 x 209 points; pond 6-30 cm, river 15 cm
+ICE slow 5.6 ms: snow off 0.5, weighing 0.8, cracks and holes 2.4 (all holes: picture 0.0, the swarm's ground 0.0, slabs 0.0), drowned 0.2, climb/blocks/fire 1.7, picture to the card 0.0, lines 0.0; in those: new crack lines 0.0, sounds 0.0, log lines 0.0
+ICE start: the camp fire lit at (27.00, 0.12, 33.50), 37 m from the pond's mouth
+LOOPC ok: 0: the scene came up after 0 s
+LOOPC still ice_0_pad: ENV-1: the pad from above
+LOOPC still ice_01_silent: ENV-1 day: silent (63%)
+LOOPC still ice_02_creak: ENV-1 day: creak (92%)
+LOOPC still ice_03_crack_early: ENV-1 day: 0.2 s into the crack
+LOOPC still ice_04_crack: ENV-1 day: 0.8 s into the crack (142%)
+ICE a hole of 5.3 m2 at -26.0,16.0: 180 kg on 6.0 cm of ice that holds 126 (he)
+ICE slow 9.7 ms: snow off 0.0, weighing 0.0, cracks and holes 5.9 (all holes: picture 0.1, the swarm's ground 0.0, slabs 1.0), drowned 0.0, climb/blocks/fire 0.0, picture to the card 0.9, lines 2.9; in those: new crack lines 0.0, sounds 0.1, log lines 0.5
+LOOPC still ice_05_hole: ENV-1 day: in the hole
+LOOPC still ice_06_hole_edge: ENV-1 day: the hole from its edge
+LOOPC still ice_11_silent: ENV-1 night, a camp fire 5 m off: silent (63%)
+LOOPC still ice_12_creak: ENV-1 night, a camp fire 5 m off: creak (92%)
+LOOPC still ice_13_crack_early: ENV-1 night, a camp fire 5 m off: 0.2 s into the crack
+LOOPC still ice_14_crack: ENV-1 night, a camp fire 5 m off: 0.8 s into the crack (142%)
+ICE a hole of 5.3 m2 at -26.0,16.0: 180 kg on 6.0 cm of ice that holds 126 (he)
+LOOPC still ice_15_hole: ENV-1 night, a camp fire 5 m off: in the hole
+LOOPC still ice_16_hole_edge: ENV-1 night, a camp fire 5 m off: the hole from its edge
+LOOPC still ice_07_mouth: ENV-1 day: he walked into the river mouth, feet 0.7 m under the ice's top
+LOOPC ok: the river mouth: he is in deep water
+LOOPC errors logged: 0
+LOOPC GATE PASSED

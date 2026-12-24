@@ -117,6 +117,26 @@ namespace GE.Survival.Fire.Tests
             Assert.GreaterOrEqual(c1, 0f, msg); Assert.GreaterOrEqual(c2, 0f, msg); Assert.Greater(TotalKw(d), before, msg);
         }
 
+        // EMBER-HOLD (WORLD-CW-20): fresh wood laid on the last seconds of a glow still catches; with the rule off it does not (the old way);
+        // soaked wood, burnt wood and a full gale hold nothing: the embers die at their own time
+        [Test]
+        public void TheLastEmbersHoldUntilFreshWoodOnThemCatches()
+        {
+            float whole; { var f = LathFire(); RunUntilNo(f, SegState.Burning, 0f); whole = RunUntilNo(f, SegState.Ember, 0f); }
+            WoodFire Last(bool hold, float left, out WoodPiece p, System.Action<WoodPiece> how = null) { var f = LathFire(); f.Set.emberHolds = hold; RunUntilNo(f, SegState.Burning, 0f); Run(f, whole - left); Assert.IsTrue(Any(f, SegState.Ember), "it still glows"); p = Lath(f, 0.045f, 35f); how?.Invoke(p); return f; }
+            string msg = $"the glow lasts {whole:0} s; ";
+            foreach (float left in new[] { 7f, 2f, 0.5f })
+            {
+                var a = Last(true, left, out var pa); float now = CatchS(a, pa, 120f); var b = Last(false, left, out var pb); float old = CatchS(b, pb, 120f);
+                msg += $"{left:0.0} s before its end: catches in {now:0.0} s (old rule {old:0.0}); "; Assert.Greater(now, 0f, msg); Assert.LessOrEqual(now, a.Set.sureCatchEmberS * 2f, msg); Assert.Less(old, 0f, msg);
+            }
+            void Each(WoodPiece p, bool soak) { for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; if (soak) g.Water = 1f * g.Kg; else g.Charred = true; p.S[i] = g; } }
+            var w = Last(true, 7f, out _, p => Each(p, true)); float wet = RunUntilNo(w, SegState.Ember, 0f, 600f); var c = Last(true, 7f, out _, p => Each(p, false)); float burnt = RunUntilNo(c, SegState.Ember, 0f, 600f);
+            var g0 = Last(true, 7f, out _); float gale = RunUntilNo(g0, SegState.Ember, g0.Set.windStripFullMs + 1f, 600f);
+            msg += $"the glow under soaked wood ends after {wet:0.0} s, under burnt wood {burnt:0.0} s, in a gale {gale:0.0} s"; Debug.Log("EMBER-HOLD: " + msg);
+            Assert.Less(wet, 60f, msg); Assert.Less(burnt, 60f, msg); Assert.Less(gale, 60f, msg);
+        }
+
         [Test]
         public void ATorchBurnsAboutThreeMinutesTheWindPutsItOut()
         {

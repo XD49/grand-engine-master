@@ -29,9 +29,20 @@ namespace GE.Survival.Swarm.EditorTools
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
+        // any exception while a gate plays makes it red, whoever threw it (Lead 12-24: the swarm's sound code threw 4 a run and no gate saw it)
+        static bool listening; static int excs, excsSwarm; static string excFirst = "";
+        static void Listen()
+        {
+            if (listening) return; listening = true; excs = excsSwarm = 0; excFirst = "";
+            Application.logMessageReceived += (msg, stack, type) =>
+            {
+                if (type != LogType.Exception) return; excs++; if ((stack ?? "").Contains("GE.Survival.Swarm.Swarm")) excsSwarm++;
+                if (excs == 1) excFirst = msg + " at " + System.Array.Find((stack ?? "").Split('\n'), l => l.Contains("GE.Survival"));
+            };
+        }
         static void Step()
         {
-            if (!running) return;
+            if (!running) return; Listen();
             if (EditorApplication.timeSinceStartup - t0 > 2000) { fails.Add("timeout"); Done(); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return;
             if (holdCold) { var cb = Object.FindAnyObjectByType<ColdBody>(); if (cb) { cb.Hold = true; cb.Warmth = 100f; if (holdHealth) cb.Health = 100f; } }
@@ -41,7 +52,7 @@ namespace GE.Survival.Swarm.EditorTools
         }
         static void Done()
         {
-            running = false; EditorApplication.update -= Step; GateInput.End();
+            running = false; EditorApplication.update -= Step; GateInput.End(); Check(excs == 0, $"X: no exception while it played: {excs}, of them from the swarm's code {excsSwarm}{(excs > 0 ? ": first " + excFirst : "")}");
             Time.timeScale = 1f; Debug.Log(fails.Count == 0 ? "SWARMB DONE: all ok" : $"SWARMB DONE: {fails.Count} NOT: {string.Join(" | ", fails)}");
             EditorApplication.isPlaying = false; EditorApplication.delayCall += () => EditorApplication.Exit(0);
         }
@@ -85,7 +96,7 @@ namespace GE.Survival.Swarm.EditorTools
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "W") { yield return WakeLoop(rig, Object.FindAnyObjectByType<ColdBody>()); yield break; }
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "K") { var kcb = Object.FindAnyObjectByType<ColdBody>(); yield return KnockLoop(rig, kcb); yield return WakeLoop(rig, kcb); yield break; } // KNOCK-FIX + WAKE-LOOP alone
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "4") { yield return Health(rig, gun, pl, fc); yield break; } // SWARM-4 alone
-            if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "F") { yield return DeathLoop(rig); yield break; } // a quick run of F alone
+            if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "F") { yield return SlopeCharge(rig); yield return TreeCharge(rig); yield return SwarmDeath(rig); yield return DeathLoop(rig); yield break; } // a quick run of FG + FS + F alone
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "G")
             {   // a quick run: the dust by day (two looks) and G, the core dropped at a death
                 var gSlp = Object.FindAnyObjectByType<SwarmSleeper>(); var gDust = rig.GetComponent<SwarmDust>();
@@ -139,9 +150,32 @@ namespace GE.Survival.Swarm.EditorTools
                 }
                 yield return null;
             }
-            Check(rig.Kills - k0 > 0, $"2: the rifle (pierce x2, bounce, burst) into the clump + line: {gun.Shots - s0} shots, {gun.Hits - h0} hits, {rig.Kills - k0} killed, best one shot {best} killed; colliders on {rig.CollidersOn}");
+            Log($"2 (moving, not judged: luck decides the kills): the rifle into the clump + line: {gun.Shots - s0} shots, {gun.Hits - h0} hits, {rig.Kills - k0} killed, best one shot {best} killed; colliders on {rig.CollidersOn}");
             if (!shot) yield return Shot("b2_after_the_shots", null, null);
             yield return Seconds(0.6f); yield return Shot("b2b_corpses_side", me + new Vector3(4f, 6f, -14f), me + new Vector3(14f, 0f, 0f));
+
+            // 2, judged (12-23): nobody moves, no spread, one target: two in line, the same thing twice must give the same numbers
+            {
+                float sp0 = gun.rifleSpreadDeg, bl0 = gun.rifleBloomPerShot; gun.rifleSpreadDeg = 0f; gun.rifleBloomPerShot = 0f; bool fz0 = rig.Frozen; var runs = new List<string>(); var same = new List<string>(); bool all2 = true;
+                for (int r = 0; r < 2; r++)
+                {
+                    Random.InitState(1223); rig.Clear(); rig.Frozen = true; pl.Place(OnGround(rig, me.x, me.z) + Vector3.up * 0.1f, 90f); yield return Frames(20);
+                    int a = rig.Spawn(OnGround(rig, me.x + 10f, me.z), 90f); yield return Frames(3); // its back to him: the eye (one hit kills) is hidden
+                    yield return GateInput.LookAt(fc, rig.Pos[a] + Vector3.up * 0.55f, 0.1f, 90); var ray = rig.Pos[a] - fc.transform.position; ray.y = 0f; ray.Normalize();
+                    var bp = rig.Pos[a] + ray * 1.3f; int b = rig.Spawn(OnGround(rig, bp.x, bp.z), 90f); yield return Frames(4);
+                    int s1 = gun.Shots, h1 = gun.Hits, k1 = rig.Kills, p1 = gun.PassedThrough; int first = 0;
+                    for (int i = 0; i < 12 && rig.IsAlive(a); i++)
+                    {
+                        yield return GateInput.LookAt(fc, rig.Pos[a] + Vector3.up * 0.55f, 0.1f, 90); if (gun.InMag <= 0) gun.GateFill(); int h2 = gun.Hits;
+                        LoopGun.GateTrigger = true; yield return Frames(12); if (i == 0) first = gun.Hits - h2;
+                    }
+                    all2 &= !rig.IsAlive(a) && gun.PassedThrough > p1 && first >= 2;
+                    same.Add($"{gun.Hits - h1} {gun.PassedThrough - p1} {rig.Kills - k1} {rig.IsAlive(b)} {first}"); // not the shots: on a slow frame the rifle fires once more after the target is dead
+                    runs.Add($"shots {gun.Shots - s1}, hits {gun.Hits - h1}, went through {gun.PassedThrough - p1}, killed {rig.Kills - k1} (the first {(rig.IsAlive(a) ? "alive" : "dead")}, the one behind {(rig.IsAlive(b) ? "alive" : "dead")}), the first shot hit {first}");
+                }
+                rig.Frozen = fz0; gun.rifleSpreadDeg = sp0; gun.rifleBloomPerShot = bl0; Random.InitState(System.Environment.TickCount);
+                Check(all2 && same[0] == same[1], $"2: the rifle (pierce x2, bounce, burst) at two standing in line, {rig.settings.hp:0} health: {runs[0]} | again: {runs[1]}");
+            }
 
             // ===== 2c. every one you can see answers a shot: 200 spread round the player out to 85 m (inside the gun's 90 m) =====
             rig.Clear(); var me2 = OnGround(rig, 40f, 0f); pl.Place(me2 + Vector3.up * 0.1f, 90f); yield return Frames(5);
@@ -161,7 +195,7 @@ namespace GE.Survival.Swarm.EditorTools
                     {
                         int got = SwarmRig.AgentOf(hit.collider);
                         if (got < 0 && hit.distance < d.magnitude - 0.6f) { hidden++; continue; } // the ground or the plateau in between: not seen
-                        tried++; if (got == k) answered++; else if (got >= 0) other++; else missed.Add($"{d.magnitude:0} m");
+                        tried++; if (got == k) answered++; else if (got >= 0) other++; else { bool box = false; string own = "none"; foreach (var c in Physics.OverlapSphere(tgt, 0.5f)) if (SwarmRig.AgentOf(c) == k) { box = true; own += $" [{c.name} physics {c.bounds.center - tgt} size {c.bounds.size}, drawn {c.transform.position - tgt}]"; } Physics.SyncTransforms(); bool then = Physics.Raycast(o, d.normalized, out var h9, 150f, ~0, QueryTriggerInteraction.Ignore) && SwarmRig.AgentOf(h9.collider) == k; missed.Add($"{d.magnitude:0} m: the ray met {hit.collider.name} at {hit.distance:0.0}, its own box there {box} {own}, hit once the boxes are synced {then}, at {SwarmHost.Where(rig.Pos[k])} {rig.Pos[k]}"); }
                         farthest = Mathf.Max(farthest, d.magnitude);
                     }
                     else { tried++; missed.Add($"{d.magnitude:0} m (nothing)"); }
@@ -260,7 +294,7 @@ namespace GE.Survival.Swarm.EditorTools
             if (slp) yield return Sleeper(rig, slp, W, cb, life);
             yield return Breaker(rig, cb);
             yield return TwoSleepers(rig);
-            yield return DeathLoop(rig);
+            yield return SlopeCharge(rig); yield return TreeCharge(rig); yield return SwarmDeath(rig); yield return DeathLoop(rig);
         }
 
         // F. SIEGE-DEATH (Lead 12-20, Coder 2's joined scene): three deaths in a row to a breaker, two sleepers, the wake spot 35 m from
@@ -1108,6 +1142,111 @@ namespace GE.Survival.Swarm.EditorTools
             rig.Clear();
         }
 
+        // FG (12-23): a charge ALONG a slope. The box it feels ahead with is 1.8 m wide and starts 0.45 m over the ground under its nose, so
+        // on a side slope the hill itself reached into it: 'a rock', 0 m run, stunned, and again from the same spot. Eight such places of the real ground.
+        static IEnumerator SlopeCharge(SwarmRig rig)
+        {
+            var host = rig.Host; var g = host.Ground; var pl = host.Player; var start = host.StartPoint; var cb = Object.FindAnyObjectByType<ColdBody>();
+            holdCold = true; if (cb) { cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; }
+            rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) if (o) Object.Destroy(o.gameObject); yield return Frames(3);
+            var spots = new List<(Vector3 at, Vector3 fwd, float side)>(); var buf = new Collider[16];
+            for (float x = -110f; x <= 110f && spots.Count < 8; x += 1.25f) for (float z = -110f; z <= 110f && spots.Count < 8; z += 1.25f) for (int d = 0; d < 16; d++)
+            {
+                var p = new Vector3(start.x + x, 0f, start.z + z); var f = Quaternion.Euler(0f, d * 22.5f, 0f) * Vector3.forward; var r = Vector3.Cross(Vector3.up, f);
+                if (!g.Contains(p.x - 16f, p.z - 16f) || !g.Contains(p.x + 16f, p.z + 16f)) break; var nose = p + f * 2.1f; float gy = g.SurfaceHeight(nose.x, nose.z);
+                float side = Mathf.Max(g.SurfaceHeight(nose.x + r.x * 0.85f, nose.z + r.z * 0.85f), g.SurfaceHeight(nose.x - r.x * 0.85f, nose.z - r.z * 0.85f)) - gy; if (side < 0.5f || side > 1.05f) continue; // 30 to 50 degrees: a slope, not a bank it scrapes along
+                bool clean = true; // no real rock face and nothing solid on the first 6 m
+                for (float s = 0f; s <= 6f && clean; s += 0.25f) for (int k = -1; k <= 1; k++)
+                { var n = nose + f * s + r * (0.8f * k); var b = n - f * 0.5f; if (g.SurfaceHeight(n.x, n.z) - g.SurfaceHeight(b.x, b.z) > 0.38f || g.WaterDepth(n.x, n.z) > 0.05f) clean = false; }
+                if (clean) { int c = Physics.OverlapCapsuleNonAlloc(new Vector3(p.x, gy + 1f, p.z), new Vector3(nose.x, gy + 1f, nose.z) + f * 7f, 2.2f, buf, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < c; i++) if (!buf[i].name.EndsWith(" ground") && !(buf[i] is CharacterController)) clean = false; }
+                foreach (var o in spots) if (Flat(o.at - p) < 5f) clean = false; foreach (var sl in SwarmSleeper.All) if (sl && Flat(sl.transform.position - p) < 14f) clean = false;
+                if (clean) { p.y = g.SurfaceHeight(p.x, p.z); spots.Add((p, f, side)); break; }
+            }
+            int crash = 0, ran = 0, never = 0; string all = "";
+            foreach (var s in spots)
+            {
+                var to = s.at + s.fwd * 12f; pl.Place(OnGround(rig, to.x, to.z) + Vector3.up * 0.1f, 0f); var br = SwarmBreaker.Make(s.at, s.fwd); float t = Time.time; float most = 0f;
+                while (Time.time - t < 8f && br && br.Crashes == 0 && most < 3f) { pl.Place(OnGround(rig, to.x, to.z) + Vector3.up * 0.1f, 0f); if (br.Now == SwarmBreaker.State.Charge) most = Mathf.Max(most, br.ChargeRan); yield return null; }
+                bool shortCrash = br.Crashes > 0 && br.ChargeRan < 0.5f; if (shortCrash) crash++; else if (most >= 0.5f) ran++; else never++;
+                all += $" [{s.at.x:0},{s.at.z:0} side rise {s.side:0.00} m: {(br.Crashes > 0 ? $"crashed into {br.LastCrash} ({br.LastCrashOn}) after {br.ChargeRan:0.0} m" : $"ran {most:0.0} m")}]";
+                Object.Destroy(br.gameObject); yield return Frames(2);
+            }
+            Check(spots.Count >= 4 && crash == 0 && never == 0, $"FG: charges along a side slope, no crash at under 0.5 m: {spots.Count} places, {ran} ran, {crash} crashed at once, {never} never charged:{all}");
+            pl.Place(start + Vector3.up * 0.1f, 0f); yield return Frames(3);
+        }
+
+        // FT (Lead 12-23): a thin tree (under treeSmashCm) goes down and it charges on; a thick one stops it as a rock does
+        static IEnumerator TreeCharge(SwarmRig rig)
+        {
+            var host = rig.Host; var g = host.Ground; var pl = host.Player; var start = host.StartPoint; var axe = Object.FindAnyObjectByType<WoodAxe>(); var fire = Object.FindAnyObjectByType<WoodFireRig>();
+            if (!axe || !fire) { Check(false, "FT: no axe or no wood in the scene"); yield break; }
+            holdCold = true; rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) if (o) Object.Destroy(o.gameObject); yield return Frames(3);
+            // a clear, level lane, 20 m long
+            Vector3 at = Vector3.zero, fwd = Vector3.forward; bool got = false; var buf = new Collider[16];
+            for (float r = 0f; r <= 90f && !got; r += 6f) for (int d = 0; d < 24 && !got; d++)
+            {
+                var p = start + Quaternion.Euler(0f, d * 15f, 0f) * Vector3.forward * r; var f = Quaternion.Euler(0f, d * 45f, 0f) * Vector3.forward; if (!g.Contains(p.x - 24f, p.z - 24f) || !g.Contains(p.x + 24f, p.z + 24f)) continue; bool ok = true; float y0 = g.SurfaceHeight(p.x, p.z);
+                for (float s = -2f; s <= 20f && ok; s += 1f) for (int k = -1; k <= 1; k++) { var q = p + f * s + Vector3.Cross(Vector3.up, f) * k * 1.5f; if (Mathf.Abs(g.SurfaceHeight(q.x, q.z) - y0) > 0.45f || g.WaterDepth(q.x, q.z) > 0.05f) ok = false; }
+                if (ok) { int c = Physics.OverlapCapsuleNonAlloc(p + Vector3.up - f * 2f, p + Vector3.up + f * 20f, 2.4f, buf, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < c; i++) if (!buf[i].name.EndsWith(" ground") && !(buf[i] is CharacterController) && !buf[i].attachedRigidbody) ok = false; }
+                foreach (var sl in SwarmSleeper.All) if (sl && Flat(sl.transform.position - p) < 26f) ok = false; if (ok) { got = true; at = p; at.y = y0; fwd = f; }
+            }
+            if (!got) { Check(false, "FT: no clear level lane of 20 m near the start"); yield break; }
+            foreach (float cm in new[] { 9f, 14f, 16f, 32f })
+            {
+                bool thin = cm < 15f; var foot = at + fwd * 7f; foot.y = g.SurfaceHeight(foot.x, foot.z); var tree = axe.PlantAt(foot, cm, cm * 0.4f, 5f, "gate tree"); var to = at + fwd * 15f; int wood0 = fire.W.Pieces.Count;
+                pl.Place(OnGround(rig, to.x, to.z) + Vector3.up * 0.1f, 0f); yield return Frames(3); var br = SwarmBreaker.Make(at, fwd); float t = Time.time, most = 0f;
+                while (Time.time - t < 9f && br.Crashes == 0 && most < 8.5f) { pl.Place(OnGround(rig, to.x, to.z) + Vector3.up * 0.1f, 0f); if (br.Now == SwarmBreaker.State.Charge) most = Mathf.Max(most, br.ChargeRan); yield return null; }
+                int sm = br.TreesSmashed, cr = br.Crashes; float ran = br.ChargeRan; string on = br.LastCrash; int again = 0; if (!thin) { float t2 = Time.time; while (Time.time - t2 < 25f) { pl.Place(OnGround(rig, to.x, to.z) + Vector3.up * 0.1f, 0f); yield return null; } again = br.Crashes - cr; }
+                Object.Destroy(br.gameObject); yield return Seconds(thin ? 2.5f : 0.1f); bool stands = axe.Trees.Contains(tree); int wood = fire.W.Pieces.Count - wood0;
+                if (thin) Check(sm == 1 && cr == 0 && most >= 8.5f && !stands && wood > 0, $"FT: a {cm:0} cm tree 7 m ahead: smashed {sm}, crashes {cr}, it ran on to {most:0.0} m, the tree is {(stands ? "standing" : "down")}, {wood} pieces of wood lie there");
+                else { Check(sm == 0 && cr >= 1 && stands && ran > 0.5f, $"FT: a {cm:0} cm tree 7 m ahead: crashed into {on} after {ran:0.0} m, the tree stands"); Log($"FT measure: held behind that tree 25 s more, it crashed {again} times again"); }
+                foreach (var p in fire.W.Pieces.GetRange(wood0, Mathf.Max(0, wood))) fire.PlaceAt(p, at - fwd * 14f + Vector3.up * 0.1f, fwd); if (axe.Trees.Remove(tree) && tree.Go) Object.Destroy(tree.Go.gameObject); yield return Frames(3); // out of the lane
+            }
+            // for the Watcher raid's plan: what moving the path window costs
+            rig.SpawnGroup(OnGround(rig, start.x + 20f, start.z), Vector3.left, 30, SwarmRig.Shape.Clump); yield return Seconds(2f); var site0 = rig.Site; float calm = 0f; for (int i = 0; i < 60; i++) { calm = Mathf.Max(calm, rig.UpdateMs); yield return null; }
+            rig.SetSite(site0 + new Vector3(16f, 0f, 0f)); float big = 0f, tt = Time.time; int blind = 0; for (int i = 0; i < 120; i++) { yield return null; big = Mathf.Max(big, rig.UpdateMs); if (rig.IsAlive(0) && rig.FlowNote(0).Contains("ready False")) blind++; }
+            Log($"FT measure: the path window moved 16 m with {rig.Alive} alive: worst swarm frame {big:0.0} ms (before {calm:0.0}), {blind} frames with no way known"); rig.SetSite(site0); rig.Clear(); pl.Place(start + Vector3.up * 0.1f, 0f); yield return Frames(5);
+        }
+
+        // FS (Lead 12-23): the SWARM kills him with a breaker hunting him close by: does the breaker drop him as after its own kill?
+        // Six deaths: the breaker walking up / winding up / charging, him waking 35 m off or right where he fell.
+        static IEnumerator SwarmDeath(SwarmRig rig)
+        {
+            var cb = Object.FindAnyObjectByType<ColdBody>(); var life = rig.GetComponent<SwarmLife>(); if (!cb) { Check(false, "FS: no cold body"); yield break; }
+            var pl = rig.Host.Player; var start = rig.Host.StartPoint; var oldWake = cb.WakeAt; float bite0 = life.settings.biteHurt; int good = 0; string all = "";
+            holdCold = false; holdHealth = false; cb.Hold = false;
+            for (int c = 0; c < 6; c++)
+            {
+                var want = c % 3 == 0 ? SwarmBreaker.State.Walk : c % 3 == 1 ? SwarmBreaker.State.WindUp : SwarmBreaker.State.Charge; bool here = c >= 3;
+                rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) if (o) Object.Destroy(o.gameObject);
+                yield return Frames(2); cb.Health = 100f; cb.Warmth = 100f; var at = OnGround(rig, start.x + 30f, start.z + 20f); pl.Place(at + Vector3.up * 0.1f, 0f);
+                float t = Time.time; while (Time.time - life.WokeT < life.settings.wokeGraceS + 0.5f && Time.time - t < 12f) { cb.Health = 100f; cb.Warmth = 100f; yield return null; }
+                cb.WakeAt = () => (here ? at : OnGround(rig, at.x - 35f, at.z), 0f); life.settings.biteHurt = 0f; // no bite counts till the breaker is where the case wants it
+                rig.SpawnGroup(OnGround(rig, at.x - 5f, at.z), Vector3.right, 8, SwarmRig.Shape.Clump);
+                var br = SwarmBreaker.Make(OnGround(rig, at.x, at.z + (want == SwarmBreaker.State.Walk ? 24f : 19f)), Vector3.back);
+                t = Time.time; bool ready = false; while (Time.time - t < 20f && !ready) { cb.Health = 100f; cb.Warmth = 100f; ready = br.Hunting && br.Now == want && rig.Chasers > 0; if (!ready) yield return null; }
+                int hits0 = br.PlayerHits, deaths0 = cb.Deaths; life.settings.biteHurt = 1000f; t = Time.time; // the next bite kills
+                while (!cb.Dying && Time.time - t < 6f) { cb.Warmth = 100f; yield return null; }
+                bool fell = cb.Dying; string cause = fell ? cb.Cause : "nobody"; var atFall = br.Now; bool hunting = br.Hunting; life.settings.biteHurt = bite0; yield return Frames(3);
+                bool lost = !br.Hunting && br.LostDown, calm = br.Now != SwarmBreaker.State.WindUp && br.Now != SwarmBreaker.State.Charge; int chasers = rig.Chasers, bad = 0; float upAt = -1f, wound = -1f;
+                t = Time.time;
+                while (Time.time - t < 20f)
+                {
+                    cb.Warmth = 100f; if (upAt < 0f && fell && !cb.Dying) upAt = Time.time;
+                    bool threat = br.Now == SwarmBreaker.State.WindUp || br.Now == SwarmBreaker.State.Charge;
+                    if (cb.Dying && (br.Hunting || threat)) bad++;
+                    if (upAt > 0f) { if (threat && wound < 0f) wound = Time.time - upAt; if (Time.time - upAt > br.settings.wokeGraceS) break; }
+                    yield return null;
+                }
+                bool ok = ready && fell && cause == "the machines tore you down" && lost && calm && chasers == 0 && bad == 0 && upAt > 0f && wound < 0f && cb.Deaths == deaths0 + 1 && br.PlayerHits == hits0;
+                if (ok) good++;
+                all += $" [{want}, wakes {(here ? "where he fell" : "35 m off")}: {(ok ? "ok" : "NOT")}: ready {ready}, killed by \"{cause}\", at the fall {atFall} hunting {hunting}; 3 frames on: lost him {lost}, {br.Now}, swarm chasing {chasers}; hunting or charging while he lay {bad} frames; up {upAt > 0f}, wound up {(wound < 0f ? "no" : $"{wound:0.0} s after")} in {br.settings.wokeGraceS:0} s; breaker hits {br.PlayerHits - hits0}, deaths {cb.Deaths - deaths0}]";
+                Log("FS" + all.Substring(all.LastIndexOf(" [")));
+            }
+            Check(good == 6, $"FS: the swarm kills him with a breaker on him: it drops him in {good} of 6");
+            rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) if (o) Object.Destroy(o.gameObject); life.settings.biteHurt = bite0; cb.WakeAt = oldWake; holdCold = true; cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; pl.Place(start + Vector3.up * 0.1f, 0f); yield return Frames(3);
+        }
+
         static IEnumerator DeathLoop(SwarmRig rig)
         {
             var a = Object.FindAnyObjectByType<SwarmSleeper>(); var cb = Object.FindAnyObjectByType<ColdBody>(); var W = Object.FindAnyObjectByType<WoodFireRig>();
@@ -1139,6 +1278,7 @@ namespace GE.Survival.Swarm.EditorTools
                 yield return Frames(2); cb.Warmth = 100f; if (cb.Cold.healthOn) cb.Health = 30f; else cb.Warmth = 30f;
                 int d0 = cb.Deaths, hits0 = br.PlayerHits; string said0 = W ? W.LastSay : "";
                 t = Time.time; while (!cb.Dying && Time.time - t < 30f) { if (cb.Cold.healthOn) cb.Warmth = 100f; yield return null; }
+                bool fell = cb.Dying; string causeThen = fell ? cb.Cause : "nobody killed him in 30 s"; // at the fall: a later death must not lend this one its words
                 bool killedByIt = cb.Dying && br && br.Now != SwarmBreaker.State.Dead && cb.Cause == "a breaker ran you down";
                 yield return Frames(3);
                 bool lostHim = br && !br.Hunting; int chasers = rig.Chasers;
@@ -1152,7 +1292,7 @@ namespace GE.Survival.Swarm.EditorTools
                 float rch = SwarmLife.I ? SwarmLife.I.settings.reachM : 25f, fromWake = br ? Flat(br.transform.position - woke) : 0f;
                 bool ok = killedByIt && lostHim && chasers == 0 && woken && safe && br && fromWake >= rch + 5f - 0.5f; // past the reach (still leaving or standing)
                 if (ok) deaths++; else allOk = false;
-                Log($"F round {round}: killed by the breaker {killedByIt} (cause \"{cb.Cause}\", breaker alive {br && br.Now != SwarmBreaker.State.Dead}); at the fall it lost him {lostHim}, swarm chasing {chasers}; woke {woken} {Flat(woke - bp):0} m from B; the next 14 s: wound up {wound}{(wound ? $" at {woundAt:0.0} s, {woundD:0} m from him, {(woundEarly ? "TOO EARLY (still lost or in the grace)" : "after the grace, home again, him in reach: the SWARM-2 rule")}" : "")}, hits {(br ? br.PlayerHits - hitsAfter : -1)}, deaths {cb.Deaths - d0}; breaker to the lit fire {d0Fire:0} -> {d1Fire:0} m, from the wake spot {fromWake:0} m (reach {rch:0}), clear {(br && br.ClearOfWake)}");
+                Log($"F round {round}: killed by the breaker {killedByIt} (cause \"{causeThen}\", breaker alive {br && br.Now != SwarmBreaker.State.Dead}); at the fall it lost him {lostHim}, swarm chasing {chasers}; woke {woken} {Flat(woke - bp):0} m from B; the next 14 s: wound up {wound}{(wound ? $" at {woundAt:0.0} s, {woundD:0} m from him, {(woundEarly ? "TOO EARLY (still lost or in the grace)" : "after the grace, home again, him in reach: the SWARM-2 rule")}" : "")}, hits {(br ? br.PlayerHits - hitsAfter : -1)}, deaths {cb.Deaths - d0}; breaker to the lit fire {d0Fire:0} -> {d1Fire:0} m, from the wake spot {fromWake:0} m (reach {rch:0}), clear {(br && br.ClearOfWake)}");
             }
             bool oneLine = !lines.Exists(l => l.Contains("froze"));
             Check(allOk && deaths == 3 && oneLine, $"F: three breaker deaths in a row, two sleepers: {deaths} of 3 clean; lines said after the wakes: {string.Join(" / ", lines)}");

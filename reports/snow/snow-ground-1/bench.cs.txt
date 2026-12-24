@@ -1,0 +1,55 @@
+using System; using System.Collections.Generic; using UnityEngine; using System.Diagnostics;
+namespace GE.Survival.Core {
+ public class Walker : MonoBehaviour {}
+ public static class WalkerEnv { public static List<Walker> All = new List<Walker>(); }
+ public sealed class LookSettings { public Color snow = new Color(0.9f,0.91f,0.94f), frozenSoil = new Color(0.66f,0.6f,0.53f), rubble = new Color(0.67f,0.64f,0.6f), rock = new Color(0.6f,0.58f,0.55f), ice = new Color(0.6f,0.66f,0.72f); public float snowCoverDepth = 0.2f; }
+ public sealed partial class GroundChunks {
+  static Vector3 Slerpm(Vector3 a, Vector3 b, float t){ float d=Mathf.Clamp(Vector3.Dot(a,b),-1f,1f); if(d>0.99999f) return Vector3.Lerp(a,b,t); float th=(float)Math.Acos(d)*t; var r=(b-a*d).normalized; return a*(float)Math.Cos(th)+r*(float)Math.Sin(th); }
+  static double Med(int n, Action f){ var l=new List<double>(); f(); f(); f(); for(int k=0;k<n;k++){ var s=Stopwatch.StartNew(); f(); l.Add(s.Elapsed.TotalMilliseconds);} l.Sort(); return l[l.Count/2]; }
+  static void FirmOnly(GroundData d,int i0,int j0,int n,MeshArrays a){ int w=n+1,h=n+1; if(a.Firm==null){a.Firm=new Vector3[w*h];a.FirmTris=new int[n*n*6];} for(int j=0;j<h;j++)for(int i=0;i<w;i++) a.Firm[j*w+i]=new Vector3(d.Origin.x+(i0+i)*d.Cell,d.FirmAt(i0+i,j0+j),d.Origin.y+(j0+j)*d.Cell); TrianglesInto(d,i0,j0,w,h,a.FirmTris); }
+  // the same points from heights read once into a flat array, the ground colour kept from the last build; writes x0..x1, y0..y1 only
+  static float[] H; static Color[] keptCol;
+  static void Flat(GroundData d, LookSettings L, int i0, int j0, int n, MeshArrays a, int x0, int y0, int x1, int y1, Color[] kept){
+   const int R=2; int w=n+1, W=w+2*R; if(H==null||H.Length<W*W) H=new float[W*W]; var hh=H; int Nx=d.Nx,Nz=d.Nz;
+   for(int y=y0-R;y<=y1+R;y++)for(int x=x0-R;x<=x1+R;x++) hh[(y+R)*W+x+R]=d.SurfaceAt(Mathf.Clamp(i0+x,0,Nx-1),Mathf.Clamp(j0+y,0,Nz-1));
+   float cell=d.Cell, inv1=1f/(2f*cell), inv2=1f/(4f*cell);
+   for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){ int v=y*w+x,p=(y+R)*W+x+R,gi=i0+x,gj=j0+y; float c0=hh[p],l=hh[p-1],r=hh[p+1],b=hh[p-W],f=hh[p+W];
+    a.Vertices[v]=new Vector3(d.Origin.x+gi*cell,c0,d.Origin.y+gj*cell);
+    var nn=new Vector3(-(r-l)*inv1,1f,-(f-b)*inv1).normalized; var wd=new Vector3(-(hh[p+2]-hh[p-2])*inv2,1f,-(hh[p+2*W]-hh[p-2*W])*inv2).normalized; a.Normals[v]=Slerpm(nn,wd,EdgeBlend);
+    float dg=0.5f*(hh[p-W-1]+hh[p-W+1]+hh[p+W-1]+hh[p+W+1]); a.Bend[v]=new Vector2(Mathf.Clamp((l+r+b+f+dg-6f*c0)/(6f*cell),-1f,1f),0f);
+    a.Colors[v]=kept[v]; a.Cover[v]=new Vector2(CoverAt(d,L,gi,gj),1f+PackedTopAt(d,gi,gj)); }
+   int cx0=Mathf.Max(0,x0-1),cy0=Mathf.Max(0,y0-1),cx1=Mathf.Min(n-1,x1),cy1=Mathf.Min(n-1,y1);
+   for(int y=cy0;y<=cy1;y++)for(int x=cx0;x<=cx1;x++){ int q=y*w+x,t=(y*n+x)*6; float h00,h10,h01,h11; int p=(y+R)*W+x+R; h00=hh[p];h10=hh[p+1];h01=hh[p+W];h11=hh[p+W+1]; var T=a.Triangles;
+    if(Mathf.Abs(h00-h11)<Mathf.Abs(h10-h01)-1e-4f){T[t]=q;T[t+1]=q+w;T[t+2]=q+w+1;T[t+3]=q;T[t+4]=q+w+1;T[t+5]=q+1;} else {T[t]=q;T[t+1]=q+w;T[t+2]=q+1;T[t+3]=q+1;T[t+4]=q+w;T[t+5]=q+w+1;} } }
+  static string Same(MeshArrays a, MeshArrays b){ float dv=0,dn=0,db=0,dc=0,du=0; int dt=0; for(int v=0;v<4225;v++){ dv=Math.Max(dv,(a.Vertices[v]-b.Vertices[v]).magnitude); dn=Math.Max(dn,(a.Normals[v]-b.Normals[v]).magnitude); db=Math.Max(db,Math.Abs(a.Bend[v].x-b.Bend[v].x)); dc=Math.Max(dc,Math.Abs(a.Colors[v].r-b.Colors[v].r)); du=Math.Max(du,(a.Cover[v]-b.Cover[v]).magnitude);} for(int t=0;t<64*64*6;t++) if(a.Triangles[t]!=b.Triangles[t]) dt++; return $"most any vertex differs: place {dv:0.0000000} normal {dn:0.0000000} bend {db:0.0000000} colour {dc:0.0000000} cover {du:0.0000000}; triangle numbers different {dt}"; }
+  static void Main(string[] av){
+   int N=641; var d=new GroundData(Vector2.zero,N,N,0.5f); var rnd=new System.Random(3);
+   for(int j=0;j<N;j++)for(int i=0;i<N;i++) d.SetGenerated(i,j,(float)(Math.Sin(i*0.05)*3+Math.Cos(j*0.07)*2),0.5f+0.1f*(float)Math.Sin(i*0.3+j*0.2),(GroundKind)(i/40%2));
+   if(av.Length>0) for(int k=0;k<600;k++) d.ChangeGround(rnd.Next(N),rnd.Next(N),-0.1f);
+   var hid=new HashSet<int>(); for(int k=0;k<500;k++){ int i=128+rnd.Next(65), j=128+rnd.Next(65); hid.Add(d.Index(i,j)); d.PackSnow(i,j,0.4f,0.4f);} for(int k=0;k<4000;k++) hid.Add(rnd.Next(N*N));
+   var g=(GroundChunks)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(GroundChunks));
+   g.Data=d; g.CellsPerChunk=64; g.ChunksX=g.ChunksZ=10; g.look=new LookSettings(); g.RedrawEps=0.003f;
+   g.shownTop=new float[100][]; g.shownCover=new float[100][]; g.shownPacked=new float[100][]; g.bakedFirm=new float[100][];
+   int c=2,n=22; var a=new MeshArrays(); var L=g.look; Func<int,int,bool> hide=(i,j)=>d.InRange(i,j)&&hid.Contains(d.Index(i,j));
+   int R=150; Color acc=default; int[] tr=new int[64*64*6];
+   double fill=Med(R,()=>FillChunkArrays(d,L,128,128,64,a));
+   double nolook=Med(R,()=>FillChunkArrays(d,null,128,128,64,a));
+   double col=Med(R,()=>{ for(int j=128;j<=192;j++)for(int i=128;i<=192;i++) acc=GroundColourAt(d,L,i,j); });
+   double lin=Med(R,()=>{ for(int k=0;k<4225;k++) acc=ToLinear(L.rock); });
+   double tri=Med(R,()=>TrianglesInto(d,128,128,65,65,tr));
+   double hd=Med(R,()=>{ for(int v=0;v<4225;v++){ int gi=128+v%65,gj=128+v/65; if(hide(gi,gj)) a.Vertices[v].y=Mathf.Min(d.FirmAt(gi,gj),d.GroundAt(gi,gj))-HiddenDrop; } });
+   double rem=Med(R,()=>g.Remember(c,c));
+   g.bakedFirm[n]=new float[4225]; for(int j=0;j<65;j++)for(int i=0;i<65;i++) g.bakedFirm[n][j*65+i]=d.FirmAt(128+i,128+j);
+   double fc=Med(R,()=>g.FirmChanged(n));
+   var fb=new MeshArrays(); double firm=Med(R,()=>FirmOnly(d,128,128,64,fb));
+   var sm=new MeshArrays(); double f16=Med(R,()=>FillChunkArrays(d,L,128,128,16,sm)); double f32=Med(R,()=>FillChunkArrays(d,L,128,128,32,new MeshArrays()));
+   var pt=new MeshArrays(); double f7=Med(R,()=>FillChunkArrays(d,L,140,140,6,pt));
+   Console.WriteLine($"{(av.Length>0?"with 600 dug points":"no dug points")}: fill {fill:0.00} (without colour/cover {nolook:0.00}; ground colour {col:0.00}, to linear {lin:0.00}, triangles {tri:0.00}); hide {hd:0.00}; remember {rem:0.00}; firm changed? {fc:0.00}; collider arrays {firm:0.00}; TOTAL drawn redraw {fill+hd+rem+fc:0.00}, + collider arrays {fill+hd+rem+fc+firm:0.00}");
+   var kept=new Color[4225]; FillChunkArrays(d,L,128,128,64,a); Array.Copy(a.Colors,kept,4225); var b2=new MeshArrays(); FillChunkArrays(d,L,128,128,64,b2);
+   double flat=Med(R,()=>Flat(d,L,128,128,64,b2,0,0,64,64,kept)); string s1=Same(a,b2);
+   var ra=new System.Random(9); FillChunkArrays(d,L,128,128,64,b2); for(int k=0;k<200;k++){ int i=128+ra.Next(65), j=128+ra.Next(65); d.PackSnow(i,j,0.2f,0.4f); int x=i-128,y=j-128; Flat(d,L,128,128,64,b2,Mathf.Max(0,x-2),Mathf.Max(0,y-2),Mathf.Min(64,x+2),Mathf.Min(64,y+2),kept); }
+   FillChunkArrays(d,L,128,128,64,a); string s2=Same(a,b2); int z=0; double patch=Med(400,()=>{ int x=3+(z*7)%58,y=3+(z*13)%58; z++; Flat(d,L,128,128,64,b2,x-2,y-2,x+2,y+2,kept); });
+   double sl=Med(R,()=>{ var p=new Vector3(0.1f,1f,0.2f).normalized; var q=new Vector3(0.2f,1f,0.1f).normalized; for(int k=0;k<4225;k++) p=Slerpm(p,q,0.0001f); });
+   Console.WriteLine($"   heights read once, colour kept: whole chunk {flat:0.00} ms ({s1})"); Console.WriteLine($"   one track point, 5x5 points: {patch:0.0000} ms; after 200 patched points against a whole redraw: {s2}; my stand-in for the engine's Slerp: {sl:0.00} ms of every whole fill");
+   Console.WriteLine($"   fill of 32x32 cells {f32:0.00}, 16x16 {f16:0.00}, 7x7 points {f7:0.000} ms");
+  } } }

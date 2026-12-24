@@ -1,0 +1,100 @@
+SWARMB S0: siege scene up; A at 0,26, B at 0,-34; old move False
+SWARMB T: reach 25 m, hold 3.0 s; the wave of 30 30 m from him, he is 33 m from the fire
+SWARMB still t_bends_to_him_day.png
+SWARMB ok: T1: the wave went for him (tickets 12): chasing 12 of 30, came to 3.0 m of him (it started 30 m off, running at the fire)
+SWARMB T1 heard: the legs bed loudness 0.90, it sounded 28 m from him at first, 18 m now
+SWARMB still t_turns_to_the_fire_day.png
+SWARMB ok: T2: out of reach (80 m): kept on him 3.0 s (hold 3.0), then none chasing; to the fire 16 -> 11 m in 3 s
+SWARMB ok: T3: back within reach (15 m): 12 on him again within 2 s
+SWARMB ok: T4: the breaker: hunting out of reach False, in reach True; let him go 3.0 s after he left; to the fire 7 -> 7 m
+SWARMB ok: H1: lit: thaw 0.200 -> 0.385 (face 69 C), pulses 1 -> 2
+SWARMB still h_lit_day.png
+SWARMB H2T traced (every piece within 1 m of the spot): 15: #45 twig 1.0 cm at 0.16 m; #46 twig 1.0 cm at 0.12 m; #47 twig 1.0 cm at 0.16 m; #48 twig 1.0 cm at 0.11 m; #49 stick 2.0 cm at 0.13 m; #50 stick 2.0 cm at 0.23 m; #51 stick 2.0 cm at 0.18 m; #52 stick 2.0 cm at 0.19 m; #53 log 11.0 cm at 0.30 m; #54 log 11.0 cm at 0.32 m; #55 log 11.0 cm at 0.32 m; #618 twig 1.0 cm at 0.03 m; #619 stick 2.0 cm at 0.09 m; #620 stick 2.0 cm at 0.07 m; #621 stick 2.0 cm at 0.07 m; 
+SWARMB H2 out window: lit frames 0; out after 0.088 s
+SWARMB ok: H2: out (0.1 s after the douse): thaw held 0.386 -> 0.386 over 12 s (face 0 C), pulses 2 -> 2 (the whine is the pulse's: silent)
+SWARMB still h_out_day.png
+SWARMB ok: H3: lit again (0.0 s): thaw 0.387 -> 0.549, pulses 3 -> 4
+SWARMB S Sleeper A (bank): he at 0.0,27.8 (placed 0.0,27.8); reachable his cell True; chasing 12; follow False; target 0.0,22.6; lost False
+SWARMB still s_behind_A_day.png
+SWARMB ok: S Sleeper A (bank): he 0.2 m behind its back; 200 spawned, 200 alive after 20 s: 173 round him (12 m), waiting in the crowd at the fire 7; stuck (still, further, not at the fire) 0; no-way cells 0; slides 5647
+SWARMB S Sleeper B (open): he at 0.0,-35.8 (placed 0.0,-35.8); reachable his cell True; chasing 12; follow False; target 0.0,-30.6; lost False
+SWARMB still s_behind_B_day.png
+SWARMB ok: S Sleeper B (open): he 0.2 m behind its back; 200 spawned, 200 alive after 20 s: 190 round him (12 m), waiting in the crowd at the fire 10; stuck (still, further, not at the fire) 0; no-way cells 0; slides 1415
+SWARMB M0: Left Ctrl free (nothing else reads it: WalkerInput reads WASD/Shift/mouse); climb 0.35-1.10 m in 1.0 s; dive 3.0 m, stamina 18, get up 0.8 s, double tap within 0.40 s
+SWARMB M: flat spot -30,-14: rise within 5 m 0.00 m
+SWARMB M1: 1.0 m: walked 1.01 m toward the face (face at 1.4 m), ledge: ok
+SWARMB still m1_climb_1m.png
+SWARMB ok: M1: a 1.0 m ledge: Space with W held climbed it: climbs 1, rose 1.02 m (ledge 0.99), busy (no shooting) True, stamina spent 8.0 (cost 8); still True
+SWARMB M1: 2.0 m: walked 1.01 m toward the face (face at 1.4 m), ledge: face gate ledge 2.0 m: top 1.98 m, too high
+SWARMB still m1b_refused_2m.png
+SWARMB ok: M1b: a 2.0 m wall: no climb (climbs 0, rose 0.00 m, seen as too high 1)
+SWARMB ok: M1c: one tap of Space in the open, walking: one jump (ANIM-3), no dive, no climb (jumps 1, dives 0, climbs 0)
+SWARMB still m2_dive_in_the_air.png
+SWARMB still m2b_prone_snow_puff.png
+SWARMB ok: M2: dives on the flat, Left Ctrl, 4 ways x 2 (on the walk, from a stand): 8/8 right; went 2.97-3.12 m the held way (asked 3.0), lay 0.80 s at least, busy and prone each time; stills True/True
+SWARMB ok: M2c: double-tap Space, 4 ways: no dive (dives 0), a jump each way 4/4 (jumps 4)
+SWARMB M3: the deepest snow found: walk share x0.90 at 12,28
+SWARMB still m3_dive_deep_snow.png
+SWARMB ok: M3: a dive in the deepest snow found here (walk share x0.90 as he threw himself; the siege scene has no waist-deep snow): asked 2.69 m (= 3.0 x 0.90), the dive went 2.69 m, with the steps before it 2.89 (flat, with steps, 2.97); still True
+SWARMB ok: M4: no stamina (3): no dive, a stumble seen True, heard: effort_breath, cant_thud
+SWARMB still m5_dodge_dive.png
+BREAKER crashed into a sleeper () after a 22.5 m charge: stunned 2.5 s
+SWARMB still m5b_breaker_crashed_eye_open.png
+BREAKER crashed into a rock (gate rock) after a 22.8 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper () after a 22.5 m charge: stunned 2.5 s
+BREAKER crashed into a rock (gate rock) after a 22.7 m charge: stunned 2.5 s
+BREAKER crashed into a rock (gate rock) after a 22.6 m charge: stunned 2.5 s
+SWARMB ok: M5: 5 charges dodged by a late dive: dodged 5, crashed 5, eye open while stunned 5, line held (no turn) 5; stunned 2.50-2.51 s (slider 2.5); stills True/True [1: Ctrl+S pressed at 7.5 m, moving at 4.9 m (0.41 s before), dove 2.9 m (1.00 of it across the line), 2.9 m off the line (-2.5 m ahead of its middle) at the last frame before any hit, hit 0, crashed into a sleeper  (want a sleeper) after 22.5 m, turned 0.0 deg, eye open True] [2: Ctrl+A pressed at 7.6 m, moving at 5.1 m (0.42 s before), dove 2.9 m (0.94 of it across the line), 2.8 m off the line (-1.8 m ahead of its middle) at the last frame before any hit, hit 0, crashed into a rock gate rock (want a rock) after 22.8 m, turned 0.0 deg, eye open True] [3: Ctrl+W pressed at 7.6 m, moving at 4.6 m (0.38 s before), dove 2.9 m (1.00 of it across the line), 3.0 m off the line (-2.5 m ahead of its middle) at the last frame before any hit, hit 0, crashed into a sleeper  (want a sleeper) after 22.5 m, turned 0.0 deg, eye open True] [4: Ctrl+D pressed at 7.7 m, moving at 5.2 m (0.43 s before), dove 2.9 m (0.77 of it across the line), 2.3 m off the line (-0.8 m ahead of its middle) at the last frame before any hit, hit 0, crashed into a rock gate rock (want a rock) after 22.7 m, turned 0.0 deg, eye open True] [5: Ctrl+A pressed at 7.8 m, moving at 5.1 m (0.43 s before), dove 2.9 m (0.98 of it across the line), 2.9 m off the line (-2.2 m ahead of its middle) at the last frame before any hit, hit 0, crashed into a rock gate rock (want a rock) after 22.6 m, turned 0.0 deg, eye open True]
+SWARMB ok: M6: heard: climb_ledge, footstep_packed, effort_breath, dive_snow, getup_snow_rustle, cant_thud; the crash: breaker_crash; clips missing: none
+SWARMB M: puffs emitted 196
+SWARMB M: flat spot -30,-5: rise within 5 m 0.00 m
+SWARMB R: machine 1 dies 0.71 m from him (he is 0.00 m from the spot asked)
+SWARMB R: machine 2 dies 3.03 m from him (he is 0.00 m from the spot asked)
+SWARMB R: machine 3 dies 3.03 m from him (he is 0.00 m from the spot asked)
+SWARMB ok: R: 3 machines killed, he goes over each: scraps dropped 3, taken 3; pack: 'machine_scrap' +3, cloth 'scrap' 1 -> 1 (unchanged)
+SWARMB ok: R: the pack's words: cloth scrap 1 | machine scrap 3 | machine scrap (no raw id)
+SWARMB P: he stands at 9.0,-27.6 (asked 9.0,-27.6), 9.5 m from the fire spot 0.0,-30.6; guarding False; lost False
+SWARMB P: 80 bodies 20 m round him (all in reach 25 m); hunt tickets 12, refill 1.5 s, bite tickets 3, behind waits 1.2 s; body size x1.50, health 20, bite 14; his walk 2.18 m/s, bodies 2.00-2.35 m/s
+SWARMB P t 0: he at 9.0,-27.6, hunters 12, biting 0, chasers 12, lost False, guarding False, dying False
+SWARMB P t 12: he at 9.0,-27.6, hunters 11, biting 3, chasers 11, lost False, guarding False, dying False
+SWARMB still p_ring_round_him_eye_level_day.png
+SWARMB still p_ring_and_fire_high_day.png
+SWARMB still p_his_camera_20_hunters_5_biters.png
+SWARMB P t 25: he at 9.0,-27.6, hunters 11, biting 3, chasers 11, lost False, guarding False, dying False
+SWARMB P7 backing: 0.18 s, 3.38 m, look 3, Chase, bite -1, back left 1.02, vel 2.41, ring 3.2
+SWARMB P7 backing: 0.48 s, 4.09 m, look 3, Chase, bite -1, back left 0.72, vel 2.28, ring 3.2
+SWARMB still p_back_off_eye_level_day.png
+SWARMB P7 backing: 1.17 s, 5.50 m, look 3, Chase, bite -1, back left 0.03, vel 2.16, ring 3.2
+SWARMB P t 40: he at 9.0,-27.6, hunters 11, biting 3, chasers 11, lost False, guarding False, dying False
+SWARMB still p_his_camera_b.png
+SWARMB P t 52: he at 9.0,-27.6, hunters 11, biting 3, chasers 11, lost False, guarding False, dying False
+SWARMB ok: P7: back-off: a hunter hit for 4 (alive) 3.1 m from him backed off to 5.6 m, then came again to 3.1 m; back-offs 1; calls on refill 29
+SWARMB ok: P1: hunters with 80 alive while he stood 60 s and killed 29: 10-12, mean 11.2 (tickets 12, refill 1.5 s; refills taken 29)
+SWARMB ok: P2: biting at once at most 3 (tickets 3); bites 67, wind-ups 72
+SWARMB ok: P3: stuck: flow-stuck most 0, bodies standing 10 s away from the fire 0
+SWARMB ok: P4: the rest (68 not hunting; roles now fire 59, walls 0, guard 9): 57 at the fire, 5 at their wall or guard round, 6 on the way, 0 elsewhere; gnaws 1955, drags 1
+SWARMB ok: P8: keep-out 2.5 m: the nearest non-biter's shell edge came to 2.50 m of him; non-biters in the camera's wedge (body-frames) 0; ring hunters' centres never closer than 0.98 m (floor 0.92; tolerance: under it for at most 3 frames in a row, never under the shell width; longest run 0 frames); a biter squeezing past came to 0.86 m (shell width 0.63; tolerance: down to 0.50 m for at most 3 frames in a row; longest run 0 frames) (keep-apart 1.35, floor 1.08); body 1.05 long, 0.63 wide, back at 0.96 m; the bot is immune here (bites land, no health taken); worst in: look 0, Run, hunt -1, bite -1, ring 0.0, back -288.9, t 11.4; worst pair: 5/48: Chase/Chase, look 1/2, bite -1/0, at 3.3 m from him, t 51.7
+SWARMB ok: P9: the fence (8 pieces, 30 m from the fire): gnawed 1955 frames, pieces down 8; bodies at it now 0; wall role now 0
+SWARMB still p9_fence_gnawed_eye_level_day.png
+SWARMB P10 frames over 50 ms: 0 (worst 42 ms) over 2807 frames
+SWARMB P5 cost at 80 alive: swarm rig 1.10 ms mean, 4.60 max; tickets+life 0.10 ms mean, 5.77 max; the ring holds 3.3 m from him (press 2.5)
+SWARMB P6 state: wall breaker hunting True, WindUp, 14.0 m from him, lost him 0, wakes 0, clear of wake True, holder wall breaker
+SWARMB P6 state: wall breaker hunting False, Walk, 14.0 m from him, lost him 0, wakes 0, clear of wake True, holder wall breaker
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+SWARMB ok: P6: two breakers in reach for 8 s: both hunting 0 frames, one hunting 457 frames; the other 6 m from the fire (deferred 463 frames)
+SWARMB C: body x1.50: 1.05 long, back at 0.96 m; a piece 1.2 m; climbs walls up to 1.5 m in 1.0 s (flow cost 8 cells, gnaw 25)
+SWARMB still c1_his_camera_climb.png
+SWARMB still c1_side_eye_level_climb.png
+SWARMB ok: C1: a fence one piece high (20 pieces, 1.2 m) between him and 10: climbs started 25, over 22, first over after 5.9 s; went over at 10 places along it (1 m apart: 0 1 -2 -1 2 3 -3 -4 5 4), most on it at once 5, sent to a free place 19; one climb took 1.00-1.02 s (slider 1.0); on his side now 9 of 10; gnaw frames 0, pieces down 0; clips swarm_scrabble_wood_01..03 True; stills True/True; not climbing and inside a piece 0 body-frames, nearest shell to a piece 0.55 m (half width 0.53); pushed out 958
+SWARMB still c1b_1m_his_camera_climb.png
+SWARMB still c1b_1m_side_eye_level_climb.png
+SWARMB ok: C1b: a fence one piece high (20 pieces, 1.0 m) between him and 10: climbs started 20, over 20, first over after 5.5 s; went over at 8 places along it (1 m apart: 0 1 -2 -1 2 3 -3 4), most on it at once 5, sent to a free place 15; one climb took 1.00-1.02 s (slider 1.0); on his side now 10 of 10; gnaw frames 0, pieces down 0; clips swarm_scrabble_wood_01..03 True; stills True/True; not climbing and inside a piece 0 body-frames, nearest shell to a piece 0.84 m (half width 0.53); pushed out 958
+SWARMB still c2_side_eye_level_two_high.png
+SWARMB ok: C2: a fence two pieces high (10 x 2, 2.4 m, ends open): climbs 0; came round to him (on his side within 4 m) after 8.6 s (nearest 0.6 m); gnaw frames 389, pieces down 0
+SWARMB still c3_his_camera_on_the_block.png
+SWARMB still c3_side_eye_level_block.png
+SWARMB ok: C3: him up on a block two pieces high (he stood 2.44 m up, lowest 0.02): while it all stood: climbs 0, bites 0; round the block (within 4 m) at most 10 of 10; first piece gnawed down after 8.8 s; after: climbs 0, bites 5; gnaw frames 1698
+SWARMB still c4_side_eye_level_pen_gnawed.png
+SWARMB still c4_side_eye_level_pen_end.png
+SWARMB ok: C4: him in a pen three pieces high (1.0 m pieces, 3.0 m, 7 x 7, no gap): gnaw frames 2750; first piece down after 9.7 s; pieces down 15; first body inside after 13.0 s; first bite after 13.9 s (45 s); climbs 0; broke with the one under them 17; left hanging 0; not climbing and inside a piece 0 body-frames (nearest shell 0.47 m)
+SWARMB DONE: all ok

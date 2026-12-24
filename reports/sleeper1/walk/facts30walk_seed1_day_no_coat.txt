@@ -1,0 +1,20 @@
+=== SLEEPER-1 the walk gate, seed 1: from the start line, real keys and the mouse, nothing keeps him alive ===
+  ok   the start line's one player is up (the new body)
+  ok   the crash world and the Watcher's gaze are up
+  ok   the rifle is in his hands
+  ok   3 sleepers stand (3)
+  FORCED: the clock set from 20:00 to 08:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate
+  he wakes 1.3 m from the wake spot; it is 08:01; warmth 100, health 100; the rifle 43 + 1 magazines; the pack holds 3 things, 3 matches
+  sleeper 1 is 361 m from the crash (20 east, 360 north), easy
+  ok   1: F takes the axe by the wake spot (taken True, bar place 2; 'took the bundle back (1)')
+  ok   2: he has matches (3 in the pack from the start; no search was needed)
+  walk 30 s: 72 m from the crash, 288 m to go; warmth 82, health 100, stamina 50; it is 08:21
+  walk 60 s: 154 m from the crash, 206 m to go; warmth 64, health 100, stamina 0; it is 08:39
+  walk 90 s: 211 m from the crash, 150 m to go; warmth 36, health 100, stamina 9; it is 08:57
+  walk 120 s: 252 m from the crash, 119 m to go; warmth 1, health 100, stamina 17; it is 09:15
+  walk 150 s: 272 m from the crash, 104 m to go; warmth 0, health 51, stamina 25; it is 09:33
+  walk 180 s: 277 m from the crash, 97 m to go; warmth 0, health 4, stamina 25; it is 09:51
+DIED in 'the walk to the sleeper': cause 'you froze'; where: (66, 141), 277 m from the crash, 97 m from the sleeper; the nearest machine was none, 0 alive; warmth 100 after the wake
+  after the wake: he stands 0 m from the crash; the raid clock is not running; the sleeper: thaw 0.00, taken False, the core on the snow False; core rows in the pack 0; the pack holds 1 things
+  ok   his death ends the raid clock
+RESULT cw30 seed 1 run 1: DEAD (in 'the walk to the sleeper': you froze); 0 FAILED; stuck 0 times; walked 361 m

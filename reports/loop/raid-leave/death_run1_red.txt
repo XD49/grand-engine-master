@@ -1,0 +1,13 @@
+RAIDCLOCK begins at Sleeper B (open), wave 1 next in 0.0 s
+RAIDCLOCK wave 1 of 9: 2 of 2 machines, alive 2
+RAIDCLOCK wave 2 of 9: 3 of 3 machines, alive 5
+RAIDCLOCK wave 3 of 9: 5 of 5 machines, alive 10
+RAIDCLOCK wave 4 of 9: 8 of 8 machines, alive 18
+SWARMB NOT: D1: he dies in the raid: the clock ended False, told 0 time(s)
+SWARMB NOT: D2: found while he is down: the clock starts True
+SWARMB NOT: D3: on his feet after 0.0 s, 10 s more: wave 2 -> 4 (the next was due in 5 s); machines 5 -> 18, killed 0
+SWARMB NOT: D4: found again after the death: it goes on after wave 2, wave 4 came
+RAIDCLOCK ends after wave 4: 18 sent
+SWARMB NOT: D5: he dies with no raid on: told 0 time(s) in all
+SWARMB ok: X: no exception while it played: 0, of them from the swarm's code 0
+SWARMB DONE: 5 NOT: D1: he dies in the raid: the clock ended False, told 0 time(s) | D2: found while he is down: the clock starts True | D3: on his feet after 0.0 s, 10 s more: wave 2 -> 4 (the next was due in 5 s); machines 5 -> 18, killed 0 | D4: found again after the death: it goes on after wave 2, wave 4 came | D5: he dies with no raid on: told 0 time(s) in all

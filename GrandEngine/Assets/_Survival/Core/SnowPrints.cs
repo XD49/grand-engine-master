@@ -36,6 +36,7 @@ namespace GE.Survival.Core
         public int PressedPoints => press.Count;
         public int HiddenPoints => hidden.Count;
         public int Tiles => meshes.Count;
+        public const uint LayerBit = 1u << 7; // on every piece's renderer (and its sheet's) besides the usual one: a pass can draw trodden snow alone
 
         readonly PrintBlocks press = new PrintBlocks(); // fine point (steady key) -> metres below the untouched top; also the rim-only flags
         readonly HashSet<int> hidden = new HashSet<int>();                       // ground points drawn by the fine mesh
@@ -88,7 +89,7 @@ namespace GE.Survival.Core
                 foreach (var kv in meshes)
                 {
                     int tx = kv.Key % tilesX - dtx, tz = kv.Key / tilesX - dtz;
-                    if (tx < 0 || tz < 0 || tx >= tilesX || tz >= tilesZ) { if (kv.Value) { if (kv.Value.sharedMesh) Kill(kv.Value.sharedMesh); Kill(kv.Value.gameObject); } continue; }
+                    if (tx < 0 || tz < 0 || tx >= tilesX || tz >= tilesZ) { if (kv.Value) { sheets?.Gone(kv.Value); if (kv.Value.sharedMesh) Kill(kv.Value.sharedMesh); Kill(kv.Value.gameObject); } continue; }
                     nm[tz * tilesX + tx] = kv.Value;
                 }
                 meshes.Clear(); foreach (var kv in nm) meshes[kv.Key] = kv.Value;
@@ -98,7 +99,7 @@ namespace GE.Survival.Core
             }
             else
             {
-                foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
+                sheets?.Clear(); foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
                 meshes.Clear(); dirty.Clear(); if (drawnTop != null) System.Array.Fill(drawnTop, float.NaN); foreach (var n in hidden) MarkTiles(n % Data.Nx, n / Data.Nx);
             }
         }
@@ -127,7 +128,7 @@ namespace GE.Survival.Core
         {
             if (Data != null) { Data.CellChanged -= OnCellChanged; Data.Shifted -= OnShifted; Data.PageExported -= OnPageOut; Data.PageImported -= OnPageIn; }
             if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)IsHidden) chunks.HideUnder = null;
-            foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
+            sheets?.Clear(); foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
             meshes.Clear(); press.Clear(); lift.Clear(); offI = offJ = 0; hidden.Clear(); dirty.Clear(); Rebuilds = 0;
         }
         void OnDestroy() => Clear();
@@ -137,7 +138,7 @@ namespace GE.Survival.Core
         public bool Drawn { get; private set; } = true;
         public void SetDrawn(bool on)
         {
-            if (on == Drawn) return; Drawn = on;
+            if (on == Drawn) return; Drawn = on; sheets?.Show(on);
             foreach (var m in meshes.Values) if (m) m.gameObject.SetActive(on && m.sharedMesh && m.sharedMesh.vertexCount > 0);
             if (!chunks) return;
             chunks.HideUnder = on ? IsHidden : (System.Func<int, int, bool>)null;
@@ -416,7 +417,15 @@ namespace GE.Survival.Core
             // PRINT-COST (profile): a tile built again within RebuiltSoonFrames of its last build (a foot still sinking)
             int fr = Time.frameCount; if (builtAt.TryGetValue(t, out int was) && fr - was <= RebuiltSoonFrames) RebuiltSoon++; builtAt[t] = fr;
         }
-        void LateUpdate() { using (pLate.Auto()) { if (Application.isPlaying) FlushBudget(); else Flush(); } }
+        void LateUpdate() { using (pLate.Auto()) { if (Application.isPlaying) { FlushBudget(); JoinStill(); } else Flush(); } }
+        // still tiles are drawn as sheets of 8 x 8 m (PrintSheets): a raid's tracks cost a few draw calls, not one a tile. Play only
+        PrintSheets sheets;
+        void JoinStill() { if (Data == null || meshes.Count == 0 || !ProbeJoins) return; sheets ??= new PrintSheets(transform); using (pJoin.Auto()) sheets.Tick(TileCells * Data.Cell); }
+        static readonly Unity.Profiling.ProfilerMarker pJoin = new("GE.Prints.Join");
+        public void ProbeApart(bool on) => sheets?.Apart(on); // the checks' before/after: each tile by itself again
+        public bool ProbeJoins { get; private set; } = true; public void ProbeJoin(bool on) // the checks: off = as before there were sheets, none is made; on = made again
+        { if (on == ProbeJoins) return; ProbeJoins = on; sheets?.Clear(); sheets = null; if (on) { sheets = new PrintSheets(transform); foreach (var m in meshes.Values) if (m && m.gameObject.activeSelf) sheets.Built(m, false); } }
+        public (int sheets, int joined, int loose, float ms) JoinState => sheets == null ? (0, 0, meshes.Count, 0f) : (sheets.Count, sheets.Joined, sheets.Loose, sheets.LastMs);
         static readonly Unity.Profiling.ProfilerMarker pLate = new("GE.Prints.Late"), pHeights = new("GE.Prints.Heights"), pVerts = new("GE.Prints.Verts"), pUpload = new("GE.Prints.Upload");
 
         // S0-MOVE-4: a new look (the review light): every tile is drawn again in its colours
@@ -515,12 +524,12 @@ namespace GE.Survival.Core
             vertsScope.Dispose();
             using var uploadScope = pUpload.Auto();
             meshes.TryGetValue(key, out var mf);
-            if (vs.Count == 0) { if (mf) { mf.sharedMesh.Clear(); mf.gameObject.SetActive(false); } return; }
+            if (vs.Count == 0) { if (mf) { sheets?.Built(mf, true); mf.sharedMesh.Clear(); mf.gameObject.SetActive(false); } return; }
             if (!mf)
             {
                 var g = new GameObject($"Snow prints {tx},{tz}"); g.transform.SetParent(transform, false);
                 mf = g.AddComponent<MeshFilter>(); mf.sharedMesh = new Mesh { name = $"Snow prints {tx},{tz}" };
-                var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; meshes[key] = mf;
+                var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; mr.renderingLayerMask |= LayerBit; meshes[key] = mf;
                 if (look != null) { var block = new MaterialPropertyBlock(); block.SetColor("_SnowColor", look.snow); mr.SetPropertyBlock(block); } // as the chunks: the look's snow
             }
             mf.gameObject.SetActive(Drawn);
@@ -532,6 +541,7 @@ namespace GE.Survival.Core
             var m = mf.sharedMesh; m.Clear();
             m.indexFormat = vs.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             m.SetVertices(vs); m.SetNormals(ns); m.SetColors(cs); if (uvs.Count == vs.Count) m.SetUVs(0, uvs); m.SetUVs(1, bends); m.SetTriangles(tris, 0); m.RecalculateBounds();
+            if (Application.isPlaying && ProbeJoins) (sheets ??= new PrintSheets(transform)).Built(mf, false);
         }
     }
 }

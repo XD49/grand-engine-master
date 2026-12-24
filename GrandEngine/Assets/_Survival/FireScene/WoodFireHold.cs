@@ -82,7 +82,7 @@ namespace GE.Survival.FireScene
             int n = Hands.Count; if (n == 0) return 0;
             var list = new List<WoodPiece>(Hands); list.Sort((a, b) => b.Cm.CompareTo(a.Cm));
             foreach (var p in list) { var t = TwinOf(p); if (t != null) { if (p == Live) Hold.LetGo(); t.Thaw(); Pose(t, p); t.Freeze(); } }
-            Hands.Clear(); Live = null;
+            Hands.Clear(); Live = null; var mid = HotUnder(g);
             var look = one.Valley.Camera.Cam.transform.forward; look.y = 0f; look = look.sqrMagnitude > 1e-4f ? look.normalized : Vector3.forward;
             var across = Vector3.Cross(Vector3.up, look); float gap = ArmfulSettings.Live.feedGapM; int i = 0, layer = 0;
             while (i < list.Count)
@@ -93,12 +93,28 @@ namespace GE.Survival.FireScene
                 float x = -w * 0.5f;
                 for (int k = 0; k < per; k++)
                 {
-                    var p = list[i + k]; x += p.R; var at = g.At + side * x; x += p.R + gap;
+                    var p = list[i + k]; x += p.R; var at = mid + side * x; x += p.R + gap;
                     PlaceAt(p, OnSurface(at), dir); var t = TwinOf(p); if (t != null) { t.Thaw(); Pose(t, p); t.Freeze(); }
                 }
                 i += per; layer++;
             }
-            Fed += n; FedAt = g.At; Say($"laid the armful on the fire ({n}, {layer} layer{(layer == 1 ? "" : "s")})"); return n;
+            bool onFire = list.Exists(p => HotGap(p) <= W.Set.contactGapM); if (onFire) { Fed += n; FedAt = g.At; }
+            Say(onFire ? $"laid the armful on the fire ({n}, {layer} layer{(layer == 1 ? "" : "s")})" : $"laid the armful beside the fire ({n}): it will not catch there"); return n;
+        }
+        // HOLD-Q (Lead 12-23): "on the fire" must be true. The middle of a fire can lie between its burning pieces, on bare snow: then the
+        // armful is laid over the hot wood nearest that middle. The words are said from where it lies, seen from above (it settles down)
+        const float UnderM = 0.15f;
+        Vector3 HotUnder(WoodGroup g)
+        {
+            float bd = float.MaxValue; var mid = g.At; foreach (var c in g.Caps) { WoodFire.Closest(FlatY(c.a), FlatY(c.b), FlatY(g.At), FlatY(g.At) + Vector3.right * 0.001f, out var q, out _); float d = (q - FlatY(g.At)).magnitude; if (d < bd) { bd = d; mid = new Vector3(q.x, g.At.y, q.z); } }
+            return bd <= UnderM ? g.At : mid;
+        }
+        static Vector3 FlatY(Vector3 v) { v.y = 0f; return v; }
+        public float HotGap(WoodPiece p)
+        {
+            float gap = float.MaxValue;
+            foreach (var o in W.Pieces) { if (o == p || o.Held || !o.AnyHot) continue; for (int i = 0; i < o.S.Length; i++) { if (o.S[i].S != SegState.Burning && o.S[i].S != SegState.Ember) continue; WoodFire.SegEnds(o, i, out var a, out var b); WoodFire.Closest(FlatY(a), FlatY(b), FlatY(p.A), FlatY(p.B), out var c1, out var c2); gap = Mathf.Min(gap, Mathf.Max(0f, (c2 - c1).magnitude - o.R - p.R)); } }
+            return gap;
         }
 
         // F tap: a dragged trunk is let go; with a piece in the hand: the hand sets its piece down at the ghost; empty hands: take
@@ -148,10 +164,11 @@ namespace GE.Survival.FireScene
         }
 
         // F with the hand full: the top piece goes where the ghost shows (else it drops with the hand's swing); the next comes up
+        public System.Func<WoodPiece, bool> LandsOn; // CW-20 (Lead's grant): a scene whose fires lay the piece themselves says whether it will lie on the hot wood (null: the reach alone, as before)
         public bool SetDown()
         {
             var p = Live; if (p == null) { Say("nothing in the hands"); return false; }
-            var fg = FireNearAim(); bool onFire = fg != null; if (onFire) { Fed++; FedAt = fg.At; } Hold.LetGo(); Off(p); Debug.Log(Hold.LastSay); Say(onFire ? $"the {p.Name} on the fire" : $"set the {p.Name} down"); NextUp(); return true; // AUDIT 12-17: plain words on screen, the hold's numbers to the log
+            var fg = FireNearAim(); bool onFire = fg != null && (LandsOn == null || LandsOn(p)); if (onFire) { Fed++; FedAt = fg.At; } Hold.LetGo(); Off(p); Debug.Log(Hold.LastSay); Say(onFire ? $"the {p.Name} on the fire" : $"set the {p.Name} down"); NextUp(); return true; // AUDIT 12-17: plain words on screen, the hold's numbers to the log
         }
         public bool TakeIntoHand(WoodPiece p) => p != null && !p.Held && TwinOf(p) != null && HoldTake(p, p.AnyHot); // LOOP-D: the bar's next piece comes up into the hand
         public bool PutAway(WoodPiece p) { if (p == null || p != Live) return false; Hold.LetGo(); Hands.Remove(p); Live = null; p.Held = false; airborne.Remove(p); return true; } // LOOP-D

@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.IcePlay",
+    "rootNamespace": "GE.Survival.Loop.IcePlay",
+    "references": ["GE.Survival.Loop", "GE.Survival.Swarm", "GE.Survival.Core", "GE.Survival.World", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.One", "GE.Survival.Move", "GE.Survival.Snow", "GE.Survival.Dig2", "GE.Survival.Items", "GE.Survival.Inventory", "GE.Survival.Terrain", "Unity.InputSystem"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

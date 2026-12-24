@@ -1,0 +1,78 @@
+the approved search look: CrashWatchSettings.asset (blob 64567ed5) with its code defaults: end width 160 m, landing glow 1, white 0.86 / 0.93 / 1
+he walked 5.3 m along the view line, then was put back
+--- day: 13:00, Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 86, health 100
+SAME search_day (13:00, Snowfall): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 161434 pixels here, most 37; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 443 m off
+SETTINGS day, before any lock-on: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
+after Esc the cursor is None
+button panel: open False, locked False, blocker ON, self-lock off -> open True, locked False, blocker ON, self-lock off
+button auto: open True, locked False, blocker ON, self-lock off -> open True, locked False, blocker ON, self-lock ON
+button auto: open True, locked False, blocker ON, self-lock ON -> open True, locked False, blocker ON, self-lock off
+button lock: open True, locked False, blocker ON, self-lock off -> open True, locked True, blocker ON, self-lock off
+   2 s later: lock 1.00, light 0.00 m from his feet, strength 1.00, ribbon colour RGBA(0.000, 0.000, 0.000, 1.000)
+button lock: open True, locked True, blocker ON, self-lock off -> open True, locked False, blocker ON, self-lock off
+   2 s later: lock 0.00, light 0.00 m from his feet, strength 0.00, ribbon colour RGBA(0.860, 0.930, 1.000, 1.000)
+button block: open True, locked False, blocker ON, self-lock off -> open True, locked False, blocker off, self-lock off
+button block: open True, locked False, blocker off, self-lock off -> open True, locked False, blocker ON, self-lock off
+button panel: open True, locked False, blocker ON, self-lock off -> open False, locked False, blocker ON, self-lock off
+SETTINGS day, after the panel's locks and releases: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
+lock_day_white_0: light 0.00 m from his feet, lock 0.00, strength 0.00, view x1.00; ground by him 169, ground near 177, far snow 164, sky 170
+lock_day_white_4: light 908.85 m from his feet, lock 0.40, strength 0.35, view x0.78; ground by him 149, ground near 156, far snow 145, sky 150
+lock_day_white_7: light 302.95 m from his feet, lock 0.70, strength 0.78, view x0.57; ground by him 126, ground near 134, far snow 122, sky 128
+lock_day_white_12: light 0.00 m from his feet, lock 1.00, strength 1.00, view x0.55; ground by him 208, ground near 237, far snow 121, sky 126
+near_day_white: light 0.00 m from his feet, lock 1.00, strength 1.00, view x0.55; ground by him 208, ground near 237, far snow 121, sky 126
+COST on him, day, Snowfall 1920x1080: frame 6.77 ms with one light, 18.22 ms with 20 more -> 0.572 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST on him, day, Snowfall 2560x1440: frame 7.72 ms with one light, 22.99 ms with 20 more -> 0.763 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+STRENGTH day: crate True (Universal Render Pipeline/Lit), tree True
+BRIGHT cast_day_0: him 57, crate 71, tree 21, snow in the pool 180, snow outside 181 of 255; view x1.00; burnt out 0.0%
+SIDES side_day_0: light comes down at 28.7 deg; his lit side 104, dark side 74; his shadow 181, snow 0.8 m beside it 181 / 181; snow outside 178 of 255; view x1.00
+BRIGHT cast_day_1: him 116, crate 77, tree 60, snow in the pool 230, snow outside 144 of 255; view x0.55; burnt out 0.0%
+SIDES side_day_1: light comes down at 28.7 deg; his lit side 82, dark side 58; his shadow 225, snow 0.8 m beside it 219 / 138; snow outside 144 of 255; view x0.55
+BRIGHT cast_day_2: him 151, crate 118, tree 81, snow in the pool 240, snow outside 149 of 255; view x0.55; burnt out 0.0%
+SIDES side_day_2: light comes down at 28.7 deg; his lit side 121, dark side 78; his shadow 237, snow 0.8 m beside it 232 / 164; snow outside 151 of 255; view x0.55
+SIDES back_day: light comes down at 28.7 deg; his lit side 86, dark side 88; his shadow 198, snow 0.8 m beside it 237 / 219; snow outside 133 of 255; view x0.55
+BRIGHT cast_day_3: him 101, crate 111, tree 80, snow in the pool 239, snow outside 123 of 255; view x0.35; burnt out 0.0%
+BRIGHT cast_day_4: him 155, crate 132, tree 90, snow in the pool 240, snow outside 186 of 255; view x1.00; burnt out 0.0%
+COST lock light with shadows, crate, tree, machine, day 1920x1080: frame 7.44 ms with one light, 20.82 ms with 20 more -> 0.669 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST lock light with shadows, crate, tree, machine, day 2560x1440: frame 9.05 ms with one light, 26.89 ms with 20 more -> 0.892 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+low Watcher: 6 deg above the horizon, blocked False
+SIDES low_day: light comes down at 6.0 deg; his lit side 86, dark side 68; his shadow 237, snow 0.8 m beside it 217 / 238; snow outside 148 of 255; view x0.55
+after release: picture held False
+SAME search_day_after (13:00, Snowfall): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 38082 pixels here, most 23; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 1169 m off
+SETTINGS day_after, after release: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
+RULE searching, he stands inside a 160 m light: strength 0.00, parts drawn 0, view x1.00, blocked False, roof False, ribbon RGBA(0.860, 0.930, 1.000, 1.000)
+RULE found, open sky: strength 1.00, parts drawn 2, view x0.55, blocked False, roof False, ribbon RGBA(0.000, 0.000, 0.000, 1.000)
+RULE found, a slab roof over him: strength 1.00, parts drawn 2, view x1.00, blocked False, roof True, ribbon RGBA(0.000, 0.000, 0.000, 1.000)
+RULE roof taken away: strength 1.00, parts drawn 2, view x0.55, blocked False, roof False, ribbon RGBA(0.000, 0.000, 0.000, 1.000)
+RULE found, a wall between him and the eye: strength 0.00, parts drawn 0, view x1.00, blocked True, roof False, ribbon RGBA(0.000, 0.000, 0.000, 1.000)
+RULE wall taken away: strength 1.00, parts drawn 2, view x0.55, blocked False, roof False, ribbon RGBA(0.000, 0.000, 0.000, 1.000)
+RULE found ends (fades): strength 0.00, parts drawn 0, view x1.00, blocked False, roof False, ribbon RGBA(0.860, 0.930, 1.000, 1.000)
+SETTINGS day, after Set() and Release(): 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
+SETTINGS day, at the end: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
+he walked 5.3 m along the view line, then was put back
+--- night: 00:00, Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 81, health 100
+SAME search_night (00:00, Blizzard): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 21840 pixels here, most 33; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 1162 m off
+SETTINGS night, before any lock-on: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
+lock_night_white_0: light 0.01 m from his feet, lock 0.00, strength 0.00, view x1.00; ground by him 45, ground near 12, far snow 70, sky 74
+lock_night_white_4: light 722.34 m from his feet, lock 0.42, strength 0.38, view x1.00; ground by him 46, ground near 12, far snow 70, sky 74
+lock_night_white_7: light 223.24 m from his feet, lock 0.72, strength 0.81, view x1.00; ground by him 46, ground near 12, far snow 70, sky 74
+lock_night_white_12: light 0.00 m from his feet, lock 1.00, strength 1.00, view x1.00; ground by him 125, ground near 187, far snow 72, sky 74
+near_night_white: light 0.00 m from his feet, lock 1.00, strength 1.00, view x1.00; ground by him 125, ground near 187, far snow 72, sky 74
+COST on him, night, Blizzard 1920x1080: frame 18.65 ms with one light, 31.22 ms with 20 more -> 0.629 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST on him, night, Blizzard 2560x1440: frame 12.61 ms with one light, 25.03 ms with 20 more -> 0.621 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+STRENGTH night: crate True (Universal Render Pipeline/Lit), tree True
+BRIGHT cast_night_0: him 19, crate 28, tree 34, snow in the pool 27, snow outside 69 of 255; view x1.00; burnt out 0.0%
+SIDES side_night_0: light comes down at 28.7 deg; his lit side 25, dark side 24; his shadow 23, snow 0.8 m beside it 28 / 18; snow outside 69 of 255; view x1.00
+BRIGHT cast_night_1: him 93, crate 43, tree 69, snow in the pool 165, snow outside 84 of 255; view x1.00; burnt out 0.0%
+SIDES side_night_1: light comes down at 28.7 deg; his lit side 62, dark side 37; his shadow 163, snow 0.8 m beside it 156 / 31; snow outside 83 of 255; view x1.00
+BRIGHT cast_night_2: him 107, crate 50, tree 75, snow in the pool 191, snow outside 85 of 255; view x1.00; burnt out 0.0%
+SIDES side_night_2: light comes down at 28.7 deg; his lit side 74, dark side 40; his shadow 192, snow 0.8 m beside it 184 / 38; snow outside 84 of 255; view x1.00
+SIDES back_night: light comes down at 28.7 deg; his lit side 43, dark side 41; his shadow 67, snow 0.8 m beside it 186 / 148; snow outside 71 of 255; view x1.00
+COST lock light with shadows, crate, tree, machine, night 1920x1080: frame 12.13 ms with one light, 26.56 ms with 20 more -> 0.722 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST lock light with shadows, crate, tree, machine, night 2560x1440: frame 11.70 ms with one light, 26.64 ms with 20 more -> 0.747 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+low Watcher: 6 deg above the horizon, blocked False
+SIDES low_night: light comes down at 6.0 deg; his lit side 54, dark side 42; his shadow 176, snow 0.8 m beside it 133 / 180; snow outside 74 of 255; view x1.00
+after release: picture held False
+SAME search_night_after (00:00, Blizzard): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 22095 pixels here, most 33; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 1462 m off
+SETTINGS night_after, after release: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
+SETTINGS night, at the end: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
+exit 0

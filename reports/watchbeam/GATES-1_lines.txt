@@ -1,0 +1,155 @@
+GATES-1: the FAIL lines of the old-commit runs, copied from the logs. One run per commit, on Coder 2's laptop, 2026-12-24.
+FreeClimb was run in parts (FC_ONLY): top,jumpin,early on all but 4c93a9647 and fccdfc3bb, which ran jumpin only.
+
+== FreeClimb on 2309edeb3 12-23 06:30 CLIMB-2 B24: the warning shake down by a third; three live rows that live through a Play
+  CLIMB1 GATE FAILED (1 lines)
+  CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+== FreeClimb on 86a1465b9 12-23 06:38 CLIMB-2 B25: the turn-round from the top keeps his feet near the face
+  CLIMB1 GATE FAILED (2 lines)
+  CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: in the rock: left knee 'climb drop to freehang' 10 cm, 0.05 s
+  CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+== FreeClimb on 4c93a9647 12-23 06:46 WIP CLIMB-2 B26: the fall's clip picker (gates not run)
+  CLIMB1 GATE FAILED (1 lines)
+  CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+
+== FreeClimb on fccdfc3bb 12-23 06:51 CLIMB-2 B26: the picker build's two statics are reset when a Play starts
+  CLIMB1 GATE FAILED (1 lines)
+  CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+
+== FreeClimb on 5587b9d62 12-23 07:09 CLIMB-2 B27 (the director's film 12-23): no turn-round at a gap with the gear on, legs u
+  CLIMB1 GATE FAILED (3 lines)
+  CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: in the rock: left knee 'climb drop to freehang' 10 cm, 0.05 s
+  CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+  CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+== FreeClimb on a69dfb904 12-23 07:38 CLIMB-2 B28 (the director's answers 12-23): straight over the edge into the hold, a shor
+  CLIMB1 GATE FAILED (3 lines)
+  CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.35 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+  CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+  CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+== FreeClimb on bd4e325bc 12-23 08:11 CLIMB-2 B29: the rifle is back in his hands 0.6 s after his feet are down, on every way 
+  CLIMB1 GATE FAILED (3 lines)
+  CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.35 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+  CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+  CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+== FreeClimb on 0df5a8045 12-23 08:30 CLIMB-2 B30 (Coder 2's five faults): gear on, Space at the 1 m gap jumps up to the edge 
+  CLIMB1 GATE FAILED (3 lines)
+  CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.35 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+  CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+  CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+== FreeClimb on 219e5ff20 12-23 09:20 CLIMB-2 B31: his back or side to a face takes no hold without Space, with Space he turns
+  CLIMB1 GATE FAILED (6 lines)
+  CLIMB1    FAIL face 65: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 65 deg, 12 cm)
+  CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 75 deg, 12 cm)
+  CLIMB1    FAIL face 85: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 85 deg, 12 cm)
+  CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+  CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+  CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+== FreeClimb on 6bd59f1e1 12-23 12:29 CLIMB-2 B32: at a slope's foot he gets up without the stiff pause; Ctrl under an edge no
+  CLIMB1 GATE FAILED (6 lines)
+  CLIMB1    FAIL face 65: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 65 deg, 12 cm)
+  CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 75 deg, 12 cm)
+  CLIMB1    FAIL face 85: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 85 deg, 12 cm)
+  CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+  CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+  CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+== FreeClimb on 533f72f99 12-23 13:15 CLIMB-2 B33: Coder 5's 52116f743 merged in; gate part near: the rifle raised near a wall
+  CLIMB1 GATE FAILED (6 lines)
+  CLIMB1    FAIL face 65: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 65 deg, 12 cm)
+  CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 75 deg, 12 cm)
+  CLIMB1    FAIL face 85: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 85 deg, 12 cm)
+  CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+  CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+  CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+== FreeClimb on 14ab78a70 12-23 20:05 Merge survival/raid-fix-1 94d24cfda into survival/siege-join: raid statics reset between
+  CLIMB1 GATE FAILED (6 lines)
+  CLIMB1    FAIL face 65: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 65 deg, 12 cm)
+  CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 75 deg, 12 cm)
+  CLIMB1    FAIL face 85: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 85 deg, 12 cm)
+  CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+  CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+  CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+== MixPlay on d6c35f49e 12-22 16:59 ANIM-2c: a held move key no longer cuts a climb (fresh press needed, no cut back onto th
+  ANIM1 GATE FAILED: climb to top: a foot jumps 3.9 cm at a hand-over (limit 3 cm); climb freehang: a foot jumps 4.1 cm at a hand-over (limit 3 cm); climb wall up: a foot jumps 3.5 cm at a hand-over (limit 3 cm); climb drop to freehang: a foot jumps 5.7 cm at a hand-over (limit 3 cm); climb drop to freehang: left toe at 1.93 s (a change of clip) jumps 5.7 cm at a hand-over (knee limit 5 cm); climb drop to freehang: a foot slides 7.2 cm in a blend; climb down: right knee at 3.32 s (the last blend) jumps 5.5 cm at a hand-over (knee limit 5 cm); climb down: a foot slides 8.1 cm in a blend; climb drop to freehang, drop 0.73: left hand at 0.92 s goes 81.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.03: right hand at 1.13 s goes 20.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.33: left hand at 1.48 s goes 26.5 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.63: right hand at 2.53 s goes 28.6 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.93: right hand at 2.53 s goes 28.6 cm in a frame after the out (limit 15); climb drop to freehang, drop 2.23: right hand at 2.52 s goes 28.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 2.53: right hand at 2.68 s goes 26.0 cm in a frame after the out (limit 15)
+
+== MixPlay on 8c8b0f44a 12-22 22:01 ANIM-2f2: he slides down a shape's face steeper than the hands top (let go of W at the e
+  ANIM1 GATE FAILED: climb to top: a foot jumps 3.9 cm at a hand-over (limit 3 cm); climb freehang: a foot jumps 4.1 cm at a hand-over (limit 3 cm); climb wall up: a foot jumps 3.5 cm at a hand-over (limit 3 cm); climb drop to freehang: a foot jumps 5.7 cm at a hand-over (limit 3 cm); climb drop to freehang: left toe at 1.93 s (a change of clip) jumps 5.7 cm at a hand-over (knee limit 5 cm); climb drop to freehang: a foot slides 9.1 cm in a blend; climb down: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb down: a foot slides 8.3 cm in a blend; climb drop to freehang, drop 0.73: left hand at 0.92 s goes 81.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.03: right hand at 1.15 s goes 20.8 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.33: left hand at 1.47 s goes 26.0 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.63: right hand at 2.52 s goes 28.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.93: right hand at 2.52 s goes 28.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 2.23: right hand at 2.53 s goes 28.6 cm in a frame after the out (limit 15); climb drop to freehang, drop 2.53: right hand at 2.67 s goes 26.1 cm in a frame after the out (limit 15)
+
+== MixPlay on 0cfe713f3 12-22 22:06 ANIM-3 first step: low and middle climbs faster with the clips we have. Under 1.0 m the 
+  ANIM1 GATE FAILED: climb to top: a foot jumps 3.9 cm at a hand-over (limit 3 cm); climb freehang: a foot jumps 4.1 cm at a hand-over (limit 3 cm); climb wall up: a foot jumps 3.5 cm at a hand-over (limit 3 cm); climb drop to freehang: a foot jumps 5.7 cm at a hand-over (limit 3 cm); climb drop to freehang: left toe at 1.93 s (a change of clip) jumps 5.7 cm at a hand-over (knee limit 5 cm); climb drop to freehang: a foot slides 9.1 cm in a blend; climb down: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb down: a foot slides 8.3 cm in a blend; climb drop to freehang, drop 0.73: left hand at 0.92 s goes 81.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.03: right hand at 1.13 s goes 20.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.33: left hand at 1.47 s goes 26.0 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.63: right hand at 2.52 s goes 28.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.93: right hand at 2.53 s goes 28.6 cm in a frame after the out (limit 15); climb drop to freehang, drop 2.23: right hand at 2.53 s goes 28.6 cm in a frame after the out (limit 15); climb drop to freehang, drop 2.53: right hand at 2.68 s goes 26.0 cm in a frame after the out (limit 15)
+
+== MixPlay on 41c84cb20 12-22 22:26 ANIM-3 mantle: 0.85-1.9 m goes up by 'climb low b' from 1.85 s of it (both hands on the 
+  ANIM1 GATE FAILED: climb to top: a foot jumps 3.9 cm at a hand-over (limit 3 cm); climb low b: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb freehang: a foot jumps 4.1 cm at a hand-over (limit 3 cm); climb wall up: a foot jumps 3.5 cm at a hand-over (limit 3 cm); climb drop to freehang: a foot jumps 5.7 cm at a hand-over (limit 3 cm); climb drop to freehang: left toe at 1.93 s (a change of clip) jumps 5.7 cm at a hand-over (knee limit 5 cm); climb drop to freehang: a foot slides 9.1 cm in a blend; climb down: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb down: a foot slides 8.3 cm in a blend; climb drop to freehang, drop 0.73: left hand at 0.92 s goes 81.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.03: right hand at 1.13 s goes 20.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.33: left hand at 1.47 s goes 26.0 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.63: right hand at 2.52 s goes 28.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.93: right hand at 2.53 s goes 28.6 cm in a frame after the out (limit 15); climb drop to freehang, drop 2.23: right hand at 2.53 s goes 28.6 cm in a frame after the out (limit 15); climb drop to freehang, drop 2.53: right hand at 2.67 s goes 26.1 cm in a frame after the out (limit 15)
+
+== MixPlay on 84d9839b3 12-22 22:38 ANIM-3 low step: under 0.85 m he jumps up onto the top by 'climb hop' from where he stan
+  ANIM1 GATE FAILED: climb to top: a foot jumps 3.9 cm at a hand-over (limit 3 cm); climb low b: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb hop: a hand goes 12.4 cm in a frame in the last blend (limit 10); climb hop: a foot jumps 3.7 cm at a hand-over (limit 3 cm); climb freehang: a foot jumps 4.1 cm at a hand-over (limit 3 cm); climb wall up: a foot jumps 3.5 cm at a hand-over (limit 3 cm); climb drop to freehang: a foot jumps 5.7 cm at a hand-over (limit 3 cm); climb drop to freehang: left toe at 1.93 s (a change of clip) jumps 5.7 cm at a hand-over (knee limit 5 cm); climb drop to freehang: a foot slides 9.1 cm in a blend; climb down: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb down: a foot slides 8.3 cm in a blend; climb drop to freehang, drop 0.73: left hand at 0.92 s goes 93.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.03: right hand at 1.15 s goes 20.8 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.33: left hand at 1.48 s goes 26.5 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.63: right hand at 2.53 s goes 28.6 cm in a frame after the out (limit 15); climb drop to freehang, drop 1.93: right hand at 2.52 s goes 28.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 2.23: right hand at 2.52 s goes 28.9 cm in a frame after the out (limit 15); climb drop to freehang, drop 2.53: right hand at 2.68 s goes 26.0 cm in a frame after the out (limit 15)
+
+== One on 913568d07 12-11 00:39 S0-SNOW-MERGE items 4, 5 + CLEAR: day/night clock, debug save, clear weather in Survival
+  ONE OK   snowfall outside the drift window (120 m away): lags 0.00 cm (under the 1.0 cm write step), caught up exactly when reached (35.00 -> 35.40 cm)
+  ONE OK   the drift window follows the walk: 44 m walked, window moves 0, the player 35 m inside its open edges
+  ONE OK   the 60 m drift window spread over frames (budget 1.5 ms): 2756 game frames measured, drift p99 1.91 ms, max 3.99 ms, 18 frames at 2 ms or more
+  ONE 12_clear_midday: 12:23, sun 22.0 deg, sun colour 1.00 0.97 0.92 x 1.15, zenith 0.05 0.22 0.58, fog 0.62 0.73 0.88 at 80-650 m, far clip 655 m, chunks waiting 0
+  ONE CHECK PASSED
+
+== One on 42363cd1f 12-11 05:00 WORLD-DRIFT seam: coarse valley drift outside Survival_One's fine window
+  ONE OK   snowfall outside the drift window (120 m away): lags 0.40 cm (under the 1.0 cm write step), caught up exactly when reached (23.44 -> 23.84 cm)
+  ONE OK   the drift window follows the walk: 54 m walked, window moves 1, the player 51 m inside its open edges
+  ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 6948 game frames measured, drift p99 2.11 ms, max 4.73 ms, 226 frames at 2 ms or more
+  ONE 12_clear_midday: 12:23, sun 22.0 deg, sun colour 1.00 0.97 0.92 x 1.15, zenith 0.05 0.22 0.58, fog 0.62 0.73 0.88 at 80-650 m, far clip 655 m, chunks waiting 0
+  ONE CHECK FAILED
+
+== One on 1be71ff85 12-11 09:45 PERF-1 (f): out in the fog a chunk redraws on a coarser step (3 mm to the fog's start, u
+  ONE OK   snowfall outside the drift window (120 m away): lags 0.40 cm (under the 1.0 cm write step), caught up exactly when reached (23.44 -> 23.83 cm)
+  ONE OK   the drift window follows the walk: 54 m walked, window moves 1, the player 51 m inside its open edges
+  ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 12494 game frames measured, drift p99 3.57 ms, max 7.93 ms, 386 frames at 2 ms or more
+  ONE 12_clear_midday: 12:23, sun 22.0 deg, sun colour 1.00 0.97 0.92 x 1.15, zenith 0.05 0.22 0.58, fog 0.62 0.73 0.88 at 80-650 m, far clip 655 m, chunks waiting 0
+  ONE CHECK FAILED
+
+== One on 4e0f29aa1 12-12 20:40 DRIFT-TEST (the Lead 12-12): the frame-budget test measures a second pass after a warm-u
+  ONE OK   snowfall outside the drift window (120 m away): lags 0.40 cm (under the 1.0 cm write step), caught up exactly when reached (23.44 -> 23.83 cm)
+  ONE OK   the drift window follows the walk: 54 m walked, window moves 1, the player 51 m inside its open edges
+  ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 13286 game frames measured, drift p99 3.30 ms, max 7.74 ms, 343 frames at 2 ms or more
+  ONE 12_clear_midday: 12:23, sun 22.0 deg, sun colour 1.00 0.97 0.92 x 1.15, zenith 0.05 0.22 0.58, fog 0.62 0.73 0.88 at 80-650 m, far clip 655 m, chunks waiting 0
+  ONE CHECK FAILED
+
+== One on b9a241dca 12-13 13:07 Merge survival/snow-edge-look f9ca8d4d into survival/merge-12-13
+  ONE OK   snowfall outside the drift window (120 m away): lags 0.40 cm (under the 1.0 cm write step), caught up exactly when reached (23.44 -> 23.83 cm)
+  ONE OK   the drift window follows the walk: 48 m walked, window moves 1, the player 56 m inside its open edges
+  ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 9919 game frames measured, drift p99 3.76 ms, max 8.78 ms, 388 frames at 2 ms or more
+  ONE 12_clear_midday: 12:23, sun 22.0 deg, sun colour 1.00 0.97 0.92 x 1.15, zenith 0.05 0.22 0.58, fog 0.62 0.73 0.88 at 80-650 m, far clip 655 m, chunks waiting 0
+  ONE CHECK FAILED
+
+== One on 7422ee202 12-13 14:32 GATE-DET (Lead 12-13): gates run on a fixed clock from the first play frame, the snow's 
+  ONE OK   snowfall outside the drift window (120 m away): lags 0.40 cm (under the 1.0 cm write step), caught up exactly when reached (23.44 -> 23.84 cm)
+  ONE OK   the drift window follows the walk: 48 m walked, window moves 1, the player 56 m inside its open edges
+  ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 11234 game frames measured, drift p99 3.22 ms, max 8.30 ms, 337 frames at 2 ms or more
+  ONE 12_clear_midday: 12:23, sun 22.0 deg, sun colour 1.00 0.97 0.92 x 1.15, zenith 0.05 0.22 0.58, fog 0.62 0.73 0.88 at 80-650 m, far clip 655 m, chunks waiting 0
+  ONE CHECK FAILED
+
+== One on e5b6f7cc1 12-13 16:45 WX-DAY 1: the WX-0 white day on the survival scenes (Lead 12-13)
+  ONE OK   snowfall outside the drift window (120 m away): lags 0.40 cm (under the 1.0 cm write step), caught up exactly when reached (23.44 -> 23.84 cm)
+  ONE OK   the drift window follows the walk: 48 m walked, window moves 1, the player 56 m inside its open edges
+  ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 10849 game frames measured, drift p99 3.46 ms, max 7.52 ms, 318 frames at 2 ms or more
+  ONE 12_clear_midday: 12:23, sun 22.0 deg, sun colour 1.00 0.97 0.92 x 1.15, zenith 0.05 0.22 0.58, fog 0.62 0.73 0.88 at 80-650 m, far clip 655 m, chunks waiting 0
+  ONE CHECK FAILED
+
+== One on 2352dc6b6 12-13 17:19 SNOW-LADDER 1: one snow intensity (snowfall + wind) drives flakes, wind streaks, near la
+  ONE OK   snowfall outside the drift window (120 m away): lags 0.40 cm (under the 1.0 cm write step), caught up exactly when reached (23.44 -> 23.84 cm)
+  ONE OK   the drift window follows the walk: 48 m walked, window moves 1, the player 56 m inside its open edges
+  ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 10529 game frames measured, drift p99 3.72 ms, max 9.98 ms, 356 frames at 2 ms or more
+  ONE 12_clear_midday: 12:23, sun 22.0 deg, sun colour 1.00 0.97 0.92 x 1.15, zenith 0.05 0.22 0.58, fog 0.62 0.73 0.88 at 5-41 m, far clip 46 m, chunks waiting 0
+  ONE FAIL CLEAR midday: a deep blue sky, a strong sun, the fog far back
+  ONE CHECK FAILED
+
+== Swarm LifeGate on 14ab78a70 12-23 20:05 Merge survival/raid-fix-1 94d24cfda into survival/siege-join: raid statics reset between
+  SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 28 hits, 0 killed, best one shot 0 killed; colliders on 22
+  SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through

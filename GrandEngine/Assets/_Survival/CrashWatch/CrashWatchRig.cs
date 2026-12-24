@@ -29,6 +29,7 @@ namespace GE.Survival.CrashWatch
             if (!hooked) { hooked = true; SceneManager.sceneLoaded += (s, m) => Attach(); }
             Attach();
         }
+        public static float DayStartHour = 12f; bool dayStartDone;
         public static bool PlayOn;                  // WORLD-CW-4: on for one Play only (the editor menu 'Play the Watcher walk'); the asset on disk stays off
         public static bool SwitchedOn(CrashWatchSettings s) => ForceOn || PlayOn || (s && s.on) || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashWatch") >= 0;
         static void Attach()
@@ -135,6 +136,7 @@ namespace GE.Survival.CrashWatch
         WoodFire laidW; int laidRestarts = -1;
 
         // ---- facts for the probe ----
+        public readonly Dictionary<string, float> HullTiltDeg = new Dictionary<string, float>(), HullSlopeDeg = new Dictionary<string, float>(); // how far each hull leans with the ground
         public bool Built { get; private set; }             // the Watcher is seated
         public bool CrashLaid { get; private set; }
         public string StartFace { get; private set; } = "-";  // the clock's face as the start was laid
@@ -163,15 +165,21 @@ namespace GE.Survival.CrashWatch
         float G(float x, float z) => T.Ground.SurfaceHeight(x, z);
 
         void OnEnable() { RenderPipelineManager.beginCameraRendering += OnCam; }
-        void OnDisable() { RenderPipelineManager.beginCameraRendering -= OnCam; if (I == this) I = null; }
+        void OnDisable() { if (fire && fire.LandsOn == LandsOnFire) fire.LandsOn = null; catchWait.Clear(); RenderPipelineManager.beginCameraRendering -= OnCam; if (I == this) I = null; }
 
+        public static readonly int[] BadCrashSeeds = { 8, 12, 20, 21, 25, 26, 30, 35, 38, 40 }; public static int SeedRefused { get; private set; }
         void Update()
         {
             if (!one) one = FindAnyObjectByType<OneRig>(); if (!ns) ns = FindAnyObjectByType<NightScene>(); if (!fire) fire = FindAnyObjectByType<WoodFireRig>();
             if (!T || !T.Ready || !one || !one.Ready || !ns || !ns.Done || !fire || !fire.Ready || fire.W == null) return;
+            // Lead 12-24 (the Level Designer's fault list): the crash is the fixed point on every seed, and on these ten it is open water or a 22 to 38 degree slope. Until a crash place per seed is in (LD-CRASH-PLACE-1) such a seed is refused: the world is seed 1
+            if (System.Array.IndexOf(BadCrashSeeds, T.Seed) >= 0) { Debug.LogWarning($"CW crash: seed {T.Seed} is REFUSED (the crash point there is open water or a steep slope; Level Designer 12-24). The world is made on seed 1 instead"); SeedRefused = T.Seed; T.NewSeed(1); return; }
             // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
             if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); }
+            // Lead 12-24 (the director's first play): the start line begins by day. The decided first night (the hull with a fed fire) is not in this play: at 20:00 the walk to the sleeper freezes him 190 m out. Once per Play, live switch DayStartHour (0 = the 20:00 wake as before)
+            if (PlayOn && DayStartHour > 0f && !dayStartDone && one.Clock != null && one.DaySettings) { dayStartDone = true; one.Clock.Set(HourToT(one.DaySettings.clock, DayStartHour)); Debug.Log($"CW crash: the start line begins by day, the clock set to {one.Clock.Face} (CrashWatchRig.DayStartHour {DayStartHour:0.#})"); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
+            CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); // the cover rocks need the crash laid and the Watcher's eye placed
             HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
@@ -199,6 +207,47 @@ namespace GE.Survival.CrashWatch
         }
 
         static Transform Find(Transform root, string name) { foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t; return null; }
+        readonly Dictionary<string, Quaternion> hullQ = new Dictionary<string, Quaternion>();
+        public readonly Dictionary<string, string> HullFitNote = new Dictionary<string, string>();
+        static readonly RaycastHit[] fitHits = new RaycastHit[32];
+        // The Lead 12-24: no hull sits on top of the snow; each end of its floor lies 10 to 30 cm under the snow outside.
+        // The floor is measured (lines from above, as the gate does), then the hull group pitches along its length and sinks until both ends lie hullEndUnderM under.
+        void FitHull(Transform[] all, string k)
+        {
+            Transform h = null; foreach (var t in all) if (t.name == "HULL_" + k) h = t; var mc = h ? h.GetComponent<MeshCollider>() : null; var mf = h ? h.GetComponent<MeshFilter>() : null; if (!mc || !mf || !mf.sharedMesh) return;
+            var group = new List<Transform>(); foreach (var t in all) if (HullGroup(t.name) == k) group.Add(t);
+            string note = "";
+            for (int pass = 0; pass < 3; pass++)
+            {
+                Physics.SyncTransforms(); var b = mc.bounds; var m = mf.sharedMesh; var ax = Vector3.right; float best = 0f;
+                foreach (var a in new[] { h.right, h.up, h.forward }) { var f = new Vector3(a.x, 0f, a.z); var loc = h.InverseTransformDirection(a); float len = (Mathf.Abs(loc.x) * m.bounds.size.x + Mathf.Abs(loc.y) * m.bounds.size.y + Mathf.Abs(loc.z) * m.bounds.size.z) * f.magnitude; if (len > best) { best = len; ax = f.normalized; } }
+                var cells = new List<Vector2>(); float sMin = 1e9f, sMax = -1e9f;
+                for (float x = b.min.x; x <= b.max.x; x += 0.4f) for (float z = b.min.z; z <= b.max.z; z += 0.4f)
+                {
+                    float top = -99f; var from = new Vector3(x, b.max.y + 1f, z); float left = b.size.y + 4f;
+                    for (int n = 0; n < 16 && left > 0f && mc.Raycast(new Ray(from, Vector3.down), out var fh, left); n++)
+                    {
+                        if (fh.normal.y > 0.8f && mc.Raycast(new Ray(fh.point + Vector3.up * 0.1f, Vector3.up), out _, 12f)) top = fh.point.y; // an up-facing face with the hull over it; the lowest one is the floor
+                        left -= fh.distance + 0.02f; from = fh.point + Vector3.down * 0.02f;
+                    }
+                    if (top < -90f) continue; float over = top - G(x, z); if (over > 1f) continue; // a torn ledge, not the floor
+                    float s = (x - b.center.x) * ax.x + (z - b.center.z) * ax.z; cells.Add(new Vector2(s, over)); sMin = Mathf.Min(sMin, s); sMax = Mathf.Max(sMax, s);
+                }
+                float a0 = 0f, a1 = 0f, s0 = 0f, s1 = 0f; int n0 = 0, n1 = 0;
+                foreach (var c in cells) { if (c.x < sMin + 1.5f) { a0 += c.y; s0 += c.x; n0++; } else if (c.x > sMax - 1.5f) { a1 += c.y; s1 += c.x; n1++; } }
+                if (n0 == 0 || n1 == 0 || sMax - sMin < 3f) { note = "no floor found to fit"; break; }
+                a0 /= n0; a1 /= n1; s0 /= n0; s1 /= n1;
+                float deg = Mathf.Clamp(Mathf.Atan2(a1 - a0, s1 - s0) * Mathf.Rad2Deg, -S.hullFitMaxDeg, S.hullFitMaxDeg); // positive: the far end tips down
+                var q = Quaternion.AngleAxis(deg, Vector3.Cross(Vector3.up, ax)); var pivot = new Vector3(b.center.x, b.center.y, b.center.z) + ax * ((s0 + s1) * 0.5f);
+                float drop = -S.hullEndUnderM - (a0 + a1) * 0.5f;
+                var pos = new Vector3[group.Count]; var rot = new Quaternion[group.Count];
+                for (int i = 0; i < group.Count; i++) { pos[i] = pivot + q * (group[i].position - pivot) + Vector3.up * drop; rot[i] = q * group[i].rotation; }
+                for (int i = 0; i < group.Count; i++) group[i].SetPositionAndRotation(pos[i], rot[i]); // parents first (the list is in that order)
+                hullQ[k] = q * hullQ[k]; note = $"ends {-a0 * 100f:0} and {-a1 * 100f:0} cm under before pass {pass + 1}, pitched {deg:0.0} degrees, moved {drop * 100f:0} cm";
+                if (Mathf.Abs(deg) < 0.3f && Mathf.Abs(drop) < 0.03f) break;
+            }
+            Physics.SyncTransforms(); HullTiltDeg[k] = Quaternion.Angle(Quaternion.identity, hullQ[k]); HullFitNote[k] = note; if (k == "Mid") HullMid = mc.bounds.center;
+        }
         static string HullGroup(string n)
         {
             foreach (var k in new[] { "Mid", "Nose", "Tail" }) if (n.StartsWith("HULL_" + k) || n.StartsWith("MRK_" + k + "_")) return k;
@@ -227,6 +276,7 @@ namespace GE.Survival.CrashWatch
             if (!prefab) { Debug.LogError("CW: CrashSite_v02 model missing (Resources/CrashWatch)"); return; }
             crashRoot = new GameObject("Crash site (LD grey box CrashSite_v02)").transform;
             var inst = Instantiate(prefab).transform; inst.name = "CrashSite_v02";
+            bool colShapes = false; if (S.banksSolid && S.banksAsSnow) { var colPrefab = Resources.Load<GameObject>("CrashWatch/CrashDrifts_col"); if (colPrefab) { var ci = Instantiate(colPrefab, inst, false); ci.name = "CrashDrifts_col"; colShapes = true; } } // ART-BANK-1: Art's closed shapes, one COL_ for each BERM_, not drawn
             var sp = Find(inst, "PT_Spawn"); inst.position -= sp ? sp.position : inst.position; // the model's spawn point on the origin
             inst.SetParent(crashRoot, true);
 
@@ -258,30 +308,44 @@ namespace GE.Survival.CrashWatch
                 bank = Mat("CW snow bank (grey box)", new Color(0.86f, 0.88f, 0.9f), 0.05f), scorch = Mat("CW scorch (grey box)", new Color(0.05f, 0.05f, 0.055f), 0.05f),
                 mark = Mat("CW MARKER - stand-in (grey box)", new Color(0.85f, 0.45f, 0.1f), 0.1f);
             var all = inst.GetComponentsInChildren<Transform>(true);
+            Material snowMat = null; MaterialPropertyBlock snowBlock = null;
+            if (S.banksAsSnow && T.Chunks) { var gr = T.Chunks.GetComponentInChildren<MeshRenderer>(); if (gr) { snowMat = gr.sharedMaterial; snowBlock = new MaterialPropertyBlock(); gr.GetPropertyBlock(snowBlock); } }
             var shift = new Dictionary<string, float>();
-            foreach (var k in new[] { "Mid", "Nose", "Tail" }) { var h = Find(inst, "HULL_" + k); var r = h ? h.GetComponent<Renderer>() : null; if (r) { shift[k] = MeanGround(r.bounds) - baseY - S.hullSinkM; if (k == "Mid") HullMid = r.bounds.center; } }
-            var target = new Dictionary<Transform, Vector3>(); var drape = new List<Transform>(); float steep = 0f;
+            var tilt = new Dictionary<string, Quaternion>(); var pivot = new Dictionary<string, Vector3>(); HullTiltDeg.Clear();
+            foreach (var k in new[] { "Mid", "Nose", "Tail" })
+            {
+                var h = Find(inst, "HULL_" + k); var r = h ? h.GetComponent<Renderer>() : null; if (!r) continue; var hb = r.bounds;
+                shift[k] = MeanGround(hb) - baseY - S.hullSinkM - (k == "Mid" ? S.hullMoreSinkM.x : k == "Nose" ? S.hullMoreSinkM.y : S.hullMoreSinkM.z); if (k == "Mid") HullMid = hb.center;
+                // the Lead 12-24: no hull sits on top of the snow. Each hull leans with the ground under it, so no end stands in the air
+                float ex = hb.extents.x * 0.7f, ez = hb.extents.z * 0.7f, gx = (G(hb.center.x + ex, hb.center.z) - G(hb.center.x - ex, hb.center.z)) / (2f * ex), gz = (G(hb.center.x, hb.center.z + ez) - G(hb.center.x, hb.center.z - ez)) / (2f * ez);
+                var q = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, new Vector3(-gx, 1f, -gz).normalized), S.hullTiltMaxDeg); HullSlopeDeg[k] = Vector3.Angle(Vector3.up, new Vector3(-gx, 1f, -gz));
+                tilt[k] = q; pivot[k] = new Vector3(hb.center.x, baseY, hb.center.z); HullTiltDeg[k] = Quaternion.Angle(Quaternion.identity, q);
+            }
+            var target = new Dictionary<Transform, Vector3>(); var targetR = new Dictionary<Transform, Quaternion>(); var drape = new List<Transform>(); float steep = 0f;
             foreach (var t in all)
             {
                 var mr = t.GetComponent<MeshRenderer>(); if (!mr) continue; string n = t.name;
-                mr.sharedMaterial = n.StartsWith("MRK_") ? mark : n.StartsWith("SCORCH_") ? scorch : n.StartsWith("BERM_") ? bank : n.StartsWith("DEB_") ? deb : steel;
+                if (n.StartsWith("COL_")) { mr.enabled = false; drape.Add(t); continue; }
+                mr.sharedMaterial = n.StartsWith("MRK_") ? mark : n.StartsWith("SCORCH_") ? scorch : n.StartsWith("BERM_") ? bank : n.StartsWith("DEB_") ? deb : steel; if (n.StartsWith("BERM_") && snowMat) { mr.sharedMaterial = snowMat; mr.SetPropertyBlock(snowBlock); } // ART-BANK-1: the ground's own snow
                 if (n.StartsWith("SCORCH_")) { mr.shadowCastingMode = ShadowCastingMode.Off; }
                 if (n.StartsWith("SCORCH_") || n.StartsWith("BERM_")) { drape.Add(t); continue; }
                 string g = HullGroup(n); var c = mr.bounds.center;
                 float sh = g != null && shift.TryGetValue(g, out float gs) ? gs : G(c.x, c.z) - baseY;
-                target[t] = t.position + Vector3.up * sh;
+                target[t] = t.position + Vector3.up * sh; if (g != null && tilt.TryGetValue(g, out var tq)) { target[t] = pivot[g] + tq * (t.position - pivot[g]) + Vector3.up * sh; targetR[t] = tq * t.rotation; }
                 steep = Mathf.Max(steep, T.Gen.SlopeDeg(c.x, c.z, 2f));
                 if (Solid(n)) { var mfS = t.GetComponent<MeshFilter>(); if (mfS && mfS.sharedMesh) { t.gameObject.AddComponent<MeshCollider>().sharedMesh = mfS.sharedMesh; SolidParts++; } } // CW-18: the bench stack he can climb
                 if (n.StartsWith("HULL_") || n.StartsWith("WING_") || n.StartsWith("ENG_") || n.StartsWith("DEB_")) { var mf = t.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh) { var mc = t.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = n.StartsWith("HULL_") && S.hullShelter ? BothSides(mf.sharedMesh) : mf.sharedMesh; if (S.hullShelter && n.StartsWith("HULL_") && one.Snow) { HullWalls.Add(mc); one.Snow.ExtraWalls.Add(mc); one.Snow.ExtraShare[mc] = 1f; } } }
             }
-            foreach (var t in all) if (target.TryGetValue(t, out var p)) t.position = p; // parents first (the list is in that order)
+            foreach (var t in all) if (target.TryGetValue(t, out var p)) { if (targetR.TryGetValue(t, out var pr)) t.rotation = pr; t.position = p; } // parents first (the list is in that order)
+            if (S.hullEndUnderM > 0f) { foreach (var k in new[] { "Mid", "Nose", "Tail" }) { hullQ[k] = tilt.TryGetValue(k, out var q0) ? q0 : Quaternion.identity; FitHull(all, k); } }
             foreach (var t in drape)
             {
-                var mf = t.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh || !mf.sharedMesh.isReadable) continue;
+                var mf = t.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh || !mf.sharedMesh.isReadable) { if (t.name.StartsWith("COL_")) Debug.LogError("CRASHWATCH solid drift shape cannot be read: " + t.name); continue; }
                 float lift = t.name.StartsWith("SCORCH_") ? 0.06f : 0f;
                 // the model's faces are far wider than the ground's bumps: cut each face in four until its edges are short, then lay every corner on the snow
                 var vl = new List<Vector3>(mf.sharedMesh.vertices); var tl = new List<int>(mf.sharedMesh.triangles);
-                for (int pass = 0; pass < 6 && tl.Count < 150000; pass++)
+                bool isBank = t.name.StartsWith("BERM_"); int v0 = vl.Count;
+                for (int pass = 0; pass < 6 && tl.Count < 150000 && !(isBank && S.banksAsSnow); pass++)
                 {
                     float longest = 0f; for (int i = 0; i < tl.Count; i += 3) { Vector3 a = t.TransformPoint(vl[tl[i]]), b = t.TransformPoint(vl[tl[i + 1]]), c = t.TransformPoint(vl[tl[i + 2]]); longest = Mathf.Max(longest, (a - b).magnitude, (b - c).magnitude, (c - a).magnitude); }
                     if (longest <= 2f) break;
@@ -295,8 +359,8 @@ namespace GE.Survival.CrashWatch
                     tl = nt;
                 }
                 for (int i = 0; i < vl.Count; i++) { var w = t.TransformPoint(vl[i]); w.y = G(w.x, w.z) + (w.y - baseY) + lift; vl[i] = t.InverseTransformPoint(w); }
-                var m = new Mesh { name = mf.sharedMesh.name + " (draped)", indexFormat = IndexFormat.UInt32 }; m.SetVertices(vl); m.SetTriangles(tl, 0); m.RecalculateBounds(); m.RecalculateNormals(); mf.sharedMesh = m;
-                if (Solid(t.name)) { var mc = t.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = m; SolidParts++; } // CW-18: a bank he can stand on
+                var m = new Mesh { name = mf.sharedMesh.name + " (draped)", indexFormat = IndexFormat.UInt32 }; m.SetVertices(vl); m.SetTriangles(tl, 0); if (vl.Count == v0) { var src = mf.sharedMesh; if (src.uv.Length == v0) m.uv = src.uv; if (src.uv2.Length == v0) m.uv2 = src.uv2; if (src.colors32.Length == v0) m.colors32 = src.colors32; } else if (isBank) Debug.LogWarning("CRASHWATCH bank cut into smaller faces, its snow marks are lost: " + t.name); m.RecalculateBounds(); m.RecalculateNormals(); mf.sharedMesh = m;
+                if (t.name.StartsWith("COL_") || ((Solid(t.name) || (isBank && S.banksSolid)) && !(isBank && colShapes))) { var mc = t.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = m; SolidParts++; } // CW-18: a bank he can stand on
             }
             CrashSteepest = steep;
 
@@ -364,9 +428,11 @@ namespace GE.Survival.CrashWatch
         readonly List<(Vector3 a, Vector3 b, float r, float left)> hotSegs = new List<(Vector3, Vector3, float, float)>(); public Vector3 FeedMid { get; private set; }
         void FeedTick()
         {
+            fire.LandsOn = LandsOnFire;
+            foreach (var p in handsWere) if (CrashLaid && !fire.Hands.Contains(p) && fire.W.Pieces.Contains(p) && !p.AnyHot) catchWait[p] = Time.time;
             if (S.feedLays && CrashLaid && fire.Fed > fedWas)
                 foreach (var p in handsWere) if (!fire.Hands.Contains(p) && fire.W.Pieces.Contains(p)) LayOnFire(p);
-            fedWas = fire.Fed; handsWere.Clear(); handsWere.AddRange(fire.Hands); HearthTick();
+            fedWas = fire.Fed; handsWere.Clear(); handsWere.AddRange(fire.Hands); HearthTick(); CatchTick();
         }
         // CW-19: a thin lath that burns thinner is woken by the shared rest rule and creeps down the hull floor: after some hours the whole hull
         // fire lay 1 m from where he feeds it (seed 2). The hull fire's own wood and what is laid on it burns down where it lies: sideways it
@@ -409,9 +475,10 @@ namespace GE.Survival.CrashWatch
             bool hadP = fire.PlacedAt.TryGetValue(p.Id, out float t0), hadC = fire.CaughtAfter.TryGetValue(p.Id, out float c0); fire.PlaceAt(p, (a + b) * 0.5f, b - a, false); p.A = a; p.B = b; p.Layout();
             if (hadP) fire.PlacedAt[p.Id] = t0; if (hadC) fire.CaughtAfter[p.Id] = c0; // it was not laid anew
         }
-        bool LayOnFire(WoodPiece p)
+        // the hot part of any fire's wood nearest the crosshair, m from it (its point, or its line of sight); fills hotSegs
+        Vector3? probeAim; public float HotNear(WoodPiece p, out Vector3 at)
         {
-            var aim = fire.AimPoint; var eye = one.Valley.Camera.Cam.transform; float near = float.MaxValue; Vector3 at = aim; hotSegs.Clear();
+            var aim = probeAim ?? fire.AimPoint; var eye = one.Valley.Camera.Cam.transform; float near = float.MaxValue; at = aim; hotSegs.Clear();
             foreach (var o in fire.W.Pieces)
             {
                 if (o == p || o.Held) continue;
@@ -419,9 +486,38 @@ namespace GE.Survival.CrashWatch
                 {
                     if (o.S[i].S != SegState.Burning && o.S[i].S != SegState.Ember) continue;
                     WoodFire.SegEnds(o, i, out var a, out var b); hotSegs.Add((a, b, o.R, (o.S[i].S == SegState.Burning ? 1f : 0.5f) * Mathf.Clamp01(o.S[i].Kg0 > 0f ? o.S[i].Kg / o.S[i].Kg0 : 0f))); WoodFire.Closest(eye.position, eye.position + eye.forward * 8f, a, b, out var l1, out var l2);
-                    float d = Mathf.Min(Flat((a + b) * 0.5f - aim).magnitude, (l2 - l1).magnitude * S.feedOnM / Mathf.Max(0.05f, S.feedLookM)); if (d < near) { near = d; at = (a + b) * 0.5f; }
+                    float d = Mathf.Min(Flat((a + b) * 0.5f - aim).magnitude, probeAim != null ? 9f : (l2 - l1).magnitude * S.feedOnM / Mathf.Max(0.05f, S.feedLookM)); if (d < near) { near = d; at = (a + b) * 0.5f; }
                 }
             }
+            return near;
+        }
+        // CW-20 (Lead 12-23): the words "on the fire" are said only for wood the crash lays on the hot wood (the same test, S.feedOnM)
+        bool LandsOnFire(WoodPiece p) => !S.feedLays || !CrashLaid || HotNear(p, out _) <= S.feedOnM;
+        // probe only: a piece laid as his hand lays it with the crosshair on this point
+        public bool ProbeLay(WoodPiece p, Vector3 aim) { probeAim = aim; bool ok = LayOnFire(p); probeAim = null; catchWait[p] = Time.time; return ok; }
+        // CW-20 (Lead 12-23, "every action answers"): cold wood he put by a crash fire that will not catch says so. The rule itself is the fire's:
+        // fresh wood on a flame or an ember catches; a fire with no ember left is dead and needs a flame brought to it
+        readonly Dictionary<WoodPiece, float> catchWait = new Dictionary<WoodPiece, float>(); readonly List<WoodPiece> catchDone = new List<WoodPiece>(); public string CatchSaid { get; private set; } = "";
+        void CatchTick()
+        {
+            if (catchWait.Count == 0) return; catchDone.Clear();
+            foreach (var kv in catchWait)
+            {
+                var p = kv.Key; float t = Time.time - kv.Value; if (p == fire.Dragged || fire.Hands.Contains(p) || !fire.W.Pieces.Contains(p) || t > 120f) { catchDone.Add(p); continue; } if (p.Held && t < 3f) continue; /* still falling: the hold counts it as held until it rests; on hard ground it can creep for many seconds, so he is answered after 3 */
+                if (p.AnyHot) { catchDone.Add(p); if (t > 3f) Told($"the {p.Name} caught"); continue; }
+                if (t < 1.2f) continue; // it comes to rest first
+                float gap = 9f, place = 9f; foreach (var o in fire.W.Pieces) { if (o == p || o.Held || !o.AnyHot) continue; for (int i = 0; i < o.S.Length; i++) { if (o.S[i].S != SegState.Burning && o.S[i].S != SegState.Ember) continue; WoodFire.SegEnds(o, i, out var a, out var b); WoodFire.Closest(a, b, p.A, p.B, out var c1, out var c2); gap = Mathf.Min(gap, Mathf.Max(0f, (c2 - c1).magnitude - o.R - p.R)); } }
+                if (gap <= fire.W.Set.contactGapM) { if (t < S.noCatchSayS) continue; catchDone.Add(p); if (Flat(p.Mid - one.Valley.Player.transform.position).magnitude < 8f) Told($"the {p.Name} has not caught: it needs a flame"); continue; }
+                void Near(Vector3 f) { WoodFire.Closest(p.A, p.B, f, f + Vector3.up * 0.01f, out var e1, out _); place = Mathf.Min(place, Flat(e1 - f).magnitude); }
+                for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++) if (FireWood[i].Count > 0) Near(FirePoints[i]); if (HullNightLaid) Near(HullFireAt);
+                Debug.Log($"CW wood: the {p.Name} at rest cold, {gap:0.00} m from hot wood, {place:0.00} m from a crash fire's middle"); catchDone.Add(p); if (gap <= S.feedOnM) Told($"the {p.Name} lies beside the fire: it will not catch there"); else if (place <= S.feedOnM) Told($"the fire is out: the {p.Name} will not catch, it needs a flame");
+            }
+            foreach (var p in catchDone) catchWait.Remove(p);
+        }
+        void Told(string m) { CatchSaid = m; fire.Say(m, 5f); }
+        bool LayOnFire(WoodPiece p)
+        {
+            var aim = probeAim ?? fire.AimPoint; var eye = one.Valley.Camera.Cam.transform; float near = HotNear(p, out var at);
             if (near > S.feedOnM)
             {
                 float ad = float.MaxValue, rd = float.MaxValue; Vector3 hm = Vector3.zero; foreach (var h in hotSegs) { var c = (h.a + h.b) * 0.5f; hm += c / hotSegs.Count; ad = Mathf.Min(ad, Flat(c - aim).magnitude); WoodFire.Closest(eye.position, eye.position + eye.forward * 8f, h.a, h.b, out var l1, out var l2); rd = Mathf.Min(rd, (l2 - l1).magnitude); }
@@ -500,18 +596,23 @@ namespace GE.Survival.CrashWatch
             myWood.Add(p); return p;
         }
         // the standable, roofed floor of the three hull parts, 0.25 m cells (reached from outside on foot); tall = 1.8 m of head room
+        public string HullCellsNote { get; private set; } = "";
         public List<(string part, Vector3 at, bool tall)> HullCells()
         {
-            var res = new List<(string, Vector3, bool)>(); const float cell = 0.25f;
+            var res = new List<(string, Vector3, bool)>(); const float cell = 0.25f; HullCellsNote = "";
             foreach (var col in HullWalls)
             {
                 var rr = col.GetComponent<Renderer>(); if (!rr || (rr.name != "HULL_Mid" && rr.name != "HULL_Nose" && rr.name != "HULL_Tail")) continue;
                 var b = rr.bounds; int nx = Mathf.CeilToInt(b.size.x / cell) + 8, nz = Mathf.CeilToInt(b.size.z / cell) + 8; var free = new bool[nx * nz]; var roof = new bool[nx * nz]; var tall = new bool[nx * nz];
                 float x0 = b.min.x - 4 * cell, z0 = b.min.z - 4 * cell;
-                bool Hit(Collider c) => c && crashRoot && c.transform.IsChildOf(crashRoot);
+                bool Bank(Collider c) => c && (c.name.StartsWith("COL_") || c.name.StartsWith("BERM_")); bool Hit(Collider c) => c && crashRoot && c.transform.IsChildOf(crashRoot) && !Bank(c); var onBank = new bool[nx * nz]; var ys = new float[nx * nz];
                 for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
                 {
                     float x = x0 + i * cell, z = z0 + j * cell, y = T.Gen.Height(x, z);
+                    // ART-BANK-1: a solid drift wedge in a hull end is ground he walks over, not a wall; no fire and no seat is put on one
+                    { float wy = y; foreach (var hit in Physics.RaycastAll(new Vector3(x, y + 6f, z), Vector3.down, 7f, ~0, QueryTriggerInteraction.Ignore)) if (Bank(hit.collider) && hit.point.y > wy) wy = hit.point.y; onBank[j * nx + i] = wy > y + 0.05f; y = wy; }
+                    // the Lead 12-24: the steel floor may stand bare over the snow in the middle of a hull: he stands on it there
+                    if (Physics.Raycast(new Vector3(x, y + 1f, z), Vector3.down, out var fl, 1.3f, ~0, QueryTriggerInteraction.Ignore) && Hit(fl.collider) && fl.normal.y > 0.7f && fl.point.y > y) y = fl.point.y; ys[j * nx + i] = y;
                     bool Free(float top) { foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + top - 0.3f, z), 0.3f)) if (Hit(c)) return false; return true; }
                     bool rf = false; foreach (var hit in Physics.RaycastAll(new Vector3(x, y + 0.3f, z), Vector3.up, 12f)) if (Hit(hit.collider) && hit.collider.name.StartsWith("HULL_")) { rf = true; break; }
                     bool cr = Free(1.1f); free[j * nx + i] = cr; tall[j * nx + i] = cr && Free(1.8f); roof[j * nx + i] = rf;
@@ -519,7 +620,8 @@ namespace GE.Survival.CrashWatch
                 var seen = new bool[nx * nz]; var q = new Queue<int>();
                 for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) if ((i == 0 || j == 0 || i == nx - 1 || j == nz - 1) && tall[j * nx + i]) { seen[j * nx + i] = true; q.Enqueue(j * nx + i); }
                 while (q.Count > 0) { int k = q.Dequeue(), j = k / nx; foreach (var d in new[] { 1, -1, nx, -nx }) { int n = k + d; if (n < 0 || n >= nx * nz || seen[n] || !tall[n]) continue; /* WORLD-CW-12: reached STANDING (1.8 m of head room all the way; it was 1.1 m, a gap he cannot walk through) */ if ((d == 1 || d == -1) && n / nx != j) continue; seen[n] = true; q.Enqueue(n); } }
-                for (int k = 0; k < nx * nz; k++) if (seen[k] && roof[k]) { float x = x0 + (k % nx) * cell, z = z0 + (k / nx) * cell; res.Add((rr.name, new Vector3(x, T.Gen.Height(x, z), z), tall[k])); }
+                { int nr = 0, nt = 0, ns = 0, nb = 0; for (int k = 0; k < nx * nz; k++) if (roof[k]) { nr++; if (tall[k]) nt++; if (seen[k]) ns++; if (onBank[k]) nb++; } HullCellsNote += $"{rr.name}: {nr} roofed cells, {nt} with standing room, {ns} reached from outside, {nb} on a snow wedge. "; }
+                for (int k = 0; k < nx * nz; k++) if (seen[k] && roof[k] && !onBank[k]) { float x = x0 + (k % nx) * cell, z = z0 + (k / nx) * cell; res.Add((rr.name, new Vector3(x, ys[k], z), tall[k])); }
             }
             return res;
         }
@@ -550,13 +652,13 @@ namespace GE.Survival.CrashWatch
             if (prev[b] == -2) return null; var way = new List<Vector3>(); for (int k = b; k >= 0; k = prev[k]) way.Add(new Vector3(x0 + (k % nx) * cell, hy[k], z0 + (k / nx) * cell)); way.Reverse(); return way;
         }
         // the best-sheltered standing spot in the nose with room for a fire 1.3 m away (the CW-8 pick, kept to the nose)
-        bool PickHullSpot(out Vector3 body, out Vector3 fireAt, out string part)
+        bool PickHullSpot(out Vector3 body, out Vector3 fireAt, out string part, bool anyPart = false)
         {
-            body = fireAt = SpawnAt; part = "-"; var sn = one.Snow; var all = HullCells(); var cells = all.FindAll(c => c.part == "HULL_Nose"); if (cells.Count == 0) cells = all;
+            body = fireAt = SpawnAt; part = "-"; var sn = one.Snow; var all = HullCells(); var cells = anyPart ? all : all.FindAll(c => c.part == "HULL_Nose"); if (cells.Count == 0) cells = all;
             float bestSh = -1f, pick = -1f, pickTilt = 9f, bandTilt = 9f, pickSh = -1f, pickClear = 0f, pickBelow = 0f; int pickRank = -1; bool pickLevel = false, pickOk = false;
             // WORLD-CW-12: the way out = toward the site fire point nearest the nose (where the pile is laid)
             Vector3 mid = Vector3.zero; foreach (var c in cells) mid += c.at; if (cells.Count > 0) mid /= cells.Count; Vector3 outAt = mid; float od = 1e9f; foreach (var fp in ModelFires) { float d2 = Flat(fp - mid).magnitude; if (d2 < od) { od = d2; outAt = fp; } } var shOf = new float[cells.Count];
-            for (int i = 0; i < cells.Count; i++) { shOf[i] = cells[i].tall ? (sn ? sn.ShelterAt(cells[i].at, 1.8f) : 1f) : -1f; bestSh = Mathf.Max(bestSh, shOf[i]); }
+            for (int i = 0; i < cells.Count; i++) { shOf[i] = cells[i].tall ? (sn ? sn.ShelterAt(cells[i].at, 1f) /* 12-24: the body's own rays (the second number is his height over 1.8 m, not metres) */ : 1f) : -1f; bestSh = Mathf.Max(bestSh, shOf[i]); }
             var disc = new int[cells.Count]; for (int i = 0; i < cells.Count; i++) disc[i] = -1;
             for (int i = 0; i < cells.Count; i++)
             {
@@ -591,7 +693,7 @@ namespace GE.Survival.CrashWatch
             HullNightLaid = false; hearth.Clear(); hearthSeen = false; HullFireWood.Clear(); PileWood.Clear(); LooseTaken = 0; looseSeen = 0; HullNightNote = "";
             var w0 = fire.W; yield return null; yield return new WaitForFixedUpdate(); Physics.SyncTransforms();
             if (fire.W != w0 || !CrashLaid) yield break;
-            if (!PickHullSpot(out var body, out var fAt, out var part)) { HullNightNote = "no standing spot in the hull has room for a fire 1.3 m away: nothing laid"; Debug.LogWarning("CW hull night: " + HullNightNote); yield break; }
+            if (!PickHullSpot(out var body, out var fAt, out var part) && !PickHullSpot(out body, out fAt, out part, true)) { /* no spot in the nose: any hull part */ HullNightNote = "no standing spot in the hull has room for a fire 1.3 m away: nothing laid. " + HullCellsNote; Debug.LogWarning("CW hull night: " + HullNightNote); yield break; }
             HullBodyAt = body; HullFireAt = fAt; HullPart = part;
             { int i7 = FireIndex("F7"); if (i7 >= 0 && i7 < FireWood.Count) { float m = ProbeF7M; if (m > 0f && FireWood[i7].Count > 0)
               { var dir = Flat(FirePoints[i7] - fAt); dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward; var at7 = fAt + dir * m; at7.y = G(at7.x, at7.z); int n7 = FireWood[i7].Count - 2;
@@ -618,13 +720,14 @@ namespace GE.Survival.CrashWatch
             PileTurnDeg = 0f;
             {
                 float Clear(Vector3 q) { float m = 1e9f; for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++) if (FireWood[i].Count > 0) m = Mathf.Min(m, Flat(FirePoints[i] - q).magnitude); return m; }
-                if (Clear(pile) < S.pileFromFireM)
+                bool OnBank(Vector3 q) { foreach (var hit in Physics.RaycastAll(new Vector3(q.x, G(q.x, q.z) + 6f, q.z), Vector3.down, 6f - 0.05f, ~0, QueryTriggerInteraction.Ignore)) if (hit.collider.name.StartsWith("COL_") || hit.collider.name.StartsWith("BERM_")) return true; return false; } // ART-BANK-1: the pile never lies under a drift
+                if (Clear(pile) < S.pileFromFireM || OnBank(pile))
                 {
                     var arm = Flat(pile - fAt); bool ok = false;
                     for (int k = 1; k <= 12 && !ok; k++) foreach (float sg in new[] { 1f, -1f })
                     {
                         var q = fAt + Quaternion.Euler(0f, sg * k * 15f, 0f) * arm; q.y = G(q.x, q.z);
-                        if (Clear(q) < S.pileFromFireM || Physics.CheckSphere(q + Vector3.up * 0.9f, 0.5f, ~0, QueryTriggerInteraction.Ignore) || Physics.Linecast(fAt + Vector3.up * 0.9f, q + Vector3.up * 0.9f, ~0, QueryTriggerInteraction.Ignore) && Flat(q - body).magnitude > Flat(fAt - body).magnitude + arm.magnitude) continue;
+                        if (Clear(q) < S.pileFromFireM || OnBank(q) || Physics.CheckSphere(q + Vector3.up * 0.9f, 0.5f, ~0, QueryTriggerInteraction.Ignore) || Physics.Linecast(fAt + Vector3.up * 0.9f, q + Vector3.up * 0.9f, ~0, QueryTriggerInteraction.Ignore) && Flat(q - body).magnitude > Flat(fAt - body).magnitude + arm.magnitude) continue;
                         pile = q; PileTurnDeg = sg * k * 15f; ok = true; break;
                     }
                 }
@@ -948,17 +1051,33 @@ namespace GE.Survival.CrashWatch
                 float t = Time.time / Mathf.Max(1f, S.beamSweepS) * Mathf.PI * 2f;
                 var to = SpawnAt - EyeAt; float reach = Flat(to).magnitude * (1f + S.beamReachSwing * Mathf.Sin(t * 0.37f + 1.3f));
                 var flat = Quaternion.Euler(0f, S.beamSweepDeg * Mathf.Sin(t), 0f) * Flat(to).normalized;
-                BeamDir = (new Vector3(flat.x * reach, to.y, flat.z * reach)).normalized;
-                var c = S.beamColour; c.a = Mathf.Lerp(S.beamNight, S.beamDay, day); beamMat.SetColor("_Color", c);
+                SwingDir = (new Vector3(flat.x * reach, to.y, flat.z * reach)).normalized; BeamDir = GazeAim.HasValue ? (GazeAim.Value - EyeAt).normalized : SwingDir;
+                var c = S.beamColour; c.a = Mathf.Lerp(S.beamNight, S.beamDay, day) * GazeShare; beamMat.SetColor("_Color", c);
                 // where it lands: walk the line over the generator's ground, then halve in
-                var sw = System.Diagnostics.Stopwatch.StartNew(); var gen = T.Gen; float maxL = Mathf.Max(100f, S.beamLengthM), step = 32f, a = 0f, b = -1f;
-                for (float d = step; d <= maxL; d += step) { var q = EyeAt + BeamDir * d; if (q.y <= gen.Height(q.x, q.z)) { b = d; break; } a = d; }
-                BeamLands = b > 0f;
-                if (BeamLands) { for (int i = 0; i < 7; i++) { float m = (a + b) * 0.5f; var q = EyeAt + BeamDir * m; if (q.y <= gen.Height(q.x, q.z)) b = m; else a = m; } BeamLen = b; } else BeamLen = maxL;
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                if (GazeAim.HasValue) { BeamLands = true; BeamLen = Vector3.Distance(EyeAt, GazeAim.Value); } // WATCH-GAZE: the gaze has found the ground itself
+                else { BeamLands = March(BeamDir, out float len); BeamLen = len; }
                 BeamLandAt = EyeAt + BeamDir * BeamLen; BeamMarchMs = sw.Elapsed.TotalMilliseconds;
                 beamMat.SetFloat("_Open", BeamLands ? 0f : 1f);
-                if (landGlowMat) { var lc = S.beamColour; lc.a = Mathf.Lerp(S.beamNight, S.beamDay, day) * S.beamLandGlow; landGlowMat.SetColor("_Color", lc); }
+                if (landGlowMat) { var lc = S.beamColour; lc.a = Mathf.Lerp(S.beamNight, S.beamDay, day) * S.beamLandGlow * GazeShare; landGlowMat.SetColor("_Color", lc); }
             }
+        }
+        // WATCH-GAZE (Lead 12-24): the Watcher's mind lives in _Survival/WatchGaze/. It hands a landing point here and the approved search
+        // ribbon runs to it; null = my own slow swing, as before. SwingLandAt: where that swing lands now (the gaze turns back to it)
+        [System.NonSerialized] public Vector3? GazeAim;
+        [System.NonSerialized] public float GazeShare = 1f; // WATCH-GAZE: the ribbon keeps this share of its strength (the eye blind); 1 = as approved
+        public Vector3 SwingDir { get; private set; }
+        public Vector3 SwingLandAt { get { if (SwingDir == Vector3.zero) return SpawnAt; March(SwingDir, out float len); return EyeAt + SwingDir * len; } }
+        // the height of the ground the player can stand on: the real snow where it is loaded, the generator's land beyond
+        public float GroundY(float x, float z) => T.Ground != null && T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z);
+        // where a line from the eye meets the ground: walk it, then halve in
+        bool March(Vector3 dir, out float len)
+        {
+            float maxL = Mathf.Max(100f, S.beamLengthM), step = 32f, a = 0f, b = -1f;
+            for (float d = step; d <= maxL; d += step) { var q = EyeAt + dir * d; if (q.y <= GroundY(q.x, q.z)) { b = d; break; } a = d; }
+            if (b <= 0f) { len = maxL; return false; }
+            for (int i = 0; i < 7; i++) { float m = (a + b) * 0.5f; var q = EyeAt + dir * m; if (q.y <= GroundY(q.x, q.z)) b = m; else a = m; }
+            len = b; return true;
         }
         void MakeBeam()
         {
