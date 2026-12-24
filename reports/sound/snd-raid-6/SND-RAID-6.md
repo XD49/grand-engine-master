@@ -1,6 +1,6 @@
 # SND-RAID-6: the fast beats and the blast
 
-**Changed on 25 Dec by the director: see `../snd-pulse-2/SND-PULSE-2.md`.** There is a new pulse, and the siren is at 0.23, not 0.34. Where the two pages differ, that page is right. The siren files, the 12 s rule for the siren, the boom, and the rules at the blast still come from here.
+**Replaced on 25 Dec: wire from `../snd-pulse-2/SND-PULSE-2.md`, not from this page.** The director chose a new pulse, a new blast and a quieter siren. This page stays for the sources and the history.
 
 The director approved SND-RAID-5 and picked **siren A, one siren behind the mountains**. The raid sound is now pulse A, then siren A 2.6 s after the blow, and no thaw sound.
 
