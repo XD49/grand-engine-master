@@ -16,7 +16,7 @@
 
 ## Weak points first
 
-1. **No place on seeds 1 to 3 is flat enough for the wreck as Art built it.** Art says now: humps of 0.15 m at most. My limit so far is 0.6 m, a guess, and I keep it until Art answers. The flattest places have 0.37, 0.33 and 0.44 m. Of 40 seeds only 11, 15 and 34 have a place that flat. So the wreck needs a deeper snow foot, about 0.6 m. This is true with the old rule too.
+1. **No place on seeds 1 to 3 is flat enough for the wreck as Art built it.** Art's page ART-PLANE-1 says humps of about 0.15 m at most under this wreck, and that a new one can get a deeper foot. I counted with 0.6 m, a guess, and keep it until the Lead and Art settle which one we build. The flattest places have 0.37, 0.33 and 0.44 m. Of 40 seeds only 11, 15 and 34 have a place that flat. So the wreck needs a deeper snow foot, about 0.6 m. This is true with the old rule too.
 2. **He gets there earlier and colder.** On seed 2 he reaches the wreck with 35 warmth, before 81. On seed 3 with 62, before 76. In a wind of 2 m/s he arrives on seed 2 with no warmth and 42 health.
 3. **He must wait longer for the night.** With two pieces of wood on arrival and eight from 20:00, fed one at a time, he lives through the night on seeds 1 to 3. He cannot sleep through it. On seeds 22 and 23 he freezes before 20:00. There he must go home the same day, or bring more wood.
 4. **The wreck lies farther from the crash:** 8.1 minutes in the middle of 40 seeds, before 6.4.
