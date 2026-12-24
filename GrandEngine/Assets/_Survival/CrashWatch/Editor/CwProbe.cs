@@ -32,6 +32,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = cw20 ? $"seed{seed}_" : cw3 || cw4 || cw5 || cw6 || cw6walk || cw8 ? $"seed{seed}_" : $"cw2_seed{seed}_";
             set = CwTools.Prepare(); h0 = set.heightM; art0 = set.artSeat;
             CrashWatchRig.ForceOn = !off && !Cw23; GE.Survival.WatchGaze.GazeRig.ForceOn = Cw24 || Cw25 || Cw28 || Cw29; GE.Survival.WatchBeam.WatchBeamRig.ForceOn = Cw24 || Cw25 || Cw28 || Cw29; CrashWatchRig.ShowOverride = -1f; CrashWatchPatrol.ProbeOff = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw19") < 0 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw20") < 0 && !PatrolNight;
+            CrashWatchRig.ProbeHearthOff = false;
             CrashWatchRig.ProbeKeepBank = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwKeepBank") >= 0;
             if (Cw30) { CrashWatchRig.ForceOn = false; CrashWatchPatrol.ProbeOff = false; CrashWatchRig.DayStartHour = 0f; GE.Survival.Loop.EditorTools.SleeperStart.Set(true); } // the walk gate: the director's start line throws the switches, nothing else
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; siteWas = land.startSiteOn; if (Cw23) land.startSiteOn = !OldCamp; // in memory only
@@ -1431,6 +1432,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (open)
                 {   // the same fire and the same pile, carried out into the open: the pile as far from him as it is from the hull spot
                     var side2 = new Vector3(lee.z, 0f, -lee.x); float pd = Flat(r.PileAt - r.HullBodyAt).magnitude; pileAt = bodyAt + side2 * pd; pileAt.y = T.Gen.Height(pileAt.x, pileAt.z);
+                    CrashWatchRig.ProbeHearthOff = true; Say("  FORCED for this run: the crash's rule that holds the hull fire's wood where it lies (CW-19) is off, or it pulls the wood back into the hull every step (the runs before 12-25 evening had that fault: fire heat +0.0 all night)");
                     int k = 0; foreach (var p in r.HullFireWood) { wf.PlaceAt(p, fireAt, Quaternion.Euler(0f, k % 2 == 0 ? -12f : 12f, 0f) * Vector3.Cross(Vector3.up, Flat(fireAt - bodyAt).normalized)); k++; }
                     k = 0; foreach (var p in realPile) { wf.PlaceAt(p, pileAt + side2 * ((k % 4) * 0.06f - 0.09f), lee); k++; }
                 }
@@ -1513,6 +1515,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 In5.End(); Done(0); yield break;
             }
             float tBegin = Time.time, tStart = Time.realtimeSinceStartup, lastHalf = -1f, minW = 999f, minHealth = 999f, holdUntilH = -1f, tripEnd = -1f, tripMinFelt = 0f, tripW0 = 0f, tripD = 0f, sumD = 0f; int fed = 0, trig = 0, moved = 0, missed = 0; string minWAt = "-", shiverAt = null, freezeAt = null, zeroAt = null, deadAt = null, feeds = "", walks = ""; bool kept = false, onTrip = false, emptySaid = false; Vector3 standAt = bodyAt; float shiverS = 0f, freezeS = 0f, zeroS = 0f; float deadH = -1f;
+            // the Checker's note (12-25): where the game counts this fire, against where he stands and where the probe laid it
+            string FireWhere() { float bd = 1e9f; foreach (var g in wf.W.Groups) if (g.Kw > 0f) bd = Mathf.Min(bd, Flat(g.At - pt.position).magnitude); return bd > 1e8f ? "no burning fire counted" : $"the nearest fire the game counts is {bd:0.0} m from him"; }
             while (Time.realtimeSinceStartup - tStart < 1350f)
             {
                 float h = O.Clock.HourNow, hn = Mathf.Repeat(h - 20f, 24f); if (hn > 11.2f && Time.time - tBegin > 30f) break; if (kept && deadH < 0f) deadH = hn; if (kept && hn > deadH + 0.75f) { Say("  (the run ends here: he is dead)"); break; }
@@ -1594,10 +1598,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (cb.Health <= 3f || cb.Dying || N.Restarts != restarts0) { deadAt = O.Clock.Face; kept = true; Say($"  !! {deadAt}: he is dead of {(nh && nh.BurnPerS > 0f ? "the FIRE (his feet in the flame)" : "cold")} here (health {cb.Health:0}); the probe keeps the body alive from here, so the warmth lines below are not real"); }
                 }
                 if (kept) { cb.Warmth = Mathf.Max(cb.Warmth, 60f); cb.Health = Mathf.Max(cb.Health, 60f); }
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwShort") >= 0 && hn > 0.6f) break; // a trace run: the first lines only
                 if (Mathf.Floor(hn * 2f) != lastHalf)
                 {
                     lastHalf = Mathf.Floor(hn * 2f); var rd = sn.Now;
-                    Say($"  {O.Clock.Face}  {sn.Weather.Kind}, open wind {sn.Weather.WindMs:0.0} m/s, air {rd.AirC:0.0} C | him ({(onTrip ? "OUT at the pile" : "at the fire")}): shelter {rd.Shelter:0.00}, wind {rd.WindMs:0.0} m/s, fire heat {cb.HeatNow:+0.0;-0.0}, feels {cb.FeltNow:0.0} C, warmth {cb.RateNow:+0.00;-0.00}/s -> warmth {cb.Warmth:0}, health {cb.Health:0}{(kept ? " (kept alive)" : "")} | fire {kw:0.0} kW, {flames} seg in flame, {embers} ember, {kg:0.00} kg of wood on it, snow on it {SnowOn(mine):0.00} kg, fed {fed}");
+                    Say($"  {O.Clock.Face}  {sn.Weather.Kind}, open wind {sn.Weather.WindMs:0.0} m/s, air {rd.AirC:0.0} C | him ({(onTrip ? "OUT at the pile" : "at the fire")}): shelter {rd.Shelter:0.00}, wind {rd.WindMs:0.0} m/s, fire heat {cb.HeatNow:+0.0;-0.0} [{FireWhere()}], feels {cb.FeltNow:0.0} C, warmth {cb.RateNow:+0.00;-0.00}/s -> warmth {cb.Warmth:0}, health {cb.Health:0}{(kept ? " (kept alive)" : "")} | fire {kw:0.0} kW, {flames} seg in flame, {embers} ember, {kg:0.00} kg of wood on it, snow on it {SnowOn(mine):0.00} kg, fed {fed}");
                 }
                 yield return null;
             }

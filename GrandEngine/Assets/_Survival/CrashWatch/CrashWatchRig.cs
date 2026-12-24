@@ -17,7 +17,7 @@ namespace GE.Survival.CrashWatch
     [DefaultExecutionOrder(7000)]
     public sealed class CrashWatchRig : MonoBehaviour
     {
-        public static bool ProbeKeepBank;
+        public static bool ProbeKeepBank; public static bool ProbeHearthOff; /* a probe (the fire-alone night): the hull fire's wood is carried into the open, so the rule that holds it where it lies in the hull must let go (it pulled the wood back 58 m every step: the Checker's find, 12-25) */
         public static bool ForceOn;                 // a probe's switch (the asset on disk stays off)
         public static bool ProbeClearAir;            // a probe: a truly clear day (the land's own fog pushed out past the far clip)
         public static float ShowOverride = -1f;     // a probe: the body's show share, whatever the hour (-1 = the settings)
@@ -454,7 +454,7 @@ namespace GE.Survival.CrashWatch
         readonly Dictionary<WoodPiece, (Vector3 a, Vector3 b)> hearth = new Dictionary<WoodPiece, (Vector3, Vector3)>(); readonly List<WoodPiece> hearthGone = new List<WoodPiece>(), hearthMoved = new List<WoodPiece>(); bool hearthSeen; public int HearthHolds { get; private set; }
         void HearthTick()
         {
-            if (!S.feedLays || !HullNightLaid) return;
+            if (!S.feedLays || !HullNightLaid || ProbeHearthOff) return;
             if (!hearthSeen) { hearthSeen = true; for (int pass = 0; pass < 2; pass++) foreach (var p in HullFireWood) { if (pass == 1 && p == HullFireWood[0]) continue; Vector3 a = p.A, b = p.B; if (pass == 0) a.y = b.y = -1e6f; /* first all on the bare floor, then each over the ones before */ RestLine(p, ref a, ref b, pass == 0); LayStill(p, a, b); hearth[p] = (a, b); } }
             hearthGone.Clear(); hearthMoved.Clear();
             foreach (var kv in hearth)
