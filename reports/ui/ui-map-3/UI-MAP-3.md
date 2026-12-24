@@ -96,7 +96,7 @@ With the old sign, 30 machines are one red heap in each place. See the picture.
 - Stills only. I have not seen it move, not even as a small film.
 - The day and night worlds are real game stills. He is pasted in.
 - **Contrast,** the lowest of six moments in four lights: a machine alone 3.6, his home 6.2, he 12.2. The new fire mark: 4.8 in one day picture. My floor is 3. That is version 1.
-- **Version 2:** in the day and night pictures a machine alone is 3.5 to 3.7, his home 4.7 by day, his flame 6.3 at night, he 12.3. The weakest dot of six moments, day and night, is 2.8, a little under my floor. That is just before the arm comes back.
+- **Version 2:** the lowest separate machine dot is 3.3, over four moments by day and six at night. His home is 4.7 by day, his flame 6.3 at night, he 12.2. Two dots that touch, just lit, measure 2.8, because the neighbour is red too. By eye they are the clearest thing on the glass.
 - I did not measure look 1 with the thermal ground. By eye it is clear.
 - In the picture with 30, single dots measure down to 2.3, because their neighbours are red too.
 
