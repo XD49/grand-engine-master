@@ -111,3 +111,25 @@ LOOPA GATE seed 1 FAILED
 SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 30 hits, 0 killed, best one shot 0 killed; colliders on 22
 SWARMB NOT: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 31 far ones aimed at (beyond the nearest 96, out to 87 m) 28 hit, 2 hit one in front, 1 passed through (68 m); 9 hidden by the ground; choosing the pool at 200 took at most 0.059 ms a frame
 SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+
+FreeClimb, the lines behind the "8 lines" of the two earlier codes
+== NEW free (38cf2adab)
+CLIMB1    FAIL face 65: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 65 deg, 12 cm)
+CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 75 deg, 12 cm)
+CLIMB1    FAIL face 85: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 85 deg, 12 cm)
+CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+CLIMB1    FAIL top of 55 rock, over the edge and down: the body's step changed by 26.1 cm in a frame (5.57 s, Off, stands up on the slope)
+CLIMB1    FAIL top of 60 rock, over the edge and down: the body's step changed by 29.0 cm in a frame (5.60 s, Off, stands up on the slope)
+CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+== OLD free (14ab78a70)
+CLIMB1    FAIL face 65: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 65 deg, 12 cm)
+CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 75 deg, 12 cm)
+CLIMB1    FAIL face 85: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 85 deg, 12 cm)
+CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+CLIMB1    FAIL top of 55 rock, over the edge and down: the body's step changed by 26.1 cm in a frame (5.57 s, Off, stands up on the slope)
+CLIMB1    FAIL top of 60 rock, over the edge and down: the body's step changed by 29.0 cm in a frame (5.60 s, Off, stands up on the slope)
+CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+Loop stops at its 1500 s limit on every code here: what comes after that point was tested on none of them.
