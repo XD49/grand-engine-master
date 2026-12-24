@@ -1,5 +1,7 @@
 # CLIFF-PG-1, second pass: Art's newest cliff kit in the climbing playground
 
+**VOID (24 Dec 2026): the director rejected the closed cliff line and the wall look ("Not this blocky straight line"), so no more work is done on this wall, its hand ways, its far pieces or the swap.** Con 2 still counts for every rock: the walk rules read the land hidden in the rock.
+
 Two short test walls on flat ground. Not the world.
 - **Main wall:** 16 columns, 82 pieces, way A, way B and plain columns.
 - **Bend wall:** 13 columns, 68 pieces, the 15 degree turns in the order Out, OutB, Out, OutB and In, InB, In, InB.
@@ -14,13 +16,13 @@ The first pass (old hand pieces, swap at 120 m) is commit `fe9a8e6b8`.
    - **Way B stops at 3.7 to 5.3 m**, where the bot finds no way on. Put at 13.5 m he reaches the notch in 3 of 3 tries, and then sticks in it (con 2).
    - The game's own ledge finder does name a full way for both (A 6 climbs, B 7). So the way to the notch exists, but the bot does not get through it. A person may.
 2. **The notch holds him, on A and on B, so neither way can be finished today.** He climbs onto its floor and stops at 7.0 to 7.4 m behind the front. Put on its floor 7.5 or 8.5 m behind the front, he sticks too. From 9.5 m he walks out. With the walk rules off (test only) he walks out from all of these. The rules read the land's height hidden in the rock, not what he stands on.
-   - From the step in front (5.2 m) he sticks at 7.0 m behind, with the rules or without.
+   - From the step in front (5.2 m) he sticks at 7.0 m behind, with the rules or without, and there the rules read 0 degrees. So that stop has another cause. I have not found it.
 3. **The far snow caps are wrong in the files.** They turn dark at the swap.
    - The second UV set tells the snow shader where not to draw rock. The near caps hold -0.26 and -0.35 there, the far caps -0.10 and 0.25 (read from the raw FBX in Blender).
    - With the near caps' values put in for a test, in memory only, the dark edge is gone. Art's fix, in every `Cliff_Snow_Cap_*_Far.fbx`.
 4. **210 m does not hide the swap with today's files.** See the table below.
-5. **The far turn pieces have pale upright slits.** Clear at 210 m without fog, still there at 400 m; faint in fog at 210 m.
-6. **Snow on top:** of 13 walks along the caps he goes over the edge 13 times at 6.4 m behind the front, 10 at 7.2 m, 6 at 8.0 m, never at 9.0 m. Steps in the snow stop him up to 10 times of 13.
+5. **The far turn pieces have pale upright slits.** Clear at 210 m without fog, still there at 400 m (`swap/bend_clear_0m_straighton_400.png`); faint in fog at 210 m.
+6. **Snow on top:** of 13 walks along the caps he goes over the edge 13 times at 6.4 m behind the front, 10 at 7.2 m, 6 at 8.0 m, never at 9.0 m. Steps in the snow stop him up to 6 times of 13 (10 with the walk rules off).
 7. **The plain wall is not a clean fall.** From the top he never reaches the foot: in all 14 falls the row seams stop him, 13 times at 16.3 to 18.8 m and once at 10.0 m. It costs 10 to 66 of 100 life; the one at 10.0 m (column 10, running) killed him.
 8. **See-through gaps at the ends of the rows:** main wall 417 of 72,320 looks, 414 of them in columns 1 and 16. Bend 409 of 58,760, 406 of them at its two ends.
 9. **Seen in the stills, cause unknown:** the kit's snow (the cones, the shelves) is much greyer than the ground by day. The end drifts stand up like thick petals; Art's answer to that (`187ea5b8f`) was not ordered, so it is not in.
@@ -33,7 +35,7 @@ By eye, near and far picture side by side, straight on. Numbers for every distan
 |---|---|---|
 | Day fog, foot level with the eye | to about 150 m; faint at 210 | |
 | Day fog, foot 40 m over the eye | to about 300 m; faint at 400 | |
-| No fog | at every distance tried, to 400 m | 210 m is fine on the main wall but for the notch's side |
+| No fog | at every distance tried, to 400 m | at 210 m, by eye, only the notch's side still changes; the number is not fine: 20.4 of 255 straight on and 121 from the side, limit 3 |
 
 - From the side it is worse than straight on: at 210 m in fog, foot 40 m up, the worst patch moves 27 of 255 at 45 degrees and 11 straight on.
 - Art's limit is 3 of 255. In fog, straight on, the main wall meets it from 300 m with the foot level. With the foot 40 m up it does not meet it even at 400 m (3.3). Without fog nothing meets it.
@@ -74,6 +76,6 @@ The night still is almost black: that is the game's night without a fire.
 
 ## Files
 
-`FILES.md` lists the commit every imported file came from. `gate_all.txt` holds all results of this pass, `gate_fall.txt` the falls, `swap/` the numbers and six telling pairs (left near, right far; "mended" = test only).
-`climb_A.png` and `climb_B.png` are from the first pass, with the old pieces; `climb_B_upper.png` is new.
+`FILES.md` lists the commit every imported file came from. `gate_all.txt` holds all results of this pass, `gate_fall.txt` the falls, `swap/` the numbers and seven telling pairs (left near, right far; "mended" = test only).
+`climb_A.png` and `climb_B.png` are from the first pass, with the old pieces; `climb_B_upper.png` is new; its last picture is with the walk rules off (test only).
 Run again: `FreeClimbGate.Cliff` with `CLIFF_ONLY=pics,holes,search,climb,upper,notch,push,banks,fall,caps,backs,bend` (in parts, it is long); `HudGate.CliffStills`, `HudGate.CliffSwap`, `HudGate.CliffSwapBend` (`CLIFF_BEND=1` = far caps mended); then `tools/climb/label_cliff.py`.
