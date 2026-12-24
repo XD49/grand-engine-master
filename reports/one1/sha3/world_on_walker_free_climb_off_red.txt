@@ -1,0 +1,453 @@
+   FAIL 2d generated land: no hands ground found on the patch to try
+   FAIL 2d lane 35 turn back (up 5 s, the view round and down 3 s, back up 3 s): right toe at 6.00 s moves 16.9 cm in one frame (limit 15)
+   FAIL 2d lane 40 turn back (up 5 s, the view round and down 3 s, back up 3 s): right toe at 6.02 s moves 18.6 cm in one frame (limit 15)
+   FAIL 2d lane 45 across to the left: right hand at 2.83 s moves 15.0 cm in one frame (limit 15)
+   FAIL 2d lane 45 across to the right: left hand at 1.35 s moves 17.2 cm in one frame (limit 15)
+   FAIL 2d lane 45 down (backing): part way onto his hands for 1.2 s with a hand held 17 % of it (hands in the air; at the least 30 %)
+   FAIL 2d lane 45 down (backing): right toe at 3.58 s moves 18.1 cm in one frame (limit 15)
+   FAIL 2d lane 45 down (backing): the held left hand slides 6.4 cm (limit 5)
+   FAIL 2d lane 45 turn back (up 5 s, the view round and down 3 s, back up 3 s): left hand at 6.93 s moves 19.2 cm in one frame (limit 15)
+   FAIL 2d lane 45 way in (walks onto it): he never got onto his hands (layer 0 %, slope up to 45 deg)
+   FAIL 2d lane 45 way out over the top: right knee at 3.72 s is 10 cm under the surface (limit 5)
+   FAIL 2d lane 45 way out over the top: right toe at 4.80 s moves 20.0 cm in one frame (limit 15)
+   FAIL 2d real keys: S held (backing down): right toe at 3.27 s moves 22.0 cm in one frame (limit 15)
+   FAIL 2d real keys: W held up the 45 lane: left toe at 7.80 s moves 16.2 cm in one frame (limit 15)
+   FAIL 2d rock tall back, down (backing): left toe at 0.15 s moves 18.9 cm in one frame (limit 15)
+   FAIL 2d rock tall back, up (3.5 s on his hands, then stops): right knee at 5.12 s is 10 cm under the surface (limit 5)
+   FAIL 2f W held into RockSlot_1p6m, back: left toe at 5.00 s is 19 cm inside the shape, over 10 cm for 2.17 s (limit 10 cm)
+   FAIL 2f W held into RockSlot_Waist, front: left toe at 1.43 s moves 16.2 cm in one frame (limit 15)
+   FAIL 2f real keys: W and Left Shift off the top of face 65, down its face: right toe at 1.23 s moves 31.1 cm in one frame (limit 15)
+   FAIL 2f walk off the top of face 65, off its back: right toe at 2.00 s moves 30.3 cm in one frame (limit 15)
+   FAIL 3 hands switch on, W up the 45 lane: the hands state did not come (layer 0.00)
+   FAIL 3 no key, he walks at the 1.0 m gap between the 2.2 m blocks: the follow camera in the gap: head, chest, hips in the picture 0, 0, 0% of 3 s (90 wanted)
+   FAIL 3 right mouse button, walking: he aims: the rifle is 24.3 deg from the view (limit 10)
+   FAIL 9b catch, 2.0 m block: ends inside the shape
+   FAIL 9b catch, 2.0 m block: ends inside the shape
+   FAIL 9b catch, 2.2 m block: ends inside the shape
+   FAIL 9b catch, 2.2 m block: ends inside the shape
+   FAIL 9b catch, 2.4 m block: ends inside the shape
+   FAIL 9b catch, 2.4 m block: ends inside the shape
+   FAIL 9c W let go 0.35 s after Space, standing, hangs: left knee at 0.07 s moves 17.2 cm in one frame (limit 15)
+   FAIL 9c by the start, real keys, level, Left Ctrl: left hand at 1.85 s moves 30.0 cm in one frame (limit 15)
+   FAIL 9c by the start, real keys, level, S: left hand at 1.85 s moves 30.3 cm in one frame (limit 15)
+   FAIL 9d 2.2 m block, 45 deg off, W: right knee at 0.20 s moves 18.0 cm in one frame (limit 16)
+   FAIL 9d 2.2 m block, back to it, S: left knee at 0.82 s is 10 cm in the block (limit 10)
+   FAIL 9d 2.2 m block, facing it, W: left knee at 0.42 s is 10 cm in the block (limit 10)
+   FAIL 9d 2.2 m block, side to it, A: left knee at 0.63 s is 10 cm in the block (limit 10)
+   FAIL 9d 2.2 m block, side to it, D: left knee at 0.63 s is 10 cm in the block (limit 10)
+   FAIL 9g gap hang, 2.2 m side, let go (Ctrl), aims at once: left hand at 2.12 s moves 32.4 cm in one frame (limit 16)
+   FAIL 9g gap hang, 2.2 m side, let go (Ctrl): left hand at 2.12 s moves 31.7 cm in one frame (limit 16)
+   FAIL 9g gap hang, 2.2 m side, let go (S), aims at once: left hand at 2.12 s moves 32.6 cm in one frame (limit 16)
+   FAIL 9g gap hang, 2.2 m side, let go (S): left hand at 2.12 s moves 31.9 cm in one frame (limit 16)
+   FAIL 9g gap hang, 2.7 m side, let go (Ctrl), aims at once: left hand at 2.07 s moves 27.6 cm in one frame (limit 16)
+   FAIL 9g gap hang, 2.7 m side, let go (Ctrl): left hand at 2.07 s moves 26.9 cm in one frame (limit 16)
+   FAIL 9g gap hang, 2.7 m side, let go (S), aims at once: left hand at 2.07 s moves 27.8 cm in one frame (limit 16)
+   FAIL 9g gap hang, 2.7 m side, let go (S): left hand at 2.07 s moves 27.1 cm in one frame (limit 16)
+   FAIL RockSlot_1p6m, left side, key held: ends inside the shape
+   FAIL RockSlot_1p6m, left side: ends inside the shape
+   FAIL RockSlot_Tall, front, key held: a hand 15.7 cm off the real surface (limit 10)
+   FAIL RockSlot_Tall, front, key held: ends inside the shape
+   FAIL RockSlot_Tall, front: a hand 15.7 cm off the real surface (limit 10)
+   FAIL RockSlot_Tall, front: ends inside the shape
+   FAIL RockSlot_Waist, back, key held: a hand 16.3 cm off the real surface (limit 10)
+   FAIL RockSlot_Waist, back, key held: ends inside the shape
+   FAIL RockSlot_Waist, back: a hand 16.4 cm off the real surface (limit 10)
+   FAIL RockSlot_Waist, back: ends inside the shape
+   FAIL RockSlot_Waist, front, key held: ends inside the shape
+   FAIL RockSlot_Waist, front: ends inside the shape
+   FAIL RockSlot_Waist, right side, key held: a hand 13.0 cm off the real surface (limit 10)
+   FAIL RockSlot_Waist, right side, key held: ends inside the shape
+   FAIL RockSlot_Waist, right side: a hand 13.0 cm off the real surface (limit 10)
+   FAIL RockSlot_Waist, right side: ends inside the shape
+   FAIL block 0.8 m top 10 away from you, key held: ends inside the shape
+   FAIL block 0.8 m top 10 away from you: ends inside the shape
+   FAIL block 0.8 m top 10 sideways, key held: ends inside the shape
+   FAIL block 0.8 m top 10 sideways: ends inside the shape
+   FAIL block 0.8 m top 10 toward you, key held: ends inside the shape
+   FAIL block 0.8 m top 10 toward you: ends inside the shape
+   FAIL block 0.8 m top 20 away from you, key held: ends inside the shape
+   FAIL block 0.8 m top 20 away from you: ends inside the shape
+   FAIL block 0.8 m top 20 sideways, key held: ends inside the shape
+   FAIL block 0.8 m top 20 sideways: ends inside the shape
+   FAIL block 0.8 m top 20 toward you, key held: ends inside the shape
+   FAIL block 0.8 m top 20 toward you: ends inside the shape
+   FAIL block 0.8 m top 30 away from you, key held: ends inside the shape
+   FAIL block 0.8 m top 30 away from you: ends inside the shape
+   FAIL block 0.8 m top 30 sideways, key held: ends inside the shape
+   FAIL block 0.8 m top 30 sideways: ends inside the shape
+   FAIL block 0.8 m top 30 toward you, key held: ends inside the shape
+   FAIL block 0.8 m top 30 toward you: ends inside the shape
+   FAIL block 0.8 m, key held: ends inside the shape
+   FAIL block 0.8 m: ends inside the shape
+   FAIL block 1.0 m top 10 away from you, key held: ends inside the shape
+   FAIL block 1.0 m top 10 away from you: ends inside the shape
+   FAIL block 1.0 m top 10 sideways, key held: ends inside the shape
+   FAIL block 1.0 m top 10 sideways: ends inside the shape
+   FAIL block 1.0 m top 10 toward you, key held: ends inside the shape
+   FAIL block 1.0 m top 10 toward you: ends inside the shape
+   FAIL block 1.0 m top 20 away from you, key held: ends inside the shape
+   FAIL block 1.0 m top 20 away from you: ends inside the shape
+   FAIL block 1.0 m top 20 sideways, key held: ends inside the shape
+   FAIL block 1.0 m top 20 sideways: ends inside the shape
+   FAIL block 1.0 m top 20 toward you, key held: ends inside the shape
+   FAIL block 1.0 m top 20 toward you: ends inside the shape
+   FAIL block 1.0 m top 30 away from you, key held: ends inside the shape
+   FAIL block 1.0 m top 30 away from you: ends inside the shape
+   FAIL block 1.0 m top 30 sideways, key held: ends inside the shape
+   FAIL block 1.0 m top 30 sideways: ends inside the shape
+   FAIL block 1.0 m top 30 toward you, key held: ends inside the shape
+   FAIL block 1.0 m top 30 toward you: ends inside the shape
+   FAIL block 1.0 m, key held: ends inside the shape
+   FAIL block 1.0 m: ends inside the shape
+   FAIL block 1.2 m top 10 away from you, key held: ends inside the shape
+   FAIL block 1.2 m top 10 away from you: ends inside the shape
+   FAIL block 1.2 m top 10 sideways, key held: ends inside the shape
+   FAIL block 1.2 m top 10 sideways: ends inside the shape
+   FAIL block 1.2 m top 10 toward you, key held: ends inside the shape
+   FAIL block 1.2 m top 10 toward you: ends inside the shape
+   FAIL block 1.2 m top 20 away from you, key held: ends inside the shape
+   FAIL block 1.2 m top 20 away from you: ends inside the shape
+   FAIL block 1.2 m top 20 sideways, key held: ends inside the shape
+   FAIL block 1.2 m top 20 sideways: ends inside the shape
+   FAIL block 1.2 m top 20 toward you, key held: ends inside the shape
+   FAIL block 1.2 m top 20 toward you: ends inside the shape
+   FAIL block 1.2 m top 30 away from you, key held: ends inside the shape
+   FAIL block 1.2 m top 30 away from you: ends inside the shape
+   FAIL block 1.2 m top 30 sideways, key held: ends inside the shape
+   FAIL block 1.2 m top 30 sideways: ends inside the shape
+   FAIL block 1.2 m top 30 toward you, key held: ends inside the shape
+   FAIL block 1.2 m top 30 toward you: ends inside the shape
+   FAIL block 1.2 m, key held: ends inside the shape
+   FAIL block 1.2 m: ends inside the shape
+   FAIL block 1.4 m top 10 away from you, key held: ends inside the shape
+   FAIL block 1.4 m top 10 away from you: ends inside the shape
+   FAIL block 1.4 m top 10 sideways, key held: ends inside the shape
+   FAIL block 1.4 m top 10 sideways: ends inside the shape
+   FAIL block 1.4 m top 10 toward you, key held: ends inside the shape
+   FAIL block 1.4 m top 10 toward you: ends inside the shape
+   FAIL block 1.4 m top 20 away from you, key held: ends inside the shape
+   FAIL block 1.4 m top 20 away from you: ends inside the shape
+   FAIL block 1.4 m top 20 sideways, key held: ends inside the shape
+   FAIL block 1.4 m top 20 sideways: ends inside the shape
+   FAIL block 1.4 m top 20 toward you, key held: ends inside the shape
+   FAIL block 1.4 m top 20 toward you: ends inside the shape
+   FAIL block 1.4 m top 30 away from you, key held: ends inside the shape
+   FAIL block 1.4 m top 30 away from you: ends inside the shape
+   FAIL block 1.4 m top 30 sideways, key held: ends inside the shape
+   FAIL block 1.4 m top 30 sideways: ends inside the shape
+   FAIL block 1.4 m top 30 toward you, key held: ends inside the shape
+   FAIL block 1.4 m top 30 toward you: ends inside the shape
+   FAIL block 1.4 m, key held: ends inside the shape
+   FAIL block 1.4 m: ends inside the shape
+   FAIL block 1.6 m top 10 away from you, key held: ends inside the shape
+   FAIL block 1.6 m top 10 away from you: ends inside the shape
+   FAIL block 1.6 m top 10 sideways, key held: ends inside the shape
+   FAIL block 1.6 m top 10 sideways: ends inside the shape
+   FAIL block 1.6 m top 10 toward you, key held: ends inside the shape
+   FAIL block 1.6 m top 10 toward you: ends inside the shape
+   FAIL block 1.6 m top 20 away from you, key held: ends inside the shape
+   FAIL block 1.6 m top 20 away from you: ends inside the shape
+   FAIL block 1.6 m top 20 sideways, key held: ends inside the shape
+   FAIL block 1.6 m top 20 sideways: ends inside the shape
+   FAIL block 1.6 m top 20 toward you, key held: ends inside the shape
+   FAIL block 1.6 m top 20 toward you: ends inside the shape
+   FAIL block 1.6 m top 30 away from you, key held: ends inside the shape
+   FAIL block 1.6 m top 30 away from you: ends inside the shape
+   FAIL block 1.6 m top 30 sideways, key held: ends inside the shape
+   FAIL block 1.6 m top 30 sideways: ends inside the shape
+   FAIL block 1.6 m top 30 toward you, key held: ends inside the shape
+   FAIL block 1.6 m top 30 toward you: ends inside the shape
+   FAIL block 1.6 m, key held: ends inside the shape
+   FAIL block 1.6 m: ends inside the shape
+   FAIL block 1.8 m top 10 away from you, key held: ends inside the shape
+   FAIL block 1.8 m top 10 away from you: ends inside the shape
+   FAIL block 1.8 m top 10 sideways, key held: ends inside the shape
+   FAIL block 1.8 m top 10 sideways: ends inside the shape
+   FAIL block 1.8 m top 10 toward you, key held: ends inside the shape
+   FAIL block 1.8 m top 10 toward you: ends inside the shape
+   FAIL block 1.8 m top 20 away from you, key held: ends inside the shape
+   FAIL block 1.8 m top 20 away from you: ends inside the shape
+   FAIL block 1.8 m top 20 sideways, key held: ends inside the shape
+   FAIL block 1.8 m top 20 sideways: ends inside the shape
+   FAIL block 1.8 m top 20 toward you, key held: ends inside the shape
+   FAIL block 1.8 m top 20 toward you: ends inside the shape
+   FAIL block 1.8 m top 30 away from you, key held: ends inside the shape
+   FAIL block 1.8 m top 30 away from you: ends inside the shape
+   FAIL block 1.8 m top 30 sideways, key held: ends inside the shape
+   FAIL block 1.8 m top 30 sideways: ends inside the shape
+   FAIL block 1.8 m top 30 toward you, key held: ends inside the shape
+   FAIL block 1.8 m top 30 toward you: ends inside the shape
+   FAIL block 1.8 m, key held: ends inside the shape
+   FAIL block 1.8 m: ends inside the shape
+   FAIL block 2.0 m top 10 away from you, key held: ends inside the shape
+   FAIL block 2.0 m top 10 away from you: ends inside the shape
+   FAIL block 2.0 m top 10 sideways, key held: ends inside the shape
+   FAIL block 2.0 m top 10 sideways: ends inside the shape
+   FAIL block 2.0 m top 10 toward you, key held: ends inside the shape
+   FAIL block 2.0 m top 10 toward you: ends inside the shape
+   FAIL block 2.0 m top 20 away from you, key held: ends inside the shape
+   FAIL block 2.0 m top 20 away from you: ends inside the shape
+   FAIL block 2.0 m top 20 sideways, key held: ends inside the shape
+   FAIL block 2.0 m top 20 sideways: ends inside the shape
+   FAIL block 2.0 m top 20 toward you, key held: ends inside the shape
+   FAIL block 2.0 m top 20 toward you: ends inside the shape
+   FAIL block 2.0 m top 30 away from you, key held: ends inside the shape
+   FAIL block 2.0 m top 30 away from you: ends inside the shape
+   FAIL block 2.0 m top 30 sideways, key held: ends inside the shape
+   FAIL block 2.0 m top 30 sideways: ends inside the shape
+   FAIL block 2.0 m top 30 toward you, key held: ends inside the shape
+   FAIL block 2.0 m top 30 toward you: ends inside the shape
+   FAIL block 2.0 m, key held: ends inside the shape
+   FAIL block 2.0 m: ends inside the shape
+   FAIL block 2.2 m top 10 away from you, key held: ends inside the shape
+   FAIL block 2.2 m top 10 away from you: ends inside the shape
+   FAIL block 2.2 m top 10 sideways, key held: ends inside the shape
+   FAIL block 2.2 m top 10 sideways: ends inside the shape
+   FAIL block 2.2 m top 10 toward you, key held: ends inside the shape
+   FAIL block 2.2 m top 10 toward you: ends inside the shape
+   FAIL block 2.2 m top 20 away from you, key held: ends inside the shape
+   FAIL block 2.2 m top 20 away from you: ends inside the shape
+   FAIL block 2.2 m top 20 sideways, key held: ends inside the shape
+   FAIL block 2.2 m top 20 sideways: ends inside the shape
+   FAIL block 2.2 m top 20 toward you, key held: ends inside the shape
+   FAIL block 2.2 m top 20 toward you: ends inside the shape
+   FAIL block 2.2 m top 30 away from you, key held: ends inside the shape
+   FAIL block 2.2 m top 30 away from you: ends inside the shape
+   FAIL block 2.2 m top 30 sideways, key held: ends inside the shape
+   FAIL block 2.2 m top 30 sideways: ends inside the shape
+   FAIL block 2.2 m top 30 toward you, key held: ends inside the shape
+   FAIL block 2.2 m top 30 toward you: ends inside the shape
+   FAIL block 2.2 m, key held: ends inside the shape
+   FAIL block 2.2 m: ends inside the shape
+   FAIL block 2.4 m top 10 away from you, key held: ends inside the shape
+   FAIL block 2.4 m top 10 away from you: ends inside the shape
+   FAIL block 2.4 m top 10 sideways, key held: ends inside the shape
+   FAIL block 2.4 m top 10 sideways: ends inside the shape
+   FAIL block 2.4 m top 10 toward you, key held: ends inside the shape
+   FAIL block 2.4 m top 10 toward you: ends inside the shape
+   FAIL block 2.4 m top 20 away from you, key held: ends inside the shape
+   FAIL block 2.4 m top 20 away from you: ends inside the shape
+   FAIL block 2.4 m top 20 sideways, key held: ends inside the shape
+   FAIL block 2.4 m top 20 sideways: ends inside the shape
+   FAIL block 2.4 m top 20 toward you, key held: ends inside the shape
+   FAIL block 2.4 m top 20 toward you: ends inside the shape
+   FAIL block 2.4 m top 30 away from you, key held: ends inside the shape
+   FAIL block 2.4 m top 30 away from you: ends inside the shape
+   FAIL block 2.4 m top 30 sideways, key held: ends inside the shape
+   FAIL block 2.4 m top 30 sideways: ends inside the shape
+   FAIL block 2.4 m top 30 toward you, key held: ends inside the shape
+   FAIL block 2.4 m top 30 toward you: ends inside the shape
+   FAIL block 2.4 m, key held: ends inside the shape
+   FAIL block 2.4 m: ends inside the shape
+   FAIL block 2.6 m top 10 away from you, key held: ends inside the shape
+   FAIL block 2.6 m top 10 away from you: ends inside the shape
+   FAIL block 2.6 m top 10 sideways, key held: ends inside the shape
+   FAIL block 2.6 m top 10 sideways: ends inside the shape
+   FAIL block 2.6 m top 10 toward you, key held: ends inside the shape
+   FAIL block 2.6 m top 10 toward you: ends inside the shape
+   FAIL block 2.6 m top 20 away from you, key held: ends inside the shape
+   FAIL block 2.6 m top 20 away from you: ends inside the shape
+   FAIL block 2.6 m top 20 sideways, key held: ends inside the shape
+   FAIL block 2.6 m top 20 sideways: ends inside the shape
+   FAIL block 2.6 m top 20 toward you, key held: ends inside the shape
+   FAIL block 2.6 m top 20 toward you: ends inside the shape
+   FAIL block 2.6 m top 30 away from you, key held: ends inside the shape
+   FAIL block 2.6 m top 30 away from you: ends inside the shape
+   FAIL block 2.6 m top 30 sideways, key held: ends inside the shape
+   FAIL block 2.6 m top 30 sideways: ends inside the shape
+   FAIL block 2.6 m top 30 toward you, key held: ends inside the shape
+   FAIL block 2.6 m top 30 toward you: ends inside the shape
+   FAIL block 2.6 m, key held: ends inside the shape
+   FAIL block 2.6 m: ends inside the shape
+   FAIL block 2.8 m top 10 away from you, key held: ends inside the shape
+   FAIL block 2.8 m top 10 away from you: ends inside the shape
+   FAIL block 2.8 m top 10 sideways, key held: ends inside the shape
+   FAIL block 2.8 m top 10 sideways: ends inside the shape
+   FAIL block 2.8 m top 10 toward you, key held: ends inside the shape
+   FAIL block 2.8 m top 10 toward you: ends inside the shape
+   FAIL block 2.8 m top 20 away from you, key held: ends inside the shape
+   FAIL block 2.8 m top 20 away from you: ends inside the shape
+   FAIL block 2.8 m top 20 sideways, key held: ends inside the shape
+   FAIL block 2.8 m top 20 sideways: ends inside the shape
+   FAIL block 2.8 m top 20 toward you, key held: ends inside the shape
+   FAIL block 2.8 m top 20 toward you: ends inside the shape
+   FAIL block 2.8 m top 30 away from you, key held: ends inside the shape
+   FAIL block 2.8 m top 30 away from you: ends inside the shape
+   FAIL block 2.8 m top 30 sideways, key held: ends inside the shape
+   FAIL block 2.8 m top 30 sideways: ends inside the shape
+   FAIL block 2.8 m top 30 toward you, key held: ends inside the shape
+   FAIL block 2.8 m top 30 toward you: ends inside the shape
+   FAIL block 2.8 m, key held: ends inside the shape
+   FAIL block 2.8 m: ends inside the shape
+   FAIL block 3.0 m top 10 away from you, key held: ends inside the shape
+   FAIL block 3.0 m top 10 away from you: ends inside the shape
+   FAIL block 3.0 m top 10 sideways, key held: ends inside the shape
+   FAIL block 3.0 m top 10 sideways: ends inside the shape
+   FAIL block 3.0 m top 10 toward you, key held: ends inside the shape
+   FAIL block 3.0 m top 10 toward you: ends inside the shape
+   FAIL block 3.0 m top 20 away from you, key held: ends inside the shape
+   FAIL block 3.0 m top 20 away from you: ends inside the shape
+   FAIL block 3.0 m top 20 sideways, key held: ends inside the shape
+   FAIL block 3.0 m top 20 sideways: ends inside the shape
+   FAIL block 3.0 m top 20 toward you, key held: ends inside the shape
+   FAIL block 3.0 m top 20 toward you: ends inside the shape
+   FAIL block 3.0 m top 30 away from you, key held: ends inside the shape
+   FAIL block 3.0 m top 30 away from you: ends inside the shape
+   FAIL block 3.0 m top 30 sideways, key held: ends inside the shape
+   FAIL block 3.0 m top 30 sideways: ends inside the shape
+   FAIL block 3.0 m top 30 toward you, key held: ends inside the shape
+   FAIL block 3.0 m top 30 toward you: ends inside the shape
+   FAIL block 3.0 m, key held: ends inside the shape
+   FAIL block 3.0 m: ends inside the shape
+   FAIL block 3.2 m top 10 away from you, key held: ends inside the shape
+   FAIL block 3.2 m top 10 away from you: ends inside the shape
+   FAIL block 3.2 m top 10 sideways, key held: ends inside the shape
+   FAIL block 3.2 m top 10 sideways: ends inside the shape
+   FAIL block 3.2 m top 10 toward you, key held: ends inside the shape
+   FAIL block 3.2 m top 10 toward you: ends inside the shape
+   FAIL block 3.2 m top 20 away from you, key held: ends inside the shape
+   FAIL block 3.2 m top 20 away from you: ends inside the shape
+   FAIL block 3.2 m top 20 sideways, key held: ends inside the shape
+   FAIL block 3.2 m top 20 sideways: ends inside the shape
+   FAIL block 3.2 m top 20 toward you, key held: ends inside the shape
+   FAIL block 3.2 m top 20 toward you: ends inside the shape
+   FAIL block 3.2 m top 30 away from you, key held: ends inside the shape
+   FAIL block 3.2 m top 30 away from you: ends inside the shape
+   FAIL block 3.2 m top 30 sideways, key held: ends inside the shape
+   FAIL block 3.2 m top 30 sideways: ends inside the shape
+   FAIL block 3.2 m top 30 toward you, key held: ends inside the shape
+   FAIL block 3.2 m top 30 toward you: ends inside the shape
+   FAIL block 3.2 m, key held: ends inside the shape
+   FAIL block 3.2 m: ends inside the shape
+   FAIL built wall and floor, 1 level, key held: ends inside the shape
+   FAIL built wall and floor, 1 level: ends inside the shape
+   FAIL built wall and floor, 2 levels, key held: ends inside the shape
+   FAIL built wall and floor, 2 levels: ends inside the shape
+   FAIL built wall and floor, 3 levels, key held: ends inside the shape
+   FAIL built wall and floor, 3 levels: ends inside the shape
+   FAIL crash site hull, a 1.01 m rise at (131.0, -74.0), key held: ends inside the shape
+   FAIL crash site hull, a 1.01 m rise at (131.0, -74.0): ends inside the shape
+   FAIL crash site hull, a 1.36 m rise at (127.0, -74.0), key held: ends inside the shape
+   FAIL crash site hull, a 1.36 m rise at (127.0, -74.0): ends inside the shape
+   FAIL crash site hull, a 2.14 m rise at (149.0, -54.0), key held: ends inside the shape
+   FAIL crash site hull, a 2.14 m rise at (149.0, -54.0): ends inside the shape
+   FAIL crash site hull, a 2.14 m rise at (149.0, -54.0): right knee at 0.05 s ('climb low b') moves 15.9 cm in one frame (limit 15)
+   FAIL cut: RockSlot_1p6m, left side: ends inside the shape
+   FAIL cut: RockSlot_Tall, front: ends inside the shape
+   FAIL cut: RockSlot_Waist, back: ends inside the shape
+   FAIL cut: RockSlot_Waist, front: ends inside the shape
+   FAIL cut: RockSlot_Waist, right side: ends inside the shape
+   FAIL cut: block 0.8 m top 20 toward you: ends inside the shape
+   FAIL cut: block 0.8 m: ends inside the shape
+   FAIL cut: block 1.4 m top 20 toward you: ends inside the shape
+   FAIL cut: block 1.4 m: ends inside the shape
+   FAIL cut: block 2.2 m top 20 toward you: ends inside the shape
+   FAIL cut: block 2.2 m: ends inside the shape
+   FAIL cut: block 3.0 m top 20 toward you: ends inside the shape
+   FAIL cut: block 3.0 m: ends inside the shape
+   FAIL cut: built wall and floor, 1 level: ends inside the shape
+   FAIL cut: built wall and floor, 2 levels: ends inside the shape
+   FAIL cut: built wall and floor, 3 levels: ends inside the shape
+   FAIL cut: crash site hull, a 1.01 m rise at (131.0, -74.0): ends inside the shape
+   FAIL cut: crash site hull, a 1.36 m rise at (127.0, -74.0): ends inside the shape
+   FAIL cut: stair model, from its side: ends inside the shape
+   FAIL down from block 1.6 m, key held: ends inside the shape
+   FAIL down from block 1.6 m, key held: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 1.6 m, then A: ends inside the shape
+   FAIL down from block 1.6 m, then A: right toe at 1.40 s ('climb braced drop turned') moves 30.3 cm in one frame (limit 15)
+   FAIL down from block 1.6 m, then D: ends inside the shape
+   FAIL down from block 1.6 m, then D: right toe at 1.40 s ('climb braced drop turned') moves 30.3 cm in one frame (limit 15)
+   FAIL down from block 1.6 m, then S: ends inside the shape
+   FAIL down from block 1.6 m, then S: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 1.6 m: ends inside the shape
+   FAIL down from block 1.6 m: right toe at 1.40 s ('climb braced drop turned') moves 30.3 cm in one frame (limit 15)
+   FAIL down from block 1.8 m, key held: ends inside the shape
+   FAIL down from block 1.8 m, key held: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 1.8 m: ends inside the shape
+   FAIL down from block 1.8 m: right toe at 1.40 s ('climb braced drop turned') moves 30.3 cm in one frame (limit 15)
+   FAIL down from block 2.0 m, key held: ends inside the shape
+   FAIL down from block 2.0 m, key held: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 2.0 m: ends inside the shape
+   FAIL down from block 2.0 m: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 2.2 m, key held: ends inside the shape
+   FAIL down from block 2.2 m, key held: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 2.2 m: ends inside the shape
+   FAIL down from block 2.2 m: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 2.4 m, key held: ends inside the shape
+   FAIL down from block 2.4 m, key held: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 2.4 m, then A: ends inside the shape
+   FAIL down from block 2.4 m, then A: right toe at 1.40 s ('climb braced drop turned') moves 30.3 cm in one frame (limit 15)
+   FAIL down from block 2.4 m, then D: ends inside the shape
+   FAIL down from block 2.4 m, then D: right toe at 1.40 s ('climb braced drop turned') moves 30.3 cm in one frame (limit 15)
+   FAIL down from block 2.4 m, then S: ends inside the shape
+   FAIL down from block 2.4 m, then S: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 2.4 m: ends inside the shape
+   FAIL down from block 2.4 m: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 2.6 m, key held: ends inside the shape
+   FAIL down from block 2.6 m, key held: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 2.6 m: ends inside the shape
+   FAIL down from block 2.6 m: right toe at 1.42 s ('climb braced drop turned') moves 32.2 cm in one frame (limit 15)
+   FAIL down from block 2.8 m, key held: ends inside the shape
+   FAIL down from block 2.8 m, key held: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 2.8 m: ends inside the shape
+   FAIL down from block 2.8 m: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 3.0 m, key held: ends inside the shape
+   FAIL down from block 3.0 m, key held: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 3.0 m: ends inside the shape
+   FAIL down from block 3.0 m: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL down from block 3.2 m, key held: ends inside the shape
+   FAIL down from block 3.2 m, key held: right toe at 0.37 s ('climb drop to freehang') moves 16.7 cm in one frame (limit 15)
+   FAIL down from block 3.2 m: ends inside the shape
+   FAIL down from block 3.2 m: right toe at 0.37 s ('climb drop to freehang') moves 16.8 cm in one frame (limit 15)
+   FAIL fourth, down from block 2.0 m, key held: ends inside the shape
+   FAIL fourth, down from block 2.0 m, key held: right toe at 1.40 s ('climb braced drop turned') moves 30.3 cm in one frame (limit 15)
+   FAIL fourth, down from block 2.6 m, key held: ends inside the shape
+   FAIL fourth, down from block 2.6 m, key held: right toe at 1.42 s ('climb braced drop turned') moves 32.2 cm in one frame (limit 15)
+   FAIL let go from 0.7 s: RockSlot_1p6m, left side: ends inside the shape
+   FAIL let go from 0.7 s: RockSlot_Tall, front: ends inside the shape
+   FAIL let go from 0.7 s: RockSlot_Waist, back: ends inside the shape
+   FAIL let go from 0.7 s: RockSlot_Waist, front: ends inside the shape
+   FAIL let go from 0.7 s: RockSlot_Waist, right side: ends inside the shape
+   FAIL let go from 0.7 s: block 0.8 m top 20 toward you: ends inside the shape
+   FAIL let go from 0.7 s: block 0.8 m: ends inside the shape
+   FAIL let go from 0.7 s: block 1.4 m top 20 toward you: ends inside the shape
+   FAIL let go from 0.7 s: block 1.4 m: ends inside the shape
+   FAIL let go from 0.7 s: block 2.2 m top 20 toward you: ends inside the shape
+   FAIL let go from 0.7 s: block 2.2 m: ends inside the shape
+   FAIL let go from 0.7 s: block 3.0 m top 20 toward you: ends inside the shape
+   FAIL let go from 0.7 s: block 3.0 m: ends inside the shape
+   FAIL let go from 0.7 s: built wall and floor, 1 level: ends inside the shape
+   FAIL let go from 0.7 s: built wall and floor, 2 levels: ends inside the shape
+   FAIL let go from 0.7 s: built wall and floor, 3 levels: ends inside the shape
+   FAIL let go from 0.7 s: crash site hull, a 1.01 m rise at (131.0, -74.0): ends inside the shape
+   FAIL let go from 0.7 s: crash site hull, a 1.36 m rise at (127.0, -74.0): ends inside the shape
+   FAIL let go from 0.7 s: stair model, from its side: ends inside the shape
+   FAIL let go from 1.8 s: RockSlot_1p6m, left side: ends inside the shape
+   FAIL let go from 1.8 s: RockSlot_Tall, front: ends inside the shape
+   FAIL let go from 1.8 s: RockSlot_Waist, back: ends inside the shape
+   FAIL let go from 1.8 s: RockSlot_Waist, front: ends inside the shape
+   FAIL let go from 1.8 s: RockSlot_Waist, right side: ends inside the shape
+   FAIL let go from 1.8 s: block 0.8 m top 20 toward you: ends inside the shape
+   FAIL let go from 1.8 s: block 0.8 m: ends inside the shape
+   FAIL let go from 1.8 s: block 1.4 m top 20 toward you: ends inside the shape
+   FAIL let go from 1.8 s: block 1.4 m: ends inside the shape
+   FAIL let go from 1.8 s: block 2.2 m top 20 toward you: ends inside the shape
+   FAIL let go from 1.8 s: block 2.2 m: ends inside the shape
+   FAIL let go from 1.8 s: block 3.0 m top 20 toward you: ends inside the shape
+   FAIL let go from 1.8 s: block 3.0 m: ends inside the shape
+   FAIL let go from 1.8 s: built wall and floor, 1 level: ends inside the shape
+   FAIL let go from 1.8 s: built wall and floor, 2 levels: ends inside the shape
+   FAIL let go from 1.8 s: built wall and floor, 3 levels: ends inside the shape
+   FAIL let go from 1.8 s: crash site hull, a 1.01 m rise at (131.0, -74.0): ends inside the shape
+   FAIL let go from 1.8 s: crash site hull, a 1.36 m rise at (127.0, -74.0): ends inside the shape
+   FAIL let go from 1.8 s: stair model, from its side: ends inside the shape
+   FAIL second, down from block 2.0 m: ends inside the shape
+   FAIL second, down from block 2.0 m: right toe at 1.40 s ('climb braced drop turned') moves 30.3 cm in one frame (limit 15)
+   FAIL second, down from block 2.6 m: ends inside the shape
+   FAIL second, down from block 2.6 m: right toe at 1.42 s ('climb braced drop turned') moves 32.2 cm in one frame (limit 15)
+   FAIL stair model, from its side, key held: a hand 13.1 cm off the real surface (limit 10)
+   FAIL stair model, from its side, key held: ends inside the shape
+   FAIL stair model, from its side: a hand 13.8 cm off the real surface (limit 10)
+   FAIL stair model, from its side: ends inside the shape
+   FAIL third, up block 2.0 m: ends inside the shape
+   FAIL third, up block 2.6 m: ends inside the shape

@@ -35,6 +35,8 @@ namespace GE.Survival.Terrain
         public FarLand Far { get; private set; }
         public Walker Player { get; private set; }
         public FollowCamera Camera { get; private set; }
+        /// <summary>ONE-1: set before the scene loads (null = this scene builds its own camera, walker and keys, as before). It builds them on the given object and returns them</summary>
+        public static System.Func<GameObject, (FollowCamera cam, Walker player)> PlayerMaker;
         public Transform World => worldRoot;
         public int Seed { get; private set; }
         public float GenerateMs { get; private set; }
@@ -55,26 +57,37 @@ namespace GE.Survival.Terrain
         {
             if (!settings || !body) { Debug.LogError("TerrainOne: settings missing"); enabled = false; return; }
             GE.Survival.Core.SizeLook.Set(settings.sizeC, settings.sizeCWood, settings.sizeCTall, settings.sizeCRock); // SIZE-C
-            var camGo = new GameObject("Camera"); camGo.transform.SetParent(transform, false); camGo.tag = "MainCamera";
-            var cam = camGo.AddComponent<UnityEngine.Camera>();
-            Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = body.camera;
-            camGo.AddComponent<AudioListener>();
+            // ONE-1: the one player (PlayerRig) builds the camera, the walker and the keys in place of this scene's own
+            var made = PlayerMaker != null ? PlayerMaker(gameObject) : default; bool onePlayer = made.cam && made.player;
+            UnityEngine.Camera cam;
+            if (onePlayer) { Camera = made.cam; cam = Camera.GetComponent<UnityEngine.Camera>(); }
+            else
+            {
+                var camGo = new GameObject("Camera"); camGo.transform.SetParent(transform, false); camGo.tag = "MainCamera";
+                cam = camGo.AddComponent<UnityEngine.Camera>();
+                Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = body.camera;
+                camGo.AddComponent<AudioListener>();
+            }
             look = new GameObject("Look").AddComponent<SurvivalLook>(); look.transform.SetParent(transform, false);
             judge = JudgeLook(false); judgeClear = JudgeLook(true);
             look.Settings = judge; look.Cam = cam; look.Sun = SurvivalLook.MakeSun(look.transform); look.Apply();
 
             walk = JsonUtility.FromJson<WalkerSettings>(JsonUtility.ToJson(body.walker));
             walkFast = JsonUtility.FromJson<WalkerSettings>(JsonUtility.ToJson(body.walker)); walkFast.walkSpeed *= 5f; walkFast.sprintSpeed *= 5f;
-            var go = new GameObject("Player"); go.transform.SetParent(transform, false);
-            go.AddComponent<CharacterController>();
-            Player = go.AddComponent<Walker>(); Player.Settings = walk; Player.ApplyBody();
-            var shape = GameObject.CreatePrimitive(PrimitiveType.Capsule); shape.name = "Body";
-            Destroy(shape.GetComponent<Collider>()); shape.transform.SetParent(go.transform, false);
-            shape.transform.localPosition = new Vector3(0f, walk.height * 0.5f, 0f);
-            shape.transform.localScale = new Vector3(walk.radius * 2f, walk.height * 0.5f, walk.radius * 2f);
-            if (body.bodyMaterial) shape.GetComponent<Renderer>().sharedMaterial = body.bodyMaterial;
-            Camera.Target = Player;
-            var input = gameObject.AddComponent<WalkerInput>(); input.Walker = Player; input.Cam = Camera;
+            if (onePlayer) { Player = made.player; walk = Player.Settings; }
+            else
+            {
+                var go = new GameObject("Player"); go.transform.SetParent(transform, false);
+                go.AddComponent<CharacterController>();
+                Player = go.AddComponent<Walker>(); Player.Settings = walk; Player.ApplyBody();
+                var shape = GameObject.CreatePrimitive(PrimitiveType.Capsule); shape.name = "Body";
+                Destroy(shape.GetComponent<Collider>()); shape.transform.SetParent(go.transform, false);
+                shape.transform.localPosition = new Vector3(0f, walk.height * 0.5f, 0f);
+                shape.transform.localScale = new Vector3(walk.radius * 2f, walk.height * 0.5f, walk.radius * 2f);
+                if (body.bodyMaterial) shape.GetComponent<Renderer>().sharedMaterial = body.bodyMaterial;
+                Camera.Target = Player;
+                var input = gameObject.AddComponent<WalkerInput>(); input.Walker = Player; input.Cam = Camera;
+            }
 
             Seed = settings.newSeedEachPlay ? Random.Range(1, 1000000) : settings.seed;
             ViewOptions.Reset(); SetFogStep(settings.startSiteOn ? settings.fogStepAtStart : 0); // PULL-1: Night1's fog by default where the settings say

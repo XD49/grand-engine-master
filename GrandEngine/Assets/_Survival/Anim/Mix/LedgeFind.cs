@@ -31,6 +31,8 @@ namespace GE.Survival.AnimMix
             public bool Fall => Verdict == "hang and fall";
             public Vector3 Feet, Out, Edge, FacePoint, FaceNormal, Floor; public float Height, FaceDeg;
         }
+        /// <summary>ONE-1 sha 3: colliders that follow him without being his children (the hold's body keep-out capsule): no ledge, no wall, no ground for the climbs. The player rig fills it and empties it with each new player</summary>
+        public static readonly System.Collections.Generic.HashSet<Collider> Skip = new System.Collections.Generic.HashSet<Collider>();
         static readonly RaycastHit[] buf = new RaycastHit[24];
         public static bool Ray(Query q, Vector3 o, Vector3 d, float len, out RaycastHit hit)
         {
@@ -38,7 +40,7 @@ namespace GE.Survival.AnimMix
             for (int i = 0; i < n; i++) { var h = buf[i]; if (!h.collider || Own(q, h.collider) || h.distance >= best) continue; best = h.distance; hit = h; }
             return best < float.MaxValue;
         }
-        public static bool Own(Query q, Collider c) => (q.Ignore && c.transform.IsChildOf(q.Ignore)) || (q.Ignore2 && c.transform.IsChildOf(q.Ignore2));
+        public static bool Own(Query q, Collider c) => (q.Ignore && c.transform.IsChildOf(q.Ignore)) || (q.Ignore2 && c.transform.IsChildOf(q.Ignore2)) || (Skip.Count > 0 && Skip.Contains(c));
         public static bool IsTerrain(Collider c) => c && c.GetComponentInParent<GroundChunks>();
         /// <summary>The surface under a point: a collider, or over the height grid what the walker stands on (hand: where a hand rests)</summary>
         public static bool Down(Query q, Vector3 from, float len, out Vector3 p, out Vector3 n, out bool terrain, bool hand = false)

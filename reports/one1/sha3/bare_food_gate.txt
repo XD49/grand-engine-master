@@ -1,0 +1,73 @@
+-- FOOD-1, two Plays in one Unity; domain reload is off, as he plays
+G1 the switch is off
+   ok   off when new, nothing built
+   ok   a walk, a run and the four keys: the same with and without the part (largest difference 0.0000)
+G2, G3 the food, by its keys
+   ok   on: the camp stands, the fire gives 18.8 kW, 88 things more
+   ok   E took 2 tins and 1 bar
+   by the fire he feels 34.1 degrees; 6 m off 0.0, 12 m off 0.0
+   ok   E set one tin by the fire
+   ok   the tin is hot after, s: 19.90 (wanted 20.00, within 0.30)
+   ok   eaten after, s: 3.00 (wanted 3.00, within 0.15)
+   ok   he is fed hot by the tin; the one in the pack is still there
+   ok   it lasts, s: 90.00 (wanted 90.00, within 0.10)
+   ok   it warms, degrees: 4.00 (wanted 4.00, within 0.01)
+   ok   a cold tin over a hot one: 'a hot meal still lasts'
+   ok   the row: FedHot, Heated
+   ok   the countdown reads 1:29 with 88.3 s left
+   ok   a hot tin gives stamina a second: 2.00 (wanted 2.00, within 0.10)
+   ok   he begins a cold one away from the fire
+   ok   he walks: broken off, nothing eaten
+   ok   cold ration bar: fed cold, no warmth
+   ok   it lasts, s: 75.00 (wanted 75.00, within 0.10)
+G4 the injector
+   ok   he took 3 times and carries 2: 'he carries 2 at most'
+   ok   the post bit 4 times, health 44
+   ok   he was hurt 3.6 s ago
+   ok   used after, s: 1.00 (wanted 1.00, within 0.12)
+   ok   with the run key down he slows from 3.5 to 2.2 m/s and still walks (walk speed 2.6)
+   ok   he does not aim and takes hold of nothing meanwhile
+   ok   the wait begins, s: 15.00 (wanted 15.00, within 0.10)
+   ok   the square: count 1, wait 0:15, shot left 84 %; climbing is back
+   ok   health it gave: 50.00 (wanted 50.00, within 1.50)
+   ok   he runs again after it (3.7 m/s)
+   ok   a second one at once: 'wait for the next one'
+   ok   the next is ready after, s: 16.02 (wanted 16.00, within 0.20)
+G5, G6 warmth heals, and waits after a hurt
+   ok   at 0 degrees, health a second: 0.00 (wanted 0.00, within 0.02)
+   ok   at +8 degrees, health a second: 0.32 (wanted 0.32, within 0.02)
+   ok   at +17 degrees, health a second: 0.68 (wanted 0.68, within 0.02)
+   ok   at +20 degrees, health a second: 0.80 (wanted 0.80, within 0.02)
+   ok   at +35 degrees, health a second: 1.00 (wanted 1.00, within 0.02)
+   ok   after a bite of 14 the first healing comes, s: 5.00 (wanted 5.00, within 0.10)
+   ok   a fall off the wall took 19 and starts the same wait (5.0 s)
+the cold, a roof, death
+   ok   at -30 warmth goes, a second: -3.14 (wanted -3.12, within 0.10)
+   ok   at no warmth the cold takes, a second: -4.68 (wanted -4.68, within 0.15)
+   ok   what the cold takes is no hurt: no wait
+   ok   under the roof the row shows Sheltered
+   ok   health stops at: 1.00 (wanted 1.00, within 0.05)
+   ok   with that row off he dies
+   ok   he begins again after, s: 3.02 (wanted 3.00, within 0.10)
+   ok   on his feet at the start: health 100, nothing carried
+the switch goes off again
+   ok   the camp is gone; new since before it, besides the sound player and his tracks in the snow: nothing
+   ok   the walk is the one from before (0.0000)
+   ok   the rows are written: on=1, bite=20, tin.hotC=6, injCarry=3
+   Play is stopped in the middle of an injection
+G8, G9 the second Play, ready at 0.1 s
+   STATIC left over from the first Play: GE.Survival.Core.Sfx.clips: 0 entries -> 7 entries
+   STATIC left over from the first Play: GE.Survival.Core.Sfx.loops: 0 entries -> 1 entries
+   STATIC left over from the first Play: GE.Survival.Core.Sfx.pool: 0 entries -> 16 entries
+   STATIC left over from the first Play: GE.Survival.Core.Sfx.next: 0 -> 11
+   STATIC left over from the first Play: GE.Survival.FireScene.FireView.all: 0 entries -> 1 entries
+   STATIC left over from the first Play: GE.Survival.FireScene.FireView.rankEye: (0.00, 0.00, 0.00) -> (273.40, 2.21, -4.81)
+   616 static fields in the game: 597 the same at the start of both Plays, 13 made once and kept
+   ok   the switch is on, as it was left
+   ok   the three numbers are as they were left (4 rows changed)
+   ok   he himself is new: nothing carried, not fed, unhurt
+   ok   he eats at once
+   ok   and the injector gives: 50.00 (wanted 50.00, within 1.50)
+   ok   'all as built' puts the numbers back and leaves the switch
+errors logged: 0 
+GATE PASSED

@@ -30,6 +30,8 @@ namespace GE.Survival.Playground.EditorTools
             if (!EditorApplication.isPlaying && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(ScenePath);
         }
 
+        /// <summary>ONE-1 sha 3: the world's own rigs (snow, wood, fire, pack, bench, haul, building) stand in the playground. PG_BARE=1: without them (the walk and climb gates' old ground)</summary>
+        public static bool WorldOn => System.Environment.GetEnvironmentVariable("PG_BARE") != "1";
         public static void MakeScene()
         {
             var v = AssetDatabase.LoadAssetAtPath<ValleySettings>(Root + "/Settings/ValleySettings.asset");
@@ -38,7 +40,9 @@ namespace GE.Survival.Playground.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var host = new GameObject("Playground").AddComponent<PlaygroundHost>(); host.EditorSet(v, m); host.EditorSetClimb(PlaygroundClimb.Mix(), PlaygroundClimb.Patch()); // ANIM-2: the player's body and climbs, the baked square of generated land
             var move = new GameObject("MoveRig").AddComponent<MoveRig>(); move.EditorSetHost(host, m);
-            EditorUtility.SetDirty(host); EditorUtility.SetDirty(move); EditorSceneManager.MarkSceneDirty(scene);
+            EditorUtility.SetDirty(host); EditorUtility.SetDirty(move);
+            if (WorldOn) PlaygroundWorldTools.Add(host, move);
+            EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("PLAY scene written: " + ScenePath);
         }
