@@ -9,7 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
-| Spare magazines live in the pack and stack, with no fixed cap: "as many as the stack can take". How many he carries is his own trade. Replaces 6 or 12. Magazines per slot is open; 5 is the Lead's stand-in. | magazines-in-the-pack, park-12-12-early (add 156) |
+| Proposed by the director, with a "maybe" and a question mark: "Ammo cases can maybe fill the magazine into the pack until 6 ? So we dont over fill the pack." The Lead's reading, not yet confirmed: a tap fills up to 6, which is one slot; holding F takes more. | magazines-in-the-pack, park-12-12-early (add 157) |
+| Spare magazines live in the pack and stack, with no fixed cap: "as many as the stack can take". How many he carries is his own trade. Replaces 6 or 12. Magazines per slot is open; the Lead's stand-in was 5, now 6. | magazines-in-the-pack, park-12-12-early (add 156) |
 | One proper combined world: "we should have one proper combine world. I expect more proper than this. UI is still not correct." The Lead's reading: no debug text in a build he plays, and the approved UI gets built. | one-proper-world, park-12-12-early (add 153) |
 | The regroup order is agreed ("I agree to all 1/2/3/4"): the order of work, a try of swarm piling, the Knocker as the first sleeper. The Lead put the piling behind a switch, off. | park-12-12-early (add 153, 154), REGROUP-12-25 |
 

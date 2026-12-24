@@ -1,5 +1,7 @@
 # Check: SYS-RAID-DAY-3, the raid count with the ammo box
 
+**Late note, 25 Dec:** I passed this without the newest line of the park file (add 157). The Lead now reads the stack as 6 magazines in a slot, not 5, and a tap on an ammo case fills the pack up to 6. The slot counts on the page must follow. The rounds stay right.
+
 **Update at `5bdbc4db5`: PASS.** The three lines are repaired on the page and in the picture. Both now say that the end of the cap is decided but not built, and that he fills up twice until then. SYS-RAID-DAY-2 says the same.
 
 ## Older check

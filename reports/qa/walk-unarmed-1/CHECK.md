@@ -1,5 +1,15 @@
 # Check: WALK-UNARMED-1, the walk with the rifle on his back
 
+**Update at `ef5d6083d`: PASS WITH NOTES.** All four repairs are on the page. The new table of sideways and backward steps matches the gate file.
+
+- **Sideways is now measured before and after, and it is not smaller.** Before, he was turned 50 to 65 degrees to the right on every side step. Now he is turned 45 to 70 degrees into the step. The page says this openly.
+- **The crash-world gate has its lines now:** passed, 0 errors. But it never walks him with the rifle on his back. It puts the rifle there, takes one still and brings it back. So it shows that nothing else broke. The new walk itself is proved on the bench only.
+- **Wood in his arms** is on the page as not tested.
+
+**For the Lead, still open:** the crouch, 1.95 or 1.89 m/s (note 2 below). The new gate lines confirm 1.89 in the crash world.
+
+## Older check
+
 **PASS WITH NOTES.** What the director saw is repaired for standing, walking and running forward: he no longer walks turned to the right. One claim has no proof in the folder.
 
 Checked at `3079d2bb6` (branch `survival/walk-unarmed-1`): the page, the gate lines, the code change, the settings file and 16 of the stills. I did not run Unity.
