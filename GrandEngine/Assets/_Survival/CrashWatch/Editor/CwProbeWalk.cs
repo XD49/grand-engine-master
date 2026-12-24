@@ -625,6 +625,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             sight30 = night ? 30f : 150f; if (Home30) Say($"  COREHOME sight: he knows a machine he has a clear line to within {sight30:0} m{(night ? " (night: a guess, the game has no sight number; no extra light given)" : "")}, or one within {hearM30:0} m (heard)");
             if (!night) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, hour)); dayForced = $"FORCED: the clock set to {hour:00}:00 (the first night is not in this gate). "; Say($"  FORCED: the clock set from 20:00 to {hour:00}:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate"); }
             if (Home30) SnowBegin30(sp); // the snow trace, -cwSnowTrace only (print only)
+            if (Home30 && SnowTrace30 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwPond") >= 0) { yield return SnowPond30(); Say("RESULT pond still: done, the walk not run"); Done(0); yield break; }
             Time.captureFramerate = 30; yield return Seconds(2f);
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             if (Home30) { crumbs30.Add(sp); crumbs30.Add(pl.position); crumbOn30 = true; }

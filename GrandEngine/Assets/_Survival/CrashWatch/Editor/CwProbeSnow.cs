@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Collections;
 using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.Loop;
@@ -134,6 +135,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             var mb = WorldPlayer.I && WorldPlayer.I.Rig ? WorldPlayer.I.Rig.Body : null;
             string kind = "?"; if (sd30 != null && sd30.Contains(me.x, me.z)) { sd30.Nearest(me.x, me.z, out int i, out int j); kind = sd30.KindAt(i, j).ToString(); }
             var near = Physics.OverlapSphere(me + Vector3.up * 0.9f, 2f, ~0, QueryTriggerInteraction.Ignore).Where(c => !c.transform.IsChildOf(pl.transform) && !c.name.Contains("ground") && !c.name.Contains("keep-out")).Select(c => $"{(c.transform.parent ? c.transform.parent.name : "")}/{c.name} {Vector3.Distance(c.ClosestPoint(me + Vector3.up * 0.9f), me + Vector3.up * 0.9f):0.0} m").Distinct().Take(6);
+            // Checker: the free climber (FreeClimber.OnWall), Mix.Climbing, Held, and what Walker.Speed is made of (the controller's velocity vs his walk)
+            var fc = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>();
+            object fv = typeof(Walker).GetField("flatVel", bf)?.GetValue(pl), vyv = typeof(Walker).GetField("vy", bf)?.GetValue(pl);
+            var cc = pl.GetComponent<CharacterController>();
+            st += $"; free climber {(fc ? (fc.OnWall ? "ON the wall (" + fc.Now + ": " + fc.Note + ")" : "off") : "none")}; Held {pl.Held}; rules {(pl.Rules == null ? "none" : pl.Rules.GetType().Name)}; controller velocity {(cc ? cc.velocity.ToString("0.00") : "-")}; walk flatVel {fv}; vy {vyv:0.00}";
             return $"HELD BY [{string.Join(", ", held)}] (the walk's share {pl.HeldSpeedShare:0.00}){st}; stamina {(mb ? mb.Stamina : -1f):0}/{(mb ? mb.Top : -1f):0}; ground kind {kind}; solid within 2 m but the ground [{string.Join(" | ", near)}]";
         }
         // OFFICE-SNOW-RELOAD-1 (Lead): dry land (no water, not rock) with no born snow in the whole window, and the nearest such point to him
@@ -148,6 +154,67 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             string near = n > 0 ? $"; the nearest {best:0} m from him at ({bp.x:0}, {bp.z:0}), {Flat(bp - sOrg30).magnitude:0} m from the crash, bearing off his view {(T && T.Camera ? Mathf.DeltaAngle(T.Camera.Yaw, Mathf.Atan2(bp.x - me.x, bp.z - me.z) * Mathf.Rad2Deg) : 0f):0} deg" : "";
             Say($"  BARE {when}: {n} of {dry} dry land points (no water, not rock) in the window have no born snow{near}");
+        }
+        // OFFICE-SNOW-RELOAD-1 (Lead): one still pair by a pond at the start, no walking first. -cwPond pick: the run without the fix finds
+        // the largest patch of dry land with no born snow away from any water's edge and with a pond near it, and writes the camera to
+        // stills/pond_spot.txt; -cwPond use: the run with the fix reads that file. A test camera of its own renders to a texture (no HUD).
+        static IEnumerator SnowPond30()
+        {
+            var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-cwPond"); string mode = ai >= 0 && ai + 1 < args.Length ? args[ai + 1] : "pick";
+            yield return Seconds(8f); var d = sd30; if (d == null) { Say("  POND: no ground data"); yield break; }
+            string spotF = System.IO.Path.Combine(sStillDir30, "pond_spot.txt"); Vector3 cp, look; float fov = 55f; Vector3 patch, pond;
+            const float B = 3f; int bn = Mathf.CeilToInt(2f * 220f / B); var bare = new int[bn, bn]; var wet = new bool[bn, bn]; var wetN = new int[bn, bn];
+            System.Func<float, float, (int, int)> bin = (x, z) => (Mathf.FloorToInt((x - sOrg30.x + 220f) / B), Mathf.FloorToInt((z - sOrg30.z + 220f) / B));
+            for (int j = 0; j < d.Nz; j++) for (int i = 0; i < d.Nx; i++)
+            {
+                float x = d.Origin.x + i * d.Cell, z = d.Origin.y + j * d.Cell; var (bx, bz) = bin(x, z); if (bx < 0 || bz < 0 || bx >= bn || bz >= bn) continue;
+                if (d.HasWater(i, j)) { wet[bx, bz] = true; wetN[bx, bz]++; continue; }
+                if (d.KindAt(i, j) != GroundKind.Rock && d.BaseSnowAt(i, j) <= 0.001f) bare[bx, bz]++;
+            }
+            if (mode == "pick")
+            {
+                int best = -1; int bbx = 0, bbz = 0; var me0 = T && T.Player ? T.Player.transform.position : sOrg30;
+                for (int bz = 15; bz < bn - 15; bz++) for (int bx = 15; bx < bn - 15; bx++)
+                {
+                    { var bc = new Vector3(sOrg30.x + bx * B - 220f, 0f, sOrg30.z + bz * B - 220f); if (Flat(bc - me0).magnitude > 95f) continue; } // the ground is drawn from the data only within TerrainSettings.drawRadius (128 m) of him
+                    int sc = 0, pw = 0;
+                    for (int v = -5; v <= 5; v++) for (int u = -5; u <= 5; u++) { if (u * u + v * v > 25) continue; int x = bx + u, z = bz + v; bool edge = false; for (int b = -1; b <= 1 && !edge; b++) for (int a2 = -1; a2 <= 1; a2++) if (wet[x + a2, z + b]) { edge = true; break; } if (!edge) sc += bare[x, z]; }
+                    for (int v = -15; v <= 15; v++) for (int u = -15; u <= 15; u++) pw += wetN[bx + u, bz + v];
+                    if (pw >= 150 && sc > best) { best = sc; bbx = bx; bbz = bz; }
+                }
+                if (best <= 0) { Say("  POND: no bare patch with a pond near it within 95 m of him"); yield break; }
+                patch = new Vector3(sOrg30.x + bbx * B - 220f + B / 2, 0f, sOrg30.z + bbz * B - 220f + B / 2);
+                Vector3 ws = Vector3.zero; int wn = 0; for (int v = -15; v <= 15; v++) for (int u = -15; u <= 15; u++) { int c = wetN[bbx + u, bbz + v]; if (c > 0) { ws += new Vector3(sOrg30.x + (bbx + u) * B - 220f, 0f, sOrg30.z + (bbz + v) * B - 220f) * c; wn += c; } }
+                pond = ws / Mathf.Max(1, wn);
+                var dir = Flat(patch - pond); dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward;
+                cp = patch + dir * 12f; if (Flat(cp - me0).magnitude > 110f) cp = patch - dir * 2f; float gy = Mathf.Max(d.GroundHeight(cp.x, cp.z), d.GroundHeight(patch.x, patch.z)); cp.y = gy + 9f;
+                look = Vector3.Lerp(patch, pond, 0.35f); look.y = d.GroundHeight(look.x, look.z);
+                patch.y = d.GroundHeight(patch.x, patch.z); pond.y = d.GroundHeight(pond.x, pond.z);
+                System.IO.File.WriteAllText(spotF, string.Join(" ", new[] { cp.x, cp.y, cp.z, look.x, look.y, look.z, patch.x, patch.y, patch.z, pond.x, pond.y, pond.z }.Select(f => f.ToString("R", System.Globalization.CultureInfo.InvariantCulture))));
+                Say($"  POND pick: patch at ({patch.x:0}, {patch.z:0}) with {best} points of dry land with no born snow within 15 m (away from the water's edge), the pond's middle at ({pond.x:0}, {pond.z:0}); {Flat(patch - sOrg30).magnitude:0} m from the crash");
+            }
+            else
+            {
+                if (!System.IO.File.Exists(spotF)) { Say("  POND: no pond_spot.txt (run -cwPond pick first)"); yield break; }
+                var v = System.IO.File.ReadAllText(spotF).Split(' ').Select(t => float.Parse(t, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                cp = new Vector3(v[0], v[1], v[2]); look = new Vector3(v[3], v[4], v[5]); patch = new Vector3(v[6], v[7], v[8]); pond = new Vector3(v[9], v[10], v[11]);
+            }
+            var go = new GameObject("pond test camera"); var cam = go.AddComponent<Camera>(); var mc = Camera.main; if (mc) cam.CopyFrom(mc);
+            cam.transform.position = cp; cam.transform.rotation = Quaternion.LookRotation(look - cp); cam.fieldOfView = fov; cam.nearClipPlane = 0.1f; cam.farClipPlane = 2000f;
+            yield return null; yield return null;
+            int inView = 0, inViewBare = 0, patchN = 0; float patchSnow = 0f;
+            for (int j = 0; j < d.Nz; j++) for (int i = 0; i < d.Nx; i++)
+            {
+                if (d.HasWater(i, j) || d.KindAt(i, j) == GroundKind.Rock) continue; var p = d.PointAt(i, j);
+                var vp = cam.WorldToViewportPoint(p); if (T && T.Player && Flat(p - T.Player.transform.position).magnitude > 128f) continue; if (vp.z <= 0f || vp.z > 150f || vp.x < 0f || vp.x > 1f || vp.y < 0f || vp.y > 1f) continue;
+                inView++; if (d.BaseSnowAt(i, j) <= 0.001f) inViewBare++;
+                if (Flat(p - patch).magnitude <= 15f) { patchN++; patchSnow += d.BaseSnowAt(i, j); }
+            }
+            var rt = new RenderTexture(1920, 1080, 24); cam.targetTexture = rt; cam.Render(); var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); tex.Apply(); RenderTexture.active = prev; cam.targetTexture = null;
+            string f = System.IO.Path.Combine(sStillDir30, $"pond_{System.Environment.GetEnvironmentVariable("CW_STILLTAG") ?? "run"}.png"); System.IO.File.WriteAllBytes(f, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex); rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(go);
+            Say($"  POND still {System.IO.Path.GetFileName(f)} ({mode}): he stands at ({(T && T.Player ? T.Player.transform.position.x : 0f):0}, {(T && T.Player ? T.Player.transform.position.z : 0f):0}); camera at ({cp.x:0.0}, {cp.y:0.0}, {cp.z:0.0}) looking at ({look.x:0.0}, {look.y:0.0}, {look.z:0.0}), field of view {fov:0} deg, 1920x1080, no HUD; clock {O.Clock.Face}; dry land points in view (drawn: within 128 m of him; not checked for hiding) {inView}, with no born snow {inViewBare}; the patch (15 m): {patchN} dry points, born snow mean {(patchN > 0 ? patchSnow / patchN : 0f):0.000} m");
         }
         static void SnowStill30(string name)
         {
