@@ -9,6 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Every cliff band keeps at least one path a barefoot player can walk: a rule of the world. The Lead's ruling, not the director's. He is asked on card art-cliff-real-3 if the paths may be this easy. | park-12-12-early (add 172), ART-CLIFF-REAL-3 |
+| A rock with many ledges at every find is a try. The Lead's ruling; the director has not seen it. | park-12-12-early (add 172), ART-CLIFF-REAL-3 |
 | The first gun is the rifle, found at the crash site: "we can have first gun as rifle right away in the crash site so it is fun because we can start with more overwhelming enemy more than pistol". It lies in the hull to pick up, not in his hands. No pistol is built. The first raid is sized for a rifle. Replaces the pistol of 24 Dec. | first-gun-rifle-and-restart, park-12-12-early (add 171) |
 | Death in the sleeper world: back at the wake-up spot, same world, everything fresh, nothing carried. Alt+R does the same. | first-gun-rifle-and-restart, park-12-12-early (add 171) |
 | The three test keys Alt+R, Alt+F5 and Alt+F9 stay live. The director's yes to the Lead's ruling below. | first-gun-rifle-and-restart, park-12-12-early (add 171) |

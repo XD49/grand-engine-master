@@ -1,3 +1,24 @@
+# Check: ART-CLIFF-REAL-3, rocks with a level foot and the path rule
+
+**PASS WITH NOTES.** Every number on the page comes out the same, and the cons are open. Two facts are missing.
+
+Checked at `78bec446c`: the page, the sheet, and `band.py`, `check.py` and `ledges.py`, run in a copy in Blender 5.1 with seeds 5, 1, 2 and 3. Newest park note: add 172.
+
+1. **With other seeds a new rock shows its open lower edge, and the page does not say so.** Seed 5 has none, as Art told me. Seeds 1 and 2 have one each, seed 3 has two, all of them the new shapes. The worst edge stands 1.2 m over the snow (seed 2). This belongs in con 3: the new rocks, like the clear paths, are proved for this one layout.
+2. **"Level foot" is not what the pictures show yet.** In both path 1 pictures and the path 2 picture, the near new rock narrows to its foot. Con 1 says this only of the last picture. The Lead's order was to fix the pointed feet, so this is a part repair. Whether it is good enough is not mine to say.
+
+**The rulings are on the page as the Lead gave them (add 172):** a walkable path is a rule of the world, and the ledge rock at each find is a try he has not seen. The page also says that this drawing does not fully meet the path rule.
+
+**Holds up:** `band.json`, `heap.npy` and `paths.npy` come out the same. 45 rocks gone, 30 new. 235 rocks in the main band and 498 in all, 443,550 and 795,196 triangles, rock hides 0.50. Cut 4.2 m, fill 3.8 m. Both paths clear, floors 3.8 and 3.9 m, 22 and 21 degrees. All five ledges and climbs match. The three other seeds block the paths just as con 3 says.
+
+**For the Lead:**
+- The card art-cliff-real-3 went up at about the same time as this commit. Please look that it shows the new sheet: the numbers, the three new shapes and the path rule changed.
+- Question 2 on the page asks him if the paths may be this easy, because they skip the climbing. The path rule is your ruling, so his answer can still change it.
+
+**Not proved:** Unity, the speed, climbing or walking in the game, other land. I did not render the pictures again.
+
+## Older check
+
 # Check: ART-CLIFF-REAL-3, the seven repairs
 
 **PASS.** All seven points from the last check are on the page or on the sheet.
