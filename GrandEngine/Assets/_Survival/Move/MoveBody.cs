@@ -84,7 +84,7 @@ namespace GE.Survival.Move
             var c0 = Settings.climb; SnowshoesHelp = Snowshoes && c0 != null && Mathf.Abs(SlopeDeg) <= c0.snowshoeSlopeMaxDeg; // PLAY-1 bench: SlopeDeg of the last step
             var g = MoveRules.Ground(gs, Spec, SnowshoesHelp ? Loose * c0.snowshoeDepthMul : Loose, Kind); OnIce = g.Ice; Plough = g.Plough;
             // heights are what the feet stand on: the firm support when the walker sinks (a drift edge is not a slope), else the surface
-            System.Func<float, float, float> H = w.SupportHeight;
+            System.Func<float, float, float> H = StandsOn(w, p);
             float ahead = H(p.x + dir.x * ss.probe, p.z + dir.z * ss.probe), behind = H(p.x - dir.x * ss.probe, p.z - dir.z * ss.probe);
             SlopeDeg = Mathf.Atan2(ahead - behind, 2f * ss.probe) * Mathf.Rad2Deg;
             // PLAY-1: refuse and hands read the steeper of the centred and the forward probe (the centred one straddles a slope's
@@ -178,6 +178,66 @@ namespace GE.Survival.Move
             // the drawn cut: down to where the body stands, as wide as the packed track
             if (Prints && Prints.Data != null && w.Grounded && speedNow > 0.05f && !FootPrintsOnly)
                 Prints.PressDisc(p.x, p.z, Spec.radius * Spec.trackShare, w.SupportHeight(p.x, p.z));
+        }
+
+
+        // ---- CLIMB-ROCK: the surface he stands on ----
+        // A rock or a floor laid over the land hides the land under it: up there the slope rules read what is under his feet, not the hidden land (it held him in a rock's notch at "78 degrees").
+        // On the land itself nothing changes: the height comes from SupportHeight as before
+        const float OverLand = 0.05f, ProbeUp = 0.6f, ProbeDown = 1.4f;
+        static readonly RaycastHit[] under = new RaycastHit[16];
+        Walker standW;
+        Vector3 standAt;
+        float standDeg;
+        System.Func<float, float, float> onThing;
+        public bool OnThing { get; private set; }
+        /// <summary>Test only: the hidden land again, to compare</summary>
+        public static bool TestLandOnly;
+
+        System.Func<float, float, float> StandsOn(Walker w, Vector3 p)
+        {
+            OnThing = false;
+            float land = w.SupportHeight(p.x, p.z);
+            if (TestLandOnly || !w.Grounded || p.y < land + OverLand) return w.SupportHeight;
+            if (!Under(w, new Vector3(p.x, p.y + ProbeUp, p.z), out var hit)) return w.SupportHeight;
+            // the land's own drawn ground is no thing laid over it
+            if (hit.point.y < land + OverLand || hit.collider.GetComponentInParent<GroundChunks>()) return w.SupportHeight;
+            OnThing = true;
+            standW = w;
+            standAt = new Vector3(p.x, hit.point.y, p.z);
+            standDeg = Vector3.Angle(hit.normal, Vector3.up);
+            return onThing ??= ThingHeight;
+        }
+
+        float ThingHeight(float x, float z)
+        {
+            var from = new Vector3(standAt.x, standAt.y + ProbeUp, standAt.z);
+            var way = new Vector3(x - standAt.x, 0f, z - standAt.z);
+            float far = way.magnitude;
+            if (far < 1e-3f) return standAt.y;
+            // rock in the way: a wall stops his body by itself, a steep slope is read as that steep
+            if (Nearest(standW, from, way / far, far, out var wall))
+                return Vector3.Angle(wall.normal, Vector3.up) > 75f ? standAt.y : standAt.y + ProbeUp * far / Mathf.Max(0.05f, wall.distance);
+            bool found = Under(standW, from + way, out var hit);
+            // past an edge there is no slope: he walks off it
+            if (standDeg < 50f && (!found || standAt.y - hit.point.y > far * 1.73f)) return standAt.y;
+            return found ? hit.point.y : standAt.y - ProbeDown;
+        }
+
+        static bool Under(Walker w, Vector3 from, out RaycastHit hit) => Nearest(w, from, Vector3.down, ProbeUp + ProbeDown, out hit);
+
+        static bool Nearest(Walker w, Vector3 from, Vector3 dir, float len, out RaycastHit best)
+        {
+            best = default;
+            float least = float.MaxValue;
+            int n = Physics.RaycastNonAlloc(from, dir, under, len, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                if (under[i].distance >= least || under[i].collider is CharacterController || under[i].transform.IsChildOf(w.transform)) continue;
+                least = under[i].distance;
+                best = under[i];
+            }
+            return least < float.MaxValue;
         }
 
         // ---- S0-MOVE-4: the loose snow under a footprint ----
