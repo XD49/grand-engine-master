@@ -110,9 +110,11 @@ namespace GE.Survival.Rig
             }
             if (full) FullAsked(); else fullT = 0f;
             // the right mouse button aims
-            var ms = Mouse.current; Mix.Aiming = !seat && Input.enabled && ms != null && ms.rightButton.isPressed;
+            var ms = Mouse.current; Mix.Aiming = !seat && Input.enabled && (AimWhen != null ? AimWhen() : ms != null && ms.rightButton.isPressed);
         }
         void LateUpdate() { if (seat) Follow(); }
+        /// <summary>The scene's own aim rule (the world: only with the rifle in his hands, by the gun's own right-mouse rule); null = the right mouse button</summary>
+        [NonSerialized] public Func<bool> AimWhen;
 
         // ---------------- hands full (ONE-1 sha 3: wood in his arms, a log dragged, the sledge's rope) ----------------
         /// <summary>Not empty: his hands are full, so no climb begins, and this short line is the answer when he tries one. The scene's carry rules set it every frame and clear it when his hands are free</summary>

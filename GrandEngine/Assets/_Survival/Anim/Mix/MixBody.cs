@@ -741,6 +741,24 @@ namespace GE.Survival.AnimMix
             transform.localPosition = new Vector3(0f, smoothY - wy + Lift, 0f);
         }
 
+        // SLEEPER-1 (the red line 'the rifle while walking and aiming'): the walk clips swing his hips, and the chest, both arms and the
+        // rifle with them: 4 to 24 deg to the left once a step. While he aims and walks the chest is turned back about the up axis, so
+        // the rifle keeps the line it has when he stands and aims (that standing line is remembered, so nothing jumps as he sets off)
+        float aimKeepW, aimStandErr; public float AimKeepDeg { get; private set; }
+        void AimKeep(float aimYaw)
+        {
+            var s = Settings; float dt = Time.deltaTime; AimKeepDeg = 0f;
+            bool can = s.aimKeep > 0f && AimW > 0.99f && stowW <= 0f && relaxW <= 0f && reachT < 0f && HandsLayerW <= 0f && haveHandR && handR && chestB;
+            if (!can) { aimKeepW = 0f; return; }
+            var f = handR.rotation * s.gripRot * Vector3.forward; f.y = 0f; if (f.sqrMagnitude < 0.04f) return;
+            float err = Mathf.DeltaAngle(aimYaw, Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg); bool mv = State == "Move" || State == "CrouchMove";
+            if (!mv && aimKeepW <= 0f && turnT < 0f) aimStandErr = Mathf.Clamp(Mathf.Lerp(aimStandErr, err, 1f - Mathf.Exp(-dt / 0.15f)), -10f, 10f);
+            aimKeepW = Mathf.MoveTowards(aimKeepW, mv ? 1f : 0f, dt / 0.2f);
+            float corr = Mathf.Clamp(aimStandErr - err, -35f, 35f) * Mathf.SmoothStep(0f, 1f, aimKeepW) * s.aimKeep;
+            if (Mathf.Abs(corr) < 0.01f) return;
+            chestB.rotation = Quaternion.AngleAxis(corr, Vector3.up) * chestB.rotation; AimKeepDeg = corr;
+        }
+
         void LateUpdate()
         {
             if (!Anim || Settings == null) return;
@@ -760,6 +778,7 @@ namespace GE.Survival.AnimMix
                 float yaw = (follow + Mathf.Lerp(RifleOn ? s.restYawFix * s.restYawShare : 0f, s.aimYawFix, AimW)) * bw;
                 var right = Quaternion.Euler(0f, BodyYaw + follow, 0f) * Vector3.right; PitchApplied = pitch;
                 Bends(yaw, pitch, right); bentYaw = yaw; bentPitch = pitch; bentRight = right; bendOut = 1f;
+                AimKeep(aimYaw);
             }
             RifleArms(); OffFace(armR, foreR, handR);
             if (Rifle)
