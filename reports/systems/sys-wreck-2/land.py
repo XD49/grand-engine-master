@@ -1,4 +1,4 @@
-# Land measured for SYS-WRECK-2 and SYS-ICE-2 on the Level Designer's 8 km dumps (read only).
+# Lakes measured for SYS-ICE-2 on the Level Designer's 8 km dumps (read only).
 # Run: LDGEN2_DATA=<dump folder> python land.py <folder for the results>
 import sys; RESULTS=sys.argv[1]
 import sys; R='D:/Game Dev/Dopamine Factory/tools/level/'; sys.path[:0]=[R+'ld_gen8',R+'ld_gen2']; sys.argv=['first8.py','m','x']
@@ -19,6 +19,7 @@ from scipy.ndimage import maximum_filter, distance_transform_edt as edt_
 S=RESULTS
 for s in '123':
     with contextlib.redirect_stdout(io.StringIO()): q=plan8('m',s)
+    q['P']['Body']=q['P']['Edge']   # the old 820 m point: SYS-ICE-2 was measured on this way. The stops are in stops.py, to 300 m
     d=q['d']; c=d['cell']; N=d['N']; X,Z=d['X'].ravel(),d['Z'].ravel(); W=d['W']; L,n=lab_(W>.4); h0=d['h0']; H=d['H'].ravel(); xy=q['xy']
     pa=path(q['pr'],q['P']['Body']); t=q['t0'][pa]/60; up=d['up'].ravel()[pa]; k=int(np.where(~up)[0].max())+1
     print('== seed',s,'last leaves the lower land at',round(t[k],1),'min, +%d m'%(H[pa[k]]-h0)); 
@@ -46,21 +47,3 @@ for s in '123':
                 br=w&(3.5*Iw**2<kg)&(Iw>=5); op=w&(Iw<5); cr=w&(3.5*Iw**2*.9<kg)&~br&~op; al=on&(3.5*I**2<kg)&(I>=5); print(f'    {nm} {kg} kg: on his way open {op.sum()*st:.1f} m, breaks {br.sum()*st:.1f} m (deepest {dp*fs[br].max() if br.any() else 0:.2f} m), creaks {cr.sum()*st:.1f} m; of the lake breaks {al.sum()/on.sum()*100:.0f}% open {(on&(I<5)).sum()/on.sum()*100:.0f}% deepest break {(dp*F)[al].max() if al.any() else 0:.1f} m')
         M[key]=dict(ax=ax,az=az,T=T,PL=PL,F=F,dp=dp,px=px,pz=pz,mo=mo,r=r,today=today,plan=PLw,fs=fs)
     pickle.dump(dict(H=d['H'],h0=h0,up=d['up'],W=W,X=X,Z=Z,N=N,c=c,start=d['start'],E=E,P=q['P'],body=pa,gate=path(q['pr'],q['P']['Gate']),sleeper=path(q['pr'],q['P']['Sleeper']),t=t,k=j,sl=d['sl'],M=M),open(f'{S}/w_{s}.pkl','wb'))
-
-# ---- the two stops: flat ground close to the way, 3-5 min and about 6-8.5 min past the gate
-for s in '123':
-    with contextlib.redirect_stdout(io.StringIO()): q=plan8('m',s)
-    w=pickle.load(open(f'{S}/w_{s}.pkl','rb')); d=q['d']; c=d['cell']; N=d['N']; X,Z=d['X'],d['Z']; GR=graph(d,cost(d,gate=q['A']['G'])); gi=int(w['body'][w['k']]); bi=q['P']['Body']; h0=d['h0']
-    def go(i): a,p=dijkstra(GR,indices=i,return_predecessors=True); return (a/60).reshape(N,N),p
-    f,_=go(gi); b,_=go(bi); dirct=f.flat[bi]; sl9=maximum_filter(d['sl'],size=3); dw=edt_(d['W']<=0)*c; E=q['eye'][0]; out={'gate':gi}
-    print('== seed',s,'gate',round(q['T0'].flat[gi],1),'direct to body',round(dirct,1),'first gate to that gate over the top', '')
-    f1,_=go(q['P']['Gate'])
-    for nm,lo,hi in(('A',3,5),('B',6.5 if s!='2' else 5.8,8.5)):
-        base=d['up']&(dw>25)&(f>=lo)&(f<=hi)&(d['E8']>300)
-        for cap in(6,8,10,12,14,16,20): ok=base&(sl9<=cap); print('   ',nm,'slope up to',cap,'least detour',round(float(np.where(ok,f+b-dirct,99).min()),1))
-        ok=base&(sl9<=20); jj=int(np.where(ok,(f+b-dirct)+np.maximum(sl9-6,0)*.12+abs(f-(lo+hi)/2)*.1,1e9).argmin()); cap=round(float(sl9.flat[jj]))
-        for j in [jj]:
-            g,p=go(int(j)); out[nm]=int(j); print(f"  {nm}: slope<={cap}, sites {ok.sum()}, {f.flat[j]:.1f} min past the gate, {q['T0'].flat[gi]+f.flat[j]:.1f} from the crash, then {g.flat[bi]:.1f} to the body, detour {f.flat[j]+g.flat[bi]-dirct:.1f} min; back to crash {g.flat[q['P']['Crash']]:.1f}; height {d['H'].flat[j]-h0:+.0f}; from first gate {f1.flat[j]:.1f}; eye {los(d,q['H'],q['xy'](j),E,hb=('abs',q['eye'][1]))}"); out[nm+'t']=(f.flat[j],g.flat[bi],d['H'].flat[j]-h0,g.flat[q['P']['Crash']])
-            if nm=='B': print('   A to B',round(gA.flat[j],1)); out['AB']=gA.flat[j]
-            else: gA=g
-    w['stops']=out; pickle.dump(w,open(f'{S}/w_{s}.pkl','wb'))

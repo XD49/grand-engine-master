@@ -1,115 +1,126 @@
-# SYS-WRECK-2: what waits above the first cliff (proposal)
+# SYS-WRECK-2: the wreck half way to the Watcher (proposal, version 2)
 
-**The director has not said yes to any of this.** Nothing is built. The minutes are measured on the Level Designer's 8 km land, seeds 1 to 3. The rest is my proposal.
-Picture: `SYS-WRECK-2_sheet.png`. Sums: `sums.py`. Land measuring: `land.py`.
+**The director has not said yes to any of this.** Nothing is built.
+Version 2 follows the Level Designer's correction (`53e16f2a2`): he must get to 300 m from the Watcher, not 820 m.
+Picture: `SYS-WRECK-2_sheet.png`. Sums: `sums.py`. Land, stops and cold on the way: `stops.py`.
 
-**Short version:** one small wreck with half a roof, about 4 minutes past the gate, and a cold camp of dead soldiers further on. The wreck makes the Watcher's body a two-day trip instead of an impossible one.
+**Short version:** a small wreck about 20 minutes from the crash, a torn wing before it, and a cold camp after it. **The cold stops him before the Watcher in the clothes he has.** So the wreck gives him a warmer suit. That is the reason to climb.
 
 ## 1. Gaps and cons first
 
-- **"Past the first gate" is wrong on two seeds.** The gate nearest the crash is not always on the way to the Watcher. On seed 1 it lies on the other side of the crash, and the wreck is 21 minutes from it. On seed 2 it is 18. So I place the wreck past **the gate the way to the Watcher uses.**
-- **The wood is no burden.** A night takes 5 to 6 wreck pieces. They weigh 30 of the 500 he can carry. What a night up there costs is attention, not carrying.
-- **The best reason to climb needs a new gun in the game.** The game has no shotgun yet. Without it the wreck holds food, metal and powder, and that is a thin reason.
-- **He cannot know what is in it before he climbs.** So something must be seen from below. I propose a blinking light, and that is one more thing to build.
-- **Seed 1 is steep.** Close to the way there is no flat ground for either stop. The wreck can hang on a slope of up to 16°. The second stop needs a ledge cut for it, or 5 to 6 minutes of detour.
-- **One roof makes the trip a routine:** climb, sleep, look, go home. A second visit has nothing new.
+- **In made clothes (+6) he dies of cold on the last walk, on all three seeds.** 300 m from the Watcher lies 111 to 213 m above the crash. There it feels like -5 to -11 by day, without wind. He dies 5 to 12 minutes after leaving the wreck.
+- **It is a three-day trip, not two.** There and back takes 56 to 63 minutes. From the wreck to the Watcher and then straight home is 37 to 42 minutes, and a day has 20. So he sleeps in the wreck twice.
+- **The days have no slack.** Crash to wreck takes 19 to 21 minutes. The wreck to the Watcher and back takes 18 to 21. Load, deep snow and wind are not in these times. Any of them puts him in the dark.
+- **On seeds 1 and 2 he may still not see the body.** The Level Designer's log saw it from 300 m on seed 3 only. Then he walks three days for the eye he already sees at home.
+- **Seed 2 does not work.** Its way climbs a steep side to 213 m. Even the suit does not save him there. The Level Designer must find a lower way, or that seed needs another rule.
+- **One small stop is not enough.** The wreck cuts the empty walk into two halves of 7 to 11 minutes. Each half needs its own stop.
+- **He cannot know what is in the wreck before he goes.** Something must call him. I propose a blinking lamp.
 
-## 2. The problem, in minutes
-
-| | Seed 1 | Seed 2 | Seed 3 |
-|---|---|---|---|
-| Crash to the gate on the way to the Watcher | 9 | 13 | 9 |
-| Gate to where the Watcher's body can first show | 11.5 | 9 | 12 |
-| **There and back from the crash** | **41** | **43** | **41** |
-
-A day is 20 minutes. So he always spends at least one night out, and today there is no roof for it.
-
-**With the wreck**
+## 2. The walk in minutes
 
 | | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|
-| Crash to the wreck | 13 | 17 | 14 |
-| Past the gate | 3.9 | 4.1 | 4.9 |
-| **Wreck to the body and back** | **16** | **9** | **14** |
-| Height over the crash | 49 m | 53 m | 25 m |
-| By day he feels, in made clothes | -1 | -1 | 0 |
+| Crash to the last gate | 10 | 13 | 9 |
+| Gate to the torn wing | 4.6 | 3.7 | 4.9 |
+| Wing to the **wreck** | 6.5 | 3.2 | 4.9 |
+| Wreck to the cold camp | 5.2 | 5.1 | 3.6 |
+| Cold camp to 300 m from the Watcher | 5.2 | 4.8 | 5.5 |
+| **Crash to wreck** | **21** | **20** | **19** |
+| **Wreck to 300 m and back** | **21** | **20** | **18** |
+| Wreck past the last gate | 11 | 7 | 10 |
 
-- **Day one:** up, and into the wreck before dark. On seed 2 only 3 minutes of light are left.
-- **Night:** he feeds the fire.
-- **Day two:** to the body and back to the wreck. He sleeps there again.
-- **Day three:** home.
-- **Seen, then straight home** takes 26 to 28 minutes. That does not fit in one day either.
+- **The place is set by the light.** Both the day before and the day after must fit into 20 minutes. Only a wreck about 20 minutes from the crash does that. It is 7 to 11 minutes past the gate, close to the Lead's 8 to 10.
+- **No leg after the gate is longer than 6.5 minutes.** Without the two small stops the longest is 11.
+- **Before the gate** seed 2 has its own 13 minutes. That is not solved here.
 
-## 3. What the wreck holds that the crash does not
+**The three days**
 
-It is an older rebel plane that tried the same mission. The machines shot it down too. Nobody lives.
+1. **Day one:** leave at first light, reach the wreck at dusk. Light the fire. Night one.
+2. **Day two:** put on the suit, go to the Watcher, come back at dusk. Night two.
+3. **Day three:** home, with what he can carry.
+
+## 3. What stops him is the cold
+
+By day, calm, starting warm from the wreck:
+
+| What he wears | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| Dead man's coat, +3 | Dead after 7 min | After 4 min | After 6 min |
+| **Made clothes, +6** | **Dead after 12 min** | **After 5 min** | **After 10 min** |
+| Made clothes, and a 1.5 minute fire at the cold camp both ways | Dead after 15 min | After 9 min | After 12 min |
+| The same, and a hot officer's ration | Back, 8 health left | Dead | Back, 18 health left |
+| **Flight suit, +9** | **Back, warm** | Dead after 8 min | **Back, warm** |
+
+- **This fits a decided rule:** cold by height is the gate. The wreck holds its key.
+- **In the coat alone he does not even reach the wreck.** He dies on day one after 14 minutes. So made clothes come first.
+
+## 4. What the wreck gives him
+
+An older rebel plane that tried the same mission. The machines shot it down too. Nobody lives.
 
 | What | Why there | In the game? |
 |---|---|---|
-| **A shotgun and 10 shells,** by the dead gunner | **The reason to climb.** The first gun that is not his rifle | No. New gun |
-| **One officer's ration** | My food page keeps it for high and far wrecks: hot +4 degrees for 4 minutes. It covers most of the last walk | No. Food is not built |
-| **2 powder** | Two magazines at the bench | Powder is not built |
-| **40 metal,** like every wreck | It weighs 800. After a normal long-trip pack he can take 18. So he comes back, or brings a sledge | Yes |
-| **2 pieces of wood, no more** | One third of a night. **He brings the rest** | Yes |
-| **Half a roof** | One side is open to the wind. **The blanket from the crash closes it** | Part |
+| **The pilot's fur-lined flight suit, +9** | **The reason to climb.** Worn at once, instead of his clothes. It opens the last walk. The ladder is easy to read: +3, +6, +9 | No. A third step beside +3 and +6, and a look for the body |
+| **One officer's ration** | Heat for a long trip, as my food page says | No. Food is not built |
+| **2 powder** | Two magazines at the bench | No |
+| **40 metal,** like every wreck | He can take about 15. The rest is a reason to come back | Yes |
+| **2 pieces of wood, no more** | One third of a night | Yes |
+| **Half a roof** | The blanket from the crash closes the open side | Part |
 
-- **What it does not hold:** cloth, a coat, injectors, matches. The crash and the soldiers give those, and they stay the only source.
-- **Guard:** one sleeping scout at most. That fits "old wrecks sometimes have a scout, never a siege".
-- **How he finds it:** a small lamp on the tail still blinks. The director liked a blinking far light on 19 December: "it intrigues me". By day he sees the torn tail over the snow.
-- **If the shotgun is too much work:** put a Rare part for his rifle there instead. That is a smaller pull, but it uses the slots we already plan.
+- **The shotgun of version 1 is out as the main find.** The suit does more, and it needs no new gun. The shotgun can come later, somewhere else.
+- **It must not hold:** a coat, cloth, injectors or matches.
+- **Guard:** one sleeping scout at most.
 
-## 4. A night there, against the first-night rule
+## 5. What he must carry for the nights
 
 **The rule** (decided for the crash): the hull alone freezes him, a fire alone freezes him, the hull and a fed fire save him.
 
-It holds up there, and it is harder. In made clothes, no wind inside:
+| For two nights | How many | Weight, of 500 |
+|---|---|---|
+| **Wreck pieces** from the crash | 12 in all. 2 lie in the wreck. **He brings 10** | **50** |
+| Matches | 2. One each evening | 0 |
+| Kindling | A handful for each fire | Little |
+| The blanket | 1 | In his long-trip pack |
 
-| | Crash | Seed 1 | Seed 2 | Seed 3 |
+- **Carrying is not the hard part.** Forgetting is. If he brings wood for one night only, the second one kills him.
+- **The torn wing holds 4 more pieces.** Who looks there needs to bring only 6.
+
+**What a mistake costs him up there,** 5 minutes into the night:
+
+| | Crash, clothes | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|---|
-| Fire fed all night | Warm | Warm, +6 at dawn | Warm, +6 | Warm, +8 |
-| Fire out for 2 minutes in the middle | - | No health lost | 2 health lost | No health lost |
-| **Fire out for 3 minutes** | 25 health lost | **99 lost. Just alive** | **Dead** | 58 lost |
-| No fire | Dead after 6 min | After 4.5 min | After 4.5 min | After 5 min |
+| Fire fed all night | Warm | Warm | Warm | Warm |
+| **Night one, clothes (+6): out for 2 minutes** | - | No health lost | 18 lost | No health lost |
+| **Out for 3 minutes** | 25 lost | **75 lost** | **Dead** | **87 lost** |
+| No fire at all | Dead after 6 min | After 5 min | After 4 min | After 4.7 min |
+| **Night two, suit (+9): out for 3 minutes** | - | 3 lost | 49 lost | 13 lost |
+| No fire at all | - | Dead after 7 min | After 5.6 min | After 6.7 min |
 
-- **Wood:** 5 to 6 wreck pieces, as measured at the crash. Two lie there. He brings 4, or 4 sticks and some spare. **I would tell nobody the number on screen.** He knows it from his first night.
-- **Lighting it:** one match and some kindling.
-- **In the dead man's coat (+3) only:** 3 minutes without fire kill him on every seed. So made clothes come first.
-- **Fire alone:** in the wind up there a piece burns 1.3 minutes, not 3.1. So a camp in the open takes more than twice the wood.
+**So night one is the hard one, and night two shows him what the suit is worth.** Without a fire the suit still does not save him, so the first-night rule holds.
 
-**This is a stricter night than the crash,** and I think that is right: he is stronger now, and he chose to come.
-
-## 5. The second stop
-
-Without it he still walks 5 to 8 minutes from the wreck to the body with nothing on the way.
+## 6. The small stops
 
 | | What | Good | Bad |
 |---|---|---|---|
-| **A. The cold camp. My pick** | Three frozen soldiers round a dead fire, behind a rock. Laid wood for 2 minutes of flame, 2 cloth, a flare | Cheap: frozen soldiers and fires exist. A warm stop. It says quietly that men froze here with wood beside them | No big find |
-| **B. The buried army sled** | The track drive for his first engine sled | The strongest find | He cannot bring it home from there: too heavy, 16 to 20 minutes away, and the vehicle page wants it nearer |
-| **C. A dead breaker in the snow** | Breaker fluid for injectors, one core | A strong picture | It gives away a siege reward for free. And he may think it lives and turn back |
+| **A. The torn wing,** between gate and wreck | The wing of the same plane, stuck in the snow. 4 pieces of wood, 1 powder | It points the way: where a wing lies, the plane is near. Same art as the wreck | A small find |
+| **B. The cold camp,** between wreck and Watcher | Three frozen soldiers round a dead fire, behind a rock. Laid wood for 2 minutes of flame, 2 cloth, a flare | Frozen soldiers and fires exist. It says that men froze here on the way he is taking | No big find |
 
-**Where**
+- **If only one can be built: the cold camp.** Its half is higher, colder and has no other mark.
+- **Dropped from version 1:** the army sled is too far out to bring home. A dead breaker gives a siege reward for free.
+- **On seed 2** the cold camp needs a ledge cut into a 26° slope. Elsewhere there is flat ground on the way.
 
-| | Seed 1 | Seed 2 | Seed 3 |
-|---|---|---|---|
-| From the wreck to the cold camp | About 4 min | 3 min | 2.6 min |
-| From there to the body | About 4 min | 1.6 min | 4 min |
-| Flat ground there | **None near the way** | Yes | Yes |
+## 7. Not verified
 
-With both stops the longest empty walk after the gate is about 5 minutes on every seed. Today it is 9 to 12.
+- **Nobody has walked it in the game.** Times are the Level Designer's formula.
+- **The cold is the best case.** It is the game's own 0.06° a metre, on a calm day. In the game the wind also grows with height, and I left that out. So +9 may be too little in wind.
+- **The closed cliff line** is itself not decided. Every time here counts on it.
+- **Is he safe there?** The wreck lies about 900 m from the Watcher, in its sight. By the decided rules only a core calls it. Whether a fire in its sight does anything is open.
+- **Flat ground** was looked for on a grid of 9.8 m.
 
-**Not there: the climbing gear.** I proposed it for the foot of the second cliff. It stays there.
+## 8. Questions for the director
 
-## 6. Not verified
+1. **A small wreck half way to the Watcher, about 20 minutes from the crash, where he sleeps twice?** My pick: yes.
+2. **Is a warmer flight suit (+9) the reason to climb?** My pick: yes. Without it he cannot reach the Watcher.
+3. **A torn wing before the wreck and a cold camp after it?** My pick: yes. If only one, the cold camp.
 
-- **Nobody has walked this land in the game.** Times are the Level Designer's formula: no load, no deep snow, no wind.
-- **I looked for flat ground on a grid of 9.8 m.** Rocks and small steps do not show on it.
-- **The night sums take a steady fire and then none.** At the crash, one missed feeding was gentler in the coder's test, because pieces overlap. So read "out for 3 minutes" as exactly that.
-- **Whether trees stand near the wreck.** If they do, the wood he brings means nothing.
-- **Whether a sledge can pass that gate.**
-
-## 7. Questions for the director
-
-1. **A small wreck with half a roof, about 4 minutes past the gate on the way to the Watcher?** My pick: yes.
-2. **Is a shotgun the reason to climb?** My pick: yes. If a new gun must wait, a Rare rifle part.
-3. **The cold camp as the second stop?** My pick: yes.
+**For the Level Designer, through the Lead:** a lower way on seed 2, and a point where the body is really seen on seeds 1 and 2.
