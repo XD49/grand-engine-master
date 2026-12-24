@@ -12,7 +12,7 @@ namespace GE.Survival.Playground.EditorTools
 {
     /// <summary>
     /// CLIMB-ROCK-1: the bot at Art's crag, bare hands, real keys. -executeMethod GE.Survival.Playground.EditorTools.FreeClimbGate.Crag
-    /// env CRAG_ONLY = search,front,left,lumps,pics (empty = all). Writes reports/climb/rock1/.
+    /// env CRAG_ONLY = search,front,left,lumps,pics (empty = all), or catch alone. Writes reports/climb/rock1/.
     /// </summary>
     public static partial class FreeClimbGate
     {
@@ -81,6 +81,7 @@ namespace GE.Survival.Playground.EditorTools
             zero = PlaygroundCrag.Whole;
             floodBar = p => InCrag(p).z > 2f && OnHill(p);
             if (RWant("pics")) yield return CragPics();
+            if (cragOnly == "catch") yield return CragCatch();
             if (RWant("search")) CragSearch("the whole crag", 10f);
             bool AtFind(Vector3 p)
             {
@@ -403,6 +404,69 @@ namespace GE.Survival.Playground.EditorTools
             }
             Log($"{name}: {(find != null ? "find " + (cragFind ? "YES" : "NO") + ", " : "")}top {(cragTop ? "YES" : "NO" + (stop != "" ? " (" + stop + ")" : ""))}; ends at {Say(end)}; {climbs} climbs, {misses} misses, {held} times held by the walk, {hops} small steps by Space, {starts} new starts, {Time.time - began:0} s, stamina never under {least:0} (at {leastAt:0.0} m)");
             foreach (var s in steps) Log("      " + s);
+        }
+
+        /// <summary>The lumps' jump and catch at 3.3 m, from a grid of places: what refuses it in the air (CRAG_ONLY=catch)</summary>
+        static IEnumerator CragCatch()
+        {
+            zero = PlaygroundCrag.Lumps;
+            int hits = 0, asked = 0;
+            // Put gives him the keys, as every try does
+            yield return Put(PlaygroundCrag.World(zero, -1f, 0f, -7f), Vector3.forward, false);
+            for (float x = -1.6f; x <= -0.55f; x += 0.15f)
+                for (float z = 2.9f; z <= 3.65f; z += 0.15f)
+                {
+                    if (!LedgeFind.Down(H.Climber.Query(), PlaygroundCrag.World(zero, x, 4.6f, z), 2f, out var p, out _, out _)) continue;
+                    if (Mathf.Abs(InCrag(p).y - 3.3f) > 0.4f) continue;
+                    H.Player.Teleport(p + Vector3.up * 0.05f, 0f);
+                    Mv(0f, 0f);
+                    yield return Frames(40);
+                    var before = H.Player.transform.position;
+                    float bestUp = -1f;
+                    var into = Vector3.forward;
+                    for (int i = -12; i <= 12; i++)
+                    {
+                        var d = Quaternion.Euler(0f, 5f * i, 0f) * Vector3.forward;
+                        var l = LedgeFind.Find(H.Climber.Query(), before, d);
+                        if (!l.Ok || l.Height < bestUp + 0.05f) continue;
+                        bestUp = l.Height;
+                        into = d;
+                    }
+                    if (bestUp < 2f)
+                    {
+                        Log($"catch from {Say(before)}: no 2 m ledge read from here (best {bestUp:0.0} m)");
+                        continue;
+                    }
+                    for (int i = 0; i < 20; i++)
+                    {
+                        Face(into);
+                        Mv(0f, 1f);
+                        yield return null;
+                        if (Vector3.Angle(H.Player.transform.forward, into) < 15f) break;
+                    }
+                    var ground = LedgeFind.Find(H.Climber.Query(), H.Player.transform.position, into);
+                    asked++;
+                    Tap(Key.Space);
+                    string last = "", story = "";
+                    float topY = -9f;
+                    int catches = H.Climber.JumpCatches;
+                    for (int i = 0; i < 240 && (i < 50 || Busy || !H.Player.Grounded); i++)
+                    {
+                        yield return null;
+                        var ft = H.Player.transform.position;
+                        topY = Mathf.Max(topY, ft.y - before.y);
+                        string say = H.Climber.WorldNote;
+                        if (say == last || Busy) continue;
+                        last = say;
+                        story += $" | {i} f, feet +{ft.y - before.y:0.00} m, {InCrag(ft).z - InCrag(before).z:0.00} m in, {InCrag(ft).x - InCrag(before).x:0.00} aside: {say}";
+                    }
+                    Mv(0f, 0f);
+                    yield return Frames(12);
+                    bool up = H.Player.transform.position.y > before.y + 1.2f;
+                    if (up) hits++;
+                    Log($"catch from {Say(before)}: {(up ? "UP" : "MISSED")}; from the ground: {ground.Verdict} {ground.Height:0.00} m, wall {Vector3.SignedAngle(Vector3.forward, ground.Into, Vector3.up):0} deg; key {Vector3.SignedAngle(Vector3.forward, into, Vector3.up):0} deg; feet rose {topY:0.00} m; caught in the air {H.Climber.JumpCatches - catches}{story}");
+                }
+            Log($"CATCH: {hits} of {asked}");
         }
 
         static IEnumerator CragPics()
