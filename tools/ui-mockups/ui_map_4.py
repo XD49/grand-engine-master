@@ -137,7 +137,7 @@ def scale():
         d.line([40 + i, 12, 40 + i, 58], fill=tuple(int(v) for v in c))
     f = N.F(24)
     d.text((40, 74), 'the coldest ground here', font=f, fill=(200, 206, 212))
-    d.text((672, 74), 'cools him slowly', font=f, fill=(200, 206, 212), anchor='ra')
+    d.text((672, 74), 'warmest open ground', font=f, fill=(200, 206, 212), anchor='ra')
     d.text((1040, 74), 'warms him', font=f, fill=(200, 206, 212), anchor='ra')
     d.line([680, 4, 680, 66], fill=(236, 238, 242), width=3)
     return im
@@ -164,7 +164,7 @@ if __name__ == '__main__':
     print('a machine on the warmest ground', {k: round(float(v), 1) for k, v in M.reads(im, q).items() if k[0] == 'm'})
     TRY = 'Version 2. Mock-up, not the game. The world is a real game still, he is pasted in. The tube is the approved one. Every mark is placed by me.'
     N.sheet('4_thermal', 'Warmth like a thermal camera', TRY, [
-        ('Weak points first', M.B.NO(), ['The blues only compare. Dark blue is colder than the rest of this ground. It does not say how cold.', 'So the old hatch is gone, and with it "here you last under 5 minutes". The number at the top of the screen tells him how cold it is where he stands.', 'The ground differs by about 1 degree here. I stretched the colours, as a real thermal camera does, or it would all be one blue.', 'Colour everywhere leaves less rest for the eye. The height lines and the wreck are fainter.', 'Not in the game today: the map, this picture and the click that opens it.']),
+        ('Weak points first', M.B.NO(), ['The blues only compare. Dark blue is colder than the rest of this ground. It does not say how cold.', 'So the old hatch is gone, and with it "here you last under 5 minutes". The number at the top of the screen tells him how cold it is where he stands.', 'By day the open ground differs by about 1 degree here, at night by 2.3. I stretched the colours, as a real thermal camera does, or it would all be one blue.', 'Colour everywhere leaves less rest for the eye. The height lines and the wreck are fainter.', 'Not in the game today: the map, this picture and the click that opens it.']),
         ('By day', big(M.cut(D[0])), ['Yellow and amber: it warms him. Green-blue: low ground, a little warmer. Dark blue: the hill in the south, high and windy.', 'North west: a wreck that still burns. At the rim: something warm far away, only the side.', 'Red dots: machines. The arm lights them as it passes. They shrink, but stay.']),
         ('What the colours say', scale(), ['Amber always means the same: this ground warms him. Red stays only for machines.']),
         ('Deep in the night, with wind', big(M.cut(K[0])), ['Everything is darker, and the warm spots shrink. His fire warms less ground than its sign, so the flame sign comes back.']),

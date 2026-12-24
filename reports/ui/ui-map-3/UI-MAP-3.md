@@ -9,8 +9,8 @@
 ### Cons first
 - **Not in the game today:** the whole map tube, this warm picture, and the click that turns it over.
 - **The blues only compare.** Dark blue is colder than the rest of this ground. It does not say how cold.
-- So the hatch of version 1 is gone, and with it "his warmth is gone in under 5 minutes". The number at the top of the screen says how cold it is where he stands, but not where he wants to go.
-- **The open ground on this glass differs by about 1 degree.** I stretched the colours, as a real thermal camera does. Without that it is all one blue. So a hill can look worse than it is.
+- So the hatch of version 1 is gone, and with it "his warmth is gone in under 5 minutes". The number at the top of the screen says how cold it is where he stands, but not where he wants to go. **So nothing on this map says which ground kills him.** That is part of the question below.
+- **The open ground on this glass differs by about 1 degree by day, and 2.3 at night.** In shelter at night it is up to 5 more. I stretched the colours, as a real thermal camera does. Without that it is all one blue. So a hill can look worse than it is.
 - **Colour everywhere is busier.** The height lines and the wreck are fainter than before.
 
 ### Does it stay readable? My frank view
@@ -24,7 +24,7 @@
 | On the glass | What it means |
 |---|---|
 | **Amber to yellow** | It warms him. Yellow is warmer. This always means the same |
-| **Green-blue** | It cools him. The warmest of the open ground |
+| **Green-blue** | The warmest of the open ground. It still cools him: slowly by day, **fast at night** |
 | **Dark blue to violet** | The coldest ground on the glass, mostly high and windy |
 | **Amber at the rim** | Something warm, farther than the map hears. Only the side |
 
@@ -85,7 +85,7 @@ Version 1, for comparison: [1_warmth.png](1_warmth.png).
 With the old sign, 30 machines are one red heap in each place. See the picture.
 
 ## Question for the director
-**Is this the thermal picture you meant?** My pick: yes. If he also wants to see "too cold to stay" on the map, I can put one thin line round that ground. Reasoned, not drawn.
+**Is this the thermal picture you meant?** My pick: yes. Without the old hatch, nothing on the map says which ground kills him. If he wants that back, I can put one thin line round that ground. Reasoned, not drawn.
 
 ## What is real, and what is a guess
 - **Real, from the game:** how far a fire warms (12 kW reaches 7 m, `Burn.cs`), and what wind does to it (`BurnSettings.cs`: 0.45 kW lost for each m/s). **Corrected after the Checker's note:** the warm spots at night were a little too big. The air and the wind come from Systems' `cold_rules.py`.
