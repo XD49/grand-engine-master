@@ -218,3 +218,11 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-TRIP-UP-1 version 2 (Lead's order): counted on 1 m ground with land1m.py. All 40 seeds have a wreck place now, and one day is enough on 14. Version 1's numbers (8 seeds, 36 seeds, 29.6 min) are dead.
 - Use walking ways only. The fastest way climbs up to 78 m by hand in one go.
 - LD-RAID-GROUND-1 has the Checker's six notes. LD-LAND-GAP-1 lists which pages to recount.
+
+## 2026-12-24 LD-PLAY-MAP-1, LD-SLEEPER-GAME-2, LD-WRECK-SEEN-1
+- LD-PLAY-MAP-1 (8b79cc756): the map for the first sleeper play, seed 1, place 1. Game land.
+- LD-SLEEPER-GAME-2 (40b23fdab): three places on each of 40 seeds, game land. No easy place on 6, 8, 12, 20, 35. Coder 3 has the commit.
+- The game's start is one fixed point (8, -130). It is open water on seeds 12 and 20, and over 20 degrees on eight seeds. Told the Lead.
+- LD-WRECK-SEEN-1 (8 km land, proposal): put the wreck at the good place soonest from the pilot; torn pieces where he still cannot see it; footprints as a second try.
+- Art allows humps of 0.15 m under the wreck, not my 0.6. Only seeds 11, 15 and 34 have such a place. Waiting for the Lead: deeper snow foot or not.
+- Next: ask the Lead.
