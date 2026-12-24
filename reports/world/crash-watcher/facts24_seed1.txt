@@ -3,7 +3,7 @@
       the run: 100 m with both points free all the way; the ground falls 8.7 m over its first 60 m
       he stands in the open 30 m from the wake spot; the eye is 2449 m off and looks down at 27 degrees
   ok   a call is taken once; a second call while it is coming is refused
-  ok   it turned 18.8 degrees in 1.3 s (15 a second), wide all the way, and he was not found yet
+  ok   it turned 18.6 degrees in 1.3 s (15 a second), wide all the way, and he was not found yet
   ok   it held 8.7 s, then he was found, 10.0 s after the call (Systems: about 10 s): wanted 60, state Locked
   ok   locked: the light is 12 m wide and lands 0.00 m from his feet, +0.00 m in height (his feet -0.15 m from the snow's top; the generator's land there is -0.4 m off)
   ok   Coder 2's light is set there at full strength, and the ribbon runs to the same place (the day dims to 1.00, daylight 0.00)
@@ -14,7 +14,7 @@
   ok   lost: the small light stayed 5.0 s on the spot, then opened
   ok   4 s into the wait on the lost spot the pool is still drawn (strength 1.00) and the dimming is off (its share 0.00)
   ok   he stood in the open: locked again 8.0 s after it lost him (a new lock, locks 1 -> 2); wanted 62.5 -> 73.6 (a new lock adds 10)
-  ok   the second lock lands 0.00 m from his feet (state Locked; narrowed 1.0 s after the lock; in the 1 s wait he moved 0.00 m, the light was at most 0.00 m off, 125 frames, the longest 17 ms)
+  ok   the second lock lands 0.00 m from his feet (state Locked; narrowed 1.0 s after the lock; in the 1 s wait he moved 0.00 m, the light was at most 0.00 m off, 108 frames, the longest 21 ms)
   ok   a flash: blind for 10.0 s, the lock broken, wanted fell by 20.0; a second flash at once was refused
   ok   after the blind time it waited on the lost spot, searched 3.0 s (at most 11.0: its reach 80 m at 10 m a second, then 3 s in the open) and locked again in the open (18.0 s after the flash; expected 18.0); a flash inside the 20 s rest was refused
   ok   let go: it turned back and the old slow search runs alone again, its ribbon as before (the pool's strength 0.00)

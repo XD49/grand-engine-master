@@ -1,0 +1,292 @@
+##### cw31
+exit 0
+0
+exceptions 0
+=== SLEEPER-FIX-1, seed 1: the six faults of the director's first play. FORCED: kept alive and warm, set down by teleport ===
+  ok   1: the camp's rock bank by the start fire does not stand (1 made by the camp, 0 standing, taken out 1 times)
+  ok   6: the start line begins by day: the clock reads 12:03 a few seconds after the start (switch 12)
+  before the new start: 70 cover rocks, 3 sleepers; he stands 1.33 m from the start place of the first lay
+  set on his start place: 0.00 m from it
+  ok   6: after a new start (FORCED: the gate's Relay; the key itself was not pressed) the clock reads 12:01, not 20:00
+  ok   7: a new start gives the same world: the wake spot moved 0.00 m (the start place 0.00 m, the start fire 0.00 m), the sleepers at most 0.00 m (3 for 3), cover rocks 70 for 70
+  ok   5: 83 s after waking, 40 m from sleeper 1: the first patrol is HELD (1 held, made at -1 s, 0 alive, the map went to a sleeper 1 times)
+  ok   3: FORCED: the cold rule made to give NaN for 3 frames (as a bad reading does; warmth 77.0 before): after it the warmth reads 77.0, the frost 77.0, the legs 77.0; ColdBody refused 3 reading(s), the red line counted 3. The NaN never reaches the warmth, so no black frame (the body's rule: zero rule True, health True, the component on True, held False, dying False, felt -7.9, rate 0.000)
+  ok   5: back at the crash the held patrol is made: 3 of 3, 83 s after waking
+  ok   4: an ammo box at each sleeper (3 boxes, 3 sleepers); sleeper 1's holds 10 rifle magazines (full 10), switch ON
+  ok   4: the box stands on the snow, not under it (0 cm from the surface; 0.35 m of snow lies there)
+  ok   4: 0.8 m from the box with 0 spare of 6: the spares rose one by one 6 times (0.40-0.41 s apart, beat 0.4) to 6 and stopped; the box has 4 left
+  ok   4: spares emptied again: he gets the last 4 (of 4); the box ends at 0 and stands open
+  ok   4: the empty box gives nothing: 0 spare after 2 s by it, 1 dry click on stepping up
+  note: the box's reach is 1.4 m; he stood 2.0 m off for the last line of this part
+  ok   2: the cover rocks are on the swarm's map (70 of 70 rocks)
+  the test rock: CoverRock_A, 241 m from the wake spot (the largest of 70)
+  fix ON : 6 machines set 32 m from him, straight through CoverRock_A (8.1 x 8.2 m, 5.4 m high); 30 s: frames with a body inside the rock 0, bodies that were ever inside 0, within 4 m of him at the end 6, the nearest came to 0.4 m
+  fix OFF: 6 machines set 32 m from him, straight through CoverRock_A (8.1 x 8.2 m, 5.4 m high); 30 s: frames with a body inside the rock 1082, bodies that were ever inside 6, within 4 m of him at the end 6, the nearest came to 0.4 m
+  ok   2: with the fix no machine was ever inside the rock (0 frames) and 6 of 6 reached him round it
+  ok   2: the control sees the old fault: with the fix off 6 of 6 bodies went through the rock (1082 frames)
+  note (measured, not a check): OneRig.StartOver, the call Alt+R makes: a new start laid NO within 15 s; the clock went from 13:40 to 08:57; he moved 0.0 m
+RESULT cw31 seed 1: PASS
+##### cw22
+exit 0
+0
+compile errors 0
+== cw22 seed 1
+exit 0
+0
+exceptions 0
+=== WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
+  ok   35 frozen soldiers lie in the world
+      the wreck: seat row: crewman [coat]; hold: crewman 1 [tin]; hold: crewman 2 [matches x2, cloth]; nose: radio operator [flare]; nose: pilot [tin, cloth]; under the wing: crewman [cloth, injector]; by the engine: crewman [cloth]; galley: locker [blanket]; 
+      soldiers with an injector lie 127 m, 138 m, 171 m, 440 m, from the wake spot
+  ok   8 places in the wreck, 0 kit bags, 1 injector
+  ok   of 35 soldiers 4 have an injector and 9 a ration bar
+  ok   every place in the pack taken: hold: crewman 1 keeps [tin x1] and can be searched again; the game said: no room: it stays here
+  ok   at 150.0 of 150 kg nothing more goes in: hold: crewman 1 keeps [tin x1]; the game said: no room: it stays here
+  ok   every place in the pack taken: a soldier keeps [cloth x1] and can be searched again
+  ok   the same for him at 150 of 150 kg
+  ok   with two injectors on him the third stays on the soldier: [injector x1]
+  ok   the coat goes on at once: clothes warmth 0 -> 3 C, none in the pack
+      seat row: crewman: held [coat], the game said: found: a coat, put on (+3 warmer)
+      hold: crewman 1: held [tin], the game said: found: tin
+      hold: crewman 2: held [matches x2, cloth], the game said: found: matches x2, cloth
+      nose: radio operator: held [flare], the game said: found: flare
+      nose: pilot: held [tin, cloth], the game said: found: tin, cloth
+      under the wing: crewman: held [cloth, injector], the game said: found: cloth, injector
+      by the engine: crewman: held [cloth], the game said: found: cloth
+      galley: locker: held [blanket], the game said: found: blanket
+  ok   8 of 8 places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it
+  ok   35 of 35 soldiers searched by a held F
+  ok   every soldier lies on his ground (the worst 0.35 m off; 9 moved there)
+      (his F also picked up from the ground: powder tin x1)
+      (his F also picked up from the ground: twig x2)
+  ok   everything came out once: tin 2 of 2, matches 2 of 2, scrap 56 of 56, flare 1 of 1, injector 5 of 5, blanket 1 of 1, bar 9 of 9, coats worn 1
+  ok   a searched place is not offered again and gives nothing
+  ok   the search movement's call site: 56 begun, 8 let go early, the last share 1.00
+  ok   the bench's clothes over the coat: +6, not both
+  ok   he froze to death (1): the coat is gone, clothes warmth 0 C, 3 s after
+  ok   Play 2 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 2, the switch on ===
+  ok   35 frozen soldiers lie in the world
+  ok   the same seed gives the same contents in the same places in the second Play
+  ok   the second Play: seat row: crewman is searched and the coat is on
+      the wood words, at F1, by his own hand:
+  ok   set on the flames: crosshair 1 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.8 s
+  ok   set beside the fire, inside the old 1.6 m: crosshair 101 cm from hot wood, 1.5 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the stick lies beside the fire: it will not catch there"; did not catch
+  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 102 cm from hot wood, 1.4 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.9 s
+  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 34 cm from hot wood, 0.1 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.7 s
+  ok   set on embers with no flame: crosshair 4 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 4.2 s "the stick caught"; caught after 4.2 s
+  ok   set on the last moment of the glow: crosshair 3 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 12.0 s "the stick caught"; caught after 12.0 s
+  ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
+  ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===
+  ok   35 frozen soldiers lie in the world
+  ok   nothing at the crash can be searched, and the soldiers' search is the old one
+  ok   a soldier gives his 1 cloth and nothing else, as before
+RESULT cw22 seed 1: PASS
+##### cw24
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 39124)
+VBCSCompiler prewarm took 17.78 ms
+exit 0
+0
+exit 0 0 exceptions 0
+=== WATCH-GAZE step 1, the crash world, seed 1 ===
+  ok   switched on and not called: the old slow search runs alone (state Wandering, the pool's strength 0.00)
+      the run: 100 m with both points free all the way; the ground falls 8.7 m over its first 60 m
+      he stands in the open 30 m from the wake spot; the eye is 2449 m off and looks down at 27 degrees
+  ok   a call is taken once; a second call while it is coming is refused
+  ok   it turned 18.6 degrees in 1.3 s (15 a second), wide all the way, and he was not found yet
+  ok   it held 8.7 s, then he was found, 10.0 s after the call (Systems: about 10 s): wanted 60, state Locked
+  ok   locked: the light is 12 m wide and lands 0.00 m from his feet, +0.00 m in height (his feet -0.15 m from the snow's top; the generator's land there is -0.4 m off)
+  ok   Coder 2's light is set there at full strength, and the ribbon runs to the same place (the day dims to 1.00, daylight 0.00)
+  ok   seen well for 5 s: wanted 61.0 -> 63.0
+  ok   a 15 s walk (1.87 m a second): locked all the way, he was never more than 0.0 m from its middle
+  ok   a sprint (2.98 m a second against its 2.3) left the light after 8.8 s (he left the pool)
+  ok   where he stopped, both of the gaze's points (1.6 and 0.9 m) are free
+  ok   lost: the small light stayed 5.0 s on the spot, then opened
+  ok   4 s into the wait on the lost spot the pool is still drawn (strength 1.00) and the dimming is off (its share 0.00)
+  ok   he stood in the open: locked again 8.0 s after it lost him (a new lock, locks 1 -> 2); wanted 62.5 -> 73.6 (a new lock adds 10)
+  ok   the second lock lands 0.00 m from his feet (state Locked; narrowed 1.0 s after the lock; in the 1 s wait he moved 0.00 m, the light was at most 0.00 m off, 108 frames, the longest 21 ms)
+  ok   a flash: blind for 10.0 s, the lock broken, wanted fell by 20.0; a second flash at once was refused
+  ok   after the blind time it waited on the lost spot, searched 3.0 s (at most 11.0: its reach 80 m at 10 m a second, then 3 s in the open) and locked again in the open (18.0 s after the flash; expected 18.0); a flash inside the 20 s rest was refused
+  ok   let go: it turned back and the old slow search runs alone again, its ribbon as before (the pool's strength 0.00)
+  ok   the call taken back while it held (the fire out): it turned away and he was never found
+  ok   under the roof 44 m from the wake spot: found (wanted 60), and it went straight to the wide search
+  ok   it never saw him and never locked; wanted ran down and he was free after 30.0 s (60 at 2 a second)
+  ok   free: it turned back to the old slow search
+      told: found 2, locked 3, lost him 1, freed 2, blinded 1
+RESULT cw24 seed 1: PASS
+##### cw25 + cw26
+0
+exit 0 0 exceptions 0
+=== WATCH-GAZE step 2, the crash world, seed 1 (no core here: the beat is given by hand) ===
+  ok   switched on, no beat yet: the old slow search runs alone
+  ok   a beat while he is free calls the gaze; a second beat while it is coming does nothing
+  ok   found 10.0 s after the beat (a turn of 17 degrees, then held to 10 s after the call; the game's own count 10.00 s, the probe saw it at 10.02 s)
+  ok   he stood 15 m from the beat in the open: it locked on him (state Locked)
+  ok   the pool is 12 m wide and lands 0.00 m from his feet
+  ok   three beats while he is found: nothing changed
+  ok   the fire out after he is found: he is still found and still locked
+  ok   moved 3 m in front of the hiding place (18 m from the wake spot): it searched and locked on him again
+  ok   he walked behind ENG_Stub (2.2 m off): lost after 2.0 s (something solid came between)
+  ok   he stayed hidden: never locked again, wanted ran down from 63 and he was free after 29 s
+  ok   the fire out 2 s into the hold: the call is taken back, it turns away and he is never found (beat taken True, turned back True, taken back 1, found 0 more, state Wandering)
+      the pale share after the turn home: 1.00, waited 0.03 s of at most 0.43
+  ok   a flash 2 s into the hold: the call is stopped, he is not found, and it turns back after the blind time
+  ok   blind: the wide light went pale (1.00 -> 0.35 of its strength) and is back at 1.00 after
+      beats 7: called 3, did nothing 4, taken back 1; told: found 1, locked 2, lost him 2, freed 1
+RESULT cw25 seed 1: PASS
+exit 0 0 exceptions 0
+=== WATCH-GAZE step 2, the siege field: a real sleeper's beat (host FieldGazeHost, first raid on) ===
+      he stands 12 m from sleeper B; the eye is 2417 m off, 1000 m up; a free line to it: True
+  ok   no fire lit: no beat, the gaze wanders (state Wandering, beats 0)
+  ok   the raid switch is on with the gaze: the beat made no machine (0 alive) and the clock stands
+  ok   the fire lit: the sleeper's first beat called the gaze (state Turning, 1 degrees to turn)
+  ok   found 10.0 s after the first beat (Systems: about 10 s)
+  ok   he stood in the open by the fire: locked, the pool 12 m wide, 0.00 m from his feet on the field's own ground; Coder 2's light is set there (strength 1.00, the view drawn times 0.55)
+  ok   found started the raid clock: wave 1 (2 machines) came 0.0 s after found; wave 2 in 19 s
+  ok   2 more beats while he is found: none called it again
+  ok   the fire out after he is found: he is still found (state Locked, wanted 76); the beats stopped
+  ok   the fire is out and the raid goes on: wave 2 (3 machines) came 22.0 s after wave 1 (Systems: 22)
+  ok   a flash: the next wave was 1.0 s off and is now 10.8 s off (held for the 10 s blind time)
+  ok   the wave after the flash really came late: wave 3 was 1.0 s off at the flash and came 11.0 s after it (the 10 s hold); he is still found (Lost)
+  ok   free: the raid clock stopped (the living machines stay)
+  ok   lit again: the next beat called it; the fire out 1.5 s into the hold: the call is taken back and he is never found
+  ok   free, then found again by the same sleeper: the clock runs again from wave 3 (not from wave 1); wave 4 was 18.0 s off at found and came 18.0 s after it, 8 machines
+      beats 6: called 3, did nothing 3, silent 0, taken back 1; machines alive 18 (the raid clock sent them; a beat itself makes none)
+RESULT cw26 the siege field: PASS
+##### cw28
+exit 0
+0
+compile errors 0
+== cw28 seed 1
+exit 0
+0
+exceptions 0
+=== ART-ROCK-1 by LD-ROCK-1, seed 1: 31 groups, 73 rocks laid; the eye looks down at 27 degrees; standing and crouching are FORCED by the gate (points 1.6/0.9 m and 1.1/0.6 m) ===
+      LD-ROCK-1 within 500 m: 1600 spots tried, 275 allowed, 31 groups laid (73 rocks); refused: near the start 29, over 25 degrees 501, bare field 195, not seen by the Watcher 56, cover within 45 m 80, near water 68, something stands there 1 (last: snag 21 m); the rule took 3331 ms, all of it 3403 ms
+  groups: 13 Lone rock, 11 Two stones, 7 Long wall; nearest to the start 174 m; nearest two groups 65 m apart; 17 of 31 have a neighbour within 80 m; steepest spot 24 degrees
+  ok   groups of all three kinds were laid (31 groups)
+  ok   no group within 100 m of the start (nearest 174 m)
+  ok   no two groups nearer than 62 m (nearest 65 m)
+  ok   every group stands on 25 degrees or less (24) where the Watcher sees the land (0 not seen)
+  the sled road: the crash world has no sled road, so the rule's 12 m limit is NOT applied and NOT checked
+  the gate's Lone rock: 174 m from the wake spot
+  the gate's Two stones: 196 m from the wake spot
+  the gate's Long wall: 234 m from the wake spot
+  ok   a drift lies at the foot of every rock (73 of 73)
+      CoverRock_B: hidden cells with all neighbours hidden too: standing 11 of 23, crouching 18 of 34
+  CoverRock_B: 172 m from the wake spot; shows 4.0 m over the snow; hidden ground behind it: standing 5.8 m2, crouching 8.5 m2; under its overhang 1.4 m2 with room for a body, seen there standing on 0.2 m2, crouching on 0.2 m2
+      seen under the overhang: 0.2 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+  ok   CoverRock_B: a standing man has a hidden place behind it (with all its neighbours hidden too)
+  FOR ART (not in the Lead's gate): CoverRock_B, pressed under its overhang: SEEN on 0.2 m2 of 1.4 m2 tried, standing
+      CoverRock_B: he settled at 0.5 m from the rock's middle, his feet -0.15 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_B, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+      CoverRock_Low_B: hidden cells with all neighbours hidden too: standing 4 of 13, crouching 12 of 24
+  CoverRock_Low_B: 176 m from the wake spot; shows 2.1 m over the snow; hidden ground behind it: standing 3.3 m2, crouching 6.0 m2; under its overhang 0.3 m2 with room for a body, seen there standing on 0.3 m2, crouching on 0.3 m2
+      seen under the overhang: 0.3 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.2 m2
+      CoverRock_Low_B: he settled at 4.1 m from the rock's middle, his feet -0.15 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_Low_B, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+      CoverRock_C: hidden cells with all neighbours hidden too: standing 16 of 24, crouching 21 of 39
+  CoverRock_C: 192 m from the wake spot; shows 3.7 m over the snow; hidden ground behind it: standing 6.0 m2, crouching 9.8 m2; under its overhang 0.8 m2 with room for a body, seen there standing on 0.7 m2, crouching on 0.7 m2
+      seen under the overhang: 0.7 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+  ok   CoverRock_C: a standing man has a hidden place behind it (with all its neighbours hidden too)
+      CoverRock_C: he settled at 0.9 m from the rock's middle, his feet +0.10 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_C, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.8 s
+      CoverRock_E: hidden cells with all neighbours hidden too: standing 15 of 20, crouching 18 of 37
+  CoverRock_E: 197 m from the wake spot; shows 3.2 m over the snow; hidden ground behind it: standing 5.0 m2, crouching 9.3 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+      CoverRock_E: he settled at 0.9 m from the rock's middle, his feet +0.09 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_E, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.8 s
+      CoverRock_Low_A: hidden cells with all neighbours hidden too: standing 6 of 7, crouching 7 of 14
+  CoverRock_Low_A: 201 m from the wake spot; shows 2.1 m over the snow; hidden ground behind it: standing 1.8 m2, crouching 3.5 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+      CoverRock_Low_A: he settled at 2.7 m from the rock's middle, his feet -0.12 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_Low_A, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.8 s
+      CoverRock_A: hidden cells with all neighbours hidden too: standing 29 of 38, crouching 33 of 47
+  CoverRock_A: 236 m from the wake spot; shows 4.6 m over the snow; hidden ground behind it: standing 9.5 m2, crouching 11.8 m2; under its overhang 1.1 m2 with room for a body, seen there standing on 0.2 m2, crouching on 0.1 m2
+      seen under the overhang: 0.2 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+  ok   CoverRock_A: a standing man has a hidden place behind it (with all its neighbours hidden too)
+  FOR ART (not in the Lead's gate): CoverRock_A, pressed under its overhang: SEEN on 0.2 m2 of 1.1 m2 tried, standing
+      CoverRock_A: he settled at 1.0 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_A, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+      CoverRock_D: hidden cells with all neighbours hidden too: standing 15 of 30, crouching 22 of 43
+  CoverRock_D: 232 m from the wake spot; shows 3.6 m over the snow; hidden ground behind it: standing 7.5 m2, crouching 10.8 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+  ok   CoverRock_D: a standing man has a hidden place behind it (with all its neighbours hidden too)
+      CoverRock_D: he settled at 0.4 m from the rock's middle, his feet +0.04 m from the ground the grid tests; hidden by the game's check there
+  ok   CoverRock_D, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+RESULT cw28 seed 1: PASS
+##### cw29
+== cw29 seed 1 sleeper 0
+exit 0
+0
+exceptions 0
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 39 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 38.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 31 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.02 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+  75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.119; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.244; 45 s: 22 flame, 0 ember, face 69 C, thaw 0.369; 60 s: 22 flame, 0 ember, face 69 C, thaw 0.494; 
+  lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.619; pulses 4; gaze calls taken 1 of 4 beats
+  ok   its fire catches from a flame under the crash world's fire rules
+  ok   its own fire thaws it (thaw 0.619 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+  ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+  ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+  ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 4/16 ); 56 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 28 degrees, the most height against the fire 15.1 m
+  54 of 56 reached the fire or him; time from birth: quickest 0.0 s, middle 26.5 s, slowest 37.2 s; straight-line pace: middle 1.6 m/s, slowest 1.4 m/s
+  stood still 6 s more than 16 m from the fire: 0; alive over 30 s and never arrived: 1
+  ok   the clock sent its waves (9 of 9)
+  ok   the waves found places to be born (56 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (54 of 56)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (0 of 56)
+  the patrol's own machines meanwhile: 3 alive, the farthest 366 m from the wake spot (they are not steered while the raid is on)
+RESULT cw29 seed 1: PASS
+##### EditMode
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 28324)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 34460)
+VBCSCompiler prewarm took 18.90 ms
+exit 2
+<test-run id="2" testcasecount="605" result="Failed(Child)" total="605" passed="595" failed="1" inconclusive="0" skipped="9" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-24 18:30:56Z" end-time="2026-12-24 18:35:42Z" duration="286.6138174"
+##### SleeperWorldGate
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 11180)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 16432)
+VBCSCompiler prewarm took 22.94 ms
+== SleeperWorldGate exit 1 ; errors CS 0; exceptions 4
+LOOPC FAIL 2: walking and aiming, the rifle stays along the view (at most 18 deg off; limit 12; it was 24 to 25 before the chest was held)
+LOOPC GATE FAILED
+##### walk gate
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 12556)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 31820)
+VBCSCompiler prewarm took 26.95 ms
+== cw30 seed 1 run 1 exit 0 ; errors CS 0; exceptions 16
+  FORCED: the clock set from 20:00 to 12:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate
+DIED in 'the run home with the core': cause 'the machines tore you down'; where: (26, 171), 301 m from the crash, 60 m from the sleeper; the nearest machine was 0.7 m, 40 alive; warmth 100 after the wake
+RESULT cw30 seed 1 run 1: DEAD (in 'the run home with the core': the machines tore you down); 0 FAILED; stuck 0 times; walked 583 m
+##### HudGate.Sleeper
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 38824)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 16436)
+VBCSCompiler prewarm took 19.35 ms
+== Sleeper exit 0 ; errors CS 0; exceptions 8
+HUD1 GATE PASSED

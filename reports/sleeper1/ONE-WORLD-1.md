@@ -46,7 +46,7 @@ Nothing here is merged from another coder yet. The HUD merge (UI-BUILD-1) is the
 - No balance number changed. 0 exceptions and 0 NaN lines in every night.
 - Before any of these, with the way search still broken (no way found at all), the very first hull + fire night ended DEAD at 05:25: `night/night_bank_off_worked.txt` (and `night_bank_off_open.txt`, fire alone: VOID, the same fault as weak point 4). So three hull + fire runs in all: dead (bot found no way), weak (bot stuck on the way home), clean.
 - The valid fire-alone run was made with a trace version of the probe: its lines carry a longer bracket (the wood's own felt heat, the groups, the pieces' places) than the pushed probe prints. The pushed probe prints only "the nearest fire the game counts is N m from him".
-- Owed: the office gate fixes ran on seed 1 only. Seeds 2, 3, 7 and 13 of cw24, cw25 and cw28 are not run.
+- The office gate fixes ran on seed 1 only here. The office runs cw24, cw25 and cw28 on eb6c80a9f for seeds 1, 2, 3, 7 and 13 (the Office Lead's word, 12-25); not run by me.
 - The bank-kept nights were not run. With the bank 40 m off there is nothing to compare.
 
 ### Why the bot stuck (the Checker asked for this by itself)
@@ -108,3 +108,32 @@ Three reds, said plainly:
 
 Not run for this push: the bank-kept nights; any seed but 1; a windowed hand try of plain Play; a director-build still.
 The "exceptions" counts 4 and 12 in the two windowed runs are the editor's own UI render lines (`UIElements.UIR`), not game code.
+
+## Step 1: the HUD is merged (12-25, after eb6c80a9f)
+
+Two merges of Coder 6's `survival/hud-sleeper-1`: 3d7343f1c, then fad7346c7 (the Alt test keys behind F12; Alt+R, Alt+F5, Alt+F9 stay live). No conflict in either. On the Lead's word. The Checker had passed UI-BUILD-1 merged; **the Checker had not read fad7346c7 when I merged it.**
+
+Weak points first:
+- **The walk gate still ends DEAD**, this time on the run home with the core (the machines tore him down). 0 checks failed, stuck 0, 583 m walked. "F takes a piece of the felled tree" passed in this run; in the run before the merge it failed. The office traced that failure to the bot's aim (the crosshair meets the long trunk 2.6 m off); one case is untested (F on the top log when the wanted log lies under it). Not settled.
+- **The burning-stand cost test is red again: 0.230 ms against 0.200**, in the full EditMode run with other Unity processes open. Still not run on a quiet machine.
+- **SleeperWorldGate is red on the one known rifle line** (18 deg, limit 12). Coder 5's.
+- cw28 still runs the old night start (73 rocks). Not run in the sleeper start.
+- Not run on the merge: the three hull nights, cw32, cw33, any seed but 1. Not tried by hand: F12, plain Play.
+- The "exceptions" counts in the three windowed runs (4, 16, 8) are the editor's own UI render lines (`UIElements.UIR`), as before.
+
+| gate, seed 1, on the merged world | result |
+|---|---|
+| cw31 (7 checks) | PASS |
+| cw22 | PASS |
+| cw24 | PASS |
+| cw25, cw26 | PASS, PASS |
+| cw28 | PASS (73 rocks, old night start) |
+| cw29 | PASS |
+| EditMode, all | 595 pass, 1 FAIL (burning-stand cost 0.230 ms), 9 skipped of 605 |
+| SleeperWorldGate | RED, the rifle line only |
+| walk gate cw30, 1 run | DEAD on the run home with the core; 0 checks failed |
+| HudGate.Sleeper | PASSED |
+
+Full output: `reports/sleeper1/gates_hud_merge.txt`, `reports/sleeper1/editmode_hud_merge.xml`.
+
+The rock group that goes 2 s after the start (the Checker's note 4): it stood **410 m from the wake spot** (cw31 log). The fog and the distance hide it; I did not take a still to prove that.

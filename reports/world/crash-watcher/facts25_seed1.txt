@@ -7,7 +7,7 @@
   ok   three beats while he is found: nothing changed
   ok   the fire out after he is found: he is still found and still locked
   ok   moved 3 m in front of the hiding place (18 m from the wake spot): it searched and locked on him again
-  ok   he walked behind ENG_Stub (2.2 m off): lost after 2.1 s (something solid came between)
+  ok   he walked behind ENG_Stub (2.2 m off): lost after 2.0 s (something solid came between)
   ok   he stayed hidden: never locked again, wanted ran down from 63 and he was free after 29 s
   ok   the fire out 2 s into the hold: the call is taken back, it turns away and he is never found (beat taken True, turned back True, taken back 1, found 0 more, state Wandering)
       the pale share after the turn home: 1.00, waited 0.03 s of at most 0.43
