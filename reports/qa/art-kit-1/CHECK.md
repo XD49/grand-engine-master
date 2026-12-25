@@ -1,4 +1,22 @@
-# Check: ART-KIT-1, the first full kit for both sides
+# Check: ART-KIT-1, second push
+
+**PASS WITH NOTES.** The three changes are real and correct in the files. The page still has the lines I noted on the first push; both pushes crossed, so Art had not read them yet.
+
+Checked at `8faa3fe6b` on main: the page's changes, the new pictures of the poured side, the .blend and the .fbx.
+
+1. **Still open from the first check:** notes 1 to 6 below. Notes 1 to 3 matter most, because the Lead rules on the build code from that list.
+2. **The heart's extra changed with its size.** It is now 6.23 m deep at the tap, for 6 cells in the table.
+3. **The melt pot now sticks out more at the front.** It reaches 0.49 m past its cells, where the metal falls. Before it was 0.24 m. The table still says 2 x 2 and 2.5 levels; it is 2.7 m high.
+
+**Holds up:**
+- 27 pieces and one loose prop, in both files. The solid block is 2 x 2 x 1 m with 10 triangles. The heart keeps 436.
+- Note 7 of the first check is answered: the daughter foundry shows the poured pieces joined.
+
+---
+
+## Older check
+
+### Check: ART-KIT-1, the first full kit for both sides
 
 **PASS WITH NOTES.** Every kind of piece the Lead asked for is there on both sides, and all 27 triangle counts match the files. The page's list of what the build code needs is too short, and that list is what the Lead will rule on.
 
