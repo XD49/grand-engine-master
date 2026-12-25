@@ -11,9 +11,10 @@ Checked at `fc5fd7fe9` (`main`), 26 Dec, park read to add 274: the change, the w
 - The page marks the 16 older pictures "RING TO GO" and says not to show them to the director as they are.
 - The five mood frames are the same as I checked at `f066ef4e2`. They show no ring.
 
-**Two small lines:**
+**Three small lines:**
 1. **"Every waiting frame of the mother now has the dam" is not quite so.** `x06_breach`, inside the gate, gets only the army's crawler as its design picture.
 2. **The wreck in the first frame is still a tank-like hull with a gun**, while the new crawler has no turret. The page does not say it.
+3. **`run.py` names `walker_design.png`, and that file is not in the folder or in the commit.** `x06_breach` and `x03_out_made` need it. So the crawler frame `x12_crawler` has to be made and saved under that name first.
 
 **For the Lead, not decided:** Art proposes a new sign. Awake is smoke lit from below, wet bare steel and light in the slots. Asleep is ice, snow in the stack and no smoke. The waiting prompts already use it.
 
