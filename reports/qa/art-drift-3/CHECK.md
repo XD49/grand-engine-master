@@ -1,4 +1,30 @@
-# Check: ART-DRIFT-3, a bank between two walls (Art)
+# Check: ART-DRIFT-3, the withdrawn page and the loose panels (Art)
+
+**PASS WITH NOTES.** The withdrawal is clear, and no bank goes in. The distances in the new table are right. They do not yet show that the panels cause the gaps.
+
+Checked at `64e571eed`, 26 Dec. I measured the nine seed 1 places again on `CrashSite_v05.fbx` and its collider file, on level ground. I opened the picture.
+
+1. **"Loose panels make most of these gaps" is stronger than the proof.** The table shows what lies near, not what closes the way. The page says "not proved", but its headline and "So five of nine are a loose panel lying against a snow bank" read as found.
+2. **Two of the five are weak.**
+   - (-31,-157): the panel is 0.7 m away, while two snow banks are nearer, `COL_BERM_E_08` at 0.1 m and `COL_BERM_NoseBank` at 0.4 m. It may be a gap between two banks.
+   - (-24,-140): the panel is 0.9 m away. Its neighbour (-24,-139) is at the panel, so both may be one gap.
+3. **(-33,-153) is not empty ground.** The page says "nothing within 1.6 m". The snow bank `COL_BERM_NoseBank` is 0.1 m away. "No steel within 1.6 m" would be right.
+
+**Holds up:**
+- `DEB_Panel_28` 0.7 m, `DEB_Panel_14` 0.1 and 0.3 m, `DEB_Panel_25` 0.9 m and beside the place, the nose 0 to 0.4 m: my numbers agree to about 0.3 m.
+- The three panels stand up to 0.64 to 0.77 m above the level ground.
+- The picture shows real game stills, with a low tilted plate beside the snow in three of the four.
+- `ART-DRIFT-2.md` and the head of `gap.py` say the banks are withdrawn.
+
+**Not proved, and the page says so:** that a gap goes away when a panel is laid flat, and what it does on other seeds. Only the game's gap check (cw44) can show it.
+
+**For the Lead:** the panel change is not built and needs your yes. The first version's points 3 to 9 fall away with the models.
+
+---
+
+## Older check
+
+### Check: ART-DRIFT-3, a bank between two walls (Art)
 
 **SEND BACK.** The models are as the page says. But the page says the game does not print its outside gaps, and it does. The gaps nearest the wood pile on seeds 1 and 2 do not look like the two flat walls the bank was made for.
 
