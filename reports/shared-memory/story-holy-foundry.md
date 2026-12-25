@@ -58,3 +58,8 @@ He then asked how the STORY is told through the world. **Lead's proposal, told t
 - Human war machine: "Need to looks more elden ring vibe."
 - "we need to see more what machine human used. And what are the distinction between the two side. In strong art direction difference."
 - Level Designer map picture: "Not yet. Brainstrom with me in chat abit more pleae." LD-FOUNDRY-1 stays stopped.
+
+**26 Dec ~04:10, brainstorm in chat (director's words; direction, not yet locked):**
+- ONE RAIL SYSTEM: "Can their rail and our rail be the same system ? So we can hijack and uttilize and use theirs as our too . And we dont need to design 2 seperate system for transportation". Lead agrees: same track, same pieces, same rules; their network is a damaged skeleton (mother to daughters) the player repairs, extends and takes over.
+- DAUGHTERS ARE PROCEDURAL: "I would like the daughter to be a procedule generate layout. Can be similar to how minecraft generate their village or structure. It will never felt the same working in one." Lead: hand-made pieces (Art/LD) joined by rule + seed along the flow of the metal; prove the kit with one daughter first.
+- BODIES STAY, HAULER COMES (his question): "Does pickup body mean when we raid. When we kill. All body wont despawn ? And by design.left long enough. There will be a hauller collosal come pickup corpse into to repropose ?" Lead's answer: yes as design; bodies are the loot (components), merged into piles; small carriers for small fights, the Gatherer colossus only for big piles. Not confirmed by him yet.
