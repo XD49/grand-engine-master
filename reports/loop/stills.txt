@@ -20,3 +20,35 @@ sleeper_1_rifle_in_hands.png: SLEEPER-1: the one player at the crash, the rifle 
 sleeper_2_aiming.png: SLEEPER-1: aiming
 sleeper_3_rifle_on_back.png: SLEEPER-1: a bar place picked, the rifle on his back
 sleeper_4_crouched.png: SLEEPER-1: crouched (Left Ctrl)
+sleeper_1_rifle_in_hands.png: SLEEPER-1: the one player at the crash, the rifle in his hands
+sleeper_2_aiming.png: SLEEPER-1: aiming
+sleeper_3_rifle_on_back.png: SLEEPER-1: a bar place picked, the rifle on his back
+sleeper_4_crouched.png: SLEEPER-1: crouched (Left Ctrl)
+sleeper_1_rifle_in_hands.png: SLEEPER-1: the one player at the crash, the rifle in his hands
+sleeper_2_aiming.png: SLEEPER-1: aiming
+sleeper_3_rifle_on_back.png: SLEEPER-1: a bar place picked, the rifle on his back
+sleeper_4_crouched.png: SLEEPER-1: crouched (Left Ctrl)
+sleeper_1_rifle_in_hands.png: SLEEPER-1: the one player at the crash, the rifle in his hands
+sleeper_2_aiming.png: SLEEPER-1: aiming
+sleeper_3_rifle_on_back.png: SLEEPER-1: a bar place picked, the rifle on his back
+sleeper_4_crouched.png: SLEEPER-1: crouched (Left Ctrl)
+sleeper_1_rifle_in_hands.png: SLEEPER-1: the one player at the crash, the rifle in his hands
+sleeper_2_aiming.png: SLEEPER-1: aiming
+sleeper_3_rifle_on_back.png: SLEEPER-1: a bar place picked, the rifle on his back
+sleeper_4_crouched.png: SLEEPER-1: crouched (Left Ctrl)
+sleeper_1_rifle_in_hands.png: SLEEPER-1: the one player at the crash, the rifle in his hands
+sleeper_2_aiming.png: SLEEPER-1: aiming
+sleeper_3_rifle_on_back.png: SLEEPER-1: a bar place picked, the rifle on his back
+sleeper_4_crouched.png: SLEEPER-1: crouched (Left Ctrl)
+sleeper_1_rifle_in_hands.png: SLEEPER-1: the one player at the crash, the rifle in his hands
+sleeper_2_aiming.png: SLEEPER-1: aiming
+sleeper_3_rifle_on_back.png: SLEEPER-1: a bar place picked, the rifle on his back
+sleeper_4_crouched.png: SLEEPER-1: crouched (Left Ctrl)
+trail_world_after_pass_1.png: FOOT-PRINTS-1, the crash world: the same 30 m line after pass 1 (same camera both times; after pass 1 he is the figure at the far end, after pass 4 he is behind the camera)
+trail_world_after_pass_4.png: FOOT-PRINTS-1, the crash world: the same 30 m line after pass 4 (same camera both times; after pass 1 he is the figure at the far end, after pass 4 he is behind the camera)
+sleeper_1_rifle_in_hands.png: SLEEPER-1: the one player at the crash, the rifle in his hands
+sleeper_2_aiming.png: SLEEPER-1: aiming
+sleeper_3_rifle_on_back.png: SLEEPER-1: a bar place picked, the rifle on his back
+sleeper_4_crouched.png: SLEEPER-1: crouched (Left Ctrl)
+trail_world_after_pass_1.png: FOOT-PRINTS-1, the crash world: the same 30 m line after pass 1 (same camera both times; after pass 1 he is the figure at the far end, after pass 4 he is behind the camera)
+trail_world_after_pass_4.png: FOOT-PRINTS-1, the crash world: the same 30 m line after pass 4 (same camera both times; after pass 1 he is the figure at the far end, after pass 4 he is behind the camera)

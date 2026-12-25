@@ -25,8 +25,8 @@ namespace GE.Survival.CrashWatch
         static CrashWatchRestart driver; static List<MethodInfo> resets, before, after; string why;
 
         // not SubsystemRegistration: a restart runs those, and the count must live through it
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; if (CrashWatchRig.PlayOn) FirstStart(); /* the office 12-25: the first 0.3 s of a Play showed the world before the start line (daylight, a rifle on him). The black now comes before the scene loads; the rig's first frame asks too, for a Play switched on later */ }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { firstUp = false; CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; GE.Survival.FireScene.WoodFireRig.KeysOff = () => BlackUp || CrashWatchDeath.Down; /* the office 12-26: a dead man took a tree (F worked in the 2.2 s of his fall); the wood's keys are dead while he is down and while the black is up */ if (CrashWatchRig.PlayOn) FirstStart(); /* the office 12-25: the first 0.3 s of a Play showed the world before the start line (daylight, a rifle on him). The black now comes before the scene loads; the rig's first frame asks too, for a Play switched on later */ }
         static bool FromKey() => Go("Alt+R");
 
         /// <summary>Loads the sleeper world again. False: this is not the sleeper world, nothing is done</summary>
@@ -74,18 +74,43 @@ namespace GE.Survival.CrashWatch
         bool first; static bool firstDone; public const float FirstMaxS = 90f; public static float FirstHeldS { get; private set; } = -1f; public static bool FirstHeldOk { get; private set; }
         public static void FirstStart()
         {
-            if (firstDone || Count > 0 || driver) return; firstDone = true;
+            if (firstDone || Count > 0 || driver) return; firstDone = true; firstUp = true;
             var go = new GameObject("CrashWatch first start"); DontDestroyOnLoad(go); var d = go.AddComponent<CrashWatchRestart>(); BlackCam(go); d.first = true; d.StartCoroutine(d.RunFirst());
         }
         // the Lead 12-25: one camera draws plain black under every other while the black screen is up, so the editor never prints "No cameras rendering" over the words during the load. It draws nothing of the world and goes with the black
         static void BlackCam(GameObject go) { var c = go.AddComponent<Camera>(); c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Color.black; c.cullingMask = 0; c.depth = -100f; c.allowHDR = false; c.allowMSAA = false; c.useOcclusionCulling = false; }
+        public static int FirstInputHeld { get; private set; } public const string BlackStartKey = "GE.CW.blackStart.realScene"; public static int BlackStartFrames { get; private set; } = -1; static bool firstUp; /// <summary>the black screen is up (first start or restart): no key of the wood, no move, no look</summary>
+        public static bool BlackUp => driver || firstUp;
         IEnumerator RunFirst()
         {
             float h0 = Time.realtimeSinceStartup; int okFrames = 0; string state = "";
-            while (Time.realtimeSinceStartup - h0 < FirstMaxS) { okFrames = WorldReady(out state) ? okFrames + 1 : 0; if (okFrames >= 20) break; yield return null; }
+#if UNITY_EDITOR
+            // the Lead + the office 12-26: a Play from the editor starts in an empty black scene (CwBlackStart), so the black is DRAWN before the world's scene builds itself (the window showed "No cameras rendering" for 10 to 13 s). Three frames of black, then the world's scene comes in the way a restart brings it
+            { string real = UnityEditor.SessionState.GetString(BlackStartKey, "");
+              if (real != "" && SceneManager.GetActiveScene().path != real)
+              {
+                  int f0 = Time.frameCount; float w0 = Time.realtimeSinceStartup; while (Time.frameCount < f0 + 3 && Time.realtimeSinceStartup - w0 < 0.5f) yield return null; int drawn = Time.frameCount - f0;
+                  Fill(); foreach (var m in resets) Call(m); foreach (var m in before) Call(m);
+                  bool loaded = false; UnityEngine.Events.UnityAction<Scene, LoadSceneMode> on = null;
+                  on = (sc, m) => { if (sc.path != real) return; SceneManager.sceneLoaded -= on; foreach (var a2 in after) Call(a2); loaded = true; };
+                  SceneManager.sceneLoaded += on; float l0 = Time.realtimeSinceStartup;
+                  UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(real, new LoadSceneParameters(LoadSceneMode.Single));
+                  while (!loaded) yield return null; BlackStartFrames = drawn;
+                  Debug.Log($"CW first start: the Play began in the empty black scene; {drawn} frames of black were drawn, then the world's scene came in after {Time.realtimeSinceStartup - l0:0.0} s");
+              } }
+#endif
+            // the Lead 12-25 late: no move or look input until the black lifts (a key held from frame one walked him off the start fire, and the black then held its whole 90 s)
+            var held = new List<GE.Survival.Core.WalkerInput>();
+            while (Time.realtimeSinceStartup - h0 < FirstMaxS)
+            {
+                foreach (var wi in FindObjectsByType<GE.Survival.Core.WalkerInput>(FindObjectsSortMode.None)) if (wi.enabled) { wi.enabled = false; held.Add(wi); }
+                foreach (var wi in held) if (wi && wi.Walker) { wi.Walker.Move = Vector2.zero; wi.Walker.Sprint = false; }
+                okFrames = WorldReady(out state) ? okFrames + 1 : 0; if (okFrames >= 20) break; yield return null;
+            }
+            foreach (var wi in held) if (wi) wi.enabled = true; FirstInputHeld = held.Count;
             FirstHeldS = Time.realtimeSinceStartup - h0; FirstHeldOk = okFrames >= 20;
             Debug.Log($"CW first start: the black screen stayed {FirstHeldS:0.0} real s from the rig's first frame, until the world was ready ({(FirstHeldOk ? "ready for 20 frames" : "NOT ready, the longest wait is over")}: {state})");
-            Lift("the first start", FirstHeldOk, state); shown = true; Destroy(gameObject);
+            firstUp = false; Lift("the first start", FirstHeldOk, state); shown = true; Destroy(gameObject);
         }
         /// <summary>the facts of the picture he gets as the black goes, on the real path (a gate reads them; nothing here is set by a gate). The gap rule's last reading of this life is made here</summary>
         public struct LiftFact { public string When, Text; public bool Ready, HandsEmpty, Forced; public int GunDrawn; public float Felt, NearKw; }
@@ -165,7 +190,7 @@ namespace GE.Survival.CrashWatch
             GUI.depth = -2000; // set in every pass (the office 12-25: set after the Repaint return it did not take, and ColdBody's fade lay over the words)
             if (Event.current.type != EventType.Repaint || shown) return;
             GUI.color = Color.black; GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = Color.white;
-            st ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(18, Screen.height / 36) };
+            st ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(18, Screen.height / 36) }; st.normal.textColor = Color.white; // the office 12-26: the skin's own label colour is light grey (230 of 255)
             GUI.Label(new Rect(0, 0, Screen.width, Screen.height), first ? "Starting ..." : "Starting again ...", st);
         }
     }

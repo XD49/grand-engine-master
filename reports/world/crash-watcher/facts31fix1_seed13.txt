@@ -143,3 +143,30 @@ FORCED in this gate: the rifle is in his hands at the start (in the game it lies
   ok   no gap between 0.5 and 1.0 m wide leads to ground of 0.5 m2 or more within 15 m of the hull (0 such pieces, 1 pieces in all, 0.1 m2)
   ok   his real body walks from the wood pile to his hull place (a way: True)
 RESULT cw44 seed 13: PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+  the one proven gap (the Lead 12-25), by its own rule: switched OFF (tried 12-25 on seed 1: 7 cells closed, then 1.8 m2 of the nose lay behind a narrow gap and 7 new gap cells read beside them). Closed cells of it: 0
+=== the gaps round the hull, seed 13: a 144 x 144 grid of 0.25 m round his hull place (32.9, -160.8), the wreck turned 285 degrees; the wood pile at (28.6, -165.3) ===
+  the gate's counts: thin free 20116, wide free 19645, thin reach 20001, wide reach 19581, gap cells 1; pile cell thin 7831, wide 7831; grid from (14.88, -178.79); the rule's at its last lay: thin free 20116, wide free 19645, thin reach 20001, wide reach 19581, gap cells 1; pile cell thin 7831, wide 7831; grid from (14.88, -178.79)
+  within 2 m of that ground's middle: CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | CrashSite_v02/HULL_Nose | CrashSite_v02/HULL_Nose_Bunk | CrashSite_v02/HULL_Nose_Console | CrashSite_v02/HULL_Nose_Rack | CrashSite_v02/HULL_Nose_SeatL | CrashSite_v02/HULL_Nose_SeatR | PLUG_snow (gaps under 1.0 m closed)/PLUG_snow
+  ground behind a gap of 0.5 to 1.0 m: 0.1 m2 round (38.4, -161.8), 5.6 m from his hull place; his real body (0.78 m) gets in
+  the way from the wood pile to his hull place: by the old search (0.30 m body, banks as ground) 8.0 m; by his real body (0.39 m, bank sides as walls) 7.8 m; by a body 1.0 m wide 8.0 m (reaches his place: True)
+  that way's narrowest place: free for a body of 1.00 m at (32.3, -161.1), 0.6 m from his place
+  within 0.6 m of that narrowest place: Chunk 8,6/Chunk 8,6 ground | Chunk 9,6/Chunk 9,6 ground | CrashSite_v02/HULL_Nose
+  the old search's way: 0 of 25 points are not free for his real body
+  the rule at the lay: 14 cells of 0.25 m closed with snow, 0 gap cells left, 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+  read again NOW (after the search spots, the cases and the pile lie): 0 gap cells open; 0 guarded and left open by rule; search spots lying: 8
+  ok   read now, every open gap cell is one that opened after the lay and is listed above (0 open, 0 of them late); at the lay's own second reading 0 were left. The grid finds a cell with a wall on both sides within 1.0 m and a way on both ways, within 15 m of his hull place, outside the guarded spots. It reads 0.3 m above his feet: the nose spot (0.70 m at his feet) is NOT found by it
+  closed with snow, to the nearest metre: (28, -167) (40, -163) (39, -163) (39, -162) (40, -162) (18, -162) (39, -153)
+  closed cells with wreck steel overhead (inside the hull or under a part): 9 of 14
+  FORCED for the walks: the hour is 13:00 and his health and warmth are set to 100 before each walk (a run before this one ended with him torn down by the machines after walk 9, and the world started over)
+  W in, S out: the way's tightest place (32.3, -161.1), from one side, set down 1.5 m before it: W for 6 s took him 3.4 m (he ended 2.0 m from it), S for 4 s took him 4.9 m back
+  W in, S out: the way's tightest place (32.3, -161.1), from the opposite side, set down 1.5 m before it: W for 6 s took him 1.0 m (he ended 1.4 m from it), S for 4 s took him 6.0 m back
+  W in, S out: a gap closed with snow (27.8, -166.8), from one side, set down 1.5 m before it: W for 6 s took him 1.1 m (he ended 0.5 m from it), S for 4 s took him 7.4 m back
+  W in, S out: a gap closed with snow (27.8, -166.8), from the opposite side, set down 1.5 m before it: W for 6 s took him 9.6 m (he ended 8.1 m from it), S for 4 s took him 6.1 m back
+  W in, S out: a gap closed with snow (39.0, -153.3), from one side, set down 1.5 m before it: W for 6 s took him 9.9 m (he ended 8.4 m from it), S for 4 s took him 6.5 m back
+  W in, S out: a gap closed with snow (39.0, -153.3), from the opposite side, set down 1.5 m before it: W for 6 s took him 1.1 m (he ended 0.5 m from it), S for 4 s took him 7.0 m back
+  for the reader, not a check: read again with him standing 14.4 m from his hull place: 0 gap cells open. The rule is laid and tested with him at the wake spot, 39 m off; What changed in the grid's inputs since the lay: 14641 cells of the grid, 14583 unchanged. Standing height changed by over 5 cm at 20 cells (the most 0.20 m). Free at the lay and stopped now: none. Stopped at the lay and free now: none. Stopped by another thing now: 3 by DEB_PropBlade_06 [MeshCollider, the wreck's] -> PLUG_snow [BoxCollider, the wreck's]; 11 by HULL_Nose [MeshCollider, the wreck's] -> HULL_Nose_Bunk [MeshCollider, the wreck's]; 4 by HULL_Nose [MeshCollider, the wreck's] -> HULL_Nose_Console [MeshCollider, the wreck's]; 1 by HULL_Nose [MeshCollider, the wreck's] -> PLUG_snow [BoxCollider, the wreck's]; 1 by HULL_Nose_BulkTop [MeshCollider, the wreck's] -> HULL_Nose_BulkL [MeshCollider, the wreck's]; 4 by HULL_Nose_Console [MeshCollider, the wreck's] -> PLUG_snow [BoxCollider, the wreck's]; 10 by HULL_Nose_Rack [MeshCollider, the wreck's] -> HULL_Nose [MeshCollider, the wreck's]; 1 by PLUG_snow [BoxCollider, the wreck's] -> DEB_Panel_25 [MeshCollider, the wreck's]; 3 by PLUG_snow [BoxCollider, the wreck's] -> HULL_Nose_SeatR [MeshCollider, the wreck's]
+  ok   he is never held: 6 walks with W, him set down 1.5 to 2.5 m from each place itself, from two opposite sides where his body has room (0 places from one side only, 0 not walked: no room), then S back out; held 0 times (held = S for 4 s moves him under 0.5 m)
+  ok   no gap between 0.5 and 1.0 m wide leads to ground of 0.5 m2 or more within 15 m of the hull (0 such pieces, 1 pieces in all, 0.1 m2)
+  ok   his real body walks from the wood pile to his hull place (a way: True)
+RESULT cw44 seed 13: PASS

@@ -207,7 +207,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(CrashWatchSleepers.Made.Count == r.S.sleeperN, $"{r.S.sleeperN} sleepers stand ({CrashWatchSleepers.Made.Count})");
             if (wp == null || !wp.Rig || r == null || !r.CrashLaid || !pat || !pat.Gun || inv == null || inv.Inv == null || !axe || !cb30 || CrashWatchSleepers.Made.Count == 0 || g == null) { Say("the world did not come up whole: no run"); fails22++; End30("FAULT", "the world did not come up"); yield break; }
             var gun = pat.Gun; var cam = T.Camera; var pl = T.Player.transform; var S = r.S; var sp = r.SpawnAt; deaths30 = cb30.Deaths; pre = $"walk_seed{seed}_";
-            int pick = Mathf.Clamp((int)ArgF(System.Environment.GetCommandLineArgs(), "-cwSleeper", 1f) - 1, 0, CrashWatchSleepers.Made.Count - 1); var sl = CrashWatchSleepers.Made[pick]; var spot0 = CrashWatchSleepers.Spots[pick];
+            int pick = Mathf.Clamp((int)ArgF(System.Environment.GetCommandLineArgs(), "-cwSleeper", 1f) - 1, 0, CrashWatchSleepers.Made.Count - 1); var sl = CrashWatchSleepers.Made[pick]; int restarts30 = CrashWatchRestart.Count; var spot0 = CrashWatchSleepers.Spots[pick];
             bool night = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwNight") >= 0; string dayForced = "";
             float hour = ArgF(System.Environment.GetCommandLineArgs(), "-cwHour", 12f);
             if (!night) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, hour)); dayForced = $"FORCED: the clock set to {hour:00}:00 (the first night is not in this gate). "; Say($"  FORCED: the clock set from 20:00 to {hour:00}:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate"); }
@@ -350,6 +350,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ===== 6. the core before the thaw =====
             phase30 = "trying the core before the thaw";
+            if (!sl || CrashWatchRestart.Count != restarts30) { Say($"  the world started over during the walk ({CrashWatchRestart.Count - restarts30} restart, the sleeper of the old world is gone): the gate stops here (the office 12-26: it threw on the old sleeper)"); Check22(false, "6: the walk reached the sleeper in the world it began in"); yield break; }
             var coreStand = sl.Front + fwd * 1.4f; coreStand.y = r.GroundY(coreStand.x, coreStand.z);
             yield return Go30(coreStand, 0.5f, 30f, false); yield return GateInput.LookAt(cam, sl.CorePos, 1.5f, 200);
             GateInput.Hold(Key.F, true); { float t = Time.time; while (Time.time - t < sl.settings.takeHoldS + 1.0f) { Aim30(cam, sl.CorePos, 1.5f); yield return null; } } GateInput.Hold(Key.F, false); yield return Seconds(0.3f);
