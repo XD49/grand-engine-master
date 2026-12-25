@@ -105,17 +105,17 @@ def bolt_floor():                                                        # 1 cel
     for s in (-1, 0, 1): y = s*.47; p.box((-.44, y-.03, -.08), (.44, y+.03, -.03), F, skip="xX")
     for y0, y1, a, uo in ((-.49, -.19, .6, (0, 0)), (-.15, .18, -1.1, (1.1, .1)), (.215, .49, .4, (.6, 1.2))): c = (y0+y1)/2; p.box((-.485, y0-c, -.025), (.485, y1-c, 0), "SalvageSheet", 0, M.Rotation(math.radians(a), 4, "Z"), (0, c, 0), uo); [bolt(p, x, c, -.004, "z") for x in (-.45, .45)]
     return p
-def bolt_door():                                                         # 1 cell, 2 levels: the same frame, a cloth half drawn, the colour of the unit over it, one cold lamp
+def bolt_door():                                                         # 1 cell, 2 levels: the same frame, a cloth tied back, the colour of the unit on the jamb, one cold lamp
     p = Piece("Bolted_Doorway_1x2"); F = "FrameSteel"; e = .5; w = .06
     for s in (-1, 1): p.box((min(s*e, s*(e-w)), -w/2, 0), (max(s*e, s*(e-w)), w/2, 2.0), F, skip="z"); gusset(p, s*e, -.034, 1.98, -s, -1, .2)
-    p.box((-e+w, -w/2, 1.94), (e-w, w/2, 2.0), F, skip="xX"); p.box((-.30, -.055, 1.80), (.30, -.033, 1.97), "Band", 0, M.Rotation(.02, 4, "Y"))
-    X = [-.44, -.36, -.29, -.20, -.13, -.05]; D = [.01, .06, .0, .055, .005, .05]; top = [(x, y, 1.93) for x, y in zip(X, D)]; mid = [(x*1.0+.03*i/5, y*1.4, 1.0) for i, (x, y) in enumerate(zip(X, D))]; low = [(x-.10*i/5, y*1.8-.01, .07+.09*((i*2) % 3)/2) for i, (x, y) in enumerate(zip(X, D))]
+    p.box((-e+w, -w/2, 1.94), (e-w, w/2, 2.0), F, skip="xX"); p.box((.428, -.045, 1.12), (.512, .045, 1.74), "Band", skip="")
+    X = [-.44, -.415, -.39, -.365, -.34, -.32]; D = [.01, .06, .0, .055, .005, .05]; top = [(x, y, 1.93) for x, y in zip(X, D)]; mid = [(-.44+(x+.44)*.55, y*1.2, 1.0) for i, (x, y) in enumerate(zip(X, D))]; low = [(x, y*1.8-.01, .07+.09*((i*2) % 3)/2) for i, (x, y) in enumerate(zip(X, D))]
     for a, b in ((low, mid), (mid, top)): p.strip(a, b, "Canvas", close=False)
     p.box((-.13, -.13, 2.0), (.13, .0, 2.07), F); p.box((-.115, -.125, 1.975), (.115, -.065, 2.0), "Lamp", skip="Z"); return p
 def bolt_post():                                                         # 1 cell, 2 levels: a thin post bolted to a foot plate, a band, a wrap of tape, two knee braces to carry a floor
-    p = Piece("Bolted_Post_1x2"); F = "FrameSteel"; p.box((-.17, -.17, 0), (.17, .17, .02), F, skip="z"); [bolt(p, x, y, .02, "z", .026) for x in (-.13, .13) for y in (-.13, .13)]; p.box((-.05, -.05, .02), (.05, .05, 1.92), F, skip="zZ")
-    for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)): p.beam((sx*.05, sy*.05, 1.45), (sx*.42, sy*.42, 1.88), .045, .035, F, skip="zZ", up=(sy, sx, 0))
-    p.box((-.5, -.04, 1.86), (.5, .04, 1.92), F); p.box((-.04, -.5, 1.86), (.04, .5, 1.92), F); p.box((-.06, -.06, 1.02), (.06, .06, 1.20), "Band", skip="zZ"); p.box((-.058, -.058, .55), (.058, .058, .72), "Tape", skip="zZ"); return p
+    p = Piece("Bolted_Post_1x2"); F = "FrameSteel"; p.box((-.17, -.17, 0), (.17, .17, .02), F, skip="z"); [bolt(p, x, y, .02, "z", .026) for x in (-.13, .13) for y in (-.13, .13)]; p.box((-.05, -.05, .02), (.05, .05, 1.98), F, skip="zZ")
+    for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)): p.beam((sx*.05, sy*.05, 1.51), (sx*.42, sy*.42, 1.94), .045, .035, F, skip="zZ", up=(sy, sx, 0))
+    p.box((-.5, -.04, 1.94), (.5, .04, 2.0), F); p.box((-.04, -.5, 1.94), (.04, .5, 2.0), F); p.box((-.06, -.06, 1.02), (.06, .06, 1.20), "Band", skip="zZ"); p.box((-.058, -.058, .55), (.058, .058, .72), "Tape", skip="zZ"); return p
 def bolt_stair():                                                        # 1 cell, 1 level down, four steps of 0.25: two channel sides, sheet treads. Top at z 1 on the -y side
     p = Piece("Bolted_Stair_1x1"); F = "FrameSteel"
     for s in (-1, 1): a = [(s*.46, -.5, .72), (s*.46, -.5, .96), (s*.46, .5, .10), (s*.46, .5, 0), (s*.46, .32, 0)]; b = [(s*.40, y, z) for x, y, z in a]; p.poly(a if s > 0 else a[::-1], F); p.poly(b[::-1] if s > 0 else b, F); p.strip(b, a, F) if s > 0 else p.strip(a, b, F)

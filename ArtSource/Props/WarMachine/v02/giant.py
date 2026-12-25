@@ -26,9 +26,9 @@ loft((0, -1.75, 4.6), (.1, -.7, 6.7), (0, 1, 0), [(0, 1.3, .8, .3), (.5, 1.55, 1
 for i in range(5): t = i/4; o = V((.05, -1.0, 6.6)).lerp(V((.2, 1.0, 8.2)), t)-V((0, .5*math.sin(t*math.pi), 0)); loft(o, o+V((0, .25, .32)), (0, 1, 0), [(0, .62, .62, .15), (1, .55, .55, .15)])   # an open spine, you see the sky through the waist
 [bar((s*1.0, -.4, 6.4), (s*1.4, 1.2, 8.0), .13) for s in (-1, 1)]
 loft((.15, .6, 7.8), (.2, 3.4, 9.5), (0, -1, .6), [(0, 1.1, .8, .3), (.3, 1.7, 1.2, .45), (.7, 1.7, 1.0, .4), (1, .8, .4, .15)]); loft((.15, .0, 8.7), (.2, 1.2, 10.0), (0, -1, .6), [(0, 1.0, .5, .2), (1, .8, .45, .2)])   # chest, the engine on its back
-AEV, AEF = None, None
-loft((.2, 2.9, 9.2), (.25, 4.6, 9.1), (0, 0, 1), [(0, .75, .6, .2), (1, .6, .55, .2)])   # the neck, reaching forward
-loft((.25, 4.4, 10.0), (.15, 5.9, 6.9), (0, 1, .4), [(0, .55, .5, .25), (.22, 1.0, .95, .4), (.6, 1.0, .9, .4), (.9, .72, .6, .28), (1, .5, .4, .2)])   # the head: plain, no face, bowed to the ground
+HEAD0 = 0
+loft((.2, 2.9, 9.0), (.2, 4.7, 7.9), (0, 0, 1), [(0, .75, .6, .2), (1, .6, .55, .2)])   # the neck, reaching forward
+HEAD0 = len(PV); loft((.2, 4.4, 8.65), (.1, 5.5, 5.5), (0, 1, .4), [(0, .55, .5, .25), (.22, 1.0, .95, .4), (.6, 1.0, .9, .4), (.9, .72, .6, .28), (1, .5, .4, .2)])   # the head: plain, no face, bowed to the ground
 def obj(n, vs, fs, m, smooth=False):
     me = bpy.data.meshes.new(n); me.from_pydata([tuple(v) for v in vs], [], fs); me.materials.append(m); o = bpy.data.objects.new(n, me); sc.collection.objects.link(o); b = bmesh.new(); b.from_mesh(me); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(me); b.free(); me.polygons.foreach_set("use_smooth", [smooth]*len(me.polygons)); return o
 giant = obj("WarMachine_Kneeling", PV, PF, G); from mathutils.bvhtree import BVHTree as B_; bv = B_.FromPolygons([V(p) for p in PV], PF)
@@ -51,7 +51,7 @@ for i in range(nx-1):
     for j in range(ny-1):
         x, y, z = XS[i]+HX/2, YS[j]+HX/2, E[i:i+2, j:j+2].mean(); t = torn(x+z*.6, y-z*.6); hem = .15
         if x > 2.0: hem = 6.9                                            # the right arm stays bare, its hand is on the ground
-        elif x > -1.0 and y > 4.0: hem = 7.1 if x > -.9 else 5.2          # open under the brow
+        elif x > -1.0 and y > 4.0: hem = 5.7 if x > -.9 else 4.6          # open under the brow
         elif x > -.6: hem = 3.6                                          # the back is torn short on this side: you can walk through
         if z < hem+1.0*t+(0 if hem > 1 else -.6): continue
         if z < 6 and torn(x*1.7+9, z*1.2+y) > .40: continue
@@ -69,11 +69,11 @@ for f in range(1, 71): sc.frame_set(f)
 dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(cloth.evaluated_get(dg)); cloth.modifiers.clear(); cloth.data = me; giant.modifiers.clear(); bpy.data.objects.remove(floor); z = [v.co.z for v in me.vertices]; print("CLOTH z", round(min(z), 2), round(max(z), 2), "verts", len(z))
 dm = cloth.modifiers.new("d", "DECIMATE"); dm.ratio = .3; bpy.context.view_layer.objects.active = cloth; cloth.select_set(True); bpy.ops.object.modifier_apply(modifier="d"); cloth.data.polygons.foreach_set("use_smooth", [True]*len(cloth.data.polygons))
 b = bmesh.new(); b.from_mesh(cloth.data); bmesh.ops.delete(b, geom=[f for f in b.faces if max(v.co.z for v in f.verts) < -.1], context="FACES"); b.to_mesh(cloth.data); b.free()
-tr = lambda o: sum(len(p.vertices)-2 for p in o.data.polygons); J = dict(giant_triangles=tr(giant), cloth_triangles=tr(cloth), height_m=round(max(v.co.z for v in giant.data.vertices), 1), head_low_m=7.5); json.dump(J, open(H_+"/stats.json", "w"), indent=1); print("STATS", J)
+tr = lambda o: sum(len(p.vertices)-2 for p in o.data.polygons); J = dict(giant_triangles=tr(giant), cloth_triangles=tr(cloth), height_m=round(max(v.co.z for v in giant.data.vertices), 1), head_low_m=round(min(v[2] for v in PV[HEAD0:]), 1), head_top_m=round(max(v[2] for v in PV[HEAD0:]), 1), shoulders_m=[SL.z, SR.z]); json.dump(J, open(H_+"/stats.json", "w"), indent=1); print("STATS", J)
 bpy.ops.object.select_all(action="DESELECT"); giant.select_set(True); cloth.select_set(True); bpy.ops.export_scene.fbx(filepath=H_+"/WarMachine_v02.fbx", use_selection=True, bake_space_transform=True, mesh_smooth_type="FACE"); bpy.ops.wm.save_as_mainfile(filepath=H_+"/WarMachine_v02.blend")
 def bank(x, y, a, b, h, k=0):
     n = 22; vs = [(x+u*a, y+v*b, h*(1-min(1, math.hypot(u, v))**2)**2*(1+.25*math.sin(3*u+k)*math.cos(2*v))-.03) for u in [i/n*2-1 for i in range(n+1)] for v in [j/n*2-1 for j in range(n+1)]]; o = obj("bank", vs, [(i*(n+1)+j, (i+1)*(n+1)+j, (i+1)*(n+1)+j+1, i*(n+1)+j+1) for i in range(n) for j in range(n)], MATS["snow"], True); OBJ.append(o)
-for q in ((2.2, -3.0, 3.6, 5.0, 1.5, 0), (-2.7, 4.2, 2.6, 3.4, .75, 1), (4.6, 6.3, 2.4, 2.4, .8, 2), (-13, 24, 12, 6, 2.2, 3), (16, 20, 13, 6, 1.8, 4), (-9, -2, 6, 3, .8, 5)): bank(*q)
-body(1.3, 8.9, .15+math.pi); fire.location = (1.6, 4.4, 1.0); gm = bpy.data.materials.new("ember"); gm.use_nodes = True; q_ = gm.node_tree.nodes["Principled BSDF"]; q_.inputs["Emission Color"].default_value = (1, .25, .04, 1); q_.inputs["Emission Strength"].default_value = 2; fog(gm, q_); emb = obj("ember", [(1.6+.32*math.cos(a), 4.4+.32*math.sin(a), .28) for a in range(6)]+[(1.62, 4.42, .42)], [(i, (i+1) % 6, 6) for i in range(6)], gm)
+for q in ((2.2, -1.4, 2.6, 2.6, .5, 0), (-2.7, 4.2, 2.6, 3.4, .75, 1), (6.0, 4.2, 2.2, 2.0, .5, 2), (-13, 24, 12, 6, 2.2, 3), (16, 20, 13, 6, 1.8, 4), (-9, -2, 6, 3, .8, 5)): bank(*q)
+body(-.7, 9.4, .15+math.pi); fire.location = (1.6, 4.4, 1.0); gm = bpy.data.materials.new("ember"); gm.use_nodes = True; q_ = gm.node_tree.nodes["Principled BSDF"]; q_.inputs["Emission Color"].default_value = (1, .25, .04, 1); q_.inputs["Emission Strength"].default_value = 2; fog(gm, q_); emb = obj("ember", [(1.6+.32*math.cos(a), 4.4+.32*math.sin(a), -.03) for a in range(6)]+[(1.62, 4.42, .16)], [(i, (i+1) % 6, 6) for i in range(6)], gm)
 S_ = dict(g1_day=((-4.6, 17.5, 1.7), (.7, 2, 5.6), 62, "day"), g2_under=((1.0, 11.6, 1.6), (.4, 0, 6.6), 74, "day"), g3_night=((-7.0, 16.5, 1.7), (.9, 2, 5.3), 62, "night"), g4_side=((15, 7.5, 1.7), (.4, .6, 5.6), 60, "day"), g5_back=((-9, -14, 1.7), (.2, .5, 5.4), 60, "day"))
 for n, (a, b_, fv, t) in S_.items(): emb.hide_render = t == "day"; look(a, b_, fv); light(t, 1000); sl.energy = .35 if t == "day" else .05; shoot(f"{OUT_}/{n}.png")
