@@ -34,6 +34,7 @@ namespace GE.Survival.Core
         public int Rebuilds { get; private set; }
         public float LastRebuildMs { get; private set; }
         public int PressedPoints => press.Count;
+        public int SoftEdgePoints => press.Rims; // LOAD-1: pressed points that are a soft edge only, not trail
         public int HiddenPoints => hidden.Count;
         public int Tiles => meshes.Count;
         public const uint LayerBit = 1u << 7; // on every piece's renderer (and its sheet's) besides the usual one: a pass can draw trodden snow alone
@@ -103,7 +104,7 @@ namespace GE.Survival.Core
                 meshes.Clear(); dirty.Clear(); if (drawnTop != null) System.Array.Fill(drawnTop, float.NaN); foreach (var n in hidden) MarkTiles(n % Data.Nx, n / Data.Nx);
             }
         }
-        const string PrintsKey = "prints.press", HiddenKey = "prints.hidden", LiftKey = "prints.lift";
+        const string PrintsKey = "prints.press", HiddenKey = "prints.hidden", LiftKey = "prints.lift", RimKey = "prints.rim"; // RimKey (LOAD-1): x, y of the soft-edge points among the presses; an older save has none
         void OnPageOut(GroundData.Page p, int i0, int j0)
         {
             int f0 = i0 * Div, g0 = j0 * Div, f1 = (i0 + p.W) * Div, g1 = (j0 + p.H) * Div;
@@ -114,12 +115,18 @@ namespace GE.Survival.Core
             if (pr == null && hd == null && lf == null) return;
             if (p.Extra == null) p.Extra = new Dictionary<string, float[]>();
             if (pr != null) p.Extra[PrintsKey] = pr.ToArray(); if (hd != null) p.Extra[HiddenKey] = hd.ToArray(); if (lf != null) p.Extra[LiftKey] = lf.ToArray();
+            if (pr != null && press.Rims > 0)
+            {
+                List<float> rm = null; for (int k = 0; k + 2 < pr.Count; k += 3) if (press.IsRim(Key(f0 + (int)pr[k], g0 + (int)pr[k + 1]))) { (rm ??= new List<float>()).Add(pr[k]); rm.Add(pr[k + 1]); }
+                if (rm != null) p.Extra[RimKey] = rm.ToArray();
+            }
         }
         void OnPageIn(GroundData.Page p, int i0, int j0)
         {
             if (p.Extra == null) return;
             int f0 = i0 * Div, g0 = j0 * Div;
             if (p.Extra.TryGetValue(PrintsKey, out var pr)) for (int k = 0; k + 2 < pr.Length; k += 3) { int fi = f0 + (int)pr[k], fj = g0 + (int)pr[k + 1]; if (FineIn(fi, fj)) press[Key(fi, fj)] = pr[k + 2]; }
+            if (p.Extra.TryGetValue(RimKey, out var rm)) for (int k = 0; k + 1 < rm.Length; k += 2) { int fi = f0 + (int)rm[k], fj = g0 + (int)rm[k + 1]; if (FineIn(fi, fj) && press.ContainsKey(Key(fi, fj))) press.AddRim(Key(fi, fj)); }
             if (p.Extra.TryGetValue(LiftKey, out var lf)) for (int k = 0; k + 2 < lf.Length; k += 3) { int i = i0 + (int)lf[k], j = j0 + (int)lf[k + 1]; if (Data.InRange(i, j)) lift[Data.Index(i, j)] = lf[k + 2]; }
             if (p.Extra.TryGetValue(HiddenKey, out var hd)) for (int k = 0; k + 1 < hd.Length; k += 2) { int i = i0 + (int)hd[k], j = j0 + (int)hd[k + 1]; if (Data.InRange(i, j)) Hide(i, j); }
         }

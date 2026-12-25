@@ -110,12 +110,14 @@ namespace GE.Survival.Loop.EditorTools
             string m1 = Marks(); int diff = Differ(m0, m1); int e1 = Edges();
             Check(gone > 500f, $"4: he was put {gone:0} m away and back");
             Check(diff == 0, $"4: the ground left and came back: the prints and the packed path read the same ({diff} of {m0.Split(',', ';').Length - 1} readings differ{differWhat})");
-            Debug.Log($"LOOPC   {(e1 == e0 ? "ok" : "KNOWN FAULT, not this job's (Core/SnowPrints.cs, Coder 2's fix waits on this branch)")}: of the 156 places read across the line, {e0} were a track's soft edge before the ground left and {e1} after it came back (a soft edge is drawn but is not trail; one that comes back without its mark reads as trail)");
+            // LOAD-1 (Coder 2): red since the soft-edge mark is kept with its page. A soft edge is drawn but is not trail; one that comes back without its mark reads as trail
+            Check(e0 > 0 && e1 == e0, $"4: a track's soft edge is still a soft edge when the ground comes back: {e0} of the 156 places read across the line before, {e1} after");
             // a save and a load (the world's own, OneRig F5 / F9), with the ground gone in between
             string path = System.IO.Path.Combine(Application.temporaryCachePath, "trail_world_gate.save"); string said = one.SaveDebug(path);
             one.Move.Place(new Vector3(away.x, 0f, away.z), yaw0); yield return Seconds(4f);
             string loaded = one.LoadDebug(path); yield return Seconds(4f);
-            string m2 = Marks(); diff = Differ(m0, m2); int e2 = Edges(); Debug.Log($"LOOPC   {(e2 == e0 ? "ok" : "KNOWN FAULT, not this job's (the same one)")}: soft edges after the save and the load {e2} (before {e0})");
+            string m2 = Marks(); diff = Differ(m0, m2); int e2 = Edges();
+            Check(e0 > 0 && e2 == e0, $"5: after the save and the load the soft edges are the same: {e0} before, {e2} after");
             Debug.Log($"LOOPC   \"{said}\", then \"{loaded}\": he stands {Vector3.Distance(pl.position, back):0.0} m from where he was saved, {Vector3.Distance(pl.position, home):0.0} m from where he woke (not a check: where a load puts him is the crash world's own rule)");
             Check(diff == 0, $"5: after the save and the load the prints and the packed path read the same ({diff} readings differ{differWhat})");
             GateInput.End(); SleeperStart.Set(false); Done();
