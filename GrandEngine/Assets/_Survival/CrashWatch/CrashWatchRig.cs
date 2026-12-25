@@ -670,20 +670,24 @@ namespace GE.Survival.CrashWatch
         // A solid drift bank or wedge (COL_ / BERM_) is ground he walks over; the steel floor bare over the snow is floor; every other part of the wreck is in his way.
         // (WayOnFoot took the banks for walls and stood him on the bare ground under them: after the banks were made solid it found no way out of the nose, and the night bot walked into the hull wall.)
         public static bool WalkBank(Collider c) => c && (c.name.StartsWith("COL_") || c.name.StartsWith("BERM_"));
-        bool WalkHit(Collider c) => c && !c.isTrigger && crashRoot && c.transform.IsChildOf(crashRoot) && !WalkBank(c);
+        public bool WalkHit(Collider c) => c && !c.isTrigger && crashRoot && c.transform.IsChildOf(crashRoot) && !WalkBank(c);
         public float StandY(float x, float z)
         {
             float y = T.Gen.Height(x, z), wy = y; foreach (var hit in Physics.RaycastAll(new Vector3(x, y + 6f, z), Vector3.down, 7f, ~0, QueryTriggerInteraction.Ignore)) if (WalkBank(hit.collider) && hit.point.y > wy) wy = hit.point.y; y = wy;
             if (Physics.Raycast(new Vector3(x, y + 1f, z), Vector3.down, out var fl, 1.3f, ~0, QueryTriggerInteraction.Ignore) && WalkHit(fl.collider) && fl.normal.y > 0.7f && fl.point.y > y) y = fl.point.y;
             return y;
         }
+        // 12-25 (the office's find, Coder 6's numbers): his real body. The controller is 0.35 m round with 0.04 m of skin and steps up 0.30 m. The old test took 0.30 m and took every bank for ground,
+        // so the search sent him into gaps of 0.70 m and up bank sides he cannot step. Here a bank counts like any other part of the wreck from his step height up: a side steeper than about 55 degrees is a wall.
+        public const float BodyR = 0.39f, BodyStep = 0.30f; public static bool WayOldBody;
+        public bool BodyFree(float x, float y, float z, float head, float rad, out Collider by, float step = BodyStep) { by = null; float lo = y + step + rad, hi = Mathf.Max(lo, y + head - rad); foreach (var c in Physics.OverlapCapsule(new Vector3(x, lo, z), new Vector3(x, hi, z), rad, ~0, QueryTriggerInteraction.Ignore)) if (c && !c.isTrigger && crashRoot && c.transform.IsChildOf(crashRoot)) { by = c; return false; } return true; }
         public bool StandFree(float x, float y, float z, float head, out Collider by) { by = null; foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + head - 0.3f, z), 0.3f)) if (WalkHit(c)) { by = c; return false; } return true; }
         // ONE-WORLD-1 (12-25, the night gate): the way ran through a lone boulder of the world 8 m from the wake spot (seed 1, at (1.5, -135.7)) and the bot pushed against it for 80 s. The way now also goes round the world's own fixed things (rocks, trees); loose wood, the ground and his own body are not things
         public static bool WayIgnoresWorld; // tests only: the old route rule (the wreck's own colliders alone), to repeat the creep of 12-25
         public bool WorldThingAt(Vector3 p, float head = 1.8f) => WorldThing(p.x, p.y, p.z, head);
         bool WorldThing(float x, float y, float z, float head)
         {
-            foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.6f, z), new Vector3(x, y + head - 0.3f, z), 0.3f, ~0, QueryTriggerInteraction.Ignore))
+            float wr = WayOldBody ? 0.3f : BodyR; foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.3f + wr, z), new Vector3(x, y + head - wr, z), wr, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (c is CharacterController || c.GetComponentInParent<CharacterController>() || c.name == "body keep-out" || c.attachedRigidbody && !c.attachedRigidbody.isKinematic && c.attachedRigidbody.mass < 200f || c.name.StartsWith("Chunk") || c.GetComponentInParent<GE.Survival.Core.GroundChunks>()) continue; // (the world's rocks are MeshColliders under the terrain too: only the ground itself is left out)
                 if (crashRoot && c.transform.IsChildOf(crashRoot)) continue; // the wreck's own: StandFree's rule
@@ -710,13 +714,78 @@ namespace GE.Survival.CrashWatch
             bool keep = WayIgnoresWorld; WayIgnoresWorld = true; var w0 = WayOnFoot(from, to, head); WayIgnoresWorld = keep;
             return One("from", from) + " | " + One("to", to) + $" | by the wreck's rule alone there is {(w0 != null ? "a way of " + w0.Count * 0.25f + " m or so" : "NO way either")}";
         }
-        public List<Vector3> WayOnFoot(Vector3 from, Vector3 to, float head = 1.8f)
+        // ================= 12-25, the Lead's order: no gap between 0.5 and 1.0 m wide within 15 m of the hull; close them so they read as a wall =================
+        // By rule for every seed (the wreck is one model, turned; the ground and the banks differ). The ground is read on a 0.25 m grid with a thin body (0.25 m round: a 0.5 m gap lets it through),
+        // flooded from the wood pile. A GAP CELL has a block on both sides across it within 1.0 m and a way on along it both ways (so an inside corner or a wall's foot is not one).
+        // Each gap cell gets a solid snow heap 1.3 m high ("PLUG_snow": a wall to the way search, a stand-in look for Art). Not within 1.0 m of his place, the hull fire, the pile, a case or a search spot.
+        public readonly List<Vector3> PlugAt = new List<Vector3>();
+        public static float GapFootM = BodyStep; /* tried at 0.12 m (a steep bank foot as a wall): 670 cells closed on seed 1 and his way into the nose shut; left at his step height */ public static bool GapsOff; public int GapsClosed { get; private set; } public int GapsLeft { get; private set; } public int GapsGuarded { get; private set; } Transform plugRoot;
+        public List<Vector3> NarrowGaps(float reach = 15f)
         {
-            const float cell = 0.25f; float x0 = Mathf.Min(from.x, to.x) - 5f, z0 = Mathf.Min(from.z, to.z) - 5f; int nx = Mathf.Min(240, Mathf.CeilToInt((Mathf.Abs(from.x - to.x) + 10f) / cell)), nz = Mathf.Min(240, Mathf.CeilToInt((Mathf.Abs(from.z - to.z) + 10f) / cell));
+            const float cell = 0.25f; var mid = HullBodyAt; float x0 = Mathf.Round((mid.x - reach - 2f) * 4f) / 4f, z0 = Mathf.Round((mid.z - reach - 2f) * 4f) / 4f; int n = Mathf.CeilToInt((2f * reach + 4f) / cell); var list = new List<Vector3>();
+            var hy = new float[n * n]; var thin = new bool[n * n]; var low = new bool[n * n]; /* low: free at his feet too (0.12 m up): a steep bank foot is a wall across a gap, as his body finds it (the nose on seed 1: 0.70 m at his feet, 0.78 to 0.90 m at 0.3 m up) */ for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { float x = x0 + i * cell, z = z0 + j * cell, y = StandY(x, z); hy[j * n + i] = y; thin[j * n + i] = BodyFree(x, y, z, 1.8f, 0.25f, out _) && !WorldThing(x, y, z, 1.8f); low[j * n + i] = thin[j * n + i] && BodyFree(x, y, z, 1.8f, 0.25f, out _, GapFootM); }
+            bool Pass(int a, int b) => thin[b] && Mathf.Abs(hy[b] - hy[a]) <= 0.3f;
+            int start = -1; { float bd = 2f * 2f; for (int k = 0; k < n * n; k++) { if (!thin[k]) continue; float dx = x0 + (k % n) * cell - PileAt.x, dz = z0 + (k / n) * cell - PileAt.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; start = k; } } }
+            if (start < 0) return list; var seen = new bool[n * n]; var q = new Queue<int>(); seen[start] = true; q.Enqueue(start);
+            while (q.Count > 0) { int k = q.Dequeue(), ki = k % n, kj = k / n; for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++) { if (di == 0 && dj == 0) continue; int ni = ki + di, nj = kj + dj; if (ni < 0 || nj < 0 || ni >= n || nj >= n) continue; int m = nj * n + ni; if (seen[m] || !Pass(k, m)) continue; seen[m] = true; q.Enqueue(m); } }
+            // across: free cells till a WALL (a thing in the way, or ground rising more than his step); a drop is no wall (a bank's crest is not a gap)
+            int Run(int k, int di, int dj) { int c = 0, cur = k; for (int st = 0; st < 4; st++) { int ni = cur % n + di, nj = cur / n + dj; if (ni < 0 || nj < 0 || ni >= n || nj >= n) return 4; int m = nj * n + ni; if (!low[m] || hy[m] - hy[cur] > 0.3f) break; if (hy[cur] - hy[m] > 0.3f) return 4; c++; cur = m; } return c; }
+            bool Step(int k, int di, int dj) { int ni = k % n + di, nj = k / n + dj; return ni >= 0 && nj >= 0 && ni < n && nj < n && Pass(k, nj * n + ni); }
+            bool On(int k, int pi, int pj, int di, int dj) => Step(k, pi, pj) || Step(k, System.Math.Sign(pi + di), System.Math.Sign(pj + dj)) || Step(k, System.Math.Sign(pi - di), System.Math.Sign(pj - dj));
+            for (int k = 0; k < n * n; k++)
+            {
+                if (!seen[k]) continue; float x = x0 + (k % n) * cell, z = z0 + (k / n) * cell; if ((x - mid.x) * (x - mid.x) + (z - mid.z) * (z - mid.z) > reach * reach) continue;
+                foreach (var (di, dj, most) in new[] { (1, 0, 1), (0, 1, 1), (1, 1, 0), (1, -1, 0) })
+                {
+                    if (Run(k, di, dj) + Run(k, -di, -dj) > most) continue; // across: the free band is 1 or 2 cells, the gap itself under about 1.0 m (tried at 1.2 m on seed 1: it shut his only way into the nose)
+                    if (On(k, -dj, di, di, dj) && On(k, dj, -di, di, dj)) { list.Add(new Vector3(x, hy[k], z)); break; }
+                }
+            }
+            return list;
+        }
+        void LayPlugs()
+        {
+            GapsClosed = GapsLeft = GapsGuarded = 0; if (GapsOff || !crashRoot) return; Physics.SyncTransforms();
+            var keep = new List<Vector3> { HullBodyAt, HullFireAt, PileAt }; var pat = CrashWatchPatrol.I; if (pat) foreach (var c in pat.Cases) keep.Add(c.At); var se = CrashWatchSearch.I; if (se) foreach (var sp in se.Spots) keep.Add(sp.At);
+            plugRoot = new GameObject("PLUG_snow (gaps under 1.0 m closed)").transform; plugRoot.SetParent(crashRoot, false); plugRoot.position = Vector3.zero; plugRoot.rotation = Quaternion.identity; var cells = new HashSet<(int, int)>(); var ys = new Dictionary<(int, int), float>();
+            for (int pass = 0; pass < 6; pass++)
+            {
+                var gaps = NarrowGaps(); int add = 0, guarded = 0;
+                foreach (var g in gaps)
+                {
+                    bool near = false; foreach (var kp in keep) if (Flat(kp - g).sqrMagnitude < 1f) { near = true; break; } if (near) { guarded++; continue; }
+                    var key = (Mathf.RoundToInt(g.x * 4f), Mathf.RoundToInt(g.z * 4f)); if (!cells.Add(key)) continue; ys[key] = g.y; add++;
+                    var bx = new GameObject("PLUG_snow").transform; bx.SetParent(plugRoot, false); bx.position = new Vector3(g.x, g.y + 0.5f, g.z); var bc = bx.gameObject.AddComponent<BoxCollider>(); bc.size = new Vector3(0.25f, 1.6f, 0.25f);
+                }
+                GapsGuarded = guarded; if (add == 0) break; Physics.SyncTransforms();
+            }
+            GapsClosed = cells.Count; if (cells.Count > 0) PlugMesh(cells, ys); PlugAt.Clear(); foreach (var (i, j) in cells) PlugAt.Add(new Vector3(i * 0.25f, ys[(i, j)], j * 0.25f));
+            { var left = NarrowGaps(); int open = 0; foreach (var g in left) { bool near = false; foreach (var kp in keep) if (Flat(kp - g).sqrMagnitude < 1f) { near = true; break; } if (!near) open++; } GapsLeft = open; }
+            Debug.Log($"CW gaps: {GapsClosed} cells of 0.25 m closed with snow within 15 m of his hull place; {GapsLeft} gap cells left; {GapsGuarded} left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)");
+        }
+        void PlugMesh(HashSet<(int, int)> cells, Dictionary<(int, int), float> ys)
+        {
+            // the look (a stand-in for Art): a round heap of the ground's own snow over each closed cell, 1.1 m wide and 1.2 m high, sunk a third into the ground, so neighbours run together into one drift
+            // (the first try, a flat-sided pillow on each cell, drew thin white spikes)
+            Material sm = null; MaterialPropertyBlock blk = null; if (S.banksAsSnow && T.Chunks) { var gr = T.Chunks.GetComponentInChildren<MeshRenderer>(); if (gr) { sm = gr.sharedMaterial; blk = new MaterialPropertyBlock(); gr.GetPropertyBlock(blk); } }
+            if (!sm) sm = Mat("CW snow bank (grey box)", new Color(0.86f, 0.88f, 0.9f), 0.05f);
+            foreach (var (i, j) in cells)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Sphere); go.name = "PLUG_snow look (stand-in)"; var col = go.GetComponent<Collider>(); if (col) Destroy(col); go.transform.SetParent(plugRoot, false);
+                float h = 1.7f + 0.2f * Mathf.Sin(i * 12.9898f + j * 78.233f), w = 1.1f + 0.15f * Mathf.Sin(i * 39.3f + j * 11.1f); go.transform.position = new Vector3(i * 0.25f, ys[(i, j)] + 0.3f, j * 0.25f); go.transform.localScale = new Vector3(w, h, w);
+                var mr = go.GetComponent<MeshRenderer>(); mr.sharedMaterial = sm; if (blk != null) mr.SetPropertyBlock(blk);
+            }
+        }
+        // 12-25: first a way that is 1.0 m wide all along (a gap under 1.0 m looks open and may hold him: the nose and bank on seed 1 took 0.70 m at his feet where this test reads 0.78 m); only if there is none, the way his real body fits
+        public const float WayWideR = 0.5f; public static float WayRUsed;
+        public List<Vector3> WayOnFoot(Vector3 from, Vector3 to, float head = 1.8f) { if (WayOldBody) { WayRUsed = 0.3f; return WayOnFootR(from, to, head, BodyR); } WayRUsed = WayWideR; var w = WayOnFootR(from, to, head, WayWideR); if (w == null) { WayRUsed = BodyR; w = WayOnFootR(from, to, head, BodyR); } return w; }
+        public List<Vector3> WayOnFootR(Vector3 from, Vector3 to, float head, float rad)
+        {
+            const float cell = 0.25f; float pad = WayOldBody ? 5f : 9f; int cap = WayOldBody ? 240 : 320; /* 12-25: the box 4 m wider each way (seed 2's way round lay outside it) */ float x0 = Mathf.Min(from.x, to.x) - pad, z0 = Mathf.Min(from.z, to.z) - pad; int nx = Mathf.Min(cap, Mathf.CeilToInt((Mathf.Abs(from.x - to.x) + 2f * pad) / cell)), nz = Mathf.Min(cap, Mathf.CeilToInt((Mathf.Abs(from.z - to.z) + 2f * pad) / cell));
             var free = new bool[nx * nz]; var hy = new float[nx * nz];
             for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
             {
-                float x = x0 + i * cell, z = z0 + j * cell, y = StandY(x, z); hy[j * nx + i] = y; free[j * nx + i] = StandFree(x, y, z, head, out _) && (WayIgnoresWorld || !WorldThing(x, y, z, head));
+                float x = x0 + i * cell, z = z0 + j * cell, y = StandY(x, z); hy[j * nx + i] = y; free[j * nx + i] = (WayOldBody ? StandFree(x, y, z, head, out _) : BodyFree(x, y, z, head, rad, out _)) && (WayIgnoresWorld || !WorldThing(x, y, z, head));
             }
             int Near(Vector3 p) { int best = -1; float bd = 0.75f * 0.75f; for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) { if (!free[j * nx + i]) continue; float dx = x0 + i * cell - p.x, dz = z0 + j * cell - p.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = j * nx + i; } } return best; }
             int a = Near(from), b = Near(to); if (a < 0 || b < 0) return null;
@@ -848,6 +917,7 @@ namespace GE.Survival.CrashWatch
             pile.y = hullKept ? pile.y : G(pile.x, pile.z); PileAt = pile; if (!hullKept && S.crashYawDeg < 0f) hullLaid[LayKey] = (body, fAt, part, pile, PileTurnDeg);
             var along = Flat(pile - fAt).sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, Flat(pile - fAt).normalized) : Vector3.forward;
             for (int k = 0; k < S.pilePieces; k++) PileWood.Add(WreckWood(false, pile + Flat(pile - fAt).normalized * ((k % 4) * 0.06f - 0.09f), along));
+            LayPlugs();
             HullNightLaid = true;
             HullNightNote = $"hull fire in {part} (floor under it and the step to his place: {HullFloorTiltM * 100f:0} cm; {HullFloorNote}): {S.hullFireLit} lit pieces of {S.wreckWoodCm} cm x {S.wreckWoodLenM} m; pile of {S.pilePieces} at {Flat(pile - fAt).magnitude:0.0} m from the hull fire, {Flat(pile - body).magnitude:0.0} m from his place{(near >= 0 ? $" (the model's fire point {near + 1}, {nd:0.0} m from the hull fire{(Mathf.Abs(PileTurnDeg) > 0.1f ? $"; turned {PileTurnDeg:0} degrees about the hull fire to stay {S.pileFromFireM:0} m clear of a burning site fire" : "")})" : "")}; {taken:0} site fires within {S.noLogsWithinM:0} m not laid";
             Debug.Log("CW hull night: " + HullNightNote);

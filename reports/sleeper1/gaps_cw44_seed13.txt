@@ -1,0 +1,16 @@
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+CWPROBE === the gaps round the hull, seed 13: a 144 x 144 grid of 0.25 m round his hull place (36.4, -161.5), the wreck turned 285 degrees; the wood pile at (31.6, -164.4) ===
+CWPROBE   ground behind a gap of 0.5 to 1.0 m: 0.3 m2 round (37.5, -163.2), 2.0 m from his hull place; his real body (0.78 m) does NOT get in
+CWPROBE   the way from the wood pile to his hull place: by the old search (0.30 m body, banks as ground) 11.9 m; by his real body (0.39 m, bank sides as walls) 11.7 m; by a body 1.0 m wide 12.0 m (reaches his place: True)
+CWPROBE   that way's narrowest place: free for a body of 0.78 m at (30.8, -160.7), 5.6 m from his place
+CWPROBE   the old search's way: 1 of 40 points are not free for his real body; the first at (36.3, -161.7) by 'HULL_Nose_Rack'
+CWPROBE   the rule at the lay: 17 cells of 0.25 m closed with snow, 0 gap cells left, 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CWPROBE   read again now: 0 gap cells (the guarded ones among them)
+CWPROBE   ok   no gap between 0.5 and 1.0 m wide within 15 m of his hull place, on the 0.25 m grid (0 cells left outside the guarded spots)
+CWPROBE   closed with snow, to the nearest metre: (28, -167) (40, -163) (39, -163) (39, -162) (40, -162) (38, -162) (38, -161) (39, -161) (39, -153)
+CWPROBE still gaps_seed13_1_the_closed_gap_nearest_the_pile: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (27.8, -166.8)
+CWPROBE still gaps_seed13_2_the_closed_gap_farthest_from_it: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (39.0, -153.3)
+CWPROBE   ok   no gap between 0.5 and 1.0 m wide leads to ground of 0.5 m2 or more within 15 m of the hull (0 such pieces, 1 pieces in all, 0.3 m2)
+CWPROBE   ok   his real body walks from the wood pile to his hull place (a way: True)
+CWPROBE RESULT cw44 seed 13: PASS
+CWPROBE seed 13 done, exit 0
