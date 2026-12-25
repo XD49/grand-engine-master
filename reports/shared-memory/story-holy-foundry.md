@@ -1,0 +1,25 @@
+---
+name: story-holy-foundry
+description: 26 Dec DECIDED - the map is a holy foundry-fortress on a conquered Earth; old front line, thousands of dead, shield already up; prisoners idea OPEN
+metadata:
+  type: project
+---
+
+Director, 26 Dec 2026, picking from the Lead's four options (holy mountain / fortress / foundry / tomb): "I think i like holy foundry".
+
+**His story of the map (his words, shortened; Thai words translated by the Lead):**
+- This can be Earth, conquered by a religious AI machine uprising. Humans lost. The machines won.
+- The map has old buildings, and we see the traces of war at the front line.
+- The foundry is a HOLY FORTRESS used at the front line to instantly make machines to supply the front.
+- Thousands of corpses of humans and THEIR robots lie at the front line, where they tried to enter the foundry and lost.
+- The machines have already set the shield up.
+- IDEA, not decided ("i dont know how and what mechanic"): humans seen as prisoners of war or used in experiments; we as rebels might try to help them.
+- We try to open the shield to let the other rebels in (unchanged from [[story-v5-rebel-crash]]).
+- His message ended cut off: "start makijg the holy fo". Lead read it as: start making the holy foundry, and ordered a placement study (LD) and concept pictures (Art). To confirm with him.
+
+**Lead's reading, told to him, NOT confirmed:** the massif IS the foundry-fortress and the tower on its summit raises the shield; the dead front rings its foot, which is where we crash (quiet, dormant, tier 1); after winning, the machines moved their live garrisons outward to guard the shield's rim, so going OUT meets active bases ([[two-tracks-up-and-out]]). "Heat is sin" (Lead's idea) was not answered.
+
+**Conflict to settle:** living prisoners break [[master-is-alone]] (12-06: the Master is the only living person). Lead's options told to him: (a) prisoners are frozen in the works, a fire thaws one, he gives one thing and is gone; (b) they are past saving and we only release them; (c) drop the alone rule. Lead's pick: (a).
+
+**Why:** gives every place a job and a history, so variety has a reason ([[enemy-territory-bases]]).
+**How to apply:** story, art and level work use this as the map's story; show it, never explain it ([[story-tone-silent-hill]]); dead by cause, never even scatter ([[frozen-soldiers-first-clothes]]); the human side's dead robots are wrecks with loot ([[scrap-and-raw-materials-talk]]).
