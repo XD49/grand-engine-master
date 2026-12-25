@@ -15,11 +15,15 @@ Models: `ArtSource/Levels/CrashSite/v05_nose/`. "Right" is as seen from outside,
 ## Weak points first
 1. **Not tried in Unity.** I replayed the walks in Blender with a body that moves as I understand Unity's does.
 2. That body fits the office's push tests well: 70 of 72 pushes come within 10 cm of the game's, 2 cm off on average. It is still a copy, not the game.
-3. **The very steep sites are not all cured.** On a 27 degree slope that rises straight across the opening, all 10 walks still stop, because the whole wall leans into the way. Three other slopes of 27 degrees keep 1 to 3 stops in 10. I do not know which way seed 2's nose leans.
-4. The test aims at fixed points, as the office's bot does. It does not find its own way round, so those steep results may look worse than a real way does.
-5. The nose is more open on the right side. I did not check what that does to the wind shelter inside.
-6. The hull has 266 triangles, it had 156.
-7. **The same fault can happen at any steel that leans back, on any rising ground.** The seed 2 holds at `HULL_Mid` look like it. I did not test those.
+3. **The new wall can move his hull place, his fire and the pile, on any seed.** The game picks them by rule from the floor of `HULL_Nose` (`PickHullSpot` in `CrashWatchRig.cs`). I missed this at first; the Checker found it.
+4. **My walks end at (-22.6, -154.3), about 3.6 m short of his place at (-23.3, -157.8).** The office's log has no footprints further in, so I do not know the ground there. The inside of the nose is unchanged, and with the old models 12 of the office's 14 walks did reach his place.
+5. **Steep ground still stops some walks.** Out of 10 walks each, on 27 degree ground four directions stop 10, 3, 2 and 1. On 13.3 degree ground two directions stop 2 and 1. The worst case is ground that rises straight across the opening, towards the right wall.
+6. **Seed 2 stands on 27 degree ground, so it may be the direction that stops 10 of 10.** I do not know which way its nose leans.
+7. The test aims at fixed points and does not find its own way round. The steep results may look worse than a real way does.
+8. Wind, measured by the Checker on seed 1 with the game's shelter rule, steel only: at his place shelter does not fall (0.87 before, 0.88 after). In the opening it falls from 0.73 to 0.69 on average, and in the worst wind from 0.77 to 0.58. This holds only if his place stays where it is.
+9. The nose settles 2 to 3 cm lower with the new shape, in my copy of the fitting rule. The bunk, rack and console go with it.
+10. The hull has 266 triangles, it had 156.
+11. **The same fault can happen at any steel that leans back, on any rising ground.** The seed 2 holds at `HULL_Mid` look like it. I did not test those.
 
 ## Top view with the colliders
 As the hull lies on seed 1. The lines are the office's 14 walks, replayed. The first part of the way is my reading of their log, not their exact points.
@@ -41,7 +45,7 @@ Blender, not the game.
 
 The office counted 12 stopped walks of 14 in the game, my replay 8. The places are the same: (-23.0 to -23.3, -151.6).
 
-On 18 slopes (seed 1, flat, 13 and 27 degrees in 8 directions), 10 walks each: v03 stops 117 of 180, v05 stops 19.
+On 18 slopes (seed 1, flat, 13 and 27 degrees in 8 directions), 10 walks each: v03 stops 117 of 180, v05 stops 19. Every slope is in `check_slopes.json`.
 
 ## The second place, `HULL_Nose` at (-25.8, -156.5)
 I changed nothing there. He stood outside the hull and pressed straight at the wall. The bot had skipped its point in the opening and aimed at his place, 2.8 m away behind the steel. Every other direction is free there, and the office's S test freed him too. With the opening mended, the bot should not end up there.
@@ -49,7 +53,9 @@ I changed nothing there. He stood outside the hull and pressed straight at the w
 ## For Coder 3
 1. Swap both files together: `CrashSite_v05.fbx` over the game's `CrashSite_v02.fbx`, and `CrashDrifts_col.fbx` over the file of the same name. Keep the `.meta` files. Names and places are as before.
 2. Only `HULL_Nose` and the wedge `BERM_Wedge_Nose_Open` with its `COL_` shape differ from what the game has.
-3. Please have cw43 walked again on seed 1, and the nose on seed 2.
-4. **A small code change may cure this everywhere.** In my test I turned the controller's slope limit up from 55 to 89 degrees. With the old models, seed 1 then went from 6 stopped walks of 10 to 0. Your own rules already refuse steep ground, as the note in `MoveRig.cs` says. I did not test what else it would let him climb, so it is a thing to try, not a finished answer.
+3. **Compare his place, the fire and the pile before and after the swap, on every seed you test.** If they move, look at them again.
+4. **The proof is the office's cw43 on seed 1, the same way, old models against new.** Your cw44 walks were held 0 times with the old models, so they cannot show the mend.
+5. Walk through the nose on seed 2 as well.
+6. **A code change to try, not a cure for everything.** I turned the controller's slope limit up from 55 to 89 degrees in my test. With the old models, seed 1 went from 6 stopped walks of 10 to 0. Over all 18 slopes the old models went from 117 stops of 180 to 25, and the new ones from 19 to 13. My first text said it may cure this everywhere; that was too strong. Nobody has checked what 89 would let him climb.
 
-Rebuild: `build.py`. Walk test: `check_walk.py`. Pictures: `render.py`, `top_view.py`.
+Rebuild: `build.py`. Walk test: `check_walk.py`. Slopes: `check_slopes.py`. Pictures: `render.py`, `top_view.py`.
