@@ -33,8 +33,8 @@ ITEMS=[
 ("sledge","Sledge","by the bench","",0,"yes","","The bench",IG,"Not a pack item. It stands beside the bench.")]
 DH=["Machine","What it is","Its part","Parts in one body","One body in every","The first one always","The part lies until","From one whole raid","How he gets it","Status of the numbers","Note"]
 DROPS=[
-("small","Small machine","part_small",1,20,"yes","night","=ROUNDDOWN({check.raid_total}/MAX(1,{craft.small_one_in}),0)*{craft.small_count}","Walks over it",S,"Counted, not by chance: the first, then one in every so many. 4 if he killed the first patrol before, 5 if not.","small"),
-("charger","Charger","part_charger",1,1,"yes","night","={craft.charger_count}/MAX(1,{craft.charger_one_in})","Walks over it",S,"One charger comes in a raid today.","charger")]
+("small","Small machine","part_small",1,20,"yes","night (not confirmed)","=ROUNDDOWN({check.raid_total}/MAX(1,{craft.small_one_in}),0)*{craft.small_count}","Walks over it",S,"Counted, not by chance: the first, then one in every so many. 4 if he killed the first patrol before, 5 if not.","small"),
+("charger","Charger","part_charger",1,1,"yes","night (not confirmed)","={craft.charger_count}/MAX(1,{craft.charger_one_in})","Walks over it",S,"One charger comes in a raid today.","charger")]
 def draw(ws,put,A,HEAD_F,BLU,GRY,BOX,REF):
     g=A(color="5A6670"); at={}
     def cell(c,v,blue=False,**k):
