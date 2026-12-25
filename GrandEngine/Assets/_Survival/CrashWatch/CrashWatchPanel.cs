@@ -29,15 +29,15 @@ namespace GE.Survival.CrashWatch
         {
             var kb = Keyboard.current; if (!R) return;
             var ms = Mouse.current; // the button, read on the Input System's mouse (free cursor only), so a click cannot be lost to the walker's re-lock
-            if (ms != null && ms.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) { var m = ms.position.ReadValue(); if (ButtonRect.Contains(new Vector2(m.x, Screen.height - m.y))) Open = !Open; }
-            if (kb == null) return;
+            if (ms != null && ms.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked && GE.Survival.Core.OldHud.Tests) { var m = ms.position.ReadValue(); if (ButtonRect.Contains(new Vector2(m.x, Screen.height - m.y))) Open = !Open; }
+            if (kb == null || !GE.Survival.Core.OldHud.Tests) return; // UI-BUILD-1: no test key works in a play
             if (kb.periodKey.wasPressedThisFrame) Open = !Open;
             if (!R.Built) return;
             if (kb.commaKey.wasPressedThisFrame) R.Jump(R.SpotNow + 1);
             if (kb.semicolonKey.wasPressedThisFrame) R.Jump(0);
             if (kb.slashKey.wasPressedThisFrame) R.ClearAir(!R.ClearAirOn);
         }
-        void LateUpdate() { if (Open) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
+        void LateUpdate() { if (Open && GE.Survival.Core.OldHud.Tests) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
 
         float Row(ref float y, float x, float w, string name, float v, float min, float max, string fmt)
         {
@@ -48,7 +48,7 @@ namespace GE.Survival.CrashWatch
 
         void OnGUI()
         {
-            if (!R) return; if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15 };
+            if (!R || !GE.Survival.Core.OldHud.Tests) return; if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15 };
             if (btn == null) btn = new GUIStyle(GUI.skin.box) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
             GUI.Box(ButtonRect, GUIContent.none); GUI.Label(ButtonRect, Open ? "Watcher  x" : "Watcher", btn); // the click is read in Update
             if (ViewOptions.HelpShown)

@@ -1,0 +1,7 @@
+run ax41 (new reach, the gate still standing 1.2 m to the side: out of reach, red):
+LOOPC FAIL 3: 3 strikes at the end split the 2.0 m log: 1 new sticks (asked 16 = 2.0 m x 8; the stick pile may refill too), said 'the axe bites only wood: aim at a tree, a trunk or a round', heard split strikes +0, log_split +0
+LOOPC GATE FAILED
+run ax42 (the gate's stand moved to 0.7 m; red on the wind line only, the split is green):
+LOOPC ok: 3: 3 strikes at the end split the 2.0 m log: 16 new sticks (asked 16 = 2.0 m x 8; the stick pile may refill too), said 'the log splits into 16 sticks', heard split strikes +3, log_split +1
+LOOPC FAIL 0: the wind switch: 1.2 -> on 7.2 -> off 1.2 m/s
+LOOPC GATE FAILED

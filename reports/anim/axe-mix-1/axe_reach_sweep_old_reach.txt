@@ -1,0 +1,135 @@
+== AXE_AT_M=0.6 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 0.67 m from the tree (at (61.69, 13.20, 20.29), he at (61.06, 13.13, 20.52)), the view is 1 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC NOT: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 44 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 24 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 0.68 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.05 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC ok: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 25 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 44 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC GATE FAILED
+== AXE_AT_M=0.8 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 0.85 m from the tree (at (61.69, 13.20, 20.29), he at (60.89, 13.13, 20.58)), the view is 1 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC NOT: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 37 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 23 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 0.81 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.14 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC ok: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 25 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 37 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC GATE FAILED
+== AXE_AT_M=0.9 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 0.97 m from the tree (at (61.69, 13.20, 20.29), he at (60.78, 13.13, 20.62)), the view is 1 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC NOT: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 27 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 18 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 0.90 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.20 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC ok: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 25 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 27 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC GATE FAILED
+== AXE_AT_M=1.0 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 1.04 m from the tree (at (61.69, 13.20, 20.29), he at (60.72, 13.13, 20.64)), the view is 1 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC NOT: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 18 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 18 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 1.02 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.28 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC ok: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 3 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 25 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 18 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC GATE FAILED
+== AXE_AT_M=1.05 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 1.10 m from the tree (at (61.69, 13.20, 20.29), he at (60.66, 13.13, 20.66)), the view is 1 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC ok: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 8 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 18 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 1.08 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.33 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC NOT: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 10 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 25 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 10 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC GATE FAILED
+== AXE_AT_M=1.1 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 1.16 m from the tree (at (61.69, 13.20, 20.29), he at (60.61, 13.12, 20.68)), the view is 0 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC ok: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 18 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 1.08 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.33 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC NOT: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 11 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 25 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 11 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC GATE FAILED
+== AXE_AT_M=1.2 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 1.28 m from the tree (at (61.69, 13.20, 20.29), he at (60.49, 13.13, 20.73)), the view is 0 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC ok: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 18 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 1.21 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.43 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC NOT: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 23 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 25 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 23 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC GATE FAILED
+== AXE_AT_M=1.3 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 1.34 m from the tree (at (61.69, 13.20, 20.29), he at (60.43, 13.13, 20.75)), the view is 0 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC ok: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 18 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 1.28 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.48 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC NOT: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 28 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 25 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 28 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC GATE FAILED
+== AXE_AT_M=1.4 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 1.46 m from the tree (at (61.69, 13.20, 20.29), he at (60.32, 13.13, 20.79)), the view is 0 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC ok: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 18 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 1.46 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.64 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC NOT: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 19 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 25 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 19 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC GATE FAILED
+== AXE_AT_M=1.5 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 1.58 m from the tree (at (61.69, 13.20, 20.29), he at (60.21, 13.13, 20.83)), the view is 0 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC NOT: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 10 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 18 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 1.58 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.74 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC NOT: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 22 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 24 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 10 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC FAIL 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 22 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC GATE FAILED
+== AXE_AT_M=1.6 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 1.64 m from the tree (at (61.69, 13.20, 20.29), he at (60.15, 13.13, 20.85)), the view is 0 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC NOT: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 23 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 18 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 1.65 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.79 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC NOT: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 27 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 25 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 23 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC FAIL 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 27 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC GATE FAILED
+== AXE_AT_M=1.7 (old reach 2.6 / 2.4 m, before the change)
+LOOPC   before the sideways cut: he stands 1.76 m from the tree (at (61.69, 13.20, 20.29), he at (60.04, 13.13, 20.89)), the view is 0 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC NOT: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 41 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 1: sideways into a standing tree: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 15 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC   before the overhead cut: he stands 1.77 m from the log's middle; by the game's own measure (his chest to the wood's surface) 1.90 m, the log 20 cm thick, label 'trunk'
+LOOPC   overhead: 4 cutting blows counted by the axe's rules, rounds cut off 1
+LOOPC NOT: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 39 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC ok: 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 26 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 41 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC FAIL 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 39 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC GATE FAILED

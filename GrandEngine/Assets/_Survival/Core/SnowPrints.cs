@@ -34,8 +34,10 @@ namespace GE.Survival.Core
         public int Rebuilds { get; private set; }
         public float LastRebuildMs { get; private set; }
         public int PressedPoints => press.Count;
+        public int SoftEdgePoints => press.Rims; // LOAD-1: pressed points that are a soft edge only, not trail
         public int HiddenPoints => hidden.Count;
         public int Tiles => meshes.Count;
+        public const uint LayerBit = 1u << 7; // on every piece's renderer (and its sheet's) besides the usual one: a pass can draw trodden snow alone
 
         readonly PrintBlocks press = new PrintBlocks(); // fine point (steady key) -> metres below the untouched top; also the rim-only flags
         readonly HashSet<int> hidden = new HashSet<int>();                       // ground points drawn by the fine mesh
@@ -52,8 +54,8 @@ namespace GE.Survival.Core
             tilesX = Mathf.CeilToInt((data.Nx - 1) / (float)TileCells);
             drawnTop = new float[data.Nx * data.Nz]; System.Array.Fill(drawnTop, float.NaN);
             Data.CellChanged += OnCellChanged;
-            Data.Shifted += OnShifted; Data.PageExported += OnPageOut; Data.PageImported += OnPageIn;
-            if (chunks) chunks.HideUnder = IsHidden;
+            Data.Shifted += OnShifted; Data.PageExported += OnPageOut; Data.PageImported += OnPageIn; Data.Reloading += OnReloading;
+            if (chunks) chunks.HideUnder = Dropped;
         }
 
         // ---- TERRAIN-1b: the ground window moved (di, dj) ground points; the world moved back by as many cells ----
@@ -88,21 +90,23 @@ namespace GE.Survival.Core
                 foreach (var kv in meshes)
                 {
                     int tx = kv.Key % tilesX - dtx, tz = kv.Key / tilesX - dtz;
-                    if (tx < 0 || tz < 0 || tx >= tilesX || tz >= tilesZ) { if (kv.Value) { if (kv.Value.sharedMesh) Kill(kv.Value.sharedMesh); Kill(kv.Value.gameObject); } continue; }
+                    if (tx < 0 || tz < 0 || tx >= tilesX || tz >= tilesZ) { if (kv.Value) { sheets?.Gone(kv.Value); if (kv.Value.sharedMesh) Kill(kv.Value.sharedMesh); Kill(kv.Value.gameObject); } continue; }
                     nm[tz * tilesX + tx] = kv.Value;
                 }
                 meshes.Clear(); foreach (var kv in nm) meshes[kv.Key] = kv.Value;
                 var nd = new List<int>(dirty.Count);
                 foreach (var t in dirty) { int tx = t % tilesX - dtx, tz = t / tilesX - dtz; if (tx >= 0 && tz >= 0 && tx < tilesX && tz < tilesZ) nd.Add(tz * tilesX + tx); }
                 dirty.Clear(); dirty.UnionWith(nd);
+                if (late.Count > 0) { nd.Clear(); foreach (var t in late) { int tx = t % tilesX - dtx, tz = t / tilesX - dtz; if (tx >= 0 && tz >= 0 && tx < tilesX && tz < tilesZ) nd.Add(tz * tilesX + tx); } late.Clear(); late.UnionWith(nd); lateSorted = false; }
             }
             else
             {
-                foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
+                sheets?.Clear(); foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
                 meshes.Clear(); dirty.Clear(); if (drawnTop != null) System.Array.Fill(drawnTop, float.NaN); foreach (var n in hidden) MarkTiles(n % Data.Nx, n / Data.Nx);
+                if (late.Count > 0) { late.Clear(); late.UnionWith(dirty); lateSorted = false; }
             }
         }
-        const string PrintsKey = "prints.press", HiddenKey = "prints.hidden", LiftKey = "prints.lift";
+        const string PrintsKey = "prints.press", HiddenKey = "prints.hidden", LiftKey = "prints.lift", RimKey = "prints.rim"; // RimKey (LOAD-1): x, y of the soft-edge points among the presses; an older save has none
         void OnPageOut(GroundData.Page p, int i0, int j0)
         {
             int f0 = i0 * Div, g0 = j0 * Div, f1 = (i0 + p.W) * Div, g1 = (j0 + p.H) * Div;
@@ -113,21 +117,27 @@ namespace GE.Survival.Core
             if (pr == null && hd == null && lf == null) return;
             if (p.Extra == null) p.Extra = new Dictionary<string, float[]>();
             if (pr != null) p.Extra[PrintsKey] = pr.ToArray(); if (hd != null) p.Extra[HiddenKey] = hd.ToArray(); if (lf != null) p.Extra[LiftKey] = lf.ToArray();
+            if (pr != null && press.Rims > 0)
+            {
+                List<float> rm = null; for (int k = 0; k + 2 < pr.Count; k += 3) if (press.IsRim(Key(f0 + (int)pr[k], g0 + (int)pr[k + 1]))) { (rm ??= new List<float>()).Add(pr[k]); rm.Add(pr[k + 1]); }
+                if (rm != null) p.Extra[RimKey] = rm.ToArray();
+            }
         }
         void OnPageIn(GroundData.Page p, int i0, int j0)
         {
             if (p.Extra == null) return;
             int f0 = i0 * Div, g0 = j0 * Div;
             if (p.Extra.TryGetValue(PrintsKey, out var pr)) for (int k = 0; k + 2 < pr.Length; k += 3) { int fi = f0 + (int)pr[k], fj = g0 + (int)pr[k + 1]; if (FineIn(fi, fj)) press[Key(fi, fj)] = pr[k + 2]; }
+            if (p.Extra.TryGetValue(RimKey, out var rm)) for (int k = 0; k + 1 < rm.Length; k += 2) { int fi = f0 + (int)rm[k], fj = g0 + (int)rm[k + 1]; if (FineIn(fi, fj) && press.ContainsKey(Key(fi, fj))) press.AddRim(Key(fi, fj)); }
             if (p.Extra.TryGetValue(LiftKey, out var lf)) for (int k = 0; k + 2 < lf.Length; k += 3) { int i = i0 + (int)lf[k], j = j0 + (int)lf[k + 1]; if (Data.InRange(i, j)) lift[Data.Index(i, j)] = lf[k + 2]; }
             if (p.Extra.TryGetValue(HiddenKey, out var hd)) for (int k = 0; k + 1 < hd.Length; k += 2) { int i = i0 + (int)hd[k], j = j0 + (int)hd[k + 1]; if (Data.InRange(i, j)) Hide(i, j); }
         }
 
         public void Clear()
         {
-            if (Data != null) { Data.CellChanged -= OnCellChanged; Data.Shifted -= OnShifted; Data.PageExported -= OnPageOut; Data.PageImported -= OnPageIn; }
-            if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)IsHidden) chunks.HideUnder = null;
-            foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
+            if (Data != null) { Data.CellChanged -= OnCellChanged; Data.Shifted -= OnShifted; Data.PageExported -= OnPageOut; Data.PageImported -= OnPageIn; Data.Reloading -= OnReloading; } LoadEnds();
+            if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)Dropped) chunks.HideUnder = null;
+            sheets?.Clear(); foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
             meshes.Clear(); press.Clear(); lift.Clear(); offI = offJ = 0; hidden.Clear(); dirty.Clear(); Rebuilds = 0;
         }
         void OnDestroy() => Clear();
@@ -137,10 +147,10 @@ namespace GE.Survival.Core
         public bool Drawn { get; private set; } = true;
         public void SetDrawn(bool on)
         {
-            if (on == Drawn) return; Drawn = on;
+            if (on == Drawn) return; Drawn = on; sheets?.Show(on);
             foreach (var m in meshes.Values) if (m) m.gameObject.SetActive(on && m.sharedMesh && m.sharedMesh.vertexCount > 0);
             if (!chunks) return;
-            chunks.HideUnder = on ? IsHidden : (System.Func<int, int, bool>)null;
+            chunks.HideUnder = on ? Dropped : (System.Func<int, int, bool>)null;
             foreach (var n in hidden) chunks.Touch(n % Data.Nx, n / Data.Nx);
             chunks.Flush();
         }
@@ -173,6 +183,19 @@ namespace GE.Survival.Core
             int k = Mathf.Max(1, GroundChunks.EdgeWide), il = Mathf.Max(gi - k, 0), ir = Mathf.Min(gi + k, d.Nx - 1), jb = Mathf.Max(gj - k, 0), jf = Mathf.Min(gj + k, d.Nz - 1);
             var wide = new Vector3(-(d.SurfaceAt(ir, gj) - d.SurfaceAt(il, gj)) / ((ir - il) * d.Cell), 1f, -(d.SurfaceAt(gi, jf) - d.SurfaceAt(gi, jb)) / ((jf - jb) * d.Cell)).normalized;
             return Vector3.Slerp(n, wide, GroundChunks.EdgeBlend);
+        }
+        // SNOW-PLATE: the ground's bend at a ground point (GroundChunks.Fill's formula: lip light, foot dark), which the shader shades by.
+        // Where nothing is pressed it is the chunk's own number, so the fine mesh meets the ground with no edge to see; under the prints
+        // it is the bend of the snow as it was before the tread (the prints shade by their own slopes). false = none, as it was: at the
+        // foot of a steep face the piece then stood out as a pale panel with straight sides.
+        public bool GroundBend = true;
+        float BendAt(int i, int j)
+        {
+            if (GroundChunks.OldEdge || GroundChunks.OldDrawing) return 0f;
+            bool was = IsHidden(i, j); int nx = Data.Nx - 1, nz = Data.Nz - 1;
+            float T(int a, int b) { a = Mathf.Clamp(a, 0, nx); b = Mathf.Clamp(b, 0, nz); return was ? UntouchedTopAt(a, b) : Data.SurfaceAt(a, b); }
+            float dg = 0.5f * (T(i - 1, j - 1) + T(i + 1, j - 1) + T(i - 1, j + 1) + T(i + 1, j + 1));
+            return Mathf.Clamp((T(i - 1, j) + T(i + 1, j) + T(i, j - 1) + T(i, j + 1) + dg - 6f * T(i, j)) / (6f * Data.Cell), -1f, 1f);
         }
         float UntouchedTopAt(int i, int j) => Data.SurfaceAt(i, j) + Squeezed(i, j);
         // HARD-1 (Lead 12-13): the packed look at a grid point as the snow was before the body packed it (its loose plus what the walk
@@ -319,11 +342,29 @@ namespace GE.Survival.Core
             return n;
         }
 
+        // SNOW-PLATE: no print on ground steeper than he can stand on (the move rules' limit, handed over each frame by Loop/WorldFeet; 50 deg without it): pushing at a face pressed a cut into
+        // it whose walls ran up to the high side. The slope is of the snow as it was before any tread, so his own trench walls do not count;
+        // a point on a cell's edge is refused if a cell on either side is too steep. 0 = everywhere, as before. Old prints stay as saved.
+        [System.NonSerialized] public float SteepDeg = 50f;
+        bool TooSteep(int fi, int fj)
+        {
+            int c1 = Mathf.FloorToInt(fi / (float)Div), r1 = Mathf.FloorToInt(fj / (float)Div), c0 = fi % Div == 0 ? c1 - 1 : c1, r0 = fj % Div == 0 ? r1 - 1 : r1;
+            float most = Mathf.Tan(SteepDeg * Mathf.Deg2Rad) * Data.Cell; most *= most;
+            for (int j = r0; j <= r1; j++) for (int i = c0; i <= c1; i++)
+            {
+                if (!Data.InRange(i, j) || !Data.InRange(i + 1, j + 1)) continue;
+                float a = UntouchedTopAt(i, j), b = UntouchedTopAt(i + 1, j), c = UntouchedTopAt(i, j + 1), d = UntouchedTopAt(i + 1, j + 1);
+                float x = 0.5f * (b - a + d - c), z = 0.5f * (c - a + d - b); if (x * x + z * z > most) return true;
+            }
+            return false;
+        }
+
         bool PressPoint(int fi, int fj, float px, float pz, float floorY, bool rim = false)
         {
             if (!Data.Contains(px, pz)) return false;
             float top = UntouchedTop(px, pz), floor = Mathf.Max(floorY, Data.FirmHeight(px, pz));
             float want = top - floor; if (want <= 0.005f) return false;
+            if (SteepDeg > 0f && TooSteep(fi, fj)) return false;
             long k = Key(fi, fj);
             if (!rim) press.RemoveRim(k);
             if (press.TryGetValue(k, out var had) && had >= want - 0.002f) return false;
@@ -375,7 +416,7 @@ namespace GE.Survival.Core
             if (dirty.Count == 0 || Data == null) return;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             foreach (var t in dirty) BuildOne(t);
-            dirty.Clear();
+            dirty.Clear(); if (loading) LoadEnds();
             LastFullFlushMs = (float)sw.Elapsed.TotalMilliseconds; // not a frame's cost: the budgeted flush is (LastFlushMs)
         }
         // S0-MOVE-4: in Play, at most BudgetMs a frame, the tiles nearest Focus first; at least one tile a frame
@@ -383,7 +424,7 @@ namespace GE.Survival.Core
         {
             if (dirty.Count == 0 || Data == null) { LastFlushMs = 0f; return; }
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            order.Clear(); order.AddRange(dirty);
+            order.Clear(); if (late.Count == 0) order.AddRange(dirty); else { float sp = TileCells * Data.Cell; foreach (var t in dirty) if (!late.Contains(t) || TileDist(t, sp) <= NearAllM * NearAllM) order.Add(t); }
             if (order.Count > 1)
             {
                 float span = TileCells * Data.Cell;
@@ -411,12 +452,142 @@ namespace GE.Survival.Core
         void BuildOne(int t)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            BuildTile(t % tilesX, t / tilesX); Rebuilds++;
+            BuildTile(t % tilesX, t / tilesX); Rebuilds++; if (loading) LateDone(t);
             LastRebuildMs = (float)sw.Elapsed.TotalMilliseconds;
             // PRINT-COST (profile): a tile built again within RebuiltSoonFrames of its last build (a foot still sinking)
             int fr = Time.frameCount; if (builtAt.TryGetValue(t, out int was) && fr - was <= RebuiltSoonFrames) RebuiltSoon++; builtAt[t] = fr;
         }
-        void LateUpdate() { using (pLate.Auto()) { if (Application.isPlaying) FlushBudget(); else Flush(); } }
+        // LOAD-1: a load drops the ground under every print at once; at 3 ms a frame a big raid's tracks stood as slabs for 17-57 s, and drawn
+        // all at once they held the picture longer the more there were. So, from a load until every piece that waited then is drawn:
+        // - all within LoadSeeM of him, all round (nearer in a thick fog: as far as it lets him see), is drawn in the loading frame;
+        // - farther off the ground is not dropped until its pieces are ready: he sees the packed ground's own surface there, never a slab;
+        // - the rest come nearest first in the frames after it, LoadBudgetMs a frame and less after a slow frame, in squares of LoadSq m, so each
+        //   ground chunk is redrawn few times. The pieces, the joining into sheets and the ground's redraw each have a frame of their own
+        public float LoadSeeM = 60f, LoadBudgetMs = 3f, LoadNearMs = 2f, LoadSlowMs = 21f; const float LoadSq = 16f, LoadLeastMs = 0.5f;
+        readonly HashSet<int> late = new HashSet<int>(); readonly HashSet<Vector2Int> held = new HashSet<Vector2Int>(); readonly Queue<Vector2Int> done = new Queue<Vector2Int>();
+        readonly Dictionary<Vector2Int, List<int>> lateIn = new Dictionary<Vector2Int, List<int>>(); readonly Dictionary<Vector2Int, int> lateOn = new Dictionary<Vector2Int, int>(); // the waiting pieces by their middle's square; how many lie in or on a square
+        bool drawAll, loading, lateSorted; int loadAt, letAt, rested; float loadR, lateMs; Vector3 loadPos;
+        public int WaitingFromLoad => late.Count;
+        public int LoadFramePieces { get; private set; } public float LoadFrameMs { get; private set; } // drawn in the loading frame itself
+        public int LoadLaterMost { get; private set; } public float LoadLaterMs { get; private set; }   // the most drawn, and the longest it took, in one frame after it
+        void OnReloading() { held.Clear(); done.Clear(); drawAll = true; loadAt = Time.frameCount; if (!loading) { loading = true; Application.onBeforeRender += LoadNow; } }
+        void LoadEnds()
+        {
+            bool cut = drawAll || held.Count > 0; late.Clear(); lateIn.Clear(); lateOn.Clear(); held.Clear(); done.Clear(); drawAll = false; if (loading) { loading = false; Application.onBeforeRender -= LoadNow; }
+            if (cut && chunks && Data != null) foreach (var h in hidden) chunks.Touch(h % Data.Nx, h / Data.Nx);
+        }
+        static int Sq(float v) => Mathf.FloorToInt(v / LoadSq);
+        // the load sets the chunks' focus to where he is put before it draws them
+        bool Far(float x, float z) { var p = drawAll && chunks ? chunks.Focus : loadPos; float r = drawAll ? LoadReach() : loadR; x -= p.x; z -= p.z; return x * x + z * z > r * r; }
+        float LoadReach() => Mathf.Min(LoadSeeM, FogHidesM() + 5f); // the camera stands a few metres behind him
+        // the ground chunks ask this: drop the point under the fine mesh? Not while it is far and a square it lies in or on waits
+        public bool Dropped(int i, int j)
+        {
+            if (!IsHidden(i, j)) return false; if (!drawAll && held.Count == 0) return true;
+            float x = Data.Origin.x + i * Data.Cell, z = Data.Origin.y + j * Data.Cell; if (!Far(x, z)) return true; if (drawAll) return false;
+            int x0 = Sq(x - 0.01f), x1 = Sq(x + 0.01f), z0 = Sq(z - 0.01f), z1 = Sq(z + 0.01f); bool H(int a, int b) => held.Contains(new Vector2Int(a, b));
+            return !H(x0, z0) && (x1 == x0 || !H(x1, z0)) && (z1 == z0 || !H(x0, z1)) && (x1 == x0 || z1 == z0 || !H(x1, z1));
+        }
+        // the squares a piece lies in or on (its edge counts): one, two or four
+        readonly Vector2Int[] on = new Vector2Int[4];
+        int On(int t)
+        {
+            float span = TileCells * Data.Cell, x = Data.Origin.x + (t % tilesX) * span, z = Data.Origin.y + (t / tilesX) * span; int x0 = Sq(x - 0.01f), x1 = Sq(x + span + 0.01f), z0 = Sq(z - 0.01f), z1 = Sq(z + span + 0.01f), n = 0;
+            on[n++] = new Vector2Int(x0, z0); if (x1 != x0) on[n++] = new Vector2Int(x1, z0); if (z1 != z0) { on[n++] = new Vector2Int(x0, z1); if (x1 != x0) on[n++] = new Vector2Int(x1, z1); } return n;
+        }
+        void SortLate()
+        {
+            lateSorted = true; lateIn.Clear(); lateOn.Clear(); done.Clear(); float span = TileCells * Data.Cell;
+            foreach (var t in late)
+            {
+                var q = new Vector2Int(Sq(Data.Origin.x + (t % tilesX + 0.5f) * span), Sq(Data.Origin.y + (t / tilesX + 0.5f) * span)); if (!lateIn.TryGetValue(q, out var l)) lateIn[q] = l = new List<int>(); l.Add(t);
+                for (int k = On(t) - 1; k >= 0; k--) { lateOn.TryGetValue(on[k], out int n); lateOn[on[k]] = n + 1; }
+            }
+            foreach (var q in held) if (!lateOn.ContainsKey(q)) done.Enqueue(q);
+        }
+        void LateDone(int t)
+        {
+            if (!late.Remove(t) || !lateSorted) return;
+            for (int k = On(t) - 1; k >= 0; k--) if (lateOn.TryGetValue(on[k], out int n)) { if (n > 1) lateOn[on[k]] = n - 1; else { lateOn.Remove(on[k]); if (held.Contains(on[k])) done.Enqueue(on[k]); } }
+        }
+        // a mesh goes to the graphics card when it is first seen: thousands of new pieces did so in the frame he first turned or walked (50-90 ms)
+        void ToCard(int t) { if (meshes.TryGetValue(t, out var mf) && mf && mf.sharedMesh && mf.sharedMesh.vertexCount > 0) mf.sharedMesh.UploadMeshData(false); }
+        // the loading frame, after every LateUpdate and before the rendering
+        void LoadNow()
+        {
+            if (Data == null || !Application.isPlaying) { LoadEnds(); return; } if (!drawAll) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew(); int n = 0; float span = TileCells * Data.Cell; loadPos = chunks ? chunks.Focus : Focus; loadR = LoadReach(); drawAll = false;
+            late.Clear(); late.UnionWith(dirty); lateSorted = false; held.Clear(); LoadLaterMost = 0; LoadLaterMs = 0f; lateMs = LoadBudgetMs; rested = 0; order.Clear();
+            foreach (var t in late)
+            {   // the piece's nearest edge; a metre more than the ground was dropped, he may have moved a little since
+                float x = Data.Origin.x + (t % tilesX) * span - loadPos.x, z = Data.Origin.y + (t / tilesX) * span - loadPos.z, dx = Mathf.Max(x, -x - span, 0f), dz = Mathf.Max(z, -z - span, 0f); if (dx * dx + dz * dz <= (loadR + 1f) * (loadR + 1f)) order.Add(t);
+            }
+            foreach (var t in order) { BuildOne(t); ToCard(t); dirty.Remove(t); n++; }
+            SortLate(); foreach (var q in lateOn.Keys) held.Add(q);
+            if (chunks) foreach (var h in hidden) { int i = h % Data.Nx, j = h / Data.Nx; if (Far(Data.Origin.x + i * Data.Cell, Data.Origin.y + j * Data.Cell) && Dropped(i, j)) chunks.Touch(i, j); }
+            LoadFramePieces = n; LoadFrameMs = (float)sw.Elapsed.TotalMilliseconds; if (late.Count == 0) LoadEnds();
+        }
+        // a square with no waiting piece left: its ground is dropped, and redrawn in the next frame
+        bool LetGo()
+        {
+            while (done.Count > 0)
+            {
+                var q = done.Dequeue(); if (lateOn.ContainsKey(q) || !held.Remove(q) || !chunks) continue; bool any = false; int c = Mathf.CeilToInt(LoadSq / Data.Cell), i0 = Mathf.FloorToInt((q.x * LoadSq - Data.Origin.x) / Data.Cell), j0 = Mathf.FloorToInt((q.y * LoadSq - Data.Origin.y) / Data.Cell);
+                for (int j = j0; j <= j0 + c + 1; j++) for (int i = i0; i <= i0 + c + 1; i++) if (IsHidden(i, j) && Dropped(i, j)) { chunks.Touch(i, j); any = true; }
+                if (any) return true;
+            }
+            return false;
+        }
+        // the waiting square nearest the camera, and how far off its nearest edge is
+        float Next(out Vector2Int at)
+        {
+            at = default; float best = float.MaxValue;
+            foreach (var q in lateIn.Keys) { float x = q.x * LoadSq - Focus.x, z = q.y * LoadSq - Focus.z, dx = Mathf.Max(x, -x - LoadSq, 0f), dz = Mathf.Max(z, -z - LoadSq, 0f), d = dx * dx + dz * dz; if (d < best) { best = d; at = q; } }
+            return best == float.MaxValue ? best : Mathf.Sqrt(best);
+        }
+        // a frame after a load: true = this frame joins sheets. The pieces nearest him (the camera) first, by squares
+        bool FlushLate()
+        {
+            if (!loading || drawAll) return true; if (Data == null) return false; if (!lateSorted) SortLate();
+            float dt = Time.unscaledDeltaTime * 1000f; lateMs = dt > LoadSlowMs ? Mathf.Max(LoadLeastMs, lateMs * 0.5f) : Mathf.Min(LoadBudgetMs, lateMs + 0.25f);
+            // he has walked and comes near a square that still waits: it may not wait any longer, whatever the frame costs. A share of the time
+            // then, not of the frame, so slow frames do not starve it (standing, all within his reach was drawn in the loading frame)
+            bool near = chunks && new Vector2(chunks.Focus.x - loadPos.x, chunks.Focus.z - loadPos.z).sqrMagnitude > 2.25f && Next(out _) < LoadReach() + LoadSq * 0.5f; float limit = near ? LoadNearMs * Mathf.Clamp(dt / 20f, 1f, 4f) : lateMs;
+            if (!near && (letAt == Time.frameCount - 1 || chunks && chunks.Waiting > 0) && rested < 3) { rested++; return false; } rested = 0; // the ground is being redrawn
+            bool join = Time.frameCount % 2 == 0; if (join && !near) return true;
+            if (LetGo()) letAt = Time.frameCount; int n = 0; var sw = System.Diagnostics.Stopwatch.StartNew();
+            while (late.Count > 0 && sw.Elapsed.TotalMilliseconds < limit)
+            {
+                if (Next(out var at) == float.MaxValue) { SortLate(); break; } var l = lateIn[at];
+                while (l.Count > 0 && sw.Elapsed.TotalMilliseconds < limit) { int t = l[l.Count - 1]; l.RemoveAt(l.Count - 1); if (!late.Contains(t)) continue; dirty.Remove(t); BuildOne(t); ToCard(t); n++; }
+                if (l.Count == 0) lateIn.Remove(at);
+            }
+            float ms = (float)sw.Elapsed.TotalMilliseconds; if (n > LoadLaterMost) LoadLaterMost = n; if (ms > LoadLaterMs) LoadLaterMs = ms;
+            if (late.Count == 0 && held.Count == 0) LoadEnds(); return join;
+        }
+        // from here on the ground is the fog's own colour (all but 1 part in 500 of it; the ground's shader has the plain fog and no more)
+        static float FogHidesM()
+        {
+            if (!RenderSettings.fog) return float.MaxValue; float d = Mathf.Max(1e-5f, RenderSettings.fogDensity), k = Mathf.Log(500f);
+            return RenderSettings.fogMode == FogMode.Linear ? Mathf.Max(RenderSettings.fogStartDistance, RenderSettings.fogEndDistance) : RenderSettings.fogMode == FogMode.Exponential ? k / d : Mathf.Sqrt(k) / d;
+        }
+        void LateUpdate()
+        {
+            using (pLate.Auto())
+            {
+                if (!Application.isPlaying) { Flush(); return; }
+                if (drawAll) { if (Time.frameCount <= loadAt + 1) return; LoadNow(); } // no picture was asked for since
+                bool join = FlushLate(); FlushBudget(); if (join) JoinStill();
+            }
+        }
+        // still tiles are drawn as sheets of 8 x 8 m (PrintSheets): a raid's tracks cost a few draw calls, not one a tile. Play only
+        PrintSheets sheets;
+        void JoinStill() { if (Data == null || meshes.Count == 0 || !ProbeJoins) return; sheets ??= new PrintSheets(transform); using (pJoin.Auto()) sheets.Tick(TileCells * Data.Cell); }
+        static readonly Unity.Profiling.ProfilerMarker pJoin = new("GE.Prints.Join");
+        public void ProbeApart(bool on) => sheets?.Apart(on); // the checks' before/after: each tile by itself again
+        public bool ProbeJoins { get; private set; } = true; public void ProbeJoin(bool on) // the checks: off = as before there were sheets, none is made; on = made again
+        { if (on == ProbeJoins) return; ProbeJoins = on; sheets?.Clear(); sheets = null; if (on) { sheets = new PrintSheets(transform); foreach (var m in meshes.Values) if (m && m.gameObject.activeSelf) sheets.Built(m, false); } }
+        public (int sheets, int joined, int loose, float ms) JoinState => sheets == null ? (0, 0, meshes.Count, 0f) : (sheets.Count, sheets.Joined, sheets.Loose, sheets.LastMs);
         static readonly Unity.Profiling.ProfilerMarker pLate = new("GE.Prints.Late"), pHeights = new("GE.Prints.Heights"), pVerts = new("GE.Prints.Verts"), pUpload = new("GE.Prints.Upload");
 
         // S0-MOVE-4: a new look (the review light): every tile is drawn again in its colours
@@ -426,20 +597,13 @@ namespace GE.Survival.Core
             foreach (var k in meshes.Keys) dirty.Add(k);
         }
 
-        float HeightAt(int fi, int fj)
-        {
-            // bilinear untouched top on the ground grid, from the points (so a fine edge on a ground edge matches the chunk exactly)
-            float u = fi / (float)Div, v = fj / (float)Div;
-            int i0 = Mathf.Clamp(Mathf.FloorToInt(u), 0, Data.Nx - 2), j0 = Mathf.Clamp(Mathf.FloorToInt(v), 0, Data.Nz - 2);
-            float tx = Mathf.Clamp01(u - i0), tz = Mathf.Clamp01(v - j0);
-            float a = UntouchedTopAt(i0, j0), b = UntouchedTopAt(i0 + 1, j0), c = UntouchedTopAt(i0, j0 + 1), d = UntouchedTopAt(i0 + 1, j0 + 1);
-            return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, tx), tz) - PressAt(fi, fj);
-        }
-
-        float[] heights;
+        // LOAD-1: what a tile asks for again and again is worked out once a tile: the untouched tops and the chunk normals of its ground
+        // points, and the presses of its fine points (the same numbers as before, bit for bit; a piece cost 0.36 ms, most of it these)
+        float[] heights, presses, tops, bent; Vector3[] norms;
         readonly List<Vector3> vs = new List<Vector3>(), ns = new List<Vector3>(); readonly List<Color> cs = new List<Color>(); readonly List<Vector2> uvs = new List<Vector2>(), bends = new List<Vector2>(); readonly List<int> tris = new List<int>();
         public float TroddenShade = 0.92f;      // the old drawing only (GroundChunks.OldDrawing)
         public float PressShowsPacked = 0.06f;  // LEVEL-PACK: pressed this deep, the fine mesh shows the snow as packed
+        static bool Same(Color a, Color b) => a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a; // Color == is only nearly equal
         void BuildTile(int tx, int tz)
         {
             int key = tz * tilesX + tx;
@@ -450,10 +614,27 @@ namespace GE.Survival.Core
             Color snow = look != null ? GroundChunks.ToLinear(look.snow) : Color.white;
             // the heights of the tile's fine points (and a ring of one around them for the normals), worked out once
             int fx0 = ci0 * Div - 1, fz0 = cj0 * Div - 1, hwid = (ci1 - ci0) * Div + 3, hhei = (cj1 - cj0) * Div + 3;
-            if (heights == null || heights.Length < hwid * hhei) heights = new float[hwid * hhei];
-            using (pHeights.Auto()) for (int b2 = 0; b2 < hhei; b2++) for (int a2 = 0; a2 < hwid; a2++) heights[b2 * hwid + a2] = HeightAt(fx0 + a2, fz0 + b2);
+            if (heights == null || heights.Length < hwid * hhei) { heights = new float[hwid * hhei]; presses = new float[hwid * hhei]; }
+            // the ground points under them: one more on each side
+            int px0 = Mathf.Max(ci0 - 1, 0), pz0 = Mathf.Max(cj0 - 1, 0), pwid = Mathf.Min(ci1 + 1, Data.Nx - 1) - px0 + 1, phei = Mathf.Min(cj1 + 1, Data.Nz - 1) - pz0 + 1;
+            if (tops == null || tops.Length < pwid * phei) { tops = new float[pwid * phei]; norms = new Vector3[pwid * phei]; bent = new float[pwid * phei]; }
+            using (pHeights.Auto())
+            {
+                for (int b2 = 0; b2 < phei; b2++) for (int a2 = 0; a2 < pwid; a2++) tops[b2 * pwid + a2] = UntouchedTopAt(px0 + a2, pz0 + b2);
+                if (ChunkNormals) for (int b2 = cj0; b2 <= cj1; b2++) for (int a2 = ci0; a2 <= ci1; a2++) norms[(b2 - pz0) * pwid + a2 - px0] = ChunkNormal(a2, b2);
+                if (GroundBend) for (int b2 = cj0; b2 <= cj1; b2++) for (int a2 = ci0; a2 <= ci1; a2++) bent[(b2 - pz0) * pwid + a2 - px0] = BendAt(a2, b2);
+                for (int b2 = 0; b2 < hhei; b2++) for (int a2 = 0; a2 < hwid; a2++)
+                {
+                    // bilinear untouched top on the ground grid, from the points (so a fine edge on a ground edge matches the chunk exactly)
+                    int fi = fx0 + a2, fj = fz0 + b2; float u = fi / (float)Div, v = fj / (float)Div;
+                    int i0 = Mathf.Clamp(Mathf.FloorToInt(u), 0, Data.Nx - 2), j0 = Mathf.Clamp(Mathf.FloorToInt(v), 0, Data.Nz - 2), q = (j0 - pz0) * pwid + i0 - px0;
+                    float tx2 = Mathf.Clamp01(u - i0), tz2 = Mathf.Clamp01(v - j0), pq = PressAt(fi, fj); presses[b2 * hwid + a2] = pq;
+                    heights[b2 * hwid + a2] = Mathf.Lerp(Mathf.Lerp(tops[q], tops[q + 1], tx2), Mathf.Lerp(tops[q + pwid], tops[q + pwid + 1], tx2), tz2) - pq;
+                }
+            }
             var vertsScope = pVerts.Auto();
             float H(int fi, int fj) => heights[(fj - fz0) * hwid + (fi - fx0)];
+            float P(int fi, int fj) => presses[(fj - fz0) * hwid + (fi - fx0)];
             for (int cj = cj0; cj < cj1; cj++) for (int ci = ci0; ci < ci1; ci++)
             {
                 if (!IsHidden(ci, cj) && !IsHidden(ci + 1, cj) && !IsHidden(ci, cj + 1) && !IsHidden(ci + 1, cj + 1)) continue;
@@ -472,15 +653,21 @@ namespace GE.Survival.Core
                     k00 = PackedLookAt(ci, cj); k10 = PackedLookAt(ci + 1, cj);
                     k01 = PackedLookAt(ci, cj + 1); k11 = PackedLookAt(ci + 1, cj + 1);
                 }
+                bool oneColour = Same(g00, g10) && Same(g00, g01) && Same(g00, g11); Color gLin = smooth && oneColour ? GroundChunks.ToLinear(g00) : default;
+                Vector3 n00 = default, n10 = default, n01 = default, n11 = default;
+                if (ChunkNormals) { int q = (cj - pz0) * pwid + ci - px0; n00 = norms[q]; n10 = norms[q + 1]; n01 = norms[q + pwid]; n11 = norms[q + pwid + 1]; }
+                float b00 = 0f, b10 = 0f, b01 = 0f, b11 = 0f;
+                if (GroundBend) { int q = (cj - pz0) * pwid + ci - px0; b00 = bent[q]; b10 = bent[q + 1]; b01 = bent[q + pwid]; b11 = bent[q + pwid + 1]; }
                 Color baseCol = look != null ? GroundChunks.ToLinear(GroundChunks.ColourAt(Data, look, ci, cj)) : snow;
                 for (int sj = 0; sj <= Div; sj++) for (int si = 0; si <= Div; si++)
                 {
                     int fi = ci * Div + si, fj = cj * Div + sj;
-                    float h = H(fi, fj), p = PressAt(fi, fj);
+                    float h = H(fi, fj), p = P(fi, fj);
                     vs.Add(new Vector3(Data.Origin.x + fi * f, h, Data.Origin.y + fj * f));
                     // HARD-1 C9: the shader reads uv1.x as the bend (lip light / foot dark); with no uv1 the fine mesh read whatever
-                    // the missing channel gave and drew its whole area darker than the chunks (the dark saw-tooth patch). Flat = 0.
-                    bends.Add(Vector2.zero);
+                    // the missing channel gave and drew its whole area darker than the chunks (the dark saw-tooth patch).
+                    // SNOW-PLATE: the ground's own bend, not 0 (0 only fits flat snow).
+                    bends.Add(new Vector2(Mathf.Lerp(Mathf.Lerp(b00, b10, si / (float)Div), Mathf.Lerp(b01, b11, si / (float)Div), sj / (float)Div), 0f));
                     float l = H(fi - 1, fj), r = H(fi + 1, fj), dn = H(fi, fj - 1), up = H(fi, fj + 1);
                     if (ChunkNormals)
                     {
@@ -488,8 +675,8 @@ namespace GE.Survival.Core
                         // presses add (the press's slope on the fine grid). Our own slope from the fine heights leaned a few degrees off
                         // the chunks' wide stencil: under a low sun that shaded the whole fine area darker, cut on the 0.5 m cells.
                         float u2 = si / (float)Div, t2 = sj / (float)Div;
-                        var nb = Vector3.Lerp(Vector3.Lerp(ChunkNormal(ci, cj), ChunkNormal(ci + 1, cj), u2), Vector3.Lerp(ChunkNormal(ci, cj + 1), ChunkNormal(ci + 1, cj + 1), u2), t2).normalized;
-                        float pl = PressAt(fi - 1, fj), pr = PressAt(fi + 1, fj), pd = PressAt(fi, fj - 1), pu = PressAt(fi, fj + 1);
+                        var nb = Vector3.Lerp(Vector3.Lerp(n00, n10, u2), Vector3.Lerp(n01, n11, u2), t2).normalized;
+                        float pl = P(fi - 1, fj), pr = P(fi + 1, fj), pd = P(fi, fj - 1), pu = P(fi, fj + 1);
                         ns.Add((nb / Mathf.Max(0.2f, nb.y) + new Vector3((pr - pl) / (2f * f), 0f, (pu - pd) / (2f * f))).normalized);
                     }
                     else ns.Add(new Vector3(-(r - l) / (2f * f), 1f, -(up - dn) / (2f * f)).normalized);
@@ -497,7 +684,7 @@ namespace GE.Survival.Core
                     if (smooth)
                     {
                         float u = si / (float)Div, t = sj / (float)Div;
-                        cs.Add(GroundChunks.ToLinear(Color.Lerp(Color.Lerp(g00, g10, u), Color.Lerp(g01, g11, u), t)));
+                        cs.Add(oneColour ? gLin : GroundChunks.ToLinear(Color.Lerp(Color.Lerp(g00, g10, u), Color.Lerp(g01, g11, u), t)));
                         float cov = Mathf.Lerp(Mathf.Lerp(c00, c10, u), Mathf.Lerp(c01, c11, u), t);
                         // pressed snow (a footprint, a trench floor) is packed snow: it shows as packed
                         float pk = Mathf.Max(Mathf.Lerp(Mathf.Lerp(k00, k10, u), Mathf.Lerp(k01, k11, u), t), Mathf.Clamp01(p / PressShowsPacked));
@@ -515,12 +702,12 @@ namespace GE.Survival.Core
             vertsScope.Dispose();
             using var uploadScope = pUpload.Auto();
             meshes.TryGetValue(key, out var mf);
-            if (vs.Count == 0) { if (mf) { mf.sharedMesh.Clear(); mf.gameObject.SetActive(false); } return; }
+            if (vs.Count == 0) { if (mf) { sheets?.Built(mf, true); mf.sharedMesh.Clear(); mf.gameObject.SetActive(false); } return; }
             if (!mf)
             {
                 var g = new GameObject($"Snow prints {tx},{tz}"); g.transform.SetParent(transform, false);
                 mf = g.AddComponent<MeshFilter>(); mf.sharedMesh = new Mesh { name = $"Snow prints {tx},{tz}" };
-                var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; meshes[key] = mf;
+                var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; mr.renderingLayerMask |= LayerBit; meshes[key] = mf;
                 if (look != null) { var block = new MaterialPropertyBlock(); block.SetColor("_SnowColor", look.snow); mr.SetPropertyBlock(block); } // as the chunks: the look's snow
             }
             mf.gameObject.SetActive(Drawn);
@@ -532,6 +719,7 @@ namespace GE.Survival.Core
             var m = mf.sharedMesh; m.Clear();
             m.indexFormat = vs.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             m.SetVertices(vs); m.SetNormals(ns); m.SetColors(cs); if (uvs.Count == vs.Count) m.SetUVs(0, uvs); m.SetUVs(1, bends); m.SetTriangles(tris, 0); m.RecalculateBounds();
+            if (Application.isPlaying && ProbeJoins) (sheets ??= new PrintSheets(transform)).Built(mf, false);
         }
     }
 }

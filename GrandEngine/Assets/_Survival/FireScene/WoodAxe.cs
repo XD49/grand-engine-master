@@ -29,7 +29,7 @@ namespace GE.Survival.FireScene
         [Tooltip("CUT-1b director 12-12: the axe's swing time x this (1.5 = each swing 1.5 times slower); change it live")] public float swingTimeMul = 1.5f;
         [Tooltip("CUT-1b: the axe takes the wood nearest the crosshair within this angle (in reach), deg")] public float coneDeg = 6f;
         [Tooltip("CUT-1b: another wood takes the guide line over only when it is this many deg nearer the crosshair")] public float switchDeg = 2f;
-        [Tooltip("CUT-1b: reach to a standing tree / a lying piece, m (flat, from the chest)")] public float treeReach = 2.6f, pieceReach = 2.4f;
+        [Tooltip("CUT-1b: reach to a standing tree / a lying piece, m (flat, from the chest)")] public float treeReach = 1.5f, pieceReach = 1.3f; // AXE-MIX-1 (Lead 12-25: a blow counts only where the head lands): was 2.6 / 2.4; the two-handed clips put the head within 10 cm of the wood up to 1.46 m from a 20 cm tree's middle and up to 1.28 m chest-to-bark on a lying log (Loop/Editor/AxeWorldGate, AXE_AT_M)
         [Tooltip("CUT-1c director 12-13: the lengths the cut ring snaps to on a lying stem, m from its nearer end, by where the crosshair is along it (no wheel)")] public float[] cutLengths = { 0.33f, 0.7f, 1.4f, 2.5f };
         [Tooltip("CUT-1c (Lead 12-13): the aim ring's colour: light, off dark bark and off the snow")] public Color aimColor = new Color(1f, 0.88f, 0.45f, 1f);
         [Tooltip("CUT-1c: the aim ring's width, m (a ring on a length a ghost near needs: x1.6), and how far it stands off the bark, m")] public float aimWidthM = 0.045f, aimOffM = 0.015f;
@@ -43,7 +43,7 @@ namespace GE.Survival.FireScene
         readonly Dictionary<int, float> picked = new Dictionary<int, float>(), locked = new Dictionary<int, float>();
         bool bandNeeded;
 
-        public sealed class Standing { public Vector3 At, Face; public float ButtCm, TopCm, H; public int Swings, Need; public Transform Go; public bool Falling; public float FallT; public Vector3 FallDir; public string Name;
+        public sealed class Standing { public int Build; /* the stand's build it belongs to (WoodAxe.Builds) */ public Vector3 At, Face; public float ButtCm, TopCm, H; public int Swings, Need; public Transform Go; public bool Falling; public float FallT; public Vector3 FallDir; public string Name;
             public bool Burnt; // LOOP-C (12-17): a thin burnt tree: it breaks by hand (Loop). Placers set it after adding the tree to Trees
         }
         public readonly List<Standing> Trees = new List<Standing>();
@@ -110,9 +110,10 @@ namespace GE.Survival.FireScene
         }
 
         // ---------------- the stand ----------------
+        public int Builds { get; private set; } // how often the stand was built anew (a start, a restart): the camp reads a new forest from this, not from the list's first tree
         void Build()
         {
-            builtFor = rig.W; Trees.Clear(); Stems.Clear(); Progress.Clear(); SwingsAll = Felled = RoundsOff = Splits = SwingsFell = SwingsCut = SwingsSplit = 0; RoundsCut.Clear(); LogsMade.Clear(); LastStem = null;
+            builtFor = rig.W; Builds++; Trees.Clear(); Stems.Clear(); Progress.Clear(); SwingsAll = Felled = RoundsOff = Splits = SwingsFell = SwingsCut = SwingsSplit = 0; RoundsCut.Clear(); LogsMade.Clear(); LastStem = null;
             if (root) Destroy(root.gameObject); root = new GameObject("Axe stand (CUT-1)").transform; root.SetParent(transform, false);
             foreach (var mk in treeMarks.Values) DropMark(mk); foreach (var mk in pieceMarks.Values) DropMark(mk); treeMarks.Clear(); pieceMarks.Clear();
             foreach (var c in chips) if (c.t) Destroy(c.t.gameObject); chips.Clear();
@@ -154,7 +155,7 @@ namespace GE.Survival.FireScene
             var mesh = new GameObject("stem").AddComponent<MeshFilter>(); mesh.transform.SetParent(go, false); mesh.sharedMesh = Cone(buttCm * 0.005f * wk, topCm * 0.005f * wk, h * hk);
             mesh.gameObject.AddComponent<MeshRenderer>().sharedMaterial = bark;
             var col = go.gameObject.AddComponent<CapsuleCollider>(); col.radius = buttCm * 0.005f * wk * 0.85f; col.height = h * hk; col.center = Vector3.up * h * hk * 0.5f;
-            var t = new Standing { At = at, ButtCm = buttCm, TopCm = topCm, H = h, Need = WoodCut.FellSwings(Cut, buttCm * 0.01f), Go = go, Name = name };
+            var t = new Standing { At = at, ButtCm = buttCm, TopCm = topCm, H = h, Need = WoodCut.FellSwings(Cut, buttCm * 0.01f), Go = go, Name = name, Build = Builds };
             Trees.Add(t);
         }
         static Mesh Cone(float r0, float r1, float h)
@@ -288,7 +289,7 @@ namespace GE.Survival.FireScene
         {
             at = Vector3.zero; var cam = one.Valley.Camera.Cam; var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             if (!Physics.Raycast(ray, out var h, 30f, ~0, QueryTriggerInteraction.Ignore)) return null;
-            foreach (var t in Trees) if (!t.Falling && t.Go && h.transform == t.Go) { at = h.point; return Flat(h.point - Chest).magnitude <= 2.6f ? t : null; }
+            foreach (var t in Trees) if (!t.Falling && t.Go && h.transform == t.Go) { at = h.point; return Flat(t.At - Chest).magnitude <= treeReach ? t : null; }
             return null;
         }
         Vector3 Chest => one.Valley.Player.transform.position + Vector3.up * 1.2f;
@@ -302,7 +303,7 @@ namespace GE.Survival.FireScene
             if (!rig || !rig.Ready) return false;
             Target(out var tr, out var held); var th = at;
             if (tr == null && held == null) tr = AimedTree(out _);
-            if (tr == null && held == null) foreach (var t in Trees) if (!t.Falling && Flat(t.At - at).magnitude <= TrunkR(t) + 0.4f && at.y < t.At.y + t.H * GE.Survival.Core.SizeLook.Tall) { tr = t; th = at; break; }
+            if (tr == null && held == null) foreach (var t in Trees) if (!t.Falling && Flat(t.At - at).magnitude <= TrunkR(t) + 0.4f && Flat(t.At - Chest).magnitude <= treeReach && at.y < t.At.y + t.H * GE.Survival.Core.SizeLook.Tall) { tr = t; th = at; break; }
             if (tr != null && tr.Falling) return true;
             if (tr != null)
             {
@@ -312,6 +313,7 @@ namespace GE.Survival.FireScene
                 return true;
             }
             var p = held ?? rig.Aimed; if (p == null || p.Held || p == rig.Dragged) return false;
+            if (held == null && SegDist(Chest, p.A, p.B) - p.R > pieceReach) return false; // the crosshair's piece, out of the axe's reach
             if (p.AnyHot) { rig.Say("too hot to cut"); return true; }
             SwingsAll++;
             if (p.Kind == "round")
@@ -560,7 +562,7 @@ namespace GE.Survival.FireScene
         }
         void OnGUI()
         {
-            if (string.IsNullOrEmpty(Label)) return;
+            if (string.IsNullOrEmpty(Label) || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 15 }; st.normal.textColor = new Color(0.92f, 0.92f, 0.9f, 0.85f);
             GUI.Label(new Rect(Screen.width * 0.5f - 100f, Screen.height * 0.5f + 44f, 200f, 24f), Label, st); // under the rig's aim text (+7..+37 px)
         }

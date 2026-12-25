@@ -81,11 +81,23 @@ namespace GE.Survival.Loop.EditorTools
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
+        // ONE-1 sha 3: the same gate in Survival_Playground, on the one player (PlayerRig) with the world's rigs standing in it.
+        // The scene is made and opened by the caller's `open` (the playground's own tools; this assembly does not know them).
+        public static void PilesGate(System.Action open)
+        {
+            running = true; errors = 0; firstError = ""; fails.Clear();
+            Application.logMessageReceived += OnLog;
+            open();
+            jobs.Clear(); jobs.Push(BuildPlayRun()); t0 = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Step;
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        static IPlayPiles Piles() { foreach (var m in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (m is IPlayPiles p) return p; return null; }
 
         static IEnumerator BuildPlayRun()
         {
-            float t = Time.time; BuildPlayRules bp = null;
-            while ((W == null || !W.Ready || K == null || I == null || I.Inv == null || L == null || (bp = Object.FindAnyObjectByType<BuildPlayRules>()) == null || bp.Relaid < 3) && Time.time - t < 120f) yield return null;
+            float t = Time.time; IPlayPiles bp = null;
+            while ((W == null || !W.Ready || K == null || I == null || I.Inv == null || L == null || (bp = Piles()) == null || bp.Relaid < 3) && Time.time - t < 120f) yield return null;
             var rig = W; var k = K; var inv = I; var o = O; var ls = L.settings; var pl = o.Valley.Player.transform; var g = o.Valley.Ground;
             Time.captureFramerate = 30;
             yield return Seconds(2f);
@@ -95,18 +107,22 @@ namespace GE.Survival.Loop.EditorTools
 
             // ===== 0. the playground =====
             Check(CursorGate.Locked, $"0: a left click locks the cursor ({Cursor.lockState})");
-            Check(wood != null && ls != bp.settings && ls == bp.Copy, $"0: the wood rules on (LoopWood {(wood != null)}); the rigs read the Play copy of LoopSettings ('{ls.name}'), the asset untouched until Save");
+            Check(wood != null && ls != bp.Asset && ls == bp.Copy, $"0: the wood rules on (LoopWood {(wood != null)}); the rigs read the Play copy of LoopSettings ('{ls.name}'), the asset untouched until Save");
+            if (host) {
             float s15 = BuildPlayHost.Firm(BuildPlayHost.SlopeX0 + 10f, BuildPlayHost.LaneZ(0)) / 10f, s30 = BuildPlayHost.Firm(BuildPlayHost.SlopeX0 + 10f, BuildPlayHost.LaneZ(1)) / 10f;
             Check(Mathf.Abs(Mathf.Atan(s15) * Mathf.Rad2Deg - 15f) < 0.5f && Mathf.Abs(Mathf.Atan(s30) * Mathf.Rad2Deg - 30f) < 0.5f && Mathf.Abs(g.SurfaceHeight(5f, 5f) - g.SurfaceHeight(-15f, -15f)) < 0.01f,
                 $"0: the pad flat ({g.SurfaceHeight(5f, 5f):0.00} / {g.SurfaceHeight(-15f, -15f):0.00} m), the slopes {Mathf.Atan(s15) * Mathf.Rad2Deg:0.0} and {Mathf.Atan(s30) * Mathf.Rad2Deg:0.0} deg; the player on '{BuildPlayHost.Where(pl.position)}'");
+            }
             float light0 = o.Clock.Light, warm0 = cold.Warmth; yield return Seconds(3f);
             Check(o.Clock.Paused && o.Clock.Light > 0.9f && Mathf.Abs(cold.Warmth - warm0) < 0.01f, $"0: the day held (light {light0:0.00} -> {o.Clock.Light:0.00}), the cold held (warmth {warm0:0.0} -> {cold.Warmth:0.0} over 3 s)");
             int logs = 0, sticks = 0, kin = 0; foreach (var p in rig.W.Pieces) { if (p.Kind == "trunk" && Flat(p.Mid - bp.LogPile).magnitude < 2.2f) logs++; if (p.Kind == "stick" && Flat(p.Mid - bp.StickPile).magnitude < 2.2f) sticks++; if (p.Kind == "twig" && Flat(p.Mid - bp.KindlingPile).magnitude < 2.2f) kin++; }
             Shot("bp_0_the_pad", rig.CampAt + (bp.LogPile - rig.CampAt).normalized * -6f + Vector3.up * 3.5f, (bp.LogPile + rig.CampAt) * 0.5f, "BUILD-PLAY-1: the pad: the camp fire, the piles of logs, sticks and kindling; the slopes behind");
-            Check(logs >= 1 && sticks >= 1 && kin >= 1, $"0: the piles: {logs} logs, {sticks} sticks, {kin} kindling (each refilled every {bp.pileEveryS:0} s)");
+            Check(logs >= 1 && sticks >= 1 && kin >= 1, $"0: the piles: {logs} logs, {sticks} sticks, {kin} kindling (each refilled every {bp.PileEveryS:0} s)");
             // wind 0 / 6
-            float w0 = o.Snow.Weather.WindMs; bp.SetWind(true); yield return Frames(4); float w6 = o.Snow.Weather.WindMs; bp.SetWind(false); yield return Frames(4); float wOff = o.Snow.Weather.WindMs;
+            if (bp is BuildPlayRules bpr) {
+            float w0 = o.Snow.Weather.WindMs; bpr.SetWind(true); yield return Frames(4); float w6 = o.Snow.Weather.WindMs; bpr.SetWind(false); yield return Frames(4); float wOff = o.Snow.Weather.WindMs;
             Check(Mathf.Abs(w6 - 6f) < 0.2f && wOff < 0.2f, $"0: the wind switch: {w0:0.0} -> on {w6:0.0} -> off {wOff:0.0} m/s");
+            }
 
             // ===== 1. the names: three kinds =====
             WoodPiece kd = null; foreach (var p in rig.W.Pieces) if (p.Kind == "twig") { kd = p; break; }
@@ -129,11 +145,12 @@ namespace GE.Survival.Loop.EditorTools
                 // aimed at the middle: cut across
                 yield return Walk(mid + ax * 1.3f, 0.3f, 60f); yield return Aim(mid + Vector3.up * lg.R * 0.8f, 0.4f); yield return Frames(6);
                 string hMid = wood.Hint;
+                { var cm = o.Valley.Camera; Debug.Log($"LOOPC DBG mid: player {pl.position} cam {cm.transform.position} yaw {cm.Yaw:0.0} pitch {cm.Pitch:0.0}; log A {lg.A} B {lg.B} mid {mid}; aimed {(rig.Aimed != null ? rig.Aimed.Kind + " " + rig.Aimed.Mid : "none")} direct {rig.AimedDirect} point {rig.AimPoint}; axe in hand {k.AxeInHand}; last say '{rig.LastSay}'"); }
                 Check(wood.EndAimed == null && hMid.Contains("cut across"), $"3: aimed at the middle: no end mark, the hint '{hMid}'");
                 // aimed at an end: the mark and the split hint
                 var near = (endA - pl.position).sqrMagnitude < (endB - pl.position).sqrMagnitude ? endA : endB; var inward = (mid - near).normalized;
                 var aimAt = near + inward * 0.1f + Vector3.up * lg.R * 0.8f;
-                yield return Walk(Flat(near + inward * 0.1f) + ax * 1.2f + Vector3.up * near.y, 0.3f, 60f); yield return Aim(aimAt, 0.3f); yield return Frames(6);
+                yield return Walk(Flat(near + inward * 0.1f) + ax * 0.7f + Vector3.up * near.y, 0.15f, 60f); /* AXE-MIX-1: inside the axe's new reach (1.3 m chest to bark; was 1.2 m to the side) */ yield return Aim(aimAt, 0.3f); yield return Frames(6);
                 string hEnd = wood.Hint;
                 Shot("bp_3_split_line", null, null, $"BUILD-PLAY-1 (director 12-18): the axe aimed within {ls.splitEndM:0.00} m of the log's end: a thin guide line along the log where it will split (no end ring); the hint reads '{hEnd}'");
                 Check(wood.EndAimed == lg && hEnd.Contains("SPLIT") && wood.LineShown, $"3: aimed {Vector3.Distance(Flat(aimAt), Flat(near)):0.00} m from the end: EndAimed {(wood.EndAimed == lg)}, the split line shown {wood.LineShown}, the hint '{hEnd}'");
@@ -165,6 +182,7 @@ namespace GE.Survival.Loop.EditorTools
             GateInput.Hold(Key.V, true); float th = Time.time; bool shotChips = false; float done = -1f;
             while (Time.time - th < ls.shaveHoldS + 0.6f && done < 0f) { yield return null; if (!shotChips && wood.ShaveK > 0.5f) { shotChips = true; Shot("bp_4_shave_chips", null, null, "BUILD-PLAY-1: V held on a stick: shavings fall from the hand"); } if (wood.Shaves > sh0) done = Time.time - th; }
             GateInput.Hold(Key.V, false); yield return Frames(4);
+            Debug.Log($"LOOPC DBG shave: shaves {wood.Shaves - sh0}, kindling {kin0} -> {KinAll()}, sticks in the pack {stk0} -> {inv.Inv.CountOf("stick")}, live {(rig.Live != null ? rig.Live.Kind : "none")}, hands {rig.Hands.Count}, selected {inv.Inv.Selected}, done {done:0.00}");
             if (rig.Live != null && rig.Live.Kind == "twig") { var lv = rig.Live; yield return Frames(3);
                 Shot("bp_6_kindling_in_hand", null, null, $"BUILD-PLAY-1 (director 12-18): a kindling item in the hand is a handful: a bundle {WoodFireRig.VisR(lv) * 200f:0.0} cm thick, not one thin twig");
                 Check(Mathf.Abs(WoodFireRig.VisR(lv) * 200f - ls.kindlingBundleCm) < 0.3f && wood.BundlesShown > 0, $"6: kindling in the hand: drawn {WoodFireRig.VisR(lv) * 200f:0.0} cm (asked {ls.kindlingBundleCm:0.0}), bundles drawn {wood.BundlesShown}, its kg {lv.Kg:0.000} and {lv.Cm:0.0} cm wood as before"); }

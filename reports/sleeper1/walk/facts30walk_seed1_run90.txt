@@ -1,0 +1,45 @@
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+=== SLEEPER-1 the walk gate, seed 1: from the start line, real keys and the mouse, nothing keeps him alive ===
+  ok   the start line's one player is up (the new body)
+  ok   the crash world and the Watcher's gaze are up
+  ok   the rifle is in his hands
+  ok   3 sleepers stand (3)
+  FORCED: the clock set from 20:00 to 12:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate
+  he wakes 1.3 m from the wake spot; it is 12:01; warmth 100, health 100; the rifle 43 + 1 magazines; the pack holds 4 things, 3 matches
+  sleeper 1 is 361 m from the crash (20 east, 360 north), easy
+  ok   1: F takes the axe by the wake spot (taken True, bar place 3; 'took the bundle back (1)')
+  the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+  ok   2: hold F on the crewman in the seat row gives the coat, worn at once (+3 C; 'a coat, put on (+3 warmer)')
+  the matches: 'hold: crewman 2', 17 m from the wake spot; the search took 12 s; found: 'matches x2, cloth'
+  the wreck's matches: 3 in the pack before the search, 5 after
+  ok   2: a tap of F at the nearest ammunition case ('the hold', 5 m off) gives magazines (1 to 2 spare; 'took 1 rifle magazine, powder tin (2 magazines in the pack)')
+  ok   2: hold F on the crewman gives the matches (5 in the pack)
+  walk 30 s: 76 m from the crash, 285 m to go; warmth 87, health 100, stamina 50; wet 0.00, speed 2.7 m/s; it is 12:34
+  walk 60 s: 151 m from the crash, 210 m to go; warmth 83, health 100, stamina 22; wet 0.00, speed 1.8 m/s; it is 12:52
+  74 s: on ice at (2, 41), 171 m from the crash: water 0.00 m deep, ice 0.06 m thick, wet 0.00, warmth 78
+  79 s: in open water at (1, 57), 186 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.02, warmth 77
+  79 s: on ice at (1, 57), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.03, warmth 77
+  79 s: on land at (2, 58), 187 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.03, warmth 77
+  79 s: in open water at (2, 58), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.03, warmth 77
+  79 s: on ice at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.03, warmth 77
+  80 s: on land at (2, 58), 188 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.03, warmth 77
+  80 s: in open water at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.03, warmth 76
+  80 s: on land at (3, 59), 189 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.03, warmth 76
+  walk 90 s: 209 m from the crash, 151 m to go; warmth 73, health 100, stamina 15; wet 0.01, speed 2.2 m/s; it is 13:10
+  walk 120 s: 242 m from the crash, 119 m to go; warmth 63, health 100, stamina 30; wet 0.00, speed 1.1 m/s; it is 13:28
+  walk 150 s: 286 m from the crash, 75 m to go; warmth 52, health 100, stamina 12; wet 0.00, speed 0.9 m/s; it is 13:46
+  walk 180 s: 299 m from the crash, 62 m to go; warmth 38, health 100, stamina 6; wet 0.00, speed 9.8 m/s; it is 14:04
+  walk 210 s: 324 m from the crash, 36 m to go; warmth 21, health 100, stamina 19; wet 0.00, speed 1.9 m/s; it is 14:22
+  ok   3: he walks from the crash to sleeper 1: 399 m in 230 s (1.7 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.03 m, wettest 0.03; it is 14:34
+  the Watcher's gaze on the way: state Wandering, in its light False; the patrol: 3 alive; the raid clock is not running
+  ok   4: a tree he can fell stands within 150 m of the sleeper (27 m from it, 31 cm thick, 8.5 m tall, 14 strikes)
+  ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 44 s, 1 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+  ok   5: F takes a piece of the felled tree (a thin tree, 2.1 m, 12.9 kg, in his arms)
+  FAIL 5: he carries it 38 m to the sleeper's fire in 6 s and sets it down there (still his at the fire True; it lies 34.1 m from the fire spot; the rifle was on his back meanwhile True; 'set the thin tree down')
+EXCEPTION UnityEngine.MissingReferenceException: The object of type 'GE.Survival.Swarm.SwarmSleeper' has been destroyed but you are still trying to access it.
+Your script should either check if it is null or you should not destroy the object.
+  at UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) [0x00065] in <ce4b698a1545417984c287b50b67fc95>:0 
+  at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x0000a] in <ce4b698a1545417984c287b50b67fc95>:0 
+  at UnityEngine.Component.get_transform () [0x00006] in <ce4b698a1545417984c287b50b67fc95>:0 
+  at GE.Survival.CrashWatch.EditorTools.CwProbe+<Died30>d__293.MoveNext () [0x00189] in D:\Game Dev\Dopamine Factory\.claude\worktrees\coder3-crash-watcher-460f05\GrandEngine\Assets\_Survival\CrashWatch\Editor\CwProbeWalk.cs:185 
+  at GE.Survival.CrashWatch.EditorTools.CwProbe.Step () [0x000bc] in D:\Game Dev\Dopamine Factory\.claude\worktrees\coder3-crash-watcher-460f05\GrandEngine\Assets\_Survival\CrashWatch\Editor\CwProbe.cs:60 

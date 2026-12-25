@@ -60,9 +60,13 @@ namespace GE.Survival.Core
             Cam.fieldOfView = s.fov + s.sprintFov * run;
             // HOLD-FEEL 8b: the aim ray from where the damped boom is heading (it lands there within SmoothS): what F takes is named
             // by the crosshair as it will rest, not mid-settle. The camera itself moves exactly as before.
+            // ONE-1 sha 3: on the one player (PlayerRig) the clip camera does not sit where the plain boom would rest (1.3 m apart looking down
+            // at a fire): there the crosshair is the picture's own middle, so F, C and the build keys name what the player sees under it
+            if (AimFromView) AimRay = new Ray(transform.position, transform.forward); else
             AimRay = Mathf.Abs(kGoal - k) > 1e-4f ? new Ray(PoseFor(kGoal, rot, run, s), rot * Vector3.forward) : new Ray(want, transform.forward); // (the camera's own facing: the same as rot unless CAM-CLIP swings it aside)
         }
         public Ray AimRay { get; private set; }
+        [System.NonSerialized] public bool AimFromView;
         // the last collider a cast pulled the camera in for (probes: what made it jump)
         [System.NonSerialized] public Collider LastHit;
         // NIGHT1-FIX-2 bug 2 (director 12-14: the picture jumps when setting sticks down): a scene may name colliders the camera's

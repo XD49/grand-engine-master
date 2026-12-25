@@ -247,7 +247,7 @@ namespace GE.Survival.Haul
         GUIStyle style;
         void OnGUI()
         {
-            if (!ShowInfo || !Has || !One || !One.Ready) return; // nothing on screen until a trunk exists
+            if (!ShowInfo || !Has || !One || !One.Ready || GE.Survival.Core.OldHud.Off && !GE.Survival.Core.OldHud.Help) return; // nothing on screen until a trunk exists
             style ??= new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
             var r = Last; bool warn = Has && (r.State == TrunkState.Slack || r.State == TrunkState.Creeping || r.State == TrunkState.Sliding || r.State == TrunkState.Stuck || Time.unscaledTime < sayUntil && Say.StartsWith("lost"));
             style.normal.textColor = warn ? new Color(1f, 0.55f, 0.35f) : new Color(0.9f, 0.92f, 0.95f);

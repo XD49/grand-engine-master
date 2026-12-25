@@ -31,7 +31,7 @@ namespace GE.Survival.Playground.EditorTools
                     F.S.slopeTumble = 1;
                     yield return FootOne($"tumble B, {lane}, {up:0} m", $"foot_{lane.Substring(0, 2)}_{up:0}");
                     bare = false;
-                    F.S.slopeTumble = 0;
+                    F.S.slopeTumble = Built.slopeTumble;
                 }
         }
 

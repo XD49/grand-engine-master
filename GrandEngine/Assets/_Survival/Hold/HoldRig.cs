@@ -573,7 +573,7 @@ namespace GE.Survival.Hold
                 // shows while F is held) and the release tosses (a tap tosses at once). Moved back into reach while held: a set-down.
                 if (kb.fKey.wasPressedThisFrame) { if (!Mover.Piece) GrabAimed(); else if (Tossing) TossArmed = true; else LetGo(); }
                 if (TossArmed && (!kb.fKey.isPressed || !Mover.Piece)) { TossArmed = false; if (Mover.Piece) LetGo(); }
-                if (kb.f3Key.wasPressedThisFrame) SetDebug(!DebugOn);
+                if (GE.Survival.Core.OldHud.Tests && kb.f3Key.wasPressedThisFrame) SetDebug(!DebugOn);
                 if (DebugOn && kb.tabKey.wasPressedThisFrame) SwapMover();
                 if (DebugOn && kb.mKey.wasPressedThisFrame) SetRuleRest(!RuleRest);
                 if (DebugOn && kb.kKey.wasPressedThisFrame) ShrinkResting(0.7f);

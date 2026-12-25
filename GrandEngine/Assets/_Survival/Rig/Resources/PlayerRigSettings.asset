@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb08cd355f3e8a045b067950b09285da, type: 3}
+  m_Name: PlayerRigSettings
+  m_EditorClassIdentifier: GE.Survival.Rig::GE.Survival.Rig.PlayerRigSettings
+  walker:
+    walkSpeed: 2.6
+    sprintSpeed: 4.6
+    accelTime: 0.18
+    gravity: 20
+    turnSpeedDeg: 540
+    kneeDepth: 0.5
+    waistDepth: 1
+    deepSnowFactor: 0.4
+    wadeFreeDepth: 0.15
+    wadeDeepDepth: 0.8
+    wadeFactor: 0.35
+    wetFullDepth: 1.2
+    wetInPerS: 0.5
+    wetChillC: 15
+    dryOpenPerS: 0.0015
+    dryPerHeatC: 0.0015
+    height: 1.8
+    radius: 0.35
+    slopeLimitDeg: 45
+    stepOffset: 0.3
+  camera:
+    back: 1.85
+    right: 0.4
+    up: 1.8
+    fov: 70
+    startPitchDeg: 12
+    minPitchDeg: -40
+    maxPitchDeg: 70
+    mouseSens: 0.12
+    sprintBack: 0.1
+    sprintFov: 5
+    castRadius: 0.2
+  camClip:
+    inS: 0.05
+    inMaxMS: 2.8
+    leadS: 0.6
+    outS: 0.6
+    thinM: 0.25
+    looseSeeThrough: 1
+    fadeMax: 0.85
+    fadeSoft: 1
+    fadeS: 0.15
+    nearM: 0.03
+    minRadiusM: 0.1
+    feelDeg:
+    - 15
+    - 30
+    - 45
+    orbitDegS: 35
+    moveMS: 0.3
+    lookQuietS: 0.35
+    orbitGainM: 0.35
+    bodyClearM: 0.5
+    minBoomM: 1
+    riseM: 0.6
+    snowClearM: 0.15
+    fallLeadS: 0.8
+    fallFromMS: 1.5
+    fallInMS: 5.5
+    fallPlan: 0.4
+    fallAccel: 30
+    slotOn: 1
+    slotM: 1.5
+    slotUpM: 2.25
+    slotBackM: 0.6
+    slotSeeM: 0.9
+    slotEdgeDeg: 6
+    slotS: 0.5
+  move: {fileID: 11400000, guid: 4825caef674435747855c473926e4602, type: 2}
+  mix: {fileID: 11400000, guid: c4b7188f8a7fa9b4383869896eb80efd, type: 2}
+  freeClimb: {fileID: 11400000, guid: 576fc043db336254593e77a9f46b4cb9, type: 2}
+  bodyMaterial: {fileID: 2100000, guid: 9b32fc7eb3a9f4646a36a38762b27b86, type: 2}
+  rifleProxy: {r: 0.2, g: 0.2, b: 0.21, a: 1}

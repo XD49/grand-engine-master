@@ -1,0 +1,361 @@
+=== WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
+  ok   35 frozen soldiers lie in the world
+      the wreck: seat row: crewman [coat]; hold: crewman 1 [tin]; hold: crewman 2 [matches x2, cloth]; nose: radio operator [flare]; nose: pilot [tin, cloth]; under the wing: crewman [cloth, injector]; by the engine: crewman [cloth]; galley: locker [blanket]; 
+      soldiers with an injector lie 127 m, 138 m, 171 m, 440 m, from the wake spot
+  ok   8 places in the wreck, 0 kit bags, 1 injector
+  ok   of 35 soldiers 4 have an injector and 9 a ration bar
+  ok   every place in the pack taken: hold: crewman 1 keeps [tin x1] and can be searched again; the game said: no room: it stays here
+  ok   at 150.0 of 150 kg nothing more goes in: hold: crewman 1 keeps [tin x1]; the game said: no room: it stays here
+  ok   every place in the pack taken: a soldier keeps [cloth x1] and can be searched again
+  ok   the same for him at 150 of 150 kg
+  ok   with two injectors on him the third stays on the soldier: [injector x1]
+  ok   the coat goes on at once: clothes warmth 0 -> 3 C, none in the pack
+      seat row: crewman: held [coat], the game said: found: a coat, put on (+3 warmer)
+      hold: crewman 1: held [tin], the game said: found: tin
+      hold: crewman 2: held [matches x2, cloth], the game said: found: matches x2, cloth (warm clothes: 1 / 3)
+      nose: radio operator: held [flare], the game said: found: flare
+      nose: pilot: held [tin, cloth], the game said: found: tin, cloth (warm clothes: 1 / 3)
+      under the wing: crewman: held [cloth, injector], the game said: found: cloth, injector (warm clothes: 1 / 3)
+      by the engine: crewman: held [cloth], the game said: found: cloth (warm clothes: 1 / 3)
+      galley: locker: held [blanket], the game said: found: blanket
+  ok   8 of 8 places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it
+  ok   35 of 35 soldiers searched by a held F
+  ok   every soldier lies on his ground (the worst 0.20 m off; 9 moved there)
+      (his F also picked up from the ground: powder tin x1)
+      (his F also picked up from the ground: twig x2)
+  ok   everything came out once: tin 2 of 2, matches 2 of 2, scrap 56 of 56, flare 1 of 1, injector 5 of 5, blanket 1 of 1, bar 9 of 9, coats worn 1
+  ok   a searched place is not offered again and gives nothing
+  ok   the search movement's call site: 56 begun, 8 let go early, the last share 1.00
+  ok   the bench's clothes over the coat: +6, not both
+  ok   he froze to death (1): the coat is gone, clothes warmth 0 C, 3 s after
+  ok   Play 2 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 2, the switch on ===
+  ok   35 frozen soldiers lie in the world
+  ok   the same seed gives the same contents in the same places in the second Play
+  ok   the second Play: seat row: crewman is searched and the coat is on
+      the wood words, at F1, by his own hand:
+  ok   set on the flames: crosshair 1 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.8 s
+  ok   set beside the fire, inside the old 1.6 m: crosshair 100 cm from hot wood, 1.5 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the stick lies beside the fire: it will not catch there"; did not catch
+  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 102 cm from hot wood, 1.3 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.9 s
+  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 35 cm from hot wood, 0.1 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.5 s
+  ok   set on embers with no flame: crosshair 4 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 3.8 s "the stick caught"; caught after 3.8 s
+  ok   set on the last moment of the glow: crosshair 4 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 10.5 s "the stick caught"; caught after 10.5 s
+  ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
+  ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===
+  ok   35 frozen soldiers lie in the world
+  ok   nothing at the crash can be searched, and the soldiers' search is the old one
+  ok   a soldier gives his 1 cloth and nothing else, as before
+RESULT cw22 seed 1: PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+=== WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
+  FAIL 0 frozen soldiers lie in the world
+EXCEPTION System.NullReferenceException: Object reference not set to an instance of an object
+  at GE.Survival.CrashWatch.EditorTools.CwProbe+<Run22>d__171.MoveNext () [0x005e0] in D:\Game Dev\Dopamine Factory\.claude\worktrees\coder3-crash-watcher-460f05\GrandEngine\Assets\_Survival\CrashWatch\Editor\CwProbeFind.cs:86 
+  at GE.Survival.CrashWatch.EditorTools.CwProbe.Step () [0x000bc] in D:\Game Dev\Dopamine Factory\.claude\worktrees\coder3-crash-watcher-460f05\GrandEngine\Assets\_Survival\CrashWatch\Editor\CwProbe.cs:60 
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+=== WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
+  ok   35 frozen soldiers lie in the world
+      the wreck: seat row: crewman [coat]; hold: crewman 1 [tin]; hold: crewman 2 [matches x2, cloth]; nose: radio operator [flare]; nose: pilot [tin, cloth]; under the wing: crewman [cloth, injector]; by the engine: crewman [cloth]; galley: locker [blanket]; 
+      soldiers with an injector lie 127 m, 138 m, 171 m, 440 m, from the wake spot
+  ok   8 places in the wreck, 0 kit bags, 1 injector
+  ok   of 35 soldiers 4 have an injector and 9 a ration bar
+  ok   every place in the pack taken: hold: crewman 1 keeps [tin x1] and can be searched again; the game said: no room: it stays here
+  ok   at 150.0 of 150 kg nothing more goes in: hold: crewman 1 keeps [tin x1]; the game said: no room: it stays here
+  ok   every place in the pack taken: a soldier keeps [cloth x1] and can be searched again
+  ok   the same for him at 150 of 150 kg
+  ok   with two injectors on him the third stays on the soldier: [injector x1]
+  ok   the coat goes on at once: clothes warmth 0 -> 3 C, none in the pack
+      seat row: crewman: held [coat], the game said: found: a coat, put on (+3 warmer)
+      hold: crewman 1: held [tin], the game said: found: tin
+      hold: crewman 2: held [matches x2, cloth], the game said: found: matches x2, cloth (warm clothes: 1 / 3)
+      nose: radio operator: held [flare], the game said: found: flare
+      nose: pilot: held [tin, cloth], the game said: found: tin, cloth (warm clothes: 1 / 3)
+      under the wing: crewman: held [cloth, injector], the game said: found: cloth, injector (warm clothes: 1 / 3)
+      by the engine: crewman: held [cloth], the game said: found: cloth (warm clothes: 1 / 3)
+      galley: locker: held [blanket], the game said: found: blanket
+  ok   8 of 8 places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it
+  ok   35 of 35 soldiers searched by a held F
+  ok   every soldier lies on his ground (the worst 0.20 m off; 9 moved there)
+      (his F also picked up from the ground: magazine x1)
+      (his F also picked up from the ground: powder tin x1)
+      (his F also picked up from the ground: twig x2)
+  ok   everything came out once: tin 2 of 2, matches 2 of 2, scrap 56 of 56, flare 1 of 1, injector 5 of 5, blanket 1 of 1, bar 9 of 9, coats worn 1
+  ok   a searched place is not offered again and gives nothing
+  ok   the search movement's call site: 56 begun, 8 let go early, the last share 1.00
+  ok   the bench's clothes over the coat: +6, not both
+  ok   he froze to death (1): the coat is gone, clothes warmth 0 C, 3 s after
+  ok   Play 2 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 2, the switch on ===
+  ok   35 frozen soldiers lie in the world
+  ok   the same seed gives the same contents in the same places in the second Play
+  ok   the second Play: seat row: crewman is searched and the coat is on
+      the wood words, at F1, by his own hand:
+  ok   set on the flames: crosshair 2 cm from hot wood, 0.3 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.9 s
+  ok   set beside the fire, inside the old 1.6 m: crosshair 115 cm from hot wood, 1.4 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the stick lies beside the fire: it will not catch there"; did not catch
+  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 105 cm from hot wood, 1.3 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.8 s
+  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 30 cm from hot wood, 0.0 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.7 s
+  ok   set on embers with no flame: crosshair 0 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 4.2 s "the stick caught"; caught after 4.2 s
+  ok   set on the last moment of the glow: crosshair 0 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 12.3 s "the stick caught"; caught after 12.3 s
+  ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
+  ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===
+  ok   35 frozen soldiers lie in the world
+  ok   nothing at the crash can be searched, and the soldiers' search is the old one
+  ok   a soldier gives his 1 cloth and nothing else, as before
+RESULT cw22 seed 1: PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+=== WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
+  ok   35 frozen soldiers lie in the world
+      the wreck: seat row: crewman [coat]; hold: crewman 1 [tin]; hold: crewman 2 [matches x2, cloth]; nose: radio operator [flare]; nose: pilot [tin, cloth]; under the wing: crewman [cloth, injector]; by the engine: crewman [cloth]; galley: locker [blanket]; 
+      soldiers with an injector lie 127 m, 138 m, 171 m, 440 m, from the wake spot
+  ok   8 places in the wreck, 0 kit bags, 1 injector
+  ok   of 35 soldiers 4 have an injector and 9 a ration bar
+  ok   every place in the pack taken: hold: crewman 1 keeps [tin x1] and can be searched again; the game said: no room: it stays here
+  ok   at 150.0 of 150 kg nothing more goes in: hold: crewman 1 keeps [tin x1]; the game said: no room: it stays here
+  ok   every place in the pack taken: a soldier keeps [cloth x1] and can be searched again
+  ok   the same for him at 150 of 150 kg
+  ok   with two injectors on him the third stays on the soldier: [injector x1]
+  ok   the coat goes on at once: clothes warmth 0 -> 3 C, none in the pack
+      seat row: crewman: held [coat], the game said: found: a coat, put on (+3 warmer)
+      hold: crewman 1: held [tin], the game said: found: tin
+      hold: crewman 2: held [matches x2, cloth], the game said: found: matches x2, cloth (warm clothes: 1 / 3)
+      nose: radio operator: held [flare], the game said: found: flare
+      nose: pilot: held [tin, cloth], the game said: found: tin, cloth (warm clothes: 1 / 3)
+      under the wing: crewman: held [cloth, injector], the game said: found: cloth, injector (warm clothes: 1 / 3)
+      by the engine: crewman: held [cloth], the game said: found: cloth (warm clothes: 1 / 3)
+      galley: locker: held [blanket], the game said: found: blanket
+  ok   8 of 8 places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it
+  ok   35 of 35 soldiers searched by a held F
+  ok   every soldier lies on his ground (the worst 0.20 m off; 9 moved there)
+      (his F also picked up from the ground: magazine x1)
+      (his F also picked up from the ground: powder tin x1)
+      (his F also picked up from the ground: twig x2)
+  ok   everything came out once: tin 2 of 2, matches 2 of 2, scrap 56 of 56, flare 1 of 1, injector 5 of 5, blanket 1 of 1, bar 9 of 9, coats worn 1
+  ok   a searched place is not offered again and gives nothing
+  ok   the search movement's call site: 56 begun, 8 let go early, the last share 1.00
+  ok   the bench's clothes over the coat: +6, not both
+  ok   he froze to death (1): the coat is gone, clothes warmth 0 C, 3 s after
+  ok   Play 2 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 2, the switch on ===
+  ok   35 frozen soldiers lie in the world
+  ok   the same seed gives the same contents in the same places in the second Play
+  ok   the second Play: seat row: crewman is searched and the coat is on
+      the wood words, at F1, by his own hand:
+  ok   set on the flames: crosshair 2 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.9 s
+  ok   set beside the fire, inside the old 1.6 m: crosshair 116 cm from hot wood, 1.4 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the stick lies beside the fire: it will not catch there"; did not catch
+  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 88 cm from hot wood, 1.4 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.7 s
+  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 24 cm from hot wood, 0.1 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 2.5 s
+  ok   set on embers with no flame: crosshair 0 cm from hot wood, 0.6 m from the fire's middle; the game said: "the stick on the fire", then after 5.0 s "the stick caught"; caught after 5.0 s
+  ok   set on the last moment of the glow: crosshair 0 cm from hot wood, 0.6 m from the fire's middle; the game said: "the stick on the fire", then after 28.1 s "the stick caught"; caught after 28.1 s
+  ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
+  ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===
+  ok   35 frozen soldiers lie in the world
+  ok   nothing at the crash can be searched, and the soldiers' search is the old one
+  ok   a soldier gives his 1 cloth and nothing else, as before
+RESULT cw22 seed 1: PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+=== WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
+  ok   35 frozen soldiers lie in the world
+      the wreck: seat row: crewman [coat]; hold: crewman 1 [tin]; hold: crewman 2 [matches x2, cloth]; nose: radio operator [flare]; nose: pilot [tin, cloth]; under the wing: crewman [cloth, injector]; by the engine: crewman [cloth]; galley: locker [blanket]; 
+      soldiers with an injector lie 127 m, 138 m, 171 m, 440 m, from the wake spot
+  ok   8 places in the wreck, 0 kit bags, 1 injector
+  ok   of 35 soldiers 4 have an injector and 9 a ration bar
+  ok   every place in the pack taken: hold: crewman 1 keeps [tin x1] and can be searched again; the game said: no room: it stays here
+  ok   a weight rule set from outside is obeyed (the gate's own rule of 150 kg, NOT the game's carry limit, which is 500 kg today): at 150.0 kg nothing more goes in: hold: crewman 1 keeps [tin x1]; the game said: no room: it stays here
+  ok   every place in the pack taken: a soldier keeps [cloth x1] and can be searched again
+  ok   the same for him under the gate's own 150 kg rule
+  ok   with two injectors on him the third stays on the soldier: [injector x1]
+  ok   the coat goes on at once: clothes warmth 0 -> 3 C, none in the pack
+      seat row: crewman: held [coat], the game said: found: a coat, put on (+3 warmer)
+      hold: crewman 1: held [tin], the game said: found: tin
+      hold: crewman 2: held [matches x2, cloth], the game said: found: matches x2, cloth (warm clothes: 1 / 3)
+      nose: radio operator: held [flare], the game said: found: flare
+      nose: pilot: held [tin, cloth], the game said: found: tin, cloth (warm clothes: 1 / 3)
+      under the wing: crewman: held [cloth, injector], the game said: found: cloth, injector (warm clothes: 1 / 3)
+      by the engine: crewman: held [cloth], the game said: found: cloth (warm clothes: 1 / 3)
+      galley: locker: held [blanket], the game said: found: blanket
+  ok   8 of 8 places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it
+  ok   35 of 35 soldiers searched by a held F
+  ok   every soldier lies on his ground (the worst 0.20 m off; 9 moved there)
+      (his F also picked up from the ground: magazine x1)
+      (his F also picked up from the ground: powder tin x1)
+      (his F also picked up from the ground: twig x2)
+  ok   everything came out once: tin 2 of 2, matches 2 of 2, scrap 56 of 56, flare 1 of 1, injector 5 of 5, blanket 1 of 1, bar 9 of 9, coats worn 1
+  ok   a searched place is not offered again and gives nothing
+  ok   the search movement's call site: 56 begun, 8 let go early, the last share 1.00
+  ok   the bench's clothes over the coat: +6, not both
+  ok   he froze to death (1): the coat is gone, clothes warmth 0 C, 3 s after
+  ok   Play 2 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 2, the switch on ===
+  ok   35 frozen soldiers lie in the world
+  ok   the same seed gives the same contents in the same places in the second Play
+  ok   the second Play: seat row: crewman is searched and the coat is on
+      the wood words, at F1, by his own hand:
+  ok   set on the flames: crosshair 3 cm from hot wood, 0.3 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.9 s
+  ok   set beside the fire, inside the old 1.6 m: crosshair 117 cm from hot wood, 1.4 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the stick lies beside the fire: it will not catch there"; did not catch
+  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 106 cm from hot wood, 1.4 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.9 s
+  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 33 cm from hot wood, 0.0 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 2.0 s
+  ok   set on embers with no flame: crosshair 0 cm from hot wood, 0.1 m from the fire's middle; the game said: "the stick on the fire", then after 6.1 s "the stick caught"; caught after 6.1 s
+  ok   set on the last moment of the glow: crosshair 0 cm from hot wood, 0.1 m from the fire's middle; the game said: "the stick on the fire", then after 12.1 s "the stick caught"; caught after 12.1 s
+  ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
+  ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===
+  ok   35 frozen soldiers lie in the world
+  ok   nothing at the crash can be searched, and the soldiers' search is the old one
+  ok   a soldier gives his 1 cloth and nothing else, as before
+RESULT cw22 seed 1: PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+=== WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
+  ok   35 frozen soldiers lie in the world
+      the wreck: seat row: crewman [coat]; hold: crewman 1 [tin]; hold: crewman 2 [matches x2, cloth]; nose: radio operator [flare]; nose: pilot [tin, cloth]; under the wing: crewman [cloth, injector]; by the engine: crewman [cloth]; galley: locker [blanket]; 
+      soldiers with an injector lie 127 m, 138 m, 171 m, 440 m, from the wake spot
+  ok   8 places in the wreck, 0 kit bags, 1 injector
+  ok   of 35 soldiers 4 have an injector and 9 a ration bar
+  ok   every place in the pack taken: hold: crewman 1 keeps [tin x1] and can be searched again; the game said: no room: it stays here
+  ok   a weight rule set from outside is obeyed (the gate's own rule of 150 kg, NOT the game's carry limit, which is 500 kg today): at 150.0 kg nothing more goes in: hold: crewman 1 keeps [tin x1]; the game said: no room: it stays here
+  ok   every place in the pack taken: a soldier keeps [cloth x1] and can be searched again
+  ok   the same for him under the gate's own 150 kg rule
+  ok   with two injectors on him the third stays on the soldier: [injector x1]
+  ok   the coat goes on at once: clothes warmth 0 -> 3 C, none in the pack
+      seat row: crewman: held [coat], the game said: found: a coat, put on (+3 warmer)
+      hold: crewman 1: held [tin], the game said: found: tin
+      hold: crewman 2: held [matches x2, cloth], the game said: found: matches x2, cloth (warm clothes: 1 / 3)
+      nose: radio operator: held [flare], the game said: found: flare
+      nose: pilot: held [tin, cloth], the game said: found: tin, cloth (warm clothes: 1 / 3)
+      under the wing: crewman: held [cloth, injector], the game said: found: cloth, injector (warm clothes: 1 / 3)
+      by the engine: crewman: held [cloth], the game said: found: cloth (warm clothes: 1 / 3)
+      galley: locker: held [blanket], the game said: found: blanket
+  ok   8 of 8 places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it
+  ok   35 of 35 soldiers searched by a held F
+  ok   every soldier lies on his ground (the worst 0.20 m off; 9 moved there)
+      (his F also picked up from the ground: magazine x1)
+      (his F also picked up from the ground: powder tin x1)
+      (his F also picked up from the ground: twig x2)
+  ok   everything came out once: tin 2 of 2, matches 2 of 2, scrap 56 of 56, flare 1 of 1, injector 5 of 5, blanket 1 of 1, bar 9 of 9, coats worn 1
+  ok   a searched place is not offered again and gives nothing
+  ok   the search movement's call site: 56 begun, 8 let go early, the last share 1.00
+  ok   the bench's clothes over the coat: +6, not both
+  ok   he froze to death (1): the coat is gone, clothes warmth 0 C, 3 s after
+  ok   Play 2 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 2, the switch on ===
+  ok   35 frozen soldiers lie in the world
+  ok   the same seed gives the same contents in the same places in the second Play
+  ok   the second Play: seat row: crewman is searched and the coat is on
+      the wood words, at F1, by his own hand:
+  ok   set on the flames: crosshair 3 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.8 s
+  ok   set beside the fire, inside the old 1.6 m: crosshair 111 cm from hot wood, 1.5 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the stick lies beside the fire: it will not catch there"; did not catch
+  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 101 cm from hot wood, 1.3 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.9 s
+  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 30 cm from hot wood, 0.0 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.1 s
+  ok   set on embers with no flame: crosshair 3 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 3.8 s "the stick caught"; caught after 3.8 s
+  ok   set on the last moment of the glow: crosshair 3 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 10.4 s "the stick caught"; caught after 10.4 s
+  ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
+  ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===
+  ok   35 frozen soldiers lie in the world
+  ok   nothing at the crash can be searched, and the soldiers' search is the old one
+  ok   a soldier gives his 1 cloth and nothing else, as before
+RESULT cw22 seed 1: PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+=== WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
+  ok   35 frozen soldiers lie in the world
+      the wreck: seat row: crewman [coat]; hold: crewman 1 [tin]; hold: crewman 2 [matches x2, cloth]; nose: radio operator [flare]; nose: pilot [tin, cloth]; under the wing: crewman [cloth, injector]; by the engine: crewman [cloth]; galley: locker [blanket]; 
+      soldiers with an injector lie 127 m, 138 m, 171 m, 440 m, from the wake spot
+  ok   8 places in the wreck, 0 kit bags, 1 injector
+  ok   of 35 soldiers 4 have an injector and 9 a ration bar
+  ok   every place in the pack taken: hold: crewman 1 keeps [tin x1] and can be searched again; the game said: no room: it stays here
+  ok   a weight rule set from outside is obeyed (the gate's own rule of 150 kg, NOT the game's carry limit, which is 500 kg today): at 150.0 kg nothing more goes in: hold: crewman 1 keeps [tin x1]; the game said: no room: it stays here
+  ok   every place in the pack taken: a soldier keeps [cloth x1] and can be searched again
+  ok   the same for him under the gate's own 150 kg rule
+  ok   with two injectors on him the third stays on the soldier: [injector x1]
+  ok   the coat goes on at once: clothes warmth 0 -> 3 C, none in the pack
+      seat row: crewman: held [coat], the game said: found: a coat, put on (+3 warmer)
+      hold: crewman 1: held [tin], the game said: found: tin
+      hold: crewman 2: held [matches x2, cloth], the game said: found: matches x2, cloth (warm clothes: 1 / 3)
+      nose: radio operator: held [flare], the game said: found: flare
+      nose: pilot: held [tin, cloth], the game said: found: tin, cloth (warm clothes: 1 / 3)
+      under the wing: crewman: held [cloth, injector], the game said: found: cloth, injector (warm clothes: 1 / 3)
+      by the engine: crewman: held [cloth], the game said: found: cloth (warm clothes: 1 / 3)
+      galley: locker: held [blanket], the game said: found: blanket
+  ok   8 of 8 places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it
+  ok   35 of 35 soldiers searched by a held F
+  ok   every soldier lies on his ground (the worst 0.20 m off; 9 moved there)
+      (his F also picked up from the ground: magazine x1)
+      (his F also picked up from the ground: powder tin x1)
+      (his F also picked up from the ground: twig x2)
+  ok   everything came out once: tin 2 of 2, matches 2 of 2, scrap 56 of 56, flare 1 of 1, injector 5 of 5, blanket 1 of 1, bar 9 of 9, coats worn 1
+  ok   a searched place is not offered again and gives nothing
+  ok   the search movement's call site: 56 begun, 8 let go early, the last share 1.00
+  ok   the bench's clothes over the coat: +6, not both
+  ok   he froze to death (1): the coat is gone, clothes warmth 0 C, 3 s after
+  ok   Play 2 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 2, the switch on ===
+  ok   35 frozen soldiers lie in the world
+  ok   the same seed gives the same contents in the same places in the second Play
+  ok   the second Play: seat row: crewman is searched and the coat is on
+      the wood words, at F1, by his own hand:
+  ok   set on the flames: crosshair 2 cm from hot wood, 0.3 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.9 s
+  ok   set beside the fire, inside the old 1.6 m: crosshair 116 cm from hot wood, 1.4 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the stick lies beside the fire: it will not catch there"; did not catch
+  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 107 cm from hot wood, 1.3 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.8 s
+  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 34 cm from hot wood, 0.1 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.7 s
+  ok   set on embers with no flame: crosshair 2 cm from hot wood, 0.5 m from the fire's middle; the game said: "the stick on the fire", then after 4.1 s "the stick caught"; caught after 4.1 s
+  ok   set on the last moment of the glow: crosshair 1 cm from hot wood, 0.5 m from the fire's middle; the game said: "the stick on the fire", then after 10.8 s "the stick caught"; caught after 10.8 s
+  ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
+  ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===
+  ok   35 frozen soldiers lie in the world
+  ok   nothing at the crash can be searched, and the soldiers' search is the old one
+  ok   a soldier gives his 1 cloth and nothing else, as before
+RESULT cw22 seed 1: PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+=== WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
+  ok   35 frozen soldiers lie in the world
+      the wreck: seat row: crewman [coat]; hold: crewman 1 [tin]; hold: crewman 2 [matches x2, cloth]; nose: radio operator [flare]; nose: pilot [tin, cloth]; under the wing: crewman [cloth, injector]; by the engine: crewman [cloth]; galley: locker [blanket]; 
+      soldiers with an injector lie 127 m, 138 m, 171 m, 440 m, from the wake spot
+  ok   8 places in the wreck, 0 kit bags, 1 injector
+  ok   of 35 soldiers 4 have an injector and 9 a ration bar
+  ok   every place in the pack taken: hold: crewman 1 keeps [tin x1] and can be searched again; the game said: no room: it stays here
+  ok   a weight rule set from outside is obeyed (the gate's own rule of 150 kg, NOT the game's carry limit, which is 500 kg today): at 150.0 kg nothing more goes in: hold: crewman 1 keeps [tin x1]; the game said: no room: it stays here
+  ok   every place in the pack taken: a soldier keeps [cloth x1] and can be searched again
+  ok   the same for him under the gate's own 150 kg rule
+  ok   with two injectors on him the third stays on the soldier: [injector x1]
+  ok   the coat goes on at once: clothes warmth 0 -> 3 C, none in the pack
+      seat row: crewman: held [coat], the game said: found: a coat, put on (+3 warmer)
+      hold: crewman 1: held [tin], the game said: found: tin
+      hold: crewman 2: held [matches x2, cloth], the game said: found: matches x2, cloth (warm clothes: 1 / 3)
+      nose: radio operator: held [flare], the game said: found: flare
+      nose: pilot: held [tin, cloth], the game said: found: tin, cloth (warm clothes: 1 / 3)
+      under the wing: crewman: held [cloth, injector], the game said: found: cloth, injector (warm clothes: 1 / 3)
+      by the engine: crewman: held [cloth], the game said: found: cloth (warm clothes: 1 / 3)
+      galley: locker: held [blanket], the game said: found: blanket
+  ok   8 of 8 places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it
+  ok   35 of 35 soldiers searched by a held F
+  ok   every soldier lies on his ground (the worst 0.20 m off; 9 moved there)
+      (his F also picked up from the ground: magazine x1)
+      (his F also picked up from the ground: powder tin x1)
+      (his F also picked up from the ground: twig x2)
+  ok   everything came out once: tin 2 of 2, matches 2 of 2, scrap 56 of 56, flare 1 of 1, injector 5 of 5, blanket 1 of 1, bar 9 of 9, coats worn 1
+  ok   a searched place is not offered again and gives nothing
+  ok   the search movement's call site: 56 begun, 8 let go early, the last share 1.00
+  ok   the bench's clothes over the coat: +6, not both
+  ok   he froze to death (1): the coat is gone, clothes warmth 0 C, 3 s after
+  ok   Play 2 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 2, the switch on ===
+  ok   35 frozen soldiers lie in the world
+  ok   the same seed gives the same contents in the same places in the second Play
+  ok   the second Play: seat row: crewman is searched and the coat is on
+      the wood words, at F1, by his own hand:
+  ok   set on the flames: crosshair 2 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.9 s
+  ok   set beside the fire, inside the old 1.6 m: crosshair 109 cm from hot wood, 1.4 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the stick lies beside the fire: it will not catch there"; did not catch
+  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 104 cm from hot wood, 1.3 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.9 s
+  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 24 cm from hot wood, 0.1 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.0 s
+  ok   set on embers with no flame: crosshair 0 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 3.7 s "the stick caught"; caught after 3.7 s
+  ok   set on the last moment of the glow: crosshair 0 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 9.9 s "the stick caught"; caught after 9.9 s
+  ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
+  ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+=== WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===
+  ok   35 frozen soldiers lie in the world
+  ok   nothing at the crash can be searched, and the soldiers' search is the old one
+  ok   a soldier gives his 1 cloth and nothing else, as before
+RESULT cw22 seed 1: PASS

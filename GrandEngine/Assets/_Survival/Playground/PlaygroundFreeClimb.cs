@@ -17,7 +17,7 @@ namespace GE.Survival.Playground
             new Face { Name = "face 55", Deg = 55f, X = 7f, W = 4.5f }, new Face { Name = "face 65", Deg = 65f, X = 14f, W = 4.5f }, new Face { Name = "face 75 with a 1 m gap", Deg = 75f, X = 22f, W = 9f, Gap = 1f },
             new Face { Name = "face 85", Deg = 85f, X = 30.5f, W = 4.5f }, new Face { Name = "face 90", Deg = 90f, X = 37.5f, W = 4.5f },
         };
-        public PlaygroundHost Host { get; private set; } public FreeClimber Climb { get; private set; }
+        public PlaygroundHost Host { get; private set; } /* ONE-1 sha 2: the free climb is the player rig's */ public FreeClimber Climb => Host && Host.Rig ? Host.Rig.Free : null;
         Font font; Material signMat; GUIStyle style, rowStyle;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -25,6 +25,8 @@ namespace GE.Survival.Playground
 
         /// <summary>The playground's own health, so a fall's cost can be read: 100, less what the fall rules take; full again with the stamina (a lane key, R)</summary>
         public float Health { get; private set; } = 100f;
+        /// <summary>FOOD-1: a heal or a bite from outside (minus = a hurt)</summary>
+        public void AddHealth(float v) => Health = Mathf.Clamp(Health + v, 0f, 100f);
         public string HurtNote { get; private set; } = "";
         MoveBody hurtOf;
         float spentWas;
@@ -54,14 +56,13 @@ namespace GE.Survival.Playground
         {
             HealthStep();
             if (!Host || !Host.Ready || !Host.Climber) return;
-            if (!Climb)
+            if (!Climb) return;
+            if (!Line)
             {
-                Lane(); Climb = gameObject.AddComponent<FreeClimber>(); var s = Resources.Load<FreeClimbSettings>("FreeClimbSettings"); if (!s) { Debug.LogError("CLIMB-1: no FreeClimbSettings"); enabled = false; return; }
-                Climb.S = Instantiate(s); Climb.S.name = s.name + " (Play copy)"; Climb.Climber = Host.Climber; Climb.Cam = Host.Camera;
+                Lane();
                 Line = gameObject.AddComponent<FreeClimbLine>();
                 Line.Climb = Climb;
             }
-            if (!Climb.Body) Climb.Body = Host.Body;
             // the key help's box
             if (Line) Line.BottomPx = Host.ShowReadout ? 106f : 0f;
             // B24: the sliders kept from the last Play, and the jump's own
@@ -75,7 +76,6 @@ namespace GE.Survival.Playground
                 }
             }
             var kb = Keyboard.current; if (kb != null && Host.Input.enabled && kb.nKey.wasPressedThisFrame) Climb.Gear = !Climb.Gear;
-            if (kb != null && Host.Input.enabled && kb.mKey.wasPressedThisFrame) Climb.S.slope = !Climb.S.slope; // CLIMB-2 B: the switch
             // CLIMB-1e: C goes back to the start from the wall too (the host's own C waits till no climb is on)
             if (kb != null && Host.Input.enabled && kb.cKey.wasPressedThisFrame && Climb.OnWall) { Climb.LetGo("back to the start (C)"); Host.GoTo(Host.StartPoint); }
         }
@@ -188,28 +188,32 @@ namespace GE.Survival.Playground
         void TopLines()
         {
             style ??= new GUIStyle(GUI.skin.label) { fontSize = 16, richText = true, wordWrap = false };
-            // always there, Tab or not
-            GUI.Box(new Rect(420, 10, 330, 28), "");
-            GUI.Label(new Rect(430, 12, 320, 24), $"<b>{Build()}</b>", style);
-            if (Time.time - Host.LaneT < 4f && Host.Course != null)
+            // with the test panel only (`): the screen he plays on has the one HUD and nothing else
+            if (Host.ShowReadout)
+            {
+                GUI.Box(new Rect(420, 10, 330, 28), "");
+                GUI.Label(new Rect(430, 12, 320, 24), $"<b>{Build()}</b>", style);
+            }
+            if (Host.ShowReadout && Time.time - Host.LaneT < 4f && Host.Course != null)
             {
                 big ??= new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false };
                 var l = Host.Course.Lanes[Host.LaneAt];
-                // under the NEW lines, or under the build line when Tab has hidden them
-                float top = Host.ShowReadout ? 122f : 44f;
+                // under the NEW lines
+                float top = 144f;
                 GUI.Label(new Rect(420, top, Mathf.Max(400f, Screen.width - 420f), 40), $"{l.Name}   {l.Deg:0} degrees   ({PlaygroundCourse.GroundName(l)})", big);
             }
             if (!Host.ShowReadout) return;
             // the box is as wide as its longest line: at 690 px the first line lost its last word
             float wide = 0f;
             foreach (var s in News) wide = Mathf.Max(wide, style.CalcSize(new GUIContent(s)).x);
-            GUI.Box(new Rect(420, 42, wide + 20f, 72), "");
+            GUI.Box(new Rect(420, 42, wide + 20f, 6f + 22f * News.Length), "");
             for (int i = 0; i < News.Length; i++) GUI.Label(new Rect(430, 44 + 22 * i, wide + 4f, 22), News[i], style);
         }
         static readonly string[] News =
         {
+            "<b>NEW</b>  Tab: pack. 1 to 0: its bar. F takes, Q puts down (things lie to your left). ` hides this panel; while it shows, 1 to 0 jump to the slopes.",
             "<b>NEW</b>  Walk off a ledge from 1.5 m up: he climbs down. Space in its first moment: he jumps instead.",
-            "<b>NEW</b>  Out of stamina he falls or tumbles, and it hurts. First he shakes. Tab: button 'tire him'.",
+            "<b>NEW</b>  Out of stamina he falls or tumbles, and it hurts. First he shakes. ` panel: button 'tire him'.",
             "<b>NEW</b>  To your right: 0.5 m step, 1.4 m, 2.2 m, a gap. Keys 1-6: rock slopes. N: gear. C: yard.",
         };
 
@@ -232,7 +236,7 @@ namespace GE.Survival.Playground
             GUI.BeginGroup(new Rect(Mathf.Max(640f, Screen.width - 580f), 0f, 580f, Screen.height));
             try
             {
-            float y = Mathf.Max(120f, Mathf.Min(316f, hy - 846f)); GUI.Box(new Rect(10, y, 560, 838), ""); y += 6f; // the mouse is free (Tab): the live settings
+            float y = Mathf.Max(120f, Mathf.Min(316f, hy - 846f)); GUI.Box(new Rect(10, y, 560, 838), ""); y += 6f; // the mouse is free (Esc): the live settings
             rowStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = false };
             // the label had 230 px: two of them wrapped and hid their value
             void Row(string n, ref float v, float lo, float hi) { GUI.Label(new Rect(20, y, 330, 22), $"{n}: {v:0.00}", rowStyle); v = GUI.HorizontalSlider(new Rect(355, y + 6f, 200, 16), v, lo, hi); y += 22f; }
@@ -275,8 +279,8 @@ namespace GE.Survival.Playground
                     if (GUI.Toggle(new Rect(130f + w * i, y, w - 4f, 22), v == i, names[i], GUI.skin.button)) v = i;
                 y += 24f;
             }
-            Choice("wall fall", ref s.wallFall, "A today", "B arms out", "C hands + knees");
-            Choice("slope tumble", ref s.slopeTumble, "A roll (today)", "B slide on his back");
+            Choice("wall fall", ref s.wallFall, "A belly", "B arms out", "C hands", "D back", "E roll out");
+            Choice("slope tumble", ref s.slopeTumble, "A roll", "B on his back", "C on his seat");
             // from his hands and knees and from his back only one clip begins as he lies: those are not a choice
             void Only(string n, string what)
             {
@@ -287,14 +291,14 @@ namespace GE.Survival.Playground
                 GUI.enabled = was;
                 y += 24f;
             }
-            if (s.wallFall == 2) Only("get up, wall", "from his hands and knees (wall fall C has one)");
-            else Choice("get up, wall", ref s.getUp, "A today", "B slow", "C quick");
-            if (s.slopeTumble == 1) Only("get up, slope", "from the back (slope tumble B has one)");
-            else Choice("get up, slope", ref s.getUp, "A today", "B slow", "C quick");
+            if (s.wallFall >= 2) Only("get up, wall", s.wallFall == 2 ? "from his hands and knees (wall fall C has one)" : s.wallFall == 3 ? "from the back (wall fall D has one)" : "out of the roll (wall fall E has one)");
+            else Choice("get up, wall", ref s.getUp, "A first", "B slow", "C quick");
+            if (s.slopeTumble >= 1) Only("get up, slope", s.slopeTumble == 1 ? "from the back (slope tumble B has one)" : "from his seat (slope tumble C has one)");
+            else Choice("get up, slope", ref s.getUp, "A first", "B slow", "C quick");
             Row("stamina a second, moving", ref s.drainMove, 0f, 30f); Row("stamina a second, holding", ref s.drainHold, 0f, 15f); Row("stamina for a lunge", ref s.lungeCost, 0f, 50f); Row("stamina for a catch, at no speed", ref s.catchCost, 0f, 40f); Row("drain x when cold (1 = off)", ref s.coldMul, 1f, 4f); Row("drain x in a 15 m/s wind (1 = off)", ref s.windMul, 1f, 4f);
             Row("speed up", ref s.rateUp, 0.5f, 2.5f); Row("speed down", ref s.rateDown, 0.5f, 2.5f); Row("speed sideways", ref s.rateSide, 0.5f, 2.5f); Row("slide speed, m/s", ref s.slideSpeed, 0.5f, 6f); Row("loose snow refused from, m", ref s.looseSnowMax, 0f, 1f); Row("overhang refused from, deg", ref s.overhangDeg, 60f, 120f);
-            s.slope = GUI.Toggle(new Rect(20, y, 420, 22), s.slope, " climbing instead of the crawl (M)"); y += 22f; if (!s.slope) return;
-            float from = Climb.SlopeFrom, was = from; Row("walking ends, climbing begins, deg", ref from, 40f, 56f); if (Mathf.Abs(from - was) > 0.01f) s.slopeFrom = from; Row("bare hands hold up to, deg", ref s.bareTo, 45f, 90f); Row($"slope: stamina x (now {Climb.SlopeMetreCost:0.00} a metre of height or sideways; down is free)", ref s.slopeCost, 0f, 5f); Row("low band: speed x", ref s.slopeRate, 0.4f, 1.6f);
+            s.slope = GUI.Toggle(new Rect(20, y, 420, 22), s.slope, " climbing instead of the crawl"); y += 22f; if (!s.slope) return;
+            float from = Climb.SlopeFrom, was = from; Row("walking ends, climbing begins, deg", ref from, 40f, 56f); if (Mathf.Abs(from - was) > 0.01f) s.slopeFrom = from; Row("bare hands hold up to, deg", ref s.bareTo, 45f, 90f); Row($"slope stamina x (= {Climb.SlopeMetreCost:0.00} a metre)", ref s.slopeCost, 0f, 5f); Row("low band: speed x", ref s.slopeRate, 0.4f, 1.6f);
             s.slopeNeedsGear = GUI.Toggle(new Rect(20, y, 260, 22), s.slopeNeedsGear, " low band needs the gear"); s.slopePacked = GUI.Toggle(new Rect(290, y, 260, 22), s.slopePacked, " packed snow holds him too"); y += 22f; s.tiredTumbles = GUI.Toggle(new Rect(20, y, 530, 22), s.tiredTumbles, " out of stamina on a slope: he goes down it and is hurt (off: he rests)"); y += 22f; s.fallClips = GUI.Toggle(new Rect(20, y, 530, 22), s.fallClips, " out of stamina: shown with the fall clips (roll, flat landing, get-up)"); y += 22f; s.tiredWarns = GUI.Toggle(new Rect(20, y, 530, 22), s.tiredWarns, " his body warns under 50 / 30 / 14 stamina (shake, hard shake, a boot slips)");
             }
             finally

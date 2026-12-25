@@ -264,7 +264,7 @@ namespace GE.Survival.FireScene
             stepAcc = Mathf.Min(stepAcc + dt, Mathf.Max(1, maxStepsPerFrame) * StepS + 1e-4f); CostFrames++;
             while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); bodies?.AfterModelStep(); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
             foreach (var p in W.Pieces) if (!CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Name} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
-            ShowWood(); ShowFires(dt); Hud();
+            ShowWood(); ShowFires(dt); Hud(); LastTick(); // FIRE-STATUS-1: the fire's words
             if (!Quench) Quench = gameObject.AddComponent<QuenchView>(); Quench.Show(W, dt); // SNOW-SMOTHER: steam and hiss where snow buries hot wood
         }
         public QuenchView Quench { get; private set; }
@@ -335,9 +335,9 @@ namespace GE.Survival.FireScene
             var kb = Keyboard.current; if (kb == null) return;
             HoldKeys(kb); // FIRE2-HOLD: F / hold F / G / Tab are the bench's (the old X and Q are gone)
             if (kb.cKey.wasPressedThisFrame) Strike();
-            if (kb.iKey.wasPressedThisFrame) DebugShown = !DebugShown;
-            if (kb.f3Key.wasPressedThisFrame) Snow.InfoRowsShown = !Snow.InfoRowsShown; // FIRE2-GATE: the weather/snow/load rows (debug)
-            if (kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
+            if (GE.Survival.Core.OldHud.Tests && kb.iKey.wasPressedThisFrame) DebugShown = !DebugShown;
+            if (GE.Survival.Core.OldHud.Tests && kb.f3Key.wasPressedThisFrame) Snow.InfoRowsShown = !Snow.InfoRowsShown; // FIRE2-GATE: the weather/snow/load rows (debug)
+            if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
         }
         float HandsKg { get { float k = 0f; foreach (var h in Hands) k += h.Kg; return k; } }
         // what F may take (the aim label asks this too, so the label and F agree): a burning piece only if thin (a stick) or by a cold end
@@ -379,7 +379,7 @@ namespace GE.Survival.FireScene
                 float rA = Reach(dragByA ? p.A : p.B), rB = Reach(dragByA ? p.B : p.A);
                 if (rA > takeReachM) { if (!hot && rB <= takeReachM) dragByA = !dragByA; else { TooFar($"the {p.Name}'s end is out of reach ({Mathf.Min(rA, hot ? rA : rB):0.0} m): walk to its end"); return false; } }
                 dragHoldM = Mathf.Max(0.05f, Reach(dragByA ? p.A : p.B)); dragLiftK = 0f; dragBody0 = body;
-                Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Name} by its cold end" : $"took the {p.Name} by one end: drag it, walk into the fire to push it in, F let go"); return true;
+                Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Name} by its cold end" : $"took the {p.Name} by one end: drag it, walk into the fire to push it in, Q let go"); return true;
             }
             if (p.Kg >= logReachKg)
             {
@@ -650,7 +650,7 @@ namespace GE.Survival.FireScene
 
         void MakeHud()
         {
-            var c = new GameObject("Wood fire HUD").AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 50; c.transform.SetParent(transform, false);
+            var c = new GameObject("Wood fire HUD").AddComponent<Canvas>(); hudCanvas = c; c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 50; c.transform.SetParent(transform, false);
             var cs = c.gameObject.AddComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(1280, 720);
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             cross = Label(c.transform, font, 22, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f)); cross.text = "+";
@@ -675,8 +675,13 @@ namespace GE.Survival.FireScene
             return (h > 0.05f ? $"heating {h * 100f:0}%, " : "") + (p.Wet > 0.3f ? "wet" : p.Wet > 0.18f ? "damp" : "dry") + (ch ? ", charred" : "");
         }
         static string KgWords(float kg) => kg < 0.1f ? $"{Mathf.Max(1f, kg * 1000f):0} g" : $"{kg:0.0} kg";
+        // HUD-1 step 2: the words of this rig for the one HUD, which writes them in its own places
+        public string SayNow => Time.unscaledTime < sayUntil ? LastSay : "";
+        Canvas hudCanvas;
         void Hud()
         {
+            hudCanvas.enabled = !GE.Survival.Core.OldHud.Off || DebugShown && GE.Survival.Core.OldHud.Tests || !string.IsNullOrEmpty(Note);
+            cross.enabled = aimText.enabled = sayText.enabled = handsText.enabled = !GE.Survival.Core.OldHud.Off;
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : ""; noteText.text = Note;
             // FIRE2-HOLD: with a piece in the hand F sets it down (beyond the hands' reach: a toss onto the crosshair), Z adds a light piece to the armful
             var a = Aimed; var m = Matches > 0 ? MatchPick : null; string held = Live != null ? (StackAimed ? "     F add to armful" : "") + "     Q set down" + (Hands.Count > 1 ? (FireNearAim() != null ? "     hold Q lay all on the fire" : "     hold Q drop all") : "") : "";
@@ -684,7 +689,7 @@ namespace GE.Survival.FireScene
             else aimText.text = a == null ? held.TrimStart() : $"{a.Name}, {State(a)}" + (Matches > 0 ? NoMatch(a) : "") + (Live == null ? (CanTake(a, out _) ? "     F take" : "") : held);
             if (Hands.Count == 0) handsText.text = $"matches {Matches}";
             else { handsText.text = (Hands.Count > 1 || ArmOk(Hands[0]) ? $"arms {ArmLoad}/{ArmfulSettings.Live.budget}, " : "") + $"{KgWords(HandsKg)}: {ArmWords()}     matches {Matches}"; }
-            if (!DebugShown) { debugText.text = ""; return; }
+            if (!DebugShown || !GE.Survival.Core.OldHud.Tests) { debugText.text = ""; return; }
             var o = new System.Text.StringBuilder($"FIRE-WOOD-1  {SceneS:0} s real   wind {WindMs:0.0} m/s   snow {FallCmH:0} cm/h   step {StepMs:0.000} ms   pieces {W.Pieces.Count}\n");
             foreach (var g in W.Groups) o.Append(g.Held ? "torch: " : "fire: ").Append($"{g.Kw:0.0} kW  flame {g.FlameM:0.00} m  {g.Pieces} pieces, {g.Burning}/{g.Segs} burning  wood {g.WoodKg:0.0} kg  r {g.Radius:0.00} m\n");
             if (a != null)

@@ -59,7 +59,7 @@ namespace GE.Survival.Loop
             if (!body) body = one.Valley.Player.GetComponent<MoveBody>();
             // CAM-CLIP: the camera's clip rules and the snow top under it, always on here
             var fcam = one.Valley.Camera;
-            if (fcam)
+            if (fcam && !fcam.GetComponentInParent<GE.Survival.Rig.PlayerRig>()) // ONE-1: on the one player the camera's numbers are his settings asset's alone
             {
                 var want = settings.camClip ? settings.camClipSettings ?? new GE.Survival.Core.CamClip() : null; if (fcam.Clip != want) fcam.Clip = want;
                 if (settings.camClip && fcam.SnowTop == null && one.Valley.Ground != null) { var gr = one.Valley.Ground; fcam.SnowTop = (x, z) => gr.SurfaceHeight(x, z); }
@@ -169,7 +169,7 @@ namespace GE.Survival.Loop
         {
             if (axe == null || axe.Trees.Count == 0) return false;
             var first = axe.Trees[0]; if (first == mark) return false;
-            bool fresh = mark == null || !mark.Falling; mark = first; return fresh;
+            bool fresh = mark == null || mark.Build != first.Build; mark = first; return fresh; // 12-25 (ONE-WORLD-1): a new forest is a new BUILD of the stand. Before: any new first tree whose old one was not falling, so the crash world's clearing of the first tree read as a new forest and the camp planted twice after a restart
         }
         // the general scatter (Items/WoodScatter, any ground host): the land here, the trees of the forest (burnt ones too), bare round the fire
         public GE.Survival.Items.WoodScatter TheScatter { get; private set; } GE.Survival.Terrain.TerrainOne terr;
@@ -398,6 +398,8 @@ namespace GE.Survival.Loop
             if (!RunOver && dead && settings.runEndsWhenFireDies && Time.time - startedAt > settings.graceS) { RunOver = true; Debug.Log("LOOPC run over: the fire is dead"); }
         }
 
+        /// <summary>What the tree under his fists says; empty: none</summary>
+        public string TreeLine => Working == null ? "" : Thin(Working) ? $"{TreeWord(Working)}  {Strikes} / {FistStrikes(Working)}   hold left mouse" : "too strong for bare hands";
         void OnGUI()
         {
             if (!settings) return;
@@ -410,9 +412,9 @@ namespace GE.Survival.Loop
                 GUI.Label(new Rect(0, Screen.height * 0.52f, Screen.width, Screen.height * 0.06f), "R  start again", st);
                 return;
             }
-            if (Working != null)
+            if (Working != null && !GE.Survival.Core.OldHud.Off)
             {
-                string s = Thin(Working) ? $"{TreeWord(Working)}  {Strikes} / {FistStrikes(Working)}   hold left mouse" : "too strong for bare hands";
+                string s = TreeLine;
                 var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(13, Screen.height / 48) };
                 GUI.Label(new Rect(0, Screen.height * 0.56f, Screen.width, 30), s, st);
             }

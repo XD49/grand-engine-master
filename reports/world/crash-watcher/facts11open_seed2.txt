@@ -1,0 +1,46 @@
+=== WORLD-CW-11 (real pieces: hull fire in HULL_Nose: 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.1 m from his place (fire point F7, 5.7 m from the hull fire); 2 site fires within 30 m not laid) open, seed 2 ===  start 20:00; a night is 10 real minutes (one game hour = 50 s)
+  the wood rule in this world: burnSpeed 3, fuelLastsMul 3, a 1 cm piece lives 120 s x cm^1.6, flame until 15 % is left, 5000 kJ/kg; felt warmth near a fire 11 C per kW (soft cap 70), edge 2.4 + 0.74 x sqrt(kW) m
+  by that rule, one dry piece burning well: stick 2 cm x 0.7 m: 0.11 kg, starts at 3.0 kW, flames 4.5 game hours (0.4 of this night); branch 4 cm x 1 m: 0.63 kg, starts at 5.7 kW, flames 13.5 game hours (1.3 of this night); log 11 cm x 0.45 m: 2.14 kg, starts at 3.8 kW, flames 68.2 game hours (6.5 of this night); the wreck lath 1.8 cm x 1.1 m: 0.14 kg, starts at 4.6 kW, flames 3.8 game hours (0.4 of this night)
+  open: the same fire laid in the open, 8 m from the hull fire's place; he stands 1.3 m to its lee, body shelter there 0.00, flame shelter 0.12
+  loose cold wood about him today, within 10 / 20 / 35 m: trunk 0 / 0 / 0; branch 8 / 8 / 8; twig 9 / 36 / 83; stick 9 / 64 / 123; nearest stick 7.9 m, nearest loose log none; one bar place holds 10 sticks; wood over 1 m or 1.5 kg is hauled, one piece a trip
+  the site's own fires hold 8 logs (11 cm): a burning piece can be taken by its cold end (carryFire True)
+  the wreck wood: 8 laths (1.8 cm x 1.1 m, dry) at each of the site's 1 fire points; from him: F0 6 m
+  the fire: 2 lit laths 1.3 m from him; he goes for one more lath whenever the fire is under 5.5 kW, but never sooner than 1 game hours after the last one (SURE-CATCH: a fresh piece touching flame catches within 15 s = 18 game minutes, on hot embers within 30 s = 36 game minutes)
+  20:05  Clear, open wind 0.7 m/s, air -11.6 C | him (at the fire): shelter 0.00, wind 0.7 m/s, fire heat +0.0, feels -11.6 C, warmth -1.20/s -> warmth 98, health 100 | fire 9.0 kW, 8 seg in flame, 0 ember, 0.27 kg of wood on it, snow on it 0.00 kg, fed 0
+  20:30  Clear, open wind 0.5 m/s, air -15.1 C | him (at the fire): shelter 0.00, wind 0.5 m/s, fire heat +31.9, feels 16.8 C, warmth +1.75/s -> warmth 100, health 100 | fire 8.5 kW, 8 seg in flame, 0 ember, 0.23 kg of wood on it, snow on it 0.00 kg, fed 0
+  21:00  Clear, open wind 0.5 m/s, air -16.1 C | him (at the fire): shelter 0.00, wind 0.5 m/s, fire heat +31.7, feels 15.6 C, warmth +1.62/s -> warmth 100, health 100 | fire 7.6 kW, 8 seg in flame, 0 ember, 0.19 kg of wood on it, snow on it 0.00 kg, fed 0
+  21:30  Clear, open wind 0.5 m/s, air -17.1 C | him (at the fire): shelter 0.00, wind 0.5 m/s, fire heat +31.4, feels 14.3 C, warmth +1.49/s -> warmth 100, health 100 | fire 6.8 kW, 8 seg in flame, 0 ember, 0.15 kg of wood on it, snow on it 0.00 kg, fed 0
+  22:00  Clear, open wind 0.5 m/s, air -17.9 C | him (at the fire): shelter 0.00, wind 0.5 m/s, fire heat +30.8, feels 13.0 C, warmth +1.35/s -> warmth 100, health 100 | fire 5.9 kW, 8 seg in flame, 0 ember, 0.11 kg of wood on it, snow on it 0.00 kg, fed 0
+  22:13  the fire is at 5.5 kW: he goes for lath 1 to the pile at F0, 6.1 m off (12 m there and back at 2.6 m/s + 3 s for the hands = 8 s, 9 game minutes); warmth 100 as he leaves
+  22:23  back with lath 1: warmth 100 -> 85 on the trip (it felt as low as -18.3 C out there), health 100; the fire was at 5.2 kW when he laid it on
+  22:24  the piece came to rest 52 cm off the hot wood: he puts it back on (dropped again)
+  22:26  the piece came to rest 50 cm off the hot wood: he puts it back on (dropped again)
+  22:28  the piece came to rest 42 cm off the hot wood: he puts it back on (laid down by hand)
+  22:30  Clear, open wind 0.5 m/s, air -18.5 C | him (at the fire): shelter 0.00, wind 0.5 m/s, fire heat +30.1, feels 11.5 C, warmth +1.20/s -> warmth 92, health 100 | fire 5.0 kW, 8 seg in flame, 0 ember, 0.22 kg of wood on it, snow on it 0.00 kg, fed 1
+  23:00  Clear, open wind 0.5 m/s, air -19.1 C | him (at the fire): shelter 0.00, wind 0.5 m/s, fire heat +31.7, feels 12.6 C, warmth +1.31/s -> warmth 100, health 100 | fire 7.7 kW, 12 seg in flame, 0 ember, 0.19 kg of wood on it, snow on it 0.00 kg, fed 1
+  23:23  the fire is at 5.4 kW: he goes for lath 2 to the pile at F0, 6.1 m off (12 m there and back at 2.7 m/s + 3 s for the hands = 8 s, 9 game minutes); warmth 100 as he leaves
+  23:30  Clear, open wind 0.5 m/s, air -19.5 C | him (OUT at the pile): shelter 0.41, wind 0.3 m/s, fire heat +0.0, feels -19.5 C, warmth -2.03/s -> warmth 89, health 100 | fire 5.1 kW, 4 seg in flame, 8 ember, 0.15 kg of wood on it, snow on it 0.00 kg, fed 1
+  23:32  back with lath 2: warmth 100 -> 85 on the trip (it felt as low as -19.6 C out there), health 100; the fire was at 5.0 kW when he laid it on
+  23:34  the piece came to rest 63 cm off the hot wood: he puts it back on (dropped again)
+  23:36  the piece came to rest 55 cm off the hot wood: he puts it back on (dropped again)
+  23:38  the piece came to rest 59 cm off the hot wood: he puts it back on (laid down by hand)
+  00:00  Blizzard, open wind 3.9 m/s, air -20.0 C | him (at the fire): shelter 0.00, wind 4.0 m/s, fire heat +21.2, feels -7.7 C, warmth -0.80/s -> warmth 89, health 100 | fire 4.8 kW, 4 seg in flame, 8 ember, 0.26 kg of wood on it, snow on it 0.00 kg, fed 2
+  00:30  Blizzard, open wind 6.0 m/s, air -20.3 C | him (at the fire): shelter 0.00, wind 6.2 m/s, fire heat +14.2, feels -17.3 C, warmth -1.80/s -> warmth 53, health 100 | fire 3.0 kW, 4 seg in flame, 8 ember, 0.22 kg of wood on it, snow on it 0.00 kg, fed 2
+  00:32  the fire is at 2.8 kW: he goes for lath 3 to the pile at F0, 6.1 m off (12 m there and back at 2.7 m/s + 3 s for the hands = 8 s, 9 game minutes); warmth 49 as he leaves
+  00:41  back with lath 3: warmth 49 -> 26 on the trip (it felt as low as -29.4 C out there), health 100; the fire was at 2.4 kW when he laid it on
+  00:43  the piece came to rest 58 cm off the hot wood: he puts it back on (dropped again)
+  00:45  the piece came to rest 59 cm off the hot wood: he puts it back on (dropped again)
+  00:47  the piece came to rest 60 cm off the hot wood: he puts it back on (laid down by hand)
+  01:00  Blizzard, open wind 6.0 m/s, air -20.6 C | him (at the fire): shelter 0.00, wind 6.2 m/s, fire heat +7.8, feels -24.0 C, warmth -2.50/s -> warmth 0, health 87 | fire 1.5 kW, 2 seg in flame, 2 ember, 0.33 kg of wood on it, snow on it 0.00 kg, fed 3
+  !! 01:26: he is dead of cold here (health 3); the probe keeps the body alive from here, so the warmth lines below are not real
+  01:30  Blizzard, open wind 6.0 m/s, air -20.8 C | him (at the fire): shelter 0.00, wind 6.2 m/s, fire heat +6.8, feels -25.2 C, warmth -2.62/s -> warmth 60, health 60 (kept alive) | fire 1.3 kW, 1 seg in flame, 3 ember, 0.32 kg of wood on it, snow on it 0.00 kg, fed 3
+  01:41  the fire is at 1.3 kW: he goes for lath 4 to the pile at F0, 6.1 m off (12 m there and back at 2.7 m/s + 3 s for the hands = 8 s, 9 game minutes); warmth 60 as he leaves
+  01:50  back with lath 4: warmth 60 -> 60 on the trip (it felt as low as -29.9 C out there), health 60; the fire was at 1.2 kW when he laid it on
+  01:52  the piece came to rest 77 cm off the hot wood: he puts it back on (dropped again)
+  01:54  the piece came to rest 69 cm off the hot wood: he puts it back on (dropped again)
+  01:56  the piece came to rest 85 cm off the hot wood: he puts it back on (laid down by hand)
+  02:00  Blizzard, open wind 6.0 m/s, air -20.9 C | him (at the fire): shelter 0.00, wind 6.2 m/s, fire heat +5.5, feels -26.7 C, warmth -2.77/s -> warmth 60, health 60 (kept alive) | fire 1.1 kW, 0 seg in flame, 4 ember, 0.44 kg of wood on it, snow on it 0.00 kg, fed 4
+  (the run ends here: he is dead)
+  RESULT open: laths fetched 4 at 22:23, 23:32, 00:41, 01:50; walks one way 6 m, 6 m, 6 m, 6 m; walked in all 49 m; feeds missed 0
+  RESULT warmth: lowest 0 at 00:55; lowest health 3; shivering (under 45) first 00:34, 52 game minutes in all; freezing (under 25) first 00:42, 44 game minutes; warmth 0 first 00:55, 30 game minutes; dead at 01:26
+  RESULT wood at the morning (02:11): 4 laths left on the site of 8; 0.44 kg unburnt on the fire; the probe put him back in place 0 times; fed pieces put back on the fire 12 times; feet in the flame 0.0 s

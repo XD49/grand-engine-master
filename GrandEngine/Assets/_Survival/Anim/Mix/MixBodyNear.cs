@@ -7,7 +7,7 @@ namespace GE.Survival.AnimMix
     // the landing squat stays on the ground; the mantle's wide leg comes in.
     public sealed partial class MixBody
     {
-        float nearW, nearV, nearAsk, nearYaw, nearRate, landLift; bool nearSeen; float landT = -9f;
+        float nearW, nearV, nearAsk, nearNow, nearYaw, nearRate, landLift; bool nearSeen; float landT = -9f;
         /// <summary>How far the rifle is raised for a wall in front of it, 0 to 1; what the wall asks for now; how far the landing pose is lifted out of the ground, m</summary>
         public float NearW => nearW; public float NearAsk => nearAsk; public float LandLift => landLift;
         static readonly RaycastHit[] nearHits = new RaycastHit[16];
@@ -18,7 +18,7 @@ namespace GE.Survival.AnimMix
         }
         void NearWall()
         {
-            var s = Settings; float dt = Time.deltaTime; nearAsk = 0f;
+            var s = Settings; float dt = Time.deltaTime; nearAsk = nearNow = 0f;
             bool can = s.nearRaise && climb == null && !exiting && !Dead && !rolling && !MoveAct.Busy && RifleOn && stowW < 0.5f && !(reachT >= 0f && !tookIt) && handsLayerW < 0.1f && study == null && chestB && armR && foreR && handR;
             Vector3 p0 = Vector3.zero; Quaternion q0 = Quaternion.identity, frame = Quaternion.identity;
             if (chestB && handR)
@@ -31,24 +31,26 @@ namespace GE.Survival.AnimMix
                 Vector3 tip = new Vector3(0f, 0.06f, 0.65f) * k, fore = new Vector3(0f, 0.05f, 0.40f) * k, mag = new Vector3(0f, -0.12f, 0.1f) * k;
                 // from his own axis to where the muzzle would be: a wall, not a man (what moves by itself is no wall); now, and where his walk and his turn bring it in nearLeadS
                 var axis = Walker.transform.position; var v = Walker.Controller.velocity; v.y = 0f; var tip0 = Root(p0, q0) + q0 * tip;
-                float Ask(Quaternion turn, Vector3 to)
+                float Ask(Quaternion turn, Vector3 to, float lead)
                 {
                     var o = axis; o.y = to.y; var d = turn * (to - o); float len = d.magnitude, best = float.MaxValue; int hit = -1; if (len < 0.05f) return 0f; d /= len;
-                    int n = Physics.RaycastNonAlloc(o, d, nearHits, len + Mathf.Max(0f, Vector3.Dot(v, d)) * s.nearLeadS + s.nearGapM, ~0, QueryTriggerInteraction.Ignore);
+                    int n = Physics.RaycastNonAlloc(o, d, nearHits, len + Mathf.Max(0f, Vector3.Dot(v, d)) * lead + s.nearGapM, ~0, QueryTriggerInteraction.Ignore);
                     for (int i = 0; i < n; i++) { var c = nearHits[i].collider; if (!c || c is CharacterController || c.transform.IsChildOf(Walker.transform) || (c.attachedRigidbody && !c.attachedRigidbody.isKinematic)) continue; if (nearHits[i].distance < best) { best = nearHits[i].distance; hit = i; } }
                     if (hit < 0) return 0f;
-                    var nr = nearHits[hit].normal; nr.y = 0f; if (nr.sqrMagnitude < 0.04f || Vector3.Dot(nr, d) > 0f) nr = -d; nr.Normalize(); var pt = nearHits[hit].point + nr * (s.nearGapM + Mathf.Max(0f, -Vector3.Dot(v, nr)) * s.nearLeadS);
+                    var nr = nearHits[hit].normal; nr.y = 0f; if (nr.sqrMagnitude < 0.04f || Vector3.Dot(nr, d) > 0f) nr = -d; nr.Normalize(); var pt = nearHits[hit].point + nr * (s.nearGapM + Mathf.Max(0f, -Vector3.Dot(v, nr)) * lead);
                     bool Off(Vector3 p) => Vector3.Dot(o + turn * (p - o) - pt, nr) >= 0f;
                     bool Clear(float w) { NearPose(w, p0, q0, frame, out var hp, out var rq); var r = Root(hp, rq); return Off(r + rq * tip) && Off(r + rq * fore) && Off(r + rq * mag); }
                     if (Clear(0f)) return 0f; float lo = 0f, hi = 1f; for (int i = 0; i < 8; i++) { float mid = (lo + hi) * 0.5f; if (Clear(mid)) hi = mid; else lo = mid; } return hi;
                 }
                 float yaw = Mathf.Atan2(tip0.x - axis.x, tip0.z - axis.z) * Mathf.Rad2Deg, rate = nearSeen && dt > 1e-4f ? Mathf.Clamp(Mathf.DeltaAngle(nearYaw, yaw) / dt, -720f, 720f) : 0f; nearYaw = yaw; nearSeen = true;
-                nearRate = Mathf.Lerp(nearRate, rate, 1f - Mathf.Exp(-dt / 0.03f)); nearAsk = Ask(Quaternion.identity, tip0); if (Mathf.Abs(nearRate) > 20f) nearAsk = Mathf.Max(nearAsk, Ask(Quaternion.Euler(0f, nearRate * s.nearLeadS, 0f), tip0));
+                nearRate = Mathf.Lerp(nearRate, rate, 1f - Mathf.Exp(-dt / 0.03f)); nearNow = Ask(Quaternion.identity, tip0, 0.03f); nearAsk = Mathf.Max(nearNow, Ask(Quaternion.identity, tip0, s.nearLeadS));
+                // ANIM-5 (Coder 2, 12-23: 18 cm in a wall 65 deg to his side): he swings round to the view as he sets off. All of the way he will turn in the lead, not only its end
+                if (Mathf.Abs(nearRate) > 20f) for (int i = 1; i <= 4; i++) { float a = nearRate * s.nearTurnLeadS * i * 0.25f; if (Mathf.Abs(a) > 100f) a = 100f * Mathf.Sign(a); nearAsk = Mathf.Max(nearAsk, Ask(Quaternion.Euler(0f, a, 0f), tip0, s.nearLeadS)); }
                 // raised already: also along the muzzle as it is now. Past a block's corner the line he aims along is free, and on its way down to it the muzzle went through the corner (15 cm, 40 deg off)
-                if (nearW > 0.01f) { NearPose(Mathf.Clamp01(nearW), p0, q0, frame, out var h2, out var r2); nearAsk = Mathf.Max(nearAsk, Ask(Quaternion.identity, Root(h2, r2) + r2 * tip)); }
+                if (nearW > 0.01f) { NearPose(Mathf.Clamp01(nearW), p0, q0, frame, out var h2, out var r2); nearAsk = Mathf.Max(nearAsk, Ask(Quaternion.identity, Root(h2, r2) + r2 * tip, s.nearLeadS)); }
             }
             else { nearSeen = false; nearRate = 0f; }
-            nearW = Mathf.SmoothDamp(nearW, nearAsk, ref nearV, nearAsk > nearW ? s.nearUpS : s.nearDownS, 6f, dt); if (nearW < 0.002f && nearAsk <= 0f) { nearW = nearV = 0f; return; }
+            float was = nearW; nearW = Mathf.SmoothDamp(nearW, nearAsk, ref nearV, nearAsk > nearW ? s.nearUpS : s.nearDownS, 8f, dt); { float must = Mathf.MoveTowards(was, nearNow, 12f * dt); if (must > nearW) { nearW = must; nearV = Mathf.Max(nearV, 0f); } } /* it would be in the wall this moment: as fast as an arm goes */ if (nearW < 0.002f && nearAsk <= 0f) { nearW = nearV = 0f; return; }
             if (!chestB || !armR || !foreR || !handR || Dead) return; // a climb begins with it raised: it goes down into the climb's own arms, no snap
             NearPose(Mathf.Clamp01(nearW), p0, q0, frame, out var h1, out var r1); TwoBone(armR, foreR, handR, h1); handR.rotation = r1 * Quaternion.Inverse(s.gripRot);
         }

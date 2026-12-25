@@ -1,0 +1,33 @@
+Joined build (1d9ab5324 + efe3765f4 + the held-key fix), climb gate, 2026-12-23
+CLIMB1    FAIL 50 rock, jump 0.51 m from 2.4 m before it: in the rock: left knee taking hold 14 cm, 0.07 s
+CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.60 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+CLIMB1    FAIL face 55: from the top, down, up again: not on top (0.0 m)
+CLIMB1    FAIL face 65: S + Space, W held from 0.15 s: in the rock: left toe falling 20 cm, 0.07 s
+CLIMB1    FAIL face 65: S + Space, W held from 0.30 s: in the rock: left toe falling 23 cm, 0.07 s
+CLIMB1    FAIL face 65: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 65 deg, 12 cm)
+CLIMB1    FAIL face 65: from the top, down, up again: not on top (0.0 m)
+CLIMB1    FAIL face 65: out of stamina: in the rock: right toe falling 28 cm, 0.05 s
+CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: a hand off the rock 0.70 s (left hand till 1.65 s, On 1.1 s after taking hold, 75 deg, 13 cm)
+CLIMB1    FAIL face 75, S + Space with his back to it: with the rifle-up a hand goes 16.0 cm in a frame (without 11.6; limit 15)
+CLIMB1    FAIL face 85: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 85 deg, 12 cm)
+CLIMB1    FAIL face 85: from the top, down, up again: not the whole body in the picture: feet out 0.08 s (from 6.4 s, Off, top-out, left (0.42, 0.13, 1.85) right (0.41, 0.00, 1.96), offset (0.00, -0.10, 0.16)), hands out 0.00 s
+CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+CLIMB1    FAIL face 90: from the top, down, up again: not the whole body in the picture: feet out 0.10 s (from 6.5 s, Off, top-out, left (0.42, 0.13, 1.77) right (0.41, 0.00, 1.83), offset (0.00, -0.15, 0.16)), hands out 0.00 s
+CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+CLIMB1    FAIL gear, face 65, W, looks away: W held on took him back over the edge (6.0 to 1.2 m)
+CLIMB1    FAIL no gear, block 1.4 m, W, looks away: W held on took him back over the edge (1.4 to 0.0 m)
+CLIMB1    FAIL no gear, block 2.2 m, W, looks away: W held on took him back over the edge (2.2 to 0.0 m)
+CLIMB1    FAIL top of 55 rock, over the edge and down: the body's step changed by 26.1 cm in a frame (5.57 s, Off, stands up on the slope)
+CLIMB1    FAIL top of 60 rock, over the edge and down: the body's step changed by 29.0 cm in a frame (5.60 s, Off, stands up on the slope)
+CLIMB1    gear, block 2.4 m, W, looks away: on top, 5 s later at the lowest 2.4 of 2.4 m, ends 1.2 m in from where he began, the view 0 deg off away, no edge | 0.0 s feet 0.0 m, 0.2 s wall 0.0 m, 0.9 s own climb 2.4 m, 2.3 s feet 2.4 m
+CLIMB1    gear, block 2.4 m, W, looks away: the key let go: S takes him 1.6 m in, W again takes him over the edge
+CLIMB1    gear, block 2.4 m, over the edge, S: at the foot, 5 s later at the highest 0.0 m | 0.0 s wall 2.4 m, 1.0 s own climb 0.0 m, 1.5 s feet 0.0 m
+CLIMB1    gear, block 3.2 m, W, looks away: on top, 5 s later at the lowest 3.2 of 3.2 m, ends 1.2 m in from where he began, the view 0 deg off away, no edge | 0.0 s feet 0.0 m, 0.2 s wall 0.0 m, 1.7 s own climb 3.2 m, 3.2 s feet 3.2 m
+CLIMB1    gear, block 3.2 m, W, looks away: the key let go: S takes him 1.6 m in, W again takes him over the edge
+CLIMB1    gear, block 3.2 m, over the edge, S: at the foot, 5 s later at the highest 0.0 m | 0.0 s wall 3.2 m, 2.0 s own climb 0.0 m, 2.5 s feet 0.0 m
+CLIMB1    gear, face 65, W, looks away: on top, 5 s later at the lowest 1.2 of 6.0 m, ends 1.3 m in from where he began, the view 0 deg off away, over the edge into the hold (65 deg) | 0.0 s feet 0.0 m, 0.3 s wall 0.0 m, 7.7 s own climb 6.0 m, 8.1 s feet 6.0 m, 8.3 s wall 5.9 m
+CLIMB1    gear, face 90, W, looks away: on top, 5 s later at the lowest 6.0 of 6.0 m, ends 1.2 m in from where he began, the view 0 deg off away, no edge | 0.0 s feet 0.0 m, 0.2 s wall 0.0 m, 5.6 s own climb 6.0 m, 7.1 s feet 6.0 m
+CLIMB1    gear, face 90, W, looks away: the key let go: S takes him 1.6 m in, W again takes him over the edge
+CLIMB1    no gear, block 1.4 m, W, looks away: on top, 5 s later at the lowest 0.0 of 1.4 m, ends -9.0 m in from where he began, the view 0 deg off away, no edge | 0.0 s feet 0.0 m, 0.0 s own climb 0.0 m, 1.3 s feet 1.4 m, 1.6 s air 1.2 m, 1.7 s feet 0.0 m
+CLIMB1    no gear, block 2.2 m, W, looks away: on top, 5 s later at the lowest 0.0 of 2.2 m, ends -0.2 m in from where he began, the view 0 deg off away, no edge | 0.0 s feet 0.0 m, 0.0 s air 0.1 m, 0.2 s own climb 0.5 m, 1.4 s feet 2.2 m, 1.6 s own climb 2.2 m, 4.0 s feet 0.0 m
+CLIMB1 GATE FAILED (20 lines)

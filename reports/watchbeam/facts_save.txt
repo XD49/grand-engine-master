@@ -1,0 +1,30 @@
+the approved search look: CrashWatchSettings.asset (blob 64567ed5) with its code defaults: end width 160 m, landing glow 1, white 0.86 / 0.93 / 1
+he walked 5.3 m along the view line, then was put back
+--- day: 13:00, Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 86, health 100
+RAID day: ground from TerrainOne, size x1.5
+shadow picture 1024, smooth True; 23 trodden pieces, 22 in 3 sheets, 1 by themselves
+SAVE day: saved (debug, world): 1660 KB, 32 pages; 127 pressed points, 969 hidden, 1253 trodden pieces, 1253 in 50 sheets, 0 by themselves, window moved 1 times
+   20 more machines trod: 127 pressed points, 1068 hidden, 1296 trodden pieces, 1296 in 50 sheets, 0 by themselves, window moved 1 times; 0 of 90601 places changed
+   600 m off: 0 pressed points, 0 hidden, 0 trodden pieces, 0 in 0 sheets, 0 by themselves, window moved 2 times
+LOAD day: loaded (debug save); 127 pressed points, 969 hidden, 0 trodden pieces, 0 in 0 sheets, 0 by themselves, window moved 4 times; pressed points 127 -> 127, hidden 969 -> 969; press depth of 90601 places round him: 69 differ by more than 1 mm, most 128.0 mm; he is 0.01 m from where he saved
+   3 s after the load: 127 pressed points, 969 hidden, 1170 trodden pieces, 778 in 37 sheets, 392 by themselves, window moved 4 times; picture before the save against after the load: 4354 pixels differ by more than 6 (flakes, breath and his pose count too), most 150
+ALIKE day after the load: joined against itself 0 pixels differ (most 0); joined against one by one 19 (most 25) of 921600
+HEAL day, joined: 740 pieces after 3 s; the last piece drawn 4.4 s after the load, 1600 drawn in all, 302 frames watched; then 4601 pixels differ by more than 6 from the picture before the save
+HEAL day, one by one, as before there were sheets: 1089 pieces after 3 s; the last piece drawn 3.4 s after the load, 1600 drawn in all, 277 frames watched; then 4226 pixels differ by more than 6 from the picture before the save
+HEAL day, joined: 1045 pieces after 3 s; the last piece drawn 3.5 s after the load, 1600 drawn in all, 289 frames watched; then 4191 pixels differ by more than 6 from the picture before the save
+HEAL day, one by one, as before there were sheets: 1036 pieces after 3 s; the last piece drawn 3.5 s after the load, 1600 drawn in all, 282 frames watched; then 12193 pixels differ by more than 6 from the picture before the save
+he walked 5.3 m along the view line, then was put back
+--- night: 00:00, Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 81, health 100
+RAID night: ground from TerrainOne, size x1.5
+shadow picture 1024, smooth True; 1254 trodden pieces, 1254 in 50 sheets, 0 by themselves
+SAVE night: saved (debug, world): 2046 KB, 40 pages; 200 pressed points, 1736 hidden, 1643 trodden pieces, 1643 in 50 sheets, 0 by themselves, window moved 16 times
+   20 more machines trod: 200 pressed points, 1834 hidden, 1671 trodden pieces, 1671 in 50 sheets, 0 by themselves, window moved 16 times; 0 of 90601 places changed
+   600 m off: 0 pressed points, 0 hidden, 0 trodden pieces, 0 in 0 sheets, 0 by themselves, window moved 17 times
+LOAD night: loaded (debug save); 200 pressed points, 1736 hidden, 0 trodden pieces, 0 in 0 sheets, 0 by themselves, window moved 19 times; pressed points 200 -> 200, hidden 1736 -> 1736; press depth of 90601 places round him: 40 differ by more than 1 mm, most 105.6 mm; he is 0.01 m from where he saved
+   3 s after the load: 200 pressed points, 1736 hidden, 1111 trodden pieces, 781 in 27 sheets, 330 by themselves, window moved 19 times; picture before the save against after the load: 3629 pixels differ by more than 6 (flakes, breath and his pose count too), most 51
+ALIKE night after the load: joined against itself 0 pixels differ (most 0); joined against one by one 1 (most 1) of 921600
+HEAL night, joined: 960 pieces after 3 s; the last piece drawn 4.9 s after the load, 1916 drawn in all, 348 frames watched; then 3558 pixels differ by more than 6 from the picture before the save
+HEAL night, one by one, as before there were sheets: 1033 pieces after 3 s; the last piece drawn 4.9 s after the load, 1916 drawn in all, 345 frames watched; then 2532 pixels differ by more than 6 from the picture before the save
+HEAL night, joined: 1003 pieces after 3 s; the last piece drawn 4.9 s after the load, 1916 drawn in all, 345 frames watched; then 14588 pixels differ by more than 6 from the picture before the save
+HEAL night, one by one, as before there were sheets: 1005 pieces after 3 s; the last piece drawn 4.9 s after the load, 1916 drawn in all, 347 frames watched; then 2681 pixels differ by more than 6 from the picture before the save
+exit 0

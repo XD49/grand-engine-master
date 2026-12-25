@@ -46,11 +46,24 @@ namespace GE.Survival.Swarm
 
     public sealed class SwarmSleeper : MonoBehaviour
     {
+        // WATCH-PLAY-1 step 2 (Lead 12-24): the Watcher's raid. Off = today's raid. On: a beat is still seen and heard but makes no
+        // wave and no breaker (the RaidClock sends them once the gaze has found him); a pulled or dropped core is silent: no beat, no
+        // call, no pull of the swarm, no escape line.
+        public static bool WatcherRaid;
+        public static event System.Action<SwarmSleeper, Vector3, bool> Beat; // every beat, before any wave: the sleeper, where, is its fire lit
+        public static event System.Action<SwarmSleeper> Blasted;             // the core's last blast went off (once)
+        bool CorePulls => (Taken || Dropped) && !Escaped && !WatcherRaid;    // the swarm answers the core itself, off its sleeper
+        bool claimedSwitch;
         public SleeperSettings settings = new SleeperSettings();
         public bool layFire = true; // lay a fire (kindling, sticks, split logs) at the spot and a log pile beside it, unlit
         public float Thaw { get; private set; }           // 0..1
         public float FaceC { get; private set; }          // the warmth at the face now, C
-        public bool Thawed => Thaw >= 1f;
+        // SND-PULSE-2 (the director 12-25): the blast is the last beat. The ice holds until that beat is due, so "thawed" now means the ice is OFF
+        // (the blast has come; with lastBlast off: the thaw is full, as before). ThawFull = the melting itself is done.
+        public bool Thawed => iceOff; bool iceOff; public bool ThawFull => Thaw >= 1f;
+        public float BlastDue { get; private set; } = -1f; // Time.time the blast is fixed for (-1 = not fixed)
+        public float LastBeatT { get; private set; } = -1f; public int BlastsCalledOff { get; private set; }
+        float thawRate; bool preOn; int beatN;
         public bool Taken { get; private set; }
         public bool Escaped { get; private set; }
         // CORE-DROP (Lead 12-20): he fell carrying it: the core lies where he fell (glowing, still pulsing), the swarm gathers on IT;
@@ -76,7 +89,7 @@ namespace GE.Survival.Swarm
         // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play:
         // the last wave's cueUntil held the next Play's first cues back
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; }
+        static void ResetStatics() { All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; WatcherRaid = false; Beat = null; Blasted = null; }
         void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); }
         // SWARM-5: a scene saved with the old defaults (200 alive, 600 in all, waves 4-40, groups of 12) gets the new ones; a value
         // someone set by hand stays (the scene file is not touched)
@@ -91,17 +104,18 @@ namespace GE.Survival.Swarm
         public bool Leads => claimant == this;
         // SIEGE-DEATH: where the breakers go back to when they lose him: the leading (lit, thawing) sleeper's fire spot
         // CORE-DROP: they sit on the dropped core and leave him be unless he comes this near it (no death loop at a wake spot near it)
-        public static bool Guarding(Vector3 me) { var l = Leader(); if (!l || !l.Dropped || l.Escaped) return false; var d = me - l.DropAt; d.y = 0f; return d.magnitude > l.settings.dropGuardM; }
-        public static Vector3? LitSite() { var l = Leader(); return l ? (l.Dropped ? l.DropAt : l.FireSpot) : (Vector3?)null; }
+        public static bool Guarding(Vector3 me) { var l = Leader(); if (!l || !l.Dropped || l.Escaped) return false; if (WatcherRaid) return false; var d = me - l.DropAt; d.y = 0f; return d.magnitude > l.settings.dropGuardM; }
+        public static Vector3? LitSite() { var l = Leader(); return l ? (l.Dropped && !WatcherRaid ? l.DropAt : l.FireSpot) : (Vector3?)null; }
         static SwarmSleeper Leader()
         {
+            if (WatcherRaid && RaidClock.I && RaidClock.I.Running && RaidClock.I.Source && RaidClock.I.Source.setUp) return RaidClock.I.Source; // the raid's own place leads while it runs
             SwarmSleeper best = null; float bt = 0f;
-            foreach (var s in All) { if (!s.setUp) continue; if ((s.Taken || s.Dropped) && !s.Escaped) return s; if (s.Thaw > bt) { bt = s.Thaw; best = s; } }
+            foreach (var s in All) { if (!s.setUp) continue; if (s.CorePulls) return s; if (s.Thaw > bt) { bt = s.Thaw; best = s; } }
             return best;
         }
         void Claim()
         {
-            claimant = this; rig.SetSite(Dropped ? DropAt : transform.position); rig.FollowPlayer = Taken && !Escaped; rig.Target = Dropped ? DropAt : FireSpot;
+            claimant = this; claimedSwitch = WatcherRaid; bool dropped = Dropped && !WatcherRaid; rig.SetSite(dropped ? DropAt : transform.position); rig.FollowPlayer = Taken && !Escaped && !WatcherRaid; rig.Target = dropped ? DropAt : FireSpot;
         }
         public bool Blocks(Vector3 p) => Inside(p.x, p.z); // MOVE-1: the breaker crashes into it
         bool Inside(float x, float z)
@@ -183,7 +197,7 @@ namespace GE.Survival.Swarm
             Find(); if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
             var S = settings; float now = Time.time, dt = Time.deltaTime; var pl = rig.Host.Player.transform;
             if (!setUp) Arm();
-            { var ld = Leader(); if (ld == this && claimant != this) Claim(); }
+            { var ld = Leader(); if (ld == this && (claimant != this || claimedSwitch != WatcherRaid)) Claim(); }
             // lay it once; again if the wood fire was set up anew (a new piece pool loses the laid fire: seen in the gate 12-19)
             if (layFire && fire && fire.Ready && (!laid || laidW != fire.W)) { laid = true; laidW = fire.W; laidSet.Clear(); LayFire(); }
             if (Taken && !Escaped && cbody && cbody.Dying) Drop(pl.position); // he fell with it
@@ -204,7 +218,7 @@ namespace GE.Survival.Swarm
         {
             var S = settings;
             {
-                setUp = true; blockedSet = true;
+                setUp = true; blockedSet = true; RaidClock.Ensure();
                 if (blockRig != rig) { blockRig = rig; var prev = rig.Blocked; baseBlocked = prev; } // what blocked the flow before any sleeper (kept once)
                 var b0 = baseBlocked; rig.Blocked = (x, z) => { foreach (var s in All) if (s.setUp && s.Inside(x, z)) return true; return b0 != null && b0(x, z); };
                 if (claimant == null || claimant == this || !claimant.isActiveAndEnabled) Claim();
@@ -221,25 +235,37 @@ namespace GE.Survival.Swarm
             {
                 FaceC = GateFaceC >= 0f ? GateFaceC : fire && fire.W != null ? fire.W.FeltC(Front + Vector3.up * (S.blockM.y * 0.45f)) : 0f;
                 float rate = !FireLit ? 0f : Mathf.Clamp01((FaceC - S.stallC) / Mathf.Max(0.1f, S.fullC - S.stallC)) / Mathf.Max(1f, S.thawS);
-                float was = Thaw; Thaw = Mathf.Min(1f, Thaw + rate * dt);
-                if (Thawed && was < 1f) IceOff();
+                thawRate = rate; Thaw = Mathf.Min(1f, Thaw + rate * dt); bool lastRule = S.lastBlast && !GateBlastOff;
+                if (Thaw >= 1f && !lastRule) IceOff(); // blast off: all as before, the ice breaks at once
+                // the fire went out in the last gap before the thaw was full: the blast is called off
+                if (BlastDue >= 0f && Thaw < 1f && !FireLit) { Debug.Log($"SLEEPER the blast is called off: the fire went out {BlastDue - now:0.00} s before it, thaw {Thaw:0.000}"); BlastDue = -1f; BlastsCalledOff++; RaidSound.CallOff(this); }
+                if (BlastDue >= 0f && now >= BlastDue) { Debug.Log($"SLEEPER the last beat is the blast: {now - LastBeatT:0.00} s after beat {Pulses} (fixed {BlastDue - LastBeatT:0.00} s after it; thaw {Thaw:0.000} set to 1)"); Thaw = 1f; BlastDue = -1f; IceOff(); }
                 Ice();
             }
             // ---- pulses ----
             if (!Escaped)
             {
-                bool go = Taken || Dropped || (Thaw >= S.pulseFrom && FireLit); // the fire out: the pulses (and so the waves) stop with it
-                if (!go) nextPulse = -1f;
+                bool lastRule = S.lastBlast && !GateBlastOff, holds = lastRule && !Thawed && Thaw >= 1f; // the thaw is full and the ice holds: the beats and the blast need no fire any more
+                bool go = CorePulls || (!Taken && !Dropped && Thaw >= S.pulseFrom && (FireLit || holds)); // the fire out: the pulses (and so the waves) stop with it
+                if (!go) { nextPulse = -1f; beatN = 0; if (preOn) { preOn = false; RaidSound.PulseOff(); } }
                 if (go && nextPulse < 0f) nextPulse = now;
                 bool quiet = Quiet(now); if (!quiet && quietLog) { quietLog = false; Debug.Log($"SLEEPER the quiet after the blast is over ({S.blastQuietS:0.0} s): the pulses go on"); }
-                if (go && !quiet && now >= nextPulse) { Pulse(pl); nextPulse = now + Every(now); }
+                if (go && !quiet && BlastDue < 0f && now >= nextPulse)
+                {
+                    Pulse(pl); float ev = Every(now); nextPulse = now + ev;
+                    // look ahead: at this speed the thaw is done before the next beat (or is done already): the next beat is the blast, its time fixed now
+                    if (lastRule && !Thawed && !Taken && !Dropped && Thaw + thawRate * ev >= 1f) { BlastDue = nextPulse; RaidSound.BlastSet(this); Debug.Log($"SLEEPER the next beat is the blast: fixed {ev:0.00} s after beat {Pulses} (thaw {Thaw:0.000}, {thawRate * 100f:0.00} % a second)"); }
+                }
+                // heard: the pulse's file starts before the beat, so its hit lands on it (the first beat cannot be known early)
+                if (go && !quiet && BlastDue < 0f && !preOn && nextPulse > now && beatN > 0 && nextPulse - now <= RaidSound.LeadS(beatN + 1)) { preOn = true; RaidSound.PulseFile(this, beatN + 1, PulseSrc(pl), nextPulse - now); }
             }
+            RaidSound.Feed(this, PulseSrc(pl), !Thawed && !Taken && !Dropped && Thaw > 0f, FireLit || (S.lastBlast && !GateBlastOff && !Thawed && Thaw >= 1f), cbody && cbody.Dying);
             if (rig.Alive > MaxAliveSeen) MaxAliveSeen = rig.Alive;
             AfterThaw(now);
             // ---- the take ----
             if ((Thawed || Dropped) && !Taken && !(cbody && cbody.Dying)) TakeIt(pl);
             // ---- carried: the escape line ----
-            if (Taken && !Escaped) { var d = pl.position - transform.position; d.y = 0f; if (d.magnitude >= S.escapeM) Escape(); }
+            if (Taken && !Escaped && !WatcherRaid) { var d = pl.position - transform.position; d.y = 0f; if (d.magnitude >= S.escapeM) Escape(); }
             // ---- seen: the core's glow (brighter with the thaw), the flash of a pulse ----
             flash = Mathf.Max(0f, flash - dt / 0.8f);
             float asleep = Taken || Dropped || FireLit ? 1f : 0f; // the fire out: the core's glow goes out with it (the thaw kept)
@@ -256,17 +282,18 @@ namespace GE.Survival.Swarm
             return Mathf.Lerp(S.carryEveryS.x, S.carryEveryS.y, Mathf.Clamp01((now - TakenT) / Mathf.Max(1f, S.carrySlowS)));
         }
 
+        Vector3 PulseSrc(Transform pl) => Taken ? pl.position + Vector3.up : core.position; /* dropped: the core on the snow */
         void Pulse(Transform pl)
         {
-            var S = settings; Pulses++; PulseTimes.Add(Time.time); flash = 1f;
+            var S = settings; Pulses++; PulseTimes.Add(Time.time); flash = 1f; LastBeatT = Time.time;
             var at = Taken ? pl.position : Dropped ? DropAt : transform.position; at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z) + 0.25f;
+            Beat?.Invoke(this, at, FireLit);
             rings.Add((Time.time, at));
-            // heard: the knock and the whine, 3D near, flat (and quieter) far, so the far player still hears it call
-            var src = Taken ? pl.position + Vector3.up : core.position; /* dropped: the core on the snow */ float far = Vector3.Distance(src, rig.Host.Camera ? rig.Host.Camera.transform.position : pl.position);
-            if (far < 40f) { Sfx.Play("core_pulse_knock", src, 1f, Random.Range(0.9f, 1f)); Sfx.Play("core_whine_rise", src, 0.55f, 0.9f + 0.25f * Thaw); }
-            else { float v = Mathf.Lerp(0.8f, 0.25f, Mathf.InverseLerp(40f, 160f, far)); Sfx.Play2D("core_pulse_knock", v, 0.9f); Sfx.Play2D("core_whine_rise", v * 0.5f, 0.9f + 0.25f * Thaw); }
+            // heard (SND-PULSE-2): the pulse the director chose, two files taking turns, flat, its own players; the old knock and whine are gone from the beat
+            beatN = preOn ? beatN + 1 : 1; RaidSound.Beat(this, beatN, PulseSrc(pl), preOn, !Taken && !Dropped); preOn = false;
             int wave = 0;
             if (Taken) { if (life) life.Call(pl.position, S.callM); }
+            else if (WatcherRaid) { } // the beat only calls the Watcher: the raid clock sends the machines
             else if (Dropped) { } // no call to him and no wave: they are already gathering on the core
             else
             {
@@ -282,45 +309,25 @@ namespace GE.Survival.Swarm
         // several sides at once); clumps and lines by turns
         // FIRST-RAID-1b (Lead 12-20): a cue where a wave comes from (Sound's wave_cue_legs; the horn behind the Alt+T switch); one at a time
         public static bool WaveHorn; static float cueUntil = -99f; public int Cues { get; private set; } // read-out (gates)
-        void Cue(Vector3 at) { if (Time.time < cueUntil) return; cueUntil = Time.time + 8f; Cues++; Sfx.Play(WaveHorn ? "wave_cue_horn" : "wave_cue_legs", at + Vector3.up, 1f); }
+        void Cue(Vector3 at) { if (Time.time < cueUntil) return; Cues++; CueAt(at); }
         int SpawnWave(int n, Vector3 player)
         {
-            var S = settings; int groups = Mathf.Max(1, Mathf.CeilToInt(n / (float)Mathf.Max(1, S.groupMax))), sides = Mathf.Clamp(groups, 1, Mathf.Max(1, S.sidesMax));
-            float a0 = Random.value * 360f; int made = 0, left = n;
-            for (int gi = 0; gi < groups; gi++)
-            {
-                int size = Mathf.CeilToInt(left / (float)(groups - gi)); left -= size;
-                float side = a0 + (gi % sides) * 360f / sides + Random.Range(-18f, 18f), extra = (gi / sides) * 7f; // more groups on one side come from further back
-                var p = Spot(side, extra, player); if (p == null) continue;
-                made += rig.SpawnGroup(p.Value, FireSpot - p.Value, size, (Pulses + gi) % 3 == 0 ? SwarmRig.Shape.Line : SwarmRig.Shape.Clump);
-                if (gi == 0) Cue(p.Value);
-            }
+            int made = SwarmWaves.Send(rig, settings, transform.position, FireSpot, n, player, Pulses, Cue);
             Spawned += made; return made;
-        }
-        // an open reachable spot spawnM out round the sleeper near this bearing, not near the player
-        Vector3? Spot(float bearingDeg, float extraM, Vector3 player)
-        {
-            var S = settings; var g = rig.Host.Ground;
-            for (int tries = 0; tries < 16; tries++)
-            {
-                float a = (bearingDeg + (tries == 0 ? 0f : Random.Range(-40f, 40f) * (1f + tries / 8f))) * Mathf.Deg2Rad, r = Random.Range(S.spawnM.x, S.spawnM.y) + extraM;
-                var p = transform.position + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r;
-                if (!g.Contains(p.x, p.z) || !rig.Reachable(p)) continue;
-                var dp = p - player; dp.y = 0f; if (dp.magnitude < S.notNearPlayerM) continue;
-                p.y = g.SurfaceHeight(p.x, p.z); return p;
-            }
-            return null;
         }
         void SpawnBreaker(Vector3 player)
         {
-            var p = Spot(Random.value * 360f, 8f, player); if (p == null) return;
+            var p = SwarmWaves.Spot(rig, settings, transform.position, Random.value * 360f, 8f, player); if (p == null) return;
             SwarmBreaker.Make(p.Value, player - p.Value); Breakers++; Debug.Log($"SLEEPER a wall breaker comes ({SwarmBreaker.All.Count + 1} alive)");
         }
+        // the raid clock's waves carry the same cue
+        internal static void CueAt(Vector3 at) { if (Time.time < cueUntil) return; cueUntil = Time.time + 8f; Sfx.Play(WaveHorn ? "wave_cue_horn" : "wave_cue_legs", at + Vector3.up, 1f); }
         // gates: freeze it again (the thaw, the ice, the core back in its window; the counts from zero)
         public void Refreeze()
         {
             if (Dropped || core.parent != transform) { core.SetParent(transform, false); if (coreHomeSet) core.localPosition = coreHome; core.localRotation = Quaternion.identity; }
-            Dropped = false; Drops = 0;
+            Dropped = false; Drops = 0; if (RaidClock.I) RaidClock.I.Forget(this);
+            iceOff = false; BlastDue = -1f; LastBeatT = -1f; BlastsCalledOff = 0; preOn = false; beatN = 0; RaidSound.Stop();
             Thaw = 0f; Taken = false; Escaped = false; Pulses = 0; Spawned = 0; MaxAliveSeen = 0; Breakers = 0; nextPulse = -1f; flash = 0f; TakenT = -1f; ThawT = -1f; BlastT = -1f; FirstBackS = -1f;
             PulseTimes.Clear(); WaveSizes.Clear(); rings.Clear(); if (carried) Destroy(carried.gameObject); carried = null;
             core.gameObject.SetActive(true); ice.gameObject.SetActive(true); Ice(); if (life) life.Lost = false; if (Leads) { rig.FollowPlayer = false; rig.Target = FireSpot; }
@@ -333,7 +340,7 @@ namespace GE.Survival.Swarm
             var d = core.position - pl.position; d.y = 0f; var cf = cam.forward; cf.y = 0f; var tc = core.position - cam.position; tc.y = 0f;
             if (d.magnitude > S.takeM || Vector3.Angle(cf, tc) > S.takeDeg) { TakeHold = 0f; return; }
             Aimed = true; var kb = Keyboard.current; bool hold = (kb != null && kb.fKey.isPressed) || GateTake;
-            var say = fire; // the top-line word, as the buried box and the frozen soldier
+            var say = GE.Survival.Core.OldHud.Off ? null : fire; // the top-line word, as the buried box and the frozen soldier; the one HUD has its own prompt for it
             if (!hold) { TakeHold = 0f; if (say) say.Say("the core: hold F to take it", 0.3f); return; }
             TakeHold += Time.deltaTime; if (say) say.Say("prying it loose...", 0.3f);
             if (TakeHold >= S.takeHoldS) TakeNow(pl);
@@ -341,7 +348,7 @@ namespace GE.Survival.Swarm
         public static bool GateTake;
         public void TakeNow(Transform pl)
         {
-            if (Taken) return; Taken = true; Dropped = false; TakenT = Time.time; TakeHold = 0f; nextPulse = Time.time + settings.carryEveryS.x;
+            if (Taken) return; Taken = true; Dropped = false; TakenT = Time.time; RaidSound.CoreTaken(this); TakeHold = 0f; nextPulse = Time.time + settings.carryEveryS.x;
             bool inPack = GiveCore != null && GiveCore();
             Sfx.Play("ice_crack_big", core.position, 0.9f, 0.8f); Sfx.Play("core_pulse_knock", core.position, 1f, 1.1f);
             core.gameObject.SetActive(false); coreLight.intensity = 0f;
@@ -350,7 +357,7 @@ namespace GE.Survival.Swarm
             carried.SetParent(pl, false); carried.localPosition = new Vector3(0f, 1.25f, -0.32f); carried.localScale = Vector3.one * 0.32f;
             carried.GetComponent<Renderer>().sharedMaterial = Lit(new Color(0.35f, 0.2f, 0.12f), coreGlow * 1.5f, 0.6f);
             var l = new GameObject("carried core light").AddComponent<Light>(); l.transform.SetParent(carried, false); l.type = LightType.Point; l.color = coreGlow; l.range = 6f; l.intensity = 0.4f; l.shadows = LightShadows.None;
-            Claim(); rig.FollowPlayer = true; // the swarm's flow now leads to him (this sleeper leads now)
+            Claim(); rig.FollowPlayer = !WatcherRaid; // the swarm's flow now leads to him (this sleeper leads now)
             Debug.Log($"SLEEPER core taken{(ThawT > 0f ? $" {Time.time - ThawT:0.0} s after the thaw" : "")}{(inPack ? " into the pack" : " (no inventory row yet: carried flag only)")}");
         }
         void Escape()
@@ -384,6 +391,7 @@ namespace GE.Survival.Swarm
         {
             var S = settings; var c = transform.position; var g = rig && rig.Host != null ? rig.Host.Ground : null; if (g != null) c.y = g.SurfaceHeight(c.x, c.z) + 0.25f;
             BlastT = Time.time; quietLog = S.blastQuietS > 0f; blastAt = c; BlastKilled = 0; BlastThrown = 0; BlastBreakers = 0; flash = 1.6f;
+            if (RaidClock.I) RaidClock.I.Hold(S.blastQuietS); // no new wave from the Watcher's raid either
             float k2 = S.blastKillM * S.blastKillM, p2 = S.blastPushM * S.blastPushM;
             if (rig) for (int k = 0; k < rig.Count; k++)
             {
@@ -396,17 +404,19 @@ namespace GE.Survival.Swarm
                 if (!b || b.Now == SwarmBreaker.State.Dead) continue; var d = b.transform.position - c; d.y = 0f; if (d.sqrMagnitude >= p2) continue;
                 b.Blast((d.sqrMagnitude > 1e-3f ? d.normalized : transform.forward) * S.blastThrowM, S.blastDownS); BlastBreakers++;
             }
+            GE.Survival.Loop.GunPlay.LoopGun.TellBlast(c, S.blastKillM); // ENV-1: ice opens under it
             // seen: the snow thrown up over the whole push ring (the ring racing out is drawn in Rings), the core flares
             var dust = rig ? rig.GetComponent<SwarmDust>() : null; if (dust) dust.Burst(c, 1.5f, S.blastPushM, 320, 8f, 3.5f);
             if (rig) for (int i = 0; i < 8; i++) rig.Debris(c + Random.insideUnitSphere * 1.5f + Vector3.up, 6, Vector3.up * 3f, 6f);
             // heard: a heavy boom, distinct from the pulse's knock (placeholders until Sound makes core_blast_boom): low crash + low knock + low ice crack
             var cam = rig && rig.Host != null && rig.Host.Camera ? rig.Host.Camera.transform.position : c; float far = Vector3.Distance(cam, c);
             float v = Mathf.Lerp(1f, 0.45f, Mathf.InverseLerp(20f, 160f, far));
-            Sfx.Play2D(BoomAlt ? "core_blast_boom_alt" : "core_blast_boom", v, 1f); Sfx.Play("ice_crack_big", c, 1f, 0.6f); /* PULSE-1b: Sound's SND-RAID-2 boom (01, the deeper; 02 behind the Alt+T switch) */
+            RaidSound.Blast(this, v, far); if (!RaidSound.Proposals) Sfx.Play("ice_crack_big", c, 1f, 0.6f); /* SND-PULSE-2: core_blast_big, its own player; P2: no ice crack with it */ /* PULSE-1b: Sound's SND-RAID-2 boom (01, the deeper; 02 behind the Alt+T switch) */
             if (BlastKilled > 0) Sfx.Play("machine_die", c, 1f, 0.8f);
             // the view shakes (he is not hurt): hardest inside the push ring, none past 60 m
             shakeK0 = Mathf.Lerp(1f, 0f, Mathf.InverseLerp(S.blastPushM, 60f, far)); if (!gun) gun = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>();
             Debug.Log($"SLEEPER last pulse blast: killed {BlastKilled} within {S.blastKillM:0} m, threw {BlastThrown} out to {S.blastPushM:0} m back {S.blastThrowM:0} m (down {S.blastDownS:0.0} s), breakers thrown {BlastBreakers}; {rig?.Alive} alive after");
+            Blasted?.Invoke(this);
         }
         void AfterThaw(float now)
         {
@@ -416,10 +426,11 @@ namespace GE.Survival.Swarm
             if (FirstBackS < 0f) foreach (var b in SwarmBreaker.All) { if (!b || b.Now == SwarmBreaker.State.Dead) continue; var d = b.transform.position - c; d.y = 0f; if (d.sqrMagnitude < b2) { FirstBackS = now - ThawT; break; } }
             if (FirstBackS >= 0f) Debug.Log($"SLEEPER first body back within {BackM:0} m of the core {FirstBackS:0.0} s after the thaw (blast {(BlastT > 0f ? $"on: killed {BlastKilled}, thrown {BlastThrown}, breakers {BlastBreakers}, quiet {settings.blastQuietS:0.0} s" : "off")})");
         }
-        public void GateThaw() { if (Thawed) return; Thaw = 1f; IceOff(); Ice(); } // gates: thawed at once
+        public void GateThaw() { if (Thawed) return; Thaw = 1f; BlastDue = -1f; IceOff(); Ice(); } // gates: thawed at once (the blast at once, no breath)
         void IceOff()
         {
-            ice.gameObject.SetActive(false); Sfx.Play("ice_crack_big", core.position, 1f, 1f);
+            iceOff = true; bool blasts = settings.lastBlast && !GateBlastOff; if (!blasts) RaidSound.NoBlast(this);
+            ice.gameObject.SetActive(false); if (!blasts || !RaidSound.Proposals) Sfx.Play("ice_crack_big", core.position, 1f, 1f); /* P2: no crack under the blast; blast off: the crack is the only sound */
             if (rig) for (int i = 0; i < 4; i++) rig.Debris(transform.position + new Vector3(Random.Range(-1.5f, 1.5f), settings.blockM.y * Random.value, Random.Range(-1.2f, 1.2f)), 6, Vector3.up * 1.5f, 3f);
             Debug.Log("SLEEPER thawed: the ice cracks off");
             ThawT = Time.time; FirstBackS = -1f; if (settings.lastBlast && !GateBlastOff) Blast();
@@ -540,6 +551,145 @@ namespace GE.Survival.Swarm
             m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)(additive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             m.SetColor("_BaseColor", c); if (!additive) m.SetFloat("_Smoothness", smooth); return m;
+        }
+    }
+    // SND-PULSE-2 (the director chose every sound by ear, 12-25; reports/sound/snd-pulse-2/SND-PULSE-2.md): the raid's own sound players.
+    // Flat (2D), pitch exactly 1, their own players (two for the pulse; one each for the rise, the energy, the breath, the blast, the ringing),
+    // all following Sfx.Master. Sound's proposals P1 to P5 sit behind ONE switch (Proposals, on); P6 is Ringing.
+    public sealed class RaidSound : MonoBehaviour
+    {
+        public static bool Proposals = true; // P1 volume with distance, P2 no ice cracks at the blast, P3 (nothing to build), P4 the rise fades with the fire, P5 see World
+        public static bool Ringing = true;   // P6: off = no ringing tone (the world still goes silent and comes back)
+        public const float RiseVol = 0.20f, RingVol = 0.162f, EnergyTop = 0.614f, BreathLeadS = 3.02f, HushS = 0.12f, PulseFadeS = 2.2f, RingNearM = 40f, SilentS = 8f, BackS = 5.5f, GroupQuiet = 0.25f;
+        public static RaidSound I { get; private set; }
+        public static readonly List<string> Events = new List<string>(); // gates: what was started and when (Time.time)
+        /// <summary>the rest of the world's volume now, 0..1 (wind, steps, fire...): 0 in the silence after the blast</summary>
+        public static float World { get; private set; } = 1f; public static float WorldHz { get; private set; } = 22000f;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; Events.Clear(); World = 1f; WorldHz = 22000f; Sfx.WorldBack(); Proposals = true; Ringing = true; }
+
+        /// <summary>the loudest playing pulse source's own volume now (a gate reads it: the Checker 12-25, the pulse mend was not proved by the world factor alone)</summary>
+        public float PulseVolNow { get { float v = -1f; for (int k = 0; k < 2; k++) if (pulse[k] && pulse[k].isPlaying) v = Mathf.Max(v, pulse[k].volume); return v; } }
+        AudioSource[] pulse = new AudioSource[2]; float[] pW = { 1f, 1f }, pTo = { 1f, 1f }, pRate = { 0f, 0f }; float pulseHush = 1f;
+        AudioSource rise, energy, breath, blast, ring; float riseW, riseTo, riseRate, riseFrom = -1f, enW, enTo, enRate, brW = 1f, brTo = 1f, brRate, blastV;
+        float preW = 1f, preTo = 1f, preRate; // the world before the blast: down with the breath's end, back if the blast is called off
+        float ringT0 = -1f, dist = 1f, far; bool riseBegun, enDone, breathOn, hushed, paused, dying; SwarmSleeper owner;
+        public float RiseNow => riseW; public float EnergyNow => enW; public bool BreathPlaying => breath && breath.isPlaying; public bool RingPlaying => ring && ring.isPlaying;
+
+        static void Say(string s) { Events.Add($"{Time.time:0.00} {s}"); Debug.Log($"RAIDSOUND t {Time.time:0.00}: {s}"); }
+        static RaidSound Ensure()
+        {
+            if (I) return I; var go = new GameObject("RaidSound (SND-PULSE-2)"); I = go.AddComponent<RaidSound>();
+            I.pulse[0] = I.Src("pulse_3_big", false); I.pulse[1] = I.Src("pulse_1_big", false); I.rise = I.Src("rise_loop_slow", true); I.energy = I.Src("energy_loop", true);
+            I.breath = I.Src("breath_in", false); I.blast = I.Src("core_blast_big", false); I.ring = I.Src("blast_ringing", false); return I;
+        }
+        AudioSource Src(string clip, bool loop)
+        {
+            var s = new GameObject(clip).AddComponent<AudioSource>(); s.transform.SetParent(transform, false); s.clip = Resources.Load<AudioClip>("RaidSound/" + clip); if (!s.clip) Debug.LogWarning("RAIDSOUND no clip " + clip);
+            s.playOnAwake = false; s.loop = loop; s.spatialBlend = 0f; s.pitch = 1f; s.volume = 0f; s.dopplerLevel = 0f; s.ignoreListenerVolume = true; s.bypassListenerEffects = true; s.bypassReverbZones = true; return s;
+        }
+        void OnDestroy() { if (I == this) I = null; World = 1f; WorldHz = 22000f; Sfx.WorldBack(); } // a load, a restart: stop at once, the world's full sound back
+        float Far(Vector3 src) { var cam = Camera.main; far = cam ? Vector3.Distance(cam.transform.position, src) : 0f; dist = Proposals ? Mathf.Lerp(1f, 0.45f, Mathf.InverseLerp(20f, 160f, far)) : 1f; return far; }
+
+        /// <summary>seconds the pulse's file starts before its beat: the hit comes 0.12 s into pulse_3_big (odd beats), 0.25 s into pulse_1_big (even beats)</summary>
+        public static float LeadS(int beat) => beat % 2 == 1 ? 0.12f : 0.25f;
+        internal static void PulseFile(SwarmSleeper s, int beat, Vector3 src, float before)
+        {
+            var r = Ensure(); r.owner = s; r.Far(src); int k = beat % 2 == 1 ? 0 : 1; var a = r.pulse[k]; if (!a.clip) return;
+            r.pW[k] = r.pTo[k] = 1f; r.pRate[k] = 0f; a.Stop(); a.time = 0f; a.volume = r.dist * Sfx.Master * r.pulseHush * Sfx.World; a.Play(); /* the Lead 12-25: the pulse goes through the world factor like every other sound (it played full over the ringing) */ Say($"pulse file {a.clip.name} started {before:0.000} s before beat {beat}");
+        }
+        internal static void Beat(SwarmSleeper s, int beat, Vector3 src, bool fileRuns, bool atSleeper)
+        {
+            var r = Ensure(); r.owner = s; r.Far(src);
+            if (!fileRuns) PulseFile(s, 1, src, 0f); // the first beat, the first after the fire is lit again: on the beat, always pulse_3_big (its hit 0.12 s late)
+            Say($"beat {s.Pulses} (file turn {beat}), {r.far:0} m away, volume x{r.dist:0.00}");
+            if (!atSleeper) return; // a carried or dropped core: the pulse only
+            if (!r.riseBegun) { r.riseBegun = true; r.riseFrom = Time.time + 2.7f; Say("the rise is due 2.7 s after this first beat, in over 6 s"); }
+            r.riseTo = 1f; r.riseRate = 1f / 6f;
+        }
+        /// <summary>a beat called off after its file began: out in 0.1 s</summary>
+        internal static void PulseOff() { if (!I) return; for (int k = 0; k < 2; k++) { I.pTo[k] = 0f; I.pRate[k] = 10f; } Say("the pulse's file fades out in 0.1 s (its beat was called off)"); }
+        internal static void BlastSet(SwarmSleeper s) { var r = Ensure(); r.owner = s; r.breathOn = false; r.hushed = false; }
+        internal static void CallOff(SwarmSleeper s)
+        {
+            if (!I || I.owner != s) return; var r = I; r.pulseHush = 1f;
+            if (r.breathOn) { r.brTo = 0f; r.brRate = 1f / 0.3f; Say("the blast is called off: the breath fades out in 0.3 s"); }
+            if (r.hushed) { r.enDone = false; r.enTo = 1f; r.enRate = 0.5f; r.riseTo = Proposals ? 0f : 1f; r.riseRate = 0.5f; Say("the energy and the world come back in 2 s"); }
+            r.preTo = 1f; r.preRate = 0.5f; r.breathOn = false; r.hushed = false;
+        }
+        internal static void Blast(SwarmSleeper s, float v, float farM)
+        {
+            var r = Ensure(); r.owner = s; r.far = farM; r.blastV = v;
+            for (int k = 0; k < 2; k++) if (r.pulse[k].isPlaying && r.pW[k] * r.pulseHush > 0.01f) { r.pTo[k] = 0f; r.pRate[k] = 10f; } // a pulse still sounding (a gate's thaw at once): out in 0.1 s
+            r.riseW = r.riseTo = 0f; r.enW = r.enTo = 0f; r.enDone = true; r.breathOn = false; r.hushed = false; r.pulseHush = 1f;
+            if (r.blast.clip) { r.blast.Stop(); r.blast.time = 0f; r.blast.volume = v * Sfx.Master; r.blast.Play(); }
+            bool near = farM <= RingNearM;
+            if (near) { r.ringT0 = Time.time; r.preW = r.preTo = 1f; if (Ringing && r.ring.clip) { r.ring.Stop(); r.ring.time = 0f; r.ring.volume = RingVol * Sfx.Master; r.ring.PlayDelayed(0.05f); } }
+            else { r.preTo = 1f; r.preRate = 0.5f; }
+            Say($"BLAST core_blast_big, volume x{v:0.00}, {farM:0} m away; {(near ? (Ringing ? "the ringing starts 0.05 s later, the world silent 8 s" : "no ringing tone (switch off), the world silent 8 s") : "past 40 m: no ringing, the world stays")}");
+        }
+        /// <summary>the ice came off with the blast switched off: the energy stops in 0.5 s</summary>
+        internal static void NoBlast(SwarmSleeper s) { if (!I) return; I.enDone = true; I.enTo = 0f; I.enRate = 2f; I.riseTo = 0f; I.riseRate = 2f; }
+        internal static void CoreTaken(SwarmSleeper s) { if (!I) return; I.riseTo = 0f; I.riseRate = 2f; I.enTo = 0f; I.enRate = 2f; I.enDone = true; Say("the core is taken: the rise fades out in 0.5 s"); }
+        /// <summary>a gate froze it again, a new start: everything stops at once</summary>
+        public static void Stop()
+        {
+            if (!I) return; var r = I; foreach (var a in r.GetComponentsInChildren<AudioSource>()) { a.Stop(); a.volume = 0f; }
+            r.riseW = r.riseTo = r.enW = r.enTo = 0f; r.riseBegun = false; r.riseFrom = -1f; r.enDone = false; r.breathOn = false; r.hushed = false; r.pulseHush = 1f; r.brW = r.brTo = 1f; r.preW = r.preTo = 1f; r.ringT0 = -1f; r.owner = null; r.paused = false;
+            World = 1f; WorldHz = 22000f; Sfx.WorldBack();
+        }
+        /// <summary>every frame from each sleeper: the one that melts (or beat last) owns the loops</summary>
+        internal static void Feed(SwarmSleeper s, Vector3 src, bool melting, bool fireOn, bool dead)
+        {
+            if (!I) { if (!melting) return; Ensure(); }
+            var r = I; if (melting && r.owner != s && (r.owner == null || r.enDone)) { r.owner = s; r.enDone = false; r.hushed = false; r.breathOn = false; } /* 12-25 (the Checker): the NEXT sleeper's thaw takes the sound over once the last one's blast or taken core is done; before, it never got its core energy sound */ if (r.owner != s) return; r.Far(src); r.dying = dead;
+            // the energy: from the first melting, in over 3 s, louder with the thaw; the fire out: it holds its level
+            if (melting && !r.enDone && !r.hushed) { if (r.enTo < 1f && r.enW <= 0f) Say($"the energy starts (thaw {s.Thaw:0.000}), in over 3 s"); r.enTo = 1f; r.enRate = 1f / 3f; }
+            r.enLevel = EnergyTop * Mathf.Pow(10f, -24f * (1f - s.Thaw) / 20f);
+            // P4: the fire out: the rise fades out in 2 s (in again with the next beat)
+            if (Proposals && !fireOn && r.riseTo > 0f && !s.Taken && !s.Dropped) { r.riseTo = 0f; r.riseRate = 0.5f; Say("the fire is out: the rise fades out in 2 s"); }
+            // the blast is fixed: the breath 3.02 s before it, the last pulse fading over the 2.2 s before the breath's end, then 0.12 s of nothing
+            float due = s.BlastDue;
+            if (due >= 0f)
+            {
+                float left = due - Time.time;
+                if (!r.breathOn && left <= BreathLeadS) { r.breathOn = true; r.brW = r.brTo = 1f; r.brRate = 0f; if (r.breath.clip) { r.breath.Stop(); r.breath.time = Mathf.Clamp(BreathLeadS - left, 0f, r.breath.clip.length - 0.05f); r.breath.volume = r.dist * Sfx.Master; r.breath.Play(); } Say($"the breath starts {left:0.000} s before the blast"); }
+                r.pulseHush = Mathf.Clamp01((left - HushS) / PulseFadeS);
+                if (!r.hushed && left <= HushS) { r.hushed = true; r.riseTo = 0f; r.riseRate = 20f; r.enTo = 0f; r.enRate = 20f; bool near = r.far <= RingNearM; if (near) { r.preTo = 0f; r.preRate = 20f; } Say($"{left:0.000} s before the blast: the rise and the energy stop (0.05 s){(near ? ", the world goes silent" : "")}"); }
+            }
+        }
+        float enLevel;
+
+        void Update()
+        {
+            // he died: everything out in 0.5 s, the ringing gone and the world's sound back at once; the game paused: these pause with it
+            float dt = dying ? Time.unscaledDeltaTime : Time.deltaTime;
+            if (dying) { riseTo = 0f; riseRate = 2f; enTo = 0f; enRate = 2f; brTo = 0f; brRate = 2f; for (int k = 0; k < 2; k++) { pTo[k] = 0f; pRate[k] = 2f; } if (ring.isPlaying) ring.Stop(); ringT0 = -1f; preW = preTo = 1f; }
+            bool stop = Time.timeScale <= 0f && !dying;
+            if (stop != paused) { paused = stop; foreach (var a in GetComponentsInChildren<AudioSource>()) { if (stop) a.Pause(); else a.UnPause(); } }
+            if (paused) return;
+            float m = Sfx.Master;
+            for (int k = 0; k < 2; k++) { pW[k] = Mathf.MoveTowards(pW[k], pTo[k], pRate[k] * dt); if (pulse[k].isPlaying) { pulse[k].volume = Mathf.Clamp01(dist * m * pW[k] * pulseHush * Sfx.World); if (pW[k] <= 0f) pulse[k].Stop(); } }
+            if (riseBegun && Time.time >= riseFrom) riseW = Mathf.MoveTowards(riseW, riseTo, riseRate * dt); else if (riseTo <= 0f) riseW = Mathf.MoveTowards(riseW, 0f, riseRate * dt);
+            if (rise.clip) { if (riseBegun && Time.time >= riseFrom && !rise.isPlaying) { rise.time = 0f; rise.Play(); Say("the rise loop starts (it runs on under the beats)"); } rise.volume = Mathf.Clamp01(RiseVol * dist * m * riseW); }
+            enW = Mathf.MoveTowards(enW, enTo, enRate * dt);
+            if (energy.clip) { if (enW > 0f && !energy.isPlaying) { energy.time = 0f; energy.Play(); } energy.volume = Mathf.Clamp01(enLevel * dist * m * enW); }
+            brW = Mathf.MoveTowards(brW, brTo, brRate * dt); if (breath.isPlaying) { breath.volume = Mathf.Clamp01(dist * m * brW); if (brW <= 0f) breath.Stop(); }
+            if (blast.isPlaying) blast.volume = Mathf.Clamp01(blastV * m);
+            if (ring.isPlaying) ring.volume = Mathf.Clamp01(RingVol * m);
+            // the rest of the world: silent from the breath's end, 8 s after the blast, then back over 5.5 s, muffled (350 Hz opening to 16 kHz)
+            preW = Mathf.MoveTowards(preW, preTo, preRate * dt); float w = preW, hz = 22000f;
+            if (ringT0 >= 0f)
+            {
+                float t = Time.time - ringT0;
+                if (t < SilentS) w = 0f;
+                else if (t < SilentS + BackS) { w = Mathf.Pow((t - SilentS) / BackS, 1.5f); hz = t < SilentS + 0.5f ? 350f : 350f * Mathf.Pow(16000f / 350f, (t - SilentS - 0.5f) / (BackS - 0.5f)); }
+                else { ringT0 = -1f; Say("the world's sound is whole again"); }
+            }
+            World = w; WorldHz = hz;
+            // heard: through the one sound player (Core/Sfx.cs): the world's factor, the gun's and the machines' factor (P5: a quarter, muffled), a low-pass on its players.
+            // This page's own players do not go through it; neither do his gasps (ColdBody) and the wall breaker's whine (SwarmBreaker), which stay as they are.
+            if (w >= 1f && hz >= 21000f) { if (!Sfx.WorldAsEver) Sfx.WorldBack(); else Sfx.Apply(); }
+            else { Sfx.World = w; Sfx.Group = Proposals ? Mathf.Max(w, GroupQuiet) : w; Sfx.LowHz = hz < 21000f ? hz : (w <= 0f ? 350f : 0f); Sfx.Apply(); }
         }
     }
 }

@@ -1,0 +1,78 @@
+the approved search look: CrashWatchSettings.asset (blob 64567ed5) with its code defaults: end width 160 m, landing glow 1, white 0.86 / 0.93 / 1
+he walked 5.3 m along the view line, then was put back
+--- day: 13:00, Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 86, health 100
+RAID day: ground from TerrainOne, size x1.5
+shadow picture 1024; 21 trodden pieces, 20 in 3 sheets, 1 by themselves
+OLDNEW old day: his lit side 135, middle 156, dark side 67 of 255
+OLDNEW new day: his lit side 191, middle 115, dark side 65 of 255
+OLDNEW new2048 day: his lit side 196, middle 137, dark side 66 of 255
+DRAWS day 0 machines, before the raid, lock light OFF, the whole frame: one by one: 422 draw calls, 96 set-ups, 1203k vertices | joined: 386 draw calls, 99 set-ups, 1245k vertices
+DRAWS day 0 machines, before the raid, lock light ON, the whole frame: one by one: 496 draw calls, 104 set-ups, 1544k vertices | joined: 412 draw calls, 105 set-ups, 1544k vertices
+   21 trodden pieces, 20 in 3 sheets, 1 by themselves
+PICTURE day 0 machines, before the raid, snow one by one: one shadow picture draws 149629 vertices in 29.0 draw calls
+COST day, 0 machines, before the raid, snow one by one: the lock light 2560x1440: frame 8.42 ms with one light, 22.19 ms with 20 more -> 0.689 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE day 0 machines, before the raid, snow joined: one shadow picture draws 149630 vertices in 12.0 draw calls
+COST day, 0 machines, before the raid, snow joined: the lock light 2560x1440: frame 7.90 ms with one light, 22.09 ms with 20 more -> 0.709 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+VIEW day 0 machines, before the raid, lock light OFF, 2560x1440: one by one 8.27 ms (processor 2.37), joined 8.12 ms (processor 2.42): 0.15 ms saved (median of 80 each, by turns)
+VIEW day 0 machines, before the raid, lock light ON, 2560x1440: one by one 10.37 ms (processor 2.78), joined 10.40 ms (processor 2.84): -0.04 ms saved (median of 80 each, by turns)
+LIVE day, 80 machines treading: 1704 trodden pieces, 1638 in 50 sheets, 66 by themselves; by themselves on average 134, at most 182; a sheet was made in 470 of 550 frames, middle 0.39 ms, worst 1.11 ms
+DRAWS day 80 machines, lock light OFF, the whole frame: one by one: 3095 draw calls, 120 set-ups, 1618k vertices | joined: 492 draw calls, 112 set-ups, 1758k vertices
+DRAWS day 80 machines, lock light ON, the whole frame: one by one: 3550 draw calls, 127 set-ups, 2094k vertices | joined: 543 draw calls, 119 set-ups, 2316k vertices
+   1704 trodden pieces, 1704 in 50 sheets, 0 by themselves
+PICTURE day 80 machines, snow one by one: one shadow picture draws 238111 vertices in 227.1 draw calls
+COST day, 80 machines, snow one by one: the lock light 2560x1440: frame 12.70 ms with one light, 38.78 ms with 20 more -> 1.304 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE day 80 machines, snow joined: one shadow picture draws 279403 vertices in 25.0 draw calls
+COST day, 80 machines, snow joined: the lock light 2560x1440: frame 9.30 ms with one light, 29.64 ms with 20 more -> 1.017 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+VIEW day 80 machines, lock light OFF, 2560x1440: one by one 13.16 ms (processor 3.97), joined 10.44 ms (processor 2.37): 2.72 ms saved (median of 80 each, by turns)
+VIEW day 80 machines, lock light ON, 2560x1440: one by one 14.41 ms (processor 4.68), joined 11.54 ms (processor 2.94): 2.87 ms saved (median of 80 each, by turns)
+ALIKE day 80 machines: joined against itself 0 pixels differ (most 0); joined against one by one 1 (most 1) of 921600
+DRAWS day 0 machines, the raid's tracks left, lock light OFF, the whole frame: one by one: 3088 draw calls, 108 set-ups, 1495k vertices | joined: 485 draw calls, 100 set-ups, 1635k vertices
+DRAWS day 0 machines, the raid's tracks left, lock light ON, the whole frame: one by one: 3533 draw calls, 113 set-ups, 1855k vertices | joined: 509 draw calls, 102 set-ups, 2007k vertices
+   1704 trodden pieces, 1704 in 50 sheets, 0 by themselves
+PICTURE day 0 machines, the raid's tracks left, snow one by one: one shadow picture draws 179630 vertices in 222.0 draw calls
+COST day, 0 machines, the raid's tracks left, snow one by one: the lock light 2560x1440: frame 11.38 ms with one light, 33.03 ms with 20 more -> 1.083 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE day 0 machines, the raid's tracks left, snow joined: one shadow picture draws 220921 vertices in 19.9 draw calls
+COST day, 0 machines, the raid's tracks left, snow joined: the lock light 2560x1440: frame 8.68 ms with one light, 23.91 ms with 20 more -> 0.762 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+VIEW day 0 machines, the raid's tracks left, lock light OFF, 2560x1440: one by one 11.69 ms (processor 3.86), joined 8.82 ms (processor 2.27): 2.86 ms saved (median of 80 each, by turns)
+VIEW day 0 machines, the raid's tracks left, lock light ON, 2560x1440: one by one 14.04 ms (processor 4.47), joined 10.84 ms (processor 2.87): 3.20 ms saved (median of 80 each, by turns)
+ALIKE day tracks left: joined against itself 0 pixels differ (most 0); joined against one by one 1 (most 1) of 921600
+MOVING day: 59 shadows found in 24 frames, 59 could be judged (0 had no free lit snow at their distance, 0 lay where the light is too faint): 0 take away less than a third of the light there, 0 jumped from one frame to the next; the middle one takes 84%, the least 77%; the OLD way of reading would call 1 of 59 lost
+he walked 5.3 m along the view line, then was put back
+--- night: 00:00, Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 66, health 100
+RAID night: ground from TerrainOne, size x1.5
+shadow picture 1024; 1718 trodden pieces, 1718 in 50 sheets, 0 by themselves
+OLDNEW old night: his lit side 103, middle 128, dark side 25 of 255
+OLDNEW new night: his lit side 176, middle 141, dark side 26 of 255
+OLDNEW new2048 night: his lit side 171, middle 126, dark side 26 of 255
+DRAWS night 0 machines, before the raid, lock light OFF, the whole frame: one by one: 3090 draw calls, 108 set-ups, 1609k vertices | joined: 487 draw calls, 101 set-ups, 1749k vertices
+DRAWS night 0 machines, before the raid, lock light ON, the whole frame: one by one: 3539 draw calls, 113 set-ups, 1969k vertices | joined: 528 draw calls, 106 set-ups, 2193k vertices
+   1718 trodden pieces, 1718 in 50 sheets, 0 by themselves
+PICTURE night 0 machines, before the raid, snow one by one: one shadow picture draws 180063 vertices in 224.0 draw calls
+COST night, 0 machines, before the raid, snow one by one: the lock light 2560x1440: frame 14.40 ms with one light, 31.55 ms with 20 more -> 0.858 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE night 0 machines, before the raid, snow joined: one shadow picture draws 222184 vertices in 20.0 draw calls
+COST night, 0 machines, before the raid, snow joined: the lock light 2560x1440: frame 11.43 ms with one light, 23.80 ms with 20 more -> 0.619 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+VIEW night 0 machines, before the raid, lock light OFF, 2560x1440: one by one 13.51 ms (processor 5.07), joined 10.80 ms (processor 3.61): 2.71 ms saved (median of 80 each, by turns)
+VIEW night 0 machines, before the raid, lock light ON, 2560x1440: one by one 17.49 ms (processor 6.82), joined 14.36 ms (processor 4.88): 3.14 ms saved (median of 80 each, by turns)
+LIVE night, 80 machines treading: 1970 trodden pieces, 1908 in 50 sheets, 62 by themselves; by themselves on average 126, at most 206; a sheet was made in 440 of 569 frames, middle 0.62 ms, worst 3.74 ms
+DRAWS night 80 machines, lock light OFF, the whole frame: one by one: 3525 draw calls, 127 set-ups, 1832k vertices | joined: 502 draw calls, 116 set-ups, 2007k vertices
+DRAWS night 80 machines, lock light ON, the whole frame: one by one: 3984 draw calls, 132 set-ups, 2312k vertices | joined: 553 draw calls, 123 set-ups, 2601k vertices
+   1970 trodden pieces, 1970 in 50 sheets, 0 by themselves
+PICTURE night 80 machines, snow one by one: one shadow picture draws 240069 vertices in 229.9 draw calls
+COST night, 80 machines, snow one by one: the lock light 2560x1440: frame 15.92 ms with one light, 35.85 ms with 20 more -> 0.997 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE night 80 machines, snow joined: one shadow picture draws 296282 vertices in 25.0 draw calls
+COST night, 80 machines, snow joined: the lock light 2560x1440: frame 12.81 ms with one light, 30.42 ms with 20 more -> 0.880 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+VIEW night 80 machines, lock light OFF, 2560x1440: one by one 15.76 ms (processor 5.48), joined 12.35 ms (processor 3.75): 3.41 ms saved (median of 80 each, by turns)
+VIEW night 80 machines, lock light ON, 2560x1440: one by one 18.50 ms (processor 7.11), joined 15.14 ms (processor 5.18): 3.36 ms saved (median of 80 each, by turns)
+ALIKE night 80 machines: joined against itself 0 pixels differ (most 0); joined against one by one 0 (most 0) of 921600
+DRAWS night 0 machines, the raid's tracks left, lock light OFF, the whole frame: one by one: 3517 draw calls, 113 set-ups, 1713k vertices | joined: 493 draw calls, 101 set-ups, 1889k vertices
+DRAWS night 0 machines, the raid's tracks left, lock light ON, the whole frame: one by one: 3967 draw calls, 117 set-ups, 2076k vertices | joined: 535 draw calls, 107 set-ups, 2363k vertices
+   1970 trodden pieces, 1970 in 50 sheets, 0 by themselves
+PICTURE night 0 machines, the raid's tracks left, snow one by one: one shadow picture draws 181576 vertices in 225.0 draw calls
+COST night, 0 machines, the raid's tracks left, snow one by one: the lock light 2560x1440: frame 14.80 ms with one light, 32.60 ms with 20 more -> 0.890 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE night 0 machines, the raid's tracks left, snow joined: one shadow picture draws 237836 vertices in 20.0 draw calls
+COST night, 0 machines, the raid's tracks left, snow joined: the lock light 2560x1440: frame 11.31 ms with one light, 24.43 ms with 20 more -> 0.656 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+VIEW night 0 machines, the raid's tracks left, lock light OFF, 2560x1440: one by one 13.98 ms (processor 5.28), joined 10.42 ms (processor 3.55): 3.55 ms saved (median of 80 each, by turns)
+VIEW night 0 machines, the raid's tracks left, lock light ON, 2560x1440: one by one 16.90 ms (processor 6.54), joined 13.12 ms (processor 4.61): 3.78 ms saved (median of 80 each, by turns)
+ALIKE night tracks left: joined against itself 0 pixels differ (most 0); joined against one by one 0 (most 0) of 921600
+MOVING night: 76 shadows found in 24 frames, 45 could be judged (31 had no free lit snow at their distance, 0 lay where the light is too faint): 0 take away less than a third of the light there, 2 jumped from one frame to the next; the middle one takes 96%, the least 42%; the OLD way of reading would call 1 of 76 lost
+exit 0

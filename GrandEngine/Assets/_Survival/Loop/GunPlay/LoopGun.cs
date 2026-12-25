@@ -412,8 +412,8 @@ namespace GE.Survival.Loop.GunPlay
             var kb = Keyboard.current; var ms = Mouse.current;
             bool alt = kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
             if (kb != null && kb.kKey.wasPressedThisFrame && !alt && !RifleOnly) { PanelOpen = !PanelOpen; CursorFree(PanelOpen); Snd("cloth_pack_open", "cloth_pack_open", Me, 0.35f); }
-            if (kb != null && alt && kb.mKey.wasPressedThisFrame) SetAmmo(!ammoOn);
-            if (kb != null && alt && kb.rKey.wasPressedThisFrame) SetRush(!rushOn);
+            if (kb != null && alt && kb.mKey.wasPressedThisFrame && GE.Survival.Core.OldHud.Tests) SetAmmo(!ammoOn);
+            if (kb != null && alt && kb.rKey.wasPressedThisFrame && GE.Survival.Core.OldHud.Tests) SetRush(!rushOn);
             if (RifleOnly) { if (FrameNow != GunFrame.Rifle) SetFrame(GunFrame.Rifle, true); if (PanelOpen) { PanelOpen = false; CursorFree(false); } } // FIRST-RAID-1
             if (kb != null && !alt && !RifleOnly) { if (kb.digit1Key.wasPressedThisFrame) SetFrame(GunFrame.Pistol); if (kb.digit2Key.wasPressedThisFrame) SetFrame(GunFrame.Launcher); if (kb.digit3Key.wasPressedThisFrame) SetFrame(GunFrame.Axe); if (kb.digit4Key.wasPressedThisFrame) SetFrame(GunFrame.Rifle); }
             RifleNumbers();
@@ -718,8 +718,12 @@ namespace GE.Survival.Loop.GunPlay
         }
 
         // a blast: every target in r takes dmg (not 'not': the burst's first target); the player too when hurtsMe (the launcher's)
+        // ENV-1: every blast, where and how wide (the launcher's here; the sleeper's too): the ice listens
+        public static event System.Action<Vector3, float> Blasted; public static void TellBlast(Vector3 p, float r) => Blasted?.Invoke(p, r);
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetBlasted() { Blasted = null; }
         void Blow(Vector3 p, float r, float dmg, bool hurtsMe, float pitch, IHit not = null, int burstPull = -1)
         {
+            Blasted?.Invoke(p, r);
             Blasts++; blastHit.Clear(); if (not != null) blastHit.Add(not);
             var once = burstPull >= 0 && burstOncePerPull ? BurstSet(burstPull) : null;
             foreach (var b in blasts) if (!b.T.gameObject.activeSelf) { b.T.gameObject.SetActive(true); b.T.position = p; b.At = Time.time; b.R = r; break; }
@@ -855,6 +859,7 @@ namespace GE.Survival.Loop.GunPlay
             if (Melee()) { EnemySwings++; LoopCraft.ExtraStrikes++; return true; } // an enemy hit wears the axe like a wood strike (Lead 12-19)
             var wood = axeTargetOrig?.Invoke();
             if (wood is Vector3 wp && axeHitOrig != null) { WoodChops++; axeHitOrig(wp); return true; } // the wood rule as it is (its own sounds, wear, refusals)
+            if (dig && dig.IceHit != null && dig.HasAim && dig.AimInReach && dig.IceHit(dig.AimPoint)) return true; // ENV-1: ice under the crosshair
             Misses++; Snd("axe_whoosh", "pickup_rustle", Me + Vector3.up * 1.2f, 0.5f, Random.Range(0.82f, 0.92f)); var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; Arc(Me + Vector3.up * 1.1f, f, Reach, Cone);
             return true;
         }
@@ -1106,6 +1111,9 @@ namespace GE.Survival.Loop.GunPlay
         }
 
         // ---------------- the HUD: the lines, the crosshair, the hurt edge, the panel ----------------
+        // HUD-1 step 2: for the one HUD
+        public string LineNow => Time.time - lineT < 2.5f ? LastLine : "";
+        public float ReloadShare => Reloading ? Mathf.Clamp01((Time.time - reloadT) / Mathf.Max(0.01f, Cur.ReloadS)) : -1f;
         GUIStyle line, big, btn, small, tiny, count;
         // GUN-4: the magazine count, big, bottom right: white, orange for the last rounds, red EMPTY; reloading = a bar filling
         void RifleCounter(float w, float h)
@@ -1134,7 +1142,8 @@ namespace GE.Survival.Loop.GunPlay
             float fk = Mathf.Clamp01(1f - (Time.time - shakeT) / 0.18f) * shakeK; // own blast: a hot flash over the whole view first
             if (fk > 0f) { var c1 = GUI.color; GUI.color = new Color(1f, 0.55f, 0.25f, 0.3f * fk); GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.whiteTexture); GUI.color = c1; }
             if (hk > 0f) { var c0 = GUI.color; GUI.color = new Color(0.8f, 0.05f, 0.02f, 0.35f * hk); float e = 60f; GUI.DrawTexture(new Rect(0, 0, w, e), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, h - e, w, e), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, 0, e, h), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(w - e, 0, e, h), Texture2D.whiteTexture); GUI.color = c0; }
-            if (FrameNow != GunFrame.Axe)
+            bool old = !GE.Survival.Core.OldHud.Off;
+            if (old && FrameNow != GunFrame.Axe)
             {
                 float g = Mathf.Lerp(9f, 5f, aimK), L = 6f; var c = GUI.color; GUI.color = new Color(1f, 1f, 1f, 0.85f);
                 GUI.DrawTexture(new Rect(w * 0.5f - g - L, h * 0.5f - 1f, L, 2f), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(w * 0.5f + g, h * 0.5f - 1f, L, 2f), Texture2D.whiteTexture);
@@ -1143,10 +1152,10 @@ namespace GE.Survival.Loop.GunPlay
             }
             string ammo = FrameNow == GunFrame.Axe ? "axe" : Reloading ? $"{CurRow.Name} reloading" : FrameNow == GunFrame.Pistol ? $"pistol {Cur.Mag}/{Cur.MagSize}" : FrameNow == GunFrame.Rifle ? $"rifle {Cur.Mag}/{Cur.MagSize}" : $"launcher {Cur.Mag}/1";
             string carried = !ammoOn ? "endless" : FrameNow == GunFrame.Pistol ? $"{Mags} mags" : FrameNow == GunFrame.Launcher ? $"{Shells} shells" : FrameNow == GunFrame.Rifle ? $"{RifleMags} mags ({RifleRounds} rounds)" : "";
-            if (FrameNow == GunFrame.Rifle) RifleCounter(w, h);
-            GUI.Label(new Rect(0f, h - 92f, w, 26f), $"{ammo}   {carried}   {EffectLine()}   hp {Hp:0}", line);
-            GUI.Label(new Rect(0f, h - 66f, w, 24f), $"{(RifleOnly ? "the rifle only (first raid)" : "1 pistol  2 launcher  3 axe  4 rifle   K mods")}   R reload   Alt+M ammo {(ammoOn ? "ON" : "OFF")}   Alt+R rush {(rushOn ? "ON" : "OFF")}", line);
-            if (Time.time - lineT < 2.5f) GUI.Label(new Rect(0f, h * 0.5f + 40f, w, 28f), LastLine, big);
+            if (old && FrameNow == GunFrame.Rifle) RifleCounter(w, h);
+            if (old || GE.Survival.Core.OldHud.Help) GUI.Label(new Rect(0f, h - (old ? 92f : 150f), w, 26f), $"{ammo}   {carried}   {EffectLine()}   hp {Hp:0}", line);
+            if (old || GE.Survival.Core.OldHud.Help) GUI.Label(new Rect(0f, h - (old ? 66f : 174f), w, 24f), $"{(RifleOnly ? "the rifle only (first raid)" : "1 pistol  2 launcher  3 axe  4 rifle   K mods")}   R reload   Alt+M ammo {(ammoOn ? "ON" : "OFF")}   Alt+R rush {(rushOn ? "ON" : "OFF")}", line);
+            if (old && Time.time - lineT < 2.5f) GUI.Label(new Rect(0f, h * 0.5f + 40f, w, 28f), LastLine, big);
             if (!PanelOpen) return;
             float pw = 820f, ph = FrameNow == GunFrame.Rifle ? 750f : 650f, x = (w - pw) * 0.5f, y = h * 0.06f;
             GUI.Box(new Rect(x, y, pw, ph), ""); GUI.Box(new Rect(x, y, pw, ph), "");

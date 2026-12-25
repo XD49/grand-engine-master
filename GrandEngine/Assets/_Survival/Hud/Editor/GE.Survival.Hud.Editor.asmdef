@@ -1,0 +1,37 @@
+{
+    "name": "GE.Survival.Hud.Editor",
+    "rootNamespace": "GE.Survival.Hud.EditorTools",
+    "references": [
+        "GE.Survival.Hud",
+        "GE.Survival.Core",
+        "GE.Survival.Move",
+        "GE.Survival.Anim",
+        "GE.Survival.AnimMix",
+        "GE.Survival.Rig",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene",
+        "GE.Survival.Snow",
+        "GE.Survival.Terrain",
+        "GE.Survival.One",
+        "GE.Survival.Loop",
+        "GE.Survival.Loop.Editor",
+        "GE.Survival.CrashWatch",
+        "GE.Survival.Swarm",
+        "GE.Survival.WatchGaze",
+        "GE.Survival.Inventory",
+        "GE.Survival.Inventory.View",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

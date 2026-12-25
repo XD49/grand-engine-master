@@ -1,0 +1,31 @@
+=== WORLD-CW-16 what collecting costs, seed 1 ===  start 20:00
+  take 1: F tapped on a wreck piece 1 m ahead: in his hands after 0.03 s (the game said: took the stick); Q tapped: down after 0.54 s (the game said: set the stick down)
+  take 2: F tapped on a wreck piece 1 m ahead: in his hands after 0.03 s (the game said: took the stick); Q tapped: down after 0.39 s (the game said: set the stick down)
+  take 3: F tapped on a wreck piece 1 m ahead: in his hands after 0.02 s (the game said: took the stick); Q tapped: down after 0.40 s (the game said: set the stick down)
+  empty hands, walking (W): 1.79 m/s over 7 s; stamina 100 -> 100; height change -3.5 m; still carrying: 0
+  empty hands, running (W + Shift): 3.03 m/s over 7 s; stamina 100 -> 86; height change -3.7 m; still carrying: 0
+  one wreck piece in the hands (taken, 0.15 kg), walking (W): 2.00 m/s over 7 s; stamina 100 -> 100; height change -3.6 m; still carrying: 1
+  one wreck piece in the hands (taken, 0.15 kg), running (W + Shift): 3.12 m/s over 7 s; stamina 100 -> 86; height change -3.7 m; still carrying: 1
+  an armful: 10 of 10 cut sticks in the arms (arm load 30 of 30), walking (W): 2.10 m/s over 7 s; stamina 100 -> 100; height change -3.7 m; still carrying: 10
+  an armful: 10 of 10 cut sticks in the arms (arm load 30 of 30), running (W + Shift): 3.20 m/s over 7 s; stamina 100 -> 86; height change -3.6 m; still carrying: 10
+  the axe: one swing takes 1.50 s (x 1.00 now; x 1.4 when exhausted); a wreck piece is cut by 2 swings; a swing costs 2 stamina of 100
+  frozen dead (hold F to search): 0 bodies in the world as made; 0 within 60 m of a crash fire or the wake spot; the nearest -
+  small things on the ground (the items rig): 150 made in the cells near him; picked up by a tap of F within 2 m
+  the Level Designer's points in the crash model: 3 loot points, 1 bench point (markers only: nothing can be taken or opened at them today)
+RESULT cw17 seed 1: done
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+=== WORLD-CW-16 what collecting costs, seed 1 ===  start 20:00
+  take 1: F tapped on a wreck piece 1 m ahead: in his hands after 0.08 s (the game said: took the stick); Q tapped: down after 0.58 s (the game said: set the stick down)
+  take 2: F tapped on a wreck piece 1 m ahead: in his hands after 0.06 s (the game said: took the stick); Q tapped: down after 0.46 s (the game said: set the stick down)
+  take 3: F tapped on a wreck piece 1 m ahead: in his hands after 0.06 s (the game said: took the stick); Q tapped: down after 0.40 s (the game said: set the stick down)
+  empty hands, walking (W): 1.58 m/s over 7 s; stamina 100 -> 100; height change +0.6 m; still carrying: 0
+  empty hands, running (W + Shift): 2.71 m/s over 7 s; stamina 100 -> 86; height change -4.1 m; still carrying: 0
+  one wreck piece in the hands (taken, 0.15 kg), walking (W): 1.65 m/s over 7 s; stamina 100 -> 100; height change +0.6 m; still carrying: 1
+  one wreck piece in the hands (taken, 0.15 kg), running (W + Shift): 2.90 m/s over 7 s; stamina 100 -> 86; height change -4.4 m; still carrying: 1
+  an armful: 8 of 8 cut sticks in the arms (arm load 24 of 30), walking (W): 1.71 m/s over 7 s; stamina 100 -> 100; height change +0.6 m; still carrying: 8
+  an armful: 8 of 8 cut sticks in the arms (arm load 24 of 30), running (W + Shift): 2.95 m/s over 7 s; stamina 100 -> 86; height change -4.3 m; still carrying: 8
+  the axe: one swing takes 1.50 s (x 1.00 now; x 1.4 when exhausted); a wreck piece is cut by 2 swings; a swing costs 2 stamina of 100
+  frozen dead (hold F to search): 0 bodies in the world as made; 0 within 60 m of a crash fire or the wake spot; the nearest -
+  small things on the ground (the items rig): 150 made in the cells near him; picked up by a tap of F within 2 m
+  the Level Designer's points in the crash model: 3 loot points, 1 bench point (markers only: nothing can be taken or opened at them today)
+RESULT cw17 seed 1: done

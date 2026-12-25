@@ -78,9 +78,9 @@ namespace GE.Survival.AnimMix
         [Tooltip("Out of stamina he is shown with the fall clips: a roll down a slope, a flat landing off a wall, then he gets up (off: the walker's own slide and landing, as before)")]
         public bool fallClips = true;
         // B26: the fall's clips to choose from (0 = A, 1 = B, 2 = C)
-        [Tooltip("Off a wall. 0: belly down, flat landing (12-23). 1: 'Falling A' in the air, the same flat landing. 2: 'Falling B': upright, lands on hands and knees and gets up from there")] [Range(0, 2)] public int wallFall = 0;
-        [Tooltip("Down a slope. 0: he rolls. 1: he slides on his back, feet first, no rolling")] [Range(0, 1)] public int slopeTumble = 0;
-        [Tooltip("Getting up from his belly. 0: today's. 1: 'Standing Up', slower. 2: 'Stand Up', a quick push-up. From the slide's back and from wall fall 2 he has one way up")] [Range(0, 2)] public int getUp = 0;
+        [Tooltip("Off a wall. 0: belly down, flat landing (12-23). 1: 'Falling A' in the air, the same flat landing. 2: 'Falling B': upright, lands on hands and knees and gets up from there. 3: on his back ('Falling Back Death'). 4: feet first, rolls out onto his feet ('Falling To Roll')")] [Range(0, 4)] public int wallFall = 2;
+        [Tooltip("Down a slope. 0: he rolls. 1: he slides on his back, feet first, no rolling. 2: he slides on his seat ('Falling Down')")] [Range(0, 2)] public int slopeTumble = 0;
+        [Tooltip("Getting up from his belly. 0: today's. 1: 'Standing Up', slower. 2: 'Stand Up', a quick push-up. From the slides and from wall falls 2, 3 and 4 he has one way up")] [Range(0, 2)] public int getUp = 1;
         [Tooltip("Getting up takes this long, s; from this far into it a move key cuts it, s")]
         public float getUpS = 1.5f;
         public float getUpCutS = 1.0f;
@@ -99,7 +99,7 @@ namespace GE.Survival.AnimMix
         public float warnSwayHardM = 0.0333f;
         public float warnHz = 9f;
         [Tooltip("B24. All of it, arm shake and body sway together: 0 = none, 1 = as built")]
-        public float warnShake = 1f;
+        public float warnShake = 0.22f;
         [Tooltip("The boot that slips goes this far down, m; it slips again after this long, s")]
         public float warnSlipM = 0.18f;
         public float warnSlipEveryS = 2.5f;
@@ -117,10 +117,10 @@ namespace GE.Survival.AnimMix
         public bool lineOn = true;
         [Tooltip("The old stamina number stays on the screen too while he climbs")] public bool lineOld = false;
         [Tooltip("From his hips to the line, m: to the right (less than 0: to the left); to its middle, up; how long it is, m; how thick, pixels of a 1080 screen")]
-        public float lineSide = 0.66f;
-        public float lineUp = -0.12f;
-        public float lineLong = 0.55f;
-        public float lineThick = 6f;
+        public float lineSide = 0.63f;
+        public float lineUp = -0.26f;
+        public float lineLong = 0.32f;
+        public float lineThick = 8.19f;
 
         [Header("Stamina")]
         [Tooltip("Spent a second: holding still; moving")] public float drainHold = 2f;
@@ -155,10 +155,6 @@ namespace GE.Survival.AnimMix
         [Header("Camera")]
         [Tooltip("CLIMB-1b. The whole body is kept inside this share of the picture's height on the wall; the camera goes back (at most this far, m) and up or down for it, this smoothly, s")] public float camFill = 0.9f;
         public float camBackMax = 1.8f, camFrameS = 0.3f;
-        [Tooltip("The view is turned toward the face when it is more than this off it, deg; at most this fast, deg/s (0 = never)")] public float viewOffDeg = 80f;
-        public float viewDegS = 90f;
-        [Tooltip("CLIMB-1d. When he takes a face behind him (a catch, a step back onto it, from the top) the view is turned round to it: at most this fast, deg/s; gathering and losing speed by this much, deg/s a second")] public float turnDegS = 140f;
-        public float turnAcc = 500f;
         [Tooltip("CLIMB-1e. Where in the up clip he begins (0 to 1): here both hands and both feet hold; and a hand off the rock for this long, s, holds on where it is")] public float startPhase = 0.42f, handAirS = 0.2f;
         [Tooltip("CLIMB-1e. Taking hold from the top: the blend into the turn on the edge, s; the turn is played this many times as fast as it was recorded")] public float topBlendS = 0.35f;
         [Tooltip("With the gear, walking at an edge: straight into the hold under it, s (the director, 12-23: no turn on the edge)")] public float topTakeS = 0.37f;

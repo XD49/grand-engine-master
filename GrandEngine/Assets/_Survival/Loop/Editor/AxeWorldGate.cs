@@ -1,0 +1,175 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using GE.Survival.AnimMix;
+using GE.Survival.FireScene;
+using GE.Survival.One;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.Loop.EditorTools
+{
+    // AXE-MIX (Coder 5; the director 12-25: "Please fix axe chopping too. Animation is really bad. Try mixamo ?"): in the crash world, by the real mouse,
+    // he fells a standing tree with the sideways cut and cuts lying wood with the overhead cut, the button held all the time. Red if a blow is not a
+    // clip, if the frame of a hit does not show the clip's hit, if the time from blow to blow is not the swing's own, if his hips rise or sink from blow
+    // to blow (the old fault: he stood up straight in the fourth blow), or if his hand jumps where one swing goes into the next.
+    // Every frame of both cuts is saved twice (from the side, and the play view), 30 a second = game speed: %TEMP%/axe_mix/<cut>_<view>/f00000.jpg
+    // Windowed:  -executeMethod GE.Survival.Loop.EditorTools.LoopTools.AxeWorldGate
+    public static partial class LoopTools
+    {
+        public const string AxeStandIn = "STAND-IN clips (one-handed), not the final ones. Placed by the test: the tree, the lying trunk, the axe, where he stands.";
+        public static void AxeWorldGate() => GateGo(AxeWorldRun(), SleeperStart.LoopScene, () => { sleeperOn = SleeperStart.Set(true); });
+        public static string AxeClipFolder => Path.Combine(Path.GetTempPath(), "axe_mix");
+
+        static float PieceM(Vector3 feet, GE.Survival.Fire.WoodPiece p) { var q = feet + Vector3.up * 1.2f; var ab = p.B - p.A; float t = Mathf.Clamp01(Vector3.Dot(q - p.A, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude)); return Vector3.Distance(q, p.A + ab * t) - p.R; } // WoodAxe.PieceOk's measure
+        static Camera axeCam; static RenderTexture axeRt; static Texture2D axeTex;
+        static void AxeGrab(Vector3 from, Vector3 at, float fov, string path)
+        {
+            if (!axeCam) { var go = new GameObject("AxeFilm"); axeCam = go.AddComponent<Camera>(); axeCam.enabled = false; axeCam.nearClipPlane = 0.05f; axeCam.farClipPlane = 400f; axeRt = new RenderTexture(960, 540, 24); axeTex = new Texture2D(960, 540, TextureFormat.RGB24, false); }
+            var main = Camera.main; if (main) { axeCam.clearFlags = main.clearFlags; axeCam.backgroundColor = main.backgroundColor; axeCam.cullingMask = main.cullingMask; }
+            axeCam.fieldOfView = fov; axeCam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
+            axeCam.targetTexture = axeRt; axeCam.Render(); axeCam.targetTexture = null; var prev = RenderTexture.active; RenderTexture.active = axeRt;
+            axeTex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0); axeTex.Apply(); RenderTexture.active = prev; File.WriteAllBytes(path, axeTex.EncodeToJPG(88));
+        }
+
+        struct Blow { public float At, ClipS, W, Hips, Lean, HandUp, HandFwd, HeadCm, EdgeCm, ReachM, PalmCm, TurnDeg, BendDeg, LeftCm, HandleDeg, CarryCm, WristsCm, HipsDeg; public bool Clip, Side; }
+        // the button held until done() or maxBlows: every frame filmed and measured
+        static IEnumerator AxeChop(string cut, WorldPlayer wp, LoopSwing sw, System.Func<bool> done, int maxBlows, float afterS, List<Blow> blows, float[] seam, System.Action<string> log, Vector3? trunk = null, float trunkR = 0f)
+        {
+            var rig = wp.Rig; var mix = rig.Mix; var pl = rig.Player.transform; var an = mix.Anim; var cam = rig.Cam;
+            Transform hips = an.GetBoneTransform(HumanBodyBones.Hips), hand = an.GetBoneTransform(HumanBodyBones.RightHand), chest = an.GetBoneTransform(HumanBodyBones.UpperChest) ?? an.GetBoneTransform(HumanBodyBones.Chest);
+            Transform fl = an.GetBoneTransform(HumanBodyBones.LeftFoot), fr = an.GetBoneTransform(HumanBodyBones.RightFoot);
+            string dSide = Path.Combine(AxeClipFolder, cut + "_side"), dPlay = Path.Combine(AxeClipFolder, cut + "_play"); foreach (var d in new[] { dSide, dPlay }) { if (Directory.Exists(d)) Directory.Delete(d, true); Directory.CreateDirectory(d); }
+            var body0 = mix.transform; Vector3 sideFrom = pl.position + body0.right * 4.2f + body0.forward * 0.6f + Vector3.up * 1.25f, sideAt = pl.position + body0.forward * 0.6f + Vector3.up * 1.0f;
+            var grip = sw.GetComponent<LoopGrip>(); int g0 = grip ? grip.Samples.Count : 0; int c0 = sw.Contacts.Count, n = 0, frames = 0; float t0 = Time.time, lastT = -1f, endAt = -1f; Vector3 lastHand = body0.InverseTransformPoint(hand.position), lastHips = body0.InverseTransformPoint(hips.position);
+            Vector3 flMin = Vector3.one * 999f, flMax = -flMin, frMin = flMin, frMax = -flMin; float worstHand = 0f, worstAt = 0f; string worstPart = "";
+            GateInput.Mouse(true); bool said = false; int inTrunk = 0; var handL = an.GetBoneTransform(HumanBodyBones.LeftHand);
+            while (Time.time - t0 < 90f)
+            {
+                yield return null; Warm(); frames++;
+                var h = body0.InverseTransformPoint(hand.position); var hp = body0.InverseTransformPoint(hips.position); float t = sw.SwingT; float step = (h - lastHand).magnitude;
+                if (lastT >= 0f && t >= 0f && t < lastT - 0.3f) { seam[0] = Mathf.Max(seam[0], step); seam[1] = Mathf.Max(seam[1], (hp - lastHips).magnitude); seam[2]++; } // one swing into the next
+                if (mix.ChopW > 0.5f && step > worstHand) { worstHand = step; worstAt = Time.time - t0; worstPart = t < 0f ? "between swings" : t < sw.SwingUp ? "wind-up" : t < sw.SwingUp + sw.SwingStrike + 0.001f ? "strike" : "way back"; }
+                if (mix.ChopW > 0.9f) { flMin = Vector3.Min(flMin, fl.position); flMax = Vector3.Max(flMax, fl.position); frMin = Vector3.Min(frMin, fr.position); frMax = Vector3.Max(frMax, fr.position); }
+                // the Checker's note 3: away from the hit, is the axe's head inside the trunk? (the hit itself: from the strike's start to 0.15 s after it)
+                if (trunk.HasValue && grip && mix.ChopW > 0.5f && !(t >= sw.SwingUp - 0.02f && t <= sw.SwingUp + sw.SwingStrike + 0.15f) && Flat(grip.HeadAt - trunk.Value).magnitude < trunkR && grip.HeadAt.y > trunk.Value.y) inTrunk++;
+                lastHand = h; lastHips = hp; if (t >= 0f) lastT = t;
+                AxeGrab(sideFrom, sideAt, 42f, Path.Combine(dSide, $"f{frames - 1:00000}.jpg"));
+                var mc = cam.Cam.transform; AxeGrab(mc.position, mc.position + mc.forward, cam.Cam.fieldOfView, Path.Combine(dPlay, $"f{frames - 1:00000}.jpg"));
+                while (sw.Contacts.Count > c0 + n)
+                {
+                    var c = sw.Contacts[c0 + n]; n++; var up = body0.InverseTransformDirection(chest.position - hips.position).normalized;
+                    blows.Add(new Blow { At = Time.time - t0, ClipS = mix.ChopClipS, W = mix.ChopW, Hips = hp.y, Lean = Mathf.Asin(up.z) * Mathf.Rad2Deg, HandUp = h.y, HandFwd = h.z, Clip = c.Clip, Side = c.Side, WristsCm = handL ? (hand.position - handL.position).magnitude * 100f : -1f, HipsDeg = grip && grip.HasAim ? Vector3.Angle(Flat(mix.transform.forward), Flat(grip.AimAt - pl.position)) : -1f });
+                    File.Copy(Path.Combine(dSide, $"f{frames - 1:00000}.jpg"), Path.GetFullPath($"../reports/anim/axe-mix-1/{cut}_blow_{n}_side.jpg"), true);
+                    File.Copy(Path.Combine(dPlay, $"f{frames - 1:00000}.jpg"), Path.GetFullPath($"../reports/anim/axe-mix-1/{cut}_blow_{n}_play.jpg"), true);
+                }
+                if (n == 0 && Time.time - t0 > 8f) break; // nothing swung
+                if (n > 0 && endAt < 0f && !said && sw.SwingT < 0f && Time.time - t0 - blows[n - 1].At > 4f) { said = true; var dg = Object.FindFirstObjectByType<GE.Survival.Dig2.Dig2Rig>(); log($"{cut}: no new swing 4 s after blow {n}: hold {(dg ? dg.Hold : false)}, stowed {(dg ? dg.Stowed : false)}, tool {(dg ? dg.Tool.ToString() : "none")}, on wood {(dg && dg.AxeTarget != null && dg.AxeTarget() != null)}, aim {(dg ? dg.HasAim : false)} in reach {(dg ? dg.AimInReach : false)}, he at {wp.transform.position}"); }
+                if (endAt < 0f && (done() || n >= maxBlows)) { endAt = Time.time; GateInput.Mouse(false); }
+                if (endAt >= 0f && Time.time - endAt > afterS) break;
+            }
+            GateInput.Mouse(false);
+            if (trunk.HasValue) Check(inTrunk == 0, $"{cut}: away from the hit the axe's head stays out of the trunk ({inTrunk} frames inside it; the hit is the strike and 0.15 s after it)");
+            // the axe's head to the wood it was going for, in the frame of each hit (the grip's own measure)
+            if (grip) { int bi = 0; for (int i = g0; i < grip.Samples.Count && bi < blows.Count; i++) { var sm = grip.Samples[i]; if (sm.Phase != "hit") continue; var b = blows[bi]; b.HeadCm = sm.HeadAimCm; b.EdgeCm = sm.EdgeAimCm; b.ReachM = sm.ArmToAimM; b.PalmCm = sm.PalmCm; b.TurnDeg = sm.HandTurnDeg; b.BendDeg = sm.HandBendDeg; b.LeftCm = sm.LeftCm; b.HandleDeg = sm.ClipHandleDeg; b.CarryCm = sm.CarryCm; blows[bi++] = b; } }
+            log($"{cut}: {n} blows in {frames} frames ({frames / 30f:0.0} s, filmed in {AxeClipFolder}); his right hand's longest step in one frame {worstHand * 100f:0} cm (at {worstAt:0.00} s, in the {worstPart}); where one swing goes into the next: hand at most {seam[0] * 100f:0} cm, hips {seam[1] * 100f:0.0} cm in the frame ({seam[2]:0} such frames); his feet over the whole cut: left moved in a box {(flMax - flMin).x * 100f:0} x {(flMax - flMin).z * 100f:0} cm, right {(frMax - frMin).x * 100f:0} x {(frMax - frMin).z * 100f:0} cm");
+        }
+        static void AxeBlows(string cut, List<Blow> blows, bool side, float hitClipS, float swingS, float[] seam)
+        {
+            string s = ""; float hMin = 9f, hMax = -9f, lMin = 99f, lMax = -99f; int clips = 0, onHit = 0, full = 0, sided = 0; float worstGap = 0f;
+            for (int i = 0; i < blows.Count; i++)
+            {
+                var b = blows[i]; hMin = Mathf.Min(hMin, b.Hips); hMax = Mathf.Max(hMax, b.Hips); lMin = Mathf.Min(lMin, b.Lean); lMax = Mathf.Max(lMax, b.Lean); if (b.Clip) clips++; if (Mathf.Abs(b.ClipS - hitClipS) < 0.02f) onHit++; if (b.W > 0.95f) full++; if (b.Side == side) sided++;
+                if (i > 0) worstGap = Mathf.Max(worstGap, Mathf.Abs(b.At - blows[i - 1].At - swingS));
+                s += $" [{i + 1}: {b.At:0.00} s, clip at {b.ClipS:0.00} s, on him {b.W:0.00}, hips {b.Hips * 100f:0} cm, chest leans {b.Lean:0} deg, hand {b.HandUp * 100f:0} cm up {b.HandFwd * 100f:0} cm ahead, axe head {b.HeadCm:0} cm from the aimed wood (edge {b.EdgeCm:0}; the wood {b.ReachM:0.00} m from his shoulder), palm to handle {b.PalmCm:0.0} cm, the grip turned his hand {b.TurnDeg:0} deg from the clip's, hand bent {b.BendDeg:0} deg off the forearm, left palm to handle {b.LeftCm:0.0} cm, handle {b.HandleDeg:0} deg off the clip's own line, both arms carried the hands {b.CarryCm:0} cm to the wood, wrists {b.WristsCm:0} cm apart, hips {b.HipsDeg:0} deg off the wood]";
+            }
+            Debug.Log($"LOOPC   {cut}, the blows:{s}");
+            float worstHead = 0f; int headSeen = 0; foreach (var b in blows) { if (b.ReachM > 0f) headSeen++; worstHead = Mathf.Max(worstHead, b.ReachM > 0f ? b.HeadCm : 999f); }
+            Check(blows.Count > 0 && headSeen == blows.Count && worstHead < 10f, $"{cut}: in the frame of every hit the axe's head is on the wood it was going for (furthest {worstHead:0} cm; limit 10, the grip gate's own; measured in {headSeen} of {blows.Count} blows)");
+            float tMin = 999f, tMax = -999f, leftWorst = 0f, palmWorst = 0f; foreach (var b in blows) { tMin = Mathf.Min(tMin, b.TurnDeg); tMax = Mathf.Max(tMax, b.TurnDeg); leftWorst = Mathf.Max(leftWorst, b.LeftCm < 0f ? 999f : b.LeftCm); palmWorst = Mathf.Max(palmWorst, b.PalmCm); }
+            Check(blows.Count > 0 && tMax - tMin < 15f, $"{cut}: the grip turns his right hand the same in every blow: {tMin:0} to {tMax:0} deg from the clip's (within {tMax - tMin:0}; limit 15). The old fault: 84 deg in three blows and 116 in the fourth");
+            Check(blows.Count > 0 && tMax < 60f, $"{cut}: the grip's turn of his right hand at the hit stays under 60 deg (most {tMax:0}; the one-handed stand-in had 66 to 116)");
+            Check(blows.Count > 0 && leftWorst < 6f && palmWorst < 6f, $"{cut}: both hands on the handle at every hit: left palm at most {leftWorst:0.0} cm from the handle's line, right {palmWorst:0.0} cm (limit 6)");
+            { float wMax = 0f, hMax2 = 0f; foreach (var b in blows) { wMax = Mathf.Max(wMax, b.WristsCm); hMax2 = Mathf.Max(hMax2, b.HipsDeg); } Check(blows.Count > 0 && wMax < 40f && hMax2 < 15f, $"{cut}: at every hit his wrists are together on the handle and his hips face the wood: wrists at most {wMax:0} cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most {hMax2:0} deg off the wood (limit 15; 57 before he was turned to it)"); }
+            Check(blows.Count >= 4, $"{cut}: at least four blows with the button held ({blows.Count})");
+            Check(clips == blows.Count && sided == blows.Count, $"{cut}: every blow is the {(side ? "sideways" : "overhead")} clip ({clips} clips, {sided} of the right kind, of {blows.Count})");
+            Check(onHit == blows.Count, $"{cut}: the frame of every hit shows the clip's hit ({hitClipS:0.00} s into the clip; {onHit} of {blows.Count})");
+            Check(full == blows.Count, $"{cut}: at every hit the clip has all of him ({full} of {blows.Count} over 0.95)");
+            Check(blows.Count < 2 || worstGap < 0.12f, $"{cut}: blow to blow takes the swing's own time ({swingS:0.00} s; furthest off {worstGap:0.00} s): the damage's timing is where it was");
+            Check(hMax - hMin < 0.05f && lMax - lMin < 8f, $"{cut}: he stands the same in every blow: his hips within {(hMax - hMin) * 100f:0.0} cm (limit 5), his chest's lean within {lMax - lMin:0} deg (limit 8). The old fault: he stood up straight in the fourth");
+            Check(seam[2] >= 2 && seam[0] < 0.12f && seam[1] < 0.03f, $"{cut}: one swing goes into the next without a jump: hand {seam[0] * 100f:0} cm, hips {seam[1] * 100f:0.0} cm in that frame (limits 12 and 3; {seam[2]:0} such frames)");
+        }
+
+        static IEnumerator AxeWorldRun()
+        {
+            float t = Time.time; WorldPlayer wp = null;
+            while (((wp = WorldPlayer.I) == null || !wp.Rig || !wp.Rig.Mix || wp.Gun == null || !wp.Gun.Ready) && Time.time - t < 240f) yield return null;
+            if (wp == null || !wp.Rig || !wp.Rig.Mix) { Check(false, "0: the one player did not come up in the crash world"); SleeperStart.Set(false); Done(); yield break; }
+            var rig = wp.Rig; var mix = rig.Mix; var pl = rig.Player.transform; var cam = rig.Cam; var one = O; var loop = L; var sw = loop ? loop.GetComponent<LoopSwing>() : null; var axe = loop ? loop.GetComponent<WoodAxe>() : null; var wood = W;
+            Time.captureFramerate = 30; yield return Seconds(6f);
+            GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
+            Check(sw && axe && wood && I != null && I.Inv != null, $"0: the swing, the axe's rules, the wood and the pack are there (swing {(bool)sw}, axe {(bool)axe}, wood {(bool)wood})");
+            if (!sw || !axe || !wood || I == null) { GateInput.End(); SleeperStart.Set(false); Done(); yield break; }
+            Directory.CreateDirectory(Path.GetFullPath("../reports/anim/axe-mix-1"));
+            if (I.Inv.CountOf("axe") == 0) { I.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", 999)); yield return Frames(3); }
+            int at = AxePlace(); if (at >= 0 && !K.AxeInHand) yield return GateInput.Tap(GateInput.Digit(at)); yield return Seconds(0.8f);
+            Check(at >= 0 && K.AxeInHand, $"0: the axe in his hand (given by the test, bar place {at + 1}); rifle in his hands {wp.RifleOut}");
+            float swingS = loop.AxeSwingS; Debug.Log($"LOOPC AXE-MIX in the crash world. One swing {swingS:0.00} s (the rig's own). The clips, s: sideways start {sw.sideClip.x:0.00}, wound back {sw.sideClip.y:0.00}, hit {sw.sideClip.z:0.00}, end {sw.sideClip.w:0.00}; overhead start {sw.overClip.x:0.00}, top {sw.overClip.y:0.00}, hit {sw.overClip.z:0.00}, end {sw.overClip.w:0.00}");
+
+            // ---- the sideways cut: a standing tree that needs at least five blows; one is planted if none stands near ----
+            var g = wp.T.Ground; WoodAxe.Standing tree = null; float bd = float.MaxValue;
+            foreach (var s in axe.Trees) { if (s.Falling || !s.Go || s.Swings > 0 || s.Burnt) continue; float d = Flat(s.At - pl.position).magnitude; if (d > 3f && d < 600f && s.Need >= 5 && s.Need <= 9 && d < bd) { bd = d; tree = s; } }
+            // the crash keeps its own ground free of trees he can fell (it turns them to charred stumps), so the test plants one just outside that ground and puts him 6 m from it
+            MonoBehaviour cw = null; foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb.GetType().Name == "CrashWatchRig") cw = mb;
+            var zd = cw ? cw.GetType().GetMethod("ZoneDist") : null; var cs = cw ? cw.GetType().GetField("S")?.GetValue(cw) : null; float noTree = cs != null ? (float)cs.GetType().GetField("noTreeM").GetValue(cs) : 0f;
+            System.Func<Vector3, float> zone = q => zd != null ? (float)zd.Invoke(cw, new object[] { q }) : 999f; var dir0 = Flat(mix.transform.forward).normalized; Vector3 spot = pl.position; bool found = false;
+            for (int a = 0; a < 12 && !found; a++) for (float d = 20f; d <= 160f && !found; d += 10f)
+            {
+                var p = pl.position + Quaternion.Euler(0f, a * 30f, 0f) * dir0 * d; if (!g.Contains(p.x - 8f, p.z - 8f) || !g.Contains(p.x + 8f, p.z + 8f)) break;
+                if (zone(p) < noTree + 10f) continue; p.y = g.SurfaceHeight(p.x, p.z); float slope = Mathf.Abs(g.SurfaceHeight(p.x + 2f, p.z) - p.y) + Mathf.Abs(g.SurfaceHeight(p.x, p.z + 2f) - p.y); if (slope > 0.5f) continue;
+                bool clear = true; foreach (var s in axe.Trees) if (Flat(s.At - p).magnitude < 5f) clear = false; if (!clear) continue; spot = p; found = true;
+            }
+            tree = null; if (found) for (float cm = 14f; cm <= 40f && (tree == null || tree.Need < 5); cm += 3f)
+            {
+                if (tree != null && tree.Go) { axe.Trees.Remove(tree); Object.Destroy(tree.Go.gameObject); }
+                tree = axe.PlantAt(spot, cm, cm * 0.5f, 6f, "thin tree");
+            }
+            if (tree != null) { var off = Quaternion.Euler(0f, 90f, 0f) * Flat(pl.position - spot).normalized * 6f; var p0 = spot + off; p0.y = g.SurfaceHeight(p0.x, p0.z); bd = Flat(pl.position - spot).magnitude; one.Move.Place(p0, Quaternion.LookRotation(-off).eulerAngles.y); yield return Seconds(1.5f); }
+            Check(tree != null && tree.Need >= 5, $"1: a standing tree to fell ({(tree != null ? $"{tree.ButtCm:0} cm at the foot, {tree.H:0.0} m, needs {tree.Need} blows, planted by the test {bd:0} m from where he woke, outside the crash's ground; the test puts him 6 m from it" : "none")})");
+            if (tree != null)
+            {
+                var to = Flat(pl.position - tree.At).normalized; float atM = float.TryParse(System.Environment.GetEnvironmentVariable("AXE_AT_M"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float am) ? am : -1f; var stand = tree.At + to * (atM > 0f ? atM : 1.2f + tree.ButtCm * 0.005f); stand.y = g.SurfaceHeight(stand.x, stand.z);
+                { // AXE-MIX-1 (Lead 12-25): from just outside the reach there is no prompt and the cut does nothing
+                    var so = tree.At + to * (axe.treeReach + 0.2f); so.y = g.SurfaceHeight(so.x, so.z); yield return GateInput.WalkTo(cam, pl, so, 0.12f, 60f); yield return GateInput.LookAt(cam, tree.At + Vector3.up * 1.4f, 0.6f, 240); yield return Seconds(1.2f);
+                    float dOut = Flat(pl.position - tree.At).magnitude; string lab = axe.Label; int f0 = axe.SwingsFell; bool swung = false; GateInput.Mouse(true); for (float t1 = Time.time; Time.time - t1 < 3f;) { yield return null; swung |= sw.SwingT >= 0f; } GateInput.Mouse(false); yield return Seconds(1.5f);
+                    Check(dOut > axe.treeReach && lab == "" && tree.Swings == 0 && axe.SwingsFell == f0, $"1: from just outside the reach ({dOut:0.00} m from the tree's middle, reach {axe.treeReach:0.00}): no prompt ('{lab}') and 3 s of the cut held take nothing off the tree (blows on it {tree.Swings}, counted {axe.SwingsFell - f0}); he swings in the air all the same: {swung}");
+                }
+                yield return GateInput.WalkTo(cam, pl, stand, 0.1f, 60f); yield return GateInput.LookAt(cam, tree.At + Vector3.up * 1.4f, 0.6f, 240); yield return Seconds(1.2f);
+                Debug.Log($"LOOPC   before the sideways cut: he stands {Flat(pl.position - tree.At).magnitude:0.00} m from the tree (at {tree.At}, he at {pl.position}), the view is {Vector3.Angle(cam.Cam.transform.forward, tree.At + Vector3.up * 1.4f - cam.Cam.transform.position):0} deg off it, the tree's object {(tree.Go ? tree.Go.position.ToString() : "gone")}, axe in hand {K.AxeInHand}, label '{axe.Label}', the tree {tree.ButtCm:0} cm thick at the butt");
+                var blows = new List<Blow>(); var seam = new float[3]; var tr = tree; int need = tree.Need, sf0 = axe.SwingsFell;
+                yield return AxeChop("sideways", wp, sw, () => tr.Falling, 40, 3.5f, blows, seam, m => Debug.Log("LOOPC   " + m), tree.At, tree.ButtCm * 0.005f);
+                Check(tree.Falling && axe.SwingsFell - sf0 == need, $"1: the tree fell at its own number of blows ({axe.SwingsFell - sf0} of {need}): the damage is untouched");
+                AxeBlows("1: sideways into a standing tree", blows, true, sw.sideClip.z, swingS, seam);
+            }
+
+            // ---- the overhead cut: a trunk laid on the ground ahead of him ----
+            yield return Seconds(1.5f);
+            {
+                var fwd = Flat(mix.transform.right).normalized; var mid = pl.position + fwd * 4f; mid.y = g.SurfaceHeight(mid.x, mid.z) + 0.1f; var lax = Vector3.Cross(Vector3.up, fwd);
+                var log = wood.W.MakeOf("trunk", 20f, 3f, 0.3f, mid - lax * 1.5f, mid + lax * 1.5f); wood.W.Pieces.Add(log); wood.PlaceAt(log, mid, lax); yield return Frames(10);
+                float atM = float.TryParse(System.Environment.GetEnvironmentVariable("AXE_AT_M"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float am) ? am : 0.9f; var stand = log.Mid - fwd * atM; stand.y = g.SurfaceHeight(stand.x, stand.z);
+                { // the same from just outside the lying wood's reach
+                    var so = log.Mid - fwd * 1.45f; so.y = g.SurfaceHeight(so.x, so.z); yield return GateInput.WalkTo(cam, pl, so, 0.12f, 40f); yield return GateInput.LookAt(cam, log.Mid + Vector3.up * log.R, 0.5f, 240); yield return Seconds(1.2f);
+                    float mOut = PieceM(pl.position, log); string lab = axe.Label; int c0 = axe.SwingsCut, a0 = axe.SwingsAll, r1 = axe.RoundsOff; bool swung = false; GateInput.Mouse(true); for (float t1 = Time.time; Time.time - t1 < 3f;) { yield return null; swung |= sw.SwingT >= 0f; } GateInput.Mouse(false); yield return Seconds(1.5f);
+                    Check(mOut > axe.pieceReach && lab == "" && axe.SwingsAll == a0 && axe.RoundsOff == r1, $"2: from just outside the reach (his chest {mOut:0.00} m from the bark, reach {axe.pieceReach:0.00}): no prompt ('{lab}') and 3 s of the cut held do nothing to the log (blows counted {axe.SwingsAll - a0}, cutting {axe.SwingsCut - c0}); he swings in the air all the same: {swung}");
+                }
+                yield return GateInput.WalkTo(cam, pl, stand, 0.25f, 40f); yield return GateInput.LookAt(cam, log.Mid + Vector3.up * log.R, 0.5f, 240); yield return Seconds(1.2f); Debug.Log($"LOOPC   before the overhead cut: he stands {Flat(pl.position - log.Mid).magnitude:0.00} m from the log's middle; by the game's own measure (his chest to the wood's surface) {PieceM(pl.position, log):0.00} m, the log {log.R * 200f:0} cm thick, label '{axe.Label}'");
+                var blows = new List<Blow>(); var seam = new float[3]; int r0 = axe.RoundsOff, sc0 = axe.SwingsCut;
+                yield return AxeChop("overhead", wp, sw, () => axe.RoundsOff > r0, 12, 2f, blows, seam, m => Debug.Log("LOOPC   " + m));
+                Debug.Log($"LOOPC   overhead: {axe.SwingsCut - sc0} cutting blows counted by the axe's rules, rounds cut off {axe.RoundsOff - r0}");
+                AxeBlows("2: overhead into lying wood", blows, false, sw.overClip.z, swingS, seam);
+            }
+            GateInput.End(); SleeperStart.Set(false); Done();
+        }
+    }
+}

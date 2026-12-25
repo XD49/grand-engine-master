@@ -249,10 +249,10 @@ namespace GE.Survival.AnimMix.EditorTools
         static bool Turned(string n) => n == "climb freehang drop" || n == "climb braced drop turned";
         static bool Jump(string n) => n.StartsWith("jump");
 
-        static Dictionary<string, AnimationClip> ImportClips(Avatar avatar)
+        static Dictionary<string, AnimationClip> ImportClips(Avatar avatar, string only = "*.fbx")
         {
             var res = new Dictionary<string, AnimationClip>(); int copied = 0, own = 0;
-            foreach (var path in Directory.GetFiles(ClipDir, "*.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p))
+            foreach (var path in Directory.GetFiles(ClipDir, only).Select(p => p.Replace('\\', '/')).OrderBy(p => p))
             {
                 string name = Path.GetFileNameWithoutExtension(path);
                 for (int pass = 0; pass < 2; pass++)
@@ -269,7 +269,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     // and with Apply Root Motion off it is dropped: every clip plays in place.
                     c.lockRootRotation = !Turn(name); c.keepOriginalOrientation = true;
                     c.lockRootHeightY = true; c.keepOriginalPositionY = !Jump(name); c.heightFromFeet = Jump(name);
-                    c.lockRootPositionXZ = Climb(name); c.keepOriginalPositionXZ = true;
+                    c.lockRootPositionXZ = Climb(name) || name.StartsWith("act "); c.keepOriginalPositionXZ = true;
                     c.rotationOffset = Turned(name) ? 180f : 0f; /* 2c: the two drops that follow the turn-round on the edge are imported turned round in their own root, so their root stands as that clip's does: a change of clip between roots 180 degrees apart flips the pose half way (limbs 43 to 50 cm in one frame) */
                     mi.clipAnimations = new[] { c };
                     mi.SaveAndReimport();
@@ -437,6 +437,95 @@ namespace GE.Survival.AnimMix.EditorTools
             AssetDatabase.DeleteAsset(Mask); AssetDatabase.CreateAsset(mask, Mask); return mask;
         }
 
+        // ANIM-FOOD-1: two layers under 'Hands (all fours)': one for the upper body, one for all of him; a state 'Act <kind>' for each clip 'act <kind>.fbx' there is. MixBody sets the time and the weight
+        static readonly (string kind, string clip, bool whole, bool mirror)[] Acts = { ("Eat", "act eat", false, false), ("SetDown", "act set down", true, true), ("PickUp", "act pick up", true, true), ("Search", "act search low", true, false), ("SearchHigh", "act search high", true, false) }; // Mixamo's Drinking (left hand), Putting Down and Picking Up (right hand: mirrored), Opening A Lid, Rummaging
+        static void ActLayers(AnimatorController ctl, AvatarMask mask, Dictionary<string, AnimationClip> clips)
+        {
+            for (int i = ctl.layers.Length - 1; i > 0; i--) if (ctl.layers[i].name == MixBody.ActUpper || ctl.layers[i].name == MixBody.ActWhole) ctl.RemoveLayer(i);
+            int made = 0; foreach (bool whole in new[] { false, true })
+            {
+                ctl.AddLayer(whole ? MixBody.ActWhole : MixBody.ActUpper); var sm = ctl.layers[ctl.layers.Length - 1].stateMachine; sm.AddState("None");
+                foreach (var a in Acts) if (a.whole == whole && clips.TryGetValue(a.clip, out var c)) { var st = sm.AddState("Act " + a.kind); st.motion = c; st.mirror = a.mirror; st.iKOnFeet = whole; made++; }
+                var ls = ctl.layers.ToList(); var l = ls[ls.Count - 1]; l.avatarMask = whole ? null : mask; l.defaultWeight = 0f; l.blendingMode = AnimatorLayerBlendingMode.Override;
+                int at = ls.FindIndex(x => x.name.StartsWith("Hands (all")); if (at >= 0) { ls.RemoveAt(ls.Count - 1); ls.Insert(at, l); } ctl.layers = ls.ToArray();
+            }
+            Log($"controller: act layers with {made} of {Acts.Length} clips; layers: {string.Join(", ", ctl.layers.Select(l => l.name))}");
+        }
+        // AXE-MIX: the two cuts' layers under 'Hands (all fours)', on the controller there is (its other layers and its id stay): the upper body, and all of him. The states stand still: MixBody.ChopShow sets the moment
+        public static void ChopLayersAndQuit()
+        {
+            int code = 0; try
+            {
+                var ctl = AssetDatabase.LoadAssetAtPath<AnimatorController>(Controller); var clips = ImportClips(ClipRig(), "act chop*.fbx"); var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(Mask);
+                for (int i = ctl.layers.Length - 1; i > 0; i--) if (ctl.layers[i].name.StartsWith("Chop ")) ctl.RemoveLayer(i);
+                foreach (var (lname, whole) in new[] { (MixBody.ChopUpper, false), (MixBody.ChopWhole, true), (MixBody.ChopSeamUpper, false), (MixBody.ChopSeamWhole, true) })
+                {
+                    ctl.AddLayer(lname); var sm = ctl.layers[ctl.layers.Length - 1].stateMachine; sm.AddState("None");
+                    foreach (var (state, clip) in new[] { ("Chop Side", MixBody.ChopSideClip), ("Chop Over", MixBody.ChopOverClip) }) { var st = sm.AddState(state); st.motion = clips[clip]; st.speed = 0f; st.iKOnFeet = whole; }
+                    var ls = ctl.layers.ToList(); var l = ls[ls.Count - 1]; l.avatarMask = whole ? null : mask; l.defaultWeight = 0f; l.blendingMode = AnimatorLayerBlendingMode.Override;
+                    int at = ls.FindIndex(x => x.name.StartsWith("Hands (all")); if (at >= 0) { ls.RemoveAt(ls.Count - 1); ls.Insert(at, l); } ctl.layers = ls.ToArray();
+                }
+                EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets(); Debug.Log($"AXE-MIX controller layers: {string.Join(", ", ctl.layers.Select(l => l.name))}; clips {string.Join(", ", clips.Select(k => $"{k.Key} {k.Value.length:0.00} s"))}");
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
+        }
+        // AXE-MIX: what each candidate cut does, 30 times a second: the right hand in the body's frame (right, up, forward, m), its speed, the hands apart, the hips' height, the chest's lean forward
+        public static void ChopProbeAndQuit()
+        {
+            int code = 0; try
+            {
+                var clips = ImportClips(ClipRig(), "act chop*.fbx"); var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab)); var an = go.GetComponentInChildren<Animator>();
+                Transform B(HumanBodyBones b) => an.GetBoneTransform(b); var root = an.transform; var sb = new StringBuilder();
+                foreach (var kv in clips.OrderBy(k => k.Key))
+                {
+                    var c = kv.Value; sb.AppendLine($"CHOP {kv.Key}: {c.length:0.00} s"); Vector3 last = Vector3.zero;
+                    for (float t = 0f; t <= c.length + 0.001f; t += 1f / 30f)
+                    {
+                        c.SampleAnimation(an.gameObject, Mathf.Min(t, c.length)); var h = root.InverseTransformPoint(B(HumanBodyBones.RightHand).position); var l = root.InverseTransformPoint(B(HumanBodyBones.LeftHand).position);
+                        var hips = root.InverseTransformPoint(B(HumanBodyBones.Hips).position); var ch = B(HumanBodyBones.UpperChest) ?? B(HumanBodyBones.Chest); var up = root.InverseTransformDirection(ch.position - B(HumanBodyBones.Hips).position).normalized;
+                        var fl = root.InverseTransformPoint(B(HumanBodyBones.LeftFoot).position); var fr = root.InverseTransformPoint(B(HumanBodyBones.RightFoot).position);
+                        sb.AppendLine($"CHOP   {t:0.00} handR {h.x:+0.00;-0.00} {h.y:0.00} {h.z:+0.00;-0.00} speed {(t > 0f ? (h - last).magnitude * 30f : 0f):0.0} handL {l.x:+0.00;-0.00} {l.y:0.00} {l.z:+0.00;-0.00} apart {(h - l).magnitude:0.00} hips {hips.x:+0.00;-0.00} {hips.y:0.00} {hips.z:+0.00;-0.00} lean {Mathf.Asin(up.z) * Mathf.Rad2Deg:0} twist {Mathf.Atan2(B(HumanBodyBones.RightShoulder).position.z - B(HumanBodyBones.LeftShoulder).position.z, B(HumanBodyBones.RightShoulder).position.x - B(HumanBodyBones.LeftShoulder).position.x) * Mathf.Rad2Deg:0} footL {fl.x:+0.00;-0.00} {fl.y:0.00} {fl.z:+0.00;-0.00} footR {fr.x:+0.00;-0.00} {fr.y:0.00} {fr.z:+0.00;-0.00}"); last = h;
+                    }
+                }
+                File.WriteAllText(Path.Combine(Path.GetTempPath(), "chop_probe.txt"), sb.ToString()); Debug.Log(sb.ToString());
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
+        }
+        // AXE-MIX: the bones of each candidate cut, 30 times a second, in the body's frame (right, up, forward), to draw and pick clips by eye. %TEMP%/chop_bones.txt
+        public static void ChopSheetAndQuit()
+        {
+            int code = 0; try
+            {
+                var clips = ImportClips(ClipRig(), "act chop*.fbx"); var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab)); var an = go.GetComponentInChildren<Animator>();
+                var bones = new[] { HumanBodyBones.Head, HumanBodyBones.Neck, HumanBodyBones.Hips, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand,
+                    HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightMiddleProximal, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightIndexProximal, HumanBodyBones.RightLittleProximal, HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftLittleProximal, HumanBodyBones.Chest };
+                var sb = new StringBuilder(); var inv = System.Globalization.CultureInfo.InvariantCulture;
+                foreach (var kv in clips.OrderBy(k => k.Key))
+                {
+                    var c = kv.Value; sb.AppendLine($"CLIP {kv.Key}|{c.length.ToString("0.000", inv)}");
+                    for (float t = 0f; t <= c.length + 0.001f; t += 1f / 30f)
+                    {
+                        c.SampleAnimation(an.gameObject, Mathf.Min(t, c.length)); sb.Append(t.ToString("0.000", inv));
+                        foreach (var b in bones) { var tr = an.GetBoneTransform(b); var q = tr ? an.transform.InverseTransformPoint(tr.position) : Vector3.zero; sb.Append(' ').Append(q.x.ToString("0.000", inv)).Append(' ').Append(q.y.ToString("0.000", inv)).Append(' ').Append(q.z.ToString("0.000", inv)); }
+                        foreach (var hb in new[] { HumanBodyBones.RightHand, HumanBodyBones.LeftHand }) { var tr = an.GetBoneTransform(hb); foreach (var ax in new[] { tr.right, tr.up, tr.forward }) { var q = an.transform.InverseTransformDirection(ax); sb.Append(' ').Append(q.x.ToString("0.000", inv)).Append(' ').Append(q.y.ToString("0.000", inv)).Append(' ').Append(q.z.ToString("0.000", inv)); } }
+                        sb.AppendLine();
+                    }
+                }
+                File.WriteAllText(Path.Combine(Path.GetTempPath(), "chop_bones.txt"), sb.ToString());
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
+        }
+        /// <summary>Only the two act layers, on the controller there is (its other layers and its id stay)</summary>
+        public static void ActLayersAndQuit()
+        {
+            int code = 0; try
+            {
+                var ctl = AssetDatabase.LoadAssetAtPath<AnimatorController>(Controller); var clips = ImportClips(ClipRig(), "act *.fbx");
+                ActLayers(ctl, AssetDatabase.LoadAssetAtPath<AvatarMask>(Mask), clips); EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets();
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
+        }
+
         static AnimatorController MakeController(Dictionary<string, AnimationClip> clips, AvatarMask mask, Dictionary<string, AnimationClip> hands)
         {
             AssetDatabase.DeleteAsset(Controller);
@@ -505,6 +594,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 Log("controller: hands layer (all fours): crawl back .. crawl .. crawl run");
             }
             else Log("controller: NO hands layer: the crawl clips are not in the set (crawl run, crawl, crawl back)");
+            ActLayers(ctl, mask, clips);
             EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets();
             Log($"controller: {Controller}: base layer {ctl.layers[0].stateMachine.states.Length} states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; {missing} clips missing; used {clips.Count - 0} clips");
             return ctl;

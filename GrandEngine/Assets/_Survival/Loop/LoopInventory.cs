@@ -53,7 +53,15 @@ namespace GE.Survival.Loop
             BarHand(); Grace();
         }
 
-        int StackOf(string id) => id == Match ? settings.stackMatches : id == "axe" || id == "core" ? 1 : id == "twig" ? settings.stackTwig : id == "stick" ? (WoodRules ? settings.stackStickBuild : settings.stackStick) : id == "kindling" ? settings.stackKindling : settings.stackOther;
+        // Systems' one table of weights and stacks (Inventory/Resources/CarrySettings.asset) says how many of a kind one place holds; a kind it has no row for: the loop's own numbers
+        GE.Survival.Inventory.CarrySettings table;
+        int StackOf(string id)
+        {
+            if (!table) table = Resources.Load<GE.Survival.Inventory.CarrySettings>("CarrySettings");
+            int n = table ? table.StackOf(id) : 0;
+            return n > 0 ? n : OwnStack(id);
+        }
+        int OwnStack(string id) => id == Match ? settings.stackMatches : id == "axe" || id == "core" ? 1 : id == "twig" ? settings.stackTwig : id == "stick" ? (WoodRules ? settings.stackStickBuild : settings.stackStick) : id == "kindling" ? settings.stackKindling : settings.stackOther;
 
         // ---------------- what fits ----------------
         public bool OneHand(WoodPiece p, out string why)
@@ -92,9 +100,9 @@ namespace GE.Survival.Loop
             if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld && !PutStone()) rig.QTap(); qDownAt = -1f; }
             if (kb.gKey.wasPressedThisFrame) { int h0 = rig.Hands.Count; rig.ThrowTop(); if (rig.Hands.Count < h0) { LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.Throw, one.Valley.Player.transform.position + Vector3.up); } }
             if (kb.cKey.wasPressedThisFrame && Inv.CountOf(Match) > 0) StrikeMatch();
-            if (kb.iKey.wasPressedThisFrame) rig.DebugShown = !rig.DebugShown;
-            if (kb.f3Key.wasPressedThisFrame) one.Snow.InfoRowsShown = !one.Snow.InfoRowsShown;
-            if (kb.hKey.wasPressedThisFrame) { rig.FullHelp = !rig.FullHelp; if (one.Dig) one.Dig.HideHud = !rig.FullHelp; }
+            if (GE.Survival.Core.OldHud.Tests && kb.iKey.wasPressedThisFrame) rig.DebugShown = !rig.DebugShown;
+            if (GE.Survival.Core.OldHud.Tests && kb.f3Key.wasPressedThisFrame) one.Snow.InfoRowsShown = !one.Snow.InfoRowsShown;
+            if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { rig.FullHelp = !rig.FullHelp; if (one.Dig) one.Dig.HideHud = !rig.FullHelp; }
             // TIER-0 point 5: Tab opens and closes the pack (B no longer does; Tab no longer swaps the hold mode: the mover is picked by
             // the weight, and the hold bench keeps its own debug override, F3 then Tab, there only)
             if (kb.tabKey.wasPressedThisFrame) { PackShown = !PackShown; pickA = -1; Cursor.lockState = PackShown ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = PackShown; }
@@ -209,7 +217,7 @@ namespace GE.Survival.Loop
             return n;
         }
 
-        ItemThing ItemAimed(out float cost)
+        public ItemThing ItemAimed(out float cost)
         {
             cost = float.MaxValue; if (!items || items.Table == null) return null;
             var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; if (!cam) return null;
@@ -446,11 +454,77 @@ namespace GE.Survival.Loop
         // In play an overlay canvas: always over the world (a camera-space canvas sorts under his frost shell, a transparent body).
         // A camera still (the gate's) cannot see an overlay: StillMode draws it with the view camera for the still.
         public static bool StillMode; public static Camera StillCam; // the gate's UI-only camera, drawn after the world
+        // HUD-1 step 2: the one HUD's pack screen (Inventory/View/InventoryView in Hud/GameHud), given by Hud/World. While it is there and OldHud.Off,
+        // the view below is not drawn and hears no click; the rules (hot wood, hauled logs, F, Q, G, matches) stay here.
+        public interface IPackScreen
+        {
+            RectTransform HandRt(int i);
+            RectTransform ListRt { get; }
+            float WearShown(int i);
+            /// <summary>Half the bar, in px of a screen 720 high</summary>
+            float BarHalfPx { get; }
+        }
+        [System.NonSerialized] public IPackScreen Pack;
+        bool OneHud => Pack != null && GE.Survival.Core.OldHud.Off;
+        /// <summary>The place in the hand is about to change: what the hand took from it goes back first</summary>
+        public void HandBack(int a, int b)
+        {
+            if (a == Inv.Selected || b == Inv.Selected) StowHand();
+        }
+        /// <summary>n things of a place onto the ground before him: wood as itself, the rest as a bundle</summary>
+        public void DropOut(int place, int n)
+        {
+            if (place < 0 || place >= Inv.Size || Inv.Slots[place].Empty) return;
+            string name = ShownName(Inv.Slots[place].Id);
+            var pl = one.Valley.Player.transform;
+            var rest = new List<object>();
+            int out_ = 0;
+            for (int k = 0; k < n; k++)
+            {
+                var t = Inv.TakeFrom(place);
+                if (t == null) break;
+                out_++;
+                if (!(t is WoodPiece p))
+                {
+                    rest.Add(t);
+                    continue;
+                }
+                // clear of his body, as the bar's next piece is (CAM-DROP)
+                var at = pl.position + pl.forward * (1f + 0.15f * (k / 4)) + pl.right * ((k % 4 - 1.5f) * 0.2f);
+                at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+                p.Held = false;
+                rig.W.Pieces.Add(p);
+                rig.PlaceAt(p, at, pl.right);
+            }
+            if (rest.Count > 0)
+            {
+                var at = pl.position + pl.forward * 1f;
+                at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+                MakeBundle(at, rest);
+            }
+            if (out_ > 0) Say(out_ == 1 ? $"dropped {name}" : $"dropped {name} x{out_}");
+        }
+        /// <summary>What is made by hand: 0 the axe, 1 the bench. What it takes, and whether he has it</summary>
+        public bool HandCan(int i) => craft && (i == 0 ? craft.CanAxe : craft.TheBench == null);
+        public string HandNeeds(int i)
+        {
+            if (!craft) return "";
+            if (i == 0) return craft.AxeNeeds;
+            string s = craft.SticksBench ? $"{settings.benchSticks} sticks (F on it)" : $"{settings.benchPieces} thin dead wood carried to it";
+            if (craft.TheBench == null) return s;
+            return craft.TheBench.Built ? "built" : $"{craft.TheBench.Filled} / {craft.BenchNeed}";
+        }
+        /// <summary>The bench's list as it stands; empty: closed</summary>
+        public string ListText => craft && craft.ListShown && craft.TheBench != null && craft.TheBench.Built ? craft.BenchList() : "";
+        public void ListClick()
+        {
+            if (craft && craft.SledgeReady) craft.MakeSledge();
+        }
         float BarY => settings ? settings.barFromBottomPx : 64f;
-        public float BarHalfWidthPx => barRoot ? barRoot.sizeDelta.x * 0.5f : 0f;
+        public float BarHalfWidthPx => OneHud ? Pack.BarHalfPx : barRoot ? barRoot.sizeDelta.x * 0.5f : 0f;
         Canvas hud; RectTransform barRoot, packRoot; readonly List<(Image box, Text txt, Text key, RectTransform rt)> cells = new List<(Image, Text, Text, RectTransform)>();
         const float WearPx = 3f; readonly List<(RectTransform back, RectTransform fill)> wears = new List<(RectTransform, RectTransform)>();
-        public float WearShown(int i) => i >= 0 && i < wears.Count && wears[i].back.gameObject.activeSelf ? wears[i].fill.sizeDelta.x / wears[i].back.sizeDelta.x : -1f; // gates: the bar as drawn (-1: none)
+        public float WearShown(int i) => OneHud ? Pack.WearShown(i) : i >= 0 && i < wears.Count && wears[i].back.gameObject.activeSelf ? wears[i].fill.sizeDelta.x / wears[i].back.sizeDelta.x : -1f; // gates: the bar as drawn (-1: none)
         Text packTitle; int shownVersion = -1, shownSel = -2, shownPick = -2; bool shownPack;
         void MakeView()
         {
@@ -489,8 +563,8 @@ namespace GE.Survival.Loop
             listRoot = Box(hud.transform, "bench list", new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(420f, 220f), new Color(0.12f, 0.12f, 0.12f, 0.9f));
             listText = Label(listRoot, font, 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(18f, -14f), new Vector2(390f, 200f)); listText.horizontalOverflow = HorizontalWrapMode.Wrap;
         }
-        public RectTransform ByHandRect(int i) => i >= 0 && i < byRows.Count ? byRows[i].rt : null; // the gate's real click (screen space overlay)
-        public RectTransform ListRect => listRoot; // the bench's list (the gate clicks it at its screen point)
+        public RectTransform ByHandRect(int i) => OneHud ? Pack.HandRt(i) : i >= 0 && i < byRows.Count ? byRows[i].rt : null; // the gate's real click (screen space overlay)
+        public RectTransform ListRect => OneHud ? (ListText != "" ? Pack.ListRt : null) : listRoot; // the bench's list (the gate clicks it at its screen point)
         RectTransform byRoot, listRoot; Text listText; readonly List<(Image box, Text txt, RectTransform rt)> byRows = new List<(Image, Text, RectTransform)>();
         public void ByHand(int i)
         {
@@ -503,7 +577,7 @@ namespace GE.Survival.Loop
             bool on = craft && PackShown; byRoot.gameObject.SetActive(on);
             if (on)
             {
-                bool axeOk = craft.CanAxe, benchOk = craft.TheBench == null;
+                bool axeOk = craft.CanAxe, benchOk = craft.TheBench == null || (craft.TheBench.Filled == 0 && !craft.TheBench.Built);
                 byRows[0].box.color = axeOk ? new Color(0.5f, 0.5f, 0.5f, 0.95f) : new Color(0.26f, 0.26f, 0.26f, 0.9f);
                 byRows[0].txt.color = axeOk ? Color.white : new Color(0.62f, 0.62f, 0.62f);
                 byRows[0].txt.text = "AXE    " + craft.AxeNeeds;
@@ -538,6 +612,11 @@ namespace GE.Survival.Loop
         void LateUpdate()
         {
             if (Inv == null || one == null || one.Valley == null) return;
+            if (OneHud)
+            {
+                if (hud) hud.enabled = false;
+                return;
+            }
             if (!hud) MakeView();
             var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; var drawBy = StillMode && StillCam ? StillCam : cam; if (drawBy && hud.worldCamera != drawBy) hud.worldCamera = drawBy;
             var mode = StillMode ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay; if (hud.renderMode != mode) hud.renderMode = mode;

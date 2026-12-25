@@ -1,0 +1,58 @@
+Gate result lines, seed 1, run on survival/sleeper-1 at e355da9f3 (12-25). Copied from the run's own output.
+##### cw31
+exceptions 0
+RESULT cw31 seed 1: PASS
+##### cw22
+exit 0
+exit 0
+exceptions 0
+RESULT cw22 seed 1: PASS
+##### cw24
+exit 0
+exit 0 0 exceptions 0
+RESULT cw24 seed 1: PASS
+##### cw25 + cw26
+exit 0 0 exceptions 0
+RESULT cw25 seed 1: PASS
+exit 0 0 exceptions 0
+RESULT cw26 the siege field: PASS
+##### cw28
+exit 0
+exit 0
+exceptions 0
+RESULT cw28 seed 1: PASS
+##### cw29
+exit 0
+exceptions 0
+RESULT cw29 seed 1: PASS
+##### EditMode
+exit 2
+<test-run id="2" testcasecount="608" result="Failed(Child)" total="608" passed="598" failed="1" inconclusive="0" skipped="9" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-25 01:29:00Z" end-time="2026-12-25 01:33:37Z" du
+##### SleeperWorldGate
+== SleeperWorldGate exit 0 ; errors CS 0; exceptions 4
+LOOPC GATE PASSED
+##### walk gate
+== cw30 seed 1 run 1 exit 1 ; errors CS 0; exceptions 12
+  FAIL 5: he carries it 38 m to the sleeper's fire in 5 s and sets it down there (still his at the fire True; it lies 34.5 m from the fire spot; the rifle was on his back meanwhile True; 'set the thin tree down')
+DIED in 'carrying wood to the fire': cause 'you froze'; where: (9, 203), 333 m from the crash, 33 m from the sleeper; the nearest machine was 3.0 m, 2 alive; warmth 100 after the wake
+RESULT cw30 seed 1 run 1: DEAD (in 'carrying wood to the fire': you froze); 1 FAILED; stuck 0 times; walked 466 m
+##### Trail + HUD + Legs
+== TrailWorldGate exit 0 ; errors CS 0; exceptions 46
+LOOPC GATE PASSED
+== Sleeper exit 0 ; errors CS 0; exceptions 8
+HUD1 GATE PASSED
+== Legs exit 0 ; errors CS 0; exceptions 24
+HUD1 GATE PASSED
+##### cw34
+0
+  20:25  he is at his place in the hull: 43.0 m on his own feet in 18 s, stuck 0 times; warmth 100 -> 97
+  RESULT worked: laths fetched 5 at 22:38, 00:15, 02:27, 04:09, 06:12; walks one way 6 m, 6 m, 6 m, 6 m, 6 m; walked in all 59 m; feeds missed 0
+  RESULT warmth: lowest 86 at 04:07; lowest health 100; shivering (under 45) first never, 0 game minutes in all; freezing (under 25) first never, 0 game minutes; warmth 0 first never, 0 game minutes; dead at never
+RESULT cw34 seed 1: PASS
+exceptions 0
+
+[exited with code 0]
+
+Edit-mode result file, its test-run line and the failed test:
+<test-run id="2" testcasecount="608" result="Failed(Child)" total="608" passed="598" failed="1" inconclusive="0" skipped="9" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-25 01:29:00Z" end-time="2026-12-25 01:33:37Z" duration="276.889889"
+FAILED: GE.Survival.Fire.Tests.ForestStandTests.CostOfABurningStand: 100 of 100 burning: 0.234 ms a tick; 1000 trees, 171 burning: 0.709 ms a tick; expected less than 0.2

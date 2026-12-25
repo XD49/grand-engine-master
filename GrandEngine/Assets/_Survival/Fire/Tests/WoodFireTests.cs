@@ -67,7 +67,74 @@ namespace GE.Survival.Fire.Tests
             var e = FireOf(2, 2, 0); EmberAll(e); var round = Lay(e, "round", new Vector3(0f, 0.25f, 0f), 20f); float tr = CatchS(e, round, 300f);
             msg += $"; a round on embers alone: {(tr < 0f ? "never in 5 min" : tr.ToString("0") + " s")}";
             Debug.Log("FIRE-WOOD-1 catch by size: " + msg);
-            Assert.Less(big, mid * 0.75f, msg); Assert.IsTrue(tiny < 0f || tiny > mid * 1.5f, msg); Assert.Less(tr, 0f, msg);
+            Assert.Less(big, mid * 0.75f, msg); Assert.IsTrue(tiny < 0f || tiny > mid * 1.5f, msg);
+            // SURE-CATCH (WORLD-CW-11, director 12-22): fresh wood on hot embers now always catches, only slower than on a flame (it was: never)
+            Assert.Greater(tr, mid, msg); Assert.LessOrEqual(tr, new WoodFireSettings().sureCatchEmberS * 2f, msg);
+        }
+
+        // SURE-CATCH (WORLD-CW-11): a fresh piece laid on hot embers ends in flame; on a dead (cold, burnt) fire nothing happens;
+        // burnt wood gets no sure catch (two dying pieces do not relight each other); in a gale the sure catch is off
+        [Test]
+        public void AFreshPieceOnHotEmbersAlwaysCatchesOnADeadFireNever()
+        {
+            var set = new WoodFireSettings();
+            var e = FireOf(0, 2, 0); EmberAll(e); var st = Lay(e, "stick", new Vector3(0f, 0.08f, 0f), 20f); float onEmbers = CatchS(e, st, 300f);
+            var d = FireOf(0, 2, 0); foreach (var p in d.Pieces) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.S = SegState.Cold; g.Heat = 0f; g.Charred = true; p.S[i] = g; }
+            var st2 = Lay(d, "stick", new Vector3(0f, 0.08f, 0f), 20f); float onDead = CatchS(d, st2, 120f);
+            var c = FireOf(0, 2, 0); EmberAll(c); var st3 = Lay(c, "log", new Vector3(0f, 0.12f, 0f), 20f); for (int i = 0; i < st3.S.Length; i++) { var g = st3.S[i]; g.Charred = true; st3.S[i] = g; }
+            c.Set.sureCatchS = 0f; var o = FireOf(0, 2, 0); o.Set.sureCatchS = 0f; EmberAll(o); var st4 = Lay(o, "log", new Vector3(0f, 0.12f, 0f), 20f);
+            float burntLog = CatchS(c, st3, 120f), oldRuleLog = CatchS(o, st4, 120f);
+            string msg = $"fresh stick on hot embers {onEmbers:0.0} s, on a dead fire {onDead:0.0}; a log on branch embers by the old rule {oldRuleLog:0.0}, burnt log {burntLog:0.0}";
+            Debug.Log("SURE-CATCH: " + msg);
+            Assert.Greater(onEmbers, 0f, msg); Assert.LessOrEqual(onEmbers, set.sureCatchEmberS + 2f, msg); Assert.Less(onDead, 0f, msg);
+        }
+
+        // EMBER-TIME (WORLD-CW-11): a fire of two thin wreck pieces (1.8 cm x 1.1 m, the world's fuelLastsMul 3): how long its embers stay
+        // hot after the last flame, a fresh piece laid on them half way brings the flame back, and two fresh pieces laid on at once
+        // (a quick double feed) both catch: the fire burns low for a while, it does not die
+        static WoodPiece Lath(WoodFire f, float y, float yaw) { var d = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 0.55f; var m = new Vector3(0f, y, 0f); var p = f.MakeOf("branch", 1.8f, 1.1f, 0.1f, m - d, m + d); f.Pieces.Add(p); return p; }
+        static WoodFire LathFire() { var f = new WoodFire(new WoodFireSettings { fuelLastsMul = 3f }); Lath(f, 0.009f, -12f); Lath(f, 0.027f, 12f); LightAll(f); return f; }
+        static bool Any(WoodFire f, SegState st) { foreach (var p in f.Pieces) foreach (var g in p.S) if (g.S == st) return true; return false; }
+        static float RunUntilNo(WoodFire f, SegState st, float wind, float maxS = 6000f) { float t = 0f; while (Any(f, st) && t < maxS) { f.Step(Dt, Vector2.right, wind); t += Dt; } return t; }
+        [Test]
+        public void EmbersStayHotAFreshPieceBringsTheFireBackADoubleFeedDoesNotKillIt()
+        {
+            string msg = "";
+            foreach (float wind in new[] { 0f, 1.5f, 4f })
+            {
+                var f = LathFire(); float flameS = RunUntilNo(f, SegState.Burning, wind), emberS = RunUntilNo(f, SegState.Ember, wind);
+                var h = LathFire(); RunUntilNo(h, SegState.Burning, wind); Run(h, emberS * 0.5f, wind); var fresh = Lath(h, 0.045f, 35f); float back = CatchS(h, fresh, 300f, wind);
+                var l = LathFire(); RunUntilNo(l, SegState.Burning, wind); Run(l, emberS + 30f, wind); var late = Lath(l, 0.045f, 35f); float dead = CatchS(l, late, 120f, wind);
+                msg += $"wind {wind:0.0} m/s: flames {flameS:0} s ({flameS / 50f:0.0} game h), embers hot {emberS:0} s more ({emberS / 50f:0.0} game h); a fresh piece half way catches in {back:0.0} s; after the embers are cold {dead:0.0} | ";
+                Assert.Greater(emberS, 0f, msg); Assert.Greater(back, 0f, msg); Assert.Less(dead, 0f, msg);
+            }
+            // the double feed: the fire burnt down to half its heat, two fresh pieces on at once
+            var d = LathFire(); Run(d, 2f); float kw0 = TotalKw(d); float t0 = 0f; while (TotalKw(d) > 0.5f * kw0 && t0 < 3000f) { d.Step(Dt, Vector2.right, 0f); t0 += Dt; }
+            float before = TotalKw(d); var p1 = Lath(d, 0.045f, 35f); var p2 = Lath(d, 0.063f, -35f); float c1 = -1f, c2 = -1f, low = before, t = 0f;
+            for (; t < 600f; t += Dt) { d.Step(Dt, Vector2.right, 0f); low = Mathf.Min(low, TotalKw(d)); if (c1 < 0f && p1.AnyBurning) c1 = t; if (c2 < 0f && p2.AnyBurning) c2 = t; if (c1 >= 0f && c2 >= 0f && t > c2 + 30f) break; }
+            msg += $"double feed at {before:0.0} kW: the pieces catch after {c1:0.0} s and {c2:0.0} s, the fire's lowest {low:0.0} kW, then {TotalKw(d):0.0} kW";
+            Debug.Log("EMBER-TIME: " + msg);
+            Assert.GreaterOrEqual(c1, 0f, msg); Assert.GreaterOrEqual(c2, 0f, msg); Assert.Greater(TotalKw(d), before, msg);
+        }
+
+        // EMBER-HOLD (WORLD-CW-20): fresh wood laid on the last seconds of a glow still catches; with the rule off it does not (the old way);
+        // soaked wood, burnt wood and a full gale hold nothing: the embers die at their own time
+        [Test]
+        public void TheLastEmbersHoldUntilFreshWoodOnThemCatches()
+        {
+            float whole; { var f = LathFire(); RunUntilNo(f, SegState.Burning, 0f); whole = RunUntilNo(f, SegState.Ember, 0f); }
+            WoodFire Last(bool hold, float left, out WoodPiece p, System.Action<WoodPiece> how = null) { var f = LathFire(); f.Set.emberHolds = hold; RunUntilNo(f, SegState.Burning, 0f); Run(f, whole - left); Assert.IsTrue(Any(f, SegState.Ember), "it still glows"); p = Lath(f, 0.045f, 35f); how?.Invoke(p); return f; }
+            string msg = $"the glow lasts {whole:0} s; ";
+            foreach (float left in new[] { 7f, 2f, 0.5f })
+            {
+                var a = Last(true, left, out var pa); float now = CatchS(a, pa, 120f); var b = Last(false, left, out var pb); float old = CatchS(b, pb, 120f);
+                msg += $"{left:0.0} s before its end: catches in {now:0.0} s (old rule {old:0.0}); "; Assert.Greater(now, 0f, msg); Assert.LessOrEqual(now, a.Set.sureCatchEmberS * 2f, msg); Assert.Less(old, 0f, msg);
+            }
+            void Each(WoodPiece p, bool soak) { for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; if (soak) g.Water = 1f * g.Kg; else g.Charred = true; p.S[i] = g; } }
+            var w = Last(true, 7f, out _, p => Each(p, true)); float wet = RunUntilNo(w, SegState.Ember, 0f, 600f); var c = Last(true, 7f, out _, p => Each(p, false)); float burnt = RunUntilNo(c, SegState.Ember, 0f, 600f);
+            var g0 = Last(true, 7f, out _); float gale = RunUntilNo(g0, SegState.Ember, g0.Set.windStripFullMs + 1f, 600f);
+            msg += $"the glow under soaked wood ends after {wet:0.0} s, under burnt wood {burnt:0.0} s, in a gale {gale:0.0} s"; Debug.Log("EMBER-HOLD: " + msg);
+            Assert.Less(wet, 60f, msg); Assert.Less(burnt, 60f, msg); Assert.Less(gale, 60f, msg);
         }
 
         [Test]

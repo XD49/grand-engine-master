@@ -1,0 +1,338 @@
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+=== WORLD-CW-11 (real pieces: hull fire in HULL_Nose (floor under it and the step to his place: 25 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 16 cm, HULL_Nose 24 cm, HULL_Tail 26 cm; his way out passes 1.19 m from the fire; the fire lies 51 cm below his feet; his shelter 0.99 (best in the nose 0.99); most level spot among the well sheltered 24 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.0 m from the hull fire, 7.2 m from his place (the model's fire point 7, 6.0 m from the hull fire; turned -105 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid) worked, seed 7 ===  start 20:00; a night is 10 real minutes (one game hour = 50 s)
+  the wood rule in this world: burnSpeed 3, fuelLastsMul 3, a 1 cm piece lives 120 s x cm^1.6, flame until 15 % is left, 5000 kJ/kg; felt warmth near a fire 11 C per kW (soft cap 70), edge 2.4 + 0.74 x sqrt(kW) m
+  by that rule, one dry piece burning well: stick 2 cm x 0.7 m: 0.11 kg, starts at 3.0 kW, flames 4.5 game hours (0.4 of this night); branch 4 cm x 1 m: 0.63 kg, starts at 5.7 kW, flames 13.5 game hours (1.3 of this night); log 11 cm x 0.45 m: 2.14 kg, starts at 3.8 kW, flames 68.2 game hours (6.5 of this night); the wreck lath 1.8 cm x 1.1 m: 0.14 kg, starts at 4.6 kW, flames 3.8 game hours (0.4 of this night)
+  the hull spot: in HULL_Nose, 39.8 m from where he wakes; body shelter 1.00; the fire's place 1.3 m from him, flame shelter 0.97
+=== ONE-WORLD-1 the first night as a gate (cw34), seed 7: the sleeper world's own start, the clock as the crash sets it ===
+  he wakes at 20:01, 1.3 m from the wake spot; warmth 100, health 100; the one player (new body) is up; the Watcher's gaze is up; the patrol part is there, the rifle in his hands
+  FORCED for this gate: the probe shoots the patrol for him inside 10 m (he does not aim or fire by himself here; the fight by real keys is the walk gate's and cw19's)
+  the old test's boulder maze: 12 boulders taken out of the crash world
+  !! NO way on foot from where he wakes to his place in the hull by the way rule (straight 41.1 m): he walks the straight line
+  the route rule goes round the world's fixed things
+    a fixed thing 'dead tree': middle (-35.8, -126.6), 0.6 x 0.6 m wide, top 7.5 m over the ground, 42.4 m from where he wakes
+    a fixed thing 'dead tree': middle (-15.1, -174.9), 0.6 x 0.6 m wide, top 6.2 m over the ground, 49.8 m from where he wakes
+    a fixed thing 'dead tree': middle (61.3, -149.0), 0.5 x 0.5 m wide, top 7.4 m over the ground, 58.1 m from where he wakes
+    a fixed thing 'dead tree': middle (38.5, -100.0), 0.5 x 0.5 m wide, top 7.5 m over the ground, 43.9 m from where he wakes
+    a fixed thing 'dead tree': middle (3.3, -143.4), 0.6 x 0.6 m wide, top 8.8 m over the ground, 13.8 m from where he wakes
+    a fixed thing 'dead tree': middle (-33.1, -99.2), 0.5 x 0.5 m wide, top 8.3 m over the ground, 50.0 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (39.4, -98.7), 0.7 x 0.1 m wide, top 0.0 m over the ground, 45.4 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (40.0, -98.3), 0.4 x 0.4 m wide, top 0.0 m over the ground, 46.2 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (38.5, -97.6), 0.7 x 0.2 m wide, top 0.0 m over the ground, 45.5 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (39.2, -99.6), 0.5 x 0.1 m wide, top 0.0 m over the ground, 44.7 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (36.6, -97.6), 0.6 x 0.3 m wide, top 0.0 m over the ground, 44.3 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (39.6, -100.8), 0.1 x 0.4 m wide, top 0.0 m over the ground, 44.2 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (40.7, -102.0), 0.3 x 0.4 m wide, top 0.0 m over the ground, 44.2 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (38.7, -102.3), 0.4 x 0.4 m wide, top 0.0 m over the ground, 42.5 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (39.3, -100.5), 0.0 x 0.5 m wide, top 0.0 m over the ground, 44.1 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (37.4, -100.8), 0.4 x 0.3 m wide, top 0.0 m over the ground, 42.5 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (36.4, -100.1), 0.3 x 0.7 m wide, top 0.0 m over the ground, 42.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (53.5, -135.8), 0.6 x 0.9 m wide, top 0.0 m over the ground, 47.4 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (53.5, -135.8), 0.6 x 0.9 m wide, top 0.0 m over the ground, 47.5 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (53.4, -135.8), 0.6 x 0.9 m wide, top 0.1 m over the ground, 47.4 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (53.4, -135.8), 0.6 x 0.9 m wide, top 0.0 m over the ground, 47.4 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (53.4, -135.8), 0.6 x 0.9 m wide, top 0.0 m over the ground, 47.4 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (53.3, -135.7), 0.6 x 0.9 m wide, top 0.0 m over the ground, 47.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (53.4, -135.7), 0.6 x 0.9 m wide, top 0.0 m over the ground, 47.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (53.3, -135.7), 0.6 x 0.9 m wide, top 0.1 m over the ground, 47.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (48.2, -132.6), 1.0 x 0.5 m wide, top 0.2 m over the ground, 41.9 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (48.2, -132.6), 0.7 x 0.8 m wide, top 0.1 m over the ground, 41.9 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (44.3, -137.0), 0.4 x 0.6 m wide, top 0.2 m over the ground, 38.6 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (44.6, -137.0), 0.1 x 0.7 m wide, top 0.1 m over the ground, 38.9 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (44.5, -137.1), 0.1 x 0.7 m wide, top 0.1 m over the ground, 38.8 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (44.1, -136.9), 0.6 x 0.4 m wide, top 0.2 m over the ground, 38.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (44.2, -137.1), 0.5 x 0.5 m wide, top 0.0 m over the ground, 38.5 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (44.0, -136.9), 0.7 x 0.1 m wide, top 0.1 m over the ground, 38.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (43.9, -136.8), 0.1 x 0.7 m wide, top 0.1 m over the ground, 38.1 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (44.0, -136.9), 0.1 x 0.7 m wide, top 0.1 m over the ground, 38.2 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (33.0, -132.8), 0.1 x 0.7 m wide, top 0.1 m over the ground, 26.8 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (32.8, -132.7), 0.3 x 0.6 m wide, top 0.3 m over the ground, 26.5 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (33.0, -132.9), 0.2 x 0.7 m wide, top 0.1 m over the ground, 26.8 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (32.7, -132.7), 0.5 x 0.5 m wide, top 0.2 m over the ground, 26.4 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (32.6, -132.5), 0.7 x 0.1 m wide, top 0.2 m over the ground, 26.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (32.5, -132.5), 0.2 x 0.7 m wide, top 0.1 m over the ground, 26.2 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (32.6, -132.7), 0.7 x 0.1 m wide, top 0.1 m over the ground, 26.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (32.4, -132.7), 0.0 x 0.7 m wide, top 0.1 m over the ground, 26.2 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (31.9, -175.6), 0.1 x 0.7 m wide, top 0.1 m over the ground, 52.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (32.0, -175.6), 0.7 x 0.0 m wide, top 0.1 m over the ground, 52.4 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (32.0, -175.7), 0.6 x 0.3 m wide, top 0.1 m over the ground, 52.4 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (31.9, -175.7), 0.0 x 0.7 m wide, top 0.0 m over the ground, 52.4 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (32.0, -176.0), 0.6 x 0.3 m wide, top 0.2 m over the ground, 52.7 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (32.0, -175.8), 0.7 x 0.3 m wide, top 0.1 m over the ground, 52.6 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (32.0, -175.7), 0.7 x 0.1 m wide, top 0.1 m over the ground, 52.5 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (32.0, -175.7), 0.5 x 0.5 m wide, top 0.2 m over the ground, 52.5 m from where he wakes
+    a fixed thing 'edge_rock' (943 kg): middle (29.4, -115.8), 1.9 x 2.3 m wide, top 0.7 m over the ground, 27.0 m from where he wakes
+    a fixed thing 'trunk' (18 kg): middle (15.2, -127.6), 0.2 x 4.0 m wide, top 0.2 m over the ground, 9.1 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (7.5, -132.5), 0.3 x 0.6 m wide, top 0.2 m over the ground, 2.8 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (7.6, -127.9), 0.6 x 0.4 m wide, top 0.1 m over the ground, 2.3 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (7.3, -132.5), 0.5 x 0.5 m wide, top 0.1 m over the ground, 2.8 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (7.7, -127.7), 1.0 x 0.3 m wide, top 0.1 m over the ground, 2.6 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (7.2, -132.4), 0.7 x 0.0 m wide, top 0.1 m over the ground, 2.6 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (7.2, -132.3), 0.1 x 0.7 m wide, top 0.2 m over the ground, 2.6 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (7.3, -132.4), 0.6 x 0.4 m wide, top 0.2 m over the ground, 2.7 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (7.1, -132.3), 0.0 x 0.7 m wide, top 0.1 m over the ground, 2.5 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-15.1, -113.9), 0.1 x 0.7 m wide, top 0.1 m over the ground, 26.8 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (-15.0, -113.8), 0.2 x 0.7 m wide, top 0.1 m over the ground, 26.8 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (-15.1, -113.9), 0.1 x 0.7 m wide, top 0.1 m over the ground, 26.8 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-15.4, -113.9), 0.6 x 0.2 m wide, top 0.2 m over the ground, 27.0 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-15.5, -114.1), 0.2 x 0.7 m wide, top 0.1 m over the ground, 27.0 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-15.4, -113.8), 0.5 x 0.4 m wide, top 0.2 m over the ground, 27.1 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-15.7, -114.4), 0.1 x 0.7 m wide, top 0.1 m over the ground, 27.0 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-15.6, -114.2), 0.7 x 0.1 m wide, top 0.2 m over the ground, 27.0 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (5.9, -142.2), 0.3 x 0.3 m wide, top 0.1 m over the ground, 12.3 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (6.4, -142.3), 0.4 x 0.4 m wide, top 0.0 m over the ground, 12.4 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (5.3, -142.2), 0.5 x 0.2 m wide, top 0.0 m over the ground, 12.4 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (4.4, -142.5), 0.1 x 0.8 m wide, top 0.1 m over the ground, 12.8 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (5.0, -142.5), 0.2 x 0.5 m wide, top 0.1 m over the ground, 12.7 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (6.5, -144.5), 0.6 x 0.5 m wide, top 0.1 m over the ground, 14.6 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (1.9, -141.9), 0.8 x 0.2 m wide, top 0.1 m over the ground, 12.8 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (2.0, -141.5), 0.7 x 0.3 m wide, top 0.1 m over the ground, 12.4 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (1.2, -140.7), 0.3 x 0.5 m wide, top 0.0 m over the ground, 12.0 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (1.6, -144.1), 0.2 x 0.5 m wide, top 0.1 m over the ground, 15.0 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (2.6, -146.2), 0.5 x 0.2 m wide, top 0.0 m over the ground, 16.7 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (1.5, -143.7), 0.5 x 0.2 m wide, top 0.1 m over the ground, 14.6 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (5.8, -159.6), 0.0 x 0.7 m wide, top 0.1 m over the ground, 29.7 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (6.0, -159.9), 0.7 x 0.2 m wide, top 0.1 m over the ground, 29.9 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (6.0, -159.8), 0.7 x 0.1 m wide, top 0.1 m over the ground, 29.8 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (6.0, -159.9), 0.7 x 0.3 m wide, top 0.0 m over the ground, 30.0 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (6.0, -159.9), 0.7 x 0.3 m wide, top 0.0 m over the ground, 30.0 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (6.1, -160.0), 0.5 x 0.5 m wide, top 0.1 m over the ground, 30.1 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (6.1, -160.2), 0.7 x 0.1 m wide, top 0.0 m over the ground, 30.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (6.0, -160.1), 0.7 x 0.2 m wide, top 0.1 m over the ground, 30.2 m from where he wakes
+    a fixed thing 'stick' (0 kg): middle (6.0, -160.1), 0.5 x 0.5 m wide, top 0.1 m over the ground, 30.2 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-9.2, -155.3), 0.0 x 0.7 m wide, top 0.2 m over the ground, 29.8 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-9.1, -155.3), 0.5 x 0.5 m wide, top 0.1 m over the ground, 29.7 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-9.3, -155.0), 0.1 x 0.7 m wide, top 0.1 m over the ground, 29.6 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-9.2, -155.2), 0.7 x 0.1 m wide, top 0.1 m over the ground, 29.7 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-9.0, -155.4), 0.4 x 0.5 m wide, top 0.2 m over the ground, 29.8 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-8.9, -155.7), 0.7 x 0.1 m wide, top 0.1 m over the ground, 30.0 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-9.0, -155.5), 0.4 x 0.6 m wide, top 0.1 m over the ground, 29.9 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (-8.9, -155.8), 0.2 x 0.7 m wide, top 0.1 m over the ground, 30.1 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (-8.9, -155.8), 0.4 x 0.6 m wide, top 0.1 m over the ground, 30.0 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (-9.7, -162.4), 0.3 x 0.6 m wide, top 0.1 m over the ground, 36.3 m from where he wakes
+    a fixed thing 'twig' (0 kg): middle (-9.5, -162.5), 0.4 x 0.6 m wide, top 0.1 m over the ground, 36.2 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-9.9, -162.3), 0.5 x 0.5 m wide, top 0.0 m over the ground, 36.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-9.9, -162.3), 0.4 x 0.5 m wide, top 0.2 m over the ground, 36.2 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-10.0, -162.1), 0.5 x 0.5 m wide, top 0.1 m over the ground, 36.1 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-10.1, -162.1), 0.7 x 0.1 m wide, top 0.1 m over the ground, 36.2 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-10.2, -162.2), 0.2 x 0.6 m wide, top 0.2 m over the ground, 36.3 m from where he wakes
+    a fixed thing 'branch' (0 kg): middle (-10.3, -161.9), 0.1 x 0.7 m wide, top 0.1 m over the ground, 36.1 m from where he wakes
+    107 fixed things of the world within 3 m of the way (within 60 m of where he wakes)
+  20:24  he is at his place in the hull: 42.0 m on his own feet in 17 s, stuck 0 times; warmth 100 -> 100
+  loose cold wood about him today, within 10 / 20 / 35 m: branch 8 / 8 / 8; trunk 0 / 0 / 1; twig 0 / 0 / 6; stick 0 / 0 / 3; nearest stick 33.4 m, nearest loose log none; one bar place holds 10 sticks; wood over 1 m or 1.5 kg is hauled, one piece a trip
+  the site's own fires hold 0 logs (11 cm): a burning piece can be taken by its cold end (carryFire True)
+  the wreck wood: 8 laths (1.8 cm x 1.1 m, dry) at each of the site's 1 fire points; from him: F0 7 m
+  the fire: 2 lit laths 1.3 m from him; he goes for one more lath whenever the fire is under 5.5 kW, but never sooner than 1 game hours after the last one (SURE-CATCH: a fresh piece touching flame catches within 15 s = 18 game minutes, on hot embers within 30 s = 36 game minutes)
+  the way to the pile: the straight line from his place passes 0.38 m from the fire's middle (a burning piece is 1.1 m long, flame burns the feet within 0.3 m); room to pass beside the fire: 2.0 m from its middle; he goes round by a point 1.2 m to the side
+  why no way: from (47.5, -131.6): free cells within 0.75 m: 15 by the wreck's rule, 15 with the world's fixed things too; in the way: wreck rule: HULL_Nose, wreck rule: HULL_Nose_BulkL | to (53.4, -135.7): free cells within 0.75 m: 29 by the wreck's rule, 29 with the world's fixed things too; in the way: nothing | by the wreck's rule alone there is NO way either
+  !! NO way on foot from his place to the pile for a standing body: he walks the straight line
+  20:29  Clear, open wind 0.5 m/s, air -14.5 C | him (at the fire): shelter 0.99, wind 0.1 m/s, fire heat +33.2 [the nearest fire the game counts is 1.2 m from him], feels 18.7 C, warmth +1.95/s -> warmth 100, health 100 | fire 8.4 kW, 8 seg in flame, 0 ember, 0.24 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  20:30  Clear, open wind 0.5 m/s, air -14.5 C | him (at the fire): shelter 0.99, wind 0.1 m/s, fire heat +33.2 [the nearest fire the game counts is 1.2 m from him], feels 18.7 C, warmth +1.95/s -> warmth 100, health 100 | fire 8.4 kW, 8 seg in flame, 0 ember, 0.24 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  21:00  Clear, open wind 0.5 m/s, air -15.5 C | him (at the fire): shelter 0.99, wind 0.1 m/s, fire heat +33.1 [the nearest fire the game counts is 1.2 m from him], feels 17.6 C, warmth +1.83/s -> warmth 100, health 100 | fire 7.7 kW, 8 seg in flame, 0 ember, 0.20 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  21:30  Clear, open wind 0.5 m/s, air -16.5 C | him (at the fire): shelter 0.99, wind 0.1 m/s, fire heat +32.9 [the nearest fire the game counts is 1.2 m from him], feels 16.4 C, warmth +1.71/s -> warmth 100, health 100 | fire 6.9 kW, 8 seg in flame, 0 ember, 0.16 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  the patrol: 3 came at 21:30
+  the patrol: one shot for him at 21:49 (1 so far, 2 left; rifle out True)
+  the patrol: one shot for him at 21:50 (2 so far, 1 left; rifle out True)
+  the patrol: one shot for him at 21:52 (3 so far, 0 left; rifle out True)
+  22:00  Clear, open wind 0.5 m/s, air -17.3 C | him (at the fire): shelter 0.99, wind 0.1 m/s, fire heat +32.6 [the nearest fire the game counts is 1.2 m from him], feels 15.4 C, warmth +1.60/s -> warmth 100, health 100 | fire 6.2 kW, 8 seg in flame, 0 ember, 0.13 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  22:27  the fire is at 5.5 kW: he goes for lath 1 to the pile at F0, 7.2 m off (14 m there and back at 1.5 m/s + 3 s for the hands = 13 s, 15 game minutes); warmth 100 as he leaves
+  22:30  Clear, open wind 0.5 m/s, air -17.9 C | him (OUT at the pile): shelter 0.94, wind 0.1 m/s, fire heat +32.2 [the nearest fire the game counts is 1.6 m from him], feels 14.2 C, warmth +1.48/s -> warmth 100, health 100 | fire 5.4 kW, 8 seg in flame, 0 ember, 0.10 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  22:33  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  22:36  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  22:39  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  22:42  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  22:45  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  22:48  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  22:51  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  22:54  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  22:57  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  23:00  Clear, open wind 0.5 m/s, air -18.5 C | him (OUT at the pile): shelter 0.94, wind 0.1 m/s, fire heat +31.4 [the nearest fire the game counts is 1.6 m from him], feels 12.9 C, warmth +1.34/s -> warmth 100, health 100 | fire 4.7 kW, 8 seg in flame, 0 ember, 0.07 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  23:00  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  23:03  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  23:06  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  23:09  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  23:12  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  23:15  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  23:18  he is STUCK on the way to the pile (4.6 m to go): he steps to the side
+  23:21  !! the trip is not done after 45 s (4.6 m to go, leg 0): the probe PUTS him at his place (help, counted)
+  23:23  back with lath 1 after 46.6 s on his own feet (56 game minutes): warmth 100 -> 100 (it felt as low as 11.7 C out there), health 100; the fire was at 4.1 kW; the game says on the fire; he stands 0.03 m from his place
+  23:27  3 s after he set it down: the piece is on the hot wood; its nearest point 1.20 m from his feet
+  23:30  Clear, open wind 0.5 m/s, air -19.0 C | him (at the fire): shelter 0.99, wind 0.1 m/s, fire heat +33.3 [the nearest fire the game counts is 1.2 m from him], feels 14.3 C, warmth +1.48/s -> warmth 100, health 100 | fire 8.5 kW, 12 seg in flame, 0 ember, 0.19 kg of wood on it, snow on it 0.00 kg, fed 1 | the Watcher: Wandering, locked 0 times so far
+  00:00  Blizzard, open wind 3.9 m/s, air -19.4 C | him (at the fire): shelter 0.99, wind 0.6 m/s, fire heat +29.8 [the nearest fire the game counts is 1.2 m from him], feels 10.4 C, warmth +1.08/s -> warmth 100, health 100 | fire 6.2 kW, 4 seg in flame, 8 ember, 0.15 kg of wood on it, snow on it 0.00 kg, fed 1 | the Watcher: Wandering, locked 0 times so far
+  00:24  the fire is at 5.5 kW: he goes for lath 2 to the pile at F0, 7.2 m off (14 m there and back at 2.9 m/s + 3 s for the hands = 8 s, 10 game minutes); warmth 100 as he leaves
+  00:30  Blizzard, open wind 6.0 m/s, air -19.7 C | him (OUT at the pile): shelter 0.94, wind 1.2 m/s, fire heat +28.6 [the nearest fire the game counts is 1.7 m from him], feels 8.9 C, warmth +0.92/s -> warmth 100, health 100 | fire 5.3 kW, 4 seg in flame, 8 ember, 0.13 kg of wood on it, snow on it 0.00 kg, fed 1 | the Watcher: Wandering, locked 0 times so far
+  00:30  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  00:33  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  00:36  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  00:39  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  00:42  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  00:45  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  00:48  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  00:51  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  00:54  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  00:57  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  01:00  Blizzard, open wind 6.0 m/s, air -20.0 C | him (OUT at the pile): shelter 0.94, wind 1.2 m/s, fire heat +27.9 [the nearest fire the game counts is 1.7 m from him], feels 7.9 C, warmth +0.82/s -> warmth 100, health 100 | fire 4.6 kW, 4 seg in flame, 8 ember, 0.10 kg of wood on it, snow on it 0.00 kg, fed 1 | the Watcher: Wandering, locked 0 times so far
+  01:00  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  01:03  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  01:06  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  01:09  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  01:12  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  01:15  he is STUCK on the way to the pile (4.7 m to go): he steps to the side
+  01:18  !! the trip is not done after 45 s (4.7 m to go, leg 0): the probe PUTS him at his place (help, counted)
+  01:20  back with lath 2 after 46.6 s on his own feet (56 game minutes): warmth 100 -> 100 (it felt as low as 6.3 C out there), health 100; the fire was at 4.2 kW; the game says on the fire; he stands 0.00 m from his place
+  01:23  3 s after he set it down: the piece is on the hot wood; its nearest point 1.23 m from his feet
+  01:30  Blizzard, open wind 6.0 m/s, air -20.2 C | him (at the fire): shelter 0.99, wind 1.0 m/s, fire heat +28.5 [the nearest fire the game counts is 1.2 m from him], feels 8.3 C, warmth +0.87/s -> warmth 100, health 100 | fire 8.5 kW, 8 seg in flame, 8 ember, 0.22 kg of wood on it, snow on it 0.00 kg, fed 2 | the Watcher: Wandering, locked 0 times so far
+  02:00  Blizzard, open wind 6.0 m/s, air -20.3 C | him (at the fire): shelter 0.99, wind 1.0 m/s, fire heat +28.3 [the nearest fire the game counts is 1.2 m from him], feels 8.0 C, warmth +0.84/s -> warmth 100, health 100 | fire 7.5 kW, 8 seg in flame, 8 ember, 0.18 kg of wood on it, snow on it 0.00 kg, fed 2 | the Watcher: Wandering, locked 0 times so far
+  02:30  Blizzard, open wind 6.0 m/s, air -20.4 C | him (at the fire): shelter 0.99, wind 1.0 m/s, fire heat +28.2 [the nearest fire the game counts is 1.2 m from him], feels 7.8 C, warmth +0.81/s -> warmth 100, health 100 | fire 6.6 kW, 8 seg in flame, 8 ember, 0.14 kg of wood on it, snow on it 0.00 kg, fed 2 | the Watcher: Wandering, locked 0 times so far
+  03:00  Blizzard, open wind 6.0 m/s, air -20.5 C | him (at the fire): shelter 0.99, wind 1.0 m/s, fire heat +27.9 [the nearest fire the game counts is 1.2 m from him], feels 7.4 C, warmth +0.77/s -> warmth 100, health 100 | fire 5.7 kW, 8 seg in flame, 8 ember, 0.11 kg of wood on it, snow on it 0.00 kg, fed 2 | the Watcher: Wandering, locked 0 times so far
+  03:08  the fire is at 5.5 kW: he goes for lath 3 to the pile at F0, 7.2 m off (14 m there and back at 2.9 m/s + 3 s for the hands = 8 s, 10 game minutes); warmth 100 as he leaves
+  03:14  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:17  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:20  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:23  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:26  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:29  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:30  Blizzard, open wind 6.0 m/s, air -20.5 C | him (OUT at the pile): shelter 0.94, wind 1.2 m/s, fire heat +27.4 [the nearest fire the game counts is 1.7 m from him], feels 6.9 C, warmth +0.72/s -> warmth 100, health 100 | fire 4.3 kW, 4 seg in flame, 12 ember, 0.09 kg of wood on it, snow on it 0.00 kg, fed 2 | the Watcher: Wandering, locked 0 times so far
+  03:32  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:35  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:38  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:41  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:44  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:47  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:50  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:53  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:56  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  03:59  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  04:00  Blizzard, open wind 6.0 m/s, air -20.5 C | him (OUT at the pile): shelter 0.94, wind 1.2 m/s, fire heat +25.5 [the nearest fire the game counts is 1.7 m from him], feels 5.0 C, warmth +0.52/s -> warmth 100, health 100 | fire 3.4 kW, 4 seg in flame, 4 ember, 0.06 kg of wood on it, snow on it 0.00 kg, fed 2 | the Watcher: Wandering, locked 0 times so far
+  04:02  !! the trip is not done after 45 s (4.8 m to go, leg 0): the probe PUTS him at his place (help, counted)
+  04:04  back with lath 3 after 46.6 s on his own feet (56 game minutes): warmth 100 -> 100 (it felt as low as 4.1 C out there), health 100; the fire was at 3.3 kW; the game says on the fire; he stands 0.01 m from his place
+  04:07  3 s after he set it down: the piece is on the hot wood; its nearest point 1.22 m from his feet
+  04:30  Blizzard, open wind 6.0 m/s, air -20.5 C | him (at the fire): shelter 0.99, wind 1.0 m/s, fire heat +28.4 [the nearest fire the game counts is 1.2 m from him], feels 7.9 C, warmth +0.82/s -> warmth 100, health 100 | fire 7.2 kW, 8 seg in flame, 4 ember, 0.17 kg of wood on it, snow on it 0.00 kg, fed 3 | the Watcher: Wandering, locked 0 times so far
+  05:00  Blizzard, open wind 6.0 m/s, air -19.4 C | him (at the fire): shelter 0.99, wind 1.0 m/s, fire heat +28.1 [the nearest fire the game counts is 1.2 m from him], feels 8.7 C, warmth +0.91/s -> warmth 100, health 100 | fire 6.3 kW, 8 seg in flame, 4 ember, 0.14 kg of wood on it, snow on it 0.00 kg, fed 3 | the Watcher: Wandering, locked 0 times so far
+  05:11  the fire is at 5.3 kW: he goes for lath 4 to the pile at F0, 7.2 m off (14 m there and back at 2.9 m/s + 3 s for the hands = 8 s, 9 game minutes); warmth 100 as he leaves
+  05:17  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:20  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:23  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:26  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:29  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:30  Blizzard, open wind 6.0 m/s, air -15.9 C | him (OUT at the pile): shelter 0.94, wind 1.2 m/s, fire heat +28.2 [the nearest fire the game counts is 1.7 m from him], feels 12.3 C, warmth +1.28/s -> warmth 100, health 100 | fire 4.9 kW, 4 seg in flame, 8 ember, 0.11 kg of wood on it, snow on it 0.00 kg, fed 3 | the Watcher: Wandering, locked 0 times so far
+  05:32  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:35  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:38  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:41  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:44  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:47  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:50  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:53  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:56  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  05:59  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  06:00  Snowfall, open wind 1.2 m/s, air -11.5 C | him (OUT at the pile): shelter 0.94, wind 0.2 m/s, fire heat +30.2 [the nearest fire the game counts is 1.7 m from him], feels 18.7 C, warmth +1.95/s -> warmth 100, health 100 | fire 4.2 kW, 4 seg in flame, 8 ember, 0.09 kg of wood on it, snow on it 0.00 kg, fed 3 | the Watcher: Wandering, locked 0 times so far
+  06:02  he is STUCK on the way to the pile (4.8 m to go): he steps to the side
+  06:05  !! the trip is not done after 45 s (4.8 m to go, leg 0): the probe PUTS him at his place (help, counted)
+  06:07  back with lath 4 after 46.6 s on his own feet (56 game minutes): warmth 100 -> 100 (it felt as low as 7.5 C out there), health 100; the fire was at 4.0 kW; the game says on the fire; he stands 0.05 m from his place
+  06:11  3 s after he set it down: the piece is on the hot wood; its nearest point 1.18 m from his feet
+  06:30  Snowfall, open wind 1.2 m/s, air -7.6 C | him (at the fire): shelter 0.99, wind 0.2 m/s, fire heat +32.5 [the nearest fire the game counts is 1.2 m from him], feels 24.9 C, warmth +2.59/s -> warmth 100, health 100 | fire 7.9 kW, 8 seg in flame, 8 ember, 0.20 kg of wood on it, snow on it 0.00 kg, fed 4 | the Watcher: Wandering, locked 0 times so far
+  07:00  Snowfall, open wind 1.2 m/s, air -6.0 C | him (at the fire): shelter 0.99, wind 0.2 m/s, fire heat +32.3 [the nearest fire the game counts is 1.2 m from him], feels 26.3 C, warmth +2.73/s -> warmth 100, health 100 | fire 6.9 kW, 8 seg in flame, 4 ember, 0.16 kg of wood on it, snow on it 0.00 kg, fed 4 | the Watcher: Wandering, locked 0 times so far
+  RESULT worked: laths fetched 4 at 23:23, 01:20, 04:04, 06:07; walks one way 7 m, 7 m, 7 m, 7 m; walked in all 58 m; feeds missed 0
+  RESULT warmth: lowest 100 at 20:29; lowest health 100; shivering (under 45) first never, 0 game minutes in all; freezing (under 25) first never, 0 game minutes; warmth 0 first never, 0 game minutes; dead at never
+  where he stuck: (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7); (49.0, -134.0) leg 0 toward (53.3, -135.7);
+  RESULT real trips: he walked 25 m on his own feet; stuck 64 times; the probe helped (put him at his place) 4 times; fed pieces at rest: on, on, on, on; on the fire 4 of 4; caught by morning 4 of 4; laid by the crash's own rule 4 (last gap 1.1 cm), wood held in place 29 times; the farthest he drifted from his place while at the fire 0.09 m; the most his feet were off its height when he came back 0.2 m
+  RESULT wood at the morning (07:12): 4 laths left on the site of 8; 0.13 kg unburnt on the fire; the probe put him back in place 0 times; fed pieces put back on the fire 0 times; feet in the flame 0.3 s at 22:28 (on a trip), 00:25 (on a trip), 03:09 (on a trip)
+  the Watcher over the night: found him 0 times, locked 0 times, lost him 0 times
+  the patrol over the night: 3 came; the probe shot 3 for him (FORCED)
+  ok   1: the world starts at the crash's own hour, 20:00 (he woke at 20:01)
+  ok   2: he reaches his place in the hull from where he wakes, on his own feet
+  ok   3: he is alive in the morning (dead at never; lowest warmth 100, lowest health 100)
+  FAIL 4: the probe never had to put him at his place (helped 4, put back 0)
+  ok   5: he fed the fire from the pile by himself (4 pieces, 0 missed)
+  ok   6: the night ran to the morning (the clock reads 07:12 at the end; a night cut short by the run's time limit is red)
+  not a check, for the reader: stuck on the trips 64 times
+RESULT cw34 seed 7: 1 FAILED
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+=== WORLD-CW-11 (real pieces: hull fire in HULL_Nose (floor under it and the step to his place: 25 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 16 cm, HULL_Nose 24 cm, HULL_Tail 26 cm; his way out passes 1.19 m from the fire; the fire lies 51 cm below his feet; his shelter 0.99 (best in the nose 0.99); most level spot among the well sheltered 24 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.0 m from the hull fire, 7.2 m from his place (the model's fire point 7, 6.0 m from the hull fire; turned -105 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid) worked, seed 7 ===  start 20:00; a night is 10 real minutes (one game hour = 50 s)
+  the wood rule in this world: burnSpeed 3, fuelLastsMul 3, a 1 cm piece lives 120 s x cm^1.6, flame until 15 % is left, 5000 kJ/kg; felt warmth near a fire 11 C per kW (soft cap 70), edge 2.4 + 0.74 x sqrt(kW) m
+  by that rule, one dry piece burning well: stick 2 cm x 0.7 m: 0.11 kg, starts at 3.0 kW, flames 4.5 game hours (0.4 of this night); branch 4 cm x 1 m: 0.63 kg, starts at 5.7 kW, flames 13.5 game hours (1.3 of this night); log 11 cm x 0.45 m: 2.14 kg, starts at 3.8 kW, flames 68.2 game hours (6.5 of this night); the wreck lath 1.8 cm x 1.1 m: 0.14 kg, starts at 4.6 kW, flames 3.8 game hours (0.4 of this night)
+  the hull spot: in HULL_Nose, 39.8 m from where he wakes; body shelter 1.00; the fire's place 1.3 m from him, flame shelter 0.97
+=== ONE-WORLD-1 the first night as a gate (cw34), seed 7: the sleeper world's own start, the clock as the crash sets it ===
+  he wakes at 20:01, 1.3 m from the wake spot; warmth 100, health 100; the one player (new body) is up; the Watcher's gaze is up; the patrol part is there, the rifle in his hands
+  FORCED for this gate: the probe shoots the patrol for him inside 10 m (he does not aim or fire by himself here; the fight by real keys is the walk gate's and cw19's)
+  the old test's boulder maze: 12 boulders taken out of the crash world
+  the way on foot from where he wakes to his place in the hull: 49.9 m (straight 41.1 m)
+  the route rule goes round the world's fixed things
+    a fixed thing 'branch' (0 kg): middle (48.2, -132.6), 0.7 x 0.8 m wide, top 0.1 m over the ground, 41.9 m from where he wakes; the way passes 0.59 m from its box, at way point 165 (47.4, -131.8)
+    a fixed thing 'branch' (0 kg): middle (48.2, -132.6), 1.0 x 0.5 m wide, top 0.2 m over the ground, 41.9 m from where he wakes; the way passes 0.63 m from its box, at way point 165 (47.4, -131.8)
+    a fixed thing 'stick' (0 kg): middle (7.3, -132.5), 0.6 x 0.4 m wide, top 0.1 m over the ground, 2.8 m from where he wakes; the way passes 0.93 m from its box, at way point 8 (8.4, -131.8)
+    a fixed thing 'stick' (0 kg): middle (7.5, -132.5), 0.3 x 0.6 m wide, top 0.2 m over the ground, 2.8 m from where he wakes; the way passes 0.77 m from its box, at way point 7 (8.1, -131.6)
+    a fixed thing 'stick' (0 kg): middle (7.7, -127.7), 1.0 x 0.3 m wide, top 0.1 m over the ground, 2.6 m from where he wakes; the way passes 2.20 m from its box, at way point 0 (6.4, -129.8)
+    a fixed thing 'stick' (0 kg): middle (7.6, -127.9), 0.6 x 0.4 m wide, top 0.1 m over the ground, 2.3 m from where he wakes; the way passes 1.90 m from its box, at way point 0 (6.4, -129.8)
+    a fixed thing 'branch' (0 kg): middle (7.3, -132.4), 0.6 x 0.4 m wide, top 0.2 m over the ground, 2.6 m from where he wakes; the way passes 0.81 m from its box, at way point 7 (8.1, -131.6)
+    a fixed thing 'branch' (0 kg): middle (7.2, -132.4), 0.7 x 0.1 m wide, top 0.1 m over the ground, 2.6 m from where he wakes; the way passes 0.96 m from its box, at way point 7 (8.1, -131.6)
+    a fixed thing 'branch' (0 kg): middle (7.3, -132.4), 0.4 x 0.6 m wide, top 0.1 m over the ground, 2.6 m from where he wakes; the way passes 0.83 m from its box, at way point 7 (8.1, -131.6)
+    a fixed thing 'branch' (0 kg): middle (7.1, -132.3), 0.0 x 0.7 m wide, top 0.1 m over the ground, 2.5 m from where he wakes; the way passes 1.00 m from its box, at way point 6 (7.9, -131.3)
+    10 fixed things of the world within 3 m of the way (within 60 m of where he wakes)
+  20:28  he is STUCK on the way to the hull at (45.7, -133.1), 2.3 m to go; the next way point 0.7 m off, +0.0 m up; loose snow 0.20 m, packed 0.19, sunk 0.00, slope -14 deg, speed share 0.87, stamina 74; in his way: [0.3 m up: nothing] [0.9 m up: nothing] [1.5 m up: nothing] | ground to the way point: 0.2 m: +1.75 'body keep-out' 28 deg 0.4 m: +1.53 'body keep-out' 68 deg 0.6 m: +0.06 'COL_BERM_Wedge_Nose_Open' 49 deg 0.9 m: -0.06 'COL_BERM_Wedge_Nose_Open' 49 deg; at the ankle nothing | ground where the camera looks: 0.2 m: +1.75 'body keep-out' 28 deg 0.4 m: +1.53 'body keep-out' 68 deg 0.6 m: +0.06 'COL_BERM_Wedge_Nose_Open' 49 deg 0.9 m: -0.06 'COL_BERM_Wedge_Nose_Open' 49 deg; at the ankle nothing; body: speed 24.87 m/s, speed factor 1.00, grounded True, put somewhere 403 times, keys read True, W down False, rifle out True, aiming False, refused False, scramble False, hands False, sliding False, sprinting True; climb: free 'On' note 'no hold that way', steps in the chain 0 last '', exit note '', moved off 0; touching: 'COL_BERM_Wedge_Nose_Open'
+  20:31  he is STUCK on the way to the hull at (46.0, -133.2), 2.2 m to go; the next way point 0.9 m off, +0.3 m up; loose snow 0.20 m, packed 0.19, sunk 0.00, slope -14 deg, speed share 0.87, stamina 74; in his way: [0.3 m up: 'COL_BERM_Wedge_Nose_Open' under 'CrashDrifts_col' at 0.36 m] [0.9 m up: nothing] [1.5 m up: nothing] | ground to the way point: 0.2 m: +1.75 'body keep-out' 28 deg 0.4 m: +1.53 'body keep-out' 68 deg 0.6 m: +0.43 'COL_BERM_Wedge_Nose_Open' 36 deg 0.9 m: +0.33 'COL_BERM_Wedge_Nose_Open' 42 deg; at the ankle nothing | ground where the camera looks: 0.2 m: +1.75 'body keep-out' 28 deg 0.4 m: +1.53 'body keep-out' 68 deg 0.6 m: +0.43 'COL_BERM_Wedge_Nose_Open' 36 deg 0.9 m: +0.33 'COL_BERM_Wedge_Nose_Open' 42 deg; at the ankle nothing; body: speed 31.20 m/s, speed factor 1.00, grounded True, put somewhere 673 times, keys read True, W down False, rifle out True, aiming False, refused False, scramble False, hands False, sliding False, sprinting True; climb: free 'On' note 'no hold that way', steps in the chain 0 last '', exit note '', moved off 0; touching: 'COL_BERM_Wedge_Nose_Open'
+  20:33  he is at his place in the hull: 49.7 m on his own feet in 24 s, stuck 2 times; warmth 100 -> 100
+  loose cold wood about him today, within 10 / 20 / 35 m: branch 8 / 8 / 8; trunk 0 / 0 / 1; twig 0 / 0 / 6; stick 0 / 0 / 3; nearest stick 33.4 m, nearest loose log none; one bar place holds 10 sticks; wood over 1 m or 1.5 kg is hauled, one piece a trip
+  the site's own fires hold 0 logs (11 cm): a burning piece can be taken by its cold end (carryFire True)
+  the wreck wood: 8 laths (1.8 cm x 1.1 m, dry) at each of the site's 1 fire points; from him: F0 7 m
+  the fire: 2 lit laths 1.3 m from him; he goes for one more lath whenever the fire is under 5.5 kW, but never sooner than 1 game hours after the last one (SURE-CATCH: a fresh piece touching flame catches within 15 s = 18 game minutes, on hot embers within 30 s = 36 game minutes)
+  the way to the pile: the straight line from his place passes 0.38 m from the fire's middle (a burning piece is 1.1 m long, flame burns the feet within 0.3 m); room to pass beside the fire: 2.0 m from its middle; he goes round by a point 1.2 m to the side
+  the way on foot from his place to the pile, standing (1.8 m of head room): 23.1 m (the straight line is 7.2 m)
+  20:39  Clear, open wind 0.5 m/s, air -14.8 C | him (at the fire): shelter 0.98, wind 0.1 m/s, fire heat +33.2 [the nearest fire the game counts is 1.2 m from him], feels 18.4 C, warmth +1.91/s -> warmth 100, health 100 | fire 8.2 kW, 8 seg in flame, 0 ember, 0.23 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  21:00  Clear, open wind 0.5 m/s, air -15.5 C | him (at the fire): shelter 0.98, wind 0.1 m/s, fire heat +33.1 [the nearest fire the game counts is 1.2 m from him], feels 17.6 C, warmth +1.83/s -> warmth 100, health 100 | fire 7.7 kW, 8 seg in flame, 0 ember, 0.20 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  21:30  Clear, open wind 0.5 m/s, air -16.5 C | him (at the fire): shelter 0.98, wind 0.1 m/s, fire heat +32.9 [the nearest fire the game counts is 1.2 m from him], feels 16.4 C, warmth +1.71/s -> warmth 100, health 100 | fire 6.9 kW, 8 seg in flame, 0 ember, 0.16 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  the patrol: 3 came at 21:30
+  the patrol: one shot for him at 21:51 (1 so far, 2 left; rifle out True)
+  the patrol: one shot for him at 21:53 (2 so far, 1 left; rifle out True)
+  the patrol: one shot for him at 21:54 (3 so far, 0 left; rifle out True)
+  22:00  Clear, open wind 0.5 m/s, air -17.3 C | him (at the fire): shelter 0.98, wind 0.1 m/s, fire heat +32.6 [the nearest fire the game counts is 1.2 m from him], feels 15.4 C, warmth +1.60/s -> warmth 100, health 100 | fire 6.2 kW, 8 seg in flame, 0 ember, 0.13 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  22:27  the fire is at 5.5 kW: he goes for lath 1 to the pile at F0, 7.2 m off (14 m there and back at 2.2 m/s + 3 s for the hands = 9 s, 11 game minutes); warmth 100 as he leaves
+  22:30  Clear, open wind 0.5 m/s, air -17.9 C | him (OUT at the pile): shelter 0.97, wind 0.1 m/s, fire heat +34.1 [the nearest fire the game counts is 2.9 m from him], feels 16.1 C, warmth +1.68/s -> warmth 100, health 100 | fire 5.4 kW, 8 seg in flame, 0 ember, 0.10 kg of wood on it, snow on it 0.00 kg, fed 0 | the Watcher: Wandering, locked 0 times so far
+  22:56  back with lath 1 after 24.0 s on his own feet (29 game minutes): warmth 100 -> 100 (it felt as low as -18.3 C out there), health 100; the fire was at 4.8 kW; the game says on the fire; he stands 0.12 m from his place
+  23:00  Clear, open wind 0.5 m/s, air -18.5 C | him (at the fire): shelter 0.99, wind 0.1 m/s, fire heat +31.5 [the nearest fire the game counts is 1.2 m from him], feels 13.0 C, warmth +1.35/s -> warmth 100, health 100 | fire 4.7 kW, 8 seg in flame, 0 ember, 0.21 kg of wood on it, snow on it 0.00 kg, fed 1 | the Watcher: Wandering, locked 0 times so far
+  23:00  3 s after he set it down: the piece is on the hot wood; its nearest point 1.24 m from his feet
+  23:30  Clear, open wind 0.5 m/s, air -19.0 C | him (at the fire): shelter 0.99, wind 0.1 m/s, fire heat +33.2 [the nearest fire the game counts is 1.2 m from him], feels 14.2 C, warmth +1.48/s -> warmth 100, health 100 | fire 8.2 kW, 12 seg in flame, 0 ember, 0.17 kg of wood on it, snow on it 0.00 kg, fed 1 | the Watcher: Wandering, locked 0 times so far
+  00:00  Blizzard, open wind 3.9 m/s, air -19.4 C | him (at the fire): shelter 0.99, wind 0.6 m/s, fire heat +29.6 [the nearest fire the game counts is 1.2 m from him], feels 10.2 C, warmth +1.06/s -> warmth 100, health 100 | fire 5.9 kW, 4 seg in flame, 8 ember, 0.14 kg of wood on it, snow on it 0.00 kg, fed 1 | the Watcher: Wandering, locked 0 times so far
+  00:11  the fire is at 5.5 kW: he goes for lath 2 to the pile at F0, 7.2 m off (14 m there and back at 2.4 m/s + 3 s for the hands = 9 s, 11 game minutes); warmth 100 as he leaves
+  00:30  Blizzard, open wind 6.0 m/s, air -19.7 C | him (OUT at the pile): shelter 0.71, wind 2.4 m/s, fire heat +0.0 [the nearest fire the game counts is 5.9 m from him], feels -26.2 C, warmth -2.73/s -> warmth 80, health 100 | fire 5.0 kW, 4 seg in flame, 8 ember, 0.11 kg of wood on it, snow on it 0.00 kg, fed 1 | the Watcher: Wandering, locked 0 times so far
+  00:42  he is STUCK on the way back (1.9 m to go): he steps to the side
+  00:46  back with lath 2 after 28.5 s on his own feet (34 game minutes): warmth 100 -> 78 (it felt as low as -30.3 C out there), health 100; the fire was at 4.6 kW; the game says on the fire; he stands 0.25 m from his place
+  00:49  3 s after he set it down: the piece is on the hot wood; its nearest point 1.14 m from his feet
+  01:00  Blizzard, open wind 6.0 m/s, air -20.0 C | him (at the fire): shelter 0.98, wind 1.0 m/s, fire heat +28.6 [the nearest fire the game counts is 1.2 m from him], feels 8.6 C, warmth +0.89/s -> warmth 88, health 100 | fire 8.7 kW, 8 seg in flame, 8 ember, 0.22 kg of wood on it, snow on it 0.00 kg, fed 2 | the Watcher: Wandering, locked 0 times so far
+  01:30  Blizzard, open wind 6.0 m/s, air -20.2 C | him (at the fire): shelter 0.98, wind 1.0 m/s, fire heat +28.4 [the nearest fire the game counts is 1.2 m from him], feels 8.2 C, warmth +0.86/s -> warmth 100, health 100 | fire 7.7 kW, 8 seg in flame, 8 ember, 0.18 kg of wood on it, snow on it 0.00 kg, fed 2 | the Watcher: Wandering, locked 0 times so far
+  02:00  Blizzard, open wind 6.0 m/s, air -20.3 C | him (at the fire): shelter 0.98, wind 1.0 m/s, fire heat +28.2 [the nearest fire the game counts is 1.2 m from him], feels 7.9 C, warmth +0.82/s -> warmth 100, health 100 | fire 6.7 kW, 8 seg in flame, 8 ember, 0.14 kg of wood on it, snow on it 0.00 kg, fed 2 | the Watcher: Wandering, locked 0 times so far
+  02:30  Blizzard, open wind 6.0 m/s, air -20.4 C | him (at the fire): shelter 0.98, wind 1.0 m/s, fire heat +27.8 [the nearest fire the game counts is 1.2 m from him], feels 7.4 C, warmth +0.77/s -> warmth 100, health 100 | fire 5.8 kW, 8 seg in flame, 8 ember, 0.11 kg of wood on it, snow on it 0.00 kg, fed 2 | the Watcher: Wandering, locked 0 times so far
+  02:41  the fire is at 5.5 kW: he goes for lath 3 to the pile at F0, 7.2 m off (14 m there and back at 2.0 m/s + 3 s for the hands = 10 s, 12 game minutes); warmth 100 as he leaves
+  03:00  Blizzard, open wind 6.0 m/s, air -20.5 C | him (OUT at the pile): shelter 0.91, wind 1.3 m/s, fire heat +7.8 [the nearest fire the game counts is 2.7 m from him], feels -16.9 C, warmth -1.76/s -> warmth 71, health 100 | fire 4.4 kW, 4 seg in flame, 12 ember, 0.09 kg of wood on it, snow on it 0.00 kg, fed 2 | the Watcher: Wandering, locked 0 times so far
+  03:08  back with lath 3 after 22.6 s on his own feet (27 game minutes): warmth 100 -> 64 (it felt as low as -31.5 C out there), health 100; the fire was at 4.2 kW; the game says on the fire; he stands 0.17 m from his place
+  03:12  3 s after he set it down: the piece is on the hot wood; its nearest point 1.22 m from his feet
+  03:30  Blizzard, open wind 6.0 m/s, air -20.5 C | him (at the fire): shelter 0.98, wind 1.0 m/s, fire heat +28.4 [the nearest fire the game counts is 1.2 m from him], feels 7.9 C, warmth +0.82/s -> warmth 78, health 100 | fire 8.0 kW, 8 seg in flame, 12 ember, 0.19 kg of wood on it, snow on it 0.00 kg, fed 3 | the Watcher: Wandering, locked 0 times so far
+  04:00  Blizzard, open wind 6.0 m/s, air -20.5 C | him (at the fire): shelter 0.98, wind 1.0 m/s, fire heat +28.2 [the nearest fire the game counts is 1.2 m from him], feels 7.7 C, warmth +0.80/s -> warmth 99, health 100 | fire 6.8 kW, 8 seg in flame, 4 ember, 0.15 kg of wood on it, snow on it 0.00 kg, fed 3 | the Watcher: Wandering, locked 0 times so far
+  04:30  Blizzard, open wind 6.0 m/s, air -20.5 C | him (at the fire): shelter 0.98, wind 1.0 m/s, fire heat +27.9 [the nearest fire the game counts is 1.2 m from him], feels 7.4 C, warmth +0.77/s -> warmth 100, health 100 | fire 5.9 kW, 8 seg in flame, 4 ember, 0.12 kg of wood on it, snow on it 0.00 kg, fed 3 | the Watcher: Wandering, locked 0 times so far
+  04:37  the fire is at 5.2 kW: he goes for lath 4 to the pile at F0, 7.2 m off (14 m there and back at 2.2 m/s + 3 s for the hands = 9 s, 11 game minutes); warmth 100 as he leaves
+  05:00  Blizzard, open wind 6.0 m/s, air -19.4 C | him (OUT at the pile): shelter 0.26, wind 4.7 m/s, fire heat +0.0 [the nearest fire the game counts is 5.6 m from him], feels -28.9 C, warmth -3.01/s -> warmth 60, health 100 | fire 4.5 kW, 4 seg in flame, 8 ember, 0.09 kg of wood on it, snow on it 0.00 kg, fed 3 | the Watcher: Wandering, locked 0 times so far
+  05:04  back with lath 4 after 22.4 s on his own feet (27 game minutes): warmth 100 -> 59 (it felt as low as -31.3 C out there), health 100; the fire was at 4.4 kW; the game says on the fire; he stands 0.18 m from his place
+  05:07  3 s after he set it down: the piece is on the hot wood; its nearest point 1.21 m from his feet
+  05:30  Blizzard, open wind 6.0 m/s, air -15.9 C | him (at the fire): shelter 0.98, wind 1.0 m/s, fire heat +28.5 [the nearest fire the game counts is 1.3 m from him], feels 12.6 C, warmth +1.31/s -> warmth 83, health 100 | fire 8.1 kW, 8 seg in flame, 8 ember, 0.20 kg of wood on it, snow on it 0.00 kg, fed 4 | the Watcher: Wandering, locked 0 times so far
+  06:00  Snowfall, open wind 1.2 m/s, air -11.5 C | him (at the fire): shelter 0.98, wind 0.2 m/s, fire heat +32.3 [the nearest fire the game counts is 1.3 m from him], feels 20.9 C, warmth +2.17/s -> warmth 100, health 100 | fire 7.2 kW, 8 seg in flame, 8 ember, 0.16 kg of wood on it, snow on it 0.00 kg, fed 4 | the Watcher: Wandering, locked 0 times so far
+  06:30  Snowfall, open wind 1.2 m/s, air -7.6 C | him (at the fire): shelter 0.98, wind 0.2 m/s, fire heat +31.9 [the nearest fire the game counts is 1.3 m from him], feels 24.3 C, warmth +2.53/s -> warmth 100, health 100 | fire 6.1 kW, 8 seg in flame, 4 ember, 0.12 kg of wood on it, snow on it 0.00 kg, fed 4 | the Watcher: Wandering, locked 0 times so far
+  06:51  the fire is at 5.5 kW: he goes for lath 5 to the pile at F0, 7.2 m off (14 m there and back at 2.2 m/s + 3 s for the hands = 9 s, 11 game minutes); warmth 100 as he leaves
+  07:00  Snowfall, open wind 1.2 m/s, air -6.0 C | him (OUT at the pile): shelter 0.72, wind 0.5 m/s, fire heat +0.0 [the nearest fire the game counts is 6.2 m from him], feels -6.0 C, warmth -0.62/s -> warmth 97, health 100 | fire 4.6 kW, 4 seg in flame, 8 ember, 0.10 kg of wood on it, snow on it 0.00 kg, fed 4 | the Watcher: Wandering, locked 0 times so far
+  07:07  he is STUCK on the way back (1.9 m to go): he steps to the side
+  07:09  back with lath 5 after 23.3 s on his own feet (28 game minutes): warmth 100 -> 100 (it felt as low as -6.1 C out there), health 100; the fire was at 4.2 kW; the game says on the fire; he stands 0.22 m from his place
+  07:11  3 s after he set it down: the piece is on the hot wood; its nearest point 1.16 m from his feet
+  RESULT worked: laths fetched 5 at 22:56, 00:46, 03:08, 05:04, 07:09; walks one way 7 m, 7 m, 7 m, 7 m, 7 m; walked in all 72 m; feeds missed 0
+  RESULT warmth: lowest 57 at 05:01; lowest health 100; shivering (under 45) first never, 0 game minutes in all; freezing (under 25) first never, 0 game minutes; warmth 0 first never, 0 game minutes; dead at never
+  where he stuck: (46.3, -133.1) leg 1 toward (46.5, -132.7); (46.3, -133.1) leg 1 toward (46.5, -132.7);
+  RESULT real trips: he walked 211 m on his own feet; stuck 2 times; the probe helped (put him at his place) 0 times; fed pieces at rest: on, on, on, on, on; on the fire 5 of 5; caught by morning 4 of 5; laid by the crash's own rule 5 (last gap 1.1 cm), wood held in place 33 times; the farthest he drifted from his place while at the fire 0.25 m; the most his feet were off its height when he came back 0.3 m
+  RESULT wood at the morning (07:12): 3 laths left on the site of 8; 0.22 kg unburnt on the fire; the probe put him back in place 0 times; fed pieces put back on the fire 0 times; feet in the flame 0.0 s
+  the Watcher over the night: found him 0 times, locked 0 times, lost him 0 times
+  the patrol over the night: 3 came; the probe shot 3 for him (FORCED)
+  ok   1: the world starts at the crash's own hour, 20:00 (he woke at 20:01)
+  ok   2: he reaches his place in the hull from where he wakes, on his own feet
+  ok   3: he is alive in the morning (dead at never; lowest warmth 57, lowest health 100)
+  ok   4: the probe never had to put him at his place (helped 0, put back 0)
+  ok   5: he fed the fire from the pile by himself (5 pieces, 0 missed)
+  ok   6: the night ran to the morning (the clock reads 07:12 at the end; a night cut short by the run's time limit is red)
+  not a check, for the reader: stuck on the trips 2 times
+RESULT cw34 seed 7: PASS

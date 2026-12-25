@@ -77,6 +77,8 @@ namespace GE.Survival.Loop.EditorTools
             }
         }
         // walk to a point: W held, the mouse steering the camera (the walker goes where the camera faces); stops within `within` m
+        /// <summary>A gate on the one player (PlayerRig) sets it: within 2.5 m of the point W is held only when the view is within 12 degrees of it</summary>
+        public static bool StopToTurn;
         public static IEnumerator WalkTo(FollowCamera cam, Transform body, Vector3 to, float within = 0.6f, float maxS = 200f, float pitch = 12f)
         {
             float t0 = Time.time; float sens = cam && cam.Settings != null ? Mathf.Max(1e-4f, cam.Settings.mouseSens) : 0.1f;
@@ -86,9 +88,11 @@ namespace GE.Survival.Loop.EditorTools
                 if (dist <= within) break;
                 float ey = Mathf.DeltaAngle(cam.Yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg), ep = pitch - cam.Pitch;
                 MoveDelta(new Vector2(Mathf.Clamp(ey * 0.5f, -20f, 20f) / sens, -Mathf.Clamp(ep * 0.5f, -10f, 10f) / sens));
-                Hold(Key.W, Mathf.Abs(ey) < 50f && dist > within);
+                // ONE-1 sha 3: the one player has weight (he does not turn on the spot at a run): close to the point he stops, turns, then steps
+                Hold(Key.W, Mathf.Abs(ey) < (StopToTurn && dist < 2.5f ? (dist < 0.8f ? 25f : 12f) : 50f) && dist > within);
                 yield return null;
             }
+            if (Time.time - t0 >= maxS) { var d1 = to - body.position; d1.y = 0f; Debug.Log($"GATEINPUT walk: not there after {maxS:0} s, {d1.magnitude:0.00} m off (asked within {within:0.00} m)"); }
             Hold(Key.W, false); yield return Frames(3);
         }
     }

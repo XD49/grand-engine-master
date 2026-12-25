@@ -36,7 +36,7 @@ namespace GE.Survival.Playground.EditorTools
                 Log("-- taking hold from the top (W straight at the edge, no key), W still held for a second, then up again"); foreach (var f in fc)
                 {
                     if (named != "" && !f.Name.Contains(named)) continue; int n0 = F.FromTops; yield return OverEdge(Edge(f, f.Gap > 0f ? -2.6f : 0f), Vector3.back); bool on = F.OnWall; float y0 = F.Hips.y; if (!on) { Fail($"from the top, {f.Name}: not on the face ({F.TopNote}; {F.Note})"); Log($"   {f.Name}: {F.TopNote} | {rec}"); continue; }
-                    float tOn = Time.time, down = -1f; /* the view goes round at its own speed limit: 1.7 s */ yield return Go(1.8f, () => { if (down < 0f && F.EdgeW(1) <= 0f) down = Time.time - tOn; return false; }); float took = tOn - spaceT, hid = rec.Hid, off = Mathf.Abs(Mathf.DeltaAngle(H.Camera.Yaw, 0f)); Log($"   {f.Name}: on the face {took:0.00} s after he came to the edge, free to move after {took + down:0.00} s, rock between him and the camera {hid:0.00} s, the view ends {off:0} deg off square"); if (took > TopMaxS || hid > 0.15f /* B28: he is under the edge in 0.3 s; the rock before him fades as soon as the camera meets it */ || off > 6f) Fail($"from the top, {f.Name}: {took:0.00} s to the face, {hid:0.00} s behind rock, the view {off:0} deg off"); Hands(f.Name); Log($"   {f.Name}: his last hand left the edge {down:0.00} s after he took the face; only then W takes him down"); float y1 = F.Hips.y; Mv(0f, 0f); yield return Go(0.4f); Mv(0f, -1f); yield return Go(1f); float y2 = F.Hips.y; Mv(0f, 1f); yield return Go(15f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f);
+                    float tOn = Time.time, down = -1f; yield return Go(1.8f, () => { if (down < 0f && F.EdgeW(1) <= 0f) down = Time.time - tOn; return false; }); float took = tOn - spaceT, hid = rec.Hid, off = Mathf.Abs(Mathf.DeltaAngle(H.Camera.Yaw, 180f)); /* ANIM-6: the view stays where he looks */ Log($"   {f.Name}: on the face {took:0.00} s after he came to the edge, free to move after {took + down:0.00} s, rock between him and the camera {hid:0.00} s, the climb turned the view {off:0} deg"); if (took > TopMaxS || hid > 0.15f /* B28: he is under the edge in 0.3 s; the rock before him fades as soon as the camera meets it */ || off > 0.5f) Fail($"from the top, {f.Name}: {took:0.00} s to the face, {hid:0.00} s behind rock, the view turned {off:0} deg"); Hands(f.Name); Log($"   {f.Name}: his last hand left the edge {down:0.00} s after he took the face; only then W takes him down"); float y1 = F.Hips.y; Mv(0f, 0f); yield return Go(0.4f); Mv(0f, -1f); yield return Go(1f); float y2 = F.Hips.y; Mv(0f, 1f); yield return Go(15f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f);
                     Log($"   {f.Name}: {F.TopNote}; hips at {y0:0.0} m, W held on {y1:0.0}, S {y2:0.0}"); if (y1 > y0 - 0.1f) Fail($"from the top, {f.Name}: W held did not take him down ({y0:0.00} to {y1:0.00})"); Check($"{f.Name}: from the top, down, up again", rec, 5.8f);
                 }
                 // B19: who takes a walk-off: under the walker's threshold a plain drop that does not hurt; over it the body's own climb down, the free climb's hold (gear on), or the body's hang and drop (gear off, from 3.2 m)
@@ -393,7 +393,7 @@ namespace GE.Survival.Playground.EditorTools
                 N2.enabled = false;
                 N2.Begin(F.S, H.Player, act, F);
                 Log($"   restart: written '{wrote}'; as built shake {shakeBuilt:0.0}; read again: shake {F.S.warnShake:0.0}, speed up {F.S.rateUp:0.00}, jump {N2.JumpHeight:0.00} m {N2.JumpAir:0.00} s");
-                if (F.S.wallFall != 2 || F.S.slopeTumble != 1 || F.S.getUp != 0 || shakeBuilt != 1f || F.S.warnShake != 2.5f || Mathf.Abs(F.S.rateUp - 1.77f) > 0.001f || Mathf.Abs(N2.JumpHeight - 0.6f) > 0.001f || Mathf.Abs(N2.JumpAir - 0.9f) > 0.001f) Fail("the sliders did not come through the restart");
+                if (F.S.wallFall != 2 || F.S.slopeTumble != 1 || F.S.getUp != Built.getUp || shakeBuilt != Built.warnShake || F.S.warnShake != 2.5f || Mathf.Abs(F.S.rateUp - 1.77f) > 0.001f || Mathf.Abs(N2.JumpHeight - 0.6f) > 0.001f || Mathf.Abs(N2.JumpAir - 0.9f) > 0.001f) Fail("the sliders did not come through the restart");
                 if (!lineBuilt || F.S.lineOn || !F.S.lineOld || F.S.lineSide != -0.5f || F.S.lineUp != 0.3f || F.S.lineLong != 1.1f || F.S.lineThick != 9f) Fail("the stamina line's rows do not live through a restart");
                 Object.Destroy(N2.gameObject);
                 T.BackToBuilt();
@@ -437,7 +437,7 @@ namespace GE.Survival.Playground.EditorTools
                     if (hMost > 0.05f) Fail($"warning shake x{k:0}: his hand comes {hMost * 100f:0.0} cm off the hold");
                     H.Body.Stamina = 100f;
                 }
-                F.S.warnShake = 1f;
+                F.S.warnShake = Built.warnShake;
                 Tap(Key.LeftCtrl);
                 yield return Go(1.5f);
             }
@@ -730,7 +730,8 @@ namespace GE.Survival.Playground.EditorTools
             }
             if (Want("warn"))
             {   // CLIMB-2 B15: the body warns before his stamina runs out; hands and toes stay on the rock
-                Log($"-- the warning before his stamina runs out (switch {(F.S.tiredWarns ? "on" : "OFF")}): under {F.S.warnAt:0} / {F.S.warnHardAt:0} / {F.S.warnSlipAt:0}");
+                Log($"-- the warning before his stamina runs out (switch {(F.S.tiredWarns ? "on" : "OFF")}): under {F.S.warnAt:0} / {F.S.warnHardAt:0} / {F.S.warnSlipAt:0}; measured with the shake at x1 (built in: x{Built.warnShake:0.00})");
+                F.S.warnShake = 1f;
                 yield return Attach(Foot(f90), Vector3.forward);
                 // B18: the rifle's way from his back to his hands is seen (it was there in 0.1 s)
                 yield return Go(0.6f);
@@ -861,6 +862,7 @@ namespace GE.Survival.Playground.EditorTools
                     if (slips[3] < 1 || boot < 8f) Fail($"warn: under {F.S.warnSlipAt:0}: {slips[3]} slips, a boot went {boot:0.0} cm");
                 }
                 else if (stage[3] != 0 || slips[3] > 0 || swing[3] > swing[0] + 0.5f) Fail($"warn: switched off, stage {stage[3]}, slips {slips[3]}, elbow {swing[3]:0.0} cm for {swing[0]:0.0}");
+                F.S.warnShake = Built.warnShake;
                 H.Body.ResetStamina();
                 Tap(Key.LeftCtrl);
                 yield return Go(4f, () => Settled(0.5f));
@@ -872,11 +874,11 @@ namespace GE.Survival.Playground.EditorTools
                 var pg = Object.FindAnyObjectByType<PlaygroundFreeClimb>();
                 // B26: the panel's choices: "wall1", "wall2", "slope1", "up1", "up2" beside "tired"
                 string picks = "";
-                F.S.wallFall = Want("wall1") && only != "" ? 1 : Want("wall2") && only != "" ? 2 : 0;
-                F.S.slopeTumble = Want("slope1") && only != "" ? 1 : 0;
-                F.S.getUp = Want("up1") && only != "" ? 1 : Want("up2") && only != "" ? 2 : 0;
-                if (F.S.wallFall + F.S.slopeTumble + F.S.getUp > 0) picks = $"_{"ABC"[F.S.wallFall]}{"AB"[F.S.slopeTumble]}{"ABC"[F.S.getUp]}";
-                Log($"   the fall's clips: wall {"ABC"[F.S.wallFall]}, slope {"AB"[F.S.slopeTumble]}, get up {"ABC"[F.S.getUp]}");
+                F.S.wallFall = Want("wall1") && only != "" ? 1 : Want("wall2") && only != "" ? 2 : Want("wall3") && only != "" ? 3 : Want("wall4") && only != "" ? 4 : Want("wall0") && only != "" ? 0 : Built.wallFall;
+                F.S.slopeTumble = Want("slope1") && only != "" ? 1 : Want("slope2") && only != "" ? 2 : Built.slopeTumble;
+                F.S.getUp = Want("up1") && only != "" ? 1 : Want("up2") && only != "" ? 2 : Want("up0") && only != "" ? 0 : Built.getUp;
+                if (F.S.wallFall != Built.wallFall || F.S.slopeTumble != Built.slopeTumble || F.S.getUp != Built.getUp) picks = $"_{"ABCDE"[F.S.wallFall]}{"ABC"[F.S.slopeTumble]}{"ABC"[F.S.getUp]}";
+                Log($"   the fall's clips: wall {"ABCDE"[F.S.wallFall]}, slope {"ABC"[F.S.slopeTumble]}, get up {"ABC"[F.S.getUp]}");
                 foreach (float up in new[] { 3f, 6f, 10f })
                 {
                     yield return Attach(PlaygroundFreeClimb.TallFoot + new Vector3(0f, 0f, -0.9f), Vector3.forward);

@@ -1,0 +1,127 @@
+ICE scene written: Assets/_Survival/Loop/IcePlay/Scenes/Survival_IcePlay.unity
+ICE pad 140 x 104 m, 281 x 209 points; pond 6-30 cm, river 15 cm
+ICE start: the camp fire lit at (27.00, 0.12, 33.50), 37 m from the pond's mouth
+LOOPC ok: 0: the scene came up after 0 s
+LOOPC ok: 0: pond 5.0 to 30.0 cm, river west 15.0 cm, east 0.0 (open)
+LOOPC ok: 0: the camp fire is 37 m from the mouth, 25.8 kW
+LOOPC ok: 1: he, no pack (80 kg) on 5 cm (holds 88): creaked, held
+ICE a hole of 5.3 m2 at -26.0,16.0: 180 kg on 5.0 cm of ice that holds 88 (he)
+LOOPC ok: 1: he, full pack (180 kg) on 5 cm (holds 88): cracked, broke 1.17 s later
+LOOPC ok: 1: a small machine (60 kg) on 5 cm (holds 88): silent
+ICE a hole of 7.3 m2 at -26.0,16.0: 120 kg on 5.0 cm of ice that holds 88 (the sled block)
+LOOPC ok: 1: the sled (120 kg) on 5 cm (holds 88): cracked, broke 1.17 s later
+ICE a hole of 15.3 m2 at -26.0,16.0: 2000 kg on 5.0 cm of ice that holds 88 (a breaker)
+LOOPC ok: 1: a breaker (2000 kg) on 5 cm (holds 88): cracked, broke 1.17 s later
+ICE a hole of 24.3 m2 at -26.0,16.0: 4000 kg on 5.0 cm of ice that holds 88 (the crawler block)
+LOOPC ok: 1: the crawler (4000 kg) on 5 cm (holds 88): cracked, broke 1.17 s later
+LOOPC ok: 1: he, no pack (80 kg) on 6 cm (holds 126): silent
+ICE a hole of 5.3 m2 at -26.0,16.0: 180 kg on 6.0 cm of ice that holds 126 (he)
+LOOPC ok: 1: he, full pack (180 kg) on 6 cm (holds 126): cracked, broke 1.17 s later
+LOOPC ok: 1: a small machine (60 kg) on 6 cm (holds 126): silent
+LOOPC ok: 1: the sled (120 kg) on 6 cm (holds 126): creaked, held
+ICE a hole of 15.3 m2 at -26.0,16.0: 2000 kg on 6.0 cm of ice that holds 126 (a breaker)
+LOOPC ok: 1: a breaker (2000 kg) on 6 cm (holds 126): cracked, broke 1.17 s later
+ICE a hole of 24.3 m2 at -26.0,16.0: 4000 kg on 6.0 cm of ice that holds 126 (the crawler block)
+LOOPC ok: 1: the crawler (4000 kg) on 6 cm (holds 126): cracked, broke 1.17 s later
+LOOPC ok: 1: he, no pack (80 kg) on 15 cm (holds 788): silent
+LOOPC ok: 1: he, full pack (180 kg) on 15 cm (holds 788): silent
+LOOPC ok: 1: a small machine (60 kg) on 15 cm (holds 788): silent
+LOOPC ok: 1: the sled (120 kg) on 15 cm (holds 788): silent
+ICE a hole of 15.3 m2 at -26.0,16.0: 2000 kg on 15.0 cm of ice that holds 789 (a breaker)
+LOOPC ok: 1: a breaker (2000 kg) on 15 cm (holds 788): cracked, broke 1.17 s later
+ICE a hole of 24.3 m2 at -26.0,16.0: 4000 kg on 15.0 cm of ice that holds 789 (the crawler block)
+LOOPC ok: 1: the crawler (4000 kg) on 15 cm (holds 788): cracked, broke 1.17 s later
+LOOPC ok: 1: he, no pack (80 kg) on 30 cm (holds 3150): silent
+LOOPC ok: 1: he, full pack (180 kg) on 30 cm (holds 3150): silent
+LOOPC ok: 1: a small machine (60 kg) on 30 cm (holds 3150): silent
+LOOPC ok: 1: the sled (120 kg) on 30 cm (holds 3150): silent
+LOOPC ok: 1: a breaker (2000 kg) on 30 cm (holds 3150): silent
+ICE a hole of 24.3 m2 at -26.0,16.0: 4000 kg on 30.0 cm of ice that holds 3152 (the crawler block)
+LOOPC ok: 1: the crawler (4000 kg) on 30 cm (holds 3150): cracked, broke 1.17 s later
+LOOPC ok: 2: it cracked, he was off it 0.5 s later: no hole (0)
+ICE a hole of 5.3 m2 at -26.0,16.0: 160 kg on 6.0 cm of ice that holds 126 (a landing)
+LOOPC ok: 2: he stands silent on 6 cm, jumps once: landings 1, holes 1 (160 kg on 6.0 cm of ice that holds 126 (a landing))
+LOOPC ok: 2: he is in the water: wet 0.00 -> 0.75, health 100 -> 100, feet -0.96 m
+LOOPC ok: 2: a jump on 15 cm: silent, holds
+ICE a hole of 5.3 m2 at -26.0,16.0: the gate
+ICE a hole of 5.0 m2 at -44.6,-26.9: the gate
+ICE a hole of 5.3 m2 at -25.0,16.0: the gate
+ICE a hole of 5.0 m2 at -42.1,-25.1: the gate
+ICE a hole of 5.3 m2 at -24.0,16.0: the gate
+ICE a hole of 5.3 m2 at -39.5,-27.5: the gate
+ICE a hole of 5.3 m2 at -23.0,16.0: the gate
+ICE a hole of 5.3 m2 at -37.0,-26.0: the gate
+ICE a hole of 5.3 m2 at -22.0,16.0: the gate
+ICE a hole of 5.0 m2 at -34.4,-24.4: the gate
+ICE a hole of 5.3 m2 at -21.0,16.0: the gate
+ICE a hole of 5.0 m2 at -31.6,-26.9: the gate
+ICE a hole of 5.3 m2 at -20.0,16.0: the gate
+ICE a hole of 5.0 m2 at -29.1,-25.1: the gate
+ICE a hole of 5.3 m2 at -19.0,16.0: the gate
+ICE a hole of 5.3 m2 at -26.5,-27.5: the gate
+ICE a hole of 5.3 m2 at -18.0,16.0: the gate
+ICE a hole of 5.3 m2 at -24.0,-26.0: the gate
+ICE a hole of 5.3 m2 at -17.0,16.0: the gate
+ICE a hole of 5.0 m2 at -21.4,-24.4: the gate
+ICE a hole of 5.3 m2 at -16.0,16.0: the gate
+ICE a hole of 5.0 m2 at -18.6,-26.9: the gate
+ICE a hole of 5.3 m2 at -15.0,16.0: the gate
+ICE a hole of 5.0 m2 at -16.1,-25.1: the gate
+LOOPC NOT: 3: 24 holes, one every 15 degrees, out by W and Space: pond 0 deg: from -0.96 m 2.4 s; river 15 deg: from -0.66 m STUCK at (-44.47, -0.66, -26.94), the hole at (-44.70, -0.10, -26.80), grounded True; pond 30 deg: from -0.96 m 2.4 s; river 45 deg: from -0.66 m 2.4 s; pond 60 deg: from -0.96 m 2.4 s; river 75 deg: from -0.66 m STUCK at (-38.62, -0.61, -27.28), the hole at (-39.50, -0.10, -27.60), grounded True; pond 90 deg: from -0.96 m 2.4 s; river 105 deg: from -0.66 m STUCK at (-36.35, -0.66, -26.15), the hole at (-36.90, -0.10, -26.00), grounded True; pond 120 deg: from -0.96 m 2.4 s; river 135 deg: from -0.66 m 2.4 s; pond 150 deg: from -0.96 m 2.4 s; river 165 deg: from -0.66 m 2.4 s; pond 180 deg: from -0.96 m 2.4 s; river 195 deg: from -0.66 m STUCK at (-28.88, -0.66, -24.51), the hole at (-29.10, -0.10, -25.20), grounded True; pond 210 deg: from -0.96 m 2.4 s; river 225 deg: from -0.66 m 2.4 s; pond 240 deg: from -0.96 m 2.4 s; river 255 deg: from -0.66 m STUCK at (-24.43, -0.66, -26.13), the hole at (-23.90, -0.10, -26.00), grounded True; pond 270 deg: from -0.96 m 2.4 s; river 285 deg: from -0.66 m 2.4 s; pond 300 deg: from -0.96 m 2.4 s; river 315 deg: from -0.66 m 2.4 s; pond 330 deg: from -0.96 m 2.4 s; river 345 deg: from -0.66 m 2.4 s;
+LOOPC still ice_stuck: ENV-1: where he could not get out
+LOOPC measure 4: adds up over 6 m, he waits on the bank: broke 0 of 4: most on the ice 20, peak 99%, 0 of 20 fell in; most on the ice 20, peak 99%, 0 of 20 fell in; most on the ice 20, peak 99%, 0 of 20 fell in; most on the ice 20, peak 91%, 0 of 20 fell in;
+LOOPC measure 4: adds up over 6 m, he walks over it in front of them: broke 0 of 4: most on the ice 20, peak 0%, 0 of 20 fell in; most on the ice 20, peak 0%, 0 of 20 fell in; most on the ice 20, peak 99%, 0 of 20 fell in; most on the ice 20, peak 99%, 0 of 20 fell in;
+LOOPC still ice_machines_crack_0: ENV-1: twenty machines on the river ice, cracking (adds up over 8 m)
+ICE a hole of 39.0 m2 at -44.8,-27.9: 1020 kg on 15.0 cm of ice that holds 789 (17 machines and 0 more)
+ICE 17 small machines fell in and went dark (17 so far)
+LOOPC still ice_machines_hole_0: ENV-1: the hole after them
+LOOPC still ice_machines_crack_0: ENV-1: twenty machines on the river ice, cracking (adds up over 8 m)
+ICE a hole of 35.8 m2 at -37.2,-27.2: 1020 kg on 15.0 cm of ice that holds 789 (17 machines and 0 more)
+ICE 17 small machines fell in and went dark (34 so far)
+LOOPC still ice_machines_hole_0: ENV-1: the hole after them
+ICE a hole of 36.3 m2 at -28.9,-27.4: 1020 kg on 15.0 cm of ice that holds 789 (17 machines and 0 more)
+ICE 17 small machines fell in and went dark (51 so far)
+ICE 1 small machines fell in and went dark (52 so far)
+ICE a hole of 32.5 m2 at -21.0,-28.0: 900 kg on 15.0 cm of ice that holds 789 (15 machines and 0 more)
+ICE 15 small machines fell in and went dark (67 so far)
+LOOPC measure 4: adds up over 8 m, he waits on the bank: broke 4 of 4: most on the ice 18, peak 129%, 17 of 20 fell in; most on the ice 19, peak 129%, 17 of 20 fell in; most on the ice 18, peak 137%, 18 of 20 fell in; most on the ice 18, peak 122%, 15 of 20 fell in;
+LOOPC still ice_machines_crack_1: ENV-1: twenty machines on the river ice, cracking (adds up over 8 m)
+ICE a hole of 30.8 m2 at -45.6,-24.4: 840 kg on 15.0 cm of ice that holds 789 (14 machines and 0 more)
+ICE 14 small machines fell in and went dark (81 so far)
+LOOPC still ice_machines_hole_1: ENV-1: the hole after them
+LOOPC still ice_machines_crack_1: ENV-1: twenty machines on the river ice, cracking (adds up over 8 m)
+ICE a hole of 35.5 m2 at -36.7,-27.5: 960 kg on 15.0 cm of ice that holds 789 (16 machines and 0 more)
+ICE 16 small machines fell in and went dark (97 so far)
+ICE 1 small machines fell in and went dark (98 so far)
+LOOPC still ice_machines_hole_1: ENV-1: the hole after them
+ICE a hole of 36.0 m2 at -29.4,-26.7: 960 kg on 15.0 cm of ice that holds 789 (16 machines and 0 more)
+ICE 16 small machines fell in and went dark (114 so far)
+ICE a hole of 34.8 m2 at -21.6,-27.4: 900 kg on 15.0 cm of ice that holds 789 (15 machines and 0 more)
+ICE 15 small machines fell in and went dark (129 so far)
+LOOPC measure 4: adds up over 8 m, he walks over it in front of them: broke 4 of 4: most on the ice 20, peak 114%, 14 of 20 fell in; most on the ice 20, peak 122%, 17 of 20 fell in; most on the ice 20, peak 122%, 16 of 20 fell in; most on the ice 20, peak 122%, 15 of 20 fell in;
+LOOPC ok: 4: small machines seen alive in open water: 0, on the bed: 0 (every machine, every frame, 16 x 24 s)
+LOOPC ok: 4: 129 fell in over the 16 runs
+LOOPC ok: 4: the ice's own work: middle 0.01, 99 of 100 under 0.22, worst 5.42 ms; the swarm's worst 3.50; whole frame in the editor: middle 7.5, 95 of 100 under 10.3, worst 29 ms
+ICE a hole of 11.0 m2 at -8.8,-28.9: 360 kg on 6.6 cm of ice that holds 151 (6 machines and 0 more)
+ICE 6 small machines fell in and went dark (135 so far)
+ICE a hole of 13.3 m2 at -9.5,-23.1: 360 kg on 8.9 cm of ice that holds 280 (6 machines and 0 more)
+ICE 6 small machines fell in and went dark (141 so far)
+LOOPC ok: 4: across the open river from 20 machines, 30 s: 0 in the water, 12 fell in, the nearest came to 18.9 m, 8 alive
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+LOOPC NOT: 5: the breaker broke through (0 breaks), stood at -0.10 m, NOT out: at (-34.00, 0.12, 13.81), WindUp
+ICE a hole of 17.3 m2 at -24.0,12.0: a blast
+LOOPC ok: 6: the launcher's blast (its own code called, not shot by hand) opens 30 cm: a blast
+ICE a hole of 1.8 m2 at -26.0,17.4: his axe
+LOOPC ok: 6: his axe (the gun's axe frame: True) on the ice in front of him: 1 hole (his axe)
+LOOPC ok: errors so far 0 
+LOOPC errors logged: 0
+LOOPC FAIL 3: 24 holes, one every 15 degrees, out by W and Space: pond 0 deg: from -0.96 m 2.4 s; river 15 deg: from -0.66 m STUCK at (-44.47, -0.66, -26.94), the hole at (-44.70, -0.10, -26.80), grounded True; pond 30 deg: from -0.96 m 2.4 s; river 45 deg: from -0.66 m 2.4 s; pond 60 deg: from -0.96 m 2.4 s; river 75 deg: from -0.66 m STUCK at (-38.62, -0.61, -27.28), the hole at (-39.50, -0.10, -27.60), grounded True; pond 90 deg: from -0.96 m 2.4 s; river 105 deg: from -0.66 m STUCK at (-36.35, -0.66, -26.15), the hole at (-36.90, -0.10, -26.00), grounded True; pond 120 deg: from -0.96 m 2.4 s; river 135 deg: from -0.66 m 2.4 s; pond 150 deg: from -0.96 m 2.4 s; river 165 deg: from -0.66 m 2.4 s; pond 180 deg: from -0.96 m 2.4 s; river 195 deg: from -0.66 m STUCK at (-28.88, -0.66, -24.51), the hole at (-29.10, -0.10, -25.20), grounded True; pond 210 deg: from -0.96 m 2.4 s; river 225 deg: from -0.66 m 2.4 s; pond 240 deg: from -0.96 m 2.4 s; river 255 deg: from -0.66 m STUCK at (-24.43, -0.66, -26.13), the hole at (-23.90, -0.10, -26.00), grounded True; pond 270 deg: from -0.96 m 2.4 s; river 285 deg: from -0.66 m 2.4 s; pond 300 deg: from -0.96 m 2.4 s; river 315 deg: from -0.66 m 2.4 s; pond 330 deg: from -0.96 m 2.4 s; river 345 deg: from -0.66 m 2.4 s;
+LOOPC FAIL 5: the breaker broke through (0 breaks), stood at -0.10 m, NOT out: at (-34.00, 0.12, 13.81), WindUp
+LOOPC GATE FAILED

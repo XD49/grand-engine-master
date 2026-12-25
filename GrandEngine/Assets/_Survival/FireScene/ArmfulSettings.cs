@@ -26,7 +26,7 @@ namespace GE.Survival.FireScene
         // 0 = not an armful piece (alone in empty arms, or dragged)
         public int CostOf(WoodPiece p)
         {
-            if (p == null || p.Kind == "trunk") return 0;
+            if (p == null || p.Alone || p.Kind == "trunk") return 0; // WORLD-CW-11: a piece marked Alone is never an armful piece
             if (p.Kind == "twig") return twigCost;
             if (p.Kind == "stick") return stickCost;
             return KgOf(p) < pieceMaxKg ? pieceCost : 0;

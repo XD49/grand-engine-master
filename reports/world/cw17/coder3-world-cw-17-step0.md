@@ -1,0 +1,14 @@
+# WORLD-CW-17 step 0: the first patrol at the crash (Coder 3, 12-22)
+
+Read only. Nothing built. Every number below is a proposed start value and would be a live setting.
+
+1. **Reuse as it is.** The swarm (`Swarm/SwarmRig`, `SwarmLife`) and the rifle (`Loop/GunPlay/LoopGun`) are in my branch (the tag is an ancestor). The swarm finds its ground through the ground-host interface, and the one world's rig is one, so it should run there. This is read, not run: the swarm has only ever run on the flat test field.
+2. **Not reusable as it is.** The first-raid preset (`Swarm/FirstRaid`) starts only in the scene named Survival_SiegePlay and needs sleepers. I would reuse its values (body health 20, rifle only, no mods), not the component. The ammo box belongs to the build grid; I would not use it.
+3. **Enemy.** The plain swarm machine, health 20 (two rifle body shots, one eye shot). First patrol 4 (setting 3 to 5). Second group 7.
+4. **Where from.** One group, in a line, spawned 60-70 m out, outside the fire light, on the side away from the hull. They move at his walking speed, so he hears them first.
+5. **What they do.** They head for the strongest crash fire (what the site gives off). Within 25 m of him they go for him (the swarm's own rule). A bite takes 14 health, once per 1.1 s. Gunfire as a lure is not in the swarm today; I would not add it in this job.
+6. **Fires and wood.** The swarm's fire role drags burning pieces 4.5 m off a fire. My proposal: allowed at the far fires, OFF at the hull fire and his pile for the first patrol, one switch. Otherwise one patrol can end the hull night.
+7. **When.** 45 s after he takes the axe, or 180 s after waking, whichever comes first. Second group at 22:30, behind its own switch, OFF. Nothing spawns after 23:30.
+8. **Cold.** At 21:00 he loses 1.6 warmth per s in the open. A fight of 20 s in the open costs about 32 warmth, a full bar stays above shivering. Fought within a fire's warm reach (14 m) it costs none. Gap: the air between 20:00 and 20:45 is not measured.
+9. **Ammo.** The magazine is 45 rounds. He wakes with one in the rifle and one spare (90 rounds; 4 units need 8 body hits). Three spare magazines lie at the crash model's 3 loot points, taken by a tap of F. These pick-ups do not exist yet; I would build them in my folder.
+10. **Folders and grants.** All new code in `CrashWatch/` (switch, timing, spawn, ammo pick-ups), added at run time, no scene edit. I call public functions of `Swarm/` and `Loop/GunPlay/` only. Grants I may need, to ask Coder Raider through you: `Swarm/` if the swarm needs a fix to run on the world's real ground; `Loop/GunPlay/LoopGun.cs` because its ground height falls back to the player's height outside the build playground. I would run a 5-minute proof (spawn 4, shoot them, on seed 1) before asking for either.

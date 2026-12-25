@@ -1,0 +1,2 @@
+2026-12-24 16:58 | seed 1 run 1 | DEAD | in 'the raid at the sleeper': you burned | red lines 0 | stuck 1 | walked 518 m
+2026-12-24 17:02 | seed 1 run 2 | DEAD | in 'carrying wood to the fire': you froze | red lines 1 | stuck 2 | walked 509 m

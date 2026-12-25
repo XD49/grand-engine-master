@@ -1,4 +1,5 @@
 using GE.Survival.Core;
+using GE.Survival.Move;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -84,7 +85,7 @@ namespace GE.Survival.AnimMix
         // W is where he looks: with the view swung round to look down, W takes him down
         void TurnKeys(ref Vector2 m)
         {
-            if (!OnSlope || m == Vector2.zero || !Cam || topView || flip || playT > 0f) return; float a = Mathf.DeltaAngle(yaw, Cam.Yaw); if (Mathf.Abs(a) < 30f) return; // near enough: straight up stays straight up
+            if (!OnSlope || m == Vector2.zero || !Cam || topView || flip || keyKept || playT > 0f) return; float a = Mathf.DeltaAngle(yaw, Cam.Yaw); if (Mathf.Abs(a) < 30f) return; // near enough: straight up stays straight up
             var v = Quaternion.Euler(0f, a, 0f) * new Vector3(m.x, 0f, m.y); m = new Vector2(v.x, v.z); if (Mathf.Abs(m.x) < 0.35f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) < 0.35f * Mathf.Abs(m.x)) m.y = 0f;
         }
 
@@ -148,7 +149,7 @@ namespace GE.Survival.AnimMix
         bool LowDrain(Vector2 m, float dt)
         {
             if (!OnSlope || !Body || Now == Mode.Push || !Body.Settings) { lowY = float.NaN; return false; } var c = Body.Settings.climb; var r = Body.Settings.stamina; LowPay(c.staminaPerMetreUp * c.handsStaminaMul * S.slopeCost);
-            if (m == Vector2.zero && Now == Mode.On) { Body.Stamina = Mathf.Min(Mathf.Max(Body.Stamina, Mathf.Min(Body.Top, r.max)), Body.Stamina + r.refillRest * c.handsRestRegen * dt); if (Body.Exhausted && Body.Stamina >= r.recoverAt) Body.Exhausted = false; }
+            if (m == Vector2.zero && Now == Mode.On && !NoRest) { Body.Stamina = Mathf.Min(Mathf.Max(Body.Stamina, Mathf.Min(Body.Top, r.max)), Body.Stamina + r.refillRest * c.handsRestRegen * dt); if (Body.Exhausted && Body.Stamina >= r.recoverAt) Body.Exhausted = false; }
             return true;
         }
 
@@ -206,14 +207,15 @@ namespace GE.Survival.AnimMix
         public event System.Action<float, float, float> Tumbled;
         void Tumble()
         {
-            tumbling = true;
-            tumbleTop = Player.transform.position.y;
-            tumblePaid = 0f;
-            tumbleStand = 0f;
-            tumbleWasY = tumbleTop;
-            tumbleFalls = Body.Falls;
+            float top = Player.transform.position.y;
+            var n = N;
+            // where he was drawn stays where it was, wherever the walker is put
+            var drawn = Player.transform.position + drawnOff;
+            tumbleNow = true;
             LetGo("out of stamina: he loses his hold");
-            RollBegin();
+            tumbleNow = false;
+            drawnOff = drawn - Player.transform.position;
+            TumbleFrom(top, Body.Falls, n);
         }
         void TumbleStep(float dt)
         {
@@ -225,12 +227,19 @@ namespace GE.Survival.AnimMix
                 tumblePaid += Body.LastFallHurt;
             }
             var feet = Player.transform.position;
-            // it ends where he is on the ground and no longer going down (the slope's foot, a shelf, a hollow), or holds on again
-            bool stands = Player.Grounded && Mathf.Abs(feet.y - tumbleWasY) < 0.3f * dt;
+            if ((feet - downWas).magnitude > 3f)
+            {
+                // he was put somewhere else (a lane key, a new start): nothing to pay
+                TumbleEnd();
+                return;
+            }
+            // it ends where he is on ground he can walk on and no longer going (the slope's foot, a shelf, a hollow), or holds on again
+            bool stands = Player.Grounded && !downSteep && downV < 0.3f && Mathf.Abs(feet.y - tumbleWasY) < 0.3f * dt;
             tumbleWasY = feet.y;
             tumbleStand = stands ? tumbleStand + dt : 0f;
-            if (tumbleStand < 0.25f && Now == Mode.Off) return;
-            tumbling = false;
+            if (lying == Lie.None) MoveAct.KnockedUntil = Mathf.Max(MoveAct.KnockedUntil, Time.time + 0.1f);
+            if (tumbleStand < 0.25f && Now == Mode.Off && !DownStuck(dt)) return;
+            TumbleEnd();
             float drop = tumbleTop - feet.y;
             if (drop < 0.5f || Body.Settings == null) return;
             float loose = Body.LooseUnder(feet.x, feet.z);
@@ -300,8 +309,8 @@ namespace GE.Survival.AnimMix
         float dropT, dropY, dropWalkY;
         void DropBegin(Vector3 from, string how)
         {
-            // a push-off has its own speed up and out
-            dropping = how != "pushed off";
+            // a push-off has its own speed up and out; off a slope he is down again before that is over (his hips went 31 to 37 cm in a frame there)
+            dropping = how != "pushed off" || FaceDeg <= DownMostDeg;
             dropT = 0f;
             dropY = from.y;
             dropWalkY = Player.transform.position.y;

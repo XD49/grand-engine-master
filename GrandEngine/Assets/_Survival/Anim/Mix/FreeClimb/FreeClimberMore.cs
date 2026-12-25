@@ -45,7 +45,7 @@ namespace GE.Survival.AnimMix
         void Refused() { var kb = Keyboard.current; if (kb != null && Climber.Input && Climber.Input.enabled && kb.spaceKey.wasPressedThisFrame && Player.Grounded && !Mix.Climbing && !Mix.ClimbExiting) { refusedAt = Player.transform.position; refusedT = Time.time; } }
 
         // ---- a face caught in the air ----
-        float fallV, lastY, viewV; bool inAir, viewIn; bool caught, full; float skid; public int Catches { get; private set; } public string CatchNote { get; private set; } = "";
+        float fallV, lastY; bool inAir; bool caught, full; float skid; public int Catches { get; private set; } public string CatchNote { get; private set; } = "";
         bool Catch(Vector3 dir)
         {
             if (!Able || groundT < 0.12f || needRelease || dir == Vector3.zero || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy || Player.Rules == null && edgeRules == null) return false;
@@ -58,7 +58,7 @@ namespace GE.Survival.AnimMix
                 return false;
             }
             float v = fallV, cost = v < 1.5f || (Player.Grounded && Deg(n) <= S.bareTo + 1f) ? 0f : S.catchCost + S.catchPerMs * v;
-            if (v > S.catchMaxMs) { CatchNote = Note = $"no catch: falling too fast ({v:0.0} m/s)"; return false; } if (Body && (Body.Exhausted || Body.Stamina < cost)) { CatchNote = Note = "no catch: too tired"; return false; }
+            if (v > S.catchMaxMs) { CatchNote = Note = $"no catch: falling too fast ({v:0.0} m/s)"; return false; } if (Body && (Body.Exhausted || Body.Stamina < cost * CostTimes)) { CatchNote = Note = "no catch: too tired"; return false; }
             // caught, he still skids down the face for v x 0.09 s: with the ground nearer than that he skids only as far as there is room, and with none he lands
             float slip = v;
             // (asked from the new hold: Hips is still where his last hold was, and after one near the ground no fall could be caught any more)
@@ -72,7 +72,7 @@ namespace GE.Survival.AnimMix
                 }
                 slip = Mathf.Min(v, room / 0.09f);
             }
-            var vel = v0; clearT = 9f; caughtNow = true; Attach(p, n); caughtNow = false; caught = true; v0 = vel; skid = slip; Drain(cost); Catches++; CatchNote = Note = $"caught the face at {v:0.0} m/s for {cost:0} stamina"; return true;
+            var vel = v0; clearT = 9f; caughtNow = true; Attach(p, n); caughtNow = false; caught = true; v0 = vel; skid = slip; Drain(cost); Catches++; CatchNote = Note = $"caught the face at {v:0.0} m/s for {cost * CostTimes:0} stamina"; return true;
         }
         // Coder 5's gap catch: a jump that falls short ends with his hands on the far edge, with the gear on too. While that edge can still come into his reach the face under it is left alone
         bool EdgeComes(Vector3 dir)
@@ -181,7 +181,6 @@ namespace GE.Survival.AnimMix
                 n = an;
             }
             topView = true;
-            viewV = 0f;
             tP = p;
             tN = n;
             tTop = feet.y;
@@ -232,17 +231,8 @@ namespace GE.Survival.AnimMix
             var go = Hips - hips0;
             return hips0 + MixClimber.Flat(go) * o + Vector3.up * (go.y * d);
         }
-        // the view goes round with him on this script's own rate from the key on (the climb driver's turn follows the clip's clock: it kicked, and stopped 32 degrees short), so the camera is out over the edge before he is under it: the rock never stands between
-        bool topView; System.Action<float> turn0, turnMe; bool brisk; void Brisk(bool on) { if (on == brisk || !Mix || !Mix.Anim) return; brisk = on; Mix.Anim.speed = on ? S.topRate : 1f; } // the turn on the edge a little faster than it was recorded
-        void TopTurn(float dt)
-        {
-            if (!topView || !Cam) return; float to = MixClimber.Heading(-MixClimber.Flat(taking ? tN : N)), d = Mathf.DeltaAngle(Cam.Yaw, to); if (taking && d > 120f) d -= 360f; // he turns to his left: the view goes the same way round
-            if (Mathf.Abs(d) < 1f || (!taking && Now == Mode.Off)) { topView = taking; return; }
-            viewV = Mathf.MoveTowards(viewV, Mathf.Clamp(Mathf.Abs(d) * 4f, 8f, S.turnDegS), S.turnAcc * dt);
-            float by = Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d), viewV * dt);
-            Cam.Yaw += by;
-            edgeTurned += by;
-        }
+        // ANIM-6: the view is the player's: over the edge and into the hold he may look away from the face, and the rock between is looked through
+        bool topView; bool brisk; void Brisk(bool on) { if (on == brisk || !Mix || !Mix.Anim) return; brisk = on; Mix.Anim.speed = on ? S.topRate : 1f; } // the turn on the edge a little faster than it was recorded
         // is there nothing this near across from the edge? Asked straight out from the face and along his way
         bool RoomOut(Vector3 feet, Vector3 dir, Vector3 n, float room)
         {
@@ -310,7 +300,7 @@ namespace GE.Survival.AnimMix
         }
         bool Taking()
         {
-            if (!taking) return false; TopTurn(Time.deltaTime); if (!Mix.Climbing || Mix.ClimbNow == null || Mix.ClimbNow.name != "climb drop to freehang") { taking = topView = false; Brisk(false); return false; } if (Mix.ClimbClipS < takeAt) { Brisk(!Mix.ClimbJoining); return true; } Brisk(false);
+            if (!taking) return false; if (!Mix.Climbing || Mix.ClimbNow == null || Mix.ClimbNow.name != "climb drop to freehang") { taking = topView = false; Brisk(false); return false; } if (Mix.ClimbClipS < takeAt) { Brisk(!Mix.ClimbJoining); return true; } Brisk(false);
             taking = false; var hr = hips.rotation; var hp = hips.position; // the clip has turned his hips inside a body that still faces out: from here the body faces in and the hips stay as they are drawn
             var want = Quaternion.Euler(0f, MixClimber.Heading(-MixClimber.Flat(tN)), 0f); Mix.transform.rotation = want; Mix.transform.position += hp - hips.position; hips.rotation = hr;
             { var side = Vector3.Cross(Vector3.up, MixClimber.Flat(tN).normalized); var p = tP + side * Vector3.Dot(hips.position - tP, side); var n = tN; if (HoldAt(ref p, ref n, out _)) { tP = p; tN = n; } } // he takes the face where the turn has brought him, not a step to the side
@@ -495,23 +485,34 @@ namespace GE.Survival.AnimMix
         System.Func<Vector3> follow0, followMe; Vector3 camOff, camOffV, outP, outV; int camF = -1; bool haveOut; public Vector3 CamOff => camOff;
         float overT = 9f; // since he was last on his way over a top: there the camera does fall behind rock
         System.Func<bool> lead0, leadMe; // the camera's look-ahead for a fall: he moves down a wall fast, but he does not fall
-        void CamBind() { if (!Cam || Cam.Follow == null) return; follow0 = Cam.Follow; followMe = Follows; Cam.Follow = followMe; lead0 = Cam.FallLeadOff; leadMe = () => (Now != Mode.Off && Now != Mode.Over && overT > 0.6f) || (fade > 0f && Player && Player.Grounded) || (lead0 != null && lead0()); Cam.FallLeadOff = leadMe; turn0 = Climber.TurnView; if (turn0 != null) { turnMe = d => { if (!taking && Now == Mode.Off) turn0(d); }; Climber.TurnView = turnMe; } see0 = Cam.SeeThrough; seeMe = c => (through.Count > 0 && c && through.ContainsKey(c)) || (see0 != null && see0(c)); Cam.SeeThrough = seeMe; snow0 = Cam.SnowTop; if (snow0 != null) { snowMe = (x, z) => { float y = snow0(x, z); return land ? Mathf.Min(y, landY) : y; }; Cam.SnowTop = snowMe; } }
-        void CamFree() { QuickFade(false); StowBack(); through.Clear(); land = false; topView = false; Brisk(false); if (Climber && turnMe != null && Climber.TurnView == turnMe) Climber.TurnView = turn0; if (Cam && followMe != null && Cam.Follow == followMe) Cam.Follow = follow0; if (Cam && leadMe != null && Cam.FallLeadOff == leadMe) Cam.FallLeadOff = lead0; if (Cam && seeMe != null && Cam.SeeThrough == seeMe) Cam.SeeThrough = see0; if (Cam && snowMe != null && Cam.SnowTop == snowMe) Cam.SnowTop = snow0; follow0 = null; }
+        void CamBind() { if (!Cam || Cam.Follow == null) return; follow0 = Cam.Follow; followMe = Follows; Cam.Follow = followMe; lead0 = Cam.FallLeadOff; leadMe = () => (Now != Mode.Off && Now != Mode.Over && overT > 0.6f) || (fade > 0f && Player && Player.Grounded) || (lead0 != null && lead0()); Cam.FallLeadOff = leadMe; see0 = Cam.SeeThrough; seeMe = c => (through.Count > 0 && c && through.ContainsKey(c)) || (see0 != null && see0(c)); Cam.SeeThrough = seeMe; snow0 = Cam.SnowTop; if (snow0 != null) { snowMe = (x, z) => { float y = snow0(x, z); return land ? Mathf.Min(y, landY) : y; }; Cam.SnowTop = snowMe; } }
+        void CamFree() { QuickFade(false); StowBack(); through.Clear(); land = false; topView = false; Brisk(false); if (Cam && followMe != null && Cam.Follow == followMe) Cam.Follow = follow0; if (Cam && leadMe != null && Cam.FallLeadOff == leadMe) Cam.FallLeadOff = lead0; if (Cam && seeMe != null && Cam.SeeThrough == seeMe) Cam.SeeThrough = see0; if (Cam && snowMe != null && Cam.SnowTop == snowMe) Cam.SnowTop = snow0; follow0 = null; }
         // with the face behind him the camera stands between him and it: it was pushed up to his neck, and took 0.6 s to come back. So with the gear on, a face he could take behind him does not stop the camera:
         // it goes back into the rock (whose inside is not drawn) and the whole man stays in the picture while the view turns round. A face looked through stays so till the camera is out of it, so it never jumps
         System.Func<Collider, bool> see0, seeMe; System.Func<float, float, float> snow0, snowMe; readonly System.Collections.Generic.Dictionary<Collider, float> through = new System.Collections.Generic.Dictionary<Collider, float>(); readonly System.Collections.Generic.List<Collider> gone = new System.Collections.Generic.List<Collider>();
         bool land; float landY; static readonly RaycastHit[] seeHits = new RaycastHit[24]; static readonly Collider[] seeCols = new Collider[16]; public int Through => through.Count; public float InT => inT; public Vector3 FaceN => N;
         Collider behind; // the shared camera looks ahead along his fall and would draw in for a face the boom does not touch yet: the face itself is named too
         bool away;
+        // ANIM-6 (Coder 5): the view is no longer turned by a climb. In the body's own climbs by hand, gear or not, he may look away from the wall as well: it is looked through then, till he stands
+        bool bareOn; Vector3 bareN; bool BareAway => bareOn && away;
+        bool BareBehind()
+        {
+            bool climbs = Now == Mode.Off && !topView && (Mix.Climbing || Mix.ClimbExiting);
+            if (climbs && Mix.Climbing && Mix.ClimbNow != null) bareN = -MixClimber.Flat(Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * Mix.ClimbNow.into).normalized;
+            bareOn = climbs || (bareOn && Now == Mode.Off && !topView && !Player.Grounded);
+            if (!bareOn || bareN == Vector3.zero) return false;
+            float off = Mathf.Abs(Mathf.DeltaAngle(Cam.Yaw, MixClimber.Heading(-bareN))); away = off > (away ? 26f : 33f);
+            if (away) behind = LedgeFind.Ray(Q, hips.position + bareN * 0.3f, -bareN, 1.5f, out var wall) ? wall.collider : null;
+            return away;
+        }
         bool Behind()
         {
-            if (!Able) return false; if (topView)
+            if (BareBehind()) return true; if (!Able) return false; if (topView)
             {
                 // B28: he is under the edge in 0.3 s and the view needs 1.6 s to come round: the face is looked through from the take on, till the camera is out of the rock
                 behind = LedgeFind.Ray(Q, tP + tN * 0.3f, -tN, 1.5f, out var under) ? under.collider : null;
                 return Mathf.Abs(Mathf.DeltaAngle(Cam.Yaw, MixClimber.Heading(-MixClimber.Flat(tN)))) > 20f;
             }
-            if (viewIn) { behind = null; return true; } 
             // CLIMB-1e: on the wall with the view swung round past the face: the camera is in the rock behind him. The same: he looks out over the land with his whole body in the picture (it was pushed up to 0.5 m from his neck, 1.3 m in one frame)
             float off = Now == Mode.Off || Now == Mode.Over ? 0f : Mathf.Abs(Mathf.DeltaAngle(Cam.Yaw, MixClimber.Heading(-MixClimber.Flat(N)))); away = off > (away ? 26f : 33f); if (away) { behind = LedgeFind.Ray(Q, hips.position + N * 0.3f, -N, 1.5f, out var held) ? held.collider : null; return true; } // named at once: the shared camera also looks ahead along the turn
             if (Now != Mode.Off || Mix.Climbing || Mix.ClimbExiting) return false; var back = -(Quaternion.Euler(0f, Cam.Yaw, 0f) * Vector3.forward);
@@ -537,7 +538,7 @@ namespace GE.Survival.AnimMix
             var s = Cam.Settings; if (s == null) return; bool on = Behind();
             // B32: turning round to a face or hopping back at it, the face named behind him goes see-through at once too
             bool turnsTo = on && behind && Now == Mode.Off && (backTake || Mix.TurningTo || !Player.Grounded);
-            QuickFade((Now != Mode.Off && edgeTake && inT < 0.7f) || turnsTo);
+            QuickFade((Now != Mode.Off && edgeTake && inT < 0.7f) || turnsTo || (on && BareAway));
             if (!on && through.Count == 0) return; var q = Quaternion.Euler(Cam.Pitch, Cam.Yaw, 0f); var hd = outP + Vector3.up * 1.6f; var pv = outP + Vector3.up * (s.up + Cam.RiseNow) + Quaternion.Euler(0f, Cam.Yaw, 0f) * Vector3.right * s.right; var at = Cam.transform.position; landY = Player.transform.position.y + 0.2f;
             gone.Clear(); foreach (var c in through.Keys) gone.Add(c); foreach (var c in gone) through[c] += dt; if (on && behind) through[behind] = 0f;
             void Seen(Collider c, bool steep) { if (!c || LedgeFind.Own(Q, c)) return; if (through.ContainsKey(c)) through[c] = 0f; else if (on && steep) through[c] = 0f; }

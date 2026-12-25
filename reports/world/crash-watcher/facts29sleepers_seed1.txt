@@ -1,0 +1,901 @@
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 39 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 38.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 31 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.03 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+  75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.118; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.243; 45 s: 22 flame, 0 ember, face 69 C, thaw 0.368; 60 s: 22 flame, 0 ember, face 69 C, thaw 0.493; 
+  lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.618; pulses 4; gaze calls taken 1 of 4 beats
+  ok   its fire catches from a flame under the crash world's fire rules
+  ok   its own fire thaws it (thaw 0.618 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+  ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+  ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+  ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 3/16 ); 55 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 23 degrees, the most height against the fire 10.4 m
+  55 of 55 reached the fire or him; time from birth: quickest 0.0 s, middle 25.0 s, slowest 35.9 s; straight-line pace: middle 1.6 m/s, slowest 1.3 m/s
+  stood still 6 s more than 16 m from the fire: 0; alive over 30 s and never arrived: 0
+  ok   the clock sent its waves (9 of 9)
+  ok   the waves found places to be born (55 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (55 of 55)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (0 of 55)
+  the patrol's own machines meanwhile: 3 alive, the farthest 369 m from the wake spot (they are not steered while the raid is on)
+RESULT cw29 seed 1: PASS
+=== ONE-WORLD-1 restart gate, seed 1: die, the stop, Alt+R, a fresh start. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===
+  the first start: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 3 things (3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.1 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   the first start is at the crash's own time (the clock reads 20:09)
+  FORCED, before the death: he stands 25.00 m from the wake spot; the clock 00:59; warmth 31.9, health 60.0, deaths 0; pack 3 things (3 matches); 3 sleepers, 70 cover rocks, 214 wood pieces, start fire 9.7 kW; machines alive 0; the gaze Wandering; the patrol's clock 9 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 9.5 s after the scene came in
+  ok   the world stops as he falls: stopped 2.22 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   one plain line names the key: "You died (FORCED: killed by the gate). Press Alt+R to start again."
+  ok   4 real seconds later the world still stands and the old wake-up has not come (time scale 0, game time moved 0.000 s, he is dead, deaths counted 0, he lies 0.00 m from where he fell)
+  ok   Alt+R after the death loads the scene again (1 restart, 12.4 real seconds from the key to the scene in; why: Alt+R after his death)
+  after the restart: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 3 things (3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.0 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying and Alt+R: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying and Alt+R: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying and Alt+R: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying and Alt+R: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying and Alt+R: the pack is as at the first start (3 things: 3 matches; first 3: 3 matches)
+  ok   after dying and Alt+R: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying and Alt+R: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.0 kW for 23.1
+  ok   after dying and Alt+R: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying and Alt+R: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying and Alt+R: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying and Alt+R: the world runs (time scale 1, the death stop off)
+RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 91 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 90.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 30 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.01 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+  75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.118; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.243; 45 s: 22 flame, 0 ember, face 69 C, thaw 0.369; 60 s: 22 flame, 0 ember, face 69 C, thaw 0.493; 
+  lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.618; pulses 4; gaze calls taken 1 of 4 beats
+  ok   its fire catches from a flame under the crash world's fire rules
+  ok   its own fire thaws it (thaw 0.618 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+  ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+  ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+  ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 2/16 ); 54 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 22 degrees, the most height against the fire 10.5 m
+  52 of 54 reached the fire or him; time from birth: quickest 0.0 s, middle 23.2 s, slowest 54.1 s; straight-line pace: middle 1.6 m/s, slowest 1.1 m/s
+  stood still 6 s more than 16 m from the fire: 2; alive over 30 s and never arrived: 1
+    one stood still 6 s, 18 m from the fire, on 7 degrees, +1.1 m against the fire, snow 0.3 m deep
+    one stood still 6 s, 20 m from the fire, on 7 degrees, +1.2 m against the fire, snow 0.4 m deep
+  ok   the clock sent its waves (9 of 9)
+  ok   the waves found places to be born (54 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (52 of 54)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (2 of 54)
+  the patrol's own machines meanwhile: 3 alive, the farthest 363 m from the wake spot (they are not steered while the raid is on)
+RESULT cw29 seed 1: PASS
+RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+=== ONE-WORLD-1 restart gate, seed 1: die, the stop, Alt+R, a fresh start. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===
+  the first start: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 3 things (3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.1 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   the first start is at the crash's own time (the clock reads 20:09)
+  FORCED, before the death: he stands 25.00 m from the wake spot; the clock 00:59; warmth 31.9, health 60.0, deaths 0; pack 3 things (3 matches); 3 sleepers, 70 cover rocks, 214 wood pieces, start fire 9.7 kW; machines alive 0; the gaze Wandering; the patrol's clock 9 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 9.5 s after the scene came in
+  ok   the world stops as he falls: stopped 2.22 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   one plain line names the key: "You died (FORCED: killed by the gate). Press Alt+R to start again."
+  ok   4 real seconds later the world still stands and the old wake-up has not come (time scale 0, game time moved 0.000 s, he is dead, deaths counted 0, he lies 0.00 m from where he fell)
+  ok   Alt+R after the death loads the scene again (1 restart, 12.3 real seconds from the key to the scene in; why: Alt+R after his death)
+  after the restart: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 3 things (3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.3 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying and Alt+R: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying and Alt+R: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying and Alt+R: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying and Alt+R: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying and Alt+R: the pack is as at the first start (3 things: 3 matches; first 3: 3 matches)
+  ok   after dying and Alt+R: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying and Alt+R: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.3 kW for 23.1
+  ok   after dying and Alt+R: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying and Alt+R: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying and Alt+R: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying and Alt+R: the world runs (time scale 1, the death stop off)
+RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 91 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 90.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 30 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.04 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+  75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.119; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.244; 45 s: 22 flame, 0 ember, face 69 C, thaw 0.369; 60 s: 22 flame, 0 ember, face 69 C, thaw 0.494; 
+  lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.619; pulses 4; gaze calls taken 1 of 4 beats
+  ok   its fire catches from a flame under the crash world's fire rules
+  ok   its own fire thaws it (thaw 0.619 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+  ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+  ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+  ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 7/16 ); 59 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 23 degrees, the most height against the fire 9.3 m
+  53 of 59 reached the fire or him; time from birth: quickest 0.0 s, middle 24.0 s, slowest 33.0 s; straight-line pace: middle 1.7 m/s, slowest 1.4 m/s
+  stood still 6 s more than 16 m from the fire: 0; alive over 30 s and never arrived: 3
+  ok   the clock sent its waves (9 of 9)
+  ok   the waves found places to be born (59 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (53 of 59)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (0 of 59)
+  the patrol's own machines meanwhile: 3 alive, the farthest 364 m from the wake spot (they are not steered while the raid is on)
+RESULT cw29 seed 1: PASS
+RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+=== ONE-WORLD-1 restart gate, seed 1: die, the line, the restart by itself, a fresh start; then Alt+R while he lives. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===
+  the first start: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.2 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   his prints are seen by the gate: W held 4 s, he walked 7.5 m; the snow top changed in 117 of 252 cells of the strip (the most 6.6 cm)
+  ok   the first start is at the crash's own time (the clock reads 20:09)
+  FORCED, before the death (after dying, no key): he stands 25.00 m from the wake spot; the clock 01:04; warmth 31.9, health 60.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 214 wood pieces, start fire 9.8 kW; machines alive 0; the gaze Wandering; the patrol's clock 14 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 14.0 s after the scene came in
+  ok   after dying, no key: the world stops as he falls: stopped 2.22 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 11.9 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 15.0 real seconds (3 of them the line)
+  after the restart (after dying, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.0 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.0 kW for 23.2
+  ok   after dying, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.6 cm)
+RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 91 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 90.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 30 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.03 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+  75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.119; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.244; 45 s: 22 flame, 0 ember, face 69 C, thaw 0.369; 60 s: 22 flame, 0 ember, face 69 C, thaw 0.494; 
+  lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.619; pulses 4; gaze calls taken 1 of 4 beats
+  ok   its fire catches from a flame under the crash world's fire rules
+  ok   its own fire thaws it (thaw 0.619 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+  ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+  ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+  ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 3/16 ); 55 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 26 degrees, the most height against the fire 11.8 m
+  55 of 55 reached the fire or him; time from birth: quickest 0.0 s, middle 22.2 s, slowest 37.9 s; straight-line pace: middle 1.7 m/s, slowest 1.2 m/s
+  stood still 6 s more than 16 m from the fire: 0; alive over 30 s and never arrived: 0
+  ok   the clock sent its waves (9 of 9)
+  ok   the waves found places to be born (55 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (55 of 55)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (0 of 55)
+  the patrol's own machines meanwhile: 3 alive, the farthest 368 m from the wake spot (they are not steered while the raid is on)
+RESULT cw29 seed 1: PASS
+  FORCED, before the death (after dying at the end of the thaw and the raid, no key): he stands 406.65 m from the wake spot; the clock 01:39; warmth 99.9, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 38 wood pieces, start fire 0.0 kW; machines alive 40; the gaze Locked; the patrol's clock 283 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 2 camera, 1 listener; 282.6 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: the world stops as he falls: stopped 2.21 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying at the end of the thaw and the raid, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying at the end of the thaw and the raid, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying at the end of the thaw and the raid, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 13.5 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 16.7 real seconds (3 of them the line)
+  after the restart (after dying at the end of the thaw and the raid, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.2 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying at the end of the thaw and the raid, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying at the end of the thaw and the raid, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying at the end of the thaw and the raid, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying at the end of the thaw and the raid, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying at the end of the thaw and the raid, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying at the end of the thaw and the raid, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.2 kW for 23.2
+  ok   after dying at the end of the thaw and the raid, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying at the end of the thaw and the raid, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying at the end of the thaw and the raid, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying at the end of the thaw and the raid, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying at the end of the thaw and the raid, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.6 cm)
+RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+=== ONE-WORLD-1 restart gate, seed 1: die, the line, the restart by itself, a fresh start; then Alt+R while he lives. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===
+  the first start: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 22.9 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   his prints are seen by the gate: W held 4 s, he walked 7.5 m; the snow top changed in 117 of 252 cells of the strip (the most 6.6 cm)
+  ok   the first start is at the crash's own time (the clock reads 20:09)
+  FORCED, before the death (after dying, no key): he stands 25.00 m from the wake spot; the clock 01:04; warmth 31.9, health 60.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 214 wood pieces, start fire 9.6 kW; machines alive 0; the gaze Wandering; the patrol's clock 14 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 14.0 s after the scene came in
+  ok   after dying, no key: the world stops as he falls: stopped 2.22 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 11.6 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 14.8 real seconds (3 of them the line)
+  after the restart (after dying, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.2 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.2 kW for 22.9
+  ok   after dying, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.5 cm)
+RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 91 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 90.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 30 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.03 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+  75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.119; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.243; 45 s: 22 flame, 0 ember, face 69 C, thaw 0.368; 60 s: 22 flame, 0 ember, face 69 C, thaw 0.493; 
+  lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.618; pulses 4; gaze calls taken 1 of 4 beats
+  ok   its fire catches from a flame under the crash world's fire rules
+  ok   its own fire thaws it (thaw 0.618 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+  ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+  ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+  ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 7/16 ); 59 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 25 degrees, the most height against the fire 11.2 m
+  56 of 59 reached the fire or him; time from birth: quickest 0.0 s, middle 23.6 s, slowest 29.4 s; straight-line pace: middle 1.7 m/s, slowest 1.3 m/s
+  stood still 6 s more than 16 m from the fire: 0; alive over 30 s and never arrived: 1
+  ok   the clock sent its waves (9 of 9)
+  ok   the waves found places to be born (59 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (56 of 59)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (0 of 59)
+  the patrol's own machines meanwhile: 3 alive, the farthest 365 m from the wake spot (they are not steered while the raid is on)
+RESULT cw29 seed 1: PASS
+  FORCED, before the death (after dying at the end of the thaw and the raid, no key): he stands 354.92 m from the wake spot; the clock 01:38; warmth 99.9, health 100.0, deaths 0; pack 6 things (2 machine_scrap, 1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 62 wood pieces, start fire 0.0 kW; machines alive 40; the gaze Locked; the patrol's clock 283 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 2 camera, 1 listener; 282.5 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: the world stops as he falls: stopped 2.21 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying at the end of the thaw and the raid, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying at the end of the thaw and the raid, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying at the end of the thaw and the raid, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 12.1 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 15.3 real seconds (3 of them the line)
+  after the restart (after dying at the end of the thaw and the raid, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.0 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying at the end of the thaw and the raid, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying at the end of the thaw and the raid, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying at the end of the thaw and the raid, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying at the end of the thaw and the raid, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying at the end of the thaw and the raid, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying at the end of the thaw and the raid, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying at the end of the thaw and the raid, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.0 kW for 22.9
+  ok   after dying at the end of the thaw and the raid, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying at the end of the thaw and the raid, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying at the end of the thaw and the raid, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying at the end of the thaw and the raid, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying at the end of the thaw and the raid, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.5 cm)
+RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+=== ONE-WORLD-1 restart gate, seed 1: die, the line, the restart by itself, a fresh start; then Alt+R while he lives. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===
+  the first start: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.2 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   his prints are seen by the gate: W held 4 s, he walked 7.5 m; the snow top changed in 117 of 252 cells of the strip (the most 6.6 cm)
+  ok   the first start is at the crash's own time (the clock reads 20:09)
+  FORCED, before the death (after dying, no key): he stands 25.00 m from the wake spot; the clock 01:04; warmth 31.9, health 60.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 214 wood pieces, start fire 9.8 kW; machines alive 0; the gaze Wandering; the patrol's clock 14 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 14.0 s after the scene came in
+  ok   after dying, no key: the world stops as he falls: stopped 2.22 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 13.6 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 16.8 real seconds (3 of them the line)
+  after the restart (after dying, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 22.9 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 22.9 kW for 23.2
+  ok   after dying, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.6 cm)
+RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 91 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 90.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 30 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.04 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+  75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.119; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.244; 45 s: 22 flame, 0 ember, face 69 C, thaw 0.369; 60 s: 22 flame, 0 ember, face 69 C, thaw 0.494; 
+  lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.619; pulses 4; gaze calls taken 1 of 4 beats
+  ok   its fire catches from a flame under the crash world's fire rules
+  ok   its own fire thaws it (thaw 0.619 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+  ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+  ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+  ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 6/16 ); 58 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 25 degrees, the most height against the fire 12.2 m
+  54 of 58 reached the fire or him; time from birth: quickest 0.0 s, middle 26.4 s, slowest 35.7 s; straight-line pace: middle 1.7 m/s, slowest 1.2 m/s
+  stood still 6 s more than 16 m from the fire: 0; alive over 30 s and never arrived: 1
+  ok   the clock sent its waves (9 of 9)
+  ok   the waves found places to be born (58 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (54 of 58)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (0 of 58)
+  the patrol's own machines meanwhile: 3 alive, the farthest 365 m from the wake spot (they are not steered while the raid is on)
+RESULT cw29 seed 1: PASS
+  FORCED, before the death (after dying at the end of the thaw and the raid, no key): he stands 400.31 m from the wake spot; the clock 01:39; warmth 99.9, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 38 wood pieces, start fire 0.0 kW; machines alive 40; the gaze Locked; the patrol's clock 283 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 2 camera, 1 listener; 282.6 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: the world stops as he falls: stopped 2.22 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying at the end of the thaw and the raid, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying at the end of the thaw and the raid, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying at the end of the thaw and the raid, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 13.8 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 16.9 real seconds (3 of them the line)
+  after the restart (after dying at the end of the thaw and the raid, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.0 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying at the end of the thaw and the raid, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying at the end of the thaw and the raid, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying at the end of the thaw and the raid, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying at the end of the thaw and the raid, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying at the end of the thaw and the raid, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying at the end of the thaw and the raid, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying at the end of the thaw and the raid, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.0 kW for 23.2
+  ok   after dying at the end of the thaw and the raid, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying at the end of the thaw and the raid, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying at the end of the thaw and the raid, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying at the end of the thaw and the raid, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying at the end of the thaw and the raid, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.5 cm)
+RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+=== ONE-WORLD-1 restart gate, seed 1: die, the line, the restart by itself, a fresh start; then Alt+R while he lives. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===
+  the first start: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 22.8 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   his prints are seen by the gate: W held 4 s, he walked 7.5 m; the snow top changed in 120 of 252 cells of the strip (the most 6.6 cm)
+  ok   the first start is at the crash's own time (the clock reads 20:09)
+  FORCED, before the death (after dying, no key): he stands 25.00 m from the wake spot; the clock 01:04; warmth 31.8, health 60.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 214 wood pieces, start fire 9.7 kW; machines alive 0; the gaze Wandering; the patrol's clock 14 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 14.0 s after the scene came in
+  ok   after dying, no key: the world stops as he falls: stopped 2.23 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 13.0 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 16.2 real seconds (3 of them the line)
+  after the restart (after dying, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.2 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.2 kW for 22.8
+  ok   after dying, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.9 cm)
+RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 91 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 90.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 30 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.01 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+  75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.118; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.243; 45 s: 22 flame, 0 ember, face 69 C, thaw 0.368; 60 s: 22 flame, 0 ember, face 69 C, thaw 0.493; 
+  lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.618; pulses 4; gaze calls taken 1 of 4 beats
+  ok   its fire catches from a flame under the crash world's fire rules
+  ok   its own fire thaws it (thaw 0.618 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+  ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+  ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+  ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 1/16 ); 53 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 28 degrees, the most height against the fire 12.7 m
+  50 of 53 reached the fire or him; time from birth: quickest 0.0 s, middle 24.3 s, slowest 72.4 s; straight-line pace: middle 1.6 m/s, slowest 0.8 m/s
+  stood still 6 s more than 16 m from the fire: 2; alive over 30 s and never arrived: 3
+    one stood still 6 s, 21 m from the fire, on 8 degrees, +1.7 m against the fire, snow 0.3 m deep
+    one stood still 6 s, 22 m from the fire, on 7 degrees, +1.5 m against the fire, snow 0.4 m deep
+  ok   the clock sent its waves (9 of 9)
+  ok   the waves found places to be born (53 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (50 of 53)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (2 of 53)
+  the patrol's own machines meanwhile: 3 alive, the farthest 363 m from the wake spot (they are not steered while the raid is on)
+RESULT cw29 seed 1: PASS
+  FORCED, before the death (after dying at the end of the thaw and the raid, no key): he stands 322.21 m from the wake spot; the clock 01:39; warmth 99.9, health 100.0, deaths 0; pack 6 things (2 machine_scrap, 1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 61 wood pieces, start fire 0.0 kW; machines alive 40; the gaze Locked; the patrol's clock 283 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 2 camera, 1 listener; 282.6 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: the world stops as he falls: stopped 2.22 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying at the end of the thaw and the raid, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying at the end of the thaw and the raid, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying at the end of the thaw and the raid, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 14.2 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 17.4 real seconds (3 of them the line)
+  after the restart (after dying at the end of the thaw and the raid, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.0 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying at the end of the thaw and the raid, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying at the end of the thaw and the raid, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying at the end of the thaw and the raid, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying at the end of the thaw and the raid, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying at the end of the thaw and the raid, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying at the end of the thaw and the raid, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying at the end of the thaw and the raid, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.0 kW for 22.8
+  ok   after dying at the end of the thaw and the raid, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying at the end of the thaw and the raid, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying at the end of the thaw and the raid, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying at the end of the thaw and the raid, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying at the end of the thaw and the raid, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.8 cm)
+RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+=== ONE-WORLD-1 restart gate, seed 1: die, the line, the restart by itself, a fresh start; then Alt+R while he lives. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===
+  the first start: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 22.8 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   his prints are seen by the gate: W held 4 s, he walked 7.5 m; the snow top changed in 116 of 252 cells of the strip (the most 6.6 cm)
+  ok   the first start is at the crash's own time (the clock reads 20:09)
+  FORCED, before the death (after dying, no key): he stands 25.00 m from the wake spot; the clock 01:04; warmth 31.8, health 60.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 214 wood pieces, start fire 9.7 kW; machines alive 0; the gaze Wandering; the patrol's clock 14 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 14.1 s after the scene came in
+  ok   after dying, no key: the world stops as he falls: stopped 2.23 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 13.8 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 17.1 real seconds (3 of them the line)
+  after the restart (after dying, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.0 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.0 kW for 22.8
+  ok   after dying, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.9 cm)
+RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 91 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 90.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 30 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.03 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+  75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.118; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.243; 45 s: 22 flame, 0 ember, face 69 C, thaw 0.368; 60 s: 22 flame, 0 ember, face 69 C, thaw 0.493; 
+  lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.618; pulses 4; gaze calls taken 1 of 4 beats
+  ok   its fire catches from a flame under the crash world's fire rules
+  ok   its own fire thaws it (thaw 0.618 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+  ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+  ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+  ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 6/16 ); 58 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 22 degrees, the most height against the fire 11.0 m
+  56 of 58 reached the fire or him; time from birth: quickest 0.0 s, middle 23.4 s, slowest 29.3 s; straight-line pace: middle 1.7 m/s, slowest 1.2 m/s
+  stood still 6 s more than 16 m from the fire: 1; alive over 30 s and never arrived: 0
+    one stood still 6 s, 20 m from the fire, on 6 degrees, +0.7 m against the fire, snow 0.3 m deep
+  ok   the clock sent its waves (9 of 9)
+  ok   the waves found places to be born (58 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (56 of 58)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (1 of 58)
+  the patrol's own machines meanwhile: 3 alive, the farthest 365 m from the wake spot (they are not steered while the raid is on)
+RESULT cw29 seed 1: PASS
+  FORCED, before the death (after dying at the end of the thaw and the raid, no key): he stands 362.57 m from the wake spot; the clock 01:39; warmth 99.9, health 100.0, deaths 0; pack 5 things (1 machine_scrap, 1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 38 wood pieces, start fire 0.0 kW; machines alive 40; the gaze Locked; the patrol's clock 283 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 2 camera, 1 listener; 282.7 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: the world stops as he falls: stopped 2.24 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying at the end of the thaw and the raid, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying at the end of the thaw and the raid, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying at the end of the thaw and the raid, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 14.4 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 17.5 real seconds (3 of them the line)
+  after the restart (after dying at the end of the thaw and the raid, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.1 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying at the end of the thaw and the raid, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying at the end of the thaw and the raid, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying at the end of the thaw and the raid, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying at the end of the thaw and the raid, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying at the end of the thaw and the raid, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying at the end of the thaw and the raid, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying at the end of the thaw and the raid, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.1 kW for 22.8
+  ok   after dying at the end of the thaw and the raid, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying at the end of the thaw and the raid, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying at the end of the thaw and the raid, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying at the end of the thaw and the raid, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying at the end of the thaw and the raid, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.8 cm)
+RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+=== ONE-WORLD-1 restart gate, seed 1: die, the line, the restart by itself, a fresh start; then Alt+R while he lives. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===
+  the first start: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 22.8 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   his prints are seen by the gate: W held 4 s, he walked 7.5 m; the snow top changed in 116 of 252 cells of the strip (the most 6.6 cm)
+  ok   the first start is at the crash's own time (the clock reads 20:09)
+  FORCED, before the death (after dying, no key): he stands 25.00 m from the wake spot; the clock 01:04; warmth 31.8, health 60.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 214 wood pieces, start fire 9.7 kW; machines alive 0; the gaze Wandering; the patrol's clock 14 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 14.0 s after the scene came in
+  ok   after dying, no key: the world stops as he falls: stopped 2.23 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 13.4 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 16.6 real seconds (3 of them the line)
+  after the restart (after dying, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.0 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.0 kW for 22.8
+  ok   after dying, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.9 cm)
+RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 91 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 90.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 30 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.07 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+  75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.119; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.244; 45 s: 22 flame, 0 ember, face 69 C, thaw 0.369; 60 s: 22 flame, 0 ember, face 69 C, thaw 0.494; 
+  lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.619; pulses 4; gaze calls taken 1 of 4 beats
+  ok   its fire catches from a flame under the crash world's fire rules
+  ok   its own fire thaws it (thaw 0.619 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+  ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+  ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+  ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 0/16 ); 52 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 28 degrees, the most height against the fire 15.0 m
+  50 of 52 reached the fire or him; time from birth: quickest 0.0 s, middle 25.8 s, slowest 39.3 s; straight-line pace: middle 1.7 m/s, slowest 1.2 m/s
+  stood still 6 s more than 16 m from the fire: 3; alive over 30 s and never arrived: 1
+    one stood still 6 s, 18 m from the fire, on 9 degrees, +2.0 m against the fire, snow 0.4 m deep
+    one stood still 6 s, 17 m from the fire, on 9 degrees, +1.8 m against the fire, snow 0.3 m deep
+    one stood still 6 s, 19 m from the fire, on 9 degrees, +2.0 m against the fire, snow 0.3 m deep
+  ok   the clock sent its waves (9 of 9)
+  ok   the waves found places to be born (52 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (50 of 52)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (3 of 52)
+  the patrol's own machines meanwhile: 3 alive, the farthest 364 m from the wake spot (they are not steered while the raid is on)
+RESULT cw29 seed 1: PASS
+  FORCED, before the death (after dying at the end of the thaw and the raid, no key): he stands 356.29 m from the wake spot; the clock 01:39; warmth 99.9, health 100.0, deaths 0; pack 5 things (1 machine_scrap, 1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 62 wood pieces, start fire 0.0 kW; machines alive 40; the gaze Locked; the patrol's clock 283 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 2 camera, 1 listener; 282.6 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: the world stops as he falls: stopped 2.23 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying at the end of the thaw and the raid, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying at the end of the thaw and the raid, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying at the end of the thaw and the raid, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 13.4 s later; why: by itself, 3.0 real seconds after the line came
+  from the death line to the crash site laid and his body in the world: 16.6 real seconds (3 of them the line)
+  after the restart (after dying at the end of the thaw and the raid, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.3 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying at the end of the thaw and the raid, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying at the end of the thaw and the raid, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying at the end of the thaw and the raid, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying at the end of the thaw and the raid, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying at the end of the thaw and the raid, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying at the end of the thaw and the raid, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying at the end of the thaw and the raid, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.3 kW for 22.8
+  ok   after dying at the end of the thaw and the raid, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying at the end of the thaw and the raid, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying at the end of the thaw and the raid, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying at the end of the thaw and the raid, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying at the end of the thaw and the raid, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.9 cm)
+RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+=== ONE-WORLD-1 restart gate, seed 1: die, the line, the restart by itself, a fresh start; then Alt+R while he lives. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===
+  the first start: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 22.9 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   his prints are seen by the gate: W held 4 s, he walked 7.4 m; the snow top changed in 116 of 252 cells of the strip (the most 6.6 cm)
+  ok   the first start is at the crash's own time (the clock reads 20:09)
+  FORCED, before the death (after dying, no key): he stands 25.00 m from the wake spot; the clock 01:04; warmth 31.8, health 60.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 214 wood pieces, start fire 9.7 kW; machines alive 0; the gaze Wandering; the patrol's clock 14 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 14.1 s after the scene came in
+  ok   after dying, no key: the world stops as he falls: stopped 2.24 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying, no key: he lies dead: no search prompt and no case prompt of mine can show (the search aims at nothing, no case in reach). The HUD's other prompts are not tested
+  ok   after dying, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 13.3 s later; why: by itself, 3.0 real seconds after the line came
+  ok   after dying, no key: the first picture after the black screen shows a ready world (world rig ready True, crash laid True, hull night laid True, hull fire 9.08 kW, his body there, the rifle in his hands); the black stayed 5.6 real s after the scene was in (the longest wait 20 s); the gauge's felt value at that picture 27.8
+  ok   after dying, no key: at that picture no gun is drawn on him (7 renderers of a gun on his body; the rifle lies at the hull's mouth)
+  ok   after dying, no key: no test caption on his screen (the top line reads ''; 1 taken off in this world)
+  ok   after dying, no key: the pack has a stand-in picture for a magazine (1 pack views hooked)
+  from the death line to the crash site laid and his body in the world: 22.4 real seconds (3 of them the line)
+  after the restart (after dying, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.1 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.35, -157.81), the hull fire (-24.10, -158.81), the wood pile (-26.21, -152.67), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.1 kW for 22.9
+  ok   after dying, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.9 cm)
+  ok   after dying, no key: W moves him 0.2 m within 0.2 real s of the key going down, 8 s after the scene came in (wanted under 1.5 s; NOT pressed at the first picture itself: the gate compares the untouched snow first). FORCED after it: he is set back on his spot
+RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 91 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 90.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 30 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.04 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+  ok   the FIRST start of the Play: black until the world was ready (23.3 real s from the rig's first frame, the longest wait 90 s); the first start: ready True; his hands NOT empty (has the rifle True, 7 gun renderers drawn on him, the gun script off False; a gate FORCED the rifle into his hands); felt 27.0; the fire beside him 22.40 kW
+  ok   the gap rule's last reading was made as the black lifted (2.3 s after the scene loaded)
+=== ONE-WORLD-1 restart gate, seed 1: die, the line, the restart by itself, a fresh start; then Alt+R while he lives. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===
+  the first start: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.0 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.34, -154.06), the hull fire (-23.34, -155.31), the wood pile (-27.05, -149.97), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   his prints are seen by the gate: W held 4 s, he walked 7.5 m; the snow top changed in 111 of 252 cells of the strip (the most 6.6 cm)
+  ok   the first start is at the crash's own time (the clock reads 20:09)
+  FORCED, before the death (after dying, no key): he stands 25.00 m from the wake spot; the clock 01:04; warmth 31.8, health 60.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 182 wood pieces, start fire 9.7 kW; machines alive 0; the gaze Wandering; the patrol's clock 14 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.34, -154.06), the hull fire (-23.34, -155.31), the wood pile (-27.05, -149.97), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 14.1 s after the scene came in
+  ok   after dying, no key: the world stops as he falls: stopped 2.24 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying, no key: he lies dead: no search prompt and no case prompt of mine can show (the search aims at nothing, no case in reach). The HUD's other prompts are not tested
+  ok   after dying, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 14.2 s later; why: by itself, 3.0 real seconds after the line came
+  ok   after dying, no key: the first picture after the black screen shows a ready world (world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle in his hands, the fire beside him 22.43 kW); the black stayed 7.2 real s after the scene was in (the longest wait 20 s); the gauge's felt value at that picture 27.4
+  NOT CHECKED: after dying, no key: empty hands on the first picture. This gate has the rifle FORCED into his hands (7 gun renderers drawn on him, frame Rifle); the gate cw38 checks the empty hands
+  ok   after dying, no key: no test caption on his screen (the top line reads ''; 0 taken off in this world)
+  ok   after dying, no key: the pack has a stand-in picture for a magazine (1 pack views hooked)
+  from the death line to the crash site laid and his body in the world: 25.9 real seconds (3 of them the line)
+  after the restart (after dying, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 23.0 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.34, -154.06), the hull fire (-23.34, -155.31), the wood pile (-27.05, -149.97), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 23.0 kW for 23.0
+  ok   after dying, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.6 cm)
+  ok   after dying, no key: W moves him 0.2 m within 0.2 real s of the key going down, 8 s after the scene came in (wanted under 1.5 s; NOT pressed at the first picture itself: the gate compares the untouched snow first). FORCED after it: he is set back on his spot
+RESULT cw36 seed 1 (the restart part): PASS; 1 restarts in this Play
+=== SLEEPER-1, seed 1: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+  SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  ok   3 places and as many sleepers (3 places, 3 sleepers)
+  place 1: the Watcher sees its ground; the eye is 1950 m off; nearest cover rock 31 m; bearing from the crash 3 degrees
+  ok   place 1: no cover rock within 28 m (nearest 30.5 m)
+  place 2: the Watcher sees its ground; the eye is 1728 m off; nearest cover rock 91 m; bearing from the crash 40 degrees
+  ok   place 2: no cover rock within 28 m (nearest 90.6 m)
+  place 3: the Watcher sees its ground; the eye is 2524 m off; nearest cover rock 71 m; bearing from the crash 252 degrees
+  ok   place 3: no cover rock within 28 m (nearest 71.4 m)
+  the rocks' rule refused 10 spots for standing within 28 m of a sleeper; 30 groups laid
+  ok   sleepers at least 150 m apart (nearest two 271 m)
+  ok   all 300 to 600 m from the crash, none within 150 m (nearest 361 m, farthest 447 m)
+  ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.7; 0 moved, 0 failed)
+  ok   an easy place is among them (2 easy)
+  ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+  ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+  ok   one swarm rig in the crash world (1)
+--- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+  ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+  wood: 16 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 16; the nearest 27 m from the sleeper; drawn copies hidden 16
+  ok   at least 3 trees he can fell within 150 m, one within 60 m (16; nearest 27 m). Felling one and carrying the wood is NOT tested here
+  the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+  the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.05 m off the snow's surface
+  lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+  75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.118; 30 s: 22 flame, 0 ember, face 68 C, thaw 0.243; 45 s: 22 flame, 0 ember, face 68 C, thaw 0.368; 60 s: 22 flame, 0 ember, face 68 C, thaw 0.493; 
+  lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.618; pulses 4; gaze calls taken 1 of 4 beats
+  ok   its fire catches from a flame under the crash world's fire rules
+  ok   its own fire thaws it (thaw 0.618 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+--- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+  ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+  ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+  ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+  waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 7/16 ); 59 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+  born 40 to 55 m out: steepest ground at a birth place 25 degrees, the most height against the fire 10.6 m
+  55 of 59 reached the fire or him; time from birth: quickest 0.0 s, middle 26.6 s, slowest 34.3 s; straight-line pace: middle 1.6 m/s, slowest 1.2 m/s
+  stood still 6 s more than 16 m from the fire: 0; alive over 30 s and never arrived: 0
+  ok   the clock sent its waves (9 of 9)
+  ok   the waves found places to be born (59 of 84; short only by the cap of 40 alive)
+  ok   at least 85% of the machines reach the fire or him (55 of 59)
+  ok   at most 10% stand still 6 s more than 16 m from the fire (0 of 59)
+  the patrol's own machines meanwhile: 3 alive, the farthest 363 m from the wake spot (they are not steered while the raid is on)
+RESULT cw29 seed 1: PASS
+  FORCED, before the death (after dying at the end of the thaw and the raid, no key): he stands 360.68 m from the wake spot; the clock 01:39; warmth 99.9, health 100.0, deaths 0; pack 7 things (3 machine_scrap, 1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 38 wood pieces, start fire 0.0 kW; machines alive 40; the gaze Locked; the patrol's clock 283 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.34, -154.06), the hull fire (-23.34, -155.31), the wood pile (-27.05, -149.97), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 2 camera, 1 listener; 282.6 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: the world stops as he falls: stopped 2.22 game seconds after the death (the old wake-up came at 2.5 s)
+  ok   after dying at the end of the thaw and the raid, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+  ok   after dying at the end of the thaw and the raid, no key: he lies dead: no search prompt and no case prompt of mine can show (the search aims at nothing, no case in reach). The HUD's other prompts are not tested
+  ok   after dying at the end of the thaw and the raid, no key: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted 0, he lies 0.00 m from where he fell)
+  ok   after dying at the end of the thaw and the raid, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came (set: 3); the scene was in 16.6 s later; why: by itself, 3.0 real seconds after the line came
+  ok   after dying at the end of the thaw and the raid, no key: the first picture after the black screen shows a ready world (world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle in his hands, the fire beside him 22.35 kW); the black stayed 7.5 real s after the scene was in (the longest wait 20 s); the gauge's felt value at that picture 27.3
+  NOT CHECKED: after dying at the end of the thaw and the raid, no key: empty hands on the first picture. This gate has the rifle FORCED into his hands (7 gun renderers drawn on him, frame Rifle); the gate cw38 checks the empty hands
+  ok   after dying at the end of the thaw and the raid, no key: no test caption on his screen (the top line reads ''; 0 taken off in this world)
+  ok   after dying at the end of the thaw and the raid, no key: the pack has a stand-in picture for a magazine (1 pack views hooked)
+  from the death line to the crash site laid and his body in the world: 28.1 real seconds (3 of them the line)
+  after the restart (after dying at the end of the thaw and the raid, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 70 cover rocks, 96 wood pieces, start fire 22.9 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (8.20, 17.61, -129.54) turned 15.0 degrees, his hull place (-23.34, -154.06), the hull fire (-23.34, -155.31), the wood pile (-27.05, -149.97), 9 fires; maze boulders out 14, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+  ok   after dying at the end of the thaw and the raid, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+  ok   after dying at the end of the thaw and the raid, no key: the wreck lies exactly as before: turned 15.0 degrees (first 15.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+  ok   after dying at the end of the thaw and the raid, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+  ok   after dying at the end of the thaw and the raid, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+  ok   after dying at the end of the thaw and the raid, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+  ok   after dying at the end of the thaw and the raid, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+  ok   after dying at the end of the thaw and the raid, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 70 for 70
+  ok   after dying at the end of the thaw and the raid, no key: the wood and the fire are fresh: 96 wood pieces for 96, the start fire 22.9 kW for 23.0
+  ok   after dying at the end of the thaw and the raid, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+  ok   after dying at the end of the thaw and the raid, no key: the maze and the rock bank are out again (14 boulders for 14; the bank taken out 1 times in this start)
+  ok   after dying at the end of the thaw and the raid, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+  ok   after dying at the end of the thaw and the raid, no key: the world runs (time scale 1, the death stop off)
+  ok   after dying at the end of the thaw and the raid, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 1.2 cm)
+  ok   after dying at the end of the thaw and the raid, no key: W moves him 0.2 m within 0.2 real s of the key going down, 8 s after the scene came in (wanted under 1.5 s; NOT pressed at the first picture itself: the gate compares the untouched snow first). FORCED after it: he is set back on his spot
+RESULT cw36 seed 1, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS

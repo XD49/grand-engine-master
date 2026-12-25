@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using GE.Survival.One;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GE.Survival.FireScene
+{
+    // FIRE-STATUS-1 (director 12-24): when he stands close to a fire and looks at it, the fire says "Lasts the night" or
+    // "Will not last the night". No key: feeding stays by hand. The count (Systems, SYS-COAL-2 section 5): does the fuel that burns
+    // now, or that will catch, reach the next dawn with the wind that gets in now. It burns a copy of the wood at the fire down by
+    // the fire's own rule (WoodFire.Step), spread over frames. It counts again when fuel goes on or off, when the wind at the fire
+    // changes (a wall closed, a gap opened), and every recountS while he looks.
+    // Not counted: falling snow and snow melt, wood that rolls as the pile burns down, the wind rising in the night.
+    [Serializable]
+    public sealed class FireLastSettings
+    {
+        [Tooltip("Off: no words on the fire")] public bool on = true;
+        [Tooltip("He is close: within this of the fire's middle, m")] public float lookM = 4.5f;
+        [Tooltip("He looks at it: the crosshair within this of the fire's middle, deg (wider when the fire is wide)")] public float lookDeg = 12f;
+        [Tooltip("A fire counts from this much heat, kW (under it: no words)")] public float fireKw = 0.5f;
+        [Tooltip("In the count the fire is out when no wood has flamed for this long, game s (a flame that comes back sooner counts on)")] public float flameGoneS = 20f;
+        [Tooltip("Against flicker (Systems, SYS-COAL-2 5a): 'will not last' turns to 'lasts' only when the flame reaches this far past dawn, game s; it turns back as soon as the flame falls short of dawn")] public float yesPastS = 15f;
+        [Tooltip("While he looks it counts again at least this often, s")] public float recountS = 1f;
+        [Tooltip("A count is spread over frames: at most this many ms of a frame")] public float countMs = 3f;
+        [Tooltip("The count's own step, game s (the fire itself steps 0.1; bigger = a quicker, rougher count)")] public float countStepS = 1f;
+        [Tooltip("On: the fire is out when the last flame is gone (Systems, SYS-COAL-2 5a). Off: when its heat falls under outKw (the glow counts)")] public bool byFlame = true;
+        [Tooltip("Heat under this is no fire, kW (the count by heat)")] public float outKw = 0.5f;
+        [Tooltip("The open wind is the mean of this long, s (so a gust does not flip the words)")] public float windMeanS = 60f;
+        [Tooltip("It counts again when the wind at the fire moved this much, m/s")] public float windStepMs = 0.25f;
+        [Tooltip("Dawn is this many game seconds before the clock's own day start (0 = the day start)")] public float dawnEarlyS = 0f;
+        public string yes = "Lasts the night", no = "Will not last the night";
+    }
+
+    public sealed partial class WoodFireRig
+    {
+        public FireLastSettings Last = new FireLastSettings();
+        // the one input for a later forecast: tonight's wind in the open, m/s. Null = the wind now (its mean)
+        [NonSerialized] public Func<float> TonightWindMs;
+        public string LastWords { get; private set; } = "";      // what the fire says now ("" = nothing shown)
+        public bool LastYes { get; private set; }
+        public float LastLeftS { get; private set; }            // the count: the fire's heat holds this long, game s
+        public float LastToDawnS { get; private set; }          // the next dawn is this far, game s
+        public float LastWindAtFire { get; private set; }       // the wind the count took at the fire, m/s
+        public int LastCounts { get; private set; }             // times counted (the gates)
+        public WoodGroup LastFire { get; private set; }         // the fire he looks at
+        public string LastWhy { get; private set; } = "";       // what made it count again
+
+        Text lastText; float lastCountAt = -1e9f, lastWindSum, lastWindSampleAt = -1e9f, lastSigKg, lastSigWind; int lastSigN; Vector3 lastSigAt;
+        readonly Queue<float> lastWind = new Queue<float>();
+
+        // the open wind's mean over the last windMeanS (one sample a second)
+        public float LastOpenWindMs
+        {
+            get { float now = WindMs; return lastWind.Count > 0 ? lastWindSum / lastWind.Count : now; }
+        }
+        void LastWindSample()
+        {
+            if (Time.time - lastWindSampleAt < 1f) return; lastWindSampleAt = Time.time;
+            float w = WindMs; lastWind.Enqueue(w); lastWindSum += w;
+            int keep = Mathf.Max(1, Mathf.RoundToInt(Last.windMeanS));
+            while (lastWind.Count > keep) lastWindSum -= lastWind.Dequeue();
+        }
+        // the gates: forget the wind's past (after the weather was set by hand)
+        public void LastWindReset() { lastWind.Clear(); lastWindSum = 0f; lastWindSampleAt = -1e9f; lastCountAt = -1e9f; }
+
+        public float LastShelterAt(Vector3 at) => W != null && W.Snow != null ? Mathf.Clamp01(W.Snow.ShelterAt(new Vector2(at.x, at.z))) : 0f;
+        // the wind that reaches this fire: the open wind (tonight's, or the mean of now) after the fire's shelter, as the wood feels it
+        public float LastWindAt(WoodGroup g) => Mathf.Max(0f, TonightWindMs != null ? TonightWindMs() : LastOpenWindMs) * (g != null ? 1f - LastShelterAt(g.At) : 1f);
+        // game seconds to the next dawn (by day: the rest of the day and the night)
+        public float LastDawnInS()
+        {
+            var c = one ? one.Clock : null; if (c == null) return 0f;
+            float cyc = DayClock.CycleS(c.S); return Mathf.Max(0f, Mathf.Repeat(cyc - Last.dawnEarlyS - c.T, cyc));
+        }
+
+        // The count: a copy of the wood at the fire, burnt down by the fire's own rule (WoodFire.Step, the same 0.1 s steps) with the
+        // wind given, until its heat falls under outKw or the horizon is reached. Cold wood at the fire is in the copy: it catches or
+        // not by the same rule. The copy has no snow and its wood does not move.
+        public sealed class LastSim
+        {
+            public WoodFire F; public WoodGroup G; public Vector3 At; public Vector2 WindToward; public float R, Wind, Horizon, T, Now, FlameS, HeatS, StepS; public bool Done; public string Why; public int Steps, Frames; public double Ms;
+        }
+        public LastSim LastStart(WoodGroup g, float windAtFire, float horizon, string why = "asked")
+        {
+            var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS) };
+            if (g == null || W == null) return sim;
+            sim.At = g.At; sim.R = g.Radius + 1.5f; sim.F = new WoodFire(W.Set) { HeldNeverCatch = W.HeldNeverCatch }; float r2 = sim.R * sim.R;
+            foreach (var p in W.Pieces)
+            {
+                if (p.Held || p.Carried) continue; bool near = false;
+                foreach (var sg in p.S) if ((sg.At - g.At).sqrMagnitude <= r2) { near = true; break; }
+                if (near) sim.F.Pieces.Add(new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A, B = p.B, S = (WoodSeg[])p.S.Clone(), Id = p.Id, Fixed = p.Fixed, Alone = p.Alone });
+            }
+            if (sim.F.Pieces.Count == 0) return sim;
+            sim.F.Step(1e-4f, sim.WindToward, windAtFire); sim.Done = false; // the first step only finds the copy's fires
+            return sim;
+        }
+        static bool LastFlame(WoodFire f) { foreach (var p in f.Pieces) if (p.AnyBurning) return true; return false; }
+        static float LastSimKw(LastSim sim) { float kw = 0f; foreach (var gr in sim.F.Groups) if (!gr.Held && (gr.At - sim.At).magnitude <= sim.R + gr.Radius) kw += gr.Kw; return kw; }
+        // moves the count on for at most this many ms of this frame; true when it is done (sim.T = how long the heat holds, game s)
+        public bool LastRun(LastSim sim, float budgetMs)
+        {
+            if (sim.Done) return true; sim.Frames++; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); double per = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            while (true)
+            {
+                for (int k = 0; k < 4; k++) sim.F.Step(sim.StepS, sim.WindToward, sim.Wind);
+                sim.Now += 4f * sim.StepS; sim.Steps += 4;
+                if (LastFlame(sim.F)) sim.FlameS = sim.Now; if (LastSimKw(sim) >= Last.outKw) sim.HeatS = sim.Now; // the last flame seen, the last heat worth the name
+                sim.T = Last.byFlame ? sim.FlameS : sim.HeatS;
+                double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * per;
+                if (sim.Now - sim.T >= Last.flameGoneS || sim.Now >= sim.Horizon + Last.yesPastS) { sim.Done = true; sim.Ms += ms; return true; }
+                if (ms >= budgetMs) { sim.Ms += ms; return false; }
+            }
+        }
+        // the whole count at once (the gates; a hitch)
+        public float LastFor(WoodGroup g, float windAtFire, float horizon) => LastWhole(g, windAtFire, horizon).T;
+        public LastSim LastWhole(WoodGroup g, float windAtFire, float horizon, float stepS = 0f) { var sim = LastStart(g, windAtFire, horizon); if (stepS > 0f) sim.StepS = stepS; LastRun(sim, float.MaxValue); return sim; }
+
+        LastSim lastSim; bool lastHas, lastDirty; string lastDirtyWhy;
+        public float LastSimMs { get; private set; } public int LastSimFrames { get; private set; } public int LastSimSteps { get; private set; } // the last count's cost
+        public bool LastBusy => lastSim != null;                // a count is under way (spread over frames)
+        void LastTake(LastSim sim)
+        {
+            bool was = LastYes, had = lastHas;
+            LastLeftS = sim.T; LastToDawnS = sim.Horizon; LastWindAtFire = sim.Wind; LastYes = sim.T >= sim.Horizon + (had && was ? 0f : Last.yesPastS); LastCounts++; LastSimMs = (float)sim.Ms; LastSimFrames = sim.Frames; LastSimSteps = sim.Steps; LastWhy = sim.Why; lastCountAt = Time.time; lastHas = true;
+            if (had && was != LastYes) Debug.Log($"WOODFIRE last: now '{(LastYes ? Last.yes : Last.no)}' ({sim.Why}): holds {LastLeftS / 60f:0.0} min, dawn in {LastToDawnS / 60f:0.0} min, wind at the fire {LastWindAtFire:0.0} m/s");
+        }
+        // counts now, at once, for this fire and sets the words (the gates)
+        public bool LastCount(WoodGroup g, string why = "asked")
+        {
+            var sim = LastStart(g, LastWindAt(g), LastDawnInS(), why); LastRun(sim, float.MaxValue); lastSim = null; LastSig(g); LastTake(sim);
+            return LastYes;
+        }
+        void LastSig(WoodGroup g) { lastSigKg = g.WoodKg; lastSigN = g.Pieces; lastSigAt = g.At; lastSigWind = LastWindAt(g); }
+
+        // the fire he stands close to and looks at (null: none)
+        public WoodGroup LastLookedAt()
+        {
+            var v = one && one.Valley != null ? one.Valley : null; if (v == null || !v.Camera || !v.Player) return null;
+            var eye = v.Camera.transform.position; var fwd = v.Camera.transform.forward; var feet = v.Player.transform.position;
+            WoodGroup best = null; float bestA = float.MaxValue;
+            foreach (var g in W.Groups)
+            {
+                if (g.Held || g.Kw < Last.fireKw) continue;
+                var flat = g.At - feet; flat.y = 0f; if (flat.magnitude > Last.lookM + g.Radius) continue;
+                var to = g.At + Vector3.up * 0.15f - eye; float d = to.magnitude; if (d < 0.05f) continue;
+                float a = Vector3.Angle(fwd, to), wide = Mathf.Max(Last.lookDeg, Mathf.Atan2(g.Radius + 0.25f, d) * Mathf.Rad2Deg);
+                if (a <= wide && a < bestA) { bestA = a; best = g; }
+            }
+            return best;
+        }
+
+        void LastTick()
+        {
+            if (W == null || one == null || one.Clock == null) return;
+            LastWindSample();
+            var g = Last.on && GE.Survival.Core.OldHud.Tests ? LastLookedAt() : null; // Lead 12-25: the fire's words only behind F12 until FIRE-STATUS-1 passes the Checker
+            if (g == null) { LastFire = null; LastWords = ""; lastSim = null; lastHas = false; lastDirty = false; if (lastText) lastText.text = ""; return; }
+            string why = null;
+            if (g != LastFire && (LastFire == null || (g.At - lastSigAt).sqrMagnitude > 1f)) { why = "he looks at it"; lastHas = false; lastSim = null; }
+            else if (g.Pieces != lastSigN || g.WoodKg > lastSigKg + 0.05f) why = "fuel was put on or taken off";
+            else if (Mathf.Abs(LastWindAt(g) - lastSigWind) >= Last.windStepMs) why = "the wind at the fire changed";
+            else if (lastSim == null && Time.time - lastCountAt >= Last.recountS) why = "time";
+            LastFire = g;
+            // a count under way is finished first (its answer shows), then the next one starts: nothing that changed is lost
+            if (why != null && lastSim != null) { if (why != "time") { lastDirty = true; lastDirtyWhy = why; LastSig(g); } why = null; }
+            if (why == null && lastSim == null && lastDirty) why = lastDirtyWhy;
+            if (why != null) { lastSim = LastStart(g, LastWindAt(g), LastDawnInS(), why); LastSig(g); lastDirty = false; }
+            if (lastSim != null && LastRun(lastSim, Last.countMs)) { LastTake(lastSim); lastSim = null; }
+            LastWords = !lastHas ? "" : LastYes ? Last.yes : Last.no; // the words stay as they were until the new count is done
+            if (!lastText && aimText)
+            {
+                lastText = Label(aimText.transform.parent, aimText.font, 18, TextAnchor.UpperCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -48f), new Vector2(600f, 30f));
+                lastText.name = "fire lasts the night (FIRE-STATUS-1)";
+            }
+            if (lastText) lastText.text = LastWords;
+        }
+    }
+}

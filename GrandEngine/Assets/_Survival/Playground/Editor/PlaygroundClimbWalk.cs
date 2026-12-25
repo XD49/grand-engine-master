@@ -17,7 +17,7 @@ namespace GE.Survival.Playground.EditorTools
         {
             readonly PlaygroundHost h; readonly LedgeFind.Query q; readonly Transform[] b; readonly Vector3[] prev; bool have; string trPrev = "";
             static readonly string[] Name = { "left hand", "right hand", "left toe", "right toe", "left knee", "right knee", "hips", "head" };
-            public float T, Jump, In, InS, StillS, HandsS; public bool Off; public float HandIn, HandInS; public string HandAt = ""; /* the hands after a let-go (on a climb they hold the edge) */ public string JumpAt = "", InAt = "", Dbg = ""; public Vector3 StillAt; Vector3 last, wPrev; int dbgN, tpPrev;
+            public float T, Jump, JumpH, In, InS, StillS, HandsS; public bool Off; public float HandIn, HandInS; public string HandAt = ""; /* the hands after a let-go (on a climb they hold the edge) */ public string JumpHAt = "", JumpAt = "", InAt = "", Dbg = ""; public Vector3 StillAt; Vector3 last, wPrev; int dbgN, tpPrev;
             public WalkMeas(PlaygroundHost host)
             {
                 h = host; var a = h.Mix.Anim; q = h.Climber.Query(); last = h.Player.transform.position;
@@ -31,7 +31,7 @@ namespace GE.Survival.Playground.EditorTools
                 for (int i = 0; i < b.Length; i++)
                 {
                     var p = b[i].position;
-                    if (have && i < 6) { float d = (p - prev[i] - wMove).magnitude * 100f; if (d > Jump) { Jump = d; JumpAt = $"{Name[i]} at {T:0.00} s"; } if (d > 15f && dbgN < 2) { dbgN++; Dbg += $"\n      {Name[i]} {d:0.0} cm at {T:0.00} s | before: {trPrev}\n      | at: {h.Mix.Trace}"; } }
+                    if (have && i < 6) { float d = (p - prev[i] - wMove).magnitude * 100f; if (i < 2 && d > JumpH) { JumpH = d; JumpHAt = $"{Name[i]} at {T:0.00} s"; } if (d > Jump) { Jump = d; JumpAt = $"{Name[i]} at {T:0.00} s"; } if (d > 15f && dbgN < 2) { dbgN++; Dbg += $"\n      {Name[i]} {d:0.0} cm at {T:0.00} s | before: {trPrev}\n      | at: {h.Mix.Trace}"; } }
                     prev[i] = p; if (i < 2 && Off) { float u = Depth(p); if (u > 0.05f) HandInS += dt * 0.5f; if (u > HandIn) { HandIn = u; HandAt = $"{Name[i]} at {T:0.00} s"; } } if (i >= 2) { float u = Depth(p); if (u > deep) { deep = u; who = Name[i]; } }
                 }
                 have = true; trPrev = h.Mix.Trace;

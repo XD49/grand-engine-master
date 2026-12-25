@@ -24,6 +24,16 @@ namespace GE.Survival.Playground.EditorTools
             var s = new MouseState();
             InputSystem.QueueStateEvent(ms, on ? s.WithButton(MouseButton.Right) : s);
         }
+        static int clickLeft;
+        static Vector2 clickAt;
+        /// <summary>A click at a point of the screen, px from the bottom left: down for three frames, then up</summary>
+        public static void Click(Vector2 at, bool right = false)
+        {
+            if (ms == null) return;
+            clickAt = at;
+            clickLeft = 3;
+            InputSystem.QueueStateEvent(ms, new MouseState { position = at }.WithButton(right ? MouseButton.Right : MouseButton.Left));
+        }
         public static void Hold(Key k, bool on) { if (on ? down.Add(k) : down.Remove(k)) dirty = true; }
         /// <summary>Down for three frames, then up.</summary>
         public static void Tap(Key k) { Hold(k, true); taps[k] = 3; }
@@ -34,6 +44,7 @@ namespace GE.Survival.Playground.EditorTools
         {
             if (kb == null) return; kb.MakeCurrent(); ms.MakeCurrent();
             if (dirty) { InputSystem.QueueStateEvent(kb, new KeyboardState(down.ToArray())); dirty = false; }
+            if (clickLeft > 0 && --clickLeft == 0) InputSystem.QueueStateEvent(ms, new MouseState { position = clickAt });
             foreach (var k in taps.Keys.ToList()) if (--taps[k] <= 0) { taps.Remove(k); Hold(k, false); }
         }
     }

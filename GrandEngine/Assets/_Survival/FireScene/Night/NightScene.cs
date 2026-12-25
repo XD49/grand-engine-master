@@ -113,7 +113,7 @@ namespace GE.Survival.FireScene
             if (body) { body.Warmth = 100f; body.Health = 100f; }
             if (Done) Restarts++;
             Done = true;
-            rig.Say(settings.startMatches > 0 ? $"(test caption) a dying fire, an axe and {settings.startMatches} match{(settings.startMatches == 1 ? "" : "es")}; the dead wood stands upwind" : "(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind");
+            if (GE.Survival.Core.OldHud.Tests) rig.Say(settings.startMatches > 0 ? $"(test caption) a dying fire, an axe and {settings.startMatches} match{(settings.startMatches == 1 ? "" : "es")}; the dead wood stands upwind" : "(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind");
             Debug.Log($"NIGHT-1 laid: camp {Camp}, upwind {Upwind}, lighthouse {LighthouseAt}, snags {Snags.Count}, stand {Stand.Count}, deadfall trees {(Fall != null ? Fall.Trees.Count : 0)}");
         }
 

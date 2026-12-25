@@ -21,6 +21,7 @@ namespace GE.Survival.Camp
         [Tooltip("The whole world's air, day and night, moved by this, deg C (the cold start). PLAY-FIX 12-19 (director): -6.5, so the unclothed flat day by the camp feels about -6 (was -4: -3.5)")] public float coldShiftC = -6.5f;
         [Tooltip("Clothes worn: feels-like + this at all hours, deg C. PLAY-FIX 12-19 (director): +6 (was +4), so the clothed flat day is about 0")] public float clothesC = 6f;
         [Tooltip("Scraps the bench takes for the clothes")] public int scrapsForClothes = 3;
+        [Tooltip("CLOTHES-CRAFT-1 (Systems' price, not yet seen by the director): scraps without the dead man's coat worn. Crash world only; elsewhere there is no coat and the price above stands")] public int scrapsNoCoat = 6;
         [Tooltip("Scraps one dead soldier gives (min, max)")] public Vector2Int scrapsPerBody = new Vector2Int(1, 2);
         [Tooltip("Hold F this long on a dead soldier to search it, s")] public float searchHoldS = 1.5f;
         [Tooltip("Search reach from the body, m, and the aim cone, deg")] public float reachM = 2.4f, aimDeg = 20f;
@@ -51,10 +52,21 @@ namespace GE.Survival.Camp
         CampRig camp; NightScene ns; WoodFireRig rig; OneRig one; TerrainOne T; GE.Survival.Loop.LoopInventory inv;
         Transform root, wrap; int laidFor = -1; float bankT0; Material dark, searched, snowMat, stone, charred; Mesh lieMesh, sitMesh; System.Random rnd;
 
+        // CW-20 (Lead's grant 12-23), used by CrashWatch only; all empty = this file as it was. Finds: what a search of this body gives and
+        // whether nothing is left (null: the cloth below). CoatC: a dead man's coat worn, deg C (0: none; the made clothes count instead,
+        // never both; lost where the clothes are lost). SearchMove: see Searching.
+        public delegate bool FindsFn(Body b, out int got, out string say);
+        public static FindsFn Finds; public static float CoatC; public static System.Action<Vector3, float, float> SearchMove;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Finds = null; CoatC = 0f; SearchMove = null; ClothesOn = false; }
+        // THE one place for the search movement (Coder 5's MixBody.Act), for the soldiers and the wreck alike: the thing, how long the
+        // search takes, how far it is (0 to 1 each frame: Act at 0, then ActShare; below 0 = he let go: ActStop)
+        public static void Searching(Vector3 at, float seconds, float share) => SearchMove?.Invoke(at, seconds, share);
+        bool needUp, moving; float quietTill;
+
         void Awake() { I = this; }
         void OnDestroy()
         {
-            if (I == this) I = null; ClothesOn = false; GE.Survival.Snow.SnowRig.ClothesC = 0f; NightScene.ColdShiftC = 0f;
+            if (I == this) I = null; ClothesOn = false; CoatC = 0f; GE.Survival.Snow.SnowRig.ClothesC = 0f; NightScene.ColdShiftC = 0f;
             GE.Survival.Loop.LoopCraft.BenchHook = null; GE.Survival.Loop.LoopCraft.BenchLine = null;
         }
         void Start()
@@ -68,7 +80,7 @@ namespace GE.Survival.Camp
             if (!settings || settings.frozen == null) return;
             bool on = S.on;
             NightScene.ColdShiftC = on ? S.coldShiftC : 0f;
-            GE.Survival.Snow.SnowRig.ClothesC = on && ClothesOn ? S.clothesC : 0f;
+            GE.Survival.Snow.SnowRig.ClothesC = !on ? 0f : ClothesOn ? S.clothesC : CoatC;
             GE.Survival.Loop.LoopCraft.BenchHook = on ? MakeClothes : (System.Func<bool>)null;
             GE.Survival.Loop.LoopCraft.BenchLine = on ? BenchLine : (System.Func<string>)null;
             if (!on) { if (root) Destroy(root.gameObject); laidFor = -1; return; }
@@ -76,8 +88,22 @@ namespace GE.Survival.Camp
             if (!inv) inv = GetComponent<GE.Survival.Loop.LoopInventory>() ?? FindAnyObjectByType<GE.Survival.Loop.LoopInventory>();
             if (!one || !T || !T.Ready || T.Ground == null || !camp || !ns || !ns.Done || one.Valley == null || !one.Valley.Player) return;
             var wsh = GetComponent<WindShelter>(); bool bankWait = wsh && settings.wind != null && settings.wind.on && settings.wind.startBank && !wsh.Bank && Time.time - bankT0 < 30f; // the bank first (the near one keeps off it)
-            if (camp.StonesLaid != laidFor && camp.StonesLaid > 0 && !bankWait) { laidFor = camp.StonesLaid; Lay(); }
-            Search(); Wrap();
+            if (camp.StonesLaid != laidFor && camp.StonesLaid > 0 && !bankWait) { laidFor = camp.StonesLaid; Lay(); onGround.Clear(); Grounded = 0; groundT = -9f; }
+            OnTheirGround(); Search(); Wrap();
+        }
+
+        // SOLDIERS-GROUND (Lead's grant 12-23, 12-24): Lay runs when only the ground near the start is loaded, and the height asked further
+        // out is that of the loaded edge: far soldiers hung up to 109 m in the air. Which places and what they hold stay as they were. A
+        // thing whose ground is not loaded yet is not there; it is placed on the snow's top, once, when its ground comes (digging later is his)
+        readonly HashSet<Transform> onGround = new HashSet<Transform>(); float groundT = -9f; public int Grounded { get; private set; } public int Waiting => root ? root.childCount - onGround.Count : 0;
+        void OnTheirGround()
+        {
+            if (!root || Time.time - groundT < 0.25f || onGround.Count >= root.childCount) return; groundT = Time.time; var g = T.Ground;
+            foreach (Transform c in root)
+            {
+                if (onGround.Contains(c)) continue; var p = c.position; bool there = g.Contains(p.x, p.z); if (c.gameObject.activeSelf != there) c.gameObject.SetActive(there); if (!there) continue;
+                onGround.Add(c); float d = g.SurfaceHeight(p.x, p.z) - p.y; if (Mathf.Abs(d) < 0.3f) continue; Grounded++; c.position = p + Vector3.up * d; foreach (var b in Bodies) if (b.Root == c) b.At += Vector3.up * d;
+            }
         }
 
         // ---------------- search ----------------
@@ -90,16 +116,24 @@ namespace GE.Survival.Camp
                 if (b.Searched || (b.At - me).sqrMagnitude > S.reachM * S.reachM) continue;
                 float a = Vector3.Angle(cam.transform.forward, b.At + Vector3.up * 0.3f - cam.transform.position); if (a < bestA) { bestA = a; best = b; }
             }
+            var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (needUp) hold = false;
+            if (moving && (best != Aimed || best == null || !hold)) { moving = false; Searching(Aimed != null ? Aimed.At : me, S.searchHoldS, -1f); }
             if (best != Aimed) SearchT = 0f;
             Aimed = best; if (best == null) return;
-            var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed;
-            if (!hold) { SearchT = 0f; if (rig) rig.Say("a frozen soldier: hold F to search", 0.3f); return; }
+            if (!hold) { SearchT = 0f; if (rig && Time.time >= quietTill) rig.Say("a frozen soldier: hold F to search", 0.3f); return; }
+            Searching(best.At, S.searchHoldS, Mathf.Clamp01(SearchT / Mathf.Max(0.01f, S.searchHoldS))); moving = true;
             SearchT += Time.deltaTime; if (rig) rig.Say("searching...", 0.3f);
-            if (SearchT >= S.searchHoldS) SearchBody(best);
+            if (SearchT >= S.searchHoldS) { Searching(best.At, S.searchHoldS, 1f); SearchBody(best); }
         }
         public int SearchBody(Body b)
         {
             if (b == null || b.Searched) return 0;
+            if (Finds != null)
+            {
+                SearchT = 0f; needUp = true; moving = false; bool empty = Finds(b, out int n, out string say); Sfx.Play("pickup_rustle", b.At, 1f, 0.8f); if (rig) rig.Say(say, 4f); quietTill = Time.time + 3f;
+                if (empty) { b.Searched = true; Searches++; if (b.Cap) b.Cap.gameObject.SetActive(false); if (b.Look) b.Look.sharedMaterial = searched; PlayLog.Note($"corpse searched at {b.At.x:0},{b.At.z:0}"); }
+                return n; // what did not fit stays on the body, and it can be searched again
+            }
             b.Searched = true; SearchT = 0f; Searches++;
             if (b.Cap) b.Cap.gameObject.SetActive(false); if (b.Look) b.Look.sharedMaterial = searched;
             int got = 0; for (int i = 0; i < b.Scraps; i++) if (inv && inv.Inv != null && inv.Inv.Add("scrap", "scrap") >= 0) got++;
@@ -110,27 +144,32 @@ namespace GE.Survival.Camp
         }
 
         // ---------------- clothes ----------------
+        // what the bench takes now: fewer scraps with the dead man's coat on him (crash world only: no other world has a coat)
+        public int ClothPrice => Finds != null && CoatC <= 0f ? S.scrapsNoCoat : S.scrapsForClothes;
+        public int ClothHave => inv && inv.Inv != null ? inv.Inv.CountOf("scrap") : 0;
+        // after a find of cloth: what it is for and how much is still missing (the line the crash world's own search had lost)
+        public string ClothHint() => ClothesOn ? "" : ClothHave >= ClothPrice ? " (enough for warm clothes: a bench makes them)" : $" (warm clothes: {ClothHave} / {ClothPrice})";
         string BenchLine()
         {
             if (ClothesOn) return "CLOTHES   worn\n\n";
-            int c = inv && inv.Inv != null ? inv.Inv.CountOf("scrap") : 0;
-            return c >= S.scrapsForClothes ? $"CLOTHES   cloth scrap {c} / {S.scrapsForClothes}   READY: F here makes them\n\n" : $"CLOTHES   cloth scrap {c} / {S.scrapsForClothes} (from the frozen soldiers)\n\n";
+            int c = ClothHave, k = ClothPrice; string coat = k != S.scrapsForClothes ? $", or {S.scrapsForClothes} with a coat worn" : "";
+            return c >= k ? $"CLOTHES   cloth scrap {c} / {k}   READY: F here makes them\n\n" : $"CLOTHES   cloth scrap {c} / {k}{coat} (from the dead)\n\n";
         }
         public bool MakeClothes()
         {
-            if (ClothesOn || !inv || inv.Inv == null || inv.Inv.CountOf("scrap") < S.scrapsForClothes) return false;
-            for (int i = 0; i < S.scrapsForClothes; i++) inv.TakeOne("scrap");
+            if (ClothesOn || !inv || inv.Inv == null || inv.Inv.CountOf("scrap") < ClothPrice) return false;
+            for (int i = 0, k = ClothPrice; i < k; i++) inv.TakeOne("scrap");
             SetClothes(true); ClothesMade++;
             Sfx.Play("pickup_rustle", one.Valley.Player.transform.position, 1f, 0.7f);
             if (rig) rig.Say($"made clothes from the scraps: worn (+{S.clothesC:0} warmer)", 4f);
             PlayLog.Note("clothes made");
             return true;
         }
-        public void SetClothes(bool on) { ClothesOn = on; if (!on && wrap) { Destroy(wrap.gameObject); wrap = null; } }
+        public void SetClothes(bool on) { ClothesOn = on; if (!on) CoatC = 0f; if (!on && wrap) { Destroy(wrap.gameObject); wrap = null; } }
         // a grey-box wrap round the chest while worn (rebuilt if the body changes)
         void Wrap()
         {
-            if (!ClothesOn) { if (wrap) { Destroy(wrap.gameObject); wrap = null; } return; }
+            if (!ClothesOn && CoatC <= 0f) { if (wrap) { Destroy(wrap.gameObject); wrap = null; } return; }
             if (wrap) return;
             var an = one.Valley.Player.GetComponentInChildren<Animator>(); var chest = an && an.isHuman ? (an.GetBoneTransform(HumanBodyBones.Chest) ?? an.GetBoneTransform(HumanBodyBones.Spine)) : null;
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = "clothes (FROZEN-1)"; Destroy(go.GetComponent<Collider>());

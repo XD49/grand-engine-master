@@ -1,0 +1,12 @@
+=== WORLD-CW-19 the crash start after the merge, seed 1 ===
+  ok   the OLD body: ColdMannequin on True, its body 'Mannequin'; new-body parts in the scene 0; animators on him: Body: Mannequin (avatar Mannequin_v01Avatar); 
+  open snow, standing, one tap: jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended +0.00 m, 0.0 m on; health 100
+  open snow, walking, one tap: jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended +0.00 m, 3.5 m on; health 100
+  open snow, walking, two quick taps (it was the dodge before the merge): jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended +0.00 m, 3.7 m on; health 100
+  where he wakes, standing, one tap: jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended +0.00 m, 0.0 m on; health 100
+  in the hull beside the hull fire, standing, one tap: jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended +0.00 m, 0.0 m on; health 100
+  at the bench stack, walking in from side 1, one tap: jumps 1, climbs 0, dodges 0; highest 0.80 m over where he pressed; ended -0.45 m, 3.0 m on; health 100
+  at the bench stack, walking in from side 2, one tap: jumps 0, climbs 1, dodges 0; highest 1.03 m over where he pressed; ended +1.00 m, 2.2 m on; health 100
+  at the bench stack, walking in from side 3, one tap: jumps 1, climbs 0, dodges 0; highest 0.55 m over where he pressed; ended +0.29 m, 0.9 m on; health 100
+  at the bench stack, walking in from side 4, one tap: jumps 0, climbs 1, dodges 0; highest 1.15 m over where he pressed; ended +1.12 m, 2.1 m on; health 100
+RESULT cw21 seed 1: PASS
