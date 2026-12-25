@@ -22,7 +22,7 @@ At the end of the frame that loads (LateUpdate), the wood's bodies are made by t
 
 ## Checked
 - 36 loads in each run, 0 exceptions. New way: all bodies there at the end of the loading frame. Old way: none.
-- 3 s after each load both ways have the same pieces and kg. The heat differs by at most 0.05 kW of 174, the size of one 0.1 s step.
+- 3 s after each load both ways have the same pieces and kg. The heat differs by at most 0.05 kW of 174 by day and 0.11 kW of 159 at night, over all loads of both ways.
 - Two tests and two lines of the world check are red. All are red without the change too, or known before (`checks.txt`).
 
 Files: `run1.txt`, `run2_final.txt`, `checks.txt`.
