@@ -30,7 +30,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             fails22 = 0; yield return Up6(); var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; if (r == null || pat == null) { Say("no crash world"); Done(2); yield break; }
             var sh = CrashWatchSheet.I; bool offS = CrashWatchSheet.SwitchedOff; var cb = Object.FindAnyObjectByType<ColdBody>(); pre = $"sheet{Tag41}_seed{seed}_"; CrashWatchPatrol.ProbeHold = true;
-            Say($"=== SHEET-LOAD-1, seed {T.Seed}: {(offS ? "WITHOUT the file" : sh ? sh.From : "no loader")} ===");
+            Say($"=== SHEET-LOAD-1, seed {T.Seed}: {(offS ? "WITHOUT the file" : sh ? sh.From : "no loader")} ==="); Say($"  the clock as the gate begins: {O.Clock.Face} (the crash starts at {r.S.startHour:0.##})");
             void Keep() { if (cb) { cb.Warmth = 100f; cb.Health = 100f; } }
             IEnumerator Until(System.Func<bool> ok, float max) { float until = Time.time + max; while (Time.time < until && !ok()) { Keep(); yield return null; } }
             yield return Until(() => pat.Armed && CrashWatchSleepers.Made.Count > 0, 90f); pat.EnsureSwarm(); RaidClock.Ensure();
