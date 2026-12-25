@@ -1,0 +1,134 @@
+CWPROBE === OFFICE-FIRST-TEN-1 seed 1: scripted input events, NOT a hand play; the director's start line; nothing forced ===
+CWPROBE   start: hour switch 0, patrol held False, rifle forced in hand False, maze kept False
+CWPROBE   still 01_wake_frame.png: 1: the first frame I can take, before any key | at (7.0, -130.1), 20:03, warmth 100, health 100, pack 3, '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'
+CWPROBE   1: he wakes 1.3 m from the wake spot; at (7.0, -130.1), 20:04, warmth 100, health 100, pack 3, 'nothing to strike in reach'; the rifle lies True, in his hands False; sleepers 3; maze taken out 14
+CWPROBE   2: his hull place is 41.1 m from where he wakes; the hull fire 1.3 m from it; the pile 5.9 m
+CWPROBE   still 02_hull_from_wake.png: 2: turned toward his hull place from where he wakes | at (7.0, -130.1), 20:04, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   STUCK (1) in 'the start' at (-21.3, -159.3), 2.5 m from the point: touching [CrashSite_v02/HULL_Nose | CrashSite_v02/HULL_Nose_Bunk | CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.10/-0.14/-0.38 m
+CWPROBE   STUCK (2) in 'the start' at (-21.3, -159.3), 2.5 m from the point: touching [CrashSite_v02/HULL_Nose | CrashSite_v02/HULL_Nose_Bunk | CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.13/-0.15/-0.41 m
+CWPROBE   2: walked STRAIGHT at his hull place from the wake spot: NOT there: stopped in 42 s, 2.4 m off, at (-21.4, -159.2), held 2 times
+CWPROBE   still 03_straight_walk_held.png: 2: where the straight walk is held, 2.4 m from his place, looking at it | at (-21.3, -159.2), 20:55, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   2: S for 1.5 s: he moved 1.92 m back, to (-19.6, -160.0)
+CWPROBE   the way on foot: 55 points, 16.0 m
+CWPROBE   still 04_walk_to_hull_halfway.png: 2: halfway to the hull | at (-22.7, -155.8), 21:08, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   2: the walk to the hull place: there in 10 s, 0.7 m off, stuck 0 times
+CWPROBE   still 05_at_hull_place.png: 2: at his hull place (where he arrived) | at (-23.1, -157.2), 21:09, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   3: the rifle lies 1.1 m from his hull place, at (-23.0, 14.8, -156.8)
+CWPROBE   still 06_rifle_aimed.png: 3: aiming at the lying rifle from 0.5 m; in reach True | at (-23.1, -157.3), 21:12, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   3: try 1: 0.5 m from it, in reach True, F: has the rifle True, magazines 1; 'took the rifle: 45 rounds in it, 1 magazine into the pack'
+CWPROBE   still 07_rifle_after_F.png: 3: after F on the rifle: in his hands True | at (-23.1, -157.3), 21:13, warmth 100, health 100, pack 4, 'took the rifle: 45 rounds in it, 1 magazine into the pack'
+CWPROBE   the way on foot: 8 points, 2.1 m
+CWPROBE   3: can he reach the hull fire: yes, 0.89 m off in 1 s
+CWPROBE   still 08_reach_hull_fire.png: 3: walked to the hull fire: reached, 0.9 m off | at (-23.5, -158.1), 21:14, warmth 100, health 100, pack 4, 'took the rifle: 45 rounds in it, 1 magazine into the pack'
+CWPROBE   the way on foot: 3 points, 0.5 m
+CWPROBE   3: can he reach his bunk (his hull place): yes, 0.36 m off in 2 s
+CWPROBE   still 09_reach_bunk.png: 3: walked to his bunk (his hull place): reached, 0.4 m off | at (-23.5, -158.1), 21:17, warmth 100, health 100, pack 4, 'took the rifle: 45 rounds in it, 1 magazine into the pack'
+CWPROBE   4: at the hull fire, the crosshair on it: aimed 'stick', the fire rig says 'took the rifle: 45 rounds in it, 1 magazine into the pack'
+CWPROBE   still 10_fire_words.png: 4: the crosshair on the hull fire: the words on screen | at (-23.5, -158.1), 21:20, warmth 100, health 100, pack 4, 'took the rifle: 45 rounds in it, 1 magazine into the pack'
+CWPROBE   the way on foot: 139 points, 46.6 m
+CWPROBE   5: the axe: taken True; 'took the bundle back (1)'
+CWPROBE   5: the nearest kindling: 'kindling' 0.41 m, 26 m away
+CWPROBE   a machine within 9 m: the rifle (left mouse)
+CWPROBE   still 11_kindling_aimed.png: 5: the crosshair on the kindling (aimed 'kindling') | at (-1.3, -105.1), 22:24, warmth 68, health 99, pack 5, 'took the bundle back (1)'
+CWPROBE   5: F on the kindling: the pack 5 to 6; in hands 0, dragged none; still lying False; 'kindling into the inventory (1)'
+CWPROBE   still 12_kindling_after_F.png: 5: after F on the kindling | at (-1.3, -105.1), 22:25, warmth 66, health 99, pack 6, 'kindling into the inventory (1)'
+CWPROBE   5: the nearest stick: 'stick' 0.67 m, 2 m away
+CWPROBE   still 13_stick_aimed.png: 5: the crosshair on the stick (aimed 'stick') | at (-1.5, -103.9), 22:28, warmth 62, health 99, pack 6, 'kindling into the inventory (1)'
+CWPROBE   5: F on the stick: the pack 6 to 7; in hands 0, dragged none; still lying False; 'stick into the inventory (1)'
+CWPROBE   still 14_stick_after_F.png: 5: after F on the stick | at (-1.5, -103.9), 22:29, warmth 60, health 99, pack 7, 'stick into the inventory (1)'
+CWPROBE   7: the nose gap: (-23.6, -157.5), between HULL_Nose and COL_BERM_Wedge_Nose_Open, 0.00 m apart there
+CWPROBE   a machine within 9 m: the rifle (left mouse)
+CWPROBE   still 15_nose_gap_from_his_eyes.png: 7: the nose gap from his eyes, from the pile side, 2.0 m off | at (-24.1, -155.6), 23:11, warmth 11, health 98, pack 7, 'stick into the inventory (1)'
+CWPROBE   the way on foot: 129 points, 43.6 m
+CWPROBE   6: a line of 12 m from the wake spot, away from the hull: before pressed points 4135; depth along the line mean 0.0 cm, max 0.0 cm, trodden 0 of 11
+CWPROBE   6: pass 1 done: pressed points 4396; depth along the line mean 1.9 cm, max 16.8 cm, trodden 2 of 11
+CWPROBE   still 16_trail_after_pass_1.png: 6: the trail after pass 1, from its end | at (19.2, -130.2), 00:06, warmth 0, health 30, pack 7, 'stick into the inventory (1)'
+CWPROBE   6: pass 2 NOT done: he died: pressed points 4445; depth along the line mean 2.6 cm, max 16.8 cm, trodden 4 of 11
+CWPROBE   still 17_death_1.png: he died (life 1): '' | at (16.3, -130.2), 00:14, warmth 0, health 0, pack 7, 'you froze'
+CWPROBE   restart_1: the restart counter changed 15.1 real s after the death; no key pressed
+CWPROBE   still 18_restart_1_first_frame.png: restart_1: the first frame with his camera, 15.1 real s after the death | at (7.0, -130.1), 20:00, warmth 100, health 100, pack 3, '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'
+CWPROBE   restart_1: he can see 15.1 real s after the death; W first moves him 19.6 real s after the death
+CWPROBE   === life 2: going on from the first step not done; at (6.9, -129.5), 20:02, warmth 100, health 100, pack 3, 'nothing to strike in reach' ===
+CWPROBE   2: his hull place is 41.4 m from where he wakes; the hull fire 1.3 m from it; the pile 5.9 m
+CWPROBE   the way on foot: 130 points, 43.7 m
+CWPROBE   2: the walk to the hull place: there in 30 s, 0.6 m off, stuck 0 times
+CWPROBE   7: the nose gap: (-23.6, -157.5), between HULL_Nose and COL_BERM_Wedge_Nose_Open, 0.00 m apart there
+CWPROBE   the way on foot: 134 points, 44.6 m
+CWPROBE   6: a line of 12 m from the wake spot, away from the hull: before pressed points 1609; depth along the line mean 0.0 cm, max 0.0 cm, trodden 0 of 11
+CWPROBE   6: pass 1 done: pressed points 1850; depth along the line mean 2.0 cm, max 17.9 cm, trodden 2 of 11
+CWPROBE   still 19_trail_after_pass_1.png: 6: the trail after pass 1, from its end | at (19.5, -130.1), 21:28, warmth 80, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   6: pass 2 done: pressed points 1989; depth along the line mean 6.6 cm, max 17.9 cm, trodden 7 of 11
+CWPROBE   6: pass 3 done: pressed points 2070; depth along the line mean 12.0 cm, max 18.0 cm, trodden 10 of 11
+CWPROBE   still 20_trail_after_pass_3.png: 6: the trail after pass 3, from its end | at (19.6, -130.1), 21:46, warmth 68, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   8: he stands where he is and no key is pressed until he dies (at most 15 min): at (19.6, -130.1), 21:46, warmth 68, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 21_death_line.png: 8: he died: '' | at (19.6, -130.1), 22:41, warmth 0, health 0, pack 3, 'the machines tore you down'
+CWPROBE   8_restart_by_itself: the restart counter changed 15.3 real s after the death; no key pressed
+CWPROBE   still 22_8_restart_by_itself_first_frame.png: 8_restart_by_itself: the first frame with his camera, 15.3 real s after the death | at (7.0, -130.1), 20:00, warmth 100, health 100, pack 3, '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'
+CWPROBE   8_restart_by_itself: he can see 15.3 real s after the death; W first moves him 19.8 real s after the death
+CWPROBE   8: 10 s in: the maze taken out 14; at (6.9, -129.5), 20:14, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 23_maze_after_restart.png: 8: 10 s after the restart by itself: are the old maze boulders back (taken out 14) | at (6.9, -129.5), 20:14, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   8_alt_r: the restart counter changed 14.6 real s after the death; no key pressed
+CWPROBE   still 24_8_alt_r_first_frame.png: 8_alt_r: the first frame with his camera, 14.6 real s after the death | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, '(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind'
+CWPROBE   8_alt_r: he can see 14.6 real s after the death; W first moves him 15.3 real s after the death
+CWPROBE   8: 10 s after Alt+R: the maze taken out 14; at (6.9, -129.5), 20:15, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 25_maze_after_alt_r.png: 8: 10 s after Alt+R: are the old maze boulders back (taken out 14) | at (6.9, -129.5), 20:15, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   9: the test words shown False (F12)
+CWPROBE   still 26_f12_off.png: 9: F12 off: the test words shown False | at (6.9, -129.5), 20:15, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   9: after P game time STOOD STILL (Time.time 394.3, time scale 0.00, editor paused False)
+CWPROBE   still 27_key_P_time_stood.png: 9: game time stood still after P | at (6.9, -129.5), 20:37, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   9: P DID something: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100] to [tests False|scale 0.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   still 28_key_P.png: 9: after P | at (6.9, -129.5), 20:37, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   9: P pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: U DID something:  log: 'WOODFIRE the hand light: U on / off'
+CWPROBE   still 29_key_U.png: 9: after U | at (6.9, -129.5), 20:47, warmth 100, health 100, pack 3, 'the hand light: U on / off'
+CWPROBE   9: U pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: Alt+F5 DID something:  log: 'ONE saved (debug, world): 589 KB, 12 pages'
+CWPROBE   still 30_key_Alt_F5.png: 9: after Alt+F5 | at (6.9, -129.5), 21:10, warmth 100, health 100, pack 3, 'the hand light: U on / off'
+CWPROBE   9: Alt+F5 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: Alt+F9 DID something:  log: 'SWARM-SPIKE 1048 ms frame 34313 t 426.8: swarm rig 0.05 ms (flow slice 0.81), life 0.01 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0'
+CWPROBE   still 31_key_Alt_F9.png: 9: after Alt+F9 | at (6.9, -129.5), 21:12, warmth 100, health 100, pack 3, 'the hand light: U on / off'
+CWPROBE   9: Alt+F9 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: Alt+L DID something:  log: 'CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 21:22, 75 s after waking'
+CWPROBE   still 32_key_Alt_L.png: 9: after Alt+L | at (6.9, -129.5), 21:22, warmth 100, health 100, pack 3, 'the hand light: U on / off'
+CWPROBE   9: Alt+L pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: after Alt+P game time STOOD STILL (Time.time 439.2, time scale 0.00, editor paused False)
+CWPROBE   still 33_key_Alt_P_time_stood.png: 9: game time stood still after Alt+P | at (6.9, -129.5), 21:23, warmth 100, health 100, pack 3, 'the hand light: U on / off'
+CWPROBE   9: Alt+P DID something: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100] to [tests False|scale 0.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   still 34_key_Alt_P.png: 9: after Alt+P | at (6.9, -129.5), 21:23, warmth 100, health 100, pack 3, 'the hand light: U on / off'
+CWPROBE   9: Alt+P pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: Alt+Digit1 DID something:  log: 'WOODFIRE matches in the hand (3)'
+CWPROBE   still 35_key_Alt_Digit1.png: 9: after Alt+Digit1 | at (6.9, -129.5), 21:50, warmth 100, health 100, pack 3, 'matches in the hand (3)'
+CWPROBE   9: Alt+Digit1 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: Alt+Digit2 DID something:  log: 'WOODFIRE place 2 is empty'
+CWPROBE   still 36_key_Alt_Digit2.png: 9: after Alt+Digit2 | at (6.9, -129.5), 21:53, warmth 100, health 100, pack 3, 'place 2 is empty'
+CWPROBE   9: Alt+Digit2 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: Alt+Digit3 DID something:  log: 'WOODFIRE place 3 is empty'
+CWPROBE   still 37_key_Alt_Digit3.png: 9: after Alt+Digit3 | at (6.9, -129.5), 21:56, warmth 100, health 100, pack 3, 'place 3 is empty'
+CWPROBE   9: Alt+Digit3 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: Alt+Digit4 DID something:  log: 'WOODFIRE place 4 is empty'
+CWPROBE   still 38_key_Alt_Digit4.png: 9: after Alt+Digit4 | at (6.9, -129.5), 21:59, warmth 100, health 100, pack 3, 'place 4 is empty'
+CWPROBE   9: Alt+Digit4 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: Alt+Digit5 DID something:  log: 'WOODFIRE place 5 is empty'
+CWPROBE   still 39_key_Alt_Digit5.png: 9: after Alt+Digit5 | at (6.9, -129.5), 22:02, warmth 100, health 100, pack 3, 'place 5 is empty'
+CWPROBE   9: Alt+Digit5 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: Alt+Digit6 DID something:  log: 'WOODFIRE place 6 is empty'
+CWPROBE   still 40_key_Alt_Digit6.png: 9: after Alt+Digit6 | at (6.9, -129.5), 22:05, warmth 100, health 100, pack 3, 'place 6 is empty'
+CWPROBE   9: Alt+Digit6 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100]
+CWPROBE   9: Alt+Digit7 DID something: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 100] to [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 92] log: 'WOODFIRE place 7 is empty'
+CWPROBE   still 41_key_Alt_Digit7.png: 9: after Alt+Digit7 | at (6.9, -129.5), 22:08, warmth 100, health 92, pack 3, 'place 7 is empty'
+CWPROBE   9: Alt+Digit7 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 85]
+CWPROBE   9: Alt+Digit8 DID something: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 85] to [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 86] log: 'WOODFIRE place 8 is empty'
+CWPROBE   still 42_key_Alt_Digit8.png: 9: after Alt+Digit8 | at (6.9, -129.5), 22:11, warmth 100, health 86, pack 3, 'place 8 is empty'
+CWPROBE   9: Alt+Digit8 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 87]
+CWPROBE   9: Alt+Digit9 DID something: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 87] to [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 80] log: 'WOODFIRE place 9 is empty'
+CWPROBE   still 43_key_Alt_Digit9.png: 9: after Alt+Digit9 | at (6.9, -129.5), 22:14, warmth 100, health 80, pack 3, 'place 9 is empty'
+CWPROBE   9: Alt+Digit9 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 64]
+CWPROBE   9: Alt+Digit0 DID something: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 64] to [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 57] log: 'WOODFIRE place 10 is empty'
+CWPROBE   still 44_key_Alt_Digit0.png: 9: after Alt+Digit0 | at (6.9, -129.5), 22:17, warmth 100, health 57, pack 3, 'place 10 is empty'
+CWPROBE   9: Alt+Digit0 pressed again: [tests False|scale 1.00|cursor Locked|at 6.9,-129.5|pack 3|restarts 3|health 58]
+CWPROBE   9: 77 keys tried with the test words off; 16 did something (above); every other one changed nothing I measure (the test words, time scale, cursor, where he stands, the pack, restarts, health, a log line)
+CWPROBE   NOT DONE: 5 (thin tree): no standing tree within 80 m of the hull
+CWPROBE   NOT DONE: 5 (felled piece): no tree to fell near the hull
+CWPROBE   NOT DONE: 7 (carry): no felled piece in his hands
+CWPROBE RESULT cw55 seed 1: done; 44 stills; stuck 2 times; 3 parts not done
+CWPROBE seed 1 done, exit 0
