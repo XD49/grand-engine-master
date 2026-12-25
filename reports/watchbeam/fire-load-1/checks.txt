@@ -1,0 +1,9 @@
+Checks of FIRE-LOAD-1, 26 Dec 2026. "without" = the same branch with the FireScene files of 99f407ec5.
+
+EditMode tests, 385 (Core, Move, WatchBeam, Terrain, Items, Fire, FireScene, One): 383 passed, 2 failed
+  ForestStandTests.CostOfABurningStand: 0.261 ms against 0.20 (known; the limit is being changed on survival/build-1)
+  CribProbeTests.ACribBurnsDownWithoutPopping(0,1): "a pop over 3 cm: log 16 at 3.4 min"
+FireScene tests alone, 104: without, run 1: 103 passed, the same crib test failed; without, run 2: the same; with: the same
+OneSceneTools.Check: with: 2 rule fails; without: the same 2
+  the 60 m drift window (budget 1.5 ms): with p99 3.42 ms, max 8.83; without p99 3.47, max 8.45
+  CLEAR midday: a deep blue sky, a strong sun, the fog far back
