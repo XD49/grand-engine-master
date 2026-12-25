@@ -270,6 +270,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 var gl = new List<(string, List<Vector3>)>();
                 foreach (var p in plan) { if (p.outP == null) continue; gl.Add(($"{p.name}_out", Points60(p.outP, 4))); if (!p.same && p.homeP != null) gl.Add(($"{p.name}_home", Points60(p.homeP, 4))); Say($"  GRID ONLY {p.name}: the way home by the grid: {(p.same ? Steepest62(Enumerable.Reverse(p.outP).ToList()) : Steepest62(p.homeP))}"); }
+                if (seed == 1) { SetHold62(true); yield return FaceRows62(); }
                 Map60(dir60 + $"map_seed{seed}.txt", hb, wake, tree, gl, camp.Concat(campLive.Where(l => !camp.Any(c => (c - l).sqrMagnitude < 0.01f))).ToList(), campLive);
                 Say($"RESULT cw60 grid only seed {seed} (step rule {(StepMend62 ? "MENDED: the game's slope reading only" : "old")}): done"); Done(0); yield break;
             }

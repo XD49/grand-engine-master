@@ -172,6 +172,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator FaceRows62()
         {
             var r = CrashWatchRig.I; var rows = new List<(float z, float xf, float steep, bool open, string why, float top)>();
+            Say($"  FACE: the step rule {(StepMend62 ? "MENDED (the game's slope reading over 0.75 m only)" : "old (with the one-cell step test)")}");
             float H(float x, float z) => r.StandY(x, z);
             float SteepW(float x, float z) => Mathf.Max(Mathf.Atan2(H(x - 0.75f, z) - H(x + 0.75f, z), 1.5f), Mathf.Atan2(H(x - 0.75f, z) - H(x, z), 0.75f)) * Mathf.Rad2Deg;
             (float xf, float st) Find(float z, float xc)
@@ -184,7 +185,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 for (float x = xf + 6f; x > xf - 6f; x -= C60)
                 {
                     float rise = H(x - C60, z) - H(x, z), s = SteepW(x, z);
-                    if (rise > 0.30f && Mathf.Atan2(rise, C60) * Mathf.Rad2Deg >= Cap60) return (false, $"a step up of {rise:0.00} m at x {x:0.00}");
+                    if (!StepMend62 && rise > 0.30f && Mathf.Atan2(rise, C60) * Mathf.Rad2Deg >= Cap60) return (false, $"a step up of {rise:0.00} m at x {x:0.00}");
                     if (rise > -0.02f && s >= Cap60) return (false, $"{s:0} deg going up at x {x:0.00}");
                 }
                 return (true, "");
