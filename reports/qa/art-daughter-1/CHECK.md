@@ -1,4 +1,23 @@
-# Check: ART-DAUGHTER-1, the small daughter foundry, third pass
+# Check: ART-DAUGHTER-1, the small daughter foundry, fourth pass
+
+**PASS.** All three notes are mended.
+
+Checked at `9583f1122`, park read to add 317. I ran `check_routes.py` and my own walk test on the Blender file, and looked at the remade pictures on contact sheets. I ran no Unity.
+
+- The slag heaps stand by the outer walls. A way 0.96 m wide, with the slag counted, now reaches both sides of the yard, the hall and both gates. Before, 0.9 m did not pass.
+- The table says to treat the glowing slag as hot until the Lead rules.
+- The test script is on main and reports 0 faults.
+- The kit is unchanged: 161 pieces, 6,404 triangles.
+
+**Not proved:** nobody has walked it, and nothing is in Unity. The page says both.
+
+**For the Lead:** does the slag burn him too?
+
+---
+
+## Older check
+
+### Check: ART-DAUGHTER-1, the small daughter foundry, third pass
 
 **PASS WITH NOTES.** The archway, the lids and the ways past the metal are in the model. The yard is tighter than Art's own rule once the slag counts.
 
@@ -23,7 +42,7 @@ Checked at `bd224dcfa`, which replaces `4062b29d6`. Park read to add 317. I meas
 
 ---
 
-## Older check
+### Older check
 
 ### Check: ART-DAUGHTER-1, the small daughter foundry, second pass
 
@@ -49,7 +68,7 @@ Checked at `0623d1d06`, park read to add 313. I opened every picture and counted
 
 ---
 
-## Older check
+### Older check
 
 ### Check: ART-DAUGHTER-1, one small daughter foundry laid out by hand
 

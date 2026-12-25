@@ -1,4 +1,24 @@
-# Check: RAID-TABLES-1, the raid curve, attention and the dead
+# Check: RAID-TABLES-1, the raid curve, attention and the dead, second pass
+
+**PASS.** All seven notes are mended on the pages.
+
+Checked at `7ac49ae88`, park read to add 317. I read the changed lines of the three pages and of the sheet and picture scripts. I did not open the remade pictures, the saved sheet or the live sheet again. I ran no Unity.
+
+- The raid clock now starts at the find. I counted the new sums with Systems' script: 53 machines at 100 s in both today's raid and siege 1, and 141 in siege 2. All three match.
+- The 100 m rule is its own question for the director. A core whose fire is out no longer holds him.
+- Hiding lowers attention only after he is found, and the page says so.
+- The scout rule of 24 December stands until the director answers.
+- "Small" scavengers are marked as Systems' pick. Their looting by day is asked, with the Lead's reading beside it.
+
+**Not proved:** nothing was played, and the pages say so.
+
+**For the director, already on the pages:** may hiding near a thawing core fail to end the raid, and may scavengers carry loot off by day?
+
+---
+
+## Older check
+
+### Check: RAID-TABLES-1, the raid curve, attention and the dead
 
 **PASS WITH NOTES.** The numbers are right and marked as stand-ins. One count against the code is wrong, two rules have gaps, and one word marked "decided" is not.
 
