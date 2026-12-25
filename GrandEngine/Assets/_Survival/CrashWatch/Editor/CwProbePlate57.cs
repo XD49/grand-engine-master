@@ -156,6 +156,13 @@ namespace GE.Survival.CrashWatch.EditorTools
                     tN++; if (tg > 0.06f) t6++; if (tg > 0.09f) t9++; if (tg < -0.02f) tLow++; if (tg > tMax) { tMax = tg; tAt = tw; tSl = tsl; }
                 }
                 Say($"    '{rd.name}': (b) over the drawn snow, exact: of {used.Count} drawn sheet points, {tN} lie over drawn snow (the rest over ground hidden under the fine layer, where the sheet is the snow); highest {(tN > 0 ? tMax : 0f):0.000} m square to the slope at ({tAt.x:0.0}, {tAt.y:0.00}, {tAt.z:0.0}) (that triangle {tSl:0} deg); over 6 cm: {t6}, over 9 cm: {t9}; more than 2 cm under it: {tLow}");
+                {   // (d) the sheet over the untouched snow top (SnowPrints.UntouchedTop, where the snow was before any tread), straight down: a print only presses down, so above 0 is a plate standing up
+                    var sp = rd.GetComponentInParent<SnowPrints>(); if (!sp) sp = Object.FindAnyObjectByType<SnowPrints>();
+                    if (sp) { float dMax = float.NegativeInfinity; Vector3 dAt = default; int d6 = 0, d9 = 0, d30 = 0, dN = 0; float dMin = float.PositiveInfinity;
+                        foreach (int vi in used) { var w = rd.transform.TransformPoint(mv[vi]); float d = w.y - sp.UntouchedTop(w.x, w.z); dN++; if (d > 0.06f) d6++; if (d > 0.09f) d9++; if (d > 0.30f) d30++; if (d > dMax) { dMax = d; dAt = w; } if (d < dMin) dMin = d; }
+                        Say($"    '{rd.name}': (d) over the untouched snow top, straight down: of {dN} drawn sheet points, highest {dMax:0.000} m at ({dAt.x:0.0}, {dAt.y:0.00}, {dAt.z:0.0}); over 6 cm: {d6}, over 9 cm: {d9}, over 30 cm: {d30}; deepest press {-dMin:0.00} m"); }
+                    else Say($"    '{rd.name}': (d) no SnowPrints found");
+                }
                 foreach (var v0 in mesh.vertices)
                 {
                     var w = rd.transform.TransformPoint(v0);
