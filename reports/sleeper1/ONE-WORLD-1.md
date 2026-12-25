@@ -366,3 +366,56 @@ Logs: reports/sleeper1/restart/.
 
 ### Not done here
 - cw34 seed 2 red (no way from his hull place to the pile): the office found their search reaches the pile. Likely my search's area (the box of the two points + 5 m) is too small. Their tester checks; then I widen it (step 4).
+
+## 12-25, death restarts by itself, the rifle in the hull, the magazines in the pack (step 2, whole)
+
+### Weak points first
+- The W walk bug is still open (cw37, seed 1, rerun on this build: he starts "climb wall up" 14.2 m out on the snow drop). Coder 6's leg fix 430eaab07 IS in this build, and the snow climb still starts. Coder 6 has it.
+- The three windowed gates outside my folders (SleeperWorldGate, TrailWorldGate, HudGate) are NOT rerun on this build. They use the director's start, so they now find him with empty hands, and Coder 6's Alt+R check must change first. Expect reds there until they are mended.
+- The rifle on the hull floor is a stand-in: a copy of the body's own grey-box rifle with a teal find light, as the ammo boxes have. Its muzzle end touches the seat beside it on seed 1. Picture: reports/world/crash-watcher/rifle_seed1_1b_the_rifle_from_the_side.png.
+- The rifle was checked on seed 1 only. Other seeds lay the hull elsewhere; the spot is 0.6 m from his hull place toward the freest side, not hand-placed.
+- With no rifle the body's own rifle is hidden by turning its drawing off from my code (the body always draws one on his back). If the body's code turns it on again some day, it shows again. The gate checks it.
+- From the death line to a body that stands in the laid crash site: 15.0 to 17.2 real seconds (3 s the line, 11.9 to 14.9 s the scene, the rest the lay). The Lead accepted 12 to 13 s with "Starting again ..." for this play; no work on speed now.
+- The restart gate's first death is still in a lightly used world (moved 25 m, clock, warmth, health, 7.5 m of prints). The second death, in the -cw29 run, comes after a full thaw, the Watcher's lock and a raid, and wakes fresh too. Not covered: clothes on, things built, an opened box before the death.
+- The prints check reads the snow top on a 7 m by 2.25 m strip (252 cells). It is not the whole trail, and after the second death he had not walked that strip again.
+- In the editor a second Play kept the first Play's wreck places (the Checker's find): mended, the kept lays are now forgotten at the start of every Play. Proven only by the code path (the method runs at Play start); no two-Play editor run was made.
+- No plain hand play yet of any of this.
+
+### Death restarts by itself (the Lead's change) — done, gated
+- On death the world stops after 2.2 game seconds and reads "You died (cause)." No key is named.
+- 3 real seconds later the same reload as Alt+R comes by itself. Alt+R still works, dead or alive.
+- Gate (cw36): die, press nothing. The line stands 2 s later; the restart begins at 3.0 s; then the same facts as at the first start, the wreck and fires at 0.000 m, and the snow strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm; his walk had changed 117 of them by up to 6.6 cm).
+
+### The rifle in the hull (the director's ruling) — done, gated on seed 1
+- He wakes with empty hands. The trigger does nothing. No rifle is drawn on his back.
+- The rifle lies on the hull floor 0.6 m from his hull place. Within 1.6 m the line "a rifle: F to take" shows. One tap of F: it is in his hands with its 45 rounds, and 1 magazine goes into the pack.
+- Switch `CrashWatchPatrol.RifleInHull`, ON. My older gates start with the rifle in hand, written FORCED in their logs.
+
+### Magazines in the pack — done, gated on seed 1
+- Spare magazines are a pack item, "magazine", 6 to a place. The gun's own spare counter is now only a mirror of the pack, so the HUD's number is the pack's count. Loop/GunPlay is not edited.
+- Reload takes one from the pack. No magazine in the pack: no reload.
+- A tap of F at an ammo case or a sleeper's box tops the pack up to 6 and stops. Holding F takes more, one each 0.4 s, as far as the pack has room. Then "no room in the pack".
+- Live numbers: top-up 6 (`spareMagsMax`), stack 6 (`magStack`), both in CrashWatchSettings. Switch for holding F: `HoldFTakesMore`, ON.
+- Gate cw38 (-cw31 -cw38): 7 checks, PASS. Pack 1 after the pick-up; 6 at the box in 1 place; 11 after holding F, in 2 places; reload 39 -> 45 and pack 11 -> 10; empty pack, no reload; a full pack takes only what the open stack holds and says "no room in the pack".
+
+### Gates changed
+- cw36: no key after death; prints; time to a standing body; a second death after the raid in the -cw29 run.
+- cw31 check 4: reads the top-up from my settings, not the gun's cap.
+- cw31, cw29, cw34, cw37 and the older ones: rifle in hand FORCED at the start.
+- New: cw38. My asmdef now references GE.Survival.Rig and GE.Survival.AnimMix (to reach the body's rifle).
+
+| run, seed 1 unless said | result | exception lines |
+|---|---|---|
+| -cw31 -cw36 | PASS (died, no key; then Alt+R alive; cw31 in the restarted world) | 0 |
+| -cw29 -cw36 | PASS (died, no key; thaw, lock, raid; died again, no key, fresh) | 0 |
+| seed 7, -cw31 -cw36 | PASS | 0 |
+| -cw34 (night) | PASS: 5 laths, stuck 0, helped 0, lowest warmth 85, morning 07:12 | 0 |
+| -cw31 -cw38 (rifle, magazines) | PASS | 0 |
+| -cw31 | PASS | 0 |
+| -cw31 -cw37 (W walk) | 1 FAILED, the open climb bug above | 0 |
+
+Logs: reports/sleeper1/restart/ (cw36_d, cw36_raid3, cw36_s7b, cw34_r2) and reports/sleeper1/rifle/. The cw36, cw29 and cw34 runs were made before the rifle's back-drawing and floor-lay fix; cw38 and cw31 after it. Those two fixes touch only the lying rifle and the body's drawing.
+
+### Seed 1, the hull nose and the snow bank: measured by Coder 6 (not mended yet)
+- Real W, empty hands: he stops at (-22.76, 15.81, -151.74) touching HULL_Nose and COL_BERM_Wedge_Nose_Open. The gap takes a body 0.70 m wide; he is 0.78 m. So it needs no wood in his hands. He is not trapped: every other way is free.
+- The mend is in the map (the bank further from the hull, or the gap closed). It is step 4.

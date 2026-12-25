@@ -150,7 +150,8 @@ namespace GE.Survival.CrashWatch
         [Tooltip("At this clock hour the living ones lose him and walk off (24 = midnight)")] public float patrolLeaveHour = 24f;
         [Tooltip("The swarm's fire role (dragging burning wood off a fire). Off for the first patrol; it cannot yet spare the hull fire and his pile")] public bool patrolFireRole = false;
         [Tooltip("He wakes with one magazine in the rifle and this many spare")] [Range(0, 6)] public int startSpareMags = 1;
-        [Tooltip("The most spare magazines he carries")] [Range(1, 15)] public int spareMagsMax = 6;
+        [Tooltip("A tap of F (or standing at a sleeper's box) tops the pack up to this many magazines and stops; holding F takes more")] [Range(1, 15)] public int spareMagsMax = 6;
+        [Tooltip("How many magazines lie in one place of the pack")] [Range(1, 20)] public int magStack = 6;
         [Tooltip("An ammo case is a tap of F within this, m (what it gives: the finds table, the rows with the ammo case model)")] public float ammoReachM = 2f;
 
         [Header("WORLD-CW-17: day-two trees (Lead 12-22): one thin dead stand he can fell, outside the cleared zone")]

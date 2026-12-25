@@ -19,6 +19,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Up6(); var r = CrashWatchRig.I;
             if (T == null || r == null || !r.CrashLaid) { Say("the crash world did not come up"); Done(2); yield break; }
             { float t = Time.time; while ((CrashWatchSleepers.Made.Count == 0 || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Gun) && Time.time - t < 90f) yield return null; }
+            if (Cw38) { yield return Rifle38(); Say($"RESULT cw38 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
             if (Cw37) { yield return W37(); Say($"RESULT cw37 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); In5.End(); Done(fails22 == 0 ? 0 : 1); yield break; }
             var cb = Object.FindAnyObjectByType<ColdBody>(); var sp = r.SpawnAt; var S = r.S; pre = $"fix1_seed{seed}_"; var pat = CrashWatchPatrol.I; bool keep = true;
             void Keep() { if (keep && cb) { cb.Warmth = 100f; cb.Health = 100f; } }
@@ -73,7 +74,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(pat.Boxes.Count == M.Count && box != null && box.Rifle == CrashWatchPatrol.BoxFullMags, $"4: an ammo box at each sleeper ({pat.Boxes.Count} boxes, {M.Count} sleepers); sleeper 1's holds {(box != null ? box.Rifle : -1)} rifle magazines (full {CrashWatchPatrol.BoxFullMags}), switch {(CrashWatchPatrol.SleeperBoxOn ? "ON" : "off")}");
             if (box != null)
             {
-                var gun = pat.Gun; int max = gun.rifleSpareMax; float toBlock = Flat(box.Root.position - sl.transform.position).magnitude, toFire = Flat(box.Root.position - sl.FireSpot).magnitude;
+                var gun = pat.Gun; int max = r.S.spareMagsMax; /* ONE-WORLD-1: the magazines are in the pack; the gun's counter mirrors it */ float toBlock = Flat(box.Root.position - sl.transform.position).magnitude, toFire = Flat(box.Root.position - sl.FireSpot).magnitude;
                 var by = On(box.Root.position + sl.transform.right * 0.8f); T.Player.Teleport(On(box.Root.position + sl.transform.right * 6f) + Vector3.up * 0.3f, T.Player.Yaw); yield return Wait(2f);
                 Shot("4_ammo_box", On(box.Root.position + sl.transform.right * 5f + sl.transform.forward * 4f) + Vector3.up * 2.2f, box.Root.position + Vector3.up * 0.3f, $"FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, {toBlock:0.0} m from its middle, {toFire:0.0} m from its fire spot"); yield return Wait(0.5f);
                 { float top = r.GroundY(box.Root.position.x, box.Root.position.z), bare = T.Gen.Height(box.Root.position.x, box.Root.position.z); Check22(Mathf.Abs(box.Root.position.y - top) < 0.08f, $"4: the box stands on the snow, not under it ({(box.Root.position.y - top) * 100f:0} cm from the surface; {top - bare:0.00} m of snow lies there)"); }
