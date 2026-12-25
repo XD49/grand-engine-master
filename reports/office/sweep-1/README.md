@@ -1,10 +1,10 @@
 # OFFICE-SWEEP-1: bug sweep of the combined world on seeds 2, 3, 7 and 13
 
-**On 1f88dd04e the maze stood in his way to the hull on seed 1 too. It is out since e355da9f3. Nothing else found so far would meet him on seed 1; the crate snag is still being tested.**
+**On 1f88dd04e the maze stood in his way to the hull on seed 1 too. It is out since e355da9f3. Still there on seed 1: a gap too narrow for him between the hull nose and the snow bank, on the way between the pile and his place (see 7). He can step back out of it.**
 
 The seed 1 evidence for the maze is Coder 3's `reports/sleeper1/hull_creep_old_route_seed1.txt`: 19 stuck lines on the old route, with boulders on the way at (-0.1, -137.4), (-3.6, -142.3) and (-3.4, -148.7). The seed 1 night gate (cw34) still passed on 1f88dd04e.
 
-One thing on seed 1 is also on every other seed: the slot between DEB_Mid_Crate1 and DEB_Mid_SeatsR in the mid hull (see 5 at the end). It is OPEN: being tested.
+One thing on seed 1 is also on every other seed: the slot between DEB_Mid_Crate1 and DEB_Mid_SeatsR in the mid hull (see 5 at the end). On seed 1 it was tested on purpose, 4 walks, not held; the bot stuck once beside the seats and got free with the gate's jump/turn.
 
 Every run was on **1f88dd04e1f241af58e9ddc7ec414daaf1f77a90**, the build this branch was cut from, with graphics on an RTX 3070. No game code or gates were changed. One Unity process ran at a time.
 
@@ -79,11 +79,11 @@ There were no game exceptions in any of the 40 logs. Only the editor's UIElement
 - **Gate or game:** the new start is the game's own lay, so the game. **On this build only the gate's forced new start is known to reach it**; Alt+R lays none (its note: `OneRig.StartOver` "laid NO new start within 15 s").
 - A death restart that will reach it is in 69ea87f19 (Coder 3's fix: death now restarts fresh). Testing it there is on the list.
 
-### 3. cw31 seed 7, item 2: one machine clipped the rock for 14 frames (did not repeat)
+### 3. cw31 seed 7, item 2: a machine clips the rock (it repeated: 3 of 4 runs, 14, 0, 18 and 4 frames)
 
 - First run: "FAIL 2: with the fix no machine was ever inside the rock (14 frames) and 6 of 6 reached him round it". 1 of 6 bodies was inside CoverRock_A; the control with the fix off had 1,299 frames.
 - **Second run: PASS, 0 frames.** Seed 1 control: PASS.
-- **Read as the gate:** the machines are forced 31 m away, straight through the rock. A one-off brief clip, kept here only for the record.
+- **Read as the gate:** the machines are forced 31 m away, straight through the rock. It came back in later runs (see "3 again" and the 69ea87f19 table): 3 of 4 runs on seed 7.
 
 ### 4. cw26 cannot run on a seed (the gate is made for seed 0 only)
 
@@ -95,7 +95,7 @@ There were no game exceptions in any of the 40 logs. Only the editor's UIElement
   - the thin tree's end out of reach for F ("the thin tree's end is out of reach (1.7 to 2.0 m): walk to its end"), on seeds 3 and 7. OPEN (ONE-WORLD-1.md: 5 of 10 runs on seed 1).
   - the wood set down far from the fire: seed 1 (36.6 m, ONE-WORLD-1.md:151) and on e355da9f3 seed 1 (34.3 m) and seed 13 (2.2 m).
   - Seed 13 did not have the F failure: only check 3 failed there, on both runs.
-- **The crate snags at the mid hull without a maze boulder** (seed 3: 2, at DEB_Mid_Crate1/SeatsR + HULL_Mid; seed 7: 1, at DEB_Mid_Crate1 + HULL_Mid). He got free each time. OPEN: see 5.
+- **The crate snags at the mid hull without a maze boulder** (seed 3: 2, at DEB_Mid_Crate1/SeatsR + HULL_Mid; seed 7: 1, at DEB_Mid_Crate1 + HULL_Mid). He got free each time. On seed 1: tested on purpose, 4 walks, not held; the bot stuck once beside the seats and got free with the gate's jump/turn (see 5).
 
 ## Not findings
 
@@ -187,7 +187,7 @@ The wreck's own frame: the root is the wake spot, and across/along are metres in
 
 ### 3 again: cw31 seed 7, inside the rock
 
-Seed 7 failed in 2 of 3 runs (14, 0 and 18 frames); seed 1 had 0 frames in 2 of 2 runs. The gate sets the machines 22 m beyond the rock, so every inside frame comes while they walk round it. One or two bodies clip a corner of CoverRock_A (7.3 x 8.1 m) for about half a second. Low weight.
+Seed 7 failed in 2 of 3 runs here (14, 0 and 18 frames), and again on 69ea87f19 (4 frames): 3 of 4; seed 1 had 0 frames in 2 of 2 runs. The gate sets the machines 22 m beyond the rock, so every inside frame comes while they walk round it. One or two bodies clip a corner of CoverRock_A (7.3 x 8.1 m) for about half a second. Low weight.
 
 ### 7. The nose spot on seed 1, with the lath (69ea87f19 + office test cw43 @ 994501a3b)
 
@@ -196,7 +196,7 @@ FORCED: noon, the machines held, put at the pile before each walk. The walks are
 - **The lath is not the cause.** In play, at the pile and after a walk: the stick's CapsuleCollider is enabled, not a trigger, kinematic, and `GetIgnoreCollision` with his controller is True. His controller is the same with and without it: radius 0.350, skin 0.040 (0.78 m wide), height 1.800, centre (0, 0.90, 0), step 0.30.
 - **The pair, printed in play at every hold:** `Physics.GetIgnoreCollision` of his controller with the lath is True, and with the body keep-out (HoldRig's shieldCol, "Hold (hosted)/body keep-out") is True as well (the "[ignored]" in each hold line). Neither pushes him.
 - **14 walks**, the pile to his place (10 with the lath, 4 empty). 7 went along the way rule's way, 7 aimed straight through (-22.8, -151.7); side offsets -0.30 to +0.30 m.
-- **The nose gap is a stretch, not one spot.** On the pile side of the nose he was held in 3 of 10 walks with the lath and 1 of 4 empty:
+- **The nose gap is a stretch, not one spot.** On the pile side of the nose he was held in walks 5, 7, 10 and 13: 3 of 10 with the lath and 1 of 4 empty; along the way rule's way, 3 of 7 (walks 5, 7, 13). The four places spread over about 2.4 m (walk 7 to walk 10):
   - walk 5 (lath, way): (-24.64, -152.94), touching COL_BERM_Wedge_Nose_Open;
   - walk 7 (lath, way): (-25.04, -153.24), touching only the ground chunk (Chunk 7,7) within the skin;
   - walk 10 (lath, straight): (-23.25, 15.59, -151.63), touching COL_BERM_Wedge_Nose_Open and HULL_Nose;
@@ -280,4 +280,4 @@ The game code is survival/sleeper-1 @ 044c93a59afdddfcc29ce107a0e0e085dee8ef42. 
 - 4 deaths to the machines. Each restart came by itself 3.0 s after the line, and the scene was in again after 10.7 / 10.3 / 10.3 / 10.2 s.
 - The maze was taken out after each one.
 
-**Not done: OFFICE-FIRST-TEN-1, the hand play.** Screen control was not granted on this PC, so I have no real keys and no stills from his camera.
+**OFFICE-FIRST-TEN-1:** scripted, see office/first-ten-1 (scripted input events, not a hand play).
