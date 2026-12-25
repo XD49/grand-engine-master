@@ -19,6 +19,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Up6(); var r = CrashWatchRig.I;
             if (T == null || r == null || !r.CrashLaid) { Say("the crash world did not come up"); Done(2); yield break; }
             { float t = Time.time; while ((CrashWatchSleepers.Made.Count == 0 || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Gun) && Time.time - t < 90f) yield return null; }
+            if (Cw44) { yield return Gaps44(); Say($"RESULT cw44 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
             if (Cw39) { yield return Sound39(); Say($"RESULT cw39 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
             if (Cw38) { yield return Rifle38(); Say($"RESULT cw38 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1); yield break; }
             if (Cw37) { yield return W37(); Say($"RESULT cw37 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); In5.End(); Done(fails22 == 0 ? 0 : 1); yield break; }

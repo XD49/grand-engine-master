@@ -1,0 +1,16 @@
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+CWPROBE === the gaps round the hull, seed 1: a 144 x 144 grid of 0.25 m round his hull place (-23.3, -157.8), the wreck turned 15 degrees; the wood pile at (-26.2, -152.7) ===
+CWPROBE   ground behind a gap of 0.5 to 1.0 m: 0.1 m2 round (-24.8, -158.8), 1.8 m from his hull place; his real body (0.78 m) does NOT get in
+CWPROBE   the way from the wood pile to his hull place: by the old search (0.30 m body, banks as ground) 11.9 m; by his real body (0.39 m, bank sides as walls) 11.7 m; by a body 1.0 m wide 12.0 m (reaches his place: True)
+CWPROBE   that way's narrowest place: free for a body of 0.78 m at (-23.2, -151.6), 6.3 m from his place
+CWPROBE   the old search's way: 0 of 41 points are not free for his real body
+CWPROBE   the rule at the lay: 22 cells of 0.25 m closed with snow, 0 gap cells left, 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CWPROBE   read again now: 0 gap cells (the guarded ones among them)
+CWPROBE   ok   no gap between 0.5 and 1.0 m wide within 15 m of his hull place, on the 0.25 m grid (0 cells left outside the guarded spots)
+CWPROBE   closed with snow, to the nearest metre: (-26, -162) (-25, -162) (-25, -161) (-23, -160) (-26, -159) (-25, -158) (-31, -157) (-20, -156) (-33, -153) (-28, -148) (-27, -147) (-19, -155) (-20, -155)
+CWPROBE still gaps_seed1_1_the_closed_gap_nearest_the_pile: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-28.5, -148.3)
+CWPROBE still gaps_seed1_2_the_closed_gap_farthest_from_it: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-25.5, -161.8)
+CWPROBE   ok   no gap between 0.5 and 1.0 m wide leads to ground of 0.5 m2 or more within 15 m of the hull (0 such pieces, 1 pieces in all, 0.1 m2)
+CWPROBE   ok   his real body walks from the wood pile to his hull place (a way: True)
+CWPROBE RESULT cw44 seed 1: PASS
+CWPROBE seed 1 done, exit 0

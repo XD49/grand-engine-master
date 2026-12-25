@@ -1,0 +1,14 @@
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+CWPROBE === the gaps round the hull, seed 2: a 144 x 144 grid of 0.25 m round his hull place (25.1, -127.7), the wreck turned 195 degrees; the wood pile at (23.7, -134.7) ===
+CWPROBE   the way from the wood pile to his hull place: by the old search (0.30 m body, banks as ground) none; by his real body (0.39 m, bank sides as walls) 20.6 m; by a body 1.0 m wide 21.2 m (reaches his place: True)
+CWPROBE   that way's narrowest place: free for a body of 0.90 m at (30.0, -126.4), 5.0 m from his place
+CWPROBE   the rule at the lay: 46 cells of 0.25 m closed with snow, 0 gap cells left, 2 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CWPROBE   read again now: 10 gap cells (the guarded ones among them): (22.8, -135.3) (23.0, -135.3) (22.8, -135.0) (23.3, -128.3) (23.3, -128.0) (16.3, -127.0) (19.0, -119.5) (19.3, -119.5) (18.8, -119.3) (19.0, -119.3)
+CWPROBE   ok   no gap between 0.5 and 1.0 m wide within 15 m of his hull place, on the 0.25 m grid (0 cells left outside the guarded spots)
+CWPROBE   closed with snow, to the nearest metre: (24, -131) (28, -131) (22, -129) (21, -129) (21, -128) (22, -128) (31, -128) (20, -128) (21, -127) (36, -122) (37, -122) (25, -122) (25, -121) (32, -116) (23, -129) (22, -127) (19, -128)
+CWPROBE still gaps_seed2_1_the_closed_gap_nearest_the_pile: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (23.8, -131.0)
+CWPROBE still gaps_seed2_2_the_closed_gap_farthest_from_it: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (32.3, -115.8)
+CWPROBE   ok   no gap between 0.5 and 1.0 m wide leads to ground of 0.5 m2 or more within 15 m of the hull (0 such pieces, 0 pieces in all, 0.0 m2)
+CWPROBE   ok   his real body walks from the wood pile to his hull place (a way: True)
+CWPROBE RESULT cw44 seed 2: PASS
+CWPROBE seed 2 done, exit 0

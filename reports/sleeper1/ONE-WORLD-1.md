@@ -468,3 +468,32 @@ Logs: reports/sleeper1/restart/ (cw36_d, cw36_raid3, cw36_s7b, cw34_r2) and repo
 - **A gate fault of mine found by run 90:** the walk gate's death part still read the sleeper of the dead world after the restart by itself (since 0b3b40d4e) and threw an exception. Mended in the gate; run 91 is clean of it. The game itself threw nothing.
 - cw30 run 91, check 5: "the thin tree is out of reach (2.2 m): step up to it". The bot stood too far; F answered with words. Not a bug.
 - NOT rerun on this build: cw31, cw34 (the night), cw37, seeds other than 1, and the three windowed gates outside my folders.
+
+## 12-25, the narrow gaps round the hull closed by rule, the way search with his real body (the Lead's order; the office's and Coder 6's find)
+
+### Weak points first
+- **The look is a stand-in and it shows: round white eggs of snow, 1.1 m wide.** Still: `reports/world/crash-watcher/gaps_seed1_1_the_closed_gap_nearest_the_pile.png`. They read as a wall, not as a drift. The first try drew thin spikes. Art or the Lead must judge this before the director sees it.
+- **The exact spot Coder 6 measured on seed 1, (-23.2, -151.6) between HULL_Nose and COL_BERM_Wedge_Nose_Open, is NOT closed.** My test reads that gap 0.3 m above his feet, where it is 0.78 to 0.90 m; at his feet it is 0.70 m. Tried reading at his feet (0.12 m up): 670 cells closed and his way into the nose shut. Tried closing under 1.2 m: his way into the nose shut too. Both taken out. What is done instead: the way search now takes a way 1.0 m wide all along (12.0 m on seed 1, 0.3 m longer), so the bot no longer goes through that spot. A hand player can still walk into it and must back out.
+- The gate reads a 0.25 m grid. A gap between 1.0 and about 1.2 m can read as open or as a gap by where the grid falls.
+- Spots within 1.0 m of his place, the hull fire, the pile, a case or a search spot are never closed (0 to 2 gap cells left open so on these seeds).
+- The five seeds' gap gate and the seed 1 night gate ran with the first look (the spikes); the solid boxes are the same, only the drawn heap changed. Seed 1's gap gate ran again with the eggs: PASS.
+- Not rerun after this change: cw29, cw36, cw38, cw39, cw30, the night gate on seeds other than 1 (seed 2's red among them), the windowed gates.
+- The rifle's place can move with this (it lies on the searched way in). Not rerun.
+
+### What is in
+- `CrashWatchRig.BodyFree`: his real body, 0.39 m round (0.35 + 0.04 skin), stepping 0.30 m; a bank counts like any wreck part from his step height up, so a bank side steeper than about 55 degrees is a wall. The old test took 0.30 m and every bank for ground.
+- `WayOnFoot`: first a way 1.0 m wide all along, else his real body's way; the box 4 m wider each way.
+- `NarrowGaps` and `LayPlugs`, at every lay after the pile is placed: a gap cell has a wall on both sides across it within 1.0 m and a way on along it both ways. Each gets a solid box 1.6 m high named `PLUG_snow`. A bank's crest (a drop on both sides) is not a gap.
+- Gate cw44 (`-cw31 -cw44 -cw19`), files `reports/sleeper1/gaps_cw44_seed<N>.txt`:
+
+| seed | cells closed | gap cells left | way pile to his place: old search / real body / 1.0 m wide |
+|---|---|---|---|
+| 1 | 22 | 0 | 11.9 / 11.7 / 12.0 m |
+| 2 | 46 | 0 (2 guarded) | none / 20.6 / 21.2 m |
+| 3 | 9 | 0 (1 guarded) | 13.4 / 14.5 / 14.3 m |
+| 7 | 39 | 0 | 18.4 / 17.8 / 18.0 m |
+| 13 | 17 | 0 | 11.9 / 11.7 / 12.0 m |
+
+- Closing costs at most 0.9 m of way (seed 2: 19.7 m before the plugs, 20.6 m after). Under the Lead's 3 m, so nothing was opened.
+- Seed 2: the old search found NO way in its box; the new one finds 20.6 m. Whether it passes the office's held spot between DEB_Mid_Jam1 and COL_BERM_Wedge_Mid_Front is not checked: the night gate on seed 2 is not rerun yet.
+- cw34 seed 1 (the night): PASS, stuck 0 times, 5 laths fetched, he ends 0.10 m from his place.
