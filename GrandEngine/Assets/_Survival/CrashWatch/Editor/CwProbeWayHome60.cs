@@ -60,6 +60,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (rise > -0.02f && Steep60(i, j, d) >= Cap60) return false;                          // up (or level) into a face of the cap: refused
             return true;
         }
+        static string Why60(int a, int b)
+        {
+            int d = Dir8(a, b), i = a % N60, j = a / N60; if (k60[b] == 1) return $"his body does not fit (the wreck or a bank: '{by60[b]}')"; if (k60[b] == 2) return "a fixed thing of the world (rock or tree)";
+            float len = C60 * (DI60[d] != 0 && DJ60[d] != 0 ? 1.41421f : 1f), rise = h60[b] - h60[a];
+            if (DI60[d] != 0 && DJ60[d] != 0 && (k60[Id60(i + DI60[d], j)] != 0 || k60[Id60(i, j + DJ60[d])] != 0)) return "a corner of something solid";
+            if (rise > 0.30f && Mathf.Atan2(rise, len) * Mathf.Rad2Deg >= Cap60) return $"a step up of {rise:0.00} m in one cell of {len:0.00} m ({Mathf.Atan2(rise, len) * Mathf.Rad2Deg:0} deg)";
+            return $"a face of {Steep60(i, j, d):0} deg going up (the game's reading over 0.75 m)";
+        }
         static bool Face60(int c) { int i = c % N60, j = c / N60; for (int d = 0; d < 8; d++) if (Steep60(i, j, d) >= Cap60) return true; return false; }
 
         // a small binary heap for the searches
@@ -200,7 +208,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             var r = CrashWatchRig.I; var pl = T.Player.transform; var hb = r.HullBodyAt; var wake = pl.position;
             pinchAt60 = seed == 1 ? new Vector3(-23.2f, 0f, -151.6f) : NoseGap55(out _);
             Say($"  his hull place ({hb.x:0.0}, {hb.z:0.0}); the hull fire ({r.HullFireAt.x:0.0}, {r.HullFireAt.z:0.0}); he wakes at ({wake.x:0.0}, {wake.z:0.0}); the nose pinch counted at ({pinchAt60.x:0.0}, {pinchAt60.z:0.0}); {State55()}");
-            var all = AllTrees56(out string how); var trees = all.Where(t => t.Go && !t.Falling).OrderBy(t => Flat(t.At - hb).magnitude).ToList();
+            var all = AllTrees56(out string how);
+            Say($"  trees found: {all.Count}; with a live object {all.Count(t => t.Go)}; falling {all.Count(t => t.Falling)}; the five nearest his hull place: {string.Join("; ", all.OrderBy(t => Flat(t.At - hb).magnitude).Take(5).Select(t => $"({t.At.x:0.0}, {t.At.z:0.0}) {Flat(t.At - hb).magnitude:0} m '{t.Name}' live {(bool)t.Go} falling {t.Falling} in an axe list {AxeOf56(t) != null}"))}");
+            var trees = all.Where(t => !t.Falling && t.At != Vector3.zero).OrderBy(t => Flat(t.At - hb).magnitude).ToList();
             var tree = trees.Count > 0 ? trees[0].At : hb; Say($"  trees: {how}; the nearest standing tree ({tree.x:0.0}, {tree.z:0.0}), {Flat(tree - hb).magnitude:0} m from his hull place");
             var camp = trees.Where(t => Mathf.Abs(t.At.x - hb.x) < 100f && Mathf.Abs(t.At.z - hb.z) < 100f).Select(t => t.At).ToList();
             Say($"  standing trees in the map square (100 m each way): {camp.Count}");
@@ -224,7 +234,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var homeP = float.IsInfinity(dHome60[e]) ? null : PathHome60(e, nHome60);
                 plan.Add((Dir60[d], outP, bk < 0, bk, homeP, Len60(outP), homeP != null ? dHome60[e] : -1f, note));
                 var ew = W60(e); var bw = bk >= 0 ? W60(back[bk]) : Vector3.zero;
-                Say($"  1 GRID {Dir60[d]}: the 60 m point ({target.x:0.0}, {target.z:0.0}); the end cell ({ew.x:0.0}, {ew.z:0.0}), {Flat(ew - hb).magnitude:0.0} m from home{(note != "" ? "; " + note : "")}; the way out {Len60(outP):0.0} m; back the same way: {(bk < 0 ? "YES" : $"NO, refused at ({bw.x:0.0}, {bw.z:0.0}), a face of {Steep60(back[bk - 1] % N60, back[bk - 1] / N60, Dir8(back[bk - 1], back[bk])):0} deg going home")}; the shortest way home {(homeP != null ? $"{dHome60[e]:0.0} m" : "NONE (no way home under the cap)")}");
+                Say($"  1 GRID {Dir60[d]}: the 60 m point ({target.x:0.0}, {target.z:0.0}); the end cell ({ew.x:0.0}, {ew.z:0.0}), {Flat(ew - hb).magnitude:0.0} m from home{(note != "" ? "; " + note : "")}; the way out {Len60(outP):0.0} m; back the same way: {(bk < 0 ? "YES" : $"NO, refused at ({bw.x:0.0}, {bw.z:0.0}): {Why60(back[bk - 1], back[bk])}")}; the shortest way home {(homeP != null ? $"{dHome60[e]:0.0} m" : "NONE (no way home under the cap)")}");
             }
 
             // ===== 4. the still: a fresh start (the clock at 20:00), then to below the face on the tree line =====
@@ -307,6 +317,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
             }
             Say($"  nose pinch stops (held within 3 m of ({pinchAt60.x:0.0}, {pinchAt60.z:0.0})): {pinch60}");
+            if (seed == 1) yield return Point3_60(trees);
 
             // the map file and the plan lines
             var lines = new List<(string, List<Vector3>)>();
