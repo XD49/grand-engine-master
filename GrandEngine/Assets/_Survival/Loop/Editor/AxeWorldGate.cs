@@ -21,6 +21,7 @@ namespace GE.Survival.Loop.EditorTools
         public static void AxeWorldGate() => GateGo(AxeWorldRun(), SleeperStart.LoopScene, () => { sleeperOn = SleeperStart.Set(true); });
         public static string AxeClipFolder => Path.Combine(Path.GetTempPath(), "axe_mix");
 
+        static float PieceM(Vector3 feet, GE.Survival.Fire.WoodPiece p) { var q = feet + Vector3.up * 1.2f; var ab = p.B - p.A; float t = Mathf.Clamp01(Vector3.Dot(q - p.A, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude)); return Vector3.Distance(q, p.A + ab * t) - p.R; } // WoodAxe.PieceOk's measure
         static Camera axeCam; static RenderTexture axeRt; static Texture2D axeTex;
         static void AxeGrab(Vector3 from, Vector3 at, float fov, string path)
         {
@@ -138,8 +139,13 @@ namespace GE.Survival.Loop.EditorTools
             if (tree != null)
             {
                 var to = Flat(pl.position - tree.At).normalized; float atM = float.TryParse(System.Environment.GetEnvironmentVariable("AXE_AT_M"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float am) ? am : -1f; var stand = tree.At + to * (atM > 0f ? atM : 1.2f + tree.ButtCm * 0.005f); stand.y = g.SurfaceHeight(stand.x, stand.z);
-                yield return GateInput.WalkTo(cam, pl, stand, 0.3f, 60f); yield return GateInput.LookAt(cam, tree.At + Vector3.up * 1.4f, 0.6f, 240); yield return Seconds(1.2f);
-                Debug.Log($"LOOPC   before the sideways cut: he stands {Flat(pl.position - tree.At).magnitude:0.00} m from the tree (at {tree.At}, he at {pl.position}), the view is {Vector3.Angle(cam.Cam.transform.forward, tree.At + Vector3.up * 1.4f - cam.Cam.transform.position):0} deg off it, the tree's object {(tree.Go ? tree.Go.position.ToString() : "gone")}, axe in hand {K.AxeInHand}, label '{axe.Label}'");
+                { // AXE-MIX-1 (Lead 12-25): from just outside the reach there is no prompt and the cut does nothing
+                    var so = tree.At + to * (axe.treeReach + 0.2f); so.y = g.SurfaceHeight(so.x, so.z); yield return GateInput.WalkTo(cam, pl, so, 0.12f, 60f); yield return GateInput.LookAt(cam, tree.At + Vector3.up * 1.4f, 0.6f, 240); yield return Seconds(1.2f);
+                    float dOut = Flat(pl.position - tree.At).magnitude; string lab = axe.Label; int f0 = axe.SwingsFell; bool swung = false; GateInput.Mouse(true); for (float t1 = Time.time; Time.time - t1 < 3f;) { yield return null; swung |= sw.SwingT >= 0f; } GateInput.Mouse(false); yield return Seconds(1.5f);
+                    Check(dOut > axe.treeReach && lab == "" && tree.Swings == 0 && axe.SwingsFell == f0, $"1: from just outside the reach ({dOut:0.00} m from the tree's middle, reach {axe.treeReach:0.00}): no prompt ('{lab}') and 3 s of the cut held take nothing off the tree (blows on it {tree.Swings}, counted {axe.SwingsFell - f0}); he swings in the air all the same: {swung}");
+                }
+                yield return GateInput.WalkTo(cam, pl, stand, 0.1f, 60f); yield return GateInput.LookAt(cam, tree.At + Vector3.up * 1.4f, 0.6f, 240); yield return Seconds(1.2f);
+                Debug.Log($"LOOPC   before the sideways cut: he stands {Flat(pl.position - tree.At).magnitude:0.00} m from the tree (at {tree.At}, he at {pl.position}), the view is {Vector3.Angle(cam.Cam.transform.forward, tree.At + Vector3.up * 1.4f - cam.Cam.transform.position):0} deg off it, the tree's object {(tree.Go ? tree.Go.position.ToString() : "gone")}, axe in hand {K.AxeInHand}, label '{axe.Label}', the tree {tree.ButtCm:0} cm thick at the butt");
                 var blows = new List<Blow>(); var seam = new float[3]; var tr = tree; int need = tree.Need, sf0 = axe.SwingsFell;
                 yield return AxeChop("sideways", wp, sw, () => tr.Falling, 40, 3.5f, blows, seam, m => Debug.Log("LOOPC   " + m), tree.At, tree.ButtCm * 0.005f);
                 Check(tree.Falling && axe.SwingsFell - sf0 == need, $"1: the tree fell at its own number of blows ({axe.SwingsFell - sf0} of {need}): the damage is untouched");
@@ -151,8 +157,13 @@ namespace GE.Survival.Loop.EditorTools
             {
                 var fwd = Flat(mix.transform.right).normalized; var mid = pl.position + fwd * 4f; mid.y = g.SurfaceHeight(mid.x, mid.z) + 0.1f; var lax = Vector3.Cross(Vector3.up, fwd);
                 var log = wood.W.MakeOf("trunk", 20f, 3f, 0.3f, mid - lax * 1.5f, mid + lax * 1.5f); wood.W.Pieces.Add(log); wood.PlaceAt(log, mid, lax); yield return Frames(10);
-                float atM = float.TryParse(System.Environment.GetEnvironmentVariable("AXE_AT_M"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float am) ? am : 1.0f; var stand = log.Mid - fwd * atM; stand.y = g.SurfaceHeight(stand.x, stand.z);
-                yield return GateInput.WalkTo(cam, pl, stand, 0.25f, 40f); yield return GateInput.LookAt(cam, log.Mid + Vector3.up * log.R, 0.5f, 240); yield return Seconds(1.2f); Debug.Log($"LOOPC   before the overhead cut: he stands {Flat(pl.position - log.Mid).magnitude:0.00} m from the log's middle");
+                float atM = float.TryParse(System.Environment.GetEnvironmentVariable("AXE_AT_M"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float am) ? am : 0.9f; var stand = log.Mid - fwd * atM; stand.y = g.SurfaceHeight(stand.x, stand.z);
+                { // the same from just outside the lying wood's reach
+                    var so = log.Mid - fwd * 1.45f; so.y = g.SurfaceHeight(so.x, so.z); yield return GateInput.WalkTo(cam, pl, so, 0.12f, 40f); yield return GateInput.LookAt(cam, log.Mid + Vector3.up * log.R, 0.5f, 240); yield return Seconds(1.2f);
+                    float mOut = PieceM(pl.position, log); string lab = axe.Label; int c0 = axe.SwingsCut, a0 = axe.SwingsAll, r1 = axe.RoundsOff; bool swung = false; GateInput.Mouse(true); for (float t1 = Time.time; Time.time - t1 < 3f;) { yield return null; swung |= sw.SwingT >= 0f; } GateInput.Mouse(false); yield return Seconds(1.5f);
+                    Check(mOut > axe.pieceReach && lab == "" && axe.SwingsAll == a0 && axe.RoundsOff == r1, $"2: from just outside the reach (his chest {mOut:0.00} m from the bark, reach {axe.pieceReach:0.00}): no prompt ('{lab}') and 3 s of the cut held do nothing to the log (blows counted {axe.SwingsAll - a0}, cutting {axe.SwingsCut - c0}); he swings in the air all the same: {swung}");
+                }
+                yield return GateInput.WalkTo(cam, pl, stand, 0.25f, 40f); yield return GateInput.LookAt(cam, log.Mid + Vector3.up * log.R, 0.5f, 240); yield return Seconds(1.2f); Debug.Log($"LOOPC   before the overhead cut: he stands {Flat(pl.position - log.Mid).magnitude:0.00} m from the log's middle; by the game's own measure (his chest to the wood's surface) {PieceM(pl.position, log):0.00} m, the log {log.R * 200f:0} cm thick, label '{axe.Label}'");
                 var blows = new List<Blow>(); var seam = new float[3]; int r0 = axe.RoundsOff, sc0 = axe.SwingsCut;
                 yield return AxeChop("overhead", wp, sw, () => axe.RoundsOff > r0, 12, 2f, blows, seam, m => Debug.Log("LOOPC   " + m));
                 Debug.Log($"LOOPC   overhead: {axe.SwingsCut - sc0} cutting blows counted by the axe's rules, rounds cut off {axe.RoundsOff - r0}");
