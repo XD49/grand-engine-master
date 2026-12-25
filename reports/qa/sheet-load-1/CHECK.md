@@ -1,3 +1,54 @@
+# Check: SHEET-LOAD-1 joined with `0b3b40d4e` (interim)
+
+**PASS WITH NOTES as an interim commit: both join points of my last check are closed. Not for the merge; the page and the coder say the same.**
+
+Checked at `0000dcd94` (`survival/sheet-load-1`), 25 Dec: the join code, the changed gate, the three cw41 logs, the page. I ran no Unity.
+
+1. **On `0b3b40d4e` only cw41 was run.** cw22, cw29, cw31, cw34, the file-off comparison and the last good file are from `e355da9f3`. They must be run again on the settled commit. The page says so.
+2. **The pick-up and the death are the gate's own.** It moves him to the rifle, calls the pick-up and kills him. The page says so.
+
+Holds up:
+- The start rounds are counted at the pick-up (`CrashWatchMags.cs`), or at the arming when the rifle starts in his hands. Logs: 90 at the start and 315 with the crash cases, as the sheet says.
+- Health 40, killed with a raid machine alive: the restart came by itself after 3.0 s. 101 of 101 numbers and 4 hits, before and after.
+- All 101 numbers changed, then a death with no raid: 101 of 101 in both worlds.
+- Both runs: 122 lines compared between the worlds, 0 differ.
+- Today's file: 0 written, 21 of 21 results as the sheet says.
+
+Not proved: the F key and a death by cold or bite with a changed file; any seed but 1.
+
+For the Lead: whether the HOLD stays is yours.
+
+## Older check
+
+# Check: SHEET-LOAD-1 on `e355da9f3`, the last good file and the control nights
+
+**PASS WITH NOTES for the loader on `e355da9f3`. Not ready to merge: it clashes with the play branch, as the page says. Two things to settle at the join are not on the page (1 and 2).**
+
+Checked at `822a91d55` (`survival/sheet-load-1`), 25 Dec: the page, the code changed since `d9c307aa3`, the logs behind each table, the last-good panel picture. The play branch is at `0b3b40d4e`. I ran no Unity.
+
+1. **At the join, the call that counts his rounds must move to the pick-up of the rifle.** The loader works out `check.rounds_start` and `check.rounds_crash` when the crash world arms him (`CrashWatchPatrol.cs`, the clashing lines). On `0b3b40d4e` the rifle then lies in the hull and the pack has no magazine. Left there, the panel would count 45 rounds for the sheet's 90. The page names the clash and the magazines, but not this. From the code only.
+2. **The loader has not met the restart after a death, and the page does not say so.** On the play branch a death loads the scene again. The loader then puts the old numbers back, starts again and writes the file's numbers a second time. No run covers that. Wanted with the join: one run with a changed file, a death, and all 101 numbers read back in the restarted world.
+3. **The last good file was proved with hand-given paths only, not with a bad file in the real place.** The page says so. The code for the real place is the same lines with another path.
+
+Holds up:
+- **The stick is not the loader's on `e355da9f3`.** I read all eight nights: 3 without the loader code, 2 with the code and the file off, 3 with the file. Each PASS, each to 07:12, each one stick at (-22.7, -152.2) between 02:23 and 02:27 on the way to the pile, the probe never helped.
+- Coder 3's counts are right: 7 older nights, 6 with no stick and 1 with 11; three later ones with none. A fourth on `0b3b40d4e` (`cw34_r2`) also has none.
+- The last good file: health 40 was kept, a bad file was given, and a machine still took 4 hits on patrol and in the raid. The panel names the bad row.
+- With no last good file the game keeps its own numbers and says why.
+- 101 of 101 numbers read back, with today's file (0 written) and with all changed. The clock began at 21:01.
+- The game's `numbers.csv` is the same as Systems' newest on main.
+- cw22, cw29 and cw31 PASS on `e355da9f3`, full logs in `runs/`. The 60.96 minutes is in its log.
+- My six older notes are answered.
+
+Not proved:
+- Why Coder 3's folder shows no stick and this one always shows one.
+- Whether the loader made the heavy stick on `1f88dd04e` worse (the page says so).
+- cw30 on any joined build (the page says so).
+
+For the Lead: whether the HOLD stays is yours.
+
+## Older check
+
 # Check: SHEET-LOAD-1, correction to my own finding 1
 
 **My finding 1 below left out a red run.** I wrote that the play branch passes cw34 without the loader. That is true of 8 full seed 1 nights in Coder 3's logs. A ninth, `cw34_1e.log` (25 Dec 04:19, no loader), stuck 11 times at the same place, and the probe had to help once.

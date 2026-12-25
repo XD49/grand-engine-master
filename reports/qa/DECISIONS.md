@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The Lead's ruling, not the director's: after a death in the sleeper world the restart comes by itself, 3 s after the line, no key. 15 to 17 s from the line to standing is accepted. Alt+R stays. | park-12-12-early (add 225) |
 | The endless rise replaces the siren, long and short: "I like the endless rise", then "A third" (of the first speed), at half the siren's last loudness (volume 0.20). Not heard by him: when it starts, stops and comes back (P4), and the rise together with the blast. (Told to Sound directly; not yet in the park notes.) | reports/sound/snd-pulse-2/SND-PULSE-2.md (31846aed3) |
 | Bots look for bugs only. He judges fairness by playing. No bot runs for survival, run speed, what the light adds, or the cold on a walk; the Lead withdrew those orders. A bot death is a finding only when a bug caused it. | bots-check-bugs-only (25 Dec, second time), Lead's message |
 | New blast sound `core_blast_big` ("Bigger"); it replaces `core_blast_boom_new`. Not heard by him yet: the fall with distance, and the blast without the ice crack. (Told to Sound directly; not yet in the park notes.) | reports/sound/snd-pulse-2/SND-PULSE-2.md (22acb41df) |
