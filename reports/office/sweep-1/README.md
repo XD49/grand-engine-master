@@ -246,3 +246,38 @@ On survival/sleeper-1 @ 044c93a59, I started it the director's way (GE > Play th
 - "You died (the machines tore you down)" came 4 times. Each time the restart came by itself, 3.0 real s after the line, and the scene was in again after 10.7 / 10.3 / 10.3 / 10.2 s.
 - After every restart the log reads "the old test's boulder maze is taken out ... 14 boulders ... 0.02 s after the scene loaded". So the maze does not come back after a death on the director's start line, by the log. No still.
 - 0 exceptions.
+
+## On 044c93a59 (death restarts by itself), seed 1
+
+The game code is survival/sleeper-1 @ 044c93a59afdddfcc29ce107a0e0e085dee8ef42. The play copy carried my office test cw44 on top (office/crate-3 @ 54498c8df). No game code or gates were changed. Windowed, with Coder 3's switches plus `-cw19`. Traces are in `traces-044c93a59/`. 0 exception lines in every log.
+
+| run | switches | result |
+|---|---|---|
+| cw44 (office test: three deaths in one Play, no key) | `-cw44` on the director's start line | PASS |
+| cw31 | `-cw31 -cw19` | PASS |
+| cw31 + cw36 | `-cw31 -cw36 -cw19` | 1 FAILED: "cover rocks 70 for 67" (below) |
+| cw29 + cw36 | `-cw29 -cw36 -cw19` | 2 FAILED: the same rock line, after each of the two deaths |
+| cw34 (the night) | `-cw34` | PASS |
+| cw31 + cw38 (rifle, magazines) | `-cw31 -cw38 -cw19` | PASS |
+| cw31 + cw39 (the raid sound) | `-cw31 -cw39 -cw19` | PASS |
+| cw30 (walk) | `-cw30 -cwNoon` | stuck 0, 469 m; FAIL 5 is the known one (the wood set down 31.2 m from the fire spot); then DEAD to the machines while carrying wood (not a finding) |
+
+**Three deaths, no key (cw44).**
+- Each restart came by itself. He stood in the world 13.3 / 13.1 / 13.4 real s after the death line, 3 s of it the line.
+- Every time: the same wreck, pile and hull place, and the first start's clock, warmth, health and pack (4: 1 magazine, 3 matches). The 3 sleepers, 70 cover rocks, no old footprints, nothing doubled.
+- The maze, read at 8 s and at 15 s after each start: MazeRemoved 14, ProbeKeepMaze False, startMazeOff True. It does not come back.
+- Memory: managed 143 / 145 / 145 / 146 MB; Unity allocated 942 / 917 / 919 / 919 MB. No leak.
+- The scene's objects by name against the first start: +21 / +37 / +33. "snow pad" +11 / +27 / +23, and every time the same +10 of dead-tree parts (stem +5, charred stump +3, charred snag +1, charred trunk +1). The dead trees come back with 10 parts more than at the first start. Cause not looked at.
+
+**Bug: the cover rocks are not always the same world on seed 1** (also on 69ea87f19, cw31, above).
+- The first lay of a Play comes out one of two ways:
+  - 31 groups, 73 rocks, refused "something stands there 1 (last: snag 21 m)"; the late look then takes the group of 3 on a dead tree 410 m out: **70**.
+  - 30 groups, 70 rocks, refused "something stands there 2 (last: marker)"; the late look still takes the 410 m group: **67**.
+- Every restart got 70. The gates that compare the first start with a restart fail when the first start got 67.
+- "marker" is FrozenDead's rifle pole beside a frozen body (Camp/FrozenDead.cs:294). It is made as a primitive, and its collider is removed with Destroy(), which acts only at the end of the frame. Not proved: the lay's overlap test may sometimes see that collider before it goes.
+
+**A plain Play, no key (an observation).** Started the director's way (GE > Play the sleeper world), seed 1, nothing pressed for about 25 min (`plain_play_unattended_seed1.txt`):
+- 4 deaths to the machines. Each restart came by itself 3.0 s after the line, and the scene was in again after 10.7 / 10.3 / 10.3 / 10.2 s.
+- The maze was taken out after each one.
+
+**Not done: OFFICE-FIRST-TEN-1, the hand play.** Screen control was not granted on this PC, so I have no real keys and no stills from his camera.

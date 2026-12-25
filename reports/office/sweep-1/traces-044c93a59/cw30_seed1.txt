@@ -1,0 +1,78 @@
+CW start: the clock 20:00, spawn (8.2, 17.5, -129.5), crash laid at yaw 15, 9 fires
+CW ammo box: at a sleeper, (30.2, 228.8), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (295.6, 210.1), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-353.8, -247.9), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 23 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 3 cm, HULL_Nose 23 cm, HULL_Tail 3 cm; his way out passes 1.25 m from the fire; the fire lies 20 cm below his feet; his shelter 0.91 (best in the nose 0.96); most level spot among the well sheltered 23 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 5.9 m from his place (the model's fire point 7, 8.9 m from the hull fire; turned -30 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW seat: height 1000 m (x3.29), seat 344 m below the peak (wanted 965), 808 m out from it, 2225 m from the spawn; head top +656 m against the peak, 1184 m above the spawn; from the spawn it stands 24.2 deg tall
+CW Watcher: seed 1, peak (2448, 545, 1672) = 528 m above the spawn, 3033 m away; far land 157x155 cells of 64 m, 37108 tris, built in 1.2 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 191 deg; maze 14 boulders at 22 m; far light 200 m at 0 deg; box 70 m at 235 deg under 41 cm of snow
+CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 14 boulders round (4, -148), in frame 4, 0.69 s after the scene loaded
+CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 275 allowed, 31 groups laid (73 rocks); refused: near the start 29, over 25 degrees 501, bare field 195, not seen by the Watcher 56, cover within 45 m 80, near water 68, something stands there 1 (last: snag 21 m); the rule took 2313 ms, all of it 2343 ms
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 5, 1.02 s after the scene loaded
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+CWPROBE === SLEEPER-1 the walk gate, seed 1: from the start line, real keys and the mouse, nothing keeps him alive ===
+CWPROBE   ok   the start line's one player is up (the new body)
+CWPROBE   ok   the crash world and the Watcher's gaze are up
+CWPROBE   ok   the rifle is in his hands
+CWPROBE   ok   3 sleepers stand (3)
+CWPROBE   FORCED: the clock set from 20:00 to 12:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate
+CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 410 m from the wake spot; 70 rocks stand
+CWPROBE   he wakes 1.3 m from the wake spot; it is 12:01; warmth 100, health 100; the rifle 43 + 1 magazines; the pack holds 4 things, 3 matches
+CWPROBE   sleeper 1 is 361 m from the crash (20 east, 360 north), easy
+CWPROBE   ok   1: F takes the axe by the wake spot (taken True, bar place 3; 'took the bundle back (1)')
+CWPROBE   the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+CWPROBE   ok   2: hold F on the crewman in the seat row gives the coat, worn at once (+3 C; 'a coat, put on (+3 warmer)')
+CWPROBE   the matches: 'hold: crewman 2', 17 m from the wake spot; the search took 12 s; found: 'matches x2, cloth'
+CWPROBE   the wreck's matches: 3 in the pack before the search, 5 after
+CWPROBE   ok   2: a tap of F at the nearest ammunition case ('the hold', 5 m off) gives magazines (1 to 2 spare; 'took 1 rifle magazine, powder tin (2 magazines in the pack)')
+CWPROBE   ok   2: hold F on the crewman gives the matches (5 in the pack)
+CWPROBE   walk 30 s: 76 m from the crash, 285 m to go; warmth 87, health 100, stamina 50; wet 0.00, speed 2.7 m/s; it is 12:34
+CWPROBE   walk 60 s: 151 m from the crash, 210 m to go; warmth 83, health 100, stamina 22; wet 0.00, speed 1.8 m/s; it is 12:52
+CWPROBE   74 s: on ice at (2, 41), 171 m from the crash: water 0.00 m deep, ice 0.06 m thick, wet 0.00, warmth 78
+CWPROBE   79 s: in open water at (1, 57), 186 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.02, warmth 77
+CWPROBE   79 s: on ice at (1, 57), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.03, warmth 77
+CWPROBE   79 s: on land at (2, 58), 187 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.03, warmth 77
+CWPROBE   79 s: in open water at (2, 58), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.03, warmth 77
+CWPROBE   79 s: on ice at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.03, warmth 77
+CWPROBE   80 s: on land at (2, 58), 188 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.03, warmth 77
+CWPROBE   80 s: in open water at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.03, warmth 76
+CWPROBE   80 s: on land at (3, 59), 189 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.03, warmth 76
+CWPROBE   walk 90 s: 209 m from the crash, 151 m to go; warmth 73, health 100, stamina 15; wet 0.01, speed 2.3 m/s; it is 13:10
+CWPROBE   walk 120 s: 242 m from the crash, 119 m to go; warmth 63, health 100, stamina 30; wet 0.00, speed 1.1 m/s; it is 13:28
+CWPROBE   walk 150 s: 286 m from the crash, 75 m to go; warmth 52, health 100, stamina 12; wet 0.00, speed 0.9 m/s; it is 13:46
+CWPROBE   walk 180 s: 299 m from the crash, 62 m to go; warmth 38, health 100, stamina 6; wet 0.00, speed 9.8 m/s; it is 14:04
+CWPROBE   walk 210 s: 324 m from the crash, 36 m to go; warmth 21, health 100, stamina 19; wet 0.00, speed 1.9 m/s; it is 14:22
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 399 m in 230 s (1.7 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.03 m, wettest 0.03; it is 14:34
+CWPROBE   the Watcher's gaze on the way: state Wandering, in its light False; the patrol: 3 alive; the raid clock is not running
+CWPROBE still walk_seed1_1_at_the_sleeper: the walk gate: he reached sleeper 1 on foot
+CWPROBE   ok   4: a tree he can fell stands within 150 m of the sleeper (27 m from it, 31 cm thick, 8.5 m tall, 14 strikes)
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 43 s, 0 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+CWPROBE still walk_seed1_2_tree_felled: the walk gate: one dead tree by the sleeper felled with the axe
+CWPROBE   ok   5: F takes a piece of the felled tree (a thin tree, 2.1 m, 12.9 kg, in his arms)
+CWPROBE   FAIL 5: he carries it 38 m to the sleeper's fire in 9 s and sets it down there (still his at the fire True; it lies 31.2 m from the fire spot; the rifle was on his back meanwhile True; 'set the thin tree down')
+CW death: the world stands still; the line reads: You died (the machines tore you down).
+CW restart 1: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+CW restart 1: the scene is in again after 10.3 s (35 static clears, 2 + 17 start-up methods run again)
+CW crash: this lay keeps the first lay's turn, 15 degrees; the ground as it lies now would have picked 15
+CW start: the clock 20:00, spawn (8.2, 17.5, -129.5), crash laid at yaw 15, 9 fires
+CW ammo box: at a sleeper, (30.2, 228.8), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (295.6, 210.1), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-353.8, -247.9), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 191 deg; maze 14 boulders at 22 m; far light 200 m at 0 deg; box 70 m at 235 deg under 41 cm of snow
+CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 14 boulders round (4, -148), in frame 10527, 0.07 s after the scene loaded
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 23 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 3 cm, HULL_Nose 23 cm, HULL_Tail 3 cm; his way out passes 1.25 m from the fire; the fire lies 20 cm below his feet; his shelter 0.91 (best in the nose 0.96); most level spot among the well sheltered 23 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 5.9 m from his place (the model's fire point 7, 8.9 m from the hull fire; turned -30 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 10528, 0.10 s after the scene loaded
+CW seat: height 1000 m (x3.29), seat 344 m below the peak (wanted 965), 808 m out from it, 2225 m from the spawn; head top +656 m against the peak, 1184 m above the spawn; from the spawn it stands 24.2 deg tall
+CW Watcher: seed 1, peak (2448, 545, 1672) = 528 m above the spawn, 3033 m away; far land 157x155 cells of 64 m, 37108 tris, built in 0.8 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 275 allowed, 31 groups laid (73 rocks); refused: near the start 29, over 25 degrees 501, bare field 195, not seen by the Watcher 56, cover within 45 m 80, near water 68, something stands there 1 (last: snag 21 m); the rule took 2355 ms, all of it 2380 ms
+CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 410 m from the wake spot; 70 rocks stand
+CWPROBE DIED in 'carrying wood to the fire': cause 'the machines tore you down'; where: (11, 206), 335 m from the crash, 30 m from the sleeper; the nearest machine was 3.0 m, 3 alive
+CWPROBE   the world restarted by itself after the death (the gate cw36 checks the fresh world); the walk ends here
+CWPROBE RESULT cw30 seed 1: DEAD (in 'carrying wood to the fire': the machines tore you down); 1 FAILED; stuck 0 times; walked 469 m
+CWPROBE seed 1 done, exit 1
