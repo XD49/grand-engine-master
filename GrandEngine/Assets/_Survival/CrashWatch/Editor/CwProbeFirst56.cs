@@ -302,23 +302,58 @@ namespace GE.Survival.CrashWatch.EditorTools
                     float nearG = 1e9f; bool shot = false; int st0 = stuck30; float t0 = Time.time; said = Time.time; tw = Time.time; lastAt = pl.position;
                     int st58 = stuck30; var thr58 = new HashSet<string>(); float thrT = 0f; int pinch58 = 0;
                     System.Func<bool> watch = () => { if (Cw58) { if (Time.time - thrT > 1f) { thrT = Time.time; var th = Through58(piece); if (th != "nothing" && th != "-") foreach (var x in th.Split('|')) thr58.Add(x.Trim()); } if (stuck30 != st58) { st58 = stuck30; if (Flat(pl.position - gap).magnitude < 3f) pinch58++; Say($"  7: HELD ({stuck30 - st0}) with the trunk at ({pl.position.x:0.0}, {pl.position.z:0.0}): the trunk still his {W.Dragged == piece}, its far end ({(Flat(piece.A - pl.position).magnitude > Flat(piece.B - pl.position).magnitude ? piece.A : piece.B).x:0.0}, {(Flat(piece.A - pl.position).magnitude > Flat(piece.B - pl.position).magnitude ? piece.A : piece.B).z:0.0}), its line goes through: {Through58(piece)}; drag share {W.DragShareNow:0.00}"); } } prog(); float d = Flat(pl.position - gap).magnitude; if (d < nearG) nearG = d; if (!shot && d < 1.5f) { shot = true; ScreenCapture.CaptureScreenshot(dir55 + $"{++shots55:00}_carry_at_nose_gap.png"); Say($"  still {shots55:00}_carry_at_nose_gap.png: 7: carrying, {d:0.0} m from the nose gap | {State55()}"); File.AppendAllText(dir55 + "stills.txt", $"{shots55:00}_carry_at_nose_gap.png: 7: carrying at the nose gap | {State55()}\n"); } return false; };
+                    bool route58 = false;
                     if (Cw58)
-                    {   // the walk back by fixed points from the walk out that arrived on seed 1 (reversed), so the walker does not aim at the pile through the hull
-                        var pts58 = new[] { new Vector3(90.8f, 0f, -137.5f), new Vector3(63.7f, 0f, -140.5f), new Vector3(23.9f, 0f, -145.4f), new Vector3(-2.9f, 0f, -148.8f), new Vector3(-20.7f, 0f, -149.1f) };
-                        for (int q58 = 0; q58 < pts58.Length && !Dn(); q58++)
+                    {   // run 3 (the Lead): the scan, the walk without the trunk, then the carry through the nearest open row
+                        var mb58 = pl.GetComponent<GE.Survival.Move.MoveBody>(); var cc58 = pl.GetComponent<CharacterController>();
+                        float cap58 = mb58 && mb58.Settings ? mb58.Settings.slope.walkCapDeg : 50f; if (cap58 <= 1f) cap58 = 50f;
+                        var open58 = Scan58(r, pl, cap58);
+                        // stops on ground under the cap: what touches him and what the trunk's line goes through (once per 4 s)
+                        Vector3 sAt = pl.position; float sT = Time.time, sSaid = -9f; int stops58 = 0, pinchStops58 = 0;
+                        System.Func<bool> watch58 = () => { watch(); if (Time.time - sT >= 2f) { float mv = Flat(pl.position - sAt).magnitude; if (mv < 0.3f && Time.time - sSaid > 4f && (!mb58 || mb58.SlopeDeg < cap58)) { sSaid = Time.time; stops58++; if (Flat(pl.position - gap).magnitude < 3f) pinchStops58++; Say($"  7: STOPPED (under 0.3 m in 2 s) at ({pl.position.x:0.0}, {pl.position.z:0.0}) on ground of {(mb58 ? mb58.SlopeDeg : -1f):0.0} deg ({(mb58 ? mb58.Kind.ToString() : "-")}), refused {(mb58 && mb58.Refused)}: touching him: {Touch42(pl, cc58)}; the trunk's line goes through: {Through58(piece)}; the trunk still his {W.Dragged == piece}"); } sAt = pl.position; sT = Time.time; } return false; };
+                        // to (25, -145) by the walk-out points, the trunk dragged
+                        foreach (var pq0 in new[] { new Vector3(90.8f, 0f, -137.5f), new Vector3(63.7f, 0f, -140.5f), new Vector3(25f, 0f, -145f) })
                         {
-                            var pq = pts58[q58]; pq.y = pl.position.y; yield return GoF55(pq, 1.5f, 90f, false, watch);
-                            Say($"  7: fixed point {q58 + 1} of {pts58.Length} ({pq.x:0.0}, {pq.z:0.0}): {(go30Ok ? "there" : "NOT there")} , {Flat(pq - pl.position).magnitude:0.0} m off, at ({pl.position.x:0.0}, {pl.position.z:0.0}); the trunk still his {W.Dragged == piece}");
-                            if (!go30Ok) break;
+                            if (Dn()) break; var pq = pq0; pq.y = pl.position.y; yield return GoF55(pq, 1.0f, 90f, false, watch58);
+                            Say($"  7: point ({pq.x:0.0}, {pq.z:0.0}): {(go30Ok ? "there" : "NOT there")}, at ({pl.position.x:0.0}, {pl.position.z:0.0}); the trunk still his {W.Dragged == piece}");
                         }
+                        // let go of the trunk (F), the still at (23, -145) looking west
+                        if (W.Dragged == piece) { yield return GateInput.Tap(Key.F); yield return Seconds(0.6f); }
+                        Say($"  7b: F to let go: dragged now {(W.Dragged != null ? W.Dragged.Name : "none")}; '{W.LastSay}'; the trunk lies ({piece.A.x:0.0}, {piece.A.z:0.0}) to ({piece.B.x:0.0}, {piece.B.z:0.0})");
+                        yield return GoF55(new Vector3(23f, pl.position.y, -145f), 0.3f, 20f);
+                        yield return GateInput.LookAt(cam, pl.position + Vector3.left * 12f + Vector3.up * 1.6f, 1.0f, 200); yield return Seconds(0.5f);
+                        yield return Snap55("face_from_23_-145_west", $"7a: from ({pl.position.x:0.0}, {pl.position.z:0.0}) looking west at the face, his own camera, nothing dragged");
+                        // 2: without the trunk, from (25, -145) west for 20 s
+                        yield return GoF55(new Vector3(25f, pl.position.y, -145f), 0.3f, 20f);
+                        yield return Bare58(pl, 20f, open58.Count == 0 ? "the bare-hand climb (no open row)" : "without the trunk");
+                        if (open58.Count == 0) { Say("  7: NO OPEN ROW in y -100..-200: the way back from the nearest tree needs a climb; no more routes tried (the Lead)"); }
+                        else
+                        {
+                            if (bareUp58) { var back = new Vector3(26f, pl.position.y, -145f); yield return GoF55(back, 0.8f, 40f); Say($"  7: back down east to the trunk: at ({pl.position.x:0.0}, {pl.position.z:0.0})"); }
+                            yield return TakeEnd58(piece, pl, cam, inv);
+                            if (W.Dragged == piece)
+                            {
+                                float row = open58.OrderBy(z => Mathf.Abs(z - (-145f))).First(); route58 = true;
+                                Say($"  7c: the carry through the nearest open row y {row:0}, then (-2.9, -148.8), (-20.7, -149.1), the pinch (-23.2, -151.6), his place ({hb.x:0.0}, {hb.z:0.0})");
+                                var pts = new[] { new Vector3(28f, 0f, row), new Vector3(12f, 0f, row), new Vector3(-2.9f, 0f, -148.8f), new Vector3(-20.7f, 0f, -149.1f), new Vector3(-23.2f, 0f, -151.6f) };
+                                for (int q = 0; q < pts.Length && !Dn(); q++)
+                                {
+                                    var pq = pts[q]; pq.y = pl.position.y; yield return GoF55(pq, q == pts.Length - 1 ? 0.8f : 1.2f, 120f, false, watch58);
+                                    Say($"  7c: point {q + 1} of {pts.Length} ({pq.x:0.0}, {pq.z:0.0}): {(go30Ok ? "there" : "NOT there")}, {Flat(pq - pl.position).magnitude:0.0} m off, at ({pl.position.x:0.0}, {pl.position.z:0.0}); the trunk still his {W.Dragged == piece}");
+                                    if (!go30Ok) break;
+                                }
+                                if (go30Ok) yield return GoF55(hb, 0.8f, 60f, false, watch58);
+                                if (!go30Ok && !Dn())
+                                {
+                                    var p0 = pl.position; GateInput.Hold(Key.S, true); yield return Seconds(1.5f); GateInput.Hold(Key.S, false); yield return Seconds(0.3f);
+                                    Say($"  7c: held: S for 1.5 s moved him {Flat(pl.position - p0).magnitude:0.00} m, the trunk still his {W.Dragged == piece}");
+                                }
+                            }
+                            else Say("  7c: the trunk was NOT taken again; no carry");
+                        }
+                        Say($"  7c: stops on ground under the cap: {stops58}; of them within 3 m of the pinch (-23.2, -151.6): {pinchStops58}");
                     }
-                    yield return Way55(hb, 0.8f, 300f, watch);
-                    if (Cw58 && !go30Ok && !Dn())
-                    {
-                        var p0 = pl.position; GateInput.Hold(Key.S, true); yield return Seconds(1.5f); GateInput.Hold(Key.S, false); yield return Seconds(0.3f);
-                        Say($"  7: held at the end: S for 1.5 s moved him {Flat(pl.position - p0).magnitude:0.00} m, the trunk still his {W.Dragged == piece}; then the game's way again");
-                        yield return Way55(hb, 0.8f, 120f, watch);
-                    }
+                    if (!Cw58) yield return Way55(hb, 0.8f, 300f, watch);
                     if (Cw58) Say($"  7: stops (HELD) within 3 m of the pinch (-23.2, -151.6): {pinch58} of {stuck30 - st0}");
                     if (Cw58) Say($"  7: all that the trunk's line went through on the way (sampled each second): {(thr58.Count == 0 ? "nothing" : string.Join(" | ", thr58.Take(12)))}");
                     bool still = W.Dragged == piece || W.Hands.Contains(piece);
