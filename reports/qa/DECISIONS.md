@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Concept pictures may be grand, and wide views are allowed. Only the level of the first rejected picture is too much. The Lead's rule "not grand, man's height only" is withdrawn. | concept-art-leads, park add 282 |
 | New enemy designs in the Frontier manner. The old raid mechanics stay, the old looks go. Other enemies and slow colossi are wanted too. The director said YES to the Lead's proposal, with "moods of elden ring in this universe". | park add 278, 279; enemy-redo |
 | Foundry pictures: a quiet mood, but each image must show the design of one thing, realistic, not epic. The Lead's rulings, not the director's: a running foundry shows by smoke and lit vents, which replaces the ring; the enemy in the concepts is the cloaked steel figure of Frontier v01. | park add 275, 277 |
 | The halo ring belongs to the ENEMY MACHINES only. No ring on any building, mast, gate, stack or tower. This overrides the halo items in the approved foundry brief, also "lit halo = running"; what replaces that sign is open. | story-holy-foundry, park add 274 |
