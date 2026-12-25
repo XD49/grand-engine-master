@@ -192,4 +192,4 @@
 - [Attention follows progress](attention-follows-progress.md) — 25 Dec: tower attention rises only from what progresses the player (thaw, siege, pushing on); camping at base never raises it
 - [One combiner, mechanics elsewhere](one-combiner-mechanics-elsewhere.md) — 25 Dec DECIDED: after the combine, Coder 3 only combines; new mechanics on other PCs on a daily-refreshed copy; office PC on the work token for the holiday
 - [Enemy territory bases](enemy-territory-bases.md) — 26 Dec idea: machine-faith bases and operations in the biomes, some active, raid or not; Lead's proposal awaits his answer
-- [Story: holy foundry](story-holy-foundry.md) — 26 Dec DECIDED: conquered Earth, old front line; massif = MOTHER foundry, 8 boss biomes = DAUGHTER foundries; no living humans (corpses yes), prisoners parked
+- [Story: holy foundry](story-holy-foundry.md) — 26 Dec DECIDED: conquered Earth, old front line; massif = MOTHER foundry, 8 boss biomes = DAUGHTER foundries; no living humans (corpses yes), prisoners parked; NO written words in the world; Codex free to use for concepts (26 Dec)
