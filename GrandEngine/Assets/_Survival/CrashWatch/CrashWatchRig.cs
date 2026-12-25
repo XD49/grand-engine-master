@@ -686,15 +686,36 @@ namespace GE.Survival.CrashWatch
         // ONE-WORLD-1 (12-25, the night gate): the way ran through a lone boulder of the world 8 m from the wake spot (seed 1, at (1.5, -135.7)) and the bot pushed against it for 80 s. The way now also goes round the world's own fixed things (rocks, trees); loose wood, the ground and his own body are not things
         public static bool WayIgnoresWorld; // tests only: the old route rule (the wreck's own colliders alone), to repeat the creep of 12-25
         public bool WorldThingAt(Vector3 p, float head = 1.8f) => WorldThing(p.x, p.y, p.z, head);
-        bool WorldThing(float x, float y, float z, float head)
+        bool WorldThing(float x, float y, float z, float head) => WorldThingC(x, y, z, head);
+        Collider WorldThingC(float x, float y, float z, float head)
         {
             float wr = WayOldBody ? 0.3f : BodyR; foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.3f + wr, z), new Vector3(x, y + head - wr, z), wr, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (c is CharacterController || c.GetComponentInParent<CharacterController>() || c.name == "body keep-out" || c.attachedRigidbody && !c.attachedRigidbody.isKinematic && c.attachedRigidbody.mass < 200f || c.name.StartsWith("Chunk") || c.GetComponentInParent<GE.Survival.Core.GroundChunks>()) continue; // (the world's rocks are MeshColliders under the terrain too: only the ground itself is left out)
                 if (crashRoot && c.transform.IsChildOf(crashRoot)) continue; // the wreck's own: StandFree's rule
-                return true;
+                // 12-25, the Lead's point 8, the cause of a grid that read differently with him near: things that MOVE were read as walls. The patrol's machines (their hit boxes and eyes) walk up when he is at the hull. They are not a wall of a gap or of his way.
+                // Two more causes are real things and stay: loose wood he moves, and the terrain's edge rocks (edge_rock under Terrain1b), which exist only near him.
+                if (c.transform.root.name.StartsWith("Swarm")) continue;
+                // loose wood stays a wall here: with it left out (tried 12-25) the night gate's way led him into the nose pinch, stuck 13 times
+                return c;
             }
-            return false;
+            return null;
+        }
+        // 12-25, the Lead's point 8 (the gap grid reads differently with him near): the grid's two inputs, cell by cell, as they were at the last lay (him at the wake spot) against now.
+        // A cell's input is its standing height and what stops the thin body there. GridDiff names what changed, so the cause can be read and not guessed.
+        readonly Dictionary<(int, int), (float y, string by)> gridSnap = new Dictionary<(int, int), (float, string)>(); public Vector3 GridSnapHim;
+        string CellBy(float x, float z, out float y) { y = StandY(x, z); if (!BodyFree(x, y, z, 1.8f, 0.25f, out var by)) return by ? $"{by.name} [{by.GetType().Name}, the wreck's]" : "?"; var w = WorldThingC(x, y, z, 1.8f); return w ? $"{w.name} [{w.GetType().Name}] under {w.transform.root.name}" : null; }
+        void GridCells(System.Action<int, int, float, float> f) { const float cell = 0.25f, reach = 15f; var mid = HullBodyAt; int i0 = Mathf.RoundToInt((mid.x - reach) * 4f), j0 = Mathf.RoundToInt((mid.z - reach) * 4f), n = Mathf.CeilToInt(2f * reach / cell); for (int j = 0; j <= n; j++) for (int i = 0; i <= n; i++) f(i0 + i, j0 + j, (i0 + i) * cell, (j0 + j) * cell); }
+        public void GridSnap() { gridSnap.Clear(); Physics.SyncTransforms(); GridCells((i, j, x, z) => { string by = CellBy(x, z, out float y); gridSnap[(i, j)] = (y, by); }); GridSnapHim = T && T.Player ? T.Player.transform.position : Vector3.zero; }
+        public string GridDiff()
+        {
+            if (gridSnap.Count == 0) return "no reading was kept at the lay"; Physics.SyncTransforms(); int same = 0, yCh = 0; float yMost = 0f; var shut = new SortedDictionary<string, int>(); var freed = new SortedDictionary<string, int>(); var other = new SortedDictionary<string, int>();
+            GridCells((i, j, x, z) => { if (!gridSnap.TryGetValue((i, j), out var was)) return; string by = CellBy(x, z, out float y); bool ch = false;
+                if (Mathf.Abs(y - was.y) > 0.05f) { yCh++; yMost = Mathf.Max(yMost, Mathf.Abs(y - was.y)); ch = true; }
+                if (by != was.by) { ch = true; if (was.by == null) { shut.TryGetValue(by, out int c); shut[by] = c + 1; } else if (by == null) { freed.TryGetValue(was.by, out int c); freed[was.by] = c + 1; } else { string k = was.by + " -> " + by; other.TryGetValue(k, out int c); other[k] = c + 1; } }
+                if (!ch) same++; });
+            string L(SortedDictionary<string, int> d) { if (d.Count == 0) return "none"; var l = new List<string>(); foreach (var kv in d) l.Add($"{kv.Value} by {kv.Key}"); return string.Join("; ", l); }
+            return $"{gridSnap.Count} cells of the grid, {same} unchanged. Standing height changed by over 5 cm at {yCh} cells (the most {yMost:0.00} m). Free at the lay and stopped now: {L(shut)}. Stopped at the lay and free now: {L(freed)}. Stopped by another thing now: {L(other)}";
         }
         // WORLD-CW-12: a way on foot between two points round the wreck's own colliders (0.25 m cells, a standing body: head room `head`, radius 0.3 m), or null
         // tests: why the way rule finds no way: free standing cells within 0.75 m of each end (by the wreck's rule, then with the world's fixed things), and what stands on each end
@@ -778,8 +799,9 @@ namespace GE.Survival.CrashWatch
                 }
                 if (add == 0) break; Physics.SyncTransforms();
             }
+            if (last) GridSnap();
             if (last) NoseGap(keep); // after the last gap reading only: the grid must not read the nose's closed cells as new walls and go a second round (tried: 9 more cells, his way from the pile shut)
-            GapsClosed = plugCells.Count; if (plugCells.Count > 0) PlugMesh(); Physics.SyncTransforms(); PlugAt.Clear(); foreach (var (i, j) in plugCells) PlugAt.Add(new Vector3(i * 0.25f, plugYs[(i, j)], j * 0.25f));
+            GapsClosed = plugCells.Count; if (plugCells.Count > 0) { PlugMesh(); Debug.Log($"CW drift look: {PlugRuns.Count} low banks outside ({DriftHighM} m high, {DriftWideM} m wide) over {plugCells.Count - PlugsInHull} cells; {PlugsInHull} cells under the wreck's steel get dark struts, no snow{(DriftArt != null ? "; Art's piece is set" : "")}"); } Physics.SyncTransforms(); PlugAt.Clear(); foreach (var (i, j) in plugCells) PlugAt.Add(new Vector3(i * 0.25f, plugYs[(i, j)], j * 0.25f));
             GapsLeft = GapsOpenNow(out int gd).Count; GapsGuarded = gd;
             Debug.Log($"CW gaps: {GapsClosed} cells of 0.25 m closed with snow within 15 m of his hull place; {GapsLeft} gap cells left; {GapsGuarded} left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot{(CrashWatchSearch.I && CrashWatchSearch.I.Spots.Count > 0 ? "" : "; the search spots do not lie yet")})");
         }
@@ -818,14 +840,36 @@ namespace GE.Survival.CrashWatch
             NoseClosed = keys.Count; var c0 = cells[0]; NoseNote = $"the nose against its wedge: {keys.Count} cells closed round ({c0.x:0.0}, {c0.z:0.0}); his way from the pile to his place {before:0.0} m before, {after:0.0} m after ({string.Join("; ", names)})"; Debug.Log("CW gaps, the nose: " + NoseNote);
         }
         bool noseDone;
+        // 12-25 evening, the Lead's ruling on the look (the tall stumps read as tombstones, the white heaps glowed inside the dark hull):
+        //  - outside: ONE low bank over each run of closed cells, wider than tall (0.75 m high, 3 m wide), a round top, its rim 0.3 m under the ground so its ends sink into the snow;
+        //  - under the wreck's steel: no snow at all. Dark leaning struts in the hull's own material stand in the closed cells (a stand-in for torn debris);
+        //  - swappable: Art's real drift piece sets DriftArt. It gets this rig (PlugRuns: each run's cells; PlugAt) and the root to build under, returns true, and my stand-in is not drawn.
+        public static System.Func<CrashWatchRig, Transform, bool> DriftArt; public readonly List<List<Vector3>> PlugRuns = new List<List<Vector3>>(); public int PlugsInHull { get; private set; } public const float DriftHighM = 0.75f, DriftWideM = 3.0f;
+        public bool UnderSteel(float x, float y, float z) { foreach (var h in Physics.RaycastAll(new Vector3(x, y + 0.4f, z), Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore)) if (h.collider.name != "PLUG_snow" && !WalkBank(h.collider) && WalkHit(h.collider)) return true; return false; }
         void PlugMesh()
         {
-            // the look (the Lead, 12-25: no separate object look, the snow itself): ONE surface over all the closed cells. Each cell lifts the snow 1.25 m and the lift runs out over 1.0 m to every side,
-            // so it joins the bank or the wall beside it and neighbours run into one drift. Its corners outside the lift lie under the ground. The ground's own snow material, a bank's own snow marks, a collider on the surface.
-            // (the tries before: a pillow on each cell drew thin spikes; a round heap on each cell read as test balls)
-            const float cell = 0.125f, R = 1.0f, H = 1.1f; var top = new Dictionary<(int, int), float>();
-            foreach (var (ci, cj) in plugCells) { float cy = plugYs[(ci, cj)]; for (int b = -8; b <= 8; b++) for (int a = -8; a <= 8; a++) { float d = Mathf.Sqrt(a * a + b * b) * cell; if (d >= R) continue; float f = Mathf.Clamp01((R - d) / (R - 0.3f)); f = f * f * (3f - 2f * f); var k = (ci * 2 + a, cj * 2 + b); float t = cy - 0.3f + (H + 0.3f) * f; /* a round top 0.3 m wide; the rim lies 0.3 m under the ground, so no edge shows */ if (!top.TryGetValue(k, out var t0) || t > t0) top[k] = t; } }
-            var idx = new Dictionary<(int, int), int>(); var vs = new List<Vector3>(); foreach (var kv in top) { float x = kv.Key.Item1 * cell, z = kv.Key.Item2 * cell; idx[kv.Key] = vs.Count; vs.Add(new Vector3(x, Mathf.Max(StandY(x, z) - 0.2f, kv.Value), z)); }
+            const float cell = 0.125f, R = DriftWideM * 0.5f, H = DriftHighM; var top = new Dictionary<(int, int), float>(); var outC = new List<Vector3>(); var inC = new List<(int, int)>(); PlugRuns.Clear();
+            plugFill = new GameObject("PLUG_snow fill"); plugFill.transform.SetParent(plugRoot, false);
+            foreach (var (ci, cj) in plugCells) { float cy = plugYs[(ci, cj)]; if (UnderSteel(ci * 0.25f, cy, cj * 0.25f)) inC.Add((ci, cj)); else outC.Add(new Vector3(ci * 0.25f, cy, cj * 0.25f)); }
+            PlugsInHull = inC.Count;
+            { var left = new List<Vector3>(outC); while (left.Count > 0) { var run = new List<Vector3> { left[0] }; left.RemoveAt(0); for (int k = 0; k < run.Count; k++) for (int j = left.Count - 1; j >= 0; j--) if (Flat(left[j] - run[k]).sqrMagnitude <= 0.4f * 0.4f) { run.Add(left[j]); left.RemoveAt(j); } PlugRuns.Add(run); } }
+            if (DriftArt != null && DriftArt(this, plugFill.transform)) return;
+            // under steel: dark struts
+            if (inC.Count > 0)
+            {
+                Material hm = null; foreach (var hr in crashRoot.GetComponentsInChildren<MeshRenderer>()) if (hr.name.StartsWith("HULL_") && hr.sharedMaterial) { hm = hr.sharedMaterial; break; } if (!hm) hm = Mat("CW debris (grey box)", new Color(0.07f, 0.075f, 0.08f), 0.2f);
+                foreach (var (ci, cj) in inC)
+                {
+                    var rg = new System.Random(ci * 73856093 ^ cj * 19349663); float R1() => (float)rg.NextDouble(); float hh = Mathf.Lerp(0.8f, 1.5f, R1());
+                    var d = GameObject.CreatePrimitive(PrimitiveType.Cube); DestroyImmediate(d.GetComponent<Collider>()); d.name = "PLUG_debris (stand-in strut)"; d.transform.SetParent(plugFill.transform, false);
+                    d.transform.rotation = Quaternion.Euler(Mathf.Lerp(-16f, 16f, R1()), R1() * 360f, Mathf.Lerp(-16f, 16f, R1())); d.transform.localScale = new Vector3(Mathf.Lerp(0.12f, 0.24f, R1()), hh, Mathf.Lerp(0.2f, 0.3f, R1()));
+                    d.transform.position = new Vector3(ci * 0.25f, plugYs[(ci, cj)] + hh * 0.5f - 0.08f, cj * 0.25f); d.GetComponent<MeshRenderer>().sharedMaterial = hm;
+                }
+            }
+            if (outC.Count == 0) return;
+            int nR = Mathf.CeilToInt(R / cell);
+            foreach (var c in outC) { int ci2 = Mathf.RoundToInt(c.x / cell), cj2 = Mathf.RoundToInt(c.z / cell); for (int b = -nR; b <= nR; b++) for (int a = -nR; a <= nR; a++) { float d = Mathf.Sqrt(a * a + b * b) * cell; if (d >= R) continue; float f = (R - d) / R; f = f * f * (3f - 2f * f); var k = (ci2 + a, cj2 + b); float t = c.y - 0.3f + (H + 0.3f) * f; if (!top.TryGetValue(k, out var t0) || t > t0) top[k] = t; } }
+            var idx = new Dictionary<(int, int), int>(); var vs = new List<Vector3>(); foreach (var kv in top) { float x = kv.Key.Item1 * cell, z = kv.Key.Item2 * cell, sy = StandY(x, z); if (UnderSteel(x, sy, z)) continue; /* no snow drawn under the wreck's steel */ idx[kv.Key] = vs.Count; vs.Add(new Vector3(x, Mathf.Max(sy - 0.2f, kv.Value), z)); }
             var tr = new List<int>(); foreach (var kv in idx) { var (a, b) = kv.Key; if (idx.TryGetValue((a + 1, b), out int v1) && idx.TryGetValue((a, b + 1), out int v2) && idx.TryGetValue((a + 1, b + 1), out int v3)) { int v0 = kv.Value; tr.Add(v0); tr.Add(v2); tr.Add(v1); tr.Add(v1); tr.Add(v2); tr.Add(v3); } }
             var m = new Mesh { name = "PLUG_snow fill", indexFormat = IndexFormat.UInt32 }; m.SetVertices(vs); m.SetTriangles(tr, 0);
             Material sm = null; MaterialPropertyBlock blk = null; if (S.banksAsSnow && T.Chunks) { var gr = T.Chunks.GetComponentInChildren<MeshRenderer>(); if (gr) { sm = gr.sharedMaterial; blk = new MaterialPropertyBlock(); gr.GetPropertyBlock(blk); } }
@@ -834,7 +878,7 @@ namespace GE.Survival.CrashWatch
             foreach (var bf in crashRoot.GetComponentsInChildren<MeshFilter>()) { if (!bf.name.StartsWith("BERM_") || !bf.sharedMesh) continue; var bm = bf.sharedMesh; var ns = bm.normals; if (ns.Length == 0) continue; int bestV = 0; float by = -2f; for (int k = 0; k < ns.Length; k++) { float ny = bf.transform.TransformDirection(ns[k]).y; if (ny > by) { by = ny; bestV = k; } }
                 if (bm.uv.Length == ns.Length) { var u = new Vector2[vs.Count]; for (int k = 0; k < u.Length; k++) u[k] = bm.uv[bestV]; m.uv = u; } if (bm.uv2.Length == ns.Length) { var u = new Vector2[vs.Count]; for (int k = 0; k < u.Length; k++) u[k] = bm.uv2[bestV]; m.uv2 = u; } if (bm.colors32.Length == ns.Length) { var c = new Color32[vs.Count]; for (int k = 0; k < c.Length; k++) c[k] = bm.colors32[bestV]; m.colors32 = c; } break; }
             m.RecalculateNormals(); m.RecalculateBounds();
-            plugFill = new GameObject("PLUG_snow fill"); plugFill.transform.SetParent(plugRoot, false); plugFill.AddComponent<MeshFilter>().sharedMesh = m; var mr = plugFill.AddComponent<MeshRenderer>(); mr.sharedMaterial = sm; if (blk != null) mr.SetPropertyBlock(blk); /* no collider on the drift: with one, its skirt (1.0 m round each cell) stood in the way the search had given him, which reads only the cells' own boxes; cw34 on seed 2 went red, stuck 10.7 m from the pile 30 times. The boxes are the collision */
+            plugFill.AddComponent<MeshFilter>().sharedMesh = m; var mr = plugFill.AddComponent<MeshRenderer>(); mr.sharedMaterial = sm; if (blk != null) mr.SetPropertyBlock(blk); /* no collider on the drift: with one, its skirt stood in the way the search had given him (cw34 on seed 2 went red). The cells' own boxes are the collision */
         }
         // 12-25: first a way that is 1.0 m wide all along (a gap under 1.0 m looks open and may hold him: the nose and bank on seed 1 took 0.70 m at his feet where this test reads 0.78 m); only if there is none, the way his real body fits
         public const float WayWideR = 0.5f; public static float WayRUsed;

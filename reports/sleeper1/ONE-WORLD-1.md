@@ -621,3 +621,58 @@ Weak points first.
 |---|---|---|---|
 | cw31 + cw36 restart (death by itself, Alt+R) | 1 | PASS; black held 7.4 s and 6.8 s; W 0.2 s | `restart_cw31_cw36_seed1.txt` |
 | cw44 gaps, W in / S out | 1 | PASS; 22 closed, 13 walks, held 0 (nose rule off) | `gaps_cw44_seed1.txt` |
+
+## 12-25 night, the Lead's rulings on db08a6aed and his list on 4596b995b; the Checker's notes on both
+
+Build: the commit after 4596b995b on survival/sleeper-1. Seed 1. All runs in the editor on the home PC.
+
+### Weak points first
+
+1. **The night gate cw34 on seed 1 FAILS one check on this build** (`night_cw34_seed1.txt`). On one of five wood trips (23:22) he pushed 45 s into the nose pinch at (-22.7, -151.8), "stuck" 13 times, and the probe set him at his place once. The other four trips, the fire, the warmth (lowest 84) and the wood are as before. It is the same pinch the office found on db08a6aed (W stops between COL_BERM_Wedge_Nose_Open and HULL_Nose) and the Lead passed to Art. The last cw34 pass was on db08a6aed; I do not know which change since then sent the way search's way into the pinch. I took back one suspect (loose wood left out of the way search) and it failed the same. A person backs out with S (cw44: held 0). Reported as: a known pinch, now also on a way the search picks. Not mended.
+2. **The sound gate cw39 failed one timing check on the last run** (`sound_cw39_seed1.txt`): one pulse file started 0.19 s before its beat, wanted 0.25 (a frame is 0.033 s). The two runs before it on this evening's builds passed the same check (0.245; `sound_cw39_seed1_earlier_run_pass.txt`). The only code change between them is in the restart's first frames. I read it as frame timing under load, not proved. A rerun is in the reruns below.
+3. **The drift stand-in is still several humps, not one bank, where closed cells lie apart.** Seed 1: 6 low banks over 9 cells. Cells that touch are joined; cells a metre apart are not. No tall stumps are left (0.75 m high, 3 m wide, the rim sunk 0.3 m). Stills `gaps_seed1_*_day.png`.
+4. **Inside the hull the stand-in is dark box struts.** 13 cells on seed 1. No white is left in the hull. They read as boxes, not as wreckage. Still `gaps_seed1_2_..._2000.png`. Art's piece swaps in through one hook (`CrashWatchRig.DriftArt`).
+5. **The rifle lies in a crash fire's light, not the hull fire's.** No free place within 9 m of the hull fire with a clear line was found; the place found is 5.4 m from a crash fire, 7.6 m from the hull fire. At 20:00 from his own camera the pale beam and the name "RIFLE" read clearly; the rifle itself on its dark plate is still hard to make out (`rifle_seed1_0b_...png`). The beam's colour is my stand-in: the drop cards' colours are not in this branch.
+6. **The first start of a Play has no black screen and no first-picture check.** Not tested (the Checker's note 2). The gate cw38 checks empty hands at the start, some seconds in, and after a restart.
+7. **Empty hands on the first picture after a restart is not checked in the restart gate.** That gate has the rifle FORCED into his hands; it now prints "NOT CHECKED" in place of the old "ok" that proved nothing (the Checker's note 3). cw38's point 8 checks it after a forced death: empty hands, nothing drawn on his back.
+8. **No gate has a second sleeper thaw** (the Checker). That mend is only read in code.
+9. **The words before the load are not seen by a gate.** The code now sends three whole frames with the black and "Starting again ..." before the old scene is taken away. My first try (WaitForEndOfFrame) broke the restart outright in the gates: no restart came, three gates failed. It never left my machine. The mended one passes cw36. Whether the words are really on screen through the frozen 10 to 15 s needs the office's eye. An async load with a moving sign is not tried. I have no built game to time the load in.
+10. **The gap grid still reads differently with him near, for two real reasons I did not mend** (see point 8 of the list below).
+11. My slips this evening: one build went through a gate chain with a broken restart (above). Runs of earlier builds were stopped part way three times when the build changed; only what is listed under "runs" counts.
+
+### The Lead's rulings and list
+
+1. **Drift look.** Outside: one low rounded bank per run of touching closed cells, wider than tall, ends sunk. Under the wreck's steel: no snow, dark struts in the hull's material. The collision is unchanged (the thin boxes), so cw44 holds as before. Swappable: `DriftArt`.
+2. **Rifle at night.** The teal glow is gone. A pale beam 3.2 m high and the name over it, a dark flat plate under it, laid in a fire's light when a free place is found.
+3. **The pulse over the ringing.** The raid pulse's volume now goes through the world factor (two lines, Swarm/SwarmSleeper.cs). cw39: the world is silent 1 s and 7.8 s after the blast.
+4. **The camp planted its trees twice after a restart.** Cause: my tree-zone clearing removes the first tree, and the camp read "a new first tree" as "a new forest" (LoopRig.NewForest, four callers). Mend at the source: the axe counts its builds (FireScene/WoodAxe.cs) and NewForest asks for a new build (Loop/LoopRig.cs 168). "CAMP planted", stones, lying tree and the frozen dead now print once per start (4 starts, 4 lines each in the restart runs). Nothing else of the camp was found doubling.
+5. **Test keys behind F12** (OldHud.Tests; live in the benches where the old HUD is on). I and F3 and H: Loop/LoopInventory.cs 103-105 (Loop's). I, F3, H: FireScene/WoodFireRig.cs 338-340 (FireScene's). Insert and P: Camp/PlayLog.cs 73-74 (Camp's). H: One/OneRig.cs 180 (One's). F3: Hold/HoldRig.cs 576 (Hold's). The night scene's test caption: FireScene/Night/NightScene.cs 116. Only Alt+R, Alt+F5, Alt+F9 are meant to stay; I did not search every file for other bare keys.
+   **The two HUD lines** (Hud/World/WorldHud.cs, Coder 6's, by the Lead's word): no prompt while he lies dead; the pack's weight reads "1.0 kg", the "/ 500 kg" only with F12.
+   **The black screen.** It now also waits for the fire beside him (the Checker's note 1): 22.7 kW at the first picture, hull fire 9.08 kW. "Starting again ..." is drawn before the load starts; the death line is bold, white, larger and on the top layer.
+6. **The gap grid that changes with where he stands: the cause is found, by a cell-by-cell compare** (`GridSnap` at the lay, `GridDiff` at the gate's second reading; the gate prints it). Three causes. (a) The patrol's machines: their hit boxes and eyes were read as walls when they stood near the hull (60 cells on seed 1). Mended: they are left out. Seed 1 now differs by 1 gap cell with him near, was 7. (b) The terrain's edge rocks (edge_rock under Terrain1b) exist only near him: 121 cells on seed 2. Not mended: they are real, and they are not there when the rule is laid. (c) Loose wood he moves, and standing height changing by up to 0.21 m at 27 cells near him (the snow under him). Not mended. So the rule is still laid on a world that is not yet whole near the hull. The mend would be to lay it again when he first comes near; that was tried once before with the old collider and shut his way, so I did not do it unasked.
+7. **The panel near (22.5, -154.9)**: dropped, Coder 2's. **The nose gap rule**: off, with Art.
+
+### The Checker's notes
+
+- db08a6aed 1, 2: the walks now set him down 1.5 to 2.5 m from each place itself, on two opposite sides where his body has room, and print a place walked from one side or not at all. Seed 1: 14 walks, 0 one-sided, 0 not walked, held 0. Seed 2: 14 walks, held 0 (the run before the restart-words change).
+- 3: cw22's 150 kg is the gate's own rule set from outside, not the game's limit; the gate now says so.
+- 4: the old words "in the hull" about the rifle are gone from the gates.
+- 5: above, weak point 8.
+- 4596b995b 6: the whole wait after a death, from the death line to a ready world, was 26.4 s in that build's run; this page gave only the extra black. This build: 3 s line, the load, then 5.9 s black more. 7: the result file reads 20:02; two of the four restarts were in local logs only. This build's file has both restarts of one run.
+
+### Files that are not mine, changed by the Lead's word
+
+Loop/LoopInventory.cs, Loop/LoopRig.cs (Loop). FireScene/WoodFireRig.cs, FireScene/WoodAxe.cs, FireScene/Night/NightScene.cs (FireScene). Camp/PlayLog.cs (Camp). One/OneRig.cs (One). Hold/HoldRig.cs (Hold). Hud/World/WorldHud.cs (Coder 6). Swarm/SwarmSleeper.cs (Swarm). No balance number is changed.
+
+### Runs on this build (seed 1, 0 exception lines in each)
+
+- cw31 + cw36 restart: PASS, 2 restarts (`restart_cw31_cw36_seed1.txt`).
+- cw38 rifle: PASS (`rifle_cw38_seed1.txt`).
+- cw44 gaps: PASS, on the build one change earlier (the restart's first frames) (`gaps_cw44_seed1.txt`).
+- cw22 finds: PASS, same earlier build (`finds_cw22_seed1.txt`).
+- cw39 sound: 1 FAILED (weak point 2). cw34 night: 1 FAILED (weak point 1).
+- Still running when this was written: cw44 on seeds 2, 3, 7, 13, cw34 on seed 2, cw29 + cw36, cw30, the Sfx unit tests. Not run: cw34 on seeds 3, 7, 13, any windowed run.
+
+### Waiting, not taken in
+
+Coder 5's hull camera a880f94e0 (survival/hull-cam-1), passed by the Checker; it is not on the Lead's take-in list, so it waits for his word. Coder 2's e383e694a, Coder 5's axe, Coder 6's climb: none has said ready to me yet.

@@ -169,7 +169,7 @@ namespace GE.Survival.Loop
         {
             if (axe == null || axe.Trees.Count == 0) return false;
             var first = axe.Trees[0]; if (first == mark) return false;
-            bool fresh = mark == null || !mark.Falling; mark = first; return fresh;
+            bool fresh = mark == null || mark.Build != first.Build; mark = first; return fresh; // 12-25 (ONE-WORLD-1): a new forest is a new BUILD of the stand. Before: any new first tree whose old one was not falling, so the crash world's clearing of the first tree read as a new forest and the camp planted twice after a restart
         }
         // the general scatter (Items/WoodScatter, any ground host): the land here, the trees of the forest (burnt ones too), bare round the fire
         public GE.Survival.Items.WoodScatter TheScatter { get; private set; } GE.Survival.Terrain.TerrainOne terr;

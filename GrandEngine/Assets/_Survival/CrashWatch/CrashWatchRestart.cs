@@ -43,7 +43,10 @@ namespace GE.Survival.CrashWatch
             float t0 = Time.realtimeSinceStartup; Time.timeScale = 1f; CrashWatchDeath.Clear();
             var old = SceneManager.GetActiveScene(); string path = old.path; int index = old.buildIndex;
             Debug.Log($"CW restart {Count + 1}: {why}; the scene '{old.name}' is loaded again (the same seed, a fresh start)");
-            yield return null; // this frame ends with the old world whole
+            // the office + the Lead 12-25: the load froze the frame for 10 to 15 s with no words (the last game picture, or a near black one). The black and its words are drawn first:
+            // three whole frames go out before the old scene is taken away
+            // (WaitForEndOfFrame was tried here first and never came back in the gates' editor run: no restart at all. Whole frames by count, half a second at the most)
+            { int f0 = Time.frameCount; float w0 = Time.realtimeSinceStartup; while (Time.frameCount < f0 + 3 && Time.realtimeSinceStartup - w0 < 0.5f) yield return null; }
             var gap = SceneManager.CreateScene("restart " + (Count + 1)); SceneManager.SetActiveScene(gap);
             var op = SceneManager.UnloadSceneAsync(old); while (op != null && !op.isDone) yield return null;
             Fill(); foreach (var m in resets) Call(m); foreach (var m in before) Call(m);
@@ -69,13 +72,19 @@ namespace GE.Survival.CrashWatch
         public const float HoldMaxS = 20f; public static float LastHeldS { get; private set; } = -1f; public static bool LastHeldOk { get; private set; }
         static float HullKw(CrashWatchRig r) { float kw = 0f; if (r) foreach (var p in r.HullFireWood) if (p != null && p.S != null) foreach (var g in p.S) kw += g.Kw; return kw; }
         /// <summary>the world he is shown is the world he plays: both rigs ready, the crash and the hull's night laid, the hull fire giving heat, his body there</summary>
+        public static float NearKw { get; private set; }
         public static bool WorldReady(out string state)
         {
             var r = CrashWatchRig.I; var o1 = FindAnyObjectByType<OneRig>(); var cb = FindAnyObjectByType<ColdBody>(); float kw = HullKw(r);
             bool one = o1 && o1.Ready, laid = r && r.CrashLaid, hull = r && r.S && (!r.S.hullNight || r.HullNightLaid), fireOk = r && r.S && (!r.S.hullNight || !r.HullNightLaid || r.S.hullFireLit <= 0 || kw > 0.5f);
             state = $"world rig ready {one}, crash laid {laid}, hull night laid {hull}, hull fire {kw:0.00} kW, his body {(cb ? "there" : "missing")}";
             var pat = CrashWatchPatrol.I; bool gun = pat && pat.Armed; state += $", the rifle {(gun ? (pat.HasRifle ? "in his hands" : "laid, his hands empty") : "not handed out yet")}"; // a pistol stood in his hand on the first picture (the gun's start frame, before the rifle is laid)
-            return one && laid && hull && fireOk && cb && gun;
+            // the Checker 12-25: he wakes about 44 m from the hull fire; the fire he SEES first is the start fire beside him. Wait for a fire within 8 m of him too, when the world lights one at the start
+            float near = 0f; var fr = FindAnyObjectByType<WoodFireRig>(); var pl = r && r.T != null && r.T.Player ? r.T.Player.transform.position : Vector3.zero;
+            if (fr && fr.W != null) foreach (var gr in fr.W.Groups) if (!gr.Held && Vector2.Distance(new Vector2(gr.At.x, gr.At.z), new Vector2(pl.x, pl.z)) < 8f) near += gr.Kw;
+            var ns = FindAnyObjectByType<GE.Survival.FireScene.NightScene>(); bool wantNear = ns != null; bool nearOk = !wantNear || near > 0.5f; NearKw = near;
+            state += $", the fire beside him {near:0.00} kW{(wantNear ? "" : " (no start fire in this world)")}";
+            return one && laid && hull && fireOk && cb && gun && nearOk;
         }
 
         // what he sees in the first seconds after the black goes (a gate reads these lines)
@@ -124,6 +133,7 @@ namespace GE.Survival.CrashWatch
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || shown) return;
+            GUI.depth = -2000;
             GUI.color = Color.black; GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = Color.white;
             st ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(18, Screen.height / 36) };
             GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "Starting again ...", st);
@@ -165,8 +175,9 @@ namespace GE.Survival.CrashWatch
         void OnGUI()
         {
             if (!Stopped || Event.current.type != EventType.Repaint) return;
+            GUI.depth = -1500; // over every other screen layer: the office 12-25 read the line as very dim
             GUI.color = new Color(0f, 0f, 0f, 0.6f); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = Color.white;
-            st ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(20, Screen.height / 30), wordWrap = true };
+            st ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(24, Screen.height / 24), wordWrap = true, fontStyle = FontStyle.Bold }; st.normal.textColor = Color.white;
             GUI.Label(new Rect(Screen.width * 0.1f, 0, Screen.width * 0.8f, Screen.height), Line, st);
         }
     }

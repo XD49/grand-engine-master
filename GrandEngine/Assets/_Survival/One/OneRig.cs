@@ -177,7 +177,7 @@ namespace GE.Survival.One
             if (dbg && kb.yKey.wasPressedThisFrame) NextTime(); // KEYS-2 (Lead 12-18): the bare debug keys need Alt in play (the key 9 lesson)
             if (OwnFireKey && kb.fKey.wasPressedThisFrame) { var w = Valley.Player.transform; snow.PlaceFire(w.position + w.forward * 1.8f); }
             if (dbg && kb.rKey.wasPressedThisFrame) { if (RestartHook == null || !RestartHook()) StartOver(); }
-            if (kb.hKey.wasPressedThisFrame) { ShowHelp = !ShowHelp; snow.HelpShown = ShowHelp; }
+            if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { ShowHelp = !ShowHelp; snow.HelpShown = ShowHelp; }
             if (Clock != null)
             {
                 bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;

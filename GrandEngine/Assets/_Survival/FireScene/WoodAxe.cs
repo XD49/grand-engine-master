@@ -43,7 +43,7 @@ namespace GE.Survival.FireScene
         readonly Dictionary<int, float> picked = new Dictionary<int, float>(), locked = new Dictionary<int, float>();
         bool bandNeeded;
 
-        public sealed class Standing { public Vector3 At, Face; public float ButtCm, TopCm, H; public int Swings, Need; public Transform Go; public bool Falling; public float FallT; public Vector3 FallDir; public string Name;
+        public sealed class Standing { public int Build; /* the stand's build it belongs to (WoodAxe.Builds) */ public Vector3 At, Face; public float ButtCm, TopCm, H; public int Swings, Need; public Transform Go; public bool Falling; public float FallT; public Vector3 FallDir; public string Name;
             public bool Burnt; // LOOP-C (12-17): a thin burnt tree: it breaks by hand (Loop). Placers set it after adding the tree to Trees
         }
         public readonly List<Standing> Trees = new List<Standing>();
@@ -110,9 +110,10 @@ namespace GE.Survival.FireScene
         }
 
         // ---------------- the stand ----------------
+        public int Builds { get; private set; } // how often the stand was built anew (a start, a restart): the camp reads a new forest from this, not from the list's first tree
         void Build()
         {
-            builtFor = rig.W; Trees.Clear(); Stems.Clear(); Progress.Clear(); SwingsAll = Felled = RoundsOff = Splits = SwingsFell = SwingsCut = SwingsSplit = 0; RoundsCut.Clear(); LogsMade.Clear(); LastStem = null;
+            builtFor = rig.W; Builds++; Trees.Clear(); Stems.Clear(); Progress.Clear(); SwingsAll = Felled = RoundsOff = Splits = SwingsFell = SwingsCut = SwingsSplit = 0; RoundsCut.Clear(); LogsMade.Clear(); LastStem = null;
             if (root) Destroy(root.gameObject); root = new GameObject("Axe stand (CUT-1)").transform; root.SetParent(transform, false);
             foreach (var mk in treeMarks.Values) DropMark(mk); foreach (var mk in pieceMarks.Values) DropMark(mk); treeMarks.Clear(); pieceMarks.Clear();
             foreach (var c in chips) if (c.t) Destroy(c.t.gameObject); chips.Clear();
@@ -154,7 +155,7 @@ namespace GE.Survival.FireScene
             var mesh = new GameObject("stem").AddComponent<MeshFilter>(); mesh.transform.SetParent(go, false); mesh.sharedMesh = Cone(buttCm * 0.005f * wk, topCm * 0.005f * wk, h * hk);
             mesh.gameObject.AddComponent<MeshRenderer>().sharedMaterial = bark;
             var col = go.gameObject.AddComponent<CapsuleCollider>(); col.radius = buttCm * 0.005f * wk * 0.85f; col.height = h * hk; col.center = Vector3.up * h * hk * 0.5f;
-            var t = new Standing { At = at, ButtCm = buttCm, TopCm = topCm, H = h, Need = WoodCut.FellSwings(Cut, buttCm * 0.01f), Go = go, Name = name };
+            var t = new Standing { At = at, ButtCm = buttCm, TopCm = topCm, H = h, Need = WoodCut.FellSwings(Cut, buttCm * 0.01f), Go = go, Name = name, Build = Builds };
             Trees.Add(t);
         }
         static Mesh Cone(float r0, float r1, float h)

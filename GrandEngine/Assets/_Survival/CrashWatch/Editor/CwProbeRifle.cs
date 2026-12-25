@@ -18,7 +18,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             IEnumerator Wait(float s) { float t = Time.time; while (Time.time - t < s) { In5.Tick(); yield return null; } }
             IEnumerator HoldF(float s) { In5.Hold(Key.F, true); yield return Wait(s); In5.Hold(Key.F, false); yield return Wait(0.2f); }
             { float t = Time.time; while ((pat == null || !pat.Armed) && Time.time - t < 90f) { pat = CrashWatchPatrol.I; yield return null; } }
-            Say($"=== cw38, seed {T.Seed}: the rifle in the hull, the magazines in the pack (top-up {S.spareMagsMax}, {S.magStack} in one place of the pack, {S.startSpareMags} spare with the rifle) ===");
+            Say($"=== cw38, seed {T.Seed}: the rifle outside at the hull's mouth, the magazines in the pack (top-up {S.spareMagsMax}, {S.magStack} in one place of the pack, {S.startSpareMags} spare with the rifle) ===");
             if (pat == null || !pat.Armed || !pat.Gun) { Check22(false, "the patrol and the gun are up"); yield break; }
             var gun = pat.Gun; var inv = Object.FindAnyObjectByType<LoopInventory>(); var I = inv.Inv; int Places() { int n = 0; foreach (var s in I.Slots) if (s.Id == CrashWatchPatrol.MagId && s.Count > 0) n++; return n; }
             // 1: the start

@@ -70,8 +70,8 @@ namespace GE.Survival.Camp
         {
             if (w == null) return;
             var kb = Keyboard.current; var ms = Mouse.current;
-            if (kb != null && kb.insertKey.wasPressedThisFrame) GE.Survival.Terrain.TerrainOne.DebugHud = !GE.Survival.Terrain.TerrainOne.DebugHud;
-            if (kb != null && kb.pKey.wasPressedThisFrame) { if (paused) Resume("P"); else { focusPaused = false; Pause("P"); } }
+            if (kb != null && GE.Survival.Core.OldHud.Tests && kb.insertKey.wasPressedThisFrame) GE.Survival.Terrain.TerrainOne.DebugHud = !GE.Survival.Terrain.TerrainOne.DebugHud;
+            if (kb != null && GE.Survival.Core.OldHud.Tests && kb.pKey.wasPressedThisFrame) { if (paused) Resume("P"); else { focusPaused = false; Pause("P"); } }
             bool input = (kb != null && kb.anyKey.isPressed) || (ms != null && (ms.leftButton.isPressed || ms.rightButton.isPressed || ms.delta.ReadValue().sqrMagnitude > 0.5f));
             float dt = Time.unscaledDeltaTime;
             if (paused) { pausedT += dt; return; }

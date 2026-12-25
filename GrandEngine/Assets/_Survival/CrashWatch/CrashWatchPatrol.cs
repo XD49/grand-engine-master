@@ -195,7 +195,7 @@ namespace GE.Survival.CrashWatch
                 Armed = true; LoopGun.RifleOnly = true; Gun.SetFrame(GunFrame.Rifle, true);
                 Gun.HandOverRifle(); mirror = -1; if (!Gun.AmmoOn) Gun.SetAmmo(true); StackHook();
                 if (hull) { HasRifle = false; LayRifle(); RifleAway(); } else { HasRifle = true; AddMags(S.startSpareMags); }
-                if (HasRifle) Debug.Log($"CW-17 rifle: in his hands{(ProbeRifleInHand ? " (FORCED by a gate: in the game it lies in the hull)" : "")}, {Gun.InMag} in the magazine + {PackMags} magazines in the pack");
+                if (HasRifle) Debug.Log($"CW-17 rifle: in his hands{(ProbeRifleInHand ? " (FORCED by a gate: in the game it lies outside at the hull's mouth)" : "")}, {Gun.InMag} in the magazine + {PackMags} magazines in the pack");
             }
             MirrorMags(); HoldFTick();
             if (!HasRifle) { if (Gun.enabled) RifleAway(); BodyRifle(false); return; } // it lies in the hull: his hands are empty

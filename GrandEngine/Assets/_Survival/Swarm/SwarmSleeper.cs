@@ -593,7 +593,7 @@ namespace GE.Survival.Swarm
         internal static void PulseFile(SwarmSleeper s, int beat, Vector3 src, float before)
         {
             var r = Ensure(); r.owner = s; r.Far(src); int k = beat % 2 == 1 ? 0 : 1; var a = r.pulse[k]; if (!a.clip) return;
-            r.pW[k] = r.pTo[k] = 1f; r.pRate[k] = 0f; a.Stop(); a.time = 0f; a.volume = r.dist * Sfx.Master * r.pulseHush; a.Play(); Say($"pulse file {a.clip.name} started {before:0.000} s before beat {beat}");
+            r.pW[k] = r.pTo[k] = 1f; r.pRate[k] = 0f; a.Stop(); a.time = 0f; a.volume = r.dist * Sfx.Master * r.pulseHush * Sfx.World; a.Play(); /* the Lead 12-25: the pulse goes through the world factor like every other sound (it played full over the ringing) */ Say($"pulse file {a.clip.name} started {before:0.000} s before beat {beat}");
         }
         internal static void Beat(SwarmSleeper s, int beat, Vector3 src, bool fileRuns, bool atSleeper)
         {
@@ -666,7 +666,7 @@ namespace GE.Survival.Swarm
             if (stop != paused) { paused = stop; foreach (var a in GetComponentsInChildren<AudioSource>()) { if (stop) a.Pause(); else a.UnPause(); } }
             if (paused) return;
             float m = Sfx.Master;
-            for (int k = 0; k < 2; k++) { pW[k] = Mathf.MoveTowards(pW[k], pTo[k], pRate[k] * dt); if (pulse[k].isPlaying) { pulse[k].volume = Mathf.Clamp01(dist * m * pW[k] * pulseHush); if (pW[k] <= 0f) pulse[k].Stop(); } }
+            for (int k = 0; k < 2; k++) { pW[k] = Mathf.MoveTowards(pW[k], pTo[k], pRate[k] * dt); if (pulse[k].isPlaying) { pulse[k].volume = Mathf.Clamp01(dist * m * pW[k] * pulseHush * Sfx.World); if (pW[k] <= 0f) pulse[k].Stop(); } }
             if (riseBegun && Time.time >= riseFrom) riseW = Mathf.MoveTowards(riseW, riseTo, riseRate * dt); else if (riseTo <= 0f) riseW = Mathf.MoveTowards(riseW, 0f, riseRate * dt);
             if (rise.clip) { if (riseBegun && Time.time >= riseFrom && !rise.isPlaying) { rise.time = 0f; rise.Play(); Say("the rise loop starts (it runs on under the beats)"); } rise.volume = Mathf.Clamp01(RiseVol * dist * m * riseW); }
             enW = Mathf.MoveTowards(enW, enTo, enRate * dt);

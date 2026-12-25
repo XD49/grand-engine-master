@@ -335,9 +335,9 @@ namespace GE.Survival.FireScene
             var kb = Keyboard.current; if (kb == null) return;
             HoldKeys(kb); // FIRE2-HOLD: F / hold F / G / Tab are the bench's (the old X and Q are gone)
             if (kb.cKey.wasPressedThisFrame) Strike();
-            if (kb.iKey.wasPressedThisFrame) DebugShown = !DebugShown;
-            if (kb.f3Key.wasPressedThisFrame) Snow.InfoRowsShown = !Snow.InfoRowsShown; // FIRE2-GATE: the weather/snow/load rows (debug)
-            if (kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
+            if (GE.Survival.Core.OldHud.Tests && kb.iKey.wasPressedThisFrame) DebugShown = !DebugShown;
+            if (GE.Survival.Core.OldHud.Tests && kb.f3Key.wasPressedThisFrame) Snow.InfoRowsShown = !Snow.InfoRowsShown; // FIRE2-GATE: the weather/snow/load rows (debug)
+            if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
         }
         float HandsKg { get { float k = 0f; foreach (var h in Hands) k += h.Kg; return k; } }
         // what F may take (the aim label asks this too, so the label and F agree): a burning piece only if thin (a stick) or by a cold end
