@@ -144,7 +144,7 @@
 - [Reach number](reach-number-12-16.md) — 12-16: tier materials placed by distance + height; one reach
 - [River source landmarks](river-source-landmarks.md) — 12-16: every river start is a landmark, rewards
 - [Two tracks: playground + world gen](two-tracks-playground-and-worldgen.md) — 12-16: climbing/locomotion playground
-- [Map edge: 8 km + blizzard ring](island-world-idea.md) — 12-16 DECIDED: 8 km world, edge = deep snow
+- [Map edge: 12 km + blizzard ring](island-world-idea.md) — 25 Dec DECIDED: world 12 km across (was 8), edge = deep snow + blizzard ring; sub-biomes ~600 m like Valheim
 - [Giant scale verdict](giant-scale-verdict-12-16.md) — 12-16: scale overwhelming, liked; heavy walk
 - [Playground verdict](playground-verdict-12-16.md) — 12-16: barefoot is harsh on purpose and STAYS; gear
 - [First loop before the big map](first-loop-before-big-map.md) — 12-16: drifted into
