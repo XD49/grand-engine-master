@@ -18,7 +18,14 @@ def drift(pts, seed=1, amp=.05):                                         # a sno
 sm = lambda t: (lambda q: q*q*(3-2*q))(max(0, min(1, t)))
 rise = lambda u, v: 1.02*(1-sm((max(abs(u-2)-2, abs(v-1.5)-1.5)-.5)/3.4))*sm((v+.5)/1.1)
 PIT = []                                                                 # dugouts sunk in the ground: (matrix world to local)
+LAND = []                                                                # the hillside of the second daughter: on or off
+HILL = [(-70, 13), (-14, 4.7), (-12, 4.05), (-7.4, 4.05), (15.5, -3), (19.5, -3), (32, -6), (90, -8)]   # y, height: it falls to +y
+CUT = [(-4.7, 5.7, -6.7, 7.2, .04), (5.7, 15.3, -2.3, 7.2, -.1), (-4.3, 15.3, 7.2, 15.3, -1.96)]        # the terraces: x0, x1, y0, y1, level. Their edges lie inside walls and blocks
 def gh(x, y):                                                            # height of the snow
+    if LAND:
+        for a, b, c, d, h in CUT:
+            if a < x < b and c < y < d: return h
+        z = next((z0+(z1-z0)*(y-y0)/(y1-y0) for (y0, z0), (y1, z1) in zip(HILL, HILL[1:]) if y0 <= y <= y1), -8 if y > 0 else 13); return z+.16*math.sin(x*.33+1)*math.cos(y*.27)*sm((max(abs(x-5.5)-10, abs(y-4)-13.5))/3)
     z = 0
     for I in PIT:                                                        # local: the room is 0..4 by 0..3, the way in is x 0..3, y -2..0
         q = I @ V((x, y, 0)); u, v = q.x, q.y; d = max(abs(u-2)-2, abs(v-1.5)-1.5); e = max(abs(u-1.7)-1.95, abs(v+.6)-.85); st = max(abs(u-4)-.5, abs(v+1)-.5)
@@ -26,7 +33,7 @@ def gh(x, y):                                                            # heigh
     return z
 def stand(x, y, t): o = body(x, y, t); o.location.z = gh(x, y)
 def ground():                                                            # one sheet of snow, fine near the middle, 600 m wide
-    c = PIT and PIT[0].inverted() @ V((1.8, 0, 0)) or V((0, 0, 0)); n = 240; f = lambda i: (lambda t: 9*t+290*t**9)(i/n*2-1); vs = [(c.x+f(i), c.y+f(j)) for i in range(n+1) for j in range(n+1)]; F = [(i*(n+1)+j, (i+1)*(n+1)+j, (i+1)*(n+1)+j+1, i*(n+1)+j+1) for i in range(n) for j in range(n)]
+    c = PIT and PIT[0].inverted() @ V((1.8, 0, 0)) or V((0, 0, 0)); n = 420 if LAND else 240; f = (lambda i: (lambda t: 24*t+280*t**9)(i/n*2-1)) if LAND else (lambda i: (lambda t: 9*t+290*t**9)(i/n*2-1)); c = V((5.5, 4, 0)) if LAND else c; vs = [(c.x+f(i), c.y+f(j)) for i in range(n+1) for j in range(n+1)]; F = [(i*(n+1)+j, (i+1)*(n+1)+j, (i+1)*(n+1)+j+1, i*(n+1)+j+1) for i in range(n) for j in range(n)]
     me = bpy.data.meshes.new("ground"); me.from_pydata([(x, y, gh(x, y)) for x, y in vs], [], F); me.materials.append(MATS["snow"]); me.shade_smooth(); o = bpy.data.objects.new("ground", me); sc.collection.objects.link(o); OBJ.append(o)
 def slag(x, y, r, h, seed=1):                                            # the tip: broken lumps, some still hot
     import random; R = random.Random(seed)
@@ -93,6 +100,33 @@ def daughter(roof=True, lit=True):                                       # one s
     blanks(15.7, .7, 3, 3, 0.); blanks(9.8, -10.6, 3, 4); blanks(15.4, -10.4, 3, 3); blanks(15.6, -12.0, 3, 1); slag(3.7, -7.6, 1.3, 1.0, 3); slag(-3.0, -7.8, 1.4, 1.2, 5)
     if lit: [lamp(p, WARM, e, .4) for p, e in (((4.6, .5, .9), 70), ((9, .5, 1.0), 110), ((12.5, -.6, 1.0), 110), ((12.5, -5, 1.0), 110), ((9.5, -3.6, 1.0), 160), ((14.0, -2.5, 1.5), 60), ((.5, -2.7, 3.7), 40), ((8.5, -6.6, 2.4), 25), ((12.5, -10.5, .4), 26), ((12.5, -13.5, .4), 14), ((-3.2, .5, 2.4), 30), ((.5, 3.4, 2.4), 26))]
     drift([(-5.9, -5, 1.0, 8, .8, 0), (0, 5, 5, 1.0, .5, 0), (17.9, -2, 1.0, 5.5, .7, 0), (8.2, -8.9, 2.4, .8, .4, 0), (-3, -14.9, 2.6, .9, .55, 0), (4.6, -14.9, 2.2, .8, .45, 0), (-3.9, -3, .9, 6, .5, 0), (1.95, -10, .8, 3.5, .35, 0), (10.9, -12.4, .7, 2.4, .2, 0), (14.1, -13, .7, 2.2, .22, 0), (26, 14, 12, 6, 1.6, 10), (-18, 16, 10, 6, 1.8, -10)])
+def daughter2(roof=True, lit=True):                                      # the second one, on a slope that falls to +y. The metal goes down the hill in an S: in at the top, melt, cast; down a ramp; join, out at the foot
+    q = lambda n, x, y, z=0, a=0, **k: (DC.__setitem__(n, DC.get(n, 0)+1), put(n, x, y, z, yaw=a, lit=lit, **{'snow': 0. if n in (WR, WH, WX, WO, WS, FL, P3) else .3, **k})); X5 = (-3.5, -1.5, .5, 2.5, 4.5); XC = (6.5, 8.5, 10.5, 12.5, 14.5)
+    # the solid mass that holds the hill: behind the melt, stepped down its west side, under the edge of each terrace
+    [q(WK, x, -7.5, z) for x in X5 for z in range(4)]; [q(WK, -5.5, y, z) for y, h in ((-5.5, 4), (-3.5, 3), (-1.5, 3), (.5, 2), (2.5, 2), (4.5, 1)) for z in range(h)]; [q(WK, 6.5, y, z) for y, h in ((-5.5, 4), (-3.5, 4)) for z in range(h)]
+    [q(WK, x, 6.5, z) for x in X5+XC for z in (-2, -1)]; [q(WK, x, 14.5, -3) for x in X5+XC]; q(WK, 14.5, 4.5, -1)
+    q(WI, .5, -4.5); q(WH, .5, .5, 0, 90); q(FL, .5, 4); q(WS, 0, 6); q(FC, 4.5, .5, .07, 90, snow=0.)    # IN from the hillside, level with the snow; MELT
+    # CAST: a closed hall, its back in the hill
+    q(WC, 6, -2, 0, 270); q(WC, 15, -2); q(WC, 15, 7, 0, 90); q(WC, 6, 7, 0, 180); [q(WN, x, -2) for x in (7.5, 9.5, 11.5, 13.5)]; [q(n, 15, y, 0, 90) for n, y in ((WN, -.5), (WN, 1.5), (WM, 3.5), (WM, 5.5))]
+    q(WD, 6, .5, 0, 270); [q(WM, 6, y, 0, 270) for y in (3.5, 5.5)]; q(WD, 10.5, 7, 0, 180); [q(WM, x, 7, 0, 180) for x in (7.5, 13.5)]
+    T = {(6.5, .5): (FC, 90), (8.5, .5): (WF, 90), (10.5, .5): (FT, 180), (10.5, 2.5): (WF, 0), (10.5, 4.5): (FS, 0), (8.5, 4.5): (FM, 90), (12.5, 4.5): (FM, -90)}
+    for x in XC:
+        for y in (-1.5, .5, 2.5, 4.5, 6.5): n, a = T.get((x, y), (FN, 0)); q(n, x, y, .07, a, snow=0.)
+    [q(P3, x, 2) for x in (8, 13)]
+    q(WA, 10.5, 8.5, -1, 180); q(WK, 10.5, 8.5, -2); q(WA, 10.5, 10.5, -2, 180)                 # down to the lower terrace
+    # JOIN: the lower hall, and the open court beside it
+    q(WC, -4, 8, -2, 270); q(WC, 5, 8, -2); q(WT, 5, 15, -2, 180); q(WC, -4, 15, -2, 180); [q(WN, x, 8, -2) for x in (-2.5, -.5, 1.5, 3.5)]; [q(WM, -4, y, -2, 270) for y in (9.5, 11.5, 13.5)]; q(WD, 5, 10.5, -2, 90); q(WM, 5, 13.5, -2, 90); q(WD, 2.5, 15, -2, 180); [q(WM, x, 15, -2, 180) for x in (-2.5, -.5)]
+    [q(FN, x, y, -1.93, snow=0.) for x in X5 for y in (8.5, 10.5, 12.5, 14.5)]; q(WX, -.5, 12.5, -1.93); q(P3, 2, 11, -2)
+    q(W1, 15, 8, -2, 90); [q(WN, 15, y, -2, 90) for y in (9.5, 11.5, 13.5)]; q(WC, 15, 15, -2, 90); q(WN, 13.5, 15, -2, 180); q(WD, 10.5, 15, -2, 180); q(WN, 7.5, 15, -2, 180); q(W1, 6, 15, -2, 180)
+    [q(WA, x, 16.5, -3, 180) for x in (2.5, 10.5)]                                              # OUT
+    if roof:
+        [q(WR, x, y, 3) for x in XC for y in (-1.5, .5, 2.5, 4.5, 6.5)]; [q(WR, x, y, 1) for x in X5 for y in (8.5, 10.5, 12.5, 14.5) if (x, y) not in ((-1.5, 12.5), (.5, 12.5))]
+        [q(RE, x, -2, 3) for x in (7.5, 9.5, 11.5, 13.5)]; [q(RE, 15, y, 3, 90) for y in (-.5, 1.5, 3.5, 5.5)]; [q(RE, x, 7, 3, 180) for x in (7.5, 13.5)]; [q(RE, 6, y, 3, 270) for y in (3.5, 5.5)]; q(RC, 15, -2, 3); q(RC, 15, 7, 3, 90); q(RC, 6, 7, 3, 180); q(RC, 6, -2, 3, 270)
+        [q(RE, x, 8, 1) for x in (-2.5, -.5, 1.5, 3.5)]; [q(RE, x, 15, 1, 180) for x in (-2.5, -.5)]; [q(RE, -4, y, 1, 270) for y in (9.5, 11.5, 13.5)]; q(RE, 5, 13.5, 1, 90); q(RC, 5, 8, 1); q(RC, 5, 15, 1, 90); q(RC, -4, 15, 1, 180); q(RC, -4, 8, 1, 270)
+        cap(6.05, 14.95, -1.95, 6.95, 3.43); cap(-3.95, 4.95, 8.05, 11.45, 1.43, seed=3); cap(1.55, 4.95, 11.5, 14.95, 1.43, seed=5); cap(-3.95, 1.5, 13.55, 14.95, 1.43, .18, seed=7)
+    def at(z, f, *a, **k): i = len(OBJ); f(*a, **k); [setattr(o.location, "z", o.location.z+z) for o in OBJ[i:]]
+    at(.07, blanks, 7.4, -1.0, 3, 2, 0.); at(.07, blanks, 13.6, .6, 3, 3, 0.); at(-1.93, blanks, -2.75, 14.0, 2, 3, 0.); at(-2, blanks, 13.4, 9.4, 3, 4); at(-2, blanks, 7.0, 13.4, 3, 3); at(-3, blanks, 5.4, 17.0, 3, 3); at(4, slag, -4.2, -10.5, 1.5, 1.1, 3); at(4, slag, 5.2, -10.2, 1.3, .9, 5); at(0, slag, 4.3, 5.4, .7, .8, 6)
+    if lit: [lamp(p, WARM, e, .4) for p, e in (((4.6, .5, .9), 60), ((8.6, .5, 1.0), 110), ((10.5, 1.6, 1.0), 100), ((9.2, 4.6, 1.0), 130), ((11.8, 4.6, 1.0), 130), ((.5, -2.7, 3.7), 40), ((-3.2, .5, 2.4), 30), ((.5, 3.4, 2.4), 26), ((-.5, 10.9, -.5), 90), ((-.5, 14.0, -.5), 50), ((3.2, 11.6, -.4), 40))]
 W = {}
 def world(n): 
     ROW = dict(kitn=((WT, 2.9), (P3, 1.0), (RE, 1.6), (RC, 1.2), (FS, 1.6), (FL, 1.6)), kitp=((WM, 1.4), (WN, 1.4), (W1, .9), (WC, .9), (WP, 1.1), (WD, 2.3), (WR, 1.4), (WA, 1.4), (WK, 1.4)), kitf=((WF, 1.4), (FN, 1.4), (FT, 1.4), (FS, 1.4), (FM, 1.4), (FC, 1.4), (WO, 1.5), (WB, 1.0), (WX, 2.3)), kith=((WI, 2.4), (WH, 3.4), (FL, 1.5), (WS, 2.0)), kitb=((BW, .75), (BN, .75), (BC, .75), (BD, .75), (BP, .75), (BL, .75), (BF, .75), (BR, .75), (BS, .75)))
@@ -110,17 +144,19 @@ def world(n):
         lamp((2, -.5, 1.8), COLD, 16, .1); lamp((2, 1.5, 1.7), COLD, 60, .15); drift([(5.4, 1.5, .9, 2.6, .5, 0), (-1, 2, .9, 2.6, .55, 0), (3.6, -3.1, 1.6, .7, .35, 0)]); body(.3, -2.0, 2.6); far(); return
     if n[0] == "d" and n[1:] in ("air", "gate", "yard", "way", "hall", "plan", "pass", "feed", "rear"):
         sc.eevee.shadow_pool_size = '1024'; DC.clear(); daughter(roof=n != "dplan"); X = {"dair": (12.5, -17, 3), "dgate": (10.9, -13.4, 3.0), "dyard": (-1.9, -10.2, 2.7), "dway": (1.75, -17.4, 3.0), "dhall": (11.9, 1.8, 2.5), "dpass": (-1.5, -4.9, -1.4), "dfeed": (.5, -7.4, 0), "drear": (-3.3, 1.2, -1), "dplan": (12.5, -17, 3)}[n]; o = body(*X); n == 'dfeed' and setattr(o.location, 'z', 3.65); print("STAT", n, sum(len(f)-2 for k, c in DC.items() for f in P[k].f*c), sum(DC.values()), dict(DC)); return
+    if n[0] == "e":                                                      # the second daughter
+        sc.eevee.shadow_pool_size = '1024'; DC.clear(); LAND.append(1); daughter2(roof=n != "eplan"); x, y, z, t = {"eair": (7.6, 20.5, -3.1, 0), "egate": (7.8, 19.4, -3, 0), "ecourt": (12.6, 12.2, -2, 1.2), "eway": (2.6, -10.6, 4, 2.6), "efeed": (.5, -7.4, 4, 0), "epass": (-1.6, -5.6, 0, 1.6), "ehall": (13.4, 6.0, .07, 0), "ejoin": (3.3, 12.6, -1.93, -.8), "eside": (-8.5, 9.5, -1.3, 0), "eplan": (7.6, 20.5, -3, 0)}[n]; body(x, y, t).location.z = z; print("STAT", n, sum(len(f)-2 for k, c in DC.items() for f in P[k].f*c), sum(DC.values()), dict(DC)); return
     if n == "works": works(4.5, 0); body(-.72, -3.3, 2.9).location.z = .07
     if n == "shelter": shelter(0, 0); stand(4.75, -1.0, 1.9)
     if n == "both": works(-.9, 1.5); shelter(1.7, .6, yaw=-10); stand(.42, -3.0, 3.0)
     far()
-NIGHT = dict(dpass=((-4.0, -7.0, 1.75), (.2, -3.8, 1.75), 66), dfeed=((4.7, -9.6, 7.0), (.4, -3.3, 3.2), 50), dair=((29, -33, 15), (5.5, -4, 1.8), 40), dgate=((13.6, -19.5, 1.75), (10.2, -4, 3.4), 60), dyard=((-3.9, -12.9, 1.75), (.2, -2.0, 3.0), 66), dway=((-2.4, -21.5, 1.75), (.6, -4, 4.2), 56), dhall=((14.0, -7.2, 1.85), (9.0, -.9, 1.35), 74), dplan=((6, -6, 46), (6, -5.0, 0), 32), both=((.3, -8.6, 2.2), (-.5, 2, 2.75), 60), works=((5.4, -8.2, 1.75), (.6, .8, 3.3), 64), shelter=((.9, -5.3, 3.0), (2.15, .1, -.2), 52), kitp=((12.4, -22.5, 5.2), (12.4, 0, 1.7), 37), kitn=((9.6, -15.5, 11), (9.6, 0, .9), 40), drear=((-12.5, 3.2, 7.6), (.5, 3.6, 4.7), 50), kitf=((13.3, -24, 7.0), (13.3, 0, 1.9), 38), kith=((9.3, -23, 4.6), (9.3, 0, 5.4), 38), kitb=((7.2, -13.0, 3.4), (7.2, 0, .95), 36), hut=((6.6, -6.4, 2.6), (2.3, .3, 1.0), 44))
+NIGHT = dict(eair=((31, 33, 13), (5.0, 4.5, .2), 38), egate=((9.5, 26.5, -1.4), (5.2, 8, 1.6), 58), ecourt=((13.6, 14.0, -.25), (7.6, 6.6, .9), 74), eway=((-3.4, -16.0, 8.2), (1.4, -2, 3.2), 56), efeed=((4.9, -10.6, 7.4), (.4, -3.3, 3.2), 50), epass=((-4.1, -3.6, 1.75), (.0, -4.7, 1.55), 82), ehall=((12.1, -1.2, 1.95), (9.7, 4.6, .8), 78), ejoin=((-3.2, 8.9, -.1), (.9, 12.7, -.45), 76), eside=((-31, 10, 5.5), (0, 4.5, 1.0), 36), eplan=((5.5, 4.5, 54), (5.5, 5.5, 0), 34), dpass=((-4.0, -7.0, 1.75), (.2, -3.8, 1.75), 66), dfeed=((4.7, -9.6, 7.0), (.4, -3.3, 3.2), 50), dair=((29, -33, 15), (5.5, -4, 1.8), 40), dgate=((13.6, -19.5, 1.75), (10.2, -4, 3.4), 60), dyard=((-3.9, -12.9, 1.75), (.2, -2.0, 3.0), 66), dway=((-2.4, -21.5, 1.75), (.6, -4, 4.2), 56), dhall=((14.0, -7.2, 1.85), (9.0, -.9, 1.35), 74), dplan=((6, -6, 46), (6, -5.0, 0), 32), both=((.3, -8.6, 2.2), (-.5, 2, 2.75), 60), works=((5.4, -8.2, 1.75), (.6, .8, 3.3), 64), shelter=((.9, -5.3, 3.0), (2.15, .1, -.2), 52), kitp=((12.4, -22.5, 5.2), (12.4, 0, 1.7), 37), kitn=((9.6, -15.5, 11), (9.6, 0, .9), 40), drear=((-12.5, 3.2, 7.6), (.5, 3.6, 4.7), 50), kitf=((13.3, -24, 7.0), (13.3, 0, 1.9), 38), kith=((9.3, -23, 4.6), (9.3, 0, 5.4), 38), kitb=((7.2, -13.0, 3.4), (7.2, 0, .95), 36), hut=((6.6, -6.4, 2.6), (2.3, .3, 1.0), 44))
 V_ = {f"{a}_{t}": (a, *NIGHT[a], t) for a in NIGHT for t in ("day", "night")}; last = None
 for n, (w, a, b, fv, t) in V_.items():
     if WANT != "all" and n not in WANT.split(","): continue
-    clear(); PIT.clear(); world(w); ground(); look(a, b, fv); light(t, 0)
+    clear(); PIT.clear(); LAND.clear(); world(w); ground(); look(a, b, fv); light(t, 0)
     if t == "day": [setattr(o.data, "energy", o.data.energy*.45) for o in OBJ if o.type == "LIGHT"]
-    MATS.get("Glow") and setattr(MATS["Glow"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], "default_value", 1.15 if t == "day" else 1.7); shoot(f"{OUT_}/{n}.png"); n == "dair_day" and "save" in sys.argv and bpy.ops.wm.save_as_mainfile(filepath=H_+"/Daughter_Small_v01.blend", relative_remap=True, copy=True)
+    MATS.get("Glow") and setattr(MATS["Glow"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], "default_value", 1.15 if t == "day" else 1.7); shoot(f"{OUT_}/{n}.png"); n == "dair_day" and "save" in sys.argv and bpy.ops.wm.save_as_mainfile(filepath=H_+"/Daughter_Small_v01.blend", relative_remap=True, copy=True); n == "eair_day" and "save" in sys.argv and bpy.ops.wm.save_as_mainfile(filepath=H_+"/Daughter_Slope_v01.blend", relative_remap=True, copy=True)
 if "export" in sys.argv:
     EXP = 1; J = {p.name: dict(triangles=p.tris(), materials=sorted(set(p.m))) for p in kit.ALL}; [J[p.name].update(size_m=[round(max(v[k] for v in p.v)-min(v[k] for v in p.v), 2) for k in (0, 1, 2)], z_m=[round(f(v[2] for v in p.v), 2) for f in (min, max)]) for p in kit.ALL]; json.dump(J, open(H_+"/stats.json", "w"), indent=1); clear(); [put(p.name, i*5, 0, snow=0.) for i, p in enumerate(kit.ALL)]; X = list(OBJ); [setattr(o.data.materials[0], "name", o.data.materials[0].name) for o in X]
     for i, o in enumerate(X): o.data.transform(M.Translation((-i*5, 0, 0))); o.name = kit.ALL[i].name; o.location = (i*5, 0, 0); a = o.data.uv_layers.get("macro"); a and o.data.uv_layers.remove(a)
