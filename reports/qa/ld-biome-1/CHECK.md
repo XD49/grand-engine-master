@@ -1,4 +1,39 @@
-# Check: LD-BIOME-1 at 12 km, third version, 14 sub-biomes
+# Check: LD-BIOME-1 at 12 km, fourth version (Level Designer)
+
+**SEND BACK, for two claims.** The borders inside a tier still run straight for more than 200 m. The 6 % rail is reached by zigzags that no train can follow. The 14 sub-biomes hold on all 50 seeds.
+
+Checked at `64146ad14`, 25 Dec, park read to add 248. I opened all three pictures. I counted all 50 lands again from the tool's own files, and built the rail again on seeds 1 to 8. The land is the new 12 km land in the LD tools, not the game's land.
+
+1. **"The longest straight run inside a tier is now 189 m on 50 seeds" is wrong.** `border_straight.py` starts a run only at every second border point (`far()`, `range(0,N,2)`). The bending uses the same measure, so it cures only the runs that the tool can see. I ran the same tool with every point as a start and changed nothing else. The longest run is 196 to 308 m, middle 224 m. It is over 200 m on 49 of 50 seeds. The worst are seed 46 (308 m), 22 (272 m) and 18 (265 m).
+2. **The tool's own check could not see this.** The search from a given point is right. The fault is in which points it starts from. The numbers for the third version (277 to 402 m) are lower limits for the same reason.
+3. **"No rail line is steeper than 6 %" is true only for a line that zigzags.** The tool walks on a 10 m grid and turns back and forth to spread the climb. On seeds 1 to 8, 22 of 32 lines turn back within about 60 m at least once. Seven lines do it ten times or more. Line B on seed 1 does it 24 times. See the picture.
+
+![Three rail lines with every point kept](rail_zigzag.png)
+
+4. **`rail_seed1.png` hides the zigzags.** The tool keeps every sixth point only (`biomes12.py`, `railway()`). So line B is written as 2.9 km, but the line drawn is about 1.6 km long.
+5. **The page says only "tight curves are not counted".** It does not say that the 6 % depends on them. So the steepness and the 4 m cuts are not known for a line with real curves.
+
+**Holds up, by my own count on 50 seeds:**
+- Every sub-biome has 1 km² or more and a patch of 28 ha or more. The least land and the smallest largest patch agree with the table.
+- No sub-biome crosses its tier.
+- The rule stepped in on seed 20 only.
+- In `erase_test.json` all 56 tests end with none short and no tier changed. I read the file and did not run the tests again.
+- The top is in tier 3 on 50 of 50 seeds, and in High basins on 17.
+- Patches over 64 ha: 35.7 a seed.
+- Each boss is 1.5 times as far as the one before. All four are on foot. Boss 2 and 3 are near their limit on 22 and 24 seeds.
+- The start's sub-biome is 19, 18 and 13 seeds.
+- Borders between tiers: 851 m at most, also with every start. The middle seed is 578 m, not 572.
+- My notes on "cannot be missing", the summit, the 64 ha and the bosses are worked in.
+
+**For the Lead:**
+- Add 248 accepted this page and put `ld-world-5-rail` on card ld-world-1. The rail there is the one in points 3 and 4.
+- LD-GIANT-5 asks for tier borders under 400 m. That needs the measure from point 1 repaired first.
+
+---
+
+## Older check
+
+### Check: LD-BIOME-1 at 12 km, third version, 14 sub-biomes
 
 **SEND BACK for one claim.** "No border inside a tier is straight for more than 200 m" is not true by the page's own words. The bosses and the 14 sub-biomes hold up.
 
