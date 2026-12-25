@@ -4,6 +4,51 @@ State: both cuts are on two-handed Mixamo clips and pass the test. The Lead watc
 
 ## Weak points first
 
+### Round 3: the Lead's three rulings of 12-25 (too near, quiet outside the reach, the overhead feet)
+
+Weak points of this round first:
+
+A. **The slide's cap is 0.7 m, not the "about 0.4 m" of the ruling.** With 0.4 m the first blow from the nearest stand is 34 cm off the wood (40 cm tree, run with the cap set to 0.4). The nearest he can stand is 0.31 to 0.36 m from the drawn bark, and the clip's blow lands 1.0 m from it, so the first swing needs up to 0.69 m. It is one number, `standBackMaxM` in Loop/LoopSwing.cs. The slide runs over the wind-up; how fast that looks is not judged here, and no film was made.
+B. **On the 40 cm tree the axe's head is inside the drawn trunk away from the hit: 51 to 57 frames in 24 blows, also from a good stand.** The gate line is red there. I think the sideways arc meets the side of a fat trunk before it reaches the aimed point on the front; that is not proved. On the 20 cm tree it is 0 frames from the usual stand and 1 to 3 frames while he slides. This line now uses the drawn radius (the Checker's note 5); with the old half radius it read 0.
+C. **An enemy beside a far tree.** The press is held back whenever the crosshair lies straight on wood out of reach. The gun rig lets the axe hit an enemy in front of him (LoopGun.cs, not my file) and does not know the new rule, so with the crosshair on a far tree and an enemy in his arc he will not swing. Not tested, not mended.
+D. A second line had to be silenced too: "nothing to cut there" with the refusal sound, from Loop/LoopCraft.cs (a press that starts no swing). It stays for a press at something that is not wood.
+E. The asked stands 0.6, 0.9 and 1.3 m became 0.56 to 0.73, 0.73 and 1.16 m: he cannot get nearer than his body and the trunk allow, and the walk stops a little early. On the 40 cm tree "0.6" and "0.9" are the same place (0.71 and 0.73 m).
+F. In the runs asked at 1.3 m the overhead part is red: that stand is outside the lying wood's reach, so no blow is made. It is the test's stand, not a fault. The overhead cut from too near was not changed (its head was on the wood from 0.68 m on in the old sweep).
+G. The overhead feet: the cause is found only in part (below).
+H. The old Loop gate, padcarry and the sleeper gate were not run again on this round's code. No films or stills of this round.
+
+What changed:
+- Dig2/Dig2Rig.cs (not my file; the Lead's word): a new hook `AxeWoodTooFar`. With the axe out and the hook true, a press starts no swing: no air swing, no words, no sound.
+- FireScene/WoodAxe.cs: `WoodTooFar()`: he has no wood in reach and the crosshair lies straight on a standing tree, or on a lying piece the axe could cut.
+- Loop/LoopCraft.cs: "nothing to cut there" is not said for such a press.
+- Loop/LoopSwing.cs: a sideways swing begun nearer than 1.0 m from the drawn bark (`sideStandM`) moves him back to it over the wind-up, through the character's own collision (no jump through things), at most `standBackMaxM`.
+- Loop/Editor/AxeWorldGate.cs: the two "outside the reach" lines now also need no swing started, no new line on the screen, no refusal sound; the tree's size and the slide's cap can be set; the trunk line uses the drawn radius; a feet line.
+
+Too near, the head to the wood in the frame of every hit (limit 10 cm; axe_too_near_tree_series.txt):
+
+| tree (drawn) | he stood, from the middle / from the bark | he went back | head to wood, furthest | blows |
+|---|---|---|---|---|
+| 20 cm (40) | 0.56 / 0.36 m | 0.64 m | 7 cm | 6 of 6 |
+| 20 cm (40) | 0.73 / 0.53 m | 0.47 m | 7 cm | 6 of 6 |
+| 20 cm (40) | 1.16 / 0.96 m | 0.04 m | 0 cm | 6 of 6 |
+| 40 cm (80) | 0.71 / 0.31 m | 0.69 m | 0 cm | 24 of 24 |
+| 40 cm (80) | 0.73 / 0.33 m | 0.67 m | 8 cm | 24 of 24 |
+| 40 cm (80) | 1.16 / 0.76 m | 0.24 m | 0 cm | 24 of 24 |
+| 40 cm (80), cap 0.4 m | 0.71 / 0.31 m | 0.69 m over the blows | 34 cm | 24 of 24 |
+
+Before the slide the same stands gave 24 to 44 cm (20 cm tree). The blow counts and the tree's fall are unchanged.
+
+Outside the reach (both lines green in the main file): at 1.58 m from the tree and with his chest 1.53 m from the log's bark, 3 s of the cut held start 0 swings, put no new line on the screen and play no refusal sound; the dig rig held the press back in 90 frames.
+
+The overhead feet (32 x 32 cm against 15 x 7):
+- The box in the gate is drawn along the world's axes round the feet's world places. So it grows when he turns, and it reads differently by which way he happens to face. It is a poor measure and I had not said so.
+- His body's own place does not move in the overhead cut: 0 x 0 cm.
+- Against his body the left foot moves 17 cm sideways, 8 cm forward and back, 3 cm up; furthest 18 cm, after the fourth blow. That is the clip's own step.
+- So the rest of the 31 cm is his body turning on the spot with the feet carried round. I think it turns to the next cut point after a round comes off; that is not proved.
+- The big box shows only when he stands 0.8 to 0.9 m from the log (also on the old reach: 33 and 32 cm at 0.81 and 0.90 m, 12 to 17 cm elsewhere). One run gave 32 x 32; four others at the same stand gave about 31 x 10. I do not know why that one differs.
+
+### Rounds 1 and 2 (as checked)
+
 0. The reach, by the Lead's ruling of 12-25 ("a blow counts only where the head lands within 10 cm of the wood"; no arm stretching, no step-in). Changed in FireScene/WoodAxe.cs:
 
 | | old | new | how it is measured |
