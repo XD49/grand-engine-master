@@ -212,7 +212,9 @@ Owed notes from the Checker's pass on the clothes merge:
 - "He carries the tree with the rifle on his back" is true of 4 runs only: e8fe272f2 run 14, 4488e786a runs 21, 23, 25. In the other six he died at the felled tree before he had it (run 11 took it after the death line).
 - The exception lines in `log_lines.txt` name where they come from (the UIElements render chain), not what the error is. The error's own text is not on the page yet.
 
-## The hull creep (12-25): NOT a game bug. It was the bot's route
+## The hull creep (12-25): WRONG as first written ("NOT a game bug"). It WAS a game bug: see the correction in the last section
+
+**Read this section as history. The boulders were the old test's maze, now removed.**
 
 - Proof: `reports/sleeper1/hull_creep_readout.txt` (three stuck points, seed 1, 20:00 start). At (1.5, -135.7), 8 m from the wake spot, the ground 0.2 m ahead of his feet reads +2.18 m on a collider named 'boulder'. Loose snow 0.20 m, slope 10 to 11 degrees, no climb, aim, slide or refuse state, speed 0.00 m/s.
 - Cause: the bots' route rule (`CrashWatchRig.WayOnFoot`) knew only the wreck's own colliders. It drew the way through a lone world boulder. He pushed against it for 80 s.
@@ -248,6 +250,10 @@ Facts: `reports/world/crash-watcher/facts34night_seed1.txt`.
 ### Weak points first
 - **Seed 2 is red on the night gate, check 4.** With the maze out he reaches the hull, but there is no standing way from his place to the wood pile (7 m). He sticks 3.5 m short on every trip. The probe put him back 4 times; warmth 0, health 6, 4 feeds. Cause not found. `cw34_seed2_maze_out.txt`.
 - **The sheet-loader coder reports a seed 1 red on their build** (1f88dd04e plus their loader): stuck between the hull nose and the snow bank, coming back with a lath. It does not repeat on this branch in 5 full seed 1 nights. Open.
+- **OPEN BUG, seed 1, cause unknown: he can stick between the hull nose and the snow bank, coming back from the wood pile with a lath.** My own run cw34_1e (seed 1, no loader, before the maze fix): stuck 11 times at (-22.8, -151.7) going toward (-22.6, -152.3); the probe put him at his place. That is 1 of 9 full seed 1 nights in my logs. The loader coder's red run is the same spot and leg (their lines name COL_BERM_Wedge_Nose_Open and HULL_Nose within 0.7 m, and the lath he carries). The nearest boulder was 12 m off, so the maze does not explain it. The Checker found the match; I had not listed it. A forced run carrying a lath through that gap is owed.
+- **Seed 2's stick is a different place:** about (21.9, -131.6), on the way OUT to the pile, hands empty.
+- **No plain Play has printed the "boulders taken out" line.** Only bot runs show it. The Lead's hand gate will be the first.
+- **The gate result lines for e355da9f3 are in `gates_e355da9f3.txt`**, with the edit-mode result line (598 passed, 1 failed of 608, 9 skipped).
 - **The F key has one open case.** See below.
 - **No picture proves the rock bank and the maze are never drawn.** The proof is the frame number: frame 5 and frame 4 after the scene loads.
 - **Coder 6's merge was pushed before its gates ran.** They ran after and are green.
