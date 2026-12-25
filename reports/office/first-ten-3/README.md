@@ -11,7 +11,7 @@ Bugs only: there are no survival, fairness or time-to-death findings here.
 | **3 RIFLE** (beam and name; pick up; hands empty before) | **BUG**: from the wake spot and from halfway the name does not read. Close up it reads, and F took it on the first try. A rifle shows on his body at 0.9 s of the first start: [wake](seed1/06_rifle_from_wake.png), [halfway](seed1/07_rifle_halfway.png), [close](seed1/08_rifle_close.png), [taken](seed1/10_rifle_after_F.png), [0.9 s](seed1/02_first_start_0.9s.png) | **BUG** (same): [wake](seed2/07_rifle_from_wake.png), [halfway](seed2/08_rifle_halfway.png), [close](seed2/09_rifle_close.png), [taken](seed2/11_rifle_after_F.png), [0.8 s](seed2/02_first_start_0.8s.png) | **BUG** (same): [wake](seed3/07_rifle_from_wake.png), [halfway](seed3/08_rifle_halfway.png), [close](seed3/09_rifle_close.png), [taken](seed3/11_rifle_after_F.png), [0.9 s](seed3/02_first_start_0.9s.png) |
 | **4 KEYS** (F12 off: I, F3, H, Insert, P dead; Alt+R/F5/F9 live; F12 on: back) | **OK**: [I off](seed1/12_f12_off_I.png), [P off](seed1/16_f12_off_P.png), [I on](seed1/56_life2_f12_on_I.png), [P on](seed1/60_life2_f12_on_P.png) | **OK**: stills `seed2/*f12*` | **OK**: stills `seed3/*f12*` |
 | **5 TEXTS** (no "/ 500 kg"; no prompt while dead) | **OK**: [pack](seed1/05_pack_open_f12_off.png), [dead](seed1/23_death1_restart_04.0s.png) | **OK**, and he died 2.5 m from a dead crewman with no prompt: [pack](seed2/06_pack_open_f12_off.png), [dead](seed2/23_death1_restart_04.0s.png) | **OK**: [pack](seed3/06_pack_open_f12_off.png) |
-| **6 NOSE PINCH** (only count the stops) | **OK**: 2 stops in 2 laps, 0 within 4 m of the gap. [runlog](seed1/runlog_seed1.txt), the "6:" and STUCK lines | seed 1 only | seed 1 only |
+| **6 NOSE PINCH** (only count the stops) | **BUG**: **2 stops in 2 laps at the pinch** (-23.0, -151.6), one on each leg back to his place. [runlog](seed1/runlog_seed1.txt), the STUCK lines. (Corrected: the first push said 0, because it counted around the wrong point.) | seed 1 only | seed 1 only |
 
 NOT DONE in point 5: no death fell beside the lying rifle. On every seed the bot had already picked the rifle up before the machines came.
 
@@ -70,7 +70,7 @@ The switches were read directly: WoodFireRig.DebugShown, SnowRig.InfoRowsShown, 
 
 ## 6. The nose pinch, seed 1
 
-The gap is at (-23.6, -157.5), between HULL_Nose and COL_BERM_Wedge_Nose_Open. There were 2 laps, his place ↔ the pile: **2 stops, 0 of them within 4 m of the gap**. He passed 0.5 m from it. Both stops were at (-23.0, -151.6), touching COL_BERM_Wedge_Nose_Open, HULL_Nose and his body keep-out, about 1 s each, and the way went on. I did not chase them.
+**Corrected after the first push.** The probe counted stops within 4 m of a gap it worked out itself at (-23.6, -157.5), and reported 0. The pinch the director sticks at is near **(-23.2, -151.6)**, as the Lead noted. Both of the stops were there, so the count is **2 stops in 2 laps** (his place to the pile and back, twice). Both stops came on the leg from the pile back to his place, at (-23.0, -151.6), touching COL_BERM_Wedge_Nose_Open, HULL_Nose and his body keep-out, with the ground falling 0.2-0.3 m ahead. Each stop was about 1 s and then the way went on (the leg took 10 s, against 7-32 s for the leg to the pile). I did not chase them.
 
 ## Files
 
