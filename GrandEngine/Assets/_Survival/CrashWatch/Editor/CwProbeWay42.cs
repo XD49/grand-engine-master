@@ -2,7 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using GE.Survival.Core;
+using GE.Survival.Fire;
 using GE.Survival.FireScene;
+using GE.Survival.Loop;
 using GE.Survival.Loop.EditorTools;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -224,7 +226,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             string piece = "-";
             if (wf != null && wf.Live != null)
             {
-                var t = wf.TwinOf(wf.Live); var col = t ? t.Col : null;
+                var tw = wf.GetType().GetMethod("TwinOf")?.Invoke(wf, new object[] { wf.Live }) as Component; var col = tw ? tw.GetComponent<CapsuleCollider>() : null; // by reflection: the hold's assembly is not referenced here
                 piece = col ? $"the {wf.Live.Name}'s collider {col.GetType().Name}: enabled {col.enabled}, trigger {col.isTrigger}, layer {LayerMask.LayerToName(col.gameObject.layer)}, its rigidbody kinematic {(col.attachedRigidbody ? col.attachedRigidbody.isKinematic.ToString() : "none")}; ignores his controller {Physics.GetIgnoreCollision(col, cc)}; layers collide {!Physics.GetIgnoreLayerCollision(col.gameObject.layer, cc.gameObject.layer)}; its box {col.bounds.size.x:0.00} x {col.bounds.size.y:0.00} x {col.bounds.size.z:0.00}, its middle {Flat(col.bounds.center - pl.position).magnitude:0.00} m from him"
                                  : "the piece in the hands has no collider twin";
             }
