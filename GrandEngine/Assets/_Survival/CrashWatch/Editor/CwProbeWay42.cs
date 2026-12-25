@@ -21,7 +21,9 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static partial class CwProbe
     {
         static bool Cw42o => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42open") >= 0;
-        static bool Cw42 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42") >= 0 || Cw42o;
+        static bool Cw42w => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42wake") >= 0;
+        static bool Cw42r => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42rise") >= 0;
+        static bool Cw42 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42") >= 0 || Cw42o || Cw42w || Cw42r;
         static bool Cw43 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw43") >= 0;
         static Transform site42;
         static string W42(Vector3 p) { if (!site42) return ""; var l = site42.InverseTransformPoint(p); return $"wreck ({l.x:+0.0;-0.0}, {l.z:+0.0;-0.0})"; }
@@ -145,16 +147,39 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"        overlap recovery set back to {cc.enableOverlapRecovery}");
         }
         // walk a list of points with W held and the mouse on the next point; held = under 0.3 m in 2.5 s
-        static bool walkThrough42; static int walkHeld42; static float walkS42, tr42;
+        static bool walkThrough42; static int walkHeld42; static float walkS42, tr42; static int tightF42, nF42;
+        // near a wreck part: any solid thing within 2.5 m that is not the ground, his own body or the body keep-out
+        static bool NearWreck42(Transform pl, CharacterController cc)
+        {
+            foreach (var c in Physics.OverlapSphere(pl.position + Vector3.up * 0.9f, 2.5f, ~0, QueryTriggerInteraction.Ignore))
+            { if (c == cc || c.transform.IsChildOf(pl) || c.name.StartsWith("Chunk") || c.name.Contains("ground") || c.name == "body keep-out" || Physics.GetIgnoreCollision(cc, c)) continue; return true; }
+            return false;
+        }
+        static GE.Survival.Move.MoveBody Body42() { var pl = T.Player; var b = pl ? pl.GetComponentInChildren<GE.Survival.Move.MoveBody>() : null; if (b) return b; foreach (var m in Object.FindObjectsByType<GE.Survival.Move.MoveBody>(FindObjectsSortMode.None)) if (m.Settings && m.Spec == m.Settings.player) return m; return null; }
+        static string BodySay42(GE.Survival.Move.MoveBody b) => b ? $"MoveBody: slope {b.SlopeDeg:0.0} deg, refused {b.Refused}, scramble {b.Scramble}, sliding {b.Sliding}, hands {b.Hands}, sprinting {b.Sprinting}, speed share {b.SpeedShare:0.00}, sunk {b.Sunk:0.00}, plough {b.Plough:0.00}, loose {b.Loose:0.00}, kind {b.Kind}, stamina {b.Stamina:0}, exhausted {b.Exhausted}, cap {(b.Settings ? b.Settings.slope.walkCapDeg : -1):0}, refuse-up {(b.Spec != null ? b.Spec.refuseUpDeg : -1):0}, stretch {b.Stretch:0.00}" : "no MoveBody found";
+        // the real surface (first hit down, not him), every 0.25 m along a heading
+        static string Profile42(Vector3 at, Vector3 dir, float from, float to, Transform pl)
+        {
+            var o = new List<string>(); float prevY = float.NaN;
+            for (float m = from; m <= to + 1e-3f; m += 0.25f)
+            {
+                var q = at + dir * m; float y = float.NaN; string nm = "-";
+                foreach (var h in Physics.RaycastAll(q + Vector3.up * 6f, Vector3.down, 12f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance)) { if (h.collider.transform.IsChildOf(pl) || h.collider.name == "body keep-out") continue; y = h.point.y; nm = h.collider.name; break; }
+                float deg = float.IsNaN(prevY) || float.IsNaN(y) ? float.NaN : Mathf.Atan2(y - prevY, 0.25f) * Mathf.Rad2Deg; prevY = y;
+                o.Add($"{m:+0.00;-0.00}:{y:0.00}{(float.IsNaN(deg) ? "" : $"({deg:+0;-0})")}{(nm.StartsWith("Chunk") ? "" : " " + nm)}");
+            }
+            return string.Join(" ", o);
+        }
         static IEnumerator Walk42(List<Vector3> pts, float maxS, string what, bool pushTest)
         {
             var pl = T.Player.transform; var cam = T.Camera; walkThrough42 = false; walkHeld42 = 0; float t0 = Time.time, progT = Time.time; var progAt = pl.position; int k = 0; bool tested = false;
-            GateInput.Hold(Key.W, true); pre42.Clear(); preT42 = -9f; var cc42 = pl.GetComponent<CharacterController>();
+            GateInput.Hold(Key.W, true); pre42.Clear(); preT42 = -9f; var cc42 = pl.GetComponent<CharacterController>(); tightF42 = 0; nF42 = 0;
             while (Time.time - t0 < maxS && !Dead30)
             {
-                var me = pl.position; while (k < pts.Count - 1 && Flat(pts[k] - me).magnitude < 0.9f) k++;   // 12-25: 0.45 m was inside the circle he turned round the point
+                var me = pl.position; bool tight = NearWreck42(pl, cc42); float passR = tight ? 0.35f : 0.9f, aheadM = tight ? 0.8f : 3f; if (tight) tightF42++; nF42++;
+                while (k < pts.Count - 1 && Flat(pts[k] - me).magnitude < passR) k++;   // 12-25: open snow 0.9 m (0.45 was inside the circle he turned round a point); near wreck parts 0.35 m (Lead: the gaps are as wide as he is)
                 if (k == pts.Count - 1 && Flat(pts[k] - me).magnitude < 0.35f) { walkThrough42 = true; break; }
-                int ka = k; while (ka < pts.Count - 1 && Flat(pts[ka] - me).magnitude < 3f) ka++;   // 12-25: steer from his body to a point 3 m on, aimed 20 m out (from the camera behind him a near point swung round)
+                int ka = k; while (ka < pts.Count - 1 && Flat(pts[ka] - me).magnitude < aheadM) ka++;   // 12-25: steer from his body to a point 3 m on, aimed 20 m out (from the camera behind him a near point swung round)
                 var hd = Flat(pts[ka] - me); if (hd.magnitude < 0.05f) hd = Flat(pts[k] - me); var steer = me + hd.normalized * 20f + Vector3.up * 1.2f;
                 Aim30(cam, steer, 30f); Note42(pl, cc42, pts[k]);
                 if (Cw42o && Time.time - tr42 > 1f) { tr42 = Time.time; var dd = steer - cam.transform.position; float yw = Mathf.Atan2(dd.x, dd.z) * Mathf.Rad2Deg; var v = Flat(cc42.velocity);
@@ -172,6 +197,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return null;
             }
             GateInput.Hold(Key.W, false); walkS42 = Time.time - t0; yield return Seconds(0.3f);
+            if (Cw42o || Cw42w || Cw42r) Say($"      {what}: the careful steering near wreck parts on {(nF42 > 0 ? 100f * tightF42 / nF42 : 0f):0}% of frames");
         }
         static List<Vector3> Thin42(List<Vector3> w, float every = 0.75f) { var o = new List<Vector3>(); if (w == null || w.Count == 0) return o; o.Add(w[0]); foreach (var p in w) if (Flat(p - o[o.Count - 1]).magnitude >= every) o.Add(p); if (o[o.Count - 1] != w[w.Count - 1]) o.Add(w[w.Count - 1]); return o; }
         static void Noon42()
@@ -200,6 +226,66 @@ namespace GE.Survival.CrashWatch.EditorTools
             GateInput.End();
             Say($"RESULT cw42open seed {T.Seed}: {ok} of {n} open-snow walks arrived");
             Done(0);
+        }
+
+        // ================= cw42wake (12-25): the careful steering near the wreck: seed 1, the wake spot to his hull place (the first ten run: 0 holds) =================
+        static IEnumerator Run42Wake()
+        {
+            yield return Up6(); { float t = Time.time; while ((CrashWatchRig.I == null || !CrashWatchRig.I.CrashLaid || T == null || T.Player == null) && Time.time - t < 240f) yield return null; }
+            var r = CrashWatchRig.I; if (r == null || T == null) { Say("the world did not come up"); Done(2); yield break; }
+            cb30 = Object.FindAnyObjectByType<ColdBody>(); deaths30 = cb30 ? cb30.Deaths : 0;
+            Say($"=== OFFICE-WALK-PROOF near the wreck, seed {T.Seed}: Walk42 from the wake spot to his hull place along the game's way on foot; nothing forced (no clock, no machines held) ===");
+            GateInput.Begin(); yield return Seconds(1f); yield return GateInput.Click(); yield return Seconds(0.5f);
+            var pl = T.Player.transform; var hb = r.HullBodyAt; var way = r.WayOnFoot(pl.position, hb);
+            Say($"  from {P42(pl.position)} to {P42(hb)}: {(way == null ? "NO way on foot" : way.Count + " points")}");
+            int ok = 0;
+            for (int n = 0; n < 1 && way != null; n++)
+            {
+                var pts = Thin42(way, 0.5f); pts[pts.Count - 1] = hb;
+                yield return Walk42(pts, 120f, "wake to hull", false); if (walkThrough42) ok++;
+                Say($"  wake to hull: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times, {Flat(hb - pl.position).magnitude:0.00} m from his place");
+            }
+            GateInput.End(); Say($"RESULT cw42wake seed {T.Seed}: {ok} of 1 arrived"); Done(0);
+        }
+
+        // ================= cw42rise (12-25): the leg 3 hold on open snow at (22.5, -154.8), three times =================
+        static IEnumerator Run42Rise()
+        {
+            yield return Up42(); var r = CrashWatchRig.I; if (r == null || T == null) { Say("the world did not come up"); Done(2); yield break; }
+            Say($"=== OFFICE-RISE seed {T.Seed}: the open-snow hold 20 m east of the wreck, 3 tries; how steep, what MoveBody says, and W to the side, Shift, a jump ===");
+            Noon42(); GateInput.Begin(); yield return Seconds(1f); yield return GateInput.Click(); yield return Seconds(0.5f);
+            var pl = T.Player.transform; var cc = pl.GetComponent<CharacterController>(); var cam = T.Camera; var b = Body42();
+            Say($"  {BodySay42(b)}; the controller: slope limit {cc.slopeLimit:0} deg, step {cc.stepOffset:0.00} m, radius {cc.radius:0.00}");
+            var start = new Vector3(31.4f, 0f, -154.8f); var west = Vector3.left;
+            System.Func<Vector3, List<Vector3>> Line = a => { var l = new List<Vector3>(); var d = Flat(start - a); for (float m = 0.75f; m < d.magnitude; m += 0.75f) { var q = a + d.normalized * m; l.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); } l.Add(new Vector3(start.x, r.GroundY(start.x, start.z), start.z)); return l; };
+            for (int tr = 1; tr <= 3 && !Dead30; tr++)
+            {
+                yield return Walk42(Line(pl.position), 60f, $"try {tr}: to the start at (31.4, -154.8)", false);
+                var pts = new List<Vector3>(); for (float m = 0.75f; m <= 25f; m += 0.75f) { var q = start + west * m; pts.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); }
+                yield return Walk42(pts, 30f, $"try {tr}: west with W", false);
+                var at = pl.position; bool held = !walkThrough42;
+                Say($"  try {tr}: {(held ? $"HELD at {P42(at)}" : $"went through to {P42(at)}")}, {Flat(at - new Vector3(22.5f, 0f, -154.8f)).magnitude:0.00} m from the first hold place");
+                if (!held) continue;
+                Say($"  try {tr}: {BodySay42(b)}");
+                Say($"  try {tr}: the surface along his way (m from him: height(deg) [thing if not the ground]): {Profile42(at, west, -2f, 4f, pl)}");
+                Say($"  try {tr}: the surface 1 m to each side: north {Profile42(at + Vector3.forward, west, 0f, 3f, pl)} | south {Profile42(at + Vector3.back, west, 0f, 3f, pl)}");
+                // what a player tries: W a little to each side, Shift+W, Space with W
+                foreach (var (how, yaw, shift, jump) in new[] { ("W 25 deg north of it", -25f, false, false), ("W 25 deg south of it", 25f, false, false), ("Shift+W", 0f, true, false), ("Space with W", 0f, false, true) })
+                {
+                    var a0 = pl.position; var dir = Quaternion.Euler(0f, yaw, 0f) * west; float t = Time.time; int jumps = 0; float jt = -9f; bool sawRef = false, sawScr = false, sawSl = false;
+                    GateInput.Hold(Key.W, true); if (shift) GateInput.Hold(Key.LeftShift, true);
+                    while (Time.time - t < 4f) { Aim30(cam, pl.position + dir * 20f + Vector3.up * 1.2f, 30f); if (jump && Time.time - jt > 1.2f) { jt = Time.time; jumps++; yield return GateInput.Tap(Key.Space); } if (b) { sawRef |= b.Refused; sawScr |= b.Scramble; sawSl |= b.Sliding; } yield return null; }
+                    GateInput.Hold(Key.W, false); GateInput.Hold(Key.LeftShift, false); yield return Seconds(0.4f);
+                    float west2 = a0.x - pl.position.x;
+                    Say($"    {how}: {Flat(pl.position - a0).magnitude:0.00} m moved, {west2:+0.00;-0.00} m further west, up {pl.position.y - a0.y:+0.00;-0.00} m{(jump ? $", {jumps} jumps" : "")}; refused seen {sawRef}, scramble {sawScr}, sliding {sawSl}; now {P42(pl.position)}");
+                    // back to the hold spot along W (no teleport) for the next way
+                    yield return Walk42(new List<Vector3> { new Vector3(at.x + 0.6f, at.y, at.z) }, 10f, "back to the hold spot", false);
+                }
+                // then walk back east 10 m before the next try
+                var back = new List<Vector3>(); for (float m = 0.75f; m <= 10f; m += 0.75f) { var q = pl.position - west * m; back.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); }
+                yield return Walk42(back, 20f, "back east", false);
+            }
+            GateInput.End(); Say($"RESULT cw42rise seed {T.Seed}: done"); Done(0);
         }
 
         // ================= cw42: the seed 2 way proof =================
