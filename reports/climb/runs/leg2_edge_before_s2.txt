@@ -1,0 +1,72 @@
+the climber: gear False, slopes without gear True, hands state False
+round his start (45 m): 51 places with a ledge, 966 places at the foot of steep ground
+   ok   EDGE 10 snow drops to go over
+EDGE drop 1 (42 deg, 3.5 m), gear False, Space just before the edge: at (-4.6, -17.7, -128.9), 36 deg under him, 50 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 1 (42 deg, 3.5 m), gear False, Space on the first steep step: at (-5.5, -18.4, -128.9), 50 deg under him: JUMPS, 0.46 m up, took hold False
+WALK8 drop 1, gear False, W alone: 9.0 m in 4 s, the whole way; no climb; fastest 4.8 m/s, sliding 0.4 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height -7.4 m; toe under the snow top at most: walking 8 cm (his marker 0)
+EDGE drop 2 (46 deg, 4.0 m), gear False, Space just before the edge: at (-4.0, -17.1, -134.9), 36 deg under him, 50 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 2 (46 deg, 4.0 m), gear False, Space on the first steep step: at (-4.9, -17.8, -134.9), 50 deg under him: JUMPS, 0.46 m up, took hold False
+WALK8 drop 2, gear False, W alone: 9.0 m in 4 s, the whole way; no climb; fastest 7.8 m/s, sliding 1.0 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height -8.6 m; toe under the snow top at most: walking 9 cm (his marker 0)
+EDGE drop 3 (44 deg, 3.6 m), gear False, Space just before the edge: at (-2.7, -16.3, -140.9), 31 deg under him, 51 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 3 (44 deg, 3.6 m), gear False, Space on the first steep step: at (-3.6, -16.9, -140.9), 51 deg under him: JUMPS, 0.47 m up, took hold False
+WALK8 drop 3, gear False, W alone: 9.0 m in 3 s, the whole way; no climb; fastest 7.5 m/s, sliding 0.9 s, in the air 0.1 s, falls 0, hurt 0.0 (machines too), height -8.2 m; toe under the snow top at most: walking 8 cm (his marker 0)
+EDGE drop 4 (44 deg, 3.6 m), gear False, Space just before the edge: at (-9.7, -19.5, -122.6), 38 deg under him, 53 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 4 (44 deg, 3.6 m), gear False, Space on the first steep step: at (-10.1, -19.9, -123.0), 42 deg under him: JUMPS, 0.48 m up, took hold False
+WALK8 drop 4, gear False, W alone: 9.0 m in 5 s, the whole way; no climb; fastest 3.4 m/s, sliding 0.0 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height -7.3 m; toe under the snow top at most: walking 9 cm (his marker 3)
+EDGE drop 5 (47 deg, 4.7 m), gear False, Space just before the edge: at (-1.6, -15.5, -146.9), 31 deg under him, 50 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 5 (47 deg, 4.7 m), gear False, Space on the first steep step: at (-2.5, -16.1, -146.9), 50 deg under him: JUMPS, 0.47 m up, took hold False
+WALK8 drop 5, gear False, W alone: 9.0 m in 3 s, the whole way; no climb; fastest 6.0 m/s, sliding 1.3 s, in the air 0.3 s, falls 0, hurt 0.0 (machines too), height -9.5 m; toe under the snow top at most: walking 8 cm (his marker 4)
+EDGE drop 6 (45 deg, 3.8 m), gear False, Space just before the edge: at (-3.6, -15.4, -152.9), 30 deg under him, 49 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 6 (45 deg, 3.8 m), gear False, Space on the first steep step: at (-4.5, -15.9, -152.9), 49 deg under him: JUMPS, 0.47 m up, took hold False
+WALK8 drop 6, gear False, W alone: 9.0 m in 3 s, the whole way; no climb; fastest 6.2 m/s, sliding 1.4 s, in the air 0.3 s, falls 0, hurt 0.0 (machines too), height -8.8 m; toe under the snow top at most: walking 10 cm (his marker 0)
+EDGE drop 7 (44 deg, 4.4 m), gear False, Space just before the edge: at (-6.0, -15.5, -157.4), 37 deg under him, 52 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 7 (44 deg, 4.4 m), gear False, Space on the first steep step: at (-6.9, -16.1, -157.4), 52 deg under him: JUMPS, 0.47 m up, took hold False
+WALK8 drop 7, gear False, W alone: 9.0 m in 3 s, the whole way; no climb; fastest 6.6 m/s, sliding 1.3 s, in the air 0.2 s, falls 0, hurt 0.0 (machines too), height -9.3 m; toe under the snow top at most: walking 12 cm (his marker 4)
+EDGE drop 8 (44 deg, 3.4 m), gear False, Space just before the edge: at (-8.6, -15.5, -163.2), 31 deg under him, 49 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 8 (44 deg, 3.4 m), gear False, Space on the first steep step: at (-9.5, -16.0, -163.2), 49 deg under him: JUMPS, 0.47 m up, took hold False
+WALK8 drop 8, gear False, W alone: 9.0 m in 6 s, the whole way; no climb; fastest 7.0 m/s, sliding 1.2 s, in the air 0.6 s, falls 1, hurt 2.8 (machines too), height -8.6 m; toe under the snow top at most: walking 6 cm (his marker 2)
+EDGE drop 9 (45 deg, 3.7 m), gear False, Space just before the edge: at (-10.0, -15.0, -169.4), 37 deg under him, 52 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 9 (45 deg, 3.7 m), gear False, Space on the first steep step: at (-10.9, -15.6, -169.4), 52 deg under him: JUMPS, 0.47 m up, took hold False
+WALK8 drop 9, gear False, W alone: 9.0 m in 4 s, the whole way; no climb; fastest 6.2 m/s, sliding 1.1 s, in the air 0.2 s, falls 0, hurt 0.0 (machines too), height -8.5 m; toe under the snow top at most: walking 10 cm (his marker 0)
+EDGE drop 10 (48 deg, 5.0 m), gear False, Space just before the edge: at (-14.6, -15.9, -175.3), 35 deg under him, 53 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 10 (48 deg, 5.0 m), gear False, Space on the first steep step: at (-15.2, -16.5, -174.7), 53 deg under him: JUMPS, 0.48 m up, took hold False
+WALK8 drop 10, gear False, W alone: 9.0 m in 4 s, the whole way; no climb; fastest 6.7 m/s, sliding 0.5 s, in the air 0.1 s, falls 0, hurt 0.0 (machines too), height -9.6 m; toe under the snow top at most: walking 5 cm (his marker 4)
+   ok   EDGE gear False: Space at the top of a slope, going down: 20 jumps of 20 presses
+   ok   EDGE gear False: W alone over 10 drops, wrong holds 0
+EDGE drop 1 (42 deg, 3.5 m), gear True, Space just before the edge: at (-4.6, -17.7, -128.9), 36 deg under him, 50 ahead: NO JUMP (0.48 m up), took hold True
+EDGE drop 1 (42 deg, 3.5 m), gear True, Space on the first steep step: never stood there on his feet, not pressed
+WALK8 drop 1, gear True, W alone: 8.0 m in 8 s, time over; 1 holds; fastest 10.5 m/s, sliding 6.7 s, in the air 0.3 s, falls 0, hurt 8.0 (machines too), height -7.0 m; toe under the snow top at most: walking 8 cm (his marker -4), CLIMBING -4 cm (loose snow there 0; under the solid ground -4; his marker 45) | 1.6 s, 3.3 m out at (-5.3, -18.2, -128.9): TOOK HOLD of ground, the face 45 deg, the snow top there 45 deg, loose snow 0.00 m, going DOWN WRONG
+EDGE drop 2 (46 deg, 4.0 m), gear True, Space just before the edge: at (-4.0, -17.1, -134.9), 37 deg under him, 50 ahead: NO JUMP (0.49 m up), took hold True
+EDGE drop 2 (46 deg, 4.0 m), gear True, Space on the first steep step: never stood there on his feet, not pressed
+WALK8 drop 2, gear True, W alone: 7.3 m in 8 s, time over; 1 holds; fastest 10.7 m/s, sliding 6.9 s, in the air 0.3 s, falls 0, hurt 0.0 (machines too), height -7.3 m; toe under the snow top at most: walking 10 cm (his marker -4), CLIMBING -4 cm (loose snow there 0; under the solid ground -4; his marker 44) | 1.3 s, 2.7 m out at (-4.7, -17.6, -134.9): TOOK HOLD of ground, the face 47 deg, the snow top there 47 deg, loose snow 0.00 m, going DOWN WRONG
+EDGE drop 3 (44 deg, 3.6 m), gear True, Space just before the edge: at (-2.7, -16.3, -140.9), 31 deg under him, 51 ahead: NO JUMP (0.49 m up), took hold True
+EDGE drop 3 (44 deg, 3.6 m), gear True, Space on the first steep step: never stood there on his feet, not pressed
+WALK8 drop 3, gear True, W alone: 7.5 m in 8 s, time over; 1 holds; fastest 10.6 m/s, sliding 6.6 s, in the air 0.3 s, falls 0, hurt 0.0 (machines too), height -7.0 m; toe under the snow top at most: walking 7 cm (his marker -4), CLIMBING -4 cm (loose snow there 0; under the solid ground -4; his marker 44) | 1.5 s, 2.9 m out at (-3.4, -16.7, -140.9): TOOK HOLD of ground, the face 45 deg, the snow top there 46 deg, loose snow 0.00 m, going DOWN WRONG
+EDGE drop 4 (44 deg, 3.6 m), gear True, Space just before the edge: at (-9.5, -19.3, -122.4), 35 deg under him, 44 ahead: NO JUMP (0.49 m up), took hold True
+EDGE drop 4 (44 deg, 3.6 m), gear True, Space on the first steep step: never stood there on his feet, not pressed
+WALK8 drop 4, gear True, W alone: 7.6 m in 8 s, time over; 1 holds; fastest 10.6 m/s, sliding 0.0 s, in the air 0.3 s, falls 0, hurt 48.0 (machines too), height -6.7 m; toe under the snow top at most: walking 10 cm (his marker -2), CLIMBING 13 cm (loose snow there 17; under the solid ground -3; his marker 56) | 1.4 s, 2.7 m out at (-9.9, -19.6, -122.8): TOOK HOLD of ground, the face 46 deg, the snow top there 45 deg, loose snow 0.08 m, going DOWN WRONG
+EDGE drop 5 (47 deg, 4.7 m), gear True, Space just before the edge: at (-1.6, -15.5, -146.9), 31 deg under him, 50 ahead: NO JUMP (0.49 m up), took hold True
+EDGE drop 5 (47 deg, 4.7 m), gear True, Space on the first steep step: never stood there on his feet, not pressed
+WALK8 drop 5, gear True, W alone: 6.5 m in 8 s, time over; 1 holds; fastest 10.5 m/s, sliding 7.3 s, in the air 0.3 s, falls 0, hurt 0.0 (machines too), height -6.8 m; toe under the snow top at most: walking 8 cm (his marker -3), CLIMBING -4 cm (loose snow there 0; under the solid ground -4; his marker 44) | 0.9 s, 1.8 m out at (-2.3, -15.9, -146.9): TOOK HOLD of ground, the face 46 deg, the snow top there 46 deg, loose snow 0.00 m, going DOWN WRONG
+EDGE drop 6 (45 deg, 3.8 m), gear True, Space just before the edge: at (-3.6, -15.4, -152.9), 30 deg under him, 49 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 6 (45 deg, 3.8 m), gear True, Space on the first steep step: never stood there on his feet, not pressed
+WALK8 drop 6, gear True, W alone: 6.6 m in 8 s, time over; 1 holds; fastest 10.5 m/s, sliding 7.0 s, in the air 0.3 s, falls 0, hurt 24.0 (machines too), height -7.0 m; toe under the snow top at most: walking 10 cm (his marker -4), CLIMBING -4 cm (loose snow there 0; under the solid ground -4; his marker 44) | 1.2 s, 2.3 m out at (-4.3, -15.8, -152.9): TOOK HOLD of ground, the face 47 deg, the snow top there 47 deg, loose snow 0.00 m, going DOWN WRONG
+EDGE drop 7 (44 deg, 4.4 m), gear True, Space just before the edge: at (-6.0, -15.5, -157.4), 40 deg under him, 52 ahead: NO JUMP (0.49 m up), took hold True
+EDGE drop 7 (44 deg, 4.4 m), gear True, Space on the first steep step: never stood there on his feet, not pressed
+WALK8 drop 7, gear True, W alone: 6.3 m in 8 s, time over; 1 holds; fastest 10.6 m/s, sliding 7.2 s, in the air 0.3 s, falls 0, hurt 0.0 (machines too), height -6.9 m; toe under the snow top at most: walking 11 cm (his marker -4), CLIMBING -4 cm (loose snow there 0; under the solid ground -4; his marker 44) | 0.9 s, 1.7 m out at (-6.7, -15.9, -157.4): TOOK HOLD of ground, the face 47 deg, the snow top there 47 deg, loose snow 0.00 m, going DOWN WRONG
+EDGE drop 8 (44 deg, 3.4 m), gear True, Space just before the edge: at (-8.6, -15.4, -163.3), 30 deg under him, 49 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 8 (44 deg, 3.4 m), gear True, Space on the first steep step: never stood there on his feet, not pressed
+WALK8 drop 8, gear True, W alone: 7.3 m in 8 s, time over; 1 holds; fastest 10.6 m/s, sliding 0.0 s, in the air 0.5 s, falls 1, hurt 21.4 (machines too), height -6.9 m; toe under the snow top at most: walking 3 cm (his marker -1), CLIMBING -4 cm (loose snow there 0; under the solid ground -4; his marker 44) | 1.4 s, 2.9 m out at (-9.3, -15.8, -163.3): TOOK HOLD of ground, the face 46 deg, the snow top there 46 deg, loose snow 0.00 m, going DOWN WRONG
+EDGE drop 9 (45 deg, 3.7 m), gear True, Space just before the edge: at (-10.0, -14.9, -169.4), 40 deg under him, 52 ahead: JUMPS, 0.49 m up, took hold False
+EDGE drop 9 (45 deg, 3.7 m), gear True, Space on the first steep step: never stood there on his feet, not pressed
+WALK8 drop 9, gear True, W alone: 6.9 m in 8 s, time over; 1 holds; fastest 10.6 m/s, sliding 6.7 s, in the air 0.3 s, falls 0, hurt 16.0 (machines too), height -7.1 m; toe under the snow top at most: walking 10 cm (his marker -4), CLIMBING -4 cm (loose snow there 0; under the solid ground -4; his marker 44) | 1.4 s, 2.7 m out at (-10.7, -15.4, -169.4): TOOK HOLD of ground, the face 48 deg, the snow top there 48 deg, loose snow 0.00 m, going DOWN WRONG
+EDGE drop 10 (48 deg, 5.0 m), gear True, Space just before the edge: at (-14.6, -15.9, -175.3), 34 deg under him, 54 ahead: NO JUMP (0.49 m up), took hold True
+EDGE drop 10 (48 deg, 5.0 m), gear True, Space on the first steep step: never stood there on his feet, not pressed
+WALK8 drop 10, gear True, W alone: 6.4 m in 8 s, time over; 1 holds; fastest 10.6 m/s, sliding 0.0 s, in the air 0.3 s, falls 0, hurt 32.0 (machines too), height -6.9 m; toe under the snow top at most: walking 9 cm (his marker -3), CLIMBING -1 cm (loose snow there 4; under the solid ground -4; his marker 44) | 0.8 s, 1.6 m out at (-15.1, -16.3, -174.8): TOOK HOLD of ground, the face 46 deg, the snow top there 46 deg, loose snow 0.00 m, going DOWN WRONG
+   FAIL EDGE gear True: Space at the top of a slope, going down: 3 jumps of 10 presses
+   FAIL EDGE gear True: W alone over 10 drops, wrong holds 10
+   ok   EDGE no walk killed him
+   ok   errors logged: 0 
+GATE FAILED (2 lines)
+   FAIL EDGE gear True: Space at the top of a slope, going down: 3 jumps of 10 presses
+   FAIL EDGE gear True: W alone over 10 drops, wrong holds 10

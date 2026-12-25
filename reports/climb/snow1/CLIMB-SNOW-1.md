@@ -6,11 +6,11 @@ Coder 6, 25 December. Repaired. W down over the edge of a slope is a walk, a sli
 
 1. **This takes back something the director asked for.** On 23 December he wished to climb down by walking straight at a ledge. I had made slopes do the same (42 to 60 degrees). For slopes that is off now. Ledges and walls are as before.
 2. **To climb down a steep slope there is no way from its top any more.** He slides. On the slope he can still take hold with S, or sideways.
-3. **A high slope can kill him.** Seed 1 has a drop of 12.8 m at (24.5, 13.3, -171.1). W over it: 12 m down in 1.5 s, dead. With the old rule he died in the same run too, so this is not new. It is about 45 m from where he wakes. The gate only names it now and does not walk him over it.
-4. **Slides hurt sometimes.** Of 16 drops of 2.5 to 5 m, two hurt him by a fall: 5.8 and 26.9 of his life. Two more read 8.0 with no fall; I take those for a machine's shot, not checked.
+3. **A high slope can kill him.** Seed 1 has a drop of 12.8 m at (24.5, 13.3, -171.1). W over it: 12 m down in 1.5 s, dead. I saw that in a run whose log I did not keep. With the old rule I only have a run that broke off there with an exception, after which the world was loading again; I take that for the same death. It is about 45 m from where he wakes. The gate only names it now and does not walk him over it.
+4. **Slides hurt sometimes.** Of 16 drops, two hurt him by a fall: 5.8 of his life where he went down 11.7 m (seed 1) and 26.9 where he went down 8.5 m (seed 2). The drops are chosen by their first 2.5 to 5 m, but the ground goes on falling: he went down 2.8 to 11.7 m on seed 1 and 7.3 to 9.5 m on seed 2. Two more read 8.0 with no fall; I take those for a machine's shot, not checked.
 5. **He still climbs UP snow slopes of 42 to 60 degrees.** That is the rule of CLIMB-2 and I left it. Every climb in the gate goes up, on faces of 43 to 56 degrees.
-6. **On seed 2 he stops in the climb while W is held,** at (41.9, -2.8, -111.9), on the snow bank east of the hull. S frees him within 0.6 s. The old rule does the same there. Not repaired.
-7. **One red run of the climb gate is explained by likelihood, not proved.** The first full run had four red lines, on faces this change does not touch: he hung still as if W was never pressed. The test now looks whether its keys are heard and sends them again. The next run passed, and the keys had gone missing three times in it.
+6. **On seed 2 he stops in the climb while W is held,** at (41.9, -2.8, -111.9), on the snow bank east of the hull. S frees him within 0.6 s. The old rule does the same there. Repaired on 26 December, see `CLIMB-BUGS-2.md`.
+7. **One red run of the climb gate is explained by likelihood, not proved.** The first full run had four red lines. Three are on faces this change does not touch. The fourth, lane 55 rock, is a slope of the kind it does touch, but he goes up there and the change only acts on the way down. He stood or hung still as if W was never pressed. The test now looks whether its keys are heard and sends them again. The next run passed, and the keys had gone missing three times in it.
 8. **Three of five seeds have no drop to walk down** near the start (3, 7 and 13), so the drops are seeds 1 and 2 only.
 
 ## Why it happened
@@ -61,8 +61,9 @@ He sinks into loose snow and stands on what is under it. Nothing is changed for 
 | Animation (ANIM-2) | FAILED, the same 66 red lines as before the change | `anim2_gate_snow_fix.txt` |
 
 - The crash world gates ran on survival/sleeper-1 at 16c32a84f plus this fix.
+- The climb gate and ANIM-2 ran on the climb branch (`claude/coder6-freeclimb-0f9443` at 04a49c3b9), not on the play branch. It has more climb code than the play branch: the catch at the top of a jump (`FreeClimberTopKey.cs` and lines in `FreeClimber.cs` and `FreeClimberKeys.cs`).
 - The climb gate has new lines: W over the top of five slopes (45 to 60 degrees) takes hold 0 times. The old lanes from the brink still run, with the old rule on.
 
 - The walk is a gate line now: `HudGate.Legs` with `LEGS_ONLY=walk8`, `LEGS_SEED` for the seed. `GE_FROMTOP=on` gives the old rule.
 - The Alt check follows the new Alt+R. It asks for: one reload, the same seed, the first hour, the first place, empty hands, one HUD.
-- The old rule's walk is `../runs/snow_walk8_seed1_old_rule.txt`.
+- The old rule's walk is `../runs/snow_walk8_seed1_old_rule.txt`. It ends with an exception, not with a finished gate (see weak point 3).

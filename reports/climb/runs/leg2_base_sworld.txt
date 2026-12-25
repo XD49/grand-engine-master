@@ -1,0 +1,10 @@
+LOOPC FAIL 2: the rifle is in his hands (out False, on his back True)
+LOOPC FAIL 2: his right hand is at it (69 cm from the rifle's own middle)
+LOOPC FAIL 2: aiming, the body aims (the gun's own aim rule)
+LOOPC FAIL 2: aiming, the rifle points along the view (87 deg off)
+LOOPC FAIL 2: left mouse fires (45 to 45 in the magazine)
+LOOPC FAIL 2: standing and aiming, the view jumps -35 deg: the rifle stays along the view through the turn step (at most 82 deg off; limit 12)
+LOOPC FAIL 2: standing and aiming, the view jumps +35 deg: the rifle stays along the view through the turn step (at most 81 deg off; limit 12)
+LOOPC FAIL 2: walking and aiming, the rifle stays along the view (at most 78 deg off; limit 12; it was 24 to 25 before the chest was held)
+LOOPC FAIL 2: the same key again: the rifle is back in his hands (out False, on his back True)
+LOOPC GATE FAILED

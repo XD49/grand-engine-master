@@ -70,6 +70,8 @@ namespace GE.Survival.AnimMix
             if (Under(Held(), ref p, ref n, ref why)) return true;
             var dir = Held();
             if (dir == Vector3.zero) dir = MixClimber.Flat(Mix.transform.forward).normalized;
+            // going down it nothing takes hold: Space is the jump
+            if (GoesDown(dir)) return false;
             if (Look(dir, out _, out n, out _) && Deg(n) <= S.bareTo + 1f) return true;
             // a low slope is still out of reach at the hips when his toes are at its foot
             for (float d = 0.3f; d < 1f; d += 0.2f)
@@ -77,16 +79,36 @@ namespace GE.Survival.AnimMix
                 var from = Player.transform.position + dir * d + Vector3.up * 1.4f;
                 if (!LedgeFind.Ray(Q, from, Vector3.down, 1.8f, out var h)) continue;
                 float deg = Deg(h.normal);
+                // the slope falls away in front of him: he stands at its top, not at its foot
+                if (!S.slopeFromTop && Vector3.Dot(MixClimber.Flat(h.normal).normalized, dir) > DownhillDot) continue;
                 if (deg >= WalkTop && deg <= S.bareTo + 1f && Refuses(h) == null) return true;
             }
             return false;
         }
 
         // W is where he looks: with the view swung round to look down, W takes him down
+        // looking along the slope, W is a way sideways and the small part of it up or down is dropped. Where the side is refused
+        // (the end of a snow bank) that left him hanging with W held (CLIMB-SNOW-1): W then takes him on up, S on down, until he is past the place
+        float dropped;
+        bool sideShut;
+        Vector3 shutAt;
+        const float ShutFor = 0.4f;
         void TurnKeys(ref Vector2 m)
         {
+            dropped = 0f;
+            if (m == Vector2.zero) sideShut = false;
+            Turned(ref m);
+            if (dropped == 0f || (P - shutAt).magnitude > ShutFor) sideShut = false;
+            if (sideShut) m = new Vector2(0f, dropped);
+        }
+        void Turned(ref Vector2 m)
+        {
+            float key = m.y > 0f ? 1f : m.y < 0f ? -1f : 0f;
             if (!OnSlope || m == Vector2.zero || !Cam || topView || flip || keyKept || keyWall || playT > 0f) return; float a = Mathf.DeltaAngle(yaw, Cam.Yaw); if (Mathf.Abs(a) < 30f) return; // near enough: straight up stays straight up
-            var v = Quaternion.Euler(0f, a, 0f) * new Vector3(m.x, 0f, m.y); m = new Vector2(v.x, v.z); if (Mathf.Abs(m.x) < 0.35f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) < 0.35f * Mathf.Abs(m.x)) m.y = 0f;
+            var v = Quaternion.Euler(0f, a, 0f) * new Vector3(m.x, 0f, m.y); m = new Vector2(v.x, v.z); if (Mathf.Abs(m.x) < 0.35f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) >= 0.35f * Mathf.Abs(m.x)) return;
+            // by the key, not by the small part itself: that turns over with every bend of the slope and he swayed up and down in one place
+            dropped = key;
+            m.y = 0f;
         }
 
         // the hands' cost of today: by the metre of height, and holding still gives a share of the rest's refill back. Above it, over a few degrees, the wall's cost

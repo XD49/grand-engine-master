@@ -317,7 +317,16 @@ namespace GE.Survival.AnimMix
                 {   // round an outside corner, if there is room for him there (not into a gap)
                     var op = oh.point; var on = oh.normal; if (!LedgeFind.Ray(Q, op + on * 0.05f, on, 1.2f, out _) && HoldAt(ref op, ref on, out _)) { Corner(op, on, sx < 0f, true); return; }
                 }
-                if (!ok && S.slope && OffSide(side)) return; if (!ok) { m.x = 0f; Note = why; }
+                if (!ok && S.slope && OffSide(side)) return; if (!ok)
+                {
+                    m.x = 0f;
+                    Note = why;
+                    if (dropped != 0f && !sideShut)
+                    {
+                        sideShut = true;
+                        shutAt = P;
+                    }
+                }
             }
             if (m == Vector2.zero) return;
             // the clips carry him: how far their hips went this frame, along the face
