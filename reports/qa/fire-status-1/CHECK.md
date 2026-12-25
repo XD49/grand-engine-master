@@ -1,3 +1,29 @@
+# Check: FIRE-STATUS-1, a fire left alone until dawn
+
+**SEND BACK. One of the two red runs is a timing fault in the gate. The other is a real false "Lasts the night", and it is larger than the page says.**
+
+Checked at `80f59cf12` on `survival/fire-status-gate-1`, 25 Dec: the page, the gate's code, the three line files, the four stills. I ran no Unity. The times below are my sums from the gate's code and lines. Newest park note: add 227.
+
+1. **Run 2 did have a flame at dawn, by my sum.** The gate adds 5 s for each step (`FireStatusGate.cs`, step 7: `seen7 += 5f`). A step really burns about 5.17 s: 19 frames at 8 times speed, then 3 more frames. The last flame was seen at step 99, so about 511 s after he left; dawn was at 498 s. The gate's own line agrees that it looked late: "at dawn (clock 07:19)" is about 32 s after 07:00.
+2. **So the page's main reason falls away.** "15 s is too thin" rests on counts 6% and 8% too long. With the real time they are about 2% and 5%. Run 3's last flame is then about 59 s after dawn, not 43 s.
+3. **Run 1 is a real fault, and not only near the edge.** After the second feeding the count said 30.6 minutes. The flame ended about 12.8 minutes later. The words were "Lasts the night" with dawn set 28.6 minutes away, and again after the wall was put back. In runs 2 and 3 the same sum fits: 46.5 said and about 49 real, 50.7 said and about 47 real.
+4. **"55% too long" is the wrong way round.** When he left, the count said 356 s and the flame lasted about 165 s. The count was about 2.2 times too long.
+5. **"In all three the fire still gave 5 to 10 kW at dawn with no flame" is wrong for run 3.** Its line and its still show a flame.
+6. **Step 6 has the same timing fault.** Its last run said 14.4 minutes against 14.8. The real time is about 15.3, so 6% off and not 3%. It stays under Systems' limit of 10%.
+7. **Still owed from before:** the rule for a fire he walks away from, and the wall change. In these runs it took 1.3 to 4.3 s; Systems asks for one second.
+
+Holds up:
+- Only the gate file changed. The new step is skipped without `FS_DAWN_S`.
+- The forced clock, test walls, held wind and laid logs are named on the page and in the captions.
+- The stills match the lines: no flame in run 1 at dawn, a flame in run 3.
+- Whether a glow counts is already answered: SYS-COAL-2 section 5 says the words go by the flame.
+
+Not proved: why run 1 burned so short; a "Lasts" with minutes to spare left alone until dawn; the crash world; the normal gate after this change.
+
+For the Lead: do not raise the 15 s margin on these runs. A margin would not have caught run 1.
+
+## Older check
+
 # Check: FIRE-STATUS gate, the test text switched on
 
 **PASS WITH NOTES for the gate change. FIRE-STATUS-1 itself stays SEND BACK.**
