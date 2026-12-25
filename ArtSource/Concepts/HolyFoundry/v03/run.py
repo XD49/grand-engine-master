@@ -4,8 +4,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE+"
 FR, WA = ROOT+"/reports/explore/world/frontier_v01/", ROOT+"/ArtSource/Concepts/Watcher/v03/"
 REF = {"night": [FR+"06_frontier.jpg", FR+"02_outpost.jpg"], "day": [WA+"1_front_day.png", FR+"04_blizzard.jpg"], "dusk": [FR+"05_lost_outpost.jpg", FR+"01_hand_trip.jpg"]}
 LOOK = {"night": "Night, dark slate blue-grey, not bright blue. The snow holds a little sky light, so the shape of the subject is still easy to read. One warm light, dull orange, is the brightest thing and lights what is near it.",
- "day": "Flat overcast daylight, pale fog and light snowfall. Almost no colour. The subject itself is near enough to be clear and dark against the pale fog; what is behind it fades out.",
- "dusk": "The last grey light of the day. Slate snow, dull sky. The subject is dark but easy to read."}
+ "day": "Low pale daylight under heavy cloud; far off, in one place, the cloud is thin and a weak pale-gold light comes through and touches the snow and one edge of the subject. Everything else is cold grey. Pale fog, light snowfall. The subject itself is near enough to be clear and dark against the pale fog; what is behind it fades out.",
+ "dusk": "The end of the day. Heavy slate cloud, and under it, low at the horizon, one narrow band of dull pale-gold light that catches the edges of the subject. The snow is cold grey. The subject is dark but easy to read."}
+MOOD = "The mood is that of a fallen age: ancient, ruined, long past its greatness, half buried and still standing. Sad and full of awe at once. Everything has been old for a very long time: pitted steel, worn edges, old repairs over older ones, cracked and settled concrete."
 D = lambda *n: [HERE+f"/design_{x}.png" for x in n]
 DES = {"mother": ("the mother fortress (uneven sloped concrete ribs, dam wall, one gate, gun terraces in the rock)", D("dam_1", "dam_2", "terraces")),
  "daughter": ("a daughter foundry (plated wall with thick sloped posts, one gate, plain round stack, long hall)", D("daughter_hall", "daughter_wall")),
@@ -22,6 +23,7 @@ A photograph of a real place, taken on location with an ordinary 35 mm lens by a
 {text}
 {extra}
 {LOOK[look]}
+{MOOD} The thing may be huge and old, but the picture is taken plainly, from the height of a man's eyes.
 The picture shows one thing, and that thing is easy to understand: its whole shape, how it is built and how big it is. It sits off centre. Around it is quiet: plain snow, fog or dark, nothing added to fill the space. Real worn materials: cast concrete with stains and board marks, thick dark steel with frost and rust at the joints, wind-packed snow, clear ice. Ordinary, still, lonely, a little frightening. Not grand, not epic, not symmetrical, not a painting, not a render: no glow around things, no sparks, no lens flare, no sharpened detail everywhere.
 The faith's works look like a dam or a bunker, never like a castle or a church. {ring} Nobody is alive in the picture. No letters, numbers, signs or flags anywhere.
 """
