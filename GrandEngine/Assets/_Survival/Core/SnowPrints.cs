@@ -342,11 +342,29 @@ namespace GE.Survival.Core
             return n;
         }
 
+        // SNOW-PLATE: no print on ground steeper than he can stand on (his controller's limit, 50 deg): pushing at a face pressed a cut into
+        // it whose walls ran up to the high side. The slope is of the snow as it was before any tread, so his own trench walls do not count;
+        // a point on a cell's edge is refused if a cell on either side is too steep. 0 = everywhere, as before. Old prints stay as saved.
+        [System.NonSerialized] public float SteepDeg = 50f;
+        bool TooSteep(int fi, int fj)
+        {
+            int c1 = Mathf.FloorToInt(fi / (float)Div), r1 = Mathf.FloorToInt(fj / (float)Div), c0 = fi % Div == 0 ? c1 - 1 : c1, r0 = fj % Div == 0 ? r1 - 1 : r1;
+            float most = Mathf.Tan(SteepDeg * Mathf.Deg2Rad) * Data.Cell; most *= most;
+            for (int j = r0; j <= r1; j++) for (int i = c0; i <= c1; i++)
+            {
+                if (!Data.InRange(i, j) || !Data.InRange(i + 1, j + 1)) continue;
+                float a = UntouchedTopAt(i, j), b = UntouchedTopAt(i + 1, j), c = UntouchedTopAt(i, j + 1), d = UntouchedTopAt(i + 1, j + 1);
+                float x = 0.5f * (b - a + d - c), z = 0.5f * (c - a + d - b); if (x * x + z * z > most) return true;
+            }
+            return false;
+        }
+
         bool PressPoint(int fi, int fj, float px, float pz, float floorY, bool rim = false)
         {
             if (!Data.Contains(px, pz)) return false;
             float top = UntouchedTop(px, pz), floor = Mathf.Max(floorY, Data.FirmHeight(px, pz));
             float want = top - floor; if (want <= 0.005f) return false;
+            if (SteepDeg > 0f && TooSteep(fi, fj)) return false;
             long k = Key(fi, fj);
             if (!rim) press.RemoveRim(k);
             if (press.TryGetValue(k, out var had) && had >= want - 0.002f) return false;
