@@ -78,9 +78,21 @@ namespace GE.Survival.Playground.EditorTools
             hips = H.Mix.Anim.GetBoneTransform(HumanBodyBones.Hips);
             head = H.Mix.Anim.GetBoneTransform(HumanBodyBones.Head);
             Log($"the crag: {crag.Solid.Count} solid meshes; reach of his hands {H.Climber.S.ledge.maxHeight:0.0} m; gear off");
+            // a trial, in this test only (CLIMB-SPEED-1): the controller without its own push out of the rock
+            if (System.Environment.GetEnvironmentVariable("CRAG_RECOVER") == "off")
+            {
+                H.Player.Controller.enableOverlapRecovery = false;
+                Log("TRIAL: the controller's overlap recovery is OFF in this run (the game has it on)");
+            }
             zero = PlaygroundCrag.Whole;
             floodBar = p => InCrag(p).z > 2f && OnHill(p);
             if (RWant("pics")) yield return CragPics();
+            if (cragOnly == "stick")
+            {
+                yield return CragStick();
+                File.WriteAllText(ROut + "gate_stick.txt", log.ToString());
+                yield break;
+            }
             if (cragOnly == "catch")
             {
                 // the same grid twice: as it was, then with the ledge kept from the ground
@@ -414,6 +426,196 @@ namespace GE.Survival.Playground.EditorTools
             }
             Log($"{name}: {(find != null ? "find " + (cragFind ? "YES" : "NO") + ", " : "")}top {(cragTop ? "YES" : "NO" + (stop != "" ? " (" + stop + ")" : ""))}; ends at {Say(end)}; {climbs} climbs, {misses} misses, {held} times held by the walk, {hops} small steps by Space, {starts} new starts, {Time.time - began:0} s, stamina never under {least:0} (at {leastAt:0.0} m)");
             foreach (var s in steps) Log("      " + s);
+        }
+
+        // where the tries of gate.txt were held by the walk: from, to (in the crag's own numbers: x, up, in), whole crag or lumps
+        static readonly (string name, bool lumps, Vector3 from, Vector3 to)[] Sticks =
+        {
+            ("A foot, 0.3 m up", false, new Vector3(1.9f, 0.3f, -2.3f), new Vector3(1.9f, 0.1f, -1.7f)),
+            ("B 0.8 m up", false, new Vector3(0.7f, 0.8f, 0.1f), new Vector3(0.3f, 0.9f, 0.6f)),
+            ("C 0.9 m up", false, new Vector3(0.8f, 0.9f, 0.4f), new Vector3(0.3f, 1.1f, 0.8f)),
+            ("D 1.7 m up, down to the right", false, new Vector3(0.7f, 1.7f, 0.1f), new Vector3(1.0f, 0.9f, 0.4f)),
+            ("E 1.7 m up, down to the front", false, new Vector3(0.7f, 1.7f, 0.1f), new Vector3(0.5f, 0.5f, -0.2f)),
+            ("F lumps, 7.1 m up", true, new Vector3(-1.2f, 7.1f, 5.8f), new Vector3(-1.7f, 7.6f, 5.4f)),
+            // the two that hold him with the controller's overlap recovery off
+            ("G 1.0 m up", false, new Vector3(0.6f, 1.0f, 0.5f), new Vector3(0.0f, 0.9f, 0.5f)),
+            ("H 7.5 m up", false, new Vector3(1.6f, 7.5f, 0.1f), new Vector3(1.6f, 8.3f, 0.7f)),
+        };
+        /// <summary>What holds him at the small steps (CRAG_ONLY=stick): W at each place, every solid thing that touches him, the gap there against his width, and the way out on every side</summary>
+        static IEnumerator CragStick()
+        {
+            var touch = H.Player.gameObject.AddComponent<TouchLog>();
+            var cc = H.Player.Controller;
+            foreach (var s in Sticks)
+            {
+                zero = s.lumps ? PlaygroundCrag.Lumps : PlaygroundCrag.Whole;
+                var from = PlaygroundCrag.World(zero, s.from.x, s.from.y, s.from.z);
+                var to = PlaygroundCrag.World(zero, s.to.x, s.to.y, s.to.z);
+                yield return Put(PlaygroundCrag.World(zero, 0f, 0f, -7f), Vector3.forward, false);
+                H.Player.Teleport(from + Vector3.up * 0.12f, 0f);
+                yield return Frames(60);
+                var stood = H.Player.transform.position;
+                Log($"STICK {s.name}: put at {Say(from)}, he stands at {Say(stood)}, grounded {H.Player.Grounded}; his width {cc.radius * 2f + cc.skinWidth * 2f:0.00} m, steps up to {cc.stepOffset:0.00} m, slope limit {cc.slopeLimit:0}; the search asks only for {0.48f:0.00} m of width, from 0.51 m up");
+                touch.Seen.Clear();
+                touch.Deep = 0f;
+                touch.DeepIn = "";
+                yield return WalkTo(to, 0.1f, 3f);
+                var got = H.Player.transform.position;
+                Log($"      W for 3 s: from {Flat(to - stood).magnitude:0.00} m away to {Flat(to - got).magnitude:0.00} m, went {(got - stood).magnitude:0.00} m; the walk asked for {H.Player.FlatVelocity.magnitude:0.00} m/s, rules {H.Body.SlopeDeg:0} deg, refused {H.Body.Refused}, sliding {H.Body.Sliding}, hands {H.Body.Hands}");
+                foreach (var t in touch.Seen.OrderByDescending(x => x.Value.n).Take(6))
+                    Log($"      touched {t.Value.n} times: {t.Key}, {t.Value.at.y - got.y:0.00} m over his feet at the most, face {Vector3.Angle(t.Value.normal, Vector3.up):0} deg, {(Vector3.Dot(Flat(t.Value.normal), Flat(to - got)) < 0f ? "against his way" : "not against it")}");
+                Log($"      the most he lay in the rock: {touch.Deep * 100f:0.0} cm ({touch.DeepIn}); at the end {DeepNow(out string endIn) * 100f:0.0} cm ({endIn})");
+                StickBare(got);
+                yield return null;
+                // the way round him: how far a body of his width goes, and one as wide as the search asks for; what the ledge finder says
+                var row = new List<string>();
+                for (int i = 0; i < 12; i++)
+                {
+                    var d = Quaternion.Euler(0f, 30f * i, 0f) * Vector3.forward;
+                    float wide = Free1(got, d, cc.radius, 0.35f);
+                    float thin = Free1(got, d, 0.24f, 0.51f);
+                    var l = LedgeFind.Find(H.Climber.Query(), got, d);
+                    row.Add($"{30 * i}: {wide:0.00}/{thin:0.00} {(l.Ok ? $"hold {l.Height:0.00}" : l.Verdict)}");
+                }
+                Log("      free way by side (his width from 0.35 m up / the search's width), and the ledge finder: " + string.Join("; ", row));
+                // the rock along his way, height over his feet every 5 cm
+                var way = Flat(to - got).normalized;
+                var hs = new List<string>();
+                for (float r = 0f; r <= 0.9f; r += 0.05f)
+                    hs.Add(LedgeFind.Down(H.Climber.Query(), got + way * r + Vector3.up * 1.4f, 4f, out var p, out var pn, out _) ? $"{p.y - got.y:0.00} ({Vector3.Angle(pn, Vector3.up):0})" : "none");
+                Log("      the rock along his way, every 5 cm, m over his feet (deg): " + string.Join(" ", hs));
+                // W and W + Space on every side
+                var outs = new List<string>();
+                for (int i = 0; i < 8; i++)
+                {
+                    float far = 0f, jump = 0f;
+                    for (int k = 0; k < 2; k++)
+                    {
+                        H.Player.Teleport(got + Vector3.up * 0.03f, 0f);
+                        yield return Frames(15);
+                        var a = H.Player.transform.position;
+                        var d = Quaternion.Euler(0f, 45f * i, 0f) * Vector3.forward;
+                        Face(d);
+                        Mv(0f, 1f);
+                        yield return Frames(3);
+                        if (k == 1) Tap(Key.Space);
+                        for (int f = 0; f < 240 && (f < 90 || Busy || !H.Player.Grounded); f++)
+                        {
+                            if (f == 60) Mv(0f, 0f);
+                            yield return null;
+                        }
+                        Mv(0f, 0f);
+                        float went = (H.Player.transform.position - a).magnitude;
+                        if (k == 0) far = went;
+                        else jump = went;
+                    }
+                    outs.Add($"{45 * i}: {far:0.00} / {jump:0.00}");
+                }
+                Log("      how far he gets by side, W / W and Space, m: " + string.Join("; ", outs));
+                shotEvery = 999f;
+            }
+            Object.Destroy(touch);
+        }
+        // how deep his body lies in something that is solid to him, m
+        static float DeepNow(out string name)
+        {
+            var cc = H.Player.Controller;
+            var at = H.Player.transform.position;
+            float most = 0f;
+            name = "nothing";
+            foreach (var c in Physics.OverlapCapsule(at + Vector3.up * cc.radius, at + Vector3.up * (cc.height - cc.radius), cc.radius, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (c.transform.IsChildOf(H.Player.transform) || Physics.GetIgnoreCollision(c, cc)) continue;
+                if (!Physics.ComputePenetration(cc, at, H.Player.transform.rotation, c, c.transform.position, c.transform.rotation, out _, out float far)) continue;
+                if (far <= most) continue;
+                most = far;
+                name = c.name;
+            }
+            return most;
+        }
+        // the controller alone, all in one frame, so that nothing else can move him: 20 steps of 3 cm to each side, with one of its numbers changed at a time
+        static void StickBare(Vector3 at)
+        {
+            var cc = H.Player.Controller;
+            float step = cc.stepOffset, slope = cc.slopeLimit, skin = cc.skinWidth;
+            float radius = cc.radius;
+            bool recover = cc.enableOverlapRecovery;
+            void Back()
+            {
+                cc.enabled = false;
+                H.Player.transform.position = at;
+                Physics.SyncTransforms();
+                cc.enabled = true;
+            }
+            foreach (string what in new[] { "as it is, with the push down (4 m/s)", "no push down", "steps up to 0", "slope limit 90", "skin 0.01", "no overlap recovery", "a push down of 1 m/s", "no overlap recovery, 0.48 m wide", "0.48 m wide" })
+            {
+                cc.stepOffset = what == "steps up to 0" ? 0f : step;
+                cc.slopeLimit = what == "slope limit 90" ? 90f : slope;
+                cc.skinWidth = what == "skin 0.01" ? 0.01f : skin;
+                cc.enableOverlapRecovery = !what.StartsWith("no overlap recovery") && recover;
+                cc.radius = what.EndsWith("0.48 m wide") ? 0.24f - cc.skinWidth : radius;
+                float down = what == "no push down" ? 0f : what.StartsWith("a push") ? 1f / 60f : 4f / 60f;
+                var outs = new List<string>();
+                for (int i = 0; i < 8; i++)
+                {
+                    Back();
+                    var d = Quaternion.Euler(0f, 45f * i, 0f) * Vector3.forward;
+                    var flags = CollisionFlags.None;
+                    for (int k = 0; k < 20; k++) flags |= cc.Move(d * 0.03f + Vector3.down * down);
+                    var went = H.Player.transform.position - at;
+                    outs.Add($"{45 * i}: {Flat(went).magnitude:0.00} ({went.y:+0.00;-0.00}) {flags}");
+                }
+                Log($"      the controller alone, {what}: " + string.Join("; ", outs));
+            }
+            cc.stepOffset = step;
+            cc.slopeLimit = slope;
+            cc.skinWidth = skin;
+            cc.radius = radius;
+            cc.enableOverlapRecovery = recover;
+            Back();
+            // what his body lies in, as physics sees it: at his own width, and with the skin
+            foreach (float more in new[] { 0f, cc.skinWidth })
+            {
+                float r = cc.radius + more;
+                var inside = new List<string>();
+                foreach (var c in Physics.OverlapCapsule(at + Vector3.up * cc.radius, at + Vector3.up * (cc.height - cc.radius), r, ~0, QueryTriggerInteraction.Collide))
+                {
+                    if (c.transform.IsChildOf(H.Player.transform)) continue;
+                    bool deep = Physics.ComputePenetration(cc, at, Quaternion.identity, c, c.transform.position, c.transform.rotation, out var dir, out float far);
+                    inside.Add($"{c.name}{(c.isTrigger ? " (trigger)" : "")}{(Physics.GetIgnoreCollision(c, cc) ? " (let through)" : "")} {(deep ? $"{far * 100f:0.0} cm deep, out {dir:0.0}" : "touching")}");
+                }
+                Log($"      his body {(more > 0f ? "with the skin" : "alone")} lies in: {(inside.Count > 0 ? string.Join(", ", inside) : "nothing")}");
+            }
+        }
+        // how far a standing body of this radius goes to a side before rock stops it, m (at most 0.8)
+        static float Free1(Vector3 feet, Vector3 d, float radius, float from)
+        {
+            var a = feet + Vector3.up * (from + radius);
+            var b = feet + Vector3.up * (1.8f - radius);
+            float best = 0.8f;
+            foreach (var h in Physics.CapsuleCastAll(a, b, radius, d, 0.8f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.transform.IsChildOf(H.Player.transform)) best = Mathf.Min(best, h.distance);
+            return best;
+        }
+        sealed class TouchLog : MonoBehaviour
+        {
+            public float Deep;
+            public string DeepIn = "";
+            void LateUpdate()
+            {
+                float d = DeepNow(out string n);
+                if (d <= Deep) return;
+                Deep = d;
+                DeepIn = n;
+            }
+            public readonly Dictionary<string, (int n, Vector3 at, Vector3 normal)> Seen = new Dictionary<string, (int, Vector3, Vector3)>();
+            void OnControllerColliderHit(ControllerColliderHit h)
+            {
+                string k = $"{h.collider.name} {Mathf.RoundToInt(Vector3.Angle(h.normal, Vector3.up) / 10f) * 10} deg, facing {Mathf.RoundToInt(Mathf.Atan2(h.normal.x, h.normal.z) * Mathf.Rad2Deg / 30f) * 30}";
+                Seen.TryGetValue(k, out var was);
+                bool higher = was.n == 0 || h.point.y > was.at.y;
+                Seen[k] = (was.n + 1, higher ? h.point : was.at, higher ? h.normal : was.normal);
+            }
         }
 
         /// <summary>The lumps' jump and catch at 3.3 m, from a grid of places: what refuses it in the air (CRAG_ONLY=catch)</summary>

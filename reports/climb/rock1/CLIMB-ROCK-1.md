@@ -7,7 +7,7 @@ Six tries from each side, by the bot, on the game's own climbing. Numbers: `gate
 ## Weak points first
 1. **The top is never reached: 0 of 12.** The search finds no way above 9.0 m. The next ledges, at 9.0 and 9.6 m, stop him.
 2. **The find's ledge (8.8 m) is reached in 3 of 6 tries from the front and 4 of 6 from the left.** Before the repair it was 4 and 4. One try fewer may be chance; I did not look for a cause. All five failures are tries where he got stuck, not falls.
-3. **He sticks at small steps.** The worst places are 0.3 m, 0.8 m, 0.9 m and 1.7 m up, close to the foot, and 7.1 m up on the lumps. He stands under half a metre from the next stone, and neither W nor Space brings him there.
+3. **He sticks at small steps.** The worst places are 0.3 m, 0.8 m, 0.9 m and 1.7 m up, close to the foot, and 7.1 m up on the lumps. He stands under half a metre from the next stone, and neither W nor Space brings him there. The causes are in `../speed1/CLIMB-SPEED-1.md`.
 4. **The lumps' top is reached in 3 of 6, and those end at 9.7 m.** Before the repair: 1 of 6. The highest place the search knows is 10.2 m; within 1 m of it counts. The three that fail all stop at 7.1 m, where the walk holds him.
 5. **Fewer ledges than Art's test says.** Art's model test reaches 41 of 51 ledges. The game's search reaches 29 of those and no others.
 6. **Stamina never matters here.** It stayed at 100 in every try, so this crag cannot test the rule of a resting ledge every 10 m.

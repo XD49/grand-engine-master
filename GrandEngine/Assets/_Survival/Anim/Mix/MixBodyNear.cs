@@ -30,7 +30,7 @@ namespace GE.Survival.AnimMix
                 float k = s.rifleLength / 0.9f; Vector3 Root(Vector3 hp, Quaternion rq) => hp + rq * Quaternion.Inverse(s.gripRot) * Vector3.Scale(s.gripPos, handR.lossyScale);
                 Vector3 tip = new Vector3(0f, 0.06f, 0.65f) * k, fore = new Vector3(0f, 0.05f, 0.40f) * k, mag = new Vector3(0f, -0.12f, 0.1f) * k;
                 // from his own axis to where the muzzle would be: a wall, not a man (what moves by itself is no wall); now, and where his walk and his turn bring it in nearLeadS
-                var axis = Walker.transform.position; var v = Walker.Controller.velocity; v.y = 0f; var tip0 = Root(p0, q0) + q0 * tip;
+                var axis = Walker.transform.position; var v = Walker.Velocity; v.y = 0f; var tip0 = Root(p0, q0) + q0 * tip;
                 float Ask(Quaternion turn, Vector3 to, float lead)
                 {
                     var o = axis; o.y = to.y; var d = turn * (to - o); float len = d.magnitude, best = float.MaxValue; int hit = -1; if (len < 0.05f) return 0f; d /= len;

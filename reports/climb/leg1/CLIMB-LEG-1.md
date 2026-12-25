@@ -67,7 +67,7 @@ Every slope that he holds, tried again and again from places a little beside it 
 - It is real, but it is not the cause. On the free climb the walker says 10 to 17 m/s while he really moves 0.7 to 1.1 m/s.
 - It says so with the fix off (10 to 13) and with the fix on (14 to 17). The kick is there only with the fix off.
 - The climb places the legs from its own clips and rays, and does not read that number.
-- The camera's bob and the breath do read it. It is not repaired here.
+- **Corrected:** this page said that the camera's bob and the breath read it. In the crash world they do not; neither is there. The number is repaired now: see `../speed1/CLIMB-SPEED-1.md`.
 
 ## Pictures
 

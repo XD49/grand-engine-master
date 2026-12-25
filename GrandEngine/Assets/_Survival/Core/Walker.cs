@@ -63,6 +63,30 @@ namespace GE.Survival.Core
         /// <summary>ANIM-3: he hangs or climbs over a gap: the body stays where it is (no walk, no gravity). Without it the hidden body fell on under a climb begun in the air</summary>
         public bool Held; public int HeldFrames { get; private set; }
         public Vector3 FlatVelocity => flatVel; // the walked velocity before gravity
+        /// <summary>CLIMB-SPEED-1: how fast he really goes, m/s. Read this, never Controller.velocity: a climb puts the body somewhere each frame, partly in the rock, and the controller calls its push out of the rock a speed (10 to 20 m/s at a real 1)</summary>
+        public Vector3 Velocity { get; private set; }
+        // over this much in one frame he was put somewhere else (a new start, a test): that is no speed
+        const float PutM = 1f;
+        Vector3 seenAt;
+        int seenPuts = -1;
+        float seenDt;
+        /// <summary>He was put somewhere since the last frame, by a climb: his speed is the way he went. False: he walks, and the controller's own number is right (or he was put far away)</summary>
+        bool Carried(out Vector3 v)
+        {
+            var d = transform.position - seenAt;
+            bool put = seenPuts >= 0 && seenPuts != Teleports && seenDt > 0f && d.magnitude < PutM;
+            v = put ? d / seenDt : Vector3.zero;
+            seenAt = transform.position;
+            seenPuts = Teleports;
+            seenDt = Time.deltaTime;
+            return put;
+        }
+        void Went(Vector3 v)
+        {
+            Velocity = v;
+            v.y = 0f;
+            Speed = v.magnitude;
+        }
         public void Jump(float up) { vy = up; arc = false; }
         // ANIM-3 (director 12-23, a jump that hangs): this jump has its own gravity while he goes slower up or down than softV: softG
         // instead of the walk's. Faster than that (the take-off, the way down, a long fall) it is the walk's own. The step is exact, so
@@ -149,6 +173,7 @@ namespace GE.Survival.Core
             WalkerEnv.Feed(this); // ENV-ALL: the same world for every body, first
             ApplyBody();
             var p = transform.position;
+            bool carried = Carried(out var carriedV);
             // CRUSTWALK: the packed crust is firm, walked on at full speed: only the loose snow above it slows you
             float all = Ground != null ? Ground.SnowDepth(p.x, p.z) : 0f;
             SnowHere = Ground is IFirmGround fg ? fg.LooseDepth(p.x, p.z) : all;
@@ -164,7 +189,15 @@ namespace GE.Survival.Core
             bool run = airSprint && m.y > 0.1f, sprinting = run;
             float top = (sprinting ? s.sprintSpeed : s.walkSpeed) * SpeedFactor;
             var want = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y) * top;
-            if (Held) { HeldFrames++; flatVel = Vector3.zero; vy = 0f; arc = false; Speed = 0f; return; }
+            if (Held)
+            {
+                HeldFrames++;
+                flatVel = Vector3.zero;
+                vy = 0f;
+                arc = false;
+                Went(carriedV);
+                return;
+            }
             float rate = Mathf.Max(s.walkSpeed, s.sprintSpeed) / Mathf.Max(0.01f, s.accelTime);
             float turn = s.turnSpeedDeg;
             if (Rules != null)
@@ -190,7 +223,7 @@ namespace GE.Survival.Core
                 if ((c.Move(flatVel * Time.deltaTime + Vector3.up * up) & CollisionFlags.Above) != 0 && vy > 0f) { vy = 0f; arc = false; } // his head at a ceiling: down at once, no hanging under it
             }
             else { vy -= s.gravity * Time.deltaTime; c.Move((flatVel + Vector3.up * vy) * Time.deltaTime); }
-            var v = c.velocity; v.y = 0f; Speed = v.magnitude;
+            Went(carried ? carriedV : c.velocity);
             // riding on loose snow: the collider is the firm support below, so the snow's bearing holds the body here instead
             riding = false;
             if (Sinks && SinkShare < 1f && Ground.Contains(transform.position.x, transform.position.z))

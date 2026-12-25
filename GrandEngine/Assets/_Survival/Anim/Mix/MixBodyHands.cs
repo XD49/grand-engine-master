@@ -76,7 +76,7 @@ namespace GE.Survival.AnimMix
             bool back = moving && dir.y < -0.35f; handsSign = Mathf.MoveTowards(handsSign, back && s.handsDownReverse ? -1f : 1f, dt * 5f);
             handsDir = Mathf.MoveTowards(handsDir, back && !s.handsDownReverse ? -1f : s.handsRun ? 1f : 0f, dt * 3f);
             float nat = handsDir < -0.5f ? s.handsBackSpeed : handsDir > 0.5f ? s.handsRunSpeed : s.handsCrawlSpeed; { var st = StanceNow(); if (st != null && st.speed > 0.05f) nat = st.speed * Mathf.Clamp(s.handsStride, 0.2f, 1f); } // the loop's own ground speed (read from its limbs), and the share of its stride he takes
-            float along = Walker.Controller.velocity.magnitude; // on a slope the clip's ground speed is his speed along the slope, not the level share of it
+            float along = Walker.Velocity.magnitude; // on a slope the clip's ground speed is his speed along the slope, not the level share of it
             HandsClipSpeed = moving && nat > 0.05f ? nat * Mathf.Clamp(along / nat, s.handsRateMin, s.handsRateMax) : 0f; handsRateNow = (nat > 0.05f ? HandsClipSpeed / nat : 0f) * handsSign;
             // the loop's time is kept here and set every frame (a negative speed in the Animator wrapped its time when the speed came back through zero: the whole pose jumped)
             float loop = handsDir >= 0f ? Mathf.Lerp(Len("crawl"), Len("crawl run"), handsDir) : Mathf.Lerp(Len("crawl"), Len("crawl back"), -handsDir);
