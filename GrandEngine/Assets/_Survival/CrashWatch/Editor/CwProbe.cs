@@ -35,6 +35,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (Cw34) { cw10 = true; mode10 = "worked"; model10 = false; guardKills = 0; }
             CrashWatchRig.ProbeHearthOff = false;
             CrashWatchRig.ProbeKeepBank = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwKeepBank") >= 0;
+            CrashWatchRig.ProbeKeepMaze = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwMaze") >= 0;
             if (Cw30 || Cw40 || Cw34) { CrashWatchRig.ForceOn = false; CrashWatchPatrol.ProbeOff = false; CrashWatchRig.DayStartHour = 0f; GE.Survival.Loop.EditorTools.SleeperStart.Set(true); } // the walk gate: the director's start line throws the switches, nothing else
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; siteWas = land.startSiteOn; if (Cw23) land.startSiteOn = !OldCamp; // in memory only
             EditorSceneManager.OpenScene(ScenePath);

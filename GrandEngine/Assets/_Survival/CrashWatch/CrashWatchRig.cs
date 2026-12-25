@@ -171,6 +171,22 @@ namespace GE.Survival.CrashWatch
         // SLEEPER-FIX-1 (director 12-24: "it felt off, you can remove it"): the camp's rock bank upwind of the start fire (WIND-1, a row of grey domes by the hull)
         // does not stand in the crash world. Taken out here, the camp's own code is not touched: its pieces leave the snow rig's shelter walls and the bank is switched off
         GE.Survival.Camp.WindShelter bankWs; public static int BanksRemoved { get; private set; }
+        // the old PULL-1 test's boulder maze (Camp/Expedition.Maze: boulders set by hand, members 970000 and up) does not ask where the wreck lies
+        public int MazeRemoved { get; private set; } GE.Survival.Items.ItemsRig mazeItems; public static bool ProbeKeepMaze;
+        void MazeOffTick()
+        {
+            if (ProbeKeepMaze || !S.startMazeOff) return; if (MazeRemoved > 0 && Time.frameCount % 30 != 0) return;
+            if (!mazeItems) { mazeItems = FindAnyObjectByType<GE.Survival.Items.ItemsRig>(); if (!mazeItems) return; }
+            int n = 0; Vector3 at = default;
+            foreach (var t in mazeItems.ByHand)
+            {
+                if (!t || !t.gameObject.activeSelf || t.Id != "boulder" || t.Member < 970000 || t.Member >= 970100) continue;
+                foreach (var c in t.GetComponentsInChildren<Collider>(true)) { one.Snow.ExtraWalls.Remove(c); one.Snow.ExtraShare.Remove(c); }
+                t.gameObject.SetActive(false); n++; at += t.transform.position;
+            }
+            if (n == 0) return; MazeRemoved += n; at /= n;
+            Debug.Log($"CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), {n} boulders round ({at.x:0}, {at.z:0}), in frame {Time.frameCount}, {Time.timeSinceLevelLoad:0.00} s after the scene loaded");
+        }
         void BankOffTick()
         { if (ProbeKeepBank) return; /* a probe: the night with the bank standing, to compare */
             if (!S.startBankOff) return; if (!bankWs) { if (BanksRemoved > 0 && Time.frameCount % 30 != 0) return; bankWs = FindAnyObjectByType<GE.Survival.Camp.WindShelter>(); if (!bankWs) return; } // Lead 12-25: looked for every frame (and again before the frame is drawn) until the first one is out, so it never stands in view
@@ -191,7 +207,7 @@ namespace GE.Survival.CrashWatch
             if (PlayOn && DayStartHour > 0f && !dayStartDone && one.Clock != null && one.DaySettings) { dayStartDone = true; one.Clock.Set(HourToT(one.DaySettings.clock, DayStartHour)); Debug.Log($"CW crash: the start line begins by day, the clock set to {one.Clock.Face} (CrashWatchRig.DayStartHour {DayStartHour:0.#})"); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
             CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); CrashWatchRocks.Late(this); // the cover rocks need the crash laid and the Watcher's eye placed
-            HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick();
+            HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick(); MazeOffTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
 
@@ -1107,6 +1123,7 @@ namespace GE.Survival.CrashWatch
         void LateUpdate()
         {
             if (PlayOn && one != null && S && BanksRemoved == 0) BankOffTick();
+            if (PlayOn && one != null && S && MazeRemoved == 0) MazeOffTick();
             JumpLate(); NanGuard();
             if (ProbeClearAir) { RenderSettings.fogStartDistance = 4000f; RenderSettings.fogEndDistance = 30000f; }
             if (!Built || hideWatcher) return;
