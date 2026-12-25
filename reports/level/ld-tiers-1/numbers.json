@@ -1,0 +1,3612 @@
+{
+ "r1": {
+  "name": "r1",
+  "km2": 50.0,
+  "start_asl": 21.7,
+  "low": -22,
+  "top": 763,
+  "below": 11.8,
+  "median": 88,
+  "over42": 8.9,
+  "over60": 2.0,
+  "foot": 87.2,
+  "hand": 96.6,
+  "foot_to": 368,
+  "hand_to": 647,
+  "water": 0.4,
+  "open": 0.03,
+  "seat_up": 388,
+  "fifty": [
+   [
+    -50,
+    11.8
+   ],
+   [
+    0,
+    22.61
+   ],
+   [
+    50,
+    20.11
+   ],
+   [
+    100,
+    17.53
+   ],
+   [
+    150,
+    12.19
+   ],
+   [
+    200,
+    6.54
+   ],
+   [
+    250,
+    3.14
+   ],
+   [
+    300,
+    1.61
+   ],
+   [
+    350,
+    0.91
+   ],
+   [
+    400,
+    0.68
+   ],
+   [
+    450,
+    0.83
+   ],
+   [
+    500,
+    0.67
+   ],
+   [
+    550,
+    0.47
+   ],
+   [
+    600,
+    0.28
+   ],
+   [
+    650,
+    0.26
+   ],
+   [
+    700,
+    0.27
+   ],
+   [
+    750,
+    0.1
+   ]
+  ],
+  "A": [
+   {
+    "band": 1,
+    "lo": 0,
+    "hi": 95,
+    "share": 41.0,
+    "km2": 20.47,
+    "walk": 96,
+    "hand50": 99,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 10,
+    "biggest": 100,
+    "foot": 96,
+    "hands": 100
+   },
+   {
+    "band": 2,
+    "lo": 95,
+    "hi": 191,
+    "share": 29.6,
+    "km2": 14.81,
+    "walk": 91,
+    "hand50": 96,
+    "hand": 99,
+    "pieces": 16,
+    "crumbs": 17,
+    "biggest": 37,
+    "foot": 91,
+    "hands": 99,
+    "line": {
+     "km": 116.5,
+     "walk": 79,
+     "hand": 98,
+     "ways_foot": 157,
+     "widest_foot": 7460,
+     "ways_hand": 45,
+     "widest_hand": 31044
+    },
+    "gate_foot": {
+     "tried": 678,
+     "of": 678,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 448,
+     "of": 448,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 3,
+    "lo": 191,
+    "hi": 286,
+    "share": 10.8,
+    "km2": 5.42,
+    "walk": 83,
+    "hand50": 92,
+    "hand": 96,
+    "pieces": 13,
+    "crumbs": 12,
+    "biggest": 45,
+    "foot": 77,
+    "hands": 96,
+    "line": {
+     "km": 76.0,
+     "walk": 76,
+     "hand": 91,
+     "ways_foot": 83,
+     "widest_foot": 19308,
+     "ways_hand": 127,
+     "widest_hand": 20416
+    },
+    "gate_foot": {
+     "tried": 245,
+     "of": 245,
+     "all3": 0.7,
+     "best": [
+      {
+       "z": 1204,
+       "x": 4924,
+       "up": 229,
+       "shuts": 0.7
+      }
+     ]
+    },
+    "gate_hand": {
+     "tried": 220,
+     "of": 220,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 4,
+    "lo": 286,
+    "hi": 381,
+    "share": 2.9,
+    "km2": 1.43,
+    "walk": 58,
+    "hand50": 77,
+    "hand": 86,
+    "pieces": 4,
+    "crumbs": 14,
+    "biggest": 79,
+    "foot": 35,
+    "hands": 86,
+    "line": {
+     "km": 25.9,
+     "walk": 46,
+     "hand": 68,
+     "ways_foot": 23,
+     "widest_foot": 5088,
+     "ways_hand": 116,
+     "widest_hand": 5088
+    },
+    "gate_foot": {
+     "tried": 79,
+     "of": 79,
+     "all3": 12.4,
+     "best": [
+      {
+       "z": 1312,
+       "x": 4960,
+       "up": 242,
+       "shuts": 10.8
+      },
+      {
+       "z": 1300,
+       "x": 4756,
+       "up": 268,
+       "shuts": 0.9
+      },
+      {
+       "z": 1432,
+       "x": 4408,
+       "up": 312,
+       "shuts": 0.8
+      }
+     ]
+    },
+    "gate_hand": {
+     "tried": 102,
+     "of": 102,
+     "all3": 12.6,
+     "best": [
+      {
+       "z": 3232,
+       "x": 4492,
+       "up": 303,
+       "shuts": 12.6
+      }
+     ]
+    }
+   },
+   {
+    "band": 5,
+    "lo": 381,
+    "hi": 477,
+    "share": 1.6,
+    "km2": 0.78,
+    "walk": 53,
+    "hand50": 68,
+    "hand": 79,
+    "pieces": 1,
+    "crumbs": 6,
+    "biggest": 100,
+    "foot": 0,
+    "hands": 74,
+    "line": {
+     "km": 12.1,
+     "walk": 17,
+     "hand": 45,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 78,
+     "widest_hand": 288
+    },
+    "gate_foot": null,
+    "gate_hand": {
+     "tried": 127,
+     "of": 127,
+     "all3": 58.8,
+     "best": [
+      {
+       "z": 3256,
+       "x": 4540,
+       "up": 356,
+       "shuts": 58.8
+      }
+     ]
+    }
+   },
+   {
+    "band": 6,
+    "lo": 477,
+    "hi": 572,
+    "share": 1.3,
+    "km2": 0.64,
+    "walk": 55,
+    "hand50": 63,
+    "hand": 72,
+    "pieces": 3,
+    "crumbs": 17,
+    "biggest": 54,
+    "foot": 0,
+    "hands": 30,
+    "line": {
+     "km": 11.4,
+     "walk": 13,
+     "hand": 32,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 45,
+     "widest_hand": 224
+    },
+    "gate_foot": null,
+    "gate_hand": {
+     "tried": 101,
+     "of": 101,
+     "all3": 7.9,
+     "best": [
+      {
+       "z": 1948,
+       "x": 4480,
+       "up": 550,
+       "shuts": 4.9
+      },
+      {
+       "z": 2752,
+       "x": 4168,
+       "up": 518,
+       "shuts": 1.5
+      },
+      {
+       "z": 1876,
+       "x": 5164,
+       "up": 515,
+       "shuts": 1.5
+      }
+     ]
+    }
+   },
+   {
+    "band": 7,
+    "lo": 572,
+    "hi": 667,
+    "share": 0.6,
+    "km2": 0.32,
+    "walk": 70,
+    "hand50": 73,
+    "hand": 79,
+    "pieces": 2,
+    "crumbs": 8,
+    "biggest": 88,
+    "foot": 0,
+    "hands": 8,
+    "line": {
+     "km": 4.9,
+     "walk": 9,
+     "hand": 18,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 16,
+     "widest_hand": 168
+    },
+    "gate_foot": null,
+    "gate_hand": {
+     "tried": 34,
+     "of": 34,
+     "all3": 52.3,
+     "best": [
+      {
+       "z": 1948,
+       "x": 4480,
+       "up": 550,
+       "shuts": 36.0
+      },
+      {
+       "z": 1876,
+       "x": 4900,
+       "up": 603,
+       "shuts": 9.6
+      },
+      {
+       "z": 1876,
+       "x": 4864,
+       "up": 621,
+       "shuts": 9.6
+      }
+     ]
+    }
+   },
+   {
+    "band": 8,
+    "lo": 667,
+    "hi": 763,
+    "share": 0.4,
+    "km2": 0.2,
+    "walk": 79,
+    "hand50": 84,
+    "hand": 89,
+    "pieces": 1,
+    "crumbs": 18,
+    "biggest": 100,
+    "foot": 0,
+    "hands": 0,
+    "line": {
+     "km": 2.1,
+     "walk": 9,
+     "hand": 19,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 0,
+     "widest_hand": 0
+    },
+    "gate_foot": null,
+    "gate_hand": null
+   }
+  ],
+  "B": [
+   {
+    "band": 1,
+    "lo": -22,
+    "hi": 2,
+    "share": 12.5,
+    "km2": 6.25,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 2,
+    "crumbs": 1,
+    "biggest": 100,
+    "foot": 100,
+    "hands": 100
+   },
+   {
+    "band": 2,
+    "lo": 2,
+    "hi": 30,
+    "share": 12.5,
+    "km2": 6.25,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 4,
+    "biggest": 100,
+    "foot": 100,
+    "hands": 100,
+    "line": {
+     "km": 40.2,
+     "walk": 100,
+     "hand": 100,
+     "ways_foot": 3,
+     "widest_foot": 50592,
+     "ways_hand": 3,
+     "widest_hand": 50624
+    }
+   },
+   {
+    "band": 3,
+    "lo": 30,
+    "hi": 57,
+    "share": 12.5,
+    "km2": 6.25,
+    "walk": 97,
+    "hand50": 99,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 6,
+    "biggest": 100,
+    "foot": 97,
+    "hands": 100,
+    "line": {
+     "km": 73.0,
+     "walk": 96,
+     "hand": 100,
+     "ways_foot": 26,
+     "widest_foot": 22316,
+     "ways_hand": 8,
+     "widest_hand": 91240
+    }
+   },
+   {
+    "band": 4,
+    "lo": 57,
+    "hi": 88,
+    "share": 12.5,
+    "km2": 6.25,
+    "walk": 91,
+    "hand50": 97,
+    "hand": 100,
+    "pieces": 4,
+    "crumbs": 15,
+    "biggest": 94,
+    "foot": 91,
+    "hands": 100,
+    "line": {
+     "km": 101.5,
+     "walk": 86,
+     "hand": 100,
+     "ways_foot": 95,
+     "widest_foot": 16420,
+     "ways_hand": 19,
+     "widest_hand": 108516
+    }
+   },
+   {
+    "band": 5,
+    "lo": 88,
+    "hi": 122,
+    "share": 12.5,
+    "km2": 6.25,
+    "walk": 91,
+    "hand50": 95,
+    "hand": 100,
+    "pieces": 14,
+    "crumbs": 9,
+    "biggest": 37,
+    "foot": 90,
+    "hands": 100,
+    "line": {
+     "km": 113.2,
+     "walk": 78,
+     "hand": 99,
+     "ways_foot": 164,
+     "widest_foot": 7744,
+     "ways_hand": 37,
+     "widest_hand": 32460
+    }
+   },
+   {
+    "band": 6,
+    "lo": 122,
+    "hi": 160,
+    "share": 12.5,
+    "km2": 6.25,
+    "walk": 93,
+    "hand50": 97,
+    "hand": 99,
+    "pieces": 17,
+    "crumbs": 23,
+    "biggest": 32,
+    "foot": 92,
+    "hands": 99,
+    "line": {
+     "km": 117.4,
+     "walk": 84,
+     "hand": 97,
+     "ways_foot": 138,
+     "widest_foot": 7512,
+     "ways_hand": 74,
+     "widest_hand": 28692
+    }
+   },
+   {
+    "band": 7,
+    "lo": 160,
+    "hi": 220,
+    "share": 12.5,
+    "km2": 6.25,
+    "walk": 89,
+    "hand50": 95,
+    "hand": 98,
+    "pieces": 15,
+    "crumbs": 15,
+    "biggest": 40,
+    "foot": 87,
+    "hands": 98,
+    "line": {
+     "km": 97.2,
+     "walk": 83,
+     "hand": 95,
+     "ways_foot": 106,
+     "widest_foot": 12504,
+     "ways_hand": 100,
+     "widest_hand": 28352
+    }
+   },
+   {
+    "band": 8,
+    "lo": 220,
+    "hi": 763,
+    "share": 12.5,
+    "km2": 6.25,
+    "walk": 68,
+    "hand50": 80,
+    "hand": 87,
+    "pieces": 12,
+    "crumbs": 24,
+    "biggest": 70,
+    "foot": 41,
+    "hands": 76,
+    "line": {
+     "km": 53.7,
+     "walk": 68,
+     "hand": 84,
+     "ways_foot": 71,
+     "widest_foot": 14120,
+     "ways_hand": 149,
+     "widest_hand": 15080
+    }
+   }
+  ],
+  "Bedges": [
+   -22,
+   2,
+   30,
+   57,
+   88,
+   122,
+   160,
+   220,
+   763
+  ],
+  "Bup": [
+   0,
+   26,
+   49,
+   74,
+   104,
+   134,
+   171,
+   232,
+   763
+  ],
+  "Bin400": [
+   -22,
+   26,
+   54,
+   84,
+   113,
+   142,
+   179,
+   241,
+   763
+  ]
+ },
+ "r2": {
+  "name": "r2",
+  "km2": 49.8,
+  "start_asl": 14.0,
+  "low": -14,
+  "top": 771,
+  "below": 8.7,
+  "median": 104,
+  "over42": 9.1,
+  "over60": 1.9,
+  "foot": 86.7,
+  "hand": 94.7,
+  "foot_to": 383,
+  "hand_to": 531,
+  "water": 0.5,
+  "open": 0.04,
+  "seat_up": 388,
+  "fifty": [
+   [
+    -50,
+    8.7
+   ],
+   [
+    0,
+    20.59
+   ],
+   [
+    50,
+    19.45
+   ],
+   [
+    100,
+    17.69
+   ],
+   [
+    150,
+    14.61
+   ],
+   [
+    200,
+    8.41
+   ],
+   [
+    250,
+    3.87
+   ],
+   [
+    300,
+    1.78
+   ],
+   [
+    350,
+    0.94
+   ],
+   [
+    400,
+    0.66
+   ],
+   [
+    450,
+    0.95
+   ],
+   [
+    500,
+    0.81
+   ],
+   [
+    550,
+    0.56
+   ],
+   [
+    600,
+    0.33
+   ],
+   [
+    650,
+    0.3
+   ],
+   [
+    700,
+    0.28
+   ],
+   [
+    750,
+    0.09
+   ]
+  ],
+  "A": [
+   {
+    "band": 1,
+    "lo": 0,
+    "hi": 96,
+    "share": 38.7,
+    "km2": 19.3,
+    "walk": 96,
+    "hand50": 99,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 5,
+    "biggest": 100,
+    "foot": 96,
+    "hands": 100
+   },
+   {
+    "band": 2,
+    "lo": 96,
+    "hi": 193,
+    "share": 31.9,
+    "km2": 15.87,
+    "walk": 93,
+    "hand50": 97,
+    "hand": 100,
+    "pieces": 9,
+    "crumbs": 11,
+    "biggest": 53,
+    "foot": 93,
+    "hands": 100,
+    "line": {
+     "km": 104.2,
+     "walk": 80,
+     "hand": 100,
+     "ways_foot": 118,
+     "widest_foot": 8556,
+     "ways_hand": 14,
+     "widest_hand": 61448
+    },
+    "gate_foot": {
+     "tried": 699,
+     "of": 699,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 456,
+     "of": 456,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 3,
+    "lo": 193,
+    "hi": 289,
+    "share": 13.4,
+    "km2": 6.69,
+    "walk": 82,
+    "hand50": 93,
+    "hand": 97,
+    "pieces": 18,
+    "crumbs": 15,
+    "biggest": 44,
+    "foot": 77,
+    "hands": 96,
+    "line": {
+     "km": 85.8,
+     "walk": 82,
+     "hand": 94,
+     "ways_foot": 97,
+     "widest_foot": 10976,
+     "ways_hand": 96,
+     "widest_hand": 14608
+    },
+    "gate_foot": {
+     "tried": 290,
+     "of": 290,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 267,
+     "of": 267,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 4,
+    "lo": 289,
+    "hi": 385,
+    "share": 3.1,
+    "km2": 1.53,
+    "walk": 56,
+    "hand50": 73,
+    "hand": 85,
+    "pieces": 6,
+    "crumbs": 8,
+    "biggest": 78,
+    "foot": 28,
+    "hands": 73,
+    "line": {
+     "km": 29.4,
+     "walk": 35,
+     "hand": 66,
+     "ways_foot": 36,
+     "widest_foot": 2056,
+     "ways_hand": 136,
+     "widest_hand": 2804
+    },
+    "gate_foot": {
+     "tried": 120,
+     "of": 120,
+     "all3": 3.3,
+     "best": [
+      {
+       "z": 5476,
+       "x": 1828,
+       "up": 289,
+       "shuts": 2.2
+      },
+      {
+       "z": 1120,
+       "x": 2596,
+       "up": 315,
+       "shuts": 0.7
+      },
+      {
+       "z": 1120,
+       "x": 2560,
+       "up": 314,
+       "shuts": 0.7
+      }
+     ]
+    },
+    "gate_hand": {
+     "tried": 191,
+     "of": 191,
+     "all3": 6.1,
+     "best": [
+      {
+       "z": 3508,
+       "x": 1948,
+       "up": 354,
+       "shuts": 2.8
+      },
+      {
+       "z": 3508,
+       "x": 2536,
+       "up": 243,
+       "shuts": 2.3
+      },
+      {
+       "z": 5188,
+       "x": 2344,
+       "up": 366,
+       "shuts": 0.9
+      }
+     ]
+    }
+   },
+   {
+    "band": 5,
+    "lo": 385,
+    "hi": 482,
+    "share": 1.6,
+    "km2": 0.78,
+    "walk": 56,
+    "hand50": 67,
+    "hand": 80,
+    "pieces": 1,
+    "crumbs": 15,
+    "biggest": 99,
+    "foot": 0,
+    "hands": 21,
+    "line": {
+     "km": 11.6,
+     "walk": 19,
+     "hand": 42,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 43,
+     "widest_hand": 188
+    },
+    "gate_foot": null,
+    "gate_hand": {
+     "tried": 130,
+     "of": 130,
+     "all3": 30.9,
+     "best": [
+      {
+       "z": 3508,
+       "x": 2356,
+       "up": 383,
+       "shuts": 27.8
+      },
+      {
+       "z": 4120,
+       "x": 1516,
+       "up": 410,
+       "shuts": 1.7
+      },
+      {
+       "z": 4360,
+       "x": 1468,
+       "up": 450,
+       "shuts": 1.5
+      }
+     ]
+    }
+   },
+   {
+    "band": 6,
+    "lo": 482,
+    "hi": 578,
+    "share": 1.6,
+    "km2": 0.79,
+    "walk": 60,
+    "hand50": 66,
+    "hand": 76,
+    "pieces": 3,
+    "crumbs": 20,
+    "biggest": 70,
+    "foot": 0,
+    "hands": 2,
+    "line": {
+     "km": 13.6,
+     "walk": 11,
+     "hand": 33,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 5,
+     "widest_hand": 180
+    },
+    "gate_foot": null,
+    "gate_hand": {
+     "tried": 83,
+     "of": 83,
+     "all3": 95.9,
+     "best": [
+      {
+       "z": 4240,
+       "x": 1564,
+       "up": 456,
+       "shuts": 89.5
+      },
+      {
+       "z": 4120,
+       "x": 1600,
+       "up": 484,
+       "shuts": 4.1
+      },
+      {
+       "z": 3616,
+       "x": 1912,
+       "up": 475,
+       "shuts": 2.3
+      }
+     ]
+    }
+   },
+   {
+    "band": 7,
+    "lo": 578,
+    "hi": 674,
+    "share": 0.6,
+    "km2": 0.32,
+    "walk": 72,
+    "hand50": 75,
+    "hand": 81,
+    "pieces": 1,
+    "crumbs": 4,
+    "biggest": 97,
+    "foot": 0,
+    "hands": 0,
+    "line": {
+     "km": 3.7,
+     "walk": 7,
+     "hand": 18,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 0,
+     "widest_hand": 0
+    },
+    "gate_foot": null,
+    "gate_hand": null
+   },
+   {
+    "band": 8,
+    "lo": 674,
+    "hi": 771,
+    "share": 0.4,
+    "km2": 0.2,
+    "walk": 77,
+    "hand50": 84,
+    "hand": 91,
+    "pieces": 1,
+    "crumbs": 6,
+    "biggest": 99,
+    "foot": 0,
+    "hands": 0,
+    "line": {
+     "km": 2.0,
+     "walk": 14,
+     "hand": 39,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 0,
+     "widest_hand": 0
+    },
+    "gate_foot": null,
+    "gate_hand": null
+   }
+  ],
+  "B": [
+   {
+    "band": 1,
+    "lo": -14,
+    "hi": 10,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 1,
+    "biggest": 100,
+    "foot": 100,
+    "hands": 100
+   },
+   {
+    "band": 2,
+    "lo": 10,
+    "hi": 41,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 3,
+    "crumbs": 0,
+    "biggest": 99,
+    "foot": 100,
+    "hands": 100,
+    "line": {
+     "km": 39.1,
+     "walk": 100,
+     "hand": 100,
+     "ways_foot": 3,
+     "widest_foot": 47624,
+     "ways_hand": 3,
+     "widest_hand": 47624
+    }
+   },
+   {
+    "band": 3,
+    "lo": 41,
+    "hi": 69,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 96,
+    "hand50": 99,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 9,
+    "biggest": 100,
+    "foot": 96,
+    "hands": 100,
+    "line": {
+     "km": 73.0,
+     "walk": 95,
+     "hand": 100,
+     "ways_foot": 39,
+     "widest_foot": 22104,
+     "ways_hand": 9,
+     "widest_hand": 91588
+    }
+   },
+   {
+    "band": 4,
+    "lo": 69,
+    "hi": 104,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 91,
+    "hand50": 96,
+    "hand": 100,
+    "pieces": 7,
+    "crumbs": 9,
+    "biggest": 50,
+    "foot": 91,
+    "hands": 100,
+    "line": {
+     "km": 95.8,
+     "walk": 81,
+     "hand": 100,
+     "ways_foot": 109,
+     "widest_foot": 12404,
+     "ways_hand": 17,
+     "widest_hand": 56312
+    }
+   },
+   {
+    "band": 5,
+    "lo": 104,
+    "hi": 139,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 93,
+    "hand50": 97,
+    "hand": 100,
+    "pieces": 9,
+    "crumbs": 16,
+    "biggest": 50,
+    "foot": 92,
+    "hands": 100,
+    "line": {
+     "km": 108.0,
+     "walk": 81,
+     "hand": 100,
+     "ways_foot": 123,
+     "widest_foot": 7352,
+     "ways_hand": 19,
+     "widest_hand": 64548
+    }
+   },
+   {
+    "band": 6,
+    "lo": 139,
+    "hi": 177,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 94,
+    "hand50": 98,
+    "hand": 100,
+    "pieces": 11,
+    "crumbs": 17,
+    "biggest": 34,
+    "foot": 94,
+    "hands": 100,
+    "line": {
+     "km": 112.2,
+     "walk": 88,
+     "hand": 99,
+     "ways_foot": 103,
+     "widest_foot": 8204,
+     "ways_hand": 39,
+     "widest_hand": 20400
+    }
+   },
+   {
+    "band": 7,
+    "lo": 177,
+    "hi": 235,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 89,
+    "hand50": 96,
+    "hand": 98,
+    "pieces": 20,
+    "crumbs": 30,
+    "biggest": 34,
+    "foot": 87,
+    "hands": 98,
+    "line": {
+     "km": 98.4,
+     "walk": 87,
+     "hand": 96,
+     "ways_foot": 99,
+     "widest_foot": 12100,
+     "ways_hand": 94,
+     "widest_hand": 15752
+    }
+   },
+   {
+    "band": 8,
+    "lo": 235,
+    "hi": 771,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 65,
+    "hand50": 79,
+    "hand": 87,
+    "pieces": 14,
+    "crumbs": 13,
+    "biggest": 77,
+    "foot": 35,
+    "hands": 60,
+    "line": {
+     "km": 56.7,
+     "walk": 64,
+     "hand": 86,
+     "ways_foot": 82,
+     "widest_foot": 7988,
+     "ways_hand": 142,
+     "widest_hand": 9396
+    }
+   }
+  ],
+  "Bedges": [
+   -14,
+   10,
+   41,
+   69,
+   104,
+   139,
+   177,
+   235,
+   771
+  ],
+  "Bup": [
+   0,
+   29,
+   55,
+   83,
+   116,
+   148,
+   184,
+   243,
+   771
+  ],
+  "Bin400": [
+   -14,
+   36,
+   64,
+   98,
+   129,
+   159,
+   195,
+   254,
+   771
+  ]
+ },
+ "r3": {
+  "name": "r3",
+  "km2": 49.8,
+  "start_asl": 24.3,
+  "low": -25,
+  "top": 756,
+  "below": 12.1,
+  "median": 94,
+  "over42": 9.9,
+  "over60": 1.9,
+  "foot": 85.9,
+  "hand": 95.0,
+  "foot_to": 382,
+  "hand_to": 458,
+  "water": 0.2,
+  "open": 0.02,
+  "seat_up": 220,
+  "fifty": [
+   [
+    -50,
+    12.06
+   ],
+   [
+    0,
+    22.23
+   ],
+   [
+    50,
+    17.67
+   ],
+   [
+    100,
+    17.39
+   ],
+   [
+    150,
+    13.39
+   ],
+   [
+    200,
+    7.78
+   ],
+   [
+    250,
+    3.85
+   ],
+   [
+    300,
+    1.52
+   ],
+   [
+    350,
+    0.83
+   ],
+   [
+    400,
+    0.6
+   ],
+   [
+    450,
+    0.76
+   ],
+   [
+    500,
+    0.56
+   ],
+   [
+    550,
+    0.37
+   ],
+   [
+    600,
+    0.31
+   ],
+   [
+    650,
+    0.3
+   ],
+   [
+    700,
+    0.37
+   ],
+   [
+    750,
+    0.02
+   ]
+  ],
+  "A": [
+   {
+    "band": 1,
+    "lo": 0,
+    "hi": 95,
+    "share": 38.0,
+    "km2": 18.96,
+    "walk": 95,
+    "hand50": 98,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 1,
+    "biggest": 100,
+    "foot": 95,
+    "hands": 100
+   },
+   {
+    "band": 2,
+    "lo": 95,
+    "hi": 189,
+    "share": 30.2,
+    "km2": 15.07,
+    "walk": 90,
+    "hand50": 96,
+    "hand": 99,
+    "pieces": 8,
+    "crumbs": 13,
+    "biggest": 60,
+    "foot": 89,
+    "hands": 99,
+    "line": {
+     "km": 101.9,
+     "walk": 74,
+     "hand": 100,
+     "ways_foot": 140,
+     "widest_foot": 11636,
+     "ways_hand": 19,
+     "widest_hand": 46760
+    },
+    "gate_foot": {
+     "tried": 568,
+     "of": 568,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 485,
+     "of": 485,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 3,
+    "lo": 189,
+    "hi": 284,
+    "share": 13.1,
+    "km2": 6.53,
+    "walk": 81,
+    "hand50": 92,
+    "hand": 96,
+    "pieces": 14,
+    "crumbs": 18,
+    "biggest": 34,
+    "foot": 75,
+    "hands": 95,
+    "line": {
+     "km": 86.8,
+     "walk": 75,
+     "hand": 91,
+     "ways_foot": 102,
+     "widest_foot": 11648,
+     "ways_hand": 139,
+     "widest_hand": 13968
+    },
+    "gate_foot": {
+     "tried": 264,
+     "of": 264,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 259,
+     "of": 259,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 4,
+    "lo": 284,
+    "hi": 378,
+    "share": 3.0,
+    "km2": 1.48,
+    "walk": 61,
+    "hand50": 75,
+    "hand": 85,
+    "pieces": 10,
+    "crumbs": 12,
+    "biggest": 67,
+    "foot": 31,
+    "hands": 74,
+    "line": {
+     "km": 29.8,
+     "walk": 42,
+     "hand": 66,
+     "ways_foot": 23,
+     "widest_foot": 2156,
+     "ways_hand": 121,
+     "widest_hand": 2760
+    },
+    "gate_foot": {
+     "tried": 111,
+     "of": 111,
+     "all3": 1.5,
+     "best": [
+      {
+       "z": 2716,
+       "x": 1252,
+       "up": 313,
+       "shuts": 0.6
+      },
+      {
+       "z": 2716,
+       "x": 1216,
+       "up": 339,
+       "shuts": 0.6
+      },
+      {
+       "z": 2716,
+       "x": 1180,
+       "up": 361,
+       "shuts": 0.6
+      }
+     ]
+    },
+    "gate_hand": {
+     "tried": 194,
+     "of": 194,
+     "all3": 2.4,
+     "best": [
+      {
+       "z": 4636,
+       "x": 4456,
+       "up": 237,
+       "shuts": 2.4
+      }
+     ]
+    }
+   },
+   {
+    "band": 5,
+    "lo": 378,
+    "hi": 473,
+    "share": 1.4,
+    "km2": 0.69,
+    "walk": 55,
+    "hand50": 66,
+    "hand": 77,
+    "pieces": 1,
+    "crumbs": 13,
+    "biggest": 99,
+    "foot": 0,
+    "hands": 12,
+    "line": {
+     "km": 11.6,
+     "walk": 19,
+     "hand": 41,
+     "ways_foot": 1,
+     "widest_foot": 196,
+     "ways_hand": 39,
+     "widest_hand": 196
+    },
+    "gate_foot": null,
+    "gate_hand": {
+     "tried": 105,
+     "of": 105,
+     "all3": 7.0,
+     "best": [
+      {
+       "z": 5236,
+       "x": 6232,
+       "up": 415,
+       "shuts": 2.8
+      },
+      {
+       "z": 5116,
+       "x": 6280,
+       "up": 393,
+       "shuts": 2.6
+      },
+      {
+       "z": 5200,
+       "x": 6232,
+       "up": 423,
+       "shuts": 2.5
+      }
+     ]
+    }
+   },
+   {
+    "band": 6,
+    "lo": 473,
+    "hi": 567,
+    "share": 1.1,
+    "km2": 0.57,
+    "walk": 59,
+    "hand50": 65,
+    "hand": 75,
+    "pieces": 4,
+    "crumbs": 27,
+    "biggest": 72,
+    "foot": 0,
+    "hands": 0,
+    "line": {
+     "km": 11.3,
+     "walk": 10,
+     "hand": 26,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 0,
+     "widest_hand": 0
+    },
+    "gate_foot": null,
+    "gate_hand": null
+   },
+   {
+    "band": 7,
+    "lo": 567,
+    "hi": 662,
+    "share": 0.6,
+    "km2": 0.29,
+    "walk": 72,
+    "hand50": 76,
+    "hand": 80,
+    "pieces": 1,
+    "crumbs": 11,
+    "biggest": 99,
+    "foot": 0,
+    "hands": 0,
+    "line": {
+     "km": 3.1,
+     "walk": 3,
+     "hand": 9,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 0,
+     "widest_hand": 0
+    },
+    "gate_foot": null,
+    "gate_hand": null
+   },
+   {
+    "band": 8,
+    "lo": 662,
+    "hi": 756,
+    "share": 0.5,
+    "km2": 0.24,
+    "walk": 84,
+    "hand50": 89,
+    "hand": 92,
+    "pieces": 1,
+    "crumbs": 24,
+    "biggest": 99,
+    "foot": 0,
+    "hands": 0,
+    "line": {
+     "km": 3.5,
+     "walk": 37,
+     "hand": 56,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 0,
+     "widest_hand": 0
+    },
+    "gate_foot": null,
+    "gate_hand": null
+   }
+  ],
+  "B": [
+   {
+    "band": 1,
+    "lo": -25,
+    "hi": 1,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 3,
+    "biggest": 100,
+    "foot": 100,
+    "hands": 100
+   },
+   {
+    "band": 2,
+    "lo": 1,
+    "hi": 30,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 4,
+    "biggest": 100,
+    "foot": 100,
+    "hands": 100,
+    "line": {
+     "km": 38.8,
+     "walk": 100,
+     "hand": 100,
+     "ways_foot": 5,
+     "widest_foot": 48472,
+     "ways_hand": 5,
+     "widest_hand": 48516
+    }
+   },
+   {
+    "band": 3,
+    "lo": 30,
+    "hi": 58,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 97,
+    "hand50": 99,
+    "hand": 100,
+    "pieces": 6,
+    "crumbs": 10,
+    "biggest": 92,
+    "foot": 97,
+    "hands": 100,
+    "line": {
+     "km": 75.0,
+     "walk": 97,
+     "hand": 100,
+     "ways_foot": 30,
+     "widest_foot": 18048,
+     "ways_hand": 13,
+     "widest_hand": 81804
+    }
+   },
+   {
+    "band": 4,
+    "lo": 58,
+    "hi": 94,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 89,
+    "hand50": 95,
+    "hand": 100,
+    "pieces": 11,
+    "crumbs": 12,
+    "biggest": 55,
+    "foot": 89,
+    "hands": 100,
+    "line": {
+     "km": 94.2,
+     "walk": 82,
+     "hand": 100,
+     "ways_foot": 110,
+     "widest_foot": 16240,
+     "ways_hand": 19,
+     "widest_hand": 60092
+    }
+   },
+   {
+    "band": 5,
+    "lo": 94,
+    "hi": 130,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 89,
+    "hand50": 95,
+    "hand": 100,
+    "pieces": 8,
+    "crumbs": 10,
+    "biggest": 57,
+    "foot": 89,
+    "hands": 100,
+    "line": {
+     "km": 102.0,
+     "walk": 74,
+     "hand": 100,
+     "ways_foot": 144,
+     "widest_foot": 11656,
+     "ways_hand": 20,
+     "widest_hand": 46704
+    }
+   },
+   {
+    "band": 6,
+    "lo": 130,
+    "hi": 168,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 91,
+    "hand50": 97,
+    "hand": 99,
+    "pieces": 15,
+    "crumbs": 11,
+    "biggest": 27,
+    "foot": 90,
+    "hands": 99,
+    "line": {
+     "km": 117.3,
+     "walk": 82,
+     "hand": 98,
+     "ways_foot": 159,
+     "widest_foot": 6972,
+     "ways_hand": 58,
+     "widest_hand": 35456
+    }
+   },
+   {
+    "band": 7,
+    "lo": 168,
+    "hi": 227,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 86,
+    "hand50": 95,
+    "hand": 98,
+    "pieces": 18,
+    "crumbs": 18,
+    "biggest": 33,
+    "foot": 83,
+    "hands": 98,
+    "line": {
+     "km": 100.0,
+     "walk": 81,
+     "hand": 94,
+     "ways_foot": 102,
+     "widest_foot": 13416,
+     "ways_hand": 108,
+     "widest_hand": 15880
+    }
+   },
+   {
+    "band": 8,
+    "lo": 227,
+    "hi": 756,
+    "share": 12.5,
+    "km2": 6.23,
+    "walk": 69,
+    "hand50": 81,
+    "hand": 88,
+    "pieces": 13,
+    "crumbs": 20,
+    "biggest": 62,
+    "foot": 39,
+    "hands": 63,
+    "line": {
+     "km": 60.2,
+     "walk": 62,
+     "hand": 84,
+     "ways_foot": 78,
+     "widest_foot": 7696,
+     "ways_hand": 154,
+     "widest_hand": 9584
+    }
+   }
+  ],
+  "Bedges": [
+   -25,
+   1,
+   30,
+   58,
+   94,
+   130,
+   168,
+   227,
+   756
+  ],
+  "Bup": [
+   0,
+   26,
+   49,
+   79,
+   112,
+   143,
+   180,
+   238,
+   756
+  ],
+  "Bin400": [
+   -25,
+   25,
+   53,
+   88,
+   121,
+   151,
+   187,
+   245,
+   756
+  ]
+ },
+ "r4": {
+  "name": "r4",
+  "km2": 50.3,
+  "start_asl": 19.7,
+  "low": -20,
+  "top": 764,
+  "below": 10.2,
+  "median": 96,
+  "over42": 9.0,
+  "over60": 2.0,
+  "foot": 87.1,
+  "hand": 94.5,
+  "foot_to": 379,
+  "hand_to": 500,
+  "water": 0.3,
+  "open": 0.04,
+  "seat_up": 345,
+  "fifty": [
+   [
+    -50,
+    10.16
+   ],
+   [
+    0,
+    22.18
+   ],
+   [
+    50,
+    19.23
+   ],
+   [
+    100,
+    18.28
+   ],
+   [
+    150,
+    12.86
+   ],
+   [
+    200,
+    7.32
+   ],
+   [
+    250,
+    3.54
+   ],
+   [
+    300,
+    1.77
+   ],
+   [
+    350,
+    0.9
+   ],
+   [
+    400,
+    0.64
+   ],
+   [
+    450,
+    0.91
+   ],
+   [
+    500,
+    0.74
+   ],
+   [
+    550,
+    0.54
+   ],
+   [
+    600,
+    0.34
+   ],
+   [
+    650,
+    0.3
+   ],
+   [
+    700,
+    0.24
+   ],
+   [
+    750,
+    0.05
+   ]
+  ],
+  "A": [
+   {
+    "band": 1,
+    "lo": 0,
+    "hi": 95,
+    "share": 39.7,
+    "km2": 19.98,
+    "walk": 96,
+    "hand50": 99,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 2,
+    "biggest": 100,
+    "foot": 96,
+    "hands": 100
+   },
+   {
+    "band": 2,
+    "lo": 95,
+    "hi": 191,
+    "share": 30.9,
+    "km2": 15.53,
+    "walk": 92,
+    "hand50": 97,
+    "hand": 99,
+    "pieces": 8,
+    "crumbs": 8,
+    "biggest": 42,
+    "foot": 92,
+    "hands": 99,
+    "line": {
+     "km": 117.8,
+     "walk": 79,
+     "hand": 98,
+     "ways_foot": 145,
+     "widest_foot": 10096,
+     "ways_hand": 25,
+     "widest_hand": 63096
+    },
+    "gate_foot": {
+     "tried": 491,
+     "of": 491,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 449,
+     "of": 449,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 3,
+    "lo": 191,
+    "hi": 286,
+    "share": 12.1,
+    "km2": 6.08,
+    "walk": 83,
+    "hand50": 93,
+    "hand": 96,
+    "pieces": 18,
+    "crumbs": 10,
+    "biggest": 40,
+    "foot": 78,
+    "hands": 95,
+    "line": {
+     "km": 82.4,
+     "walk": 80,
+     "hand": 93,
+     "ways_foot": 89,
+     "widest_foot": 10152,
+     "ways_hand": 112,
+     "widest_hand": 11860
+    },
+    "gate_foot": {
+     "tried": 193,
+     "of": 193,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 198,
+     "of": 198,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 4,
+    "lo": 286,
+    "hi": 382,
+    "share": 3.1,
+    "km2": 1.58,
+    "walk": 62,
+    "hand50": 77,
+    "hand": 87,
+    "pieces": 4,
+    "crumbs": 15,
+    "biggest": 72,
+    "foot": 40,
+    "hands": 73,
+    "line": {
+     "km": 28.9,
+     "walk": 44,
+     "hand": 68,
+     "ways_foot": 29,
+     "widest_foot": 2660,
+     "ways_hand": 107,
+     "widest_hand": 3460
+    },
+    "gate_foot": {
+     "tried": 35,
+     "of": 35,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 166,
+     "of": 166,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 5,
+    "lo": 382,
+    "hi": 477,
+    "share": 1.5,
+    "km2": 0.76,
+    "walk": 52,
+    "hand50": 68,
+    "hand": 80,
+    "pieces": 1,
+    "crumbs": 16,
+    "biggest": 99,
+    "foot": 0,
+    "hands": 15,
+    "line": {
+     "km": 10.7,
+     "walk": 15,
+     "hand": 41,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 36,
+     "widest_hand": 176
+    },
+    "gate_foot": null,
+    "gate_hand": {
+     "tried": 157,
+     "of": 157,
+     "all3": 27.0,
+     "best": [
+      {
+       "z": 6532,
+       "x": 3232,
+       "up": 359,
+       "shuts": 19.3
+      },
+      {
+       "z": 4852,
+       "x": 3208,
+       "up": 376,
+       "shuts": 5.3
+      },
+      {
+       "z": 6304,
+       "x": 3916,
+       "up": 443,
+       "shuts": 2.4
+      }
+     ]
+    }
+   },
+   {
+    "band": 6,
+    "lo": 477,
+    "hi": 573,
+    "share": 1.4,
+    "km2": 0.72,
+    "walk": 52,
+    "hand50": 62,
+    "hand": 73,
+    "pieces": 2,
+    "crumbs": 7,
+    "biggest": 52,
+    "foot": 0,
+    "hands": 0,
+    "line": {
+     "km": 13.2,
+     "walk": 10,
+     "hand": 29,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 2,
+     "widest_hand": 68
+    },
+    "gate_foot": null,
+    "gate_hand": null
+   },
+   {
+    "band": 7,
+    "lo": 573,
+    "hi": 668,
+    "share": 0.7,
+    "km2": 0.36,
+    "walk": 71,
+    "hand50": 76,
+    "hand": 83,
+    "pieces": 4,
+    "crumbs": 5,
+    "biggest": 86,
+    "foot": 0,
+    "hands": 0,
+    "line": {
+     "km": 5.6,
+     "walk": 12,
+     "hand": 34,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 0,
+     "widest_hand": 0
+    },
+    "gate_foot": null,
+    "gate_hand": null
+   },
+   {
+    "band": 8,
+    "lo": 668,
+    "hi": 764,
+    "share": 0.4,
+    "km2": 0.18,
+    "walk": 74,
+    "hand50": 82,
+    "hand": 90,
+    "pieces": 1,
+    "crumbs": 0,
+    "biggest": 100,
+    "foot": 0,
+    "hands": 0,
+    "line": {
+     "km": 1.7,
+     "walk": 23,
+     "hand": 43,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 0,
+     "widest_hand": 0
+    },
+    "gate_foot": null,
+    "gate_hand": null
+   }
+  ],
+  "B": [
+   {
+    "band": 1,
+    "lo": -20,
+    "hi": 6,
+    "share": 12.5,
+    "km2": 6.29,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 2,
+    "biggest": 100,
+    "foot": 100,
+    "hands": 100
+   },
+   {
+    "band": 2,
+    "lo": 6,
+    "hi": 34,
+    "share": 12.5,
+    "km2": 6.29,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 6,
+    "biggest": 100,
+    "foot": 100,
+    "hands": 100,
+    "line": {
+     "km": 39.2,
+     "walk": 100,
+     "hand": 100,
+     "ways_foot": 4,
+     "widest_foot": 49328,
+     "ways_hand": 4,
+     "widest_hand": 49368
+    }
+   },
+   {
+    "band": 3,
+    "lo": 34,
+    "hi": 62,
+    "share": 12.5,
+    "km2": 6.29,
+    "walk": 96,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 2,
+    "crumbs": 7,
+    "biggest": 99,
+    "foot": 96,
+    "hands": 100,
+    "line": {
+     "km": 74.5,
+     "walk": 97,
+     "hand": 100,
+     "ways_foot": 24,
+     "widest_foot": 23636,
+     "ways_hand": 8,
+     "widest_hand": 92244
+    }
+   },
+   {
+    "band": 4,
+    "lo": 62,
+    "hi": 96,
+    "share": 12.5,
+    "km2": 6.29,
+    "walk": 90,
+    "hand50": 96,
+    "hand": 100,
+    "pieces": 4,
+    "crumbs": 9,
+    "biggest": 49,
+    "foot": 90,
+    "hands": 100,
+    "line": {
+     "km": 97.3,
+     "walk": 81,
+     "hand": 99,
+     "ways_foot": 102,
+     "widest_foot": 14980,
+     "ways_hand": 19,
+     "widest_hand": 55900
+    }
+   },
+   {
+    "band": 5,
+    "lo": 96,
+    "hi": 129,
+    "share": 12.5,
+    "km2": 6.29,
+    "walk": 92,
+    "hand50": 96,
+    "hand": 99,
+    "pieces": 8,
+    "crumbs": 14,
+    "biggest": 42,
+    "foot": 92,
+    "hands": 99,
+    "line": {
+     "km": 117.9,
+     "walk": 79,
+     "hand": 98,
+     "ways_foot": 147,
+     "widest_foot": 10072,
+     "ways_hand": 27,
+     "widest_hand": 63180
+    }
+   },
+   {
+    "band": 6,
+    "lo": 129,
+    "hi": 167,
+    "share": 12.5,
+    "km2": 6.29,
+    "walk": 94,
+    "hand50": 97,
+    "hand": 99,
+    "pieces": 21,
+    "crumbs": 19,
+    "biggest": 34,
+    "foot": 93,
+    "hands": 99,
+    "line": {
+     "km": 121.8,
+     "walk": 87,
+     "hand": 97,
+     "ways_foot": 121,
+     "widest_foot": 9140,
+     "ways_hand": 73,
+     "widest_hand": 26652
+    }
+   },
+   {
+    "band": 7,
+    "lo": 167,
+    "hi": 229,
+    "share": 12.5,
+    "km2": 6.29,
+    "walk": 89,
+    "hand50": 96,
+    "hand": 98,
+    "pieces": 14,
+    "crumbs": 25,
+    "biggest": 37,
+    "foot": 86,
+    "hands": 98,
+    "line": {
+     "km": 95.4,
+     "walk": 83,
+     "hand": 95,
+     "ways_foot": 98,
+     "widest_foot": 12288,
+     "ways_hand": 104,
+     "widest_hand": 15272
+    }
+   },
+   {
+    "band": 8,
+    "lo": 229,
+    "hi": 764,
+    "share": 12.5,
+    "km2": 6.29,
+    "walk": 67,
+    "hand50": 80,
+    "hand": 88,
+    "pieces": 11,
+    "crumbs": 15,
+    "biggest": 69,
+    "foot": 40,
+    "hands": 60,
+    "line": {
+     "km": 55.4,
+     "walk": 67,
+     "hand": 86,
+     "ways_foot": 84,
+     "widest_foot": 6828,
+     "ways_hand": 136,
+     "widest_hand": 8452
+    }
+   }
+  ],
+  "Bedges": [
+   -20,
+   6,
+   34,
+   62,
+   96,
+   129,
+   167,
+   229,
+   764
+  ],
+  "Bup": [
+   0,
+   26,
+   51,
+   79,
+   109,
+   140,
+   177,
+   238,
+   764
+  ],
+  "Bin400": [
+   -20,
+   28,
+   57,
+   90,
+   119,
+   149,
+   186,
+   248,
+   764
+  ]
+ },
+ "r5": {
+  "name": "r5",
+  "km2": 50.4,
+  "start_asl": 11.3,
+  "low": -13,
+  "top": 774,
+  "below": 8.4,
+  "median": 102,
+  "over42": 9.3,
+  "over60": 2.0,
+  "foot": 86.7,
+  "hand": 94.8,
+  "foot_to": 390,
+  "hand_to": 538,
+  "water": 0.4,
+  "open": 0.04,
+  "seat_up": 270,
+  "fifty": [
+   [
+    -50,
+    8.37
+   ],
+   [
+    0,
+    21.46
+   ],
+   [
+    50,
+    19.52
+   ],
+   [
+    100,
+    16.4
+   ],
+   [
+    150,
+    13.85
+   ],
+   [
+    200,
+    8.59
+   ],
+   [
+    250,
+    4.57
+   ],
+   [
+    300,
+    2.38
+   ],
+   [
+    350,
+    0.93
+   ],
+   [
+    400,
+    0.59
+   ],
+   [
+    450,
+    0.88
+   ],
+   [
+    500,
+    0.84
+   ],
+   [
+    550,
+    0.63
+   ],
+   [
+    600,
+    0.38
+   ],
+   [
+    650,
+    0.34
+   ],
+   [
+    700,
+    0.19
+   ],
+   [
+    750,
+    0.07
+   ]
+  ],
+  "A": [
+   {
+    "band": 1,
+    "lo": 0,
+    "hi": 97,
+    "share": 39.8,
+    "km2": 20.08,
+    "walk": 97,
+    "hand50": 99,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 8,
+    "biggest": 100,
+    "foot": 97,
+    "hands": 100
+   },
+   {
+    "band": 2,
+    "lo": 97,
+    "hi": 193,
+    "share": 29.9,
+    "km2": 15.05,
+    "walk": 90,
+    "hand50": 95,
+    "hand": 99,
+    "pieces": 9,
+    "crumbs": 15,
+    "biggest": 59,
+    "foot": 90,
+    "hands": 99,
+    "line": {
+     "km": 101.8,
+     "walk": 78,
+     "hand": 100,
+     "ways_foot": 114,
+     "widest_foot": 12956,
+     "ways_hand": 21,
+     "widest_hand": 43500
+    },
+    "gate_foot": {
+     "tried": 637,
+     "of": 637,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 457,
+     "of": 457,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 3,
+    "lo": 193,
+    "hi": 290,
+    "share": 14.0,
+    "km2": 7.06,
+    "walk": 85,
+    "hand50": 93,
+    "hand": 96,
+    "pieces": 16,
+    "crumbs": 15,
+    "biggest": 36,
+    "foot": 80,
+    "hands": 96,
+    "line": {
+     "km": 87.0,
+     "walk": 78,
+     "hand": 91,
+     "ways_foot": 97,
+     "widest_foot": 12516,
+     "ways_hand": 131,
+     "widest_hand": 14728
+    },
+    "gate_foot": {
+     "tried": 299,
+     "of": 299,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 330,
+     "of": 330,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 4,
+    "lo": 290,
+    "hi": 387,
+    "share": 3.8,
+    "km2": 1.93,
+    "walk": 67,
+    "hand50": 81,
+    "hand": 90,
+    "pieces": 7,
+    "crumbs": 8,
+    "biggest": 56,
+    "foot": 48,
+    "hands": 83,
+    "line": {
+     "km": 34.8,
+     "walk": 51,
+     "hand": 73,
+     "ways_foot": 28,
+     "widest_foot": 5064,
+     "ways_hand": 115,
+     "widest_hand": 5652
+    },
+    "gate_foot": {
+     "tried": 119,
+     "of": 119,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 182,
+     "of": 182,
+     "all3": 1.0,
+     "best": [
+      {
+       "z": 5296,
+       "x": 4600,
+       "up": 233,
+       "shuts": 1.0
+      }
+     ]
+    }
+   },
+   {
+    "band": 5,
+    "lo": 387,
+    "hi": 483,
+    "share": 1.4,
+    "km2": 0.71,
+    "walk": 51,
+    "hand50": 66,
+    "hand": 80,
+    "pieces": 1,
+    "crumbs": 13,
+    "biggest": 99,
+    "foot": 0,
+    "hands": 25,
+    "line": {
+     "km": 10.3,
+     "walk": 18,
+     "hand": 46,
+     "ways_foot": 1,
+     "widest_foot": 116,
+     "ways_hand": 37,
+     "widest_hand": 464
+    },
+    "gate_foot": null,
+    "gate_hand": {
+     "tried": 134,
+     "of": 134,
+     "all3": 26.7,
+     "best": [
+      {
+       "z": 5404,
+       "x": 4684,
+       "up": 355,
+       "shuts": 12.2
+      },
+      {
+       "z": 5752,
+       "x": 5860,
+       "up": 456,
+       "shuts": 10.0
+      },
+      {
+       "z": 5488,
+       "x": 4684,
+       "up": 386,
+       "shuts": 4.6
+      }
+     ]
+    }
+   },
+   {
+    "band": 6,
+    "lo": 483,
+    "hi": 580,
+    "share": 1.6,
+    "km2": 0.83,
+    "walk": 54,
+    "hand50": 62,
+    "hand": 74,
+    "pieces": 4,
+    "crumbs": 8,
+    "biggest": 48,
+    "foot": 0,
+    "hands": 3,
+    "line": {
+     "km": 13.3,
+     "walk": 11,
+     "hand": 34,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 5,
+     "widest_hand": 152
+    },
+    "gate_foot": null,
+    "gate_hand": {
+     "tried": 63,
+     "of": 63,
+     "all3": 54.6,
+     "best": [
+      {
+       "z": 5692,
+       "x": 5704,
+       "up": 501,
+       "shuts": 41.7
+      },
+      {
+       "z": 5692,
+       "x": 5740,
+       "up": 496,
+       "shuts": 9.7
+      },
+      {
+       "z": 5692,
+       "x": 5776,
+       "up": 508,
+       "shuts": 9.4
+      }
+     ]
+    }
+   },
+   {
+    "band": 7,
+    "lo": 580,
+    "hi": 677,
+    "share": 0.7,
+    "km2": 0.38,
+    "walk": 69,
+    "hand50": 73,
+    "hand": 82,
+    "pieces": 3,
+    "crumbs": 12,
+    "biggest": 87,
+    "foot": 0,
+    "hands": 0,
+    "line": {
+     "km": 5.9,
+     "walk": 7,
+     "hand": 30,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 0,
+     "widest_hand": 0
+    },
+    "gate_foot": null,
+    "gate_hand": null
+   },
+   {
+    "band": 8,
+    "lo": 677,
+    "hi": 774,
+    "share": 0.3,
+    "km2": 0.16,
+    "walk": 73,
+    "hand50": 79,
+    "hand": 89,
+    "pieces": 1,
+    "crumbs": 6,
+    "biggest": 100,
+    "foot": 0,
+    "hands": 0,
+    "line": {
+     "km": 1.9,
+     "walk": 39,
+     "hand": 59,
+     "ways_foot": 0,
+     "widest_foot": 0,
+     "ways_hand": 0,
+     "widest_hand": 0
+    },
+    "gate_foot": null,
+    "gate_hand": null
+   }
+  ],
+  "B": [
+   {
+    "band": 1,
+    "lo": -13,
+    "hi": 10,
+    "share": 12.5,
+    "km2": 6.3,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 2,
+    "biggest": 100,
+    "foot": 100,
+    "hands": 100
+   },
+   {
+    "band": 2,
+    "lo": 10,
+    "hi": 39,
+    "share": 12.5,
+    "km2": 6.3,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 2,
+    "biggest": 100,
+    "foot": 100,
+    "hands": 100,
+    "line": {
+     "km": 38.4,
+     "walk": 100,
+     "hand": 100,
+     "ways_foot": 3,
+     "widest_foot": 48744,
+     "ways_hand": 3,
+     "widest_hand": 48760
+    }
+   },
+   {
+    "band": 3,
+    "lo": 39,
+    "hi": 67,
+    "share": 12.5,
+    "km2": 6.3,
+    "walk": 97,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 3,
+    "crumbs": 4,
+    "biggest": 96,
+    "foot": 97,
+    "hands": 100,
+    "line": {
+     "km": 73.5,
+     "walk": 97,
+     "hand": 100,
+     "ways_foot": 24,
+     "widest_foot": 22560,
+     "ways_hand": 6,
+     "widest_hand": 91776
+    }
+   },
+   {
+    "band": 4,
+    "lo": 67,
+    "hi": 102,
+    "share": 12.5,
+    "km2": 6.3,
+    "walk": 92,
+    "hand50": 97,
+    "hand": 100,
+    "pieces": 10,
+    "crumbs": 22,
+    "biggest": 55,
+    "foot": 92,
+    "hands": 100,
+    "line": {
+     "km": 94.6,
+     "walk": 85,
+     "hand": 100,
+     "ways_foot": 99,
+     "widest_foot": 17080,
+     "ways_hand": 20,
+     "widest_hand": 58212
+    }
+   },
+   {
+    "band": 5,
+    "lo": 102,
+    "hi": 140,
+    "share": 12.5,
+    "km2": 6.3,
+    "walk": 90,
+    "hand50": 94,
+    "hand": 100,
+    "pieces": 10,
+    "crumbs": 12,
+    "biggest": 54,
+    "foot": 90,
+    "hands": 100,
+    "line": {
+     "km": 103.0,
+     "walk": 78,
+     "hand": 99,
+     "ways_foot": 122,
+     "widest_foot": 13184,
+     "ways_hand": 24,
+     "widest_hand": 43960
+    }
+   },
+   {
+    "band": 6,
+    "lo": 140,
+    "hi": 181,
+    "share": 12.5,
+    "km2": 6.3,
+    "walk": 91,
+    "hand50": 96,
+    "hand": 99,
+    "pieces": 12,
+    "crumbs": 16,
+    "biggest": 35,
+    "foot": 90,
+    "hands": 99,
+    "line": {
+     "km": 106.4,
+     "walk": 81,
+     "hand": 97,
+     "ways_foot": 118,
+     "widest_foot": 10216,
+     "ways_hand": 65,
+     "widest_hand": 23720
+    }
+   },
+   {
+    "band": 7,
+    "lo": 181,
+    "hi": 245,
+    "share": 12.5,
+    "km2": 6.3,
+    "walk": 88,
+    "hand50": 95,
+    "hand": 97,
+    "pieces": 14,
+    "crumbs": 24,
+    "biggest": 34,
+    "foot": 85,
+    "hands": 97,
+    "line": {
+     "km": 94.8,
+     "walk": 80,
+     "hand": 93,
+     "ways_foot": 101,
+     "widest_foot": 16916,
+     "ways_hand": 115,
+     "widest_hand": 19216
+    }
+   },
+   {
+    "band": 8,
+    "lo": 245,
+    "hi": 774,
+    "share": 12.5,
+    "km2": 6.3,
+    "walk": 69,
+    "hand50": 80,
+    "hand": 88,
+    "pieces": 9,
+    "crumbs": 12,
+    "biggest": 65,
+    "foot": 41,
+    "hands": 63,
+    "line": {
+     "km": 54.7,
+     "walk": 65,
+     "hand": 82,
+     "ways_foot": 56,
+     "widest_foot": 8464,
+     "ways_hand": 146,
+     "widest_hand": 9836
+    }
+   }
+  ],
+  "Bedges": [
+   -13,
+   10,
+   39,
+   67,
+   102,
+   140,
+   181,
+   245,
+   774
+  ],
+  "Bup": [
+   0,
+   29,
+   53,
+   81,
+   114,
+   150,
+   189,
+   253,
+   774
+  ],
+  "Bin400": [
+   -13,
+   36,
+   64,
+   97,
+   131,
+   164,
+   202,
+   267,
+   774
+  ]
+ },
+ "l1": {
+  "name": "l1",
+  "km2": 25.0,
+  "start_asl": 17.2,
+  "low": -76,
+  "top": 593,
+  "below": 6.5,
+  "median": 179,
+  "over42": 8.4,
+  "over60": 0.3,
+  "foot": 91.6,
+  "hand": 99.7,
+  "foot_to": 593,
+  "hand_to": 593,
+  "water": 0.6,
+  "open": 0.03,
+  "seat_up": 184,
+  "fifty": [
+   [
+    -100,
+    1.22
+   ],
+   [
+    -50,
+    5.32
+   ],
+   [
+    0,
+    8.18
+   ],
+   [
+    50,
+    9.66
+   ],
+   [
+    100,
+    14.88
+   ],
+   [
+    150,
+    18.65
+   ],
+   [
+    200,
+    15.59
+   ],
+   [
+    250,
+    10.72
+   ],
+   [
+    300,
+    7.15
+   ],
+   [
+    350,
+    4.52
+   ],
+   [
+    400,
+    2.53
+   ],
+   [
+    450,
+    1.1
+   ],
+   [
+    500,
+    0.41
+   ],
+   [
+    550,
+    0.09
+   ]
+  ],
+  "A": [
+   {
+    "band": 1,
+    "lo": 0,
+    "hi": 74,
+    "share": 12.4,
+    "km2": 3.1,
+    "walk": 83,
+    "hand50": 94,
+    "hand": 99,
+    "pieces": 1,
+    "crumbs": 3,
+    "biggest": 100,
+    "foot": 83,
+    "hands": 99
+   },
+   {
+    "band": 2,
+    "lo": 74,
+    "hi": 148,
+    "share": 19.7,
+    "km2": 4.93,
+    "walk": 77,
+    "hand50": 86,
+    "hand": 99,
+    "pieces": 1,
+    "crumbs": 1,
+    "biggest": 100,
+    "foot": 77,
+    "hands": 99,
+    "line": {
+     "km": 29.4,
+     "walk": 40,
+     "hand": 95,
+     "ways_foot": 57,
+     "widest_foot": 1148,
+     "ways_hand": 9,
+     "widest_hand": 11188
+    },
+    "gate_foot": {
+     "tried": 350,
+     "of": 350,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 154,
+     "of": 154,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 3,
+    "lo": 148,
+    "hi": 222,
+    "share": 26.9,
+    "km2": 6.72,
+    "walk": 94,
+    "hand50": 97,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 5,
+    "biggest": 100,
+    "foot": 94,
+    "hands": 100,
+    "line": {
+     "km": 62.6,
+     "walk": 75,
+     "hand": 98,
+     "ways_foot": 100,
+     "widest_foot": 5864,
+     "ways_hand": 23,
+     "widest_hand": 13116
+    },
+    "gate_foot": {
+     "tried": 281,
+     "of": 281,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 149,
+     "of": 149,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 4,
+    "lo": 222,
+    "hi": 297,
+    "share": 18.1,
+    "km2": 4.52,
+    "walk": 99,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 4,
+    "crumbs": 7,
+    "biggest": 95,
+    "foot": 99,
+    "hands": 100,
+    "line": {
+     "km": 53.7,
+     "walk": 97,
+     "hand": 100,
+     "ways_foot": 16,
+     "widest_foot": 28076,
+     "ways_hand": 11,
+     "widest_hand": 60892
+    },
+    "gate_foot": {
+     "tried": 215,
+     "of": 215,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 125,
+     "of": 125,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 5,
+    "lo": 297,
+    "hi": 371,
+    "share": 9.9,
+    "km2": 2.48,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 4,
+    "crumbs": 10,
+    "biggest": 91,
+    "foot": 100,
+    "hands": 100,
+    "line": {
+     "km": 30.9,
+     "walk": 100,
+     "hand": 100,
+     "ways_foot": 14,
+     "widest_foot": 32740,
+     "ways_hand": 14,
+     "widest_hand": 32740
+    },
+    "gate_foot": {
+     "tried": 88,
+     "of": 88,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 52,
+     "of": 52,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 6,
+    "lo": 371,
+    "hi": 445,
+    "share": 4.7,
+    "km2": 1.17,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 7,
+    "crumbs": 8,
+    "biggest": 53,
+    "foot": 100,
+    "hands": 100,
+    "line": {
+     "km": 16.4,
+     "walk": 100,
+     "hand": 100,
+     "ways_foot": 15,
+     "widest_foot": 9484,
+     "ways_hand": 15,
+     "widest_hand": 9484
+    },
+    "gate_foot": {
+     "tried": 41,
+     "of": 41,
+     "all3": 0.0,
+     "best": []
+    },
+    "gate_hand": {
+     "tried": 34,
+     "of": 34,
+     "all3": 0.0,
+     "best": []
+    }
+   },
+   {
+    "band": 7,
+    "lo": 445,
+    "hi": 519,
+    "share": 1.5,
+    "km2": 0.37,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 5,
+    "crumbs": 7,
+    "biggest": 59,
+    "foot": 100,
+    "hands": 100,
+    "line": {
+     "km": 6.1,
+     "walk": 100,
+     "hand": 100,
+     "ways_foot": 12,
+     "widest_foot": 3780,
+     "ways_hand": 12,
+     "widest_hand": 3780
+    },
+    "gate_foot": {
+     "tried": 24,
+     "of": 24,
+     "all3": 1.3,
+     "best": [
+      {
+       "z": 2692,
+       "x": 4804,
+       "up": 467,
+       "shuts": 0.8
+      },
+      {
+       "z": 2692,
+       "x": 4768,
+       "up": 458,
+       "shuts": 0.7
+      }
+     ]
+    },
+    "gate_hand": {
+     "tried": 55,
+     "of": 55,
+     "all3": 1.3,
+     "best": [
+      {
+       "z": 2284,
+       "x": 4828,
+       "up": 466,
+       "shuts": 0.8
+      },
+      {
+       "z": 2356,
+       "x": 4768,
+       "up": 456,
+       "shuts": 0.6
+      }
+     ]
+    }
+   },
+   {
+    "band": 8,
+    "lo": 519,
+    "hi": 593,
+    "share": 0.3,
+    "km2": 0.07,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 2,
+    "crumbs": 3,
+    "biggest": 63,
+    "foot": 100,
+    "hands": 100,
+    "line": {
+     "km": 1.5,
+     "walk": 100,
+     "hand": 100,
+     "ways_foot": 5,
+     "widest_foot": 928,
+     "ways_hand": 5,
+     "widest_hand": 928
+    },
+    "gate_foot": {
+     "tried": 9,
+     "of": 9,
+     "all3": 7.9,
+     "best": [
+      {
+       "z": 2812,
+       "x": 4948,
+       "up": 548,
+       "shuts": 4.0
+      },
+      {
+       "z": 2692,
+       "x": 4924,
+       "up": 527,
+       "shuts": 2.8
+      },
+      {
+       "z": 2812,
+       "x": 4912,
+       "up": 521,
+       "shuts": 2.3
+      }
+     ]
+    },
+    "gate_hand": {
+     "tried": 39,
+     "of": 39,
+     "all3": 10.1,
+     "best": [
+      {
+       "z": 2740,
+       "x": 4948,
+       "up": 560,
+       "shuts": 4.0
+      },
+      {
+       "z": 2740,
+       "x": 4912,
+       "up": 535,
+       "shuts": 3.7
+      },
+      {
+       "z": 2968,
+       "x": 4936,
+       "up": 536,
+       "shuts": 3.6
+      }
+     ]
+    }
+   }
+  ],
+  "B": [
+   {
+    "band": 1,
+    "lo": -76,
+    "hi": 35,
+    "share": 12.5,
+    "km2": 3.13,
+    "walk": 96,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 0,
+    "biggest": 100,
+    "foot": 96,
+    "hands": 100
+   },
+   {
+    "band": 2,
+    "lo": 35,
+    "hi": 103,
+    "share": 12.5,
+    "km2": 3.12,
+    "walk": 73,
+    "hand50": 86,
+    "hand": 99,
+    "pieces": 1,
+    "crumbs": 3,
+    "biggest": 100,
+    "foot": 73,
+    "hands": 99,
+    "line": {
+     "km": 18.0,
+     "walk": 53,
+     "hand": 97,
+     "ways_foot": 25,
+     "widest_foot": 3324,
+     "ways_hand": 5,
+     "widest_hand": 21060
+    }
+   },
+   {
+    "band": 3,
+    "lo": 103,
+    "hi": 145,
+    "share": 12.5,
+    "km2": 3.13,
+    "walk": 79,
+    "hand50": 87,
+    "hand": 99,
+    "pieces": 1,
+    "crumbs": 1,
+    "biggest": 100,
+    "foot": 79,
+    "hands": 99,
+    "line": {
+     "km": 43.6,
+     "walk": 48,
+     "hand": 96,
+     "ways_foot": 85,
+     "widest_foot": 1632,
+     "ways_hand": 18,
+     "widest_hand": 14672
+    }
+   },
+   {
+    "band": 4,
+    "lo": 145,
+    "hi": 179,
+    "share": 12.5,
+    "km2": 3.12,
+    "walk": 90,
+    "hand50": 95,
+    "hand": 100,
+    "pieces": 1,
+    "crumbs": 3,
+    "biggest": 100,
+    "foot": 90,
+    "hands": 100,
+    "line": {
+     "km": 61.8,
+     "walk": 73,
+     "hand": 98,
+     "ways_foot": 104,
+     "widest_foot": 5340,
+     "ways_hand": 27,
+     "widest_hand": 12300
+    }
+   },
+   {
+    "band": 5,
+    "lo": 179,
+    "hi": 213,
+    "share": 12.5,
+    "km2": 3.12,
+    "walk": 97,
+    "hand50": 99,
+    "hand": 100,
+    "pieces": 3,
+    "crumbs": 6,
+    "biggest": 92,
+    "foot": 97,
+    "hands": 100,
+    "line": {
+     "km": 64.8,
+     "walk": 88,
+     "hand": 100,
+     "ways_foot": 61,
+     "widest_foot": 23672,
+     "ways_hand": 10,
+     "widest_hand": 57992
+    }
+   },
+   {
+    "band": 6,
+    "lo": 213,
+    "hi": 256,
+    "share": 12.5,
+    "km2": 3.13,
+    "walk": 99,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 5,
+    "crumbs": 8,
+    "biggest": 93,
+    "foot": 99,
+    "hands": 100,
+    "line": {
+     "km": 56.6,
+     "walk": 97,
+     "hand": 100,
+     "ways_foot": 21,
+     "widest_foot": 27676,
+     "ways_hand": 13,
+     "widest_hand": 63408
+    }
+   },
+   {
+    "band": 7,
+    "lo": 256,
+    "hi": 320,
+    "share": 12.5,
+    "km2": 3.12,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 5,
+    "crumbs": 5,
+    "biggest": 95,
+    "foot": 100,
+    "hands": 100,
+    "line": {
+     "km": 41.4,
+     "walk": 99,
+     "hand": 100,
+     "ways_foot": 12,
+     "widest_foot": 26192,
+     "ways_hand": 10,
+     "widest_hand": 46356
+    }
+   },
+   {
+    "band": 8,
+    "lo": 320,
+    "hi": 593,
+    "share": 12.5,
+    "km2": 3.13,
+    "walk": 100,
+    "hand50": 100,
+    "hand": 100,
+    "pieces": 6,
+    "crumbs": 11,
+    "biggest": 87,
+    "foot": 100,
+    "hands": 100,
+    "line": {
+     "km": 25.4,
+     "walk": 100,
+     "hand": 100,
+     "ways_foot": 16,
+     "widest_foot": 24716,
+     "ways_hand": 16,
+     "widest_hand": 24716
+    }
+   }
+  ],
+  "Bedges": [
+   -76,
+   35,
+   103,
+   145,
+   179,
+   213,
+   256,
+   320,
+   593
+  ],
+  "Bup": [
+   0,
+   70,
+   121,
+   157,
+   188,
+   221,
+   263,
+   326,
+   593
+  ],
+  "Bin400": [
+   -76,
+   35,
+   103,
+   145,
+   179,
+   213,
+   256,
+   320,
+   593
+  ]
+ }
+}

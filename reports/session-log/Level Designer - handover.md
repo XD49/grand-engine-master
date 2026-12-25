@@ -286,3 +286,12 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Lead's ruling: seeds 8, 9 and 35 stay below 30 degrees. The Checker passed LIST-5 with notes (6dd358112); all are in. The list goes in after the director's sleeper verdict and the Lead's word. No new job until then.
 
 - Lead's ruling: seeds 8 and 35 keep their places, marked "not for a first play: too little wood at sleeper 1". Seed 2 beat-file note goes to Coder 5 through the Lead.
+
+
+## 25 Dec 2026: LD-TIERS-1 done, queue empty
+
+- Page: reports/level/ld-tiers-1/README.md. The round 8 km land, seeds 1 to 5, and the game's land, seed 1. Scripts tiers.py, tiers_draw.py.
+- Equal heights: tiers 1 to 3 hold 81 % of the land, tiers 5 to 8 hold 4 % (one mountain). Tiers 2 and 3 are open from everywhere, so a guardian at the way up cannot work there.
+- On foot he stops at 368 to 390 m, with hands to 50 degrees at 383 to 429 m, to 60 degrees at 458 to 647 m. LD-MAP8-1's "hands reach the top on seeds 2 to 4" was wrong (coarse ground).
+- The game cools 0.06 degrees per metre (OneSnowSettings, Coder 3's branch). 0.25 is only in the old snow test scene.
+- The Lead shows the director. No card unless the Lead says.
