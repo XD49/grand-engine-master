@@ -14,7 +14,7 @@ namespace GE.Survival.FireScene.Tests
     // GE_CRIB_SURE = 0: the old catch rule alone (sureCatchS 0), to ask what causes a rise. Never a setting for the game.
     public class CribStills
     {
-        struct Pose { public Vector3 A, B; public float[] R; public byte[] St; public bool Awake; }
+        struct Pose { public Vector3 A, B, Cg, WA, WB; public int Left; public float[] R; public byte[] St; public bool Awake; }
         Scene scene; WoodFire w; WoodBodies bodies; System.Random rnd;
         static string Env(string n, string d) { var v = System.Environment.GetEnvironmentVariable(n); return string.IsNullOrEmpty(v) ? d : v; }
         static readonly float kg0 = WoodBodies.MinKg, ms0 = WoodBodies.ApartMs; static float Num(string n, float d) => Env(n, null) is string v ? float.Parse(v, System.Globalization.CultureInfo.InvariantCulture) : d;
@@ -28,7 +28,10 @@ namespace GE.Survival.FireScene.Tests
             p.A.y = p.B.y = y; p.Layout(); w.Pieces.Add(p); bodies.Sync(); bodies.Put(p, false); bodies.Put(p, true); return p;
         }
         void Settle() { for (float t = 0f; t < 10f; t += 0.02f) { bodies.Fixed(0.02f); bool any = false; foreach (var b in bodies.List) if (b.Awake) any = true; if (!any) return; } }
-        Pose Of(WoodPiece p) { var b = bodies.Of(p); var o = new Pose { A = p.A, B = p.B, R = new float[p.S.Length], St = new byte[p.S.Length], Awake = b != null && b.Awake }; for (int i = 0; i < p.S.Length; i++) { o.R[i] = WoodFireRig.VisR(p, i); o.St[i] = p.S[i].S == SegState.Ash ? (byte)9 : p.S[i].S == SegState.Burning ? (byte)2 : p.S[i].S == SegState.Ember ? (byte)1 : p.S[i].Charred ? (byte)3 : (byte)0; } return o; }
+        Pose Of(WoodPiece p) { var b = bodies.Of(p); var o = new Pose { A = p.A, B = p.B, R = new float[p.S.Length], St = new byte[p.S.Length], Awake = b != null && b.Awake }; for (int i = 0; i < p.S.Length; i++) { o.R[i] = WoodFireRig.VisR(p, i); o.St[i] = p.S[i].S == SegState.Ash ? (byte)9 : p.S[i].S == SegState.Burning ? (byte)2 : p.S[i].S == SegState.Ember ? (byte)1 : p.S[i].Charred ? (byte)3 : (byte)0; }
+            // what is left of it: its centre of weight, and its ends without the parts that are ash (no collider, not drawn)
+            float kg = 0f; int n = p.S.Length, i0 = -1, i1 = -1; o.Cg = Vector3.zero; for (int i = 0; i < n; i++) { if (o.St[i] == 9) continue; if (i0 < 0) i0 = i; i1 = i; o.Left++; kg += p.S[i].Kg; o.Cg += Vector3.Lerp(p.A, p.B, (i + 0.5f) / n) * p.S[i].Kg; }
+            o.Cg = kg > 0f ? o.Cg / kg : (p.A + p.B) * 0.5f; o.WA = i0 < 0 ? o.Cg : Vector3.Lerp(p.A, p.B, (float)i0 / n); o.WB = i0 < 0 ? o.Cg : Vector3.Lerp(p.A, p.B, (i1 + 1f) / n); return o; }
 
         [Test, Explicit("run by hand")]
         public void WhatAPersonSeesOfTheRise([Values(1, 2, 3, 4, 5)] int seed)
@@ -61,7 +64,13 @@ namespace GE.Survival.FireScene.Tests
                 int burning = 0; foreach (var p in w.Pieces) if (p.AnyBurning) burning++; if (w.Pieces.Count == 0 || burning == 0 && min > 3) break;
             }
             int thrown = 0; float tipMs = 0f; string tipWho = "none"; foreach (var p in crib) { var L = fine[p]; float m = 0f, at = 0f; for (int i = 5; i < L.Count; i++) { float v = Mathf.Max(L[i].p.A.y - L[i - 5].p.A.y, L[i].p.B.y - L[i - 5].p.B.y) / 0.1f; if (v > m) { m = v; at = L[i].t; } } if (m > 2f) thrown++; if (m > tipMs) { tipMs = m; tipWho = $"{p.Kind} {p.Id} at {at:0.0} s"; } }
-            string head = $"SEED {seed} (sure catch {w.Set.sureCatchS:0} s, least weight {WoodBodies.MinKg:0.00} kg, taken apart at {WoodBodies.ApartMs:0.00} m/s): burnt {t / 60f:0.0} min; thrown (an end up faster than 2 m/s over 0.1 s): {thrown}, fastest end up {tipMs:0.0} m/s, {tipWho}; {rw.Line}"; Debug.Log("CRIB1 " + head); string file = Path.Combine(dir, "facts.txt"); File.AppendAllText(file, head + "\n");
+            int woodThrown = 0; var ends = new System.Text.StringBuilder(); foreach (var p in crib)
+            {
+                var L = fine[p]; float m = 0f, at = 0f, low = 1e9f, cgUp = 0f, cgAt = 0f, cgMs = 0f; for (int i = 0; i < L.Count; i++) { float y = L[i].p.Cg.y; if (i > 0 && L[i].p.Left != L[i - 1].p.Left) low = 1e9f; if (y < low) low = y; else if (y - low > cgUp) { cgUp = y - low; cgAt = L[i].t; } if (i < 5 || L[i].p.Left != L[i - 5].p.Left) continue; float v = Mathf.Max(L[i].p.WA.y - L[i - 5].p.WA.y, L[i].p.WB.y - L[i - 5].p.WB.y) / 0.1f; if (v > m) { m = v; at = L[i].t; } cgMs = Mathf.Max(cgMs, (y - L[i - 5].p.Cg.y) / 0.1f); }
+                if (m > 2f) woodThrown++; if (m > 1f || cgUp > 0.02f) ends.AppendLine($"  WOOD LEFT {p.Kind} {p.Id}: an end of the wood that is left up at {m:0.0} m/s at most ({at:0.0} s, {L[Mathf.Max(0, L.FindIndex(x => x.t >= at))].p.Left} of {p.S.Length} parts left); its centre of weight up {cgUp:0.000} m at most (by {cgAt:0.0} s), {cgMs:0.0} m/s");
+            }
+            ends.Insert(0, $"SEED {seed}, counted on the wood that is left (ash parts have no body and are not drawn): thrown {woodThrown}\n"); Debug.Log("CRIB1 " + ends.ToString().Split('\n')[0]);
+            string head = $"SEED {seed} (sure catch {w.Set.sureCatchS:0} s, least weight {WoodBodies.MinKg:0.00} kg, taken apart at {WoodBodies.ApartMs:0.00} m/s): burnt {t / 60f:0.0} min; thrown (an end up faster than 2 m/s over 0.1 s): {thrown}, fastest end up {tipMs:0.0} m/s, {tipWho}; {rw.Line}"; Debug.Log("CRIB1 " + head); string file = Path.Combine(dir, "facts.txt"); File.AppendAllText(file, head + "\n" + ends);
             foreach (var p in crib)
             {
                 // the largest rise of its middle over the lowest it has been, and how fast it went
@@ -74,7 +83,7 @@ namespace GE.Survival.FireScene.Tests
                     GE.Survival.Core.RestRule<WoodBody>.SegSeg(qa.A, qa.B, M[i0].p.A, M[i0].p.B, out var c0, out var c1); if (c1.y < c0.y && (c0 - c1).magnitude < qa.R.Max() + M[i0].p.R.Max() + 0.01f && d.magnitude > under) { under = d.magnitude; on = $"{q.Kind} {q.Id}"; } }
                 o.AppendLine($"    from its lowest to its highest ({t1 - t0:0.00} s): {side.magnitude:0.000} m sideways; the rest of the pile's middle {(kg > 0f ? sum / kg : 0f):+0.000;-0.000} m; of what it lay on, {on} moved most, {under:0.000} m");
                 if (up < 0.03f) { File.AppendAllText(file, o.ToString()); continue; }
-                float next = -1f; foreach (var (ti, q) in L) { if (ti < tf - 3f || ti > tf + 4f || ti < next) continue; next = ti + (Mathf.Abs(ti - tf) < 0.6f ? 0.02f : 0.2f) - 0.001f; o.AppendLine($"    {ti:0.00} s: A {q.A.x:0.000} {q.A.y:0.000} {q.A.z:0.000}  B {q.B.x:0.000} {q.B.y:0.000} {q.B.z:0.000}  mid {Mid(q).y:0.000} {(q.Awake ? "awake" : "frozen")}"); }
+                float next = -1f; foreach (var (ti, q) in L) { if (ti < tf - 3f || ti > tf + 4f || ti < next) continue; next = ti + (Mathf.Abs(ti - tf) < 0.6f ? 0.02f : 0.2f) - 0.001f; o.AppendLine($"    {ti:0.00} s: A {q.A.x:0.000} {q.A.y:0.000} {q.A.z:0.000}  B {q.B.x:0.000} {q.B.y:0.000} {q.B.z:0.000}  mid {Mid(q).y:0.000} weight {q.Cg.y:0.000} [{string.Concat(q.St.Select(x => x == 9 ? '.' : (char)('0' + x)))}] {(q.Awake ? "awake" : "frozen")}"); }
                 foreach (var x in wakes.Where(x => x.t > tf - 3f && x.t < tf + 2f)) o.AppendLine($"    wake {x.t:0.00} s {x.p.Kind} {x.p.Id}: {x.why}");
                 foreach (var q in crib) { var M = fine[q]; int i0 = M.FindIndex(x => x.t >= tf - 1f), i1 = M.FindIndex(x => x.t >= tf + 1f); if (i0 < 0) continue; if (i1 < 0) i1 = M.Count - 1; var d = Mid(M[i1].p) - Mid(M[i0].p); o.AppendLine($"    other {q.Kind} {q.Id}: from ({V(M[i0].p.A)} / {V(M[i0].p.B)}) r {M[i0].p.R.Max():0.000} moved ({V(d)}) in the 2 s round it; {string.Join("", M[i0].p.St)}"); }
                 File.AppendAllText(file, o.ToString()); if (Env("GE_CRIB_PICTURES", "1") == "0") continue;
