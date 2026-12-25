@@ -67,6 +67,7 @@ Wood shows only what the build code has. The 8 m test slab is left out.
 - The price of steel and concrete pieces, and what he pays with. The plate shows "?".
 - When steel and concrete become available. The picture shows all three open. An older decision has the order wood, stone, steel. The kit has concrete instead of stone.
 - The build code sets only pieces one cell wide. The concrete doorway is 4 cells, and block, floor, roof and ramp are 2 x 2.
+- The heights differ too. The build's wall is 1 m and he stacks them. The steel wall is 2 m in one piece, the short concrete wall 3 m, the pier and the concrete doorway 4 m.
 
 # 2. The test panel behind F12
 
@@ -75,6 +76,7 @@ Wood shows only what the build code has. The 8 m test slab is left out.
 ## Cons first
 - **The build has no raid levels and no enemies by place.** Two of the five rows can do nothing until both exist.
 - **F12 already does something:** it shows test text and switches the test keys on. I would let F12 open this panel in place of the text. That needs the Lead's word.
+- **Then the old switch needs a new home.** The fire's words, the test text and the Alt test keys all wait for it, in about 30 places in the code. My proposal: a sixth row, "Test text and keys", On or Off. It starts Off, and it stays as he set it when the panel closes. **This row is not drawn.** Alt+R, Alt+F5 and Alt+F9 work without it, as now.
 - While the panel is open the mouse is free, so he cannot look round or shoot. He closes it to fight, and the raid goes on.
 - A new seed loads the big world again. How long that takes is not measured.
 - It covers the snow at the lower left. On a narrower screen it comes close to his body.
@@ -82,9 +84,9 @@ Wood shows only what the build code has. The 8 m test slab is left out.
 ## The five rows
 1. **Raid:** Start or Stop. While it runs, the row counts the wave and the machines alive.
 2. **Start level:** minus and plus. No highest level is drawn, because none is decided. It is locked while a raid runs.
-3. **Enemies of:** Here, or one of the four tiers of the world. Here = where he stands.
+3. **Enemies of:** Here, or 1 to 4. Here = where he stands. The four tiers of the world are decided. That each tier has its own set of enemies is my reading: the decision says only that the place, by distance, sets which machines come.
 4. **Time:** a line he drags over 24 hours.
-5. **Seed:** he types a number, then clicks New world. A click by mistake on the number changes nothing.
+5. **Seed:** he types a number, then clicks New world. A click by mistake on the number changes nothing. While he types, the item bar must ignore the number keys, or it picks things too.
 
 ![Answers](4_test_answers.png)
 
