@@ -139,11 +139,14 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
 
         // the map file for the picture (0.5 m: two by two cells)
+        static Vector3? stillAt60;
         static void Map60(string path, Vector3 hb, Vector3 wake, Vector3 tree, List<(string, List<Vector3>)> lines, List<Vector3> trees, List<Vector3> liveTrees)
         {
             var sb = new System.Text.StringBuilder(); int M = N60 / 2;
             sb.AppendLine($"# way-home map, seed {T.Seed}; 0.5 m cells, {M} x {M}; x0 {x060:0.00} z0 {z060:0.00}; row 0 = south (z0), col 0 = west (x0); +z north, +x east");
             sb.AppendLine("# W = wreck or bank (his body does not fit), R = the world's fixed things (rocks, trees), F = an open cell with a face of 50 deg or more in some direction, . = open");
+            if (stillAt60.HasValue) sb.AppendLine($"still {stillAt60.Value.x:0.00} {stillAt60.Value.z:0.00}");
+            sb.AppendLine($"pinch {pinchAt60.x:0.00} {pinchAt60.z:0.00}");
             sb.AppendLine($"hull {hb.x:0.00} {hb.z:0.00}"); sb.AppendLine($"wake {wake.x:0.00} {wake.z:0.00}"); sb.AppendLine($"tree {tree.x:0.00} {tree.z:0.00}");
             foreach (var t in trees) sb.AppendLine($"{(liveTrees.Any(l => (l - t).sqrMagnitude < 0.01f) ? "camptree" : "deadtree")} {t.x:0.00} {t.z:0.00}");
             foreach (var (name, pts) in lines) sb.AppendLine($"line {name} " + string.Join(" ", pts.Select(p => $"{p.x:0.0},{p.z:0.0}")));
@@ -280,6 +283,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                         yield return Walk60(Points60(PathOut60(sc, pW)), 150f);
                         var cam = T.Camera; var look = W60(faceC) + dir * 4f; look.y = H60((faceC % N60) + Mathf.RoundToInt(dir.x * 16), (faceC / N60) + Mathf.RoundToInt(dir.z * 16)) + 1.0f;
                         yield return GateInput.LookAt(cam, look, 1.0f, 200); yield return Seconds(0.5f);
+                        stillAt60 = T.Player.transform.position;
                         yield return Snap55("still_below_face", $"4: below the face, looking home toward his hull place; {rule}; the walk there {(go30Ok ? "arrived" : "NOT arrived: " + held60)}, {walkM60:0} m in {walkS60:0} s after the fresh start at 20:00; {State55()}");
                     }
                 }
@@ -341,7 +345,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // the map file and the plan lines
             var lines = new List<(string, List<Vector3>)>();
             foreach (var p in plan) { if (p.outP == null) continue; lines.Add(($"{p.name}_out", Points60(p.outP, 4))); if (!p.same && p.homeP != null) lines.Add(($"{p.name}_home", Points60(p.homeP, 4))); }
-            Map60(dir60 + $"map_seed{seed}.txt", hb, wake, tree, lines, camp, campLive);
+            Map60(dir60 + $"map_seed{seed}.txt", hb, wake, tree, lines, camp.Concat(campLive.Where(l => !camp.Any(c => (c - l).sqrMagnitude < 0.01f))).ToList(), campLive);
             Say($"  the map file: map_seed{seed}.txt");
             Say($"RESULT cw60 seed {seed}: done; {CrashWatchRestart.Count} restarts");
             Done(0);
