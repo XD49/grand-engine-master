@@ -23,6 +23,8 @@ namespace GE.Survival.Hud.EditorTools
     {
         public static void Legs()
         {
+            // another world, in memory only
+            if (int.TryParse(System.Environment.GetEnvironmentVariable("PRESS_SEED"), out int seed)) UnityEditor.AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset").seed = seed;
             EditorSceneManager.OpenScene(SleeperStart.LoopScene);
             SleeperStart.Set(true);
             System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
@@ -74,7 +76,7 @@ namespace GE.Survival.Hud.EditorTools
             // one of each thing and each kind of climb
             var used = new HashSet<string>();
             int n = 0;
-            bool slopes = System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "slopes" or "one" or "pairs" or "count" or "still" or "speed";
+            bool slopes = System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "slopes" or "one" or "pairs" or "count" or "still" or "speed" or "press";
             foreach (var s in spots.OrderBy(q => (q.Feet - start).sqrMagnitude))
             {
                 if (slopes) break;
@@ -84,6 +86,7 @@ namespace GE.Survival.Hud.EditorTools
                 if (n >= 22) break;
             }
             if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "speed") yield return LegSpeed(start, steep);
+            else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "press") yield return LegPress();
             else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "count" or "still") yield return LegCount(start, steep);
             else yield return LegPairs(start, steep);
             Time.captureFramerate = 0;

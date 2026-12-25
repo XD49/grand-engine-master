@@ -19,7 +19,7 @@ namespace GE.Survival.Core
     }
 
     [RequireComponent(typeof(CharacterController))]
-    public sealed class Walker : MonoBehaviour
+    public sealed partial class Walker : MonoBehaviour
     {
         public WalkerSettings Settings;
         public IGroundQuery Ground;
@@ -221,9 +221,24 @@ namespace GE.Survival.Core
             {
                 float up = ArcStep(ref vy, s.gravity, arcV, arcG, Time.deltaTime);
                 if ((c.Move(flatVel * Time.deltaTime + Vector3.up * up) & CollisionFlags.Above) != 0 && vy > 0f) { vy = 0f; arc = false; } // his head at a ceiling: down at once, no hanging under it
+                Went(carried ? carriedV : c.velocity);
             }
-            else { vy -= s.gravity * Time.deltaTime; c.Move((flatVel + Vector3.up * vy) * Time.deltaTime); }
-            Went(carried ? carriedV : c.velocity);
+            else
+            {
+                vy -= s.gravity * Time.deltaTime;
+                var step = (flatVel + Vector3.up * vy) * Time.deltaTime;
+                var from = transform.position;
+                c.Move(step);
+                // read before the way out: a try that is taken back is no speed
+                var said = c.velocity;
+                if (WayOutOn)
+                {
+                    int was = WayOutFrames;
+                    TryWayOut(from, step, ground && !carried);
+                    if (WayOutFrames != was) said = (transform.position - from) / Mathf.Max(1e-5f, Time.deltaTime);
+                }
+                Went(carried ? carriedV : said);
+            }
             // riding on loose snow: the collider is the firm support below, so the snow's bearing holds the body here instead
             riding = false;
             if (Sinks && SinkShare < 1f && Ground.Contains(transform.position.x, transform.position.z))
