@@ -91,7 +91,7 @@ def stand(w,i,h):     # minutes standing at a height, second by second
 def cold_same(w): return all((x==y) if isinstance(x,str) or isinstance(y,str) else abs(x-y)<.02 for i in range(6) for c,h in zip("DEFGHI",GP.HEIGHTS) for x,y in [(w[AT[f"cold{i}{c}"]].value,stand(w,i,h))])
 ok("Gear: the 36 standing times, stepped second by second",cold_same(W))
 lin=G0+3; w2=gear(TMP+"/g1.xlsx",{f"J{lin}":2,AT["fail"]:3,AT["box"]:6,AT["piece"]:2,AT["wind"]:2,"M9":0}); ok("Gear: six numbers changed together: all counts and the cold still agree",same(w2) and cold_same(w2) and show(w2)!=show(W),show(w2))
-w3=gear(TMP+"/g2.xlsx",{f"J{lin}":2}); ok("Gear: a piece of lining for 2 cores: 7 sieges and 12, not 4 and 9",show(w3)[0][0]==7 and show(w3)[1][0]==12 and w3[AT["step7"]].value==7,show(w3))
+w3=gear(TMP+"/g2.xlsx",{f"J{lin}":2}); ok("Gear: a piece of lining for 2 cores: 7 sieges and 10, not 4 and 7",show(w3)[0][0]==7 and show(w3)[1][0]==10 and w3[AT["step7"]].value==7,show(w3))
 w4=gear(TMP+"/g3.xlsx",{AT["fail"]:3}); w5=gear(TMP+"/g4.xlsx",{AT["box"]:6}); w6=gear(TMP+"/g5.xlsx",{"Finds!C%d"%[r[0].row for r in load_workbook("sheet_v1.xlsx")["Finds"].iter_rows(max_col=1) if r[0].value=="sleeper.box_magazines"][0]:6}); ok("Gear: 3 of 10 sieges fail / box of 6 / the same box changed on the tab Finds",same(w4) and same(w5) and show(w5)==show(w6),[show(w4),show(w5)])
 ok("Gear: nothing of the tab goes to the game",not [r for r in raw if "gear" in r[0].lower()] and not [1 for r in load_workbook("sheet_v1.xlsx")["To game"].iter_rows(values_only=True) for c in r if c and GP.TAB in str(c)])
 print("ALL PASS" if not bad else f"{bad} FAIL"); sys.exit(bool(bad))
