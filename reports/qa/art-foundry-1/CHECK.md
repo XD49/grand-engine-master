@@ -1,4 +1,29 @@
-# Check: ART-FOUNDRY-1 part 1, the Codex pictures (Art)
+# Check: ART-FOUNDRY-1, the first five mood frames (Art)
+
+**PASS WITH NOTES.** The five frames keep to the mood-set order. The queued next frames do not keep to the director's newest rule on the ring, and must be mended before Codex opens at 5:48.
+
+Checked at `f066ef4e2` (`main`), 26 Dec, park read to add 274: the page, the five pictures at full size, the prompts, `run.py` and the queue `frames.txt`.
+
+1. **The queue still puts the ring on buildings.** The director decided at about 01:10: "No ring on buildings", "keep it for those enemy" (`story-holy-foundry`, add 274). Eight queued frames in `v02/frames.txt` have it: `k05_halo`, `k07_stack`, `k09_mast`, `g1_halo_lit`, `g2_halo_dead`, `d1_wall`, `d4_ice` and `n1_niche`. The shared prompt text in `run.py` also says "A ring glows dull ember only where the foundry is awake". So any frame can get one.
+2. **The attached design pictures bring the ring back too.** `run.py` sends 1B by day, the dusk picture and the daughter by day with every "mother" and "daughter" frame. All three show rings on masts, and more. The daughter's text even says "stack with ring".
+3. **The page does not carry the new rule.** "Still to make: halo" stands in the mood set. The list "Will change in the next frames" for the older set does not name the rings. My own older note 3, that the ring should tell awake from asleep, is void by the same rule.
+4. **The wreck in the first frame does not match the new army machine.** It is a tank-like hull with a gun. The new crawler is ordered with "no turret". The page does not say it.
+
+**Holds up:**
+- One subject in each frame, off centre, more than half empty: true in all five.
+- No ring, no letters, no living person and no footprints in the five. I also brightened the gate picture to look.
+- The six weak points are true in the pictures.
+- The page corrections from my last check are in.
+
+**Not proved:** nothing here was tried in Unity, as the page says. I have not seen the other frames that add 274 counts (16 in all); the page shows five and names four kinds left out.
+
+**For the Lead:** with the ring gone from buildings, the sign for a running foundry is open. Add 274 names stack smoke and lit vents as the replacement to settle.
+
+---
+
+## Older check
+
+### Check: ART-FOUNDRY-1 part 1, the Codex pictures (Art)
 
 **PASS WITH NOTES** as a first set of ideas. It is not the set for the director's card: these pictures were made before the mood-set brief (add 273), and the page does not say so.
 

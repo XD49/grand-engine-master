@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The halo ring belongs to the ENEMY MACHINES only. No ring on any building, mast, gate, stack or tower. This overrides the halo items in the approved foundry brief, also "lit halo = running"; what replaces that sign is open. | story-holy-foundry, park add 274 |
 | Concept sets are MOOD SETS: many frames, one subject each, the real mood of the game, one frame per key art piece; never one wide shot with everything. Director on the first Codex picture: "felt too AI generate ... Doesnt need to show everything in one picture" (add 272). "Too AI" = centred, even, over-detailed is the Lead's reading. | concept-art-leads |
 | Concept art leads and is made in Codex, not as grey Blender scripts. Art stops the Blender foundry pictures; one picture of the mother comes first as proof. | concept-art-leads, park add 269 |
 | The world carries no written words. Art may use Codex for the foundry concepts. | story-holy-foundry, park add 267 |
