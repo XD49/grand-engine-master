@@ -13,7 +13,7 @@ Game code: `Snow/SnowField.cs`, one line in `Snow/SnowRig.cs`. The rest is gate 
   - 32 of 1848 night frames take over 50 ms, the worst 138 ms. The PC was loaded.
 - The repaired Loop gate had one full run, on seed 1. The rim read 76 % there, which the old limit would also have passed.
 - I did not feed the new stick check a sunk stick to see it go red. The case with ends lying above the snow did not come up in this run.
-- One test of 617 fails: `CostOfABurningStand` (fire, a time limit). My change does not touch it. I did not run it on the old code.
+- One test of 617 fails (9 are skipped): `CostOfABurningStand` (fire, 0.232 ms against a limit of 0.2). My change does not touch it. I did not run it on the old code.
 - The step-end pictures are from the One scene, not from the crash world.
 - A world shift in the few frames while marks wait sends them at once, as before. Read from the code only, not tested. A drift-window move is tested.
 - The first Loop run hung on Unity's "Corrupted Library" box, before any of our code ran. I chose "Don't rebuild" and it ran clean.
@@ -22,7 +22,7 @@ Game code: `Snow/SnowField.cs`, one line in `Snow/SnowRig.cs`. The rest is gate 
 | Repair | Before (GATES-2) | Now |
 |---|---|---|
 | Q lets go | catch 0 of 3 | 2 of 3 |
-| Walk round the bank | seven walks stuck, about 450 s | none stuck, 10 walks went round |
+| Walk round the bank | seven walks stuck, about 450 s | none stuck, 11 walks went round |
 | Stick measured at its own ends | red: -4 cm (low end against the snow under the middle) | twig -0.3 / -0.3 cm, stick 0.2 / 0.2 cm |
 | Rim limit 90 % | limit 80 %, read 74-87 % | 76 %, passes |
 | Whole gate | 1710 s, limit 1500 s | 790 s from scene to end |
