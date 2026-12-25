@@ -74,11 +74,11 @@ Everything is 64 pixels a metre. There are no small props here, so nothing uses 
 ![Front](giant_front_day.jpg)
 ![Side](giant_side_day.jpg)
 
-It is about 11.5 m high, without the aerials.
+It is about 11.5 m high, and 13.6 m with the aerials.
 It died kneeling, one knee down and one hand on the ground.
 The hood is empty, and torn cloth hangs down its back to the snow.
 The way through is between the hand and the knee.
-Triangles: 2,701 for the body and aerials, 1,755 for the cloth.
+Triangles: 2,701 for the body, 16 for the aerials, 1,755 for the cloth.
 
 ## Checked and not checked
 
