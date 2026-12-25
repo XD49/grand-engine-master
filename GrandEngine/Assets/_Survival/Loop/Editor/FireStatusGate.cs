@@ -215,14 +215,24 @@ namespace GE.Survival.Loop.EditorTools
 
             // ===== 6. the count against the real burn, in the wind: the gap opened again and left open =====
             sn.ExtraWalls.Remove(gap); sn.ExtraShare.Remove(gap); gap.gameObject.SetActive(false); Physics.SyncTransforms(); yield return Seconds(2.6f); yield return LookAtFire(); yield return Counted();
-            float windOpen6 = rig.LastWindAt(Fire()), c1 = 0f, h1 = 0f; var sim6 = rig.LastWhole(Fire(), windOpen6, 7200f); float said = sim6.FlameS; string words6 = rig.LastWords; float dawn6 = rig.LastToDawnS; clock.Paused = false;
+            float windOpen6 = rig.LastWindAt(Fire()), c1 = 0f, h1 = 0f; var sim6 = rig.LastWhole(Fire(), windOpen6, 7200f); float said = sim6.FlameS; string words6 = rig.LastWords; float dawn6 = rig.LastToDawnS;
+            // 7 begins here: dawn put 2 min away, so this fire says yes; then he looks away while it burns down (the clock put back first)
+            float hour7 = clock.T; clock.Set(Mathf.Repeat(GE.Survival.One.DayClock.CycleS(clock.S) - 120f, GE.Survival.One.DayClock.CycleS(clock.S))); yield return Counted(); string yes7 = rig.LastWords; float kw7 = Fire() != null ? Fire().Kw : 0f;
+            yield return Aim(On(stand + across * 6f) + Vector3.up * 1.2f, 0.4f); yield return Frames(6); bool away7 = rig.LastFire == null; int drop7 = rig.LastDropped; clock.Set(hour7); clock.Paused = false;
             float seen = 0f; bool Flame() => rig.W.Pieces.Any(p => !p.Held && p.AnyBurning && Flat(p.Mid - lay).magnitude < 3f);
             while (seen < said * 2.5f + 120f) { yield return Burn(5f, 8f); seen += 5f; if (Flame()) c1 = seen; var f = Fire(); if (f != null && f.Kw >= S.outKw) h1 = seen; if (seen - c1 >= S.flameGoneS && seen - h1 >= S.flameGoneS) break; }
             Debug.Log($"LOOPC FIRE-STATUS by heat (the glow counts): the count said {sim6.HeatS / 60f:0.0} min, the fire's heat fell under {S.outKw} kW after {h1 / 60f:0.0} min ({(sim6.HeatS > 0f ? Mathf.Abs(h1 - sim6.HeatS) / sim6.HeatS * 100f : 100f):0}% off)");
             float off = said > 0f ? Mathf.Abs(c1 - said) / said : 1f; bool truth = c1 >= dawn6;
             Check(off <= 0.10f, $"6: the gap open, wind at the fire {windOpen6:0.0} m/s: the count (no cap) said the fire holds {said / 60f:0.0} min; left alone its last flame went out after {c1 / 60f:0.0} min ({off * 100f:0}% off, Systems' limit 10%); the last count took {rig.LastSimMs:0} ms over {rig.LastSimFrames} frames ({rig.LastSimSteps} steps)");
             Check((words6 == S.yes) == truth, $"6: the words were '{words6}' with dawn {dawn6 / 60f:0.0} min away; the fire {(truth ? "was still burning at dawn" : "was out before dawn")} ({c1 / 60f:0.0} min)");
-            clock.Paused = true; yield return LookAtFire(); yield return Seconds(1f);
+            clock.Paused = true;
+            // ===== 7. it burnt down while he was away: it must not say "Lasts the night" (Lead 12-26) =====
+            {
+                var f7 = Fire(); float now7 = f7 != null ? f7.Kw : 0f, t7 = Time.time; bool still7 = rig.LastFire == null; int wrong7 = 0, looked7 = 0; string first7 = null; var look7 = LookAtFire();
+                while (Time.time - t7 < 3f) { bool more = look7.MoveNext(); if (rig.LastFire != null) { looked7++; if (rig.LastWords == S.yes) wrong7++; if (first7 == null && rig.LastWords != "") first7 = rig.LastWords; } yield return more ? look7.Current : null; }
+                Check(yes7 == S.yes && away7 && still7 && looked7 > 0 && wrong7 == 0 && rig.LastDropped > drop7, $"7: it said '{yes7}' at {kw7:0.0} kW (the gate put dawn 2 min away for this), he looked away (no fire looked at: {away7}, {still7}), it burnt down to {now7:0.00} kW; he looks again, {looked7} frames: '{S.yes}' in {wrong7}, the old words dropped {rig.LastDropped - drop7} times, the first words '{first7}'");
+            }
+            yield return LookAtFire(); yield return Seconds(1f);
             Debug.Log($"LOOPC FIRE-STATUS at the end: clock {clock.Face}, the words '{rig.LastWords}', fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW");
             foreach (var c in walls) { sn.ExtraWalls.Remove(c); sn.ExtraShare.Remove(c); }
             Done();

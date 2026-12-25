@@ -89,6 +89,30 @@ namespace GE.Survival.FireScene.Tests
             for (int i = 0; i < 40; i++) m.Keep(new WoodFireRig.LastMemory.Answer { At = Vector3.forward * (10f + 3f * i), Said = "n" }); Assert.AreEqual(WoodFireRig.LastMemory.Most, m.Count); Assert.IsFalse(m.Find(Vector3.zero, out _));
         }
 
+        // old words stand only on a fire that looks the same: not out, not without its flame, not down by more than a third
+        [TestCase(9f, 3, true)] [TestCase(12f, 5, true)] [TestCase(6.1f, 1, true)] [TestCase(5.9f, 3, false)] [TestCase(9f, 0, false)] [TestCase(0f, 0, false)]
+        public void OldWordsStandOnlyOnTheSameFire(float kw, int flaming, bool stands) => Assert.AreEqual(stands, WoodFireRig.LastMemory.Stands(new WoodFireRig.LastMemory.Answer { Said = "a", Yes = true, Kw = 9f, Burning = 3 }, kw, flaming));
+        [Test] public void EmbersWordsGoOnceItFlames() => Assert.IsFalse(WoodFireRig.LastMemory.Stands(new WoodFireRig.LastMemory.Answer { Said = "a", Embers = true, Kw = 0.3f }, 2f, 1));
+
+        // a fire over 0.5 kW with no flame: a branch laid on it that takes longer than 20 s to flame is still in the count
+        [Test]
+        public void SlowWoodOnAFlamelessFireOverHalfAKilowattCounts()
+        {
+            var go = new GameObject("fire words"); go.SetActive(false);
+            try
+            {
+                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, 1.2f);
+                foreach (var p in w.Pieces) for (int i = 0; i < p.S.Length; i++) if (p.S[i].S == SegState.Burning) p.S[i].S = SegState.Ember; w.Step(Dt, Vector2.zero, 0f);
+                var at = Hottest(w); w.Pieces.Add(w.Make("branch", 0.6f, at + new Vector3(-0.3f, 0.04f, 0f), at + new Vector3(0.7f, 0.04f, 0f))); w.Step(Dt, Vector2.zero, 0f);
+                var g = Big(w); Assert.IsTrue(g.Burning == 0 && g.Kw >= rig.Last.fireKw, $"the test's own fire: {g.Kw:0.00} kW, {g.Burning} flaming"); float kw = g.Kw;
+                var long_ = rig.LastWhole(g, 0f, 600f); rig.Last.emberWaitS = rig.Last.flameGoneS; var short_ = rig.LastWhole(g, 0f, 600f);
+                float t = 0f; while (Big(w) != null && Big(w).Burning == 0 && t < 120f) { w.Step(Dt, Vector2.zero, 0f); t += Dt; } bool flames = Big(w) != null && Big(w).Burning > 0;
+                Debug.Log($"FIREWORDS no flame, {kw:0.00} kW, a wet branch laid on: it {(flames ? "flamed" : "did not flame")} after {t:0.0} s; the count: last flame at {long_.FlameS:0} s; with the old 20 s: {short_.FlameS:0} s");
+                Assert.IsTrue(flames && t > 20f, $"the test's own wood is not slow: {t:0.0} s"); Assert.That(long_.FlameS, Is.GreaterThan(0f), "the count never saw it burn"); Assert.AreEqual(0f, short_.FlameS, "20 s would have done: the test proves nothing");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         // embers under 0.5 kW say so; a cold branch laid on them says "Catching." before it flames, and then it does flame
         [TestCase(0.4f)] [TestCase(0.2f)] [TestCase(0.15f)]
         public void EmbersSaySoAndFreshWoodOnThemIsCatching(float kw)

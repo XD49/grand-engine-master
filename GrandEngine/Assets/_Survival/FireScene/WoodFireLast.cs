@@ -83,12 +83,12 @@ namespace GE.Survival.FireScene
         // not by the same rule. The copy has no snow and its wood does not move.
         public sealed class LastSim
         {
-            public WoodFire F; public WoodGroup G; public Vector3 At; public Vector2 WindToward; public float R, Wind, Horizon, T, Now, FlameS, HeatS, StepS, GoneS; public bool Done, Embers; public string Why; public int Steps, Frames; public double Ms;
+            public WoodFire F; public WoodGroup G; public Vector3 At; public Vector2 WindToward; public float R, Wind, Horizon, T, Now, FlameS, HeatS, StepS, GoneS; public bool Done, Embers; public float Kw0; public int Burning0; public string Why; public int Steps, Frames; public double Ms;
         }
         public LastSim LastStart(WoodGroup g, float windAtFire, float horizon, string why = "asked")
         {
             var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS), Embers = LastEmbers(g, Last) }; sim.GoneS = g != null && g.Burning == 0 ? Mathf.Max(Last.emberWaitS, Last.flameGoneS) : Last.flameGoneS;
-            if (g == null || W == null) return sim;
+            if (g == null || W == null) return sim; sim.Kw0 = g.Kw; sim.Burning0 = g.Burning;
             sim.At = g.At; sim.R = g.Radius + 1.5f; sim.F = new WoodFire(W.Set) { HeldNeverCatch = W.HeldNeverCatch }; float r2 = sim.R * sim.R;
             foreach (var p in W.Pieces)
             {
@@ -128,15 +128,18 @@ namespace GE.Survival.FireScene
         // what each fire said last (Lead 12-26): he looks away and back, or walks up to it again: its last words stand until the new count is done
         public sealed class LastMemory
         {
-            public struct Answer { public Vector3 At; public string Said; public bool Yes, Embers; }
+            public struct Answer { public Vector3 At; public string Said; public bool Yes, Embers; public float Kw; public int Burning; }
             readonly List<Answer> all = new List<Answer>(); public const int Most = 16; public const float SameM = 1f;
             public int Count => all.Count;
+            // Lead 12-26: wrong words are worse than a short silence. Kept only while what is cheaply seen has not changed: not out, its flame
+            // not gone (or back on embers), its power not down by more than a third since the words were made
+            public static bool Stands(Answer a, float kw, int burning) => kw > 0f && (burning > 0) == (a.Burning > 0) && kw >= a.Kw * (1f - DropShare); public const float DropShare = 1f / 3f;
             public void Clear() => all.Clear();
             public void Keep(Answer a) { all.RemoveAll(x => (x.At - a.At).sqrMagnitude <= SameM * SameM); if (all.Count >= Most) all.RemoveAt(0); all.Add(a); }
             public bool Find(Vector3 at, out Answer a) { int k = -1; float best = SameM * SameM; for (int i = 0; i < all.Count; i++) { float d = (all[i].At - at).sqrMagnitude; if (d <= best) { best = d; k = i; } } a = k >= 0 ? all[k] : default; return k >= 0; }
         }
         readonly LastMemory lastMemory = new LastMemory(); WoodFire lastMemoryOf; float lastGapFrom = -1f;
-        public float LastGapS { get; private set; } public float LastGapMaxS { get; private set; } public int LastGaps { get; private set; } // he looks at a fire and it says nothing: how long, real s; the longest; times
+        public float LastGapS { get; private set; } public float LastGapMaxS { get; private set; } public int LastGaps { get; private set; } public int LastDropped { get; private set; } // he looks at a fire and it says nothing: how long, real s; the longest; times; old words dropped because the fire had changed
         public void LastGapReset() { LastGapS = LastGapMaxS = 0f; LastGaps = 0; }
         public void LastForget() { lastMemory.Clear(); LastFire = null; } // the gates: as if he had never looked at a fire
         LastSim lastSim; bool lastHas, lastDirty; string lastDirtyWhy;
@@ -145,7 +148,7 @@ namespace GE.Survival.FireScene
         void LastTake(LastSim sim)
         {
             bool was = LastYes, had = lastHas;
-            LastLeftS = sim.T; LastToDawnS = sim.Horizon; LastWindAtFire = sim.Wind; LastYes = sim.T >= sim.Horizon + (had && was ? 0f : Last.yesPastS); LastCounts++; LastSimMs = (float)sim.Ms; LastSimFrames = sim.Frames; LastSimSteps = sim.Steps; LastWhy = sim.Why; lastCountAt = Time.time; lastHas = true; lastEmbers = sim.Embers; lastSaid = LastWordsOf(sim, LastYes, Last); lastMemory.Keep(new LastMemory.Answer { At = sim.At, Said = lastSaid, Yes = LastYes, Embers = lastEmbers });
+            LastLeftS = sim.T; LastToDawnS = sim.Horizon; LastWindAtFire = sim.Wind; LastYes = sim.T >= sim.Horizon + (had && was ? 0f : Last.yesPastS); LastCounts++; LastSimMs = (float)sim.Ms; LastSimFrames = sim.Frames; LastSimSteps = sim.Steps; LastWhy = sim.Why; lastCountAt = Time.time; lastHas = true; lastEmbers = sim.Embers; lastSaid = LastWordsOf(sim, LastYes, Last); lastMemory.Keep(new LastMemory.Answer { At = sim.At, Said = lastSaid, Yes = LastYes, Embers = lastEmbers, Kw = sim.Kw0, Burning = sim.Burning0 });
             if (had && was != LastYes) Debug.Log($"WOODFIRE last: now '{(LastYes ? Last.yes : Last.no)}' ({sim.Why}): holds {LastLeftS / 60f:0.0} min, dawn in {LastToDawnS / 60f:0.0} min, wind at the fire {LastWindAtFire:0.0} m/s");
         }
         // counts now, at once, for this fire and sets the words (the gates)
@@ -192,7 +195,7 @@ namespace GE.Survival.FireScene
             if (g == null) { LastFire = null; LastWords = ""; lastSim = null; lastHas = false; lastDirty = false; lastGapFrom = -1f; if (lastText) lastText.text = ""; return; }
             string why = null;
             if (g != LastFire && (LastFire == null || (g.At - lastSigAt).sqrMagnitude > 1f)) {
-                why = "he looks at it"; lastSim = null; lastDirty = false; lastHas = lastMemory.Find(g.At, out var was);
+                why = "he looks at it"; lastSim = null; lastDirty = false; lastHas = lastMemory.Find(g.At, out var was); if (lastHas && !LastMemory.Stands(was, g.Kw, g.Burning)) { lastHas = false; LastDropped++; }
                 if (lastHas) { lastSaid = was.Said; LastYes = was.Yes; lastEmbers = was.Embers; }
             }
             else if (lastHas && LastEmbers(g, Last) != lastEmbers && lastSim == null) why = lastEmbers ? "the embers caught" : "down to embers";
