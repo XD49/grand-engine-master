@@ -314,7 +314,7 @@ namespace GE.Survival.Hud
                 return;
             }
             string what = $"{a.Name}, {WoodFireRig.State(a)}";
-            bool take = bag.OneHand(a, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(a)) || fire.CanTake(a, out _);
+            bool take = fire.Dragged == null && (bag.OneHand(a, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(a)) || fire.CanTake(a, out _)); // ONE-WORLD-1 (the Lead 12-26): no take prompt while he drags a tree; F only answers "Q lets the tree go" then
             Say(s, take ? "F" : null, take ? "take " + what : what);
             s.PromptAt = OnScreen((a.A + a.B) * 0.5f);
         }

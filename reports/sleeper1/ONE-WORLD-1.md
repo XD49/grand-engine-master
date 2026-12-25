@@ -803,3 +803,33 @@ Weak points first.
 | cw30 walk | - | not run: windowed only, the office's |
 
 The black after a restart: filling the pockets at every reading made it about twice as long (seed 2: 10 s -> 22 s, and the gate's "ready" check failed once). The fill now runs at the life's last reading only: seed 2 12.8 s, seed 1 8.2 s.
+
+## 12-26 late: the four blockers on fbb1c412a, the two merges (the full round follows)
+
+Weak points first.
+
+- The rifle gate (cw38) failed on seeds 2 and 3 in this round, on time only. Five Unity editors ran on the PC; one frame took up to 1.4 s. Seed 2: the first-start black stayed 92.7 s, every part read ready, but 20 ready frames were not held before the 90 s limit. Seed 3: the black stayed 74.2 s and my gate's own limit is 60 s; he moved 0.00 m and the world was ready. Seed 1 passed. I rerun both when the PC is quieter. It is a bug to name: on a very slow PC the black can lift as "not ready".
+- Seed 2's beam: it is teal and bright, but in the wake-spot still only its upper part shows, at the top edge of the frame above the ridge. Seeds 1 and 3 read as a tall teal column at once. The Lead judges seed 2.
+- The mouse turn cannot be proven in batch (no cursor lock). The mouse's move, wheel and buttons are zeroed at the same place as the keys; the window must show it.
+- Seed 7 at night: not held. S backs him out 5.8 m; the bot sidesteps and gets through. But W straight through the tightest place (45.7, -133.0) does not pass (0.2 m in 6 s), and it is worse than on 55bfdd8e6 (2 sticks then, 14 now). My last page said "not better"; the Checker is right, it is worse.
+- The body 1.15 m from where he fell (one run of the thaw-raid gate): the log shows no cause. "The machines moved it" was my guess, not shown.
+- Coder 5 reports four reds on the bare tip fbb1c412a (padcarry gate, sleeper gate's rifle lines, a 52 m fall after the trail gate's own load, the camera probe's stale places) and that the axe hurts no enemy in the crash world (CrashWatchPatrol turns the gun rig off). I answered the three I know (rifle now lies at the hull's mouth; wait for the lift before placing him; read the places live). Padcarry and the axe are not looked into.
+
+The blockers.
+
+1. Walking and looking in the black: mended. After a death and after Alt+R, with W, F, 1, 2, 3, Space, Q, C, E, Tab, the left mouse button and the mouse moving held: he stood 0.00 m from where he stood after the first start, the camera turned 0.00 degrees. Seeds 1, 2, 3 PASS (final_cw36_seed1..3.txt).
+2. The beam: stands 14 m as the black lifts, drawn after the fire's glow, top kept wide. Stills rifle_seed{1,2,3}_0a_the_beam_from_the_wake_spot.png. See the weak point on seed 2.
+3. The false take prompt while he drags a tree: gone (WorldHud.cs:317, the one condition, by the Lead's grant).
+4. Input dead while dead: one switch, CrashWatchRestart.KeysDead. It is true from the frame his body starts to die (ColdBody.Dying), through the death line and every black, until ready. Only Alt, R, F5, F9 pass. It is done in the input system's event: the event's own state is rewritten before the game reads it. (Marking the event "handled" was tried first; in this input system that no longer hides the state, and F, 1, 2, 3 came through.) Proof, seeds 1 to 3: 2 s after the fall, all those keys held from its first frame, the pack and hands read the same as before the fall, and the game read a key down in 0 frames.
+
+Other changes.
+
+- CrashWatch's asmdef now allows unsafe code (the event's bytes are written in place).
+- HoldMaxS 20 -> 45 s: the longest the restart black waits. A timing number, not balance.
+- WoodFireRig.KeysOff is taken out again; the file is as before for this. The switch covers the pack and gun keys too (the Checker's note 4).
+- reports/hud1/legs_before*: Coder 6's "before" readings, swept in by my add; out of the tree again, left on disk.
+- The Checker's note 6: rifle_seed1_9_mouth_a_day.png does show RIFLE beside the beam. My page was wrong.
+- Merges, each its own commit: 809d9662a = hull camera round 2 (6cdc88a51), 27bf719d1 = axe round 3 (13658d52a). These are the commits the Checker passed, not Coder 5's rebased tips (13a6185e2, f72687bc9), which reached me after. Axe round 4 and the trail gate have no Checker pass known to me and are out.
+- Coder 6's d0b677cf0 is not in (waits for the Lead's word).
+
+Runs on this code so far: cw36 seeds 1, 2, 3 PASS; cw38 seed 1 PASS, seeds 2 and 3 failed on time as above; cw44 seed 1 PASS. Owed, running now in one round: cw44 and cw34 on seeds 1, 2, 3, 7, 13, cw22, cw39, cw16+17, the thaw-raid restart gate five times on seeds 1 to 3.

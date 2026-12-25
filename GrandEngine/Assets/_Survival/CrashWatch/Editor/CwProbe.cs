@@ -248,7 +248,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         // helper sits in another assembly, so the few lines are repeated here)
         static class In5
         {
-            static Keyboard kb; static Mouse ms; static readonly HashSet<Key> down = new HashSet<Key>(); static bool lmb; static Vector2 pos;
+            static Keyboard kb; static Mouse ms; static readonly HashSet<Key> down = new HashSet<Key>(); static bool lmb; static Vector2 pos; public static Vector2 Delta;
             public static void Begin()
             {
                 InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -260,7 +260,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 if (kb == null) return; kb.MakeCurrent(); ms.MakeCurrent(); var arr = new Key[down.Count]; down.CopyTo(arr);
                 InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(arr));
-                InputSystem.QueueStateEvent(ms, new UnityEngine.InputSystem.LowLevel.MouseState { position = pos, buttons = (ushort)(lmb ? 1 : 0) });
+                InputSystem.QueueStateEvent(ms, new UnityEngine.InputSystem.LowLevel.MouseState { position = pos, delta = Delta, buttons = (ushort)(lmb ? 1 : 0) });
             }
             public static void Hold(Key k, bool on) { if (on) down.Add(k); else down.Remove(k); }
             public static void Mouse(bool on) { lmb = on; }

@@ -26,7 +26,7 @@ namespace GE.Survival.CrashWatch
 
         // not SubsystemRegistration: a restart runs those, and the count must live through it
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { firstUp = false; CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; GE.Survival.FireScene.WoodFireRig.KeysOff = () => BlackUp || CrashWatchDeath.Down; /* the office 12-26: a dead man took a tree (F worked in the 2.2 s of his fall); the wood's keys are dead while he is down and while the black is up */ if (CrashWatchRig.PlayOn) FirstStart(); /* the office 12-25: the first 0.3 s of a Play showed the world before the start line (daylight, a rifle on him). The black now comes before the scene loads; the rig's first frame asks too, for a Play switched on later */ }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; KeysHook(); /* the office 12-26: a dead man took a tree (F worked in the 2.2 s of his fall); the wood's keys are dead while he is down and while the black is up */ if (CrashWatchRig.PlayOn) FirstStart(); /* the office 12-25: the first 0.3 s of a Play showed the world before the start line (daylight, a rifle on him). The black now comes before the scene loads; the rig's first frame asks too, for a Play switched on later */ }
         static bool FromKey() => Go("Alt+R");
 
         /// <summary>Loads the sleeper world again. False: this is not the sleeper world, nothing is done</summary>
@@ -81,6 +81,45 @@ namespace GE.Survival.CrashWatch
         static void BlackCam(GameObject go) { var c = go.AddComponent<Camera>(); c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Color.black; c.cullingMask = 0; c.depth = -100f; c.allowHDR = false; c.allowMSAA = false; c.useOcclusionCulling = false; }
         public static int FirstInputHeld { get; private set; } public const string BlackStartKey = "GE.CW.blackStart.realScene"; public static int BlackStartFrames { get; private set; } = -1; static bool firstUp; /// <summary>the black screen is up (first start or restart): no key of the wood, no move, no look</summary>
         public static bool BlackUp => driver || firstUp;
+        /// <summary>The Lead 12-26, ONE switch: his keys and his mouse are dead from the moment he falls, through the death line and the black, until "ready" after the restart; the same in the first start's black and after Alt+R. Only Alt+R, Alt+F5 and Alt+F9 stay live.
+        /// It is done where the keys come in (the input system's events), so no script of the game has to ask.</summary>
+        public static bool KeysDead => driver || firstUp || CrashWatchDeath.Down || AnyDying(); // the Lead 12-26: from the moment he starts to fall (the body's own word), not from the death line 2.2 s later
+        static ColdBody[] bodies = new ColdBody[0]; static int bodiesF = -999;
+        static bool AnyDying() { if (!Application.isPlaying) return false; if (Time.frameCount - bodiesF >= 10 || System.Array.Exists(bodies, b => !b)) { bodiesF = Time.frameCount; bodies = FindObjectsByType<ColdBody>(FindObjectsSortMode.None); } foreach (var b in bodies) if (b && b.Dying) return true; return false; }
+        public static int KeysDropped { get; private set; }
+        static readonly Key[] liveKeys = { Key.LeftAlt, Key.RightAlt, Key.R, Key.F5, Key.F9 };
+        static bool keysHooked, keysWereDead;
+        // The event's own state is rewritten before the input system reads it: every key but the live ones is let go, the mouse's buttons, move and wheel are zero.
+        // (Marking the event "handled" was tried first: in this input system (1.20) that no longer keeps the state from the game; F, Q, C, 1, 2, 3 came through as taps every frame.)
+        static unsafe void KeysFilter(UnityEngine.InputSystem.LowLevel.InputEventPtr ev, InputDevice dev)
+        {
+            if (!Application.isPlaying || !CrashWatchRig.PlayOn || !(keysWereDead || KeysDead)) return; // asked at each event, not only once a frame: a key sent in the frame he starts to fall is dropped too
+            if (!(dev is Keyboard) && !(dev is Mouse)) return;
+            if (ev.IsA<UnityEngine.InputSystem.LowLevel.DeltaStateEvent>()) { var de = UnityEngine.InputSystem.LowLevel.DeltaStateEvent.From(ev); byte* d = (byte*)de->deltaState; for (uint k = 0; k < de->deltaStateSizeInBytes; k++) d[k] = 0; KeysDropped++; return; } // a part-state event: all of it zero (the live keys come as whole states)
+            if (!ev.IsA<UnityEngine.InputSystem.LowLevel.StateEvent>()) return;
+            var se = UnityEngine.InputSystem.LowLevel.StateEvent.From(ev); byte* st = (byte*)se->state; uint n = se->stateSizeInBytes; bool changed = false;
+            if (dev is Keyboard && se->stateFormat == UnityEngine.InputSystem.LowLevel.KeyboardState.Format)
+            {
+                for (uint b = 0; b < n; b++) { byte keep = 0; foreach (var k in liveKeys) { uint bit = (uint)k; if (bit / 8 == b) keep |= (byte)(1 << (int)(bit % 8)); } byte v = (byte)(st[b] & keep); if (v != st[b]) { st[b] = v; changed = true; } }
+            }
+            else if (dev is Mouse && se->stateFormat == UnityEngine.InputSystem.LowLevel.MouseState.Format)
+            {
+                for (uint b = 8; b < n && b < 26; b++) if (st[b] != 0) { st[b] = 0; changed = true; } // after the position: move (8 bytes), wheel (8), buttons (2)
+            }
+            if (changed) KeysDropped++;
+        }
+        static void KeysHook()
+        {
+            KeysDropped = 0; keysWereDead = false; if (keysHooked) return; keysHooked = true;
+            InputSystem.onBeforeUpdate += () =>
+            {
+                bool dead = Application.isPlaying && CrashWatchRig.PlayOn && KeysDead; if (dead == keysWereDead) return; keysWereDead = dead; Debug.Log($"CW keys: {(dead ? "dead" : "live again")} at frame {Time.frameCount} (he lies {CrashWatchDeath.Down}, the black up {BlackUp})"); if (!dead) return;
+                // what he holds at that moment is let go (W held as he fell walked him on)
+                var kb = Keyboard.current; if (kb != null) InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(System.Array.FindAll(liveKeys, k => kb[k].isPressed)));
+                var ms = Mouse.current; if (ms != null) InputSystem.QueueStateEvent(ms, new UnityEngine.InputSystem.LowLevel.MouseState { position = ms.position.ReadValue() });
+            };
+            InputSystem.onEvent += KeysFilter;
+        }
         IEnumerator RunFirst()
         {
             float h0 = Time.realtimeSinceStartup; int okFrames = 0; string state = "";
@@ -124,7 +163,7 @@ namespace GE.Survival.CrashWatch
             f.Text = $"{when}: ready {ready}; his hands {(f.HandsEmpty ? "empty" : "NOT empty")} (has the rifle {(pat ? pat.HasRifle : false)}, {drawn} gun renderers drawn on him, the gun script off {gunOff}{(f.Forced ? "; a gate FORCED the rifle into his hands" : "")}); felt {f.Felt:0.0}; the fire beside him {f.NearKw:0.00} kW";
             Lifts.Add(f); Debug.Log("CW first picture: " + f.Text);
         }
-        public const float HoldMaxS = 20f; public static float LastHeldS { get; private set; } = -1f; public static bool LastHeldOk { get; private set; }
+        public const float HoldMaxS = 45f; /* was 20: on a loaded PC the world was ready in every part but had not held 20 frames yet, and the black lifted as 'not ready' (seeds 2, 3) */ public static float LastHeldS { get; private set; } = -1f; public static bool LastHeldOk { get; private set; }
         static float HullKw(CrashWatchRig r) { float kw = 0f; if (r) foreach (var p in r.HullFireWood) if (p != null && p.S != null) foreach (var g in p.S) kw += g.Kw; return kw; }
         /// <summary>the world he is shown is the world he plays: both rigs ready, the crash and the hull's night laid, the hull fire giving heat, his body there</summary>
         public static float NearKw { get; private set; }

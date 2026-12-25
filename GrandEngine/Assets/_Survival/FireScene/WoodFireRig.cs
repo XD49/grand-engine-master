@@ -330,10 +330,9 @@ namespace GE.Survival.FireScene
         // why the piece under the crosshair takes no match (the label, when nothing near the line does)
         string NoMatch(WoodPiece a) => a == null || a.AnyHot || a.AllAsh ? "" : a.Cm > Fire.tinderCm ? ", too thick for a match" : !DryAt(a, AimPoint) ? ", too wet for a match" : "";
 
-        public static System.Func<bool> KeysOff;
         void Keys()
         {
-            var kb = Keyboard.current; if (kb == null) return; if (KeysOff != null && KeysOff()) return; // ONE-WORLD-1 (the office 12-26): the world can shut the wood's keys (he lies dead; the black screen is up)
+            var kb = Keyboard.current; if (kb == null) return;
             HoldKeys(kb); // FIRE2-HOLD: F / hold F / G / Tab are the bench's (the old X and Q are gone)
             if (kb.cKey.wasPressedThisFrame) Strike();
             if (GE.Survival.Core.OldHud.Tests && kb.iKey.wasPressedThisFrame) DebugShown = !DebugShown;

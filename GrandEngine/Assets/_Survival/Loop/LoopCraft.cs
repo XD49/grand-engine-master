@@ -150,7 +150,7 @@ namespace GE.Survival.Loop
         // Both swings (the side swing at a standing tree, the overhead one at lying wood) run on the dig rig's one clock (Dig2 is
         // read only: its clock is advanced by reflection, never its settings)
         static System.Reflection.FieldInfo fSwingT, fSwingTool; static System.Reflection.MethodInfo mTiming;
-        bool axePressed; int axeSwings0 = -1; bool axeQuick; float axeFromT; int quickCounted = -1, pressSwings, pressFrame = -1; public int QuickAxeSwings;
+        bool axePressed; int axeSwings0 = -1; bool axeQuick; float axeFromT; int quickCounted = -1, pressSwings, pressHolds, pressFrame = -1; public int QuickAxeSwings;
         void QuickAxe(Dig2Rig dig)
         {
             if (fSwingT == null)
@@ -161,8 +161,8 @@ namespace GE.Survival.Loop
             }
             if (fSwingT == null) return;
             bool press = dig.Hold; bool newPress = press && !axePressed; axePressed = press;
-            if (newPress) { axeQuick = true; axeFromT = Time.time; pressSwings = dig.Swings; pressFrame = Time.frameCount; }
-            if (pressFrame >= 0 && Time.frameCount - pressFrame >= 4) { if (dig.Swings == pressSwings && press) Refuse("nothing to cut there"); pressFrame = -1; } // TIER-0 point 8: a press that swings at nothing
+            if (newPress) { axeQuick = true; axeFromT = Time.time; pressSwings = dig.Swings; pressHolds = dig.AxeTooFarHolds; pressFrame = Time.frameCount; }
+            if (pressFrame >= 0 && Time.frameCount - pressFrame >= 4) { if (dig.Swings == pressSwings && press && dig.AxeTooFarHolds == pressHolds) Refuse("nothing to cut there"); /* AXE-MIX-1 (Lead 12-25): quiet when the crosshair is on wood out of reach */ pressFrame = -1; } // TIER-0 point 8: a press that swings at nothing
             if (axeSwings0 < 0) axeSwings0 = dig.Swings;
             bool started = dig.Swings != axeSwings0; axeSwings0 = dig.Swings;
             if (started && settings.quickEverySwing) { axeQuick = true; axeFromT = Time.time; }

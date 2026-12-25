@@ -57,6 +57,7 @@ namespace GE.Survival.Core
         // (the pivot is 1.8 m up, and rose more): he dropped out of the picture's lower edge and the floor at his feet with him. There the pivot
         // comes down to his shoulder and further out to the side, the rise stays out, and the view goes a little down. 0 with no roof over him.
         [Tooltip("8: the room rule; off = as before (the one switch)")] public bool roomOn = true;
+        [Tooltip("8: under any roof in full (the Lead 12-25); off = only as far as a wall cuts the boom (the first form)")] public bool roomAnyRoof = true;
         [Tooltip("8: a roof: something over him nearer than this, m over his feet")] public float roomRoofM = 5f;
         [Tooltip("8: full when the boom has only this much room, m (it comes in from the whole boom down to this)")] public float roomFullM = 0.6f;
         [Tooltip("8: the pivot comes down to this height, m over his feet (the usual is 1.8)")] public float roomUpM = 1.55f;
@@ -261,7 +262,7 @@ namespace GE.Survival.Core
             {
                 var yawQ = Quaternion.Euler(0f, Yaw + orbitNow, 0f); var head = body + Vector3.up * Mathf.Min(up, h * 0.9f); var toP = body + Vector3.up * up + yawQ * Vector3.right * right - head; float len = toP.magnitude;
                 var pivot = len > 0.01f && ClipCast(head, r, toP / len, len, out var hp) ? head + toP * Mathf.Clamp01((hp.distance - 0.03f) / len) : head + toP;
-                want = Mathf.Clamp01((back - BoomRoom(pivot, Quaternion.Euler(Pitch, Yaw + orbitNow, 0f), back, r)) / Mathf.Max(0.05f, back - c.roomFullM));
+                if (c.roomAnyRoof) want = 1f; /* the Lead 12-25: one rule for any roof over his head, also with room behind him */ else want = Mathf.Clamp01((back - BoomRoom(pivot, Quaternion.Euler(Pitch, Yaw + orbitNow, 0f), back, r)) / Mathf.Max(0.05f, back - c.roomFullM));
             }
             roomNow = Mathf.MoveTowards(roomNow, want, dt / Mathf.Max(0.02f, c.roomS)); return Mathf.SmoothStep(0f, 1f, roomNow);
         }
