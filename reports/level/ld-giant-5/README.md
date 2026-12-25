@@ -1,6 +1,6 @@
 **Counted on the new 12 km land (a changed copy in my tools, not the game's land), seeds 1 to 50 unless a line says otherwise.**
 
-**Older version, kept as it was.** Since 26 Dec saddle B is built, tier 4 has a third sub-biome, and the summit is its own biome: see [LD-GIANT-6](../ld-giant-6/README.md). The numbers below are for saddle A.
+**Older version, kept as it was.** **The filled saddle on this page is withdrawn,** A and B both. The director chose the crown of LD-GIANT-4, with its peak and dip. Since 26 Dec tier 4 has a third sub-biome, and the summit is its own biome: see [LD-GIANT-6](../ld-giant-6/README.md). The numbers below are for saddle A.
 
 # LD-GIANT-5: the saddle, the start, and tier borders that follow the land
 

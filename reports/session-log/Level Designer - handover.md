@@ -383,3 +383,15 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LANDS=<folder of pickles> only saves time. Without it the tool counts the land itself (seed 2 checked, same map).
 - Do not start: regions, rare sub-biomes and long lines for tier 1. The Lead waits for the director's yes.
 - Waiting for the director: what stops him at the summit; how large it is; saddle A, B or C; all eight bosses or one in each tier.
+
+
+## 26 Dec 2026: LD-GIANT-6 third version (crown back, places walkable)
+
+- Read reports/level/ld-giant-6/README.md. 44663d243 is replaced: it still had saddle B.
+- The director chose the LD-GIANT-4 crown: clear peak with the dip. Do not fill the dip, do not flatten the top.
+- Land: make_massif.py with OPEN=2, SADDLE off, REFUSE=1, TRIES=5. Same bytes as LD-GIANT-4 on 49 of 50 seeds (not 34).
+- eight.py: WALK=.6 = the share of each place he can walk in as one piece. Two walks to the summit count for "off the path": the quickest (hands) and the one on foot.
+- eight_check.py counts the finished maps with its own path search. Run it after every change of eight.py: it found three seeds the rule had missed.
+- LD-FOUNDRY-1 is STOPPED by the director. foundry.py and foundry_draw.py lie uncommitted in tools/level/ld_gen8. Do not publish or continue without the Lead's word.
+- Before each push, look for new CHECK.md files and the newest park lines in the memory. Messages do not always arrive.
+- Waiting for the director: what stops him at the summit (a closed band would be an exception to two of his answers); how large it is; all eight bosses or one in each tier.

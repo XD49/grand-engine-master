@@ -251,7 +251,7 @@ def eightcount(d,B):   # each place: size, how it stands out, and who sees it fr
             ez,ex=cz+500/c*np.sin(a),cx+500/c*np.cos(a)
             if not(0<=ez<B.shape[0]-1 and 0<=ex<B.shape[1]-1) or not d['L'][int(ez),int(ex)]: continue
             h=up[int(ez),int(ex)]+1.7; q=np.linspace(0,1,52)[1:-1][:,None]; Z=ez+(z[pick]-ez)*q; X=ex+(x[pick]-ex)*q; H=up[Z.round().astype(int),X.round().astype(int)]; line=h+(up[z[pick],x[pick]]+.5-h)*q; share.append(float((H<=line).all(0).mean()))
-        o[b]=dict(v,name=E8_.PLACES[b][0],kind=E8_.PLACES[b][1],ha=round(float(m.sum()*c*c/1e4),1),longest=round(float(ext)),over=round(float(up[m].mean()-up[ring].mean())),slope=[round(float(sl[m].mean())),round(float(sl[ring].mean()))],ice=round(float((m&(d['icethick']>.4)).sum()*c*c/1e4),1),seen_from=round(float(np.mean([x>=E8_.SEEN for x in share])*100)) if share else 0,seen_share=round(float(np.mean(share)*100)) if share else 0)
+        o[b]=dict(v,name=E8_.PLACES[b][0],kind=E8_.PLACES[b][1],ha=round(float(m.sum()*c*c/1e4),1),on_foot=round(E8_.onfoot(d,m,v['spot'])*100),longest=round(float(ext)),over=round(float(up[m].mean()-up[ring].mean())),slope=[round(float(sl[m].mean())),round(float(sl[ring].mean()))],ice=round(float((m&(d['icethick']>.4)).sum()*c*c/1e4),1),seen_from=round(float(np.mean([x>=E8_.SEEN for x in share])*100)) if share else 0,seen_share=round(float(np.mean(share)*100)) if share else 0)
     return o
 def run(F,s):
     d=field('n',s); k,B=split(d,s); T=d['L'].sum(); A=d['cell']**2/1e6; o=dict(seed=s,land=round(float(T*A),1),tier=[round(float((k==v).sum()*A),1) for v in range(1,5)],start=[int(v) for v in d['i']],start_in=int(B[d['i']]),peak=[int(d['S']['peak'][1]/d['cell']),int(d['S']['peak'][0]/d['cell'])],sub={})

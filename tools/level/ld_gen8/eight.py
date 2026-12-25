@@ -4,7 +4,7 @@ BAND=973; RISE=50   # the cliff band is drawn from 985 m over the lowest gap; af
 SUMMIT=50
 PLACES={17:('The Cut','cut',50),18:('Still Lake','lake',60),27:('Great Step','shelf',45),28:('Lone Hill','hill',45),37:('Closed Bowl','bowl',35),38:('Wind Gap','pass',35),47:('White Table','table',25),48:('Long Spur','spur',50)}   # code: working name, kind of land, the least a spot must show of it, m. x7 = on the way out, x8 = off the path
 FULL={'lake':140,'hill':90,'cut':110,'shelf':110,'bowl':75,'spur':130,'table':70,'pass':90}   # more than this counts no further
-GATE1=(800,1400); STEP=1.5; FROM=(0,1900,3200,5000); ROOM=(600,1200,2500); APART=1500; TOUCH=900; OFF=1000; HA=15; WIDE=290   # m; OFF = an off-path place lies this far from every walk to a gate and to the summit
+GATE1=(800,1400); STEP=1.5; FROM=(0,1900,3200,5000); ROOM=(600,1200,2500); APART=1500; TOUCH=900; OFF=1000; HA=15; WIDE=290; WALK=.6   # WALK = this share of a place must be ground he can walk on, in one piece with its middle; m; OFF = an off-path place lies this far from every walk to a gate and to the summit
 def summit(d):   # everything inside the outer foot of the cliff band, in one piece with the top
     c=d['cell']; p=d['S']['peak']; i=(int(p[1]/c),int(p[0]/c)); near=d['L']&(np.hypot(d['X'].reshape(d['L'].shape)-p[0],d['Z'].reshape(d['L'].shape)-p[1])<=520); f=BAND-d['h0']
     def over(h): lab,_=label(near&(d['up']>=h),np.ones((3,3))); return lab==lab[i]
@@ -22,12 +22,19 @@ def way(d,i):   # the shortest walk from the start to a spot, down the walk fiel
     return np.array(o)
 def grow(d,kind,i,ok,ha=HA):   # the place itself: the ground that belongs to the landform first, never farther than WIDE from its heart, until it holds ha
     c=d['cell']; r=int(WIDE/c)+3; z0,x0=max(0,i[0]-r),max(0,i[1]-r); sl=np.s_[z0:i[0]+r+1,x0:i[1]+r+1]; up=gaussian_filter(d['up'][sl],1.5); ok=ok[sl]; h0=up[i[0]-z0,i[1]-x0]; z,x=np.indices(up.shape); D=np.hypot(z-(i[0]-z0),x-(i[1]-x0))*c; s=uniform_filter(d['sl'].reshape(d['L'].shape)[sl].astype('f4'),5)
-    v={'lake':lambda:EDT(~(d['icethick'][sl]>.4))*c*1.,'hill':lambda:h0-up,'spur':lambda:h0-up,'bowl':lambda:up-h0,'cut':lambda:up-h0,'shelf':lambda:s*4,'table':lambda:s*4,'pass':lambda:np.abs(up-h0)}[kind](); v=v+.22*D; ok=ok&(D<=WIDE); q=[(0.,i[0]-z0,i[1]-x0)]; got=np.zeros(up.shape,bool); seen=got.copy(); seen[q[0][1:]]=True; left=int(ha*1e4/c/c)
+    foot=(d['k']==1)[sl]; v={'lake':lambda:EDT(~(d['icethick'][sl]>.4))*c*1.,'hill':lambda:h0-up,'spur':lambda:h0-up,'bowl':lambda:up-h0,'cut':lambda:up-h0,'shelf':lambda:s*4,'table':lambda:s*4,'pass':lambda:np.abs(up-h0)}[kind](); v=v+.22*D+45.*~foot; ok=ok&(D<=WIDE); q=[(0.,i[0]-z0,i[1]-x0)]; got=np.zeros(up.shape,bool); seen=got.copy(); seen[q[0][1:]]=True; left=int(ha*1e4/c/c)
     while q and left:
         _,a,b=heapq.heappop(q); got[a,b]=True; left-=1
         for y,w in((a-1,b),(a+1,b),(a,b-1),(a,b+1)):
             if 0<=y<up.shape[0] and 0<=w<up.shape[1] and ok[y,w] and not seen[y,w]: seen[y,w]=True; heapq.heappush(q,(float(v[y,w]),y,w))
     g=(gaussian_filter(got.astype('f4'),2.2)>.5)&ok; lab,n=label(g); g=lab==np.bincount(lab.ravel())[1:].argmax()+1 if n else got; m=np.zeros(d['L'].shape,bool); m[sl]=binary_fill_holes(g)&ok; return m
+def afoot(d,W,i):   # the shortest walk from the start to a spot, on foot all the way
+    import cross; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import dijkstra
+    ix,no,r,c,w=cross.edges(W,d['H']); P=dijkstra(coo_matrix((w,(r,c)),shape=(len(ix),)*2).tocsr(),directed=False,indices=no[d['i']],return_predecessors=True)[1]; q=[no[tuple(i)]]
+    while P[q[-1]]>=0: q.append(P[q[-1]])
+    assert q[-1]==no[d['i']]; return [tuple(map(int,divmod(int(ix[v]),d['n']))) for v in q]
+def onfoot(d,g,i):   # the share of a place that he can walk in: one joined piece of ground on foot with the middle in it
+    lab,n=label(g&(d['k']==1)); return float((lab==lab[tuple(i)]).sum()/g.sum()) if lab[tuple(i)] else 0.
 EYES=24; SEEN=.1; LEAST=25   # from 500 m: how many eyes stand round it; an eye sees it when this share of its ground is in view; the least % of eyes that must
 def visible(d,z,x):   # the % of eyes, 1.7 m up and 500 m away all round, that see the middle 400 m of a spot. The count is over the eyes that stand on land
     c=d['cell']; up=d['up']; n=up.shape[0]; a=np.arange(EYES)*2*np.pi/EYES; ez=(z+500/c*np.sin(a)).round().astype(int); ex=(x+500/c*np.cos(a)).round().astype(int); ok=(ez>=0)&(ex>=0)&(ez<n)&(ex<n); ez,ex=ez[ok],ex[ok]; ok=d['L'][ez,ex]; ez,ex=ez[ok],ex[ok]
@@ -51,8 +58,9 @@ def pick8(d,k,foot,ease,say):   # k = tiers, foot = the summit's mask. Returns t
     for b,(name,kind,least) in PLACES.items():
         least=least*ease
         v=np.where((k==b//10)&W&(share[b//10]>=.6),F[kind],-999.); g=10; n=v.shape[0]//g; w=v[:n*g,:n*g].reshape(n,g,n,g).transpose(0,2,1,3).reshape(n,n,-1); a=w.argmax(-1); u=w.max(-1); zz,xx=np.nonzero(u>=least); pk=np.c_[zz*g+a[zz,xx]//g,xx*g+a[zz,xx]%g]; q=[(min(1.,(v[z,x]-least)/(FULL[kind]-least)),int(z),int(x),float(t[z,x]),int(sector(d,z,x)),float(v[z,x])) for z,x in pk]; q=[u for u in q if b!=17 or GATE1[0]<=u[3]<=GATE1[1]]; q=sorted(q,reverse=True)[:260]; w=[visible(d,u[1],u[2]) for u in q]; C[b]=sorted([(.6*u[0]+.4*min(1,y/70),)+u[1:]+(y,) for u,y in zip(q,w) if y>=LEAST*ease],reverse=True)
+        C[b]=[u for u in C[b] if onfoot(d,grow(d,kind,u[1:3],k==b//10),u[1:3])>=WALK]
     if say: print({PLACES[b][0]:len(v) for b,v in C.items()})
-    rim=EDT(~foot)*c; e=np.argwhere(W&(rim<=260)); ways=[way(d,tuple(e[t[e[:,0],e[:,1]].argmin()]))] if len(e) else []   # the walk to the nearest ground on foot below the summit
+    top=d['S']['peak']; top=(int(top[1]/c),int(top[0]/c)); assert np.isfinite(t[top]); e=np.argwhere(W); ways=[way(d,top),afoot(d,W,tuple(e[np.hypot(*(e-top).T).argmin()]))]   # the quickest way to the tower, hands and all, and the walk to the ground on foot nearest to it. Both on every seed
     def fits(o,b,q):
         s=[u[4] for _,u in o]
         if s.count(q[4])>=2: return False
