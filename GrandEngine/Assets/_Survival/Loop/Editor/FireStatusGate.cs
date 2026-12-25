@@ -190,6 +190,20 @@ namespace GE.Survival.Loop.EditorTools
             tg = Time.time; string closed = gapWords; while (Time.time - tg < 20f && closed == gapWords) { closed = rig.LastWords; yield return null; }
             Check(closed == S.yes, $"4: the wall set again: '{closed}' after {Time.time - tg:0.0} s ('{rig.LastWhy}')");
 
+            // ===== 4b. he looks away and back, five times: its words are there in the frame he looks (Lead 12-26); a fire he never looked at: how long it is silent =====
+            {
+                int silent = 0; string was = rig.LastWords, back = ""; rig.LastGapReset();
+                for (int i = 0; i < 5; i++)
+                {
+                    yield return Aim(On(stand + across * 6f) + Vector3.up * 1.2f, 0.4f); yield return Seconds(1.5f); if (rig.LastFire != null) { silent = 99; break; }
+                    var f = Fire(); float t9 = Time.time; var look = Aim(f.At + Vector3.up * 0.15f, 0.35f); while (Time.time - t9 < 3f) { if (!look.MoveNext()) break; if (rig.LastFire != null && rig.LastWords == "") silent++; yield return look.Current; } back = rig.LastWords; yield return Counted();
+                }
+                Check(silent == 0 && back != "", $"4b: he looked away and back 5 times: frames with the fire looked at and no words: {silent} ('{was}' -> '{back}')");
+                Time.captureFramerate = 0; float worst = 0f; int n = 0;
+                for (int i = 0; i < 10; i++) { yield return Frames(20); rig.LastForget(); rig.LastGapReset(); float t8 = Time.unscaledTime; while (rig.LastGaps == 0 && Time.unscaledTime - t8 < 5f) yield return null; if (rig.LastGaps > 0) n++; worst = Mathf.Max(worst, rig.LastGaps > 0 ? rig.LastGapS : 5f); }
+                Time.captureFramerate = 30; Check(n == 10 && worst < 0.5f, $"4b: a fire he never looked at, 10 times, real time: silent for at most {worst:0.000} s (limit 0.5; the count: {rig.LastSimMs:0} ms over {rig.LastSimFrames} frames)");
+            }
+
             // ===== 5. tonight's wind: the one input. Behind good walls a storm changes little; the count must take the number given =====
             float sh5 = rig.LastShelterAt(Fire().At);
             rig.TonightWindMs = () => 15f; yield return Counted();

@@ -124,11 +124,11 @@ namespace GE.Survival.WatchBeam
                 float top = 0f; Vector3 at = R.HullFireAt; foreach (var p in wf.W.Pieces) if (!p.Held && Flat(p.Mid - R.HullFireAt).magnitude < 2f) for (int i = 0; i < p.S.Length; i++) if (p.S[i].Kw > top) { top = p.S[i].Kw; WoodFire.SegEnds(p, i, out var a, out var b); at = (a + b) * 0.5f; }
                 aimed = at;
                 var cam = Camera.main ? Camera.main.transform : null; if (cam && T.Camera) { var d = at - cam.position; T.Camera.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; T.Camera.Pitch = Mathf.Atan2(-d.y, Flat(d).magnitude) * Mathf.Rad2Deg; }
-                yield return null; if (feedAt != null) Parts(wf);
+                yield return null; if (feedAt != null) Parts(wf); if (wf && wf.LastGaps != gapsWas) { gapsWas = wf.LastGaps; if (gapsWas > 0) Say($"  SILENT {wf.LastGapS:0.000} s: he looked at a fire with no words, time {gapsWas}, the longest {wf.LastGapMaxS:0.000} s; the count took {wf.LastSimMs:0.0} ms over {wf.LastSimFrames} frames"); }
             }
         }
         // the fire's words, told whenever they or the fire's parts change: every part the game counts near the hull fire, and which rule keeps it from having words
-        Vector3 aimed; string partsWas = ""; float partsAt; bool F12On;
+        Vector3 aimed; int gapsWas; string partsWas = ""; float partsAt; bool F12On;
         void Parts(WoodFireRig wf)
         {
             var cam = T.Camera ? T.Camera.transform : null; if (!cam) return; var L = wf.Last; var sb = new System.Text.StringBuilder(); string key = wf.LastWords + "|" + F12On + "|"; int n = 0;
