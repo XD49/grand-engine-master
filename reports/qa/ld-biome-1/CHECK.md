@@ -1,4 +1,25 @@
-# Check: LD-BIOME-1 at 12 km, sixth version (Level Designer)
+# Check: LD-BIOME-1 at 12 km, eighth version
+
+**PASS.** The numbers match the data, and the line about large patches now names Storm coast.
+
+Checked at `ab85ba19d`, park read to add 314. I compared the page with its data files, opened the map pictures of seeds 1 to 7, and measured the borders on the 50 finished maps with the LD tool. The land is not the game's land.
+
+**Holds up:**
+- Every sub-biome has at least 1 km2 and a patch of 28 ha or more on 50 of 50 seeds. The least are 1.15 km2 and 38 ha.
+- The longest straight tier border is 353 m. None is evenly curved for 390 m or more.
+- "No border between two sub-biomes is straight for more than 189 m" holds. Runs up to 314 m are in the file, but they pass 189 m only where they touch the summit's edge.
+- The 60 erase tests all brought the sub-biome back, and no tier changed.
+- 22 of 300 rail lines turn back, on 12 seeds. 19 lines need more than 8 m.
+
+**Not checked:** I did not build the rail lines or the erase tests again, and I did not open the rail picture.
+
+**For the Lead:** this passes `ab85ba19d` only, not the rebuild on your picks (add 314).
+
+---
+
+## Older check
+
+### Check: LD-BIOME-1 at 12 km, sixth version (Level Designer)
 
 **SEND BACK, for one claim, the same as last time.** Tier borders still run as one even curve for more than 390 m, on 50 of 50 seeds. The sub-biomes and the rail hold.
 
