@@ -242,3 +242,82 @@ Facts: `reports/world/crash-watcher/facts34night_seed1.txt`.
 
 - One test file, `CwProbeGaze.cs`. No conflict. Compile 0 errors.
 - cw24 seed 1 after the merge: PASS.
+
+## 12-25, the bug list and the joins (pushed at e355da9f3)
+
+### Weak points first
+- **Seed 2 is red on the night gate, check 4.** With the maze out he reaches the hull, but there is no standing way from his place to the wood pile (7 m). He sticks 3.5 m short on every trip. The probe put him back 4 times; warmth 0, health 6, 4 feeds. Cause not found. `cw34_seed2_maze_out.txt`.
+- **The sheet-loader coder reports a seed 1 red on their build** (1f88dd04e plus their loader): stuck between the hull nose and the snow bank, coming back with a lath. It does not repeat on this branch in 5 full seed 1 nights. Open.
+- **The F key has one open case.** See below.
+- **No picture proves the rock bank and the maze are never drawn.** The proof is the frame number: frame 5 and frame 4 after the scene loads.
+- **Coder 6's merge was pushed before its gates ran.** They ran after and are green.
+- **The snow fix came in as a copy of the one commit** (cherry-pick of 129d2f449), not as a merge commit.
+- **The night gate had no check that the morning came.** All full runs named here end at 07:12. Check 6 is added after this push.
+- A hand walk is still not done by me. The Lead gates by hand.
+
+### Correction: the hull creep WAS a game bug
+The section above that says "NOT a game bug" is wrong. The Checker doubted it and was right.
+- The boulders in his way are the old PULL-1 test's maze (`Camp/Expedition.cs`, `Maze`: up to 16 boulders set by hand, members 970000 and up). It does not ask where the wreck lies. The office found it on seed 2.
+- Seed 1, old route rule, the readout seeing everything but his own body: 18 stuck points, a boulder at chest height at all 18. The old 44.2 m way crosses the boxes of two boulders: 4.9 x 4.6 m, 2.4 m high, 10 m from the wake spot; 7.0 x 7.4 m, 3.3 m high, 16 m from it. `hull_creep_old_route_seed1.txt`. The run printed the wrong label for the route rule; the line is corrected in the file and says so.
+- He crept about 8 m in 90 s. He did not push one boulder for 80 s.
+- My earlier words "two wrong tries, the third works" were wrong: the second change already passed.
+- One red run before the fix (cw34_1e) also had him stuck 11 times coming back with lath 1. Not on the page before. Cause not named; not seen since.
+- **The fix:** `CrashWatchSettings.startMazeOff` (on). `CrashWatchRig.MazeOffTick` takes the maze's boulders out, the same way as the rock bank. The old worlds are unchanged. `-cwMaze` leaves it standing for a test (FORCED).
+- **Proof.** Seed 1, OLD route rule, maze out: hull in 18 s, stuck 0 (`cw34_seed1_walk_old_route_maze_out.txt`). Seed 2, maze left: no way, stuck 30 times, 2.0 m short (`cw34_seed2_walk_maze_left.txt`). Seed 2, maze out: hull in 12 s, stuck 0.
+- **What the director no longer sees on seed 1:** a group of 14 grey boulders with snow caps round (4, -148), about 20 m from where he wakes, toward the hull. On seed 2: 12 boulders round (28, -132), in and against the wreck.
+- The route rule that goes round the world's fixed things stays in the bot. It is no longer what makes the walk pass.
+
+### Exceptions, read line by line: NOT a bug
+- Every "Exception" line in the ten walk logs is a stack line of one URP warning: the shadow resolution of the extra lights is lowered so the shadow maps fit the atlas. 76 times in ten logs.
+- No real exception heads (no NullReference, no line starting with an exception name, no failed assertion).
+- The batch gates count 0.
+
+### The F key taking nothing: NOT a bug, one open case
+One run, seed 1, the bot standing still beside each kind of piece (cw35). FORCED: the probe shot the patrol and kept warmth and health full. `f_key_standing_still_seed1.txt`.
+- Kindling and sticks: F puts them into the pack and says so, 4 of 4 tries where he had arrived.
+- The trunk (6.4 m, 138 kg): the game aims at it and F says "the trunk's end is out of reach: walk to its end". It is dragged by its end.
+- The thin tree: taken into his arms 2 of 3.
+- **Open:** the third try, half a second after he dropped that same piece: the crosshair ray was on it, the game said he aimed at nothing and "nothing there to take". Not proved either way. One repeat is owed.
+- Two tries were the bot's: not arrived, and the crosshair 1.85 m off.
+- **The file's own summary line is wrong** ("8 tries where the game did not answer"): the probe did not count pack takes or the trunk's words as answers. The counting is corrected in the code; the file is as the run wrote it.
+- In the walk series the five "F took nothing" runs had him already dead (said above).
+
+### 20:00 is the default start
+- `CrashWatchRig.DayStartHour` is 0 (the crash's own 20:00). Noon: the menu tick "GE/Sleeper world starts at noon (tests)", off by default, or `-cwNoon` on a gate's command line.
+- **No gate had to move to the tick.** cw31 and cw32 set noon themselves. The walk gate forces its clock to noon and says FORCED. The HUD gate, the sleeper world gate, the trail gate and the legs gate pass at 20:00. The clothes gate started at 20:00 already and is not rerun.
+- The HUD gate went red once at 20:00: its Alt key check counted the patrol's 3 machines walking in. Coder 6 mended the check (6f02d3a2f).
+
+### The rock bank by the start fire
+It was looked for every 30th frame. Now every frame, and once more before the frame is drawn, until the first one is out. In the run: out in frame 5, 1.02 s after the scene loaded. The setting's meaning is unchanged.
+
+### The Watcher at the hull fire: 0 finds in every night run. A fact, no change
+The code intends it. The gaze is called only by a sleeper core's beat: `WatchGaze/GazeCalls.cs`, line 10, "It listens to SwarmSleeper.Beat", and `Beat()` at line 25 is the only way out of Wandering (`GazeRig.Call`). Nothing at the crash or its fire beats. So he is safe from the Watcher at the hull all night until he thaws a sleeper.
+
+### Joins, each on the Checker's pass and the Lead's word
+| What | Commit | Kind |
+|---|---|---|
+| Office: snow reload fix | 129d2f449, here 1f88dd04e (copy) | `Terrain/GroundWindow.cs`, one function, and its test |
+| Coder 5: foot prints | 4d639d942 | `Loop/WorldFeet.cs`, one line in `Loop/WorldPlayer.cs`, TrailWorldGate |
+| Coder 5: rifle turn fix | f217a6bc5 | one line in `Anim/Mix/MixBody.cs`, the sleeper world gate |
+| Office: late relock test, mended | b56298f25, 3874548f5 | test only (`CwProbeGaze.cs`) |
+| Coder 6: climbing leg fix | 430eaab07 | `LedgeFind.cs`, `MixClimberWorld.cs`, `FreeClimber.cs`, `FreeClimberPush.cs`, HudGate.Legs. The jump catch is NOT in |
+| Coder 6: Alt key check mended | 6f02d3a2f | test only |
+
+### Gates on e355da9f3, seed 1
+| Gate | Result |
+|---|---|
+| cw22, cw24 (with the late case), cw25, cw26, cw28, cw29, cw31 | PASS, 0 exception lines each |
+| cw34, the first night, 20:00 | PASS 5 of 5; hull in 18 s, stuck 0; lowest warmth 86, health 100; 5 feeds, 0 missed; morning 07:12 |
+| Sleeper world gate | PASSED. The rifle line is green with the turn fix |
+| Trail gate, HUD gate at 20:00, Legs gate | PASSED |
+| Edit-mode | 598 passed, 1 failed, 9 skipped. The red one is `CostOfABurningStand`: 0.234 ms against 0.20. A timing test; the machine was busy |
+| Walk gate | dead: froze carrying wood, 33 m from the sleeper. Not a blocker by the director's word |
+
+What changed colour or number on the way:
+- **cw29 was red once** on the join before the maze fix: 45 of 53 reached (84.9 %, limit 85 %). Green in 3 runs since (57 of 58, 55 of 57, and this one). Spread, not the maze: that raid is 350 m from it.
+- **The night gate's feeds come earlier with the foot prints:** the last at 06:12, was 06:23. None missed.
+- The snow fix changed no gate's colour. Stills of the crash site before and after it: `reports/sleeper1/snow_fix/`.
+
+### Facts for the director, no fix
+- Walk gate, noon, FORCED clock: he arrives at the sleeper with warmth 9 to 11 after 360 m; he dies carrying wood, by the patrol or the cold.
+- Seed 2 night: with 4 feeds and four stuck trips his warmth was 0 for 40 game minutes; he lived with health 6.
