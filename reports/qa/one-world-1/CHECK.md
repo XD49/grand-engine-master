@@ -1,3 +1,39 @@
+# Check: ONE-WORLD-1 step 2, death restarts by itself, the rifle in the hull, magazines in the pack
+
+**SEND BACK, for the rifle in the hull only: in the director's play no line tells him that F takes it. The restart and the magazines pass with notes.**
+
+Checked at `0b3b40d4e` (`survival/sleeper-1`), 25 Dec. From here on, a path without a folder is in `GrandEngine/Assets/_Survival/`.
+
+1. **The rifle has no prompt in his play.** The page says: "Within 1.6 m the line 'a rifle: F to take' shows."
+   - That line is drawn only in the old display (`CrashWatch/CrashWatchPatrol.cs:424` and `:426`), and it stops when `OldHud.Off` is true.
+   - The one HUD sets `OldHud.Off = true` in every scene with his pack (`Hud/World/WorldHud.cs:47`).
+   - The HUD's own prompt asks for an ammo case (`WorldHud.cs:272`) but never for the rifle.
+   - F still takes the rifle. If wood lies in his aim beside it, the HUD names the wood while F takes the rifle.
+   - Read from the code; I have no picture of the HUD at the rifle.
+2. **cw38 is green on this and cannot see it.** Its line "in reach (the line 'a rifle: F to take' shows)" tests only the distance (`CrashWatch/Editor/CwProbeRifle.cs:32`).
+3. **The rifle cannot be made out in `rifle_seed1_1_the_rifle_in_the_hull.png`.** The picture shows a teal ball of light on black. The side picture shows a small dark shape. The Lead has already sent the look back (add 225).
+4. **The rifle after a restart is not tested, and the page does not say so.** Every cw36 run starts with the rifle in his hands. From the code it lies in the hull again after the scene loads. No log shows it.
+5. **"Written FORCED in their logs" is not true for four of the logs.** `cw36_d`, `cw36_raid3` and `cw36_s7b` do not mention it. `cw34_r2` says "the rifle in his hands" without FORCED. `cw31_n` and `cw37_n3` do say it.
+6. **Smaller, same file as 1:** with help (H) on and no rifle yet, the HUD can say "the same number key again: hands empty, the rifle out" (`WorldHud.cs:350`). The old line was given the check for the rifle; this one was not.
+
+Holds up:
+- Restart by itself: 3.0 real seconds after the line, no key, in all four deaths of the three cw36 logs. 15.0 to 17.2 s to a standing body.
+- Prints: 0 of 252 cells differ by more than 2 cm. His walk had changed 117 (seed 1) and 90 (seed 7).
+- The second death, after the thaw, the lock and the raid with 40 machines alive, wakes fresh: 0 machines, the gaze Wandering, the wreck moved 0.000 m.
+- Magazines, seed 1: 1, then 6 at the box, then 11 with F held, in 2 places. Reload 39 to 45 rounds and pack 11 to 10. Empty pack: no reload. This matches the director's rulings (top-up 6, hold F for more, no fixed cap).
+- cw34: 5 laths, stuck 0, helped 0, lowest warmth 85, morning 07:12. cw31 PASS. cw37 1 FAILED, and the page says so first.
+- My notes on `69ea87f19` are answered: a used world, the measured time, the kept lays cleared at Play start, the cw34 log in the folder. The page says no two-Play editor run was made.
+
+For the Lead:
+- The office's stills of the first ten minutes on this commit will show no words at the rifle.
+
+Not proved:
+- The rifle on any seed but 1.
+- The three windowed gates on this build (the page says so).
+- Clothes, built things or an opened box before a death (the page says so).
+
+## Older check
+
 # Check: the restart on death, the seed 7 turn, the W walk (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES.** The restart and the seed 7 fix match their logs and the code. The snow climb is a real open bug, and the leg fix does not cure it.
