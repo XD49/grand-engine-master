@@ -1,15 +1,18 @@
-# SNOW-EDGE-1: the two snow fixes from LOAD-1
+# SNOW-EDGE-1: the two snow fixes from LOAD-1, and a limit on the loading time
 
-Coder 2, 2026-12-25. Branch `survival/snow-edge-1`, cut from survival/foot-prints-1 @ 4d639d942 (129d2f449 is underneath). Not merged anywhere. All numbers from this laptop, in the editor.
+Coder 2, 2026-12-25. Branch `survival/snow-edge-1`, cut from survival/foot-prints-1 @ 4d639d942 (129d2f449 is underneath). Not merged anywhere. All numbers from this laptop, in the editor. The Checker passed fixes 1 and 2 with three notes; they are mended here. The speed and limit commits are new and not checked yet.
 
 ## Weak points first
 
-1. **The load gets longer when there are many tracks, and the picture stands still for that time.** After four raids 2.2 to 3.8 s. With about eight raids' tracks 4.9 s, which is over the 4.1 to 4.6 s you accepted. It grows with the number of trodden pieces: about 0.4 s for each 1,000. There is no upper limit in the code.
-2. **Saves from before fix 2 still load, but their soft edges stay lost.** Old prints come back as trail, as they did. Nothing can tell afterwards which were edges. Tested by taking the mark out of a saved page, not with an old save file.
-3. **Fix 1 works only for the crash world's way of loading** (the ground window's load). The older small-valley load (`OneSave.Read`) does not announce a load, so it draws as before.
-4. **Walking back to old tracks is not changed.** Measured on the old code only. The pieces wait 5 to 13 s, but the tracks are 190 m or more away by then. Nearer than 150 m the longest wait was 0.8 s, and those pieces can be fresh snowfall as well as old tracks.
-5. Fix 1 has no gate that can go red. The timing run prints how many pieces still wait one frame after the load, and somebody has to read it.
-6. Not run: a build, and the join with survival/sleeper-1 or the map.
+1. **By day, tracks farther than 60 m still arrive late.** Until a far piece is ready the plain ground stands there, not a slab, and the thin trail appears on it up to 7 to 8 s after the load (16 raids). In the held picture at most 588 of 921,600 pixels change (0.06 %), mostly fine lines on a far hillside: `cap_16_raids_old_first_whole.jpg`. So "no piece he can see may arrive late" holds within 60 m, not beyond.
+2. **"Under 3 s" held by day in two runs of three.** Run 2 stood 3.0 to 3.7 s with 8 and 16 raids. The load itself, which I did not change, was slow in that run (2.2 to 2.7 s against 2.0 to 2.2 s). I do not know why. With 16 raids the good runs are at 2.85 to 2.97 s, so there is little room.
+3. **After the load the frames are slow for a while:** middle 34 to 55 ms standing still, the worst 193 ms, until the last piece is drawn: 1 to 2 s with 4 raids, 2 to 4 s with 8, 7 to 8 s with 16, about 10 s at night. Turning at once: up to 629 pieces in one frame, 83 ms.
+4. The 60 m, 20 m and 8 ms are my choices.
+5. **Saves from before fix 2 still load, but their soft edges stay lost.** Old prints come back as trail, as they did. Nothing can tell afterwards which were edges. Tested by taking the mark out of a saved page, not with an old save file.
+6. **Fix 1 and the limit work only for the crash world's way of loading** (the ground window's load). The older small-valley load (`OneSave.Read`) does not announce a load, so it draws as before.
+7. **Walking back to old tracks is not changed.** Measured on the old code only. The pieces wait 5 to 13 s, but the tracks are 190 m or more away by then. Nearer than 150 m the longest wait was 0.8 s, and those pieces can be fresh snowfall as well as old tracks.
+8. The loading run now ends PASSED or FAILED (slabs in view, pieces nearer than 58 m missing). It does not fail on the time.
+9. Not run: a build, and the join with survival/sleeper-1 or the map.
 
 ## Fix 2: the soft edge keeps its mark (230677aa5)
 
@@ -26,9 +29,11 @@ A footprint has a soft edge that is drawn but is not trail. The mark for it was 
 - On the old code the stored depth was the same at every point; only the mark was lost. The 5 left by day are new edges, made on his way back (pressed points rose from 135 to 141).
 - With the fix 0 of 90,601 points read another depth after a load.
 - `TrailWorldGate` (Coder 5's): its two soft-edge lines were notes that could not go red. They are real checks now. On the old code the gate fails on exactly these two lines (`trail_old_red.txt`), with the fix it passes (`trail_both.txt`).
-- New unit test `WatchBeam/Tests/SnowEdgeSaveTests.cs`: one print and a path walked four times, each through a save and through land that leaves, and a page without the mark. 147 of 147 pass (Core, Move and this). **It should move later into `Core/Tests/WindowShiftTests.cs`.**
+- New unit test `WatchBeam/Tests/SnowEdgeSaveTests.cs`: one print and a path walked four times, each through a save and through land that leaves, and a page without the mark. 147 of 147 pass (Core, Move and this; `unit_tests.txt`). **It should move later into `Core/Tests/WindowShiftTests.cs`.**
 
 ## Fix 1: after a load every snow piece is drawn in the loading frame (757d421aa)
+
+The limit below replaces the way this is done. These numbers are fix 1 alone, before it.
 
 From the key until every trodden piece is drawn:
 
@@ -44,12 +49,45 @@ From the key until every trodden piece is drawn:
 - The 57 s is longer than the 22 to 23 s in LOAD-1.md, because this run carries the day's tracks into the night.
 - The last row's two runs did not have the same number of pieces (7,288 and 6,627).
 
-`load_day_before_and_1s_after.jpg`: top, before the save; bottom, 1 s after the load. Day, snowfall, after four raids of 80 machines sent by the test.
+`load_day_before_and_first_picture.jpg`: top, before the save; bottom, **the first picture drawn after the load** (about 1.8 s after the load call returns; this page wrongly said 1 s after the load). Day, snowfall, after four raids of 80 machines sent by the test.
+
+**Four dead trees are missing in that lower picture.** They are not lost: `cap_trees_before_first_3s.jpg` shows the same view before the save, in the first picture (trees missing) and 3 s later (all back). The trees are put back over some frames after a load (TerrainTrees, not my file, not changed).
+
+## Speed: a snow piece is worked out faster (3edb91436)
+
+0.364 ms a piece before, 0.111 ms now. 4,095 test pieces, 465,300 points: every number of the meshes is the same (`speed_same_pieces.txt`).
+
+## The limit: near pieces in the loading frame, far ones after it (270daa347)
+
+- Within 60 m, all he sees is drawn in the loading frame, and all within 20 m round him. What the night fog hides wholly counts as not seen.
+- If he turns, near pieces that come into view are drawn before that picture is shown.
+- Farther off, the ground is not dropped until its pieces are ready.
+- The rest come at 8 ms a frame, nearest first.
+
+How long the picture stands, from the key, three loads in each run (stands still twice, turns once round):
+
+| tracks in the save | pieces | run 1 | run 2 | run 3 | drawn in the loading frame |
+|---|---|---|---|---|---|
+| no raid, day | 28 | 2.1 to 2.2 s | 2.2 to 3.2 s | 2.1 to 2.2 s | 28 |
+| 4 raids, day | 4,400 | 2.4 to 2.5 s | 2.9 to 3.4 s | 2.4 to 2.5 s | 2,200 |
+| **8 raids, day** | 7,600 | **2.8 to 2.9 s** | **3.4 to 3.7 s** | **2.8 to 2.9 s** | 4,100 |
+| **16 raids, day** | 14,400 | **2.9 to 3.0 s** | **3.0 to 3.3 s** | **2.9 to 3.0 s** | 4,100 |
+| the 16 raids' tracks, night | 16,000 | 3.0 to 3.4 s | 2.6 to 2.7 s | 2.5 to 2.6 s | 1,200 |
+
+- **It stops growing:** 16 raids have twice the pieces of 8, and the same number is drawn in the loading frame, because only so many fit within 60 m.
+- Run 1 is from before the night fog counted, so its night row is older code. Runs 2 and 3 are the code as committed.
+- Slabs in view 0, and pieces missing nearer than 58 m 0, in every picture of every load. The old way in the same runs: up to 10,092 slabs in view by day.
+- Time stopped at the first picture, then every piece drawn, and the two compared (pixels that differ by more than 6 of 255, run 3): 4 raids 74, 8 raids 173, 16 raids 588, night 0. The old way: 3,500, 7,480, 8,238, 159. So the check can see a fault.
+- `cap_16_raids_old_first_whole.jpg`: top, the old way's first picture, with slabs; middle, the first picture now; bottom, every piece drawn. Day, the weather as it was, tracks from raids sent by the test.
+- Trail gate passes (soft edges 25 / 25 / 25, `trail_cap.txt`), 147 of 147 unit tests.
 
 ## Taking one without the other
 
-Each fix is its own commit. Either one comes out of the branch without a clash. Fix 1 alone also compiles. I did not run fix 1 alone in the game. After the timing runs I moved fix 1's three lines lower in the file so the two do not touch; the code is the same, and compile and unit tests were run again after that.
+- The limit is the top commit and comes out alone.
+- The speed commit comes out alone without a clash; compiled without it, 0 errors, not run in the game.
+- Fix 2 comes out without a clash; not compiled again since the limit.
+- **Fix 1 can no longer come out alone:** the limit replaces its lines, so take the limit out first. That fix 1 alone compiles was checked earlier, but I kept no log of it.
 
 ## Files
 
-`Core/SnowPrints.cs` (your grant). `Loop/Editor/TrailWorldGate.cs` (two lines). `WatchBeam/Tests/` new. `WatchBeam/Editor/WatchBeamTools.cs`: `LoadTimesAndQuit`, the timing run; `BackAndQuit` is the walk away and back.
+`Core/SnowPrints.cs` (your grant). `Loop/Editor/TrailWorldGate.cs` (two lines). `WatchBeam/Tests/` new. `WatchBeam/Editor/WatchBeamTools.cs`: `LoadTimesAndQuit`, the timing run; `BackAndQuit` is the walk away and back. Logs of the three runs: `cap_run1_before_night_change.txt`, `cap_run2.txt`, `cap_run3.txt`.
