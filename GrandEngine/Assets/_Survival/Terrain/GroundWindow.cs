@@ -107,7 +107,12 @@ namespace GE.Survival.Terrain
                 float gx = (hs[k + 1] - hs[k - 1]) / c2, gz = (hs[k + W] - hs[k - W]) / c2;
                 m.H[j * Page + i] = hs[k]; m.K[j * Page + i] = gen.KindFor(Mathf.Atan(Mathf.Sqrt(gx * gx + gz * gz)) * Mathf.Rad2Deg);
                 float wl = gen.WaterLevel((bi + i + 1) * cell, (bj + j + 1) * cell, out float iceM, out float snowSh);
-                if (wl > hs[k]) { if (m.W == null) { m.W = new float[Page * Page]; m.I = new float[Page * Page]; m.S = new float[Page * Page]; for (int w = 0; w < m.W.Length; w++) m.W[w] = GroundData.NoWater; } m.W[j * Page + i] = wl; m.I[j * Page + i] = iceM; m.S[j * Page + i] = snowSh; }
+                if (wl > hs[k]) { if (m.W == null) { m.W = new float[Page * Page]; m.I = new float[Page * Page]; for (int w = 0; w < m.W.Length; w++) m.W[w] = GroundData.NoWater; } m.W[j * Page + i] = wl; m.I[j * Page + i] = iceM; }
+                // OFFICE-SNOW-RELOAD-1: every point's snow share, dry land too (the shore's snow lip), as Generate -> SetPoint reads it.
+                // It was kept only on the water points of a page with water, so every dry point there came back with share 0: no born
+                // snow, no crust, and a stored page's packed snow then counted as pressed by walking (the feet read 0.58 m on the way home).
+                if (snowSh != 1f && m.S == null) { m.S = new float[Page * Page]; for (int w = 0; w < m.S.Length; w++) m.S[w] = 1f; }
+                if (m.S != null) m.S[j * Page + i] = snowSh;
             }
             // B2 walk: the points as TerrainGen.SetPoint sets them (kind, snow, ice), made here so the main thread copies rows
             int pn = Page * Page; m.FK = new GroundKind[pn]; m.FS = new float[pn]; m.FI = new float[pn];

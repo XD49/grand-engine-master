@@ -10,15 +10,15 @@
   ok   5: back at the crash the held patrol is made: 3 of 3, 83 s after waking
   ok   4: an ammo box at each sleeper (3 boxes, 3 sleepers); sleeper 1's holds 10 rifle magazines (full 10), switch ON
   ok   4: the box stands on the snow, not under it (0 cm from the surface; 0.35 m of snow lies there)
-  ok   4: 0.8 m from the box with 0 spare of 6: the spares rose one by one 6 times (0.40-0.40 s apart, beat 0.4) to 6 and stopped; the box has 4 left
+  ok   4: 0.8 m from the box with 0 spare of 6: the spares rose one by one 6 times (0.40-0.41 s apart, beat 0.4) to 6 and stopped; the box has 4 left
   ok   4: spares emptied again: he gets the last 4 (of 4); the box ends at 0 and stands open
   ok   4: the empty box gives nothing: 0 spare after 2 s by it, 1 dry click on stepping up
   note: the box's reach is 1.4 m; he stood 2.0 m off for the last line of this part
   ok   2: the cover rocks are on the swarm's map (70 of 70 rocks)
   the test rock: CoverRock_A, 241 m from the wake spot (the largest of 70)
   fix ON : 6 machines set 32 m from him, straight through CoverRock_A (8.1 x 8.2 m, 5.4 m high); 30 s: frames with a body inside the rock 0, bodies that were ever inside 0, within 4 m of him at the end 6, the nearest came to 0.2 m
-  fix OFF: 6 machines set 32 m from him, straight through CoverRock_A (8.1 x 8.2 m, 5.4 m high); 30 s: frames with a body inside the rock 792, bodies that were ever inside 6, within 4 m of him at the end 6, the nearest came to 0.4 m
+  fix OFF: 6 machines set 32 m from him, straight through CoverRock_A (8.1 x 8.2 m, 5.4 m high); 30 s: frames with a body inside the rock 1069, bodies that were ever inside 6, within 4 m of him at the end 6, the nearest came to 0.4 m
   ok   2: with the fix no machine was ever inside the rock (0 frames) and 6 of 6 reached him round it
-  ok   2: the control sees the old fault: with the fix off 6 of 6 bodies went through the rock (792 frames)
+  ok   2: the control sees the old fault: with the fix off 6 of 6 bodies went through the rock (1069 frames)
   note (measured, not a check): OneRig.StartOver, the call Alt+R makes: a new start laid NO within 15 s; the clock went from 13:40 to 08:57; he moved 0.0 m
 RESULT cw31 seed 1: PASS

@@ -1,147 +1,134 @@
-=== SHEET-LOAD-1, seed 1: C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad/draft/allchanged.csv ===
---- the homes: 100 numbers in 104 homes ---
-HOME axe.damage = 33
-HOME charger.health = 110
-HOME charger.hit = 49.5
-HOME charger.shell_share = 0.088
-HOME charger.speed = 13.2
-HOME charger.wind_s = 2.64
-HOME clothes.cloth = 4
-HOME cold.clothes_c = 6.6
-HOME cold.coat_c = 3.3
-HOME cold.health_back = 0.737 0.737
-HOME cold.health_back_from = 55 55
-HOME cold.health_drain_x = 1.65 1.65
-HOME cold.rate = 0.1144 0.1144
-HOME cold.wake_health = 55 55
-HOME cold.wake_warmth = 33 33
-HOME cold.wall_stops = 0.935
-HOME crash.ammo_cases = 4
-HOME crash.case_magazines = 2
-HOME crash.injectors = 2
-HOME fire.burn_speed = 3.3
-HOME fire.ember_life_share = 0.33
-HOME fire.ember_share = 0.165
-HOME fire.life_pow = 1.76
-HOME fire.life_s = 132
-HOME fire.warm_edge_m = 2.64
-HOME fire.warm_edge_per_kw = 0.814
-HOME fire.wind_eats = 0.275 | 0.275
-HOME fire.wind_heat_ms = 6.82
-HOME fire.wood_lasts_x = 3.3 | 3.3
-HOME pack.most_injectors = 3
-HOME patrol.after_axe_s = 49.5
-HOME patrol.after_wake_s = 82.5
-HOME patrol.bite = 8.8
-HOME patrol.machines = 4
-HOME player.run = 2.64
-HOME player.walk = 1.65
-HOME player.walk_x = 1.595
-HOME raid.charger_wave = 9
-HOME raid.group = 7 7
-HOME raid.most_alive = 41
-HOME raid.sides = 5 5
-HOME raid.spawn_far_m = 60.5 60.5
-HOME raid.spawn_near_m = 44 44
-HOME raid.wave1_at_s = 0.5
-HOME raid.wave1_machines = 3
-HOME raid.wave2_at_s = 24.2
-HOME raid.wave2_machines = 4
-HOME raid.wave3_at_s = 46.2
-HOME raid.wave3_machines = 6
-HOME raid.wave4_at_s = 66
-HOME raid.wave4_machines = 9
-HOME raid.wave5_at_s = 82.5
-HOME raid.wave5_machines = 11
-HOME raid.wave6_at_s = 94.6
-HOME raid.wave6_machines = 13
-HOME raid.wave7_at_s = 105.6
-HOME raid.wave7_machines = 14
-HOME raid.wave8_at_s = 113.3
-HOME raid.wave8_machines = 16
-HOME raid.wave9_at_s = 118.8
-HOME raid.wave9_machines = 17
-HOME rifle.damage = 11
-HOME rifle.magazine = 46
-HOME rifle.most_spare = 7
-HOME rifle.reload_s = 2.2
-HOME rifle.rounds_per_s = 11
-HOME rifle.start_spare = 2
-HOME sleeper.box_magazines = 11
-HOME sleeper.charger_from = 0.825
-HOME sleeper.chargers = 2
-HOME sleeper.count = 2
-HOME sleeper.heat_full_c = 44 44
-HOME sleeper.heat_none_c = 11 11
-HOME sleeper.most_alive = 41
-HOME sleeper.take_s = 1.32 1.32
-HOME sleeper.thaw_s = 132
-HOME soldier.cloth_least = 2
-HOME soldier.cloth_most = 3
-HOME soldier.food_share = 0.275
-HOME soldier.injector_share = 0.1375
-HOME swarm.bite = 15.4
-HOME swarm.bite_every_s = 1.21 | 1.21
-HOME swarm.bite_wind_s = 0.44
-HOME swarm.biters = 4
-HOME swarm.health = 22 | 22
-HOME swarm.hunters = 13
-HOME swarm.speed_high = 1.188
-HOME swarm.speed_low = 1.012
-HOME world.cold_shift_c = -7.15
-HOME world.dawn_air_c = -15.4
-HOME world.day_air_c = 0.55
-HOME world.day_min = 22
-HOME world.dusk_air_c = -4.4
-HOME world.dusk_calm_min = 3.3
-HOME world.night_min = 11
-HOME world.start_hour = 13.2
-HOME world.turn_min = 2.2
-HOME world.wind_day_ms = 1.32
-HOME world.wind_dusk_ms = 0.55
-HOME world.wind_night_ms = 6.6
-  ok   the file is taken
-  100 numbers in the file, 128 written over another value, 100 read back, waiting: 
-  ok   every number reads as the file says where the game uses it (100 of 100)
-check.charger_hits_open,10
-check.day_air_c,-6.6   NOT AS THE SHEET: sheet -6, game -6.6 °C
-check.day_empty_s,132.443   NOT AS THE SHEET: sheet 160.256, game 132.443 seconds
-check.day_felt_c,-6.6   NOT AS THE SHEET: sheet -6, game -6.6 °C
-check.hits_small,2
-check.log_flame_hull_min,91.463   NOT AS THE SHEET: sheet 56.821, game 91.463 minutes
-check.log_flame_still_min,91.463   NOT AS THE SHEET: sheet 56.821, game 91.463 minutes
-check.night_air_c,-22.55   NOT AS THE SHEET: sheet -20.5, game -22.55 °C
-check.night_death_s,40.559   NOT AS THE SHEET: sheet 50.875, game 40.559 seconds
-check.night_empty_s,25.254   NOT AS THE SHEET: sheet 30.525, game 25.254 seconds
-check.night_felt_c,-34.613   NOT AS THE SHEET: sheet -31.5, game -34.613 °C
-check.night_hull_felt_c,-15.95   NOT AS THE SHEET: sheet -14.5, game -15.95 °C
-check.raid_last_s,118.8   NOT AS THE SHEET: sheet 108, game 118.8 seconds
-check.raid_total,93   NOT AS THE SHEET: sheet 84, game 93 machines
-check.rounds_crash,368   NOT AS THE SHEET: sheet 315, game 368 rounds
-check.rounds_start,138   NOT AS THE SHEET: sheet 90, game 138 rounds
-check.run_ms,4.211   NOT AS THE SHEET: sheet 3.48, game 4.211 m/s
-check.swarm_fast_ms,3.127   NOT AS THE SHEET: sheet 2.349, game 3.127 m/s
-check.thaw_25c_s,311.143   NOT AS THE SHEET: sheet 240, game 311.143 seconds
-check.walk_ms,2.632   NOT AS THE SHEET: sheet 2.175, game 2.632 m/s
-check.warm_edge_10kw_m,5.214   NOT AS THE SHEET: sheet 4.74, game 5.214 m
-  the log flame: wind 0 m/s, shelter 0: 91.46 min, neighbours give 1.94 kW (full speed needs 2.16); wind 6.6 m/s, shelter 1: 91.46 min, neighbours give 1.94 kW (full speed needs 2.16); 
-  21 of 21 results worked out, 19 not as the sheet says (a difference is a fact for Systems, not a fault of the loader)
-  ok   all 21 results are worked out
-  LIVE a charger with its spot open: 10 rounds of 11
-the test switch (F12) opens the panel: True
-PANEL
-balance sheet 2026-12-25   (F12)
-100 numbers loaded, 100 read back right
-21 of 21 results worked out, 2 as the sheet says
-NOT as the sheet says:
-   check.day_air_c: sheet -6, game -6.6 °C
-   check.day_empty_s: sheet 160.256, game 132.443 seconds
-   check.day_felt_c: sheet -6, game -6.6 °C
-   check.log_flame_hull_min: sheet 56.821, game 91.463 minutes
-   check.log_flame_still_min: sheet 56.821, game 91.463 minutes
-   check.night_air_c: sheet -20.5, game -22.55 °C
-   check.night_death_s: sheet 50.875, game 40.559 seconds
-   check.night_empty_s: sheet 30.525, game 25.254 seconds
-   and 11 more, in the log
-
-RESULT cw41 seed 1_all: PASS
+CWPROBE === SHEET-LOAD-1, seed 1: C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad/draft/allchanged.csv ===
+CWPROBE --- the homes: 100 numbers in 104 homes ---
+CWPROBE HOME axe.damage = 33
+CWPROBE HOME charger.health = 110
+CWPROBE HOME charger.hit = 49.5
+CWPROBE HOME charger.shell_share = 0.088
+CWPROBE HOME charger.speed = 13.2
+CWPROBE HOME charger.wind_s = 2.64
+CWPROBE HOME clothes.cloth = 4
+CWPROBE HOME cold.clothes_c = 6.6
+CWPROBE HOME cold.coat_c = 3.3
+CWPROBE HOME cold.health_back = 0.737 0.737
+CWPROBE HOME cold.health_back_from = 55 55
+CWPROBE HOME cold.health_drain_x = 1.65 1.65
+CWPROBE HOME cold.rate = 0.1144 0.1144
+CWPROBE HOME cold.wake_health = 55 55
+CWPROBE HOME cold.wake_warmth = 33 33
+CWPROBE HOME cold.wall_stops = 0.935
+CWPROBE HOME crash.ammo_cases = 4
+CWPROBE HOME crash.case_magazines = 2
+CWPROBE HOME crash.injectors = 2
+CWPROBE HOME fire.burn_speed = 3.3
+CWPROBE HOME fire.ember_life_share = 0.33
+CWPROBE HOME fire.ember_share = 0.165
+CWPROBE HOME fire.life_pow = 1.76
+CWPROBE HOME fire.life_s = 132
+CWPROBE HOME fire.warm_edge_m = 2.64
+CWPROBE HOME fire.warm_edge_per_kw = 0.814
+CWPROBE HOME fire.wind_eats = 0.275 | 0.275
+CWPROBE HOME fire.wind_heat_ms = 6.82
+CWPROBE HOME fire.wood_lasts_x = 3.3 | 3.3
+CWPROBE HOME pack.most_injectors = 3
+CWPROBE HOME patrol.after_axe_s = 49.5
+CWPROBE HOME patrol.after_wake_s = 82.5
+CWPROBE HOME patrol.bite = 8.8
+CWPROBE HOME patrol.machines = 4
+CWPROBE HOME player.run = 2.64
+CWPROBE HOME player.walk = 1.65
+CWPROBE HOME player.walk_x = 1.595
+CWPROBE HOME raid.charger_wave = 9
+CWPROBE HOME raid.group = 7 7
+CWPROBE HOME raid.most_alive = 41
+CWPROBE HOME raid.sides = 5 5
+CWPROBE HOME raid.spawn_far_m = 60.5 60.5
+CWPROBE HOME raid.spawn_near_m = 44 44
+CWPROBE HOME raid.wave1_at_s = 0.5
+CWPROBE HOME raid.wave1_machines = 3
+CWPROBE HOME raid.wave2_at_s = 24.2
+CWPROBE HOME raid.wave2_machines = 4
+CWPROBE HOME raid.wave3_at_s = 46.2
+CWPROBE HOME raid.wave3_machines = 6
+CWPROBE HOME raid.wave4_at_s = 66
+CWPROBE HOME raid.wave4_machines = 9
+CWPROBE HOME raid.wave5_at_s = 82.5
+CWPROBE HOME raid.wave5_machines = 11
+CWPROBE HOME raid.wave6_at_s = 94.6
+CWPROBE HOME raid.wave6_machines = 13
+CWPROBE HOME raid.wave7_at_s = 105.6
+CWPROBE HOME raid.wave7_machines = 14
+CWPROBE HOME raid.wave8_at_s = 113.3
+CWPROBE HOME raid.wave8_machines = 16
+CWPROBE HOME raid.wave9_at_s = 118.8
+CWPROBE HOME raid.wave9_machines = 17
+CWPROBE HOME rifle.damage = 11
+CWPROBE HOME rifle.magazine = 46
+CWPROBE HOME rifle.most_spare = 7
+CWPROBE HOME rifle.reload_s = 2.2
+CWPROBE HOME rifle.rounds_per_s = 11
+CWPROBE HOME rifle.start_spare = 2
+CWPROBE HOME sleeper.box_magazines = 11
+CWPROBE HOME sleeper.charger_from = 0.825
+CWPROBE HOME sleeper.chargers = 2
+CWPROBE HOME sleeper.count = 2
+CWPROBE HOME sleeper.heat_full_c = 44 44
+CWPROBE HOME sleeper.heat_none_c = 11 11
+CWPROBE HOME sleeper.most_alive = 41
+CWPROBE HOME sleeper.take_s = 1.32 1.32
+CWPROBE HOME sleeper.thaw_s = 132
+CWPROBE HOME soldier.cloth_least = 2
+CWPROBE HOME soldier.cloth_most = 3
+CWPROBE HOME soldier.food_share = 0.275
+CWPROBE HOME soldier.injector_share = 0.1375
+CWPROBE HOME swarm.bite = 15.4
+CWPROBE HOME swarm.bite_every_s = 1.21 | 1.21
+CWPROBE HOME swarm.bite_wind_s = 0.44
+CWPROBE HOME swarm.biters = 4
+CWPROBE HOME swarm.health = 22 | 22
+CWPROBE HOME swarm.hunters = 13
+CWPROBE HOME swarm.speed_high = 1.188
+CWPROBE HOME swarm.speed_low = 1.012
+CWPROBE HOME world.cold_shift_c = -7.15
+CWPROBE HOME world.dawn_air_c = -15.4
+CWPROBE HOME world.day_air_c = 0.55
+CWPROBE HOME world.day_min = 22
+CWPROBE HOME world.dusk_air_c = -4.4
+CWPROBE HOME world.dusk_calm_min = 3.3
+CWPROBE HOME world.night_min = 11
+CWPROBE HOME world.start_hour = 20.5
+CWPROBE HOME world.turn_min = 2.2
+CWPROBE HOME world.wind_day_ms = 1.32
+CWPROBE HOME world.wind_dusk_ms = 0.55
+CWPROBE HOME world.wind_night_ms = 6.6
+CWPROBE   ok   the file is taken
+CWPROBE   100 numbers in the file, 128 written over another value, 100 read back, waiting: 
+CWPROBE   ok   every number reads as the file says where the game uses it (100 of 100)
+CWPROBE check.charger_hits_open,10
+CWPROBE check.day_air_c,-6.6   NOT AS THE SHEET: sheet -6, game -6.6 °C
+CWPROBE check.day_empty_s,132.443   NOT AS THE SHEET: sheet 160.256, game 132.443 seconds
+CWPROBE check.day_felt_c,-6.6   NOT AS THE SHEET: sheet -6, game -6.6 °C
+CWPROBE check.hits_small,2
+CWPROBE check.log_flame_hull_min,91.463   NOT AS THE SHEET: sheet 56.821, game 91.463 minutes
+CWPROBE check.log_flame_still_min,91.463   NOT AS THE SHEET: sheet 56.821, game 91.463 minutes
+CWPROBE check.night_air_c,-22.55   NOT AS THE SHEET: sheet -20.5, game -22.55 °C
+CWPROBE check.night_death_s,40.559   NOT AS THE SHEET: sheet 50.875, game 40.559 seconds
+CWPROBE check.night_empty_s,25.254   NOT AS THE SHEET: sheet 30.525, game 25.254 seconds
+CWPROBE check.night_felt_c,-34.613   NOT AS THE SHEET: sheet -31.5, game -34.613 °C
+CWPROBE check.night_hull_felt_c,-15.95   NOT AS THE SHEET: sheet -14.5, game -15.95 °C
+CWPROBE check.raid_last_s,118.8   NOT AS THE SHEET: sheet 108, game 118.8 seconds
+CWPROBE check.raid_total,93   NOT AS THE SHEET: sheet 84, game 93 machines
+CWPROBE check.rounds_crash,368   NOT AS THE SHEET: sheet 315, game 368 rounds
+CWPROBE check.rounds_start,138   NOT AS THE SHEET: sheet 90, game 138 rounds
+CWPROBE check.run_ms,4.211   NOT AS THE SHEET: sheet 3.48, game 4.211 m/s
+CWPROBE check.swarm_fast_ms,3.127   NOT AS THE SHEET: sheet 2.349, game 3.127 m/s
+CWPROBE check.thaw_25c_s,311.143   NOT AS THE SHEET: sheet 240, game 311.143 seconds
+CWPROBE check.walk_ms,2.632   NOT AS THE SHEET: sheet 2.175, game 2.632 m/s
+CWPROBE check.warm_edge_10kw_m,5.214   NOT AS THE SHEET: sheet 4.74, game 5.214 m
+CWPROBE   the log flame: wind 0 m/s, shelter 0: 91.46 min, neighbours give 1.94 kW (full speed needs 2.16); wind 6.6 m/s, shelter 1: 91.46 min, neighbours give 1.94 kW (full speed needs 2.16); 
+CWPROBE   21 of 21 results worked out, 19 not as the sheet says (a difference is a fact for Systems, not a fault of the loader)
+CWPROBE   ok   all 21 results are worked out
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 11
+CWPROBE the test switch (F12) opens the panel: True
+CWPROBE PANEL
+CWPROBE RESULT cw41 seed 1_all: PASS
+CWPROBE seed 1 done, exit 0

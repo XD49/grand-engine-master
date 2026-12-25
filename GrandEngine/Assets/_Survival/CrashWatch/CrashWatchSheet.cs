@@ -75,7 +75,7 @@ namespace GE.Survival.CrashWatch
             H<DayClockSettings>("world.day_min", s => s.dayMin, (s, v) => s.dayMin = v);
             H<DayClockSettings>("world.night_min", s => s.nightMin, (s, v) => s.nightMin = v);
             H<DayClockSettings>("world.turn_min", s => s.turnMin, (s, v) => s.turnMin = v);
-            H<CrashWatchRig>("world.start_hour", _ => CrashWatchRig.DayStartHour, (_, v) => { if (CrashWatchRig.DayStartHour == CrashWatchRig.DayStartHour0) CrashWatchRig.DayStartHour = v; }); // a gate that has set its own keeps it
+            H<CrashWatchSettings>("world.start_hour", s => s.startHour, (s, v) => s.startHour = v); // the crash's own hour (Systems, START-HOUR.md): Begin runs before the start is laid. The noon switch for tests (DayStartHour) sets the clock after it and is not the sheet's
             H<NightSettings>("world.day_air_c", s => s.mild.dayAirC, (s, v) => s.mild.dayAirC = v);
             H<NightSettings>("world.dusk_air_c", s => s.mild.nightDuskC, (s, v) => s.mild.nightDuskC = v);
             H<NightSettings>("world.dawn_air_c", s => s.mild.nightDawnC, (s, v) => s.mild.nightDawnC = v);
@@ -252,7 +252,7 @@ namespace GE.Survival.CrashWatch
             foreach (var h in homes)
             {
                 if (h.On != t || h.Set == null || !Data.Numbers.TryGetValue(h.Name, out var row)) continue; float was = h.Get(o); if (was == row.Value) continue;
-                h.Set(o, row.Value); if (h.Get(o) == was) { Debug.Log($"SHEET {h.Name}: not written, the game holds its own {was.ToString(CultureInfo.InvariantCulture)} (a gate set it); the file says {row.Text}"); continue; } Written++; var hh = h; if (t == typeof(CrashWatchRig)) startWrote = true; else if (keepUndo && !float.IsNaN(was) && t != typeof(CrashWatchSettings)) undo.Add(() => hh.Set(o, was));
+                h.Set(o, row.Value); if (h.Get(o) == was) { Debug.Log($"SHEET {h.Name}: not written, the game holds its own {was.ToString(CultureInfo.InvariantCulture)} (a gate set it); the file says {row.Text}"); continue; } Written++; var hh = h; if (keepUndo && !float.IsNaN(was) && t != typeof(CrashWatchSettings)) undo.Add(() => hh.Set(o, was));
                 Debug.Log($"SHEET {h.Name}: {was.ToString(CultureInfo.InvariantCulture)} -> {row.Text}");
             }
         }
@@ -266,10 +266,8 @@ namespace GE.Survival.CrashWatch
         void OnDestroy()
         {
             if (hooked) { RaidClock.OnMade -= Apply; RaidClock.OnPlain -= Apply; SwarmBreaker.OnMade -= Apply; hooked = false; }
-            if (startWrote) CrashWatchRig.DayStartHour = CrashWatchRig.DayStartHour0;
             for (int i = undo.Count - 1; i >= 0; i--) undo[i](); undo.Clear(); if (I == this) I = null;
         }
-        bool startWrote;
 
         // ---------------- reading back, one second in ----------------
         readonly List<(object o, float at)> late = new List<(object, float)>(); bool readBack; float t0 = -1f;

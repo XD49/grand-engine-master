@@ -15,6 +15,13 @@ namespace GE.Survival.CrashWatch.EditorTools
     //   -cwSheetTag X  a name for the facts; -cwSheetHomes: the homes only, no raid
     public static partial class CwProbe
     {
+        // where a bot stuck: the solid things within 0.7 m of him (not himself, not the ground), and how far the nearest boulder is
+        static string Touching41(Vector3 me)
+        {
+            var l = new List<string>(); foreach (var c in Physics.OverlapCapsule(me + Vector3.up * 0.5f, me + Vector3.up * 1.5f, 0.7f, ~0, QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(T.Player.transform) && !c.name.Contains("ground") && l.Count < 8) l.Add($"{(c.transform.parent ? c.transform.parent.name + "/" : "")}{c.name} at ({c.bounds.center.x:0.0}, {c.bounds.center.z:0.0}), top {c.bounds.max.y - me.y:0.0} m over his feet");
+            float bd = 1e9f; foreach (var c in Physics.OverlapSphere(me, 30f, ~0, QueryTriggerInteraction.Ignore)) if (c.name.ToLowerInvariant().Contains("boulder") || (c.transform.parent && c.transform.parent.name.ToLowerInvariant().Contains("boulder"))) bd = Mathf.Min(bd, Vector3.Distance(c.bounds.ClosestPoint(me), me));
+            return $"within 0.7 m: [{string.Join(" | ", l)}]; nearest boulder {(bd > 1e8f ? "none in 30 m" : bd.ToString("0.0") + " m")}";
+        }
         static bool Cw41 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw41") >= 0;
         static string Tag41 { get { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-cwSheetTag"); return i >= 0 && i + 1 < a.Length ? "_" + a[i + 1] : ""; } }
 
