@@ -266,9 +266,12 @@ namespace GE.Survival.Playground.EditorTools
             public float Cost;
         }
         static readonly Collider[] nodeCols = new Collider[16];
+        // his real width, the skin with it (0.78 m; it was 0.48 m until CLIMB-SPEED-1), from a step's height up
         static bool RoomAt(Vector3 p)
         {
-            int k = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * 0.75f, p + Vector3.up * 1.5f, 0.24f, nodeCols, ~0, QueryTriggerInteraction.Ignore);
+            var c = H.Player.Controller;
+            float r = c.radius + c.skinWidth;
+            int k = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (c.stepOffset + r), p + Vector3.up * (c.height - c.radius), r, nodeCols, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < k; i++) if (!nodeCols[i].transform.IsChildOf(H.Player.transform)) return false;
             return true;
         }

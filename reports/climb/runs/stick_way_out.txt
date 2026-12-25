@@ -1,0 +1,168 @@
+the crag: 10 solid meshes; reach of his hands 3.2 m; gear off
+STICK A foot, 0.3 m up: put at 0.3 m (x 1.9, -2.3 in), he stands at 0.4 m (x 1.9, -2.3 in), grounded True; his width 0.78 m, steps up to 0.30 m, slope limit 55; the search asks only for 0.48 m of width, from 0.51 m up
+      W for 3 s: from 0.60 m away to 0.05 m, went 0.62 m; the walk asked for 1.77 m/s, rules 5 deg, refused False, sliding False, hands False
+      touched 13 times: Chunk 1,6 ground 0 deg, facing -180, -0.04 m over his feet at the most, face 3 deg, against his way
+      touched 8 times: Crag_A_Snow 100 deg, facing 60, 1.90 m over his feet at the most, face 99 deg, not against it
+      touched 1 times: Chunk 1,6 ground 10 deg, facing -150, -0.05 m over his feet at the most, face 7 deg, against his way
+      the most he lay in the rock: 0.0 cm (); at the end 0.0 cm (nothing)
+      the controller alone, as it is, with the push down (4 m/s): 0: 0.60 (+0.07) Below; 45: 0.60 (+0.04) Below; 90: 0.60 (+0.00) Below; 135: 0.60 (-0.02) Below; 180: 0.60 (+0.32) 6; 225: 0.62 (+0.00) Below; 270: 0.60 (+0.00) Below; 315: 0.60 (+0.05) Below
+      the controller alone, no push down: 0: 0.60 (+0.07) Below; 45: 0.60 (+0.04) Below; 90: 0.60 (+0.00) Below; 135: 0.60 (+0.00) None; 180: 0.60 (+0.30) 6; 225: 0.60 (+0.00) Above; 270: 0.60 (+0.00) None; 315: 0.60 (+0.05) Below
+      the controller alone, steps up to 0: 0: 0.59 (+0.04) 5; 45: 0.60 (+0.00) 5; 90: 0.60 (+0.00) Below; 135: 0.60 (-0.02) Below; 180: 0.60 (-0.02) Below; 225: 0.61 (+0.01) Below; 270: 0.60 (+0.00) Below; 315: 0.60 (+0.01) 5
+      the controller alone, slope limit 90: 0: 0.60 (+0.07) Below; 45: 0.60 (+0.04) Below; 90: 0.60 (+0.00) Below; 135: 0.60 (-0.02) Below; 180: 0.60 (+0.32) 6; 225: 0.45 (+0.07) 6; 270: 0.60 (+0.18) 6; 315: 0.60 (+0.05) Below
+      the controller alone, skin 0.01: 0: 0.60 (+0.04) Below; 45: 0.60 (+0.01) Below; 90: 0.60 (-0.03) Below; 135: 0.60 (-0.05) Below; 180: 0.60 (+0.35) 6; 225: 0.62 (+0.03) Below; 270: 0.60 (-0.03) Below; 315: 0.60 (+0.02) Below
+      the controller alone, no overlap recovery: 0: 0.60 (+0.07) Below; 45: 0.60 (+0.04) Below; 90: 0.60 (+0.00) Below; 135: 0.60 (-0.02) Below; 180: 0.60 (-0.03) Below; 225: 0.60 (-0.03) 6; 270: 0.60 (+0.00) 6; 315: 0.60 (+0.05) Below
+      the controller alone, a push down of 1 m/s: 0: 0.60 (+0.07) Below; 45: 0.60 (+0.04) Below; 90: 0.60 (+0.00) Below; 135: 0.60 (-0.02) Below; 180: 0.60 (+0.32) 6; 225: 0.62 (+0.00) Below; 270: 0.60 (+0.00) Below; 315: 0.60 (+0.05) Below
+      the controller alone, no overlap recovery, 0.48 m wide: 0: 0.60 (+0.07) Below; 45: 0.60 (+0.04) Below; 90: 0.60 (+0.00) Below; 135: 0.60 (-0.02) Below; 180: 0.60 (-0.03) Below; 225: 0.60 (-0.03) 6; 270: 0.60 (+0.00) Below; 315: 0.60 (+0.04) Below
+      the controller alone, 0.48 m wide: 0: 0.60 (+0.07) Below; 45: 0.60 (+0.04) Below; 90: 0.60 (+0.00) Below; 135: 0.60 (-0.02) Below; 180: 0.60 (-0.03) Below; 225: 0.65 (+0.00) Below; 270: 0.60 (+0.00) Below; 315: 0.60 (+0.04) Below
+      his body alone lies in: nothing
+      his body with the skin lies in: Chunk 1,6 ground touching
+      free way by side (his width from 0.35 m up / the search's width), and the ledge finder: 0: 0.80/0.80 nothing; 30: 0.80/0.80 nothing; 60: 0.80/0.80 nothing; 90: 0.80/0.80 nothing; 120: 0.80/0.80 nothing; 150: 0.80/0.80 nothing; 180: 0.80/0.80 nothing; 210: 0.80/0.80 nothing; 240: 0.80/0.80 nothing; 270: 0.80/0.80 nothing; 300: 0.80/0.80 nothing; 330: 0.80/0.80 nothing
+      the rock along his way, every 5 cm, m over his feet (deg): -0.04 (3) -0.04 (3) -0.04 (3) -0.03 (3) -0.03 (3) -0.03 (9) -0.02 (9) -0.01 (9) 0.00 (9) 0.01 (9) 0.01 (9) 0.02 (9) 0.03 (9) 0.04 (10) 0.05 (10) 0.06 (17) 0.07 (17) 0.09 (17)
+      how far he gets by side, W / W and Space, m: 0: 1.35 / 1.53; 45: 0.95 / 0.97; 90: 1.45 / 1.43; 135: 1.66 / 1.09; 180: 2.84 / 2.94; 225: 2.83 / 2.55; 270: 2.72 / 2.28; 315: 1.65 / 1.82
+STICK B 0.8 m up: put at 0.8 m (x 0.7, 0.1 in), he stands at 0.8 m (x 0.7, 0.1 in), grounded True; his width 0.78 m, steps up to 0.30 m, slope limit 55; the search asks only for 0.48 m of width, from 0.51 m up
+      W for 3 s: from 0.64 m away to 0.56 m, went 0.12 m; the walk asked for 1.11 m/s, rules 21 deg, refused False, sliding False, hands False
+      touched 1329 times: Chunk 1,7 ground 30 deg, facing -180, 0.05 m over his feet at the most, face 30 deg, against his way
+      touched 1313 times: Crag_A 120 deg, facing 90, 1.63 m over his feet at the most, face 116 deg, against his way
+      touched 348 times: Crag_A 110 deg, facing 90, 1.68 m over his feet at the most, face 111 deg, against his way
+      touched 13 times: Crag_A 110 deg, facing 120, 1.63 m over his feet at the most, face 110 deg, against his way
+      the most he lay in the rock: 0.0 cm (); at the end 0.0 cm (nothing)
+      the controller alone, as it is, with the push down (4 m/s): 0: 0.20 (+0.14) 7; 45: 0.06 (+0.04) 7; 90: 0.18 (+0.02) 7; 135: 0.60 (-0.22) 6; 180: 0.09 (-0.04) 7; 225: 0.61 (-0.26) 6; 270: 0.20 (-0.08) 7; 315: 0.00 (+0.00) 5
+      the controller alone, no push down: 0: 0.20 (+0.14) 7; 45: 0.06 (+0.04) 7; 90: 0.18 (+0.02) 7; 135: 0.59 (-0.03) 3; 180: 0.09 (+0.00) 3; 225: 0.60 (+0.00) Above; 270: 0.18 (-0.06) 3; 315: 0.30 (+0.19) 7
+      the controller alone, steps up to 0: 0: 0.42 (+0.28) 5; 45: 0.52 (+0.18) 5; 90: 0.60 (+0.00) Below; 135: 0.60 (-0.22) Below; 180: 0.60 (-0.31) Below; 225: 0.60 (-0.25) Below; 270: 0.20 (-0.08) 5; 315: 0.00 (+0.00) 5
+      the controller alone, slope limit 90: 0: 0.20 (+0.14) 7; 45: 0.06 (+0.04) 7; 90: 0.18 (+0.02) 7; 135: 0.60 (-0.22) 6; 180: 0.09 (-0.04) 7; 225: 0.61 (-0.26) 6; 270: 0.20 (-0.08) 7; 315: 0.30 (+0.19) 7
+      the controller alone, skin 0.01: 0: 0.17 (+0.09) 7; 45: 0.06 (+0.01) 7; 90: 0.03 (-0.01) 7; 135: 0.03 (-0.03) 7; 180: 0.03 (-0.03) 7; 225: 0.60 (-0.28) 6; 270: 0.09 (-0.05) 7; 315: 0.06 (+0.01) 7
+      the controller alone, no overlap recovery: 0: 0.53 (+0.36) 7; 45: 0.55 (+0.24) 7; 90: 0.56 (+0.02) 7; 135: 0.60 (-0.22) 6; 180: 0.60 (-0.31) 6; 225: 0.60 (-0.25) 6; 270: 0.36 (-0.13) 7; 315: 0.00 (+0.00) 5
+      the controller alone, a push down of 1 m/s: 0: 0.20 (+0.14) 7; 45: 0.06 (+0.04) 7; 90: 0.18 (+0.02) 7; 135: 0.60 (-0.22) 6; 180: 0.09 (-0.04) 7; 225: 0.61 (-0.26) 6; 270: 0.20 (-0.08) 7; 315: 0.00 (+0.00) 5
+      the controller alone, no overlap recovery, 0.48 m wide: 0: 0.60 (+0.38) Below; 45: 0.45 (+0.21) 5; 90: 0.54 (+0.00) 7; 135: 0.60 (-0.24) Below; 180: 0.60 (-0.33) Below; 225: 0.60 (-0.26) 6; 270: 0.11 (-0.05) 5; 315: 0.54 (+0.28) 5
+      the controller alone, 0.48 m wide: 0: 0.60 (+0.38) Below; 45: 0.19 (+0.08) 5; 90: 0.25 (+0.00) 5; 135: 0.60 (-0.24) Below; 180: 0.60 (-0.33) Below; 225: 0.60 (-0.26) 6; 270: 0.11 (-0.05) 5; 315: 0.54 (+0.28) 5
+      his body alone lies in: nothing
+      his body with the skin lies in: Chunk 1,7 ground touching, Crag_A touching
+      free way by side (his width from 0.35 m up / the search's width), and the ledge finder: 0: 0.57/0.80 nothing; 30: 0.66/0.80 nothing; 60: 0.80/0.80 steep slope; 90: 0.80/0.80 steep slope; 120: 0.80/0.80 nothing; 150: 0.80/0.80 nothing; 180: 0.80/0.80 nothing; 210: 0.03/0.16 nothing; 240: 0.80/0.80 nothing; 270: 0.02/0.09 not facing; 300: 0.02/0.11 not facing; 330: 0.04/0.80 too high
+      the rock along his way, every 5 cm, m over his feet (deg): -0.08 (31) -0.06 (31) -0.04 (31) -0.02 (31) 0.00 (31) 0.02 (31) 0.04 (31) 0.06 (31) 0.07 (31) 0.09 (35) 0.12 (35) 0.14 (35) 0.16 (35) 0.18 (35) 0.20 (35) 0.22 (35) 0.24 (35) 0.27 (35)
+      how far he gets by side, W / W and Space, m: 0: 0.73 / 0.76; 45: 0.78 / 0.77; 90: 1.91 / 1.83; 135: 2.51 / 2.36; 180: 2.58 / 2.70; 225: 2.84 / 2.87; 270: 1.25 / 1.33; 315: 0.03 / 0.05
+STICK C 0.9 m up: put at 0.9 m (x 0.8, 0.4 in), he stands at 0.9 m (x 0.8, 0.4 in), grounded True; his width 0.78 m, steps up to 0.30 m, slope limit 55; the search asks only for 0.48 m of width, from 0.51 m up
+      W for 3 s: from 0.64 m away to 0.06 m, went 0.63 m; the walk asked for 1.80 m/s, rules 6 deg, refused False, sliding False, hands False
+      touched 35 times: Chunk 1,7 ground 30 deg, facing -180, 0.02 m over his feet at the most, face 34 deg, against his way
+      touched 13 times: Chunk 1,7 ground 30 deg, facing 180, -0.03 m over his feet at the most, face 33 deg, against his way
+      touched 8 times: Crag_A_Snow 90 deg, facing 30, 1.53 m over his feet at the most, face 90 deg, against his way
+      touched 5 times: Chunk 1,7 ground 40 deg, facing -180, 0.01 m over his feet at the most, face 36 deg, against his way
+      the most he lay in the rock: 0.0 cm (); at the end 0.0 cm (nothing)
+      the controller alone, as it is, with the push down (4 m/s): 0: 0.60 (+0.45) Below; 45: 0.39 (+0.27) 5; 90: 0.30 (+0.06) 5; 135: 0.47 (-0.17) 7; 180: 0.23 (-0.15) 7; 225: 0.65 (-0.37) 6; 270: 0.60 (-0.05) Below; 315: 0.60 (+0.29) Below
+      the controller alone, no push down: 0: 0.60 (+0.45) Below; 45: 0.39 (+0.27) 5; 90: 0.30 (+0.06) 5; 135: 0.43 (-0.11) 3; 180: 0.17 (-0.02) 3; 225: 0.60 (+0.00) Above; 270: 0.60 (+0.00) None; 315: 0.60 (+0.29) Below
+      the controller alone, steps up to 0: 0: 0.39 (+0.28) 5; 45: 0.26 (+0.09) 5; 90: 0.31 (+0.00) 5; 135: 0.60 (-0.28) Below; 180: 0.23 (-0.15) 5; 225: 0.60 (-0.32) Below; 270: 0.60 (-0.05) Below; 315: 0.53 (+0.17) 5
+      the controller alone, slope limit 90: 0: 0.60 (+0.45) Below; 45: 0.39 (+0.27) 5; 90: 0.30 (+0.06) 5; 135: 0.47 (-0.17) 7; 180: 0.23 (-0.15) 7; 225: 0.65 (-0.37) 6; 270: 0.60 (-0.05) Below; 315: 0.60 (+0.29) Below
+      the controller alone, skin 0.01: 0: 0.60 (+0.42) Below; 45: 0.39 (+0.24) 5; 90: 0.33 (+0.03) 5; 135: 0.41 (-0.17) 7; 180: 0.21 (-0.18) 7; 225: 0.61 (-0.36) 6; 270: 0.60 (-0.08) Below; 315: 0.60 (+0.26) Below
+      the controller alone, no overlap recovery: 0: 0.60 (+0.45) Below; 45: 0.39 (+0.27) 5; 90: 0.30 (+0.06) 5; 135: 0.31 (-0.15) 7; 180: 0.18 (-0.12) 7; 225: 0.60 (-0.32) 6; 270: 0.60 (-0.05) Below; 315: 0.60 (+0.29) Below
+      the controller alone, a push down of 1 m/s: 0: 0.60 (+0.45) Below; 45: 0.39 (+0.27) 5; 90: 0.30 (+0.06) 5; 135: 0.31 (-0.08) 7; 180: 0.22 (-0.15) 7; 225: 0.62 (-0.33) 6; 270: 0.60 (-0.05) Below; 315: 0.60 (+0.29) Below
+      the controller alone, no overlap recovery, 0.48 m wide: 0: 0.60 (+0.41) Below; 45: 0.52 (+0.28) 5; 90: 0.44 (+0.01) 5; 135: 0.60 (-0.30) Below; 180: 0.33 (-0.26) 7; 225: 0.60 (-0.35) 6; 270: 0.60 (-0.08) Below; 315: 0.60 (+0.25) Below
+      the controller alone, 0.48 m wide: 0: 0.60 (+0.41) Below; 45: 0.52 (+0.28) 5; 90: 0.44 (+0.01) 5; 135: 0.60 (-0.30) Below; 180: 0.36 (-0.28) 7; 225: 0.61 (-0.36) 6; 270: 0.60 (-0.08) Below; 315: 0.60 (+0.25) Below
+      his body alone lies in: nothing
+      his body with the skin lies in: Chunk 1,7 ground touching, Crag_A_Snow touching
+      free way by side (his width from 0.35 m up / the search's width), and the ledge finder: 0: 0.52/0.76 too high; 30: 0.38/0.59 too high; 60: 0.30/0.41 steep slope; 90: 0.34/0.42 too high; 120: 0.05/0.41 too high; 150: 0.22/0.80 too high; 180: 0.21/0.32 nothing; 210: 0.27/0.41 nothing; 240: 0.67/0.78 nothing; 270: 0.71/0.80 nothing; 300: 0.80/0.80 nothing; 330: 0.63/0.80 too high
+      the rock along his way, every 5 cm, m over his feet (deg): -0.11 (34) -0.11 (34) -0.10 (34) -0.10 (34) -0.10 (35) -0.09 (35) -0.09 (35) -0.08 (35) -0.08 (35) -0.07 (35) -0.07 (35) -0.07 (35) -0.07 (35) -0.07 (35) -0.06 (35) -0.06 (35) -0.06 (35) -0.06 (35)
+      how far he gets by side, W / W and Space, m: 0: 0.85 / 0.97; 45: 0.79 / 0.79; 90: 0.31 / 0.31; 135: 2.36 / 2.43; 180: 2.68 / 2.15; 225: 2.44 / 2.44; 270: 1.17 / 0.66; 315: 1.10 / 1.20
+STICK D 1.7 m up, down to the right: put at 1.7 m (x 0.7, 0.1 in), he stands at 0.8 m (x 0.8, 0.1 in), grounded True; his width 0.78 m, steps up to 0.30 m, slope limit 55; the search asks only for 0.48 m of width, from 0.51 m up
+      W for 3 s: from 0.32 m away to 0.10 m, went 0.26 m; the walk asked for 1.02 m/s, rules 24 deg, refused False, sliding False, hands False
+      touched 39 times: Chunk 1,7 ground 30 deg, facing -180, 0.02 m over his feet at the most, face 34 deg, against his way
+      touched 9 times: Crag_A_Snow 120 deg, facing -180, 1.94 m over his feet at the most, face 124 deg, against his way
+      the most he lay in the rock: 0.0 cm (); at the end 0.0 cm (nothing)
+      the controller alone, as it is, with the push down (4 m/s): 0: 0.02 (+0.00) 5; 45: 0.02 (+0.00) 5; 90: 0.02 (+0.00) 5; 135: 0.02 (+0.00) 5; 180: 0.02 (+0.00) 5; 225: 0.02 (+0.00) 5; 270: 0.02 (+0.00) 5; 315: 0.02 (+0.00) 5
+      the controller alone, no push down: 0: 0.02 (+0.00) 5; 45: 0.02 (+0.00) 5; 90: 0.02 (+0.00) 5; 135: 0.02 (+0.00) 5; 180: 0.02 (+0.00) 5; 225: 0.02 (+0.00) 5; 270: 0.02 (+0.00) 5; 315: 0.02 (+0.00) 5
+      the controller alone, steps up to 0: 0: 0.42 (+0.27) 5; 45: 0.33 (+0.08) 5; 90: 0.60 (-0.02) Below; 135: 0.60 (-0.26) Below; 180: 0.60 (-0.34) Below; 225: 0.60 (-0.26) Below; 270: 0.21 (+0.00) 5; 315: 0.49 (+0.17) 5
+      the controller alone, slope limit 90: 0: 0.02 (+0.00) 5; 45: 0.02 (+0.00) 5; 90: 0.02 (+0.00) 5; 135: 0.02 (+0.00) 5; 180: 0.02 (+0.00) 5; 225: 0.02 (+0.00) 5; 270: 0.02 (+0.00) 5; 315: 0.02 (+0.00) 5
+      the controller alone, skin 0.01: 0: 0.00 (-0.03) 5; 45: 0.00 (-0.03) 5; 90: 0.00 (-0.03) 5; 135: 0.00 (-0.03) 5; 180: 0.00 (-0.03) 5; 225: 0.00 (-0.03) 5; 270: 0.00 (-0.03) 5; 315: 0.00 (-0.03) 5
+      the controller alone, no overlap recovery: 0: 0.59 (+0.39) 7; 45: 0.27 (+0.09) 7; 90: 0.60 (-0.02) 7; 135: 0.60 (-0.26) 6; 180: 0.60 (-0.34) Below; 225: 0.60 (-0.26) 6; 270: 0.20 (+0.00) 5; 315: 0.60 (+0.29) 7
+      the controller alone, a push down of 1 m/s: 0: 0.02 (+0.00) 5; 45: 0.02 (+0.00) 5; 90: 0.02 (+0.00) 5; 135: 0.02 (+0.00) 5; 180: 0.02 (+0.00) 5; 225: 0.02 (+0.00) 5; 270: 0.02 (+0.00) 5; 315: 0.02 (+0.00) 5
+      the controller alone, no overlap recovery, 0.48 m wide: 0: 0.60 (+0.37) Below; 45: 0.58 (+0.21) 7; 90: 0.60 (-0.05) 6; 135: 0.60 (-0.28) Below; 180: 0.60 (-0.36) Below; 225: 0.60 (-0.29) 6; 270: 0.34 (-0.03) 5; 315: 0.60 (+0.25) Below
+      the controller alone, 0.48 m wide: 0: 0.00 (-0.03) 5; 45: 0.00 (-0.03) 5; 90: 0.00 (-0.03) 5; 135: 0.00 (-0.03) 5; 180: 0.00 (-0.03) 5; 225: 0.00 (-0.03) 5; 270: 0.00 (-0.03) 5; 315: 0.00 (-0.03) 5
+      his body alone lies in: nothing
+      his body with the skin lies in: Chunk 1,7 ground touching
+      free way by side (his width from 0.35 m up / the search's width), and the ledge finder: 0: 0.58/0.80 nothing; 30: 0.71/0.80 not facing; 60: 0.80/0.80 steep slope; 90: 0.80/0.80 steep slope; 120: 0.80/0.80 steep slope; 150: 0.80/0.80 nothing; 180: 0.80/0.80 nothing; 210: 0.38/0.54 nothing; 240: 0.80/0.80 nothing; 270: 0.22/0.33 not facing; 300: 0.80/0.80 nothing; 330: 0.67/0.80 nothing
+      the rock along his way, every 5 cm, m over his feet (deg): -0.10 (30) -0.08 (30) -0.06 (30) -0.04 (30) -0.02 (30) 0.00 (32) 0.02 (32) 0.04 (32) 0.06 (32) 0.08 (32) 0.10 (32) 0.12 (32) 0.14 (32) 0.16 (32) 0.18 (32) 0.20 (32) 0.21 (33) 0.23 (33)
+      how far he gets by side, W / W and Space, m: 0: 0.85 / 0.34; 45: 0.82 / 0.29; 90: 1.75 / 0.77; 135: 2.62 / 1.06; 180: 2.16 / 1.11; 225: 2.88 / 1.10; 270: 0.17 / 0.17; 315: 1.08 / 0.42
+STICK E 1.7 m up, down to the front: put at 1.7 m (x 0.7, 0.1 in), he stands at 0.8 m (x 0.8, 0.1 in), grounded True; his width 0.78 m, steps up to 0.30 m, slope limit 55; the search asks only for 0.48 m of width, from 0.51 m up
+      W for 3 s: from 0.47 m away to 0.06 m, went 0.45 m; the walk asked for 2.50 m/s, rules -20 deg, refused False, sliding False, hands False
+      touched 16 times: Chunk 1,7 ground 30 deg, facing -180, 0.19 m over his feet at the most, face 30 deg, not against it
+      touched 1 times: Crag_A_Snow 110 deg, facing 60, 2.03 m over his feet at the most, face 113 deg, against his way
+      touched 1 times: Crag_A_Snow 120 deg, facing 60, 2.03 m over his feet at the most, face 125 deg, against his way
+      touched 1 times: Crag_A_Snow 130 deg, facing 60, 2.03 m over his feet at the most, face 134 deg, against his way
+      touched 1 times: Crag_A_Snow 140 deg, facing 60, 2.03 m over his feet at the most, face 143 deg, against his way
+      touched 1 times: Crag_A_Snow 150 deg, facing 60, 2.03 m over his feet at the most, face 151 deg, against his way
+      the most he lay in the rock: 0.0 cm (); at the end 0.0 cm (nothing)
+      the controller alone, as it is, with the push down (4 m/s): 0: 0.00 (+0.00) 7; 45: 0.00 (+0.00) 7; 90: 0.00 (+0.00) 7; 135: 0.00 (+0.00) 7; 180: 0.00 (+0.00) 7; 225: 0.60 (-0.22) 6; 270: 0.29 (-0.01) 7; 315: 0.10 (+0.04) 7
+      the controller alone, no push down: 0: 0.00 (+0.00) 7; 45: 0.00 (+0.00) 7; 90: 0.00 (+0.00) 7; 135: 0.00 (+0.00) 7; 180: 0.00 (+0.00) 7; 225: 0.60 (+0.00) Above; 270: 0.29 (-0.01) 7; 315: 0.10 (+0.04) 7
+      the controller alone, steps up to 0: 0: 0.14 (+0.09) 5; 45: 0.53 (+0.18) 5; 90: 0.60 (+0.00) Below; 135: 0.60 (-0.19) Below; 180: 0.60 (-0.21) Below; 225: 0.60 (-0.22) Below; 270: 0.60 (-0.04) Below; 315: 0.29 (+0.08) 5
+      the controller alone, slope limit 90: 0: 0.00 (+0.00) 7; 45: 0.00 (+0.00) 7; 90: 0.00 (+0.00) 7; 135: 0.00 (+0.00) 7; 180: 0.00 (+0.00) 7; 225: 0.60 (-0.22) 6; 270: 0.29 (-0.01) 7; 315: 0.10 (+0.04) 7
+      the controller alone, skin 0.01: 0: 0.00 (-0.03) 7; 45: 0.00 (-0.03) 7; 90: 0.00 (-0.03) 7; 135: 0.00 (-0.03) 7; 180: 0.00 (-0.03) 7; 225: 0.60 (-0.25) 6; 270: 0.15 (-0.04) 7; 315: 0.11 (+0.01) 7
+      the controller alone, no overlap recovery: 0: 0.58 (+0.34) 7; 45: 0.59 (+0.25) 7; 90: 0.60 (+0.01) 6; 135: 0.60 (-0.19) 6; 180: 0.60 (-0.05) 6; 225: 0.60 (-0.22) 6; 270: 0.59 (-0.05) 7; 315: 0.48 (+0.11) 7
+      the controller alone, a push down of 1 m/s: 0: 0.00 (+0.00) 7; 45: 0.00 (+0.00) 7; 90: 0.00 (+0.00) 7; 135: 0.00 (+0.00) 7; 180: 0.00 (+0.00) 7; 225: 0.60 (-0.22) 6; 270: 0.29 (-0.01) 7; 315: 0.10 (+0.04) 7
+      the controller alone, no overlap recovery, 0.48 m wide: 0: 0.60 (+0.34) 6; 45: 0.60 (+0.24) 6; 90: 0.60 (-0.01) 6; 135: 0.60 (-0.20) 6; 180: 0.60 (-0.28) 6; 225: 0.60 (-0.24) 6; 270: 0.60 (-0.05) 6; 315: 0.39 (+0.02) 7
+      the controller alone, 0.48 m wide: 0: 0.00 (-0.02) 7; 45: 0.00 (-0.02) 7; 90: 0.00 (-0.02) 7; 135: 0.00 (-0.02) 7; 180: 0.00 (-0.02) 7; 225: 0.60 (-0.24) 6; 270: 0.66 (-0.06) 7; 315: 0.24 (+0.08) 7
+      his body alone lies in: nothing
+      his body with the skin lies in: Chunk 1,7 ground touching
+      free way by side (his width from 0.35 m up / the search's width), and the ledge finder: 0: 0.63/0.80 not facing; 30: 0.72/0.80 too thin; 60: 0.80/0.80 steep slope; 90: 0.80/0.80 steep slope; 120: 0.80/0.80 steep slope; 150: 0.80/0.80 too high; 180: 0.80/0.80 nothing; 210: 0.80/0.80 nothing; 240: 0.76/0.80 nothing; 270: 0.80/0.80 nothing; 300: 0.65/0.66 not facing; 330: 0.77/0.80 too high
+      the rock along his way, every 5 cm, m over his feet (deg): -0.08 (26) -0.10 (26) -0.11 (26) -0.13 (26) -0.15 (26) -0.17 (26) -0.19 (25) -0.21 (25) -0.22 (25) -0.24 (25) -0.26 (19) -0.27 (19) -0.28 (19) -0.30 (17) -0.31 (17) -0.32 (17) -0.33 (18) -0.35 (18)
+      how far he gets by side, W / W and Space, m: 0: 0.64 / 0.56; 45: 0.66 / 0.48; 90: 2.19 / 1.64; 135: 2.49 / 2.04; 180: 2.79 / 1.39; 225: 2.78 / 2.77; 270: 0.72 / 0.92; 315: 0.92 / 0.89
+STICK F lumps, 7.1 m up: put at 7.1 m (x -1.2, 5.8 in), he stands at 7.6 m (x -1.4, 5.6 in), grounded True; his width 0.78 m, steps up to 0.30 m, slope limit 55; the search asks only for 0.48 m of width, from 0.51 m up
+      W for 3 s: from 0.37 m away to 0.04 m, went 0.33 m; the walk asked for 2.20 m/s, rules -1 deg, refused False, sliding False, hands False
+      touched 12 times: Crag_P3 70 deg, facing -90, 0.15 m over his feet at the most, face 72 deg, not against it
+      touched 6 times: Crag_P3_Snow 10 deg, facing 120, -0.04 m over his feet at the most, face 7 deg, against his way
+      touched 4 times: Crag_P3_Snow 30 deg, facing 90, -0.04 m over his feet at the most, face 33 deg, against his way
+      touched 3 times: Crag_P3_Snow 20 deg, facing 90, -0.04 m over his feet at the most, face 24 deg, against his way
+      touched 1 times: Crag_P3_Snow 10 deg, facing 90, -0.04 m over his feet at the most, face 12 deg, against his way
+      the most he lay in the rock: 0.0 cm (); at the end 0.0 cm (nothing)
+      the controller alone, as it is, with the push down (4 m/s): 0: 0.14 (+0.01) 5; 45: 0.32 (-0.04) 5; 90: 0.32 (-0.07) 5; 135: 0.59 (-0.03) 5; 180: 0.60 (-0.05) Below; 225: 0.60 (-0.03) Below; 270: 0.60 (+0.09) Below; 315: 0.41 (+0.03) 5
+      the controller alone, no push down: 0: 0.14 (+0.04) 5; 45: 0.32 (+0.00) Sides; 90: 0.32 (+0.00) Sides; 135: 0.59 (+0.00) Sides; 180: 0.60 (+0.00) None; 225: 0.60 (+0.00) None; 270: 0.60 (+0.09) Below; 315: 0.41 (+0.04) 5
+      the controller alone, steps up to 0: 0: 0.17 (+0.00) 5; 45: 0.32 (-0.04) 5; 90: 0.32 (-0.07) 5; 135: 0.59 (-0.05) 5; 180: 0.60 (-0.05) Below; 225: 0.60 (-0.03) Below; 270: 0.57 (+0.05) 5; 315: 0.40 (+0.02) 5
+      the controller alone, slope limit 90: 0: 0.14 (+0.01) 5; 45: 0.32 (-0.04) 5; 90: 0.32 (-0.07) 5; 135: 0.59 (-0.03) 5; 180: 0.60 (-0.05) Below; 225: 0.60 (-0.03) Below; 270: 0.60 (+0.09) Below; 315: 0.41 (+0.03) 5
+      the controller alone, skin 0.01: 0: 0.17 (-0.02) 5; 45: 0.34 (-0.08) 5; 90: 0.33 (-0.10) 5; 135: 0.60 (-0.07) 5; 180: 0.60 (-0.08) Below; 225: 0.60 (-0.06) Below; 270: 0.60 (+0.06) Below; 315: 0.40 (-0.01) 5
+      the controller alone, no overlap recovery: 0: 0.14 (+0.01) 5; 45: 0.32 (-0.04) 5; 90: 0.32 (-0.07) 5; 135: 0.59 (-0.03) 5; 180: 0.60 (-0.05) Below; 225: 0.60 (-0.03) Below; 270: 0.60 (+0.09) Below; 315: 0.41 (+0.03) 5
+      the controller alone, a push down of 1 m/s: 0: 0.14 (+0.01) 5; 45: 0.32 (-0.04) 5; 90: 0.32 (-0.07) 5; 135: 0.59 (-0.03) 5; 180: 0.60 (-0.05) Below; 225: 0.60 (-0.03) Below; 270: 0.60 (+0.09) Below; 315: 0.41 (+0.03) 5
+      the controller alone, no overlap recovery, 0.48 m wide: 0: 0.29 (+0.02) 5; 45: 0.45 (-0.16) 5; 90: 0.41 (-0.14) 5; 135: 0.60 (-0.05) Below; 180: 0.60 (-0.06) Below; 225: 0.60 (-0.03) Below; 270: 0.60 (+0.06) Below; 315: 0.48 (+0.04) 5
+      the controller alone, 0.48 m wide: 0: 0.29 (+0.02) 5; 45: 0.45 (-0.16) 5; 90: 0.41 (-0.14) 5; 135: 0.60 (-0.05) Below; 180: 0.60 (-0.06) Below; 225: 0.60 (-0.03) Below; 270: 0.60 (+0.06) Below; 315: 0.48 (+0.04) 5
+      his body alone lies in: nothing
+      his body with the skin lies in: Crag_P3_Snow touching
+      free way by side (his width from 0.35 m up / the search's width), and the ledge finder: 0: 0.17/0.29 too narrow; 30: 0.21/0.36 nothing; 60: 0.34/0.46 hold 1.81; 90: 0.34/0.45 hold 1.90; 120: 0.45/0.60 nothing; 150: 0.80/0.80 nothing; 180: 0.80/0.80 nothing; 210: 0.80/0.80 nothing; 240: 0.74/0.80 nothing; 270: 0.71/0.80 nothing; 300: 0.30/0.50 too thin; 330: 0.19/0.32 hold 1.36
+      the rock along his way, every 5 cm, m over his feet (deg): -0.04 (7) -0.04 (7) -0.04 (7) -0.05 (7) -0.05 (7) -0.05 (7) -0.05 (7) -0.05 (7) -0.05 (7) -0.05 (7) -0.05 (7) -0.06 (7) -0.06 (7) -0.06 (7) -0.06 (7) -0.06 (7) -0.06 (7) -0.06 (7)
+      how far he gets by side, W / W and Space, m: 0: 0.31 / 0.51; 45: 0.32 / 2.10; 90: 0.31 / 2.09; 135: 5.06 / 6.29; 180: 2.84 / 3.46; 225: 2.18 / 2.54; 270: 0.55 / 0.66; 315: 0.64 / 0.71
+STICK G 1.0 m up: put at 1.0 m (x 0.6, 0.5 in), he stands at 1.0 m (x 0.6, 0.5 in), grounded True; his width 0.78 m, steps up to 0.30 m, slope limit 55; the search asks only for 0.48 m of width, from 0.51 m up
+      W for 3 s: from 0.60 m away to 0.60 m, went 0.03 m; the walk asked for 2.32 m/s, rules -3 deg, refused False, sliding False, hands False
+      touched 2080 times: Chunk 1,7 ground 30 deg, facing -180, 0.06 m over his feet at the most, face 34 deg, not against it
+      touched 1380 times: Crag_A_Snow 140 deg, facing 60, 1.72 m over his feet at the most, face 139 deg, against his way
+      touched 349 times: Crag_A 90 deg, facing 30, 1.47 m over his feet at the most, face 94 deg, against his way
+      touched 349 times: Crag_A_Snow 130 deg, facing 60, 1.72 m over his feet at the most, face 130 deg, against his way
+      touched 3 times: Crag_A 100 deg, facing 30, 1.49 m over his feet at the most, face 96 deg, against his way
+      touched 1 times: Crag_A 90 deg, facing 60, 1.47 m over his feet at the most, face 93 deg, against his way
+      the most he lay in the rock: 0.0 cm (); at the end 0.0 cm (nothing)
+      the controller alone, as it is, with the push down (4 m/s): 0: 0.53 (+0.40) 7; 45: 0.15 (+0.09) 7; 90: 0.15 (+0.04) 7; 135: 0.20 (-0.05) 7; 180: 0.22 (-0.08) 7; 225: 0.61 (-0.31) 6; 270: 0.00 (+0.00) 7; 315: 0.07 (+0.03) 7
+      the controller alone, no push down: 0: 0.53 (+0.40) 7; 45: 0.15 (+0.09) 7; 90: 0.15 (+0.04) 7; 135: 0.20 (-0.01) 3; 180: 0.22 (-0.01) 3; 225: 0.85 (+0.00) Above; 270: 0.00 (+0.00) 3; 315: 0.07 (+0.03) 3
+      the controller alone, steps up to 0: 0: 0.40 (+0.28) 5; 45: 0.14 (+0.07) 5; 90: 0.59 (-0.02) 5; 135: 0.60 (-0.24) Below; 180: 0.52 (-0.30) 5; 225: 0.60 (-0.27) Below; 270: 0.00 (+0.00) 5; 315: 0.07 (+0.03) 5
+      the controller alone, slope limit 90: 0: 0.53 (+0.40) 7; 45: 0.15 (+0.09) 7; 90: 0.15 (+0.04) 7; 135: 0.20 (-0.05) 7; 180: 0.22 (-0.08) 7; 225: 0.61 (-0.31) 6; 270: 0.00 (+0.00) 7; 315: 0.07 (+0.03) 7
+      the controller alone, skin 0.01: 0: 0.60 (+0.41) 7; 45: 0.12 (+0.04) 7; 90: 0.12 (+0.00) 7; 135: 0.17 (-0.08) 7; 180: 0.20 (-0.11) 7; 225: 0.62 (-0.32) 6; 270: 0.04 (-0.01) 7; 315: 0.06 (+0.01) 7
+      the controller alone, no overlap recovery: 0: 0.53 (+0.40) 7; 45: 0.58 (+0.30) 7; 90: 0.60 (+0.01) 7; 135: 0.60 (-0.24) 6; 180: 0.52 (-0.29) 7; 225: 0.60 (-0.27) 6; 270: 0.00 (+0.00) 7; 315: 0.07 (+0.03) 7
+      the controller alone, a push down of 1 m/s: 0: 0.53 (+0.40) 7; 45: 0.15 (+0.09) 7; 90: 0.15 (+0.04) 7; 135: 0.20 (-0.05) 7; 180: 0.22 (-0.08) 7; 225: 0.61 (-0.32) 6; 270: 0.00 (+0.00) 7; 315: 0.08 (+0.03) 7
+      the controller alone, no overlap recovery, 0.48 m wide: 0: 0.60 (+0.41) Below; 45: 0.42 (+0.23) 5; 90: 0.16 (-0.07) 5; 135: 0.58 (-0.26) 5; 180: 0.60 (-0.38) 7; 225: 0.60 (-0.30) 6; 270: 0.52 (+0.03) 5; 315: 0.60 (+0.26) Below
+      the controller alone, 0.48 m wide: 0: 0.60 (+0.41) Below; 45: 0.42 (+0.23) 5; 90: 0.16 (-0.07) 5; 135: 0.58 (-0.26) 5; 180: 0.46 (-0.30) 5; 225: 0.63 (-0.32) 6; 270: 0.52 (+0.03) 5; 315: 0.60 (+0.26) Below
+      his body alone lies in: nothing
+      his body with the skin lies in: Chunk 1,7 ground touching, Crag_A touching, Crag_A_Snow touching
+      free way by side (his width from 0.35 m up / the search's width), and the ledge finder: 0: 0.53/0.78 steep slope; 30: 0.38/0.45 steep slope; 60: 0.80/0.80 steep slope; 90: 0.22/0.25 steep slope; 120: 0.80/0.80 steep slope; 150: 0.07/0.80 steep slope; 180: 0.03/0.21 nothing; 210: 0.02/0.13 nothing; 240: 0.80/0.80 nothing; 270: 0.03/0.08 nothing; 300: 0.05/0.80 nothing; 330: 0.62/0.80 nothing
+      the rock along his way, every 5 cm, m over his feet (deg): -0.09 (34) -0.10 (34) -0.10 (34) -0.10 (35) -0.11 (35) -0.11 (35) -0.12 (35) -0.12 (35) -0.13 (35) -0.13 (35) -0.14 (35) -0.14 (35) -0.15 (35) -0.15 (31) -0.16 (31) -0.17 (31) -0.17 (31) -0.18 (31)
+      how far he gets by side, W / W and Space, m: 0: 0.81 / 0.84; 45: 0.52 / 0.53; 90: 1.11 / 1.13; 135: 2.51 / 2.58; 180: 1.91 / 1.95; 225: 2.03 / 3.34; 270: 0.02 / 0.02; 315: 0.07 / 0.07
+STICK H 7.5 m up: put at 7.5 m (x 1.6, 0.1 in), he stands at 7.3 m (x 1.6, 0.0 in), grounded True; his width 0.78 m, steps up to 0.30 m, slope limit 55; the search asks only for 0.48 m of width, from 0.51 m up
+      W for 3 s: from 0.66 m away to 0.66 m, went 0.04 m; the walk asked for 2.18 m/s, rules -1 deg, refused False, sliding False, hands False
+      touched 4701 times: Crag_A 80 deg, facing -180, 0.41 m over his feet at the most, face 77 deg, against his way
+      the most he lay in the rock: 0.0 cm (); at the end 0.0 cm (nothing)
+      the controller alone, as it is, with the push down (4 m/s): 0: 0.03 (+0.00) 5; 45: 0.34 (-0.97) 5; 90: 0.59 (-0.98) 5; 135: 0.60 (-1.16) Below; 180: 0.60 (-1.33) None; 225: 0.60 (-1.21) Below; 270: 0.60 (-0.20) Below; 315: 0.44 (+0.00) 5
+      the controller alone, no push down: 0: 0.03 (+0.00) Sides; 45: 0.34 (+0.02) Sides; 90: 0.59 (+0.00) Sides; 135: 0.60 (+0.00) None; 180: 0.60 (+0.00) None; 225: 0.60 (+0.00) None; 270: 0.60 (+0.00) None; 315: 0.44 (+0.00) Sides
+      the controller alone, steps up to 0: 0: 0.03 (+0.00) 5; 45: 0.35 (-0.97) 5; 90: 0.59 (-0.98) 5; 135: 0.60 (-1.16) Below; 180: 0.60 (-1.33) None; 225: 0.60 (-1.21) Below; 270: 0.60 (-0.20) Below; 315: 0.44 (+0.00) 5
+      the controller alone, slope limit 90: 0: 0.60 (+1.28) Below; 45: 0.45 (+1.10) 5; 90: 0.59 (-0.98) 5; 135: 0.60 (-1.16) Below; 180: 0.60 (-1.33) None; 225: 0.60 (-1.21) Below; 270: 0.60 (-0.20) Below; 315: 0.60 (+1.00) Below
+      the controller alone, skin 0.01: 0: 0.03 (-0.03) 5; 45: 0.35 (-0.91) 5; 90: 0.59 (-1.01) 5; 135: 0.60 (-1.19) Below; 180: 0.60 (-1.33) None; 225: 0.60 (-1.24) Below; 270: 0.60 (-0.23) Below; 315: 0.44 (-0.02) 5
+      the controller alone, no overlap recovery: 0: 0.03 (+0.00) 5; 45: 0.34 (-0.97) 5; 90: 0.59 (-0.98) 5; 135: 0.60 (-1.16) Below; 180: 0.60 (-1.33) None; 225: 0.60 (-1.21) Below; 270: 0.60 (-0.20) Below; 315: 0.44 (+0.00) 5
+      the controller alone, a push down of 1 m/s: 0: 0.03 (+0.00) 5; 45: 0.34 (-0.25) 5; 90: 0.59 (-0.27) 5; 135: 0.60 (-0.33) None; 180: 0.60 (-0.33) None; 225: 0.60 (-0.33) None; 270: 0.60 (-0.16) Below; 315: 0.44 (+0.00) 5
+      the controller alone, no overlap recovery, 0.48 m wide: 0: 0.15 (-1.05) 5; 45: 0.36 (-1.21) 5; 90: 0.59 (-1.20) 5; 135: 0.60 (-1.17) Below; 180: 0.60 (-1.33) None; 225: 0.60 (-1.21) Below; 270: 0.60 (-1.20) Below; 315: 0.36 (-1.19) 5
+      the controller alone, 0.48 m wide: 0: 0.15 (-1.05) 5; 45: 0.36 (-1.21) 5; 90: 0.59 (-1.20) 5; 135: 0.60 (-1.17) Below; 180: 0.60 (-1.33) None; 225: 0.60 (-1.21) Below; 270: 0.60 (-1.20) Below; 315: 0.36 (-1.19) 5
+      his body alone lies in: nothing
+      his body with the skin lies in: Crag_A touching
+      free way by side (his width from 0.35 m up / the search's width), and the ledge finder: 0: 0.10/0.24 too thin; 30: 0.11/0.23 too narrow; 60: 0.12/0.27 nothing; 90: 0.31/0.80 nothing; 120: 0.80/0.80 nothing; 150: 0.80/0.80 nothing; 180: 0.80/0.80 nothing; 210: 0.80/0.80 nothing; 240: 0.80/0.80 nothing; 270: 0.80/0.80 nothing; 300: 0.20/0.47 nothing; 330: 0.11/0.26 too thin
+      the rock along his way, every 5 cm, m over his feet (deg): -1.22 (11) -1.23 (11) -1.24 (11) -1.25 (11) -1.26 (11) -1.27 (11) -1.28 (11) 0.27 (77) 0.48 (77) 0.63 (69) 0.76 (69) 0.90 (69) 0.96 (27) 0.98 (27) 1.00 (27) 1.03 (27) 1.05 (32) 1.07 (32)
+      how far he gets by side, W / W and Space, m: 0: 0.16 / 0.05; 45: 1.22 / 1.25; 90: 5.01 / 5.50; 135: 4.59 / 6.08; 180: 6.06 / 7.95; 225: 7.55 / 8.14; 270: 4.88 / 4.96; 315: 1.44 / 1.40

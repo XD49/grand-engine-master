@@ -1,0 +1,78 @@
+the crag: 10 solid meshes; reach of his hands 3.2 m; gear off
+PRESS the crag: 158 places to stand beside rock, 30 tried
+PRESS the lumps: 120 places to stand beside rock, 30 tried
+PRESS switch off: held (under 5 cm in 1 s) in 40 of 72; the deepest in the rock 44.3 cm; over 0.5 cm in 6; the switch moved him in 0 tries
+PRESS switch off again: held (under 5 cm in 1 s) in 40 of 72; the deepest in the rock 44.3 cm; over 0.5 cm in 6; the switch moved him in 0 tries
+PRESS switch ON: held (under 5 cm in 1 s) in 4 of 72; the deepest in the rock 44.3 cm; over 0.5 cm in 11; the switch moved him in 44 tries
+PRESS all 8 sides of a place went the same distance, to 1 cm: 3 of 9 places
+PRESS over 10 cm apart: off against off again in 1, off against on in 42 of 72
+PRESS he got less far with the switch than in both runs without it, by over 10 cm: 0; where the switch moved him: 0
+PRESS held in both runs without it: 40; of those he gets over 0.3 m with it: 29
+      0.1 m (x 2.4, -121.6 in), 0 deg: went 0.76 off, 0.76 off again, 1.03 on; moved him in 10 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.1 m (x 2.4, -121.6 in), 90 deg: went 1.57 off, 1.57 off again, 1.61 on; moved him in 11 frames; deep 44.3 / 44.3 / 44.3 cm Crag_A
+      0.1 m (x 2.4, -121.6 in), 135 deg: went 0.76 off, 0.76 off again, 0.99 on; moved him in 9 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.3 m (x 1.9, -122.3 in), 0 deg: went 0.00 off, 0.00 off again, 1.02 on; moved him in 4 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.3 m (x 1.9, -122.3 in), 45 deg: went 0.00 off, 0.00 off again, 1.23 on; moved him in 3 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.3 m (x 1.9, -122.3 in), 90 deg: went 0.00 off, 0.00 off again, 0.98 on; moved him in 4 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.3 m (x 1.9, -122.3 in), 135 deg: went 0.00 off, 0.00 off again, 0.43 on; moved him in 12 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.3 m (x 1.9, -122.3 in), 225 deg: went 0.43 off, 0.43 off again, 1.94 on; moved him in 1 frames; deep 0.0 / 0.0 / 4.5 cm Crag_A DEEPER
+      0.3 m (x 1.9, -122.3 in), 315 deg: went 0.00 off, 0.00 off again, 0.88 on; moved him in 26 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.8 m (x 0.7, -119.9 in), 0 deg: went 0.00 off, 0.00 off again, 0.17 on; moved him in 3 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.8 m (x 0.7, -119.9 in), 45 deg: went 0.00 off, 0.00 off again, 0.58 on; moved him in 41 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.8 m (x 0.7, -119.9 in), 90 deg: went 0.00 off, 0.00 off again, 1.84 on; moved him in 9 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.8 m (x 0.7, -119.9 in), 135 deg: went 0.00 off, 0.00 off again, 2.16 on; moved him in 3 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.8 m (x 0.7, -119.9 in), 180 deg: went 0.00 off, 0.00 off again, 2.42 on; moved him in 16 frames; deep 0.0 / 0.0 / 0.7 cm Crag_A DEEPER
+      0.8 m (x 0.7, -119.9 in), 270 deg: went 0.00 off, 0.00 off again, 1.62 on; moved him in 25 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.8 m (x 0.7, -119.9 in), 315 deg: went 0.00 off, 0.00 off again, 0.09 on; moved him in 5 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.9 m (x 0.8, -119.6 in), 0 deg: went 0.00 off, 0.00 off again, 0.63 on; moved him in 20 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.9 m (x 0.8, -119.6 in), 45 deg: went 0.00 off, 0.00 off again, 0.56 on; moved him in 49 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.9 m (x 0.8, -119.6 in), 90 deg: went 0.00 off, 0.00 off again, 1.65 on; moved him in 17 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.9 m (x 0.8, -119.6 in), 135 deg: went 0.00 off, 0.00 off again, 2.19 on; moved him in 13 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.9 m (x 0.8, -119.6 in), 180 deg: went 0.00 off, 0.00 off again, 1.60 on; moved him in 7 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.9 m (x 0.8, -119.6 in), 225 deg: went 0.00 off, 0.00 off again, 2.39 on; moved him in 3 frames; deep 0.0 / 0.0 / 16.2 cm Crag_A DEEPER
+      0.9 m (x 0.8, -119.6 in), 270 deg: went 0.00 off, 0.00 off again, 0.07 on; moved him in 54 frames; deep 0.0 / 0.0 / 0.0 cm 
+      0.9 m (x 0.8, -119.6 in), 315 deg: went 0.00 off, 0.00 off again, 0.86 on; moved him in 19 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 0 deg: went 0.00 off, 0.00 off again, 0.17 on; moved him in 3 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 45 deg: went 0.00 off, 0.00 off again, 0.35 on; moved him in 21 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 90 deg: went 0.00 off, 0.00 off again, 1.25 on; moved him in 8 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 135 deg: went 0.00 off, 0.00 off again, 1.61 on; moved him in 3 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 180 deg: went 0.00 off, 0.00 off again, 1.14 on; moved him in 18 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 225 deg: went 0.00 off, 0.00 off again, 1.94 on; moved him in 2 frames; deep 0.0 / 0.0 / 16.0 cm Crag_A DEEPER
+      1.7 m (x 0.7, -119.9 in), 270 deg: went 0.00 off, 0.00 off again, 0.49 on; moved him in 8 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 315 deg: went 0.00 off, 0.00 off again, 0.17 on; moved him in 3 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 0 deg: went 0.00 off, 0.00 off again, 0.17 on; moved him in 3 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 45 deg: went 0.00 off, 0.00 off again, 0.35 on; moved him in 21 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 90 deg: went 0.00 off, 0.00 off again, 1.25 on; moved him in 8 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 135 deg: went 0.00 off, 0.00 off again, 1.61 on; moved him in 3 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 180 deg: went 0.00 off, 0.00 off again, 1.14 on; moved him in 18 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 225 deg: went 0.00 off, 0.00 off again, 1.94 on; moved him in 2 frames; deep 0.0 / 0.0 / 16.0 cm Crag_A DEEPER
+      1.7 m (x 0.7, -119.9 in), 270 deg: went 0.00 off, 0.00 off again, 0.49 on; moved him in 8 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.7 m (x 0.7, -119.9 in), 315 deg: went 0.00 off, 0.00 off again, 0.17 on; moved him in 3 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.0 m (x 0.6, -119.5 in), 45 deg: went 0.16 off, 0.16 off again, 0.47 on; moved him in 40 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.0 m (x 0.6, -119.5 in), 90 deg: went 0.16 off, 0.16 off again, 0.72 on; moved him in 46 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.0 m (x 0.6, -119.5 in), 135 deg: went 0.19 off, 0.19 off again, 2.05 on; moved him in 12 frames; deep 0.0 / 0.0 / 0.0 cm 
+      1.0 m (x 0.6, -119.5 in), 180 deg: went 0.21 off, 0.21 off again, 1.58 on; moved him in 6 frames; deep 0.0 / 0.0 / 0.0 cm 
+PRESS in the rock: 0.1 m (x 2.4, -121.6 in), 90 deg, switch off: 28 frames, 34.8 cm at the end; first frame 32: 44.3 cm in Crag_A, the switch did not move him in this frame (0 before it); from (36.589, 0.492, 90.550) to (36.669, 0.218, 90.402) (32.2 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.1 m (x 2.4, -121.6 in), 90 deg, switch off: 28 frames, 34.8 cm at the end; first frame 32: 44.3 cm in Crag_A, the switch did not move him in this frame (0 before it); from (36.589, 0.492, 90.550) to (36.669, 0.218, 90.402) (32.2 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.1 m (x 2.4, -121.6 in), 90 deg, switch ON: 28 frames, 17.7 cm at the end; first frame 32: 44.3 cm in Crag_A, the switch did not move him in this frame (0 before it); from (36.589, 0.492, 90.550) to (36.669, 0.218, 90.402) (32.2 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.1 m (x 2.4, -121.6 in), 180 deg, switch off: 2 frames, 0.0 cm at the end; first frame 42: 9.5 cm in Crag_A, the switch did not move him in this frame (0 before it); from (35.435, 0.201, 89.039) to (35.467, 0.145, 88.971) (9.4 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.1 m (x 2.4, -121.6 in), 180 deg, switch off: 2 frames, 0.0 cm at the end; first frame 42: 9.5 cm in Crag_A, the switch did not move him in this frame (0 before it); from (35.435, 0.201, 89.039) to (35.467, 0.145, 88.971) (9.4 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.1 m (x 2.4, -121.6 in), 180 deg, switch ON: 2 frames, 0.0 cm at the end; first frame 42: 9.5 cm in Crag_A, the switch did not move him in this frame (0 before it); from (35.435, 0.201, 89.039) to (35.467, 0.145, 88.971) (9.4 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.3 m (x 1.9, -122.3 in), 180 deg, switch off: 1 frames, 0.0 cm at the end; first frame 16: 8.7 cm in Crag_A, the switch did not move him in this frame (0 before it); from (35.029, 0.389, 89.246) to (34.676, 0.317, 88.998) (43.7 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.3 m (x 1.9, -122.3 in), 180 deg, switch off: 1 frames, 0.0 cm at the end; first frame 16: 8.7 cm in Crag_A, the switch did not move him in this frame (0 before it); from (35.029, 0.389, 89.246) to (34.676, 0.317, 88.998) (43.7 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.3 m (x 1.9, -122.3 in), 180 deg, switch ON: 2 frames, 0.0 cm at the end; first frame 15: 1.1 cm in Crag_A_Snow, the switch did not move him in this frame (0 before it); from (35.056, 0.408, 89.289) to (34.930, 0.389, 89.316) (13.0 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.3 m (x 1.9, -122.3 in), 225 deg, switch ON: 1 frames, 0.0 cm at the end; first frame 31: 4.5 cm in Crag_A, the switch did not move him in this frame (1 before it); from (35.033, 0.251, 89.270) to (34.605, 0.177, 89.006) (50.9 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.3 m (x 1.9, -122.3 in), 270 deg, switch off: 1 frames, 0.0 cm at the end; first frame 24: 21.4 cm in Crag_A, the switch did not move him in this frame (0 before it); from (34.440, 0.242, 89.873) to (34.299, 0.219, 89.871) (14.3 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.3 m (x 1.9, -122.3 in), 270 deg, switch off: 1 frames, 0.0 cm at the end; first frame 24: 21.4 cm in Crag_A, the switch did not move him in this frame (0 before it); from (34.440, 0.242, 89.873) to (34.299, 0.219, 89.871) (14.3 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.3 m (x 1.9, -122.3 in), 270 deg, switch ON: 1 frames, 0.0 cm at the end; first frame 24: 19.1 cm in Crag_A, the switch did not move him in this frame (0 before it); from (34.427, 0.240, 89.870) to (34.277, 0.218, 89.862) (15.1 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.8 m (x 0.7, -119.9 in), 180 deg, switch ON: 1 frames, 0.0 cm at the end; first frame 50: 0.7 cm in Crag_A, the switch did not move him in this frame (16 before it); from (33.735, 0.741, 90.580) to (33.443, 0.719, 90.139) (52.9 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.8 m (x 0.7, -119.9 in), 225 deg, switch off: 1 frames, 0.0 cm at the end; first frame 39: 16.2 cm in Crag_A, the switch did not move him in this frame (0 before it); from (33.072, 0.712, 91.110) to (32.821, 0.722, 90.812) (39.0 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.8 m (x 0.7, -119.9 in), 225 deg, switch off: 1 frames, 0.0 cm at the end; first frame 39: 16.2 cm in Crag_A, the switch did not move him in this frame (0 before it); from (33.072, 0.712, 91.110) to (32.821, 0.722, 90.812) (39.0 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.8 m (x 0.7, -119.9 in), 225 deg, switch ON: 1 frames, 0.0 cm at the end; first frame 39: 16.2 cm in Crag_A, the switch did not move him in this frame (0 before it); from (33.072, 0.712, 91.110) to (32.821, 0.722, 90.812) (39.0 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 0.9 m (x 0.8, -119.6 in), 225 deg, switch ON: 1 frames, 0.0 cm at the end; first frame 51: 16.2 cm in Crag_A, the switch did not move him in this frame (3 before it); from (33.077, 0.718, 91.119) to (32.821, 0.729, 90.812) (40.0 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 1.7 m (x 0.7, -119.9 in), 225 deg, switch ON: 2 frames, 0.0 cm at the end; first frame 17: 15.7 cm in Crag_A_Snow, the switch did not move him in this frame (2 before it); from (33.566, 1.456, 91.966) to (33.537, 1.361, 91.937) (10.3 cm), in the air, deep before it 0.0 cm
+PRESS in the rock: 1.7 m (x 0.7, -119.9 in), 225 deg, switch ON: 2 frames, 0.0 cm at the end; first frame 17: 15.7 cm in Crag_A_Snow, the switch did not move him in this frame (2 before it); from (33.566, 1.456, 91.966) to (33.537, 1.361, 91.937) (10.3 cm), in the air, deep before it 0.0 cm
+PRESS in the rock: 1.0 m (x 0.6, -119.5 in), 225 deg, switch off: 1 frames, 0.0 cm at the end; first frame 41: 26.2 cm in Crag_A_Snow, the switch did not move him in this frame (0 before it); from (32.631, 0.435, 91.392) to (32.602, 0.422, 91.361) (4.5 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 1.0 m (x 0.6, -119.5 in), 225 deg, switch off: 1 frames, 0.0 cm at the end; first frame 41: 26.2 cm in Crag_A_Snow, the switch did not move him in this frame (0 before it); from (32.631, 0.435, 91.392) to (32.602, 0.422, 91.361) (4.5 cm), standing, deep before it 0.0 cm
+PRESS in the rock: 1.0 m (x 0.6, -119.5 in), 225 deg, switch ON: 1 frames, 0.0 cm at the end; first frame 41: 26.2 cm in Crag_A_Snow, the switch did not move him in this frame (0 before it); from (32.631, 0.435, 91.392) to (32.602, 0.422, 91.361) (4.5 cm), standing, deep before it 0.0 cm
+PRESS the way out: it moved him in 44 tries, 5 of them deeper in the rock than without it
