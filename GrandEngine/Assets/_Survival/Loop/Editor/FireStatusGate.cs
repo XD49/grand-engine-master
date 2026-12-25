@@ -29,6 +29,7 @@ namespace GE.Survival.Loop.EditorTools
             if (pw == null || !pw.Started || host == null) { Check(false, "the playground with the world's rigs did not come up"); Done(); yield break; }
             var rig = W; var o = O; var ls = L.settings; var pl = o.Valley.Player.transform; var g = o.Valley.Ground; var sn = o.Snow; var clock = o.Clock; var cam = o.Valley.Camera;
             Time.captureFramerate = 30;
+            GE.Survival.Core.OldHud.ShowTests = true; // the fire's words show, and are counted, only behind F12 since 12-25
             yield return Seconds(2f);
             GateInput.Begin(); yield return null; yield return null;
             yield return GateInput.Click(); yield return null;
