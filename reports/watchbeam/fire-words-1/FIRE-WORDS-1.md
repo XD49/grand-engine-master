@@ -17,7 +17,9 @@ Branch `survival/fire-words-1`, off build-1. Not merged. The words show only beh
 6. After the last change to the look or the words, the FireScene and Fire tests gave 188 of 190. The two red ones: the crib (seed 1, known, CRIB-1)
    and an ember case at 0.1 kW (point 5, now 0.15). After that only the test file and the gate changed; I reran the 7 tests of this
    branch (7 of 7) and the gate, not all 190.
-7. Right after a load, before the first count is done, the words are still empty for a moment (seen 2 times in the low-fire walk).
+7. **The words are still empty now and then while a count is running:** 5 readings in the two walks (3 in the night one, 2 in the
+   low-fire one), always marked "counting", with the look on the fire. Two are the first count after the load; three are later in the walk
+   (22:38, 01:24, 13:03), on fires of 1.5 to 8.6 kW. How long each lasted is not measured. Not mended here: it is the count, not the look.
 
 ## What changed
 
