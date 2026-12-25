@@ -1,10 +1,10 @@
    ok   the sleeper world and its HUD are there
    0_as_it_starts: nothing done, 10 s after the start
-      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, message; ring +19°; fire says ''; felt 18.6, life 100, warmth 100, wanted 0, Wandering; time runs x1.0
+      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, message; ring +19°; fire says ''; felt 18.5, life 100, warmth 100, wanted 0, Wandering; time runs x1.0
    ok   0_as_it_starts: one canvas (1)
    ok   0_as_it_starts: no text from anyone else 
    1_day: the clock set to noon
-      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign; ring +25°; fire says ''; felt 24.5, life 100, warmth 100, wanted 0, Wandering; time runs x1.0
+      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign; ring +24°; fire says ''; felt 24.3, life 100, warmth 100, wanted 0, Wandering; time runs x1.0
    ok   1_day: one canvas (1)
    ok   1_day: no text from anyone else 
    2_night: the clock set to the middle of the night
@@ -14,7 +14,7 @@
    other canvases with something in them: none
    ok   nobody else draws in the sleeper world (0 points)
    ok   35 test and help keys pressed in the play, 0 do something
-   ok   F12: test text comes on and the . key opens the Watcher's sliders (123804 points, sliders open True)
+   ok   F12: test text comes on and the . key opens the Watcher's sliders (123866 points, sliders open True)
    ok   F12 again: all of it is gone, the open sliders too (0 points)
    ok   the sliders are closed again and the switch is off
    ok   he takes the rifle from the hull (put there and back by the test)
@@ -39,7 +39,7 @@
    ok   5b_watcher_locked_night: one canvas (1)
    ok   5b_watcher_locked_night: no text from anyone else 
    6_at_the_laid_fire: noon; put before the sleeper's laid fire, looking at it
-      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warmth frost, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, prompt plate, prompt key, prompt word, aim; ring −9°; fire says ''; felt -8.5, life 100, warmth 70, wanted 0, Wandering; time runs x1.0
+      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warmth frost, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, prompt plate, prompt key, prompt word, aim; ring −8°; fire says ''; felt -8.1, life 100, warmth 70, wanted 0, Wandering; time runs x1.0
    ok   6_at_the_laid_fire: one canvas (1)
    ok   6_at_the_laid_fire: no text from anyone else 
    7_the_fires_words: its 4 twigs lit by the test 25 s before
@@ -51,12 +51,12 @@
    ok   7b_the_fires_words_night: one canvas (1)
    ok   7b_the_fires_words_night: no text from anyone else 
    ok   the raid runs
-   4_raid: noon; the sleeper's thaw forced warm so the raid comes at once; its machines and the shots are the game's own, 4 alive, the nearest 21 m off; he is kept alive by the test
-      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, aim; ring +22°; fire says ''; felt 22.5, life 100, warmth 100, wanted 68, Locked; time runs x1.0
+   4_raid: noon; the sleeper's thaw forced warm so the raid comes at once; its machines and the shots are the game's own, 5 alive, the nearest 22 m off; he is kept alive by the test
+      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds, aim; ring +22°; fire says ''; felt 21.8, life 100, warmth 100, wanted 68, Locked; time runs x1.0
    ok   4_raid: one canvas (1)
    ok   4_raid: no text from anyone else 
    8_pack: the pack opened by its key in the raid
-      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds; ring +22°; fire says ''; felt 22.4, life 100, warmth 100, wanted 68, Locked; time runs x1.0
+      on the screen: bar plate, life plate, life liquid, life glass, healing sign, warmth liquid, warmth glass, warming sign, gun plate, gun picture, gun spare sign, gun spare, gun rounds; ring +21°; fire says ''; felt 21.2, life 100, warmth 100, wanted 69, Locked; time runs x1.0
    ok   8_pack: one canvas (1)
    ok   8_pack: no text from anyone else 
    ok   the sleeper world: 10 places in the bar and 30 in the pack (10 and 30)
@@ -64,11 +64,11 @@
    ok   the sleeper world: two clicks move a stack of 6 from place 4 to 40, 11 things before and 11 after
    ok   the sleeper world: the right button takes half: 3 stay and 3 move
    ok   the sleeper world: a click outside drops the 3: 3 left, bundles on the ground 1 to 2, 4 places in use
-   ok   Alt+F5 saves, the switch off (saved (debug, world): 2598 KB, 56 pages)
+   ok   Alt+F5 saves, the switch off (saved (debug, world): 2618 KB, 57 pages)
    ok   Alt+F9 loads, the switch off (loaded (debug save)): he was 25 m away, now 0.0 m from where he saved
    ok   Alt+F9 leaves the falling snow alone 
    ok   the save of a play by hand is as before (there was none)
-   ok   Alt+R loads the scene again, the switch off: 1 time, 12.2 s; the old rig is gone True
+   ok   Alt+R loads the scene again, the switch off: 1 time, 13.0 s; the old rig is gone True
    ok   the world and the one HUD are up again
    ok   his hands are empty again after it, as at every start
    ok   it is the same world from its start: seed 1 (was 1), the clock -11 s from the hour of the first start, he is 0.0 m from where he woke the first time
