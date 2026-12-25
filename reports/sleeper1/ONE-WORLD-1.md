@@ -249,8 +249,8 @@ Facts: `reports/world/crash-watcher/facts34night_seed1.txt`.
 
 ### Weak points first
 - **Seed 2 is red on the night gate, check 4.** With the maze out he reaches the hull, but there is no standing way from his place to the wood pile (7 m). He sticks 3.5 m short on every trip. The probe put him back 4 times; warmth 0, health 6, 4 feeds. Cause not found. `cw34_seed2_maze_out.txt`.
-- **The sheet-loader coder reports a seed 1 red on their build** (1f88dd04e plus their loader): stuck between the hull nose and the snow bank, coming back with a lath. It does not repeat on this branch in 5 full seed 1 nights. Open.
-- **OPEN BUG, seed 1, cause unknown: he can stick between the hull nose and the snow bank, coming back from the wood pile with a lath.** My own run cw34_1e (seed 1, no loader, before the maze fix): stuck 11 times at (-22.8, -151.7) going toward (-22.6, -152.3); the probe put him at his place. That is 1 of 9 full seed 1 nights in my logs. The loader coder's red run is the same spot and leg (their lines name COL_BERM_Wedge_Nose_Open and HULL_Nose within 0.7 m, and the lath he carries). The nearest boulder was 12 m off, so the maze does not explain it. The Checker found the match; I had not listed it. A forced run carrying a lath through that gap is owed.
+- **The sheet-loader coder reports a seed 1 red on their build** (1f88dd04e plus their loader): stuck between the hull nose and the snow bank, coming back with a lath. It is the same spot as my own red run named in the next point: 1 of 9 full seed 1 nights in my logs. Open bug.
+- **OPEN BUG, seed 1, cause unknown: he can stick between the hull nose and the snow bank, coming back from the wood pile with a lath.** My own run cw34_1e (seed 1, no loader, before the maze fix): stuck 11 times at (-22.8, -151.7) going toward (-22.6, -152.3); the probe put him at his place. That is 1 of 9 full seed 1 nights in my logs. The loader coder's red run is the same spot and leg (their lines name COL_BERM_Wedge_Nose_Open and HULL_Nose within 0.7 m, and the lath he carries). The loader coder gives the nearest boulder as 12.4 m off (their note `cw34_seed1_stuck_at_the_pile.txt` in the shared notes folder; their measure, not mine), so the maze does not explain it. The Checker found the match; I had not listed it. A forced run carrying a lath through that gap is owed.
 - **Seed 2's stick is a different place:** about (21.9, -131.6), on the way OUT to the pile, hands empty.
 - **No plain Play has printed the "boulders taken out" line.** Only bot runs show it. The Lead's hand gate will be the first.
 - **The gate result lines for e355da9f3 are in `gates_e355da9f3.txt`**, with the edit-mode result line (598 passed, 1 failed of 608, 9 skipped).
@@ -267,7 +267,7 @@ The section above that says "NOT a game bug" is wrong. The Checker doubted it an
 - Seed 1, old route rule, the readout seeing everything but his own body: 18 stuck points, a boulder at chest height at all 18. The old 44.2 m way crosses the boxes of two boulders: 4.9 x 4.6 m, 2.4 m high, 10 m from the wake spot; 7.0 x 7.4 m, 3.3 m high, 16 m from it. `hull_creep_old_route_seed1.txt`. The run printed the wrong label for the route rule; the line is corrected in the file and says so.
 - He crept about 8 m in 90 s. He did not push one boulder for 80 s.
 - My earlier words "two wrong tries, the third works" were wrong: the second change already passed.
-- One red run before the fix (cw34_1e) also had him stuck 11 times coming back with lath 1. Not on the page before. Cause not named; not seen since.
+- One red run before the fix (cw34_1e) also had him stuck 11 times coming back with lath 1. Not on the page before. Cause not named. It is the open nose-and-bank bug in the weak points above.
 - **The fix:** `CrashWatchSettings.startMazeOff` (on). `CrashWatchRig.MazeOffTick` takes the maze's boulders out, the same way as the rock bank. The old worlds are unchanged. `-cwMaze` leaves it standing for a test (FORCED).
 - **Proof.** Seed 1, OLD route rule, maze out: hull in 18 s, stuck 0 (`cw34_seed1_walk_old_route_maze_out.txt`). Seed 2, maze left: no way, stuck 30 times, 2.0 m short (`cw34_seed2_walk_maze_left.txt`). Seed 2, maze out: hull in 12 s, stuck 0.
 - **What the director no longer sees on seed 1:** a group of 14 grey boulders with snow caps round (4, -148), about 20 m from where he wakes, toward the hull. On seed 2: 12 boulders round (28, -132), in and against the wreck.
@@ -277,6 +277,7 @@ The section above that says "NOT a game bug" is wrong. The Checker doubted it an
 - Every "Exception" line in the ten walk logs is a stack line of one URP warning: the shadow resolution of the extra lights is lowered so the shadow maps fit the atlas. 76 times in ten logs.
 - No real exception heads (no NullReference, no line starting with an exception name, no failed assertion).
 - The batch gates count 0.
+- The windowed gates count 4 (sleeper world), 46 (trail), 8 (HUD), 24 (legs) and 12 (walk) lines with the word. The Checker read the five logs: all are stack lines of the UI drawing code, none a real exception.
 
 ### The F key taking nothing: NOT a bug, one open case
 One run, seed 1, the bot standing still beside each kind of piece (cw35). FORCED: the probe shot the patrol and kept warmth and health full. `f_key_standing_still_seed1.txt`.
@@ -320,7 +321,7 @@ The code intends it. The gaze is called only by a sleeper core's beat: `WatchGaz
 | Walk gate | dead: froze carrying wood, 33 m from the sleeper. Not a blocker by the director's word |
 
 What changed colour or number on the way:
-- **cw29 was red once** on the join before the maze fix: 45 of 53 reached (84.9 %, limit 85 %). Green in 3 runs since (57 of 58, 55 of 57, and this one). Spread, not the maze: that raid is 350 m from it.
+- **cw29 was red once** on the join before the maze fix: 45 of 53 reached (84.9 %, limit 85 %). Green in 3 runs since (57 of 58, 55 of 57, and this one). The facts files of the red run and the two repeats: `cw29_join/`. Spread, not the maze: that raid is 350 m from it.
 - **The night gate's feeds come earlier with the foot prints:** the last at 06:12, was 06:23. None missed.
 - The snow fix changed no gate's colour. Stills of the crash site before and after it: `reports/sleeper1/snow_fix/`.
 
