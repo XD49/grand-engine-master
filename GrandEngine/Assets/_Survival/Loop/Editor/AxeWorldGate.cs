@@ -17,6 +17,7 @@ namespace GE.Survival.Loop.EditorTools
     // Windowed:  -executeMethod GE.Survival.Loop.EditorTools.LoopTools.AxeWorldGate
     public static partial class LoopTools
     {
+        public const string AxeStandIn = "STAND-IN clips (one-handed), not the final ones. Placed by the test: the tree, the lying trunk, the axe, where he stands.";
         public static void AxeWorldGate() => GateGo(AxeWorldRun(), SleeperStart.LoopScene, () => { sleeperOn = SleeperStart.Set(true); });
         public static string AxeClipFolder => Path.Combine(Path.GetTempPath(), "axe_mix");
 
@@ -30,7 +31,7 @@ namespace GE.Survival.Loop.EditorTools
             axeTex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0); axeTex.Apply(); RenderTexture.active = prev; File.WriteAllBytes(path, axeTex.EncodeToJPG(88));
         }
 
-        struct Blow { public float At, ClipS, W, Hips, Lean, HandUp, HandFwd, HeadCm, EdgeCm, ReachM; public bool Clip, Side; }
+        struct Blow { public float At, ClipS, W, Hips, Lean, HandUp, HandFwd, HeadCm, EdgeCm, ReachM, PalmCm, TurnDeg, BendDeg; public bool Clip, Side; }
         // the button held until done() or maxBlows: every frame filmed and measured
         static IEnumerator AxeChop(string cut, WorldPlayer wp, LoopSwing sw, System.Func<bool> done, int maxBlows, float afterS, List<Blow> blows, float[] seam, System.Action<string> log)
         {
@@ -65,7 +66,7 @@ namespace GE.Survival.Loop.EditorTools
             }
             GateInput.Mouse(false);
             // the axe's head to the wood it was going for, in the frame of each hit (the grip's own measure)
-            if (grip) { int bi = 0; for (int i = g0; i < grip.Samples.Count && bi < blows.Count; i++) { var sm = grip.Samples[i]; if (sm.Phase != "hit") continue; var b = blows[bi]; b.HeadCm = sm.HeadAimCm; b.EdgeCm = sm.EdgeAimCm; b.ReachM = sm.ArmToAimM; blows[bi++] = b; } }
+            if (grip) { int bi = 0; for (int i = g0; i < grip.Samples.Count && bi < blows.Count; i++) { var sm = grip.Samples[i]; if (sm.Phase != "hit") continue; var b = blows[bi]; b.HeadCm = sm.HeadAimCm; b.EdgeCm = sm.EdgeAimCm; b.ReachM = sm.ArmToAimM; b.PalmCm = sm.PalmCm; b.TurnDeg = sm.HandTurnDeg; b.BendDeg = sm.HandBendDeg; blows[bi++] = b; } }
             log($"{cut}: {n} blows in {frames} frames ({frames / 30f:0.0} s, filmed in {AxeClipFolder}); his right hand's longest step in one frame {worstHand * 100f:0} cm (at {worstAt:0.00} s, in the {worstPart}); where one swing goes into the next: hand at most {seam[0] * 100f:0} cm, hips {seam[1] * 100f:0.0} cm in the frame ({seam[2]:0} such frames); his feet over the whole cut: left moved in a box {(flMax - flMin).x * 100f:0} x {(flMax - flMin).z * 100f:0} cm, right {(frMax - frMin).x * 100f:0} x {(frMax - frMin).z * 100f:0} cm");
         }
         static void AxeBlows(string cut, List<Blow> blows, bool side, float hitClipS, float swingS, float[] seam)
@@ -75,7 +76,7 @@ namespace GE.Survival.Loop.EditorTools
             {
                 var b = blows[i]; hMin = Mathf.Min(hMin, b.Hips); hMax = Mathf.Max(hMax, b.Hips); lMin = Mathf.Min(lMin, b.Lean); lMax = Mathf.Max(lMax, b.Lean); if (b.Clip) clips++; if (Mathf.Abs(b.ClipS - hitClipS) < 0.02f) onHit++; if (b.W > 0.95f) full++; if (b.Side == side) sided++;
                 if (i > 0) worstGap = Mathf.Max(worstGap, Mathf.Abs(b.At - blows[i - 1].At - swingS));
-                s += $" [{i + 1}: {b.At:0.00} s, clip at {b.ClipS:0.00} s, on him {b.W:0.00}, hips {b.Hips * 100f:0} cm, chest leans {b.Lean:0} deg, hand {b.HandUp * 100f:0} cm up {b.HandFwd * 100f:0} cm ahead, axe head {b.HeadCm:0} cm from the aimed wood (edge {b.EdgeCm:0}; the wood {b.ReachM:0.00} m from his shoulder)]";
+                s += $" [{i + 1}: {b.At:0.00} s, clip at {b.ClipS:0.00} s, on him {b.W:0.00}, hips {b.Hips * 100f:0} cm, chest leans {b.Lean:0} deg, hand {b.HandUp * 100f:0} cm up {b.HandFwd * 100f:0} cm ahead, axe head {b.HeadCm:0} cm from the aimed wood (edge {b.EdgeCm:0}; the wood {b.ReachM:0.00} m from his shoulder), palm to handle {b.PalmCm:0.0} cm, the grip turned his hand {b.TurnDeg:0} deg from the clip's, hand bent {b.BendDeg:0} deg off the forearm]";
             }
             Debug.Log($"LOOPC   {cut}, the blows:{s}");
             float worstHead = 0f; int headSeen = 0; foreach (var b in blows) { if (b.ReachM > 0f) headSeen++; worstHead = Mathf.Max(worstHead, b.ReachM > 0f ? b.HeadCm : 999f); }

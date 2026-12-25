@@ -40,7 +40,7 @@ namespace GE.Survival.Loop
         [Tooltip("Off: the old look (the Pick body-local, empty hands)")] public bool On = true;
 
         // ---- gates ----
-        public struct Sample { public string Phase; public bool Side; public float PalmCm, HeadAimCm, EdgeAimCm, WristDeg, TwistDeg, LeanDeg, HandW, SteerDeg, ArmToAimM; public float At; }
+        public struct Sample { public string Phase; public bool Side; public float PalmCm, HeadAimCm, EdgeAimCm, WristDeg, TwistDeg, LeanDeg, HandW, SteerDeg, ArmToAimM, HandTurnDeg, HandBendDeg; public float At; }
         public readonly List<Sample> Samples = new List<Sample>();
         public bool InHand { get; private set; }          // the axe drawn in the hand (weight > 0.5)
         public float HandW => handW;                      // 1 = in the hand, 0 = on the back
@@ -83,6 +83,8 @@ namespace GE.Survival.Loop
         }
 
         Vector3? swingAim;
+        /// <summary>The hand's whole turn by the grip this frame, from the pose under it, deg; and the hand's bend off the forearm's line, deg</summary>
+        public float HandTurnDeg { get; private set; } public float HandBendDeg { get; private set; }
         void LateUpdate()
         {
             InHand = false; PalmCm = -1f; HasAim = false; LeanDeg = 0f;
@@ -203,6 +205,7 @@ namespace GE.Survival.Loop
             }
             // the wrist lays the handle (the across-the-palm line) toward the wanted way, as far as it bends
             var wr = Quaternion.Slerp(Quaternion.identity, Lay(across, fdir, Dfree, out float twist, out float bend), hw);
+            var handClip = hR.localRotation; // the hand as the pose under the grip left it (the clip's, on a clip)
             hR.rotation = wr * hR.rotation; WristDeg = bend; TwistDeg = twist;
             Frame(laR, hR, idxR, midR, litR, true, out fdir, out across, out var palm); F = Fist(laR, hR, midR, idxR);
 
@@ -232,11 +235,15 @@ namespace GE.Survival.Loop
                     var hr = hR.rotation; var hp0 = hR.position; Reach(uaR, laR, hR, hp0 + dlt, laR.position, 1f); hR.rotation = hr; pick.position += hR.position - hp0;
                 }
                 HeadAt = pick.TransformPoint(HeadLocal); EdgeAt = pick.TransformPoint(EdgeLocal);
+                // the step turned the hand and moved the fist: the palm and the handle's line are taken again, or the palm-to-handle measure below is the old one
+                Frame(laR, hR, idxR, midR, litR, true, out fdir, out across, out palm); D = pick.forward;
             }
+            // what the grip did to the hand in all (its turn from the pose under it), and how far the hand is bent off the forearm's line now
+            HandTurnDeg = Quaternion.Angle(handClip, hR.localRotation); HandBendDeg = Vector3.Angle(hR.position - laR.position, fdir);
             InHand = handW > 0.5f;
             if (InHand) PalmCm = DistToLine(palm, pick.position, D) * 100f;
             if (InHand && (hit || top))
-                Samples.Add(new Sample { Phase = hit ? "hit" : "top", Side = side, PalmCm = PalmCm, HeadAimCm = HasAim ? Vector3.Distance(HeadAt, AimAt) * 100f : -1f, EdgeAimCm = HasAim ? Vector3.Distance(EdgeAt, AimAt) * 100f : -1f, WristDeg = WristDeg, TwistDeg = TwistDeg, LeanDeg = LeanDeg, HandW = handW, SteerDeg = steerDeg, ArmToAimM = HasAim ? Vector3.Distance(S, AimAt) : -1f, At = Time.time });
+                Samples.Add(new Sample { Phase = hit ? "hit" : "top", Side = side, PalmCm = PalmCm, HeadAimCm = HasAim ? Vector3.Distance(HeadAt, AimAt) * 100f : -1f, EdgeAimCm = HasAim ? Vector3.Distance(EdgeAt, AimAt) * 100f : -1f, WristDeg = WristDeg, TwistDeg = TwistDeg, LeanDeg = LeanDeg, HandW = handW, HandTurnDeg = HandTurnDeg, HandBendDeg = HandBendDeg, SteerDeg = steerDeg, ArmToAimM = HasAim ? Vector3.Distance(S, AimAt) : -1f, At = Time.time });
         }
 
         // the hand's turn that lays the across-the-palm line toward want: first the forearm turns it about the fingers' line (up to
