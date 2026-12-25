@@ -1,0 +1,32 @@
+LOOPC ok: 0: the feet, the mover's packing and its fine snow layer are there (feet True, body True, pack True, layer True)
+LOOPC FOOT-PRINTS-1 in the crash world. The scene asks the feet for the track: True. Packing as the old body had it (MoveSettings.pack, unchanged): one pass presses 55% of the loose snow that is left, to 40% of its thickness; the same walker presses a point again only 4 s later. The walk reads the snow under his feet: True
+LOOPC ok: 0: a 30 m line to walk was found near the crash (open, no step over 25 cm a metre, at least 12 cm of loose snow on every metre; the least on it 20 cm)
+LOOPC   the line: from (7, -118) 30 m toward 23 deg, 12 m from where he woke; rifle in his hands True
+LOOPC   before the first pass: loose snow on the line 20.0 cm (mean of 25 places), no print: trodden width 0 cm
+LOOPC   pass 1: walked the line, the middle 20 m in 10.8 s = 1.85 m/s; feet landed 32, prints pressed 32, trace pieces 173; loose snow on the line after it 9.3 cm (the snow he walked through, as the walk read it: 20.0 cm); his feet stood 11.7 cm under the untouched snow top; the snow top itself fell 6.4 cm; trodden width 10 cm, deepest print 20.0 cm
+LOOPC ok: 1: pass 1: he walked the whole line
+LOOPC ok: 1: pass 1: his feet pressed prints (32 of 32 landings)
+LOOPC still trail_world_after_pass_1: FOOT-PRINTS-1, the crash world: the same 30 m line after pass 1 (same camera both times; after pass 1 he is the figure at the far end, after pass 4 he is behind the camera)
+LOOPC   pass 2: walked the line, the middle 20 m in 13.2 s = 1.52 m/s; feet landed 31, prints pressed 31, trace pieces 78; loose snow on the line after it 4.4 cm (the snow he walked through, as the walk read it: 17.1 cm); his feet stood 9.7 cm under the untouched snow top; the snow top itself fell 9.3 cm; trodden width 16 cm, deepest print 20.0 cm
+LOOPC ok: 1: pass 2: he walked the whole line
+LOOPC ok: 1: pass 2: his feet pressed prints (31 of 31 landings)
+LOOPC   pass 3: walked the line, the middle 20 m in 10.2 s = 1.96 m/s; feet landed 33, prints pressed 32, trace pieces 43; loose snow on the line after it 2.3 cm (the snow he walked through, as the walk read it: 14.0 cm); his feet stood 8.6 cm under the untouched snow top; the snow top itself fell 10.6 cm; trodden width 20 cm, deepest print 20.0 cm
+LOOPC ok: 1: pass 3: he walked the whole line
+LOOPC ok: 1: pass 3: his feet pressed prints (32 of 33 landings)
+LOOPC   pass 4: walked the line, the middle 20 m in 12.4 s = 1.61 m/s; feet landed 32, prints pressed 22, trace pieces 2; loose snow on the line after it 1.3 cm (the snow he walked through, as the walk read it: 11.8 cm); his feet stood 8.2 cm under the untouched snow top; the snow top itself fell 11.2 cm; trodden width 20 cm, deepest print 20.0 cm
+LOOPC ok: 1: pass 4: he walked the whole line
+LOOPC ok: 1: pass 4: his feet pressed prints (22 of 32 landings)
+LOOPC still trail_world_after_pass_4: FOOT-PRINTS-1, the crash world: the same 30 m line after pass 4 (same camera both times; after pass 1 he is the figure at the far end, after pass 4 he is behind the camera)
+LOOPC ok: 2: pass 1 packed the line further: loose snow 20.0 cm to 9.3 cm
+LOOPC ok: 2: pass 2 packed the line further: loose snow 9.3 cm to 4.4 cm
+LOOPC ok: 2: pass 3 packed the line further: loose snow 4.4 cm to 2.3 cm
+LOOPC ok: 2: pass 4 packed the line further: loose snow 2.3 cm to 1.3 cm
+LOOPC ok: 3: his own trail is easier: pass 3 at 1.96 m/s against pass 1 at 1.85 m/s (pass 2 1.52, pass 4 1.61)
+LOOPC ok: 4: he was put 910 m away and back
+LOOPC ok: 4: the ground left and came back: the prints and the packed path read the same (0 of 181 readings differ)
+LOOPC ok: 4: a track's soft edge is still a soft edge when the ground comes back: 25 of the 156 places read across the line before, 25 after
+LOOPC ok: 5: after the save and the load the soft edges are the same: 25 before, 25 after
+LOOPC   "saved (debug, world): 2430 KB, 51 pages", then "loaded (debug save)": he stands 12.1 m from where he was saved, 1.3 m from where he woke (not a check: where a load puts him is the crash world's own rule)
+LOOPC ok: 5: after the save and the load the prints and the packed path read the same (0 readings differ)
+LOOPC errors logged: 0
+LOOPC GATE PASSED
