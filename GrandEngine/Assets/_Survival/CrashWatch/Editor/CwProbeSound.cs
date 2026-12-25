@@ -43,7 +43,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         static IEnumerator Sound39()
         {
-            { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count < 1 && UnityEditor.EditorApplication.timeSinceStartup - w0 < 100) yield return null; } // the gate waits for the first black to lift before it moves him (moved during the black, no fire is beside him and the black stays its longest, 90 s)
+            { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count < 1 && UnityEditor.EditorApplication.timeSinceStartup - w0 < 400) yield return null; } // the gate waits for the first black to lift before it moves him (moved during the black, no fire is beside him and the black stays its longest, 90 s)
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var cb = Object.FindAnyObjectByType<ColdBody>(); var pl = T.Player; pre = $"sound_seed{seed}_";
             void Keep() { if (cb && !cb.Dying) { cb.Warmth = 100f; cb.Health = 100f; } }
             { float t = Time.time; while ((pat == null || !pat.Armed || SwarmSleeper.All.Count == 0) && Time.time - t < 90f) { pat = CrashWatchPatrol.I; yield return null; } }

@@ -1251,6 +1251,22 @@ namespace GE.Survival.CrashWatch.EditorTools
                     yield return Seconds(4f); Check(t.Falling || !ax.Trees.Contains(t), $"a stand tree is felled by the axe's own strike: {n} strikes (it needs {need}); wood pieces in the world {pieces0} -> {W.W.Pieces.Count}");
                 }
             }
+            // ---- the axe on a small machine (the Lead 12-26: the axe hurt no enemy in this world) ----
+            {
+                var liAx = Object.FindAnyObjectByType<GE.Survival.Loop.LoopInventory>(); var fcAx = Object.FindAnyObjectByType<GE.Survival.Core.FollowCamera>();
+                O.Move.Place(sp, 0f); cb.Warmth = 100f; cb.Health = 100f; sw.Clear(); int madeAx = p.SpawnPatrol(1, 1);
+                if (liAx.Inv.CountOf("axe") == 0) liAx.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", 999));
+                int slotAx = -1; for (int i = 0; i < liAx.Inv.BarSlots; i++) if (liAx.Inv.Slots[i].Id == "axe") slotAx = i; liAx.Inv.Selected = slotAx;
+                int k0Ax = -1; float t0Ax = Time.time; float nearAx = 99f;
+                while (Time.time - t0Ax < 60f) { cb.Warmth = 100f; cb.Health = 100f; nearAx = 99f; for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) { float m = Flat(sw.Pos[k] - O.Valley.Player.transform.position).magnitude; if (m < nearAx) { nearAx = m; k0Ax = k; } } if (k0Ax >= 0 && nearAx < 1.8f) break; yield return null; }
+                float hp0Ax = k0Ax >= 0 ? sw.Hp[k0Ax] : -1f; int hits0Ax = p.AxeMachineHits, kills0Ax = sw.Kills; bool gunOffAx = p.Gun && !p.Gun.enabled;
+                float t1Ax = Time.time; In5.Mouse(true); { var lcAx = Object.FindAnyObjectByType<GE.Survival.Loop.LoopCraft>(); if (lcAx) lcAx.GateChop = true; }
+                while (Time.time - t1Ax < 6f && p.AxeMachineHits == hits0Ax) { cb.Warmth = 100f; cb.Health = 100f; if (k0Ax >= 0 && sw.IsAlive(k0Ax) && fcAx) { var d = sw.Pos[k0Ax] - fcAx.transform.position; fcAx.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; } In5.Tick(); yield return null; }
+                In5.Mouse(false); { var lcAx = Object.FindAnyObjectByType<GE.Survival.Loop.LoopCraft>(); if (lcAx) lcAx.GateChop = false; } In5.Tick(); yield return Seconds(0.3f);
+                float hp1Ax = k0Ax >= 0 && sw.IsAlive(k0Ax) ? sw.Hp[k0Ax] : 0f;
+                Check(madeAx == 1 && slotAx >= 0 && gunOffAx && p.AxeMachineHits > hits0Ax && (hp1Ax < hp0Ax || sw.Kills > kills0Ax), $"the axe on a small machine: {madeAx} came, it was {nearAx:0.0} m off; the axe in his hand (bar place {slotAx + 1}), the rifle's script off {gunOffAx}; the swing asked for by the gate (FORCED: LoopCraft.GateChop stands in for the left mouse, which needs a locked cursor, and the gate turned the camera to it; the swing, its hit moment and the hit are the game's own): swings that landed on a machine {hits0Ax} -> {p.AxeMachineHits}; its health {hp0Ax:0} -> {hp1Ax:0}, kills {kills0Ax} -> {sw.Kills}");
+                liAx.Inv.Selected = -1; sw.Clear(); yield return Seconds(0.5f);
+            }
             // ---- the second group and midnight (forced here: the switch is off by default) ----
             {
                 O.Move.Place(sp, 0f); cb.Warmth = 100f; cb.Health = 100f; int made = p.SpawnPatrol(3, 1); yield return Seconds(6f); float d0 = 0f; for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) d0 += Flat(sw.Pos[k] - sp).magnitude;
