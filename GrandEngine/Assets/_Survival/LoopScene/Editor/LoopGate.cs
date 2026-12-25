@@ -716,7 +716,11 @@ namespace GE.Survival.LoopScene.EditorTools
             else
             {
                 var to = Flat(thin.At - pl.position).normalized; var stand = thin.At - to * (1.0f + thin.ButtCm * 0.005f); stand.y = O.Valley.Ground.SurfaceHeight(stand.x, stand.z);
-                yield return Walk(stand, "to a thin dead tree for the axe"); yield return LookAt(thin.At + Vector3.up, () => true);
+                yield return Walk(stand, "to a thin dead tree for the axe");
+                // AXE-MIX-1 round 4 (Coder 5): Walk stops up to 0.8 m short of the stand, so up to 1.9 m from the tree; the axe's reach is 1.5 m since 12-25 (was 2.6), and outside it no swing starts. Close in to 1.2 m.
+                { var wk = O.Valley.Player; var wi = Object.FindAnyObjectByType<GE.Survival.Core.WalkerInput>(); if (wi) wi.enabled = false; float tw = Time.time; while (Time.time - tw < 15f && Flat(thin.At - wk.transform.position).magnitude > 1.2f) { var v = Flat(thin.At - wk.transform.position); wk.Yaw = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; wk.Move = new Vector2(0f, 1f); wk.Sprint = false; Frame(); yield return null; } wk.Move = Vector2.zero; if (wi) wi.enabled = true; Frame(); yield return null; }
+                Debug.Log($"LOOPA swing axe: he stands {Flat(thin.At - pl.position).magnitude:0.00} m from the tree's middle (the axe's reach {axe.treeReach:0.00} m)");
+                yield return LookAt(thin.At + Vector3.up, () => true);
                 int c0 = sw.Contacts.Count, fr = 0, un = 0;
                 yield return HoldMouse(8f, () => thin.Falling, (f, u) => { fr = f; un = u; });
                 Debug.Log($"LOOPA swing axe, real mouse held: {sw.Contacts.Count - c0} contacts, tree {thin.ButtCm:0} cm falling {thin.Falling}; unfocused {un} of {fr} frames");
