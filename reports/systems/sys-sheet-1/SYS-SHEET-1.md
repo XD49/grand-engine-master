@@ -96,6 +96,7 @@ The loader's coder doubted `check.log_flame_hull_min`. The doubt was right: the 
 | World, Cold, Fire, Guns, Finds, Enemies, Raid, Patrol, Sleeper | Each number once: today's in yellow, the planned one in blue beside it, lowest and highest. Below: what follows from it |
 | Tiers | Tiers 1 to 8. Only tier 1 is in the game |
 | Raid curve | Empty tables for the new raid, for the director to fill. Not in the game and not sent to it: [RAID-CURVE.md](RAID-CURVE.md) |
+| Gear tier 1 | A proposal: what he can make in tier 1, the price, and how many sieges and trips that takes. Not in the game and not sent to it: [SYS-GEAR-1.md](../sys-gear-1/SYS-GEAR-1.md) |
 | To game | The 101 numbers and 21 results the game reads |
 | Check | The 21 results, with a place for the game's own |
 | Old copies | 66 old copies in the game's files that the game does not use |

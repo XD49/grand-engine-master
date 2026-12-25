@@ -39,4 +39,10 @@ PASS the game prints the same results
 PASS the game prints another result RESULT DIFFERS  check.day_empty_s: sheet 160.256, game 128.205. A rule has changed
 PASS Raid curve: every number cell is empty but the one the director gave (exploring starts at 1) [('raise.explore', 2, 1)]
 PASS Raid curve: nothing of it goes to the game 
+PASS Gear: sieges, wrecks and trips, counted again one by one [[4, 1, 0, 6], [9, 2, 1, 13]]
+PASS Gear: the 36 standing times, stepped second by second 
+PASS Gear: six numbers changed together: all counts and the cold still agree [[9, 0, 15, 25], [18, 2, 31, 52]]
+PASS Gear: a piece of lining for 2 cores: 7 sieges and 12, not 4 and 9 [[7, 1, 0, 9], [12, 2, 1, 16]]
+PASS Gear: 3 of 10 sieges fail / box of 6 / the same box changed on the tab Finds [[[6, 1, 0, 8], [13, 2, 1, 17]], [[4, 1, 4, 10], [9, 2, 13, 25]]]
+PASS Gear: nothing of the tab goes to the game 
 ALL PASS

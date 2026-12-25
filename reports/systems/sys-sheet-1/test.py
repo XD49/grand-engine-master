@@ -63,4 +63,35 @@ import raid_plan as RP
 W=load_workbook("sheet_v1.xlsx")[RP.TAB]; filled=[(v[0],i,W.cell(y,i+1).value) for y,k,v in RP.rows() if k=="row" and v[0] and v[0].startswith("ra") for i in(2,3,4,5) if isinstance(W.cell(y,i+1).value,(int,float))]
 ok("Raid curve: every number cell is empty but the one the director gave (exploring starts at 1)",filled==[("raise.explore",2,1)],filled)
 ok("Raid curve: nothing of it goes to the game",not [n for n in names if n.startswith(("raid.level","raid.ring","raise."))])
+import gear_plan as GP
+from unittest.mock import MagicMock
+AT=GP.draw(MagicMock(),lambda *a,**k:MagicMock(),MagicMock(),0,0,0,0,lambda a,v:"0"); GN=len(GP.ITEMS); G0=5; up=lambda a,b:math.ceil(a/b-1e-9)
+def gear(p,ch):       # the tab with some cells changed, counted by Excel
+    wb=load_workbook("sheet_v1.xlsx"); w=wb[GP.TAB]
+    for c,v in ch.items():
+        t,a=c.split("!") if "!" in c else (GP.TAB,c); wb[t][a]=v
+    wb.save(p); subprocess.run(["powershell","-NoProfile","-ExecutionPolicy","Bypass","-File","recalc.ps1",p.replace("/","\\")],check=True); return load_workbook(p,data_only=True)[GP.TAB]
+def again(w,q):       # the same counts by walking siege by siege and trip by trip
+    v=lambda k:w[AT[k]].value; n=[(w.cell(G0+i,13 if q=="b" else 14).value or 0,[w.cell(G0+i,c).value or 0 for c in range(4,12)]) for i in range(GN-1)]
+    need=[sum(a*x[j] for a,x in n) for j in range(8)]; cl,me,po,sm,ch,gu,co,_=need; s=0; have=[0,0,0]
+    while have[0]<co-1e-9 or have[1]<sm or have[2]<ch: s+=1; have=[s*v("cores")*(1-v("fail")/10),s*v("sm"),s*v("ch")]
+    hi=0
+    while hi*v("gu")<gu: hi+=1
+    mags=max(0,s*(v("shot")-v("box"))-v("had")); me+=mags*(w.cell(G0+GN-1,5).value or 0); po+=mags*(w.cell(G0+GN-1,6).value or 0); lo=0
+    while (hi+lo)*v("me")<me or (hi+lo)*v("po")<po: lo+=1
+    b=0
+    while v("cl0")+b*v("cl")<cl: b+=1
+    pil=1 if n[2][0]>0 else 0; return dict(siege=s,high=hi,mag=mags,wreck=lo,bodies=b,pilot=pil,all=s+hi+lo+pil)
+def same(w): return all(abs(w[AT[k+"_"+q]].value-x)<1e-9 for q in "bc" for k,x in again(w,q).items())
+show=lambda w:[[w[AT[k+"_"+q]].value for k in("siege","high","wreck","all")] for q in "bc"]
+W=load_workbook("sheet_v1.xlsx",data_only=True)[GP.TAB]; ok("Gear: sieges, wrecks and trips, counted again one by one",same(W),show(W))
+def stand(w,i,h):     # minutes standing at a height, second by second
+    r=int(AT[f"gear{i}"][1:]); d,k=w.cell(r,2).value,w.cell(r,3).value; wd=w[AT["wind"]].value*min(2,1+.0033*h)+min(1.5,.05*max(0,h-20)); a=day-.06*h; f=a+(chill(a,wd)-a)*min(1,max(0,wd-k))+d
+    return "all day" if f>=0 or live(f,dt=.05)/60>=N["world.day_min"] else live(f,dt=.05)/60
+def cold_same(w): return all((x==y) if isinstance(x,str) or isinstance(y,str) else abs(x-y)<.02 for i in range(6) for c,h in zip("DEFGHI",GP.HEIGHTS) for x,y in [(w[AT[f"cold{i}{c}"]].value,stand(w,i,h))])
+ok("Gear: the 36 standing times, stepped second by second",cold_same(W))
+lin=G0+3; w2=gear(TMP+"/g1.xlsx",{f"J{lin}":2,AT["fail"]:3,AT["box"]:6,AT["piece"]:2,AT["wind"]:2,"M9":0}); ok("Gear: six numbers changed together: all counts and the cold still agree",same(w2) and cold_same(w2) and show(w2)!=show(W),show(w2))
+w3=gear(TMP+"/g2.xlsx",{f"J{lin}":2}); ok("Gear: a piece of lining for 2 cores: 7 sieges and 12, not 4 and 9",show(w3)[0][0]==7 and show(w3)[1][0]==12 and w3[AT["step7"]].value==7,show(w3))
+w4=gear(TMP+"/g3.xlsx",{AT["fail"]:3}); w5=gear(TMP+"/g4.xlsx",{AT["box"]:6}); w6=gear(TMP+"/g5.xlsx",{"Finds!C%d"%[r[0].row for r in load_workbook("sheet_v1.xlsx")["Finds"].iter_rows(max_col=1) if r[0].value=="sleeper.box_magazines"][0]:6}); ok("Gear: 3 of 10 sieges fail / box of 6 / the same box changed on the tab Finds",same(w4) and same(w5) and show(w5)==show(w6),[show(w4),show(w5)])
+ok("Gear: nothing of the tab goes to the game",not [r for r in raw if "gear" in r[0].lower()] and not [1 for r in load_workbook("sheet_v1.xlsx")["To game"].iter_rows(values_only=True) for c in r if c and GP.TAB in str(c)])
 print("ALL PASS" if not bad else f"{bad} FAIL"); sys.exit(bool(bad))

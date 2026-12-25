@@ -1,6 +1,6 @@
 # SYS-SHEET-1: builds the workbook (sheet_v1.xlsx) and homes.csv from data.py. Then recalc.ps1 (Excel) and export.py make numbers.csv
 import sys,os,re,csv; sys.dont_write_bytecode=True; HERE=os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE); sys.path[:0]=[HERE]+[p for p in [os.environ.get("PYLIB","")] if p]
-import data as D, check_drift as K, raid_plan as RP
+import data as D, check_drift as K, raid_plan as RP, gear_plan as GP
 from openpyxl import Workbook
 from openpyxl.styles import Font,PatternFill,Alignment,Border,Side
 from openpyxl.formatting.rule import FormulaRule
@@ -178,6 +178,8 @@ for y,k,v in RP.rows():
         elif i in(2,3,4,5) and (x is None or (v[0],i) in RP.DECIDED): put(ws,c,x,BLU,A(bold=True)); ws[c].border=BOX
         elif x: put(ws,c,x,font=A(color="5A6670",size=9 if i==0 else 10) if i!=1 else None,wrap=True)
     ws.row_dimensions[y].height=42 if k=="head" else 27 if len(str(v[-1]))>84 else 17
+# Gear, tier 1: a proposal with live counts. No status, no export
+ws=tab(GP.TAB,"B5",GP.WID,GP.HEAD,GP.SUB); GP.AT=GP.draw(ws,put,A,HEAD,BLU,GRY,BOX,wc)
 # To game
 ws=wb.create_sheet("To game"); order=["name","value","unit","lowest","highest"]
 for i,(h,w) in enumerate(zip(order,[30,16,14,12,12])): ws.column_dimensions[chr(65+i)].width=w; put(ws,f"{chr(65+i)}1",h,font=A(bold=True))
@@ -229,16 +231,16 @@ P("Try this","Go to Enemies. Change the health of the small machine from 20 to 3
 def L(t,d): P(t,d+"."); ws[f"A{y-1}"].hyperlink=f"#'{t}'!A1"; ws[f"A{y-1}"].font=A(bold=True,color="1F5FA8",underline="single")
 P("Your tabs","Each number of the game stands here once.",SUB,True)
 for t,d in SUBT.items(): L(t,d)
-L(RP.TAB,"Empty tables for the new raid: by level, by place, by action. Not in the game yet"); y+=1; P("Not for tuning","Grey tabs at the end. They show the same names again, for the coders. You never need to change anything there.",SUB,True)
+L(RP.TAB,"Empty tables for the new raid: by level, by place, by action. Not in the game yet"); L(GP.TAB,"What he makes in tier 1, what it costs, and how many sieges and wreck trips that takes. A proposal, not in the game"); y+=1; P("Not for tuning","Grey tabs at the end. They show the same names again, for the coders. You never need to change anything there.",SUB,True)
 for t,d in [("Tiers","How tiers 2 to 8 would grow. Not in the game"),("To game","The list the game will read. Only formulas. File, Download, CSV"),("Check","Results to compare with what the game works out itself"),("Old copies","Old copies of numbers in the game's files. The game does not use them")]: L(t,d)
 y+=1
 P("Out of range now",'=IF(SUMPRODUCT(--('+")+(".join(f"COUNTIF('{t}'!$H$5:$H$120,\"OUT\")+COUNTIF('{t}'!$H$5:$H$120,\"EMPTY\")>0" for t in TABS)+'))=0,"Nothing","See the red cells on: "&'+"&".join(f"IF(COUNTIF('{t}'!$H$5:$H$120,\"OUT\")+COUNTIF('{t}'!$H$5:$H$120,\"EMPTY\")>0,\"{t} \",\"\")" for t in TABS)+")"); y+=1
-P("Not in version 1","Walking and climbing, the Watcher, the look, the sound, walls and building, food, vehicles, crafting costs beyond the clothes."); P("","How warm a fire feels at each distance, how fire spreads, and how many of his shots miss."); P("","How often each drop grade comes, and what it adds. No number exists yet.")
+P("Not in version 1","Walking and climbing, the Watcher, the look, the sound, walls and building, food, vehicles, crafting costs beyond the clothes and the proposal on the tab Gear tier 1."); P("","How warm a fire feels at each distance, how fire spreads, and how many of his shots miss."); P("","How often each drop grade comes, and what it adds. No number exists yet.")
 for t in TABS:
     w=wb[t]; w.conditional_formatting.add("H5:H120",FormulaRule(formula=['OR($H5="OUT",$H5="EMPTY")'],fill=RED,font=Font(bold=True))); w.conditional_formatting.add("C5:C120",FormulaRule(formula=['OR($H5="OUT",$H5="EMPTY")'],fill=RED))
 start.conditional_formatting.add("B5:B60",FormulaRule(formula=['LEFT($B5,7)="See the"'],fill=RED))
 for c,v in PEND: c.value=re.sub(r"\{([\w.]+)\}",lambda m:REF[m[1]],v)
-wb[RP.TAB].sheet_properties.tabColor="6FA8DC"
+wb[RP.TAB].sheet_properties.tabColor=wb[GP.TAB].sheet_properties.tabColor="6FA8DC"
 for t in ("Tiers","To game","Check","Old copies"): wb[t].sheet_properties.tabColor="9AA3A9"
 for w in wb: w.page_setup.orientation="landscape"; w.page_setup.fitToWidth=1; w.page_setup.fitToHeight=0; w.sheet_properties.pageSetUpPr.fitToPage=True
 wb.save("sheet_v1.xlsx"); print("numbers to the game",nnum,"| check results",len(CH),"| homes",len(rows),"of them copies",ncopy,"| numbers with homes that differ",several,"| rows in To game",ytg)
