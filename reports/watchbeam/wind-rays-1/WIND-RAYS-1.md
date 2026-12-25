@@ -53,9 +53,15 @@ Where the answer is on the edge, spreading changed nothing, while asking the sam
 
 On the mean the cost is the same (0.02 to 0.03 ms a step; 0.23 on the wide pile): spreading moves the work, it does not save any.
 
-## What I would do
+## Ruling (Lead, 12-26): not taken now
 
-Two a step is safe for the answer in all I tried, and it cuts the one bad step, that of wood lying wide (11.7 to 4.0 ms). If piles that wide are
-common in play it is worth taking; for a normal camp fire it is not needed. The Lead decides.
+Ordinary fires gain nothing, so the game stays as it is. Branch and switch (off) stay, for the day wide wood burns in real play.
+
+**For that day, a burning wall of the player's building, as the game is (worked out, not run):** the rays go by 1 m squares of ground under the
+wood, not by pieces, so 40 to 80 pieces stacked in one 5 m wall ask 5 to 12 squares: about 1 to 2 ms in one step (0.17 ms a square on the
+mean of the wide pile), about 3.5 ms at its worst rate (0.29 ms a square), once every 2 s. A whole 5 x 5 m building with its floor burning is
+up to 36 squares: about 6 ms, 10 ms at the worst rate. This holds if all squares are first asked in the same step; a fire that creeps along the
+wall splits them by itself. Rays only: the heat of 40 to 80 pieces comes on top and was not measured. Small fires had single steps far dearer a
+square (5.7 ms for at most 3), so a lone worse step can come. Two a step was safe for the answer in all I tried.
 
 Facts: `facts/*.txt`, one file a run.
