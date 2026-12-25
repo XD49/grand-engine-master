@@ -5,7 +5,7 @@ HEAD=["What he makes at the bench","Track","Status","Cloth","Metal","Powder","Sm
 NONE=dict(cl=0,me=0,po=0,sm=0,ch=0,gu=0,co=0,st=0); K=list(NONE)
 def I(key,name,track,status,cheap,dear,gives,where,other="",**c): return dict(key=key,name=name,track=track,status=status,cheap=cheap,dear=dear,gives=gives,where=where,other=other,cost={**NONE,**c})
 ITEMS=[
-I("bench","Bench (made by hand)","Both","In the game",1,1,"Everything below is made at it.","Any wood, at the crash",st=12),
+I("bench","Bench (made by hand)","Both","In the game",1,1,"Everything below is made at it.","Thin dead trees at the crash. 12 sticks where the stick rules are on, as in the playground",other="4 thin dead wood"),
 I("clothes","Warm clothes","Up","Decided","=1","=1","The first craft. By day low ground feels like 0, so the day is free.","Dead soldiers on low ground, near","the dead man's coat",cl="={clothes.cloth}"),
 I("suit","Flight suit, mended","Up","Asked before, open",1,1,"Found on the dead pilot, not made. If it is found torn, 3 cloth mend it. If not, put 0 in Cloth.","Pilot at 25 to 45 m, 4 to 6 minutes from the crash","the torn suit",cl=3),
 I("lining","Core lining, one piece (3 at most)","Up","New, mine",3,3,"One degree warmer each, under any clothes. No fuel. So every siege makes him warmer at once.","Core: a sleeper. No height rule, the first about 400 m from the crash. The heat track is paid by fights",cl=1,sm=1,co=1),

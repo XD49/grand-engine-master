@@ -21,6 +21,7 @@ The numbers are on the tab **Crafting** of the [Balance sheet v1](https://docs.g
 - He makes tools and clothes at the bench, not anywhere. (Decided) By hand he makes only the axe and the bench, as in the game today.
 - He clicks the picture. (Decided, UI-BENCH-3) The 3 s is a stand-in. Today the clothes are made at once.
 - Materials count from his pack and from 5 m around the bench. Wood in a fire never counts. (Systems' pick. Today only logs count, within 4.5 m, and the reeds only from the pack.)
+- The bench costs 4 pieces of thin dead wood in the crash world. (In the game: `LoopSettings.cs:98`, `LoopCraft.cs:326-327`, read at fbb1c412a, not run.) Corrected: this page said 12 sticks. Those count only in the playground scenes, where the stick rules are on.
 - The reason to come home: metal is heavy, and only the bench turns it into something.
 
 ## The four recipes
@@ -88,7 +89,7 @@ Code facts are read from `survival/sleeper-1` at `fbb1c412a`. I did not run the 
 | 9 | Weight of one metal | 20, so about 17 in one trip | More trips, and the sledge matters more |
 | 10 | How near the bench a material counts | 5 m. The game has 4.5 m, for logs only | He sorts less at home |
 | 11 | Seconds to make a thing | 3 | More waiting at the bench |
-| 12 | Sticks in the bench | 12, as in the game | A later first craft |
+| 12 | Wood in the bench | 4 pieces of thin dead wood, as in the crash world today | A later first craft |
 
 The weights of the other things follow SYS-CARRY-1 and need no new answer.
 

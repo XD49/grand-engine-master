@@ -1,5 +1,7 @@
 # SYS-SHEET-RAID-1: the raid curve, empty tables
 
+> **26 December:** the tables now hold Systems' stand-ins. See [RAID-CURVE-2](../raid-tables-1/RAID-CURVE-2.md) and [ATTENTION-1](../raid-tables-1/ATTENTION-1.md). The rules and the loader plan below still count. Where this page says the cells are empty, or that tests keep them empty, it describes the first version. The picture below is also the first version. The row for a tier 4 siege is gone, and a row for a running daughter foundry is new.
+
 A new tab, **Raid curve**, stands in the [Balance sheet v1](https://docs.google.com/spreadsheets/d/1iL-MVWK9eMLzx71ly6Z1ksvslRIl-EoKffEMy6at3Kg/edit). It holds the raid rules decided on 25 December. The cells are empty: every number is the director's.
 
 ![The tab Raid curve](RAID-CURVE_picture.png)

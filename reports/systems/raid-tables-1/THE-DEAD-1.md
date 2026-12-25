@@ -1,0 +1,74 @@
+# THE-DEAD-1: the bodies, and who comes for them
+
+The table stands in the [Balance sheet v1](https://docs.google.com/spreadsheets/d/1iL-MVWK9eMLzx71ly6Z1ksvslRIl-EoKffEMy6at3Kg/edit), tab **The dead**.
+
+![The dead](THE-DEAD-1_picture.png)
+
+## Weak points first
+
+1. **Two rules work against each other.** A raid ends only when he escapes, so he must run away from his loot. He picks up during the fight, or he comes back later.
+2. **We do not know how many bodies the game can hold.** 384 is the drawing limit in the code today. The count (CORPSE-COUNT-1) is not back.
+3. **The new curve makes more bodies.** A siege of 3 minutes sends 203 machines. Two such fights pass 384.
+4. **How long the loot lies is not confirmed.** The director said "loot stay until day". Night is the Lead's reading.
+5. **Scavengers could become a chore.** After every fight he must guard the field or lose parts.
+6. **Neither machine exists.** The hauler and the scavenger have no model, no moves and no sound.
+7. **"Hauler" is now two machines.** The big raid machine has the same name. One needs a new one.
+8. **Night attacks are few today.** Halving them near a taken daughter foundry may not be felt.
+
+## The bodies
+
+- A body stays, and it is the loot. (Decided.) Today it sinks away after 8 seconds.
+- A whole raid of today leaves 84 bodies. Four of them hold a machine's part, with CRAFT-1's stand-ins. The charger's part comes on top.
+- If there are too many, the oldest body goes first, but its part stays. (My pick.)
+
+## The hauler
+
+- It comes only at night, and it never makes a raid stronger. (Decided.)
+- It comes 2 minutes after dark, to the one place with the most bodies, and only if 20 or more lie there. (Stand-ins.)
+- It takes 20 bodies a minute, so a raid of 84 takes 4 minutes.
+- What it does not reach lies there the next day. (My pick.)
+
+## The scavengers
+
+- Small robots come to loot, they also roam, and he must fight them. (Decided.)
+- Two come, 3 minutes after the fight. (Stand-ins.)
+- One strips a body in 30 seconds. Two of them need 21 minutes for 84 bodies, about one day.
+- Each has the health of two small machines. Killed, it drops what it took. (Stand-in and my pick.)
+- One pair roams by day. It bites only when he comes near. (Stand-in and my pick.)
+
+## A taken daughter foundry
+
+- Fewer patrols near it, fewer attacks at night, its loot, and maybe an outpost. (Decided, like a nest in Factorio.)
+- Half the patrols and half the night attacks, 1,500 m around it. (Stand-ins.)
+- It stays so for the whole game. (My pick.)
+- Entering a running one brings a big raid at once. (Decided.) Its start level is on [the raid curve](RAID-CURVE-2.md).
+
+## Numbers that need the director
+
+| # | Number | Stand-in | If higher |
+|---|---|---|---|
+| 1 | The hauler comes after dark | 2 minutes | More time to fetch loot in the dark |
+| 2 | Fewest bodies that call it | 20 | It is seen less often |
+| 3 | Bodies it takes | 20 a minute | Less time to save the rest |
+| 4 | Places in one night | 1 | Less loot is left the next day |
+| 5 | Scavengers come after a fight | 3 minutes | More quiet time to loot |
+| 6 | How many come | 2 | Harder, and loot goes faster |
+| 7 | Seconds for one body | 30 | More loot is left for him |
+| 8 | Health of one, in small machines | 2 | A longer fight |
+| 9 | Pairs that roam by day | 1 | A busier world |
+| 10 | How far a taken daughter foundry works | 1,500 m | More quiet land |
+| 11 | Patrols left near it | half | Less reward |
+| 12 | Night attacks left near it | half | Less reward |
+
+The most bodies at once is not a question of taste. CORPSE-COUNT-1 will give it.
+
+## Questions for the director
+
+1. **Does the loot lie until night, or until the next day?** My pick: until night. It is already on the CRAFT-1 card.
+2. **Can he fight the hauler?** Nothing is decided. My pick: no, not in tier 1. He hides and watches it.
+3. **Does a taken daughter foundry stay taken?** My pick: yes.
+
+## Not checked
+
+- Nothing was run in the game.
+- "Today" means read in the code at fbb1c412a.

@@ -60,8 +60,21 @@ p=os.path.join(TMP,"game.csv"); R=[(k,v) for k,v in N.items() if k.startswith("c
 csv.writer(open(p,"w",newline="")).writerows(R); ok("the game prints the same results",drift(csvres=p)[0]==0)
 csv.writer(open(p,"w",newline="")).writerows([(k,v*.8 if k=="check.day_empty_s" else v) for k,v in R]); n,o=drift(csvres=p); ok("the game prints another result",n==1,o[0])
 import raid_plan as RP
-W=load_workbook("sheet_v1.xlsx")[RP.TAB]; filled=[(v[0],i,W.cell(y,i+1).value) for y,k,v in RP.rows() if k=="row" and v[0] and v[0].startswith("ra") for i in(2,3,4,5) if isinstance(W.cell(y,i+1).value,(int,float))]
-ok("Raid curve: every number cell is empty but the one the director gave (exploring starts at 1)",filled==[("raise.explore",2,1)],filled)
+from unittest.mock import MagicMock
+import att_plan as AP
+WV=load_workbook("sheet_v1.xlsx",data_only=True); W=WV[RP.TAB]; RW={v[0]:y for y,k,v in RP.rows() if k=="row" and v[0]}; rc=lambda n,i:W.cell(RW[n],i+1).value
+LV=[[rc(f"raid.level{i}",c) for c in(2,3,4,5)] for i in range(1,9)]; FL=[x for x in LV if x[0] is not None]
+ok("Raid curve: filled level rows are whole and rise, level 1 is over 0",all(None not in x for x in FL) and FL==LV[:len(FL)] and FL[0][0]>0 and all(a[0]<b[0] and a[1]<=b[1] and a[2]>=b[2] and a[3]<=b[3] for a,b in zip(FL,FL[1:])),FL)
+RG=[[rc(f"raid.ring{i}",c) for c in(2,3,4,5)] for i in range(1,7)]; ok("Raid curve: ring rows are whole or empty, ring 1 starts at 0",RG[0][0]==0 and all(x.count(None) in(0,4) for x in RG),RG)
+ok("Raid curve: exploring starts at 1, a start level is a filled level",rc("raise.explore",2)==1 and all(rc(n,2) is None or rc(n,2)<=len(FL) for n in RW if n.startswith("raise.")))
+sys.path.insert(0,"../raid-tables-1"); import sums as RS
+ok("Raid curve: sums.py walks the same numbers",[RS.FROM,RS.SIZE,RS.WAIT]==[[x[c] for x in FL] for c in(0,1,2)])
+av=lambda t,k:WV[t][AP.draw(t,MagicMock(),lambda *a,**k:None,MagicMock(),0,0,0,{})[k]].value
+g=lambda k:av(AP.ATT,k); d=lambda k:av(AP.DEAD,k)
+ok("Attention: what follows is counted right",[round(g(f"m{i}"),3) for i in range(1,7)]==[round(x,3) for x in(FL[0][0]/g("att.explore"),FL[0][0]/g("att.shoot"),g("att.home")*float(N["world.night_min"]),FL[0][0]/g("att.rock"),FL[2][0]/g("att.rock"),100/g("att.rock"))],[g(f"m{i}") for i in range(1,7)])
+ok("Attention: the raid curve takes its amounts from this tab",[rc("raise."+n,3) for n in("explore","shoot","siege1","siege2")]==[g("att."+n) for n in("explore","shoot","siege1","siege2")])
+ok("The dead: what follows is counted right",[round(d(f"m{i}"),3) for i in range(1,6)]==[84,4,round(84*d("dead.scav_s")/60/d("dead.scav_n"),3),round(84/d("dead.hauler_rate"),3),20*d("dead.scav_hp")],[d(f"m{i}") for i in range(1,6)])
+ok("Attention and The dead: nothing goes to the game",not [n for n in names if n.startswith(("att.","dead."))])
 ok("Raid curve: nothing of it goes to the game",not [n for n in names if n.startswith(("raid.level","raid.ring","raise."))])
 import gear_plan as GP
 from unittest.mock import MagicMock
