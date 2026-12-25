@@ -1,4 +1,31 @@
-# Check: SHEET-LOAD-1 joined with `0b3b40d4e` (interim)
+# Check: SHEET-LOAD-1 joined with the play branch at `55bfdd8e6`
+
+**PASS WITH NOTES. Every rerun I asked for is done and green. The loader has no open fault that I know of on this join.**
+
+Checked at `32ff6ca2a` (`survival/sheet-load-1`), 26 Dec, park read to add 268: the page, all nine logs, the code against `55bfdd8e6`, two panel pictures. I ran no Unity.
+
+1. **This is not yet the settled play branch.** `55bfdd8e6` was sent back (`reports/qa/one-world-1/CHECK.md`) and more commits are coming. The page says so. The next join needs the gates again, at least for the files that clash.
+2. **`gates.txt` has no line for this join.** The page says it has "one line per run". It ends at `e355da9f3`. The nine new logs are in `runs/`, so nothing is lost.
+3. **"The first beat after the thaw is full" holds only while the fire keeps its heat.** `SwarmSleeper.cs` fixes the blast one beat ahead, from the thaw's speed at that moment, and then sets the thaw to 1. If the fire weakens in that last gap but still burns, the ice breaks a little before the thaw is full. From the code only. This is for the line to Systems, not a loader fault.
+
+**Holds up:**
+- All nine runs: PASS, no FAIL line, no exception. The counts are right: cw22 32, cw29 22, cw31 16.
+- cw34 ran to 07:12, stuck 0 times, the probe helped 0 times, 5 pieces fed.
+- File on against file off: I compared the two result files, 101 values each, none differ.
+- Health 40 and all 101 changed: 101 read back before and after the death, 122 lines compared, 0 differ, the restart by itself after 3.0 s.
+- Bad file: refused, the last good one in use, 4 hits on patrol and in the raid. The panel picture shows it.
+- **The join lost nothing of Coder 3's.** Against `55bfdd8e6` the game code differs only by the loader, its hooks, and a few sums moved into their own functions with the same rule.
+- The game's `numbers.csv` is the same file as Systems' newest on `main`.
+
+**Not proved (the page says so):** any seed but 1; cw30 on any joined build; a bad file in the real place; the F key.
+
+**For the Lead:** the hold is yours (add 223). If it is lifted, the order matters: the loader goes in after Coder 3's next commit passes, with one more join.
+
+---
+
+## Older check
+
+### Check: SHEET-LOAD-1 joined with `0b3b40d4e` (interim)
 
 **PASS WITH NOTES as an interim commit: both join points of my last check are closed. Not for the merge; the page and the coder say the same.**
 
@@ -20,7 +47,7 @@ For the Lead: whether the HOLD stays is yours.
 
 ## Older check
 
-# Check: SHEET-LOAD-1 on `e355da9f3`, the last good file and the control nights
+### Check: SHEET-LOAD-1 on `e355da9f3`, the last good file and the control nights
 
 **PASS WITH NOTES for the loader on `e355da9f3`. Not ready to merge: it clashes with the play branch, as the page says. Two things to settle at the join are not on the page (1 and 2).**
 
@@ -49,7 +76,7 @@ For the Lead: whether the HOLD stays is yours.
 
 ## Older check
 
-# Check: SHEET-LOAD-1, correction to my own finding 1
+### Check: SHEET-LOAD-1, correction to my own finding 1
 
 **My finding 1 below left out a red run.** I wrote that the play branch passes cw34 without the loader. That is true of 8 full seed 1 nights in Coder 3's logs. A ninth, `cw34_1e.log` (25 Dec 04:19, no loader), stuck 11 times at the same place, and the probe had to help once.
 
@@ -62,7 +89,7 @@ The other findings below stand.
 
 ## Older check
 
-# Check: SHEET-LOAD-1, the game reads the balance sheet (raider coder)
+### Check: SHEET-LOAD-1, the game reads the balance sheet (raider coder)
 
 **PASS WITH NOTES for the loader itself. Not ready to merge.** The night gate cw34 is red on this branch, and the play branch passes it without the loader. The page does not say the second half.
 
