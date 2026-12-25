@@ -2,6 +2,8 @@
 
 **PASS WITH NOTES.** The notes of my last check that were Coder 2's to mend are mended. One line on the page is out of date, and the game fault found on the way must be run again on the newest play branch.
 
+**Update, `50a5da7dc`: all five notes are on the page. Only the page changed.** The climb hang stays open: nobody has run that walk on a build with the leg fix.
+
 Checked at `77a8eb3ca` on `survival/map-1`: the page, `gate.txt`, the changed code in `FullMapRig.cs`, and all eleven stills. I ran no Unity and did not open the clip. Newest park note: add 223.
 
 1. **"The game starts at noon by default" is out of date.** This branch is cut from `5db476ec6`. The play branch has started at 20:00 since `e613540cb`. After a join, still 7 (night) is his first look, not still 8. Weak point 2 and the picture table must change.
