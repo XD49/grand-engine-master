@@ -34,17 +34,17 @@ namespace GE.Survival.CrashWatch.EditorTools
             Noon42();
             System.Func<Vector3, Vector3, List<Vector3>> Line = (a, b) => { var l = new List<Vector3>(); var d = Flat(b - a); for (float m = 0.75f; m < d.magnitude; m += 0.75f) { var q = a + d.normalized * m; l.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); } l.Add(new Vector3(b.x, r.GroundY(b.x, b.z), b.z)); return l; };
             IEnumerator Shot(string name, string note) { float t = Time.time; while (Time.time - t < 1.2f) { Aim30(cam, pl.position + Vector3.left * 20f + Vector3.up * 1.6f, 2f); yield return null; } yield return null; yield return null; var fn = $"{++shot:00}_{name}.png"; ScreenCapture.CaptureScreenshot(dir + fn); yield return null; yield return null; Say($"  still {fn}: {note}; at {P42(pl.position)}"); System.IO.File.AppendAllText(dir + "stills.txt", $"{fn}: {note}; at {P42(pl.position)}\n"); }
-            IEnumerator Push(string where)
+            IEnumerator Push(string where, Vector3 foot)
             {   // as the rise run and cw42push: 3 tries of walking west into the face, then W 25 deg either side, Shift+W, Space+W, 4 s each, then 10 m back east
                 var west = Vector3.left; float pushS = 0f;
                 for (int tr = 1; tr <= 3; tr++)
                 {
-                    var pts = new List<Vector3>(); for (float m = 0.75f; m <= 12f; m += 0.75f) { var q = pl.position + west * m; pts.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); }
+                    var pts = new List<Vector3>(); for (float m = 0.75f; m <= 12f; m += 0.75f) { var q = pl.position + west * m; if (Flat(q - foot).magnitude > 4f && q.x < foot.x) break; pts.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); }
                     float tw = Time.time; yield return Walk42(pts, 20f, $"{where} push try {tr}: west into the face", false); pushS += Time.time - tw;
                     foreach (var (pdir, shift, jump) in new[] { (Quaternion.Euler(0, -25, 0) * west, false, false), (Quaternion.Euler(0, 25, 0) * west, false, false), (west, true, false), (west, false, true) })
                     {
                         float t = Time.time, jt = -9f; GateInput.Hold(Key.W, true); if (shift) GateInput.Hold(Key.LeftShift, true);
-                        while (Time.time - t < 4f) { Aim30(cam, pl.position + pdir * 20f + Vector3.up * 1.2f, 30f); if (jump && Time.time - jt > 1.2f) { jt = Time.time; yield return GateInput.Tap(Key.Space); } yield return null; }
+                        while (Time.time - t < 4f) { var dd = Flat(pl.position - foot).magnitude > 4f ? Flat(foot - pl.position).normalized : pdir; Aim30(cam, pl.position + dd * 20f + Vector3.up * 1.2f, 30f); if (jump && Time.time - jt > 1.2f) { jt = Time.time; yield return GateInput.Tap(Key.Space); } yield return null; }
                         GateInput.Hold(Key.W, false); GateInput.Hold(Key.LeftShift, false); pushS += 4f; yield return Seconds(0.4f);
                     }
                     Say($"  {where} push try {tr}: now at {P42(pl.position)}");
@@ -67,8 +67,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return Shot($"{key}_2_walked", $"{key}, {what}: the camera spot, AFTER he walked there and back");
                 Heights57(key + " walked", foot);
                 yield return Walk42(Line(pl.position, foot), 30f, $"{key}: to {what} again", false);
-                yield return Push(key);
-                yield return Walk42(Line(pl.position, spot), 30f, $"{key}: back to the camera spot", false);
+                yield return Push(key, foot);
+                yield return Walk42(Line(pl.position, spot), 90f, $"{key}: back to the camera spot", false);
                 yield return Shot($"{key}_3_pushed", $"{key}, {what}: the camera spot, AFTER he pushed at the face for about 115 s");
                 Heights57(key + " pushed", foot);
             }
