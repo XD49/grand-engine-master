@@ -299,7 +299,7 @@ The old line said "in his view" from the object's pivot only, and "drawn by a ca
 | 2.6 m | 9 / 9, SEEN, 286 px | 21, SEEN |
 
 - The beam is SEEN from the wake spot, which agrees with the stills (point 4).
-- Up to 26 m, a part of the beam is hidden, and all of the name is hidden. The test does not say what hides them; the ray only reports that something is in the way. The stills show the ground rising between him and the rifle.
+- Up to 26 m, a part of the beam is hidden, and all of the name is hidden. The test does not say what hides them; the ray only reports that something is in the way.
 - The length for the name is the width of its box seen from the front (4-21 px), not how readable the word is. For readability, the stills stand: RIFLE is first readable at 5.5 m.
 - The window was 1101x506, as in the other runs.
 - No game error, exception or assert line is in the full log of this run.
