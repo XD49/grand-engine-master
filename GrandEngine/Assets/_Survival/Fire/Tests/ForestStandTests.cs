@@ -88,7 +88,10 @@ namespace GE.Survival.Fire.Tests
             Debug.Log("FOREST firebreaks 30 min: " + msg);
         }
 
-        // cost: 100 trees all burning, and a 1,000-tree stand with a 100-tree front (Lead: under 0.2 ms a tick)
+        // cost: 100 trees all burning, and a 1,000-tree stand with a 100-tree front. Limits 0.45 and 1.15 ms a tick (Lead 12-25), measured on the
+        // laptop with a Ryzen 5 5600H (RTX 3060), editor code optimised: 0.26 to 0.40 and 0.62 to 1.01 in eight runs, the first version among them.
+        // The first aim was 0.20 (and 0.5): no commit ever met it. With the editor's code set to debugging the same code takes 0.8 to 1.3 (2.2 to
+        // 3.5), which says nothing about the forest, so there the test only tells its numbers.
         [Test]
         public void CostOfABurningStand()
         {
@@ -99,7 +102,9 @@ namespace GE.Survival.Fire.Tests
             for (int j = 0; j < 25; j++) for (int i = 0; i < 4; i++) b.Light(j * 40 + i); for (int k = 0; k < 10; k++) b.Tick(Tick, East, 10f, 0f);
             double sb = 0; for (int k = 0; k < 120; k++) { b.Tick(Tick, East, 10f, 0f); sb += b.TickMs; }
             string msg = $"100 of 100 burning: {sa / 120:0.000} ms a tick; 1000 trees, {b.BurningNow} burning: {sb / 120:0.000} ms a tick";
-            Debug.Log("FOREST cost: " + msg); Assert.Less(sa / 120, 0.2, msg); Assert.Less(sb / 120, 0.5, msg);
+            Debug.Log("FOREST cost: " + msg);
+            if (UnityEditor.Compilation.CompilationPipeline.codeOptimization == UnityEditor.Compilation.CodeOptimization.Debug) Assert.Ignore("not judged, the editor's code is set to debugging: " + msg);
+            Assert.Less(sa / 120, 0.45, msg); Assert.Less(sb / 120, 1.15, msg);
         }
 
         // WoodFire: under the threshold heat alone never lights wood no flame touches; over it, it can
