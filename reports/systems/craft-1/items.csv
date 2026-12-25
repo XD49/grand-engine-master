@@ -1,0 +1,14 @@
+item,name,kind,weight,stack,in_game,name_today,comes_from,status
+cloth,Cloth,material,1,50,yes,scrap,Frozen soldiers / the crash,stand-in / in the game
+coat,Dead man's coat,worn,5,1,yes,coat,A dead crewman at the crash,stand-in / in the game
+metal,Metal,material,20,20,no,,Wrecks,stand-in
+powder,Powder tin,material,0.5,50,yes,powder,Ammo cases at the crash / wrecks,stand-in / in the game
+part_small,Leg spike,part,1,50,no,,Small machines only,stand-in
+part_charger,Shell plate,part,1,50,no,,Chargers only,stand-in
+stick,Stick,material,2,50,yes,stick,Trees / dead wood,stand-in / in the game
+log,Log,by the bench,,0,yes,,Trees,stand-in / in the game
+reeds,Reed heads,material,0.5,50,yes,reeds,Still water and rivers,stand-in / in the game
+clothes,Warm clothes,worn,10,1,yes,clothes,The bench,stand-in / in the game
+magazine,Magazine / 45 rounds,ammo,1,6,yes,magazine,The bench / ammo cases,stand-in / in the game
+pickaxe,Pickaxe,tool,8,1,no,,The bench,stand-in
+sledge,Sledge,by the bench,,0,yes,,The bench,stand-in / in the game

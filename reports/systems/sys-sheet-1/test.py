@@ -94,4 +94,17 @@ lin=G0+3; w2=gear(TMP+"/g1.xlsx",{f"J{lin}":2,AT["fail"]:3,AT["box"]:6,AT["piece
 w3=gear(TMP+"/g2.xlsx",{f"J{lin}":2}); ok("Gear: a piece of lining for 2 cores: 7 sieges and 10, not 4 and 7",show(w3)[0][0]==7 and show(w3)[1][0]==10 and w3[AT["step7"]].value==7,show(w3))
 w4=gear(TMP+"/g3.xlsx",{AT["fail"]:3}); w5=gear(TMP+"/g4.xlsx",{AT["box"]:6}); w6=gear(TMP+"/g5.xlsx",{"Finds!C%d"%[r[0].row for r in load_workbook("sheet_v1.xlsx")["Finds"].iter_rows(max_col=1) if r[0].value=="sleeper.box_magazines"][0]:6}); ok("Gear: 3 of 10 sieges fail / box of 6 / the same box changed on the tab Finds",same(w4) and same(w5) and show(w5)==show(w6),[show(w4),show(w5)])
 ok("Gear: nothing of the tab goes to the game",not [r for r in raw if "gear" in r[0].lower()] and not [1 for r in load_workbook("sheet_v1.xlsx")["To game"].iter_rows(values_only=True) for c in r if c and GP.TAB in str(c)])
+# CRAFT-1: the tab Crafting
+import craft_plan as CP, craft_export as CE
+QC=CE.tables("sheet_v1.xlsx",CE.rows_at()); rc,it,dr=[t[1:] for t in(QC["recipes"],QC["items"],QC["drops"])]
+ids={r[0] for r in it}; ok("Crafting: every thing a recipe needs or makes is in the item list, and each item stands once",all(r[0] in ids and r[6] in ids for r in rc) and len(ids)==len(it),len(ids))
+ok("Crafting: each machine has its own part, and no part comes from two",len({r[2] for r in dr})==len(dr) and all(r[2] in ids for r in dr))
+ok("Crafting: the cloth is the number of the tab Finds",[r[7] for r in rc if r[6]=="cloth"]==[str(int(N["clothes.cloth"])),str(int(N["clothes.cloth_no_coat"]))])
+ok("Crafting: one recipe has one place, one count and one time",all(len({tuple(r[3:6]) for r in rc if r[0]==k})==1 for k in {r[0] for r in rc}) and len({r[3] for r in rc})==len({r[0] for r in rc})==4)
+sheetneed={r[0]:load_workbook("sheet_v1.xlsx",data_only=True)[CP.TAB][f"H{CE.rows_at()['item']+i}"].value for i,r in enumerate(it)} if 1 else 0
+ok("Crafting: needed for all four, added again",all(abs(sheetneed[k]-sum(float(r[7]) for r in rc if r[6]==k and r[2]!="no_coat"))<1e-9 for k in ids),{k:v for k,v in sheetneed.items() if v})
+ok("Crafting: the three files say what the sheet says, five plain signs only",all([r for r in csv.reader(open(f"../craft-1/{f}.csv",encoding="utf-8"))]==t and not [1 for r in t for c in r if "," in c or '"' in c] for f,t in QC.items()))
+r5=CE.rows_at()["rec"]; w7=gear(TMP+"/g6.xlsx",{f"{CP.TAB}!H{r5+5}":8,f"{CP.TAB}!E{CE.rows_at()['drop']}":10}); pk=G0+[x["key"] for x in GP.ITEMS].index("pick")
+ok("Crafting: a price or a drop changed there moves the tab Gear tier 1 too, and its counts still agree",w7[f"E{pk}"].value==8 and w7[AT["sm"]].value==math.floor(N["check.raid_total"]/10) and same(w7),[w7[f"E{pk}"].value,w7[AT["sm"]].value])
+ok("Crafting: nothing of the tab goes to the game",not [n for n in names if n.startswith("craft")] and not [1 for r in load_workbook("sheet_v1.xlsx")["To game"].iter_rows(values_only=True) for c in r if c and CP.TAB in str(c)])
 print("ALL PASS" if not bad else f"{bad} FAIL"); sys.exit(bool(bad))
