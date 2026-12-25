@@ -51,22 +51,21 @@ namespace GE.Survival.CrashWatch.EditorTools
             float t0 = Time.realtimeSinceStartup; while (!CrashWatchRestart.BlackUp && Time.realtimeSinceStartup - t0 < waitUpS) { if (input) GateInput.MoveDelta(new Vector2(3f, 0f)); yield return null; }
             if (!CrashWatchRestart.BlackUp) { Say($"  B {what}: the black never came up in {waitUpS:0} s"); yield break; }
             if (input) { GateInput.Hold(Key.W, true); }
-            int bodyId = 0, camId = 0; Vector3 last = Vector3.zero; float lastYaw = 0f, lastPitch = 0f; float tb = Time.realtimeSinceStartup;
+            Object bodyRef = null, camRef = null; Vector3 last = Vector3.zero; float lastYaw = 0f, lastPitch = 0f; float tb = Time.realtimeSinceStartup;
             while (CrashWatchRestart.BlackUp && Time.realtimeSinceStartup - tb < 150f)
             {
                 if (input) GateInput.MoveDelta(new Vector2(3f, 0f));
                 var tt = T; var body = tt ? tt.Player : null; var cam = tt ? tt.Camera : null;
                 if (body)
                 {
-                    var p = body.transform.position; int id = body.GetInstanceID();
-                    if (id != bodyId) { bodyId = id; b.bodies++; last = p; if (!b.any) { b.first = p; b.any = true; } }
+                    var p = body.transform.position;
+                    if (body != bodyRef) { bodyRef = body; b.bodies++; last = p; if (!b.any) { b.first = p; b.any = true; } }
                     else { float d = Flat(p - last).magnitude; if (d >= 1f) { b.setDown += d; b.sets++; } else b.walked += d; last = p; }
                     b.last = p;
                 }
                 if (cam)
                 {
-                    int cid = cam.GetInstanceID();
-                    if (cid != camId) { camId = cid; b.cams++; lastYaw = cam.Yaw; lastPitch = cam.Pitch; if (b.cams == 1) b.yaw0 = cam.Yaw; }
+                    if (cam != camRef) { camRef = cam; b.cams++; lastYaw = cam.Yaw; lastPitch = cam.Pitch; if (b.cams == 1) b.yaw0 = cam.Yaw; }
                     else { float dy = Mathf.DeltaAngle(lastYaw, cam.Yaw); b.turned += Mathf.Abs(dy); b.net += dy; b.pitch += Mathf.Abs(Mathf.DeltaAngle(lastPitch, cam.Pitch)); lastYaw = cam.Yaw; lastPitch = cam.Pitch; }
                     b.yaw1 = cam.Yaw;
                 }
