@@ -1,3 +1,32 @@
+# Check: SNOW-EDGE-1, the limit on the loading time (Coder 2)
+
+**PASS WITH NOTES.** The slabs are gone near him and the drawing time no longer grows with the raids. "Under 3 s" is not safe yet, and far tracks still come late. Both are the Lead's to rule on.
+
+Checked at `8275a3a32` (`survival/snow-edge-1`), 25 Dec: the page, the changed code, the three run logs, the speed, trail and unit test logs, both new pictures. I ran no Unity. Newest park note: add 227.
+
+1. **"Under 3 s" failed in most of run 2.** By day 9 of its 12 loads stood 3.0 s or longer: one with no raid, two with 4 raids, all with 8 and 16. The page's weak point 2 does not name the 4 raids (up to 3.4 s); its table does.
+2. **What is over the limit is the load itself, not the drawing.** Over all day loads the drawing takes at most 0.70 s in the loading frame. The load alone takes 1.9 to 2.95 s. The page gives 2.2 to 2.7 s for run 2; the log says 2.1 to 2.95 s. Nobody has found the cause of the slow run.
+3. **"No piece he can see may arrive late" holds only within 60 m.** The page says so first. The pictures show it: thin lines on the far hill are missing at first. The counts (588 and 893 pixels) come from one place and one direction in each run. In the picture with 588, the same moment drawn twice already differs by 118.
+4. **Four dead trees are missing in the first picture after a load.** They are back 3 s later. This is not Coder 2's change (`TerrainTrees.cs`), and it has no owner.
+5. **"The speed commit comes out, compiled, 0 errors" has no log in the folder.**
+
+Holds up:
+- Every time in the table matches the logs. Slabs in view 0 and missing pieces nearer than 58 m 0, in all 36 loads that count this, also while he turns.
+- The test can see the fault: the old way in the same runs shows up to 10,092 slabs.
+- 8 and 16 raids draw about the same number in the loading frame (3,900 to 4,300). At night, on the committed code, 0 pixels change afterwards.
+- Speed: the four mesh hashes are the same before and after; 0.364 to 0.111 ms a piece.
+- The trail gate passes, 25 / 25 / 25. Unit tests 147 of 147.
+- The limit and fix 2 come out without a clash; fix 1 does not, as the page says. The branch merges with the play branch `044c93a59` without a clash.
+- My three older notes are closed.
+
+Not proved (the page says so): a build; the join with the play branch or the map.
+
+For the Lead:
+- Is it acceptable that tracks farther than 60 m come up to 8 s late by day?
+- Is 3.0 to 3.7 s in a slow run acceptable? If not, the next work is the load itself.
+
+## Older check
+
 # Check: SNOW-EDGE-1, the two snow fixes after a load (Coder 2)
 
 **PASS WITH NOTES.** Both fixes do what the page says. They may go to Coder 3 once the Lead has answered the load time question.
