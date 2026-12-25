@@ -33,7 +33,7 @@
     },
     {
       "dept": "level",
-      "doing": "LD-TIERS-1 done: 8 equal heights on the 8 km land. Tiers 1 to 3 hold 81 % of the land; a guardian at the way up cannot work there. Queue empty.",
+      "doing": "LD-TIERS-1 with items 8 and 9 done: biomes that need both distance and height come out on all 20 seeds, if the steps are not too steep. Queue empty.",
       "waiting": "The director's sleeper verdict, before the list goes into the game. Director: does 'in sight' mean all round him or in front of him; may the crash give 1 cloth instead of 4. After that: lay the soldiers of LD-CRAFT-CLOTHES-1 again.",
       "blocked": ""
     },

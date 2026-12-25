@@ -295,3 +295,7 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - On foot he stops at 368 to 390 m, with hands to 50 degrees at 383 to 429 m, to 60 degrees at 458 to 647 m. LD-MAP8-1's "hands reach the top on seeds 2 to 4" was wrong (coarse ground).
 - The game cools 0.06 degrees per metre (OneSnowSettings, Coder 3's branch). 0.25 is only in the old snow test scene.
 - The Lead shows the director. No card unless the Lead says.
+
+- Items 8 and 9 added the same day (parts 8 and 9 of the page, 20 seeds, scripts cross.py, cross_count.py, cross_draw.py).
+- A biome that needs distance AND height: steady on all 20 seeds with 1.5/3/4.5 km and 95/191/286 m. With 2/4/5.5 km and 120/240/360 m seed 3 has no tier 4. Tier 4 is always the Watcher's mountain.
+- Walking distance is a poor ruler on the mountain. Straight-line steps 1/1.8/2.5 km gave the steadiest tier 4. If chance picks patches, always keep the largest.
