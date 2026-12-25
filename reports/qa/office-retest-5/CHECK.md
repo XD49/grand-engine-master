@@ -13,10 +13,10 @@ Checked at `7424255a0`, 26 Dec, park read to add 319: the page, the run lines fo
    | 3 | 3.2 m | 0.62 m |
 
    After Alt+R the game did not set him down again, and he moved the same way (north) each time. The Office Lead saw this first and the Lead has accepted it. A run with no input after a death is still owed.
-2. **The seed 3 nose spot (35.6, -105.1) was asked for and not walked, and the page does not say so.** Add 316's brief asks for three walks with keys in each direction. "Not tested" leaves it out. Only the Office Lead's message says it. The point stays open.
+2. **The seed 3 nose spot (35.6, -105.1) was asked for and not walked, and the page does not say so.** Add 313's brief asks for three walks with keys in each direction. "Not tested" leaves it out. Only the Office Lead's message says it. The point stays open.
 3. **cw30: all three runs stop at the same place on the way home, and the page gives only the counts.** The place is near (23, 37.6), about 168 m from the end, on a rise of 0.8 m within 1 m. He touches only the ground there. Run 1 also stopped at (24.6, 174.4) and (20.4, 43.3). He got past every time.
 4. **I, seed 7: "stops where the picture shows nothing" is too strong.** The STUCK lines also name `HULL_Nose`, and line I lists drawn snow within 0.5 m. The Lead treats it as no bug unless the window shows otherwise on `3427b01ba`.
-5. **After a death the view turned 1.0 to 1.1 degrees more than at the first start, on all three seeds.** The page prints the numbers and does not point at it. It may be the mouse or the body lying down. The run with no input would tell.
+5. **After a death the view turned 1.0 degree more than at the first start, on all three seeds.** The page prints the numbers and does not point at it. It may be the mouse or the body lying down. The run with no input would tell.
 6. **The beam brightness table cannot be checked.** Its script is not on the branch. On seed 2 the beam measures weaker at its brightest (x3.7) than at its weakest (x4.2), so the fire's glow is in the numbers. In the seed 3 still at 15.9 m, listed as "not seen as teal", I can see teal.
 7. **The hull logs say two things about what was forced.** Most lines say "warmth and health held", the first and last lines say "NOT held". The page says held.
 
