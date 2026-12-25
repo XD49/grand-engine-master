@@ -1,4 +1,35 @@
-# Check: CRAFT-1, the bench and the first four recipes
+# Check: CRAFT-1 v2, the bench and the first four recipes
+
+**PASS WITH NOTES.** Six of my seven notes are mended everywhere I looked. The bench price is now on the card, but its number is not the crash world's.
+
+Checked at `bbd48a095` on main: the page, both pictures, `recipes.csv`, the tabs Crafting and Gear tier 1, and the changed scripts. Code read at `fbb1c412a`. I ran no Unity.
+
+1. **"12, as in the game" (page row 12) is wrong for the crash world.**
+   - The bench costs 12 sticks only where the wood rules are on (`LoopCraft.cs` 326 and 327, `LoopRig.cs` 71).
+   - `Survival_Loop.unity`, the scene the crash world plays in, does not have that switch saved. So it is off there, and I found no code that turns it on there.
+   - The crash world's own run says it too: "the bench rule 4 pieces of thin dead wood" (`reports/loop/clothes_craft/facts40clothes_seed1.txt` line 6).
+   - 12 sticks is true in the playground and in the build, grid and gun test scenes.
+   - The tab Gear tier 1, row 5, has the same fault: it shows 12 sticks as "In the game".
+   - The approved wood rules of 18 December say "bench costs sticks". So 12 sticks may be where the game should go. It is not what he plays today.
+2. **The tab Crafting still shows "night" in the column "The part lies until".** The last line of the same tab says that this is not confirmed. The two cells carry no mark of their own beyond "stand-in".
+
+Mended, checked one by one:
+
+- The 3 s is a stand-in on the page, on the sheet picture, in the tab and in the card (row 11). `recipes.csv` now says "amount agreed", so the mark no longer covers the time.
+- "Until night" is no longer called decided on the page, on the picture or in the tab's last line.
+- The reach says 4.5 m, for logs only, and reeds from the pack.
+- A whole raid gives 4 or 5 leg spikes, with the reason.
+- The 8 metal in the plane now counts in Gear tier 1. By hand: the dearest way needs 44, two high wrecks bring 34 and the plane 8, so one low wreck trip stays. The tab says 1.
+
+Not proved: Systems' `test_out.txt` says ALL PASS. My own rerun had not finished when I wrote this, so I do not confirm it. I did not open the live Google sheet.
+
+For the Lead: the question "which bench price is the game's" is answered. It is 4 pieces of thin dead wood in the crash world, and 12 sticks in the playground. The UI Designer's 4 is right for today's crash world. Which one it should be is still a choice.
+
+---
+
+## Older check
+
+### Check: CRAFT-1, the bench and the first four recipes
 
 **PASS WITH NOTES.** The page meets the order: paper only, its picks are marked, and the tables agree with the sheet. Two lines stand as decided that are not, and the card's ten numbers leave out at least one.
 
