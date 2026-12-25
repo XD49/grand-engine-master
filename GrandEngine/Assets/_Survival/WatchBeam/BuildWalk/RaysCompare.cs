@@ -10,12 +10,12 @@ namespace GE.Survival.WatchBeam
     // The copies do not melt the snow, their wood does not roll, no snow falls. The fire's own steps (0.1 s) and rules are the game's.
     public sealed class RaysCompare : MonoBehaviour
     {
-        static float feedCm = 11f, feedS = 45f, feedWide = 0.25f; static int feedMost = 999; static bool whole; static readonly float[] turnAt = { 0.11f, 0.24f, 0.37f, 0.52f, 0.71f, 0.86f }, turnBy = { 60f, -90f, 45f, 120f, -60f, 90f }; // -gefeed <cm>,<every s>,<how far from the middle, m>,<at most so many>
+        static float feedCm = 11f, feedS = 45f, feedWide = 0.25f; static int feedMost = 999; static bool whole; static int upTo; static readonly float[] turnAt = { 0.11f, 0.24f, 0.37f, 0.52f, 0.71f, 0.86f }, turnBy = { 60f, -90f, 45f, 120f, -60f, 90f }; // -gefeed <cm>,<every s>,<how far from the middle, m>,<at most so many>
         static string save, to; TerrainOne T; OneRig O;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Begin()
         {
-            var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-gerays"); if (i < 0 || i + 2 >= a.Length) return; whole = System.Array.IndexOf(a, "-geall") > 0; save = a[i + 1]; to = a[i + 2]; int k = System.Array.IndexOf(a, "-gefeed"); if (k > 0) { var v = a[k + 1].Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); feedCm = v[0]; feedS = v[1]; feedWide = v[2]; feedMost = (int)v[3]; } Directory.CreateDirectory(to);
+            var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-gerays"); if (i < 0 || i + 2 >= a.Length) return; whole = System.Array.IndexOf(a, "-geall") > 0; int m = System.Array.IndexOf(a, "-geplaces"); if (m > 0) upTo = int.Parse(a[m + 1]); save = a[i + 1]; to = a[i + 2]; int k = System.Array.IndexOf(a, "-gefeed"); if (k > 0) { var v = a[k + 1].Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); feedCm = v[0]; feedS = v[1]; feedWide = v[2]; feedMost = (int)v[3]; } Directory.CreateDirectory(to);
             CrashWatchRig.ForceOn = true; Application.runInBackground = true; var g = new GameObject("rays compare"); DontDestroyOnLoad(g); g.AddComponent<RaysCompare>();
         }
         void Say(string s) { Debug.Log("RAYS " + s); File.AppendAllText(Path.Combine(to, "facts.txt"), s + "\n"); }
@@ -42,15 +42,22 @@ namespace GE.Survival.WatchBeam
             var at = hot.At; float reach = hot.Radius + 4f, night = DayClock.NightS(O.DaySettings.clock); windTo = snow.WindToward; walls.AddRange(snow.ExtraWalls); foreach (var k in snow.ExtraShare) share[k.Key] = k.Value;
             var from = rig.W.Pieces.Where(p => !p.Held && (whole || !p.Carried && p.S.Any(s => (s.At - at).magnitude < reach))).ToList(); var f0 = snow.Settings.felt; var gd = O.Valley.Ground;
             Say($"the fire: {hot.Kw:0.0} kW, {rig.W.Groups.Count} fires in the save, {from.Count} of its {rig.W.Pieces.Count} pieces copied{(whole ? " (all he does not hold)" : $" (within {reach:0.0} m)")} on {from.Select(p => (Mathf.FloorToInt(p.Mid.x), Mathf.FloorToInt(p.Mid.z))).Distinct().Count()} places, {from.Sum(p => p.S.Sum(s => s.Kg)):0.0} kg; the night {night:0} s; wind eats x(1 + {rig.Fire.windEatPerMs:0.00} per m/s)");
-            Copy New(string name, int spread, float late, float phase)
+            if (upTo > 0)
             {
-                var c = new Copy { Name = name, Phase = phase, F = new WoodFire(rig.W.Set) { HeldNeverCatch = rig.W.HeldNeverCatch }, G = new GridWoodSnow(snow.Field) { SpreadRays = spread, SpreadLateS = late } }; foreach (var p in from) c.F.Pieces.Add(Same(p));
+                // a made-up camp: cold branches laid on new places round the fire, one a place, until there are so many places
+                (int, int) Sq(Vector3 v) => (Mathf.FloorToInt(v.x), Mathf.FloorToInt(v.z)); var have = new HashSet<(int, int)>(from.SelectMany(p => p.S.Select(s => Sq(s.At)))); int made = 0;
+                for (int r = 2; r < 14 && have.Count < upTo; r++) for (int x = -r; x <= r && have.Count < upTo; x++) for (int z = -r; z <= r && have.Count < upTo; z++) { if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) != r) continue; var v = new Vector3(Mathf.Floor(at.x) + x + 0.5f, 0f, Mathf.Floor(at.z) + z + 0.5f); if (have.Contains(Sq(v))) continue; v.y = gd.SurfaceHeight(v.x, v.z) + 0.05f; var p = rig.W.MakeOf("branch", 4f, 0.6f, 0.15f, v - Vector3.right * 0.3f, v + Vector3.right * 0.3f); p.Id = 2000000 + made++; from.Add(p); have.Add(Sq(v)); }
+                Say($"MADE UP by the comparison: {made} cold branches laid one a place round the fire, {have.Count} places in all");
+            }
+            Copy New(string name, int spread, float phase)
+            {
+                var c = new Copy { Name = name, Phase = phase, F = new WoodFire(rig.W.Set) { HeldNeverCatch = rig.W.HeldNeverCatch }, G = new GridWoodSnow(snow.Field) { SpreadRays = spread } }; foreach (var p in from) c.F.Pieces.Add(Same(p));
                 c.G.Clock = () => name == "every step" ? now * 100f : now; // every step: each answer is old by the next step (the rays never late)
                 c.G.RayShelter = p => { long a = Stopwatch.GetTimestamp(); float v = WindRays(p); double ms = (Stopwatch.GetTimestamp() - a) * 1000.0 / Stopwatch.Frequency; c.RayMs += ms; c.StepRay += ms; return v; };
                 c.F.Snow = new Seen { G = c.G }; return c;
             }
             float WindRays(Vector3 p) => SnowRig.Rays(f0, gd, p, windTo, f0.fireRayLowM, f0.fireRayHighM, snow.WallCollider, walls, share);
-            var all = whole ? new[] { New("as it is", 0, 0f, 0f), New("spread, 2 a step", 2, 4f, 0f), New("as it is, asked 1 s later", 0, 0f, 1f), New("every step", 0, 0f, 0f) } : new[] { New("as it is", 0, 0f, 0f), New("as it is, asked 1 s later", 0, 0f, 1f), New("spread, 2 a step", 2, 4f, 0f), New("spread, 1 a step", 1, 4f, 0f), New("every step", 0, 0f, 0f) }; var last = all[all.Length - 1]; float low = 1e9f, lowAt = 0f, outAt = -1f; int turns = 0;
+            var all = new[] { New("as it is", 0, 0f), New("spread", 2, 0f), New("as it is, asked 1 s later", 0, 1f), New("every step", 0, 0f) }; var last = all[all.Length - 1]; float low = 1e9f, lowAt = 0f, outAt = -1f; int turns = 0;
             float turn = Mathf.Round(night / 3f), wallAt = Mathf.Round(night * 2f / 3f), feedEvery = feedS; int nSteps = Mathf.RoundToInt(night / 0.1f), feeds = 0; GameObject wall = null; var rows = new List<string>(); long tick = Stopwatch.GetTimestamp();
             for (int i = 0; i < nSteps; i++)
             {
@@ -93,7 +100,7 @@ namespace GE.Survival.WatchBeam
                     Say($"DIFF '{c.Name}' against '{what}': wood at most {dKg:0.000} kg, at dawn {c.Line[n - 1].kg - b.Line[n - 1].kg:+0.000;-0.000} kg; heat at most {dKw:0.00} kW, mean {sKw / n:0.000}; the answer differs in {other} of {c.Said.Count} counts{(other > 0 ? " (at " + string.Join(", ", when.Take(12)) + " s)" : "")}, the time left by at most {dl:0} s");
                 }
                 Say($"COST '{c.Name}': {c.N} places asked, at most {c.WorstN} in one step; rays at most {c.WorstRay:0.00} ms a step, {c.RayMs / nSteps:0.000} on the mean; the whole step at most {c.WorstMs:0.00} ms, {c.Ms / nSteps:0.000} on the mean; the answer turned {c.Flips} times");
-                c.Rays.Sort(); c.Steps.Sort(); int m0 = c.Rays.Count; Say($"MORE '{c.Name}': the first step {c.FirstN} places {c.FirstMs:0.00} ms (not in the rest); steps with rays over 1 / 2 / 4 ms: {c.Rays.Count(x => x > 1f)} / {c.Rays.Count(x => x > 2f)} / {c.Rays.Count(x => x > 4f)} of {m0}; the ten dearest rays {string.Join(" ", c.Rays.Skip(m0 - 10).Select(x => x.ToString("0.0")))} ms; the ten dearest whole steps {string.Join(" ", c.Steps.Skip(m0 - 10).Select(x => x.ToString("0.0")))} ms; places in a step, how often: {string.Join(", ", c.Many.OrderBy(x => x.Key).Select(x => $"{x.Key}: {x.Value}"))}; the oldest answer used {c.Oldest:0.0} s old");
+                c.Rays.Sort(); c.Steps.Sort(); int m0 = c.Rays.Count; Say($"MORE '{c.Name}': the first step {c.FirstN} places {c.FirstMs:0.00} ms (not in the rest); steps with rays over 1 / 2 / 4 ms: {c.Rays.Count(x => x > 1f)} / {c.Rays.Count(x => x > 2f)} / {c.Rays.Count(x => x > 4f)} of {m0}; the ten dearest rays {string.Join(" ", c.Rays.Skip(m0 - 10).Select(x => x.ToString("0.0")))} ms; the ten dearest whole steps {string.Join(" ", c.Steps.Skip(m0 - 10).Select(x => x.ToString("0.0")))} ms; places in a step, how often: {string.Join(", ", c.Many.OrderBy(x => x.Key).Select(x => $"{x.Key}: {x.Value}"))}; the oldest answer used {c.Oldest:0.000} s old{(c.G.Plan != null ? $"; {c.G.Plan.Live} places kept fresh at the end, {c.G.Plan.Share} a step; more than its share in {c.G.Plan.Over} steps; LIMIT 2 s: {(c.Oldest <= 2f ? "PASS" : "FAIL")}" : "")}");
             }
             Say("done"); Application.Quit(0);
         }
