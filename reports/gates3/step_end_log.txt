@@ -1,0 +1,40 @@
+STEPEND x60: 5301 frames, 47 steps of 10.22 game s; frames ending with marks still to send 50, at most 2 in a row (budget 1.5 ms)
+STEPEND x60: one step of 10.22 game s, wind 15.0 m/s: 2600 marks kept for the end (14 chunks of the window had been marked while the snow was put back); part = 1312 sent, 1 chunks redrawn; all: 1 more
+STEPEND x60 picture, nothing changed (the camera's own noise): biggest 0 of 255, mean 0.000, 0.00 % of pixels over 3, 0.000 % over 10
+STEPEND x60 picture, none -> all (the old way, one frame): biggest 138 of 255, mean 0.133, 0.04 % of pixels over 3, 0.014 % over 10
+STEPEND x60 picture, none -> part: biggest 138 of 255, mean 0.010, 0.02 % of pixels over 3, 0.014 % over 10
+STEPEND x60 picture, part -> all: biggest 7 of 255, mean 0.122, 0.02 % of pixels over 3, 0.000 % over 10
+STEPEND x60 none sent, near the player: 10030 points within 28 m, the drawn snow at most 0.0 mm from the snow, 0 over 3 mm
+STEPEND x60 none sent: 144181 points within 130 m, the drawn snow at most 20.2 mm from the snow, 51104 over 3 mm (the picture looks at that place, 72 m from the player)
+STEPEND x60 part sent: 144181 points within 130 m, the drawn snow at most 20.2 mm from the snow, 47700 over 3 mm
+STEPEND x60 all sent: 144181 points within 130 m, the drawn snow at most 19.6 mm from the snow, 43970 over 3 mm
+STEPEND x60 chunk edges, none sent: edge points compared 4410, biggest gap 19.6 mm (92 m away), 889 over 3 mm
+STEPEND x60 chunk edges, part sent: edge points compared 4410, biggest gap 19.6 mm (92 m away), 924 over 3 mm
+STEPEND x60 chunk edges, all sent: edge points compared 4410, biggest gap 19.6 mm (92 m away), 950 over 3 mm
+STEPEND x1: 5107 frames, 48 steps of 0.17 game s; frames ending with marks still to send 89, at most 2 in a row (budget 1.5 ms)
+STEPEND x1: one step of 0.17 game s, wind 15.0 m/s: 2090 marks kept for the end (1 chunks of the window had been marked while the snow was put back); part = 1056 sent, 1 chunks redrawn; all: 0 more
+STEPEND x1 picture, nothing changed (the camera's own noise): biggest 0 of 255, mean 0.000, 0.00 % of pixels over 3, 0.000 % over 10
+STEPEND x1 picture, none -> all (the old way, one frame): biggest 0 of 255, mean 0.000, 0.00 % of pixels over 3, 0.000 % over 10
+STEPEND x1 picture, none -> part: biggest 0 of 255, mean 0.000, 0.00 % of pixels over 3, 0.000 % over 10
+STEPEND x1 picture, part -> all: biggest 0 of 255, mean 0.000, 0.00 % of pixels over 3, 0.000 % over 10
+STEPEND x1 none sent, near the player: 10030 points within 28 m, the drawn snow at most 3.7 mm from the snow, 12 over 3 mm
+STEPEND x1 none sent: 144181 points within 130 m, the drawn snow at most 28.6 mm from the snow, 16885 over 3 mm (the picture looks at that place, 113 m from the player)
+STEPEND x1 part sent: 144181 points within 130 m, the drawn snow at most 28.6 mm from the snow, 16773 over 3 mm
+STEPEND x1 all sent: 144181 points within 130 m, the drawn snow at most 28.6 mm from the snow, 16773 over 3 mm
+STEPEND x1 chunk edges, none sent: edge points compared 4410, biggest gap 25.4 mm (136 m away), 548 over 3 mm
+STEPEND x1 chunk edges, part sent: edge points compared 4410, biggest gap 25.4 mm (136 m away), 579 over 3 mm
+STEPEND x1 chunk edges, all sent: edge points compared 4410, biggest gap 25.4 mm (136 m away), 579 over 3 mm
+STEPEND forced: 1928 frames, 47 steps of 10.38 game s; frames ending with marks still to send 65, at most 2 in a row (budget 1.5 ms)
+STEPEND forced: one step of 600.00 game s, wind 15.0 m/s: 2610 marks kept for the end (16 chunks of the window had been marked while the snow was put back); part = 1248 sent, 5 chunks redrawn; all: 4 more
+STEPEND forced picture, nothing changed (the camera's own noise): biggest 0 of 255, mean 0.000, 0.00 % of pixels over 3, 0.000 % over 10
+STEPEND forced picture, none -> all (the old way, one frame): biggest 64 of 255, mean 0.748, 2.93 % of pixels over 3, 0.669 % over 10
+STEPEND forced picture, none -> part: biggest 2 of 255, mean 0.000, 0.00 % of pixels over 3, 0.000 % over 10
+STEPEND forced picture, part -> all: biggest 64 of 255, mean 0.748, 2.93 % of pixels over 3, 0.669 % over 10
+STEPEND forced none sent, near the player: 10030 points within 28 m, the drawn snow at most 0.0 mm from the snow, 0 over 3 mm
+STEPEND forced none sent: 144181 points within 130 m, the drawn snow at most 212.0 mm from the snow, 65345 over 3 mm (the picture looks at that place, 74 m from the player)
+STEPEND forced part sent: 144181 points within 130 m, the drawn snow at most 212.0 mm from the snow, 49514 over 3 mm
+STEPEND forced all sent: 144181 points within 130 m, the drawn snow at most 26.3 mm from the snow, 34095 over 3 mm
+STEPEND forced chunk edges, none sent: edge points compared 4410, biggest gap 81.3 mm (73 m away), 1104 over 3 mm
+STEPEND forced chunk edges, part sent: edge points compared 4410, biggest gap 122.0 mm (66 m away), 1061 over 3 mm
+STEPEND forced chunk edges, all sent: edge points compared 4410, biggest gap 24.7 mm (114 m away), 963 over 3 mm
+STEPEND errors 0; DONE

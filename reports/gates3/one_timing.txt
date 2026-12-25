@@ -1,0 +1,52 @@
+# olda (old = 456fe0b54, new = e9aabd24b; local probe in, CPU time by thread cycles)
+ONE CHECK FAILED
+ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 9408 game frames measured, drift p99 5.25 ms, max 37.50 ms, 536 frames at 2 ms or more
+ONE PROBE frames 9408, of them step ends 251; whole p50 0.01 p99 3.78; WITHOUT the marks p99 1.93; step-end frames p50 3.43 p99 6.58, marks in them p50 2.62 p99 5.19 (cells p50 2610 max 7568), fire melt p50 0.03; other frames p50 0.01 p99 1.93; catch-up p99 0.17; coarse p99 0.36; frames at 2 ms or more 278, of them step ends 248, left without the marks 31
+ONE errors logged: 0, rule fails: 1
+# newa (old = 456fe0b54, new = e9aabd24b; local probe in, CPU time by thread cycles)
+ONE CHECK FAILED
+ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 16332 game frames measured, drift p99 2.04 ms, max 29.86 ms, 223 frames at 2 ms or more
+ONE PROBE frames 16332, of them step ends 258; whole p50 0.00 p99 1.93; WITHOUT the marks p99 1.93; step-end frames p50 0.92 p99 1.79, marks in them p50 0.00 p99 0.00 (cells p50 0 max 0), fire melt p50 0.00; other frames p50 0.00 p99 1.93; catch-up p99 0.13; coarse p99 0.36; frames at 2 ms or more 52, of them step ends 0, left without the marks 52
+ONE errors logged: 0, rule fails: 1
+# oldb (old = 456fe0b54, new = e9aabd24b; local probe in, CPU time by thread cycles)
+ONE CHECK FAILED
+ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 9326 game frames measured, drift p99 4.51 ms, max 48.71 ms, 480 frames at 2 ms or more
+ONE PROBE frames 9326, of them step ends 256; whole p50 0.01 p99 3.67; WITHOUT the marks p99 1.95; step-end frames p50 3.40 p99 6.49, marks in them p50 2.60 p99 4.77 (cells p50 2610 max 7352), fire melt p50 0.03; other frames p50 0.01 p99 1.95; catch-up p99 0.15; coarse p99 0.36; frames at 2 ms or more 286, of them step ends 252, left without the marks 34
+ONE errors logged: 0, rule fails: 1
+# newb (old = 456fe0b54, new = e9aabd24b; local probe in, CPU time by thread cycles)
+ONE CHECK FAILED
+ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 11249 game frames measured, drift p99 2.66 ms, max 35.21 ms, 287 frames at 2 ms or more
+ONE PROBE frames 11249, of them step ends 264; whole p50 0.00 p99 1.95; WITHOUT the marks p99 1.95; step-end frames p50 1.00 p99 1.86, marks in them p50 0.00 p99 0.00 (cells p50 0 max 0), fire melt p50 0.00; other frames p50 0.00 p99 1.95; catch-up p99 0.12; coarse p99 0.36; frames at 2 ms or more 50, of them step ends 0, left without the marks 50
+ONE errors logged: 0, rule fails: 1
+# plain new code, no probe, 4 to 7 Unity processes on the PC
+ONE CHECK FAILED
+ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 8354 game frames measured, drift p99 3.97 ms, max 72.30 ms, 360 frames at 2 ms or more
+ONE OK   CLEAR first and last light: an orange sun, blue shadow
+ONE OK   CLEAR is the coldest: afternoon -25 C (calm -13, snowfall -16, blizzard -23), before dawn -43 C (calm -25, snowfall -28, blizzard -35)
+ONE OK   CLEAR midday: a deep blue sky, a strong sun, the fog far back
+ONE OK   CLEAR night: dark (air 0.030), stars 1.00
+ONE OK   CLEAR shadow distance 150 m
+ONE OK   CLEAR shadow fill a soft grey-blue: saturation first light 0.30, midday 0.24 (11 Dec: 0.56, 0.47)
+ONE OK   ENV-ALL: every walker in the scene walks by the rules (2 walkers, 0 without)
+ONE OK   ENV-ALL: the capsule is fed the same wind and cold as the player (no hand feeding)
+ONE OK   ENV-ALL: the capsule is slowed by the same wind, load and snow factors
+ONE OK   back to calm: the pipeline's own shadow distance again (50 m)
+ONE OK   back to calm: the washed-out air colour again, no sky
+ONE OK   debug save: 'saved (debug): 1486 KB', changed the snow, the ground and the player, 'loaded (debug save)': 0 snow points differ, the dug pit -0.05 m kept, the player back
+ONE OK   level to the first hit (0.00 m): 6 swings -> the ground within 0.5 m is at most 0.000 m off
+ONE OK   light: white day (air colour 0.72 0.74 0.78, sun 0.25) -> dark night (0.16 0.19 0.24)
+ONE OK   one grid: Dig on the grid True, Move's packing and prints on it, Snow's drift in a 60 m window, cell 0.5 m (389x489)
+ONE OK   pause holds the clock (1135 s -> 1315 s after a jump of 3 min)
+ONE OK   pick: one swing dug 0.14 m into the grid (soil carried 0.39 m3)
+ONE OK   second Play starts clean (swings 0, footprint points 0, packed 0.000, weather Snowfall)
+ONE OK   shovel: scooped 0.15 m3 at the crosshair, the throw landed (snow there 0.15 -> 0.27 m)
+ONE OK   shovel: snow kept on the one layer (25.25 -> 25.25 m3)
+ONE OK   snowfall outside the drift window (120 m away): lags 0.40 cm (under the 1.0 cm write step), caught up exactly when reached (23.44 -> 23.84 cm)
+ONE OK   snowfall: 0.40 cm fell; on the track the loose went 10.35 -> 10.75 cm over a packed floor that stayed 20.06 -> 20.06 cm
+ONE OK   start over: a fresh valley (swings 0, footprint points 0)
+ONE OK   the air cools into the night and feeds feels-like: noon air -13.5 C (feels -13.5), 01:00 air -20.7 C (feels -20.7); HUD 'calm  air −13°   13:00 day' / 'calm  air −21°   23:49 night'
+ONE OK   the clock: 20 min day + 10 min night, starts 3 min after dawn, -12 C afternoon .. -24 C before dawn
+ONE OK   the drift window follows the walk: 54 m walked, window moves 1, the player 51 m inside its open edges
+ONE OK   the track: 20.1 cm packed under 10.3 cm loose (beside it 13.5 cm loose)
+ONE OK   walk 20 m in 11.8 s (1.63 m/s, loose read 0.23 m): packed along the path 24.60 -> 28.57 m, footprint points 0 -> 2625
+ONE errors logged: 0, rule fails: 1
