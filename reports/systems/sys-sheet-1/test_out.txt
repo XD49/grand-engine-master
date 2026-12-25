@@ -1,4 +1,4 @@
-﻿PASS check.day_felt_c sheet -6, counted again -6
+PASS check.day_felt_c sheet -6, counted again -6
 PASS check.day_empty_s sheet 160.256, counted again 160.3
 PASS check.night_felt_c sheet -31.5, counted again -31.5
 PASS check.night_empty_s sheet 30.525, counted again 30.53
