@@ -1,6 +1,6 @@
 # LD-BIOME-1 on the open 12 km land (LD-GIANT-3). Like biomes.py, with: a storm coast; far tier 1, the mountain foot and tier 3 split in two; bent borders; shares that the seed moves within limits; no patch grows past CAP where another choice exists; the bosses lie in order of the walk
 # LDGEN2_DATA=<folder with n_<seed>.bin/.edge> python biomes12.py <cache> <seeds...>
-import sys,json; _c=sys.argv; import biomes; from biomes import *; from scipy.ndimage import binary_dilation
+import sys,json; _c=sys.argv; import biomes; from biomes import *; from scipy.ndimage import binary_dilation,map_coordinates
 biomes.SITE=480; BEND=(.38,.30,.12); CAP=64; COAST=450; FOOT=2300   # m; ha: a round patch 900 m across; m from the land's edge; m from the top
 NAMES={11:'Valley floor',12:'Open slopes',13:'Low ridges',14:'Far valleys',15:'Far hills',16:'Storm coast',21:'Mountain foot',22:'Upper valleys',23:'High ridges',24:'Broken foot',31:'High basins',32:'High walls',41:'High shelves',42:'Dark crown'}; BOSS=(11,23,31,41); FIRST=(800,1300); STEP=1.5; FROM=(0,1900,3200,5000); ROOMS=((0,500,600,1e6),(0,500,300,1e6),(0,300,300,1e6),(0,300,150,1e6),(0,150,150,1e6))   # the first boss's walk; each boss at least STEP times as far as the one before and at least FROM; ROOMS = how much farther it may lie, the first set that puts boss 4 on the giant and on foot, else the first that has it on foot; biomes.NAMES=NAMES
 def noise(d,s,wave,k):   # smooth noise, about -1 to 1, its bumps wave m wide
@@ -63,8 +63,120 @@ def ensure(d,B,k,q,F,say=[]):   # the guarantee: a sub-biome that is short takes
             if not done: print('NOT ENOUGH',b,flush=True); break
         if took: say.append((b,took))
     return B
+CROWN=50; PIECE=18; REACH=300; MOST=390   # LD-GIANT-5: ha round the tower that are always tier 4; how far a tier border may leave the pure walk line, m; the longest straight or evenly curved piece of a tier border, m
+WALK=[a for a,h in sizes.LADDERS['middle']]; HIGH=[h for a,h in sizes.LADDERS['middle']]
+def crown(d):   # the highest CROWN ha round the tower, in one piece: the line runs level round the top, so the land draws it
+    c=d['cell']; p=d['S']['peak']; i=(int(p[1]/c),int(p[0]/c)); near=d['L']&(np.hypot(d['X'].reshape(d['L'].shape)-p[0],d['Z'].reshape(d['L'].shape)-p[1])<=700); U=uniform_filter(d['up'],3); lo,hi=300.,float(U[i])-5; out=None
+    for _ in range(16):
+        h=(lo+hi)/2; lab,_n=label(near&(U>=h),np.ones((3,3))); m=lab==lab[i] if lab[i] else np.zeros(near.shape,bool)
+        if m.sum()*c*c/1e4>CROWN: lo=h
+        else: hi=h; out=m
+    from scipy.ndimage import binary_fill_holes; d['crown_from']=round(hi); return binary_fill_holes(out)&d['L']
+def crests(d,s):   # high on a ridge line and on a valley line: how far the ground lies over or under the mean 300 m round it
+    H=uniform_filter(d['up'],3); w=int(300/d['cell'])|1; return np.abs(H-uniform_filter(H,w))+6*noise(d,s,120,21)
+def flood(E,M):   # M: 1 and 2 = the two sides, 0 = to be shared out, -1 = not land. The sides grow over the lowest ground of E first, so they meet on its crests
+    import heapq; n=E.shape[1]; e=E.ravel().tolist(); m=M.ravel().copy(); q=[]; z=m==0; near=np.zeros(M.shape,bool); Z=z.reshape(M.shape); near=binary_dilation(Z)&(M>0); t=0; m=m.tolist(); N=len(m)
+    for i in np.flatnonzero(near).tolist(): q.append((e[i],t,i)); t+=1
+    heapq.heapify(q)
+    while q:
+        v,_,i=heapq.heappop(q)
+        for j in(i-1,i+1,i-n,i+n):
+            if 0<=j<N and m[j]==0: m[j]=m[i]; heapq.heappush(q,(max(v,e[j]),t,j)); t+=1
+    return np.array(m).reshape(M.shape)
+def tiers12(d,s):   # far AND high as before, but the far line follows the ridge or valley line nearest to it; the crown is tier 4 by its own rule
+    from border_straight import runs; L=d['L']; c=d['cell']; pure=tier_of(d); E=crests(d,s); k=np.where(L,1,0).astype('i1'); prev=L; got=[[],[]]; hot=E>np.percentile(E[L],75); T=np.where(np.isfinite(d['t']),d['t'],1e9).reshape(L.shape); wob=REACH*(.72+.28*np.clip(1.6*noise(d,s,260,31),-1,1))
+    for n,(a,h) in enumerate(zip(WALK,HIGH)):
+        f=L&(T>=a); g=L&~f; di=np.where(f,EDT(~g)*c,EDT(~f)*c); M=np.where(~L,-1,np.where(di<=wob,0,np.where(f,2,1))); F=flood(E,M)
+        for v_,w in((f,got[0]),(F==2,got[1])): w.append(hot[L&np.roll(L,1,0)&np.roll(L,1,1)&((v_!=np.roll(v_,1,0))|(v_!=np.roll(v_,1,1)))&(d['up']>=h-20)])
+        f=(F==2)&prev; k[f&(d['up']>=h)]=n+2; prev=f
+    C=crown(d); k[C]=4; n=L.shape[0]; left=0
+    for turn in range(60):   # what is still straight or evenly curved for too long: its middle is pushed about 30 m aside, as inside the tiers
+        R=[(r[0],((r[2][0]+r[3][0])/2,(r[2][1]+r[3][1])/2),r[2],r[3]) for r in runs(k,L) if r[0]>MOST]+[(r[0],r[4],r[2],r[3]) for r in runs(k,L,True) if r[0]>MOST]; done=[]; left=len(R)
+        if not R: break
+        for _,m,a,e in sorted(R,key=lambda r:-r[0]):
+            if any(np.hypot(m[0]-u[0],m[1]-u[1])<16 for u in done): continue
+            done.append(m); v=np.array([-(e[1]-a[1]),e[0]-a[0]],float); v*=(32/c)/max(np.hypot(*v),1e-6)*(1 if (len(done)+turn)%2 else -1)*(1 if turn<15 else 1.2+.4*np.sin(turn)); y0,x0=max(0,int(m[1])-11),max(0,int(m[0])-11); y,x=np.mgrid[y0:min(n,y0+23),x0:min(n,x0+23)]
+            w=np.exp(-((x-m[0])**2+(y-m[1])**2)/(2*(32/c)**2)); yy=np.clip((y+w*v[1]).round().astype(int),0,n-1); xx=np.clip((x+w*v[0]).round().astype(int),0,n-1); k[y,x]=np.where(L[y,x]&L[yy,xx],k[yy,xx],k[y,x])
+    C=C&(k==4)   # the pushes may have moved its edge
+    if left: print('tier border still',left,flush=True)
+    A=c*c/1e4; up=~C&(k>pure); q=np.r_[0,WALK][np.maximum(k-1,0)]; hq=np.r_[0,HIGH][np.maximum(k-1,0)]; o=k!=pure
+    d['cost']=dict(crest_before=round(float(np.concatenate(got[0]).mean()*100)),crest_now=round(float(np.concatenate(got[1]).mean()*100)),changed=round(float((o&L).sum()/L.sum()*100),1),harder=round(float(up.sum()/L.sum()*100),1),easier=round(float((k<pure).sum()/L.sum()*100),1),short_walk=round(float(np.percentile((q-T)[up],[50,95,100])[1])) if up.any() else 0,short_walk_max=round(float((q-T)[up].max())) if up.any() else 0,low_ha=round(float((up&(d['up']<hq)).sum()*A),1),low_max=round(float((hq-d['up'])[up].max())) if up.any() else 0,crown_ha=round(float(C.sum()*A),1),crown_from=d['crown_from'],crown_new=round(float((C&(pure<4)).sum()*A),1),left=left); return k,C
+GROUP=((11,12,13),(14,15),(21,24),(22,23),(31,32),(41,42))
+def limit(d,s,B,k,q,F,C):   # no patch over CAP where another kind of the same group can take one of its areas: the pass goes on as long as ground over the limit goes down
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; ha=d['cell']**2/1e4; n=B.size; I=np.arange(n).reshape(B.shape); key=(q*8+k)*64+B; r=[]; c=[]
+    for a,b in((np.s_[1:],np.s_[:-1]),(np.s_[:,1:],np.s_[:,:-1])): m=(key[a]==key[b])&(k[a]>0); r.append(I[a][m]); c.append(I[b][m])
+    P=connected_components(coo_matrix((np.ones(sum(map(len,r)),'i1'),(np.concatenate(r),np.concatenate(c))),shape=(n,n)),directed=False)[1]; P=places(d,s,np.where(k>0,np.unique(P,return_inverse=True)[1].reshape(B.shape)+1,0),PIECE)[0].ravel()   # large areas are first cut in two along their ridge or valley lines
+    _,first,P=np.unique(P,return_index=True,return_inverse=True); P=P.reshape(B.shape); z=np.bincount(P.ravel())*ha; cl=B.ravel()[first].copy(); fixed=np.bincount(P.ravel(),C.ravel())>0
+    N=[set() for _ in z]
+    for a,b in((P[:-1],P[1:]),(P[:,:-1],P[:,1:]),(P[:-1,:-1],P[1:,1:]),(P[:-1,1:],P[1:,:-1])): m=a!=b; [ (N[x].add(y),N[y].add(x)) for x,y in set(zip(a[m].tolist(),b[m].tolist()))]
+    al={b:g for g in GROUP for b in g}; score={}; T=np.bincount(cl,z,minlength=64)
+    for g in GROUP:   # the misfit of a piece: how far its rank lies from the kind's own share, 0 to 1
+        for b in g: v=np.bincount(P.ravel(),F[b].ravel(),minlength=len(z))/np.maximum(np.bincount(P.ravel()),1); o=[i for i in range(len(z)) if cl[i] in g]; o=sorted(o,key=lambda i:v[i]); u=np.cumsum(z[o]); w=T[b]/max(1e-9,sum(T[x] for x in g)); score.update({(i,b):max(0.,u[j]/u[-1]-w) for j,i in enumerate(o)})
+    def clus(i,skip=-1):
+        s={i}; st=[i]
+        while st:
+            for v in N[st.pop()]:
+                if v not in s and v!=skip and cl[v]==cl[i]: s.add(v); st.append(v)
+        return s
+    ex=lambda s:max(0.,sum(z[list(s)])-CAP*.92); moved=0; tabu={}
+    for turn in range(2500):
+        seen=set(); big=[]
+        for i in range(len(z)):
+            if i in seen or cl[i] not in al: continue
+            s=clus(i); seen|=s
+            if ex(s)>0: big.append((ex(s),s))
+        if not big: break
+        best=None
+        for e0,s in sorted(big,key=lambda v:-v[0])[:6]:
+            for i in s:
+                if fixed[i] or tabu.get(i,-99)>turn-25 or z[i]<3: continue
+                old=cl[i]; rest=0.; got=set()
+                for v in N[i]:
+                    if v in s and v not in got: u=clus(v,i); got|=u; rest+=ex(u)
+                for b in al[old]:
+                    if b==old or T[old]-z[i]<LEAST*115: continue
+                    cl[i]=b; before=0.; got=set()
+                    for v in N[i]:
+                        if cl[v]==b and v not in got: u=clus(v,i); got|=u; before+=ex(u)
+                    gain=e0-rest+before-ex(clus(i)); cl[i]=old; val=gain-5*(score.get((i,b),1.)-score.get((i,old),0.))
+                    if best is None or val>best[0]: best=(val,gain,i,b)
+        if best is None or best[1]<=0.3: 
+            if best is None or turn>2000: break
+        _,g_,i,b=best; T[cl[i]]-=z[i]; T[b]+=z[i]; cl[i]=b; tabu[i]=turn; moved+=1
+        tot=sum(v[0] for v in big)
+        if turn==0 or tot<keep[0]: keep=(tot,cl.copy())
+    if moved:
+        tot=0; seen=set()
+        for i in range(len(z)):
+            if i not in seen and cl[i] in al: s=clus(i); seen|=s; tot+=ex(s)
+        if tot>keep[0]: cl=keep[1]
+    d['swapped']=round(float(z[cl!=B.ravel()[first]].sum()/z[B.ravel()[first]>0].sum()*100),1); return np.where(k>0,cl[P],B).astype(B.dtype)
+def places(d,s,B,most=None):   # what is still over CAP is cut along its strongest ridge or valley line into places of CAP or less. Both sides stay the same sub-biome. Gives a number to each place, and for each cut how much of it lies on a real crest
+    CAPS=most or CAP; ha=d['cell']**2/1e4; E=crests(d,s); Q=np.zeros(B.shape,'i4'); n=0; seam=np.zeros(B.shape,bool); base=float(np.median(E[d['L']])); on=[]
+    from scipy.sparse.csgraph import dijkstra
+    from scipy.sparse import coo_matrix; from scipy.ndimage import find_objects
+    def graph(m):
+        no=np.full(m.shape,-1,'i4'); no[m]=np.arange(m.sum()); r=[]; c=[]
+        for u,v in((np.s_[1:],np.s_[:-1]),(np.s_[:,1:],np.s_[:,:-1])): w=m[u]&m[v]; r.append(no[u][w]); c.append(no[v][w])
+        r=np.concatenate(r); c=np.concatenate(c); return coo_matrix((np.ones(len(r)),(r,c)),shape=(int(m.sum()),)*2).tocsr()
+    if most: lab=B   # B holds numbered pieces, not kinds
+    else:
+        lab=np.zeros(B.shape,'i4')
+        for b in NAMES: l_,_n=label(B==b,np.ones((3,3))); lab=np.where(l_>0,l_+lab.max(),lab)
+    if 1:
+        for j,sl in enumerate(find_objects(lab)):
+            if sl is None: continue
+            st=[(np.pad(lab[sl]==j+1,1),sl[0].start-1,sl[1].start-1)]
+            while st:
+                m,y0,x0=st.pop(); yy,xx=np.nonzero(m)
+                if m.sum()*ha<=CAPS: n+=1; Q[yy+y0,xx+x0]=n; continue
+                a,b_=yy.min()-1,xx.min()-1; y0+=a; x0+=b_; m=m[a:yy.max()+2,b_:xx.max()+2]; yy,xx=np.nonzero(m); m8=label(m)[0]
+                if m8.max()>1: v=np.bincount(m8.ravel())[1:].argmax()+1; st+=[(m8==v,y0,x0),(m&(m8!=v),y0,x0)]; continue   # joined only at a corner
+                e=np.full(m.shape,9e9); e[m]=E[yy+y0,xx+x0]; g=graph(m); dj=lambda i:dijkstra(g,unweighted=True,indices=int(i)); D=dj(dj(0).argmax()); w=D-dj(D.argmax()); sh=max(.18,.6/max(2,np.ceil(m.sum()*ha/CAPS))); o=np.argsort(w,kind='stable'); f=int(sh*len(w)); v=np.zeros(len(w),int); v[o[:f]]=1; v[o[-f:]]=2
+                M=np.full(m.shape,-1); M[m]=v; r=flood(e,M); x=r==1; y=m&~x; cut=x&binary_dilation(y); on.append((float((e[cut]>base).mean()),int(cut.sum()))); st+=[(x,y0,x0),(y,y0,x0)]
+    return Q,on
 def split(d,s):
-    k=tier_of(d); q=areas(d,s); R=rel(d); L=d['L']; ha=d['cell']**2/1e4; pk=np.hypot(d['X'].reshape(k.shape)-d['S']['peak'][0],d['Z'].reshape(k.shape)-d['S']['peak'][1]); edge=EDT(np.pad(L,1))[1:-1,1:-1]*d['cell']; B=np.zeros(k.shape,'i2'); S=d['sl'].reshape(k.shape)
+    k,C=tiers12(d,s); q=areas(d,s); R=rel(d); L=d['L']; ha=d['cell']**2/1e4; pk=np.hypot(d['X'].reshape(k.shape)-d['S']['peak'][0],d['Z'].reshape(k.shape)-d['S']['peak'][1]); edge=EDT(np.pad(L,1))[1:-1,1:-1]*d['cell']; B=np.zeros(k.shape,'i2'); S=d['sl'].reshape(k.shape)
     def mean(m,v): n=np.bincount(q[m],minlength=q.max()+1); return np.bincount(q[m],v[m],minlength=len(n))/np.maximum(n,1)
     m=k==1; co=mean(m,edge)<COAST; far=~co&(mean(m,np.minimum(d['t'],1e5))>=FAR); r=mean(m,R); B[m]=(np.where(co,16,0)+give(m,q,r,far,(14,15),ha,shares(s,0,2))+give(m,q,r,~far&~co,(11,12,13),ha,shares(s,1,3)))[q[m]]
     m=k==2; foot=mean(m,pk)<=FOOT; B[m]=(give(m,q,mean(m,S),foot,(21,24),ha,shares(s,2,2))+give(m,q,mean(m,R),~foot,(22,23),ha,shares(s,3,2)))[q[m]]
@@ -76,22 +188,46 @@ def split(d,s):
         for b in [b for b in NAMES if b//10==t]: lab,_=label(B==b,np.ones((3,3))); z=np.bincount(lab.ravel())*ha; small|=(B==b)&(z[lab]<MIN)
         ok=(k==t)&~small; I=EDT(~ok,return_distances=False,return_indices=True); B=np.where(small,B[I[0][by,bx],I[1][by,bx]],B)
     t=np.minimum(d['t'],1e5).reshape(k.shape); SAID.clear(); F={11:R,12:abs(R),13:-R,14:-t,15:-t,16:edge,21:pk,24:pk,22:-pk,23:-pk,31:S,32:-S,41:S,42:-S}
-    B=unstraight(ensure(d,B,k,q,F,SAID),k); short=[b for b in NAMES if not enough(B,b,ha)]
+    B[C]=42; B=limit(d,s,ensure(d,B,k,q,F,SAID),k,q,F,C); B=ensure(d,B,k,q,F,SAID); B[C]=42; B=unstraight(B,k); short=[b for b in NAMES if not enough(B,b,ha)]
     if short: print('SHORT',s,short,flush=True)
     return k,B
 SAID=[]
-def railway(d,B,sub,G=.06,CUT=4.):   # LD-GIANT-4: no metre of the line is steeper than G. The line may leave the ground: a cut or a bank of `work` m at most. Of the near patches of 28 ha it takes the shortest line whose work stays under CUT, else the one with the least work
-    from scipy.sparse.csgraph import dijkstra; from scipy.sparse import coo_matrix; H=uniform_filter(d['H'],5); ix,no,r,c,w=cross.edges(d['L'],H); h=H.ravel()[ix]; g=np.abs(h[r]-h[c])/np.maximum(w,1); raw=d['H'].ravel()[ix]; A={b:[] for b in(11,12,13,14)}
-    for K in(25,150,900):
-        D,P=dijkstra(coo_matrix((w*(1+K*np.maximum(0,g-G*.9)/G),(r,c)),shape=(len(ix),)*2).tocsr(),directed=False,indices=no[d['i']],return_predecessors=True)
+RING=((1,0),(2,1),(1,1),(1,2),(0,1),(-1,2),(-1,1),(-2,1),(-1,0),(-2,-1),(-1,-1),(-1,-2),(0,-1),(1,-2),(1,-1),(2,-1))   # the 16 directions a line may take, on a 29 m grid
+def track(d,heart=None):   # LD-GIANT-5: a line that can only turn to the next direction at each step, so it has real curves. Returns the search over (spot, direction)
+    from scipy.sparse import coo_matrix; H=uniform_filter(d['H'],5); st=3; n=d['n']//st; c=d['cell']*st; h=H[1::st,1::st][:n,:n]; L=d['L'][1::st,1::st][:n,:n]; I=np.arange(n*n).reshape(n,n); R=[];Cc=[];W=[];Gr=[]
+    for k,(dx,dz) in enumerate(RING):
+        z,x=np.nonzero(L); a,b=z+dz,x+dx; ok=(a>=0)&(b>=0)&(a<n)&(b<n); z,x,a,b=z[ok],x[ok],a[ok],b[ok]; mz,mx=(z*st+a*st)//2+1,(x*st+b*st)//2+1; ok=L[a,b]&d['L'][mz,mx]; z,x,a,b,mz,mx=[v[ok] for v in(z,x,a,b,mz,mx)]; w=np.hypot(dx,dz)*c; y0,y1,ym=h[z,x],h[a,b],H[mz,mx]; g=np.maximum(np.abs(ym-y0),np.abs(y1-ym))/(w/2)
+        for j in(-1,0,1): R.append(I[z,x]*16+(k+j)%16); Cc.append(I[a,b]*16+k); W.append(np.full(len(z),w*(1 if j==0 else 1.03))); Gr.append(g)
+    return n,c,st,I,np.concatenate(R),np.concatenate(Cc),np.concatenate(W),np.concatenate(Gr)
+def railway(d,B,targets,G=.06,kinds=(11,12,13,14,15,16)):   # no metre of the line is steeper than G. It may leave the ground: a cut or a bank of `work` m at most. Of the eight nearest patches of 28 ha (Storm coast: 40 nearest places) it takes the line that pick() likes best
+    from scipy.sparse.csgraph import dijkstra; from scipy.sparse import coo_matrix; n,c,st,I,R,Cc,W,Gr=track(d); N=n*n*16; A={b:[] for b in kinds}; f=lambda i:(min(n-1,i[0]//st),min(n-1,i[1]//st)); s0=int(I[f(d['i'])])*16
+    for K in(8,40,200):
+        r=np.r_[R,np.full(16,N)]; q=np.r_[Cc,s0+np.arange(16)]; w=np.r_[W*(1+K*np.maximum(0,Gr-G*.8)/G),np.full(16,1e-3)]; D,P=dijkstra(coo_matrix((w,(r,q)),shape=(N+1,)*2).tocsr(),directed=True,indices=N,return_predecessors=True)
         for b in A:
-            for p in sorted((p for p in sub[b]['patches'] if p['ha']>=28 and p['walk']>=800),key=lambda p:p['walk'])[:8]:
-                q=[no[tuple(p['heart'])]]
-                while P[q[-1]]>=0: q.append(P[q[-1]])
-                q=np.array(q[::-1]); z,x=np.divmod(ix[q],d['n']); L=np.r_[0,np.cumsum(np.hypot(np.diff(x),np.diff(z))*d['cell'])]; y=raw[q]; a=y-G*L; e=y+G*L
-                work=max((a-np.minimum.accumulate(a)).max(),(np.maximum.accumulate(e)-e).max())/2; lo=np.minimum(np.minimum.accumulate(e[::-1])[::-1]-G*L,np.minimum.accumulate(a)+G*L); hi=np.maximum(np.maximum.accumulate(e)-G*L,np.maximum.accumulate(a[::-1])[::-1]+G*L); up=(lo+hi)/2; f=np.arange(0,L[-1],25); y5=np.interp(f,L,up); gr=np.abs(np.diff(up))/np.diff(L); assert gr.max()<=G+1e-6 and np.abs(up-y).max()<=work+1e-6
-                A[b].append(dict(km=round(float(L[-1]/1000),1),straight=round(float(np.hypot(x[-1]-x[0],z[-1]-z[0])*d['cell']/1000),1),rise=round(float(up[-1]-up[0])),climb=round(float(np.maximum(np.diff(y5),0).sum())),drop=round(float(np.maximum(-np.diff(y5),0).sum())),steep=round(float(gr.max()*100),1),work=round(float(work),1),off2=round(float((np.abs(up-y)>2).mean()*100)),heart=p['heart'],line=[[int(u),int(v)] for u,v in zip(z[::6],x[::6])]))
-    return {b:(min((o for o in v if o['work']<=CUT),key=lambda o:o['km'],default=None) or min(v,key=lambda o:o['work'])) for b,v in A.items() if v}
+            for p in sorted((p for p in targets[b]['patches'] if p['ha']>=28 and p['walk']>=800),key=lambda p:p['walk'])[:40 if b==16 else 8]:
+                e=int(I[f(p['heart'])])*16; e+=int(D[e:e+16].argmin())
+                if not np.isfinite(D[e]): continue
+                q=[e]
+                while P[q[-1]]>=0 and P[q[-1]]!=N: q.append(int(P[q[-1]]))
+                v=np.array(q[::-1])//16; z,x=np.divmod(v,n); X=(x*st+1.5)*d['cell']; Z=(z*st+1.5)*d['cell']; l=np.r_[0,np.cumsum(np.hypot(np.diff(X),np.diff(Z)))]
+                if len(l)<4: continue
+                L=np.arange(0,l[-1]+1,10.); xs,zs=np.interp(L,l,X),np.interp(L,l,Z); y=map_coordinates(d['H'],[zs/d['cell']-.5,xs/d['cell']-.5],order=1); a=y-G*L; u=y+G*L
+                work=max((a-np.minimum.accumulate(a)).max(),(np.maximum.accumulate(u)-u).max())/2; lo=np.minimum(np.minimum.accumulate(u[::-1])[::-1]-G*L,np.minimum.accumulate(a)+G*L); hi=np.maximum(np.maximum.accumulate(u)-G*L,np.maximum.accumulate(a[::-1])[::-1]+G*L); up=(lo+hi)/2; gr=np.abs(np.diff(up))/10; assert gr.max()<=G+1e-6 and np.abs(up-y).max()<=work+1e-6
+                far=np.hypot(xs[None]-xs[:,None],zs[None]-zs[:,None])<25 if len(xs)<1500 else np.zeros((1,1),bool); loop=bool(np.triu(far,12).any())   # comes back to within 25 m of itself
+                A[b].append(dict(km=round(float(l[-1]/1000),1),straight=round(float(np.hypot(X[-1]-X[0],Z[-1]-Z[0])/1000),1),rise=round(float(up[-1]-up[0])),climb=round(float(np.maximum(np.diff(up),0).sum())),drop=round(float(np.maximum(-np.diff(up),0).sum())),steep=round(float(gr.max()*100),1),work=round(float(work),1),off2=round(float((np.abs(up-y)>2).mean()*100)),off4=round(float((np.abs(up-y)>4).mean()*100)),loop=loop,heart=p['heart'],line=[[round(float(u),1),round(float(v),1)] for u,v in zip(Z/d['cell']-.5,X/d['cell']-.5)]))
+    def pick(v):   # the smallest allowance that gives a line without a loop and at most 2.2 times the straight way; of those the shortest
+        for most in(4,6,8,10,15,25,99):
+            q=[o for o in v if o['work']<=most and o['km']<=2.2*max(.3,o['straight']) and not o['loop']]
+            if q: return min(q,key=lambda o:o['km'])
+        return min(v,key=lambda o:(o['loop'],o['km']/max(.3,o['straight'])))
+    return {b:pick(v) for b,v in A.items() if v}
+def spots(d,Q,m):   # the places of a sub-biome as patches: size, deepest spot, walk to it
+    c=d['cell']; o=[]
+    for v in np.unique(Q[m&(Q>0)]):
+        g=Q==v; ha=float(g.sum()*c*c/1e4)
+        if ha<28: continue
+        z,x=np.nonzero(g); a,b=z.min(),x.min(); e=EDT(np.pad(g[a:z.max()+1,b:x.max()+1],1))[1:-1,1:-1]; i=np.unravel_index(e.argmax(),e.shape); i=(int(i[0]+a),int(i[1]+b)); o.append(dict(ha=ha,heart=list(i),walk=float(min(d['t'][i],1e9)),foot=bool(d['k'][i]==1)))
+    return o
 def bosses(d,B):
     p=d['S']['peak']; c=d['cell']; T=[place(d,B,R) for R in ROOMS]; on=[o for o in T if all(v and v['foot'] for v in o.values())]; high=[o for o in on if np.hypot(o[4]['heart'][1]*c-p[0],o[4]['heart'][0]*c-p[1])<=3000]; return (high or on or T)[0]
 def place(d,B,ROOM):   # each boss has a band of the walk, set by the boss before it; its heart is the deepest spot of its biome in that band, on foot where there is one of 100 m; bosses 3 and 4 stand within 3 km of the top where such a spot exists
@@ -108,7 +244,7 @@ def run(F,s):
     d=field('n',s); k,B=split(d,s); T=d['L'].sum(); A=d['cell']**2/1e6; o=dict(seed=s,land=round(float(T*A),1),tier=[round(float((k==v).sum()*A),1) for v in range(1,5)],start=[int(v) for v in d['i']],start_in=int(B[d['i']]),peak=[int(d['S']['peak'][1]/d['cell']),int(d['S']['peak'][0]/d['cell'])],sub={})
     near=np.hypot(d['X'].reshape(k.shape)-d['S']['peak'][0],d['Z'].reshape(k.shape)-d['S']['peak'][1])<=2600; o['t4_giant']=round(float(((k==4)&near).sum()/max(1,(k==4).sum())*100))
     for b in NAMES: p=pats(d,B,b); o['sub'][b]=dict(km2=round(float((B==b).sum()*A),2),n=len(p),big=sum(q['ha']>=28 for q in p),patches=p)
-    o['boss']=bosses(d,B); o['rail']=railway(d,B,o['sub']); o['ends']={b:v['heart'] for b,v in o['rail'].items()}; o['ensured']=list(SAID); i,j=o['peak']; o['summit']=[int(k[i,j]),int(B[i,j])]; np.savez_compressed(f'{F}/b{s}.npz',B=B,k=k,up=d['up'].astype('f4'),L=d['L']); json.dump(o,open(f'{F}/b{s}.json','w'))
-    print(s,'tiers',o['tier'],'t4 on giant',o['t4_giant'],'start in',o['start_in'],'summit',o['summit'],'ensured',o['ensured'],{b:(v['km2'],v['n'],v['big'],v['patches'][0]['ha'] if v['n'] else 0) for b,v in o['sub'].items()},'boss',{t:(p and (p['deep'],p['walk'],p['up'],p['foot'])) for t,p in o['boss'].items()},'rail',{b:{x:y for x,y in v.items() if x not in('line','heart')} for b,v in o['rail'].items()},flush=True)
+    o['boss']=bosses(d,B); Q,on=places(d,s,B); o['rail']=railway(d,B,{**o['sub'],16:dict(patches=[p for p in spots(d,Q,B==16) if p['foot']])}); o['ends']={b:v['heart'] for b,v in o['rail'].items()};  o['cost']=dict(d['cost'],swapped=d['swapped']); o['places']={b:[round(float(v)*A*100,1) for v in np.unique(Q[(B==b)],return_counts=True)[1]] for b in NAMES}; o['cuts']=[len(on),round(float(sum(a*b for a,b in on)/max(1,sum(b for a,b in on))*100))]; o['ensured']=list(SAID); i,j=o['peak']; o['summit']=[int(k[i,j]),int(B[i,j])]; np.savez_compressed(f'{F}/b{s}.npz',B=B,Q=Q,k=k,up=d['up'].astype('f4'),L=d['L']); json.dump(o,open(f'{F}/b{s}.json','w'))
+    print(s,'cost',o['cost'],'over64',{b:sum(p['ha']>64 for p in v['patches']) for b,v in o['sub'].items()},'cuts',o['cuts'],'largest place',max(max(v) for v in o['places'].values()),flush=True); print(s,'tiers',o['tier'],'t4 on giant',o['t4_giant'],'start in',o['start_in'],'summit',o['summit'],'ensured',o['ensured'],{b:(v['km2'],v['n'],v['big'],v['patches'][0]['ha'] if v['n'] else 0) for b,v in o['sub'].items()},'boss',{t:(p and (p['deep'],p['walk'],p['up'],p['foot'])) for t,p in o['boss'].items()},'rail',{b:{x:y for x,y in v.items() if x not in('line','heart')} for b,v in o['rail'].items()},flush=True)
 if __name__=='__main__':
     for s in _c[2:]: run(_c[1],int(s))

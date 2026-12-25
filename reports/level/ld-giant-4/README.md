@@ -1,19 +1,21 @@
 **Counted on the new 12 km land (a changed copy in my tools, not the game's land), seeds 1 to 20. Starts checked on seeds 1 to 50.**
 
+> **Replaced by [LD-GIANT-5](../ld-giant-5/README.md).** Corrected after the Checker's notes: points 1, 3, 4 and the first bullet of part 1.
+
 # LD-GIANT-4: one massif, with a broken ridge line and wide high ground
 
 Level Designer, 25 Dec 2026. A study in my tools. Nothing was run in Unity and no game code was touched. It replaces the shape of [LD-GIANT-3](../ld-giant-3/README.md).
 
-**Answer: the crown and the walls are now one body.** A ridge climbs to the top from both sides, and the wall line rises with it. High ground is back to 16.0 to 21.0 % of the land. The pocket is still open: 2.1 to 3.5 km on foot.
+**Answer: the crown and the walls are now one body.** A ridge joins the top from both sides. High ground is back to 16.0 to 21.0 % of the land. The pocket is still open: 2.1 to 3.5 km on foot.
 
 ![Last version and now, seeds 1 to 5](skyline_pairs.png)
 
 ## Weak points first
 
-1. **On seeds 1 and 5 a deep gap still cuts the ridge right of the crown.** There the wall next to it looks like a separate block. Seeds 2, 3 and 4 read best.
+1. **On nine of 20 seeds a deep gap cuts the ridge right of the crown:** seeds 18 (137 m), 11, 6, 17, 20, 12, 13, 1 (64 m) and 5 (53 m). Seed 8 has one on the left, 104 m. There the wall next to it looks like a separate block. The Checker counted these.
 2. **The rock is still smooth.** Up close the walls look like rounded lumps. Real rock shapes must come later.
 3. **The tower stands in tier 3 on all 20 seeds.** The top is a walk of under 4.5 km, so the tier rule puts it below tier 4. Boss 4 is much farther than the tower. The Checker has asked the Lead about this.
-4. **Most of the new high ground is behind the ridge.** I expect he does not see it from the start, but I did not measure that. It is one wide, quite even highland.
+4. **Most of the new high ground is behind the ridge.** From the start he sees 5 to 8 % of the ground over 286 m. The Checker counted that. It is one wide, quite even highland.
 5. **Only climbing is counted.** Bare hands reach the top on all 20 seeds. On foot he stops at 528 to 772 m. But by 0.06° for each metre, the top is 61 to 65° colder than the start. So the cold may stop him where the rock does not. Stamina and deep snow are not counted.
 6. **The pocket is cold.** It lies 305 to 369 m up. That is 18 to 22° colder than the start.
 7. **From the start he sees only a part of the pocket:** 15 to 34 % of its floor on 20 seeds. Of 50 seeds, only seed 34 is under 15 %.
@@ -27,7 +29,7 @@ The second view stands 1 km nearer in a straight line. That spot is not on his p
 
 ## 1. What I changed
 
-- **Ridges join the crown to the walls.** The wall line now rises toward the top instead of running level behind it.
+- **Ridges join the crown to the walls.** On the right, the wall line now rises toward the top on all 20 seeds. On the left it does not always: near the crown it is lower on seeds 1, 2 and 8, and level on seed 4.
 - **The crown is rounder and has shoulders.** It was a sharp pyramid.
 - **The ridge line is broken.** It has notches, uneven heights and a second, lower summit. The seed changes it.
 - **The base is wider and higher.**

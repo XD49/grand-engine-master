@@ -3,600 +3,650 @@
   "seed": 1,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33101,
+  "runs": 77531,
   "biome": 16,
   "cell": [
    1184,
    731
   ],
-  "tier_border_longest_m": 667
+  "tier_border_longest_m": 375,
+  "tier_border_arc_m": 390
  },
  {
   "seed": 2,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33552,
-  "biome": 32,
+  "runs": 78410,
+  "biome": 11,
   "cell": [
-   523,
-   828
+   721,
+   745
   ],
-  "tier_border_longest_m": 506
+  "tier_border_longest_m": 382,
+  "tier_border_arc_m": 384
  },
  {
   "seed": 3,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34232,
-  "biome": 13,
+  "runs": 81582,
+  "biome": 32,
   "cell": [
-   601,
-   277
+   1109,
+   691
   ],
-  "tier_border_longest_m": 555
+  "tier_border_longest_m": 389,
+  "tier_border_arc_m": 385
  },
  {
   "seed": 4,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 32621,
+  "runs": 73609,
   "biome": 42,
   "cell": [
-   613,
-   886
+   457,
+   811
   ],
-  "tier_border_longest_m": 574
+  "tier_border_longest_m": 373,
+  "tier_border_arc_m": 390
  },
  {
   "seed": 5,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 32595,
-  "biome": 31,
+  "runs": 82870,
+  "biome": 32,
   "cell": [
-   572,
-   909
+   579,
+   927
   ],
-  "tier_border_longest_m": 627
+  "tier_border_longest_m": 375,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 6,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 35099,
-  "biome": 12,
+  "runs": 83977,
+  "biome": 32,
   "cell": [
-   576,
-   301
+   669,
+   921
   ],
-  "tier_border_longest_m": 513
+  "tier_border_longest_m": 372,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 7,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34829,
-  "biome": 16,
+  "runs": 80680,
+  "biome": 15,
   "cell": [
-   25,
-   551
+   77,
+   569
   ],
-  "tier_border_longest_m": 591
+  "tier_border_longest_m": 368,
+  "tier_border_arc_m": 388
  },
  {
   "seed": 8,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34814,
+  "runs": 82090,
   "biome": 16,
   "cell": [
    1157,
    518
   ],
-  "tier_border_longest_m": 851
+  "tier_border_longest_m": 384,
+  "tier_border_arc_m": 390
  },
  {
   "seed": 9,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34675,
-  "biome": 22,
+  "runs": 82374,
+  "biome": 42,
   "cell": [
-   331,
-   597
+   934,
+   505
   ],
-  "tier_border_longest_m": 465
+  "tier_border_longest_m": 363,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 10,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 32860,
-  "biome": 42,
+  "runs": 74799,
+  "biome": 13,
   "cell": [
-   963,
-   694
+   579,
+   308
   ],
-  "tier_border_longest_m": 571
+  "tier_border_longest_m": 368,
+  "tier_border_arc_m": 387
  },
  {
   "seed": 11,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 30465,
-  "biome": 32,
+  "runs": 74415,
+  "biome": 42,
   "cell": [
-   459,
-   773
+   466,
+   755
   ],
-  "tier_border_longest_m": 585
+  "tier_border_longest_m": 371,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 12,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34508,
-  "biome": 22,
+  "runs": 80939,
+  "biome": 12,
   "cell": [
-   298,
-   433
+   719,
+   331
   ],
-  "tier_border_longest_m": 513
+  "tier_border_longest_m": 369,
+  "tier_border_arc_m": 390
  },
  {
   "seed": 13,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34994,
-  "biome": 14,
+  "runs": 82566,
+  "biome": 15,
   "cell": [
-   1092,
-   469
+   771,
+   167
   ],
-  "tier_border_longest_m": 614
+  "tier_border_longest_m": 377,
+  "tier_border_arc_m": 381
  },
  {
   "seed": 14,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 35943,
-  "biome": 42,
+  "runs": 82752,
+  "biome": 32,
   "cell": [
-   673,
-   949
+   661,
+   789
   ],
-  "tier_border_longest_m": 638
+  "tier_border_longest_m": 382,
+  "tier_border_arc_m": 387
  },
  {
   "seed": 15,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 32056,
-  "biome": 42,
+  "runs": 78734,
+  "biome": 14,
   "cell": [
-   618,
-   917
+   465,
+   1134
   ],
-  "tier_border_longest_m": 529
+  "tier_border_longest_m": 374,
+  "tier_border_arc_m": 384
  },
  {
   "seed": 16,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 31223,
-  "biome": 15,
+  "runs": 77242,
+  "biome": 32,
   "cell": [
-   383,
-   197
+   675,
+   369
   ],
-  "tier_border_longest_m": 527
+  "tier_border_longest_m": 355,
+  "tier_border_arc_m": 388
  },
  {
   "seed": 17,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 35626,
-  "biome": 13,
+  "runs": 81606,
+  "biome": 23,
   "cell": [
-   774,
-   549
+   840,
+   859
   ],
-  "tier_border_longest_m": 595
+  "tier_border_longest_m": 373,
+  "tier_border_arc_m": 387
  },
  {
   "seed": 18,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 35206,
-  "biome": 31,
+  "runs": 83027,
+  "biome": 24,
   "cell": [
-   382,
-   475
+   768,
+   593
   ],
-  "tier_border_longest_m": 478
+  "tier_border_longest_m": 389,
+  "tier_border_arc_m": 388
  },
  {
   "seed": 19,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34427,
-  "biome": 12,
+  "runs": 77737,
+  "biome": 11,
   "cell": [
-   472,
-   411
+   885,
+   547
   ],
-  "tier_border_longest_m": 415
+  "tier_border_longest_m": 388,
+  "tier_border_arc_m": 388
  },
  {
   "seed": 20,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 32226,
+  "runs": 75732,
   "biome": 15,
   "cell": [
    923,
    1020
   ],
-  "tier_border_longest_m": 542
+  "tier_border_longest_m": 373,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 21,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34066,
-  "biome": 13,
+  "runs": 78211,
+  "biome": 15,
   "cell": [
-   554,
-   715
+   682,
+   1111
   ],
-  "tier_border_longest_m": 676
+  "tier_border_longest_m": 372,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 22,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 35851,
-  "biome": 14,
+  "runs": 82592,
+  "biome": 42,
   "cell": [
-   1107,
-   717
+   773,
+   929
   ],
-  "tier_border_longest_m": 608
+  "tier_border_longest_m": 363,
+  "tier_border_arc_m": 381
  },
  {
   "seed": 23,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34892,
-  "biome": 11,
+  "runs": 80430,
+  "biome": 12,
   "cell": [
-   273,
-   449
+   291,
+   457
   ],
-  "tier_border_longest_m": 673
+  "tier_border_longest_m": 372,
+  "tier_border_arc_m": 386
  },
  {
   "seed": 24,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33985,
-  "biome": 42,
+  "runs": 80827,
+  "biome": 24,
   "cell": [
-   335,
-   767
+   547,
+   790
   ],
-  "tier_border_longest_m": 564
+  "tier_border_longest_m": 374,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 25,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 31990,
-  "biome": 42,
+  "runs": 75599,
+  "biome": 13,
   "cell": [
-   946,
-   623
+   450,
+   433
   ],
-  "tier_border_longest_m": 662
+  "tier_border_longest_m": 388,
+  "tier_border_arc_m": 386
  },
  {
   "seed": 26,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 36162,
-  "biome": 42,
+  "runs": 84958,
+  "biome": 23,
   "cell": [
-   1001,
-   447
+   466,
+   969
   ],
-  "tier_border_longest_m": 585
+  "tier_border_longest_m": 378,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 27,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 32623,
+  "runs": 75891,
   "biome": 23,
   "cell": [
-   233,
-   603
+   1009,
+   989
   ],
-  "tier_border_longest_m": 672
+  "tier_border_longest_m": 373,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 28,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34903,
+  "runs": 80029,
   "biome": 13,
   "cell": [
    749,
    603
   ],
-  "tier_border_longest_m": 481
+  "tier_border_longest_m": 388,
+  "tier_border_arc_m": 385
  },
  {
   "seed": 29,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 35663,
+  "runs": 81664,
   "biome": 24,
   "cell": [
    725,
    649
   ],
-  "tier_border_longest_m": 566
+  "tier_border_longest_m": 381,
+  "tier_border_arc_m": 390
  },
  {
   "seed": 30,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33314,
-  "biome": 12,
+  "runs": 82294,
+  "biome": 14,
   "cell": [
-   691,
-   677
+   796,
+   1007
   ],
-  "tier_border_longest_m": 577
+  "tier_border_longest_m": 388,
+  "tier_border_arc_m": 384
  },
  {
   "seed": 31,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 32758,
-  "biome": 32,
+  "runs": 78099,
+  "biome": 23,
   "cell": [
-   409,
-   1020
+   582,
+   905
   ],
-  "tier_border_longest_m": 624
+  "tier_border_longest_m": 390,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 32,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33302,
-  "biome": 16,
+  "runs": 76402,
+  "biome": 42,
   "cell": [
-   865,
-   1117
+   768,
+   879
   ],
-  "tier_border_longest_m": 431
+  "tier_border_longest_m": 388,
+  "tier_border_arc_m": 378
  },
  {
   "seed": 33,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33839,
+  "runs": 78393,
   "biome": 23,
   "cell": [
    811,
    217
   ],
-  "tier_border_longest_m": 707
+  "tier_border_longest_m": 383,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 34,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34384,
-  "biome": 22,
+  "runs": 80022,
+  "biome": 15,
   "cell": [
-   983,
-   430
+   1071,
+   878
   ],
-  "tier_border_longest_m": 476
+  "tier_border_longest_m": 373,
+  "tier_border_arc_m": 388
  },
  {
   "seed": 35,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33885,
-  "biome": 11,
+  "runs": 81430,
+  "biome": 12,
   "cell": [
-   319,
-   533
+   337,
+   526
   ],
-  "tier_border_longest_m": 680
+  "tier_border_longest_m": 388,
+  "tier_border_arc_m": 388
  },
  {
   "seed": 36,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 31310,
-  "biome": 13,
+  "runs": 73091,
+  "biome": 16,
   "cell": [
-   357,
-   326
+   713,
+   49
   ],
-  "tier_border_longest_m": 694
+  "tier_border_longest_m": 381,
+  "tier_border_arc_m": 388
  },
  {
   "seed": 37,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33861,
-  "biome": 15,
+  "runs": 80657,
+  "biome": 23,
   "cell": [
-   89,
-   407
+   433,
+   135
   ],
-  "tier_border_longest_m": 541
+  "tier_border_longest_m": 389,
+  "tier_border_arc_m": 388
  },
  {
   "seed": 38,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34848,
-  "biome": 41,
+  "runs": 85727,
+  "biome": 12,
   "cell": [
-   369,
-   673
+   490,
+   237
   ],
-  "tier_border_longest_m": 510
+  "tier_border_longest_m": 381,
+  "tier_border_arc_m": 382
  },
  {
   "seed": 39,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33421,
-  "biome": 14,
+  "runs": 78746,
+  "biome": 12,
   "cell": [
-   1091,
-   496
+   376,
+   875
   ],
-  "tier_border_longest_m": 482
+  "tier_border_longest_m": 381,
+  "tier_border_arc_m": 389
  },
  {
   "seed": 40,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33302,
-  "biome": 22,
+  "runs": 82250,
+  "biome": 13,
   "cell": [
-   692,
-   1171
+   351,
+   651
   ],
-  "tier_border_longest_m": 598
+  "tier_border_longest_m": 389,
+  "tier_border_arc_m": 390
  },
  {
   "seed": 41,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34257,
+  "runs": 79193,
   "biome": 13,
   "cell": [
    207,
    505
   ],
-  "tier_border_longest_m": 538
+  "tier_border_longest_m": 381,
+  "tier_border_arc_m": 384
  },
  {
   "seed": 42,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33057,
-  "biome": 11,
+  "runs": 75524,
+  "biome": 12,
   "cell": [
-   649,
-   1029
+   667,
+   1035
   ],
-  "tier_border_longest_m": 569
+  "tier_border_longest_m": 372,
+  "tier_border_arc_m": 388
  },
  {
   "seed": 43,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33531,
-  "biome": 15,
+  "runs": 78470,
+  "biome": 13,
   "cell": [
-   1075,
-   719
+   955,
+   767
   ],
-  "tier_border_longest_m": 620
+  "tier_border_longest_m": 383,
+  "tier_border_arc_m": 390
  },
  {
   "seed": 44,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 36030,
+  "runs": 79655,
   "biome": 32,
   "cell": [
    127,
    385
   ],
-  "tier_border_longest_m": 490
+  "tier_border_longest_m": 382,
+  "tier_border_arc_m": 381
  },
  {
   "seed": 45,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33913,
-  "biome": 14,
+  "runs": 78107,
+  "biome": 16,
   "cell": [
-   1107,
-   599
+   909,
+   143
   ],
-  "tier_border_longest_m": 588
+  "tier_border_longest_m": 390,
+  "tier_border_arc_m": 387
  },
  {
   "seed": 46,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33641,
-  "biome": 12,
+  "runs": 82078,
+  "biome": 42,
   "cell": [
-   534,
-   169
+   385,
+   881
   ],
-  "tier_border_longest_m": 483
+  "tier_border_longest_m": 385,
+  "tier_border_arc_m": 390
  },
  {
   "seed": 47,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34834,
+  "runs": 82636,
   "biome": 13,
   "cell": [
-   191,
-   696
+   799,
+   824
   ],
-  "tier_border_longest_m": 465
+  "tier_border_longest_m": 384,
+  "tier_border_arc_m": 382
  },
  {
   "seed": 48,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 33633,
-  "biome": 32,
+  "runs": 82541,
+  "biome": 42,
   "cell": [
-   401,
-   979
+   753,
+   330
   ],
-  "tier_border_longest_m": 583
+  "tier_border_longest_m": 381,
+  "tier_border_arc_m": 387
  },
  {
   "seed": 49,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 32770,
-  "biome": 42,
+  "runs": 77512,
+  "biome": 41,
   "cell": [
-   695,
-   823
+   538,
+   863
   ],
-  "tier_border_longest_m": 643
+  "tier_border_longest_m": 371,
+  "tier_border_arc_m": 384
  },
  {
   "seed": 50,
   "longest_m": 189,
   "over_200": 0,
-  "runs": 34884,
-  "biome": 13,
+  "runs": 80625,
+  "biome": 12,
   "cell": [
-   626,
-   293
+   669,
+   711
   ],
-  "tier_border_longest_m": 571
+  "tier_border_longest_m": 384,
+  "tier_border_arc_m": 389
  }
 ]
