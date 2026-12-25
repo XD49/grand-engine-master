@@ -1,3 +1,15 @@
+# Check: UI-MAP-HEAT-1 version 3
+
+**PASS.** The missing con is on the page, in the weak points and in question 1.
+
+Checked at `1c7795b2d` on main, 25 Dec. Read: the changed lines only. No picture changed. Newest park note: add 230.
+
+- The minutes in the suit (3.2 and 4.3 at 19:00, 1.9 and 2.8 at 21:00) are as in SYS-COLD-GATE-1.
+- The sleeper at 335 m and 5.1 minutes, and the 10 m ground at 101 m and 2.5 minutes, match my earlier count.
+- The pick is now A: no line at night. That is the UI Designer's pick, not a decision. The director still chooses.
+
+## Older check
+
 # Check: UI-MAP-HEAT-1 version 2
 
 **PASS WITH NOTES.** All eight notes are mended. The new choice C needs one more con before the card goes up: at night the ground below the line is not safe either.
