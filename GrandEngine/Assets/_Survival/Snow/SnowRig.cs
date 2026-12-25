@@ -204,7 +204,7 @@ namespace GE.Survival.Snow
             sw.Restart(); double budget = GateRun.Deterministic ? double.MaxValue : settings.drift.sliceBudgetMs; bool done = false;
             while (!done && sw.Elapsed.TotalMilliseconds < budget) done = Field.WorkStep(2);
             float ms = (float)sw.Elapsed.TotalMilliseconds;
-            if (done) ms += FireMelt(Field.StepDt);
+            float put = Field.TakeWrittenDt(); if (put > 0f) ms += FireMelt(put); // GATES-3: as the snow is put back, not when its last mark is out
             FrameDriftMs = ms; WorstFrameDriftMs = Mathf.Max(WorstFrameDriftMs, ms); stepMsAcc += ms;
             if (done) { LastStepMs = stepMsAcc; WorstStepMs = Mathf.Max(WorstStepMs, LastStepMs); StepsDone++; }
         }

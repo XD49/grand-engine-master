@@ -142,22 +142,28 @@ namespace GE.Survival.Snow
         // A drift step touches each band cell several times (its catch-up, the supply sum, the take or give); each touch used to
         // mark its points. Now a touched lattice cell is queued once and the queue is sent when the step is done (or, outside a
         // step, at the end of the call). The snow itself is written at once, as before: this is the redraw only.
+        // GATES-3 (the Lead 12-26): the step's marks are its last phase (Stage.Show), MarksPerUnit a unit, inside the frame's budget.
+        // They all went out in the step's last frame before (2500 cells in the middle, 7500 at most: 2-5 ms over the budget).
         bool[] queued; readonly List<int> queue = new List<int>();
         void MarkLater(int c)
         {
             if (queued == null) queued = new bool[LatticeX * LatticeZ];
             if (queued[c]) return; queued[c] = true; queue.Add(c);
         }
-        void SendMarks()
+        public const int MarksPerUnit = 32; int sent; // queue[0..sent) has gone out already
+        void SendMarks() { while (!SendSome(int.MaxValue)) { } }
+        // up to `most` marks sent, the oldest first; true = none left
+        bool SendSome(int most)
         {
-            for (int k = 0; k < queue.Count; k++)
+            for (; most > 0 && sent < queue.Count; most--, sent++)
             {
-                int c = queue[k]; queued[c] = false;
+                int c = queue[sent]; queued[c] = false;
                 Points(c % LatticeX, c / LatticeX, out int i0, out int j0, out int i1, out int j1); Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1);
             }
-            queue.Clear();
+            if (sent < queue.Count) return false;
+            queue.Clear(); sent = 0; return true;
         }
-        public int MarksWaiting => queue.Count;
+        public int MarksWaiting => queue.Count - sent;
 
         // ---- snowfall outside the window: catch up ----
         // bring lattice cell (lx, lz) up to date if it is at least `min` m behind. Returns true if it changed.
@@ -259,6 +265,7 @@ namespace GE.Survival.Snow
             if (Stepping) AbortStep();
             BeginStep(s, dt, windToward, windMs, fallMs, writeStep);
             while (!WorkStep(int.MaxValue)) { }
+            written = 0f; // (this caller melts for itself)
         }
 
         // ---- the same step spread over frames (S0-SNOW-MERGE: the 60 m window in under 2 ms a frame) ----
@@ -267,10 +274,13 @@ namespace GE.Survival.Snow
         // adds or takes only its own change, so those edits stay. A window move or a new wall drops the step (AbortedDt says how
         // much game time it held, so the caller can give it to the next step).
         public bool Stepping => stage != Stage.Idle;
+        public bool Showing => stage == Stage.Show;             // the step's snow is all put back, its redraw marks are going out
+        float written; // game time of steps whose snow is put back and not yet taken (the caller's melt runs once a step, whatever its redraw does)
+        public float TakeWrittenDt() { float t = written; written = 0f; return t; }
         public float AbortedDt { get; private set; }
         public float StepDt => sdt;
         public float Shortfall { get; private set; }            // m3-ish: snow the step wanted to take but was no longer there
-        enum Stage { Idle, Gather, Drift, Write }
+        enum Stage { Idle, Gather, Drift, Write, Show }
         Stage stage; int srow; DriftSettings sset; float sdt, swind, sfall, swrite; Vector2 sdir;
 
         public void BeginStep(DriftSettings s, float dt, Vector2 windToward, float windMs, float fallMs, float writeStep = 0.01f)
@@ -288,6 +298,7 @@ namespace GE.Survival.Snow
         public void AbortStep()
         {
             if (!Stepping) return;
+            if (stage == Stage.Show) { stage = Stage.Idle; SendMarks(); return; } // its snow is all put back: only the redraw was left
             AbortedDt += sdt; stage = Stage.Idle; Drift.Abort();
         }
         // the layer was put back from a save: every cell counts as up to date, no step in flight
@@ -313,11 +324,12 @@ namespace GE.Survival.Snow
                     int u = Mathf.Min(units, 1 << 20); bool done = d.Work(u); units -= u;
                     if (done) { stage = Stage.Write; srow = 0; Fallen += sfall * sdt; }
                 }
-                else
+                else if (stage == Stage.Write)
                 {
                     WriteRow(srow); EdgeLine(srow, srow == d.Nz - 1); units--;
-                    if (++srow >= d.Nz) { stage = Stage.Idle; SendMarks(); }
+                    if (++srow >= d.Nz) { stage = Stage.Show; written += sdt; }
                 }
+                else { units--; if (SendSome(MarksPerUnit)) stage = Stage.Idle; }
             }
             return stage == Stage.Idle;
         }

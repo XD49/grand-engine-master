@@ -144,5 +144,32 @@ namespace GE.Survival.Snow.Tests
             Assert.AreEqual(0, dup, "no box marked twice in one step");
             Assert.AreEqual(0, f.MarksWaiting, "all sent when the step is done");
         }
+
+        // GATES-3: a sliced step sends its marks a few a call, the same boxes as the step in one call, each once
+        [Test]
+        public void ASlicedStepSpreadsItsMarks()
+        {
+            var ga = Ground(121, 0.3f); var fa = new SnowField(ga, 2, 10f); fa.SetFocus(new Vector3(30f, 0f, 30f)); var whole = new HashSet<string>();
+            ga.RegionChanged += (a, b, c, d) => whole.Add($"{a},{b},{c},{d}");
+            fa.Step(Drift, new TrackSettings(), 2f, Wind, 14f, 2e-5f, 0.01f);
+            var gb = Ground(121, 0.3f); var fb = new SnowField(gb, 2, 10f); fb.SetFocus(new Vector3(30f, 0f, 30f)); var seen = new HashSet<string>(); int now = 0, dup = 0, most = 0, calls = 0;
+            gb.RegionChanged += (a, b, c, d) => { now++; if (!seen.Add($"{a},{b},{c},{d}")) dup++; };
+            fb.BeginStep(Drift, 2f, Wind, 14f, 2e-5f, 0.01f);
+            for (bool done = false; !done;) { now = 0; done = fb.WorkStep(2); most = Mathf.Max(most, now); if (now > 0) { calls++; Assert.IsTrue(done || fb.Showing, "marks only once the snow is all put back"); } }
+            Debug.Log($"GATES-3 marks: {seen.Count} boxes over {calls} calls, {most} at most in one");
+            Assert.LessOrEqual(most, 2 * SnowField.MarksPerUnit); Assert.Greater(calls, 1); Assert.AreEqual(0, dup); Assert.IsTrue(whole.SetEquals(seen), "the same boxes"); Assert.AreEqual(0, fb.MarksWaiting);
+            for (int n = 0; n < ga.LooseLayer.Length; n++) Assert.AreEqual(ga.LooseLayer[n], gb.LooseLayer[n], 0f, "point " + n);
+        }
+
+        // a window move while the marks go out: they all go at once, the step's snow stays, its time is not given to the next step too
+        [Test]
+        public void AStepDroppedWhileShowingIsDone()
+        {
+            var g = Ground(121, 0.3f); var f = new SnowField(g, 2, 10f); f.SetFocus(new Vector3(30f, 0f, 30f));
+            f.BeginStep(Drift, 2f, Wind, 14f, 2e-5f, 0.01f); while (!f.Showing) f.WorkStep(1);
+            Assert.Greater(f.MarksWaiting, SnowField.MarksPerUnit); f.WorkStep(1); Assert.IsTrue(f.Showing);
+            f.SetFocus(new Vector3(45f, 0f, 30f));
+            Assert.IsFalse(f.Stepping); Assert.AreEqual(0, f.MarksWaiting); Assert.AreEqual(0f, f.TakeAbortedDt(), "no time given twice"); Assert.AreEqual(2f, f.TakeWrittenDt(), 1e-6f, "its melt time is still there, once"); Assert.AreEqual(0f, f.TakeWrittenDt());
+        }
     }
 }

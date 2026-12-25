@@ -298,19 +298,59 @@ namespace GE.Survival.LoopScene.EditorTools
             File.WriteAllBytes(outDir + $"clip/f{frameN++:00000}.jpg", tex.EncodeToJPG(88)); Object.DestroyImmediate(tex);
         }
         static IEnumerator Rec(float s) { float until = Time.time + s; while (Time.time < until) { Frame(); yield return null; } }
+        // GATES-3 (the Lead 12-26): the camp's rock bank stands round the fire, and a straight walk ran against it until its time was
+        // out. A walk that meets the bank goes round it: the shortest way over a 0.25 m grid that keeps 0.55 m off its walls. A place
+        // inside the bank's keep-out: the nearest free cell to it. No bank in the way: the straight line, as before.
+        static List<Vector3> RoundTheBank(Vector3 from, Vector3 to)
+        {
+            var one = new List<Vector3> { to }; const float cell = 0.25f, off = 0.55f;
+            var walls = Object.FindObjectsByType<BoxCollider>(FindObjectsInactive.Exclude).Where(b => b.name.StartsWith("bank wall") && b.enabled).ToArray();
+            if (walls.Length == 0) return one;
+            bool Shut(float x, float z) { foreach (var b in walls) { var q = new Vector3(x, b.bounds.center.y, z); if (Flat(b.ClosestPoint(q) - q).magnitude < off) return true; } return false; }
+            bool Clear(Vector3 a, Vector3 b) { int n = Mathf.CeilToInt(Flat(b - a).magnitude / 0.1f); for (int k = 0; k <= n; k++) { var q = Vector3.Lerp(a, b, k / (float)Mathf.Max(1, n)); if (Shut(q.x, q.z)) return false; } return true; }
+            if (Clear(from, to)) return one;
+            var box = walls[0].bounds; foreach (var b in walls) box.Encapsulate(b.bounds);
+            float x0 = Mathf.Min(box.min.x, from.x, to.x) - 2f, z0 = Mathf.Min(box.min.z, from.z, to.z) - 2f; int nx = Mathf.CeilToInt((Mathf.Max(box.max.x, from.x, to.x) + 2f - x0) / cell), nz = Mathf.CeilToInt((Mathf.Max(box.max.z, from.z, to.z) + 2f - z0) / cell);
+            if (nx * nz > 250000) return one;
+            var shut = new bool[nx * nz]; for (int z = 0; z < nz; z++) for (int x = 0; x < nx; x++) { float px = x0 + x * cell, pz = z0 + z * cell; if (px > box.min.x - 1f && px < box.max.x + 1f && pz > box.min.z - 1f && pz < box.max.z + 1f) shut[z * nx + x] = Shut(px, pz); }
+            Vector3 At(int c) => new Vector3(x0 + c % nx * cell, 0f, z0 + c / nx * cell);
+            int Free(Vector3 p) { int best = -1; float bd = 1e9f; for (int c = 0; c < shut.Length; c++) { if (shut[c]) continue; float d = Flat(At(c) - p).sqrMagnitude; if (d < bd) { bd = d; best = c; } } return best; }
+            int s = Free(from), g = Free(to); if (s < 0 || g < 0) return one;
+            var dist = new float[nx * nz]; var prev = new int[nx * nz]; for (int c = 0; c < dist.Length; c++) { dist[c] = 1e9f; prev[c] = -1; }
+            var open = new SortedSet<(float, int)>(); dist[s] = 0f; open.Add((0f, s));
+            while (open.Count > 0)
+            {
+                var (d, c) = open.Min; open.Remove(open.Min); if (c == g) break; int cx = c % nx, cz = c / nx;
+                for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+                {
+                    int x = cx + dx, z = cz + dz; if ((dx == 0 && dz == 0) || x < 0 || z < 0 || x >= nx || z >= nz) continue; int m = z * nx + x; if (shut[m]) continue;
+                    float nd = d + (dx != 0 && dz != 0 ? 1.4142f : 1f) * cell; if (nd >= dist[m] - 1e-5f) continue;
+                    open.Remove((dist[m], m)); dist[m] = nd; prev[m] = c; open.Add((nd, m));
+                }
+            }
+            if (dist[g] > 1e8f) { Debug.Log("LOOPA walk: no way round the bank; the straight line"); return one; }
+            var way = new List<Vector3>(); for (int c = g; c >= 0; c = prev[c]) way.Add(At(c)); way.Reverse(); if (!Shut(to.x, to.z)) way.Add(to);
+            var pts = new List<Vector3>(); int i = 0; while (i < way.Count - 1) { int j = way.Count - 1; while (j > i + 1 && !Clear(way[i], way[j])) j--; pts.Add(way[j]); i = j; } // only the corners
+            if (pts.Count == 0) return one;
+            Debug.Log($"LOOPA walk round the bank: {Flat(to - from).magnitude:0.0} m straight, {dist[g]:0.0} m round, {pts.Count} legs{(Shut(to.x, to.z) ? $"; the place itself is {Flat(pts[pts.Count - 1] - to).magnitude:0.0} m inside the bank's keep-out" : "")}");
+            return pts;
+        }
         static IEnumerator Walk(Vector3 to, string name, float maxS = 90f)
         {
+            var way = RoundTheBank(O.Valley.Player.transform.position, to); int leg = 0; to = way[0];
             var d = Flat(to - O.Valley.Player.transform.position); if (d.sqrMagnitude > 0.01f) O.Valley.Camera.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
             // the walker's own stick, as MoveRig's autopilot does it (its Drive still reads the old valley field, null on the One host)
             var w = O.Valley.Player; var inp = Object.FindAnyObjectByType<GE.Survival.Core.WalkerInput>(); if (inp) inp.enabled = false; float t0 = Time.time;
             while (Time.time - t0 < maxS)
             {
-                var v = Flat(to - w.transform.position); if (v.magnitude < 0.8f) break;
+                var v = Flat(to - w.transform.position);
+                if (leg < way.Count - 1 ? v.magnitude < 0.25f : v.magnitude < 0.8f) { if (leg == way.Count - 1) break; to = way[++leg]; continue; }
                 float yaw = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; w.Yaw = yaw; w.Move = new Vector2(0f, 1f); w.Sprint = false;
                 if (v.sqrMagnitude > 1f) O.Valley.Camera.Yaw = Mathf.MoveTowardsAngle(O.Valley.Camera.Yaw, yaw, 90f * Time.deltaTime);
                 Frame(); yield return null;
             }
             w.Move = Vector2.zero; if (inp) inp.enabled = true; Frame(); yield return null;
+            float left = Flat(to - w.transform.position).magnitude; if (leg < way.Count - 1 || left >= 0.8f) Debug.Log($"LOOPA walk STUCK '{name}' {maxS:0} s: {left:0.0} m short of leg {leg + 1} of {way.Count}");
         }
         // turn the view (mouse) onto `at`: yaw at once, pitch swept down until `hit` says the crosshair is on it
         static IEnumerator LookAt(Vector3 at, System.Func<bool> hit)
@@ -419,7 +459,7 @@ namespace GE.Survival.LoopScene.EditorTools
             InputSystem.QueueStateEvent(ms, new MouseState { position = at }); yield return Frames(3);
         }
         // CATCH-3 (Lead 12-17: the lying tree must catch dependably, the game's first act): from three bearings, by the keys (F on an end,
-        // the walk dragging it, F to let go, F on the far end, the walk pushing it in, F), a tree as the camp lays it goes into the dying
+        // the walk dragging it, Q to let go, F on the far end, the walk pushing it in, Q: since F-TAKE-ONLY only Q lets go), a tree as the camp lays it goes into the dying
         // fire as the camp lays it again (the wood near the mark cleared, the dying fire laid anew, no feeding): it catches each time
         static void AimAt(Vector3 at)
         {
@@ -486,13 +526,13 @@ namespace GE.Survival.LoopScene.EditorTools
                 string hot = ""; foreach (var q in rig.W.Pieces) foreach (var sg in q.S) if (sg.S == SegState.Burning || sg.S == SegState.Ember) { hot += $"{q.Name} {sg.S.ToString()[0]} {Flat(sg.At - c).magnitude:0.00} m dy {sg.At.y - gd.SurfaceHeight(c.x, c.z):+0.00;-0.00}; "; }
                 var pit = rig.W.Pits.Near(new Vector2(c.x, c.z));
                 Debug.Log($"LOOPA catch [{off:0}]: tree {cm:0} cm x {len:0.0} m at {Flat(m - c).magnitude:0.0} m, bearing {Mathf.Atan2(u.x, u.z) * Mathf.Rad2Deg:0}; pit r {(pit != null ? pit.R : 0f):0.00}; camp {ns.CampKw():0.00} kW; hot wood: {hot}");
-                // F on its near end, the walk home drags it (it trails), F lets go
+                // F on its near end, the walk home drags it (it trails), Q lets go
                 bool aNear = Flat(tree.A - c).magnitude < Flat(tree.B - c).magnitude;
                 yield return TakeEndOf(rig, tree, aNear, 0.8f);
                 if (rig.Dragged != tree) { Check(false, $"CATCH [{off:0}]: F on the tree's end takes it to drag"); continue; }
                 var home = c + u * 1.8f; home.y = gd.SurfaceHeight(home.x, home.z); yield return Walk(home, "drag home", 60f);
-                yield return Press(Key.F); yield return Frames(4);
-                // F on its far end, walk it in along its line, the inner end into the pit; F lets go
+                yield return Press(Key.Q); yield return Frames(4);
+                // F on its far end, walk it in along its line, the inner end into the pit; Q lets go
                 bool aFar = Flat(tree.A - c).magnitude > Flat(tree.B - c).magnitude;
                 yield return TakeEndOf(rig, tree, aFar, 0.75f);
                 if (rig.Dragged != tree) { Check(false, $"CATCH [{off:0}]: F on the far end takes it to push"); continue; }
@@ -518,7 +558,7 @@ namespace GE.Survival.LoopScene.EditorTools
                     Debug.Log($"LOOPA catch push: {Time.time - tp:0.0} s, inner end {Inner():0.00} m from the mark (stop at {stopIn:0.00}), body {Flat(w.transform.position - c).magnitude:0.00} m, still dragged {rig.Dragged == tree}");
                 }
                 float inner0 = Inner(), kwGo = ns.CampKw(); int pulls0 = rig.PitPulls;
-                yield return Press(Key.F); yield return Frames(6);
+                yield return Press(Key.Q); yield return Frames(6);
                 float inner1 = Inner(), t0 = Time.time; bool burns = false;
                 while (Time.time - t0 < 120f && !burns) { foreach (var sg in tree.S) if (sg.S == SegState.Burning) burns = true; yield return null; }
                 int hi = 0; for (int q = 1; q < tree.S.Length; q++) if (tree.S[q].Heat > tree.S[hi].Heat) hi = q;
@@ -591,7 +631,11 @@ namespace GE.Survival.LoopScene.EditorTools
                 float t0 = Time.time; while (Time.time - t0 < 5f) { Frame(); yield return null; }
                 var m = st.Mid; float top = gd.SurfaceHeight(m.x, m.z), fm = firm != null ? firm.FirmHeight(m.x, m.z) : top, low = Mathf.Min(st.A.y, st.B.y) - st.R, high = Mathf.Max(st.A.y, st.B.y) + st.R;
                 Debug.Log($"LOOPA real: {st.Kind} #{st.Id} {st.Cm:0.0} cm x {st.Len:0.00} m {what}: held {st.Held}, its bottom {(low - top) * 100f:0} cm and its top {(high - top) * 100f:0} cm against the snow top (snow {gd.SnowDepth(m.x, m.z) * 100f:0} cm, firm under it at {(fm - top) * 100f:0} cm)");
-                Check(!st.Held && low >= top - 0.03f, $"REAL: the {st.Kind} {what} rests on the snow top (its bottom {(low - top) * 100f:0} cm against it)");
+                // GATES-3 (the Lead 12-26): each end against the snow under that end (the start slopes: the low end was read against the
+                // snow under the middle). Neither end over 3 cm under; and it lies on something: somewhere along it the snow is within 3 cm
+                float Gap(float k) { var q = Vector3.Lerp(st.A, st.B, k); return q.y - st.R - gd.SurfaceHeight(q.x, q.z); }
+                float ga = Gap(0f), gb = Gap(1f), near = 9f; for (int k = 0; k <= 16; k++) near = Mathf.Min(near, Gap(k / 16f));
+                Check(!st.Held && Mathf.Min(ga, gb) >= -0.03f && near <= 0.03f, $"REAL: the {st.Kind} {what} rests on the snow: its ends {ga * 100f:0.0} and {gb * 100f:0.0} cm over the snow under them (-3 at least), the closest point along it {near * 100f:0.0} cm (3 at most)");
                 var eye = m + Flat(me - m).normalized * 1.6f; eye.y = top + 1.1f; Shot(key == Key.Q ? "06_stick_set_down" : "07_stick_thrown", eye, m, $"seed {seed}: the {st.Kind} {what}, bottom {(low - top) * 100f:0} cm against the snow top");
             }
         }
@@ -635,7 +679,7 @@ namespace GE.Survival.LoopScene.EditorTools
               }
               float outside = outsum / nb;
               Debug.Log($"LOOPA rim: pitRimM {rimM:0.0} m, snow outside {outside * 100f:0} cm, biggest step between 0.5 m neighbours {worst * 100f:0} cm ({(outside > 0.01f ? worst / outside * 100f : 0f):0} % of it)");
-              Check(rimM <= 0f || outside < 0.03f || worst <= outside * 0.8f, $"SOFT-RIM: no full-depth step at the pit edge: biggest {worst * 100f:0} cm of {outside * 100f:0} cm"); }
+              Check(rimM <= 0f || outside < 0.03f || worst <= outside * 0.9f, /* GATES-3 (the Lead 12-26): 0.9; a 1 m slope on the 0.5 m grid gives 74-87 % by where the pit falls on it */ $"SOFT-RIM: no full-depth step at the pit edge: biggest {worst * 100f:0} cm of {outside * 100f:0} cm"); }
             { var pc = new Vector3(pit.At.x, 0f, pit.At.y); var pl = O.Valley.Player.transform.position; var aw = pc - new Vector3(pl.x, 0f, pl.z); aw = aw.sqrMagnitude > 0.01f ? aw.normalized : ns.Upwind; var e0 = pc + aw * (pit.R + 1.6f); e0.y = gd.SurfaceHeight(e0.x, e0.z) + 2.2f; // from the far side of the pit (the player not in front)
               Shot("08a_melt_pit_3min", e0, new Vector3(pit.At.x, gd.SurfaceHeight(pit.At.x, pit.At.y), pit.At.y), $"seed {seed}: the melt pit after {pit.BurnS:0} s at {pit.Kw:0.0} kW, r {pit.R:0.00} m");
               // PIT-LIGHT (Lead 12-17): the pit floor at noon and at a low sun (the clock put back after)
