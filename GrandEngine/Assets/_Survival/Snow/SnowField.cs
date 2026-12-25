@@ -57,8 +57,8 @@ namespace GE.Survival.Snow
         public void OnShifted(int di, int dj)
         {
             ShiftsTaken++;
-            if (Stepping) AbortStep();
-            SendMarks();
+            if (stage == Stage.Show) stage = Stage.Idle; else if (Stepping) AbortStep(); // (a step that was only showing is done)
+            MoveMarks(di, dj);
             GroundData.ShiftGrid(wallPoint, Data.Nx, Data.Nz, di, dj, false);
             foreach (var w in walls) MarkPoints(w, false); // a wall whose land came back in: its points again
             if (di % K == 0 && dj % K == 0)
@@ -149,6 +149,16 @@ namespace GE.Survival.Snow
         {
             if (queued == null) queued = new bool[LatticeX * LatticeZ];
             if (queued[c]) return; queued[c] = true; queue.Add(c);
+        }
+        // GATES-3 (the Checker 12-26): the ground has moved under the waiting marks: point (i, j) is (i - di, j - dj) now. They were sent
+        // from here by their old numbers, one shift away from the snow that changed. They take their new numbers and wait for the next
+        // send (this rig's CatchUpSome or the next step's end), when every listener has moved too. Cells that left the grid go.
+        void MoveMarks(int di, int dj)
+        {
+            if (MarksWaiting == 0) return;
+            var was = queue.GetRange(sent, MarksWaiting); foreach (int c in was) queued[c] = false; queue.Clear(); sent = 0;
+            if (di % K != 0 || dj % K != 0) { foreach (int c in was) { Points(c % LatticeX, c / LatticeX, out int i0, out int j0, out int i1, out int j1); Data.MarkSnowChanged(i0 - di, j0 - dj, i1 - 1 - di, j1 - 1 - dj); } return; }
+            foreach (int c in was) { int x = c % LatticeX - di / K, z = c / LatticeX - dj / K; if (x >= 0 && z >= 0 && x < LatticeX && z < LatticeZ) MarkLater(z * LatticeX + x); }
         }
         public const int MarksPerUnit = 32; int sent; // queue[0..sent) has gone out already
         void SendMarks() { while (!SendSome(int.MaxValue)) { } }

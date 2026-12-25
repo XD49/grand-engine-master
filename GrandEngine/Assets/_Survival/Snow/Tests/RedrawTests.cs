@@ -161,6 +161,26 @@ namespace GE.Survival.Snow.Tests
             for (int n = 0; n < ga.LooseLayer.Length; n++) Assert.AreEqual(ga.LooseLayer[n], gb.LooseLayer[n], 0f, "point " + n);
         }
 
+        // the world shifts while the marks go out: the rest are sent after it, over the same land (the land's points are renumbered)
+        [TestCase(16, 0)] [TestCase(-16, 32)] [TestCase(3, -5)]
+        public void AShiftTakesTheWaitingMarksWithIt(int di, int dj)
+        {
+            HashSet<(int, int)> Cells(bool shift, out int before)
+            {
+                var g = Ground(121, 0.3f); var f = new SnowField(g, 2, 10f); f.SetFocus(new Vector3(30f, 0f, 30f)); var got = new HashSet<(int, int)>(); int oi = 0, oj = 0;
+                g.RegionChanged += (a, b, c, d) => { for (int j = b; j <= d; j++) for (int i = a; i <= c; i++) got.Add((i + oi, j + oj)); };
+                f.BeginStep(Drift, 2f, Wind, 14f, 2e-5f, 0.01f); while (!f.Showing) f.WorkStep(1); f.WorkStep(3); before = got.Count; Assert.IsTrue(f.Showing);
+                if (shift) { oi = di; oj = dj; g.Shift(di, dj); Assert.IsFalse(f.Stepping); Assert.AreEqual(0f, f.TakeAbortedDt()); f.CatchUpSome(0, 0.01f); Assert.AreEqual(0, f.MarksWaiting); }
+                else while (!f.WorkStep(1)) { }
+                return got;
+            }
+            var whole = Cells(false, out int b0); var moved = Cells(true, out int b1); Assert.AreEqual(b0, b1); Assert.Greater(moved.Count, b1);
+            whole.RemoveWhere(p => p.Item1 - di < 0 || p.Item2 - dj < 0 || p.Item1 - di > 120 || p.Item2 - dj > 120);
+            int missed = 0; foreach (var p in whole) if (!moved.Contains(p)) missed++;
+            Debug.Log($"GATES-3 shift {di},{dj}: {whole.Count} changed points still on the grid, {missed} not marked");
+            Assert.AreEqual(0, missed, "changed points left unmarked by the shift");
+        }
+
         // a window move while the marks go out: they all go at once, the step's snow stays, its time is not given to the next step too
         [Test]
         public void AStepDroppedWhileShowingIsDone()

@@ -350,7 +350,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 Frame(); yield return null;
             }
             w.Move = Vector2.zero; if (inp) inp.enabled = true; Frame(); yield return null;
-            float left = Flat(to - w.transform.position).magnitude; if (leg < way.Count - 1 || left >= 0.8f) Debug.Log($"LOOPA walk STUCK '{name}' {maxS:0} s: {left:0.0} m short of leg {leg + 1} of {way.Count}");
+            float left = Flat(to - w.transform.position).magnitude; if (leg < way.Count - 1 || left >= 0.8f) Check(false, $"walk STUCK '{name}' {maxS:0} s: {left:0.0} m short of leg {leg + 1} of {way.Count}");
         }
         // turn the view (mouse) onto `at`: yaw at once, pitch swept down until `hit` says the crosshair is on it
         static IEnumerator LookAt(Vector3 at, System.Func<bool> hit)
