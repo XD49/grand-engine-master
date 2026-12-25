@@ -75,12 +75,12 @@ namespace GE.Survival.CrashWatch.EditorTools
         // after a death: the death screen, the restart by itself, and when he can see and walk (real s from the death)
         // run 2 (12-25, the Lead): from the death (or the key) to the first picture: a still every 2 s, a screen sample every 0.5 s (how much
         // is black), the first picture = the moment the game says the black went ("the black screen stayed"), W pressed AT that picture and held
-        static float blackAt57 = -1f; static string blackLine57 = "", notReady57 = "";
-        static void Black57(string m, string st, LogType t) { if (m.StartsWith("CW restart") && m.Contains("the black screen stayed")) { blackAt57 = Time.realtimeSinceStartup; blackLine57 = m.Length > 260 ? m.Substring(0, 260) : m; } if (m.Contains("NOT ready")) notReady57 += (m.Length > 200 ? m.Substring(0, 200) : m) + " | "; }
+        static int blackN57 = -1; static float blackAt57 = -1f; static string blackLine57 = "", notReady57 = "";
+        static void Black57(string m, string st, LogType t) { if (m.StartsWith("CW restart") && m.Contains("the black screen stayed")) { blackN57 = CrashWatchRestart.Count; blackAt57 = Time.realtimeSinceStartup; blackLine57 = m.Length > 260 ? m.Substring(0, 260) : m; } if (m.Contains("NOT ready")) notReady57 += (m.Length > 200 ? m.Substring(0, 200) : m) + " | "; }
         static float Lum57(string f) { try { var tx = new Texture2D(2, 2); if (!tx.LoadImage(File.ReadAllBytes(f))) return -1f; var px = tx.GetPixels32(); double sum = 0; int n = 0; for (int i = 0; i < px.Length; i += 97) { sum += (0.2126 * px[i].r + 0.7152 * px[i].g + 0.0722 * px[i].b) / 255.0; n++; } Object.DestroyImmediate(tx); return n > 0 ? (float)(sum / n) : -1f; } catch { return -1f; } }
         static IEnumerator Back55(string tag, float tD, int n0, Object tr0)
         {
-            Application.logMessageReceived -= Black57; Application.logMessageReceived += Black57; blackAt57 = -1f; blackLine57 = ""; notReady57 = "";
+            Application.logMessageReceived -= Black57; Application.logMessageReceived += Black57; bool late = blackN57 > n0; if (late) Say($"  {tag}: the death was seen only after the restart was done (the timeline below starts late)"); else { blackAt57 = -1f; blackLine57 = ""; notReady57 = ""; }
             var bdir = dir55 + "black/"; Directory.CreateDirectory(bdir); var samp = new List<(float t, string f)>(); int i = 0; float nextS = 0f, nextStill = 0f, cAt = -1f;
             while (Time.realtimeSinceStartup - tD < 90f)
             {
@@ -131,7 +131,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         static IEnumerator Run55()
         {
-            Application.logMessageReceived += Log55; notDone55.Clear(); shots55 = 0; fails22 = 0; stuck30 = 0; walked30 = 0f;
+            Application.logMessageReceived += Log55; Application.logMessageReceived -= Black57; Application.logMessageReceived += Black57; blackN57 = -1; notDone55.Clear(); shots55 = 0; fails22 = 0; stuck30 = 0; walked30 = 0f;
             dir55 = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/first-ten-2/stills/")) ; Directory.CreateDirectory(dir55); File.WriteAllText(dir55 + "stills.txt", "");
             yield return Up6(); yield return Settle55(240f);
             { float t = Time.time; while ((CrashWatchSleepers.Made.Count == 0 || !CrashWatchRig.I.AxeLaid) && Time.time - t < 120f) yield return null; }

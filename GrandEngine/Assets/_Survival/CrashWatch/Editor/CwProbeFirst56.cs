@@ -60,7 +60,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static IEnumerator Run56()
         {
-            Application.logMessageReceived += Log55; notDone55.Clear(); shots55 = 0; fails22 = 0; stuck30 = 0; walked30 = 0f; runWay55 = false;
+            Application.logMessageReceived += Log55; Application.logMessageReceived -= Black57; Application.logMessageReceived += Black57; blackN57 = -1; notDone55.Clear(); shots55 = 0; fails22 = 0; stuck30 = 0; walked30 = 0f; runWay55 = false;
             dir55 = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/first-ten-2/stills/")); Directory.CreateDirectory(dir55); shots55 = Cw56tree ? 200 : 100;   // run 2: one folder; cw55 01.., cw56 101.., the tree life 201..
             yield return Up6(); yield return Settle55(240f);
             { float t = Time.time; while ((CrashWatchSleepers.Made.Count == 0 || !CrashWatchRig.I.AxeLaid) && Time.time - t < 120f) yield return null; }
@@ -182,7 +182,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     { var by = r.AxeAt + Quaternion.Euler(0f, k * 120f, 0f) * Flat(pl.position - r.AxeAt).normalized * 1.0f; yield return Way55(by, 0.4f, 120f); yield return GateInput.LookAt(cam, r.AxeAt + Vector3.up * 0.1f, 1.5f, 200); yield return GateInput.Tap(Key.F); yield return Seconds(0.5f); }
                 Say($"  5: the axe taken {r.AxeTaken}"); if (Dn()) goto died;
                 // warm at the hull fire before the long walk, no key (as a player would)
-                if (!treeStraight)
+                if (!treeStraight && !Cw56tree)   // run 2: the tree life goes from the wake spot straight there (the axe first), no warming
                 {
                     yield return Way55(fire + Flat(hb - fire).normalized * 1.0f, 0.6f, 120f);
                     float t = Time.time, ts = -99f; while (!Dn() && Time.time - t < 120f && cb30.Warmth < 95f) { if (Time.time - ts > 20f) { ts = Time.time; Say($"  5: warming {Time.time - t:0} s: {Fire56(fire, pl.position)}; {State55()}"); } yield return null; }
@@ -233,7 +233,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                             Say($"  5: at the thin tree's end: {Flat(end - pl.position).magnitude:0.0} m from it, aimed '{(W.Aimed != null ? W.Aimed.Name : "nothing")}'");
                             yield return GateInput.Tap(Key.F); yield return Seconds(0.8f);
                             took30 = W.Dragged == p || W.Hands.Contains(p);
-                            Say($"  5: F at the thin tree's end: his now {took30} (dragged {(W.Dragged != null ? W.Dragged.Name : "none")}, in hands {W.Hands.Count}); '{W.LastSay}'");
+                            Say($"  5: F at the thin tree's end: his now {took30} (dragged {(W.Dragged != null ? W.Dragged.Name : "none")}, in hands {W.Hands.Count}); '{W.LastSay}'; the piece's ends now ({p.A.x:0.00}, {p.A.y:0.00}, {p.A.z:0.00}) and ({p.B.x:0.00}, {p.B.y:0.00}, {p.B.z:0.00}), the end chosen ({end.x:0.00}, {end.z:0.00}), he at ({pl.position.x:0.00}, {pl.position.y:0.00}, {pl.position.z:0.00}): {Flat(p.A - pl.position).magnitude:0.00} m and {Flat(p.B - pl.position).magnitude:0.00} m flat, {(p.A - pl.position).magnitude:0.00} m and {(p.B - pl.position).magnitude:0.00} m in 3D from his feet");
                             if (took30) { piece = p; break; }
                         }
                         k30First = true; yield return Take30(p);
