@@ -44,7 +44,7 @@ namespace GE.Survival.WatchBeam.EditorTools
         static bool raid; public static void RaidAndQuit() { raid = true; ProbeAndQuit(); } // the swarm in the light: cost, count, look
         static bool tracks; public static void TracksAndQuit() { raid = tracks = true; ProbeAndQuit(); } // what trodden snow costs every camera, and the moving shadows
         static bool live; public static void LiveAndQuit() { live = true; TracksAndQuit(); } // the frames while machines tread the snow, the sheets' memory, the shadow check put to the test
-        static bool prints, saveOnly; public static void PrintsAndQuit() { prints = true; TracksAndQuit(); } public static void SaveAndQuit() { saveOnly = true; PrintsAndQuit(); } static bool load; public static void LoadAndQuit() { load = true; SaveAndQuit(); } static bool back; public static void BackAndQuit() { back = true; LoadAndQuit(); } static bool times; public static void LoadTimesAndQuit() { times = true; LoadAndQuit(); } /* only the loads: with no raid's tracks, then after four raids */ static bool split; public static void SplitAndQuit() { split = true; LoadAndQuit(); } // LOAD-1 and the split of a walking raid's frame // the footprints smoothed alone; save and load with joined snow; why a raid's frames slow down
+        static bool prints, saveOnly; public static void PrintsAndQuit() { prints = true; TracksAndQuit(); } public static void SaveAndQuit() { saveOnly = true; PrintsAndQuit(); } static bool load; public static void LoadAndQuit() { load = true; SaveAndQuit(); } static bool back; public static void BackAndQuit() { back = true; LoadAndQuit(); } static bool times; public static void LoadTimesAndQuit() { times = true; LoadAndQuit(); } /* only the loads: no raid, eight raids, sixteen; what is drawn in the loading frame and whether a piece in view ever comes late */ static bool split; public static void SplitAndQuit() { split = true; LoadAndQuit(); } // LOAD-1 and the split of a walking raid's frame // the footprints smoothed alone; save and load with joined snow; why a raid's frames slow down
         public static void ProbeAndQuit()
         {
             dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/watchbeam/")); Directory.CreateDirectory(dir); File.WriteAllText(dir + "facts.txt", "");
@@ -393,6 +393,58 @@ namespace GE.Survival.WatchBeam.EditorTools
                     }
                     pr.BudgetMs = keep3; Tag($"big_{k}_whole", "After the load, every piece drawn"); Grab(cam, look, $"big_{k}_whole"); File.Delete(file); S.onHim = true;
                 }
+                // the loading frame draws what he can see: the standing picture's time, and in every picture drawn after it the pieces in view that are not there yet
+                IEnumerator NearLoads(int n)
+                {
+                    const System.Reflection.BindingFlags P = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var tp = typeof(GE.Survival.Core.SnowPrints); var fD = tp.GetField("dirty", P); var fM = tp.GetField("meshes", P); var tX = tp.GetField("tilesX", P); var ends = tp.GetMethod("LoadEnds", P);
+                    string file = Path.Combine(Path.GetTempPath(), "watchbeam_probe.sav"); if (fc) fc.enabled = true; var home = body.position; int pics = 0, slabs = 0, slabPics = 0, plain = 0, close = 0; float plainM = 1e9f; bool watch = false, bad = false; int Px = 1280 * 720;
+                    string Eye() { var c = Cam(); var t = c.transform; return $"camera {t.position} angles {t.eulerAngles} lens {c.fieldOfView:0}, he {body.position}, fog {RenderSettings.fogMode} {RenderSettings.fogStartDistance:0}-{RenderSettings.fogEndDistance:0} m, density {RenderSettings.fogDensity:0.000}"; }
+                    // asked by itself, not by the game's own test: a trodden metre with no piece yet whose middle or a corner lies in the picture just drawn. Its ground dropped = a slab. Not dropped = the plain ground
+                    void After(UnityEngine.Rendering.ScriptableRenderContext _, Camera c)
+                    {
+                        if (!watch || c != Cam()) return; pics++; var dirty = (HashSet<int>)fD.GetValue(pr); var ms = (Dictionary<int, MeshFilter>)fM.GetValue(pr); int w = (int)tX.GetValue(pr), here = 0, pl = 0, cl = 0; float sp = pr.TileCells * pr.Data.Cell;
+                        foreach (var t in dirty)
+                        {
+                            if (ms.ContainsKey(t)) continue; bool inV = false; float d = 0f;
+                            for (int q = 0; q < 5 && !inV; q++) { float x = pr.Data.Origin.x + (t % w + (q == 4 ? 0.5f : q % 2)) * sp, z = pr.Data.Origin.y + (t / w + (q == 4 ? 0.5f : q / 2)) * sp; var v = c.WorldToViewportPoint(new Vector3(x, pr.Data.SurfaceHeight(x, z), z)); inV = v.z > c.nearClipPlane && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f; d = Flat(new Vector3(x, 0f, z) - c.transform.position).magnitude; }
+                            if (!inV || (RenderSettings.fogMode == FogMode.ExponentialSquared && d * RenderSettings.fogDensity > 2.45f)) continue; /* the night fog leaves 1 part in 400 of it */ bool hid = false, drop = false; int ti = t % w * pr.TileCells, tj = t / w * pr.TileCells; for (int b = 0; b <= pr.TileCells; b++) for (int a = 0; a <= pr.TileCells; a++) if (pr.IsHidden(ti + a, tj + b)) { hid = true; drop |= pr.Dropped(ti + a, tj + b); }
+                            if (!hid) continue; if (drop) here++; else { pl++; plainM = Mathf.Min(plainM, d); } if (d < 58f) cl++;
+                        }
+                        slabs = Mathf.Max(slabs, here); plain = Mathf.Max(plain, pl); close = Mathf.Max(close, cl); if (here > 0) slabPics++;
+                    }
+                    // the way he faces to have the most trodden metres in the picture
+                    float Most() { var ms = (Dictionary<int, MeshFilter>)fM.GetValue(pr); int w = (int)tX.GetValue(pr); var by = new int[24]; foreach (var t in ms.Keys) { float x = pr.Data.Origin.x + (t % w + 0.5f) - home.x, z = pr.Data.Origin.y + (t / w + 0.5f) - home.z, a = Mathf.Atan2(x, z) * Mathf.Rad2Deg; for (int i = 0; i < 24; i++) if (Mathf.Abs(Mathf.DeltaAngle(a, i * 15f)) < 50f) by[i]++; } int b = 0; for (int i = 1; i < 24; i++) if (by[i] > by[b]) b = i; return b * 15f; }
+                    UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += After; int sent = 0; bool quick = System.Environment.GetEnvironmentVariable("GE_NEAR_QUICK") != null;
+                    foreach (int raids in quick ? (k == "day" ? new[] { 4 } : new int[0]) : k == "day" ? new[] { 0, 4, 8, 16 } : new[] { 16 })
+                    {
+                        if (k == "day") for (; sent < raids; sent++) { if (sent % 4 == 0) { O.Move.Place(Ground(home + side * (45f * (sent / 4))), 0f); yield return Pass(1f); } yield return Send(n, 22f + 6f * (sent % 4), 16f); }
+                        rig.Clear(); O.Move.Place(home, 0f); yield return Pass(4f); O.Move.Place(home, Most()); S.onHim = false; yield return Pass(1f); string many = k == "day" ? $"{raids} raids" : "the day's 16 raids' tracks";
+                        Color32[] Shot(string nm, string say) { nm = $"near_{k}_{raids}_{nm}"; Tag(nm, $"{many}: {say}"); var ct = Cam().transform; return Grab(ct.position, ct.position + ct.forward * 10f, nm); }
+                        Shot("before", "before the save"); Say($"NEAR {k}, {many}: {O.SaveDebug(file)}; {pr.Tiles} trodden pieces; {Eye()}");
+                        foreach (var how in new[] { "stands still", "stands still, again", "turns once round in a second", "the picture held", "the picture held, from 12 m up", "the picture held, the old way", "the far pieces as before, 3 ms a frame and no look at the view" })
+                        {
+                            bool old = how.StartsWith("the far") || how.EndsWith("the old way"), turn = how.StartsWith("turns"), hold = how.StartsWith("the picture held"), up = how.EndsWith("m up"); O.Move.Place(Ground(home + side * 600f), 0f); yield return Pass(6f);
+                            pics = slabs = slabPics = plain = close = 0; plainM = 1e9f; watch = true; float w0 = Time.realtimeSinceStartup; O.LoadDebug(file); float wl = Time.realtimeSinceStartup - w0; int left0 = pr.Waiting; if (old) ends.Invoke(pr, null);
+                            float yaw = fc ? fc.Yaw : 0f; int f0 = Time.frameCount; while (Time.frameCount < f0 + 2) yield return null; float stand = Time.realtimeSinceStartup - w0, t1 = Time.realtimeSinceStartup, tw = -1f; int now = pr.LoadFramePieces; float nowMs = pr.LoadFrameMs;
+                            if (hold)
+                            {   // the same moment drawn with what is there, once more (what the drawing itself varies), and with every piece there
+                                watch = false; Time.timeScale = 0f; int wait = old ? pr.Waiting : pr.WaitingFromLoad; string xt = up ? "_up" : old ? "_old" : ""; if (up) { if (fc) fc.enabled = false; Cam().transform.position += Vector3.up * 12f; } var a = Shot("early" + xt, "the first moment after the load"); var a2 = Shot("again" + xt, "the same moment again"); pr.Flush(); O.Valley.Chunks.Flush(); var b = Shot("whole" + xt, "the same moment, every piece drawn"); Time.timeScale = 1f; if (up && fc) fc.enabled = true;
+                                int D(Color32[] x, Color32[] y, int over) { int c = 0; for (int i = 0; i < x.Length; i++) if (Mathf.Max(Mathf.Abs(x[i].r - y[i].r), Mathf.Max(Mathf.Abs(x[i].g - y[i].g), Mathf.Abs(x[i].b - y[i].b))) > over) c++; return c; }
+                                int[] rows = new int[720]; for (int i = 0; i < Px; i++) if (Mathf.Max(Mathf.Abs(a[i].r - b[i].r), Mathf.Max(Mathf.Abs(a[i].g - b[i].g), Mathf.Abs(a[i].b - b[i].b))) > 6) rows[i / 1280]++; int lo = System.Array.FindIndex(rows, r => r > 0), hi = System.Array.FindLastIndex(rows, r => r > 0);
+                                Differ(a, b, out int mx); Differ(a, a2, out int mx2); Say($"NEARPIC {k}, {many}, {how}: {wait} pieces still to come; between the first moment and every piece drawn {D(a, b, 6)} pixels of {Px} differ by more than 6 of 255, {D(a, b, 15)} by more than 15, most {mx} (picture rows {lo}-{hi} from the bottom); the same picture twice: {D(a, a2, 6)}, most {mx2}; {Eye()}"); yield return Pass(1f); continue;
+                            }
+                            var fs = new List<float>(); bool s3 = false;
+                            while (Time.realtimeSinceStartup - t1 < 60f && (tw < 0f || Time.realtimeSinceStartup - t1 < 3.2f))
+                            {
+                                float t = Time.realtimeSinceStartup - t1; if (turn && fc && t < 1.2f) fc.ResetView(yaw + 360f * Mathf.Min(1f, t)); yield return null; if (tw < 0f) fs.Add(Time.unscaledDeltaTime * 1000f); t = Time.realtimeSinceStartup - t1;
+                                if (tw < 0f && (old ? pr.Waiting < 30 : pr.WaitingFromLoad == 0)) tw = t; if (!s3 && how == "stands still" && t > 3f) { s3 = true; watch = false; Shot("3s", "3 s after the load"); watch = true; }
+                            }
+                            watch = false; fs.Sort(); bool ok = slabs == 0 && close == 0; if (!old && !ok) bad = true;
+                            Say($"NEARLOAD {k}, {many}, {how}: the picture stands {stand:0.00} s (the load itself {wl:0.00}); {left0} pieces waited{(old ? "" : $", {now} drawn in the loading frame in {nowMs:0} ms, most at once later {pr.LoadLaterMost} in {pr.LoadLaterMs:0} ms")}; the last one drawn {tw:0.0} s later, frames until then middle {fs[fs.Count / 2]:0} ms, worst {fs[fs.Count - 1]:0}; {(old ? "(the old way)" : ok ? "ok" : "NOT")}: in view without their piece: slabs {slabs} at most, in {slabPics} of {pics} pictures; nearer than 58 m {close}; plain ground {plain}{(plain > 0 ? $", the nearest {plainM:0} m off" : "")}");
+                        }
+                    }
+                    UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= After; Say($"NEARLOAD {k}: {(bad ? "FAILED" : "PASSED")}"); File.Delete(file); S.onHim = true; if (fc) fc.enabled = false;
+                }
                 // LOAD-1 item 3: he walks off until the tracks' land has left, and walks back at 5 m/s: soft edges, waiting pieces, frames
                 IEnumerator WalkBack(int n)
                 {
@@ -436,7 +488,7 @@ namespace GE.Survival.WatchBeam.EditorTools
                     QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; int most = new SleeperSettings().maxAlive; S.onHim = true; yield return Pass(5f); Say($"shadow picture {S.shadowPx}, smooth {S.smooth}; {J()}");
                     if (prints)
                     {
-                        if (load) { if (back) yield return WalkBack(most); else if (times) { yield return BigLoad(0); S.onHim = true; yield return BigLoad(most); } else { yield return Split(most); if (!split) yield return BigLoad(most); } S.onHim = false; Machine = null; rig.Clear(); yield return Pass(4f); Object.Destroy(go); if (cb) cb.Hold = false; forced = keep; yield break; }
+                        if (load) { if (back) yield return WalkBack(most); else if (times) yield return NearLoads(most); else { yield return Split(most); if (!split) yield return BigLoad(most); } S.onHim = false; Machine = null; rig.Clear(); yield return Pass(4f); Object.Destroy(go); if (cb) cb.Hold = false; forced = keep; yield break; }
                         if (saveOnly) { yield return Send(most, 22f, 20f); yield return SaveLoad(); S.onHim = false; Machine = null; rig.Clear(); yield return Pass(4f); Object.Destroy(go); if (cb) cb.Hold = false; forced = keep; yield break; }
                         yield return Looks("alone", true); yield return Prices("he alone"); yield return Send(6, 22f, 14f); rig.Frozen = true; yield return Looks("raid6", false); rig.Frozen = false; if (k == "day") yield return Slow(most); else yield return Send(most, 22f, 20f);
                         yield return Send(most, 22f, 16f); rig.Frozen = true; yield return Pass(2f); yield return Prices($"{most} machines"); rig.Frozen = false; yield return SaveLoad();

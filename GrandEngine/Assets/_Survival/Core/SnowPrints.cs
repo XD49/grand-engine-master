@@ -55,7 +55,7 @@ namespace GE.Survival.Core
             drawnTop = new float[data.Nx * data.Nz]; System.Array.Fill(drawnTop, float.NaN);
             Data.CellChanged += OnCellChanged;
             Data.Shifted += OnShifted; Data.PageExported += OnPageOut; Data.PageImported += OnPageIn; Data.Reloading += OnReloading;
-            if (chunks) chunks.HideUnder = IsHidden;
+            if (chunks) chunks.HideUnder = Dropped;
         }
 
         // ---- TERRAIN-1b: the ground window moved (di, dj) ground points; the world moved back by as many cells ----
@@ -97,11 +97,13 @@ namespace GE.Survival.Core
                 var nd = new List<int>(dirty.Count);
                 foreach (var t in dirty) { int tx = t % tilesX - dtx, tz = t / tilesX - dtz; if (tx >= 0 && tz >= 0 && tx < tilesX && tz < tilesZ) nd.Add(tz * tilesX + tx); }
                 dirty.Clear(); dirty.UnionWith(nd);
+                if (late.Count > 0) { nd.Clear(); foreach (var t in late) { int tx = t % tilesX - dtx, tz = t / tilesX - dtz; if (tx >= 0 && tz >= 0 && tx < tilesX && tz < tilesZ) nd.Add(tz * tilesX + tx); } late.Clear(); late.UnionWith(nd); lateSorted = false; }
             }
             else
             {
                 sheets?.Clear(); foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
                 meshes.Clear(); dirty.Clear(); if (drawnTop != null) System.Array.Fill(drawnTop, float.NaN); foreach (var n in hidden) MarkTiles(n % Data.Nx, n / Data.Nx);
+                if (late.Count > 0) { late.Clear(); late.UnionWith(dirty); lateSorted = false; }
             }
         }
         const string PrintsKey = "prints.press", HiddenKey = "prints.hidden", LiftKey = "prints.lift", RimKey = "prints.rim"; // RimKey (LOAD-1): x, y of the soft-edge points among the presses; an older save has none
@@ -133,8 +135,8 @@ namespace GE.Survival.Core
 
         public void Clear()
         {
-            if (Data != null) { Data.CellChanged -= OnCellChanged; Data.Shifted -= OnShifted; Data.PageExported -= OnPageOut; Data.PageImported -= OnPageIn; Data.Reloading -= OnReloading; drawAll = false; }
-            if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)IsHidden) chunks.HideUnder = null;
+            if (Data != null) { Data.CellChanged -= OnCellChanged; Data.Shifted -= OnShifted; Data.PageExported -= OnPageOut; Data.PageImported -= OnPageIn; Data.Reloading -= OnReloading; } LoadEnds();
+            if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)Dropped) chunks.HideUnder = null;
             sheets?.Clear(); foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
             meshes.Clear(); press.Clear(); lift.Clear(); offI = offJ = 0; hidden.Clear(); dirty.Clear(); Rebuilds = 0;
         }
@@ -148,7 +150,7 @@ namespace GE.Survival.Core
             if (on == Drawn) return; Drawn = on; sheets?.Show(on);
             foreach (var m in meshes.Values) if (m) m.gameObject.SetActive(on && m.sharedMesh && m.sharedMesh.vertexCount > 0);
             if (!chunks) return;
-            chunks.HideUnder = on ? IsHidden : (System.Func<int, int, bool>)null;
+            chunks.HideUnder = on ? Dropped : (System.Func<int, int, bool>)null;
             foreach (var n in hidden) chunks.Touch(n % Data.Nx, n / Data.Nx);
             chunks.Flush();
         }
@@ -383,15 +385,16 @@ namespace GE.Survival.Core
             if (dirty.Count == 0 || Data == null) return;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             foreach (var t in dirty) BuildOne(t);
-            dirty.Clear();
+            dirty.Clear(); if (loading) LoadEnds();
             LastFullFlushMs = (float)sw.Elapsed.TotalMilliseconds; // not a frame's cost: the budgeted flush is (LastFlushMs)
         }
         // S0-MOVE-4: in Play, at most BudgetMs a frame, the tiles nearest Focus first; at least one tile a frame
         public void FlushBudget()
         {
+            FlushLate();
             if (dirty.Count == 0 || Data == null) { LastFlushMs = 0f; return; }
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            order.Clear(); order.AddRange(dirty);
+            order.Clear(); if (late.Count == 0) order.AddRange(dirty); else { float sp = TileCells * Data.Cell; foreach (var t in dirty) if (!late.Contains(t) || TileDist(t, sp) <= NearAllM * NearAllM) order.Add(t); }
             if (order.Count > 1)
             {
                 float span = TileCells * Data.Cell;
@@ -419,15 +422,113 @@ namespace GE.Survival.Core
         void BuildOne(int t)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            BuildTile(t % tilesX, t / tilesX); Rebuilds++;
+            BuildTile(t % tilesX, t / tilesX); Rebuilds++; if (loading) late.Remove(t);
             LastRebuildMs = (float)sw.Elapsed.TotalMilliseconds;
             // PRINT-COST (profile): a tile built again within RebuiltSoonFrames of its last build (a foot still sinking)
             int fr = Time.frameCount; if (builtAt.TryGetValue(t, out int was) && fr - was <= RebuiltSoonFrames) RebuiltSoon++; builtAt[t] = fr;
         }
-        // LOAD-1: a load drops the ground under every print at once; at 3 ms a frame a big raid's tracks stood as slabs for 17-23 s. So after
-        // a load every waiting piece is drawn in that same frame (LateUpdate), while he waits for the load anyway
-        bool drawAll; void OnReloading() => drawAll = true;
-        void LateUpdate() { using (pLate.Auto()) { if (Application.isPlaying) { if (drawAll) { drawAll = false; Flush(); } else FlushBudget(); JoinStill(); } else Flush(); } }
+        // LOAD-1: a load drops the ground under every print at once; at 3 ms a frame a big raid's tracks stood as slabs for 17-57 s, and drawn
+        // all at once they held the picture longer the more there were. So, from a load until every piece that waited then is drawn:
+        // - within LoadSeeM of him: what the camera sees is drawn in the loading frame, and so is all within LoadNearM round him. If he turns, what
+        //   comes into view and still waits is drawn before that picture (LoadNow runs after every LateUpdate, before the rendering);
+        //   (what the fog hides wholly counts as not seen);
+        // - farther off the ground is not dropped at all until its pieces are ready: he sees the packed ground's own surface there, never a slab;
+        // - the rest come at LoadBudgetMs a frame, nearest first, in squares of LoadSq m, so each ground chunk is redrawn few times
+        public float LoadNearM = 20f, LoadSeeM = 60f, LoadBudgetMs = 8f; const float LoadSq = 16f;
+        readonly HashSet<int> late = new HashSet<int>(); readonly List<int> lateNow = new List<int>(), lateOrder = new List<int>(); readonly HashSet<Vector2Int> held = new HashSet<Vector2Int>(), busy = new HashSet<Vector2Int>();
+        readonly Plane[] seen = new Plane[6]; bool drawAll, loading, lateSorted; int loadAt;
+        public int WaitingFromLoad => late.Count;
+        public int LoadFramePieces { get; private set; } public float LoadFrameMs { get; private set; } // drawn in the loading frame itself
+        public int LoadLaterMost { get; private set; } public float LoadLaterMs { get; private set; }   // the most drawn at once in a frame after it, because he turned or walked to them
+        void OnReloading() { held.Clear(); drawAll = true; loadAt = Time.frameCount; if (!loading) { loading = true; Application.onBeforeRender += LoadNow; } }
+        void LoadEnds() { bool cut = drawAll; late.Clear(); lateOrder.Clear(); drawAll = false; if (loading) { loading = false; Application.onBeforeRender -= LoadNow; } LetGo(true); if (cut && chunks && Data != null) foreach (var h in hidden) chunks.Touch(h % Data.Nx, h / Data.Nx); }
+        static int Sq(float v) => Mathf.FloorToInt(v / LoadSq);
+        // the square's nearest edge from where he is put (the load sets the chunks' focus there before it draws them)
+        bool FarSq(int x, int z)
+        {
+            var p = chunks ? chunks.Focus : Focus; float dx = Mathf.Max(x * LoadSq - p.x, p.x - (x + 1) * LoadSq, 0f), dz = Mathf.Max(z * LoadSq - p.z, p.z - (z + 1) * LoadSq, 0f);
+            return dx * dx + dz * dz > LoadSeeM * LoadSeeM;
+        }
+        bool HeldSq(int x, int z) => drawAll ? FarSq(x, z) : held.Contains(new Vector2Int(x, z));
+        // the ground chunks ask this: drop the point under the fine mesh? Not while a square it lies in or on waits
+        public bool Dropped(int i, int j)
+        {
+            if (!IsHidden(i, j)) return false; if (!drawAll && held.Count == 0) return true;
+            float x = Data.Origin.x + i * Data.Cell, z = Data.Origin.y + j * Data.Cell; int x0 = Sq(x - 0.01f), x1 = Sq(x + 0.01f), z0 = Sq(z - 0.01f), z1 = Sq(z + 0.01f);
+            return !HeldSq(x0, z0) && (x1 == x0 || !HeldSq(x1, z0)) && (z1 == z0 || !HeldSq(x0, z1)) && (x1 == x0 || z1 == z0 || !HeldSq(x1, z1));
+        }
+        Vector2Int TileSq(int t, float span) => new Vector2Int(Sq(Data.Origin.x + (t % tilesX + 0.5f) * span), Sq(Data.Origin.y + (t / tilesX + 0.5f) * span));
+        // the squares with no waiting piece left: their ground is dropped now
+        void LetGo(bool all)
+        {
+            if (held.Count == 0) return; float span = TileCells * Data.Cell; busy.Clear();
+            if (!all) foreach (var t in late) { float x = Data.Origin.x + (t % tilesX) * span, z = Data.Origin.y + (t / tilesX) * span; int x0 = Sq(x), z0 = Sq(z), x1 = Sq(x + span), z1 = Sq(z + span); busy.Add(new Vector2Int(x0, z0)); if (x1 != x0) busy.Add(new Vector2Int(x1, z0)); if (z1 != z0) busy.Add(new Vector2Int(x0, z1)); if (x1 != x0 && z1 != z0) busy.Add(new Vector2Int(x1, z1)); }
+            var go = new List<Vector2Int>(); foreach (var q in held) if (!busy.Contains(q)) go.Add(q); foreach (var q in go) held.Remove(q);
+            if (!chunks) return; int c = Mathf.CeilToInt(LoadSq / Data.Cell);
+            foreach (var q in go)
+            {
+                int i0 = Mathf.FloorToInt((q.x * LoadSq - Data.Origin.x) / Data.Cell), j0 = Mathf.FloorToInt((q.y * LoadSq - Data.Origin.y) / Data.Cell);
+                for (int j = j0; j <= j0 + c + 1; j++) for (int i = i0; i <= i0 + c + 1; i++) if (IsHidden(i, j)) chunks.Touch(i, j);
+            }
+        }
+        void LoadNow()
+        {
+            if (Data == null || !Application.isPlaying) { LoadEnds(); return; }
+            var sw = System.Diagnostics.Stopwatch.StartNew(); bool first = drawAll; int n = 0; float span = TileCells * Data.Cell;
+            if (first)
+            {
+                late.Clear(); late.UnionWith(dirty); lateSorted = false; LoadLaterMost = 0; LoadLaterMs = 0f; held.Clear();
+                foreach (var h in hidden) { int x = Sq(Data.Origin.x + h % Data.Nx * Data.Cell), z = Sq(Data.Origin.y + h / Data.Nx * Data.Cell); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (FarSq(x + a, z + b)) held.Add(new Vector2Int(x + a, z + b)); }
+                drawAll = false;
+            }
+            float fogM = FogHidesM(), near = first ? Mathf.Min(LoadNearM, fogM) : -1f, see = LoadSeeM * LoadSeeM, fog = fogM * fogM; near *= Mathf.Abs(near); bool any = false; lateNow.Clear();
+            foreach (var c in Camera.allCameras)
+            {
+                if (c.cameraType != CameraType.Game || c.orthographic) continue; if (first && !any) Focus = c.transform.position; any = true;
+                GeometryUtility.CalculateFrustumPlanes(c, seen); var at = c.transform.position;
+                foreach (var t in late)
+                {
+                    float dx = Data.Origin.x + (t % tilesX + 0.5f) * span - at.x, dz = Data.Origin.y + (t / tilesX + 0.5f) * span - at.z;
+                    if (dx * dx + dz * dz > fog) continue; // nothing is to be seen there: it waits, and is drawn before the picture that could show it
+                    if (dx * dx + dz * dz > see && held.Contains(TileSq(t, span))) continue; // the ground still stands there
+                    if (dirty.Contains(t) && Seen(t, span)) { dirty.Remove(t); lateNow.Add(t); }
+                }
+            }
+            if (first) foreach (var t in late) if (dirty.Contains(t) && (!any || TileDist(t, span) <= near)) { dirty.Remove(t); lateNow.Add(t); }
+            foreach (var t in lateNow) { BuildOne(t); n++; }
+            float ms = (float)sw.Elapsed.TotalMilliseconds;
+            if (first) { LoadFramePieces = n; LoadFrameMs = ms; } else if (n > LoadLaterMost) { LoadLaterMost = n; LoadLaterMs = ms; }
+            if (late.Count == 0) LoadEnds();
+        }
+        // the frames after a load: the waiting pieces, nearest square first
+        void FlushLate()
+        {
+            if (late.Count == 0) return; float span = TileCells * Data.Cell; var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (!lateSorted)
+            {
+                lateSorted = true; lateOrder.Clear(); lateOrder.AddRange(late); var by = new Dictionary<int, (float d, int x, int z)>(late.Count);
+                foreach (var t in late) { var q = TileSq(t, span); float dx = (q.x + 0.5f) * LoadSq - Focus.x, dz = (q.y + 0.5f) * LoadSq - Focus.z; by[t] = (-(dx * dx + dz * dz), q.x, q.y); }
+                lateOrder.Sort((a, b) => by[a].CompareTo(by[b])); // the nearest last: taken from the end
+            }
+            while (lateOrder.Count > 0 && sw.Elapsed.TotalMilliseconds < LoadBudgetMs) { int t = lateOrder[lateOrder.Count - 1]; lateOrder.RemoveAt(lateOrder.Count - 1); if (!late.Contains(t)) continue; dirty.Remove(t); BuildOne(t); }
+            if (late.Count == 0) LoadEnds(); else if (Time.frameCount % 6 == 0) LetGo(false);
+        }
+        // from here on the ground is the fog's own colour (all but 1 part in 500 of it; the ground's shader has the plain fog and no more)
+        static float FogHidesM()
+        {
+            if (!RenderSettings.fog) return float.MaxValue; float d = Mathf.Max(1e-5f, RenderSettings.fogDensity), k = Mathf.Log(500f);
+            return (RenderSettings.fogMode == FogMode.Linear ? Mathf.Max(RenderSettings.fogStartDistance, RenderSettings.fogEndDistance) : RenderSettings.fogMode == FogMode.Exponential ? k / d : Mathf.Sqrt(k) / d) + 2f;
+        }
+        // the piece's box against the camera's six planes: from the firm ground's drop to over the untouched top, half a metre wider all round
+        bool Seen(int t, float span)
+        {
+            int i = Mathf.Min((t % tilesX) * TileCells, Data.Nx - 1), j = Mathf.Min((t / tilesX) * TileCells, Data.Nz - 1);
+            var mid = new Vector3(Data.Origin.x + (t % tilesX + 0.5f) * span, UntouchedTopAt(i, j), Data.Origin.y + (t / tilesX + 0.5f) * span);
+            float w = span * 0.5f + 0.5f, h = 3f;
+            foreach (var p in seen) if (Vector3.Dot(p.normal, mid) + p.distance < -(Mathf.Abs(p.normal.x) * w + Mathf.Abs(p.normal.y) * h + Mathf.Abs(p.normal.z) * w)) return false;
+            return true;
+        }
+        void LateUpdate() { using (pLate.Auto()) { if (Application.isPlaying) { if (!drawAll) FlushBudget(); else if (Time.frameCount > loadAt + 1) LoadNow(); /* no picture was asked for since */ JoinStill(); } else Flush(); } }
         // still tiles are drawn as sheets of 8 x 8 m (PrintSheets): a raid's tracks cost a few draw calls, not one a tile. Play only
         PrintSheets sheets;
         void JoinStill() { if (Data == null || meshes.Count == 0 || !ProbeJoins) return; sheets ??= new PrintSheets(transform); using (pJoin.Auto()) sheets.Tick(TileCells * Data.Cell); }
