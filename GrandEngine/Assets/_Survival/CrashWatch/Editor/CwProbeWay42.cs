@@ -332,24 +332,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             var P = new Vector3(23.4f, r.GroundY(23.4f, -154.9f) + 0.5f, -154.9f);
             System.Func<Vector3, Vector3, List<Vector3>> Line = (a, b) => { var l = new List<Vector3>(); var d = Flat(b - a); for (float m = 0.75f; m < d.magnitude; m += 0.75f) { var q = a + d.normalized * m; l.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); } l.Add(new Vector3(b.x, r.GroundY(b.x, b.z), b.z)); return l; };
             int shot = 0;
-            IEnumerator Shot(string name, string note) { float t = Time.time; while (Time.time - t < 1.2f) { Aim30(cam, pl.position + Vector3.left * 20f + Vector3.up * 1.6f, 2f); yield return null; } yield return null; yield return null; var fn = $"{++shot:00}_{name}.png"; ScreenCapture.CaptureScreenshot(dir + fn); yield return null; yield return null; Say($"  still {fn}: {note}; at {P42(pl.position)}"); System.IO.File.AppendAllText(dir + "stills.txt", $"{fn}: {note}; at {P42(pl.position)}\n"); }
+            IEnumerator Shot(string name, string note, Vector3? at = null) { float t = Time.time; while (Time.time - t < 1.2f) { Aim30(cam, at ?? (pl.position + Vector3.left * 20f + Vector3.up * 1.6f), 2f); yield return null; } yield return null; yield return null; var fn = $"{++shot:00}_{name}.png"; ScreenCapture.CaptureScreenshot(dir + fn); yield return null; yield return null; Say($"  still {fn}: {note}; at {P42(pl.position)}"); System.IO.File.AppendAllText(dir + "stills.txt", $"{fn}: {note}; at {P42(pl.position)}\n"); }
             string Under() { var c = cam.Cam; if (!c) return "no camera"; var ray = c.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); var hs = Physics.RaycastAll(ray, 60f, ~0, QueryTriggerInteraction.Collide).OrderBy(h => h.distance).Where(h => !h.collider.transform.IsChildOf(pl)).Take(4); return string.Join("; ", hs.Select(h => $"'{Path42(h.collider.transform)}' {h.distance:0.0} m{(h.collider.isTrigger ? " (trigger)" : "")}")); }
             // there, by a way that keeps away from the hold: north-east first
             yield return Walk42(Line(pl.position, new Vector3(40f, 0f, -138f)), 60f, "to the north-east", false);
             yield return Walk42(Line(pl.position, A), 40f, "to the spot of still 02", false);
             Say($"  the crosshair ray before he has been there: {Under()}");
             yield return Shot("before_he_walks_there", "the spot of still 02, BEFORE he has walked to the foot of the face this Play");
-            // what could it be: every renderer whose bounds come within 3 m of the panel or the hold, and anything named like a keep-out, hold, print or trail
-            var cand = new List<Renderer>();
-            foreach (var rd in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
-            {
-                if (!rd.enabled || rd.transform.IsChildOf(pl)) continue; var b = rd.bounds; float sz = b.size.magnitude; var nm = Path42(rd.transform).ToLowerInvariant();
-                bool near = (b.ClosestPoint(P) - P).magnitude < 3f || (b.ClosestPoint(hold) - hold).magnitude < 3f;
-                bool named = nm.Contains("keep") || nm.Contains("hold") || nm.Contains("print") || nm.Contains("trail") || nm.Contains("track") || nm.Contains("snow") || nm.Contains("skirt") || nm.Contains("decal") || nm.Contains("probe") || nm.Contains("marker");
-                if ((near || named) && sz < 5000f) cand.Add(rd);
-            }
-            cand = cand.OrderBy(c => c.bounds.size.magnitude).ToList();
-            Say($"  candidates ({cand.Count}): {string.Join("; ", cand.Select(c => $"'{Path42(c.transform)}' {c.GetType().Name} {c.bounds.size.x:0.0}x{c.bounds.size.y:0.0}x{c.bounds.size.z:0.0} at ({c.bounds.center.x:0.0}, {c.bounds.center.z:0.0}), mat '{(c.sharedMaterial ? c.sharedMaterial.name : "-")}'"))}");
+            var seen = new HashSet<int>(Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Select(x => x.GetInstanceID()));
             // to the foot and back
             yield return Walk42(Line(pl.position, hold), 30f, "to the foot of the face", false);
             Say($"  the crosshair ray at the foot, looking west: {Under()}");
@@ -357,14 +347,49 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Walk42(Line(pl.position, A), 30f, "back to the spot of still 02", false);
             Say($"  the crosshair ray after: {Under()}");
             yield return Shot("after_he_walked_there", "the spot of still 02, AFTER he walked to the foot and back");
-            // one at a time off
-            foreach (var c in cand.Take(16))
+            // what is new since he walked there
+            var sp = Object.FindAnyObjectByType<GE.Survival.Core.SnowPrints>();
+            Say($"  the fine snow layer: {(sp ? $"'{Path42(sp.transform)}', tiles {sp.Tiles}, pressed points {sp.PressedPoints}, ground points hidden under it {sp.HiddenPoints}, drawn {sp.Drawn}" : "none found")}");
+            var fresh = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(x => x && x.enabled && x.gameObject.activeInHierarchy && !seen.Contains(x.GetInstanceID()) && !x.transform.IsChildOf(pl)).ToList();
+            float Off(Vector3 v) { foreach (var h in Physics.RaycastAll(v + Vector3.up * 3f, Vector3.down, 8f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance)) if (h.collider.name.EndsWith(" ground")) return v.y - h.point.y; return float.NaN; }
+            var rows = new List<(Renderer rd, float far, Vector3 at, float near)>();
+            foreach (var rd in fresh)
             {
-                if (!c) continue; c.enabled = false; yield return null;
-                yield return Shot($"off_{Path42(c.transform).Replace('/', '_').Replace(' ', '_').Replace(',', '_')}", $"FORCED: '{Path42(c.transform)}' switched off");
-                c.enabled = true; yield return null;
+                var mf = rd.GetComponent<MeshFilter>(); var mesh = mf ? mf.sharedMesh : null; float worst = 0f; Vector3 wAt = rd.bounds.center;
+                if (mesh && mesh.isReadable) { var vv = mesh.vertices; int step = Mathf.Max(1, vv.Length / 400); for (int i = 0; i < vv.Length; i += step) { var w = rd.transform.TransformPoint(vv[i]); float d = Off(w); if (!float.IsNaN(d) && Mathf.Abs(d) > Mathf.Abs(worst)) { worst = d; wAt = w; } } }
+                rows.Add((rd, worst, wAt, Mathf.Min((rd.bounds.ClosestPoint(P) - P).magnitude, (rd.bounds.ClosestPoint(hold) - hold).magnitude)));
             }
-            GateInput.End(); Say($"RESULT cw42panel seed {T.Seed}: {shot} stills, {cand.Count} candidates"); Done(0);
+            Say($"  renderers that are NEW since he walked to the foot: {fresh.Count}");
+            foreach (var x in rows.OrderBy(x => x.near).Take(14))
+            {
+                var mf = x.rd.GetComponent<MeshFilter>(); var b = x.rd.bounds; var col = x.rd.GetComponent<Collider>();
+                Say($"    '{Path42(x.rd.transform)}' {x.rd.GetType().Name}, mesh '{(mf && mf.sharedMesh ? mf.sharedMesh.name + "' " + mf.sharedMesh.vertexCount + " verts" : "-'")}, material '{(x.rd.sharedMaterial ? x.rd.sharedMaterial.name + "' shader '" + x.rd.sharedMaterial.shader.name : "-")}', bounds {b.size.x:0.00} x {b.size.y:0.00} x {b.size.z:0.00} m from ({b.min.x:0.0}, {b.min.y:0.00}, {b.min.z:0.0}) to ({b.max.x:0.0}, {b.max.y:0.00}, {b.max.z:0.0}), {x.near:0.0} m from the foot; collider {(col ? col.GetType().Name : "none")}; layer {x.rd.gameObject.layer}; the farthest from the ground collider {x.far:+0.00;-0.00} m at {P42(x.at)}");
+            }
+            foreach (var x in rows.OrderBy(x => x.near).Where(x => x.near < 3f).Take(6))
+            {
+                x.rd.enabled = false; yield return null; yield return null;
+                yield return Shot($"off_{x.rd.name.Replace(' ', '_').Replace(',', '_')}", $"FORCED: '{Path42(x.rd.transform)}' switched off (its renderer)");
+                x.rd.enabled = true; yield return null;
+            }
+            foreach (var x in rows) if (x.rd.name.StartsWith("Snow prints")) x.rd.enabled = false;
+            yield return null; yield return null;
+            yield return Shot("off_all_new_snow_prints_renderers", "FORCED: every new 'Snow prints' renderer (tiles and sheets) switched off; the ground chunks still hide their points under them");
+            foreach (var x in rows) if (x.rd) x.rd.enabled = true;
+            if (sp) { sp.SetDrawn(false); yield return Seconds(0.5f); yield return Shot("fine_layer_off", "FORCED: SnowPrints.SetDrawn(false): the fine layer off, the chunks draw their own points again"); sp.SetDrawn(true); yield return Seconds(0.5f); }
+            var Nn = new Vector3(27f, 0f, -146f); var Ss = new Vector3(27f, 0f, -164f); var look = P;
+            yield return Walk42(Line(pl.position, Nn), 40f, "to the north side", false); yield return Shot("from_the_north", "about 10 m north-east of the foot, looking at it", look);
+            yield return Walk42(Line(pl.position, new Vector3(37f, 0f, -155f)), 40f, "east again", false); yield return Walk42(Line(pl.position, Ss), 40f, "to the south side", false); yield return Shot("from_the_south", "about 10 m south-east of the foot, looking at it", look);
+            var hb = r.HullBodyAt; var way = r.WayOnFoot(pl.position, hb);
+            if (way != null) { var pts = Thin42(way, 0.5f); pts[pts.Count - 1] = hb; yield return Walk42(pts, 120f, "to the hull", false); }
+            var all = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(x => x && x.enabled && x.gameObject.activeInHierarchy && x.name.StartsWith("Snow prints")).ToList(); int odd = 0;
+            foreach (var rd in all)
+            {
+                var mf = rd.GetComponent<MeshFilter>(); var mesh = mf ? mf.sharedMesh : null; if (!mesh || !mesh.isReadable) continue; var vv = mesh.vertices; float worst = 0f; Vector3 wAt = rd.bounds.center; int step = Mathf.Max(1, vv.Length / 400);
+                for (int i = 0; i < vv.Length; i += step) { var w = rd.transform.TransformPoint(vv[i]); float d = Off(w); if (!float.IsNaN(d) && Mathf.Abs(d) > Mathf.Abs(worst)) { worst = d; wAt = w; } }
+                if (Mathf.Abs(worst) > 0.25f || rd.bounds.size.y > 1.2f) { odd++; if (odd <= 20) Say($"    off the ground: '{rd.name}' {rd.bounds.size.x:0.0} x {rd.bounds.size.y:0.00} x {rd.bounds.size.z:0.0} m, centre {P42(rd.bounds.center)}, {worst:+0.00;-0.00} m off the ground collider at {P42(wAt)}"); }
+            }
+            Say($"  fine snow pieces drawn now (he walked east, to the foot, and to the hull): {all.Count}; standing more than 0.25 m off the ground collider or over 1.2 m tall: {odd}");
+            GateInput.End(); Say($"RESULT cw42panel seed {T.Seed}: {shot} stills"); Done(0);
         }
 
         // ================= cw42: the seed 2 way proof =================
