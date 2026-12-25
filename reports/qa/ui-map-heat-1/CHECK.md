@@ -2,11 +2,11 @@
 
 **PASS WITH NOTES.** The look follows his points of 25 Dec and the ground is real. Notes 1 to 3 should be on the page before the card goes up: they change what he answers about the frost line.
 
-Checked at `4e65497e8` on main, 25 Dec, park read to add 229. Read: the page, the script, his points (`reports/shared-memory/map-heat-points-and-contours.md`). Seven of the ten pictures I saw, two of them (80, 300 m) only small in the range sheet. The ground, the shares and the distances I counted again from `ground_seed1.npz`.
+Checked at `4e65497e8` on main, 25 Dec, park read to add 229. Read: the page, the script, his points (`reports/shared-memory/map-heat-points-and-contours.md`). All ten pictures opened. The ground, the shares and the distances I counted again from `ground_seed1.npz`.
 
 ## Findings
 
-1. **"At night there is no frost line in any clothes" is not true by the page's own meaning.** By day the line means "up, one minute, and back". By that meaning SYS-COLD-GATE-1 (line 78) has a night height for the suit: 25 m at 19:00, 10 m at 21:00, and none at midnight. The page changes to "no ground is warm enough" for the night. So the line has two meanings, and question 1 is asked on the wrong one.
+1. **"At night there is no frost line in any clothes" is not true by the page's own meaning.** By day the line means "up, one minute, and back". By that meaning SYS-COLD-GATE-1 (line 78) has a night height for the suit: 25 m at 19:00, 10 m at 21:00, and none at midnight. The page changes to "no ground is warm enough" for the night. So the line has two meanings, and question 1 is asked on the wrong one. Picture 2 carries the same sentence.
 2. **The page's own pick for the night has a danger it does not name.** Pick B keeps the day line, dim. In the suit that line stands at 125 m, and he comes back from nowhere at midnight. A line that is still there says "you can go". The page names the danger only for the missing line.
 3. **The heights are for a calm day, and the page has the windy ones at hand but leaves them out.** SYS-CLOTHES-CRAFT-1 gives 15, 40 and 110 m on a windy day, against 25, 50 and 125. They also count a slope of 1 in 4 and only one minute at the top. On a flat slope of 1 in 10 the coat gets to 20 m, and to 5 m in wind. Weak point 4 says "less on a stormy day", with no number.
 4. **Range 120 m is missing.** He approved three steps, 80, 120 and 160 m (`board-answers-12-25-night.md`, BUILD-RADAR-4). The page says "80 and 160 m are the steps he approved".
