@@ -9,6 +9,9 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Away plan for 2 to 3 days approved: first the combined world, clean on five seeds, with the foundry map study, the two sides in Blender and the corpse count; then crafting on paper only; then kit pieces and one daughter study. Nothing is merged that the Checker has not passed. | park add 308 |
+| Crafting and gear wait for the combined world. No crafting code, not even in a playground. | park add 307, one-combiner-mechanics-elsewhere |
+| The foundries go onto the map as a STUDY PICTURE on the 12 km land, after the crown fix. It is not the game's land. | park add 305, story-holy-foundry |
 | Foundries, the director's five answers: loot stays; scavenger robots are a new enemy role; a warm daughter calls a big raid at once on entry; machines built the foundries; a daughter taken is like a Factorio nest (fewer patrols, loot, maybe an outpost). How the two sides look is still to be seen in Blender | park add 300, story-holy-foundry |
 | One building system for the world and the player. Giant landmarks may use the same system, but cannot be mined through | park add 299, one-building-kit |
 | The hauler colossus comes only at night. Losing the loot is the only cost (no stronger raids) | park add 296, story-holy-foundry |
