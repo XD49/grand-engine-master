@@ -121,17 +121,33 @@ namespace GE.Survival.WatchBeam
         {
             float u = Time.time + forS; while (Time.time < u)
             {
-                float top = 0f; Vector3 at = R.HullFireAt; foreach (var p in R.HullFireWood) if (p != null && p.S != null && !p.Held) for (int i = 0; i < p.S.Length; i++) if (p.S[i].Kw > top) { top = p.S[i].Kw; WoodFire.SegEnds(p, i, out var a, out var b); at = (a + b) * 0.5f; }
+                float top = 0f; Vector3 at = R.HullFireAt; foreach (var p in wf.W.Pieces) if (!p.Held && Flat(p.Mid - R.HullFireAt).magnitude < 2f) for (int i = 0; i < p.S.Length; i++) if (p.S[i].Kw > top) { top = p.S[i].Kw; WoodFire.SegEnds(p, i, out var a, out var b); at = (a + b) * 0.5f; }
                 var cam = Camera.main ? Camera.main.transform : null; if (cam && T.Camera) { var d = at - cam.position; T.Camera.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; T.Camera.Pitch = Mathf.Atan2(-d.y, Flat(d).magnitude) * Mathf.Rad2Deg; }
-                yield return null;
+                yield return null; if (feedAt != null) Parts(wf);
             }
         }
+        // the fire's words, told whenever they or the fire's parts change: every part the game counts near the hull fire, and which rule keeps it from having words
+        string partsWas = ""; float partsAt; bool F12On;
+        void Parts(WoodFireRig wf)
+        {
+            var cam = T.Camera ? T.Camera.transform : null; if (!cam) return; var L = wf.Last; var sb = new System.Text.StringBuilder(); string key = wf.LastWords + "|" + F12On + "|"; int n = 0;
+            foreach (var g in wf.W.Groups)
+            {
+                if (Flat(g.At - R.HullFireAt).magnitude > 3f) continue; n++; var to = g.At + Vector3.up * 0.15f - cam.position; float a = Vector3.Angle(cam.forward, to), wide = Mathf.Max(L.lookDeg, Mathf.Atan2(g.Radius + 0.25f, to.magnitude) * Mathf.Rad2Deg), d = Flat(g.At - Me).magnitude;
+                string no = g.Held ? "in the hands" : g.Kw < L.fireKw ? $"under {L.fireKw} kW" : d > L.lookM + g.Radius ? "too far" : a > wide ? "not looked at" : "may have words"; key += no + (g == wf.LastFire ? "*" : "") + (g.Burning > 0) + ";";
+                sb.Append($" [{g.Kw:0.00} kW, {g.Burning} flaming of {g.Pieces}, {g.WoodKg:0.00} kg, {d:0.0} m, {a:0} of {wide:0} deg: {no}{(g == wf.LastFire ? ", the one he looks at" : "")}]");
+            }
+            if (key == partsWas && Time.time - partsAt < 20f) return; partsWas = key; partsAt = Time.time;
+            Say($"  PARTS words '{wf.LastWords}'{(F12On ? "" : " (F12 off)")}, holds {wf.LastLeftS:0} s, counts {wf.LastCounts}{(wf.LastBusy ? ", counting" : "")}; {n} parts:{sb}");
+        }
+        IEnumerator F12(bool on) { if (F12On != on) { F12On = on; yield return Tap(Key.F12); } }
         // which materials the game has made by now, and whether their shader runs here
         void Count()
         {
             foreach (var m in Resources.FindObjectsOfTypeAll<Material>()) { if (!m.shader) continue; string s = $"{m.shader.name} [{string.Join(" ", m.enabledKeywords.Select(x => x.name).OrderBy(x => x))}]{(m.enableInstancing ? " instanced" : "")}{(m.shader.isSupported ? "" : " NOT SUPPORTED")}"; kinds.TryGetValue(s, out int n); kinds[s] = Mathf.Max(n, 1); }
         }
-        float HullKw() { float kw = 0f; foreach (var p in R.HullFireWood) if (p != null && p.S != null) foreach (var g in p.S) kw += g.Kw; return kw; }
+        float[] feedAt; // -geFeedAt 99,3,1.5: the kW the hull fire burns down to before each trip
+        float HullKw() { float kw = 0f; var wf = FindAnyObjectByType<WoodFireRig>(); foreach (var p in wf.W.Pieces) if (!p.Held && Flat(p.Mid - R.HullFireAt).magnitude < 2f) foreach (var g in p.S) kw += g.Kw; return kw; } // all the wood at the hull fire, the fed sticks too
         IEnumerator Start()
         {
             t0 = Time.realtimeSinceStartup;
@@ -151,17 +167,21 @@ namespace GE.Survival.WatchBeam
             yield return Tap(Key.F); yield return Wait(1.2f); Say($"F: has the rifle {pat.HasRifle}, the gun is on {pat.Gun && pat.Gun.enabled}, {(pat.Gun ? pat.Gun.InMag : -1)} rounds, body's rifle renderers drawn {pat.BodyRifleDrawn()}"); Look(R.HullBodyAt, 10f); yield return Wait(0.8f); yield return Still("3_rifle_in_hand");
             Loop.GunPlay.LoopGun.GateHold = true; yield return Wait(0.25f); Loop.GunPlay.LoopGun.GateHold = false; yield return Wait(0.5f); Say($"FORCED trigger 0.25 s: {(pat.Gun ? pat.Gun.InMag : -1)} rounds left");
             yield return Go("his place in the hull", R.HullBodyAt, 0.4f, 90f); Look(R.HullFireAt, 25f); yield return Wait(1f); Say($"the hull fire {HullKw():0.0} kW, {R.HullFireWood.Count} pieces"); yield return Still("4_hull_fire"); Count();
-            int trip = 0; bool prints = false;
+            int trip = 0; bool prints = false; var fed = new HashSet<WoodPiece>(); { var ca = System.Environment.GetCommandLineArgs(); int fi = System.Array.IndexOf(ca, "-geFeedAt"); if (fi >= 0) feedAt = ca[fi + 1].Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); }
             while (Time.time - play0 < minutes * 60f)
             {
+                if (feedAt != null) // stays at the hull fire, looking at it, until it has burnt down to this trip's kW: then new wood is fetched
+                {
+                    float want = feedAt[Mathf.Min(trip, feedAt.Length - 1)]; yield return Go("the hull fire", R.HullBodyAt, 0.4f, 60f); yield return F12(true); while (HullKw() > want && Time.time - play0 < minutes * 60f) yield return AimAtFire(wf, 0.5f); Say($"the hull fire is down to {HullKw():0.00} kW (waited for {want})"); yield return F12(false);
+                }
                 trip++; yield return Go("the wood pile", R.PileAt, 1.3f, 60f); Look(R.PileAt, 35f); yield return Wait(0.6f); if (trip == 1) yield return Still("5_wood_pile");
-                var piece = R.PileWood.FirstOrDefault(p => p != null && !p.Held && wf.W.Pieces.Contains(p)); bool took = piece != null && wf.TakeIntoHand(piece); yield return Wait(0.8f);
-                yield return Go("the rifle's place", pat.RifleAt, 0.8f, 60f); yield return Go("the hull fire", R.HullBodyAt, 0.4f, 60f); yield return Tap(Key.F12); yield return AimAtFire(wf, 3.5f); // F12 (a real press): the fire's own words show only behind it
+                var piece = R.PileWood.FirstOrDefault(p => p != null && !p.Held && !p.AnyHot && !fed.Contains(p) && Flat(p.Mid - R.PileAt).magnitude < 3f && wf.W.Pieces.Contains(p)); if (piece != null) fed.Add(piece); bool took = piece != null && wf.TakeIntoHand(piece); yield return Wait(0.8f); Say($"new wood: {(piece != null ? $"the {piece.Kind}, {piece.Kg:0.000} kg, cold {!piece.AnyHot}, never fed before" : "none left at the pile")}");
+                yield return Go("the rifle's place", pat.RifleAt, 0.8f, 60f); yield return Go("the hull fire", R.HullBodyAt, 0.4f, 60f); yield return F12(true); yield return AimAtFire(wf, 3.5f); // F12 (a real press): the fire's own words show only behind it
                 int f0 = wf.Fed; float kw0 = HullKw(), hot = piece != null ? R.HotNear(piece, out _) : -1f; string w0 = wf.LastWords; float l0 = wf.LastLeftS; if (trip == 1) yield return Still("8_before_feeding");
                 yield return Tap(Key.Q); yield return null; string said = wf.LastSay; bool laid = took && !wf.Hands.Contains(piece); yield return AimAtFire(wf, 1f);
                 Say($"trip {trip}: a piece taken {took}, Q: set down {laid}, the game says '{said}', counts it on a fire {wf.Fed > f0}; the crosshair was {hot:0.00} m from hot wood; the hull fire {kw0:0.0} kW");
-                if (laid) { float q = Time.time; while (Time.time - q < 45f && !piece.AnyHot) yield return AimAtFire(wf, 0.2f); yield return AimAtFire(wf, 6f); Say($"  {Time.time - q:0} s later: that piece burns {piece.AnyHot}; the hull fire {HullKw():0.0} kW; its words '{w0}' ({l0:0} s left) before, '{wf.LastWords}' ({wf.LastLeftS:0} s left) now, dawn in {wf.LastToDawnS:0} s"); if (trip == 1) yield return Still("9_fed"); }
-                yield return Tap(Key.F12);
+                if (laid) { float q = Time.time; while (Time.time - q < 45f && !piece.AnyHot) yield return AimAtFire(wf, 0.2f); float caught = Time.time - q; yield return AimAtFire(wf, 6f); Say($"  after {caught:0} s that piece is hot, {Time.time - q:0} s later: it burns {piece.AnyHot}, in flames {piece.AnyBurning}; the hull fire {HullKw():0.0} kW; its words '{w0}' ({l0:0} s left) before, '{wf.LastWords}' ({wf.LastLeftS:0} s left) now, dawn in {wf.LastToDawnS:0} s"); if (trip == 1) yield return Still("9_fed"); }
+                yield return F12(false); if (feedAt != null && prints) continue;
                 yield return Go("where he woke, in the open", R.SpawnAt, 1f, 90f, 40f); if (!prints) { prints = true; Look(R.HullBodyAt, 45f); yield return Wait(1f); yield return Still("6_footprints"); // back along the way he came
                     if (GazeRig.I) { bool called = GazeRig.I.Call(Me); Say($"FORCED: the Watcher called to him by the game's own call: {called}"); float q = Time.time + 90f; while (Time.time < q && !beamShot) yield return null; Say($"its light is on him: {beamShot}, state {GazeRig.I.State}"); yield return Wait(1f); } }
                 Look(R.HullBodyAt, 5f); float stand = Time.time + 20f; while (Time.time < stand) yield return null; Count();
