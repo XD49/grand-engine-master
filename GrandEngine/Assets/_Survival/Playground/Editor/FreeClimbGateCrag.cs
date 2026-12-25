@@ -93,6 +93,12 @@ namespace GE.Survival.Playground.EditorTools
                 File.WriteAllText(ROut + "gate_stick.txt", log.ToString());
                 yield break;
             }
+            if (cragOnly == "press")
+            {
+                yield return CragPress();
+                File.WriteAllText(ROut + "gate_press.txt", log.ToString());
+                yield break;
+            }
             if (cragOnly == "catch")
             {
                 // the same grid twice: as it was, then with the ledge kept from the ground
@@ -515,6 +521,110 @@ namespace GE.Survival.Playground.EditorTools
                 shotEvery = 999f;
             }
             Object.Destroy(touch);
+        }
+        /// <summary>The way out against the rock (CRAG_ONLY=press): W into it from places on and round it, 8 sides, the switch off and on. It may free him, never let him in</summary>
+        static int rows0(List<Vector3> spots) => spots.Count * 8;
+        static IEnumerator CragPress()
+        {
+            var w = H.Player;
+            var spots = new List<Vector3>();
+            foreach (var at in new[] { PlaygroundCrag.Whole, PlaygroundCrag.Lumps })
+            {
+                zero = at;
+                var found = new List<Vector3>();
+                for (float x = -13f; x <= 13f; x += 1.1f)
+                    for (float z = -6f; z <= 8f; z += 1.1f)
+                        for (float y = 13f; y > 0f; y -= 1.6f)
+                        {
+                            var top = PlaygroundCrag.World(zero, x, y, z);
+                            if (!Physics.Raycast(top, Vector3.down, out var h, 1.6f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                            if (h.normal.y < 0.74f || !RoomAt(h.point)) continue;
+                            if (Physics.OverlapCapsule(h.point + Vector3.up * 0.4f, h.point + Vector3.up * 1.5f, 0.8f, ~0, QueryTriggerInteraction.Ignore).Length < 2) continue;
+                            found.Add(h.point);
+                        }
+                int n = Mathf.Min(30, found.Count);
+                Log($"PRESS {(at == PlaygroundCrag.Whole ? "the crag" : "the lumps")}: {found.Count} places to stand beside rock, {n} tried");
+                for (int i = 0; i < n; i++) spots.Add(found[i * found.Count / n]);
+            }
+            foreach (var s in Sticks) spots.Add(PlaygroundCrag.World(s.lumps ? PlaygroundCrag.Lumps : PlaygroundCrag.Whole, s.from.x, s.from.y, s.from.z));
+            // PRESS_FEW=1: only the places where he lay in the rock in the first whole run
+            if (System.Environment.GetEnvironmentVariable("PRESS_FEW") == "1")
+                spots = spots.Where((q, i) => i >= 60 || Say(q).StartsWith("0.1 m (x 2.4")).ToList();
+            var first = new string[3, rows0(spots)];
+            var deepFrames = new int[3, rows0(spots)];
+            var deepEnd = new float[3, rows0(spots)];
+            var byIt = new float[3, rows0(spots)];
+            int rows = spots.Count * 8;
+            var deep = new float[3, rows];
+            var went = new float[3, rows];
+            var freed = new int[3, rows];
+            var inIt = new string[3, rows];
+            // off, off again (what the test itself scatters), on
+            for (int k = 0; k < 3; k++)
+            {
+                GE.Survival.Core.Walker.WayOutForced = k == 2;
+                for (int r = 0; r < rows; r++)
+                {
+                    var d = Quaternion.Euler(0f, 45f * (r % 8), 0f) * Vector3.forward;
+                    if (r % 8 == 0 || Busy) yield return Put(spots[r / 8], d, false);
+                    w.Teleport(spots[r / 8] + Vector3.up * 0.05f, 0f);
+                    yield return Frames(15);
+                    Face(d);
+                    var from = w.transform.position;
+                    int was = w.WayOutFrames;
+                    Mv(0f, 1f);
+                    for (int f = 0; f < 60; f++)
+                    {
+                        var before = w.transform.position;
+                        int waysBefore = w.WayOutFrames;
+                        yield return null;
+                        // the climb lays him in the rock on purpose
+                        if (Busy) continue;
+                        float now = w.Deep(w.transform.position, out string name);
+                        deepEnd[k, r] = now;
+                        // a frame in which the switch itself moved him, and he lies deeper after it than before
+                        if (w.WayOutFrames > waysBefore && now > GE.Survival.Core.Walker.WayOutDeep) byIt[k, r] = Mathf.Max(byIt[k, r], now - w.Deep(before, out _));
+                        if (now > 0.005f)
+                        {
+                            deepFrames[k, r]++;
+                            if (first[k, r] == null)
+                                first[k, r] = $"frame {f}: {now * 100f:0.0} cm in {name}, the switch {(w.WayOutFrames > waysBefore ? "MOVED him in this frame" : $"did not move him in this frame ({w.WayOutFrames - was} before it)")}; from {before:0.000} to {w.transform.position:0.000} ({(w.transform.position - before).magnitude * 100f:0.0} cm), {(w.Grounded ? "standing" : "in the air")}, deep before it {w.Deep(before, out _) * 100f:0.0} cm";
+                        }
+                        if (now <= deep[k, r]) continue;
+                        deep[k, r] = now;
+                        inIt[k, r] = name;
+                    }
+                    Mv(0f, 0f);
+                    went[k, r] = Flat(w.transform.position - from).magnitude;
+                    freed[k, r] = w.WayOutFrames - was;
+                    yield return Frames(3);
+                }
+            }
+            GE.Survival.Core.Walker.WayOutForced = false;
+            var a = Enumerable.Range(0, rows).ToList();
+            for (int k = 0; k < 3; k++)
+                Log($"PRESS switch {(k == 2 ? "ON" : k == 1 ? "off again" : "off")}: held (under 5 cm in 1 s) in {a.Count(r => went[k, r] < 0.05f)} of {rows}; the deepest in the rock {a.Max(r => deep[k, r]) * 100f:0.0} cm; over 0.5 cm in {a.Count(r => deep[k, r] > 0.005f)}; the switch moved him in {a.Count(r => freed[k, r] > 0)} tries");
+            // does every side ask for its own way? (a test that only ever pushes one way proves nothing)
+            Log($"PRESS all 8 sides of a place went the same distance, to 1 cm: {Enumerable.Range(0, spots.Count).Count(i => Enumerable.Range(0, 8).All(q => Mathf.Abs(went[0, i * 8 + q] - went[0, i * 8]) < 0.01f))} of {spots.Count} places");
+            Log($"PRESS over 10 cm apart: off against off again in {a.Count(r => Mathf.Abs(went[0, r] - went[1, r]) > 0.1f)}, off against on in {a.Count(r => Mathf.Abs(went[0, r] - went[2, r]) > 0.1f)} of {rows}");
+            Log($"PRESS he got less far with the switch than in both runs without it, by over 10 cm: {a.Count(r => went[2, r] < Mathf.Min(went[0, r], went[1, r]) - 0.1f)}; where the switch moved him: {a.Count(r => freed[2, r] > 0 && went[2, r] < Mathf.Min(went[0, r], went[1, r]) - 0.1f)}");
+            Log($"PRESS held in both runs without it: {a.Count(r => Mathf.Max(went[0, r], went[1, r]) < 0.05f)}; of those he gets over 0.3 m with it: {a.Count(r => Mathf.Max(went[0, r], went[1, r]) < 0.05f && went[2, r] > 0.3f)}");
+            int bad = 0;
+            foreach (int r in a)
+            {
+                bool worse = deep[2, r] > Mathf.Max(deep[0, r], deep[1, r], GE.Survival.Core.Walker.WayOutDeep) + 0.001f;
+                if (worse && freed[2, r] > 0) bad++;
+                if (freed[2, r] == 0 && !worse) continue;
+                Log($"      {Say(spots[r / 8])}, {45 * (r % 8)} deg: went {went[0, r]:0.00} off, {went[1, r]:0.00} off again, {went[2, r]:0.00} on; moved him in {freed[2, r]} frames; deep {deep[0, r] * 100f:0.0} / {deep[1, r] * 100f:0.0} / {deep[2, r] * 100f:0.0} cm {inIt[2, r]}{(worse ? " DEEPER" : "")}");
+            }
+            foreach (int r in a)
+                for (int k = 0; k < 3; k++)
+                    if (first[k, r] != null)
+                        Log($"PRESS in the rock: {Say(spots[r / 8])}, {45 * (r % 8)} deg, switch {(k == 2 ? "ON" : "off")}: {deepFrames[k, r]} frames, {deepEnd[k, r] * 100f:0.0} cm at the end; first {first[k, r]}");
+            Log($"PRESS the way out: it moved him in {a.Count(r => freed[2, r] > 0)} tries, {bad} of them deeper in the rock at some later moment than without it");
+            int own = a.Count(r => byIt[2, r] > 0.001f);
+            Log($"PRESS the switch's own step laid him deeper in the rock in {own} tries");
+            if (own > 0) Fail($"the way out's own step let him into the rock in {own} tries");
         }
         // how deep his body lies in something that is solid to him, m
         static float DeepNow(out string name)
