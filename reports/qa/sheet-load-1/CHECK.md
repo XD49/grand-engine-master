@@ -1,3 +1,25 @@
+# Check: SHEET-LOAD-1 joined with `0b3b40d4e` (interim)
+
+**PASS WITH NOTES as an interim commit: both join points of my last check are closed. Not for the merge; the page and the coder say the same.**
+
+Checked at `0000dcd94` (`survival/sheet-load-1`), 25 Dec: the join code, the changed gate, the three cw41 logs, the page. I ran no Unity.
+
+1. **On `0b3b40d4e` only cw41 was run.** cw22, cw29, cw31, cw34, the file-off comparison and the last good file are from `e355da9f3`. They must be run again on the settled commit. The page says so.
+2. **The pick-up and the death are the gate's own.** It moves him to the rifle, calls the pick-up and kills him. The page says so.
+
+Holds up:
+- The start rounds are counted at the pick-up (`CrashWatchMags.cs`), or at the arming when the rifle starts in his hands. Logs: 90 at the start and 315 with the crash cases, as the sheet says.
+- Health 40, killed with a raid machine alive: the restart came by itself after 3.0 s. 101 of 101 numbers and 4 hits, before and after.
+- All 101 numbers changed, then a death with no raid: 101 of 101 in both worlds.
+- Both runs: 122 lines compared between the worlds, 0 differ.
+- Today's file: 0 written, 21 of 21 results as the sheet says.
+
+Not proved: the F key and a death by cold or bite with a changed file; any seed but 1.
+
+For the Lead: whether the HOLD stays is yours.
+
+## Older check
+
 # Check: SHEET-LOAD-1 on `e355da9f3`, the last good file and the control nights
 
 **PASS WITH NOTES for the loader on `e355da9f3`. Not ready to merge: it clashes with the play branch, as the page says. Two things to settle at the join are not on the page (1 and 2).**
