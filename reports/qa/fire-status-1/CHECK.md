@@ -1,3 +1,30 @@
+# Check: FIRE-STATUS-1, dawn runs on real time
+
+**PASS WITH NOTES for the page and the gate. FIRE-STATUS-1 itself stays open: the count can still make a false promise.**
+
+Checked at `cd023c6d2` on `survival/fire-status-gate-1`, 25 Dec: the page, the gate change, all seven line files, the normal gate's lines, the count's code and the new still. I ran no Unity. Newest park note: add 231.
+
+1. **The page leaves out the clearest difference between the bad run and the good ones.** Each log has three parts. When he left in fd32, the two logs still in flame were burning in 1 and 2 of 3 parts. In all six good runs every flaming log was burning in 3 of 3. This is one bad run, so it is a lead and not a proven cause.
+2. **"Two of the four logs were already glowing" does not explain fd32.** The same was true of fd31 and fd41, and both had a flame at dawn.
+3. **The count jumps during the whole burn, not only "near the end".** Nobody feeds the fire, yet the count goes up. In fd42 it goes from 31.1 to 40.6 minutes in 30 s. In fd43 it goes from 22.1 to 27.3 minutes in 30 s, about 25 minutes in. In fd120 no 30 s step does this. If dawn falls inside such a jump, the words can change with nothing done to the fire.
+4. **Systems' 10% limit is broken in 2 of 7 runs** (19% and 30%). The page says so. The normal gate's 1% is one fire in the open wind, so its PASS does not cover this.
+5. **The finer-step test was not run on fd32, fd33, fd31 or fd120.** The page says that it clears the step for good runs only, and that is right.
+6. **Still owed, and named on the page:** the rule for a fire he walks away from, and the wall change (1.3 to 4.3 s; Systems asks for one).
+
+Holds up:
+
+- All seven table rows match the log lines. I worked out the percentages again.
+- The time is now `Time.time` in steps 6 and 7, and dawn is read at 0.00 s in every run.
+- The still matches its line: at dawn one log has a small flame and the rest glow. The forced clock and the test walls are named in the caption.
+- Only the gate file changed. The normal gate passed with 0 errors.
+- My five corrections of the first page are all taken over correctly.
+
+Not proved: why fd32 ended early; why the first page's run 1 burned so short; the crash world; a running clock from dusk; a "Lasts" with more than 112 s to spare.
+
+For the Lead: the words were true in 6 of 7 runs. The false one had 22 s to spare. That is not a reason to raise the 15 s margin, because the count was 138 s too long there.
+
+## Older check
+
 # Check: FIRE-STATUS-1, a fire left alone until dawn
 
 **SEND BACK. One of the two red runs is a timing fault in the gate. The other is a real false "Lasts the night", and it is larger than the page says.**
