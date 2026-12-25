@@ -1,4 +1,27 @@
-# Check: ART-FOUNDRY-1, the first five mood frames (Art)
+# Check: ART-FOUNDRY-1, no rings on buildings (Art)
+
+**PASS** for the page and the prompts at `fc5fd7fe9`. The director's ring rule is carried through. The set itself is still unfinished: five frames.
+
+Checked at `fc5fd7fe9` (`main`), 26 Dec, park read to add 274: the change, the whole queue `frames.txt`, `run.py`, and the five new design cuts, opened.
+
+**Holds up:**
+- No waiting prompt puts a ring on a building any more. Three frames keep a ring, on the enemy machines only: `k08_row`, `s7_yard` and `x03_out_made`.
+- Every other frame now gets the line "No rings, hoops or halos anywhere in the picture".
+- The five cuts of the dam, the terraces and the daughter show no ring.
+- The page marks the 16 older pictures "RING TO GO" and says not to show them to the director as they are.
+- The five mood frames are the same as I checked at `f066ef4e2`. They show no ring.
+
+**Two small lines:**
+1. **"Every waiting frame of the mother now has the dam" is not quite so.** `x06_breach`, inside the gate, gets only the army's crawler as its design picture.
+2. **The wreck in the first frame is still a tank-like hull with a gun**, while the new crawler has no turret. The page does not say it.
+
+**For the Lead, not decided:** Art proposes a new sign. Awake is smoke lit from below, wet bare steel and light in the slots. Asleep is ice, snow in the stack and no smoke. The waiting prompts already use it.
+
+---
+
+## Older check
+
+### Check: ART-FOUNDRY-1, the first five mood frames (Art)
 
 **PASS WITH NOTES.** The five frames keep to the mood-set order. The queued next frames do not keep to the director's newest rule on the ring, and must be mended before Codex opens at 5:48.
 
