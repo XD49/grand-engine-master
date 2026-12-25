@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| One building system for the world and the player. Giant landmarks may use the same system, but cannot be mined through | park add 299, one-building-kit |
 | The hauler colossus comes only at night. Losing the loot is the only cost (no stronger raids) | park add 296, story-holy-foundry |
 | Mountain crown: back to the last version (peak + dip); the fill and saddle B are withdrawn | park add 293, giant-is-a-massif |
 | Concept pictures may be grand, and wide views are allowed. Only the level of the first rejected picture is too much. The Lead's rule "not grand, man's height only" is withdrawn. | concept-art-leads, park add 282 |
