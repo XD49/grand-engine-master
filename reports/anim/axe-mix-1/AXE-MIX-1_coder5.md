@@ -4,6 +4,25 @@ State: both cuts are on two-handed Mixamo clips and pass the test. The Lead watc
 
 ## Weak points first
 
+### Round 4 (26 December): the enemy beside a far tree, the slide looks behind him, rebased on Coder 3's tip
+
+Branch `survival/axe-mix-1-r3` = `survival/sleeper-1` at `fbb1c412a` + round 3 + this round. Lines: `axe_world_gate_lines.txt` (usual stand, GATE PASSED), `axe_world_gate_lines_near_stand.txt` (asked 0.6 m, GATE PASSED), `gun_bench_gate_lines.txt`.
+
+Weak points of this round first:
+
+1. **In the crash world the axe hurts no enemy at all.** The gun rig is switched off whenever the axe is in his hand (`CrashWatchPatrol`), so its enemy test never runs there. That is older than this job and not mine. So the Checker's bug (an enemy in the arc, the crosshair on a far tree, no swing) could only happen on the gun bench, where the gun rig's own axe frame is live. Whether the axe should hurt enemies in the one world is not decided here.
+2. **The mend is proved on the gun bench only.** New step 5d in the gun bench's gate: tree 2.30 m off (reach 1.50), an enemy 1.36 m off in the arc: 1 swing started, 1 taken by the enemy, the press held back in 0 frames, no blow on the tree. With the mend taken out the same step is red: 0 swings, the press held back in 90 frames.
+3. **The gun bench's gate is red on four other lines**: no rifle shot heard, the Alt+M ammo line, the Alt+R rush line, and an "index out of range" exception at its end. The same four are red on Coder 3's bare tip without my change, so they are older. None is about the axe. They are for the gun bench's owner.
+4. **I changed two lines in `Loop/GunPlay/LoopGun.cs`**, which is not my file: it hands the dig rig one question ("is an enemy in the axe's arc now?"). And `Loop/Editor/GunPlayTools.cs` got step 5d.
+5. **The slide's look behind is asked of the rule, not walked.** Three checks call the rule at three places: level ground (0.70 m of 0.7 free), a place where the ground is 79 cm lower 0.6 m behind him (0.30 m free, "an edge"), and 1.0 m in front of a flaming piece of the hull fire (0.40 m free, "a fire"). No cut was made with an edge or a fire at his back.
+6. **An edge means the ground's own height.** A drop off a rock, a wreck or a built floor is not seen. Limit: 50 cm lower. He is kept 50 cm from a flame. Embers and hot wood do not stop him. Both numbers are mine.
+7. **When the slide is cut short, or a wall stops him, the head misses the wood again and the blow still counts** (the Lead's ruling: the blow counts). Not mended; I see no way to mend it without moving him the other way or refusing the blow.
+8. **Padcarry and the sleeper gate are red on Coder 3's tip itself**, the same lines with and without my code (run on the bare tip: `survival/trail-pack-2`). Padcarry: the log's end is not aimed ("EndAimed False") and 3 strikes split nothing; it is green on `18079f1c6` and still red with the hull camera's room rule switched off, and the axe's files are the same on both. So it came in with the tip's newer work, not with the axe or the camera. Sleeper: seven rifle lines (the rifle now lies in the hull and his hands are empty at the start). Both are for Coder 3.
+9. **The old Loop gate** (`loop_gate_lines_round4.txt`) ends red on the same lines as on round 3 (hands only, fog, stick on the snow top, the old swing line, soft rim, the catch lines, cobbles, timeout), and one fewer (the twig set down). Nothing new.
+10. The 0.7 m cap is the Lead's pick while the director is away (26 December). It is the director's number to change: `standBackMaxM` in `Loop/LoopSwing.cs`.
+
+What changed: `Dig2/Dig2Rig.cs` (the far-wood rule waits for "nothing else to hit"), `Loop/GunPlay/LoopGun.cs` (answers that), `FireScene/WoodAxe.cs` (`FlameAt`), `Loop/LoopSwing.cs` (`BackFree`, `backDropM`, `backFlameM`), the two gates.
+
 ### Round 3: the Lead's three rulings of 12-25 (too near, quiet outside the reach, the overhead feet)
 
 Weak points of this round first:
