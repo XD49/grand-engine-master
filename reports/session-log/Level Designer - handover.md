@@ -372,3 +372,14 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Open with the Lead: saddle depth A or B; third sub-biome in tier 4; rail cuts of 8 m.
 - Waiting for the director: is this the mountain, gear for the crown.
 - Slow tools: open_draw.py and sight1_draw.py take minutes for each view; run them alone.
+
+## 26 Dec 2026: LD-GIANT-6, and LD-BIOME-1 sixth version (a4a77132a)
+
+- Pages: reports/level/ld-giant-6 (summit, eight boss places, saddle A/B/C) and reports/level/ld-biome-1/12km (15 sub-biomes, rail).
+- Land: saddle B, saddleLower 45, plus 5 a step until the lowest saddle is at most 49 % (only seed 13 needed 50).
+- Codes in biomes12.py: 11 to 43 sub-biomes; 17/18, 27/28, 37/38, 47/48 boss places (7 = on the way out, 8 = off the path); 50 summit. Rules in eight.py, land kinds in landform.py.
+- 50 of 50 seeds: 15 sub-biomes, eight places, summit. Seeds 23 and 31 need limits 15 % lower.
+- Known faults: the cliff band has gaps, bare hands reach the top on every seed; the summit is nearer than place 7; 85 of 400 places show from under a quarter of the sides at 500 m; 1.7 patches a seed over 64 ha; rail over 8 m on seeds 25, 38, 46, 50.
+- LANDS=<folder of pickles> only saves time. Without it the tool counts the land itself (seed 2 checked, same map).
+- Do not start: regions, rare sub-biomes and long lines for tier 1. The Lead waits for the director's yes.
+- Waiting for the director: what stops him at the summit; how large it is; saddle A, B or C; all eight bosses or one in each tier.
