@@ -1,4 +1,36 @@
-# Check: ONE-WORLD-1, survival/sleeper-1 at fbb1c412a (Coder 3)
+# Check: ONE-WORLD-1, survival/sleeper-1 at 3427b01ba (Coder 3)
+
+**SEND BACK.** The four blockers are mended, three of them with proof. But the page leaves out a restart that began in an unfinished world, and the merge brings in two known faults.
+
+Checked at `3427b01ba`, 26 Dec, park read to add 318: the page's last section, the code changes, the six result files, the three beam stills beside the old ones. I ran no Unity. The full gate round is still running, so I judge only what is pushed.
+
+1. **Seed 2: after his death the black lifted on an unfinished world, and the page does not say so.** `final_cw38_seed2.txt`:
+   - The restart's black gave up after its longest wait, "NOT ready": hull night not laid, hull fire 0.00 kW, felt -1.8.
+   - 7 gun parts were drawn on him, though he has no rifle.
+   - The fires were in at the next reading, the rifle 1.4 s later.
+   - The page tells only of the first start, where "every part read ready". Its rule "failed on time only" does not cover this one.
+   - The wait was already raised from 20 to 45 s, and it was not enough.
+2. **The hull camera went in with a fault.** `809d9662a` merges `6cdc88a51`, which passed on the old hull. On this hull it puts a wall over 31% of the picture where he feeds the hull fire. See `reports/qa/hull-cam-1/CHECK.md`.
+3. **The axe went in without its last mend.** `27bf719d1` is round 3. It slides him back up to 0.7 m with no look for an edge or a fire behind him. Round 4 (`f72687bc9`) looks, and I passed it on 26 December. The page says no pass is known.
+4. **A key held before he falls is not tested.** The gate presses all keys after the death begins. The code has its own step for keys already held (W down while he runs and dies). No log shows that step working. This is the common case in play.
+5. **R alone stays live while he is dead.** The order was Alt+R. The filter lets R, F5 and F9 through without Alt. `LoopGun.cs:435` reloads on R without Alt. I did not test whether it does so while he lies there.
+6. **The false take prompt has no log or still.** The one-line change in `WorldHud.cs` does what the order says. Nobody has shown it in a run.
+
+**Holds up:**
+- cw36 passes on seeds 1, 2 and 3. After a death and after Alt+R he stood 0.00 m and 0.00 degrees off, his pack was unchanged, and the game read a key down in 0 frames.
+- The switch is at the input itself and covers the pack and gun keys. `WoodFireRig.KeysOff` is gone.
+- The beam: seeds 1 and 3 now stand as tall teal columns. Seed 2 shows a teal stub at the top edge, as the page says. The Lead accepted it in add 318.
+- My older notes 4, 5, 6 and 8 are answered. The page now says seed 7 got worse.
+
+**Not proved (the page says so):** the mouse turn in a window; cw38 on seeds 2 and 3; cw44 and cw34 on seeds 2, 3, 7 and 13. cw44 seed 1 is called PASS, but its file is not in this push.
+
+**For the Lead:** which camera form goes into the build. The question is in the hull camera check.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, survival/sleeper-1 at fbb1c412a (Coder 3)
 
 **SEND BACK.** Most of the table "Runs on this build" was run before the last change to the gap rule, and on seed 7 the gate's own walk is stopped at the tightest place of the way in.
 
@@ -45,7 +77,7 @@ Checked at `fbb1c412a`, 26 Dec, park read to add 298: the page's last section, t
 
 ---
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1, survival/sleeper-1 at 55bfdd8e6 (Coder 3)
 
@@ -85,7 +117,7 @@ Checked at `55bfdd8e6`, 25 Dec, park read to add 260: the page's last section, t
 
 ---
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1, the drift, the rifle look, the pulse and the test keys (Coder 3)
 
@@ -117,7 +149,7 @@ Not proved (the page says so): "Starting again ..." on the screen through the fr
 
 For the Lead: should the rise also follow the world factor after the blast? Your order named only the pulse.
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1, the office's first-ten-minutes bugs and the nose gap (Coder 3)
 
@@ -147,7 +179,7 @@ For the Lead:
 - The nose gap stays open. Is that accepted for the director's next play?
 - This build is not the full list of add 240. Does the office's full run wait for the bank and the rifle look?
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1, the Lead's five points and my send-backs (Coder 3)
 
@@ -178,7 +210,7 @@ Not proved: cw30; the night on seeds 3, 7 and 13; the windowed gates (the page s
 
 For the Lead: nothing new to decide.
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1, the narrow gaps round the hull (Coder 3)
 
@@ -202,7 +234,7 @@ Not proved: any walk on seeds 2, 3, 7 and 13; restart, magazines and the raid on
 
 For the Lead: the order was to close the gaps. Closing the nose spot shut his only way in, so it is avoided by the bot only. Is that accepted for the play, or must the wreck model or the bank there change?
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1, the rifle's mend and the raid sound
 
@@ -231,7 +263,7 @@ Not proved: the sounds by ear; seeds other than 1; cw31, cw34, cw37 and the wind
 
 For the Lead: the breaker's whine is at full volume in the silence; the mend is in `SwarmBreaker.cs`, outside Coder 3's grant. Sound's proposals P1 to P6 are ON by default, and he has not heard them.
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1 step 2, death restarts by itself, the rifle in the hull, magazines in the pack
 
@@ -267,7 +299,7 @@ Not proved:
 - The three windowed gates on this build (the page says so).
 - Clothes, built things or an opened box before a death (the page says so).
 
-## Older check
+### Older check
 
 ### Check: the restart on death, the seed 7 turn, the W walk (ONE-WORLD-1, Coder 3)
 
@@ -288,7 +320,7 @@ Checked at `69ea87f19` on `survival/sleeper-1`: the code, the last section of th
 
 **Not proved:** a hand play; the windowed gates on this commit; a death by cold or by a machine (the gate kills him by a call); a restart in a build.
 
-## Older check
+### Older check
 
 ### Check: the play branch page after the push (ONE-WORLD-1, Coder 3)
 
@@ -311,7 +343,7 @@ Checked at `0cbf7aabe` on `survival/sleeper-1`: the changed page, `gates_e355da9
 
 **Not proved, and the page says so:** the boulders gone in a plain play, the thin tree's third F try, and the morning check (check 6), which comes with the restart.
 
-## Older check
+### Older check
 
 ### Check: the pushed play branch, facts only (ONE-WORLD-1, Coder 3)
 
@@ -339,7 +371,7 @@ Checked at `e355da9f3` on `survival/sleeper-1`: the four new proof files, the co
 
 **Not proved:** any play by hand, any seed but 1 and 2, and a morning after 07:12.
 
-## Older check
+### Older check
 
 ### Check: the hull creep, the first night gate cw34 and the relock merge (ONE-WORLD-1, Coder 3)
 
@@ -369,7 +401,7 @@ Checked at `5db476ec6` on `survival/sleeper-1`: the page, the three proof files,
 
 **Not proved:** any other seed, and a player walking round the boulder by hand. The page says both.
 
-## Older check
+### Older check
 
 ### Check: the walk gate series, corrections (ONE-WORLD-1, Coder 3)
 
@@ -390,7 +422,7 @@ Checked at `850446b76` on `survival/sleeper-1` (reports only): the page, `log_li
 
 **Not proved:** the bot change as the cause (the run with the match search off is owed), cold against bites, the patrol's path.
 
-## Older check
+### Older check
 
 ### Check: the walk gate series on the sleeper world (ONE-WORLD-1, Coder 3)
 
@@ -431,7 +463,7 @@ Checked at `697d05087` on `survival/sleeper-1`: the page, the ten logs in `repor
 
 **Not proved:** the cause in point 2, the split between cold and bites, F missing the felled tree (bot aim or game), the 12 to 36 exceptions a run (counted, not read), any seed but 1.
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1 step 2, the clothes merged into the sleeper world (Coder 3)
 
@@ -454,7 +486,7 @@ Checked at `e8fe272f2` on `survival/sleeper-1`: the merge, the two lines on top,
 
 **Not proved, and the page says so:** the hull nights, other seeds, F12, plain Play and making the clothes by hand.
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1 step 1, the HUD merged into the sleeper world (Coder 3)
 
@@ -483,7 +515,7 @@ Checked at `4488e786a` on `survival/sleeper-1`: the new section, `gates_hud_merg
 
 **Not proved, and the page says so:** the hull nights, cw32, cw33, other seeds than 1, cw28 in the sleeper start, F12 and plain Play by hand.
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1 step a, the repairs
 
@@ -519,7 +551,7 @@ That is the decision of 12-20: either one alone freezes, both together live (`fi
 
 **Not proved:** no gate has run since this last commit. Other seeds, and plain Play by hand.
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1 step a, the build the combined world is merged onto
 
