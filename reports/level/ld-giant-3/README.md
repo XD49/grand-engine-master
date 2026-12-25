@@ -23,7 +23,7 @@ Larger pictures of [seeds 2 to 5](skyline_seeds2-5.png).
 1. **There is less high ground than before.** Land over 286 m is 9.3 % of the land on the middle seed, and 6.5 % on the worst (seed 14). The old shape had 18.8 to 20.5 % on seeds 1 to 5 at 8 km, and 19.8 % on seed 1 at 12 km. On 12 of 20 seeds it is now under 10 %.
 2. **Flat high ground fell too.** It is 192 to 424 ha, and 292 ha on the middle seed. The old shape had 838 ha on seed 1 at 12 km. The first version of this page had 378 ha on the middle seed. The steep walls took that ground.
 3. **The walls are long and even.** Their tops look a little like a cut edge. The real rock shapes must come later.
-4. **No rock stops him from the top.** Bare hands reach it on all 20 seeds. On foot he stops at 437 to 793 m. This is true for climbing only. By 0.06° for each metre, the top is 61 to 65° colder than the start. Stamina and deep snow are not counted.
+4. **No rock stops him from the top.** Bare hands reach it on all 20 seeds. On foot he stops at 437 to 793 m. This is true for climbing only. By 0.06° for each metre, the top is 61 to 65° colder than the start. Stamina and deep snow are not counted. The top also lies in tier 3 on 19 of 20 seeds, because it is under 4.5 km on foot. Only seed 9 has it in tier 4.
 5. **The pocket is cold.** It lies 305 to 374 m up. By the 0.06° for each metre that the Checker used, that is 18 to 22° colder than the start.
 6. **The start is often levelled ground.** On 19 of 20 seeds I make a 60 m circle flat. The ground in it varied by 7 to 15 m before. The Lead accepted this.
 7. **From the start he sees only a part of the pocket:** 15 to 38 % of its floor.
