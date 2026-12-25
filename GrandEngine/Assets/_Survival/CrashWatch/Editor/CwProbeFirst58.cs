@@ -82,7 +82,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             took30 = false;
             foreach (float m in new[] { 0.05f, 0.2f, 0.35f, 0.5f })
             {
-                for (int k = 0; k < 4 && !took30 && !Dn(); k++)
+                for (int k = 0; k < 4 && !took30 && !Dead30; k++)
                 {
                     var at = end + (p.Mid - end).normalized * m; yield return GateInput.LookAt(cam, at, 0.8f, 200); yield return Seconds(0.3f);
                     var aim = W.Aimed;
@@ -90,7 +90,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (aim != null && aim.Kind != "log") { string nm = aim.Name; yield return GateInput.Tap(Key.F); yield return Seconds(0.6f); Say($"  7: a loose '{nm}' under the crosshair went into the pack; aiming again"); if (W.Hands.Count > 0 && W.Dragged == null) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.4f); } continue; }
                     break;
                 }
-                if (took30 || Dn()) break;
+                if (took30 || Dead30) break;
             }
         }
     }
