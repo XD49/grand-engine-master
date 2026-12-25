@@ -1,3 +1,22 @@
+# Check: AXE-MIX-1, the three notes
+
+**PASS WITH NOTES, as a stand-in.** The three things I asked for are done. The new measure shows one thing nobody has explained yet.
+
+Checked at `bc17a9cc3` on `survival/axe-mix-1`: the code change, the page, the gate lines, all 22 stills. I ran no Unity. Newest park note: add 222 (one-handed clips are not for the director).
+
+1. **The fourth overhead blow turns the hand 116 degrees; the first three turn it 84.** Everything else the log prints is the same in all four, but for 2 degrees of bend. It is the blow that cuts the log through. The page gives "84 to 116" and does not say that it is one blow. In the stills blow 3 and blow 4 look alike. The cause is not known.
+2. **No gate line judges the hand's turn or bend.** They are printed only. The line "he stands the same in every blow" reads the hips and the chest, so it stays green over the jump in note 1.
+3. **"Nearly all of it is twist" is worked out, not measured.** The log has the hand's bend after the step, but not the bend in the clip before it.
+4. **The films are from the run before.** The page says so. They carry no text, only their file names say stand-in.
+
+**Closed:** the hand's turn is measured after the new step; palm and handle are taken again after it (0.9 cm in ten of ten); all 22 stills carry the stand-in text and what the test placed.
+
+**Holds up:** the head is 0 cm from the wood in ten of ten; the gate passed with 0 errors. The new code only measures; the swing itself is not changed.
+
+**Still open from the check below:** the four films in the branch's history (the Lead's call at the merge), the old Loop gate's 11 red lines, the unsteady wind line, both hands on the handle, no foot step.
+
+## Older check
+
 # Check: AXE-MIX-1, after the send back
 
 **PASS WITH NOTES, as a stand-in.** The axe head is on the wood in every blow now, and the test measures it. It is not for the director before the two-handed clips.
