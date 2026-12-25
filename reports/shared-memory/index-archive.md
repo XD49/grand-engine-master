@@ -54,3 +54,52 @@ Dropped from the index on 2026-12-20 by the Lead (housekeeping). The memory file
 - [Video mocap reference](video-mocap-reference.md) — 12-18: phone video -> RGBMocap -> Blender retarget
 - [Build grid block idea](build-grid-block-idea.md) — 12-19 not decided: placed block makes a build grid in
 - [Leagues idea](leagues-idea.md) — 12-19 NOT decided: new content/balance only in a new league (fresh
+
+
+## Moved out of the index on 2026-12-25 (files kept; dated verdicts, superseded or undecided talks)
+- [Physics hold idea](physics-hold-idea.md) — 12-12: grab wood at the aimed point as a physical body, fire
+- [Wood stack + cutting proposal](wood-stack-and-cutting-proposal.md) — 12-12 Lead proposal (3 sizes, cut
+- [Cold look reference](cold-look-reference-bioshock-teaser.md) — 12-12: director likes the cold in a
+- [Survive one night](survive-one-night-goal.md) — 12-12 agreed next aim: one combined night scene; shelter
+- [Forest fire: two rule sets](forest-fire-two-rule-sets.md) — 12-12 agreed direction: coarse per-tree
+- [Decisions 12-12 night](decisions-12-12-night.md) — director's yes to ten questions: lean-to x5, catch
+- [Next mechanic ideas 12-14](next-mechanic-ideas-12-14.md) — NOT decided: natural starter terrain, explore
+- [Terrain direction 12-14](terrain-direction-12-14.md) — new seed each game, centre of a bowl, 200 m flat
+- [Stamina verdict + next 12-14](stamina-verdict-and-next-12-14.md) — stamina liked (tired vs cold); push
+- [World cap 5 km](world-cap-5km-no-recentre.md) — 12-14 approved: fixed coordinates, no re-centring; fine
+- [Beat rule + terrain v2](beat-rule-and-terrain-v2-12-14.md) — 12-14: beat = spacing rule for generation
+- [Machine ecology idea](machine-ecology-idea-12-15.md) — 12-15 not locked: machine species each survive
+- [Physics limits benchmark](physics-limits-benchmark.md) — 12-15: director wants measured limits for
+- [Terrain method research](terrain-method-research-12-15.md) — 12-15 APPROVED "start now": river-cutting
+- [Item sheet decisions](item-sheet-decisions.md) — 12-16: sheet shape + river bank items approved (cobble
+- [Snow saved to disk](snow-saved-to-disk.md) — 12-16 approved: player's snow changes saved with the save
+- [Exploration design talk 12-16](exploration-design-talk-12-16.md) — loop plan stages 0-5 (direct line to
+- [River walk feedback 12-16](river-walk-feedback-12-16.md) — nine notes from his laptop walk: soft banks
+- [River source landmarks](river-source-landmarks.md) — 12-16: every river start is a landmark, rewards
+- [Two tracks: playground + world gen](two-tracks-playground-and-worldgen.md) — 12-16: climbing/locomotion playground
+- [Giant scale verdict](giant-scale-verdict-12-16.md) — 12-16: scale overwhelming, liked; heavy walk
+- [First loop before the big map](first-loop-before-big-map.md) — 12-16: drifted into
+- [Mountains look nice by nature](mountains-look-nice-by-nature.md) — 12-17: far mountains must look good by
+- [First loop play 12-18](first-loop-play-12-18.md) — 3 burnt trees, big tree close, scatter 1/3, slow
+- [Camera clipping research](camera-clipping-research.md) — 12-19: causes in FollowCamera + 6 fixes
+- [Expedition test week](expedition-test-week.md) — 12-19 APPROVED: freeze features, one-week 'do I want to
+- [PULL-1 play verdict](pull1-play-verdict-12-19.md) — 12-19: far light intrigues, a lot better but rough
+- [Night loop + matches idea](night-loop-and-matches-idea.md) — 12-19: night always wind+fog to survive
+- [Play 3 verdict 12-18](play3-newsite-verdict-12-18.md) — free day works ("I want to explore"), night did
+- [Crafting video reference](crafting-video-reference.md) — 12-18 director's reference: collect/make/use
+- [First heater unlock idea](first-heater-unlock-idea.md) — 12-18 in discussion: cold start again, first
+- [Gather verb question](gather-verb-question.md) — 12-18 OPEN, first topic after reset: our way to gather
+- [Gather playground plan](gather-play-plan.md) — 12-18: thaw, carried rev engine, heat-bait traps as the
+- [After-reset list](after-reset-list-12-19.md) — READ after the 12-19 reset: every item moved to after the
+- [Loop play verdict 12-19](loop-play-verdict-12-19.md) — home PC play: came a long way; fire warmth = the
+- [Gun play 2 verdict](gun-play-2-verdict-12-19.md) — 12-19: liked; mod-sequence idea (not decided), axe
+- [Siege play 1 verdict](siege-play-1-verdict-12-19.md) — 12-19: likes the siege, too hard; edge walls not
+- [Gun building idea](gun-building-idea-12-19.md) — 12-19 NOT decided: build the gun from parts; heat
+- [First raid verdict 12-20](first-raid-verdict-12-20.md) — fun as it is but rough; tension; high ground + ammo; asks: last pulse blast, pile-climb try, fence box
+- [Watcher walk verdict 12-20](watcher-walk-verdict-12-20.md) — likes mood, right direction; hull = first shelter, real fires that die through the night, no Alt keys in test panels
+- [Always create demand](game-concept-12-23.md) — 12-23: early material works but falls short on purpose (wood-fed turret not enough → coal); each tier pushes to the next
+- [Board answers 12-24 afternoon](board-answers-12-24-afternoon.md) — wanted line settled; map warmth mode + radar-pulse dots; crafting icon grid in tabs; Minecraft-style inventory mouse; engine shown on the vehicle; whole plane designed first
+- [Cloth reacts to wind](cloth-reacts-to-wind.md) — 12-24: small test ordered (CLOTH-WIND-1 Coder 4 shader, ART-CLOTH-WIND-1 mesh); cloth = how he reads the wind
+- [Board answers 12-24 night](board-answers-12-24-night.md) — first sleeper = four-legged CHARGER (Knocker = 2nd idea); drop colours white/blue/gold/orange-red; map warmth thermal; raid sounds rejected
+- [Radar + charger answers 12-25](radar-and-charger-answers-12-25.md) — radar stays pixelated, upgrades = range + data, full-screen map walkable; charger core at the back; cliff path rule; clothes = coat + 3 cloth
+- [Board answers 12-25 night](board-answers-12-25-night.md) — pulse A locked, siren higher+distant, no thaw sound; map = full window, no walking, no pause; mini radar top right; Mantle mouth closed; one number per machine
