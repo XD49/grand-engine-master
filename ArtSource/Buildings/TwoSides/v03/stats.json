@@ -1,0 +1,208 @@
+{
+ "Poured_Wall_2x3": {
+  "triangles": 42,
+  "materials": [
+   "CastSteel",
+   "Glow",
+   "PourConcrete"
+  ]
+ },
+ "Poured_Floor_2x2": {
+  "triangles": 58,
+  "materials": [
+   "CastSteel",
+   "Glow",
+   "PourConcrete"
+  ]
+ },
+ "Poured_Doorway_4x4": {
+  "triangles": 60,
+  "materials": [
+   "CastSteel",
+   "PourConcrete"
+  ]
+ },
+ "Poured_Pier_1x4": {
+  "triangles": 70,
+  "materials": [
+   "CastSteel"
+  ]
+ },
+ "Bolted_Wall_1x2": {
+  "triangles": 192,
+  "materials": [
+   "Canvas",
+   "FrameSteel",
+   "SalvageSheet",
+   "Tape"
+  ]
+ },
+ "Bolted_Floor_1x1": {
+  "triangles": 120,
+  "materials": [
+   "FrameSteel",
+   "SalvageSheet",
+   "Tape"
+  ]
+ },
+ "Bolted_Doorway_1x2": {
+  "triangles": 112,
+  "materials": [
+   "Band",
+   "Canvas",
+   "FrameSteel",
+   "Lamp",
+   "Tape"
+  ]
+ },
+ "Bolted_Post_1x2": {
+  "triangles": 114,
+  "materials": [
+   "Band",
+   "FrameSteel",
+   "Tape"
+  ]
+ },
+ "Poured_Stack_3x12": {
+  "triangles": 302,
+  "materials": [
+   "CastSteel",
+   "Glow",
+   "PourConcrete"
+  ]
+ },
+ "Poured_Pot_2x2": {
+  "triangles": 196,
+  "materials": [
+   "CastSteel",
+   "Glow"
+  ]
+ },
+ "Cast_Blank": {
+  "triangles": 10,
+  "materials": [
+   "CastSteel"
+  ]
+ },
+ "Bolted_Stair_1x1": {
+  "triangles": 128,
+  "materials": [
+   "FrameSteel",
+   "SalvageSheet",
+   "Tape"
+  ]
+ },
+ "Poured_Wall_Plain_2x3": {
+  "triangles": 28,
+  "materials": [
+   "CastSteel",
+   "PourConcrete"
+  ]
+ },
+ "Poured_Wall_Plain_1x3": {
+  "triangles": 28,
+  "materials": [
+   "CastSteel",
+   "PourConcrete"
+  ]
+ },
+ "Poured_Corner_1x3": {
+  "triangles": 32,
+  "materials": [
+   "PourConcrete"
+  ]
+ },
+ "Poured_Roof_2x2": {
+  "triangles": 36,
+  "materials": [
+   "PourConcrete"
+  ]
+ },
+ "Poured_Floor_Plain_2x2": {
+  "triangles": 10,
+  "materials": [
+   "PourConcrete"
+  ]
+ },
+ "Poured_Floor_Turn_2x2": {
+  "triangles": 74,
+  "materials": [
+   "CastSteel",
+   "Glow",
+   "PourConcrete"
+  ]
+ },
+ "Poured_Mould_2x2": {
+  "triangles": 86,
+  "materials": [
+   "CastSteel",
+   "Glow",
+   "PourConcrete"
+  ]
+ },
+ "Poured_Ramp_2x2": {
+  "triangles": 24,
+  "materials": [
+   "CastSteel",
+   "PourConcrete"
+  ]
+ },
+ "Poured_Intake_2x4": {
+  "triangles": 26,
+  "materials": [
+   "CastSteel",
+   "PourConcrete"
+  ]
+ },
+ "Poured_Heart_5x7": {
+  "triangles": 436,
+  "materials": [
+   "CastSteel",
+   "Glow",
+   "PourConcrete"
+  ]
+ },
+ "Poured_Press_4x5": {
+  "triangles": 202,
+  "materials": [
+   "CastSteel",
+   "Glow"
+  ]
+ },
+ "Bolted_Window_1x2": {
+  "triangles": 194,
+  "materials": [
+   "Canvas",
+   "FrameSteel",
+   "SalvageSheet",
+   "Tape"
+  ]
+ },
+ "Bolted_Corner_1x2": {
+  "triangles": 182,
+  "materials": [
+   "Canvas",
+   "FrameSteel",
+   "SalvageSheet",
+   "Tape"
+  ]
+ },
+ "Bolted_Roof_1x1": {
+  "triangles": 104,
+  "materials": [
+   "Canvas",
+   "FrameSteel",
+   "SalvageSheet",
+   "Tape"
+  ]
+ },
+ "Bolted_Low_Wall_1x1": {
+  "triangles": 174,
+  "materials": [
+   "Canvas",
+   "FrameSteel",
+   "SalvageSheet",
+   "Tape"
+  ]
+ }
+}
