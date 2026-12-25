@@ -21,7 +21,7 @@ Holds up:
 
 Not proved: why fd32 ended early; why the first page's run 1 burned so short; the crash world; a running clock from dusk; a "Lasts" with more than 112 s to spare.
 
-For the Lead: the words were true in 6 of 7 runs. The false one had 22 s to spare. That is not a reason to raise the 15 s margin, because the count was 138 s too long there.
+For the Lead: the words were true in 6 of 7 runs. The false one had 22 s to spare. That is not a reason to raise the 15 s margin, because the count was 137 s too long there.
 
 ## Older check
 
