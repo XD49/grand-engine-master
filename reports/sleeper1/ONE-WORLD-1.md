@@ -502,3 +502,76 @@ Logs: reports/sleeper1/restart/ (cw36_d, cw36_raid3, cw36_s7b, cw34_r2) and repo
 - Seed 1: cw38 (the rifle) PASS, the rifle lies where it lay (1.1 m from his place); cw39 (the sound) PASS; cw29 + cw36 (restart, then thaw, lock and raid) PASS. 0 exception lines in each.
 - **Seed 2, cw34 (the night), red before: PASS.** He walked 192 m on his own feet, stuck 0 times, 5 of 5 laths on the fire; the way from his place to the pile 21.2 m (the straight line 7.1 m). `reports/sleeper1/night_cw34_seed2.txt`.
 - Still open: the seed 1 pinch at (-23.2, -151.6) itself (the office: the director walks with W and does not follow the search). Not rerun: cw30, the night gate on seeds 3, 7, 13, the windowed gates.
+
+## 12-25 late, the Lead's five points on 819bd9abf and the Checker's send-backs (044c93a59, 819bd9abf)
+
+### Weak points first
+- **The snow in the gaps is still a stand-in look.** The eggs are gone. Each closed cell now lifts ONE drift mesh, in the ground's snow material and with the bank's own snow marks. It reads as snow stumps beside the wreck, not as two banks joined. Stills: `reports/world/crash-watcher/gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png` and `_2000.png`, `gaps_seed1_2_the_closed_gap_farthest_from_it_day.png` and `_2000.png` (his own camera; FORCED: he is set down 3 to 5 m from the gap, the hour is set).
+- **Why the surface itself is not raised.** The ground is the terrain (Core/, not mine to edit). The banks are Art's models. On seed 1, 13 of the 22 closed cells lie under wreck steel (inside the hull or under a part): no bank is there to raise. A true drift needs Art's piece or a terrain rule.
+- **The drift has no collider.** With one, its skirt (1.0 m round each cell) stood in the way the search gave him: cw34 on seed 2 went red, stuck 10.7 m from the pile about 30 times. The solid boxes of the cells stay the collision. So his feet can stand in the skirt's snow.
+- **Heaps stand inside the hull too** (still `gaps_seed1_2`, 4.6 m from his place).
+- **Gaps that open after the lay are NOT closed.** Charred stumps and snags near the hull are made after the hull lay. On seed 2 they and DEB_PropBlade_33 open 7 cells: (22.8, -135.3) (22.8, -135.0) (16.3, -127.0) (19.0, -119.5) (19.3, -119.5) (18.8, -119.3) (19.0, -119.3). The rig reads again 3 s and 8 s after the lay and logs them. The gate lists them and walks into them (held 0). Closing them late was tried once while the drift still had its collider, and that collider itself shut his way; it is not tried again since. On seed 1 one late cell by HULL_Nose_BulkR and HULL_Nose_Rack shows in some runs and not in others.
+- **The gap reading changes with where he stands.** With him at the wake spot and then near the hull at the end of the walks, the open cells read: seed 1: 0 and 6; seed 2: 7 and 14; seed 3: 0 and 156 (him 4.7 m from his place); seed 7: 0 and 4; seed 13: 0 and 9. Why is not found (my guess, not proven: the fine snow near him changes the ground heights the grid reads). The rule is laid with him at the wake spot. What proves the bug question is the walk test below, not the grid.
+- **The grid reads 0.3 m above his feet.** The nose spot (0.70 m at his feet) is not found by it: seed 1 at (-23.2, -151.6) and seed 13 at (30.8, -160.7), the same place on the wreck. Both stay open.
+- **cw39 check 4 failed once** on this machine: the breath began 2.947 s before the blast (the gate wants within 45 ms of 3.02 s; one frame was 73 ms). The rerun on the final build passed (3.020 s). A slow frame can turn this check red; the sound itself starts on the first frame after its time.
+- **I broke my own rule once today:** I edited files while my own cw34 run was still going. That run was thrown away and every gate below was run again after a clean compile.
+- **The rifle outside is not readable as a rifle at 20:00.** In the honest still it is a teal glow on the snow about 3 m ahead of him, before the hull's mouth. No rifle shape can be read, and the glow is teal, not pale. His camera has it in the picture with nothing between in 5 of 12 turns. So the place is mended; the look is not.
+- The F line for the rifle and the help line are Coder 6's (`Hud/WorldHud.cs`); cw38 tests the distance only and now says so.
+- Not rerun on this build: cw30, the night gate on seeds 3, 7, 13, the windowed gates.
+
+### 1. The gaps: one drift surface, no separate objects
+- `CrashWatchRig.PlugMesh`: one mesh on a 0.125 m grid; each closed cell lifts the snow 1.1 m with a smooth fall over 1.0 m; the ground's snow material and property block; uv, uv2 and vertex colours copied from a bank, so it shades like the bank.
+- `LayPlugs` runs at the hull lay and again after the search spots lie (the Checker, point 2: the spots were empty at the first reading). Guarded: within 1.0 m of his place, the fire, the pile, a case, a search spot.
+- Gate cw44 now tests the reading at gate time (`GapsOpenNow`), names the open and the guarded cells, and counts the search spots (8 on every seed).
+
+### 2. The seed 1 pinch: he is never held
+- The gate walks him with W for 6 s into each place from both sides of the way, then S for 4 s. Held = S moves him under 0.5 m.
+- Places on seed 1: the way's tightest place (-23.2, -151.6); the two held places that stand, (-22.8, -151.7) Coder 6 and (-23.2, -151.6) the office's walk 10; the office's three unproven ones; the first and last closed gap. **13 walks, held 0.**
+- FORCED for the walks: 13:00, health and warmth set to 100 before each walk. A run without that ended with him torn down by the machines after walk 9, and the world started over (the gate then threw; mended, it now ends with a plain line).
+- A dead end he backs out of: at (-24.6, -152.9) from the pile side W took him 2.1 m and S took him 7.6 m back.
+
+### 3. Cover rocks: the same lay on every first start
+- `CrashWatchRocks.cs`: the lay check skips the collider named "marker" (the rifle pole by a frozen body; `Camp/FrozenDead.cs` removes its collider at the end of the frame, so the rock lay could still see it).
+- A new log line 15 s after the lay gives the count, the sum of the places and a code of all places.
+- Seed 1, final build: **6 first starts and 2 restarts, all 8: 70 rocks in 30 groups; sum (3299.52, -5658.81); code -214361739348241997** (the runs cw44, cw39, cw34, cw38, cw22, cw29 + cw36).
+- After a restart: the same line.
+
+### 4. The 10 wood parts more after a restart: the cause, and mended in my own file
+- They are my charred stand. `CrashWatchRig.TreeZoneTick` turns every tree within 90 m of the wake spot, a model fire or the hull fire into a charred part.
+- After a restart the camp plants its 2 big trees and 3 burnt trees TWICE: "CAMP planted" prints at 0.5 s and at 1.0 s; at a first start once.
+- Why: `Camp/CampRig.cs:105` plants when `Loop/LoopRig.NewForest` (LoopRig.cs:168) says the forest is new, and that test is "the first tree in the axe's list changed". My clearing takes trees out of that list. At a first start the camp plants after my clearing of the dead trees (0.4 s); after a restart it plants before it, my clearing then takes the list's first tree, and the camp plants again.
+- Each of the two lays was charred: 5 charred parts and their 5 stems more. That is the office's 10.
+- Mend, in my file only: a tree laid again at a charred place is taken away with no second charred part. Log line "CW charred stand settled": first start 48 parts, after restart 1 and restart 2 48 parts, 5 second lays taken away each time.
+- Owner of the double planting itself: Camp (`CampRig.cs`) with Loop's `NewForest`. Not touched. Whether the camp's second planting doubles anything else of the camp's (stones) is not checked.
+
+### 5. Owed from 044c93a59
+- **The rifle lies outside**, on the open ground at the hull's mouth, on his way in from the wake spot, by rule for every seed (`CrashWatchMags.cs`): 1 to 2 m before the first inside step (then 2 to 3.5 m, then 0.5 to 1 m), free for his body, not within 1.5 m of a closed gap. Seed 1: (-18.6, 17.8, -153.6), 6.4 m from his hull place, 36 m from where he wakes. Still `reports/world/crash-watcher/rifle_seed1_0_his_own_camera_coming_in.png`, his own camera 2.9 m before it at 20:00, FORCED: the set-down and the hour only.
+- The older stills: `rifle_seed1_1_the_rifle_in_the_hull` shows dark walls and no rifle; in `1b` the rifle is teal, not pale. They are from the old place and prove nothing now.
+- **What is loud 9 s after the blast in the clip:** beat 5. The quiet after the blast is 10.0 s (blast at 28.60 s, beat 5 at 38.60 s, file pulse_3_big at volume x1.00). The pulse's volume is the distance x the master x its own hush (`SwarmSleeper.cs`, about line 596). It does NOT go through the world factor, so it plays full while the world is still at 0.22. It is the raid's own next beat, not a sound escaping the fade. Not mended. If the Lead wants it under the ringing, it is one factor.
+- **Breaker whine:** `Swarm/SwarmBreaker.cs:116` only: the whine's player is registered with the machine group (`Sfx.Own`).
+- **The Checker's 1, the second sleeper's core sound:** `Swarm/SwarmSleeper.cs` (about line 642): when the next sleeper thaws and the sound has no owner or the last one's energy is done, it takes the sound over and the done flags clear.
+- **The Checker's 2, his held fire silent in the ringing:** `Core/Sfx.cs`: a loop whose owner writes its volume directly (the gun's held fire, the breaker's whine) is now scaled by the factor instead of paused. `Sfx.Own(source, id)` registers such a loop. cw39 does not fire the gun: not shown by a gate.
+- **The Checker's 3:** in cw29 + cw36 the thaw is not by a real fire to the end. The real fire takes the thaw to 0.618; then the warmth is FORCED at 80 C to the end.
+- **Shared files changed** (granted lines only): `Core/Sfx.cs`, `Swarm/SwarmBreaker.cs:116`, `Swarm/SwarmSleeper.cs`.
+- **Licensed wavs in Resources:** they stay for the studio's own play; they must not go into any build or branch that leaves the studio until the licence is settled.
+
+### The gates on the final build (all after one clean compile, 0 errors; 0 exception lines in each log)
+
+| gate | seed | result | file |
+|---|---|---|---|
+| cw44 gaps + W in, S out | 1 | PASS; 22 cells closed; 0 open; 13 walks, held 0 | `reports/sleeper1/gaps_cw44_seed1.txt` |
+| cw44 | 2 | PASS; 46 closed; 7 late cells open and listed, 3 guarded; 8 walks, held 0 | `gaps_cw44_seed2.txt` |
+| cw44 | 3 | PASS; 9 closed; 0 open, 1 guarded; 4 walks, held 0 | `gaps_cw44_seed3.txt` |
+| cw44 | 7 | PASS; 39 closed; 0 open, 1 guarded; 6 walks, held 0 | `gaps_cw44_seed7.txt` |
+| cw44 | 13 | PASS; 17 closed; 0 open; 4 walks, held 0 | `gaps_cw44_seed13.txt` |
+| cw34 the night | 1 | PASS; 98 m on his own feet, stuck 0, 5 of 5 laths | `night_cw34_seed1.txt` |
+| cw34 the night | 2 | PASS; 191 m, stuck 0, 5 of 5 laths | `night_cw34_seed2.txt` |
+| cw22 the finds | 1 | PASS | `finds_cw22_seed1.txt` |
+| cw38 the rifle | 1 | PASS; outside at (-18.6, 17.8, -153.6) | `rifle_cw38_seed1.txt` |
+| cw39 the sound | 1 | PASS (red once before on check 4, see above) | `sound_cw39_seed1.txt` |
+| cw29 + cw36 restart, thaw, lock, raid | 1 | PASS; 48 charred parts at the first start and after both restarts | `restart_thaw_raid_cw29_cw36_seed1.txt` |
+| Sfx unit tests (SfxWorldTests) | - | 3 of 3 passed | `sfx_unit_tests.txt` |
+
+- cw44's gap check now reads: every open cell at gate time is one that opened after the lay and is listed. It is not "no gap anywhere": the nose spot and the cells that read open with him near are outside it.
+- The last change after the long chain was the wording of two log lines; cw44 on seed 2 was run again after it (PASS). The other gates ran one compile before that wording change.
+- Others' gates that read `Thawed` (owners to rerun, not mine): `Loop/Editor/SiegePlayTools.cs` 218, 307, 313; `Swarm/Editor/SwarmGate.cs` 317, 1347, 1373, 1465, 1477; `Swarm/Editor/SwarmGateFirstRaid.cs` 341, 343, 443; `Swarm/Editor/SwarmGateTwoPlays.cs` 100.

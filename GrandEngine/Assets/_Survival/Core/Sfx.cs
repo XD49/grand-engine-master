@@ -23,7 +23,10 @@ namespace GE.Survival.Core
         public static float Vol(string id, float vol) => Mathf.Clamp01(vol * Master * Factor(id));
         public static bool WorldAsEver => World == 1f && Group == 1f && LowHz == 0f;
         static readonly float[] shotVol = new float[16]; static readonly string[] shotId = new string[16];
-        sealed class LoopFact { public string Id; public float Vol; }
+        sealed class LoopFact { public string Id; public float Vol; public float Raw, Last = -1f; }
+        // 12-25 (the Checker, 044c93a59): a looping player whose owner writes its volume directly (the gun's held fire, the breaker's whine) had no volume on record here, so the silence set it to 0 and paused it.
+        // Such a player is read: a volume other than the one written here last is its owner's new wish. Own() puts a player of another script on record.
+        public static void Own(AudioSource s, string id) { if (s && !loopFacts.ContainsKey(s)) loopFacts[s] = new LoopFact { Id = id, Vol = 0f }; }
         static readonly Dictionary<AudioSource, LoopFact> loopFacts = new Dictionary<AudioSource, LoopFact>(); static readonly Dictionary<AudioSource, AudioLowPassFilter> lows = new Dictionary<AudioSource, AudioLowPassFilter>(); static bool applied;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NewPlay() { World = 1f; Group = 1f; LowHz = 0f; applied = false; loopFacts.Clear(); lows.Clear(); }
         public static void WorldBack() { World = 1f; Group = 1f; LowHz = 0f; Apply(); }
@@ -32,7 +35,7 @@ namespace GE.Survival.Core
         {
             if (WorldAsEver && !applied) return; applied = !WorldAsEver; if (!root) return;
             for (int k = 0; k < pool.Count && k < shotVol.Length; k++) { var s = pool[k]; if (!s || shotId[k] == null) continue; if (s.isPlaying) s.volume = Mathf.Clamp01(shotVol[k] * Factor(shotId[k])); Low(s); }
-            foreach (var kv in loopFacts) { var s = kv.Key; if (!s) continue; if (s.isPlaying) { s.volume = Mathf.Clamp01(kv.Value.Vol * Factor(kv.Value.Id)); if (s.volume <= 0.005f) s.Pause(); } if (!s.name.StartsWith("loop swarm far", System.StringComparison.Ordinal)) Low(s); } // the far swarm loops carry their own low-pass
+            foreach (var kv in loopFacts) { var s = kv.Key; if (!s) continue; if (s.isPlaying) { var lf = kv.Value; if (lf.Vol > 0f) { s.volume = Mathf.Clamp01(lf.Vol * Factor(lf.Id)); if (s.volume <= 0.005f) s.Pause(); } else { if (lf.Last < 0f || Mathf.Abs(s.volume - lf.Last) > 0.0005f) lf.Raw = s.volume; s.volume = lf.Last = Mathf.Clamp01(lf.Raw * Factor(lf.Id)); if (WorldAsEver) lf.Last = -1f; } } if (!s.name.StartsWith("loop swarm far", System.StringComparison.Ordinal)) Low(s); } // the far swarm loops carry their own low-pass
         }
         static void Low(AudioSource s)
         {

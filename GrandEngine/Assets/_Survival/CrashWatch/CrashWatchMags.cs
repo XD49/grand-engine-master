@@ -35,7 +35,7 @@ namespace GE.Survival.CrashWatch
         }
         // what is really drawn of a rifle on his body, read from the renderers themselves (a gate's)
         public int BodyRifleDrawn() { int n = 0; var t = BodyRifleT(); if (t) foreach (var rd in t.GetComponentsInChildren<Renderer>(true)) if (rd.enabled && rd.gameObject.activeInHierarchy && !rd.forceRenderingOff) n++; var h = Gun ? Gun.Held : null; if (h && h != t) foreach (var rd in h.GetComponentsInChildren<Renderer>(true)) if (rd.enabled && rd.gameObject.activeInHierarchy && !rd.forceRenderingOff) n++; return n; }
-        public float RifleLieLongM { get; private set; } public bool RifleOnWayIn { get; private set; } public Vector3 RifleSeenFrom { get; private set; }
+        public float RifleLieLongM { get; private set; } public bool RifleOnWayIn { get; private set; } public bool RifleOutside { get; private set; } public float RifleMouthM { get; private set; } public Vector3 RifleSeenFrom { get; private set; }
         void StackHook()
         {
             if (!inv || inv.Inv == null || stackOn == inv.Inv) return; stackOn = inv.Inv; var prev = stackOn.StackOf; var set = S;
@@ -96,6 +96,14 @@ namespace GE.Survival.CrashWatch
                 bool found = false; Vector3 at1 = body + want * 0.6f, along1 = want; at1.y = r.StandY(at1.x, at1.z);
                 // 12-25, the Lead's gate (from his hull place his camera sees it in 0 of 12 directions: the rack and the wall stand between): first choice is ON HIS WAY IN,
                 // on the walked way from the wood pile to his hull place, 1.2 to 3 m before his place, so it lies before his feet as he comes in
+                // 12-25, the Lead (the honest still showed walls and his back, no floor: inside the hull his camera cannot show it): OUTSIDE, on the open ground at the hull's mouth,
+                // on his way in from where he wakes, 1 to 2 m before the first step that is inside (steel under him or over him), open sky over it, 1.5 m of free ground wide, not by a closed gap
+                { var way = r.WayOnFoot(r.SpawnAt, body); int tried = 0, mouth = -1; bool Inside(Vector3 q) { float gy = r.GroundY(q.x, q.z), sy = r.StandY(q.x, q.z); if (sy - gy > 0.05f && Physics.Raycast(new Vector3(q.x, sy + 0.5f, q.z), Vector3.down, out var fl, 0.8f, ~0, QueryTriggerInteraction.Ignore) && r.WalkHit(fl.collider)) return true; foreach (var h in Physics.RaycastAll(new Vector3(q.x, sy + 0.4f, q.z), Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore)) if (r.WalkHit(h.collider)) return true; return false; }
+                  if (way != null && way.Count > 3) { for (int k = 0; k < way.Count; k++) if (Inside(way[k])) { mouth = k; break; } if (mouth < 0) mouth = way.Count - 1;
+                    foreach (var (lo, hi) in new[] { (1f, 2f), (2f, 3.5f), (0.5f, 1f) }) { float run = 0f; for (int k = mouth; k > 0 && !found; k--) { run += Flat(way[k] - way[k - 1]).magnitude; if (run < lo) continue; if (run > hi) break; var q = way[k - 1]; var dir = Flat(way[k] - way[k - 1]); if (dir.sqrMagnitude < 0.0001f || Inside(q) || !r.BodyFree(q.x, q.y, q.z, 1.8f, 0.75f, out _)) continue; bool byPlug = false; foreach (var pg in r.PlugAt) if (Flat(pg - q).sqrMagnitude < 1.5f * 1.5f) { byPlug = true; break; } if (byPlug) continue; dir.Normalize();
+                        foreach (var along in new[] { Vector3.Cross(Vector3.up, dir), dir }) { tried++; if (!Fits(q, along)) continue; at1 = q; along1 = along; found = true; RifleOnWayIn = true; RifleOutside = true; RifleMouthM = run; float back = 0f; RifleSeenFrom = way[0]; for (int j = k - 1; j > 0; j--) { back += Flat(way[j] - way[j - 1]).magnitude; if (back >= 3f) { RifleSeenFrom = way[j - 1]; break; } } break; } } if (found) break; } }
+                  Debug.Log($"CW rifle: the way in from where he wakes: {(way == null ? "none found" : way.Count + " points, the first inside the hull is point " + mouth)}; {tried} lies tried; outside at the hull's mouth: {found}"); }
+                if (!found)
                 { var way = r.WayOnFoot(r.PileAt, body); int tried = 0; if (way != null && way.Count > 3) { float run = 0f; for (int k = way.Count - 1; k > 0 && !found; k--) { run += Flat(way[k] - way[k - 1]).magnitude; if (run < 1.2f) continue; if (run > 3f) break; var q = way[k - 1]; var dir = Flat(way[k] - way[k - 1]); if (dir.sqrMagnitude < 0.0001f || Flat(q - r.HullFireAt).magnitude < 0.9f) continue; dir.Normalize();
                         foreach (var along in new[] { Vector3.Cross(Vector3.up, dir), dir }) { tried++; if (!Fits(q, along)) continue; at1 = q; along1 = along; found = true; RifleOnWayIn = true; float back = 0f; RifleSeenFrom = way[0]; for (int j = k - 1; j > 0; j--) { back += Flat(way[j] - way[j - 1]).magnitude; if (back >= 2.5f) { RifleSeenFrom = way[j - 1]; break; } } break; } } }
                   Debug.Log($"CW rifle: the way in from the pile at ({r.PileAt.x:0.0}, {r.PileAt.z:0.0}): {(way == null ? "none found" : way.Count + " points")}; {tried} lies tried, on the way in: {found}"); }
@@ -106,7 +114,7 @@ namespace GE.Survival.CrashWatch
             // 12-25, the Lead's gate: the find light much weaker and smaller, low over the gun: it draws the eye and does not hide the gun
             { var lg = new GameObject("find light (stand-in, teal)"); lg.transform.SetParent(root, true); lg.transform.position = best + Vector3.up * 0.3f; var li = lg.AddComponent<Light>(); li.type = LightType.Point; li.color = BoxGlow; li.intensity = RifleGlowIntensity; li.range = RifleGlowRangeM; li.shadows = LightShadows.None; }
             rifleLie = root; RifleAt = best;
-            Debug.Log($"CW rifle: lying in the hull at ({best.x:0.0}, {best.y:0.0}, {best.z:0.0}), {Flat(best - body).magnitude:0.0} m from his hull place, {Flat(best - r.HullFireAt).magnitude:0.0} m from the hull fire; his hands are empty; {Gun.InMag} rounds in its magazine");
+            Debug.Log($"CW rifle: lying {(RifleOutside ? "outside at the hull's mouth" : "in the hull (no free place outside was found)")} at ({best.x:0.0}, {best.y:0.0}, {best.z:0.0}), {Flat(best - body).magnitude:0.0} m from his hull place, {Flat(best - r.HullFireAt).magnitude:0.0} m from the hull fire; his hands are empty; {Gun.InMag} rounds in its magazine");
         }
         public bool RifleInReach()
         {

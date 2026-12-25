@@ -197,7 +197,7 @@ namespace GE.Survival.CrashWatch
         void Update()
         {
             if (!r || !r.CrashLaid || one == null) return;
-            if (!laid) { if (S.hullNight && !r.HullNightLaid && Time.time - beganAt < 40f) return; LaySpots(); }
+            if (!laid) { if (S.hullNight && !r.HullNightLaid && Time.time - beganAt < 40f) return; LaySpots(); if (r.HullNightLaid) r.LayPlugs(); /* 12-25: the gaps read again with the search spots guarded */ }
             var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false;
             if (moving && (best != Aimed || !hold)) { moving = false; if (Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); }
             if (best != Aimed) HoldT = 0f; Aimed = best;

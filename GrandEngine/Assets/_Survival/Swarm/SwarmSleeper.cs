@@ -639,7 +639,7 @@ namespace GE.Survival.Swarm
         internal static void Feed(SwarmSleeper s, Vector3 src, bool melting, bool fireOn, bool dead)
         {
             if (!I) { if (!melting) return; Ensure(); }
-            var r = I; if (r.owner == null && melting) r.owner = s; if (r.owner != s) return; r.Far(src); r.dying = dead;
+            var r = I; if (melting && r.owner != s && (r.owner == null || r.enDone)) { r.owner = s; r.enDone = false; r.hushed = false; r.breathOn = false; } /* 12-25 (the Checker): the NEXT sleeper's thaw takes the sound over once the last one's blast or taken core is done; before, it never got its core energy sound */ if (r.owner != s) return; r.Far(src); r.dying = dead;
             // the energy: from the first melting, in over 3 s, louder with the thaw; the fire out: it holds its level
             if (melting && !r.enDone && !r.hushed) { if (r.enTo < 1f && r.enW <= 0f) Say($"the energy starts (thaw {s.Thaw:0.000}), in over 3 s"); r.enTo = 1f; r.enRate = 1f / 3f; }
             r.enLevel = EnergyTop * Mathf.Pow(10f, -24f * (1f - s.Thaw) / 20f);
