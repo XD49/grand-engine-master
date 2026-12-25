@@ -9,6 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Concept art leads and is made in Codex, not as grey Blender scripts. Art stops the Blender foundry pictures; one picture of the mother comes first as proof. | concept-art-leads, park add 269 |
+| The world carries no written words. Art may use Codex for the foundry concepts. | story-holy-foundry, park add 267 |
 | The world-building brief is approved ("Yes i like the idea"): machines are cast at the front; each daughter foundry has the same five parts and makes one part, which its region's enemies drop; works sleep near and run at the rim; the front lies in five layers, in one main valley; the blizzard ring is the shield. Not decided: the eight products by name ("working"), and how the story is told. | story-holy-foundry, park add 266 |
 | The mother foundry must look like a fortress too, not medieval. | story-holy-foundry, park add 265 |
 | The mountain is the mother foundry; the eight boss biomes are daughter foundries. No living human besides the player; corpses are allowed. The prisoner idea is parked. | story-holy-foundry, park add 264 |

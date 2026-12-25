@@ -2,6 +2,8 @@
 
 **PASS WITH NOTES.** The weak points are told openly. Before the director sees it, the page should say what the approved brief of 26 Dec asks for and the pictures do not show.
 
+**Later the same day (add 269):** the director wants concepts made in Codex, not as Blender scripts. These sheets are Blender, so they are overtaken. The notes on the front, the guns and the shrine still hold for the new pictures.
+
 Checked at `1e1de7f39` (`main`), 26 Dec, park read to add 266: the page, all seven sheets, the scripts. I know the order only from the park and the memory.
 
 1. **Picture 3 has the old town on the wrong side.** The approved brief sets the front in this order: the human staging and old town, three trench lines, the kill ground, the wall, one breach (`story-holy-foundry`, add 266). In the picture the ruins stand between the wire and the wall. The page does not say it.
