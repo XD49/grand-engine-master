@@ -1,4 +1,24 @@
-# Check: ART-KIT-1, third pass
+# Check: ART-KIT-1, fourth pass, with the new pieces
+
+**PASS.** The six new pieces are in the kit, and the page names what is still open.
+
+Checked at `4062b29d6`; the kit has not changed since. Park read to add 317. I compared the page's tables with `stats.json` and looked at the new pictures, some of them small. I did not compare the .fbx, and I ran no Unity.
+
+**Holds up:**
+- 34 pieces, 25 poured and 9 bolted, and one loose prop. Sizes and triangles match the measured list.
+- New: flue, splitting channel, T wall, roof edge, its corner, and the pier 3 levels high.
+- The bolted walls reach the ground. The light streaks beside the hut are gone in `bolted_hut_night.jpg`.
+- The page says that the bolted doorway (1.94 m) and the bolted roof (2.0 m) break the 2.4 m rule.
+
+**For the Lead:**
+- Does the 2.4 m rule also hold for the bolted kit? It would make every bolted wall 3 levels high.
+- The building code ruling is still open: pieces wider than a cell, pieces several levels high, missing kinds, floors on the ground.
+
+---
+
+## Older check
+
+### Check: ART-KIT-1, third pass
 
 **PASS.** All my notes from the first two passes are answered on the page.
 
