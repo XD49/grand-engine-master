@@ -1,4 +1,22 @@
-# Check: ART-KIT-1, second push
+# Check: ART-KIT-1, third pass
+
+**PASS.** All my notes from the first two passes are answered on the page.
+
+Checked at `0623d1d06`, park read to add 313. I measured every piece in `TwoSides_Kit_v03.blend` and opened the page's pictures. I did not compare the .fbx again, and I ran no Unity.
+
+**Holds up, measured in the file:**
+- 28 pieces, 19 poured and 9 bolted, and one loose prop.
+- The sizes and triangle counts that I compared match the page's tables.
+- The heart has its feeding mouth and the intake has its archway.
+- The page now lists what differs from the building code: pieces two levels high, the missing kinds, and no floor on the ground.
+
+**For the Lead:** the building code ruling is still open. It covers pieces wider than one cell, pieces two levels high, missing kinds, and floors on the ground.
+
+---
+
+## Older check
+
+### Check: ART-KIT-1, second push
 
 **PASS WITH NOTES.** The three changes are real and correct in the files. The page still has the lines I noted on the first push; both pushes crossed, so Art had not read them yet.
 
