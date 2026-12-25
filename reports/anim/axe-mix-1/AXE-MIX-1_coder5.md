@@ -38,12 +38,18 @@ State: both cuts are on two-handed Mixamo clips and pass the test. The Lead watc
    - The playground gate (padcarry) stood 1.2 m to the side of the log's end, outside the new reach, and went red on the split. I moved its stand to 0.7 m (Loop/Editor/BuildPlayTools.cs, one line). It is not my file.
    - The films are from before the reach change (he stood 1.34 m and 1.04 m; the gate now stands him 1.16 m and 0.91 m). Not remade. The 20 stills are also from that run.
    - The three further-distance gate files are gone. In their place the gate has two new lines: from just outside the reach (1.58 m from the tree, chest 1.53 m from the log's bark) there is no prompt and 3 s of the cut held count 0 blows. Both green.
+   The Checker's notes on eb1073323 (check 462cafeb2):
+   - **Too near on thicker trees (the Checker's sum, not a run):** the table is for a 20 cm tree. The night scene's dead trees are 24 to 40 cm and wood is drawn at twice its number. Counted from the drawn bark, a 40 cm tree would be missed nearer than about 1.3 m from its middle. The near limit is with the Lead; nothing is built for it.
+   - **Outside the reach the game still speaks.** While he aims at a tree out of reach (up to 4 m) and presses the cut, the game says "the axe bites only wood: aim at a tree, a trunk or a round" with the refusal sound (Dig2Rig.cs:433, LoopRig.cs:57, LoopSfx.cs). The gate's "no prompt" reads only the axe's label, not this line. The red padcarry run printed those words.
+   - Coder 3's probe: the two direct calls (cw16 and cw17, now CwProbe.cs 796 and 882) will be out of reach on level floor, about 1.39 m and 1.56 m from his chest against 1.3. They only print facts, so they will not go red. CwProbe.cs:1248 (cw19) also calls the axe, on a tree from 1.3 m; it should still work. None of the three was run.
+   - The gate line "the head stays out of the trunk" uses a 10 cm radius. The tree is drawn with 20 cm. So that line is weaker than it reads.
+   - The axe gate on the squashed commit 840285b61: green, lines in axe_world_gate_lines_on_squashed_840285b61.txt. The squashed commit is not the same tree as eb1073323 (the bases differ); the change itself is the same.
 0b. NEW: after each sideways hit the clip's follow-through swept the axe head through the trunk at chest height (the Checker saw it, frames 76 to 80). Mended: the axe now comes back the way it went in (the sideways clip's end is set before its hit). New gate line: 0 frames with the head inside the trunk away from the hit. In the side film the head still passes close to the trunk's edge on the way up. I did not prove the new line would have caught the old sweep.
 1. At the hit the arms are mostly mine, not the clip's. The clips are sword and heavy-weapon swings, not wood cuts, so their hit does not end on our wood. From the strike on, both arms carry the hands to bring the axe head onto the aimed wood: 51 to 53 cm in the sideways cut, 68 to 89 cm in the overhead cut (the last run, at the new stand; 35 to 36 and 79 to 92 in the run before the reach change). The wind-up and the body are the clip's. In the overhead side stills the arms are folded, with the end of the handle at his neck (the Checker; my first wording, "stretched far forward", was wrong).
 2. "Palm to handle 0.0 cm" and "hand turned 0 deg" are zero by how it is built, not by luck. The handle is laid through his two wrists, and the hands are never turned. So those two gate lines can no longer fail on a two-handed clip. They still guard the one-handed path.
 3. The handle runs through the wrists, not the palms. The body has no finger bones, so the palm's place is not known. Seen close, the handle sits in the wrist, about 8 cm from where a palm would be. Not measured.
 4. "Hand bent off the forearm" is not measured on two hands (the line prints -1). Same cause: no finger bones.
-5. Feet. Sideways: left foot moves in a box of 5 x 4 cm, right 6 x 3 cm. Overhead: left 15 x 7 cm, right 27 x 9 cm. The overhead clip takes a small step with the right foot in every swing. The order says feet planted. The 29 cm left step of the stand-in is gone.
+5. Feet. Sideways: left foot moves in a box of 5 x 4 cm, right 6 x 3 cm. Overhead: left 32 x 32 cm, right 34 x 31 cm in the last run at the new stand (15 x 7 and 27 x 9 in the run before the reach change; I have not found why the box grew, his body faces up to 6 deg off the wood there now). The overhead clip takes a small step with the right foot in every swing. The order says feet planted. The 29 cm left step of the stand-in is gone.
 6. The sideways clip is a diagonal cut from over the right shoulder down to the left, not a flat sideways cut. A flat two-handed clip played on our body put the axe 128 cm from the tree, because its swing lives in a 1 m lunge. The blow meets the trunk about 57 cm up.
 7. The way back is played fast. The clock gives 0.45 s to the return, and the clips' returns are 0.33 s (sideways) and 1.2 s (overhead) long.
 8. The overhead film from the play view shows him leaning far over the log (chest 43 deg), close to it.
@@ -61,7 +67,7 @@ State: both cuts are on two-handed Mixamo clips and pass the test. The Lead watc
 
 ## The clips
 
-- Sideways: Mixamo "Great Sword Slash" from the Great Sword Pack, 1.3 s. Used: 0.40 s start, 0.53 s wound back, 0.67 s hit, 1.00 s end. Whole body from the clip.
+- Sideways: Mixamo "Great Sword Slash" from the Great Sword Pack, 1.3 s. Used: 0.40 s start, 0.53 s wound back, 0.67 s hit, 0.58 s end (the axe comes back the way it went in; 1.00 s before that mend). Whole body from the clip.
 - Overhead: Mixamo "Heavy Weapon Swing", 5.2 s. Used: 1.87 s start, 2.45 s top, 2.73 s hit, 3.93 s end.
 - Both free. Nothing was changed on the account.
 
@@ -83,7 +89,7 @@ GATE PASSED, 0 errors (axe_world_gate_lines.txt). Batch compile clean.
 | blows | 6, the tree fell at its own 6 | 4, one round off |
 | blow to blow | 1.50 s, furthest off 0.03 s | 1.50 s, furthest off 0.03 s |
 | every blow the right clip, hit frame on the clip's hit | 6 of 6 | 4 of 4 |
-| hips from blow to blow | within 0.0 cm | within 0.0 cm |
+| hips from blow to blow | within 0.0 cm | within 1.0 cm |
 | one swing into the next, hand / hips in that frame | 1 cm / 0.8 cm | 0 cm / 0.4 cm |
 | axe head to the aimed wood at the hit | 0 cm in 6 of 6 | 0 cm in 4 of 4 |
 | he stands | 1.16 m from the tree's middle | 0.91 m from the log's middle (chest 1.21 m from the bark) |
