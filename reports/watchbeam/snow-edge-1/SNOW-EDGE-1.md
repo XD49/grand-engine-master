@@ -4,8 +4,8 @@ Coder 2, 2026-12-25. Branch `survival/snow-edge-1`, cut from survival/foot-print
 
 ## Weak points first
 
-1. **By day, tracks farther than 60 m still arrive late.** Until a far piece is ready the plain ground stands there, not a slab, and the thin trail appears on it up to 7 to 8 s after the load (16 raids). In the held picture at most 588 of 921,600 pixels change (0.06 %), mostly fine lines on a far hillside: `cap_16_raids_old_first_whole.jpg`. So "no piece he can see may arrive late" holds within 60 m, not beyond.
-2. **"Under 3 s" held by day in two runs of three.** Run 2 stood 3.0 to 3.7 s with 8 and 16 raids. The load itself, which I did not change, was slow in that run (2.2 to 2.7 s against 2.0 to 2.2 s). I do not know why. With 16 raids the good runs are at 2.85 to 2.97 s, so there is little room.
+1. **By day, tracks farther than 60 m still arrive late.** Until a far piece is ready the plain ground stands there, not a slab, and the thin trail appears on it up to 7 to 8 s after the load (16 raids). In the held picture at most 588 of 921,600 pixels change (0.06 %; from a camera 12 m higher 893), mostly fine lines on a far hillside: `cap_16_raids_old_first_whole.jpg`. So "no piece he can see may arrive late" holds within 60 m, not beyond.
+2. **"Under 3 s" held by day in two runs of three.** Run 2 stood 3.0 to 3.7 s with 8 and 16 raids, and one load with no raid at all stood 3.2 s. The load itself, which I did not change, was slow in that run (2.2 to 2.7 s against 2.0 to 2.2 s). I do not know why. With 16 raids the good runs are at 2.85 to 2.97 s, so there is little room.
 3. **After the load the frames are slow for a while:** middle 34 to 55 ms standing still, the worst 193 ms, until the last piece is drawn: 1 to 2 s with 4 raids, 2 to 4 s with 8, 7 to 8 s with 16, about 10 s at night. Turning at once: up to 629 pieces in one frame, 83 ms.
 4. The 60 m, 20 m and 8 ms are my choices.
 5. **Saves from before fix 2 still load, but their soft edges stay lost.** Old prints come back as trail, as they did. Nothing can tell afterwards which were edges. Tested by taking the mark out of a saved page, not with an old save file.
