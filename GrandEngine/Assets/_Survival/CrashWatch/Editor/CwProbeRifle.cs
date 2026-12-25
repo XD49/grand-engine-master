@@ -19,11 +19,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             IEnumerator HoldF(float s) { In5.Hold(Key.F, true); yield return Wait(s); In5.Hold(Key.F, false); yield return Wait(0.2f); }
             { float t = Time.time; while ((pat == null || !pat.Armed) && Time.time - t < 90f) { pat = CrashWatchPatrol.I; yield return null; } }
             Say($"=== cw38, seed {T.Seed}: the rifle outside at the hull's mouth, the magazines in the pack (top-up {S.spareMagsMax}, {S.magStack} in one place of the pack, {S.startSpareMags} spare with the rifle) ===");
+            { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count < 1 && UnityEditor.EditorApplication.timeSinceStartup - w0 < 100) yield return null; } /* the gate waits for the black to lift: the first-picture facts are written then */ 
             if (pat == null || !pat.Armed || !pat.Gun) { Check22(false, "the patrol and the gun are up"); yield break; }
             var gun = pat.Gun; var inv = Object.FindAnyObjectByType<LoopInventory>(); var I = inv.Inv; int Places() { int n = 0; foreach (var s in I.Slots) if (s.Id == CrashWatchPatrol.MagId && s.Count > 0) n++; return n; }
             // 1: the start
             first38 = pat.RifleAt;
             Check22(!pat.HasRifle && pat.RifleLies && !gun.enabled && pat.PackMags == 0 && gun.RifleMags == 0, $"1: at the start his hands are empty: has the rifle {pat.HasRifle}, it lies {pat.RifleLies}, the gun's script on {gun.enabled}, {pat.PackMags} magazines in the pack, the gun's own counter {gun.RifleMags}");
+            { var L = CrashWatchRestart.Lifts; bool has = L.Count > 0 && L[0].When == "the first start"; Check22(has && L[0].Ready && L[0].HandsEmpty && !L[0].Forced, $"1: the first picture of the Play, on the real path (nothing forced): {(has ? L[0].Text : "no first picture was recorded")}"); }
             Check22(pat.RifleLiesFree, $"1: the whole rifle lies free: no seat, wall or rack within its length (free: {pat.RifleLiesFree})");
             { // the Lead's honest still: his own camera, the game's own light, 20:00; he stands at his hull place. He is set down there (the walk from the wake spot is 41 m on seed 1); nothing else is touched
               var hb = pat.RifleOnWayIn ? pat.RifleSeenFrom : r.HullBodyAt; Say($"  the rifle lies on his way in (outside at the hull's mouth: {pat.RifleOutside}): {pat.RifleOnWayIn}; the still is taken {Flat(pat.RifleAt - hb).magnitude:0.0} m before it on that way"); var to = Flat(pat.RifleAt - hb); float yw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; pl.Teleport(hb + Vector3.up * 0.1f, yw); T.Camera.Yaw = yw; yield return Wait(2f);
@@ -84,6 +86,8 @@ namespace GE.Survival.CrashWatch.EditorTools
               { double t0 = UnityEditor.EditorApplication.timeSinceStartup; while ((CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed) && UnityEditor.EditorApplication.timeSinceStartup - t0 < 60.0) yield return null; }
               var p2 = CrashWatchPatrol.I; yield return null; yield return null;
               Check22(CrashWatchRestart.Count == n0 + 1 && p2 != null && !p2.HasRifle && p2.RifleLies && !p2.Gun.enabled && p2.PackMags == 0 && p2.Gun.RifleMags == 0 && !p2.BodyRifleShown && (p2.RifleAt - at0).magnitude < 0.02f, $"8: FORCED death, no key: after the restart the rifle lies in the hull again ({(p2 ? p2.RifleLies : false)}), {(p2 ? (p2.RifleAt - at0).magnitude : -1f):0.000} m from where it lay at the first start; his hands are empty (has the rifle: {(p2 ? p2.HasRifle : true)}), {(p2 ? p2.PackMags : -1)} magazines in the pack, none drawn on his back ({(p2 ? !p2.BodyRifleShown : false)})"); }
+            { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count < 2 && UnityEditor.EditorApplication.timeSinceStartup - w0 < 60) yield return null; } /* the gate waits for the black to lift: the first-picture facts are written then */ 
+            { var L = CrashWatchRestart.Lifts; bool has = L.Count > 1; var f = has ? L[L.Count - 1] : default; Check22(has && f.Ready && f.HandsEmpty && !f.Forced, $"8: the first picture after that restart, on the real path (nothing forced): {(has ? f.Text : "no picture was recorded")}"); }
             In5.End();
         }
         static Vector3 first38;

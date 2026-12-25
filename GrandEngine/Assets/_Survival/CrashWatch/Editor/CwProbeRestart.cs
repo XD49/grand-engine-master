@@ -114,7 +114,8 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             fails36 = 0; yield return Settle36(); var r = CrashWatchRig.I;
             if (T == null || r == null || !r.CrashLaid) { Say("the crash world did not come up"); Done(2); yield break; }
-            In5.Begin();
+{ double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count < 1 && UnityEditor.EditorApplication.timeSinceStartup - w0 < 100) yield return null; } /* the gate waits for the black to lift: the first-picture facts are written then */ { var L = CrashWatchRestart.Lifts; bool has = L.Count > 0 && L[0].When == "the first start"; Ck36(has && L[0].Ready && CrashWatchRestart.FirstHeldOk, $"the FIRST start of the Play: black until the world was ready ({CrashWatchRestart.FirstHeldS:0.0} real s from the rig's first frame, the longest wait {CrashWatchRestart.FirstMaxS:0} s); {(has ? L[0].Text : "no first picture was recorded")}"); Ck36(r.GapsLaidLife, $"the gap rule's last reading was made as the black lifted ({r.GapsLaidAtS:0.0} s after the scene loaded)"); }
+                        In5.Begin();
             Say($"=== ONE-WORLD-1 restart gate, seed {T.Seed}: die, the line, the restart by itself, a fresh start; then Alt+R while he lives. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===");
             var f0 = Read36(); Say("  the first start: " + f0.Line); first36 = f0;
             // his prints: the strip ahead read, W held 4 s along it (FORCED: the camera's turn is set by a call), read again

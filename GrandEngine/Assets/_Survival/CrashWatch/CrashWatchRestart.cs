@@ -25,7 +25,7 @@ namespace GE.Survival.CrashWatch
         static CrashWatchRestart driver; static List<MethodInfo> resets, before, after; string why;
 
         // not SubsystemRegistration: a restart runs those, and the count must live through it
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; LastTookS = -1f; LastWhy = ""; driver = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; }
         static bool FromKey() => Go("Alt+R");
 
@@ -66,8 +66,35 @@ namespace GE.Survival.CrashWatch
             float h0 = Time.realtimeSinceStartup; int okFrames = 0; string state = "";
             while (Time.realtimeSinceStartup - h0 < HoldMaxS) { okFrames = WorldReady(out state) ? okFrames + 1 : 0; if (okFrames >= 20) break; yield return null; }
             LastHeldS = Time.realtimeSinceStartup - h0; LastHeldOk = okFrames >= 20;
+            Lift($"restart {Count} ({why})", LastHeldOk, state);
             Debug.Log($"CW restart {Count}: the black screen stayed {LastHeldS:0.0} real s more, until the world was ready ({(LastHeldOk ? "ready for 20 frames" : "NOT ready, the longest wait is over")}: {state})");
             driver = null; shown = true; yield return Watch(); Destroy(gameObject);
+        }
+        // The first start of a Play (the Lead + the Checker 12-25): black until the world is ready, the same rule as after a death. Asked for by the rig's first frame in the sleeper world.
+        bool first; static bool firstDone; public const float FirstMaxS = 90f; public static float FirstHeldS { get; private set; } = -1f; public static bool FirstHeldOk { get; private set; }
+        public static void FirstStart()
+        {
+            if (firstDone || Count > 0 || driver) return; firstDone = true;
+            var go = new GameObject("CrashWatch first start"); DontDestroyOnLoad(go); var d = go.AddComponent<CrashWatchRestart>(); d.first = true; d.StartCoroutine(d.RunFirst());
+        }
+        IEnumerator RunFirst()
+        {
+            float h0 = Time.realtimeSinceStartup; int okFrames = 0; string state = "";
+            while (Time.realtimeSinceStartup - h0 < FirstMaxS) { okFrames = WorldReady(out state) ? okFrames + 1 : 0; if (okFrames >= 20) break; yield return null; }
+            FirstHeldS = Time.realtimeSinceStartup - h0; FirstHeldOk = okFrames >= 20;
+            Debug.Log($"CW first start: the black screen stayed {FirstHeldS:0.0} real s from the rig's first frame, until the world was ready ({(FirstHeldOk ? "ready for 20 frames" : "NOT ready, the longest wait is over")}: {state})");
+            Lift("the first start", FirstHeldOk, state); shown = true; Destroy(gameObject);
+        }
+        /// <summary>the facts of the picture he gets as the black goes, on the real path (a gate reads them; nothing here is set by a gate). The gap rule's last reading of this life is made here</summary>
+        public struct LiftFact { public string When, Text; public bool Ready, HandsEmpty, Forced; public int GunDrawn; public float Felt, NearKw; }
+        public static readonly List<LiftFact> Lifts = new List<LiftFact>();
+        static void Lift(string when, bool ready, string state)
+        {
+            var r = CrashWatchRig.I; if (r) r.GapsFinal("as the black lifts: " + when);
+            var pat = CrashWatchPatrol.I; var cb = FindAnyObjectByType<ColdBody>(); int drawn = pat ? pat.BodyRifleDrawn() : -1; bool gunOff = pat && (!pat.Gun || !pat.Gun.enabled);
+            var f = new LiftFact { When = when, Ready = ready, Forced = CrashWatchPatrol.ProbeRifleInHand, GunDrawn = drawn, HandsEmpty = pat && !pat.HasRifle && drawn == 0 && gunOff, Felt = cb ? cb.FeltNow : -99f, NearKw = NearKw };
+            f.Text = $"{when}: ready {ready}; his hands {(f.HandsEmpty ? "empty" : "NOT empty")} (has the rifle {(pat ? pat.HasRifle : false)}, {drawn} gun renderers drawn on him, the gun script off {gunOff}{(f.Forced ? "; a gate FORCED the rifle into his hands" : "")}); felt {f.Felt:0.0}; the fire beside him {f.NearKw:0.00} kW";
+            Lifts.Add(f); Debug.Log("CW first picture: " + f.Text);
         }
         public const float HoldMaxS = 20f; public static float LastHeldS { get; private set; } = -1f; public static bool LastHeldOk { get; private set; }
         static float HullKw(CrashWatchRig r) { float kw = 0f; if (r) foreach (var p in r.HullFireWood) if (p != null && p.S != null) foreach (var g in p.S) kw += g.Kw; return kw; }
@@ -136,7 +163,7 @@ namespace GE.Survival.CrashWatch
             GUI.depth = -2000;
             GUI.color = Color.black; GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = Color.white;
             st ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(18, Screen.height / 36) };
-            GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "Starting again ...", st);
+            GUI.Label(new Rect(0, 0, Screen.width, Screen.height), first ? "Starting ..." : "Starting again ...", st);
         }
     }
 
