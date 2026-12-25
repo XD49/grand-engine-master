@@ -28,15 +28,24 @@ namespace GE.Survival.CrashWatch.EditorTools
         // the face rows named in CW62_ROWS (z list) only. After every stop: S held 2 s, then W (the mouse turned) back the way he came; 3 m away = came free.
         static bool Sample62 => Rw62 && System.Environment.GetEnvironmentVariable("CW62_SAMPLE") == "1";
         static bool free62;
-        static IEnumerator Free62(string what, Vector3 away)
+        // after a stop: S held 2 s facing the way he was going, then W (the mouse turned) back the way he came, toward a point 8 m back from the stop;
+        // the furthest he gets from the stop counts; 3 m or more = he came free. `back` is a point on the way he came.
+        static IEnumerator Free62(string what, Vector3 back)
         {
-            var pl = T.Player.transform; var p0 = pl.position;
-            yield return GateInput.LookAt(T.Camera, pl.position + Flat(pl.position - away).normalized * 5f + Vector3.up * 1.2f, 0.6f, 200);
-            GateInput.Hold(Key.S, true); yield return Seconds(2f); GateInput.Hold(Key.S, false); yield return Seconds(0.3f);
+            var pl = T.Player.transform; var p0 = pl.position; var dir = Flat(back - p0).normalized; var away = p0 + dir * 8f; float far = 0f;
+            yield return GateInput.LookAt(T.Camera, pl.position - dir * 5f + Vector3.up * 1.2f, 0.6f, 200);
+            GateInput.Hold(Key.S, true); float t = Time.time; while (Time.time - t < 2f) { far = Mathf.Max(far, Flat(pl.position - p0).magnitude); yield return null; }
+            GateInput.Hold(Key.S, false); yield return Seconds(0.3f);
             float sBack = Flat(pl.position - p0).magnitude;
-            yield return Straight62(away, 0.6f, 10f);
-            float d = Flat(pl.position - p0).magnitude; free62 = d >= 3f;
-            Say($"  {what} BACK OUT: S held 2 s (facing the way he was going): moved {sBack:0.00} m; then W toward ({away.x:0.0}, {away.z:0.0}), the mouse turned to it, no jump, up to 10 s: now at ({pl.position.x:0.0}, {pl.position.z:0.0}), {d:0.00} m from where he stopped -> {(free62 ? "dead end, came free" : "HELD, did not come free")}");
+            t = Time.time; go30Ok = false; var cam = T.Camera;
+            while (Time.time - t < 10f && Flat(away - pl.position).magnitude > 0.6f)
+            {
+                Aim30(cam, new Vector3(away.x, pl.position.y + 1.2f, away.z), 30f); GateInput.Hold(Key.W, true);
+                far = Mathf.Max(far, Flat(pl.position - p0).magnitude); yield return null;
+            }
+            GateInput.Hold(Key.W, false); yield return Seconds(0.3f); far = Mathf.Max(far, Flat(pl.position - p0).magnitude);
+            free62 = far >= 3f;
+            Say($"  {what} BACK OUT: S held 2 s (facing the way he was going): {sBack:0.00} m from where he stopped; then W toward ({away.x:0.0}, {away.z:0.0}) (8 m back the way he came), the mouse turned to it, no jump, up to 10 s: now at ({pl.position.x:0.0}, {pl.position.z:0.0}), {Flat(pl.position - p0).magnitude:0.00} m; the furthest from where he stopped {far:0.00} m -> {(free62 ? "dead end, came free" : "HELD, did not come free")}");
         }
         // the places he was held in the rework runs (591b02bac): (what, where he was held, the point he was going to)
         static IEnumerator BackOut62(int seed)
