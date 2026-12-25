@@ -1,3 +1,11 @@
+# Check: OFFICE-SNOW-RELOAD-1, the pond caption
+
+**PASS.** My last note is closed.
+
+Checked at `60ae5c52f` on `office/snow-reload-1`: one file changed. The picture now says on itself: "Player placed here with a test camera; he did not walk. World 1, 12:12."
+
+## Older check
+
 # Check: OFFICE-SNOW-RELOAD-1, page corrections and the pond stills
 
 **PASS WITH ONE NOTE.** My wall count was wrong. The page's count is right.
