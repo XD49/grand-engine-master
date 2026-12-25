@@ -1,4 +1,40 @@
-# Check: WIND-RAYS-1, the corrected page
+# Check: WIND-RAYS-1, two ordinary saves with all their wood
+
+**PASS WITH NOTES.** The missing run is made, and every number in the new tables agrees with the logs. The notes are about what the two saves stand for.
+
+Checked at `d5d6526b7` on `survival/wind-rays-1` (compare only, not for merging): the page, the code change and all six new fact files. I ran no Unity.
+
+## Findings
+
+1. **day_0 is a night of about 14 places, not of 30.** The game as it is asked again 299 times. 235 of those asked 13 to 15 places, and 19 asked 30 (`r3_day_0_run1.txt`, "places in a step"). The page calls it the save "with 30 places" and does not say that the number falls. So it shows less than it seems about a whole night with 30 places.
+2. **The answer is still not tested where it is close.** It turned once in each night, and asking in every step also gives the same 120 answers. The page says this itself. The one older case on the edge of dying had 3 places at most.
+3. **"The wood and heat are the same in all three" is not exact for day_0.** Run 3 differs a little from runs 1 and 2: 4830 places asked against 4829 in the "1 s later" copy, and a mean heat difference of 0.137 against 0.138 kW. It changes nothing in the tables.
+4. **The proposed "places / 20" is a calculation.** The page says it is not built and not run. No worst step or oldest answer is known for it.
+
+## Holds up
+
+- The rays' worst step falls from 8.7 to 9.2 ms to 3.7 to 4.4 ms on day_0, and from 18.9 to 25.9 ms to 9.1 to 10.8 ms on day_16.
+- On day_16 two a step falls behind: 24 to 26 places in one step, 149 times (95 + 50 + 4), with answers up to 4.0 s old.
+- The same answer at 120 of 120 counts on both saves. Wood differs by at most 0.016 kg, heat by at most 3.5 kW for a moment.
+- The first step after a load asks every place at once in each way.
+- The fire never went out in either night. All the wood he does not hold is copied: 96 and 93 pieces.
+- With the switch off, the game's answers are as before. The only new line in the game's code there keeps the age of the oldest answer.
+- The older notes are worked in, and the old ruling's leftover phrase is gone.
+
+## Not proved
+
+- What two a step does in a real play. This is copied wood in a tester build, and the page says so.
+- Any gain at the first step after a load. There is none in these runs.
+
+## For the Lead
+
+- Your decision: take it or not. If "places / 20" is wanted, it needs its own run on day_16 before it is taken.
+
+---
+
+## Older check
+
+### Check: WIND-RAYS-1, the corrected page
 
 **PASS as a page.** All the notes are worked in, and the wrong line on ordinary fires is taken back at the top.
 
