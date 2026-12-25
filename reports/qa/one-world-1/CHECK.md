@@ -1,4 +1,36 @@
-# Check: ONE-WORLD-1, the office's first-ten-minutes bugs and the nose gap (Coder 3)
+# Check: ONE-WORLD-1, the drift, the rifle look, the pulse and the test keys (Coder 3)
+
+**PASS WITH NOTES.** The ordered items of adds 239, 240 and 242 are in the build. The page owns its two failed gates. One sound claim has no proof, and one restart took far longer than the page says.
+
+Checked at `498873ce1` (`survival/sleeper-1`), 25 Dec, park read to add 243. Read: the page's last section, the code changes, the result files, Coder 3's local logs, all ten changed stills. No Unity run.
+
+1. **The pulse over the ringing is mended in code, but cw39 does not prove it.** The page gives "the world is silent 1 s and 7.8 s after the blast" as the proof. The gate reads the world number itself (`RaidSound.World`, `CwProbeSound.cs`), not the pulse's own volume. The same line passed on `4596b995b`, when the pulse still played full over the ringing. The check must read the pulse source's volume.
+2. **One restart took 57.7 s to load, and the page does not say so.** It is in `sound_cw39_seed1.txt`, the same run that failed the timing check. The page speaks of a frozen 10 to 15 s. Another run this evening took 19.9 s (local log `p_39`). The slow load fits "frame timing under load" as the cause of the failure, but it does not prove it.
+3. **A code comment names a cause that the page has already ruled out.** `CrashWatchRig.cs:699` says loose wood stays a wall because leaving it out led him into the nose pinch, stuck 13 times. The committed run has loose wood as a wall and is also stuck 13 times at the same place. The Lead's new rule (add 243: loose wood is not a wall) must not be held back by this comment.
+4. **The cw34 result is from the build one change earlier.** All 108 of its gate lines match the local log `q_34_1`, made on the build whose restart was broken. The page says "earlier build" for cw44 and cw22, but not for cw34. The change was only in the restart, so the finding itself stands.
+5. **The gap numbers on the page are not in the file it names.** "1 gap cell differs" and "0.21 m at 27 cells" come from an older local run (`m_44_1`). The committed `gaps_cw44_seed1.txt` reads 0 gap cells and 0.15 m at 21 cells. The seed 2 numbers (121 cells, 14 walks, held 0) are only in a local log. `gaps_cw44_seed2.txt` in git is still the old run with 8 walks.
+6. **On seed 2 gap cells are still open, and this page does not say so.** The local run behind the "held 0" claim lists 4 open cells near (19.0, -119.5). A later run, not finished, lists 7.
+7. **The rifle's spot looks dark, not lit.** The log says "in the light of a crash fire 5.4 m off". In `rifle_seed1_0b` and `rifle_seed1_1` the plate and the rifle lie on the dark top of the bank while the slope beside it is orange. The rule only tests a clear line from the fire to 0.2 m above the spot. The Lead has accepted the beam and the name, so this is about the log's words.
+8. **"The old words 'in the hull' are gone from the gates" is not true.** cw38 still prints "the rifle lies in the hull again" and "the rifle on the hull floor", and the still is still named `rifle_seed1_1_the_rifle_in_the_hull`.
+9. **Small:** the new comment in `SwarmSleeper.cs` says the pulse now follows the world factor "like every other sound". The rise, the energy and the breath in the same class do not use it. The rise comes back 10 s after the blast, when the world is still at 0.22.
+
+Holds up:
+- My notes on `4596b995b`: the black now also waits for a fire within 8 m of him (22.7 kW at the first picture). The empty "no gun" check now prints NOT CHECKED. The words before the load, the I and F3 keys and the whole wait are answered.
+- The gap walks now start 1.5 to 2.5 m from each place, on opposite sides. Seed 1: 14 walks, held 0.
+- The camp is planted once per start in every result file with a restart.
+- Test keys: I searched every file for bare keys. In the rigs that I traced to the crash world, I found no test key live with F12 off. U still switches the old hand light (`Expedition.cs:400-414`).
+- The cause of the changing gap grid follows from the log: 60 cells by the patrol's machines (`k_44`), 121 by edge rocks on seed 2.
+- The two earlier cw39 passes are real (0.245 and 0.243 to 0.249 s). No exception lines in the logs behind the result files that I counted.
+
+Already ruled by the Lead (add 243), not repeated as findings: the struts and white wedge in the hull, the humps outside, the gap rule once per life, three runs of cw39, cw34 on five seeds, the first start's black, the empty hands on the real path.
+
+Not proved (the page says so): "Starting again ..." on the screen through the freeze, a second sleeper's thaw, the other seeds and gates on this build.
+
+For the Lead: should the rise also follow the world factor after the blast? Your order named only the pulse.
+
+## Older check
+
+### Check: ONE-WORLD-1, the office's first-ten-minutes bugs and the nose gap (Coder 3)
 
 **PASS WITH NOTES.** The dark first picture after a death is mended in the runs shown. The rule behind it watches the wrong fire, and the first start of a Play is not covered.
 
@@ -28,7 +60,7 @@ For the Lead:
 
 ## Older check
 
-# Check: ONE-WORLD-1, the Lead's five points and my send-backs (Coder 3)
+### Check: ONE-WORLD-1, the Lead's five points and my send-backs (Coder 3)
 
 **PASS WITH NOTES.** My send-backs on `044c93a59` and `819bd9abf` are answered. One claim is wider than its test: the walks into seed 2's late gaps mostly never reached them.
 
@@ -59,7 +91,7 @@ For the Lead: nothing new to decide.
 
 ## Older check
 
-# Check: ONE-WORLD-1, the narrow gaps round the hull (Coder 3)
+### Check: ONE-WORLD-1, the narrow gaps round the hull (Coder 3)
 
 **SEND BACK.** The gate says "0 gaps left" from a number taken too early: its own second reading finds new gaps on seed 2. The rule that keeps search spots free does nothing, because the spots are laid after the snow.
 
@@ -83,7 +115,7 @@ For the Lead: the order was to close the gaps. Closing the nose spot shut his on
 
 ## Older check
 
-# Check: ONE-WORLD-1, the rifle's mend and the raid sound
+### Check: ONE-WORLD-1, the rifle's mend and the raid sound
 
 **SEND BACK. The rifle still has no line on the screen and no still that shows it as he sees it. The last-beat rule holds in the logs, but the new sound code has two faults.**
 
@@ -112,7 +144,7 @@ For the Lead: the breaker's whine is at full volume in the silence; the mend is 
 
 ## Older check
 
-# Check: ONE-WORLD-1 step 2, death restarts by itself, the rifle in the hull, magazines in the pack
+### Check: ONE-WORLD-1 step 2, death restarts by itself, the rifle in the hull, magazines in the pack
 
 **SEND BACK, for the rifle in the hull only: in the director's play no line tells him that F takes it. The restart and the magazines pass with notes.**
 
@@ -148,7 +180,7 @@ Not proved:
 
 ## Older check
 
-# Check: the restart on death, the seed 7 turn, the W walk (ONE-WORLD-1, Coder 3)
+### Check: the restart on death, the seed 7 turn, the W walk (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES.** The restart and the seed 7 fix match their logs and the code. The snow climb is a real open bug, and the leg fix does not cure it.
 
@@ -169,7 +201,7 @@ Checked at `69ea87f19` on `survival/sleeper-1`: the code, the last section of th
 
 ## Older check
 
-# Check: the play branch page after the push (ONE-WORLD-1, Coder 3)
+### Check: the play branch page after the push (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES.** All six notes of my last check are answered. Four small lines are left; none blocks the branch.
 
@@ -192,7 +224,7 @@ Checked at `0cbf7aabe` on `survival/sleeper-1`: the changed page, `gates_e355da9
 
 ## Older check
 
-# Check: the pushed play branch, facts only (ONE-WORLD-1, Coder 3)
+### Check: the pushed play branch, facts only (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES for the claims in the message.** The page is not checked; it is not updated yet.
 
@@ -220,7 +252,7 @@ Checked at `e355da9f3` on `survival/sleeper-1`: the four new proof files, the co
 
 ## Older check
 
-# Check: the hull creep, the first night gate cw34 and the relock merge (ONE-WORLD-1, Coder 3)
+### Check: the hull creep, the first night gate cw34 and the relock merge (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES.** cw34 passes and the relock merge is clean. The bot's route is the likely cause of the creep, but the page's proof covers only 3 of the 20 stuck points, so "NOT a game bug" is stronger than the proof.
 
@@ -250,7 +282,7 @@ Checked at `5db476ec6` on `survival/sleeper-1`: the page, the three proof files,
 
 ## Older check
 
-# Check: the walk gate series, corrections (ONE-WORLD-1, Coder 3)
+### Check: the walk gate series, corrections (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES.** Points 3 to 8 of the last check are closed. The new log lines answer one question the page still calls open.
 
@@ -271,7 +303,7 @@ Checked at `850446b76` on `survival/sleeper-1` (reports only): the page, `log_li
 
 ## Older check
 
-# Check: the walk gate series on the sleeper world (ONE-WORLD-1, Coder 3)
+### Check: the walk gate series on the sleeper world (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES.** Ten of ten died at the same step, and the logs show it. But the older runs point to a cause the page calls "not explained", and it is in the bot.
 
@@ -312,7 +344,7 @@ Checked at `697d05087` on `survival/sleeper-1`: the page, the ten logs in `repor
 
 ## Older check
 
-# Check: ONE-WORLD-1 step 2, the clothes merged into the sleeper world (Coder 3)
+### Check: ONE-WORLD-1 step 2, the clothes merged into the sleeper world (Coder 3)
 
 **PASS WITH NOTES.** The merge is clean, all my page repairs are done, and the seed 1 results read as the page says. The notes are for the page and for the next runs.
 
@@ -335,7 +367,7 @@ Checked at `e8fe272f2` on `survival/sleeper-1`: the merge, the two lines on top,
 
 ## Older check
 
-# Check: ONE-WORLD-1 step 1, the HUD merged into the sleeper world (Coder 3)
+### Check: ONE-WORLD-1 step 1, the HUD merged into the sleeper world (Coder 3)
 
 **PASS WITH NOTES.** Both merges are clean and the seed 1 gates read as the page says. One thing that came in with the merge is not on the page.
 
@@ -364,7 +396,7 @@ Checked at `4488e786a` on `survival/sleeper-1`: the new section, `gates_hud_merg
 
 ## Older check
 
-# Check: ONE-WORLD-1 step a, the repairs
+### Check: ONE-WORLD-1 step a, the repairs
 
 **PASS WITH NOTES.** The fire-alone night is explained and run again, and it now proves what it should. Two lines on the page still carry the old result.
 
@@ -400,7 +432,7 @@ That is the decision of 12-20: either one alone freezes, both together live (`fi
 
 ## Older check
 
-# Check: ONE-WORLD-1 step a, the build the combined world is merged onto
+### Check: ONE-WORLD-1 step a, the build the combined world is merged onto
 
 **PASS WITH NOTES.** The black screen's source is found and cured. One of the three nights does not prove what the page says.
 

@@ -1,4 +1,30 @@
-# Check: LD-GIANT-3, the massif opens toward the start, 12 km
+# Check: LD-GIANT-3, second version, the mountain is a giant again, 12 km
+
+**PASS WITH NOTES.** Every count repeats. But the top is now much colder, and the page does not say it.
+
+Checked at `f947e824e`, 25 Dec 2026, park read to add 243. It is a study on the 12 km land, not the game's land.
+
+1. **The cold at the top is left out.** Weak point 4 says "Nothing stops him from the top". It lists stamina and deep snow as not counted, but not the cold. The top is 1023 to 1081 m over the start. By the game's 0.06° for each metre (`coolPerM`, `SnowTestSettings.cs`) that is 61 to 65° colder than the start. The new crown alone adds about 18° to the first version. "Cold is the main gate" (memory cliffs-free-loot-on-cliffs), so the sentence is true for climbing only.
+2. **The top is not in tier 4.** On 19 of 20 seeds the summit lies in tier 3, because the walk to it is under 4.5 km. Only seed 9 has it in tier 4. The tower on it is the final destination (memory the-watcher-idea). Neither page says this. See also the check of LD-BIOME-1.
+3. **The loss of high ground is told fairly now.** Over 286 m it is 9.3 % on the middle seed and 6.5 % on seed 14. The first version had 8.9 % on the middle seed, so the higher crown gave almost nothing back. The flat part fell further, from 378 to 292 ha. The page compares only with the old closed shape.
+
+**Holds up:**
+- I ran `open_count.py` on all 20 seeds. Every value is the same as in `numbers.json`.
+- The walk table, the angles, the light numbers and the 12 seeds under 10 % match the file.
+- The start has a file now. It shows 19 of 20 seeds levelled, by 7 to 15 m, all on the first land tried.
+- The seed 1 files with the new settings off have equal hashes in `starts.json`. I did not build them again.
+- I opened both skylines, the map of seed 1 and the light map. Each says it is not from the game. I did not open the maps of seeds 2 to 5.
+- My seven older notes are worked in.
+
+**Not proved:** fog, stamina, deep snow and cold are not counted.
+
+**For the Lead:** nothing new. The hand-drawn shape and the new start region are answered in add 241. LD-GIANT-4 already covers the high ground.
+
+---
+
+## Older check: the first version
+
+### Check: LD-GIANT-3, the massif opens toward the start, 12 km
 
 **PASS WITH NOTES.** The counts are right and the pocket faces the start. The page shows the high ground and the shorter walk in a better light than its own numbers do.
 
