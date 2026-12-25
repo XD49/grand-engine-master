@@ -1,10 +1,12 @@
 # ART-KIT-1: the first full kit for each side
 
-27 pieces: 18 poured, 9 bolted, and one loose prop. Blender stills, made with Eevee. Nothing is in Unity.
+28 pieces: 19 poured, 9 bolted, and one loose prop. Blender stills, made with Eevee. Nothing is in Unity.
 
 Changed after the first push: the heart grew from 5 to 6 cells wide so that its metal lines up with the 2-cell floors, the solid block is new, and the melt pot moved 0.25 m so that it pours into the mould.
 
 Changed after the Checker's notes: the bolted doorway is open to 1.94 m high and about 0.75 m wide (it was 1.79 m high and half covered). The post now carries a roof on level 2. The hut has no floor on the ground, and its porch roof is on level 2. The sizes in the tables are measured from the models.
+
+Changed after the Checker's notes on the daughter: the heart has a feeding mouth on the side to the left of its tap, the intake has an archway through it, the roof slab is closed at its ends, and the floor with a covered channel is new.
 
 ## Weak points first
 
@@ -17,7 +19,8 @@ Changed after the Checker's notes: the bolted doorway is open to 1.94 m high and
 7. The sizes were checked only in Blender. Nobody has walked through a doorway or up the ramp in the game.
 8. The bolted doorway leaves only about 5 cm to spare round a body 0.70 m wide. Its curtain must have no collision.
 9. The pictures here show the poured pieces apart. `reports/art/art-daughter-1/` shows them joined.
-10. Several poured pieces are larger than their cells. The size column shows it.
+10. Several poured pieces are larger than their cells. The size column shows it. The melt pot reaches 0.49 m past its cells where the metal falls.
+11. The feeding mouth of the heart does not show in the kit pictures. `feeding_mouth_day.jpg` of the daughter shows it.
 
 ## What the build code would need
 
@@ -46,10 +49,11 @@ Real size is length x depth x height, with every part that sticks out or goes be
 | Floor, plain | 2 x 2 | flat | 2.00 x 2.00 x 0.30 | 10 |
 | Floor with metal channel | 2 x 2 | flat | 2.00 x 2.00 x 0.35 | 58 |
 | Floor, channel turns | 2 x 2 | flat | 2.00 x 2.00 x 0.35 | 74 |
+| Floor, channel under a lid | 2 x 2 | flat | 2.00 x 2.00 x 0.35 | 44 |
 | Floor with mould | 2 x 2 | flat | 2.00 x 2.00 x 0.35 | 86 |
 | Roof | 2 x 2 | on level 3 | 2.00 x 2.00 x 0.42 | 36 |
 | Ramp | 2 x 2 | up 1 | 2.00 x 2.00 x 1.16 | 24 |
-| Intake for scrap | 2 x 4 | 4 down to 3 | 2.00 x 4.00 x 4.00 | 26 |
+| Intake for scrap | 2 x 4 | 4 down to 3 | 2.00 x 4.00 x 4.00 | 52 |
 | Solid block, carries ramps | 2 x 2 | 1 | 2.00 x 2.00 x 1.00 | 10 |
 | Heart, the melt | 6 x 6 | 7 | 6.00 x 6.23 x 7.00 | 436 |
 | Stack | 3 x 3 | 12 | 3.00 x 3.00 x 12.00 | 302 |

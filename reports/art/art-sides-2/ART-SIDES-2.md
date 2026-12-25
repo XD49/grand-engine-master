@@ -29,7 +29,7 @@ All 11 pictures are new. The two buildings are now made from the kit in `v03`.
 
 1. The rebel doorway is open to 1.94 m high and about 0.75 m wide. Its curtain is tied back, and it must have no collision.
 2. The dugout is 5 x 4 cells with its walls in the middle of their cells, and its roof is on level 2. It has no floor pieces, because the game refuses a floor on the ground.
-3. The works roof is on level 3, and its floors, pots and stack stand on true cells. The falling metal now shows through the gate.
+3. The works roof is on level 3, and its floors, pots and stack stand on true cells. The roof reaches all four walls with no gap. The falling metal now shows through the gate, and a lid covers the channel under it.
 4. The giant's hand is clear of the snow, and the man no longer stands in front of it.
 5. The dark splinters were its right foot, half buried. The foot now shows.
 6. The night fire lies on the snow.

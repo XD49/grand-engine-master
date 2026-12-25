@@ -328,7 +328,7 @@
   ]
  },
  "Poured_Intake_2x4": {
-  "triangles": 26,
+  "triangles": 52,
   "materials": [
    "CastSteel",
    "PourConcrete"
@@ -461,6 +461,23 @@
   "z_m": [
    0.0,
    1
+  ]
+ },
+ "Poured_Floor_Cover_2x2": {
+  "triangles": 44,
+  "materials": [
+   "CastSteel",
+   "Glow",
+   "PourConcrete"
+  ],
+  "size_m": [
+   2.0,
+   2.0,
+   0.35
+  ],
+  "z_m": [
+   -0.3,
+   0.05
   ]
  }
 }
