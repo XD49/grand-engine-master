@@ -188,7 +188,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 foreach (float h in new[] { 0.5f, 0.9f, 0.3f })
                 {
                     if (!axe.Trees.Contains(tree) || tree.Falling) break;
-                    yield return GoF55(tree.At, 1.7f, 30f);
+                    yield return GoF55(tree.At, 1.1f, 30f); Say($"  5: he stands {Flat(tree.At - pl.position).magnitude:0.00} m from the tree (the axe reaches 1.5 m, WoodAxe treeReach)");
                     if (!craft.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeSlot)); float t = Time.time; while (!craft.AxeInHand && Time.time - t < 2f) yield return null; }
                     var notch = tree.At + Vector3.up * h; yield return GateInput.LookAt(cam, notch, 1.2f, 200);
                     { var c = cam.Cam; var ray = new Ray(c.transform.position, c.transform.forward); Say($"  5: aiming at {h:0.0} m up the trunk: the ray from his view hits {(Physics.Raycast(ray, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore) ? $"'{hit.collider.name}' at {hit.distance:0.00} m" : "nothing within 4 m")}"); }
@@ -214,6 +214,19 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return GateInput.Tap(Key.Q); yield return Seconds(0.6f);
             Say($"  5: Q with the trunk: dragged {(W0.Dragged != null ? W0.Dragged.Name : "none")}; the line '{W0.LastSay}'");
             yield return Snap55("trunk_after_Q", $"5: after Q: dragged {(W0.Dragged != null ? W0.Dragged.Name : "none")}");
+            // a light piece in his hands (a branch or the lightest piece near): F to take it, then what the lines say
+            var light = W0.W.Pieces.Where(p => p != log && p.Kind != "round" && Flat(p.Mid - pl.position).magnitude < 12f).OrderBy(p => p.Kg).FirstOrDefault();
+            if (light == null) { notDone55.Add("5: no light piece near the felled tree"); yield break; }
+            Say($"  5: the light piece: '{light.Name}', kind {light.Kind}, {light.Kg:0.0} kg, {light.Len:0.0} m, {Flat(light.Mid - pl.position).magnitude:0.0} m away");
+            yield return GoF55(light.Mid, 0.9f, 20f); Release55(); yield return GateInput.LookAt(cam, light.Mid, 1.5f, 200);
+            yield return GateInput.Tap(Key.F); yield return Seconds(0.8f);
+            Say($"  5: F at the light piece: in his hands {(W0.Hands.Count > 0 ? string.Join(", ", W0.Hands.Select(h => h.Name)) : "nothing")}; dragged {(W0.Dragged != null ? W0.Dragged.Name : "none")}; the line '{W0.LastSay}'");
+            yield return Snap55("light_in_hands", $"5: a light piece in his hands: '{W0.LastSay}'");
+            yield return Seconds(2.5f);
+            Say($"  5: 2.5 s later, the line on screen now '{W0.SayNow}'");
+            yield return Snap55("light_in_hands_later", $"5: 2.5 s later: '{W0.SayNow}'");
+            yield return GateInput.Tap(Key.Q); yield return Seconds(0.6f);
+            Say($"  5: Q with the light piece: in his hands {(W0.Hands.Count > 0 ? string.Join(", ", W0.Hands.Select(h => h.Name)) : "nothing")}; the line '{W0.LastSay}'");
         }
         // 5: a stick from the bar in his hands: what the lines say
         static IEnumerator Stick61()
