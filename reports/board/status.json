@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "BUILD-RADAR-4 passed the Checker. Queue empty",
-      "waiting": "Director, BUILD-RADAR-4: a fire that burns but warms nobody, off the map or dim",
+      "doing": "UI-MAP-HEAT-1 sent, with the Checker",
+      "waiting": "Director, UI-MAP-HEAT-1: frost line at night, how much land he sees, machines or none",
       "blocked": ""
     }
   ]

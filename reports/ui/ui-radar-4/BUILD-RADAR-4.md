@@ -5,6 +5,8 @@ UI Designer, 25 Dec 2026. For the coder. The director locked it: "Yes, build fro
 ![To build, night](8_to_build_night.png)
 ![To build, day](9_to_build_day.png)
 
+> **Do not build the look on this page now.** On 25 Dec the director changed it: black screen, contour lines, fire as the only colour. The new study is [UI-MAP-HEAT-1](../ui-map-heat-1/UI-MAP-HEAT-1.md). The rules for opening and closing the map still hold.
+
 ## Gaps first
 - **Nothing here was tried in Unity.** Code facts are read from `origin/survival/sleeper-1`, not played. Nobody has seen the map move.
 - **The map hides the world.** The three fairness rules below are part of the job, not extras.
