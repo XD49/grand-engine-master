@@ -47,3 +47,14 @@ He then asked how the STORY is told through the world. **Lead's proposal, told t
 **26 Dec ~01:10 DECIDED (director, on the Codex foundry pictures):** "I dont think we need to have ring on everything.. keep it for those enemy. No ring on buildings". The halo ring belongs to the ENEMY MACHINES only. No ring on any building, mast, pylon, gate, stack or tower. This overrides the "halo" items in the approved brief (stack with halo ring, crown with halo, lit halo = running sign).
 
 **26 Dec ~03:10, director:** "Art is pause now. I thought i wanted to check the idea of worlding before we then try to apply it into the biomes and world generation." and on the LD foundry placement: "Stop first". So the world idea is CHECKED IN PICTURES FIRST; nothing of the foundry story goes into the map, biomes or world generation until he has checked it. LD-FOUNDRY-1 stopped (scripts kept).
+
+**26 Dec ~03:55, director's answers on board card world-idea-1 (status revise):**
+- YES: the mother's look (wall like a dam, buttresses, great gate, gun galleries); the level of grand; the daughter's base shape (low walled works, one stack); the story told only by the dead; the breach as the key picture.
+- Guns: "The gun i think we can talk mechanic later. How player can win against the gun."
+- Smoke/vents as the sign of a running works: NOT settled. "We should be able to go into some foundry right ? I think dis topic need more dicussion. Since it is about the story and mechanic."
+- Mast lines: NOT enough. "Need more. Transport material ? Only cable lines ?"
+- Enemy: "We need to have function and back story and mechanic of the whole foundry."
+- Human side: "Near future.. and it is the human rebel." (NOT an old war, not WW2.)
+- Human war machine: "Need to looks more elden ring vibe."
+- "we need to see more what machine human used. And what are the distinction between the two side. In strong art direction difference."
+- Level Designer map picture: "Not yet. Brainstrom with me in chat abit more pleae." LD-FOUNDRY-1 stays stopped.
