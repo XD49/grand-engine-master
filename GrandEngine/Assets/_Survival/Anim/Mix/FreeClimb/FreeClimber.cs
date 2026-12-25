@@ -423,7 +423,7 @@ namespace GE.Survival.AnimMix
         bool Inside(Vector3 p)
         {
             var cc = Player.Controller; float r = cc.radius; int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (r + 0.12f), p + Vector3.up * (cc.height - r), r, cols, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++) if (cols[i] && !LedgeFind.Own(Q, cols[i]) && !LedgeFind.IsTerrain(cols[i])) return true; return false;
+            for (int i = 0; i < n; i++) if (cols[i] && !LedgeFind.Mine(Q, cols[i]) && !LedgeFind.IsTerrain(cols[i])) return true; return false;
         }
         bool Clear(ref Vector3 p, float yw) { var o = MixClimber.Flat(N).normalized; var q = p; for (int i = 0; i < 16; i++) { if (!Inside(q)) { p = q; return true; } q += o * 0.05f; } return false; }
 
@@ -516,7 +516,7 @@ namespace GE.Survival.AnimMix
             bool Land(float d) { var p = P + dir * d; var n = N; if (!HoldAt(ref p, ref n, out why)) return false; lp = p; ln = n; found = d; return true; }
             if (side) { for (float d = own; d <= S.lungeSideMax + 0.01f; d += 0.06f) if (Land(d)) break; if (found < 0f) for (float d = own - 0.1f; d >= 0.5f; d -= 0.1f) if (Land(d)) break; }
             else for (float d = S.lungeUp; d >= 0.35f; d -= 0.08f) if (Land(d)) break;
-            if (found > 0f && Physics.SphereCast(Hips, 0.22f, dir, out var hit, found, ~0, QueryTriggerInteraction.Ignore) && !LedgeFind.Own(Q, hit.collider) && Vector3.Angle(hit.normal, N) > 50f) { found = -1f; why = "something in the way"; }
+            if (found > 0f && Physics.SphereCast(Hips, 0.22f, dir, out var hit, found, ~0, QueryTriggerInteraction.Ignore) && !LedgeFind.Mine(Q, hit.collider) && Vector3.Angle(hit.normal, N) > 50f) { found = -1f; why = "something in the way"; }
             if (found < 0f) { Note = "no lunge: " + why; NoGo(); return; }
             Drain(S.lungeCost); Lunges++; hop = c; hopIn = !side ? 4 : m.x < 0f ? 5 : 6; hopT = c == hopU ? S.hopUpFrom : 0f; crT = 0f; hopEnd = c == hopU ? 0.86f : 0.88f; hopA = c == hopU ? 0.27f : c == hopL ? 0.27f : 0.2f; hopB = c == hopU ? 0.5f : c == hopL ? 0.5f : 0.42f;
             aP = P; aN = N; bP = lp; bN = ln; Now = Mode.Hop; Note = $"lunge {(side ? m.x < 0f ? "left" : "right" : "up")} {found:0.00} m";
