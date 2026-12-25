@@ -20,6 +20,10 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool Rw62 => System.Environment.GetEnvironmentVariable("CW62") == "1";
         static bool Hold62on => System.Environment.GetEnvironmentVariable("CW62_HOLD") != "0";
         static bool hold62;
+        // the mended step rule (the Lead 12-26, d): he walked over both steps the grid refused (seed 1 E and W, W alone, 3 of 3 with Space too), so the grid
+        // keeps only the game's own refusal: MoveBody's slope reading over 0.75 m at the 50 deg cap. CW62_STEP=old keeps the one-cell step test as well.
+        static bool StepMend62 => Rw62 && System.Environment.GetEnvironmentVariable("CW62_STEP") != "old";
+        static bool GridOnly62 => Rw62 && System.Environment.GetEnvironmentVariable("CW62_GRIDONLY") == "1";
         static void SetHold62(bool on)
         {
             hold62 = on; UnityEditor.EditorApplication.update -= Hold62; if (on) UnityEditor.EditorApplication.update += Hold62;
