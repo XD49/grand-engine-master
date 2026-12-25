@@ -28,3 +28,5 @@ metadata:
 **25 Dec ~17:40 DECIDED:** director: "Agree with one curve with level sets how much and the place set what to come." One raid curve like a wanted level: the LEVEL sets how much pressure (how many, how often, how big); the PLACE (distance ring, [[two-tracks-up-and-out]]) sets which machines come. Attention ([[attention-follows-progress]]) is the position on the curve; escape lowers it. Lead proposal, not confirmed: bosses are hand-made and sit outside the curve or lock it. One table in the balance sheet ([[one-balance-spreadsheet]]). No code change now; tuning in the F12 test mode after he has played the combined world.
 
 **25 Dec ~17:50 DECIDED:** each action has its own STARTING level on the curve. A later siege can start above 1 ("later it can start right at 3"); attention gained by normal exploring starts from level 1 and climbs the normal curve. Which action starts where is tuned later (a column in the balance sheet: action -> start level).
+
+**25 Dec ~17:55 DECIDED:** director: "yes boss sit outside the curves". Boss fights are hand-made and not driven by the raid curve.
