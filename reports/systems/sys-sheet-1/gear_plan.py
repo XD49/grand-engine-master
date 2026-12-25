@@ -91,7 +91,7 @@ def draw(ws,put,A,HEAD_F,BLU,GRY,BOX,wc):      # returns the cells the tests rea
         y+=1
     # cold
     y+=1; title(y,"How long he can stand still by day before his warmth is empty, minutes")
-    put(ws,f"A{y+1}","Wind on low ground, m/s"); put(ws,f"B{y+1}","={world.wind_day_ms}",GRY); put(ws,f"D{y+1}","Type 2 over it for a windy day. Tier 2 begins about 95 m up. No fire, no food.",font=g); wind=f"$B${y+1}"
+    put(ws,f"A{y+1}","Wind on low ground, m/s"); put(ws,f"B{y+1}","={world.wind_day_ms}",GRY); put(ws,f"D{y+1}","Type 2 over it for a windy day. Tier 2 begins about 95 m up and 1.5 km on foot. No fire, no food.",font=g); wind=f"$B${y+1}"
     put(ws,f"A{y+2}","One piece of lining gives, °C"); blue(f"B{y+2}",1); pc=f"$B${y+2}"; put(ws,f"D{y+2}","Mine. At 2 the full lining makes him +15.",font=g); y+=3; at["wind"]=wind.replace("$",""); at["piece"]=pc.replace("$","")
     head(y,[("A","The same place without clothes"),("B",None),("C",None)]+[(c,None) for c in "DEFGHI"]); yh=y; hs="DEFGHI"
     for c,h in zip(hs,HEIGHTS): blue(f"{c}{y}",h); ws[f"{c}{y}"].number_format='0" m"'

@@ -131,7 +131,7 @@ Minutes he can stand still by day before his warmth is empty. Calm day, no fire,
 
 1. **May a core become a lining that keeps him warm without fuel, one piece for each siege?** My pick: yes. Every siege then makes him warmer the same evening. But it bends the rule you decided on 25 December, that heat gear needs cores from **far** enemies. In tier 1 a near core would do. From tier 2 on, the rule would hold.
 2. **How many sieges should the cheapest full set of gear need before the boss?** My pick: 4. The price of the lining sets this number.
-3. **How high should tier 1 gear carry him?** My pick: into the lower half of tier 2's height by day, about 140 to 175 m on a calm day. He sees what is coming, but cannot live there.
+3. **How high should tier 1 gear carry him?** Tier 2's height is 95 to 191 m. My pick: with the full set, short trips by day up to 175 m when it is calm and 140 m when it is windy. He can stay long only near the lower edge. He sees what is coming, but cannot live there.
 4. **It is decided that weapons need something found only high up. May that be an aircraft gun part from high wrecks, and may the rifle slots be what needs it?** My pick: yes to both.
 5. **May he fight the boss without the full gear?** My pick: yes, but it should be very hard. A locked door would feel like a list to tick off.
 
