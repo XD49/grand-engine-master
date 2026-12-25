@@ -1,3 +1,13 @@
+# Check: OFFICE-SWEEP-1, the bug sweep (the office), last two lines
+
+**PASS.** Closed.
+
+Checked at `35f0602d3`: the two changed lines, the only change since `c33173e00`. `DEB_Mid_Jam1` on seed 2 now reads "open", with back 1's first hold. Walk 2's first hold now says he moves away from his aim. Both match the trace.
+
+Still open, and the page says so: the cause of the holds in walks 5, 7 and 13 on seed 1, and whether he fits at `DEB_Mid_Jam1` on seed 2.
+
+## Older check
+
 # Check: OFFICE-SWEEP-1, the bug sweep (the office), the changed lines
 
 **PASS WITH NOTES.** All six notes are answered, but one new line goes further than its trace.
