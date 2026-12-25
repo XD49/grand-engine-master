@@ -281,3 +281,25 @@ The full Unity logs are not on the branch: 0.4–3 MB each, with machine paths. 
 - `seed<N>/<run>/`: the game stills, `stills.txt`, and the frame tables of the first start.
 - `tools/`: the grabber, the picture reader, the frozen-picture check, the error counter, the picture picker and the batch.
 - The test itself: `GrandEngine/Assets/_Survival/CrashWatch/Editor/CwProbeRetest61.cs` (`-cw61`).
+
+## The beam line, mended (test build e66ac616f, game 55bfdd8e6, seed 1, run `s1_beam`)
+
+The old line said "in his view" from the object's pivot only, and "drawn by a camera" counted any camera (the editor's Scene view too). The mended line (`Beam59` in `CwProbeFirst59.cs`) takes 21 points along the drawn object's longest side (its renderer's box). For each point it checks: in front of his camera, inside his view, and not hidden (a ray from his eye meets nothing first). **SEEN = at least one such point.** It also gives the length on his screen. Lines: `runlines/s1_beam_lines.txt`.
+
+| from the rifle | the beam: points in view / not hidden, SEEN, length on screen | the name 'RIFLE': points not hidden, SEEN |
+|---|---|---|
+| 34.7 m (the wake spot) | 21 / 11, **SEEN**, 40 px | 0, not seen (hidden) |
+| 32.2 m | 21 / 11, SEEN, 43 px | 0, not seen |
+| 29.2 m | 21 / 12, SEEN, 52 px | 0, not seen |
+| 26.3 m | 21 / 15, SEEN, 75 px | 0, not seen |
+| 23.3 m | 21 / 21, SEEN, 120 px | 21, SEEN |
+| 17.3 m | 21 / 21, SEEN, 163 px | 21, SEEN |
+| 11.3 m | 20 / 20, SEEN, 234 px | 21, SEEN |
+| 5.5 m | 13 / 13, SEEN, 264 px | 21, SEEN |
+| 2.6 m | 9 / 9, SEEN, 286 px | 21, SEEN |
+
+- The beam is SEEN from the wake spot, which agrees with the stills (point 4).
+- Up to 26 m, a part of the beam is hidden, and all of the name is hidden. The test does not say what hides them; the ray only reports that something is in the way. The stills show the ground rising between him and the rifle.
+- The length for the name is the width of its box seen from the front (4-21 px), not how readable the word is. For readability, the stills stand: RIFLE is first readable at 5.5 m.
+- The window was 1101x506, as in the other runs.
+- No game error, exception or assert line is in the full log of this run.
