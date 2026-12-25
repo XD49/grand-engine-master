@@ -1,4 +1,17 @@
-# Check: ART-DRIFT-2, level low bank and fallen lining (Art)
+# Check: ART-DRIFT-2, the page corrections (Art)
+
+**PASS.** The four page lines are in, and all three pictures now say "Blender, not the game". Checked at `66cae3bfd`, 26 Dec: the change and the three pictures.
+
+- The slopes of the single banks (40, 67 and 61 degrees), the box top at 1.3 m and the length of the short bank are now told.
+- The page now says that `HullPlugCells` is filled too late. Coder 3 has that fix.
+
+**Still open, as the page says:** whether snow from the short bank's ends shows inside the hull, and whether a shot over the bank hits the unseen box.
+
+---
+
+## Older check
+
+### Check: ART-DRIFT-2, level low bank and fallen lining (Art)
 
 **PASS WITH NOTES.** The models are as the page says. As the game's code stands, the lining cannot be placed through the hook the page names. That is Coder 3's to mend, not Art's.
 
