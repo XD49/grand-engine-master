@@ -1,3 +1,26 @@
+# Check: UI-MAP-HEAT-1 version 2
+
+**PASS WITH NOTES.** All eight notes are mended. The new choice C needs one more con before the card goes up: at night the ground below the line is not safe either.
+
+Checked at `78500ae94` on main, 25 Dec, no park note after add 229. Read: the changes in the page and the script. Opened: pictures 11, 12 and 13.
+
+## Findings
+
+1. **Choice C draws a safe side that kills him.** SYS-COLD-GATE-1 (the night table) gives the suit at 0 m, away from a fire: at 19:00 warmth is gone after 3.2 minutes and he is dead after 4.3; at 21:00 it is 1.9 and 2.8. The picture shows the whole valley, hundreds of metres, as the warm side of the line.
+   - The line counts height on a slope of 1 in 4. The valley is flat, so the way is much longer.
+   - From his fire on this map the nearest 10 m ground is 101 m away in a straight line. There and back is 1.5 minutes, plus one minute there: 2.5. At 21:00 his warmth lasts 1.9.
+   - The sleeper at -14 m lies on the warm side, 335 m from his fire. There and back is 5.1 minutes. At 19:00 he is dead after 4.3.
+2. **So "the line always means the same thing" is not true on this ground.** By day in the suit the valley floor is no danger (23 minutes at 0 m). At night the distance from a fire decides, not the height. The page names two cons for C, but not this one.
+3. **Choice A and picture 2 are not touched by this.** For B the same con holds, more strongly.
+
+Holds up: 25 m, 10 m and none are as in SYS-COLD-GATE-1. The windy heights, the 1 in 4 slope, 120 m, 337 m, 305 m and the 15 degrees are right. Picture 13 shows the small fire as the page now says. "In made clothes I have no evening height from Systems" is true: the page gives only minutes there.
+
+Not proved: the cost of counting the line again as the hours pass (the page says so), and any other seed.
+
+For the Lead: question 1 on the card should carry note 1, or he chooses between three lines without knowing that the low ground kills at night too.
+
+## Older check
+
 # Check: UI-MAP-HEAT-1, the map as contour lines and heat
 
 **PASS WITH NOTES.** The look follows his points of 25 Dec and the ground is real. Notes 1 to 3 should be on the page before the card goes up: they change what he answers about the frost line.
