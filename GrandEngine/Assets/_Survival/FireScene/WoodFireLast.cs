@@ -25,6 +25,8 @@ namespace GE.Survival.FireScene
         [Tooltip("Against flicker (Systems, SYS-COAL-2 5a): 'will not last' turns to 'lasts' only when the flame reaches this far past dawn, game s; it turns back as soon as the flame falls short of dawn")] public float yesPastS = 15f;
         [Tooltip("While he looks it counts again at least this often, s")] public float recountS = 1f;
         [Tooltip("A count is spread over frames: at most this many ms of a frame")] public float countMs = 3f;
+        [Tooltip("The fire nearest him is counted before he looks, from this much further out than lookM, m (0 = only when he looks). A big fire takes about a second to count")] public float earlyM = 6f;
+        [Tooltip("While he is near and does not look, its answer is made anew when it is older than this, s")] public float earlyAgainS = 5f;
         [Tooltip("The count's own step, game s (the fire itself steps 0.1; bigger = a quicker, rougher count)")] public float countStepS = 1f;
         [Tooltip("On: the fire is out when the last flame is gone (Systems, SYS-COAL-2 5a). Off: when its heat falls under outKw (the glow counts)")] public bool byFlame = true;
         [Tooltip("Heat under this is no fire, kW (the count by heat)")] public float outKw = 0.5f;
@@ -128,7 +130,7 @@ namespace GE.Survival.FireScene
         // what each fire said last (Lead 12-26): he looks away and back, or walks up to it again: its last words stand until the new count is done
         public sealed class LastMemory
         {
-            public struct Answer { public Vector3 At; public string Said; public bool Yes, Embers; public float Kw; public int Burning; }
+            public struct Answer { public Vector3 At; public string Said; public bool Yes, Embers; public float Kw; public int Burning; public float Made; }
             readonly List<Answer> all = new List<Answer>(); public const int Most = 16; public const float SameM = 1f;
             public int Count => all.Count;
             // Lead 12-26: wrong words are worse than a short silence. Kept only while what is cheaply seen has not changed: not out, its flame
@@ -141,14 +143,14 @@ namespace GE.Survival.FireScene
         readonly LastMemory lastMemory = new LastMemory(); WoodFire lastMemoryOf; float lastGapFrom = -1f;
         public float LastGapS { get; private set; } public float LastGapMaxS { get; private set; } public int LastGaps { get; private set; } public int LastDropped { get; private set; } // he looks at a fire and it says nothing: how long, real s; the longest; times; old words dropped because the fire had changed
         public void LastGapReset() { LastGapS = LastGapMaxS = 0f; LastGaps = 0; }
-        public void LastForget() { lastMemory.Clear(); LastFire = null; } // the gates: as if he had never looked at a fire
+        public void LastForget() { lastMemory.Clear(); LastFire = null; earlySim = null; } // the gates: as if he had never looked at a fire
         LastSim lastSim; bool lastHas, lastDirty; string lastDirtyWhy;
         public float LastSimMs { get; private set; } public int LastSimFrames { get; private set; } public int LastSimSteps { get; private set; } // the last count's cost
         public bool LastBusy => lastSim != null;                // a count is under way (spread over frames)
         void LastTake(LastSim sim)
         {
             bool was = LastYes, had = lastHas;
-            LastLeftS = sim.T; LastToDawnS = sim.Horizon; LastWindAtFire = sim.Wind; LastYes = sim.T >= sim.Horizon + (had && was ? 0f : Last.yesPastS); LastCounts++; LastSimMs = (float)sim.Ms; LastSimFrames = sim.Frames; LastSimSteps = sim.Steps; LastWhy = sim.Why; lastCountAt = Time.time; lastHas = true; lastEmbers = sim.Embers; lastSaid = LastWordsOf(sim, LastYes, Last); lastMemory.Keep(new LastMemory.Answer { At = sim.At, Said = lastSaid, Yes = LastYes, Embers = lastEmbers, Kw = sim.Kw0, Burning = sim.Burning0 });
+            LastLeftS = sim.T; LastToDawnS = sim.Horizon; LastWindAtFire = sim.Wind; LastYes = sim.T >= sim.Horizon + (had && was ? 0f : Last.yesPastS); LastCounts++; LastSimMs = (float)sim.Ms; LastSimFrames = sim.Frames; LastSimSteps = sim.Steps; LastWhy = sim.Why; lastCountAt = Time.time; lastHas = true; lastEmbers = sim.Embers; lastSaid = LastWordsOf(sim, LastYes, Last); lastMemory.Keep(new LastMemory.Answer { At = sim.At, Said = lastSaid, Yes = LastYes, Embers = lastEmbers, Kw = sim.Kw0, Burning = sim.Burning0, Made = Time.time });
             if (had && was != LastYes) Debug.Log($"WOODFIRE last: now '{(LastYes ? Last.yes : Last.no)}' ({sim.Why}): holds {LastLeftS / 60f:0.0} min, dawn in {LastToDawnS / 60f:0.0} min, wind at the fire {LastWindAtFire:0.0} m/s");
         }
         // counts now, at once, for this fire and sets the words (the gates)
@@ -187,12 +189,26 @@ namespace GE.Survival.FireScene
             return best;
         }
 
+        // he is near a fire and looks elsewhere: its answer is made ready, so it does not stand silent when he looks (Lead 12-26: under half a second)
+        LastSim earlySim; public int LastEarly { get; private set; }
+        void LastEarlyTick()
+        {
+            WoodGroup g = null; float best = float.MaxValue; var v = one.Valley; if (Last.earlyM <= 0f || v == null || !v.Player) { earlySim = null; return; }
+            foreach (var q in W.Groups) { if (q.Held || q.Kw <= 0f) continue; var d = q.At - v.Player.transform.position; d.y = 0f; float m = d.magnitude - q.Radius; if (m <= Last.lookM + Last.earlyM && m < best) { best = m; g = q; } }
+            if (g == null) { earlySim = null; return; }
+            if (earlySim != null && (earlySim.At - g.At).sqrMagnitude > 1f) earlySim = null;
+            if (earlySim == null) { if (lastMemory.Find(g.At, out var a) && LastMemory.Stands(a, g.Kw, g.Burning) && Time.time - a.Made < Last.earlyAgainS) return; earlySim = LastStart(g, LastWindAt(g), LastDawnInS(), "he is near it"); }
+            if (!LastRun(earlySim, Last.countMs)) return;
+            bool yes = earlySim.T >= earlySim.Horizon + Last.yesPastS; LastEarly++;
+            lastMemory.Keep(new LastMemory.Answer { At = earlySim.At, Said = LastWordsOf(earlySim, yes, Last), Yes = yes, Embers = earlySim.Embers, Kw = earlySim.Kw0, Burning = earlySim.Burning0, Made = Time.time }); earlySim = null;
+        }
+
         void LastTick()
         {
             if (W == null || one == null || one.Clock == null) return;
-            LastWindSample(); if (lastMemoryOf != W) { lastMemoryOf = W; lastMemory.Clear(); }
+            LastWindSample(); if (lastMemoryOf != W) { lastMemoryOf = W; lastMemory.Clear(); earlySim = null; }
             var g = Last.on && GE.Survival.Core.OldHud.Tests ? LastLookedAt() : null; // Lead 12-25: the fire's words only behind F12 until FIRE-STATUS-1 passes the Checker
-            if (g == null) { LastFire = null; LastWords = ""; lastSim = null; lastHas = false; lastDirty = false; lastGapFrom = -1f; if (lastText) lastText.text = ""; return; }
+            if (g == null) { LastFire = null; LastWords = ""; lastSim = null; lastHas = false; lastDirty = false; lastGapFrom = -1f; if (lastText) lastText.text = ""; if (Last.on && GE.Survival.Core.OldHud.Tests) LastEarlyTick(); else earlySim = null; return; }
             string why = null;
             if (g != LastFire && (LastFire == null || (g.At - lastSigAt).sqrMagnitude > 1f)) {
                 why = "he looks at it"; lastSim = null; lastDirty = false; lastHas = lastMemory.Find(g.At, out var was); if (lastHas && !LastMemory.Stands(was, g.Kw, g.Burning)) { lastHas = false; LastDropped++; }
@@ -206,6 +222,8 @@ namespace GE.Survival.FireScene
             // a count under way is finished first (its answer shows), then the next one starts: nothing that changed is lost
             if (why != null && lastSim != null) { if (why != "time") { lastDirty = true; lastDirtyWhy = why; LastSig(g); } why = null; }
             if (why == null && lastSim == null && lastDirty) why = lastDirtyWhy;
+            if (why == "he looks at it" && earlySim != null && (earlySim.At - g.At).sqrMagnitude <= 1f) { lastSim = earlySim; LastSig(g); why = null; } // the count begun before he looked goes on
+            earlySim = null;
             if (why != null) { lastSim = LastStart(g, LastWindAt(g), LastDawnInS(), why); LastSig(g); lastDirty = false; }
             if (lastSim != null && LastRun(lastSim, Last.countMs)) { LastTake(lastSim); lastSim = null; }
             LastWords = lastHas ? lastSaid : ""; // the words stay as they were until the new count is done
