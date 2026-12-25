@@ -55,6 +55,12 @@ namespace GE.Survival.Loop.EditorTools
             if (!got) { GateInput.End(); SleeperStart.Set(false); Done(); yield break; }
             var B = A + dir * TrailM; float yawAB = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; var right = Vector3.Cross(Vector3.up, dir);
             one.Move.Place(new Vector3(A.x, wp.T.Ground.SurfaceHeight(A.x, A.z), A.z), yawAB); cam.ResetView(yawAB); yield return Seconds(1.5f);
+            // TRAIL-PACK owed points: the line's slope said, and a run with the feet taken out (TRAIL_NO_FEET=1), which must go red
+            float hA = wp.T.Ground.SurfaceHeight(A.x, A.z), hB = wp.T.Ground.SurfaceHeight(B.x, B.z), hMin = float.MaxValue, hMax = float.MinValue;
+            for (float m = 0f; m <= TrailM; m += 1f) { var q = A + dir * m; float h = wp.T.Ground.SurfaceHeight(q.x, q.z); hMin = Mathf.Min(hMin, h); hMax = Mathf.Max(hMax, h); }
+            Debug.Log($"LOOPC   the line's slope: its far end is {Mathf.Abs(hB - hA) * 100f:0} cm {(hB >= hA ? "higher" : "lower")} than its start ({Mathf.Atan2(hB - hA, TrailM) * Mathf.Rad2Deg:0.0} deg; passes 1 and 3 go toward the far end, 2 and 4 come back); highest to lowest metre on it {(hMax - hMin) * 100f:0} cm");
+            bool noFeet = System.Environment.GetEnvironmentVariable("TRAIL_NO_FEET") == "1";
+            if (noFeet) { feet.enabled = false; Debug.Log("LOOPC   TRAIL_NO_FEET=1: the feet are switched off for this run. It must end red (no print pressed, his trail not easier)."); }
             Debug.Log($"LOOPC   the line: from ({A.x:0}, {A.z:0}) {TrailM:0} m toward {yawAB:0} deg, {Vector3.Distance(home, A):0} m from where he woke; rifle in his hands {wp.RifleOut}");
 
             // what is read after each pass, at fixed places on the line (every metre from 3 m to 27 m)
@@ -88,7 +94,8 @@ namespace GE.Survival.Loop.EditorTools
                 speed[pass] = done ? 20f / (tOut - tIn) : 0f; loose[pass] = Loose(); sunk[pass] = n > 0 ? sS / n : 0f; float wd = Width(out float deep);
                 Debug.Log($"LOOPC   pass {pass}: {(done ? "walked" : "DID NOT finish")} the line, the middle 20 m in {tOut - tIn:0.0} s = {speed[pass]:0.00} m/s; feet landed {feet.Lands - l0}, prints pressed {feet.Prints - p0}, trace pieces {feet.TracePresses - tr0}; loose snow on the line after it {loose[pass] * 100f:0.0} cm (the snow he walked through, as the walk read it: {(n > 0 ? sL / n * 100f : 0f):0.0} cm); his feet stood {sunk[pass] * 100f:0.0} cm under the untouched snow top; the snow top itself fell {Drop() * 100f:0.0} cm; trodden width {wd * 100f:0} cm, deepest print {deep * 100f:0.0} cm{(feet.Prints == p0 ? "; why no print: " + feet.LastWhy : "")}");
                 Check(done, $"1: pass {pass}: he walked the whole line");
-                Check(feet.Prints - p0 > 0, $"1: pass {pass}: his feet pressed prints ({feet.Prints - p0} of {feet.Lands - l0} landings)");
+                bool floorNow = loose[pass - 1] < 0.01f; // under 1 cm of loose snow no print is pressed: that is the rule, not a fault (the Checker's note on 4d639d942)
+                Check(feet.Prints - p0 > 0 || floorNow, $"1: pass {pass}: his feet pressed prints ({feet.Prints - p0} of {feet.Lands - l0} landings{(floorNow ? "; under 1 cm of loose snow was left before this pass, so none is asked" : "")})");
                 if (pass == 1 || pass == 4)
                 {
                     yield return Seconds(0.5f);
@@ -104,8 +111,12 @@ namespace GE.Survival.Loop.EditorTools
             Check(speed[3] > speed[1] + 0.02f, $"3: his own trail is easier: pass 3 at {speed[3]:0.00} m/s against pass 1 at {speed[1]:0.00} m/s (pass 2 {speed[2]:0.00}, pass 4 {speed[4]:0.00})");
 
             // the ground leaves and comes back
+            // on Coder 3's tip a death starts the world again. Put far away he drops before the ground is there (a 52 m drop in two runs),
+            // which killed him and ended the gate. The trail's lines are read by now, so the fall's hurt is taken out for the far trips only.
+            MonoBehaviour fh = null; foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb.GetType().Name == "FallHurt") fh = mb; /* by name: the Camp code is not in this assembly */ bool fhWas = fh; if (fh) Object.DestroyImmediate(fh);
+            Debug.Log($"LOOPC   for the far trips the fall's hurt is switched off (it was there: {fhWas}); falls so far {body.Falls}");
             string m0 = Marks(); int e0 = Edges(); var back = pl.position; float yaw0 = rig.Player.Yaw;
-            var away = back + dir * 900f; one.Move.Place(new Vector3(away.x, 0f, away.z), yaw0); yield return Seconds(4f);
+            var away = back + dir * 900f; one.Move.Place(new Vector3(away.x, wp.T.Ground.SurfaceHeight(away.x, away.z), away.z), yaw0); yield return Seconds(4f);
             float gone = Vector3.Distance(pl.position, back); one.Move.Place(back, yaw0); yield return Seconds(4f);
             string m1 = Marks(); int diff = Differ(m0, m1); int e1 = Edges();
             Check(gone > 500f, $"4: he was put {gone:0} m away and back");
@@ -114,12 +125,13 @@ namespace GE.Survival.Loop.EditorTools
             Check(e0 > 0 && e1 == e0, $"4: a track's soft edge is still a soft edge when the ground comes back: {e0} of the 156 places read across the line before, {e1} after");
             // a save and a load (the world's own, OneRig F5 / F9), with the ground gone in between
             string path = System.IO.Path.Combine(Application.temporaryCachePath, "trail_world_gate.save"); string said = one.SaveDebug(path);
-            one.Move.Place(new Vector3(away.x, 0f, away.z), yaw0); yield return Seconds(4f);
+            one.Move.Place(new Vector3(away.x, wp.T.Ground.SurfaceHeight(away.x, away.z), away.z), yaw0); yield return Seconds(4f);
             string loaded = one.LoadDebug(path); yield return Seconds(4f);
             string m2 = Marks(); diff = Differ(m0, m2); int e2 = Edges();
             Check(e0 > 0 && e2 == e0, $"5: after the save and the load the soft edges are the same: {e0} before, {e2} after");
             Debug.Log($"LOOPC   \"{said}\", then \"{loaded}\": he stands {Vector3.Distance(pl.position, back):0.0} m from where he was saved, {Vector3.Distance(pl.position, home):0.0} m from where he woke (not a check: where a load puts him is the crash world's own rule)");
             Check(diff == 0, $"5: after the save and the load the prints and the packed path read the same ({diff} readings differ{differWhat})");
+            Debug.Log($"LOOPC   falls counted in the whole run {body.Falls}, the last drop {body.LastDropM:0.0} m (not a check: the far trips drop him before the ground is there)");
             GateInput.End(); SleeperStart.Set(false); Done();
         }
         static string differWhat = "";
