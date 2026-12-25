@@ -161,6 +161,15 @@ namespace GE.Survival.Snow.Tests
             for (int n = 0; n < ga.LooseLayer.Length; n++) Assert.AreEqual(ga.LooseLayer[n], gb.LooseLayer[n], 0f, "point " + n);
         }
 
+        // GATES-3: cells that are current are not caught up (nor marked) again: the clock is a float, the fall a double
+        [Test]
+        public void ACurrentCellIsNotCaughtUpAgain()
+        {
+            var f = new SnowField(Ground(121, 0.3f), 2); Assert.IsTrue(f.WholeGrid); int c0 = f.CaughtUp;
+            for (int k = 0; k < 20; k++) f.Step(Drift, new TrackSettings(), 7f, Wind, 0f, 0.031f / 3600f, 0.01f);
+            Assert.Greater(f.Fallen, 0); Assert.AreEqual(c0, f.CaughtUp);
+        }
+
         // GATES-3: a window that moves onto snow far behind brings only the land round him up to date at once; the rest comes with the next
         // step, spread, and the snow is the same to the last digit as when all of it was brought up to date before the step
         [Test]

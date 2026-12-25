@@ -182,7 +182,7 @@ namespace GE.Survival.Snow
         // now: mark it here (else with the marks that wait)
         bool CatchUp(int lx, int lz, float min, bool now = false)
         {
-            int c = lz * LatticeX + lx; float add = (float)(Fallen - clock[c]);
+            int c = lz * LatticeX + lx; float add = (float)Fallen - clock[c]; // (both rounded alike: a current cell read a hair behind, and the whole window was marked for nothing)
             if (add <= 0f) return false;
             if (add < min) return false;
             clock[c] = (float)Fallen;
