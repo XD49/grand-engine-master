@@ -5,7 +5,7 @@ Branch `survival/build-1`, cut from survival/sleeper-1 at 498873ce1. A normal bu
 
 ## Weak points first
 1. **A tester played, not a person.** Its keys go through the Input System. Forced: health and warmth held up, a 0.25 s trigger, wood taken and set down by the game's own calls, the Watcher called to him once. Each still says what was forced.
-2. **The fire's words never turned to "Lasts the night".** One stick a trip is too little. What one stick does change is the count behind the words (next section). The tester is slow: by its fifth trip the hull fire was out, so trips 5 to 7 fed nothing.
+2. **The first version of this page counted feeding wrongly (found by the Checker).** It said "9 of 9 fed". On trips 2 to 4 the tester had pulled its own burning stick out of the fire and put it back. New wood was fed 3 times there. The tester is mended; the numbers below are new. Its line "one stick a trip is too little" was wrong too.
 3. **The plain game (tester not compiled in) stood for 100 s with 0 errors. Nobody walked in it.** The walks used the same build with the tester added.
 4. **One seed, one route, one laptop.** No raid at a camp was played, no save was loaded in the build.
 5. **"In the forest" is one tree with 12 sticks under it.** The world has no denser place near the crash that also has loose wood. At 20:00 that picture is almost black.
@@ -16,24 +16,39 @@ Branch `survival/build-1`, cut from survival/sleeper-1 at 498873ce1. A normal bu
 10. **The build's guard is narrow.** It checks each shader name and each keyword written in the code, one at a time. It does not check keywords used together: a see-through URP Lit that also glows would pass and could still be drawn wrong. The walks met no such material.
 11. **The HUD is in the pictures of the wood proof.** The tester switches it off, and the game shows it again. My label "HUD hidden" was wrong. It is in the before and the after alike.
 
-## Feeding a fire works; the earlier misses were the tester's aim
-All 11 earlier trips failed because the tester looked down at a fixed 40 degrees. The game counts wood as "on a fire" only when the crosshair's point is near a burning fire (`WoodFireHold.FireNearAim`) and the piece lands by hot wood (`CrashWatchRig.LandsOnFire`). The tester now turns the crosshair onto the flames and presses Q, as a player does. No game code changed.
+## Feeding a fire works, also a very low one
+The 11 failed trips before that were the tester looking down at a fixed 40 degrees. The game counts wood as "on a fire" only when the crosshair's point is near a burning fire (`WoodFireHold.FireNearAim`) and the piece lands by hot wood (`CrashWatchRig.LandsOnFire`). The tester now turns the crosshair onto the hottest wood and presses Q. No game code changed.
 
-| Run | Trips with a fire burning | Counted "on a fire" | The stick caught |
-|---|---|---|---|
-| Build, three runs | 9 | 9 | 9 |
-| Editor, four runs | 8 | 8 | 8 |
+**New, cold wood caught 12 times of 12 in the build:** once in each of the three first runs (7.7 kW), and these 9 (one branch of 0.14 kg each):
 
-In the build, night, F12 pressed (the fire's words show only behind F12, by the Lead's order of 25 Dec):
+| Fire when fed | Hot after | Run |
+|---|---|---|
+| 7.6 kW, twice | 1 s | w4, w5 |
+| 2.0, 1.5, 1.2 and 1.1 kW | 7 s | w4, w6 |
+| 0.6 kW | 9 s | w4 |
+| 0.4 kW | 16 s | w6 |
+| 0.1 kW | 29 s | w6 |
 
-| Trip | Hull fire | Words before, after | The count before, after | Dawn in |
-|---|---|---|---|---|
-| 1, 21:00 | 7.7 kW | "Will not last the night", the same | 140 s, 180 s | 493 s |
-| 2, 22:54 | 4.9 kW | "Will not last the night", the same | 44 s, 92 s | 399 s |
-| 3, 00:27 | 1.6 kW | none, "Will not last the night" | none, 0 s | 322 s |
-| 4, 01:59 | 0.7 kW | none, "Will not last the night" | none, 0 s | 246 s |
+All 9 were in flames 6 s after that. Wood set down when the fire was out did not catch, and the game says so. The words did turn to "Lasts the night" (trip 3 of w4 at 04:43, trip 1 of w6 at 03:26, both close to dawn).
 
-In trips 3 and 4 the words are there after feeding and not before. I did not find out why. Picture: `11_fed.jpg`. Facts: `facts/w3_night.txt`, `w2_night.txt`, `w2_noon.txt`.
+Weak here: one kind of wood, one place, no wind at the fire, and the branch comes into the hand by the game's own call, not by F.
+
+## Why the fire's words go missing
+The words show only behind F12 (the Lead's order of 25 Dec), so no player meets this now. There are three cases, each seen in the log:
+
+| State of the fire | What the log says | Seen in |
+|---|---|---|
+| **Burning low, embers under 0.5 kW** | the rule gives a fire under 0.5 kW no words (`fireKw`) | w5, w6 |
+| **Any strength, looked at from the edge** | the crosshair must be within about 12 to 13 degrees of a point 15 cm above the middle of the hot wood. The tester looks straight at the hottest piece, and with embers at 1.15, 1.03 and 0.6 kW that was 13 degrees off: the words went away, and at 0.6 kW they blinked | w4 |
+| **Out** | there is no fire to speak of | w5 |
+
+**Fed again from embers:** the words stay away until the new wood catches: 17 s after it was laid at 0.4 kW, 30 s at 0.1 kW. In that time the fire tells him nothing, although the branch will catch and, in one case, last the night.
+
+**The first runs' trips 3 and 4:** I repeated them, pulling the tester's own stick out again (w5, FORCED). Trip 4 came out the same: 0.48 kW left in the fire, no words; the stick back in, 0.64 kW, words. Trip 3 did not: the words were there at 0.8 kW. Its 1.6 kW is over the limit, so the edge of the look is my best guess for it, not proved.
+
+Nothing is changed in the fire's words. If you want it, two small things in `FireScene/WoodFireLast.cs` would need your grant: measure the look to the nearest hot wood instead of the middle, and give embers under 0.5 kW a word of their own.
+
+Facts: `facts/w4_new.txt`, `w5_repeat.txt`, `w6_low.txt`; the first runs: `w3_night.txt`, `w2_night.txt`, `w2_noon.txt`. Picture: `11_fed.jpg`.
 
 ## What a build was really missing (the Checker's note 1 on SNOW-EDGE-2)
 My earlier "25 shaders left out" was wrong. I built the old way again and asked that build for all 24 names the running game looks up:
@@ -112,8 +127,10 @@ Limit 0.20 ms. Same laptop, the test alone, three runs each (`facts/forest_stand
 | Today (the branch underneath has the same) | 0.30, 0.34, 0.39 ms | 0.80, 1.03, 1.29 ms |
 | First version of the forest code (072addf82) | 0.36, 0.37, 0.38 ms | 0.84, 1.04, 1.30 ms |
 
-It was red on this laptop from the first version. The other PC noted 0.229 ms on 13 Dec, red too. Main has neither the forest code nor this test. The limit is too tight for these machines; the fire model is not touched.
+It was red on this laptop from the first version. The other PC noted 0.229 ms on 13 Dec, red too. Main has neither the forest code nor this test. The fire model is not touched.
+
+**Changed on the Lead's word:** 0.45 ms for the 100 burning trees, 1.15 ms for the stand of 1,000 (its old limit of 0.5 was never met either). The test names this laptop and says that 0.20 and 0.5 were the first aims and never met. With the editor's code set to debugging it only tells its numbers. With these limits: 0.251 and 0.675 ms, all 79 fire tests pass (26 Dec).
 
 ## Pictures and logs
 `1_old_way` old against new · `2_rifle` · `3_footprints` · `4_beam` · `5_wood_fire` · `6_wood_tree` · `7_editor_wood` before and after · `8_hull_fire` · `9_light_noon` · `10_light_night` · `11_fed` · `12_ground_noon` editor against build (all .jpg)
-In `facts/`: `w_*` the tester's facts from builds, `w2_*` and `w3_*` the runs with the better aim, `p_*` the editor wood proof (`p_*3` in his light), `player_*` the player logs, `build_*` the build results, `strict_misses.txt`. Build size 186 MB (177 MB the old way).
+In `facts/`: `w_*` the tester's facts from builds, `w2_*` and `w3_*` the first runs with the better aim, `w4_*` to `w6_*` the runs with new wood on a low fire, `p_*` the editor wood proof (`p_*3` in his light), `player_*` the player logs, `build_*` the build results, `strict_misses.txt`. Build size 186 MB (177 MB the old way).
