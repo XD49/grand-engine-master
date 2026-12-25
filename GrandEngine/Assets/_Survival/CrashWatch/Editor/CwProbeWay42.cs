@@ -138,8 +138,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 else if (Time.time - progT > 2.5f)
                 {
                     walkHeld42++; Say($"    {what}: HELD at {P42(me)} {W42(me)}, {Flat(pts[pts.Count - 1] - me).magnitude:0.0} m from the end, aiming at point {k} of {pts.Count}");
+                    if (pushTest && !tested) { tested = true; GateInput.Hold(Key.W, false); yield return Push42(); GateInput.Hold(Key.W, true); }   // from the very spot he is held at
                     yield return Held42(pts[k], 6);
-                    if (pushTest && !tested) { tested = true; yield return Push42(); GateInput.Hold(Key.W, true); }
                     progAt = pl.position; progT = Time.time;
                     if (walkHeld42 >= 3) break;
                 }
@@ -267,7 +267,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 bool lath = i < 10; var off = Vector3.Cross(Vector3.up, Flat(a - b).normalized) * ((i % 5) - 2) * 0.15f;
                 // to the pile (the walk gate's mover), take a lath as the night gate does (TakeIntoHand), then walk back to his place
-                { var tgt = b + Flat(a - b).normalized * 0.9f + off; var tw2 = r.WayOnFoot(pl.position, tgt); if (tw2 != null) yield return Walk42(Thin42(tw2), 60f, "to the pile by the route rule", false); if (Flat(pl.position - tgt).magnitude > 0.8f) yield return Go32(tgt, 0.4f, 90f); }
+                { var tgt = b + Flat(a - b).normalized * 0.9f + off; var cc0 = pl.GetComponent<CharacterController>(); cc0.enabled = false; pl.position = new Vector3(tgt.x, T.Gen.Height(tgt.x, tgt.z) + 0.1f, tgt.z); cc0.enabled = true; yield return Seconds(0.4f); if (i == 0) Say("  FORCED: put at the pile before each walk (a measuring test, like Coder 6's placed tests; the walk itself is W and the mouse)"); }
                 if (Flat(pl.position - b).magnitude > 2.5f) { Say($"  walk {i + 1}: he could not reach the pile ({go30Why}); skipped"); continue; }
                 if (lath && wf.Hands.Count == 0) { var piece = r.PileWood.Where(p => p != null && !p.Held).OrderBy(p => Flat(p.Mid - pl.position).sqrMagnitude).FirstOrDefault(); bool tk = piece != null && wf.TakeIntoHand(piece); yield return Seconds(0.6f); if (!tk) Say($"  walk {i + 1}: the lath did not come into his hand"); }
                 if (!lath && wf.Hands.Count > 0) { wf.SetDown(); yield return Seconds(0.6f); }
@@ -277,7 +277,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 else { pts = new List<Vector3> { spots[0] + off, spots[1] + off, a }; }   // through the reported spot, toward (-22.6, -152.3), as Coder 3's bot went
                 pts[pts.Count - 1] = a;
                 yield return GateInput.LookAt(T.Camera, pts[0] + Vector3.up * 1.2f, 1f, 120);
-                yield return Walk42(pts, 40f, $"walk {i + 1} ({(lath ? "lath" : "empty")})", true); n++;
+                yield return Walk42(pts, 25f, $"walk {i + 1} ({(lath ? "lath" : "empty")})", true); n++;
                 if (walkThrough42) ok++; heldN += walkHeld42; if (lath) { if (walkThrough42) lathOk++; lathHeld += walkHeld42; }
                 if (lath && i == 0) Body43("after the first walk, the lath still in his hands");
                 Say($"  walk {i + 1} the pile -> his place, {(lath ? "the LATH in his hands" : "hands EMPTY")}, {(i % 2 == 0 ? "along the route rule's way" : "through (-22.8, -151.7) toward (-22.6, -152.3)")}, {((i % 5) - 2) * 0.15f:+0.00;-0.00;0} m to the side: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times; hands {wf.Hands.Count}");
