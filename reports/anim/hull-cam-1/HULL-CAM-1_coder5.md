@@ -4,6 +4,17 @@ Branch `survival/hull-cam-1`, made from `survival/sleeper-1` @ `044c93a59`. Seed
 
 ## Weak points first
 
+### 26 December: rebased on Coder 3's tip, and what the two red probe lines are (the Lead's ruling 4)
+
+Branch `survival/hull-cam-1-r2` = `survival/sleeper-1` at `fbb1c412a` + round 2. The only code it adds to the tip is 3 lines in `Core/FollowCameraClip.cs` (the switch `roomAnyRoof`). Probe run on it: `hull_cam_lines_tip_fbb1c412a_seed1.txt`.
+
+1. **On the tip the probe reads worse, and I have not found out why.** Hull place: floor ahead in clear view in 4 of 6 turns (before the rebase 6 of 7). Way in: 4 of 8 (before 5 of 6). The hull changed on the tip (struts, filled pockets, the way kept 1.0 m wide), so my guess is that the probe's two standing places no longer sit where they did. I did not check that guess.
+2. **"On his way in" is not under a roof on the tip.** The room rule reads 0.00 in all 8 turns there and the camera is the approved open-ground camera (arm 1.85 m). What hides the floor in the 4 red turns is his own body on his line and the snow ground rising beside it. So on the tip that line no longer tests this rule at all. The place must be taken again from Coder 3's present hull.
+3. **What the two red lines are.** Each asks: is the floor 1.0, 1.5 and 2.0 m ahead of him seen by the camera, on his line or 0.4 m left or right of it. A turn is red when one such point is seen from none of the three.
+4. **Are they real?** As readings, yes: those floor points are not in the picture. As camera faults, no, by what the lines show: the camera has no wall between it and his head, the room rule is fully on at the hull place, and the points are hidden by his own body and by a hull part or the ground beside him. Before the rebase the same two points were hidden the same way before any fix.
+5. **Mine to mend?** Not with this rule. Seeing those points needs a different camera in those turns (the other shoulder, or higher). That changes the approved camera and is the Lead's or the director's word. I did not loosen the probe's line.
+6. One seed, standing still, no stills kept from this run.
+
 ### Round 2: one rule under any roof (the Lead, 12-25)
 
 The rule now acts in full whenever something solid is over his head within 5 m, also with room behind him. Before, it acted only as far as a wall cut the camera's arm. One switch: `roomAnyRoof` in `Core/FollowCameraClip.cs` (off = the first form). Lines: `hull_cam_lines_anyroof_seed1.txt`, poses `open_ground_pose_anyroof_seed1.txt`, 24 stills `anyroof_seed1_*.png`.
