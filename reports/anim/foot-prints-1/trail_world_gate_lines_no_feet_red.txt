@@ -1,0 +1,39 @@
+LOOPC ok: 0: the feet, the mover's packing and its fine snow layer are there (feet True, body True, pack True, layer True)
+LOOPC FOOT-PRINTS-1 in the crash world. The scene asks the feet for the track: True. Packing as the old body had it (MoveSettings.pack, unchanged): one pass presses 55% of the loose snow that is left, to 40% of its thickness; the same walker presses a point again only 4 s later. The walk reads the snow under his feet: True
+LOOPC ok: 0: a 30 m line to walk was found near the crash (open, no step over 25 cm a metre, at least 12 cm of loose snow on every metre; the least on it 20 cm)
+LOOPC   the line's slope: its far end is -234 cm lower than its start (-4.5 deg; passes 1 and 3 go toward the far end, 2 and 4 come back); highest to lowest metre on it 234 cm
+LOOPC   TRAIL_NO_FEET=1: the feet are switched off for this run. It must end red (no print pressed, his trail not easier).
+LOOPC   the line: from (7, -118) 30 m toward 23 deg, 12 m from where he woke; rifle in his hands False
+LOOPC   before the first pass: loose snow on the line 20.0 cm (mean of 25 places), no print: trodden width 0 cm
+LOOPC   pass 1: walked the line, the middle 20 m in 10.8 s = 1.85 m/s; feet landed 0, prints pressed 0, trace pieces 0; loose snow on the line after it 9.3 cm (the snow he walked through, as the walk read it: 20.0 cm); his feet stood 11.7 cm under the untouched snow top; the snow top itself fell 6.4 cm; trodden width 0 cm, deepest print 0.0 cm; why no print: -
+LOOPC ok: 1: pass 1: he walked the whole line
+LOOPC NOT: 1: pass 1: his feet pressed prints (0 of 0 landings)
+LOOPC still trail_world_after_pass_1: FOOT-PRINTS-1, the crash world: the same 30 m line after pass 1 (same camera both times; after pass 1 he is the figure at the far end, after pass 4 he is behind the camera)
+LOOPC   pass 2: walked the line, the middle 20 m in 13.7 s = 1.46 m/s; feet landed 0, prints pressed 0, trace pieces 0; loose snow on the line after it 4.4 cm (the snow he walked through, as the walk read it: 20.0 cm); his feet stood 9.7 cm under the untouched snow top; the snow top itself fell 9.3 cm; trodden width 0 cm, deepest print 0.0 cm; why no print: -
+LOOPC ok: 1: pass 2: he walked the whole line
+LOOPC NOT: 1: pass 2: his feet pressed prints (0 of 0 landings)
+LOOPC   pass 3: walked the line, the middle 20 m in 11.1 s = 1.81 m/s; feet landed 0, prints pressed 0, trace pieces 0; loose snow on the line after it 2.2 cm (the snow he walked through, as the walk read it: 20.0 cm); his feet stood 8.6 cm under the untouched snow top; the snow top itself fell 10.7 cm; trodden width 0 cm, deepest print 0.0 cm; why no print: -
+LOOPC ok: 1: pass 3: he walked the whole line
+LOOPC NOT: 1: pass 3: his feet pressed prints (0 of 0 landings)
+LOOPC   pass 4: walked the line, the middle 20 m in 14.0 s = 1.43 m/s; feet landed 0, prints pressed 0, trace pieces 0; loose snow on the line after it 1.3 cm (the snow he walked through, as the walk read it: 20.0 cm); his feet stood 8.2 cm under the untouched snow top; the snow top itself fell 11.2 cm; trodden width 0 cm, deepest print 0.0 cm; why no print: -
+LOOPC ok: 1: pass 4: he walked the whole line
+LOOPC NOT: 1: pass 4: his feet pressed prints (0 of 0 landings)
+LOOPC still trail_world_after_pass_4: FOOT-PRINTS-1, the crash world: the same 30 m line after pass 4 (same camera both times; after pass 1 he is the figure at the far end, after pass 4 he is behind the camera)
+LOOPC ok: 2: pass 1 packed the line further: loose snow 20.0 cm to 9.3 cm
+LOOPC ok: 2: pass 2 packed the line further: loose snow 9.3 cm to 4.4 cm
+LOOPC ok: 2: pass 3 packed the line further: loose snow 4.4 cm to 2.2 cm
+LOOPC ok: 2: pass 4 packed the line further: loose snow 2.2 cm to 1.3 cm
+LOOPC NOT: 3: his own trail is easier: pass 3 at 1.81 m/s against pass 1 at 1.85 m/s (pass 2 1.46, pass 4 1.43)
+LOOPC ok: 4: he was put 910 m away and back
+LOOPC ok: 4: the ground left and came back: the prints and the packed path read the same (0 of 181 readings differ)
+LOOPC NOT: 4: a track's soft edge is still a soft edge when the ground comes back: 0 of the 156 places read across the line before, 0 after
+LOOPC exception System.NullReferenceException: Object reference not set to an instance of an object
+LOOPC errors logged: 0
+LOOPC FAIL 1: pass 1: his feet pressed prints (0 of 0 landings)
+LOOPC FAIL 1: pass 2: his feet pressed prints (0 of 0 landings)
+LOOPC FAIL 1: pass 3: his feet pressed prints (0 of 0 landings)
+LOOPC FAIL 1: pass 4: his feet pressed prints (0 of 0 landings)
+LOOPC FAIL 3: his own trail is easier: pass 3 at 1.81 m/s against pass 1 at 1.85 m/s (pass 2 1.46, pass 4 1.43)
+LOOPC FAIL 4: a track's soft edge is still a soft edge when the ground comes back: 0 of the 156 places read across the line before, 0 after
+LOOPC FAIL exception
+LOOPC GATE FAILED
