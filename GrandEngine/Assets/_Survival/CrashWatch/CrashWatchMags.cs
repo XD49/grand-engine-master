@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GE.Survival.Loop;
 using GE.Survival.Loop.GunPlay;
 using UnityEngine;
@@ -36,6 +37,36 @@ namespace GE.Survival.CrashWatch
         // what is really drawn of a rifle on his body, read from the renderers themselves (a gate's)
         public int BodyRifleDrawn() { int n = 0; var t = BodyRifleT(); if (t) foreach (var rd in t.GetComponentsInChildren<Renderer>(true)) if (rd.enabled && rd.gameObject.activeInHierarchy && !rd.forceRenderingOff) n++; var h = Gun ? Gun.Held : null; if (h && h != t) foreach (var rd in h.GetComponentsInChildren<Renderer>(true)) if (rd.enabled && rd.gameObject.activeInHierarchy && !rd.forceRenderingOff) n++; return n; }
         public float RifleLieLongM { get; private set; } public bool RifleOnWayIn { get; private set; } public bool RifleOutside { get; private set; } public float RifleMouthM { get; private set; } public Vector3 RifleSeenFrom { get; private set; }
+        // the pack drew the word "magazine" (the office 12-25): a stand-in picture, drawn here, until Art's. Only where the HUD's own look has none.
+        readonly Dictionary<GE.Survival.Inventory.InventoryView, System.Func<string, Texture>> iconOn = new Dictionary<GE.Survival.Inventory.InventoryView, System.Func<string, Texture>>(); float iconNext; static Texture2D magPic;
+        public int IconHooks { get; private set; }
+        void IconHook()
+        {
+            if (Time.unscaledTime < iconNext) return; iconNext = Time.unscaledTime + 0.5f;
+            foreach (var v in FindObjectsByType<GE.Survival.Inventory.InventoryView>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (iconOn.TryGetValue(v, out var mine) && v.IconOf == mine) continue; var prev = v.IconOf;
+                System.Func<string, Texture> f = id => { var t = prev != null ? prev(id) : null; return t || id != MagId ? t : MagPicture(); };
+                v.IconOf = f; iconOn[v] = f; IconHooks++;
+            }
+        }
+        public static Texture2D MagPicture()
+        {
+            if (magPic) return magPic; const int N = 64; magPic = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "magazine (stand-in picture)", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            var px = new Color32[N * N]; Color32 steel = new Color32(150, 153, 146, 255), dark = new Color32(52, 55, 56, 255), lip = new Color32(196, 172, 110, 255);
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+            {
+                // a box magazine, bent a little forward: 20 px wide, 48 px tall, the round's brass at its top
+                float v = y - 8f, bend = 0.0045f * (v - 24f) * (v - 24f), u = x - (22f + bend); Color32 c = new Color32(0, 0, 0, 0);
+                if (v >= 0f && v < 48f && u >= 0f && u < 20f)
+                {
+                    bool edge = u < 2f || u >= 18f || v < 2f || v >= 46f, rib = v > 8f && v < 40f && ((int)v % 8) == 0 && u > 4f && u < 16f;
+                    c = edge || rib ? dark : steel; if (v >= 44f && v < 46f && u >= 3f && u < 17f) c = lip;
+                }
+                px[y * N + x] = c;
+            }
+            magPic.SetPixels32(px); magPic.Apply(false, false); return magPic;
+        }
         void StackHook()
         {
             if (!inv || inv.Inv == null || stackOn == inv.Inv) return; stackOn = inv.Inv; var prev = stackOn.StackOf; var set = S;
@@ -58,7 +89,7 @@ namespace GE.Survival.CrashWatch
         // the gun's counter follows the pack. It fell since my last look: a reload took one (or a gate handed them over): out of the pack. It rose: someone topped the gun up the old way: into the pack
         void MirrorMags()
         {
-            if (!Gun || !inv || inv.Inv == null) return; StackHook();
+            IconHook(); if (!Gun || !inv || inv.Inv == null) return; StackHook();
             if (mirror >= 0 && Gun.RifleMags < mirror) { int used = mirror - Gun.RifleMags; for (int k = 0; k < used; k++) if (inv.Inv.Remove(MagId)) MagsUsed++; }
             else if (mirror >= 0 && Gun.RifleMags > mirror) { int more = Gun.RifleMags - mirror; mirror = -1; for (int k = 0; k < more; k++) if (inv.Inv.Add(MagId, MagId) < 0) break; }
             Gun.rifleSpareMax = 999; Gun.HandOverRifle(); Gun.TopUpRifle(inv.Inv.CountOf(MagId)); mirror = Gun.RifleMags;

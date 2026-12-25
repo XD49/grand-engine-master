@@ -25,7 +25,7 @@ namespace GE.Survival.CrashWatch
         static CrashWatchRestart driver; static List<MethodInfo> resets, before, after; string why;
 
         // not SubsystemRegistration: a restart runs those, and the count must live through it
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { CrashWatchRig.ForgetLays(); Count = 0; LastTookS = -1f; LastWhy = ""; driver = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; LastTookS = -1f; LastWhy = ""; driver = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; }
         static bool FromKey() => Go("Alt+R");
 
@@ -58,7 +58,41 @@ namespace GE.Survival.CrashWatch
             while (!loaded) yield return null;
             Count++; LastTookS = Time.realtimeSinceStartup - t0; LastWhy = why;
             Debug.Log($"CW restart {Count}: the scene is in again after {LastTookS:0.0} s ({resets.Count} static clears, {before.Count} + {after.Count} start-up methods run again)");
-            driver = null; Destroy(gameObject);
+            // the black stays until the world is laid and the hull fire burns (the office 12-25: after a death the first picture came
+            // with the fire rig not yet set up: no fire, near black, the gauge at -32; about 10 s later it was right). Longest: HoldMaxS.
+            float h0 = Time.realtimeSinceStartup; int okFrames = 0; string state = "";
+            while (Time.realtimeSinceStartup - h0 < HoldMaxS) { okFrames = WorldReady(out state) ? okFrames + 1 : 0; if (okFrames >= 20) break; yield return null; }
+            LastHeldS = Time.realtimeSinceStartup - h0; LastHeldOk = okFrames >= 20;
+            Debug.Log($"CW restart {Count}: the black screen stayed {LastHeldS:0.0} real s more, until the world was ready ({(LastHeldOk ? "ready for 20 frames" : "NOT ready, the longest wait is over")}: {state})");
+            driver = null; shown = true; yield return Watch(); Destroy(gameObject);
+        }
+        public const float HoldMaxS = 20f; public static float LastHeldS { get; private set; } = -1f; public static bool LastHeldOk { get; private set; }
+        static float HullKw(CrashWatchRig r) { float kw = 0f; if (r) foreach (var p in r.HullFireWood) if (p != null && p.S != null) foreach (var g in p.S) kw += g.Kw; return kw; }
+        /// <summary>the world he is shown is the world he plays: both rigs ready, the crash and the hull's night laid, the hull fire giving heat, his body there</summary>
+        public static bool WorldReady(out string state)
+        {
+            var r = CrashWatchRig.I; var o1 = FindAnyObjectByType<OneRig>(); var cb = FindAnyObjectByType<ColdBody>(); float kw = HullKw(r);
+            bool one = o1 && o1.Ready, laid = r && r.CrashLaid, hull = r && r.S && (!r.S.hullNight || r.HullNightLaid), fireOk = r && r.S && (!r.S.hullNight || !r.HullNightLaid || r.S.hullFireLit <= 0 || kw > 0.5f);
+            state = $"world rig ready {one}, crash laid {laid}, hull night laid {hull}, hull fire {kw:0.00} kW, his body {(cb ? "there" : "missing")}";
+            var pat = CrashWatchPatrol.I; bool gun = pat && pat.Armed; state += $", the rifle {(gun ? (pat.HasRifle ? "in his hands" : "laid, his hands empty") : "not handed out yet")}"; // a pistol stood in his hand on the first picture (the gun's start frame, before the rifle is laid)
+            return one && laid && hull && fireOk && cb && gun;
+        }
+
+        // what he sees in the first seconds after the black goes (a gate reads these lines)
+        bool shown;
+        IEnumerator Watch()
+        {
+            float t0 = Time.realtimeSinceStartup, next = 0f; int f0 = Time.frameCount;
+            while (Time.realtimeSinceStartup - t0 < 12f)
+            {
+                float t = Time.realtimeSinceStartup - t0;
+                if (t >= next)
+                {
+                    next += t < 2f ? 0.5f : 2f; var r = CrashWatchRig.I; var cb = FindAnyObjectByType<ColdBody>(); var o1 = FindAnyObjectByType<OneRig>(); WorldReady(out var st);
+                    Debug.Log($"CW restart watch {t:0.0} s after the black went (frame +{Time.frameCount - f0}): {st}, felt {(cb ? cb.FeltNow : -99f):0.0}, warmth {(cb ? cb.Warmth : -1f):0.0}, clock {(o1 && o1.Clock != null ? o1.Clock.Face : "-")}");
+                }
+                yield return null;
+            }
         }
 
         static void Call(MethodInfo m) { try { m.Invoke(null, null); } catch (System.Exception e) { Debug.LogError($"CW restart: {m.DeclaringType.FullName}.{m.Name} threw: {(e.InnerException ?? e)}"); } }
@@ -89,7 +123,7 @@ namespace GE.Survival.CrashWatch
         GUIStyle st;
         void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint) return;
+            if (Event.current.type != EventType.Repaint || shown) return;
             GUI.color = Color.black; GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = Color.white;
             st ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(18, Screen.height / 36) };
             GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "Starting again ...", st);
@@ -106,14 +140,15 @@ namespace GE.Survival.CrashWatch
         public static bool AutoRestart = true; float stoppedReal;
         public const float StopAfterS = 2.2f;               // game seconds of the fall he sees (the old wake-up came at 2.5)
         ColdBody cb; float diedAt = -1f, nextFind; GUIStyle st;
-        public static void Clear() { Stopped = false; Line = ""; }
+        public static bool Down { get; private set; }     // from the moment he falls: every prompt of mine is off (the office 12-25: a search line stood beside the death line)
+        public static void Clear() { Stopped = false; Line = ""; Down = false; }
         void OnDestroy() { if (Stopped && !CrashWatchRestart.Busy) { Time.timeScale = 1f; Clear(); } }
 
         void Update()
         {
             if (!CrashWatchRig.PlayOn || CrashWatchRestart.Busy) return;
             if (!cb) { if (Time.unscaledTime < nextFind) return; nextFind = Time.unscaledTime + 0.5f; cb = FindAnyObjectByType<ColdBody>(); if (!cb) return; }
-            if (diedAt < 0f) { if (cb.Dying) diedAt = Time.time; return; }
+            if (diedAt < 0f) { if (cb.Dying) { diedAt = Time.time; Down = true; } return; }
             if (!Stopped && Time.time - diedAt >= StopAfterS)
             {
                 Stopped = true; string cause = string.IsNullOrEmpty(cb.Cause) ? "" : $" ({cb.Cause})";

@@ -1,7 +1,7 @@
 CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
 CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
-CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
 CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+CWPROBE   the one proven gap (the Lead 12-25), by its own rule: switched OFF (tried 12-25 on seed 1: 7 cells closed, then 1.8 m2 of the nose lay behind a narrow gap and 7 new gap cells read beside them). Closed cells of it: 0
 CWPROBE === the gaps round the hull, seed 1: a 144 x 144 grid of 0.25 m round his hull place (-23.3, -157.8), the wreck turned 15 degrees; the wood pile at (-26.2, -152.7) ===
 CWPROBE   ground behind a gap of 0.5 to 1.0 m: 0.1 m2 round (-24.8, -158.8), 1.8 m from his hull place; his real body (0.78 m) does NOT get in
 CWPROBE   the way from the wood pile to his hull place: by the old search (0.30 m body, banks as ground) 11.9 m; by his real body (0.39 m, bank sides as walls) 11.7 m; by a body 1.0 m wide 12.0 m (reaches his place: True)
@@ -21,18 +21,18 @@ CWPROBE still gaps_seed1_2_the_closed_gap_farthest_from_it_2000: His own camera 
 CWPROBE   FORCED for the walks: the hour is 13:00 and his health and warmth are set to 100 before each walk (a run before this one ended with him torn down by the machines after walk 9, and the world started over)
 CWPROBE   W in, S out: the way's tightest place (-23.2, -151.6), from the pile side, set down 2.5 m before it: W for 6 s took him 7.0 m (he ended 4.5 m from it), S for 4 s took him 8.1 m back
 CWPROBE   W in, S out: the way's tightest place (-23.2, -151.6), from the hull side, set down 2.0 m before it: W for 6 s took him 9.2 m (he ended 7.2 m from it), S for 4 s took him 7.4 m back
-CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-22.8, -151.7), from the pile side, set down 2.1 m before it: W for 6 s took him 6.8 m (he ended 4.6 m from it), S for 4 s took him 8.1 m back
-CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-22.8, -151.7), from the hull side, set down 2.7 m before it: W for 6 s took him 8.4 m (he ended 5.8 m from it), S for 4 s took him 8.2 m back
-CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-23.8, -151.7), from the pile side, set down 2.6 m before it: W for 6 s took him 7.3 m (he ended 4.8 m from it), S for 4 s took him 8.3 m back
-CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-23.8, -151.7), from the hull side, set down 1.6 m before it: W for 6 s took him 8.8 m (he ended 7.2 m from it), S for 4 s took him 6.7 m back
+CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-22.8, -151.7), from the pile side, set down 2.1 m before it: W for 6 s took him 6.8 m (he ended 4.6 m from it), S for 4 s took him 8.2 m back
+CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-22.8, -151.7), from the hull side, set down 2.7 m before it: W for 6 s took him 8.5 m (he ended 5.8 m from it), S for 4 s took him 8.2 m back
+CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-23.8, -151.7), from the pile side, set down 2.6 m before it: W for 6 s took him 7.3 m (he ended 4.8 m from it), S for 4 s took him 8.4 m back
+CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-23.8, -151.7), from the hull side, set down 1.6 m before it: W for 6 s took him 9.7 m (he ended 8.0 m from it), S for 4 s took him 6.8 m back
 CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-24.6, -152.9), from the pile side, set down 1.6 m before it: W for 6 s took him 2.1 m (he ended 0.5 m from it), S for 4 s took him 7.6 m back
 CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-24.6, -152.9), from the hull side, set down 2.2 m before it: W for 6 s took him 11.6 m (he ended 9.4 m from it), S for 4 s took him 4.8 m back
-CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-25.0, -153.2), from the pile side, set down 1.4 m before it: W for 6 s took him 2.1 m (he ended 0.9 m from it), S for 4 s took him 7.6 m back
+CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-25.0, -153.2), from the pile side, set down 1.4 m before it: W for 6 s took him 2.1 m (he ended 0.9 m from it), S for 4 s took him 5.7 m back
 CWPROBE   W in, S out: a place where Coder 6 or the office saw him held (-25.0, -153.2), from the hull side, set down 2.5 m before it: W for 6 s took him 11.6 m (he ended 9.1 m from it), S for 4 s took him 4.9 m back
-CWPROBE   W in, S out: a gap closed with snow (-25.5, -161.8), from the pile side, set down 6.6 m before it: W for 6 s took him 4.0 m (he ended 2.7 m from it), S for 4 s took him 4.1 m back
+CWPROBE   W in, S out: a gap closed with snow (-25.5, -161.8), from the pile side, set down 6.6 m before it: W for 6 s took him 4.0 m (he ended 2.7 m from it), S for 4 s took him 3.7 m back
 CWPROBE   W in, S out: a gap closed with snow (-19.3, -155.0), from the pile side, set down 4.0 m before it: W for 6 s took him 2.7 m (he ended 1.6 m from it), S for 4 s took him 2.9 m back
 CWPROBE   W in, S out: a gap closed with snow (-19.3, -155.0), from the hull side, set down 5.1 m before it: W for 6 s took him 0.7 m (he ended 4.5 m from it), S for 4 s took him 2.5 m back
-CWPROBE   for the reader, not a check: read again with him standing 2.0 m from his hull place: 6 gap cells open. The rule is laid and tested with him at the wake spot, 42 m off; the reading changes with where he stands (seed 3: 159 more with him 3 m from the hull). Why is not found
+CWPROBE   for the reader, not a check: read again with him standing 2.0 m from his hull place: 6 gap cells open. The rule is laid and tested with him at the wake spot, 42 m off; the reading changes with where he stands (seed 3, an earlier build with a collider on the drift: 159 more with him 3 m from the hull). Why is not found
 CWPROBE   ok   he is never held: 13 walks with W into the tight places and the closed gaps from both sides, then S back out; held 0 times (held = S for 4 s moves him under 0.5 m)
 CWPROBE   ok   no gap between 0.5 and 1.0 m wide leads to ground of 0.5 m2 or more within 15 m of the hull (0 such pieces, 1 pieces in all, 0.1 m2)
 CWPROBE   ok   his real body walks from the wood pile to his hull place (a way: True)

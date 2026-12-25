@@ -212,6 +212,7 @@ namespace GE.Survival.CrashWatch
             if (PlayOn && DayStartHour > 0f && !dayStartDone && one.Clock != null && one.DaySettings) { dayStartDone = true; one.Clock.Set(HourToT(one.DaySettings.clock, DayStartHour)); Debug.Log($"CW crash: the start line begins by day, the clock set to {one.Clock.Face} (CrashWatchRig.DayStartHour {DayStartHour:0.#})"); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
             CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); CrashWatchRocks.Late(this); // the cover rocks need the crash laid and the Watcher's eye placed
+            if (fire && !GE.Survival.Core.OldHud.Tests && fire.SayNow.StartsWith("(test caption)")) { TestCaptionsOff++; fire.Say("", 0f); } // the office 12-25: the night scene's test caption stood on the player's screen (FireScene/Night/NightScene.cs 116 says it at every lay)
             HullNightTick(); GapsLateTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick(); MazeOffTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
@@ -621,7 +622,7 @@ namespace GE.Survival.CrashWatch
         // The hull-side fire (thin wreck wood, alight) in the nose, the pile of the same wood a short walk off, no log fire and no loose
         // dead wood near. All of it is the game's own wood: real pieces he hauls, one a trip (over the one-hand length).
         Coroutine hullCo;
-        public bool HullNightLaid { get; private set; }
+        public bool HullNightLaid { get; private set; } public int TestCaptionsOff { get; private set; }
         public Vector3 HullBodyAt { get; private set; }   // where he sits or stands, 1.3 m from the fire
         public Vector3 HullFireAt { get; private set; }
         public Vector3 PileAt { get; private set; } public float PileTurnDeg { get; private set; }
@@ -760,10 +761,10 @@ namespace GE.Survival.CrashWatch
             var open = GapsOpenNow(out _); if (open.Count == 0) return; GapsLate.Clear(); GapsLate.AddRange(open); var names = new SortedSet<string>(); foreach (var g in open) foreach (var c in Physics.OverlapSphere(g + Vector3.up * 0.9f, 0.75f, ~0, QueryTriggerInteraction.Ignore)) if (WalkHit(c)) names.Add(c.name);
             Debug.Log($"CW gaps late ({gapLate}): {open.Count} gap cells opened after the lay, {Time.timeSinceLevelLoad:0.0} s after the scene loaded; the things beside them: {string.Join(", ", names)}. NOT closed, only listed (closing them late was tried once with the drift's collider still on, which itself shut his way on seed 2; not tried again since)"); GapsLateBy = string.Join(", ", names);
         }
-        public void LayPlugs()
+        public void LayPlugs(bool last = false)
         {
             if (GapsOff || !crashRoot) { GapsClosed = GapsLeft = GapsGuarded = 0; return; } Physics.SyncTransforms();
-            if (!plugRoot) { plugRoot = new GameObject("PLUG_snow (gaps under 1.0 m closed)").transform; plugRoot.SetParent(crashRoot, false); plugRoot.position = Vector3.zero; plugRoot.rotation = Quaternion.identity; plugCells.Clear(); plugYs.Clear(); plugFill = null; }
+            if (!plugRoot) { noseDone = false; NoseClosed = 0; NoseNote = ""; plugRoot = new GameObject("PLUG_snow (gaps under 1.0 m closed)").transform; plugRoot.SetParent(crashRoot, false); plugRoot.position = Vector3.zero; plugRoot.rotation = Quaternion.identity; plugCells.Clear(); plugYs.Clear(); plugFill = null; }
             if (plugFill) { DestroyImmediate(plugFill); plugFill = null; Physics.SyncTransforms(); }
             var keep = GapKeep();
             for (int pass = 0; pass < 6; pass++)
@@ -777,10 +778,46 @@ namespace GE.Survival.CrashWatch
                 }
                 if (add == 0) break; Physics.SyncTransforms();
             }
+            if (last) NoseGap(keep); // after the last gap reading only: the grid must not read the nose's closed cells as new walls and go a second round (tried: 9 more cells, his way from the pile shut)
             GapsClosed = plugCells.Count; if (plugCells.Count > 0) PlugMesh(); Physics.SyncTransforms(); PlugAt.Clear(); foreach (var (i, j) in plugCells) PlugAt.Add(new Vector3(i * 0.25f, plugYs[(i, j)], j * 0.25f));
             GapsLeft = GapsOpenNow(out int gd).Count; GapsGuarded = gd;
             Debug.Log($"CW gaps: {GapsClosed} cells of 0.25 m closed with snow within 15 m of his hull place; {GapsLeft} gap cells left; {GapsGuarded} left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot{(CrashWatchSearch.I && CrashWatchSearch.I.Spots.Count > 0 ? "" : "; the search spots do not lie yet")})");
         }
+        // 12-25, the Lead: the ONE proven gap, the nose against its snow wedge (seed 1 (-23.25, -151.63): 0.70 m at his feet, his body needs 0.78; the grid above reads 0.3 m up, where it is wider).
+        // By rule on every seed, for this pair of pieces only: a cell the thin body stands in, where his REAL body (0.39 m round, from 0.12 m above his feet) touches the bank COL_BERM_Wedge_Nose_Open AND the steel HULL_Nose at once (tried with every nose wedge against every wreck piece: 10 cells on seed 1, the grid then closed 9 more beside them and his way from the pile was shut).
+        // Those cells are closed like the others. Not within 1.0 m of a guarded spot. Taken back if his way from the pile to his place is lost or grows by 3 m or more, or if it would be more than NoseMost cells (it must not grow).
+        // RESULT 12-25 (cw44 seed 1): OFF. The one pair closes 7 cells and his way stays (12.1 -> 12.2 m), but it walls off 1.8 m2 of ground inside the nose behind a narrow gap and the grid then reads 7 new gap cells
+        // beside the closed ones: a second round. So by the Lead's rule it is dropped, left here switched off. In 21 walks with it on and 13 with it off he was held 0 times.
+        public static bool NoseOff = true; public const int NoseMost = 40; public int NoseClosed { get; private set; } public string NoseNote { get; private set; } = "";
+        void NoseGap(List<Vector3> keep)
+        {
+            if (NoseOff || noseDone) return; noseDone = true; Physics.SyncTransforms(); const float cell = 0.25f, reach = 15f; var mid = HullBodyAt; var cells = new List<Vector3>(); var names = new SortedSet<string>();
+            for (float z = Mathf.Round((mid.z - reach) * 4f) / 4f; z <= mid.z + reach; z += cell) for (float x = Mathf.Round((mid.x - reach) * 4f) / 4f; x <= mid.x + reach; x += cell)
+            {
+                if ((x - mid.x) * (x - mid.x) + (z - mid.z) * (z - mid.z) > reach * reach || plugCells.Contains((Mathf.RoundToInt(x * 4f), Mathf.RoundToInt(z * 4f)))) continue; float y = StandY(x, z);
+                if (!BodyFree(x, y, z, 1.8f, 0.25f, out _) || WorldThing(x, y, z, 1.8f)) continue; bool bank = false, steel = false; string bn = "", sn = "";
+                foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.12f + BodyR, z), new Vector3(x, y + 1.8f - BodyR, z), BodyR, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    if (c.isTrigger || Fill(c) || c.name == "PLUG_snow") continue;
+                    if (c.name == "COL_BERM_Wedge_Nose_Open") { bank = true; bn = c.name; } else if (c.name == "HULL_Nose" && WalkHit(c)) { steel = true; sn = c.name + (c.transform.parent ? " under " + c.transform.parent.name : ""); }
+                }
+                if (!bank || !steel) continue; bool near = false; foreach (var kp in keep) if (Flat(kp - new Vector3(x, 0f, z)).sqrMagnitude < 1f) { near = true; break; } if (near) continue;
+                cells.Add(new Vector3(x, y, z)); names.Add(bn + " against " + sn);
+            }
+            if (cells.Count == 0) { NoseNote = "the nose against its wedge: no cell where his real body touches both at his feet"; Debug.Log("CW gaps, the nose: " + NoseNote); return; }
+            if (cells.Count > NoseMost) { NoseNote = $"the nose against its wedge: {cells.Count} cells would close, more than {NoseMost}: NOT closed (the rule must not grow)"; Debug.LogWarning("CW gaps, the nose: " + NoseNote); return; }
+            float Len(List<Vector3> w) { if (w == null) return -1f; float m = 0f; for (int i = 1; i < w.Count; i++) m += Flat(w[i] - w[i - 1]).magnitude; return m; }
+            float before = Len(WayOnFoot(PileAt, HullBodyAt)); var made = new List<GameObject>(); var keys = new List<(int, int)>();
+            foreach (var g in cells) { var key = (Mathf.RoundToInt(g.x * 4f), Mathf.RoundToInt(g.z * 4f)); if (!plugCells.Add(key)) continue; plugYs[key] = g.y; keys.Add(key); var bx = new GameObject("PLUG_snow").transform; bx.SetParent(plugRoot, false); bx.position = new Vector3(g.x, g.y + 0.5f, g.z); var bc = bx.gameObject.AddComponent<BoxCollider>(); bc.size = new Vector3(0.25f, 1.6f, 0.25f); made.Add(bx.gameObject); }
+            Physics.SyncTransforms(); float after = Len(WayOnFoot(PileAt, HullBodyAt));
+            if (before >= 0f && (after < 0f || after > before + 3f))
+            {
+                foreach (var go in made) DestroyImmediate(go); foreach (var k in keys) { plugCells.Remove(k); plugYs.Remove(k); } Physics.SyncTransforms();
+                NoseNote = $"the nose against its wedge: {cells.Count} cells found, NOT closed: his way from the pile to his place would be {(after < 0f ? "lost" : $"{after - before:0.0} m longer")} ({string.Join("; ", names)})"; Debug.LogWarning("CW gaps, the nose: " + NoseNote); return;
+            }
+            NoseClosed = keys.Count; var c0 = cells[0]; NoseNote = $"the nose against its wedge: {keys.Count} cells closed round ({c0.x:0.0}, {c0.z:0.0}); his way from the pile to his place {before:0.0} m before, {after:0.0} m after ({string.Join("; ", names)})"; Debug.Log("CW gaps, the nose: " + NoseNote);
+        }
+        bool noseDone;
         void PlugMesh()
         {
             // the look (the Lead, 12-25: no separate object look, the snow itself): ONE surface over all the closed cells. Each cell lifts the snow 1.25 m and the lift runs out over 1.0 m to every side,

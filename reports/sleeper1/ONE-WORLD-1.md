@@ -575,3 +575,49 @@ Logs: reports/sleeper1/restart/ (cw36_d, cw36_raid3, cw36_s7b, cw34_r2) and repo
 - cw44's gap check now reads: every open cell at gate time is one that opened after the lay and is listed. It is not "no gap anywhere": the nose spot and the cells that read open with him near are outside it.
 - The last change after the long chain was the wording of two log lines; cw44 on seed 2 was run again after it (PASS). The other gates ran one compile before that wording change.
 - Others' gates that read `Thawed` (owners to rerun, not mine): `Loop/Editor/SiegePlayTools.cs` 218, 307, 313; `Swarm/Editor/SwarmGate.cs` 317, 1347, 1373, 1465, 1477; `Swarm/Editor/SwarmGateFirstRaid.cs` 341, 343, 443; `Swarm/Editor/SwarmGateTwoPlays.cs` 100.
+
+## 12-25 evening, the office's first-ten-minutes bugs on 16c32a84f and the nose gap (the Lead's list)
+
+Weak points first.
+
+- **The nose gap is NOT closed.** Two tries, both dropped by the Lead's rule ("if it shuts his ways or needs a second round, drop it"). Try 1, every nose wedge against every wreck piece at his feet: 10 cells on seed 1, the grid then closed 9 more beside them and his way from the pile to his place was lost. Try 2, only `COL_BERM_Wedge_Nose_Open` against `HULL_Nose`: 7 cells, his way kept (12.1 to 12.2 m), but 1.8 m2 of ground inside the nose then lay behind a narrow gap and 7 new gap cells read beside the closed ones. The rule stays in the code switched off (`CrashWatchRig.NoseOff`). He was held 0 times in 21 walks with it on and in 13 with it off. What would mend it: Art moves the wedge, or the hull's collider at that foot.
+- **The first-picture still is from a gate that puts the rifle in his hands (FORCED by cw31).** It proves the fire and the light, not his empty hands. The camera's picture only: no HUD is in it; the gauge's value is printed (felt 26.2).
+- **The black screen stays about 7 real s longer** (6.0 to 7.4 s in 4 restarts). The world runs under it: the clock reads 20:01 at the first picture, not 20:00.
+- **W after a restart is tested 8 s after the scene came in**, not on the first picture itself (the gate compares the untouched snow first). 0.2 real s.
+- **Prompts while dead: only mine are off** (the search line, the ammo case). The HUD's other prompts (core, build, tree, rifle) are drawn by `Hud/World/WorldHud.cs`; one line at the top of its prompt method would switch all off. Not mine.
+- **Test keys I and F3 are NOT put behind F12.** They are in `Loop/LoopInventory.cs` 103-104 and `FireScene/WoodFireRig.cs` 338-339, not my files. Asked the Lead for the one-line grant; no answer yet.
+- **I edited files once more while my own run was going** (a diagnostic run I thought had ended; it was still in its cw31 part). That run was stopped and thrown away; every result here is from runs after a clean compile.
+- Not rerun on this build: cw44 on seeds 2, 3, 7, 13 (the gap code is unchanged with the nose rule off), cw34, cw22, cw38, cw39, cw29 + cw36, cw30, the windowed gates.
+
+### 1. The dark first picture after a death: BUG, mended (my file)
+
+- Cause: the black "Starting again ..." screen went the moment the scene was in. The fire rig was not set up yet, so no fire, a near black world and the gauge on the bare night. It is the same path as Alt+R; Alt+R only looked right when the machine was faster.
+- Now the black stays until the world is ready for 20 frames: the world rig ready, the crash and the hull's night laid, the hull fire over 0.5 kW, his body there, the rifle handed out or laid. Longest wait 20 s, then it goes with a "NOT ready" line in the log.
+- Proof: `reports/sleeper1/restart_cw31_cw36_seed1.txt` (PASS). At the first picture after a death: hull fire 9.07 kW, felt 26.2. Still: `reports/world/crash-watcher/restart_seed1_1_first_picture_after_a_death.png`.
+
+### 2. Test caption on the screen: BUG, mended from my file
+
+- `FireScene/Night/NightScene.cs` 116 says "(test caption) ..." at every lay. With F12 off my rig now takes any top line that starts with "(test caption)" off in the same frame. Gate: the top line reads '' after the restart, 1 taken off in that world.
+- Others of its kind in play code: none found ("test caption" appears only there).
+
+### 3. Search prompt beside the death line: BUG, my part mended
+
+- From the moment he falls the search aims at nothing and no ammo case is in reach (`CrashWatchDeath.Down`). Gate: checked while he lies dead. See the weak point for the HUD's own prompts.
+
+### 4. The word "magazine" in the pack: mended with a stand-in picture
+
+- A 64 px picture drawn in code (a bent box magazine, steel, a brass round on top), given to every pack view only where the HUD's own look has no picture for it. Art's picture replaces it by adding "magazine" to the HUD look's things. I have not looked at it on the pack itself: batch gates draw no HUD.
+
+### 5. Answers, no change
+
+- **"1.0 / 500 kg":** 500 is the default `limitKg` in `Inventory/View/CarrySettings.cs` 32, a balance number, not mine. The text is drawn by `Hud/World/WorldHud.cs` 142 (Coder 6). Hiding the number is a one-line change there.
+- **Bare test keys with F12 off, found by reading (not pressed):** I and F3 and H in `Loop/LoopInventory.cs` 103-105; I, F3, H in `FireScene/WoodFireRig.cs` 338-340; Insert and P in `Camp/PlayLog.cs` 73-74; H in `One/OneRig.cs` 180; F3 in `Hold/HoldRig.cs` 576. The terrain's F1 F2 F3 F8, the weather keys and my own panel keys already ask for Alt or F12.
+- **The flat panel at (22.5, -154.9):** not known. My first suspect is my own "Watcher gaze landing glow" (a flat quad with no fog, `CrashWatchRig.cs` 1324); the second the "Day edge haze" quads (`Weather/Look/DayLook.cs` 94). I wait for the object's name.
+- **Steep ground's look:** the ground shader already shows bare rock by slope (from 36 degrees, full at 46, `LoopTerrainSettings` rockOn, `Core/Shaders/GroundVertexLit.shader`). My reading, not measured: a face only 0.5 m high is smaller than the drawn ground's cells, so its drawn slope stays under 36 degrees. Showing it needs a finer rule in the terrain, no Art.
+
+### Gates on this build (0 exception lines, 0 compile errors)
+
+| gate | seed | result | file |
+|---|---|---|---|
+| cw31 + cw36 restart (death by itself, Alt+R) | 1 | PASS; black held 7.4 s and 6.8 s; W 0.2 s | `restart_cw31_cw36_seed1.txt` |
+| cw44 gaps, W in / S out | 1 | PASS; 22 closed, 13 walks, held 0 (nose rule off) | `gaps_cw44_seed1.txt` |

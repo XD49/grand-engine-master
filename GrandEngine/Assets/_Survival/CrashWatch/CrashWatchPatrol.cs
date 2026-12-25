@@ -164,7 +164,7 @@ namespace GE.Survival.CrashWatch
         }
         public Case CaseInReach()
         {
-            if (!one || one.Valley == null || !one.Valley.Player) return null;
+            if (!one || one.Valley == null || !one.Valley.Player || CrashWatchDeath.Down) return null;
             var me = one.Valley.Player.transform.position; Case best = null; float bd = S.ammoReachM;
             foreach (var c in Cases) { if (c.Empty) continue; float d = Flat(c.At - me).magnitude; if (d <= bd && Mathf.Abs(c.At.y - me.y) < 2.2f) { bd = d; best = c; } }
             return best;

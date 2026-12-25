@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.CrashWatch",
     "rootNamespace": "GE.Survival.CrashWatch",
-    "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Hold", "GE.Survival.Loop", "GE.Survival.Swarm", "GE.Survival.Items", "GE.Survival.Inventory", "GE.Survival.Camp", "GE.Survival.Move", "GE.Survival.WeatherLook", "GE.Survival.Rig", "GE.Survival.AnimMix", "Unity.InputSystem"],
+    "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Hold", "GE.Survival.Loop", "GE.Survival.Swarm", "GE.Survival.Items", "GE.Survival.Inventory", "GE.Survival.Inventory.View", "GE.Survival.Camp", "GE.Survival.Move", "GE.Survival.WeatherLook", "GE.Survival.Rig", "GE.Survival.AnimMix", "Unity.InputSystem"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
