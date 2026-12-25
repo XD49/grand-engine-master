@@ -480,11 +480,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             int ok = 0, heldN = 0;
             for (int i = 0; i < 5; i++)
             {
-                if (Flat(pl.position - a).magnitude > 0.8f) { yield return Walk42(back, 40f, $"back to his place {i}", false); if (Flat(pl.position - a).magnitude > 0.8f) { yield return Go32(a, 0.5f, 60f); } }
+                if (Flat(pl.position - a).magnitude > 0.8f) { yield return GateInput.LookAt(T.Camera, a + Vector3.up * 1.2f, 1f, 120); yield return Walk42(back, 40f, $"back to his place {i}", false); if (Flat(pl.position - a).magnitude > 0.8f) { yield return Go32(a, 0.5f, 60f); } }
                 yield return GateInput.LookAt(T.Camera, pts[Mathf.Min(1, pts.Count - 1)] + Vector3.up * 1.2f, 1f, 120);
                 yield return Walk42(pts, 40f, $"walk {i + 1}", false);
                 if (walkThrough42) ok++; heldN += walkHeld42;
                 Say($"  walk {i + 1} his place -> the pile, W and the mouse: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times, the way lost {walkSkip42 - walkPinch42} times (ground only), not closing while touching {walkPinch42} times; nearest the nose spots {walkNose42:0.00} m{(walkNose42 > 0.6f ? " (NOT a test of the nose)" : "")}; he ends {Flat(pl.position - b).magnitude:0.0} m from the pile");
+                { int kb = 0; float bd = 1e9f; for (int q = 0; q < back.Count; q++) { float dq = Flat(back[q] - pl.position).magnitude; if (dq < bd) { bd = dq; kb = q; } } yield return GateInput.LookAt(T.Camera, back[Mathf.Min(kb + 1, back.Count - 1)] + Vector3.up * 1.2f, 1f, 120); }   // 12-25: turn to the way back first (facing exactly away, the aim never turned him)
                 yield return Walk42(back, 40f, $"back {i + 1}", false);
                 Say($"  back {i + 1} the pile -> his place: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times");
             }
