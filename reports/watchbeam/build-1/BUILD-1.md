@@ -29,22 +29,23 @@ The 11 failed trips before that were the tester looking down at a fixed 40 degre
 | 0.4 kW | 16 s | w6 |
 | 0.1 kW | 29 s | w6 |
 
-All 9 were in flames 6 s after that. Wood set down when the fire was out did not catch, and the game says so. The words did turn to "Lasts the night" (trip 3 of w4 at 04:43, trip 1 of w6 at 03:26, both close to dawn).
+All 9 were in flames 6 s after that. Wood set down when the fire was out did not catch. The game says so: "the fire is out: the stick will not catch, it needs a flame" (trips 6 and 7 of w5, `facts/player_w5_lines.txt`; my own fact line shows only the words before it, "set the stick down"). The words did turn to "Lasts the night" (trip 3 of w4 at 04:43, trip 1 of w6 at 03:26, both close to dawn).
 
 Weak here: one kind of wood, one place, no wind at the fire, and the branch comes into the hand by the game's own call, not by F.
 
 ## Why the fire's words go missing
-The words show only behind F12 (the Lead's order of 25 Dec), so no player meets this now. There are three cases, each seen in the log:
+The words show only behind F12 (the Lead's order of 25 Dec), so no player meets this now. There are three cases, each seen in the log, and a short fourth:
 
 | State of the fire | What the log says | Seen in |
 |---|---|---|
 | **Burning low, embers under 0.5 kW** | the rule gives a fire under 0.5 kW no words (`fireKw`) | w5, w6 |
-| **Any strength, looked at from the edge** | the crosshair must be within about 12 to 13 degrees of a point 15 cm above the middle of the hot wood. The tester looks straight at the hottest piece, and with embers at 1.15, 1.03 and 0.6 kW that was 13 degrees off: the words went away, and at 0.6 kW they blinked | w4 |
+| **Looked at from the edge** (seen only on embers without a flame, 1.15 kW and less; by the code it holds for any strength) | the crosshair must be within 12 to 17 degrees (it grows with the fire's width; 13 on these) of a point 15 cm above the middle of the hot wood. The tester looks straight at the hottest piece, and with embers at 1.15, 1.03 and 0.6 kW that was 13 degrees off: the words went away, and at 0.6 kW they blinked | w4 |
 | **Out** | there is no fire to speak of | w5 |
+| **He has just turned to it** | no words until the first count is done, a moment | w4 to w6, e.g. w6 at 20:36 and 13:03 |
 
 **Fed again from embers:** the words stay away until the new wood catches: 17 s after it was laid at 0.4 kW, 30 s at 0.1 kW. In that time the fire tells him nothing, although the branch will catch and, in one case, last the night.
 
-**The first runs' trips 3 and 4:** I repeated them, pulling the tester's own stick out again (w5, FORCED). Trip 4 came out the same: 0.48 kW left in the fire, no words; the stick back in, 0.64 kW, words. Trip 3 did not: the words were there at 0.8 kW. Its 1.6 kW is over the limit, so the edge of the look is my best guess for it, not proved.
+**The first runs' trips 3 and 4:** I repeated them, pulling the tester's own stick out again (w5, FORCED). Trip 4 came out the same: 0.48 kW left in the fire, no words; the stick back in, 0.64 kW, words. Trip 3 did not come out the same. The nearest to it is trip 2 of w5 (a stick of 0.041 kg, 1.9 kW; there 0.04 kg, 1.6 kW), and there the words were present. That miss stays unexplained; the edge of the look is only a guess.
 
 Nothing is changed in the fire's words. If you want it, two small things in `FireScene/WoodFireLast.cs` would need your grant: measure the look to the nearest hot wood instead of the middle, and give embers under 0.5 kW a word of their own.
 
@@ -129,7 +130,7 @@ Limit 0.20 ms. Same laptop, the test alone, three runs each (`facts/forest_stand
 
 It was red on this laptop from the first version. The other PC noted 0.229 ms on 13 Dec, red too. Main has neither the forest code nor this test. The fire model is not touched.
 
-**Changed on the Lead's word:** 0.45 ms for the 100 burning trees, 1.15 ms for the stand of 1,000 (its old limit of 0.5 was never met either). The test names this laptop and says that 0.20 and 0.5 were the first aims and never met. With the editor's code set to debugging it only tells its numbers. With these limits: 0.251 and 0.675 ms, all 79 fire tests pass (26 Dec).
+**Changed on the Lead's word:** 0.45 ms for the 100 burning trees, 1.15 ms for the stand of 1,000 (its old limit of 0.5 was never met either). The test names this laptop and says that 0.20 and 0.5 were the first aims and never met. With the editor's code set to debugging it only tells its numbers. With these limits: 0.251 and 0.675 ms, all 79 fire tests pass (26 Dec 01:31; the last lines of `facts/forest_stand_test.txt`).
 
 ## Pictures and logs
 `1_old_way` old against new · `2_rifle` · `3_footprints` · `4_beam` · `5_wood_fire` · `6_wood_tree` · `7_editor_wood` before and after · `8_hull_fire` · `9_light_noon` · `10_light_night` · `11_fed` · `12_ground_noon` editor against build (all .jpg)

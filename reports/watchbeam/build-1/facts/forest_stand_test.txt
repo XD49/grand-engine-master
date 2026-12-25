@@ -11,3 +11,13 @@ first version 072addf82, debugging: exit 2 FOREST cost: 100 of 100 burning: 0.83
 first version 072addf82, release: exit 2 FOREST cost: 100 of 100 burning: 0.382 ms a tick; 1000 trees, 171 burning: 0.876 ms a tick cs-errors 0
 first version 072addf82, debugging: exit 2 FOREST cost: 100 of 100 burning: 1.041 ms a tick; 1000 trees, 171 burning: 2.298 ms a tick cs-errors 0
 now again (files put back), release: exit 2 FOREST cost: 100 of 100 burning: 0.395 ms a tick; 1000 trees, 171 burning: 0.994 ms a tick cs-errors 0
+
+More runs of the same code on the same laptop, editor code optimised, inside longer test runs:
+25 Dec 18:12  100 of 100 burning: 0.257 ms a tick; 1000 trees, 171 burning: 0.648 ms a tick
+25 Dec 18:53  100 of 100 burning: 0.299 ms a tick; 1000 trees, 171 burning: 0.653 ms a tick (the test alone)
+26 Dec 00:16  100 of 100 burning: 0.261 ms a tick; 1000 trees, 171 burning: 0.623 ms a tick
+One more file, 25 Dec 22:54, has 0.227 and 0.620; I did not note what it ran, so it is not in the range.
+
+With the limits 0.45 and 1.15 ms (31f05cccc), GE.Survival.Fire.Tests, whole:
+26 Dec 01:31  total="79" passed="79" failed="0" inconclusive="0" skipped="0"
+              100 of 100 burning: 0.251 ms a tick; 1000 trees, 171 burning: 0.675 ms a tick

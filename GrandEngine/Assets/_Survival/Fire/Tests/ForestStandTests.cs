@@ -89,7 +89,7 @@ namespace GE.Survival.Fire.Tests
         }
 
         // cost: 100 trees all burning, and a 1,000-tree stand with a 100-tree front. Limits 0.45 and 1.15 ms a tick (Lead 12-25), measured on the
-        // laptop with a Ryzen 5 5600H (RTX 3060), editor code optimised: 0.26 to 0.40 and 0.62 to 1.01 in eight runs, the first version among them.
+        // laptop with a Ryzen 5 5600H (RTX 3060), editor code optimised: 0.25 to 0.40 and 0.62 to 1.01 (every run: reports/watchbeam/build-1/facts/forest_stand_test.txt).
         // The first aim was 0.20 (and 0.5): no commit ever met it. With the editor's code set to debugging the same code takes 0.8 to 1.3 (2.2 to
         // 3.5), which says nothing about the forest, so there the test only tells its numbers.
         [Test]
