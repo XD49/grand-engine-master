@@ -1,0 +1,67 @@
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace GE.Survival.FireScene.Tests
+{
+    // CRIB-1 (the Lead 12-26): the crib's rule must still go red on a real pop. First pieces moved by hand, one condition each; then logs set inside
+    // each other in the game's own simulation.
+    public class WoodRiseTests
+    {
+        WoodFire w; Scene scene;
+        [SetUp] public void Make() { w = new WoodFire(null); }
+        [TearDown] public void Drop() { WoodBodies.SceneMaker = null; if (scene.IsValid()) EditorSceneManager.ClosePreviewScene(scene); }
+        WoodPiece Log(float y, float x = 0f) { var p = w.Make("log", 0.1f, new Vector3(x, y, -0.25f), new Vector3(x, y, 0.25f)); p.Layout(); w.Pieces.Add(p); return p; }
+        static void Up(WoodPiece p, float a, float b) { p.A.y += a; p.B.y += b; p.Layout(); }
+        // one log goes up by 5 cm in upS while two others come down by downM; true = the rule fails it
+        bool Moved(float upS, float downM, out string line, float endA = 1f)
+        {
+            var a = Log(0.4f); var o1 = Log(0.5f, 0.3f); var o2 = Log(0.5f, -0.3f); var rw = new WoodRise(); rw.Start(new[] { a, o1, o2 }); float t = 0f; int N = Mathf.RoundToInt(upS / 0.02f);
+            for (int i = 0; i < 100; i++) rw.Step(t += 0.02f, w.Pieces.Contains);
+            for (int i = 0; i < N; i++) { Up(o1, -downM / N, -downM / N); Up(o2, -downM / N, -downM / N); Up(a, 0.05f / N * endA, 0.05f / N * (2f - endA)); rw.Step(t += 0.02f, w.Pieces.Contains); }
+            for (int i = 0; i < 100; i++) rw.Step(t += 0.02f, w.Pieces.Contains);
+            line = rw.Line; Debug.Log("RISE " + line); return rw.Fail;
+        }
+        [Test] public void ARiseThePileDoesNotPayForIsAPop() { Assert.That(Moved(0.5f, 0f, out var s), Is.True, s); }
+        [Test] public void ARisePaidByHalfIsAPop() { Assert.That(Moved(0.5f, 0.0125f, out var s), Is.True, s); }
+        [Test] public void ARiseCarriedByAFallingPileIsNot() { Assert.That(Moved(0.5f, 0.05f, out var s), Is.False, s); }
+        [Test] public void ACarriedRiseOverASecondIsAPop() { Assert.That(Moved(1.5f, 0.05f, out var s), Is.True, s); }
+        [Test] public void ACarriedRiseFasterThanHalfAMetreASecondIsAPop() { Assert.That(Moved(0.06f, 0.05f, out var s), Is.True, s); }
+        [Test] public void ALeverStillPasses() { Assert.That(Moved(0.5f, 0f, out var s, 0f), Is.False, s); }
+
+        [Test]
+        public void TheEndThatIsAshDoesNotCount()
+        {
+            // the B half is ash; the piece turns about the middle of what is left: only the ash end goes up
+            var p = Log(0.4f); int n = p.S.Length; Assume.That(n, Is.GreaterThanOrEqualTo(2)); for (int i = n / 2; i < n; i++) p.S[i].S = SegState.Ash; float f = n / 2 / (float)n * 0.5f;
+            var rw = new WoodRise(); rw.Start(new[] { p }); float t = 0f; for (int i = 0; i < 25; i++) { Up(p, -f * 0.01f, (1f - f) * 0.01f); rw.Step(t += 0.02f, w.Pieces.Contains); }
+            Assert.That(p.Mid.y, Is.GreaterThan(0.45f), "the old middle did rise"); Assert.That(rw.Pops + rw.Tips, Is.EqualTo(0), rw.Line);
+        }
+        [Test]
+        public void TurningToAshIsNotARise()
+        {
+            // a leaning log loses its low part: the middle of the wood left lies higher, but nothing moved
+            var p = Log(0.4f); Up(p, -0.2f, 0.2f); var rw = new WoodRise(); rw.Start(new[] { p }); rw.Step(0.02f, w.Pieces.Contains); p.S[0].S = SegState.Ash; for (int i = 2; i < 60; i++) rw.Step(i * 0.02f, w.Pieces.Contains);
+            Assert.That(rw.Pops + rw.Tips + rw.Falls, Is.EqualTo(0), rw.Line);
+        }
+
+        // A log set 6 cm inside the one under it and let go: the simulation pushes it out. drop > 0: two more logs fall beside it at the same time.
+        string PushedOut(float drop, out bool fail, out float up)
+        {
+            WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; }; var bodies = new WoodBodies(w, (x, z) => 0f, () => null);
+            WoodPiece Lay(float y, Vector3 at, Vector3 dir) { float len = 0.5f; foreach (var k in WoodFire.Kinds) if (k.kind == "log") len = k.len; var p = w.Make("log", 0.1f, at - dir * len * 0.5f, at + dir * len * 0.5f); p.A.y = p.B.y = y < 0f ? p.R + WoodBodies.DropM : y; p.Layout(); w.Pieces.Add(p); bodies.Sync(); return p; }
+            void Run(float s, WoodRise rw, ref float t) { for (float u = 0f; u < s; u += 0.02f) { bodies.Fixed(0.02f); t += 0.02f; rw?.Step(t, w.Pieces.Contains); } }
+            float t0 = 0f; var under = Lay(-1f, Vector3.zero, Vector3.forward); bodies.Put(under, false); bodies.Put(under, true); Run(2f, null, ref t0);
+            var a = Lay(under.Mid.y + under.R * 2f - 0.06f, Vector3.zero, Vector3.right); var list = new List<WoodPiece> { under, a };
+            if (drop > 0f) { list.Add(Lay(under.R + drop, new Vector3(0f, 0f, 1.2f), Vector3.right)); list.Add(Lay(under.R + drop, new Vector3(0f, 0f, -1.2f), Vector3.right)); }
+            float y0 = a.Mid.y; for (int i = 1; i < list.Count; i++) bodies.Put(list[i], false); foreach (var p in list) bodies.Rest.Wake(bodies.Of(p), "test");
+            var r = new WoodRise(); r.Start(list, t0); Run(2f, r, ref t0); fail = r.Fail; up = a.Mid.y - y0; string s1 = $"set 6 cm inside, drop {drop:0.00} m: it went up {up:0.000} m; {r.Line}"; Debug.Log("RISE PUSHED " + s1); return s1;
+        }
+        [Test] public void ALogReallyPushedOutOfAnotherIsAPop() { string s = PushedOut(0f, out bool fail, out float up); Assert.That(up, Is.GreaterThan(WoodRise.PopFailM), "it was not pushed out: the test proves nothing. " + s); Assert.That(fail, Is.True, s); }
+        // what the rule cannot see: a push out while other wood falls. Only says so in the log; by hand.
+        [Test, Explicit("a question, not a check")] public void APushOutWhileOtherLogsFall([Values(0.05f, 0.2f, 0.5f)] float drop) { string s = PushedOut(drop, out bool fail, out _); Assert.Pass((fail ? "POP: " : "NOT SEEN: ") + s); }
+    }
+}

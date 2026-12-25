@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace GE.Survival.FireScene.Tests
 {
     // FIRE2-REST crib (the Lead 12-12): the gate's log cabin built on flat snow with the bodies alone (no scene), lit, burned down.
-    // The crib run classes rises over 2 cm (RiseWatch: tip passes, a pop over 3 cm fails); logs how deep settled pieces sit inside each
+    // The crib run classes rises over 2 cm (WoodRise: a tip and a rise paid by the falling pile pass, a pop over 3 cm fails); logs how deep settled pieces sit inside each
     // other (on the colliders) and the most a frozen piece hangs over what holds it. 5 jittered seeds (the headless crib is chaotic)
     public class CribProbeTests
     {
@@ -104,7 +104,7 @@ namespace GE.Survival.FireScene.Tests
             }
             var log = new System.Text.StringBuilder();
             log.AppendLine($"crib built: top {Top():0.00} m, settled inside each other {bodies.Deepest(out var who0, true):0.000} m ({who0})");
-            var rw = new RiseWatch(); rw.Start(crib);
+            var rw = new RiseWatch(); rw.Start(crib); var rise = new WoodRise(); rise.Start(crib);   // rw: the rule before CRIB-1, only told
             foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
             float inside = 0f, insideAny = 0f, hang = 0f; string inWho = "", hangWho = ""; float t = 0f;
             for (int min = 1; min <= 40; min++)
@@ -112,7 +112,7 @@ namespace GE.Survival.FireScene.Tests
                 for (int k = 0; k < 600; k++)
                 {
                     w.Step(0.1f, Vector2.zero, 0f); bodies.AfterModelStep(); bodies.Sync();
-                    for (int f = 0; f < 5; f++) bodies.Fixed(0.02f);
+                    for (int f = 0; f < 5; f++) { bodies.Fixed(0.02f); rise.Step(t + (f + 1) * 0.02f, w.Pieces.Contains); }
                     t += 0.1f;
                     if (k % 5 != 0) continue;
                     foreach (var p in crib)
@@ -129,10 +129,11 @@ namespace GE.Survival.FireScene.Tests
                 log.AppendLine($"{min,2} min | {w.Pieces.Count,2} left | {burning,2} burning | {awake,2} awake | top {Top():0.00} | woken {bodies.Rest.Woken} | pushed up by the simulation {bodies.UpBySim} (most {bodies.UpSimMaxM:0.000} m)");
                 if (w.Pieces.Count == 0 || burning == 0 && min > 3) break;
             }
-            log.AppendLine($"MODE {mode} SEED {seed} {rw.Line}");
+            log.AppendLine($"MODE {mode} SEED {seed} {rise.Line}");
+            log.AppendLine($"MODE {mode} SEED {seed} by the rule before CRIB-1: {(rw.Fail ? "FAIL" : "PASS")}, {rw.Line}");
             log.AppendLine($"MODE {mode} SEED {seed} settled inside each other most {inside:0.000} m ({inWho}); while awake most {insideAny:0.000} m; most hanging {hang:0.000} m ({hangWho}); woken {bodies.Rest.Woken}");
             Debug.Log("CRIB PROBE\n" + log);
-            Assert.That(rw.Fail, Is.False, "a pop over 3 cm: " + rw.PopWho + "\n" + log);
+            Assert.That(rise.Fail, Is.False, "a pop over 3 cm: " + rise.PopWho + "\n" + log);
             Assert.That(inside, Is.LessThanOrEqualTo(0.06f), "a settled piece over 6 cm inside another (the guard): " + inWho + "\n" + log);
         }
     }

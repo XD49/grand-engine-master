@@ -1,0 +1,81 @@
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using UnityEngine;
+
+namespace GE.Survival.FireScene
+{
+    // FIRE2-REST (the Lead 12-12), CRIB-1 (the Lead 12-26): a piece rising over 2 cm above the lowest it has been, classed. Looked at every physics step.
+    //   TIP: a lever: the lower end rose under 1.5 cm AND under a quarter of the higher end's rise (or stayed, or went down). Real wood, passes.
+    //   FALL: carried up by a pile that falls over: 1 s or less from the lowest to here, never faster than 0.5 m/s, and the rest of the pile
+    //   fell enough meanwhile to pay for it (weight times height). Passes.
+    //   POP: any other rise: the whole piece lifted (pushed out of another piece, bounced). A pop over 3 cm is a FAIL.
+    // Counted on the wood that is left: a part that is ash has no body and is not drawn, so its end does not count, and a part turning to ash
+    // moves nothing (heights here are the sum of the real moves of the parts still there).
+    // The crib test goes by this. RiseWatch, the rule before it (no FALL, by the two ends whether ash or not), still serves Fire2RestGate.
+    public sealed class WoodRise
+    {
+        public const float RiseM = 0.02f, PopFailM = 0.03f, LowEndM = 0.015f, LowEndShare = 0.25f, FallS = 1f, FallMs = 0.5f, StepM = 0.001f;
+        const int Back = 128;   // steps kept (2.5 s at 0.02 s: more than FallS)
+        sealed class Track
+        {
+            public WoodPiece P; public Vector3 A, B; public float H, HA, HB, Kg;                 // heights moved since the start, weight left
+            public float Low, LowA, LowB, LowT, Peak, Mark, MarkT, Fast, Paid; public int LowN;
+            public readonly float[] Hs = new float[Back], Ks = new float[Back];
+        }
+        readonly List<Track> all = new List<Track>(); readonly HashSet<WoodPiece> popped = new HashSet<WoodPiece>(), fell = new HashSet<WoodPiece>(); int n; float last;
+        public int Tips, Falls, Pops; public float TipMax, FallMax, PopMax; public string PopWho = "";
+        public readonly List<string> PopEvents = new List<string>(), FallEvents = new List<string>();
+        public System.Func<WoodPiece, string> Context;   // what a pop's line adds (a gate: the piece's last wakes)
+
+        public void Start(IEnumerable<WoodPiece> pieces, float t = 0f)
+        {
+            all.Clear(); popped.Clear(); fell.Clear(); n = 0; last = t;
+            foreach (var p in pieces) { var k = new Track { P = p, A = p.A, B = p.B, Kg = Left(p, out _, out _), LowT = t, MarkT = t }; k.Ks[0] = k.Kg; all.Add(k); }
+        }
+        // the weight that is not ash, and where along the piece it begins and ends (0 to 1)
+        static float Left(WoodPiece p, out float from, out float to)
+        {
+            float kg = 0f; int a = -1, b = -1; for (int i = 0; i < p.S.Length; i++) if (p.S[i].S != SegState.Ash) { if (a < 0) a = i; b = i; kg += p.S[i].Kg; }
+            from = a < 0 ? 0f : (float)a / p.S.Length; to = (b + 1f) / p.S.Length; return a < 0 ? 0f : kg;
+        }
+        // every physics step, t in seconds; left: is the piece still in the world
+        public void Step(float t, System.Func<WoodPiece, bool> left)
+        {
+            n++; float dt = Mathf.Max(1e-4f, t - last); last = t;
+            foreach (var k in all)
+            {
+                float was = k.H; k.Kg = 0f;
+                if (left(k.P))
+                {
+                    k.Kg = Left(k.P, out float f0, out float f1);
+                    if (k.Kg > 0f) { float a = Mathf.Lerp(k.P.A.y, k.P.B.y, f0) - Mathf.Lerp(k.A.y, k.B.y, f0), b = Mathf.Lerp(k.P.A.y, k.P.B.y, f1) - Mathf.Lerp(k.A.y, k.B.y, f1); k.HA += a; k.HB += b; k.H += (a + b) * 0.5f; }
+                    k.A = k.P.A; k.B = k.P.B;
+                }
+                k.Hs[n % Back] = k.H; k.Ks[n % Back] = k.Kg; k.Fast = Mathf.Max(k.Fast, (k.H - was) / dt);
+            }
+            foreach (var k in all) if (k.Kg > 0f) Class(k, t);
+        }
+        void Class(Track k, float t)
+        {
+            if (k.H < k.Low) { k.Low = k.H; k.LowA = k.HA; k.LowB = k.HB; k.Peak = k.Mark = k.H; }
+            // still lying at its lowest (within 1 mm): the rise has not begun
+            if (k.H < k.Low + StepM && k.Peak < k.Low + StepM) { k.LowT = k.MarkT = t; k.LowN = n; k.Fast = 0f; k.Paid = 0f; return; }
+            if (k.H <= k.Peak) return; k.Peak = k.H; float up = k.H - k.Low;
+            if (k.H >= k.Mark + StepM) { k.Mark = k.H; k.MarkT = t; }
+            if (up <= RiseM) return;
+            float dA = k.HA - k.LowA, dB = k.HB - k.LowB, lo = Mathf.Min(dA, dB), hi = Mathf.Max(dA, dB);
+            if (lo < LowEndM && lo < hi * LowEndShare) { Tips++; TipMax = Mathf.Max(TipMax, up); return; }
+            string who = $"{k.P.Kind} {k.P.Id} at {t / 60f:0.0} min";
+            float took = k.MarkT - k.LowT, cost = k.Kg * up; k.Paid = n - k.LowN < Back ? Fell(k) : 0f;
+            string line = $"{who}: up {up:0.000} m in {took:0.00} s, ends {dA:+0.000;-0.000} / {dB:+0.000;-0.000} m, at most {k.Fast:0.00} m/s, the rest fell {k.Paid / Mathf.Max(1e-6f, cost):0.0} times what it took";
+            if (took <= FallS + 1e-3f && k.Fast <= FallMs && k.Paid >= cost) { Falls++; FallMax = Mathf.Max(FallMax, up); if (up > PopFailM && fell.Add(k.P)) FallEvents.Add(line); return; }
+            Pops++; if (up > PopMax) { PopMax = up; PopWho = who; }
+            if (popped.Add(k.P)) PopEvents.Add(line + (Context != null ? $" [last wakes: {Context(k.P)}]" : ""));
+        }
+        // weight times height the other pieces came down since this one was lowest (what burnt away meanwhile does not count as a fall)
+        float Fell(Track k) { float s = 0f; int i = k.LowN % Back; foreach (var q in all) if (q != k) s += Mathf.Min(q.Ks[i], q.Kg) * (q.Hs[i] - q.H); return s; }
+
+        public bool Fail => PopMax > PopFailM;
+        public string Line => $"rises over 2 cm: tips {Tips} (most {TipMax:0.000} m), carried up by a falling pile {Falls} (most {FallMax:0.000} m), pops {Pops} (most {PopMax:0.000} m {PopWho})" + (FallEvents.Count > 0 ? "; carried over 3 cm: " + string.Join("; ", FallEvents) : "") + (PopEvents.Count > 0 ? "; popped: " + string.Join("; ", PopEvents) : "");
+    }
+}

@@ -50,7 +50,7 @@ namespace GE.Survival.FireScene.Tests
                 string kind = layer < 6 ? "log" : "branch"; var along = layer % 2 == 0 ? fx : fz; var across = layer % 2 == 0 ? fz : fx;
                 crib.Add(Put(kind, across * 0.17f, along)); Settle(); crib.Add(Put(kind, across * -0.17f, along)); Settle();
             }
-            var rw = new RiseWatch(); rw.Start(crib); foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
+            var rw = new WoodRise(); rw.Start(crib); foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
             var fine = new Dictionary<WoodPiece, List<(float t, Pose p)>>(); foreach (var p in crib) fine[p] = new List<(float, Pose)>();
             var wakes = new List<(float t, WoodPiece p, string why)>(); float t = 0f, now = 0f; bodies.Rest.OnWakeWhy = (b, why) => wakes.Add((now, b.P, why));
             for (int min = 1; min <= 40; min++)
@@ -58,19 +58,18 @@ namespace GE.Survival.FireScene.Tests
                 for (int k = 0; k < 600; k++)
                 {
                     now = t; w.Step(0.1f, Vector2.zero, 0f); bodies.AfterModelStep(); bodies.Sync();
-                    for (int f = 0; f < 5; f++) { now = t + (f + 1) * 0.02f; bodies.Fixed(0.02f); foreach (var p in crib) if (w.Pieces.Contains(p)) fine[p].Add((now, Of(p))); }
-                    t += 0.1f; if (k % 5 == 0) foreach (var p in crib) if (w.Pieces.Contains(p)) rw.Check(p, t / 60f);
+                    for (int f = 0; f < 5; f++) { now = t + (f + 1) * 0.02f; bodies.Fixed(0.02f); foreach (var p in crib) if (w.Pieces.Contains(p)) fine[p].Add((now, Of(p))); rw.Step(now, w.Pieces.Contains); }
+                    t += 0.1f;
                 }
                 int burning = 0; foreach (var p in w.Pieces) if (p.AnyBurning) burning++; if (w.Pieces.Count == 0 || burning == 0 && min > 3) break;
             }
-            int thrown = 0; float tipMs = 0f; string tipWho = "none"; foreach (var p in crib) { var L = fine[p]; float m = 0f, at = 0f; for (int i = 5; i < L.Count; i++) { float v = Mathf.Max(L[i].p.A.y - L[i - 5].p.A.y, L[i].p.B.y - L[i - 5].p.B.y) / 0.1f; if (v > m) { m = v; at = L[i].t; } } if (m > 2f) thrown++; if (m > tipMs) { tipMs = m; tipWho = $"{p.Kind} {p.Id} at {at:0.0} s"; } }
-            int woodThrown = 0; var ends = new System.Text.StringBuilder(); foreach (var p in crib)
+            int thrown = 0; float tipMs = 0f; string tipWho = "none"; var ends = new System.Text.StringBuilder(); foreach (var p in crib)
             {
-                var L = fine[p]; float m = 0f, at = 0f, low = 1e9f, cgUp = 0f, cgAt = 0f, cgMs = 0f; for (int i = 0; i < L.Count; i++) { float y = L[i].p.Cg.y; if (i > 0 && L[i].p.Left != L[i - 1].p.Left) low = 1e9f; if (y < low) low = y; else if (y - low > cgUp) { cgUp = y - low; cgAt = L[i].t; } if (i < 5 || L[i].p.Left != L[i - 5].p.Left) continue; float v = Mathf.Max(L[i].p.WA.y - L[i - 5].p.WA.y, L[i].p.WB.y - L[i - 5].p.WB.y) / 0.1f; if (v > m) { m = v; at = L[i].t; } cgMs = Mathf.Max(cgMs, (y - L[i - 5].p.Cg.y) / 0.1f); }
-                if (m > 2f) woodThrown++; if (m > 1f || cgUp > 0.02f) ends.AppendLine($"  WOOD LEFT {p.Kind} {p.Id}: an end of the wood that is left up at {m:0.0} m/s at most ({at:0.0} s, {L[Mathf.Max(0, L.FindIndex(x => x.t >= at))].p.Left} of {p.S.Length} parts left); its centre of weight up {cgUp:0.000} m at most (by {cgAt:0.0} s), {cgMs:0.0} m/s");
+                var L = fine[p]; float m = 0f, at = 0f, low = 1e9f, cgUp = 0f, cgAt = 0f, cgMs = 0f; for (int i = 0; i < L.Count; i++) { float y = L[i].p.Cg.y; if (i > 0 && L[i].p.Left != L[i - 1].p.Left) low = 1e9f; if (y < low) low = y; else if (y - low > cgUp) { cgUp = y - low; cgAt = L[i].t; } if (i < 5 || L[i].p.Left == 0) continue; var (e0, e1) = EndsAs(L[i - 5].p, L[i].p.St); float v = Mathf.Max(L[i].p.WA.y - e0.y, L[i].p.WB.y - e1.y) / 0.1f; if (v > m) { m = v; at = L[i].t; } if (L[i].p.Left == L[i - 5].p.Left) cgMs = Mathf.Max(cgMs, (y - L[i - 5].p.Cg.y) / 0.1f); }
+                if (m > 2f) thrown++; if (m > tipMs) { tipMs = m; tipWho = $"{p.Kind} {p.Id} at {at:0.0} s"; } if (m > 1f || cgUp > 0.02f) ends.AppendLine($"  WOOD LEFT {p.Kind} {p.Id}: an end of the wood that is left up at {m:0.0} m/s at most ({at:0.0} s, {L[Mathf.Max(0, L.FindIndex(x => x.t >= at))].p.Left} of {p.S.Length} parts left); its centre of weight up {cgUp:0.000} m at most (by {cgAt:0.0} s), {cgMs:0.0} m/s");
             }
-            ends.Insert(0, $"SEED {seed}, counted on the wood that is left (ash parts have no body and are not drawn): thrown {woodThrown}\n"); Debug.Log("CRIB1 " + ends.ToString().Split('\n')[0]);
-            string head = $"SEED {seed} (sure catch {w.Set.sureCatchS:0} s, least weight {WoodBodies.MinKg:0.00} kg, taken apart at {WoodBodies.ApartMs:0.00} m/s): burnt {t / 60f:0.0} min; thrown (an end up faster than 2 m/s over 0.1 s): {thrown}, fastest end up {tipMs:0.0} m/s, {tipWho}; {rw.Line}"; Debug.Log("CRIB1 " + head); string file = Path.Combine(dir, "facts.txt"); File.AppendAllText(file, head + "\n" + ends);
+            ends.Insert(0, $"SEED {seed}, counted on the wood that is left (ash parts have no body and are not drawn): thrown {thrown}\n"); Debug.Log("CRIB1 " + ends.ToString().Split('\n')[0]);
+            string head = $"SEED {seed} (sure catch {w.Set.sureCatchS:0} s, least weight {WoodBodies.MinKg:0.00} kg, taken apart at {WoodBodies.ApartMs:0.00} m/s): burnt {t / 60f:0.0} min; thrown (an end of the wood that is left up faster than 2 m/s over 0.1 s): {thrown}, fastest end up {tipMs:0.0} m/s, {tipWho}; {rw.Line}"; Debug.Log("CRIB1 " + head); string file = Path.Combine(dir, "facts.txt"); File.AppendAllText(file, head + "\n" + ends);
             foreach (var p in crib)
             {
                 // the largest rise of its middle over the lowest it has been, and how fast it went
@@ -94,6 +93,8 @@ namespace GE.Survival.FireScene.Tests
                 Shot(crib, fine, p, tf, true, $"{say}\nWIDE, {tf:0.00} s, from a standing man's eyes 2.5 m away", Path.Combine(dir, $"seed{seed}_{p.Kind}{p.Id}_4_wide.png"));
             }
         }
+        // the ends a pose had, taken for the parts that are left later: so a part turning to ash is no move, and no move is left out
+        static (Vector3, Vector3) EndsAs(Pose p, byte[] st) { int n = st.Length, a = System.Array.FindIndex(st, x => x != 9), b = System.Array.FindLastIndex(st, x => x != 9); return (Vector3.Lerp(p.A, p.B, (float)a / n), Vector3.Lerp(p.A, p.B, (b + 1f) / n)); }
         static Vector3 Mid(Pose p) => (p.A + p.B) * 0.5f;
         static string V(Vector3 v) => $"{v.x:0.000} {v.y:0.000} {v.z:0.000}";
         void Shot(List<WoodPiece> crib, Dictionary<WoodPiece, List<(float t, Pose p)>> fine, WoodPiece who, float at, bool wide, string words, string file)
