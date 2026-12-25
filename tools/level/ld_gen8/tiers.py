@@ -36,7 +36,7 @@ def gates(d,ok,re,band,lo,hi):   # the places of 60 m across that shut off the m
         if pr[v]<0: continue
         f[pr[v]]+=f[v]
     zz,xx=np.divmod(np.arange(m*m),m); hh=d['H'][np.minimum(zz*s+1,n-1),np.minimum(xx*s+1,n-1)]; far=np.hypot(zz*s-d['i'][0],xx*s-d['i'][1])*C>150
-    cand=np.where((f>=.02*tot)&(hh>=lo-60)&(hh<=hi)&far)[0]; cand=cand[np.argsort(-f[cand])]; keep=[]
+    cand=np.where((f>=.02*tot)&(hh<=hi)&far)[0]; cand=cand[np.argsort(-f[cand])]; keep=[]
     for v in cand:
         if all(np.hypot(zz[v]-zz[k],xx[v]-xx[k])*12>30 for k in keep): keep.append(v)
     res=[]; yy,xq=np.mgrid[-K:K+1,-K:K+1]; disc=np.hypot(yy,xq)*C<=R

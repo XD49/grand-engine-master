@@ -38,6 +38,11 @@ def main():
         if q: G+=[(r['band'],b) for i,b in enumerate(q['best']) if b['shuts']>=5 and all(np.hypot(b['x']-a['x'],b['z']-a['z'])>60 for a in q['best'][:i])]
     marks(m,d,o['top'],False)
     for k,b in G: a,q=m.p(b['x'],b['z']); m.g.ellipse((a-15,q-15,a+15,q+15),fill=(214,196,120),outline=INK,width=4); m.keep(b['x'],b['z'],17)
-    for k,b in G: m.tag(b['x'],b['z'],f"{b['shuts']:.0f} %, tier {k}",24)
+    U=[]
+    for k,b in G:
+        u=next((u for u in U if np.hypot(u[0]-b['x'],u[1]-b['z'])<60),None)
+        if u: u[2].append(f"{b['shuts']:.0f} % of {k}")
+        else: U.append([b['x'],b['z'],[f"{b['shuts']:.0f} % of tier {k}"]])
+    for x,z,q in U: m.tag(x,z,', '.join(q),24)
     sheet('Where a guardian could shut the way',['The big mountain on the round 8 km land, seed 1.',NOTE],[(m.im,'Share of the part he can reach there',[('dot',(214,196,120),'60 m across, shuts this much'),('box',t8(3),'Tier 4, on foot'),('box',t8(5),'Tiers 5 to 7: only with hands'),('box',t8(7),'Tier 8: not even with hands')])],f'{O}/gates_seed1.png')
 main()

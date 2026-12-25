@@ -8,7 +8,7 @@ Pictures: `ramp_still.png` (the ramp), `map8_compare.png` (today against new), `
 
 ## Faults first
 
-1. **He can no longer walk to the top of the big mountain.** On foot, up to 42 degrees, he stops at 366-396 m of about 760 m. On today's land (seeds 1-3) he can walk to the highest point. Climbing with bare hands, up to 60 degrees, he reaches the top on seeds 2, 3 and 4 only. On 1, 5 and 6 he stops at 631-647 m. (The Checker's numbers, on the coarse 9.8 m land.)
+1. **He can no longer walk to the top of the big mountain.** On foot, up to 42 degrees, he stops at 366-396 m of about 760 m. On today's land (seeds 1-3) he can walk to the highest point. Climbing with bare hands, up to 60 degrees, he reaches the top on seeds 2, 3 and 4 only. On 1, 5 and 6 he stops at 631-647 m. (The Checker's numbers, on the coarse 9.8 m land.) **Corrected 25 Dec: on the finer 4 m land bare hands reach the top on none of seeds 1 to 5. They stop at 647, 531, 458, 500 and 538 m (LD-TIERS-1).**
 2. **My line "he can walk any way for 3 km" was wrong.** The storm is 1.7-2.2 km from the start on its nearest side. It is 3 km or more away in only 54-63% of directions. An 8 km circle with the start off the middle cannot do better.
 3. **Every place moves.** Seed 1 is a new land. The crash, the first sleeper, the scouts, the cover rocks and the cliff line must all be fitted again. I have not done that.
 4. **The Watcher still sees most of it.** 56-69% of the land, and 78-83% within 2.5 km of the start. The cover rocks stay needed.

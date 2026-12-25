@@ -38,7 +38,7 @@
      "bearing": 222,
      "way": "south-west",
      "walk": 0.0,
-     "hand": 1.2,
+     "hand": 1.4,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -50,9 +50,9 @@
      "largest": 4.85,
      "bearing": 252,
      "way": "west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 96
     },
     {
@@ -63,9 +63,9 @@
      "largest": 3.23,
      "bearing": 67,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 95
     },
     {
@@ -76,9 +76,9 @@
      "largest": 7.73,
      "bearing": 77,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -91,9 +91,9 @@
      "largest": 0.61,
      "bearing": 16,
      "way": "north",
-     "walk": 3.3,
-     "hand": 5.4,
-     "walk_largest": 3.3,
+     "walk": 3.9,
+     "hand": 6.5,
+     "walk_largest": 3.9,
      "foot": 97
     },
     {
@@ -104,9 +104,9 @@
      "largest": 1.98,
      "bearing": 125,
      "way": "south-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 90
     },
     {
@@ -117,9 +117,9 @@
      "largest": 1.29,
      "bearing": 31,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 91
     },
     {
@@ -130,9 +130,9 @@
      "largest": 1.26,
      "bearing": 85,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 89
     }
    ],
@@ -145,9 +145,9 @@
      "largest": 0.21,
      "bearing": 5,
      "way": "north",
-     "walk": 5.1,
+     "walk": 6.1,
      "hand": null,
-     "walk_largest": 5.1,
+     "walk_largest": 6.1,
      "foot": 100
     },
     {
@@ -158,9 +158,9 @@
      "largest": 1.13,
      "bearing": 356,
      "way": "north",
-     "walk": 9.6,
-     "hand": 11.4,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 13.6,
+     "walk_largest": 11.5,
      "foot": 81
     },
     {
@@ -171,9 +171,9 @@
      "largest": 0.77,
      "bearing": 138,
      "way": "south-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 78
     },
     {
@@ -184,9 +184,9 @@
      "largest": 0.51,
      "bearing": 116,
      "way": "south-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 67
     }
    ],
@@ -199,9 +199,9 @@
      "largest": 0.01,
      "bearing": 7,
      "way": "north",
-     "walk": 8.5,
+     "walk": 10.2,
      "hand": null,
-     "walk_largest": 8.5,
+     "walk_largest": 10.2,
      "foot": 100
     },
     {
@@ -212,9 +212,9 @@
      "largest": 0.18,
      "bearing": 6,
      "way": "north",
-     "walk": 9.6,
-     "hand": 13.0,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 15.5,
+     "walk_largest": 11.5,
      "foot": 50
     },
     {
@@ -225,9 +225,9 @@
      "largest": 0.61,
      "bearing": 131,
      "way": "south-east",
-     "walk": 20.1,
-     "hand": 19.2,
-     "walk_largest": 21.7,
+     "walk": 24.0,
+     "hand": 23.0,
+     "walk_largest": 25.9,
      "foot": 24
     },
     {
@@ -238,9 +238,9 @@
      "largest": 2.03,
      "bearing": 114,
      "way": "south-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 4
     }
    ]
@@ -360,7 +360,7 @@
      "bearing": 71,
      "way": "east",
      "walk": 0.0,
-     "hand": 1.2,
+     "hand": 1.4,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -372,9 +372,9 @@
      "largest": 7.25,
      "bearing": 116,
      "way": "south-east",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 91
     },
     {
@@ -385,9 +385,9 @@
      "largest": 3.16,
      "bearing": 119,
      "way": "south-east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 86
     },
     {
@@ -398,9 +398,9 @@
      "largest": 4.74,
      "bearing": 120,
      "way": "south-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 47
     }
    ],
@@ -414,7 +414,7 @@
      "bearing": 72,
      "way": "east",
      "walk": 0.0,
-     "hand": 1.2,
+     "hand": 1.4,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -426,9 +426,9 @@
      "largest": 5.72,
      "bearing": 123,
      "way": "south-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 88,
      "sight": {
       "seen": 41,
@@ -451,9 +451,9 @@
      "largest": 2.47,
      "bearing": 125,
      "way": "south-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 62,
      "sight": {
       "seen": 36,
@@ -476,9 +476,9 @@
      "largest": 2.03,
      "bearing": 114,
      "way": "south-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 4,
      "sight": {
       "seen": 50,
@@ -504,7 +504,7 @@
      "bearing": 73,
      "way": "east",
      "walk": 0.0,
-     "hand": 1.2,
+     "hand": 1.4,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -516,9 +516,9 @@
      "largest": 5.17,
      "bearing": 122,
      "way": "south-east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 82
     },
     {
@@ -529,9 +529,9 @@
      "largest": 0.9,
      "bearing": 118,
      "way": "south-east",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 25.6,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 30.6,
      "foot": 35
     },
     {
@@ -543,7 +543,7 @@
      "bearing": 114,
      "way": "south-east",
      "walk": null,
-     "hand": 35.3,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 0
     }
@@ -559,7 +559,7 @@
     "bearing": 72,
     "way": "east",
     "walk": 0.0,
-    "hand": 1.2,
+    "hand": 1.4,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -571,9 +571,9 @@
     "largest": 7.04,
     "bearing": 121,
     "way": "south-east",
-    "walk": 9.9,
-    "hand": 9.9,
-    "walk_largest": 9.9,
+    "walk": 11.8,
+    "hand": 11.8,
+    "walk_largest": 11.8,
     "foot": 81
    },
    {
@@ -584,9 +584,9 @@
     "largest": 3.09,
     "bearing": 122,
     "way": "south-east",
-    "walk": 19.9,
-    "hand": 20.1,
-    "walk_largest": 19.9,
+    "walk": 23.8,
+    "hand": 24.0,
+    "walk_largest": 23.8,
     "foot": 51
    },
    {
@@ -597,9 +597,9 @@
     "largest": 0.07,
     "bearing": 83,
     "way": "east",
-    "walk": 32.0,
-    "hand": 34.7,
-    "walk_largest": 32.0,
+    "walk": 38.3,
+    "hand": 41.5,
+    "walk_largest": 38.3,
     "foot": 99
    }
   ],
@@ -613,7 +613,7 @@
     "bearing": 72,
     "way": "east",
     "walk": 0.0,
-    "hand": 1.2,
+    "hand": 1.4,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -625,9 +625,9 @@
     "largest": 5.45,
     "bearing": 125,
     "way": "south-east",
-    "walk": 6.6,
-    "hand": 6.6,
-    "walk_largest": 6.6,
+    "walk": 7.9,
+    "hand": 7.9,
+    "walk_largest": 7.9,
     "foot": 91
    },
    {
@@ -638,9 +638,9 @@
     "largest": 2.77,
     "bearing": 123,
     "way": "south-east",
-    "walk": 12.0,
-    "hand": 12.1,
-    "walk_largest": 12.0,
+    "walk": 14.3,
+    "hand": 14.5,
+    "walk_largest": 14.3,
     "foot": 67
    },
    {
@@ -651,9 +651,9 @@
     "largest": 2.6,
     "bearing": 118,
     "way": "south-east",
-    "walk": 20.1,
-    "hand": 17.6,
-    "walk_largest": 21.7,
+    "walk": 24.0,
+    "hand": 21.0,
+    "walk_largest": 25.9,
     "foot": 11
    }
   ]
@@ -697,7 +697,7 @@
      "bearing": 245,
      "way": "south-west",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -709,9 +709,9 @@
      "largest": 5.89,
      "bearing": 49,
      "way": "north-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 96
     },
     {
@@ -722,9 +722,9 @@
      "largest": 2.87,
      "bearing": 0,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 97
     },
     {
@@ -735,9 +735,9 @@
      "largest": 7.51,
      "bearing": 343,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -750,9 +750,9 @@
      "largest": 0.8,
      "bearing": 77,
      "way": "east",
-     "walk": 2.9,
-     "hand": 3.0,
-     "walk_largest": 2.9,
+     "walk": 3.5,
+     "hand": 3.6,
+     "walk_largest": 3.5,
      "foot": 97
     },
     {
@@ -763,9 +763,9 @@
      "largest": 1.68,
      "bearing": 41,
      "way": "north-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 10.9,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 13.0,
      "foot": 91
     },
     {
@@ -776,9 +776,9 @@
      "largest": 2.1,
      "bearing": 275,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 93
     },
     {
@@ -789,9 +789,9 @@
      "largest": 2.04,
      "bearing": 313,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 93
     }
    ],
@@ -804,9 +804,9 @@
      "largest": 0.13,
      "bearing": 75,
      "way": "east",
-     "walk": 5.9,
+     "walk": 7.1,
      "hand": null,
-     "walk_largest": 5.9,
+     "walk_largest": 7.1,
      "foot": 100
     },
     {
@@ -817,9 +817,9 @@
      "largest": 0.94,
      "bearing": 250,
      "way": "west",
-     "walk": 9.6,
-     "hand": 11.0,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 13.1,
+     "walk_largest": 11.5,
      "foot": 85
     },
     {
@@ -830,9 +830,9 @@
      "largest": 0.59,
      "bearing": 332,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 74
     },
     {
@@ -843,9 +843,9 @@
      "largest": 1.43,
      "bearing": 313,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 73
     }
    ],
@@ -868,9 +868,9 @@
      "largest": 0.25,
      "bearing": 312,
      "way": "north-west",
-     "walk": 10.2,
-     "hand": 11.0,
-     "walk_largest": 14.1,
+     "walk": 12.2,
+     "hand": 13.1,
+     "walk_largest": 16.9,
      "foot": 45
     },
     {
@@ -881,9 +881,9 @@
      "largest": 1.6,
      "bearing": 312,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.3,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.1,
      "foot": 2
     },
     {
@@ -894,9 +894,9 @@
      "largest": 1.33,
      "bearing": 310,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 12
     }
    ]
@@ -1015,7 +1015,7 @@
      "bearing": 348,
      "way": "north",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -1027,9 +1027,9 @@
      "largest": 13.22,
      "bearing": 342,
      "way": "north",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 93
     },
     {
@@ -1040,9 +1040,9 @@
      "largest": 3.63,
      "bearing": 313,
      "way": "north-west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 88
     },
     {
@@ -1053,9 +1053,9 @@
      "largest": 5.94,
      "bearing": 312,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 51
     }
    ],
@@ -1069,7 +1069,7 @@
      "bearing": 347,
      "way": "north",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -1081,9 +1081,9 @@
      "largest": 9.58,
      "bearing": 296,
      "way": "north-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 90,
      "sight": {
       "seen": 48,
@@ -1106,9 +1106,9 @@
      "largest": 4.12,
      "bearing": 312,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 55,
      "sight": {
       "seen": 43,
@@ -1131,9 +1131,9 @@
      "largest": 1.33,
      "bearing": 310,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 12,
      "sight": {
       "seen": 36,
@@ -1159,7 +1159,7 @@
      "bearing": 346,
      "way": "north",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -1171,9 +1171,9 @@
      "largest": 7.24,
      "bearing": 313,
      "way": "north-west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 79
     },
     {
@@ -1184,9 +1184,9 @@
      "largest": 2.59,
      "bearing": 310,
      "way": "north-west",
-     "walk": 26.2,
-     "hand": 25.6,
-     "walk_largest": 26.8,
+     "walk": 31.3,
+     "hand": 30.6,
+     "walk_largest": 32.0,
      "foot": 28
     },
     {
@@ -1198,7 +1198,7 @@
      "bearing": 311,
      "way": "north-west",
      "walk": null,
-     "hand": 35.3,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 0
     }
@@ -1214,7 +1214,7 @@
     "bearing": 347,
     "way": "north",
     "walk": 0.0,
-    "hand": 1.5,
+    "hand": 1.8,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -1226,9 +1226,9 @@
     "largest": 10.1,
     "bearing": 297,
     "way": "north-west",
-    "walk": 9.8,
-    "hand": 9.8,
-    "walk_largest": 9.8,
+    "walk": 11.7,
+    "hand": 11.7,
+    "walk_largest": 11.7,
     "foot": 87
    },
    {
@@ -1239,9 +1239,9 @@
     "largest": 4.97,
     "bearing": 311,
     "way": "north-west",
-    "walk": 20.2,
-    "hand": 20.6,
-    "walk_largest": 20.6,
+    "walk": 24.1,
+    "hand": 24.6,
+    "walk_largest": 24.6,
     "foot": 47
    },
    {
@@ -1252,9 +1252,9 @@
     "largest": 0.05,
     "bearing": 323,
     "way": "north-west",
-    "walk": 33.9,
-    "hand": 33.8,
-    "walk_largest": 35.0,
+    "walk": 40.5,
+    "hand": 40.4,
+    "walk_largest": 41.8,
     "foot": 91
    }
   ],
@@ -1268,7 +1268,7 @@
     "bearing": 347,
     "way": "north",
     "walk": 0.0,
-    "hand": 1.5,
+    "hand": 1.8,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -1280,9 +1280,9 @@
     "largest": 8.59,
     "bearing": 299,
     "way": "north-west",
-    "walk": 6.5,
-    "hand": 6.8,
-    "walk_largest": 6.5,
+    "walk": 7.8,
+    "hand": 8.1,
+    "walk_largest": 7.8,
     "foot": 93
    },
    {
@@ -1293,9 +1293,9 @@
     "largest": 3.05,
     "bearing": 312,
     "way": "north-west",
-    "walk": 12.2,
-    "hand": 12.2,
-    "walk_largest": 12.2,
+    "walk": 14.6,
+    "hand": 14.6,
+    "walk_largest": 14.6,
     "foot": 75
    },
    {
@@ -1306,9 +1306,9 @@
     "largest": 3.23,
     "bearing": 310,
     "way": "north-west",
-    "walk": 17.0,
-    "hand": 17.3,
-    "walk_largest": 19.3,
+    "walk": 20.3,
+    "hand": 20.7,
+    "walk_largest": 23.1,
     "foot": 9
    }
   ]
@@ -1352,7 +1352,7 @@
      "bearing": 61,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 1.6,
+     "hand": 1.9,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -1364,9 +1364,9 @@
      "largest": 3.88,
      "bearing": 153,
      "way": "south-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 96
     },
     {
@@ -1377,9 +1377,9 @@
      "largest": 3.49,
      "bearing": 330,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 94
     },
     {
@@ -1390,9 +1390,9 @@
      "largest": 6.87,
      "bearing": 342,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -1405,9 +1405,9 @@
      "largest": 0.53,
      "bearing": 214,
      "way": "south-west",
-     "walk": 3.2,
-     "hand": 3.5,
-     "walk_largest": 3.2,
+     "walk": 3.8,
+     "hand": 4.2,
+     "walk_largest": 3.8,
      "foot": 95
     },
     {
@@ -1418,9 +1418,9 @@
      "largest": 2.74,
      "bearing": 267,
      "way": "west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 91
     },
     {
@@ -1431,9 +1431,9 @@
      "largest": 1.3,
      "bearing": 53,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 83
     },
     {
@@ -1444,9 +1444,9 @@
      "largest": 3.9,
      "bearing": 7,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 90
     }
    ],
@@ -1459,9 +1459,9 @@
      "largest": 0.06,
      "bearing": 214,
      "way": "south-west",
-     "walk": 6.5,
+     "walk": 7.8,
      "hand": null,
-     "walk_largest": 6.5,
+     "walk_largest": 7.8,
      "foot": 100
     },
     {
@@ -1472,9 +1472,9 @@
      "largest": 0.55,
      "bearing": 272,
      "way": "west",
-     "walk": 9.6,
-     "hand": 10.3,
-     "walk_largest": 11.4,
+     "walk": 11.5,
+     "hand": 12.3,
+     "walk_largest": 13.6,
      "foot": 80
     },
     {
@@ -1485,9 +1485,9 @@
      "largest": 0.97,
      "bearing": 289,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 67
     },
     {
@@ -1498,9 +1498,9 @@
      "largest": 0.8,
      "bearing": 28,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 76
     }
    ],
@@ -1523,8 +1523,8 @@
      "largest": 0.22,
      "bearing": 28,
      "way": "north-east",
-     "walk": 15.0,
-     "hand": 14.5,
+     "walk": 17.9,
+     "hand": 17.3,
      "walk_largest": null,
      "foot": 22
     },
@@ -1536,8 +1536,8 @@
      "largest": 1.67,
      "bearing": 21,
      "way": "north",
-     "walk": 19.4,
-     "hand": 19.2,
+     "walk": 23.2,
+     "hand": 23.0,
      "walk_largest": null,
      "foot": 14
     },
@@ -1549,9 +1549,9 @@
      "largest": 0.83,
      "bearing": 22,
      "way": "north",
-     "walk": 30.4,
-     "hand": 28.8,
-     "walk_largest": 30.4,
+     "walk": 36.3,
+     "hand": 34.4,
+     "walk_largest": 36.3,
      "foot": 8
     }
    ]
@@ -1671,7 +1671,7 @@
      "bearing": 342,
      "way": "north",
      "walk": 0.0,
-     "hand": 1.6,
+     "hand": 1.9,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -1683,9 +1683,9 @@
      "largest": 6.7,
      "bearing": 14,
      "way": "north",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 90
     },
     {
@@ -1696,9 +1696,9 @@
      "largest": 4.12,
      "bearing": 36,
      "way": "north-east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 85
     },
     {
@@ -1709,9 +1709,9 @@
      "largest": 4.61,
      "bearing": 24,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 52
     }
    ],
@@ -1725,7 +1725,7 @@
      "bearing": 343,
      "way": "north",
      "walk": 0.0,
-     "hand": 1.6,
+     "hand": 1.9,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -1737,9 +1737,9 @@
      "largest": 9.73,
      "bearing": 19,
      "way": "north",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 86,
      "sight": {
       "seen": 43,
@@ -1762,9 +1762,9 @@
      "largest": 3.29,
      "bearing": 23,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 54,
      "sight": {
       "seen": 42,
@@ -1787,9 +1787,9 @@
      "largest": 0.83,
      "bearing": 22,
      "way": "north",
-     "walk": 30.4,
-     "hand": 28.8,
-     "walk_largest": 30.4,
+     "walk": 36.3,
+     "hand": 34.4,
+     "walk_largest": 36.3,
      "foot": 8,
      "sight": {
       "seen": 44,
@@ -1815,7 +1815,7 @@
      "bearing": 344,
      "way": "north",
      "walk": 0.0,
-     "hand": 1.6,
+     "hand": 1.9,
      "walk_largest": 0.0,
      "foot": 95
     },
@@ -1827,9 +1827,9 @@
      "largest": 7.76,
      "bearing": 34,
      "way": "north-east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 75
     },
     {
@@ -1840,9 +1840,9 @@
      "largest": 1.63,
      "bearing": 23,
      "way": "north-east",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 25.8,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 30.8,
      "foot": 32
     },
     {
@@ -1867,7 +1867,7 @@
     "bearing": 342,
     "way": "north",
     "walk": 0.0,
-    "hand": 1.6,
+    "hand": 1.9,
     "walk_largest": 0.0,
     "foot": 96
    },
@@ -1879,9 +1879,9 @@
     "largest": 10.75,
     "bearing": 19,
     "way": "north",
-    "walk": 9.9,
-    "hand": 10.0,
-    "walk_largest": 9.9,
+    "walk": 11.8,
+    "hand": 12.0,
+    "walk_largest": 11.8,
     "foot": 81
    },
    {
@@ -1892,9 +1892,9 @@
     "largest": 3.05,
     "bearing": 24,
     "way": "north-east",
-    "walk": 20.0,
-    "hand": 20.7,
-    "walk_largest": 21.2,
+    "walk": 23.9,
+    "hand": 24.7,
+    "walk_largest": 25.3,
     "foot": 53
    },
    {
@@ -1905,9 +1905,9 @@
     "largest": 0.03,
     "bearing": 3,
     "way": "north",
-    "walk": 36.0,
-    "hand": 37.4,
-    "walk_largest": 36.0,
+    "walk": 43.0,
+    "hand": 44.7,
+    "walk_largest": 43.0,
     "foot": 98
    }
   ],
@@ -1921,7 +1921,7 @@
     "bearing": 343,
     "way": "north",
     "walk": 0.0,
-    "hand": 1.6,
+    "hand": 1.9,
     "walk_largest": 0.0,
     "foot": 96
    },
@@ -1933,9 +1933,9 @@
     "largest": 9.2,
     "bearing": 18,
     "way": "north",
-    "walk": 6.6,
-    "hand": 6.7,
-    "walk_largest": 6.6,
+    "walk": 7.9,
+    "hand": 8.0,
+    "walk_largest": 7.9,
     "foot": 89
    },
    {
@@ -1946,9 +1946,9 @@
     "largest": 2.43,
     "bearing": 25,
     "way": "north-east",
-    "walk": 11.9,
-    "hand": 12.1,
-    "walk_largest": 11.9,
+    "walk": 14.2,
+    "hand": 14.5,
+    "walk_largest": 14.2,
     "foot": 69
    },
    {
@@ -1959,9 +1959,9 @@
     "largest": 2.42,
     "bearing": 22,
     "way": "north",
-    "walk": 16.9,
-    "hand": 17.4,
-    "walk_largest": 30.4,
+    "walk": 20.2,
+    "hand": 20.8,
+    "walk_largest": 36.3,
     "foot": 13
    }
   ]
@@ -2005,7 +2005,7 @@
      "bearing": 61,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 1.6,
+     "hand": 1.9,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -2017,9 +2017,9 @@
      "largest": 4.01,
      "bearing": 69,
      "way": "east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 95
     },
     {
@@ -2030,9 +2030,9 @@
      "largest": 2.9,
      "bearing": 265,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 97
     },
     {
@@ -2043,9 +2043,9 @@
      "largest": 7.13,
      "bearing": 279,
      "way": "west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -2058,9 +2058,9 @@
      "largest": 0.87,
      "bearing": 160,
      "way": "south",
-     "walk": 2.5,
-     "hand": 4.5,
-     "walk_largest": 2.5,
+     "walk": 3.0,
+     "hand": 5.4,
+     "walk_largest": 3.0,
      "foot": 98
     },
     {
@@ -2071,9 +2071,9 @@
      "largest": 1.68,
      "bearing": 177,
      "way": "south",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 92
     },
     {
@@ -2084,9 +2084,9 @@
      "largest": 1.73,
      "bearing": 348,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 93
     },
     {
@@ -2097,9 +2097,9 @@
      "largest": 1.21,
      "bearing": 290,
      "way": "west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 86
     }
    ],
@@ -2112,9 +2112,9 @@
      "largest": 0.23,
      "bearing": 315,
      "way": "north-west",
-     "walk": 5.6,
+     "walk": 6.7,
      "hand": null,
-     "walk_largest": 5.6,
+     "walk_largest": 6.7,
      "foot": 100
     },
     {
@@ -2125,9 +2125,9 @@
      "largest": 0.79,
      "bearing": 163,
      "way": "south",
-     "walk": 9.6,
-     "hand": 11.5,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 13.7,
+     "walk_largest": 11.5,
      "foot": 83
     },
     {
@@ -2138,9 +2138,9 @@
      "largest": 0.62,
      "bearing": 232,
      "way": "south-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 76
     },
     {
@@ -2151,9 +2151,9 @@
      "largest": 0.77,
      "bearing": 315,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 68
     }
    ],
@@ -2176,9 +2176,9 @@
      "largest": 0.18,
      "bearing": 159,
      "way": "south",
-     "walk": 10.2,
-     "hand": 11.4,
-     "walk_largest": 10.2,
+     "walk": 12.2,
+     "hand": 13.6,
+     "walk_largest": 12.2,
      "foot": 71
     },
     {
@@ -2189,9 +2189,9 @@
      "largest": 0.97,
      "bearing": 305,
      "way": "north-west",
-     "walk": 19.9,
-     "hand": 19.2,
-     "walk_largest": 19.9,
+     "walk": 23.8,
+     "hand": 23.0,
+     "walk_largest": 23.8,
      "foot": 12
     },
     {
@@ -2202,9 +2202,9 @@
      "largest": 1.92,
      "bearing": 316,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 13
     }
    ]
@@ -2322,7 +2322,7 @@
      "bearing": 274,
      "way": "west",
      "walk": 0.0,
-     "hand": 1.6,
+     "hand": 1.9,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -2334,9 +2334,9 @@
      "largest": 6.64,
      "bearing": 313,
      "way": "north-west",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 92
     },
     {
@@ -2347,9 +2347,9 @@
      "largest": 3.14,
      "bearing": 322,
      "way": "north-west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 88
     },
     {
@@ -2360,9 +2360,9 @@
      "largest": 4.93,
      "bearing": 315,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 48
     }
    ],
@@ -2376,7 +2376,7 @@
      "bearing": 275,
      "way": "west",
      "walk": 0.0,
-     "hand": 1.6,
+     "hand": 1.9,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -2388,9 +2388,9 @@
      "largest": 6.94,
      "bearing": 215,
      "way": "south-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 90,
      "sight": {
       "seen": 45,
@@ -2413,9 +2413,9 @@
      "largest": 2.77,
      "bearing": 314,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 57,
      "sight": {
       "seen": 45,
@@ -2438,9 +2438,9 @@
      "largest": 1.92,
      "bearing": 316,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 13,
      "sight": {
       "seen": 42,
@@ -2466,7 +2466,7 @@
      "bearing": 275,
      "way": "west",
      "walk": 0.0,
-     "hand": 1.6,
+     "hand": 1.9,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -2478,9 +2478,9 @@
      "largest": 5.39,
      "bearing": 320,
      "way": "north-west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 82
     },
     {
@@ -2491,9 +2491,9 @@
      "largest": 2.44,
      "bearing": 317,
      "way": "north-west",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 25.7,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 30.7,
      "foot": 32
     },
     {
@@ -2505,7 +2505,7 @@
      "bearing": 313,
      "way": "north-west",
      "walk": null,
-     "hand": 35.3,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 1
     }
@@ -2521,7 +2521,7 @@
     "bearing": 275,
     "way": "west",
     "walk": 0.0,
-    "hand": 1.6,
+    "hand": 1.9,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -2533,9 +2533,9 @@
     "largest": 7.87,
     "bearing": 324,
     "way": "north-west",
-    "walk": 9.9,
-    "hand": 9.9,
-    "walk_largest": 9.9,
+    "walk": 11.8,
+    "hand": 11.8,
+    "walk_largest": 11.8,
     "foot": 82
    },
    {
@@ -2546,9 +2546,9 @@
     "largest": 3.17,
     "bearing": 316,
     "way": "north-west",
-    "walk": 19.8,
-    "hand": 21.0,
-    "walk_largest": 21.1,
+    "walk": 23.7,
+    "hand": 25.1,
+    "walk_largest": 25.2,
     "foot": 52
    },
    {
@@ -2559,9 +2559,9 @@
     "largest": 0.14,
     "bearing": 294,
     "way": "north-west",
-    "walk": 34.0,
-    "hand": 37.4,
-    "walk_largest": 34.0,
+    "walk": 40.6,
+    "hand": 44.7,
+    "walk_largest": 40.6,
     "foot": 94
    }
   ],
@@ -2575,7 +2575,7 @@
     "bearing": 275,
     "way": "west",
     "walk": 0.0,
-    "hand": 1.6,
+    "hand": 1.9,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -2587,9 +2587,9 @@
     "largest": 6.86,
     "bearing": 216,
     "way": "south-west",
-    "walk": 6.6,
-    "hand": 6.7,
-    "walk_largest": 6.6,
+    "walk": 7.9,
+    "hand": 8.0,
+    "walk_largest": 7.9,
     "foot": 92
    },
    {
@@ -2600,9 +2600,9 @@
     "largest": 2.51,
     "bearing": 317,
     "way": "north-west",
-    "walk": 12.0,
-    "hand": 12.1,
-    "walk_largest": 12.1,
+    "walk": 14.3,
+    "hand": 14.5,
+    "walk_largest": 14.5,
     "foot": 69
    },
    {
@@ -2613,9 +2613,9 @@
     "largest": 2.78,
     "bearing": 314,
     "way": "north-west",
-    "walk": 19.9,
-    "hand": 17.5,
-    "walk_largest": 19.9,
+    "walk": 23.8,
+    "hand": 20.9,
+    "walk_largest": 23.8,
     "foot": 14
    }
   ]
@@ -2659,7 +2659,7 @@
      "bearing": 312,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 2.9,
+     "hand": 3.5,
      "walk_largest": 0.0,
      "foot": 98
     },
@@ -2671,9 +2671,9 @@
      "largest": 3.4,
      "bearing": 334,
      "way": "north-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 97
     },
     {
@@ -2684,9 +2684,9 @@
      "largest": 2.38,
      "bearing": 134,
      "way": "south-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 97
     },
     {
@@ -2697,9 +2697,9 @@
      "largest": 8.9,
      "bearing": 129,
      "way": "south-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -2712,9 +2712,9 @@
      "largest": 0.7,
      "bearing": 224,
      "way": "south-west",
-     "walk": 3.0,
-     "hand": 5.7,
-     "walk_largest": 3.0,
+     "walk": 3.6,
+     "hand": 6.8,
+     "walk_largest": 3.6,
      "foot": 97
     },
     {
@@ -2725,9 +2725,9 @@
      "largest": 1.46,
      "bearing": 200,
      "way": "south",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 89
     },
     {
@@ -2738,9 +2738,9 @@
      "largest": 1.31,
      "bearing": 61,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 88
     },
     {
@@ -2751,9 +2751,9 @@
      "largest": 3.62,
      "bearing": 101,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 89
     }
    ],
@@ -2766,9 +2766,9 @@
      "largest": 0.26,
      "bearing": 213,
      "way": "south-west",
-     "walk": 4.9,
+     "walk": 5.9,
      "hand": null,
-     "walk_largest": 4.9,
+     "walk_largest": 5.9,
      "foot": 100
     },
     {
@@ -2779,9 +2779,9 @@
      "largest": 0.65,
      "bearing": 50,
      "way": "north-east",
-     "walk": 9.6,
-     "hand": 11.0,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 13.1,
+     "walk_largest": 11.5,
      "foot": 88
     },
     {
@@ -2792,9 +2792,9 @@
      "largest": 0.89,
      "bearing": 166,
      "way": "south",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 77
     },
     {
@@ -2805,9 +2805,9 @@
      "largest": 1.02,
      "bearing": 84,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 71
     }
    ],
@@ -2830,9 +2830,9 @@
      "largest": 0.09,
      "bearing": 48,
      "way": "north-east",
-     "walk": 9.7,
-     "hand": 11.3,
-     "walk_largest": 15.4,
+     "walk": 11.6,
+     "hand": 13.5,
+     "walk_largest": 18.4,
      "foot": 84
     },
     {
@@ -2843,9 +2843,9 @@
      "largest": 0.61,
      "bearing": 102,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 21.4,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 25.6,
      "foot": 44
     },
     {
@@ -2856,9 +2856,9 @@
      "largest": 2.39,
      "bearing": 90,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 8
     }
    ]
@@ -2976,7 +2976,7 @@
      "bearing": 130,
      "way": "south-east",
      "walk": 0.0,
-     "hand": 2.9,
+     "hand": 3.5,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -2988,9 +2988,9 @@
      "largest": 7.19,
      "bearing": 95,
      "way": "east",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 92
     },
     {
@@ -3001,9 +3001,9 @@
      "largest": 5.88,
      "bearing": 90,
      "way": "east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 88
     },
     {
@@ -3014,9 +3014,9 @@
      "largest": 5.43,
      "bearing": 89,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 53
     }
    ],
@@ -3030,7 +3030,7 @@
      "bearing": 128,
      "way": "south-east",
      "walk": 0.0,
-     "hand": 2.9,
+     "hand": 3.5,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -3042,9 +3042,9 @@
      "largest": 9.26,
      "bearing": 91,
      "way": "east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 89,
      "sight": {
       "seen": 44,
@@ -3067,9 +3067,9 @@
      "largest": 2.67,
      "bearing": 88,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 67,
      "sight": {
       "seen": 43,
@@ -3092,9 +3092,9 @@
      "largest": 2.39,
      "bearing": 90,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 8,
      "sight": {
       "seen": 56,
@@ -3120,7 +3120,7 @@
      "bearing": 128,
      "way": "south-east",
      "walk": 0.0,
-     "hand": 2.9,
+     "hand": 3.5,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -3132,9 +3132,9 @@
      "largest": 9.36,
      "bearing": 89,
      "way": "east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 83
     },
     {
@@ -3145,9 +3145,9 @@
      "largest": 2.71,
      "bearing": 90,
      "way": "east",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 27.2,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 32.5,
      "foot": 28
     },
     {
@@ -3159,7 +3159,7 @@
      "bearing": 87,
      "way": "east",
      "walk": null,
-     "hand": 35.3,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 0
     }
@@ -3175,7 +3175,7 @@
     "bearing": 128,
     "way": "south-east",
     "walk": 0.0,
-    "hand": 2.9,
+    "hand": 3.5,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -3187,9 +3187,9 @@
     "largest": 10.14,
     "bearing": 91,
     "way": "east",
-    "walk": 9.9,
-    "hand": 10.0,
-    "walk_largest": 9.9,
+    "walk": 11.8,
+    "hand": 12.0,
+    "walk_largest": 11.8,
     "foot": 84
    },
    {
@@ -3200,9 +3200,9 @@
     "largest": 4.22,
     "bearing": 88,
     "way": "east",
-    "walk": 20.0,
-    "hand": 20.1,
-    "walk_largest": 20.4,
+    "walk": 23.9,
+    "hand": 24.0,
+    "walk_largest": 24.4,
     "foot": 51
    },
    {
@@ -3213,9 +3213,9 @@
     "largest": 0.04,
     "bearing": 111,
     "way": "east",
-    "walk": 31.1,
-    "hand": 32.4,
-    "walk_largest": 36.4,
+    "walk": 37.2,
+    "hand": 38.7,
+    "walk_largest": 43.5,
     "foot": 100
    }
   ],
@@ -3229,7 +3229,7 @@
     "bearing": 128,
     "way": "south-east",
     "walk": 0.0,
-    "hand": 2.9,
+    "hand": 3.5,
     "walk_largest": 0.0,
     "foot": 98
    },
@@ -3241,9 +3241,9 @@
     "largest": 8.96,
     "bearing": 92,
     "way": "east",
-    "walk": 6.6,
-    "hand": 6.6,
-    "walk_largest": 6.6,
+    "walk": 7.9,
+    "hand": 7.9,
+    "walk_largest": 7.9,
     "foot": 90
    },
    {
@@ -3254,9 +3254,9 @@
     "largest": 2.46,
     "bearing": 87,
     "way": "east",
-    "walk": 12.1,
-    "hand": 12.3,
-    "walk_largest": 12.2,
+    "walk": 14.5,
+    "hand": 14.7,
+    "walk_largest": 14.6,
     "foot": 77
    },
    {
@@ -3267,9 +3267,9 @@
     "largest": 3.13,
     "bearing": 91,
     "way": "east",
-    "walk": 16.7,
-    "hand": 18.3,
-    "walk_largest": 21.4,
+    "walk": 20.0,
+    "hand": 21.9,
+    "walk_largest": 25.6,
     "foot": 23
    }
   ]
@@ -3313,7 +3313,7 @@
      "bearing": 50,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 1.1,
+     "hand": 1.3,
      "walk_largest": 0.0,
      "foot": 95
     },
@@ -3325,9 +3325,9 @@
      "largest": 3.9,
      "bearing": 340,
      "way": "north",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 97
     },
     {
@@ -3338,9 +3338,9 @@
      "largest": 5.48,
      "bearing": 187,
      "way": "south",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 96
     },
     {
@@ -3351,9 +3351,9 @@
      "largest": 6.39,
      "bearing": 153,
      "way": "south-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 99
     }
    ],
@@ -3366,9 +3366,9 @@
      "largest": 0.45,
      "bearing": 119,
      "way": "south-east",
-     "walk": 2.9,
-     "hand": 4.6,
-     "walk_largest": 3.7,
+     "walk": 3.5,
+     "hand": 5.5,
+     "walk_largest": 4.4,
      "foot": 96
     },
     {
@@ -3379,9 +3379,9 @@
      "largest": 2.71,
      "bearing": 228,
      "way": "south-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 93
     },
     {
@@ -3392,9 +3392,9 @@
      "largest": 1.21,
      "bearing": 207,
      "way": "south-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 20.7,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 24.7,
      "foot": 87
     },
     {
@@ -3405,9 +3405,9 @@
      "largest": 2.66,
      "bearing": 120,
      "way": "south-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 90
     }
    ],
@@ -3420,9 +3420,9 @@
      "largest": 0.06,
      "bearing": 119,
      "way": "south-east",
-     "walk": 6.9,
+     "walk": 8.2,
      "hand": null,
-     "walk_largest": 6.9,
+     "walk_largest": 8.2,
      "foot": 100
     },
     {
@@ -3433,9 +3433,9 @@
      "largest": 0.83,
      "bearing": 218,
      "way": "south-west",
-     "walk": 9.6,
-     "hand": 10.7,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 12.8,
+     "walk_largest": 11.5,
      "foot": 80
     },
     {
@@ -3446,9 +3446,9 @@
      "largest": 0.45,
      "bearing": 82,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.8,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.7,
      "foot": 64
     },
     {
@@ -3459,9 +3459,9 @@
      "largest": 1.0,
      "bearing": 112,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 29.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 35.6,
      "foot": 80
     }
    ],
@@ -3484,9 +3484,9 @@
      "largest": 0.69,
      "bearing": 113,
      "way": "south-east",
-     "walk": 12.7,
-     "hand": 13.9,
-     "walk_largest": 14.2,
+     "walk": 15.2,
+     "hand": 16.6,
+     "walk_largest": 17.0,
      "foot": 12
     },
     {
@@ -3497,9 +3497,9 @@
      "largest": 0.76,
      "bearing": 103,
      "way": "east",
-     "walk": 20.9,
-     "hand": 19.2,
-     "walk_largest": 20.9,
+     "walk": 25.0,
+     "hand": 23.0,
+     "walk_largest": 25.0,
      "foot": 7
     },
     {
@@ -3510,9 +3510,9 @@
      "largest": 1.13,
      "bearing": 112,
      "way": "east",
-     "walk": 30.9,
-     "hand": 28.8,
-     "walk_largest": 32.5,
+     "walk": 36.9,
+     "hand": 34.4,
+     "walk_largest": 38.9,
      "foot": 20
     }
    ]
@@ -3634,7 +3634,7 @@
      "bearing": 159,
      "way": "south",
      "walk": 0.0,
-     "hand": 1.1,
+     "hand": 1.3,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -3646,9 +3646,9 @@
      "largest": 6.63,
      "bearing": 119,
      "way": "south-east",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 92
     },
     {
@@ -3659,9 +3659,9 @@
      "largest": 5.08,
      "bearing": 116,
      "way": "south-east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 81
     },
     {
@@ -3672,9 +3672,9 @@
      "largest": 4.33,
      "bearing": 113,
      "way": "south-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 52
     }
    ],
@@ -3688,7 +3688,7 @@
      "bearing": 158,
      "way": "south",
      "walk": 0.0,
-     "hand": 1.1,
+     "hand": 1.3,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -3700,9 +3700,9 @@
      "largest": 7.78,
      "bearing": 116,
      "way": "south-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 85,
      "sight": {
       "seen": 41,
@@ -3725,9 +3725,9 @@
      "largest": 2.93,
      "bearing": 112,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 56,
      "sight": {
       "seen": 38,
@@ -3750,9 +3750,9 @@
      "largest": 1.13,
      "bearing": 112,
      "way": "east",
-     "walk": 30.9,
-     "hand": 28.8,
-     "walk_largest": 32.5,
+     "walk": 36.9,
+     "hand": 34.4,
+     "walk_largest": 38.9,
      "foot": 20,
      "sight": {
       "seen": 53,
@@ -3778,7 +3778,7 @@
      "bearing": 158,
      "way": "south",
      "walk": 0.0,
-     "hand": 1.1,
+     "hand": 1.3,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -3790,9 +3790,9 @@
      "largest": 8.48,
      "bearing": 114,
      "way": "south-east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 75
     },
     {
@@ -3803,9 +3803,9 @@
      "largest": 1.68,
      "bearing": 110,
      "way": "east",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 29.6,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 35.4,
      "foot": 43
     },
     {
@@ -3817,7 +3817,7 @@
      "bearing": 119,
      "way": "south-east",
      "walk": null,
-     "hand": 35.5,
+     "hand": 42.4,
      "walk_largest": null,
      "foot": 1
     }
@@ -3833,7 +3833,7 @@
     "bearing": 158,
     "way": "south",
     "walk": 0.0,
-    "hand": 1.1,
+    "hand": 1.3,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -3845,9 +3845,9 @@
     "largest": 8.44,
     "bearing": 115,
     "way": "south-east",
-    "walk": 9.9,
-    "hand": 10.1,
-    "walk_largest": 10.0,
+    "walk": 11.8,
+    "hand": 12.1,
+    "walk_largest": 12.0,
     "foot": 81
    },
    {
@@ -3858,9 +3858,9 @@
     "largest": 3.21,
     "bearing": 112,
     "way": "east",
-    "walk": 20.6,
-    "hand": 21.3,
-    "walk_largest": 21.1,
+    "walk": 24.6,
+    "hand": 25.5,
+    "walk_largest": 25.2,
     "foot": 54
    },
    {
@@ -3871,9 +3871,9 @@
     "largest": 0.07,
     "bearing": 151,
     "way": "south-east",
-    "walk": 31.5,
-    "hand": 35.8,
-    "walk_largest": 31.5,
+    "walk": 37.7,
+    "hand": 42.8,
+    "walk_largest": 37.7,
     "foot": 100
    }
   ],
@@ -3887,7 +3887,7 @@
     "bearing": 158,
     "way": "south",
     "walk": 0.0,
-    "hand": 1.1,
+    "hand": 1.3,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -3899,9 +3899,9 @@
     "largest": 6.89,
     "bearing": 116,
     "way": "south-east",
-    "walk": 6.6,
-    "hand": 6.7,
-    "walk_largest": 6.6,
+    "walk": 7.9,
+    "hand": 8.0,
+    "walk_largest": 7.9,
     "foot": 91
    },
    {
@@ -3912,9 +3912,9 @@
     "largest": 2.77,
     "bearing": 112,
     "way": "east",
-    "walk": 12.0,
-    "hand": 12.3,
-    "walk_largest": 12.3,
+    "walk": 14.3,
+    "hand": 14.7,
+    "walk_largest": 14.7,
     "foot": 69
    },
    {
@@ -3925,9 +3925,9 @@
     "largest": 2.57,
     "bearing": 112,
     "way": "east",
-    "walk": 17.2,
-    "hand": 18.4,
-    "walk_largest": 20.9,
+    "walk": 20.6,
+    "hand": 22.0,
+    "walk_largest": 25.0,
     "foot": 13
    }
   ]
@@ -3971,7 +3971,7 @@
      "bearing": 80,
      "way": "east",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -3983,9 +3983,9 @@
      "largest": 3.0,
      "bearing": 75,
      "way": "east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 97
     },
     {
@@ -3996,9 +3996,9 @@
      "largest": 2.61,
      "bearing": 257,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 97
     },
     {
@@ -4009,9 +4009,9 @@
      "largest": 8.35,
      "bearing": 276,
      "way": "west",
-     "walk": 28.8,
-     "hand": 28.9,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.5,
+     "walk_largest": 34.4,
      "foot": 99
     }
    ],
@@ -4024,9 +4024,9 @@
      "largest": 0.63,
      "bearing": 340,
      "way": "north",
-     "walk": 2.4,
-     "hand": 4.3,
-     "walk_largest": 2.4,
+     "walk": 2.9,
+     "hand": 5.1,
+     "walk_largest": 2.9,
      "foot": 95
     },
     {
@@ -4037,9 +4037,9 @@
      "largest": 2.29,
      "bearing": 210,
      "way": "south-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 89
     },
     {
@@ -4050,9 +4050,9 @@
      "largest": 1.36,
      "bearing": 346,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 89
     },
     {
@@ -4063,9 +4063,9 @@
      "largest": 4.05,
      "bearing": 296,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 88
     }
    ],
@@ -4078,9 +4078,9 @@
      "largest": 0.09,
      "bearing": 344,
      "way": "north",
-     "walk": 5.9,
-     "hand": 8.4,
-     "walk_largest": 5.9,
+     "walk": 7.1,
+     "hand": 10.0,
+     "walk_largest": 7.1,
      "foot": 100
     },
     {
@@ -4091,9 +4091,9 @@
      "largest": 0.65,
      "bearing": 351,
      "way": "north",
-     "walk": 9.6,
-     "hand": 14.1,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 16.9,
+     "walk_largest": 11.5,
      "foot": 89
     },
     {
@@ -4104,9 +4104,9 @@
      "largest": 0.64,
      "bearing": 222,
      "way": "south-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 76
     },
     {
@@ -4117,9 +4117,9 @@
      "largest": 0.85,
      "bearing": 313,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 69
     }
    ],
@@ -4142,9 +4142,9 @@
      "largest": 0.15,
      "bearing": 353,
      "way": "north",
-     "walk": 15.1,
-     "hand": 16.8,
-     "walk_largest": 15.1,
+     "walk": 18.1,
+     "hand": 20.1,
+     "walk_largest": 18.1,
      "foot": 96
     },
     {
@@ -4155,9 +4155,9 @@
      "largest": 0.55,
      "bearing": 328,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.7,
-     "walk_largest": 25.9,
+     "walk": 23.0,
+     "hand": 23.5,
+     "walk_largest": 31.0,
      "foot": 34
     },
     {
@@ -4168,8 +4168,8 @@
      "largest": 2.39,
      "bearing": 308,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
      "walk_largest": null,
      "foot": 9
     }
@@ -4287,7 +4287,7 @@
      "bearing": 273,
      "way": "west",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -4299,9 +4299,9 @@
      "largest": 12.26,
      "bearing": 272,
      "way": "west",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 92
     },
     {
@@ -4312,9 +4312,9 @@
      "largest": 5.2,
      "bearing": 319,
      "way": "north-west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 88
     },
     {
@@ -4325,9 +4325,9 @@
      "largest": 5.74,
      "bearing": 310,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.5,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.3,
      "foot": 53
     }
    ],
@@ -4341,7 +4341,7 @@
      "bearing": 273,
      "way": "west",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -4353,9 +4353,9 @@
      "largest": 9.65,
      "bearing": 308,
      "way": "north-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 89,
      "sight": {
       "seen": 48,
@@ -4378,9 +4378,9 @@
      "largest": 2.97,
      "bearing": 312,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.7,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.5,
      "foot": 67,
      "sight": {
       "seen": 46,
@@ -4403,8 +4403,8 @@
      "largest": 2.39,
      "bearing": 308,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
      "walk_largest": null,
      "foot": 9,
      "sight": {
@@ -4431,7 +4431,7 @@
      "bearing": 273,
      "way": "west",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -4443,9 +4443,9 @@
      "largest": 8.71,
      "bearing": 316,
      "way": "north-west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 83
     },
     {
@@ -4456,9 +4456,9 @@
      "largest": 1.58,
      "bearing": 316,
      "way": "north-west",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 25.6,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 30.6,
      "foot": 48
     },
     {
@@ -4470,7 +4470,7 @@
      "bearing": 308,
      "way": "north-west",
      "walk": null,
-     "hand": 35.3,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 0
     }
@@ -4486,7 +4486,7 @@
     "bearing": 273,
     "way": "west",
     "walk": 0.0,
-    "hand": 1.5,
+    "hand": 1.8,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -4498,9 +4498,9 @@
     "largest": 10.44,
     "bearing": 308,
     "way": "north-west",
-    "walk": 9.9,
-    "hand": 9.9,
-    "walk_largest": 10.1,
+    "walk": 11.8,
+    "hand": 11.8,
+    "walk_largest": 12.1,
     "foot": 85
    },
    {
@@ -4511,9 +4511,9 @@
     "largest": 4.65,
     "bearing": 311,
     "way": "north-west",
-    "walk": 20.0,
-    "hand": 20.3,
-    "walk_largest": 20.0,
+    "walk": 23.9,
+    "hand": 24.3,
+    "walk_largest": 23.9,
     "foot": 51
    },
    {
@@ -4524,9 +4524,9 @@
     "largest": 0.1,
     "bearing": 278,
     "way": "west",
-    "walk": 36.8,
-    "hand": 38.2,
-    "walk_largest": 36.8,
+    "walk": 44.0,
+    "hand": 45.7,
+    "walk_largest": 44.0,
     "foot": 90
    }
   ],
@@ -4540,7 +4540,7 @@
     "bearing": 273,
     "way": "west",
     "walk": 0.0,
-    "hand": 1.5,
+    "hand": 1.8,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -4552,9 +4552,9 @@
     "largest": 9.1,
     "bearing": 306,
     "way": "north-west",
-    "walk": 6.6,
-    "hand": 6.6,
-    "walk_largest": 6.7,
+    "walk": 7.9,
+    "hand": 7.9,
+    "walk_largest": 8.0,
     "foot": 89
    },
    {
@@ -4565,9 +4565,9 @@
     "largest": 2.33,
     "bearing": 309,
     "way": "north-west",
-    "walk": 12.0,
-    "hand": 14.1,
-    "walk_largest": 14.8,
+    "walk": 14.3,
+    "hand": 16.9,
+    "walk_largest": 17.7,
     "foot": 76
    },
    {
@@ -4578,9 +4578,9 @@
     "largest": 3.29,
     "bearing": 311,
     "way": "north-west",
-    "walk": 17.3,
-    "hand": 19.7,
-    "walk_largest": 21.1,
+    "walk": 20.7,
+    "hand": 23.5,
+    "walk_largest": 25.2,
     "foot": 17
    }
   ]
@@ -4624,7 +4624,7 @@
      "bearing": 213,
      "way": "south-west",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -4636,9 +4636,9 @@
      "largest": 3.32,
      "bearing": 327,
      "way": "north-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 97
     },
     {
@@ -4649,9 +4649,9 @@
      "largest": 2.04,
      "bearing": 340,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 98
     },
     {
@@ -4662,9 +4662,9 @@
      "largest": 9.31,
      "bearing": 330,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.9,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.5,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -4677,9 +4677,9 @@
      "largest": 1.07,
      "bearing": 50,
      "way": "north-east",
-     "walk": 3.1,
-     "hand": 3.1,
-     "walk_largest": 3.1,
+     "walk": 3.7,
+     "hand": 3.7,
+     "walk_largest": 3.7,
      "foot": 95
     },
     {
@@ -4690,9 +4690,9 @@
      "largest": 1.28,
      "bearing": 304,
      "way": "north-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.8,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.7,
      "foot": 87
     },
     {
@@ -4703,9 +4703,9 @@
      "largest": 1.57,
      "bearing": 262,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 89
     },
     {
@@ -4716,9 +4716,9 @@
      "largest": 3.95,
      "bearing": 307,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 91
     }
    ],
@@ -4731,9 +4731,9 @@
      "largest": 0.08,
      "bearing": 48,
      "way": "north-east",
-     "walk": 5.1,
-     "hand": 8.6,
-     "walk_largest": 6.8,
+     "walk": 6.1,
+     "hand": 10.3,
+     "walk_largest": 8.1,
      "foot": 100
     },
     {
@@ -4744,9 +4744,9 @@
      "largest": 1.09,
      "bearing": 40,
      "way": "north-east",
-     "walk": 9.6,
-     "hand": 11.4,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 13.6,
+     "walk_largest": 11.5,
      "foot": 86
     },
     {
@@ -4757,9 +4757,9 @@
      "largest": 0.91,
      "bearing": 13,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 73
     },
     {
@@ -4770,9 +4770,9 @@
      "largest": 1.3,
      "bearing": 298,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 80
     }
    ],
@@ -4795,9 +4795,9 @@
      "largest": 0.19,
      "bearing": 45,
      "way": "north-east",
-     "walk": 10.5,
-     "hand": 15.0,
-     "walk_largest": 10.5,
+     "walk": 12.6,
+     "hand": 17.9,
+     "walk_largest": 12.6,
      "foot": 90
     },
     {
@@ -4808,9 +4808,9 @@
      "largest": 1.49,
      "bearing": 296,
      "way": "north-west",
-     "walk": 20.7,
-     "hand": 19.2,
-     "walk_largest": 20.7,
+     "walk": 24.7,
+     "hand": 23.0,
+     "walk_largest": 24.7,
      "foot": 16
     },
     {
@@ -4821,9 +4821,9 @@
      "largest": 1.96,
      "bearing": 296,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 29.2,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.9,
      "foot": 21
     }
    ]
@@ -4941,7 +4941,7 @@
      "bearing": 333,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -4953,9 +4953,9 @@
      "largest": 12.54,
      "bearing": 324,
      "way": "north-west",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 93
     },
     {
@@ -4966,9 +4966,9 @@
      "largest": 4.78,
      "bearing": 297,
      "way": "north-west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 87
     },
     {
@@ -4979,9 +4979,9 @@
      "largest": 6.0,
      "bearing": 297,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 54
     }
    ],
@@ -4995,7 +4995,7 @@
      "bearing": 331,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -5007,9 +5007,9 @@
      "largest": 10.02,
      "bearing": 295,
      "way": "north-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 89,
      "sight": {
       "seen": 43,
@@ -5032,9 +5032,9 @@
      "largest": 3.7,
      "bearing": 298,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 60,
      "sight": {
       "seen": 41,
@@ -5057,9 +5057,9 @@
      "largest": 1.96,
      "bearing": 296,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 29.2,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.9,
      "foot": 21,
      "sight": {
       "seen": 44,
@@ -5085,7 +5085,7 @@
      "bearing": 330,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -5097,9 +5097,9 @@
      "largest": 8.58,
      "bearing": 296,
      "way": "north-west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 80
     },
     {
@@ -5110,9 +5110,9 @@
      "largest": 2.66,
      "bearing": 297,
      "way": "north-west",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 25.9,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 31.0,
      "foot": 40
     },
     {
@@ -5123,9 +5123,9 @@
      "largest": 0.38,
      "bearing": 294,
      "way": "north-west",
-     "walk": 35.3,
-     "hand": 35.3,
-     "walk_largest": 36.3,
+     "walk": 42.2,
+     "hand": 42.2,
+     "walk_largest": 43.4,
      "foot": 4
     }
    ]
@@ -5140,7 +5140,7 @@
     "bearing": 331,
     "way": "north-west",
     "walk": 0.0,
-    "hand": 1.8,
+    "hand": 2.2,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -5152,9 +5152,9 @@
     "largest": 10.53,
     "bearing": 295,
     "way": "north-west",
-    "walk": 9.8,
-    "hand": 9.9,
-    "walk_largest": 9.8,
+    "walk": 11.7,
+    "hand": 11.8,
+    "walk_largest": 11.7,
     "foot": 86
    },
    {
@@ -5165,9 +5165,9 @@
     "largest": 4.91,
     "bearing": 298,
     "way": "north-west",
-    "walk": 20.1,
-    "hand": 20.2,
-    "walk_largest": 20.1,
+    "walk": 24.0,
+    "hand": 24.1,
+    "walk_largest": 24.0,
     "foot": 52
    },
    {
@@ -5178,9 +5178,9 @@
     "largest": 0.16,
     "bearing": 288,
     "way": "west",
-    "walk": 34.1,
-    "hand": 34.2,
-    "walk_largest": 34.1,
+    "walk": 40.8,
+    "hand": 40.9,
+    "walk_largest": 40.8,
     "foot": 64
    }
   ],
@@ -5194,7 +5194,7 @@
     "bearing": 331,
     "way": "north-west",
     "walk": 0.0,
-    "hand": 1.8,
+    "hand": 2.2,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -5206,9 +5206,9 @@
     "largest": 9.56,
     "bearing": 296,
     "way": "north-west",
-    "walk": 6.6,
-    "hand": 6.5,
-    "walk_largest": 6.6,
+    "walk": 7.9,
+    "hand": 7.8,
+    "walk_largest": 7.9,
     "foot": 91
    },
    {
@@ -5219,9 +5219,9 @@
     "largest": 2.54,
     "bearing": 299,
     "way": "north-west",
-    "walk": 12.0,
-    "hand": 12.0,
-    "walk_largest": 14.1,
+    "walk": 14.3,
+    "hand": 14.3,
+    "walk_largest": 16.9,
     "foot": 78
    },
    {
@@ -5232,9 +5232,9 @@
     "largest": 3.5,
     "bearing": 296,
     "way": "north-west",
-    "walk": 20.7,
-    "hand": 17.9,
-    "walk_largest": 20.7,
+    "walk": 24.7,
+    "hand": 21.4,
+    "walk_largest": 24.7,
     "foot": 18
    }
   ]
@@ -5278,7 +5278,7 @@
      "bearing": 260,
      "way": "west",
      "walk": 0.0,
-     "hand": 2.5,
+     "hand": 3.0,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -5290,9 +5290,9 @@
      "largest": 2.98,
      "bearing": 224,
      "way": "south-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 96
     },
     {
@@ -5303,9 +5303,9 @@
      "largest": 4.04,
      "bearing": 2,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 96
     },
     {
@@ -5316,9 +5316,9 @@
      "largest": 9.06,
      "bearing": 29,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -5331,9 +5331,9 @@
      "largest": 0.56,
      "bearing": 105,
      "way": "east",
-     "walk": 2.6,
-     "hand": 4.1,
-     "walk_largest": 2.6,
+     "walk": 3.1,
+     "hand": 4.9,
+     "walk_largest": 3.1,
      "foot": 96
     },
     {
@@ -5344,9 +5344,9 @@
      "largest": 1.57,
      "bearing": 70,
      "way": "east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 89
     },
     {
@@ -5357,9 +5357,9 @@
      "largest": 1.18,
      "bearing": 40,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 87
     },
     {
@@ -5370,9 +5370,9 @@
      "largest": 2.95,
      "bearing": 59,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 87
     }
    ],
@@ -5385,9 +5385,9 @@
      "largest": 0.14,
      "bearing": 105,
      "way": "east",
-     "walk": 6.0,
+     "walk": 7.2,
      "hand": null,
-     "walk_largest": 6.0,
+     "walk_largest": 7.2,
      "foot": 100
     },
     {
@@ -5398,9 +5398,9 @@
      "largest": 1.02,
      "bearing": 326,
      "way": "north-west",
-     "walk": 9.6,
-     "hand": 11.5,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 13.7,
+     "walk_largest": 11.5,
      "foot": 83
     },
     {
@@ -5411,9 +5411,9 @@
      "largest": 0.59,
      "bearing": 328,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 74
     },
     {
@@ -5424,9 +5424,9 @@
      "largest": 0.9,
      "bearing": 51,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 31.3,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 37.4,
      "foot": 75
     }
    ],
@@ -5449,9 +5449,9 @@
      "largest": 0.19,
      "bearing": 317,
      "way": "north-west",
-     "walk": 14.8,
-     "hand": 15.5,
-     "walk_largest": 14.8,
+     "walk": 17.7,
+     "hand": 18.5,
+     "walk_largest": 17.7,
      "foot": 76
     },
     {
@@ -5462,9 +5462,9 @@
      "largest": 0.91,
      "bearing": 91,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 37
     },
     {
@@ -5475,8 +5475,8 @@
      "largest": 1.58,
      "bearing": 69,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
      "walk_largest": null,
      "foot": 9
     }
@@ -5596,7 +5596,7 @@
      "bearing": 26,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 2.5,
+     "hand": 3.0,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -5608,9 +5608,9 @@
      "largest": 11.78,
      "bearing": 24,
      "way": "north-east",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 91
     },
     {
@@ -5621,9 +5621,9 @@
      "largest": 4.88,
      "bearing": 65,
      "way": "north-east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 86
     },
     {
@@ -5634,9 +5634,9 @@
      "largest": 4.64,
      "bearing": 76,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 55
     }
    ],
@@ -5650,7 +5650,7 @@
      "bearing": 25,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 2.5,
+     "hand": 3.0,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -5662,9 +5662,9 @@
      "largest": 8.86,
      "bearing": 70,
      "way": "east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 87,
      "sight": {
       "seen": 47,
@@ -5687,9 +5687,9 @@
      "largest": 2.85,
      "bearing": 80,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 65,
      "sight": {
       "seen": 42,
@@ -5712,8 +5712,8 @@
      "largest": 1.58,
      "bearing": 69,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
      "walk_largest": null,
      "foot": 9,
      "sight": {
@@ -5740,7 +5740,7 @@
      "bearing": 25,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 2.5,
+     "hand": 3.0,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -5752,9 +5752,9 @@
      "largest": 8.45,
      "bearing": 68,
      "way": "east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 81
     },
     {
@@ -5765,9 +5765,9 @@
      "largest": 2.09,
      "bearing": 68,
      "way": "east",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 26.3,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 31.4,
      "foot": 28
     },
     {
@@ -5778,8 +5778,8 @@
      "largest": 0.21,
      "bearing": 75,
      "way": "east",
-     "walk": 37.2,
-     "hand": 37.6,
+     "walk": 44.5,
+     "hand": 44.9,
      "walk_largest": null,
      "foot": 7
     }
@@ -5795,7 +5795,7 @@
     "bearing": 25,
     "way": "north-east",
     "walk": 0.0,
-    "hand": 2.5,
+    "hand": 3.0,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -5807,9 +5807,9 @@
     "largest": 10.3,
     "bearing": 69,
     "way": "east",
-    "walk": 9.8,
-    "hand": 10.2,
-    "walk_largest": 9.8,
+    "walk": 11.7,
+    "hand": 12.2,
+    "walk_largest": 11.7,
     "foot": 80
    },
    {
@@ -5820,9 +5820,9 @@
     "largest": 2.78,
     "bearing": 78,
     "way": "east",
-    "walk": 20.3,
-    "hand": 20.3,
-    "walk_largest": 20.5,
+    "walk": 24.3,
+    "hand": 24.3,
+    "walk_largest": 24.5,
     "foot": 62
    },
    {
@@ -5833,9 +5833,9 @@
     "largest": 0.13,
     "bearing": 56,
     "way": "north-east",
-    "walk": 36.3,
-    "hand": 37.8,
-    "walk_largest": 36.3,
+    "walk": 43.4,
+    "hand": 45.2,
+    "walk_largest": 43.4,
     "foot": 84
    }
   ],
@@ -5849,7 +5849,7 @@
     "bearing": 25,
     "way": "north-east",
     "walk": 0.0,
-    "hand": 2.5,
+    "hand": 3.0,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -5861,9 +5861,9 @@
     "largest": 8.21,
     "bearing": 67,
     "way": "north-east",
-    "walk": 6.5,
-    "hand": 6.7,
-    "walk_largest": 6.7,
+    "walk": 7.8,
+    "hand": 8.0,
+    "walk_largest": 8.0,
     "foot": 88
    },
    {
@@ -5874,9 +5874,9 @@
     "largest": 2.75,
     "bearing": 80,
     "way": "east",
-    "walk": 11.9,
-    "hand": 12.0,
-    "walk_largest": 11.9,
+    "walk": 14.2,
+    "hand": 14.3,
+    "walk_largest": 14.2,
     "foot": 72
    },
    {
@@ -5887,9 +5887,9 @@
     "largest": 2.51,
     "bearing": 76,
     "way": "east",
-    "walk": 16.8,
-    "hand": 18.3,
-    "walk_largest": 18.4,
+    "walk": 20.1,
+    "hand": 21.9,
+    "walk_largest": 22.0,
     "foot": 29
    }
   ]
@@ -5933,7 +5933,7 @@
      "bearing": 135,
      "way": "south-east",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -5945,9 +5945,9 @@
      "largest": 3.49,
      "bearing": 139,
      "way": "south-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 97
     },
     {
@@ -5958,9 +5958,9 @@
      "largest": 2.99,
      "bearing": 348,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 97
     },
     {
@@ -5971,9 +5971,9 @@
      "largest": 8.19,
      "bearing": 358,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -5986,9 +5986,9 @@
      "largest": 0.66,
      "bearing": 67,
      "way": "north-east",
-     "walk": 2.7,
-     "hand": 4.2,
-     "walk_largest": 3.9,
+     "walk": 3.2,
+     "hand": 5.0,
+     "walk_largest": 4.7,
      "foot": 97
     },
     {
@@ -5999,9 +5999,9 @@
      "largest": 1.18,
      "bearing": 13,
      "way": "north",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 89
     },
     {
@@ -6012,9 +6012,9 @@
      "largest": 1.17,
      "bearing": 302,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 86
     },
     {
@@ -6025,9 +6025,9 @@
      "largest": 2.23,
      "bearing": 329,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 93
     }
    ],
@@ -6040,9 +6040,9 @@
      "largest": 0.23,
      "bearing": 244,
      "way": "south-west",
-     "walk": 6.3,
-     "hand": 8.4,
-     "walk_largest": 6.3,
+     "walk": 7.5,
+     "hand": 10.0,
+     "walk_largest": 7.5,
      "foot": 100
     },
     {
@@ -6053,9 +6053,9 @@
      "largest": 0.95,
      "bearing": 48,
      "way": "north-east",
-     "walk": 9.6,
-     "hand": 9.7,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.6,
+     "walk_largest": 11.5,
      "foot": 81
     },
     {
@@ -6066,9 +6066,9 @@
      "largest": 0.57,
      "bearing": 59,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 76
     },
     {
@@ -6079,9 +6079,9 @@
      "largest": 2.07,
      "bearing": 30,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 86
     }
    ],
@@ -6094,9 +6094,9 @@
      "largest": 0.02,
      "bearing": 248,
      "way": "west",
-     "walk": 8.2,
+     "walk": 9.8,
      "hand": null,
-     "walk_largest": 8.2,
+     "walk_largest": 9.8,
      "foot": 100
     },
     {
@@ -6107,9 +6107,9 @@
      "largest": 0.27,
      "bearing": 30,
      "way": "north-east",
-     "walk": 12.3,
-     "hand": 12.3,
-     "walk_largest": 13.8,
+     "walk": 14.7,
+     "hand": 14.7,
+     "walk_largest": 16.5,
      "foot": 12
     },
     {
@@ -6120,9 +6120,9 @@
      "largest": 1.6,
      "bearing": 39,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 12
     },
     {
@@ -6133,9 +6133,9 @@
      "largest": 1.84,
      "bearing": 35,
      "way": "north-east",
-     "walk": 29.0,
-     "hand": 28.8,
-     "walk_largest": 29.0,
+     "walk": 34.7,
+     "hand": 34.4,
+     "walk_largest": 34.7,
      "foot": 50
     }
    ]
@@ -6256,7 +6256,7 @@
      "bearing": 1,
      "way": "north",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -6268,9 +6268,9 @@
      "largest": 7.11,
      "bearing": 321,
      "way": "north-west",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 93
     },
     {
@@ -6281,9 +6281,9 @@
      "largest": 4.04,
      "bearing": 31,
      "way": "north-east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 83
     },
     {
@@ -6294,9 +6294,9 @@
      "largest": 6.79,
      "bearing": 35,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 62
     }
    ],
@@ -6310,7 +6310,7 @@
      "bearing": 358,
      "way": "north",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 98
     },
@@ -6322,9 +6322,9 @@
      "largest": 7.09,
      "bearing": 29,
      "way": "north-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 86,
      "sight": {
       "seen": 43,
@@ -6347,9 +6347,9 @@
      "largest": 4.56,
      "bearing": 36,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 62,
      "sight": {
       "seen": 46,
@@ -6372,9 +6372,9 @@
      "largest": 1.84,
      "bearing": 35,
      "way": "north-east",
-     "walk": 29.0,
-     "hand": 28.8,
-     "walk_largest": 29.0,
+     "walk": 34.7,
+     "hand": 34.4,
+     "walk_largest": 34.7,
      "foot": 50,
      "sight": {
       "seen": 46,
@@ -6400,7 +6400,7 @@
      "bearing": 356,
      "way": "north",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -6412,9 +6412,9 @@
      "largest": 7.3,
      "bearing": 33,
      "way": "north-east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 77
     },
     {
@@ -6425,9 +6425,9 @@
      "largest": 3.4,
      "bearing": 36,
      "way": "north-east",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 26.2,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 31.3,
      "foot": 54
     },
     {
@@ -6438,9 +6438,9 @@
      "largest": 0.07,
      "bearing": 32,
      "way": "north-east",
-     "walk": 35.9,
-     "hand": 35.3,
-     "walk_largest": 36.8,
+     "walk": 42.9,
+     "hand": 42.2,
+     "walk_largest": 44.0,
      "foot": 55
     }
    ]
@@ -6455,7 +6455,7 @@
     "bearing": 358,
     "way": "north",
     "walk": 0.0,
-    "hand": 1.8,
+    "hand": 2.2,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -6467,9 +6467,9 @@
     "largest": 7.97,
     "bearing": 30,
     "way": "north-east",
-    "walk": 9.9,
-    "hand": 10.1,
-    "walk_largest": 9.9,
+    "walk": 11.8,
+    "hand": 12.1,
+    "walk_largest": 11.8,
     "foot": 80
    },
    {
@@ -6480,9 +6480,9 @@
     "largest": 4.89,
     "bearing": 36,
     "way": "north-east",
-    "walk": 19.7,
-    "hand": 20.3,
-    "walk_largest": 20.8,
+    "walk": 23.5,
+    "hand": 24.3,
+    "walk_largest": 24.9,
     "foot": 63
    },
    {
@@ -6493,9 +6493,9 @@
     "largest": 0.53,
     "bearing": 29,
     "way": "north-east",
-    "walk": 31.4,
-    "hand": 33.6,
-    "walk_largest": 34.2,
+    "walk": 37.5,
+    "hand": 40.2,
+    "walk_largest": 40.9,
     "foot": 97
    }
   ],
@@ -6509,7 +6509,7 @@
     "bearing": 358,
     "way": "north",
     "walk": 0.0,
-    "hand": 1.8,
+    "hand": 2.2,
     "walk_largest": 0.0,
     "foot": 98
    },
@@ -6521,9 +6521,9 @@
     "largest": 6.45,
     "bearing": 29,
     "way": "north-east",
-    "walk": 6.6,
-    "hand": 6.6,
-    "walk_largest": 6.6,
+    "walk": 7.9,
+    "hand": 7.9,
+    "walk_largest": 7.9,
     "foot": 90
    },
    {
@@ -6534,9 +6534,9 @@
     "largest": 4.21,
     "bearing": 36,
     "way": "north-east",
-    "walk": 12.0,
-    "hand": 12.0,
-    "walk_largest": 12.0,
+    "walk": 14.3,
+    "hand": 14.3,
+    "walk_largest": 14.3,
     "foot": 75
    },
    {
@@ -6547,9 +6547,9 @@
     "largest": 3.51,
     "bearing": 36,
     "way": "north-east",
-    "walk": 17.9,
-    "hand": 17.1,
-    "walk_largest": 19.1,
+    "walk": 21.4,
+    "hand": 20.4,
+    "walk_largest": 22.8,
     "foot": 33
    }
   ]
@@ -6593,7 +6593,7 @@
      "bearing": 281,
      "way": "west",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -6605,9 +6605,9 @@
      "largest": 2.7,
      "bearing": 16,
      "way": "north",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 97
     },
     {
@@ -6618,9 +6618,9 @@
      "largest": 2.45,
      "bearing": 27,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 20.6,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 24.6,
+     "walk_largest": 23.0,
      "foot": 98
     },
     {
@@ -6631,9 +6631,9 @@
      "largest": 8.07,
      "bearing": 25,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -6646,9 +6646,9 @@
      "largest": 0.83,
      "bearing": 81,
      "way": "east",
-     "walk": 2.5,
-     "hand": 5.6,
-     "walk_largest": 2.5,
+     "walk": 3.0,
+     "hand": 6.7,
+     "walk_largest": 3.0,
      "foot": 99
     },
     {
@@ -6659,9 +6659,9 @@
      "largest": 1.33,
      "bearing": 60,
      "way": "north-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 85
     },
     {
@@ -6672,9 +6672,9 @@
      "largest": 1.06,
      "bearing": 48,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 80
     },
     {
@@ -6685,9 +6685,9 @@
      "largest": 3.64,
      "bearing": 1,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 89
     }
    ],
@@ -6700,9 +6700,9 @@
      "largest": 0.28,
      "bearing": 99,
      "way": "east",
-     "walk": 5.2,
+     "walk": 6.2,
      "hand": null,
-     "walk_largest": 5.2,
+     "walk_largest": 6.2,
      "foot": 100
     },
     {
@@ -6713,9 +6713,9 @@
      "largest": 0.76,
      "bearing": 88,
      "way": "east",
-     "walk": 9.6,
-     "hand": 10.0,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 12.0,
+     "walk_largest": 11.5,
      "foot": 81
     },
     {
@@ -6726,9 +6726,9 @@
      "largest": 0.79,
      "bearing": 57,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 73
     },
     {
@@ -6739,9 +6739,9 @@
      "largest": 2.5,
      "bearing": 348,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.9,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.5,
      "foot": 86
     }
    ],
@@ -6754,9 +6754,9 @@
      "largest": 0.04,
      "bearing": 102,
      "way": "east",
-     "walk": 7.9,
+     "walk": 9.4,
      "hand": null,
-     "walk_largest": 7.9,
+     "walk_largest": 9.4,
      "foot": 100
     },
     {
@@ -6767,9 +6767,9 @@
      "largest": 0.16,
      "bearing": 90,
      "way": "east",
-     "walk": 13.0,
-     "hand": 17.1,
-     "walk_largest": 13.0,
+     "walk": 15.5,
+     "hand": 20.4,
+     "walk_largest": 15.5,
      "foot": 76
     },
     {
@@ -6780,9 +6780,9 @@
      "largest": 1.39,
      "bearing": 348,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 23.0,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 27.5,
      "foot": 44
     },
     {
@@ -6793,9 +6793,9 @@
      "largest": 1.5,
      "bearing": 339,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 31.3,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 37.4,
      "foot": 25
     }
    ]
@@ -6914,7 +6914,7 @@
      "bearing": 24,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 100
     },
@@ -6926,9 +6926,9 @@
      "largest": 11.97,
      "bearing": 21,
      "way": "north",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 92
     },
     {
@@ -6939,9 +6939,9 @@
      "largest": 5.4,
      "bearing": 351,
      "way": "north",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 82
     },
     {
@@ -6952,9 +6952,9 @@
      "largest": 7.19,
      "bearing": 346,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.4,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.2,
      "foot": 64
     }
    ],
@@ -6968,7 +6968,7 @@
      "bearing": 24,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 98
     },
@@ -6980,9 +6980,9 @@
      "largest": 8.37,
      "bearing": 352,
      "way": "north",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 85,
      "sight": {
       "seen": 47,
@@ -7005,9 +7005,9 @@
      "largest": 4.87,
      "bearing": 348,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.6,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.4,
      "foot": 70,
      "sight": {
       "seen": 46,
@@ -7030,9 +7030,9 @@
      "largest": 1.5,
      "bearing": 339,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 31.3,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 37.4,
      "foot": 25,
      "sight": {
       "seen": 50,
@@ -7058,7 +7058,7 @@
      "bearing": 23,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -7070,9 +7070,9 @@
      "largest": 10.49,
      "bearing": 350,
      "way": "north",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 78
     },
     {
@@ -7083,9 +7083,9 @@
      "largest": 3.01,
      "bearing": 341,
      "way": "north",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 30.0,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 35.9,
      "foot": 50
     },
     {
@@ -7096,8 +7096,8 @@
      "largest": 0.13,
      "bearing": 343,
      "way": "north",
-     "walk": 36.7,
-     "hand": 35.3,
+     "walk": 43.9,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 22
     }
@@ -7113,7 +7113,7 @@
     "bearing": 24,
     "way": "north-east",
     "walk": 0.0,
-    "hand": 1.8,
+    "hand": 2.2,
     "walk_largest": 0.0,
     "foot": 98
    },
@@ -7125,9 +7125,9 @@
     "largest": 9.54,
     "bearing": 351,
     "way": "north",
-    "walk": 10.0,
-    "hand": 10.0,
-    "walk_largest": 10.1,
+    "walk": 12.0,
+    "hand": 12.0,
+    "walk_largest": 12.1,
     "foot": 79
    },
    {
@@ -7138,9 +7138,9 @@
     "largest": 5.16,
     "bearing": 346,
     "way": "north",
-    "walk": 20.2,
-    "hand": 20.4,
-    "walk_largest": 21.7,
+    "walk": 24.1,
+    "hand": 24.4,
+    "walk_largest": 25.9,
     "foot": 66
    },
    {
@@ -7151,9 +7151,9 @@
     "largest": 0.31,
     "bearing": 340,
     "way": "north",
-    "walk": 32.6,
-    "hand": 33.1,
-    "walk_largest": 35.4,
+    "walk": 39.0,
+    "hand": 39.6,
+    "walk_largest": 42.3,
     "foot": 90
    }
   ],
@@ -7167,7 +7167,7 @@
     "bearing": 23,
     "way": "north-east",
     "walk": 0.0,
-    "hand": 1.8,
+    "hand": 2.2,
     "walk_largest": 0.0,
     "foot": 98
    },
@@ -7179,9 +7179,9 @@
     "largest": 7.83,
     "bearing": 353,
     "way": "north",
-    "walk": 6.6,
-    "hand": 6.8,
-    "walk_largest": 8.3,
+    "walk": 7.9,
+    "hand": 8.1,
+    "walk_largest": 9.9,
     "foot": 87
    },
    {
@@ -7192,9 +7192,9 @@
     "largest": 3.84,
     "bearing": 348,
     "way": "north",
-    "walk": 12.3,
-    "hand": 12.4,
-    "walk_largest": 12.4,
+    "walk": 14.7,
+    "hand": 14.8,
+    "walk_largest": 14.8,
     "foot": 78
    },
    {
@@ -7205,9 +7205,9 @@
     "largest": 2.89,
     "bearing": 343,
     "way": "north",
-    "walk": 17.1,
-    "hand": 17.1,
-    "walk_largest": 23.0,
+    "walk": 20.4,
+    "hand": 20.4,
+    "walk_largest": 27.5,
     "foot": 38
    }
   ]
@@ -7251,7 +7251,7 @@
      "bearing": 146,
      "way": "south-east",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -7263,9 +7263,9 @@
      "largest": 3.72,
      "bearing": 207,
      "way": "south-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 96
     },
     {
@@ -7276,9 +7276,9 @@
      "largest": 4.33,
      "bearing": 53,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 96
     },
     {
@@ -7289,9 +7289,9 @@
      "largest": 6.1,
      "bearing": 23,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 99
     }
    ],
@@ -7304,9 +7304,9 @@
      "largest": 0.66,
      "bearing": 291,
      "way": "west",
-     "walk": 2.9,
-     "hand": 3.9,
-     "walk_largest": 2.9,
+     "walk": 3.5,
+     "hand": 4.7,
+     "walk_largest": 3.5,
      "foot": 95
     },
     {
@@ -7317,9 +7317,9 @@
      "largest": 1.16,
      "bearing": 128,
      "way": "south-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 91
     },
     {
@@ -7330,9 +7330,9 @@
      "largest": 1.93,
      "bearing": 311,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 89
     },
     {
@@ -7343,9 +7343,9 @@
      "largest": 2.8,
      "bearing": 2,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 90
     }
    ],
@@ -7358,9 +7358,9 @@
      "largest": 0.13,
      "bearing": 102,
      "way": "east",
-     "walk": 5.6,
+     "walk": 6.7,
      "hand": null,
-     "walk_largest": 5.9,
+     "walk_largest": 7.1,
      "foot": 100
     },
     {
@@ -7371,9 +7371,9 @@
      "largest": 0.79,
      "bearing": 292,
      "way": "west",
-     "walk": 9.6,
-     "hand": 12.0,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 14.3,
+     "walk_largest": 11.5,
      "foot": 84
     },
     {
@@ -7384,9 +7384,9 @@
      "largest": 0.43,
      "bearing": 329,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 75
     },
     {
@@ -7397,9 +7397,9 @@
      "largest": 0.84,
      "bearing": 346,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 79
     }
    ],
@@ -7422,9 +7422,9 @@
      "largest": 0.18,
      "bearing": 293,
      "way": "north-west",
-     "walk": 10.2,
-     "hand": 12.3,
-     "walk_largest": 10.2,
+     "walk": 12.2,
+     "hand": 14.7,
+     "walk_largest": 12.2,
      "foot": 58
     },
     {
@@ -7435,8 +7435,8 @@
      "largest": 0.17,
      "bearing": 4,
      "way": "north",
-     "walk": 22.1,
-     "hand": 19.2,
+     "walk": 26.4,
+     "hand": 23.0,
      "walk_largest": null,
      "foot": 16
     },
@@ -7448,9 +7448,9 @@
      "largest": 2.58,
      "bearing": 347,
      "way": "north",
-     "walk": 29.7,
-     "hand": 28.8,
-     "walk_largest": 29.7,
+     "walk": 35.5,
+     "hand": 34.4,
+     "walk_largest": 35.5,
      "foot": 4
     }
    ]
@@ -7568,7 +7568,7 @@
      "bearing": 29,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -7580,9 +7580,9 @@
      "largest": 7.64,
      "bearing": 347,
      "way": "north",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 91
     },
     {
@@ -7593,9 +7593,9 @@
      "largest": 6.73,
      "bearing": 345,
      "way": "north",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 86
     },
     {
@@ -7606,9 +7606,9 @@
      "largest": 5.0,
      "bearing": 346,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 52
     }
    ],
@@ -7622,7 +7622,7 @@
      "bearing": 29,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -7634,9 +7634,9 @@
      "largest": 10.87,
      "bearing": 345,
      "way": "north",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 88,
      "sight": {
       "seen": 47,
@@ -7659,9 +7659,9 @@
      "largest": 2.08,
      "bearing": 346,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 71,
      "sight": {
       "seen": 38,
@@ -7684,9 +7684,9 @@
      "largest": 2.58,
      "bearing": 347,
      "way": "north",
-     "walk": 29.7,
-     "hand": 28.8,
-     "walk_largest": 29.7,
+     "walk": 35.5,
+     "hand": 34.4,
+     "walk_largest": 35.5,
      "foot": 4,
      "sight": {
       "seen": 53,
@@ -7712,7 +7712,7 @@
      "bearing": 28,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 1.5,
+     "hand": 1.8,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -7724,9 +7724,9 @@
      "largest": 10.37,
      "bearing": 346,
      "way": "north",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 84
     },
     {
@@ -7737,9 +7737,9 @@
      "largest": 2.14,
      "bearing": 347,
      "way": "north",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 25.7,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 30.7,
      "foot": 31
     },
     {
@@ -7751,7 +7751,7 @@
      "bearing": 345,
      "way": "north",
      "walk": null,
-     "hand": 35.3,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 0
     }
@@ -7767,7 +7767,7 @@
     "bearing": 28,
     "way": "north-east",
     "walk": 0.0,
-    "hand": 1.5,
+    "hand": 1.8,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -7779,9 +7779,9 @@
     "largest": 11.89,
     "bearing": 345,
     "way": "north",
-    "walk": 9.8,
-    "hand": 9.9,
-    "walk_largest": 9.8,
+    "walk": 11.7,
+    "hand": 11.8,
+    "walk_largest": 11.7,
     "foot": 83
    },
    {
@@ -7792,9 +7792,9 @@
     "largest": 3.57,
     "bearing": 346,
     "way": "north",
-    "walk": 20.3,
-    "hand": 20.4,
-    "walk_largest": 21.8,
+    "walk": 24.3,
+    "hand": 24.4,
+    "walk_largest": 26.1,
     "foot": 53
    },
    {
@@ -7805,9 +7805,9 @@
     "largest": 0.04,
     "bearing": 10,
     "way": "north",
-    "walk": 33.4,
+    "walk": 39.9,
     "hand": null,
-    "walk_largest": 33.4,
+    "walk_largest": 39.9,
     "foot": 100
    }
   ],
@@ -7821,7 +7821,7 @@
     "bearing": 29,
     "way": "north-east",
     "walk": 0.0,
-    "hand": 1.5,
+    "hand": 1.8,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -7833,9 +7833,9 @@
     "largest": 9.93,
     "bearing": 346,
     "way": "north",
-    "walk": 6.6,
-    "hand": 6.6,
-    "walk_largest": 6.7,
+    "walk": 7.9,
+    "hand": 7.9,
+    "walk_largest": 8.0,
     "foot": 91
    },
    {
@@ -7846,9 +7846,9 @@
     "largest": 2.72,
     "bearing": 348,
     "way": "north",
-    "walk": 11.9,
-    "hand": 12.3,
-    "walk_largest": 11.9,
+    "walk": 14.2,
+    "hand": 14.7,
+    "walk_largest": 14.2,
     "foot": 75
    },
    {
@@ -7859,9 +7859,9 @@
     "largest": 2.94,
     "bearing": 347,
     "way": "north",
-    "walk": 17.0,
-    "hand": 17.7,
-    "walk_largest": 26.7,
+    "walk": 20.3,
+    "hand": 21.2,
+    "walk_largest": 31.9,
     "foot": 7
    }
   ]
@@ -7905,7 +7905,7 @@
      "bearing": 36,
      "way": "north-east",
      "walk": 0.0,
-     "hand": 1.3,
+     "hand": 1.6,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -7917,9 +7917,9 @@
      "largest": 3.28,
      "bearing": 119,
      "way": "south-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 96
     },
     {
@@ -7930,9 +7930,9 @@
      "largest": 2.77,
      "bearing": 329,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 96
     },
     {
@@ -7943,9 +7943,9 @@
      "largest": 7.07,
      "bearing": 315,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -7958,9 +7958,9 @@
      "largest": 0.79,
      "bearing": 198,
      "way": "south",
-     "walk": 2.2,
-     "hand": 4.0,
-     "walk_largest": 2.2,
+     "walk": 2.6,
+     "hand": 4.8,
+     "walk_largest": 2.6,
      "foot": 97
     },
     {
@@ -7971,9 +7971,9 @@
      "largest": 2.15,
      "bearing": 226,
      "way": "south-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 88
     },
     {
@@ -7984,9 +7984,9 @@
      "largest": 2.07,
      "bearing": 1,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 87
     },
     {
@@ -7997,9 +7997,9 @@
      "largest": 3.23,
      "bearing": 286,
      "way": "west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 86
     }
    ],
@@ -8012,9 +8012,9 @@
      "largest": 0.18,
      "bearing": 216,
      "way": "south-west",
-     "walk": 5.3,
+     "walk": 6.3,
      "hand": null,
-     "walk_largest": 5.3,
+     "walk_largest": 6.3,
      "foot": 100
     },
     {
@@ -8025,9 +8025,9 @@
      "largest": 0.5,
      "bearing": 191,
      "way": "south",
-     "walk": 9.6,
-     "hand": 9.9,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.8,
+     "walk_largest": 11.5,
      "foot": 81
     },
     {
@@ -8038,9 +8038,9 @@
      "largest": 0.81,
      "bearing": 2,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.9,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.8,
      "foot": 81
     },
     {
@@ -8051,9 +8051,9 @@
      "largest": 0.51,
      "bearing": 272,
      "way": "west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 67
     }
    ],
@@ -8076,9 +8076,9 @@
      "largest": 0.07,
      "bearing": 45,
      "way": "north-east",
-     "walk": 11.7,
-     "hand": 12.2,
-     "walk_largest": 12.9,
+     "walk": 14.0,
+     "hand": 14.6,
+     "walk_largest": 15.4,
      "foot": 65
     },
     {
@@ -8089,9 +8089,9 @@
      "largest": 0.47,
      "bearing": 249,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.6,
-     "walk_largest": 21.1,
+     "walk": 23.0,
+     "hand": 23.4,
+     "walk_largest": 25.2,
      "foot": 62
     },
     {
@@ -8102,9 +8102,9 @@
      "largest": 2.4,
      "bearing": 273,
      "way": "west",
-     "walk": 34.0,
-     "hand": 28.9,
-     "walk_largest": 34.6,
+     "walk": 40.6,
+     "hand": 34.5,
+     "walk_largest": 41.4,
      "foot": 3
     }
    ]
@@ -8222,7 +8222,7 @@
      "bearing": 321,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.3,
+     "hand": 1.6,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -8234,9 +8234,9 @@
      "largest": 12.17,
      "bearing": 307,
      "way": "north-west",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 91
     },
     {
@@ -8247,9 +8247,9 @@
      "largest": 3.18,
      "bearing": 255,
      "way": "west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 85
     },
     {
@@ -8260,9 +8260,9 @@
      "largest": 5.29,
      "bearing": 264,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 54
     }
    ],
@@ -8276,7 +8276,7 @@
      "bearing": 318,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.3,
+     "hand": 1.6,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -8288,9 +8288,9 @@
      "largest": 9.31,
      "bearing": 272,
      "way": "west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 86,
      "sight": {
       "seen": 50,
@@ -8313,9 +8313,9 @@
      "largest": 2.33,
      "bearing": 261,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 73,
      "sight": {
       "seen": 40,
@@ -8338,9 +8338,9 @@
      "largest": 2.4,
      "bearing": 273,
      "way": "west",
-     "walk": 34.0,
-     "hand": 28.9,
-     "walk_largest": 34.6,
+     "walk": 40.6,
+     "hand": 34.5,
+     "walk_largest": 41.4,
      "foot": 3,
      "sight": {
       "seen": 59,
@@ -8366,7 +8366,7 @@
      "bearing": 316,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.3,
+     "hand": 1.6,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -8378,9 +8378,9 @@
      "largest": 5.46,
      "bearing": 255,
      "way": "west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 83
     },
     {
@@ -8391,9 +8391,9 @@
      "largest": 0.87,
      "bearing": 267,
      "way": "west",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 25.6,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 30.6,
      "foot": 41
     },
     {
@@ -8405,7 +8405,7 @@
      "bearing": 274,
      "way": "west",
      "walk": null,
-     "hand": 35.6,
+     "hand": 42.6,
      "walk_largest": null,
      "foot": 0
     }
@@ -8421,7 +8421,7 @@
     "bearing": 318,
     "way": "north-west",
     "walk": 0.0,
-    "hand": 1.3,
+    "hand": 1.6,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -8433,9 +8433,9 @@
     "largest": 10.44,
     "bearing": 272,
     "way": "west",
-    "walk": 9.8,
-    "hand": 10.3,
-    "walk_largest": 10.0,
+    "walk": 11.7,
+    "hand": 12.3,
+    "walk_largest": 12.0,
     "foot": 80
    },
    {
@@ -8446,9 +8446,9 @@
     "largest": 3.5,
     "bearing": 265,
     "way": "west",
-    "walk": 19.8,
-    "hand": 19.9,
-    "walk_largest": 19.8,
+    "walk": 23.7,
+    "hand": 23.8,
+    "walk_largest": 23.7,
     "foot": 58
    },
    {
@@ -8459,9 +8459,9 @@
     "largest": 0.07,
     "bearing": 291,
     "way": "west",
-    "walk": 34.0,
-    "hand": 36.6,
-    "walk_largest": 34.0,
+    "walk": 40.6,
+    "hand": 43.8,
+    "walk_largest": 40.6,
     "foot": 97
    }
   ],
@@ -8475,7 +8475,7 @@
     "bearing": 319,
     "way": "north-west",
     "walk": 0.0,
-    "hand": 1.3,
+    "hand": 1.6,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -8487,9 +8487,9 @@
     "largest": 9.32,
     "bearing": 272,
     "way": "west",
-    "walk": 6.6,
-    "hand": 6.7,
-    "walk_largest": 6.6,
+    "walk": 7.9,
+    "hand": 8.0,
+    "walk_largest": 7.9,
     "foot": 88
    },
    {
@@ -8500,9 +8500,9 @@
     "largest": 2.52,
     "bearing": 265,
     "way": "west",
-    "walk": 11.8,
-    "hand": 12.0,
-    "walk_largest": 12.0,
+    "walk": 14.1,
+    "hand": 14.3,
+    "walk_largest": 14.3,
     "foot": 72
    },
    {
@@ -8513,9 +8513,9 @@
     "largest": 2.71,
     "bearing": 269,
     "way": "west",
-    "walk": 18.7,
-    "hand": 19.6,
-    "walk_largest": 21.1,
+    "walk": 22.4,
+    "hand": 23.4,
+    "walk_largest": 25.2,
     "foot": 19
    }
   ]
@@ -8559,7 +8559,7 @@
      "bearing": 238,
      "way": "south-west",
      "walk": 0.0,
-     "hand": 1.2,
+     "hand": 1.4,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -8571,9 +8571,9 @@
      "largest": 2.43,
      "bearing": 110,
      "way": "east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 97
     },
     {
@@ -8584,9 +8584,9 @@
      "largest": 2.91,
      "bearing": 127,
      "way": "south-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 97
     },
     {
@@ -8597,9 +8597,9 @@
      "largest": 7.86,
      "bearing": 111,
      "way": "east",
-     "walk": 28.8,
-     "hand": 29.0,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.7,
+     "walk_largest": 34.4,
      "foot": 99
     }
    ],
@@ -8612,9 +8612,9 @@
      "largest": 1.2,
      "bearing": 37,
      "way": "north-east",
-     "walk": 2.0,
-     "hand": 2.2,
-     "walk_largest": 2.0,
+     "walk": 2.4,
+     "hand": 2.6,
+     "walk_largest": 2.4,
      "foot": 96
     },
     {
@@ -8625,9 +8625,9 @@
      "largest": 1.34,
      "bearing": 97,
      "way": "east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 12.5,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 14.9,
      "foot": 91
     },
     {
@@ -8638,9 +8638,9 @@
      "largest": 1.45,
      "bearing": 165,
      "way": "south",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 84
     },
     {
@@ -8651,9 +8651,9 @@
      "largest": 3.22,
      "bearing": 87,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 93
     }
    ],
@@ -8666,9 +8666,9 @@
      "largest": 0.14,
      "bearing": 46,
      "way": "north-east",
-     "walk": 6.0,
+     "walk": 7.2,
      "hand": null,
-     "walk_largest": 6.0,
+     "walk_largest": 7.2,
      "foot": 100
     },
     {
@@ -8679,9 +8679,9 @@
      "largest": 1.03,
      "bearing": 35,
      "way": "north-east",
-     "walk": 9.6,
-     "hand": 10.4,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 12.4,
+     "walk_largest": 11.5,
      "foot": 90
     },
     {
@@ -8692,9 +8692,9 @@
      "largest": 0.61,
      "bearing": 44,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 73
     },
     {
@@ -8705,9 +8705,9 @@
      "largest": 2.06,
      "bearing": 87,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 83
     }
    ],
@@ -8730,9 +8730,9 @@
      "largest": 0.31,
      "bearing": 34,
      "way": "north-east",
-     "walk": 10.8,
-     "hand": 11.4,
-     "walk_largest": 11.6,
+     "walk": 12.9,
+     "hand": 13.6,
+     "walk_largest": 13.9,
      "foot": 97
     },
     {
@@ -8743,8 +8743,8 @@
      "largest": 0.17,
      "bearing": 94,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
      "walk_largest": null,
      "foot": 31
     },
@@ -8756,9 +8756,9 @@
      "largest": 3.11,
      "bearing": 79,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 29.3,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 35.0,
      "foot": 20
     }
    ]
@@ -8876,7 +8876,7 @@
      "bearing": 113,
      "way": "south-east",
      "walk": 0.0,
-     "hand": 1.2,
+     "hand": 1.4,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -8888,9 +8888,9 @@
      "largest": 13.13,
      "bearing": 115,
      "way": "south-east",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 93
     },
     {
@@ -8901,9 +8901,9 @@
      "largest": 5.96,
      "bearing": 77,
      "way": "east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 90
     },
     {
@@ -8914,9 +8914,9 @@
      "largest": 6.86,
      "bearing": 83,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 58
     }
    ],
@@ -8930,7 +8930,7 @@
      "bearing": 113,
      "way": "south-east",
      "walk": 0.0,
-     "hand": 1.2,
+     "hand": 1.4,
      "walk_largest": 0.0,
      "foot": 98
     },
@@ -8942,9 +8942,9 @@
      "largest": 9.36,
      "bearing": 77,
      "way": "east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 90,
      "sight": {
       "seen": 45,
@@ -8967,9 +8967,9 @@
      "largest": 3.24,
      "bearing": 85,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 73,
      "sight": {
       "seen": 43,
@@ -8992,9 +8992,9 @@
      "largest": 3.11,
      "bearing": 79,
      "way": "east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 29.3,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 35.0,
      "foot": 20,
      "sight": {
       "seen": 57,
@@ -9020,7 +9020,7 @@
      "bearing": 114,
      "way": "south-east",
      "walk": 0.0,
-     "hand": 1.2,
+     "hand": 1.4,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -9032,9 +9032,9 @@
      "largest": 9.71,
      "bearing": 76,
      "way": "east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 86
     },
     {
@@ -9045,9 +9045,9 @@
      "largest": 1.97,
      "bearing": 83,
      "way": "east",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 25.6,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 30.6,
      "foot": 55
     },
     {
@@ -9058,9 +9058,9 @@
      "largest": 2.14,
      "bearing": 79,
      "way": "east",
-     "walk": 38.0,
-     "hand": 35.3,
-     "walk_largest": 38.0,
+     "walk": 45.4,
+     "hand": 42.2,
+     "walk_largest": 45.4,
      "foot": 7
     }
    ]
@@ -9075,7 +9075,7 @@
     "bearing": 113,
     "way": "south-east",
     "walk": 0.0,
-    "hand": 1.2,
+    "hand": 1.4,
     "walk_largest": 0.0,
     "foot": 98
    },
@@ -9087,9 +9087,9 @@
     "largest": 9.91,
     "bearing": 77,
     "way": "east",
-    "walk": 9.9,
-    "hand": 10.0,
-    "walk_largest": 9.9,
+    "walk": 11.8,
+    "hand": 12.0,
+    "walk_largest": 11.8,
     "foot": 86
    },
    {
@@ -9100,9 +9100,9 @@
     "largest": 5.13,
     "bearing": 83,
     "way": "east",
-    "walk": 20.1,
-    "hand": 20.2,
-    "walk_largest": 21.5,
+    "walk": 24.0,
+    "hand": 24.1,
+    "walk_largest": 25.7,
     "foot": 56
    },
    {
@@ -9113,9 +9113,9 @@
     "largest": 0.55,
     "bearing": 78,
     "way": "east",
-    "walk": 30.3,
-    "hand": 33.4,
-    "walk_largest": 37.2,
+    "walk": 36.2,
+    "hand": 39.9,
+    "walk_largest": 44.5,
     "foot": 72
    }
   ],
@@ -9129,7 +9129,7 @@
     "bearing": 114,
     "way": "south-east",
     "walk": 0.0,
-    "hand": 1.2,
+    "hand": 1.4,
     "walk_largest": 0.0,
     "foot": 98
    },
@@ -9141,9 +9141,9 @@
     "largest": 8.93,
     "bearing": 79,
     "way": "east",
-    "walk": 6.6,
-    "hand": 6.6,
-    "walk_largest": 6.6,
+    "walk": 7.9,
+    "hand": 7.9,
+    "walk_largest": 7.9,
     "foot": 91
    },
    {
@@ -9154,9 +9154,9 @@
     "largest": 3.13,
     "bearing": 86,
     "way": "east",
-    "walk": 11.9,
-    "hand": 12.4,
-    "walk_largest": 14.7,
+    "walk": 14.2,
+    "hand": 14.8,
+    "walk_largest": 17.6,
     "foot": 81
    },
    {
@@ -9167,9 +9167,9 @@
     "largest": 3.56,
     "bearing": 79,
     "way": "east",
-    "walk": 16.6,
-    "hand": 19.0,
-    "walk_largest": 21.2,
+    "walk": 19.8,
+    "hand": 22.7,
+    "walk_largest": 25.3,
     "foot": 23
    }
   ]
@@ -9213,7 +9213,7 @@
      "bearing": 155,
      "way": "south-east",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -9225,9 +9225,9 @@
      "largest": 2.26,
      "bearing": 303,
      "way": "north-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 98
     },
     {
@@ -9238,9 +9238,9 @@
      "largest": 2.64,
      "bearing": 313,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 97
     },
     {
@@ -9251,9 +9251,9 @@
      "largest": 8.72,
      "bearing": 325,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -9266,9 +9266,9 @@
      "largest": 0.38,
      "bearing": 37,
      "way": "north-east",
-     "walk": 2.5,
-     "hand": 4.7,
-     "walk_largest": 2.5,
+     "walk": 3.0,
+     "hand": 5.6,
+     "walk_largest": 3.0,
      "foot": 92
     },
     {
@@ -9279,9 +9279,9 @@
      "largest": 1.99,
      "bearing": 260,
      "way": "west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 91
     },
     {
@@ -9292,9 +9292,9 @@
      "largest": 0.97,
      "bearing": 303,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 20.5,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 24.5,
      "foot": 90
     },
     {
@@ -9305,9 +9305,9 @@
      "largest": 2.54,
      "bearing": 349,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 92
     }
    ],
@@ -9320,9 +9320,9 @@
      "largest": 0.08,
      "bearing": 269,
      "way": "west",
-     "walk": 4.6,
+     "walk": 5.5,
      "hand": null,
-     "walk_largest": 6.9,
+     "walk_largest": 8.2,
      "foot": 100
     },
     {
@@ -9333,9 +9333,9 @@
      "largest": 0.63,
      "bearing": 25,
      "way": "north-east",
-     "walk": 9.6,
-     "hand": 10.3,
-     "walk_largest": 10.8,
+     "walk": 11.5,
+     "hand": 12.3,
+     "walk_largest": 12.9,
      "foot": 71
     },
     {
@@ -9346,9 +9346,9 @@
      "largest": 0.71,
      "bearing": 28,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 73
     },
     {
@@ -9359,9 +9359,9 @@
      "largest": 1.76,
      "bearing": 356,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 30.5,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 36.5,
      "foot": 88
     }
    ],
@@ -9384,9 +9384,9 @@
      "largest": 0.13,
      "bearing": 22,
      "way": "north",
-     "walk": 13.4,
-     "hand": 13.1,
-     "walk_largest": 14.2,
+     "walk": 16.0,
+     "hand": 15.7,
+     "walk_largest": 17.0,
      "foot": 34
     },
     {
@@ -9397,8 +9397,8 @@
      "largest": 1.27,
      "bearing": 359,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
      "walk_largest": null,
      "foot": 17
     },
@@ -9410,9 +9410,9 @@
      "largest": 2.96,
      "bearing": 8,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 39
     }
    ]
@@ -9531,7 +9531,7 @@
      "bearing": 324,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -9543,9 +9543,9 @@
      "largest": 13.0,
      "bearing": 315,
      "way": "north-west",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 92
     },
     {
@@ -9556,9 +9556,9 @@
      "largest": 4.55,
      "bearing": 356,
      "way": "north",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 87
     },
     {
@@ -9569,9 +9569,9 @@
      "largest": 8.14,
      "bearing": 4,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 60
     }
    ],
@@ -9585,7 +9585,7 @@
      "bearing": 321,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -9597,9 +9597,9 @@
      "largest": 7.04,
      "bearing": 354,
      "way": "north",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 88,
      "sight": {
       "seen": 43,
@@ -9622,9 +9622,9 @@
      "largest": 4.62,
      "bearing": 2,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 65,
      "sight": {
       "seen": 47,
@@ -9647,9 +9647,9 @@
      "largest": 2.96,
      "bearing": 8,
      "way": "north",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 39,
      "sight": {
       "seen": 51,
@@ -9675,7 +9675,7 @@
      "bearing": 320,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.8,
+     "hand": 2.2,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -9687,9 +9687,9 @@
      "largest": 8.05,
      "bearing": 357,
      "way": "north",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 81
     },
     {
@@ -9700,9 +9700,9 @@
      "largest": 3.0,
      "bearing": 7,
      "way": "north",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 25.6,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 30.6,
      "foot": 56
     },
     {
@@ -9713,9 +9713,9 @@
      "largest": 1.1,
      "bearing": 9,
      "way": "north",
-     "walk": 35.3,
-     "hand": 35.3,
-     "walk_largest": 35.3,
+     "walk": 42.2,
+     "hand": 42.2,
+     "walk_largest": 42.2,
      "foot": 20
     }
    ]
@@ -9730,7 +9730,7 @@
     "bearing": 321,
     "way": "north-west",
     "walk": 0.0,
-    "hand": 1.8,
+    "hand": 2.2,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -9742,9 +9742,9 @@
     "largest": 8.52,
     "bearing": 356,
     "way": "north",
-    "walk": 9.8,
-    "hand": 9.8,
-    "walk_largest": 10.2,
+    "walk": 11.7,
+    "hand": 11.7,
+    "walk_largest": 12.2,
     "foot": 81
    },
    {
@@ -9755,9 +9755,9 @@
     "largest": 5.29,
     "bearing": 4,
     "way": "north",
-    "walk": 20.1,
-    "hand": 20.7,
-    "walk_largest": 21.4,
+    "walk": 24.0,
+    "hand": 24.7,
+    "walk_largest": 25.6,
     "foot": 63
    },
    {
@@ -9768,9 +9768,9 @@
     "largest": 0.63,
     "bearing": 3,
     "way": "north",
-    "walk": 33.3,
-    "hand": 32.8,
-    "walk_largest": 33.3,
+    "walk": 39.8,
+    "hand": 39.2,
+    "walk_largest": 39.8,
     "foot": 92
    }
   ],
@@ -9784,7 +9784,7 @@
     "bearing": 321,
     "way": "north-west",
     "walk": 0.0,
-    "hand": 1.8,
+    "hand": 2.2,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -9796,9 +9796,9 @@
     "largest": 6.26,
     "bearing": 353,
     "way": "north",
-    "walk": 6.6,
-    "hand": 6.7,
-    "walk_largest": 6.7,
+    "walk": 7.9,
+    "hand": 8.0,
+    "walk_largest": 8.0,
     "foot": 91
    },
    {
@@ -9809,9 +9809,9 @@
     "largest": 4.53,
     "bearing": 3,
     "way": "north",
-    "walk": 12.3,
-    "hand": 12.4,
-    "walk_largest": 12.9,
+    "walk": 14.7,
+    "hand": 14.8,
+    "walk_largest": 15.4,
     "foot": 71
    },
    {
@@ -9822,9 +9822,9 @@
     "largest": 4.16,
     "bearing": 7,
     "way": "north",
-    "walk": 17.4,
-    "hand": 18.9,
-    "walk_largest": 17.4,
+    "walk": 20.8,
+    "hand": 22.6,
+    "walk_largest": 20.8,
     "foot": 36
    }
   ]
@@ -9868,7 +9868,7 @@
      "bearing": 103,
      "way": "east",
      "walk": 0.0,
-     "hand": 2.1,
+     "hand": 2.5,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -9880,9 +9880,9 @@
      "largest": 3.43,
      "bearing": 38,
      "way": "north-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 97
     },
     {
@@ -9893,9 +9893,9 @@
      "largest": 3.09,
      "bearing": 212,
      "way": "south-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 96
     },
     {
@@ -9906,9 +9906,9 @@
      "largest": 7.78,
      "bearing": 197,
      "way": "south",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -9921,9 +9921,9 @@
      "largest": 0.5,
      "bearing": 315,
      "way": "north-west",
-     "walk": 3.3,
-     "hand": 3.8,
-     "walk_largest": 3.3,
+     "walk": 3.9,
+     "hand": 4.5,
+     "walk_largest": 3.9,
      "foot": 96
     },
     {
@@ -9934,9 +9934,9 @@
      "largest": 2.62,
      "bearing": 264,
      "way": "west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 89
     },
     {
@@ -9947,9 +9947,9 @@
      "largest": 1.55,
      "bearing": 251,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 89
     },
     {
@@ -9960,9 +9960,9 @@
      "largest": 2.79,
      "bearing": 170,
      "way": "south",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 91
     }
    ],
@@ -9975,9 +9975,9 @@
      "largest": 0.15,
      "bearing": 320,
      "way": "north-west",
-     "walk": 6.5,
+     "walk": 7.8,
      "hand": null,
-     "walk_largest": 6.5,
+     "walk_largest": 7.8,
      "foot": 100
     },
     {
@@ -9988,9 +9988,9 @@
      "largest": 0.63,
      "bearing": 116,
      "way": "south-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 81
     },
     {
@@ -10001,9 +10001,9 @@
      "largest": 0.63,
      "bearing": 253,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 76
     },
     {
@@ -10014,9 +10014,9 @@
      "largest": 1.46,
      "bearing": 163,
      "way": "south",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 80
     }
    ],
@@ -10039,9 +10039,9 @@
      "largest": 0.08,
      "bearing": 300,
      "way": "north-west",
-     "walk": 10.2,
-     "hand": 16.4,
-     "walk_largest": 10.2,
+     "walk": 12.2,
+     "hand": 19.6,
+     "walk_largest": 12.2,
      "foot": 69
     },
     {
@@ -10052,8 +10052,8 @@
      "largest": 0.52,
      "bearing": 151,
      "way": "south-east",
-     "walk": 19.2,
-     "hand": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
      "walk_largest": null,
      "foot": 14
     },
@@ -10065,9 +10065,9 @@
      "largest": 2.23,
      "bearing": 159,
      "way": "south",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 31.5,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 37.7,
      "foot": 23
     }
    ]
@@ -10185,7 +10185,7 @@
      "bearing": 196,
      "way": "south",
      "walk": 0.0,
-     "hand": 2.1,
+     "hand": 2.5,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -10197,9 +10197,9 @@
      "largest": 11.95,
      "bearing": 204,
      "way": "south-west",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 91
     },
     {
@@ -10210,9 +10210,9 @@
      "largest": 3.83,
      "bearing": 169,
      "way": "south",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 87
     },
     {
@@ -10223,9 +10223,9 @@
      "largest": 6.04,
      "bearing": 160,
      "way": "south",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 56
     }
    ],
@@ -10239,7 +10239,7 @@
      "bearing": 198,
      "way": "south",
      "walk": 0.0,
-     "hand": 2.1,
+     "hand": 2.5,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -10251,9 +10251,9 @@
      "largest": 8.4,
      "bearing": 159,
      "way": "south",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 88,
      "sight": {
       "seen": 39,
@@ -10276,9 +10276,9 @@
      "largest": 3.38,
      "bearing": 160,
      "way": "south",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 64,
      "sight": {
       "seen": 38,
@@ -10301,9 +10301,9 @@
      "largest": 2.23,
      "bearing": 159,
      "way": "south",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 31.5,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 37.7,
      "foot": 23,
      "sight": {
       "seen": 51,
@@ -10329,7 +10329,7 @@
      "bearing": 199,
      "way": "south",
      "walk": 0.0,
-     "hand": 2.1,
+     "hand": 2.5,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -10341,9 +10341,9 @@
      "largest": 6.86,
      "bearing": 167,
      "way": "south",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 81
     },
     {
@@ -10354,9 +10354,9 @@
      "largest": 2.95,
      "bearing": 159,
      "way": "south",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 25.6,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 30.6,
      "foot": 38
     },
     {
@@ -10367,8 +10367,8 @@
      "largest": 0.32,
      "bearing": 158,
      "way": "south",
-     "walk": 38.0,
-     "hand": 35.3,
+     "walk": 45.4,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 19
     }
@@ -10384,7 +10384,7 @@
     "bearing": 198,
     "way": "south",
     "walk": 0.0,
-    "hand": 2.1,
+    "hand": 2.5,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -10396,9 +10396,9 @@
     "largest": 9.7,
     "bearing": 159,
     "way": "south",
-    "walk": 9.9,
-    "hand": 10.1,
-    "walk_largest": 10.0,
+    "walk": 11.8,
+    "hand": 12.1,
+    "walk_largest": 12.0,
     "foot": 82
    },
    {
@@ -10409,9 +10409,9 @@
     "largest": 3.99,
     "bearing": 159,
     "way": "south",
-    "walk": 20.0,
-    "hand": 21.0,
-    "walk_largest": 21.5,
+    "walk": 23.9,
+    "hand": 25.1,
+    "walk_largest": 25.7,
     "foot": 57
    },
    {
@@ -10422,9 +10422,9 @@
     "largest": 0.37,
     "bearing": 161,
     "way": "south",
-    "walk": 30.9,
-    "hand": 36.8,
-    "walk_largest": 35.7,
+    "walk": 36.9,
+    "hand": 44.0,
+    "walk_largest": 42.7,
     "foot": 94
    }
   ],
@@ -10438,7 +10438,7 @@
     "bearing": 198,
     "way": "south",
     "walk": 0.0,
-    "hand": 2.1,
+    "hand": 2.5,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -10450,9 +10450,9 @@
     "largest": 7.78,
     "bearing": 161,
     "way": "south",
-    "walk": 6.6,
-    "hand": 6.7,
-    "walk_largest": 6.7,
+    "walk": 7.9,
+    "hand": 8.0,
+    "walk_largest": 8.0,
     "foot": 90
    },
    {
@@ -10463,9 +10463,9 @@
     "largest": 3.03,
     "bearing": 161,
     "way": "south",
-    "walk": 11.9,
-    "hand": 12.4,
-    "walk_largest": 12.4,
+    "walk": 14.2,
+    "hand": 14.8,
+    "walk_largest": 14.8,
     "foot": 74
    },
    {
@@ -10476,9 +10476,9 @@
     "largest": 3.1,
     "bearing": 159,
     "way": "south",
-    "walk": 18.4,
-    "hand": 17.7,
-    "walk_largest": 25.6,
+    "walk": 22.0,
+    "hand": 21.2,
+    "walk_largest": 30.6,
     "foot": 22
    }
   ]
@@ -10522,7 +10522,7 @@
      "bearing": 68,
      "way": "east",
      "walk": 0.0,
-     "hand": 1.9,
+     "hand": 2.3,
      "walk_largest": 0.0,
      "foot": 98
     },
@@ -10534,9 +10534,9 @@
      "largest": 3.46,
      "bearing": 135,
      "way": "south-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 96
     },
     {
@@ -10547,9 +10547,9 @@
      "largest": 2.26,
      "bearing": 311,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 97
     },
     {
@@ -10560,9 +10560,9 @@
      "largest": 8.61,
      "bearing": 299,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -10575,9 +10575,9 @@
      "largest": 0.53,
      "bearing": 271,
      "way": "west",
-     "walk": 2.3,
-     "hand": 2.4,
-     "walk_largest": 2.3,
+     "walk": 2.7,
+     "hand": 2.9,
+     "walk_largest": 2.7,
      "foot": 93
     },
     {
@@ -10588,9 +10588,9 @@
      "largest": 1.52,
      "bearing": 228,
      "way": "south-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 93
     },
     {
@@ -10601,9 +10601,9 @@
      "largest": 1.25,
      "bearing": 354,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 89
     },
     {
@@ -10614,9 +10614,9 @@
      "largest": 2.72,
      "bearing": 273,
      "way": "west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 89
     }
    ],
@@ -10629,9 +10629,9 @@
      "largest": 0.15,
      "bearing": 207,
      "way": "south-west",
-     "walk": 5.8,
-     "hand": 8.8,
-     "walk_largest": 7.0,
+     "walk": 6.9,
+     "hand": 10.5,
+     "walk_largest": 8.4,
      "foot": 99
     },
     {
@@ -10642,9 +10642,9 @@
      "largest": 0.62,
      "bearing": 269,
      "way": "west",
-     "walk": 9.6,
-     "hand": 12.1,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 14.5,
+     "walk_largest": 11.5,
      "foot": 76
     },
     {
@@ -10655,9 +10655,9 @@
      "largest": 0.58,
      "bearing": 341,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 77
     },
     {
@@ -10668,9 +10668,9 @@
      "largest": 1.88,
      "bearing": 268,
      "way": "west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 84
     }
    ],
@@ -10693,8 +10693,8 @@
      "largest": 0.14,
      "bearing": 253,
      "way": "west",
-     "walk": 12.3,
-     "hand": 12.3,
+     "walk": 14.7,
+     "hand": 14.7,
      "walk_largest": null,
      "foot": 4
     },
@@ -10706,9 +10706,9 @@
      "largest": 0.69,
      "bearing": 249,
      "way": "west",
-     "walk": 19.6,
-     "hand": 19.2,
-     "walk_largest": 19.6,
+     "walk": 23.4,
+     "hand": 23.0,
+     "walk_largest": 23.4,
      "foot": 10
     },
     {
@@ -10719,9 +10719,9 @@
      "largest": 2.13,
      "bearing": 263,
      "way": "west",
-     "walk": 28.9,
-     "hand": 28.8,
-     "walk_largest": 31.5,
+     "walk": 34.5,
+     "hand": 34.4,
+     "walk_largest": 37.7,
      "foot": 22
     }
    ]
@@ -10844,7 +10844,7 @@
      "bearing": 301,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.9,
+     "hand": 2.3,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -10856,9 +10856,9 @@
      "largest": 6.5,
      "bearing": 269,
      "way": "west",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 92
     },
     {
@@ -10869,9 +10869,9 @@
      "largest": 4.71,
      "bearing": 266,
      "way": "west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 84
     },
     {
@@ -10882,9 +10882,9 @@
      "largest": 6.95,
      "bearing": 265,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 59
     }
    ],
@@ -10898,7 +10898,7 @@
      "bearing": 302,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.9,
+     "hand": 2.3,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -10910,9 +10910,9 @@
      "largest": 7.92,
      "bearing": 266,
      "way": "west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 87,
      "sight": {
       "seen": 41,
@@ -10935,9 +10935,9 @@
      "largest": 4.29,
      "bearing": 265,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 67,
      "sight": {
       "seen": 46,
@@ -10960,9 +10960,9 @@
      "largest": 2.13,
      "bearing": 263,
      "way": "west",
-     "walk": 28.9,
-     "hand": 28.8,
-     "walk_largest": 31.5,
+     "walk": 34.5,
+     "hand": 34.4,
+     "walk_largest": 37.7,
      "foot": 22,
      "sight": {
       "seen": 53,
@@ -10988,7 +10988,7 @@
      "bearing": 302,
      "way": "north-west",
      "walk": 0.0,
-     "hand": 1.9,
+     "hand": 2.3,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -11000,9 +11000,9 @@
      "largest": 8.57,
      "bearing": 265,
      "way": "west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 79
     },
     {
@@ -11013,9 +11013,9 @@
      "largest": 2.68,
      "bearing": 265,
      "way": "west",
-     "walk": 26.1,
-     "hand": 25.6,
-     "walk_largest": 26.4,
+     "walk": 31.2,
+     "hand": 30.6,
+     "walk_largest": 31.6,
      "foot": 43
     },
     {
@@ -11026,8 +11026,8 @@
      "largest": 0.39,
      "bearing": 258,
      "way": "west",
-     "walk": 35.7,
-     "hand": 35.3,
+     "walk": 42.7,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 6
     }
@@ -11043,7 +11043,7 @@
     "bearing": 302,
     "way": "north-west",
     "walk": 0.0,
-    "hand": 1.9,
+    "hand": 2.3,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -11055,9 +11055,9 @@
     "largest": 8.88,
     "bearing": 267,
     "way": "west",
-    "walk": 9.9,
-    "hand": 9.9,
-    "walk_largest": 10.1,
+    "walk": 11.8,
+    "hand": 11.8,
+    "walk_largest": 12.1,
     "foot": 80
    },
    {
@@ -11068,9 +11068,9 @@
     "largest": 4.89,
     "bearing": 264,
     "way": "west",
-    "walk": 19.8,
-    "hand": 20.2,
-    "walk_largest": 19.8,
+    "walk": 23.7,
+    "hand": 24.1,
+    "walk_largest": 23.7,
     "foot": 61
    },
    {
@@ -11081,9 +11081,9 @@
     "largest": 0.24,
     "bearing": 262,
     "way": "west",
-    "walk": 34.6,
-    "hand": 36.3,
-    "walk_largest": 34.6,
+    "walk": 41.4,
+    "hand": 43.4,
+    "walk_largest": 41.4,
     "foot": 92
    }
   ],
@@ -11097,7 +11097,7 @@
     "bearing": 302,
     "way": "north-west",
     "walk": 0.0,
-    "hand": 1.9,
+    "hand": 2.3,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -11109,9 +11109,9 @@
     "largest": 7.77,
     "bearing": 267,
     "way": "west",
-    "walk": 6.6,
-    "hand": 6.7,
-    "walk_largest": 6.6,
+    "walk": 7.9,
+    "hand": 8.0,
+    "walk_largest": 7.9,
     "foot": 91
    },
    {
@@ -11122,9 +11122,9 @@
     "largest": 4.16,
     "bearing": 265,
     "way": "west",
-    "walk": 12.0,
-    "hand": 12.3,
-    "walk_largest": 12.1,
+    "walk": 14.3,
+    "hand": 14.7,
+    "walk_largest": 14.5,
     "foot": 74
    },
    {
@@ -11135,9 +11135,9 @@
     "largest": 3.26,
     "bearing": 261,
     "way": "west",
-    "walk": 18.5,
-    "hand": 18.0,
-    "walk_largest": 18.5,
+    "walk": 22.1,
+    "hand": 21.5,
+    "walk_largest": 22.1,
     "foot": 18
    }
   ]
@@ -11181,7 +11181,7 @@
      "bearing": 223,
      "way": "south-west",
      "walk": 0.0,
-     "hand": 2.9,
+     "hand": 3.5,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -11193,9 +11193,9 @@
      "largest": 3.86,
      "bearing": 59,
      "way": "north-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 96
     },
     {
@@ -11206,9 +11206,9 @@
      "largest": 3.11,
      "bearing": 250,
      "way": "west",
-     "walk": 19.2,
-     "hand": 20.5,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 24.5,
+     "walk_largest": 23.0,
      "foot": 97
     },
     {
@@ -11219,9 +11219,9 @@
      "largest": 6.89,
      "bearing": 235,
      "way": "south-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 99
     }
    ],
@@ -11234,9 +11234,9 @@
      "largest": 0.56,
      "bearing": 152,
      "way": "south-east",
-     "walk": 2.5,
-     "hand": 4.6,
-     "walk_largest": 4.0,
+     "walk": 3.0,
+     "hand": 5.5,
+     "walk_largest": 4.8,
      "foot": 96
     },
     {
@@ -11247,9 +11247,9 @@
      "largest": 2.0,
      "bearing": 294,
      "way": "north-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 88
     },
     {
@@ -11260,9 +11260,9 @@
      "largest": 1.72,
      "bearing": 292,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 85
     },
     {
@@ -11273,9 +11273,9 @@
      "largest": 1.86,
      "bearing": 204,
      "way": "south-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 87
     }
    ],
@@ -11288,9 +11288,9 @@
      "largest": 0.11,
      "bearing": 141,
      "way": "south-east",
-     "walk": 6.9,
+     "walk": 8.2,
      "hand": null,
-     "walk_largest": 6.9,
+     "walk_largest": 8.2,
      "foot": 100
     },
     {
@@ -11301,9 +11301,9 @@
      "largest": 1.11,
      "bearing": 155,
      "way": "south-east",
-     "walk": 9.6,
-     "hand": 11.7,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 14.0,
+     "walk_largest": 11.5,
      "foot": 89
     },
     {
@@ -11314,9 +11314,9 @@
      "largest": 1.13,
      "bearing": 169,
      "way": "south",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 70
     },
     {
@@ -11327,9 +11327,9 @@
      "largest": 1.16,
      "bearing": 205,
      "way": "south-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 29.7,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 35.5,
      "foot": 73
     }
    ],
@@ -11352,9 +11352,9 @@
      "largest": 0.13,
      "bearing": 162,
      "way": "south",
-     "walk": 9.6,
-     "hand": 13.9,
-     "walk_largest": 12.3,
+     "walk": 11.5,
+     "hand": 16.6,
+     "walk_largest": 14.7,
      "foot": 79
     },
     {
@@ -11365,8 +11365,8 @@
      "largest": 0.83,
      "bearing": 211,
      "way": "south-west",
-     "walk": 19.2,
-     "hand": 20.5,
+     "walk": 23.0,
+     "hand": 24.5,
      "walk_largest": null,
      "foot": 44
     },
@@ -11378,9 +11378,9 @@
      "largest": 2.06,
      "bearing": 203,
      "way": "south-west",
-     "walk": 30.6,
-     "hand": 28.8,
-     "walk_largest": 32.1,
+     "walk": 36.6,
+     "hand": 34.4,
+     "walk_largest": 38.4,
      "foot": 18
     }
    ]
@@ -11499,7 +11499,7 @@
      "bearing": 238,
      "way": "south-west",
      "walk": 0.0,
-     "hand": 2.9,
+     "hand": 3.5,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -11511,9 +11511,9 @@
      "largest": 6.61,
      "bearing": 205,
      "way": "south-west",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 93
     },
     {
@@ -11524,9 +11524,9 @@
      "largest": 4.76,
      "bearing": 190,
      "way": "south",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 85
     },
     {
@@ -11537,9 +11537,9 @@
      "largest": 5.11,
      "bearing": 205,
      "way": "south-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 54
     }
    ],
@@ -11553,7 +11553,7 @@
      "bearing": 239,
      "way": "south-west",
      "walk": 0.0,
-     "hand": 2.9,
+     "hand": 3.5,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -11565,9 +11565,9 @@
      "largest": 7.7,
      "bearing": 191,
      "way": "south",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 87,
      "sight": {
       "seen": 38,
@@ -11590,9 +11590,9 @@
      "largest": 2.8,
      "bearing": 206,
      "way": "south-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 64,
      "sight": {
       "seen": 41,
@@ -11615,9 +11615,9 @@
      "largest": 2.06,
      "bearing": 203,
      "way": "south-west",
-     "walk": 30.6,
-     "hand": 28.8,
-     "walk_largest": 32.1,
+     "walk": 36.6,
+     "hand": 34.4,
+     "walk_largest": 38.4,
      "foot": 18,
      "sight": {
       "seen": 54,
@@ -11643,7 +11643,7 @@
      "bearing": 239,
      "way": "south-west",
      "walk": 0.0,
-     "hand": 2.9,
+     "hand": 3.5,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -11655,9 +11655,9 @@
      "largest": 8.46,
      "bearing": 190,
      "way": "south",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 79
     },
     {
@@ -11668,9 +11668,9 @@
      "largest": 2.53,
      "bearing": 205,
      "way": "south-west",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 30.3,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 36.2,
      "foot": 36
     },
     {
@@ -11681,8 +11681,8 @@
      "largest": 0.34,
      "bearing": 197,
      "way": "south",
-     "walk": 37.3,
-     "hand": 35.3,
+     "walk": 44.6,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 7
     }
@@ -11698,7 +11698,7 @@
     "bearing": 239,
     "way": "south-west",
     "walk": 0.0,
-    "hand": 2.9,
+    "hand": 3.5,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -11710,9 +11710,9 @@
     "largest": 8.71,
     "bearing": 192,
     "way": "south",
-    "walk": 9.9,
-    "hand": 10.0,
-    "walk_largest": 10.0,
+    "walk": 11.8,
+    "hand": 12.0,
+    "walk_largest": 12.0,
     "foot": 83
    },
    {
@@ -11723,9 +11723,9 @@
     "largest": 3.68,
     "bearing": 205,
     "way": "south-west",
-    "walk": 20.1,
-    "hand": 20.7,
-    "walk_largest": 23.3,
+    "walk": 24.0,
+    "hand": 24.7,
+    "walk_largest": 27.9,
     "foot": 54
    },
    {
@@ -11736,9 +11736,9 @@
     "largest": 0.28,
     "bearing": 203,
     "way": "south-west",
-    "walk": 30.7,
-    "hand": 31.7,
-    "walk_largest": 35.6,
+    "walk": 36.7,
+    "hand": 37.9,
+    "walk_largest": 42.6,
     "foot": 88
    }
   ],
@@ -11752,7 +11752,7 @@
     "bearing": 239,
     "way": "south-west",
     "walk": 0.0,
-    "hand": 2.9,
+    "hand": 3.5,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -11764,9 +11764,9 @@
     "largest": 6.98,
     "bearing": 194,
     "way": "south",
-    "walk": 6.6,
-    "hand": 6.6,
-    "walk_largest": 6.6,
+    "walk": 7.9,
+    "hand": 7.9,
+    "walk_largest": 7.9,
     "foot": 88
    },
    {
@@ -11777,9 +11777,9 @@
     "largest": 2.34,
     "bearing": 204,
     "way": "south-west",
-    "walk": 12.1,
-    "hand": 12.2,
-    "walk_largest": 12.1,
+    "walk": 14.5,
+    "hand": 14.6,
+    "walk_largest": 14.5,
     "foot": 75
    },
    {
@@ -11790,9 +11790,9 @@
     "largest": 2.93,
     "bearing": 204,
     "way": "south-west",
-    "walk": 16.9,
-    "hand": 17.6,
-    "walk_largest": 32.1,
+    "walk": 20.2,
+    "hand": 21.0,
+    "walk_largest": 38.4,
     "foot": 31
    }
   ]
@@ -11836,7 +11836,7 @@
      "bearing": 172,
      "way": "south",
      "walk": 0.0,
-     "hand": 0.9,
+     "hand": 1.1,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -11848,9 +11848,9 @@
      "largest": 7.82,
      "bearing": 172,
      "way": "south",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 96
     },
     {
@@ -11861,9 +11861,9 @@
      "largest": 2.83,
      "bearing": 87,
      "way": "east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 96
     },
     {
@@ -11874,9 +11874,9 @@
      "largest": 9.77,
      "bearing": 66,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 97
     }
    ],
@@ -11889,9 +11889,9 @@
      "largest": 0.56,
      "bearing": 36,
      "way": "north-east",
-     "walk": 2.3,
-     "hand": 3.5,
-     "walk_largest": 2.3,
+     "walk": 2.7,
+     "hand": 4.2,
+     "walk_largest": 2.7,
      "foot": 98
     },
     {
@@ -11902,9 +11902,9 @@
      "largest": 1.12,
      "bearing": 127,
      "way": "south-east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.8,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.7,
      "foot": 89
     },
     {
@@ -11915,9 +11915,9 @@
      "largest": 2.22,
      "bearing": 118,
      "way": "south-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 90
     },
     {
@@ -11928,9 +11928,9 @@
      "largest": 0.95,
      "bearing": 35,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 83
     }
    ],
@@ -11943,9 +11943,9 @@
      "largest": 0.1,
      "bearing": 34,
      "way": "north-east",
-     "walk": 5.3,
+     "walk": 6.3,
      "hand": null,
-     "walk_largest": 5.3,
+     "walk_largest": 6.3,
      "foot": 100
     },
     {
@@ -11956,9 +11956,9 @@
      "largest": 0.66,
      "bearing": 333,
      "way": "north-west",
-     "walk": 9.6,
-     "hand": 11.9,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 14.2,
+     "walk_largest": 11.5,
      "foot": 74
     },
     {
@@ -11969,9 +11969,9 @@
      "largest": 1.12,
      "bearing": 6,
      "way": "north",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 76
     },
     {
@@ -11982,9 +11982,9 @@
      "largest": 0.47,
      "bearing": 31,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 39
     }
    ],
@@ -12007,8 +12007,8 @@
      "largest": 0.34,
      "bearing": 33,
      "way": "north-east",
-     "walk": 16.8,
-     "hand": 14.6,
+     "walk": 20.1,
+     "hand": 17.5,
      "walk_largest": null,
      "foot": 11
     },
@@ -12020,9 +12020,9 @@
      "largest": 1.38,
      "bearing": 36,
      "way": "north-east",
-     "walk": 21.1,
-     "hand": 19.2,
-     "walk_largest": 21.1,
+     "walk": 25.2,
+     "hand": 23.0,
+     "walk_largest": 25.2,
      "foot": 16
     },
     {
@@ -12033,9 +12033,9 @@
      "largest": 0.78,
      "bearing": 32,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 5
     }
    ]
@@ -12155,7 +12155,7 @@
      "bearing": 77,
      "way": "east",
      "walk": 0.0,
-     "hand": 0.9,
+     "hand": 1.1,
      "walk_largest": 0.0,
      "foot": 98
     },
@@ -12167,9 +12167,9 @@
      "largest": 6.47,
      "bearing": 25,
      "way": "north-east",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 91
     },
     {
@@ -12180,9 +12180,9 @@
      "largest": 4.95,
      "bearing": 21,
      "way": "north",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 80
     },
     {
@@ -12193,9 +12193,9 @@
      "largest": 5.14,
      "bearing": 27,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 47
     }
    ],
@@ -12209,7 +12209,7 @@
      "bearing": 75,
      "way": "east",
      "walk": 0.0,
-     "hand": 0.9,
+     "hand": 1.1,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -12221,9 +12221,9 @@
      "largest": 7.74,
      "bearing": 21,
      "way": "north",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 84,
      "sight": {
       "seen": 44,
@@ -12246,9 +12246,9 @@
      "largest": 4.01,
      "bearing": 26,
      "way": "north-east",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 49,
      "sight": {
       "seen": 47,
@@ -12271,9 +12271,9 @@
      "largest": 0.78,
      "bearing": 32,
      "way": "north-east",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 5,
      "sight": {
       "seen": 40,
@@ -12299,7 +12299,7 @@
      "bearing": 74,
      "way": "east",
      "walk": 0.0,
-     "hand": 0.9,
+     "hand": 1.1,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -12311,9 +12311,9 @@
      "largest": 8.24,
      "bearing": 23,
      "way": "north-east",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 72
     },
     {
@@ -12324,9 +12324,9 @@
      "largest": 1.83,
      "bearing": 29,
      "way": "north-east",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 25.6,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 30.6,
      "foot": 25
     },
     {
@@ -12338,7 +12338,7 @@
      "bearing": 20,
      "way": "north",
      "walk": null,
-     "hand": 35.3,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 0
     }
@@ -12354,7 +12354,7 @@
     "bearing": 75,
     "way": "east",
     "walk": 0.0,
-    "hand": 0.9,
+    "hand": 1.1,
     "walk_largest": 0.0,
     "foot": 96
    },
@@ -12366,9 +12366,9 @@
     "largest": 8.69,
     "bearing": 23,
     "way": "north-east",
-    "walk": 9.9,
-    "hand": 10.0,
-    "walk_largest": 10.0,
+    "walk": 11.8,
+    "hand": 12.0,
+    "walk_largest": 12.0,
     "foot": 78
    },
    {
@@ -12379,9 +12379,9 @@
     "largest": 3.72,
     "bearing": 25,
     "way": "north-east",
-    "walk": 20.0,
-    "hand": 20.4,
-    "walk_largest": 20.0,
+    "walk": 23.9,
+    "hand": 24.4,
+    "walk_largest": 23.9,
     "foot": 50
    },
    {
@@ -12405,7 +12405,7 @@
     "bearing": 76,
     "way": "east",
     "walk": 0.0,
-    "hand": 0.9,
+    "hand": 1.1,
     "walk_largest": 0.0,
     "foot": 96
    },
@@ -12417,9 +12417,9 @@
     "largest": 7.1,
     "bearing": 21,
     "way": "north",
-    "walk": 6.7,
-    "hand": 6.8,
-    "walk_largest": 6.7,
+    "walk": 8.0,
+    "hand": 8.1,
+    "walk_largest": 8.0,
     "foot": 89
    },
    {
@@ -12430,9 +12430,9 @@
     "largest": 3.0,
     "bearing": 25,
     "way": "north-east",
-    "walk": 12.0,
-    "hand": 12.2,
-    "walk_largest": 12.2,
+    "walk": 14.3,
+    "hand": 14.6,
+    "walk_largest": 14.6,
     "foot": 64
    },
    {
@@ -12443,9 +12443,9 @@
     "largest": 2.73,
     "bearing": 30,
     "way": "north-east",
-    "walk": 16.9,
-    "hand": 17.9,
-    "walk_largest": 21.1,
+    "walk": 20.2,
+    "hand": 21.4,
+    "walk_largest": 25.2,
     "foot": 14
    }
   ]
@@ -12489,7 +12489,7 @@
      "bearing": 339,
      "way": "north",
      "walk": 0.0,
-     "hand": 1.4,
+     "hand": 1.7,
      "walk_largest": 0.0,
      "foot": 96
     },
@@ -12501,9 +12501,9 @@
      "largest": 3.55,
      "bearing": 87,
      "way": "east",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 97
     },
     {
@@ -12514,9 +12514,9 @@
      "largest": 2.64,
      "bearing": 258,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 96
     },
     {
@@ -12527,9 +12527,9 @@
      "largest": 7.6,
      "bearing": 271,
      "way": "west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 98
     }
    ],
@@ -12542,9 +12542,9 @@
      "largest": 0.52,
      "bearing": 125,
      "way": "south-east",
-     "walk": 3.5,
-     "hand": 3.8,
-     "walk_largest": 3.6,
+     "walk": 4.2,
+     "hand": 4.5,
+     "walk_largest": 4.3,
      "foot": 95
     },
     {
@@ -12555,9 +12555,9 @@
      "largest": 1.77,
      "bearing": 189,
      "way": "south",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 85
     },
     {
@@ -12568,9 +12568,9 @@
      "largest": 1.4,
      "bearing": 281,
      "way": "west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 83
     },
     {
@@ -12581,9 +12581,9 @@
      "largest": 2.53,
      "bearing": 294,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 85
     }
    ],
@@ -12596,9 +12596,9 @@
      "largest": 0.06,
      "bearing": 114,
      "way": "south-east",
-     "walk": 6.1,
-     "hand": 9.1,
-     "walk_largest": 7.5,
+     "walk": 7.3,
+     "hand": 10.9,
+     "walk_largest": 9.0,
      "foot": 97
     },
     {
@@ -12609,9 +12609,9 @@
      "largest": 0.49,
      "bearing": 9,
      "way": "north",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 82
     },
     {
@@ -12622,9 +12622,9 @@
      "largest": 1.11,
      "bearing": 223,
      "way": "south-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.0,
      "foot": 73
     },
     {
@@ -12635,9 +12635,9 @@
      "largest": 1.09,
      "bearing": 312,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.8,
-     "walk_largest": 28.8,
+     "walk": 34.4,
+     "hand": 34.4,
+     "walk_largest": 34.4,
      "foot": 68
     }
    ],
@@ -12660,8 +12660,8 @@
      "largest": 0.05,
      "bearing": 318,
      "way": "north-west",
-     "walk": 12.5,
-     "hand": 15.5,
+     "walk": 14.9,
+     "hand": 18.5,
      "walk_largest": null,
      "foot": 53
     },
@@ -12673,9 +12673,9 @@
      "largest": 0.46,
      "bearing": 217,
      "way": "south-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 21.2,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 25.3,
      "foot": 61
     },
     {
@@ -12686,9 +12686,9 @@
      "largest": 2.23,
      "bearing": 310,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.9,
-     "walk_largest": 32.7,
+     "walk": 34.4,
+     "hand": 34.5,
+     "walk_largest": 39.1,
      "foot": 19
     }
    ]
@@ -12808,7 +12808,7 @@
      "bearing": 270,
      "way": "west",
      "walk": 0.0,
-     "hand": 1.4,
+     "hand": 1.7,
      "walk_largest": 0.0,
      "foot": 99
     },
@@ -12820,9 +12820,9 @@
      "largest": 6.15,
      "bearing": 305,
      "way": "north-west",
-     "walk": 6.4,
-     "hand": 6.4,
-     "walk_largest": 6.4,
+     "walk": 7.7,
+     "hand": 7.7,
+     "walk_largest": 7.7,
      "foot": 90
     },
     {
@@ -12833,9 +12833,9 @@
      "largest": 3.58,
      "bearing": 299,
      "way": "north-west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 82
     },
     {
@@ -12846,9 +12846,9 @@
      "largest": 4.89,
      "bearing": 310,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.4,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.2,
      "foot": 56
     }
    ],
@@ -12862,7 +12862,7 @@
      "bearing": 269,
      "way": "west",
      "walk": 0.0,
-     "hand": 1.4,
+     "hand": 1.7,
      "walk_largest": 0.0,
      "foot": 97
     },
@@ -12874,9 +12874,9 @@
      "largest": 9.28,
      "bearing": 308,
      "way": "north-west",
-     "walk": 9.6,
-     "hand": 9.6,
-     "walk_largest": 9.6,
+     "walk": 11.5,
+     "hand": 11.5,
+     "walk_largest": 11.5,
      "foot": 84,
      "sight": {
       "seen": 53,
@@ -12899,9 +12899,9 @@
      "largest": 2.14,
      "bearing": 312,
      "way": "north-west",
-     "walk": 19.2,
-     "hand": 19.2,
-     "walk_largest": 19.5,
+     "walk": 23.0,
+     "hand": 23.0,
+     "walk_largest": 23.3,
      "foot": 69,
      "sight": {
       "seen": 45,
@@ -12924,9 +12924,9 @@
      "largest": 2.23,
      "bearing": 310,
      "way": "north-west",
-     "walk": 28.8,
-     "hand": 28.9,
-     "walk_largest": 32.7,
+     "walk": 34.4,
+     "hand": 34.5,
+     "walk_largest": 39.1,
      "foot": 19,
      "sight": {
       "seen": 56,
@@ -12952,7 +12952,7 @@
      "bearing": 269,
      "way": "west",
      "walk": 0.0,
-     "hand": 1.4,
+     "hand": 1.7,
      "walk_largest": 0.0,
      "foot": 95
     },
@@ -12964,9 +12964,9 @@
      "largest": 5.75,
      "bearing": 302,
      "way": "north-west",
-     "walk": 12.8,
-     "hand": 12.8,
-     "walk_largest": 12.8,
+     "walk": 15.3,
+     "hand": 15.3,
+     "walk_largest": 15.3,
      "foot": 79
     },
     {
@@ -12977,9 +12977,9 @@
      "largest": 1.34,
      "bearing": 312,
      "way": "north-west",
-     "walk": 25.6,
-     "hand": 25.6,
-     "walk_largest": 28.6,
+     "walk": 30.6,
+     "hand": 30.6,
+     "walk_largest": 34.2,
      "foot": 53
     },
     {
@@ -12990,8 +12990,8 @@
      "largest": 1.52,
      "bearing": 310,
      "way": "north-west",
-     "walk": 36.9,
-     "hand": 35.3,
+     "walk": 44.1,
+     "hand": 42.2,
      "walk_largest": null,
      "foot": 1
     }
@@ -13007,7 +13007,7 @@
     "bearing": 269,
     "way": "west",
     "walk": 0.0,
-    "hand": 1.4,
+    "hand": 1.7,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -13019,9 +13019,9 @@
     "largest": 10.45,
     "bearing": 309,
     "way": "north-west",
-    "walk": 9.9,
-    "hand": 9.9,
-    "walk_largest": 10.0,
+    "walk": 11.8,
+    "hand": 11.8,
+    "walk_largest": 12.0,
     "foot": 78
    },
    {
@@ -13032,9 +13032,9 @@
     "largest": 3.12,
     "bearing": 312,
     "way": "north-west",
-    "walk": 19.9,
-    "hand": 20.4,
-    "walk_largest": 23.0,
+    "walk": 23.8,
+    "hand": 24.4,
+    "walk_largest": 27.5,
     "foot": 59
    },
    {
@@ -13045,9 +13045,9 @@
     "largest": 0.22,
     "bearing": 285,
     "way": "west",
-    "walk": 33.4,
-    "hand": 33.8,
-    "walk_largest": 33.8,
+    "walk": 39.9,
+    "hand": 40.4,
+    "walk_largest": 40.4,
     "foot": 89
    }
   ],
@@ -13061,7 +13061,7 @@
     "bearing": 269,
     "way": "west",
     "walk": 0.0,
-    "hand": 1.4,
+    "hand": 1.7,
     "walk_largest": 0.0,
     "foot": 97
    },
@@ -13073,9 +13073,9 @@
     "largest": 8.6,
     "bearing": 307,
     "way": "north-west",
-    "walk": 6.7,
-    "hand": 6.6,
-    "walk_largest": 6.7,
+    "walk": 8.0,
+    "hand": 7.9,
+    "walk_largest": 8.0,
     "foot": 86
    },
    {
@@ -13086,9 +13086,9 @@
     "largest": 2.62,
     "bearing": 310,
     "way": "north-west",
-    "walk": 12.2,
-    "hand": 12.3,
-    "walk_largest": 12.3,
+    "walk": 14.6,
+    "hand": 14.7,
+    "walk_largest": 14.7,
     "foot": 70
    },
    {
@@ -13099,9 +13099,9 @@
     "largest": 2.37,
     "bearing": 311,
     "way": "north-west",
-    "walk": 17.5,
-    "hand": 18.1,
-    "walk_largest": 32.7,
+    "walk": 20.9,
+    "hand": 21.6,
+    "walk_largest": 39.1,
     "foot": 34
    }
   ]

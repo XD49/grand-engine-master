@@ -1,7 +1,7 @@
 # LD-TIERS-1 items 8 and 9, the counts. python cross_count.py <folder with rN_dist.npz> <out.json> <seeds...>
 import sys,json,os; import numpy as np
 from scipy.ndimage import label,map_coordinates
-C=4; EIGHT=np.ones((3,3)); SPEED=2.6; HB=(95,191,286); DB=(1500,3000,4500)   # his walking speed in the game's settings, m a second
+C=4; EIGHT=np.ones((3,3)); SPEED=2.175; HB=(95,191,286); DB=(1500,3000,4500)   # walkSpeed 1.5 x walkSpeedMul 1.45 in MoveSettings.asset on survival/sleeper-1, m a second
 LADDERS={'low':((1000,60),(2000,120),(3000,180)),'middle':((1500,95),(3000,191),(4500,286)),'high':((2000,120),(4000,240),(5500,360))}
 NEAR=((1000,95),(1800,191),(2500,286))   # straight-line steps
 WAY=('north','north-east','east','south-east','south','south-west','west','north-west')
