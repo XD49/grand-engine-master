@@ -9,7 +9,10 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
-| The map's story is the holy foundry: Earth after the machines won, a holy foundry-fortress at an old front line, thousands of dead humans and their robots, the shield already up. Not decided: living prisoners (breaks master-is-alone), whether the mountain is the foundry, and "heat is sin" (the Lead's idea). | story-holy-foundry, park add 261 |
+| The world-building brief is approved ("Yes i like the idea"): machines are cast at the front; each daughter foundry has the same five parts and makes one part, which its region's enemies drop; works sleep near and run at the rim; the front lies in five layers, in one main valley; the blizzard ring is the shield. Not decided: the eight products by name ("working"), and how the story is told. | story-holy-foundry, park add 266 |
+| The mother foundry must look like a fortress too, not medieval. | story-holy-foundry, park add 265 |
+| The mountain is the mother foundry; the eight boss biomes are daughter foundries. No living human besides the player; corpses are allowed. The prisoner idea is parked. | story-holy-foundry, park add 264 |
+| The map's story is the holy foundry: Earth after the machines won, a holy foundry-fortress at an old front line, thousands of dead humans and their robots, the shield already up. Not decided: "heat is sin" (the Lead's idea). | story-holy-foundry, park add 261 |
 | The Lead's ruling, not the director's: the limit of the forest test CostOfABurningStand goes from 0.20 to 0.45 ms. | park add 262 |
 | Eight different bosses, spread round the whole world, no type twice. Not decided: whether all eight must be beaten, and whether the keeper is a ninth. | stage-unlock-is-a-boss, park add 257 |
 | One or two rare small boss biomes in each tier, about 8 bosses round the world. Not decided: one gate boss and one optional boss a tier (the Lead's proposal). | stage-unlock-is-a-boss, park add 256 |
