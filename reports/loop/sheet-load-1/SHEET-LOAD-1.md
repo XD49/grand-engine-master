@@ -134,7 +134,7 @@ The real file was never changed. Each test used its own copy of the file.
    - The ammo case rows also hold the powder tin. The loader leaves the tin alone.
 4. `patrolHp` and `patrolBiteEveryS` are still in the code. The sheet's one number is written to both.
 5. **New since 0b3b40d4e:** magazines lie in the pack. `rifle.most_spare` is then only how far he tops up, and there is a new number `magStack` (6 in one place of the pack) that the sheet does not have.
-6. **The thaw now ends on a beat.** The ice breaks on the first beat after the thaw is full. So he waits up to one beat longer than `check.thaw_25c_s`, which is still the plain sum. I read this in the code; I did not time it.
+6. **The thaw now ends on a beat.** With a steady fire the ice breaks on the first beat after the thaw is full, so up to one beat later than `check.thaw_25c_s`, which is still the plain sum. The blast is fixed one beat ahead, from the thaw's speed at that moment. If the fire weakens in that gap but still burns, the ice breaks a little early. I read this in the code; I did not time it.
 
 ## How to use it
 

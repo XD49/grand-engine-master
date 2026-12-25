@@ -24,3 +24,8 @@ e355da9f3 my code and file, night 3/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 st
 e355da9f3 my code and file/cw22: ok 32, CWPROBE RESULT cw22 seed 1: PASS
 e355da9f3 my code and file/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
 e355da9f3 my code and file/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS
+
+55bfdd8e6 joined (32ff6ca2a), seed 1, 25-26 Dec, one run each, 0 exceptions in all:
+cw41 today PASS | cw41 file off PASS | cw41 die40 PASS | cw41 dieall PASS | cw41 lastgood PASS
+cw22 PASS (32 ok) | cw29 PASS (22 ok) | cw31 PASS (16 ok) | cw34 PASS (to 07:12, stuck 0)
+0b3b40d4e joined (0000dcd94), seed 1, 25 Dec: cw41 today PASS | cw41 die40 PASS | cw41 dieall PASS
