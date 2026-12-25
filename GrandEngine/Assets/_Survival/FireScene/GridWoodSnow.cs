@@ -67,15 +67,15 @@ namespace GE.Survival.FireScene
         // WIND-RAYS-1 (Lead 12-26: compare only, off): a place's rays are asked anew 2 s after the last time, and places first asked in one step stay
         // together for good. SpreadRays > 0: at most this many old places a step are asked anew, the rest keep their last answer, never past
         // SpreadLateS. A place never asked before is always asked at once. 0 = as it was
-        public int SpreadRays; public float SpreadLateS = 4f; public System.Func<float> Clock; public int RaysAsked { get; private set; }
+        public int SpreadRays; public float SpreadLateS = 4f; public System.Func<float> Clock; public int RaysAsked { get; private set; } public float OldestS;   // OldestS: the oldest answer given so far (the comparison reads and clears it)
         float spreadAt = -1f; int spreadN;
         float RayCached(Vector2 xz)
         {
             int cx = Mathf.FloorToInt(xz.x), cz = Mathf.FloorToInt(xz.y); long k = ((long)cx << 32) ^ (uint)cz; float now = Clock != null ? Clock() : Time.time;
             if (rayCache.TryGetValue(k, out var e))
             {
-                if (now - e.t < 2f) return e.v;
-                if (SpreadRays > 0) { if (now != spreadAt) { spreadAt = now; spreadN = 0; } if (spreadN >= SpreadRays && now - e.t < SpreadLateS) return e.v; spreadN++; }
+                if (now - e.t < 2f) { OldestS = Mathf.Max(OldestS, now - e.t); return e.v; }
+                if (SpreadRays > 0) { if (now != spreadAt) { spreadAt = now; spreadN = 0; } if (spreadN >= SpreadRays && now - e.t < SpreadLateS) { OldestS = Mathf.Max(OldestS, now - e.t); return e.v; } spreadN++; }
             }
             RaysAsked++;
             if (rayCache.Count > 4096) rayCache.Clear();
