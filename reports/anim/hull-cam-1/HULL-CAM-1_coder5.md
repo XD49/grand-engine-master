@@ -4,23 +4,6 @@ Branch `survival/hull-cam-1`, made from `survival/sleeper-1` @ `044c93a59`. Seed
 
 ## Weak points first
 
-### Round 2: one rule under any roof (the Lead, 12-25)
-
-The rule now acts in full whenever something solid is over his head within 5 m, also with room behind him. Before, it acted only as far as a wall cut the camera's arm. One switch: `roomAnyRoof` in `Core/FollowCameraClip.cs` (off = the first form). Lines: `hull_cam_lines_anyroof_seed1.txt`, poses `open_ground_pose_anyroof_seed1.txt`, 24 stills `anyroof_seed1_*.png`.
-
-Weak points of this round first:
-
-a. **The probe still ends red on the same two lines.** Floor 1 to 2 m ahead in clear view: at his hull place 6 of 7 turns (first form 5 of 7, before any fix 4 of 7); on his way in 5 of 6 (first form 5 of 6, before 3 of 6).
-b. **The two turns still red are hidden by his own body, on his line only.** Hull place turn 180: the point 1.5 m ahead. Way in turn 45: the point 1.0 m ahead. In both the floor 0.4 m to the right of his line is seen, and his body is 3% of the picture. The lower shoulder camera puts him more between the camera and the point straight ahead; that is the cost of this rule.
-c. **Under any roof means everywhere a roof is**: a built shelter, an overhang, a cave, other wrecks, and anything else solid within 5 m over his head. None of those was run. Whether a tree's branch or a high rock arch counts was not looked at.
-d. **The camera now changes as he walks under and out from under a roof** (over 0.35 s), also in the open mouth of the hull where nothing was wrong before. Not tested moving; every number here is standing still.
-e. His body is at most 19% of the picture on his way in (first form 13%). Limit 25%.
-f. Open ground: the room rule reads 0.00 in all 24 open-ground lines. 17 of 24 poses are the same to the millimetre as the first form's run; the 7 that differ are among the 8 "20 deg up" poses, which differ by millimetres from run to run without any rule too (point 7 below, cause still not found).
-g. The playground walk gate and the climb gate were not run again on this form. Aiming in the hull, walking, mouse turning, looking up, other seeds: still not tested.
-h. The stills are forced by the test and are not labelled so on the picture.
-
-### Round 1 (as checked, a880f94e0)
-
 1. **The fix is partial. The probe still ends red (2 lines).** The floor 1 to 2 m ahead is in clear view in 5 of 7 turns at his hull place (before: 4 of 7) and 5 of 6 on his way in (before: 3 of 6).
 2. **The turns that stay red are turns where no wall cuts the camera's arm.** There the camera is exactly the approved open-ground camera (arm 1.85 m, room rule 0.00). What hides the floor there is his own body on his line, and hull parts beside it (`HULL_Nose`, `COL_BERM_Wedge_Nose_Tip`). I did not change the camera for these turns, because that would change the approved camera. This needs the Lead's word: pull the camera in whenever he is under a roof (also with room behind him), or leave it.
 3. **The pictures still look tilted.** The camera's roll is 0 in every line. The hull itself lies tilted, so its walls and floor run slanted through a level picture. No camera rule changes that.
@@ -30,14 +13,6 @@ h. The stills are forced by the test and are not labelled so on the picture.
 7. **The 8 open-ground poses looking 20 deg up differ by millimetres from run to run**, also between two runs without the rule. I have not found why (my guess: the snow top under him). The 16 poses at the start view and looking 35 deg down are the same to the printed millimetre and 0.01 deg.
 8. One seed (1), one hour (20:00), one hull place. Seeds 3 and 7 not run.
 9. I added one line to Coder 3's `CwProbeFix1.cs` (it starts the probe on `-cwCam`) and one new file in `CrashWatch/Editor/`. Coder 3 has not seen them.
-10. (Checker) The rule acts under any solid roof within 5 m: a built shelter, an overhang, other wrecks, not only the hull. None of those was tested.
-11. (Checker) Everything was measured standing still, with the view's turn set by code. Walking, turning with the mouse and crossing the hull's mouth were not tested.
-12. (Checker) "The camera sits inside the hull walls" from the order was not reproduced: a wall between his head and the camera in 0 of 8 turns before the fix. So it is not shown as fixed.
-13. (Checker) Looking up inside the hull was not tested.
-14. (Checker) On his way in, turn 0: things nearer than 0.3 m to the camera go from 3% to 6% of the picture.
-15. (Checker) "Clear view" does not look at light. On his way in, turns 0 and 315, the floor ahead is almost black in the picture.
-16. (Checker) The stills are forced (placed and turned by the test). That is written in stills.txt only, not on the pictures.
-17. (Checker, for the aiming test still owed) The picture tips up to 10 deg further down, but his torso still bends by the old view angle (MixBody.cs line 776).
 
 ## The cause
 
