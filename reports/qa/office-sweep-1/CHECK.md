@@ -1,3 +1,31 @@
+# Check: OFFICE-SWEEP-1, the bug sweep (the office), last two lines
+
+**PASS.** Closed.
+
+Checked at `35f0602d3`: the two changed lines, the only change since `c33173e00`. `DEB_Mid_Jam1` on seed 2 now reads "open", with back 1's first hold. Walk 2's first hold now says he moves away from his aim. Both match the trace.
+
+Still open, and the page says so: the cause of the holds in walks 5, 7 and 13 on seed 1, and whether he fits at `DEB_Mid_Jam1` on seed 2.
+
+## Older check
+
+# Check: OFFICE-SWEEP-1, the bug sweep (the office), the changed lines
+
+**PASS WITH NOTES.** All six notes are answered, but one new line goes further than its trace.
+
+Checked at `c33173e00`: the changed lines of `README.md` against `traces-69ea87f19/cw42_walks_seed2.txt`. I did not reread the whole page. I ran no Unity.
+
+1. **Seed 2: "no steered hold was there" is not shown.** The page now says nothing stands of "too narrow for him" at `DEB_Mid_Jam1`.
+   - The first hold of back 1 is there: wreck (-21.2, -7.5), 0.00 m/s, touching both `DEB_Mid_Jam1` and `COL_BERM_Wedge_Mid_Front` (trace lines 71 and 72).
+   - By the page's own rule the first hold of each walk is steered.
+   - He started that walk from where walk 1 left him, so it does not prove a narrow place either. The honest word is "open", as the page says one section earlier.
+2. **"The first hold of each walk was steered" needs a word on walk 2.** At that hold he moves at -0.59 along, which is away from his aim (trace line 115).
+
+Holds up: the first holds of walks 1 and 2 were counted while he still moved, at 1.14 and 1.35 m/s, touching only the berm wedge.
+
+Not checked: the fault in `Walk42` itself, in the code.
+
+## Older check
+
 # Check: OFFICE-SWEEP-1, the bug sweep (the office), second reading
 
 **PASS WITH NOTES.** The seven old points are mended and the counts match the traces, but two causes on the page do not follow from its own logs (notes 1 and 2).
