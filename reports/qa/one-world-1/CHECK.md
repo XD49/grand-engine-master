@@ -1,3 +1,24 @@
+# Check: the restart on death, the seed 7 turn, the W walk (ONE-WORLD-1, Coder 3)
+
+**PASS WITH NOTES.** The restart and the seed 7 fix match their logs and the code. The snow climb is a real open bug, and the leg fix does not cure it.
+
+Checked at `69ea87f19` on `survival/sleeper-1`: the code, the last section of the page, the six logs in `reports/sleeper1/restart/`, and the coder's local logs. I ran no Unity. Newest park note: add 224.
+
+1. **The leg fix is already in this build, and the climb on snow still starts.** `430eaab07` is an ancestor of `69ea87f19`. The page says only "the fix is Coder 6's" and does not name this. It answers the first question of park add 224: the leg fix is not the cure. `cw37_n2.txt` and `cw37_d2.txt`: the climb takes hold 14.2 m from the wake spot, his feet go 0.46 m under the snow, and he is off it about 3 s later.
+2. **"Coder 2 reports a hang for good" is not proved by either side.** Coder 2's gate held W for 1 s, then S for 1 s, then used Left Ctrl. Coder 3's gate held W on, and he came off. The place is the same, near (21, 14, -123). A longer hold of W may be the whole difference; the builds also differ.
+3. **The restart is not tested from a used world.** Before the death the gate moves him, turns the clock and cuts warmth and health. He has put on no clothes, built nothing, opened no box, woken no sleeper and met no raid. The raid runs only after the restart. So "exactly as at the first wake-up" is not shown for a death in a raid. The page does not say so.
+4. **12.1 to 13.4 s is not the time until he can play.** The code stops its count when the scene is in, and the black screen goes then. The crash site and the rocks are laid after that. The wait he sees is not measured.
+5. **"A new Play is a fresh first lay" is not true in the editor.** The project does not reload code between Plays (`EditorSettings.asset`, `m_EnterPlayModeOptions: 1`). The kept turn and places (`CrashWatchRig.cs:155` and `:158`) are cleared nowhere, so they last into the next Play until a recompile. The same seed then keeps the same wreck. But a changed ground setting would still get the old places.
+6. **The seed 1 night (cw34) has no log in git.** The page sends the reader to `restart/`, and it is not there. The local `cw34_r.log` says what the page says: PASS, 5 laths, stuck 0, lowest warmth 86, 07:12.
+
+**Holds up:** all five green runs say PASS and hold no exception. The world stops 2.21 to 2.22 s after the death, and the line names Alt+R. The wreck, hull place, hull fire, pile and nine fires move 0.000 m on seeds 1 and 7. On seed 7 the log shows the old fault being caught: the ground "would have picked 225", and it keeps 240. The restart follows the Lead's ruling (park add 170): same seed, the scene loaded again, Alt+R, one line. My four small lines on the page are in, and the cw29 facts files are now in git.
+
+**For the Lead:** the snow climb still blocks play. It is Coder 6's, and it needs a new cause.
+
+**Not proved:** a hand play; the windowed gates on this commit; a death by cold or by a machine (the gate kills him by a call); a restart in a build.
+
+## Older check
+
 # Check: the play branch page after the push (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES.** All six notes of my last check are answered. Four small lines are left; none blocks the branch.
