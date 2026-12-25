@@ -59,4 +59,8 @@ ok("RAID-LIGHT-1, not merged yet: its new rule for the sides is caught","RULE CH
 p=os.path.join(TMP,"game.csv"); R=[(k,v) for k,v in N.items() if k.startswith("check.")]
 csv.writer(open(p,"w",newline="")).writerows(R); ok("the game prints the same results",drift(csvres=p)[0]==0)
 csv.writer(open(p,"w",newline="")).writerows([(k,v*.8 if k=="check.day_empty_s" else v) for k,v in R]); n,o=drift(csvres=p); ok("the game prints another result",n==1,o[0])
+import raid_plan as RP
+W=load_workbook("sheet_v1.xlsx")[RP.TAB]; filled=[(v[0],i,W.cell(y,i+1).value) for y,k,v in RP.rows() if k=="row" and v[0] and v[0].startswith("ra") for i in(2,3,4,5) if isinstance(W.cell(y,i+1).value,(int,float))]
+ok("Raid curve: every number cell is empty but the one the director gave (exploring starts at 1)",filled==[("raise.explore",2,1)],filled)
+ok("Raid curve: nothing of it goes to the game",not [n for n in names if n.startswith(("raid.level","raid.ring","raise."))])
 print("ALL PASS" if not bad else f"{bad} FAIL"); sys.exit(bool(bad))

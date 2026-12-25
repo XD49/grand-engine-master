@@ -1,6 +1,6 @@
 # SYS-SHEET-1: builds the workbook (sheet_v1.xlsx) and homes.csv from data.py. Then recalc.ps1 (Excel) and export.py make numbers.csv
 import sys,os,re,csv; sys.dont_write_bytecode=True; HERE=os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE); sys.path[:0]=[HERE]+[p for p in [os.environ.get("PYLIB","")] if p]
-import data as D, check_drift as K
+import data as D, check_drift as K, raid_plan as RP
 from openpyxl import Workbook
 from openpyxl.styles import Font,PatternFill,Alignment,Border,Side
 from openpyxl.formatting.rule import FormulaRule
@@ -168,6 +168,16 @@ trow(14,"Bites that kill him, tier by tier",None,lambda i,L:f"=ROUNDUP(100/MAX({
 for i in range(13): 
     if ws[f"C13"]: pass
 ws["C13"].fill=GRY; ws["B7"].fill=ws["B8"].fill=PatternFill()
+# Raid curve: empty tables, the director's to fill. No status, no export
+ws=tab(RP.TAB,"C5",RP.WID,RP.T[0][1],RP.SUB); put(ws,"A3",RP.T[0][0],font=A(size=12,bold=True))
+for y,k,v in RP.rows():
+    if k=="title": put(ws,f"A{y}",v[0],font=A(size=12,bold=True)); continue
+    for i,x in enumerate(v):
+        c=f"{chr(65+i)}{y}"
+        if k=="head": put(ws,c,x or None,HEAD,A(bold=True,color="FFFFFF"),True)
+        elif i in(2,3,4,5) and (x is None or (v[0],i) in RP.DECIDED): put(ws,c,x,BLU,A(bold=True)); ws[c].border=BOX
+        elif x: put(ws,c,x,font=A(color="5A6670",size=9 if i==0 else 10) if i!=1 else None,wrap=True)
+    ws.row_dimensions[y].height=42 if k=="head" else 27 if len(str(v[-1]))>84 else 17
 # To game
 ws=wb.create_sheet("To game"); order=["name","value","unit","lowest","highest"]
 for i,(h,w) in enumerate(zip(order,[30,16,14,12,12])): ws.column_dimensions[chr(65+i)].width=w; put(ws,f"{chr(65+i)}1",h,font=A(bold=True))
@@ -219,7 +229,7 @@ P("Try this","Go to Enemies. Change the health of the small machine from 20 to 3
 def L(t,d): P(t,d+"."); ws[f"A{y-1}"].hyperlink=f"#'{t}'!A1"; ws[f"A{y-1}"].font=A(bold=True,color="1F5FA8",underline="single")
 P("Your tabs","Each number of the game stands here once.",SUB,True)
 for t,d in SUBT.items(): L(t,d)
-y+=1; P("Not for tuning","Grey tabs at the end. They show the same names again, for the coders. You never need to change anything there.",SUB,True)
+L(RP.TAB,"Empty tables for the new raid: by level, by place, by action. Not in the game yet"); y+=1; P("Not for tuning","Grey tabs at the end. They show the same names again, for the coders. You never need to change anything there.",SUB,True)
 for t,d in [("Tiers","How tiers 2 to 8 would grow. Not in the game"),("To game","The list the game will read. Only formulas. File, Download, CSV"),("Check","Results to compare with what the game works out itself"),("Old copies","Old copies of numbers in the game's files. The game does not use them")]: L(t,d)
 y+=1
 P("Out of range now",'=IF(SUMPRODUCT(--('+")+(".join(f"COUNTIF('{t}'!$H$5:$H$120,\"OUT\")+COUNTIF('{t}'!$H$5:$H$120,\"EMPTY\")>0" for t in TABS)+'))=0,"Nothing","See the red cells on: "&'+"&".join(f"IF(COUNTIF('{t}'!$H$5:$H$120,\"OUT\")+COUNTIF('{t}'!$H$5:$H$120,\"EMPTY\")>0,\"{t} \",\"\")" for t in TABS)+")"); y+=1
@@ -228,6 +238,7 @@ for t in TABS:
     w=wb[t]; w.conditional_formatting.add("H5:H120",FormulaRule(formula=['OR($H5="OUT",$H5="EMPTY")'],fill=RED,font=Font(bold=True))); w.conditional_formatting.add("C5:C120",FormulaRule(formula=['OR($H5="OUT",$H5="EMPTY")'],fill=RED))
 start.conditional_formatting.add("B5:B60",FormulaRule(formula=['LEFT($B5,7)="See the"'],fill=RED))
 for c,v in PEND: c.value=re.sub(r"\{([\w.]+)\}",lambda m:REF[m[1]],v)
+wb[RP.TAB].sheet_properties.tabColor="6FA8DC"
 for t in ("Tiers","To game","Check","Old copies"): wb[t].sheet_properties.tabColor="9AA3A9"
 for w in wb: w.page_setup.orientation="landscape"; w.page_setup.fitToWidth=1; w.page_setup.fitToHeight=0; w.sheet_properties.pageSetUpPr.fitToPage=True
 wb.save("sheet_v1.xlsx"); print("numbers to the game",nnum,"| check results",len(CH),"| homes",len(rows),"of them copies",ncopy,"| numbers with homes that differ",several,"| rows in To game",ytg)

@@ -19,7 +19,7 @@ The game can now read the file, on the branch `survival/sheet-load-1`. It is not
 
 | What | The sheet said | Now |
 |---|---|---|
-| Cloth for the clothes without the coat | Nothing: I had missed it | New row `clothes.cloth_no_coat`, **6** as in the game. It is my own price from the clothes plan, and the director has not seen it yet |
+| Cloth for the clothes without the coat | Nothing: I had missed it | New row `clothes.cloth_no_coat`, **6** as in the game. It is the price from the clothes plan, and the director agreed to it on 25 December |
 | Seconds between bites, 1.1 | It read like the usual time | It is the least time allowed. One machine alone bit about every **3.3 s**. The row says so now |
 | A log's flame, 56.8 minutes | It did not say how big the fire is | Measured **56.84** in a full fire. With only two burning neighbours it was **60.96** |
 
@@ -95,6 +95,7 @@ The loader's coder doubted `check.log_flame_hull_min`. The doubt was right: the 
 | Start here | The colours, what to try, what is out of range now |
 | World, Cold, Fire, Guns, Finds, Enemies, Raid, Patrol, Sleeper | Each number once: today's in yellow, the planned one in blue beside it, lowest and highest. Below: what follows from it |
 | Tiers | Tiers 1 to 8. Only tier 1 is in the game |
+| Raid curve | Empty tables for the new raid, for the director to fill. Not in the game and not sent to it: [RAID-CURVE.md](RAID-CURVE.md) |
 | To game | The 101 numbers and 21 results the game reads |
 | Check | The 21 results, with a place for the game's own |
 | Old copies | 66 old copies in the game's files that the game does not use |

@@ -1,4 +1,4 @@
-PASS check.day_felt_c sheet -6, counted again -6
+﻿PASS check.day_felt_c sheet -6, counted again -6
 PASS check.day_empty_s sheet 160.256, counted again 160.3
 PASS check.night_felt_c sheet -31.5, counted again -31.5
 PASS check.night_empty_s sheet 30.525, counted again 30.53
@@ -37,4 +37,6 @@ PASS only a comment is changed (must stay quiet) 1f88dd04e: 176 places and 28 ru
 PASS RAID-LIGHT-1, not merged yet: its new rule for the sides is caught b913298cf: 176 places and 28 rules read, 3 differ from the sheet
 PASS the game prints the same results 
 PASS the game prints another result RESULT DIFFERS  check.day_empty_s: sheet 160.256, game 128.205. A rule has changed
+PASS Raid curve: every number cell is empty but the one the director gave (exploring starts at 1) [('raise.explore', 2, 1)]
+PASS Raid curve: nothing of it goes to the game 
 ALL PASS
