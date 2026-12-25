@@ -28,7 +28,8 @@ Checked at `d5d6526b7` on `survival/wind-rays-1` (compare only, not for merging)
 
 ## For the Lead
 
-- Your decision: take it or not. If "places / 20" is wanted, it needs its own run on day_16 before it is taken.
+- You ruled in park add 316: take it as places / 20 a step, never under 2, if no answer is older than 2 s.
+- **As worded, these logs already fail that condition on day_0.** 30 places / 20, rounded up, is 2 a step. That is the very setting run here, and its oldest answer was 3.3 s old in all three runs. So either the rule or the 2 s limit has to change.
 
 ---
 
