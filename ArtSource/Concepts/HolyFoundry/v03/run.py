@@ -18,13 +18,13 @@ def prompt(look, text):
     ring = "Only the faith's own machines carry a ring, one each, thin and upright behind the head; no building, wall, mast or chimney has any ring, hoop or halo. These figures are machines, never people: the head is plain metal without eyes, nose or mouth, the hands are steel. They must not look like living monks." if any(x.startswith("enemy") for x in d) else "No rings, hoops or halos anywhere, even though an attached picture has one."
     return f"""Use your image generation tool to generate ONE image, landscape 16:9, and save it as out.png in the current folder. Do not write code to draw it; generate it with the image model. Reply with the saved file path only.
 
-A photograph of a real place, taken on location with an ordinary 35 mm lens by a man standing in the snow. The first two attached pictures give only the mood and the dull colours; do not copy their people, buildings or painted style.
+A photograph of a real place, taken on location with an ordinary 35 mm lens from a real camera position. The first two attached pictures give only the mood and the dull colours; do not copy their people, buildings or painted style.
 
 {text}
 {extra}
 {LOOK[look]}
-{MOOD} The thing may be huge and old, but the picture is taken plainly, from the height of a man's eyes.
-The picture shows one thing, and that thing is easy to understand: its whole shape, how it is built and how big it is. It sits off centre. Around it is quiet: plain snow, fog or dark, nothing added to fill the space. Real worn materials: cast concrete with stains and board marks, thick dark steel with frost and rust at the joints, wind-packed snow, clear ice. Ordinary, still, lonely, a little frightening. Not grand, not epic, not symmetrical, not a painting, not a render: no glow around things, no sparks, no lens flare, no sharpened detail everywhere.
+{MOOD} Where the subject is huge it may feel huge: it may fill the frame or stand in a wide view, and give a feeling of awe. But it is still one subject, seen from one real camera position, off centre, in real weather, with one light; large parts stay plain, dark or lost in fog.
+The picture shows one thing, and that thing is easy to understand: its whole shape, how it is built and how big it is. It sits off centre. Around it is quiet: plain snow, fog or dark, nothing added to fill the space. Real worn materials: cast concrete with stains and board marks, thick dark steel with frost and rust at the joints, wind-packed snow, clear ice. Ordinary, still, lonely, a little frightening. Not symmetrical, not a crowded epic poster, not a painting, not a render: no glow around things, no sparks, no lens flare, no sharpened detail everywhere.
 The faith's works look like a dam or a bunker, never like a castle or a church. {ring} Nobody is alive in the picture. No letters, numbers, signs or flags anywhere.
 """
 F = {}
