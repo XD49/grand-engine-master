@@ -14,7 +14,7 @@ LOOK = {"night": "Night. Very dark slate blue-grey, never bright blue. The haze 
  "inside": "Inside, almost dark. One weak source of light, the corners lost."}
 def prompt(look, text, enemy=False):
     RING = "Only the faith's own machines carry a thin plain ring; no building, wall, mast or chimney has a ring, hoop or halo. " if enemy else "No rings, hoops or halos anywhere in the picture, even though an attached picture has one. "
-    look, _, d = look.partition("+"); extra = f"\nThe LAST attached picture(s) show only how things are built: {" and ".join(DES[x][0] for x in d.split("+"))}. Take the shapes and materials. Do not take the framing, the crowding or the light.\n" if d else ""
+    look, _, d = look.partition("+"); WHAT = " and ".join(DES[x][0] for x in d.split("+")) if d else ""; extra = f"\nThe LAST attached picture(s) show only how things are built: {WHAT}. Take the shapes and materials. Do not take the framing, the crowding or the light.\n" if d else ""
     return f"""Use your image generation tool to generate ONE image, landscape 16:9, and save it as out.png in the current folder. Do not write code to draw it; generate it with the image model. Reply with the saved file path only.
 
 The attached pictures are the look to match: their haze, darkness, dull colour and quiet. Do not copy their buildings, people or layout.
