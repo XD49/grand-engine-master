@@ -281,9 +281,13 @@ namespace GE.Survival.Loop.EditorTools
                 seen += Time.time - s0; if (Flame()) { c1b = seen; if (!out6) c1 = seen; } if (seen - c1 >= S.flameGoneS) out6 = true; /* out by the count's own rule: no flame for flameGoneS; a flame that comes back later is told apart */ { var f = Fire(); if (f != null && f.Kw >= S.outKw) h1 = seen; } if (seen - c1b >= S.flameGoneS && seen - h1 >= S.flameGoneS) break; }
             Debug.Log($"LOOPC FIRE-STATUS by heat (the glow counts): the count said {sim6.HeatS / 60f:0.0} min, the fire's heat fell under {S.outKw} kW after {h1 / 60f:0.0} min ({(sim6.HeatS > 0f ? Mathf.Abs(h1 - sim6.HeatS) / sim6.HeatS * 100f : 100f):0}% off)");
             Application.onBeforeRender -= why6.Look; why6.Tell(S.flameGoneS);
-            float off = said > 0f ? Mathf.Abs(c1 - said) / said : 1f; bool truth = c1 >= dawn6;
-            Check(off <= 0.10f, $"6: the gap open, wind at the fire {windOpen6:0.0} m/s: the count (no cap) said the fire holds {said / 60f:0.0} min; left alone it was out (no flame for {S.flameGoneS:0} s) after {c1 / 60f:0.0} min, the very last flicker at {c1b / 60f:0.0} min ({off * 100f:0}% off, Systems' limit 10%); the last count took {rig.LastSimMs:0} ms over {rig.LastSimFrames} frames ({rig.LastSimSteps} steps)");
-            Check((words6 == S.yes) == truth, $"6: the words were '{words6}' with dawn {dawn6 / 60f:0.0} min away; the fire {(truth ? "was still burning at dawn" : "was out before dawn")} ({c1 / 60f:0.0} min)");
+            // Lead 12-26: too LONG kills him: red over 10%. Too short (logs roll apart, no count can know how) is only told up to 30%, red over it.
+            // The share is of the shorter of the two times, the stricter way both ways
+            float off = Mathf.Min(said, c1) > 0f ? Mathf.Abs(c1 - said) / Mathf.Min(said, c1) : 1f; bool long6 = said > c1, truth = c1 >= dawn6;
+            Check(off <= (long6 ? 0.10f : 0.30f), $"6: the gap open, wind at the fire {windOpen6:0.0} m/s: the count (no cap) said the fire holds {said / 60f:0.0} min; left alone it was out (no flame for {S.flameGoneS:0} s) after {c1 / 60f:0.0} min, the very last flicker at {c1b / 60f:0.0} min ({off * 100f:0}% too {(long6 ? "LONG, limit 10%" : "short, limit 30%")}); the last count took {rig.LastSimMs:0} ms over {rig.LastSimFrames} frames ({rig.LastSimSteps} steps)");
+            // a "Will not last" at a fire that just lasts is told, not red, while the count is within the 30%; a "Lasts" at a fire that does not is red
+            if (words6 != S.yes && truth && !long6 && off <= 0.30f) Debug.Log($"LOOPC FIRE-STATUS SAFE SIDE 6: '{words6}' at a fire that lasted (dawn {dawn6 / 60f:0.0} min away, out after {c1 / 60f:0.0} min)");
+            else Check((words6 == S.yes) == truth, $"6: the words were '{words6}' with dawn {dawn6 / 60f:0.0} min away; the fire {(truth ? "was still burning at dawn" : "was out before dawn")} ({c1 / 60f:0.0} min)");
             clock.Paused = true;
             // ===== 7. it burnt down while he was away: it must not say "Lasts the night" (Lead 12-26) =====
             {
