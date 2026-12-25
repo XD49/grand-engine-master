@@ -129,7 +129,7 @@ namespace GE.Survival.FireScene.Tests
                 log.AppendLine($"{min,2} min | {w.Pieces.Count,2} left | {burning,2} burning | {awake,2} awake | top {Top():0.00} | woken {bodies.Rest.Woken} | pushed up by the simulation {bodies.UpBySim} (most {bodies.UpSimMaxM:0.000} m)");
                 if (w.Pieces.Count == 0 || burning == 0 && min > 3) break;
             }
-            log.AppendLine($"MODE {mode} SEED {seed} {rise.Line}");
+            log.AppendLine($"MODE {mode} SEED {seed} {rise.Line}"); foreach (var o in rise.Told) log.AppendLine($"MODE {mode} SEED {seed} rises POP: {o}");
             log.AppendLine($"MODE {mode} SEED {seed} by the rule before CRIB-1: {(rw.Fail ? "FAIL" : "PASS")}, {rw.Line}");
             log.AppendLine($"MODE {mode} SEED {seed} settled inside each other most {inside:0.000} m ({inWho}); while awake most {insideAny:0.000} m; most hanging {hang:0.000} m ({hangWho}); woken {bodies.Rest.Woken}");
             Debug.Log("CRIB PROBE\n" + log);

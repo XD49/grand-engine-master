@@ -20,10 +20,11 @@ namespace GE.Survival.FireScene
         sealed class Track
         {
             public WoodPiece P; public Vector3 A, B; public float H, HA, HB, Kg;                 // heights moved since the start, weight left
-            public float Low, LowA, LowB, LowT, Peak, Mark, MarkT, Fast, Paid, In; public int LowN;
+            public float Low, LowA, LowB, LowT, Peak, Mark, MarkT, Fast, Paid, In, In0, InNow; public int LowN; public string InHow = "";
             public readonly float[] Hs = new float[Back], Ks = new float[Back];
         }
-        readonly List<Track> all = new List<Track>(); readonly HashSet<WoodPiece> popped = new HashSet<WoodPiece>(), fell = new HashSet<WoodPiece>(); int n; float last;
+        readonly List<Track> all = new List<Track>(); readonly HashSet<WoodPiece> popped = new HashSet<WoodPiece>(), fell = new HashSet<WoodPiece>(), told = new HashSet<WoodPiece>(); public readonly List<string> Told = new List<string>();   // each pop at 3 cm, with how deep it sat as it rose
+        int n; float last;
         public int Tips, Falls, Pops; public float TipMax, TipInMax, FallMax, PopMax; public string PopWho = "";
         public readonly List<string> PopEvents = new List<string>(), FallEvents = new List<string>();
         public System.Func<WoodPiece, string> Context;   // what a pop's line adds (a gate: the piece's last wakes)
@@ -62,8 +63,8 @@ namespace GE.Survival.FireScene
         {
             if (k.H < k.Low) { k.Low = k.H; k.LowA = k.HA; k.LowB = k.HB; k.Peak = k.Mark = k.H; }
             // still lying at its lowest (within 1 mm): the rise has not begun
-            if (k.H < k.Low + StepM && k.Peak < k.Low + StepM) { k.LowT = k.MarkT = t; k.LowN = n; k.Fast = 0f; k.Paid = 0f; k.In = 0f; return; }
-            if (Inside != null) k.In = Mathf.Max(k.In, Inside(k.P));
+            if (k.H < k.Low + StepM && k.Peak < k.Low + StepM) { k.LowT = k.MarkT = t; k.LowN = n; k.Fast = 0f; k.Paid = 0f; k.In = 0f; k.In0 = -1f; k.InHow = ""; return; }
+            if (Inside != null) { k.InNow = Inside(k.P); if (k.In0 < 0f) k.In0 = k.InNow; k.In = Mathf.Max(k.In, k.InNow); if ((n - k.LowN) % 5 == 1 && k.InHow.Length < 900) k.InHow += $"{(t - k.LowT):0.00} s {k.H - k.Low:0.000}/{k.InNow:0.000}, "; }
             if (k.H <= k.Peak) return; k.Peak = k.H; float up = k.H - k.Low;
             if (k.H >= k.Mark + StepM) { k.Mark = k.H; k.MarkT = t; }
             if (up <= RiseM) return;
@@ -71,9 +72,10 @@ namespace GE.Survival.FireScene
             if (lo < LowEndM && lo < hi * LowEndShare && k.In <= FallInM) { Tips++; TipMax = Mathf.Max(TipMax, up); TipInMax = Mathf.Max(TipInMax, k.In); return; }
             string who = $"{k.P.Kind} {k.P.Id} at {t / 60f:0.0} min";
             float took = k.MarkT - k.LowT, cost = k.Kg * up; k.Paid = n - k.LowN < Back ? Fell(k) : 0f;
-            string line = $"{who}: up {up:0.000} m in {took:0.00} s, ends {dA:+0.000;-0.000} / {dB:+0.000;-0.000} m, at most {k.Fast:0.00} m/s, the rest fell {k.Paid / Mathf.Max(1e-6f, cost):0.0} times what it took, at most {k.In:0.000} m inside another";
+            string line = $"{who}: up {up:0.000} m in {took:0.00} s, ends {dA:+0.000;-0.000} / {dB:+0.000;-0.000} m, at most {k.Fast:0.00} m/s, the rest fell {k.Paid / Mathf.Max(1e-6f, cost):0.0} times what it took, at most {k.In:0.000} m inside another ({k.In0:0.000} as it began)";
             if (took <= FallS + 1e-3f && k.Fast <= FallMs && k.Paid >= cost && k.In <= FallInM) { Falls++; FallMax = Mathf.Max(FallMax, up); if (up > PopFailM && fell.Add(k.P)) FallEvents.Add(line); return; }
             Pops++; if (up > PopMax) { PopMax = up; PopWho = who; }
+            if (up > PopFailM && told.Add(k.P)) Told.Add($"{line}; up / inside as it rose: {k.InHow}");
             if (popped.Add(k.P)) PopEvents.Add(line + (Context != null ? $" [last wakes: {Context(k.P)}]" : ""));
         }
         // weight times height the other pieces came down since this one was lowest (what burnt away meanwhile does not count as a fall)
