@@ -81,11 +81,19 @@ namespace GE.Survival.FireScene
         }
 
         // The count: a copy of the wood at the fire, burnt down by the fire's own rule (WoodFire.Step, the same 0.1 s steps) with the
-        // wind given, until its heat falls under outKw or the horizon is reached. Cold wood at the fire is in the copy: it catches or
+        // wind given (each piece behind its own shelter, as it lies now), until its heat falls under outKw or the horizon is reached. Cold wood at the fire is in the copy: it catches or
         // not by the same rule. The copy has no snow and its wood does not move.
         public sealed class LastSim
         {
-            public WoodFire F; public WoodGroup G; public Vector3 At; public Vector2 WindToward; public float R, Wind, Horizon, T, Now, FlameS, HeatS, StepS, GoneS; public bool Done, Embers; public float Kw0; public int Burning0; public string Why; public int Steps, Frames; public double Ms;
+            public WoodFire F; public WoodGroup G; public Vector3 At; public Vector2 WindToward; public float R, Wind, StepWind, Horizon, T, Now, FlameS, HeatS, StepS, GoneS; public bool Done, Embers; public float Kw0; public int Burning0; public string Why; public int Steps, Frames; public double Ms;
+        }
+        // FIRE-WORDS-1 (12-26): the count had every piece in the wind at the fire's middle; behind a gap in a wall some pieces lie in the lee and burn
+        // longer (the gate: counted 14.4 min, burnt 16.6; with each piece's own shelter 17.3). The copy's snow: the shelter where each piece lies, no snow
+        sealed class LastLee : IWoodSnow
+        {
+            readonly IWoodSnow of; readonly Dictionary<(int, int), float> had = new Dictionary<(int, int), float>(); public LastLee(IWoodSnow of) { this.of = of; }
+            public float SurfaceAt(Vector2 xz) => -1e6f; public float Melt(Vector2 xz, float radius, float metres) => 0f;
+            public float ShelterAt(Vector2 xz) { var k = (Mathf.FloorToInt(xz.x * 4f), Mathf.FloorToInt(xz.y * 4f)); if (!had.TryGetValue(k, out float v)) had[k] = v = of.ShelterAt(xz); return v; }
         }
         public LastSim LastStart(WoodGroup g, float windAtFire, float horizon, string why = "asked")
         {
@@ -99,7 +107,8 @@ namespace GE.Survival.FireScene
                 if (near) sim.F.Pieces.Add(new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A, B = p.B, S = (WoodSeg[])p.S.Clone(), Id = p.Id, Fixed = p.Fixed, Alone = p.Alone });
             }
             if (sim.F.Pieces.Count == 0) return sim;
-            sim.F.Step(1e-4f, sim.WindToward, windAtFire); sim.Done = false; // the first step only finds the copy's fires
+            float lee = LastShelterAt(g.At); sim.StepWind = windAtFire; if (W.Snow != null && lee < 0.95f) { sim.StepWind = windAtFire / (1f - lee); sim.F.Snow = new LastLee(W.Snow); } // the open wind that gives this much at the fire
+            sim.F.Step(1e-4f, sim.WindToward, sim.StepWind); sim.Done = false; // the first step only finds the copy's fires
             return sim;
         }
         static bool LastFlame(WoodFire f) { foreach (var p in f.Pieces) if (p.AnyBurning) return true; return false; }
@@ -110,7 +119,7 @@ namespace GE.Survival.FireScene
             if (sim.Done) return true; sim.Frames++; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); double per = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
             while (true)
             {
-                for (int k = 0; k < 4; k++) sim.F.Step(sim.StepS, sim.WindToward, sim.Wind);
+                for (int k = 0; k < 4; k++) sim.F.Step(sim.StepS, sim.WindToward, sim.StepWind);
                 sim.Now += 4f * sim.StepS; sim.Steps += 4;
                 if (LastFlame(sim.F)) sim.FlameS = sim.Now; if (LastSimKw(sim) >= Last.outKw) sim.HeatS = sim.Now; // the last flame seen, the last heat worth the name
                 sim.T = Last.byFlame ? sim.FlameS : sim.HeatS;
@@ -206,7 +215,7 @@ namespace GE.Survival.FireScene
             foreach (var q in W.Groups) { if (q.Held || q.Kw <= 0f) continue; var d = q.At - v.Player.transform.position; d.y = 0f; float m = d.magnitude - q.Radius; if (m <= Last.lookM + Last.earlyM && m < best) { best = m; g = q; } }
             if (g == null) { earlySim = null; return; }
             if (earlySim != null && (earlySim.At - g.At).sqrMagnitude > 1f) earlySim = null;
-            if (earlySim == null) { if (lastMemory.Find(g.At, out var a) && LastMemory.Stands(a, g.Kw, g.Burning) && Time.time - a.Made < Last.earlyAgainS) return; earlySim = LastStart(g, LastWindAt(g), LastDawnInS(), "he is near it"); }
+            if (earlySim == null) { if (lastMemory.Find(g.At, out var a) && LastMemory.Stands(a, g.Kw, g.Burning) && Time.time - a.Made < Last.earlyAgainS) return; earlySim = LastStart(g, LastWindAt(g), LastDawnInS(), "he is near it"); return; } // the copy is made in a frame of its own
             if (!LastRun(earlySim, Last.countMs)) return;
             bool yes = earlySim.T >= earlySim.Horizon + Last.yesPastS; LastEarly++;
             lastMemory.Keep(new LastMemory.Answer { At = earlySim.At, Said = LastWordsOf(earlySim, yes, Last), Yes = yes, Embers = earlySim.Embers, Kw = earlySim.Kw0, Burning = earlySim.Burning0, Made = Time.time }); earlySim = null;
