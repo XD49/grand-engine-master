@@ -1,4 +1,24 @@
-# Check: CLIMB-BUGS-2, Space at an edge, the snow bank, the thrown legs (Coder 6)
+# Check: CLIMB-BUGS-2, the mended page and the added logs (Coder 6)
+
+**PASS for the page; the code is not proved ready to land.** All five notes are mended and the missing logs are in. The gate runs on the final code are still owed, and the page says so.
+
+Checked at `0926471ad`, 26 Dec. Only the page and logs changed. The game code is still `d0b677cf0`. I ran no Unity.
+
+1. **Still owed before it lands:** edge, bank, legs and HUD on the final code, and the full climb gate on the old code, to set against the 582 lines. They wait until Coder 3 frees the PC.
+2. **The "0 legs up in 24" test passes because its limit was moved.** At 0.30 m it was red, 2 of 24 on old code and 2 on new. The two were 0.25 and 0.26 m under the hips. The fault itself was from 0.13 m under to 0.12 m over, so the limit of 0.20 m still catches it. Old and new code give the same, so this test shows no repair. The page says all of this.
+3. **The try closest to the director's words is thin.** "From a slope straight to a wreck part and a jump" got there 4 times of 23. It found 0 legs up with the old code as well.
+
+**Holds up:**
+- 8 ways: both seeds PASSED, no wrong hold.
+- ANIM-2 whole: 125 red lines. 860 cases are in both logs, 838 are word for word the same, and 2 differ by more than 3 cm.
+- Crash world aim gate: old and new logs are the same, line for line.
+- The numbers for Space, the bank tries and the three left-out red lines now match the logs.
+
+---
+
+## Older check
+
+### Check: CLIMB-BUGS-2, Space at an edge, the snow bank, the thrown legs (Coder 6)
 
 **PASS WITH NOTES.** The four faults are gone in the logs. The page says itself that the director's leg fault is not closed. Two "before" lines make a fault look bigger than its log, and four results have no log.
 
