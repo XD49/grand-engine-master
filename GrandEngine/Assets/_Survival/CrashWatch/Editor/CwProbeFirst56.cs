@@ -52,6 +52,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  5: tree-like things within 80 m of his hull place: {near.Count}"); foreach (var x in near.OrderBy(x => x).Take(25)) Say($"     {x}");
         }
 
+        static string Fire56(Vector3 fire, Vector3 me)
+        {
+            int n = 0, burn = 0; float kw = 0f; foreach (var p in W.W.Pieces) { if (p == null || Flat(p.Mid - fire).magnitude > 1.5f) continue; n++; if (p.AnyBurning) burn++; foreach (var sg in p.S) kw += sg.Kw; }
+            return $"the hull fire: {n} pieces within 1.5 m, {burn} burning, {kw:0.0} kW; felt here {W.W.FeltC(me):0} C, his felt {cb30.FeltNow:0}, {Flat(me - fire).magnitude:0.0} m from it";
+        }
         static IEnumerator Run56()
         {
             Application.logMessageReceived += Log55; notDone55.Clear(); shots55 = 0; fails22 = 0; stuck30 = 0; walked30 = 0f; runWay55 = false;
@@ -62,7 +67,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"=== OFFICE-FIRST-TEN-1 new steps, TRIAL on seed {T.Seed}: scripted input events, NOT a hand play; nothing forced ===");
             Say($"  start: hour switch {CrashWatchRig.DayStartHour}, patrol held {CrashWatchPatrol.ProbeOff}, rifle forced in hand {CrashWatchPatrol.ProbeRifleInHand}, maze kept {CrashWatchRig.ProbeKeepMaze}");
             GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f);
-            bool d3 = false, d4 = false, d9 = false, d5 = false, d8 = false; int lives = 0; bool treeTried = false;
+            bool d3 = false, d4 = false, d9 = false, d5 = false, d8 = false; int lives = 0; bool treeTried = false, treeDied = false, treeStraight = false, inTree = false;
             CrashWatchRig r = null; Transform pl = null; GE.Survival.Core.FollowCamera cam = null; CrashWatchPatrol pat = null; LoopInventory inv = null; LoopCraft craft = null; Vector3 hb = default, fire = default;
 
             life:
@@ -77,6 +82,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
 
             // ===== to the hull; the rifle; 3. the pack =====
+            if (treeStraight && !d5) goto tree;
             if (!d3 || !d4)
             {
                 yield return Way55(hb, 0.8f, 180f); Say($"  to the hull place: {(go30Ok ? "there" : "NOT there: " + go30Why)}; {State55()}"); if (Dead30) goto died;
@@ -108,7 +114,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     if (Dead30) break; var p = Near(kind); if (p == null) { Say($"  4: no {kind} lies anywhere"); continue; }
                     Say($"  4: the nearest {kind}: '{p.Name}', {Flat(p.Mid - pl.position).magnitude:0} m away"); int tot0 = inv.Inv.Total;
-                    yield return Way55(p.Mid + Flat(pl.position - p.Mid).normalized * 0.8f, 0.4f, 120f); yield return GateInput.LookAt(cam, p.Mid, 1.0f, 200); yield return Seconds(0.3f);
+                    for (int k = 0; k < 4 && !Dead30; k++)
+                    {
+                        var side = Quaternion.Euler(0f, k * 90f, 0f) * Flat(pl.position - p.Mid).normalized; if (side.sqrMagnitude < 0.01f) side = Vector3.forward;
+                        yield return Way55(p.Mid + side * 0.7f, 0.35f, 120f); yield return GateInput.LookAt(cam, p.Mid, 0.8f, 200); yield return Seconds(0.3f);
+                        if (W.Aimed == p) break; Say($"  4: from side {k + 1} the crosshair is on '{(W.Aimed != null ? W.Aimed.Name : "nothing")}', not the {kind}");
+                    }
                     Say($"  4: aimed before F: '{(W.Aimed != null ? W.Aimed.Name + " (" + W.Aimed.Kind + ")" : "nothing")}', the one meant {(W.Aimed == p ? "yes" : "NO")}");
                     yield return GateInput.Tap(Key.F); yield return Seconds(0.6f);
                     Say($"  4: F on the {kind}: the pack {tot0} to {inv.Inv.Total}, the one meant held now {p.Held}; '{W.LastSay}'");
@@ -154,9 +165,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
 
             // ===== 5 + 7. the nearest tree: crosshair, F, fell, F on a piece, carry it home past the nose gap (one try only) =====
-            if (!d5 && !treeTried)
+            tree:
+            if (!d5 && (!treeTried || treeStraight))
             {
-                treeTried = true;
+                if (treeStraight) Say("  5: this life goes straight from the start to the tree (the Lead: the last life froze on the way)");
+                treeTried = true; inTree = true;
                 var tree = AllTrees56(out _).Where(t => t.Go && !t.Falling).OrderBy(t => Flat(t.At - hb).magnitude).FirstOrDefault();
                 if (tree == null) { notDone55.Add("5: no standing tree in any list"); goto crew; }
                 var axe = AxeOf56(tree); float far = Flat(tree.At - hb).magnitude;
@@ -166,14 +179,18 @@ namespace GE.Survival.CrashWatch.EditorTools
                     { var by = r.AxeAt + Quaternion.Euler(0f, k * 120f, 0f) * Flat(pl.position - r.AxeAt).normalized * 1.0f; yield return Way55(by, 0.4f, 120f); yield return GateInput.LookAt(cam, r.AxeAt + Vector3.up * 0.1f, 1.5f, 200); yield return GateInput.Tap(Key.F); yield return Seconds(0.5f); }
                 Say($"  5: the axe taken {r.AxeTaken}"); if (Dead30) goto died;
                 // warm at the hull fire before the long walk, no key (as a player would)
-                yield return Way55(fire + Flat(hb - fire).normalized * 1.0f, 0.6f, 120f);
-                { float t = Time.time; while (!Dead30 && Time.time - t < 120f && cb30.Warmth < 95f) yield return null; Say($"  5: warmed at the hull fire {Time.time - t:0} s: {State55()}"); }
+                if (!treeStraight)
+                {
+                    yield return Way55(fire + Flat(hb - fire).normalized * 1.0f, 0.6f, 120f);
+                    float t = Time.time, ts = -99f; while (!Dead30 && Time.time - t < 120f && cb30.Warmth < 95f) { if (Time.time - ts > 20f) { ts = Time.time; Say($"  5: warming {Time.time - t:0} s: {Fire56(fire, pl.position)}; {State55()}"); } yield return null; }
+                    Say($"  5: warmed at the hull fire {Time.time - t:0} s: {Fire56(fire, pl.position)}; {State55()}");
+                }
                 if (Dead30) goto died;
                 var near = tree.At + Flat(pl.position - tree.At).normalized * 1.3f; float tw = Time.time, said = Time.time; var lastAt = pl.position;
                 System.Func<bool> prog = () => { if (Time.time - said > 15f) { said = Time.time; Say($"  5: walking {Time.time - tw:0} s: {Flat(tree.At - pl.position).magnitude:0} m to go, {Flat(pl.position - lastAt).magnitude / 15f:0.0} m/s over 15 s; {State55()}"); lastAt = pl.position; } return false; };
                 runWay55 = true; yield return Way55(near, 0.6f, 300f, prog); runWay55 = false; GateInput.Hold(Key.LeftShift, false);
                 Say($"  5: at the tree: {(go30Ok ? "there" : "NOT there: " + go30Why)} in {Time.time - tw:0} s, {Flat(tree.At - pl.position).magnitude:0.0} m off; {State55()}");
-                if (Dead30) goto died; if (!go30Ok) { notDone55.Add($"5: did not reach the tree ({go30Why})"); goto crew; }
+                if (Dead30) { treeDied = true; goto died; } if (!go30Ok) { notDone55.Add($"5: did not reach the tree ({go30Why})"); goto crew; }
                 yield return GateInput.LookAt(cam, tree.At + Vector3.up * 0.8f, 1.2f, 200); yield return Seconds(0.5f);
                 Say($"  5: the crosshair on the tree: aimed '{(W.Aimed != null ? W.Aimed.Name : "nothing")}', the axe on it '{(axe && axe.OnTree != null ? axe.OnTree.Go.name : "none")}'; '{W.LastSay}'");
                 yield return Snap55("tree_aimed", "5: the crosshair on the nearest standing tree");
@@ -211,6 +228,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     }
                     yield return Snap55("felled_piece_after_F", $"5: after F on the felled piece: in hands {W.Hands.Count}, dragged {(W.Dragged != null ? W.Dragged.Name : "none")}");
                 }
+                inTree = false; treeStraight = false; treeDied = false;
                 if (Dead30) goto died; if (piece == null) { notDone55.Add("7 (carry): no felled piece taken"); goto crew; }
                 {
                     var gap = NoseGap55(out string how); Say($"  7: the nose gap: ({gap.x:0.0}, {gap.z:0.0}), {how}");
@@ -227,6 +245,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ===== LAST: the death beside the dead crewman, no key =====
             crew:
+            treeStraight = false; treeDied = false;
             if (Dead30) goto died;
             {
                 var crew = CrashWatchSearch.I ? CrashWatchSearch.I.Spots.Where(x => x.Row.model == CrashWatchSettings.FindModel.CrewSlumped || x.Row.model == CrashWatchSettings.FindModel.CrewSide).OrderBy(x => Flat(x.At - hb).magnitude).ToList() : new List<CrashWatchSearch.Spot>();
@@ -252,12 +271,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             // a death before the end: its stills, the restart by itself, then the next life goes on from the first step not done
             died:
             Release55(); runWay55 = false;
-            if (lives < 2)
+            if (lives < 3)
             {
                 int n0 = CrashWatchRestart.Count; float tD = Time.realtimeSinceStartup; var tr0 = T;
                 Say($"  he died (life {lives + 1}): '{CrashWatchDeath.Line}'; {State55()}");
                 yield return Seconds(0.5f); yield return Snap55($"death_{lives + 1}", $"he died (life {lives + 1}): '{CrashWatchDeath.Line}'");
-                yield return Back55($"restart_{lives + 1}", tD, n0, tr0); lives++; goto life;
+                yield return Back55($"restart_{lives + 1}", tD, n0, tr0); lives++; yield return GateInput.Click(); yield return Seconds(0.5f); if (treeDied) treeStraight = true; goto life;
             }
             notDone55.Add("he died 3 times: the steps not done by then were not done");
 
