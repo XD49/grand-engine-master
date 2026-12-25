@@ -19,6 +19,27 @@ namespace GE.Survival.WatchBeam
         void Hold() { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, hour)); if (cb) { cb.Health = 100f; if (cb.Warmth < cb.Cold.shiverAt + 5f) cb.Warmth = 100f; } }
         IEnumerator Pass(float sec) { float u = Time.realtimeSinceStartup + sec; while (Time.realtimeSinceStartup < u) { Hold(); yield return null; } }
         Vector3 Ground(Vector3 p) { p.y = T.Gen.Height(p.x, p.z); return p; }
+        // FIRE-LOAD-1: the same load with the fire's objects made the old way (the first frame after) and the new way (the loading frame), in turn
+        IEnumerator FireLoads(Transform body)
+        {
+            var f = FindAnyObjectByType<WoodFireRig>(); var eof = new WaitForEndOfFrame(); using var upd = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Scripts, "GE.Survival.FireScene.dll!GE.Survival.FireScene::WoodFireRig.Update()"); Say($"the fire's own clock: {upd.Valid}");
+            foreach (string k in new[] { "day_0", "night_clean", "night_16" })
+            {
+                string file = Path.Combine(from, k + ".sav"); hour = k.StartsWith("night") ? 1f : 13f; Say($"{k}: {O.LoadDebug(file)}"); yield return Pass(4f); var home = body.position; var all = new[] { new List<float[]>(), new List<float[]>() };
+                for (int n = 0; n < 12; n++)
+                {
+                    int way = n & 1; WoodFireRig.LoadOldWay = way == 0; O.Move.Place(Ground(home + Vector3.right * 600f), 0f); yield return Pass(6f); int had = f.FiresMade;
+                    float t = Time.realtimeSinceStartup; O.LoadDebug(file); yield return eof; float e0 = Time.realtimeSinceStartup; int pieces = f.W.Pieces.Count, made = f.Bodies.List.Count(b => f.W.Pieces.Contains(b.P)), views = f.FiresMade;
+                    yield return eof; float e1 = Time.realtimeSinceStartup; yield return null; float u = upd.Valid ? upd.LastValue * 1e-6f : -1f; yield return eof; float e2 = Time.realtimeSinceStartup;
+                    float off = 0f; var at = f.W.Pieces.ToDictionary(p => p.Id, p => p.Mid); yield return Pass(3f); foreach (var p in f.W.Pieces) if (at.TryGetValue(p.Id, out var q)) off = Mathf.Max(off, (p.Mid - q).magnitude);
+                    Say($"FIRELOAD {k} {n / 2 + 1} {(way == 0 ? "OLD" : "NEW")}: at the end of the loading frame {made} of {pieces} bodies, {views} flame sets ({had} before); made in {(way == 0 ? 0f : f.LoadObjectsMs):0.0} ms; the loading frame {(e0 - t) * 1000f:0} ms, the first after {(e1 - e0) * 1000f:0.0} (the fire's Update {u:0.0}), the second {(e2 - e1) * 1000f:0.0}; 3 s later {f.W.Pieces.Count} pieces, {f.W.Pieces.Sum(p => p.Kg):0.000} kg, {f.W.Groups.Count} fires, {f.W.Groups.Sum(g => g.Kw):0.00} kW, awake {f.Bodies.AwakeN}, moved at most {off:0.0000} m");
+                    if (n >= 2) all[way].Add(new[] { (e0 - t) * 1000f, (e1 - e0) * 1000f, u, (e2 - e1) * 1000f, f.LoadObjectsMs });
+                }
+                float Mid(int w, int i) => all[w].Select(x => x[i]).OrderBy(x => x).ElementAt(all[w].Count / 2);
+                Say($"FIRELOAD {k}, middle of 5 (the first pair left out): the first frame after {Mid(0, 1):0.0} -> {Mid(1, 1):0.0} ms; the fire's Update in it {Mid(0, 2):0.0} -> {Mid(1, 2):0.0}; the second {Mid(0, 3):0.0} -> {Mid(1, 3):0.0}; the loading frame {Mid(0, 0):0} -> {Mid(1, 0):0}, objects {Mid(1, 4):0.0}");
+            }
+            WoodFireRig.LoadOldWay = false;
+        }
         IEnumerator Run()
         {
             float t0 = Time.realtimeSinceStartup;
@@ -30,6 +51,7 @@ namespace GE.Survival.WatchBeam
             }
             var log = FindAnyObjectByType<GE.Survival.Camp.PlayLog>(); if (log) log.enabled = false; cb = FindAnyObjectByType<ColdBody>(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
             Say($"BUILD: development {Debug.isDebugBuild}, {Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceName}, seed {T.Seed}; up after {Time.realtimeSinceStartup - t0:0} s"); yield return Pass(8f); var body = T.Player.transform;
+            if (System.Environment.GetCommandLineArgs().Contains("-gefire")) { yield return FireLoads(body); Say($"done, {bad} exceptions"); Application.Quit(0); yield break; }
             foreach (string k in new[] { "day_0", "day_16", "night_clean", "night_16" })
             {
                 string file = Path.Combine(from, k + ".sav"); if (!File.Exists(file)) { Say("no save " + k); continue; } hour = k.StartsWith("night") ? 1f : 13f; Say($"{k}: {O.LoadDebug(file)}"); yield return Pass(3f); var home = body.position; var side = Vector3.right;

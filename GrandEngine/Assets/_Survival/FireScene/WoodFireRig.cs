@@ -240,7 +240,7 @@ namespace GE.Survival.FireScene
         void FixedUpdate() { if (bodies != null && W != null) bodies.Fixed(Time.fixedDeltaTime); }
 
         // ---------------- the frame ----------------
-        void LateUpdate() { if (helpSet && Snow && !Snow.HelpShown) Snow.HelpShown = true; }
+        void LateUpdate() { if (reloaded) LoadObjects(); if (helpSet && Snow && !Snow.HelpShown) Snow.HelpShown = true; }
         void Update()
         {
             if (!one || !one.Ready || one.Clock == null) return;

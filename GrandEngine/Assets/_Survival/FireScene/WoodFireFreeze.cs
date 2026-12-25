@@ -121,7 +121,19 @@ namespace GE.Survival.FireScene
         void OnReloading()
         {
             if (W != null) W.Pieces.RemoveAll(p => !Stays(p));
-            frozen.Clear(); thawing.Clear();
+            frozen.Clear(); thawing.Clear(); reloaded = true;
+        }
+
+        // FIRE-LOAD-1 (Lead 12-25): after a load the wood's bodies are made at the end of the loading frame, not in the first frame the player
+        // sees (the flames' objects live through a load). The fire takes no step here; the next Update finds the bodies made and goes on as ever.
+        public static bool LoadOldWay; // as before, to compare
+        bool reloaded;
+        public float LoadObjectsMs { get; private set; } public int FiresMade => views.Count; // checks
+        void LoadObjects()
+        {
+            reloaded = false; if (LoadOldWay || W == null || !one || one.Valley == null || bound != one.Valley.Ground) return;
+            float t0 = Time.realtimeSinceStartup; bodies?.Sync();
+            LoadObjectsMs = (Time.realtimeSinceStartup - t0) * 1000f;
         }
 
         // a frozen page as floats: version, frozen-at (two floats), clock, counts; each piece: kind (length + chars), cm, length,
