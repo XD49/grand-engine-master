@@ -184,6 +184,19 @@ namespace GE.Survival.Core
             var wide = new Vector3(-(d.SurfaceAt(ir, gj) - d.SurfaceAt(il, gj)) / ((ir - il) * d.Cell), 1f, -(d.SurfaceAt(gi, jf) - d.SurfaceAt(gi, jb)) / ((jf - jb) * d.Cell)).normalized;
             return Vector3.Slerp(n, wide, GroundChunks.EdgeBlend);
         }
+        // SNOW-PLATE: the ground's bend at a ground point (GroundChunks.Fill's formula: lip light, foot dark), which the shader shades by.
+        // Where nothing is pressed it is the chunk's own number, so the fine mesh meets the ground with no edge to see; under the prints
+        // it is the bend of the snow as it was before the tread (the prints shade by their own slopes). false = none, as it was: at the
+        // foot of a steep face the piece then stood out as a pale panel with straight sides.
+        public bool GroundBend = true;
+        float BendAt(int i, int j)
+        {
+            if (GroundChunks.OldEdge || GroundChunks.OldDrawing) return 0f;
+            bool was = IsHidden(i, j); int nx = Data.Nx - 1, nz = Data.Nz - 1;
+            float T(int a, int b) { a = Mathf.Clamp(a, 0, nx); b = Mathf.Clamp(b, 0, nz); return was ? UntouchedTopAt(a, b) : Data.SurfaceAt(a, b); }
+            float dg = 0.5f * (T(i - 1, j - 1) + T(i + 1, j - 1) + T(i - 1, j + 1) + T(i + 1, j + 1));
+            return Mathf.Clamp((T(i - 1, j) + T(i + 1, j) + T(i, j - 1) + T(i, j + 1) + dg - 6f * T(i, j)) / (6f * Data.Cell), -1f, 1f);
+        }
         float UntouchedTopAt(int i, int j) => Data.SurfaceAt(i, j) + Squeezed(i, j);
         // HARD-1 (Lead 12-13): the packed look at a grid point as the snow was before the body packed it (its loose plus what the walk
         // squeezed out of it). In a thin fresh layer the body's packing took all the loose snow, so the chunks' own share read 'packed
@@ -568,7 +581,7 @@ namespace GE.Survival.Core
 
         // LOAD-1: what a tile asks for again and again is worked out once a tile: the untouched tops and the chunk normals of its ground
         // points, and the presses of its fine points (the same numbers as before, bit for bit; a piece cost 0.36 ms, most of it these)
-        float[] heights, presses, tops; Vector3[] norms;
+        float[] heights, presses, tops, bent; Vector3[] norms;
         readonly List<Vector3> vs = new List<Vector3>(), ns = new List<Vector3>(); readonly List<Color> cs = new List<Color>(); readonly List<Vector2> uvs = new List<Vector2>(), bends = new List<Vector2>(); readonly List<int> tris = new List<int>();
         public float TroddenShade = 0.92f;      // the old drawing only (GroundChunks.OldDrawing)
         public float PressShowsPacked = 0.06f;  // LEVEL-PACK: pressed this deep, the fine mesh shows the snow as packed
@@ -586,11 +599,12 @@ namespace GE.Survival.Core
             if (heights == null || heights.Length < hwid * hhei) { heights = new float[hwid * hhei]; presses = new float[hwid * hhei]; }
             // the ground points under them: one more on each side
             int px0 = Mathf.Max(ci0 - 1, 0), pz0 = Mathf.Max(cj0 - 1, 0), pwid = Mathf.Min(ci1 + 1, Data.Nx - 1) - px0 + 1, phei = Mathf.Min(cj1 + 1, Data.Nz - 1) - pz0 + 1;
-            if (tops == null || tops.Length < pwid * phei) { tops = new float[pwid * phei]; norms = new Vector3[pwid * phei]; }
+            if (tops == null || tops.Length < pwid * phei) { tops = new float[pwid * phei]; norms = new Vector3[pwid * phei]; bent = new float[pwid * phei]; }
             using (pHeights.Auto())
             {
                 for (int b2 = 0; b2 < phei; b2++) for (int a2 = 0; a2 < pwid; a2++) tops[b2 * pwid + a2] = UntouchedTopAt(px0 + a2, pz0 + b2);
                 if (ChunkNormals) for (int b2 = cj0; b2 <= cj1; b2++) for (int a2 = ci0; a2 <= ci1; a2++) norms[(b2 - pz0) * pwid + a2 - px0] = ChunkNormal(a2, b2);
+                if (GroundBend) for (int b2 = cj0; b2 <= cj1; b2++) for (int a2 = ci0; a2 <= ci1; a2++) bent[(b2 - pz0) * pwid + a2 - px0] = BendAt(a2, b2);
                 for (int b2 = 0; b2 < hhei; b2++) for (int a2 = 0; a2 < hwid; a2++)
                 {
                     // bilinear untouched top on the ground grid, from the points (so a fine edge on a ground edge matches the chunk exactly)
@@ -624,6 +638,8 @@ namespace GE.Survival.Core
                 bool oneColour = Same(g00, g10) && Same(g00, g01) && Same(g00, g11); Color gLin = smooth && oneColour ? GroundChunks.ToLinear(g00) : default;
                 Vector3 n00 = default, n10 = default, n01 = default, n11 = default;
                 if (ChunkNormals) { int q = (cj - pz0) * pwid + ci - px0; n00 = norms[q]; n10 = norms[q + 1]; n01 = norms[q + pwid]; n11 = norms[q + pwid + 1]; }
+                float b00 = 0f, b10 = 0f, b01 = 0f, b11 = 0f;
+                if (GroundBend) { int q = (cj - pz0) * pwid + ci - px0; b00 = bent[q]; b10 = bent[q + 1]; b01 = bent[q + pwid]; b11 = bent[q + pwid + 1]; }
                 Color baseCol = look != null ? GroundChunks.ToLinear(GroundChunks.ColourAt(Data, look, ci, cj)) : snow;
                 for (int sj = 0; sj <= Div; sj++) for (int si = 0; si <= Div; si++)
                 {
@@ -631,8 +647,9 @@ namespace GE.Survival.Core
                     float h = H(fi, fj), p = P(fi, fj);
                     vs.Add(new Vector3(Data.Origin.x + fi * f, h, Data.Origin.y + fj * f));
                     // HARD-1 C9: the shader reads uv1.x as the bend (lip light / foot dark); with no uv1 the fine mesh read whatever
-                    // the missing channel gave and drew its whole area darker than the chunks (the dark saw-tooth patch). Flat = 0.
-                    bends.Add(Vector2.zero);
+                    // the missing channel gave and drew its whole area darker than the chunks (the dark saw-tooth patch).
+                    // SNOW-PLATE: the ground's own bend, not 0 (0 only fits flat snow).
+                    bends.Add(new Vector2(Mathf.Lerp(Mathf.Lerp(b00, b10, si / (float)Div), Mathf.Lerp(b01, b11, si / (float)Div), sj / (float)Div), 0f));
                     float l = H(fi - 1, fj), r = H(fi + 1, fj), dn = H(fi, fj - 1), up = H(fi, fj + 1);
                     if (ChunkNormals)
                     {
