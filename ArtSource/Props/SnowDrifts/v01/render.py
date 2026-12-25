@@ -15,6 +15,7 @@ def fogged(o):
 for o in SRC.values(): o.hide_render = True
 V_ = {"S": ([("DRIFT_S", 0)], (-.6, -3.9, 1.75), (.1, -.3, .55), (1.5, -.7)), "M": ([("DRIFT_M", 0)], (-.9, -4.9, 1.8), (.1, -.5, .6), (2.1, -.9)), "L": ([("DRIFT_L", 0)], (-1.4, -6.4, 1.85), (.2, -.7, .75), (3.2, -1.2)),
       "row": ([("DRIFT_End_Left", -5.85), ("DRIFT_M_Join", -3.25), ("DRIFT_L_Join", .75), ("DRIFT_S_Join", 4), ("DRIFT_End_Right", 5.85)], (-4.2, -8.8, 2.1), (-.6, -.6, .5), (1.4, -3.6)), "crest": ([("DRIFT_End_Left", -3.6), ("DRIFT_L_Join", 0), ("DRIFT_End_Right", 3.6)], (-3.4, -1.5, 2.5), (1.2, -.5, .7), (3.9, -1.2))}
+for n, k, d, bx in (("SJ", "S_Join", 4.2, 1.5), ("MJ", "M_Join", 5.0, 2.2), ("LJ", "L_Join", 6.4, 3.3), ("EL", "End_Left", 4.4, 1.9), ("ER", "End_Right", 4.4, 1.9)): V_[n] = ([("DRIFT_"+k, 0)], (-.35*d, -d, 1.8), (.1, -.5, .6), (bx, -1))
 for n, (ps, c, a, mx) in V_.items():
     if WANT and n not in WANT: continue
     clear(); [put(*p) for p in ps]; box(-14, 14, 0, .3, -.2, 3.1, dark(), U); body(*mx, .5); look(c, a)

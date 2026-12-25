@@ -4,13 +4,15 @@ Models: `ArtSource/Props/SnowDrifts/v01/`. All pictures are Blender, not the gam
 
 ## Weak points first
 1. Nothing was tried in Unity.
-2. **The small piece alone still looks like a mound.** 0.6 m high on 2 m of length leaves no room for a long shape. Use it only for a short gap, or use the joining pieces.
-3. **They need room in front.** The long side reaches 1.5 to 3.1 m out from the wall. In a tight place it can cover a case, a fire or a path.
-4. **The long side looks like a slope he can walk up.** It rises at about 33 degrees. The boxes that close the gaps today would stop him in the middle of it.
-5. By day the front of a drift is nearly the same white as the ground. What shows is its crest against the dark steel.
-6. The joined row still rises and falls a little. The same order twice in a row will be noticed.
-7. A row is straight. At a corner, push two end pieces into each other.
-8. The single pieces are a little longer than you asked: 2.0, 3.4 and 5.4 m. The ends need that to thin out. The joining pieces are 1.5, 3 and 5 m exactly.
+2. **From the front, every single piece shows one hump.** The small one looks like a mound. The medium and long ones have a longer tail, but it is still one hump. The steep side is hidden behind the crest, so the crest reads only when you look along it (picture 5).
+3. **The joined row is not one level bank.** It swings by 0.6 m: 0.8 m high at each joint, 1.4 m in the middle of the long piece. If one continuous low bank is wanted, the pieces must change.
+4. **Nothing here closes a gap under wreck steel.** The Checker counts 13 of the 22 closed cells on seed 1 there. The drifts are too high to go under, and SNOW_Inside is only 0.2 m high, so it closes no gap.
+5. **They need room in front.** The long side reaches 1.5 to 3.1 m out from the wall. In a tight place it can cover a case, a fire or a path.
+6. **The long side looks like a slope he can walk up.** It rises at about 33 degrees in the middle. Near the ends it is much steeper. The steepest single faces are 70 degrees on the small piece, 63 on the medium, 53 on the long, 60 on the row ends and 40 to 44 on the joining pieces. The boxes that close the gaps today would stop him in the middle of it.
+7. By day the front of a drift is nearly the same white as the ground. What shows is its crest against the dark steel.
+8. The same order of pieces twice in a row will be noticed.
+9. A row is straight. At a corner, push two end pieces into each other.
+10. The single pieces are a little longer than you asked: 2.0, 3.4 and 5.4 m. The ends need that to thin out. The joining pieces are 1.5, 3 and 5 m exactly.
 
 ## The pictures
 
@@ -27,6 +29,10 @@ End, medium, long, small, end:
 ![crest](5_crest.jpg)
 
 ![inside](6_inside.jpg)
+
+The joining pieces and row ends, one by one. Their open ends show here; in a row the next piece covers them:
+
+![joining pieces](7_joining_pieces.jpg)
 
 ## The pieces
 "Alone" = both ends sink into the ground. "Joins" = both ends are open and fit any other joining piece or an end piece.
@@ -54,7 +60,7 @@ End, medium, long, small, end:
 5. Use the ground's own material and settings block. **Keep both UV sets.** Set 1 means full snow. Set 2 keeps the shader from painting steep snow as rock.
 6. Do not weld corners. The crest has two corners in one place, and that keeps it sharp when Unity makes the normals again.
 7. A drift can be mirrored (length x -1), so its tail points the other way. Turn the faces back if you build the mesh in code.
-8. Collision is your choice. The drawn mesh is light enough to be the collider. With only your boxes, he stops in the middle of the slope.
+8. Collision is your choice. The drawn mesh is light enough to be the collider, but then he may walk over the drift, so the gap is not closed. The hollow behind the crest is not tested: it might hold him. With only your boxes, he stops in the middle of the slope.
 9. SNOW_Inside: a normal lit material, cut-out at 0.5. Put its back on the wall under the hole. It lies 1.5 cm over the floor.
 
 ## Checked, by reading the files back (`check.py`)
