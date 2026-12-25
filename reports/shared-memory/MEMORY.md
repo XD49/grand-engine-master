@@ -233,3 +233,4 @@
 - [Map: heat points + contours](map-heat-points-and-contours.md) — 25 Dec DECIDED: black map, many contours, heat points only colour, frost line, range grows with gear; machines as heat = try
 - [Stage unlock is a boss](stage-unlock-is-a-boss.md) — 25 Dec: crafting + gear next; sieges repeat many times; a stage unlocks by a special Valheim-boss-like one-off
 - [Two tracks: up and out](two-tracks-up-and-out.md) — 25 Dec DECIDED: UP = cold/heat gear, OUT = harder enemies/better cores; the tracks feed each other
+- [Giant is a massif](giant-is-a-massif.md) — 25 Dec: Everest-type massif (wide high base, ridges, steep dark crown, high basins), not one sharp peak; LD-GIANT-2 studies it
