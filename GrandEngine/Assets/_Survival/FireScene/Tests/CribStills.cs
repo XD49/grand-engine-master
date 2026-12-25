@@ -34,7 +34,7 @@ namespace GE.Survival.FireScene.Tests
         {
             string dir = Env("GE_CRIB_OUT", null); if (dir == null) Assert.Ignore("GE_CRIB_OUT is not set"); Directory.CreateDirectory(dir);
             WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; };
-            w = new WoodFire(null); if (Env("GE_CRIB_SURE", "") == "0") w.Set.sureCatchS = 0f; bodies = new WoodBodies(w, (x, z) => 0f, () => null); rnd = new System.Random(seed); bodies.Rest.TouchM = 0.04f; bodies.Rest.ByEnds = false; bodies.Rest.MovedM = 0.01f;
+            w = new WoodFire(null); if (Env("GE_CRIB_SURE", "") == "0") w.Set.sureCatchS = 0f; bodies = new WoodBodies(w, (x, z) => 0f, () => null); if (Env("GE_CRIB_PUSH", "") != "") bodies.PushMs = float.Parse(Env("GE_CRIB_PUSH", ""), System.Globalization.CultureInfo.InvariantCulture); rnd = new System.Random(seed); bodies.Rest.TouchM = 0.04f; bodies.Rest.ByEnds = false; bodies.Rest.MovedM = 0.01f;
             var fx = Vector3.forward; var fz = Vector3.right; var crib = new List<WoodPiece>();
             for (int layer = 0; layer < 11; layer++)
             {
@@ -59,7 +59,8 @@ namespace GE.Survival.FireScene.Tests
                 }
                 int burning = 0; foreach (var p in w.Pieces) if (p.AnyBurning) burning++; if (w.Pieces.Count == 0 || burning == 0 && min > 3) break;
             }
-            string head = $"SEED {seed} (sure catch {w.Set.sureCatchS:0} s): {rw.Line}"; Debug.Log("CRIB1 " + head); string file = Path.Combine(dir, "facts.txt"); File.AppendAllText(file, head + "\n");
+            int thrown = 0; float tipMs = 0f; string tipWho = "none"; foreach (var p in crib) { var L = fine[p]; float m = 0f, at = 0f; for (int i = 5; i < L.Count; i++) { float v = Mathf.Max(L[i].p.A.y - L[i - 5].p.A.y, L[i].p.B.y - L[i - 5].p.B.y) / 0.1f; if (v > m) { m = v; at = L[i].t; } } if (m > 2f) thrown++; if (m > tipMs) { tipMs = m; tipWho = $"{p.Kind} {p.Id} at {at:0.0} s"; } }
+            string head = $"SEED {seed} (sure catch {w.Set.sureCatchS:0} s, push limit {bodies.PushMs:0.0} m/s, used {bodies.Calmed} times): burnt {t / 60f:0.0} min; thrown (an end up faster than 2 m/s over 0.1 s): {thrown}, fastest end up {tipMs:0.0} m/s, {tipWho}; {rw.Line}"; Debug.Log("CRIB1 " + head); string file = Path.Combine(dir, "facts.txt"); File.AppendAllText(file, head + "\n");
             foreach (var p in crib)
             {
                 // the largest rise of its middle over the lowest it has been, and how fast it went
@@ -84,7 +85,7 @@ namespace GE.Survival.FireScene.Tests
         {
             var sc = EditorSceneManager.NewPreviewScene(); var made = new List<Object>(); var lit = Shader.Find("Universal Render Pipeline/Lit");
             Material M(Color c, float glow) { var m = new Material(lit); m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", 0.05f); if (glow > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(1f, 0.32f, 0.05f) * glow); } made.Add(m); return m; }
-            var cold = M(new Color(0.42f, 0.29f, 0.18f), 0f); var burn = M(new Color(0.12f, 0.08f, 0.06f), 0.9f); var ember = M(new Color(0.1f, 0.08f, 0.07f), 0.35f); var char_ = M(new Color(0.09f, 0.08f, 0.08f), 0f); var mark = M(new Color(0.95f, 0.8f, 0.1f), 0f); var white = M(new Color(0.85f, 0.88f, 0.93f), 0f);
+            var cold = M(new Color(0.42f, 0.29f, 0.18f), 0f); var burn = M(new Color(0.12f, 0.08f, 0.06f), 0.16f); var ember = M(new Color(0.1f, 0.08f, 0.07f), 0.05f); var char_ = M(new Color(0.09f, 0.08f, 0.08f), 0f); var mark = M(new Color(0.95f, 0.8f, 0.1f), 0f); var white = M(new Color(0.85f, 0.88f, 0.93f), 0f);
             GameObject G(PrimitiveType t, Material m) { var g = GameObject.CreatePrimitive(t); Object.DestroyImmediate(g.GetComponent<Collider>()); g.GetComponent<MeshRenderer>().sharedMaterial = m; SceneManager.MoveGameObjectToScene(g, sc); return g; }
             var fl = G(PrimitiveType.Cube, white); fl.transform.localScale = new Vector3(12f, 0.1f, 12f); fl.transform.position = Vector3.down * 0.05f;
             // a rule beside the pile: a post with a dark band every 10 cm
