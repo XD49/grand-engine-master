@@ -1,0 +1,68 @@
+CW start: the clock 20:00, spawn (8.3, -13.9, -129.6), crash laid at yaw 195, 9 fires
+CW ammo box: at a sleeper, (-284.3, 90.2), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (105.7, 220.4), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-264.3, -449.2), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW hull night: hull fire in HULL_Mid (floor under it and the step to his place: 33 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 33 cm, HULL_Tail 35 cm; his way out passes 1.16 m from the fire; the fire lies 35 cm below his feet; his shelter 0.97 (best in the nose 0.99); most level spot among the well sheltered 33 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 7.1 m from his place (the model's fire point 2, 9.5 m from the hull fire); 0 site fires within 3 m not laid
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 101 deg; maze 12 boulders at 22 m; far light 200 m at 215 deg; box 80 m at 30 deg under 34 cm of snow
+CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 12 boulders round (28, -132), in frame 4, 0.68 s after the scene loaded
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 5, 1.02 s after the scene loaded
+CW seat: height 1000 m (x3.29), seat 328 m below the peak (wanted 965), 744 m out from it, 2207 m from the spawn; head top +672 m against the peak, 1166 m above the spawn; from the spawn it stands 24.4 deg tall
+CW Watcher: seed 2, peak (2376, 481, 1632) = 495 m above the spawn, 2951 m away; far land 157x155 cells of 64 m, 37108 tris, built in 2.4 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CWPROBE === SLEEPER-1 the walk gate, seed 2: from the start line, real keys and the mouse, nothing keeps him alive ===
+CWPROBE   ok   the start line's one player is up (the new body)
+CWPROBE   ok   the crash world and the Watcher's gaze are up
+CWPROBE   ok   the rifle is in his hands
+CWPROBE   ok   3 sleepers stand (3)
+CWPROBE   FORCED: the clock set from 20:00 to 12:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate
+CWPROBE   he wakes 1.3 m from the wake spot; it is 12:01; warmth 100, health 100; the rifle 43 + 1 magazines; the pack holds 3 things, 3 matches
+CWPROBE   sleeper 1 is 364 m from the crash (-290 east, 220 north), easy
+CWPROBE   ok   1: F takes the axe by the wake spot (taken True, bar place 2; 'took the bundle back (1)')
+CWPROBE   the coat: 'seat row: crewman', 7 m from the wake spot; the search took 7 s; found: 'a coat, put on (+3 warmer)'
+CWPROBE   ok   2: hold F on the crewman in the seat row gives the coat, worn at once (+3 C; 'a coat, put on (+3 warmer)')
+CWPROBE   STUCK (1) in 'searching for the matches' at (22.1, -131.3), 1.8 m from the point: touching [CrashSite_v02/HULL_Mid | CrashSite_v02/DEB_Mid_Crate1 | CrashSite_v02/DEB_Mid_SeatsR | Chunk 8,7/Chunk 8,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.04/0.12/0.39 m
+CWPROBE   the matches: 'hold: crewman 2', 17 m from the wake spot; the search took 24 s; found: 'matches x2, cloth'
+CWPROBE   the wreck's matches: 3 in the pack before the search, 5 after
+CWPROBE   ok   2: a tap of F at the nearest ammunition case ('the hold', 5 m off) gives magazines (1 to 2 spare; 'took 1 rifle magazine, powder tin (2 spare)')
+CWPROBE   ok   2: hold F on the crewman gives the matches (5 in the pack)
+CWPROBE   walk 30 s: 73 m from the crash, 291 m to go; warmth 93, health 100, stamina 50; wet 0.00, speed 3.0 m/s; it is 12:42
+CWPROBE   37 s: on ice at (-64, -75), 91 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.00, warmth 91
+CWPROBE   walk 60 s: 151 m from the crash, 213 m to go; warmth 84, health 100, stamina 22; wet 0.00, speed 1.8 m/s; it is 13:00
+CWPROBE   walk 90 s: 225 m from the crash, 139 m to go; warmth 74, health 100, stamina 15; wet 0.00, speed 2.9 m/s; it is 13:18
+CWPROBE   walk 120 s: 291 m from the crash, 73 m to go; warmth 65, health 100, stamina 29; wet 0.00, speed 0.8 m/s; it is 13:36
+CWPROBE   120 s: on land at (-224, 46), 291 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.00, warmth 65
+CWPROBE   walk 150 s: 349 m from the crash, 15 m to go; warmth 56, health 100, stamina 43; wet 0.00, speed 2.7 m/s; it is 13:54
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 377 m in 156 s (2.4 m/s), stuck 0 times, 0 fights on the way; warmth 100 to 54, health 100; the deepest water he waded 0.00 m, wettest 0.00; it is 13:57
+CWPROBE   the Watcher's gaze on the way: state Wandering, in its light False; the patrol: 3 alive; the raid clock is not running
+CWPROBE still walk_seed2_1_at_the_sleeper: the walk gate: he reached sleeper 1 on foot
+CWPROBE   ok   4: a tree he can fell stands within 150 m of the sleeper (38 m from it, 32 cm thick, 6.8 m tall, 15 strikes)
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 15 strikes in 39 s, 0 fights meanwhile; it left 15 pieces (1 trunk, 1 split log, 8 stick, 5 kindling)
+CWPROBE still walk_seed2_2_tree_felled: the walk gate: one dead tree by the sleeper felled with the axe
+CWPROBE   ok   5: F takes a piece of the felled tree (a split log, 1.6 m, 9.8 kg, in his arms)
+CWPROBE   ok   5: he carries it 41 m to the sleeper's fire in 26 s and sets it down there (still his at the fire True; it lies 0.4 m from the fire spot; the rifle was on his back meanwhile True; 'set the split log down')
+CW wood: the split log at rest cold, 9.00 m from hot wood, 9.00 m from a crash fire's middle
+CWPROBE   ok   6: with the ice on, hold F at the core takes nothing (taken False, thaw 0.00, 1.7 m from its face)
+CWPROBE   ok   7: a match (C) on the laid twigs lights the sleeper's fire (1 of 5 matches; the fire 0.3 kW after 6 s; 'the kindling caught (4 matches left)')
+CWPROBE   raid 0 s: thaw 0.00, face 3 C, fire 0.3 kW (lit True), wave 0/9 (clock off), alive 3, killed 0, nearest 34.3 m, health 100, warmth 25, rifle 43+2, gaze Wandering
+CWPROBE   raid 30 s: thaw 0.23, face 69 C, fire 42.0 kW (lit True), wave 1/9 (clock on), alive 2, killed 3, nearest 28.4 m, health 100, warmth 100, rifle 33+2, gaze Locked
+CWPROBE   raid 60 s: thaw 0.48, face 69 C, fire 39.4 kW (lit True), wave 2/9 (clock on), alive 0, killed 8, nearest 0.0 m, health 100, warmth 100, rifle 16+2, gaze Locked
+CWPROBE still walk_seed2_3_the_raid: FORCED: the clock set to 12:00 (the first night is not in this gate). the walk gate: the raid at half thaw, 5 machines alive
+CWPROBE   raid 90 s: thaw 0.73, face 69 C, fire 36.0 kW (lit True), wave 4/9 (clock on), alive 8, killed 13, nearest 32.3 m, health 100, warmth 100, rifle 34+1, gaze Locked
+CWPROBE   raid 120 s: thaw 0.98, face 69 C, fire 34.2 kW (lit True), wave 7/9 (clock on), alive 35, killed 21, nearest 2.6 m, health 100, warmth 100, rifle 0+0, gaze Locked
+CWPROBE   the raid: found 22 s after the fire was lit, the raid clock on 22 s; 7 waves; most alive 35; killed 21 with 133 rounds; bites 2; lowest health 73, lowest warmth 25; fed the fire 0 times (failed 0); the rifle 0+0
+CWPROBE   ok   8: the lit sleeper's beat brings the Watcher's raid (the raid clock ran)
+CWPROBE   ok   8: he holds until the ice is off: 122 s (thaw 1.00)
+CWPROBE   ok   8: the wood he carried from the felled tree burns in the sleeper's fire (it caught where he set it down, on the fire spot)
+CWPROBE   ok   8: the last pulse is the blast and it blinds the Watcher: blast yes (killed 7, thrown 3), gaze Blind; the raid clock still runs (held while it is blind; it ends when he is free); 28 machines alive after the blast
+CWPROBE   ok   9: with the ice off, hold F takes the core (3 s after the thaw's end)
+CWPROBE   ok   9: the core is in the pack (1 row) and seen on his back (True)
+CWPROBE still walk_seed2_4_core_taken: FORCED: the clock set to 12:00 (the first night is not in this gate). the walk gate: the core taken, on his back
+CWPROBE   at home: gaze Locked, in its light True; the raid clock still runs, wave 9
+CWPROBE   ok   10: he runs home with the core: 353 m in 153 s, stuck 0 times, bitten 0 times (health 70 to 69); 28 machines alive at the take, 40 now (0 leaving), the nearest 326 m; core rows in the pack 1
+CWPROBE still walk_seed2_5_home: FORCED: the clock set to 12:00 (the first night is not in this gate). the walk gate: back at the crash with the core
+CWPROBE   ok   10: the other 2 sleepers are untouched (2)
+CWPROBE   the whole loop took 568 s of play (9.5 minutes); it is 17:42; warmth 53, health 69; the rifle 0+0
+CWPROBE RESULT cw30 seed 2: HOME with the core (FORCED: the clock set to 12:00 (the first night is not in this gate).); 0 FAILED; stuck 1 times; walked 841 m
+CWPROBE seed 2 done, exit 0

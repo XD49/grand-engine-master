@@ -1,0 +1,55 @@
+CW start: the clock 20:00, spawn (8.2, 17.5, -129.5), crash laid at yaw 15, 9 fires
+CW crash: the start line begins by day, the clock set to 12:00 (CrashWatchRig.DayStartHour 12)
+CW ammo box: at a sleeper, (30.2, 228.8), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (295.6, 210.1), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-353.8, -247.9), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 191 deg; maze 14 boulders at 22 m; far light 200 m at 0 deg; box 70 m at 235 deg under 41 cm of snow
+CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 14 boulders round (4, -148), in frame 3, 0.27 s after the scene loaded
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 23 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 3 cm, HULL_Nose 23 cm, HULL_Tail 3 cm; his way out passes 1.25 m from the fire; the fire lies 20 cm below his feet; his shelter 0.91 (best in the nose 0.96); most level spot among the well sheltered 23 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 5.9 m from his place (the model's fire point 7, 8.9 m from the hull fire; turned -30 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 4, 0.60 s after the scene loaded
+CW seat: height 1000 m (x3.29), seat 344 m below the peak (wanted 965), 808 m out from it, 2225 m from the spawn; head top +656 m against the peak, 1184 m above the spawn; from the spawn it stands 24.2 deg tall
+CW Watcher: seed 1, peak (2448, 545, 1672) = 528 m above the spawn, 3033 m away; far land 157x155 cells of 64 m, 37108 tris, built in 1.1 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CWPROBE === SLEEPER-FIX-1, seed 1: the six faults of the director's first play. FORCED: kept alive and warm, set down by teleport ===
+CWPROBE   ok   1: the camp's rock bank by the start fire does not stand (1 made by the camp, 0 standing, taken out 1 times)
+CWPROBE still fix1_seed1_1_no_rock_bank: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+CWPROBE   ok   6: the start line begins by day: the clock reads 12:03 a few seconds after the start (switch 12)
+CWPROBE   before the new start: 70 cover rocks, 3 sleepers; he stands 1.33 m from the start place of the first lay
+CWPROBE   set on his start place: 0.00 m from it
+CW start: the clock 20:00, spawn (8.2, 17.5, -129.5), crash laid at yaw 15, 9 fires
+CW crash: the start line begins by day, the clock set to 12:00 (CrashWatchRig.DayStartHour 12)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 191 deg; maze 14 boulders at 22 m; far light 200 m at 0 deg; box 70 m at 235 deg under 41 cm of snow
+CW ammo box: at a sleeper, (30.2, 228.8), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (295.6, 210.1), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-353.8, -247.9), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 29 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 3 cm, HULL_Nose 29 cm, HULL_Tail 3 cm; his way out passes 1.25 m from the fire; the fire lies 18 cm below his feet; his shelter 0.91 (best in the nose 0.96); most level spot among the well sheltered 29 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 5.9 m from his place (the model's fire point 7, 8.9 m from the hull fire; turned -30 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 14 boulders round (4, -148), in frame 1380, 8.75 s after the scene loaded
+CWPROBE   ok   6: after a new start (FORCED: the gate's Relay; the key itself was not pressed) the clock reads 12:01, not 20:00
+CWPROBE   ok   7: a new start gives the same world: the wake spot moved 0.00 m (the start place 0.00 m, the start fire 0.00 m), the sleepers at most 0.00 m (3 for 3), cover rocks 70 for 70
+CWPROBE   ok   5: 83 s after waking, 40 m from sleeper 1: the first patrol is HELD (1 held, made at -1 s, 0 alive, the map went to a sleeper 1 times)
+CW NaN: a cold reading was not a number and was not taken (warmth stays 77.0, health 91.0) at (26.0, 49.7, 190.5), frame 31486, dt 0.002221301; felt -7.945826, eff -7.945826, heat 0; walker: fed True, air -7.945826, chill 0, heat 0, felt -7.945826, wind 1.328428, shelter 0, wet 0, speed 0 (1 times so far)
+CWPROBE   ok   3: FORCED: the cold rule made to give NaN for 3 frames (as a bad reading does; warmth 77.0 before): after it the warmth reads 77.0, the frost 77.0, the legs 77.0; ColdBody refused 3 reading(s), the red line counted 3. The NaN never reaches the warmth, so no black frame (the body's rule: zero rule True, health True, the component on True, held False, dying False, felt -7.9, rate 0.000)
+CWPROBE   ok   5: back at the crash the held patrol is made: 3 of 3, 83 s after waking
+CWPROBE   ok   4: an ammo box at each sleeper (3 boxes, 3 sleepers); sleeper 1's holds 10 rifle magazines (full 10), switch ON
+CWPROBE still fix1_seed1_4_ammo_box: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+CWPROBE   ok   4: the box stands on the snow, not under it (0 cm from the surface; 0.35 m of snow lies there)
+CWPROBE   ok   4: 0.8 m from the box with 0 spare of 6: the spares rose one by one 6 times (0.40-0.40 s apart, beat 0.4) to 6 and stopped; the box has 4 left
+CWPROBE   ok   4: spares emptied again: he gets the last 4 (of 4); the box ends at 0 and stands open
+CWPROBE   ok   4: the empty box gives nothing: 0 spare after 2 s by it, 1 dry click on stepping up
+CWPROBE   note: the box's reach is 1.4 m; he stood 2.0 m off for the last line of this part
+CWPROBE   ok   2: the cover rocks are on the swarm's map (70 of 70 rocks)
+CWPROBE   the test rock: CoverRock_A, 241 m from the wake spot (the largest of 70)
+CWPROBE still fix1_seed1_2_round_the_rock: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+CWPROBE   fix ON : 6 machines set 32 m from him, straight through CoverRock_A (8.1 x 8.2 m, 5.4 m high); 30 s: frames with a body inside the rock 0, bodies that were ever inside 0, within 4 m of him at the end 6, the nearest came to 0.4 m
+CWPROBE still fix1_seed1_2_control_through_the_rock: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+CWPROBE   fix OFF: 6 machines set 32 m from him, straight through CoverRock_A (8.1 x 8.2 m, 5.4 m high); 30 s: frames with a body inside the rock 1490, bodies that were ever inside 6, within 4 m of him at the end 6, the nearest came to 0.4 m
+CWPROBE   ok   2: with the fix no machine was ever inside the rock (0 frames) and 6 of 6 reached him round it
+CWPROBE   ok   2: the control sees the old fault: with the fix off 6 of 6 bodies went through the rock (1490 frames)
+CWPROBE   note (measured, not a check): OneRig.StartOver, the call Alt+R makes: a new start laid NO within 15 s; the clock went from 13:40 to 08:57; he moved 0.0 m
+CWPROBE RESULT cw31 seed 1: PASS
+CWPROBE seed 1 done, exit 0

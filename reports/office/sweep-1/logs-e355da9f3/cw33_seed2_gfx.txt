@@ -1,0 +1,49 @@
+CW start: the clock 20:00, spawn (8.3, -13.9, -129.6), crash laid at yaw 195, 9 fires
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 101 deg; maze 12 boulders at 22 m; far light 200 m at 215 deg; box 80 m at 30 deg under 34 cm of snow
+CW hull night: hull fire in HULL_Mid (floor under it and the step to his place: 33 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 33 cm, HULL_Tail 35 cm; his way out passes 1.16 m from the fire; the fire lies 35 cm below his feet; his shelter 0.97 (best in the nose 0.99); most level spot among the well sheltered 33 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 7.1 m from his place (the model's fire point 2, 9.5 m from the hull fire); 0 site fires within 3 m not laid
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 4, 0.55 s after the scene loaded
+CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 12 boulders round (28, -132), in frame 4, 0.55 s after the scene loaded
+CW seat: height 1000 m (x3.29), seat 328 m below the peak (wanted 965), 744 m out from it, 2207 m from the spawn; head top +672 m against the peak, 1166 m above the spawn; from the spawn it stands 24.4 deg tall
+CW Watcher: seed 2, peak (2376, 481, 1632) = 495 m above the spawn, 2951 m away; far land 157x155 cells of 64 m, 37108 tris, built in 2.1 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CWPROBE === ONE-WORLD-1 his way from the hull place to the wood pile, seed 2 ===
+CWPROBE   his place (25.1, -9.0, -127.7) in HULL_Mid; the fire (23.9, -9.3, -128.2); the pile (23.7, -9.0, -134.7); straight 7.1 m; the wake spot is 16.9 m from his place
+CWPROBE     at 0 m: bare ground -9.26, snow top -8.95 (0.30 m of snow)
+CWPROBE     0.00 to 0.25 m: he stands 0.27 m over the bare ground (a bank or the steel floor); free
+CWPROBE     0.25 to 0.50 m: he stands 0.29 m over the bare ground (a bank or the steel floor); free
+CWPROBE     0.50 to 0.75 m: he stands 0.31 m over the bare ground (a bank or the steel floor); free
+CWPROBE     0.75 to 1.00 m: he stands 0.32 m over the bare ground (a bank or the steel floor); free
+CWPROBE     at 1 m: bare ground -9.28, snow top -9.03 (0.25 m of snow)
+CWPROBE     1.00 to 1.25 m: he stands 0.34 m over the bare ground (a bank or the steel floor); free
+CWPROBE     1.25 to 1.50 m: he stands 0.36 m over the bare ground (a bank or the steel floor); free
+CWPROBE     1.50 to 1.75 m: he stands 0.38 m over the bare ground (a bank or the steel floor); free
+CWPROBE     1.75 to 2.00 m: he stands 0.39 m over the bare ground (a bank or the steel floor); free
+CWPROBE     at 2 m: bare ground -9.31, snow top -8.96 (0.35 m of snow)
+CWPROBE     2.00 to 2.25 m: he stands 0.41 m over the bare ground (a bank or the steel floor); free
+CWPROBE     2.25 to 2.50 m: he stands 0.43 m over the bare ground (a bank or the steel floor); free
+CWPROBE     2.50 to 2.75 m: he stands 0.44 m over the bare ground (a bank or the steel floor); free
+CWPROBE     2.75 to 3.00 m: he stands 0.45 m over the bare ground (a bank or the steel floor); free
+CWPROBE     at 3 m: bare ground -9.33, snow top -8.98 (0.35 m of snow)
+CWPROBE     3.00 to 3.25 m: he stands 0.47 m over the bare ground (a bank or the steel floor); free
+CWPROBE     3.25 to 3.50 m: he stands 0.50 m over the bare ground (a bank or the steel floor); IN HIS WAY: HULL_Mid (MeshCollider, under CrashSite_v02; its top 5.83 m and its foot -3.05 m from his feet)
+CWPROBE     3.50 to 3.75 m: he stands 0.52 m over the bare ground (a bank or the steel floor); IN HIS WAY: HULL_Mid (MeshCollider, under CrashSite_v02; its top 5.81 m and its foot -3.07 m from his feet)
+CWPROBE     3.75 to 4.00 m: he stands 0.54 m over the bare ground (a bank or the steel floor); IN HIS WAY: HULL_Mid (MeshCollider, under CrashSite_v02; its top 5.80 m and its foot -3.08 m from his feet)
+CWPROBE     at 4 m: bare ground -9.34, snow top -8.99 (0.35 m of snow)
+CWPROBE     4.00 to 4.25 m: IN HIS WAY: HULL_Mid (MeshCollider, under CrashSite_v02; its top 6.34 m and its foot -2.54 m from his feet)
+CWPROBE     4.25 to 4.50 m: IN HIS WAY: HULL_Mid (MeshCollider, under CrashSite_v02; its top 6.34 m and its foot -2.53 m from his feet)
+CWPROBE     at 5 m: bare ground -9.35, snow top -9.00 (0.35 m of snow)
+CWPROBE     at 6 m: bare ground -9.37, snow top -9.02 (0.35 m of snow)
+CWPROBE     at 7 m: bare ground -9.37, snow top -9.02 (0.35 m of snow)
+CWPROBE     4.50 to 7.14 m: free
+CWPROBE   the straight line: 5 of 29 points are taken by a part of the wreck for a standing body
+CWPROBE   a free cell within 0.75 m of his place: yes; of the pile: yes
+CWPROBE   from his place, a step of at most 0.3 m between 0.25 m cells: 8211 free cells reached (513.2 m2), the nearest to the pile 0.03 m, the open ground beyond the 24 m square REACHED
+CWPROBE   from his place, a step of at most 0.6 m between 0.25 m cells: 8211 free cells reached (513.2 m2), the nearest to the pile 0.03 m, the open ground beyond the 24 m square REACHED
+CWPROBE   from his place, a step of at most any height between 0.25 m cells: 8211 free cells reached (513.2 m2), the nearest to the pile 0.03 m, the open ground beyond the 24 m square REACHED
+CWPROBE still way_seed2_above: from above: his hull place, the fire and the wood pile (7.1 m apart)
+CWPROBE still way_seed2_from_the_pile: from beyond the wood pile, looking at his place in the hull
+CWPROBE still way_seed2_from_his_place: from his place at eye height, looking at the wood pile
+CWPROBE RESULT cw33 seed 2: measured
+CWPROBE seed 2 done, exit 0
