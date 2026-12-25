@@ -12,6 +12,7 @@ Checked at `a6d649015` on `office/sweep-1`: `README.md`, `summary.txt`, and the 
 4. **The seed 7 angle is measured, but its cause is open, and the page's last line leaves out a known fact.** `OneRig.StartOver`, the call Alt+R makes, lays no new start in this world (`ONE-WORLD-1.md`, weak point 2). So today no key reaches this fault. The restart on death still to be built may reach it.
 5. **"Known item 5" points at nothing.** The bug list ends at 4. It means check 5 of the walk gate, and it covers two different failures: F takes no piece (seeds 3 and 7), and the wood dropped short of the fire (seed 1).
 6. **Two "read as the bot" lines are not proved.** These are the snags at the mid hull crate on seeds 3 and 7, and the F key on the thin tree. The page's own source calls the second "still open: bot aim or game". The office says a test of the crate is coming.
+7. **The F key failure is listed for seed 13, and `summary.txt` has none there.** Both seed 13 walks fail check 3 only. The bot never left the crash, so it never reached the tree.
 
 **Holds up:**
 - The results table matches `summary.txt` for every gate and seed: 40 runs, second runs marked.
