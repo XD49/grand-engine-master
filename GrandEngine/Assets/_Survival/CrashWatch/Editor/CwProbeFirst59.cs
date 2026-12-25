@@ -71,7 +71,26 @@ namespace GE.Survival.CrashWatch.EditorTools
         static string Beam59()
         {
             var cam = T && T.Camera ? T.Camera.Cam : null; var pat = CrashWatchPatrol.I; var bm = GameObject.Find("drop beam (stand-in)"); var nm = GameObject.Find("drop name (stand-in)");
-            string Vis(GameObject g) { if (!g) return "NOT FOUND"; var rd = g.GetComponent<Renderer>(); var sp = cam ? cam.WorldToViewportPoint(g.transform.position) : Vector3.zero; bool inView = sp.z > 0 && sp.x > 0 && sp.x < 1 && sp.y > 0 && sp.y < 1; return $"active {g.activeInHierarchy}, renderer on {(rd ? rd.enabled : false)}, drawn by a camera {(rd ? rd.isVisible : false)}, in his view {inView} at ({sp.x:0.00}, {sp.y:0.00}), {(cam ? (g.transform.position - cam.transform.position).magnitude : -1):0.0} m from his eye"; }
+            // mended (the Lead 12-26): "in his view" was the object's pivot only, and "drawn by a camera" counts any camera (the editor's Scene view too).
+            // Now: 21 points along the drawn shape's longest side (its renderer's box, through the middle), each in front of his camera, inside his view and
+            // not hidden (a ray from his eye to it meets nothing first). Seen = at least one such point. With the length it covers on his screen in pixels.
+            string Vis(GameObject g)
+            {
+                if (!g) return "NOT FOUND"; var rd = g.GetComponent<Renderer>(); if (!rd || !cam) return $"active {g.activeInHierarchy}, renderer {(rd ? "on " + rd.enabled : "none")}, camera {(cam ? "yes" : "none")}";
+                var b = rd.bounds; Vector3 ax = b.size.x >= b.size.y && b.size.x >= b.size.z ? Vector3.right * b.extents.x : b.size.y >= b.size.z ? Vector3.up * b.extents.y : Vector3.forward * b.extents.z;
+                var lf = g.GetComponent<LineRenderer>(); var pts = new List<Vector3>();
+                if (lf && lf.positionCount >= 2) { var a0 = lf.useWorldSpace ? lf.GetPosition(0) : g.transform.TransformPoint(lf.GetPosition(0)); var a1 = lf.useWorldSpace ? lf.GetPosition(lf.positionCount - 1) : g.transform.TransformPoint(lf.GetPosition(lf.positionCount - 1)); for (int k = 0; k <= 20; k++) pts.Add(Vector3.Lerp(a0, a1, k / 20f)); }
+                else for (int k = 0; k <= 20; k++) pts.Add(b.center + ax * (k / 10f - 1f));
+                int inView = 0, seen = 0; Vector2 lo = new Vector2(1e9f, 1e9f), hi = new Vector2(-1e9f, -1e9f); var eye = cam.transform.position;
+                foreach (var q in pts)
+                {
+                    var sp = cam.WorldToViewportPoint(q); if (!(sp.z > 0 && sp.x >= 0 && sp.x <= 1 && sp.y >= 0 && sp.y <= 1)) continue; inView++;
+                    var d = q - eye; bool hid = Physics.Raycast(eye, d.normalized, out var hit, Mathf.Max(0f, d.magnitude - 0.3f), ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(g.transform) && !(T.Player && hit.transform.IsChildOf(T.Player.transform));
+                    if (hid) continue; seen++; var px = cam.ViewportToScreenPoint(sp); lo = Vector2.Min(lo, px); hi = Vector2.Max(hi, px);
+                }
+                float len = seen > 1 ? (hi - lo).magnitude : 0f;
+                return $"active {g.activeInHierarchy}, renderer on {rd.enabled}; of 21 points along it: {inView} inside his view, {seen} inside it and not hidden; SEEN {(seen > 0 && rd.enabled && g.activeInHierarchy)}; on his screen about {len:0} px long ({cam.pixelWidth}x{cam.pixelHeight}); its middle {(b.center - eye).magnitude:0.0} m from his eye";
+            }
             var tm = nm ? nm.GetComponent<TextMesh>() : null;
             return $"the beam: {Vis(bm)}; the name '{(tm ? tm.text : "?")}': {Vis(nm)}; the rifle {(pat && pat.RifleLies ? $"lies at ({pat.RifleAt.x:0.0}, {pat.RifleAt.z:0.0}), {Flat(pat.RifleAt - T.Player.transform.position).magnitude:0.0} m from him; lit by '{pat.RifleLitBy}' {pat.RifleLitM:0.0} m" : "does not lie")}; clock {(O && O.Clock != null ? O.Clock.Face : "?")}";
         }

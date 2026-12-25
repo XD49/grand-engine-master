@@ -88,7 +88,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var ra = pat.RifleAt; var look = ra + Vector3.up * 0.5f; float tSince = CrashWatchRestart.FirstHeldS >= 0f ? Time.realtimeSinceStartup : 0f;
                 yield return GateInput.LookAt(cam, look, 1.0f, 200); yield return Seconds(0.4f);
                 var c = cam.Cam; var fwd = c.transform.forward; float off = Vector3.Angle(fwd, look - c.transform.position);
-                Say($"  4: from the wake spot {Pos61()}, {Flat(ra - pl.position).magnitude:0.0} m from the rifle at ({ra.x:0.0}, {ra.z:0.0}): the view is {off:0.0} deg off the rifle; {Name61(c)}; the game's beam line: '{lastBeam61}'");
+                Say($"  4: from the wake spot {Pos61()}, {Flat(ra - pl.position).magnitude:0.0} m from the rifle at ({ra.x:0.0}, {ra.z:0.0}): the view is {off:0.0} deg off the rifle; {Name61(c)}; the game's beam line: '{lastBeam61}'; the mended beam line: {Beam59()}");
                 yield return Snap55("rifle_from_wake", $"4: from the wake spot, turned to the rifle ({Flat(ra - pl.position).magnitude:0.0} m, view {off:0.0} deg off it); window {Screen.width}x{Screen.height}");
                 var way = r.WayOnFoot(pl.position, ra); if (way == null || way.Count < 2) way = new List<Vector3> { pl.position, ra };
                 var marks = new List<Vector3>(); float acc = 0f, next = 3f; for (int k = 1; k < way.Count; k++) { float d = Flat(way[k] - way[k - 1]).magnitude; while (acc + d >= next) { marks.Add(Vector3.Lerp(way[k - 1], way[k], (next - acc) / Mathf.Max(0.01f, d))); next += 3f; } acc += d; }
@@ -98,7 +98,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (Flat(m - ra).magnitude < 1.5f) break;
                     yield return GoF55(m, 0.6f, 30f); Release55(); yield return Seconds(0.3f); yield return GateInput.LookAt(cam, look, 1.0f, 200); yield return Seconds(0.3f);
                     float dist = Flat(ra - pl.position).magnitude;
-                    Say($"  4: {dist:0.0} m from the rifle: {Name61(cam.Cam)}");
+                    Say($"  4: {dist:0.0} m from the rifle: {Name61(cam.Cam)}; the mended beam line: {Beam59()}");
                     yield return Snap55($"rifle_{dist:00.0}m", $"4: {dist:0.0} m from the rifle, looking at it; window {Screen.width}x{Screen.height}; {Name61(cam.Cam)}");
                 }
             }
