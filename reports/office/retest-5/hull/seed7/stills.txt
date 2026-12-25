@@ -1,0 +1,1 @@
+01_I_seed7_place.png: I: seed 7 at night, at (44.8, -133.2) on the way in, looking to his place; he went through | at (45.5, -133.2), 21:08, warmth 100, health 100, pack 3, 'nothing to strike in reach'

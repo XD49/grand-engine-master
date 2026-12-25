@@ -1,0 +1,1393 @@
+SLEEPER start: 4 of 4 switches on for this Play
+CWPROBE FORCED by the office (CW63_HOLD=1), beside the gate: his warmth and health held at 100 every editor frame; the gate's checks are not changed
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === SLEEPER-1 the walk gate, seed 1: from the start line, real keys and the mouse, nothing keeps him alive ===
+CWPROBE   ok   the start line's one player is up (the new body)
+CWPROBE   ok   the crash world and the Watcher's gaze are up
+CWPROBE   ok   the rifle is in his hands
+CWPROBE   ok   3 sleepers stand (3)
+CWPROBE   FORCED: the clock set from 20:00 to 12:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate
+CWPROBE   after the gate's click: cursor Locked, taken True, batch False
+CWPROBE   he wakes 1.3 m from the wake spot; it is 12:01; warmth 100, health 100; the rifle 43 + 1 magazines; the pack holds 4 things, 3 matches
+CWPROBE   sleeper 1 is 361 m from the crash (20 east, 360 north), easy
+CWPROBE   trace: t 0.0 s, him (6.97, 17.59, -130.06), 2.35 m to the point, his camera's yaw -10, wanted 43 (off 53), W down False, speed 0.00 m/s, time scale 1.00, the death stop False, a restart busy False, cursor Locked, taken True, input on True, pack shown False, mouse devices 2, current is the gate's True
+WOODFIRE took the bundle back (1)
+CWPROBE   the last walk to it: reached True, ''
+CWPROBE   the axe point (9.2, 17.4, -127.6), him at (8.5, 17.4, -128.4); 0 bundles:
+CWPROBE   ok   1: F takes the axe by the wake spot (taken True, bar place 3; 'took the bundle back (1)')
+WOODFIRE found: a coat, put on (+3 warmer)
+CWPROBE   the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+CWPROBE   ok   2: hold F on the crewman in the seat row gives the coat, worn at once (+3 C; 'a coat, put on (+3 warmer)')
+WOODFIRE found: matches x2, cloth (warm clothes: 1 / 3)
+CWPROBE   the matches: 'hold: crewman 2', 17 m from the wake spot; the search took 12 s; found: 'matches x2, cloth'
+CWPROBE   the wreck's matches: 3 in the pack before the search, 5 after
+WOODFIRE took 1 rifle magazine, powder tin (2 magazines in the pack)
+CWPROBE   ok   2: a tap of F at the nearest ammunition case ('the hold', 5 m off) gives magazines (1 to 2 spare; 'took 1 rifle magazine, powder tin (2 magazines in the pack)')
+CWPROBE   ok   2: hold F on the crewman gives the matches (5 in the pack)
+CWPROBE   walk 30 s: 76 m from the crash, 285 m to go; warmth 100, health 100, stamina 50; wet 0.00, speed 2.7 m/s; it is 12:34
+WOODFIRE the fire is down to embers: feed it
+CWPROBE   walk 60 s: 151 m from the crash, 210 m to go; warmth 100, health 100, stamina 22; wet 0.00, speed 1.8 m/s; it is 12:52
+CWPROBE   74 s: on ice at (2, 42), 171 m from the crash: water 0.00 m deep, ice 0.06 m thick, wet 0.00, warmth 100
+CWPROBE   79 s: in open water at (1, 57), 186 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.02, warmth 100
+CWPROBE   79 s: on ice at (1, 57), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.03, warmth 100
+CWPROBE   79 s: on land at (2, 58), 187 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.03, warmth 100
+CWPROBE   79 s: in open water at (2, 58), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.03, warmth 100
+CWPROBE   79 s: on ice at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.03, warmth 100
+CWPROBE   80 s: on land at (2, 58), 188 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.03, warmth 100
+CWPROBE   80 s: in open water at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.03, warmth 100
+CWPROBE   80 s: on land at (3, 59), 189 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.03, warmth 100
+SLEEPER-1: sleeper 1 is set on the snow and its fire laid (he is 168 m away)
+SLEEPER laid the fire: 19 pieces at 30.3,233.1
+CWPROBE   walk 90 s: 209 m from the crash, 151 m to go; warmth 100, health 100, stamina 15; wet 0.01, speed 2.2 m/s; it is 13:10
+CWPROBE   walk 120 s: 242 m from the crash, 119 m to go; warmth 100, health 100, stamina 30; wet 0.00, speed 1.1 m/s; it is 13:28
+CWPROBE   walk 150 s: 286 m from the crash, 75 m to go; warmth 100, health 100, stamina 12; wet 0.00, speed 0.9 m/s; it is 13:46
+CWPROBE   walk 180 s: 299 m from the crash, 62 m to go; warmth 100, health 100, stamina 6; wet 0.00, speed 9.7 m/s; it is 14:04
+WOODFIRE the fire is dead
+CWPROBE   walk 210 s: 324 m from the crash, 36 m to go; warmth 100, health 100, stamina 19; wet 0.00, speed 1.9 m/s; it is 14:22
+WOODFIRE from the box: a rifle magazine (3 in the pack); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 in the pack); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 399 m in 230 s (1.7 m/s), stuck 0 times, 0 fights on the way; warmth 100 to 100, health 100; the deepest water he waded 0.03 m, wettest 0.03; it is 14:34
+CWPROBE   the Watcher's gaze on the way: state Wandering, in its light False; the patrol: 3 alive; the raid clock is not running
+CWPROBE still walk_seed1_1_at_the_sleeper: the walk gate: he reached sleeper 1 on foot
+CWPROBE   ok   4: a tree he can fell stands within 150 m of the sleeper (27 m from it, 31 cm thick, 8.5 m tall, 14 strikes)
+WOODFIRE from the box: a rifle magazine (5 in the pack); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 in the pack); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE timber: it falls away from you
+WOODFIRE hands empty
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 43 s, 1 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+CWPROBE still walk_seed1_2_tree_felled: the walk gate: one dead tree by the sleeper felled with the axe
+HOLD took the split log (12.88 kg) in the middle
+WOODFIRE took the thin tree
+CWPROBE   ok   5: F takes a piece of the felled tree (a thin tree, 2.1 m, 12.9 kg, in his arms)
+HOLD take of the log: nothing near moved (13 pieces near)
+HOLD set the split log down: let go 3 cm up (onto the split log, as aimed), it settles
+WOODFIRE set the thin tree down
+CWPROBE   ok   5: he carries it 38 m to the sleeper's fire in 25 s and sets it down there (still his at the fire True; it lies 0.1 m from the fire spot; the rifle was on his back meanwhile True; 'set the thin tree down')
+WOODFIRE nothing under the crosshair
+CWPROBE   ok   6: with the ice on, hold F at the core takes nothing (taken False, thaw 0.00, 1.7 m from its face)
+WOODFIRE the kindling caught (4 matches left)
+CWPROBE   ok   7: a match (C) on the laid twigs lights the sleeper's fire (1 of 5 matches; the fire 0.3 kW after 6 s; 'the kindling caught (4 matches left)')
+CWPROBE   raid 0 s: thaw 0.00, face 2 C, fire 0.3 kW (lit True), wave 0/9 (clock off), alive 2, killed 0, nearest 1.4 m, health 100, warmth 100, rifle 41+6, gaze Wandering
+WOODFIRE caught: kindling 1 cm after 258.8 s
+WOODFIRE caught: kindling 1 cm after 259.7 s
+WOODFIRE caught: kindling 1 cm after 259.9 s
+WOODFIRE caught: stick 2 cm after 260.4 s
+WOODFIRE caught: stick 2 cm after 260.8 s
+WOODFIRE caught: stick 2 cm after 261.3 s
+WOODFIRE caught: stick 2 cm after 261.4 s
+WOODFIRE caught: split log 11 cm after 265.2 s
+WOODFIRE caught: split log 11 cm after 265.2 s
+WOODFIRE caught: split log 11 cm after 267.7 s
+SLEEPER pulse 1: thaw 0.08, face 69 C, wave 0, alive 0, spawned 0
+WOODFIRE caught: thin tree 12 cm after 28.1 s
+CWPROBE   raid 30 s: thaw 0.22, face 69 C, fire 48.1 kW (lit True), wave 1/9 (clock on), alive 2, killed 2, nearest 32.0 m, health 100, warmth 100, rifle 35+6, gaze Locked
+SLEEPER pulse 2: thaw 0.26, face 69 C, wave 0, alive 0, spawned 0
+SLEEPER pulse 3: thaw 0.43, face 69 C, wave 0, alive 3, spawned 0
+CWPROBE   raid 60 s: thaw 0.47, face 69 C, fire 45.1 kW (lit True), wave 2/9 (clock on), alive 3, killed 4, nearest 33.7 m, health 100, warmth 100, rifle 29+6, gaze Locked
+CWPROBE still walk_seed1_3_the_raid: FORCED: the clock set to 12:00 (the first night is not in this gate). the walk gate: the raid at half thaw, 8 machines alive
+SLEEPER pulse 4: thaw 0.58, face 69 C, wave 0, alive 5, spawned 0
+SLEEPER pulse 5: thaw 0.70, face 69 C, wave 0, alive 8, spawned 0
+CWPROBE   raid 90 s: thaw 0.72, face 69 C, fire 40.9 kW (lit True), wave 4/9 (clock on), alive 8, killed 12, nearest 37.3 m, health 100, warmth 100, rifle 30+4, gaze Locked
+SLEEPER pulse 6: thaw 0.80, face 69 C, wave 0, alive 15, spawned 0
+SLEEPER pulse 7: thaw 0.88, face 69 C, wave 0, alive 12, spawned 0
+SLEEPER pulse 8: thaw 0.94, face 69 C, wave 0, alive 19, spawned 0
+CWPROBE   raid 120 s: thaw 0.97, face 69 C, fire 38.7 kW (lit True), wave 7/9 (clock on), alive 29, killed 26, nearest 15.4 m, health 100, warmth 100, rifle 36+1, gaze Locked
+SLEEPER pulse 9: thaw 0.98, face 69 C, wave 0, alive 29, spawned 0
+SLEEPER the next beat is the blast: fixed 4.07 s after beat 9 (thaw 0.981, 0.83 % a second)
+SLEEPER the last beat is the blast: 4.10 s after beat 9 (fixed 4.07 s after it; thaw 1.000 set to 1)
+SLEEPER thawed: the ice cracks off
+SLEEPER last pulse blast: killed 0 within 8 m, threw 0 out to 16 m back 6 m (down 2.0 s), breakers thrown 0; 24 alive after
+CWPROBE   the raid: found 23 s after the fire was lit, the raid clock on 23 s; 7 waves; most alive 31; killed 31 with 266 rounds; bites 1; lowest health 100, lowest warmth 100; fed the fire 0 times (failed 0); the rifle 0+1
+CWPROBE   ok   8: the lit sleeper's beat brings the Watcher's raid (the raid clock ran)
+CWPROBE   ok   8: he holds until the ice is off: 125 s (thaw 1.00)
+CWPROBE   ok   8: the wood he carried from the felled tree burns in the sleeper's fire (it caught where he set it down, on the fire spot)
+CWPROBE   ok   8: the last pulse is the blast and it blinds the Watcher: blast yes (killed 0, thrown 0), gaze Blind; the raid clock still runs (held while it is blind; it ends when he is free); 24 machines alive after the blast
+WOODFIRE nothing under the crosshair
+SLEEPER core taken 3.5 s after the thaw into the pack
+CWPROBE   ok   9: with the ice off, hold F takes the core (3 s after the thaw's end)
+CWPROBE   ok   9: the core is in the pack (1 row) and seen on his back (True)
+CWPROBE still walk_seed1_4_core_taken: FORCED: the clock set to 12:00 (the first night is not in this gate). the walk gate: the core taken, on his back
+WOODFIRE from the box: a rifle magazine (1 in the pack); it has 5 left
+WOODFIRE from the box: a rifle magazine (2 in the pack); it has 4 left
+WOODFIRE from the box: a rifle magazine (3 in the pack); it has 3 left
+SLEEPER first body back within 5 m of the core 7.7 s after the thaw (blast on: killed 0, thrown 0, breakers 0, quiet 10.0 s)
+SLEEPER the quiet after the blast is over (10.0 s): the pulses go on
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE the fire is dead
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE the fire is dead
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: thin tree 12 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: split log 11 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+CWPROBE   STUCK (1) in 'the run home with the core' at (23.3, 37.8), 168.1 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m 0.40/0.82/0.87 m
+CWPROBE   STUCK (2) in 'the run home with the core' at (22.7, 37.6), 167.8 m from the point: touching [Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m 0.44/0.77/0.94 m
+CWPROBE   at home: gaze Locked, in its light True; the raid clock still runs, wave 9
+CWPROBE   ok   10: he runs home with the core: 385 m in 236 s, stuck 2 times, bitten 41 times (health 100 to 100); 24 machines alive at the take, 40 now (0 leaving), the nearest 266 m; core rows in the pack 1
+CWPROBE still walk_seed1_5_home: FORCED: the clock set to 12:00 (the first night is not in this gate). the walk gate: back at the crash with the core
+CWPROBE   ok   10: the other 2 sleepers are untouched (2)
+CWPROBE   the whole loop took 729 s of play (12.2 minutes); it is 19:37; warmth 100, health 100; the rifle 45+3
+CWPROBE RESULT cw30 seed 1 run 3: HOME with the core (FORCED: the clock set to 12:00 (the first night is not in this gate).); 0 FAILED; stuck 2 times; walked 898 m
+SLEEPER start: 4 of 4 switches off again
+CWPROBE seed 1 done, exit 0

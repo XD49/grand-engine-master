@@ -1,0 +1,89 @@
+SLEEPER start: 4 of 4 switches on for this Play
+CWPROBE [s3_wm] the first Play: by the director's menu 'GE/CrashWatch/Play the Watcher walk (this Play only)' in this fresh editor; the open scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity'
+CWPROBE === OFFICE-RETEST-5 seed 3, s3_wm, game fbb1c412a: scripted input events, NOT a hand play; every Play by the director's menu; mode wm ===
+CWPROBE   A first_play: the probe's first step in Play: frame 2, wall 1798236242259, the scene now 'Assets/_Survival/CrashWatch/CwBlackStart.unity', black up True, cameras 1, his body (no body); input W held and the mouse moved from this frame; window 1101x506
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+SLEEPER-1 seed 3: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 0 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.4 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+CWPROBE   B first_play (first start): the black was up 24.8 real s (25 frames); input W held and the mouse moved 3 px right every frame; WALKED IN THE BLACK 0.50 m (frames of under 1 m added up); set down by the game 1 times (1.3 m); bodies seen 1, cameras 1; THE VIEW TURNED 220.9 deg in the black (net -220.9), pitch moved 10.0 deg; first seen (8.00, -130.00), at the lift (6.37, -130.68); the control, 1 s after the lift with the same input: walked 1.94 m, turned 0.0 deg
+CWPROBE   A first_play: the black lifted 24.86 real s after the probe's first step (the game: held 23.38 s, ready True); black-start frames drawn before the world's scene 3; frames with no camera at all 0; frames in all 229
+CWPROBE   A first_play: the game's lift fact: the first start: ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 24.9; the fire beside him 23.55 kW
+CWPROBE RESULT cw63 seed 3 s3_wm: first start done
+SLEEPER start: 4 of 4 switches off again
+CWPROBE seed 3 done, exit 0

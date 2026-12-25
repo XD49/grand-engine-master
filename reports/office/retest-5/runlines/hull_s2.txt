@@ -1,0 +1,144 @@
+SLEEPER start: 4 of 4 switches on for this Play
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+SLEEPER-1 seed 2: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+CWPROBE [FORCED: machines removed; warmth and health NOT held] === OFFICE-WAY-HOME-1 seed 2: scripted input events, NOT a hand play; FORCED: the machines removed, nothing else; his warmth and health are NOT held ===
+WOODFIRE nothing to strike in reach
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   the start: the director's start line (SleeperStart's switches as the director's menu throws them; the rifle where the game lays it): at (7.0, -129.9), 20:04, warmth 100, health 100, pack 3, 'nothing to strike in reach'; the rifle forced in hand False, the patrol held by the probe True
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   ready (the start), try 1: W held 0.8 s, he moved 1.51 m; at (7.0, -128.4), 20:25, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   his body: the controller's step 0.30 m, radius 0.35 m, slope limit 55 deg; the walk cap 50 deg (the grid uses step 0.30 m, body 0.39 m, cap 50 deg)
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   his hull place (39.4, -104.3); the hull fire (39.1, -103.1); he wakes at (7.0, -129.9); the nose pinch counted at (39.2, -101.0); at (7.0, -128.4), 20:25, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   trees found: 34; with a live object 6; falling 0; the five nearest his hull place: (40.7, -99.1) 5 m 'dead tree' live False falling False in an axe list False; (42.3, -96.5) 8 m 'dead tree' live False falling False in an axe list False; (35.6, -94.5) 11 m 'dead tree' live False falling False in an axe list False; (36.6, -85.9) 19 m 'dead tree' live False falling False in an axe list False; (23.8, -90.4) 21 m 'dead tree' live False falling False in an axe list False
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   live trees (an object in the world, so he can fell them): (-92.5, -156.3) 142 m 'dead tree' 16 cm, axe list True; (-103.7, -151.9) 151 m 'dead tree' 14 cm, axe list True; (-96.7, -173.4) 153 m 'dead tree' 14 cm, axe list True; (-102.2, -161.6) 153 m 'dead tree' 15 cm, axe list True; (-100.8, -191.5) 165 m 'dead tree' 16 cm, axe list True; (-105.8, -184.3) 166 m 'dead tree' 13 cm, axe list True
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   trees: 1 axe tree lists, night scene snags 6, stand 22, deadfall 34; 34 trees in all; the nearest standing tree (-92.5, -156.3), 142 m from his hull place
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   standing trees in the map square (100 m each way): 28
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   1 SCAN: 800x800 cells of 0.25 m round his hull place (39.4, -104.3), x -60.6..139.4, z -204.3..-4.3; 9 s; cells of the wreck or banks (his body does not fit) 6105, of the world's fixed things 296; open cells with a face of 50 deg or more in some direction 46869; cells he can reach going out 633136, cells from which he can get home 633136; home cell (39.1, -104.3)
+CWPROBE [FORCED: machines removed; warmth and health NOT held] === OFFICE-RETEST-5 H seed 2, game fbb1c412a: the hull round and the mouth; FORCED: machines removed, warmth and health held ===
+CWPROBE [FORCED (machines removed, warmth and health held)]   THE HOLD ON from here: FORCED (machines removed, warmth and health held at 100 every frame)
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 2: his hull place (39.4, -7.24, -104.3) is in the game's hull part 'HULL_Nose'; under it, from 1.5 m above down: Chunk 9,8/Chunk 9,8 ground at y -7.10 | CrashSite_v02/HULL_Nose at y -7.21; the rig's stand height there -7.24
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 2: the hull pieces HULL_Tail, HULL_Nose, HULL_Mid; along the hull 89.2 m, across 21.5 m; the ring 2.5 m outside: (41.1, -91.0) (51.4, -94.8) (35.4, -137.5) (18.3, -183.0) (8.0, -179.2) (-6.5, -173.7) (10.6, -128.2) (26.6, -85.5); the wood pile (44.9, -100.0)
+CWPROBE [FORCED (machines removed, warmth and health held)]   FORCED: placed at (39.4, -7.14, -104.3) (H: at his hull place)
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 2: the game's way out from his place to the pile: 36 points
+CWPROBE [FORCED (machines removed, warmth and health held)]   H out through the mouth: THROUGH, 10.2 m in 10 s; the test's managed memory 189 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 2 of 8 (51.4, -94.8): from (44.4, -100.5), the start cell 332420; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (44.4, -100.6): 683947 pushes, 683947 pops, the heap at most 3132, 1.6 s; managed memory 183 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 2 of 8 (51.4, -94.8): the grid way has 29 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 2 of 8 (51.4, -94.8): THROUGH, 8.2 m in 5 s; the test's managed memory 185 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 3 of 8 (35.4, -137.5): from (50.8, -95.1), the start cell 350046; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (50.9, -95.1): 685510 pushes, 685510 pops, the heap at most 2948, 1.6 s; managed memory 186 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 3 of 8 (35.4, -137.5): the grid way has 171 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 3 of 8 (35.4, -137.5): THROUGH, 52.1 m in 61 s; the test's managed memory 190 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 4 of 8 (18.3, -183.0): from (35.8, -137.1), the start cell 215586; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (35.9, -137.1): 684039 pushes, 684039 pops, the heap at most 2455, 1.6 s; managed memory 192 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 4 of 8 (18.3, -183.0): the grid way has 185 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 4 of 8 (18.3, -183.0): THROUGH, 51.6 m in 44 s; the test's managed memory 192 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 5 of 8 (8.0, -179.2): from (18.7, -182.6), the start cell 69917; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (18.6, -182.6): 12000001 pushes, 6096381 pops, the heap at most 5903620, 17.1 s; RAN OVER the test's limit, stopped; managed memory 280 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 5 of 8 (8.0, -179.2): the grid way has 43 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 5 of 8 (8.0, -179.2): THROUGH, 11.5 m in 9 s; the test's managed memory 265 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 6 of 8 (-6.5, -173.7): from (8.7, -179.4), the start cell 80277; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (8.6, -179.3): 12000002 pushes, 6119087 pops, the heap at most 5880915, 17.0 s; RAN OVER the test's limit, stopped; managed memory 249 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 6 of 8 (-6.5, -173.7): the grid way has 62 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 6 of 8 (-6.5, -173.7): THROUGH, 16.1 m in 9 s; the test's managed memory 256 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 7 of 8 (10.6, -128.2): from (-6.1, -174.2), the start cell 96218; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (-6.1, -174.3): 12000001 pushes, 6145035 pops, the heap at most 5854966, 16.8 s; RAN OVER the test's limit, stopped; managed memory 257 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 7 of 8 (10.6, -128.2): the grid way has 186 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 7 of 8 (10.6, -128.2): THROUGH, 51.1 m in 33 s; the test's managed memory 255 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 8 of 8 (26.6, -85.5): from (10.4, -128.7), the start cell 242684; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (10.4, -128.6): 1916092 pushes, 1916092 pops, the heap at most 101080, 4.7 s; managed memory 257 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 8 of 8 (26.6, -85.5): the grid way has 173 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 8 of 8 (26.6, -85.5): THROUGH, 48.0 m in 32 s; the test's managed memory 256 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 1 of 8 (41.1, -91.0): from (26.6, -86.2), the start cell 378749; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (26.6, -86.1): 678776 pushes, 678776 pops, the heap at most 2694, 1.7 s; managed memory 258 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 1 of 8 (41.1, -91.0): the grid way has 59 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 1 of 8 (41.1, -91.0): THROUGH, 14.9 m in 15 s; the test's managed memory 254 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 2 of 8 (51.4, -94.8): from (40.5, -90.7), the start cell 364404; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (40.4, -90.6): 682833 pushes, 682833 pops, the heap at most 2868, 1.7 s; managed memory 255 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 2 of 8 (51.4, -94.8): the grid way has 45 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 2 of 8 (51.4, -94.8): THROUGH, 11.1 m in 13 s; the test's managed memory 254 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H to the pile: from (50.7, -94.7), the start cell 351645; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (50.6, -94.6): 685158 pushes, 685158 pops, the heap at most 2949, 1.6 s; managed memory 255 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H to the pile: the grid way has 24 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H to the pile: THROUGH, 7.1 m in 5 s; the test's managed memory 256 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]   H in through the mouth: THROUGH, 10.7 m in 10 s; the test's managed memory 254 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 2: 0 stops; dead end, came free 0; HELD, did not come free 0; he ends 0.8 m from his place
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   the hold OFF: only the machines removed
+CWPROBE [FORCED: machines removed; warmth and health NOT held] RESULT cw63 hull seed 2: done
+SLEEPER start: 4 of 4 switches off again
+CWPROBE seed 2 done, exit 0

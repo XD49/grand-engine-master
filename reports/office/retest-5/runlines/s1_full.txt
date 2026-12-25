@@ -1,0 +1,422 @@
+SLEEPER start: 4 of 4 switches on for this Play
+CWPROBE [s1_full] the first Play: by the director's menu 'GE/CrashWatch/Play the Watcher walk (this Play only)' in this fresh editor; the open scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity'
+CWPROBE === OFFICE-RETEST-5 seed 1, s1_full, game fbb1c412a: scripted input events, NOT a hand play; every Play by the director's menu; mode full ===
+CWPROBE   A first_play: the probe's first step in Play: frame 2, wall 1798235234278, the scene now 'Assets/_Survival/CrashWatch/CwBlackStart.unity', black up True, cameras 1, his body (no body); input none; window 1103x553
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+CWPROBE   B first_play (first start): the black was up 19.8 real s (25 frames); input none; WALKED IN THE BLACK 0.50 m (frames of under 1 m added up); set down by the game 1 times (1.3 m); bodies seen 1, cameras 1; THE VIEW TURNED 126.3 deg in the black (net -33.2), pitch moved 10.0 deg; first seen (8.00, -130.00), at the lift (6.97, -130.06); the control, 1 s after the lift with the same input: walked 0.00 m, turned 0.0 deg
+CWPROBE   A first_play: the black lifted 19.84 real s after the probe's first step (the game: held 19.49 s, ready True); black-start frames drawn before the world's scene 3; frames with no camera at all 0; frames in all 257
+CWPROBE   A first_play: the game's lift fact: the first start: ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 27.5; the fire beside him 22.57 kW
+WOODFIRE nothing to strike in reach
+CWPROBE   start: at (7.0, -130.1), 20:06, warmth 100, health 100, pack 3, 'nothing to strike in reach'; (6.97, -130.06), 1.3 m from the wake spot; the clock 20:06
+CWPROBE   FORCED from here to the death part: his warmth and health held at 100 every frame (nothing else)
+CWPROBE   D: at the wake spot (6.97, -130.06), 34.7 m from the rifle at (-18.6, -153.6); the clock 20:07; the hull fire 39.5 m from him and 5.1 m from the rifle; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.769) (alpha 0.77), top alpha 0.73, width 1.28->0.90 m; on the screen (px, y from the bottom) foot (559, 249, depth 36.5) top (559, 330, depth 36.3); BEAMPX 559 249 559 330 1101 506
+CWPROBE   still 01_D_wake_phase0.0.png: D: from the wake spot, turned to the rifle, at the pulse's phase 0.0; the pulse now 0.74 (0.44 weakest, 1.00 brightest); the clock 20:09; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.667) (alpha 0.67), top alpha 0.63, width 1.28->0.90 m; on the screen (px, y from the bottom) foot (559, 249, depth 36.6) top (560, 330, depth 36.3); BEAMPX 559 249 560 330 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 0 x 91 px on a 1101x506 view | at (7.0, -130.1), 20:09, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 02_D_wake_phase0.2.png: D: from the wake spot, turned to the rifle, at the pulse's phase 0.2; the pulse now 0.99 (0.44 weakest, 1.00 brightest); the clock 20:09; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.890) (alpha 0.89), top alpha 0.84, width 1.28->0.90 m; on the screen (px, y from the bottom) foot (559, 249, depth 36.6) top (560, 330, depth 36.3); BEAMPX 559 249 560 330 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 0 x 91 px on a 1101x506 view | at (7.0, -130.1), 20:09, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 03_D_wake_phase0.4.png: D: from the wake spot, turned to the rifle, at the pulse's phase 0.4; the pulse now 0.87 (0.44 weakest, 1.00 brightest); the clock 20:10; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.784) (alpha 0.78), top alpha 0.74, width 1.28->0.90 m; on the screen (px, y from the bottom) foot (559, 249, depth 36.6) top (560, 329, depth 36.3); BEAMPX 559 249 560 329 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 0 x 91 px on a 1101x506 view | at (7.0, -130.1), 20:10, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 04_D_wake_phase0.6.png: D: from the wake spot, turned to the rifle, at the pulse's phase 0.6; the pulse now 0.54 (0.44 weakest, 1.00 brightest); the clock 20:11; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.490) (alpha 0.49), top alpha 0.46, width 1.28->0.90 m; on the screen (px, y from the bottom) foot (559, 249, depth 36.6) top (560, 329, depth 36.3); BEAMPX 559 249 560 329 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 0 x 91 px on a 1101x506 view | at (7.0, -130.1), 20:11, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 05_D_wake_phase0.8.png: D: from the wake spot, turned to the rifle, at the pulse's phase 0.8; the pulse now 0.46 (0.44 weakest, 1.00 brightest); the clock 20:11; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.412) (alpha 0.41), top alpha 0.39, width 1.28->0.90 m; on the screen (px, y from the bottom) foot (559, 249, depth 36.6) top (560, 329, depth 36.3); BEAMPX 559 249 560 329 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 0 x 91 px on a 1101x506 view | at (7.0, -130.1), 20:11, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 06_C_wake_weakest.png: C: from the wake spot, 34.7 m, at the pulse's WEAKEST; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 20:14; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.37, width 1.28->0.90 m; on the screen (px, y from the bottom) foot (559, 249, depth 36.6) top (560, 329, depth 36.3); BEAMPX 559 249 560 329 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 0 x 91 px on a 1101x506 view | at (7.0, -130.1), 20:14, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 07_C_wake_brightest.png: C: from the wake spot, 34.7 m, at the pulse's BRIGHTEST; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 20:16; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 1.28->0.90 m; on the screen (px, y from the bottom) foot (559, 249, depth 36.6) top (560, 329, depth 36.3); BEAMPX 559 249 560 329 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 0 x 91 px on a 1101x506 view | at (7.0, -130.1), 20:16, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   C: the way to the rifle: 35.4 m, a pair of stills every 3 m (11 places)
+CWPROBE   still 08_C_32.2m_weakest.png: C: 32.2 m from the rifle, at the pulse's WEAKEST; the line on screen ''; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 20:20; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.37, width 1.19->0.83 m; on the screen (px, y from the bottom) foot (552, 245, depth 34.0) top (552, 331, depth 33.8); BEAMPX 552 245 552 331 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 0 x 98 px on a 1101x506 view | at (5.1, -131.9), 20:21, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 09_C_32.2m_brightest.png: C: 32.2 m from the rifle, at the pulse's BRIGHTEST; the line on screen ''; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 20:22; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 1.19->0.83 m; on the screen (px, y from the bottom) foot (552, 245, depth 34.0) top (552, 331, depth 33.8); BEAMPX 552 245 552 331 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 0 x 98 px on a 1101x506 view | at (5.1, -131.9), 20:22, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 10_C_29.2m_weakest.png: C: 29.2 m from the rifle, at the pulse's WEAKEST; the line on screen ''; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 20:27; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.38, width 1.09->0.76 m; on the screen (px, y from the bottom) foot (554, 238, depth 31.1) top (555, 333, depth 30.8); BEAMPX 554 238 555 333 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 107 px on a 1101x506 view | at (3.0, -134.0), 20:27, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 11_C_29.2m_brightest.png: C: 29.2 m from the rifle, at the pulse's BRIGHTEST; the line on screen ''; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 20:28; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 1.09->0.76 m; on the screen (px, y from the bottom) foot (554, 238, depth 31.1) top (555, 333, depth 30.8); BEAMPX 554 238 555 333 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 107 px on a 1101x506 view | at (3.0, -134.0), 20:28, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 12_C_26.2m_weakest.png: C: 26.2 m from the rifle, at the pulse's WEAKEST; the line on screen ''; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 20:33; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.38, width 0.99->0.69 m; on the screen (px, y from the bottom) foot (551, 251, depth 28.2) top (551, 356, depth 27.5); BEAMPX 551 251 551 356 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 120 px on a 1101x506 view | at (0.9, -136.0), 20:33, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 13_C_26.2m_brightest.png: C: 26.2 m from the rifle, at the pulse's BRIGHTEST; the line on screen ''; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 20:35; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 0.99->0.69 m; on the screen (px, y from the bottom) foot (551, 251, depth 28.2) top (551, 356, depth 27.5); BEAMPX 551 251 551 356 1101 506; 'drop name (stand-in)' shown, its middle in view, about 1 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 120 px on a 1101x506 view | at (0.9, -136.0), 20:35, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 14_C_23.3m_weakest.png: C: 23.3 m from the rifle, at the pulse's WEAKEST; the line on screen ''; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 20:39; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.38, width 0.89->0.62 m; on the screen (px, y from the bottom) foot (558, 260, depth 25.4) top (559, 380, depth 24.1); BEAMPX 558 260 559 380 1101 506; 'drop name (stand-in)' shown, its middle in view, about 2 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 135 px on a 1101x506 view | at (-1.3, -137.9), 20:39, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 15_C_23.3m_brightest.png: C: 23.3 m from the rifle, at the pulse's BRIGHTEST; the line on screen ''; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 20:41; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 0.89->0.62 m; on the screen (px, y from the bottom) foot (558, 260, depth 25.4) top (559, 380, depth 24.1); BEAMPX 558 260 559 380 1101 506; 'drop name (stand-in)' shown, its middle in view, about 2 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 135 px on a 1101x506 view | at (-1.3, -137.9), 20:41, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 16_C_20.4m_weakest.png: C: 20.4 m from the rifle, at the pulse's WEAKEST; the line on screen ''; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 20:45; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.38, width 0.79->0.56 m; on the screen (px, y from the bottom) foot (557, 266, depth 22.7) top (558, 404, depth 20.7); BEAMPX 557 266 558 404 1101 506; 'drop name (stand-in)' shown, its middle in view, about 2 x 1 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 155 px on a 1101x506 view | at (-3.5, -139.8), 20:45, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 17_C_20.4m_brightest.png: C: 20.4 m from the rifle, at the pulse's BRIGHTEST; the line on screen ''; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 20:47; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 0.79->0.56 m; on the screen (px, y from the bottom) foot (557, 266, depth 22.7) top (558, 404, depth 20.7); BEAMPX 557 266 558 404 1101 506; 'drop name (stand-in)' shown, its middle in view, about 2 x 1 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 155 px on a 1101x506 view | at (-3.5, -139.8), 20:47, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 18_C_17.3m_weakest.png: C: 17.3 m from the rifle, at the pulse's WEAKEST; the line on screen ''; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 20:52; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.38, width 0.69->0.48 m; on the screen (px, y from the bottom) foot (551, 267, depth 19.6) top (551, 430, depth 17.4); BEAMPX 551 267 551 430 1101 506; 'drop name (stand-in)' shown, its middle in view, about 2 x 1 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 184 px on a 1101x506 view | at (-5.7, -142.0), 20:52, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 19_C_17.3m_brightest.png: C: 17.3 m from the rifle, at the pulse's BRIGHTEST; the line on screen ''; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 20:53; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 0.69->0.48 m; on the screen (px, y from the bottom) foot (551, 267, depth 19.6) top (551, 430, depth 17.4); BEAMPX 551 267 551 430 1101 506; 'drop name (stand-in)' shown, its middle in view, about 2 x 1 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 184 px on a 1101x506 view | at (-5.7, -142.0), 20:53, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 20_C_14.3m_weakest.png: C: 14.3 m from the rifle, at the pulse's WEAKEST; the line on screen ''; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 20:58; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.38, width 0.58->0.41 m; on the screen (px, y from the bottom) foot (549, 264, depth 16.5) top (549, 461, depth 14.4); BEAMPX 549 264 549 461 1101 506; 'drop name (stand-in)' shown, its middle in view, about 3 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 224 px on a 1101x506 view | at (-7.8, -144.1), 20:58, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 21_C_14.3m_brightest.png: C: 14.3 m from the rifle, at the pulse's BRIGHTEST; the line on screen ''; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 21:00; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 0.58->0.41 m; on the screen (px, y from the bottom) foot (549, 264, depth 16.5) top (549, 461, depth 14.4); BEAMPX 549 264 549 461 1101 506; 'drop name (stand-in)' shown, its middle in view, about 3 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 224 px on a 1101x506 view | at (-7.8, -144.1), 21:00, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 22_C_11.3m_weakest.png: C: 11.3 m from the rifle, at the pulse's WEAKEST; the line on screen ''; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 21:04; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.38, width 0.47->0.33 m; on the screen (px, y from the bottom) foot (548, 260, depth 13.5) top (548, 508, depth 11.4); BEAMPX 548 260 548 508 1101 506; 'drop name (stand-in)' shown, its middle in view, about 4 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 287 px on a 1101x506 view | at (-10.0, -146.2), 21:04, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 23_C_11.3m_brightest.png: C: 11.3 m from the rifle, at the pulse's BRIGHTEST; the line on screen ''; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 21:06; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 0.47->0.33 m; on the screen (px, y from the bottom) foot (548, 260, depth 13.5) top (548, 508, depth 11.4); BEAMPX 548 260 548 508 1101 506; 'drop name (stand-in)' shown, its middle in view, about 4 x 2 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 1 x 287 px on a 1101x506 view | at (-10.0, -146.2), 21:06, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 24_C_08.3m_weakest.png: C: 8.3 m from the rifle, at the pulse's WEAKEST; the line on screen ''; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 21:10; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.38, width 0.36->0.25 m; on the screen (px, y from the bottom) foot (548, 252, depth 10.4) top (547, 587, depth 8.5); BEAMPX 548 252 547 587 1101 506; 'drop name (stand-in)' shown, its middle in view, about 6 x 3 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 3 x 395 px on a 1101x506 view | at (-12.1, -148.4), 21:10, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 25_C_08.3m_brightest.png: C: 8.3 m from the rifle, at the pulse's BRIGHTEST; the line on screen ''; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 21:12; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 0.36->0.25 m; on the screen (px, y from the bottom) foot (548, 252, depth 10.4) top (547, 587, depth 8.5); BEAMPX 548 252 547 587 1101 506; 'drop name (stand-in)' shown, its middle in view, about 6 x 3 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 3 x 395 px on a 1101x506 view | at (-12.1, -148.4), 21:12, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 26_C_05.5m_weakest.png: C: 5.5 m from the rifle, at the pulse's WEAKEST; the line on screen ''; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 21:17; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.38, width 0.28->0.20 m; on the screen (px, y from the bottom) foot (555, 242, depth 7.5) top (557, 737, depth 5.7); BEAMPX 555 242 557 737 1101 506; 'drop name (stand-in)' shown, its middle in view, about 7 x 5 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 3 x 611 px on a 1101x506 view | at (-14.4, -150.1), 21:17, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 27_C_05.5m_brightest.png: C: 5.5 m from the rifle, at the pulse's BRIGHTEST; the line on screen ''; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 21:18; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 0.28->0.20 m; on the screen (px, y from the bottom) foot (555, 242, depth 7.5) top (557, 737, depth 5.7); BEAMPX 555 242 557 737 1101 506; 'drop name (stand-in)' shown, its middle in view, about 7 x 5 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle in view, about 3 x 611 px on a 1101x506 view | at (-14.4, -150.1), 21:18, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 28_C_02.6m_weakest.png: C: 2.6 m from the rifle, at the pulse's WEAKEST; the line on screen ''; the pulse now 0.44 (0.44 weakest, 1.00 brightest); the clock 21:23; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.396) (alpha 0.40), top alpha 0.38, width 0.28->0.20 m; on the screen (px, y from the bottom) foot (549, 220, depth 4.5) top (549, 1084, depth 3.3); BEAMPX 549 220 549 1084 1101 506; 'drop name (stand-in)' shown, its middle in view, about 17 x 12 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle NOT in view, about 0 x 1196 px on a 1101x506 view | at (-16.5, -152.1), 21:23, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 29_C_02.6m_brightest.png: C: 2.6 m from the rifle, at the pulse's BRIGHTEST; the line on screen ''; the pulse now 1.00 (0.44 weakest, 1.00 brightest); the clock 21:24; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.898) (alpha 0.90), top alpha 0.85, width 0.28->0.20 m; on the screen (px, y from the bottom) foot (549, 220, depth 4.5) top (549, 1084, depth 3.3); BEAMPX 549 220 549 1084 1101 506; 'drop name (stand-in)' shown, its middle in view, about 17 x 12 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle NOT in view, about 0 x 1196 px on a 1101x506 view | at (-16.5, -152.1), 21:24, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   still 30_C_close_1.1m.png: C: close to the rifle, looking down at it: is the F clear? the line on screen ''; the pulse now 0.56 (0.44 weakest, 1.00 brightest); the clock 21:26; the view 1101x506; the beam: shown True, colour at its foot RGBA(0.251, 0.851, 0.800, 0.510) (alpha 0.51), top alpha 0.48, width 0.28->0.20 m; on the screen (px, y from the bottom) foot (520, 282, depth 2.6) top (570, -212, depth -3.9); BEAMPX 520 282 570 -212 1101 506; 'drop name (stand-in)' shown, its middle in view, about 12 x 38 px on a 1101x506 view (text 'RIFLE'); 'drop beam (stand-in)' shown, its middle NOT in view, about 31 x 416 px on a 1101x506 view | at (-17.7, -152.9), 21:26, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   the way on foot: 23 points, 6.9 m
+HOLD took the stick (0.07 kg) by its end
+WOODFIRE took the burning stick out
+CWPROBE   E: F at a piece of the pile ('stick', stick, 0.1 kg): in his hands stick; the line 'took the burning stick out'
+HOLD take of the branch: nothing near moved (7 pieces near)
+HOLD tossed the stick (0.07 kg) at 7.3 m/s, 5.2 m short of the crosshair (as hard as the arms throw it)
+WOODFIRE set the stick down
+CWPROBE   E: Q out here: in his hands nothing; the line 'set the stick down'
+CWPROBE   E: the nearest loose wood: 'kindling' twig 15.0 m; his bar [matches, , , , , , , , , ], selected -1
+CWPROBE   FORCED: the hold let go, and his warmth set to 0 and his health to 3 so that he falls here soon (what kills him is not a finding): at (15.3, -99.1), 23:00, warmth 0, health 3, pack 3, 'set the stick down'
+WOODFIRE you froze
+CWPROBE   E: HE FELL at 1.0 real s; hands [], dragged none, selected -1, wood line 'you froze', pack line '', at (15.32, 15.51, -99.07), yaw -81.7; down True, stopped False, black False, timeScale 1.0
+WOODFIRE kindling into the inventory (1)
+CWPROBE   E: F at the wood pressed 0.00 real s after the fall (falling): before: hands [], dragged none, selected -1, wood line 'you froze', pack line '', at (15.32, 15.51, -99.07), yaw -81.7; down True, stopped False, black False, timeScale 1.0 || after: hands [], dragged none, selected -1, wood line 'kindling into the inventory (1)', pack line 'kindling into the inventory (1)', at (15.32, 15.51, -99.07), yaw -81.9; down True, stopped False, black False, timeScale 1.0 || the game's log lines: [Log] WOODFIRE kindling into the inventory (1)
+WOODFIRE nothing in the hands
+CWPROBE   E: Q pressed 0.37 real s after the fall (falling): before: hands [], dragged none, selected -1, wood line 'kindling into the inventory (1)', pack line 'kindling into the inventory (1)', at (15.32, 15.51, -99.07), yaw -81.9; down True, stopped False, black False, timeScale 1.0 || after: hands [], dragged none, selected -1, wood line 'nothing in the hands', pack line 'kindling into the inventory (1)', at (15.32, 15.51, -99.07), yaw -81.7; down True, stopped False, black False, timeScale 1.0 || the game's log lines: [Log] WOODFIRE nothing in the hands
+WOODFIRE matches in the hand (3)
+CWPROBE   E: 1 pressed 0.75 real s after the fall (falling): before: hands [], dragged none, selected -1, wood line 'nothing in the hands', pack line 'kindling into the inventory (1)', at (15.32, 15.51, -99.07), yaw -81.7; down True, stopped False, black False, timeScale 1.0 || after: hands [], dragged none, selected 0, wood line 'matches in the hand (3)', pack line 'matches in the hand (3)', at (15.32, 15.51, -99.07), yaw -81.5; down True, stopped False, black False, timeScale 1.0 || the game's log lines: [Log] WOODFIRE matches in the hand (3)
+WOODFIRE twig in the hand (1)
+HOLD took the kindling (0.02 kg) in the middle
+WOODFIRE took the kindling
+CWPROBE   E: 2 pressed 1.12 real s after the fall (falling): before: hands [], dragged none, selected 0, wood line 'matches in the hand (3)', pack line 'matches in the hand (3)', at (15.32, 15.51, -99.07), yaw -81.5; down True, stopped False, black False, timeScale 1.0 || after: hands [kindling], dragged none, selected 1, wood line 'took the kindling', pack line 'twig in the hand (1)', at (15.32, 15.51, -99.07), yaw -81.8; down True, stopped False, black False, timeScale 1.0 || the game's log lines: [Log] WOODFIRE twig in the hand (1) / [Log] HOLD took the kindling (0.02 kg) in the middle / [Log] WOODFIRE took the kindling
+HOLD set the kindling down: let go 3 cm up (onto the ground, as aimed), it settles
+WOODFIRE place 3 is empty
+CWPROBE   E: 3 pressed 1.53 real s after the fall (falling): before: hands [kindling], dragged none, selected 1, wood line 'took the kindling', pack line 'twig in the hand (1)', at (15.32, 15.51, -99.07), yaw -81.8; down True, stopped False, black False, timeScale 1.0 || after: hands [], dragged none, selected 2, wood line 'place 3 is empty', pack line 'place 3 is empty', at (15.32, 15.51, -99.07), yaw -81.9; down True, stopped False, black False, timeScale 1.0 || the game's log lines: [Log] HOLD set the kindling down: let go 3 cm up (onto the ground, as aimed), it settles / [Log] WOODFIRE place 3 is empty
+WOODFIRE nothing to strike in reach
+CW death: the world stands still; the line reads: You died (you froze).
+CWPROBE   E: left mouse pressed 1.90 real s after the fall (the death line up): before: hands [], dragged none, selected 2, wood line 'place 3 is empty', pack line 'place 3 is empty', at (15.32, 15.51, -99.07), yaw -81.9; down True, stopped False, black False, timeScale 1.0 || after: hands [], dragged none, selected 2, wood line 'nothing to strike in reach', pack line 'place 3 is empty', at (15.32, 15.51, -99.07), yaw -81.7; down True, stopped True, black False, timeScale 0.0 || the game's log lines: [Log] WOODFIRE nothing to strike in reach / [Log] CW death: the world stands still; the line reads: You died (you froze).
+CWPROBE   E: W held 0.5 s pressed 2.27 real s after the fall (the death line up): before: hands [], dragged none, selected 2, wood line 'nothing to strike in reach', pack line 'place 3 is empty', at (15.32, 15.51, -99.07), yaw -81.7; down True, stopped True, black False, timeScale 0.0 || after: hands [], dragged none, selected 2, wood line 'nothing to strike in reach', pack line 'place 3 is empty', at (15.32, 15.51, -99.07), yaw -81.7; down True, stopped True, black False, timeScale 0.0
+CWPROBE   E: Space pressed 2.98 real s after the fall (the death line up): before: hands [], dragged none, selected 2, wood line 'nothing to strike in reach', pack line 'place 3 is empty', at (15.32, 15.51, -99.07), yaw -81.7; down True, stopped True, black False, timeScale 0.0 || after: hands [], dragged none, selected 2, wood line 'nothing to strike in reach', pack line 'place 3 is empty', at (15.32, 15.51, -99.07), yaw -81.7; down True, stopped True, black False, timeScale 0.0
+CW restart 1: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+CW restart 1: the scene is in again after 10.8 s (35 static clears, 2 + 17 start-up methods run again)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.2 s
+WOODFIRE caught: stick 2 cm after 0.1 s
+WOODFIRE caught: stick 2 cm after 0.1 s
+CW restart 1: the black screen stayed 7.9 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.10 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.60 kW)
+CW restart watch 0.0 s after the black went (frame +0): world rig ready True, crash laid True, hull night laid True, hull fire 9.10 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.60 kW, felt 26.4, warmth 100.0, clock 20:01
+CW restart watch 0.5 s after the black went (frame +31): world rig ready True, crash laid True, hull night laid True, hull fire 9.07 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.36 kW, felt 24.0, warmth 100.0, clock 20:02
+CW restart watch 1.0 s after the black went (frame +52): world rig ready True, crash laid True, hull night laid True, hull fire 9.06 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.39 kW, felt 22.9, warmth 100.0, clock 20:03
+CWPROBE   B after the death: the black was up 19.6 real s (28 frames); input W held and the mouse moved 3 px right every frame; WALKED IN THE BLACK 3.28 m (frames of under 1 m added up); set down by the game 1 times (1.3 m); bodies seen 2, cameras 2; THE VIEW TURNED 127.3 deg in the black (net -32.2), pitch moved 10.1 deg; first seen (15.32, -99.07), at the lift (6.50, -127.33); the control, 1 s after the lift with the same input: walked 2.17 m, turned 0.0 deg
+CWPROBE   2: the restart after the death: took 10.8 s to load, the black held 7.9 s more (ready True); 25.9 real s from the fall; why 'by itself, 3.0 real seconds after the line came'
+CW restart watch 1.5 s after the black went (frame +87): world rig ready True, crash laid True, hull night laid True, hull fire 9.04 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.33 kW, felt 21.8, warmth 100.0, clock 20:03
+CW restart watch 2.0 s after the black went (frame +125): world rig ready True, crash laid True, hull night laid True, hull fire 9.02 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.80 kW, felt 20.7, warmth 100.0, clock 20:04
+CW restart watch 4.0 s after the black went (frame +285): world rig ready True, crash laid True, hull night laid True, hull fire 8.96 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.22 kW, felt 18.0, warmth 100.0, clock 20:06
+CW restart watch 6.0 s after the black went (frame +450): world rig ready True, crash laid True, hull night laid True, hull fire 8.90 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.06 kW, felt 17.9, warmth 100.0, clock 20:09
+CW restart 2: Alt+R; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+CW restart 2: the scene is in again after 10.4 s (35 static clears, 2 + 17 start-up methods run again)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+CW restart 2: the black screen stayed 8.4 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.11 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.75 kW)
+CW restart watch 0.0 s after the black went (frame +0): world rig ready True, crash laid True, hull night laid True, hull fire 9.11 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.75 kW, felt 28.5, warmth 100.0, clock 20:01
+CW restart watch 0.5 s after the black went (frame +20): world rig ready True, crash laid True, hull night laid True, hull fire 9.10 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.42 kW, felt 26.8, warmth 100.0, clock 20:02
+CW restart watch 1.0 s after the black went (frame +46): world rig ready True, crash laid True, hull night laid True, hull fire 9.08 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.29 kW, felt 24.5, warmth 100.0, clock 20:02
+CWPROBE   B after Alt+R: the black was up 6.2 real s (20 frames); input W held and the mouse moved 3 px right every frame; WALKED IN THE BLACK 0.61 m (frames of under 1 m added up); set down by the game 0 times (0.0 m); bodies seen 1, cameras 1; THE VIEW TURNED 0.0 deg in the black (net 0.0), pitch moved 0.0 deg; first seen (6.97, -130.06), at the lift (6.86, -129.46); the control, 1 s after the lift with the same input: walked 2.65 m, turned 0.0 deg
+CWPROBE   2: Alt+R: a restart; took 10.4 s to load, the black held 8.4 s more (ready True); why 'Alt+R'
+CW restart watch 1.5 s after the black went (frame +82): world rig ready True, crash laid True, hull night laid True, hull fire 9.05 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.14 kW, felt 23.4, warmth 100.0, clock 20:03
+CW restart watch 2.0 s after the black went (frame +122): world rig ready True, crash laid True, hull night laid True, hull fire 9.04 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.05 kW, felt 22.3, warmth 100.0, clock 20:04
+CW restart watch 4.0 s after the black went (frame +283): world rig ready True, crash laid True, hull night laid True, hull fire 8.97 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.07 kW, felt 19.2, warmth 100.0, clock 20:06
+CWPROBE   A: Play is stopped; then the second Play by the menu 'GE/CrashWatch/Play the Watcher walk (this Play only)'
+CWPROBE   A: Play stopped: the open scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity' (the one before Play: 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity': THE SAME), loaded True, changed (dirty) False, scenes open 1; the Play start scene now none; the crash switch for Play False
+CWPROBE   A second_play: the probe's first step in Play: frame 2, wall 1798235460758, the scene now 'Assets/_Survival/CrashWatch/CwBlackStart.unity', black up True, cameras 1, his body (no body); input none; window 1101x506
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.2 s
+WOODFIRE caught: stick 2 cm after 0.2 s
+WOODFIRE caught: stick 2 cm after 0.2 s
+CWPROBE   B second_play (first start): the black was up 19.2 real s (25 frames); input none; WALKED IN THE BLACK 0.50 m (frames of under 1 m added up); set down by the game 1 times (1.3 m); bodies seen 1, cameras 1; THE VIEW TURNED 126.3 deg in the black (net -33.2), pitch moved 10.0 deg; first seen (8.00, -130.00), at the lift (6.97, -130.06); the control, 1 s after the lift with the same input: walked 0.00 m, turned 0.0 deg
+CWPROBE   A second_play: the black lifted 19.23 real s after the probe's first step (the game: held 18.57 s, ready True); black-start frames drawn before the world's scene 3; frames with no camera at all 0; frames in all 243
+CWPROBE   A second_play: the game's lift fact: the first start: ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 27.7; the fire beside him 22.58 kW
+CWPROBE   A second_play: 10 s after: his body (6.97, -130.06), 1.3 m from the wake spot; at (7.0, -130.1), 20:05, warmth 100, health 100, pack 3, 'a tinder lay, the wood beside it, ten matches'
+CWPROBE   still 31_A_second_play.png: A: the second Play by the menu, after the world came up | at (7.0, -130.1), 20:05, warmth 100, health 100, pack 3, 'a tinder lay, the wood beside it, ten matches'
+CWPROBE RESULT cw63 seed 1 s1_full: done; 31 stills; 0 parts not done
+SLEEPER start: 4 of 4 switches off again
+CWPROBE seed 1 done, exit 0

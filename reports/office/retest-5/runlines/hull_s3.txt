@@ -1,0 +1,117 @@
+SLEEPER start: 4 of 4 switches on for this Play
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+SLEEPER-1 seed 3: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 0 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.4 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+CWPROBE [FORCED: machines removed; warmth and health NOT held] === OFFICE-WAY-HOME-1 seed 3: scripted input events, NOT a hand play; FORCED: the machines removed, nothing else; his warmth and health are NOT held ===
+WOODFIRE nothing to strike in reach
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   the start: the director's start line (SleeperStart's switches as the director's menu throws them; the rifle where the game lays it): at (6.4, -130.7), 20:04, warmth 100, health 100, pack 3, 'nothing to strike in reach'; the rifle forced in hand False, the patrol held by the probe True
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   ready (the start), try 1: W held 0.8 s, he moved 1.76 m; at (6.4, -128.9), 20:25, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   his body: the controller's step 0.30 m, radius 0.35 m, slope limit 55 deg; the walk cap 50 deg (the grid uses step 0.30 m, body 0.39 m, cap 50 deg)
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   his hull place (37.0, -103.2); the hull fire (38.3, -103.7); he wakes at (6.4, -130.7); the nose pinch counted at (38.7, -102.3); at (6.4, -128.9), 20:25, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   trees found: 31; with a live object 6; falling 0; the five nearest his hull place: (40.0, -99.9) 5 m 'dead tree' live False falling False in an axe list False; (42.5, -102.9) 6 m 'dead tree' live False falling False in an axe list False; (34.8, -96.3) 7 m 'dead tree' live False falling False in an axe list False; (41.7, -97.3) 8 m 'dead tree' live False falling False in an axe list False; (35.7, -91.1) 12 m 'dead tree' live False falling False in an axe list False
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   live trees (an object in the world, so he can fell them): (-42.1, -42.2) 100 m 'dead tree' 16 cm, axe list True; (-36.1, -34.4) 100 m 'dead tree' 16 cm, axe list True; (-54.7, -46.4) 108 m 'dead tree' 13 cm, axe list True; (-37.3, -20.2) 111 m 'dead tree' 14 cm, axe list True; (-47.3, -29.4) 112 m 'dead tree' 13 cm, axe list True; (-48.8, -16.0) 122 m 'dead tree' 15 cm, axe list True
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   trees: 1 axe tree lists, night scene snags 3, stand 22, deadfall 31; 31 trees in all; the nearest standing tree (-42.1, -42.2), 100 m from his hull place
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   standing trees in the map square (100 m each way): 31
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   1 SCAN: 800x800 cells of 0.25 m round his hull place (37.0, -103.2), x -63.0..137.0, z -203.2..-3.2; 10 s; cells of the wreck or banks (his body does not fit) 6441, of the world's fixed things 2212; open cells with a face of 50 deg or more in some direction 148; cells he can reach going out 628966, cells from which he can get home 629062; home cell (37.0, -103.2)
+CWPROBE [FORCED: machines removed; warmth and health NOT held] === OFFICE-RETEST-5 H seed 3, game fbb1c412a: the hull round and the mouth; FORCED: machines removed, warmth and health held ===
+CWPROBE [FORCED (machines removed, warmth and health held)]   THE HOLD ON from here: FORCED (machines removed, warmth and health held at 100 every frame)
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 3: his hull place (37.0, 11.05, -103.2) is in the game's hull part 'HULL_Nose'; under it, from 1.5 m above down: CrashSite_v02/HULL_Nose at y 11.05 | Chunk 9,8/Chunk 9,8 ground at y 10.96; the rig's stand height there 11.05
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 3: the hull pieces HULL_Mid, HULL_Tail, HULL_Nose; along the hull 88.2 m, across 21.2 m; the ring 2.5 m outside: (40.5, -92.5) (50.5, -96.2) (34.8, -138.3) (17.9, -183.6) (7.9, -179.9) (-6.7, -174.4) (10.2, -129.1) (25.9, -87.1); the wood pile (44.1, -102.1)
+CWPROBE [FORCED (machines removed, warmth and health held)]   FORCED: placed at (37.0, 11.15, -103.2) (H: at his hull place)
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 3: the game's way out from his place to the pile: 46 points
+WOODFIRE caught: kindling 1 cm after 11.7 s
+CWPROBE [FORCED (machines removed, warmth and health held)]   H out through the mouth: THROUGH, 13.7 m in 13 s
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 2 of 8 (50.5, -96.2): THROUGH, 8.5 m in 5 s
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 3 of 8 (34.8, -138.3): THROUGH, 46.0 m in 32 s
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 4 of 8 (17.9, -183.6): THROUGH, 51.2 m in 30 s
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 5 of 8 (7.9, -179.9): THROUGH, 8.2 m in 5 s
+WOODFIRE the fire is down to embers: feed it
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 6 of 8 (-6.7, -174.4): THROUGH, 16.7 m in 11 s
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 7 of 8 (10.2, -129.1): THROUGH, 50.6 m in 27 s
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 8 of 8 (25.9, -87.1): THROUGH, 47.6 m in 26 s
+WOODFIRE the fire is down to embers: feed it
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 1 of 8 (40.5, -92.5): THROUGH, 15.4 m in 12 s
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 2 of 8 (50.5, -96.2): THROUGH, 10.9 m in 8 s
+CWPROBE [FORCED (machines removed, warmth and health held)]   H to the pile: THROUGH, 7.5 m in 6 s
+CWPROBE [FORCED (machines removed, warmth and health held)]   H in through the mouth: THROUGH, 13.7 m in 10 s
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 3: 0 stops; dead end, came free 0; HELD, did not come free 0; he ends 0.6 m from his place
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   the hold OFF: only the machines removed
+CWPROBE [FORCED: machines removed; warmth and health NOT held] RESULT cw63 hull seed 3: done
+SLEEPER start: 4 of 4 switches off again
+CWPROBE seed 3 done, exit 0
