@@ -1,6 +1,6 @@
 # UI-MAP-HEAT-1: the full map as contour lines and heat
 
-25 Dec 2026, version 2, after the Checker's notes, UI Designer. A look study, pictures only. Nothing was tried in Unity.
+25 Dec 2026, version 3, after the Checker's notes, UI Designer. A look study, pictures only. Nothing was tried in Unity.
 
 **In short: black screen, many real contour lines, and fire as the only colour.** It works best where the land is steep. Three things need an answer: the frost line at night, how much land he sees, and the machines.
 
@@ -13,7 +13,8 @@
    - So I read it as "he can go up and come back by day". The heights are from SYS-CLOTHES-CRAFT-1: coat 25 m, warm clothes 50 m, mended suit 125 m.
    - They count a slope of 1 in 4, a calm day and only one minute at the top. Who stays longer does not come back warm.
    - Those heights are Systems' sums. Neither the Checker nor I found an approval of them in DECISIONS.
-3. **At night the line must move, or it lies.** By the same meaning the suit is good for 25 m at 19:00, 10 m at 21:00 and nothing at midnight (SYS-COLD-GATE-1). My first page said "no ground is warm enough at night". That was wrong for the evening.
+3. **At night a height line is the wrong tool.** The low ground is not safe either. In the suit at the height of the crash, away from a fire, his warmth is gone after 3.2 minutes at 19:00 and he is dead after 4.3. At 21:00 it is 1.9 and 2.8. So what counts at night is how far he is from a fire.
+   - The heights at night: by the same meaning the suit is good for 25 m at 19:00, 10 m at 21:00 and nothing at midnight (SYS-COLD-GATE-1). My first page said "no ground is warm enough at night". That was wrong for the evening.
 4. **The line follows height only, and the real cold also depends on wind.** On a windy day the heights are 15, 40 and 110 m, not 25, 50 and 125. The pictures show the calm day.
 5. **It gives away the land.** The old rule was: ground he has not walked stays dark. Here all contours show from the first minute, 600 m left and right and 337 m up and down. That helps him choose a climb, but he has less to discover.
 6. **The flat crash valley is the emptiest part of the picture.** Within 80 m of the crash the land is never more than 10 m higher. I drew extra weak lines every 2.5 m there. It is still quiet.
@@ -108,9 +109,12 @@ This is the 5 km land that the crash world runs. If the land is changed to 8 km,
 ## Questions for the director
 
 1. **What does the frost line do at night?**
-   - A. It is gone all night. Con: a missing line can be read as "safe".
+   - A. It is gone all night. **My pick, changed again:** the line is a tool for the day, when height decides. At night only the fires on the map matter. Con: a missing line can be read as "safe", so his warmth bar must tell him.
    - B. The day line stays, but dim. He can plan tomorrow's climb. Con: it still says 125 m, and at midnight he comes back from nowhere. That can kill him.
-   - C. It comes down with the evening and is gone by midnight. **My pick, new in this version:** the line always means the same thing, and he sees the night close in. Con: the map must count it again as the hours pass, and at midnight it has the same con as A. In made clothes I have no evening height from Systems.
+   - C. It comes down with the evening and is gone by midnight. It looks good, and he sees the night close in. Con: it draws the whole valley as the good side, and the valley kills him too.
+     - The sleeper lies on that side, 335 m from his fire: 5.1 minutes there and back, and he is dead before that.
+     - The nearest ground 10 m up is 101 m from his fire. There and back with one minute there is 2.5 minutes, longer than his warmth lasts at 21:00.
+     - The heights count a slope of 1 in 4, and this valley is flat.
 2. **How much land does he see?**
    - A. All contours from the start, as drawn. **My pick:** he can choose a mountain.
    - B. Only land he has come near. More to discover, but the first map is nearly empty.
