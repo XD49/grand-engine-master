@@ -24,24 +24,24 @@ namespace GE.Survival.Loop.EditorTools
         // Line 6's cause: the same wood burnt again beside the real burn, each time with one more thing the count leaves out
         sealed class Why6
         {
-            sealed class Shade : IWoodSnow { public IWoodSnow Of; public float SurfaceAt(Vector2 p) => -1e6f; public float Melt(Vector2 p, float r, float m) => 0f; public float ShelterAt(Vector2 p) => Of.ShelterAt(p); }
-            struct Row { public float T, Wind; public Vector2 To; public Dictionary<int, (Vector3 a, Vector3 b)> At; public float Kg, Kw; public int Flaming; }
-            readonly WoodFireRig rig; readonly GE.Survival.Snow.SnowRig sn; readonly float t0, wind; readonly List<Row> rows = new List<Row>(); readonly HashSet<int> ids; readonly WoodFire[] f = new WoodFire[8]; readonly WoodFireRig.LastSettle[] settle = new WoodFireRig.LastSettle[8];
-            static readonly string[] names = { "as the count did it before 12-26", "+ each piece's own shelter", "+ the wind as it blew", "+ the wood moved as it moved", "own shelter, the pile sinks", "own shelter, the pile sinks and draws in", "the old wind, the pile sinks", "the old wind, the pile sinks and draws in" };
+            sealed class Shade : IWoodSnow { public IWoodSnow Of; public bool High; public float SurfaceAt(Vector2 p) => High ? Of.SurfaceAt(p) : -1e6f; public float Melt(Vector2 p, float r, float m) => 0f; public float ShelterAt(Vector2 p) => Of.ShelterAt(p); }
+            struct Row { public float T, Wind; public Vector2 To; public string Who; public Dictionary<int, (Vector3 a, Vector3 b)> At; public float Kg, Kw; public int Flaming; }
+            readonly WoodFireRig rig; readonly GE.Survival.Snow.SnowRig sn; readonly float t0, wind; readonly List<Row> rows = new List<Row>(); readonly HashSet<int> ids; readonly Vector3 at; readonly WoodFire[] f = new WoodFire[6];
+            static readonly string[] names = { "as the count did it before 12-26", "+ each piece's own shelter", "+ the wind as it blew", "+ the wood moved as it moved", "+ moved, in steps as small as the game's", "+ moved, and the real snow's height (read only)" };
             public Why6(WoodFireRig rig, GE.Survival.Snow.SnowRig sn, WoodGroup g, float wind)
             {
-                this.rig = rig; this.sn = sn; this.wind = wind; t0 = Time.time; for (int i = 0; i < f.Length; i++) { f[i] = rig.LastStart(g, wind, 7200f).F; f[i].Snow = i >= 1 && i <= 5 ? new Shade { Of = rig.W.Snow } : null; if (i >= 4) settle[i] = new WoodFireRig.LastSettle(f[i], g.At) { Inward = i % 2 }; } ids = new HashSet<int>(f[0].Pieces.Select(p => p.Id));
+                this.rig = rig; this.sn = sn; this.wind = wind; at = g.At; t0 = Time.time; for (int i = 0; i < f.Length; i++) { f[i] = rig.LastStart(g, wind, 7200f).F; f[i].Snow = i >= 1 ? new Shade { Of = rig.W.Snow, High = i == 5 } : null; } ids = new HashSet<int>(f[0].Pieces.Select(p => p.Id));
             }
             static float Kg(IEnumerable<WoodPiece> ps) => ps.Sum(p => p.S.Sum(s => s.Kg));
             public void Look()
             {
                 float t = Time.time - t0; if (rows.Count > 0 && t - rows[rows.Count - 1].T < 0.45f) return; var mine = rig.W.Pieces.Where(p => ids.Contains(p.Id)).ToList();
-                rows.Add(new Row { T = t, Wind = rig.WindMs, To = rig.WindToward, At = mine.ToDictionary(p => p.Id, p => (p.A, p.B)), Kg = Kg(mine), Kw = rig.W.Groups.Where(q => !q.Held).Sum(q => q.Kw), Flaming = mine.Count(p => p.AnyBurning) });
+                rows.Add(new Row { T = t, Wind = rig.WindMs, To = rig.WindToward, At = mine.ToDictionary(p => p.Id, p => (p.A, p.B)), Kg = Kg(mine), Kw = rig.W.Groups.Where(q => !q.Held).Sum(q => q.Kw), Flaming = mine.Count(p => p.AnyBurning), Who = string.Join(",", rig.W.Pieces.Where(p => !p.Held && p.AnyBurning && (ids.Contains(p.Id) || (p.Mid - at).magnitude < 4f)).Select(p => (ids.Contains(p.Id) ? "" : "OTHER ") + $"{p.Kind}#{p.Id}")) });
             }
             public void Tell(float goneS)
             {
                 if (rows.Count < 2) return; float outReal = 0f; foreach (var r in rows) { if (r.Flaming > 0) outReal = r.T; if (r.T - outReal >= goneS) break; }
-                var line = new List<string>(); foreach (float m in new[] { 0f, 1f, 2f, 4f, 6f, 8f, 10f, 12f, 14f, 16f }) { var r = rows.LastOrDefault(x => x.T <= m * 60f); line.Add($"{m:0} min {r.Kg:0.00} kg {r.Kw:0.0} kW {r.Flaming} fl {r.Wind:0.0} m/s"); }
+                var line = new List<string>(); foreach (float m in new[] { 0f, 1f, 2f, 4f, 6f, 8f, 10f, 12f, 14f, 16f }) { var r = rows.LastOrDefault(x => x.T <= m * 60f); line.Add($"{m:0} min {r.Kg:0.00} kg {r.Kw:0.0} kW {r.Who}"); }
                 Debug.Log($"LOOPC FIRE-STATUS WHY6 the real burn: out after {outReal / 60f:0.0} min; {string.Join(" | ", line)}");
                 {   // how the real pieces moved: each one's middle, from the middle of them all at the start, and its height
                     var first = rows[0].At; var c = Vector3.zero; foreach (var v in first.Values) c += (v.a + v.b) * 0.5f / first.Count; line.Clear();
@@ -53,9 +53,9 @@ namespace GE.Survival.Loop.EditorTools
                     int k = 0, n = 0; float now = 0f, flame = 0f, end = rows[rows.Count - 1].T; line.Clear();
                     while (now < 3600f && now - flame < goneS)
                     {
-                        while (k + 1 < rows.Count && rows[k + 1].T <= now) k++; var r = rows[k]; if (settle[i] != null) { if (n % 4 == 0) settle[i].Lay(); } else if (i == 3) foreach (var p in f[i].Pieces) if (r.At.TryGetValue(p.Id, out var ab)) { p.A = ab.a; p.B = ab.b; }
-                        if (n % 1200 == 0) line.Add($"{now / 60f:0} min {Kg(f[i].Pieces):0.00} kg {f[i].Groups.Sum(q => q.Kw):0.0} kW {f[i].Pieces.Count(p => p.AnyBurning)} fl");
-                        bool blew = i == 2 || i == 3; float w = blew ? r.Wind : i <= 5 && i > 0 ? rows[0].Wind : wind; f[i].Step(0.1f, blew ? r.To : rows[0].To, w); n++; now = n * 0.1f; if (f[i].Pieces.Any(p => p.AnyBurning)) flame = now;
+                        while (k + 1 < rows.Count && rows[k + 1].T <= now) k++; var r = rows[k]; if (i >= 3) foreach (var p in f[i].Pieces) if (r.At.TryGetValue(p.Id, out var ab)) { p.A = ab.a; p.B = ab.b; }
+                        if (n % (i == 4 ? 3600 : 1200) == 0) line.Add($"{now / 60f:0} min {Kg(f[i].Pieces):0.00} kg {f[i].Groups.Sum(q => q.Kw):0.0} kW {string.Join(",", f[i].Pieces.Where(p => p.AnyBurning).Select(p => "#" + p.Id))}");
+                        bool blew = i >= 2; float w = blew ? r.Wind : i > 0 ? rows[0].Wind : wind, st = i == 4 ? 1f / 30f : 0.1f; f[i].Step(st, blew ? r.To : rows[0].To, w); n++; now = n * st; if (f[i].Pieces.Any(p => p.AnyBurning)) flame = now;
                     }
                     Debug.Log($"LOOPC FIRE-STATUS WHY6 {names[i]}: out after {flame / 60f:0.0} min; {string.Join(" | ", line)}");
                 }
@@ -297,7 +297,7 @@ namespace GE.Survival.Loop.EditorTools
                 var c0 = pl.position; for (int i = 0; i < 30; i++) { var at = On(c0 + across * ((i % 6 - 2.5f) * 1.7f) + up * ((i / 6 - 2f) * 1.7f)) + Vector3.up * 0.1f; for (int k = 0; k < 2; k++) { var dir = (k == 0 ? up : across); var p = rig.W.MakeOf("stick", ls.stickCm, ls.stickLenM, 0.1f, at - dir * (ls.stickLenM * 0.5f), at + dir * (ls.stickLenM * 0.5f)); rig.W.Pieces.Add(p); rig.PlaceAt(p, at + Vector3.up * (0.03f * k), dir); rig.W.Light(p, at, false); } }
                 yield return Aim(c0 + Vector3.up * 30f + up * 8f, 0.4f); yield return Seconds(2f); int fires = rig.W.Groups.Count(q => !q.Held && q.Kw > 0f);
                 Time.captureFramerate = 0; yield return Frames(20); rig.LastEarlyReset(); int e1 = rig.LastEarly, fr = 0; float t10 = Time.unscaledTime; while (Time.unscaledTime - t10 < 20f) { fr++; yield return null; } float spent = Time.unscaledTime - t10; Time.captureFramerate = 30;
-                Debug.Log($"LOOPC FIRE-STATUS near fires: {fires} fires burning ({rig.W.Groups.Count(q => !q.Held && q.Kw > 0f)} at the end), no fire looked at: {rig.LastFire == null}; {spent:0} s real time, {fr} frames, {rig.LastEarly - e1} counts done before he looks (the nearest fire within {S.lookM + S.earlyM:0.0} m, again after {S.earlyAgainS:0} s): at most {rig.LastEarlyMaxMs:0.00} ms in a frame, {rig.LastEarlySumMs / fr:0.000} ms on the mean; {rig.LastEarlyBusy} frames with a count under way; in the others, only looking for the nearest, at most {rig.LastEarlyIdleMaxMs:0.000} ms");
+                Debug.Log($"LOOPC FIRE-STATUS near fires: {fires} fires burning ({rig.W.Groups.Count(q => !q.Held && q.Kw > 0f)} at the end), no fire looked at: {rig.LastFire == null}; {spent:0} s real time, {fr} frames, {rig.LastEarly - e1} counts done before he looks (the nearest fire within {S.lookM + S.earlyM:0.0} m, again after {S.earlyAgainS:0} s): at most {rig.LastEarlyMaxMs:0.00} ms in a frame (the frame that makes the copy {rig.LastEarlyMakeMaxMs:0.00}), {rig.LastEarlySumMs / fr:0.000} ms on the mean; {rig.LastEarlyBusy} frames with a count under way; in the others, only looking for the nearest, at most {rig.LastEarlyIdleMaxMs:0.000} ms");
             }
             foreach (var c in walls) { sn.ExtraWalls.Remove(c); sn.ExtraShare.Remove(c); }
             Done();

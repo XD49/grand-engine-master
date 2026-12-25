@@ -95,20 +95,6 @@ namespace GE.Survival.FireScene
             public float SurfaceAt(Vector2 xz) => -1e6f; public float Melt(Vector2 xz, float radius, float metres) => 0f;
             public float ShelterAt(Vector2 xz) { var k = (Mathf.FloorToInt(xz.x * 4f), Mathf.FloorToInt(xz.y * 4f)); if (!had.TryGetValue(k, out float v)) had[k] = v = of.ShelterAt(xz); return v; }
         }
-        // As logs burn they grow thinner and the pile sinks together, which keeps them in each other's heat; the copy's wood lay still. The pile's
-        // pieces are laid at their first places drawn toward the foot of the fire by how thin the wood has grown (mean radius left / first radius):
-        // down, and (inward 1) toward the middle too
-        public sealed class LastSettle
-        {
-            readonly List<(WoodPiece p, Vector3 a, Vector3 b)> was = new List<(WoodPiece, Vector3, Vector3)>(); readonly Vector3 foot; readonly float r0; public float Down = 1f, Inward = 0f;
-            public LastSettle(WoodFire f, Vector3 at) { float y = float.MaxValue; foreach (var p in f.Pieces) { was.Add((p, p.A, p.B)); y = Mathf.Min(y, Mathf.Min(p.A.y, p.B.y) - p.R); } foot = new Vector3(at.x, y, at.z); r0 = Thin(); }
-            float Thin() { float s = 0f, w = 0f; foreach (var (p, _, _) in was) for (int i = 0; i < p.S.Length; i++) { float kg = p.S[i].Kg0; s += kg * (p.S[i].S == SegState.Ash ? 0f : WoodFire.SegR(p, i) / p.R); w += kg; } return w > 0f ? s / w : 1f; }
-            public void Lay()
-            {
-                float t = r0 > 0f ? Mathf.Clamp01(Thin() / r0) : 1f, dn = Mathf.Lerp(1f, t, Down), inn = Mathf.Lerp(1f, t, Inward);
-                foreach (var (p, a, b) in was) { var m = (a + b) * 0.5f - foot; var move = new Vector3(m.x * (inn - 1f), m.y * (dn - 1f), m.z * (inn - 1f)); p.A = a + move; p.B = b + move; }
-            }
-        }
         public LastSim LastStart(WoodGroup g, float windAtFire, float horizon, string why = "asked")
         {
             var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS), Embers = LastEmbers(g, Last) }; sim.GoneS = g != null && g.Burning == 0 ? Mathf.Max(Last.emberWaitS, Last.flameGoneS) : Last.flameGoneS;
@@ -215,13 +201,13 @@ namespace GE.Survival.FireScene
         // he is near a fire and looks elsewhere: its answer is made ready, so it does not stand silent when he looks (Lead 12-26: under half a second)
         LastSim earlySim; public int LastEarly { get; private set; }
         // what it costs a frame (the gate): the most, the sum, frames with a count under way, and the most in a frame that only looked for the nearest
-        public float LastEarlyMaxMs { get; private set; } public float LastEarlySumMs { get; private set; } public int LastEarlyBusy { get; private set; } public float LastEarlyIdleMaxMs { get; private set; }
-        public void LastEarlyReset() { LastEarlyMaxMs = LastEarlySumMs = LastEarlyIdleMaxMs = 0f; LastEarlyBusy = 0; }
+        public float LastEarlyMaxMs { get; private set; } public float LastEarlySumMs { get; private set; } public int LastEarlyBusy { get; private set; } public float LastEarlyIdleMaxMs { get; private set; } public float LastEarlyMakeMaxMs { get; private set; } // Make: the frame that makes the copy
+        public void LastEarlyReset() { LastEarlyMaxMs = LastEarlySumMs = LastEarlyIdleMaxMs = LastEarlyMakeMaxMs = 0f; LastEarlyBusy = 0; }
         void LastEarlyTick()
         {
-            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); int done = LastEarly; bool busy = earlySim != null; LastEarlyDo(); busy |= earlySim != null || LastEarly != done;
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); int done = LastEarly; bool busy = earlySim != null, had = busy; LastEarlyDo(); busy |= earlySim != null || LastEarly != done;
             float ms = (float)((System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
-            LastEarlyMaxMs = Mathf.Max(LastEarlyMaxMs, ms); LastEarlySumMs += ms; if (busy) LastEarlyBusy++; else LastEarlyIdleMaxMs = Mathf.Max(LastEarlyIdleMaxMs, ms);
+            LastEarlyMaxMs = Mathf.Max(LastEarlyMaxMs, ms); LastEarlySumMs += ms; if (!had && earlySim != null) LastEarlyMakeMaxMs = Mathf.Max(LastEarlyMakeMaxMs, ms); if (busy) LastEarlyBusy++; else LastEarlyIdleMaxMs = Mathf.Max(LastEarlyIdleMaxMs, ms);
         }
         void LastEarlyDo()
         {
