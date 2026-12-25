@@ -25,6 +25,8 @@ namespace GE.Survival.Hud.EditorTools
         {
             EditorSceneManager.OpenScene(SleeperStart.LoopScene);
             SleeperStart.Set(true);
+            // another world than the scene's own, in memory only
+            if (int.TryParse(System.Environment.GetEnvironmentVariable("LEGS_SEED"), out int seed)) UnityEditor.AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset").seed = seed;
             System.Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
             legsTo = System.Environment.GetEnvironmentVariable("LEGS_TO") ?? "before";
             Begin($"legs_{legsTo}.txt", RunLegs());
@@ -74,7 +76,7 @@ namespace GE.Survival.Hud.EditorTools
             // one of each thing and each kind of climb
             var used = new HashSet<string>();
             int n = 0;
-            bool slopes = System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "slopes" or "one" or "pairs" or "count" or "still" or "speed";
+            bool slopes = System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "slopes" or "one" or "pairs" or "count" or "still" or "speed" or "walk8";
             foreach (var s in spots.OrderBy(q => (q.Feet - start).sqrMagnitude))
             {
                 if (slopes) break;
@@ -83,7 +85,8 @@ namespace GE.Survival.Hud.EditorTools
                 yield return LegTry($"{++n:00} {s.On} {s.Height:0.00} m", s, false);
                 if (n >= 22) break;
             }
-            if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "speed") yield return LegSpeed(start, steep);
+            if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "walk8") yield return Walk8(start, steep);
+            else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "speed") yield return LegSpeed(start, steep);
             else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "count" or "still") yield return LegCount(start, steep);
             else yield return LegPairs(start, steep);
             Time.captureFramerate = 0;

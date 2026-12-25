@@ -4,6 +4,7 @@ using System.IO;
 using GE.Survival.Core;
 using GE.Survival.CrashWatch;
 using GE.Survival.FireScene;
+using GE.Survival.Loop;
 using GE.Survival.Loop.EditorTools;
 using GE.Survival.Loop.GunPlay;
 using GE.Survival.One;
@@ -75,9 +76,27 @@ namespace GE.Survival.Hud.EditorTools
             GateInput.Hold(Key.LeftAlt, false);
             yield return Frames(3);
         }
+        // where and when he woke in this Play: a new start must give the same
+        static Vector3 wakeAt;
+        static float wakeT;
+        // his hands are empty at the start: the rifle is taken where it lies, the game's own way
+        static IEnumerator TakeRifle(Transform him)
+        {
+            var patrol = Object.FindAnyObjectByType<CrashWatchPatrol>();
+            if (!patrol || patrol.HasRifle) yield break;
+            var stood = him.position;
+            O.Move.Place(patrol.RifleAt, 0f);
+            yield return Wait(0.5);
+            bool took = patrol.TakeRifle();
+            yield return Wait(0.5);
+            O.Move.Place(stood, 0f);
+            yield return Wait(1);
+            Say(took && patrol.HasRifle, "he takes the rifle from the hull (put there and back by the test)");
+        }
         static IEnumerator AltKeys(Transform him)
         {
             int bad = 0;
+            yield return TakeRifle(him);
             var look = LookTest.I;
             // J and K of the look are heard only while it is on, so this part stands in the night
             Say(look && look.On && look.AutoNight, "it is night and the night look is on, so all of its keys are heard");
@@ -184,32 +203,42 @@ namespace GE.Survival.Hud.EditorTools
             }
             else File.Delete(path);
             Say(File.Exists(path) == had, $"the save of a play by hand is as before ({(had ? "put back" : "there was none")})");
-            // today the key only sets the clock back in this world; the real new start is Coder 3's to build
-            bool heard = RifleOut();
-            var gun = Object.FindAnyObjectByType<LoopGun>();
-            bool rush = gun && gun.rushOn;
-            float startT = DayClock.StartT(O.DaySettings.clock);
-            O.Clock.Set(startT + 200f);
+            // Alt+R loads the scene again, the same world (Coder 3, ONE-WORLD-1): every rig from before is gone after it
+            var land = Object.FindAnyObjectByType<TerrainOne>();
+            int seed = land.Seed;
+            int count = CrashWatchRestart.Count;
+            var oldRig = O;
+            // so that a clock that merely went on can not pass
+            O.Clock.Set(wakeT + 900f);
+            var far = saved + Vector3.forward * 25f;
+            far.y = O.Valley.Ground.SurfaceHeight(far.x, far.z);
+            O.Move.Place(far, 0f);
             yield return Wait(0.5);
-            float late = O.Clock.T - startT;
+            keepWell = false;
             yield return WithAlt(Key.R);
-            yield return Wait(0.5);
-            float now = O.Clock.T - startT;
-            Say(late > 190f && Mathf.Abs(now) < 60f, $"Alt+R is heard, the switch off: the clock goes from {late:0} s after the start to {now:0} s");
-            Say(heard && gun && gun.rushOn == rush, $"Alt+R leaves the rush alone (the rifle out {heard})");
+            yield return Until(() => CrashWatchRestart.Count > count && !CrashWatchRestart.Busy, 120);
+            Say(CrashWatchRestart.Count == count + 1 && !oldRig, $"Alt+R loads the scene again, the switch off: {CrashWatchRestart.Count - count} time, {CrashWatchRestart.LastTookS:0.0} s; the old rig is gone {!oldRig}");
+            yield return Until(() =>
+            {
+                O = Object.FindAnyObjectByType<OneRig>();
+                Wood = Object.FindAnyObjectByType<WoodFireRig>();
+                H = Object.FindAnyObjectByType<GameHud>();
+                Cold = Object.FindAnyObjectByType<ColdBody>();
+                return O && O.Ready && Wood && Wood.Ready && H && H.Top != null && WorldPlayer.I && CrashWatchRig.I && CrashWatchRig.I.CrashLaid;
+            }, 300);
+            Say(O && O.Ready && H && H.Top != null, "the world and the one HUD are up again");
+            yield return Wait(3);
+            land = Object.FindAnyObjectByType<TerrainOne>();
+            float now = O.Clock.T - wakeT;
+            float off = Vector3.Distance(O.Valley.Player.transform.position, wakeAt);
+            var hands = Object.FindAnyObjectByType<CrashWatchPatrol>();
+            Say(hands && !hands.HasRifle, "his hands are empty again after it, as at every start");
+            Say(land && land.Seed == seed && Mathf.Abs(now) < 60f && off < 10f, $"it is the same world from its start: seed {(land ? land.Seed : -1)} (was {seed}), the clock {now:0} s from the hour of the first start, he is {off:0.0} m from where he woke the first time");
+            Say(Object.FindObjectsByType<GameHud>(FindObjectsSortMode.None).Length == 1, "one HUD, not two");
             yield return Wait(15);
             yield return OthersText();
             string words = OthersCanvases(true);
-            Say(seen.Count < 50 && words == "", $"15 s after Alt+R nobody else writes on the screen ({seen.Count} points) {words}");
-            yield return GateInput.Tap(Key.F12);
-            RifleOut();
-            yield return WithAlt(Key.R);
-            Say(gun && gun.rushOn != rush, "with F12 on Alt+R turns the rush too");
-            yield return GateInput.Tap(Key.F12);
-            yield return Wait(15);
-            yield return OthersText();
-            words = OthersCanvases(true);
-            Say(seen.Count < 50 && words == "", $"the same with F12 on, then off again: nobody else writes on the screen ({seen.Count} points) {words}");
+            Say(seen.Count < 50 && words == "", $"15 s after it nobody else writes on the screen ({seen.Count} points) {words}");
             GateInput.End();
         }
     }

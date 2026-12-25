@@ -190,6 +190,8 @@ namespace GE.Survival.Hud.EditorTools
             var r = CrashWatchRig.I;
             var g = GazeRig.I;
             var him = O.Valley.Player.transform;
+            wakeAt = him.position;
+            wakeT = O.Clock.T;
             var clock = O.DaySettings.clock;
             float noon = DayClock.DayS(clock) * 0.5f, night = DayClock.DayS(clock) + DayClock.NightS(clock) * 0.5f;
             yield return Still("0_as_it_starts", "nothing done, 10 s after the start");
