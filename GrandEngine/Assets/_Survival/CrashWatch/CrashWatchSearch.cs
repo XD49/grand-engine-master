@@ -71,7 +71,7 @@ namespace GE.Survival.CrashWatch
             for (int i = 0; i < left.Count; i++)
             {
                 var (w, n) = left[i]; int g = 0;
-                if (w == "magazine" || w == "magazines") { if (gun) g = gun.TopUpRifle(n); }
+                if (w == "magazine" || w == "magazines") { var pat = CrashWatchPatrol.I; if (pat) g = pat.AddMags(n, Set ? Set.spareMagsMax : 6); } // ONE-WORLD-1: into the pack; a tap tops it up to the top-up number
                 else if (w == "coat" && !FrozenDead.ClothesOn && FrozenDead.CoatC <= 0f && FrozenDead.I && Set) { FrozenDead.CoatC = Set.coatC; g = 1; said.Add($"a coat, put on (+{Set.coatC:0} warmer)"); left[i] = (w, n - 1); got++; continue; }
                 else if (inv && inv.Inv != null)
                 {

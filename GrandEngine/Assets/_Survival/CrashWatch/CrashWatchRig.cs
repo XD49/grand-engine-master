@@ -153,6 +153,8 @@ namespace GE.Survival.CrashWatch
         public Vector3 MidAt { get; private set; }          // the middle of the figure (a look-at point)
         public float FigureH { get; private set; }
         public float CrashYaw { get; private set; } static readonly Dictionary<(int, int, int), float> yawLaid = new Dictionary<(int, int, int), float>(); public static int YawKept { get; private set; } // lays that took the first lay's turn
+        /// <summary>a new Play is a fresh first lay (the Checker 12-25: the editor keeps statics between Plays). NOT called by the restart inside a Play</summary>
+        public static void ForgetLays() { yawLaid.Clear(); hullLaid.Clear(); YawKept = 0; HullKept = 0; }
         (int, int, int) LayKey => (T.Seed, Mathf.RoundToInt(SpawnAt.x * 10f), Mathf.RoundToInt(SpawnAt.z * 10f));
         // the same for his hull place, the hull fire and the wood pile: they are picked by the ground and the things as they lie, so a later start in the same Play picked others (seed 7: the pile 5.4 m off, his place 2.6 m)
         static readonly Dictionary<(int, int, int), (Vector3 body, Vector3 fire, string part, Vector3 pile, float turn)> hullLaid = new Dictionary<(int, int, int), (Vector3, Vector3, string, Vector3, float)>(); public static int HullKept { get; private set; }

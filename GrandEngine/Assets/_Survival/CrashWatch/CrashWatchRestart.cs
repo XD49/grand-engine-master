@@ -25,7 +25,7 @@ namespace GE.Survival.CrashWatch
         static CrashWatchRestart driver; static List<MethodInfo> resets, before, after; string why;
 
         // not SubsystemRegistration: a restart runs those, and the count must live through it
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { Count = 0; LastTookS = -1f; LastWhy = ""; driver = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { CrashWatchRig.ForgetLays(); Count = 0; LastTookS = -1f; LastWhy = ""; driver = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; }
         static bool FromKey() => Go("Alt+R");
 
@@ -102,6 +102,8 @@ namespace GE.Survival.CrashWatch
     {
         public static bool Stopped { get; private set; }   // he lies dead and the world stands still
         public static string Line { get; private set; } = "";
+        public const float AutoAfterS = 3f;                 // real seconds the line stands before the restart comes by itself (the Lead 12-25: death restarts by itself, no key)
+        public static bool AutoRestart = true; float stoppedReal;
         public const float StopAfterS = 2.2f;               // game seconds of the fall he sees (the old wake-up came at 2.5)
         ColdBody cb; float diedAt = -1f, nextFind; GUIStyle st;
         public static void Clear() { Stopped = false; Line = ""; }
@@ -115,13 +117,14 @@ namespace GE.Survival.CrashWatch
             if (!Stopped && Time.time - diedAt >= StopAfterS)
             {
                 Stopped = true; string cause = string.IsNullOrEmpty(cb.Cause) ? "" : $" ({cb.Cause})";
-                Line = $"You died{cause}. Press Alt+R to start again.";
+                Line = AutoRestart ? $"You died{cause}." : $"You died{cause}. Press Alt+R to start again."; stoppedReal = Time.unscaledTime;
                 Debug.Log($"CW death: the world stands still; the line reads: {Line}");
             }
             if (!Stopped) return;
             Time.timeScale = 0f; // every frame: nothing else may let the world run on under a dead man
             var kb = Keyboard.current;
             if (kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed) && kb.rKey.wasPressedThisFrame) CrashWatchRestart.Go("Alt+R after his death");
+            else if (AutoRestart && Time.unscaledTime - stoppedReal >= AutoAfterS) CrashWatchRestart.Go($"by itself, {Time.unscaledTime - stoppedReal:0.0} real seconds after the line came");
         }
 
         void OnGUI()
