@@ -331,3 +331,13 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The start of seed 1 moved between 4c64a8308 and the final pages (rule: sees 15 % of the pocket).
 - Known faults: less high ground than the closed form; 19 of 20 starts are levelled ground; seed 9 sees 3 % of the pocket; storm coast is one ring; tier 4 is 2.0 to 7.9 km2; bosses 1 and 2 can be only 35 m apart in walk; straight borders.
 - Waiting for the director: is this the mountain, gear for the crown, boss order (drawn: by distance), storm coast (drawn: yes). The game's land is not changed.
+
+
+## 25 Dec 2026, night: LD-GIANT-3 and LD-BIOME-1 at 12 km, second version, queue empty
+
+- The Lead said the first open mountain was too small. The crown is now drawn 1100 m, with a long wall and two wings behind the pocket. Settings as before, but startSeesM 300 (was 170).
+- All 20 seeds: a start on the first land tried, pocket seen, bosses in order and on foot, no biome missing. With the new settings off, seed 1 at 8 and 12 km is the old file (ld-giant-3/starts.json).
+- Sub-biomes: areas 480 m, bent borders, shares moved by the seed, 13 biomes. Bosses 3 and 4 within 3 km of the top.
+- The Checker's notes on LD-SIZE-1, LD-BIOME-1 (both) and LD-GIANT-3 are worked in. The Valheim counter is tools/level/ld_gen8/valheim_count.js.
+- Known faults: high ground is only 6.5 to 14.3 % of the land; wall tops look even; patches still over 600 m; six of 13 biomes are only counted, not safe by rule; rail to Valley floor steep on the worst seed.
+- Waiting for the director: is this the mountain, gear for the crown. Open with the Lead: may the ground near the start differ from the 8 km land; may the mountain stay drawn by hand. The game's land is not changed.

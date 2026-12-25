@@ -2,7 +2,7 @@
 
 # LD-BIOME-1: four tiers, with sub-biomes inside tiers 1 and 2
 
-**Newer:** the world is 12 km now. See [the 12 km page](12km/README.md).
+**Out of date:** the world is 12 km now. See [the 12 km page](12km/README.md). This page stays as the record of the 8 km count.
 
 Level Designer, 25 Dec 2026. A study in my tools. Nothing was run in Unity and no game code was touched.
 
@@ -12,16 +12,18 @@ Level Designer, 25 Dec 2026. A study in my tools. Nothing was run in Unity and n
 
 ## Weak points first
 
-1. **"Valley floor" is often the outer rim, not a valley.** The middle seed has 56 % of it within 600 m of the storm. The rule asks "lower than the land round it", and the rim is low. The rim may deserve a sub-biome of its own.
+1. **"Valley floor" is often the outer rim, not a valley.** The middle seed has 56 % of it within 600 m of the storm. The rule asks "lower than the land round it", and the rim is low. **Far low land is even more so:** 69 % on the middle seed, and more than half on all 20. The rim may deserve a sub-biome of its own.
 2. **The patches are bigger than my target.** I aimed for 600 m to 1.5 km across. The common patch is 0.9 to 2.3 km across, and Far low land is 3.3 km. Areas with the same rule lie side by side and join.
-3. **The tier 2 boss is nearer to home than the tier 1 boss, on all 20 seeds.** It is about 2.1 km away on foot, against 5.5 km. The tier 1 boss sits in the far part of tier 1. If he should meet them in order, one of them must move.
-4. **Every seed has the same shares.** Valley floor, Open slopes and Low ridges each get a third of near tier 1. That is why none can be missing, but worlds will feel alike in amount.
+3. **The tier 2 boss is nearer to home than the tier 1 boss, on all 20 seeds.** It is about 2.1 km away on foot, against 5.5 km. The tier 1 boss sits in the far part of tier 1. **The tier 3 boss is nearer than the tier 1 boss too, on all 20 seeds.** So is the tier 4 boss on 9 of 20 (seeds 5, 8, 9, 10, 14, 15, 17, 19, 20). If he should meet them in order, the tier 1 boss must move.
+4. **Every seed has the same shares.** Valley floor, Open slopes and Low ridges each get a third of near tier 1. That is why those three, Upper valleys and High ridges can never be missing. The other four have fixed limits in metres, so for them it is only a count on 20 seeds. Worlds will feel alike in amount.
 5. **The borders are straight lines in places.** They need a natural edge before anyone sees them in the game.
 6. **The start's own sub-biome is not fixed.** It is Open slopes on 15 seeds and Low ridges on 5. If the first resources must be the same, the start needs its own rule.
 7. **Seed 19 has no start that passes the rules.** The generator then took another land for it, as it does today. I counted that land.
 8. **The names, the 700 m area, the 4.5 km and the 2.3 km are my choices.** No resource or enemy is given to any sub-biome yet.
 
 ## 1. The tier base
+
+The steps below are not decided.
 
 This is the "rule AND" map he liked. A tier needs both the walk and the height.
 
@@ -89,14 +91,14 @@ From the heart of the largest patch of each sub-biome to the start:
 | Far low land | 5.1 km | 6.2 km | -15 m | 65 m | 5.2 to 7.3 km | -34 to +9 m |
 
 - **How I drew the lines:** the cheapest way, where ground steeper than 6 % costs much more. The 6 % is my guess for a train.
-- **At seed 1 the lines are gentle.** At most 3 % of a line is steeper than that.
+- **At seed 1 the lines are gentle.** At most 3 % of a line is steeper than that. **Other seeds are worse.** The line to Low ridges is steeper on up to 16 % of its length (seed 17), and on more than 3 % on 9 of 20 seeds. Open slopes reaches 9 % (seed 18).
 - **On seed 1 home lies inside Low ridges,** so that outpost is on its doorstep.
 - **B and D share one line on seed 1.** The rail to Far low land passes through Open slopes.
 - Rivers, bridges and snow are not counted.
 
-## Questions for the director
+## Questions for the director (both answered on 25 Dec: A and A)
 
 1. **Should he meet the bosses in order of distance?** A: yes, so the tier 1 boss moves into near tier 1. B: no, the tier 1 boss stays far out, as harder ground. I would pick A.
 2. **Should the outer rim be its own sub-biome?** A: yes, a storm coast. B: no, it stays as valley floor. I would pick A, because it already looks different on the map.
 
-Numbers: [numbers.json](numbers.json). Tools: `tools/level/ld_gen8/biomes.py`, `biomes_draw.py`.
+Numbers: [numbers.json](numbers.json), [rim.json](rim.json) (the rim shares and seed 19). Tools: `tools/level/ld_gen8/biomes.py`, `biomes_draw.py`.

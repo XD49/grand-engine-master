@@ -1,123 +1,121 @@
 {
  "tiers": [
   [
-   46.4,
-   58.3,
-   64.5
+   46.1,
+   58.2,
+   63.7
   ],
   [
-   30.0,
-   32.349999999999994,
-   37.2
+   30.1,
+   31.950000000000003,
+   35.3
   ],
   [
-   16.1,
-   18.799999999999997,
-   24.5
+   16.6,
+   18.5,
+   22.0
   ],
   [
-   2.0,
-   3.7,
-   7.9
+   2.3,
+   4.65,
+   9.3
   ]
  ],
  "sub": {
   "Valley floor": {
-   "n_min": 11,
+   "n_min": 20,
    "n_min_seed": [
-    5,
-    8
+    9
    ],
-   "n_med": 15.5,
-   "n_max": 24,
-   "big_min": 7,
-   "big_med": 11.0,
+   "n_med": 27.0,
+   "n_max": 34,
+   "big_min": 10,
+   "big_med": 14.0,
    "km2": [
-    7.19,
-    9.43,
-    10.82
+    7.58,
+    9.605,
+    10.85
    ],
-   "stand_ha": 93.8,
-   "stand_m": 1093,
-   "largest_ha_min": 96.3,
-   "largest_ha_max": 221.9
+   "stand_ha": 48.7,
+   "stand_m": 787,
+   "largest_ha_min": 68.5,
+   "largest_ha_max": 113.2
   },
   "Open slopes": {
-   "n_min": 7,
-   "n_min_seed": [
-    10,
-    11
-   ],
-   "n_med": 10.0,
-   "n_max": 16,
-   "big_min": 6,
-   "big_med": 8.0,
-   "km2": [
-    6.32,
-    8.105,
-    10.57
-   ],
-   "stand_ha": 145.9,
-   "stand_m": 1363,
-   "largest_ha_min": 151.3,
-   "largest_ha_max": 220.3
-  },
-  "Low ridges": {
-   "n_min": 5,
-   "n_min_seed": [
-    15
-   ],
-   "n_med": 9.0,
-   "n_max": 12,
-   "big_min": 5,
-   "big_med": 7.5,
-   "km2": [
-    5.48,
-    7.09,
-    9.22
-   ],
-   "stand_ha": 130.0,
-   "stand_m": 1287,
-   "largest_ha_min": 134.4,
-   "largest_ha_max": 243.8
-  },
-  "Far valleys": {
-   "n_min": 6,
+   "n_min": 16,
    "n_min_seed": [
     2
    ],
-   "n_med": 12.0,
-   "n_max": 17,
-   "big_min": 4,
-   "big_med": 7.0,
+   "n_med": 24.0,
+   "n_max": 32,
+   "big_min": 9,
+   "big_med": 13.5,
    "km2": [
-    5.5,
-    8.3,
-    10.56
+    5.85,
+    8.58,
+    10.67
    ],
-   "stand_ha": 145.5,
-   "stand_m": 1361,
-   "largest_ha_min": 155.2,
-   "largest_ha_max": 219.1
+   "stand_ha": 50.9,
+   "stand_m": 805,
+   "largest_ha_min": 59.8,
+   "largest_ha_max": 204.4
+  },
+  "Low ridges": {
+   "n_min": 10,
+   "n_min_seed": [
+    9
+   ],
+   "n_med": 17.0,
+   "n_max": 21,
+   "big_min": 9,
+   "big_med": 11.0,
+   "km2": [
+    5.48,
+    6.859999999999999,
+    8.07
+   ],
+   "stand_ha": 54.2,
+   "stand_m": 831,
+   "largest_ha_min": 61.8,
+   "largest_ha_max": 120.4
+  },
+  "Far valleys": {
+   "n_min": 13,
+   "n_min_seed": [
+    16
+   ],
+   "n_med": 19.0,
+   "n_max": 28,
+   "big_min": 6,
+   "big_med": 10.5,
+   "km2": [
+    6.03,
+    8.629999999999999,
+    10.23
+   ],
+   "stand_ha": 63.3,
+   "stand_m": 898,
+   "largest_ha_min": 90.3,
+   "largest_ha_max": 213.6
   },
   "Far hills": {
-   "n_min": 7,
+   "n_min": 12,
    "n_min_seed": [
-    1
+    9
    ],
-   "n_med": 12.0,
-   "n_max": 20,
-   "big_min": 3,
-   "big_med": 7.0,
+   "n_med": 22.0,
+   "n_max": 30,
+   "big_min": 4,
+   "big_med": 10.0,
    "km2": [
-    4.98,
-    7.51,
-    10.03
+    5.32,
+    7.895,
+    9.24
    ],
-   "stand_ha": 128.0,
-   "stand_m": 1277,
-   "largest_ha_min": 163.5,
-   "largest_ha_max": 324.3
+   "stand_ha": 59.0,
+   "stand_m": 867,
+   "largest_ha_min": 93.0,
+   "largest_ha_max": 175.6
   },
   "Storm coast": {
    "n_min": 1,
@@ -133,6 +131,7 @@
     9,
     10,
     11,
+    12,
     13,
     14,
     15,
@@ -143,189 +142,222 @@
     20
    ],
    "n_med": 1.0,
-   "n_max": 2,
+   "n_max": 1,
    "big_min": 1,
    "big_med": 1.0,
    "km2": [
-    14.68,
-    16.045,
-    17.72
+    14.59,
+    15.885,
+    17.13
    ],
-   "stand_ha": 1611.1,
-   "stand_m": 4529,
-   "largest_ha_min": 1467.5,
-   "largest_ha_max": 1771.5
+   "stand_ha": 1589.3,
+   "stand_m": 4498,
+   "largest_ha_min": 1458.4,
+   "largest_ha_max": 1712.6
   },
   "Mountain foot": {
-   "n_min": 3,
+   "n_min": 4,
    "n_min_seed": [
-    2,
-    3,
-    5,
-    7,
-    11,
-    12,
-    16,
-    17,
-    20
+    1,
+    8,
+    10
    ],
-   "n_med": 4.0,
-   "n_max": 6,
-   "big_min": 2,
-   "big_med": 3.0,
+   "n_med": 6.0,
+   "n_max": 8,
+   "big_min": 1,
+   "big_med": 2.5,
    "km2": [
-    3.82,
-    5.785,
-    6.59
+    1.71,
+    2.37,
+    2.96
    ],
-   "stand_ha": 463.0,
-   "stand_m": 2428,
-   "largest_ha_min": 267.2,
-   "largest_ha_max": 516.4
+   "stand_ha": 70.6,
+   "stand_m": 948,
+   "largest_ha_min": 58.8,
+   "largest_ha_max": 184.8
   },
   "Upper valleys": {
-   "n_min": 23,
+   "n_min": 37,
    "n_min_seed": [
-    9
+    18
    ],
-   "n_med": 29.0,
-   "n_max": 43,
-   "big_min": 11,
-   "big_med": 14.5,
+   "n_med": 46.5,
+   "n_max": 57,
+   "big_min": 12,
+   "big_med": 16.5,
    "km2": [
-    10.62,
-    12.385,
-    15.48
+    11.13,
+    12.2,
+    15.98
    ],
-   "stand_ha": 67.3,
-   "stand_m": 926,
-   "largest_ha_min": 101.0,
-   "largest_ha_max": 231.6
+   "stand_ha": 39.7,
+   "stand_m": 711,
+   "largest_ha_min": 68.6,
+   "largest_ha_max": 161.5
   },
   "High ridges": {
-   "n_min": 34,
+   "n_min": 47,
    "n_min_seed": [
     1
    ],
-   "n_med": 41.0,
-   "n_max": 45,
-   "big_min": 13,
-   "big_med": 17.0,
+   "n_med": 55.0,
+   "n_max": 64,
+   "big_min": 15,
+   "big_med": 20.0,
    "km2": [
-    12.29,
-    14.565000000000001,
-    17.0
+    13.16,
+    14.86,
+    16.32
    ],
-   "stand_ha": 59.9,
-   "stand_m": 873,
-   "largest_ha_min": 93.7,
-   "largest_ha_max": 240.0
+   "stand_ha": 40.1,
+   "stand_m": 715,
+   "largest_ha_min": 69.3,
+   "largest_ha_max": 152.5
   },
-  "Tier 3": {
-   "n_min": 10,
+  "Broken foot": {
+   "n_min": 4,
    "n_min_seed": [
-    7
+    8
    ],
-   "n_med": 15.0,
-   "n_max": 22,
-   "big_min": 5,
-   "big_med": 7.5,
+   "n_med": 6.5,
+   "n_max": 10,
+   "big_min": 2,
+   "big_med": 3.0,
    "km2": [
-    16.07,
-    18.805,
-    24.48
+    1.61,
+    2.7800000000000002,
+    3.36
    ],
-   "stand_ha": 1138.0,
-   "stand_m": 3807,
-   "largest_ha_min": 1034.7,
-   "largest_ha_max": 1355.8
+   "stand_ha": 64.2,
+   "stand_m": 904,
+   "largest_ha_min": 50.9,
+   "largest_ha_max": 172.2
+  },
+  "High basins": {
+   "n_min": 20,
+   "n_min_seed": [
+    17
+   ],
+   "n_med": 32.0,
+   "n_max": 41,
+   "big_min": 7,
+   "big_med": 11.0,
+   "km2": [
+    7.59,
+    9.094999999999999,
+    11.65
+   ],
+   "stand_ha": 48.6,
+   "stand_m": 787,
+   "largest_ha_min": 88.6,
+   "largest_ha_max": 200.8
+  },
+  "High walls": {
+   "n_min": 24,
+   "n_min_seed": [
+    14
+   ],
+   "n_med": 29.0,
+   "n_max": 37,
+   "big_min": 9,
+   "big_med": 12.0,
+   "km2": [
+    7.99,
+    9.48,
+    11.41
+   ],
+   "stand_ha": 47.4,
+   "stand_m": 777,
+   "largest_ha_min": 70.6,
+   "largest_ha_max": 157.3
   },
   "Tier 4": {
    "n_min": 5,
    "n_min_seed": [
-    17
+    5,
+    19
    ],
-   "n_med": 9.0,
-   "n_max": 14,
+   "n_med": 8.0,
+   "n_max": 13,
    "big_min": 1,
    "big_med": 3.0,
    "km2": [
-    1.98,
-    3.69,
-    7.9
+    2.32,
+    4.62,
+    9.3
    ],
-   "stand_ha": 116.8,
-   "stand_m": 1219,
-   "largest_ha_min": 50.2,
-   "largest_ha_max": 521.3
+   "stand_ha": 159.4,
+   "stand_m": 1425,
+   "largest_ha_min": 43.5,
+   "largest_ha_max": 538.5
   }
  },
  "boss": {
   "1": {
    "n": 20,
    "walk": [
-    1002,
-    1737.5,
-    2487
+    804,
+    1233.5,
+    1999
    ],
    "deep": [
-    263,
-    333.0
+    216,
+    268.0
    ],
    "up": [
-    -61,
-    43
+    -48,
+    135
    ],
    "hands": 0
   },
   "2": {
    "n": 20,
    "walk": [
-    2500,
-    2625.5,
-    3077
+    2501,
+    2700.5,
+    2849
    ],
    "deep": [
-    190,
-    272.0
+    162,
+    245.0
    ],
    "up": [
-    161,
-    302
+    166,
+    279
    ],
    "hands": 0
   },
   "3": {
    "n": 20,
    "walk": [
-    4000,
-    4003.5,
-    4249
+    4006,
+    4171.5,
+    4817
    ],
    "deep": [
-    443,
-    506.0
+    163,
+    232.0
    ],
    "up": [
-    251,
-    382
+    257,
+    349
    ],
    "hands": 0
   },
   "4": {
    "n": 20,
    "walk": [
-    5501,
-    6066.0,
-    7037
+    5555,
+    5978.0,
+    8349
    ],
    "deep": [
-    158,
-    307.0
+    176,
+    355.5
    ],
    "up": [
-    293,
-    439
+    289,
+    406
    ],
    "hands": 0
   }
@@ -333,97 +365,97 @@
  "rail": {
   "Valley floor": {
    "km": [
-    1.3,
-    2.5,
-    4.8
+    1.4,
+    2.8,
+    5.1
    ],
    "rise": [
-    -33,
-    27.0,
-    169
+    -39,
+    52.5,
+    135
    ],
    "climb": [
-    5,
-    44.0,
-    173
+    1,
+    78.0,
+    158
    ],
    "steep": [
     0,
-    0.0,
-    19
+    4.5,
+    34
    ]
   },
   "Open slopes": {
    "km": [
-    0.9,
-    2.6500000000000004,
-    7.9
+    1.1,
+    1.9,
+    5.3
    ],
    "rise": [
-    -36,
-    23.0,
+    -39,
+    -0.5,
     199
    ],
    "climb": [
-    6,
-    51.0,
-    253
+    1,
+    26.5,
+    205
    ],
    "steep": [
     0,
-    2.0,
-    13
+    1.0,
+    10
    ]
   },
   "Low ridges": {
    "km": [
-    1.7,
-    2.65,
-    6.3
+    1.1,
+    2.8,
+    6.2
    ],
    "rise": [
-    -33,
-    65.0,
-    176
+    15,
+    77.0,
+    221
    ],
    "climb": [
-    10,
-    77.5,
-    200
+    19,
+    89.0,
+    230
    ],
    "steep": [
     0,
-    2.5,
-    20
+    5.5,
+    21
    ]
   },
   "Far valleys": {
    "km": [
-    5.2,
-    6.9,
-    8.9
+    5.1,
+    6.25,
+    9.0
    ],
    "rise": [
-    -92,
-    13.5,
-    43
+    -61,
+    5.5,
+    37
    ],
    "climb": [
-    4,
-    84.5,
-    132
+    12,
+    65.0,
+    143
    ],
    "steep": [
     0,
     0.0,
-    2
+    5
    ]
   }
  },
  "start_in": {
-  "Valley floor": 2,
+  "Valley floor": 6,
   "Open slopes": 8,
-  "Low ridges": 10,
+  "Low ridges": 6,
   "Far valleys": 0,
   "Far hills": 0,
   "Storm coast": 0
@@ -432,147 +464,157 @@
   "seed": 1,
   "land": 112.6,
   "tier": [
-   52.0,
-   31.7,
-   20.9,
-   7.9
+   56.7,
+   31.4,
+   18.7,
+   5.7
   ],
   "start": [
-   792,
-   588
+   696,
+   592
   ],
-  "start_in": 13,
+  "start_in": 11,
   "peak": [
    443,
    718
   ],
   "sub": {
    "Valley floor": {
-    "km2": 7.19,
-    "n": 14,
-    "big": 10
+    "km2": 9.81,
+    "n": 26,
+    "big": 16
    },
    "Open slopes": {
-    "km2": 8.12,
-    "n": 10,
-    "big": 7
+    "km2": 8.86,
+    "n": 23,
+    "big": 13
    },
    "Low ridges": {
-    "km2": 6.15,
-    "n": 6,
-    "big": 6
+    "km2": 6.91,
+    "n": 20,
+    "big": 10
    },
    "Far valleys": {
-    "km2": 9.12,
-    "n": 11,
-    "big": 9
+    "km2": 8.6,
+    "n": 18,
+    "big": 12
    },
    "Far hills": {
-    "km2": 4.98,
-    "n": 7,
-    "big": 3
+    "km2": 6.66,
+    "n": 19,
+    "big": 10
    },
    "Storm coast": {
-    "km2": 16.45,
+    "km2": 15.9,
     "n": 1,
     "big": 1
    },
    "Mountain foot": {
-    "km2": 3.82,
+    "km2": 2.7,
     "n": 4,
-    "big": 2
+    "big": 3
    },
    "Upper valleys": {
-    "km2": 12.57,
-    "n": 29,
-    "big": 13
+    "km2": 12.23,
+    "n": 40,
+    "big": 18
    },
    "High ridges": {
-    "km2": 15.34,
-    "n": 34,
-    "big": 16
+    "km2": 13.54,
+    "n": 47,
+    "big": 18
    },
-   "Tier 3": {
-    "km2": 20.91,
-    "n": 14,
-    "big": 7
+   "Broken foot": {
+    "km2": 2.95,
+    "n": 7,
+    "big": 3
+   },
+   "High basins": {
+    "km2": 9.95,
+    "n": 35,
+    "big": 15
+   },
+   "High walls": {
+    "km2": 8.74,
+    "n": 36,
+    "big": 12
    },
    "Tier 4": {
-    "km2": 7.9,
-    "n": 7,
-    "big": 2
+    "km2": 5.7,
+    "n": 9,
+    "big": 4
    }
   },
-  "t4_giant": 71,
+  "t4_giant": 62,
   "boss": {
    "1": {
     "heart": [
-     563,
-     511
+     757,
+     657
     ],
-    "deep": 298,
-    "walk": 2469,
-    "up": 7,
+    "deep": 245,
+    "walk": 898,
+    "up": 32,
     "foot": true
    },
    "2": {
     "heart": [
-     1020,
-     574
+     663,
+     844
     ],
-    "deep": 357,
-    "walk": 2504,
-    "up": 221,
+    "deep": 239,
+    "walk": 2748,
+    "up": 249,
     "foot": true
    },
    "3": {
     "heart": [
-     424,
-     537
+     573,
+     941
     ],
-    "deep": 483,
-    "walk": 4002,
-    "up": 309,
+    "deep": 186,
+    "walk": 4162,
+    "up": 325,
     "foot": true
    },
    "4": {
     "heart": [
-     327,
-     560
+     315,
+     581
     ],
-    "deep": 484,
-    "walk": 6263,
-    "up": 379,
+    "deep": 382,
+    "walk": 5635,
+    "up": 334,
     "foot": true
    }
   },
   "ends": {
    "11": [
-    706,
-    750
+    757,
+    657
    ],
    "12": [
-    683,
-    620
+    770,
+    698
    ],
    "13": [
-    777,
-    504
+    592,
+    636
    ],
    "14": [
-    610,
-    174
+    1016,
+    857
    ]
   }
  },
  "boss_gap": [
-  35,
-  925,
-  1386
+  507,
+  1193,
+  1197
  ],
  "t4_giant": [
-  49,
-  71.5,
-  86
+  53,
+  73.0,
+  84
  ]
 }

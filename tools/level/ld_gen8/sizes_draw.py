@@ -16,12 +16,12 @@ def main():
     for v in range(4): g.rectangle((x,y,x+34,y+26),fill=T4[v],outline=INK); t(x+44,y-4,f'Tier {v+1}',26); y+=42
     g.rectangle((x+8,y+4,x+24,y+20),fill=INK); t(x+44,y-4,'Start',26); y+=42; g.polygon([(x+16,y),(x+28,y+21),(x+4,y+21)],fill=(255,255,255),outline=INK); t(x+44,y-4,'Top',26); y+=60
     r=.3*PX; g.ellipse((x+17-r,y,x+17+r,y+2*r),fill=(190,150,96),outline=INK,width=2); t(x+44,y-6,'A common',26); t(x+44,y+26,'Valheim',26); t(x+44,y+58,'biome,',26); t(x+44,y+90,'600 m',26); y+=150
-    g.line((x,y,x+2*PX,y),fill=INK,width=7); t(x,y+8,'2 km',26,True); yb=y2+16*PX+14; t(20,yb,'The ground within 3 km of the start is alike on all three.',26,True); t(20,yb+38,'Its valleys are not identical: the rivers find new ways when the land grows.',25); t(20,yb+72,'The square is the start, the triangle is the top of the mountain.',25)
+    g.line((x,y,x+2*PX,y),fill=INK,width=7); t(x,y+8,'2 km',26,True); yb=y2+16*PX+14; t(20,yb,'Near the start only the mix of low and high ground is alike.',26,True); t(20,yb+38,'The hills and valleys there are other ones on each land.',25); t(20,yb+72,'The square is the start, the triangle is the top of the mountain.',25)
     im.save(OUT+'/three_sizes.png'); print(im.size)
     # the mountain from the start
     vs=[]
     for (o,d,k),name in zip(D,('8 km','12 km','16 km')):
-        H=d['H']; v,_=view(H,d['cell'],(*d['st'],d['h0']+1.7),d['S']['peak'],fov=62,W=2160,up=19,down=4); an=np.degrees(np.arctan2(o['top'],o['top_far'])); vs.append((v.resize((1080,int(v.size[1]/2)),Image.LANCZOS),f"{name}: the top is {o['top_far']/1000:.1f} km away, "+("but a near hill hides it" if name=='16 km' else f"{an:.0f}° up"))); print(name,an)
+        H=d['H']; v,_=view(H,d['cell'],(*d['st'],d['h0']+1.7),d['S']['peak'],fov=62,W=2160,up=19,down=4); an=np.degrees(np.arctan2(o['top'],o['top_far'])); vs.append((v.resize((1080,int(v.size[1]/2)),Image.LANCZOS),f"{name}: the top is {o['top_far']/1000:.1f} km away, "+("a near hill hides it. One start rule is off" if name=='16 km' else f"{an:.0f}° up"))); print(name,an)
     H=130+sum(v.size[1]+58 for v,_ in vs); im=Image.new('RGB',(W,H),BG); g=ImageDraw.Draw(im); t(20,10,'The mountain from the start, seed 1',44,True); t(20,70,'Drawn from the heights by my tools. Not a picture from the game.'); y=120
     for v,s in vs: t(20,y+4,s,28,True); im.paste(v,(0,y+46)); y+=v.size[1]+58
     im.save(OUT+'/three_skylines.png'); print(im.size)

@@ -1,0 +1,155 @@
+{
+ "note": "LD-GIANT-3. uneven_m = height difference in the 60 m start circle before it is levelled; over 5 m it is levelled.",
+ "starts": [
+  {
+   "seed": 1,
+   "lands_tried": 1,
+   "uneven_m": 13.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 2,
+   "lands_tried": 1,
+   "uneven_m": 7.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 3,
+   "lands_tried": 1,
+   "uneven_m": 15.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 4,
+   "lands_tried": 1,
+   "uneven_m": 7.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 5,
+   "lands_tried": 1,
+   "uneven_m": 11.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 6,
+   "lands_tried": 1,
+   "uneven_m": 9.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 7,
+   "lands_tried": 1,
+   "uneven_m": 11.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 8,
+   "lands_tried": 1,
+   "uneven_m": 11.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 9,
+   "lands_tried": 1,
+   "uneven_m": 7.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 10,
+   "lands_tried": 1,
+   "uneven_m": 11.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 11,
+   "lands_tried": 1,
+   "uneven_m": 11.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 12,
+   "lands_tried": 1,
+   "uneven_m": 11.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 13,
+   "lands_tried": 1,
+   "uneven_m": 15.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 14,
+   "lands_tried": 1,
+   "uneven_m": 13.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 15,
+   "lands_tried": 1,
+   "uneven_m": 5.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 16,
+   "lands_tried": 1,
+   "uneven_m": 13.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 17,
+   "lands_tried": 1,
+   "uneven_m": 15.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 18,
+   "lands_tried": 1,
+   "uneven_m": 13.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 19,
+   "lands_tried": 1,
+   "uneven_m": 11.0,
+   "sees_pocket": true
+  },
+  {
+   "seed": 20,
+   "lands_tried": 1,
+   "uneven_m": 15.0,
+   "sees_pocket": true
+  }
+ ],
+ "new_settings_off_gives_the_old_file": [
+  {
+   "land": "8 km, seed 1",
+   "file": "bin",
+   "before": "c28cbb5d4250b6730df849ad71fb834405bae5a0589f1967df73f6abb76219f4",
+   "now": "c28cbb5d4250b6730df849ad71fb834405bae5a0589f1967df73f6abb76219f4",
+   "same": true
+  },
+  {
+   "land": "8 km, seed 1",
+   "file": "edge",
+   "before": "ed3b6f5ea06143c99044b44c356a93fabb4ba2272912584e103661034bd4b1a2",
+   "now": "ed3b6f5ea06143c99044b44c356a93fabb4ba2272912584e103661034bd4b1a2",
+   "same": true
+  },
+  {
+   "land": "12 km, seed 1",
+   "file": "bin",
+   "before": "e0979ce9eb29ce83db17c9fe75bd5160300b129bd4e46d9a87330ab98d5f87c5",
+   "now": "e0979ce9eb29ce83db17c9fe75bd5160300b129bd4e46d9a87330ab98d5f87c5",
+   "same": true
+  },
+  {
+   "land": "12 km, seed 1",
+   "file": "edge",
+   "before": "aa38e2e6b967919bca2a3b649ea0f5e1b3b5b0dd3101b20d2cb17f2d36ffa596",
+   "now": "aa38e2e6b967919bca2a3b649ea0f5e1b3b5b0dd3101b20d2cb17f2d36ffa596",
+   "same": true
+  }
+ ]
+}
