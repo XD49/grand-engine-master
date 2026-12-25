@@ -10,6 +10,7 @@ r("        public float startAtR = 400f;","""        // LD-GIANT-2: the first gi
         public float formClearM = 350f;      // land left past the massif's foot, m
         public float formCrownSlope = 1.7f;  // the steepest hillside allowed on the crown (tan; 1.7 = 60 deg)
         public float formCutM = 45f;         // rivers may cut this far below the form on its slopes, m (3 on the flats)
+        public float formScale = 1f;         // the massif's size on the ground (1 = as counted in LD-GIANT-2; only the back and the far wings grow; heights, slopes, front and crown stay)
         public float startSeesM = 170f;       // the start must see this much of the crown over the land between, m (0 = no rule)
         public float startAtR = 400f;""")
 r("        // MOUNTAIN-1: each giant is a bell","""        // ---- LD-GIANT-2. u = along the massif, w = toward the middle of the land (toward the start), m from the first giant's spot. Heights in m over the lowest gap (the start lies about 20 up)
@@ -57,17 +58,19 @@ r("        // MOUNTAIN-1: each giant is a bell","""        // ---- LD-GIANT-2. u
         float Form(float x, float z, out float hold)
         {
             hold = 0f; Local(x, z); float f1 = 1f / 900f, f2 = 1f / 260f, big = 2.2f * Fbm(bSeed + 91, x, z, f1, 3), big2 = 2.2f * Fbm(bSeed + 92, x, z, f1, 3), sm1 = 2.2f * Fbm(bSeed + 94, x, z, f2, 3), sm2 = 2.2f * Fbm(bSeed + 95, x, z, f2, 3), roll = 2.2f * Fbm(bSeed + 96, x, z, 1f / 420f, 3);
-            float u = fu, w = fw;
+            // only the back and the far wings are stretched: the front, the crown and the way from the start stay as at 8 km
+            float ks = S.formScale, au = Math.Abs(fu), u = ks == 1f || au < 600f ? fu : Math.Sign(fu) * (600f + (au - 600f) / ks), w = ks == 1f || fw > 0f ? fw : fw / ks, ru = fu, rw = fw;
+            ks = ks == 1f ? 1f : 1f + (ks - 1f) * Math.Max(Smooth(0f, 500f, -fw), Smooth(600f, 1100f, au));
             if (S.form == 1)
             {
                 float ew = w > 0f ? w / 1050f : w / 1700f, eu = u / 2350f, e = (float)Math.Sqrt(eu * eu + ew * ew) * (1f + 0.16f * big) + 0.03f * sm1;
                 float foot = 1f - Smooth(0.86f, 1.26f + 0.12f * big2, e); if (foot <= 0f) return 0f;
                 float v = foot * (338f - 60f * Smooth(250f, 800f, w) + 45f * (1f - Smooth(0.25f, 0.9f, e)) + 26f * roll + 70f * Smooth(0.72f, 0.95f, 1f - Math.Abs(Fbm(bSeed + 97, x, z, 1f / 1100f, 3)) * 2.4f));
                 float uu = u + 70f * big + 55f * sm1, ww = w + 70f * big2 + 55f * sm2, top = 0f, fl = 1f - 3f * Math.Abs(Fbm(bSeed + 98, x, z, 1f / 210f, 2));
-                top = Math.Max(Roof(uu, ww, 1.15f + 0.2f * sm1, MainRidge), Math.Max(Roof(uu, ww, 0.95f + 0.2f * sm2, Wall1), Roof(uu, ww, 0.95f + 0.2f * sm1, Wall2)));
-                top = Math.Max(Math.Max(top, Roof(uu, ww, 1.1f, Spurs)), Math.Max(Roof(uu, ww, 0.9f, Front1), Math.Max(Roof(uu, ww, 0.95f, Front2), Roof(uu, ww, 0.85f, Front3))));
+                top = Math.Max(Roof(uu, ww, ks * (1.15f + 0.2f * sm1), MainRidge), Math.Max(Roof(uu, ww, ks * (0.95f + 0.2f * sm2), Wall1), Roof(uu, ww, ks * (0.95f + 0.2f * sm1), Wall2)));
+                top = Math.Max(Math.Max(top, Roof(ru + 70f * big + 55f * sm1, rw + 70f * big2 + 55f * sm2, 1.1f, Spurs)), Math.Max(Roof(uu, ww, ks * (0.9f), Front1), Math.Max(Roof(uu, ww, ks * (0.95f), Front2), Roof(uu, ww, ks * (0.85f), Front3))));
                 // the crown: a four sided pyramid on the ridge, steeper than the ridge
-                float cu = u + 14f * sm1, cw = w - 250f + 14f * sm2, c1 = Math.Abs(0.82f * cu + 0.57f * cw), c2 = Math.Abs(-0.57f * cu + 0.82f * cw); top = Math.Max(top, 748f - 1.35f * Math.Max(c1, c2));
+                float cu = ru + 14f * sm1, cw = rw - 250f + 14f * sm2, c1 = Math.Abs(0.82f * cu + 0.57f * cw), c2 = Math.Abs(-0.57f * cu + 0.82f * cw); top = Math.Max(top, 748f - 1.35f * Math.Max(c1, c2));
                 // the faces are fluted, the crest is jagged
                 top += (16f * fl + 14f * sm2) * Smooth(0f, 60f, top - v) * (1f - Smooth(670f, 720f, top));
                 float under = v - top; v = 0.5f * (v + top + (float)Math.Sqrt(under * under + 900f)); if (foot < 1f) v = Math.Min(v, foot * 480f);
@@ -75,11 +78,11 @@ r("        // MOUNTAIN-1: each giant is a bell","""        // ---- LD-GIANT-2. u
                 h = Floor(uu, ww, 70f, Basin1, out k); if (k > 0f) { v = v + k * (h + 4f * roll - v); hold = Math.Max(hold, k); }
                 h = Floor(uu, ww, 70f, Basin2, out k); if (k > 0f) { v = v + k * (h + 4f * roll - v); hold = Math.Max(hold, k); }
                 h = Floor(u, w, 45f, Shoulder, out k); if (k > 0f) { v = v + k * (h - v); hold = Math.Max(hold, k); }
-                h = Floor(0.5f * (u + uu), 0.5f * (w + ww), 45f, BackShelf, out k); if (k > 0f && w < 190f) { v = v + k * (h - v); hold = Math.Max(hold, k); }
+                h = Floor(0.5f * (ru + (ru + 70f * big + 55f * sm1)), 0.5f * (rw + (rw + 70f * big2 + 55f * sm2)), 45f, BackShelf, out k); if (k > 0f && rw < 190f) { v = v + k * (h - v); hold = Math.Max(hold, k); }
                 h = Floor(u, w, 60f, Step2, out k); if (k > 0f) { v = v + k * (h - v); hold = Math.Max(hold, k); }
                 h = Floor(u, w, 60f, Step3, out k); if (k > 0f) { v = v + k * (h - v); hold = Math.Max(hold, k); }
                 // the cliff band round the crown: 24 m of height from 622 up is stretched to 48 m, everything above moves up by 24 m. So the crown is drawn 24 m too low
-                float cr = (float)Math.Sqrt(u * u + (w - 200f) * (w - 200f)), on = 1f - Smooth(430f, 520f, cr);
+                float cr = (float)Math.Sqrt(ru * ru + (rw - 200f) * (rw - 200f)), on = 1f - Smooth(430f, 520f, cr);
                 if (on > 0f && v > 622f) { v += on * 24f * Math.Min(1f, (v - 622f) / 24f); hold = Math.Max(hold, 0.9f * on); }
                 hold = Math.Max(hold, foot > 0.98f && under > 25f ? 0.35f : 0f); return v;
             }
@@ -119,5 +122,5 @@ r("                    foreach (var g in S.giants) { float dx","                
 r("                best = score; bi = i;","                if (S.form == 1 && S.startSeesM > 0f && !SeesCrown(x, z)) continue;\n                best = score; bi = i;")
 r("        bool AboveWater(int x, int z, float d)","        bool SeesCrown(int x, int z)\n        {\n            int t = 0; for (int i = 1; i < H.Length; i++) if (gH[i] > gH[t]) t = i;\n            float x1 = t % N, z1 = t / N, h0 = H[z * N + x] + 1.7f, h1 = H[t] - S.startSeesM; int n = (int)Math.Max(Math.Abs(x1 - x), Math.Abs(z1 - z));\n            for (int k = 1; k < n * 0.93f; k++) { float q = (float)k / n; int j = (int)(z + (z1 - z) * q + 0.5f) * N + (int)(x + (x1 - x) * q + 0.5f); if (H[j] > h0 + (h1 - h0) * q) return false; }\n            return true;\n        }\n        bool AboveWater(int x, int z, float d)")
 # the land's edge goes round the new foot
-r("                if (e > v) v = e;" if "                if (e > v) v = e;" in t else "if (e > v) v = e;","if (S.form > 0) { Local(x, z); float hu = S.form == 1 ? 1050f : 0f, hr = S.form == 1 ? 1750f : S.form == 2 ? 1950f : S.form == 3 ? 1500f : 2150f, qu = Math.Max(0f, Math.Abs(fu) - hu); e = hr + S.formClearM + w * S.roundWobbleM * 0.5f - Sqrtf(qu * qu + fw * fw); }\n                if (e > v) v = e;")
+r("                if (e > v) v = e;" if "                if (e > v) v = e;" in t else "if (e > v) v = e;","if (S.form > 0) { Local(x, z); float hu = S.form == 1 ? 1050f * S.formScale : 0f, hr = S.form == 1 ? 1750f * S.formScale : S.form == 2 ? 1950f : S.form == 3 ? 1500f : 2150f, qu = Math.Max(0f, Math.Abs(fu) - hu); e = hr + S.formClearM + w * S.roundWobbleM * 0.5f - Sqrtf(qu * qu + fw * fw); }\n                if (e > v) v = e;")
 open(sys.argv[2],'w',encoding='utf-8',newline='\n').write(t)
