@@ -9,6 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The boss lives in its own biome. He finds the biome, then the boss. It is not a guard at a pass. Not decided: the biome rule (far and high, or one biome per pair), the number of steps, and how the boss is found. | stage-unlock-is-a-boss, park-12-12-early (add 231) |
+| The giant becomes an Everest-type massif: a wide, already high base with lower peaks and ridges, high and nearly flat basins, and a steep dark crown as the top third. LD-GIANT-2 is a study only. The game land does not change until he picks from pictures. | giant-is-a-massif, park-12-12-early (add 231) |
 | Two progressions lie over each other. UP (height) is cold: heat gear lets him go higher. OUT (distance from the start) is harder enemies and better cores. Each feeds the other, and neither can be finished alone. Not decided: the number of steps, where the guardian stands, all numbers, and the biome rule (far AND high). | two-tracks-up-and-out, park-12-12-early (add 230) |
 | One siege never unlocks a stage. Sieges repeat many times per tier and their cores feed gear. A stage is unlocked by something special, like a Valheim boss; its shape is open, and the guardian machine is only the Lead's proposal. | stage-unlock-is-a-boss, park-12-12-early (add 230) |
 | Next after the combined world: crafting and gear. | stage-unlock-is-a-boss |
