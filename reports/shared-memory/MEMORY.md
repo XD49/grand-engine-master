@@ -191,3 +191,4 @@
 - [Biomes by rule in four tiers](biomes-by-rule-in-four-tiers.md) — 25 Dec DECIDED: no chance, rule + seed only; 4 far-AND-high tiers as base; sub-biomes with different resources inside; outposts + monorail later
 - [Attention follows progress](attention-follows-progress.md) — 25 Dec: tower attention rises only from what progresses the player (thaw, siege, pushing on); camping at base never raises it
 - [One combiner, mechanics elsewhere](one-combiner-mechanics-elsewhere.md) — 25 Dec DECIDED: after the combine, Coder 3 only combines; new mechanics on other PCs on a daily-refreshed copy; office PC on the work token for the holiday
+- [Enemy territory bases](enemy-territory-bases.md) — 26 Dec idea: machine-faith bases and operations in the biomes, some active, raid or not; Lead's proposal awaits his answer
