@@ -133,7 +133,7 @@ namespace GE.Survival.CrashWatch.EditorTools
               Say($"  2: Alt+R: {(CrashWatchRestart.Count > n1 ? "a restart" : "NO restart")}; took {CrashWatchRestart.LastTookS:0.0} s to load, the black held {CrashWatchRestart.LastHeldS:0.0} s more (ready {CrashWatchRestart.LastHeldOk}); why '{CrashWatchRestart.LastWhy}'"); yield return Seconds(4f); }
 
             // ===== 1. one more Play in the same editor (no domain reload in this project: the statics live on; NewPlay sets firstDone back) =====
-            Release55(); GateInput.End(); Say($"  1: Play is stopped and started again in the same editor (Enter Play Mode options: no domain reload)");
+            Release55(); GateInput.End(); Say($"  1: Play is stopped and started again in the same editor by the menu 'GE/CrashWatch/Play the Watcher walk (this Play only)' (Enter Play Mode options: no domain reload)");
             replay61 = true; play61 = 2; EditorApplication.isPlaying = false;
             while (replay61 || !EditorApplication.isPlaying) yield return null;   // runs out the old Play's frames; Step puts Play on again (Replay61)
             yield return First61("second_play", false);
@@ -146,7 +146,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             if (!replay61 || EditorApplication.isPlaying) return false;
             if (EditorApplication.isPlayingOrWillChangePlaymode) return true;
-            replay61 = false; Grab61("second.arm"); EditorApplication.isPlaying = true; return true;
+            replay61 = false; Grab61("second.arm"); EditorApplication.ExecuteMenuItem("GE/CrashWatch/Play the Watcher walk (this Play only)"); return true;   // the director's own way into Play (it sets PlayOn)
         }
 
         static string lastBeam61 = "";
@@ -178,19 +178,26 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             int axeSlot = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "axe") axeSlot = i;
             if (axeSlot < 0) { notDone55.Add("5: the axe not on his bar: the trunk not tried"); yield break; }
-            var tree = AllTrees56(out _).Where(t => t.Go && !t.Falling && AxeOf56(t) != null).OrderBy(t => Flat(t.At - pl.position).magnitude).FirstOrDefault();
-            if (tree == null) { notDone55.Add("5: no standing tree in an axe list"); yield break; }
-            var axe = AxeOf56(tree); Say($"  5: the tree: ({tree.At.x:0.0}, {tree.At.z:0.0}), {Flat(tree.At - pl.position).magnitude:0} m, '{tree.Name}'");
-            yield return Way55(tree.At + Flat(pl.position - tree.At).normalized * 1.5f, 1.0f, 240f);
-            var before = new HashSet<WoodPiece>(W0.W.Pieces); float tF = Time.time;
-            while (Time.time - tF < 150f && axe.Trees.Contains(tree) && !tree.Falling)
+            var cands = AllTrees56(out _).Where(t => t.Go && !t.Falling && AxeOf56(t) != null).OrderBy(t => (t.Name ?? "").Contains("dead") ? 1 : 0).ThenBy(t => Flat(t.At - pl.position).magnitude).Take(3).ToList();
+            if (cands.Count == 0) { notDone55.Add("5: no standing tree in an axe list"); yield break; }
+            WoodAxe.Standing tree = null; WoodAxe axe = null; var before = new HashSet<WoodPiece>(W0.W.Pieces);
+            foreach (var cand in cands)
             {
-                yield return GoF55(tree.At, 1.7f, 30f); if (!go30Ok) break;
-                if (!craft.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeSlot)); float t = Time.time; while (!craft.AxeInHand && Time.time - t < 2f) yield return null; }
-                var notch = tree.At + Vector3.up * 0.5f; yield return GateInput.LookAt(cam, notch, 1.2f, 200);
-                GateInput.Mouse(true); float tc = Time.time; int swHere = axe.SwingsFell;
-                while (axe.Trees.Contains(tree) && !tree.Falling && Time.time - tc < 60f) { Aim30(cam, notch, 1.5f); if (Time.time - tc > 8f && axe.SwingsFell == swHere) break; yield return null; }
-                GateInput.Mouse(false); yield return Seconds(0.3f); if (axe.SwingsFell == swHere) break;
+                tree = cand; axe = AxeOf56(tree); Say($"  5: the tree: ({tree.At.x:0.0}, {tree.At.z:0.0}), {Flat(tree.At - pl.position).magnitude:0} m, '{tree.Name}'");
+                yield return Way55(tree.At + Flat(pl.position - tree.At).normalized * 1.5f, 1.0f, 240f);
+                foreach (float h in new[] { 0.5f, 0.9f, 0.3f })
+                {
+                    if (!axe.Trees.Contains(tree) || tree.Falling) break;
+                    yield return GoF55(tree.At, 1.7f, 30f);
+                    if (!craft.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeSlot)); float t = Time.time; while (!craft.AxeInHand && Time.time - t < 2f) yield return null; }
+                    var notch = tree.At + Vector3.up * h; yield return GateInput.LookAt(cam, notch, 1.2f, 200);
+                    { var c = cam.Cam; var ray = new Ray(c.transform.position, c.transform.forward); Say($"  5: aiming at {h:0.0} m up the trunk: the ray from his view hits {(Physics.Raycast(ray, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore) ? $"'{hit.collider.name}' at {hit.distance:0.00} m" : "nothing within 4 m")}"); }
+                    GateInput.Mouse(true); float tc = Time.time; int swHere = axe.SwingsFell;
+                    while (axe.Trees.Contains(tree) && !tree.Falling && Time.time - tc < 60f) { Aim30(cam, notch, 1.5f); if (Time.time - tc > 8f && axe.SwingsFell == swHere) break; yield return null; }
+                    GateInput.Mouse(false); yield return Seconds(0.3f);
+                    Say($"  5: {axe.SwingsFell - swHere} swings counted at {h:0.0} m; felled {!axe.Trees.Contains(tree)}; the line '{W0.LastSay}'");
+                }
+                if (!axe.Trees.Contains(tree) || tree.Falling) break;
             }
             { float t = Time.time; while (tree.Falling && Time.time - t < 12f) yield return null; } yield return Seconds(0.8f);
             var log = W0.W.Pieces.Where(p => !before.Contains(p) && p.Kind == "log").OrderByDescending(p => p.Len).FirstOrDefault();
