@@ -58,7 +58,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         // what the crosshair is on: the game's own aimed thing, and the first collider on the screen's middle ray
         static string Cross59()
         {
-            var cam = T ? T.Camera : null; string aimed = W != null && W.Aimed != null ? W.Aimed.Name : "nothing";
+            var cam = T && T.Camera ? T.Camera.Cam : null; string aimed = W != null && W.Aimed != null ? W.Aimed.Name : "nothing";
             if (!cam) return $"aimed '{aimed}', no camera";
             var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); string hit = Physics.Raycast(ray, out var h, 8f, ~0, QueryTriggerInteraction.Ignore) ? $"'{h.collider.name}' at {h.distance:0.00} m" : "nothing within 8 m";
             var pl = T.Player.transform.position; return $"he stands at ({pl.x:0.00}, {pl.y:0.00}, {pl.z:0.00}), looking {cam.transform.forward.x:0.00},{cam.transform.forward.y:0.00},{cam.transform.forward.z:0.00}; the game's aimed thing '{aimed}'; the middle ray hits {hit}; the top line '{(W ? W.LastSay : "")}'; {Prompt59()}";
@@ -70,7 +70,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static string Beam59()
         {
-            var cam = T ? T.Camera : null; var pat = CrashWatchPatrol.I; var bm = GameObject.Find("drop beam (stand-in)"); var nm = GameObject.Find("drop name (stand-in)");
+            var cam = T && T.Camera ? T.Camera.Cam : null; var pat = CrashWatchPatrol.I; var bm = GameObject.Find("drop beam (stand-in)"); var nm = GameObject.Find("drop name (stand-in)");
             string Vis(GameObject g) { if (!g) return "NOT FOUND"; var rd = g.GetComponent<Renderer>(); var sp = cam ? cam.WorldToViewportPoint(g.transform.position) : Vector3.zero; bool inView = sp.z > 0 && sp.x > 0 && sp.x < 1 && sp.y > 0 && sp.y < 1; return $"active {g.activeInHierarchy}, renderer on {(rd ? rd.enabled : false)}, drawn by a camera {(rd ? rd.isVisible : false)}, in his view {inView} at ({sp.x:0.00}, {sp.y:0.00}), {(cam ? (g.transform.position - cam.transform.position).magnitude : -1):0.0} m from his eye"; }
             var tm = nm ? nm.GetComponent<TextMesh>() : null;
             return $"the beam: {Vis(bm)}; the name '{(tm ? tm.text : "?")}': {Vis(nm)}; the rifle {(pat && pat.RifleLies ? $"lies at ({pat.RifleAt.x:0.0}, {pat.RifleAt.z:0.0}), {Flat(pat.RifleAt - T.Player.transform.position).magnitude:0.0} m from him; lit by '{pat.RifleLitBy}' {pat.RifleLitM:0.0} m" : "does not lie")}; clock {(O && O.Clock != null ? O.Clock.Face : "?")}";
