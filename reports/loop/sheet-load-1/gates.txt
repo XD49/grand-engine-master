@@ -13,3 +13,14 @@ join2 (on 1f88dd04e)/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
 join2 (on 1f88dd04e)/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS
 join2 (on 1f88dd04e)/cw34: ok 4, CWPROBE RESULT cw34 seed 1: 1 FAILED
 p_off (on 1f88dd04e, no file)/cw34: CWPROBE RESULT cw34 seed 1: 2 FAILED
+e355da9f3 without my code, night 1/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 without my code, night 2/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 without my code, night 3/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code, file off, night 1/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code, file off, night 2/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code and file, night 1/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code and file, night 2/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code and file, night 3/cw34: CWPROBE RESULT cw34 seed 1: PASS, 1 stick, morning 07:12
+e355da9f3 my code and file/cw22: ok 32, CWPROBE RESULT cw22 seed 1: PASS
+e355da9f3 my code and file/cw29: ok 22, CWPROBE RESULT cw29 seed 1: PASS
+e355da9f3 my code and file/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS

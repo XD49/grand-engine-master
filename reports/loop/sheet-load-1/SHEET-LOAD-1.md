@@ -1,37 +1,68 @@
 # SHEET-LOAD-1: the game reads the balance sheet
 
-Branch `survival/sheet-load-1`, with the play branch joined in at 1f88dd04e. All runs are bot gates on seed 1. Nobody has played it.
+Branch `survival/sheet-load-1`, with the play branch joined in at e355da9f3. All runs are bot gates on seed 1. Nobody has played it.
 
 ## Weak points first
 
-1. **Two files must be kept in step.** The game reads `GrandEngine/Assets/StreamingAssets/Balance/numbers.csv`. That is a copy of Systems' `reports/systems/sys-sheet-1/numbers.csv`. A new export does nothing until it is copied there.
-2. **A saved clothes price can beat the sheet.** The clothes test panel (`ClothesTeach`) remembers its price slider on each PC and writes it at start. If that slider was ever moved on a PC, `clothes.cloth` may not hold there. The gates skip saved values, so they cannot show this. I read it in the code; I did not run it.
-3. **One bad row refuses the whole file.** The format asks for this. The game then runs on its own numbers and the panel says which row is bad.
-4. **It works in the crash world only.** The playgrounds keep their own numbers.
-5. **Some results are sums, not measurements.** Walk, run and swarm speed, the raid total and the rounds are worked out from settings. Nobody walks or picks anything up. Hits to kill and bite times were also done live.
-6. **The log flame is a small test fire.** One log burns among four that are held alight. It is not a fire in the crash hull.
-7. **A gate that changes a setting before Play is overwritten.** The loader puts the file's number in. A gate that sets it during Play keeps its own, and the panel then shows a difference (cw22 does this with the two patrol timers).
-8. **The night gate cw34 is red on this build, and also without the file.** The bot sticks on its way back from the wood pile with a lath in its hands. It touches the hull nose and the snow bank beside it (`COL_BERM_Wedge_Nose_Open`). The nearest boulder is 12.4 m away. Coder 3 has the lines. Files: `cw34_seed1_*.txt`.
-9. **cw30 was not run on the joined build.** On the build before the join it fails by chance, with and without the file (below).
-10. **F12 was not pressed by a key.** The gate turned on the HUD's test switch, which F12 sets.
+1. **It clashes with the newest play branch.** At 0b3b40d4e (restart on death, magazines in the pack) two files conflict: `CrashWatchPatrol.cs` and `CrashWatchRig.cs`. The spare magazines also work differently there. This page is about e355da9f3 only. The join and the gates must be done again.
+2. **Only three numbers were changed and seen to act:** `swarm.health`, `swarm.bite_every_s` and `world.start_hour` (21: the clock began at 21:01). For the other 98 the proof is that the setting holds the new number.
+3. **Two files must be kept in step.** The game reads `GrandEngine/Assets/StreamingAssets/Balance/numbers.csv`. That is a copy of Systems' `reports/systems/sys-sheet-1/numbers.csv`. A new export does nothing until it is copied there.
+4. **A saved clothes price can beat the sheet.** The clothes test panel remembers both its cloth prices on each PC and writes them at start. If a slider was ever moved on a PC, `clothes.cloth` and `clothes.cloth_no_coat` may not hold there. The gates skip saved values. I read this in the code; I did not run it.
+5. **The last good file is kept on each PC.**
+   - A PC that never loaded a good file has none. The game then runs on its own numbers.
+   - A last good file from before a new row was added is refused too, with the same result.
+   - Only the F12 panel and the log say that a file was refused.
+   - The bad and good files of this test were given by hand. The copy in the real place was not tested with a bad file there.
+6. **It works in the crash world only.** The playgrounds keep their own numbers.
+7. **Some results are sums, not measurements.** Walk, run and swarm speed, the raid total and the rounds are worked out from settings. Hits to kill and bite times were also done live.
+8. **The log flame is a small test fire.** One log burns among four that are held alight. It is not a fire in the crash hull.
+9. **A gate that changes a setting before Play is overwritten.** The loader puts the file's number in. A gate that sets it during Play keeps its own, and the panel then shows a difference (cw22 does this with the two patrol timers).
+10. **cw30 was not run on a joined build.** On the build before the join it fails by chance, with and without the file (below).
+11. **F12 was not pressed by a key.** The gate turned on the HUD's test switch, which F12 sets.
+
+## The night gate cw34: he sticks at the wood pile, with and without the loader
+
+All on e355da9f3, all in the same folder with the same settings. All eight nights ran to 07:12.
+
+| Build | Nights | Result | Sticks |
+|---|---|---|---|
+| Play branch, none of my code | 3 | 3 PASS | 1 in each, 02:23 to 02:26 |
+| My code, file switched off | 2 | 2 PASS | 1 in each, 02:23 and 02:27 |
+| My code and the file | 3 | 3 PASS | 1 in each, 02:23 to 02:24 |
+
+- He sticks at (-22.7, -152.2) on the way to the pile, his hands empty. He frees himself. The probe never had to help.
+- **So the loader does not cause this stick.** It is an open fault of the play branch.
+- Coder 3's three nights with the boulders out (07:57, 09:05, 10:16) show no stick. The first ran just before e355da9f3 was made; their folder also had changes that were not committed. I do not know why the two folders differ.
+- The log lists what lies within 0.7 m of him: the hull nose, the snow bank `COL_BERM_Wedge_Nose_Open`, and the unseen capsule round his own body. That is a list of what is near, not proof of what blocks him.
+
+**The older build, 1f88dd04e, was red.** That build still had the old test's boulders.
+
+| Build | Nights | Result |
+|---|---|---|
+| My code and the file | 1 | 1 failed, 15 sticks |
+| My code, file switched off | 1 | 2 failed, 27 sticks, dead at 04:45 |
+| Coder 3's nights without my code, boulders still in | 7 | 6 with no stick there; 1 with 11 sticks at the same place |
+
+- `-sheetOff` switches off the file, not my code. An earlier version of this page did not say so.
+- I have no full night of 1f88dd04e alone. My tries were paused by the play log or stopped early.
+- So whether my code made it worse on that old build stays open. On e355da9f3 it does not.
+
+**A hole in the gate:** cw34 stops after 1350 real seconds and can say PASS on a night that did not end. Count a night only if the log says `wood at the morning (07:12)`, or he died.
 
 ## Today's file changes nothing
 
 | Check | Without the file | With today's file |
 |---|---|---|
-| 100 numbers read where the game uses them | 100 values | the same 100 values |
+| 101 numbers read where the game uses them | 101 values | the same 101 values |
 | Numbers written | 0 | 0 |
 | Results that match the sheet | not worked out | 21 of 21 |
 
-The same holds on the build before the join and on the joined build.
-
-| Gate | Before the loader | With it, old build | With it, joined build |
-|---|---|---|---|
-| cw29 | PASS | PASS | PASS |
-| cw31 | PASS | PASS | PASS |
-| cw22 | 29 checks ok, then out of time (25 min) | PASS, 32 ok | PASS, 32 ok |
-| cw30 | 0 failed, died | 1 failed, died | not run |
-| cw34 | not run | not there yet | 1 failed; without the file 2 failed |
+| Gate | Before the loader (eb6c80a9f) | With it, same build | With it, on 1f88dd04e | With it, on e355da9f3 |
+|---|---|---|---|---|
+| cw29 | PASS | PASS | PASS | PASS |
+| cw31 | PASS | PASS | PASS | PASS |
+| cw22 | 29 checks ok, then out of time (25 min) | PASS, 32 ok | PASS, 32 ok | PASS, 32 ok |
+| cw30 | 0 failed, died | 1 failed, died | not run | not run |
 
 - cw22 now has 50 minutes. That is a change to the test, not the game.
 - cw30 was then run three times each way on the old build. It failed one check in 3 of 3 runs without the file and in 1 of 3 with it. The patrol kills the gate player while he carries wood. Six runs show a large effect, not a small one.
@@ -44,33 +75,40 @@ The real file was never changed. Each test used its own copy of the file.
 |---|---|---|
 | today, `swarm.health` 20 | 2 hits to kill | 2 hits to kill |
 | `swarm.health` 40 | 4 hits to kill | 4 hits to kill |
-| today, `swarm.bite_every_s` 1.1 | bites 3.33 to 3.35 s apart | 3.22 to 3.29 s apart |
-| `swarm.bite_every_s` 3 | bites 5.27 to 6.48 s apart | 5.36 to 6.80 s apart |
+| today, `swarm.bite_every_s` 1.1 (on 1f88dd04e) | bites 3.33 to 3.35 s apart | 3.22 to 3.29 s apart |
+| `swarm.bite_every_s` 3 (on 1f88dd04e) | bites 5.27 to 6.48 s apart | 5.36 to 6.80 s apart |
 
 - With health 40 the panel says `check.hits_small: sheet 2, game 4 hits`. See `sheet_hp40_seed1_panel.png`.
-- With all 100 numbers changed at once, all 100 read back as the file says.
-- A file with 12 as the start hour is refused: `world.start_hour 12 is outside 19 to 21`.
+- With all 101 numbers changed at once, all 101 read back as the file says. The clock began at 21:01.
+
+## A bad file
+
+- One bad row refuses the whole file, not even the good rows go in. The format asks for this.
+- **The game then uses the last good file.** Proof: the health 40 file was loaded, then a file with a bad row was given. The machines still took 4 hits. The panel says "THE FILE IS REFUSED: the last good one is in use, of 2026-12-25". See `sheet_lastgood_seed1_panel.png`.
+- With no last good file the game keeps its own numbers and says so. `facts41sheet_badnolast_seed1.txt` ends in 1 FAILED on purpose: it shows the refusal.
 - Nine kinds of bad file are refused with the reason. A name the game does not know is shown and the rest is loaded.
+- A file with 12 as the start hour is refused: `world.start_hour 12 is outside 19 to 21`.
 
 ## For Systems
 
-1. **A number is missing from the sheet:** `FrozenSettings.scrapsNoCoat` = 6, the cloth for warm clothes without the dead man's coat (`Camp/FrozenDead.cs`). It came with CLOTHES-CRAFT-1.
-2. **The log flame measures 56.84 minutes.** The sheet says 56.82. It needs a full fire: with only two burning neighbours the same log lasts 60.96 minutes.
-3. **One machine bites about every 3.3 s, not every 1.1 s.** 1.1 is the least time allowed between bites. Measured with one machine and the others killed.
-4. **Homes with more to them than `homes.csv` says:**
+1. **The log flame measures 56.84 minutes.** The sheet says 56.82. It needs a full fire: with only two burning neighbours the same log lasts 60.96 minutes (`runs/log_flame_60.96_oldbase.txt`).
+2. **One machine bites about every 3.3 s, not every 1.1 s.** 1.1 is the least time allowed between bites. Measured with one machine and the others killed.
+3. **Homes with more to them than `homes.csv` says:**
    - `fire.wood_lasts_x` has two homes, `CampSettings` and `WoodFireSettings`. The camp copies it once as it wakes, so the loader writes both.
    - `fire.wind_eats` also shows in `WoodFireSettings`, but `WindShelter` writes that each frame. The loader writes only the camp's.
    - `raid.group`, `raid.sides` and the two spawn distances are also kept in the raid clock's private plain settings. The loader writes both.
    - `world.start_hour` now goes to `CrashWatchSettings.startHour`, as your START-HOUR.md says. The noon switch for tests is not touched.
    - The patrol and the raid share one bite place, and one overwrites the other. The loader sets both before the swarm is remembered, and reads the raid's again after the raid begins.
    - The ammo case rows also hold the powder tin. The loader leaves the tin alone.
-5. `patrolHp` and `patrolBiteEveryS` are still in the code. The sheet's one number is written to both.
+4. `patrolHp` and `patrolBiteEveryS` are still in the code. The sheet's one number is written to both.
+5. **Coming with the newest play branch:** magazines lie in the pack. `rifle.most_spare` is then only how far he tops up, and there is a new number `magStack` (6 in one place of the pack) that the sheet does not have.
 
 ## How to use it
 
 - Copy the new `numbers.csv` to `StreamingAssets/Balance`, start the crash world, press F12.
 - Try another file without copying: start Unity with `-sheetFile <path>`. Switch the loader off with `-sheetOff`.
 - Gate: `-cw41 -cw19`. Options: `-cwSheetTag <name>`, `-cwSheetHomes` (read-back only), `-cwSheetBite` (times the bites).
+- The last good file lies in `numbers_last_good.csv`, in a `Balance` folder in the game's own data folder on that PC. A test file is never kept there. `-sheetLast <path>` uses another place, for tests.
 
 ## Code
 
@@ -78,4 +116,4 @@ The real file was never changed. Each test used its own copy of the file.
 - Small hooks in: `CrashWatchRig`, `CrashWatchPatrol`, `CrashWatchPanel`, `CrashWatchSettings`, `CrashWatchSleepers`, `NightScene`, `RaidClock`, `SwarmBreaker`, `SwarmRig`, `SwarmSleeper`.
 - The test panel's "back to defaults" button puts the sheet's numbers back in afterwards.
 - Test only, `CwProbe.cs`: a stuck bot says what it touches, and the gate switches the play log off, because the log pauses the game when another window is clicked.
-- Results: `facts41sheet_*.txt` (joined build), `gates.txt` and `cw30_runs.txt` (one line per run).
+- Results: `facts41sheet_*.txt` (on e355da9f3; the two bite files and `noon_refused` on 1f88dd04e). `runs/` has the full gate logs. `cw34_seed1_*.txt` are the two red nights on 1f88dd04e. `gates.txt` and `cw30_runs.txt` have one line per run.
