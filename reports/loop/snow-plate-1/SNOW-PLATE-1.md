@@ -5,7 +5,7 @@ Branch survival/snow-plate-1, on 0e64df285. Core/SnowPrints.cs only, and a check
 ## Weak points first
 - **The office's two numbers are not a gap to the snow.** I read at most 2 to 9 cm over the ground as it was. The office has since read its test's code: 0.47 m was measured straight down to the collider, the firm ground, with the loose snow still in it; 2.21 m was the height of the sheet's box. They measure again on this branch, over the drawn snow. Open until then.
 - **Night was not looked at.** All stills and both places are by day.
-- **Two of the check's limits were raised after runs that failed on them.** Height over the old ground: 3 cm, then 12 cm; the run before failed with 9 cm at b, and those points are the packed-snow look that was there before and stays. A new plate under 12 cm would pass this line. Bend at the edge: 0.02, then 0.08; it failed with 0.05. The fault itself was 0.33 (b) and 0.74 (a), so both would still be caught.
+- **Two of the check's limits were raised after runs that failed on them.** Height over the old ground: 3 cm, then 12 cm; the run before failed with 9 cm at b, and those points are beside packed snow, were there before the mend, and the Lead let the 6 cm of the last run stay (no decision names 9). A new plate under 12 cm would pass this line. Bend at the edge: 0.02, then 0.08; it failed with 0.05. The fault itself was 0.33 (b) and 0.74 (a), so both would still be caught.
 - The check runs on this branch, seed 1, not on db08a6aed.
 - Forced in the check and its stills: no raid, warmth and health held. In an earlier run the raid killed him at the face.
 - At place a the 115 s push pressed nothing new over the walk before it (same count of points). At place b it did.

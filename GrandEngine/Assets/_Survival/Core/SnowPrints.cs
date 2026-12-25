@@ -342,7 +342,7 @@ namespace GE.Survival.Core
             return n;
         }
 
-        // SNOW-PLATE: no print on ground steeper than he can stand on (his controller's limit, 50 deg): pushing at a face pressed a cut into
+        // SNOW-PLATE: no print on ground steeper than he can stand on (the move rules' limit, handed over each frame by Loop/WorldFeet; 50 deg without it): pushing at a face pressed a cut into
         // it whose walls ran up to the high side. The slope is of the snow as it was before any tread, so his own trench walls do not count;
         // a point on a cell's edge is refused if a cell on either side is too steep. 0 = everywhere, as before. Old prints stay as saved.
         [System.NonSerialized] public float SteepDeg = 50f;

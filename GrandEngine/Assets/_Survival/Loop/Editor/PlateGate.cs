@@ -11,7 +11,7 @@ namespace GE.Survival.Loop.EditorTools
 {
     // SNOW-PLATE (Coder 2): he walks by real keys against the foot of two steep faces in the crash world. Before he treads there and after, seen
     // through his own camera, and in numbers: how far the drawn trodden snow stands off the ground's own two triangles of each cell (its untouched
-    // top, so a print is never above it). Red if a snow point stands 12 cm or more above them (beside packed snow up to 9 cm is the old, approved look),
+    // top, so a print is never above it). Red if a snow point stands 12 cm or more above them (beside packed snow it stood up to 6 cm, which the Lead let stay on 12-25, and 9 cm in one run),
     // if the sheet's edge shades unlike the ground (bend 0.08 or more apart), or if snow is pressed on ground he cannot stand on.
     // Windowed:  -executeMethod GE.Survival.Loop.EditorTools.LoopTools.PlateGate
     public static partial class LoopTools
@@ -34,6 +34,8 @@ namespace GE.Survival.Loop.EditorTools
             var swarm = Object.FindAnyObjectByType<GE.Survival.Swarm.SwarmRig>(); var cold = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>();
             UnityEditor.EditorApplication.CallbackFunction hold = () => { if (swarm && swarm.Count > 0) swarm.Clear(); if (cold) { cold.Health = 100f; cold.Warmth = 100f; } }; UnityEditor.EditorApplication.update += hold;
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null; var body = rig.Player.GetComponent<MoveBody>(); var pr = body.Prints; var d = pr.Data;
+            // the limit follows the move rules' number, up and back down (set in memory for two moments, then put back)
+            { var cl = body.Settings.climb; float was0 = cl.handsToDeg, lim0 = pr.SteepDeg, want = Mathf.Max(body.Settings.slope.walkCapDeg, was0); cl.handsToDeg = 60f; yield return null; yield return null; float lim1 = pr.SteepDeg; cl.handsToDeg = was0; yield return null; yield return null; Check(lim0 == want && lim1 == 60f && pr.SteepDeg == want, $"the prints' steepest ground follows the move rules: {lim0:0} deg, {lim1:0} with the hands' top at 60, {pr.SteepDeg:0} after"); }
             foreach (var (nm, face) in new[] { ("a", new Vector2(22.5f, -154.9f)), ("b", new Vector2(20f, -133f)) })
             {
                 one.Move.Place(new Vector3(face.x + 12f, d.SurfaceHeight(face.x + 12f, face.y), face.y), 0f); yield return Seconds(3f);
@@ -108,7 +110,7 @@ namespace GE.Survival.Loop.EditorTools
                     int i = x.Key.x, j = x.Key.y; string P(int a, int b) => $"surface {d.SurfaceAt(a, b):0.00} was {(was.TryGetValue(d.Index(a, b), out var h1) ? h1 : 0f):0.00} loose {d.LooseAt(a, b):0.00} packed {d.PackedAt(a, b):0.00} pressed {d.PressedAt(a, b):0.00} hidden {pr.IsHidden(a, b)}"; var v = x.Item1.v; Physics.Raycast(v + Vector3.up * 5f, Vector3.down, out var hit, 20f, ~0, QueryTriggerInteraction.Ignore);
                     Debug.Log($"LOOPC PLATE {nm}: {x.Item1.up * 100f:0} cm over at ({v.x:0.0}, {v.y:0.00}, {v.z:0.0}) in '{x.Item1.who}', {(v.y - hit.point.y) * 100f:0} cm over the collider {(hit.collider ? hit.collider.name : "none")}; corners: [{P(i, j)}] [{P(i + 1, j)}] [{P(i, j + 1)}] [{P(i + 1, j + 1)}]");
                 }
-                Check(slope < 53f && deep < 0.02f, $"{nm} {how}: nothing is pressed on ground steeper than he can stand on (deepest there {deep * 100f:0} cm, steepest pressed cell {slope:0} deg)");
+                Check(slope < pr.SteepDeg + 3f && deep < 0.02f, $"{nm} {how}: nothing is pressed on ground steeper than he can stand on (deepest there {deep * 100f:0} cm, steepest pressed cell {slope:0} deg)");
                 Check(n > 200, $"{nm} {how}: he trod there ({n} drawn points)"); Check(most < 0.12f, $"{nm} {how}: the trodden snow lies on the ground as it was ({over} points stand off, most {most * 100f:0} cm)");
                 }
             }
