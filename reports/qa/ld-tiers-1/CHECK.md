@@ -1,3 +1,31 @@
+# Check: LD-TIERS-1, parts 8 and 9: height crossed with distance
+
+**PASS WITH NOTES.** The counts are right and the main answer holds: with gentle or middle steps every tier exists on all 20 seeds. Two things need fixing: on six seeds the top of the mountain is not tier 4, and the walking times are too short.
+
+Checked at `f4f5da141`: parts 8 and 9, `numbers_8_9.json`, the three scripts and the three maps. I counted the tiers again with my own code, from the Level Designer's height and distance files, for all 20 seeds and all five sets of steps. Newest park note: add 231.
+
+1. **On 6 of 20 seeds the top of the mountain is not tier 4, and the page does not say so.** This is rule AND with the middle steps. The walk to the top counts as 2.9 to 3.8 km there, under the 4.5 km step. The top is tier 3 on seeds 2, 3, 8, 10 and 11, and tier 2 on seed 6. The largest tier 4 patch is still on the same mountain, lower down, 14 to 141 m from the top at its nearest.
+2. **The walking times use the wrong speed.** The page says 2.6 m a second is "the game's walking speed". On `survival/sleeper-1` it is 1.5 x 1.45 = 2.18 (`MoveSettings.asset` lines 164 and 89, used in `MoveBody.cs:112`), and `Survival_Loop.unity` loads that file. The 2.6 is the older setting. So 10, 19 and 29 minutes become about 11, 23 and 34. The page calls its times the best case, and they are not.
+3. **The mountain will change.** Decided 25 Dec: the giant becomes a massif with a wide, high base (`giant-is-a-massif`). Every tier 4 number here is for the single peak. The page needs one line saying so.
+4. **The limits of the sight count are only in the message, not on the page.** It uses 1,500 places, up to 60 points on the patch, and a check about every 8 m.
+5. **Part 9 goes a, b, c, e.** There is no d, and no word on why.
+6. **My notes on parts 1 to 7 are still open.** See the older check below. The gate table is the main one.
+
+Holds up:
+
+- No difference in any share, patch count or largest patch: 400 tier rows against `numbers_8_9.json`.
+- Every tier exists on all 20 seeds with the gentle, middle and near straight-line steps. Seed 3 has no tier 4 with the steep steps.
+- The largest tier 4 patch is on the Watcher's mountain on all 20 seeds. I checked that its ground joins the top without going under 286 m. The direction is within 4.4°.
+- He cannot skip a tier. On all 20 seeds no ground of tier 1 touches tier 3 or 4, and no ground of tier 2 touches tier 4.
+- Using hands anywhere on the way, not only at the end, changes tier 4 by about 0.2 points of the land at most. So the way distance is measured does not decide the result.
+- The chance numbers are right: 0.2 %, 2 %, 12 % and 38 %.
+
+Not proved: the sight shares. I compared them with `numbers_8_9.json` but did not run them again.
+
+For the Lead: the answer "steady with gentle steps" can stand. The near straight-line steps (1, 1.8 and 2.5 km) put the top in tier 4 on all 20 seeds, since it is 2.9 km away or more. If a boss biome is to sit at the top of the mountain, note 1 matters: with walking distance and the middle steps, the top falls in a lower tier on about one seed in three.
+
+## Older check
+
 # Check: LD-TIERS-1, the 8 km land cut into 8 tiers
 
 **PASS WITH NOTES.** The main answer holds: tiers 2 and 3 are open and nothing can shut them. The gate table for tiers 4 to 7 is wrong in places, and the distance half of the order is not on the page.
