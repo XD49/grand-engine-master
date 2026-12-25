@@ -24,7 +24,8 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool Cw42w => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42wake") >= 0;
         static bool Cw42r => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42rise") >= 0 || Cw42l;
         static bool Cw42l => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42look") >= 0 || Cw42p;
-        static bool Cw42p => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42panel") >= 0;
+        static bool Cw42p => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42panel") >= 0 || Cw42push;
+        static bool Cw42push => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42push") >= 0;
         static bool Cw42 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42") >= 0 || Cw42o || Cw42w || Cw42r;
         static bool Cw43 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw43") >= 0;
         static Transform site42;
@@ -349,6 +350,25 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Walk42(Line(pl.position, hold), 30f, "to the foot of the face", false);
             Say($"  the crosshair ray at the foot, looking west: {Under()}");
             yield return Shot("at_the_foot", "at the foot of the face, as still 01");
+            if (Cw42push)
+            {   // 12-25 (Lead): push at the face as long as the rise run did: 3 tries of walking into it, then W 25 deg north, W 25 deg south, Shift+W, Space+W, 4 s each, then 10 m back east
+                var west = Vector3.left; float pushS = 0f;
+                for (int tr = 1; tr <= 3; tr++)
+                {
+                    var pts = new List<Vector3>(); for (float m = 0.75f; m <= 12f; m += 0.75f) { var q = pl.position + west * m; pts.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); }
+                    float tw = Time.time; yield return Walk42(pts, 20f, $"push try {tr}: west into the face", false); pushS += Time.time - tw;
+                    foreach (var (dir, shift, jump) in new[] { (Quaternion.Euler(0, -25, 0) * west, false, false), (Quaternion.Euler(0, 25, 0) * west, false, false), (west, true, false), (west, false, true) })
+                    {
+                        float t = Time.time, jt = -9f; GateInput.Hold(Key.W, true); if (shift) GateInput.Hold(Key.LeftShift, true);
+                        while (Time.time - t < 4f) { Aim30(cam, pl.position + dir * 20f + Vector3.up * 1.2f, 30f); if (jump && Time.time - jt > 1.2f) { jt = Time.time; yield return GateInput.Tap(Key.Space); } yield return null; }
+                        GateInput.Hold(Key.W, false); GateInput.Hold(Key.LeftShift, false); pushS += 4f; yield return Seconds(0.4f);
+                    }
+                    Say($"  push try {tr}: now at {P42(pl.position)}");
+                    var back = new List<Vector3>(); for (float m = 0.75f; m <= 10f; m += 0.75f) { var q = pl.position - west * m; back.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); }
+                    yield return Walk42(back, 20f, $"push try {tr}: back east", false);
+                }
+                Say($"  pushed at the face for about {pushS:0} s in all, as the rise run");
+            }
             yield return Walk42(Line(pl.position, A), 30f, "back to the spot of still 02", false);
             Say($"  the crosshair ray after: {Under()}");
             yield return Shot("after_he_walked_there", "the spot of still 02, AFTER he walked to the foot and back");
@@ -365,6 +385,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                 rows.Add((rd, worst, wAt, Mathf.Min((rd.bounds.ClosestPoint(P) - P).magnitude, (rd.bounds.ClosestPoint(hold) - hold).magnitude)));
             }
             Say($"  renderers that are NEW since he walked to the foot: {fresh.Count}");
+            if (Cw42push)
+            {
+                foreach (var x in rows.Where(x => x.near < 4f).OrderBy(x => x.near)) { var b = x.rd.bounds; Say($"    '{Path42(x.rd.transform)}': bounds {b.size.x:0.00} x {b.size.y:0.00} x {b.size.z:0.00} m from ({b.min.x:0.0}, {b.min.y:0.00}, {b.min.z:0.0}) to ({b.max.x:0.0}, {b.max.y:0.00}, {b.max.z:0.0}); its highest point above the ground collider {x.far:+0.00;-0.00} m at {P42(x.at)}; {x.near:0.0} m from the foot"); }
+                GateInput.End(); Say($"RESULT cw42push seed {T.Seed}: {shot} stills"); Done(0); yield break;
+            }
             foreach (var x in rows.OrderBy(x => x.near).Take(14))
             {
                 var mf = x.rd.GetComponent<MeshFilter>(); var b = x.rd.bounds; var col = x.rd.GetComponent<Collider>();
