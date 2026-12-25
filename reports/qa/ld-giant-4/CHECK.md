@@ -2,7 +2,7 @@
 
 **PASS WITH NOTES.** Every number on the page that I counted again agrees. The gap right of the crown is not only on seeds 1 and 5.
 
-Checked at `4865b3b83`, 25 Dec, park read to add 247. I read the page, the code change and both number files. I opened five of its eight pictures. I ran my own count on all 20 lands, now and last version. The land is the new 12 km land in the LD tools, not the game's land.
+Checked at `4865b3b83`, 25 Dec, park read to add 247. I read the page, the code change and both number files. I opened four of its eight pictures. I ran my own count on all 20 lands, now and last version. The land is the new 12 km land in the LD tools, not the game's land.
 
 1. **More seeds have the gap right of the crown.** The page names seeds 1 and 5, and add 247 orders the fill for those two. I measured how far the crest drops between the crown and the next block on its right. Seeds 1 and 5 drop 64 and 53 m. Seven other seeds drop more than seed 1:
 
@@ -26,6 +26,6 @@ Checked at `4865b3b83`, 25 Dec, park read to add 247. I read the page, the code 
 - The wall tops are less even: the crest changes about 20 m for each 40 m of ridge. It was about 9 m.
 - My notes on LD-GIANT-3 are worked in.
 
-**Not checked:** the light's share and the walks were not run again; maps of seeds 2 to 4 were not opened; I did not build the lands again from the code.
+**Not checked:** the light's share and the walks were not run again; maps of seeds 2 to 5 were not opened; I did not build the lands again from the code.
 
 **For the Lead:** add 247 fills the gap on seeds 1 and 5. Should it be a rule for every seed? By my count seeds 6, 11, 12, 13, 17, 18 and 20 drop more, and seed 8 has it on the left.
