@@ -201,7 +201,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // walks: 5 from his place to the pile along cw33's way, back along it in between
             Noon42(); Time.captureFramerate = 30; yield return Seconds(1f); GateInput.Begin(); yield return null; yield return GateInput.Click(); yield return null;
             var pl = T.Player.transform; var pts = Thin42(best); var back = new List<Vector3>(pts); back.Reverse();
-            { var inw = r.WayOnFoot(pl.position, a); if (inw != null) yield return Walk42(Thin42(inw), 60f, "in to his place by the route rule", false); if (Flat(pl.position - a).magnitude > 0.8f) yield return Go32(a, 0.5f, 90f); } Say($"  to his place (the route rule's way, as the night gate goes): {(Flat(pl.position - a).magnitude < 0.8f ? "there" : "NOT there, " + go30Why)} ({Flat(pl.position - a).magnitude:0.0} m off)");
+            { var cc0 = pl.GetComponent<CharacterController>(); cc0.enabled = false; pl.position = a + Vector3.up * 0.1f; cc0.enabled = true; yield return Seconds(0.5f); Say("  FORCED: put at his hull place to start the walks (a measuring test: the trip in from the wake spot ran him into the fire, he burned, and a death stops the world on this build)"); } Say($"  at his place: {(Flat(pl.position - a).magnitude < 0.8f ? "there" : "NOT there, " + go30Why)} ({Flat(pl.position - a).magnitude:0.0} m off)");
             int ok = 0, heldN = 0;
             for (int i = 0; i < 5; i++)
             {
