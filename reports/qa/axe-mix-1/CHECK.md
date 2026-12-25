@@ -1,3 +1,33 @@
+# Check: AXE-MIX-1, the two-handed round
+
+**PASS WITH NOTES.** The numbers on the page match the gate's lines, and both hands are on the handle in the pictures. What happens at wood further away is not tested, and one blow hints at a limit.
+
+Checked at `8b62c6712` on `survival/axe-mix-1`: the page, the code change, the gate's lines, all 20 stills, and parts of the four films in Coder 5's folder, some of it frame by frame. I ran no Unity. Newest park note read: add 229.
+
+## Findings
+
+1. **Both cuts were tested at one distance only, and blow 4 already falls short.** In overhead blow 4 the wood is 4 cm further from his shoulder (0.67 m, not 0.63). The head stops 5 cm short and the handle turns 6 degrees, so the hands did not both get where they were sent.
+   - The game lets him cut a tree up to 2.6 m and a log up to 2.4 m from his chest (`WoodAxe.cs:32`). The test stood him 1.34 m from the tree and sent him to 1.0 m from the log.
+   - `LoopGrip.cs` says it itself: an arm at its full length stops short. So from further away the axe may hit the air while the wood takes the damage. That is read from the code, not seen.
+   - Asked for: the same gate line with him at about 1.5, 2.0 and 2.5 m.
+2. **"Not proved" lost three lines from the last check.** Cutting while he walks, slow frames, and wood nearer or further. Walking matters more now: `MixBody.cs:633` turns his hips to the walker's facing in every chop, also when he walks.
+3. **After each of the first five sideways hits the axe goes back to the trunk a second time.** In the side film, about 0.4 s after blow 2, the head rises and rests at the trunk at chest height for about 0.2 s, with the blade turned away from it (frames 76 to 80). No damage is counted. The page does not say it. I cannot tell from the film if it goes into the trunk.
+4. **The stills lost their text.** The last round's stills said on the picture what the test had placed. These 20 say nothing. The page lists it (point 14), but the rule is on the still. The page says it for the films only (point 9).
+5. **The page's words on the overhead hit do not fit the stills.** It says the arms look stretched far forward. In all four side stills the arms are folded and the end of the handle is at his neck.
+6. **The two body changes have no gate line.** The hips were 57 degrees off the wood before; the page gives no number for after, and the gate prints none. The wrists were 0.66 m apart before; no number for after either.
+7. **The sleeper gate's red line has no new log in git.** The lines file is the one from the last round. The page says red with the same number; I cannot check it for this commit.
+8. **Lines that can no longer fail:** palm to handle, left palm, and the hand's turn. Coder 5 says so. They must not be read as proof of the grip.
+
+**Closed from the last check:** both hands on the handle; the 29 cm foot step (now 15 x 7 cm left, 27 x 9 cm right in the overhead cut, and the page says so). The 116 degree turn is gone with the code that made it; its cause was never found, and the page says that.
+
+**Holds up:** head to wood 0 cm in 6 of 6 and 0 to 5 cm in 4 of 4; carried 29 to 34 cm and 79 to 92 cm; 1.50 s from blow to blow; the tree falls at its own 6. Gate passed with 0 errors, padcarry green, the old Loop gate has the same 11 red lines. It merges without a clash with `survival/sleeper-1` at `16c32a84f`.
+
+**Not proved:** a slope, the rifle in his hands, a thicker tree (the page says these three), and the three in note 2.
+
+**For the Lead:** the four old films are still in this branch's history, so how it is merged is still your call. Films to watch: `films/axe_*_twohand.mp4` in Coder 5's folder.
+
+## Older check
+
 # Check: AXE-MIX-1, the three notes
 
 **PASS WITH NOTES, as a stand-in.** The three things I asked for are done. The new measure shows one thing nobody has explained yet.
