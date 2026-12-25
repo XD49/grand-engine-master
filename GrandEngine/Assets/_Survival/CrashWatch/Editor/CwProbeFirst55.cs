@@ -19,7 +19,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     // Every still is the Game view as the player sees it, HUD included (ScreenCapture), into reports/office/first-ten-1/stills/.
     public static partial class CwProbe
     {
-        static bool Cw55 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw55") >= 0 || Cw56;
+        static bool Cw55 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw55") >= 0 || Cw56 || Cw59;
         static string dir55, lastFile55 = ""; static int shots55; static readonly List<string> notDone55 = new List<string>(); static int logs55; static WoodPiece piece55; static string lastLog55 = "";
         static void Log55(string m, string st, LogType t) { if (m.StartsWith("CWPROBE")) return; logs55++; lastLog55 = (t == LogType.Log ? "" : t + ": ") + (m.Length > 160 ? m.Substring(0, 160) : m); }
 
