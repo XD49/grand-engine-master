@@ -1,4 +1,29 @@
-# Check: LD-BIOME-1 at 12 km, fourth version (Level Designer)
+# Check: LD-BIOME-1 at 12 km, fifth version (Level Designer)
+
+**PASS WITH NOTES.** Both claims I sent back are repaired. The page's number for bosses near their limit is too low.
+
+Checked at `7e5cc7a9a`, park read to add 259. I counted all 50 maps and all 300 rail lines again with my own code, and opened all three pictures. The land is the 12 km land in the LD tools, not the game's land.
+
+1. **"Within 250 m of the walk limit on 17 and 8 of 50 seeds" counts only the fixed limit.** The page's table gives two limits: 1.5 times the boss before, and a fixed distance. With both, boss 2 is near its limit on 18 seeds and boss 3 on 20. The last version counted both (22 and 24). So the page looks better than it is.
+2. **Add 255 and 256 are newer than this page.** The director made the mountain top its own biome, and asked for one or two rare small boss biomes in each tier. So "Dark crown" as a repeating kind, and one boss a tier, are out of date.
+3. **The tier borders come from LD-GIANT-5.** They still have even curves over 400 m. See `reports/qa/ld-giant-5/CHECK.md`.
+4. **Small: 36 of 300 rail lines turn back by more than 135° within 400 m.** None does it more than twice. They are wide turns, not the old zigzags. The page does not mention them.
+
+**Holds up, by my own count:**
+- Borders inside a tier: 189 m at most on 50 of 50 seeds, with every point as a start.
+- Rail: 6 % on all 300 lines. The sharpest corner is 26.6°, and a curve of 62 m fits in each. No line crosses itself or comes back beside itself.
+- The cuts: 172 lines need 4 m or less, 283 need 8 m or less, 12.6 m at worst on seed 46. 19 seeds stay within 4 m on all six lines, 46 within 8 m.
+- Every line ends in the sub-biome it is meant for. The picture now shows every point.
+- Every sub-biome has 1 km² and a patch of 28 ha on 50 of 50 seeds. The least numbers match the table. None crosses its tier.
+- Each boss is 1.5 times as far as the one before, on foot, on 50 of 50 seeds.
+- `erase_test.json`: 56 tests, none short, no tier changed. I read the file and did not run them again. The page says that it tests the rule alone.
+
+**Not checked:** rivers and snow on the rail lines (the page leaves them out too).
+
+---
+
+## Older check
+### Check: LD-BIOME-1 at 12 km, fourth version (Level Designer)
 
 **SEND BACK, for two claims.** The borders inside a tier still run straight for more than 200 m. The 6 % rail is reached by zigzags that no train can follow. The 14 sub-biomes hold on all 50 seeds.
 
