@@ -26,7 +26,7 @@ namespace GE.Survival.CrashWatch
 
         // not SubsystemRegistration: a restart runs those, and the count must live through it
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { firstUp = false; CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; GE.Survival.FireScene.WoodFireRig.KeysOff = () => BlackUp || CrashWatchDeath.Down; /* the office 12-26: a dead man took a tree (F worked in the 2.2 s of his fall); the wood's keys are dead while he is down and while the black is up */ if (CrashWatchRig.PlayOn) FirstStart(); /* the office 12-25: the first 0.3 s of a Play showed the world before the start line (daylight, a rifle on him). The black now comes before the scene loads; the rig's first frame asks too, for a Play switched on later */ }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; KeysHook(); /* the office 12-26: a dead man took a tree (F worked in the 2.2 s of his fall); the wood's keys are dead while he is down and while the black is up */ if (CrashWatchRig.PlayOn) FirstStart(); /* the office 12-25: the first 0.3 s of a Play showed the world before the start line (daylight, a rifle on him). The black now comes before the scene loads; the rig's first frame asks too, for a Play switched on later */ }
         static bool FromKey() => Go("Alt+R");
 
         /// <summary>Loads the sleeper world again. False: this is not the sleeper world, nothing is done</summary>
@@ -81,6 +81,42 @@ namespace GE.Survival.CrashWatch
         static void BlackCam(GameObject go) { var c = go.AddComponent<Camera>(); c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Color.black; c.cullingMask = 0; c.depth = -100f; c.allowHDR = false; c.allowMSAA = false; c.useOcclusionCulling = false; }
         public static int FirstInputHeld { get; private set; } public const string BlackStartKey = "GE.CW.blackStart.realScene"; public static int BlackStartFrames { get; private set; } = -1; static bool firstUp; /// <summary>the black screen is up (first start or restart): no key of the wood, no move, no look</summary>
         public static bool BlackUp => driver || firstUp;
+        /// <summary>The Lead 12-26, ONE switch: his keys and his mouse are dead from the moment he falls, through the death line and the black, until "ready" after the restart; the same in the first start's black and after Alt+R. Only Alt+R, Alt+F5 and Alt+F9 stay live.
+        /// It is done where the keys come in (the input system's events), so no script of the game has to ask.</summary>
+        public static bool KeysDead => driver || firstUp || CrashWatchDeath.Down;
+        public static int KeysDropped { get; private set; }
+        static readonly Key[] liveKeys = { Key.LeftAlt, Key.RightAlt, Key.R, Key.F5, Key.F9 };
+        static bool keysHooked, keysWereDead;
+        static void KeysHook()
+        {
+            KeysDropped = 0; keysWereDead = false; if (keysHooked) return; keysHooked = true;
+            InputSystem.onBeforeUpdate += () =>
+            {
+                bool dead = Application.isPlaying && CrashWatchRig.PlayOn && KeysDead; if (dead == keysWereDead) return; keysWereDead = dead; if (!dead) return;
+                // what he holds at that moment is let go (W held as he fell walked him on)
+                var kb = Keyboard.current; if (kb != null) InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(System.Array.FindAll(liveKeys, k => kb[k].isPressed)));
+                var ms = Mouse.current; if (ms != null) InputSystem.QueueStateEvent(ms, new UnityEngine.InputSystem.LowLevel.MouseState { position = ms.position.ReadValue() });
+            };
+            InputSystem.onEvent += (ev, dev) =>
+            {
+                if (!keysWereDead || !Application.isPlaying) return;
+                bool state = ev.IsA<UnityEngine.InputSystem.LowLevel.StateEvent>(), delta = ev.IsA<UnityEngine.InputSystem.LowLevel.DeltaStateEvent>(); if (!state && !delta) return;
+                if (dev is Mouse m)
+                {
+                    if (state && !delta) { bool any = false; foreach (var c in new InputControl<float>[] { m.leftButton, m.rightButton, m.middleButton }) if (c.ReadValueFromEvent(ev, out float v) && v > 0.5f) any = true;
+                        if (m.delta.ReadValueFromEvent(ev, out Vector2 d) && d != Vector2.zero) any = true; if (m.scroll.ReadValueFromEvent(ev, out Vector2 sc) && sc != Vector2.zero) any = true; if (!any) return; }
+                    ev.handled = true; KeysDropped++; return;
+                }
+                if (dev is Keyboard kb)
+                {
+                    if (delta) { ev.handled = true; KeysDropped++; return; }
+                    bool other = false; var live = new List<Key>();
+                    foreach (var k in kb.allKeys) { if (k == null || !k.ReadValueFromEvent(ev, out float v) || v < 0.5f) continue; if (System.Array.IndexOf(liveKeys, k.keyCode) >= 0) live.Add(k.keyCode); else other = true; }
+                    if (!other) return;
+                    ev.handled = true; KeysDropped++; InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(live.ToArray()));
+                }
+            };
+        }
         IEnumerator RunFirst()
         {
             float h0 = Time.realtimeSinceStartup; int okFrames = 0; string state = "";
