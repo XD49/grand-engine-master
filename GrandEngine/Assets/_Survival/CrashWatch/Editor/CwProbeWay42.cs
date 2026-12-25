@@ -363,10 +363,10 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     var pts = new List<Vector3>(); for (float m = 0.75f; m <= 12f; m += 0.75f) { var q = pl.position + west * m; pts.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); }
                     float tw = Time.time; yield return Walk42(pts, 20f, $"push try {tr}: west into the face", false); pushS += Time.time - tw;
-                    foreach (var (dir, shift, jump) in new[] { (Quaternion.Euler(0, -25, 0) * west, false, false), (Quaternion.Euler(0, 25, 0) * west, false, false), (west, true, false), (west, false, true) })
+                    foreach (var (pdir, shift, jump) in new[] { (Quaternion.Euler(0, -25, 0) * west, false, false), (Quaternion.Euler(0, 25, 0) * west, false, false), (west, true, false), (west, false, true) })
                     {
                         float t = Time.time, jt = -9f; GateInput.Hold(Key.W, true); if (shift) GateInput.Hold(Key.LeftShift, true);
-                        while (Time.time - t < 4f) { Aim30(cam, pl.position + dir * 20f + Vector3.up * 1.2f, 30f); if (jump && Time.time - jt > 1.2f) { jt = Time.time; yield return GateInput.Tap(Key.Space); } yield return null; }
+                        while (Time.time - t < 4f) { Aim30(cam, pl.position + pdir * 20f + Vector3.up * 1.2f, 30f); if (jump && Time.time - jt > 1.2f) { jt = Time.time; yield return GateInput.Tap(Key.Space); } yield return null; }
                         GateInput.Hold(Key.W, false); GateInput.Hold(Key.LeftShift, false); pushS += 4f; yield return Seconds(0.4f);
                     }
                     Say($"  push try {tr}: now at {P42(pl.position)}");
