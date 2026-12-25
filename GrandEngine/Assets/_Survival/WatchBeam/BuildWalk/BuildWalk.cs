@@ -32,7 +32,9 @@ namespace GE.Survival.WatchBeam
         IEnumerator Wait(float s) { float u = Time.time + s; while (Time.time < u) yield return null; }
         IEnumerator Tap(Key k) { Hold(k, true); yield return null; yield return null; yield return null; Hold(k, false); yield return null; yield return null; yield return null; }
         IEnumerator Still(string n) { yield return new WaitForEndOfFrame(); stills++; ScreenCapture.CaptureScreenshot(Path.Combine(to, n + ".png")); Say($"still {n}: weather {O.Snow.Weather.Kind}, watcher {(GazeRig.I ? GazeRig.I.State.ToString() : "none")}"); yield return null; yield return null; }
-        IEnumerator Beam() { yield return Still("beam_on_him"); yield return Wood("beam", null); }
+        IEnumerator Beam() { yield return Still("beam_on_him"); // then the same light with wood in view: he turns to the nearest wood on the snow (his place and the light stay)
+            var wf = FindAnyObjectByType<WoodFireRig>(); var near = wf.W.Pieces.Where(p => p != null && !p.Held).OrderBy(p => Flat(p.Mid - Me).magnitude).FirstOrDefault(); if (near == null) yield break;
+            float q = Time.time + 0.7f; while (Time.time < q) { Look(near.Mid, 38f); yield return null; } Say($"the nearest wood lies {Flat(near.Mid - Me).magnitude:0.0} m from him; the light: strength {WatchBeamRig.I.Strength:0.00}, watcher {GazeRig.I.State}"); yield return Wood("in the Watcher's light", "beam_wood"); }
         // ---- the wood, drawn on its own batch layer: one frame held still (time 0), drawn over and over. "before" (layer 0) only where the layer can be changed: a proof compile, never the game ----
         readonly HashSet<Light> dark = new HashSet<Light>(); Color32[] cap;
         void Darken(UnityEngine.Rendering.ScriptableRenderContext c, List<Camera> l) { foreach (var x in dark) if (x) x.enabled = false; }
@@ -56,6 +58,18 @@ namespace GE.Survival.WatchBeam
             const UnityEngine.Rendering.BatchCullingViewType C = UnityEngine.Rendering.BatchCullingViewType.Camera, L = UnityEngine.Rendering.BatchCullingViewType.Light;
             var f = typeof(WoodDraw).GetField("BatchLayer"); bool can = !f.IsLiteral; float ts = Time.timeScale; Time.timeScale = 0f; unrest = 0; var hud = FindObjectsByType<Canvas>().Where(c => c.enabled).ToArray(); foreach (var c in hud) c.enabled = false; for (int i = 0; i < 5; i++) yield return null;
             yield return Cap(png); var after = cap; yield return Cap(); var again = cap; Color32[] before = null; if (can) { f.SetValue(null, (byte)0); yield return Cap(png == null ? null : png + "_before"); before = cap; f.SetValue(null, (byte)1); }
+            if (can)
+            { // some of the picture moves though time stands still (flames, his light's air): 12 pictures of each layer, taken in turn; a pixel counts only when the two layers' ranges do not meet
+                int n = after.Length * 3; var lo = new byte[2][]; var hi = new byte[2][]; for (int l = 0; l < 2; l++) { lo[l] = new byte[n]; hi[l] = new byte[n]; for (int i = 0; i < n; i++) lo[l][i] = 255; }
+                for (int k = 0; k < 24; k++)
+                {
+                    int l = (k + k / 2) % 2; f.SetValue(null, (byte)l); for (int i = 0; i < 4; i++) yield return null; yield return new WaitForEndOfFrame(); var x = ScreenCapture.CaptureScreenshotAsTexture(); var c = x.GetPixels32(); Destroy(x);
+                    for (int i = 0; i < c.Length; i++) { int j = i * 3; Put(l, j, c[i].r); Put(l, j + 1, c[i].g); Put(l, j + 2, c[i].b); }
+                }
+                f.SetValue(null, (byte)1); int apart = 0, top = 0, moving = 0; for (int i = 0; i < after.Length; i++) { int g = 0; bool mv = false; for (int j = i * 3; j < i * 3 + 3; j++) { g = Mathf.Max(g, Mathf.Max(lo[0][j] - hi[1][j], lo[1][j] - hi[0][j])); mv |= hi[1][j] - lo[1][j] > 0; } if (g > 0) apart++; if (mv) moving++; top = Mathf.Max(top, g); }
+                Say($"WOOD {name}, 12 pictures of each layer in turn: {apart} of {after.Length} pixels lie apart, by at most {top} of 255; {moving} pixels move by themselves in the 12 of layer 1");
+                void Put(int l, int j, byte v) { if (v < lo[l][j]) lo[l][j] = v; if (v > hi[l][j]) hi[l][j] = v; }
+            }
             View(L); yield return Cap(); var none = cap; View(C, L); var wood = new bool[after.Length]; int px = 0; for (int i = 0; i < wood.Length; i++) if (D(after[i], none[i]) > 2) { wood[i] = true; px++; }
             Say($"WOOD {name}: {wf0()} instances drawn; wood pixels {px}. " + (can ? $"Layer 0 (before) against 1 (after): whole picture {Differ(before, after)}; wood pixels {Differ(before, after, wood)}. " : "") + $"The same twice: {Differ(after, again)}");
             var lights = FindObjectsByType<Light>().Where(l => l.enabled && l.gameObject.activeInHierarchy).ToArray(); UnityEngine.Rendering.RenderPipelineManager.beginContextRendering += Darken;
@@ -102,6 +116,16 @@ namespace GE.Survival.WatchBeam
             Hold(Key.W, false); Hold(Key.LeftShift, false); Hold(Key.D, false); yield return Wait(0.4f);
             Say($"walked to {what}: {walked:0} m in {Time.time - a:0} s, {Flat(goal - Me).magnitude:0.0} m from it, stuck {stuck}{(way == null ? ", no way by the route rule: the straight line" : "")}");
         }
+        // the crosshair on the hull fire's hottest wood, as a player looks at the fire he feeds; the game counts wood as "on the fire" only near the crosshair
+        IEnumerator AimAtFire(WoodFireRig wf, float forS)
+        {
+            float u = Time.time + forS; while (Time.time < u)
+            {
+                float top = 0f; Vector3 at = R.HullFireAt; foreach (var p in R.HullFireWood) if (p != null && p.S != null && !p.Held) for (int i = 0; i < p.S.Length; i++) if (p.S[i].Kw > top) { top = p.S[i].Kw; WoodFire.SegEnds(p, i, out var a, out var b); at = (a + b) * 0.5f; }
+                var cam = Camera.main ? Camera.main.transform : null; if (cam && T.Camera) { var d = at - cam.position; T.Camera.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; T.Camera.Pitch = Mathf.Atan2(-d.y, Flat(d).magnitude) * Mathf.Rad2Deg; }
+                yield return null;
+            }
+        }
         // which materials the game has made by now, and whether their shader runs here
         void Count()
         {
@@ -132,8 +156,12 @@ namespace GE.Survival.WatchBeam
             {
                 trip++; yield return Go("the wood pile", R.PileAt, 1.3f, 60f); Look(R.PileAt, 35f); yield return Wait(0.6f); if (trip == 1) yield return Still("5_wood_pile");
                 var piece = R.PileWood.FirstOrDefault(p => p != null && !p.Held && wf.W.Pieces.Contains(p)); bool took = piece != null && wf.TakeIntoHand(piece); yield return Wait(0.8f);
-                yield return Go("the rifle's place", pat.RifleAt, 0.8f, 60f); yield return Go("the hull fire", R.HullBodyAt, 0.4f, 60f); float u = Time.time + 1.6f; while (Time.time < u) { Look(R.HullFireAt, 40f); yield return null; }
-                int f0 = wf.Fed; bool laid = took && wf.SetDown(); yield return Wait(1f); Say($"trip {trip}: a piece taken {took}, set down {laid}, the game counts it on a fire {wf.Fed > f0}; the hull fire {HullKw():0.0} kW");
+                yield return Go("the rifle's place", pat.RifleAt, 0.8f, 60f); yield return Go("the hull fire", R.HullBodyAt, 0.4f, 60f); yield return Tap(Key.F12); yield return AimAtFire(wf, 3.5f); // F12 (a real press): the fire's own words show only behind it
+                int f0 = wf.Fed; float kw0 = HullKw(), hot = piece != null ? R.HotNear(piece, out _) : -1f; string w0 = wf.LastWords; float l0 = wf.LastLeftS; if (trip == 1) yield return Still("8_before_feeding");
+                yield return Tap(Key.Q); yield return null; string said = wf.LastSay; bool laid = took && !wf.Hands.Contains(piece); yield return AimAtFire(wf, 1f);
+                Say($"trip {trip}: a piece taken {took}, Q: set down {laid}, the game says '{said}', counts it on a fire {wf.Fed > f0}; the crosshair was {hot:0.00} m from hot wood; the hull fire {kw0:0.0} kW");
+                if (laid) { float q = Time.time; while (Time.time - q < 45f && !piece.AnyHot) yield return AimAtFire(wf, 0.2f); yield return AimAtFire(wf, 6f); Say($"  {Time.time - q:0} s later: that piece burns {piece.AnyHot}; the hull fire {HullKw():0.0} kW; its words '{w0}' ({l0:0} s left) before, '{wf.LastWords}' ({wf.LastLeftS:0} s left) now, dawn in {wf.LastToDawnS:0} s"); if (trip == 1) yield return Still("9_fed"); }
+                yield return Tap(Key.F12);
                 yield return Go("where he woke, in the open", R.SpawnAt, 1f, 90f, 40f); if (!prints) { prints = true; Look(R.HullBodyAt, 45f); yield return Wait(1f); yield return Still("6_footprints"); // back along the way he came
                     if (GazeRig.I) { bool called = GazeRig.I.Call(Me); Say($"FORCED: the Watcher called to him by the game's own call: {called}"); float q = Time.time + 90f; while (Time.time < q && !beamShot) yield return null; Say($"its light is on him: {beamShot}, state {GazeRig.I.State}"); yield return Wait(1f); } }
                 Look(R.HullBodyAt, 5f); float stand = Time.time + 20f; while (Time.time < stand) yield return null; Count();
