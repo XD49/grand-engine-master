@@ -35,18 +35,18 @@ def day():
     def go(end,rate):
         nonlocal a,t
         while t<end-1e-9: t+=dt; a=max(0,min(100,a+rate*dt)); out.append((t,a))
-    go(2,-5); go(7,2); a+=10; out.append((t,a)); go(9,0); go(11,44); go(12,-120); go(16,2); go(20,-5); return out
+    go(2,-5); go(7,2); a+=10; out.append((t,a)); go(9.33,0); go(11,44); go(12,-120); go(16,2); go(20,-5); return out
 def page_b():
     p=Plot(1728,430,20,110,range(0,21,2),range(0,101,20),"minutes of one day","Attention, 0 to 100"); d=day()
     for i,f in enumerate(FROM): p.line([(0,f),(20,f)],"#7d8d97",f"level {i+1} from {f}",0,"5 6")
     p.line(d,"#e0893a")
     for x,y,t,an in((1,5,"home","middle"),(4.4,12,"walks in the open","middle"),(6.8,25,"enters a new ring: +10","end"),(8.1,12,"in trees: stands still","middle"),(9.8,66,"the core thaws, and the light is on him","end"),(11.9,66,"hides behind rock: free","start"),(14,12,"walks home","middle"),(18.6,5,"home again","middle")): p.text(x,y,t,a=an)
     return f"""{CSS}<h1>Attention: only going forward raises it</h1><div class=g style="margin-top:8px">Counted, not played. Orange = Systems' stand-ins.</div>
-<h2>One day with one sleeper, counted with the stand-ins</h2>{p.svg()}
+<h2>One day with one sleeper. He is found about 20 seconds into the thaw</h2>{p.svg()}
 <h2>What moves the number</h2><div class=r>
 <div class="c n"><b>Raises it</b><table><tr><td>Walking in the open<td class=o>+2 a minute<tr><td>A shot, while no raid runs<td class=o>+0.5<tr><td>Into a new ring, once<td class=o>+10<tr><td>Core thaws, tier 1<td class=o>+20 a minute<tr><td>Core thaws, tier 2<td class=o>+10 a minute<tr><td>In the Watcher's light<td>+24 a minute, in the game<tr><td>The light finds him again<td>+10, in the game</table></div>
 <div class=c><b>Never raises it</b><table><tr><td>Staying, camping, sleeping at home<td>decided<tr><td>Fire, crafting, building at home<td class=o>Systems' reading<tr><td>Shots during a raid<td class=o>Systems' pick<tr><td>A running factory at home<td class=o>OPEN</table></div>
-<div class=c><b>Lowers it</b><table><tr><td>Behind rock, a wall or a roof<td>&minus;2 a second, decided<tr><td>In trees or a blizzard<td>&minus;1 a second, decided<tr><td>At home, no raid<td class=o>&minus;5 a minute<tr><td>He escapes, or he dies<td>to 0, in the game</table><div class="t o">Within 100 m of a thawing core it does not fall under the number the siege began at.</div></div></div>
+<div class=c><b>Lowers it</b><table><tr><td>Behind rock, a wall or a roof<td>&minus;2 a second, decided<tr><td>In trees or a blizzard<td>&minus;1 a second, decided<tr><td>At home, no raid<td class=o>&minus;5 a minute<tr><td>He escapes, or he dies<td>to 0, in the game</table><div class="t o">Within 100 m of a core that a fire is thawing, it does not fall under the number the siege began at. This changes the approved hiding times there.</div><div class=t>Hiding lowers it only after he is found. Before that it stands still.</div></div></div>
 <h2>What follows</h2><div class=r><div class=c><b>10 minutes</b><div class=t>of walking in the open, and the light comes looking</div></div><div class=c><b>40 shots</b><div class=t>do the same</div></div><div class=c><b>One night at home</b><div class=t>takes away 50</div></div></div>"""
 def page_c():
     X=lambda m:60+m*52.0; H=330
@@ -57,7 +57,7 @@ def page_c():
 <h2>One day after a raid in the morning, as long as today's</h2>{svg}
 <h2>Who comes for the loot</h2><div class=r>
 <div class=c><b>The player</b><div class=t>He walks over a part and has it.</div><div class="t g">A raid ends only when he escapes. So he picks up during the raid, or he comes back.</div></div>
-<div class="c n"><b>Scavengers</b><div class=t>Small robots. He must fight them. Decided.</div><div class="t o">2 of them, 3 minutes after the fight. As tough as two small machines each. Killed, they drop what they took.</div><div class="t o">One pair also roams by day.</div></div>
+<div class="c n"><b>Scavengers</b><div class=t>Robots that come to loot. He must fight them. Decided.</div><div class="t o">Small, 2 of them, 3 minutes after the fight. As tough as two small machines each. Killed, they drop what they took.</div><div class="t o">One pair also roams by day.</div></div>
 <div class="c n"><b>The hauler</b><div class=t>A colossus, only at night. It never makes a raid stronger. Decided.</div><div class="t o">2 minutes after dark, to the one biggest place, and only if 20 bodies or more lie there. It takes 20 a minute.</div></div></div>
 <h2>A taken daughter foundry</h2><div class=r><div class=c><b>Decided</b><div class=t>Fewer patrols near it, fewer attacks at night, its loot, and maybe an outpost.</div></div><div class="c n"><b>How much</b><div class="t o">Half the patrols and half the night attacks, 1,500 m around it, for the whole game.</div></div><div class=c><b>Why not none</b><div class=t>The land must stay dangerous.</div></div></div>"""
 for n,f in(("curve",page_a),("attention",page_b),("dead",page_c)): open(os.path.join(sys.argv[1],n+".html"),"w",encoding="utf-8").write(f())

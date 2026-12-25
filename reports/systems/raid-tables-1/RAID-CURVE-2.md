@@ -8,8 +8,8 @@ The table stands in the [Balance sheet v1](https://docs.google.com/spreadsheets/
 
 1. **Nobody has played it.** The lines are counted. The game still runs its fixed raid.
 2. **After 110 seconds it is harder than today's raid.** Today stops at 84 machines. This one has no last wave: 98 at 120 s, and 203 at 180 s.
-3. **The thaw takes 120 s, so the last 10 seconds are new.** The director has never met them.
-4. **Tier 2 may be far too much.** It sends 171 machines in 120 s, twice today's whole raid.
+3. **It never lets up after the core is free.** The raid clock starts when he is found, about 20 s into the thaw. With a full fire the core is free about 100 s into the raid. Until then both raids have sent 53 machines. Today's sends its last wave at 108 s. This one goes on until he escapes. With a weaker fire he stays longer and meets more.
+4. **Tier 2 may be far too much.** It sends 141 machines in the 100 s until the core is free, and 171 in 120 s. Today's whole raid is 84.
 5. **Level 1 is easy to escape.** 10 seconds behind rock is enough. The director agreed to 30 seconds when every raid started at 60. Only level 3 keeps that.
 6. **If he is not in the light, the siege stays small.** Only 29 machines come in 120 s.
 7. **The most alive at once is not in the lines.** If he kills slowly, fewer machines come.
@@ -19,6 +19,7 @@ The table stands in the [Balance sheet v1](https://docs.google.com/spreadsheets/
 
 - **Level 3 begins at 60.** That is where every find puts him today.
 - **Siege 1 follows the raid he found fun.** At 30, 60, 90 and 108 s today sends 5, 18, 40 and 84. The curve sends 6, 20, 41 and 68.
+- **The siege adds attention from the moment he is found,** not from the lighting of the fire.
 - **Level 5 has 15 machines in a wave and 40 alive.** Today's last wave has 16, and 40 is today's most.
 - **Ring 1 has the charger with every 8th wave.** Today it comes once, with wave 8.
 

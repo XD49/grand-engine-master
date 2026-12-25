@@ -10,19 +10,19 @@ T={ATT:[
  ("att.explore","Walking in the open, away from home",2,"each minute",S,"Unseen at first. In trees or behind rock it stands still."),
  ("att.shoot","A shot, while no raid runs",0.5,"each shot",S,"Shots in a raid do not count, so defending himself in a raid costs nothing."),
  ("att.push","Going into a farther ring for the first time",10,"once for a ring",S,"Pushing on. Going back there later adds nothing."),
- ("att.siege1","Sleeper siege, tier 1: while the core thaws",20,"each minute",S,"Together with being in the light it is 44 a minute. That gives nearly the raid he found fun."),
+ ("att.siege1","Sleeper siege, tier 1: while the core thaws",20,"each minute",S,"From the moment he is found. With the light it is 44 a minute. That gives nearly the raid he found fun."),
  ("att.siege2","Sleeper siege, tier 2: while the core thaws",10,"each minute",S,"It starts high, so it climbs more slowly."),
  ("att.seen","Standing in the Watcher's light","=0.4*60","each minute",G,"0.4 each second, in the game today. Only after it has found him."),
  ("att.lock","The light finds him again after he got out of it",10,"each time",G,"In the game today.")]),
 ("2. What never raises it",[
  (None,"Staying, camping or sleeping at home","never","",D,"Decided on 25 December."),
- (None,"A fire, crafting or building at home","never","",S,"Follows from the same rule. This would end the older rule that a scout may find an open camp fire and bring a raid (24 December)."),
+ (None,"A fire, crafting or building at home","never","",S,"Systems' reading of the same rule. The scout who finds an open camp fire and brings a raid (24 December) stands until the director answers."),
  (None,"A running factory at home","","",O,"It is progress, but it is also home. Leave it empty until the director decides.")]),
 ("3. What lowers it",[
- ("att.rock","Behind rock, a wall or a roof",2,"each second",D,"Decided on 24 December, and in the game today."),
- ("att.trees","In trees or a blizzard",1,"each second",D,"Decided on 24 December, and in the game today."),
+ ("att.rock","Behind rock, a wall or a roof",2,"each second",D,"Decided on 24 December, and in the game today. Only after he is found. Before that it stands still."),
+ ("att.trees","In trees or a blizzard",1,"each second",D,"Decided on 24 December, and in the game today. Only after he is found. Before that it stands still."),
  ("att.home","At home, while no raid runs",5,"each minute",S,"So home is the place to become quiet again."),
- ("att.floor","This near a thawing core it never falls under the number the siege began at",100,"m",S,"Without this rule he hides behind a wall for 10 seconds and ends the raid while the core still thaws. Farther out he can escape as always."),
+ ("att.floor","This near a thawing core it never falls under the number the siege began at",100,"m",S,"Only while a fire heats the core. It changes the approved 30 and 60 seconds of hiding there, so it is a question for the director."),
  (None,"He escapes, or he dies","to 0","",G,"")]),
 ("4. When the Watcher starts to look for him",[
  ("att.look","At this much attention the light comes looking","={level1}","of 100",S,"The same number as level 1 on the tab Raid curve. Machines come only once it has found him.")]),
@@ -36,7 +36,7 @@ T={ATT:[
 DEAD:[
 ("1. The bodies",[
  (None,"A killed machine does not vanish. Its body is the loot","yes","",D,"Decided on 26 December. Today a body sinks away after 8 seconds."),
- (None,"The loot lies until","night","",O,"His words were 'loot stay until day'. Night is the Lead's reading. It is on the card."),
+ (None,"The loot lies until","night","",O,"His words were 'loot stay until day'. Night is the Lead's reading. Scavengers by day do not fit it, so both are asked."),
  ("dead.most","Bodies the game keeps at once, at most",384,"bodies",S,"The drawing limit in the code today. The count of what the game can hold is not back yet (CORPSE-COUNT-1)."),
  (None,"Over that, the oldest body goes first, but its part stays lying","yes","",S,"So a long raid never eats the loot.")]),
 ("2. The hauler: a colossus that collects the bodies",[
@@ -45,10 +45,10 @@ DEAD:[
  ("dead.hauler_least","It goes only to a place with at least this many bodies",20,"bodies",S,"So a small fight does not call a colossus, and it stays rare to see."),
  ("dead.hauler_rate","Bodies it takes",20,"each minute",S,""),
  ("dead.hauler_places","Places it visits in one night, the biggest first",1,"places",S,"What it does not reach lies there the next day.")]),
-("3. Scavengers: small robots that come to loot. He must fight them",[
+("3. Scavengers: robots that come to loot. He must fight them",[
  (None,"They come for the loot, and they also roam the world","yes","",D,"Decided on 26 December."),
  ("dead.scav_after","They come this long after a fight ends",3,"minutes",S,"Time to take the best things first."),
- ("dead.scav_n","How many come",2,"robots",S,"More would be a second raid."),
+ ("dead.scav_n","How many come",2,"robots",S,"Small ones, my pick. More would be a second raid."),
  ("dead.scav_s","One of them strips a body in",30,"seconds",S,"It takes the part, if the body has one."),
  ("dead.scav_hp","Health of one, in small machines",2,"times",S,"Two small ones, so 4 body hits today. It runs away with what it has when it is hit."),
  (None,"Killed, it drops everything it took","yes","",S,"So he can win the loot back."),
