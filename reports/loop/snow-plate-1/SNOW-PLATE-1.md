@@ -24,7 +24,7 @@ My first guess (a curved patch over two flat triangles) was wrong: at most 2 cm 
 | 58704b80a | the cause: the sheet carries the ground's own bend | SnowPrints.GroundBend = false |
 | 76ae54a58 | no print on ground over 50 deg (the move rules' limit in the code today; the controller itself is set 5 deg higher, MoveBody.cs:95); old saved prints stay | SnowPrints.SteepDeg = 0 |
 
-If bare hands are to climb to 60 deg (DECISIONS), he would leave no prints from 50 to 60: SteepDeg is a fixed number and does not follow the move rules. The Lead decides if it should.
+The Lead decided on 12-25 that the limit follows the move rules: Loop/WorldFeet hands their number over each frame (the higher of the walk cap and the hands' top). If bare hands or gear go to 60, prints go to 60. Checked: 50, then 60 with the hands' top set to 60, then 50 again (facts_limit_follows.txt, the whole check run once more, passed). Without the one player's WorldFeet (other test scenes) it stays 50.
 
 The second is on top: the panel is gone with the first alone (a_first_commit_only.png, b_first_commit_only.png; that run is red, on the 0.02 limit only: facts_first_commit_only.txt). With it the sheet at place a reaches 2.38 m up instead of 4.33 m.
 There is no separate cap on wall height: with no press on steep ground I found no tall wall to cap.
