@@ -328,3 +328,41 @@ What changed colour or number on the way:
 ### Facts for the director, no fix
 - Walk gate, noon, FORCED clock: he arrives at the sleeper with warmth 9 to 11 after 360 m; he dies carrying wood, by the patrol or the cold.
 - Seed 2 night: with 4 feeds and four stuck trips his warmth was 0 for 40 game minutes; he lived with health 6.
+
+## 12-25, the fresh restart on death, the seed 7 wreck turn, the W walk (step 2, first half)
+
+The rifle in the hull and the magazines in the pack are NOT in this push. They are the second half of step 2.
+
+### Weak points first
+- OPEN BUG, seen by my gate (cw37, seed 1, the director's start, new body, 20:00 and noon, the same both times): W alone from where he wakes (7.0, 17.6, -130.1) toward (21, -123). After 14.2 m, at (19.7, 15.9, -123.7), on the edge of a snow drop of about 2 m (48 to 52 degrees), the free climb takes hold: "climb wall up". He goes down the drop in the climb for about 3 s, his feet 0.46 m UNDER the snow top, then lets go by himself with W held ("down on the ground") and walks on. In my run he is not held for good; Coder 2 reports that he is. Logs: reports/sleeper1/restart/cw37_n2.txt, cw37_d2.txt. The fix is Coder 6's (the climb), not mine.
+- The same walk with the OLD body (cw31's test start) has no climb: 40 m in 22 s. So it is the new body's free climb.
+- The restart takes 12.1 to 13.4 real seconds (the scene is loaded again). The Lead said "a few seconds". A black screen reads "Starting again ..." meanwhile. I know no quicker honest way.
+- The restart runs every start-up method of the game again by reflection (33 static clears, 2 + 17 start-up methods). A new system that keeps state somewhere else would not be cleared. The gate's "same facts" checks are the guard.
+- The seed 7 fault lives on in one sense: the lay still picks by live snow on the FIRST lay. Only later lays in the same Play take the first lay's turn and places. A new Play is a fresh first lay, as before.
+- No plain hand play of the restart yet. The gate presses Alt+R through the input system.
+
+### The restart (bug: "a restart that is not fresh") — FIXED, gated
+- In the sleeper world Alt+R loads the scene again with the same seed. Other worlds keep the old start-over (One/OneRig.cs: one hook, `RestartHook`, 2 lines).
+- On death the world stops 2.2 game seconds after the death and one line shows: "You died (cause). Press Alt+R to start again." The old wake-up at the wake spot does not come any more in the sleeper world.
+- New gate: -cw36 with -cw31 (restart, then cw31's checks in the restarted world) or with -cw29 (restart, then the thaw, the Watcher's lock and the raid).
+- The gate: FORCED he is moved 25 m, the clock turned on, warmth 35, health 60, then killed by a call. Then: stopped in 2.22 s; the line; still stopped and dead 4 real seconds later; Alt+R; the same facts as at the first start (place, clock 20:09, warmth 100, health 100, 3 matches in the pack, 3 sleepers, 70 cover rocks, 96 wood pieces, the start fire, no machines, the patrol clock, nothing doubled).
+- New check (Lead): the wreck's turn and place, his hull place, the hull fire, the wood pile and all 9 fires are equal before and after: 0.000 m, 15.0 degrees on seed 1; 240.0 on seed 7.
+- Also fixed on the way: two counters (rock bank, NaN) were not reset by a new start; the rock bank would have been looked for only every 30th frame after a restart.
+
+| run | result | exception lines |
+|---|---|---|
+| seed 1, -cw31 -cw36 | PASS (2 restarts: after death, and alive) | 0 |
+| seed 1, -cw29 -cw36 | PASS (thaw, lock, raid after the restart) | 0 |
+| seed 7, -cw31 -cw36 | PASS | 0 |
+| seed 7, -cw31 | PASS | 0 |
+| seed 1, -cw34 (night) | PASS: 5 laths, stuck 0, helped 0, lowest warmth 86, morning 07:12 | 0 |
+
+Logs: reports/sleeper1/restart/.
+
+### Seed 7: the wreck turned 240 then 225 after a new start in the same Play (office) — BUG, mine, FIXED
+- Cause: LayCrash picks the flattest of 24 turns by the ground WITH its live snow. By a later start the snow has changed, and a near tie flips. The log now prints it: "the ground as it lies now would have picked 225".
+- His hull place (2.62 m), the hull fire (3.16 m) and the wood pile (5.4 m) moved for the same reason.
+- Fix: the first lay's turn, hull place, hull fire and pile are kept per seed and wake spot; later lays in the same Play use them. cw31's check 7 now compares them (it compared only places and counts before, so it stayed green).
+
+### Not done here
+- cw34 seed 2 red (no way from his hull place to the pile): the office found their search reaches the pile. Likely my search's area (the box of the two points + 5 m) is too small. Their tester checks; then I widen it (step 4).

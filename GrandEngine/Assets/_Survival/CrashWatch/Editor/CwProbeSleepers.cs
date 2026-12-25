@@ -16,7 +16,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool Cw29 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw29") >= 0;
         static IEnumerator Run29()
         {
-            fails22 = 0; yield return Up6(); var r = CrashWatchRig.I; var g = GazeRig.I;
+            fails22 = 0; if (Cw36) yield return Restart36(false); /* ONE-WORLD-1: the thaw, the lock and the raid in a restarted world */ yield return Up6(); var r = CrashWatchRig.I; var g = GazeRig.I;
             { float t = Time.time; while ((g == null || !g.Ready) && Time.time - t < 60f) { g = GazeRig.I; yield return null; } }
             if (T == null || r == null || !r.CrashLaid || g == null || !g.Ready || !g.Calls) { Say("the crash world or the gaze did not come up"); Done(2); yield break; }
             { float t = Time.time; while (CrashWatchSleepers.Made.Count == 0 && Time.time - t < 60f) yield return null; }
@@ -137,7 +137,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             int patrolLeft = 0; float patrolFar = 0f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && !rig.FromRaid[k]) { patrolLeft++; patrolFar = Mathf.Max(patrolFar, Flat(rig.Pos[k] - sp).magnitude); }
             Say($"  the patrol's own machines meanwhile: {patrolLeft} alive, the farthest {patrolFar:0} m from the wake spot (they are not steered while the raid is on)");
             Shot($"sleeper{pick + 1}_4_end", fs + back * 12f + side * 6f + Vector3.up * 5f, fs + Vector3.up * 0.8f, $"FORCED: thaw warmth 80 C. After the raid's waves, {rig.Alive} alive, thaw {sl.Thaw:0.00}"); yield return Wait(0.5f);
-            Say($"RESULT cw29 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
+            Say($"RESULT cw29 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); if (Cw36) { Say($"RESULT cw36 seed {T.Seed}, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): {(fails22 + fails36 == 0 ? "PASS" : (fails22 + fails36) + " FAILED")}"); Done(fails22 + fails36 == 0 ? 0 : 1); yield break; } Done(fails22 == 0 ? 0 : 1);
         }
     }
 }

@@ -33,6 +33,7 @@ namespace GE.Survival.One
         public void EditorSetHost(MonoBehaviour h, MoveRig m, Dig2Rig d, SnowRig s, OneDaySettings ds) { valley = null; hostRef = h; move = m; dig = d; snow = s; day = ds; }
         public OneDaySettings DaySettings => day;
         public DayClock Clock { get; private set; }
+        public static System.Func<bool> RestartHook; // ONE-WORLD-1 (Lead 12-25): the sleeper world loads its scene again on Alt+R and answers true; null or false = this rig's own start-over, as before
         public static bool PKeyTaken; // PAUSE-1: the Camp's play pause owns P in a human play
 
         // TERRAIN-1b: the ground host the rigs stand on: the one fixed valley, or another host (the window that follows the player)
@@ -175,7 +176,7 @@ namespace GE.Survival.One
             if (dbg && kb.rightBracketKey.wasPressedThisFrame) TurnWind(45f);
             if (dbg && kb.yKey.wasPressedThisFrame) NextTime(); // KEYS-2 (Lead 12-18): the bare debug keys need Alt in play (the key 9 lesson)
             if (OwnFireKey && kb.fKey.wasPressedThisFrame) { var w = Valley.Player.transform; snow.PlaceFire(w.position + w.forward * 1.8f); }
-            if (dbg && kb.rKey.wasPressedThisFrame) StartOver();
+            if (dbg && kb.rKey.wasPressedThisFrame) { if (RestartHook == null || !RestartHook()) StartOver(); }
             if (kb.hKey.wasPressedThisFrame) { ShowHelp = !ShowHelp; snow.HelpShown = ShowHelp; }
             if (Clock != null)
             {
