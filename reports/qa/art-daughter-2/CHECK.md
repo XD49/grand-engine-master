@@ -1,4 +1,21 @@
-# Check: ART-DAUGHTER-2, the second daughter, on a slope
+# Check: ART-DAUGHTER-2, the second daughter, on a slope, after its change
+
+**PASS.** The moved stacks are in the model, and the ways through still hold.
+
+Checked at `9583f1122`, park read to add 317. I ran `check_routes.py` and my own walk test on the Blender file, and looked at the remade pictures on contact sheets. I ran no Unity.
+
+- Art found these faults alone. My first pass missed them: I had tested only up to 0.9 m wide, and not whether stacks stick into walls.
+- A way 0.96 m wide, with the slag counted, now reaches both halls, the court, the pit and the far side of the casting hall.
+- The script finds no stack inside another piece.
+- The kit is unchanged: 251 pieces, 6,982 triangles.
+
+**Not proved:** nobody has walked it, and nothing is in Unity. The page says both.
+
+---
+
+## Older check
+
+### Check: ART-DAUGHTER-2, the second daughter, on a slope
 
 **PASS.** The numbers and the ways through are in the model as the page says.
 

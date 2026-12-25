@@ -1,4 +1,21 @@
-# Check: ART-DAUGHTER-RULES, how a daughter is laid out
+# Check: ART-DAUGHTER-RULES, how a daughter is laid out, second pass
+
+**PASS.** All four notes are mended.
+
+Checked at `9583f1122`, park read to add 317. I ran `check_routes.py` and my own walk test on the Blender file, and looked at the remade pictures on contact sheets. I ran no Unity.
+
+- Check 6 now counts slag, stacks and a way 1 m wide. The script tests 0.98 m, a hair less for rounding, and its own text says so.
+- The number of floor squares to a pier is 20.
+- "Throw the layout away" is now for a generator only, and the page says both daughters were patched by hand.
+- The page says what the script does not test: the free heights. Checks 2 and 4 were done by eye.
+
+**Not proved:** that a generator could follow the rules. Nobody has tried.
+
+---
+
+## Older check
+
+### Check: ART-DAUGHTER-RULES, how a daughter is laid out
 
 **PASS WITH NOTES.** The rules match the two layouts, but for one number and one rule that the first daughter breaks.
 
