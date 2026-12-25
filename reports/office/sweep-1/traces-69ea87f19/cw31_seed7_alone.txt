@@ -1,0 +1,25 @@
+CW start: the clock 20:00, spawn (7.7, -2.1, -129.6), crash laid at yaw 240, 9 fires
+CW crash: the start line begins by day, the clock set to 12:00 (CrashWatchRig.DayStartHour 12)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 25 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 16 cm, HULL_Nose 25 cm, HULL_Tail 26 cm; his way out passes 1.19 m from the fire; the fire lies 52 cm below his feet; his shelter 0.99 (best in the nose 0.99); most level spot among the well sheltered 25 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.0 m from the hull fire, 7.2 m from his place (the model's fire point 7, 6.0 m from the hull fire; turned -105 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW seat: height 1000 m (x3.29), seat 287 m below the peak (wanted 965), 640 m out from it, 2752 m from the spawn; head top +713 m against the peak, 1232 m above the spawn; from the spawn it stands 20.0 deg tall
+CW Watcher: seed 7, peak (-3384, 517, -136) = 519 m above the spawn, 3392 m away; far land 157x155 cells of 64 m, 37108 tris, built in 1.2 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 312 allowed, 42 groups laid (102 rocks); refused: near the start 20, over 25 degrees 569, bare field 73, not seen by the Watcher 116, cover within 45 m 82, near water 32, something stands there 0; the rule took 1877 ms, all of it 1912 ms
+CWPROBE === SLEEPER-FIX-1, seed 7: the six faults of the director's first play. FORCED: kept alive and warm, set down by teleport ===
+CWPROBE   FAIL 1: the camp's rock bank by the start fire does not stand (0 made by the camp, 0 standing, taken out 0 times)
+CWPROBE still fix1_seed7_1_no_rock_bank: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+CWPROBE   ok   6: the start line begins by day: the clock reads 12:56 a few seconds after the start (switch 12)
+CWPROBE   before the new start: 102 cover rocks, 0 sleepers; he stands 0.00 m from the start place of the first lay
+CWPROBE   set on his start place: 0.00 m from it
+CW crash: this lay keeps the first lay's turn, 240 degrees; the ground as it lies now would have picked 225 (ANOTHER turn: the fault the office saw)
+CW start: the clock 20:00, spawn (7.7, -2.1, -129.6), crash laid at yaw 240, 9 fires
+CW crash: the start line begins by day, the clock set to 12:00 (CrashWatchRig.DayStartHour 12)
+CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 312 allowed, 42 groups laid (102 rocks); refused: near the start 20, over 25 degrees 569, bare field 73, not seen by the Watcher 116, cover within 45 m 82, near water 32, something stands there 0; the rule took 1878 ms, all of it 1911 ms
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW hull night: this lay keeps the first lay's places; the world as it lies now would have picked his place 0.60 m and the hull fire 0.76 m away
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 25 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 16 cm, HULL_Nose 25 cm, HULL_Tail 26 cm; his way out passes 1.19 m from the fire; the fire lies 45 cm below his feet; his shelter 0.97 (best in the nose 0.99); most level spot among the well sheltered 25 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.0 m from the hull fire, 7.2 m from his place (the model's fire point 7, 6.0 m from the hull fire; turned -105 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CWPROBE   ok   6: after a new start (FORCED: the gate's Relay; the key itself was not pressed) the clock reads 12:01, not 20:00
+CWPROBE no sleeper or no patrol after the new start
+CWPROBE RESULT cw31 seed 7: 2 FAILED
+CWPROBE seed 7 done, exit 1

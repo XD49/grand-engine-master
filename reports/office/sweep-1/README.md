@@ -107,7 +107,7 @@ There were no game exceptions in any of the 40 logs. Only the editor's UIElement
 - `summary.txt`: one line per run (exit code, time, result).
 - `traces/`: every run's CWPROBE / CW / PULL-1 lines as .txt, scrubbed of user names and home paths. `_again` = second run; `_ctrl` = the seed 1 control. (Folders named `logs` are ignored by the repo's .gitignore, so the first push had none.)
 - `traces-e355da9f3/`: the same for the follow-ups.
-- `traces-69ea87f19/`: cw42 (the seed 2 way proof and walks) and cw43 (the nose spot with the lath), on 69ea87f19 + my office tests (office/crate-2).
+- `traces-69ea87f19/`: every run on 69ea87f19 + my office tests (office/crate-2): cw42, cw43, cw44, cw34, cw31, cw30, cw26.
 
 ## Follow-ups on e355da9f3 (the maze taken out)
 
@@ -192,3 +192,36 @@ FORCED: noon, the machines held, put at the pile before each walk. The walks are
 - **Coder 6's push test there** (20 steps of 3 cm, metres got of 0.60; 0 = north): N 0.60, NE 0.60, E 0.57, SE 0.00, S 0.17, SW 0.56, W 0.60, NW 0.60. The same with overlap recovery on and off. His place is to the south.
 - **The same shape as seed 2:** held between a BERM_ wedge and the hull, which the way rule counts as walkable bank.
 - The other holds were inside the nose, 0.6 to 0.8 m short of his place (HULL_Nose_Rack, Bunk, SeatR, BulkR, COL_BERM_Wedge_Nose_Tip). My arrival line was 0.35 m, so none counted as arrived.
+
+## On 69ea87f19 (death restarts fresh; Alt+R loads the scene again)
+
+The game code is survival/sleeper-1 @ 69ea87f19ab8dfde9b7d543cf95ddc8605cddfdb. The play copy carried my office tests on top (office/crate-2 @ bf77770f7, then fd0efeea5); no game code or gates were changed. Traces are in `traces-69ea87f19/`. No game exceptions in any of these logs.
+
+| run | switches | build | result |
+|---|---|---|---|
+| cw31 + cw36, seed 7 | `-cw31 -cw36 -cw19 -cwSeed 7` | 69ea87f19 (+ office tests bf77770f7) | restart part PASS (10.9 s, then 10.8 s); **check 7 ok**: "turned 240.0 degrees (before 240.0) ... (3 lays took the first lay's turn)"; 1 FAILED: FAIL 2, the machine clip in the rock, 4 frames |
+| cw31, seed 7 | `-cw31 -cwSeed 7` | same | 2 FAILED, but check 7 never ran: without `-cw19` there are no sleepers ("no sleeper or no patrol after the new start"); not the director's world |
+| cw44, seed 1 (office test: die and Alt+R three times in one Play) | `-cw44` on the director's start line | 69ea87f19 (+ fd0efeea5) | **PASS**, 0 errors; see below |
+| cw34, seed 1 | `-cw34` | same | PASS |
+| cw31, seed 1 | `-cw31 -cw19` | same | **1 FAILED**: FAIL 7, "cover rocks 70 for 67" after the gate's forced new start (below) |
+| cw30, seed 1 | `-cw30 -cwNoon` | same | stuck 0; FAIL 5 is the known one (the wood set down 24.7 m from the fire spot); then DEAD to the machines (not a finding), and the world stopped |
+| cw26 (its own field, seed 0) | `GazeFieldAndQuit -cw26` | same | PASS |
+
+**The seed 7 angle (bug 2) is gone on 69ea87f19.** The wreck kept yaw 240 over 3 lays, a death restart included.
+
+**Three restarts in one Play, seed 1 (cw44).** cw44 uses Coder 3's cw36 parts, with cw36's FORCED set (moved, the clock turned, warmth cut, killed by a call) plus 3 s of W for footprints. Alt+R goes through the input system.
+- Each restart came: the scene was in again in 10.3 / 10.3 / 10.2 s (Coder 3: 12 to 13 s), and the world had settled 21 s after the key.
+- After each one: the same wreck (yaw 15), the same pile and hull place (0.000 m). The clock, warmth 100, health 100, deaths 0 and the 3 matches were as at the first start, and so were the 3 sleepers, the gaze and the patrol's clock.
+- No old footprints: 0 pressed snow points, against 109 to 129 before each death. No old wood or fire. Nothing doubled.
+- No error or exception.
+- Memory: managed 144 / 145 / 145 / 146 MB; Unity allocated 949 / 910 / 914 / 914 MB. Scene objects 4211 / 4243 / 4247 / 4247; materials 357 / 418 / 418 / 418. It steps up after the first restart, then holds: no leak over three.
+- A first pass without the sleeper switches (`cw44_seed1_plainstart`) had no sleepers at the first start, and a 14-boulder maze after each restart. That came from my switches, not the game.
+
+**State the restart does not clear (code read).** The restart clears statics only through SubsystemRegistration methods (CrashWatchRestart.Fill), and 57 game files hold statics with none.
+- The hooks (FireRig.ItemsCost/ItemsTake, WoodFire.NameHook, WoodAxe.SplitHook, WoodFireRig.RadiusHook, LoopRig.MouseHint/HandsTaken, LookTest.HandLamp, TrunkRig.Aimed, the LoopSound.Played subscribers) all unhook in OnDisable/OnDestroy.
+- Left as they were: counters and switches, such as CrashWatchRocks' Drifts, BySleeper, Note and Tried/Allowed, GunDummy's counters, TrunkRig.SaidAll and WaterSurfaces' Last* values. None showed in play.
+
+**cw31 seed 1, FAIL 7: cover rocks 70 for 67 after the gate's forced new start (Relay).**
+- First lay: 70 rocks. 2 s later, a group of 3 was taken away: "dead tree stands on its spot (it came after the rocks) ... 410 m from the wake spot; 67 rocks stand".
+- After the Relay: 70 rocks again, and no take-away line followed. So one group of 3 stands on a dead tree's spot, 410 m out.
+- Under Alt+R (cw44) the count matched every time, so far this is only seen through the gate's Relay. On e355da9f3, cw31 seed 1 passed. Seen once.
