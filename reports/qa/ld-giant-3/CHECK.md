@@ -1,4 +1,20 @@
-# Check: LD-GIANT-3, second version, the mountain is a giant again, 12 km
+# Check: LD-GIANT-3, one new picture, first version against now
+
+**PASS WITH NOTES.** The picture `skyline_pairs.png` and the angles hold up. The two notes on the page from the last check are still open.
+
+Checked at `f9f4bda7e`, 25 Dec 2026, park read to add 245. It is a study on the 12 km land, not the game's land.
+
+1. **The page still does not say how cold the top is.** This was point 1 of my last check.
+2. **The page still does not say that the top is tier 3 on 19 of 20 seeds.** This was point 2 of my last check.
+
+**Holds up:** I opened the picture. It shows seeds 1 to 5 in pairs and says it is not from the game. The "now" angles follow from `numbers.json` on all 20 seeds, 16 to 21°. I ran the first version's land again on seeds 1 and 2, and both give 12°.
+
+**Not checked:** the first version's angles on seeds 3, 4 and 5.
+
+---
+## Older check
+
+### Check: LD-GIANT-3, second version, the mountain is a giant again, 12 km
 
 **PASS WITH NOTES.** Every count repeats. But the top is now much colder, and the page does not say it.
 

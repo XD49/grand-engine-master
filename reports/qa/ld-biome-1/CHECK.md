@@ -1,4 +1,38 @@
-# Check: LD-BIOME-1 at 12 km, second version, 13 sub-biomes
+# Check: LD-BIOME-1 at 12 km, third version, 14 sub-biomes
+
+**SEND BACK for one claim.** "No border inside a tier is straight for more than 200 m" is not true by the page's own words. The bosses and the 14 sub-biomes hold up.
+
+Checked at `f9f4bda7e`, 25 Dec 2026, park read to add 245, `reports/level/ld-biome-1/12km/`. It is a study on the 12 km land, not the game's land.
+
+1. **Borders still run straight for 298 to 412 m.** The page says "straight" means within 10 m of a line between two points, and gives 189 m as the longest on 20 seeds. I used that same rule on the same borders. The longest is over 200 m on every one of the 20 seeds, 357 m on the middle seed and 412 m on seed 13.
+   - One you can look up: seed 3, Valley floor, near x 6.9 km, y 2.9 km. The border stays within 9.7 m of one line for 400 m. I drew it on the cells and it looks straight.
+   - The cause is in `border_straight.py`. It walks along the border and stops at the first point that breaks the rule. One small step in the border ends the run there, although a line to a point farther on fits.
+   - The repair in `biomes12.py` uses the same measure, so it cannot see these runs.
+2. **The repair shows no clear gain.** With my measure the second version has 329, 339 and 382 m on seeds 1, 3 and 5. The third has 298, 400 and 368 m. So "309 m before, 189 m now" does not show that the borders became less straight.
+3. **The borders between tiers are too low on seed 1 for the same reason.** The page's file says 451 m. I find 569 m, which is also over the page's "up to 540 m". The 760 m on seed 8 is right. I measured only these two seeds.
+4. **The summit is still tier 3 on 19 of 20 seeds, and the page still does not say it.** This was point 1 of my last check. Only seed 9 has it in tier 4. The tower on it is the final destination, and boss 4 stands in tier 4.
+5. **"None of those can be missing" is still there.** This was point 2 of my last check. Far valleys and Far hills need ground over 4.5 km away on foot. Upper valleys and High ridges need tier 2 over 2.3 km from the top. Those are fixed limits in metres too. The Lead has now ordered all 14 by rule on 50 seeds (add 244).
+6. **The 64 ha limit is passed 644 times on 20 seeds.** That is about 32 patches on each seed, without Storm coast. The page only says "it does not always fit".
+
+**Holds up:**
+- I ran `biomes12.py` on all 20 seeds. My seed 1 is the same as `seed1.json`.
+- `border_straight.py` gives the page's numbers on all 20 seeds. The number is repeated, the measure is wrong.
+- Every boss is at least 1.5 times as far to walk as the one before. The smallest factor is 1.5002. The smallest extra walks are 639, 1152 and 1767 m.
+- All four bosses are reached on foot, stand in their own sub-biome, and 3 and 4 lie within 3 km of the top (at most 2,856 m).
+- All 14 sub-biomes are on all 20 seeds.
+- Seed 14 has no Dark crown patch of 28 ha. Its largest is 22.5 ha.
+- Six patches are wider than 1.5 km. The largest is 243 ha, or 1.76 km.
+- The worst rail shares over 6 % are 20, 12, 15 and 3 %.
+- I opened all three pictures. They match the page, and each says it is not from the game.
+
+**Not proved:** how a border looks to a player on the ground. Nobody has walked one.
+
+**For the Lead:** the claim is on card ld-world-1. Please correct the card, or hold that line until the new measure. Still open: may the summit with the tower lie in tier 3, below boss 4's tier?
+
+---
+## Older check
+
+### Check: LD-BIOME-1 at 12 km, second version, 13 sub-biomes
 
 **PASS WITH NOTES.** Every count repeats. But the summit is not in tier 4, and the claim that seven sub-biomes cannot be missing is not shown.
 
