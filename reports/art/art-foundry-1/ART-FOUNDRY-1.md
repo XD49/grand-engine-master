@@ -1,8 +1,59 @@
-# ART-FOUNDRY-1, part 1: the place
+# ART-FOUNDRY-1: the holy foundry
 
-Concept pictures made with Codex, from my own written prompts. They lead; the game follows. The earlier Blender pictures on this page are withdrawn. Full size PNGs and the prompts: `ArtSource/Concepts/HolyFoundry/v01/`.
+## The mood set, unfinished: 5 frames
 
-Part 2, the story without words, comes next.
+The new direction: one subject a frame, like stills from a slow film. **Codex ran out of credits after these. It opens again at 5:48 on 26 Dec.** Full size PNGs with the exact prompt of each: `ArtSource/Concepts/HolyFoundry/v02/`.
+
+**Weak points first**
+1. **Most of the set is missing.** Still to make: halo, tower top, daughter's stack, row of sleeping machines, mast, cable wire, trench, the new human crawler, the daughter from the ground, and every story scene.
+2. **These five were made without the picture of the chosen dam attached.** The wall in the fog is plain, with no ribs. The next frames of the mother are set to use the dam (1B) and the terraces of the dusk picture.
+3. **The guns are very plain pipes.** They read as guns only because three point the same way.
+4. **The vent is very dark.** On a bright screen in a bright room you may see only the slot.
+5. **The dead man at the gate leans on it a little too neatly.**
+6. **Three day frames have no warm light at all.** They are the quiet half of the set. The warm light is in the gate and the vent.
+
+The mother, only a shape in the fog:
+
+![mother in fog](m1_mother_in_fog.jpg)
+
+The gate. One corner of it, and one man who got there:
+
+![gate](m2_gate.jpg)
+
+One rib of the wall, with its cables:
+
+![rib](m3_rib.jpg)
+
+The guns:
+
+![guns](m4_guns.jpg)
+
+A vent, at night:
+
+![vent](m5_vent.jpg)
+
+**What I changed to get away from the AI look**
+- One thing in a frame, off centre, cut by the edge or lost in fog. Before, each prompt was a list of everything the place has.
+- More than half of the frame is empty.
+- Seen by a man standing in the snow, never from the air.
+- Fine detail only where the one light touches. Before, everything was equally sharp.
+- The prompt says what one sees and feels, not what must be shown.
+
+**Pictures given to Codex with each prompt, for the look only**
+- Day: Watcher v03 `1_front_day` and Frontier v01 `04_blizzard`.
+- Night: Frontier v01 `06_frontier` and Watcher v03 `2_night_stare`.
+
+**Tried and left out:** a sleeping row that looked like stone cars, a cable that looked like rope, a mother of lights that was too dark to see, and a dead walker too close to a well-known film.
+
+**Checked:** I opened all five at full size. I saw no letters, no living people and no footprints. Nothing was tried in Unity.
+
+---
+
+# Older set: ideas only
+
+These were made before the mood-set order, and their framing is not the direction any more: too wide, with everything shown at once. What they show still counts as ideas. PNGs and prompts: `ArtSource/Concepts/HolyFoundry/v01/`. Some prompt files are newer than their pictures.
+
+**Will change in the next frames:** the human walkers (too close to a known film), the hooded figure in the shrine (out), the street lamp (out), the summit light (no sweeping beam), and the daughter seen from above (from the ground instead).
 
 ## Weak points first
 1. **The seven pictures of the mother are not one mountain.** The model draws a new one each time, so the day and the night of one idea do not match stone by stone. Only the daughter is the same place in all three pictures.
@@ -15,6 +66,12 @@ Part 2, the story without words, comes next.
 8. **The daughter's yard holds about 80 machines, not hundreds.**
 9. **In the sleeping daughter the light on the far mountain is gone.** I asked for no lamps there, and the model took that one too. The mother's light should stay on.
 10. **Not every trench picture shows three lines clearly.** Snow depth by age is not readable from this far. It gets its own picture in part 2.
+
+11. **The mother is not awake in every picture.** In 3A and 3B there is no fire and no smoke, because my prompt left them dark.
+12. **The rings on the masts do not yet tell awake from asleep.** They are dark in 1A and at dusk while the mother burns, and glow in 1B, 2A and 2B.
+13. **2B has fresh boot prints beside the iron road.** They are nobody's. They are a mistake.
+14. **At dusk four army walkers stand upright, and nothing shows that they are dead.** They should be.
+15. **At dusk the summit is a block of narrow towers round one point.** That is too near a castle.
 
 ## 1. The mother
 At dusk, from a dead street. For the mood of the whole place I would start here:
@@ -38,7 +95,7 @@ At dusk, from a dead street. For the mood of the whole place I would start here:
 
 **My pick is B.** It is the only one that reads as a dam, a fortress and a foundry at one look. A is the loneliest and would cost least to build. C is the most frightening at night, and has the most to build.
 
-The mother is always awake here, by day as well: fire in the vents and under the gate. That is my reading, because she still feeds the daughters.
+The mother is meant to be always awake, by day as well (3A and 3B break this): fire in the vents and under the gate. That is my reading, because she still feeds the daughters.
 
 ## 2. The gate, from the dead front
 2A, from the side, close under the wall:

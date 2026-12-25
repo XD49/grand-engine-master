@@ -1,0 +1,9 @@
+Use your image generation tool to generate ONE image, landscape 16:9, and save it as out.png in the current folder. Do not write code to draw it; generate it with the image model. Reply with the saved file path only.
+
+The attached pictures are the look to match: their haze, darkness, dull colour and quiet. Do not copy their buildings, people or layout.
+
+Looking up a snow slope. Out of the fog above, three long black gun barrels, only the barrels, reach out over our heads. What holds them cannot be seen. Icicles hang under them.
+
+Overcast day in thick fog. Pale grey-white, almost no colour, very low contrast. Things a few metres away are already fading.
+A single frame from a slow, silent film, seen from a standing man's eye height. One subject only, off centre, partly hidden or cut by the edge of the frame. Well over half of the frame is empty fog, snow or dark. Only big simple shapes; no fine detail anywhere except a little where the one light touches. Soft, worn, slightly grainy. Not an illustration that explains things, not a vista, not symmetrical, no lens flare, no glowing outlines.
+The place: a long dead war against a machine faith; its works are dark frosted steel and stained concrete, plain and heavy like a dam or a bunker, with seams, bolts, rust at the joints and frost where the light shows them. It is steel and concrete, never carved stone. No castle shapes, no spires. No living person. No letters, numbers or signs.
