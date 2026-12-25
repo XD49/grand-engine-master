@@ -1,4 +1,40 @@
-# Check: BUILD-1 follow-ups, survival/build-1 (Coder 2)
+# Check: BUILD-1, feeding a low fire and the missing words (Coder 2)
+
+**PASS WITH NOTES.** New wood caught 12 times of 12 in the build, also at 0.1 kW. The causes given for the missing words agree with the code and the logs.
+
+Checked at `7b757e767` (`survival/build-1`), 26 Dec, park read to add 281: the page, the code change since `2ac1b7c95`, the three new logs, `WoodFireLast.cs`. I ran no build and no test.
+
+1. **"All 79 fire tests pass, 0.251 and 0.675 ms" has no log.** `forest_stand_test.txt` is not changed and ends with the older runs. Its seven optimised runs go from 0.301 to 0.395 ms. The test's own comment says "0.26 to 0.40 ... in eight runs", so its lowest run is not in the file either.
+2. **"The game says so" is too much for a dead fire.** On trips 6 and 7 of `w5_repeat.txt` the game says "set the stick down". It does not say that the fire is out.
+3. **Trip 3 is compared with the wrong trip.** The first run had a stick of 0.04 kg and a fire of 1.6 kW. In `w5_repeat.txt` that is nearest to trip 2: 0.041 kg and 1.9 kW. The words were there. The page takes trip 3, at 0.8 kW. The result is the same: that miss is not explained.
+4. **There is a fourth, short case.** Each time he turns to a fire, the words are empty until the first count is done (`w6_low.txt` 20:36 and 13:03, "counting"). The new words come within the same minute of the game's clock. The page does not name it.
+5. **"12 to 13 degrees" is the narrow end.** The limit grows with the fire's width: the logs show 12 to 17 degrees. The misses by the edge were all seen on embers with no flame, at 1.15 kW and less. "Any strength" follows from the code, it was not seen.
+
+**In the message to the Lead, not on the page:**
+
+6. **"The large step at bc15b655e" is not proved for the slowest 1 %.** `GATES-2.md` measured 2.06 before it and 2.08 to 2.64 at it, against 3.28 to 3.80 today. It says that the later rise to 3.57 was not split. What did grow three times at that commit is the number of frames over 2 ms.
+7. **I found no file for "3.42 to 3.47 ms"** on the three branches.
+
+**Holds up:**
+- 12 of 12: three in the first runs, five in `w4_new`, one in `w5_repeat`, three in `w6_low`. Every one was cold wood that was never fed before. All times in the table match.
+- All nine new ones were in flames 6 s later.
+- A fire under 0.5 kW gets no words: `fireKw` in the code, and 0.50, 0.48 and 0.38 kW in the logs.
+- The look is measured to a point 15 cm above the fire's middle. The words went off at 1.15, 1.03 and 0.6 kW, and blinked at 0.6.
+- The words stay behind F12 (`WoodFireLast.cs`, `OldHud.Tests`).
+- The limits 0.45 and 1.15 ms are in the test, with the laptop named. Set to debugging, the test only tells its numbers.
+- No game code changed. 0 errors in all three runs.
+- Clear midday: the start at `2352dc6b6` and the fix `6547486e7` are as in `GATES-2.md`. The fix is not in sleeper-1.
+- The notes on my last check are worked in. So are the three on FIRE-LOAD-1 (`7f096af31`, `cbca696c2`).
+
+**Not known yet:** the commit of the crib test's red line. Coder 2 is searching.
+
+**For the Lead:** add 280 already allows stand-in words for embers. The director decided two texts only, "Lasts the night" and "Will not last the night" (`fire-status-and-forecast`). So the card must say that the ember words are new and a stand-in.
+
+---
+
+## Older check
+
+### Check: BUILD-1 follow-ups, survival/build-1 (Coder 2)
 
 **PASS WITH NOTES.** The game code may go to Coder 3. "Feeding a fire works, 9 of 9" is not what the runs show: only the first trip of each run fed new wood.
 
