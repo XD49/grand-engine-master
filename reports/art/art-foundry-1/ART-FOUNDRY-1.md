@@ -13,7 +13,8 @@ The new direction: one subject a frame, like stills from a slow film. **Codex ra
 4. **The vent is very dark.** On a bright screen in a bright room you may see only the slot.
 5. **The dead man at the gate leans on it a little too neatly.**
 6. **The ring was also our sign for "awake".** Without it, a foundry must show it another way. My proposal: awake is smoke lit from below, wet bare steel and light in the slots. Asleep is ice, snow in the stack and no smoke.
-7. **Three day frames have no warm light at all.** They are the quiet half of the set. The warm light is in the gate and the vent.
+7. **The wreck in the fog frame is a tank with a gun.** The new human crawler has no turret. Whether the army also had tanks is not decided.
+8. **Three day frames have no warm light at all.** They are the quiet half of the set. The warm light is in the gate and the vent.
 
 The mother, only a shape in the fog:
 
