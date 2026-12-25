@@ -445,20 +445,13 @@ namespace GE.Survival.Core
             foreach (var k in meshes.Keys) dirty.Add(k);
         }
 
-        float HeightAt(int fi, int fj)
-        {
-            // bilinear untouched top on the ground grid, from the points (so a fine edge on a ground edge matches the chunk exactly)
-            float u = fi / (float)Div, v = fj / (float)Div;
-            int i0 = Mathf.Clamp(Mathf.FloorToInt(u), 0, Data.Nx - 2), j0 = Mathf.Clamp(Mathf.FloorToInt(v), 0, Data.Nz - 2);
-            float tx = Mathf.Clamp01(u - i0), tz = Mathf.Clamp01(v - j0);
-            float a = UntouchedTopAt(i0, j0), b = UntouchedTopAt(i0 + 1, j0), c = UntouchedTopAt(i0, j0 + 1), d = UntouchedTopAt(i0 + 1, j0 + 1);
-            return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, tx), tz) - PressAt(fi, fj);
-        }
-
-        float[] heights;
+        // LOAD-1: what a tile asks for again and again is worked out once a tile: the untouched tops and the chunk normals of its ground
+        // points, and the presses of its fine points (the same numbers as before, bit for bit; a piece cost 0.36 ms, most of it these)
+        float[] heights, presses, tops; Vector3[] norms;
         readonly List<Vector3> vs = new List<Vector3>(), ns = new List<Vector3>(); readonly List<Color> cs = new List<Color>(); readonly List<Vector2> uvs = new List<Vector2>(), bends = new List<Vector2>(); readonly List<int> tris = new List<int>();
         public float TroddenShade = 0.92f;      // the old drawing only (GroundChunks.OldDrawing)
         public float PressShowsPacked = 0.06f;  // LEVEL-PACK: pressed this deep, the fine mesh shows the snow as packed
+        static bool Same(Color a, Color b) => a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a; // Color == is only nearly equal
         void BuildTile(int tx, int tz)
         {
             int key = tz * tilesX + tx;
@@ -469,10 +462,26 @@ namespace GE.Survival.Core
             Color snow = look != null ? GroundChunks.ToLinear(look.snow) : Color.white;
             // the heights of the tile's fine points (and a ring of one around them for the normals), worked out once
             int fx0 = ci0 * Div - 1, fz0 = cj0 * Div - 1, hwid = (ci1 - ci0) * Div + 3, hhei = (cj1 - cj0) * Div + 3;
-            if (heights == null || heights.Length < hwid * hhei) heights = new float[hwid * hhei];
-            using (pHeights.Auto()) for (int b2 = 0; b2 < hhei; b2++) for (int a2 = 0; a2 < hwid; a2++) heights[b2 * hwid + a2] = HeightAt(fx0 + a2, fz0 + b2);
+            if (heights == null || heights.Length < hwid * hhei) { heights = new float[hwid * hhei]; presses = new float[hwid * hhei]; }
+            // the ground points under them: one more on each side
+            int px0 = Mathf.Max(ci0 - 1, 0), pz0 = Mathf.Max(cj0 - 1, 0), pwid = Mathf.Min(ci1 + 1, Data.Nx - 1) - px0 + 1, phei = Mathf.Min(cj1 + 1, Data.Nz - 1) - pz0 + 1;
+            if (tops == null || tops.Length < pwid * phei) { tops = new float[pwid * phei]; norms = new Vector3[pwid * phei]; }
+            using (pHeights.Auto())
+            {
+                for (int b2 = 0; b2 < phei; b2++) for (int a2 = 0; a2 < pwid; a2++) tops[b2 * pwid + a2] = UntouchedTopAt(px0 + a2, pz0 + b2);
+                if (ChunkNormals) for (int b2 = cj0; b2 <= cj1; b2++) for (int a2 = ci0; a2 <= ci1; a2++) norms[(b2 - pz0) * pwid + a2 - px0] = ChunkNormal(a2, b2);
+                for (int b2 = 0; b2 < hhei; b2++) for (int a2 = 0; a2 < hwid; a2++)
+                {
+                    // bilinear untouched top on the ground grid, from the points (so a fine edge on a ground edge matches the chunk exactly)
+                    int fi = fx0 + a2, fj = fz0 + b2; float u = fi / (float)Div, v = fj / (float)Div;
+                    int i0 = Mathf.Clamp(Mathf.FloorToInt(u), 0, Data.Nx - 2), j0 = Mathf.Clamp(Mathf.FloorToInt(v), 0, Data.Nz - 2), q = (j0 - pz0) * pwid + i0 - px0;
+                    float tx2 = Mathf.Clamp01(u - i0), tz2 = Mathf.Clamp01(v - j0), pq = PressAt(fi, fj); presses[b2 * hwid + a2] = pq;
+                    heights[b2 * hwid + a2] = Mathf.Lerp(Mathf.Lerp(tops[q], tops[q + 1], tx2), Mathf.Lerp(tops[q + pwid], tops[q + pwid + 1], tx2), tz2) - pq;
+                }
+            }
             var vertsScope = pVerts.Auto();
             float H(int fi, int fj) => heights[(fj - fz0) * hwid + (fi - fx0)];
+            float P(int fi, int fj) => presses[(fj - fz0) * hwid + (fi - fx0)];
             for (int cj = cj0; cj < cj1; cj++) for (int ci = ci0; ci < ci1; ci++)
             {
                 if (!IsHidden(ci, cj) && !IsHidden(ci + 1, cj) && !IsHidden(ci, cj + 1) && !IsHidden(ci + 1, cj + 1)) continue;
@@ -491,11 +500,14 @@ namespace GE.Survival.Core
                     k00 = PackedLookAt(ci, cj); k10 = PackedLookAt(ci + 1, cj);
                     k01 = PackedLookAt(ci, cj + 1); k11 = PackedLookAt(ci + 1, cj + 1);
                 }
+                bool oneColour = Same(g00, g10) && Same(g00, g01) && Same(g00, g11); Color gLin = smooth && oneColour ? GroundChunks.ToLinear(g00) : default;
+                Vector3 n00 = default, n10 = default, n01 = default, n11 = default;
+                if (ChunkNormals) { int q = (cj - pz0) * pwid + ci - px0; n00 = norms[q]; n10 = norms[q + 1]; n01 = norms[q + pwid]; n11 = norms[q + pwid + 1]; }
                 Color baseCol = look != null ? GroundChunks.ToLinear(GroundChunks.ColourAt(Data, look, ci, cj)) : snow;
                 for (int sj = 0; sj <= Div; sj++) for (int si = 0; si <= Div; si++)
                 {
                     int fi = ci * Div + si, fj = cj * Div + sj;
-                    float h = H(fi, fj), p = PressAt(fi, fj);
+                    float h = H(fi, fj), p = P(fi, fj);
                     vs.Add(new Vector3(Data.Origin.x + fi * f, h, Data.Origin.y + fj * f));
                     // HARD-1 C9: the shader reads uv1.x as the bend (lip light / foot dark); with no uv1 the fine mesh read whatever
                     // the missing channel gave and drew its whole area darker than the chunks (the dark saw-tooth patch). Flat = 0.
@@ -507,8 +519,8 @@ namespace GE.Survival.Core
                         // presses add (the press's slope on the fine grid). Our own slope from the fine heights leaned a few degrees off
                         // the chunks' wide stencil: under a low sun that shaded the whole fine area darker, cut on the 0.5 m cells.
                         float u2 = si / (float)Div, t2 = sj / (float)Div;
-                        var nb = Vector3.Lerp(Vector3.Lerp(ChunkNormal(ci, cj), ChunkNormal(ci + 1, cj), u2), Vector3.Lerp(ChunkNormal(ci, cj + 1), ChunkNormal(ci + 1, cj + 1), u2), t2).normalized;
-                        float pl = PressAt(fi - 1, fj), pr = PressAt(fi + 1, fj), pd = PressAt(fi, fj - 1), pu = PressAt(fi, fj + 1);
+                        var nb = Vector3.Lerp(Vector3.Lerp(n00, n10, u2), Vector3.Lerp(n01, n11, u2), t2).normalized;
+                        float pl = P(fi - 1, fj), pr = P(fi + 1, fj), pd = P(fi, fj - 1), pu = P(fi, fj + 1);
                         ns.Add((nb / Mathf.Max(0.2f, nb.y) + new Vector3((pr - pl) / (2f * f), 0f, (pu - pd) / (2f * f))).normalized);
                     }
                     else ns.Add(new Vector3(-(r - l) / (2f * f), 1f, -(up - dn) / (2f * f)).normalized);
@@ -516,7 +528,7 @@ namespace GE.Survival.Core
                     if (smooth)
                     {
                         float u = si / (float)Div, t = sj / (float)Div;
-                        cs.Add(GroundChunks.ToLinear(Color.Lerp(Color.Lerp(g00, g10, u), Color.Lerp(g01, g11, u), t)));
+                        cs.Add(oneColour ? gLin : GroundChunks.ToLinear(Color.Lerp(Color.Lerp(g00, g10, u), Color.Lerp(g01, g11, u), t)));
                         float cov = Mathf.Lerp(Mathf.Lerp(c00, c10, u), Mathf.Lerp(c01, c11, u), t);
                         // pressed snow (a footprint, a trench floor) is packed snow: it shows as packed
                         float pk = Mathf.Max(Mathf.Lerp(Mathf.Lerp(k00, k10, u), Mathf.Lerp(k01, k11, u), t), Mathf.Clamp01(p / PressShowsPacked));
