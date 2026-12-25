@@ -1,0 +1,84 @@
+the approved search look: CrashWatchSettings.asset (blob 64567ed5) with its code defaults: end width 160 m, landing glow 1, white 0.86 / 0.93 / 1
+he walked 5.3 m along the view line, then was put back
+--- day: 13:00, Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 85, health 100
+RAID day: ground from TerrainOne, size x1.5
+shadow picture 1024, smooth True; 23 trodden pieces, 23 in 4 sheets, 0 by themselves
+NEAR day, 0 raids: saved (debug, world): 1736 KB, 34 pages; 23 trodden pieces; camera (78.84, 15.31, -6.41) angles (12.00, 150.00, 0.00) lens 70, he (80.09, 13.13, -7.77), fog Linear 180-850 m, density 0.050
+PARTS trees, pass 1: 289 cells, 72 trees, 26.4 ms together; without the six dearest 3.8; dearest: cell 6,2 (+4,+3 from him) 19.1 ms tree; cell 10,3 (+8,+4 from him) 2.8 ms tree; cell 4,1 (+2,+2 from him) 0.2 ms; cell -2,-3 (-4,-2 from him) 0.1 ms tree; cell 5,1 (+3,+2 from him) 0.1 ms tree; cell 6,1 (+4,+2 from him) 0.1 ms tree
+PARTS trees, pass 2: 289 cells, 72 trees, 23.9 ms together; without the six dearest 3.4; dearest: cell 6,2 (+4,+3 from him) 17.2 ms tree; cell 10,3 (+8,+4 from him) 2.7 ms tree; cell 4,1 (+2,+2 from him) 0.2 ms; cell -2,-3 (-4,-2 from him) 0.1 ms tree; cell 5,1 (+3,+2 from him) 0.1 ms tree; cell 6,1 (+4,+2 from him) 0.1 ms tree
+PARTS fire, 0 raids, no load before, wind rays: 34 of 662 Updates asked any; at 0.13 s 10 places 6.9 ms of 13.4; at 0.53 s 2 places 0.4 ms of 7.3; at 1.02 s 11 places 1.4 ms of 7.2; at 1.31 s 2 places 0.3 ms of 6.1; at 2.23 s 10 places 9.0 ms of 15.9; at 3.12 s 11 places 1.9 ms of 9.3; at 4.24 s 10 places 1.9 ms of 10.0; at 5.13 s 11 places 1.4 ms of 7.6; at 6.33 s 10 places 1.5 ms of 7.3; at 7.22 s 11 places 1.5 ms of 7.7; at 8.33 s 10 places 1.6 ms of 7.6; at 9.23 s 11 places 1.4 ms of 7.5
+PARTS fire, 0 raids, no load before: 96 pieces, 155 giving heat, 10 fires; 560 frames with no step: whole Update 2.18 ms (most 6.1), the step in it 0.00 (give 0.00 / reach 0.00 / snow and move 0.00 / fires 0.00)
+PARTS fire, 0 raids, no load before: 99 frames with one step: whole Update 6.94 ms (most 15.9), the step in it 4.50 (give 0.44 / reach 3.15 / snow and move 0.35 / fires 0.56); frames with more than one step 0; steps with a garbage collection 1
+PARTS fire, 0 raids, no load before, by themselves, average ms: Aim 0.20; ShowWood 0.37; ShowFires 0.80; Hud 0.01; the snow over the wood, read only 0.13
+PARTS fire, 0 raids, no load before, a dear one: Update 15.9 ms, step 13.1 (give 9.1 / reach 3.1 / snow and move 0.4 / fires 0.5), collections in it 0
+PARTS fire, 0 raids, no load before, a dear one: Update 13.4 ms, step 11.4 (give 7.2 / reach 2.9 / snow and move 0.7 / fires 0.5), collections in it 1
+PARTS fire, 0 raids, no load before, a dear one: Update 10.5 ms, step 5.3 (give 0.5 / reach 3.5 / snow and move 0.7 / fires 0.5), collections in it 0
+PARTS fire, 0 raids, no load before, a dear one: Update 10.0 ms, step 7.1 (give 2.1 / reach 4.0 / snow and move 0.3 / fires 0.8), collections in it 0
+PARTS fire, 0 raids, no load before, a dear one: Update 9.6 ms, step 5.9 (give 0.3 / reach 4.4 / snow and move 0.3 / fires 0.9), collections in it 0
+PARTS fire, 0 raids, from the load on, wind rays: 4 of 666 Updates asked any; at 1.96 s 28 places 3.8 ms of 10.5; at 4.07 s 28 places 6.9 ms of 12.7; at 6.16 s 28 places 4.8 ms of 10.9; at 8.16 s 28 places 4.2 ms of 10.4
+PARTS fire, 0 raids, from the load on: 96 pieces, 155 giving heat, 10 fires; 563 frames with no step: whole Update 2.28 ms (most 6.9), the step in it 0.00 (give 0.00 / reach 0.00 / snow and move 0.00 / fires 0.00)
+PARTS fire, 0 raids, from the load on: 100 frames with one step: whole Update 6.88 ms (most 12.7), the step in it 4.40 (give 0.28 / reach 3.22 / snow and move 0.34 / fires 0.56); frames with more than one step 0; steps with a garbage collection 0
+PARTS fire, 0 raids, from the load on, by themselves, average ms: Aim 0.21; ShowWood 0.39; ShowFires 0.85; Hud 0.01; the snow over the wood, read only 0.11
+PARTS fire, 0 raids, from the load on, a dear one: Update 12.7 ms, step 10.7 (give 7.0 / reach 2.9 / snow and move 0.2 / fires 0.5), collections in it 0
+PARTS fire, 0 raids, from the load on, a dear one: Update 12.5 ms, step 4.6 (give 0.1 / reach 3.7 / snow and move 0.2 / fires 0.5), collections in it 0
+PARTS fire, 0 raids, from the load on, a dear one: Update 10.9 ms, step 8.5 (give 4.9 / reach 2.9 / snow and move 0.2 / fires 0.5), collections in it 0
+PARTS fire, 0 raids, from the load on, a dear one: Update 10.5 ms, step 8.2 (give 3.9 / reach 3.0 / snow and move 0.7 / fires 0.5), collections in it 0
+PARTS fire, 0 raids, from the load on, a dear one: Update 10.4 ms, step 8.3 (give 4.3 / reach 3.2 / snow and move 0.2 / fires 0.5), collections in it 0
+TREES load 1, OLD way: in his view in the loading frame's own picture 9 trees, 4 s later 12; 73 trees in all, the last laid 8 frames after the load; a tree stands at most 0.35 m off the ground under it; frames after the load: 6 of 51 over 25 ms in the first second, dearest 59.2 at 0.14 s, 36.5 at 1.80 s, 36.0 at 0.91 s, 29.7 at 0.44 s
+TREES load 1, NEW way: in his view in the loading frame's own picture 12 trees, 4 s later 12; 73 trees in all, the last laid 1 frames after the load; laid within the loading frame in 5.7 ms; a tree stands at most 0.35 m off the ground under it; frames after the load: 3 of 51 over 25 ms in the first second, dearest 44.5 at 1.00 s, 31.7 at 1.02 s, 30.9 at 1.93 s, 29.2 at 0.54 s
+TREES ok: the same trees both ways: 0 missing, 0 more, moved at most 0.000 m
+TREES load 2, OLD way: in his view in the loading frame's own picture 9 trees, 4 s later 12; 73 trees in all, the last laid 8 frames after the load; a tree stands at most 0.35 m off the ground under it; frames after the load: 6 of 48 over 25 ms in the first second, dearest 65.8 at 0.16 s, 34.5 at 0.20 s, 34.3 at 0.23 s, 31.2 at 0.02 s
+TREES load 2, NEW way: in his view in the loading frame's own picture 12 trees, 4 s later 12; 73 trees in all, the last laid 1 frames after the load; laid within the loading frame in 6.7 ms; a tree stands at most 0.35 m off the ground under it; frames after the load: 3 of 56 over 25 ms in the first second, dearest 31.9 at 1.93 s, 27.6 at 0.37 s, 27.0 at 0.02 s, 26.8 at 0.41 s
+TREES ok: the same trees both ways: 0 missing, 0 more, moved at most 0.000 m
+TREES load 3, OLD way: in his view in the loading frame's own picture 9 trees, 4 s later 12; 73 trees in all, the last laid 8 frames after the load; a tree stands at most 0.35 m off the ground under it; frames after the load: 11 of 43 over 25 ms in the first second, dearest 54.8 at 0.15 s, 31.0 at 0.17 s, 29.6 at 0.74 s, 29.1 at 0.84 s
+TREES load 3, NEW way: in his view in the loading frame's own picture 12 trees, 4 s later 12; 73 trees in all, the last laid 1 frames after the load; laid within the loading frame in 6.8 ms; a tree stands at most 0.35 m off the ground under it; frames after the load: 2 of 54 over 25 ms in the first second, dearest 28.0 at 0.83 s, 25.7 at 0.02 s, 24.6 at 0.52 s, 24.3 at 0.56 s
+TREES ok: the same trees both ways: 0 missing, 0 more, moved at most 0.000 m
+TREES at a run 210 m, OLD way: 229 of 1552 frames over 25 ms (14.8 %), worst 45.5; most cells waiting 0, at the end 0; 68 trees
+TREES at a run 210 m, NEW way: 155 of 1674 frames over 25 ms (9.3 %), worst 50.4; most cells waiting 11, at the end 0; 68 trees
+TREES at a run 210 m, OLD way: 201 of 1604 frames over 25 ms (12.5 %), worst 48.5; most cells waiting 0, at the end 0; 68 trees
+TREES at a run 210 m, NEW way: 183 of 1658 frames over 25 ms (11.0 %), worst 45.7; most cells waiting 11, at the end 0; 68 trees
+PARTS trees, pass 1: 289 cells, 58 trees, 25.2 ms together; without the six dearest 2.9; dearest: cell 6,2 (+1,+7 from him) 19.2 ms tree; cell 10,3 (+5,+8 from him) 2.6 ms tree; cell 4,1 (-1,+6 from him) 0.2 ms; cell -2,-3 (-7,+2 from him) 0.1 ms tree; cell 6,1 (+1,+6 from him) 0.1 ms tree; cell 5,1 (0,+6 from him) 0.1 ms tree
+PARTS trees, pass 2: 289 cells, 58 trees, 22.6 ms together; without the six dearest 2.5; dearest: cell 6,2 (+1,+7 from him) 17.1 ms tree; cell 10,3 (+5,+8 from him) 2.5 ms tree; cell 4,1 (-1,+6 from him) 0.2 ms; cell 5,1 (0,+6 from him) 0.1 ms tree; cell -2,-3 (-7,+2 from him) 0.1 ms tree; cell 6,1 (+1,+6 from him) 0.1 ms tree
+NEAR day, 16 raids: saved (debug, world): 4302 KB, 90 pages; 13161 trodden pieces; camera (78.84, 15.31, -6.41) angles (12.00, 150.00, 0.00) lens 70, he (80.09, 13.13, -7.77), fog Linear 180-850 m, density 0.050
+PARTS trees, pass 1: 289 cells, 72 trees, 25.1 ms together; without the six dearest 3.8; dearest: cell 6,2 (+4,+3 from him) 18.0 ms tree; cell 10,3 (+8,+4 from him) 2.7 ms tree; cell 4,1 (+2,+2 from him) 0.2 ms; cell 5,1 (+3,+2 from him) 0.1 ms tree; cell 6,1 (+4,+2 from him) 0.1 ms tree; cell 3,6 (+1,+7 from him) 0.1 ms tree
+PARTS trees, pass 2: 289 cells, 72 trees, 28.2 ms together; without the six dearest 3.6; dearest: cell 6,2 (+4,+3 from him) 21.0 ms tree; cell 10,3 (+8,+4 from him) 2.9 ms tree; cell 4,1 (+2,+2 from him) 0.2 ms; cell 9,1 (+7,+2 from him) 0.2 ms tree; cell -2,-3 (-4,-2 from him) 0.1 ms tree; cell 5,1 (+3,+2 from him) 0.1 ms tree
+PARTS fire, 16 raids, no load before, wind rays: 14 of 804 Updates asked any; at 0.95 s 4 places 0.4 ms of 2.9; at 1.14 s 9 places 2.2 ms of 4.8; at 2.05 s 18 places 2.6 ms of 4.5; at 3.04 s 4 places 0.2 ms of 2.1; at 3.15 s 9 places 1.8 ms of 3.9; at 4.07 s 18 places 13.1 ms of 16.3; at 5.14 s 4 places 0.2 ms of 1.7; at 5.25 s 9 places 1.6 ms of 3.0; at 6.14 s 16 places 2.4 ms of 3.9; at 7.24 s 9 places 1.9 ms of 3.4; at 8.15 s 16 places 2.4 ms of 3.9; at 9.34 s 9 places 1.5 ms of 3.2
+PARTS fire, 16 raids, no load before: 66 pieces, 12 giving heat, 2 fires; 701 frames with no step: whole Update 0.96 ms (most 4.1), the step in it 0.00 (give 0.00 / reach 0.00 / snow and move 0.00 / fires 0.00)
+PARTS fire, 16 raids, no load before: 100 frames with one step: whole Update 2.22 ms (most 16.3), the step in it 0.92 (give 0.36 / reach 0.30 / snow and move 0.16 / fires 0.10); frames with more than one step 0; steps with a garbage collection 0
+PARTS fire, 16 raids, no load before, by themselves, average ms: Aim 0.20; ShowWood 0.12; ShowFires 0.09; Hud 0.00; the snow over the wood, read only 0.09
+PARTS fire, 16 raids, no load before, a dear one: Update 16.3 ms, step 14.1 (give 13.2 / reach 0.4 / snow and move 0.3 / fires 0.1), collections in it 0
+PARTS fire, 16 raids, no load before, a dear one: Update 4.8 ms, step 3.1 (give 2.3 / reach 0.5 / snow and move 0.1 / fires 0.1), collections in it 0
+PARTS fire, 16 raids, no load before, a dear one: Update 4.5 ms, step 3.3 (give 2.6 / reach 0.4 / snow and move 0.1 / fires 0.1), collections in it 0
+PARTS fire, 16 raids, no load before, a dear one: Update 3.9 ms, step 2.5 (give 1.8 / reach 0.4 / snow and move 0.1 / fires 0.1), collections in it 0
+PARTS fire, 16 raids, no load before, a dear one: Update 3.9 ms, step 2.8 (give 2.5 / reach 0.2 / snow and move 0.1 / fires 0.1), collections in it 0
+PARTS fire, 16 raids, from the load on, wind rays: 5 of 557 Updates asked any; at 1.66 s 31 places 5.6 ms of 7.9; at 3.75 s 31 places 7.8 ms of 9.9; at 5.86 s 29 places 4.3 ms of 5.9; at 7.94 s 29 places 7.4 ms of 9.0; at 9.95 s 29 places 4.2 ms of 5.9
+PARTS fire, 16 raids, from the load on: 66 pieces, 12 giving heat, 2 fires; 455 frames with no step: whole Update 1.08 ms (most 4.3), the step in it 0.00 (give 0.00 / reach 0.00 / snow and move 0.00 / fires 0.00)
+PARTS fire, 16 raids, from the load on: 99 frames with one step: whole Update 2.40 ms (most 9.9), the step in it 0.94 (give 0.36 / reach 0.30 / snow and move 0.17 / fires 0.10); frames with more than one step 0; steps with a garbage collection 0
+PARTS fire, 16 raids, from the load on, by themselves, average ms: Aim 0.21; ShowWood 0.11; ShowFires 0.08; Hud 0.00; the snow over the wood, read only 0.09
+PARTS fire, 16 raids, from the load on, a dear one: Update 9.9 ms, step 8.5 (give 7.9 / reach 0.4 / snow and move 0.1 / fires 0.1), collections in it 0
+PARTS fire, 16 raids, from the load on, a dear one: Update 9.0 ms, step 7.8 (give 7.5 / reach 0.2 / snow and move 0.1 / fires 0.1), collections in it 0
+PARTS fire, 16 raids, from the load on, a dear one: Update 7.9 ms, step 6.5 (give 5.7 / reach 0.4 / snow and move 0.2 / fires 0.1), collections in it 0
+PARTS fire, 16 raids, from the load on, a dear one: Update 5.9 ms, step 4.7 (give 4.4 / reach 0.2 / snow and move 0.1 / fires 0.1), collections in it 0
+PARTS fire, 16 raids, from the load on, a dear one: Update 5.9 ms, step 4.6 (give 4.3 / reach 0.2 / snow and move 0.1 / fires 0.1), collections in it 0
+TREES load 1, OLD way: in his view in the loading frame's own picture 9 trees, 4 s later 12; 73 trees in all, the last laid 8 frames after the load; a tree stands at most 0.35 m off the ground under it; frames after the load: 13 of 41 over 25 ms in the first second, dearest 55.3 at 0.19 s, 40.9 at 0.16 s, 36.0 at 0.06 s, 30.8 at 1.19 s
+TREES load 1, NEW way: in his view in the loading frame's own picture 12 trees, 4 s later 12; 73 trees in all, the last laid 1 frames after the load; laid within the loading frame in 6.9 ms; a tree stands at most 0.35 m off the ground under it; frames after the load: 18 of 39 over 25 ms in the first second, dearest 41.6 at 0.11 s, 36.5 at 0.22 s, 34.0 at 0.03 s, 33.5 at 0.14 s
+TREES ok: the same trees both ways: 0 missing, 0 more, moved at most 0.000 m
+TREES load 2, OLD way: in his view in the loading frame's own picture 9 trees, 4 s later 12; 73 trees in all, the last laid 8 frames after the load; a tree stands at most 0.35 m off the ground under it; frames after the load: 16 of 38 over 25 ms in the first second, dearest 57.4 at 0.21 s, 46.6 at 0.11 s, 35.8 at 0.03 s, 34.2 at 0.23 s
+TREES load 2, NEW way: in his view in the loading frame's own picture 12 trees, 4 s later 12; 73 trees in all, the last laid 1 frames after the load; laid within the loading frame in 8.2 ms; a tree stands at most 0.35 m off the ground under it; frames after the load: 13 of 41 over 25 ms in the first second, dearest 40.8 at 0.06 s, 37.1 at 0.13 s, 33.4 at 0.20 s, 33.3 at 0.17 s
+TREES ok: the same trees both ways: 0 missing, 0 more, moved at most 0.000 m
+TREES load 3, OLD way: in his view in the loading frame's own picture 9 trees, 4 s later 12; 73 trees in all, the last laid 8 frames after the load; a tree stands at most 0.35 m off the ground under it; frames after the load: 14 of 37 over 25 ms in the first second, dearest 65.6 at 0.23 s, 48.0 at 0.27 s, 40.6 at 0.29 s, 39.9 at 0.06 s
+TREES load 3, NEW way: in his view in the loading frame's own picture 12 trees, 4 s later 12; 73 trees in all, the last laid 1 frames after the load; laid within the loading frame in 10.2 ms; a tree stands at most 0.35 m off the ground under it; frames after the load: 14 of 40 over 25 ms in the first second, dearest 49.7 at 0.14 s, 41.0 at 0.07 s, 31.9 at 0.18 s, 31.7 at 0.10 s
+TREES ok: the same trees both ways: 0 missing, 0 more, moved at most 0.000 m
+TREES at a run 210 m, OLD way: 240 of 1587 frames over 25 ms (15.1 %), worst 57.9; most cells waiting 0, at the end 0; 68 trees
+TREES at a run 210 m, NEW way: 176 of 1678 frames over 25 ms (10.5 %), worst 46.0; most cells waiting 11, at the end 0; 68 trees
+TREES at a run 210 m, OLD way: 152 of 1733 frames over 25 ms (8.8 %), worst 62.3; most cells waiting 0, at the end 0; 68 trees
+TREES at a run 210 m, NEW way: 133 of 1686 frames over 25 ms (7.9 %), worst 51.4; most cells waiting 11, at the end 0; 68 trees
+PARTS trees, pass 1: 289 cells, 58 trees, 23.0 ms together; without the six dearest 2.9; dearest: cell 6,2 (+1,+7 from him) 16.9 ms tree; cell 10,3 (+5,+8 from him) 2.8 ms tree; cell 4,1 (-1,+6 from him) 0.2 ms; cell -2,-3 (-7,+2 from him) 0.1 ms tree; cell 5,1 (0,+6 from him) 0.1 ms tree; cell 6,1 (+1,+6 from him) 0.1 ms tree
+PARTS trees, pass 2: 289 cells, 58 trees, 22.4 ms together; without the six dearest 2.5; dearest: cell 6,2 (+1,+7 from him) 16.9 ms tree; cell 10,3 (+5,+8 from him) 2.4 ms tree; cell 4,1 (-1,+6 from him) 0.2 ms; cell -2,-3 (-7,+2 from him) 0.1 ms tree; cell 5,1 (0,+6 from him) 0.1 ms tree; cell 6,1 (+1,+6 from him) 0.1 ms tree
+NEARLOAD day: PASSED
+he walked 5.3 m along the view line, then was put back
+--- night: 00:00, Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 81, health 100
+RAID night: ground from TerrainOne, size x1.5
+shadow picture 1024, smooth True; 14309 trodden pieces, 14283 in 505 sheets, 26 by themselves
+NEARLOAD night: PASSED
+exit 0

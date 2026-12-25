@@ -1,14 +1,28 @@
 # SNOW-EDGE-1: the two snow fixes from LOAD-1, and a limit on the loading time
 
-Coder 2, 2026-12-25. Branch `survival/snow-edge-1`, cut from survival/foot-prints-1 @ 4d639d942 (129d2f449 is underneath). Not merged anywhere. All numbers from this laptop, in the editor. The Checker passed fixes 1 and 2 with three notes; they are mended here. The speed and the limit passed too, with notes, at 8275a3a32. New since then: smooth frames after a load (e383e694a), not yet checked by anyone else.
+Coder 2, 2026-12-25. Branch `survival/snow-edge-1`, cut from survival/foot-prints-1 @ 4d639d942 (129d2f449 is underneath). Not merged anywhere. All numbers from this laptop, in the editor. The Checker passed fixes 1 and 2 with three notes; they are mended here. The speed and the limit passed too, with notes, at 8275a3a32. New since then: smooth frames after a load (e383e694a), passed by the Checker at 0e64df285 with three notes, mended here.
 
 ## Weak points first
 
 1. **"No frame over 25 ms after a load" is not reached.** With no raid at all, 2 to 5 % of the frames from 1 to 10 s after a load are already over 25 ms, and the worst in the first second is 54 to 66 ms. With raids by day it is now 3 to 10 % (16 raids were 33 to 34 %).
-2. **Walking off at night is the weakest case:** with the tracks of 16 raids, 31 % of the frames from 1 to 10 s are over 25 ms (67 % before), the middle one 21 to 23 ms. I have no night run without tracks, so I cannot say how much of it is the snow.
+2. **Walking off at night is the weakest case:** with the tracks of 16 raids, 31 % of the frames from 1 to 10 s are over 25 ms (67 % before), the middle one 21 to 23 ms. I have no night run without tracks, so I cannot say how much of it is the snow. **After 10 s it is worse than before:** the slow frames go on for the whole 25 s measured, where they used to thin out.
+
+   | night, walks off: frames over 25 ms | before | now, two runs |
+   |---|---|---|
+   | 0 to 1 s | 100 % | 41, 39 % |
+   | 1 to 3 s | 100 % | 23, 18 % |
+   | 3 to 6 s | 100 % | 31, 30 % |
+   | 6 to 10 s | 37 % | 36, 39 % |
+   | **10 to 15 s** | **9 %** | **29, 23 %** |
+   | **15 to 25 s** | **6 %** | **14, 13 %** |
+   | all 25 s | 25 % | 24, 22 % |
+
+   So over the 25 s the slow frames are nearly as many as before. They are spread out, not gone.
+
+   Standing still at night is also worse after 10 s (10 to 15 s: 4 % before, 10 and 9 % now; 15 to 25 s: 3 % before, 8 and 7 % now), but much better over all 25 s (22 % before, 9 and 8 % now).
 3. **The first second still has single long frames:** worst 54 to 95 ms with raids by day, 55 to 67 ms at night (65 to 170 ms before). The highest three are 95 ms (8 raids, walking off), 89 ms (4 raids) and 73 ms (8 raids); with no raid 54 to 66 ms.
 4. **The picture stands longer after the key, and "under 3 s" is no longer kept by day:** 8 raids 3.0 to 3.1 s, 16 raids 3.1 to 3.2 s, about 0.2 s more than the good runs before. All pieces within 60 m all round are now drawn at once, not only those he sees: 5,850 with 16 raids, not 4,100. That is what stops the 900-piece frame when he turns or walks. `LoadSeeM` is the number to lower if the time matters more.
-5. **Far tracks come much later than the 8 s you accepted:** 16 raids by day about 20 s after the load, 8 raids 4 to 7 s. At night some still wait after 25 s; the night fog hides them. Until then the plain ground stands there, not a slab. In the held picture 399 and 585 of 921,600 pixels change with 16 raids (from 12 m higher 573 and 768; one place and one direction).
+5. **Far tracks come much later than the 8 s you accepted:** 16 raids by day about 20 s after the load, 8 raids 4 to 7 s, standing or walking. In the loads with the test's own look on, which makes every frame slower, it was longer: 8 raids up to 12.8 s, 16 raids 55 s when he runs off at 5 m/s, and more than 60 s (the test stops there) when he stands or turns. At night some still wait after 25 s; the night fog hides them. Until then the plain ground stands there, not a slab. In the held picture 399 and 585 of 921,600 pixels change with 16 raids (from 12 m higher 573 and 768; one place and one direction).
 6. The 60 m, 3 ms, 2 ms and 21 ms are my choices, tried on this laptop only.
 7. **Saves from before fix 2 still load, but their soft edges stay lost.** Old prints come back as trail, as they did. Nothing can tell afterwards which were edges. Tested by taking the mark out of a saved page, not with an old save file.
 8. **Fix 1, the limit and the smooth frames work only for the crash world's way of loading** (the ground window's load). The older small-valley load (`OneSave.Read`) does not announce a load, so it draws as before.
@@ -109,7 +123,9 @@ Frames after a load. "Before" is one run of the code at f6069ff13 with the same 
 | **night, 16 raids' tracks, stands** | 70 ms | 55, 61 | **72 %** | **7, 8 %** | 29 ms | 18, 18 |
 | **night, walks off** | 70 ms | 67, 63 | **67 %** | **31, 31 %** | 30 ms | 22, 21 |
 
-With 4 raids it is no better than before, except the worst frame when he walks off.
+With 4 raids it is no better than before, except the worst frame when he walks off. With 8 raids, walking off, the share of slow frames is no better either (7 % before, 6 and 7 % now); only its worst frame is shorter.
+
+The lines "a worst one" in the logs name the parts of the frame beside it: the length and the parts are one frame apart. The lengths, the shares and the averages are right.
 
 How long the picture stands (stands still twice, turns once round, goes off at 5 m/s):
 
