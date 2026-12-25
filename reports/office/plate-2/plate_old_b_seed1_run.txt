@@ -1,0 +1,31 @@
+CWPROBE === OFFICE-PLATE-2 seed 1, old_b: the print plate at the foot of the face and on the slope; FORCED noon and held machines (a look test, as the panel run) ===
+CWPROBE   W moves him: True, 1 s after the world settled (time scale 1.00); at (6.61, 17.46, -128.05)
+CWPROBE   FORCED: the clock set to 12:00 for the walks (the machines keep off by day)
+CWPROBE   FORCED: the machines are cleared and held for the walks (a measuring test, not a gate: this is about his body and the wreck)
+CWPROBE   warmth at the start of the measuring: 88
+CWPROBE   this run measures place b only (one life each: he freezes in about 4.5 min even at noon)
+CWPROBE   still 01_b_1_before.png: b, the slope: the camera spot, BEFORE he has walked there this Play; at (36.89, 13.13, -133.02)
+CWPROBE   still 02_b_2_walked.png: b, the slope: the camera spot, AFTER he walked there and back; at (36.51, 13.14, -132.98)
+CWPROBE   STEEP b walked: the steepest ground that takes a print: this build has no SteepDeg
+CWPROBE   HEIGHTS b walked near (22.0, -133.0): 2 snow-prints pieces within 4 m; drawn snow points within 8 m: 704 (and 118 hidden under the fine layer, left out)
+CWPROBE     'Snow prints sheet 2,-17': (b) over the drawn snow, exact: of 2556 drawn sheet points, 372 lie over drawn snow (the rest over ground hidden under the fine layer, where the sheet is the snow); highest 0.005 m square to the slope at (22.8, 13.54, -131.3) (that triangle 5 deg); over 6 cm: 0, over 9 cm: 0; more than 2 cm under it: 0
+CWPROBE     'Snow prints sheet 2,-17': (d) over the untouched snow top, straight down: of 2556 drawn sheet points, highest 0.000 m at (20.3, 15.51, -132.6); over 6 cm: 0, over 9 cm: 0, over 30 cm: 0; deepest press 0.21 m
+CWPROBE     'Snow prints sheet 2,-17': (a) over the ground collider, straight down: 0.24 m at (22.1, 13.71, -131.5); (b, rough: a plane fitted to nearby drawn points) over the drawn snow beside it, square to the slope: 0.34 m at (19.5, 16.19, -132.8) (slope 28 deg from 22 drawn points); (c) the bounding box: 8.00 x 3.32 x 4.00 m, y 13.30 to 16.62
+CWPROBE     'Snow prints sheet 3,-17': (b) over the drawn snow, exact: of 3852 drawn sheet points, 222 lie over drawn snow (the rest over ground hidden under the fine layer, where the sheet is the snow); highest 0.001 m square to the slope at (24.8, 13.20, -134.3) (that triangle 1 deg); over 6 cm: 0, over 9 cm: 0; more than 2 cm under it: 0
+CWPROBE     'Snow prints sheet 3,-17': (d) over the untouched snow top, straight down: of 3852 drawn sheet points, highest 0.000 m at (24.3, 13.32, -134.0); over 6 cm: 0, over 9 cm: 0, over 30 cm: 0; deepest press 0.20 m
+CWPROBE     'Snow prints sheet 3,-17': (a) over the ground collider, straight down: 0.20 m at (24.0, 13.50, -134.0); (b, rough: a plane fitted to nearby drawn points) over the drawn snow beside it, square to the slope: 0.14 m at (24.0, 13.50, -133.7) (slope 11 deg from 13 drawn points; 570 of 3852 vertices had no drawn snow within 2.5 m); (c) the bounding box: 8.00 x 0.44 x 4.00 m, y 13.06 to 13.50
+CWPROBE   b push try 1: now at (17.63, 16.32, -133.10)
+CWPROBE   b push try 2: now at (18.53, 16.21, -133.02)
+CWPROBE   b push try 3: now at (18.46, 16.22, -133.12)
+CWPROBE   b: pushed at the face for about 71 s in all
+CWPROBE   still 03_b_3_pushed.png: b, the slope: the camera spot, AFTER he pushed at the face for about 115 s; at (36.51, 13.15, -132.99)
+CWPROBE   STEEP b pushed: the steepest ground that takes a print: this build has no SteepDeg
+CWPROBE   HEIGHTS b pushed near (22.0, -133.0): 2 snow-prints pieces within 4 m; drawn snow points within 8 m: 660 (and 162 hidden under the fine layer, left out)
+CWPROBE     'Snow prints sheet 2,-17': (b) over the drawn snow, exact: of 4284 drawn sheet points, 402 lie over drawn snow (the rest over ground hidden under the fine layer, where the sheet is the snow); highest 0.005 m square to the slope at (22.8, 13.54, -131.3) (that triangle 5 deg); over 6 cm: 0, over 9 cm: 0; more than 2 cm under it: 0
+CWPROBE     'Snow prints sheet 2,-17': (d) over the untouched snow top, straight down: of 4284 drawn sheet points, highest 0.000 m at (20.3, 15.51, -132.6); over 6 cm: 0, over 9 cm: 0, over 30 cm: 0; deepest press 0.21 m
+CWPROBE     'Snow prints sheet 2,-17': (a) over the ground collider, straight down: 0.24 m at (22.1, 13.71, -131.5); (b, rough: a plane fitted to nearby drawn points) over the drawn snow beside it, square to the slope: 0.55 m at (19.2, 16.23, -133.7) (slope 27 deg from 27 drawn points); (c) the bounding box: 8.00 x 3.32 x 5.50 m, y 13.30 to 16.62
+CWPROBE     'Snow prints sheet 3,-17': (b) over the drawn snow, exact: of 3852 drawn sheet points, 222 lie over drawn snow (the rest over ground hidden under the fine layer, where the sheet is the snow); highest 0.001 m square to the slope at (24.8, 13.20, -134.3) (that triangle 1 deg); over 6 cm: 0, over 9 cm: 0; more than 2 cm under it: 0
+CWPROBE     'Snow prints sheet 3,-17': (d) over the untouched snow top, straight down: of 3852 drawn sheet points, highest 0.000 m at (24.3, 13.32, -134.0); over 6 cm: 0, over 9 cm: 0, over 30 cm: 0; deepest press 0.20 m
+CWPROBE     'Snow prints sheet 3,-17': (a) over the ground collider, straight down: 0.20 m at (24.0, 13.50, -134.0); (b, rough: a plane fitted to nearby drawn points) over the drawn snow beside it, square to the slope: 0.11 m at (24.0, 13.50, -134.0) (slope 10 deg from 17 drawn points; 570 of 3852 vertices had no drawn snow within 2.5 m); (c) the bounding box: 8.00 x 0.44 x 4.00 m, y 13.06 to 13.50
+CWPROBE RESULT cw57plate seed 1 old_b: 3 stills
+CWPROBE seed 1 done, exit 0

@@ -1,0 +1,3 @@
+01_a_1_before.png: a, the foot of the face: the camera spot, BEFORE he has walked there this Play; at (37.52, 13.13, -154.88)
+02_a_2_walked.png: a, the foot of the face: the camera spot, AFTER he walked there and back; at (37.14, 13.14, -154.86)
+03_a_3_pushed.png: a, the foot of the face: the camera spot, AFTER he pushed at the face for about 115 s; at (37.15, 13.15, -154.87)

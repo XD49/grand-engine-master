@@ -1,0 +1,101 @@
+CWPROBE === OFFICE-PLATE-2 seed 1, old_a: the print plate at the foot of the face and on the slope; FORCED noon and held machines (a look test, as the panel run) ===
+CWPROBE   W moves him: True, 1 s after the world settled (time scale 1.00); at (6.59, 17.42, -127.93)
+CWPROBE   FORCED: the clock set to 12:00 for the walks (the machines keep off by day)
+CWPROBE   FORCED: the machines are cleared and held for the walks (a measuring test, not a gate: this is about his body and the wreck)
+CWPROBE   warmth at the start of the measuring: 88
+CWPROBE   this run measures place a only (one life each: he freezes in about 4.5 min even at noon)
+CWPROBE   still 01_a_1_before.png: a, the foot of the face: the camera spot, BEFORE he has walked there this Play; at (37.52, 13.13, -154.88)
+CWPROBE   still 02_a_2_walked.png: a, the foot of the face: the camera spot, AFTER he walked there and back; at (37.14, 13.14, -154.86)
+CWPROBE   STEEP a walked: the steepest ground that takes a print: this build has no SteepDeg
+CWPROBE   HEIGHTS a walked near (22.6, -154.9): 2 snow-prints pieces within 4 m; drawn snow points within 8 m: 779 (and 51 hidden under the fine layer, left out)
+CWPROBE     'Snow prints sheet 2,-20': (b) over the drawn snow, exact: of 576 drawn sheet points, 90 lie over drawn snow (the rest over ground hidden under the fine layer, where the sheet is the snow); highest 0.005 m square to the slope at (22.3, 13.95, -155.8) (that triangle 29 deg); over 6 cm: 0, over 9 cm: 0; more than 2 cm under it: 0
+CWPROBE     'Snow prints sheet 2,-20': (d) over the untouched snow top, straight down: of 576 drawn sheet points, highest 0.006 m at (24.0, 13.35, -155.0); over 6 cm: 0, over 9 cm: 0, over 30 cm: 0; deepest press 0.23 m
+CWPROBE     'Snow prints sheet 2,-20': (a) over the ground collider, straight down: 0.47 m at (22.5, 13.90, -154.0); (b, rough: a plane fitted to nearby drawn points) over the drawn snow beside it, square to the slope: 0.12 m at (22.3, 13.96, -155.1) (slope 63 deg from 8 drawn points); (c) the bounding box: 2.00 x 0.82 x 2.00 m, y 13.30 to 14.12
+CWPROBE     'Snow prints sheet 3,-20': (b) over the drawn snow, exact: of 2304 drawn sheet points, 181 lie over drawn snow (the rest over ground hidden under the fine layer, where the sheet is the snow); highest 0.000 m square to the slope at (24.0, 13.35, -154.0) (that triangle 25 deg); over 6 cm: 0, over 9 cm: 0; more than 2 cm under it: 0
+CWPROBE     'Snow prints sheet 3,-20': (d) over the untouched snow top, straight down: of 2304 drawn sheet points, highest 0.006 m at (24.0, 13.35, -155.0); over 6 cm: 0, over 9 cm: 0, over 30 cm: 0; deepest press 0.15 m
+CWPROBE     'Snow prints sheet 3,-20': (a) over the ground collider, straight down: 0.17 m at (25.5, 13.23, -154.0); (b, rough: a plane fitted to nearby drawn points) over the drawn snow beside it, square to the slope: 0.04 m at (25.5, 13.24, -155.0) (slope 1 deg from 16 drawn points); (c) the bounding box: 8.00 x 0.31 x 2.00 m, y 13.06 to 13.37
+CWPROBE     a push try 1: west into the face: HELD at (22.54, 13.63, -154.92) , 3.4 m from the end, aiming at point 1 of 5
+CWPROBE         -2.12 s at (22.54, 13.63, -154.92): asked (-1.00, +0.00), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.87 s at (22.54, 13.63, -154.92): asked (-1.00, +0.00), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.61 s at (22.54, 13.63, -154.92): asked (-1.00, +0.00), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.36 s at (22.54, 13.63, -154.92): asked (-1.00, +0.00), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.10 s at (22.54, 13.63, -154.92): asked (-1.00, +0.00), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.84 s at (22.54, 13.63, -154.92): asked (-1.00, +0.00), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.59 s at (22.54, 13.63, -154.92): asked (-1.00, +0.00), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.33 s at (22.54, 13.63, -154.92): asked (-1.00, +0.00), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.07 s at (22.54, 13.63, -154.92): asked (-1.00, +0.00), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE       S for 1 s: moved 1.73 m (to (24.13, 13.33, -154.37)); then W 1.5 s: moved 1.40 m, now 1.5 m from the point he was held short of; S FREES him
+CWPROBE       a push try 1: west into the face: the way lost (touching only the ground) at (22.81, 13.58, -154.83) : moving at 0.84 m/s but not closing on point 1 of 5 at (21.35, 15.90, -154.92) (1.46 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+CWPROBE     a push try 1: west into the face: HELD at (22.53, 13.65, -154.85) , 3.4 m from the end, aiming at point 2 of 5
+CWPROBE         -2.24 s at (22.63, 13.61, -154.84): asked (-1.00, -0.04), got 0.47 m/s (+1.00 along), touching Chunk 8,7 ground
+CWPROBE         -1.98 s at (22.58, 13.63, -154.84): asked (-1.00, -0.04), got 0.13 m/s (+1.00 along), touching Chunk 8,7 ground
+CWPROBE         -1.72 s at (22.55, 13.65, -154.85): asked (-1.00, -0.04), got 0.10 m/s (+1.00 along), touching Chunk 8,7 ground
+CWPROBE         -1.47 s at (22.53, 13.65, -154.85): asked (-1.00, -0.04), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.22 s at (22.53, 13.65, -154.85): asked (-1.00, -0.04), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.97 s at (22.53, 13.65, -154.85): asked (-1.00, -0.04), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.72 s at (22.53, 13.65, -154.85): asked (-1.00, -0.04), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.46 s at (22.53, 13.65, -154.85): asked (-1.00, -0.04), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.21 s at (22.53, 13.65, -154.85): asked (-1.00, -0.04), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE       S for 1 s: moved 2.07 m (to (24.52, 13.31, -154.35)); then W 1.5 s: moved 1.65 m, now 2.3 m from the point he was held short of; S FREES him
+CWPROBE       a push try 1: west into the face: the way lost (touching only the ground) at (22.91, 13.56, -154.75) : moving at 0.83 m/s but not closing on point 2 of 5 at (20.60, 18.47, -154.92) (2.32 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+CWPROBE   a push try 1: now at (22.44, 13.70, -154.81)
+CWPROBE     a push try 2: west into the face: HELD at (22.53, 13.66, -154.86) , 2.5 m from the end, aiming at point 13 of 16
+CWPROBE         -2.09 s at (22.57, 13.65, -154.86): asked (-1.00, +0.06), got 0.13 m/s (+1.00 along), touching Chunk 8,7 ground
+CWPROBE         -1.83 s at (22.54, 13.66, -154.86): asked (-1.00, +0.06), got 0.10 m/s (+1.00 along), touching Chunk 8,7 ground
+CWPROBE         -1.58 s at (22.53, 13.66, -154.86): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.32 s at (22.53, 13.66, -154.86): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.06 s at (22.53, 13.66, -154.86): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.80 s at (22.53, 13.66, -154.86): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.54 s at (22.53, 13.66, -154.86): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.28 s at (22.53, 13.66, -154.86): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.03 s at (22.53, 13.66, -154.86): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE       S for 1 s: moved 2.14 m (to (24.51, 13.31, -154.16)); then W 1.5 s: moved 1.71 m, now 1.4 m from the point he was held short of; S FREES him
+CWPROBE       a push try 2: west into the face: the way lost (touching only the ground) at (22.89, 13.56, -154.74) : moving at 0.84 m/s but not closing on point 13 of 16 at (21.51, 15.30, -154.80) (1.38 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+CWPROBE     a push try 2: west into the face: HELD at (22.53, 13.66, -154.76) , 2.5 m from the end, aiming at point 14 of 16
+CWPROBE         -2.18 s at (22.55, 13.65, -154.76): asked (-1.00, -0.02), got 0.12 m/s (+1.00 along), touching Chunk 8,7 ground
+CWPROBE         -1.93 s at (22.53, 13.66, -154.76): asked (-1.00, -0.02), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.67 s at (22.53, 13.66, -154.76): asked (-1.00, -0.02), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.41 s at (22.53, 13.66, -154.76): asked (-1.00, -0.02), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.16 s at (22.53, 13.66, -154.76): asked (-1.00, -0.02), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.90 s at (22.53, 13.66, -154.76): asked (-1.00, -0.02), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.65 s at (22.53, 13.66, -154.76): asked (-1.00, -0.02), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.39 s at (22.53, 13.66, -154.76): asked (-1.00, -0.02), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.13 s at (22.53, 13.66, -154.76): asked (-1.00, -0.02), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE       S for 1 s: moved 2.15 m (to (24.59, 13.30, -154.24)); then W 1.5 s: moved 1.71 m, now 2.2 m from the point he was held short of; S FREES him
+CWPROBE   a push try 2: now at (22.44, 13.70, -154.86)
+CWPROBE     a push try 3: west into the face: HELD at (22.53, 13.66, -154.91) , 2.5 m from the end, aiming at point 13 of 16
+CWPROBE         -2.23 s at (22.60, 13.63, -154.91): asked (-1.00, +0.06), got 0.17 m/s (+1.00 along), touching Chunk 8,7 ground
+CWPROBE         -1.97 s at (22.56, 13.65, -154.91): asked (-1.00, +0.06), got 0.13 m/s (+1.00 along), touching Chunk 8,7 ground
+CWPROBE         -1.72 s at (22.54, 13.66, -154.91): asked (-1.00, +0.06), got 0.09 m/s (+1.00 along), touching Chunk 8,7 ground
+CWPROBE         -1.46 s at (22.53, 13.66, -154.91): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.20 s at (22.53, 13.66, -154.91): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.95 s at (22.53, 13.66, -154.91): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.70 s at (22.53, 13.66, -154.91): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.45 s at (22.53, 13.66, -154.91): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.19 s at (22.53, 13.66, -154.91): asked (-1.00, +0.06), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE       S for 1 s: moved 2.18 m (to (24.55, 13.31, -154.19)); then W 1.5 s: moved 1.72 m, now 1.4 m from the point he was held short of; S FREES him
+CWPROBE       a push try 3: west into the face: the way lost (touching only the ground) at (22.92, 13.56, -154.77) : moving at 0.84 m/s but not closing on point 13 of 16 at (21.52, 15.27, -154.85) (1.40 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+CWPROBE     a push try 3: west into the face: HELD at (22.53, 13.66, -154.80) , 2.5 m from the end, aiming at point 14 of 16
+CWPROBE         -2.14 s at (22.56, 13.65, -154.80): asked (-1.00, -0.03), got 0.12 m/s (+1.00 along), touching Chunk 8,7 ground
+CWPROBE         -1.89 s at (22.53, 13.66, -154.80): asked (-1.00, -0.03), got 0.10 m/s (+1.00 along), touching Chunk 8,7 ground
+CWPROBE         -1.63 s at (22.53, 13.66, -154.80): asked (-1.00, -0.03), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.37 s at (22.53, 13.66, -154.80): asked (-1.00, -0.03), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -1.12 s at (22.53, 13.66, -154.80): asked (-1.00, -0.03), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.87 s at (22.53, 13.66, -154.80): asked (-1.00, -0.03), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.61 s at (22.53, 13.66, -154.80): asked (-1.00, -0.03), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.36 s at (22.53, 13.66, -154.80): asked (-1.00, -0.03), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE         -0.11 s at (22.53, 13.66, -154.80): asked (-1.00, -0.03), got 0.00 m/s (still), touching Chunk 8,7 ground
+CWPROBE       S for 1 s: moved 2.17 m (to (24.61, 13.29, -154.26)); then W 1.5 s: moved 1.63 m, now 2.3 m from the point he was held short of; S FREES him
+CWPROBE   a push try 3: now at (22.45, 13.70, -154.92)
+CWPROBE   a: pushed at the face for about 115 s in all
+CWPROBE   still 03_a_3_pushed.png: a, the foot of the face: the camera spot, AFTER he pushed at the face for about 115 s; at (37.15, 13.15, -154.87)
+CWPROBE   STEEP a pushed: the steepest ground that takes a print: this build has no SteepDeg
+CWPROBE   HEIGHTS a pushed near (22.6, -154.9): 2 snow-prints pieces within 4 m; drawn snow points within 8 m: 763 (and 67 hidden under the fine layer, left out)
+CWPROBE     'Snow prints sheet 2,-20': (b) over the drawn snow, exact: of 972 drawn sheet points, 104 lie over drawn snow (the rest over ground hidden under the fine layer, where the sheet is the snow); highest 0.004 m square to the slope at (21.7, 14.92, -155.7) (that triangle 70 deg); over 6 cm: 0, over 9 cm: 0; more than 2 cm under it: 0
+CWPROBE     'Snow prints sheet 2,-20': (d) over the untouched snow top, straight down: of 972 drawn sheet points, highest 0.000 m at (21.8, 14.57, -154.6); over 6 cm: 0, over 9 cm: 0, over 30 cm: 0; deepest press 0.32 m
+CWPROBE     'Snow prints sheet 2,-20': (a) over the ground collider, straight down: 0.47 m at (22.5, 13.90, -154.0); (b, rough: a plane fitted to nearby drawn points) over the drawn snow beside it, square to the slope: 0.09 m at (23.5, 13.58, -154.1) (slope 17 deg from 8 drawn points); (c) the bounding box: 2.50 x 2.22 x 3.00 m, y 13.28 to 15.50
+CWPROBE     'Snow prints sheet 3,-20': (b) over the drawn snow, exact: of 2592 drawn sheet points, 193 lie over drawn snow (the rest over ground hidden under the fine layer, where the sheet is the snow); highest 0.000 m square to the slope at (24.5, 13.32, -156.0) (that triangle 22 deg); over 6 cm: 0, over 9 cm: 0; more than 2 cm under it: 0
+CWPROBE     'Snow prints sheet 3,-20': (d) over the untouched snow top, straight down: of 2592 drawn sheet points, highest 0.000 m at (24.8, 13.20, -156.0); over 6 cm: 0, over 9 cm: 0, over 30 cm: 0; deepest press 0.15 m
+CWPROBE     'Snow prints sheet 3,-20': (a) over the ground collider, straight down: 0.18 m at (25.5, 13.23, -153.0); (b, rough: a plane fitted to nearby drawn points) over the drawn snow beside it, square to the slope: 0.09 m at (25.5, 13.25, -154.4) (slope 2 deg from 8 drawn points); (c) the bounding box: 8.00 x 0.31 x 3.00 m, y 13.06 to 13.37
+CWPROBE RESULT cw57plate seed 1 old_a: 3 stills
+CWPROBE seed 1 done, exit 0
