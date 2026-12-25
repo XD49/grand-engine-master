@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GE.Survival.Core;
+using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Loop;
 using GE.Survival.Loop.EditorTools;
@@ -241,7 +242,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             else
             {
                 int n0 = CrashWatchRestart.Count; float tD = Time.realtimeSinceStartup; var tr0 = T;
-                yield return Seconds(0.5f); yield return Snap55("death_line", $"8: he died: '{CrashWatchRestart.Line}'");
+                yield return Seconds(0.5f); yield return Snap55("death_line", $"8: he died: '{CrashWatchDeath.Line}'");
                 while (CrashWatchRestart.Count == n0 && Time.realtimeSinceStartup - tD < 20f) yield return null;
                 float tR = Time.realtimeSinceStartup - tD; Say($"  8: the restart came by itself {(CrashWatchRestart.Count > n0 ? $"after {tR:0.0} real s" : "NOT in 20 s")}; no key pressed");
                 { float t = Time.realtimeSinceStartup; while ((T == null || T == tr0 || T.Player == null) && Time.realtimeSinceStartup - t < 60f) yield return null; }
