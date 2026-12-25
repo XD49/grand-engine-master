@@ -128,7 +128,7 @@ I read the newest files in full. For older files I read the description and the 
 | The 8 km map card is approved (ld-map8-1). | park-12-12-early (add 68), ld-map8-1 |
 | A log burns 7 minutes: yes. Coal is just a better fuel, longer and hotter. The end of feeding the fire every night is progress. The coal page must be done again. | park-12-12-early (add 68), SYS-COAL-1 |
 | His breath and voice sounds must be done again: they sound like different voice actors. | park-12-12-early (add 68), SND-STATE-1 |
-| Every tier repeats the loop of sleeper and raid, so sleepers get eight tiers too. Only after tier 1 is proven fun. | watcher-is-not-a-destination |
+| Every tier repeats the loop of sleeper and raid, so sleepers get eight tiers too. (The eight is out of date: biomes have four tiers since 25 Dec. The number for sleepers has not been said again.) Only after tier 1 is proven fun. | watcher-is-not-a-destination |
 | The Watcher and the top come last: about eight tiers of progress unlock them. He called it "like the last boss". No trip is planned to it. | watcher-is-not-a-destination |
 | Crouching helps him hide from the Watcher. The code does not do it yet. | Approval Board, 24 Dec, relayed by the Lead, LD-ROCK-1 |
 | Fields may stay fully bare, up to about 170 m from cover. About 30% of the ground is bare on purpose. | Approval Board, 24 Dec, relayed by the Lead, LD-ROCK-1 |
