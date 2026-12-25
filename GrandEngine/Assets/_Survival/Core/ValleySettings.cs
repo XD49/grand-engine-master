@@ -69,6 +69,7 @@ namespace GE.Survival.Core
         public float radius = 0.35f;
         public float slopeLimitDeg = 45f;
         public float stepOffset = 0.3f;
+        [Tooltip("The way out (CLIMB-SPEED-1): when he asks to walk and Unity's controller holds him still although the way is free, the step is made once more without the controller's own push. Off: not in the game yet")] public bool wayOut;
     }
 
     [Serializable]
