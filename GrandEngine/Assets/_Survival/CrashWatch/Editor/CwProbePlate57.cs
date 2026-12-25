@@ -18,11 +18,20 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         static IEnumerator Run57()
         {
-            yield return Up42(); var r = CrashWatchRig.I; if (r == null || T == null) { Say("the world did not come up"); Done(2); yield break; }
+            yield return Up6(); yield return Settle55(240f);   // as Run55: the director's start, the world settled before any key
+            { float tw = Time.time; while ((CrashWatchSleepers.Made.Count == 0 || !CrashWatchRig.I.AxeLaid) && Time.time - tw < 120f) yield return null; }
+            var r = CrashWatchRig.I; if (r == null || T == null) { Say("the world did not come up"); Done(2); yield break; }
             var dir = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, $"../../reports/office/plate-2/stills-{Tag57}/")); System.IO.Directory.CreateDirectory(dir); System.IO.File.WriteAllText(dir + "stills.txt", "");
             Say($"=== OFFICE-PLATE-2 seed {T.Seed}, {Tag57}: the print plate at the foot of the face and on the slope; FORCED noon and held machines (a look test, as the panel run) ===");
-            Noon42(); GateInput.Begin(); yield return Seconds(1f); yield return GateInput.Click(); yield return Seconds(0.5f);
+            GateInput.Begin(); yield return Seconds(1f); yield return GateInput.Click(); yield return Seconds(0.5f);
             var pl = T.Player.transform; var cam = T.Camera; int shot = 0;
+            {   // he must move under W before anything is forced: tap W 1 s, up to 120 s
+                float tm = Time.time; bool moved = false;
+                while (!moved && Time.time - tm < 120f) { var p0 = pl.position; GateInput.Hold(Key.W, true); yield return Seconds(1f); GateInput.Hold(Key.W, false); yield return Seconds(0.3f); moved = Flat(pl.position - p0).magnitude > 0.3f; if (!moved) { yield return GateInput.Click(); yield return Seconds(2f); } }
+                Say($"  W moves him: {moved}, {Time.time - tm:0} s after the world settled (time scale {Time.timeScale:0.00}); at {P42(pl.position)}");
+                if (!moved) { Say("RESULT cw57plate: he never moved under W at the start; nothing measured"); GateInput.End(); Done(2); yield break; }
+            }
+            Noon42();
             System.Func<Vector3, Vector3, List<Vector3>> Line = (a, b) => { var l = new List<Vector3>(); var d = Flat(b - a); for (float m = 0.75f; m < d.magnitude; m += 0.75f) { var q = a + d.normalized * m; l.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); } l.Add(new Vector3(b.x, r.GroundY(b.x, b.z), b.z)); return l; };
             IEnumerator Shot(string name, string note) { float t = Time.time; while (Time.time - t < 1.2f) { Aim30(cam, pl.position + Vector3.left * 20f + Vector3.up * 1.6f, 2f); yield return null; } yield return null; yield return null; var fn = $"{++shot:00}_{name}.png"; ScreenCapture.CaptureScreenshot(dir + fn); yield return null; yield return null; Say($"  still {fn}: {note}; at {P42(pl.position)}"); System.IO.File.AppendAllText(dir + "stills.txt", $"{fn}: {note}; at {P42(pl.position)}\n"); }
             IEnumerator Push(string where)
@@ -66,6 +75,14 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         static void Heights57(string when, Vector3 foot)
         {
+            {   // the limit in force: SnowPrints.SteepDeg if this build has it (read by name, so the old build compiles)
+                var sp = System.AppDomain.CurrentDomain.GetAssemblies().Select(a => { try { return a.GetTypes().FirstOrDefault(t => t.Name == "SnowPrints"); } catch { return null; } }).FirstOrDefault(t => t != null);
+                var f = sp?.GetField("SteepDeg", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance);
+                var pr = sp?.GetProperty("SteepDeg", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance);
+                string v = "this build has no SteepDeg";
+                if (f != null || pr != null) { object inst = null; bool st = f != null ? f.IsStatic : pr.GetGetMethod(true).IsStatic; if (!st) inst = Object.FindAnyObjectByType(sp); v = inst == null && !st ? "SteepDeg is per piece, and no SnowPrints is in the scene" : $"{(f != null ? f.GetValue(inst) : pr.GetValue(inst))} deg ({sp.FullName}.SteepDeg{(st ? ", static" : "")})"; }
+                Say($"  STEEP {when}: the steepest ground that takes a print: {v}");
+            }
             var gc = Object.FindAnyObjectByType<GroundChunks>(); var D = gc ? gc.Data : null;
             if (D == null) { Say($"  {when}: no ground chunks"); return; }
             float AOff(Vector3 v) { foreach (var h in Physics.RaycastAll(v + Vector3.up * 3f, Vector3.down, 8f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance)) if (h.collider.name.EndsWith(" ground")) return v.y - h.point.y; return float.NaN; }
