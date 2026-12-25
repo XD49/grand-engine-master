@@ -1,38 +1,57 @@
 # FIRE-STATUS-1: a fire that says "Lasts the night", left alone until dawn
 
 Coder 5, 12-25. Branch survival/fire-status-gate-1. Only the gate file changed (Loop/Editor/FireStatusGate.cs); no game code.
+This page replaces the first one. The Checker sent that one back (reports/qa/fire-status-1/CHECK.md on main, 0b12c07c3).
 
-## Result first: the promise is not safe at the edge
+## Weak points first
 
-A fire that said "Lasts the night" was left alone behind walls until dawn, three times.
+1. One run in seven made a false promise, and I do not know why. It said "Lasts the night" with the count 22 s past dawn. Its last flame went out 115 s before dawn. The count was 30% too long.
+2. The count near the end of a fire is not steady. Over the seven runs it was off by 0, 0, 0, 1, 8, 19 and 30%. Systems' limit is 10%. Two of seven are over it. In the 8% and 19% runs the flame lasted longer than counted, so those words were true.
+3. The first page's run 1 (count 2.2 times too long, 10 minutes of burning down after the second feeding) did not happen again. All seven new runs burned down 35 to 42 minutes before he left. So that run is still not explained.
+4. Not the cause: the count's rough step. At the moment he left, the count at its own 1 s step and at the fire's 0.1 s step agreed within 0.07 min in three runs. None of those three was a bad run, so this rules the step out only for good runs.
+5. What the trace shows, as far as it goes. The flame ends when the last logs drop from flame to glow, with 2 to 3 kg of wood still in each. In the bad run two of the four logs were already glowing when he left, and the other two dropped at 3.3 and 2.8 kg. In the good runs the logs flamed down to about 2.3 kg. The count jumped from 10.9 to 7.9 min in the 30 s before he left in the bad run.
+6. Still owed, not done: the rule for a fire he walks away from, and the wall change (1.3 to 4.3 s, Systems asks for one second).
 
-| run | the count past dawn when left | left for | flame at dawn | last flame | the count was |
-|---|---|---|---|---|---|
-| 1 | 26 s | 5.5 min | NO | 170 s before dawn | 55% too long |
-| 2 | 26 s | 8.3 min | NO | 3 s before dawn | 6% too long |
-| 3 | 84 s | 7.2 min | yes | 43 s after dawn | 8% too long |
+## What I got wrong on the first page
 
-- The words turn to yes when the count is 15 s past dawn. The count ran 6 to 8% long in two runs and 55% long in one. So 15 s is too thin: a "Lasts" near the edge can be false.
-- In all three the fire still gave 5 to 10 kW at dawn with no flame: glowing wood. Whether glow counts as "lasting" is a design question, not mine.
-- Run 1's 55% is not explained. In that run the gate had let the fire burn down only 10 minutes; in runs 2 and 3, 40 minutes.
+- The gate added 5 s for each step. A step really burns about 5.17 s. So every time on that page was about 3% short.
+- Run 2 of that page did have a flame at dawn, by the Checker's sum. "15 s is too thin" rested on that; it falls away on those runs.
+- "55% too long" was the wrong way round. The count said 356 s and the flame lasted about 165 s: about 2.2 times too long.
+- "In all three the fire still gave 5 to 10 kW at dawn with no flame" was wrong for run 3, which had a flame.
+- Step 6 was 6% off by real time, not 3%.
+
+## The mend
+
+- The time since he left is now the game's own time (Time.time), in step 7 and in step 6.
+- The flame is read as the clock passes dawn. The last stretch runs at plain speed. Read at 0.00 s from dawn in every run (the clock face shows 06:59 there; it turns to 07:00 a moment later).
+- Every 30 s the gate writes the fire's heat and what each piece is doing.
+
+## Seven runs on real time
+
+| run | the count past dawn when left | flame at dawn | last flame against dawn | the count was off |
+|---|---|---|---|---|
+| fd31 | 26 s | yes | 69 s after | 8% (fire lasted longer) |
+| fd32 | 22 s | NO | 115 s before | 30% too long |
+| fd33 | 26 s | yes | 127 s after | 19% (fire lasted longer) |
+| fd120 | 112 s | yes | 111 s after | 0% |
+| fd41 | 26 s | yes | 27 s after | 0% |
+| fd42 | 26 s | yes | 21 s after | 1% |
+| fd43 | 22 s | yes | 21 s after | 0% |
+
+The normal gate (no FS_DAWN_S) after the change: GATE PASSED. Step 6: the count said 13.9 min, the last flame went out after 13.8 min, 1% off.
 
 ## What is forced, and what this does not prove
 
-- The gate set the clock each time, so dawn fell where the test needed it. Written on the stills' captions and in the lines.
-- The walls are the test's two boxes, not built pieces. The wind is held at 6 m/s by the gate. The gate laid the logs.
-- The fire burned at 8 times speed while left. The earlier count check ran the same way.
-- The stills do not show the words: they sit on a screen layer the picture function does not draw. The words are proved by the gate's lines only.
-- A comfortable "Lasts" (many minutes past dawn) was not left to dawn. The wood here holds longer than a whole night, so the gate burns it down first.
-- Not in the crash world, not with a running clock from dusk.
-- The normal gate (without FS_DAWN_S) was not run again after this change. The new step sits behind that switch and is skipped without it.
-
-## Not done from the Checker's list
-
-- The repair of the rule for a fire he walks away from.
-- The wall change taking 2 to 3 s where Systems asks for one.
+- The gate set the clock each time, so dawn fell where the test needed it.
+- The walls are the test's two boxes. The wind is held at 6 m/s by the gate. The gate laid the logs.
+- The fire burned at 8 times speed while left, except the last second before dawn.
+- The stills do not show the words; the gate's lines prove them.
+- Not proved: why fd32 ended early; why the first page's run 1 burned so short; a "Lasts" with many minutes to spare (the longest tried is 112 s); the crash world; a running clock from dusk.
+- I did not touch the 15 s margin or the count. Both are not my files to change, and the Checker asked that the margin is not raised on these runs.
 
 ## Files
 
-- fire_status_dawn_lines_30s_red.txt, fire_status_dawn_lines_30s_second_run_red.txt, fire_status_dawn_lines_120s.txt
-- dawn_30s_4_left_alone.png, dawn_30s_5_at_dawn_no_flame.png (run 1); dawn_120s_4_left_alone.png, dawn_120s_5_at_dawn_flame.png (run 3)
+- realtime_lines_fd31.txt ... fd43.txt, fd120: every line of each run, with the 30 s trace.
+- fire_status_gate_lines.txt: the normal gate after the change.
+- The older line files and stills are from the first page's runs, with the 5 s timing fault.
 - Run: FS_DAWN_S=30 (or 120) with the firestatus gate.

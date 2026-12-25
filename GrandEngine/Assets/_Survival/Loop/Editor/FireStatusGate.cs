@@ -106,6 +106,8 @@ namespace GE.Survival.Loop.EditorTools
             // the count with no cap, for the gate's own lines: at this wind at the fire, min
             float Full(float windAtFire) { var f = Fire(); return f != null ? rig.LastFor(f, windAtFire, 7200f) / 60f : 0f; }
             string Fulls() => $"the count with no cap: {Full(rig.LastWindAt(Fire())):0.0} min at the wind at the fire now ({rig.LastWindAt(Fire()):0.0} m/s); {Full(0f):0.0} min in no wind, {Full(windWant):0.0} min in the open wind of {windWant:0} m/s";
+            // the Checker's send-back: what each piece in the fire is doing (kind, kg, wet share, segments in flame / ember / not lit / ash)
+            string Trace() { var sb = new System.Text.StringBuilder(); foreach (var p in rig.W.Pieces) { if (p.Held || Flat(p.Mid - lay).magnitude >= 3f) continue; int b = 0, e = 0, a = 0, u = 0; foreach (var g in p.S) { if (g.S == SegState.Burning) b++; else if (g.S == SegState.Ember) e++; else if (g.S == SegState.Ash) a++; else u++; } if (a == p.S.Length) continue; sb.Append($" [{p.Name} {p.Cm:0} cm {p.Kg:0.00} kg wet {p.Wet:0.00}: flame {b} ember {e} unlit {u} ash {a}]"); } return sb.ToString(); }
             string Line() => $"holds {rig.LastLeftS / 60f:0.0} min, dawn in {rig.LastToDawnS / 60f:0.0} min, wind at the fire {rig.LastWindAtFire:0.0} m/s (shelter {(Fire() != null ? rig.LastShelterAt(Fire().At) : 0f):0.00}), fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW";
 
             // ===== 1. he does not look: no words; he looks from close by: words; from far: none =====
@@ -207,10 +209,10 @@ namespace GE.Survival.Loop.EditorTools
             // behind the walls, left alone until dawn: is there a flame at 07:00? (Systems SYS-COAL-2 5a; the Checker's main owed proof) =====
             if (float.TryParse(System.Environment.GetEnvironmentVariable("FS_DAWN_S"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float margin7))
             {
-                bool Flame7() => rig.W.Pieces.Any(p => !p.Held && p.AnyBurning && Flat(p.Mid - lay).magnitude < 3f);
+                float seen7At = 0f; bool Flame7() => rig.W.Pieces.Any(p => !p.Held && p.AnyBurning && Flat(p.Mid - lay).magnitude < 3f);
                 // this wood holds longer than a whole night: it burns down, nobody near, until the count says less than a night is left
                 float down = 0f, cyc7 = GE.Survival.One.DayClock.CycleS(clock.S); clock.Paused = false;
-                while (Fire() != null && Full(rig.LastWindAt(Fire())) * 60f > night - 30f && down < 3600f) { yield return Burn(30f, 8f); down += 30f; }
+                while (Fire() != null && Full(rig.LastWindAt(Fire())) * 60f > night - 30f && down < 3600f) { float tb = Time.time; yield return Burn(30f, 8f); down += Time.time - tb; Debug.Log($"LOOPC   7 burning down, {down / 60f:0.0} min in: the count says {Full(rig.LastWindAt(Fire())):0.0} min, fire {Fire().Kw:0.0} kW;{Trace()}"); }
                 clock.Paused = true; yield return LookAtFire(); yield return Counted();
                 if (Fire() == null) { Check(false, "7: the fire went out while it burnt down to a night's worth"); FsDone(); yield break; }
                 float holds7 = Full(rig.LastWindAt(Fire())) * 60f; clock.Set(Mathf.Repeat(cyc7 - Mathf.Max(30f, holds7 - margin7), cyc7)); yield return Counted(); yield return LookAtFire(); yield return Counted();
@@ -218,14 +220,21 @@ namespace GE.Survival.Loop.EditorTools
                 Debug.Log($"LOOPC FIRE-STATUS 7: THE GATE SET THE CLOCK to {clock.Face}: dawn in {dawn7 / 60f:0.00} min; it let the fire burn down {down / 60f:0.0} min first; the count (no cap) says the last flame goes out in {holds7 / 60f:0.00} min, that is {holds7 - dawn7:0} s past dawn (asked {margin7:0}); {Line()}");
                 Check(words7 == S.yes, $"7: the words are '{words7}' with the count {holds7 - dawn7:0} s past dawn (yes is from {S.yesPastS} s past dawn)");
                 Shot("firestatus_4_lasts_left_alone", null, null, "FIRE-STATUS-1: says Lasts the night, about to be left alone until dawn (THE GATE SET THE CLOCK; the walls are the test's boxes; the words are not drawn on this picture)");
-                clock.Paused = false; float seen7 = 0f, c7 = 0f, kwDawn = -1f; bool flameDawn = false, dawnSeen = false; string faceDawn = "";
+                Debug.Log($"LOOPC   7 left alone now:{Trace()}");
+                // is the count's rough step (countStepS) what makes it miss? the same count at the fire's own step, once, here
+                float rough7 = rig.LastWhole(Fire(), rig.LastWindAt(Fire()), 7200f).FlameS, fine7 = rig.LastWhole(Fire(), rig.LastWindAt(Fire()), 7200f, WoodFireRig.StepS).FlameS;
+                Debug.Log($"LOOPC   7 the count at this moment: {rough7 / 60f:0.00} min at its own step ({S.countStepS} s), {fine7 / 60f:0.00} min at the fire's step ({WoodFireRig.StepS} s)");
+                // the Checker's send-back: the time since he left is the game's own (Time.time), not 5 s a step (a step really burns about 5.17 s); and the flame is read as the clock passes dawn, the last stretch at plain speed
+                clock.Paused = false; float t7 = Time.time, seen7 = 0f, c7 = 0f, kwDawn = -1f, said7 = 0f; bool flameDawn = false, dawnSeen = false; string faceDawn = "";
                 while (seen7 < dawn7 + holds7 + 300f)
                 {
-                    yield return Burn(5f, 8f); seen7 += 5f; if (Flame7()) c7 = seen7;
-                    if (!dawnSeen && seen7 >= dawn7) { dawnSeen = true; flameDawn = Flame7(); kwDawn = Fire() != null ? Fire().Kw : 0f; faceDawn = clock.Face; Shot("firestatus_5_at_dawn", null, null, "FIRE-STATUS-1: the same fire at dawn, nobody fed it (THE GATE SET THE CLOCK; the walls are the test's boxes)"); }
+                    float rem7 = dawn7 - seen7; if (dawnSeen || rem7 > 7f) yield return Burn(5f, 8f); else if (rem7 > 1.5f) yield return Burn(rem7 - 1f, 8f); else { while (Time.time - t7 < dawn7) { Warm(); yield return null; } }
+                    seen7 = Time.time - t7; if (Flame7()) c7 = seen7;
+                    if (seen7 - said7 >= 30f) { said7 = seen7; Debug.Log($"LOOPC   7 left alone {seen7 / 60f:0.00} min, clock {clock.Face}: fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW;{Trace()}"); }
+                    if (!dawnSeen && seen7 >= dawn7) { dawnSeen = true; seen7At = seen7; flameDawn = Flame7(); kwDawn = Fire() != null ? Fire().Kw : 0f; faceDawn = clock.Face; Shot("firestatus_5_at_dawn", null, null, "FIRE-STATUS-1: the same fire at dawn, nobody fed it (THE GATE SET THE CLOCK; the walls are the test's boxes)"); }
                     if (dawnSeen && seen7 - c7 >= S.flameGoneS) break;
                 }
-                Check(flameDawn, $"7: it said '{words7}' {dawn7 / 60f:0.00} min before dawn and was left alone behind the walls: at dawn (clock {faceDawn}) the fire {(flameDawn ? "has a flame" : "has NO flame")} ({kwDawn:0.0} kW; it was {kw7:0.0} kW when left); its last flame went out {c7 / 60f:0.00} min after it was left, {c7 - dawn7:0} s {(c7 >= dawn7 ? "after" : "BEFORE")} dawn; the count had said {holds7 / 60f:0.00} min ({(holds7 > 0f ? Mathf.Abs(c7 - holds7) / holds7 * 100f : 100f):0}% off)");
+                Check(flameDawn, $"7: it said '{words7}' {dawn7 / 60f:0.00} min before dawn and was left alone behind the walls: at dawn (clock {faceDawn}, read {seen7At:0.00} s after he left against dawn at {dawn7:0.00} s) the fire {(flameDawn ? "has a flame" : "has NO flame")} ({kwDawn:0.0} kW; it was {kw7:0.0} kW when left); its last flame went out {c7 / 60f:0.00} min after it was left, {c7 - dawn7:0} s {(c7 >= dawn7 ? "after" : "BEFORE")} dawn; the count had said {holds7 / 60f:0.00} min, at the fire's own step {fine7 / 60f:0.00} min ({(holds7 > 0f ? Mathf.Abs(c7 - holds7) / holds7 * 100f : 100f):0}% off)");
                 clock.Paused = true; Debug.Log($"LOOPC FIRE-STATUS at the end: clock {clock.Face}, fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW");
                 foreach (var c in walls) { sn.ExtraWalls.Remove(c); sn.ExtraShare.Remove(c); }
                 FsDone(); yield break;
@@ -234,8 +243,8 @@ namespace GE.Survival.Loop.EditorTools
             // ===== 6. the count against the real burn, in the wind: the gap opened again and left open =====
             sn.ExtraWalls.Remove(gap); sn.ExtraShare.Remove(gap); gap.gameObject.SetActive(false); Physics.SyncTransforms(); yield return Seconds(2.6f); yield return LookAtFire(); yield return Counted();
             float windOpen6 = rig.LastWindAt(Fire()), c1 = 0f, h1 = 0f; var sim6 = rig.LastWhole(Fire(), windOpen6, 7200f); float said = sim6.FlameS; string words6 = rig.LastWords; float dawn6 = rig.LastToDawnS; clock.Paused = false;
-            float seen = 0f; bool Flame() => rig.W.Pieces.Any(p => !p.Held && p.AnyBurning && Flat(p.Mid - lay).magnitude < 3f);
-            while (seen < said * 2.5f + 120f) { yield return Burn(5f, 8f); seen += 5f; if (Flame()) c1 = seen; var f = Fire(); if (f != null && f.Kw >= S.outKw) h1 = seen; if (seen - c1 >= S.flameGoneS && seen - h1 >= S.flameGoneS) break; }
+            float seen = 0f, t6 = Time.time; bool Flame() => rig.W.Pieces.Any(p => !p.Held && p.AnyBurning && Flat(p.Mid - lay).magnitude < 3f);
+            while (seen < said * 2.5f + 120f) { yield return Burn(5f, 8f); seen = Time.time - t6; if (Flame()) c1 = seen; var f = Fire(); if (f != null && f.Kw >= S.outKw) h1 = seen; if (seen - c1 >= S.flameGoneS && seen - h1 >= S.flameGoneS) break; }
             Debug.Log($"LOOPC FIRE-STATUS by heat (the glow counts): the count said {sim6.HeatS / 60f:0.0} min, the fire's heat fell under {S.outKw} kW after {h1 / 60f:0.0} min ({(sim6.HeatS > 0f ? Mathf.Abs(h1 - sim6.HeatS) / sim6.HeatS * 100f : 100f):0}% off)");
             float off = said > 0f ? Mathf.Abs(c1 - said) / said : 1f; bool truth = c1 >= dawn6;
             Check(off <= 0.10f, $"6: the gap open, wind at the fire {windOpen6:0.0} m/s: the count (no cap) said the fire holds {said / 60f:0.0} min; left alone its last flame went out after {c1 / 60f:0.0} min ({off * 100f:0}% off, Systems' limit 10%); the last count took {rig.LastSimMs:0} ms over {rig.LastSimFrames} frames ({rig.LastSimSteps} steps)");
