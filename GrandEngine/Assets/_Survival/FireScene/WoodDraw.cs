@@ -14,8 +14,8 @@ namespace GE.Survival.FireScene
     // instance with its own matrix and its own _BaseColor / _EmissionColor (URP Lit reads those per instance under DOTS instancing).
     // The ambient light is the scene's ambient probe (the scene has no light probes), given once for all. Forward+ lights it with the fire lamps.
     // Slots are kept: a piece owns its slots while it lives and writes them only when it changed (WoodDirty); a slot's kind -1 = hidden.
-    // Only the written slots go up to the GPU. To do for the first player build: GraphicsSettings "BatchRendererGroup variants" must keep
-    // the DOTS variants (now: strip).
+    // Only the written slots go up to the GPU. A build draws the wood only while GraphicsSettings "BatchRendererGroup variants" is "keep
+    // all" (BUILD-1 set it; stripped, a build has no wood).
     public sealed unsafe class WoodDraw : IDisposable
     {
         public const byte BatchLayer = 1;
