@@ -1,0 +1,3 @@
+== cw30_r3.log: 2 lines, 2 different
+      1  [Licensing::Module] Error: Access token is unavailable; failed to update
+      1  CWPROBE EXCEPTION UnityEngine.MissingReferenceException: The object of type 'GE.Survival.Swarm.SwarmSleeper' has been destroyed but you are still trying to access it.

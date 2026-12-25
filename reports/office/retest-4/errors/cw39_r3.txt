@@ -1,0 +1,2 @@
+== cw39_r3.log: 1 lines, 1 different
+      1  [Licensing::Module] Error: Access token is unavailable; failed to update

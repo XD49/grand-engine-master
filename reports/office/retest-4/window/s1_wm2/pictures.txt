@@ -1,0 +1,7 @@
+file	wall_ms	why kept	what it shows (measured)
+first_0060_nocam.png	1798222918411	before the black	class nocam, mean 0.8, black 99.5%, lit words px 2681, brightest 255, window hung True
+first_0061_black.png	1798222918725	the first black	class black, mean 0.1, black 99.9%, lit words px 477, brightest 230, window hung False
+first_0072_black.png	1798222922164	the middle of the black	class black, mean 0.1, black 99.9%, lit words px 477, brightest 230, window hung False
+first_0083_black.png	1798222925582	the last black	class black, mean 0.1, black 99.9%, lit words px 477, brightest 230, window hung False
+first_0084_picture.png	1798222925891	the first picture after the black	class picture, mean 52.1, black 10.1%, lit words px 219670, brightest 231, window hung False
+first_0087_picture.png	1798222926829	about 1 s after the black	class picture, mean 25.0, black 21.8%, lit words px 66741, brightest 241, window hung False

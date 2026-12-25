@@ -1,0 +1,3 @@
+== cw30_r2.log: 2 lines, 2 different
+      1  [Licensing::Module] Error: Access token is unavailable; failed to update
+      1  LogAssemblyErrors (3ms)

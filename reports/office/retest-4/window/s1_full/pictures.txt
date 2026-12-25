@@ -1,0 +1,26 @@
+file	wall_ms	why kept	what it shows (measured)
+first_0072_nocam.png	1798222447051	before the black	class nocam, mean 0.8, black 99.5%, lit words px 2681, brightest 255, window hung True
+first_0073_black.png	1798222447379	the first black	class black, mean 0.1, black 99.9%, lit words px 477, brightest 230, window hung False
+first_0084_black.png	1798222450801	the middle of the black	class black, mean 0.1, black 99.9%, lit words px 477, brightest 230, window hung False
+first_0095_black.png	1798222454242	the last black	class black, mean 0.1, black 99.9%, lit words px 477, brightest 230, window hung False
+first_0096_picture.png	1798222454552	the first picture after the black	class picture, mean 64.6, black 10.3%, lit words px 312922, brightest 254, window hung False
+first_0099_picture.png	1798222455488	about 1 s after the black	class picture, mean 53.0, black 9.9%, lit words px 260143, brightest 254, window hung False
+death_0006_picture.png	1798222784543	before the black	class picture, mean 11.5, black 34.8%, lit words px 10, brightest 41, window hung False
+death_0007_black.png	1798222784851	the first black	class black, mean 2.0, black 99.6%, lit words px 2059, brightest 255, window hung False
+death_0017_black.png	1798222787954	the words change	class black, mean 0.2, black 99.8%, lit words px 765, brightest 230, window hung False
+death_0038_black.png	1798222794538	the middle of the black	class black, mean 0.2, black 99.8%, lit words px 765, brightest 230, window hung True
+death_0069_black.png	1798222804236	the last black	class black, mean 0.2, black 99.8%, lit words px 765, brightest 230, window hung False
+death_0070_picture.png	1798222804548	the first picture after the black	class picture, mean 65.3, black 10.6%, lit words px 330351, brightest 254, window hung False
+death_0073_picture.png	1798222805476	about 1 s after the black	class picture, mean 56.4, black 11.2%, lit words px 273246, brightest 254, window hung False
+death_0092_picture.png	1798222811397	before the black	class picture, mean 55.9, black 10.6%, lit words px 255008, brightest 254, window hung False
+death_0093_black.png	1798222811709	the first black	class black, mean 0.2, black 99.8%, lit words px 765, brightest 230, window hung False
+death_0119_black.png	1798222819922	the middle of the black	class black, mean 0.2, black 99.8%, lit words px 765, brightest 230, window hung True
+death_0145_black.png	1798222828358	the last black	class black, mean 0.2, black 99.8%, lit words px 765, brightest 230, window hung False
+death_0146_picture.png	1798222828668	the first picture after the black	class picture, mean 64.5, black 10.4%, lit words px 325595, brightest 254, window hung False
+death_0149_picture.png	1798222829600	about 1 s after the black	class picture, mean 57.9, black 11.1%, lit words px 290004, brightest 254, window hung False
+death_0191_nocam.png	1798222843056	before the black	class nocam, mean 0.8, black 99.5%, lit words px 2681, brightest 255, window hung True
+death_0192_black.png	1798222843371	the first black	class black, mean 0.1, black 99.9%, lit words px 477, brightest 230, window hung False
+death_0201_black.png	1798222846181	the middle of the black	class black, mean 0.1, black 99.9%, lit words px 477, brightest 230, window hung False
+death_0211_black.png	1798222849302	the last black	class black, mean 0.1, black 99.9%, lit words px 477, brightest 230, window hung False
+death_0212_picture.png	1798222849614	the first picture after the black	class picture, mean 53.9, black 11.3%, lit words px 225310, brightest 254, window hung False
+death_0215_picture.png	1798222850555	about 1 s after the black	class picture, mean 63.4, black 10.1%, lit words px 304568, brightest 254, window hung False

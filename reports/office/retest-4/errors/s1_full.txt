@@ -1,0 +1,4 @@
+== s1_full.log: 28 lines, 3 different
+     25  [CoreBusinessMetrics] Unable to remove a message from cache. SQLite returned error message "database is locked"
+      2  Assets\_Survival\CrashWatch\Editor\CwProbeFirst59.cs(26,66): warning UAC0005: AppDomain.GetAssemblies() in Unity may return already unloaded assemblies and result in errors or leaks. Use Unity APIs instead, such as 'CurrentAssemblies.GetLoadedAssemblies()' or 'TypeCache.GetTypesDerivedFrom()'.
+      1  [Licensing::Module] Error: Access token is unavailable; failed to update
