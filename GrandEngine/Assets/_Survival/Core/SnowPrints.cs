@@ -54,7 +54,7 @@ namespace GE.Survival.Core
             tilesX = Mathf.CeilToInt((data.Nx - 1) / (float)TileCells);
             drawnTop = new float[data.Nx * data.Nz]; System.Array.Fill(drawnTop, float.NaN);
             Data.CellChanged += OnCellChanged;
-            Data.Shifted += OnShifted; Data.PageExported += OnPageOut; Data.PageImported += OnPageIn;
+            Data.Shifted += OnShifted; Data.PageExported += OnPageOut; Data.PageImported += OnPageIn; Data.Reloading += OnReloading;
             if (chunks) chunks.HideUnder = IsHidden;
         }
 
@@ -133,7 +133,7 @@ namespace GE.Survival.Core
 
         public void Clear()
         {
-            if (Data != null) { Data.CellChanged -= OnCellChanged; Data.Shifted -= OnShifted; Data.PageExported -= OnPageOut; Data.PageImported -= OnPageIn; }
+            if (Data != null) { Data.CellChanged -= OnCellChanged; Data.Shifted -= OnShifted; Data.PageExported -= OnPageOut; Data.PageImported -= OnPageIn; Data.Reloading -= OnReloading; drawAll = false; }
             if (chunks && chunks.HideUnder == (System.Func<int, int, bool>)IsHidden) chunks.HideUnder = null;
             sheets?.Clear(); foreach (var m in meshes.Values) if (m) { if (m.sharedMesh) Kill(m.sharedMesh); Kill(m.gameObject); }
             meshes.Clear(); press.Clear(); lift.Clear(); offI = offJ = 0; hidden.Clear(); dirty.Clear(); Rebuilds = 0;
@@ -424,7 +424,10 @@ namespace GE.Survival.Core
             // PRINT-COST (profile): a tile built again within RebuiltSoonFrames of its last build (a foot still sinking)
             int fr = Time.frameCount; if (builtAt.TryGetValue(t, out int was) && fr - was <= RebuiltSoonFrames) RebuiltSoon++; builtAt[t] = fr;
         }
-        void LateUpdate() { using (pLate.Auto()) { if (Application.isPlaying) { FlushBudget(); JoinStill(); } else Flush(); } }
+        // LOAD-1: a load drops the ground under every print at once; at 3 ms a frame a big raid's tracks stood as slabs for 17-23 s. So after
+        // a load every waiting piece is drawn in that same frame (LateUpdate), while he waits for the load anyway
+        bool drawAll; void OnReloading() => drawAll = true;
+        void LateUpdate() { using (pLate.Auto()) { if (Application.isPlaying) { if (drawAll) { drawAll = false; Flush(); } else FlushBudget(); JoinStill(); } else Flush(); } }
         // still tiles are drawn as sheets of 8 x 8 m (PrintSheets): a raid's tracks cost a few draw calls, not one a tile. Play only
         PrintSheets sheets;
         void JoinStill() { if (Data == null || meshes.Count == 0 || !ProbeJoins) return; sheets ??= new PrintSheets(transform); using (pJoin.Auto()) sheets.Tick(TileCells * Data.Cell); }
