@@ -63,7 +63,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  start: hour switch {CrashWatchRig.DayStartHour}, patrol held {CrashWatchPatrol.ProbeOff}, rifle forced in hand {CrashWatchPatrol.ProbeRifleInHand}, maze kept {CrashWatchRig.ProbeKeepMaze}");
             GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f);
             bool d3 = false, d4 = false, d9 = false, d5 = false, d8 = false; int lives = 0; bool treeTried = false;
-            CrashWatchRig r = null; Transform pl = null; Camera cam = null; CrashWatchPatrol pat = null; LoopInventory inv = null; LoopCraft craft = null; Vector3 hb = default, fire = default;
+            CrashWatchRig r = null; Transform pl = null; GE.Survival.Core.FollowCamera cam = null; CrashWatchPatrol pat = null; LoopInventory inv = null; LoopCraft craft = null; Vector3 hb = default, fire = default;
 
             life:
             r = CrashWatchRig.I; pl = T.Player.transform; cam = T.Camera; pat = CrashWatchPatrol.I; inv = Object.FindAnyObjectByType<LoopInventory>(); craft = Object.FindAnyObjectByType<LoopCraft>(); hb = r.HullBodyAt; fire = r.HullFireAt;
