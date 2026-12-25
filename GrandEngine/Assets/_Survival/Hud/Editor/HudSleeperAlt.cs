@@ -30,7 +30,10 @@ namespace GE.Survival.Hud.EditorTools
             var gun = Object.FindAnyObjectByType<LoopGun>();
             var swarm = Object.FindAnyObjectByType<SwarmPlay>();
             int alive = 0;
-            foreach (var s in Object.FindObjectsByType<SwarmRig>(FindObjectsSortMode.None)) alive += s.Alive;
+            // the crash world's patrol walks in by itself (75 s after waking): its machines are not made by a key
+            var patrol = Object.FindAnyObjectByType<CrashWatchPatrol>();
+            foreach (var s in Object.FindObjectsByType<SwarmRig>(FindObjectsSortMode.None))
+                if (!patrol || s != patrol.Swarm) alive += s.Alive;
             var l = new List<string>
             {
                 $"weather {O.Snow.Weather.Kind}",
