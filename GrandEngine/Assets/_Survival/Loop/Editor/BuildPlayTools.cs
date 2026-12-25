@@ -150,7 +150,7 @@ namespace GE.Survival.Loop.EditorTools
                 // aimed at an end: the mark and the split hint
                 var near = (endA - pl.position).sqrMagnitude < (endB - pl.position).sqrMagnitude ? endA : endB; var inward = (mid - near).normalized;
                 var aimAt = near + inward * 0.1f + Vector3.up * lg.R * 0.8f;
-                yield return Walk(Flat(near + inward * 0.1f) + ax * 1.2f + Vector3.up * near.y, 0.3f, 60f); yield return Aim(aimAt, 0.3f); yield return Frames(6);
+                yield return Walk(Flat(near + inward * 0.1f) + ax * 0.7f + Vector3.up * near.y, 0.15f, 60f); /* AXE-MIX-1: inside the axe's new reach (1.3 m chest to bark; was 1.2 m to the side) */ yield return Aim(aimAt, 0.3f); yield return Frames(6);
                 string hEnd = wood.Hint;
                 Shot("bp_3_split_line", null, null, $"BUILD-PLAY-1 (director 12-18): the axe aimed within {ls.splitEndM:0.00} m of the log's end: a thin guide line along the log where it will split (no end ring); the hint reads '{hEnd}'");
                 Check(wood.EndAimed == lg && hEnd.Contains("SPLIT") && wood.LineShown, $"3: aimed {Vector3.Distance(Flat(aimAt), Flat(near)):0.00} m from the end: EndAimed {(wood.EndAimed == lg)}, the split line shown {wood.LineShown}, the hint '{hEnd}'");

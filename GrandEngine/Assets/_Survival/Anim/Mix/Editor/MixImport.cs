@@ -451,6 +451,70 @@ namespace GE.Survival.AnimMix.EditorTools
             }
             Log($"controller: act layers with {made} of {Acts.Length} clips; layers: {string.Join(", ", ctl.layers.Select(l => l.name))}");
         }
+        // AXE-MIX: the two cuts' layers under 'Hands (all fours)', on the controller there is (its other layers and its id stay): the upper body, and all of him. The states stand still: MixBody.ChopShow sets the moment
+        public static void ChopLayersAndQuit()
+        {
+            int code = 0; try
+            {
+                var ctl = AssetDatabase.LoadAssetAtPath<AnimatorController>(Controller); var clips = ImportClips(ClipRig(), "act chop*.fbx"); var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(Mask);
+                for (int i = ctl.layers.Length - 1; i > 0; i--) if (ctl.layers[i].name.StartsWith("Chop ")) ctl.RemoveLayer(i);
+                foreach (var (lname, whole) in new[] { (MixBody.ChopUpper, false), (MixBody.ChopWhole, true), (MixBody.ChopSeamUpper, false), (MixBody.ChopSeamWhole, true) })
+                {
+                    ctl.AddLayer(lname); var sm = ctl.layers[ctl.layers.Length - 1].stateMachine; sm.AddState("None");
+                    foreach (var (state, clip) in new[] { ("Chop Side", MixBody.ChopSideClip), ("Chop Over", MixBody.ChopOverClip) }) { var st = sm.AddState(state); st.motion = clips[clip]; st.speed = 0f; st.iKOnFeet = whole; }
+                    var ls = ctl.layers.ToList(); var l = ls[ls.Count - 1]; l.avatarMask = whole ? null : mask; l.defaultWeight = 0f; l.blendingMode = AnimatorLayerBlendingMode.Override;
+                    int at = ls.FindIndex(x => x.name.StartsWith("Hands (all")); if (at >= 0) { ls.RemoveAt(ls.Count - 1); ls.Insert(at, l); } ctl.layers = ls.ToArray();
+                }
+                EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets(); Debug.Log($"AXE-MIX controller layers: {string.Join(", ", ctl.layers.Select(l => l.name))}; clips {string.Join(", ", clips.Select(k => $"{k.Key} {k.Value.length:0.00} s"))}");
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
+        }
+        // AXE-MIX: what each candidate cut does, 30 times a second: the right hand in the body's frame (right, up, forward, m), its speed, the hands apart, the hips' height, the chest's lean forward
+        public static void ChopProbeAndQuit()
+        {
+            int code = 0; try
+            {
+                var clips = ImportClips(ClipRig(), "act chop*.fbx"); var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab)); var an = go.GetComponentInChildren<Animator>();
+                Transform B(HumanBodyBones b) => an.GetBoneTransform(b); var root = an.transform; var sb = new StringBuilder();
+                foreach (var kv in clips.OrderBy(k => k.Key))
+                {
+                    var c = kv.Value; sb.AppendLine($"CHOP {kv.Key}: {c.length:0.00} s"); Vector3 last = Vector3.zero;
+                    for (float t = 0f; t <= c.length + 0.001f; t += 1f / 30f)
+                    {
+                        c.SampleAnimation(an.gameObject, Mathf.Min(t, c.length)); var h = root.InverseTransformPoint(B(HumanBodyBones.RightHand).position); var l = root.InverseTransformPoint(B(HumanBodyBones.LeftHand).position);
+                        var hips = root.InverseTransformPoint(B(HumanBodyBones.Hips).position); var ch = B(HumanBodyBones.UpperChest) ?? B(HumanBodyBones.Chest); var up = root.InverseTransformDirection(ch.position - B(HumanBodyBones.Hips).position).normalized;
+                        var fl = root.InverseTransformPoint(B(HumanBodyBones.LeftFoot).position); var fr = root.InverseTransformPoint(B(HumanBodyBones.RightFoot).position);
+                        sb.AppendLine($"CHOP   {t:0.00} handR {h.x:+0.00;-0.00} {h.y:0.00} {h.z:+0.00;-0.00} speed {(t > 0f ? (h - last).magnitude * 30f : 0f):0.0} handL {l.x:+0.00;-0.00} {l.y:0.00} {l.z:+0.00;-0.00} apart {(h - l).magnitude:0.00} hips {hips.x:+0.00;-0.00} {hips.y:0.00} {hips.z:+0.00;-0.00} lean {Mathf.Asin(up.z) * Mathf.Rad2Deg:0} twist {Mathf.Atan2(B(HumanBodyBones.RightShoulder).position.z - B(HumanBodyBones.LeftShoulder).position.z, B(HumanBodyBones.RightShoulder).position.x - B(HumanBodyBones.LeftShoulder).position.x) * Mathf.Rad2Deg:0} footL {fl.x:+0.00;-0.00} {fl.y:0.00} {fl.z:+0.00;-0.00} footR {fr.x:+0.00;-0.00} {fr.y:0.00} {fr.z:+0.00;-0.00}"); last = h;
+                    }
+                }
+                File.WriteAllText(Path.Combine(Path.GetTempPath(), "chop_probe.txt"), sb.ToString()); Debug.Log(sb.ToString());
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
+        }
+        // AXE-MIX: the bones of each candidate cut, 30 times a second, in the body's frame (right, up, forward), to draw and pick clips by eye. %TEMP%/chop_bones.txt
+        public static void ChopSheetAndQuit()
+        {
+            int code = 0; try
+            {
+                var clips = ImportClips(ClipRig(), "act chop*.fbx"); var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab)); var an = go.GetComponentInChildren<Animator>();
+                var bones = new[] { HumanBodyBones.Head, HumanBodyBones.Neck, HumanBodyBones.Hips, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand,
+                    HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightMiddleProximal, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightIndexProximal, HumanBodyBones.RightLittleProximal, HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftLittleProximal, HumanBodyBones.Chest };
+                var sb = new StringBuilder(); var inv = System.Globalization.CultureInfo.InvariantCulture;
+                foreach (var kv in clips.OrderBy(k => k.Key))
+                {
+                    var c = kv.Value; sb.AppendLine($"CLIP {kv.Key}|{c.length.ToString("0.000", inv)}");
+                    for (float t = 0f; t <= c.length + 0.001f; t += 1f / 30f)
+                    {
+                        c.SampleAnimation(an.gameObject, Mathf.Min(t, c.length)); sb.Append(t.ToString("0.000", inv));
+                        foreach (var b in bones) { var tr = an.GetBoneTransform(b); var q = tr ? an.transform.InverseTransformPoint(tr.position) : Vector3.zero; sb.Append(' ').Append(q.x.ToString("0.000", inv)).Append(' ').Append(q.y.ToString("0.000", inv)).Append(' ').Append(q.z.ToString("0.000", inv)); }
+                        foreach (var hb in new[] { HumanBodyBones.RightHand, HumanBodyBones.LeftHand }) { var tr = an.GetBoneTransform(hb); foreach (var ax in new[] { tr.right, tr.up, tr.forward }) { var q = an.transform.InverseTransformDirection(ax); sb.Append(' ').Append(q.x.ToString("0.000", inv)).Append(' ').Append(q.y.ToString("0.000", inv)).Append(' ').Append(q.z.ToString("0.000", inv)); } }
+                        sb.AppendLine();
+                    }
+                }
+                File.WriteAllText(Path.Combine(Path.GetTempPath(), "chop_bones.txt"), sb.ToString());
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
+        }
         /// <summary>Only the two act layers, on the controller there is (its other layers and its id stay)</summary>
         public static void ActLayersAndQuit()
         {

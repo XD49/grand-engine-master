@@ -29,7 +29,7 @@ namespace GE.Survival.FireScene
         [Tooltip("CUT-1b director 12-12: the axe's swing time x this (1.5 = each swing 1.5 times slower); change it live")] public float swingTimeMul = 1.5f;
         [Tooltip("CUT-1b: the axe takes the wood nearest the crosshair within this angle (in reach), deg")] public float coneDeg = 6f;
         [Tooltip("CUT-1b: another wood takes the guide line over only when it is this many deg nearer the crosshair")] public float switchDeg = 2f;
-        [Tooltip("CUT-1b: reach to a standing tree / a lying piece, m (flat, from the chest)")] public float treeReach = 2.6f, pieceReach = 2.4f;
+        [Tooltip("CUT-1b: reach to a standing tree / a lying piece, m (flat, from the chest)")] public float treeReach = 1.5f, pieceReach = 1.3f; // AXE-MIX-1 (Lead 12-25: a blow counts only where the head lands): was 2.6 / 2.4; the two-handed clips put the head within 10 cm of the wood up to 1.46 m from a 20 cm tree's middle and up to 1.28 m chest-to-bark on a lying log (Loop/Editor/AxeWorldGate, AXE_AT_M)
         [Tooltip("CUT-1c director 12-13: the lengths the cut ring snaps to on a lying stem, m from its nearer end, by where the crosshair is along it (no wheel)")] public float[] cutLengths = { 0.33f, 0.7f, 1.4f, 2.5f };
         [Tooltip("CUT-1c (Lead 12-13): the aim ring's colour: light, off dark bark and off the snow")] public Color aimColor = new Color(1f, 0.88f, 0.45f, 1f);
         [Tooltip("CUT-1c: the aim ring's width, m (a ring on a length a ghost near needs: x1.6), and how far it stands off the bark, m")] public float aimWidthM = 0.045f, aimOffM = 0.015f;
@@ -289,7 +289,7 @@ namespace GE.Survival.FireScene
         {
             at = Vector3.zero; var cam = one.Valley.Camera.Cam; var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             if (!Physics.Raycast(ray, out var h, 30f, ~0, QueryTriggerInteraction.Ignore)) return null;
-            foreach (var t in Trees) if (!t.Falling && t.Go && h.transform == t.Go) { at = h.point; return Flat(h.point - Chest).magnitude <= 2.6f ? t : null; }
+            foreach (var t in Trees) if (!t.Falling && t.Go && h.transform == t.Go) { at = h.point; return Flat(t.At - Chest).magnitude <= treeReach ? t : null; }
             return null;
         }
         Vector3 Chest => one.Valley.Player.transform.position + Vector3.up * 1.2f;
@@ -303,7 +303,7 @@ namespace GE.Survival.FireScene
             if (!rig || !rig.Ready) return false;
             Target(out var tr, out var held); var th = at;
             if (tr == null && held == null) tr = AimedTree(out _);
-            if (tr == null && held == null) foreach (var t in Trees) if (!t.Falling && Flat(t.At - at).magnitude <= TrunkR(t) + 0.4f && at.y < t.At.y + t.H * GE.Survival.Core.SizeLook.Tall) { tr = t; th = at; break; }
+            if (tr == null && held == null) foreach (var t in Trees) if (!t.Falling && Flat(t.At - at).magnitude <= TrunkR(t) + 0.4f && Flat(t.At - Chest).magnitude <= treeReach && at.y < t.At.y + t.H * GE.Survival.Core.SizeLook.Tall) { tr = t; th = at; break; }
             if (tr != null && tr.Falling) return true;
             if (tr != null)
             {
@@ -313,6 +313,7 @@ namespace GE.Survival.FireScene
                 return true;
             }
             var p = held ?? rig.Aimed; if (p == null || p.Held || p == rig.Dragged) return false;
+            if (held == null && SegDist(Chest, p.A, p.B) - p.R > pieceReach) return false; // the crosshair's piece, out of the axe's reach
             if (p.AnyHot) { rig.Say("too hot to cut"); return true; }
             SwingsAll++;
             if (p.Kind == "round")
