@@ -14,7 +14,7 @@ LOOK = {"night": "Night. Very dark slate blue-grey, never bright blue. The haze 
  "inside": "Inside, almost dark. One weak source of light, the corners lost."}
 def prompt(look, text, enemy=False):
     RING = "Only the faith's own machines carry a thin plain ring; no building, wall, mast or chimney has a ring, hoop or halo. " if enemy else "No rings, hoops or halos anywhere in the picture, even though an attached picture has one. "
-    look, _, d = look.partition("+"); extra = f"\nThe LAST attached picture(s) show only how one thing is built: {DES[d][0]}. Take its shapes and materials. Do not take its framing, its crowding or its light.\n" if d else ""
+    look, _, d = look.partition("+"); extra = f"\nThe LAST attached picture(s) show only how things are built: {" and ".join(DES[x][0] for x in d.split("+"))}. Take the shapes and materials. Do not take the framing, the crowding or the light.\n" if d else ""
     return f"""Use your image generation tool to generate ONE image, landscape 16:9, and save it as out.png in the current folder. Do not write code to draw it; generate it with the image model. Reply with the saved file path only.
 
 The attached pictures are the look to match: their haze, darkness, dull colour and quiet. Do not copy their buildings, people or layout.
@@ -32,7 +32,7 @@ def one(job):
     n, k = job; d = os.path.join(OUT, f"{n}_{k}"); os.makedirs(d, exist_ok=True); png = d+"/out.png"
     if os.path.exists(png): return f"HAVE {n}_{k}"
     look, text = F[n]; p = prompt(look, text, n in ENEMY); open(d+"/prompt.txt", "w", encoding="utf-8").write(p); t = time.time()
-    try: r = subprocess.run([EXE, "exec", "--skip-git-repo-check", "-s", "workspace-write", "-C", d]+["--image="+x for x in REF[look.split('+')[0]]+(DES[look.split('+')[1]][1] if '+' in look else [])]+["-"], input=p, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=420)
+    try: r = subprocess.run([EXE, "exec", "--skip-git-repo-check", "-s", "workspace-write", "-C", d]+["--image="+x for x in REF[look.split('+')[0]]+[r for d in look.split('+')[1:] for r in DES[d][1]]]+["-"], input=p, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=420)
     except subprocess.TimeoutExpired: return f"TIMEOUT {n}_{k}"
     ok = os.path.exists(png); open(d+"/log.txt", "w", encoding="utf-8").write(r.stdout+"\n----\n"+r.stderr)
     return f"{'OK' if ok else 'FAIL'} {n}_{k} {time.time()-t:.0f}s" + ("" if ok else " | "+(r.stdout+r.stderr)[-400:])
