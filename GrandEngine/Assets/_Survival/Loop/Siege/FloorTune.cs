@@ -12,10 +12,16 @@ namespace GE.Survival.Loop.Siege
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (!FindAnyObjectByType<FloorTune>()) { var g = new GameObject("FloorTune (FLOOR-1b)"); DontDestroyOnLoad(g); g.AddComponent<FloorTune>(); } }
 
-        GridBuild grid; SwarmPlay play; float findT; GUIStyle st;
+        GridBuild grid; SwarmPlay play; float findT; int tries = 3; GUIStyle st;
+        void OnEnable() => UnityEngine.SceneManagement.SceneManager.sceneLoaded += Again;
+        void OnDisable() => UnityEngine.SceneManagement.SceneManager.sceneLoaded -= Again;
+        void Again(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m) => tries = 3;
         void Update()
         {
-            if ((!grid || !play) && Time.unscaledTime >= findT) { findT = Time.unscaledTime + 1f; if (!grid) grid = FindAnyObjectByType<GridBuild>(); if (!play) play = FindAnyObjectByType<SwarmPlay>(); }
+            // SNOW-EDGE-2: a search for something that is not there walks through every object of the scene, and a scene without the swarm's sliders was
+            // searched once a second for ever. SwarmPlay is saved in its scene, never made in play: a few tries after a scene comes up, then no more
+            if (grid && play || Time.unscaledTime < findT || !play && tries <= 0) return;
+            findT = Time.unscaledTime + 1f; if (!play) { tries--; play = FindAnyObjectByType<SwarmPlay>(); } if (play && !grid) grid = FindAnyObjectByType<GridBuild>();
         }
         void OnGUI()
         {
