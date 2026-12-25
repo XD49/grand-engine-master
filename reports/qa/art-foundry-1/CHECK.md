@@ -1,4 +1,36 @@
-# Check: ART-FOUNDRY-1, concept pictures of the holy foundry (Art)
+# Check: ART-FOUNDRY-1 part 1, the Codex pictures (Art)
+
+**PASS WITH NOTES** as a first set of ideas. It is not the set for the director's card: these pictures were made before the mood-set brief (add 273), and the page does not say so.
+
+Checked at `19b02e108` (`main`), 26 Dec, park read to add 273: the page, all 16 pictures, the prompts. The Lead's own fixes in add 273 are not repeated here.
+
+1. **The director's newest word is not on the page.** On the first mother picture: "felt too AI generate ... Doesnt need to show everything in one picture" (`concept-art-leads`, add 272). The six pictures 1A, 1B and 1C are still that kind: mountain, wall, gate, masts, trenches, walkers and ruins in one frame. The page needs one line on top.
+2. **The mother is not awake in every picture, though the page says she is.** The page: "The mother is always awake here, by day as well." In 3A and 3B there is no fire, no smoke and no lit ring. `3_killground.txt` orders it: "No fire, no warmth anywhere."
+3. **The ring does not tell awake from asleep.** `_world.txt` says "where a foundry is awake the ring glows". The mother burns in 1A and at dusk, and the mast rings there are dark. In 1B, 2A and 2B they glow. The page names only flat against standing rings.
+4. **2B has fresh boot prints beside the iron road, close to us.** They have clear soles and no snow in them, among bodies that are snowed over. They can be read as a living person. The rule is no living humans besides the player (add 264). If they are the player's, the page should say so.
+5. **Medieval look: one more place than the page names.** At dusk the summit is a block of tall narrow towers round one pointed spire. `_world.txt` forbids "no castle ... no pointed spires". In 1B by day, two or three broken ribs on the right do have notched, tower-like tops, as the page says.
+6. **The dusk picture has four army walkers standing upright on the plain.** Nothing there shows that they are dead, and the page does not say it.
+7. **Some prompt files are newer than their pictures.** Art told me this, but the page does not say it.
+
+**The three things Art asked about:**
+- Letters: I found none, also on the walker hulls that I enlarged.
+- Medieval: see 5.
+- The daughter's five parts: all five can be found in all three pictures: stack with ring, casting hall, yard, wall with one gate, rail and masts to the mother.
+
+**Holds up:**
+- The three daughter pictures match in building, rows, body and view. Running and asleep can now both be judged by day.
+- My old notes on the town, the guns, the stumps, the breach and the shrine's face are answered.
+- The ten weak points are true in the pictures. No living person is drawn.
+
+**Not proved:** sizes, and the fit with the Level Designer's land. The page says both.
+
+**For the Lead, two orders that pull apart:** add 273 says "no lighthouse beam". The director decided on 25 Dec that the Watcher is "a lighthouse-like TOWER", and on 20 Dec that a bright beam of its gaze always shows (`the-watcher-idea`). The three night pictures of the mother show that beam. If the order is only about the picture, one line to Art would settle it. If the beam itself should go, that is the director's.
+
+---
+
+## Older check
+
+### Check: ART-FOUNDRY-1, concept pictures of the holy foundry (Art)
 
 **PASS WITH NOTES.** The weak points are told openly. Before the director sees it, the page should say what the approved brief of 26 Dec asks for and the pictures do not show.
 
