@@ -122,12 +122,13 @@ namespace GE.Survival.WatchBeam
             float u = Time.time + forS; while (Time.time < u)
             {
                 float top = 0f; Vector3 at = R.HullFireAt; foreach (var p in wf.W.Pieces) if (!p.Held && Flat(p.Mid - R.HullFireAt).magnitude < 2f) for (int i = 0; i < p.S.Length; i++) if (p.S[i].Kw > top) { top = p.S[i].Kw; WoodFire.SegEnds(p, i, out var a, out var b); at = (a + b) * 0.5f; }
+                aimed = at;
                 var cam = Camera.main ? Camera.main.transform : null; if (cam && T.Camera) { var d = at - cam.position; T.Camera.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; T.Camera.Pitch = Mathf.Atan2(-d.y, Flat(d).magnitude) * Mathf.Rad2Deg; }
                 yield return null; if (feedAt != null) Parts(wf);
             }
         }
         // the fire's words, told whenever they or the fire's parts change: every part the game counts near the hull fire, and which rule keeps it from having words
-        string partsWas = ""; float partsAt; bool F12On;
+        Vector3 aimed; string partsWas = ""; float partsAt; bool F12On;
         void Parts(WoodFireRig wf)
         {
             var cam = T.Camera ? T.Camera.transform : null; if (!cam) return; var L = wf.Last; var sb = new System.Text.StringBuilder(); string key = wf.LastWords + "|" + F12On + "|"; int n = 0;
@@ -135,7 +136,7 @@ namespace GE.Survival.WatchBeam
             {
                 if (Flat(g.At - R.HullFireAt).magnitude > 3f) continue; n++; var to = g.At + Vector3.up * 0.15f - cam.position; float a = Vector3.Angle(cam.forward, to), wide = Mathf.Max(L.lookDeg, Mathf.Atan2(g.Radius + 0.25f, to.magnitude) * Mathf.Rad2Deg), d = Flat(g.At - Me).magnitude;
                 string no = g.Held ? "in the hands" : g.Kw < L.fireKw ? $"under {L.fireKw} kW" : d > L.lookM + g.Radius ? "too far" : a > wide ? "not looked at" : "may have words"; key += no + (g == wf.LastFire ? "*" : "") + (g.Burning > 0) + ";";
-                sb.Append($" [{g.Kw:0.00} kW, {g.Burning} flaming of {g.Pieces}, {g.WoodKg:0.00} kg, {d:0.0} m, {a:0} of {wide:0} deg: {no}{(g == wf.LastFire ? ", the one he looks at" : "")}]");
+                sb.Append($" [{g.Kw:0.00} kW, {g.Burning} flaming of {g.Pieces}, {g.WoodKg:0.00} kg, {d:0.0} m from his feet, {to.magnitude:0.00} m from the eye, radius {g.Radius:0.00}, its middle {(g.At - aimed).magnitude:0.00} m from the wood he aims at, {a:0.0} of {wide:0.0} deg: {no}{(g == wf.LastFire ? ", the one he looks at" : "")}]");
             }
             if (key == partsWas && Time.time - partsAt < 20f) return; partsWas = key; partsAt = Time.time;
             Say($"  PARTS words '{wf.LastWords}'{(F12On ? "" : " (F12 off)")}, holds {wf.LastLeftS:0} s, counts {wf.LastCounts}{(wf.LastBusy ? ", counting" : "")}; {n} parts:{sb}");
@@ -146,6 +147,7 @@ namespace GE.Survival.WatchBeam
         {
             foreach (var m in Resources.FindObjectsOfTypeAll<Material>()) { if (!m.shader) continue; string s = $"{m.shader.name} [{string.Join(" ", m.enabledKeywords.Select(x => x.name).OrderBy(x => x))}]{(m.enableInstancing ? " instanced" : "")}{(m.shader.isSupported ? "" : " NOT SUPPORTED")}"; kinds.TryGetValue(s, out int n); kinds[s] = Mathf.Max(n, 1); }
         }
+        bool oldStick => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-geOldStick") >= 0; // to make the first tester's missing words again
         float[] feedAt; // -geFeedAt 99,3,1.5: the kW the hull fire burns down to before each trip
         float HullKw() { float kw = 0f; var wf = FindAnyObjectByType<WoodFireRig>(); foreach (var p in wf.W.Pieces) if (!p.Held && Flat(p.Mid - R.HullFireAt).magnitude < 2f) foreach (var g in p.S) kw += g.Kw; return kw; } // all the wood at the hull fire, the fed sticks too
         IEnumerator Start()
@@ -175,7 +177,7 @@ namespace GE.Survival.WatchBeam
                     float want = feedAt[Mathf.Min(trip, feedAt.Length - 1)]; yield return Go("the hull fire", R.HullBodyAt, 0.4f, 60f); yield return F12(true); while (HullKw() > want && Time.time - play0 < minutes * 60f) yield return AimAtFire(wf, 0.5f); Say($"the hull fire is down to {HullKw():0.00} kW (waited for {want})"); yield return F12(false);
                 }
                 trip++; yield return Go("the wood pile", R.PileAt, 1.3f, 60f); Look(R.PileAt, 35f); yield return Wait(0.6f); if (trip == 1) yield return Still("5_wood_pile");
-                var piece = R.PileWood.FirstOrDefault(p => p != null && !p.Held && !p.AnyHot && !fed.Contains(p) && Flat(p.Mid - R.PileAt).magnitude < 3f && wf.W.Pieces.Contains(p)); if (piece != null) fed.Add(piece); bool took = piece != null && wf.TakeIntoHand(piece); yield return Wait(0.8f); Say($"new wood: {(piece != null ? $"the {piece.Kind}, {piece.Kg:0.000} kg, cold {!piece.AnyHot}, never fed before" : "none left at the pile")}");
+                var piece = R.PileWood.FirstOrDefault(p => p != null && !p.Held && (oldStick || !p.AnyHot && !fed.Contains(p)) && (oldStick || Flat(p.Mid - R.PileAt).magnitude < 3f) && wf.W.Pieces.Contains(p)); if (piece != null) fed.Add(piece); bool took = piece != null && wf.TakeIntoHand(piece); yield return Wait(0.8f); Say($"{(oldStick ? "FORCED the first tester's stick, out of the fire if it lies there" : "new wood")}: {(piece != null ? $"the {piece.Kind}, {piece.Kg:0.000} kg, cold {!piece.AnyHot}" : "none left at the pile")}");
                 yield return Go("the rifle's place", pat.RifleAt, 0.8f, 60f); yield return Go("the hull fire", R.HullBodyAt, 0.4f, 60f); yield return F12(true); yield return AimAtFire(wf, 3.5f); // F12 (a real press): the fire's own words show only behind it
                 int f0 = wf.Fed; float kw0 = HullKw(), hot = piece != null ? R.HotNear(piece, out _) : -1f; string w0 = wf.LastWords; float l0 = wf.LastLeftS; if (trip == 1) yield return Still("8_before_feeding");
                 yield return Tap(Key.Q); yield return null; string said = wf.LastSay; bool laid = took && !wf.Hands.Contains(piece); yield return AimAtFire(wf, 1f);
