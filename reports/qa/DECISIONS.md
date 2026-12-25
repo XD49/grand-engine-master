@@ -9,6 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The hauler colossus comes only at night. Losing the loot is the only cost (no stronger raids) | park add 296, story-holy-foundry |
+| Mountain crown: back to the last version (peak + dip); the fill and saddle B are withdrawn | park add 293, giant-is-a-massif |
 | Concept pictures may be grand, and wide views are allowed. Only the level of the first rejected picture is too much. The Lead's rule "not grand, man's height only" is withdrawn. | concept-art-leads, park add 282 |
 | New enemy designs in the Frontier manner. The old raid mechanics stay, the old looks go. Other enemies and slow colossi are wanted too. The director said YES to the Lead's proposal, with "moods of elden ring in this universe". | park add 278, 279; enemy-redo |
 | Foundry pictures: a quiet mood, but each image must show the design of one thing, realistic, not epic. The Lead's rulings, not the director's: a running foundry shows by smoke and lit vents, which replaces the ring; the enemy in the concepts is the cloaked steel figure of Frontier v01. | park add 275, 277 |
