@@ -1,4 +1,12 @@
-# Check: SNOW-EDGE-2, the slow frames that are not the snow (Coder 2)
+# Check: SNOW-EDGE-2, the corrected page (Coder 2)
+
+**PASS.** All seven notes are worked in. Checked at `99f407ec5`, 25 Dec: the page's changes, `checks.txt`, `build_first_broken.txt`. No new findings.
+
+---
+
+## Older check
+
+### Check: SNOW-EDGE-2, the slow frames that are not the snow (Coder 2)
 
 **PASS WITH NOTES.** The tree mend holds up and may go to Coder 3. The build numbers are counted right, but they are from a test build that does not draw the wood properly.
 
