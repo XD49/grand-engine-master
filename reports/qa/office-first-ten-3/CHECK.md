@@ -1,4 +1,30 @@
-# Check: OFFICE-FIRST-TEN-3, restart, first start, rifle, keys, texts (Office)
+# Check: OFFICE-FIRST-TEN-3, the tree carry page (Office)
+
+**PASS WITH NOTES.** He takes the felled tree by its end and gets it to his place, 2 of 2 on the route round the steep face. The key log lines agree with the page.
+
+Checked at `db6138579` (branch `office/first-ten-3`, game `498873ce1`), 25 Dec, park read to add 249. I read the page, the key lines of the four run logs, the 101 scan rows and the code. I opened all six stills.
+
+1. **The wrong key words are a bug, not "as seen".** `WoodFireRig.cs:382` says "F let go". `LoopInventory.cs:115` says "F never lets go", as the director decided on 12-19. Add 249 has already ordered the fix.
+2. **"1.6 m/s with the trunk, 1.8 m/s without it" makes the tree look lighter than it is.** The 1.8 is not from the same ground. Between x 24 and 64 he walked 2.7 m/s out without the tree, and about 1.6 m/s back with it (run 3b).
+3. **"Opens only at its north end" is not shown.** The scan stops at y -100 and y -200. Nothing was measured south of y -200, where the face is still about 85°. Eight of the nine open rows were not walked either. Row y -110 is 49.3°, just under the 50° cap.
+4. **"S freed him" is not shown.** In run 1 he was moving at 1.8 m/s in the 15 s before S was pressed. The log shows only that S moves him back 2.37 m and that he keeps the tree.
+5. **The stills do not show the carry.** The tree cannot be seen in `308_carry_at_nose_gap.png` or `309_carry_end.png`, also when I brightened them. That it arrived rests on the log line "the wood still his True". 304 to 306 are almost black as they are, and 306 shows the same moment as 305.
+6. **The page has no "not tested" list.** The message names a bare-hand climb of the face, the land north of y -100, and seeds 2 and 3. The page does not.
+
+**Holds up:**
+- Runs 3 and 3b: there in 182 and 186 s, 0.7 m off, the tree still his, one stop each at (-21.1, -153.6).
+- Nine open rows of 101. The scan is the same in runs 3 and 3b.
+- Without the tree he is held at x 22.5 too, so it is the ground.
+- The way finder's box is 80 m a side, as the page says (`CrashWatchRig.cs:888`).
+- "FORCED" is written on the page and on every log line.
+
+**Not proved:** seeds 2 and 3, and a carry with cold, health and machines on. The full Unity logs are not on the branch, so I could not look for errors.
+
+---
+
+## Older check
+
+### Check: OFFICE-FIRST-TEN-3, restart, first start, rifle, keys, texts (Office)
 
 **PASS WITH NOTES.** All three bugs are real. Bugs 2 and 3 are worse on the screen than the page and the message say.
 
