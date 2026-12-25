@@ -482,7 +482,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return GateInput.LookAt(T.Camera, pts[Mathf.Min(1, pts.Count - 1)] + Vector3.up * 1.2f, 1f, 120);
                 yield return Walk42(pts, 40f, $"walk {i + 1}", false);
                 if (walkThrough42) ok++; heldN += walkHeld42;
-                Say($"  walk {i + 1} his place -> the pile, W and the mouse: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times; he ends {Flat(pl.position - b).magnitude:0.0} m from the pile");
+                Say($"  walk {i + 1} his place -> the pile, W and the mouse: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times, the way lost {walkSkip42} times; he ends {Flat(pl.position - b).magnitude:0.0} m from the pile");
                 yield return Walk42(back, 40f, $"back {i + 1}", false);
                 Say($"  back {i + 1} the pile -> his place: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times");
             }
