@@ -135,8 +135,8 @@ namespace GE.Survival.WatchBeam
             foreach (var g in wf.W.Groups)
             {
                 if (Flat(g.At - R.HullFireAt).magnitude > 3f) continue; n++; var to = g.At + Vector3.up * 0.15f - cam.position; float old = Vector3.Angle(cam.forward, to), a = WoodFireRig.LastLookOff(g, cam.position, cam.forward), wide = L.lookDeg + (g == wf.LastFire ? L.lookHoldDeg : 0f), d = Flat(g.At - Me).magnitude;
-                string no = g.Held ? "in the hands" : g.Kw < L.fireKw ? $"under {L.fireKw} kW" : d > L.lookM + g.Radius ? "too far" : a > wide ? "not looked at" : "may have words"; key += no + (g == wf.LastFire ? "*" : "") + (g.Burning > 0) + ";";
-                sb.Append($" [{g.Kw:0.00} kW, {g.Burning} flaming of {g.Pieces}, {g.WoodKg:0.00} kg, {d:0.0} m from his feet, {to.magnitude:0.00} m from the eye, radius {g.Radius:0.00}, its middle {(g.At - aimed).magnitude:0.00} m from the wood he aims at, {a:0.0} of {wide:0.0} deg from hot wood (from the middle, the old way: {old:0.0}): {no}{(g == wf.LastFire ? ", the one he looks at" : "")}]");
+                string no = g.Held ? "in the hands" : d > L.lookM + g.Radius ? "too far" : a > wide ? "not looked at" : "may have words"; key += no + (g == wf.LastFire ? "*" : "") + (g.Burning > 0) + ";";
+                sb.Append($" [{g.Kw:0.00} kW, {g.Burning} flaming of {g.Pieces}, {g.WoodKg:0.00} kg, {d:0.0} m from his feet, {to.magnitude:0.00} m from the eye, radius {g.Radius:0.00}, its middle {(g.At - aimed).magnitude:0.00} m from the wood he aims at, {a:0.0} of {wide:0.0} deg from hot wood (from the middle, the old way: {old:0.0}): {no}{(g == wf.LastFire ? ", the one he looks at" : "")}{(WoodFireRig.LastEmbers(g, L) ? ", embers" : "")}]");
             }
             if (key == partsWas && Time.time - partsAt < 20f) return; partsWas = key; partsAt = Time.time;
             Say($"  PARTS words '{wf.LastWords}'{(F12On ? "" : " (F12 off)")}, holds {wf.LastLeftS:0} s, counts {wf.LastCounts}{(wf.LastBusy ? ", counting" : "")}; {n} parts:{sb}");

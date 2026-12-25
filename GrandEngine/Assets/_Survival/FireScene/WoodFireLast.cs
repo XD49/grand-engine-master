@@ -20,7 +20,7 @@ namespace GE.Survival.FireScene
         [Tooltip("He is close: within this of the fire's middle, m")] public float lookM = 4.5f;
         [Tooltip("He looks at it: the crosshair within this of its nearest hot wood, deg")] public float lookDeg = 12f;
         [Tooltip("Once he looks at it, it stays looked at until the crosshair is this much further off, deg (at the edge the words must not blink)")] public float lookHoldDeg = 3f;
-        [Tooltip("A fire counts from this much heat, kW (under it: no words)")] public float fireKw = 0.5f;
+        [Tooltip("Without a flame and under this much heat, kW, it is embers: words of their own")] public float fireKw = 0.5f;
         [Tooltip("In the count the fire is out when no wood has flamed for this long, game s (a flame that comes back sooner counts on)")] public float flameGoneS = 20f;
         [Tooltip("Against flicker (Systems, SYS-COAL-2 5a): 'will not last' turns to 'lasts' only when the flame reaches this far past dawn, game s; it turns back as soon as the flame falls short of dawn")] public float yesPastS = 15f;
         [Tooltip("While he looks it counts again at least this often, s")] public float recountS = 1f;
@@ -31,7 +31,9 @@ namespace GE.Survival.FireScene
         [Tooltip("The open wind is the mean of this long, s (so a gust does not flip the words)")] public float windMeanS = 60f;
         [Tooltip("It counts again when the wind at the fire moved this much, m/s")] public float windStepMs = 0.25f;
         [Tooltip("Dawn is this many game seconds before the clock's own day start (0 = the day start)")] public float dawnEarlyS = 0f;
+        [Tooltip("Embers: wood laid on them has this long to flame in the count, game s (a stick on 0.1 kW took 30)")] public float emberWaitS = 90f;
         public string yes = "Lasts the night", no = "Will not last the night";
+        [Tooltip("Stand-in words (Lead 12-26; the wording is the director's): embers alone; embers with wood on them that will flame by the count")] public string embers = "Embers. Will not last.", catching = "Catching.";
     }
 
     public sealed partial class WoodFireRig
@@ -81,11 +83,11 @@ namespace GE.Survival.FireScene
         // not by the same rule. The copy has no snow and its wood does not move.
         public sealed class LastSim
         {
-            public WoodFire F; public WoodGroup G; public Vector3 At; public Vector2 WindToward; public float R, Wind, Horizon, T, Now, FlameS, HeatS, StepS; public bool Done; public string Why; public int Steps, Frames; public double Ms;
+            public WoodFire F; public WoodGroup G; public Vector3 At; public Vector2 WindToward; public float R, Wind, Horizon, T, Now, FlameS, HeatS, StepS, GoneS; public bool Done, Embers; public string Why; public int Steps, Frames; public double Ms;
         }
         public LastSim LastStart(WoodGroup g, float windAtFire, float horizon, string why = "asked")
         {
-            var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS) };
+            var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS), Embers = LastEmbers(g, Last) }; sim.GoneS = sim.Embers ? Mathf.Max(Last.emberWaitS, Last.flameGoneS) : Last.flameGoneS;
             if (g == null || W == null) return sim;
             sim.At = g.At; sim.R = g.Radius + 1.5f; sim.F = new WoodFire(W.Set) { HeldNeverCatch = W.HeldNeverCatch }; float r2 = sim.R * sim.R;
             foreach (var p in W.Pieces)
@@ -111,7 +113,7 @@ namespace GE.Survival.FireScene
                 if (LastFlame(sim.F)) sim.FlameS = sim.Now; if (LastSimKw(sim) >= Last.outKw) sim.HeatS = sim.Now; // the last flame seen, the last heat worth the name
                 sim.T = Last.byFlame ? sim.FlameS : sim.HeatS;
                 double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * per;
-                if (sim.Now - sim.T >= Last.flameGoneS || sim.Now >= sim.Horizon + Last.yesPastS) { sim.Done = true; sim.Ms += ms; return true; }
+                if (sim.Now - sim.T >= (sim.FlameS > 0f ? Last.flameGoneS : sim.GoneS) || sim.Now >= sim.Horizon + Last.yesPastS) { sim.Done = true; sim.Ms += ms; return true; }
                 if (ms >= budgetMs) { sim.Ms += ms; return false; }
             }
         }
@@ -119,13 +121,17 @@ namespace GE.Survival.FireScene
         public float LastFor(WoodGroup g, float windAtFire, float horizon) => LastWhole(g, windAtFire, horizon).T;
         public LastSim LastWhole(WoodGroup g, float windAtFire, float horizon, float stepS = 0f) { var sim = LastStart(g, windAtFire, horizon); if (stepS > 0f) sim.StepS = stepS; LastRun(sim, float.MaxValue); return sim; }
 
+        // FIRE-WORDS-1 (Lead 12-26): no flame and little heat: embers. They say so, and wood laid on them that will flame says "Catching."
+        public static bool LastEmbers(WoodGroup g, FireLastSettings set) => g != null && g.Burning == 0 && g.Kw < set.fireKw;
+        public static string LastWordsOf(LastSim sim, bool yes, FireLastSettings set) => sim.Embers ? (sim.FlameS > 0f ? set.catching : set.embers) : yes ? set.yes : set.no;
+        string lastSaid = ""; bool lastEmbers;                  // the last count's words, and whether it counted embers
         LastSim lastSim; bool lastHas, lastDirty; string lastDirtyWhy;
         public float LastSimMs { get; private set; } public int LastSimFrames { get; private set; } public int LastSimSteps { get; private set; } // the last count's cost
         public bool LastBusy => lastSim != null;                // a count is under way (spread over frames)
         void LastTake(LastSim sim)
         {
             bool was = LastYes, had = lastHas;
-            LastLeftS = sim.T; LastToDawnS = sim.Horizon; LastWindAtFire = sim.Wind; LastYes = sim.T >= sim.Horizon + (had && was ? 0f : Last.yesPastS); LastCounts++; LastSimMs = (float)sim.Ms; LastSimFrames = sim.Frames; LastSimSteps = sim.Steps; LastWhy = sim.Why; lastCountAt = Time.time; lastHas = true;
+            LastLeftS = sim.T; LastToDawnS = sim.Horizon; LastWindAtFire = sim.Wind; LastYes = sim.T >= sim.Horizon + (had && was ? 0f : Last.yesPastS); LastCounts++; LastSimMs = (float)sim.Ms; LastSimFrames = sim.Frames; LastSimSteps = sim.Steps; LastWhy = sim.Why; lastCountAt = Time.time; lastHas = true; lastEmbers = sim.Embers; lastSaid = LastWordsOf(sim, LastYes, Last);
             if (had && was != LastYes) Debug.Log($"WOODFIRE last: now '{(LastYes ? Last.yes : Last.no)}' ({sim.Why}): holds {LastLeftS / 60f:0.0} min, dawn in {LastToDawnS / 60f:0.0} min, wind at the fire {LastWindAtFire:0.0} m/s");
         }
         // counts now, at once, for this fire and sets the words (the gates)
@@ -149,7 +155,7 @@ namespace GE.Survival.FireScene
             WoodGroup best = null; float bestA = float.MaxValue;
             foreach (var g in groups)
             {
-                if (g.Held || g.Kw < set.fireKw) continue;
+                if (g.Held || g.Kw <= 0f) continue;
                 var flat = g.At - feet; flat.y = 0f; if (flat.magnitude > set.lookM + g.Radius) continue;
                 float a = LastLookOff(g, eye, fwd), wide = set.lookDeg + (looking && (g.At - was).sqrMagnitude <= 1f ? set.lookHoldDeg : 0f);
                 if (a <= wide && a < bestA) { bestA = a; best = g; }
@@ -172,6 +178,7 @@ namespace GE.Survival.FireScene
             if (g == null) { LastFire = null; LastWords = ""; lastSim = null; lastHas = false; lastDirty = false; if (lastText) lastText.text = ""; return; }
             string why = null;
             if (g != LastFire && (LastFire == null || (g.At - lastSigAt).sqrMagnitude > 1f)) { why = "he looks at it"; lastHas = false; lastSim = null; }
+            else if (lastHas && LastEmbers(g, Last) != lastEmbers && lastSim == null) why = lastEmbers ? "the embers caught" : "down to embers";
             else if (g.Pieces != lastSigN || g.WoodKg > lastSigKg + 0.05f) why = "fuel was put on or taken off";
             else if (Mathf.Abs(LastWindAt(g) - lastSigWind) >= Last.windStepMs) why = "the wind at the fire changed";
             else if (lastSim == null && Time.time - lastCountAt >= Last.recountS) why = "time";
@@ -181,7 +188,7 @@ namespace GE.Survival.FireScene
             if (why == null && lastSim == null && lastDirty) why = lastDirtyWhy;
             if (why != null) { lastSim = LastStart(g, LastWindAt(g), LastDawnInS(), why); LastSig(g); lastDirty = false; }
             if (lastSim != null && LastRun(lastSim, Last.countMs)) { LastTake(lastSim); lastSim = null; }
-            LastWords = !lastHas ? "" : LastYes ? Last.yes : Last.no; // the words stay as they were until the new count is done
+            LastWords = lastHas ? lastSaid : ""; // the words stay as they were until the new count is done
             if (!lastText && aimText)
             {
                 lastText = Label(aimText.transform.parent, aimText.font, 18, TextAnchor.UpperCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -48f), new Vector2(600f, 30f));

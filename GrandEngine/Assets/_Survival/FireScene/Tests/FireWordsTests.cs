@@ -47,7 +47,7 @@ namespace GE.Survival.FireScene.Tests
                 var w = Fire(); Down(w, kw); var dir = Quaternion.Euler(0f, side * 30f, 0f) * Vector3.forward; bool looking = false; var was = Vector3.zero;
                 for (int k = 0; k < 20; k++) // 2 s, the crosshair shaking by up to 1 deg round the hottest wood
                 {
-                    w.Step(Dt, Vector2.zero, 0f); if (Kw(w) < L.fireKw) break;
+                    w.Step(Dt, Vector2.zero, 0f); 
                     var at = Hottest(w); var feet = new Vector3(at.x, 0f, at.z) - dir * Mathf.Max(0.8f, far - 0.8f); var eye = at - dir * far + Vector3.up * 1.4f;
                     var fwd = Quaternion.Euler(Mathf.Sin(k * 1.7f), Mathf.Cos(k * 2.3f), 0f) * (at - eye).normalized;
                     var g = WoodFireRig.LastPick(w.Groups, L, eye, fwd, feet, looking, was); looks++; if (g == null) blinks++; else { worst = Mathf.Max(worst, WoodFireRig.LastLookOff(g, eye, fwd)); was = g.At; } looking = g != null;
@@ -72,6 +72,25 @@ namespace GE.Survival.FireScene.Tests
             }
             Assert.That(turns, Is.LessThanOrEqualTo(1), "it blinked"); Assert.IsTrue(looking);
             Assert.IsNull(WoodFireRig.LastPick(w.Groups, L, eye, Quaternion.Euler(-(lo + 10f), 0f, 0f) * (at - eye).normalized, feet, true, was), "looking well past it is not looking at it");
+        }
+
+        // embers under 0.5 kW say so; a cold branch laid on them says "Catching." before it flames, and then it does flame
+        [TestCase(0.4f)] [TestCase(0.2f)] [TestCase(0.1f)]
+        public void EmbersSaySoAndFreshWoodOnThemIsCatching(float kw)
+        {
+            var go = new GameObject("fire words"); go.SetActive(false);
+            try
+            {
+                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, kw); var L = rig.Last;
+                string Say(out WoodFireRig.LastSim sim) { sim = rig.LastWhole(Big(w), 0f, 600f); return WoodFireRig.LastWordsOf(sim, false, L); }
+                Assert.IsTrue(WoodFireRig.LastEmbers(Big(w), L), $"{Kw(w):0.00} kW, {Big(w).Burning} flaming"); Assert.AreEqual(L.embers, Say(out _), "embers alone");
+                var at = Hottest(w); w.Pieces.Add(w.Make("branch", 0.1f, at + new Vector3(-0.3f, 0.04f, 0f), at + new Vector3(0.7f, 0.04f, 0f))); w.Step(Dt, Vector2.zero, 0f);
+                string fed = Say(out var s1); float t = 0f; while (Big(w) != null && Big(w).Burning == 0 && t < 120f) { w.Step(Dt, Vector2.zero, 0f); t += Dt; }
+                bool flames = Big(w) != null && Big(w).Burning > 0; Debug.Log($"FIREWORDS embers {kw} kW: fed, it says '{fed}' (the count: last flame at {s1.FlameS:0} s); it {(flames ? "flamed" : "did not flame")} after {t:0.0} s");
+                Assert.AreEqual(flames ? L.catching : L.embers, fed, "the words against what the fire did");
+                if (kw > 0.15f) Assert.IsTrue(flames, "a branch on these embers flames");
+            }
+            finally { Object.DestroyImmediate(go); }
         }
     }
 }
