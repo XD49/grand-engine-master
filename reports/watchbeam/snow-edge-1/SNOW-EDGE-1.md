@@ -1,18 +1,20 @@
 # SNOW-EDGE-1: the two snow fixes from LOAD-1, and a limit on the loading time
 
-Coder 2, 2026-12-25. Branch `survival/snow-edge-1`, cut from survival/foot-prints-1 @ 4d639d942 (129d2f449 is underneath). Not merged anywhere. All numbers from this laptop, in the editor. The Checker passed fixes 1 and 2 with three notes; they are mended here. The speed and the limit passed too, with notes, at 8275a3a32.
+Coder 2, 2026-12-25. Branch `survival/snow-edge-1`, cut from survival/foot-prints-1 @ 4d639d942 (129d2f449 is underneath). Not merged anywhere. All numbers from this laptop, in the editor. The Checker passed fixes 1 and 2 with three notes; they are mended here. The speed and the limit passed too, with notes, at 8275a3a32. New since then: smooth frames after a load (e383e694a), not yet checked by anyone else.
 
 ## Weak points first
 
-1. **By day, tracks farther than 60 m still arrive late.** Until a far piece is ready the plain ground stands there, not a slab, and the thin trail appears on it up to 7 to 8 s after the load (16 raids). In the held picture at most 588 of 921,600 pixels change (0.06 %; from a camera 12 m higher 893; one place and one direction in each run), mostly fine lines on a far hillside: `cap_16_raids_old_first_whole.jpg`. So "no piece he can see may arrive late" holds within 60 m, not beyond.
-2. **"Under 3 s" held by day in two runs of three.** In run 2, 9 of the 12 day loads stood 3.0 s or longer: 16 raids 3.0 to 3.3 s, 8 raids 3.4 to 3.7 s, two loads with 4 raids 3.4 and 3.0 s, and one with no raid 3.2 s. The drawing takes at most 0.70 s of the loading frame by day; the time over 3 s comes from the load itself, which I did not change: 2.1 to 2.95 s in run 2 against 1.9 to 2.2 s in the others. I do not know why it was slow. With 16 raids the good runs are at 2.85 to 2.97 s, so there is little room.
-3. **After the load the frames are slow for a while:** middle 34 to 55 ms standing still, the worst 193 ms, until the last piece is drawn: 1 to 2 s with 4 raids, 2 to 4 s with 8, 7 to 8 s with 16, about 10 s at night. Turning at once: up to 629 pieces in one frame, 83 ms.
-4. The 60 m, 20 m and 8 ms are my choices.
-5. **Saves from before fix 2 still load, but their soft edges stay lost.** Old prints come back as trail, as they did. Nothing can tell afterwards which were edges. Tested by taking the mark out of a saved page, not with an old save file.
-6. **Fix 1 and the limit work only for the crash world's way of loading** (the ground window's load). The older small-valley load (`OneSave.Read`) does not announce a load, so it draws as before.
-7. **Walking back to old tracks is not changed.** Measured on the old code only. The pieces wait 5 to 13 s, but the tracks are 190 m or more away by then. Nearer than 150 m the longest wait was 0.8 s, and those pieces can be fresh snowfall as well as old tracks.
-8. The loading run now ends PASSED or FAILED (slabs in view, pieces nearer than 58 m missing). It does not fail on the time.
-9. Not run: a build, and the join with survival/sleeper-1 or the map.
+1. **"No frame over 25 ms after a load" is not reached.** With no raid at all, 2 to 5 % of the frames from 1 to 10 s after a load are already over 25 ms, and the worst in the first second is 54 to 66 ms. With raids by day it is now 3 to 10 % (16 raids were 33 to 34 %).
+2. **Walking off at night is the weakest case:** with the tracks of 16 raids, 31 % of the frames from 1 to 10 s are over 25 ms (67 % before), the middle one 21 to 23 ms. I have no night run without tracks, so I cannot say how much of it is the snow.
+3. **The first second still has single long frames:** worst 54 to 95 ms with raids by day, 55 to 67 ms at night (65 to 170 ms before). The highest three are 95 ms (8 raids, walking off), 89 ms (4 raids) and 73 ms (8 raids); with no raid 54 to 66 ms.
+4. **The picture stands longer after the key, and "under 3 s" is no longer kept by day:** 8 raids 3.0 to 3.1 s, 16 raids 3.1 to 3.2 s, about 0.2 s more than the good runs before. All pieces within 60 m all round are now drawn at once, not only those he sees: 5,850 with 16 raids, not 4,100. That is what stops the 900-piece frame when he turns or walks. `LoadSeeM` is the number to lower if the time matters more.
+5. **Far tracks come much later than the 8 s you accepted:** 16 raids by day about 20 s after the load, 8 raids 4 to 7 s. At night some still wait after 25 s; the night fog hides them. Until then the plain ground stands there, not a slab. In the held picture 399 and 585 of 921,600 pixels change with 16 raids (from 12 m higher 573 and 768; one place and one direction).
+6. The 60 m, 3 ms, 2 ms and 21 ms are my choices, tried on this laptop only.
+7. **Saves from before fix 2 still load, but their soft edges stay lost.** Old prints come back as trail, as they did. Nothing can tell afterwards which were edges. Tested by taking the mark out of a saved page, not with an old save file.
+8. **Fix 1, the limit and the smooth frames work only for the crash world's way of loading** (the ground window's load). The older small-valley load (`OneSave.Read`) does not announce a load, so it draws as before.
+9. **Walking back to old tracks is not changed.** Measured on the old code only. The pieces wait 5 to 13 s, but the tracks are 190 m or more away by then. Nearer than 150 m the longest wait was 0.8 s, and those pieces can be fresh snowfall as well as old tracks.
+10. The loading run ends PASSED or FAILED (slabs in view, pieces nearer than 58 m missing). It does not fail on the time or on slow frames.
+11. Not run: a build, and the join with survival/sleeper-1 or the map.
 
 ## Fix 2: the soft edge keeps its mark (230677aa5)
 
@@ -81,13 +83,57 @@ How long the picture stands, from the key, three loads in each run (stands still
 - `cap_16_raids_old_first_whole.jpg`: top, the old way's first picture, with slabs; middle, the first picture now; bottom, every piece drawn. Day, the weather as it was, tracks from raids sent by the test.
 - Trail gate passes (soft edges 25 / 25 / 25, `trail_cap.txt`), 147 of 147 unit tests.
 
+## Smooth frames after a load (e383e694a)
+
+This replaces the first, second and fourth point of the list above.
+
+What made the frames slow, measured part by part:
+
+- **Up to 90 ms in one frame: the graphics card.** A new piece went to the card only when it was first seen, so thousands went in the frame he first turned or walked. Now each goes when it is drawn, the near ones in the loading frame.
+- **Up to 950 pieces drawn in one frame** when the view changed just after the load. Now all within 60 m round him is drawn in the loading frame, seen or not.
+- **8 ms a frame for the far pieces**, with the joining into sheets (up to 6 ms) and the redrawing of the ground on top. Now 3 ms at most, less after a slow frame, and the joining gets another frame. The search for tiles to join goes on over several frames.
+- A far piece he walks up to does not wait: it gets a share of the time, however slow the frames are. My first version lacked this and failed the test (pieces missing nearer than 58 m when he ran off at 5 m/s).
+
+Frames after a load. "Before" is one run of the code at f6069ff13 with the same measuring; "now" is two runs of the committed code. Walking off is 3 m/s from the first frame.
+
+| | worst in the first second, before | now | over 25 ms from 1 to 10 s, before | now | middle frame 1 to 3 s, before | now |
+|---|---|---|---|---|---|---|
+| no raid, stands | 57 ms | 66, 54 | 2 % | 4, 2 % | 13 ms | 15, 14 |
+| no raid, walks off | 61 ms | 64, 61 | 2 % | 5, 4 % | 15 ms | 16, 16 |
+| 4 raids, stands | 65 ms | 89, 72 | 5 % | 7, 3 % | 20 ms | 21, 17 |
+| 4 raids, walks off | 154 ms | 70, 69 | 6 % | 8, 4 % | 22 ms | 22, 19 |
+| 8 raids, stands | 144 ms | 56, 73 | 6 % | 3, 3 % | 24 ms | 20, 19 |
+| 8 raids, walks off | 170 ms | 57, 95 | 7 % | 6, 7 % | 21 ms | 22, 22 |
+| **16 raids, stands** | 157 ms | 54, 68 | **34 %** | **4, 6 %** | 34 ms | 19, 20 |
+| **16 raids, walks off** | 162 ms | 59, 58 | **33 %** | **10, 8 %** | 33 ms | 24, 21 |
+| **night, 16 raids' tracks, stands** | 70 ms | 55, 61 | **72 %** | **7, 8 %** | 29 ms | 18, 18 |
+| **night, walks off** | 70 ms | 67, 63 | **67 %** | **31, 31 %** | 30 ms | 22, 21 |
+
+With 4 raids it is no better than before, except the worst frame when he walks off.
+
+How long the picture stands (stands still twice, turns once round, goes off at 5 m/s):
+
+| tracks in the save | run 1 | run 2 | drawn in the loading frame |
+|---|---|---|---|
+| 4 raids, day | 2.8 to 2.9 s | 2.7 to 2.8 s | 4,250 |
+| 8 raids, day | 3.0 to 3.1 s | 3.0 to 3.1 s | 5,700 |
+| 16 raids, day | 3.1 to 3.2 s | 3.1 to 3.2 s | 5,850 |
+| the 16 raids' tracks, night | 2.6 to 2.8 s | 2.7 to 2.8 s | 2,550 |
+
+- In every picture of every load, also running off at 5 m/s: slabs in view 0, missing nearer than 58 m 0. The old way in the same runs shows up to about 10,000 slabs.
+- The frame times that stand in the `NEARLOAD` lines are higher (up to 137 ms): there the test looks at every waiting piece in every picture. Judge frames by the `FRAMES` lines.
+- `spread_16_raids_old_first_whole.jpg`: top, the old way's first picture, with slabs; middle, the first picture now; bottom, every piece drawn. What comes late is the fine lines on the far hilltop. Day, the weather as it was, tracks from raids sent by the test.
+- 147 of 147 unit tests, trail gate passes (soft edges 24 / 24 / 24, `trail_spread.txt`), compile clean.
+
 ## Taking one without the other
 
-- The limit is the top commit and comes out alone.
-- The speed commit comes out alone without a clash; compiled without it, 0 errors (`compiles.txt`), not run in the game.
+- The smooth frames are the top code commit and come out alone. The lines below about the limit are from before it.
+
+- The limit comes out once the smooth frames are out.
+- The speed commit comes out alone without a clash; compiled without it before the smooth frames, 0 errors (`compiles.txt`), not since, and not run in the game.
 - Fix 2 comes out without a clash; not compiled again since the limit.
-- **Fix 1 can no longer come out alone:** the limit replaces its lines, so take the limit out first. That fix 1 alone compiles was checked earlier, but I kept no log of it.
+- **Fix 1 can no longer come out alone:** the limit replaces its lines, so take the smooth frames and the limit out first. That fix 1 alone compiles was checked earlier, but I kept no log of it.
 
 ## Files
 
-`Core/SnowPrints.cs` (your grant). `Loop/Editor/TrailWorldGate.cs` (two lines). `WatchBeam/Tests/` new. `WatchBeam/Editor/WatchBeamTools.cs`: `LoadTimesAndQuit`, the timing run; `BackAndQuit` is the walk away and back. Logs of the three runs: `cap_run1_before_night_change.txt`, `cap_run2.txt`, `cap_run3.txt`.
+`Core/SnowPrints.cs` and `Core/PrintSheets.cs` (your grant). `Loop/Editor/TrailWorldGate.cs` (two lines). `WatchBeam/Tests/` new. `WatchBeam/Editor/WatchBeamTools.cs`: `LoadTimesAndQuit`, the timing run; `BackAndQuit` is the walk away and back. Logs of the three runs: `cap_run1_before_night_change.txt`, `cap_run2.txt`, `cap_run3.txt`. The smooth frames: `frames_before.txt`, `spread_run1.txt`, `spread_run2.txt`.

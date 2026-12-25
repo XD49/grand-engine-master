@@ -143,3 +143,13 @@ lines with 'error CS': 0
 *** Tundra build success (29.41 seconds), 271 items updated, 1648 evaluated
 Exiting batchmode successfully now!
 [ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
+
+== spread3 (the code of e383e694a, run before the commit)
+lines with 'error CS': 0
+[1372/1648  1s] Csc Library/Bee/artifacts/1900b0aE.dag/GE.Survival.Core.dll (+2 others)
+[1373/1648  1s] Csc Library/Bee/artifacts/1900b0aE.dag/GE.Survival.WatchBeam.Tests.dll (+2 others)
+[1378/1648  1s] Csc Library/Bee/artifacts/1900b0aE.dag/GE.Survival.Core.Editor.dll (+2 others)
+[1379/1648  1s] Csc Library/Bee/artifacts/1900b0aE.dag/GE.Survival.Dig.dll (+2 others)
+[1382/1648  1s] Csc Library/Bee/artifacts/1900b0aE.dag/GE.Survival.Core.Tests.dll (+2 others)
+Exiting batchmode successfully now!
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
