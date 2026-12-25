@@ -37,8 +37,8 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator Run41()
         {
             yield return Up6(); var r = CrashWatchRig.I;
-            { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix) && Time.time - t < 60f) yield return null; }
-            if (r == null || !r.CrashLaid || WorldPlayer.I == null || !WorldPlayer.I.Rig) { Say("the crash world did not come up"); Done(2); yield break; }
+            { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed || !r.AxeLaid) && Time.time - t < 240f) yield return null; }
+            if (r == null || !r.CrashLaid || WorldPlayer.I == null || !WorldPlayer.I.Rig) { Say($"the crash world did not come up (rig {(r ? "ok" : "none")}, laid {(r && r.CrashLaid)}, player {(WorldPlayer.I ? "ok" : "none")})"); Done(2); yield break; }
             yield return Seconds(4f);
             var site = r.CrashRoot ? (r.CrashRoot.Find("CrashSite_v02") ?? Find41(r.CrashRoot, "CrashSite_v02")) : null;
             var hull = Find41(site, "HULL_Mid"); var crate = Find41(site, "DEB_Mid_Crate1");
