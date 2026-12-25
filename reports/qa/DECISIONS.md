@@ -9,6 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The Lead's rulings, not the director's: nothing is drawn inside the hull until Art's piece is there; the gap rule is laid once per life, when the black lifts, and loose wood and snow are not walls. | park add 243 |
+| The Lead's rulings, not the director's: a new start region on the 12 km land is fine; the hand-drawn main shape of the mountain is fine, as the one hand-made place. Ordered for the next version: high ground back to 15 % or more, all 13 sub-biomes guaranteed by rule on 50 seeds, rail 6 % or less. | park add 241 |
 | Lead's ruling: 3.1 to 3.2 s of standing picture after a load is accepted; snow within 60 m is drawn in the loading frame, farther tracks may come late | park add 239 |
 | Lead's ruling: one continuous low snow bank for each run of gaps, no heap inside the hull; the rifle gets the approved ground-drop look in the fire's light; the core pulse goes through the world's sound factor | park add 239 |
 | Bosses are met in order of distance from the start. The storm coast (the outer rim) is its own sub-biome. Not decided: the names of the sub-biomes, and whether the crown needs climbing gear. | biomes-by-rule-in-four-tiers, park-12-12-early (add 236) |

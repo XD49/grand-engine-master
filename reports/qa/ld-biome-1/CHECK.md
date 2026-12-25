@@ -1,4 +1,37 @@
-# Check: LD-BIOME-1 at 12 km, four tiers with sub-biomes by rule
+# Check: LD-BIOME-1 at 12 km, second version, 13 sub-biomes
+
+**PASS WITH NOTES.** Every count repeats. But the summit is not in tier 4, and the claim that seven sub-biomes cannot be missing is not shown.
+
+Checked at `f947e824e`, 25 Dec 2026, park read to add 243, `reports/level/ld-biome-1/12km/`. It is a study on the 12 km land, not the game's land.
+
+1. **The top of the mountain is tier 3 on 19 of 20 seeds.** I looked up the tier at the summit. Tier 4 asks for 4.5 km on foot, and the walk to the top is mostly 3.2 to 4.4 km. On 11 seeds the summit even belongs to "High basins", the gentler half of tier 3 (2, 3, 5, 7, 10, 12, 13, 15, 17, 19, 20). So the tower, his final destination, stands in easier ground than boss 4. The page does not say it. Boss 4 stands 289 to 406 m up, far below the top.
+2. **"The other seven cannot be missing" is not shown.** Far valleys and Far hills need ground more than 4.5 km away on foot. Upper valleys and High ridges need tier 2 ground more than 2.3 km from the top. Both are fixed limits in metres, just as for High basins and High walls. Rank only shares out the ground that such a limit leaves. All 13 are on all 20 seeds, but that is a count for each of them. My own older checks made this mistake too. Add 241 asks for a guarantee on 50 seeds, so it matters now.
+3. **The patch limit is passed about 30 times on every seed.** The page says it "does not always fit". Without Storm coast and Tier 4, 590 patches over 20 seeds are larger than 64 ha. Of the ground in Far valleys, Mountain foot and Broken foot, half or more lies in such patches.
+4. **Boss 2 and boss 3 stand where the walk limit begins.** The page says so in words. In numbers: each is within 250 m of the near end on 13 of 20 seeds. So "in order of distance" comes from the limits, which are not decided.
+
+**Holds up:**
+- I ran `biomes12.py` on all 20 seeds. My seed 1 is the same as `seed1.json`, and my counts from the 20 files give the table of the page.
+- The four patches wider than 1.5 km are right: seeds 3, 8, 10 and 18. The largest is 214 ha, or 1.65 km.
+- Boss walks and gaps are right, with 507 m as the smallest step from boss 1 to boss 2. All four are reached on foot on all 20 seeds.
+- Bosses 3 and 4 are within 3 km of the top on all 20 seeds (at most 2,993 m).
+- Storm coast is 26 to 33 % of tier 1. Tier 4 on the giant is 53 to 84 %.
+- The rail text now gives the worst seed.
+- The two decided questions are marked as decided.
+- I opened all three pictures. They match the page, and each says it is not from the game.
+
+**Corrections on the older pages, read again:**
+- LD-BIOME-1 at 8 km: `rim.json` gives 56 % and 69 %, and seed 19 has its line. All fine, but it says rank keeps Upper valleys and High ridges safe, as in point 2.
+- LD-SIZE-1: my eight notes are worked in. The build times fit `starts.json`. The Valheim counter is in git, but nobody has run that copy.
+
+**Only a proposal, not decided:** names, tier steps, walk limits for bosses, 450 m, 2.3 km, 4.5 km and 6 %. The page says so.
+
+**For the Lead:** may the summit with the tower lie in tier 3, below boss 4's tier? If not, LD-GIANT-4 needs it as a rule.
+
+---
+
+## Older check: the first 12 km version
+
+### Check: LD-BIOME-1 at 12 km, four tiers with sub-biomes by rule
 
 **PASS WITH NOTES.** The counts are right. Both questions for the director are already answered, so they must not go to him again.
 
