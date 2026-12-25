@@ -1,3 +1,23 @@
+# Check: LD-TIERS-1, the fixes
+
+**PASS.** All my notes on parts 1 to 9 are closed.
+
+Checked at `4677bdbbf`: the page, `numbers.json`, the changed scripts and `gates_seed1.png`. Newest park note: add 232.
+
+- The guardian table now has the numbers I found: 70 % and 91 % on seed 1, 35 % and 100 % on seed 2, 7.5 % (written as 8) and 1.2 % on seed 4.
+- The table matches `numbers.json`, except the two seed 4 numbers. Those are mine, and the page says so.
+- The walking times use 2.18 m a second and are right: 12, 23 and 34 minutes for the middle steps.
+- The page says the top is not tier 4 on 6 of 20 seeds, and names them.
+- It says the peak will be replaced by the massif, stamina is not counted, and 60° is the decided limit.
+- It says that fewer ways up would reopen the decision of 24 Dec.
+- The old LD-MAP8-1 line about hands reaching the top is corrected.
+
+Not proved: I did not run `gate_pool.py` or the 120 m run. The page itself says its search is not a proof.
+
+For the Lead: every number for tiers 4 to 8 is for the old peak. They must be counted again if the massif is taken.
+
+## Older check
+
 # Check: LD-TIERS-1, parts 8 and 9: height crossed with distance
 
 **PASS WITH NOTES.** The counts are right and the main answer holds: with gentle or middle steps every tier exists on all 20 seeds. Two things need fixing: on six seeds the top of the mountain is not tier 4, and the walking times are too short.
