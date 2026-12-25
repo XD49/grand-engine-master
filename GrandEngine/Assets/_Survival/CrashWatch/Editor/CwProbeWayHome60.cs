@@ -181,18 +181,32 @@ namespace GE.Survival.CrashWatch.EditorTools
         static string Slope60(Transform pl) { var mb = pl.GetComponent<GE.Survival.Move.MoveBody>(); return mb ? $"slope {mb.SlopeDeg:0.0} deg, ground kind {mb.Kind}, refused {mb.Refused}, hands {mb.Hands}" : "-"; }
         static string Warm60() => cb30 ? $"warmth {cb30.Warmth:0}, health {cb30.Health:0}" : "-";
 
+        // he moves when W is held: the world settled (20 s after the load), then W for 0.8 s; if he does not move, a click (the game's first input) and again
+        static IEnumerator Ready60(string why)
+        {
+            while (Time.timeSinceLevelLoad < 20f) yield return null;
+            var pl = T.Player.transform; var cam = T.Camera;
+            for (int k = 0; k < 6; k++)
+            {
+                var p0 = pl.position; GateInput.Hold(Key.W, true); yield return Seconds(0.8f); GateInput.Hold(Key.W, false); yield return Seconds(0.3f);
+                float mv = Flat(pl.position - p0).magnitude;
+                Say($"  ready ({why}), try {k + 1}: W held 0.8 s, he moved {mv:0.00} m; {State55()}");
+                if (mv > 0.2f) yield break;
+                yield return GateInput.Click(); yield return Seconds(1.0f);
+            }
+        }
         static IEnumerator Fresh60(string why)
         {
             int n = CrashWatchRestart.Count; Say($"  FRESH START ({why}): the game's own restart (CrashWatchRestart.Go, what Alt+R calls); the same seed");
             CrashWatchRestart.Go("office way-home: " + why);
             { float t = Time.time; while ((CrashWatchRestart.Count == n || CrashWatchRestart.Busy) && Time.realtimeSinceStartup - t < 120f) yield return null; }
-            yield return Settle55(240f); GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f);
+            yield return Settle55(240f); GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f); yield return Ready60("after the restart");
         }
         static IEnumerator AfterDeath60()
         {
             Say($"  he died: the game's own restart follows; {State55()}");
             { float t = Time.realtimeSinceStartup; int n = CrashWatchRestart.Count; while (CrashWatchRestart.Count == n && Time.realtimeSinceStartup - t < 90f) yield return null; }
-            yield return Settle55(240f); GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f);
+            yield return Settle55(240f); GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f); yield return Ready60("after the restart");
         }
 
         static IEnumerator Run60()
@@ -206,7 +220,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"=== OFFICE-WAY-HOME-1 seed {seed}: scripted input events, NOT a hand play; FORCED: the machines removed, nothing else; his warmth and health are NOT held ===");
             GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f);
             Say($"  the start: the director's start line (the walk gates' switches; the rifle where the game lays it; PlayOn as the director's Play menu sets it): {State55()}; the rifle forced in hand {CrashWatchPatrol.ProbeRifleInHand}, the patrol held by the probe {CrashWatchPatrol.ProbeHold}");
-            var r = CrashWatchRig.I; var pl = T.Player.transform; var hb = r.HullBodyAt; var wake = pl.position;
+            var wake = T.Player.transform.position; yield return Ready60("the start");
+            var r = CrashWatchRig.I; var pl = T.Player.transform; var hb = r.HullBodyAt;
             { var cc = pl.GetComponent<CharacterController>(); var mb = pl.GetComponent<GE.Survival.Move.MoveBody>(); Say($"  his body: the controller's step {(cc ? cc.stepOffset : -1f):0.00} m, radius {(cc ? cc.radius : -1f):0.00} m, slope limit {(cc ? cc.slopeLimit : -1f):0} deg; the walk cap {(mb && mb.Settings ? mb.Settings.slope.walkCapDeg : -1f):0} deg (the grid uses step 0.30 m, body 0.39 m, cap {Cap60:0} deg)"); }
             pinchAt60 = seed == 1 ? new Vector3(-23.2f, 0f, -151.6f) : NoseGap55(out _);
             Say($"  his hull place ({hb.x:0.0}, {hb.z:0.0}); the hull fire ({r.HullFireAt.x:0.0}, {r.HullFireAt.z:0.0}); he wakes at ({wake.x:0.0}, {wake.z:0.0}); the nose pinch counted at ({pinchAt60.x:0.0}, {pinchAt60.z:0.0}); {State55()}");
