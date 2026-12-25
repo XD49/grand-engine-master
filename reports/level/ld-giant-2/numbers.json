@@ -1,0 +1,2364 @@
+{
+ "today": [
+  {
+   "seed": 1,
+   "start": [
+    2181,
+    3711
+   ],
+   "start_asl": 21.7,
+   "top": 763,
+   "top_far": 2965,
+   "foot_to": 368,
+   "hand_to": 647,
+   "below": 11.8,
+   "over286": 6.8,
+   "bands": [
+    {
+     "band": 1,
+     "share": 41.0,
+     "ha": 2048,
+     "flat": 756.5,
+     "biggest": 253.3,
+     "round_m": 311,
+     "round_at": [
+      5120,
+      4920
+     ],
+     "n150": 57,
+     "walk": 96,
+     "byhand": 100,
+     "foot": 96,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 3
+    },
+    {
+     "band": 2,
+     "share": 29.6,
+     "ha": 1481,
+     "flat": 116.4,
+     "biggest": 7.3,
+     "round_m": 147,
+     "round_at": [
+      1868,
+      7024
+     ],
+     "n150": 0,
+     "walk": 91,
+     "byhand": 99,
+     "foot": 91,
+     "hand": 99,
+     "foot_flat": 98,
+     "near": 476
+    },
+    {
+     "band": 3,
+     "share": 10.8,
+     "ha": 541,
+     "flat": 30.1,
+     "biggest": 2.3,
+     "round_m": 104,
+     "round_at": [
+      4328,
+      7464
+     ],
+     "n150": 0,
+     "walk": 83,
+     "byhand": 96,
+     "foot": 77,
+     "hand": 96,
+     "foot_flat": 86,
+     "near": 736
+    },
+    {
+     "band": 4,
+     "share": 2.9,
+     "ha": 143,
+     "flat": 7.4,
+     "biggest": 0.6,
+     "round_m": 54,
+     "round_at": [
+      1688,
+      6656
+     ],
+     "n150": 0,
+     "walk": 58,
+     "byhand": 86,
+     "foot": 35,
+     "hand": 86,
+     "foot_flat": 48,
+     "near": 1238
+    },
+    {
+     "band": 5,
+     "share": 1.6,
+     "ha": 78,
+     "flat": 8.0,
+     "biggest": 1.7,
+     "round_m": 66,
+     "round_at": [
+      4404,
+      2684
+     ],
+     "n150": 0,
+     "walk": 53,
+     "byhand": 79,
+     "foot": 0,
+     "hand": 74,
+     "foot_flat": 0,
+     "near": 1977
+    },
+    {
+     "band": 6,
+     "share": 1.3,
+     "ha": 64,
+     "flat": 15.7,
+     "biggest": 6.7,
+     "round_m": 120,
+     "round_at": [
+      4716,
+      2992
+     ],
+     "n150": 0,
+     "walk": 55,
+     "byhand": 72,
+     "foot": 0,
+     "hand": 30,
+     "foot_flat": 0,
+     "near": 2064
+    },
+    {
+     "band": 7,
+     "share": 0.6,
+     "ha": 32,
+     "flat": 14.4,
+     "biggest": 8.0,
+     "round_m": 79,
+     "round_at": [
+      5116,
+      2808
+     ],
+     "n150": 0,
+     "walk": 70,
+     "byhand": 79,
+     "foot": 0,
+     "hand": 8,
+     "foot_flat": 0,
+     "near": 2587
+    },
+    {
+     "band": 8,
+     "share": 0.4,
+     "ha": 20,
+     "flat": 11.4,
+     "biggest": 7.2,
+     "round_m": 162,
+     "round_at": [
+      4924,
+      2520
+     ],
+     "n150": 1,
+     "walk": 79,
+     "byhand": 89,
+     "foot": 0,
+     "hand": 0,
+     "foot_flat": 0,
+     "near": 2704
+    }
+   ],
+   "sled": 24.7,
+   "sled_far": 5909,
+   "low": 52.8,
+   "lowflat": 25.6,
+   "ring286": [
+    3,
+    63,
+    197,
+    67,
+    7
+   ],
+   "ringflat": [
+    0,
+    4,
+    49,
+    3,
+    0
+   ],
+   "walk_to": [
+    8,
+    526,
+    809,
+    1364,
+    null,
+    null,
+    null,
+    null
+   ],
+   "watch": {
+    "seat_up": 388,
+    "seat_far": 2177,
+    "eye_up": 1278,
+    "sees": 69,
+    "bands": [
+     70,
+     69,
+     67,
+     56,
+     53,
+     61,
+     66,
+     89
+    ],
+    "start": true
+   }
+  },
+  {
+   "seed": 2,
+   "start": [
+    4868,
+    2103
+   ],
+   "start_asl": 14.0,
+   "top": 771,
+   "top_far": 3330,
+   "foot_to": 383,
+   "hand_to": 531,
+   "below": 8.7,
+   "over286": 7.4,
+   "bands": [
+    {
+     "band": 1,
+     "share": 38.4,
+     "ha": 1914,
+     "flat": 770.5,
+     "biggest": 437.8,
+     "round_m": 313,
+     "round_at": [
+      4844,
+      6396
+     ],
+     "n150": 43,
+     "walk": 96,
+     "byhand": 100,
+     "foot": 96,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 4
+    },
+    {
+     "band": 2,
+     "share": 31.7,
+     "ha": 1581,
+     "flat": 131.1,
+     "biggest": 16.0,
+     "round_m": 146,
+     "round_at": [
+      7520,
+      3564
+     ],
+     "n150": 0,
+     "walk": 93,
+     "byhand": 100,
+     "foot": 93,
+     "hand": 100,
+     "foot_flat": 99,
+     "near": 422
+    },
+    {
+     "band": 3,
+     "share": 13.7,
+     "ha": 684,
+     "flat": 38.8,
+     "biggest": 1.7,
+     "round_m": 91,
+     "round_at": [
+      7460,
+      3264
+     ],
+     "n150": 0,
+     "walk": 82,
+     "byhand": 97,
+     "foot": 78,
+     "hand": 96,
+     "foot_flat": 88,
+     "near": 855
+    },
+    {
+     "band": 4,
+     "share": 3.2,
+     "ha": 158,
+     "flat": 7.2,
+     "biggest": 0.3,
+     "round_m": 33,
+     "round_at": [
+      1376,
+      4096
+     ],
+     "n150": 0,
+     "walk": 56,
+     "byhand": 85,
+     "foot": 30,
+     "hand": 74,
+     "foot_flat": 38,
+     "near": 1469
+    },
+    {
+     "band": 5,
+     "share": 1.5,
+     "ha": 77,
+     "flat": 11.1,
+     "biggest": 1.7,
+     "round_m": 80,
+     "round_at": [
+      1984,
+      4820
+     ],
+     "n150": 0,
+     "walk": 56,
+     "byhand": 80,
+     "foot": 0,
+     "hand": 23,
+     "foot_flat": 0,
+     "near": 2409
+    },
+    {
+     "band": 6,
+     "share": 1.5,
+     "ha": 77,
+     "flat": 27.0,
+     "biggest": 10.6,
+     "round_m": 115,
+     "round_at": [
+      1972,
+      4624
+     ],
+     "n150": 0,
+     "walk": 57,
+     "byhand": 75,
+     "foot": 0,
+     "hand": 3,
+     "foot_flat": 0,
+     "near": 2592
+    },
+    {
+     "band": 7,
+     "share": 0.6,
+     "ha": 30,
+     "flat": 16.9,
+     "biggest": 9.6,
+     "round_m": 104,
+     "round_at": [
+      2792,
+      4276
+     ],
+     "n150": 0,
+     "walk": 70,
+     "byhand": 79,
+     "foot": 0,
+     "hand": 0,
+     "foot_flat": 0,
+     "near": 2897
+    },
+    {
+     "band": 8,
+     "share": 0.6,
+     "ha": 28,
+     "flat": 17.0,
+     "biggest": 8.3,
+     "round_m": 153,
+     "round_at": [
+      2220,
+      4236
+     ],
+     "n150": 1,
+     "walk": 81,
+     "byhand": 93,
+     "foot": 0,
+     "hand": 0,
+     "foot_flat": 0,
+     "near": 3030
+    }
+   ],
+   "sled": 22.8,
+   "sled_far": 6153,
+   "low": 47.1,
+   "lowflat": 23.6,
+   "ring286": [
+    0,
+    28,
+    163,
+    171,
+    8
+   ],
+   "ringflat": [
+    0,
+    1,
+    43,
+    34,
+    1
+   ],
+   "walk_to": [
+    8,
+    475,
+    967,
+    1644,
+    3033,
+    null,
+    null,
+    null
+   ],
+   "watch": {
+    "seat_up": 392,
+    "seat_far": 2542,
+    "eye_up": 1282,
+    "sees": 68,
+    "bands": [
+     69,
+     69,
+     70,
+     60,
+     51,
+     61,
+     64,
+     88
+    ],
+    "start": true
+   }
+  },
+  {
+   "seed": 3,
+   "start": [
+    4260,
+    2064
+   ],
+   "start_asl": 24.3,
+   "top": 756,
+   "top_far": 3104,
+   "foot_to": 382,
+   "hand_to": 458,
+   "below": 12.1,
+   "over286": 6.4,
+   "bands": [
+    {
+     "band": 1,
+     "share": 38.3,
+     "ha": 1910,
+     "flat": 664.0,
+     "biggest": 269.5,
+     "round_m": 284,
+     "round_at": [
+      5472,
+      2800
+     ],
+     "n150": 27,
+     "walk": 95,
+     "byhand": 100,
+     "foot": 95,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 4
+    },
+    {
+     "band": 2,
+     "share": 30.3,
+     "ha": 1512,
+     "flat": 128.1,
+     "biggest": 7.1,
+     "round_m": 130,
+     "round_at": [
+      2280,
+      700
+     ],
+     "n150": 0,
+     "walk": 90,
+     "byhand": 99,
+     "foot": 89,
+     "hand": 99,
+     "foot_flat": 97,
+     "near": 476
+    },
+    {
+     "band": 3,
+     "share": 12.9,
+     "ha": 642,
+     "flat": 36.8,
+     "biggest": 2.7,
+     "round_m": 152,
+     "round_at": [
+      620,
+      3176
+     ],
+     "n150": 1,
+     "walk": 81,
+     "byhand": 96,
+     "foot": 74,
+     "hand": 95,
+     "foot_flat": 89,
+     "near": 871
+    },
+    {
+     "band": 4,
+     "share": 2.9,
+     "ha": 143,
+     "flat": 9.7,
+     "biggest": 1.0,
+     "round_m": 84,
+     "round_at": [
+      644,
+      2932
+     ],
+     "n150": 0,
+     "walk": 60,
+     "byhand": 85,
+     "foot": 29,
+     "hand": 73,
+     "foot_flat": 49,
+     "near": 1947
+    },
+    {
+     "band": 5,
+     "share": 1.4,
+     "ha": 69,
+     "flat": 10.1,
+     "biggest": 4.4,
+     "round_m": 89,
+     "round_at": [
+      5144,
+      5468
+     ],
+     "n150": 0,
+     "walk": 54,
+     "byhand": 77,
+     "foot": 0,
+     "hand": 10,
+     "foot_flat": 0,
+     "near": 2045
+    },
+    {
+     "band": 6,
+     "share": 1.1,
+     "ha": 55,
+     "flat": 17.1,
+     "biggest": 3.3,
+     "round_m": 80,
+     "round_at": [
+      5384,
+      5408
+     ],
+     "n150": 0,
+     "walk": 60,
+     "byhand": 75,
+     "foot": 0,
+     "hand": 0,
+     "foot_flat": 0,
+     "near": 2404
+    },
+    {
+     "band": 7,
+     "share": 0.6,
+     "ha": 30,
+     "flat": 16.8,
+     "biggest": 8.6,
+     "round_m": 101,
+     "round_at": [
+      5660,
+      4940
+     ],
+     "n150": 0,
+     "walk": 73,
+     "byhand": 81,
+     "foot": 0,
+     "hand": 0,
+     "foot_flat": 0,
+     "near": 2623
+    },
+    {
+     "band": 8,
+     "share": 0.4,
+     "ha": 22,
+     "flat": 12.0,
+     "biggest": 9.5,
+     "round_m": 165,
+     "round_at": [
+      5440,
+      4772
+     ],
+     "n150": 1,
+     "walk": 85,
+     "byhand": 93,
+     "foot": 0,
+     "hand": 0,
+     "foot_flat": 0,
+     "near": 2796
+    }
+   ],
+   "sled": 23.3,
+   "sled_far": 5976,
+   "low": 50.4,
+   "lowflat": 23.7,
+   "ring286": [
+    0,
+    39,
+    183,
+    91,
+    6
+   ],
+   "ringflat": [
+    0,
+    2,
+    49,
+    14,
+    1
+   ],
+   "walk_to": [
+    0,
+    531,
+    951,
+    2218,
+    3592,
+    null,
+    null,
+    null
+   ],
+   "watch": {
+    "seat_up": 216,
+    "seat_far": 2228,
+    "eye_up": 1106,
+    "sees": 61,
+    "bands": [
+     60,
+     60,
+     65,
+     55,
+     49,
+     57,
+     58,
+     89
+    ],
+    "start": true
+   }
+  },
+  {
+   "seed": 4,
+   "start": [
+    5730,
+    3613
+   ],
+   "start_asl": 19.7,
+   "top": 764,
+   "top_far": 3068,
+   "foot_to": 379,
+   "hand_to": 500,
+   "below": 10.2,
+   "over286": 7.2,
+   "bands": [
+    {
+     "band": 1,
+     "share": 39.7,
+     "ha": 1996,
+     "flat": 737.1,
+     "biggest": 164.4,
+     "round_m": 243,
+     "round_at": [
+      1884,
+      3248
+     ],
+     "n150": 51,
+     "walk": 96,
+     "byhand": 100,
+     "foot": 96,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 3
+    },
+    {
+     "band": 2,
+     "share": 30.9,
+     "ha": 1552,
+     "flat": 103.4,
+     "biggest": 4.9,
+     "round_m": 112,
+     "round_at": [
+      1884,
+      1024
+     ],
+     "n150": 0,
+     "walk": 92,
+     "byhand": 99,
+     "foot": 92,
+     "hand": 99,
+     "foot_flat": 97,
+     "near": 367
+    },
+    {
+     "band": 3,
+     "share": 12.1,
+     "ha": 609,
+     "flat": 28.3,
+     "biggest": 1.4,
+     "round_m": 96,
+     "round_at": [
+      6116,
+      1164
+     ],
+     "n150": 0,
+     "walk": 83,
+     "byhand": 96,
+     "foot": 78,
+     "hand": 95,
+     "foot_flat": 87,
+     "near": 830
+    },
+    {
+     "band": 4,
+     "share": 3.2,
+     "ha": 159,
+     "flat": 9.4,
+     "biggest": 0.8,
+     "round_m": 79,
+     "round_at": [
+      3676,
+      7240
+     ],
+     "n150": 0,
+     "walk": 63,
+     "byhand": 87,
+     "foot": 40,
+     "hand": 73,
+     "foot_flat": 61,
+     "near": 1241
+    },
+    {
+     "band": 5,
+     "share": 1.5,
+     "ha": 76,
+     "flat": 9.0,
+     "biggest": 4.2,
+     "round_m": 109,
+     "round_at": [
+      3180,
+      6144
+     ],
+     "n150": 0,
+     "walk": 52,
+     "byhand": 80,
+     "foot": 0,
+     "hand": 15,
+     "foot_flat": 0,
+     "near": 2090
+    },
+    {
+     "band": 6,
+     "share": 1.4,
+     "ha": 73,
+     "flat": 16.5,
+     "biggest": 7.0,
+     "round_m": 84,
+     "round_at": [
+      2952,
+      5664
+     ],
+     "n150": 0,
+     "walk": 52,
+     "byhand": 73,
+     "foot": 0,
+     "hand": 0,
+     "foot_flat": 0,
+     "near": 2183
+    },
+    {
+     "band": 7,
+     "share": 0.7,
+     "ha": 36,
+     "flat": 17.5,
+     "biggest": 8.5,
+     "round_m": 88,
+     "round_at": [
+      3264,
+      5832
+     ],
+     "n150": 0,
+     "walk": 70,
+     "byhand": 83,
+     "foot": 0,
+     "hand": 0,
+     "foot_flat": 0,
+     "near": 2515
+    },
+    {
+     "band": 8,
+     "share": 0.4,
+     "ha": 18,
+     "flat": 9.5,
+     "biggest": 7.8,
+     "round_m": 154,
+     "round_at": [
+      3344,
+      5396
+     ],
+     "n150": 1,
+     "walk": 74,
+     "byhand": 90,
+     "foot": 0,
+     "hand": 0,
+     "foot_flat": 0,
+     "near": 2806
+    }
+   ],
+   "sled": 22.7,
+   "sled_far": 5791,
+   "low": 49.8,
+   "lowflat": 23.7,
+   "ring286": [
+    1,
+    59,
+    178,
+    110,
+    14
+   ],
+   "ringflat": [
+    0,
+    2,
+    48,
+    11,
+    1
+   ],
+   "walk_to": [
+    0,
+    409,
+    909,
+    1353,
+    null,
+    null,
+    null,
+    null
+   ],
+   "watch": {
+    "seat_up": 342,
+    "seat_far": 2192,
+    "eye_up": 1232,
+    "sees": 66,
+    "bands": [
+     67,
+     67,
+     66,
+     58,
+     48,
+     54,
+     59,
+     84
+    ],
+    "start": true
+   }
+  },
+  {
+   "seed": 5,
+   "start": [
+    1985,
+    5142
+   ],
+   "start_asl": 11.3,
+   "top": 774,
+   "top_far": 3475,
+   "foot_to": 390,
+   "hand_to": 538,
+   "below": 8.4,
+   "over286": 8.2,
+   "bands": [
+    {
+     "band": 1,
+     "share": 39.4,
+     "ha": 1985,
+     "flat": 824.3,
+     "biggest": 419.8,
+     "round_m": 345,
+     "round_at": [
+      3128,
+      372
+     ],
+     "n150": 43,
+     "walk": 97,
+     "byhand": 100,
+     "foot": 97,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 2
+    },
+    {
+     "band": 2,
+     "share": 29.7,
+     "ha": 1496,
+     "flat": 128.9,
+     "biggest": 7.7,
+     "round_m": 145,
+     "round_at": [
+      7240,
+      5196
+     ],
+     "n150": 0,
+     "walk": 90,
+     "byhand": 99,
+     "foot": 90,
+     "hand": 99,
+     "foot_flat": 98,
+     "near": 441
+    },
+    {
+     "band": 3,
+     "share": 14.3,
+     "ha": 723,
+     "flat": 37.0,
+     "biggest": 1.6,
+     "round_m": 111,
+     "round_at": [
+      4152,
+      7420
+     ],
+     "n150": 0,
+     "walk": 85,
+     "byhand": 96,
+     "foot": 80,
+     "hand": 96,
+     "foot_flat": 86,
+     "near": 698
+    },
+    {
+     "band": 4,
+     "share": 4.0,
+     "ha": 203,
+     "flat": 10.2,
+     "biggest": 0.7,
+     "round_m": 56,
+     "round_at": [
+      6192,
+      6660
+     ],
+     "n150": 0,
+     "walk": 68,
+     "byhand": 90,
+     "foot": 50,
+     "hand": 84,
+     "foot_flat": 67,
+     "near": 1239
+    },
+    {
+     "band": 5,
+     "share": 1.4,
+     "ha": 68,
+     "flat": 6.5,
+     "biggest": 1.5,
+     "round_m": 51,
+     "round_at": [
+      5908,
+      4848
+     ],
+     "n150": 0,
+     "walk": 51,
+     "byhand": 81,
+     "foot": 1,
+     "hand": 29,
+     "foot_flat": 2,
+     "near": 2445
+    },
+    {
+     "band": 6,
+     "share": 1.6,
+     "ha": 81,
+     "flat": 19.6,
+     "biggest": 7.2,
+     "round_m": 97,
+     "round_at": [
+      5296,
+      5408
+     ],
+     "n150": 0,
+     "walk": 53,
+     "byhand": 73,
+     "foot": 0,
+     "hand": 4,
+     "foot_flat": 0,
+     "near": 2626
+    },
+    {
+     "band": 7,
+     "share": 0.7,
+     "ha": 34,
+     "flat": 14.9,
+     "biggest": 10.3,
+     "round_m": 111,
+     "round_at": [
+      5172,
+      4792
+     ],
+     "n150": 0,
+     "walk": 61,
+     "byhand": 77,
+     "foot": 0,
+     "hand": 0,
+     "foot_flat": 0,
+     "near": 2776
+    },
+    {
+     "band": 8,
+     "share": 0.6,
+     "ha": 28,
+     "flat": 17.3,
+     "biggest": 5.9,
+     "round_m": 152,
+     "round_at": [
+      5448,
+      4972
+     ],
+     "n150": 1,
+     "walk": 81,
+     "byhand": 93,
+     "foot": 0,
+     "hand": 0,
+     "foot_flat": 0,
+     "near": 3079
+    }
+   ],
+   "sled": 23.2,
+   "sled_far": 6342,
+   "low": 47.8,
+   "lowflat": 24.5,
+   "ring286": [
+    1,
+    18,
+    199,
+    188,
+    10
+   ],
+   "ringflat": [
+    0,
+    1,
+    37,
+    29,
+    1
+   ],
+   "walk_to": [
+    0,
+    479,
+    787,
+    1369,
+    3177,
+    null,
+    null,
+    null
+   ],
+   "watch": {
+    "seat_up": 269,
+    "seat_far": 2607,
+    "eye_up": 1159,
+    "sees": 62,
+    "bands": [
+     64,
+     61,
+     63,
+     60,
+     46,
+     53,
+     73,
+     78
+    ],
+    "start": true
+   }
+  }
+ ],
+ "massif": [
+  {
+   "seed": 1,
+   "start": [
+    5593,
+    5397
+   ],
+   "start_asl": 15.1,
+   "top": 754,
+   "top_far": 2738,
+   "foot_to": 754,
+   "hand_to": 754,
+   "below": 9.6,
+   "over286": 19.1,
+   "bands": [
+    {
+     "band": 1,
+     "share": 38.0,
+     "ha": 1905,
+     "flat": 790.7,
+     "biggest": 327.7,
+     "round_m": 360,
+     "round_at": [
+      6556,
+      6676
+     ],
+     "n150": 52,
+     "walk": 97,
+     "byhand": 100,
+     "foot": 97,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 2
+    },
+    {
+     "band": 2,
+     "share": 22.4,
+     "ha": 1122,
+     "flat": 75.5,
+     "biggest": 7.0,
+     "round_m": 184,
+     "round_at": [
+      3664,
+      3120
+     ],
+     "n150": 3,
+     "walk": 86,
+     "byhand": 99,
+     "foot": 86,
+     "hand": 99,
+     "foot_flat": 100,
+     "near": 268
+    },
+    {
+     "band": 3,
+     "share": 10.9,
+     "ha": 549,
+     "flat": 46.3,
+     "biggest": 6.6,
+     "round_m": 190,
+     "round_at": [
+      4892,
+      3716
+     ],
+     "n150": 1,
+     "walk": 79,
+     "byhand": 99,
+     "foot": 79,
+     "hand": 99,
+     "foot_flat": 100,
+     "near": 600
+    },
+    {
+     "band": 4,
+     "share": 9.6,
+     "ha": 483,
+     "flat": 207.1,
+     "biggest": 73.0,
+     "round_m": 412,
+     "round_at": [
+      6092,
+      1648
+     ],
+     "n150": 11,
+     "walk": 88,
+     "byhand": 100,
+     "foot": 88,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 1407
+    },
+    {
+     "band": 5,
+     "share": 6.4,
+     "ha": 322,
+     "flat": 153.2,
+     "biggest": 59.6,
+     "round_m": 425,
+     "round_at": [
+      4780,
+      1796
+     ],
+     "n150": 5,
+     "walk": 79,
+     "byhand": 98,
+     "foot": 78,
+     "hand": 98,
+     "foot_flat": 100,
+     "near": 1641
+    },
+    {
+     "band": 6,
+     "share": 2.4,
+     "ha": 120,
+     "flat": 21.4,
+     "biggest": 19.8,
+     "round_m": 304,
+     "round_at": [
+      5688,
+      2728
+     ],
+     "n150": 2,
+     "walk": 44,
+     "byhand": 94,
+     "foot": 40,
+     "hand": 94,
+     "foot_flat": 100,
+     "near": 2059
+    },
+    {
+     "band": 7,
+     "share": 0.5,
+     "ha": 26,
+     "flat": 6.7,
+     "biggest": 5.9,
+     "round_m": 183,
+     "round_at": [
+      5240,
+      2968
+     ],
+     "n150": 1,
+     "walk": 49,
+     "byhand": 84,
+     "foot": 47,
+     "hand": 84,
+     "foot_flat": 100,
+     "near": 2255
+    },
+    {
+     "band": 8,
+     "share": 0.2,
+     "ha": 9,
+     "flat": 3.3,
+     "biggest": 3.3,
+     "round_m": 146,
+     "round_at": [
+      4904,
+      2560
+     ],
+     "n150": 0,
+     "walk": 62,
+     "byhand": 96,
+     "foot": 17,
+     "hand": 96,
+     "foot_flat": 1,
+     "near": 2625
+    }
+   ],
+   "sled": 24.3,
+   "sled_far": 6134,
+   "low": 47.6,
+   "lowflat": 24.8,
+   "ring286": [
+    1,
+    212,
+    336,
+    323,
+    89
+   ],
+   "ringflat": [
+    0,
+    72,
+    133,
+    151,
+    35
+   ],
+   "walk_to": [
+    8,
+    312,
+    678,
+    1575,
+    2148,
+    2677,
+    3282,
+    4157
+   ],
+   "watch": {
+    "seat_up": 271,
+    "seat_far": 1838,
+    "eye_up": 1161,
+    "sees": 61,
+    "bands": [
+     62,
+     58,
+     59,
+     62,
+     59,
+     71,
+     79,
+     82
+    ],
+    "start": true
+   }
+  },
+  {
+   "seed": 2,
+   "start": [
+    4868,
+    2083
+   ],
+   "start_asl": 17.0,
+   "top": 749,
+   "top_far": 3176,
+   "foot_to": 651,
+   "hand_to": 749,
+   "below": 10.4,
+   "over286": 20.3,
+   "bands": [
+    {
+     "band": 1,
+     "share": 35.0,
+     "ha": 1756,
+     "flat": 673.1,
+     "biggest": 314.6,
+     "round_m": 340,
+     "round_at": [
+      4636,
+      4000
+     ],
+     "n150": 50,
+     "walk": 96,
+     "byhand": 100,
+     "foot": 96,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 4
+    },
+    {
+     "band": 2,
+     "share": 23.4,
+     "ha": 1171,
+     "flat": 85.4,
+     "biggest": 8.7,
+     "round_m": 186,
+     "round_at": [
+      3596,
+      4584
+     ],
+     "n150": 1,
+     "walk": 88,
+     "byhand": 99,
+     "foot": 88,
+     "hand": 99,
+     "foot_flat": 100,
+     "near": 438
+    },
+    {
+     "band": 3,
+     "share": 10.9,
+     "ha": 546,
+     "flat": 45.7,
+     "biggest": 7.3,
+     "round_m": 193,
+     "round_at": [
+      3124,
+      3428
+     ],
+     "n150": 1,
+     "walk": 76,
+     "byhand": 99,
+     "foot": 75,
+     "hand": 99,
+     "foot_flat": 100,
+     "near": 866
+    },
+    {
+     "band": 4,
+     "share": 11.2,
+     "ha": 562,
+     "flat": 232.3,
+     "biggest": 78.5,
+     "round_m": 526,
+     "round_at": [
+      1516,
+      2852
+     ],
+     "n150": 14,
+     "walk": 82,
+     "byhand": 100,
+     "foot": 81,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 1476
+    },
+    {
+     "band": 5,
+     "share": 6.0,
+     "ha": 302,
+     "flat": 135.8,
+     "biggest": 61.4,
+     "round_m": 444,
+     "round_at": [
+      1892,
+      4928
+     ],
+     "n150": 10,
+     "walk": 75,
+     "byhand": 99,
+     "foot": 74,
+     "hand": 99,
+     "foot_flat": 100,
+     "near": 2531
+    },
+    {
+     "band": 6,
+     "share": 2.3,
+     "ha": 114,
+     "flat": 19.9,
+     "biggest": 18.0,
+     "round_m": 286,
+     "round_at": [
+      1848,
+      3720
+     ],
+     "n150": 2,
+     "walk": 40,
+     "byhand": 93,
+     "foot": 35,
+     "hand": 93,
+     "foot_flat": 100,
+     "near": 2776
+    },
+    {
+     "band": 7,
+     "share": 0.5,
+     "ha": 27,
+     "flat": 6.4,
+     "biggest": 5.9,
+     "round_m": 182,
+     "round_at": [
+      2372,
+      3756
+     ],
+     "n150": 1,
+     "walk": 46,
+     "byhand": 83,
+     "foot": 42,
+     "hand": 83,
+     "foot_flat": 100,
+     "near": 2893
+    },
+    {
+     "band": 8,
+     "share": 0.2,
+     "ha": 10,
+     "flat": 4.5,
+     "biggest": 4.4,
+     "round_m": 169,
+     "round_at": [
+      2332,
+      4364
+     ],
+     "n150": 1,
+     "walk": 70,
+     "byhand": 97,
+     "foot": 0,
+     "hand": 97,
+     "foot_flat": 0,
+     "near": 3065
+    }
+   ],
+   "sled": 22.5,
+   "sled_far": 6172,
+   "low": 45.5,
+   "lowflat": 23.1,
+   "ring286": [
+    0,
+    44,
+    309,
+    403,
+    260
+   ],
+   "ringflat": [
+    0,
+    19,
+    112,
+    184,
+    85
+   ],
+   "walk_to": [
+    8,
+    494,
+    981,
+    1650,
+    2789,
+    3078,
+    3269,
+    null
+   ],
+   "watch": {
+    "seat_up": 216,
+    "seat_far": 2356,
+    "eye_up": 1106,
+    "sees": 59,
+    "bands": [
+     62,
+     59,
+     62,
+     57,
+     55,
+     68,
+     76,
+     83
+    ],
+    "start": true
+   }
+  },
+  {
+   "seed": 3,
+   "start": [
+    4260,
+    2064
+   ],
+   "start_asl": 25.2,
+   "top": 745,
+   "top_far": 2899,
+   "foot_to": 745,
+   "hand_to": 745,
+   "below": 13.0,
+   "over286": 18.8,
+   "bands": [
+    {
+     "band": 1,
+     "share": 35.9,
+     "ha": 1798,
+     "flat": 632.5,
+     "biggest": 126.1,
+     "round_m": 272,
+     "round_at": [
+      3044,
+      4264
+     ],
+     "n150": 25,
+     "walk": 95,
+     "byhand": 100,
+     "foot": 95,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 4
+    },
+    {
+     "band": 2,
+     "share": 21.1,
+     "ha": 1054,
+     "flat": 67.4,
+     "biggest": 7.8,
+     "round_m": 182,
+     "round_at": [
+      4924,
+      3664
+     ],
+     "n150": 2,
+     "walk": 86,
+     "byhand": 99,
+     "foot": 86,
+     "hand": 99,
+     "foot_flat": 100,
+     "near": 478
+    },
+    {
+     "band": 3,
+     "share": 11.3,
+     "ha": 564,
+     "flat": 71.5,
+     "biggest": 4.4,
+     "round_m": 183,
+     "round_at": [
+      4204,
+      4996
+     ],
+     "n150": 4,
+     "walk": 79,
+     "byhand": 99,
+     "foot": 77,
+     "hand": 99,
+     "foot_flat": 88,
+     "near": 958
+    },
+    {
+     "band": 4,
+     "share": 9.4,
+     "ha": 468,
+     "flat": 189.4,
+     "biggest": 22.6,
+     "round_m": 288,
+     "round_at": [
+      5048,
+      4184
+     ],
+     "n150": 19,
+     "walk": 86,
+     "byhand": 100,
+     "foot": 85,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 1601
+    },
+    {
+     "band": 5,
+     "share": 6.5,
+     "ha": 327,
+     "flat": 163.0,
+     "biggest": 68.8,
+     "round_m": 419,
+     "round_at": [
+      6128,
+      4856
+     ],
+     "n150": 6,
+     "walk": 78,
+     "byhand": 98,
+     "foot": 78,
+     "hand": 98,
+     "foot_flat": 100,
+     "near": 2216
+    },
+    {
+     "band": 6,
+     "share": 2.2,
+     "ha": 112,
+     "flat": 20.6,
+     "biggest": 18.7,
+     "round_m": 296,
+     "round_at": [
+      5272,
+      5708
+     ],
+     "n150": 2,
+     "walk": 47,
+     "byhand": 95,
+     "foot": 43,
+     "hand": 95,
+     "foot_flat": 100,
+     "near": 2433
+    },
+    {
+     "band": 7,
+     "share": 0.4,
+     "ha": 22,
+     "flat": 6.1,
+     "biggest": 5.7,
+     "round_m": 175,
+     "round_at": [
+      4940,
+      5380
+     ],
+     "n150": 1,
+     "walk": 45,
+     "byhand": 80,
+     "foot": 45,
+     "hand": 80,
+     "foot_flat": 100,
+     "near": 2549
+    },
+    {
+     "band": 8,
+     "share": 0.2,
+     "ha": 8,
+     "flat": 3.8,
+     "biggest": 3.8,
+     "round_m": 155,
+     "round_at": [
+      5408,
+      4948
+     ],
+     "n150": 2,
+     "walk": 73,
+     "byhand": 99,
+     "foot": 21,
+     "hand": 99,
+     "foot_flat": 1,
+     "near": 2798
+    }
+   ],
+   "sled": 24.2,
+   "sled_far": 5976,
+   "low": 49.0,
+   "lowflat": 24.1,
+   "ring286": [
+    0,
+    111,
+    321,
+    361,
+    146
+   ],
+   "ringflat": [
+    0,
+    47,
+    122,
+    150,
+    64
+   ],
+   "walk_to": [
+    0,
+    535,
+    1053,
+    1760,
+    2433,
+    2719,
+    2915,
+    3857
+   ],
+   "watch": {
+    "seat_up": 224,
+    "seat_far": 1999,
+    "eye_up": 1114,
+    "sees": 60,
+    "bands": [
+     60,
+     60,
+     60,
+     61,
+     58,
+     65,
+     77,
+     85
+    ],
+    "start": true
+   }
+  },
+  {
+   "seed": 4,
+   "start": [
+    6025,
+    3809
+   ],
+   "start_asl": 15.8,
+   "top": 752,
+   "top_far": 2958,
+   "foot_to": 752,
+   "hand_to": 752,
+   "below": 9.3,
+   "over286": 19.3,
+   "bands": [
+    {
+     "band": 1,
+     "share": 36.3,
+     "ha": 1840,
+     "flat": 727.8,
+     "biggest": 199.1,
+     "round_m": 309,
+     "round_at": [
+      6460,
+      6844
+     ],
+     "n150": 45,
+     "walk": 97,
+     "byhand": 100,
+     "foot": 97,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 3
+    },
+    {
+     "band": 2,
+     "share": 23.7,
+     "ha": 1199,
+     "flat": 73.9,
+     "biggest": 6.8,
+     "round_m": 151,
+     "round_at": [
+      4360,
+      4708
+     ],
+     "n150": 2,
+     "walk": 88,
+     "byhand": 99,
+     "foot": 88,
+     "hand": 99,
+     "foot_flat": 100,
+     "near": 543
+    },
+    {
+     "band": 3,
+     "share": 11.4,
+     "ha": 575,
+     "flat": 40.1,
+     "biggest": 6.5,
+     "round_m": 192,
+     "round_at": [
+      3044,
+      4436
+     ],
+     "n150": 1,
+     "walk": 77,
+     "byhand": 99,
+     "foot": 77,
+     "hand": 99,
+     "foot_flat": 100,
+     "near": 1001
+    },
+    {
+     "band": 4,
+     "share": 9.6,
+     "ha": 486,
+     "flat": 155.2,
+     "biggest": 14.4,
+     "round_m": 298,
+     "round_at": [
+      5088,
+      6416
+     ],
+     "n150": 13,
+     "walk": 83,
+     "byhand": 100,
+     "foot": 83,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 1537
+    },
+    {
+     "band": 5,
+     "share": 6.5,
+     "ha": 331,
+     "flat": 162.0,
+     "biggest": 67.8,
+     "round_m": 383,
+     "round_at": [
+      3848,
+      6240
+     ],
+     "n150": 7,
+     "walk": 78,
+     "byhand": 98,
+     "foot": 76,
+     "hand": 98,
+     "foot_flat": 100,
+     "near": 2088
+    },
+    {
+     "band": 6,
+     "share": 2.5,
+     "ha": 124,
+     "flat": 23.5,
+     "biggest": 21.8,
+     "round_m": 313,
+     "round_at": [
+      2624,
+      5708
+     ],
+     "n150": 1,
+     "walk": 43,
+     "byhand": 95,
+     "foot": 38,
+     "hand": 95,
+     "foot_flat": 100,
+     "near": 2399
+    },
+    {
+     "band": 7,
+     "share": 0.5,
+     "ha": 27,
+     "flat": 6.4,
+     "biggest": 5.8,
+     "round_m": 179,
+     "round_at": [
+      3028,
+      5276
+     ],
+     "n150": 1,
+     "walk": 51,
+     "byhand": 86,
+     "foot": 49,
+     "hand": 86,
+     "foot_flat": 100,
+     "near": 2514
+    },
+    {
+     "band": 8,
+     "share": 0.2,
+     "ha": 9,
+     "flat": 4.1,
+     "biggest": 4.1,
+     "round_m": 167,
+     "round_at": [
+      3424,
+      5600
+     ],
+     "n150": 1,
+     "walk": 69,
+     "byhand": 96,
+     "foot": 69,
+     "hand": 96,
+     "foot_flat": 100,
+     "near": 2867
+    }
+   ],
+   "sled": 22.6,
+   "sled_far": 6040,
+   "low": 45.7,
+   "lowflat": 23.1,
+   "ring286": [
+    0,
+    119,
+    342,
+    365,
+    152
+   ],
+   "ringflat": [
+    0,
+    34,
+    120,
+    148,
+    50
+   ],
+   "walk_to": [
+    8,
+    582,
+    1083,
+    1704,
+    2514,
+    3182,
+    3670,
+    5144
+   ],
+   "watch": {
+    "seat_up": 249,
+    "seat_far": 2114,
+    "eye_up": 1139,
+    "sees": 59,
+    "bands": [
+     61,
+     60,
+     59,
+     57,
+     61,
+     66,
+     80,
+     85
+    ],
+    "start": true
+   }
+  },
+  {
+   "seed": 5,
+   "start": [
+    2005,
+    5103
+   ],
+   "start_asl": 13.3,
+   "top": 757,
+   "top_far": 3219,
+   "foot_to": 656,
+   "hand_to": 757,
+   "below": 9.4,
+   "over286": 20.5,
+   "bands": [
+    {
+     "band": 1,
+     "share": 37.6,
+     "ha": 1900,
+     "flat": 792.0,
+     "biggest": 466.3,
+     "round_m": 309,
+     "round_at": [
+      3096,
+      396
+     ],
+     "n150": 50,
+     "walk": 97,
+     "byhand": 100,
+     "foot": 97,
+     "hand": 100,
+     "foot_flat": 100,
+     "near": 3
+    },
+    {
+     "band": 2,
+     "share": 21.4,
+     "ha": 1083,
+     "flat": 77.2,
+     "biggest": 7.7,
+     "round_m": 182,
+     "round_at": [
+      4920,
+      3660
+     ],
+     "n150": 1,
+     "walk": 86,
+     "byhand": 99,
+     "foot": 86,
+     "hand": 99,
+     "foot_flat": 100,
+     "near": 416
+    },
+    {
+     "band": 3,
+     "share": 11.2,
+     "ha": 565,
+     "flat": 40.7,
+     "biggest": 9.2,
+     "round_m": 197,
+     "round_at": [
+      4204,
+      4996
+     ],
+     "n150": 1,
+     "walk": 79,
+     "byhand": 99,
+     "foot": 78,
+     "hand": 99,
+     "foot_flat": 100,
+     "near": 670
+    },
+    {
+     "band": 4,
+     "share": 10.2,
+     "ha": 514,
+     "flat": 184.4,
+     "biggest": 31.2,
+     "round_m": 341,
+     "round_at": [
+      6208,
+      6092
+     ],
+     "n150": 13,
+     "walk": 86,
+     "byhand": 100,
+     "foot": 86,
+     "hand": 100,
+     "foot_flat": 99,
+     "near": 1225
+    },
+    {
+     "band": 5,
+     "share": 7.0,
+     "ha": 355,
+     "flat": 183.1,
+     "biggest": 81.0,
+     "round_m": 422,
+     "round_at": [
+      6096,
+      4888
+     ],
+     "n150": 15,
+     "walk": 82,
+     "byhand": 99,
+     "foot": 80,
+     "hand": 99,
+     "foot_flat": 100,
+     "near": 2300
+    },
+    {
+     "band": 6,
+     "share": 2.5,
+     "ha": 128,
+     "flat": 24.6,
+     "biggest": 22.7,
+     "round_m": 295,
+     "round_at": [
+      5212,
+      5756
+     ],
+     "n150": 1,
+     "walk": 49,
+     "byhand": 95,
+     "foot": 45,
+     "hand": 95,
+     "foot_flat": 100,
+     "near": 2685
+    },
+    {
+     "band": 7,
+     "share": 0.6,
+     "ha": 29,
+     "flat": 6.7,
+     "biggest": 5.9,
+     "round_m": 187,
+     "round_at": [
+      4964,
+      5324
+     ],
+     "n150": 1,
+     "walk": 56,
+     "byhand": 86,
+     "foot": 55,
+     "hand": 86,
+     "foot_flat": 100,
+     "near": 2836
+    },
+    {
+     "band": 8,
+     "share": 0.2,
+     "ha": 8,
+     "flat": 3.3,
+     "biggest": 3.3,
+     "round_m": 151,
+     "round_at": [
+      5352,
+      4924
+     ],
+     "n150": 1,
+     "walk": 63,
+     "byhand": 96,
+     "foot": 0,
+     "hand": 96,
+     "foot_flat": 0,
+     "near": 3080
+    }
+   ],
+   "sled": 24.3,
+   "sled_far": 6304,
+   "low": 47.0,
+   "lowflat": 24.8,
+   "ring286": [
+    1,
+    64,
+    331,
+    388,
+    251
+   ],
+   "ringflat": [
+    0,
+    19,
+    119,
+    156,
+    108
+   ],
+   "walk_to": [
+    0,
+    452,
+    758,
+    1340,
+    2606,
+    3010,
+    3231,
+    null
+   ],
+   "watch": {
+    "seat_up": 220,
+    "seat_far": 2351,
+    "eye_up": 1110,
+    "sees": 59,
+    "bands": [
+     60,
+     59,
+     57,
+     53,
+     63,
+     72,
+     79,
+     82
+    ],
+    "start": true
+   }
+  }
+ ],
+ "seen": {
+  "f0_1": {
+   "start": [
+    14.6,
+    44.5,
+    759.1
+   ],
+   "high_deg": 12.6,
+   "wide_deg": 20,
+   "sees600": 50,
+   "sees286": 80
+  },
+  "f0_2": {
+   "start": [
+    13.2,
+    36.0,
+    769.3
+   ],
+   "high_deg": 13.3,
+   "wide_deg": 20,
+   "sees600": 48,
+   "sees286": 79
+  },
+  "f0_3": {
+   "start": [
+    14.0,
+    45.0,
+    746.6
+   ],
+   "high_deg": 13.3,
+   "wide_deg": 19,
+   "sees600": 48,
+   "sees286": 80
+  },
+  "f0_4": {
+   "start": [
+    14.1,
+    26.5,
+    763.1
+   ],
+   "high_deg": 14.0,
+   "wide_deg": 25,
+   "sees600": 53,
+   "sees286": 88
+  },
+  "f0_5": {
+   "start": [
+    13.2,
+    40.0,
+    771.5
+   ],
+   "high_deg": 14.0,
+   "wide_deg": 26,
+   "sees600": 50,
+   "sees286": 90
+  },
+  "f1_1": {
+   "start": [
+    15.3,
+    79.5,
+    751.4
+   ],
+   "high_deg": 14.7,
+   "wide_deg": 34,
+   "sees600": 49,
+   "sees286": 89
+  },
+  "f1_2": {
+   "start": [
+    13.2,
+    48.5,
+    745.9
+   ],
+   "high_deg": 14.4,
+   "wide_deg": 38,
+   "sees600": 46,
+   "sees286": 88
+  },
+  "f1_3": {
+   "start": [
+    14.3,
+    69.0,
+    740.3
+   ],
+   "high_deg": 14.2,
+   "wide_deg": 24,
+   "sees600": 41,
+   "sees286": 84
+  },
+  "f1_4": {
+   "start": [
+    14.2,
+    56.5,
+    749.0
+   ],
+   "high_deg": 16.2,
+   "wide_deg": 42,
+   "sees600": 45,
+   "sees286": 93
+  },
+  "f1_5": {
+   "start": [
+    13.2,
+    48.5,
+    748.7
+   ],
+   "high_deg": 15.6,
+   "wide_deg": 36,
+   "sees600": 45,
+   "sees286": 94
+  },
+  "f2_1": {
+   "start": [
+    14.5,
+    62.0,
+    755.5
+   ],
+   "high_deg": 13.2,
+   "wide_deg": 23,
+   "sees600": 36,
+   "sees286": 82
+  },
+  "f3_1": {
+   "start": [
+    14.7,
+    45.5,
+    743.4
+   ],
+   "high_deg": 12.0,
+   "wide_deg": 18,
+   "sees600": 55,
+   "sees286": 86
+  },
+  "f4_1": {
+   "start": [
+    15.8,
+    65.5,
+    693.4
+   ],
+   "high_deg": 13.5,
+   "wide_deg": 32,
+   "sees600": 48,
+   "sees286": 84
+  },
+  "f5_1": {
+   "start": [
+    14.4,
+    61.0,
+    749.6
+   ],
+   "high_deg": 12.7,
+   "wide_deg": 20,
+   "sees600": 40,
+   "sees286": 83
+  }
+ },
+ "basin_ways_foot_ha_ways_ring_openpct": [
+  [
+   [
+    64.8,
+    8,
+    160,
+    22
+   ],
+   [
+    22.3,
+    4,
+    240,
+    31
+   ]
+  ],
+  [
+   [
+    61.4,
+    4,
+    280,
+    22
+   ],
+   [
+    22.1,
+    4,
+    280,
+    30
+   ]
+  ],
+  [
+   [
+    68.9,
+    5,
+    240,
+    27
+   ],
+   [
+    20.0,
+    4,
+    320,
+    30
+   ]
+  ],
+  [
+   [
+    72.6,
+    4,
+    160,
+    34
+   ],
+   [
+    23.4,
+    2,
+    160,
+    22
+   ]
+  ],
+  [
+   [
+    112.4,
+    8,
+    80,
+    42
+   ],
+   [
+    25.3,
+    5,
+    280,
+    30
+   ]
+  ]
+ ]
+}

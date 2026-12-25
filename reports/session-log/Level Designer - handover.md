@@ -299,3 +299,13 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Items 8 and 9 added the same day (parts 8 and 9 of the page, 20 seeds, scripts cross.py, cross_count.py, cross_draw.py).
 - A biome that needs distance AND height: steady on all 20 seeds with 1.5/3/4.5 km and 95/191/286 m. With 2/4/5.5 km and 120/240/360 m seed 3 has no tier 4. Tier 4 is always the Watcher's mountain.
 - Walking distance is a poor ruler on the mountain. Straight-line steps 1/1.8/2.5 km gave the steadiest tier 4. If chance picks patches, always keep the largest.
+
+
+## 25 Dec 2026: LD-TIERS-1 fixed, LD-GIANT-2 done, queue empty
+
+- LD-TIERS-1: both Checker rounds are fixed in 4677bdbbf (new scripts gate_pool.py, hands50.py).
+- LD-GIANT-2 page: reports/level/ld-giant-2/README.md. The massif is form 1 in tools/level/ld_gen8/make_massif.py. Form 0 gives the old land byte for byte. Forms 2 to 5 are the rough A, C, D1, D2.
+- Counted on seeds 1 to 5 every 4 m: over 286 m 18.8 to 20.5 % (today 6.4 to 8.2 %); every tier has a flat place 146 m or wider.
+- Known faults: less ground than today above 572 m; hands reach the top on all seeds, feet on 1, 3 and 4; basins have 2 to 8 ways in; a cliff band round the crown sits close to the 24 Dec "no cliff line" decision; same layout on every seed.
+- Waiting for the director: is this the mountain, gear for the crown or not, basins harder to enter or not. If the shape changes, rerun nets, 4 m ground, giant_count.py, giant_seen.py, giant_draw.py.
+- If accepted: round 8 km land first, then the form in ValleyNet.cs, then all place lists again (seed 1 start moves 3.8 km).
