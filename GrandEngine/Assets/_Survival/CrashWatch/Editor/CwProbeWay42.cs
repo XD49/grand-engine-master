@@ -152,6 +152,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Say("  FORCED: the clock set to 12:00 for the walks (the machines keep off by day)");
             cb30 = Object.FindAnyObjectByType<ColdBody>(); deaths30 = cb30 ? cb30.Deaths : 0; phase30 = "office walks";
+            CrashWatchPatrol.ProbeHold = true; if (CrashWatchPatrol.I && CrashWatchPatrol.I.Swarm != null) CrashWatchPatrol.I.Swarm.Clear(); Say("  FORCED: the machines are cleared and held for the walks (a measuring test, not a gate: this is about his body and the wreck)");
         }
 
         // ================= cw42: the seed 2 way proof =================
@@ -200,7 +201,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // walks: 5 from his place to the pile along cw33's way, back along it in between
             Noon42(); Time.captureFramerate = 30; yield return Seconds(1f); GateInput.Begin(); yield return null; yield return GateInput.Click(); yield return null;
             var pl = T.Player.transform; var pts = Thin42(best); var back = new List<Vector3>(pts); back.Reverse();
-            yield return Go32(a, 0.5f, 90f); Say($"  to his place by the walk gate's mover: {(Flat(pl.position - a).magnitude < 0.8f ? "there" : "NOT there, " + go30Why)} ({Flat(pl.position - a).magnitude:0.0} m off)");
+            { var inw = r.WayOnFoot(pl.position, a); if (inw != null) yield return Walk42(Thin42(inw), 60f, "in to his place by the route rule", false); if (Flat(pl.position - a).magnitude > 0.8f) yield return Go32(a, 0.5f, 90f); } Say($"  to his place (the route rule's way, as the night gate goes): {(Flat(pl.position - a).magnitude < 0.8f ? "there" : "NOT there, " + go30Why)} ({Flat(pl.position - a).magnitude:0.0} m off)");
             int ok = 0, heldN = 0;
             for (int i = 0; i < 5; i++)
             {
@@ -266,7 +267,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 bool lath = i < 10; var off = Vector3.Cross(Vector3.up, Flat(a - b).normalized) * ((i % 5) - 2) * 0.15f;
                 // to the pile (the walk gate's mover), take a lath as the night gate does (TakeIntoHand), then walk back to his place
-                yield return Go32(b + Flat(a - b).normalized * 0.9f + off, 0.4f, 90f);
+                { var tgt = b + Flat(a - b).normalized * 0.9f + off; var tw2 = r.WayOnFoot(pl.position, tgt); if (tw2 != null) yield return Walk42(Thin42(tw2), 60f, "to the pile by the route rule", false); if (Flat(pl.position - tgt).magnitude > 0.8f) yield return Go32(tgt, 0.4f, 90f); }
                 if (Flat(pl.position - b).magnitude > 2.5f) { Say($"  walk {i + 1}: he could not reach the pile ({go30Why}); skipped"); continue; }
                 if (lath && wf.Hands.Count == 0) { var piece = r.PileWood.Where(p => p != null && !p.Held).OrderBy(p => Flat(p.Mid - pl.position).sqrMagnitude).FirstOrDefault(); bool tk = piece != null && wf.TakeIntoHand(piece); yield return Seconds(0.6f); if (!tk) Say($"  walk {i + 1}: the lath did not come into his hand"); }
                 if (!lath && wf.Hands.Count > 0) { wf.SetDown(); yield return Seconds(0.6f); }
