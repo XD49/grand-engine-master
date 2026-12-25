@@ -83,6 +83,23 @@ namespace GE.Survival.Loop
         bool seamOn, seamSide; float seamS, seamT, lastOnAt = -9f;
         [Tooltip("The sideways cut: how far from the drawn bark the clip's blow lands, m (measured: the head is on a 20 cm tree from 1.16 to 1.46 m from its middle)")] public float sideStandM = 1.0f;
         [Tooltip("The sideways cut from too near: the furthest his feet slide back over the wind-up, m")] public float standBackMaxM = 0.7f;
+        [Tooltip("The slide back stops before the ground behind him is this much lower than his feet, m (an edge)")] public float backDropM = 0.5f;
+        [Tooltip("The slide back stops before his feet come this near a flaming piece, m")] public float backFlameM = 0.5f;
+        /// <summary>Why the last slide was cut short before it began ("" = it was not): gates</summary>
+        public string BackCutWhy { get; private set; } = "";
+        // how far he may slide back from p0 along dir: up to asked, less where the ground drops away or a flame is
+        public float BackFree(Vector3 p0, Vector3 dir, float asked)
+        {
+            BackCutWhy = ""; var g = one && one.Valley != null ? one.Valley.Ground : null; float ok = 0f;
+            for (float m = 0.1f; m < asked + 0.1f; m += 0.1f)
+            {
+                float mm = Mathf.Min(m, asked); var q = p0 + dir * mm; float gy = g != null ? g.SurfaceHeight(q.x, q.z) : p0.y;
+                if (p0.y - gy > backDropM) { BackCutWhy = "an edge"; break; }
+                if (axeC && axeC.FlameAt(new Vector3(q.x, gy, q.z), backFlameM)) { BackCutWhy = "a fire"; break; }
+                ok = mm;
+            }
+            return ok;
+        }
         float backLeft, backK; Vector3 backDir;
         /// <summary>The last sideways swing: how far he stood from the tree's middle when it began, how far back it asked him, how far he went, m</summary>
         public float BackFrom { get; private set; } public float BackAsked { get; private set; } public float BackDone { get; private set; }
@@ -108,7 +125,7 @@ namespace GE.Survival.Loop
                 if ((lastAxeT < 0f || clock < lastAxeT) && side && axeC)
                 {
                     var tr = axeC.GateTree != null && !axeC.GateTree.Falling ? axeC.GateTree : axeC.OnTree; backLeft = 0f; BackAsked = BackDone = 0f;
-                    if (tr != null) { var off = body.position - tr.At; off.y = 0f; backDir = off.sqrMagnitude > 1e-4f ? off.normalized : -body.forward; BackFrom = off.magnitude; BackAsked = backLeft = Mathf.Clamp(WoodAxe.TrunkR(tr) + sideStandM - off.magnitude, 0f, standBackMaxM); backK = 0f; }
+                    if (tr != null) { var off = body.position - tr.At; off.y = 0f; backDir = off.sqrMagnitude > 1e-4f ? off.normalized : -body.forward; BackFrom = off.magnitude; BackAsked = backLeft = Mathf.Clamp(WoodAxe.TrunkR(tr) + sideStandM - off.magnitude, 0f, standBackMaxM); backK = 0f; if (BackAsked > 0f) BackAsked = backLeft = BackFree(body.position, backDir, BackAsked); }
                 }
                 if (side && backLeft > 1e-4f && BackAsked > 0f)
                 {

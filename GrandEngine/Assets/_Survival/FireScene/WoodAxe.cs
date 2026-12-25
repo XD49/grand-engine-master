@@ -302,6 +302,8 @@ namespace GE.Survival.FireScene
             if (Physics.Raycast(ray, out var h, 30f, ~0, QueryTriggerInteraction.Ignore)) foreach (var t in Trees) if (!t.Falling && t.Go && h.transform == t.Go) return !TreeOk(t);
             var p = rig.Aimed; return p != null && rig.AimedDirect && Cuttable(p) && !PieceOk(p);
         }
+        /// <summary>A flaming piece within touchM of these feet (the rule that burns him, NightHealth)</summary>
+        public bool FlameAt(Vector3 feet, float touchM) => rig && rig.W != null && NightHealth.FlameAtFeet(rig.W.Pieces, feet, touchM, touchM, out _);
         Vector3 Chest => one.Valley.Player.transform.position + Vector3.up * 1.2f;
         // SIZE-C: a standing tree's drawn + collided butt radius, m (the Loop's aim and fist reach should read this, not ButtCm)
         public static float TrunkR(Standing t) => t == null ? 0f : t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood;
