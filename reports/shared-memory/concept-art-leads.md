@@ -19,3 +19,6 @@ Director, 26 Dec 2026, after looking into the Art session during ART-FOUNDRY-1: 
 
 **26 Dec later, director on the first Codex foundry picture (epic wide shot of the whole fortress):** "felt too AI generate. Can you making it with real mood of the game? Doesnt need to show everything in one picture. We can have multiple images to set the mood. And we see the key art pieces."
 **How to apply:** concept sets are MOOD SETS: many frames, one subject each, like film stills in the game's own mood (his Frontier v01 pictures, Watcher v03, fog, dark with one warm light), plus one frame per key art piece. Never one everything-at-once epic wide shot. Lead's reading of "too AI": centred, symmetrical, over-detailed, evenly lit, generic snow epic.
+
+**26 Dec ~01:30, director on the five quiet mood frames (v02 m1-m5):** "For the quiet mood. I meant that we still try to show the design too but just not so grand and epic... Its like 1 image tell the design of certain things." Realistic art direction, mood kept.
+**How to apply:** one image = one thing, its DESIGN readable (shape, build, size), realistic like a film still, quiet mood; neither the epic everything-shot nor a frame so foggy the subject is hidden.
