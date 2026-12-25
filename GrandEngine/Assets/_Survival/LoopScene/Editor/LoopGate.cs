@@ -678,7 +678,8 @@ namespace GE.Survival.LoopScene.EditorTools
                 {
                     var c = sw.Contacts[i]; if (c.Axe != isAxe) continue; n++;
                     // LOOP-G: at a standing tree the axe swings sideways (the torso wound to sideWind, across to -sideHit at the hit)
-                    bool ok = isAxe ? (c.Side ? Mathf.Abs(c.Pose + sw.sideHit) < 3f && c.MaxPose >= sw.sideWind * 0.95f && c.HandTravel >= 0.4f
+                    // AXE-MIX: on a body with the clips the pose is the moment of the clip that is shown, s: it must be the clip's hit
+                    bool ok = isAxe && c.Clip ? Mathf.Abs(c.Pose - (c.Side ? sw.sideClip.z : sw.overClip.z)) < 0.02f && c.HandTravel >= 0.4f : isAxe ? (c.Side ? Mathf.Abs(c.Pose + sw.sideHit) < 3f && c.MaxPose >= sw.sideWind * 0.95f && c.HandTravel >= 0.4f
                                               : Mathf.Abs(c.Pose - sw.axeHit) < 3f && c.MaxPose >= sw.axeTop * 0.95f && c.HandTravel >= 0.4f)
                                     : c.Pose >= sw.fistOut * 0.97f && c.Pose >= c.MaxPose - 0.5f && c.HandTravel >= 0.25f;
                     if (ok) good++; if (n <= 4) poses += $" {(c.Side ? "side " : "")}{c.Pose:0}/{c.MaxPose:0}deg {c.HandTravel:0.00}m";
