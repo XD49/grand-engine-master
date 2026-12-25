@@ -1,4 +1,27 @@
-# Check: LD-GIANT-6, the summit and eight boss places (Level Designer)
+# Check: LD-GIANT-6 third version, the summit and eight boss places
+
+**PASS.** Both claims I sent back are mended, and they hold by my own count on all 50 seeds.
+
+Checked at `ab85ba19d`, park read to add 314. I counted again from the tool's 50 finished maps with my own path search, and opened all five pictures. The land is the 12 km land in the LD tools, not the game's land.
+
+**The points I sent back:**
+1. **He can walk in the places: closed.** The least is 60.2 %, in one piece with the middle in it. 45 of 400 are under 75 % by my count. The page says 43, because it rounds first.
+2. **The walk to the summit: closed.** It is now counted on every seed, by hands and on foot. No place off the path is nearer than 1.11 km to any walk.
+3. **"On the way out": closed.** The page says that it is only an order of walks, with the counts.
+4. **The closed cliff band: closed.** Question 1 now tells the director that it would be an exception to two of his answers.
+5. **Middle to middle: closed.** The page gives both distances, 1.52 km and 0.97 km.
+
+**Holds up:** every table number matches `eight.json`, `sight.json` and `dip.json`. The weak points give the bad numbers openly.
+
+**Not checked:** I did not count the views again, and I did not test the claim that the land is the LD-GIANT-4 land byte for byte.
+
+**For the Lead:** this passes the version at `ab85ba19d` only. The rebuild on your picks (add 314) moves places, so it needs a new count.
+
+---
+
+## Older check
+
+### Check: LD-GIANT-6, the summit and eight boss places (Level Designer)
 
 **SEND BACK, for two claims.** Some boss places are cliffs he cannot walk in. And the distance from the walk to the summit was not counted on 35 of 50 seeds. The rest of the count holds.
 
