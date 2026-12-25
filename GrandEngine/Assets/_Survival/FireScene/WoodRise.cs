@@ -5,10 +5,10 @@ using UnityEngine;
 namespace GE.Survival.FireScene
 {
     // FIRE2-REST (the Lead 12-12), CRIB-1 (the Lead 12-26): a piece rising over 2 cm above the lowest it has been, classed. Looked at every physics step.
-    //   TIP: a lever: the lower end rose under 1.5 cm AND under a quarter of the higher end's rise (or stayed, or went down). Real wood, passes.
+    //   TIP: a lever: the lower end rose under 1.5 cm AND under a quarter of the higher end's rise (or stayed, or went down), and it was not over 1 cm inside another piece as it rose. Real wood, passes.
     //   FALL: carried up by a pile that falls over: 1 s or less from the lowest to here, never faster than 0.5 m/s, and the rest of the pile
     //   fell enough meanwhile to pay for it (weight times height), and it was not inside another piece as it rose (over 1 cm: then it is being
-    //   pushed out, whatever falls beside it). Passes.
+    //   pushed out, whatever falls beside it, level or tilted). Passes.
     //   POP: any other rise: the whole piece lifted (pushed out of another piece, bounced). A pop over 3 cm is a FAIL.
     // Counted on the wood that is left: a part that is ash has no body and is not drawn, so its end does not count, and a part turning to ash
     // moves nothing (heights here are the sum of the real moves of the parts still there).
@@ -24,7 +24,7 @@ namespace GE.Survival.FireScene
             public readonly float[] Hs = new float[Back], Ks = new float[Back];
         }
         readonly List<Track> all = new List<Track>(); readonly HashSet<WoodPiece> popped = new HashSet<WoodPiece>(), fell = new HashSet<WoodPiece>(); int n; float last;
-        public int Tips, Falls, Pops; public float TipMax, FallMax, PopMax; public string PopWho = "";
+        public int Tips, Falls, Pops; public float TipMax, TipInMax, FallMax, PopMax; public string PopWho = "";
         public readonly List<string> PopEvents = new List<string>(), FallEvents = new List<string>();
         public System.Func<WoodPiece, string> Context;   // what a pop's line adds (a gate: the piece's last wakes)
 
@@ -68,7 +68,7 @@ namespace GE.Survival.FireScene
             if (k.H >= k.Mark + StepM) { k.Mark = k.H; k.MarkT = t; }
             if (up <= RiseM) return;
             float dA = k.HA - k.LowA, dB = k.HB - k.LowB, lo = Mathf.Min(dA, dB), hi = Mathf.Max(dA, dB);
-            if (lo < LowEndM && lo < hi * LowEndShare) { Tips++; TipMax = Mathf.Max(TipMax, up); return; }
+            if (lo < LowEndM && lo < hi * LowEndShare && k.In <= FallInM) { Tips++; TipMax = Mathf.Max(TipMax, up); TipInMax = Mathf.Max(TipInMax, k.In); return; }
             string who = $"{k.P.Kind} {k.P.Id} at {t / 60f:0.0} min";
             float took = k.MarkT - k.LowT, cost = k.Kg * up; k.Paid = n - k.LowN < Back ? Fell(k) : 0f;
             string line = $"{who}: up {up:0.000} m in {took:0.00} s, ends {dA:+0.000;-0.000} / {dB:+0.000;-0.000} m, at most {k.Fast:0.00} m/s, the rest fell {k.Paid / Mathf.Max(1e-6f, cost):0.0} times what it took, at most {k.In:0.000} m inside another";
@@ -80,6 +80,6 @@ namespace GE.Survival.FireScene
         float Fell(Track k) { float s = 0f; int i = k.LowN % Back; foreach (var q in all) if (q != k) s += Mathf.Min(q.Ks[i], q.Kg) * (q.Hs[i] - q.H); return s; }
 
         public bool Fail => PopMax > PopFailM;
-        public string Line => $"rises over 2 cm: tips {Tips} (most {TipMax:0.000} m), carried up by a falling pile {Falls} (most {FallMax:0.000} m), pops {Pops} (most {PopMax:0.000} m {PopWho})" + (FallEvents.Count > 0 ? "; carried over 3 cm: " + string.Join("; ", FallEvents) : "") + (PopEvents.Count > 0 ? "; popped: " + string.Join("; ", PopEvents) : "");
+        public string Line => $"rises over 2 cm: tips {Tips} (most {TipMax:0.000} m, at most {TipInMax:0.000} m inside another), carried up by a falling pile {Falls} (most {FallMax:0.000} m), pops {Pops} (most {PopMax:0.000} m {PopWho})" + (FallEvents.Count > 0 ? "; carried over 3 cm: " + string.Join("; ", FallEvents) : "") + (PopEvents.Count > 0 ? "; popped: " + string.Join("; ", PopEvents) : "");
     }
 }
