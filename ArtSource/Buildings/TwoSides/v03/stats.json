@@ -154,7 +154,7 @@
    "PourConcrete"
   ]
  },
- "Poured_Heart_5x7": {
+ "Poured_Heart_6x7": {
   "triangles": 436,
   "materials": [
    "CastSteel",
@@ -203,6 +203,12 @@
    "FrameSteel",
    "SalvageSheet",
    "Tape"
+  ]
+ },
+ "Poured_Block_2x1": {
+  "triangles": 10,
+  "materials": [
+   "PourConcrete"
   ]
  }
 }

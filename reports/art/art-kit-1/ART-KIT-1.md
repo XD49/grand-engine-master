@@ -1,6 +1,8 @@
 # ART-KIT-1: the first full kit for each side
 
-26 pieces: 17 poured, 9 bolted, and one loose prop. Blender stills, made with Eevee. Nothing is in Unity.
+27 pieces: 18 poured, 9 bolted, and one loose prop. Blender stills, made with Eevee. Nothing is in Unity.
+
+Changed after the first push: the heart grew from 5 to 6 cells wide so that its metal lines up with the 2-cell floors, the solid block is new, and the melt pot moved 0.25 m so that it pours into the mould.
 
 ## Weak points first
 
@@ -40,7 +42,8 @@ These are facts for your ruling. I have asked nobody to change anything.
 | Roof | 2 x 2 | on level 3 | 36 |
 | Ramp | 2 x 2 | up 1 | 24 |
 | Intake for scrap | 2 x 4 | 4 down to 3 | 26 |
-| Heart, the melt | 5 x 5 | 7 | 436 |
+| Solid block, carries ramps | 2 x 2 | 1 | 10 |
+| Heart, the melt | 6 x 6 | 7 | 436 |
 | Stack | 3 x 3 | 12 | 302 |
 | Melt pot, tipped | 2 x 2 | 2.5 | 196 |
 | Press, joins parts | 4 x 2 | 5 | 202 |
