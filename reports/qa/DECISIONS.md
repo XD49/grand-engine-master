@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Worn clothes, two guns and the tool weigh nothing. Only metal and stone blocks are heavy on purpose. "Yes to all ABC", 23 Dec. | inventory-direction-12-16 |
 | Away plan for 2 to 3 days approved: first the combined world, clean on five seeds, with the foundry map study, the two sides in Blender and the corpse count; then crafting on paper only; then kit pieces and one daughter study. Nothing is merged that the Checker has not passed. | park add 308 |
 | Crafting and gear wait for the combined world. No crafting code, not even in a playground. | park add 307, one-combiner-mechanics-elsewhere |
 | The foundries go onto the map as a STUDY PICTURE on the 12 km land, after the crown fix. It is not the game's land. | park add 305, story-holy-foundry |
