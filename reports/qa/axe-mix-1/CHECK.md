@@ -1,3 +1,24 @@
+# Check: AXE-MIX-1, after the send back
+
+**PASS WITH NOTES, as a stand-in.** The axe head is on the wood in every blow now, and the test measures it. It is not for the director before the two-handed clips.
+
+Checked at `8199af810` on `survival/axe-mix-1` (the fix is `85d39b9a9`): the code change, the page, all the gate lines, both swing sheets, and the hit stills of blow 1 (both cuts) and blow 3 (overhead). I ran no Unity. Newest park note: add 221.
+
+1. **A plain merge brings four films into the play branch's history.** They went in by mistake in `ff6c51d4b`, 13 MB, and came out again in `8199af810`. Coder 5 says so. The rule is no mp4 in git. One squashed commit would leave them out; how it is merged is the Lead's call.
+2. **The mend goes past the wrist's own limit, and nothing measures it.** `LoopGrip` bends the wrist at most 70 degrees (`wristMax`). The new step turns the hand after that, with no limit. The recorded wrist angle is taken before the new step, so it does not show the real bend. The gate does not read it.
+3. **The recorded distance from palm to handle is wrong on the clips.** `PalmCm` (`LoopGrip.cs:237`) still uses the handle's direction and the palm from before the new step. Only tests read it, but the grip gate judges by it.
+4. **The old Loop gate is red: 11 lines, and a timeout.** None is about the swing. It was not run on the branch's start, so nobody knows which lines are old. The page says so.
+5. **The wind line in padcarry is unsteady.** Red once with 1.2, 7.2, 1.2 metres a second, green once with 0, 6, 0, on the same code. In the red run a wind of 1.2 was there before the switch. No axe code is in that line.
+6. **The stills still say nothing on themselves.** The page now lists what the test placed and that all of it is the stand-in.
+
+**Holds up:** head to wood 0 cm in 6 of 6 and 4 of 4 (before: 44 and 57 cm), and the stills agree. The blade's edge is 9 cm further, so it is in the wood. The tree still falls at its own 6 blows. The gate passed with 0 errors. It merges without a clash with `survival/sleeper-1` at `1f88dd04e`.
+
+**Still owed in the final clips:** both hands on the handle, and no 29 cm foot step.
+
+**Not proved:** cutting while he walks, on a slope, with slow frames, or at wood nearer or further than the test's 1.05 and 1.13 m from his shoulder.
+
+## Older check
+
 # Check: AXE-MIX-1, the axe cuts on Mixamo clips (stand-in)
 
 **SEND BACK, for one fault: in the overhead cut the axe misses the log, and the test does not see it.** The rest holds, with notes.
