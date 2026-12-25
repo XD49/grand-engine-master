@@ -31,7 +31,7 @@ namespace GE.Survival.FireScene
         [Tooltip("The open wind is the mean of this long, s (so a gust does not flip the words)")] public float windMeanS = 60f;
         [Tooltip("It counts again when the wind at the fire moved this much, m/s")] public float windStepMs = 0.25f;
         [Tooltip("Dawn is this many game seconds before the clock's own day start (0 = the day start)")] public float dawnEarlyS = 0f;
-        [Tooltip("Embers: wood laid on them has this long to flame in the count, game s (a stick on 0.1 kW took 30)")] public float emberWaitS = 90f;
+        [Tooltip("No flame at the start of the count (embers, or more heat than that): wood laid on has this long to flame, game s (a stick on 0.1 kW took 30)")] public float emberWaitS = 90f;
         public string yes = "Lasts the night", no = "Will not last the night";
         [Tooltip("Stand-in words (Lead 12-26; the wording is the director's): embers alone; embers with wood on them that will flame by the count")] public string embers = "Embers. Will not last.", catching = "Catching.";
     }
@@ -87,7 +87,7 @@ namespace GE.Survival.FireScene
         }
         public LastSim LastStart(WoodGroup g, float windAtFire, float horizon, string why = "asked")
         {
-            var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS), Embers = LastEmbers(g, Last) }; sim.GoneS = sim.Embers ? Mathf.Max(Last.emberWaitS, Last.flameGoneS) : Last.flameGoneS;
+            var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS), Embers = LastEmbers(g, Last) }; sim.GoneS = g != null && g.Burning == 0 ? Mathf.Max(Last.emberWaitS, Last.flameGoneS) : Last.flameGoneS;
             if (g == null || W == null) return sim;
             sim.At = g.At; sim.R = g.Radius + 1.5f; sim.F = new WoodFire(W.Set) { HeldNeverCatch = W.HeldNeverCatch }; float r2 = sim.R * sim.R;
             foreach (var p in W.Pieces)
