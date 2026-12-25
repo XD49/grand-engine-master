@@ -23,3 +23,8 @@ Director, 26 Dec 2026, picking from the Lead's four options (holy mountain / for
 
 **Why:** gives every place a job and a history, so variety has a reason ([[enemy-territory-bases]]).
 **How to apply:** story, art and level work use this as the map's story; show it, never explain it ([[story-tone-silent-hill]]); dead by cause, never even scatter ([[frozen-soldiers-first-clothes]]); the human side's dead robots are wrecks with loot ([[scrap-and-raw-materials-talk]]).
+
+**26 Dec later, DECIDED (director):**
+- "Foundry mother and daugthers": the massif is the MOTHER foundry (the one the thousands died at, seen from far, entered last; shown by a gate at its foot, vents glowing on its flanks at night, a built crown). The eight boss biomes are DAUGHTER foundries, each making one thing. Long lines (pylons, rail) tie daughters to the mother. Daughter kit is built first, the mother later.
+- "Drop the ideas of prisoner for now. Lets assume we have no other living human for now ( corpse allow)": NO living humans besides the player; corpses allowed. [[master-is-alone]] stands. The prisoner / villager idea is parked, not rejected; do not raise it again unless he does.
+- Still unanswered: "heat is sin".
