@@ -34,19 +34,7 @@ def give(m,q,score,use,classes,ha,w):   # areas from low to high get the classes
             if best is None or z<best[0]: best=(z,classes[k])
         out[i]=best[1]
     return out
-def unstraight(B,k,most=190):   # where a border inside a tier still runs straight for more than `most` metres, its middle is pushed about 28 m aside; again until none is left
-    from border_straight import runs; n=B.shape[0]; c=12000/1224
-    for t in range(1,5):
-        for turn in range(120):
-            R=[r for r in runs(np.where(k==t,B,0),k==t) if r[0]>most]; done=[]
-            if not R: break
-            for _,_,a,e in R:   # a, e = x, y of the ends
-                m=((a[0]+e[0])/2,(a[1]+e[1])/2)
-                if any(np.hypot(m[0]-u[0],m[1]-u[1])<14 for u in done): continue
-                done.append(m); v=np.array([-(e[1]-a[1]),e[0]-a[0]],float); v*=(28/c)/np.hypot(*v)*(1 if (len(done)+turn)%2 else -1)*(1 if turn<40 else 1.2+.4*np.sin(turn)); y0,x0=max(0,int(m[1])-10),max(0,int(m[0])-10); y,x=np.mgrid[y0:min(n,y0+21),x0:min(n,x0+21)]
-                w=np.exp(-((x-m[0])**2+(y-m[1])**2)/(2*(30/c)**2)); yy=np.clip((y+w*v[1]).round().astype(int),0,n-1); xx=np.clip((x+w*v[0]).round().astype(int),0,n-1); new=np.where((k[y,x]==t)&(k[yy,xx]==t),B[yy,xx],B[y,x]); B[y,x]=new
-        else: print('still straight in tier',t,len(R),round(R[0][0]))
-    return B
+from border_straight import unstraight
 LEAST=1.0; ROUND=28   # LD-GIANT-4: every sub-biome holds at least LEAST km2 and one patch of ROUND ha (600 m across)
 def enough(B,b,ha,x=1.):   # has it both, with x to spare
     m=B==b; lab,n=label(m,np.ones((3,3))); return n>0 and m.sum()*ha>=LEAST*100*x and np.bincount(lab.ravel())[1:].max()*ha>=ROUND*x
@@ -254,7 +242,12 @@ def eightcount(d,B):   # each place: size, how it stands out, and who sees it fr
         o[b]=dict(v,name=E8_.PLACES[b][0],kind=E8_.PLACES[b][1],ha=round(float(m.sum()*c*c/1e4),1),on_foot=round(E8_.onfoot(d,m,v['spot'])*100),longest=round(float(ext)),over=round(float(up[m].mean()-up[ring].mean())),slope=[round(float(sl[m].mean())),round(float(sl[ring].mean()))],ice=round(float((m&(d['icethick']>.4)).sum()*c*c/1e4),1),seen_from=round(float(np.mean([x>=E8_.SEEN for x in share])*100)) if share else 0,seen_share=round(float(np.mean(share)*100)) if share else 0)
     return o
 def run(F,s):
-    d=field('n',s); k,B=split(d,s); T=d['L'].sum(); A=d['cell']**2/1e6; o=dict(seed=s,land=round(float(T*A),1),tier=[round(float((k==v).sum()*A),1) for v in range(1,5)],start=[int(v) for v in d['i']],start_in=int(B[d['i']]),peak=[int(d['S']['peak'][1]/d['cell']),int(d['S']['peak'][0]/d['cell'])],sub={})
+    ban=set()
+    for turn in range(6):   # a place that fails on the finished map is not used again, and the map is made anew
+        d=field('n',s); d['ban']=ban; k,B=split(d,s); bad=E8_.broken(d,B)
+        if not bad: break
+        print(s,'made again',turn,bad,flush=True); ban|=set(bad)
+    T=d['L'].sum(); A=d['cell']**2/1e6; o=dict(seed=s,land=round(float(T*A),1),tier=[round(float((k==v).sum()*A),1) for v in range(1,5)],start=[int(v) for v in d['i']],start_in=int(B[d['i']]),peak=[int(d['S']['peak'][1]/d['cell']),int(d['S']['peak'][0]/d['cell'])],sub={})
     near=np.hypot(d['X'].reshape(k.shape)-d['S']['peak'][0],d['Z'].reshape(k.shape)-d['S']['peak'][1])<=2600; o['t4_giant']=round(float(((k==4)&near).sum()/max(1,(k==4).sum())*100))
     for b in NAMES: p=pats(d,B,b); o['sub'][b]=dict(km2=round(float((B==b).sum()*A),2),n=len(p),big=sum(q['ha']>=28 for q in p),patches=p)
     o['summit_at']=summary(d,B,k); o['eight']=eightcount(d,B); Q,on=places(d,s,B); o['rail']=railway(d,B,{**o['sub'],16:dict(patches=[p for p in spots(d,Q,B==16) if p['foot']])}); o['ends']={b:v['heart'] for b,v in o['rail'].items()};  o['cost']=dict(d['cost'],swapped=d['swapped']); o['places']={b:[round(float(v)*A*100,1) for v in np.unique(Q[(B==b)],return_counts=True)[1]] for b in NAMES}; o['cuts']=[len(on),round(float(sum(a*b for a,b in on)/max(1,sum(b for a,b in on))*100))]; o['ensured']=list(SAID); i,j=o['peak']; o['summit']=[int(k[i,j]),int(B[i,j])]; o['ok']=not [b for b in NAMES if not enough(B,b,d['cell']**2/1e4)]; np.savez_compressed(f'{F}/b{s}.npz',B=B,Q=Q,k=k,up=d['up'].astype('f4'),L=d['L']); json.dump(o,open(f'{F}/b{s}.json','w'))

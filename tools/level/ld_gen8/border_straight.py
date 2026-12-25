@@ -68,6 +68,19 @@ def _runs(B,L,arc,kw):   # L = where a border counts; it breaks where a neighbou
                 best+=[(v,int(b),i[a].tolist(),i[e].tolist(),i[(a+e)//2].tolist()) for v,a,e in curve(p,sea,**kw)]; continue
             for a,ok in far(p,sea,N,TOL,REACH): best.append((float(np.hypot(*(p[ok]-p[a]))),int(b),i[a].tolist(),i[ok].tolist()))
     return sorted(best,reverse=True)
+def unstraight(B,k,most=190,say=True):   # where a border inside a tier still runs straight for more than `most` metres, its middle is pushed about 28 m aside; again until none is left
+    n=B.shape[0]; c=12000/1224
+    for t in range(1,5):
+        for turn in range(120):
+            R=[r for r in runs(np.where(k==t,B,0),k==t) if r[0]>most]; done=[]
+            if not R: break
+            for _,_,a,e in R:   # a, e = x, y of the ends
+                m=((a[0]+e[0])/2,(a[1]+e[1])/2)
+                if any(np.hypot(m[0]-u[0],m[1]-u[1])<14 for u in done): continue
+                done.append(m); v=np.array([-(e[1]-a[1]),e[0]-a[0]],float); v*=(28/c)/np.hypot(*v)*(1 if (len(done)+turn)%2 else -1)*(1 if turn<40 else 1.2+.4*np.sin(turn)); y0,x0=max(0,int(m[1])-10),max(0,int(m[0])-10); y,x=np.mgrid[y0:min(n,y0+21),x0:min(n,x0+21)]
+                w=np.exp(-((x-m[0])**2+(y-m[1])**2)/(2*(30/c)**2)); yy=np.clip((y+w*v[1]).round().astype(int),0,n-1); xx=np.clip((x+w*v[0]).round().astype(int),0,n-1); new=np.where((k[y,x]==t)&(k[yy,xx]==t),B[yy,xx],B[y,x]); B[y,x]=new
+        else: say and print('still straight in tier',t,len(R),round(R[0][0]))
+    return B
 if __name__=='__main__':
     o=[]
     for s in sys.argv[3:]:

@@ -1,5 +1,7 @@
 **Counted on the new 12 km land with the last crown, peak and dip (a changed copy in my tools, not the game's land), seeds 1 to 50.**
 
+**Newer:** the boss places were built again on 26 Dec, see [LD-REBUILD-1](../ld-rebuild-1/README.md). Places and rail below are the older ones.
+
 # LD-GIANT-6: the summit as the last biome, and eight boss places
 
 Level Designer, 26 Dec 2026. A study in my tools. Nothing was run in Unity and no game code was touched. It builds on [LD-GIANT-5](../ld-giant-5/README.md). The sub-biomes and the rail are on [the biome page](../ld-biome-1/12km/README.md).

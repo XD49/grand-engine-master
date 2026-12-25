@@ -403,3 +403,15 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - foundry.py makes the places, foundry_draw.py draws (map, front, five). WORK=25 is the deepest cut and highest pylon used on the pictures.
 - foundry.py still makes machine bases, relay posts, hot vents and a ring of pylons. Nobody has decided those. They are not on the pictures.
 - The Lead accepted the crown (add 311). Next by the Lead's note: boss places hard to see from 500 m, then Long Spur.
+
+
+## 26 Dec 2026: LD-REBUILD-1, the boss places built again on the Lead's picks
+
+- Read reports/level/ld-rebuild-1/README.md. The Lead's picks (600 m, rail 25 %, cut flat step) are not the director's answers yet. They are at the top of eight.py (HOLD, SEEN500, SPUR) and RAIL=25 or 6 in foundry.py.
+- eight.py bends the border before it judges a place. biomes12.py judges the finished map again and rebuilds it when a place fails ("made again").
+- 9 of 400 places are hard to see (was 103); 59 sit exactly on the limit, so a small change of the land will move the count.
+- The rail rule of 250 m from home is soft: seed 5 passes at 81 m.
+- Straight borders over 190 m remain only round the summit, as before.
+- The flat step is counted (gate50.py), not cut into the land.
+- see500.py: a 45 m stack on the highest ground leaves 9 of the OLD 400 places hard to see. Not counted on the new ones.
+- Waiting for the director: the three picks; all eight or one in each tier; what stops him at the summit.

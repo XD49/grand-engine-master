@@ -2,6 +2,8 @@
 
 Counted on the new 12 km land with the last crown (peak and dip), not on the game's land. The pictures use seeds 1, 5, 6, 8 and 12. The ground counts use seeds 1 to 50.
 
+**Newer:** the boss places were built again on 26 Dec, see [LD-REBUILD-1](../ld-rebuild-1/README.md). Places and rail below are the older ones.
+
 Nothing here is in the game. It follows [WORLD-RULES-1](../../lead/WORLD-RULES-1.md). What I picked myself is marked in part 6.
 
 ![The whole land](map_seed1.png)

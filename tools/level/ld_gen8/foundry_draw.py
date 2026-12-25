@@ -34,8 +34,16 @@ def poly(g,P,l,w,col=INK,dash=0):
     m=np.r_[0,np.cumsum(np.hypot(*np.diff(np.array(q),axis=0).T))]; q=np.array(q)
     for a in np.arange(0,m[-1],dash*2): b=np.linspace(a,min(a+dash,m[-1]),4); g.line(list(zip(np.interp(b,m,q[:,0]),np.interp(b,m,q[:,1]))),fill=col,width=w)
 DARK=(150,62,40)
-def daughters(g,P,o,r=20):
+def daughters(g,P,o,r=20,reach=0):
+    if reach:
+        for v in o['daughters'].values(): x,y=P(v['at']); g.ellipse((x-reach,y-reach,x+reach,y+reach),outline=(170,120,104),width=2)
     for n,(b,v) in enumerate(sorted(o['daughters'].items())): dot(g,P(v['at']),str(n+1),r,DARK,(255,255,255),size=int(r*1.35))
+def breaks(g,P,o,r):
+    for v in o['rail'].values():
+        for q in v['broken']: x,y=P(q); g.line((x-r,y-r,x+r,y+r),fill=(250,250,250),width=max(4,r)); g.line((x-r,y-r,x+r,y+r),fill=(200,40,30),width=max(2,r//2)); g.line((x-r,y+r,x+r,y-r),fill=(200,40,30),width=max(2,r//2))
+def yard(g,P,o,r):
+    if not o['hub_down']: return
+    x,y=P(o['hub']); g.rectangle((x-r,y-r,x+r,y+r),fill=(94,70,52),outline=(255,255,255),width=2)
 REM=[106,107,201,202,203,204,205,206]
 def gate(g,P,o,r=15): x,y=P(o['gate']); g.polygon([(x-r,y+r*.7),(x-r,y-r*.8),(x+r,y-r*.8),(x+r,y+r*.7)],fill=INK,outline=(255,255,255)); g.text((x,y),'M',font=F(int(r*1.35),True),fill=(255,255,255),anchor='mm')
 def home(g,P,J,r=10): x,y=P(J['start']); g.rectangle((x-r,y-r,x+r,y+r),fill=(40,110,190),outline=(255,255,255),width=2)
@@ -52,28 +60,42 @@ def key(g,x,y,sw,t):
     elif sw[0]=='line': g.line((x,y+19,x+34,y+19),fill=sw[1],width=6)
     elif sw[0]=='dash': [g.line((x+a,y+19,x+a+8,y+19),fill=sw[1],width=5) for a in(0,13,26)]
     elif sw[0]=='dots': [g.ellipse((x+a,y+15,x+a+7,y+22),fill=sw[1]) for a in(0,13,26)]
+    elif sw[0]=='x': g.line((x+6,y+8,x+28,y+30),fill=(200,40,30),width=5); g.line((x+6,y+30,x+28,y+8),fill=(200,40,30),width=5)
+    elif sw[0]=='ring': g.ellipse((x+1,y+3,x+33,y+35),outline=(170,120,104),width=3)
     else: dot(g,(x+17,y+19),sw[1],15,sw[2],sw[3],sq=sw[0]=='sq')
     text(g,x+46,y,t,25)
 def big(s,near=False):
-    z,f,o,J=load(s); w=1048; top=110; box=window(J,1700) if near else (0,N,0,N); a,b,c,e=box; im=Image.new('RGB',(W,top+w+620),BG); g=ImageDraw.Draw(im); head(g,f'The front round home, seed {s}' if near else f'The mother and her eight daughters, seed {s}',SUB+' My own study.'); P=lambda i:(16+(i[1]+.5-c)/(e-c)*w,top+w-(i[0]+.5-a)/(b-a)*w)
-    m=Image.new('RGB',(W,top+w),BG); m.paste(img(base(z,f),box,w),(16,top)); h=ImageDraw.Draw(m); lines(h,P,o,1.6 if near else .8); remains(h,P,o,22 if near else 11); daughters(h,P,o,26 if near else 19); gate(h,P,o,24 if near else 17); home(h,P,J,16 if near else 11); im.paste(m.crop((16,top,16+w,top+w)),(16,top))
-    y=top+w+14; L=[(('box',(40,110,190)),'Home'),(('sq','M',INK,(255,255,255)),"The mother's gate"),(('dot','1',DARK,(255,255,255)),'A daughter'),(('line',(94,70,52)),'Rail'),(('dash',(36,44,66)),'Mast line'),(('box',LAY[101]),"The mother's wall"),(('box',LAY[102]),'Kill ground'),(('box',LAY[103]),'Trenches')]
+    z,f,o,J=load(s); w=1048; top=110; box=window(J,1700) if near else (0,N,0,N); a,b,c,e=box; H=top+w+20; im=Image.new('RGB',(W,H+700),BG); g=ImageDraw.Draw(im); head(g,f'The front round home, seed {s}' if near else f'The mother and her eight daughters, seed {s}',SUB+' My own study.'); P=lambda i:(16+(i[1]+.5-c)/(e-c)*w,top+w-(i[0]+.5-a)/(b-a)*w); k=w/((e-c)*C)
+    m=Image.new('RGB',(W,top+w),BG); m.paste(img(base(z,f),box,w),(16,top)); h=ImageDraw.Draw(m); lines(h,P,o,1.6 if near else .8); breaks(h,P,o,12 if near else 7); yard(h,P,o,13 if near else 8)
+    bat=[v for v in o['sites'] if v['code']==108]
+    if near: [dot(h,P(v['at']),'B',22,(60,64,72),(255,255,255),sq=True,size=30) for v in bat]
+    remains(h,P,o,22 if near else 11); daughters(h,P,o,26 if near else 19,800*k); gate(h,P,o,24 if near else 17); home(h,P,J,16 if near else 11); im.paste(m.crop((16,top,16+w,top+w)),(16,top))
+    y=H; L=[(('box',(40,110,190)),'Home'),(('sq','M',INK,(255,255,255)),"The mother's gate"),(('dot','1',DARK,(255,255,255)),'A daughter'),(('line',(94,70,52)),'Rail'),(('x',),'The rail is broken here *'),(('dash',(36,44,66)),'Mast line'),(('ring',),'How far patrols go, 800 m *'),(('box',LAY[101]),"The mother's wall"),(('box',LAY[102]),'Kill ground *'),(('box',LAY[103]),'Trenches *')]
     for n,(q,t) in enumerate(L): key(g,20,y+n*40,q,t)
-    if near: R=[(('dot',MARK[q][0],(236,226,206),INK),MARK[q][1]) for q in REM if any(v['code']==q and a<=v['at'][0]<b and c<=v['at'][1]<e for v in o['sites'])]; [key(g,480,y+n*40,q,t) for n,(q,t) in enumerate(R)]; end=[f'{(b-a)*C/1000:.1f} km across. Letters are what the rebels and the old world left.']
+    if near: R=[(('dot',MARK[q][0],(236,226,206),INK),MARK[q][1]+' *') for q in REM if any(v['code']==q for v in o['sites'])]+[(('sq','B',(60,64,72),(255,255,255)),'Old gun pit on the ridge *')]; [key(g,480,y+n*40,q,t) for n,(q,t) in enumerate(R)]; end=[f'{(b-a)*C/1000:.1f} km across. * My own pick, not decided.','S lies outside this picture, see the big map.']
     else:
-        for n,(q,v) in enumerate(sorted(o['daughters'].items())): key(g,480,y+n*40,('dot',str(n+1),DARK,(255,255,255)),f"{v['place']}, tier {int(q)//10}, {v['walk']/1000:.1f} km on foot")
-        end=['Greys are the four tiers, darker is harder. Purple is the summit.','The blizzard ring starts at the edge of the land.','Letters are the rebel remains. The next picture names most of them.','S staging ground, l line of the retreat.']
-    for n,t in enumerate(end): text(g,20,y+336+n*34,t)
-    im=im.crop((0,0,W,y+336+34*len(end)+14)); im.save(f'{OUT}/'+(f'front_seed{s}.png' if near else f'map_seed{s}.png')); print(im.size)
-def five(seeds):
-    w=520; rows=(len(seeds)+2)//2; im=Image.new('RGB',(W,116+rows*(w+48)),BG); g=ImageDraw.Draw(im); head(g,'The same rules on five seeds',SUB+' My own study.')
+        for n,(q,v) in enumerate(sorted(o['daughters'].items())): key(g,480,y+n*40,('dot',str(n+1),DARK,(255,255,255)),f"{v['place']}, {v['walk']/1000:.1f} km on foot")
+        g.text((480,y+336),'1 and 2 are tier 1, 3 and 4 tier 2,',font=F(25),fill=INK); g.text((480,y+370),'5 and 6 tier 3, 7 and 8 tier 4.',font=F(25),fill=INK)
+        end=['* My own pick, not decided.','Greys are the four tiers, darker is harder. Purple is the summit.','Small letters are the rebel remains *, named on the next picture.']
+    y+=len(L)*40+10
+    for n,t in enumerate(end): text(g,20,y+n*34,t)
+    im=im.crop((0,0,W,y+34*len(end)+14)); im.save(f'{OUT}/'+(f'front_seed{s}.png' if near else f'map_seed{s}.png')); print(im.size)
+def five(seeds):   # four small maps beside the large one
+    w=520; rows=(len(seeds)+1)//2; im=Image.new('RGB',(W,116+rows*(w+48)+250),BG); g=ImageDraw.Draw(im); head(g,f'The same rules on {len(seeds)} more seeds',SUB+' My own study.')
     for n,s in enumerate(seeds):
-        z,f,o,J=load(s); x=12+(n%2)*(w+16); y=112+(n//2)*(w+48); text(g,x+2,y,f'Seed {s}',28,True); m=Image.fromarray(np.asarray(img(base(z,f),(0,N,0,N),w))); h=ImageDraw.Draw(m); P=lambda i:((i[1]+.5)/N*w,w-(i[0]+.5)/N*w); lines(h,P,o,.45); daughters(h,P,o,14); gate(h,P,o,13); home(h,P,J,7); im.paste(m,(x,y+42))
-    x=12+(len(seeds)%2)*(w+16); y=112+(len(seeds)//2)*(w+48)+42
-    if len(seeds)%2:
-        for n,(q,t) in enumerate([(('box',(40,110,190)),'Home'),(('sq','M',INK,(255,255,255)),"The mother's gate"),(('dot','1',DARK,(255,255,255)),'A daughter, 1 to 8'),(('line',(94,70,52)),'Rail'),(('dash',(36,44,66)),'Mast line'),(('box',LAY[102]),'Kill ground and trenches'),(('box',(122,74,132)),'Summit')]): key(g,x+20,y+20+n*48,q,t)
-        text(g,x+20,y+376,'1 and 2 are tier 1, 7 and 8 tier 4.',25); text(g,x+20,y+410,'Each map is 12 km across.',25)
-    im.save(f'{OUT}/five_seeds.png'); print(im.size)
+        z,f,o,J=load(s); x=12+(n%2)*(w+16); y=112+(n//2)*(w+48); text(g,x+2,y,f'Seed {s}',28,True); m=Image.fromarray(np.asarray(img(base(z,f),(0,N,0,N),w))); h=ImageDraw.Draw(m); P=lambda i:((i[1]+.5)/N*w,w-(i[0]+.5)/N*w); lines(h,P,o,.45); breaks(h,P,o,4); yard(h,P,o,5); daughters(h,P,o,14); gate(h,P,o,13); home(h,P,J,7); im.paste(m,(x,y+42))
+    y=116+rows*(w+48)+6; L=[(('box',(40,110,190)),'Home'),(('sq','M',INK,(255,255,255)),"The mother's gate"),(('dot','1',DARK,(255,255,255)),'A daughter'),(('line',(94,70,52)),'Rail'),(('dash',(36,44,66)),'Mast line'),(('x',),'The rail is broken *'),(('box',(122,74,132)),'Summit')]
+    for n,(q,t) in enumerate(L): key(g,20+(n%2)*530,y+n//2*42,q,t)
+    text(g,20,y+176,'Each map is 12 km across. * My own pick, not decided.'); im.save(f'{OUT}/five_seeds.png'); print(im.size)
+def close(s):   # each daughter as a footprint: gate side, rail and masts
+    z,f,o,J=load(s); w=254; r=200; im=Image.new('RGB',(W,130+2*(w+100)+190),BG); g=ImageDraw.Draw(im); head(g,f'The eight footprints, seed {s}',SUB+' My own study.'); up=z['up']; q=np.linspace(-r,r,w)
+    from scipy.ndimage import map_coordinates
+    for n,(b,v) in enumerate(sorted(o['daughters'].items())):
+        x0=16+(n%4)*(w+11); y0=130+(n//4)*(w+100); Y,X=np.meshgrid(v['at'][0]+q/C,v['at'][1]+q/C,indexing='ij'); h=map_coordinates(up,[Y,X],order=1,mode='nearest'); gz,gx=np.gradient(h,2*r/w); t=np.clip(1+.55*(gx-gz)*.6/np.sqrt(1+gx**2+gz**2),.6,1.2); I=np.full((w,w,3),222.)*t[...,None]; I[(h%10)<np.hypot(gx,gz)*2*r/w*1.1]*=.82; m=Image.fromarray(np.clip(I,0,255).astype('u1')[::-1]); D=ImageDraw.Draw(m); k=w/(2*r); at=lambda a,d_:(w/2+np.sin(np.radians(a))*d_*k,w/2-np.cos(np.radians(a))*d_*k); P=lambda i:(w/2+(i[1]-v['at'][1])*C*k,w/2-(i[0]-v['at'][0])*C*k)
+        for a in o['rail'].values(): D.line([P(i) for i in a['line']],fill=(94,70,52),width=6,joint='curve')
+        if v['mast_in'] is not None: [D.line([at(v['mast_in'],d_),at(v['mast_in'],d_+12)],fill=(36,44,66),width=4) for d_ in range(40,300,24)]
+        S_=40; a=v['gate_side']; c_=lambda dx,dy:(w/2+(dx*np.cos(np.radians(a))+dy*np.sin(np.radians(a)))*k,w/2-(-dx*np.sin(np.radians(a))+dy*np.cos(np.radians(a)))*k); D.polygon([c_(-S_,-S_),c_(S_,-S_),c_(S_,S_),c_(-S_,S_)],fill=DARK,outline=INK); D.polygon([c_(-12,S_-8),c_(12,S_-8),c_(12,S_+10),c_(-12,S_+10)],fill=(255,255,255),outline=INK); im.paste(m,(x0,y0+36)); text(g,x0,y0,f"{n+1} {v['place']}",25,True); R=o['rail'].get(b); text(g,x0,y0+w+40,'no station' if not R else f"rail stops {R['station']} m away" if R['station']>40 else 'rail to the door',22)
+    y=130+2*(w+100)+4; key(g,20,y,('box',DARK),'Footprint, 80 m *'); key(g,20,y+42,('box',(255,255,255)),'Gate, on the side he walks in from *'); key(g,560,y+42,('line',(94,70,52)),'Rail'); key(g,20,y+84,('dash',(36,44,66)),'Mast line'); text(g,20,y+128,'Each square is 400 m wide. Thin lines: each 10 m of height. * My own pick.',24); im.save(f'{OUT}/daughters_seed{s}.png'); print(im.size)
 def window(J,r=2600): h=int(r/C); i,j=J['start']; a=int(np.clip(i-h,0,N-2*h)); c=int(np.clip(j-h,0,N-2*h)); return a,a+2*h,c,c+2*h
 def walkmap(g,im,I,box,xy,w,J,o,key_,small=False):
     im.paste(img(I,box,w),xy); a,b,c,e=box; P=lambda i:(xy[0]+(i[1]+.5-c)/(e-c)*w,xy[1]+w-(i[0]+.5-a)/(b-a)*w)
@@ -108,6 +130,7 @@ def strip(s):
 if KIND=='map': [big(s) for s in SEEDS]
 if KIND=='front': [big(s,True) for s in SEEDS]
 if KIND=='five': five(SEEDS)
+if KIND=='close': [close(s) for s in SEEDS]
 if KIND=='walks': [walks(s) for s in SEEDS]
 if KIND=='strip': [strip(s) for s in SEEDS]
 if KIND=='six': six(SEEDS)

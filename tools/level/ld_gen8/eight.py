@@ -1,5 +1,5 @@
 # LD-GIANT-6: the summit as its own biome, and eight one-of-a-kind boss places, two in each tier. No chance: the same land always gives the same places
-import heapq; import numpy as np; from scipy.ndimage import maximum_filter,uniform_filter,gaussian_filter,label,binary_fill_holes,distance_transform_edt as EDT; from scipy.spatial import cKDTree; from landform import forms
+import heapq; import numpy as np; from scipy.ndimage import map_coordinates,maximum_filter,uniform_filter,gaussian_filter,label,binary_fill_holes,distance_transform_edt as EDT; from scipy.spatial import cKDTree; from landform import forms
 BAND=973; RISE=50   # the cliff band is drawn from 985 m over the lowest gap; after the wear its foot lies about here. Its height, m
 SUMMIT=50
 PLACES={17:('The Cut','cut',50),18:('Still Lake','lake',60),27:('Great Step','shelf',45),28:('Lone Hill','hill',45),37:('Closed Bowl','bowl',35),38:('Wind Gap','pass',35),47:('White Table','table',25),48:('Long Spur','spur',50)}   # code: working name, kind of land, the least a spot must show of it, m. x7 = on the way out, x8 = off the path
@@ -20,6 +20,8 @@ def way(d,i):   # the shortest walk from the start to a spot, down the walk fiel
         else: raise RuntimeError(f'no way home from {i}')
         z,x=j; o.append((z,x))
     return np.array(o)
+def bent(g,ok):   # the place's own edge without long straight runs, so that the finished map leaves it as it is
+    from border_straight import unstraight; w=max(g.shape)+12; B=np.zeros((w,w),'i2'); k=np.zeros((w,w),'i1'); s=np.s_[6:6+g.shape[0],6:6+g.shape[1]]; k[s]=ok; B[s]=np.where(g,2,1)*ok; return (unstraight(B,k,say=False)==2)[s]
 def grow(d,kind,i,ok,ha=HA):   # the place itself: the ground that belongs to the landform first, never farther than WIDE from its heart, until it holds ha
     c=d['cell']; r=int(WIDE/c)+3; z0,x0=max(0,i[0]-r),max(0,i[1]-r); sl=np.s_[z0:i[0]+r+1,x0:i[1]+r+1]; up=gaussian_filter(d['up'][sl],1.5); ok=ok[sl]; h0=up[i[0]-z0,i[1]-x0]; z,x=np.indices(up.shape); D=np.hypot(z-(i[0]-z0),x-(i[1]-x0))*c; s=uniform_filter(d['sl'].reshape(d['L'].shape)[sl].astype('f4'),5)
     foot=(d['k']==1)[sl]; v={'lake':lambda:EDT(~(d['icethick'][sl]>.4))*c*1.,'hill':lambda:h0-up,'spur':lambda:h0-up,'bowl':lambda:up-h0,'cut':lambda:up-h0,'shelf':lambda:s*4,'table':lambda:s*4,'pass':lambda:np.abs(up-h0)}[kind](); v=v+.22*D+45.*~foot; ok=ok&(D<=WIDE); q=[(0.,i[0]-z0,i[1]-x0)]; got=np.zeros(up.shape,bool); seen=got.copy(); seen[q[0][1:]]=True; left=int(ha*1e4/c/c)
@@ -27,7 +29,7 @@ def grow(d,kind,i,ok,ha=HA):   # the place itself: the ground that belongs to th
         _,a,b=heapq.heappop(q); got[a,b]=True; left-=1
         for y,w in((a-1,b),(a+1,b),(a,b-1),(a,b+1)):
             if 0<=y<up.shape[0] and 0<=w<up.shape[1] and ok[y,w] and not seen[y,w]: seen[y,w]=True; heapq.heappush(q,(float(v[y,w]),y,w))
-    g=(gaussian_filter(got.astype('f4'),2.2)>.5)&ok; lab,n=label(g); g=lab==np.bincount(lab.ravel())[1:].argmax()+1 if n else got; m=np.zeros(d['L'].shape,bool); m[sl]=binary_fill_holes(g)&ok; return m
+    g=(gaussian_filter(got.astype('f4'),2.2)>.5)&ok; lab,n=label(g); g=lab==np.bincount(lab.ravel())[1:].argmax()+1 if n else got; g=binary_fill_holes(g)&ok; m=np.zeros(d['L'].shape,bool); m[sl]=bent(g,ok); return m
 def afoot(d,W,i):   # the shortest walk from the start to a spot, on foot all the way
     import cross; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import dijkstra
     ix,no,r,c,w=cross.edges(W,d['H']); P=dijkstra(coo_matrix((w,(r,c)),shape=(len(ix),)*2).tocsr(),directed=False,indices=no[d['i']],return_predecessors=True)[1]; q=[no[tuple(i)]]
@@ -41,6 +43,31 @@ def visible(d,z,x):   # the % of eyes, 1.7 m up and 500 m away all round, that s
     if not len(ez): return 0
     i=np.arange(40); r=200/c*np.sqrt((i+.5)/40); f=i*2.39996; pz=np.clip((z+r*np.sin(f)).round().astype(int),0,n-1); px=np.clip((x+r*np.cos(f)).round().astype(int),0,n-1); q=np.linspace(0,1,42)[1:-1][:,None,None]
     Z=(ez[:,None]+(pz-ez[:,None])*q).round().astype(int); X=(ex[:,None]+(px-ex[:,None])*q).round().astype(int); h=up[ez,ex][:,None]+1.7; return round(float(((up[Z,X]<=h+(up[pz,px]+.5-h)*q).all(0).mean(1)>=SEEN).mean()*100))
+MOUTH=((150.,690.),(20.,1050.)); TOPWALL=40   # the mother's wall: the pocket's lower end in the massif's own axes; m of wall
+HOLD=600; SEEN500=25; SPUR=.8   # LEAD'S PICKS, not decided: no place within HOLD m of the mother's gate; at least SEEN500 % of the eyes at 500 m see the finished place; Long Spur is at least SPUR walkable
+def dam(d,TOPWALL=TOPWALL):   # the wall stands across the pocket's lower end, where the gap between ground TOPWALL m higher on both sides is narrowest
+    C=d['n']*d['cell']/2; p=d['S']['peak']; a=np.arctan2(p[1]-C,p[0]-C); ca,sa=np.cos(a),np.sin(a); f=lambda q:np.stack([C+1700*ca+q[...,0]*sa-q[...,1]*ca,C+1700*sa-q[...,0]*ca-q[...,1]*sa],-1); c=d['cell']; h=lambda P:map_coordinates(d['up'],[P[:,1]/c-.5,P[:,0]/c-.5],order=1,mode='nearest')
+    A,B=map(np.array,MOUTH); t=(B-A)/np.hypot(*(B-A)); nn=np.array((-t[1],t[0])); best=None; q=np.arange(-700,701,5.)
+    for along in np.arange(0,261,10.):
+        for tilt in(-.35,-.17,0,.17,.35):
+            m=nn*np.cos(tilt)+t*np.sin(tilt); P=f(B+t*along+q[:,None]*m); y=h(P); mid=np.flatnonzero(np.abs(q)<=180); j=mid[y[mid].argmin()]; l=np.flatnonzero(y[:j]>=y[j]+TOPWALL); r=np.flatnonzero(y[j:]>=y[j]+TOPWALL)
+            if len(l) and len(r):
+                w=(j+r[0]-l[-1])*5.
+                v=w if w>=200 else 200+3*(200-w)   # a gorge under 200 m is no fortress wall
+                if best is None or v<best[-1]: best=(w,P[l[-1]],P[j+r[0]],P[j],float(y[j]),along,f(B+t*(along+60)+q[j]*nn)-f(B+t*along+q[j]*nn),v)
+    return (*best[:-1],TOPWALL) if best else (dam(d,TOPWALL-5) if TOPWALL>15 else None)   # if the valley sides are lower, the wall is lower
+def seen(d,g):   # the % of 24 eyes, 1.7 m up, 500 m from the middle of a finished place, that see a tenth of its ground or more
+    c=d['cell']; up=d['up']; z,x=np.nonzero(g); cz,cx=z.mean(),x.mean(); pick=np.linspace(0,len(z)-1,60).astype(int); o=[]; q=np.linspace(0,1,52)[1:-1][:,None]
+    for a in np.arange(24)*np.pi/12:
+        ez,ex=cz+500/c*np.sin(a),cx+500/c*np.cos(a)
+        if not(0<=ez<g.shape[0]-1 and 0<=ex<g.shape[1]-1) or not d['L'][int(ez),int(ex)]: continue
+        h=up[int(ez),int(ex)]+1.7; H=up[(ez+(z[pick]-ez)*q).round().astype(int),(ex+(x[pick]-ex)*q).round().astype(int)]; o.append((H<=h+(up[z[pick],x[pick]]+.5-h)*q).all(0).mean()>=SEEN)
+    return round(float(np.mean(o))*100) if o else 0
+def fit(d,b,g,i,gate,see,spur):   # does the finished place keep the four rules
+    if onfoot(d,g,i)<(spur if b==48 else WALK): return False
+    z,x=np.nonzero(g); return np.hypot((x+.5)*d['cell']-gate[0],(z+.5)*d['cell']-gate[1]).min()>=HOLD and seen(d,g)>=see
+def broken(d,B):   # the places of a finished map that no longer keep the rules they were picked by
+    gate=dam(d)[3]; return [(b,*map(int,v['spot'])) for b,v in d['eight'].items() if not (B[tuple(v['spot'])]==b and fit(d,b,B==b,v['spot'],gate,*TRY[v['step']][2:]))]
 def spread(v,most,each):   # the best ones, but only a few for each set of sectors, so the search keeps ways that lie apart
     n={}; o=[]
     for u in sorted(v,key=lambda u:-u[0]):
@@ -48,17 +75,18 @@ def spread(v,most,each):   # the best ones, but only a few for each set of secto
         if n[s]<=each: o.append(u)
         if len(o)>=most: break
     return o
-def eight(d,k,foot,say=False):   # the limits are eased in two steps only if no set of eight fits
-    for ease in(1.,.85,.7):
-        o,p=pick8(d,k,foot,ease,say)
-        if o: [v.update(ease=ease) for v in o.values()]; return o,p
+TRY=((1.,260,SEEN500,SPUR),(.85,260,SEEN500,SPUR),(.7,260,SEEN500,SPUR),(.7,900,SEEN500,SPUR),(.7,900,18,.7),(.7,900,12,.6))   # share of the landform's least, spots looked at, view from 500 m, Long Spur's walking. The 600 m to the mother's gate is never eased
+def eight(d,k,foot,say=False):   # the next step is taken only if no set of eight fits
+    for n,(ease,pool,see,spur) in enumerate(TRY):
+        o,p=pick8(d,k,foot,ease,say,pool,see,spur)
+        if o: [v.update(ease=ease,step=n) for v in o.values()]; return o,p
     return o,p
-def pick8(d,k,foot,ease,say):   # k = tiers, foot = the summit's mask. Returns the eight spots, or None and why
-    c=d['cell']; F=forms(d); t=d['t']; W=d['k']==1; share={n:uniform_filter((k==n).astype('f4'),int(520/c)|1) for n in(1,2,3,4)}; C={}
+def pick8(d,k,foot,ease,say=False,pool=260,see=SEEN500,spur=SPUR):   # k = tiers, foot = the summit's mask. Returns the eight spots, or None and why
+    c=d['cell']; F=forms(d); t=d['t']; W=d['k']==1; share={n:uniform_filter((k==n).astype('f4'),int(520/c)|1) for n in(1,2,3,4)}; C={}; gate=dam(d)[3]
     for b,(name,kind,least) in PLACES.items():
         least=least*ease
-        v=np.where((k==b//10)&W&(share[b//10]>=.6),F[kind],-999.); g=10; n=v.shape[0]//g; w=v[:n*g,:n*g].reshape(n,g,n,g).transpose(0,2,1,3).reshape(n,n,-1); a=w.argmax(-1); u=w.max(-1); zz,xx=np.nonzero(u>=least); pk=np.c_[zz*g+a[zz,xx]//g,xx*g+a[zz,xx]%g]; q=[(min(1.,(v[z,x]-least)/(FULL[kind]-least)),int(z),int(x),float(t[z,x]),int(sector(d,z,x)),float(v[z,x])) for z,x in pk]; q=[u for u in q if b!=17 or GATE1[0]<=u[3]<=GATE1[1]]; q=sorted(q,reverse=True)[:260]; w=[visible(d,u[1],u[2]) for u in q]; C[b]=sorted([(.6*u[0]+.4*min(1,y/70),)+u[1:]+(y,) for u,y in zip(q,w) if y>=LEAST*ease],reverse=True)
-        C[b]=[u for u in C[b] if onfoot(d,grow(d,kind,u[1:3],k==b//10),u[1:3])>=WALK]
+        v=np.where((k==b//10)&W&(share[b//10]>=.6),F[kind],-999.); g=10; n=v.shape[0]//g; w=v[:n*g,:n*g].reshape(n,g,n,g).transpose(0,2,1,3).reshape(n,n,-1); a=w.argmax(-1); u=w.max(-1); zz,xx=np.nonzero(u>=least); pk=np.c_[zz*g+a[zz,xx]//g,xx*g+a[zz,xx]%g]; q=[(min(1.,(v[z,x]-least)/(FULL[kind]-least)),int(z),int(x),float(t[z,x]),int(sector(d,z,x)),float(v[z,x])) for z,x in pk]; q=[u for u in q if b!=17 or GATE1[0]<=u[3]<=GATE1[1]]; q=sorted(q,reverse=True)[:pool]; w=[visible(d,u[1],u[2]) for u in q]; C[b]=sorted([(.6*u[0]+.4*min(1,y/70),)+u[1:]+(y,) for u,y in zip(q,w) if y>=LEAST*ease],reverse=True)
+        C[b]=[u for u in C[b] if (b,u[1],u[2]) not in d.get('ban',()) and fit(d,b,grow(d,kind,u[1:3],k==b//10),u[1:3],gate,see,spur)]
     if say: print({PLACES[b][0]:len(v) for b,v in C.items()})
     top=d['S']['peak']; top=(int(top[1]/c),int(top[0]/c)); assert np.isfinite(t[top]); e=np.argwhere(W); ways=[way(d,top),afoot(d,W,tuple(e[np.hypot(*(e-top).T).argmin()]))]   # the quickest way to the tower, hands and all, and the walk to the ground on foot nearest to it. Both on every seed
     def fits(o,b,q):

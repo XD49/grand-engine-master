@@ -1,5 +1,7 @@
 **Counted on the new 12 km land with the LD-GIANT-6 mountain, peak and dip (a changed copy in my tools, not the game's land), seeds 1 to 50.**
 
+**Newer:** the boss places were built again on 26 Dec, see [LD-REBUILD-1](../../ld-rebuild-1/README.md). Places and rail below are the older ones.
+
 # LD-BIOME-1 at 12 km: four tiers, 15 sub-biomes, eight boss places and the summit
 
 Level Designer, 26 Dec 2026. A study in my tools. This is the eighth version at 12 km. The summit, the boss places and the crown are on [LD-GIANT-6](../../ld-giant-6/README.md).
