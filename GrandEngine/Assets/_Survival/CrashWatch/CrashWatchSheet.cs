@@ -19,7 +19,8 @@ namespace GE.Survival.CrashWatch
     // StreamingAssets/Balance/numbers.csv, a copy of numbers.csv there.
     //   WHEN   as the crash world is switched on (after the scene's Awakes, before its Starts); what is made later gets its numbers where it is made (Made).
     //   HOW    one table (Homes): a name, how to read it, how to write it. A number that is already the file's is not written at all.
-    //   FAULTS a bad row refuses the whole file: the game keeps its own numbers, and the panel names the row.
+    //   FAULTS a bad row refuses the whole file: the game takes the last good file of this PC instead (none yet: its own numbers), and the panel names the row.
+    //          The last good file is a copy in Application.persistentDataPath, made whenever the game's own file loads. A test file (-sheetFile) is never kept there.
     //   BACK   one second in, every number is read back from where the game uses it; the check.* rows are worked out with the game's own functions.
     // Only the crash world uses it: the other scenes and playgrounds keep their own numbers. Nothing is saved: a shared asset gets its own numbers back at the end of Play.
     public sealed class CrashWatchSheet : MonoBehaviour
@@ -125,6 +126,7 @@ namespace GE.Survival.CrashWatch
             H<CampSettings>("soldier.cloth_least", s => s.frozen.scrapsPerBody.x, (s, v) => s.frozen.scrapsPerBody.x = R(v));
             H<CampSettings>("soldier.cloth_most", s => s.frozen.scrapsPerBody.y, (s, v) => s.frozen.scrapsPerBody.y = R(v));
             H<CampSettings>("clothes.cloth", s => s.frozen.scrapsForClothes, (s, v) => s.frozen.scrapsForClothes = R(v));
+            H<CampSettings>("clothes.cloth_no_coat", s => s.frozen.scrapsNoCoat, (s, v) => s.frozen.scrapsNoCoat = R(v));
             // the small machines
             H<CrashWatchSettings>("swarm.health", s => s.raidHp, (s, v) => s.raidHp = v);
             H<CrashWatchSettings>("swarm.health", s => s.patrolHp, (s, v) => s.patrolHp = v); // one machine, one health (director 12-25): raid and patrol
@@ -232,18 +234,25 @@ namespace GE.Survival.CrashWatch
         {
             if (I || SwitchedOff) return; I = r.gameObject.AddComponent<CrashWatchSheet>(); I.r = r; I.Load();
         }
-        CrashWatchRig r;
+        CrashWatchRig r; public readonly List<string> FileFaults = new List<string>(); public bool LastGood { get; private set; } public string NoLast = ""; // the file was refused: why; the last good one is in use, or why not
         void Load()
         {
             From = Arg("-sheetFile") ?? Path.Combine(Application.streamingAssetsPath, FileName);
             if (!File.Exists(From)) { Data = new Sheet { Refused = true }; Data.Faults.Add("no file at " + From); }
             else try { Data = Parse(File.ReadAllText(From)); } catch (Exception e) { Data = new Sheet { Refused = true }; Data.Faults.Add("the file cannot be read: " + e.Message); }
+            string last = Arg("-sheetLast"), keep = last ?? Path.Combine(Application.persistentDataPath, "Balance", "numbers_last_good.csv");
+            if (Data.Refused)
+            {
+                FileFaults.AddRange(Data.Faults); Debug.LogWarning($"SHEET REFUSED: {From}. {string.Join("; ", FileFaults)}"); Sheet old = null; string why = "there is none on this PC yet";
+                try { if (File.Exists(keep)) { old = Parse(File.ReadAllText(keep)); if (old.Refused) why = "it does not fit this game any more: " + string.Join("; ", old.Faults); } } catch (Exception e) { old = null; why = "it cannot be read: " + e.Message; }
+                if (old != null && !old.Refused) { Data = old; LastGood = true; Debug.LogWarning($"SHEET the last good file is used instead, of {Data.Date}: {keep}"); } else { NoLast = why; Debug.LogWarning($"SHEET no last good file ({why}): the game keeps its own numbers"); return; }
+            }
+            else if (last != null || Arg("-sheetFile") == null) try { Directory.CreateDirectory(Path.GetDirectoryName(keep)); File.Copy(From, keep, true); } catch (Exception e) { Debug.LogWarning("SHEET the last good file could not be kept: " + e.Message); }
             foreach (var u in Data.Unknown) Debug.LogWarning($"SHEET a name the game does not know: {u}");
             foreach (var u in Data.NotInSheet) Debug.LogWarning($"SHEET not in the sheet, the game keeps its own: {u}");
-            if (Data.Refused) { Debug.LogWarning($"SHEET REFUSED, the game keeps its own numbers. {string.Join("; ", Data.Faults)}"); return; }
             RaidClock.OnMade += Apply; RaidClock.OnPlain += Apply; SwarmBreaker.OnMade += Apply; hooked = true;
             var done = new HashSet<Type>(); foreach (var h in homes) if (done.Add(h.On)) foreach (var o in Live(h.On)) Write(o, true);
-            Debug.Log($"SHEET {Data.Date} loaded: {Data.Numbers.Count} numbers, {Written} of them written (the others were the file's already); {From}");
+            Debug.Log($"SHEET {Data.Date} loaded: {Data.Numbers.Count} numbers, {Written} of them written (the others were the file's already); {(LastGood ? keep : From)}");
         }
         bool hooked;
         void Write(object o, bool keepUndo)
@@ -370,7 +379,7 @@ namespace GE.Survival.CrashWatch
         public string Text()
         {
             var b = new System.Text.StringBuilder(); b.Append("balance sheet ").Append(Data.Date).Append("   (F12)\n");
-            if (Data.Refused) { b.Append("REFUSED: the game keeps its own numbers\n"); Some(b, Data.Faults); return b.ToString(); }
+            if (FileFaults.Count > 0) { b.Append("THE FILE IS REFUSED: ").Append(LastGood ? "the last good one is in use, of " + Data.Date : "the game keeps its own numbers (no last good file: " + NoLast + ")").Append('\n'); Some(b, FileFaults); } if (Data.Refused) return b.ToString();
             b.Append($"{Data.Numbers.Count} numbers loaded, {ReadAs.Count - Off.Count} read back right"); int w = Waiting().Count; if (w > 0) b.Append($", {w} wait for their machine"); b.Append('\n');
             if (Off.Count > 0) { b.Append("NOT the file's number in the game:\n"); Some(b, Pairs(Off)); }
             if (Data.Unknown.Count > 0) { b.Append("names the game does not know:\n"); Some(b, Data.Unknown); }

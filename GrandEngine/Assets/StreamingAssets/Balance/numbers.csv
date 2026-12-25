@@ -48,6 +48,7 @@ soldier.food_share,0.25,share,0,1
 soldier.cloth_least,1,cloth,0,10
 soldier.cloth_most,2,cloth,0,10
 clothes.cloth,3,cloth,1,50
+clothes.cloth_no_coat,6,cloth,1,50
 swarm.health,20,health,1,500
 swarm.bite,14,health,0,100
 patrol.bite,8,health,0,100

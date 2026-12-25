@@ -12,6 +12,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     //   (nothing)      today's file: every home, the check rows, the faults, then a real raid: hits to kill
     //   -sheetOff      the game without the file: every home, and the same hits
     //   -sheetFile F   another file (its numbers are what every home must read)
+    //   -sheetLast F   the last good file's place (a test's own); -cwSheetLast: the file given is bad, the last good one must be in use
     //   -cwSheetTag X  a name for the facts; -cwSheetHomes: the homes only, no raid
     public static partial class CwProbe
     {
@@ -38,7 +39,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var snap = CrashWatchSheet.Snapshot(); Say($"--- the homes: {CrashWatchSheet.NameCount} numbers in {CrashWatchSheet.HomeCount} homes ---"); foreach (var k in snap) Say($"HOME {k.Key} = {k.Value}");
             if (!offS)
             {
-                Check22(sh && !sh.Data.Refused, "the file is taken" + (sh && sh.Data.Refused ? ": " + string.Join("; ", sh.Data.Faults) : "")); if (!sh || sh.Data.Refused) { Say($"RESULT cw41: {fails22} FAILED"); Done(1); yield break; }
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetLast") >= 0) Check22(sh && sh.FileFaults.Count > 0 && sh.LastGood, $"the bad file is refused and the last good one is in use: {(sh ? string.Join("; ", sh.FileFaults) : "no loader")}"); else Check22(sh && sh.FileFaults.Count == 0, "the file is taken" + (sh && sh.FileFaults.Count > 0 ? ": " + string.Join("; ", sh.FileFaults) + (sh.LastGood ? " (the last good one is in use)" : $" (no last good one: {sh.NoLast})") : "")); if (!sh || sh.Data.Refused) { Say($"RESULT cw41: {fails22} FAILED"); Done(1); yield break; }
                 yield return Until(() => sh.ChecksDone, 120f);
                 Say($"  {sh.Data.Numbers.Count} numbers in the file, {sh.Written} written over another value, {sh.ReadAs.Count} read back, waiting: {string.Join(", ", sh.Waiting())}");
                 foreach (var k in sh.Off) Say($"  NOT THE FILE'S {k.Key}: {k.Value}");
@@ -94,7 +95,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             void Bad(string what, string text, bool refused, string names) { var s = CrashWatchSheet.Parse(text); string why = string.Join("; ", refused ? s.Faults : s.Unknown); Check22(s.Refused == refused && why.Contains(names), $"{what}: {(s.Refused ? "refused" : "taken")}, says \"{why}\""); }
             const string row = "swarm.health,20,health,1,500"; Check22(good.Contains(row), "the test row is in the file");
-            { var s = CrashWatchSheet.Parse(good); Check22(!s.Refused && s.Numbers.Count == 100 && s.Checks.Count == 21 && s.Unknown.Count == 0, $"the good file: {s.Numbers.Count} numbers, {s.Checks.Count} results, date {s.Date}"); }
+            { var s = CrashWatchSheet.Parse(good); Check22(!s.Refused && s.Numbers.Count == 101 && s.Checks.Count == 21 && s.Unknown.Count == 0, $"the good file: {s.Numbers.Count} numbers, {s.Checks.Count} results, date {s.Date}"); }
             Bad("MISSING", good.Replace(row, "swarm.health,MISSING,health,1,500"), true, "swarm.health is MISSING"); Bad("WRONG", good.Replace(row, "swarm.health,WRONG,health,1,500"), true, "swarm.health is WRONG");
             Bad("a word", good.Replace(row, "swarm.health,many,health,1,500"), true, "swarm.health is many"); Bad("a decimal comma", good.Replace(row, "swarm.health,20,5,health,1,500"), true, "6 cells");
             Bad("too high", good.Replace(row, "swarm.health,501,health,1,500"), true, "swarm.health 501 is outside 1 to 500"); Bad("too low", good.Replace(row, "swarm.health,0,health,1,500"), true, "swarm.health 0 is outside");
