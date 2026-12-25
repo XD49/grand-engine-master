@@ -9,8 +9,11 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Two progressions lie over each other. UP (height) is cold: heat gear lets him go higher. OUT (distance from the start) is harder enemies and better cores. Each feeds the other, and neither can be finished alone. Not decided: the number of steps, where the guardian stands, all numbers, and the biome rule (far AND high). | two-tracks-up-and-out, park-12-12-early (add 230) |
+| One siege never unlocks a stage. Sieges repeat many times per tier and their cores feed gear. A stage is unlocked by something special, like a Valheim boss; its shape is open, and the guardian machine is only the Lead's proposal. | stage-unlock-is-a-boss, park-12-12-early (add 230) |
+| Next after the combined world: crafting and gear. | stage-unlock-is-a-boss |
 | The full map's look changes: black ground, many thin contour lines in one colour, no area colouring. Heat points are the only other colour, bigger when hotter, and a fire in open wind shows. One frost line: above it his clothes are not enough; better clothes move it up. Heat is seen only within a range that grows with gear. Machines as faint heat: a try, not decided. Replaces the look of ui-radar-4 (circle G). | map-heat-points-and-contours, park-12-12-early (add 228) |
-| The sleeper is proven fun. What comes next is not decided: the Lead proposed closing the loop first and waits for his answer. | park-12-12-early (add 229) |
+| The sleeper is proven fun. What comes next is in the add 230 rows. | park-12-12-early (add 229) |
 | The blast stuns the machines for 2 s, as built. | park-12-12-early (add 226) |
 | The first clothes without the coat cost 6 cloth. | park-12-12-early (add 226) |
 | The Lead's ruling, not the director's: after a death in the sleeper world the restart comes by itself, 3 s after the line, no key. 15 to 17 s from the line to standing is accepted. Alt+R stays. | park-12-12-early (add 225) |

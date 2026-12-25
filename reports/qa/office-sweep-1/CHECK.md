@@ -1,3 +1,50 @@
+# Check: OFFICE-SWEEP-1, the bug sweep (the office), second reading
+
+**PASS WITH NOTES.** The seven old points are mended and the counts match the traces, but two causes on the page do not follow from its own logs (notes 1 and 2).
+
+Checked at `ad1cbd5aa` on `office/sweep-1`: the whole `README.md`, and the traces named below. I ran no Unity. Newest park note: add 230.
+
+1. **Section 7: only one of the four holds is shown to be the narrow gap.** The count of holds is right: 3 of 10 with the lath, 1 of 4 empty, 3 of 7 along the way rule's way.
+   - Walk 10 is the gap. He asks toward south-south-east, the push test gives 0.00 to 0.17 of 0.60 m there, he touches both `COL_BERM_Wedge_Nose_Open` and `HULL_Nose`, and he is held three times.
+   - Walks 5, 7 and 13 are not shown to be. He asks toward the west, west and south-west, and the push test at the same spot gives 0.60 of 0.60 m on those sides.
+   - None of those three touches `HULL_Nose`. Walk 7 touches only the ground.
+   - Half a second after the push test all three walk at 1.3 to 1.6 m/s again, away from the point they are aimed at.
+   - So "3 of 7 along the way rule's way" is a count of stops, not of the gap. The one proved hold is in a straight-aimed walk. The cause of the other three is open, and the test's own steering is not ruled out.
+   - "The nose gap is a stretch, not one spot" and the 2.4 m rest on those three.
+   - The push test printed on the page is walk 10's only. The other three belong beside it.
+   - The page's top line can stay: walk 10 and Coder 6's own measurement carry it.
+   - Trace: `traces-69ea87f19/cw43_seed1_win2.txt`, lines 61 to 183.
+2. **"So one group of 3 stands on a dead tree's spot" is contradicted by the log.** (The cw31 seed 1 part, FAIL 7.)
+   - The lay after the Relay says "something stands there 2 (last: **dead tree**)". It refused that spot, so nothing had to be taken away later.
+   - The first lay of the same run says "2 (last: **marker**)". It left out a different group.
+   - So 70 is the usual world, and the faulty one is the first lay with 67. It lacks the group whose spot met the "marker".
+   - The later section says "one of two ways" for the first lay, which is right. The third kind, "30 groups, last: dead tree", is missing there.
+   - Trace: `traces-69ea87f19/cw31_cw19_seed1.txt`, lines 13, 17 and 26.
+3. **None of the 14 walks on seed 1 arrived, and the page does not say it plainly.** Walks 1, 3, 9 and 11 were never held and still ran out of time.
+4. **The night gate on seed 1 passed with one stick that the page leaves out.** On `69ea87f19` and on `044c93a59`: "02:22 he is STUCK on the way to the pile (3.6 m to go)". The log does not name the place.
+5. **Some lines are out of date.**
+   - "Every run was on 1f88dd04e": four builds are on the page now.
+   - Bug 2: "Testing it there is on the list". It was tested, and the angle held.
+   - Bug 1b: Coder 3's page at `16c32a84f` reports seed 2's night gate green on `819bd9abf`. The page should name the build its seed 2 bug was seen on.
+6. **Two small numbers.**
+   - cw34 stands 0.06 to 0.12 m from his place on the two newest builds, not 0.11 to 0.14.
+   - Seed 2's walk 3 is held at (25.4, -131.7). The page gives two earlier sticks at (26.1 to 27.0, -131.3).
+
+**Holds up:**
+- Every gate result I compared with its trace: 70 traces, the last result line of each.
+- Seed 13 without the maze: stuck 0 times, 445 m.
+- Seed 2, walks 1 and 2 and back 1: held at the narrow place, 0.00 m/s again and again, touching both `DEB_Mid_Jam1` and `COL_BERM_Wedge_Mid_Front`.
+- Seed 2 on `e355da9f3`: 58 sticks, helped 4 times.
+- Seed 7: 240 then 225 in three runs, and 240 kept on `69ea87f19`. Frames in the rock 14, 0, 18 and 4.
+- Three restarts: the memory, object and footprint numbers match both cw44 traces.
+- No user names or home paths in the traces.
+
+**Not proved:** why the first lay sometimes meets the "marker"; the page says so itself. Nothing here covers `819bd9abf`.
+
+**For the Lead:** Coder 3's page says the exact nose spot is still not closed on `819bd9abf`, so the page's top line still fits the newest build.
+
+## Older check
+
 # Check: OFFICE-SWEEP-1, bugs on seeds 2, 3, 7 and 13 (the office)
 
 **SEND BACK for the page's top line and the missing logs.** The runs themselves look sound, and the maze find was right: the play branch has since taken the maze out.
