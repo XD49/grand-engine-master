@@ -1,3 +1,26 @@
+# Check: the play branch page after the push (ONE-WORLD-1, Coder 3)
+
+**PASS WITH NOTES.** All six notes of my last check are answered. Four small lines are left; none blocks the branch.
+
+Checked at `0cbf7aabe` on `survival/sleeper-1`: the changed page, `gates_e355da9f3.txt`, and the local logs. No code changed since `e355da9f3`. I ran no Unity. Newest park note: add 223.
+
+1. **Two bullets on the same bug disagree.** The second bullet says the loader's red "does not repeat on this branch in 5 full seed 1 nights". The third says it did happen on this branch, in 1 of 9. The second is out of date. The correction section also says "not seen since", without pointing to the open bug.
+2. **The red cw29 and two of its three green runs have no record.** 45 of 53, 57 of 58 and 55 of 57 stand on the page only; I found them in no facts file or local log. The log of the newest run (55 of 55) is there. So "spread, not the maze" rests on the coder's word.
+3. **The windowed gates have exception lines the page does not mention.** The gate file counts 4 (sleeper world), 46 (trail), 8 (HUD), 24 (legs) and 12 (walk). The page says only that the batch gates count 0. I read all five logs: every one of these lines is part of a stack trace through the UI drawing code, with no real exception among them.
+4. **"The nearest boulder was 12 m off" names no file.** It fits the four boulders listed in `hull_creep_old_route_seed1.txt`. The maze has 14.
+
+**Holds up:**
+- The gate file matches the logs I read. Edit-mode: 598 passed, 1 failed, 9 skipped, of 608. My open point on that number is closed.
+- Boulder sizes, places and frame 4 match the logs. Seed 2 reaches the hull in 12 s, stuck 0.
+- The hull creep section is marked wrong and points to the correction.
+- The walk gate's death is on the page and in the gate file.
+
+**Open bugs on the page, causes unknown:** the stick by the hull nose on seed 1, and no way to the wood pile on seed 2.
+
+**Not proved, and the page says so:** the boulders gone in a plain play, the thin tree's third F try, and the morning check (check 6), which comes with the restart.
+
+## Older check
+
 # Check: the pushed play branch, facts only (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES for the claims in the message.** The page is not checked; it is not updated yet.
