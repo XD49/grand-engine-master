@@ -38,7 +38,6 @@ namespace GE.Survival.CrashWatch.EditorTools
             CrashWatchRig.ProbeKeepMaze = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwMaze") >= 0;
             if (Cw36) { CrashWatchRig.PlayOn = true; CrashWatchRig.DayStartHour = 0f; } // the restart gate: the sleeper world's restart path, from the crash's own 20:00
             CrashWatchPatrol.ProbeRifleInHand = !Cw38 && !Cw55 && !Cw60; /* ONE-WORLD-1: FORCED in every gate but cw38: the rifle in his hands at the start, as these gates were written */
-            if (Cw60) CrashWatchRig.PlayOn = true; /* office way-home-1: as the director's Play menu (CwTools), so the game's own restart runs */
             if (Cw30 || Cw40 || Cw34 || Cw37 || Cw38 || Cw39 || Cw54 || Cw55 || Cw41 || Cw42 || Cw43 || Cw60) { CrashWatchRig.ForceOn = false; CrashWatchPatrol.ProbeOff = false; CrashWatchRig.DayStartHour = 0f; GE.Survival.Loop.EditorTools.SleeperStart.Set(true); } // the walk gate: the director's start line throws the switches, nothing else
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; siteWas = land.startSiteOn; if (Cw23) land.startSiteOn = !OldCamp; // in memory only
             EditorSceneManager.OpenScene(ScenePath);
@@ -58,7 +57,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (EditorApplication.timeSinceStartup - t0 > (Cw60 ? 6600 : Cw59 ? 4200 : Cw30 || Cw40 || Cw55 || Cw41 || Cw42 || Cw43 ? 3000 : 1500)) { Say("TIMEOUT"); Done(2); return; }
             if (stop22) { if (EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode) return; stop22 = false; Next22(); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return;
-            try { if (Cw30 || Cw40 || Cw55 || Cw41 || Cw42 || Cw43) GE.Survival.Loop.EditorTools.GateInput.Tick(); if (PatrolNight || Cw34 || Cw35) Guard(); if (Cw35) Keep35(); var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
+            try { if (Cw30 || Cw40 || Cw55 || Cw41 || Cw42 || Cw43 || Cw60) GE.Survival.Loop.EditorTools.GateInput.Tick(); if (PatrolNight || Cw34 || Cw35) Guard(); if (Cw35) Keep35(); var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
             catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
