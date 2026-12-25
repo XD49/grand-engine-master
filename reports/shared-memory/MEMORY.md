@@ -179,7 +179,7 @@
 - [Gun building idea](gun-building-idea-12-19.md) — 12-19 NOT decided: build the gun from parts; heat
 - [Balance: tiers + co-op](balance-tiers-coop-decisions.md) — 12-19 six rules to try: x1.3 health per tier
 - [Weapon + loot decisions](weapon-loot-decisions-12-19.md) — 12-19: 6 gun types, 8 levels
-- [The Watcher](the-watcher-idea.md) — 12-20 DECIDED: 1000 m; hidden at the start, only its gaze beam shows; face revealed by climbing nearer and higher
+- [The Watcher](the-watcher-idea.md) — 25 Dec DECIDED: a lighthouse tower on the massif summit = final destination; the humanoid is its keeper (last fight); replaces the 1000 m figure
 - [Index archive](index-archive.md) — older pointers dropped from this index (Engine era, superseded story, dated plays; 12-23: undecided ideas, mocap refs); files kept
 - [First raid verdict 12-20](first-raid-verdict-12-20.md) — fun as it is but rough; tension; high ground + ammo; asks: last pulse blast, pile-climb try, fence box
 - [Floor + structure decisions 12-20](floor-and-structure-decisions-12-20.md) — crumbling floor approved: any wall height, 3 m cantilever, fall hurt 10/2 m; stairs next; stick costs owed
