@@ -1,4 +1,28 @@
-# Check: HULL-CAM-1 round 2, one rule under any roof (Coder 5)
+# Check: HULL-CAM-1 round 2 on Coder 3's tip (Coder 5)
+
+**SEND BACK.** The three lines of code are as before. But the log on the tip shows a new fault that the page does not name: facing the hull fire, almost a third of the picture is something right in front of the camera.
+
+Checked at `13a6185e2` (`survival/hull-cam-1-r2`, on `fbb1c412a`), 26 Dec: the page's part of 26 December, the code change, the tip's log against the three older logs. No Unity run. No stills were kept from this run.
+
+1. **Hull place, turn 0, facing the fire: 31% of the picture is nearer than 0.3 m to the camera.** The camera's arm is only 0.38 m long there and his body is 18% of the picture. Looking 35 degrees down at the same turn it is also 31%. In all three older logs both numbers were 0% and the arm was 1.85 m. This is the turn he uses to feed the fire. The probe has no limit for it, so no line went red.
+2. **The page does not say this.** It says "the camera has no wall between it and his head" and that the reds are no camera faults. That covers the red turns only.
+3. **The log cannot say whose fault it is.** It may be the changed hull, the rule, or both. One run on the tip with `roomAnyRoof` off and one with `roomOn` off would show it. A still of this turn is needed too.
+4. **The page's guess can be shown from its own logs.** The probe's hull place moved 3.7 m (from z -157.8 to -154.1), and the walls round it are different (behind him 3.6 m to a wall before, open now). So 4 of 6 cannot be compared with 6 of 7. "The probe reads worse" is not a finding about the rule.
+5. **"The same two points were hidden the same way before any fix" is about the old place.** On the tip the red turns are others: 45 and 180 at the hull place, 90, 135, 180 and 315 on the way in.
+
+**Holds up:**
+- The way-in place is no longer under a roof: the rule reads 0.00 in all 8 turns, arm 1.85 m.
+- What hides the floor in the red turns is what the page says: his body, a hull part or the ground.
+- Open ground: rule 0.00 in all 24 lines, floor seen in 8 of 8.
+- Never a wall between his head and the camera.
+
+**Not proved (the page says so):** other seeds, walking, aiming in the hull, both probe places on the present hull.
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1 round 2, one rule under any roof (Coder 5)
 
 **PASS WITH NOTES.** The rule now acts under any roof as you ordered, and the counts match the log. The page's reason for the two red turns is wrong and must be mended.
 

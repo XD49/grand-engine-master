@@ -1,4 +1,30 @@
-# Check: AXE-MIX-1 round 3 (Coder 5)
+# Check: AXE-MIX-1 round 4 (Coder 5)
+
+**PASS WITH NOTES.** The far-tree bug I found is mended on the gun bench, and the slide now looks behind him. Two claims about other gates have no log.
+
+Checked at `f72687bc9` (`survival/axe-mix-1-r3`, on `fbb1c412a`), 26 Dec: the page's round 4, the code change, both axe gate files, the gun bench and Loop gate files. No Unity run. No stills or films of this round.
+
+1. **"Padcarry and the sleeper gate are red on the bare tip, the same lines" has no log on the branch.** The padcarry and sleeper files there are from older rounds. This claim takes the blame off this change, so it needs its lines.
+2. **"With the mend taken out the same step is red (0 swings, held back in 90 frames)" has no log.** The green 5d line is in the file. The same goes for "the same four reds on the bare tip" of the gun bench.
+3. **The page gives one of two results at the fire.** At a flame 1.0 m behind him the usual run left 0.40 m free, and the near-stand run left 0.00 m. Both stop before the fire, so both are safe. The page names only 0.40.
+4. **In the crash world the case still ends in silence.** The gate's own fact line: an enemy 1.10 m from him, the crosshair on a tree out of reach: 0 swings, the press held back in 75 frames. The page says why: the axe hurts no enemy there at all.
+5. **The Loop gate's axe line is still red** ("0 of 0 contacts at the hit pose", line 166). The page lists it as "the old swing line". The Lead gave this red to Coder 5 in add 317. This round does not mend it.
+
+**Holds up:**
+- 5d: tree 2.30 m off (reach 1.50), enemy 1.36 m off, 1 swing started, taken by the enemy, held back in 0 frames.
+- Both axe gate files end GATE PASSED. From the nearest stand the head is at most 7 cm from the wood.
+- The slide's three checks read as the page says: 0.70 m, 0.30 m (an edge), 0.40 m (a fire).
+- With no gun rig the new question is empty, so the quiet rule works as in round 3.
+
+**Not proved (the page says so):** a real cut with an edge or a fire behind him; a drop off a rock, a wreck or a built floor.
+
+**For the Lead:** should the axe hurt enemies in the crash world. The code says no today, and I find no decision on it.
+
+---
+
+## Older check
+
+### Check: AXE-MIX-1 round 3 (Coder 5)
 
 **PASS WITH NOTES.** The three rulings are built and the logs back the table. One real bug is open: an enemy in reach can be safe from the axe because of a tree far behind him.
 
