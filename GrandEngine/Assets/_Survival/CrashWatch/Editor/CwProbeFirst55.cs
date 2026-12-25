@@ -52,17 +52,18 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
         }
         // the way a standing body can walk (the game's own way search, read only), point by point with W and the mouse
+        static bool runWay55;   // cw56: run (Shift) on the long walk to the trees
         static IEnumerator Way55(Vector3 to, float within, float maxS, System.Func<bool> watch = null)
         {
             var r = CrashWatchRig.I; var pl = T.Player.transform; float t0 = Time.time;
             var way = r.WayOnFoot(pl.position, to);
-            if (way == null && Flat(pl.position - r.PileAt).magnitude > 2f) { Say("  no way on foot from here: to the wood pile first (outside)"); yield return GoF55(r.PileAt, 1.0f, maxS * 0.6f, false, watch); if (Dead30) yield break; way = r.WayOnFoot(pl.position, to); }
-            if (way == null) { Say("  no way on foot: straight"); yield return GoF55(to, within, Mathf.Max(5f, maxS - (Time.time - t0)), false, watch); yield break; }
+            if (way == null && Flat(pl.position - r.PileAt).magnitude > 2f) { Say("  no way on foot from here: to the wood pile first (outside)"); yield return GoF55(r.PileAt, 1.0f, maxS * 0.6f, runWay55, watch); if (Dead30) yield break; way = r.WayOnFoot(pl.position, to); }
+            if (way == null) { Say("  no way on foot: straight"); yield return GoF55(to, within, Mathf.Max(5f, maxS - (Time.time - t0)), runWay55, watch); yield break; }
             float len = 0f; for (int k = 1; k < way.Count; k++) len += Flat(way[k] - way[k - 1]).magnitude; Say($"  the way on foot: {way.Count} points, {len:0.0} m");
             for (int k = 1; k < way.Count && !Dead30; k++)
             {
                 bool last = k == way.Count - 1; if (!last && Flat(way[k] - pl.position).magnitude < 1.0f) continue;
-                yield return GoF55(last ? to : way[k], last ? within : 0.5f, Mathf.Max(5f, maxS - (Time.time - t0)), false, watch); if (!go30Ok) yield break;
+                yield return GoF55(last ? to : way[k], last ? within : 0.5f, Mathf.Max(5f, maxS - (Time.time - t0)), runWay55, watch); if (!go30Ok) yield break;
             }
         }
         static IEnumerator Settle55(float maxS)
