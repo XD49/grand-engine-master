@@ -10,6 +10,10 @@ This page replaces the first one. The Checker sent that one back (reports/qa/fir
 3. The first page's run 1 (count 2.2 times too long, 10 minutes of burning down after the second feeding) did not happen again. All seven new runs burned down 35 to 42 minutes before he left. So that run is still not explained.
 4. Not the cause: the count's rough step. At the moment he left, the count at its own 1 s step and at the fire's 0.1 s step agreed within 0.07 min in three runs. None of those three was a bad run, so this rules the step out only for good runs.
 5. What the trace shows, as far as it goes. The flame ends when the last logs drop from flame to glow, with 2 to 3 kg of wood still in each. In the bad run two of the four logs were already glowing when he left, and the other two dropped at 3.3 and 2.8 kg. In the good runs the logs flamed down to about 2.3 kg. The count jumped from 10.9 to 7.9 min in the 30 s before he left in the bad run.
+5a. From the Checker's check of this page (all three are the Checker's readings of my lines):
+   - A lead on fd32, not a proven cause. Each log has three parts. When he left, fd32's two flaming logs burned in only 1 and 2 of 3 parts. In all six good runs every flaming log burned in 3 of 3.
+   - "Two of four logs were already glowing" in point 5 does not explain fd32: fd31 and fd41 had the same and both had a flame at dawn.
+   - The count jumps during the whole burn, not only near the end, and it goes up with nobody feeding the fire. fd42: 31.1 to 40.6 min in 30 s. fd43: 22.1 to 27.3 min in 30 s. If dawn falls inside a jump, the words can change by themselves.
 6. Still owed, not done: the rule for a fire he walks away from, and the wall change (1.3 to 4.3 s, Systems asks for one second).
 
 ## What I got wrong on the first page
