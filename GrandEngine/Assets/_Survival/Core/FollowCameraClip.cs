@@ -53,6 +53,16 @@ namespace GE.Survival.Core
         [Tooltip("7: the view goes down with the camera until this height of him is in the picture, m over his feet (hips)")] public float slotSeeM = 0.9f;
         [Tooltip("7: ... this far inside the picture's lower edge, deg")] public float slotEdgeDeg = 6f;
         [Tooltip("7: in and out over this time, s")] public float slotS = 0.5f;
+        // 8 (HULL-CAM-1, the Lead's order 12-25): a room. Under a roof, where a wall cuts the boom, the short boom of rule 1 sat over his head
+        // (the pivot is 1.8 m up, and rose more): he dropped out of the picture's lower edge and the floor at his feet with him. There the pivot
+        // comes down to his shoulder and further out to the side, the rise stays out, and the view goes a little down. 0 with no roof over him.
+        [Tooltip("8: the room rule; off = as before (the one switch)")] public bool roomOn = true;
+        [Tooltip("8: a roof: something over him nearer than this, m over his feet")] public float roomRoofM = 5f;
+        [Tooltip("8: full when the boom has only this much room, m (it comes in from the whole boom down to this)")] public float roomFullM = 0.6f;
+        [Tooltip("8: the pivot comes down to this height, m over his feet (the usual is 1.8)")] public float roomUpM = 1.55f;
+        [Tooltip("8: ... and out to this far right, m (the usual is 0.4)")] public float roomRightM = 0.6f;
+        [Tooltip("8: the view goes this much further down, deg (never past 60 down by itself)")] public float roomDownDeg = 10f;
+        [Tooltip("8: in and out over this time, s")] public float roomS = 0.35f;
         public static CamClip Default => new CamClip();
     }
 
@@ -147,6 +157,9 @@ namespace GE.Survival.Core
             if (haveBody) bodyVel = Vector3.Lerp(bodyVel, (body - lastBody) / dt, 1f - Mathf.Exp(-dt / 0.1f));
             if (haveBody && (body - lastBody).sqrMagnitude > 4f) slotNow = 0f; // 7: moved away (a respawn): the slot does not come along
             float h = Target.Settings != null ? Target.Settings.height : 1.8f, br = Target.Settings != null ? Target.Settings.radius : 0.3f;
+            // 8: a room (0 with no roof over him: every number below is as before)
+            float roomW = RoomW(body, h, up, right, back, r, dt), roomDown = 0f;
+            if (roomW > 0f) { up = Mathf.Lerp(up, Mathf.Min(up, c.roomUpM), roomW); right = Mathf.Lerp(right, Mathf.Max(right, c.roomRightM), roomW); roomDown = Mathf.Max(0f, Mathf.Min(Pitch + c.roomDownDeg * roomW, Mathf.Max(Pitch, 60f)) - Pitch); }
             var head = body + Vector3.up * Mathf.Min(up, h * 0.9f);
 
             // 4: the side feelers (the boom tried round), only while walking and the mouse still
@@ -167,7 +180,7 @@ namespace GE.Survival.Core
                 }
                 orbitNow = Mathf.MoveTowards(orbitNow, goal, c.orbitDegS * dt);
             }
-            rotC = Quaternion.Euler(Pitch, Yaw + orbitNow, 0f); var yawC = Quaternion.Euler(0f, Yaw + orbitNow, 0f);
+            rotC = Quaternion.Euler(Pitch + roomDown, Yaw + orbitNow, 0f); var yawC = Quaternion.Euler(0f, Yaw + orbitNow, 0f);
 
             // the pivot: up and over the shoulder, risen in a tight spot; the way from the head to it may be cut (fast in, slow out)
             var pivotFull = body + Vector3.up * (up + riseNow) + yawC * Vector3.right * right;
@@ -207,7 +220,7 @@ namespace GE.Survival.Core
             WantDist = wantD;
             if (room0 < back - 0.01f && ClipCast(pivot, r, rotC * Vector3.back, back, out var hb)) LastHit = hb.collider;
             // tight: rise (fast in, slow out like the boom)
-            float riseWant = room0 < c.minBoomM ? c.riseM * Mathf.Clamp01(1f - room0 / Mathf.Max(0.01f, c.minBoomM)) : 0f;
+            float riseWant = room0 < c.minBoomM ? c.riseM * Mathf.Clamp01(1f - room0 / Mathf.Max(0.01f, c.minBoomM)) : 0f; if (roomW > 0f) riseWant *= 1f - roomW; // 8: in a room the pivot does not rise
             riseNow = Mathf.Max(0f, Ease(riseNow, riseWant, dt, c.riseM, true));
             if (distNow < 0f) distNow = room0;
             float distWas = distNow; distNow = Ease(distNow, wantD, dt, back);
@@ -235,6 +248,22 @@ namespace GE.Survival.Core
             return want;
 
             float Room(float o) { var rr = Quaternion.Euler(Pitch, Yaw + o, 0f); var yr = Quaternion.Euler(0f, Yaw + o, 0f); var pv = body + Vector3.up * (up + riseNow) + yr * Vector3.right * right; return BoomRoom(pv, rr, back, r); }
+        }
+
+        // ---- 8: a room ----
+        public float RoomNow => roomNow; float roomNow;
+        // how much of the room rule: a roof over him, and how far the wall cuts the boom. Asked of the plain pivot and the plain view, so the answer does not hang on what the camera does about it.
+        float RoomW(Vector3 body, float h, float up, float right, float back, float r, float dt)
+        {
+            var c = Clip; float want = 0f;
+            if (haveBody && (body - lastBody).sqrMagnitude > 4f) roomNow = 0f; // moved away (a respawn)
+            if (c.roomOn && ClipCast(body + Vector3.up * (h * 0.9f), 0.05f, Vector3.up, Mathf.Max(0.1f, c.roomRoofM - h * 0.9f), out _))
+            {
+                var yawQ = Quaternion.Euler(0f, Yaw + orbitNow, 0f); var head = body + Vector3.up * Mathf.Min(up, h * 0.9f); var toP = body + Vector3.up * up + yawQ * Vector3.right * right - head; float len = toP.magnitude;
+                var pivot = len > 0.01f && ClipCast(head, r, toP / len, len, out var hp) ? head + toP * Mathf.Clamp01((hp.distance - 0.03f) / len) : head + toP;
+                want = Mathf.Clamp01((back - BoomRoom(pivot, Quaternion.Euler(Pitch, Yaw + orbitNow, 0f), back, r)) / Mathf.Max(0.05f, back - c.roomFullM));
+            }
+            roomNow = Mathf.MoveTowards(roomNow, want, dt / Mathf.Max(0.02f, c.roomS)); return Mathf.SmoothStep(0f, 1f, roomNow);
         }
 
         // ---- 7: a slot ----
@@ -347,7 +376,7 @@ namespace GE.Survival.Core
         }
         // every faded renderer back to its own materials and the fade materials dropped (they are made again on the next fade)
         /// <summary>The clip's eased state forgotten (boom length, side, rise): after a teleport the next frame starts from the room there is, not from where the last place left it.</summary>
-        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; slotNow = 0f; fallRate = 0f; haveBody = false; }
+        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; slotNow = 0f; roomNow = 0f; fallRate = 0f; haveBody = false; }
         public void ResetFades()
         {
             foreach (var kv in fades) if (kv.Key && kv.Value.On && SameAs(kv.Key.sharedMaterials, kv.Value.Dith)) kv.Key.sharedMaterials = kv.Value.Orig;
