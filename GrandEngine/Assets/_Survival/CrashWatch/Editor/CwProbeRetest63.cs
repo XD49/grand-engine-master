@@ -132,6 +132,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Application.logMessageReceived -= Log63; Application.logMessageReceived += Log63;
             EditorApplication.update -= Hold63; EditorApplication.update += Hold63; hold63 = false;
             Say($"=== OFFICE-RETEST-5 seed {seed}, {tag63}, game fbb1c412a: scripted input events, NOT a hand play; every Play by the director's menu; mode {mode63} ===");
+            if (mode63 == "v2") { yield return Run64(); yield break; }
             yield return First63("first_play", mode63 == "wm");
             if (mode63 == "wm") { Say($"RESULT cw63 seed {seed} {tag63}: first start done"); Done(0); yield break; }
 
@@ -327,6 +328,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                 else { yield return Walk60(new List<Vector3> { spot }, 30f); yield return GateInput.LookAt(T.Camera, hb + Vector3.up * 1f, 1.0f, 200); yield return Snap55("I_seed7_place", $"I: seed 7 at night, at (44.8, -133.2) on the way in, looking to his place; he went through"); }
             }
 
+            if (seed == 7) yield return Straight64(r, hb);
+            if (seed == 3) yield return Nose64(r, hb);
+            if (System.Environment.GetEnvironmentVariable("CW63_ONLY") == "1") { SetHold62(false); yield break; }
             // H: out through the mouth (his place -> the pile by the game's way), round the hull on the ring, in through the mouth
             yield return Place62(hb, "H: at his hull place"); pl = T.Player.transform;
             var wOut = r.WayOnFootR(hb, r.PileAt, 1.8f, CrashWatchRig.BodyR);
