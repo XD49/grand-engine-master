@@ -28,3 +28,13 @@ Director, 26 Dec 2026, picking from the Lead's four options (holy mountain / for
 - "Foundry mother and daugthers": the massif is the MOTHER foundry (the one the thousands died at, seen from far, entered last; shown by a gate at its foot, vents glowing on its flanks at night, a built crown). The eight boss biomes are DAUGHTER foundries, each making one thing. Long lines (pylons, rail) tie daughters to the mother. Daughter kit is built first, the mother later.
 - "Drop the ideas of prisoner for now. Lets assume we have no other living human for now ( corpse allow)": NO living humans besides the player; corpses allowed. [[master-is-alone]] stands. The prisoner / villager idea is parked, not rejected; do not raise it again unless he does.
 - Still unanswered: "heat is sin".
+
+**26 Dec, director:** "The mother needs to look like fortress too." DECIDED: the mother reads as a FORTRESS as well as a foundry (not medieval: dam, bunker, gun galleries; see [[elden-ring-cyberpunk]]).
+He asked the Lead for full world building "as the god of the AI". **Lead's PROPOSAL, told to him, nothing decided:**
+- Doctrine: do not carry machines to the front, cast them at the front. Mother = keep; daughters = forward works, one per valley arm, each makes ONE part; the part a daughter makes is the component its region's enemies drop; its boss is the foreman built from that part.
+- Eight products (working): frames, legs, barrels, rounds, eyes, cores, cable, plate.
+- Every daughter has the same five parts so it is known from far: stack with halo, casting hall, cooling yard (rows of finished machines = sleepers), wall with one gate facing the front, rail spur + pylon line to the mother.
+- Sleepers = finished stock kept frozen because cold storage is free; a thaw is an unscheduled wake-up, so heat is an alarm (fits [[attention-follows-progress]]).
+- After victory the god moved power to the rim to hold the shield; inner works sleep, rim works run (fits [[two-tracks-up-and-out]]).
+- Front shown as layers on the walk from the rim to the gate: human staging + old town, three trench lines each nearer, kill ground of stumps and cable wire, the wall, one breach = high-water mark. More dead from cold than from fire (huddled at dead fires).
+- Idea: the blizzard ring at the map edge IS the shield seen from inside.
