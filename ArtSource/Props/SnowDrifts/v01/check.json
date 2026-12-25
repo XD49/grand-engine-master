@@ -1,0 +1,99 @@
+{
+ "DRIFT_End_Left": {
+  "tris": 83,
+  "longest_edge": 0.72,
+  "flat_back": 0.0,
+  "windward_deg_middle": 34,
+  "windward_deg_steepest": 60,
+  "lee_deg_middle": 46,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true
+ },
+ "DRIFT_End_Right": {
+  "tris": 83,
+  "longest_edge": 0.72,
+  "flat_back": 0.0,
+  "windward_deg_middle": 36,
+  "windward_deg_steepest": 59,
+  "lee_deg_middle": 43,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true
+ },
+ "DRIFT_L": {
+  "tris": 154,
+  "longest_edge": 0.95,
+  "flat_back": 0.0,
+  "windward_deg_middle": 32,
+  "windward_deg_steepest": 53,
+  "lee_deg_middle": 47,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true
+ },
+ "DRIFT_L_Join": {
+  "tris": 120,
+  "longest_edge": 1.13,
+  "flat_back": 0.0,
+  "windward_deg_middle": 33,
+  "windward_deg_steepest": 44,
+  "lee_deg_middle": 49,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true
+ },
+ "DRIFT_M": {
+  "tris": 118,
+  "longest_edge": 0.91,
+  "flat_back": 0.0,
+  "windward_deg_middle": 33,
+  "windward_deg_steepest": 63,
+  "lee_deg_middle": 45,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true
+ },
+ "DRIFT_M_Join": {
+  "tris": 96,
+  "longest_edge": 0.88,
+  "flat_back": 0.0,
+  "windward_deg_middle": 32,
+  "windward_deg_steepest": 41,
+  "lee_deg_middle": 49,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true
+ },
+ "DRIFT_S": {
+  "tris": 82,
+  "longest_edge": 0.9,
+  "flat_back": 0.0,
+  "windward_deg_middle": 35,
+  "windward_deg_steepest": 70,
+  "lee_deg_middle": 42,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true
+ },
+ "DRIFT_S_Join": {
+  "tris": 72,
+  "longest_edge": 0.7,
+  "flat_back": 0.0,
+  "windward_deg_middle": 32,
+  "windward_deg_steepest": 40,
+  "lee_deg_middle": 46,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true
+ },
+ "SNOW_Inside": {
+  "tris": 50,
+  "longest_edge": 1.2,
+  "flat_back": 0.0
+ },
+ "joints, all 16 pairs": {
+  "worst_gap_mm": 0.0,
+  "worst_shading_step_deg": 0.56
+ }
+}

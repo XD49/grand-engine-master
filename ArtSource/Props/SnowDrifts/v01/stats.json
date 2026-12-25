@@ -1,0 +1,65 @@
+{
+ "DRIFT_S": {
+  "tris": 82,
+  "corners": 70,
+  "long": 2.0,
+  "deep": 1.5,
+  "high": 0.6
+ },
+ "DRIFT_M": {
+  "tris": 118,
+  "corners": 97,
+  "long": 3.4,
+  "deep": 2.0,
+  "high": 0.85
+ },
+ "DRIFT_L": {
+  "tris": 154,
+  "corners": 124,
+  "long": 5.4,
+  "deep": 2.6,
+  "high": 1.15
+ },
+ "DRIFT_S_Join": {
+  "tris": 72,
+  "corners": 63,
+  "long": 1.5,
+  "deep": 1.9,
+  "high": 0.8
+ },
+ "DRIFT_M_Join": {
+  "tris": 96,
+  "corners": 81,
+  "long": 3.0,
+  "deep": 2.4,
+  "high": 1.05
+ },
+ "DRIFT_L_Join": {
+  "tris": 120,
+  "corners": 99,
+  "long": 5.0,
+  "deep": 3.1,
+  "high": 1.4
+ },
+ "DRIFT_End_Left": {
+  "tris": 83,
+  "corners": 71,
+  "long": 2.2,
+  "deep": 1.9,
+  "high": 0.8
+ },
+ "DRIFT_End_Right": {
+  "tris": 83,
+  "corners": 71,
+  "long": 2.2,
+  "deep": 1.9,
+  "high": 0.8
+ },
+ "SNOW_Inside": {
+  "tris": 50,
+  "corners": 36,
+  "long": 2.19,
+  "deep": 3.6,
+  "high": 0.2
+ }
+}
