@@ -1,0 +1,37 @@
+CW start: the clock 20:00, spawn (8.5, -18.5, -130.1), crash laid at yaw 285, 9 fires
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 180 deg; maze 11 boulders at 22 m; far light 200 m at 0 deg; box 80 m at 135 deg under 30 cm of snow
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 9 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 7 cm, HULL_Nose 7 cm, HULL_Tail 4 cm; his way out passes 1.35 m from the fire; the fire lies 2 cm ABOVE his feet; his shelter 0.93 (best in the nose 0.99); most level spot among the well sheltered 9 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 5.6 m from his place (the model's fire point 7, 8.7 m from the hull fire; turned -30 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (12, -129), in frame 4, 0.57 s after the scene loaded
+CW seat: height 1000 m (x3.29), seat 389 m below the peak (wanted 965), 896 m out from it, 2920 m from the spawn; head top +611 m against the peak, 1172 m above the spawn; from the spawn it stands 18.9 deg tall
+CW Watcher: seed 13, peak (3072, 542, 2144) = 561 m above the spawn, 3816 m away; far land 157x155 cells of 64 m, 37108 tris, built in 1.1 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CWPROBE === WATCH-GAZE step 1, the crash world, seed 13 ===
+CWPROBE   ok   switched on and not called: the old slow search runs alone (state Wandering, the pool's strength 0.00)
+CWPROBE       the run: 100 m with both points free all the way; the ground falls 0.4 m over its first 60 m
+CWPROBE       he stands in the open 40 m from the wake spot; the eye is 3028 m off and looks down at 21 degrees
+CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+CWPROBE   ok   it turned 20.8 degrees in 1.4 s (15 a second), wide all the way, and he was not found yet
+CWPROBE   ok   it held 8.6 s, then he was found, 10.0 s after the call (Systems: about 10 s): wanted 60, state Locked
+CWPROBE   ok   locked: the light is 12 m wide and lands 0.00 m from his feet, +0.00 m in height (his feet -0.16 m from the snow's top; the generator's land there is -0.3 m off)
+CWPROBE   ok   Coder 2's light is set there at full strength, and the ribbon runs to the same place (the day dims to 1.00, daylight 0.00)
+CWPROBE   ok   seen well for 5 s: wanted 61.0 -> 63.0
+CWPROBE   ok   a 15 s walk (1.75 m a second): locked all the way, he was never more than 0.0 m from its middle
+CWPROBE   ok   a sprint (2.63 m a second against its 2.3) left the light after 18.0 s (he left the pool)
+CWPROBE   ok   where he stopped, both of the gaze's points (1.6 and 0.9 m) are free
+CWPROBE   ok   lost: the small light stayed 5.0 s on the spot (the setting: 5.0), then opened: a clean loss
+CWPROBE   ok   4 s into the wait on the lost spot the pool is still drawn (strength 1.00) and the dimming is off (its share 0.00)
+CWPROBE   ok   he stood in the open: locked again 8.0 s after it lost him (a new lock, locks 1 -> 2); wanted 66.2 -> 77.4 (a new lock adds 10)
+CWPROBE   ok   the second lock lands 0.00 m from his feet (state Locked; narrowed 1.0 s after the lock; in the 1 s wait he moved 0.00 m, the light was at most 0.00 m off, 139 frames, the longest 49 ms)
+CWPROBE   ok   a flash: blind for 10.0 s, the lock broken, wanted fell by 20.0; a second flash at once was refused
+CWPROBE   ok   after the blind time it waited on the lost spot, searched 7.4 s (at most 11.0: its reach 80 m at 10 m a second, then 3 s in the open) and locked again in the open (22.4 s after the flash; expected 22.4); a flash inside the 20 s rest was refused
+CWPROBE   ok   he came back into the light 1.44 s after the loss (he left the pool; the wait on the lost spot is 5.0 s): locked, the same lock, no new count (locks 3 -> 3), no +10 (wanted 55.9 -> 53.0)
+CWPROBE   ok   let go: it turned back and the old slow search runs alone again, its ribbon as before (the pool's strength 0.00)
+CWPROBE   ok   the call taken back while it held (the fire out): it turned away and he was never found
+CWPROBE   ok   under the roof 48 m from the wake spot: found (wanted 60), and it went straight to the wide search
+CWPROBE   ok   it never saw him and never locked; wanted ran down and he was free after 30.0 s (60 at 2 a second)
+CWPROBE   ok   free: it turned back to the old slow search
+CWPROBE       told: found 2, locked 4, lost him 2, freed 2, blinded 1
+CWPROBE RESULT cw24 seed 13: PASS
+CWPROBE seed 13 done, exit 0

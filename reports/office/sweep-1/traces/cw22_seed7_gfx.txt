@@ -1,0 +1,101 @@
+CW start: the clock 20:00, spawn (7.7, -2.1, -129.6), crash laid at yaw 240, 9 fires
+CW ammo box: at a sleeper, (5.1, 179.8), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-164.9, -459.7), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (308.7, -127.2), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 25 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 16 cm, HULL_Nose 25 cm, HULL_Tail 26 cm; his way out passes 1.19 m from the fire; the fire lies 52 cm below his feet; his shelter 0.99 (best in the nose 0.99); most level spot among the well sheltered 25 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.0 m from the hull fire, 7.2 m from his place (the model's fire point 7, 6.0 m from the hull fire; turned -105 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 270 deg; maze 12 boulders at 18 m; far light 200 m at 90 deg; box 80 m at 325 deg under 41 cm of snow
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 5, 0.83 s after the scene loaded
+CW seat: height 1000 m (x3.29), seat 287 m below the peak (wanted 965), 640 m out from it, 2752 m from the spawn; head top +713 m against the peak, 1232 m above the spawn; from the spawn it stands 20.0 deg tall
+CW Watcher: seed 7, peak (-3384, 517, -136) = 519 m above the spawn, 3392 m away; far land 157x155 cells of 64 m, 37108 tris, built in 1.2 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CWPROBE === WORLD-CW-20 the search, seed 7, Play 1, the switch on ===
+CWPROBE   ok   38 frozen soldiers lie in the world
+CWPROBE       the wreck: seat row: crewman [coat]; hold: crewman 1 [tin]; hold: crewman 2 [matches x2, cloth]; nose: radio operator [flare]; nose: pilot [tin, cloth, injector]; under the wing: crewman [cloth]; by the engine: crewman [cloth]; galley: locker [blanket]; 
+CWPROBE       soldiers with an injector lie 238 m, 442 m, 200 m, 216 m, 89 m, from the wake spot
+CWPROBE   ok   8 places in the wreck, 0 kit bags, 1 injector
+CWPROBE   ok   of 38 soldiers 5 have an injector and 10 a ration bar
+CWPROBE   ok   every place in the pack taken: hold: crewman 1 keeps [tin x1] and can be searched again; the game said: no room: it stays here
+CWPROBE   ok   at 150.0 of 150 kg nothing more goes in: hold: crewman 1 keeps [tin x1]; the game said: no room: it stays here
+CWPROBE   ok   every place in the pack taken: a soldier keeps [bar x1, cloth x2] and can be searched again
+CWPROBE   ok   the same for him at 150 of 150 kg
+CWPROBE   ok   with two injectors on him the third stays on the soldier: [injector x1]
+CWPROBE   ok   the coat goes on at once: clothes warmth 0 -> 3 C, none in the pack
+CWPROBE       seat row: crewman: held [coat], the game said: found: a coat, put on (+3 warmer)
+CWPROBE       hold: crewman 1: held [tin], the game said: found: tin
+CWPROBE       hold: crewman 2: held [matches x2, cloth], the game said: found: matches x2, cloth (warm clothes: 1 / 3)
+CWPROBE       nose: radio operator: held [flare], the game said: found: flare
+CWPROBE       nose: pilot: held [tin, cloth, injector], the game said: found: tin, cloth, injector (warm clothes: 1 / 3)
+CWPROBE       under the wing: crewman: held [cloth], the game said: found: cloth (warm clothes: 1 / 3)
+CWPROBE       by the engine: crewman: held [cloth], the game said: found: cloth (warm clothes: 1 / 3)
+CWPROBE       galley: locker: held [blanket], the game said: found: blanket
+CWPROBE   ok   8 of 8 places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it
+CWPROBE   ok   38 of 38 soldiers searched by a held F
+CWPROBE   ok   every soldier lies on his ground (the worst 0.24 m off; 19 moved there)
+CWPROBE   ok   everything came out once: tin 2 of 2, matches 2 of 2, scrap 60 of 60, flare 1 of 1, injector 6 of 6, blanket 1 of 1, bar 10 of 10, coats worn 1
+CWPROBE   ok   a searched place is not offered again and gives nothing
+CWPROBE   ok   the search movement's call site: 59 begun, 8 let go early, the last share 1.00
+CWPROBE   ok   the bench's clothes over the coat: +6, not both
+CWPROBE   ok   he froze to death (1): the coat is gone, clothes warmth 0 C, 3 s after
+CWPROBE   ok   Play 2 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+CW start: the clock 20:00, spawn (7.7, -2.1, -129.6), crash laid at yaw 240, 9 fires
+CW ammo box: at a sleeper, (5.1, 179.8), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-164.9, -459.7), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (308.7, -127.2), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 270 deg; maze 12 boulders at 18 m; far light 200 m at 90 deg; box 80 m at 325 deg under 41 cm of snow
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 25 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 16 cm, HULL_Nose 25 cm, HULL_Tail 26 cm; his way out passes 1.19 m from the fire; the fire lies 52 cm below his feet; his shelter 0.99 (best in the nose 0.99); most level spot among the well sheltered 25 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.0 m from the hull fire, 7.2 m from his place (the model's fire point 7, 6.0 m from the hull fire; turned -105 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW seat: height 1000 m (x3.29), seat 287 m below the peak (wanted 965), 640 m out from it, 2752 m from the spawn; head top +713 m against the peak, 1232 m above the spawn; from the spawn it stands 20.0 deg tall
+CW Watcher: seed 7, peak (-3384, 517, -136) = 519 m above the spawn, 3392 m away; far land 157x155 cells of 64 m, 37108 tris, built in 1.0 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CWPROBE === WORLD-CW-20 the search, seed 7, Play 2, the switch on ===
+CWPROBE   ok   38 frozen soldiers lie in the world
+CWPROBE   ok   the same seed gives the same contents in the same places in the second Play
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 30, 1.41 s after the scene loaded
+CWPROBE   ok   the second Play: seat row: crewman is searched and the coat is on
+CWPROBE       the wood words, at F1, by his own hand:
+CW feed: the stick laid across the hot wood, 1.0 cm between them, crosshair 0 cm from hot wood
+CWPROBE   ok   set on the flames: crosshair 0 cm from hot wood, 0.2 m from the fire's middle; the game said: "the stick on the fire"; caught after 1.2 s
+CW wood: the stick at rest cold, 0.61 m from hot wood, 0.91 m from a crash fire's middle
+CWPROBE   ok   set beside the fire, inside the old 1.6 m: crosshair 116 cm from hot wood, 1.3 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the stick lies beside the fire: it will not catch there"; did not catch
+CW feed: NOT laid, the stick was let go too far from the flames: crosshair point 108 cm, line of sight 104 cm from the nearest of 159 hot parts; the fire's middle as counted 131 cm from the crosshair; hot wood's middle 4570 cm from where the fire was laid, crosshair 4035 cm
+CW feed: NOT laid, the stick was let go too far from the flames: crosshair point 108 cm, line of sight 104 cm from the nearest of 159 hot parts; the fire's middle as counted 131 cm from the crosshair; hot wood's middle 4570 cm from where the fire was laid, crosshair 4035 cm
+CW feed: NOT laid, the stick was let go too far from the flames: crosshair point 108 cm, line of sight 104 cm from the nearest of 159 hot parts; the fire's middle as counted 131 cm from the crosshair; hot wood's middle 4570 cm from where the fire was laid, crosshair 4035 cm
+CW feed: NOT laid, the stick was let go too far from the flames: crosshair point 108 cm, line of sight 104 cm from the nearest of 159 hot parts; the fire's middle as counted 131 cm from the crosshair; hot wood's middle 4570 cm from where the fire was laid, crosshair 4035 cm
+CWPROBE   ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 108 cm from hot wood, 1.3 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.0 s
+CW feed: the stick laid across the hot wood, 15.5 cm between them, crosshair 16 cm from hot wood
+CW feed: the stick laid across the hot wood, 18.2 cm between them, crosshair 16 cm from hot wood
+CW feed: the stick laid across the hot wood, 20.0 cm between them, crosshair 16 cm from hot wood
+CW feed: the stick laid across the hot wood, 22.2 cm between them, crosshair 16 cm from hot wood
+CW wood: the stick at rest cold, 0.22 m from hot wood, 0.49 m from a crash fire's middle
+CW wood: the stick at rest cold, 0.20 m from hot wood, 0.61 m from a crash fire's middle
+CW wood: the stick at rest cold, 0.18 m from hot wood, 0.49 m from a crash fire's middle
+CW wood: the stick at rest cold, 0.15 m from hot wood, 0.16 m from a crash fire's middle
+CWPROBE   ok   hold Q, four sticks, the fire's middle burnt out: crosshair 16 cm from hot wood, 0.1 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 3.4 s
+CW feed: the stick laid across the hot wood, 0.0 cm between them, crosshair 4 cm from hot wood
+CWPROBE   ok   set on embers with no flame: crosshair 4 cm from hot wood, 0.2 m from the fire's middle; the game said: "the stick on the fire", then after 7.6 s "the stick caught"; caught after 7.6 s
+CW feed: the stick laid across the hot wood, 0.0 cm between them, crosshair 4 cm from hot wood
+CWPROBE   ok   set on the last moment of the glow: crosshair 4 cm from hot wood, 0.2 m from the fire's middle; the game said: "the stick on the fire", then after 29.9 s "the stick caught"; caught after 29.9 s
+CW wood: the stick at rest cold, 4.09 m from hot wood, 0.05 m from a crash fire's middle
+CWPROBE   ok   set on a dead fire: crosshair 473 cm from hot wood, 4.9 m from the fire's middle; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
+CWPROBE   ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+CW start: the clock 20:00, spawn (7.7, -2.1, -129.6), crash laid at yaw 240, 9 fires
+CW ammo box: at a sleeper, (5.1, 179.8), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-164.9, -459.7), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (308.7, -127.2), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 270 deg; maze 12 boulders at 18 m; far light 200 m at 90 deg; box 80 m at 325 deg under 41 cm of snow
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 25 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 16 cm, HULL_Nose 25 cm, HULL_Tail 26 cm; his way out passes 1.19 m from the fire; the fire lies 52 cm below his feet; his shelter 0.99 (best in the nose 0.99); most level spot among the well sheltered 25 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.0 m from the hull fire, 7.2 m from his place (the model's fire point 7, 6.0 m from the hull fire; turned -105 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW seat: height 1000 m (x3.29), seat 287 m below the peak (wanted 965), 640 m out from it, 2752 m from the spawn; head top +713 m against the peak, 1232 m above the spawn; from the spawn it stands 20.0 deg tall
+CW Watcher: seed 7, peak (-3384, 517, -136) = 519 m above the spawn, 3392 m away; far land 157x155 cells of 64 m, 37108 tris, built in 1.0 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CWPROBE === WORLD-CW-20 the search, seed 7, Play 3, the switch OFF ===
+CWPROBE   ok   38 frozen soldiers lie in the world
+CWPROBE   ok   nothing at the crash can be searched, and the soldiers' search is the old one
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 30, 1.48 s after the scene loaded
+CWPROBE   ok   a soldier gives his 2 cloth and nothing else, as before
+CWPROBE RESULT cw22 seed 7: PASS
+CWPROBE seed 7 done, exit 0

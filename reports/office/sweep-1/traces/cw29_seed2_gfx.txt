@@ -1,0 +1,64 @@
+CW start: the clock 20:00, spawn (8.3, -13.9, -129.6), crash laid at yaw 195, 9 fires
+CW ammo box: at a sleeper, (-284.3, 90.2), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (105.7, 220.4), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-264.3, -449.2), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW hull night: hull fire in HULL_Mid (floor under it and the step to his place: 33 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 33 cm, HULL_Tail 35 cm; his way out passes 1.16 m from the fire; the fire lies 35 cm below his feet; his shelter 0.97 (best in the nose 0.99); most level spot among the well sheltered 33 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 7.1 m from his place (the model's fire point 2, 9.5 m from the hull fire); 0 site fires within 3 m not laid
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 101 deg; maze 12 boulders at 22 m; far light 200 m at 215 deg; box 80 m at 30 deg under 34 cm of snow
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 5, 0.83 s after the scene loaded
+CW seat: height 1000 m (x3.29), seat 328 m below the peak (wanted 965), 744 m out from it, 2207 m from the spawn; head top +672 m against the peak, 1166 m above the spawn; from the spawn it stands 24.4 deg tall
+CW Watcher: seed 2, peak (2376, 481, 1632) = 495 m above the spawn, 2951 m away; far land 157x155 cells of 64 m, 37108 tris, built in 2.1 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CWPROBE === SLEEPER-1, seed 2: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+CWPROBE   SLEEPER-1 seed 2: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+CWPROBE   place 1: 364 m from the crash (-290 east, 220 north), -10 m in height; easy; steepest within 25 m on the game's ground 10.2 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 30 m (CROSSES ICE); as listed
+CWPROBE   place 2: 364 m from the crash (100 east, 350 north), -5 m in height; easy; steepest within 25 m on the game's ground 11.2 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 14 m (CROSSES ICE); as listed
+CWPROBE   place 3: 419 m from the crash (-270 east, -320 north), -16 m in height; NOT easy; steepest within 25 m on the game's ground 15.0 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 0 m; as listed
+CWPROBE   ok   3 places and as many sleepers (3 places, 3 sleepers)
+CWPROBE   place 1: the Watcher sees its ground; the eye is 2271 m off; nearest cover rock 81 m; bearing from the crash 307 degrees
+CWPROBE   ok   place 1: no cover rock within 28 m (nearest 81.3 m)
+CWPROBE   place 2: the Watcher sees its ground; the eye is 1866 m off; nearest cover rock 41 m; bearing from the crash 16 degrees
+CWPROBE   ok   place 2: no cover rock within 28 m (nearest 41.1 m)
+CWPROBE   place 3: the Watcher sees its ground; the eye is 2552 m off; nearest cover rock 76 m; bearing from the crash 220 degrees
+CWPROBE   ok   place 3: no cover rock within 28 m (nearest 75.7 m)
+CWPROBE   the rocks' rule refused 11 spots for standing within 28 m of a sleeper; 33 groups laid
+CWPROBE   ok   sleepers at least 150 m apart (nearest two 411 m)
+CWPROBE   ok   all 300 to 600 m from the crash, none within 150 m (nearest 364 m, farthest 419 m)
+CWPROBE   ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 15.0; 0 moved, 0 failed)
+CWPROBE   ok   an easy place is among them (2 easy)
+CWPROBE   ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+CWPROBE   ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+CWPROBE   ok   one swarm rig in the crash world (1)
+CWPROBE --- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+CWPROBE   ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+CWPROBE   wood: 12 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 12; the nearest 38 m from the sleeper; drawn copies hidden 12
+CWPROBE   ok   at least 3 trees he can fell within 150 m, one within 60 m (12; nearest 38 m). Felling one and carrying the wood is NOT tested here
+CWPROBE   the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:36
+CWPROBE still sleeper_seed2_sleeper1_1_as_found: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+CWPROBE   the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.03 m off the snow's surface
+CWPROBE   lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+CWPROBE   75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.119; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.244; 45 s: 22 flame, 0 ember, face 68 C, thaw 0.369; 60 s: 22 flame, 0 ember, face 68 C, thaw 0.494; 
+CWPROBE   lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.619; pulses 4; gaze calls taken 1 of 4 beats
+CWPROBE   ok   its fire catches from a flame under the crash world's fire rules
+CWPROBE   ok   its own fire thaws it (thaw 0.619 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+CWPROBE still sleeper_seed2_sleeper1_2_its_fire: its own fire 75 s after lighting, face 68 C
+CWPROBE --- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+CWPROBE   ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+CWPROBE   ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+CWPROBE   ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+CWPROBE still sleeper_seed2_sleeper1_3_the_raid: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+CWPROBE   waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 15/15 3/16 ); 55 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+CWPROBE   born 40 to 55 m out: steepest ground at a birth place 24 degrees, the most height against the fire 12.5 m
+CWPROBE   54 of 55 reached the fire or him; time from birth: quickest 0.0 s, middle 25.9 s, slowest 36.7 s; straight-line pace: middle 1.6 m/s, slowest 1.2 m/s
+CWPROBE   stood still 6 s more than 16 m from the fire: 2; alive over 30 s and never arrived: 0
+CWPROBE     one stood still 6 s, 16 m from the fire, on 8 degrees, +0.3 m against the fire, snow 0.3 m deep
+CWPROBE     one stood still 6 s, 17 m from the fire, on 8 degrees, +0.2 m against the fire, snow 0.3 m deep
+CWPROBE   ok   the clock sent its waves (9 of 9)
+CWPROBE   ok   the waves found places to be born (55 of 84; short only by the cap of 40 alive)
+CWPROBE   ok   at least 85% of the machines reach the fire or him (54 of 55)
+CWPROBE   ok   at most 10% stand still 6 s more than 16 m from the fire (2 of 55)
+CWPROBE   the patrol's own machines meanwhile: 3 alive, the farthest 361 m from the wake spot (they are not steered while the raid is on)
+CWPROBE still sleeper_seed2_sleeper1_4_end: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+CWPROBE RESULT cw29 seed 2: PASS
+CWPROBE seed 2 done, exit 0

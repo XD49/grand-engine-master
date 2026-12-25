@@ -1,0 +1,29 @@
+CW start: the clock 20:00, spawn (7.7, -2.1, -129.6), crash laid at yaw 240, 9 fires
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 270 deg; maze 12 boulders at 18 m; far light 200 m at 90 deg; box 80 m at 325 deg under 41 cm of snow
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 25 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 16 cm, HULL_Nose 25 cm, HULL_Tail 26 cm; his way out passes 1.19 m from the fire; the fire lies 52 cm below his feet; his shelter 0.99 (best in the nose 0.99); most level spot among the well sheltered 25 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.0 m from the hull fire, 7.2 m from his place (the model's fire point 7, 6.0 m from the hull fire; turned -105 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 4, 0.57 s after the scene loaded
+CW seat: height 1000 m (x3.29), seat 287 m below the peak (wanted 965), 640 m out from it, 2752 m from the spawn; head top +713 m against the peak, 1232 m above the spawn; from the spawn it stands 20.0 deg tall
+CW Watcher: seed 7, peak (-3384, 517, -136) = 519 m above the spawn, 3392 m away; far land 157x155 cells of 64 m, 37108 tris, built in 1.2 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CWPROBE === WATCH-GAZE step 2, the crash world, seed 7 (no core here: the beat is given by hand) ===
+CWPROBE   ok   switched on, no beat yet: the old slow search runs alone
+CWPROBE still gaze_seed7_1_searching: before any beat: the approved slow search, he stands free
+CWPROBE still gaze_seed7_2_wide_light_on_him: FORCED: the beat was given by hand (no core here), the hour is the crash night. The beat called it: the wide light stands on the place, not locked yet
+CWPROBE   ok   a beat while he is free calls the gaze; a second beat while it is coming does nothing
+CWPROBE   ok   found 10.0 s after the beat (a turn of 13 degrees, then held to 10 s after the call; the game's own count 10.00 s, the probe saw it at 10.01 s)
+CWPROBE   ok   he stood 15 m from the beat in the open: it locked on him (state Locked)
+CWPROBE   ok   the pool is 12 m wide and lands 0.00 m from his feet
+CWPROBE still gaze_seed7_3_locked_his_view: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool on him, seen from behind him toward the eye
+CWPROBE still gaze_seed7_4_locked_from_the_side: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool and the shaft from the side, 26 m off
+CWPROBE   ok   three beats while he is found: nothing changed
+CWPROBE   ok   the fire out after he is found: he is still found and still locked
+CWPROBE       NOT CHECKED on this seed: no hiding place from the eye outside the wreck within 110 m (1218 places tried); the wreck's roof is the only cover here
+CWPROBE   ok   the fire out 2 s into the hold: the call is taken back, it turns away and he is never found (beat taken True, turned back True, taken back 1, found 0 more, state Wandering)
+CWPROBE       the pale share after the turn home: 1.00, waited 0.01 s of at most 0.43
+CWPROBE   ok   a flash 2 s into the hold: the call is stopped, he is not found, and it turns back after the blind time
+CWPROBE   ok   blind: the wide light went pale (1.00 -> 0.35 of its strength) and is back at 1.00 after
+CWPROBE       beats 7: called 3, did nothing 4, taken back 1; told: found 1, locked 1, lost him 0, freed 1
+CWPROBE RESULT cw25 seed 7: PASS
+CWPROBE seed 7 done, exit 0

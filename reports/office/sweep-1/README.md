@@ -1,8 +1,10 @@
 # OFFICE-SWEEP-1: bug sweep of the combined world on seeds 2, 3, 7 and 13
 
-**Would meet the director on seed 1: nothing found would.** Everything below needs a seed other than 1. The seed 1 controls on the same build pass (cw31, cw34) or fail only in the known way (cw30, item 5).
+**On 1f88dd04e the maze stood in his way to the hull on seed 1 too. It is out since e355da9f3. Nothing else found so far would meet him on seed 1; the crate snag is still being tested.**
 
-One thing on seed 1 is also on every other seed: the 0.5 m slot between DEB_Mid_Crate1 and DEB_Mid_SeatsR in the mid hull (see the follow-ups on e355da9f3 at the end). On seed 1 his place and the pile are in the nose, so the director's trips do not cross it. Walking straight at it from either side, he goes round the crate's end in 2 to 4 s and is never held.
+The seed 1 evidence for the maze is Coder 3's `reports/sleeper1/hull_creep_old_route_seed1.txt`: 19 stuck lines on the old route, with boulders on the way at (-0.1, -137.4), (-3.6, -142.3) and (-3.4, -148.7). The seed 1 night gate (cw34) still passed on 1f88dd04e.
+
+One thing on seed 1 is also on every other seed: the slot between DEB_Mid_Crate1 and DEB_Mid_SeatsR in the mid hull (see 5 at the end). It is OPEN: being tested.
 
 Every run was on **1f88dd04e1f241af58e9ddc7ec414daaf1f77a90**, the build this branch was cut from, with graphics on an RTX 3070. No game code or gates were changed. One Unity process ran at a time.
 
@@ -33,17 +35,17 @@ Every run was on **1f88dd04e1f241af58e9ddc7ec414daaf1f77a90**, the build this br
 | cw29 | PASS | PASS | PASS | PASS | (Coder 3: pass) |
 | cw31 | PASS | PASS | **1 FAILED**, PASS on the second run | PASS | PASS |
 | cw34 | **2 FAILED**, the same on the second run | PASS | PASS | PASS | PASS |
-| cw30 walk | 4 stucks (bot) | 2 stucks (bot), known item 5 | 1 stuck (bot), known item 5 | **FAULT: never leaves the crash**, the same on the second run | 2 stucks (bot), known item 5 |
+| cw30 walk | 4 stucks (the maze, bug 1) | 2 stucks at the crate slot (OPEN), check 5 | 1 stuck at the crate slot (OPEN), check 5 | **FAULT: never leaves the crash**, the same on the second run; only check 3 failed | 2 stucks, check 5 |
 | cw26 | cannot run per seed (see 4) | | | | ran once: PASS |
 | crash yaw | 195 | 195 | 240, then **225 after a new start** | 285 | 15 |
 
-There were no game exceptions in any of the 40 logs. Only the editor's UIElements.UIR render lines appeared; they are not counted. The cw31 NaN line is the gate's own forced test. The rock bank was taken out in frame 5 on every seed, and none of the stills showed it standing or vanishing.
+There were no game exceptions in any of the 40 logs. Only the editor's UIElements.UIR render lines appeared; they are not counted. The cw31 NaN line is the gate's own forced test. The rock bank was taken out in frame 5 on every seed.
 
 ## Bugs
 
-### 1. The PULL-1 boulder maze is laid against the crash hull (seeds 2 and 13, not seed 1)
+### 1. The PULL-1 boulder maze is laid against the crash hull (seeds 2 and 13; on seed 1 it stood on his way to the hull too)
 
-**The game's fault, not the gate's or the bot's.** `Expedition.Maze()` (Camp/Expedition.cs, around line 176) places the maze toward the nearest wall, 14 to 30 m from the camp centre. Its `Free()` check keeps boulders off three things only: the camp circle (9 m plus the boulder's size), the lying tree and water. **Nothing keeps them off the crash wreck.** On seed 1 the wall is at 191 degrees and the hull at yaw 15, so the maze lies away from the hull. On seeds 2 and 13 it lies on the hull.
+**The game's fault, not the gate's or the bot's.** `Expedition.Maze()` (Camp/Expedition.cs, around line 176) places the maze toward the nearest wall, 14 to 30 m from the camp centre. Its `Free()` check keeps boulders off three things only: the camp circle (9 m plus the boulder's size), the lying tree and water. **Nothing keeps them off the crash wreck.** On seeds 2 and 13 it lies on the hull. On seed 1 (wall at 191 degrees, hull at yaw 15) it does not touch the hull, but its boulders stood on his way to it (Coder 3's file, above).
 
 - **Seed 2, cw34** (night gate, 20:00):
   - FAIL 2: "he reaches his place in the hull from where he wakes, on his own feet".
@@ -58,8 +60,15 @@ There were no game exceptions in any of the 40 logs. Only the editor's UIElement
   - One maze boulder is 9.7 x 7.6 m with its middle at (18.2, -145.5): "the way passes 0.00 m from its box".
   - PULL-1 line: "wall at 180 deg; maze 11 boulders at 22 m".
   - **Second run: the same, 11 stucks, 51 m.**
-- **Seed 1 (same build):** cw34 PASS, and the walk is not held at the hull.
-- **Why not the bot:** the gate's own way rule finds no path on foot (seed 2), and the spot is the same on every run.
+- **Seed 1 (same build):** cw34 PASS, but the maze stood on his old route to the hull (19 stuck lines in Coder 3's file).
+- **Why not the bot:** the spot is the same on every run.
+- **What the maze explains on seed 2:** FAIL 2, the walk into the hull. It does **not** explain FAIL 4: check 4 stays red with the maze out (e355da9f3). That is bug 1b below.
+
+### 1b. Seed 2: no standing way from the hull place to the wood pile, by the night gate's way rule
+
+- On e355da9f3, cw34 seed 2: "NO way on foot from his place to the pile for a standing body", then 58 stucks 3.5 m short.
+- **Why the rule finds no way: its search box**, shown on 69ea87f19 by my office test cw42 (see 5). Not the crate, the corner rule or the world's things.
+- **The way outside the box is not walkable either:** he is held between DEB_Mid_Jam1 and the berm wedge COL_BERM_Wedge_Mid_Front, which the rule counts as walkable ground (see 5).
 
 ### 2. A new start lays the crash at a different angle on seed 7 (a wrong state, not on seed 1)
 
@@ -67,7 +76,8 @@ There were no game exceptions in any of the 40 logs. Only the editor's UIElement
 - The gate's "same world" check still passes ("the wake spot moved 0.00 m ... cover rocks 102 for 102"), because it does not compare the crash angle.
 - **Repeats:** yes, 240 then 225 again on the second run.
 - **Other seeds:** 2 and 3 keep 195/195, 13 keeps 285/285, and seed 1 keeps 15/15.
-- **Gate or game:** the new start is the game's own lay, so the game. But the gate forces it: its note says Alt+R (`OneRig.StartOver`) "laid NO new start within 15 s". Whether a player can reach this depends on what path a new start after death takes.
+- **Gate or game:** the new start is the game's own lay, so the game. **On this build only the gate's forced new start is known to reach it**; Alt+R lays none (its note: `OneRig.StartOver` "laid NO new start within 15 s").
+- A death restart that will reach it is in 69ea87f19 (Coder 3's fix: death now restarts fresh). Testing it there is on the list.
 
 ### 3. cw31 seed 7, item 2: one machine clipped the rock for 14 frames (did not repeat)
 
@@ -79,18 +89,25 @@ There were no game exceptions in any of the 40 logs. Only the editor's UIElement
 
 `CwProbe.GazeFieldAndQuit` opens its own siege-field scene and sets the seed to 0 (CwProbeCalls.cs:124), so `-cwSeed` has no effect. It ran once: PASS. It was not rewritten.
 
-## Not bugs (bot or known)
+## Open (not decided as the bot)
 
-- **cw30, F on the thin tree** (FAIL 5, "the thin tree's end is out of reach (1.7 to 2.0 m): walk to its end") on seeds 3, 7 and 13. This is the known open item on seed 1 (ONE-WORLD-1.md, 5 of 10 runs: bot aim or game). It is not new.
-- **cw30 seed 1, wood dropped 36.6 m from the fire** (FAIL 5): the known red seen on seed 1 (ONE-WORLD-1.md:151).
-- **Walk stucks at the mid hull without a maze boulder** (seed 3: 2, at DEB_Mid_Crate1/SeatsR + HULL_Mid; seed 7: 1, at DEB_Mid_Crate1 + HULL_Mid). The bot got free each time, so this is read as the bot's own snag on the wreck debris.
+- **Check 5 of the walk gate** covers two different failures:
+  - the thin tree's end out of reach for F ("the thin tree's end is out of reach (1.7 to 2.0 m): walk to its end"), on seeds 3 and 7. OPEN (ONE-WORLD-1.md: 5 of 10 runs on seed 1).
+  - the wood set down far from the fire: seed 1 (36.6 m, ONE-WORLD-1.md:151) and on e355da9f3 seed 1 (34.3 m) and seed 13 (2.2 m).
+  - Seed 13 did not have the F failure: only check 3 failed there, on both runs.
+- **The crate snags at the mid hull without a maze boulder** (seed 3: 2, at DEB_Mid_Crate1/SeatsR + HULL_Mid; seed 7: 1, at DEB_Mid_Crate1 + HULL_Mid). He got free each time. OPEN: see 5.
+
+## Not findings
+
 - **Seed 1 walk:** 2 stucks at (24.5, 174.4) on a rising slope with no objects touched. This is the bot.
 - Deaths in the walk are not findings.
 
 ## Files
 
 - `summary.txt`: one line per run (exit code, time, result).
-- `logs/`: every run's CWPROBE / CW / PULL-1 lines, scrubbed of user names and home paths. `_again` = second run; `_ctrl` = the seed 1 control.
+- `traces/`: every run's CWPROBE / CW / PULL-1 lines as .txt, scrubbed of user names and home paths. `_again` = second run; `_ctrl` = the seed 1 control. (Folders named `logs` are ignored by the repo's .gitignore, so the first push had none.)
+- `traces-e355da9f3/`: the same for the follow-ups.
+- `traces-69ea87f19/`: cw42 (the seed 2 way proof and walks) and cw43 (the nose spot with the lath), on 69ea87f19 + my office tests (office/crate-2).
 
 ## Follow-ups on e355da9f3 (the maze taken out)
 
@@ -103,7 +120,7 @@ The Lead's order after the sweep. Builds:
 | cw41 (the crate test) seed 1, windowed, measuring at 20:00, walks at noon | e355da9f3+cw41 | measured; 4 walks, held 0 times |
 | cw33 (Coder 3's hull place to wood pile) seed 1 | e355da9f3+cw41 | measured: the way is open (0.10 m from the pile) |
 | cw33 seed 2 | e355da9f3+cw41 | measured: the way rule reaches 0.03 m from the pile; the straight line hits HULL_Mid at 3.25 to 4.5 m |
-| cw30 seed 13 (`-cw30 -cwNoon`) | e355da9f3+cw41 | stuck **0** times, 445 m; DEAD in the raid (not a finding); FAIL 5 is the wood set down 2.2 m off ("Q lets the tree go") |
+| cw30 seed 13 (`-cw30 -cwNoon`) | e355da9f3+cw41 | **accepted**: stuck 0 times, 445 m, maze out; DEAD in the raid (not a finding); FAIL 5 is the wood set down 2.2 m off ("Q lets the tree go") |
 | cw34 seed 2 | e355da9f3 | **1 FAILED** (item 4, helped 4): "NO way on foot from his place to the pile for a standing body", then "STUCK on the way to the pile (3.5 m to go)" 58 times |
 | cw30 seed 2 | e355da9f3 | HOME with the core, 0 FAILED, stuck 1 (at the crate slot) |
 | cw34 seed 1 | e355da9f3 | PASS |
@@ -112,7 +129,7 @@ The Lead's order after the sweep. Builds:
 | cw31 seed 1 | e355da9f3 | PASS, 0 frames; yaw 15/15 |
 | cw26 (its own field, seed 0) | e355da9f3 | PASS |
 
-There were no game exceptions in any of these logs. The logs are in `logs-e355da9f3/`.
+There were no game exceptions in any of these logs. The traces are in `traces-e355da9f3/`.
 
 ### 5. The slot between DEB_Mid_Crate1 and DEB_Mid_SeatsR (every seed, the wreck itself)
 
@@ -124,14 +141,30 @@ The wreck's own frame: the root is the wake spot, and across/along are metres in
 - seed 7: (-14.6, -4.4)
 - seed 13: (-13.6 to -13.9, -1.5 to -1.8)
 
-**The gap against his body:**
-- Crate to DEB_Mid_SeatsR: 0.50 m free, from knee to head. This was measured on the line between the two parts' middles only, so it is crude.
-- Crate to DEB_Mid_SeatsL: 0.86 m.
-- His body: a CharacterController of radius 0.35, so 0.70 m wide. The way rule's body is 0.30 m radius, 0.60 m wide.
+**The gap against his body** (measured on the line between the two parts' middles only, so crude):
+- His width: CharacterController radius 0.35 + skin 0.04, both sides = **0.78 m**. The way rule's body is 0.30 m radius, 0.60 m wide.
+- Crate to DEB_Mid_SeatsR: 0.50 m free, from knee to head. 0.28 m less than his width.
+- Crate to DEB_Mid_SeatsL: 0.86 m. 8 cm more than his width.
 
-**Through it by W and the mouse, seed 1:** through both ways at both gaps, in 2.1 to 3.9 s, never held, because he slides round the crate's end. On the way to the start spot the bot stuck once, at (-11.1, -4.5), and freed itself.
+**Toward it by W and the mouse, seed 1 (cw41):** he reached the far side both ways at both gaps, in 2.1 to 3.9 s; the path was not recorded. Not held in 4 walks.
+- On the way to the start spot he was counted stuck once (3 s without 0.3 m of movement while W was held) at wreck (-11.1, -4.5) = world (-3.7, -131.0), touching DEB_Mid_SeatsL, HULL_Mid and the body keep-out. The gate's Space + 60 degree turn freed him, so whether W alone frees it is unknown.
 
-**Seed 2's pile trip goes through it.** On seed 2 his hull place is in HULL_Mid, at (-15.7, -6.2), and the pile is at (-16.2, +0.9). The night gate's "3.5 m to go" is at (-16.0, -2.6), at the slot. cw33's flood fill (a 0.30 m body) reaches the pile, while cw34's way rule says there is no way. Neither fits his 0.35 m body.
+**Seed 2: the pile trip and the night gate's red (proved on 69ea87f19 + office test cw42).**
+- His place: wreck (-15.8, -6.2) in HULL_Mid; the pile: wreck (-16.2, +0.9); straight 7.1 m. The crate's middle is 1.86 m from the straight line, SeatsR's 1.44 m, SeatsL's 3.23 m.
+- One flood with WayOnFoot's own rules (0.25 m cells, a 0.3 m step, a 0.30 m body, the ends at the nearest free cell within 0.75 m), on four grids:
+
+| grid | result | nearest to the pile |
+|---|---|---|
+| cw33's 24 m square | way, 19.8 m | 0.03 m |
+| the same, with the world's fixed things | way, 19.6 m | 0.50 m |
+| cw33's grid cut to cw34's box (x 18.71 to 30.21, z -139.68 to -122.68) | **no way** | 3.71 m |
+| cw34's own box and grid (the game's WayOnFoot) | **no way** | 4.01 m |
+| cw34's grid widened 7 m each side | way, 19.6 m | 0.00 m |
+
+- **The search box decides.** The corner rule (no diagonal past a taken corner) is the same line in both and changes nothing when switched off. The world's things change nothing.
+- cw33's way (63 cells, 19.8 m) goes out through the hull's east side and round outside. It leaves cw34's box on the east only, by 0.97 m (its points 21 to 35). It does not pass the crate.
+- Its narrowest place for his real body: wreck (-21.5, -7.0), free to a radius of 0.40 m, by DEB_Mid_Jam1. His radius with skin is 0.39 m.
+- **Walked along cw33's way with W and the mouse** (69ea87f19 + office test cw42 @ 0838d43f8; FORCED: noon, the machines held, put at his hull place to start): 4 walks, none arrived. Held every time at wreck (-20.7, -8.2) to (-21.2, -7.5), the narrow place: asked at walk speed, got 0.00 m/s, with DEB_Mid_Jam1 and COL_BERM_Wedge_Mid_Front both within the skin, no overlap, and the pushes summing to 0.0 cm. The way rule counts COL_ and BERM_ as walkable bank (CrashWatchRig.cs:670-674), so it passes a place his controller does not. The crate is not on this way.
 
 **Without the maze, the crate alone does not hold the walk on seed 13** (stuck 0). The 9 stucks on the old build needed the maze boulder as well.
 
@@ -143,8 +176,19 @@ The wreck's own frame: the root is the wake spot, and across/along are metres in
   - Death respawns him in place, with no new lay (LoopInventory.cs:382).
   - Loading a debug save (`OneRig.LoadDebug`) restores the ground, the snow and the player, and does **not** re-lay the crash.
   - A new lay comes only from the night scene's relay: the gate, or the debug Alt+R valley rebuild, which also resets the snow.
-- **No normal-play path was found.** A fix idea for the owner: pin the angle with `pinAt`, or search on `T.Gen.Height`.
+- **No normal-play path was found on e355da9f3.** That holds for e355da9f3 only: on 69ea87f19 death restarts fresh (see 2). A fix idea for the owner: pin the angle with `pinAt`, or search on `T.Gen.Height`.
 
 ### 3 again: cw31 seed 7, inside the rock
 
 Seed 7 failed in 2 of 3 runs (14, 0 and 18 frames); seed 1 had 0 frames in 2 of 2 runs. The gate sets the machines 22 m beyond the rock, so every inside frame comes while they walk round it. One or two bodies clip a corner of CoverRock_A (7.3 x 8.1 m) for about half a second. Low weight.
+
+### 7. The nose spot on seed 1, with the lath (69ea87f19 + office test cw43 @ 994501a3b)
+
+FORCED: noon, the machines held, put at the pile before each walk. The walks are W and the mouse.
+
+- **The lath is not the cause.** In play, at the pile and after a walk: the stick's CapsuleCollider is enabled, not a trigger, kinematic, and `GetIgnoreCollision` with his controller is True. His controller is the same with and without it: radius 0.350, skin 0.040 (0.78 m wide), height 1.800, centre (0, 0.90, 0), step 0.30.
+- **14 walks**, the pile to his place (10 with the lath, 4 empty; along the way rule's way or through (-22.8, -151.7), side offsets -0.30 to +0.30 m). Held at the nose spot in 1 of 10 with the lath, at (-23.25, 15.59, -151.63), and 1 of 4 empty, at (-23.77, 15.36, -151.66).
+- **There:** asked at walk speed, got 0.00 m/s, with COL_BERM_Wedge_Nose_Open and HULL_Nose both within the skin, no overlap, and the pushes summing to 0.0 cm.
+- **Coder 6's push test there** (20 steps of 3 cm, metres got of 0.60; 0 = north): N 0.60, NE 0.60, E 0.57, SE 0.00, S 0.17, SW 0.56, W 0.60, NW 0.60. The same with overlap recovery on and off. His place is to the south.
+- **The same shape as seed 2:** held between a BERM_ wedge and the hull, which the way rule counts as walkable bank.
+- The other holds were inside the nose, 0.6 to 0.8 m short of his place (HULL_Nose_Rack, Bunk, SeatR, BulkR, COL_BERM_Wedge_Nose_Tip). My arrival line was 0.35 m, so none counted as arrived.

@@ -1,0 +1,81 @@
+CW start: the clock 20:00, spawn (8.3, -13.9, -129.6), crash laid at yaw 195, 9 fires
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+PULL-1 hum: hum_buried_loop
+PULL-1 laid: wall at 101 deg; maze 12 boulders at 22 m; far light 200 m at 215 deg; box 80 m at 30 deg under 34 cm of snow
+CW hull night: hull fire in HULL_Mid (floor under it and the step to his place: 33 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 33 cm, HULL_Tail 35 cm; his way out passes 1.16 m from the fire; the fire lies 35 cm below his feet; his shelter 0.97 (best in the nose 0.99); most level spot among the well sheltered 33 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 7.1 m from his place (the model's fire point 2, 9.5 m from the hull fire); 0 site fires within 3 m not laid
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 4, 0.58 s after the scene loaded
+CW seat: height 1000 m (x3.29), seat 328 m below the peak (wanted 965), 744 m out from it, 2207 m from the spawn; head top +672 m against the peak, 1166 m above the spawn; from the spawn it stands 24.4 deg tall
+CW Watcher: seed 2, peak (2376, 481, 1632) = 495 m above the spawn, 2951 m away; far land 157x155 cells of 64 m, 37108 tris, built in 2.1 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CWPROBE === ART-ROCK-1 by LD-ROCK-1, seed 2: 33 groups, 79 rocks laid; the eye looks down at 27 degrees; standing and crouching are FORCED by the gate (points 1.6/0.9 m and 1.1/0.6 m) ===
+CWPROBE       LD-ROCK-1 within 500 m: 1600 spots tried, 240 allowed, 33 groups laid (79 rocks); refused: near the start 31, over 25 degrees 515, bare field 119, not seen by the Watcher 62, cover within 45 m 64, near water 164, something stands there 1 (last: dead tree); the rule took 3818 ms, all of it 3856 ms
+CWPROBE   groups: 14 Lone rock, 13 Two stones, 6 Long wall; nearest to the start 116 m; nearest two groups 63 m apart; 25 of 33 have a neighbour within 80 m; steepest spot 24 degrees
+CWPROBE   ok   groups of all three kinds were laid (33 groups)
+CWPROBE   ok   no group within 100 m of the start (nearest 116 m)
+CWPROBE   ok   no two groups nearer than 62 m (nearest 63 m)
+CWPROBE   ok   every group stands on 25 degrees or less (24) where the Watcher sees the land (0 not seen)
+CWPROBE   the sled road: the crash world has no sled road, so the rule's 12 m limit is NOT applied and NOT checked
+CWPROBE   the gate's Lone rock: 198 m from the wake spot
+CWPROBE   the gate's Two stones: 116 m from the wake spot
+CWPROBE   the gate's Long wall: 270 m from the wake spot
+CWPROBE   ok   a drift lies at the foot of every rock (79 of 79)
+CWPROBE       CoverRock_B: hidden cells with all neighbours hidden too: standing 20 of 37, crouching 30 of 52
+CWPROBE   CoverRock_B: 197 m from the wake spot; shows 3.7 m over the snow; hidden ground behind it: standing 9.3 m2, crouching 13.0 m2; under its overhang 1.3 m2 with room for a body, seen there standing on 0.1 m2, crouching on 0.1 m2
+CWPROBE       seen under the overhang: 0.1 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+CWPROBE   ok   CoverRock_B: a standing man has a hidden place behind it (with all its neighbours hidden too)
+CWPROBE   FOR ART (not in the Lead's gate): CoverRock_B, pressed under its overhang: SEEN on 0.1 m2 of 1.3 m2 tried, standing
+CWPROBE       CoverRock_B: he settled at 0.5 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+CWPROBE   ok   CoverRock_B, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+CWPROBE       CoverRock_Low_B: hidden cells with all neighbours hidden too: standing 17 of 29, crouching 25 of 44
+CWPROBE   CoverRock_Low_B: 200 m from the wake spot; shows 1.9 m over the snow; hidden ground behind it: standing 7.3 m2, crouching 11.0 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+CWPROBE       CoverRock_Low_B: he settled at 3.8 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+CWPROBE   ok   CoverRock_Low_B, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+CWPROBE       CoverRock_C: hidden cells with all neighbours hidden too: standing 18 of 31, crouching 31 of 55
+CWPROBE   CoverRock_C: 112 m from the wake spot; shows 3.3 m over the snow; hidden ground behind it: standing 7.8 m2, crouching 13.8 m2; under its overhang 0.3 m2 with room for a body, seen there standing on 0.1 m2, crouching on 0.1 m2
+CWPROBE       seen under the overhang: 0.1 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+CWPROBE   ok   CoverRock_C: a standing man has a hidden place behind it (with all its neighbours hidden too)
+CWPROBE       CoverRock_C: he settled at 0.9 m from the rock's middle, his feet +0.02 m from the ground the grid tests; hidden by the game's check there
+CWPROBE   ok   CoverRock_C, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+CWPROBE       CoverRock_E: hidden cells with all neighbours hidden too: standing 11 of 24, crouching 22 of 52
+CWPROBE   CoverRock_E: 117 m from the wake spot; shows 2.8 m over the snow; hidden ground behind it: standing 6.0 m2, crouching 13.0 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+CWPROBE       CoverRock_E: he settled at 0.7 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+CWPROBE   ok   CoverRock_E, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+CWPROBE       CoverRock_Low_A: hidden cells with all neighbours hidden too: standing 3 of 7, crouching 8 of 28
+CWPROBE   CoverRock_Low_A: 121 m from the wake spot; shows 1.9 m over the snow; hidden ground behind it: standing 1.8 m2, crouching 7.0 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+CWPROBE       CoverRock_Low_A: he settled at 2.4 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+CWPROBE   ok   CoverRock_Low_A, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.2 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+CWPROBE       CoverRock_A: hidden cells with all neighbours hidden too: standing 34 of 50, crouching 44 of 68
+CWPROBE   CoverRock_A: 268 m from the wake spot; shows 3.8 m over the snow; hidden ground behind it: standing 12.5 m2, crouching 17.0 m2; under its overhang 1.2 m2 with room for a body, seen there standing on 0.2 m2, crouching on 0.0 m2
+CWPROBE       seen under the overhang: 0.2 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+CWPROBE   ok   CoverRock_A: a standing man has a hidden place behind it (with all its neighbours hidden too)
+CWPROBE   FOR ART (not in the Lead's gate): CoverRock_A, pressed under its overhang: SEEN on 0.2 m2 of 1.2 m2 tried, standing
+CWPROBE       CoverRock_A: he settled at 1.0 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+CWPROBE   ok   CoverRock_A, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+CWPROBE       CoverRock_D: hidden cells with all neighbours hidden too: standing 23 of 45, crouching 39 of 70
+CWPROBE   CoverRock_D: 271 m from the wake spot; shows 3.3 m over the snow; hidden ground behind it: standing 11.3 m2, crouching 17.5 m2; under its overhang 0.1 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+CWPROBE   ok   CoverRock_D: a standing man has a hidden place behind it (with all its neighbours hidden too)
+CWPROBE       CoverRock_D: he settled at 0.4 m from the rock's middle, his feet -0.04 m from the ground the grid tests; hidden by the game's check there
+CWPROBE   ok   CoverRock_D, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+CWPROBE still rock_seed2_CoverRock_B_own_light: CoverRock_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_Low_B_own_light: CoverRock_Low_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_C_own_light: CoverRock_C in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_E_own_light: CoverRock_E in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_Low_A_own_light: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_A_own_light: CoverRock_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_D_own_light: CoverRock_D in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_B_noon_behind: FORCED: the hour is set to 12:00. CoverRock_B from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_B_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_B from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_Low_B_noon_behind: FORCED: the hour is set to 12:00. CoverRock_Low_B from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_Low_B_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_Low_B from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_C_noon_behind: FORCED: the hour is set to 12:00. CoverRock_C from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_C_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_C from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_E_noon_behind: FORCED: the hour is set to 12:00. CoverRock_E from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_E_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_E from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_Low_A_noon_behind: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_Low_A_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_Low_A from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_A_noon_behind: FORCED: the hour is set to 12:00. CoverRock_A from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_A_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_A from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_D_noon_behind: FORCED: the hour is set to 12:00. CoverRock_D from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_D_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_D from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE RESULT cw28 seed 2: PASS
+CWPROBE seed 2 done, exit 0
