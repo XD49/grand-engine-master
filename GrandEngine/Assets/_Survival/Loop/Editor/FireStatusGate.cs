@@ -236,7 +236,7 @@ namespace GE.Survival.Loop.EditorTools
             while (seen < said * 2.5f + 120f) { float s0 = Time.time; yield return Burn(5f, 8f);
                 // 7: once it has fallen by half and still flames, he looks again (its time is counted in the burn), then away
                 if (!done7 && Fire() != null && Fire().Burning > 0 && Fire().Kw < kw7 * 0.5f) { done7 = true; now7 = Fire().Kw; burning7 = Fire().Burning; yield return Again7(3f); yield return Aim(On(stand + across * 6f) + Vector3.up * 1.2f, 0.4f); }
-                seen += Time.time - s0; if (Flame()) { c1b = seen; if (!out6) c1 = seen; } if (seen - c1 >= S.flameGoneS) out6 = true; // out by the count's own rule: no flame for flameGoneS; a flame that comes back later is told apart { var f = Fire(); if (f != null && f.Kw >= S.outKw) h1 = seen; } if (seen - c1b >= S.flameGoneS && seen - h1 >= S.flameGoneS) break; }
+                seen += Time.time - s0; if (Flame()) { c1b = seen; if (!out6) c1 = seen; } if (seen - c1 >= S.flameGoneS) out6 = true; /* out by the count's own rule: no flame for flameGoneS; a flame that comes back later is told apart */ { var f = Fire(); if (f != null && f.Kw >= S.outKw) h1 = seen; } if (seen - c1b >= S.flameGoneS && seen - h1 >= S.flameGoneS) break; }
             Debug.Log($"LOOPC FIRE-STATUS by heat (the glow counts): the count said {sim6.HeatS / 60f:0.0} min, the fire's heat fell under {S.outKw} kW after {h1 / 60f:0.0} min ({(sim6.HeatS > 0f ? Mathf.Abs(h1 - sim6.HeatS) / sim6.HeatS * 100f : 100f):0}% off)");
             float off = said > 0f ? Mathf.Abs(c1 - said) / said : 1f; bool truth = c1 >= dawn6;
             Check(off <= 0.10f, $"6: the gap open, wind at the fire {windOpen6:0.0} m/s: the count (no cap) said the fire holds {said / 60f:0.0} min; left alone it was out (no flame for {S.flameGoneS:0} s) after {c1 / 60f:0.0} min, the very last flicker at {c1b / 60f:0.0} min ({off * 100f:0}% off, Systems' limit 10%); the last count took {rig.LastSimMs:0} ms over {rig.LastSimFrames} frames ({rig.LastSimSteps} steps)");
@@ -249,6 +249,13 @@ namespace GE.Survival.Loop.EditorTools
             }
             yield return LookAtFire(); yield return Seconds(1f);
             Debug.Log($"LOOPC FIRE-STATUS at the end: clock {clock.Face}, the words '{rig.LastWords}', fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW");
+            // ===== the cost of counting a near fire before he looks, with 30 more fires lit round him by the gate (Lead 12-26: with 28 to 31). A number, no check =====
+            {
+                var c0 = pl.position; for (int i = 0; i < 30; i++) { var at = On(c0 + across * ((i % 6 - 2.5f) * 1.7f) + up * ((i / 6 - 2f) * 1.7f)) + Vector3.up * 0.1f; for (int k = 0; k < 2; k++) { var dir = (k == 0 ? up : across); var p = rig.W.MakeOf("stick", ls.stickCm, ls.stickLenM, 0.1f, at - dir * (ls.stickLenM * 0.5f), at + dir * (ls.stickLenM * 0.5f)); rig.W.Pieces.Add(p); rig.PlaceAt(p, at + Vector3.up * (0.03f * k), dir); rig.W.Light(p, at, true); } }
+                yield return Aim(c0 + Vector3.up * 30f + up * 8f, 0.4f); yield return Seconds(2f); int fires = rig.W.Groups.Count(q => !q.Held && q.Kw > 0f);
+                Time.captureFramerate = 0; yield return Frames(20); rig.LastEarlyReset(); int e1 = rig.LastEarly, fr = 0; float t10 = Time.unscaledTime; while (Time.unscaledTime - t10 < 20f) { fr++; yield return null; } float spent = Time.unscaledTime - t10; Time.captureFramerate = 30;
+                Debug.Log($"LOOPC FIRE-STATUS near fires: {fires} fires burning, no fire looked at: {rig.LastFire == null}; {spent:0} s real time, {fr} frames, {rig.LastEarly - e1} counts done before he looks (the nearest fire within {S.lookM + S.earlyM:0.0} m, again after {S.earlyAgainS:0} s): at most {rig.LastEarlyMaxMs:0.00} ms in a frame, {rig.LastEarlySumMs / fr:0.000} ms on the mean; {rig.LastEarlyBusy} frames with a count under way; in the others, only looking for the nearest, at most {rig.LastEarlyIdleMaxMs:0.000} ms");
+            }
             foreach (var c in walls) { sn.ExtraWalls.Remove(c); sn.ExtraShare.Remove(c); }
             Done();
         }

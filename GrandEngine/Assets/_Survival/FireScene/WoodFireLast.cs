@@ -191,7 +191,16 @@ namespace GE.Survival.FireScene
 
         // he is near a fire and looks elsewhere: its answer is made ready, so it does not stand silent when he looks (Lead 12-26: under half a second)
         LastSim earlySim; public int LastEarly { get; private set; }
+        // what it costs a frame (the gate): the most, the sum, frames with a count under way, and the most in a frame that only looked for the nearest
+        public float LastEarlyMaxMs { get; private set; } public float LastEarlySumMs { get; private set; } public int LastEarlyBusy { get; private set; } public float LastEarlyIdleMaxMs { get; private set; }
+        public void LastEarlyReset() { LastEarlyMaxMs = LastEarlySumMs = LastEarlyIdleMaxMs = 0f; LastEarlyBusy = 0; }
         void LastEarlyTick()
+        {
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); int done = LastEarly; bool busy = earlySim != null; LastEarlyDo(); busy |= earlySim != null || LastEarly != done;
+            float ms = (float)((System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
+            LastEarlyMaxMs = Mathf.Max(LastEarlyMaxMs, ms); LastEarlySumMs += ms; if (busy) LastEarlyBusy++; else LastEarlyIdleMaxMs = Mathf.Max(LastEarlyIdleMaxMs, ms);
+        }
+        void LastEarlyDo()
         {
             WoodGroup g = null; float best = float.MaxValue; var v = one.Valley; if (Last.earlyM <= 0f || v == null || !v.Player) { earlySim = null; return; }
             foreach (var q in W.Groups) { if (q.Held || q.Kw <= 0f) continue; var d = q.At - v.Player.transform.position; d.y = 0f; float m = d.magnitude - q.Radius; if (m <= Last.lookM + Last.earlyM && m < best) { best = m; g = q; } }
