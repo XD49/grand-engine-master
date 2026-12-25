@@ -11,13 +11,15 @@ The rule now acts in full whenever something solid is over his head within 5 m, 
 Weak points of this round first:
 
 a. **The probe still ends red on the same two lines.** Floor 1 to 2 m ahead in clear view: at his hull place 6 of 7 turns (first form 5 of 7, before any fix 4 of 7); on his way in 5 of 6 (first form 5 of 6, before 3 of 6).
-b. **The two turns still red are hidden by his own body, on his line only.** Hull place turn 180: the point 1.5 m ahead. Way in turn 45: the point 1.0 m ahead. In both the floor 0.4 m to the right of his line is seen, and his body is 3% of the picture. The lower shoulder camera puts him more between the camera and the point straight ahead; that is the cost of this rule.
+b. **The two turns still red have one floor point each that is seen from no side** (corrected after the Checker's check 6dd5f3665; my first text was wrong). Hull place turn 180, the point 1.5 m ahead: on his line and to the left hidden by his body, to the right hidden by HULL_Nose. Way in turn 45, the point 1.0 m ahead: on his line and to the left hidden by his body, to the right behind HULL_Nose. The same two points were hidden the same way before any fix, so this is not a cost of the rule. The rule made both turns better: the points 2.0 m (hull place 180) and 1.5 m (way in 45) ahead are now seen.
 c. **Under any roof means everywhere a roof is**: a built shelter, an overhang, a cave, other wrecks, and anything else solid within 5 m over his head. None of those was run. Whether a tree's branch or a high rock arch counts was not looked at.
 d. **The camera now changes as he walks under and out from under a roof** (over 0.35 s), also in the open mouth of the hull where nothing was wrong before. Not tested moving; every number here is standing still.
 e. His body is at most 19% of the picture on his way in (first form 13%). Limit 25%.
 f. Open ground: the room rule reads 0.00 in all 24 open-ground lines. 17 of 24 poses are the same to the millimetre as the first form's run; the 7 that differ are among the 8 "20 deg up" poses, which differ by millimetres from run to run without any rule too (point 7 below, cause still not found).
 g. The playground walk gate and the climb gate were not run again on this form. Aiming in the hull, walking, mouse turning, looking up, other seeds: still not tested.
 h. The stills are forced by the test and are not labelled so on the picture.
+i. (Checker) On his way in, turn 0: things nearer than 0.3 m to the camera are now 7% of the picture (first form 6%, before any fix 3%).
+j. (Checker) The word "forced" is still not on the stills themselves, in either round. Not mended.
 
 ### Round 1 (as checked, a880f94e0)
 
