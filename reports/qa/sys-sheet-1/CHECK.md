@@ -1,3 +1,22 @@
+# Check: SYS-SHEET-1, the missing number (cloth without the coat, 6)
+
+**PASS.** One row is added, two descriptions are corrected, and no existing value changed.
+
+Checked at `64d917f0c`: the page, the format page, the two files, and every cell of the workbook against the version before. I ran the drift check myself on two builds. I did not run the 39 tests again (they open Excel); I read their saved output. Newest park note: add 223.
+
+- **The new row is right.** `clothes.cloth_no_coat` is 6, and `FrozenDead.cs` line 24 has 6. No scene or settings file holds another value. The page says that it is Systems' own price and that the director has not seen it.
+- **No other value changed:** in the workbook, only this row and two descriptions differ.
+- **The drift check gives 0 differences** on `1f88dd04e` and on today's play build `e355da9f3`.
+- The 3.3 seconds is in the coder's logs (3.22 to 3.35).
+
+**To know, not faults of this delivery:**
+1. **The loader's own gate will go red with the new file.** The loader would list the name and load the rest, as the format page says. But its gate cw41 wants exactly 100 numbers and no unknown name (`CwProbeSheet.cs`, `Faults41`, at `d9c307aa3`). The new file and the loader's new name must go in together: once the loader knows the name, it refuses a file without it.
+2. **The 60.96 minutes has no log.** Two pages here now quote it. I have asked the coder for the log.
+
+**For the director, when the Lead chooses:** clothes cost 3 cloth with the coat (decided, park add 174) and 6 without it (not seen by them).
+
+## Older check
+
 # Check: the start hour's limits, 19 to 21
 
 **PASS.** The sheet, its spare copy and the page now all say 19 to 21, and the two notes of my last check are in the page.
