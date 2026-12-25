@@ -250,13 +250,21 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool Hull63on => System.Environment.GetEnvironmentVariable("CW63_HULL") == "1";
         static int holds63, stops63, free63;
         // the grid search from Out60, with its arrays and heap kept from leg to leg (a new set each leg ran the editor out of memory on seed 2)
-        static float[] d63; static int[] p63; static Heap60 q63;
+        static float[] d63; static int[] p63; static Heap60 q63; static bool over63;
         static void Out63(int s)
         {
             int n = N60 * N60; if (d63 == null || d63.Length != n) { d63 = new float[n]; p63 = new int[n]; }
             for (int c = 0; c < n; c++) { d63[c] = float.PositiveInfinity; p63[c] = -1; }
             if (q63 == null) q63 = new Heap60(); q63.Clear(); d63[s] = 0f; q63.Push(0f, s);
-            while (q63.Count > 0) { var (k, a) = q63.Pop(); if (k > d63[a]) continue; for (int d = 0; d < 8; d++) if (Step60(a, d, out int b, out float len) && k + len < d63[b]) { d63[b] = k + len; p63[b] = a; q63.Push(d63[b], b); } }
+            var sw = System.Diagnostics.Stopwatch.StartNew(); long pushes = 1, pops = 0; int most = 1; over63 = false;
+            while (q63.Count > 0)
+            {
+                var (k, a) = q63.Pop(); pops++; if (k > d63[a]) continue;
+                for (int d = 0; d < 8; d++) if (Step60(a, d, out int b, out float len) && k + len < d63[b]) { d63[b] = k + len; p63[b] = a; q63.Push(d63[b], b); pushes++; }
+                if (q63.Count > most) most = q63.Count;
+                if (pushes > 12_000_000 || (pops & 0xFFFF) == 0 && sw.Elapsed.TotalSeconds > 20) { over63 = true; break; }
+            }
+            Say($"    grid search from ({W60(s).x:0.0}, {W60(s).z:0.0}): {pushes} pushes, {pops} pops, the heap at most {most}, {sw.Elapsed.TotalSeconds:0.0} s{(over63 ? "; RAN OVER the test's limit, stopped" : "")}; managed memory {System.GC.GetTotalMemory(false) / 1048576} MB, the editor {System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576} MB");
             q63.Clear();
         }
         static IEnumerator Leg63(string name, Vector3 to, List<Vector3> pts)
@@ -267,7 +275,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (pts == null || pts.Count == 0)
                 {
                     int a = Near60(pl.position, null, 2f); pts = null;
-                    if (a >= 0) { Out63(a); int b = Near60(to, d63, 4f); if (b >= 0) pts = Points60(PathOut60(b, p63)); }
+                    Say($"    H {name}: from ({pl.position.x:0.0}, {pl.position.z:0.0}), the start cell {a}; the editor {System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576} MB"); if (a >= 0) { Out63(a); int b = Near60(to, d63, 4f); if (b >= 0) { var path = new List<int>(); for (int c = b; c >= 0 && path.Count <= N60 * 4; c = p63[c]) path.Add(c); path.Reverse(); if (path.Count > N60 * 4) Say($"    H {name}: THE WAY BACK FROM THE END CELL DID NOT END (a loop in the search), cut"); Say($"    H {name}: the grid way has {path.Count} cells"); pts = Points60(path); } }
                     if (pts == null || pts.Count == 0) { Say($"  H {name}: the grid has no way from ({pl.position.x:0.0}, {pl.position.z:0.0}) to ({to.x:0.0}, {to.z:0.0}): not walked"); yield break; }
                 }
                 var from = pl.position; yield return Walk60(pts, 120f);
