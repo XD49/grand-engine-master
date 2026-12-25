@@ -205,7 +205,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             int seed = T.Seed; dir60 = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/way-home-1/seed{seed}/")); Directory.CreateDirectory(dir55 = dir60); shots55 = 0;
             Say($"=== OFFICE-WAY-HOME-1 seed {seed}: scripted input events, NOT a hand play; FORCED: the machines removed, nothing else; his warmth and health are NOT held ===");
             GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f);
+            Say($"  the world as the probe first loads it: {State55()}; the player's start is the game's restart (the wake spot, 20:00), so all below is after one");
+            yield return Fresh60("the player's start");
             var r = CrashWatchRig.I; var pl = T.Player.transform; var hb = r.HullBodyAt; var wake = pl.position;
+            { var cc = pl.GetComponent<CharacterController>(); var mb = pl.GetComponent<GE.Survival.Move.MoveBody>(); Say($"  his body: the controller's step {(cc ? cc.stepOffset : -1f):0.00} m, radius {(cc ? cc.radius : -1f):0.00} m, slope limit {(cc ? cc.slopeLimit : -1f):0} deg; the walk cap {(mb && mb.Settings ? mb.Settings.slope.walkCapDeg : -1f):0} deg (the grid uses step 0.30 m, body 0.39 m, cap {Cap60:0} deg)"); }
             pinchAt60 = seed == 1 ? new Vector3(-23.2f, 0f, -151.6f) : NoseGap55(out _);
             Say($"  his hull place ({hb.x:0.0}, {hb.z:0.0}); the hull fire ({r.HullFireAt.x:0.0}, {r.HullFireAt.z:0.0}); he wakes at ({wake.x:0.0}, {wake.z:0.0}); the nose pinch counted at ({pinchAt60.x:0.0}, {pinchAt60.z:0.0}); {State55()}");
             var all = AllTrees56(out string how);
@@ -252,8 +255,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (faceC >= 0)
                 {
                     // stand 2 m before it on the tree side (an open cell he can reach), looking home
-                    var foot = W60(faceC) - dir * 2f; yield return Fresh60("the 20:00 still");
-                    pl = T.Player.transform; r = CrashWatchRig.I;
+                    var foot = W60(faceC) - dir * 2f;
                     Out60(Near60(pl.position, null, 1.5f), out var dW, out var pW); int sc = Near60(foot, dW, 3f);
                     if (sc < 0) Say("  4: no open cell within 3 m of the still place that he can walk to from where he wakes");
                     else
@@ -262,7 +264,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                         yield return Walk60(Points60(PathOut60(sc, pW)), 150f);
                         var cam = T.Camera; var look = W60(faceC) + dir * 4f; look.y = H60((faceC % N60) + Mathf.RoundToInt(dir.x * 16), (faceC / N60) + Mathf.RoundToInt(dir.z * 16)) + 1.0f;
                         yield return GateInput.LookAt(cam, look, 1.0f, 200); yield return Seconds(0.5f);
-                        yield return Snap55("still_below_face", $"4: below the face, looking home toward his hull place; {rule}; the walk there {(go30Ok ? "arrived" : "NOT arrived: " + held60)}, {walkM60:0} m in {walkS60:0} s after the fresh start at 20:00");
+                        yield return Snap55("still_below_face", $"4: below the face, looking home toward his hull place; {rule}; the walk there {(go30Ok ? "arrived" : "NOT arrived: " + held60)}, {walkM60:0} m in {walkS60:0} s after the fresh start at 20:00; {State55()}");
                     }
                 }
             }

@@ -60,6 +60,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // the tree: the nearest standing tree to the face's foot that is in an axe list; felled with the axe, the trunk dragged on foot
             var foot = new Vector3(22.8f, 0f, -145f);
+            trees = AllTrees56(out string how3); Say($"  3: trees now: {how3}; live {trees.Count(t => t.Go)}, in an axe list {trees.Count(t => AxeOf56(t) != null)}");
             var tree = trees.Where(t => !t.Falling && AxeOf56(t) != null).OrderBy(t => Flat(t.At - foot).magnitude).FirstOrDefault();
             if (tree == null) { Say("  3: NO standing tree in an axe list; the climb with a tree not done"); yield break; }
             var axe = AxeOf56(tree); var W0 = W;
