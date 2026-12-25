@@ -129,7 +129,7 @@ namespace GE.Survival.Anim
             var a = Anim; var s = Settings; if (!s || Ground == null) return;
             float dt = Time.deltaTime; var L = s.layers;
             Vector3 root = transform.position; float rootY = root.y;
-            var vel = Walker.Controller.velocity; vel.y = 0f;
+            var vel = Walker.Velocity; vel.y = 0f;
             var fwd = vel.sqrMagnitude > 0.04f ? vel.normalized : transform.forward;
 
             // layer 3: how deep the fresh snow is here and just ahead (where the next step goes)

@@ -551,7 +551,7 @@ namespace GE.Survival.AnimMix
         {
             if (!Rifle || !RifleOn) return;
             dropT = 0f; dropPos = Rifle.position; dropRot = Rifle.rotation;
-            var v = Walker.Controller.velocity; dropVel = v * 0.5f + transform.forward * 0.5f + Vector3.up * 0.6f;
+            var v = Walker.Velocity; dropVel = v * 0.5f + transform.forward * 0.5f + Vector3.up * 0.6f;
             float yaw = Mathf.Atan2(Rifle.forward.x, Rifle.forward.z) * Mathf.Rad2Deg; dropTo = Quaternion.Euler(0f, yaw, 90f);
         }
         // the ground under a point: the host's height map, or a box with a collider (a step, the deck) if that is higher; never the walker
@@ -604,7 +604,7 @@ namespace GE.Survival.AnimMix
             if (!Anim || !Walker || Settings == null) return;
             var s = Settings; float dt = Time.deltaTime; if (dt <= 0f) return; RifleWas();
             Walker.SetSpeedShare(this, Crouched && !Dead ? (WalkSpeed > 0.1f ? Mathf.Clamp(s.crouchSpeed / WalkSpeed, 0.05f, 1f) : s.crouchShare) : 1f);
-            var v = Walker.Controller.velocity; v.y = 0f; Speed = v.magnitude; bool moving = Speed > s.moveFrom && !Dead;
+            var v = Walker.Velocity; v.y = 0f; Speed = v.magnitude; bool moving = Speed > s.moveFrom && !Dead;
             float aimYaw = Cam ? Cam.Yaw : Walker.Yaw; bool busy = MoveAct.Busy;
             // ---- the roll: the game's dive (MoveAct: it moves the capsule and tips this body) plays a roll clip instead of the tip ----
             if (!act) act = Walker.GetComponent<MoveAct>();
@@ -916,7 +916,7 @@ namespace GE.Survival.AnimMix
             }
             else LeftHandError = dropT >= 0f ? 0f : Rifle && handL ? Vector3.Distance(handL.position, Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown)) : 0f;
             ikW = ikAll; ActLeft();
-            if (Meter != null && MeterGround != null) { var f = Walker.Controller.velocity; f.y = 0f; if (f.sqrMagnitude > 1e-4f) Meter.Forward = f; Meter.Sample(MeterGround, Time.deltaTime); }
+            if (Meter != null && MeterGround != null) { var f = Walker.Velocity; f.y = 0f; if (f.sqrMagnitude > 1e-4f) Meter.Forward = f; Meter.Sample(MeterGround, Time.deltaTime); }
             OffFace(armL, foreL, handL); CamStep(); AfterPose?.Invoke(); RifleTaken();
         }
 
@@ -1004,7 +1004,7 @@ namespace GE.Survival.AnimMix
             float slow = Mathf.Max(s.plantSpeedMin, s.plantSpeedShare * Speed) * loose; bool moving = Speed > 0.05f && had;
             bool low = h < k.MinToe + s.plantBand * loose, lowHeld = h < k.MinToe + s.plantBand * 1.6f * loose;
             LockFrames++;
-            int mode = Crouched ? s.crouchRelease : 0; var wayV = Walker.Controller.velocity; wayV.y = 0f;
+            int mode = Crouched ? s.crouchRelease : 0; var wayV = Walker.Velocity; wayV.y = 0f;
             float fwd = dt > 0f && wayV.sqrMagnitude > 1e-4f ? Vector3.Dot(v, wayV.normalized) / dt : 0f; bool swing = mode == 1 && fwd > s.crouchSwingShare * Speed; k.Sw = swing ? k.Sw + 1 : 0;
             if (!lowHeld) k.Pulled = false;
             // 2e: a foot let go because the clip pulled away is not planted again in the same stance (planted the next frame, it dropped the 25 cm it was easing back over: the toe went 25-32 cm in a frame up a 35-40 deg slope);

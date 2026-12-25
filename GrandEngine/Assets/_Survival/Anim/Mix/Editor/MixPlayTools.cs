@@ -760,7 +760,7 @@ namespace GE.Survival.AnimMix.EditorTools
         {
             yield return Home(); if (run) GateInput.Hold(Key.LeftShift, true);
             foreach (var k in keys) GateInput.Hold(k, true); if (label.Contains("stand")) yield return Frames(2); else yield return Seconds(run ? 1.2f : 0.5f);
-            var p0 = H.Player.transform.position; var v = H.Player.Controller.velocity; v.y = 0f; var d = v.sqrMagnitude > 0.01f ? v.normalized : M.transform.forward; float before = M.Speed;
+            var p0 = H.Player.transform.position; var v = H.Player.Velocity; v.y = 0f; var d = v.sqrMagnitude > 0.01f ? v.normalized : M.transform.forward; float before = M.Speed;
             var act = MoveAct.I; int dives0 = act.Dives; float gameDive = act.settings.diveS, gameUp = act.settings.getUpS;
             GateInput.Hold(Key.LeftCtrl, true); int w = 0; while (!M.Rolling && w++ < 20) yield return null; GateInput.Hold(Key.LeftCtrl, false);
             foreach (var k in keys) GateInput.Hold(k, false); GateInput.Hold(Key.LeftShift, false);

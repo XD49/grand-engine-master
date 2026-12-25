@@ -74,7 +74,7 @@ namespace GE.Survival.Hud.EditorTools
             // one of each thing and each kind of climb
             var used = new HashSet<string>();
             int n = 0;
-            bool slopes = System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "slopes" or "one" or "pairs" or "count" or "still";
+            bool slopes = System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "slopes" or "one" or "pairs" or "count" or "still" or "speed";
             foreach (var s in spots.OrderBy(q => (q.Feet - start).sqrMagnitude))
             {
                 if (slopes) break;
@@ -83,7 +83,8 @@ namespace GE.Survival.Hud.EditorTools
                 yield return LegTry($"{++n:00} {s.On} {s.Height:0.00} m", s, false);
                 if (n >= 22) break;
             }
-            if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "count" or "still") yield return LegCount(start, steep);
+            if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "speed") yield return LegSpeed(start, steep);
+            else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "count" or "still") yield return LegCount(start, steep);
             else yield return LegPairs(start, steep);
             Time.captureFramerate = 0;
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
@@ -178,6 +179,86 @@ namespace GE.Survival.Hud.EditorTools
                     }
                 }
             Log($"STILL: {stills} of {tries} tries");
+        }
+        // the speed the walker says, against how far he really went, on the level, running and on the free climb; and who in this world reads it
+        static IEnumerator LegSpeed(Vector3 start, List<Spot> steep)
+        {
+            var parts = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            Log($"SPEED who reads it here: camera bob {parts.Count(q => q.GetType().Name == "WalkPlayCam")}, its steps and breath {parts.Count(q => q.GetType().Name == "WalkPlaySound")}, the cold body {(Cold ? 1 : 0)} (warmth by the felt cold alone: {Cold.Cold.zeroRule}), the shown body {(Climb.Mix ? 1 : 0)}");
+            for (int run = 0; run < 2; run++)
+            {
+                O.Move.Place(start, O.Valley.Player.Yaw);
+                yield return Frames(30);
+                GateInput.Hold(Key.LeftShift, run == 1);
+                GateInput.Hold(Key.W, true);
+                yield return Frames(40);
+                yield return SpeedOver(run == 1 ? "running" : "walking", 90, () => true);
+                GateInput.Hold(Key.W, false);
+                GateInput.Hold(Key.LeftShift, false);
+                yield return Frames(10);
+            }
+            int n = 0;
+            foreach (var s in steep.OrderBy(q => (q.Feet - start).sqrMagnitude))
+            {
+                if (n >= 8) break;
+                float yaw = Mathf.Atan2(s.Into.x, s.Into.z) * Mathf.Rad2Deg;
+                O.Move.Place(s.Feet, yaw);
+                O.Valley.Camera.ResetView(yaw);
+                yield return Frames(20);
+                Keep();
+                GateInput.Hold(Key.W, true);
+                for (int f = 0; f < 90 && !Free.OnWall; f++)
+                {
+                    yield return null;
+                    Keep();
+                }
+                if (Free.OnWall)
+                {
+                    n++;
+                    yield return SpeedOver($"climbing {n}, {s.Height:0} deg", 90, () => Free.OnWall);
+                    // on, or over the top
+                    yield return SpeedOver($"climb {n}, the next half second{(Free.OnWall ? "" : ", off the wall")}", 30, () => true);
+                    // let go: the first second off the wall
+                    GateInput.Hold(Key.W, false);
+                    yield return GateInput.Tap(Key.LeftCtrl);
+                    yield return SpeedOver($"climb {n}, let go", 60, () => true);
+                }
+                GateInput.Hold(Key.W, false);
+                yield return Frames(20);
+            }
+        }
+        static IEnumerator SpeedOver(string what, int frames, System.Func<bool> on)
+        {
+            var him = O.Valley.Player.transform;
+            var was = him.position;
+            var said = new List<float>();
+            var real = new List<float>();
+            var body = new List<float>();
+            var arm = typeof(MixBody).GetField("runArm", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            float armMost = 0f, outOf = 0f;
+            var doing = new Dictionary<string, int>();
+            int runs = 0;
+            for (int f = 0; f < frames; f++)
+            {
+                yield return null;
+                Keep();
+                if (!on()) break;
+                var step = him.position - was;
+                was = him.position;
+                step.y = 0f;
+                real.Add(step.magnitude / Mathf.Max(1e-4f, Time.deltaTime));
+                said.Add(O.Valley.Player.Speed);
+                body.Add(Climb.Mix.Speed);
+                armMost = Mathf.Max(armMost, (float)arm.GetValue(Climb.Mix));
+                if (Cold.Running) runs++;
+                doing.TryGetValue(Cold.Doing ?? "?", out int c);
+                doing[Cold.Doing ?? "?"] = c + 1;
+                var v = O.Valley.Player.Controller.velocity;
+                v.y = 0f;
+                if (Free.OnWall) outOf += Vector3.Dot(v, MixClimber.Flat((Vector3)Inner("N")).normalized);
+            }
+            if (said.Count == 0) yield break;
+            Log($"SPEED {what}: {said.Count} frames; really {real.Average():0.00} m/s (most {real.Max():0.00}); the walker says {said.Average():0.00} (most {said.Max():0.00}); the shown body says {body.Average():0.00} (most {body.Max():0.00}); the controller's own number out of the face {outOf / said.Count:0.00}; running arms at most {armMost:0.00}; the cold body: running in {runs} frames, {string.Join(", ", doing.Select(d => d.Key + " " + d.Value))}");
         }
         static float faceFirst, faceMost;
         static string firstNo;
