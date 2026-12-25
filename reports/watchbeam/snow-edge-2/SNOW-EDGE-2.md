@@ -2,16 +2,21 @@
 
 Coder 2, 2026-12-25. Branch `survival/snow-edge-2`, cut from survival/snow-plate-1 @ 4ba53a4e1. Not merged anywhere. All from this laptop.
 
+**Corrected after the Checker's notes (PASS WITH NOTES at f59f494db):** the "25 shaders", the first build's log, the check files, the error in the build, the walking speed, the late trees. The build itself is mended on `survival/build-1` (f592ded9f, `reports/watchbeam/build-1/BUILD-1.md`).
+
 ## Weak points first
 
-1. **The game does not work in a normal build.** The first test build had no gun and an error every frame. 25 shaders are asked for by name only, and Unity leaves a shader out of a build when no asset uses it. The editor never shows this. **Not mended:** I added the shaders for the test build only. The build numbers below are from that build.
+1. **The game does not work in a normal build.** The first test build had no gun and an error every frame. Unity leaves a shader out of a build when no asset uses it, and the editor never shows this. **I wrote that 25 shaders were missing. That was wrong:** it was the number of names the code asks for. Asked in a build made the old way on `survival/build-1`, **2 of 24 names were missing** (URP Particles/Simple Lit, URP Unlit), and with them keyword sets, the wood's variants, bloom and fog. The first build's log is `build_first_broken.txt` (98,186 exceptions); I took no picture of it, `1_old_way.jpg` in build-1 shows the same fault. **Not mended on this branch:** I added the shaders for the test build only. The build numbers below are from that build.
 2. **The tree mend does not make fewer slow frames.** It takes away one long frame and the missing trees. In the first second there are as many frames over 25 ms as before (no raids: 8, 6, 11 before, 15, 5, 5 now).
 3. **The trees while he runs: no difference shown.** 210 m at a run, frames over 25 ms: before 16.4, 9.2, 10.1, 8.2 %; now 9.4, 8.8, 9.1, 12.4 %.
 4. **The two slow things that remain in most long frames are the fire's.** I changed nothing there; my proposal is below and needs your yes.
 5. The editor's night numbers move more from run to run than the limits I compared. They cannot rank the limits.
 6. The build is a development build at 1280x720 without waiting for the screen, two loads for each line, one save with 16 raids. A shipping build at the director's size was not measured.
-7. One unit test is red, also alone: `ForestStandTests.CostOfABurningStand`, 0.30 ms against a limit of 0.20. It times the forest fire model, which this branch does not touch. 266 of 267 pass. I did not run it on the branch underneath.
-8. **All the wood is probably not drawn, or drawn wrong, in a build.** The test build prints "Trying to render a BatchRendererGroup ... Missing DOTS_INSTANCING_ON variant". `FireScene/WoodDraw.cs` is the only code of ours that draws that way, and it carries a note about this for the first player build: the project setting "BatchRendererGroup variants" must be kept. I read that, I did not look at wood in the build. The build times may be a little too good because of it.
+7. One unit test is red, also alone: `ForestStandTests.CostOfABurningStand`, 0.30 ms against a limit of 0.20. It times the forest fire model, which this branch does not touch. 266 of 267 pass (`checks.txt`). I did not run it on the branch underneath.
+8. **All the wood is probably not drawn, or drawn wrong, in a build.** The test build prints "Trying to render a BatchRendererGroup ... Missing DOTS_INSTANCING_ON variant". `FireScene/WoodDraw.cs` is the only code of ours that draws that way, and it carries a note about this for the first player build: the project setting "BatchRendererGroup variants" must be kept. I read that, I did not look at wood in the build. The build times may be a little too good because of it. `build.jpg` shows the red error on the screen.
+9. **The walk in the build is not the walk in the editor.** In the build the probe sets his place each frame at 4.5 m/s; in the editor he walks at 3 m/s. The build's is the harder one, but the two must not be compared.
+10. **On a run, trees can now come later than before.** Up to 11 tree cells waited during the 210 m, none at the end; the old way never waited (`trees.txt`). **Nobody looked whether a late tree can be seen.** Trees stand up to 300 m from him.
+11. **The trees were tested on one seed and at one place.** The two dear cells are at that place, so the times hold for it only.
 
 ## In a build
 
@@ -100,9 +105,9 @@ Frames over 25 ms, editor, one run each (`night_limits.txt`). Order of the bands
 
 ## The shaders in a build
 
-Missing in the first build and causing errors: the hold marks and the gun (`HoldRig`, `LoopGun`, mine), the flames (`FireView`), the near haze and snow streaks (`SnowIntensity`, `SnowStreaks`) and the night look (`LookTest`). The full list is every `Shader.Find` outside the editor folders.
+The parts of the game that made errors in the first build: the hold marks and the gun (`HoldRig`, `LoopGun`, mine), the flames (`FireView`), the near haze and snow streaks (`SnowIntensity`, `SnowStreaks`) and the night look (`LookTest`). What was really missing is in BUILD-1's page.
 
-**One mend for these:** put the shaders on the project's "Always Included Shaders" list, or one small asset that refers to them. The second keeps the build smaller. It is a project-wide change, so it is your call who does it. `ProbeBuild` can then check it: it builds, runs and counts the errors. The wood (weak point 8) needs its own setting, also project-wide.
+**What I proposed** (done since on `survival/build-1`, the second way): put the shaders on the project's "Always Included Shaders" list, or one small asset that refers to them. The second keeps the build smaller. It is a project-wide change, so it is your call who does it. `ProbeBuild` can then check it: it builds, runs and counts the errors. The wood (weak point 8) needs its own setting, also project-wide.
 
 ## Smaller things
 
@@ -111,7 +116,7 @@ Missing in the first build and causing errors: the hold marks and the gun (`Hold
 
 ## Checks
 
-Compile 0 errors. Trail gate passes (soft edges 25 / 25). Floor gate passes. Load test passes. Build: 0 errors in the editor's build step, 0 exceptions when running. Unit tests 266 of 267, see weak point 7.
+Compile 0 errors. Trail gate passes (soft edges 25 / 25). Floor gate passes. Load test passes. The lines are in `checks.txt`. Build: 0 errors in the editor's build step. When running: 0 exceptions, **but not 0 errors: the probe counts exceptions only, and the wood's drawing logs an error** (weak point 8). Unit tests 266 of 267, see weak point 7.
 
 ## Files
 
