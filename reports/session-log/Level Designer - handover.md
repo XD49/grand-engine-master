@@ -361,3 +361,14 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Known faults: gap right of the crown on seeds 1 and 5; the top lies in tier 3 on all 50 seeds; patches pass 64 ha about 36 times a seed; borders between tiers straight up to 851 m; some make an arc round home.
 - Waiting for the director: is this the mountain, gear for the crown. Open with the Lead: may the tower stand in tier 3.
 - One full run of 50 seeds takes about 15 minutes in 8 groups.
+
+## 25 Dec 2026, late night: LD-GIANT-5, LD-BIOME-1 fifth version, LD-SIGHT-1
+
+- LD-GIANT-5 (7e5cc7a9a, reports/level/ld-giant-5). Land settings: SADDLE=1 REFUSE=1 TRIES=5 on top of the LD-GIANT-4 ones; in make_massif.py formSaddle, startRefuse, saddleLower (0 = as ordered, 45 = the lower choice B).
+- 50 of 50 seeds: crown tier 4 (highest 50 ha in one piece), saddle over half on both sides, start sees 15 to 36 % of the pocket floor, tier borders 390 m at most straight or evenly curved. Starts moved on seeds 5, 11, 34, 49.
+- Not met: about 10 patches a seed over 64 ha, 6 of them in tier 4 (518 ha at worst). A third kind in tier 4 cures it (test on seeds 1 to 12).
+- Two faults of the fourth biome version, found by the Checker, are repaired: far() starts at every point; the rail is searched with 16 directions, so a curve of 62 m fits in every corner. 6 % holds, but cuts and banks go to 12.6 m. The older "4 m" is wrong.
+- LD-SIGHT-1 (reports/level/ld-sight-1): from the start he sees 6.6 % of the high ground, from the pocket mouth 5.0 %. Boss 4 is out of sight from both. Fog at 1 km leaves three sub-biomes in view.
+- Open with the Lead: saddle depth A or B; third sub-biome in tier 4; rail cuts of 8 m.
+- Waiting for the director: is this the mountain, gear for the crown.
+- Slow tools: open_draw.py and sight1_draw.py take minutes for each view; run them alone.

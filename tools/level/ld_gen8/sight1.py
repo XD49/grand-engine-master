@@ -11,7 +11,7 @@ def floor(u,w):
     return m
 def one(F,s):
     d=field('n',s); L=d['L']; sh=L.shape; c=d['cell']; ha=c*c/1e4; o=json.load(open(f'{F}/b{s}.json')); z=np.load(f'{F}/b{s}.npz'); B,Q=z['B'],z['Q']; u,w=frame(d); m=floor(u,w)&L
-    g=np.where(m&(d['k']==1),np.hypot(u-20,w-1050),9e9); mouth=np.unravel_index(g.argmin(),sh); r=dict(seed=s,mouth=[int(v) for v in mouth],mouth_walk=round(float(d['t'][mouth])),mouth_up=round(float(d['up'][mouth]))); V=[]
+    g=np.where(m&(d['k']==1),np.hypot(u-20,w-1050),9e9); mouth=np.unravel_index(g.argmin(),sh); r=dict(seed=s,mouth_at=[int(v) for v in mouth],mouth_walk=round(float(d['t'][mouth])),mouth_up=round(float(d['up'][mouth]))); V=[]
     hi=L&(d['up']>=286); flat=hi&(d['sl']<=15); p=d['S']['peak']
     for name,i in(('start',d['i']),('mouth',mouth)):
         x,y=(i[1]+.5)*c,(i[0]+.5)*c; v=seen(d['e'],(x,y,float(d['H'][i])+1.7))[0].reshape(sh)&L; V.append(v); D=np.hypot(d['X'].reshape(sh)-x,d['Z'].reshape(sh)-y); q=dict(land=round(float(v.sum()/L.sum()*100),1),high=round(float((v&hi).sum()/hi.sum()*100),1),high_flat=round(float((v&flat).sum()/flat.sum()*100),1),pocket=round(float((v&m).sum()/m.sum()*100)),tower=bool(v[max(0,int(p[1]/c)-2):int(p[1]/c)+3,max(0,int(p[0]/c)-2):int(p[0]/c)+3].any()),tier=[round(float((v&(B//10==t)).sum()/max(1,(B//10==t).sum())*100),1) for t in(1,2,3,4)],boss={},kinds={})
