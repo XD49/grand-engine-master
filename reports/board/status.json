@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-CRAFT-1 sent: crafting, gear, found coat, loot heap. Queue empty",
+      "doing": "UI-CRAFT-1 version 2 sent. Queue empty",
       "waiting": "Director, UI-CRAFT-1: bench A or B, gear A or B, found coat, loot heap. UI-MAP-HEAT-1: frost line at night, how much land he sees, machines or none",
       "blocked": ""
     }

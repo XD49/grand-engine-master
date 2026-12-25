@@ -154,8 +154,8 @@ def do_bench():
 
 
 # ---------------------------------------------------------------- what he wears
-WORN = [('coat1', 'Warm clothes', '6°', 'Wind goes through', True), ('blanket', 'Core lining, 1 of 3', '1°', 'Works without fuel', True), ('hook', 'Climbing gear', '', 'You can climb any wall', True)]
-BARE = [('coat1', 'Warm clothes', '6°', 'Wind goes through', True), ('blanket', 'Core lining, 0 of 3', '', '', False), ('hook', 'Climbing gear, none', '', '', False)]
+WORN = [('coat1', 'Warm clothes', '6°', 'Stops wind up to 2 m/s', True), ('blanket', 'Core lining, 1 of 3', '1°', 'Works without fuel', True), ('hook', 'Climbing gear', '', 'You can climb any wall', True)]
+BARE = [('coat1', 'Warm clothes', '6°', 'Stops wind up to 2 m/s', True), ('blanket', 'Core lining, 0 of 3', '', '', False), ('hook', 'Climbing gear, none', '', '', False)]
 
 
 def left(im, x, bottom, rows, title, right_):
@@ -246,7 +246,7 @@ def gear_b():
     k = 352 / f.height
     f = f.resize((round(f.width * k), 352), LS)
     a = np.asarray(f, float)
-    L.put(im, x + 378 - f.width // 2, y + 58, (a[..., :3] * .95 + 6).clip(0, 255), a[..., 3] / 255)
+    L.put(im, x + 378 - f.width // 2, y + 58, (a[..., :3] * 1.15 + 8).clip(0, 255), a[..., 3] / 255)
     L_ = [('coat1', 'Warm clothes', '6° warmer'), ('blanket', 'Core lining', '1° warmer'), (None, 'Lining, empty', ''), (None, 'Lining, empty', '')]
     R_ = [('rifle1', 'Rifle', 'In your hands'), (None, 'Second gun', 'Empty'), ('hook', 'Climbing gear', 'Any wall'), ('axe', 'Axe', 'Key 1')]
     for side, q in enumerate((L_, R_)):
@@ -264,7 +264,7 @@ def gear_b():
 
 def do_gear():
     tag(gear_a(), 'Darkened as the build does. The panel Worn is new:', 'the build has nothing like it', 'Signs, things and numbers are examples', y=130).save(OUT + '/4_gear_A_1080p.png')
-    tag(gear_b(), 'Darkened as the build does. The page Worn is new:', 'the build has nothing like it. The grey body', 'is a test body rendered by me. Signs, things', 'and numbers are examples', y=130).save(OUT + '/5_gear_B_1080p.png')
+    tag(gear_b(), 'Darkened as the build does. The page Worn is new:', 'the build has nothing like it. The grey body', 'with its heat pack is a test model. Signs, things', 'and numbers are examples', y=130).save(OUT + '/5_gear_B_1080p.png')
 
 
 # ---------------------------------------------------------------- what answers his click at the bench
@@ -282,7 +282,7 @@ def do_answer():
     im = Image.new('RGB', (1920, 1080), (18, 20, 24))
     d = ImageDraw.Draw(im)
     d.text((24, 10), 'Layout A: every click is answered', font=DR.F_(28, True), fill=INKW)
-    d.text((520, 16), 'Mock-up, not the game. The sounds are described, not made. The panel Worn is new (picture 4).', font=DR.F_(20), fill=(176, 182, 190))
+    d.text((520, 16), 'Mock-up, not the game. Things and prices are examples. The sounds are described, not made. The panel Worn is new (picture 4).', font=DR.F_(20), fill=(176, 182, 190))
     for i, (q, h_, t) in enumerate(T_):
         x, y = 24 + i % 2 * 948, 52 + i // 2 * 514
         im.paste(q.resize((718, 440), LS), (x, y + 60))
@@ -299,7 +299,7 @@ def arrow(im, x, y, up):
 
 
 def do_coat():
-    im = packed(darker(still()), HAVE1 + [('coat4', 1)])
+    im = packed(darker(still()), HAVE1 + [('coat4', 1)], kg=123)
     worn(im, BARE, '6° warmer', 0)
     sx, sy = 588 + 4 * ST, 780
     frame_(im, sx, sy, QQ, QQ, 'day')
@@ -313,12 +313,12 @@ def do_coat():
     T.words(im, x + 12, y + 21, 'Lined field coat', 24, DR.INK['rare'], 'day', 'l', False, name='coat')
     DR.notches(im, x + 12, y + 38, 'rare', DR.INK['rare'], 12)
     y += 48
-    for i, q in enumerate(('Thick lining: 2° warmer', 'Tight weave: stops wind to 2 m/s')):
+    for i, q in enumerate(('Thick lining: 2° warmer', 'Light cut: stamina back 10 % faster')):
         T.words(im, x + 16, y + 22 + 26 * i, q, 20, DR.INK['rare'], 'day', 'l', False, name='roll')
     y += 75
     words(im, x + 290, y + 35, 'On you', 20, 'day', True, 'r')
     words(im, x + 404, y + 35, 'This', 20, 'day', True, 'r')
-    for i, (k, p, q, up) in enumerate((('Warmth', '6°', '8°', True), ('Wind stopped', '0', '2 m/s', True), ('Weight', '4', '9', False))):
+    for i, (k, p, q, up) in enumerate((('Warmth', '6°', '8°', True), ('Stamina back', '0', '+10 %', True), ('Stops wind to', '2 m/s', '0', False))):
         yy_ = y + 75 * (i + 1) + 35
         words(im, x + 16, yy_, k, 20, 'day')
         words(im, x + 290, yy_, p, 24, 'day', True, 'r')
@@ -341,7 +341,7 @@ def do_loot():
     DR._c['loot'] = dict(m=m, z=z, day=day, night=day, w=np.array(m['cam']) + d * z[..., None], alb=(day.mean(-1) / 165).clip(0, 1.2))
     DR.FOG['day'] = (1e6, (150, 154, 160))
     im = DR.signs(DR.names(DR.ground('loot', 'day', 'A'), 'loot', 'day', 'A', 'rare'), 'loot', 'day')
-    im = tag(im, 'I laid in the heap, the drops and their lights', 'In the build bodies sink away after 8 s, nothing', 'is dropped with a name, and there is no big one:', 'mine is the same machine made larger', y=126)
+    im = tag(im, 'I laid in the heap, the drops and their lights', 'In the build bodies are gone after 8 s, nothing', 'is dropped by them, and there is no big one:', 'mine is the same machine made larger', y=126)
     im.save(OUT + '/7_loot_heap_1080p.png')
 
 

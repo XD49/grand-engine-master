@@ -1,20 +1,21 @@
 # UI-CRAFT-1: crafting, gear, a found coat, loot on a heap
 
-UI Designer, 26 Dec 2026. Pictures only. Nothing was run in Unity, and nothing here asks for code before he has played the combined world.
+UI Designer, 26 Dec 2026. **Version 2, after the Checker's notes** (`reports/qa/ui-craft-1/CHECK.md`): the wind rule, the weight, the heat pack and the labels are corrected. Pictures only. Nothing was run in Unity, and nothing here asks for code before he has played the combined world.
 
 ## Weak points first
 
-1. **Almost nothing shown here is in the build.** The build makes warm clothes with one press of F. It has no bench panel, no list of worn things, no clothes with their own lines, no named drops, no core lining, and its dead machines sink away after 8 s.
-2. **The list at the bench is an example.** The ten things come from Systems' SYS-GEAR-1, which is not approved. Only the warm clothes price (coat and 3 cloth) is agreed. The other prices are mine.
-3. **Every number on the found coat is mine.** That includes its two lines, their names and both weights. Finds with modifiers are decided, but no numbers exist.
+1. **Almost nothing shown here is in the build.** The build makes warm clothes with one press of F. It has no bench panel, no list of worn things, no clothes with their own lines and no core lining. Its dead machines drop nothing and are gone after 8 s.
+2. **The list at the bench is an example.** The ten things come from Systems' SYS-GEAR-1, which is not approved. The prices shown are the warm clothes (coat and 3 cloth, agreed) and the pickaxe (4 metal, 2 sticks, 1 machine part, marked approved in SYS-GEAR-1). The bench price, 4 thin dead wood, follows the build. SYS-GEAR-1 says 12 sticks: that is still open with the Lead.
+3. **Every number on the found coat is mine.** That includes its two lines and their names. It also stops no wind, and that is my guess: the decided rule names only the made clothes (2 m/s) and the flight suit (4 m/s). Finds with modifiers are decided, but no numbers exist.
 4. **Gear A makes the left edge tall.** With three signs below it, it fills the left edge from the middle of the screen down. A fourth worn row would still fit; much more would not.
 5. **Pictures 1 and 2 do not show the Worn panel.** Picture 3 does. If gear A is picked, the panel stands on the left at the bench too.
 6. **The heap is a guess at the look.** I rendered it with the build's own shape for a dead machine: a box with four legs up. The big one is the same box made larger. The real big one is not designed.
 7. **The blue light reads well here because the day is clear.** I did not draw this heap in fog or at night. UI-DROP-1 has those two.
-8. **The three signs on the left are examples.** The still has a fire, but no roof and no hot meal. The build shows no signs there while the pack is open. The pack, the item bar and the weight are examples too.
+8. **The rifle in the crash has a teal light and a teal name in the build today.** In picture 7 teal means ammo and scrap, and gear has the colour of its grade, as UI-DROP-1. If picture 7 is right, the crash rifle must change to white or its grade's colour.
+9. **The three signs on the left are examples.** The still has a fire, but no roof and no hot meal. The build shows no signs there while the pack is open. The pack, the item bar and the weight are examples too.
 
 **Real:** the world, the fire, the top dial, the bars and the gun block, from a still of the combined world (`survival/sleeper-1`, 1920 x 1080). The darkening with the pack open is measured from the build (0.70).
-**Laid in by me:** the bench, the grey body, the heap, the drops and their light.
+**Laid in by me:** the bench, the grey body with its heat pack (an old test model of Art's), the heap, the drops and their light.
 
 ## 1. The bench
 
@@ -61,7 +62,7 @@ The sounds are described, not made. "Walks away" and "a thing" are reasoned, not
 - Gloves, scarf, goggles: cut for now.
 - "Good up to so many metres": the wind and the weather change it, so it could tell him a lie that kills him.
 - Feels-like: the top dial already says it.
-- The heater: it stays on his body.
+- A row for the heater: it is never taken off, so it is on the body in B and nowhere in A.
 - Armour: no such number is decided.
 
 ## 3. A found coat against his own (`6_found_coat_1080p.png`)
@@ -71,7 +72,7 @@ The sounds are described, not made. "Walks away" and "a thing" are reasoned, not
 - At the same time his own row lights up on the left.
 - A click puts it on at once, and the old one goes into its place in the pack. Reasoned, not drawn, and not decided.
 
-**Left out, and why:** green and red for better and worse (red is danger, and some eyes cannot tell them apart), one total score (warm against heavy is his choice to make), and how good each line could have been (no numbers yet).
+**Left out, and why:** green and red for better and worse (red is danger, and some eyes cannot tell them apart), one total score (warmer against windproof is his choice to make), weight (worn clothes weigh nothing, so it must not look like a cost), and how good each line could have been (no numbers yet).
 
 ## 4. Loot on a heap (`7_loot_heap_1080p.png`)
 
@@ -83,7 +84,7 @@ The sounds are described, not made. "Walks away" and "a thing" are reasoned, not
 
 ## For the director
 
-1. **Bench:** A pictures only (my pick, already locked), or B with names?
+1. **Bench:** A is already locked and is my pick. B, with names, is only there because two layouts were asked for. The Lead may leave this question out.
 2. **Gear:** A list on the left (my pick), or B page with a body?
 3. **Found coat:** is this enough to choose by?
 4. **Heap:** do names only on gear feel right?

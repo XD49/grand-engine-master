@@ -102,22 +102,22 @@ for n, f in (('bench', bench), ('loot', loot)):
 
 
 def figure():
-    """the grey test body, straight from the front, for the gear page"""
-    obs = [o for o in fbx('Characters/BaseMesh/v01/Mannequin_v02.fbx')]
+    """the grey test body with the heat pack on, from behind and to one side, for the gear page"""
+    obs = list(fbx('Characters/AnimCheck/BodyB/BodyB.fbx')) + list(fbx('Characters/AnimCheck/BodyB/PackA.fbx'))
     g_ = mat('fig', (.17, .18, .19), .9, 0, .15, 4, .1)
     bpy.context.view_layer.update()
     ms = [o for o in obs if o.type == 'MESH']
     for o in ms:
         o.data.materials.clear(); o.data.materials.append(g_)
     P = [o.matrix_world @ V(k) for o in ms for k in o.bound_box]
-    print('# figure', [o.name for o in ms], [round(min(p[i] for p in P), 2) for i in range(3)], [round(max(p[i] for p in P), 2) for i in range(3)])
+    print('# figure', [(o.name, [round(q, 2) for q in o.matrix_world.translation], [round(q, 2) for q in o.dimensions]) for o in ms], [round(min(p[i] for p in P), 2) for i in range(3)], [round(max(p[i] for p in P), 2) for i in range(3)])
     FLOOR.hide_render, sc.render.film_transparent = True, True
     sc.view_layers[0].material_override = None
-    c.location, c.rotation_euler, c.data.type, c.data.ortho_scale = (0, -6, .95), (math.radians(90), 0, 0), 'ORTHO', 2.05
+    c.location, c.rotation_euler, c.data.type, c.data.ortho_scale = (6 * math.sin(math.radians(150)), -6 * math.cos(math.radians(150)), .95), (math.radians(90), 0, math.radians(150)), 'ORTHO', 2.05
     s = sc.render.image_settings
     s.color_mode, s.color_depth = 'RGBA', '8'
     sc.view_settings.view_transform = 'Standard'
-    sc.render.resolution_x, sc.render.resolution_y = 400, 700
+    sc.render.resolution_x, sc.render.resolution_y = 560, 700
     BG.inputs[0].default_value, BG.inputs[1].default_value = (.62, .65, .69, 1), .5
     sc.render.filepath = f'{OUT}/figure.png'
     bpy.ops.render.render(write_still=True)
