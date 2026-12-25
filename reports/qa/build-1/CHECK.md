@@ -19,13 +19,14 @@ Checked at `2ac1b7c95`, 25 Dec, park read to add 262: the page, the code change 
 - The cause of the 11 old misses: the fixed 40 degree look. The rule in the code needs the crosshair near a burning fire, and trip 1 now works in all seven runs.
 - Wood in the Watcher's light: 0 pixels apart, day and night, as in `p_noon3.txt` and `p_night3.txt`. The page says itself what the movement could hide. In pictures 9 and 10 I see no difference.
 - The committed `BatchLayer` is a constant.
+- A build writes the play log under the game's own data folder (`player_w3_night.txt` line 350).
 - The play log line and the WoodDraw comment are the only changes to game code since the last check.
 - `Sprites/Default`, the shader of the rifle's beam (add 260), is already in the build's list (`BuildKeep.cs:38`).
 - The 138 lines and the forest test's times agree with their files. The Lead's new limit of 0.45 ms is above all seven optimised runs of today's and the first code (highest 0.395).
 - The black ground is in the editor and in the build (`12_ground_noon.jpg`).
 - My other notes from `f592ded9f` are answered.
 
-**Not proved:** that a build writes the play log in the new folder ("seen in both kinds of run" has no log line or file). The rifle's beam in a build: it came after this branch was cut (`498873ce1`).
+**Not proved:** the rifle's beam in a build. It came after this branch was cut (`498873ce1`).
 
 **For the Lead:** add 262 takes "9 of 9" as proof that feeding works. The proof is 3 of 3 in the build, at a strong fire. The hunt for the missing words should start from a true case: new wood, a low fire.
 
