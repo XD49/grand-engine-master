@@ -11,7 +11,7 @@ Checked at `8275a3a32` (`survival/snow-edge-1`), 25 Dec: the page, the changed c
 5. **"The speed commit comes out, compiled, 0 errors" has no log in the folder.**
 
 Holds up:
-- Every time in the table matches the logs. Slabs in view 0 and missing pieces nearer than 58 m 0, in all 36 loads that count this, also while he turns.
+- Every time in the table matches the logs. Slabs in view 0 and missing pieces nearer than 58 m 0, in all 45 loads drawn the new way, also while he turns.
 - The test can see the fault: the old way in the same runs shows up to 10,092 slabs.
 - 8 and 16 raids draw about the same number in the loading frame (3,900 to 4,300). At night, on the committed code, 0 pixels change afterwards.
 - Speed: the four mesh hashes are the same before and after; 0.364 to 0.111 ms a piece.
