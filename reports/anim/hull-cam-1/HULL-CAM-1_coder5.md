@@ -13,6 +13,14 @@ Branch `survival/hull-cam-1`, made from `survival/sleeper-1` @ `044c93a59`. Seed
 7. **The 8 open-ground poses looking 20 deg up differ by millimetres from run to run**, also between two runs without the rule. I have not found why (my guess: the snow top under him). The 16 poses at the start view and looking 35 deg down are the same to the printed millimetre and 0.01 deg.
 8. One seed (1), one hour (20:00), one hull place. Seeds 3 and 7 not run.
 9. I added one line to Coder 3's `CwProbeFix1.cs` (it starts the probe on `-cwCam`) and one new file in `CrashWatch/Editor/`. Coder 3 has not seen them.
+10. (Checker) The rule acts under any solid roof within 5 m: a built shelter, an overhang, other wrecks, not only the hull. None of those was tested.
+11. (Checker) Everything was measured standing still, with the view's turn set by code. Walking, turning with the mouse and crossing the hull's mouth were not tested.
+12. (Checker) "The camera sits inside the hull walls" from the order was not reproduced: a wall between his head and the camera in 0 of 8 turns before the fix. So it is not shown as fixed.
+13. (Checker) Looking up inside the hull was not tested.
+14. (Checker) On his way in, turn 0: things nearer than 0.3 m to the camera go from 3% to 6% of the picture.
+15. (Checker) "Clear view" does not look at light. On his way in, turns 0 and 315, the floor ahead is almost black in the picture.
+16. (Checker) The stills are forced (placed and turned by the test). That is written in stills.txt only, not on the pictures.
+17. (Checker, for the aiming test still owed) The picture tips up to 10 deg further down, but his torso still bends by the old view angle (MixBody.cs line 776).
 
 ## The cause
 
