@@ -219,7 +219,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             { float t = Time.time; while ((CrashWatchSleepers.Made.Count == 0 || !CrashWatchRig.I.AxeLaid) && Time.time - t < 120f) yield return null; }
             if (CrashWatchRig.I == null || T == null || cb30 == null) { Say("the world did not come up"); Done(2); yield break; }
             sayPre = "[FORCED: machines removed; warmth and health NOT held] "; hold60T = 0f; UnityEditor.EditorApplication.update -= Hold60; UnityEditor.EditorApplication.update += Hold60;
-            int seed = T.Seed; dir60 = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/way-home-1/seed{seed}/")); Directory.CreateDirectory(dir55 = dir60); shots55 = 0;
+            int seed = T.Seed; dir60 = Path.GetFullPath(Path.Combine(Application.dataPath, Pt7 ? $"../../reports/office/retest-4/point7/seed{seed}/" : $"../../reports/office/way-home-1/seed{seed}/")); Directory.CreateDirectory(dir55 = dir60); shots55 = 0;
+            if (Pt7) { sayPre = "[FORCED: machines removed; warmth and health held at 100] "; hold7 = true; UnityEditor.EditorApplication.update -= Hold7; UnityEditor.EditorApplication.update += Hold7; Say($"=== OFFICE-RETEST-4 point 7, seed {seed}: scripted input events, NOT a hand play; FORCED: the machines removed, his warmth and health held at 100 every frame; nothing else ==="); }
             Say($"=== OFFICE-WAY-HOME-1 seed {seed}: scripted input events, NOT a hand play; FORCED: the machines removed, nothing else; his warmth and health are NOT held ===");
             GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f);
             Say($"  the start: the director's start line (SleeperStart's switches as the director's menu throws them; the rifle where the game lays it): {State55()}; the rifle forced in hand {CrashWatchPatrol.ProbeRifleInHand}, the patrol held by the probe {CrashWatchPatrol.ProbeHold}");
@@ -240,6 +241,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ===== 1. the scan =====
             yield return Scan60(r, hb);
             if (home60 < 0) { Say("  NO home cell: his hull place has no open cell within 1.5 m; nothing walked"); Done(2); yield break; }
+            if (Pt7) { yield return Point7_60(hb); Say($"RESULT cw60 point 7 seed {seed}: done; {CrashWatchRestart.Count} restarts, {stuck30} stucks in all"); Done(0); yield break; }
 
             // the lines by the grid
             var plan = new List<(string name, List<int> outP, bool same, int blockK, List<int> homeP, float outM, float homeM, string note)>();

@@ -1,4 +1,4 @@
-# OFFICE-RETEST-4: the first start, death and Alt+R, the rifle's beam, the "Q let go" words, cw30 and cw39
+# OFFICE-RETEST-4: the first start, death and Alt+R, the rifle's beam, the "Q let go" words, cw30, cw39, and the three held places (point 7)
 
 - **Game:** `survival/sleeper-1` @ **55bfdd8e6**, unchanged.
 - **Test files:** branch `office/retest-4`. Its game files are those of 55bfdd8e6; only office test files are added.
@@ -55,6 +55,15 @@
   - This could be on purpose: please check.
 - **E. cw30 failed in all three runs on check 5, "he carries it 38 m to the sleeper's fire".** He died while carrying.
   - In run 3, after the game's own restart, the gate's code read a destroyed sleeper: `MissingReferenceException` at `CwProbeWalk.cs:353` (`SwarmSleeper.Front`). The run ended with exit 3 and no RESULT line. This is in the gate's code, not the game.
+
+- **F. Questions from the later additions, not called bugs:**
+  - While he drags a felled tree, an F prompt for a light piece shows (`F take kindling, dry`; point 5).
+  - In point 7, a dark figure stands in front of his camera beside the hull's wall. I do not know what it is.
+- **G. Point 7:** on all three first-pass ways he now passes. Next to them he is still held in two places:
+  - seed 2 at (28.2, -124.9);
+  - seed 3 at (34.9, -104.4).
+  - In both, the hold is a snow bank's collider with nothing drawn on it (COL_BERM_Wedge_Mid_Front, COL_BERM_Wedge_Nose_Open), against the drawn hull.
+  - Seed 3 nose A is gone. The nearest hold is now 4.4 m away, on the nose's drawn parts.
 
 ## 1. The first start: seeds 1–3, three starts each, plus one second Play in the same editor
 
@@ -163,6 +172,10 @@
 
 ## 5. The words while holding wood (seed 1, `s1_trunk`, test 6deb7f8f4, warmth and health HELD)
 
+**The Checker's still:** `seed1/s1_trunk/13_trunk_taken.png` is the full Game view (1101×506, his own camera with the HUD, at the window's size). It was taken right after F took the trunk. The line `took the thin tree by one end: drag it, walk into the fire to push it in, Q let go` is readable in it, above the bar.
+
+The same still also shows an **F prompt while he drags the trunk:** `F take kindling, dry` (the light piece next to him). Is an F prompt meant to show while a tree is in his hands? This is a question, not called a bug.
+
 The axe was taken from the bar. A "dead tree" 14 cm × 3.6 m was felled in 4 swings at 1.01 m. The pictures are in `point5_lines_seed1.png` (the bottom of each still) and `seed1/s1_trunk/13..18`.
 
 | step | what happened | the line on screen |
@@ -196,6 +209,43 @@ On seeds 2 and 3 no stick, log or kindling was on his bar (only matches and the 
 
 The cw30 runs were counted the same way. Leaving out the first 10 s and the last 3 s, the means were 55.4, 55.2 and 55.3. Their few seconds under 30 are the game's restarts after the deaths. The files are in `fps/`.
 
+## 7. The three places by the wreck where he was held in the first way-home pass (game 55bfdd8e6)
+
+**Builds and how it ran:**
+- Game 55bfdd8e6; test `CwProbePoint7.cs` (way-home test with `CW60_PT7=1`), added in the commit after 4f2daedef.
+- One new Unity start per seed (seeds 2 and 3), the editor in a window, real key and mouse events (GateInput).
+- **FORCED:** the machines removed, and his warmth and health held at 100 every frame. Nothing else.
+- For each place, he walked:
+  1. the first pass's own way, point for point, read from its map file in 55b30b516;
+  2. the same way 0.75 m to the right;
+  3. the same way 0.75 m to the left;
+  4. the grid's way through the place on this build's scan, where the grid has one.
+- Every STUCK within 3 m of the place is kept, with each collider he touches and whether a renderer is on that collider.
+
+**This build moved the hull places:**
+- Seed 2: (25.1, -127.7) in the first pass, (39.4, -104.3) now.
+- Seed 3: (39.3, -102.2) then, (37.0, -103.2) now.
+- So these ways are no longer the ways a line from his hull place would take. They were walked as they were.
+
+**Weak points:**
+- On seed 3, the side tries begin at the old hull place, which is now inside the nose's parts. So part of their stucks are at the start of the way, not at the place.
+- The "light raised" stills (FORCED: the ambient light flat and bright) are almost the same as the plain ones, because that light does not reach these shadows. So I also added a **brightened copy of the picture itself** (image only, gamma 0.4, nothing changed in the game), marked `_BRIGHTENED_copy`.
+- My "drawn within 0.5 m" list is not useful: big things such as the ground chunk, "Far in" and "Ring skirts" have boxes that cover every place. Only "drawn on it" (a renderer on the collider itself, its children or its parent) is a reading.
+- The first line of each run log still prints the old way-home header ("warmth and health are NOT held"). The line before it, and every line's prefix, say what was really done: held at 100, FORCED.
+
+| place | the first pass's way | 0.75 m right | 0.75 m left | the grid's way | what I say |
+|---|---|---|---|---|---|
+| seed 2 hull middle (29.6, -124.9), N coming back | **went through**, 0 stucks, 0.2 m from the place | **held** at (28.2, -124.9), 1.4 m from the place, 8 stucks, touching `CrashDrifts_col/COL_BERM_Wedge_Mid_Front` (MeshCollider, **NO renderer**) and `CrashSite_v02/HULL_Mid` (drawn) | went through, 0 stucks | went through, 1 stuck 0.5 m from the place (touching HULL_Mid only), then on | **moved to (28.2, -124.9), held, cause: the snow bank's collider COL_BERM_Wedge_Mid_Front, with nothing drawn on it, against the hull's middle (drawn).** On the old line itself he now passes. |
+| seed 3 nose A (38.5, -106.6), NE going out | **went through**, 0 stucks, 0.3 m from the place | **held** at (39.6, -102.4), 4.4 m from the place, touching `HULL_Nose_Rack` and `HULL_Nose` (both drawn); on the way one stuck 2.6 m from the place, touching `HULL_Nose_BulkR` and `HULL_Nose` (both drawn) | went through; 1 stuck at (39.6, -102.4), the same spot as the right try | no grid way through the place on this build | **gone** at (38.5, -106.6). **Moved to (39.6, -102.4), held, cause: the nose's drawn parts HULL_Nose_Rack and HULL_Nose.** That spot is the old hull place, where the side tries begin (weak point above). |
+| seed 3 nose B (34.6, -104.9), N coming back | **went through**, 0 stucks, 0.8 m from the place | **held** at (34.9, -104.4), 0.6 m from the place, 8 stucks, touching `HULL_Nose` (drawn) and `CrashDrifts_col/COL_BERM_Wedge_Nose_Open` (MeshCollider, **NO renderer**) | went through after a stuck 1.2 m from the place, touching the same two | no grid way through the place on this build | **held, cause: the snow bank's collider COL_BERM_Wedge_Nose_Open, with nothing drawn on it, against the nose (drawn).** On the old line itself he now passes. |
+
+**Stills** (his own camera, in `point7/seed<N>/`):
+- `01_pt7_2_middle_held.png`, `01_pt7_3_A_held.png` and `03_pt7_3_B_held.png`, each with a `_lit_FORCED` still and a `_BRIGHTENED_copy`.
+- In the brightened copies of seed 2 and seed 3 B, the hull's wall fills the right of the view beside him. Nothing drawn stands where the bank's collider is.
+- **A question, not called a bug:** both pictures have a dark human figure in front of his camera, leaning on the hull's wall. Seed 3 B also shows a second, lit figure further off, to the left. I do not know what they are. It may be his own body seen from a camera pushed back by the wall, or another figure. I did not measure where the camera was.
+
+The lines are in `runlines/pt7_s2.txt` and `runlines/pt7_s3.txt`. The errors are in `errors/pt7_s2.txt` and `errors/pt7_s3.txt`: only the licensing line, the test's compile warning, and Unity's `LogAssemblyErrors` timing line. No game error.
+
 ## Error, exception and assert lines, per run
 
 Counted by `tools/errs61.py` in each full Unity log. It includes lines the game logs as errors (LogError, LogException, LogAssertion), each different line once, with its count. Private details are scrubbed. The lists are in `errors/<run>.txt`.
@@ -208,6 +258,8 @@ Counted by `tools/errs61.py` in each full Unity log. It includes lines the game 
 | cw30_r1 | 1 | 1 | the licensing line only |
 | cw30_r2 | 2 | 2 | the licensing line; Unity's timing line `LogAssemblyErrors (3ms)` (not an error, counted by its name) |
 | cw30_r3 | 2 | 2 | the licensing line; the gate's `CWPROBE EXCEPTION MissingReferenceException ... SwarmSleeper` (bug E) |
+| pt7_s2 | 4 | 3 | 2 × the test's compile warning; the licensing line; `LogAssemblyErrors (3ms)` |
+| pt7_s3 | 1 | 1 | the licensing line only |
 
 **No game error, exception or assert line in any run.**
 

@@ -1,0 +1,4 @@
+== pt7_s2.log: 4 lines, 3 different
+      2  Assets\_Survival\CrashWatch\Editor\CwProbeFirst59.cs(26,66): warning UAC0005: AppDomain.GetAssemblies() in Unity may return already unloaded assemblies and result in errors or leaks. Use Unity APIs instead, such as 'CurrentAssemblies.GetLoadedAssemblies()' or 'TypeCache.GetTypesDerivedFrom()'.
+      1  [Licensing::Module] Error: Access token is unavailable; failed to update
+      1  LogAssemblyErrors (3ms)
