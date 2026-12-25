@@ -1,62 +1,100 @@
-# ART-FOUNDRY-1: the holy foundry, six concept pictures
+# ART-FOUNDRY-1, part 1: the place
 
-Concept only. Grey Blender blocks with borrowed game textures, Eevee. Nothing here is a game model and nothing was tried in Unity.
+Concept pictures made with Codex, from my own written prompts. They lead; the game follows. The earlier Blender pictures on this page are withdrawn. Full size PNGs and the prompts: `ArtSource/Concepts/HolyFoundry/v01/`.
+
+Part 2, the story without words, comes next.
 
 ## Weak points first
-1. **The story moved after this order.** The mother must now read as a fortress, and the smaller sites are now daughters that each make one part. I drew these before I read that.
-2. **B, the Hoop, does not read as a fortress.** It has no wall and no gate.
-3. **The base in pictures 4 and 5 is not yet a full daughter.** It has the stacks, the casting hall, the yard of finished machines and the wall. Its gate and its rail spur are not in view, and nothing says which one part it makes.
-4. **The dead are only two body poses, repeated.** In picture 3 you can see the repeat.
-5. **In picture 2 the dead are small and hard to see.** The wrecked walkers tell the story there, not the men.
-6. **Picture 3 has weak spots.** The ruins are clean cut boxes, and the earth on the trench edge looks smeared.
-7. **In picture 1 the valley floor is thin.** The ruins and walkers look placed on it, like models on a table.
-8. **At night the fire at the foot of A burns out to yellow-white.**
-9. **The tall blocks beside the gate in picture 2 are the nearest thing here to castle towers.** Pipes and ducts help, but check them against "no medieval".
-10. **Picture 5 needs more snow.** It looks quiet rather than buried for years.
+1. **The seven pictures of the mother are not one mountain.** The model draws a new one each time, so the day and the night of one idea do not match stone by stone. Only the daughter is the same place in all three pictures.
+2. **1C, mostly built, is less built by day than by night.** Judge that idea by the night picture.
+3. **In 1B by day the broken ribs on the right look a little like ruined castle towers.** That is close to the medieval look we refuse.
+4. **The front view of the gate (2B) is a very regular, familiar picture.** I prefer the side view (2A).
+5. **Sizes cannot be measured from these.** In the kit sheet the pieces are not to one scale, though I asked for it. The dead soldier there is only a rough guide.
+6. **The halo is not settled.** On some cable masts it lies flat like an angel's ring, on others it stands up.
+7. **The machines in the kit have hands.** Nobody ordered that. In the daughter's yard they are rounder and have none.
+8. **The daughter's yard holds about 80 machines, not hundreds.**
+9. **In the sleeping daughter the light on the far mountain is gone.** I asked for no lamps there, and the model took that one too. The mother's light should stay on.
+10. **Not every trench picture shows three lines clearly.** Snow depth by age is not readable from this far. It gets its own picture in part 2.
+
+## 1. The mother
+At dusk, from a dead street. For the mood of the whole place I would start here:
+
+![dusk](1_mother_dusk.jpg)
+
+**A, mostly rock.** You find the fortress slowly: a gun slot, a vent, one cable loom.
+
+![A day](1a_rock_day.jpg)
+![A night](1a_rock_night.jpg)
+
+**B, the dam.** Uneven concrete ribs hold the mountain in. Some follow a ridge, some are broken.
+
+![B day](1b_dam_day.jpg)
+![B night](1b_dam_night.jpg)
+
+**C, mostly built.** The lower slopes are armoured decks of guns and foundry halls.
+
+![C day](1c_built_day.jpg)
+![C night](1c_built_night.jpg)
+
+**My pick is B.** It is the only one that reads as a dam, a fortress and a foundry at one look. A is the loneliest and would cost least to build. C is the most frightening at night, and has the most to build.
+
+The mother is always awake here, by day as well: fire in the vents and under the gate. That is my reading, because she still feeds the daughters.
+
+## 2. The gate, from the dead front
+2A, from the side, close under the wall:
+
+![gate side](2a_gate_side.jpg)
+
+2B, from the front:
+
+![gate front](2b_gate_front.jpg)
+
+The army's walkers are boxy and painted olive and white. The iron road out of the gate belongs to the machines.
+
+## 3. The kill ground
+Stumps, cable strung as wire, the dead piled at the one gap, gun pits on both sides, and one human machine dead in the breach.
+
+3A, from inside the trench:
+
+![kill ground A](3a_killground.jpg)
+
+3B, straight at the breach:
+
+![kill ground B](3b_killground.jpg)
+
+## 4 and 5. One daughter, running and asleep
+The same building three times. Its five parts: the stack with the halo, the casting hall, the yard of finished machines, the wall with one gate, and the rail and masts to the mother. This one casts legs.
+
+Running, night:
+
+![running night](4a_daughter_running_night.jpg)
+
+Running, day:
+
+![running day](4b_daughter_running_day.jpg)
+
+Asleep:
+
+![asleep](5_daughter_asleep.jpg)
+
+## 6. The daughter kit
+Stack, casting hall, gatehouse, cable mast, cooling grate, wall piece, rail trestle:
+
+![buildings](6a_kit_buildings.jpg)
+
+Crane, cable loom, main pipe, lamp, stacked legs, cold grate, shrine, gun pit:
+
+![small pieces](6b_kit_small.jpg)
 
 ## My own inventions, not approved
-- The mountain's shape is my sketch, not the Level Designer's land.
-- The look and height of the summit tower are mine. Its keeper is not drawn.
-- The humans' walker and carrier are new designs.
-- All sizes are mine. The gate is 42 m high in the kit and 74 m high at the mountain.
-- The only enemy shown is the five-legged raider we already have.
-- No living people are drawn.
+- The kneeling cable figure in the shrine. It has no face, so it does not copy the Watcher.
+- The leaning cable masts with a ring.
+- The human walkers and the tank-like hulls.
+- The raised gate with fire behind it.
+- That this daughter casts legs.
+- The mast on the summit. Its keeper is not drawn.
 
-## 1. The foundry on the mountain
-![day](1_silhouettes_day.jpg)
-![night](1_silhouettes_night.jpg)
+## Checked
+I opened every picture on this page at full size. I saw no letters, numbers or living people. One gate picture was thrown out because a patch of paint looked like letters.
 
-**My pick is C, the Root.** It is the only one that is a fortress first: a dam-like wall, one gate, and mains that climb to the light.
-B has the strongest shape from far. Its hoop could stand over C's gate, larger than it is now.
-A is the most like a working foundry. It is also the busiest, and its pipes crowd the summit light.
-
-## 2. The gate at the foot
-![gate](2_gate.jpg)
-
-The dead lie thickest on one line about 40 m short of the gate. A few walkers got further.
-
-## 3. The dead front
-![front](3_dead_front.jpg)
-
-- In the trench: men sitting against the wall, dead of cold.
-- On the wire: men stopped where it held.
-- At the one gap in the wire: the thickest group, because everyone went for it.
-- Behind the burned walker: men who used it as cover.
-- On the right: a file of carriers that stopped in line.
-
-## 4. An active base
-![active](4_active_base.jpg)
-
-## 5. The same base, dormant
-![dormant](5_dormant_base.jpg)
-
-The same pieces in the same places. The fire, lamps and smoke are gone, and some of the ranks have fallen.
-
-## 6. The kit
-![kit](6_kit.jpg)
-
-Eleven pieces for the faith, plus the humans' carrier and walker.
-Triangle budgets were not checked.
-
-## Rebuild
-`ArtSource/Buildings/HolyFoundry/v01_concept/`: `kit.py` holds the pieces, `p1` to `p6` render the pictures, and `sheets.py` adds the titles.
+Not checked: any of this in Unity, or against the Level Designer's land.
