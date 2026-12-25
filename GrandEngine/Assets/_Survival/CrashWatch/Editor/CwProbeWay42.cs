@@ -339,7 +339,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Walk42(Line(pl.position, A), 40f, "to the spot of still 02", false);
             Say($"  the crosshair ray before he has been there: {Under()}");
             yield return Shot("before_he_walks_there", "the spot of still 02, BEFORE he has walked to the foot of the face this Play");
-            var seen = new HashSet<int>(Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Select(x => x.GetInstanceID()));
+            var seen = new HashSet<Renderer>(Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None));
             // to the foot and back
             yield return Walk42(Line(pl.position, hold), 30f, "to the foot of the face", false);
             Say($"  the crosshair ray at the foot, looking west: {Under()}");
@@ -350,7 +350,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // what is new since he walked there
             var sp = Object.FindAnyObjectByType<GE.Survival.Core.SnowPrints>();
             Say($"  the fine snow layer: {(sp ? $"'{Path42(sp.transform)}', tiles {sp.Tiles}, pressed points {sp.PressedPoints}, ground points hidden under it {sp.HiddenPoints}, drawn {sp.Drawn}" : "none found")}");
-            var fresh = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(x => x && x.enabled && x.gameObject.activeInHierarchy && !seen.Contains(x.GetInstanceID()) && !x.transform.IsChildOf(pl)).ToList();
+            var fresh = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(x => x && x.enabled && x.gameObject.activeInHierarchy && !seen.Contains(x) && !x.transform.IsChildOf(pl)).ToList();
             float Off(Vector3 v) { foreach (var h in Physics.RaycastAll(v + Vector3.up * 3f, Vector3.down, 8f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance)) if (h.collider.name.EndsWith(" ground")) return v.y - h.point.y; return float.NaN; }
             var rows = new List<(Renderer rd, float far, Vector3 at, float near)>();
             foreach (var rd in fresh)
