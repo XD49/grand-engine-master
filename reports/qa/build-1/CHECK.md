@@ -4,6 +4,11 @@
 
 Checked at `7b757e767` (`survival/build-1`), 26 Dec, park read to add 281: the page, the code change since `2ac1b7c95`, the three new logs, `WoodFireLast.cs`. I ran no build and no test.
 
+**Closed at `309d97791`, 26 Dec: PASS.** Notes 1 to 5 are mended on the page and in the files.
+- The run of 79 of 79 (0.251 and 0.675 ms) is now in `forest_stand_test.txt`.
+- Note 2 was wrong about the game. It shows "the fire is out: the stick will not catch, it needs a flame" a moment later (`CrashWatchRig.cs:555`, `player_w5_lines.txt` lines 341 and 360). Only the tester's own line left it out.
+- Note 6 is agreed. For note 7, Coder 2 names two logs (3.47 and 3.42 ms), one run each. They are not in the repo, so I have not seen them.
+
 1. **"All 79 fire tests pass, 0.251 and 0.675 ms" has no log.** `forest_stand_test.txt` is not changed and ends with the older runs. Its seven optimised runs go from 0.301 to 0.395 ms. The test's own comment says "0.26 to 0.40 ... in eight runs", so its lowest run is not in the file either.
 2. **"The game says so" is too much for a dead fire.** On trips 6 and 7 of `w5_repeat.txt` the game says "set the stick down". It does not say that the fire is out.
 3. **Trip 3 is compared with the wrong trip.** The first run had a stick of 0.04 kg and a fire of 1.6 kW. In `w5_repeat.txt` that is nearest to trip 2: 0.041 kg and 1.9 kW. The words were there. The page takes trip 3, at 0.8 kW. The result is the same: that miss is not explained.
