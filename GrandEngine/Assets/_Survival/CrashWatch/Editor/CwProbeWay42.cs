@@ -23,7 +23,8 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool Cw42o => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42open") >= 0;
         static bool Cw42w => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42wake") >= 0;
         static bool Cw42r => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42rise") >= 0 || Cw42l;
-        static bool Cw42l => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42look") >= 0;
+        static bool Cw42l => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42look") >= 0 || Cw42p;
+        static bool Cw42p => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42panel") >= 0;
         static bool Cw42 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42") >= 0 || Cw42o || Cw42w || Cw42r;
         static bool Cw43 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw43") >= 0;
         static Transform site42;
@@ -318,6 +319,52 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Walk42(Line(pl.position, hold), 30f, "to the hold", false);
             yield return Shot("03_2030_at_the_hold_looking_west.png", "20:30, his camera at the hold, looking west at the face");
             GateInput.End(); Say($"RESULT cw42look seed {T.Seed}: 3 stills"); Done(0);
+        }
+
+        // ================= cw42panel (12-25): the panel at the foot of the face: before/after he walks there, and which renderer it is =================
+        static IEnumerator Run42Panel()
+        {
+            yield return Up42(); var r = CrashWatchRig.I; if (r == null || T == null) { Say("the world did not come up"); Done(2); yield break; }
+            var dir = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "../../reports/office/first-ten-1/panel-stills/")); System.IO.Directory.CreateDirectory(dir); System.IO.File.WriteAllText(dir + "stills.txt", "");
+            Say($"=== OFFICE-PANEL seed {T.Seed}: the shape at the foot of the face; FORCED noon, held machines, renderers switched off one at a time (a look test) ===");
+            Noon42(); GateInput.Begin(); yield return Seconds(1f); yield return GateInput.Click(); yield return Seconds(0.5f);
+            var pl = T.Player.transform; var cam = T.Camera; var A = new Vector3(37.33f, 0f, -154.88f); var hold = new Vector3(22.6f, 0f, -154.9f);
+            var P = new Vector3(23.4f, r.GroundY(23.4f, -154.9f) + 0.5f, -154.9f);
+            System.Func<Vector3, Vector3, List<Vector3>> Line = (a, b) => { var l = new List<Vector3>(); var d = Flat(b - a); for (float m = 0.75f; m < d.magnitude; m += 0.75f) { var q = a + d.normalized * m; l.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); } l.Add(new Vector3(b.x, r.GroundY(b.x, b.z), b.z)); return l; };
+            int shot = 0;
+            IEnumerator Shot(string name, string note) { float t = Time.time; while (Time.time - t < 1.2f) { Aim30(cam, pl.position + Vector3.left * 20f + Vector3.up * 1.6f, 2f); yield return null; } yield return null; yield return null; var fn = $"{++shot:00}_{name}.png"; ScreenCapture.CaptureScreenshot(dir + fn); yield return null; yield return null; Say($"  still {fn}: {note}; at {P42(pl.position)}"); System.IO.File.AppendAllText(dir + "stills.txt", $"{fn}: {note}; at {P42(pl.position)}\n"); }
+            string Under() { var c = cam.Cam; if (!c) return "no camera"; var ray = c.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); var hs = Physics.RaycastAll(ray, 60f, ~0, QueryTriggerInteraction.Collide).OrderBy(h => h.distance).Where(h => !h.collider.transform.IsChildOf(pl)).Take(4); return string.Join("; ", hs.Select(h => $"'{Path42(h.collider.transform)}' {h.distance:0.0} m{(h.collider.isTrigger ? " (trigger)" : "")}")); }
+            // there, by a way that keeps away from the hold: north-east first
+            yield return Walk42(Line(pl.position, new Vector3(40f, 0f, -138f)), 60f, "to the north-east", false);
+            yield return Walk42(Line(pl.position, A), 40f, "to the spot of still 02", false);
+            Say($"  the crosshair ray before he has been there: {Under()}");
+            yield return Shot("before_he_walks_there", "the spot of still 02, BEFORE he has walked to the foot of the face this Play");
+            // what could it be: every renderer whose bounds come within 3 m of the panel or the hold, and anything named like a keep-out, hold, print or trail
+            var cand = new List<Renderer>();
+            foreach (var rd in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (!rd.enabled || rd.transform.IsChildOf(pl)) continue; var b = rd.bounds; float sz = b.size.magnitude; var nm = Path42(rd.transform).ToLowerInvariant();
+                bool near = (b.ClosestPoint(P) - P).magnitude < 3f || (b.ClosestPoint(hold) - hold).magnitude < 3f;
+                bool named = nm.Contains("keep") || nm.Contains("hold") || nm.Contains("print") || nm.Contains("trail") || nm.Contains("track") || nm.Contains("snow") || nm.Contains("skirt") || nm.Contains("decal") || nm.Contains("probe") || nm.Contains("marker");
+                if ((near || named) && sz < 5000f) cand.Add(rd);
+            }
+            cand = cand.OrderBy(c => c.bounds.size.magnitude).ToList();
+            Say($"  candidates ({cand.Count}): {string.Join("; ", cand.Select(c => $"'{Path42(c.transform)}' {c.GetType().Name} {c.bounds.size.x:0.0}x{c.bounds.size.y:0.0}x{c.bounds.size.z:0.0} at ({c.bounds.center.x:0.0}, {c.bounds.center.z:0.0}), mat '{(c.sharedMaterial ? c.sharedMaterial.name : "-")}'"))}");
+            // to the foot and back
+            yield return Walk42(Line(pl.position, hold), 30f, "to the foot of the face", false);
+            Say($"  the crosshair ray at the foot, looking west: {Under()}");
+            yield return Shot("at_the_foot", "at the foot of the face, as still 01");
+            yield return Walk42(Line(pl.position, A), 30f, "back to the spot of still 02", false);
+            Say($"  the crosshair ray after: {Under()}");
+            yield return Shot("after_he_walked_there", "the spot of still 02, AFTER he walked to the foot and back");
+            // one at a time off
+            foreach (var c in cand.Take(16))
+            {
+                if (!c) continue; c.enabled = false; yield return null;
+                yield return Shot($"off_{Path42(c.transform).Replace('/', '_').Replace(' ', '_').Replace(',', '_')}", $"FORCED: '{Path42(c.transform)}' switched off");
+                c.enabled = true; yield return null;
+            }
+            GateInput.End(); Say($"RESULT cw42panel seed {T.Seed}: {shot} stills, {cand.Count} candidates"); Done(0);
         }
 
         // ================= cw42: the seed 2 way proof =================
