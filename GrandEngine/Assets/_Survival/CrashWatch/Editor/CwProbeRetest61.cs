@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GE.Survival.Core;
+using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Loop;
 using GE.Survival.Loop.EditorTools;
