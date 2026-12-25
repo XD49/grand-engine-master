@@ -1,0 +1,30 @@
+CW rifle: the way in from the pile at (-26.2, -152.7): 41 points; 2 lies tried, on the way in: True
+CW rifle: lying in the hull at (-23.0, 14.8, -156.8), 1.1 m from his hull place, 2.3 m from the hull fire; his hands are empty; 45 rounds in its magazine
+CWPROBE === cw38, seed 1: the rifle in the hull, the magazines in the pack (top-up 6, 6 in one place of the pack, 1 spare with the rifle) ===
+CWPROBE   ok   1: at the start his hands are empty: has the rifle False, it lies True, the gun's script on False, 0 magazines in the pack, the gun's own counter 0
+CWPROBE   ok   1: the whole rifle lies free: no seat, wall or rack within its length (free: True)
+CWPROBE   the rifle lies on his way in from the wood pile: True; the still is taken 2.3 m before it on that way
+CWPROBE still rifle_seed1_0_his_own_camera_coming_in: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from the wood pile (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+CWPROBE   from there, his own camera turned through twelve directions: the rifle is in the picture with nothing between in 0 of 12 (turns, degrees from facing it: none); facing it: in the picture True, hidden True by Player
+CWPROBE   drawn under his body with rifle, gun or barrel in the name: nothing
+CWPROBE   ok   1: no rifle is drawn on his back (the body's own rifle shown: False; rifle renderers really drawn on him, read from the renderers: 0); the one on the floor is 0.75 m long as it lies
+CWPROBE   ok   1: the rifle lies in the hull: 1.1 m from his hull place, 2.3 m from the hull fire, 41 m from where he wakes; at (-23.0, 14.8, -156.8)
+CWPROBE   ok   1: FORCED trigger held 0.6 s with empty hands: no shot (45 -> 45 rounds)
+CWPROBE   ok   2: FORCED: set down 0.8 m from it: in reach (the line 'a rifle: F to take' shows)
+CWPROBE still rifle_seed1_1b_the_rifle_from_the_side: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+CWPROBE   the lying rifle's parts: [receiver MeshRenderer on True size 0.27 0.05 0.26 at y 14.83 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit] [handguard MeshRenderer on True size 0.20 0.05 0.19 at y 14.83 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit] [barrel MeshRenderer on True size 0.21 0.02 0.19 at y 14.83 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit] [stock MeshRenderer on True size 0.17 0.04 0.17 at y 14.83 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit] [grip MeshRenderer on True size 0.08 0.03 0.11 at y 14.83 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit] [magazine MeshRenderer on True size 0.14 0.03 0.13 at y 14.83 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit]; the floor there y 14.79
+CWPROBE still rifle_seed1_1_the_rifle_in_the_hull: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+CW rifle: picked up 17 s after waking; 45 in the magazine, 1 magazines in the pack
+CWPROBE   ok   2: one tap of F: he has the rifle True, it is in his hands True, 45 rounds in it, 1 magazine(s) in the pack in 1 place(s), the gun's counter reads 1
+CWPROBE   ok   2: the body's own rifle is drawn again (shown: True, 7 renderers drawn)
+CWPROBE   ok   3: FORCED: set down at a sleeper's box: the pack rose to 6 (top-up 6) and stopped, in 1 place; the box has 5 left
+CWPROBE   ok   3: F held 2.6 s at the box: 5 more (6 -> 11 in the pack, in 2 places); the box has 0 left
+CWPROBE   ok   4: FORCED trigger then reload: 39 -> 45 rounds; the pack 11 -> 10 magazines; the gun's counter reads 10
+CWPROBE   ok   5: FORCED: every magazine taken out of the pack, some rounds fired, reload asked: no reload (39 -> 39 rounds, 0 in the pack)
+CWPROBE   ok   6: FORCED: set down at an ammo case holding 1 magazines: one tap of F: 1 magazines into the pack (1 in the pack; the top-up is 6)
+CWPROBE   ok   7: FORCED: every free place of the pack filled (37 filler things), then F held 4 s at a full box: 5 magazines went in (room in the open stack: 5), 'no room in the pack' said 1 time(s); the box keeps 5
+CW rifle: the way in from the pile at (-26.2, -152.7): 41 points; 2 lies tried, on the way in: True
+CW rifle: lying in the hull at (-23.0, 14.8, -156.8), 1.1 m from his hull place, 2.3 m from the hull fire; his hands are empty; 45 rounds in its magazine
+CWPROBE   ok   8: FORCED death, no key: after the restart the rifle lies in the hull again (True), 0.000 m from where it lay at the first start; his hands are empty (has the rifle: False), 0 magazines in the pack, none drawn on his back (True)
+CWPROBE RESULT cw38 seed 1: PASS
+CWPROBE seed 1 done, exit 0

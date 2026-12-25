@@ -1,0 +1,51 @@
+=== OFFICE-FIRST-TEN-1 new steps, TRIAL on seed 1: scripted input events, NOT a hand play; nothing forced ===
+  start: hour switch 0, patrol held False, rifle forced in hand False, maze kept False
+  life 1: at (7.0, -130.1), 20:04, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+  trees: 1 axe tree lists, night scene snags 6, stand 22, deadfall 34; 34 trees in all
+    a tree 139 m from his hull place, 107 m from him: 13 cm, 3.9 m tall, burnt False, 'dead tree 13 cm x 3.9 m', in an axe list True
+    a tree 140 m from his hull place, 106 m from him: 14 cm, 3.6 m tall, burnt False, 'dead tree 14 cm x 3.6 m', in an axe list True
+    a tree 147 m from his hull place, 116 m from him: 14 cm, 3.7 m tall, burnt False, 'dead tree 14 cm x 3.7 m', in an axe list True
+    a tree 151 m from his hull place, 118 m from him: 14 cm, 4.2 m tall, burnt False, 'dead tree 14 cm x 4.2 m', in an axe list True
+    a tree 152 m from his hull place, 121 m from him: 16 cm, 3.5 m tall, burnt False, 'dead tree 16 cm x 3.5 m', in an axe list True
+  5: tree-like things within 80 m of his hull place: 4
+     'dead tree' 20 m at (-11.9, -174.0), 6.0 m high, in a tree list False
+     'dead tree' 34 m at (-43.3, -185.3), 7.3 m high, in a tree list False
+     'dead tree' 59 m at (-3.8, -101.9), 9.0 m high, in a tree list False
+     'dead tree' 64 m at (-49.6, -99.8), 6.3 m high, in a tree list False
+  5: the nearest standing tree: 139 m from his hull place (NONE within 80 m), 13 cm, 'dead tree 13 cm x 3.9 m', axe list yes
+  the way on foot: 8 points, 2.4 m
+  5: the axe taken True
+  no way on foot from here: to the wood pile first (outside)
+  5: walking 15 s: 135 m to go, 2.4 m/s over 15 s; at (-20.7, -149.1), 20:24, warmth 97, health 100, pack 4, 'took the bundle back (1)'
+  no way on foot: straight
+  5: walking 30 s: 117 m to go, 1.2 m/s over 15 s; at (-2.9, -148.8), 20:42, warmth 95, health 100, pack 4, 'took the bundle back (1)'
+  5: walking 45 s: 90 m to go, 1.8 m/s over 15 s; at (23.9, -145.4), 21:00, warmth 71, health 100, pack 4, 'took the bundle back (1)'
+  5: walking 60 s: 50 m to go, 2.7 m/s over 15 s; at (63.9, -140.5), 21:18, warmth 46, health 100, pack 4, 'took the bundle back (1)'
+  5: walking 75 s: 23 m to go, 1.8 m/s over 15 s; at (91.1, -137.5), 21:36, warmth 21, health 100, pack 4, 'took the bundle back (1)'
+  5: at the tree: there in 82 s, 1.7 m off; at (112.2, -135.8), 21:45, warmth 8, health 100, pack 4, 'took the bundle back (1)'
+  5: the crosshair on the tree: aimed 'stick', the axe on it 'dead tree 13 cm x 3.9 m'; 'took the bundle back (1)'
+  still 201_tree_aimed.png: 5: the crosshair on the nearest standing tree | at (112.4, -135.8), 21:46, warmth 7, health 100, pack 4, 'took the bundle back (1)'
+  5: F on the standing tree: still standing True, pack 4 to 5, in hands 0, dragged none; 'stick into the inventory (1)'
+  still 202_tree_after_F.png: 5: after F on the standing tree | at (112.4, -135.8), 21:47, warmth 5, health 100, pack 5, 'stick into the inventory (1)'
+  5: the axe on the tree: 4 strikes in 8 s, felled True; 6 pieces (1 thin tree, 3 stick, 2 kindling); at (112.4, -135.8), 21:57, warmth 0, health 86, pack 5, 'timber: it falls away from you'
+  still 203_tree_felled.png: 5: after the axe: felled True | at (112.4, -135.8), 21:57, warmth 0, health 86, pack 5, 'timber: it falls away from you'
+  5: at the thin tree's end: 0.7 m from it, aimed 'stick'
+  5: F at the thin tree's end: his now False (dragged none, in hands 0); 'stick into the inventory (2)'; the piece's ends now (114.02, 13.38, -135.90) and (117.86, 13.29, -136.17), the end chosen (114.02, -135.90), he at (113.29, 13.13, -135.84): 0.74 m and 4.59 m flat, 0.78 m and 4.59 m in 3D from his feet
+  5: F on the felled piece 'thin tree' (log, 3.9 m): taken False; [0: F took nothing; 'the thin tree's end is out of reach (2.0 m): walk to its end'] [180: F took nothing; 'the thin tree's end is out of reach (2.1 m): walk to its end'] [60: the crosshair is on stick 0.7 m] [-60: the crosshair is on kindling 0.5 m] [120: the crosshair is on stick 0.7 m] [-120: the crosshair is on kindling 0.5 m] 'the thin tree's end is out of reach (2.1 m): walk to its end'
+  5: F on the felled piece 'stick' (stick, 0.7 m): taken False; [0: the crosshair is on kindling 0.5 m] [180: the crosshair is on kindling 0.5 m] [60: the crosshair is on kindling 0.5 m] [-60: the crosshair is on kindling 0.5 m] [120: the crosshair is on kindling 0.5 m] [-120: the crosshair is on kindling 0.5 m] ''
+  still 204_felled_piece_after_F.png: 5: after F on the felled piece: in hands 0, dragged none | at (7.0, -130.1), 21:13, warmth 100, health 100, pack 3, ''
+  he died (life 1): ''; at (7.0, -130.1), 21:13, warmth 100, health 100, pack 3, ''
+  still 205_death_1.png: he died (life 1): '' | at (7.0, -130.1), 21:14, warmth 100, health 100, pack 3, ''
+  restart_1: the death was seen only after the restart was done (the timeline below starts late)
+  restart_1: the restart counter changed 0.6 real s after the death; the first picture 0.6 real s after it; the game: 'CW restart 1: the black screen stayed 5.1 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.08 kW, his body there, the rifle laid, his hands empty)'
+  still 206_restart_1_first_picture.png: restart_1: the first picture, 0.6 real s after the death, W pressed in this frame; the hull fire: 2 pieces within 1.5 m, 2 burning, 7.3 kW; felt here 66 C, his felt -18, 42.3 m from it; felt 16.4; the fire rig's top line '' | at (7.0, -130.0), 21:14, warmth 100, health 100, pack 3, ''
+  restart_1: W held from the first picture moves him 0.1 m 0.17 real s after the picture (0.8 s after the death)
+  restart_1: the screen from the death to the first picture (0.6 s, 0 samples): black 0.0 s; ; brightness 
+  life 2: at (6.9, -129.8), 21:16, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+  NOT DONE: 3: the pack: not finished
+  NOT DONE: 4: feeding the hull fire: not finished
+  NOT DONE: 9b: I and F3: not finished
+  NOT DONE: 5+7: the tree, fell, carry: not finished
+  NOT DONE: 8b: the death by the crewman: not finished
+RESULT cw56 seed 1: done; 1 restarts; 206 stills; stuck 0 times; 5 parts not done
+seed 1 done, exit 0

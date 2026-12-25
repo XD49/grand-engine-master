@@ -10,6 +10,8 @@ namespace GE.Survival.CrashWatch.EditorTools
     // WATCH-GAZE step 1: the gaze in the crash world, by a bot. -cw24 -cwSeed N. Bots prove no bugs only; the feel is the director's.
     public static partial class CwProbe
     {
+        // Checker 12-25: wanted after a relock must be the FALLEN value, wanted at the loss - S.fallNot x the seconds since (GazeRig.cs:173), within this margin; a new lock's +S.lockAdds (10) is far outside it
+        const float FellMargin = 1f;
         static bool Cw24 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw24") >= 0;
         static IEnumerator Run24()
         {
@@ -97,7 +99,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
                 if (g.State == GazeState.Locked)
                 {
-                    float qs = Time.time - tq; Check22(qs <= stay && g.Locks == lk0 && g.Wanted <= wq + 1f, $"a relock {qs:0.00} s after the loss ({by}), within the {stay:0.0} s wait: the same lock, no new count (locks {lk0} -> {g.Locks}), no +{S.lockAdds:0} (wanted {wq:0.0} -> {g.Wanted:0.0}); he sprints again for a clean loss");
+                    float qs = Time.time - tq, eS = Mathf.Max(0f, wq - S.fallNot * qs); Check22(qs <= stay && g.Locks == lk0 && Mathf.Abs(g.Wanted - eS) <= FellMargin, $"a relock {qs:0.00} s after the loss ({by}), within the {stay:0.0} s wait: the same lock, no new count (locks {lk0} -> {g.Locks}), no +{S.lockAdds:0} (wanted {wq:0.0} -> {g.Wanted:0.0}, fallen to {eS:0.0} expected: {S.fallNot:0.0} a second, within {FellMargin:0.0}); he sprints again for a clean loss");
                     yield return Wait(0.5f); continue;
                 }
                 clean = g.State == GazeState.Searching; stayS = Time.time - tq; smallOn = g.Narrow; wS = g.Wanted; tl = tq; locksAtLoss = lk0; stopOpen = GfBothFree(r, pt, pt.position, out stopWhy);
@@ -143,11 +145,33 @@ namespace GE.Survival.CrashWatch.EditorTools
                 backDone = true; if (T.Camera) T.Camera.Yaw = yawB + 180f; In5.Hold(Key.W, true);
                 while (g.State == GazeState.Lost && Time.time - tq < stay + 0.5f) { if (T.Camera) T.Camera.Yaw = yawB + 180f; Keep(); yield return null; }
                 In5.Hold(Key.W, false); if (T.Camera) T.Camera.Yaw = yaw; float qb = Time.time - tq;
-                int lkB = g.Locks + (gfBad == 3 ? 1 : 0); float wB = g.Wanted + (gfBad == 4 ? S.lockAdds : 0f);
+                if (qb > stay) { backDone = false; Say($"      come-back try {tryB + 1}: TOO LATE, he was back {qb:0.00} s after the loss, after the {stay:0.0} s wait (state {g.State}): not counted, he tries again"); yield return Until(() => g.State == GazeState.Locked, 40f); continue; }
+                int lkB = g.Locks + (gfBad == 3 ? 1 : 0); float wB = g.Wanted + (gfBad == 4 ? S.lockAdds : 0f), eB = Mathf.Max(0f, wq - S.fallNot * qb);
                 if (gfBad == 3) Say("      GFBAD 3: one lock count added to the come-back reading"); if (gfBad == 4) Say($"      GFBAD 4: +{S.lockAdds:0} added to the come-back reading");
-                Check22(g.State == GazeState.Locked && qb >= 1f && qb <= stay && lkB == lk0 && wB <= wq + 1f, $"he came back into the light {qb:0.00} s after the loss ({by}; the wait on the lost spot is {stay:0.0} s): {(g.State == GazeState.Locked ? "locked" : "NOT locked, state " + g.State)}, the same lock, no new count (locks {lk0} -> {lkB}), no +{S.lockAdds:0} (wanted {wq:0.0} -> {wB:0.0})");
+                Check22(g.State == GazeState.Locked && qb >= 1f && qb <= stay && lkB == lk0 && Mathf.Abs(wB - eB) <= FellMargin, $"he came back into the light {qb:0.00} s after the loss ({by}; the wait on the lost spot is {stay:0.0} s): {(g.State == GazeState.Locked ? "locked" : "NOT locked, state " + g.State)}, the same lock, no new count (locks {lk0} -> {lkB}), no +{S.lockAdds:0} (wanted {wq:0.0} -> {wB:0.0}, fallen to {eB:0.0} expected: {S.fallNot:0.0} a second, within {FellMargin:0.0})");
             }
-            if (!backDone) Check22(false, $"NOT TESTED: the come-back case (no loss he could walk back from; state {g.State})");
+            if (!backDone) Check22(false, $"NOT TESTED: the come-back case (no loss he could walk back from, or every try too late, after 3 tries; state {g.State})");
+            // ---- the late come-back case (Lead 12-25): the same, but he stands until 1.3 s before the wait runs out, so he is back in the light about
+            // 4 s after the loss (the wait is S.lostStayS, 5 s); late in the wait it must still be the same lock. -gfBad 3 / 4 turn it red as above ----
+            bool lateDone = false; float lateStand = Mathf.Max(1.2f, stay - 1.3f);
+            for (int tryL = 0; tryL < 3 && !lateDone && g.State == GazeState.Locked; tryL++)
+            {
+                var mb = Object.FindAnyObjectByType<GE.Survival.Move.MoveBody>(); { float tr = Time.time; while (mb && mb.Stamina < mb.Top * 0.95f && Time.time - tr < 30f) { Keep(); yield return null; } }
+                float yawL = tryL % 2 == 1 ? yaw + 180f : yaw; int l0 = lost, lk0 = g.Locks; In5.Hold(Key.W, true); In5.Hold(Key.LeftShift, true); float ts = Time.time;
+                while (lost == l0 && Time.time - ts < 40f) { if (T.Camera) T.Camera.Yaw = yawL; Keep(); yield return null; }
+                In5.Hold(Key.LeftShift, false); In5.Hold(Key.W, false); if (lost == l0) { Say($"      late come-back try {tryL + 1}: the sprint never left the light"); continue; }
+                float tq = Time.time, wq = g.Wanted; string by = g.LostBy;
+                while (g.State == GazeState.Lost && Time.time - tq < lateStand) { Keep(); yield return null; }
+                if (g.State != GazeState.Lost) { Say($"      late come-back try {tryL + 1}: it relocked by itself {Time.time - tq:0.00} s after the loss ({by}), before he turned"); yield return Until(() => g.State == GazeState.Locked, 10f); continue; }
+                lateDone = true; if (T.Camera) T.Camera.Yaw = yawL + 180f; In5.Hold(Key.W, true);
+                while (g.State == GazeState.Lost && Time.time - tq < stay + 0.5f) { if (T.Camera) T.Camera.Yaw = yawL + 180f; Keep(); yield return null; }
+                In5.Hold(Key.W, false); if (T.Camera) T.Camera.Yaw = yaw; float qb = Time.time - tq;
+                if (qb > stay) { lateDone = false; Say($"      late come-back try {tryL + 1}: TOO LATE, he was back {qb:0.00} s after the loss, after the {stay:0.0} s wait (state {g.State}): not counted, he tries again"); yield return Until(() => g.State == GazeState.Locked, 40f); continue; }
+                int lkB = g.Locks + (gfBad == 3 ? 1 : 0); float wB = g.Wanted + (gfBad == 4 ? S.lockAdds : 0f), eB = Mathf.Max(0f, wq - S.fallNot * qb);
+                if (gfBad == 3) Say("      GFBAD 3: one lock count added to the late come-back reading"); if (gfBad == 4) Say($"      GFBAD 4: +{S.lockAdds:0} added to the late come-back reading");
+                Check22(g.State == GazeState.Locked && qb >= stay - 1.5f && qb <= stay && lkB == lk0 && Mathf.Abs(wB - eB) <= FellMargin, $"LATE: he came back into the light {qb:0.00} s after the loss ({by}; he stood {lateStand:0.0} s; the wait on the lost spot is {stay:0.0} s, late means from {stay - 1.5f:0.0} s): {(g.State == GazeState.Locked ? "locked" : "NOT locked, state " + g.State)}, the same lock, no new count (locks {lk0} -> {lkB}), no +{S.lockAdds:0} (wanted {wq:0.0} -> {wB:0.0}, fallen to {eB:0.0} expected: {S.fallNot:0.0} a second, within {FellMargin:0.0})");
+            }
+            if (!lateDone) Check22(false, $"NOT TESTED: the late come-back case (no loss he could walk back from late, or every try too late, after 3 tries; state {g.State})");
 
             // ---- let go, and back to the old search ----
             g.LetGo(); yield return Until(() => g.State == GazeState.Wandering, 60f); yield return Wait(1.5f);

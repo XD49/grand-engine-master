@@ -1,0 +1,51 @@
+CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+CW rifle: the way in from where he wakes: 135 points, the first inside the hull is point 117; 1 lies tried; outside at the hull's mouth: True
+CW rifle: lying outside at the hull's mouth at (-18.6, 17.8, -153.6), 6.4 m from his hull place, 7.6 m from the hull fire; his hands are empty; 45 rounds in its magazine
+CWPROBE === cw38, seed 1: the rifle in the hull, the magazines in the pack (top-up 6, 6 in one place of the pack, 1 spare with the rifle) ===
+CWPROBE   ok   1: at the start his hands are empty: has the rifle False, it lies True, the gun's script on False, 0 magazines in the pack, the gun's own counter 0
+CWPROBE   ok   1: the whole rifle lies free: no seat, wall or rack within its length (free: True)
+CWPROBE   the rifle lies on his way in (outside at the hull's mouth: True): True; the still is taken 2.9 m before it on that way
+CW gaps late (1): not read, he stands 9.2 m from his hull place (read only from 10 m off or more)
+CWPROBE still rifle_seed1_0_his_own_camera_coming_in: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+CWPROBE still rifle_seed1_0b_his_own_camera_turned_30: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+CWPROBE still rifle_seed1_0c_his_own_camera_turned_60: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.47) of it, nothing between, 3.4 m from the camera, 20:07
+CW gaps late (2): not read, he stands 9.2 m from his hull place (read only from 10 m off or more)
+CWPROBE   from there, his own camera turned through twelve directions: the rifle is in the picture with nothing between in 5 of 12 (turns, degrees from facing it: 0 30 60 300 330); facing it: in the picture True, hidden False
+CWPROBE   drawn under his body with rifle, gun or barrel in the name: nothing
+CWPROBE   ok   1: no rifle is drawn on his back (the body's own rifle shown: False; rifle renderers really drawn on him, read from the renderers: 0); the one on the floor is 0.75 m long as it lies
+CWPROBE   ok   1: the rifle lies OUTSIDE at the hull's mouth, on his way in from where he wakes (outside by the rule: True; 3.0 m before the first step inside the hull): 6.4 m from his hull place, 7.6 m from the hull fire, 36 m from where he wakes; at (-18.6, 17.8, -153.6)
+CW charred stand settled 15 s after the scene loaded: 48 trees cleared, 18 stumps, 26 snags, 4 trunks, 48 parts under its root; 0 second lays taken away
+CWPROBE   ok   1: FORCED trigger held 0.6 s with empty hands: no shot (45 -> 45 rounds)
+CRASHWATCH cover rocks settled 15 s after the lay: 70 rocks in 30 groups; the sum of their places (3299.52, -5658.81); places code -214361739348241997
+CWPROBE   ok   2: FORCED: set down 0.8 m from it: in reach by distance (RifleInReach). The line 'a rifle: F to take' is NOT tested here: the new HUD does not draw it yet (Coder 6's WorldHud)
+CWPROBE still rifle_seed1_1b_the_rifle_from_the_side: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+CWPROBE   the lying rifle's parts: [receiver MeshRenderer on True size 0.27 0.05 0.26 at y 17.88 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit] [handguard MeshRenderer on True size 0.20 0.05 0.19 at y 17.88 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit] [barrel MeshRenderer on True size 0.21 0.02 0.19 at y 17.88 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit] [stock MeshRenderer on True size 0.17 0.04 0.17 at y 17.88 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit] [grip MeshRenderer on True size 0.08 0.03 0.11 at y 17.88 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit] [magazine MeshRenderer on True size 0.14 0.03 0.13 at y 17.88 mat Rifle lying (pale steel, as the magazines) / Universal Render Pipeline/Lit]; the floor there y 17.84
+CWPROBE still rifle_seed1_1_the_rifle_in_the_hull: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+CW rifle: picked up 18 s after waking; 45 in the magazine, 1 magazines in the pack
+CWPROBE   ok   2: one tap of F: he has the rifle True, it is in his hands True, 45 rounds in it, 1 magazine(s) in the pack in 1 place(s), the gun's counter reads 1
+CWPROBE   ok   2: the body's own rifle is drawn again (shown: True, 7 renderers drawn)
+CWPROBE   ok   3: FORCED: set down at a sleeper's box: the pack rose to 6 (top-up 6) and stopped, in 1 place; the box has 5 left
+CWPROBE   ok   3: F held 2.6 s at the box: 5 more (6 -> 11 in the pack, in 2 places); the box has 0 left
+CWPROBE   ok   4: FORCED trigger then reload: 39 -> 45 rounds; the pack 11 -> 10 magazines; the gun's counter reads 10
+CWPROBE   ok   5: FORCED: every magazine taken out of the pack, some rounds fired, reload asked: no reload (39 -> 39 rounds, 0 in the pack)
+CWPROBE   ok   6: FORCED: set down at an ammo case holding 1 magazines: one tap of F: 1 magazines into the pack (1 in the pack; the top-up is 6)
+CWPROBE   ok   7: FORCED: every free place of the pack filled (37 filler things), then F held 4 s at a full box: 5 magazines went in (room in the open stack: 5), 'no room in the pack' said 1 time(s); the box keeps 5
+CW death: the world stands still; the line reads: You died (FORCED: killed by the gate).
+CW restart 1: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+CW restart 1: the scene is in again after 13.0 s (35 static clears, 2 + 17 start-up methods run again)
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW gaps: 22 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CW rifle: the way in from where he wakes: 135 points, the first inside the hull is point 117; 1 lies tried; outside at the hull's mouth: True
+CW rifle: lying outside at the hull's mouth at (-18.6, 17.8, -153.6), 6.4 m from his hull place, 7.6 m from the hull fire; his hands are empty; 45 rounds in its magazine
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+CW charred stand: a 'big tree' laid again at (11.0, -93.2), 0.9 s after the scene loaded: taken away, no second charred part (1 so far)
+CW charred stand: a 'big tree' laid again at (10.4, -106.7), 0.9 s after the scene loaded: taken away, no second charred part (2 so far)
+CW charred stand: a 'burnt' laid again at (14.2, -120.3), 0.9 s after the scene loaded: taken away, no second charred part (3 so far)
+CW charred stand: a 'burnt' laid again at (6.5, -116.4), 0.9 s after the scene loaded: taken away, no second charred part (4 so far)
+CW charred stand: a 'burnt' laid again at (-2.7, -120.8), 0.9 s after the scene loaded: taken away, no second charred part (5 so far)
+CWPROBE   ok   8: FORCED death, no key: after the restart the rifle lies in the hull again (True), 0.000 m from where it lay at the first start; his hands are empty (has the rifle: False), 0 magazines in the pack, none drawn on his back (True)
+CWPROBE RESULT cw38 seed 1: PASS
+CWPROBE seed 1 done, exit 0

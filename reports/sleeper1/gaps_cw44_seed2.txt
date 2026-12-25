@@ -1,0 +1,36 @@
+CW gaps: 46 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 2 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW gaps: 46 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 2 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CAMP planted: land side 0 deg, burnt 3/3, big trees 2/2 at 19 m, 38 m from the fire
+CW gaps late (1): 7 gap cells opened after the lay, 3.7 s after the scene loaded; the things beside them: charred snag 9 cm x 1.8 m, charred stump 7 cm x 0.8 m, DEB_PropBlade_33. NOT closed, only listed (closing them late was tried once with the drift's collider still on, which itself shut his way on seed 2; not tried again since)
+CW gaps late (2): 7 gap cells opened after the lay, 8.7 s after the scene loaded; the things beside them: charred snag 9 cm x 1.8 m, charred stump 7 cm x 0.8 m, DEB_PropBlade_33. NOT closed, only listed (closing them late was tried once with the drift's collider still on, which itself shut his way on seed 2; not tried again since)
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+CWPROBE === the gaps round the hull, seed 2: a 144 x 144 grid of 0.25 m round his hull place (25.1, -127.7), the wreck turned 195 degrees; the wood pile at (23.7, -134.7) ===
+CWPROBE   the way from the wood pile to his hull place: by the old search (0.30 m body, banks as ground) none; by his real body (0.39 m, bank sides as walls) 20.6 m; by a body 1.0 m wide 21.2 m (reaches his place: True)
+CWPROBE   that way's narrowest place: free for a body of 0.90 m at (30.0, -126.4), 5.0 m from his place
+CWPROBE   the rule at the lay: 46 cells of 0.25 m closed with snow, 0 gap cells left, 2 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CWPROBE   read again NOW (after the search spots, the cases and the pile lie): 7 gap cells open: (22.8, -135.3) (22.8, -135.0) (16.3, -127.0) (19.0, -119.5) (19.3, -119.5) (18.8, -119.3) (19.0, -119.3); 3 guarded and left open by rule: (23.0, -135.3) (23.3, -128.3) (23.3, -128.0); search spots lying: 8
+CWPROBE   opened AFTER the lay (read 3 s and 8 s after it, him still at the wake spot): 7 cells, beside: charred snag 9 cm x 1.8 m, charred stump 7 cm x 0.8 m, DEB_PropBlade_33. They are NOT closed, only listed; the walks below go into them
+CWPROBE   ok   read now, every open gap cell is one that opened after the lay and is listed above (7 open, 7 of them late); at the lay's own second reading 0 were left. The grid finds a cell with a wall on both sides within 1.0 m and a way on both ways, within 15 m of his hull place, outside the guarded spots. It reads 0.3 m above his feet: the nose spot (0.70 m at his feet) is NOT found by it
+CWPROBE   closed with snow, to the nearest metre: (24, -131) (28, -131) (22, -129) (21, -129) (21, -128) (22, -128) (31, -128) (20, -128) (21, -127) (36, -122) (37, -122) (25, -122) (25, -121) (32, -116) (23, -129) (22, -127) (19, -128)
+CWPROBE   closed cells with wreck steel overhead (inside the hull or under a part): 25 of 46
+CWPROBE still gaps_seed2_1_the_closed_gap_nearest_the_pile_day: His own camera as the game holds it, 13:02. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+CW charred stand settled 15 s after the scene loaded: 48 trees cleared, 26 stumps, 19 snags, 3 trunks, 48 parts under its root; 0 second lays taken away
+CRASHWATCH cover rocks settled 15 s after the lay: 79 rocks in 33 groups; the sum of their places (5013.31, 3550.25); places code 4805475014990379178
+CWPROBE still gaps_seed2_2_the_closed_gap_farthest_from_it_day: His own camera as the game holds it, 13:03. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+CWPROBE still gaps_seed2_1_the_closed_gap_nearest_the_pile_2000: His own camera as the game holds it, 20:04. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+CWPROBE still gaps_seed2_2_the_closed_gap_farthest_from_it_2000: His own camera as the game holds it, 20:06. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+CWPROBE   FORCED for the walks: the hour is 13:00 and his health and warmth are set to 100 before each walk (a run before this one ended with him torn down by the machines after walk 9, and the world started over)
+CWPROBE   W in, S out: a gap that opened after the lay (not closed) (22.8, -135.3), from the hull side, set down 3.1 m before it: W for 6 s took him 11.1 m (he ended 8.1 m from it), S for 4 s took him 4.4 m back
+CWPROBE   W in, S out: a gap that opened after the lay (not closed) (16.3, -127.0), from the pile side, set down 11.0 m before it: W for 6 s took him 4.3 m (he ended 6.8 m from it), S for 4 s took him 4.0 m back
+CWPROBE   W in, S out: a gap that opened after the lay (not closed) (19.3, -119.5), from the pile side, set down 11.2 m before it: W for 6 s took him 4.3 m (he ended 9.2 m from it), S for 4 s took him 3.7 m back
+CWPROBE   W in, S out: a gap that opened after the lay (not closed) (19.0, -119.3), from the pile side, set down 11.6 m before it: W for 6 s took him 4.3 m (he ended 9.5 m from it), S for 4 s took him 3.7 m back
+CWPROBE   W in, S out: the way's tightest place (30.0, -126.4), from the pile side, set down 2.1 m before it: W for 6 s took him 5.9 m (he ended 4.3 m from it), S for 4 s took him 3.6 m back
+CWPROBE   W in, S out: the way's tightest place (30.0, -126.4), from the hull side, set down 2.4 m before it: W for 6 s took him 5.8 m (he ended 3.4 m from it), S for 4 s took him 7.9 m back
+CWPROBE   W in, S out: a gap closed with snow (23.5, -131.0), from the pile side, set down 5.9 m before it: W for 6 s took him 5.1 m (he ended 0.9 m from it), S for 4 s took him 4.9 m back
+CWPROBE   W in, S out: a gap closed with snow (19.3, -127.8), from the pile side, set down 8.0 m before it: W for 6 s took him 4.3 m (he ended 3.7 m from it), S for 4 s took him 3.2 m back
+CWPROBE   for the reader, not a check: read again with him standing 1.1 m from his hull place: 14 gap cells open. The rule is laid and tested with him at the wake spot, 17 m off; the reading changes with where he stands (seed 3, an earlier build with a collider on the drift: 159 more with him 3 m from the hull). Why is not found
+CWPROBE   ok   he is never held: 8 walks with W into the tight places and the closed gaps from both sides, then S back out; held 0 times (held = S for 4 s moves him under 0.5 m)
+CWPROBE   ok   no gap between 0.5 and 1.0 m wide leads to ground of 0.5 m2 or more within 15 m of the hull (0 such pieces, 0 pieces in all, 0.0 m2)
+CWPROBE   ok   his real body walks from the wood pile to his hull place (a way: True)
+CWPROBE RESULT cw44 seed 2: PASS
+CWPROBE seed 2 done, exit 0

@@ -71,7 +71,7 @@ namespace GE.Survival.CrashWatch
             for (int i = 0; i < left.Count; i++)
             {
                 var (w, n) = left[i]; int g = 0;
-                if (w == "magazine" || w == "magazines") { if (gun) g = gun.TopUpRifle(n); }
+                if (w == "magazine" || w == "magazines") { var pat = CrashWatchPatrol.I; if (pat) g = pat.AddMags(n, Set ? Set.spareMagsMax : 6); } // ONE-WORLD-1: into the pack; a tap tops it up to the top-up number
                 else if (w == "coat" && !FrozenDead.ClothesOn && FrozenDead.CoatC <= 0f && FrozenDead.I && Set) { FrozenDead.CoatC = Set.coatC; g = 1; said.Add($"a coat, put on (+{Set.coatC:0} warmer)"); left[i] = (w, n - 1); got++; continue; }
                 else if (inv && inv.Inv != null)
                 {
@@ -197,7 +197,8 @@ namespace GE.Survival.CrashWatch
         void Update()
         {
             if (!r || !r.CrashLaid || one == null) return;
-            if (!laid) { if (S.hullNight && !r.HullNightLaid && Time.time - beganAt < 40f) return; LaySpots(); }
+            if (!laid) { if (S.hullNight && !r.HullNightLaid && Time.time - beganAt < 40f) return; LaySpots(); if (r.HullNightLaid) r.LayPlugs(true); /* 12-25: the gaps read again with the search spots guarded */ }
+            if (CrashWatchDeath.Down) { if (moving && Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); moving = false; Aimed = null; HoldT = 0f; return; } // no prompt and no search while he lies dead
             var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false;
             if (moving && (best != Aimed || !hold)) { moving = false; if (Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); }
             if (best != Aimed) HoldT = 0f; Aimed = best;

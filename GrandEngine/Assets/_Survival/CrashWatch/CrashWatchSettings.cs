@@ -31,6 +31,7 @@ namespace GE.Survival.CrashWatch
         [Header("WORLD-CW-11: the hull night (director 12-22: the hull + fire night asks for 5-6 wood trips)")]
         [Tooltip("On: a small fire of thin wreck wood burns in the hull's nose, a pile of the same wood lies a short walk off, and no log fire or loose dead wood lies near the hull")] public bool hullNight = true;
         [Tooltip("SLEEPER-FIX-1 (director 12-24): the camp's rock bank upwind of the start fire does not stand in the crash world")] public bool startBankOff = true;
+        [Tooltip("ONE-WORLD-1 (Lead 12-25, the office sweep): the old PULL-1 test's boulder maze by the camp is not laid in the crash world (it stood in and against the wreck)")] public bool startMazeOff = true;
         [Tooltip("The wreck wood: thickness cm / length m. Over the one-hand length (1 m) it is hauled one piece a trip")] public float wreckWoodCm = 1.8f;
         public float wreckWoodLenM = 1.1f;
         [Tooltip("How many pieces burn at the hull-side fire at the start")] [Range(1, 6)] public int hullFireLit = 2;
@@ -149,7 +150,8 @@ namespace GE.Survival.CrashWatch
         [Tooltip("At this clock hour the living ones lose him and walk off (24 = midnight)")] public float patrolLeaveHour = 24f;
         [Tooltip("The swarm's fire role (dragging burning wood off a fire). Off for the first patrol; it cannot yet spare the hull fire and his pile")] public bool patrolFireRole = false;
         [Tooltip("He wakes with one magazine in the rifle and this many spare")] [Range(0, 6)] public int startSpareMags = 1;
-        [Tooltip("The most spare magazines he carries")] [Range(1, 15)] public int spareMagsMax = 6;
+        [Tooltip("A tap of F (or standing at a sleeper's box) tops the pack up to this many magazines and stops; holding F takes more")] [Range(1, 15)] public int spareMagsMax = 6;
+        [Tooltip("How many magazines lie in one place of the pack")] [Range(1, 20)] public int magStack = 6;
         [Tooltip("An ammo case is a tap of F within this, m (what it gives: the finds table, the rows with the ammo case model)")] public float ammoReachM = 2f;
 
         [Header("WORLD-CW-17: day-two trees (Lead 12-22): one thin dead stand he can fell, outside the cleared zone")]
