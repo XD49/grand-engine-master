@@ -214,6 +214,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Say($"  FACE WALK z {q.z:0}: W held west (the mouse on the row's far point, no way round, no jump): {(ok ? "OVER the face" : $"NOT over: stopped at x {pl.position.x:0.00}, {pl.position.x - q.xf:+0.00;-0.00} m from the face")}; {pl.position.y - y0:+0.00;-0.00} m up; off the row by {pl.position.z - q.z:+0.00;-0.00} m; {Slope60(pl)}");
             }
             Say($"  FACE WALKS: {walk.Count} rows walked, {over} over the face");
+            yield return Fresh60("after the face rows: back to the start (the rows end outside the grid)");
         }
     }
 }

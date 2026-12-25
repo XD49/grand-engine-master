@@ -111,7 +111,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static IEnumerator To60(Vector3 to, string why)
         {
-            var pl = T.Player.transform; Out60(Near60(pl.position, null, 2f), out var dW, out var pW); int c = Near60(to, dW, 3f);
+            var pl = T.Player.transform; int c0 = Near60(pl.position, null, 2f); float[] dW = null; int[] pW = null; int c = -1; if (c0 >= 0) { Out60(c0, out dW, out pW); c = Near60(to, dW, 3f); }
             if (c < 0) { Say($"  3: {why}: no grid way from ({pl.position.x:0.0}, {pl.position.z:0.0}); the game's own way instead"); var s0 = pl.position; float t0w = Time.time; yield return Way55(to, 0.8f, 150f); pl = T.Player.transform; Say($"  3: {why} by the game's own way: {(Dead30 ? "he died" : go30Ok ? "there" : "NOT there")}, {Flat(pl.position - s0).magnitude:0} m from where he set out in {Time.time - t0w:0} s, {Flat(to - pl.position).magnitude:0} m short; {State55()}"); yield break; }
             yield return Walk60(Points60(PathOut60(c, pW)), 180f);
             Say($"  3: {why}: {(go30Ok ? "there" : "NOT there: " + held60)}, {walkM60:0} m in {walkS60:0} s; {Warm60()}");
