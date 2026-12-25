@@ -9,6 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The map's story is the holy foundry: Earth after the machines won, a holy foundry-fortress at an old front line, thousands of dead humans and their robots, the shield already up. Not decided: living prisoners (breaks master-is-alone), whether the mountain is the foundry, and "heat is sin" (the Lead's idea). | story-holy-foundry, park add 261 |
+| The Lead's ruling, not the director's: the limit of the forest test CostOfABurningStand goes from 0.20 to 0.45 ms. | park add 262 |
 | Eight different bosses, spread round the whole world, no type twice. Not decided: whether all eight must be beaten, and whether the keeper is a ninth. | stage-unlock-is-a-boss, park add 257 |
 | One or two rare small boss biomes in each tier, about 8 bosses round the world. Not decided: one gate boss and one optional boss a tier (the Lead's proposal). | stage-unlock-is-a-boss, park add 256 |
 | The top of the mountain is its own biome, the last one. Not decided: that tier 4 keeps its own boss below it, and where its edge is (the Lead's reading). | the-watcher-idea, park add 255 |
