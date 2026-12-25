@@ -1,0 +1,104 @@
+SLEEPER start: 4 of 4 switches on for this Play
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies in the hull; the gate cw38 covers that)
+CWPROBE === cw39, seed 1: the raid's sounds (SND-PULSE-2) and the rule 'the blast is the last beat'. Thaw 120 s at full warmth, beats every 22.0 to 3.5 s, blast on, quiet after it 10 s, stun 2 s; proposals switch on, ringing on ===
+CWPROBE   FORCED: he is set down 2.3 m from the core and kept alive and warm; the face is held at 80 C; the thaw is set by the sleeper's gate calls; the take is the gate's held F
+SLEEPER-1: sleeper 1 is set on the snow and its fire laid (he is 3 m away)
+SLEEPER laid the fire: 19 pieces at 30.3,233.1
+CWPROBE   the clip: the engine's own mix is written from here (started), 48000 Hz, speaker mode Stereo, to C:\Users\User\AppData\Local\Temp\cw39_clip
+RAIDSOUND t 2.80: pulse file pulse_3_big started 0.000 s before beat 1
+RAIDSOUND t 2.80: beat 1 (file turn 1), 4 m away, volume x1.00
+RAIDSOUND t 2.80: the rise is due 2.7 s after this first beat, in over 6 s
+SLEEPER pulse 1: thaw 0.80, face 80 C, wave 0, alive 0, spawned 0
+RAIDSOUND t 2.80: the energy starts (thaw 0.800), in over 3 s
+RAIDSOUND t 5.50: the rise loop starts (it runs on under the beats)
+RAIDSOUND t 11.77: pulse file pulse_1_big started 0.218 s before beat 2
+RAIDSOUND t 12.00: beat 2 (file turn 2), 4 m away, volume x1.00
+SLEEPER pulse 2: thaw 0.88, face 80 C, wave 0, alive 0, spawned 0
+RAIDSOUND t 18.97: pulse file pulse_3_big started 0.118 s before beat 3
+RAIDSOUND t 19.10: beat 3 (file turn 3), 4 m away, volume x1.00
+SLEEPER pulse 3: thaw 0.94, face 80 C, wave 0, alive 2, spawned 0
+RAIDSOUND t 24.27: pulse file pulse_1_big started 0.227 s before beat 4
+RAIDSOUND t 24.50: beat 4 (file turn 4), 4 m away, volume x1.00
+SLEEPER pulse 4: thaw 0.98, face 80 C, wave 0, alive 2, spawned 0
+SLEEPER the next beat is the blast: fixed 4.07 s after beat 4 (thaw 0.981, 0.83 % a second)
+RAIDSOUND t 25.57: the breath starts 3.001 s before the blast
+RAIDSOUND t 28.47: 0.101 s before the blast: the rise and the energy stop (0.05 s), the world goes silent
+SLEEPER the last beat is the blast: 4.10 s after beat 4 (fixed 4.07 s after it; thaw 1.000 set to 1)
+SLEEPER thawed: the ice cracks off
+RAIDSOUND t 28.60: BLAST core_blast_big, volume x1.00, 5 m away; the ringing starts 0.05 s later, the world silent 8 s
+SLEEPER last pulse blast: killed 0 within 8 m, threw 0 out to 16 m back 6 m (down 2.0 s), breakers thrown 0; 2 alive after
+CWPROBE   beats at (s after the thaw was set): 0.03 9.23 16.33 21.73; gaps 9.20 7.10 5.40 ; the blast at 25.83, 4.10 s after the last beat
+CWPROBE   ok   1: the ice came off and the blast came (25.8 s after the thaw was set to 0.80)
+CWPROBE   ok   1: the blast came at the time fixed at beat 4: fixed 4.07 s after that beat, came 4.10 s after it; no beat between (4 beats in all)
+CWPROBE   ok   1: the blast is in the rhythm: the gap before it 4.10 s, the gap before that 5.40 s (never shorter than the last beat's 3.5 s)
+CWPROBE   the thaw was full 1.80 s before the blast: the ice held that long
+CWPROBE   ok   2: with F held (FORCED) from the start to the blast the core did not come out through the ice (taken False, the take's hold reached 0.00 s)
+CWPROBE   ok   3: every beat has its pulse file, the two taking turns, started so the hit lands on the beat: 4 files for 4 beats (file:seconds before the beat: 3:0.000 1:0.218 3:0.118 1:0.227 ; wanted 0.12 for pulse_3, 0.25 for pulse_1, the first on the beat; a frame is 0.033 s), wrong turn 0, wrong start 0
+CWPROBE   ok   3: the core's energy and the endless rise ran (energy said True, rise said True)
+CWPROBE   ok   4: the breath started 3.001 s before the blast (wanted 3.02); the rise, the energy and the world stopped 0.101 s before it (wanted 0.12)
+CWPROBE   ok   5: at the blast the ringing starts (he is within 40 m)
+SLEEPER the quiet after the blast is over (10.0 s): the pulses go on
+RAIDSOUND t 38.60: pulse file pulse_3_big started 0.000 s before beat 1
+RAIDSOUND t 38.60: beat 5 (file turn 1), 4 m away, volume x1.00
+SLEEPER pulse 5: thaw 1.00, face 80 C, wave 0, alive 2, spawned 0
+SLEEPER first body back within 5 m of the core 13.0 s after the thaw (blast on: killed 0, thrown 0, breakers 0, quiet 10.0 s)
+RAIDSOUND t 41.87: pulse file pulse_1_big started 0.233 s before beat 2
+RAIDSOUND t 42.10: beat 6 (file turn 2), 4 m away, volume x1.00
+SLEEPER pulse 6: thaw 1.00, face 80 C, wave 0, alive 2, spawned 0
+RAIDSOUND t 42.10: the world's sound is whole again
+CWPROBE   the clip: 1211 frames and 40.4 s of sound written to C:\Users\User\AppData\Local\Temp\cw39_clip
+CWPROBE   ok   5: the world is silent 1 s and 7.8 s after the blast (volume 0.00, 0.00); the ringing plays: True
+CWPROBE   ok   5: it comes back muffled: at 10 s volume 0.22 through 1102 Hz; at 14 s volume 1.00, whole
+CWPROBE   ok   6: the beats go on 10.0 s after the blast (quiet 10 s) and the rise comes back with them (it reached 1.00 of full by 16 s)
+RAIDSOUND t 45.49: pulse file pulse_3_big started 0.116 s before beat 3
+RAIDSOUND t 45.60: beat 7 (file turn 3), 4 m away, volume x1.00
+SLEEPER pulse 7: thaw 1.00, face 80 C, wave 0, alive 5, spawned 0
+RAIDSOUND t 45.81: the core is taken: the rise fades out in 0.5 s
+SLEEPER core taken 17.2 s after the thaw into the pack
+CWPROBE   ok   7: after the blast the take works (FORCED: F held): taken True
+CWPROBE still sound_seed1_1_after_the_blast: FORCED: thaw set, face 80 C. After the blast and the take
+RAIDSOUND t 46.01: pulse file pulse_3_big started 0.000 s before beat 1
+RAIDSOUND t 46.01: beat 1 (file turn 1), 4 m away, volume x1.00
+RAIDSOUND t 46.01: the rise is due 2.7 s after this first beat, in over 6 s
+SLEEPER pulse 1: thaw 0.98, face 80 C, wave 0, alive 5, spawned 0
+SLEEPER the next beat is the blast: fixed 4.22 s after beat 1 (thaw 0.976, 0.83 % a second)
+RAIDSOUND t 46.01: the energy starts (thaw 0.976), in over 3 s
+CWPROBE   part B: thaw set to 0.975; the blast was fixed 0.13 s later, due in 4.22 s, thaw 0.976
+SLEEPER the blast is called off: the fire went out 3.21 s before it, thaw 0.984
+RAIDSOUND t 47.02: the fire is out: the rise fades out in 2 s
+CWPROBE   ok   8: FORCED: the fire put out 3.20 s before the blast, thaw 0.984: the blast is called off (1 time, the fixed time cleared: True); the breath was playing: False
+RAIDSOUND t 48.71: the rise loop starts (it runs on under the beats)
+CWPROBE   ok   8: 6 s with the fire out: no blast, the ice on, no beat (1 beat in all), the breath silent, the world's volume 1.00
+RAIDSOUND t 53.03: pulse file pulse_3_big started 0.000 s before beat 1
+RAIDSOUND t 53.03: beat 2 (file turn 1), 4 m away, volume x1.00
+SLEEPER pulse 2: thaw 0.98, face 80 C, wave 0, alive 5, spawned 0
+SLEEPER the next beat is the blast: fixed 3.97 s after beat 2 (thaw 0.984, 0.83 % a second)
+RAIDSOUND t 53.98: the breath starts 3.016 s before the blast
+RAIDSOUND t 56.88: 0.120 s before the blast: the rise and the energy stop (0.05 s), the world goes silent
+SLEEPER the last beat is the blast: 3.97 s after beat 2 (fixed 3.97 s after it; thaw 1.000 set to 1)
+SLEEPER thawed: the ice cracks off
+RAIDSOUND t 57.01: BLAST core_blast_big, volume x1.00, 5 m away; the ringing starts 0.05 s later, the world silent 8 s
+SLEEPER last pulse blast: killed 2 within 8 m, threw 0 out to 16 m back 6 m (down 2.0 s), breakers thrown 0; 3 alive after
+CWPROBE   ok   8: FORCED: lit again: the first beat plays pulse_3_big on the beat (True), and the blast comes 4.0 s after the lighting (2 beats in all)
+CWPROBE     sound: 46.01 pulse file pulse_3_big started 0.000 s before beat 1
+CWPROBE     sound: 46.01 beat 1 (file turn 1), 4 m away, volume x1.00
+CWPROBE     sound: 46.01 the rise is due 2.7 s after this first beat, in over 6 s
+CWPROBE     sound: 46.01 the energy starts (thaw 0.976), in over 3 s
+CWPROBE     sound: 47.02 the fire is out: the rise fades out in 2 s
+CWPROBE     sound: 48.71 the rise loop starts (it runs on under the beats)
+CWPROBE     sound: 53.03 pulse file pulse_3_big started 0.000 s before beat 1
+CWPROBE     sound: 53.03 beat 2 (file turn 1), 4 m away, volume x1.00
+CWPROBE     sound: 53.98 the breath starts 3.016 s before the blast
+CWPROBE     sound: 56.88 0.120 s before the blast: the rise and the energy stop (0.05 s), the world goes silent
+CWPROBE     sound: 57.01 BLAST core_blast_big, volume x1.00, 5 m away; the ringing starts 0.05 s later, the world silent 8 s
+CWPROBE   ok   9: 2 s after the blast the sound player has the world at 0.00, the gun and the machines at 0.25 through 350 Hz; the listener itself is not touched (1.00), so his gasps stay
+CWPROBE   ok   9: a step now plays at volume 0.00, a shot at 0.15 (a shot is 0.60 in a whole world)
+CWPROBE   ok   9: FORCED death 2 s into the silence: 0.8 real s later the world's sound is whole (world 1.00, gun and machines 1.00, low-pass 0) and the ringing has stopped
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+CWPROBE   ok   9: after the restart that came by itself (1 restart) the world's sound is whole: world 1.00, gun and machines 1.00, low-pass 0
+CWPROBE RESULT cw39 seed 1: PASS
+SLEEPER start: 4 of 4 switches off again
+CWPROBE seed 1 done, exit 0

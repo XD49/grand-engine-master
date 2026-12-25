@@ -419,3 +419,52 @@ Logs: reports/sleeper1/restart/ (cw36_d, cw36_raid3, cw36_s7b, cw34_r2) and repo
 ### Seed 1, the hull nose and the snow bank: measured by Coder 6 (not mended yet)
 - Real W, empty hands: he stops at (-22.76, 15.81, -151.74) touching HULL_Nose and COL_BERM_Wedge_Nose_Open. The gap takes a body 0.70 m wide; he is 0.78 m. So it needs no wood in his hands. He is not trapped: every other way is free.
 - The mend is in the map (the bank further from the hull, or the gap closed). It is step 4.
+
+## 12-25, the rifle's look (sent back), the raid sound SND-PULSE-2 and "the blast is the last beat" (step 3)
+
+### Weak points first
+- **From his own camera inside the hull the rifle still does not read.** Still: `reports/world/crash-watcher/rifle_seed1_0_his_own_camera_coming_in.png` (his camera, the game's light, 20:04, he set down by teleport 2.3 m before the rifle on his way in). The camera sits tilted inside the hull's walls there, and his own body stands between it and the floor. From 12 turns of the camera the rifle's place was in the picture with nothing between in 0 of 12. The camera is not my code. The rifle itself is mended (below); whether he sees it in play I cannot show with a still.
+- The rifle now lies on his way in (the walked way from the wood pile to his hull place), 1.1 m from his place on seed 1, not 0.6 m beside it. Seed 1 only.
+- **A shared file is changed: `Core/Sfx.cs`** (the Lead's grant). Three new numbers: `World`, `Group` (the gun's and the machines' ids), `LowHz`. At 1, 1, 0 every volume is `vol * Master` as before and no filter is made. Unit tests: `Core/Tests/SfxWorldTests.cs` (3 tests). Run in the edit-mode test runner: 3 of 3 pass.
+- The gun-and-machine ids are picked by the start of the name (`rifle_ reload_ bullet_ blast_small swarm_ breaker_ machine_ wave_cue bite core_ body_thrown_land`). A gun sound that falls back to a stand-in clip of another name (LoopGun's `Snd(id, standIn)`) is silent like the wind in the 8 s. `rifle_shot_heavy` exists, so the shot itself is covered.
+- Two sounds do not go through `Sfx` and are untouched in the silence: his gasps (wanted so by the page) and **the wall breaker's wind-up whine (`SwarmBreaker.cs:116`), which the page counts as a machine (P5). It plays at full volume in the silence.** That file is not in my grant.
+- The far swarm loops (`loop swarm far N`) carry their own low-pass; mine leaves them alone. They get the quarter volume, not the 350 Hz.
+- The breath starts 3.00 s before the blast, not 3.02, and the hush 0.10 s before, not 0.12: both are taken on a frame (0.033 s at the gate's frame rate). The pulse files start 0.12 and 0.22 to 0.23 s before their beat (wanted 0.12 and 0.25) for the same reason.
+- The last-beat rule was run on seed 1 only, with the thaw FORCED to 0.80 and 0.975 and the face held at 80 C. A whole thaw from 0 with a real fire is in the raid gates below, not in cw39.
+- Gates outside my folders that read `Thawed`: `Loop/Editor/SiegePlayTools.cs:313` and `Swarm/Editor/SwarmGateFirstRaid` (waits 20 s). `Thawed` now means "the ice is off", which with the blast on comes up to one beat (3.5 to 4.7 s) after the thaw is full. Their owners should rerun them; I did not.
+- The licensed wav files are in the repo under `CrashWatch/Resources/RaidSound/` (git LFS), so they are in any build. They stay inside the studio, by the Lead's word.
+- The clip is not in git: `reports/sleeper1/clips/raid_sound_last_20s_blast_silence_seed1.mp4` in my folder (40 s: the last 26 s of a thaw, the blast, the silence, the world back). Picture and the engine's own mix, written frame by frame. FORCED: thaw set to 0.80, face 80 C, he kept alive, noon.
+
+### The rifle's look (the Lead's and the Checker's send-back) — mended, gated on seed 1 (cw38, 9 checks PASS)
+- Pale steel, the magazines' own colour (0.66, 0.67, 0.63), no shadow cast. The find light is 0.25 strong with 1.2 m reach, 0.3 m over it (was 1.2 and 3.5 m, 0.5 m over).
+- The whole rifle lies free: the standing test at its middle and both ends. No seat under the muzzle.
+- A rifle was drawn on his back in the first honest still although my flag said hidden: the body's code turned the renderers on again. Now `forceRenderingOff`, and the gate reads the renderers themselves (0 drawn before the pick-up, 7 after).
+- After a death and the restart by itself the rifle lies in the hull again at the same spot (0.000 m), hands and pack empty (check 8, new).
+- Every gate that starts with the rifle in his hands now writes "FORCED in this gate: the rifle is in his hands at the start" as its first line (the Checker's note 5).
+- "FORCED: set down by teleport" on the stills is drawn by the gate's own still code (`CwProbe.Shot`) and by nothing else. It cannot show in a plain Play.
+- NOT mine, asked of Coder 6: the line "F take the rifle" in the new HUD (`WorldHud.cs:272`; my own line stops when the old HUD is off), and the help line at `WorldHud.cs:350` that speaks of "the rifle out" before he has one. F itself works.
+
+### The raid sound — wired from SND-PULSE-2 (main df1027972), gated on seed 1 (cw39, PASS, 0 exception lines)
+- In: the pulse (two files taking turns, each started so its hit lands on the beat), the endless rise (in place of the siren), the core's energy growing with the thaw, the breath in, the blast `core_blast_big`, the ringing, the world silent 8 s and back muffled by 13.5 s. Own sound players for all of them.
+- The rule "the blast is the last beat" (`SwarmSleeper.cs`): at each beat the next one is looked at; if the thaw will be full by then, that beat is the blast, at its fixed time. The ice holds till then and the core cannot be taken.
+- Proof, seed 1, cw39 (`reports/sleeper1/sound/cw39_b.txt`): beats at 0.03, 9.23, 16.33, 21.73 s; the blast at 25.83 s, 4.10 s after the last beat, fixed 4.07 s after it at beat 4; no beat between. The thaw was full 1.80 s before the blast and the ice held. F held the whole way: the core did not come out. After the blast the take works.
+- Called off: the fire put out 3.2 s before a fixed blast at thaw 0.984: no blast, the ice on, no beat for 6 s. Lit again: the first beat plays `pulse_3_big` on the beat and the blast comes 4.0 s later.
+- The silence: world volume 0.00 at 1 s and 7.8 s, 0.22 through 1102 Hz at 10 s, whole at 14 s. A step plays at 0.00, a shot at 0.15 (0.60 in a whole world). The beats go on 10.0 s after the blast.
+- Death 2 s into the silence: the world's sound whole 0.8 real s later, the ringing stopped; whole after the restart. The restart gate's "same facts" now has a line for it.
+- Unchanged: the stun 2 s (`blastDownS`), the quiet 10 s (`blastQuietS`). `lastBlast` off: all as before.
+
+### Sound's proposals, behind one switch (`RaidSound.Proposals`, on) — for the director to judge
+- P1: the volume with distance for all these sounds but the blast (full to 20 m, 0.45 at 160 m).
+- P2: no ice cracks at the blast.
+- P3: the dying machine sound stays when the blast kills one (nothing built).
+- P4: the rise fades out in 2 s when the fire goes out, and in again with the next beat.
+- P5: his own gun and the machines at a quarter of their volume, through the same low-pass, while his ears ring. Off: silent like the wind. The breaker's whine is not covered (above).
+- P6: the ringing can be turned off (`RaidSound.Ringing`, on). No menu entry for it yet.
+- Sound's own numbers that he has not heard as numbers: rise 0.20, ringing 0.162, energy top 0.614, the 2.2 s fade of the last pulse.
+
+### The seed 1 gates after the sound (this build)
+- cw39 (the sound and the last beat): PASS. cw38 (the rifle, 9 checks): PASS. cw29 + cw36 (die, restart, then the whole thaw, the lock and the raid in the restarted world; a real fire, 9 beats, the blast 4.09 s after beat 9 at its fixed time): PASS. 0 exception lines in each.
+- cw30 (the windowed walk, real keys, nothing keeps him alive), two runs: he DIED both times while carrying wood to the sleeper's fire, torn down by the machines, 33 to 34 m from the sleeper. A death, for the director to judge; no fix. Run 91: stuck 0 times, walked 462 m.
+- **A gate fault of mine found by run 90:** the walk gate's death part still read the sleeper of the dead world after the restart by itself (since 0b3b40d4e) and threw an exception. Mended in the gate; run 91 is clean of it. The game itself threw nothing.
+- cw30 run 91, check 5: "the thin tree is out of reach (2.2 m): step up to it". The bot stood too far; F answered with words. Not a bug.
+- NOT rerun on this build: cw31, cw34 (the night), cw37, seeds other than 1, and the three windowed gates outside my folders.

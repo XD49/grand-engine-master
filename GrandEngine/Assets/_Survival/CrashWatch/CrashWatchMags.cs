@@ -29,10 +29,13 @@ namespace GE.Survival.CrashWatch
         Transform BodyRifleT() { var wp = WorldPlayer.I; var mix = wp && wp.Rig ? wp.Rig.Mix : null; return mix ? mix.Rifle : null; }
         void BodyRifle(bool show)
         {
-            var t = BodyRifleT(); if (!t) return; if (bodyRifle == null || bodyRifle.Length == 0 || !bodyRifle[0]) bodyRifle = t.GetComponentsInChildren<Renderer>(true);
-            foreach (var rd in bodyRifle) if (rd && rd.enabled != show) rd.enabled = show; BodyRifleShown = show;
+            var t = BodyRifleT(); if (!t) return; if (bodyRifle == null || bodyRifle.Length == 0 || !bodyRifle[0]) { var l = new System.Collections.Generic.List<Renderer>(t.GetComponentsInChildren<Renderer>(true)); var h = Gun ? Gun.Held : null; if (h && h != t) l.AddRange(h.GetComponentsInChildren<Renderer>(true)); bodyRifle = l.ToArray(); }
+            // 12-25: forceRenderingOff, not enabled: the body's own code turns its rifle's renderers on again (the Lead's still showed it on his back)
+            foreach (var rd in bodyRifle) if (rd) { if (show && !rd.enabled) rd.enabled = true; if (rd.forceRenderingOff == show) rd.forceRenderingOff = !show; } BodyRifleShown = show;
         }
-        public float RifleLieLongM { get; private set; }
+        // what is really drawn of a rifle on his body, read from the renderers themselves (a gate's)
+        public int BodyRifleDrawn() { int n = 0; var t = BodyRifleT(); if (t) foreach (var rd in t.GetComponentsInChildren<Renderer>(true)) if (rd.enabled && rd.gameObject.activeInHierarchy && !rd.forceRenderingOff) n++; var h = Gun ? Gun.Held : null; if (h && h != t) foreach (var rd in h.GetComponentsInChildren<Renderer>(true)) if (rd.enabled && rd.gameObject.activeInHierarchy && !rd.forceRenderingOff) n++; return n; }
+        public float RifleLieLongM { get; private set; } public bool RifleOnWayIn { get; private set; } public Vector3 RifleSeenFrom { get; private set; }
         void StackHook()
         {
             if (!inv || inv.Inv == null || stackOn == inv.Inv) return; stackOn = inv.Inv; var prev = stackOn.StackOf; var set = S;
@@ -62,6 +65,7 @@ namespace GE.Survival.CrashWatch
         }
 
         // the rifle on the hull floor, a step from his place, away from the hull fire
+        public static Color RiflePale = new Color(0.66f, 0.67f, 0.63f); public static float RifleGlowIntensity = 0.25f, RifleGlowRangeM = 1.2f; static Material rifleMat; public bool RifleLiesFree { get; private set; }
         void LayRifle()
         {
             var body = r.HullBodyAt; var away = Flat(body - r.HullFireAt); away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward; Vector3 best = body + away * 0.9f; float bestD = -1f;
@@ -77,15 +81,30 @@ namespace GE.Survival.CrashWatch
             {
                 var copy = Instantiate(held.gameObject, root, false); copy.name = "rifle (a copy of the one he holds)"; copy.SetActive(true); copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity; copy.transform.localScale = held.lossyScale;
                 foreach (var mb in copy.GetComponentsInChildren<MonoBehaviour>(true)) Destroy(mb); foreach (var col in copy.GetComponentsInChildren<Collider>(true)) Destroy(col); foreach (var rd in copy.GetComponentsInChildren<Renderer>(true)) rd.enabled = true;
-                // its length along the line from his place to the spot, where the floor is known free (12-25: at 70 degrees half of it lay inside a seat)
-                { Transform ba = null, sk = null; foreach (var t in copy.GetComponentsInChildren<Transform>(true)) { if (t.name == "barrel") ba = t; else if (t.name == "stock") sk = t; }
-                  var want = Flat(best - body); if (ba && sk && want.sqrMagnitude > 0.01f) { var rdB = ba.GetComponent<Renderer>(); var rdS = sk.GetComponent<Renderer>(); var lon = Flat((rdB ? rdB.bounds.center : ba.position) - (rdS ? rdS.bounds.center : sk.position)); if (lon.sqrMagnitude > 0.0001f) root.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(lon, want, Vector3.up), Vector3.up) * root.rotation; }
-                  best = body + want.normalized * 0.6f; best.y = r.StandY(best.x, best.z); }
-                var b = new Bounds(root.position, Vector3.zero); bool any = false; foreach (var rd in copy.GetComponentsInChildren<Renderer>()) { if (!any) { b = rd.bounds; any = true; } else b.Encapsulate(rd.bounds); }
-                RifleLieLongM = any ? Mathf.Max(b.size.x, b.size.z) : 0f;
-                if (any) root.position += new Vector3(best.x - b.center.x, best.y + 0.02f - b.min.y, best.z - b.center.z); // its middle over the spot, its lowest point on the floor
+                // 12-25, the Lead's gate: pale, like the magazines, so its shape reads against the dark floor from his place
+                if (!rifleMat) { var sh = Shader.Find("Universal Render Pipeline/Lit"); rifleMat = new Material(sh) { name = "Rifle lying (pale steel, as the magazines)", color = RiflePale }; rifleMat.SetFloat("_Smoothness", 0.25f); }
+                foreach (var rd in copy.GetComponentsInChildren<Renderer>(true)) { var ms = rd.sharedMaterials; for (int k = 0; k < ms.Length; k++) ms[k] = rifleMat; rd.sharedMaterials = ms; rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+                Transform ba = null, sk = null; foreach (var t in copy.GetComponentsInChildren<Transform>(true)) { if (t.name == "barrel") ba = t; else if (t.name == "stock") sk = t; }
+                Vector3 Lon() { if (!ba || !sk) return Vector3.zero; var rdB = ba.GetComponent<Renderer>(); var rdS = sk.GetComponent<Renderer>(); return Flat((rdB ? rdB.bounds.center : ba.position) - (rdS ? rdS.bounds.center : sk.position)); }
+                Bounds Box() { var bb = new Bounds(root.position, Vector3.zero); bool any = false; foreach (var rd in copy.GetComponentsInChildren<Renderer>()) { if (!any) { bb = rd.bounds; any = true; } else bb.Encapsulate(rd.bounds); } return bb; }
+                // its length along `along`, its middle over `at`, its lowest point on the floor
+                void Put(Vector3 at, Vector3 along) { var lon = Lon(); if (lon.sqrMagnitude > 0.0001f && along.sqrMagnitude > 0.0001f) root.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(lon, along, Vector3.up), Vector3.up) * root.rotation; Physics.SyncTransforms(); var bb = Box(); root.position += new Vector3(at.x - bb.center.x, at.y + 0.02f - bb.min.y, at.z - bb.center.z); }
+                var want = Flat(best - body); if (want.sqrMagnitude < 0.01f) want = away; want.Normalize();
+                { var l0 = Lon(); if (l0.sqrMagnitude > 0.0001f) root.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(l0, want, Vector3.up), Vector3.up) * root.rotation; var b0 = Box(); RifleLieLongM = Mathf.Max(b0.size.x, b0.size.z); }
+                // a place where the whole of it lies free: no seat, wall or rack within its length (12-25: the muzzle lay against a seat). Nearest his place first, the line away from the fire first.
+                bool Fits(Vector3 at, Vector3 along) { along.Normalize(); for (int k = -1; k <= 1; k++) { var q = at + along * (k * RifleLieLongM * 0.5f); float y = r.StandY(q.x, q.z); if (Mathf.Abs(y - at.y) > 0.12f || !r.StandFree(q.x, y, q.z, 1.0f, out _)) return false; } return true; } // the floor itself is a part of the hull: the standing test (0.3 m round, from 0.15 m up) at its middle and both ends
+                bool found = false; Vector3 at1 = body + want * 0.6f, along1 = want; at1.y = r.StandY(at1.x, at1.z);
+                // 12-25, the Lead's gate (from his hull place his camera sees it in 0 of 12 directions: the rack and the wall stand between): first choice is ON HIS WAY IN,
+                // on the walked way from the wood pile to his hull place, 1.2 to 3 m before his place, so it lies before his feet as he comes in
+                { var way = r.WayOnFoot(r.PileAt, body); int tried = 0; if (way != null && way.Count > 3) { float run = 0f; for (int k = way.Count - 1; k > 0 && !found; k--) { run += Flat(way[k] - way[k - 1]).magnitude; if (run < 1.2f) continue; if (run > 3f) break; var q = way[k - 1]; var dir = Flat(way[k] - way[k - 1]); if (dir.sqrMagnitude < 0.0001f || Flat(q - r.HullFireAt).magnitude < 0.9f) continue; dir.Normalize();
+                        foreach (var along in new[] { Vector3.Cross(Vector3.up, dir), dir }) { tried++; if (!Fits(q, along)) continue; at1 = q; along1 = along; found = true; RifleOnWayIn = true; float back = 0f; RifleSeenFrom = way[0]; for (int j = k - 1; j > 0; j--) { back += Flat(way[j] - way[j - 1]).magnitude; if (back >= 2.5f) { RifleSeenFrom = way[j - 1]; break; } } break; } } }
+                  Debug.Log($"CW rifle: the way in from the pile at ({r.PileAt.x:0.0}, {r.PileAt.z:0.0}): {(way == null ? "none found" : way.Count + " points")}; {tried} lies tried, on the way in: {found}"); }
+                if (!found) foreach (float dist in new[] { 0.6f, 0.8f, 1.0f, 1.2f }) { for (int k = 0; k < 12 && !found; k++) { var dir = Quaternion.Euler(0f, (k % 2 == 0 ? 1 : -1) * ((k + 1) / 2) * 30f, 0f) * want; var q = body + dir * dist; float y = r.StandY(q.x, q.z); if (Mathf.Abs(y - body.y) > 0.4f || Flat(q - r.HullFireAt).magnitude < 0.9f) continue; q.y = y;
+                        foreach (var along in new[] { dir, Vector3.Cross(Vector3.up, dir) }) if (Fits(q, along)) { at1 = q; along1 = along; found = true; break; } } if (found) break; }
+                RifleLiesFree = found; best = at1; Put(best, along1);
             }
-            { var lg = new GameObject("find light (stand-in, teal)"); lg.transform.SetParent(root, true); lg.transform.position = best + Vector3.up * 0.5f; var li = lg.AddComponent<Light>(); li.type = LightType.Point; li.color = BoxGlow; li.intensity = BoxGlowIntensity; li.range = BoxGlowRangeM; li.shadows = LightShadows.None; }
+            // 12-25, the Lead's gate: the find light much weaker and smaller, low over the gun: it draws the eye and does not hide the gun
+            { var lg = new GameObject("find light (stand-in, teal)"); lg.transform.SetParent(root, true); lg.transform.position = best + Vector3.up * 0.3f; var li = lg.AddComponent<Light>(); li.type = LightType.Point; li.color = BoxGlow; li.intensity = RifleGlowIntensity; li.range = RifleGlowRangeM; li.shadows = LightShadows.None; }
             rifleLie = root; RifleAt = best;
             Debug.Log($"CW rifle: lying in the hull at ({best.x:0.0}, {best.y:0.0}, {best.z:0.0}), {Flat(best - body).magnitude:0.0} m from his hull place, {Flat(best - r.HullFireAt).magnitude:0.0} m from the hull fire; his hands are empty; {Gun.InMag} rounds in its magazine");
         }

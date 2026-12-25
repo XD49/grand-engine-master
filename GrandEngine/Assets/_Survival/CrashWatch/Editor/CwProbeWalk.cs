@@ -178,10 +178,12 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator Died30(SwarmSleeper sl, LoopInventory inv, bool carried)
         {
             GateInput.Mouse(false); foreach (var k in new[] { Key.W, Key.LeftShift, Key.F, Key.R }) GateInput.Hold(k, false);
-            var r = CrashWatchRig.I; var pl = T.Player.transform; var at = pl.position; Nearest30(at, out float bd); var rig = Rig30; int alive = rig ? rig.Alive : 0;
+            var r = CrashWatchRig.I; var pl = T.Player.transform; var at = pl.position; Nearest30(at, out float bd); var rig = Rig30; int alive = rig ? rig.Alive : 0; var slAt = sl.transform.position; var spawn = r.SpawnAt;
             string cause = cb30.Cause ?? ""; float t = Time.time; while (cb30.Deaths == deaths30 && Time.time - t < 25f) { if (string.IsNullOrEmpty(cause)) cause = cb30.Cause ?? ""; yield return null; }
             if (string.IsNullOrEmpty(cause)) cause = cb30.Cause ?? "no cause given";
             yield return Seconds(2f); var rc = RaidClock.I;
+            // since 0b3b40d4e a death restarts the world by itself: the sleeper, the pack and the body of the dead world are gone then, and the restart gate (cw36) checks the fresh one
+            if (!sl || !pl) { Say($"DIED in '{phase30}': cause '{cause}'; where: ({at.x:0}, {at.z:0}), {Flat(at - spawn).magnitude:0} m from the crash, {Flat(at - slAt).magnitude:0} m from the sleeper; the nearest machine was {(bd > 1e8f ? "none" : bd.ToString("0.0") + " m")}, {alive} alive"); Say("  the world restarted by itself after the death (the gate cw36 checks the fresh world); the walk ends here"); End30("DEAD", $"in '{phase30}': {cause}"); yield break; }
             Say($"DIED in '{phase30}': cause '{cause}'; where: ({at.x:0}, {at.z:0}), {Flat(at - r.SpawnAt).magnitude:0} m from the crash, {Flat(at - sl.transform.position).magnitude:0} m from the sleeper; the nearest machine was {(bd > 1e8f ? "none" : bd.ToString("0.0") + " m")}, {alive} alive; warmth {cb30.Warmth:0} after the wake");
             Say($"  after the wake: he stands {Flat(pl.position - r.SpawnAt).magnitude:0} m from the crash; the raid clock {(rc && rc.Running ? "STILL RUNS" : "is not running")}; the sleeper: thaw {sl.Thaw:0.00}, taken {sl.Taken}, the core on the snow {sl.Dropped}; core rows in the pack {inv.Inv.CountOf("core")}; the pack holds {inv.Inv.Total} things");
             Check22(!(rc && rc.Running), "his death ends the raid clock");
