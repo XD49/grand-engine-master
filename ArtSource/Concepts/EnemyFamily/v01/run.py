@@ -11,7 +11,8 @@ R.DES.update({"make": ("the make of the whole family: dark frosted cast steel, b
  "bare": ("the Bare one", D("bare")), "ram": ("the Ram", D("ram")), "bearer": ("the Bearer", D("bearer"))})
 def prompt(look, text):
     look, *d = look.split("+"); n = sum(len(R.DES[x][1]) for x in d); what = "; ".join(R.DES[x][0] for x in d)
-    extra = f"The LAST {n} attached picture(s) show: {what}.{"" if d == ["make"] else " Keep to those designs."}\n" if d else ""
+    keep = "" if d == ["make"] else " Keep to those designs."
+    extra = f"The LAST {n} attached picture(s) show: {what}.{keep}\n" if d else ""
     first = "The first attached picture gives" if look == "sheet" else "The first two attached pictures give"
     return f"""Use your image generation tool to generate ONE image, landscape 16:9, and save it as out.png in the current folder. Do not write code to draw it; generate it with the image model. Reply with the saved file path only.
 
