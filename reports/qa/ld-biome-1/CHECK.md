@@ -1,6 +1,6 @@
 # Check: LD-BIOME-1, four tiers with sub-biomes by rule, 20 seeds
 
-**PASS WITH NOTES.** The counts are right, but both questions for the director rest on half of the facts.
+**PASS WITH NOTES.** The counts are right, but both questions for the director showed only half of the facts.
 
 Checked at `aa0100598`, 25 Dec 2026. It is a study on the 8 km land. The world is 12 km since today (park add 234), so every count has to be made again.
 
@@ -20,4 +20,4 @@ Checked at `aa0100598`, 25 Dec 2026. It is a study on the 8 km land. The world i
 
 **Only a proposal, not decided:** the names, the 700 m, the 4.5 km, the 2.3 km, the 6 %, and all tier steps. The page marks the first four and the 6 % as its own choice. It calls the tier steps the map he liked, but the steps themselves are still open.
 
-**For the Lead:** the page was shown to the director before this check. If he answers the two questions, he should know notes 1 and 2 first.
+**For the Lead:** the director decided both questions during this check (park add 236): bosses in order of distance, and the storm coast is its own sub-biome. Two results for the redo at 12 km. The tier 1 boss must come nearer than tiers 3 and 4 too, not only tier 2. The storm coast takes most of today's Far low land, so its harder ground and its boss place need a new home.

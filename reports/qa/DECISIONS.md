@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Bosses are met in order of distance from the start. The storm coast (the outer rim) is its own sub-biome. Not decided: the names of the sub-biomes, and whether the crown needs climbing gear. | biomes-by-rule-in-four-tiers, park-12-12-early (add 236) |
 | **The world is 12 km across.** It replaces 8 km. Kept: the blizzard ring edge, fixed coordinates. Target for sub-biomes: Valheim's area, 600 m common, up to 1.5 km. Study only: the game keeps its old land until he has played the combined world. | island-world-idea, park-12-12-early (add 234) |
 | The Watcher becomes a lighthouse-like tower on the summit of the massif, the final destination. The humanoid is its keeper, smaller, and the last fight. It replaces the 1000 m figure. The built Watcher does not change before he has played the combined world. Not decided: the tower's look and height, the keeper's size, how the light sweeps. | the-watcher-idea, park-12-12-early (add 233) |
 | Attention rises only from what moves the player forward. Staying and camping at base must not raise it. Not decided: whether a running factory at home counts. | attention-follows-progress, park-12-12-early (add 233) |
