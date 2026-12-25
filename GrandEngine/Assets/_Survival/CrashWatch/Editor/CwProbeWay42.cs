@@ -186,7 +186,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (k == pts.Count - 1 && Flat(pts[k] - me).magnitude < 0.35f) { walkThrough42 = true; break; }
                 {   // 12-25: the way lost, not a hold: moving but not closing on the point for 3 s -> the next point (logged; not counted as held)
                     float dk = Flat(pts[k] - me).magnitude; if (k != kB) { kB = k; bestD = dk; bestT = Time.time; } else if (dk < bestD - 0.1f) { bestD = dk; bestT = Time.time; }
-                    else if (Time.time - bestT > 3f && Flat(cc42.velocity).magnitude > 0.3f && k < pts.Count - 1) { walkSkip42++; var tch = Touch42(pl, cc42); bool solid = tch != "nothing" && pre42.Any(x => x.touch != "nothing"); if (solid) walkPinch42++;
+                    else if (Time.time - bestT > 3f && Flat(cc42.velocity).magnitude > 0.3f && k < pts.Count - 1) { walkSkip42++; var tch = Touch42(pl, cc42); System.Func<string, bool> Solid = t => t.Split(new[] { ", " }, System.StringSplitOptions.None).Any(n => n != "nothing" && !n.EndsWith(" ground") && !n.Contains("body keep-out")); bool solid = Solid(tch) || pre42.Any(x => Solid(x.touch)); if (solid) walkPinch42++;
                         Say($"      {what}: {(solid ? "NOT CLOSING, TOUCHING (counts as HELD)" : "the way lost (touching only the ground)")} at {P42(me)} {W42(me)}: moving at {Flat(cc42.velocity).magnitude:0.00} m/s but not closing on point {k} of {pts.Count} at {P42(pts[k])} ({dk:0.00} m) for 3 s; touching now: {tch}; on to the next point");
                         SayPre42(); pre42.Clear(); k++; }
                 }
