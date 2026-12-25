@@ -44,6 +44,8 @@ namespace GE.Survival.FireScene
         public const float QuietMs = 0.04f, QuietRad = 0.4f, QuietHoldS = 0.4f, CreepS = 8f;
         // split and branchy wood is not round: it barely rolls about its own length (a round, a sawn disc, rolls more); kept per step
         public const float RollKeep = 0.2f, RoundRollKeep = 0.9f;
+        // the least a piece weighs while it settles, and how fast two pieces inside each other are taken apart
+        public static float MinKg = 0.02f, ApartMs = 0.5f;
         public const float ShrinkM = 0.01f, ShrinkShare = 0.1f; // a capsule resized (and what rests on it woken) at this much burned off
         readonly WoodFire w; readonly Func<float, float, float> floor; readonly Func<WoodPiece> dragged;
         public readonly List<WoodBody> List = new List<WoodBody>();
@@ -104,7 +106,7 @@ namespace GE.Survival.FireScene
             var b = new WoodBody(p) { Owner = this };
             b.Go = new GameObject(p.Kind + " " + p.Id); SceneManager.MoveGameObjectToScene(b.Go, scene);
             b.Rb = b.Go.AddComponent<Rigidbody>(); b.Rb.isKinematic = true; b.Rb.interpolation = RigidbodyInterpolation.None;
-            b.Rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative; b.Rb.maxDepenetrationVelocity = 0.5f; b.Rb.solverIterations = SolverIters; b.Rb.solverVelocityIterations = 4;
+            b.Rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative; b.Rb.maxDepenetrationVelocity = ApartMs; b.Rb.solverIterations = SolverIters; b.Rb.solverVelocityIterations = 4;
             b.Rb.linearDamping = 0.05f; b.Rb.angularDamping = 0.3f;
             int n = p.S.Length; b.Caps = new MeshCollider[n]; b.CapR = new float[n];
             for (int i = 0; i < n; i++)
@@ -112,7 +114,7 @@ namespace GE.Survival.FireScene
                 var g = new GameObject("seg " + i); g.transform.SetParent(b.Go.transform, false);
                 var c = g.AddComponent<MeshCollider>(); c.sharedMesh = Prism(); c.convex = true; c.sharedMaterial = mat; b.Caps[i] = c;
             }
-            Shape(b, true); b.Rb.mass = Mathf.Max(0.02f, p.Kg); PoseFromModel(b);
+            Shape(b, true); b.Rb.mass = Mathf.Max(MinKg, p.Kg); PoseFromModel(b);
             List.Add(b); map[p] = b; return b;
         }
         // the collider of one segment: an 8-sided prism along y, 1 long, its flats 0.5 from the axis (scaled to the segment). Not a capsule:
@@ -222,7 +224,7 @@ namespace GE.Survival.FireScene
             {
                 if (b.HeldNow || !b.Go) continue;
                 if (!Shape(b, false)) continue;
-                Shrunk++; b.Rb.mass = Mathf.Max(0.02f, b.P.Kg);
+                Shrunk++; b.Rb.mass = Mathf.Max(MinKg, b.P.Kg);
                 if (b.Frozen) { Rest.Wake(b, "it burned thinner"); Rest.WakeAbove(b, $"the {b.Kind} under it burned thinner"); }
                 else Rest.WakeAbove(b, $"the {b.Kind} under it burned thinner");
             }
