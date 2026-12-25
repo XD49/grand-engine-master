@@ -1,0 +1,161 @@
+using System.Collections; using System.Collections.Generic; using System.IO; using System.Linq; using UnityEngine; using UnityEngine.InputSystem; using UnityEngine.InputSystem.LowLevel;
+using GE.Survival.One; using GE.Survival.Terrain; using GE.Survival.CrashWatch; using GE.Survival.FireScene; using GE.Survival.Fire; using GE.Survival.WatchGaze;
+namespace GE.Survival.WatchBeam
+{
+    // BUILD-1: the first ten minutes walked inside a BUILD that is not a development build. Compiled only with GE_BUILDWALK, so the game never holds it.
+    // Started with: -gewalk <folder for the answers> [-geMinutes 10] [-cwNoon]. His keys go through the Input System (a virtual keyboard); the real ones are off for this run.
+    // [-geNames <file>]: does every shader name in this file exist in this build? -geMinutes 0: only that, one still, and out.
+    // FORCED: his health and warmth are kept up; a wood piece comes into his hand and goes down by the game's own calls, not by a key; the Watcher is called to him once.
+    public sealed class BuildWalk : MonoBehaviour
+    {
+        static string to; static float minutes = 10f; TerrainOne T; OneRig O; CrashWatchRig R; ColdBody cb; Keyboard kb; Mouse ms; readonly HashSet<Key> down = new HashSet<Key>(); float t0, tBeam; int errs, locks, stills; bool beamShot;
+        readonly SortedDictionary<string, int> kinds = new SortedDictionary<string, int>(); readonly SortedDictionary<string, int> bad = new SortedDictionary<string, int>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Begin()
+        {
+            var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-gewalk"); if (i < 0 || i + 1 >= a.Length || FindAnyObjectByType<BuildWalk>()) return; to = a[i + 1]; Directory.CreateDirectory(to);
+            int k = System.Array.IndexOf(a, "-geMinutes"); if (k >= 0) float.TryParse(a[k + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out minutes);
+            Application.runInBackground = true; var g = new GameObject("build walk"); DontDestroyOnLoad(g); g.AddComponent<BuildWalk>();
+        }
+        void Awake() => Application.logMessageReceivedThreaded += Heard; // threaded: a missing keyword set is told by the render thread
+        void Heard(string m, string st, LogType k) { if (k == LogType.Log || k == LogType.Warning) return; lock (bad) { errs++; var key = $"{k}: {m.Split('\n')[0]} @ {st.Split('\n')[0]}"; bad.TryGetValue(key, out int n); bad[key] = n + 1; } }
+        void Say(string s) { s = $"{(O && O.Clock != null ? O.Clock.Face : "--:--")}  {s}"; Debug.Log("BUILDWALK " + s); File.AppendAllText(Path.Combine(to, "facts.txt"), s + "\n"); }
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+        Vector3 Me => T.Player.transform.position;
+        void Hold(Key k, bool on) { if (on) down.Add(k); else down.Remove(k); }
+        void Update()
+        {
+            if (kb == null) return; kb.MakeCurrent(); ms.MakeCurrent(); InputSystem.QueueStateEvent(kb, new KeyboardState(down.ToArray())); InputSystem.QueueStateEvent(ms, new MouseState { position = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f) });
+            if (cb) { cb.Health = Mathf.Max(cb.Health, 80f); cb.Warmth = Mathf.Max(cb.Warmth, 60f); }
+            var g = GazeRig.I; if (g && g.State == GazeState.Locked && WatchBeamRig.I && WatchBeamRig.I.Strength > 0.9f && !WatchBeamRig.I.UnderRoof) { tBeam += Time.deltaTime; if (tBeam > 2f && !beamShot) { beamShot = true; StartCoroutine(Beam()); } } else tBeam = 0f;
+        }
+        IEnumerator Wait(float s) { float u = Time.time + s; while (Time.time < u) yield return null; }
+        IEnumerator Tap(Key k) { Hold(k, true); yield return null; yield return null; yield return null; Hold(k, false); yield return null; yield return null; yield return null; }
+        IEnumerator Still(string n) { yield return new WaitForEndOfFrame(); stills++; ScreenCapture.CaptureScreenshot(Path.Combine(to, n + ".png")); Say($"still {n}: weather {O.Snow.Weather.Kind}, watcher {(GazeRig.I ? GazeRig.I.State.ToString() : "none")}"); yield return null; yield return null; }
+        IEnumerator Beam() { yield return Still("beam_on_him"); yield return Wood("beam", null); }
+        // ---- the wood, drawn on its own batch layer: one frame held still (time 0), drawn over and over. "before" (layer 0) only where the layer can be changed: a proof compile, never the game ----
+        readonly HashSet<Light> dark = new HashSet<Light>(); Color32[] cap;
+        void Darken(UnityEngine.Rendering.ScriptableRenderContext c, List<Camera> l) { foreach (var x in dark) if (x) x.enabled = false; }
+        // a picture that has come to rest: taken again until two running are the same (at most 60)
+        int unrest; IEnumerator Cap(string png = null)
+        {
+            Color32[] last = null; for (int k = 0; k < 60; k++)
+            {
+                yield return null; yield return new WaitForEndOfFrame(); var x = ScreenCapture.CaptureScreenshotAsTexture(); cap = x.GetPixels32(); bool same = k > 2 && last != null; if (same) for (int i = 0; i < cap.Length; i++) if (D(cap[i], last[i]) > 0) { same = false; break; }
+                last = cap; if ((same || k == 59) && png != null) { File.WriteAllBytes(Path.Combine(to, png + ".png"), x.EncodeToPNG()); stills++; } Destroy(x); foreach (var d in dark) if (d) d.enabled = true; if (same) yield break;
+            }
+            unrest++;
+        }
+        static int D(Color32 a, Color32 b) => Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b));
+        static string Differ(Color32[] a, Color32[] b, bool[] only = null) { int n = 0, top = 0, all = 0; for (int i = 0; i < a.Length; i++) { if (only != null && !only[i]) continue; all++; int d = D(a[i], b[i]); if (d > 0) n++; top = Mathf.Max(top, d); } return $"{n} of {all}, at most {top}"; }
+        static int Shade(Color32[] with, Color32[] without) { int n = 0; for (int i = 0; i < with.Length; i++) if (without[i].r + without[i].g + without[i].b - with[i].r - with[i].g - with[i].b > 9) n++; return n; }
+        static float Mean(Color32[] c, bool[] only) { double s = 0; int n = 0; for (int i = 0; i < c.Length; i++) if (only[i]) { s += (c[i].r + c[i].g + c[i].b) / 3.0; n++; } return n > 0 ? (float)(s / n) : 0f; }
+        void View(params UnityEngine.Rendering.BatchCullingViewType[] t) { var dr = FindAnyObjectByType<WoodFireRig>().Draw; ((UnityEngine.Rendering.BatchRendererGroup)typeof(WoodDraw).GetField("brg", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(dr)).SetEnabledViewTypes(t); }
+        IEnumerator Wood(string name, string png)
+        {
+            const UnityEngine.Rendering.BatchCullingViewType C = UnityEngine.Rendering.BatchCullingViewType.Camera, L = UnityEngine.Rendering.BatchCullingViewType.Light;
+            var f = typeof(WoodDraw).GetField("BatchLayer"); bool can = !f.IsLiteral; float ts = Time.timeScale; Time.timeScale = 0f; unrest = 0; var hud = FindObjectsByType<Canvas>().Where(c => c.enabled).ToArray(); foreach (var c in hud) c.enabled = false; for (int i = 0; i < 5; i++) yield return null;
+            yield return Cap(png); var after = cap; yield return Cap(); var again = cap; Color32[] before = null; if (can) { f.SetValue(null, (byte)0); yield return Cap(png == null ? null : png + "_before"); before = cap; f.SetValue(null, (byte)1); }
+            View(L); yield return Cap(); var none = cap; View(C, L); var wood = new bool[after.Length]; int px = 0; for (int i = 0; i < wood.Length; i++) if (D(after[i], none[i]) > 2) { wood[i] = true; px++; }
+            Say($"WOOD {name}: {wf0()} instances drawn; wood pixels {px}. " + (can ? $"Layer 0 (before) against 1 (after): whole picture {Differ(before, after)}; wood pixels {Differ(before, after, wood)}. " : "") + $"The same twice: {Differ(after, again)}");
+            var lights = FindObjectsByType<Light>().Where(l => l.enabled && l.gameObject.activeInHierarchy).ToArray(); UnityEngine.Rendering.RenderPipelineManager.beginContextRendering += Darken;
+            foreach (var kind in new[] { "sun or moon", "fire lamps" })
+            {
+                bool sun = kind[0] == 's'; dark.Clear(); foreach (var l in lights) if ((l.type == LightType.Directional) != sun) dark.Add(l);
+                string line = ""; foreach (byte layer in can ? new byte[] { 1, 0, 1, 0 } : new byte[] { 1 }) { if (can) f.SetValue(null, layer); yield return Cap(); var with = cap; View(C); yield return Cap(); var without = cap; View(C, L); line += $" layer {layer}: {Shade(with, without)} pixels darker with the wood's shadow, wood's mean brightness {Mean(with, wood):0.0};"; }
+                Say($"WOOD {name}, only the {kind} ({lights.Length - dark.Count} on):{line}");
+            }
+            dark.Clear(); foreach (var l in lights) dark.Add(l); yield return Cap(); Say($"WOOD {name}, no lamp and no sun: wood's mean brightness {Mean(cap, wood):0.0}"); dark.Clear(); UnityEngine.Rendering.RenderPipelineManager.beginContextRendering -= Darken; foreach (var c in hud) if (c) c.enabled = true; Say($"WOOD {name}: the HUD hidden meanwhile; pictures that never came to rest: {unrest}"); Time.timeScale = ts;
+            string wf0() => FindAnyObjectByType<WoodFireRig>().Draw.Instances.ToString();
+        }
+        // -geWood: FORCED, he is put at three places: where he wakes beside a fire, at the wood pile, and where most trees stand, with a piece laid down there
+        IEnumerator WoodPlaces(WoodFireRig wf)
+        {
+            yield return Wood("by the fire", "wood_1_fire"); yield return Best(R.PileAt); yield return Wood("at the pile", "wood_2_pile");
+            var me = new Vector2(R.PileAt.x, R.PileAt.z); var ts = TerrainTrees.TreesNear(T.Gen, me.x, me.y, 300f); int best = -1, n = 0; for (int i = 0; i < ts.Count; i++) { if ((ts[i].Pos - me).magnitude < 60f) continue; int k = ts.Count(q => (q.Pos - ts[i].Pos).magnitude < 25f); if (k > n) { n = k; best = i; } }
+            var go = new Vector3(ts[best].Pos.x - 3f, 0f, ts[best].Pos.y - 3f); go.y = T.Gen.Height(go.x, go.z) + 0.6f; T.Player.Teleport(go, 45f); yield return Wait(6f); // the wood under the trees is laid when he is near
+            var lie = wf.W.Pieces.Where(p => p != null && !p.Held && Flat(p.Mid - Me).magnitude < 40f).ToList(); var mid = lie.OrderByDescending(p => lie.Count(q => (q.Mid - p.Mid).magnitude < 1.5f)).Select(p => p.Mid).FirstOrDefault();
+            Say($"FORCED: put among the trees, {n} trees within 25 m, {lie.Count} pieces of wood lying within 40 m"); if (lie.Count > 0) yield return Best(mid); yield return Wood("in the forest", "wood_3_forest"); Finish(0);
+        }
+        // put 2.6 m from it on the side where most wood is seen
+        IEnumerator Best(Vector3 at)
+        {
+            int top = -1, side = 0; for (int k = 0; k <= 8; k++)
+            {
+                int q = k < 8 ? k : side; var o = Quaternion.Euler(0f, q * 45f, 0f) * Vector3.forward * 2.6f; var p = at + o; p.y = Mathf.Max(at.y, T.Gen.Height(p.x, p.z)) + 0.4f; T.Player.Teleport(p, q * 45f + 180f); yield return Wait(1.2f); Look(at, 30f); yield return Wait(1f); if (k == 8) break;
+                float ts = Time.timeScale; Time.timeScale = 0f; yield return null; yield return new WaitForEndOfFrame(); var x = ScreenCapture.CaptureScreenshotAsTexture(); var a = x.GetPixels32(); Destroy(x); View(UnityEngine.Rendering.BatchCullingViewType.Light); yield return null; yield return new WaitForEndOfFrame(); x = ScreenCapture.CaptureScreenshotAsTexture(); var b = x.GetPixels32(); Destroy(x);
+                View(UnityEngine.Rendering.BatchCullingViewType.Camera, UnityEngine.Rendering.BatchCullingViewType.Light); Time.timeScale = ts; int n = 0; for (int i = 0; i < a.Length; i++) if (D(a[i], b[i]) > 8) n++; if (n > top) { top = n; side = q; }
+            }
+            Say($"FORCED: put 2.6 m from the wood, side {side} of 8, about {top} pixels of wood seen");
+        }
+        void Look(Vector3 at, float pitch) { var d = Flat(at - Me); if (d.magnitude > 0.05f && T.Camera) T.Camera.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; if (T.Camera) T.Camera.Pitch = pitch; }
+        IEnumerator Go(string what, Vector3 goal, float near, float maxS, float pitch = 12f)
+        {
+            var from = Me; var way = R.WayOnFoot(from, goal); int k = 0, stuck = 0; float a = Time.time, side = -1f, prog = a, walked = 0f; Vector3 pa = from, last = from;
+            while (Time.time - a < maxS && Flat(goal - Me).magnitude > near)
+            {
+                var me = Me; walked += Flat(me - last).magnitude; last = me; var aim = goal; if (way != null) { while (k < way.Count && Flat(way[k] - me).magnitude < 0.4f) k++; if (k < way.Count) aim = way[k]; }
+                Look(aim, pitch); Hold(Key.W, true); Hold(Key.LeftShift, Flat(goal - me).magnitude > 4f); Hold(Key.D, Time.time < side);
+                if (Time.time - prog > 2.5f) { if (Flat(me - pa).magnitude < 0.3f) { stuck++; side = Time.time + 0.9f; if (way != null && k < way.Count - 1) k++; } prog = Time.time; pa = me; }
+                yield return null;
+            }
+            Hold(Key.W, false); Hold(Key.LeftShift, false); Hold(Key.D, false); yield return Wait(0.4f);
+            Say($"walked to {what}: {walked:0} m in {Time.time - a:0} s, {Flat(goal - Me).magnitude:0.0} m from it, stuck {stuck}{(way == null ? ", no way by the route rule: the straight line" : "")}");
+        }
+        // which materials the game has made by now, and whether their shader runs here
+        void Count()
+        {
+            foreach (var m in Resources.FindObjectsOfTypeAll<Material>()) { if (!m.shader) continue; string s = $"{m.shader.name} [{string.Join(" ", m.enabledKeywords.Select(x => x.name).OrderBy(x => x))}]{(m.enableInstancing ? " instanced" : "")}{(m.shader.isSupported ? "" : " NOT SUPPORTED")}"; kinds.TryGetValue(s, out int n); kinds[s] = Mathf.Max(n, 1); }
+        }
+        float HullKw() { float kw = 0f; foreach (var p in R.HullFireWood) if (p != null && p.S != null) foreach (var g in p.S) kw += g.Kw; return kw; }
+        IEnumerator Start()
+        {
+            t0 = Time.realtimeSinceStartup;
+            while (true)
+            {
+                T = FindAnyObjectByType<TerrainOne>(); O = FindAnyObjectByType<OneRig>(); R = CrashWatchRig.I; if (T && T.Ready && O && O.Ready && R && R.Built && R.CrashLaid && CrashWatchPatrol.I && CrashWatchPatrol.I.Armed) break;
+                if (Time.realtimeSinceStartup - t0 > (minutes <= 0f ? 60f : 300f)) { yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(to, "not_up.png")); yield return null; yield return null; File.AppendAllText(Path.Combine(to, "facts.txt"), $"did not come up: land {T && T.Ready}, one {O && O.Ready}, crash {R && R.Built}, patrol {CrashWatchPatrol.I && CrashWatchPatrol.I.Armed}\n"); Finish(2); yield break; }
+                yield return null;
+            }
+            var pat = CrashWatchPatrol.I; cb = FindAnyObjectByType<ColdBody>(); var wf = FindAnyObjectByType<WoodFireRig>();
+            foreach (var d in InputSystem.devices.ToArray()) if (d is Keyboard || d is Mouse) InputSystem.DisableDevice(d);
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; kb = InputSystem.AddDevice<Keyboard>("WalkKeyboard"); ms = InputSystem.AddDevice<Mouse>("WalkMouse");
+            Say($"{(Application.isEditor ? "EDITOR" : "BUILD")}, development {Debug.isDebugBuild}, {Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceName}, quality {QualitySettings.names[QualitySettings.GetQualityLevel()]}, seed {T.Seed}; up after {Time.realtimeSinceStartup - t0:0} s; new body {(Loop.WorldPlayer.I ? "yes" : "NO")}, gaze {(GazeRig.I ? "yes" : "NO")}, beam {(WatchBeamRig.I ? "yes" : "NO")}; day start hour {CrashWatchRig.DayStartHour:0}");
+            if (GazeRig.I) GazeRig.I.OnLocked += () => { locks++; Say("the Watcher has locked on him"); };
+            float play0 = Time.time; yield return Wait(4f); yield return Still("1_start"); if (System.Environment.GetCommandLineArgs().Contains("-geWood")) { yield return WoodPlaces(wf); yield break; }
+            yield return Go("the rifle", pat.RifleAt, 0.7f, 90f, 30f); Look(pat.RifleAt, 35f); yield return Wait(0.5f); yield return Still("2_rifle_lies");
+            yield return Tap(Key.F); yield return Wait(1.2f); Say($"F: has the rifle {pat.HasRifle}, the gun is on {pat.Gun && pat.Gun.enabled}, {(pat.Gun ? pat.Gun.InMag : -1)} rounds, body's rifle renderers drawn {pat.BodyRifleDrawn()}"); Look(R.HullBodyAt, 10f); yield return Wait(0.8f); yield return Still("3_rifle_in_hand");
+            Loop.GunPlay.LoopGun.GateHold = true; yield return Wait(0.25f); Loop.GunPlay.LoopGun.GateHold = false; yield return Wait(0.5f); Say($"FORCED trigger 0.25 s: {(pat.Gun ? pat.Gun.InMag : -1)} rounds left");
+            yield return Go("his place in the hull", R.HullBodyAt, 0.4f, 90f); Look(R.HullFireAt, 25f); yield return Wait(1f); Say($"the hull fire {HullKw():0.0} kW, {R.HullFireWood.Count} pieces"); yield return Still("4_hull_fire"); Count();
+            int trip = 0; bool prints = false;
+            while (Time.time - play0 < minutes * 60f)
+            {
+                trip++; yield return Go("the wood pile", R.PileAt, 1.3f, 60f); Look(R.PileAt, 35f); yield return Wait(0.6f); if (trip == 1) yield return Still("5_wood_pile");
+                var piece = R.PileWood.FirstOrDefault(p => p != null && !p.Held && wf.W.Pieces.Contains(p)); bool took = piece != null && wf.TakeIntoHand(piece); yield return Wait(0.8f);
+                yield return Go("the rifle's place", pat.RifleAt, 0.8f, 60f); yield return Go("the hull fire", R.HullBodyAt, 0.4f, 60f); float u = Time.time + 1.6f; while (Time.time < u) { Look(R.HullFireAt, 40f); yield return null; }
+                int f0 = wf.Fed; bool laid = took && wf.SetDown(); yield return Wait(1f); Say($"trip {trip}: a piece taken {took}, set down {laid}, the game counts it on a fire {wf.Fed > f0}; the hull fire {HullKw():0.0} kW");
+                yield return Go("where he woke, in the open", R.SpawnAt, 1f, 90f, 40f); if (!prints) { prints = true; Look(R.HullBodyAt, 45f); yield return Wait(1f); yield return Still("6_footprints"); // back along the way he came
+                    if (GazeRig.I) { bool called = GazeRig.I.Call(Me); Say($"FORCED: the Watcher called to him by the game's own call: {called}"); float q = Time.time + 90f; while (Time.time < q && !beamShot) yield return null; Say($"its light is on him: {beamShot}, state {GazeRig.I.State}"); yield return Wait(1f); } }
+                Look(R.HullBodyAt, 5f); float stand = Time.time + 20f; while (Time.time < stand) yield return null; Count();
+            }
+            Look(R.HullBodyAt, 5f); yield return Wait(1f); yield return Still("7_end"); Count(); yield return Wait(1f);
+            Say($"{(Time.time - play0) / 60f:0.0} min played, {trip} trips, locked {locks} times; machines come {pat.Spawned}"); Finish(0);
+        }
+        void Names()
+        {
+            var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-geNames"); if (i < 0) return; int no = 0, all = 0; var sb = new System.Text.StringBuilder();
+            foreach (var l in File.ReadAllLines(a[i + 1])) { var n = l.Trim(); if (n.Length == 0) continue; all++; bool here = Shader.Find(n); if (!here) no++; sb.Append($"  {(here ? "here   " : "MISSING")} {n}\n"); }
+            File.AppendAllText(Path.Combine(to, "facts.txt"), $"shader names asked for: {all}, missing in this build: {no}\n{sb}");
+        }
+        void Finish(int code)
+        {
+            Names();
+            File.AppendAllText(Path.Combine(to, "facts.txt"), $"errors and exceptions: {errs}\n" + string.Concat(bad.Select(b => $"  {b.Value} x {b.Key}\n")) + "materials alive in the build (shader, keywords):\n" + string.Concat(kinds.Keys.Select(k => "  " + k + "\n")));
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(code); // the same walk in the editor, to lay beside the build's
+#else
+            Application.Quit(code);
+#endif
+        }
+    }
+}

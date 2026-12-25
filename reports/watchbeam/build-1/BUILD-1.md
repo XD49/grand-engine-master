@@ -1,0 +1,72 @@
+# BUILD-1: the sleeper world in a normal build
+
+Branch `survival/build-1`, cut from survival/sleeper-1 at 498873ce1. A normal build (not a development build), 1920x1080, seed 1, RTX 3060 Laptop.
+**Result:** 0 errors in the player log over 10.9 minutes from 20:00 and 2.9 minutes from noon, with the Watcher locking on 16 and 2 times.
+
+## Weak points first
+1. **A tester played, not a person.** Its keys go through the Input System. Forced: health and warmth held up, a 0.25 s trigger, wood taken and set down by the game's own calls, the Watcher called to him once. Each still says what was forced.
+2. **The game counted none of the wood trips as "on a fire"**, in the build and in the editor alike, and the hull fire died by 04:20. The tester sets the wood down beside the fire. So feeding a fire is not shown here.
+3. **The plain game (tester not compiled in) stood for 100 s with 0 errors. Nobody walked in it.** The walks used the same build with the tester added.
+4. **One seed, one route, one laptop.** No raid at a camp was played, no save was loaded in the build.
+5. **"In the forest" is one tree with 12 sticks under it.** The world has no denser place near the crash that also has loose wood. At 20:00 that picture is almost black.
+6. **The wood's shadow is nearly invisible, before and after alike:** in the editor 0 pixels at noon, 11 from the moon and 45 from the fire at 20:00. "Same as before" is shown; "a clear shadow" is not. In the build the snow never stands quite still, so its shadow counts (0 to 380) are mostly noise.
+7. **The wood pile at night never came to rest in the editor** (166,000 pixels moved; the same layer drawn twice also differed by 109,000). It is not used as proof.
+8. **A strict test build still names one missing set**, 138 lines: `DOTS_INSTANCING_ON PROCEDURAL_INSTANCING_ON`, for three particle shaders. The normal build says nothing and draws the particles. I judge it harmless; that is a judgement, not a proof.
+9. **Large black ground by the wreck at noon** is in the editor too, at the same places. The build does not cause it.
+
+## What a build was really missing (the Checker's note 1 on SNOW-EDGE-2)
+My earlier "25 shaders left out" was wrong. I built the old way again and asked that build for all 24 names the running game looks up:
+
+| Lost | What it did |
+|---|---|
+| **2 shaders by name:** URP Particles/Simple Lit, URP Unlit | 4,963 exceptions in half a minute; the rifle not drawn in his hand; no machines came |
+| Keyword sets (glow, see-through, cut-out, fade) of shaders that were there | drawn wrong or not at all, no name missing |
+| The wood's variants (BatchRendererGroup) | no wood |
+| Bloom at normal quality | gone without a word |
+| Fog | gone without a word |
+
+The other 22 names were there: most lie in a Resources folder, or an asset points at them. Picture: `1_old_way.jpg`. Log: `facts/w_old.txt`, `facts/player_w_old_first60k.txt` (the first 60 kB of 3.9 MB).
+
+## What was changed
+- **The list: a folder of 19 materials** (`Loop/Resources/BuildKeep`), each one shader with one keyword set the code uses, and `look.asset` for bloom and the tone curve. **Not "Always Included Shaders":** that keeps every keyword set there is, a huge number for URP Lit. A new name or keyword in the code without a row stops the build and says which (`Loop/Editor/BuildKeep.cs`).
+- **GraphicsSettings:** BatchRendererGroup variants "keep all" (the wood); fog modes chosen by hand, because the game turns fog on in code.
+- **Scene list:** Survival_Loop first. Survival_Fire2 is still listed, but switched off.
+- **`Loop/BuildStart.cs`:** a build throws the same four switches as the director's Play menu. Without it a build starts the OLD camp.
+- **The lock light and the wood.** The light's own shadow passes cannot draw the wood. The editor left it out silently; the build logged an error. The wood is now on batch layer 1 (`WoodDraw.BatchLayer`, the Lead's grant, that file only) and the light leaves that layer out. The wood throws no shadow in the lock light, as before.
+- **The tester** (`WatchBeam/BuildWalk`) compiles only with `GE_BUILDWALK`; the game never holds it.
+
+An old comment in WoodDraw.cs (lines 17 and 18) still says the wood's variants are "now: strip". That is no longer true; I left it, as the grant was for the layer only.
+
+## Proof for the wood's layer
+**1. Editor, one frame held still, drawn on layer 0 and on layer 1** (HUD hidden, taken only when two frames running were equal):
+
+| Place | Time | Wood pixels | Changed, whole picture |
+|---|---|---|---|
+| By a fire | 12:03 | 5,890 | 0 of 2,073,600 |
+| By a fire | 20:06 | 6,535 | 0 of 2,073,600 |
+| Under a tree | 12:30 | 5,098 | 0 of 2,073,600 |
+| Under a tree | 21:01 | 2,303 | 0 of 2,073,600 |
+
+For this run only, the constant was made a variable. The committed file has a constant.
+
+**2. The same four from the build:** `5_wood_fire.jpg`, `6_wood_tree.jpg`. Only layer 1 exists there, so these are for the eye, not a before and after.
+
+**3. Shadow and firelight,** layer 0 and 1 drawn in turn, twice, at the same four places: equal every time. By the fire at 20:00 the wood's mean brightness is 179.2 with the fire lamps on and 102.6 with no lamp, on both layers.
+
+**4. The walk with the Watcher locking:** 0 errors, 16 locks at night, 2 at noon.
+
+**5. Who else uses batch layer 1:** a grep over all .cs under Assets for `batchLayer` finds only WoodDraw.cs, WatchBeamRig.cs and the tester (BuildWalk.cs, which compares the layers). URP's own passes take all layers. The GPU Resident Drawer, which uses 28 and 29, is off in both pipeline assets.
+
+My first try left out layer 0. That changed over 85% of the picture and flattened his body; it was dropped.
+
+## Asked for by name, beyond shaders
+- **Resources.Load:** only `Sfx/shave` and `Sfx/shave_01` do not exist (LoopWood.cs:173); the code falls back by design.
+- **Files a build does not have:** the MixPlayTune and WalkPlayTune presets and the Playground tune files, so a build uses the asset values.
+- **Camp/PlayLog.cs:37** writes to `../../reports/playlog` beside the data folder. In a build that is some folder outside the game. Coder 4's file; not touched.
+- **Reflection by name** (CrashWatchRig, ColdScene, LoopCraft, LoopGrip, LoopInventory, LoopRig, LoopSwing, LoopWood, PlayerCount): works in this Mono build. An IL2CPP build could strip some; not tested.
+- **Scene names:** LookTest exists only in Survival_Fire2, Survival_SiegePlay is not in the list. Both are test scenes.
+- **Models not readable** (tools, crates, the mannequin, stairs, rock slots): no error came in any run.
+
+## Pictures and logs
+`1_old_way` old against new · `2_rifle` · `3_footprints` · `4_beam` · `5_wood_fire` · `6_wood_tree` · `7_editor_wood` before and after · `8_hull_fire` (all .jpg)
+In `facts/`: `w_*` the tester's facts from builds, `p_*` the editor wood proof, `player_*` the player logs, `build_*` the build results, `strict_misses.txt`. Build size 186 MB (177 MB the old way).
