@@ -4,6 +4,8 @@ One picture tells one thing. Quiet mood, but the design can be read. All made in
 
 ## Weak points first
 
+- **The cooling yard shows a design that will change.** The new enemy family (ART-ENEMY-1) replaces the bare figure here.
+
 - **The enemy without its cloak is the weakest design.** Bare, it looks like a common film robot. With cloak and ring it is ours. Only the cooling yard and the rail show it bare.
 - **The six at the fire, their rifles and helmets look like the Second World War.** The brief asked for plain army things, but nothing in them belongs to our world yet.
 - **The war machine's legs look thin for its weight**, and its tail has no door or hatch.

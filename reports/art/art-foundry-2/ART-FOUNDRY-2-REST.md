@@ -2,10 +2,19 @@
 
 19 more scenes and one pair. First eight: [ART-FOUNDRY-2.md](ART-FOUNDRY-2.md).
 
+## Not finished: A10, D1, C7 and A13
+
+- **A10 and D1:** the snow lump on the stack looks like a puff of smoke. A sleeping foundry must show none.
+- **C7:** it does not match C6. In C6 our machine fills the only hole and the room behind is dark. Here the hole is empty and opens on a yard in daylight.
+- **A13:** the storm does not look like a wall.
+- All four will be made again when Codex allows it.
+
 ## Weak points first
 
+- **Our soldiers have two kinds of dress.** A2 and C7 show a modern vest and helmet. B6, C1 and C2 show long coats and old steel helmets. The next round uses the long coat only.
+- **The enemies here are from before the new family (ART-ENEMY-1).** A12, B9 and C7 show a design that will change.
+
 - **Nine frames are missing.** Codex reached its usage limit. Missing: C4, C5, D2, D3, D4, E1, E2, E3 and F5. The prompts are written.
-- **A13, the edge of the world, does not work yet.** The storm looks like bad weather, not like a wall. It needs another round.
 - **A12, the rail, looks like hanged people at first glance.** That may be too much, or exactly right. The director should decide.
 - **A7, the tower, stands on a small hill.** It does not feel like the top of a huge mountain.
 - **B5, the newest trench, is too close to the gate.** There is no kill ground between them.
@@ -53,7 +62,7 @@ A plain mast in cloud. No lamp.
 
 They lean towards the mountain.
 
-### A10 The same daughter, asleep
+### A10 The same daughter, asleep (NOT FINISHED)
 
 ![A10 The same daughter, asleep](../../../ArtSource/Concepts/HolyFoundry/v03/A10_daughter_asleep.png)
 
@@ -65,7 +74,7 @@ Same place, same view as A9.
 
 New machines being carried away.
 
-### A13 The edge of the world
+### A13 The edge of the world (NOT FINISHED)
 
 ![A13 The edge of the world](../../../ArtSource/Concepts/HolyFoundry/v03/A13_edge.png)
 
@@ -117,7 +126,7 @@ Steel against paint, ring against none.
 
 ![C2 Facing backwards](../../../ArtSource/Concepts/HolyFoundry/v03/C02_backwards.png)
 
-The front is empty. Something came from behind.
+The high side with the sandbags, on the right, is the front, and nobody is there. The dead all face the other way. The wall is not in the picture, so only the sandbags show this.
 
 ### C3 The hospital
 
@@ -125,13 +134,13 @@ The front is empty. Something came from behind.
 
 Full, and the door is drifted shut.
 
-### C7 Through the breach
+### C7 Through the breach (NOT FINISHED)
 
 ![C7 Through the breach](../../../ArtSource/Concepts/HolyFoundry/v03/C07_through_breach.png)
 
-What the one who got in saw.
+What the one who got in saw. All of these have cloak and ring, while most in the cooling yard (A11) are bare. The idea: these are finished and wait for their call, those are new.
 
-### D1 Running and asleep
+### D1 Running and asleep (NOT FINISHED)
 
 ![D1 Running and asleep](../../../ArtSource/Concepts/HolyFoundry/v03/D1_running_asleep.png)
 

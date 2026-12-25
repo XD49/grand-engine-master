@@ -25,7 +25,7 @@ A photograph of a real place, taken on location with an ordinary 35 mm lens from
 {LOOK[look]}
 {MOOD} Where the subject is huge it may feel huge: it may fill the frame or stand in a wide view, and give a feeling of awe. But it is still one subject, seen from one real camera position, off centre, in real weather, with one light; large parts stay plain, dark or lost in fog.
 The picture shows one thing, and that thing is easy to understand: its whole shape, how it is built and how big it is. It sits off centre. Around it is quiet: plain snow, fog or dark, nothing added to fill the space. Real worn materials: cast concrete with stains and board marks, thick dark steel with frost and rust at the joints, wind-packed snow, clear ice. Ordinary, still, lonely, a little frightening. Not symmetrical, not a crowded epic poster, not a painting, not a render: no glow around things, no sparks, no lens flare, no sharpened detail everywhere.
-The faith's works look like a dam or a bunker, never like a castle or a church. {ring} Nobody is alive in the picture. No letters, numbers, signs or flags anywhere.
+The faith's works look like a dam or a bunker, never like a castle or a church. {ring} Nobody is alive in the picture. Any dead soldier wears the same dress: a long heavy grey wool coat, a leather belt, a plain round steel helmet; no vest, no modern gear. No letters, numbers, signs or flags anywhere.
 """
 F = {}
 for l in open(HERE+"/frames.txt", encoding="utf-8"):
