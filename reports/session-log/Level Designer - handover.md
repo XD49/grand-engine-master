@@ -351,3 +351,13 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Bosses: each at least 1.5 times the walk of the one before, all on foot on 20 seeds.
 - Known faults: 7 of 14 biomes are only counted, not safe by rule; seed 14 has no Dark crown patch of 28 ha; rail up to 20 % steep; high ground still 9.3 %.
 - Next: the Lead's park note names LD-GIANT-4 (join the peak to the walls, break the level wall tops, high ground 15 % or more, all biomes by rule on 50 seeds, rail at most 6 %). Wait for the Lead's own message. open_draw.py is slow, about 1 minute for each land.
+
+## 25 Dec 2026, night: LD-GIANT-4, and LD-BIOME-1 at 12 km, fourth version
+
+- The mountain (4865b3b83, reports/level/ld-giant-4): shape OPEN=2 in make_massif.py. Ridges join the crown to the walls, two basins behind the ridge. High ground 16.0 to 21.0 % on 20 seeds. OPEN=1 still gives the LD-GIANT-3 lands byte for byte.
+- Sub-biomes (reports/level/ld-biome-1/12km): ensure() in biomes12.py secures 1 km2 and one 28 ha patch for all 14. 50 of 50 seeds, plus 56 erase tests (biomes12_erase.py).
+- Rail: railway() keeps 6 % on 50 seeds, with cuts and banks of 4 m at most (3.4 m on the first 20).
+- Fault repaired: border_straight.py stopped a run at the first small step, so "189 m" was wrong (really 277 to 402 m). New measure checked against brute force and the Checker's numbers. The bending ran again: 189 m at most on 50 seeds.
+- Known faults: gap right of the crown on seeds 1 and 5; the top lies in tier 3 on all 50 seeds; patches pass 64 ha about 36 times a seed; borders between tiers straight up to 851 m; some make an arc round home.
+- Waiting for the director: is this the mountain, gear for the crown. Open with the Lead: may the tower stand in tier 3.
+- One full run of 50 seeds takes about 15 minutes in 8 groups.
