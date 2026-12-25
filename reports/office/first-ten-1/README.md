@@ -19,13 +19,14 @@
    - For comparison:
      - The first frame of the start shows the fire burning at +28° (01_wake_frame.png).
      - The first frame after Alt+R also shows it burning at +28° (24_8_alt_r_first_frame.png).
+   - W first moves him about 4.5 s after that first picture (19.6 s and 19.8 s after the death, against 15.1 s and 15.3 s for the picture). After Alt+R it is 0.7 s (15.3 s against 14.6 s).
    - Seen 2 times out of 2 restarts by itself.
-2. **The wake words say "no matches", but place 1 on the bar holds 3 matches.**
-   - The words: "(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind". Stills 01, 18, 22 and 24.
+2. **Debug text on screen after the restart by itself, and it says "no matches" while place 1 on the bar holds 3 matches.**
+   - The words on screen: "(test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind". In the pictures they show only in stills 18 and 22, the first frames after the restart by itself. In 01 (the start) and 24 (after Alt+R) no words are on screen; the line is only in my test's printed state.
+   - A "(test caption)" on the player's screen is itself wrong text.
    - The bar: place 1 shows a count of 3 in every still.
    - Pressing 1 (with Alt held; the Alt does nothing) says "matches in the hand (3)" (35_key_Alt_Digit1.png).
    - On the kindling the crosshair offers "C match to the kindling, dry" (11_kindling_aimed.png).
-   - The line is marked "(test caption)", so it may be a stand-in, but it says the opposite of what he has.
 3. **The death screen beside a dead crewman: did NOT repeat in this run, so it stays open.**
    - In the trial (f55b), he died next to a dead crewman at the hull nose. "F a dead crewman: hold to search" stayed on screen beside "the machines tore you down" (trial-stills/05_death_line.png).
    - In this run, neither death showed a prompt:
@@ -36,6 +37,8 @@
 Nothing else I saw in the stills counts as a bug. The orange egg shapes inside the hull (08 to 10) look like the known snow eggs lit by the fire.
 
 ## Step by step
+
+Note: "nothing to strike in reach" in many stills comes from my test's own left click (it locks the cursor, and the game takes it as a strike). It is not a bug.
 
 **1. The wake frame.**
 - Still 01: he stands by the dying fire at the wake spot with the axe lying by it.
@@ -57,7 +60,7 @@ Nothing else I saw in the stills counts as a bug. The orange egg shapes inside t
 **3. The rifle at the hull place, and the fire and the bunk.**
 - The rifle lies 1.1 m from his place.
 - Still 06 is aimed at it from 0.5 m; it's mostly black, the camera inside the walls (known).
-- The first F took it: "took the rifle: 45 rounds in it, 1 magazine into the pack". 45 is on the HUD in still 07.
+- The first F took it: "took the rifle: 45 rounds in it, 1 magazine into the pack". 45 is on the HUD in still 07. The magazine shows in the bar as the word "magazine", not a picture (stills 07 to 10).
 - He reached the hull fire (0.9 m off, still 08) and his bunk (0.4 m off, still 09).
 
 **4. The fire words.**
@@ -118,6 +121,9 @@ Nothing else I saw in the stills counts as a bug. The orange egg shapes inside t
 - **So, with F12 off, no test key other than the allowed ones did anything I can measure.**
 
 ## Not done, and why
+
+- **3, opening the pack:** not tried.
+- **4, feeding the fire and the words after it:** not tried; only the words with the crosshair on the fire.
 
 - **5, the thin tree:** the axe's tree list gave no standing tree within 80 m of the hull; the test didn't try the dark poles.
 - **5, the felled piece:** no tree was felled, for the same reason.
