@@ -1,4 +1,32 @@
-# Check: LD-BIOME-1, four tiers with sub-biomes by rule, 20 seeds
+# Check: LD-BIOME-1 at 12 km, four tiers with sub-biomes by rule
+
+**PASS WITH NOTES.** The counts are right. Both questions for the director are already answered, so they must not go to him again.
+
+Checked at `309d07fec`, 25 Dec 2026, `reports/level/ld-biome-1/12km/`. It is a study on the 12 km land. No newer park note than add 240.
+
+1. **Both questions are out of date.** He decided them on 25 Dec: "Bosses are met in order of distance from the start. The storm coast (the outer rim) is its own sub-biome." (`DECISIONS.md`, park add 236). The page still calls the order "my pick for question 1".
+2. **The seed with 35 m between boss 1 and boss 2 is seed 1, the seed in the pictures.** The page says only "on one seed". Its table rounds both walks to 2.5 km. The exact walks are 2,469 and 2,504 m. The gap is small on more seeds: 153 m on seed 6, and under 600 m on six of 20 (1, 6, 8, 10, 15, 17).
+3. **"The heart is the point deepest inside the boss's own biome" is not what the script does.** `biomes12.py` takes the deepest point inside the allowed walk. So the band sets the place. Boss 3 is within 250 m of the near edge of its band on all 20 seeds, and within 10 m on 13 of them. The order holds because of these bands, which are the Level Designer's own numbers.
+4. **"That is why none can be missing" is true for seven of the eleven.** Storm coast, Mountain foot, tier 3 and tier 4 have fixed limits in metres. For those four it is a count on 20 seeds, not a guarantee. This was note 3 at 8 km too.
+5. **The 1.5 km limit on patches is passed often.** The page says "where one fits". But Far hills reaches 324 ha on one seed, which is 2.0 km across. The limit is broken by 15 patches of Far hills and 14 of Far valleys over 20 seeds.
+
+**Holds up:**
+- I ran `biomes12.py` on seeds 1, 9 and 17. The results are the same as the Level Designer's files, byte for byte.
+- From the files of all 20 seeds: patch counts, areas, tier 4 on the giant (49 to 86 %), storm coast as 26 to 34 % of tier 1, and all boss walks.
+- No biome is missing on any seed, and nothing rolls whether one exists. This fits "by rule and seed only".
+- All four bosses are reached on foot on all 20 seeds, in order.
+- My old notes on the far boss 1 and on the steepness of the rail are fixed.
+- I opened all three pictures. They match the page, and each says it is not from the game.
+
+**Only a proposal, not decided:** the names, the tier steps, the boss bands, the 450 m, 650 m, 2.3 km, 4.5 km and 6 %. The page says so.
+
+**For the Lead:** his target for a common patch was 600 m, up to 1.5 km. The page says plainly that it gives 0.9 to 1.4 km.
+
+---
+
+## Older check: the 8 km page
+
+### Check: LD-BIOME-1, four tiers with sub-biomes by rule, 20 seeds
 
 **PASS WITH NOTES.** The counts are right, but both questions for the director showed only half of the facts.
 

@@ -1,5 +1,7 @@
 # Check: LD-GIANT-2, the giant as a wide massif
 
+**25 Dec, page read again at `309d07fec`: all six notes are corrected.** The ruling on parts drawn by hand is still open with the Lead.
+
 **PASS WITH NOTES.** The land counts are right, and the main answer holds: the massif gives far more high ground. The page needs corrections on the highest flat place and on which picture to judge. One point needs the Lead's ruling.
 
 Checked at `06a4efd15`: the page, `numbers.json`, the scripts and all nine pictures. I counted seeds 1 to 5 again with my own code on the Level Designer's 4 m height files. Newest park note: add 232.
