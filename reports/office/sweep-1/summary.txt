@@ -1,0 +1,57 @@
+=== OFFICE-SWEEP-1 on 1f88dd04e1f241af58e9ddc7ec414daaf1f77a90, started 2026-12-25 06:51 ===
+cw22_seed2_gfx | exit 0 | 359 s | result: CWPROBE RESULT cw22 seed 2: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw24_seed2_gfx | exit 0 | 178 s | result: CWPROBE RESULT cw24 seed 2: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+cw25_seed2_gfx | exit 0 | 123 s | result: CWPROBE RESULT cw25 seed 2: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw28_seed2_gfx | exit 0 | 192 s | result: CWPROBE RESULT cw28 seed 2: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw29_seed2_gfx | exit 0 | 313 s | result: CWPROBE RESULT cw29 seed 2: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw31_seed2_gfx | exit 0 | 230 s | result: CWPROBE RESULT cw31 seed 2: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw34_seed2_gfx | exit 1 | 600 s | result: CWPROBE RESULT cw34 seed 2: 2 FAILED | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+    CWPROBE   FAIL 2: he reaches his place in the hull from where he wakes, on his own feet
+    CWPROBE   FAIL 4: the probe never had to put him at his place (helped 4, put back 0)
+cw30_seed2_win | exit 0 | 201 s | result: CWPROBE RESULT cw30 seed 2: DEAD (in 'the raid at the sleeper': the machines tore you down); 0 FAILED; stuck 4 times; walked 493 m | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+SEED 2 set took 37 min
+cw22_seed3_gfx | exit 0 | 415 s | result: CWPROBE RESULT cw22 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw24_seed3_gfx | exit 0 | 174 s | result: CWPROBE RESULT cw24 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+cw25_seed3_gfx | exit 0 | 74 s | result: CWPROBE RESULT cw25 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw28_seed3_gfx | exit 0 | 186 s | result: CWPROBE RESULT cw28 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw29_seed3_gfx | exit 0 | 312 s | result: CWPROBE RESULT cw29 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw31_seed3_gfx | exit 0 | 228 s | result: CWPROBE RESULT cw31 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw34_seed3_gfx | exit 0 | 597 s | result: CWPROBE RESULT cw34 seed 3: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw30_seed3_win | exit 0 | 156 s | result: CWPROBE RESULT cw30 seed 3: DEAD (in 'carrying wood to the fire': the machines tore you down); 1 FAILED; stuck 2 times; walked 484 m | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+    CWPROBE   FAIL 5: F takes a piece of the felled tree (none taken: thin tree: [0: F took nothing; 'the thin tree's end is out of reach (1.7 m): walk to its end'] [180: F took nothing; 'the thin tree's end is out of reach (1.7 m): walk to its end'] [60: the crosshair is on kindling 0.5 m] [-60: the crosshair is on nothing] ; )
+SEED 3 set took 36 min
+cw22_seed7_gfx | exit 0 | 386 s | result: CWPROBE RESULT cw22 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw24_seed7_gfx | exit 0 | 166 s | result: CWPROBE RESULT cw24 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+cw25_seed7_gfx | exit 0 | 76 s | result: CWPROBE RESULT cw25 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw28_seed7_gfx | exit 0 | 183 s | result: CWPROBE RESULT cw28 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw29_seed7_gfx | exit 0 | 309 s | result: CWPROBE RESULT cw29 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw31_seed7_gfx | exit 1 | 225 s | result: CWPROBE RESULT cw31 seed 7: 1 FAILED | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+    CWPROBE   FAIL 2: with the fix no machine was ever inside the rock (14 frames) and 6 of 6 reached him round it
+cw34_seed7_gfx | exit 0 | 595 s | result: CWPROBE RESULT cw34 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw30_seed7_win | exit 0 | 254 s | result: CWPROBE RESULT cw30 seed 7: DEAD (in 'carrying wood to the fire': the machines tore you down); 1 FAILED; stuck 1 times; walked 408 m | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+    CWPROBE   FAIL 5: F takes a piece of the felled tree (none taken: thin tree: [0: F took nothing; 'the thin tree's end is out of reach (1.9 m): walk to its end'] [180: F took nothing; 'the thin tree's end is out of reach (2.0 m): walk to its end'] [60: F took nothing; 'the thin tree's end is out of reach (1.1 m): walk to its end'] [-60: F took nothing; 'the thin tree's end is out of reach (1.2 m): 
+SEED 7 set took 37 min
+cw22_seed13_gfx | exit 0 | 424 s | result: CWPROBE RESULT cw22 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw24_seed13_gfx | exit 0 | 179 s | result: CWPROBE RESULT cw24 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+cw25_seed13_gfx | exit 0 | 75 s | result: CWPROBE RESULT cw25 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw28_seed13_gfx | exit 0 | 204 s | result: CWPROBE RESULT cw28 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw29_seed13_gfx | exit 0 | 312 s | result: CWPROBE RESULT cw29 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw31_seed13_gfx | exit 0 | 233 s | result: CWPROBE RESULT cw31 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw34_seed13_gfx | exit 0 | 598 s | result: CWPROBE RESULT cw34 seed 13: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw30_seed13_win | exit 0 | 77 s | result: CWPROBE RESULT cw30 seed 13: FAULT (the walk: stuck 9 times on the way, 359.1 m off); 1 FAILED; stuck 11 times; walked 51 m | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+    CWPROBE   FAIL 3: he walks from the crash to sleeper 1: 27 m in 68 s (0.4 m/s), stuck 9 times, 0 fights on the way; warmth 93 to 72, health 0; the deepest water he waded 0.00 m, wettest 0.00; it is 13:01; NOT there: 364 m off; stuck 9 times on the way, 359.1 m off
+SEED 13 set took 35 min
+cw26_field | exit 0 | 116 s | result: CWPROBE RESULT cw26 the siege field: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw34_again_seed2_gfx | exit 1 | 600 s | result: CWPROBE RESULT cw34 seed 2: 2 FAILED | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+    CWPROBE   FAIL 2: he reaches his place in the hull from where he wakes, on his own feet
+    CWPROBE   FAIL 4: the probe never had to put him at his place (helped 4, put back 0)
+cw30_again_seed2_win | exit 0 | 200 s | result: CWPROBE RESULT cw30 seed 2: DEAD (in 'lighting the fire': the machines tore you down); 0 FAILED; stuck 4 times; walked 490 m | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw34_ctrl_seed1_gfx | exit 0 | 597 s | result: CWPROBE RESULT cw34 seed 1: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw30_ctrl_seed1_win | exit 0 | 218 s | result: CWPROBE RESULT cw30 seed 1: DEAD (in 'carrying wood to the fire': the machines tore you down); 1 FAILED; stuck 2 times; walked 468 m | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+    CWPROBE   FAIL 5: he carries it 37 m to the sleeper's fire in 2 s and sets it down there (still his at the fire True; it lies 36.6 m from the fire spot; the rifle was on his back meanwhile True; 'nothing in the hands')
+=== all runs done 09:45 ===
+cw30_again_seed13_win | exit 0 | 76 s | result: CWPROBE RESULT cw30 seed 13: FAULT (the walk: stuck 9 times on the way, 359.1 m off); 1 FAILED; stuck 11 times; walked 51 m | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+    CWPROBE   FAIL 3: he walks from the crash to sleeper 1: 27 m in 68 s (0.4 m/s), stuck 9 times, 0 fights on the way; warmth 93 to 100, health 100; the deepest water he waded 0.00 m, wettest 0.00; it is 08:48; NOT there: 370 m off; stuck 9 times on the way, 359.1 m off
+cw31_again_seed7_gfx | exit 0 | 227 s | result: CWPROBE RESULT cw31 seed 7: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+cw31_ctrl_seed1_gfx | exit 0 | 232 s | result: CWPROBE RESULT cw31 seed 1: PASS | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+=== extra runs done 09:54 ===
