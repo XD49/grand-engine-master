@@ -11,7 +11,7 @@ Blender stills, made with Eevee. Nothing is in Unity yet.
 5. The cloak is still smooth on the head, and bars of the left arm push through it near the shoulder.
 6. The giant has no textures; it is a grey shape, as you asked.
 7. The slag lumps and the cast blanks are plain boxes up close.
-8. Light streaks show on the snow beside the bolted hut at night (`art-kit-1/bolted_hut_night.jpg`).
+8. The rebel doorway (1.94 m) and the dugout's roof (2.0 m) are lower than the Lead's new rule of 2.4 m clear. This waits for a ruling.
 
 ## What changed
 

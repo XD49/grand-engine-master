@@ -479,5 +479,99 @@
    -0.3,
    0.05
   ]
+ },
+ "Poured_Floor_Split_2x2": {
+  "triangles": 96,
+  "materials": [
+   "CastSteel",
+   "Glow",
+   "PourConcrete"
+  ],
+  "size_m": [
+   2.0,
+   2.0,
+   0.35
+  ],
+  "z_m": [
+   -0.3,
+   0.05
+  ]
+ },
+ "Poured_Wall_Tee_1x3": {
+  "triangles": 32,
+  "materials": [
+   "PourConcrete"
+  ],
+  "size_m": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "z_m": [
+   0,
+   3.0
+  ]
+ },
+ "Poured_Roof_Edge_2x1": {
+  "triangles": 20,
+  "materials": [
+   "CastSteel",
+   "PourConcrete"
+  ],
+  "size_m": [
+   2,
+   0.6,
+   0.84
+  ],
+  "z_m": [
+   -0.1,
+   0.74
+  ]
+ },
+ "Poured_Roof_Edge_Corner_1x1": {
+  "triangles": 30,
+  "materials": [
+   "CastSteel",
+   "PourConcrete"
+  ],
+  "size_m": [
+   1.16,
+   1.16,
+   0.84
+  ],
+  "z_m": [
+   -0.1,
+   0.74
+  ]
+ },
+ "Poured_Pier_1x3": {
+  "triangles": 86,
+  "materials": [
+   "CastSteel"
+  ],
+  "size_m": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "z_m": [
+   0,
+   3.0
+  ]
+ },
+ "Poured_Flue_2x3": {
+  "triangles": 144,
+  "materials": [
+   "CastSteel"
+  ],
+  "size_m": [
+   1.2,
+   2.3,
+   1.53
+  ],
+  "z_m": [
+   4.49,
+   6.02
+  ]
  }
 }

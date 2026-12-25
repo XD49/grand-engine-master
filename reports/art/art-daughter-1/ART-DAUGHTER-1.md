@@ -6,15 +6,12 @@ It is built from the poured kit only, plus cast blanks and slag as loose props. 
 
 1. The yard is empty and dark. It has one slag heap on each side and nothing else to do or to hide behind.
 2. The way in is almost black at night. Only the hall glows, so a player would go to the way out first.
-3. The stack stands outside the north wall and does not touch the heart. The kit has no flue to join them.
-4. The melt pots have no visible supply. The metal channel passes them and does not feed them.
-5. The hall roof has a hole of 4 x 4 m over the press, because the press is 5 m high and the walls are 3 m. The rest is closed. A running daughter must be warm inside, so somebody has to rule if this hole may stay.
-6. The four piers stick up through the roof. The kit has no pier 3 levels high.
-7. Nobody has decided if the hot metal burns the player. Lids cover the channel in both hall doors, but inside the hall it lies open.
-8. The snow on the ramps and wall tops is still in hard patches.
-9. The heart is plain steel up close and needs one strong detail.
-10. There are no enemies and no sign of our dead in it yet.
-11. Nobody has walked it. The routes were checked only by the cells and the measured sizes.
+3. The melt pots have no visible supply. The metal channel passes them and does not feed them.
+4. The hall roof has a hole of 4 x 4 m over the press. The Lead ruled that it stays.
+5. Snow still lies on the ramps and wall tops in hard patches.
+6. The heart is plain steel up close and needs one strong detail.
+7. There are no enemies and no sign of our dead in it yet.
+8. Nobody has walked it. The routes and the free heights were checked only by the cells and the measured sizes.
 
 ## The flow of the metal
 
@@ -33,12 +30,33 @@ It is built from the poured kit only, plus cast blanks and slag as loose props. 
 | | |
 |---|---|
 | Ground covered | 23 x 19 cells, and the stack behind |
-| Kit pieces placed | 140, of 19 kinds |
-| Triangles in those pieces | 5,784 |
+| Kit pieces placed | 161, of 23 kinds |
+| Triangles in those pieces | 6,418 |
 
 The triangles leave out the snow, the slag and the loose blanks.
 
-There are two ways in: the yard gate, where you climb the ramp and drop off its side, and the hall gate. The west door joins the hall and the east half of the yard. An archway under the trough, 2 m wide, joins the east and west halves. It is 2.25 m high in the middle and 1.85 m at its sides; the man is 1.80 m.
+There are two ways in: the yard gate, where you climb the ramp and drop off its side, and the hall gate. The west door joins the hall and the east half of the yard. An archway under the trough, 2 m wide, joins the east and west halves. It is 2.40 m high at its sides and 2.65 m in the middle.
+
+## Built as if hot metal burns him
+
+He never has to step over an open channel here.
+
+| Room | His way past the metal |
+|---|---|
+| Yard | The short channel from the heart to the hall is under a lid from end to end |
+| Hall | The channel cuts it in two. Both parts open on both doors, and the channel is under a lid at both doors |
+| Outside the south gate | The channel lies open for 6 m. He walks round its end, or crosses on the lid in the gate |
+
+The lowest place he walks through is the archway, 2.40 m. The doorways leave 2.65 m at their corners, and the hall roof 2.93 m.
+
+## Changed after the Lead's rulings
+
+1. The archway under the trough is higher; its sides were 1.85 m.
+2. A flue joins the heart to the stack.
+3. The roof has an edge all round, but for the two doorways.
+4. Four piers of 3 levels carry the roof, so none sticks up through it.
+5. The hall walls join the yard walls with T pieces.
+6. The channel in the yard is under a lid.
 
 ## Mended after the Checker's notes
 
@@ -54,11 +72,11 @@ There are two ways in: the yard gate, where you climb the ramp and drop off its 
 
 1. Every piece landed on the grid. The heart had to become 6 cells wide first, because an odd width put its metal half a cell off the floors.
 2. The ramps needed a solid block under them, so I added one.
-3. Before anything is generated, the kit still lacks: a flue, a channel that splits in two, a wall that meets another in a T, a roof edge, and a pier 3 levels high.
+3. Five things were missing: a flue, a channel that splits, a T wall, a roof edge and a pier 3 levels high. They are in the kit now. This daughter uses all but the split.
 
 ## Pictures, each by day and by night
 
-`overview`, `way_in`, `yard`, `feeding_mouth`, `passage`, `casting_hall`, `way_out`
+`overview`, `way_in`, `yard`, `feeding_mouth`, `flue`, `passage`, `casting_hall`, `way_out`
 
 ## Files
 

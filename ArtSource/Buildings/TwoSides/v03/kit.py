@@ -93,9 +93,9 @@ def gusset(p, x, y, z, sx, sz, s=.17):                                   # a cor
 def bolt_wall():                                                         # 1 cell, 2 levels: a light welded frame, a sheet below, cloth lashed on above, a brace behind
     p = Piece("Bolted_Wall_1x2"); F = "FrameSteel"; w = .06; e = .5
     for s in (-1, 1): p.box((s*(e-w) if s < 0 else e-w, -w/2, 0), (s*e+w if s < 0 else e, w/2, 1.98), F, skip="z")
-    for z in (.04, 1.0, 1.92): p.box((-e+w, -w/2, z), (e-w, w/2, z+w), F, skip="xX")
+    for z in (0, 1.0, 1.92): p.box((-e+w, -w/2, z), (e-w, w/2, z+w), F, skip="xX")
     p.beam((-e+w, .02, .1), (e-w, .02, 1.0), .05, .03, F, skip="zZ"); p.beam((e-w, .02, 1.06), (-e+w, .02, 1.92), .05, .03, F, skip="zZ")
-    p.box((-.47, -.055, .06), (.40, -.032, 1.22), "SalvageSheet", skip="", uo=(.5, 0)); X = [-.49, -.26, .02, .27, .49]; Z = [.98, 1.40, 1.94]; g = [[(x+.012*((i+2*j) % 3-1), -.06-(.07*math.sin((i+.5)/5*3.1)*(1 if j == 1 else .55 if j == 0 else 0))-.012*(i % 2), z-(.04+(0, .11, .02, .15, .05)[i] if j == 0 else .05*(i % 2) if j == 2 else 0)) for i, x in enumerate(X)] for j, z in enumerate(Z)]; [p.strip(a, b, "Canvas", close=False, uo=(.4, .1)) for a, b in zip(g, g[1:])]; [p.box((x-.02, -.085, 1.86), (x+.02, .05, 2.0), "Tape", skip="zY") for x in (-.47, .02, .45)]
+    p.box((-.5, -.055, 0), (.5, -.032, 1.22), "SalvageSheet", skip="", uo=(.5, 0)); X = [-.49, -.26, .02, .27, .49]; Z = [.98, 1.40, 1.94]; g = [[(x+.012*((i+2*j) % 3-1), -.06-(.07*math.sin((i+.5)/5*3.1)*(1 if j == 1 else .55 if j == 0 else 0))-.012*(i % 2), z-(.04+(0, .11, .02, .15, .05)[i] if j == 0 else .05*(i % 2) if j == 2 else 0)) for i, x in enumerate(X)] for j, z in enumerate(Z)]; [p.strip(a, b, "Canvas", close=False, uo=(.4, .1)) for a, b in zip(g, g[1:])]; [p.box((x-.02, -.085, 1.86), (x+.02, .05, 2.0), "Tape", skip="zY") for x in (-.47, .02, .45)]
     p.box((.16, -.10, .30), (.47, -.056, .78), "SalvageSheet", uo=(.2, 1.3)); [bolt(p, x, -.10, z) for x in (.2, .43) for z in (.34, .74)]
     for sx in (-1, 1): gusset(p, sx*e, -.034, 0.02, -sx, 1)
     p.box((-e-.012, -.045, 1.30), (-e+w+.012, .045, 1.52), "Tape"); return p
@@ -173,13 +173,13 @@ def pour_ramp():                                                         # 2 x 2
     p = Piece("Poured_Ramp_2x2"); k = .16; w = .74; face(p, [(-w, -1, 0), (w, -1, 0), (w, 1, 1), (-w, 1, 1)], C_, UP)
     for s in (-1, 1): face(p, [(s*1, -1, 0), (s*1, 1, 0), (s*1, 1, 1+k), (s*1, -1, k)], C_, (s, 0, 0)); face(p, [(s*w, -1, k), (s*1, -1, k), (s*1, 1, 1+k), (s*w, 1, 1+k)], S_, UP); face(p, [(s*w, -1, 0), (s*w, 1, 1), (s*w, 1, 1+k), (s*w, -1, k)], S_, (-s, 0, 0)); face(p, [(s*w, -1, 0), (s*1, -1, 0), (s*1, -1, k), (s*w, -1, k)], S_, (0, -1, 0)); face(p, [(s*w, 1, 1), (s*1, 1, 1), (s*1, 1, 1+k), (s*w, 1, 1+k)], S_, (0, 1, 0))
     face(p, [(-1, 1, 0), (1, 1, 0), (1, 1, 1), (-1, 1, 1)], C_, (0, 1, 0)); return p
-def pour_intake():                                                       # 2 x 4 cells: the scrap goes in here. A shoulder with an archway through it, 2 m wide, and a cast trough on it, from level 4 at -y down to level 3 at +y
-    p = Piece("Poured_Intake_2x4"); W_ = [(-1, 0), (-1, 1.85), (-.65, 2.25), (.65, 2.25), (1, 1.85), (1, 0)]; h = lambda y: 3.5-.25*y; X = lambda z: 1.0-.05*z; E = [(-2, h(-2)), (2, h(2))]
+def pour_intake():                                                       # 2 x 4 cells: the scrap goes in here. A shoulder with an archway through it, 2 m wide and 2.4 m clear, at the high end, and a cast trough on it, from level 4 at -y down to level 3 at +y
+    p = Piece("Poured_Intake_2x4"); W_ = [(-1.8, 0), (-1.8, 2.4), (-1.5, 2.65), (-.1, 2.65), (.2, 2.4), (.2, 0)]; h = lambda y: 3.5-.25*y; X = lambda z: 1.0-.05*z; E = [(-2, h(-2)), (2, h(2))]
     for s in (-1, 1):
         a = [(s*X(0), y, 0) for y, z in E]; b = [(s*X(z), y, z) for y, z in E]; c = [(s*(X(z)-.16), y, z+.0) for y, z in E]; d = [(s*(X(z)-.36), y, z-.5) for y, z in E]
-        w = [(s*X(z), y, z) for y, z in W_]; m0, m1 = (s*X(h(-.65)), -.65, h(-.65)), (s*X(h(.65)), .65, h(.65))
+        w = [(s*X(z), y, z) for y, z in W_]; m0, m1 = (s*X(h(-1.5)), -1.5, h(-1.5)), (s*X(h(-.1)), -.1, h(-.1))
         [face(p, q, C_, (s, 0, 0)) for q in ([a[0], w[0], w[1], b[0]], [w[1], w[2], m0, b[0]], [w[2], w[3], m1, m0], [w[3], w[4], b[1], m1], [w[5], a[1], b[1], w[4]])]; face(p, [b[0], b[1], c[1], c[0]], S_, UP); face(p, [c[0], c[1], d[1], d[0]], S_, (-s, 0, 1))
-    [face(p, [(-X(z0), y0, z0), (X(z0), y0, z0), (X(z1), y1, z1), (-X(z1), y1, z1)], C_, (0, -(y0+y1), -1 if z1+z0 > 3 else 0)) for (y0, z0), (y1, z1) in zip(W_, W_[1:])]
+    [face(p, [(-X(z0), y0, z0), (X(z0), y0, z0), (X(z1), y1, z1), (-X(z1), y1, z1)], C_, (0, -(y0+y1)-1.6, -1 if z1+z0 > 3 else 0)) for (y0, z0), (y1, z1) in zip(W_, W_[1:])]
     e = lambda s, k: (s*(X(E[k][1])-.36), E[k][0], E[k][1]-.5); face(p, [e(-1, 0), e(1, 0), e(1, 1), e(-1, 1)], S_, UP)
     for k, o in ((0, -1), (1, 1)): y, z = E[k]; x = X(z); face(p, [(-1, y, 0), (1, y, 0), (x, y, z-.5), (-x, y, z-.5)], C_, (0, o, 0)); [face(p, [(s*x, y, z-.5), (s*x, y, z), (s*(x-.16), y, z), (s*(x-.36), y, z-.5)], S_, (0, o, 0)) for s in (-1, 1)]
     return p
@@ -204,17 +204,51 @@ def pour_press():                                                        # 4 x 2
     for s in (-1, 1):
         q = lambda x, y, z: (s*x, y, z); a = [q(1.05, -.8, 0), q(2.0, -.8, 0), q(2.0, .8, 0), q(1.05, .8, 0)]; b = [q(1.05, -.55, 3.5), q(1.7, -.55, 3.5), q(1.7, .55, 3.5), q(1.05, .55, 3.5)]; p.strip(a, b, S) if s > 0 else p.strip([a[i] for i in (1, 0, 3, 2)], [b[i] for i in (1, 0, 3, 2)], S)
     p.box((-1.85, -.75, 3.4), (1.85, .75, 5.0), S, .28); p.box((-.8, -.5, 1.75), (.8, .5, 3.6), S, .12); p.box((-.62, -.4, 1.45), (.62, .4, 1.8), S, .08); p.box((-.9, -.62, -.02), (.9, .62, .78), S, .1); p.box((-.55, -.16, .78), (.55, .16, 1.0), "Glow", 0, skip="z"); return p
+def pour_split():                                                        # 2 x 2: one runner comes in at -y and leaves at -x and at +x. Turned round it is a branch off a straight run
+    p = Piece("Poured_Floor_Split_2x2"); L = RUN[5:-1]; r_ = .42
+    for (a, za), (b, zb) in zip(L, L[1:]):
+        face(p, [(-1, a, za), (1, a, za), (1, b, zb), (-1, b, zb)], S_, UP)
+        for s in (-1, 1): g = lambda d, z: [(s*d, -1, z), (s*d, -d, z), (s*1, -d, z)]; A, B = g(a, za), g(b, zb); face(p, [A[0], A[1], B[1], B[0]], S_, UP); face(p, [A[1], A[2], B[2], B[1]], S_, UP)
+    face(p, [(-1, -.22, -.03), (1, -.22, -.03), (1, .22, -.03), (-1, .22, -.03)], "Glow", UP); face(p, [(-.22, -1, -.03), (.22, -1, -.03), (.22, -.22, -.03), (-.22, -.22, -.03)], "Glow", UP)
+    face(p, [(-1, r_, 0), (1, r_, 0), (1, 1, 0), (-1, 1, 0)], C_, UP); [face(p, [(s*r_, -1, 0), (s*1, -1, 0), (s*1, -r_, 0), (s*r_, -r_, 0)], C_, UP) for s in (-1, 1)]; skirt(p, (0, 1, 3)); return p
+def pour_tee():                                                          # 1 cell, 3 levels: a straight wall along x, outside at -y, and a wall that leaves it to +y
+    p = Piece("Poured_Wall_Tee_1x3"); i = lambda s, d, z: [(s*.5, -d, z), (-s*d, -d, z), (-s*d, .5, z)]
+    for (d0, z0), (d1, z1) in zip(PROF, PROF[1:]):
+        face(p, [(-.5, d0, z0), (.5, d0, z0), (.5, d1, z1), (-.5, d1, z1)], C_, (0, -1, .01))
+        for s in (-1, 1):
+            a, b = i(s, d0, z0), i(s, d1, z1); d0 > -.5 and face(p, [a[0], a[1], b[1], b[0]], C_, (0, 1, .01)); d0 > -.5 and face(p, [a[1], a[2], b[2], b[1]], C_, (s, 0, .01), (1, 0))
+            if d0 == -.5: face(p, [a[0], b[0], b[1], b[2]] if d1 < -.5 else [b[0], b[1], b[2], a[0]], C_, (s, 1, .01)) if d1 != d0 else None
+    face(p, [(-.5, -.2, 3), (.5, -.2, 3), (.5, .2, 3), (-.5, .2, 3)], C_, UP); face(p, [(-.2, .2, 3), (.2, .2, 3), (.2, .5, 3), (-.2, .5, 3)], C_, UP); return p
+EDGE = [(-.50, .0), (-.66, -.10), (-.66, .46), (-.54, .74), (-.24, .74), (-.06, .42)]   # the lip of a roof from below to the inside: it hangs over the slab's end and stands up as a kerb
+def pour_edge():                                                         # 2 cells long, lies on the outer cells of a roof (same level as the slab)
+    p = Piece("Poured_Roof_Edge_2x1"); [face(p, [(-1, y0, z0), (1, y0, z0), (1, y1, z1), (-1, y1, z1)], S_ if k == 1 else C_, o) for k, ((y0, z0), (y1, z1), o) in enumerate(zip(EDGE, EDGE[1:], ((0, 0, -1), (0, -1, 0), (0, -1, 1), UP, (0, 1, 1))))]
+    [face(p, [(x, y, z) for y, z in EDGE]+[(x, -.50, .42)], C_, (x, 0, 0)) for x in (-1, 1)]; return p
+def pour_edge_corner():                                                  # 1 cell: the lip turns. Edges go on to -x and to +y; the outside is -y and +x
+    p = Piece("Poured_Roof_Edge_Corner_1x1"); g = lambda d, z: [(-.5, d, z), (-d, d, z), (-d, .5, z)]
+    for k, ((d0, z0), (d1, z1)) in enumerate(zip(EDGE, EDGE[1:])):
+        a, b = g(d0, z0), g(d1, z1); o = ((0, 0, -1), (0, -1, 0), (0, -1, 1), UP, (0, 1, 1))[k]; m = S_ if k == 1 else C_; face(p, [a[0], a[1], b[1], b[0]], m, o); face(p, [a[1], a[2], b[2], b[1]], m, (-o[1], 0, o[2]), (1, 0))
+    face(p, [(-.5, y, z) for y, z in EDGE]+[(-.5, -.50, .42)], C_, (-1, 0, 0)); face(p, [(-y, .5, z) for y, z in EDGE]+[(.50, .5, .42)], C_, (0, 1, 0)); return p
+def pour_pier3():                                                        # 1 cell, 3 levels: the pier that stands under a roof, a wide head to carry it; it stays inside its cell
+    p = Piece("Poured_Pier_1x3"); L = [(.50, .12, 0), (.50, .12, .35), (.36, .10, .65), (.33, .10, 2.4), (.50, .12, 2.8), (.50, .12, 3.0)]
+    for a, b in zip(L, L[1:]): p.strip(sq(*a), sq(*b), S_, uo=(1, 0))
+    p.poly(sq(*L[-1]), S_); return p
+def pour_flue():                                                         # 2 x 3 cells, in the air from level 4 to 6: the duct from the heart's shoulder (-y) up into the stack (+y). Both ends run into their neighbour
+    p = Piece("Poured_Flue_2x3"); w = .46; ax = [(-1.05, 4.62, 5.28), (-.45, 4.70, 5.42), (.75, 5.05, 5.85), (1.25, 5.12, 5.92)]; o = lambda y, a, b, e=0: [(-w-e, y, a-e), (w+e, y, a-e), (w+e, y, b-.2+e), (w-.2+e, y, b+e), (-w+.2-e, y, b+e), (-w-e, y, b-.2+e)]
+    R = [o(*q) for q in ax]; [p.strip(a[::-1], b[::-1], S_, uo=(k, 0)) for k, (a, b) in enumerate(zip(R, R[1:]))]
+    at = lambda y: next((a0+(a1-a0)*(y-y0)/(y1-y0), b0+(b1-b0)*(y-y0)/(y1-y0)) for (y0, a0, b0), (y1, a1, b1) in zip(ax, ax[1:]) if y0 <= y <= y1)
+    for y0, y1, e in ((-1.0, -.66, .14), (.06, .24, .07), (.80, 1.08, .12)): A, B, C, D = o(y0, *at(y0)), o(y0, *at(y0), e), o(y1, *at(y1), e), o(y1, *at(y1)); [p.strip(a[::-1], b[::-1], S_) for a, b in ((A, B), (B, C), (C, D))]
+    return p
 def rails(p, z, x0=-.5, x1=.5, w=.06): [p.box((x0+w, -w/2, a), (x1-w, w/2, a+w), "FrameSteel", skip="xX") for a in z]
 def bolt_window():                                                       # 1 cell, 2 levels: sheet to the chest, a gap to look and shoot through, a board propped open over it
     p = Piece("Bolted_Window_1x2"); F = "FrameSteel"; w = .06
     for s in (-1, 1): p.box((min(s*.5, s*.44), -w/2, 0), (max(s*.5, s*.44), w/2, 1.98), F, skip="z"); gusset(p, s*.5, -.034, .02, -s, 1)
-    rails(p, (.04, .98, 1.56, 1.92)); p.box((-.47, -.055, .06), (.47, -.032, 1.03), "SalvageSheet", uo=(.9, .7)); p.box((-.47, -.055, 1.60), (.47, -.032, 1.95), "SalvageSheet", uo=(.2, .2)); [bolt(p, x, -.055, z) for x in (-.42, .42) for z in (.98, 1.65)]
+    rails(p, (0, .98, 1.56, 1.92)); p.box((-.5, -.055, 0), (.5, -.032, 1.03), "SalvageSheet", uo=(.9, .7)); p.box((-.47, -.055, 1.60), (.47, -.032, 1.95), "SalvageSheet", uo=(.2, .2)); [bolt(p, x, -.055, z) for x in (-.42, .42) for z in (.98, 1.65)]
     p.box((-.42, -.012, -.52), (.42, .012, 0), "SalvageSheet", 0, M.Rotation(math.radians(-58), 4, "X"), (0, -.06, 1.62), (.5, 1.1)); p.beam((.34, -.04, 1.08), (.34, -.40, 1.40), .03, .03, F, skip="zZ"); p.box((-.46, -.12, 1.0), (.46, -.02, 1.09), "Canvas", .02); return p
 def bolt_corner():                                                       # 1 cell, 2 levels: a post in the middle, half a wall to -x and half a wall to +y; the outside is -y and +x
     p = Piece("Bolted_Corner_1x2"); F = "FrameSteel"; w = .06; p.box((-.06, -.06, 0), (.06, .06, 2.0), F, skip="z")
     for t in (0, 1):
         R = M.Rotation(t*math.pi/2, 4, "Z") @ M.Scale(-1 if t else 1, 4, (1, 0, 0)); k = len(p.f); v0 = len(p.v)
-        p.box((-.5, -w/2, 0), (-.44, w/2, 1.98), F, skip="z"); [p.box((-.44, -w/2, z), (-.06, w/2, z+w), F, skip="xX") for z in (.04, 1.0, 1.92)]; p.box((-.48, -.055, .06), (.055 if not t else -.03, -.032, 1.3+.15*t), "SalvageSheet", uo=(.3+t, .4)); p.box((-.48, -.05, 1.25), (.05 if not t else -.03, -.035, 1.93), "Canvas", uo=(.2+t*.6, 0)); [bolt(p, x, -.055, z) for x in (-.40, -.10) for z in (.14, 1.2)]
+        p.box((-.5, -w/2, 0), (-.44, w/2, 1.98), F, skip="z"); [p.box((-.44, -w/2, z), (-.06, w/2, z+w), F, skip="xX") for z in (0, 1.0, 1.92)]; p.box((-.5, -.055, 0), (.055 if not t else -.03, -.032, 1.3+.15*t), "SalvageSheet", uo=(.3+t, .4)); p.box((-.48, -.05, 1.25), (.05 if not t else -.03, -.035, 1.93), "Canvas", uo=(.2+t*.6, 0)); [bolt(p, x, -.055, z) for x in (-.40, -.10) for z in (.14, 1.2)]
         for i in range(v0, len(p.v)): p.v[i] = tuple(R @ V(p.v[i]))
         if t: p.f[k:] = [f[::-1] for f in p.f[k:]]
     p.box((-.08, -.08, .9), (.08, .08, 1.12), "Tape", skip="zZ"); return p
@@ -225,7 +259,7 @@ def bolt_low():                                                          # 1 cel
     p = Piece("Bolted_Low_Wall_1x1"); F = "FrameSteel"; w = .06
     for s in (-1, 1): p.box((min(s*.5, s*.44), -w/2, 0), (max(s*.5, s*.44), w/2, .98), F, skip="z"); gusset(p, s*.5, -.034, .02, -s, 1); p.beam((s*.42, .02, .8), (s*.42, .44, .0), .05, .04, F, skip="zZ")
     rails(p, (.04, .92)); p.box((-.48, -.055, .06), (.2, -.032, .94), "SalvageSheet", uo=(1.2, .3)); p.box((.02, -.085, .12), (.48, -.056, .93), "SalvageSheet", uo=(.4, 1.1)); [bolt(p, x, -.085, z) for x in (.08, .42) for z in (.18, .78)]; p.box((-.5, -.12, .90), (.5, .08, 1.0), "Canvas", .03); return p
-ALL = [f() for f in (pour_wall, pour_floor, pour_door, pour_pier, bolt_wall, bolt_floor, bolt_door, bolt_post, pour_stack, pour_pot, pour_blank, bolt_stair, pour_wall_plain, lambda: pour_wall_plain(1), pour_corner, pour_roof, pour_floor_plain, pour_floor_turn, pour_mould, pour_ramp, pour_intake, pour_heart, pour_press, bolt_window, bolt_corner, bolt_roof, bolt_low, pour_block, pour_floor_cover)]
+ALL = [f() for f in (pour_wall, pour_floor, pour_door, pour_pier, bolt_wall, bolt_floor, bolt_door, bolt_post, pour_stack, pour_pot, pour_blank, bolt_stair, pour_wall_plain, lambda: pour_wall_plain(1), pour_corner, pour_roof, pour_floor_plain, pour_floor_turn, pour_mould, pour_ramp, pour_intake, pour_heart, pour_press, bolt_window, bolt_corner, bolt_roof, bolt_low, pour_block, pour_floor_cover, pour_split, pour_tee, pour_edge, pour_edge_corner, pour_pier3, pour_flue)]
 def uvs(p, i):                                                           # each face flat on its main side, in metres, so the size of a pixel never changes
     f = [V(p.v[k]) for k in p.f[i]]; n = V((0, 0, 0))
     for a, b in zip(f, f[1:]+f[:1]): n += a.cross(b)

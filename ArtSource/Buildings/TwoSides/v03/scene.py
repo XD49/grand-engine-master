@@ -1,7 +1,7 @@
 # blender -b --factory-startup -P scene.py -- <out dir> <shots,comma or all> [export]
 import os, sys, math, json; H_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H_); sys.dont_write_bytecode = True; OUT_, WANT = sys.argv[sys.argv.index("--")+1:][:2]; R_ = H_+"/../../../Materials/MaterialMakerTrial/v4_density_trim/rig.py"
 s = open(R_, encoding="utf8").read(); exec(compile(s.replace("__file__", "R_"), "rig.py", "exec")); TEX = H_+"/tex"; import kit; from mathutils import Matrix as M
-P = {p.name: p for p in kit.ALL}; WM, WF, WD, WP, BW, BF, BD, BP, WS, WO, WB, BS, WN, W1, WC, WR, FN, FT, FM, WA, WI, WH, WX, BN, BC, BR, BL, WK, FC = [p.name for p in kit.ALL]; bpy.data.objects.remove(bpy.data.objects['Plane'])
+P = {p.name: p for p in kit.ALL}; WM, WF, WD, WP, BW, BF, BD, BP, WS, WO, WB, BS, WN, W1, WC, WR, FN, FT, FM, WA, WI, WH, WX, BN, BC, BR, BL, WK, FC, FS, WT, RE, RC, P3, FL = [p.name for p in kit.ALL]; bpy.data.objects.remove(bpy.data.objects['Plane'])
 def glow(n, c, s):
     if n in MATS: return MATS[n]
     m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (.02, .02, .02, 1); b.inputs["Emission Color"].default_value = (*c, 1); b.inputs["Emission Strength"].default_value = s; MATS[n] = fog(m, b); return m
@@ -72,32 +72,34 @@ def cap(x0, x1, y0, y1, z, h=.26, seed=1):                               # snow 
         for j in range(n+1): x, y = x0+(x1-x0)*i/n, y0+(y1-y0)*j/n; e = min(x-x0, x1-x, y-y0, y1-y); w = .35+.3*math.sin(x*1.3+y*.7+seed); vs.append((x, y, z-.05+(h+.05)*sm((e-w*.5)/.8)*(1+.22*math.sin(x*.9+seed)*math.cos(y*.8))))
     F = [(i*(n+1)+j, (i+1)*(n+1)+j, (i+1)*(n+1)+j+1, i*(n+1)+j+1) for i in range(n) for j in range(n)]; mesh(vs, F, [[(0, 0)]*4]*len(F), [MATS["snow"]], smooth=True, name="cap")
 def daughter(roof=True, lit=True):                                       # one small daughter, from the poured set only. x and y are cells; pieces two cells long stand on the half
-    q = lambda n, x, y, z=0, a=0, **k: (DC.__setitem__(n, DC.get(n, 0)+1), put(n, x, y, z, yaw=a, lit=lit, **{'snow': 0. if n in (WR, WH, WX, WO, WS) else .3, **k})); row = lambda n, xs, ys, a: [q(n, x, y, 0, a) for x in xs for y in ys]
+    q = lambda n, x, y, z=0, a=0, **k: (DC.__setitem__(n, DC.get(n, 0)+1), put(n, x, y, z, yaw=a, lit=lit, **{'snow': 0. if n in (WR, WH, WX, WO, WS, FL, P3) else .3, **k})); row = lambda n, xs, ys, a: [q(n, x, y, 0, a) for x in xs for y in ys]
     # IN: a causeway of ramps up through the yard gate, the trough, the heart
     q(WD, .5, -14); [q(WA, .5, -13.5+2*i, i) for i in range(4)]; [q(WK, .5, -13.5+2*i, z) for i in range(4) for z in range(i)]; q(WI, .5, -4.5)
-    q(WH, .5, .5, 0, 90); q(WS, 0, 6)                                    # MELT: the tap looks east
+    q(WH, .5, .5, 0, 90); q(WS, 0, 6); q(FL, .5, 4)                                    # MELT: the tap looks east
     # the yard wall
     q(WC, -5, -14, 0, 270); q(WN, -3.5, -14); q(W1, -2, -14); q(W1, 3, -14); q(WN, 4.5, -14); q(WC, 6, -14); row(WN, (6,), (-12.5, -10.5), 90); q(W1, 6, -9, 0, 90)
     row(WN, (-5,), [-12.5+2*i for i in range(8)], 270); q(W1, -5, 3, 0, 270); q(WC, -5, 4, 0, 180); row(WN, [-3.5+2*i for i in range(5)], (4,), 180); q(WC, 6, 4, 0, 90)
     # CAST and JOIN: the hall
-    q(WC, 6, -8, 0, 270); q(WC, 17, -8); q(WC, 17, 3, 0, 90); q(WC, 6, 3, 0, 180); q(WD, 6, .5, 0, 270); row(WM, (6,), (-6.5, -4.5, -2.5), 270)
+    q(WT, 6, -8, 0, 270); q(WC, 17, -8); q(WC, 17, 3, 0, 90); q(WT, 6, 3, 0, 270); q(WD, 6, .5, 0, 270); row(WM, (6,), (-6.5, -4.5, -2.5), 270)
     row(WM, (7.5, 9.5, 11.5, 13.5, 15.5), (3,), 180); row(WM, (17,), (-6.5, -4.5, -2.5, -.5, 1.5), 90); row(WM, (7.5, 9.5), (-8,), 0); q(WD, 12.5, -8); q(WM, 15.5, -8)
     S = {(x, .5): (WF, 90) for x in (6.5, 8.5, 10.5)}; S.update({(12.5, y): (WF, 0) for y in (-1.5, -3.5, -5.5, -7.5)}); S[(12.5, .5)] = (FT, -90); S[(6.5, .5)] = (FC, 90); S[(12.5, -7.5)] = (FC, 0); S[(8.5, -3.5)] = (FM, 90); S[(10.5, -3.5)] = (FM, -90)
     for x in (6.5, 8.5, 10.5, 12.5, 14.5, 16.5):
         for y in (-7.5, -5.5, -3.5, -1.5, .5, 2.5): n, a = S.get((x, y), (FN, 0)); q(n, x, y, .07, a, snow=0.)
-    q(WF, 4.5, .5, .07, 90, snow=0.); [q(WF, 12.5, y, .07, 0, snow=0.) for y in (-9.5, -11.5, -13.5)]     # tap to hall; OUT through the gate
-    [q(WO, x, -5.5, .07, 90) for x in (8.5, 10.5)]; q(WX, 15.5, -2.5, .07, 90); [q(WP, *a) for a in ((11, -1), (11, -7), (14, 2), (15, -6))]
+    q(FC, 4.5, .5, .07, 90, snow=0.); [q(WF, 12.5, y, .07, 0, snow=0.) for y in (-9.5, -11.5, -13.5)]     # tap to hall; OUT through the gate
+    [q(WO, x, -5.5, .07, 90) for x in (8.5, 10.5)]; q(WX, 15.5, -2.5, .07, 90); [q(P3, *a) for a in ((11, -1), (11, -7), (14, 2), (15, -6))]
     if roof:                                                             # closed, but for the four squares over the press, where its head stands up through the roof
-        [q(WR, x, y, 3) for x in (6.5, 8.5, 10.5, 12.5, 14.5, 16.5) for y in (-7.5, -5.5, -3.5, -1.5, .5, 2.5) if not (x > 14 and y in (-3.5, -1.5))]; cap(5.75, 13.4, -8.2, 3.2, 3.43); cap(13.55, 17.25, -.4, 3.2, 3.43, seed=4); cap(13.55, 17.25, -8.2, -4.6, 3.43, seed=6)
+        [q(WR, x, y, 3) for x in (6.5, 8.5, 10.5, 12.5, 14.5, 16.5) for y in (-7.5, -5.5, -3.5, -1.5, .5, 2.5) if not (x > 14 and y in (-3.5, -1.5))]; cap(6.0, 13.4, -7.95, 2.95, 3.43); cap(13.55, 17, -.4, 2.95, 3.43, seed=4); cap(13.55, 17, -7.95, -4.6, 3.43, seed=6)
+        [q(RE, x, -8, 3) for x in (7.5, 9.5, 15.5)]; [q(RE, x, 3, 3, 180) for x in (7.5, 9.5, 11.5, 13.5, 15.5)]; [q(RE, 17, y, 3, 90) for y in (-6.5, -4.5, -2.5, -.5, 1.5)]; [q(RE, 6, y, 3, 270) for y in (-6.5, -4.5, -2.5)]; q(RC, 17, -8, 3); q(RC, 17, 3, 3, 90); q(RC, 6, 3, 3, 180); q(RC, 6, -8, 3, 270)
     blanks(15.7, .7, 3, 3, 0.); blanks(9.8, -10.6, 3, 4); blanks(15.4, -10.4, 3, 3); blanks(15.6, -12.0, 3, 1); slag(3.7, -7.6, 1.3, 1.0, 3); slag(-3.0, -7.8, 1.4, 1.2, 5)
     if lit: [lamp(p, WARM, e, .4) for p, e in (((4.6, .5, .9), 70), ((9, .5, 1.0), 110), ((12.5, -.6, 1.0), 110), ((12.5, -5, 1.0), 110), ((9.5, -3.6, 1.0), 160), ((14.0, -2.5, 1.5), 60), ((.5, -2.7, 3.7), 40), ((8.5, -6.6, 2.4), 25), ((12.5, -10.5, .4), 26), ((12.5, -13.5, .4), 14), ((-3.2, .5, 2.4), 30), ((.5, 3.4, 2.4), 26))]
     drift([(-5.9, -5, 1.0, 8, .8, 0), (0, 5, 5, 1.0, .5, 0), (17.9, -2, 1.0, 5.5, .7, 0), (8.2, -8.9, 2.4, .8, .4, 0), (-3, -14.9, 2.6, .9, .55, 0), (4.6, -14.9, 2.2, .8, .45, 0), (-3.9, -3, .9, 6, .5, 0), (1.95, -10, .8, 3.5, .35, 0), (10.9, -12.4, .7, 2.4, .2, 0), (14.1, -13, .7, 2.2, .22, 0), (26, 14, 12, 6, 1.6, 10), (-18, 16, 10, 6, 1.8, -10)])
 W = {}
 def world(n): 
-    ROW = dict(kitp=((WM, 1.4), (WN, 1.4), (W1, .9), (WC, .9), (WP, 1.1), (WD, 2.3), (WR, 1.4), (WA, 1.4), (WK, 1.4)), kitf=((WF, 1.4), (FN, 1.4), (FT, 1.4), (FM, 1.4), (FC, 1.4), (WO, 1.5), (WB, 1.0), (WX, 2.3)), kith=((WI, 2.4), (WH, 3.4), (WS, 2.0)), kitb=((BW, .75), (BN, .75), (BC, .75), (BD, .75), (BP, .75), (BL, .75), (BF, .75), (BR, .75), (BS, .75)))
+    ROW = dict(kitn=((WT, 2.9), (P3, 1.0), (RE, 1.6), (RC, 1.2), (FS, 1.6), (FL, 1.6)), kitp=((WM, 1.4), (WN, 1.4), (W1, .9), (WC, .9), (WP, 1.1), (WD, 2.3), (WR, 1.4), (WA, 1.4), (WK, 1.4)), kitf=((WF, 1.4), (FN, 1.4), (FT, 1.4), (FS, 1.4), (FM, 1.4), (FC, 1.4), (WO, 1.5), (WB, 1.0), (WX, 2.3)), kith=((WI, 2.4), (WH, 3.4), (FL, 1.5), (WS, 2.0)), kitb=((BW, .75), (BN, .75), (BC, .75), (BD, .75), (BP, .75), (BL, .75), (BF, .75), (BR, .75), (BS, .75)))
     if n in ROW:                                                         # the set in rows, a man of 1.79 m at the end
         x = 0
-        for a, w in ROW[n]: x += w; fl = a in (WF, FN, FT, FM, FC, WR, BF, BR); put(a, x, 0, {BF: .5, BR: .5}.get(a, .32 if fl else 0), yaw=18 if fl or a in (WA, WI, WB, BS) else 0, snow=.3); x += w
+        for a, w in ROW[n]: x += w; fl = a in (WF, FN, FT, FM, FC, FS, RE, RC, WR, BF, BR); put(a, x, 0, {BF: .5, BR: .5}.get(a, .6 if a in (RE, RC) else .32 if fl else -4.2 if a == FL else 0), yaw=65 if a == FL else 180 if a == WT else 18 if fl or a in (WA, WI, WB, BS) else 0, snow=.3); x += w
+        if n == 'kitn': put(W1, 1.9, 0, yaw=180, snow=.3); put(W1, 3.9, 0, yaw=180, snow=.3); put(W1, 2.9, -1, yaw=270, snow=.3); put(WP, 2.9, -2, snow=.3); put(WP, 4.9, 0, snow=.3)   # the join with its neighbours
         body(x+.4, 0); return
     if n == "hut":                                                       # 5 x 4 cells of the bolted set on the true grid: walls in the middle of their cells, corners between them
         q = lambda p, x, y, z=0, a=0, **k: put(p, x, y, z, yaw=a, **k); X, Y = 5, 4
@@ -106,13 +108,13 @@ def world(n):
         q(BC, X-1, 0); q(BC, X-1, Y-1, 0, 90); q(BC, 0, Y-1, 0, 180); q(BC, 0, 0, 0, 270); q(BP, 2, 2, 0)
         [q(BR, x, y, 2.0) for x in range(X) for y in range(Y)]; [q(BL, x, -2.5) for x in (3, 4)]; [q(BP, x, -1) for x in (1, 3)]; [q(BR, x, -1, 2.0) for x in (1, 2, 3)]
         lamp((2, -.5, 1.8), COLD, 16, .1); lamp((2, 1.5, 1.7), COLD, 60, .15); drift([(5.4, 1.5, .9, 2.6, .5, 0), (-1, 2, .9, 2.6, .55, 0), (3.6, -3.1, 1.6, .7, .35, 0)]); body(.3, -2.0, 2.6); far(); return
-    if n[0] == "d" and n[1:] in ("air", "gate", "yard", "way", "hall", "plan", "pass", "feed"):
-        sc.eevee.shadow_pool_size = '1024'; DC.clear(); daughter(roof=n != "dplan"); X = {"dair": (12.5, -17, 3), "dgate": (10.9, -13.4, 3.0), "dyard": (-1.9, -10.2, 2.7), "dway": (1.75, -17.4, 3.0), "dhall": (11.9, 1.8, 2.5), "dpass": (-1.5, -4.9, -1.4), "dfeed": (.5, -7.4, 0), "dplan": (12.5, -17, 3)}[n]; o = body(*X); n == 'dfeed' and setattr(o.location, 'z', 3.65); print("STAT", n, sum(len(f)-2 for k, c in DC.items() for f in P[k].f*c), sum(DC.values()), dict(DC)); return
+    if n[0] == "d" and n[1:] in ("air", "gate", "yard", "way", "hall", "plan", "pass", "feed", "rear"):
+        sc.eevee.shadow_pool_size = '1024'; DC.clear(); daughter(roof=n != "dplan"); X = {"dair": (12.5, -17, 3), "dgate": (10.9, -13.4, 3.0), "dyard": (-1.9, -10.2, 2.7), "dway": (1.75, -17.4, 3.0), "dhall": (11.9, 1.8, 2.5), "dpass": (-1.5, -4.9, -1.4), "dfeed": (.5, -7.4, 0), "drear": (-3.3, 1.2, -1), "dplan": (12.5, -17, 3)}[n]; o = body(*X); n == 'dfeed' and setattr(o.location, 'z', 3.65); print("STAT", n, sum(len(f)-2 for k, c in DC.items() for f in P[k].f*c), sum(DC.values()), dict(DC)); return
     if n == "works": works(4.5, 0); body(-.72, -3.3, 2.9).location.z = .07
     if n == "shelter": shelter(0, 0); stand(4.75, -1.0, 1.9)
     if n == "both": works(-.9, 1.5); shelter(1.7, .6, yaw=-10); stand(.42, -3.0, 3.0)
     far()
-NIGHT = dict(dpass=((-4.0, -7.0, 1.75), (.2, -3.8, 1.75), 66), dfeed=((4.7, -9.6, 7.0), (.4, -3.3, 3.2), 50), dair=((29, -33, 15), (5.5, -4, 1.8), 40), dgate=((13.6, -19.5, 1.75), (10.2, -4, 3.4), 60), dyard=((-3.9, -12.9, 1.75), (.2, -2.0, 3.0), 66), dway=((-2.4, -21.5, 1.75), (.6, -4, 4.2), 56), dhall=((14.0, -7.2, 1.85), (9.0, -.9, 1.35), 74), dplan=((6, -6, 46), (6, -5.0, 0), 32), both=((.3, -8.6, 2.2), (-.5, 2, 2.75), 60), works=((5.4, -8.2, 1.75), (.6, .8, 3.3), 64), shelter=((.9, -5.3, 3.0), (2.15, .1, -.2), 52), kitp=((12.4, -22.5, 5.2), (12.4, 0, 1.7), 37), kitf=((11.9, -22, 6.6), (11.9, 0, 1.9), 38), kith=((8, -21, 4.6), (8, 0, 5.6), 38), kitb=((7.2, -13.0, 3.4), (7.2, 0, .95), 36), hut=((6.6, -6.4, 2.6), (2.3, .3, 1.0), 44))
+NIGHT = dict(dpass=((-4.0, -7.0, 1.75), (.2, -3.8, 1.75), 66), dfeed=((4.7, -9.6, 7.0), (.4, -3.3, 3.2), 50), dair=((29, -33, 15), (5.5, -4, 1.8), 40), dgate=((13.6, -19.5, 1.75), (10.2, -4, 3.4), 60), dyard=((-3.9, -12.9, 1.75), (.2, -2.0, 3.0), 66), dway=((-2.4, -21.5, 1.75), (.6, -4, 4.2), 56), dhall=((14.0, -7.2, 1.85), (9.0, -.9, 1.35), 74), dplan=((6, -6, 46), (6, -5.0, 0), 32), both=((.3, -8.6, 2.2), (-.5, 2, 2.75), 60), works=((5.4, -8.2, 1.75), (.6, .8, 3.3), 64), shelter=((.9, -5.3, 3.0), (2.15, .1, -.2), 52), kitp=((12.4, -22.5, 5.2), (12.4, 0, 1.7), 37), kitn=((9.6, -15.5, 11), (9.6, 0, .9), 40), drear=((-12.5, 3.2, 7.6), (.5, 3.6, 4.7), 50), kitf=((13.3, -24, 7.0), (13.3, 0, 1.9), 38), kith=((9.3, -23, 4.6), (9.3, 0, 5.4), 38), kitb=((7.2, -13.0, 3.4), (7.2, 0, .95), 36), hut=((6.6, -6.4, 2.6), (2.3, .3, 1.0), 44))
 V_ = {f"{a}_{t}": (a, *NIGHT[a], t) for a in NIGHT for t in ("day", "night")}; last = None
 for n, (w, a, b, fv, t) in V_.items():
     if WANT != "all" and n not in WANT.split(","): continue
