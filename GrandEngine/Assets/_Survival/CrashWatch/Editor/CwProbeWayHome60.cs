@@ -225,7 +225,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             { float t = Time.time; while ((CrashWatchSleepers.Made.Count == 0 || !CrashWatchRig.I.AxeLaid) && Time.time - t < 120f) yield return null; }
             if (CrashWatchRig.I == null || T == null || cb30 == null) { Say("the world did not come up"); Done(2); yield break; }
             sayPre = "[FORCED: machines removed; warmth and health NOT held] "; if (Rw62) SetHold62(false); hold60T = 0f; UnityEditor.EditorApplication.update -= Hold60; UnityEditor.EditorApplication.update += Hold60;
-            int seed = T.Seed; dir60 = Path.GetFullPath(Path.Combine(Application.dataPath, Rw62 ? (GridOnly62 ? $"../../reports/office/way-home-1/rework/grid_mended/seed{seed}/" : $"../../reports/office/way-home-1/rework/seed{seed}{(System.Environment.GetEnvironmentVariable("CW60_ONLY3") == "1" ? "_point3" : "")}/") : $"../../reports/office/way-home-1/seed{seed}/")); Directory.CreateDirectory(dir55 = dir60); shots55 = 0;
+            int seed = T.Seed; dir60 = Path.GetFullPath(Path.Combine(Application.dataPath, Rw62 ? (Sample62 ? $"../../reports/office/way-home-1/rework/sample/seed{seed}/" : GridOnly62 ? $"../../reports/office/way-home-1/rework/grid_mended/seed{seed}/" : $"../../reports/office/way-home-1/rework/seed{seed}{(System.Environment.GetEnvironmentVariable("CW60_ONLY3") == "1" ? "_point3" : "")}/") : $"../../reports/office/way-home-1/seed{seed}/")); Directory.CreateDirectory(dir55 = dir60); shots55 = 0;
             if (Rw62) Say($"=== OFFICE-WAY-HOME-1 REWORK seed {seed}: scripted input events, NOT a hand play. The scan, the map and the 20:00 still WITHOUT the hold (FORCED: machines removed only); the lines {(Hold62on ? "WITH the hold: FORCED (machines removed, warmth and health held)" : "WITHOUT the hold (the switch CW62_HOLD=0)")} ===");
             else Say($"=== OFFICE-WAY-HOME-1 seed {seed}: scripted input events, NOT a hand play; FORCED: the machines removed, nothing else; his warmth and health are NOT held ===");
             GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f);
@@ -270,7 +270,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 var gl = new List<(string, List<Vector3>)>();
                 foreach (var p in plan) { if (p.outP == null) continue; gl.Add(($"{p.name}_out", Points60(p.outP, 4))); if (!p.same && p.homeP != null) gl.Add(($"{p.name}_home", Points60(p.homeP, 4))); Say($"  GRID ONLY {p.name}: the way home by the grid: {(p.same ? Steepest62(Enumerable.Reverse(p.outP).ToList()) : Steepest62(p.homeP))}"); }
-                if (seed == 1) { SetHold62(true); yield return FaceRows62(); }
+                if (Sample62) { SetHold62(true); yield return BackOut62(seed); if (seed == 1) yield return FaceRows62(); }
+                else if (seed == 1) { SetHold62(true); yield return FaceRows62(); }
                 Map60(dir60 + $"map_seed{seed}.txt", hb, wake, tree, gl, camp.Concat(campLive.Where(l => !camp.Any(c => (c - l).sqrMagnitude < 0.01f))).ToList(), campLive);
                 Say($"RESULT cw60 grid only seed {seed} (step rule {(StepMend62 ? "MENDED: the game's slope reading only" : "old")}): done"); Done(0); yield break;
             }

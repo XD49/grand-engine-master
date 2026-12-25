@@ -23,7 +23,40 @@ namespace GE.Survival.CrashWatch.EditorTools
         // the mended step rule (the Lead 12-26, d): he walked over both steps the grid refused (seed 1 E and W, W alone, 3 of 3 with Space too), so the grid
         // keeps only the game's own refusal: MoveBody's slope reading over 0.75 m at the 50 deg cap. CW62_STEP=old keeps the one-cell step test as well.
         static bool StepMend62 => Rw62 && System.Environment.GetEnvironmentVariable("CW62_STEP") != "old";
-        static bool GridOnly62 => Rw62 && System.Environment.GetEnvironmentVariable("CW62_GRIDONLY") == "1";
+        static bool GridOnly62 => Rw62 && (System.Environment.GetEnvironmentVariable("CW62_GRIDONLY") == "1" || Sample62);
+        // CW62_SAMPLE=1 (the Lead 12-26, option b): grid only, then WITH the hold: the back-out at every place he was held in the rework runs, and on seed 1
+        // the face rows named in CW62_ROWS (z list) only. After every stop: S held 2 s, then W (the mouse turned) back the way he came; 3 m away = came free.
+        static bool Sample62 => Rw62 && System.Environment.GetEnvironmentVariable("CW62_SAMPLE") == "1";
+        static bool free62;
+        static IEnumerator Free62(string what, Vector3 away)
+        {
+            var pl = T.Player.transform; var p0 = pl.position;
+            yield return GateInput.LookAt(T.Camera, pl.position + Flat(pl.position - away).normalized * 5f + Vector3.up * 1.2f, 0.6f, 200);
+            GateInput.Hold(Key.S, true); yield return Seconds(2f); GateInput.Hold(Key.S, false); yield return Seconds(0.3f);
+            float sBack = Flat(pl.position - p0).magnitude;
+            yield return Straight62(away, 0.6f, 10f);
+            float d = Flat(pl.position - p0).magnitude; free62 = d >= 3f;
+            Say($"  {what} BACK OUT: S held 2 s (facing the way he was going): moved {sBack:0.00} m; then W toward ({away.x:0.0}, {away.z:0.0}), the mouse turned to it, no jump, up to 10 s: now at ({pl.position.x:0.0}, {pl.position.z:0.0}), {d:0.00} m from where he stopped -> {(free62 ? "dead end, came free" : "HELD, did not come free")}");
+        }
+        // the places he was held in the rework runs (591b02bac): (what, where he was held, the point he was going to)
+        static IEnumerator BackOut62(int seed)
+        {
+            var list = seed == 1 ? new[] { ("seed 1 E back (the face)", new Vector3(22.4f, 0, -157.9f), new Vector3(20.2f, 0, -157.6f)), ("seed 1 NW back (the nose pinch)", new Vector3(-23.3f, 0, -151.6f), new Vector3(-22.8f, 0, -152.8f)), ("seed 1 W back (the nose pinch)", new Vector3(-24.1f, 0, -152.7f), new Vector3(-22.8f, 0, -153.6f)) }
+                     : seed == 2 ? new[] { ("seed 2 SE out", new Vector3(50.0f, 0, -132.3f), new Vector3(50.9f, 0, -131.7f)) }
+                     : new[] { ("seed 3 NE out (the nose)", new Vector3(38.5f, 0, -106.6f), new Vector3(39.5f, 0, -107.2f)), ("seed 3 N back (the nose)", new Vector3(34.8f, 0, -104.6f), new Vector3(36.0f, 0, -105.7f)) };
+            var pl = T.Player.transform; int k = 0;
+            foreach (var (what, held, to) in list)
+            {
+                k++; var dir = Flat(to - held).normalized; var start = held - dir * 3f; var far = to + dir * 1.5f;
+                yield return Place62(start, $"{what}: 3 m before where he was held, on the way he came"); pl = T.Player.transform;
+                yield return GateInput.LookAt(T.Camera, far + Vector3.up * (CrashWatchRig.I.StandY(far.x, far.z) + 1.2f), 0.8f, 200);
+                yield return Straight62(far, 0.5f, 10f); bool past = go30Ok || Vector3.Dot(Flat(pl.position - held), dir) > 1.0f;
+                var st = pl.position;
+                Say($"  HOLD {what}: held there in the rework at ({held.x:0.0}, {held.z:0.0}); now W held toward ({far.x:0.0}, {far.z:0.0}) for up to 10 s: {(past ? "GOT PAST this time" : "stopped")} at ({st.x:0.0}, {st.z:0.0}), {Flat(st - held).magnitude:0.0} m from the place in the rework; {Slope60(pl)}");
+                yield return Snap55($"hold{k}_stop", $"{what}: where he stopped (W held toward ({far.x:0.0}, {far.z:0.0})); FORCED: placed, warmth and health held");
+                if (!past) { yield return Free62($"HOLD {what}", start); yield return Snap55($"hold{k}_after", $"{what}: after S 2 s and W back the way he came ({(free62 ? "came free" : "HELD")}); FORCED: placed, warmth and health held"); }
+            }
+        }
         static void SetHold62(bool on)
         {
             hold62 = on; UnityEditor.EditorApplication.update -= Hold62; if (on) UnityEditor.EditorApplication.update += Hold62;
@@ -208,15 +241,25 @@ namespace GE.Survival.CrashWatch.EditorTools
             var openRows = rows.Where(q => q.open && q.steep >= 35f).ToList();
             var outside = openRows.Where(q => q.z > -100f || q.z < -200f).ToList();
             Say($"  FACE: rows {rows.Count} from z {rows.First().z:0} to z {rows.Last().z:0}; open rows (a reading of 35 deg or more and straight west open) {openRows.Count}: {string.Join(", ", openRows.Select(q => q.z.ToString("0")))}; of them north of -100 or south of -200: {outside.Count}");
-            var walk = openRows.Count <= 40 ? openRows : outside.Count <= 40 ? outside : null;
+            var only = (System.Environment.GetEnvironmentVariable("CW62_ROWS") ?? "").Split(new[] { ',', ' ' }, System.StringSplitOptions.RemoveEmptyEntries).Select(float.Parse).ToList();
+            if (only.Count > 0) foreach (var z in only.Where(z => !openRows.Any(q => Mathf.Approximately(q.z, z)))) Say($"  FACE: the named row z {z:0} is NOT open by the grid");
+            var walk = only.Count > 0 ? openRows.Where(q => only.Any(z => Mathf.Approximately(q.z, z))).ToList() : openRows.Count <= 40 ? openRows : outside.Count <= 40 ? outside : null;
+            if (only.Count > 0) Say($"  FACE: the Lead's sample: {walk.Count} rows: {string.Join(", ", walk.Select(q => q.z.ToString("0")))}; the other {openRows.Count - walk.Count} open rows: open by the grid, not walked");
             if (walk == null) { Say("  FACE: more than 40 open rows: NOT walked (the count and the list go to the Lead first)"); yield break; }
             var pl = T.Player.transform; int over = 0;
-            foreach (var q in walk)
+            var done = new HashSet<float>();
+            for (int wi = 0; wi < walk.Count; wi++)
             {
+                var q = walk[wi]; if (!done.Add(q.z)) continue;
                 yield return Place62(new Vector3(q.xf + 6f, 0f, q.z), $"the foot of face row z {q.z:0}, 6 m east of the face");
                 var to = new Vector3(q.xf - 6f, 0f, q.z); yield return GateInput.LookAt(T.Camera, to + Vector3.up * (H(to.x, to.z) + 1.2f - pl.position.y + pl.position.y), 1.0f, 200);
                 float y0 = pl.position.y; yield return Straight62(to, 0.6f, 25f); bool ok = go30Ok; if (ok) over++;
-                Say($"  FACE WALK z {q.z:0}: W held west (the mouse on the row's far point, no way round, no jump): {(ok ? "OVER the face" : $"NOT over: stopped at x {pl.position.x:0.00}, {pl.position.x - q.xf:+0.00;-0.00} m from the face")}; {pl.position.y - y0:+0.00;-0.00} m up; off the row by {pl.position.z - q.z:+0.00;-0.00} m; {Slope60(pl)}");
+                Say($"  FACE WALK z {q.z:0} (the grid's steepest reading going west {q.steep:0} deg{Cap62(q.steep)}): W held west (the mouse on the row's far point, no way round, no jump): {(ok ? "OVER the face" : $"NOT over: stopped at ({pl.position.x:0.00}, {pl.position.z:0.00}), {pl.position.x - q.xf:+0.00;-0.00} m from the face")}; {pl.position.y - y0:+0.00;-0.00} m up; off the row by {pl.position.z - q.z:+0.00;-0.00} m; {Slope60(pl)}");
+                if (!ok && Sample62)
+                {
+                    yield return Free62($"FACE WALK z {q.z:0}", new Vector3(q.xf + 6f, 0f, q.z));
+                    if (!free62) foreach (var nz in new[] { q.z + 1f, q.z - 1f }) { var nb = openRows.FirstOrDefault(o => Mathf.Approximately(o.z, nz)); if (nb.xf != 0f && !done.Contains(nz) && !walk.Any(o => Mathf.Approximately(o.z, nz))) { walk.Add(nb); Say($"  FACE: HELD at z {q.z:0}, so the open row beside it z {nz:0} is walked too"); } }
+                }
             }
             Say($"  FACE WALKS: {walk.Count} rows walked, {over} over the face");
             yield return Fresh60("after the face rows: back to the start (the rows end outside the grid)");
