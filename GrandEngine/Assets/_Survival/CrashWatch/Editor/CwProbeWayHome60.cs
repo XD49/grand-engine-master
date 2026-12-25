@@ -198,8 +198,8 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator Fresh60(string why)
         {
             int n = CrashWatchRestart.Count; Say($"  FRESH START ({why}): the game's own restart (CrashWatchRestart.Go, what Alt+R calls); the same seed");
-            CrashWatchRestart.Go("office way-home: " + why);
-            { float t = Time.time; while ((CrashWatchRestart.Count == n || CrashWatchRestart.Busy) && Time.realtimeSinceStartup - t < 120f) yield return null; }
+            bool went = CrashWatchRestart.Go("office way-home: " + why); if (!went) Say("  the restart REFUSED (CrashWatchRestart.Go returned false)");
+            { float t = Time.realtimeSinceStartup; while ((CrashWatchRestart.Count == n || CrashWatchRestart.Busy) && Time.realtimeSinceStartup - t < 120f) yield return null; }
             yield return Settle55(240f); GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f); yield return Ready60("after the restart");
         }
         static IEnumerator AfterDeath60()
@@ -293,6 +293,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 for (int tryN = 1; tryN <= 2; tryN++)
                 {
                     if (Dead30) yield return AfterDeath60();
+                    else yield return Fresh60($"line {pln.name}, try {tryN}: every try from the same start (warmth 100, the hull fire as the game lays it)");
                     pl = T.Player.transform; r = CrashWatchRig.I;
                     // to his hull place, by the grid's way home, then warm by the game's own fire
                     if (Flat(pl.position - hb).magnitude > 1.5f)
@@ -302,7 +303,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                         else { yield return Way55(hb, 0.8f, 180f); Say($"  2 LINE {pln.name} (try {tryN}): to his hull place first (the game's way, not on the grid): {(go30Ok ? "there" : "NOT there")}; {Warm60()}"); }
                         if (Dead30) continue;
                     }
-                    { float w0 = cb30.Warmth, t = Time.time; while (!Dead30 && cb30.Warmth < 95f && Time.time - t < 90f) yield return null; Say($"  2 LINE {pln.name} (try {tryN}): at his hull place by the fire {Time.time - t:0} s: warmth {w0:0} to {cb30.Warmth:0}; {FireSafe59(r)}"); }
+                    { float w0 = cb30.Warmth, t = Time.time; while (!Dead30 && cb30.Warmth < 95f && Time.time - t < 30f) yield return null; Say($"  2 LINE {pln.name} (try {tryN}): at his hull place by the fire {Time.time - t:0} s: warmth {w0:0} to {cb30.Warmth:0}; {FireSafe59(r)}"); }
                     if (Dead30) continue;
                     // out
                     var start = pl.position; yield return Walk60(Points60(pln.outP), 150f); bool outOk = go30Ok; float outM = walkM60, outS = walkS60; string outHeld = held60;
