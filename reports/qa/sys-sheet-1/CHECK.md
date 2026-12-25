@@ -1,3 +1,25 @@
+# Check: the start hour's limits, 19 to 21
+
+**PASS.** The sheet, its spare copy and the page now all say 19 to 21, and the two notes of my last check are in the page.
+
+Checked at `326f36eb4`, against the code at `1f88dd04e` and the loader at `948b4c29f`. No Unity. Newest park note: add 221.
+
+**One thing to know, not a fault:** a wrong hour refuses the whole file, not only that row (`CrashWatchSheet.cs`, `Parse`). The game then keeps all its own numbers, and the panel names the row. So one start hour of 12 switches off every other change in the sheet too.
+
+**Holds up (each read by me):**
+- One row changed in `numbers.csv`: the limits, 0 and 24 to 19 and 21. The value stays 20.
+- The spare copy says the same in the tabs "World" and "To game".
+- The loader reads the limits from the file, so no code has to change for them. 19 and 21 themselves are accepted.
+- The list "Before a wider range is safe" names every place I found that goes wrong outside 19 to 21: lines 906 and 429, the fires' hours, the patrols, and the gate cw34.
+- The page says cw34 wants 19:54 to 20:36. So 19 and 21 are safe for the fires but turn that gate red.
+- The changed test now also holds the two limits.
+
+**Closed:** notes 1, 2 and 3 of the check below.
+
+**Not proved:** nothing was run in the game. The try with 12 in the live Google Sheet is Systems' word. I did not run `test.py`.
+
+## Older check
+
 # Check: the start hour in the balance sheet (page START-HOUR)
 
 **PASS WITH NOTES.** The sheet now says 20, and every code line the page quotes says what the page says. The notes are small.
