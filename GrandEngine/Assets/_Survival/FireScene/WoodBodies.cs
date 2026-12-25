@@ -18,7 +18,7 @@ namespace GE.Survival.FireScene
     public sealed class WoodBody : IRestPiece
     {
         public readonly WoodPiece P; internal GameObject Go; internal Rigidbody Rb; internal MeshCollider[] Caps; internal float[] CapR;
-        internal WoodBodies Owner; internal float QuietS, AwakeS, Y0, E0; internal bool HeldNow;
+        internal WoodBodies Owner; internal float QuietS, AwakeS, Y0; internal bool HeldNow;
         public WoodBody(WoodPiece p) { P = p; }
         public string Kind => P.Kind;
         public Vector3 A => P.A;
@@ -44,10 +44,6 @@ namespace GE.Survival.FireScene
         public const float QuietMs = 0.04f, QuietRad = 0.4f, QuietHoldS = 0.4f, CreepS = 8f;
         // split and branchy wood is not round: it barely rolls about its own length (a round, a sawn disc, rolls more); kept per step
         public const float RollKeep = 0.2f, RoundRollKeep = 0.9f;
-        // CRIB-1 (Lead 12-26): settling wood is never thrown. A burnt-down branch wedged between logs was flung end over end by the push
-        // that takes two overlapping pieces apart (its tip from the snow to 0.95 m in a quarter of a second, over a still pile). In one
-        // step a piece may gain the speed its own fall gives it, or go up to this much (m/s, of the whole piece), no more. 0: no limit
-        public float PushMs = 0.5f; public int Calmed;
         public const float ShrinkM = 0.01f, ShrinkShare = 0.1f; // a capsule resized (and what rests on it woken) at this much burned off
         readonly WoodFire w; readonly Func<float, float, float> floor; readonly Func<WoodPiece> dragged;
         public readonly List<WoodBody> List = new List<WoodBody>();
@@ -242,14 +238,14 @@ namespace GE.Survival.FireScene
             if (awake > 0)
             {
                 padsUsed = 0;
-                foreach (var b in List) if (b.Awake) { b.Y0 = b.Rb.position.y; NoRoll(b); Pads(b); b.E0 = Moving(b.Rb); }
+                foreach (var b in List) if (b.Awake) { b.Y0 = b.Rb.position.y; NoRoll(b); Pads(b); }
                 for (int k = padsUsed; k < pads.Count; k++) if (pads[k].gameObject.activeSelf) pads[k].gameObject.SetActive(false);
                 PadsMax = Mathf.Max(PadsMax, padsUsed);
                 phys.Simulate(dt);
                 foreach (var b in List)
                 {
                     if (!b.Awake) continue;
-                    Calm(b); float y1 = b.Rb.position.y; OnFloor(b); float y2 = b.Rb.position.y;
+                    float y1 = b.Rb.position.y; OnFloor(b); float y2 = b.Rb.position.y;
                     if (y1 - b.Y0 > 0.002f) { UpBySim++; if (y1 - b.Y0 > UpSimMaxM) { UpSimMaxM = y1 - b.Y0; UpWhy = $"{b.Kind} {b.P.Id} pushed up {UpSimMaxM:0.000} m in one step by the simulation"; } }
                     if (y2 - y1 > 0.002f) { UpByFloor++; if (y2 - y1 > UpFloorMaxM) UpFloorMaxM = y2 - y1; }
                     ModelFromBody(b);
@@ -260,18 +256,6 @@ namespace GE.Survival.FireScene
             }
             Rest.Step();
             sw.Stop(); Ms = (float)sw.Elapsed.TotalMilliseconds; if (Ms > MsMax) MsMax = Ms; MsSum += Ms; MsN++;
-        }
-
-        // the energy of its movement over its mass (J/kg)
-        static float Moving(Rigidbody rb)
-        {
-            var w = Quaternion.Inverse(rb.rotation * rb.inertiaTensorRotation) * rb.angularVelocity; var i = rb.inertiaTensor;
-            return 0.5f * rb.linearVelocity.sqrMagnitude + 0.5f * (i.x * w.x * w.x + i.y * w.y * w.y + i.z * w.z * w.z) / rb.mass;
-        }
-        void Calm(WoodBody b)
-        {
-            if (PushMs <= 0f) return; float e = Moving(b.Rb), may = Mathf.Max(0.5f * PushMs * PushMs, b.E0 + 9.81f * Mathf.Max(0f, b.Y0 - b.Rb.position.y) + 0.001f); if (e <= may) return;
-            float k = Mathf.Sqrt(may / e); b.Rb.linearVelocity *= k; b.Rb.angularVelocity *= k; Calmed++;
         }
 
         // headless tests step the bodies in edit mode, where Destroy is not allowed
