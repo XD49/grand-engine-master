@@ -219,7 +219,7 @@ namespace GE.Survival.AnimMix
             float ahead = Vector3.Dot(to, l.Into);
             float aside = Vector3.Dot(to, Vector3.Cross(Vector3.up, l.Into));
             bool there = LedgeFind.Down(Query(), l.Crest + l.Into * 0.03f + Vector3.up * 0.3f, 0.6f, out var p, out _, out _) && Mathf.Abs(p.y - l.Crest.y) < 0.12f;
-            // a machine or a new block may stand there since he jumped
+            // a new block may stand there since he jumped (not a machine: he walks through those, so Room passes them)
             bool room = LedgeFind.Room(Query(), l.Stand);
             if (!there || !room || ahead < 0f || ahead > S.ledge.reach || Mathf.Abs(aside) > S.ledge.keepAsideM || !Faces(l.Into))
             {

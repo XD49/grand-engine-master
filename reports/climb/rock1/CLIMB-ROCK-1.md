@@ -29,7 +29,8 @@ Six tries from each side, by the bot, on the game's own climbing. Numbers: `gate
 - `catch_1` to `catch_3`, from the side, no fog: 20 frames after the catch (a), 45 (b) and 100 (c).
 - **The pictures do not show that the movement looks right.** They show that he gets up. In (a) and (b) no hand is seen gripping the edge and he is bent double. The rifle stands off his back. In (c) he is on his feet, but his head is out of the picture.
 - **It is on by default.** The switch is `catchKeep` in the climb settings.
-- **Not tested:** a real machine standing on the ledge, a ledge taken away while he is in the air, and a player's hand.
+- **A machine standing on the ledge is not noticed.** He walks through every machine, and the room check passes what he walks through. Only solid things like a block stop him.
+- **Not tested:** a ledge taken away while he is in the air, and a player's hand.
 
 ## The pictures
 - `pic_*_front25` and `pic_*_left25` are from 25 m, `pic_find` is at the find.
@@ -40,6 +41,6 @@ Six tries from each side, by the bot, on the game's own climbing. Numbers: `gate
 
 ## Checks
 - The crag gate is red, 3 lines: the search stops at 9.0 m, and the top is not reached from either side. That is the finding, the same as before.
-- The full climb gate PASSED on the repair (`../logs/climb_gate_catch_repair.txt`), and again with the room check and the leg fix (`../logs/climb_gate_final.txt`). `../gate_full.txt` is from older code.
+- The full climb gate PASSED on the repair (`../runs/climb_gate_catch_repair.txt`), and again with the room check and the leg fix (`../runs/climb_gate_final.txt`). `../gate_full.txt` is from older code.
 - The crag tries and the search above were not run again after the room check and the leg fix. Only the catch grid was.
-- **The older climb gate (ANIM-2) is red with 65 lines.** I ran it with the repair off and on: the same 65 lines, word for word (`../logs/anim2_gate_catch_on.txt` and `_off.txt`). The list saved in the repository has 54, from older code; I have not traced the difference.
+- **The older climb gate (ANIM-2) is red with 65 lines.** I ran it with the repair off and on: the same 65 lines, word for word (`../runs/anim2_gate_catch_on.txt` and `_off.txt`). The list saved in the repository has 54, from older code; I have not traced the difference.

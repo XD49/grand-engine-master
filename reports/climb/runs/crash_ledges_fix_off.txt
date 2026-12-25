@@ -1,0 +1,154 @@
+the climber: gear False, slopes without gear True, hands state False
+round his start (45 m): 137 places with a ledge, 101 places at the foot of steep ground
+01 boulder 2.54 m: climbs 1, he went up 2.76 m; up 2.77 m by 'climb wall up' (clip made for 2.59 m: +0.18 m made up), top 7 deg, depth 1.0 m, face 86 deg | 0.00 s walk | 0.02 s climb wall up | 1.13 s climb braced to crouch | 2.55 s climb crouch to stand rifle | 3.62 s ? (out) | 3.83 s walk
+      left toe: highest -0.23 m over his hips at 0.53 s 'climb wall up'; fastest 11 cm in a frame at 1.27 s 'climb braced to crouch'
+      right toe: highest -0.27 m over his hips at 1.08 s 'climb wall up'; fastest 6 cm in a frame at 2.58 s 'climb crouch to stand rifle'
+      left knee: highest +0.12 m over his hips at 1.65 s 'climb braced to crouch'; fastest 8 cm in a frame at 1.72 s 'climb braced to crouch'
+      right knee: highest +0.07 m over his hips at 1.08 s 'climb wall up'; fastest 6 cm in a frame at 3.82 s '? (out)'
+02 boulder 2.04 m: climbs 1, he went up 2.17 m; up 1.73 m by 'climb low b' (clip made for 2.09 m: -0.36 m made up), top 7 deg, depth 1.0 m, face 84 deg | 0.00 s walk | 0.02 s air | 0.22 s climb low b | 1.53 s ? (out) | 1.87 s walk
+      left toe: highest -0.52 m over his hips at 1.13 s 'climb low b'; fastest 8 cm in a frame at 1.22 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.72 s 'climb low b'; fastest 9 cm in a frame at 1.42 s 'climb low b'
+      left knee: highest -0.23 m over his hips at 1.37 s 'climb low b'; fastest 6 cm in a frame at 0.02 s 'air'
+      right knee: highest +0.00 m over his hips at 0.77 s 'climb low b'; fastest 8 cm in a frame at 1.42 s 'climb low b'
+03 HULL_Mid 2.99 m: climbs 1, he went up 4.01 m; up 3.16 m by 'climb wall up' (clip made for 2.59 m: +0.57 m made up), top 44 deg (hands), depth 1.0 m, face 89 deg | 0.00 s walk | 0.02 s climb wall up | 1.22 s climb braced to crouch | 2.63 s ? (out) | 2.97 s walk
+      left toe: highest -0.23 m over his hips at 3.18 s 'walk'; fastest 20 cm in a frame at 1.28 s 'climb braced to crouch'
+      right toe: highest -0.27 m over his hips at 1.15 s 'climb wall up'; fastest 8 cm in a frame at 0.93 s 'climb wall up'
+      left knee: highest +0.12 m over his hips at 1.73 s 'climb braced to crouch'; fastest 19 cm in a frame at 3.15 s 'walk'
+      right knee: highest +0.08 m over his hips at 1.13 s 'climb wall up'; fastest 6 cm in a frame at 0.95 s 'climb wall up'
+04 DEB_Mid_SeatsL 0.55 m: climbs 0, he went up 0.62 m; low top (0.58 m): the jump | 0.00 s walk | 0.02 s air | 0.62 s walk
+      left toe: highest -0.57 m over his hips at 0.60 s 'air'; fastest 5 cm in a frame at 0.90 s 'walk'
+      right toe: highest -0.51 m over his hips at 0.43 s 'air'; fastest 6 cm in a frame at 0.88 s 'walk'
+      left knee: highest -0.20 m over his hips at 0.43 s 'air'; fastest 11 cm in a frame at 0.90 s 'walk'
+      right knee: highest -0.14 m over his hips at 0.43 s 'air'; fastest 9 cm in a frame at 0.90 s 'walk'
+05 boulder 1.49 m: climbs 1, he went up 1.59 m; up 1.64 m by 'climb low b' (clip made for 2.09 m: -0.45 m made up), top 7 deg, depth 1.0 m, face 84 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 8 cm in a frame at 1.43 s 'walk'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 8 cm in a frame at 0.58 s 'climb low b'
+      left knee: highest -0.32 m over his hips at 1.48 s 'walk'; fastest 12 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.00 m over his hips at 0.57 s 'climb low b'; fastest 5 cm in a frame at 1.08 s '? (out)'
+06 MRK_Bench_Pallet 0.78 m: climbs 1, he went up 0.91 m; up 0.94 m by 'climb low b' (clip made for 2.09 m: -1.15 m made up), top 0 deg, depth 1.0 m, face 90 deg | 0.00 s walk | 0.02 s climb low b | 1.32 s ? (out) | 1.53 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 8 cm in a frame at 1.73 s 'walk'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 9 cm in a frame at 1.22 s 'climb low b'
+      left knee: highest -0.22 m over his hips at 1.17 s 'climb low b'; fastest 7 cm in a frame at 1.40 s '? (out)'
+      right knee: highest +0.00 m over his hips at 0.57 s 'climb low b'; fastest 8 cm in a frame at 1.22 s 'climb low b'
+07 DEB_Mid_SeatsR 0.61 m: climbs 0, he went up 0.65 m; low top (0.59 m): the jump | 0.00 s walk | 0.02 s air | 0.62 s walk
+      left toe: highest -0.57 m over his hips at 0.60 s 'air'; fastest 6 cm in a frame at 0.87 s 'walk'
+      right toe: highest -0.51 m over his hips at 0.43 s 'air'; fastest 4 cm in a frame at 0.22 s 'air'
+      left knee: highest -0.20 m over his hips at 0.43 s 'air'; fastest 9 cm in a frame at 0.02 s 'air'
+      right knee: highest -0.14 m over his hips at 0.43 s 'air'; fastest 5 cm in a frame at 0.02 s 'air'
+08 boulder 1.19 m: climbs 1, he went up 1.42 m; up 1.35 m by 'climb low b' (clip made for 2.09 m: -0.74 m made up), top 7 deg, depth 1.0 m, face 94 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 8 cm in a frame at 1.43 s 'walk'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 8 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.27 m over his hips at 1.50 s 'walk'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.00 m over his hips at 0.57 s 'climb low b'; fastest 5 cm in a frame at 1.10 s '? (out)'
+09 DEB_Crate_24 0.94 m: climbs 1, he went up 1.18 m; up 1.10 m by 'climb low b' (clip made for 2.09 m: -0.99 m made up), top 4 deg, depth 1.0 m, face 90 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 8 cm in a frame at 1.43 s 'walk'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 10 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.35 m over his hips at 1.00 s 'climb low b'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.00 m over his hips at 0.57 s 'climb low b'; fastest 6 cm in a frame at 0.62 s 'climb low b'
+10 DEB_Panel_26 0.50 m: climbs 0, he went up 0.28 m; no climb: too narrow (0.73 m) | 0.00 s walk | 0.02 s air | 0.35 s walk
+      left toe: highest -0.27 m over his hips at 5.23 s 'walk'; fastest 12 cm in a frame at 3.07 s 'walk'
+      right toe: highest -0.25 m over his hips at 1.40 s 'walk'; fastest 12 cm in a frame at 3.00 s 'walk'
+      left knee: highest +0.11 m over his hips at 5.27 s 'walk'; fastest 9 cm in a frame at 3.03 s 'walk'
+      right knee: highest +0.12 m over his hips at 1.45 s 'walk'; fastest 9 cm in a frame at 3.00 s 'walk'
+11 DEB_Crate_27 0.85 m: climbs 1, he went up 1.06 m; up 1.01 m by 'climb low b' (clip made for 2.09 m: -1.08 m made up), top 3 deg, depth 1.0 m, face 90 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 8 cm in a frame at 1.42 s 'walk'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 7 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.35 m over his hips at 1.00 s 'climb low b'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.00 m over his hips at 0.58 s 'climb low b'; fastest 5 cm in a frame at 1.08 s '? (out)'
+12 ENG_Nacelle 1.64 m: climbs 1, he went up 2.08 m; up 1.78 m by 'climb low b' (clip made for 2.09 m: -0.31 m made up), top 29 deg, depth 1.0 m, face 101 deg | 0.00 s walk | 0.02 s climb low b | 1.33 s ? (out) | 1.67 s walk
+      left toe: highest -0.50 m over his hips at 1.42 s '? (out)'; fastest 9 cm in a frame at 0.98 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 10 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.08 m over his hips at 1.42 s '? (out)'; fastest 6 cm in a frame at 1.45 s '? (out)'
+      right knee: highest -0.01 m over his hips at 0.55 s 'climb low b'; fastest 10 cm in a frame at 2.00 s 'walk'
+13 boulder 0.49 m: climbs 0, he went up -2.11 m; no climb: too narrow (0.59 m) | 0.00 s walk | 0.02 s air | 0.23 s walk | 2.07 s air | 2.33 s walk
+      left toe: highest -0.61 m over his hips at 0.48 s 'walk'; fastest 10 cm in a frame at 1.58 s 'walk'
+      right toe: highest -0.55 m over his hips at 1.02 s 'walk'; fastest 10 cm in a frame at 0.42 s 'walk'
+      left knee: highest -0.21 m over his hips at 0.48 s 'walk'; fastest 10 cm in a frame at 2.23 s 'air'
+      right knee: highest -0.17 m over his hips at 1.05 s 'walk'; fastest 8 cm in a frame at 0.42 s 'walk'
+14 ENG_Nacelle 1.96 m: climbs 0, he went up 0.09 m; no climb: steep slope | 0.00 s walk | 0.02 s air | 0.65 s walk
+      left toe: highest -0.55 m over his hips at 0.63 s 'air'; fastest 8 cm in a frame at 0.03 s 'air'
+      right toe: highest -0.51 m over his hips at 0.35 s 'air'; fastest 8 cm in a frame at 0.03 s 'air'
+      left knee: highest -0.20 m over his hips at 0.65 s 'walk'; fastest 7 cm in a frame at 0.03 s 'air'
+      right knee: highest -0.14 m over his hips at 0.35 s 'air'; fastest 9 cm in a frame at 0.03 s 'air'
+15 edge_rock 0.97 m: climbs 1, he went up 1.16 m; up 1.12 m by 'climb low b' (clip made for 2.09 m: -0.97 m made up), top 0 deg, depth 1.0 m, face 90 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 7 cm in a frame at 1.00 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 8 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.32 m over his hips at 0.02 s 'climb low b'; fastest 12 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.00 m over his hips at 0.57 s 'climb low b'; fastest 5 cm in a frame at 1.08 s '? (out)'
+16 DEB_Crate_36 0.83 m: climbs 0, he went up -0.36 m; no climb: nothing | 0.00 s walk | 0.02 s air | 0.68 s walk
+      left toe: highest -0.55 m over his hips at 0.67 s 'air'; fastest 12 cm in a frame at 3.00 s 'walk'
+      right toe: highest -0.51 m over his hips at 0.35 s 'air'; fastest 15 cm in a frame at 3.00 s 'walk'
+      left knee: highest -0.15 m over his hips at 0.82 s 'walk'; fastest 8 cm in a frame at 2.03 s 'walk'
+      right knee: highest -0.14 m over his hips at 0.35 s 'air'; fastest 8 cm in a frame at 3.00 s 'walk'
+17 DEB_Wheel_05 0.92 m: climbs 0, he went up -0.63 m; no climb down: less than 1.5 m clear out from the edge (a gap: he walks off, or Space jumps it) | 0.00 s walk | 0.02 s air | 0.48 s walk | 1.10 s air | 1.30 s walk
+      left toe: highest -0.51 m over his hips at 0.65 s 'walk'; fastest 10 cm in a frame at 0.60 s 'walk'
+      right toe: highest -0.51 m over his hips at 0.35 s 'air'; fastest 12 cm in a frame at 1.58 s 'walk'
+      left knee: highest -0.03 m over his hips at 0.65 s 'walk'; fastest 11 cm in a frame at 1.27 s 'air'
+      right knee: highest -0.14 m over his hips at 0.35 s 'air'; fastest 14 cm in a frame at 1.27 s 'air'
+18 WING_Piece 1.19 m: climbs 1, he went up 1.28 m; up 1.34 m by 'climb low b' (clip made for 2.09 m: -0.75 m made up), top 8 deg, depth 1.0 m, face 82 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 7 cm in a frame at 1.00 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 8 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.29 m over his hips at 0.03 s 'climb low b'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.00 m over his hips at 0.57 s 'climb low b'; fastest 5 cm in a frame at 1.08 s '? (out)'
+19 WING_Piece 1.32 m: climbs 1, he went up 1.41 m; up 1.47 m by 'climb low b' (clip made for 2.09 m: -0.62 m made up), top 8 deg, depth 1.0 m, face 82 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.52 m over his hips at 0.93 s 'climb low b'; fastest 7 cm in a frame at 1.00 s 'climb low b'
+      right toe: highest -0.28 m over his hips at 0.52 s 'climb low b'; fastest 8 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.26 m over his hips at 0.02 s 'climb low b'; fastest 7 cm in a frame at 1.02 s '? (out)'
+      right knee: highest -0.01 m over his hips at 0.57 s 'climb low b'; fastest 5 cm in a frame at 1.08 s '? (out)'
+20 DEB_Panel_25 0.67 m: climbs 1, he went up 0.56 m; up 0.86 m by 'climb low b' (clip made for 2.09 m: -1.23 m made up), top 30 deg, depth 1.0 m, face 150 deg | 0.00 s walk | 0.02 s climb low b | 1.02 s ? (out) | 1.23 s walk
+      left toe: highest -0.34 m over his hips at 0.88 s 'climb low b'; fastest 8 cm in a frame at 0.77 s 'climb low b'
+      right toe: highest -0.19 m over his hips at 0.52 s 'climb low b'; fastest 9 cm in a frame at 0.60 s 'climb low b'
+      left knee: highest -0.26 m over his hips at 1.55 s 'walk'; fastest 8 cm in a frame at 1.02 s '? (out)'
+      right knee: highest +0.04 m over his hips at 0.57 s 'climb low b'; fastest 5 cm in a frame at 1.25 s 'walk'
+21 DEB_Panel_25 0.79 m: climbs 0, he went up 0.87 m; no climb: too thin (0.67 m) | 0.00 s walk
+      left toe: highest -0.42 m over his hips at 3.95 s 'walk'; fastest 5 cm in a frame at 2.78 s 'walk'
+      right toe: highest -0.40 m over his hips at 4.78 s 'walk'; fastest 7 cm in a frame at 1.92 s 'walk'
+      left knee: highest -0.08 m over his hips at 3.95 s 'walk'; fastest 5 cm in a frame at 4.98 s 'walk'
+      right knee: highest -0.05 m over his hips at 4.82 s 'walk'; fastest 5 cm in a frame at 0.13 s 'walk'
+22 DEB_Wheel_32 1.11 m: climbs 0, he went up -0.58 m; no climb: too narrow (0.98 m) | 0.00 s walk
+      left toe: highest -0.47 m over his hips at 0.25 s 'walk'; fastest 10 cm in a frame at 0.30 s 'walk'
+      right toe: highest -0.61 m over his hips at 3.57 s 'walk'; fastest 9 cm in a frame at 2.13 s 'walk'
+      left knee: highest -0.15 m over his hips at 0.23 s 'walk'; fastest 7 cm in a frame at 0.27 s 'walk'
+      right knee: highest -0.23 m over his hips at 3.57 s 'walk'; fastest 6 cm in a frame at 2.10 s 'walk'
+23 walks up the ground 46 deg: climbs 0, he went up 0.53 m; no climb: too narrow (0.98 m) | 0.00 s walk
+      left toe: highest -0.34 m over his hips at 0.43 s 'walk'; fastest 12 cm in a frame at 1.52 s 'walk'
+      right toe: highest -0.35 m over his hips at 1.35 s 'walk'; fastest 11 cm in a frame at 1.45 s 'walk'
+      left knee: highest -0.01 m over his hips at 0.40 s 'walk'; fastest 9 cm in a frame at 1.48 s 'walk'
+      right knee: highest +0.04 m over his hips at 1.40 s 'walk'; fastest 10 cm in a frame at 1.48 s 'walk'
+24 walks up the ground 41 deg: climbs 0, he went up 2.28 m; no climb: too narrow (0.98 m) | 0.00 s walk | 0.15 s climb wall up
+      left toe: highest +0.47 m over his hips at 4.50 s 'climb wall up'; fastest 16 cm in a frame at 1.28 s 'climb wall up'
+      right toe: highest +0.41 m over his hips at 5.32 s 'climb wall up'; fastest 15 cm in a frame at 0.68 s 'climb wall up'
+      left knee: highest +0.32 m over his hips at 4.48 s 'climb wall up'; fastest 18 cm in a frame at 1.28 s 'climb wall up'
+      right knee: highest +0.34 m over his hips at 5.15 s 'climb wall up'; fastest 15 cm in a frame at 0.68 s 'climb wall up'
+25 walks up the ground 56 deg: climbs 0, he went up 0.21 m; no climb: too narrow (0.98 m) | 0.00 s walk
+      left toe: highest -0.43 m over his hips at 0.48 s 'walk'; fastest 11 cm in a frame at 1.58 s 'walk'
+      right toe: highest -0.33 m over his hips at 1.28 s 'walk'; fastest 15 cm in a frame at 1.47 s 'walk'
+      left knee: highest -0.04 m over his hips at 0.53 s 'walk'; fastest 9 cm in a frame at 0.25 s 'walk'
+      right knee: highest +0.02 m over his hips at 1.40 s 'walk'; fastest 9 cm in a frame at 1.47 s 'walk'
+26 walks up the ground 40 deg: climbs 0, he went up 1.12 m; no climb: too narrow (0.98 m) | 0.00 s walk
+      left toe: highest -0.29 m over his hips at 2.27 s 'walk'; fastest 8 cm in a frame at 1.32 s 'walk'
+      right toe: highest -0.32 m over his hips at 1.65 s 'walk'; fastest 11 cm in a frame at 1.80 s 'walk'
+      left knee: highest +0.10 m over his hips at 2.33 s 'walk'; fastest 8 cm in a frame at 1.32 s 'walk'
+      right knee: highest +0.10 m over his hips at 1.53 s 'walk'; fastest 5 cm in a frame at 1.67 s 'walk'
+27 walks up the ground 62 deg: climbs 0, he went up 0.34 m; no climb: too narrow (0.98 m) | 0.00 s walk
+      left toe: highest -0.30 m over his hips at 0.47 s 'walk'; fastest 10 cm in a frame at 1.55 s 'walk'
+      right toe: highest -0.27 m over his hips at 1.38 s 'walk'; fastest 10 cm in a frame at 1.52 s 'walk'
+      left knee: highest +0.00 m over his hips at 0.43 s 'walk'; fastest 9 cm in a frame at 1.53 s 'walk'
+      right knee: highest +0.02 m over his hips at 1.43 s 'walk'; fastest 9 cm in a frame at 1.52 s 'walk'
+28 walks up the ground 68 deg: climbs 0, he went up 0.34 m; no climb: too narrow (0.98 m) | 0.00 s walk
+      left toe: highest -0.30 m over his hips at 0.43 s 'walk'; fastest 10 cm in a frame at 1.15 s 'walk'
+      right toe: highest -0.38 m over his hips at 1.28 s 'walk'; fastest 10 cm in a frame at 1.42 s 'walk'
+      left knee: highest +0.00 m over his hips at 0.43 s 'walk'; fastest 9 cm in a frame at 1.15 s 'walk'
+      right knee: highest +0.00 m over his hips at 1.28 s 'walk'; fastest 8 cm in a frame at 1.42 s 'walk'
+29 walks up the ground 79 deg: climbs 0, he went up -0.01 m; no climb: too narrow (0.98 m) | 0.00 s walk
+      left toe: highest -0.39 m over his hips at 0.37 s 'walk'; fastest 11 cm in a frame at 0.23 s 'walk'
+      right toe: highest -0.78 m over his hips at 0.47 s 'walk'; fastest 4 cm in a frame at 0.03 s 'walk'
+      left knee: highest -0.01 m over his hips at 0.37 s 'walk'; fastest 6 cm in a frame at 0.20 s 'walk'
+      right knee: highest -0.41 m over his hips at 0.03 s 'walk'; fastest 4 cm in a frame at 0.05 s 'walk'
+30 walks up the ground 42 deg: climbs 0, he went up 0.15 m; no climb: too narrow (0.98 m) | 0.00 s walk
+      left toe: highest -0.54 m over his hips at 0.40 s 'walk'; fastest 12 cm in a frame at 1.40 s 'walk'
+      right toe: highest -0.32 m over his hips at 1.17 s 'walk'; fastest 11 cm in a frame at 1.40 s 'walk'
+      left knee: highest -0.16 m over his hips at 0.37 s 'walk'; fastest 9 cm in a frame at 1.40 s 'walk'
+      right knee: highest +0.02 m over his hips at 1.15 s 'walk'; fastest 9 cm in a frame at 1.40 s 'walk'
+   ok   errors logged: 0 
+GATE PASSED
