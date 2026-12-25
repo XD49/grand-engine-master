@@ -4,6 +4,19 @@ Branch `survival/hull-cam-1`, made from `survival/sleeper-1` @ `044c93a59`. Seed
 
 ## Weak points first
 
+### 26 December, after the Checker's send-back (main d9f2d9816): the rule costs a wall in the picture at his hull place on the tip
+
+Three probe runs on the tip, seed 1: the rule in full (`hull_cam_lines_tip_fbb1c412a_seed1.txt`), round 2's switch off (`hull_cam_lines_tipfirst_seed1.txt`), the whole rule off (`hull_cam_lines_tipoff_seed1.txt`). Stills of turn 0, forced by the test: `r2tip_`, `tipfirst_` and `tipoff_seed1_hull_place_turn_000.png`, and the same with `_down_`.
+
+0a. **I missed this on my first page of today: at his hull place, facing the fire (turn 0), 31% of the picture is a hull wall nearer than 0.3 m to the camera.** The arm is cut to 0.38 m and his body is pushed to the left edge. The Checker found it.
+0b. **It is round 2's rule, on the new hull.** With round 2's switch off, and with the whole rule off, the same turn has the full arm (1.85 m) and 0% near things. So "under any roof" pulls the camera into a wall here.
+0c. **With the rule off the picture is not good either.** In the still a wall panel cuts through the picture and the outside shows to its right. The probe says "no wall between his head and the camera" for it, so the probe does not catch that.
+0d. **Looking 35 degrees down at turn 0 it is the hull more than the rule**: 31% with the rule in either form, 26% with the rule off.
+0e. **The floor line is still better with the rule**: hull place 4 of 6 turns in full, 2 of 6 in the first form, 1 of 6 with the rule off.
+0f. So on the tip round 2 trades a wall in the picture at one turn for seeing the floor in more turns. I have not looked for a form of the rule that gives both. **I would not take round 2 into the combined world as it is without the Lead's word.**
+0g. The hull place moved 3.7 m on the tip and has other walls round it (the Checker, from my logs; Coder 3: it is in HULL_Nose on all five seeds now). The probe reads the place live, so its numbers are of the new place and cannot be set against the old ones. Points 1 to 5 below that compare with "before the rebase" are wrong in that. The red turns on the tip are 45 and 180 at the hull place and 90, 135, 180, 315 on the way in, not "the same two points".
+0h. The probe has no limit for "things nearer than 0.3 m", so no line goes red on 0a. Not added: the number would be mine.
+
 ### 26 December: rebased on Coder 3's tip, and what the two red probe lines are (the Lead's ruling 4)
 
 Branch `survival/hull-cam-1-r2` = `survival/sleeper-1` at `fbb1c412a` + round 2. The only code it adds to the tip is 3 lines in `Core/FollowCameraClip.cs` (the switch `roomAnyRoof`). Probe run on it: `hull_cam_lines_tip_fbb1c412a_seed1.txt`.

@@ -88,6 +88,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/anim/hull-cam-1/")); Directory.CreateDirectory(outDir); pre = $"{CamTag}_seed{seed}_";
             camLines = outDir + $"hull_cam_lines_{CamTag}_seed{seed}.txt"; camOpen = outDir + $"open_ground_pose_{CamTag}_seed{seed}.txt"; File.WriteAllText(camLines, ""); File.WriteAllText(camOpen, "");
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamOff") >= 0 && fc.Clip != null) fc.Clip.roomOn = false; // "before": the one switch off (the lines say so)
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamNoAnyRoof") >= 0 && fc.Clip != null) fc.Clip.roomAnyRoof = false; // round 2's switch off: the first form of the rule
+            if (fc.Clip != null) CamSay($"the switches: roomOn {fc.Clip.roomOn}, roomAnyRoof {fc.Clip.roomAnyRoof}");
             CamSay($"=== HULL-CAM-1 ({CamTag}), seed {T.Seed}, {O.Clock.Face}: his own camera at his hull place; the slot rule on: {fc.Clip != null && fc.Clip.slotOn}, the room rule on: {fc.Clip != null && fc.Clip.roomOn}; the camera's numbers: back {fc.Settings.back}, up {fc.Settings.up}, right {fc.Settings.right}, start view {fc.Settings.startPitchDeg} deg down ===");
             if (!r.HullNightLaid) { CamCheck(false, "the hull night is laid (his hull place exists)"); yield break; }
             var hb = r.HullBodyAt; var toF = Flat(r.HullFireAt - hb); float yawF = Mathf.Atan2(toF.x, toF.z) * Mathf.Rad2Deg; float p0 = fc.Settings.startPitchDeg;
