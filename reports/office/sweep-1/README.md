@@ -6,7 +6,7 @@ The seed 1 evidence for the maze is Coder 3's `reports/sleeper1/hull_creep_old_r
 
 One thing on seed 1 is also on every other seed: the slot between DEB_Mid_Crate1 and DEB_Mid_SeatsR in the mid hull (see 5 at the end). On seed 1 it was tested on purpose, 4 walks, not held; the bot stuck once beside the seats and got free with the gate's jump/turn.
 
-Every run was on **1f88dd04e1f241af58e9ddc7ec414daaf1f77a90**, the build this branch was cut from, with graphics on an RTX 3070. No game code or gates were changed. One Unity process ran at a time.
+The first sweep (up to "Follow-ups") was on **1f88dd04e1f241af58e9ddc7ec414daaf1f77a90**, the build this branch was cut from; each later section names its own build (e355da9f3, 69ea87f19, 044c93a59). All with graphics on an RTX 3070. No game code or gates were changed. One Unity process ran at a time.
 
 ## Switches used
 
@@ -64,7 +64,7 @@ There were no game exceptions in any of the 40 logs. Only the editor's UIElement
 - **Why not the bot:** the spot is the same on every run.
 - **What the maze explains on seed 2:** FAIL 2, the walk into the hull. It does **not** explain FAIL 4: check 4 stays red with the maze out (e355da9f3). That is bug 1b below.
 
-### 1b. Seed 2: no standing way from the hull place to the wood pile, by the night gate's way rule
+### 1b. Seed 2: no standing way from the hull place to the wood pile, by the night gate's way rule (e355da9f3 and 69ea87f19; Coder 3 has seed 2 green on 819bd9abf)
 
 - On e355da9f3, cw34 seed 2: "NO way on foot from his place to the pile for a standing body", then 58 stucks 3.5 m short.
 - **Why the rule finds no way: its search box**, shown on 69ea87f19 by my office test cw42 (see 5). Not the crate, the corner rule or the world's things.
@@ -77,7 +77,7 @@ There were no game exceptions in any of the 40 logs. Only the editor's UIElement
 - **Repeats:** yes, 240 then 225 again on the second run.
 - **Other seeds:** 2 and 3 keep 195/195, 13 keeps 285/285, and seed 1 keeps 15/15.
 - **Gate or game:** the new start is the game's own lay, so the game. **On this build only the gate's forced new start is known to reach it**; Alt+R lays none (its note: `OneRig.StartOver` "laid NO new start within 15 s").
-- A death restart that will reach it is in 69ea87f19 (Coder 3's fix: death now restarts fresh). Testing it there is on the list.
+- Tested on 69ea87f19 (death restarts fresh): the angle stayed 240 over 3 lays (see "On 69ea87f19").
 
 ### 3. cw31 seed 7, item 2: a machine clips the rock (it repeated: 3 of 4 runs, 14, 0, 18 and 4 frames)
 
@@ -170,7 +170,7 @@ The wreck's own frame: the root is the wake spot, and across/along are metres in
   - walk 1, from his place: held at wreck (-20.7, -8.2), the narrow place;
   - back 1, from where walk 1 stopped: held at wreck (-21.2, -7.5), the narrow place;
   - walk 2, from where back 1 stopped: held near the narrow place (wreck -20.3, -9.2 and -21.9, -6.3), ended 7.4 m from the pile;
-  - walk 3, from where back 2 stopped (not from his place): held at (26.1 to 27.0, -131.3) by HULL_Mid, ended 3.4 m from the pile;
+  - walk 3, from where back 2 stopped (not from his place): held at (25.4, -131.7) by HULL_Mid, ended 3.4 m from the pile;
   - walk 4 and back 4 do not count: 0.0 s each, he was freezing (the clock had run on), and "You died (you froze)" followed.
 
 **Without the maze, the crate alone does not hold the walk on seed 13** (stuck 0). The 9 stucks on the old build needed the maze boulder as well.
@@ -196,16 +196,18 @@ FORCED: noon, the machines held, put at the pile before each walk. The walks are
 - **The lath is not the cause.** In play, at the pile and after a walk: the stick's CapsuleCollider is enabled, not a trigger, kinematic, and `GetIgnoreCollision` with his controller is True. His controller is the same with and without it: radius 0.350, skin 0.040 (0.78 m wide), height 1.800, centre (0, 0.90, 0), step 0.30.
 - **The pair, printed in play at every hold:** `Physics.GetIgnoreCollision` of his controller with the lath is True, and with the body keep-out (HoldRig's shieldCol, "Hold (hosted)/body keep-out") is True as well (the "[ignored]" in each hold line). Neither pushes him.
 - **14 walks**, the pile to his place (10 with the lath, 4 empty). 7 went along the way rule's way, 7 aimed straight through (-22.8, -151.7); side offsets -0.30 to +0.30 m.
-- **The nose gap is a stretch, not one spot.** On the pile side of the nose he was held in walks 5, 7, 10 and 13: 3 of 10 with the lath and 1 of 4 empty; along the way rule's way, 3 of 7 (walks 5, 7, 13). The four places spread over about 2.4 m (walk 7 to walk 10):
-  - walk 5 (lath, way): (-24.64, -152.94), touching COL_BERM_Wedge_Nose_Open;
-  - walk 7 (lath, way): (-25.04, -153.24), touching only the ground chunk (Chunk 7,7) within the skin;
-  - walk 10 (lath, straight): (-23.25, 15.59, -151.63), touching COL_BERM_Wedge_Nose_Open and HULL_Nose;
-  - walk 13 (empty, way): (-23.77, 15.36, -151.66), touching COL_BERM_Wedge_Nose_Open.
-- Too few walks to say by counting that the lath makes no difference. The proof is the printed pair above: it ignores his controller. The cause is Coder 6's: the gap between HULL_Nose and COL_BERM_Wedge_Nose_Open takes a body 0.70 m wide, not 0.72; he is 0.78 m.
-- **There:** asked at walk speed, got 0.00 m/s, with COL_BERM_Wedge_Nose_Open and HULL_Nose both within the skin, no overlap, and the pushes summing to 0.0 cm.
-- **Coder 6's push test there** (20 steps of 3 cm, metres got of 0.60; 0 = north): N 0.60, NE 0.60, E 0.57, SE 0.00, S 0.17, SW 0.56, W 0.60, NW 0.60. The same with overlap recovery on and off. His place is to the south.
+- **None of the 14 walks arrived.**
+- **4 holds on the pile side of the nose; 1 of them (walk 10) is the narrow gap; the cause of 5, 7 and 13 is open, the test's own steering is not ruled out.** The push test at each (metres got of 0.60 by side, 0 = north; the same with overlap recovery on and off):
+  - walk 5 (lath, way): (-24.64, -152.94), touching COL_BERM_Wedge_Nose_Open: N 0.60, NE 0.60, E 0.38, SE 0.33, S 0.60, SW 0.60, W 0.60, NW 0.60. He walked again 0.5 s later, at 1.5 to 1.6 m/s.
+  - walk 7 (lath, way): (-25.04, -153.24), touching only the ground chunk (Chunk 7,7) within the skin: N 0.60, NE 0.60, E 0.55, SE 0.53, S 0.60, SW 0.60, W 0.60, NW 0.60.
+  - walk 10 (lath, straight): (-23.25, 15.59, -151.63), touching COL_BERM_Wedge_Nose_Open and HULL_Nose: N 0.60, NE 0.60, E 0.57, SE 0.00, S 0.17, SW 0.56, W 0.60, NW 0.60. **The narrow gap.**
+  - walk 13 (empty, way): (-23.77, 15.36, -151.66), touching COL_BERM_Wedge_Nose_Open: N 0.60, NE 0.60, E 0.56, SE 0.23, S 0.47, SW 0.60, W 0.60, NW 0.60.
+  - In 5, 7 and 13 the west side he asks for gives the full 0.60 m. After the holds in walks 5 and 7 the trace prints about 1.5 m/s at -0.79 to -1.00 "along": he walks away from the point he asks for, for 2 s and more. Either the test turns him the wrong way or the print has the sign wrong. To be checked with one walk on open snow that arrives, before the walks are repeated.
+- Too few walks to say by counting that the lath makes no difference. The proof is the printed pair above: it ignores his controller. Walk 10's cause is Coder 6's: the gap between HULL_Nose and COL_BERM_Wedge_Nose_Open takes a body 0.70 m wide, not 0.72; he is 0.78 m.
+- **At walk 10:** asked at walk speed, got 0.00 m/s, with COL_BERM_Wedge_Nose_Open and HULL_Nose both within the skin, no overlap, and the pushes summing to 0.0 cm.
+- **Coder 6's push test at walk 10** (20 steps of 3 cm, metres got of 0.60; 0 = north): N 0.60, NE 0.60, E 0.57, SE 0.00, S 0.17, SW 0.56, W 0.60, NW 0.60. The same with overlap recovery on and off. His place is to the south.
 - **The same shape as seed 2:** held between a BERM_ wedge and the hull, which the way rule counts as walkable bank.
-- The other holds were inside the nose, 0.6 to 0.8 m short of his place (HULL_Nose_Rack, Bunk, SeatR, BulkR, COL_BERM_Wedge_Nose_Tip). They are only in the straight-aimed walks (2, 4, 6, 8, 12, 14). This is the test's straight aim, not a bug: the walks along the way rule's way were never held there and ended when the 25 s ran out, and cw34 arrives at 0.11 to 0.14 m along the route.
+- The other holds were inside the nose, 0.6 to 0.8 m short of his place (HULL_Nose_Rack, Bunk, SeatR, BulkR, COL_BERM_Wedge_Nose_Tip). They are only in the straight-aimed walks (2, 4, 6, 8, 12, 14). This is the test's straight aim, not a bug: the walks along the way rule's way were never held there and ended when the 25 s ran out, and cw34 arrives 0.06 to 0.12 m from his place along the route on 69ea87f19 and 044c93a59.
 
 ## On 69ea87f19 (death restarts fresh; Alt+R loads the scene again)
 
@@ -216,7 +218,7 @@ The game code is survival/sleeper-1 @ 69ea87f19ab8dfde9b7d543cf95ddc8605cddfdb. 
 | cw31 + cw36, seed 7 | `-cw31 -cw36 -cw19 -cwSeed 7` | 69ea87f19 (+ office tests bf77770f7) | restart part PASS (10.9 s, then 10.8 s); **check 7 ok**: "turned 240.0 degrees (before 240.0) ... (3 lays took the first lay's turn)"; 1 FAILED: FAIL 2, the machine clip in the rock, 4 frames |
 | cw31, seed 7 | `-cw31 -cwSeed 7` | same | 2 FAILED, but check 7 never ran: without `-cw19` there are no sleepers ("no sleeper or no patrol after the new start"); not the director's world |
 | cw44, seed 1 (office test: die and Alt+R three times in one Play) | `-cw44` on the director's start line | 69ea87f19 (+ fd0efeea5) | **PASS**, 0 errors; see below |
-| cw34, seed 1 | `-cw34` | same | PASS |
+| cw34, seed 1 | `-cw34` | same | PASS, but STUCK once: "02:22 he is STUCK on the way to the pile (3.6 m to go)" |
 | cw31, seed 1 | `-cw31 -cw19` | same | **1 FAILED**: FAIL 7, "cover rocks 70 for 67" after the gate's forced new start (below) |
 | cw30, seed 1 | `-cw30 -cwNoon` | same | stuck 0; FAIL 5 is the known one (the wood set down 24.7 m from the fire spot); then DEAD to the machines (not a finding), and the world stopped |
 | cw26 (its own field, seed 0) | `GazeFieldAndQuit -cw26` | same | PASS |
@@ -257,7 +259,7 @@ The game code is survival/sleeper-1 @ 044c93a59afdddfcc29ce107a0e0e085dee8ef42. 
 | cw31 | `-cw31 -cw19` | PASS |
 | cw31 + cw36 | `-cw31 -cw36 -cw19` | 1 FAILED: "cover rocks 70 for 67" (below) |
 | cw29 + cw36 | `-cw29 -cw36 -cw19` | 2 FAILED: the same rock line, after each of the two deaths |
-| cw34 (the night) | `-cw34` | PASS |
+| cw34 (the night) | `-cw34` | PASS, but STUCK once, the same as on 69ea87f19: "02:22 he is STUCK on the way to the pile (3.6 m to go)" |
 | cw31 + cw38 (rifle, magazines) | `-cw31 -cw38 -cw19` | PASS |
 | cw31 + cw39 (the raid sound) | `-cw31 -cw39 -cw19` | PASS |
 | cw30 (walk) | `-cw30 -cwNoon` | stuck 0, 469 m; FAIL 5 is the known one (the wood set down 31.2 m from the fire spot); then DEAD to the machines while carrying wood (not a finding) |
@@ -273,7 +275,7 @@ The game code is survival/sleeper-1 @ 044c93a59afdddfcc29ce107a0e0e085dee8ef42. 
 - The first lay of a Play comes out one of two ways:
   - 31 groups, 73 rocks, refused "something stands there 1 (last: snag 21 m)"; the late look then takes the group of 3 on a dead tree 410 m out: **70**.
   - 30 groups, 70 rocks, refused "something stands there 2 (last: marker)"; the late look still takes the 410 m group: **67**.
-- Every restart got 70. The gates that compare the first start with a restart fail when the first start got 67.
+- Every restart got 70. The lay after the Relay refused the dead tree's spot, so **70 is the usual world and the first lay with 67 is the faulty one**. The gates that compare the first start with a restart fail when the first start got 67. Low weight: seen only through the gate's Relay and restarts.
 - "marker" is FrozenDead's rifle pole beside a frozen body (Camp/FrozenDead.cs:294). It is made as a primitive, and its collider is removed with Destroy(), which acts only at the end of the frame. Not proved: the lay's overlap test may sometimes see that collider before it goes.
 
 **A plain Play, no key (an observation).** Started the director's way (GE > Play the sleeper world), seed 1, nothing pressed for about 25 min (`plain_play_unattended_seed1.txt`):
