@@ -35,8 +35,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  he wakes at {start34Face}, {Flat(pl.position - r.SpawnAt).magnitude:0.0} m from the wake spot; warmth {cb.Warmth:0}, health {cb.Health:0}; the one player (new body) {(WorldPlayer.I && WorldPlayer.I.Rig ? "is up" : "is NOT up")}; the Watcher's gaze {(gaze34 != null && gaze34.Ready ? "is up" : "is NOT up")}; the patrol part {(pat ? "is there" : "is NOT there")}, the rifle {(pat && pat.Armed ? "in his hands" : "not handed to him")}");
             Say("  FORCED for this gate: the probe shoots the patrol for him inside 10 m (he does not aim or fire by himself here; the fight by real keys is the walk gate's and cw19's)");
             yield return Seconds(2f);
-            var from = pl.position; var way = r.WayOnFoot(from, goal); float len = 0f; if (way != null) for (int i = 1; i < way.Count; i++) len += Flat(way[i] - way[i - 1]).magnitude;
+            CrashWatchRig.WayIgnoresWorld = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw34old") >= 0; bool old34 = CrashWatchRig.WayIgnoresWorld; Say($"  the old test's boulder maze: {r.MazeRemoved} boulders taken out of the crash world{(CrashWatchRig.ProbeKeepMaze ? " (FORCED -cwMaze: left standing for this run)" : "")}"); var from = pl.position; var way = r.WayOnFoot(from, goal); CrashWatchRig.WayIgnoresWorld = false; float len = 0f; if (way != null) for (int i = 1; i < way.Count; i++) len += Flat(way[i] - way[i - 1]).magnitude;
             Say(way != null ? $"  the way on foot from where he wakes to his place in the hull: {len:0.0} m (straight {Flat(goal - from).magnitude:0.0} m)" : $"  !! NO way on foot from where he wakes to his place in the hull by the way rule (straight {Flat(goal - from).magnitude:0.0} m): he walks the straight line");
+            Say(old34 ? "  FORCED for this run (-cw34old): the OLD route rule, the wreck's own colliders alone, to repeat the creep" : "  the route rule goes round the world's fixed things"); Rocks34(r, from, way);
             In5.Begin(); int k = 0, stuck = 0; float t0 = Time.time, progT = Time.time, sideUntil = -1f, walked = 0f; Vector3 progAt = from, last = from; float w0 = cb.Warmth;
             while (Time.time - t0 < 90f)
             {
@@ -55,13 +56,30 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Seconds(1.5f);
         }
         // what holds him: the body's own snow and slope reading, his breath, and what stands in front of his chest and knees
+        // his own body only (the Checker, 12-25: the player and the world's items share one root, so "not under his root" hid the rocks)
+        static bool Mine34(Collider c, Transform pl) => c is CharacterController || c.name == "body keep-out" || c.transform.IsChildOf(pl) || c.GetComponentInParent<CharacterController>();
+        // every fixed thing of the world near the wake spot, with its place and size, and how near the way passes it
+        static void Rocks34(CrashWatchRig r, Vector3 from, System.Collections.Generic.List<Vector3> way)
+        {
+            var seen = new System.Collections.Generic.HashSet<Transform>(); int n = 0;
+            foreach (var c in Physics.OverlapSphere(from, 60f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (c is CharacterController || c.name.StartsWith("Chunk") || c.GetComponentInParent<GE.Survival.Core.GroundChunks>() || r.CrashRoot && c.transform.IsChildOf(r.CrashRoot)) continue;
+                var rb = c.attachedRigidbody; if (rb && !rb.isKinematic && rb.mass < 200f) continue; if (c.name == "body keep-out" || c.GetComponentInParent<CharacterController>()) continue;
+                if (!seen.Add(c.transform)) continue; var b = c.bounds; float near = float.MaxValue; int at = -1;
+                if (way != null) for (int i = 0; i < way.Count; i++) { float d = Flat(b.ClosestPoint(new Vector3(way[i].x, b.center.y, way[i].z)) - way[i]).magnitude; if (d < near) { near = d; at = i; } }
+                if (way != null && near > 3f) continue; n++;
+                Say($"    a fixed thing '{c.name}'{(rb ? $" ({rb.mass:0} kg)" : "")}: middle ({b.center.x:0.0}, {b.center.z:0.0}), {b.size.x:0.0} x {b.size.z:0.0} m wide, top {b.max.y - r.GroundY(b.center.x, b.center.z):0.0} m over the ground, {Flat(b.center - from).magnitude:0.0} m from where he wakes{(way != null ? $"; the way passes {near:0.00} m from its box, at way point {at} ({way[at].x:0.0}, {way[at].z:0.0})" : "")}");
+            }
+            Say($"    {n} fixed things of the world within 3 m of the way (within 60 m of where he wakes)");
+        }
         static string Why34(Transform pl, Vector3 aim)
         {
             var mb = pl.GetComponentInParent<GE.Survival.Move.MoveBody>(); if (!mb) mb = Object.FindAnyObjectByType<GE.Survival.Move.MoveBody>();
             var me = pl.position; var dir = Flat(aim - me); float far = dir.magnitude; dir = far > 0.01f ? dir / far : pl.forward;
             string hit = "";
             foreach (float h in new[] { 0.3f, 0.9f, 1.5f })
-                hit += Physics.SphereCast(me + Vector3.up * h - dir * 0.3f, 0.15f, dir, out var rh, 1.5f, ~0, QueryTriggerInteraction.Ignore) && !rh.collider.transform.IsChildOf(pl.root)
+                hit += Physics.SphereCast(me + Vector3.up * h - dir * 0.3f, 0.15f, dir, out var rh, 1.5f, ~0, QueryTriggerInteraction.Ignore) && !Mine34(rh.collider, pl)
                     ? $" [{h:0.0} m up: '{rh.collider.name}' under '{(rh.collider.transform.parent ? rh.collider.transform.parent.name : "-")}' at {rh.distance - 0.3f:0.00} m]" : $" [{h:0.0} m up: nothing]";
             // the ground just ahead of his feet, along the way and along where the camera looks: what he would have to step on
             foreach (var (nm, d) in new[] { ("to the way point", dir), ("where the camera looks", T.Camera ? Quaternion.Euler(0f, T.Camera.Yaw, 0f) * Vector3.forward : dir) })
@@ -69,14 +87,14 @@ namespace GE.Survival.CrashWatch.EditorTools
                 hit += $" | ground {nm}:";
                 foreach (float a in new[] { 0.2f, 0.4f, 0.6f, 0.9f })
                     hit += Physics.Raycast(me + d * a + Vector3.up * 2.2f, Vector3.down, out var gh, 4f, ~0, QueryTriggerInteraction.Ignore) ? $" {a:0.0} m: {gh.point.y - me.y:+0.00;-0.00} '{gh.collider.name}' {Vector3.Angle(gh.normal, Vector3.up):0} deg" : $" {a:0.0} m: no ground";
-                hit += Physics.SphereCast(me + Vector3.up * 0.12f - d * 0.2f, 0.06f, d, out var lo, 1.2f, ~0, QueryTriggerInteraction.Ignore) && lo.collider.name != "body keep-out" && !lo.collider.transform.IsChildOf(pl.root) ? $"; at the ankle '{lo.collider.name}' at {lo.distance - 0.2f:0.00} m, face {Vector3.Angle(lo.normal, Vector3.up):0} deg" : "; at the ankle nothing";
+                hit += Physics.SphereCast(me + Vector3.up * 0.12f - d * 0.2f, 0.06f, d, out var lo, 1.2f, ~0, QueryTriggerInteraction.Ignore) && lo.collider.name != "body keep-out" && !Mine34(lo.collider, pl) ? $"; at the ankle '{lo.collider.name}' at {lo.distance - 0.2f:0.00} m, face {Vector3.Angle(lo.normal, Vector3.up):0} deg" : "; at the ankle nothing";
             }
             string st = "";
             var rig = WorldPlayer.I ? WorldPlayer.I.Rig : null;
             if (rig != null)
             {
                 var wk = rig.Player; var kb = Keyboard.current; var near = Physics.OverlapSphere(me + Vector3.up * 0.9f, 0.7f, ~0, QueryTriggerInteraction.Ignore); string ov = "";
-                foreach (var c in near) if (!c.transform.IsChildOf(pl.root) && ov.Length < 160) ov += $" '{c.name}'";
+                foreach (var c in near) if (!Mine34(c, pl) && ov.Length < 160) ov += $" '{c.name}'";
                 st = $"; body: speed {(wk ? wk.Speed : -1f):0.00} m/s, speed factor {(wk ? wk.SpeedFactor : -1f):0.00}, grounded {(wk && wk.Grounded)}, put somewhere {(wk ? wk.Teleports : -1)} times, keys read {(rig.Input && rig.Input.enabled)}, W down {(kb != null && kb.wKey.isPressed)}, rifle out {WorldPlayer.I.RifleOut}, aiming {(rig.AimWhen != null && rig.AimWhen())}"
                    + (mb ? $", refused {mb.Refused}, scramble {mb.Scramble}, hands {mb.Hands}, sliding {mb.Sliding}, sprinting {mb.Sprinting}" : "")
                    + $"; climb: free '{(rig.Free ? rig.Free.Now.ToString() : "-")}' note '{(rig.Free ? rig.Free.Note : "")}', steps in the chain {(rig.Climber ? rig.Climber.Chain.Count : -1)} last '{(rig.Climber && rig.Climber.Chain.Count > 0 ? rig.Climber.Chain[rig.Climber.Chain.Count - 1] : "")}', exit note '{(rig.Climber ? rig.Climber.ExitNote : "")}', moved off {(rig.Climber ? rig.Climber.MovedOff : -1)}; touching:{(ov.Length > 0 ? ov : " nothing")}";
@@ -96,6 +114,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Ck(deadAt == null, $"3: he is alive in the morning (dead at {deadAt ?? "never"}; lowest warmth {minW:0}, lowest health {minHealth:0})");
             Ck(helped == 0 && moved == 0, $"4: the probe never had to put him at his place (helped {helped}, put back {moved})");
             Ck(fed > 0 && missed == 0, $"5: he fed the fire from the pile by himself ({fed} pieces, {missed} missed)");
+            { float hm = O.Clock.HourNow; Ck(hm >= 6.5f && hm < 12f, $"6: the night ran to the morning (the clock reads {O.Clock.Face} at the end; a night cut short by the run's time limit is red)"); }
             Say($"  not a check, for the reader: stuck on the trips {stuck} times");
             Say($"RESULT cw34 seed {T.Seed}: {(fails == 0 ? "PASS" : fails + " FAILED")}");
             return fails == 0 ? 0 : 1;

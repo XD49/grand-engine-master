@@ -1,0 +1,100 @@
+using System.Collections;
+using GE.Survival.Loop;
+using GE.Survival.Loop.GunPlay;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.CrashWatch.EditorTools
+{
+    // ONE-WORLD-1 (director 12-25): the rifle lies in the hull, the magazines live in the pack. -cw38 goes with -cw31, on the director's own start line.
+    // FORCED and said so: he is set down by teleport at the rifle and at the boxes; the trigger and the reload are the gun's gate switches (the mouse is not locked in a batch run);
+    // the pack is emptied and filled by calls. F is a real key through the input system.
+    public static partial class CwProbe
+    {
+        static bool Cw38 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw38") >= 0;
+        static IEnumerator Rifle38()
+        {
+            var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var S = r.S; var pl = T.Player; In5.Begin(); pre = $"rifle_seed{seed}_";
+            IEnumerator Wait(float s) { float t = Time.time; while (Time.time - t < s) { In5.Tick(); yield return null; } }
+            IEnumerator HoldF(float s) { In5.Hold(Key.F, true); yield return Wait(s); In5.Hold(Key.F, false); yield return Wait(0.2f); }
+            { float t = Time.time; while ((pat == null || !pat.Armed) && Time.time - t < 90f) { pat = CrashWatchPatrol.I; yield return null; } }
+            Say($"=== cw38, seed {T.Seed}: the rifle in the hull, the magazines in the pack (top-up {S.spareMagsMax}, {S.magStack} in one place of the pack, {S.startSpareMags} spare with the rifle) ===");
+            if (pat == null || !pat.Armed || !pat.Gun) { Check22(false, "the patrol and the gun are up"); yield break; }
+            var gun = pat.Gun; var inv = Object.FindAnyObjectByType<LoopInventory>(); var I = inv.Inv; int Places() { int n = 0; foreach (var s in I.Slots) if (s.Id == CrashWatchPatrol.MagId && s.Count > 0) n++; return n; }
+            // 1: the start
+            first38 = pat.RifleAt;
+            Check22(!pat.HasRifle && pat.RifleLies && !gun.enabled && pat.PackMags == 0 && gun.RifleMags == 0, $"1: at the start his hands are empty: has the rifle {pat.HasRifle}, it lies {pat.RifleLies}, the gun's script on {gun.enabled}, {pat.PackMags} magazines in the pack, the gun's own counter {gun.RifleMags}");
+            Check22(pat.RifleLiesFree, $"1: the whole rifle lies free: no seat, wall or rack within its length (free: {pat.RifleLiesFree})");
+            { // the Lead's honest still: his own camera, the game's own light, 20:00; he stands at his hull place. He is set down there (the walk from the wake spot is 41 m on seed 1); nothing else is touched
+              var hb = pat.RifleOnWayIn ? pat.RifleSeenFrom : r.HullBodyAt; Say($"  the rifle lies on his way in (outside at the hull's mouth: {pat.RifleOutside}): {pat.RifleOnWayIn}; the still is taken {Flat(pat.RifleAt - hb).magnitude:0.0} m before it on that way"); var to = Flat(pat.RifleAt - hb); float yw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; pl.Teleport(hb + Vector3.up * 0.1f, yw); T.Camera.Yaw = yw; yield return Wait(2f);
+              ShotOwn("0_his_own_camera_coming_in", $"His own camera as the game holds it, the game's own light, {O.Clock.Face}. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched");
+              // is the rifle in his camera's picture, with nothing between? All twelve turns of his camera, he standing still
+              int seen = 0, shots = 0; string turns = "";
+              for (int k = 1; k < 12; k++)
+              {
+                  T.Camera.Yaw = yw + k * 30f; yield return Wait(0.8f); var cam = Cam(); var aim = pat.RifleAt + Vector3.up * 0.06f; var vp = cam.WorldToViewportPoint(aim); bool inPic = vp.z > 0f && vp.x > 0.03f && vp.x < 0.97f && vp.y > 0.03f && vp.y < 0.97f;
+                  bool hid = Hid38(cam.transform.position, aim, out var hit);
+                  if (inPic && !hid) { seen++; turns += $" {k * 30}"; if (shots < 2) { shots++; ShotOwn($"0{(shots == 1 ? "b" : "c")}_his_own_camera_turned_{k * 30}", $"The same, his camera turned {k * 30} degrees; the rifle is in the picture at ({vp.x:0.00}, {vp.y:0.00}) of it, nothing between, {vp.z:0.0} m from the camera, {O.Clock.Face}"); } }
+              }
+              { T.Camera.Yaw = yw; yield return Wait(0.8f); var cam = Cam(); var aim = pat.RifleAt + Vector3.up * 0.06f; var vp = cam.WorldToViewportPoint(aim); bool inPic = vp.z > 0f && vp.x > 0.03f && vp.x < 0.97f && vp.y > 0.03f && vp.y < 0.97f; bool hid = Hid38(cam.transform.position, aim, out var hit); if (inPic && !hid) { seen++; turns = " 0" + turns; }
+                Say($"  from there, his own camera turned through twelve directions: the rifle is in the picture with nothing between in {seen} of 12 (turns, degrees from facing it:{(turns == "" ? " none" : turns)}); facing it: in the picture {inPic}, hidden {hid}{(hid ? " by " + hit : "")}"); } }
+            yield return Wait(0.3f); { string drawn = ""; foreach (var rd in pl.transform.root.GetComponentsInChildren<Renderer>(true)) { if (!rd.enabled || !rd.gameObject.activeInHierarchy || rd.forceRenderingOff) continue; string path = rd.name; for (var p = rd.transform.parent; p; p = p.parent) path = p.name + "/" + path; string low = path.ToLowerInvariant(); if (low.Contains("rifle") || low.Contains("gun") || low.Contains("barrel")) drawn += " [" + path + "]"; } Say("  drawn under his body with rifle, gun or barrel in the name:" + (drawn == "" ? " nothing" : drawn)); }
+            Check22(!pat.BodyRifleShown && pat.BodyRifleDrawn() == 0 && pat.RifleLieLongM > 0.4f, $"1: no rifle is drawn on his back (the body's own rifle shown: {pat.BodyRifleShown}; rifle renderers really drawn on him, read from the renderers: {pat.BodyRifleDrawn()}); the one on the floor is {pat.RifleLieLongM:0.00} m long as it lies");
+            float toPlace = Flat(pat.RifleAt - r.HullBodyAt).magnitude, toFire = Flat(pat.RifleAt - r.HullFireAt).magnitude, toWake = Flat(pat.RifleAt - r.SpawnAt).magnitude;
+            Check22(pat.RifleLies && pat.RifleOutside && toPlace < 12f && toFire > 0.6f, $"1: the rifle lies OUTSIDE at the hull's mouth, on his way in from where he wakes (outside by the rule: {pat.RifleOutside}; {pat.RifleMouthM:0.0} m before the first step inside the hull): {toPlace:0.0} m from his hull place, {toFire:0.0} m from the hull fire, {toWake:0} m from where he wakes; at ({pat.RifleAt.x:0.0}, {pat.RifleAt.y:0.0}, {pat.RifleAt.z:0.0})");
+            { int m0 = gun.InMag; LoopGun.GateHold = true; yield return Wait(0.6f); LoopGun.GateHold = false; yield return Wait(0.2f); Check22(gun.InMag == m0, $"1: FORCED trigger held 0.6 s with empty hands: no shot ({m0} -> {gun.InMag} rounds)"); }
+            // 2: the pick-up
+            { var by = pat.RifleAt + Flat(r.HullBodyAt - pat.RifleAt).normalized * 0.8f; by.y = r.StandY(by.x, by.z); pl.Teleport(by + Vector3.up * 0.1f, pl.Yaw); yield return Wait(1.5f); }
+            Check22(pat.RifleInReach(), $"2: FORCED: set down {Flat(pl.transform.position - pat.RifleAt).magnitude:0.0} m from it: in reach by distance (RifleInReach). The line 'a rifle: F to take' is NOT tested here: the new HUD does not draw it yet (Coder 6's WorldHud)");
+            { var sd = Vector3.Cross(Vector3.up, Flat(pat.RifleAt - r.HullBodyAt).normalized); Shot("1b_the_rifle_from_the_side", pat.RifleAt + Vector3.up * 0.45f + sd * 1.0f, pat.RifleAt + Vector3.up * 0.05f, "FORCED: set down by teleport. The rifle on the hull floor, seen from the side"); yield return Wait(0.3f);
+              var go = GameObject.Find("Rifle (lying in the hull)"); if (go) { string s = ""; foreach (var rd in go.GetComponentsInChildren<Renderer>(true)) s += $" [{rd.name} {rd.GetType().Name} on {rd.enabled && rd.gameObject.activeInHierarchy} size {rd.bounds.size.x:0.00} {rd.bounds.size.y:0.00} {rd.bounds.size.z:0.00} at y {rd.bounds.center.y:0.00} mat {(rd.sharedMaterial ? rd.sharedMaterial.name + " / " + rd.sharedMaterial.shader.name : "none")}]"; Say("  the lying rifle's parts:" + s + $"; the floor there y {pat.RifleAt.y:0.00}"); } }
+            Shot("1_the_rifle_in_the_hull", pat.RifleAt + Vector3.up * 1.25f - Flat(pat.RifleAt - r.HullBodyAt).normalized * 0.35f, pat.RifleAt, "FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it"); yield return Wait(0.3f);
+            yield return Tap5(Key.F); yield return Wait(0.5f);
+            Check22(pat.HasRifle && !pat.RifleLies && gun.enabled && gun.FrameNow == GunFrame.Rifle && pat.PackMags == S.startSpareMags && gun.RifleMags == pat.PackMags && Places() == (S.startSpareMags > 0 ? 1 : 0), $"2: one tap of F: he has the rifle {pat.HasRifle}, it is in his hands {gun.enabled}, {gun.InMag} rounds in it, {pat.PackMags} magazine(s) in the pack in {Places()} place(s), the gun's counter reads {gun.RifleMags}");
+            Check22(pat.BodyRifleShown && pat.BodyRifleDrawn() > 0, $"2: the body's own rifle is drawn again (shown: {pat.BodyRifleShown}, {pat.BodyRifleDrawn()} renderers drawn)");
+            // 3: the sleeper's box: up to the top-up and no further; F held: more
+            if (pat.Boxes.Count == 0) { Check22(false, "3: a sleeper's box stands"); yield break; }
+            var box = pat.Boxes[0]; var bb = box.Root.position + box.By.transform.right * 0.8f; bb.y = r.GroundY(bb.x, bb.z); pl.Teleport(bb + Vector3.up * 0.3f, pl.Yaw); yield return Wait(5f);
+            Check22(pat.PackMags == S.spareMagsMax && box.Rifle == CrashWatchPatrol.BoxFullMags - (S.spareMagsMax - S.startSpareMags) && Places() == 1, $"3: FORCED: set down at a sleeper's box: the pack rose to {pat.PackMags} (top-up {S.spareMagsMax}) and stopped, in {Places()} place; the box has {box.Rifle} left");
+            { int p0 = pat.PackMags, b0 = box.Rifle; yield return HoldF(2.6f); Check22(pat.PackMags > p0 && pat.PackMags - p0 == b0 - box.Rifle && Places() == 2, $"3: F held 2.6 s at the box: {pat.PackMags - p0} more ({p0} -> {pat.PackMags} in the pack, in {Places()} places); the box has {box.Rifle} left"); }
+            // 4: a reload takes one from the pack
+            { LoopGun.GateHold = true; yield return Wait(0.5f); LoopGun.GateHold = false; yield return Wait(0.3f); int m0 = gun.InMag, p0 = pat.PackMags; LoopGun.GateReload = true; yield return Wait(gun.rifleReloadS + 1.5f);
+              Check22(m0 < gun.rifleMag && gun.InMag == gun.rifleMag && pat.PackMags == p0 - 1 && gun.RifleMags == pat.PackMags, $"4: FORCED trigger then reload: {m0} -> {gun.InMag} rounds; the pack {p0} -> {pat.PackMags} magazines; the gun's counter reads {gun.RifleMags}"); }
+            // 5: no magazine in the pack: no reload
+            { while (I.Remove(CrashWatchPatrol.MagId)) { } yield return Wait(0.3f); LoopGun.GateHold = true; yield return Wait(0.5f); LoopGun.GateHold = false; yield return Wait(0.3f); int m0 = gun.InMag; LoopGun.GateReload = true; yield return Wait(gun.rifleReloadS + 1.5f);
+              Check22(pat.PackMags == 0 && gun.RifleMags == 0 && gun.InMag == m0 && m0 < gun.rifleMag, $"5: FORCED: every magazine taken out of the pack, some rounds fired, reload asked: no reload ({m0} -> {gun.InMag} rounds, {pat.PackMags} in the pack)"); }
+            // 6: an ammo case: a tap tops up to the top-up number
+            CrashWatchPatrol.Case cs = null; foreach (var c in pat.Cases) { int n = 0; foreach (var x in c.Left) if (x.word == "magazine" || x.word == "magazines") n += x.n; if (n > 0 && (cs == null || n > cs.Mags)) { cs = c; cs.Mags = n; } }
+            if (cs == null) Say("  6: no ammo case with magazines on this seed: the case part is not run");
+            else
+            {
+                int had = cs.Mags; var cb2 = cs.At; cb2.y = r.GroundY(cb2.x, cb2.z); pl.Teleport(cb2 + Vector3.forward * 0.9f + Vector3.up * 0.3f, pl.Yaw); yield return Wait(1.5f);
+                int p0 = pat.PackMags; yield return Tap5(Key.F); yield return Wait(0.4f); int took = pat.PackMags - p0;
+                Check22(took == Mathf.Min(had, S.spareMagsMax) && pat.PackMags <= S.spareMagsMax, $"6: FORCED: set down at an ammo case holding {had} magazines: one tap of F: {took} magazines into the pack ({pat.PackMags} in the pack; the top-up is {S.spareMagsMax})");
+            }
+            // 7: a full pack
+            { int k = 0; while (k < 200 && I.Add("gate filler " + k, "gate filler " + k) >= 0) k++; int p0 = pat.PackMags, n0 = pat.MagsNoRoom, room = Places() * S.magStack - p0;
+              var b2 = pat.Boxes.Count > 1 ? pat.Boxes[1] : null;
+              if (b2 == null) Say("  7: no second box: the full pack part is not run");
+              else { var q = b2.Root.position + b2.By.transform.right * 0.8f; q.y = r.GroundY(q.x, q.z); pl.Teleport(q + Vector3.up * 0.3f, pl.Yaw); yield return Wait(1.5f); yield return HoldF(4f);
+                Check22(pat.PackMags - p0 <= Mathf.Max(0, room) && pat.MagsNoRoom > n0, $"7: FORCED: every free place of the pack filled ({k} filler things), then F held 4 s at a full box: {pat.PackMags - p0} magazines went in (room in the open stack: {Mathf.Max(0, room)}), 'no room in the pack' said {pat.MagsNoRoom - n0} time(s); the box keeps {b2.Rifle}"); } }
+            // 8: a restart: the rifle lies in the hull again, his hands and his pack are empty
+            { var cb = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); var at0 = first38; int n0 = CrashWatchRestart.Count; while (I.Remove("gate filler 0")) { } cb.Kill("FORCED: killed by the gate");
+              double k0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Count == n0 && UnityEditor.EditorApplication.timeSinceStartup - k0 < 40.0) yield return null;
+              { double t0 = UnityEditor.EditorApplication.timeSinceStartup; while ((CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed) && UnityEditor.EditorApplication.timeSinceStartup - t0 < 60.0) yield return null; }
+              var p2 = CrashWatchPatrol.I; yield return null; yield return null;
+              Check22(CrashWatchRestart.Count == n0 + 1 && p2 != null && !p2.HasRifle && p2.RifleLies && !p2.Gun.enabled && p2.PackMags == 0 && p2.Gun.RifleMags == 0 && !p2.BodyRifleShown && (p2.RifleAt - at0).magnitude < 0.02f, $"8: FORCED death, no key: after the restart the rifle lies in the hull again ({(p2 ? p2.RifleLies : false)}), {(p2 ? (p2.RifleAt - at0).magnitude : -1f):0.000} m from where it lay at the first start; his hands are empty (has the rifle: {(p2 ? p2.HasRifle : true)}), {(p2 ? p2.PackMags : -1)} magazines in the pack, none drawn on his back ({(p2 ? !p2.BodyRifleShown : false)})"); }
+            In5.End();
+        }
+        static Vector3 first38;
+        // is something between the camera and the rifle? His keep-out shell is not a thing one sees (the rifle lies inside it); his own body is
+        static bool Hid38(Vector3 from, Vector3 to, out string by) { by = ""; float len = (to - from).magnitude; float best = 1e9f; foreach (var h in Physics.RaycastAll(from, (to - from) / len, len - 0.08f, ~0, QueryTriggerInteraction.Ignore)) { if (h.collider.name == "body keep-out") continue; if (h.distance < best) { best = h.distance; by = h.collider.name; } } return best < 1e8f; }
+        // a still from the game's own camera where the game holds it: nothing moved, nothing drawn on it
+        static void ShotOwn(string name, string note)
+        {
+            var cam = Cam(); const int Wd = 1280, Ht = 720; var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            System.IO.File.WriteAllBytes(outDir + pre + name + ".png", tex.EncodeToPNG()); Object.DestroyImmediate(tex); System.IO.File.AppendAllText(outDir + "stills.txt", $"{pre}{name}.png: {note}\n"); Debug.Log($"CWPROBE still {pre}{name}: {note}");
+        }
+    }
+}
