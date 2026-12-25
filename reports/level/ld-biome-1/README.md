@@ -2,6 +2,8 @@
 
 # LD-BIOME-1: four tiers, with sub-biomes inside tiers 1 and 2
 
+**Newer:** the world is 12 km now. See [the 12 km page](12km/README.md).
+
 Level Designer, 25 Dec 2026. A study in my tools. Nothing was run in Unity and no game code was touched.
 
 **Answer: yes, rules alone can place every biome on every seed.** On 20 seeds no biome is ever missing. The smallest count is one patch. Chance decides no biome. The seed only moves the places and the borders.

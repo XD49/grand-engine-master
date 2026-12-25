@@ -320,3 +320,14 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-BIOME-1 page: reports/level/ld-biome-1/README.md. biomes.py counts, biomes_draw.py draws. Areas of 700 m, sub-biome by rank, so none can be missing.
 - Known faults: over half of Valley floor is the outer rim; the tier 2 boss is nearer than the tier 1 boss on all 20 seeds; patches 0.9 to 3.3 km across, bigger than the 600 m to 1.5 km target; straight borders.
 - Waiting for the director: boss order, rim as its own sub-biome, world size.
+
+
+## 25 Dec 2026, evening: LD-GIANT-3 and LD-BIOME-1 at 12 km done, queue empty
+
+- Director decided: the world is 12 km across. Tower on the summit, pocket opens toward the start.
+- Pages: reports/level/ld-giant-3/README.md and reports/level/ld-biome-1/12km/README.md.
+- Settings: roundR 5200, worldM 12000, cells 1224, giant 1700 m from the middle, formScale 1.5, formOpen 1, crownForm 1, startFrontTan 0.2 (widens to 0.9 by itself), start 2500 to 3500 m from the giant, startSeesM 170, startSeesPocket 0.15 (given up last, only seed 9), startLevelM 17. All off gives the 8 km land of seed 1 byte for byte.
+- Tools in tools/level/ld_gen8: open_count.py, open_sight.py, open_draw.py, biomes12.py, biomes12_draw.py.
+- The start of seed 1 moved between 4c64a8308 and the final pages (rule: sees 15 % of the pocket).
+- Known faults: less high ground than the closed form; 19 of 20 starts are levelled ground; seed 9 sees 3 % of the pocket; storm coast is one ring; tier 4 is 2.0 to 7.9 km2; bosses 1 and 2 can be only 35 m apart in walk; straight borders.
+- Waiting for the director: is this the mountain, gear for the crown, boss order (drawn: by distance), storm coast (drawn: yes). The game's land is not changed.

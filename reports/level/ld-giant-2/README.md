@@ -2,11 +2,15 @@
 
 # LD-GIANT-2: the giant as a wide, high massif
 
+**Newer:** the pocket now opens toward the start, on the 12 km land. See [LD-GIANT-3](../ld-giant-3/README.md).
+
 Level Designer, 25 Dec 2026. A study in my tools. Nothing was run in Unity and no game code was touched.
 
 **Answer: yes, the massif gives the high ground.** Land over 286 m is 18.8 to 20.5 % of the land. Today it is 6.4 to 8.2 %. He can reach 713 to 800 ha of it on foot, against 41 to 102 ha today. From the start the crown stands as high on the skyline as today's giant, and the mountain is wider.
 
 ![From the start](skyline_seed1.png)
+
+**This picture flatters the mountain.** Seed 1 has the widest view of the five: 80° wide, against 48 to 69° on the others. Its start is also the nearest, 2.7 km against 2.9 to 3.2 km. The picture is 62° wide, so it cuts the mountain off at the sides.
 
 ## Weak points first
 
@@ -14,12 +18,14 @@ Level Designer, 25 Dec 2026. A study in my tools. Nothing was run in Unity and n
 2. **It is just under the target.** I got 18.8 to 20.5 %, and the target was about 20 to 25 %. Wider would take more of the middle ground (95 to 191 m), which already pays for most of it.
 3. **The basins are not shut in.** The target was one or two ways in. On foot I count 4 to 8 ways into the large basin and 2 to 5 into the small one. At the tightest ring round them, 22 to 42 % of the rim can be walked.
 4. **The crown does not need gear.** Bare hands reach the top on all five seeds. On foot he stops at about 650 m on seeds 2 and 5. On seeds 1, 3 and 4 a narrow way leads to the top.
-5. **There is one cliff band round the crown,** from about 620 to 670 m. Without it he walks to the top on every seed. The decision of 24 Dec says no closed cliff line. The band has gaps, but it is close to that decision, so please look at it.
+5. **There is one cliff band round the crown,** from about 620 to 670 m. I expect he could walk to the top on every seed without it, but I did not count that. The decision of 24 Dec says no closed cliff line. The band has gaps, but it is close to that decision, so please look at it.
 6. **It is the same mountain on every seed.** It is turned and worn differently, but the crown, the basins and the shoulders sit in the same order. One more line could mirror it on half of the seeds.
 7. **No high ground lies near the start.** The nearest ground over 286 m is 1.3 to 1.8 km away on foot. Nearly all of it, near and far, is this one mountain.
 8. **Every list of places must be counted again.** That means crash places, sleepers, wrecks and the raid ways. The start moves 3.8 km on seed 1 and 350 m on seed 4. On seeds 2, 3 and 5 it moves less than 50 m.
 9. **The heights and widths I drew are my choice.** Nobody has walked it. Climbing stamina, rocks and deep snow are not counted.
-10. **From inside the large basin the crown is a blunt wall, not a peak.** The peak shape works from the front.
+10. **The highest flat place is mostly out of reach on foot.** On foot he gets to the middle of the widest flat place in tier 8 on seed 4 only. On seeds 1 and 3 the narrow way reaches the top, but not that place. With bare hands he gets there on all five.
+11. **The cold is not in these numbers.** At 0.06° for each metre, the large basin is about 25° colder than the start, and the top about 45° colder.
+12. **From inside the large basin the crown is a blunt wall, not a peak.** The peak shape works from the front.
 
 ## 1. What it looks like
 
@@ -32,6 +38,8 @@ Level Designer, 25 Dec 2026. A study in my tools. Nothing was run in Unity and n
 - **Two flat steps on the front foot,** for tiers 2 and 3.
 
 ![Flat ground](flats_seed1.png)
+
+The picture says there is room for a siege at every height. In tier 8 that holds only with hand climbing, except on seed 4.
 
 ![Inside the large basin](basin_seed1.png)
 
@@ -80,7 +88,8 @@ The steps are the same 95 m for both mountains. "Widest" is the widest round fla
 | Ways into the large / small basin on foot | 8 / 4 | 4 / 4 | 5 / 4 | 4 / 2 | 8 / 5 |
 
 - **The sled ground is kept.** It changes by about one point at most.
-- **The low valley loses up to 5 points,** the middle ground 6 to 9.
+- **The low valley loses up to 5 points,** the middle ground 7 to 9.
+- **The Watcher's foot stands lower on four seeds:** 388 to 271 m on seed 1, 392 to 216 m on seed 2, 342 to 249 m on seed 4 and 269 to 220 m on seed 5. On seed 3 it goes from 216 to 224 m.
 - **The Watcher sees a little less.** Its place comes from today's rule. The massif has several high spots, so that rule may need a new look.
 
 ![Seeds 2 to 5](maps_seeds.png)
@@ -160,7 +169,7 @@ The round 8 km land must go in first. The massif needs it: it is too long for to
 
 ## Questions for the director
 
-1. **Is this the mountain?** The first picture is the one to judge.
+1. **Is this the mountain?** Judge it by the first picture and by the skylines of seeds 2 to 5 together. I drew its parts by hand at fixed places: the flat steps, the basins, the shoulder, the high shelf and the cliff band. So every seed gets the same mountain, turned and worn differently.
 2. **Should the crown need climbing gear?** Now it does not. If yes, the cliff band must close, and that reopens the decision of 24 Dec. If no, the band can go.
 3. **Should the basins be harder to enter?** Now they have several ways in. My pick: leave them open, because a siege needs ways in for the enemy too.
 

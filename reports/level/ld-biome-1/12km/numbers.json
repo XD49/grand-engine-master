@@ -1,0 +1,578 @@
+{
+ "tiers": [
+  [
+   46.4,
+   58.3,
+   64.5
+  ],
+  [
+   30.0,
+   32.349999999999994,
+   37.2
+  ],
+  [
+   16.1,
+   18.799999999999997,
+   24.5
+  ],
+  [
+   2.0,
+   3.7,
+   7.9
+  ]
+ ],
+ "sub": {
+  "Valley floor": {
+   "n_min": 11,
+   "n_min_seed": [
+    5,
+    8
+   ],
+   "n_med": 15.5,
+   "n_max": 24,
+   "big_min": 7,
+   "big_med": 11.0,
+   "km2": [
+    7.19,
+    9.43,
+    10.82
+   ],
+   "stand_ha": 93.8,
+   "stand_m": 1093,
+   "largest_ha_min": 96.3,
+   "largest_ha_max": 221.9
+  },
+  "Open slopes": {
+   "n_min": 7,
+   "n_min_seed": [
+    10,
+    11
+   ],
+   "n_med": 10.0,
+   "n_max": 16,
+   "big_min": 6,
+   "big_med": 8.0,
+   "km2": [
+    6.32,
+    8.105,
+    10.57
+   ],
+   "stand_ha": 145.9,
+   "stand_m": 1363,
+   "largest_ha_min": 151.3,
+   "largest_ha_max": 220.3
+  },
+  "Low ridges": {
+   "n_min": 5,
+   "n_min_seed": [
+    15
+   ],
+   "n_med": 9.0,
+   "n_max": 12,
+   "big_min": 5,
+   "big_med": 7.5,
+   "km2": [
+    5.48,
+    7.09,
+    9.22
+   ],
+   "stand_ha": 130.0,
+   "stand_m": 1287,
+   "largest_ha_min": 134.4,
+   "largest_ha_max": 243.8
+  },
+  "Far valleys": {
+   "n_min": 6,
+   "n_min_seed": [
+    2
+   ],
+   "n_med": 12.0,
+   "n_max": 17,
+   "big_min": 4,
+   "big_med": 7.0,
+   "km2": [
+    5.5,
+    8.3,
+    10.56
+   ],
+   "stand_ha": 145.5,
+   "stand_m": 1361,
+   "largest_ha_min": 155.2,
+   "largest_ha_max": 219.1
+  },
+  "Far hills": {
+   "n_min": 7,
+   "n_min_seed": [
+    1
+   ],
+   "n_med": 12.0,
+   "n_max": 20,
+   "big_min": 3,
+   "big_med": 7.0,
+   "km2": [
+    4.98,
+    7.51,
+    10.03
+   ],
+   "stand_ha": 128.0,
+   "stand_m": 1277,
+   "largest_ha_min": 163.5,
+   "largest_ha_max": 324.3
+  },
+  "Storm coast": {
+   "n_min": 1,
+   "n_min_seed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "n_med": 1.0,
+   "n_max": 2,
+   "big_min": 1,
+   "big_med": 1.0,
+   "km2": [
+    14.68,
+    16.045,
+    17.72
+   ],
+   "stand_ha": 1611.1,
+   "stand_m": 4529,
+   "largest_ha_min": 1467.5,
+   "largest_ha_max": 1771.5
+  },
+  "Mountain foot": {
+   "n_min": 3,
+   "n_min_seed": [
+    2,
+    3,
+    5,
+    7,
+    11,
+    12,
+    16,
+    17,
+    20
+   ],
+   "n_med": 4.0,
+   "n_max": 6,
+   "big_min": 2,
+   "big_med": 3.0,
+   "km2": [
+    3.82,
+    5.785,
+    6.59
+   ],
+   "stand_ha": 463.0,
+   "stand_m": 2428,
+   "largest_ha_min": 267.2,
+   "largest_ha_max": 516.4
+  },
+  "Upper valleys": {
+   "n_min": 23,
+   "n_min_seed": [
+    9
+   ],
+   "n_med": 29.0,
+   "n_max": 43,
+   "big_min": 11,
+   "big_med": 14.5,
+   "km2": [
+    10.62,
+    12.385,
+    15.48
+   ],
+   "stand_ha": 67.3,
+   "stand_m": 926,
+   "largest_ha_min": 101.0,
+   "largest_ha_max": 231.6
+  },
+  "High ridges": {
+   "n_min": 34,
+   "n_min_seed": [
+    1
+   ],
+   "n_med": 41.0,
+   "n_max": 45,
+   "big_min": 13,
+   "big_med": 17.0,
+   "km2": [
+    12.29,
+    14.565000000000001,
+    17.0
+   ],
+   "stand_ha": 59.9,
+   "stand_m": 873,
+   "largest_ha_min": 93.7,
+   "largest_ha_max": 240.0
+  },
+  "Tier 3": {
+   "n_min": 10,
+   "n_min_seed": [
+    7
+   ],
+   "n_med": 15.0,
+   "n_max": 22,
+   "big_min": 5,
+   "big_med": 7.5,
+   "km2": [
+    16.07,
+    18.805,
+    24.48
+   ],
+   "stand_ha": 1138.0,
+   "stand_m": 3807,
+   "largest_ha_min": 1034.7,
+   "largest_ha_max": 1355.8
+  },
+  "Tier 4": {
+   "n_min": 5,
+   "n_min_seed": [
+    17
+   ],
+   "n_med": 9.0,
+   "n_max": 14,
+   "big_min": 1,
+   "big_med": 3.0,
+   "km2": [
+    1.98,
+    3.69,
+    7.9
+   ],
+   "stand_ha": 116.8,
+   "stand_m": 1219,
+   "largest_ha_min": 50.2,
+   "largest_ha_max": 521.3
+  }
+ },
+ "boss": {
+  "1": {
+   "n": 20,
+   "walk": [
+    1002,
+    1737.5,
+    2487
+   ],
+   "deep": [
+    263,
+    333.0
+   ],
+   "up": [
+    -61,
+    43
+   ],
+   "hands": 0
+  },
+  "2": {
+   "n": 20,
+   "walk": [
+    2500,
+    2625.5,
+    3077
+   ],
+   "deep": [
+    190,
+    272.0
+   ],
+   "up": [
+    161,
+    302
+   ],
+   "hands": 0
+  },
+  "3": {
+   "n": 20,
+   "walk": [
+    4000,
+    4003.5,
+    4249
+   ],
+   "deep": [
+    443,
+    506.0
+   ],
+   "up": [
+    251,
+    382
+   ],
+   "hands": 0
+  },
+  "4": {
+   "n": 20,
+   "walk": [
+    5501,
+    6066.0,
+    7037
+   ],
+   "deep": [
+    158,
+    307.0
+   ],
+   "up": [
+    293,
+    439
+   ],
+   "hands": 0
+  }
+ },
+ "rail": {
+  "Valley floor": {
+   "km": [
+    1.3,
+    2.5,
+    4.8
+   ],
+   "rise": [
+    -33,
+    27.0,
+    169
+   ],
+   "climb": [
+    5,
+    44.0,
+    173
+   ],
+   "steep": [
+    0,
+    0.0,
+    19
+   ]
+  },
+  "Open slopes": {
+   "km": [
+    0.9,
+    2.6500000000000004,
+    7.9
+   ],
+   "rise": [
+    -36,
+    23.0,
+    199
+   ],
+   "climb": [
+    6,
+    51.0,
+    253
+   ],
+   "steep": [
+    0,
+    2.0,
+    13
+   ]
+  },
+  "Low ridges": {
+   "km": [
+    1.7,
+    2.65,
+    6.3
+   ],
+   "rise": [
+    -33,
+    65.0,
+    176
+   ],
+   "climb": [
+    10,
+    77.5,
+    200
+   ],
+   "steep": [
+    0,
+    2.5,
+    20
+   ]
+  },
+  "Far valleys": {
+   "km": [
+    5.2,
+    6.9,
+    8.9
+   ],
+   "rise": [
+    -92,
+    13.5,
+    43
+   ],
+   "climb": [
+    4,
+    84.5,
+    132
+   ],
+   "steep": [
+    0,
+    0.0,
+    2
+   ]
+  }
+ },
+ "start_in": {
+  "Valley floor": 2,
+  "Open slopes": 8,
+  "Low ridges": 10,
+  "Far valleys": 0,
+  "Far hills": 0,
+  "Storm coast": 0
+ },
+ "seed1": {
+  "seed": 1,
+  "land": 112.6,
+  "tier": [
+   52.0,
+   31.7,
+   20.9,
+   7.9
+  ],
+  "start": [
+   792,
+   588
+  ],
+  "start_in": 13,
+  "peak": [
+   443,
+   718
+  ],
+  "sub": {
+   "Valley floor": {
+    "km2": 7.19,
+    "n": 14,
+    "big": 10
+   },
+   "Open slopes": {
+    "km2": 8.12,
+    "n": 10,
+    "big": 7
+   },
+   "Low ridges": {
+    "km2": 6.15,
+    "n": 6,
+    "big": 6
+   },
+   "Far valleys": {
+    "km2": 9.12,
+    "n": 11,
+    "big": 9
+   },
+   "Far hills": {
+    "km2": 4.98,
+    "n": 7,
+    "big": 3
+   },
+   "Storm coast": {
+    "km2": 16.45,
+    "n": 1,
+    "big": 1
+   },
+   "Mountain foot": {
+    "km2": 3.82,
+    "n": 4,
+    "big": 2
+   },
+   "Upper valleys": {
+    "km2": 12.57,
+    "n": 29,
+    "big": 13
+   },
+   "High ridges": {
+    "km2": 15.34,
+    "n": 34,
+    "big": 16
+   },
+   "Tier 3": {
+    "km2": 20.91,
+    "n": 14,
+    "big": 7
+   },
+   "Tier 4": {
+    "km2": 7.9,
+    "n": 7,
+    "big": 2
+   }
+  },
+  "t4_giant": 71,
+  "boss": {
+   "1": {
+    "heart": [
+     563,
+     511
+    ],
+    "deep": 298,
+    "walk": 2469,
+    "up": 7,
+    "foot": true
+   },
+   "2": {
+    "heart": [
+     1020,
+     574
+    ],
+    "deep": 357,
+    "walk": 2504,
+    "up": 221,
+    "foot": true
+   },
+   "3": {
+    "heart": [
+     424,
+     537
+    ],
+    "deep": 483,
+    "walk": 4002,
+    "up": 309,
+    "foot": true
+   },
+   "4": {
+    "heart": [
+     327,
+     560
+    ],
+    "deep": 484,
+    "walk": 6263,
+    "up": 379,
+    "foot": true
+   }
+  },
+  "ends": {
+   "11": [
+    706,
+    750
+   ],
+   "12": [
+    683,
+    620
+   ],
+   "13": [
+    777,
+    504
+   ],
+   "14": [
+    610,
+    174
+   ]
+  }
+ },
+ "boss_gap": [
+  35,
+  925,
+  1386
+ ],
+ "t4_giant": [
+  49,
+  71.5,
+  86
+ ]
+}
