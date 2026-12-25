@@ -1,0 +1,13 @@
+now, editor code optimised (release): exit 2 FOREST cost: 100 of 100 burning: 0.301 ms a tick; 1000 trees, 171 burning: 0.719 ms a tick cs-errors 0
+now, editor code for debugging: exit 2 FOREST cost: 100 of 100 burning: 1.288 ms a tick; 1000 trees, 171 burning: 3.367 ms a tick cs-errors 0
+now, editor code optimised (release): exit 2 FOREST cost: 100 of 100 burning: 0.339 ms a tick; 1000 trees, 171 burning: 0.890 ms a tick cs-errors 0
+now, editor code for debugging: exit 2 FOREST cost: 100 of 100 burning: 1.026 ms a tick; 1000 trees, 171 burning: 2.200 ms a tick cs-errors 0
+now, editor code optimised (release): exit 2 FOREST cost: 100 of 100 burning: 0.388 ms a tick; 1000 trees, 171 burning: 0.901 ms a tick cs-errors 0
+now, editor code for debugging: exit 2 FOREST cost: 100 of 100 burning: 0.804 ms a tick; 1000 trees, 171 burning: 2.557 ms a tick cs-errors 0
+first version 072addf82, release: exit 2 FOREST cost: 100 of 100 burning: 0.362 ms a tick; 1000 trees, 171 burning: 1.014 ms a tick cs-errors 0
+first version 072addf82, debugging: exit 2 FOREST cost: 100 of 100 burning: 1.302 ms a tick; 1000 trees, 171 burning: 3.468 ms a tick cs-errors 0
+first version 072addf82, release: exit 2 FOREST cost: 100 of 100 burning: 0.373 ms a tick; 1000 trees, 171 burning: 0.910 ms a tick cs-errors 0
+first version 072addf82, debugging: exit 2 FOREST cost: 100 of 100 burning: 0.839 ms a tick; 1000 trees, 171 burning: 2.484 ms a tick cs-errors 0
+first version 072addf82, release: exit 2 FOREST cost: 100 of 100 burning: 0.382 ms a tick; 1000 trees, 171 burning: 0.876 ms a tick cs-errors 0
+first version 072addf82, debugging: exit 2 FOREST cost: 100 of 100 burning: 1.041 ms a tick; 1000 trees, 171 burning: 2.298 ms a tick cs-errors 0
+now again (files put back), release: exit 2 FOREST cost: 100 of 100 burning: 0.395 ms a tick; 1000 trees, 171 burning: 0.994 ms a tick cs-errors 0
