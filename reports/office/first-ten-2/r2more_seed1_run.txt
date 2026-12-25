@@ -1,0 +1,147 @@
+=== OFFICE-FIRST-TEN-1 new steps, TRIAL on seed 1: scripted input events, NOT a hand play; nothing forced ===
+  start: hour switch 0, patrol held False, rifle forced in hand False, maze kept False
+  life 1: at (7.0, -130.1), 20:04, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+  trees: 1 axe tree lists, night scene snags 6, stand 22, deadfall 34; 34 trees in all
+    a tree 139 m from his hull place, 107 m from him: 13 cm, 3.9 m tall, burnt False, 'dead tree 13 cm x 3.9 m', in an axe list True
+    a tree 140 m from his hull place, 106 m from him: 14 cm, 3.6 m tall, burnt False, 'dead tree 14 cm x 3.6 m', in an axe list True
+    a tree 147 m from his hull place, 116 m from him: 14 cm, 3.7 m tall, burnt False, 'dead tree 14 cm x 3.7 m', in an axe list True
+    a tree 151 m from his hull place, 118 m from him: 14 cm, 4.2 m tall, burnt False, 'dead tree 14 cm x 4.2 m', in an axe list True
+    a tree 152 m from his hull place, 121 m from him: 16 cm, 3.5 m tall, burnt False, 'dead tree 16 cm x 3.5 m', in an axe list True
+  5: tree-like things within 80 m of his hull place: 4
+     'dead tree' 20 m at (-11.9, -174.0), 6.0 m high, in a tree list False
+     'dead tree' 34 m at (-43.3, -185.3), 7.3 m high, in a tree list False
+     'dead tree' 59 m at (-3.8, -101.9), 9.0 m high, in a tree list False
+     'dead tree' 64 m at (-49.6, -99.8), 6.3 m high, in a tree list False
+  the way on foot: 130 points, 43.5 m
+  to the hull place: there; at (-23.2, -157.3), 20:40, warmth 94, health 100, pack 3, 'nothing to strike in reach'
+  STUCK (1) in 'the start' at (-21.1, -154.7), 2.0 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.42/-0.28/-0.05 m
+  STUCK (2) in 'the start' at (-21.0, -154.9), 2.0 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | CrashSite_v02/HULL_Nose | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.42/-0.28/-0.05 m
+  STUCK (3) in 'the start' at (-20.3, -153.6), 1.2 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | CrashSite_v02/HULL_Nose | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -1.28/-1.15/-0.96 m
+  the rifle, try 1: has it False; 'nothing there to take'
+  STUCK (4) in 'the start' at (-20.8, -154.3), 2.1 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | CrashSite_v02/HULL_Nose | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.49/-0.38/-0.12 m
+  STUCK (5) in 'the start' at (-20.8, -154.3), 2.1 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Nose_Open | CrashSite_v02/HULL_Nose | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.50/-0.38/-0.13 m
+  the rifle, try 2: has it True; 'took the rifle: 45 rounds in it, 1 magazine into the pack'
+  still 101_before_tab.png: 3: before Tab: the pack shown False | at (-19.2, -153.2), 21:24, warmth 100, health 100, pack 4, 'took the rifle: 45 rounds in it, 1 magazine into the pack'
+  3: Tab: the pack shown True, cursor None visible True; the bar: 1 matches x3, 2 magazine x1; total 4
+  still 102_pack_open.png: 3: the pack open after Tab (shown True) | at (-19.2, -153.2), 21:25, warmth 100, health 100, pack 4, 'took the rifle: 45 rounds in it, 1 magazine into the pack'
+  3: Tab again: the pack shown False, cursor Locked
+  still 103_pack_closed.png: 3: Tab again (shown False) | at (-19.2, -153.2), 21:26, warmth 100, health 100, pack 4, 'took the rifle: 45 rounds in it, 1 magazine into the pack'
+  4: the nearest twig: 'kindling', 37 m away
+  the way on foot: 118 points, 39.7 m
+  a machine within 9 m: the rifle (left mouse)
+  4: aimed before F: 'kindling (twig)', the one meant yes
+  4: F on the twig: the pack 4 to 5, the one meant held now False; 'kindling into the inventory (1)'
+  4: the nearest stick: 'stick', 1 m away
+  the way on foot: 3 points, 0.6 m
+  a machine within 9 m: the rifle (left mouse)
+  4: aimed before F: 'stick (stick)', the one meant yes
+  4: F on the stick: the pack 5 to 6, the one meant held now False; 'stick into the inventory (1)'
+  the way on foot: 143 points, 47.3 m
+  4: back at the hull fire: there; at (-23.3, -157.7), 22:42, warmth 22, health 100, pack 6, 'stick into the inventory (1)'
+  4: the words before feeding: aimed 'stick', 'stick into the inventory (1)', the crash line ''
+  still 104_fire_before_feed.png: 4: the crosshair on the hull fire before feeding | at (-23.4, -157.8), 22:44, warmth 23, health 100, pack 6, 'stick into the inventory (1)'
+  4: place 3 (twig): in his hands 1 ('kindling'); 'took the kindling'
+  still 105_feed_twig_in_hand.png: 4: the twig from the bar in his hands, the crosshair on the fire | at (-23.4, -157.8), 22:45, warmth 24, health 100, pack 5, 'took the kindling'
+  4: Q with the twig: laid on the fire True (feeds 0 to 1), in hands 0, the pack 6 to 5; 'the kindling on the fire', the crash line ''
+  still 106_feed_twig_after_Q.png: 4: after Q with the twig: the words | at (-23.4, -157.8), 22:47, warmth 27, health 100, pack 5, 'the kindling on the fire'
+  still 107_feed_twig_5s.png: 4: 5 s after feeding the twig | at (-23.4, -157.8), 22:52, warmth 33, health 100, pack 5, 'the kindling on the fire'
+  4: place 4 (stick): in his hands 1 ('stick'); 'took the stick'
+  still 108_feed_stick_in_hand.png: 4: the stick from the bar in his hands, the crosshair on the fire | at (-23.4, -157.8), 22:52, warmth 34, health 100, pack 4, 'took the stick'
+  4: Q with the stick: laid on the fire True (feeds 1 to 2), in hands 0, the pack 5 to 4; 'the stick on the fire', the crash line ''
+  still 109_feed_stick_after_Q.png: 4: after Q with the stick: the words | at (-23.4, -157.8), 22:54, warmth 37, health 100, pack 4, 'the stick on the fire'
+  still 110_feed_stick_5s.png: 4: 5 s after feeding the stick | at (-23.4, -157.8), 22:59, warmth 43, health 100, pack 4, 'the stick caught'
+  9b: the test words False; the fire rig's debug shown False
+  9b: I: the fire rig's debug shown True
+  still 111_key_I.png: 9b: after I (debug shown True) | at (-23.4, -157.8), 23:01, warmth 45, health 100, pack 4, 'hands empty'
+  9b: F3: the snow info rows shown True
+  still 112_key_F3.png: 9b: after F3 | at (-23.4, -157.8), 23:03, warmth 47, health 100, pack 4, 'hands empty'
+  9b: F3 again: False
+  5: the nearest standing tree: 139 m from his hull place (NONE within 80 m), 13 cm, 'dead tree 13 cm x 3.9 m', axe list yes
+  the way on foot: 134 points, 45.9 m
+  5: the axe taken True
+  the way on foot: 136 points, 46.4 m
+  5: warming 0 s: the hull fire: 4 pieces within 1.5 m, 1 burning, 4.5 kW; felt here 46 C, his felt 1, 1.5 m from it; at (-23.3, -157.5), 00:26, warmth 0, health 30, pack 5, 'took the bundle back (1)'
+  5: warming 20 s: the hull fire: 4 pieces within 1.5 m, 1 burning, 3.8 kW; felt here 41 C, his felt 0, 1.5 m from it; at (-23.3, -157.6), 00:50, warmth 2, health 30, pack 5, 'took the bundle back (1)'
+  5: warming 40 s: the hull fire: 4 pieces within 1.5 m, 1 burning, 3.3 kW; felt here 36 C, his felt -1, 1.5 m from it; at (-23.3, -157.6), 01:14, warmth 1, health 30, pack 5, 'took the bundle back (1)'
+  5: warming 60 s: the hull fire: 4 pieces within 1.5 m, 1 burning, 2.9 kW; felt here 31 C, his felt -3, 1.5 m from it; at (-23.3, -157.6), 01:38, warmth 0, health 24, pack 5, 'took the bundle back (1)'
+  5: warming 80 s: the hull fire: 3 pieces within 1.5 m, 1 burning, 2.5 kW; felt here 27 C, his felt -5, 1.5 m from it; at (-23.3, -157.6), 02:02, warmth 0, health 12, pack 5, 'took the bundle back (1)'
+  5: warmed at the hull fire 94 s: the hull fire: 3 pieces within 1.5 m, 1 burning, 2.3 kW; felt here 24 C, his felt -6, 1.5 m from it; at (-23.3, -157.6), 02:19, warmth 0, health 0, pack 5, 'you froze'
+  he died (life 1): ''; at (-23.3, -157.6), 02:19, warmth 0, health 0, pack 5, 'you froze'
+  still 113_death_1.png: he died (life 1): '' | at (-23.3, -157.6), 02:20, warmth 0, health 0, pack 5, 'you froze'
+  still 114_restart_1_00.6s.png: restart_1: 0.6 real s after the death; the death line ''; restarts 0; the top line 'you froze' | at (-23.3, -157.6), 02:20, warmth 0, health 0, pack 5, 'you froze'
+  still 115_restart_1_02.0s.png: restart_1: 2.0 real s after the death; the death line ''; restarts 0; the top line 'you froze' | at (-23.3, -157.6), 02:21, warmth 0, health 0, pack 5, 'you froze'
+  still 116_restart_1_04.0s.png: restart_1: 4.0 real s after the death; the death line 'You died (you froze).'; restarts 0; the top line 'you froze' | at (-23.3, -157.6), 02:22, warmth 0, health 0, pack 5, 'you froze'
+  still 117_restart_1_15.6s.png: restart_1: 15.6 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:00, warmth 100, health 100, pack 3, ''
+  still 118_restart_1_17.5s.png: restart_1: 17.5 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 119_restart_1_20.5s.png: restart_1: 20.5 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 120_restart_1_20.7s.png: restart_1: 20.7 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 121_restart_1_20.8s.png: restart_1: 20.8 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 122_restart_1_20.9s.png: restart_1: 20.9 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 123_restart_1_21.0s.png: restart_1: 21.0 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 124_restart_1_21.0s.png: restart_1: 21.0 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:02, warmth 100, health 100, pack 3, ''
+  restart_1: the restart counter changed 15.6 real s after the death; the first picture 21.1 real s after it; the game: 'CW restart 1: the black screen stayed 5.5 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.07 kW, his body there, the rifle laid, his hands empty)'
+  still 125_restart_1_first_picture.png: restart_1: the first picture, 21.1 real s after the death, W pressed in this frame; the hull fire: 2 pieces within 1.5 m, 2 burning, 9.1 kW; felt here 106 C, his felt -6, 42.3 m from it; felt 27.4; the fire rig's top line '' | at (6.9, -129.9), 20:02, warmth 100, health 100, pack 3, ''
+  restart_1: W held from the first picture moves him 0.1 m 0.19 real s after the picture (21.3 s after the death)
+  restart_1: the screen from the death to the first picture (21.1 s, 22 samples): black 19.0 s; 0.6-1.0 s lit, 1.0-2.0 s dark, 2.0-21.0 s black, 21.0-21.1 s lit; brightness 0.6:0.11 0.7:0.11 0.7:0.10 1.0:0.09 1.5:0.06 2.0:0.03 2.1:0.02 2.5:0.01 3.0:0.01 3.5:0.01 4.0:0.01 4.1:0.01 4.5:0.01 5.0:0.01 15.6:0.00 17.5:0.00 20.5:0.00 20.7:0.00 20.8:0.00 20.9:0.00 21.0:0.00 21.0:0.24
+  life 2: at (6.9, -129.8), 20:04, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+  8b: dead crewmen: 7; (-22.5, -159.1) 1.5 m from his place, searched False; (-20.3, -160.7) 4.2 m from his place, searched False; (-8.5, -128.2) 33.1 m from his place, searched False; (-5.4, -128.0) 34.8 m from his place, searched False; (-19.7, -113.8) 44.2 m from his place, searched False; (5.7, -122.8) 45.5 m from his place, searched False; (8.6, -96.0) 69.6 m from his place, searched False
+  no way on foot from here: to the wood pile first (outside)
+  no way on foot: straight
+  STUCK (6) in 'the start' at (-25.9, -156.6), 4.6 m from the point: touching [CrashSite_v02/HULL_Nose | CrashSite_v02/HULL_Nose_Rack | CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.03/-0.09/-0.21 m
+  STUCK (7) in 'the start' at (-26.0, -156.7), 4.6 m from the point: touching [CrashSite_v02/HULL_Nose | CrashSite_v02/HULL_Nose_Rack | CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m 0.07/0.15/0.30 m
+  STUCK (8) in 'the start' at (-25.9, -156.8), 4.5 m from the point: touching [CrashSite_v02/HULL_Nose | CrashSite_v02/HULL_Nose_Rack | CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.10/-0.16/-0.26 m
+  STUCK (9) in 'the start' at (-25.9, -156.6), 4.6 m from the point: touching [CrashSite_v02/HULL_Nose | CrashSite_v02/HULL_Nose_Rack | CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m 0.03/0.11/0.26 m
+  he died (life 2): ''; at (-26.1, -156.7), 22:11, warmth 100, health 0, pack 3, 'the machines tore you down'
+  still 126_death_2.png: he died (life 2): '' | at (-26.1, -156.7), 22:12, warmth 100, health 0, pack 3, 'the machines tore you down'
+  still 127_restart_2_00.6s.png: restart_2: 0.6 real s after the death; the death line ''; restarts 0; the top line 'the machines tore you down' | at (-26.1, -156.7), 22:12, warmth 100, health 0, pack 3, 'the machines tore you down'
+  still 128_restart_2_02.0s.png: restart_2: 2.0 real s after the death; the death line ''; restarts 0; the top line 'the machines tore you down' | at (-26.1, -156.7), 22:14, warmth 100, health 0, pack 3, 'the machines tore you down'
+  still 129_restart_2_04.0s.png: restart_2: 4.0 real s after the death; the death line 'You died (the machines tore you down).'; restarts 0; the top line 'the machines tore you down' | at (-26.1, -156.7), 22:14, warmth 100, health 0, pack 3, 'the machines tore you down'
+  still 130_restart_2_15.4s.png: restart_2: 15.4 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:00, warmth 100, health 100, pack 3, ''
+  still 131_restart_2_17.3s.png: restart_2: 17.3 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 132_restart_2_20.3s.png: restart_2: 20.3 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 133_restart_2_20.4s.png: restart_2: 20.4 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 134_restart_2_20.5s.png: restart_2: 20.5 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 135_restart_2_20.7s.png: restart_2: 20.7 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 136_restart_2_20.8s.png: restart_2: 20.8 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 137_restart_2_20.8s.png: restart_2: 20.8 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:02, warmth 100, health 100, pack 3, ''
+  restart_2: the restart counter changed 15.4 real s after the death; the first picture 20.9 real s after it; the game: 'CW restart 2: the black screen stayed 5.5 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.07 kW, his body there, the rifle laid, his hands empty)'
+  still 138_restart_2_first_picture.png: restart_2: the first picture, 20.9 real s after the death, W pressed in this frame; the hull fire: 2 pieces within 1.5 m, 2 burning, 9.1 kW; felt here 67 C, his felt 12, 42.3 m from it; felt 27.5; the fire rig's top line '' | at (6.9, -130.0), 20:02, warmth 100, health 100, pack 3, ''
+  restart_2: W held from the first picture moves him 0.1 m 0.18 real s after the picture (21.1 s after the death)
+  restart_2: the screen from the death to the first picture (20.9 s, 22 samples): black 19.3 s; 0.6-1.5 s dark, 1.5-20.8 s black, 20.8-20.9 s lit; brightness 0.6:0.06 0.7:0.06 0.7:0.06 1.0:0.05 1.5:0.03 2.0:0.01 2.1:0.01 2.5:0.00 3.0:0.00 3.5:0.00 4.0:0.00 4.1:0.00 4.5:0.00 5.0:0.00 15.4:0.00 17.3:0.00 20.3:0.00 20.4:0.00 20.5:0.00 20.7:0.00 20.8:0.00 20.8:0.25
+  life 3: at (6.9, -129.8), 20:04, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+  8b: dead crewmen: 7; (-22.5, -159.1) 1.5 m from his place, searched False; (-20.3, -160.7) 4.2 m from his place, searched False; (-8.5, -128.2) 33.1 m from his place, searched False; (-5.4, -128.0) 34.8 m from his place, searched False; (-19.7, -113.8) 44.2 m from his place, searched False; (5.7, -122.8) 45.5 m from his place, searched False; (8.6, -96.0) 69.6 m from his place, searched False
+  no way on foot from here: to the wood pile first (outside)
+  no way on foot: straight
+  STUCK (10) in 'the start' at (-25.8, -156.4), 4.6 m from the point: touching [CrashSite_v02/HULL_Nose | CrashSite_v02/HULL_Nose_Rack | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m 0.05/0.13/0.27 m
+  STUCK (11) in 'the start' at (-25.7, -156.1), 4.6 m from the point: touching [CrashSite_v02/HULL_Nose_BulkR | CrashSite_v02/HULL_Nose | CrashSite_v02/HULL_Nose_Rack | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m 0.05/0.12/0.31 m
+  STUCK (12) in 'the start' at (-26.5, -157.6), 4.9 m from the point: touching [CrashSite_v02/HULL_Nose | CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | Chunk 7,7/Chunk 7,7 ground | swarm hit 1/eye | Swarm (CW-17 patrol)/swarm hit 0]; rise ahead at 0.5/1/2 m 0.02/0.10/0.25 m
+  he died (life 3): ''; at (-26.6, -158.5), 22:08, warmth 100, health 0, pack 3, 'the machines tore you down'
+  still 139_death_3.png: he died (life 3): '' | at (-26.6, -158.5), 22:09, warmth 100, health 0, pack 3, 'the machines tore you down'
+  still 140_restart_3_00.6s.png: restart_3: 0.6 real s after the death; the death line ''; restarts 0; the top line 'the machines tore you down' | at (-26.6, -158.5), 22:09, warmth 100, health 0, pack 3, 'the machines tore you down'
+  still 141_restart_3_02.0s.png: restart_3: 2.0 real s after the death; the death line ''; restarts 0; the top line 'the machines tore you down' | at (-26.6, -158.5), 22:11, warmth 100, health 0, pack 3, 'the machines tore you down'
+  still 142_restart_3_04.0s.png: restart_3: 4.0 real s after the death; the death line 'You died (the machines tore you down).'; restarts 0; the top line 'the machines tore you down' | at (-26.6, -158.5), 22:11, warmth 100, health 0, pack 3, 'the machines tore you down'
+  still 143_restart_3_15.6s.png: restart_3: 15.6 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:00, warmth 100, health 100, pack 3, ''
+  still 144_restart_3_17.5s.png: restart_3: 17.5 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 145_restart_3_20.5s.png: restart_3: 20.5 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 146_restart_3_20.6s.png: restart_3: 20.6 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 147_restart_3_20.7s.png: restart_3: 20.7 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 148_restart_3_20.8s.png: restart_3: 20.8 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 149_restart_3_20.9s.png: restart_3: 20.9 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  still 150_restart_3_20.9s.png: restart_3: 20.9 real s after the death; the death line ''; restarts 1; the top line '' | at (7.0, -130.1), 20:01, warmth 100, health 100, pack 3, ''
+  restart_3: the restart counter changed 15.6 real s after the death; the first picture 21.0 real s after it; the game: 'CW restart 3: the black screen stayed 5.4 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.08 kW, his body there, the rifle laid, his hands empty)'
+  still 151_restart_3_first_picture.png: restart_3: the first picture, 21.0 real s after the death, W pressed in this frame; the hull fire: 2 pieces within 1.5 m, 2 burning, 9.1 kW; felt here 106 C, his felt 13, 42.3 m from it; felt 27.7; the fire rig's top line '' | at (6.9, -129.9), 20:02, warmth 100, health 100, pack 3, ''
+  restart_3: W held from the first picture moves him 0.1 m 0.20 real s after the picture (21.2 s after the death)
+  restart_3: the screen from the death to the first picture (21.0 s, 22 samples): black 18.9 s; 0.6-2.0 s dark, 2.0-20.9 s black, 20.9-21.0 s lit; brightness 0.6:0.06 0.7:0.06 0.7:0.05 1.0:0.05 1.5:0.03 2.0:0.02 2.1:0.01 2.5:0.00 3.0:0.00 3.5:0.00 4.0:0.00 4.1:0.00 4.5:0.00 5.0:0.00 15.6:0.00 17.5:0.00 20.5:0.00 20.6:0.00 20.7:0.00 20.8:0.00 20.9:0.00 20.9:0.24
+  life 4: at (6.9, -129.7), 20:04, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+  8b: dead crewmen: 7; (-22.5, -159.1) 1.5 m from his place, searched False; (-20.3, -160.7) 4.2 m from his place, searched False; (-8.5, -128.2) 33.1 m from his place, searched False; (-5.4, -128.0) 34.8 m from his place, searched False; (-19.7, -113.8) 44.2 m from his place, searched False; (5.7, -122.8) 45.5 m from his place, searched False; (8.6, -96.0) 69.6 m from his place, searched False
+  no way on foot from here: to the wood pile first (outside)
+  no way on foot: straight
+  STUCK (13) in 'the start' at (-25.9, -156.5), 4.6 m from the point: touching [CrashSite_v02/HULL_Nose | CrashSite_v02/HULL_Nose_Rack | CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.03/-0.10/-0.23 m
+  STUCK (14) in 'the start' at (-26.0, -156.9), 4.6 m from the point: touching [CrashSite_v02/HULL_Nose | CrashSite_v02/HULL_Nose_Rack | CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.10/-0.15/-0.24 m
+  STUCK (15) in 'the start' at (-27.1, -159.8), 5.7 m from the point: touching [CrashSite_v02/HULL_Nose | CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -0.28/-0.26/-0.27 m
+  STUCK (16) in 'the start' at (-27.1, -159.7), 5.7 m from the point: touching [CrashSite_v02/HULL_Nose | CrashDrifts_col/COL_BERM_Wedge_Nose_Tip | Chunk 7,7/Chunk 7,7 ground | Hold (hosted)/body keep-out | Swarm (CW-17 patrol)/swarm hit 2]; rise ahead at 0.5/1/2 m -0.33/-0.29/-0.20 m
+  NOT DONE: he died 3 times: the steps not done by then were not done
+  NOT DONE: 5+7: the tree, fell, carry: not finished
+  NOT DONE: 8b: the death by the crewman: not finished
+RESULT cw56 seed 1: done; 3 restarts; 151 stills; stuck 16 times; 3 parts not done
+seed 1 done, exit 0
