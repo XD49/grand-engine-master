@@ -21,7 +21,14 @@ Weak points of this round first:
 9. **The old Loop gate** (`loop_gate_lines_round4.txt`) ends red on the same lines as on round 3 (hands only, fog, stick on the snow top, the old swing line, soft rim, the catch lines, cobbles, timeout), and one fewer (the twig set down). Nothing new.
 10. The 0.7 m cap is the Lead's pick while the director is away (26 December). It is the director's number to change: `standBackMaxM` in `Loop/LoopSwing.cs`.
 
-What changed: `Dig2/Dig2Rig.cs` (the far-wood rule waits for "nothing else to hit"), `Loop/GunPlay/LoopGun.cs` (answers that), `FireScene/WoodAxe.cs` (`FlameAt`), `Loop/LoopSwing.cs` (`BackFree`, `backDropM`, `backFlameM`), the two gates.
+After the Checker's check (main d9f2d9816) and Coder 4's report:
+
+11. **The old Loop gate's axe line is green again, by a change to the gate, not to the game.** It was red since the reach went from 2.6 to 1.5 m: the gate's walk stops up to 0.8 m short of its stand, so he stood up to 1.9 m from the tree and no swing started (he said "too far" every frame). `LoopScene/Editor/LoopGate.cs` now closes in to 1.2 m first and prints where he stands: 1.16 m, 4 contacts, the tree falls, 3 of 3 at the hit pose (`loop_gate_lines_round4.txt`). I did not print the distance in a red run, so "up to 1.9 m" is from reading the walk, not measured. The gate's other reds are as before.
+12. **At the fire the two runs differ**: 0.40 m free in the usual run, 0.00 m in the near-stand run (the flame search found another spot). Both stop short of the flame.
+13. The logs asked for are on the branch now: `bare_tip_padcarry_lines.txt`, `bare_tip_sleeper_lines.txt`, `round4_padcarry_lines.txt`, `round4_sleeper_lines.txt`, `gun_bench_gate_lines_mend_out.txt` (5d red), `bare_tip_gun_bench_gate_lines.txt`. The bare tip's padcarry run has one more red than mine (the wind switch line), in that run only.
+14. Coder 3 (26 December): the sleeper gate's rifle reds are because the rifle now lies at the hull's mouth and his hands start empty; the gate must take the rifle first. Not mended here; whose gate that is to mend is the Lead's word.
+
+What changed: `LoopScene/Editor/LoopGate.cs` (the gate's stand at the tree), `Dig2/Dig2Rig.cs` (the far-wood rule waits for "nothing else to hit"), `Loop/GunPlay/LoopGun.cs` (answers that), `FireScene/WoodAxe.cs` (`FlameAt`), `Loop/LoopSwing.cs` (`BackFree`, `backDropM`, `backFlameM`), the two gates.
 
 ### Round 3: the Lead's three rulings of 12-25 (too near, quiet outside the reach, the overhead feet)
 
