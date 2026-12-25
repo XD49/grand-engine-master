@@ -60,7 +60,7 @@ namespace GE.Survival.FireScene.Tests
             for (int i = 1; i < list.Count; i++) bodies.Put(list[i], false); foreach (var p in list) bodies.Rest.Wake(bodies.Of(p), "test");
             float y0 = a.Mid.y, up = 0f; var r1 = new WoodRise(); r1.Start(list, t); var r2 = new WoodRise { Inside = bodies.InsideOf }; r2.Start(list, t);
             for (int i = 0; i < 100; i++) { bodies.Fixed(0.02f); t += 0.02f; r1.Step(t, w.Pieces.Contains); r2.Step(t, w.Pieces.Contains); up = Mathf.Max(up, a.Mid.y - y0); }
-            return (up, r1.Fail, r2.Fail, $"{deep * 100f:0} cm inside, {others} others falling {drop:0.00} m: up {up:0.000} m; {r2.Line}");
+            return (up, r1.Fail, r2.Fail, $"{deep * 100f:0} cm inside, {others} others falling {drop:0.00} m: up {up:0.000} m; TOLD {string.Join(" ; ", r2.Told)}; {r2.Line}");
         }
         [Test] public void ALogReallyPushedOutOfAnotherIsAPop() { var o = PushedOut(0.06f, 0, 0f); Debug.Log("RISE PUSHED " + o.line); Assert.That(o.up, Is.GreaterThan(WoodRise.PopFailM), "it was not pushed out: the test proves nothing. " + o.line); Assert.That(o.full, Is.True, o.line); }
         // the weak case (the Lead and the Checker 12-26): other wood falls at the same moment and could pay for it
