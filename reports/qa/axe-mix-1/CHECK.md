@@ -1,4 +1,32 @@
-# Check: AXE-MIX-1, the reach ruling (Coder 5)
+# Check: AXE-MIX-1 round 3 (Coder 5)
+
+**PASS WITH NOTES.** The three rulings are built and the logs back the table. One real bug is open: an enemy in reach can be safe from the axe because of a tree far behind him.
+
+Checked at `13658d52a` (`survival/axe-mix-1-squashed`), 25 Dec: the page's round 3, the whole code change, both log files. No Unity run. No stills or films of this round exist.
+
+1. **Point C on the page is a real bug, by the code.** `Dig2Rig.cs:406` asks "is the crosshair on wood out of reach" before anything else. `WoodAxe.WoodTooFar` looks 30 m far. The enemy test (`LoopGun.cs`, `AxeTarget` and `Melee`) comes only later. So with an enemy inside the axe's 2.6 m and 70 degree arc, and the crosshair past him on a tree up to 30 m away, the press does nothing: no swing, no word, no sound. Not run. It needs an owner before the merge.
+2. **The slide has no look at the ground behind him.** `LoopSwing.cs` moves him back up to 0.7 m through his collision. That stops him at walls. Nothing in it looks for an edge or a fire behind him. The gate ran on one flat spot. The page does not say this.
+3. **With something solid behind him the slide stops short and the head should miss again.** The blow still counts. That is my reading of the code, not a run. The page does not say it.
+4. **The cap is 0.7 m, the ruling said about 0.4 m.** The page says so and the log shows why: with 0.4 m the first blow is 34 cm off.
+5. **Point B holds and is not mended.** On the 40 cm tree the head is inside the drawn trunk in 51 to 57 frames of 24 blows. The page's cause is a guess, and it says so.
+6. **Small: one number has no line in the file.** The page says "1 to 3 frames while he slides" on the 20 cm tree. The two sliding runs in the file show 0 and 2.
+
+**Holds up:**
+- The table matches the logs in all seven rows. With the 0.7 m cap the head is within 8 cm in every measured blow.
+- Outside the reach: 0 swings, no new line, no refusal sound, on the tree and on the log, in all seven runs. The gate now reads the game's own line and the refusal sound.
+- The trunk line now uses the drawn radius (my old note 5).
+- The blow count and the tree's fall are unchanged: 6 of 6 and 24 of 24.
+
+**Not proved (the page says so):** the old Loop gate, padcarry and the sleeper gate on this code; how the slide looks.
+
+**For the Lead:**
+- Is a slide of up to 0.7 m accepted?
+- Your ruling makes a press at far wood fully silent. The director's rule of 18 Dec (memory `every-action-answers`) wants every action answered by sight or sound, "including refused actions". Which one holds here?
+
+---
+
+## Older check
+### Check: AXE-MIX-1, the reach ruling (Coder 5)
 
 **PASS WITH NOTES.** The far miss is mended: outside the new reach no blow counts. The near miss is still open, and on the thicker trees in the game it should cover more ground than the page shows. That one needs the Lead.
 

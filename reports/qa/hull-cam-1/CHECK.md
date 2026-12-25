@@ -1,4 +1,29 @@
-# Check: HULL-CAM-1, the camera inside the crash hull (Coder 5)
+# Check: HULL-CAM-1 round 2, one rule under any roof (Coder 5)
+
+**PASS WITH NOTES.** The rule now acts under any roof as you ordered, and the counts match the log. The page's reason for the two red turns is wrong and must be mended.
+
+Checked at `6cdc88a51` (`survival/hull-cam-1`), 25 Dec: the page's round 2, the code change (one switch, one line), the log, the poses, 4 of the 24 stills. No Unity run.
+
+1. **Point b does not match its own log.** The page says that in both red turns the floor 0.4 m to the right of his line is seen. The log says no side is seen:
+   - hull place, turn 180, at 1.5 m: his body hides the line and the left, `HULL_Nose` hides the right.
+   - way in, turn 45, at 1.0 m: his body hides the line and the left, the right lies behind `HULL_Nose`.
+2. **The red turns are not "the cost of this rule".** The same two points were hidden the same way before any fix (`hull_cam_lines_before_seed1.txt`). The new rule made both turns better: 2.0 m ahead is now seen in the first, 1.5 m in the second.
+3. **Way in, turn 0: more of the picture is very near the camera.** Things nearer than 0.3 m are now 7% (first form 6%, before 3%). His body is 19%. The page gives only the body. In the still his head and shoulder fill the lower left corner.
+4. **The stills still do not carry the word "forced".** The page says so. The standing rule wants it on the picture.
+
+**Holds up:**
+- Floor ahead: 6 of 7 at the hull place, 5 of 6 on the way in, 7 of 7 looking down. Never a wall between his head and the camera.
+- Open ground: the room rule is 0.00 in all 24 lines. 17 of 24 poses are the same as before. The 7 others are all "20 deg up" and differ by at most 9 mm.
+- `roomAnyRoof` off gives back the first form's line of code.
+
+**Not proved (the page says so):** any other roof, walking in and out, aiming, looking up in the hull, other seeds, the playground gates on this form.
+
+**For the Lead:** the probe will stay red on two lines. They were red before the rule too. Either the gate's rule or the camera has to give; that is your word.
+
+---
+
+## Older check
+### Check: HULL-CAM-1, the camera inside the crash hull (Coder 5)
 
 **PASS WITH NOTES.** The numbers on the page match the logs and the fix does what the page says, but the rule acts under every roof in the game and was tested in one hull, standing still.
 
