@@ -1,0 +1,67 @@
+the climber: gear False, slopes without gear True, hands state False
+round his start (45 m): 49 places with a ledge, 956 places at the foot of steep ground
+LEAVE old 1 (39, turned 75): highest toe -0.26 m from his hips at 0.70 s, on his feet, 0.2 m off; 0 frames in a row over -0.20
+LEAVE old 2 (38, turned -75): highest toe -0.51 m from his hips at 0.85 s, in the air, 1.4 m off; 0 frames in a row over -0.20
+LEAVE old 3 (46, turned 180): highest toe -0.33 m from his hips at 3.27 s, on his feet, 6.8 m off; 0 frames in a row over -0.20
+LEAVE old 4 (40, turned 75): highest toe -0.51 m from his hips at 0.35 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE old 5 (39, turned -75): highest toe -0.51 m from his hips at 2.02 s, in the air, 3.0 m off; 0 frames in a row over -0.20
+LEAVE old 6 (41, turned 180): highest toe -0.50 m from his hips at 2.63 s, on his feet, 5.4 m off; 0 frames in a row over -0.20
+LEAVE old 7 (40, turned 75): highest toe -0.47 m from his hips at 0.30 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE old 8 (44, turned -75): highest toe -0.55 m from his hips at 0.33 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE old 9 (40, turned 180): highest toe -0.49 m from his hips at 0.52 s, in the air, 0.3 m off; 0 frames in a row over -0.20
+LEAVE old 10 (45, turned 75): highest toe -0.50 m from his hips at 0.30 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE old 11 (42, turned -75): highest toe -0.44 m from his hips at 1.47 s, on his feet, 2.8 m off; 0 frames in a row over -0.20
+LEAVE old 12 (45, turned 180): highest toe -0.50 m from his hips at 2.58 s, on his feet, 4.6 m off; 0 frames in a row over -0.20
+LEAVE old 13 (44, turned 75): highest toe -0.45 m from his hips at 2.53 s, on his feet, 2.2 m off; 0 frames in a row over -0.20
+LEAVE old 14 (45, turned -75): highest toe -0.46 m from his hips at 2.58 s, on his feet, 5.5 m off; 0 frames in a row over -0.20
+LEAVE old 15 (38, turned 180): highest toe -0.51 m from his hips at 0.85 s, in the air, 1.4 m off; 0 frames in a row over -0.20
+LEAVE old 16 (49, turned 75): highest toe -0.49 m from his hips at 0.33 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE old 17 (45, turned -75): highest toe -0.53 m from his hips at 0.33 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE old 18 (43, turned 180): highest toe -0.51 m from his hips at 0.85 s, in the air, 1.0 m off; 0 frames in a row over -0.20
+LEAVE old 19 (40, turned 75): highest toe -0.25 m from his hips at 0.75 s, on his feet, 0.2 m off; 0 frames in a row over -0.20
+LEAVE old 20 (39, turned -75): highest toe -0.37 m from his hips at 1.42 s, on his feet, 1.7 m off; 0 frames in a row over -0.20
+LEAVE old 21 (47, turned 180): highest toe -0.49 m from his hips at 1.50 s, on his feet, 2.3 m off; 0 frames in a row over -0.20
+LEAVE old 22 (41, turned 75): highest toe -0.45 m from his hips at 0.57 s, on his feet, 0.1 m off; 0 frames in a row over -0.20
+LEAVE old 23 (45, turned -75): highest toe -0.56 m from his hips at 0.32 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE old 24 (43, turned 180): highest toe -0.42 m from his hips at 3.32 s, on his feet, 6.6 m off; 0 frames in a row over -0.20
+LEAVE old rule: 24 holds let go of, a leg up at his hip 0 times, highest -0.25 m
+LEAVE new 1 (39, turned 75): highest toe -0.26 m from his hips at 0.70 s, on his feet, 0.2 m off; 0 frames in a row over -0.20
+LEAVE new 2 (38, turned -75): highest toe -0.51 m from his hips at 0.85 s, in the air, 1.4 m off; 0 frames in a row over -0.20
+LEAVE new 3 (46, turned 180): highest toe -0.42 m from his hips at 3.27 s, on his feet, 6.7 m off; 0 frames in a row over -0.20
+LEAVE new 4 (40, turned 75): highest toe -0.51 m from his hips at 0.35 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE new 5 (39, turned -75): highest toe -0.50 m from his hips at 2.28 s, on his feet, 3.2 m off; 0 frames in a row over -0.20
+LEAVE new 6 (41, turned 180): highest toe -0.51 m from his hips at 0.85 s, in the air, 1.1 m off; 0 frames in a row over -0.20
+LEAVE new 7 (40, turned 75): highest toe -0.47 m from his hips at 0.30 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE new 8 (44, turned -75): highest toe -0.55 m from his hips at 0.33 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE new 9 (40, turned 180): highest toe -0.49 m from his hips at 0.52 s, in the air, 0.3 m off; 0 frames in a row over -0.20
+LEAVE new 10 (45, turned 75): highest toe -0.50 m from his hips at 0.30 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE new 11 (42, turned -75): highest toe -0.50 m from his hips at 1.45 s, on his feet, 2.8 m off; 0 frames in a row over -0.20
+LEAVE new 12 (45, turned 180): highest toe -0.51 m from his hips at 0.85 s, in the air, 1.0 m off; 0 frames in a row over -0.20
+LEAVE new 13 (44, turned 75): highest toe -0.49 m from his hips at 0.32 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE new 14 (45, turned -75): highest toe -0.50 m from his hips at 0.38 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE new 15 (38, turned 180): highest toe -0.51 m from his hips at 0.85 s, in the air, 1.4 m off; 0 frames in a row over -0.20
+LEAVE new 16 (49, turned 75): highest toe -0.50 m from his hips at 0.32 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE new 17 (45, turned -75): highest toe -0.54 m from his hips at 0.33 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE new 18 (43, turned 180): highest toe -0.51 m from his hips at 0.85 s, in the air, 1.0 m off; 0 frames in a row over -0.20
+LEAVE new 19 (40, turned 75): highest toe -0.48 m from his hips at 0.35 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE new 20 (39, turned -75): highest toe -0.41 m from his hips at 2.58 s, on his feet, 3.7 m off; 0 frames in a row over -0.20
+LEAVE new 21 (47, turned 180): highest toe -0.51 m from his hips at 0.85 s, in the air, 1.1 m off; 0 frames in a row over -0.20
+LEAVE new 22 (41, turned 75): highest toe -0.47 m from his hips at 0.32 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE new 23 (45, turned -75): highest toe -0.56 m from his hips at 0.33 s, on his feet, 0.0 m off; 0 frames in a row over -0.20
+LEAVE new 24 (43, turned 180): highest toe -0.45 m from his hips at 3.32 s, on his feet, 6.9 m off; 0 frames in a row over -0.20
+LEAVE new rule: 24 holds let go of, a leg up at his hip 0 times, highest -0.26 m
+   ok   LEAVE he lets go of a slope, turns, walks off and jumps: a leg up at his hip 0 times in 24
+LEAVETO old 9 to WING_Piece 1.43 m, there 2.0 s after he let go: highest toe -0.54 m from his hips, 0 frames in a row over -0.20
+LEAVETO old 12 to WING_Piece 0.51 m, there 1.3 s after he let go: highest toe -0.36 m from his hips, 0 frames in a row over -0.20
+LEAVETO old 13 to WING_Piece 0.51 m, there 1.3 s after he let go: highest toe -0.37 m from his hips, 0 frames in a row over -0.20
+LEAVETO old 15 to DEB_Panel_34 1.28 m, there 2.5 s after he let go: highest toe -0.48 m from his hips, 0 frames in a row over -0.20
+LEAVETO old rule: 4 times there of 23, a leg up at his hip 0 times
+LEAVETO new 9 to WING_Piece 1.43 m, there 1.9 s after he let go: highest toe -0.60 m from his hips, 0 frames in a row over -0.20
+LEAVETO new 12 to WING_Piece 0.51 m, there 1.2 s after he let go: highest toe -0.37 m from his hips, 0 frames in a row over -0.20
+LEAVETO new 13 to WING_Piece 0.51 m, there 1.1 s after he let go: highest toe -0.44 m from his hips, 0 frames in a row over -0.20
+LEAVETO new 15 to DEB_Panel_34 1.28 m, there 1.6 s after he let go: highest toe -0.48 m from his hips, 0 frames in a row over -0.20
+LEAVETO new rule: 4 times there of 23, a leg up at his hip 0 times
+   ok   LEAVETO from a slope straight to a wreck part and a jump: a leg up at his hip 0 times in 4
+HIGH tries with a foot kept up by his hip while on his feet: 0
+   ok   errors logged: 0 
+GATE PASSED
