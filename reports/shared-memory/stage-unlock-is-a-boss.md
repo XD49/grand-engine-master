@@ -23,3 +23,5 @@ Lead's proposal the same day (awaiting his answer): cores = many per tier, spent
 **25 Dec ~17:55 DECIDED:** director: "yes boss sit outside the curves". Boss fights are hand-made and not driven by the raid curve.
 
 **25 Dec ~16:00 DECIDED (director: "1. yes meet boss by distance 2. Yes"):** bosses are met in order of distance from the start (tier 1 boss nearest); the outer rim beside the storm is its own sub-biome, a storm coast.
+
+**26 Dec DECIDED (director):** "Can we have one or two rare small biomes per tier too? It is like boss biomes. And then we can have like 8 boss around the world." = two rare small one-of-a-kind biomes per tier, each a boss biome, placed by rule; about 8 bosses + the summit keeper. Lead proposal (OPEN, asked him): per tier one GATE boss (unlocks the next stage, on the way out) + one OPTIONAL boss off the path (special reward); is the keeper the 9th or one of the 8. Cost flagged: 8 bosses is a lot of art + AI work. Ordered to the LD as placement study only.
