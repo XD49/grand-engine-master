@@ -28,6 +28,14 @@ After the Checker's check (main d9f2d9816) and Coder 4's report:
 13. The logs asked for are on the branch now: `bare_tip_padcarry_lines.txt`, `bare_tip_sleeper_lines.txt`, `round4_padcarry_lines.txt`, `round4_sleeper_lines.txt`, `gun_bench_gate_lines_mend_out.txt` (5d red), `bare_tip_gun_bench_gate_lines.txt`. The bare tip's padcarry run has one more red than mine (the wind switch line), in that run only.
 14. Coder 3 (26 December): the sleeper gate's rifle reds are because the rifle now lies at the hull's mouth and his hands start empty; the gate must take the rifle first. Not mended here; whose gate that is to mend is the Lead's word.
 
+15. **Padcarry's red is not from Coder 3's tip; point 8 above was wrong in that.** Eight runs with the gate printing its aim at the log's end (`padcarry_end_aim_eight_runs.txt`; pc1 and pc2 are the gate as it is, pc1 on the tip and pc2 on `18079f1c6`; pc3 to pc8 are tries with another stand, not kept):
+    - He stands equally far from both ends of the log, and which end the gate takes flips from run to run. "Green on `18079f1c6`" was the luck of two runs.
+    - From 0.7 m the gate's own aim helper (`GateInput.LookAt`) spins the view and misses the end at one end, and passes at the other by luck. That is the gate, not his camera.
+    - From 1.0 m the aim is right, and on slightly higher ground the axe is silent: 0 swings, the press held back about 58 frames in each 2 s. The log is out of reach there (1.39 m from his chest; reach 1.3 m).
+    - **That part is the game, and it is from this job.** The reach to a lying piece is counted from his chest 1.2 m up, so a log on the ground is in reach only up to about 0.8 m from his feet on level ground (my sum from the numbers, not measured). Beyond that, by the quiet rule, holding the mouse does nothing and says nothing.
+    - **What the director would see:** to split or cut a log lying on the ground he must stand almost over it. From one full step away the axe does nothing at all, with no word why.
+    - I did not change the reach or the quiet rule: the reach is where the head lands (the Lead, 12-25) and the quiet is the Lead's ruling. I found no stand for the gate that works at both ends, so padcarry stays a coin flip. Not mended.
+
 What changed: `LoopScene/Editor/LoopGate.cs` (the gate's stand at the tree), `Dig2/Dig2Rig.cs` (the far-wood rule waits for "nothing else to hit"), `Loop/GunPlay/LoopGun.cs` (answers that), `FireScene/WoodAxe.cs` (`FlameAt`), `Loop/LoopSwing.cs` (`BackFree`, `backDropM`, `backFlameM`), the two gates.
 
 ### Round 3: the Lead's three rulings of 12-25 (too near, quiet outside the reach, the overhead feet)
