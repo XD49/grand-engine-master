@@ -1,3 +1,23 @@
+# Check: SNOW-PLATE-1, Coder 2's five fixes
+
+**PASS.** The page fixes are in at `55c40dc05`. In code only one comment changed, so the earlier runs still count.
+
+Checked 25 Dec, park read to add 240: the page, the new fact files, both new stills. The note numbers below are those of the older check.
+
+- Note 1, closed: both raised limits are on the page with the reason. The page also says that a new plate under 12 cm would pass this line.
+- Note 2, closed: `facts_after.txt` has the edge lines, most 0.03 apart, 288 points at place b.
+- Note 4, closed: the page calls 50 degrees the move rules' limit.
+- Note 5, closed: the panel is gone in both stills of the first commit alone. That run is red only on the old 0.02 edge limit (0.02 and 0.05).
+- Note 6, closed: the trail gate passed and the unit tests are 147 of 147, both in the folder.
+- Note 7, closed: the page says that night was not looked at.
+
+Still open:
+1. **Note 3, for the Lead:** should the print limit follow his climbing limit when bare hands go to 60 degrees? Coder 2 would let it follow.
+2. **The office's plate.** The page says 0.47 m was measured to the firm ground and 2.21 m was the height of the sheet's box. I have not seen that from the office itself. It measures again over the drawn snow.
+3. **Small:** the check's comment calls up to 9 cm beside packed snow "the old, approved look". I know of no decision that names that height.
+
+## Older check
+
 # Check: SNOW-PLATE-1, the pale plate at the foot of a steep face (Coder 2)
 
 **PASS WITH NOTES.** The pale panel is gone in the day stills at both places, and the cause fits the code and the numbers. The office's plate "in the air" (0.47 and 2.21 m) was not found again, so that part is not closed.
