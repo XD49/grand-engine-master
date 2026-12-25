@@ -341,7 +341,7 @@ def do_loot():
     DR._c['loot'] = dict(m=m, z=z, day=day, night=day, w=np.array(m['cam']) + d * z[..., None], alb=(day.mean(-1) / 165).clip(0, 1.2))
     DR.FOG['day'] = (1e6, (150, 154, 160))
     im = DR.signs(DR.names(DR.ground('loot', 'day', 'A'), 'loot', 'day', 'A', 'rare'), 'loot', 'day')
-    im = tag(im, 'I laid in the heap, the drops and their lights', 'In the build bodies are gone after 8 s, nothing', 'is dropped by them, and there is no big one:', 'mine is the same machine made larger', y=126)
+    im = tag(im, 'I laid in the heap, the drops and their lights', 'In the build bodies are gone after 8 s, some leave', 'a grey scrap without a light. There is no big one:', 'mine is the same machine made larger', y=126)
     im.save(OUT + '/7_loot_heap_1080p.png')
 
 

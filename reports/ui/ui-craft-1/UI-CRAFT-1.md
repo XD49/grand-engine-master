@@ -4,7 +4,7 @@ UI Designer, 26 Dec 2026. **Version 2, after the Checker's notes** (`reports/qa/
 
 ## Weak points first
 
-1. **Almost nothing shown here is in the build.** The build makes warm clothes with one press of F. It has no bench panel, no list of worn things, no clothes with their own lines and no core lining. Its dead machines drop nothing and are gone after 8 s.
+1. **Almost nothing shown here is in the build.** The build makes warm clothes with one press of F. It has no bench panel, no list of worn things, no clothes with their own lines and no core lining. Its clothes only add degrees: that made clothes stop wind up to 2 m/s is decided, not built. About one dead machine in five leaves a small grey scrap, with no name and no light, and all bodies are gone after 8 s.
 2. **The list at the bench is an example.** The ten things come from Systems' SYS-GEAR-1, which is not approved. The prices shown are the warm clothes (coat and 3 cloth, agreed) and the pickaxe (4 metal, 2 sticks, 1 machine part, marked approved in SYS-GEAR-1). The bench price, 4 thin dead wood, follows the build. SYS-GEAR-1 says 12 sticks: that is still open with the Lead.
 3. **Every number on the found coat is mine.** That includes its two lines and their names. It also stops no wind, and that is my guess: the decided rule names only the made clothes (2 m/s) and the flight suit (4 m/s). Finds with modifiers are decided, but no numbers exist.
 4. **Gear A makes the left edge tall.** With three signs below it, it fills the left edge from the middle of the screen down. A fourth worn row would still fit; much more would not.
