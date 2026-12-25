@@ -1,4 +1,31 @@
-# Check: ART-DAUGHTER-1, the small daughter foundry, second pass
+# Check: ART-DAUGHTER-1, the small daughter foundry, third pass
+
+**PASS WITH NOTES.** The archway, the lids and the ways past the metal are in the model. The yard is tighter than Art's own rule once the slag counts.
+
+Checked at `bd224dcfa`, which replaces `4062b29d6`. Park read to add 317. I measured `Daughter_Small_v01.blend` with my own walk test and looked at every picture; most of them small, on contact sheets. I ran no Unity.
+
+1. **The slag heaps almost close the yard.** They lie between the yard gate and the rest of the yard, one on each side of the ramp. A body 0.7 m wide gets past. A way 0.9 m wide does not exist on either side.
+   - Art's rules page (7.4) says no way is narrower than 1 m, and that this daughter passes.
+   - Without the slag the test passes at almost 1 m, so the slag is the only cause.
+2. **The slag glows, and the page does not say if it is hot.** The table of his ways past the metal names only the channel. If slag burns, the yard's row must name it.
+3. **Art's test script is not on main.** The page says the routes were tested in a script. Nobody else can run it.
+
+**Holds up, measured in the file:**
+- 161 kit pieces of 23 kinds, 6,404 triangles.
+- The archway is 2.40 m at its sides and 2.65 m in the middle. The gate leaves 2.65 m at its corners, the roof 2.93 m.
+- A body 0.7 m wide reaches the yard, both halves of the hall and both gates from outside. It crosses no open metal.
+- The channel is under a lid at both hall doors and in the yard.
+- The flue, the roof edge and the T walls are in place.
+
+**Not proved:** nobody has walked it, and nothing is in Unity. The page says both.
+
+**For the Lead:** does the slag burn him too?
+
+---
+
+## Older check
+
+### Check: ART-DAUGHTER-1, the small daughter foundry, second pass
 
 **PASS WITH NOTES.** The feeding mouth, the way through the intake and the hall roof are now in the model. Both points left are small.
 

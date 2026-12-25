@@ -1,4 +1,18 @@
-# Check: ART-SIDES-2, the two sides, second pass
+# Check: ART-SIDES-2, the two sides, third pass
+
+**PASS.** My last note is mended, and the page now names the low doorway and roof.
+
+Checked at `4062b29d6`, park read to add 317. I looked at the four new pictures, small, and at the hut by night in full size. I ran no Unity.
+
+**Holds up:** the light streaks beside the hut are gone. The new weak point 8 gives the rebel doorway (1.94 m) and the dugout's roof (2.0 m) as lower than the 2.4 m rule.
+
+**For the Lead:** the ruling on the 2.4 m rule for the rebels' side.
+
+---
+
+## Older check
+
+### Check: ART-SIDES-2, the two sides, second pass
 
 **PASS WITH NOTES.** The giant's head, the doorway, the grid and the sizes are now in the file as the page says. One small thing is left.
 
