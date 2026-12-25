@@ -16,3 +16,5 @@ metadata:
 
 **Why:** several coders changing one world cost Coder 3 time; the build he plays must stay stable; tuning must not break it.
 **How to apply:** when the combined world is playable and he has played it, give the first new mechanic (crafting and gear is next, [[stage-unlock-is-a-boss]]) to the office work-account coder on a copy of the combined world. Weak points told to him: Coder 3 is one gate; tuning with him needs a PC he sits at.
+
+**26 Dec ~06:50, director confirmed:** "Crafting and gear should wait because it need one combine world to start from the right character and UI right". No crafting or gear CODE anywhere (not even a playground) until he has played the combined world. Paper work is allowed: design page, UI pictures, balance sheet tables.
