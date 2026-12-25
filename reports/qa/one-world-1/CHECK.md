@@ -24,6 +24,11 @@ Checked at `3427b01ba`, 26 Dec, park read to add 318: the page's last section, t
 
 **Not proved (the page says so):** the mouse turn in a window; cw38 on seeds 2 and 3; cw44 and cw34 on seeds 2, 3, 7 and 13. cw44 seed 1 is called PASS, but its file is not in this push.
 
+**The Lead's three points, looked at again:**
+- **The unsafe key code stays inside its memory.** I compared it with the input package the game uses (1.20.1). Every loop stops at the event's own size, and the key and mouse places match the package. Its weak points are notes 4 and 5. For note 5 I read further: neither `Update` nor `StartReload` in `LoopGun.cs` asks if he is dead.
+- **The rifle gate's failures are two different things.** Seed 3 is time only: the world was ready, and the gate's own 60 s limit was too short. Seed 2 shows the game's own fault. Both blacks lift when their time is up (90 s first start, 45 s restart), ready or not. An older log shows it on seed 1 too (`sound_cw39_seed1_failed_run_8fps.txt`: hull fire 0.00 kW after 96.3 s). A quiet PC hides this fault and does not mend it.
+- **Seed 7 has no new run.** The gap and night files in this push are the old ones: 14 sticks, 1 help, FAILED. The page calls it worse and gives no cause.
+
 **For the Lead:** which camera form goes into the build. The question is in the hull camera check.
 
 ---
