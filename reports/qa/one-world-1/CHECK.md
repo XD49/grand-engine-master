@@ -1,3 +1,32 @@
+# Check: ONE-WORLD-1, the rifle's mend and the raid sound
+
+**SEND BACK. The rifle still has no line on the screen and no still that shows it as he sees it. The last-beat rule holds in the logs, but the new sound code has two faults.**
+
+Checked at `044c93a59` (`survival/sleeper-1`), 25 Dec: the page's last section, the code changes, the logs cw38_l, cw39_b, cw29_snd and cw30 run 91, the three rifle stills. I did not open the clip and ran no Unity. Newest park note: add 226.
+
+1. **The second sleeper's raid has no core energy sound.** The blast and the take set `enDone` (`SwarmSleeper.cs:621` and `:630`). Only a stop or a called-off blast clears it (`:614`, `:635`). The next sleeper then fails the test at `:644`. There are three sleepers in his world. From the code only; cw39 thaws one sleeper again after a stop, so it cannot see this.
+2. **His held fire is silent while his ears ring; the page says a quarter (P5).** The burst loop sets its own volume (`LoopGun.cs:464` and `:472`), not through `Sfx.SetLoop`. So `Sfx` holds 0 for it, and `Apply` turns it to 0 and pauses it. The page says "the shot itself is covered". Check 9 of cw39 only calculates `rifle_shot_heavy` and fires nothing. From the code only.
+3. **The new HUD still shows no line for the rifle.** It waits for Coder 6 (`WorldHud.cs:272`). cw38 still writes "the line 'a rifle: F to take' shows", but it tests only the distance. Say so in that line of the gate.
+4. **The rifle's look is called "mended", but no still shows it from his view.** `rifle_seed1_0` shows no rifle, as the page says. `rifle_seed1_1_the_rifle_in_the_hull` shows only dark walls and no rifle; the page does not say that. Only `rifle_seed1_1b` shows it: a small thin shape, teal from the find light, not pale.
+5. **"A real fire" is wrong for the whole thaw.** The page says it for cw29 + cw36. In the log the real fire thaws to 0.618; from there the warmth is FORCED at 80 C, and all the last beats and the blast come after that. So the last-beat rule has not yet run with a real fire.
+6. **The cw29 + cw36 log and the unit test result are not in git.** The page gives no file for them. I read the first on this PC and it says PASS.
+
+Holds up:
+- The last beat: fixed 4.07 s after beat 4, came at 4.10 s, no beat between. In cw29: 4.09 s, as fixed. The take waits for the blast.
+- Called off when the fire goes out before the thaw is full; lit again, the blast comes 4.0 s later.
+- The silence, the way back, his death in the silence and the restart are in the log as the page says.
+- At the defaults `Sfx` gives the old volume, by the code.
+- The rifle after a death: the same spot, 0.000 m, hands and pack empty.
+- The FORCED rifle line is the first gate line in cw39, cw29 and cw30.
+- The bot's deaths in cw30 come from machines. Run 91 has no exception.
+- The stun stays 2 s, as the director answered on 25 Dec.
+
+Not proved: the sounds by ear; seeds other than 1; cw31, cw34, cw37 and the windowed gates on this build (the page says so).
+
+For the Lead: the breaker's whine is at full volume in the silence; the mend is in `SwarmBreaker.cs`, outside Coder 3's grant. Sound's proposals P1 to P6 are ON by default, and he has not heard them.
+
+## Older check
+
 # Check: ONE-WORLD-1 step 2, death restarts by itself, the rifle in the hull, magazines in the pack
 
 **SEND BACK, for the rifle in the hull only: in the director's play no line tells him that F takes it. The restart and the magazines pass with notes.**
