@@ -230,3 +230,4 @@
 - [Envato needs the subscription](envato-sounds-need-subscription.md) — 12-25: core pulse is Envato; keep the subscription until the game is finished; raw packs out of git
 - [Raid never ends, escape gym](raid-never-ends-escape-gym.md) — 25 Dec DECIDED: raid ends only by escape; siege+escape gym proposed, waits for his yes
 - [Trail packs each pass](trail-packs-each-pass.md) — 25 Dec: own trail easier (approved, was lost with the new body); every pass packs deeper; Coder 5 first in queue
+- [Map: heat points + contours](map-heat-points-and-contours.md) — 25 Dec DECIDED: black map, many contours, heat points only colour, frost line, range grows with gear; machines as heat = try
