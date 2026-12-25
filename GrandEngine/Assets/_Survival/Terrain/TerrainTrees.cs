@@ -67,7 +67,7 @@ namespace GE.Survival.Terrain
         void OnDestroy() { Clear(); if (bark) Destroy(bark); foreach (var m in cones.Values) if (m) Destroy(m); }
         public void Clear()
         {
-            foreach (var c in cells.Values) if (c) Destroy(c.gameObject); cells.Clear();
+            foreach (var c in cells.Values) if (c) Destroy(c.gameObject); cells.Clear(); missing.Clear(); laid = false;
             if (start) Destroy(start.gameObject); start = null; Count = 0; StartTrees = 0; startSpots.Clear();
         }
 
@@ -113,16 +113,16 @@ namespace GE.Survival.Terrain
             foreach (var s in startSpots) if ((new Vector2(s.at.x - scenePos.x, s.at.z - scenePos.z)).sqrMagnitude <= r2) into.Add(s);
             var w = T.WorldPos(scenePos); var rule = Rule; var lo = CellOf(w.x - radiusM, w.z - radiusM, rule.CellM); var hi = CellOf(w.x + radiusM, w.z + radiusM, rule.CellM);
             for (int cz = lo.y; cz <= hi.y; cz++) for (int cx = lo.x; cx <= hi.x; cx++)
-                if (TreeInCell(T.Gen, new Vector2Int(cx, cz), out var t, rule) && (t.Pos - new Vector2(w.x, w.z)).sqrMagnitude <= r2)
+                if (Ask(new Vector2Int(cx, cz), out var t) && (t.Pos - new Vector2(w.x, w.z)).sqrMagnitude <= r2)
                     into.Add((T.LocalPos(new Vector3(t.Pos.x, 0f, t.Pos.y)), t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood));
         }
         readonly List<(Vector3 at, float r)> startSpots = new List<(Vector3, float)>();
 
-        void Plant(Transform parent, Vector3 world, float buttCm, float topCm, float h, string name)
+        void Plant(Transform parent, Vector3 world, float buttCm, float topCm, float h, string name, bool dry = false)
         {
             world.y = GroundY(world);
             if (T.Gen.WaterLevel(world.x, world.z) > world.y) return; // BIOME-1: none stands in open water
-            if (T.Gen.Valley != null && T.Gen.Valley.WaterWithin(world.x, world.z, 2f)) return; // FAST-1: nor on the ice
+            if (!dry && T.Gen.Valley != null && T.Gen.Valley.WaterWithin(world.x, world.z, 2f)) return; // FAST-1: nor on the ice (dry: TreeInCell has just asked the same)
             var go = new GameObject(name).transform; go.SetParent(parent, false); go.localPosition = Local(world) - parent.localPosition;
             float wk = GE.Survival.Core.SizeLook.Wood, hk = GE.Survival.Core.SizeLook.Tall; // SIZE-C: drawn bigger, and then they also stop the body
             var mf = go.gameObject.AddComponent<MeshFilter>(); mf.sharedMesh = Cone(buttCm * 0.005f * wk, topCm * 0.005f * wk, h * hk);
@@ -140,9 +140,79 @@ namespace GE.Survival.Terrain
             var m = new Mesh { name = "tree cone" }; m.vertices = v; m.triangles = tri.ToArray(); m.RecalculateNormals(); m.RecalculateBounds(); cones[key] = m; return m;
         }
 
+        // SNOW-EDGE-2 (Coder 2, Lead 12-25): after a load one frame took 35 ms here. Nearly all of it was ONE cell's question "is water within
+        // 2 m" (18 ms, asked twice), not the number of cells. So: a cell is asked once and its answer kept (it depends on the seed and the rule
+        // only); he was put somewhere else (a load): every cell is laid in that same frame, before its picture, so no tree is missing in the first
+        // picture and the frames after it are free; he walks: the new far cells are asked beside the game and laid nearest first, a few a frame.
+        [System.NonSerialized] public bool OldWay; // as before, to compare
+        [System.NonSerialized] public int TreesAFrame = 3;
+        public int Waiting => missing.Count; public float LoadLayMs { get; private set; } // cells not laid yet; what the last load's laying took
+        readonly Dictionary<Vector2Int, (bool has, TreeSpot t)> known = new Dictionary<Vector2Int, (bool, TreeSpot)>(); TerrainGen knownFor; TreeRule knownRule;
+        readonly List<Vector2Int> missing = new List<Vector2Int>(); System.Threading.Tasks.Task<(Vector2Int c, bool has, TreeSpot t)[]> asking; TerrainGen askingFor; TreeRule askingRule;
+        Vector2Int laidRound; float laidRadius; bool laid;
+        const int JumpCells = 3; // further than this in one frame is no walk
+
+        static bool Same(in TreeRule a, in TreeRule b) => a.CellM == b.CellM && a.Chance == b.Chance && a.ClearM == b.ClearM && a.MaxSlopeDeg == b.MaxSlopeDeg && a.ButtCm == b.ButtCm && a.TopCm == b.TopCm && a.HeightM == b.HeightM;
+        void Fresh() { var ru = Rule; if (knownFor == T.Gen && Same(knownRule, ru)) return; known.Clear(); knownFor = T.Gen; knownRule = ru; }
+        bool Ask(Vector2Int c, out TreeSpot t)
+        {
+            Fresh(); if (known.TryGetValue(c, out var k)) { t = k.t; return k.has; }
+            bool has = TreeInCell(T.Gen, c, out t, Rule); known[c] = (has, t); return has;
+        }
+        static (Vector2Int, bool, TreeSpot)[] AskAll(TerrainGen gen, TreeRule ru, Vector2Int[] cs)
+        {
+            var o = new (Vector2Int, bool, TreeSpot)[cs.Length];
+            System.Threading.Tasks.Parallel.For(0, cs.Length, i => { bool has = TreeInCell(gen, cs[i], out var t, ru); o[i] = (cs[i], has, t); });
+            return o;
+        }
+        Vector2Int CellHe() { var pw = T.WorldPos(T.Player.transform.position); return new Vector2Int(Mathf.FloorToInt(pw.x / cellM), Mathf.FloorToInt(pw.z / cellM)); }
+        void Lay(Vector2Int c)
+        {
+            var holder = new GameObject($"trees {c.x},{c.y}").transform; holder.SetParent(transform, false); cells[c] = holder;
+            if (Ask(c, out var t)) Plant(holder, new Vector3(t.Pos.x, 0f, t.Pos.y), t.ButtCm, t.TopCm, t.HeightM, "dead tree", true);
+        }
+        void DropFar(Vector2Int at, int r)
+        {
+            List<Vector2Int> drop = null;
+            foreach (var kv in cells) if (Mathf.Abs(kv.Key.x - at.x) > r + 1 || Mathf.Abs(kv.Key.y - at.y) > r + 1) (drop ??= new List<Vector2Int>()).Add(kv.Key);
+            if (drop != null) foreach (var k in drop) { if (cells[k]) { Count -= cells[k].childCount; Destroy(cells[k].gameObject); } cells.Remove(k); }
+        }
+        // the cells round him changed: far ones go, the missing ones are listed, nearest last (they are taken from the end)
+        void Round(Vector2Int at)
+        {
+            int r = Mathf.CeilToInt(radiusM / cellM); laid = true; laidRound = at; laidRadius = radiusM; DropFar(at, r); missing.Clear();
+            for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++) { var c = new Vector2Int(at.x + dx, at.y + dz); if (!cells.ContainsKey(c)) missing.Add(c); }
+            missing.Sort((a, b) => (b - at).sqrMagnitude.CompareTo((a - at).sqrMagnitude));
+        }
+        Vector2Int[] Unasked() { Fresh(); var l = new List<Vector2Int>(); foreach (var c in missing) if (!known.ContainsKey(c)) l.Add(c); return l.ToArray(); }
+        // after everything that may have put him somewhere else this frame, before the picture is drawn
+        void LateUpdate()
+        {
+            if (OldWay || T == null || !T.Ready || !T.Player) return; var at = CellHe();
+            if (laid && start && laidRadius == radiusM && Mathf.Max(Mathf.Abs(at.x - laidRound.x), Mathf.Abs(at.y - laidRound.y)) <= JumpCells) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew(); if (!start) LayStart(); Round(at);
+            foreach (var (c, has, t) in AskAll(T.Gen, Rule, Unasked())) known[c] = (has, t);
+            for (int i = missing.Count - 1; i >= 0; i--) Lay(missing[i]); missing.Clear(); LoadLayMs = (float)sw.Elapsed.TotalMilliseconds;
+        }
         void Update()
         {
             if (T == null || !T.Ready) return;
+            if (OldWay) { laid = false; missing.Clear(); UpdateOld(); return; }
+            if (!laid || !start) return; // the first laying is LateUpdate's
+            var at = CellHe(); if (at != laidRound) { if (Mathf.Max(Mathf.Abs(at.x - laidRound.x), Mathf.Abs(at.y - laidRound.y)) > JumpCells) return; Round(at); }
+            if (missing.Count == 0) return; Fresh();
+            if (asking != null && asking.IsCompleted) { if (asking.Status == System.Threading.Tasks.TaskStatus.RanToCompletion && askingFor == T.Gen && Same(askingRule, knownRule)) foreach (var (c, has, t) in asking.Result) known[c] = (has, t); else if (asking.Exception != null) Debug.LogException(asking.Exception); asking = null; }
+            int trees = 0, made = 0;
+            for (int i = missing.Count - 1; i >= 0 && trees < TreesAFrame && made < 24; i--)
+            {
+                var c = missing[i]; if (!known.TryGetValue(c, out var k)) continue; // not answered yet: the next nearest meanwhile
+                missing.RemoveAt(i); Lay(c); made++; if (k.has) trees++;
+            }
+            if (asking != null || missing.Count == 0) return; var ask = Unasked(); if (ask.Length == 0) return;
+            var gen = askingFor = T.Gen; var ru = askingRule = Rule; asking = System.Threading.Tasks.Task.Run(() => AskAll(gen, ru, ask));
+        }
+        void UpdateOld()
+        {
             if (!start) LayStart();
             var pw = T.WorldPos(T.Player.transform.position); int r = Mathf.CeilToInt(radiusM / cellM);
             int cx = Mathf.FloorToInt(pw.x / cellM), cz = Mathf.FloorToInt(pw.z / cellM);
