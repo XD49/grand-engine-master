@@ -11,6 +11,7 @@ Blender stills, made with Eevee. Nothing is in Unity yet.
 5. The cloak is still smooth on the head, and bars of the left arm push through it near the shoulder.
 6. The giant has no textures; it is a grey shape, as you asked.
 7. The slag lumps and the cast blanks are plain boxes up close.
+8. Light streaks show on the snow beside the bolted hut at night (`bolted_hut_night.jpg`).
 
 ## What changed
 

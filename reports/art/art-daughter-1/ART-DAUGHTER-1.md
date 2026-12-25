@@ -38,7 +38,7 @@ It is built from the poured kit only, plus cast blanks and slag as loose props. 
 
 The triangles leave out the snow, the slag and the loose blanks.
 
-There are two ways in: the yard gate, where you climb the ramp and drop off its side, and the hall gate. The west door joins the hall and the east half of the yard. An archway under the trough, 2 m wide and 2.25 m high, joins the east and west halves.
+There are two ways in: the yard gate, where you climb the ramp and drop off its side, and the hall gate. The west door joins the hall and the east half of the yard. An archway under the trough, 2 m wide, joins the east and west halves. It is 2.25 m high in the middle and 1.85 m at its sides; the man is 1.80 m.
 
 ## Mended after the Checker's notes
 
