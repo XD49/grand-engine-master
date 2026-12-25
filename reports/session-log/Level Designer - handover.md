@@ -309,3 +309,14 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Known faults: less ground than today above 572 m; hands reach the top on all seeds, feet on 1, 3 and 4; basins have 2 to 8 ways in; a cliff band round the crown sits close to the 24 Dec "no cliff line" decision; same layout on every seed.
 - Waiting for the director: is this the mountain, gear for the crown or not, basins harder to enter or not. If the shape changes, rerun nets, 4 m ground, giant_count.py, giant_seen.py, giant_draw.py.
 - If accepted: round 8 km land first, then the form in ValleyNet.cs, then all place lists again (seed 1 start moves 3.8 km).
+
+
+## 25 Dec 2026, later: LD-SIZE-1 and LD-BIOME-1 done, queue empty
+
+- LD-SIZE-1 page: reports/level/ld-size-1/README.md (af4d58f1d). formScale in make_massif.py stretches only the back and the far wings of the massif. Scale 1 gives the LD-GIANT-2 file byte for byte on seed 1.
+- Settings (roundR, worldM, cells, scale): 3200 8000 816 1; 5200 12000 1224 1.5; 7200 16000 1632 2. Giant 1700 m from the middle, start 2900 to 3500 m from it. Tried and dropped: stretching the front too (the mountain sinks out of sight), and moving the giant outward (no start sees it).
+- Open fault: with all start rules on, 12 and 16 km find a start on only 2 of seeds 1 to 5. Seed 1 at 16 km was made with startSeesM 0.
+- load8's 'v' is sight from the old 1000 m figure's eye, not from the mountain top. Use topseen() in sizes.py.
+- LD-BIOME-1 page: reports/level/ld-biome-1/README.md. biomes.py counts, biomes_draw.py draws. Areas of 700 m, sub-biome by rank, so none can be missing.
+- Known faults: over half of Valley floor is the outer rim; the tier 2 boss is nearer than the tier 1 boss on all 20 seeds; patches 0.9 to 3.3 km across, bigger than the 600 m to 1.5 km target; straight borders.
+- Waiting for the director: boss order, rim as its own sub-biome, world size.
