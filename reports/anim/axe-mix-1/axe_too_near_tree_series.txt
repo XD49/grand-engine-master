@@ -1,0 +1,75 @@
+== tree and asked stand: 20_0.6 (run axm_20_0.6; slide cap 0.7 m unless the name says 0.4)
+LOOPC ok: 1: from just outside the reach (1.58 m from the tree's middle, reach 1.50): no prompt ('') and 3 s of the cut held take nothing off the tree (blows on it 0, counted 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 91 frames
+LOOPC   before the sideways cut: he stands 0.56 m from the tree (at (61.69, 13.20, 20.29), he at (61.17, 13.13, 20.48)), the view is 3 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC ok: sideways: away from the hit the axe's head stays out of the trunk (0 frames inside it; the hit is the strike and 0.15 s after it)
+LOOPC   sideways, too near: the tree is drawn 40 cm thick; he stood 0.56 m from its middle (0.36 m from the drawn bark), the clip's stand is 1.00 m from the bark, the slide may be at most 0.70 m; after the cut he stands 1.20 m from its middle (1.00 m from the bark): he went back 0.64 m; the last swing asked 0.00 m and went 0.00 m
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC ok: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 7 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 2: from just outside the reach (his chest 1.51 m from the bark, reach 1.30): no prompt ('') and 3 s of the cut held do nothing to the log (blows counted 0, cutting 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 90 frames
+LOOPC ok: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC GATE PASSED
+== tree and asked stand: 20_0.9 (run axm_20_0.9; slide cap 0.7 m unless the name says 0.4)
+LOOPC ok: 1: from just outside the reach (1.58 m from the tree's middle, reach 1.50): no prompt ('') and 3 s of the cut held take nothing off the tree (blows on it 0, counted 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 91 frames
+LOOPC   before the sideways cut: he stands 0.73 m from the tree (at (61.69, 13.20, 20.29), he at (61.01, 13.13, 20.54)), the view is 1 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 20 cm thick at the butt
+LOOPC NOT: sideways: away from the hit the axe's head stays out of the trunk (2 frames inside it; the hit is the strike and 0.15 s after it)
+LOOPC   sideways, too near: the tree is drawn 40 cm thick; he stood 0.73 m from its middle (0.53 m from the drawn bark), the clip's stand is 1.00 m from the bark, the slide may be at most 0.70 m; after the cut he stands 1.20 m from its middle (1.00 m from the bark): he went back 0.47 m; the last swing asked 0.00 m and went 0.00 m
+LOOPC ok: 1: the tree fell at its own number of blows (6 of 6): the damage is untouched
+LOOPC ok: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 7 cm; limit 10, the grip gate's own; measured in 6 of 6 blows)
+LOOPC ok: 2: from just outside the reach (his chest 1.53 m from the bark, reach 1.30): no prompt ('') and 3 s of the cut held do nothing to the log (blows counted 0, cutting 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 90 frames
+LOOPC ok: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC FAIL sideways: away from the hit the axe's head stays out of the trunk (2 frames inside it; the hit is the strike and 0.15 s after it)
+LOOPC GATE FAILED
+== tree and asked stand: 40_0.6 (run axm_40_0.6; slide cap 0.7 m unless the name says 0.4)
+LOOPC ok: 1: from just outside the reach (1.58 m from the tree's middle, reach 1.50): no prompt ('') and 3 s of the cut held take nothing off the tree (blows on it 0, counted 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 91 frames
+LOOPC   before the sideways cut: he stands 0.71 m from the tree (at (61.69, 13.20, 20.29), he at (61.07, 13.15, 20.63)), the view is 3 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 40 cm thick at the butt
+LOOPC NOT: sideways: away from the hit the axe's head stays out of the trunk (54 frames inside it; the hit is the strike and 0.15 s after it)
+LOOPC   sideways, too near: the tree is drawn 80 cm thick; he stood 0.71 m from its middle (0.31 m from the drawn bark), the clip's stand is 1.00 m from the bark, the slide may be at most 0.70 m; after the cut he stands 1.40 m from its middle (1.00 m from the bark): he went back 0.69 m; the last swing asked 0.00 m and went 0.00 m
+LOOPC ok: 1: the tree fell at its own number of blows (24 of 24): the damage is untouched
+LOOPC ok: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 24 of 24 blows)
+LOOPC ok: 2: from just outside the reach (his chest 1.53 m from the bark, reach 1.30): no prompt ('') and 3 s of the cut held do nothing to the log (blows counted 0, cutting 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 91 frames
+LOOPC ok: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC FAIL sideways: away from the hit the axe's head stays out of the trunk (54 frames inside it; the hit is the strike and 0.15 s after it)
+LOOPC GATE FAILED
+== tree and asked stand: 40_0.9 (run axm_40_0.9; slide cap 0.7 m unless the name says 0.4)
+LOOPC ok: 1: from just outside the reach (1.58 m from the tree's middle, reach 1.50): no prompt ('') and 3 s of the cut held take nothing off the tree (blows on it 0, counted 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 91 frames
+LOOPC   before the sideways cut: he stands 0.73 m from the tree (at (61.69, 13.20, 20.29), he at (61.01, 13.13, 20.54)), the view is 1 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 40 cm thick at the butt
+LOOPC NOT: sideways: away from the hit the axe's head stays out of the trunk (56 frames inside it; the hit is the strike and 0.15 s after it)
+LOOPC   sideways, too near: the tree is drawn 80 cm thick; he stood 0.73 m from its middle (0.33 m from the drawn bark), the clip's stand is 1.00 m from the bark, the slide may be at most 0.70 m; after the cut he stands 1.40 m from its middle (1.00 m from the bark): he went back 0.67 m; the last swing asked 0.00 m and went 0.00 m
+LOOPC ok: 1: the tree fell at its own number of blows (24 of 24): the damage is untouched
+LOOPC ok: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 8 cm; limit 10, the grip gate's own; measured in 24 of 24 blows)
+LOOPC ok: 2: from just outside the reach (his chest 1.54 m from the bark, reach 1.30): no prompt ('') and 3 s of the cut held do nothing to the log (blows counted 0, cutting 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 90 frames
+LOOPC ok: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC FAIL sideways: away from the hit the axe's head stays out of the trunk (56 frames inside it; the hit is the strike and 0.15 s after it)
+LOOPC GATE FAILED
+== tree and asked stand: 40_1.3 (run axm_40_1.3; slide cap 0.7 m unless the name says 0.4)
+LOOPC ok: 1: from just outside the reach (1.58 m from the tree's middle, reach 1.50): no prompt ('') and 3 s of the cut held take nothing off the tree (blows on it 0, counted 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 91 frames
+LOOPC   before the sideways cut: he stands 1.16 m from the tree (at (61.69, 13.20, 20.29), he at (60.61, 13.13, 20.68)), the view is 1 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 40 cm thick at the butt
+LOOPC NOT: sideways: away from the hit the axe's head stays out of the trunk (51 frames inside it; the hit is the strike and 0.15 s after it)
+LOOPC   sideways, too near: the tree is drawn 80 cm thick; he stood 1.16 m from its middle (0.76 m from the drawn bark), the clip's stand is 1.00 m from the bark, the slide may be at most 0.70 m; after the cut he stands 1.40 m from its middle (1.00 m from the bark): he went back 0.24 m; the last swing asked 0.00 m and went 0.00 m
+LOOPC ok: 1: the tree fell at its own number of blows (24 of 24): the damage is untouched
+LOOPC ok: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 24 of 24 blows)
+LOOPC ok: 2: from just outside the reach (his chest 1.52 m from the bark, reach 1.30): no prompt ('') and 3 s of the cut held do nothing to the log (blows counted 0, cutting 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 90 frames
+LOOPC NOT: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 0 of 0 blows)
+LOOPC FAIL sideways: away from the hit the axe's head stays out of the trunk (51 frames inside it; the hit is the strike and 0.15 s after it)
+LOOPC FAIL 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 0 of 0 blows)
+LOOPC FAIL 2: overhead into lying wood: the grip turns his right hand the same in every blow: 999 to -999 deg from the clip's (within -1998; limit 15). The old fault: 84 deg in three blows and 116 in the fourth
+LOOPC FAIL 2: overhead into lying wood: the grip's turn of his right hand at the hit stays under 60 deg (most -999; the one-handed stand-in had 66 to 116)
+LOOPC FAIL 2: overhead into lying wood: both hands on the handle at every hit: left palm at most 0.0 cm from the handle's line, right 0.0 cm (limit 6)
+LOOPC FAIL 2: overhead into lying wood: at every hit his wrists are together on the handle and his hips face the wood: wrists at most 0 cm apart (limit 40; 66 before the hung arms were taken off the clip), hips at most 0 deg off the wood (limit 15; 57 before he was turned to it)
+LOOPC FAIL 2: overhead into lying wood: at least four blows with the button held (0)
+LOOPC FAIL 2: overhead into lying wood: one swing goes into the next without a jump: hand 0 cm, hips 0.0 cm in that frame (limits 12 and 3; 0 such frames)
+LOOPC GATE FAILED
+== tree and asked stand: 40_0.6_cap0.4 (run axm_40_0.6_cap0.4; slide cap 0.7 m unless the name says 0.4)
+LOOPC ok: 1: from just outside the reach (1.58 m from the tree's middle, reach 1.50): no prompt ('') and 3 s of the cut held take nothing off the tree (blows on it 0, counted 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 91 frames
+LOOPC   before the sideways cut: he stands 0.71 m from the tree (at (61.69, 13.20, 20.29), he at (61.07, 13.15, 20.63)), the view is 3 deg off it, the tree's object (61.69, 13.20, 20.29), axe in hand True, label 'tree', the tree 40 cm thick at the butt
+LOOPC NOT: sideways: away from the hit the axe's head stays out of the trunk (57 frames inside it; the hit is the strike and 0.15 s after it)
+LOOPC   sideways, too near: the tree is drawn 80 cm thick; he stood 0.71 m from its middle (0.31 m from the drawn bark), the clip's stand is 1.00 m from the bark, the slide may be at most 0.40 m; after the cut he stands 1.40 m from its middle (1.00 m from the bark): he went back 0.69 m; the last swing asked 0.00 m and went 0.00 m
+LOOPC ok: 1: the tree fell at its own number of blows (24 of 24): the damage is untouched
+LOOPC NOT: 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 34 cm; limit 10, the grip gate's own; measured in 24 of 24 blows)
+LOOPC ok: 2: from just outside the reach (his chest 1.53 m from the bark, reach 1.30): no prompt ('') and 3 s of the cut held do nothing to the log (blows counted 0, cutting 0); and the game stays quiet: no swing (0 started, seen on him False), no new line on the screen (none), no refusal sound (0); the dig rig held the press back in 91 frames
+LOOPC ok: 2: overhead into lying wood: in the frame of every hit the axe's head is on the wood it was going for (furthest 0 cm; limit 10, the grip gate's own; measured in 4 of 4 blows)
+LOOPC FAIL sideways: away from the hit the axe's head stays out of the trunk (57 frames inside it; the hit is the strike and 0.15 s after it)
+LOOPC FAIL 1: sideways into a standing tree: in the frame of every hit the axe's head is on the wood it was going for (furthest 34 cm; limit 10, the grip gate's own; measured in 24 of 24 blows)
+LOOPC FAIL 1: sideways into a standing tree: blow to blow takes the swing's own time (1.50 s; furthest off 0.40 s): the damage's timing is where it was
+LOOPC GATE FAILED
+== 20 cm tree, asked 1.3 m: the main file axe_world_gate_lines.txt
