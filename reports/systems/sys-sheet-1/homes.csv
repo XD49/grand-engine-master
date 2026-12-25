@@ -91,6 +91,7 @@ soldier.food_share,0.25,0.25,yes,This one counts,CrashWatch/CrashWatchSettings.c
 soldier.cloth_least,1,1.0,yes,This one counts,Camp/FrozenDead.cs:25
 soldier.cloth_most,2,2.0,yes,This one counts,Camp/FrozenDead.cs:25
 clothes.cloth,3,3.0,yes,This one counts,Camp/FrozenDead.cs:23
+clothes.cloth_no_coat,6,6.0,yes,This one counts,Camp/FrozenDead.cs:24
 swarm.health,20,20.0,yes,This one counts,CrashWatch/CrashWatchSettings.cs:174
 swarm.health,20,20.0,yes,"The machine on patrol: the same number, so write it here too",CrashWatch/CrashWatchSettings.cs:136
 swarm.health,20,40.0,no,"Start value, overwritten",Swarm/SwarmRig.cs:23

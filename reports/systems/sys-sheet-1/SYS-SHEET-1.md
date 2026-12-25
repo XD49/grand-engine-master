@@ -13,6 +13,18 @@
 
 **The start hour, 25 December.** The play now starts at 20:00, by the director's ruling. `world.start_hour` is 20, it was 12. The sheet takes 19 to 21 only: a safety limit, not a balance choice. [START-HOUR.md](START-HOUR.md) says where it lives and which hours are safe.
 
+## What the loader's coder found
+
+The game can now read the file, on the branch `survival/sheet-load-1`. It is not in the play build yet. Its coder measured three things in bot runs (25 December):
+
+| What | The sheet said | Now |
+|---|---|---|
+| Cloth for the clothes without the coat | Nothing: I had missed it | New row `clothes.cloth_no_coat`, **6** as in the game. It is my own price from the clothes plan, and the director has not seen it yet |
+| Seconds between bites, 1.1 | It read like the usual time | It is the least time allowed. One machine alone bit about every **3.3 s**. The row says so now |
+| A log's flame, 56.8 minutes | It did not say how big the fire is | Measured **56.84** in a full fire. With only two burning neighbours it was **60.96** |
+
+No value was changed.
+
 ## One machine, one health
 
 - **The game does not do it yet.** It still holds two numbers each, today equal. The loader must write the one number to both places. Its coder was told before the file changed.
@@ -22,11 +34,11 @@
 | | Raid | Patrol | Names now |
 |---|---|---|---|
 | Health | 20 | 20 | One: `swarm.health` |
-| Seconds between bites | 1.1 | 1.1 | One: `swarm.bite_every_s` |
+| Seconds between bites, at least | 1.1 | 1.1 | One: `swarm.bite_every_s` |
 | Bite | 14 | 8 | Still two: `swarm.bite` and `patrol.bite` |
 
 - Three names are gone: `patrol.health`, `patrol.bite_every_s` and the result `check.hits_patrol`, which only said the same as `check.hits_small`.
-- No value was changed. The sheet now has 100 numbers and 21 results.
+- No value was changed. The sheet now has 101 numbers and 21 results.
 - From now on, a change to the raid's health also changes the patrol, the first machines he meets.
 
 ## The repeated rows
@@ -83,7 +95,7 @@ The loader's coder doubted `check.log_flame_hull_min`. The doubt was right: the 
 | Start here | The colours, what to try, what is out of range now |
 | World, Cold, Fire, Guns, Finds, Enemies, Raid, Patrol, Sleeper | Each number once: today's in yellow, the planned one in blue beside it, lowest and highest. Below: what follows from it |
 | Tiers | Tiers 1 to 8. Only tier 1 is in the game |
-| To game | The 100 numbers and 21 results the game reads |
+| To game | The 101 numbers and 21 results the game reads |
 | Check | The 21 results, with a place for the game's own |
 | Old copies | 66 old copies in the game's files that the game does not use |
 
