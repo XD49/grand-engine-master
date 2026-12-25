@@ -114,6 +114,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Ck(deadAt == null, $"3: he is alive in the morning (dead at {deadAt ?? "never"}; lowest warmth {minW:0}, lowest health {minHealth:0})");
             Ck(helped == 0 && moved == 0, $"4: the probe never had to put him at his place (helped {helped}, put back {moved})");
             Ck(fed > 0 && missed == 0, $"5: he fed the fire from the pile by himself ({fed} pieces, {missed} missed)");
+            { float hm = O.Clock.HourNow; Ck(hm >= 6.5f && hm < 12f, $"6: the night ran to the morning (the clock reads {O.Clock.Face} at the end; a night cut short by the run's time limit is red)"); }
             Say($"  not a check, for the reader: stuck on the trips {stuck} times");
             Say($"RESULT cw34 seed {T.Seed}: {(fails == 0 ? "PASS" : fails + " FAILED")}");
             return fails == 0 ? 0 : 1;
