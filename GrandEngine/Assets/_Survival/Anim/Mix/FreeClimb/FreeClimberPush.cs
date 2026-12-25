@@ -24,7 +24,7 @@ namespace GE.Survival.AnimMix
             float t = gT - c; pitch = Mathf.Lerp(-S.pushLean * 0.5f, S.pushLean, Mathf.SmoothStep(0f, 1f, t / e));
             if (t < e) { P = pushAt + low + pushV * (t * t / (2f * e)); }
             else pushFree = true;
-            var o = MixClimber.Flat(N).normalized; bool wall = Physics.SphereCast(Hips, 0.2f, o, out var h, pushV.magnitude * dt + 0.15f, ~0, QueryTriggerInteraction.Ignore) && !LedgeFind.Own(Q, h.collider); if (wall) { pushV.x = pushV.z = 0f; pushFree = true; }
+            var o = MixClimber.Flat(N).normalized; bool wall = Physics.SphereCast(Hips, 0.2f, o, out var h, pushV.magnitude * dt + 0.15f, ~0, QueryTriggerInteraction.Ignore) && !LedgeFind.Mine(Q, h.collider); if (wall) { pushV.x = pushV.z = 0f; pushFree = true; }
             if (!pushFree) return;
             // the stretch is over: the fall's own pose from here on
             var way = MixClimber.Flat(N).normalized;
