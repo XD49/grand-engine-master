@@ -50,7 +50,7 @@ namespace GE.Survival.FireScene.Tests
                 string kind = layer < 6 ? "log" : "branch"; var along = layer % 2 == 0 ? fx : fz; var across = layer % 2 == 0 ? fz : fx;
                 crib.Add(Put(kind, across * 0.17f, along)); Settle(); crib.Add(Put(kind, across * -0.17f, along)); Settle();
             }
-            var rw = new WoodRise(); rw.Start(crib); foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
+            var rw = new WoodRise { Inside = bodies.InsideOf }; rw.Start(crib); foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
             var fine = new Dictionary<WoodPiece, List<(float t, Pose p)>>(); foreach (var p in crib) fine[p] = new List<(float, Pose)>();
             var wakes = new List<(float t, WoodPiece p, string why)>(); float t = 0f, now = 0f; bodies.Rest.OnWakeWhy = (b, why) => wakes.Add((now, b.P, why));
             for (int min = 1; min <= 40; min++)

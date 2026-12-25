@@ -292,6 +292,14 @@ namespace GE.Survival.FireScene
             }
         }
         // the deepest one piece's collider is inside another's (metres), measured on the colliders themselves (exact for the prisms)
+        // how deep this piece sits inside any other now (the crib test's rise rule; the game does not ask)
+        public float InsideOf(WoodPiece piece)
+        {
+            var p = Of(piece); float worst = 0f; if (p == null || p.HeldNow) return 0f;
+            foreach (var q in List) if (q != p && !q.HeldNow) foreach (var ci in p.Caps) if (ci.enabled) foreach (var cj in q.Caps)
+                if (cj.enabled && ci.bounds.Intersects(cj.bounds) && Physics.ComputePenetration(ci, ci.transform.position, ci.transform.rotation, cj, cj.transform.position, cj.transform.rotation, out _, out float d) && d > worst) worst = d;
+            return worst;
+        }
         public float Deepest(out string who, bool settledOnly = false)
         {
             float worst = 0f; who = "";
