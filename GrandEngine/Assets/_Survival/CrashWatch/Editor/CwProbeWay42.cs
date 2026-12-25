@@ -22,7 +22,8 @@ namespace GE.Survival.CrashWatch.EditorTools
     {
         static bool Cw42o => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42open") >= 0;
         static bool Cw42w => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42wake") >= 0;
-        static bool Cw42r => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42rise") >= 0;
+        static bool Cw42r => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42rise") >= 0 || Cw42l;
+        static bool Cw42l => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42look") >= 0;
         static bool Cw42 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw42") >= 0 || Cw42o || Cw42w || Cw42r;
         static bool Cw43 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw43") >= 0;
         static Transform site42;
@@ -286,6 +287,37 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return Walk42(back, 20f, "back east", false);
             }
             GateInput.End(); Say($"RESULT cw42rise seed {T.Seed}: done"); Done(0);
+        }
+
+        // ================= cw42look (12-25): the face at (22.5, -154.9) from his own camera: noon there, noon 15 m east, 20:00 there =================
+        static string Path42(Transform t) { var o = t.name; while (t.parent) { t = t.parent; o = t.name + "/" + o; } return o; }
+        static IEnumerator Run42Look()
+        {
+            yield return Up42(); var r = CrashWatchRig.I; if (r == null || T == null) { Say("the world did not come up"); Done(2); yield break; }
+            var dir = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "../../reports/office/first-ten-1/rise-stills/")); System.IO.Directory.CreateDirectory(dir);
+            Say($"=== OFFICE-RISE-LOOK seed {T.Seed}: the face west of (22.5, -154.9) from his camera; FORCED clock and held machines (stills only) ===");
+            Noon42(); GateInput.Begin(); yield return Seconds(1f); yield return GateInput.Click(); yield return Seconds(0.5f);
+            var pl = T.Player.transform; var cam = T.Camera; var start = new Vector3(31.4f, 0f, -154.8f); var hold = new Vector3(22.5f, 0f, -154.9f); var west = Vector3.left;
+            System.Func<Vector3, Vector3, List<Vector3>> Line = (a, b) => { var l = new List<Vector3>(); var d = Flat(b - a); for (float m = 0.75f; m < d.magnitude; m += 0.75f) { var q = a + d.normalized * m; l.Add(new Vector3(q.x, r.GroundY(q.x, q.z), q.z)); } l.Add(new Vector3(b.x, r.GroundY(b.x, b.z), b.z)); return l; };
+            // what the rays hit on the face
+            foreach (float m in new[] { 1.0f, 1.5f, 2.0f })
+            {
+                var q = hold + west * m; var hs = Physics.RaycastAll(new Vector3(q.x, 40f, q.z), Vector3.down, 60f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance).ToList();
+                Say($"  the face {m:0.0} m west of the hold, rays down from 40 m: {string.Join("; ", hs.Select(h => $"'{Path42(h.collider.transform)}' at {h.point.y:0.00} ({h.collider.GetType().Name}, normal up {h.normal.y:0.00}, renderer {(h.collider.GetComponent<Renderer>() ? h.collider.GetComponent<Renderer>().sharedMaterial?.name : "none")})"))}");
+            }
+            { var o = hold + Vector3.up * (r.GroundY(hold.x, hold.z) + 1.0f); if (Physics.Raycast(o, west, out var h, 5f, ~0, QueryTriggerInteraction.Ignore)) Say($"  level ray west from 1 m up at the hold: '{Path42(h.collider.transform)}' {h.distance:0.00} m away, normal ({h.normal.x:+0.00;-0.00}, {h.normal.y:+0.00;-0.00}, {h.normal.z:+0.00;-0.00})"); else Say("  level ray west from 1 m up at the hold: nothing within 5 m"); }
+            var near = new List<string>(); foreach (var rd in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) { if (!rd.isVisible && false) continue; var b = rd.bounds; if (Flat(b.ClosestPoint(hold) - hold).magnitude < 3f && !rd.transform.IsChildOf(pl)) near.Add($"'{Path42(rd.transform)}' ({b.size.x:0.0} x {b.size.y:0.0} x {b.size.z:0.0} m)"); }
+            Say($"  renderers within 3 m of the hold: {string.Join("; ", near.Take(20))}");
+            IEnumerator Shot(string name, string note) { float t = Time.time; while (Time.time - t < 1.5f) { Aim30(cam, pl.position + west * 20f + Vector3.up * 1.6f, 2f); yield return null; } yield return Seconds(0.3f); ScreenCapture.CaptureScreenshot(dir + name); yield return null; yield return null; Say($"  still {name}: {note}; at {P42(pl.position)}, camera yaw {cam.Yaw:0} pitch {cam.Pitch:0}"); System.IO.File.AppendAllText(dir + "stills.txt", $"{name}: {note}; at {P42(pl.position)}\n"); }
+            yield return Walk42(Line(pl.position, start), 60f, "to the start", false);
+            yield return Walk42(Line(pl.position, hold), 30f, "to the hold", false);
+            yield return Shot("01_noon_at_the_hold_looking_west.png", "noon, his camera at the hold, looking west at the face");
+            yield return Walk42(Line(pl.position, hold - west * 15f), 30f, "15 m east", false);
+            yield return Shot("02_noon_15m_east_looking_west.png", "noon, his camera 15 m east of the hold, looking west");
+            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 20.5f)); Say("  FORCED: the clock set to 20:30"); yield return Seconds(2f);
+            yield return Walk42(Line(pl.position, hold), 30f, "to the hold", false);
+            yield return Shot("03_2030_at_the_hold_looking_west.png", "20:30, his camera at the hold, looking west at the face");
+            GateInput.End(); Say($"RESULT cw42look seed {T.Seed}: 3 stills"); Done(0);
         }
 
         // ================= cw42: the seed 2 way proof =================
