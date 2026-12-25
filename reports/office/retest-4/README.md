@@ -46,24 +46,31 @@
   - Then comes the black with "Starting ..." (6.2–10.6 s), then the world.
   - Before the first Play, the Game view also shows "No cameras rendering": 346 of 347 pictures taken before Play was lit.
   - The old picture (grey field, a figure with a rifle) is **not seen in any of the 14 starts**.
-- **B. The "Starting ..." and "Starting again ..." words are grey, not full white.** No pixel is above 230/255, and the 95th percentile is 216–221 (first start, death restart and Alt+R, all seeds). The death line itself is full white (255).
 - **C. The rifle's beam is drawn through the middle of the word RIFLE.** It hides the F on all three seeds, from about 10 m in.
   - See `rifle_seed1_closeups.png`, `rifle_seed2_closeups.png` and `rifle_seed3_closeups.png`.
-- **D. A piece the game names "kindling" goes onto the "stick" bar place** (seed 1, `s1_trunk`).
-  - The piece is kind "twig", 0.4 m.
-  - F at it: "stick into the inventory (6)". Bar place 4 'stick' went from 5 to 6; bar place 3 'kindling' stayed the same.
-  - This could be on purpose: please check.
-- **E. cw30 failed in all three runs on check 5, "he carries it 38 m to the sleeper's fire".** He died while carrying.
-  - In run 3, after the game's own restart, the gate's code read a destroyed sleeper: `MissingReferenceException` at `CwProbeWalk.cs:353` (`SwarmSleeper.Front`). The run ended with exit 3 and no RESULT line. This is in the gate's code, not the game.
+- **D. (taken off the bug list.)** F at a piece the test aimed at ('kindling', kind twig) gave "stick into the inventory (6)".
+  - `LoopInventory.cs:86` files a twig as "kindling" under the wood rules. So F most likely took a stick lying beside it.
+  - Why F took a different piece from the one aimed at is **not explained**. I did not print which piece was really gone after F.
+- **E. The gate's exception.** In cw30 run 3, after the game's own restart, the gate's code read a destroyed sleeper: `MissingReferenceException` at `CwProbeWalk.cs:353` (`SwarmSleeper.Front`). The run ended with exit 3 and no RESULT line. This is a bug in the gate's code, not the game.
+  - **cw30 itself is an open test, not a bug: check 5 never had a fair try** (see section 3).
+- **H. After "the machines tore you down", F still takes wood. Seen once** (cw30 run 3, `runlines/cw30_r3.txt` lines 163–164).
+  - In the code he falls first, and the world stops only 2.2 s later (`CrashWatchDeath.StopAfterS`). F is not switched off in that time.
+- **I. He walks during the black at the first start.** With W held he moved 2.8–3.6 m after the game set him down, in all six W runs (section 1). The keys should be dead there.
+- **J. "F take kindling, dry" shows while he drags a felled tree** (point 5). F refuses it with "Q lets the tree go", so the prompt is false.
+  - Cause: `WorldHud.cs:317` does not ask whether he is dragging a tree.
 
-- **F. Questions from the later additions, not called bugs:**
-  - While he drags a felled tree, an F prompt for a light piece shows (`F take kindling, dry`; point 5).
-  - In point 7, a dark figure stands in front of his camera beside the hull's wall. I do not know what it is.
-- **G. Point 7:** on all three first-pass ways he now passes. Next to them he is still held in two places:
-  - seed 2 at (28.2, -124.9);
-  - seed 3 at (34.9, -104.4).
-  - In both, the hold is a snow bank's collider with nothing drawn on it (COL_BERM_Wedge_Mid_Front, COL_BERM_Wedge_Nose_Open), against the drawn hull.
-  - Seed 3 nose A is gone. The nearest hold is now 4.4 m away, on the nose's drawn parts.
+- **F. Point 7, not bugs:**
+  - The dark figure in front of his camera beside the hull's wall is **his own body**: the game's camera stands behind him.
+  - The second, lit figure further off to the left in `03_pt7_3_B_held.png` is **not known**. See section 7.
+- **G. Point 7:** on all three first-pass ways he now passes. Each way was walked once.
+  - Next to them he stopped in two places: seed 2 at (28.2, -124.9), and seed 3 at (34.9, -104.4).
+  - In both he is **wedged between the bank and the steel**: a snow bank's collider (COL_BERM_Wedge_Mid_Front, COL_BERM_Wedge_Nose_Open) against the hull. He touches the hull itself in both.
+  - **He came free by himself after every hold.** He walked to the next try's start with keys alone (`pt7_s2.txt` line 53; `pt7_s3.txt` lines 56 and 79).
+  - By the Lead's rule (`CwProbeGaps.cs:43`: "a dead end he backs out of is no bug; HELD is"), these are **dead ends, not bugs**.
+  - Seed 3 nose A is **gone**.
+
+**Seen, accepted:**
+- **B. The "Starting ..." and "Starting again ..." words are grey, not full white.** No pixel is above 230/255, and the 95th percentile is 216–221 (first start, death restart and Alt+R, all seeds). The death line is full white (255). Dopamine Factory accepts this as it is.
 
 ## 1. The first start: seeds 1–3, three starts each, plus one second Play in the same editor
 
@@ -76,7 +83,7 @@
 - **"In time":** every start lifted with **ready True**. The game held the black 16.3–23.6 s, under the 90 s limit.
 - **Does he move during the black?**
   - With no input, he jumps 1.33 m once, at the game's frame 4. That is the game setting him at the wake spot: (6.97, -130.06) on seed 1, the same place every time.
-  - With W held, **he walks during the black**: 2.8–3.6 m after that jump, then 2.1–2.7 m in the first second after the lift.
+  - With W held, **he walks during the black**: 2.8–3.6 m after that jump, then 2.1–2.7 m in the first second after the lift. This is bug I.
 
 | run | seed | input | the game: black held (s), ready | window: 'No cameras rendering' from the game's first frame to the black (s) | window: black (s) | change from the first picture after the lift to the next (0 = frozen) | his place at the test's first step / the lift / 1 s after | moved in the black |
 |---|---|---|---|---|---|---|---|---|
@@ -117,7 +124,7 @@
 
 - **The death line ("You died (you froze)." / "You died (the machines tore you down).") is full white:** 255/255 in every picture, for 2.8–3.1 s.
   - Behind it the world is still faintly there (at most 10/255, the frost edge).
-- **"Starting again ..." is grey:** brightest 230, 95th percentile 216. See bug B.
+- **"Starting again ..." is grey:** brightest 230, 95th percentile 216. See B (seen, accepted).
 - **"No cameras rendering" was not seen** at any moment between a death and the end of the Alt+R black, on any seed. It was seen only at the start of a Play (bug A).
 - **The first picture after each restart** is not frozen (change 2.3–7.7).
 
@@ -151,6 +158,11 @@
 | 3 | **FAILED, no RESULT line, exit 3** | `FAIL 5: ... in 2 s ... it lies 37.5 m from the fire spot; ... 'nothing in the hands'`. He died ("the machines tore you down"), the game restarted, then `CWPROBE EXCEPTION MissingReferenceException: ... 'GE.Survival.Swarm.SwarmSleeper' has been destroyed` at `CwProbeWalk.cs:353` |
 
 - Checks 1–4 passed in all three runs, and the gate's own lines are in `runlines/cw30_r<N>.txt`.
+- **Check 5 never had a fair try, so cw30 is an open test, not a bug.** He died in every run, and the carry is not called broken:
+  - Run 1: he died while carrying, 25 s in.
+  - Run 2: the machines killed him as he took the wood (`cw30_r2.txt` lines 160–161: "took the thin tree", then "the machines tore you down").
+  - Run 3: he was dead before he took it (`cw30_r3.txt` lines 163–164: "the machines tore you down", then "took the thin tree"). So its "ok 5: F takes a piece" was done by a dead man (bug H).
+- The cw30 rerun with warmth and health held was replaced by Dopamine Factory with cw30 on the next build (OFFICE-RETEST-5); it was not run here.
 - `runlines/cw30_walk_runs_lines.txt` has the two lines the gate added to `reports/sleeper1/walk_runs.txt`. Run 3 added none.
 
 ## 4. The rifle from the wake spot (the clock about 20:07)
@@ -174,7 +186,7 @@
 
 **The Checker's still:** `seed1/s1_trunk/13_trunk_taken.png` is the full Game view (1101×506, his own camera with the HUD, at the window's size). It was taken right after F took the trunk. The line `took the thin tree by one end: drag it, walk into the fire to push it in, Q let go` is readable in it, above the bar.
 
-The same still also shows an **F prompt while he drags the trunk:** `F take kindling, dry` (the light piece next to him). Is an F prompt meant to show while a tree is in his hands? This is a question, not called a bug.
+The same still also shows an **F prompt while he drags the trunk:** `F take kindling, dry` (the light piece next to him). F refuses it with "Q lets the tree go", so the prompt is false: bug J.
 
 The axe was taken from the bar. A "dead tree" 14 cm × 3.6 m was felled in 4 swings at 1.01 m. The pictures are in `point5_lines_seed1.png` (the bottom of each still) and `seed1/s1_trunk/13..18`.
 
@@ -183,7 +195,7 @@ The axe was taken from the bar. A "dead tree" 14 cm × 3.6 m was felled in 4 swi
 | F at the trunk's end | took it by the end, dragging | `took the thin tree by one end: drag it, walk into the fire to push it in, Q let go` |
 | F again, while dragging | nothing changed: still dragging | `Q lets the tree go` |
 | Q, while dragging | let go | `let the thin tree go` |
-| F at a light piece ('kindling', kind twig, 0.4 m) | into the inventory, not into his hands | `stick into the inventory (6)`. Bar place 4 'stick' went 5 → 6 (bug D) |
+| F at a light piece (the one the test aimed at: 'kindling', kind twig, 0.4 m) | into the inventory, not into his hands | `stick into the inventory (6)`. Bar place 4 'stick' went 5 → 6. Most likely a stick beside it was taken (D, taken off the bug list) |
 | Q after that | nothing in his hands | `nothing in the hands` |
 | bar place 4 'stick' pressed | a stick in his hands | `took the stick`. **No old "F" words.** |
 
@@ -199,15 +211,15 @@ On seeds 2 and 3 no stick, log or kindling was on his bar (only matches and the 
   - the fire is put out and lit by its gate switch;
   - the take is the gate's switch (F held).
 - **How the frame rate was taken:** frames per real second, counted by `Fps61` (weak point 8), one line a second.
-  - The first 10 s are the scene loading. The last 3 s are the gate's end and the quit.
+  - It leaves out the first 10 **lines** and the last 3 **lines** of the counter, not seconds. The first 10 lines are the scene loading. The last 3 lines cover about 15 s: the gate's end and the quit. The numbers stay as they are.
 
-| run | result | frame rate, the whole Play: mean / worst second | leaving out the first 10 s and the last 3 s: mean / worst second / median |
+| run | result | frame rate, the whole Play: mean / worst second | leaving out the first 10 lines and the last 3 lines: mean / worst second / median |
 |---|---|---|---|
 | 1 | **PASS** | 92.2 / 0.1 (the end) | 103.9 / 81.8 / 103.8 |
 | 2 | **PASS** | 91.2 / 0.1 (the end) | 102.7 / 77.6 / 102.4 |
 | 3 | **PASS** | 92.1 / 0.1 (the end) | 104.8 / 82.8 / 104.7 |
 
-The cw30 runs were counted the same way. Leaving out the first 10 s and the last 3 s, the means were 55.4, 55.2 and 55.3. Their few seconds under 30 are the game's restarts after the deaths. The files are in `fps/`.
+The cw30 runs were counted the same way. Leaving out the first 10 lines and the last 3 lines, the means were 55.4, 55.2 and 55.3. Their few seconds under 30 are the game's restarts after the deaths. The files are in `fps/`.
 
 ## 7. The three places by the wreck where he was held in the first way-home pass (game 55bfdd8e6)
 
@@ -229,20 +241,31 @@ The cw30 runs were counted the same way. Leaving out the first 10 s and the last
 
 **Weak points:**
 - On seed 3, the side tries begin at the old hull place, which is now inside the nose's parts. So part of their stucks are at the start of the way, not at the place.
+- Each way was walked **once**.
+- The ways moved 0.75 m to the side were **not checked to be clear of the hull**. In both holds he touches the hull itself.
+- `COL_` shapes have no renderer **by design**: `CrashWatchRig.cs:371` switches off the picture of every COL_ shape, and each stands for a drawn `BERM_` bank (`CrashWatchRig.cs:316`). Whether the collider and the drawn bank agree at these spots was **not measured**.
 - The "light raised" stills (FORCED: the ambient light flat and bright) are almost the same as the plain ones, because that light does not reach these shadows. So I also added a **brightened copy of the picture itself** (image only, gamma 0.4, nothing changed in the game), marked `_BRIGHTENED_copy`.
 - My "drawn within 0.5 m" list is not useful: big things such as the ground chunk, "Far in" and "Ring skirts" have boxes that cover every place. Only "drawn on it" (a renderer on the collider itself, its children or its parent) is a reading.
 - The first line of each run log still prints the old way-home header ("warmth and health are NOT held"). The line before it, and every line's prefix, say what was really done: held at 100, FORCED.
 
 | place | the first pass's way | 0.75 m right | 0.75 m left | the grid's way | what I say |
 |---|---|---|---|---|---|
-| seed 2 hull middle (29.6, -124.9), N coming back | **went through**, 0 stucks, 0.2 m from the place | **held** at (28.2, -124.9), 1.4 m from the place, 8 stucks, touching `CrashDrifts_col/COL_BERM_Wedge_Mid_Front` (MeshCollider, **NO renderer**) and `CrashSite_v02/HULL_Mid` (drawn) | went through, 0 stucks | went through, 1 stuck 0.5 m from the place (touching HULL_Mid only), then on | **moved to (28.2, -124.9), held, cause: the snow bank's collider COL_BERM_Wedge_Mid_Front, with nothing drawn on it, against the hull's middle (drawn).** On the old line itself he now passes. |
-| seed 3 nose A (38.5, -106.6), NE going out | **went through**, 0 stucks, 0.3 m from the place | **held** at (39.6, -102.4), 4.4 m from the place, touching `HULL_Nose_Rack` and `HULL_Nose` (both drawn); on the way one stuck 2.6 m from the place, touching `HULL_Nose_BulkR` and `HULL_Nose` (both drawn) | went through; 1 stuck at (39.6, -102.4), the same spot as the right try | no grid way through the place on this build | **gone** at (38.5, -106.6). **Moved to (39.6, -102.4), held, cause: the nose's drawn parts HULL_Nose_Rack and HULL_Nose.** That spot is the old hull place, where the side tries begin (weak point above). |
-| seed 3 nose B (34.6, -104.9), N coming back | **went through**, 0 stucks, 0.8 m from the place | **held** at (34.9, -104.4), 0.6 m from the place, 8 stucks, touching `HULL_Nose` (drawn) and `CrashDrifts_col/COL_BERM_Wedge_Nose_Open` (MeshCollider, **NO renderer**) | went through after a stuck 1.2 m from the place, touching the same two | no grid way through the place on this build | **held, cause: the snow bank's collider COL_BERM_Wedge_Nose_Open, with nothing drawn on it, against the nose (drawn).** On the old line itself he now passes. |
+| seed 2 hull middle (29.6, -124.9), N coming back | **went through**, 0 stucks, 0.2 m from the place | **held** at (28.2, -124.9), 1.4 m from the place, 8 stucks, touching `CrashDrifts_col/COL_BERM_Wedge_Mid_Front` (MeshCollider, **NO renderer**) and `CrashSite_v02/HULL_Mid` (drawn) | went through, 0 stucks | went through, 1 stuck 0.5 m from the place (touching HULL_Mid only), then on | **dead end at (28.2, -124.9): wedged between the bank (COL_BERM_Wedge_Mid_Front) and the steel (HULL_Mid); he came free by himself** (`pt7_s2.txt` line 53). On the old line itself he now passes. |
+| seed 3 nose A (38.5, -106.6), NE going out | **went through**, 0 stucks, 0.3 m from the place | **held** at (39.6, -102.4), 4.4 m from the place, touching `HULL_Nose_Rack` and `HULL_Nose` (both drawn); on the way one stuck 2.6 m from the place, touching `HULL_Nose_BulkR` and `HULL_Nose` (both drawn) | went through; 1 stuck at (39.6, -102.4), the same spot as the right try | no grid way through the place on this build | **gone.** The stops at (39.6, -102.4) are at the test's own start (the old hull place, inside the nose's parts; weak point above), not at the place. He came free by himself (`pt7_s3.txt` line 56). |
+| seed 3 nose B (34.6, -104.9), N coming back | **went through**, 0 stucks, 0.8 m from the place | **held** at (34.9, -104.4), 0.6 m from the place, 8 stucks, touching `HULL_Nose` (drawn) and `CrashDrifts_col/COL_BERM_Wedge_Nose_Open` (MeshCollider, **NO renderer**) | went through after a stuck 1.2 m from the place, touching the same two | no grid way through the place on this build | **dead end at (34.9, -104.4): wedged between the bank (COL_BERM_Wedge_Nose_Open) and the steel (HULL_Nose); he came free by himself** (`pt7_s3.txt` line 79). On the old line itself he now passes. |
 
 **Stills** (his own camera, in `point7/seed<N>/`):
 - `01_pt7_2_middle_held.png`, `01_pt7_3_A_held.png` and `03_pt7_3_B_held.png`, each with a `_lit_FORCED` still and a `_BRIGHTENED_copy`.
-- In the brightened copies of seed 2 and seed 3 B, the hull's wall fills the right of the view beside him. Nothing drawn stands where the bank's collider is.
-- **A question, not called a bug:** both pictures have a dark human figure in front of his camera, leaning on the hull's wall. Seed 3 B also shows a second, lit figure further off, to the left. I do not know what they are. It may be his own body seen from a camera pushed back by the wall, or another figure. I did not measure where the camera was.
+- In the brightened copies of seed 2 and seed 3 B, the hull's wall fills the right of the view beside him.
+- The dark figure in front of his camera, leaning on the hull's wall, is **his own body**. The game's camera stands behind him.
+- **The second, lit figure in `03_pt7_3_B_held.png`, left and further off: not known.**
+  - The camera stands at (34.9, -104.4) and looks east along the way to (36.8, -104.2), so the figure is to the north-east.
+  - The run logged no objects along that line of sight, and there was no new run for this page.
+  - The game code has two things that look like this:
+    - the dead crew placed at the wreck (`CrashWatchSearch.cs`, WORLD-CW-18: "dead crew, lockers and kit bags at the Level Designer's places");
+    - the frozen dead soldiers (`FrozenDead.cs`, the mannequin "baked lying or sitting").
+  - The machines were removed in this run (FORCED).
+  - Which of these it is, or whether it is something else, was not measured.
 
 The lines are in `runlines/pt7_s2.txt` and `runlines/pt7_s3.txt`. The errors are in `errors/pt7_s2.txt` and `errors/pt7_s3.txt`: only the licensing line, the test's compile warning, and Unity's `LogAssemblyErrors` timing line. No game error.
 
@@ -271,6 +294,9 @@ The full Unity logs are not on the branch: 0.4–3 MB each, with machine paths. 
 - A first start from an editor that already had the scene open before the very first Play. My first Plays all come right after the editor opens (weak point 1).
 - The stick in his hands on seeds 2 and 3, and the trunk on seeds 2 and 3.
 - cw30 and cw39 on seeds 2 and 3.
+- W held during the black **after a death** and **after Alt+R**. Only the first start was tried with W held.
+- Which piece was really gone after F in D.
+- What the second figure in `03_pt7_3_B_held.png` is.
 
 ## Files
 
