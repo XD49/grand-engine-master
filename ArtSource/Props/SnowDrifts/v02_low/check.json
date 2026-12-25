@@ -1,0 +1,126 @@
+{
+ "LOW_Alone_A": {
+  "tris": 94,
+  "longest_edge": 0.67,
+  "flat_back": 0.7457,
+  "windward_deg_middle": 40,
+  "windward_deg_steepest": 67,
+  "lee_deg_middle": 55,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true,
+  "crest_low_high": [
+   0.44,
+   0.83
+  ]
+ },
+ "LOW_Alone_B": {
+  "tris": 106,
+  "longest_edge": 0.96,
+  "flat_back": 0.7583,
+  "windward_deg_middle": 25,
+  "windward_deg_steepest": 61,
+  "lee_deg_middle": 51,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true,
+  "crest_low_high": [
+   0.55,
+   0.76
+  ]
+ },
+ "LOW_End_Left": {
+  "tris": 83,
+  "longest_edge": 0.73,
+  "flat_back": 0.75,
+  "windward_deg_middle": 42,
+  "windward_deg_steepest": 56,
+  "lee_deg_middle": 51,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true,
+  "crest_low_high": [
+   0.42,
+   0.79
+  ]
+ },
+ "LOW_End_Right": {
+  "tris": 83,
+  "longest_edge": 0.78,
+  "flat_back": 0.8245,
+  "windward_deg_middle": 31,
+  "windward_deg_steepest": 61,
+  "lee_deg_middle": 50,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true,
+  "crest_low_high": [
+   0.41,
+   0.76
+  ]
+ },
+ "LOW_Join_1": {
+  "tris": 60,
+  "longest_edge": 0.76,
+  "flat_back": 0.75,
+  "windward_deg_middle": 31,
+  "windward_deg_steepest": 41,
+  "lee_deg_middle": 52,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true,
+  "crest_low_high": [
+   0.8,
+   0.82
+  ]
+ },
+ "LOW_Join_2": {
+  "tris": 84,
+  "longest_edge": 0.85,
+  "flat_back": 0.75,
+  "windward_deg_middle": 35,
+  "windward_deg_steepest": 44,
+  "lee_deg_middle": 52,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true,
+  "crest_low_high": [
+   0.76,
+   0.83
+  ]
+ },
+ "LOW_Join_4": {
+  "tris": 120,
+  "longest_edge": 0.91,
+  "flat_back": 0.8742,
+  "windward_deg_middle": 30,
+  "windward_deg_steepest": 44,
+  "lee_deg_middle": 52,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0,
+  "facing_out": true,
+  "crest_low_high": [
+   0.75,
+   0.85
+  ]
+ },
+ "WRECK_Lining_L": {
+  "tris": 708,
+  "longest_edge": 0.91,
+  "flat_back": 0.588
+ },
+ "WRECK_Lining_M": {
+  "tris": 498,
+  "longest_edge": 0.81,
+  "flat_back": 0.413
+ },
+ "WRECK_Lining_S": {
+  "tris": 296,
+  "longest_edge": 0.71,
+  "flat_back": 0.1412
+ },
+ "joints, all 16 pairs": {
+  "worst_gap_mm": 0.0,
+  "worst_shading_step_deg": 0.8
+ }
+}

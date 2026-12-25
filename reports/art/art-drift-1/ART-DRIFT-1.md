@@ -1,5 +1,7 @@
 # ART-DRIFT-1: snow drifts that bank against the wreck
 
+**For the closed gaps use [ART-DRIFT-2](../art-drift-2/ART-DRIFT-2.md): a level low bank, and fallen lining for inside the hull.**
+
 Models: `ArtSource/Props/SnowDrifts/v01/`. All pictures are Blender, not the game. The 20:00 light is my own, not the game's.
 
 ## Weak points first

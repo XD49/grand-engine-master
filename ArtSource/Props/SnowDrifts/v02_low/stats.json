@@ -1,0 +1,62 @@
+{
+ "LOW_Alone_A": {
+  "tris": 94,
+  "long": 2.4,
+  "deep": 2.07,
+  "high": 0.83
+ },
+ "LOW_Alone_B": {
+  "tris": 106,
+  "long": 3.2,
+  "deep": 2.78,
+  "high": 0.76
+ },
+ "LOW_Join_1": {
+  "tris": 60,
+  "long": 1.0,
+  "deep": 2.5,
+  "high": 0.82
+ },
+ "LOW_Join_2": {
+  "tris": 84,
+  "long": 2.0,
+  "deep": 2.5,
+  "high": 0.83
+ },
+ "LOW_Join_4": {
+  "tris": 120,
+  "long": 4.0,
+  "deep": 2.78,
+  "high": 0.85
+ },
+ "LOW_End_Left": {
+  "tris": 83,
+  "long": 1.7,
+  "deep": 2.5,
+  "high": 0.8
+ },
+ "LOW_End_Right": {
+  "tris": 83,
+  "long": 1.7,
+  "deep": 2.57,
+  "high": 0.8
+ },
+ "WRECK_Lining_S": {
+  "tris": 296,
+  "long": 0.69,
+  "deep": 0.42,
+  "high": 1.35
+ },
+ "WRECK_Lining_M": {
+  "tris": 498,
+  "long": 1.44,
+  "deep": 0.73,
+  "high": 1.48
+ },
+ "WRECK_Lining_L": {
+  "tris": 708,
+  "long": 2.04,
+  "deep": 0.92,
+  "high": 1.54
+ }
+}
