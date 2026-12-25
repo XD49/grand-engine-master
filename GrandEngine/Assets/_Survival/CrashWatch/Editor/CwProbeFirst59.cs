@@ -114,6 +114,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (deadPrompts59.Count > 0) Say($"  5 {tag}: what the HUD held while he lay dead (each distinct): {string.Join(" || ", deadPrompts59)}");
         }
         static int seedNow59 = 1;
+        static string FireSafe59(CrashWatchRig rr) { try { return rr && T && T.Player && W != null && W.W != null && cb30 ? Fire56(rr.HullFireAt, T.Player.transform.position) : $"not readable yet (rig {(rr ? "yes" : "no")}, player {(T && T.Player ? "yes" : "no")}, wood world {(W != null && W.W != null ? "yes" : "no")})"; } catch (System.Exception e) { return "not readable: " + e.GetType().Name; } }
 
         // the restart watch: the frame log + the outside picture around Back55 (its stills every 2 s, its samples every 0.5 s, the first picture, W)
         static IEnumerator Back59(string tag, float tD, int n0, Object tr0)
@@ -152,7 +153,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     {
                         next += 0.5f; shots55++; var file = $"{shots55:00}_first_start_{el:0.0}s.png"; ScreenCapture.CaptureScreenshot(dir55 + file);
                         var rr = CrashWatchRig.I; var fr = Object.FindAnyObjectByType<WoodFireRig>(); var cb = Object.FindAnyObjectByType<ColdBody>();
-                        string note = $"2: the very first start, {el:0.00} real s after the probe's first step in Play (frame {Time.frameCount}, {Time.frameCount - f0} after); land {(T ? $"ready {T.Ready}" : "none")}, rig {(rr ? $"built {rr.Built}, crash laid {rr.CrashLaid}" : "none")}, player {(T && T.Player ? "yes" : "no")}, the hull fire {(rr && T && T.Player ? Fire56(rr.HullFireAt, T.Player.transform.position) : "?")}, felt {(cb ? cb.FeltNow : -99f):0.0}, restart busy {CrashWatchRestart.Busy}; the fire rig line '{(fr ? fr.SayNow : "no fire rig")}'";
+                        string note = $"2: the very first start, {el:0.00} real s after the probe's first step in Play (frame {Time.frameCount}, {Time.frameCount - f0} after); land {(T ? $"ready {T.Ready}" : "none")}, rig {(rr ? $"built {rr.Built}, crash laid {rr.CrashLaid}" : "none")}, player {(T && T.Player ? "yes" : "no")}, the hull fire {FireSafe59(rr)}, felt {(cb ? cb.FeltNow : -99f):0.0}, restart busy {CrashWatchRestart.Busy}; the fire rig line '{(fr ? fr.SayNow : "no fire rig")}'";
                         first.Add((el, Time.frameCount, file, note));
                     }
                     yield return null;
