@@ -77,6 +77,18 @@ namespace GE.Survival.FireScene.Tests
             Assert.IsNull(WoodFireRig.LastPick(w.Groups, L, eye, Quaternion.Euler(-(lo + 10f), 0f, 0f) * (at - eye).normalized, feet, true, was), "looking well past it is not looking at it");
         }
 
+        // each fire keeps its own last words; one put out and lit again within a metre is the same fire; the oldest goes when there are too many
+        [Test]
+        public void EachFireKeepsItsLastWords()
+        {
+            var m = new WoodFireRig.LastMemory(); Assert.IsFalse(m.Find(Vector3.zero, out _));
+            m.Keep(new WoodFireRig.LastMemory.Answer { At = Vector3.zero, Said = "a", Yes = true }); m.Keep(new WoodFireRig.LastMemory.Answer { At = Vector3.right * 1.6f, Said = "b", Embers = true });
+            Assert.IsTrue(m.Find(Vector3.right * 0.3f, out var x)); Assert.AreEqual("a", x.Said); Assert.IsTrue(x.Yes);
+            Assert.IsTrue(m.Find(Vector3.right * 0.95f, out x)); Assert.AreEqual("b", x.Said, "the nearer one"); Assert.IsFalse(m.Find(Vector3.right * 5f, out _));
+            m.Keep(new WoodFireRig.LastMemory.Answer { At = Vector3.right * 0.1f, Said = "c" }); Assert.AreEqual(2, m.Count); m.Find(Vector3.zero, out x); Assert.AreEqual("c", x.Said);
+            for (int i = 0; i < 40; i++) m.Keep(new WoodFireRig.LastMemory.Answer { At = Vector3.forward * (10f + 3f * i), Said = "n" }); Assert.AreEqual(WoodFireRig.LastMemory.Most, m.Count); Assert.IsFalse(m.Find(Vector3.zero, out _));
+        }
+
         // embers under 0.5 kW say so; a cold branch laid on them says "Catching." before it flames, and then it does flame
         [TestCase(0.4f)] [TestCase(0.2f)] [TestCase(0.15f)]
         public void EmbersSaySoAndFreshWoodOnThemIsCatching(float kw)

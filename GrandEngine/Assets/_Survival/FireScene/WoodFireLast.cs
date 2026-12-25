@@ -125,13 +125,27 @@ namespace GE.Survival.FireScene
         public static bool LastEmbers(WoodGroup g, FireLastSettings set) => g != null && g.Burning == 0 && g.Kw < set.fireKw;
         public static string LastWordsOf(LastSim sim, bool yes, FireLastSettings set) => sim.Embers ? (sim.FlameS > 0f ? set.catching : set.embers) : yes ? set.yes : set.no;
         string lastSaid = ""; bool lastEmbers;                  // the last count's words, and whether it counted embers
+        // what each fire said last (Lead 12-26): he looks away and back, or walks up to it again: its last words stand until the new count is done
+        public sealed class LastMemory
+        {
+            public struct Answer { public Vector3 At; public string Said; public bool Yes, Embers; }
+            readonly List<Answer> all = new List<Answer>(); public const int Most = 16; public const float SameM = 1f;
+            public int Count => all.Count;
+            public void Clear() => all.Clear();
+            public void Keep(Answer a) { all.RemoveAll(x => (x.At - a.At).sqrMagnitude <= SameM * SameM); if (all.Count >= Most) all.RemoveAt(0); all.Add(a); }
+            public bool Find(Vector3 at, out Answer a) { int k = -1; float best = SameM * SameM; for (int i = 0; i < all.Count; i++) { float d = (all[i].At - at).sqrMagnitude; if (d <= best) { best = d; k = i; } } a = k >= 0 ? all[k] : default; return k >= 0; }
+        }
+        readonly LastMemory lastMemory = new LastMemory(); WoodFire lastMemoryOf; float lastGapFrom = -1f;
+        public float LastGapS { get; private set; } public float LastGapMaxS { get; private set; } public int LastGaps { get; private set; } // he looks at a fire and it says nothing: how long, real s; the longest; times
+        public void LastGapReset() { LastGapS = LastGapMaxS = 0f; LastGaps = 0; }
+        public void LastForget() { lastMemory.Clear(); LastFire = null; } // the gates: as if he had never looked at a fire
         LastSim lastSim; bool lastHas, lastDirty; string lastDirtyWhy;
         public float LastSimMs { get; private set; } public int LastSimFrames { get; private set; } public int LastSimSteps { get; private set; } // the last count's cost
         public bool LastBusy => lastSim != null;                // a count is under way (spread over frames)
         void LastTake(LastSim sim)
         {
             bool was = LastYes, had = lastHas;
-            LastLeftS = sim.T; LastToDawnS = sim.Horizon; LastWindAtFire = sim.Wind; LastYes = sim.T >= sim.Horizon + (had && was ? 0f : Last.yesPastS); LastCounts++; LastSimMs = (float)sim.Ms; LastSimFrames = sim.Frames; LastSimSteps = sim.Steps; LastWhy = sim.Why; lastCountAt = Time.time; lastHas = true; lastEmbers = sim.Embers; lastSaid = LastWordsOf(sim, LastYes, Last);
+            LastLeftS = sim.T; LastToDawnS = sim.Horizon; LastWindAtFire = sim.Wind; LastYes = sim.T >= sim.Horizon + (had && was ? 0f : Last.yesPastS); LastCounts++; LastSimMs = (float)sim.Ms; LastSimFrames = sim.Frames; LastSimSteps = sim.Steps; LastWhy = sim.Why; lastCountAt = Time.time; lastHas = true; lastEmbers = sim.Embers; lastSaid = LastWordsOf(sim, LastYes, Last); lastMemory.Keep(new LastMemory.Answer { At = sim.At, Said = lastSaid, Yes = LastYes, Embers = lastEmbers });
             if (had && was != LastYes) Debug.Log($"WOODFIRE last: now '{(LastYes ? Last.yes : Last.no)}' ({sim.Why}): holds {LastLeftS / 60f:0.0} min, dawn in {LastToDawnS / 60f:0.0} min, wind at the fire {LastWindAtFire:0.0} m/s");
         }
         // counts now, at once, for this fire and sets the words (the gates)
@@ -173,11 +187,14 @@ namespace GE.Survival.FireScene
         void LastTick()
         {
             if (W == null || one == null || one.Clock == null) return;
-            LastWindSample();
+            LastWindSample(); if (lastMemoryOf != W) { lastMemoryOf = W; lastMemory.Clear(); }
             var g = Last.on && GE.Survival.Core.OldHud.Tests ? LastLookedAt() : null; // Lead 12-25: the fire's words only behind F12 until FIRE-STATUS-1 passes the Checker
-            if (g == null) { LastFire = null; LastWords = ""; lastSim = null; lastHas = false; lastDirty = false; if (lastText) lastText.text = ""; return; }
+            if (g == null) { LastFire = null; LastWords = ""; lastSim = null; lastHas = false; lastDirty = false; lastGapFrom = -1f; if (lastText) lastText.text = ""; return; }
             string why = null;
-            if (g != LastFire && (LastFire == null || (g.At - lastSigAt).sqrMagnitude > 1f)) { why = "he looks at it"; lastHas = false; lastSim = null; }
+            if (g != LastFire && (LastFire == null || (g.At - lastSigAt).sqrMagnitude > 1f)) {
+                why = "he looks at it"; lastSim = null; lastDirty = false; lastHas = lastMemory.Find(g.At, out var was);
+                if (lastHas) { lastSaid = was.Said; LastYes = was.Yes; lastEmbers = was.Embers; }
+            }
             else if (lastHas && LastEmbers(g, Last) != lastEmbers && lastSim == null) why = lastEmbers ? "the embers caught" : "down to embers";
             else if (g.Pieces != lastSigN || g.WoodKg > lastSigKg + 0.05f) why = "fuel was put on or taken off";
             else if (Mathf.Abs(LastWindAt(g) - lastSigWind) >= Last.windStepMs) why = "the wind at the fire changed";
@@ -189,6 +206,8 @@ namespace GE.Survival.FireScene
             if (why != null) { lastSim = LastStart(g, LastWindAt(g), LastDawnInS(), why); LastSig(g); lastDirty = false; }
             if (lastSim != null && LastRun(lastSim, Last.countMs)) { LastTake(lastSim); lastSim = null; }
             LastWords = lastHas ? lastSaid : ""; // the words stay as they were until the new count is done
+            if (LastWords == "") { if (lastGapFrom < 0f) lastGapFrom = Time.unscaledTime; }
+            else if (lastGapFrom >= 0f) { LastGapS = Time.unscaledTime - lastGapFrom; LastGapMaxS = Mathf.Max(LastGapMaxS, LastGapS); LastGaps++; lastGapFrom = -1f; }
             if (!lastText && aimText)
             {
                 lastText = Label(aimText.transform.parent, aimText.font, 18, TextAnchor.UpperCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -48f), new Vector2(600f, 30f));
