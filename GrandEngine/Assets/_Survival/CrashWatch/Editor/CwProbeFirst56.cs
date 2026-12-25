@@ -318,11 +318,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                             Say($"  7: point ({pq.x:0.0}, {pq.z:0.0}): {(go30Ok ? "there" : "NOT there")}, at ({pl.position.x:0.0}, {pl.position.z:0.0}); the trunk still his {W.Dragged == piece}");
                         }
                         // let go of the trunk (F), the still at (23, -145) looking west
-                        if (W.Dragged == piece) { yield return GateInput.Tap(Key.F); yield return Seconds(0.6f); }
-                        Say($"  7b: F to let go: dragged now {(W.Dragged != null ? W.Dragged.Name : "none")}; '{W.LastSay}'; the trunk lies ({piece.A.x:0.0}, {piece.A.z:0.0}) to ({piece.B.x:0.0}, {piece.B.z:0.0})");
+                        if (W.Dragged == piece) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.6f); }
+                        Say($"  7b: Q to let go (the game's own words: 'Q lets the tree go'; the take line says 'F let go'): dragged now {(W.Dragged != null ? W.Dragged.Name : "none")}; '{W.LastSay}'; the trunk lies ({piece.A.x:0.0}, {piece.A.z:0.0}) to ({piece.B.x:0.0}, {piece.B.z:0.0})");
                         yield return GoF55(new Vector3(23f, pl.position.y, -145f), 0.3f, 20f);
                         yield return GateInput.LookAt(cam, pl.position + Vector3.left * 12f + Vector3.up * 1.6f, 1.0f, 200); yield return Seconds(0.5f);
-                        yield return Snap55("face_from_23_-145_west", $"7a: from ({pl.position.x:0.0}, {pl.position.z:0.0}) looking west at the face, his own camera, nothing dragged");
+                        yield return Snap55("face_from_23_-145_west", $"7a: from ({pl.position.x:0.0}, {pl.position.z:0.0}) looking west at the face, his own camera, dragged {(W.Dragged != null ? W.Dragged.Name : "nothing")}");
                         // 2: without the trunk, from (25, -145) west for 20 s
                         yield return GoF55(new Vector3(25f, pl.position.y, -145f), 0.3f, 20f);
                         yield return Bare58(pl, 20f, open58.Count == 0 ? "the bare-hand climb (no open row)" : "without the trunk");
