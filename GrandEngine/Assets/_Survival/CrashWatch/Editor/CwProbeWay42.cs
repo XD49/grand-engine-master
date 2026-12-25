@@ -193,6 +193,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                     SayPre42();
                     if (pushTest && !tested) { tested = true; GateInput.Hold(Key.W, false); yield return Push42(); GateInput.Hold(Key.W, true); }   // from the very spot he is held at
                     yield return Held42(pts[k], 6);
+                    {   // 12-25: does S free him? W off, S held 1 s (he faces the way, so S is straight back), then W again 1.5 s
+                        GateInput.Hold(Key.W, false); var s0 = pl.position; GateInput.Hold(Key.S, true); yield return Seconds(1.0f); GateInput.Hold(Key.S, false); var s1 = pl.position; yield return Seconds(0.2f);
+                        GateInput.Hold(Key.W, true); yield return Seconds(1.5f); var s2 = pl.position;
+                        Say($"      S for 1 s: moved {Flat(s1 - s0).magnitude:0.00} m (to {P42(s1)}); then W 1.5 s: moved {Flat(s2 - s1).magnitude:0.00} m, now {Flat(pts[k] - s2).magnitude:0.0} m from the point he was held short of; S {(Flat(s1 - s0).magnitude > 0.15f ? "FREES him" : "does NOT free him")}");
+                    }
                     progAt = pl.position; progT = Time.time; pre42.Clear();
                     if (walkHeld42 >= 3) break;
                 }
