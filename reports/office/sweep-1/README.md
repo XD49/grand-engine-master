@@ -164,7 +164,14 @@ The wreck's own frame: the root is the wake spot, and across/along are metres in
 - **The search box decides.** The corner rule (no diagonal past a taken corner) is the same line in both and changes nothing when switched off. The world's things change nothing.
 - cw33's way (63 cells, 19.8 m) goes out through the hull's east side and round outside. It leaves cw34's box on the east only, by 0.97 m (its points 21 to 35). It does not pass the crate.
 - Its narrowest place for his real body: wreck (-21.5, -7.0), free to a radius of 0.40 m, by DEB_Mid_Jam1. His radius with skin is 0.39 m.
-- **Walked along cw33's way with W and the mouse** (69ea87f19 + office test cw42 @ 0838d43f8; FORCED: noon, the machines held, put at his hull place to start): 4 walks, none arrived. Held every time at wreck (-20.7, -8.2) to (-21.2, -7.5), the narrow place: asked at walk speed, got 0.00 m/s, with DEB_Mid_Jam1 and COL_BERM_Wedge_Mid_Front both within the skin, no overlap, and the pushes summing to 0.0 cm. The way rule counts COL_ and BERM_ as walkable bank (CrashWatchRig.cs:670-674), so it passes a place his controller does not. The crate is not on this way.
+- **Walked along cw33's way with W and the mouse** (69ea87f19 + office test cw42 @ 0838d43f8; FORCED: noon, the machines held, put at his hull place to start): 4 walks and their walks back, none arrived; walks 1 and 2 and back 1 were held at wreck (-20.7, -8.2) to (-21.2, -7.5), the narrow place: asked at walk speed, got 0.00 m/s, with DEB_Mid_Jam1 and COL_BERM_Wedge_Mid_Front both within the skin, no overlap, and the pushes summing to 0.0 cm. The way rule counts COL_ and BERM_ as walkable bank (CrashWatchRig.cs:670-674), so it passes a place his controller does not. The crate is not on this way.
+- **So seed 2 has two causes, both measured:** the search box is too small (no way inside it), and the way outside the box is too narrow for his body at COL_BERM_Wedge_Mid_Front and DEB_Mid_Jam1. Whether a longer way exists: not known.
+- The walks, one by one (`traces-69ea87f19/cw42_walks_seed2.txt`):
+  - walk 1, from his place: held at wreck (-20.7, -8.2), the narrow place;
+  - back 1, from where walk 1 stopped: held at wreck (-21.2, -7.5), the narrow place;
+  - walk 2, from where back 1 stopped: held near the narrow place (wreck -20.3, -9.2 and -21.9, -6.3), ended 7.4 m from the pile;
+  - walk 3, from where back 2 stopped (not from his place): held at (26.1 to 27.0, -131.3) by HULL_Mid, ended 3.4 m from the pile;
+  - walk 4 and back 4 do not count: 0.0 s each, he was freezing (the clock had run on), and "You died (you froze)" followed.
 
 **Without the maze, the crate alone does not hold the walk on seed 13** (stuck 0). The 9 stucks on the old build needed the maze boulder as well.
 
@@ -187,11 +194,18 @@ Seed 7 failed in 2 of 3 runs (14, 0 and 18 frames); seed 1 had 0 frames in 2 of 
 FORCED: noon, the machines held, put at the pile before each walk. The walks are W and the mouse.
 
 - **The lath is not the cause.** In play, at the pile and after a walk: the stick's CapsuleCollider is enabled, not a trigger, kinematic, and `GetIgnoreCollision` with his controller is True. His controller is the same with and without it: radius 0.350, skin 0.040 (0.78 m wide), height 1.800, centre (0, 0.90, 0), step 0.30.
-- **14 walks**, the pile to his place (10 with the lath, 4 empty; along the way rule's way or through (-22.8, -151.7), side offsets -0.30 to +0.30 m). Held at the nose spot in 1 of 10 with the lath, at (-23.25, 15.59, -151.63), and 1 of 4 empty, at (-23.77, 15.36, -151.66).
+- **The pair, printed in play at every hold:** `Physics.GetIgnoreCollision` of his controller with the lath is True, and with the body keep-out (HoldRig's shieldCol, "Hold (hosted)/body keep-out") is True as well (the "[ignored]" in each hold line). Neither pushes him.
+- **14 walks**, the pile to his place (10 with the lath, 4 empty). 7 went along the way rule's way, 7 aimed straight through (-22.8, -151.7); side offsets -0.30 to +0.30 m.
+- **The nose gap is a stretch, not one spot.** On the pile side of the nose he was held in 3 of 10 walks with the lath and 1 of 4 empty:
+  - walk 5 (lath, way): (-24.64, -152.94), touching COL_BERM_Wedge_Nose_Open;
+  - walk 7 (lath, way): (-25.04, -153.24), touching only the ground chunk (Chunk 7,7) within the skin;
+  - walk 10 (lath, straight): (-23.25, 15.59, -151.63), touching COL_BERM_Wedge_Nose_Open and HULL_Nose;
+  - walk 13 (empty, way): (-23.77, 15.36, -151.66), touching COL_BERM_Wedge_Nose_Open.
+- Too few walks to say by counting that the lath makes no difference. The proof is the printed pair above: it ignores his controller. The cause is Coder 6's: the gap between HULL_Nose and COL_BERM_Wedge_Nose_Open takes a body 0.70 m wide, not 0.72; he is 0.78 m.
 - **There:** asked at walk speed, got 0.00 m/s, with COL_BERM_Wedge_Nose_Open and HULL_Nose both within the skin, no overlap, and the pushes summing to 0.0 cm.
 - **Coder 6's push test there** (20 steps of 3 cm, metres got of 0.60; 0 = north): N 0.60, NE 0.60, E 0.57, SE 0.00, S 0.17, SW 0.56, W 0.60, NW 0.60. The same with overlap recovery on and off. His place is to the south.
 - **The same shape as seed 2:** held between a BERM_ wedge and the hull, which the way rule counts as walkable bank.
-- The other holds were inside the nose, 0.6 to 0.8 m short of his place (HULL_Nose_Rack, Bunk, SeatR, BulkR, COL_BERM_Wedge_Nose_Tip). My arrival line was 0.35 m, so none counted as arrived.
+- The other holds were inside the nose, 0.6 to 0.8 m short of his place (HULL_Nose_Rack, Bunk, SeatR, BulkR, COL_BERM_Wedge_Nose_Tip). They are only in the straight-aimed walks (2, 4, 6, 8, 12, 14). This is the test's straight aim, not a bug: the walks along the way rule's way were never held there and ended when the 25 s ran out, and cw34 arrives at 0.11 to 0.14 m along the route.
 
 ## On 69ea87f19 (death restarts fresh; Alt+R loads the scene again)
 
@@ -225,3 +239,10 @@ The game code is survival/sleeper-1 @ 69ea87f19ab8dfde9b7d543cf95ddc8605cddfdb. 
 - First lay: 70 rocks. 2 s later, a group of 3 was taken away: "dead tree stands on its spot (it came after the rocks) ... 410 m from the wake spot; 67 rocks stand".
 - After the Relay: 70 rocks again, and no take-away line followed. So one group of 3 stands on a dead tree's spot, 410 m out.
 - Under Alt+R (cw44) the count matched every time, so far this is only seen through the gate's Relay. On e355da9f3, cw31 seed 1 passed. Seen once.
+
+### 044c93a59: death restarts by itself (an observation, not a gate)
+
+On survival/sleeper-1 @ 044c93a59, I started it the director's way (GE > Play the sleeper world, seed 1) in a window, and no key was pressed for about 25 minutes (screen control was not granted, so this is not the hand play):
+- "You died (the machines tore you down)" came 4 times. Each time the restart came by itself, 3.0 real s after the line, and the scene was in again after 10.7 / 10.3 / 10.3 / 10.2 s.
+- After every restart the log reads "the old test's boulder maze is taken out ... 14 boulders ... 0.02 s after the scene loaded". So the maze does not come back after a death on the director's start line, by the log. No still.
+- 0 exceptions.
