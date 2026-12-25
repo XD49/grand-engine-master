@@ -4,13 +4,16 @@
 
 The new direction: one subject a frame, like stills from a slow film. **Codex ran out of credits after these. It opens again at 5:48 on 26 Dec.** Full size PNGs with the exact prompt of each: `ArtSource/Concepts/HolyFoundry/v02/`.
 
+**No rings on buildings (director, 26 Dec).** The ring belongs to the enemy machines only. None of these five frames has one.
+
 **Weak points first**
-1. **Most of the set is missing.** Still to make: halo, tower top, daughter's stack, row of sleeping machines, mast, cable wire, trench, the new human crawler, the daughter from the ground, and every story scene.
-2. **These five were made without the picture of the chosen dam attached.** The wall in the fog is plain, with no ribs. The next frames of the mother are set to use the dam (1B) and the terraces of the dusk picture.
+1. **Most of the set is missing.** Still to make: tower top, daughter's stack, row of sleeping machines, mast, cable wire, trench, the new human crawler, the daughter from the ground, and every story scene.
+2. **These five were made without the picture of the chosen dam attached.** The wall in the fog is plain, with no ribs. Every waiting frame of the mother now has the dam (1B) and the terraces of the dusk picture attached, cut so that no ring shows.
 3. **The guns are very plain pipes.** They read as guns only because three point the same way.
 4. **The vent is very dark.** On a bright screen in a bright room you may see only the slot.
 5. **The dead man at the gate leans on it a little too neatly.**
-6. **Three day frames have no warm light at all.** They are the quiet half of the set. The warm light is in the gate and the vent.
+6. **The ring was also our sign for "awake".** Without it, a foundry must show it another way. My proposal: awake is smoke lit from below, wet bare steel and light in the slots. Asleep is ice, snow in the stack and no smoke.
+7. **Three day frames have no warm light at all.** They are the quiet half of the set. The warm light is in the gate and the vent.
 
 The mother, only a shape in the fog:
 
@@ -53,7 +56,9 @@ A vent, at night:
 
 These were made before the mood-set order, and their framing is not the direction any more: too wide, with everything shown at once. What they show still counts as ideas. PNGs and prompts: `ArtSource/Concepts/HolyFoundry/v01/`. Some prompt files are newer than their pictures.
 
-**Will change in the next frames:** the human walkers (too close to a known film), the hooded figure in the shrine (out), the street lamp (out), the summit light (no sweeping beam), and the daughter seen from above (from the ground instead).
+**RING TO GO.** All 16 pictures below show a ring on a mast, a stack, a gate or the summit. That is out: the ring belongs to the enemy machines only. Do not show these to the director as they are.
+
+**Will also change in the next frames:** the human walkers (too close to a known film), the hooded figure in the shrine (out), the street lamp (out), the summit light (no sweeping beam), and the daughter seen from above (from the ground instead).
 
 ## Weak points first
 1. **The seven pictures of the mother are not one mountain.** The model draws a new one each time, so the day and the night of one idea do not match stone by stone. Only the daughter is the same place in all three pictures.
@@ -145,7 +150,7 @@ Crane, cable loom, main pipe, lamp, stacked legs, cold grate, shrine, gun pit:
 
 ## My own inventions, not approved
 - The kneeling cable figure in the shrine. It has no face, so it does not copy the Watcher.
-- The leaning cable masts with a ring.
+- The leaning cable masts. The ring on them is out.
 - The human walkers and the tank-like hulls.
 - The raised gate with fire behind it.
 - That this daughter casts legs.
