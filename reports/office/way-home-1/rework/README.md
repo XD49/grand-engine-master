@@ -5,6 +5,8 @@
 - Test code:
   - **591b02bac**: the rework runs of seeds 1–3.
   - **3a191b01e**: the seed 1 climb (point 3) and the grid-only runs with the mended step rule. Same game.
+  - **d05256f51**: the face sample (the Lead's 19 rows) and the back-out at every hold, seeds 1–3. Same game.
+    - A first try on 677852d71 was stopped. Its back-out walked him toward the place where he had stopped, so it could not show him coming free. That try's lines are not used.
 - Branch: office/way-home-1. The first pass (55b30b516) stays as it was in `../README.md`.
 
 **What is forced.**
@@ -17,6 +19,12 @@
 - **died at**: he died there. This did not happen with the hold.
 - **held at … after N STUCK lines**: the walker gave up after N STUCK lines.
 - **not there in time**: time ran out with no STUCK line.
+
+**After every hold or stop: "dead end, came free" or "HELD, did not come free".**
+- The test: S held for 2 s, facing the way he was going. Then W held, with the mouse turned, toward a point 8 m back the way he came, for up to 10 s.
+- If the furthest he gets from where he stopped is 3 m or more, he came free.
+- Only "HELD, did not come free" is a finding.
+- The rework runs (591b02bac) did not do this, so every hold was walked again (section "The holds again").
 
 **Grid NO marks.**
 - "grid only" = the grid said NO and nobody walked it.
@@ -51,6 +59,26 @@ Stills: `seed1/04_step_E.png`, `05_step_E_space.png`, `06_step_W.png`, `07_step_
 **What this means.**
 - Seed 1 W and seed 3 E: he walked past a step the old grid refused. The old rule was wrong, so the step rule was mended and the grids were rerun for every seed (below).
 - **Seed 1 E, correction b):** he is not held by the 0.30 m step; he walks over it. He is held at x 22.3–22.6, where the ground rises about 6.3 m in 2 m. **The steep face holds him.** His own walk read 56.7° there.
+
+## The holds again: did he come free? (d05256f51, with the hold)
+
+Each place where he was held in the rework runs:
+- He was placed FORCED 3 m before it, on the way he came.
+- W was held toward the point he had been going to, for up to 10 s.
+- Then the back-out.
+
+| place (the rework's hold) | this time | S 2 s | the furthest from the stop | result |
+|---|---|---|---|---|
+| seed 1 E back, the face (22.4, -157.9) | stopped at (22.6, -158.1); slope 32.8°, the game refuses | 3.93 m | 7.80 m | **dead end, came free** |
+| seed 1 NW back, the nose pinch (-23.3, -151.6) | stopped at (-23.0, -151.6) | 3.68 m | 7.81 m | **dead end, came free** |
+| seed 1 W back, the nose pinch (-24.1, -152.7) | stopped at (-24.1, -152.6) | 3.83 m | 7.81 m | **dead end, came free** |
+| seed 2 SE out (50.0, -132.3) | stopped at (49.3, -131.9); slope -54° on rock | 0.95 m | 4.85 m | **dead end, came free** |
+| seed 3 NE out, the nose (38.5, -106.6) | stopped at (38.6, -106.5) | 3.29 m | 3.29 m (W back moved him no further) | **dead end, came free**, only just: all of it from S |
+| seed 3 N back, the nose (34.8, -104.6) | stopped at (34.7, -104.8) | 3.78 m | 7.82 m | **dead end, came free** |
+
+- **No "HELD, did not come free" anywhere.** Each place was tried once.
+- The 31 nose-pinch stops on seed 1 are all within 3 m of the pinch (-23.2, -151.6). Both nose-pinch holds tried here are 0.1–0.9 m from it, and he came free from both. The other stops were not tried one by one.
+- Stills (stop and after): `sample/seed{1,2,3}/`.
 
 ## Seed 1 (with the hold)
 
@@ -94,16 +122,58 @@ Stills: `seed1/04_step_E.png`, `05_step_E_space.png`, `06_step_W.png`, `07_step_
 
 ### Seed 1: the face north and south (rows)
 
-**First scan (591b02bac, old step rule).**
-- The face runs from **z -43** (north end: 5 rows under 35°) to **z -308** (south end): 266 rows of 1 m.
-- 15 rows were open (-108..-113, -280..-284, -288, -289, -294, -299). All 15 were walked, each placed FORCED 6 m east of the face, W held west for 25 s.
-- **11 went over.** Rows -288, -289, -294 and -299 did **not**: he stopped about x 20, 5.4–6.8 m west of the steepest cell, about +1.8 m up.
-- Steepest readings: north of -114, 44–49° (close to the cap). From -124 to -274, 53–85°: the face rises up to 14 m in 8 m.
+**The step rule used for the rows: the mended one.**
+- A row is refused only where the game's slope reading over 0.75 m is 50° or more going up.
+- The one-cell test (more than 0.30 m in a 0.25 m cell) is dropped. He walks over both steps that test refused (see "The two steps"), and MoveBody has no step rule of its own.
+- An "open" row also needs a reading of 35° or more, so that it is part of the face.
 
-**Second scan (3a191b01e, mended rule): 81 rows open.**
-- -48..-56, -58..-61, -64, -65, -71..-79, -81..-87, -89..-115, -280..-301, -303.
-- 65 of these are north of -100 or south of -200.
-- That is more than 40, so they were **not walked**. The count and the list went to the Lead first: see "Face rows, the Lead's answer" at the end.
+**The face:** from **z -43** (north end: 5 rows under 35°) to **z -308** (south end), 266 rows of 1 m.
+
+**The walk:**
+- Placed FORCED 6 m east of the face's steepest cell, then W held west at the row's far point (6 m west of the face) for 25 s. No way round, no jump.
+- The test's "over" needs him within 0.6 m of the far point.
+
+**The Lead's sample (d05256f51, 19 rows; each walked once):**
+
+| row z | the grid's steepest reading going west | the test's mark | where he stopped | after |
+|---|---|---|---|---|
+| -50 | 39° | over | – | – |
+| -55 | 48°, close to the cap | over | – | – |
+| -60 | 48°, close to the cap | over | – | – |
+| -65 | 49°, close to the cap | over | – | – |
+| -73 | 48°, close to the cap | over | – | – |
+| -78 | 46°, close to the cap | over | – | – |
+| -84 | 48°, close to the cap | over | – | – |
+| -90 | 44° | over | – | – |
+| -95 | 45° | over | – | – |
+| -100 | 46°, close to the cap | NOT over | (19.84, -100.22): 5.41 m **west of** (past) the face, +2.03 m up; 0.63 m from the far point | dead end, came free |
+| -105 | 44° | NOT over | (18.84, -105.57): 6.41 m past the face, +2.35 m up; 0.70 m from the far point | dead end, came free |
+| -110 | 47°, close to the cap | over | – | – |
+| -115 | 50°, close to the cap (rounded; under the cap, or the row would be refused) | over | – | – |
+| -280 | 49°, close to the cap | over | – | – |
+| -285 | 45° | NOT over | (19.05, -284.36): 6.20 m past the face, +2.19 m up; 0.67 m from the far point | dead end, came free |
+| -291 | 43° | NOT over | (20.07, -291.27): 5.43 m past the face, +1.76 m up; 0.63 m from the far point | dead end, came free |
+| -296 | 44° | NOT over | (20.75, -296.03): 5.25 m past the face, +1.64 m up; 0.75 m from the far point | dead end, came free |
+| -301 | 38° | over | – | – |
+| -303 | 36° | NOT over | (21.26, -303.43): 6.49 m past the face, +1.90 m up; 0.65 m from the far point | dead end, came free |
+
+- **He got past the face's steepest cell on all 19 rows,** 1.6–3.0 m up.
+- On 13 rows the test marks "over". On 6 rows the walk ended 0.63–0.75 m from the far point, just outside the test's 0.6 m mark, so the test printed "NOT over". Those 6 were all 5.3–6.5 m past the face.
+  - What stopped him there was not measured; this walk logs no STUCK count.
+  - So "NOT over" on these rows is the test's own end mark, **not the face**. No row disagrees with the grid: the grid called all 19 open.
+- No row was HELD, so no neighbouring rows were added.
+- The row stills were not taken; the lines are in `runlines/wh_sample_s1.txt`.
+
+**All 81 open rows (the mended grid, 3a191b01e), with what was done:**
+- Walked (above): -50, -55, -60, -65, -73, -78, -84, -90, -95, -100, -105, -110, -115, -280, -285, -291, -296, -301, -303.
+- **Open by the grid, not walked:** -48, -49, -51, -52, -53, -54, -56, -58, -59, -61, -64, -71, -72, -74, -75, -76, -77, -79, -81, -82, -83, -85, -86, -87, -89, -91, -92, -93, -94, -96, -97, -98, -99, -101, -102, -103, -104, -106, -107, -108, -109, -111, -112, -113, -114, -281, -282, -283, -284, -286, -287, -288, -289, -290, -292, -293, -294, -295, -297, -298, -299, -300 (62 rows).
+- **Refused (a reading of 50° or more going up):** every row from -116 to -279 (164 rows, 50–85°; the face rises up to 14 m in 8 m), and -57, -62, -63, -66 … -70, -80, -88 (50–54°).
+- **Not part of the face (open, but under 35°):** -43 … -47 and -302, -304 … -308 (30–34°).
+
+**The old-rule walks (test build 591b02bac, the old step rule, 15 open rows, all walked):**
+- 11 marked "over": -108 … -113, -280 … -284.
+- 4 marked "NOT over": -288, -289, -294, -299. They stopped at x 19.75–20.02, 5.38–6.75 m past the face, +1.8–1.9 m up, 0.62–0.78 m from the far point. That is the same end-mark miss as above, past the face.
+- Whether he came free on those 4: **not known**. The log shows none; the next row was placed FORCED.
 
 ### Seed 1: the tree climb, point 3 (with the hold, 3a191b01e)
 
@@ -199,6 +269,9 @@ The probe lists every light and every drawn thing in view, with its height over 
 | wh_s3 | 591b02bac | 0 | licensing token line |
 | wh_s1_point3 | 3a191b01e | 0 | licensing token line; 2 compile warnings UAC0005 |
 | wh_grid_s1, s2, s3 | 3a191b01e | 0 | licensing token line |
+| wh_sample_s1 | d05256f51 | 0 | licensing token line; 2 compile warnings UAC0005 |
+| wh_sample_s2 | d05256f51 | 0 | licensing token line; `Curl error 42` |
+| wh_sample_s3 | d05256f51 | 0 | licensing token line |
 
 - Exit codes: wh_s1 3 (the test's own exception); all others 0.
 
@@ -207,12 +280,10 @@ The probe lists every light and every drawn thing in view, with its height over 
 - `seed1/`, `seed2/`, `seed3/`: stills and `stills.txt`. The seed 1 extras are in `seed1/02…07`.
 - `seed1_point3/`: the climb stills and the map.
 - `grid_mended/`: the mended grids' maps.
+- `sample/`: the stills at each hold, before and after the back-out.
 - `runlines/`: every probe line of every run. They are scrubbed of personal details.
 - `tools/`:
   - `table62.py` makes these tables from the run lines.
   - `wh60_map.py` draws the maps.
   - `errs61.py` counts errors.
 
-## Face rows, the Lead's answer
-
-Waiting.

@@ -1,0 +1,4 @@
+01_hold1_stop.png: seed 3 NE out (the nose): where he stopped (W held toward (40.8, -108.0)); FORCED: placed, warmth and health held | at (38.6, -106.5), 20:46, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+02_hold1_after.png: seed 3 NE out (the nose): after S 2 s and W back the way he came (came free); FORCED: placed, warmth and health held | at (35.6, -105.1), 21:02, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+03_hold2_stop.png: seed 3 N back (the nose): where he stopped (W held toward (37.1, -106.7)); FORCED: placed, warmth and health held | at (34.7, -104.8), 21:15, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+04_hold2_after.png: seed 3 N back (the nose): after S 2 s and W back the way he came (came free); FORCED: placed, warmth and health held | at (29.0, -99.5), 21:21, warmth 100, health 100, pack 3, 'nothing to strike in reach'

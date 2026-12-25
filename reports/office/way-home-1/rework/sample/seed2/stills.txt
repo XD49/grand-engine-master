@@ -1,0 +1,2 @@
+01_hold1_stop.png: seed 2 SE out: where he stopped (W held toward (52.1, -130.9)); FORCED: placed, warmth and health held | at (49.3, -131.9), 20:46, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+02_hold1_after.png: seed 2 SE out: after S 2 s and W back the way he came (came free); FORCED: placed, warmth and health held | at (46.2, -135.6), 21:01, warmth 100, health 100, pack 3, 'nothing to strike in reach'
