@@ -1,42 +1,35 @@
-# ART-DRIFT-3: a snow bank that stays between its two walls
+# ART-DRIFT-3: withdrawn. Ready-made snow banks do not fit the game's gaps
 
-It replaces the `LOW_` banks of ART-DRIFT-2 for the closed gaps outside. The lining for inside the hull does not change. Models: `ArtSource/Props/SnowDrifts/v03_gap/`. All pictures are Blender, not the game.
+**Do not take in any `LOW_` bank, neither from ART-DRIFT-2 nor from here.** Keep the snow the game builds itself (`PlugMesh`). The fallen lining for inside the hull (`WreckLining_v02.fbx`) stays as it is.
 
-## My mistake in ART-DRIFT-2
-A closed gap is a passage under about 1 m wide between two things. I laid the bank's crest along the passage, and the bank is 2.1 to 2.8 m deep. So it goes far into the walls on both sides. Where a wall is thin steel, a mound of snow stands behind it. My page only warned about the ends of the short one; it is all of them.
+## What was wrong
+1. The ART-DRIFT-2 banks are 2.1 to 2.8 m deep and come out behind thin walls.
+2. I then made three narrow banks that fit between two upright walls (`ArtSource/Props/SnowDrifts/v03_gap/`). **The game's outside gaps are not like that.**
+3. I wrote that the game prints no outside places. That was wrong. It prints them to the nearest metre, and there are stills. The Checker found both.
 
-![through](1_through_the_wall.jpg)
+## What the real gaps look like
+Pictures from the game (branch `survival/sleeper-1`): seed 1, 13, 3 and 7. The round white domes are the game's stand-in snow.
 
-## Weak points first
-1. Nothing was tried in Unity.
-2. **I tested it between two flat walls, not at a real gap.** The game's reports do not print where its outside gaps are.
-3. **The game has to measure each gap.** The bank only fits when it is turned across the gap and scaled to its width. If a side of the gap is a low crate or a slope, the bank's cut side may show there.
-4. A wall thinner than 3 cm lets the edge of the snow show.
-5. The slopes are steep, 59 to 62 degrees at the steepest. Keep the boxes as the collision.
-6. The top of the box is 1.3 m over the ground and the snow is 0.8 to 0.9 m, so some unseen box is left, as before.
-7. The snow is one plain surface, with no crust or dirt.
+![gaps](3_the_games_gaps.jpg)
 
-![three](2_three.jpg)
+Most lie between a rounded snow bank and a low, tilted piece of wreck. There are no two walls, so a bank with cut sides shows them. The game's snow follows the ground and is cut at the steel, and that is the right way.
 
-## The pieces
-| Name | Use, cells along the passage | Across | Along | High, middle / at the walls | Triangles |
-|---|---|---|---|---|---|
-| LOW_Gap_S | 1 or 2 | 1.0 m | 1.85 m | 0.80 / 0.91 m | 48 |
-| LOW_Gap_M | 3 or 4 | 1.0 m | 2.35 m | 0.79 / 0.89 m | 56 |
-| LOW_Gap_L | 5 to 7 | 1.0 m | 3.1 m | 0.82 / 0.91 m | 64 |
+## What I tried and dropped
+A longer wind drift as a rule for the game's own mesh, on the real wreck at the seed 1 places. It had toothed edges and stood off the ground. It was worse than the domes, so it is not here.
 
-On seed 1 the game has 7 outside runs over 12 cells, so most will be the small one.
+## What I found: loose panels make most of these gaps
+The game prints nine outside places on seed 1. I looked up what lies beside each in the wreck file, on level ground:
 
-## For Coder 3
-1. File: `SnowGap_v03.fbx`. Take the pieces by name. The zero point is the middle of the run's cells, on the ground.
-2. In Blender, x goes across the gap and y along the passage. I did not check the direction after a Unity import.
-3. At the run's middle, cast a ray to both sides 0.6 m over the ground. Scale x to that distance plus 0.06 m, and put the bank in the middle between the two hits.
-4. If one side hits nothing within 1 m, draw nothing there and print the place.
-5. The ground's own snow material. Keep both UV sets. No collider on the bank.
-6. Runs that bend: one small bank for each straight part.
+| Places | Beside them |
+|---|---|
+| (-31,-157) | `DEB_Panel_28`, 0.7 m away |
+| (-28,-148) (-27,-147) | `DEB_Panel_14`, 0.1 and 0.3 m |
+| (-24,-140) (-24,-139) | `DEB_Panel_25`, 0.9 and 0.3 m |
+| (-20,-156) (-20,-155) (-19,-155) | the nose, 0.1 to 0.5 m |
+| (-33,-153) | nothing within 1.6 m; not explained |
 
-## Checked
-- Every face looks up. By the shader's rule no face turns to rock, also with the rock starting 10 degrees earlier (`stats.json`).
-- I copied the game's gap rule into Blender (`gaps.py`), on the real wreck but on level ground. Inside the hull it finds 11 of the 12 cells the game prints for seed 1, within 0.4 m, but 34 cells in all. **Outside it finds none, where the game has 12**, so I could not use it for the outside.
+So five of nine are a loose panel lying against a snow bank.
 
-Rebuild: `gap.py`. Pictures: `render.py`.
+**My proposal:** lay those panels flat and mostly under the snow, or half inside the bank, so that they are no wall. Then the gap is gone and needs no snow and no unseen box. It is a small change to the wreck file.
+
+**Not proved:** the places are to the nearest metre, my ground is level, and I looked at seed 1 only. My copy of the gap rule finds no outside gap, so I cannot show here that the gap goes away. The game's gap check (cw44) must show it. A panel moved for one seed can make a new gap on another. **I have not built this; it waits for the Lead's yes.**

@@ -1,3 +1,4 @@
+# WITHDRAWN: see reports/art/art-drift-3/ART-DRIFT-3.md. The game's gaps are not two upright walls.
 # ART-DRIFT-3: a bank that lies ACROSS a closed gap and stays between its two walls (the v02 banks go 0.7 to 1.75 m into them).
 #   blender -b --factory-startup -P gap.py       writes SnowGap_v03.fbx, SnowGap_v03.blend, stats.json here
 # x = across the gap, 1.0 m wide: scale x to (measured gap + 0.06 m). y = along the passage, y 0 = the middle of the closed cells. z 0 = the ground. Snow climbs a little at both walls.
