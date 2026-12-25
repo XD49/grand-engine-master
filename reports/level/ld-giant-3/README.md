@@ -10,7 +10,11 @@ Level Designer, 25 Dec 2026. A study in my tools. Nothing was run in Unity and n
 
 "Before" is the old closed shape at 12 km. The third view stands 1 km nearer in a straight line. That spot is not on his path.
 
-![Seeds 2 to 5](skyline_seeds2-5.png)
+**First version against now, seeds 1 to 5:**
+
+![First version and now, seeds 1 to 5](skyline_pairs.png)
+
+Larger pictures of [seeds 2 to 5](skyline_seeds2-5.png).
 
 ## Weak points first
 
@@ -36,6 +40,7 @@ How high the top stands over the horizon, seen from the start:
 | | Seed 1 | Seed 2 | Seed 3 | Seed 4 | Seed 5 | 20 seeds |
 |---|---|---|---|---|---|---|
 | Old shape, 8 km land | 15° | 13° | 14° | 14° | 13° | |
+| First version, 12 km land | 12° | 12° | 15° | 12° | 15° | |
 | **Now, 12 km land** | **21°** | **17°** | **21°** | **17°** | **19°** | 16 to 21° |
 
 The old shape at 12 km gave 14° on seed 1.

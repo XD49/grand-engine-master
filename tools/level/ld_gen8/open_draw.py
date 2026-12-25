@@ -30,6 +30,12 @@ if __name__=='__main__':
         for s in seeds: n,q,*m=s.split(':'); o,d,k,v=one3(n,int(q)); vs.append((sky(d,62,1080,int(m[0]) if m else 0),f"Now, 1 km nearer in a straight line. Seed {q}" if m else f"{'Now' if n=='n' else 'Before' if n=='b' else 'The version of this afternoon'}, from the start. Seed {q}. The top is {o['top_far']/1000:.1f} km away")); print(s,o['bowl'],o['light'])
         h=vs[0][0].size[1]; im=Image.new('RGB',(W,110+sum(a.size[1]+56 for a,_ in vs)),BG); g=ImageDraw.Draw(im); head(g,'The mountain from the start',sub)
         for i,(v,t) in enumerate(vs): y=108+sum(a.size[1]+56 for a,_ in vs[:i]); g.text((20,y),t,font=F(28,True),fill=INK); im.paste(v,(0,y+44))
+    if kind=='pair':   # name:name seeds...: the same seed on two lands, side by side
+        A,vs=seeds[0].split(':'),[]
+        for s in seeds[1:]:
+            for n in A: o,d,k,v=one3(n,int(s)); vs.append((sky(d,62,1080).resize((530,round(530*505/1080)),Image.LANCZOS),s,np.degrees(np.arctan2(o['top'],o['top_far'])))); print(n,s,o['top'],o['top_far'],round(vs[-1][2],1))
+        h=vs[0][0].size[1]; im=Image.new('RGB',(W,160+len(vs)//2*(h+52)),BG); g=ImageDraw.Draw(im); head(g,'The mountain from the start, seeds 1 to 5',sub); g.text((20,108),'First version',font=F(30,True),fill=INK); g.text((550,108),'Now',font=F(30,True),fill=INK)
+        for i,(v,s,a) in enumerate(vs): x=5+(i%2)*540; y=152+i//2*(h+52); g.text((x+15,y),f'Seed {s}. The top is {a:.0f}° up',font=F(26),fill=INK); im.paste(v,(x,y+40))
     if kind in('map','light'):
         o,d,k,v=one3('n',int(seeds[0])); w=1048; im=Image.new('RGB',(W,110+w+230),BG); g=ImageDraw.Draw(im); head(g,f'The open mountain, seed {seeds[0]}' if kind=='map' else f"What the tower's light sees, seed {seeds[0]}",sub); im.paste(base(d,k,w,v if kind=='light' else None),(16,110)); f=o['bowl'] if kind=='map' else None; marks(g,d,16,110,w,f); y=110+w+12
         t=lambda x,y,s,b=False:g.text((x,y),s,font=F(27,b),fill=INK)

@@ -1,0 +1,242 @@
+[
+ {
+  "seed": 1,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 32408,
+  "biome": 31,
+  "cell": [
+   747,
+   421
+  ],
+  "tier_border_longest_m": 451
+ },
+ {
+  "seed": 2,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 31114,
+  "biome": 21,
+  "cell": [
+   567,
+   599
+  ],
+  "tier_border_longest_m": 421
+ },
+ {
+  "seed": 3,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 33826,
+  "biome": 23,
+  "cell": [
+   194,
+   735
+  ],
+  "tier_border_longest_m": 375
+ },
+ {
+  "seed": 4,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 30835,
+  "biome": 14,
+  "cell": [
+   1054,
+   615
+  ],
+  "tier_border_longest_m": 541
+ },
+ {
+  "seed": 5,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 33553,
+  "biome": 16,
+  "cell": [
+   991,
+   235
+  ],
+  "tier_border_longest_m": 409
+ },
+ {
+  "seed": 6,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 34746,
+  "biome": 31,
+  "cell": [
+   841,
+   309
+  ],
+  "tier_border_longest_m": 439
+ },
+ {
+  "seed": 7,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 33486,
+  "biome": 13,
+  "cell": [
+   264,
+   605
+  ],
+  "tier_border_longest_m": 432
+ },
+ {
+  "seed": 8,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 31648,
+  "biome": 11,
+  "cell": [
+   706,
+   351
+  ],
+  "tier_border_longest_m": 760
+ },
+ {
+  "seed": 9,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 27769,
+  "biome": 41,
+  "cell": [
+   927,
+   579
+  ],
+  "tier_border_longest_m": 431
+ },
+ {
+  "seed": 10,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 30720,
+  "biome": 32,
+  "cell": [
+   323,
+   279
+  ],
+  "tier_border_longest_m": 536
+ },
+ {
+  "seed": 11,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 32731,
+  "biome": 14,
+  "cell": [
+   211,
+   723
+  ],
+  "tier_border_longest_m": 471
+ },
+ {
+  "seed": 12,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 32182,
+  "biome": 23,
+  "cell": [
+   241,
+   843
+  ],
+  "tier_border_longest_m": 458
+ },
+ {
+  "seed": 13,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 33471,
+  "biome": 12,
+  "cell": [
+   533,
+   949
+  ],
+  "tier_border_longest_m": 451
+ },
+ {
+  "seed": 14,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 32887,
+  "biome": 14,
+  "cell": [
+   1063,
+   456
+  ],
+  "tier_border_longest_m": 413
+ },
+ {
+  "seed": 15,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 31181,
+  "biome": 42,
+  "cell": [
+   875,
+   627
+  ],
+  "tier_border_longest_m": 460
+ },
+ {
+  "seed": 16,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 30324,
+  "biome": 11,
+  "cell": [
+   524,
+   491
+  ],
+  "tier_border_longest_m": 458
+ },
+ {
+  "seed": 17,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 33880,
+  "biome": 32,
+  "cell": [
+   201,
+   375
+  ],
+  "tier_border_longest_m": 389
+ },
+ {
+  "seed": 18,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 33473,
+  "biome": 15,
+  "cell": [
+   1132,
+   843
+  ],
+  "tier_border_longest_m": 457
+ },
+ {
+  "seed": 19,
+  "longest_m": 189,
+  "over_200": 0,
+  "runs": 31342,
+  "biome": 14,
+  "cell": [
+   988,
+   863
+  ],
+  "tier_border_longest_m": 385
+ },
+ {
+  "seed": 20,
+  "longest_m": 188,
+  "over_200": 0,
+  "runs": 32345,
+  "biome": 31,
+  "cell": [
+   697,
+   757
+  ],
+  "tier_border_longest_m": 458
+ }
+]

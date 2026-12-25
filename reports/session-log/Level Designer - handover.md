@@ -341,3 +341,13 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The Checker's notes on LD-SIZE-1, LD-BIOME-1 (both) and LD-GIANT-3 are worked in. The Valheim counter is tools/level/ld_gen8/valheim_count.js.
 - Known faults: high ground is only 6.5 to 14.3 % of the land; wall tops look even; patches still over 600 m; six of 13 biomes are only counted, not safe by rule; rail to Valley floor steep on the worst seed.
 - Waiting for the director: is this the mountain, gear for the crown. Open with the Lead: may the ground near the start differ from the 8 km land; may the mountain stay drawn by hand. The game's land is not changed.
+
+
+## 25 Dec 2026, night: LD-BIOME-1 at 12 km, third version, and the before/after skylines
+
+- The mountain is unchanged since f947e824e. Only the biomes changed, plus a picture of the first version against now (ld-giant-3/skyline_pairs.png).
+- 14 biomes: tier 4 is split into High shelves (41) and Dark crown (42). Boss 4 stands in High shelves.
+- Borders inside a tier: the longest straight run is 189 m on 20 seeds (12km/borders.json). Borders between tiers are not bent: up to 760 m.
+- Bosses: each at least 1.5 times the walk of the one before, all on foot on 20 seeds.
+- Known faults: 7 of 14 biomes are only counted, not safe by rule; seed 14 has no Dark crown patch of 28 ha; rail up to 20 % steep; high ground still 9.3 %.
+- Next: the Lead's park note names LD-GIANT-4 (join the peak to the walls, break the level wall tops, high ground 15 % or more, all biomes by rule on 50 seeds, rail at most 6 %). Wait for the Lead's own message. open_draw.py is slow, about 1 minute for each land.

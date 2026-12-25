@@ -1,8 +1,8 @@
 # LD-BIOME-1 at 12 km: pictures and the count over seeds. python biomes12_draw.py <cache with b<seed>.npz/.json> <outdir>
 import sys,json; import numpy as np; from PIL import Image,ImageDraw,ImageFont; F_,OUT=sys.argv[1:3]; W=1080
 INK=(28,30,34); BG=(228,230,233); F=lambda s,b=False:ImageFont.truetype('C:/Windows/Fonts/segoeui'+('b' if b else '')+'.ttf',s)
-COL={11:(150,178,196),12:(236,238,240),13:(205,197,181),14:(150,146,190),15:(196,170,186),16:(168,190,182),21:(128,146,132),22:(104,134,158),23:(146,130,108),24:(116,112,122),31:(112,118,130),32:(76,78,86),40:(48,52,62)}
-NAME={11:'Valley floor',12:'Open slopes',13:'Low ridges',14:'Far valleys',15:'Far hills',16:'Storm coast',21:'Mountain foot',22:'Upper valleys',23:'High ridges',24:'Broken foot',31:'High basins',32:'High walls',40:'Tier 4'}
+COL={11:(150,178,196),12:(236,238,240),13:(205,197,181),14:(150,146,190),15:(196,170,186),16:(168,190,182),21:(128,146,132),22:(104,134,158),23:(146,130,108),24:(116,112,122),31:(112,118,130),32:(76,78,86),41:(62,72,98),42:(36,38,46)}
+NAME={11:'Valley floor',12:'Open slopes',13:'Low ridges',14:'Far valleys',15:'Far hills',16:'Storm coast',21:'Mountain foot',22:'Upper valleys',23:'High ridges',24:'Broken foot',31:'High basins',32:'High walls',41:'High shelves',42:'Dark crown'}
 J=lambda s:json.load(open(f'{F_}/b{s}.json')); C=12000/1224
 def tint(z,base,w):
     B,H,L=z['B'],z['up'],z['L']; I=np.full((*B.shape,3),250.)
@@ -18,7 +18,7 @@ def mark(g,p,kind,t=''):
     if kind=='start': g.rectangle((x-11,y-11,x+11,y+11),fill=INK,outline=(255,255,255),width=3)
     if kind=='boss': g.ellipse((x-19,y-19,x+19,y+19),fill=(250,250,250),outline=INK,width=4); g.text((x,y),t,font=F(27,True),fill=INK,anchor='mm')
 def one(s,out,title,line2,rail):
-    z=np.load(f'{F_}/b{s}.npz'); o=J(s); w=1048; im=Image.new('RGB',(W,120+w+(558 if not rail else 430)),BG); g=ImageDraw.Draw(im); P=lambda i:(16+(i[1]+.5)/1224*w,120+w-(i[0]+.5)/1224*w)
+    z=np.load(f'{F_}/b{s}.npz'); o=J(s); w=1048; im=Image.new('RGB',(W,120+w+(602 if not rail else 430)),BG); g=ImageDraw.Draw(im); P=lambda i:(16+(i[1]+.5)/1224*w,120+w-(i[0]+.5)/1224*w)
     text(g,20,8,title,42,True); text(g,20,66,line2); im.paste(tint(z,(lambda b,c:c) if not rail else (lambda b,c:c if b<20 else (214,216,220)),w),(16,120)); y=120+w+14
     if rail:
         for b,r in o['rail'].items(): g.line([P(q) for q in r['line']]+[P(o['ends'][b])],fill=(250,250,250),width=11,joint='curve')
@@ -31,8 +31,8 @@ def one(s,out,title,line2,rail):
     else:
         for t,p in o['boss'].items(): mark(g,P(p['heart']),'boss',t)
         mark(g,P(o['start']),'start')
-        for n,b in enumerate(NAME): x=20+(n//7)*540; yy=y+(n%7)*44; g.rectangle((x,yy+5,x+40,yy+35),fill=COL[b],outline=INK); text(g,x+52,yy,(f'Tier {b//10}: ' if b<40 else '')+NAME[b],28)
-        yy=y+6*44; g.rectangle((566,yy+8,590,yy+32),fill=INK); text(g,612,yy,'Start',28); y+=7*44+14; mark(g,(39,y+20),'boss','1'); text(g,72,y,'Heart of the boss patch of that tier',28); y+=52; text(g,20,y,'Black lines are the borders between tiers. Thin lines split a tier.'); text(g,20,y+36,'The seed moves the places, the borders and the shares.')
+        for n,b in enumerate(NAME): x=20+(n//7)*540; yy=y+(n%7)*44; g.rectangle((x,yy+5,x+40,yy+35),fill=COL[b],outline=INK); text(g,x+52,yy,f'Tier {b//10}: '+NAME[b],28)
+        yy=y+7*44; g.rectangle((28,yy+8,52,yy+32),fill=INK); text(g,72,yy,'Start',28); y+=8*44+14; mark(g,(39,y+20),'boss','1'); text(g,72,y,'Heart of the boss patch of that tier',28); y+=52; text(g,20,y,'Black lines are the borders between tiers. Thin lines split a tier.'); text(g,20,y+36,'The seed moves the places, the borders and the shares.')
     im.save(out); print(out,im.size)
 def sheet(out,seeds):
     w=345; im=Image.new('RGB',(W,170+2*(w+44)+60),BG); g=ImageDraw.Draw(im); text(g,20,8,'The same rules on six seeds',42,True); text(g,20,66,'Every colour is on every map. Colours as on the seed 1 map.'); text(g,20,100,'Maps from my tools, not pictures from the game.')
@@ -48,5 +48,5 @@ for b in('11','12','13','14'): p=[o['rail'][b] for o in R if b in o['rail']]; N[
 N['start_in']={NAME[v]:sum(o['start_in']==v for o in R) for v in(11,12,13,14,15,16)}; N['seed1']={k:(v if k!='sub' else {NAME[int(b)]:{'km2':u['km2'],'n':u['n'],'big':u['big']} for b,u in v.items()}) for k,v in R[0].items() if k!='rail'}; json.dump(N,open(OUT+'/numbers.json','w'),indent=1)
 for k,v in N.items():
     if isinstance(v,dict) and k!='seed1': [print(k,a,b) for a,b in v.items()]
-N['boss_gap']=[min(o['boss'][str(t+1)]['walk']-o['boss'][str(t)]['walk'] for o in R) for t in(1,2,3)]; N['t4_giant']=[min(o['t4_giant'] for o in R),med([o['t4_giant'] for o in R]),max(o['t4_giant'] for o in R)]; json.dump(N,open(OUT+'/numbers.json','w'),indent=1); print(N['tiers'],N['boss_gap'],N['t4_giant'],N['start_in'])
+N['boss_gap']=[min(o['boss'][str(t+1)]['walk']-o['boss'][str(t)]['walk'] for o in R) for t in(1,2,3)]; N['boss_ratio']=[round(min(o['boss'][str(t+1)]['walk']/o['boss'][str(t)]['walk'] for o in R),2) for t in(1,2,3)]; N['t4_giant']=[min(o['t4_giant'] for o in R),med([o['t4_giant'] for o in R]),max(o['t4_giant'] for o in R)]; json.dump(N,open(OUT+'/numbers.json','w'),indent=1); print(N['boss_ratio'],N['tiers'],N['boss_gap'],N['t4_giant'],N['start_in'])
 one(1,OUT+'/map_seed1.png','Tiers and sub-biomes, seed 1','New 12 km land, by my tools. Not a picture from the game.',False); one(1,OUT+'/rail_seed1.png','A rough rail sketch for tier 1, seed 1','New 12 km land, by my tools. Not a picture from the game.',True); sheet(OUT+'/six_seeds.png',[2,3,4,5,6,7])
