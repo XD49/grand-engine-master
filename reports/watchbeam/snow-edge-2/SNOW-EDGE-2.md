@@ -45,7 +45,7 @@ From Unity's own recorder, in the build (`build_by_name.txt`) and the editor (`f
 
 | when | what | ms |
 |---|---|---|
-| first frame after the load | the fire's Update, building its lights and flames again | 19 to 24, and 5 to 10 for adding components |
+| first frame after the load | the fire's Update (not its lights and flames, as this page first said: a load keeps those; see FIRE-LOAD-1 on survival/fire-load-1) | 19 to 24, and 5 to 10 for adding components |
 | | the far land | 7 to 10 |
 | | the skirts of the ground | 2 |
 | 0.1 s, with raids | waiting for the graphics card | up to 32 |
