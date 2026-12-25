@@ -1,4 +1,4 @@
-# ART-NOSE-1: the v03 crash site with ONE change: the snow wedge in the nose's open end stops 1.3 m short of the right wall (seen from outside, looking in, the wall by the wood pile).
+# ART-NOSE-1: the v03 crash site with ONE change: the snow wedge in the nose's open end stops 1.40 m short of the right wall (snow from 2 cm up, on the model) (seen from outside, looking in, the wall by the wood pile).
 #   blender -b --factory-startup -P build.py       runs ../v03_drifts/drifts.py with the change; writes CrashSite_v04.fbx, CrashDrifts_col.fbx, CrashSite_v04.blend here
 import os, sys; H = os.path.dirname(os.path.abspath(__file__)); D3 = os.path.join(H, "..", "v03_drifts"); sys.path.insert(0, D3); sys.dont_write_bytecode = True
 s = open(os.path.join(D3, "drifts.py"), encoding="utf8").read()
