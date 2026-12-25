@@ -259,7 +259,10 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Say($"  1 GRID {Dir60[d]}: the 60 m point ({target.x:0.0}, {target.z:0.0}); the end cell ({ew.x:0.0}, {ew.z:0.0}), {Flat(ew - hb).magnitude:0.0} m from home{(note != "" ? "; " + note : "")}; the way out {Len60(outP):0.0} m; back the same way: {(bk < 0 ? "YES" : $"NO, refused at ({bw.x:0.0}, {bw.z:0.0}): {Why60(back[bk - 1], back[bk])}")}; the shortest way home {(homeP != null ? $"{dHome60[e]:0.0} m" : "NONE (no way home under the cap)")}");
             }
 
+            bool only3 = System.Environment.GetEnvironmentVariable("CW60_ONLY3") == "1";
+            if (only3) Say("  ONLY POINT 3 in this run (CW60_ONLY3=1): the still and the 8 lines are in the run before");
             // ===== 4. the still: a fresh start (the clock at 20:00), then to below the face on the tree line =====
+            if (!only3)
             {
                 var dir = Flat(hb - tree); float L = dir.magnitude; dir /= Mathf.Max(0.01f, L); int faceC = -1; string rule;
                 int dd = Dir8v(dir);
@@ -291,7 +294,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ===== 2 (the walks): each line from his hull place =====
             var walked = new List<(string, List<Vector3>)>();
-            for (int d = 0; d < 8; d++)
+            for (int d = 0; d < (only3 ? 0 : 8); d++)
             {
                 var pln = plan[d]; if (pln.outP == null) { Say($"  2 LINE {pln.name}: nothing reachable; not walked"); continue; }
                 for (int tryN = 1; tryN <= 2; tryN++)

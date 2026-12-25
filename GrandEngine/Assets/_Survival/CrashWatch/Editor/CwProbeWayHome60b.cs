@@ -59,6 +59,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             foreach (var z in Rows60) { yield return To60(new Vector3(23.5f, 0f, z), "to the face's foot"); if (Dead30) yield break; yield return Climb60(z, "bare hands, no tree"); if (Dead30) { Say("  3: DIED; a test limit"); yield break; } }
 
             // the tree: the nearest standing tree to the face's foot that is in an axe list; felled with the axe, the trunk dragged on foot
+            yield return Fresh60("point 3, the tree: from the same start as every line (warmth 100), the axe where the game lays it");
+            pl = T.Player.transform; r = CrashWatchRig.I; cam = T.Camera;
             var foot = new Vector3(22.8f, 0f, -145f);
             trees = AllTrees56(out string how3); Say($"  3: trees now: {how3}; live {trees.Count(t => t.Go)}, in an axe list {trees.Count(t => AxeOf56(t) != null)}");
             var tree = trees.Where(t => !t.Falling && AxeOf56(t) != null).OrderBy(t => Flat(t.At - foot).magnitude).FirstOrDefault();
