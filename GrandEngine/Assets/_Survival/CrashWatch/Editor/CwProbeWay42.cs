@@ -150,7 +150,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"        overlap recovery set back to {cc.enableOverlapRecovery}");
         }
         // walk a list of points with W held and the mouse on the next point; held = under 0.3 m in 2.5 s
-        static bool walkThrough42; static int walkSkip42; static int walkHeld42; static float walkS42, tr42; static int tightF42, nF42;
+        static bool walkThrough42; static int walkSkip42, walkPinch42; static float walkNose42; static int walkHeld42; static float walkS42, tr42; static int tightF42, nF42;
         // near a wreck part: any solid thing within 2.5 m that is not the ground, his own body or the body keep-out
         static bool NearWreck42(Transform pl, CharacterController cc)
         {
@@ -176,17 +176,19 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator Walk42(List<Vector3> pts, float maxS, string what, bool pushTest)
         {
             var pl = T.Player.transform; var cam = T.Camera; walkThrough42 = false; walkHeld42 = 0; float t0 = Time.time, progT = Time.time; var progAt = pl.position; int k = 0; bool tested = false;
-            GateInput.Hold(Key.W, true); pre42.Clear(); preT42 = -9f; var cc42 = pl.GetComponent<CharacterController>(); tightF42 = 0; nF42 = 0; walkSkip42 = 0;
+            GateInput.Hold(Key.W, true); pre42.Clear(); preT42 = -9f; var cc42 = pl.GetComponent<CharacterController>(); tightF42 = 0; nF42 = 0; walkSkip42 = 0; walkPinch42 = 0; walkNose42 = 999f;
             { float bd = 1e9f; for (int q = 0; q < pts.Count; q++) { float dq = Flat(pts[q] - pl.position).magnitude; if (dq < bd) { bd = dq; k = q; } } }   // 12-25: start at the nearest point (the first can lie behind him or in the pile)
             int kB = k; float bestD = 1e9f, bestT = Time.time;
             while (Time.time - t0 < maxS && !Dead30)
             {
-                var me = pl.position; bool tight = NearWreck42(pl, cc42); float passR = tight ? 0.35f : 0.9f, aheadM = tight ? 0.8f : 3f; if (tight) tightF42++; nF42++;
+                var me = pl.position; bool tight = NearWreck42(pl, cc42); walkNose42 = Mathf.Min(walkNose42, Flat(me - new Vector3(-23.2f, 0f, -151.6f)).magnitude, Flat(me - new Vector3(-22.8f, 0f, -151.7f)).magnitude); float passR = tight ? 0.35f : 0.9f, aheadM = tight ? 0.8f : 3f; if (tight) tightF42++; nF42++;
                 while (k < pts.Count - 1 && Flat(pts[k] - me).magnitude < passR) k++;   // 12-25: open snow 0.9 m (0.45 was inside the circle he turned round a point); near wreck parts 0.35 m (Lead: the gaps are as wide as he is)
                 if (k == pts.Count - 1 && Flat(pts[k] - me).magnitude < 0.35f) { walkThrough42 = true; break; }
                 {   // 12-25: the way lost, not a hold: moving but not closing on the point for 3 s -> the next point (logged; not counted as held)
                     float dk = Flat(pts[k] - me).magnitude; if (k != kB) { kB = k; bestD = dk; bestT = Time.time; } else if (dk < bestD - 0.1f) { bestD = dk; bestT = Time.time; }
-                    else if (Time.time - bestT > 3f && Flat(cc42.velocity).magnitude > 0.3f && k < pts.Count - 1) { walkSkip42++; Say($"      {what}: the way lost at {P42(me)}: moving but not closing on point {k} of {pts.Count} ({dk:0.00} m) for 3 s; on to the next point (not a hold)"); k++; }
+                    else if (Time.time - bestT > 3f && Flat(cc42.velocity).magnitude > 0.3f && k < pts.Count - 1) { walkSkip42++; var tch = Touch42(pl, cc42); bool solid = tch != "nothing" && pre42.Any(x => x.touch != "nothing"); if (solid) walkPinch42++;
+                        Say($"      {what}: {(solid ? "NOT CLOSING, TOUCHING (counts as HELD)" : "the way lost (touching only the ground)")} at {P42(me)} {W42(me)}: moving at {Flat(cc42.velocity).magnitude:0.00} m/s but not closing on point {k} of {pts.Count} at {P42(pts[k])} ({dk:0.00} m) for 3 s; touching now: {tch}; on to the next point");
+                        SayPre42(); pre42.Clear(); k++; }
                 }
                 int ka = k; while (ka < pts.Count - 1 && Flat(pts[ka] - me).magnitude < aheadM) ka++;   // 12-25: steer from his body to a point 3 m on, aimed 20 m out (from the camera behind him a near point swung round)
                 var hd = Flat(pts[ka] - me); if (hd.magnitude < 0.05f) hd = Flat(pts[k] - me); var steer = me + hd.normalized * 20f + Vector3.up * 1.2f;
@@ -482,7 +484,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return GateInput.LookAt(T.Camera, pts[Mathf.Min(1, pts.Count - 1)] + Vector3.up * 1.2f, 1f, 120);
                 yield return Walk42(pts, 40f, $"walk {i + 1}", false);
                 if (walkThrough42) ok++; heldN += walkHeld42;
-                Say($"  walk {i + 1} his place -> the pile, W and the mouse: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times, the way lost {walkSkip42} times; he ends {Flat(pl.position - b).magnitude:0.0} m from the pile");
+                Say($"  walk {i + 1} his place -> the pile, W and the mouse: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times, the way lost {walkSkip42 - walkPinch42} times (ground only), not closing while touching {walkPinch42} times; nearest the nose spots {walkNose42:0.00} m{(walkNose42 > 0.6f ? " (NOT a test of the nose)" : "")}; he ends {Flat(pl.position - b).magnitude:0.0} m from the pile");
                 yield return Walk42(back, 40f, $"back {i + 1}", false);
                 Say($"  back {i + 1} the pile -> his place: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times");
             }
@@ -553,7 +555,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return Walk42(pts, 25f, $"walk {i + 1} ({(lath ? "lath" : "empty")})", true); n++;
                 if (walkThrough42) ok++; heldN += walkHeld42; if (lath) { if (walkThrough42) lathOk++; lathHeld += walkHeld42; }
                 if (lath && i == 0) Body43("after the first walk, the lath still in his hands");
-                Say($"  walk {i + 1} the pile -> his place, {(lath ? "the LATH in his hands" : "hands EMPTY")}, {(i % 2 == 0 ? "along the route rule's way" : "through (-22.8, -151.7) toward (-22.6, -152.3)")}, {((i % 5) - 2) * 0.15f:+0.00;-0.00;0} m to the side: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times, the way lost {walkSkip42} times; ends at {P42(pl.position)}, {Flat(a - pl.position).magnitude:0.0} m from his place; hands {wf.Hands.Count}");
+                Say($"  walk {i + 1} the pile -> his place, {(lath ? "the LATH in his hands" : "hands EMPTY")}, {(i % 2 == 0 ? "along the route rule's way" : "through (-22.8, -151.7) toward (-22.6, -152.3)")}, {((i % 5) - 2) * 0.15f:+0.00;-0.00;0} m to the side: {(walkThrough42 ? "ARRIVED" : "NOT arrived")} in {walkS42:0.0} s, held {walkHeld42} times, the way lost {walkSkip42 - walkPinch42} times (ground only), not closing while touching {walkPinch42} times; nearest the nose spots {walkNose42:0.00} m{(walkNose42 > 0.6f ? " (NOT a test of the nose)" : "")}; ends at {P42(pl.position)}, {Flat(a - pl.position).magnitude:0.0} m from his place; hands {wf.Hands.Count}");
             }
             GateInput.End();
             Say($"RESULT cw43 seed {T.Seed}: with the lath {lathOk} of 10 arrived, held {lathHeld} times; in all {ok} of {n} arrived, held {heldN} times");
