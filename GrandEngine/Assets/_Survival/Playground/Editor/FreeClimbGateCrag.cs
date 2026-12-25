@@ -89,6 +89,7 @@ namespace GE.Survival.Playground.EditorTools
                 yield return CragCatch();
                 H.Climber.S.ledge.catchKeep = true;
                 yield return CragCatch();
+                yield return CragCatch(true);
                 H.Climber.S.ledge.catchKeep = keep;
             }
             if (RWant("search")) CragSearch("the whole crag", 10f);
@@ -416,11 +417,12 @@ namespace GE.Survival.Playground.EditorTools
         }
 
         /// <summary>The lumps' jump and catch at 3.3 m, from a grid of places: what refuses it in the air (CRAG_ONLY=catch)</summary>
-        static IEnumerator CragCatch()
+        static IEnumerator CragCatch(bool block = false)
         {
             zero = PlaygroundCrag.Lumps;
             int hits = 0, asked = 0, promised = 0, caught = 0, keptUp = 0, shown = 0;
             string sw = H.Climber.S.ledge.catchKeep ? "kept ON" : "kept OFF";
+            if (block) sw += ", a block put on the ledge while he is in the air";
             Log($"---- {sw}: the ledge the ground's look found {(H.Climber.S.ledge.catchKeep ? "is kept for the catch" : "is forgotten, as before")} ----");
             // Put gives him the keys, as every try does
             yield return Put(PlaygroundCrag.World(zero, -1f, 0f, -7f), Vector3.forward, false);
@@ -463,20 +465,28 @@ namespace GE.Survival.Playground.EditorTools
                     int catches = H.Climber.JumpCatches;
                     int keptWas = H.Climber.KeptCatches;
                     int since = -1;
-                    for (int i = 0; i < 240 && (i < 50 || Busy || !H.Player.Grounded); i++)
+                    int keptAll = H.Climber.KeptCatches;
+                    GameObject box = null;
+                    for (int i = 0; i < 240 && (i < 50 || (since >= 0 && i - since <= 100) || Busy || !H.Player.Grounded); i++)
                     {
                         yield return null;
+                        if (block && !box && ground.Ok && !H.Player.Grounded)
+                        {
+                            box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                            box.transform.position = ground.Stand + Vector3.up * 0.9f;
+                            box.transform.localScale = new Vector3(0.5f, 1.2f, 0.5f);
+                        }
                         var ft = H.Player.transform.position;
                         topY = Mathf.Max(topY, ft.y - before.y);
                         string say = H.Climber.WorldNote;
                         if (H.Climber.KeptCatches > keptWas && since < 0) since = i;
-                        if (since >= 0 && shown < 3 && (i - since == 12 || i - since == 40))
+                        if (since >= 0 && shown < 3 && (i - since == 20 || i - since == 45 || i - since == 100))
                         {
                             // from his left, level with the edge
                             var side = Vector3.Cross(Vector3.up, into);
                             var mid = before + Vector3.up * 1.9f + into * 0.4f;
-                            CliffShot($"../rock1/catch_{shown + 1}_{(i - since == 12 ? "a" : "b")}", mid - side * 3.2f - into * 1.6f + Vector3.up * 0.5f, mid, 960, 720, 50f, false);
-                            if (i - since == 40) shown++;
+                            CliffShot($"../rock1/catch_{shown + 1}_{(i - since == 20 ? "a" : i - since == 45 ? "b" : "c")}", mid - side * 3.2f - into * 1.6f + Vector3.up * 0.5f, mid, 960, 720, 50f, false);
+                            if (i - since == 100) shown++;
                         }
                         if (say == last || Busy) continue;
                         last = say;
@@ -487,6 +497,11 @@ namespace GE.Survival.Playground.EditorTools
                     bool up = H.Player.transform.position.y > before.y + 1.2f;
                     if (up) hits++;
                     int got = H.Climber.JumpCatches - catches;
+                    if (box)
+                    {
+                        if (H.Climber.KeptCatches > keptAll) Fail($"catch from {Say(before)}: he took the kept ledge with a block standing on it");
+                        Object.Destroy(box);
+                    }
                     if (ground.Ok && ground.Height >= H.Climber.S.ledge.topTo)
                     {
                         promised++;

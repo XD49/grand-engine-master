@@ -33,6 +33,7 @@ namespace GE.Survival.AnimMix
                     if (!LastLedge.Ok) return float.NaN; var L = LastLedge; float inD = Vector3.Dot(p - L.Crest, L.Into); var x = inD < 0.05f ? p + L.Into * (0.05f - inD) : p; x.y = L.Crest.y + 0.5f;
                     return LedgeFind.Down(q, x, 1f, out var top, out var tn, out _, true) && Vector3.Angle(tn, Vector3.up) <= q.TopMaxDeg + 10f ? top.y : float.NaN; }; Mix.FaceDepth = (p, into) => { if (!LedgeFind.Ray(q, p - into * 1f, into, 1f, out var fh) || fh.normal.y >= 0.5f || !LedgeFind.Ray(q, p + Vector3.up * 4f, Vector3.down, 4f, out var th)) return 0f; return (1f - fh.distance) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.2f, th.point.y - p.y)); }; Mix.ClimbFloor = p => LedgeFind.Down(q, p + Vector3.up * 0.45f, 1.3f, out var f, out _, out _) ? f.y : p.y - 2f;
             }
+            q.Body = Player.Controller;
             var cl = Body && Body.Settings ? Body.Settings.climb : null; q.R = S.ledge;
             q.HandsFromDeg = cl != null && cl.handsFromDeg > 0f ? cl.handsFromDeg : 42f; float handsTo = cl != null && cl.handsFromDeg > 0f ? cl.handsToDeg : 45f;
             q.TopMaxDeg = S.ledge.topMaxDeg > 0f ? S.ledge.topMaxDeg : handsTo; q.WallFromDeg = S.ledge.wallFromDeg > 0f ? S.ledge.wallFromDeg : handsTo;
@@ -49,6 +50,7 @@ namespace GE.Survival.AnimMix
             for (int i = 0; i < n; i++)
             {
                 var c = cols[i]; if (!c || c == cc || c.transform.IsChildOf(Player.transform) || c.transform.IsChildOf(Mix.transform)) continue;
+                if (LedgeFind.Passes(Query(), c)) continue;
                 if (c is MeshCollider mc && !mc.convex) continue; // no depth to be had from an open mesh: the places he is put on are found by casts
                 if (Physics.ComputePenetration(cc, p, Player.transform.rotation, c, c.transform.position, c.transform.rotation, out var d, out float di) && di > dist) { dist = di; dir = d; }
             }
@@ -93,7 +95,7 @@ namespace GE.Survival.AnimMix
                 var mv = Body && Body.Settings ? Body.Settings : null; float top = mv != null && mv.climb.handsFromDeg > 0f ? mv.climb.handsToDeg : 50f;
                 /* what his capsule rests on (its rim: the ray under his middle reads the flat ground when he is left on the rim at a face's foot) */ float rad = Player.Controller.radius; var from = Player.transform.position + Vector3.up * (rad + 0.3f); float restDeg = 0f, restD = 9f; var restN = Vector3.up; Collider restC = null;
                 int rn = Physics.SphereCastNonAlloc(from, rad * 0.95f, Vector3.down, steepHits, 0.3f + 0.12f, ~0, QueryTriggerInteraction.Ignore);
-                for (int i = 0; i < rn; i++) { var c = steepHits[i].collider; if (!c || c.transform.IsChildOf(Player.transform) || c.transform.IsChildOf(Mix.transform) || steepHits[i].distance <= 0f || steepHits[i].distance >= restD) continue; restD = steepHits[i].distance; restN = steepHits[i].normal; restC = c; }
+                for (int i = 0; i < rn; i++) { var c = steepHits[i].collider; if (!c || c.transform.IsChildOf(Player.transform) || c.transform.IsChildOf(Mix.transform) || steepHits[i].distance <= 0f || steepHits[i].distance >= restD || LedgeFind.Passes(Query(), c)) continue; restD = steepHits[i].distance; restN = steepHits[i].normal; restC = c; }
                 if (restC) restDeg = Vector3.Angle(restN, Vector3.up);
                 bool steep = SteepSlide && !busy && S.ledge.steepSlideOverDeg > 0f && restC && restDeg >= top + S.ledge.steepSlideOverDeg && restDeg < 89f && !LedgeFind.IsTerrain(restC);
                 if (steep)
@@ -217,9 +219,11 @@ namespace GE.Survival.AnimMix
             float ahead = Vector3.Dot(to, l.Into);
             float aside = Vector3.Dot(to, Vector3.Cross(Vector3.up, l.Into));
             bool there = LedgeFind.Down(Query(), l.Crest + l.Into * 0.03f + Vector3.up * 0.3f, 0.6f, out var p, out _, out _) && Mathf.Abs(p.y - l.Crest.y) < 0.12f;
-            if (!there || ahead < 0f || ahead > S.ledge.reach || Mathf.Abs(aside) > S.ledge.keepAsideM || !Faces(l.Into))
+            // a machine or a new block may stand there since he jumped
+            bool room = LedgeFind.Room(Query(), l.Stand);
+            if (!there || !room || ahead < 0f || ahead > S.ledge.reach || Mathf.Abs(aside) > S.ledge.keepAsideM || !Faces(l.Into))
             {
-                WorldNote = $"{air}; the kept ledge no more: {(there ? "" : "gone, ")}{ahead:0.00} m ahead, {aside:0.00} m aside, {OffFacing(l.Into):0} deg off";
+                WorldNote = $"{air}; the kept ledge no more: {(there ? "" : "gone, ")}{(room ? "" : "no room on it, ")}{ahead:0.00} m ahead, {aside:0.00} m aside, {OffFacing(l.Into):0} deg off";
                 return false;
             }
             l.Feet = feet;

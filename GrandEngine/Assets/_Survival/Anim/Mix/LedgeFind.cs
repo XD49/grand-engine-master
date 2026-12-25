@@ -12,6 +12,7 @@ namespace GE.Survival.AnimMix
         public sealed class Query
         {
             public LedgeRules R; public Transform Ignore, Ignore2;          // his own colliders
+            public Collider Body; // his own body: what physics lets it pass through is no rock to the climb
             public System.Func<float, float, float> Support;      // over the height grid: what the walker stands on (firm snow), m
             public System.Func<float, float, float> HandY;        // over the height grid: where a hand comes to rest (firm, or so deep in loose snow), m
             public float TopMaxDeg = 50f, WallFromDeg = 50f, HandsFromDeg = 42f;
@@ -35,7 +36,7 @@ namespace GE.Survival.AnimMix
         public static bool Ray(Query q, Vector3 o, Vector3 d, float len, out RaycastHit hit)
         {
             int n = Physics.RaycastNonAlloc(o, d, buf, len, ~0, QueryTriggerInteraction.Ignore); hit = default; float best = float.MaxValue;
-            for (int i = 0; i < n; i++) { var h = buf[i]; if (!h.collider || Own(q, h.collider) || h.distance >= best) continue; best = h.distance; hit = h; }
+            for (int i = 0; i < n; i++) { var h = buf[i]; if (!h.collider || Mine(q, h.collider) || h.distance >= best) continue; best = h.distance; hit = h; }
             return best < float.MaxValue;
         }
         public static bool Own(Query q, Collider c) => (q.Ignore && c.transform.IsChildOf(q.Ignore)) || (q.Ignore2 && c.transform.IsChildOf(q.Ignore2));
@@ -46,6 +47,22 @@ namespace GE.Survival.AnimMix
             p = from; n = Vector3.up; terrain = false; if (!Ray(q, from, Vector3.down, len, out var h)) return false;
             p = h.point; n = h.normal; terrain = IsTerrain(h.collider);
             if (terrain) { var f = hand ? q.HandY : q.Support; if (f != null) p.y = f(p.x, p.z); }
+            return true;
+        }
+        // CLIMB-LEG-1 (the director, 12-24: "The leg keep shooting up when climb"). The hold keeps an unseen capsule round him, and the enemies carry boxes for the gun:
+        // physics lets him walk through both, but to the climb's rays they were rock over his own foot, and the leg was pushed up out of it.
+        // So what he passes through is no rock, whoever made it.
+        /// <summary>The gate's before-stills only: false is the climb as it was</summary>
+        public static bool PassOn = true;
+        public static bool Passes(Query q, Collider c) => PassOn && q.Body && c != q.Body && Physics.GetIgnoreCollision(c, q.Body);
+        /// <summary>His own, or a thing he walks through: nothing to climb, to stand on or to keep a foot out of</summary>
+        public static bool Mine(Query q, Collider c) => Own(q, c) || Passes(q, c);
+        /// <summary>Is there room to stand up at this place on a top?</summary>
+        public static bool Room(Query q, Vector3 stand)
+        {
+            int hits = Physics.OverlapCapsuleNonAlloc(stand + Vector3.up * 0.5f, stand + Vector3.up * Mathf.Max(0.55f, q.R.headroom - 0.2f), 0.2f, cols, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < hits; i++)
+                if (cols[i] && !Mine(q, cols[i])) return false;
             return true;
         }
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
@@ -113,8 +130,7 @@ namespace GE.Survival.AnimMix
                 }
             }
             // room for him crouched on the top
-            int hits = Physics.OverlapCapsuleNonAlloc(l.Stand + Vector3.up * 0.5f, l.Stand + Vector3.up * Mathf.Max(0.55f, r.headroom - 0.2f), 0.2f, cols, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < hits; i++) if (cols[i] && !Own(q, cols[i])) { l.Verdict = "blocked"; return l; }
+            if (!Room(q, l.Stand)) { l.Verdict = "blocked"; return l; }
             l.Verdict = "ledge"; return l;
         }
         static readonly Collider[] cols = new Collider[16];

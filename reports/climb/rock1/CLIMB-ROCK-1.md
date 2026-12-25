@@ -25,9 +25,11 @@ Six tries from each side, by the bot, on the game's own climbing. Numbers: `gate
 | Repair on | 20 | 20 | 20 |
 
 - In the tries of the gate he missed that jump 53 times before, and not once now.
-- `catch_1` to `catch_3`: the edge taken (a) and the stand up on it half a second later (b). From the side, no fog.
-- One switch turns it off: `catchKeep` in the climb settings.
-- **Not tested:** a ledge that is taken away while he is in the air, and by a player's hand.
+- **The ledge is looked at again for room** (added after the Checker's note). In a third pass a block is put on the ledge while he is in the air: he refused it in 20 of 20 and stayed down.
+- `catch_1` to `catch_3`, from the side, no fog: 20 frames after the catch (a), 45 (b) and 100 (c).
+- **The pictures do not show that the movement looks right.** They show that he gets up. In (a) and (b) no hand is seen gripping the edge and he is bent double. The rifle stands off his back. In (c) he is on his feet, but his head is out of the picture.
+- **It is on by default.** The switch is `catchKeep` in the climb settings.
+- **Not tested:** a real machine standing on the ledge, a ledge taken away while he is in the air, and a player's hand.
 
 ## The pictures
 - `pic_*_front25` and `pic_*_left25` are from 25 m, `pic_find` is at the find.
@@ -38,5 +40,6 @@ Six tries from each side, by the bot, on the game's own climbing. Numbers: `gate
 
 ## Checks
 - The crag gate is red, 3 lines: the search stops at 9.0 m, and the top is not reached from either side. That is the finding, the same as before.
-- The full climb gate PASSED on the same code.
-- **The older climb gate (ANIM-2) is red with 65 lines.** I ran it with the repair off and on: the same 65 lines, word for word. The list saved in the repository has 54, from older code; I have not traced the difference.
+- The full climb gate PASSED on the repair (`../logs/climb_gate_catch_repair.txt`), and again with the room check and the leg fix (`../logs/climb_gate_final.txt`). `../gate_full.txt` is from older code.
+- The crag tries and the search above were not run again after the room check and the leg fix. Only the catch grid was.
+- **The older climb gate (ANIM-2) is red with 65 lines.** I ran it with the repair off and on: the same 65 lines, word for word (`../logs/anim2_gate_catch_on.txt` and `_off.txt`). The list saved in the repository has 54, from older code; I have not traced the difference.
