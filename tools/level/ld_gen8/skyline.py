@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.ndimage import map_coordinates,gaussian_filter
 from PIL import Image
-def view(H,c,eye,look,fov=70,W=2160,up=20,down=6,off=.5,far=7600,sun=(-.75,.25,.6),haze=5200):
+def view(H,c,eye,look,fov=70,W=2160,up=20,down=6,off=.5,far=7600,sun=(-.75,.25,.6),haze=5200,paint=None):   # paint = a list of (mask on the grid, colour): that ground is tinted
     # H = heights on a grid of c metres, eye = x,z,height, look = x,z to turn to. Columns = angles
     az0=np.arctan2(look[1]-eye[1],look[0]-eye[0]); a=az0-np.radians(np.linspace(-fov/2,fov/2,W)); hpx=int(W/fov*(up+down)); ppd=W/fov
     gz,gx=np.gradient(H,c); n=np.sqrt(1+gx**2+gz**2); sl=np.degrees(np.arctan(np.hypot(gx,gz))); s=np.array(sun)/np.linalg.norm(sun)
@@ -15,6 +15,8 @@ def view(H,c,eye,look,fov=70,W=2160,up=20,down=6,off=.5,far=7600,sun=(-.75,.25,.
         x=eye[0]+d*np.cos(a); z=eye[1]+d*np.sin(a); q=[z/c-off,x/c-off]; ins=(q[0]>0)&(q[1]>0)&(q[0]<H.shape[0]-1)&(q[1]<H.shape[1]-1); h=map_coordinates(H,q,order=1,mode='nearest'); e=np.degrees(np.arctan2(h-eye[2],d)); e[~ins]=-90
         m=e>cur
         if not m.any(): continue
-        S=map_coordinates(sl,q,order=1,mode='nearest'); L=map_coordinates(sh,q,order=1,mode='nearest'); rock=np.clip((S-41)/9,0,1)[:,None]; col=np.array((236,238,240))*(.55+.5*L[:,None])*(1-rock)+np.array((92,94,98))*(.45+.75*L[:,None])*rock; f=1-np.exp(-(d/haze)**1.6); col=np.clip(col,0,255)*(1-f)+np.array((206,211,216))*f
+        S=map_coordinates(sl,q,order=1,mode='nearest'); L=map_coordinates(sh,q,order=1,mode='nearest'); rock=np.clip((S-41)/9,0,1)[:,None]; col=np.array((236,238,240))*(.55+.5*L[:,None])*(1-rock)+np.array((92,94,98))*(.45+.75*L[:,None])*rock
+        for M,co in paint or []: k=map_coordinates(M.astype('f4'),q,order=1,mode='nearest')[:,None]*.72; col=col*(1-k)+np.array(co)*(.5+.6*L[:,None])*k
+        f=1-np.exp(-(d/haze)**1.6); col=np.clip(col,0,255)*(1-f)+np.array((206,211,216))*f
         y1=(up-cur)*ppd; y0=(up-e)*ppd; w=m[None]&(rows>=y0[None]-.5)&(rows<y1[None]); im=np.where(w[...,None],col[None],im); dep=np.where(w,d,dep); cur=np.where(m,e,cur)
     return Image.fromarray(np.clip(im,0,255).astype('u1')),cur

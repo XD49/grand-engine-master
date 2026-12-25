@@ -1,8 +1,13 @@
 # LD-BIOME-1 on the open 12 km land (LD-GIANT-3). Like biomes.py, with: a storm coast; far tier 1, the mountain foot and tier 3 split in two; bent borders; shares that the seed moves within limits; no patch grows past CAP where another choice exists; the bosses lie in order of the walk
 # LDGEN2_DATA=<folder with n_<seed>.bin/.edge> python biomes12.py <cache> <seeds...>
-import sys,json; _c=sys.argv; import biomes; from biomes import *; from scipy.ndimage import binary_dilation,map_coordinates
+import sys,json,os,pickle; _c=sys.argv; import biomes; from biomes import *; import eight as E8_; _field=field
+def field(n,s):   # LANDS=<folder with d<seed>.pkl>: the land with its walks, counted once
+    f=os.environ.get('LANDS','')+f'/d{s}.pkl'; 
+    if os.path.exists(f): return pickle.load(open(f,'rb'))
+    d=_field(n,s); e=d['e']; d['icethick']=(np.maximum(e['ice'],e['H'])-e['H']).astype('f4'); return d
+from scipy.ndimage import binary_erosion; from scipy.ndimage import binary_dilation,map_coordinates
 biomes.SITE=480; BEND=(.38,.30,.12); CAP=64; COAST=450; FOOT=2300   # m; ha: a round patch 900 m across; m from the land's edge; m from the top
-NAMES={11:'Valley floor',12:'Open slopes',13:'Low ridges',14:'Far valleys',15:'Far hills',16:'Storm coast',21:'Mountain foot',22:'Upper valleys',23:'High ridges',24:'Broken foot',31:'High basins',32:'High walls',41:'High shelves',42:'Dark crown'}; BOSS=(11,23,31,41); FIRST=(800,1300); STEP=1.5; FROM=(0,1900,3200,5000); ROOMS=((0,500,600,1e6),(0,500,300,1e6),(0,300,300,1e6),(0,300,150,1e6),(0,150,150,1e6))   # the first boss's walk; each boss at least STEP times as far as the one before and at least FROM; ROOMS = how much farther it may lie, the first set that puts boss 4 on the giant and on foot, else the first that has it on foot; biomes.NAMES=NAMES
+NAMES={11:'Valley floor',12:'Open slopes',13:'Low ridges',14:'Far valleys',15:'Far hills',16:'Storm coast',21:'Mountain foot',22:'Upper valleys',23:'High ridges',24:'Broken foot',31:'High basins',32:'High walls',41:'High shelves',42:'Black walls',43:'Bare tops'}; biomes.NAMES=NAMES
 def noise(d,s,wave,k):   # smooth noise, about -1 to 1, its bumps wave m wide
     from scipy.ndimage import map_coordinates; n=int(d['n']*d['cell']/wave)+4; g=np.random.default_rng(7000+50*s+k).uniform(-1,1,(n,n)); return map_coordinates(g,[d['Z'].ravel()/wave+1,d['X'].ravel()/wave+1],order=3).reshape(d['L'].shape)
 def bend(d,s,k): A=biomes.SITE; return BEND[0]*A*noise(d,s,A,k)+BEND[1]*A*noise(d,s,A/2.6,k+1)+BEND[2]*A*noise(d,s,A/6,k+2)
@@ -101,7 +106,7 @@ def tiers12(d,s):   # far AND high as before, but the far line follows the ridge
     if left: print('tier border still',left,flush=True)
     A=c*c/1e4; up=~C&(k>pure); q=np.r_[0,WALK][np.maximum(k-1,0)]; hq=np.r_[0,HIGH][np.maximum(k-1,0)]; o=k!=pure
     d['cost']=dict(crest_before=round(float(np.concatenate(got[0]).mean()*100)),crest_now=round(float(np.concatenate(got[1]).mean()*100)),changed=round(float((o&L).sum()/L.sum()*100),1),harder=round(float(up.sum()/L.sum()*100),1),easier=round(float((k<pure).sum()/L.sum()*100),1),short_walk=round(float(np.percentile((q-T)[up],[50,95,100])[1])) if up.any() else 0,short_walk_max=round(float((q-T)[up].max())) if up.any() else 0,low_ha=round(float((up&(d['up']<hq)).sum()*A),1),low_max=round(float((hq-d['up'])[up].max())) if up.any() else 0,crown_ha=round(float(C.sum()*A),1),crown_from=d['crown_from'],crown_new=round(float((C&(pure<4)).sum()*A),1),left=left); return k,C
-GROUP=((11,12,13),(14,15),(21,24),(22,23),(31,32),(41,42))
+GROUP=((11,12,13),(14,15),(21,24),(22,23),(31,32),(41,42,43))
 def limit(d,s,B,k,q,F,C):   # no patch over CAP where another kind of the same group can take one of its areas: the pass goes on as long as ground over the limit goes down
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; ha=d['cell']**2/1e4; n=B.size; I=np.arange(n).reshape(B.shape); key=(q*8+k)*64+B; r=[]; c=[]
     for a,b in((np.s_[1:],np.s_[:-1]),(np.s_[:,1:],np.s_[:,:-1])): m=(key[a]==key[b])&(k[a]>0); r.append(I[a][m]); c.append(I[b][m])
@@ -176,19 +181,22 @@ def places(d,s,B,most=None):   # what is still over CAP is cut along its stronge
                 M=np.full(m.shape,-1); M[m]=v; r=flood(e,M); x=r==1; y=m&~x; cut=x&binary_dilation(y); on.append((float((e[cut]>base).mean()),int(cut.sum()))); st+=[(x,y0,x0),(y,y0,x0)]
     return Q,on
 def split(d,s):
-    k,C=tiers12(d,s); q=areas(d,s); R=rel(d); L=d['L']; ha=d['cell']**2/1e4; pk=np.hypot(d['X'].reshape(k.shape)-d['S']['peak'][0],d['Z'].reshape(k.shape)-d['S']['peak'][1]); edge=EDT(np.pad(L,1))[1:-1,1:-1]*d['cell']; B=np.zeros(k.shape,'i2'); S=d['sl'].reshape(k.shape)
+    k,C=tiers12(d,s); m,top,h=E8_.summit(d); k[m]=5; got,why=E8_.eight(d,k,m); full=k; Z=np.zeros(k.shape,'i2')   # LD-GIANT-6: the summit is outside the four tiers; the eight places are cut out before the rest is shared
+    if got is None: print('NO EIGHT',s,why,flush=True); got={}
+    for b,v in got.items(): g=E8_.grow(d,E8_.PLACES[b][1],v['spot'],(k==b//10)&(Z==0)); Z[g]=b
+    d['eight']=got; d['summit']=(m,top,h); k=np.where((Z>0)|m,0,k); C=np.zeros(k.shape,bool); q=areas(d,s); R=rel(d); L=d['L']; ha=d['cell']**2/1e4; pk=np.hypot(d['X'].reshape(k.shape)-d['S']['peak'][0],d['Z'].reshape(k.shape)-d['S']['peak'][1]); edge=EDT(np.pad(L,1))[1:-1,1:-1]*d['cell']; B=np.zeros(k.shape,'i2'); S=d['sl'].reshape(k.shape)
     def mean(m,v): n=np.bincount(q[m],minlength=q.max()+1); return np.bincount(q[m],v[m],minlength=len(n))/np.maximum(n,1)
     m=k==1; co=mean(m,edge)<COAST; far=~co&(mean(m,np.minimum(d['t'],1e5))>=FAR); r=mean(m,R); B[m]=(np.where(co,16,0)+give(m,q,r,far,(14,15),ha,shares(s,0,2))+give(m,q,r,~far&~co,(11,12,13),ha,shares(s,1,3)))[q[m]]
     m=k==2; foot=mean(m,pk)<=FOOT; B[m]=(give(m,q,mean(m,S),foot,(21,24),ha,shares(s,2,2))+give(m,q,mean(m,R),~foot,(22,23),ha,shares(s,3,2)))[q[m]]
     m=k==3; B[m]=give(m,q,mean(m,S),np.ones(q.max()+1,bool),(31,32),ha,shares(s,4,2))[q[m]]
-    m=k==4; B[m]=give(m,q,mean(m,S),np.ones(q.max()+1,bool),(41,42),ha,shares(s,5,2))[q[m]]
+    m=k==4; w=shares(s,5,3); hi=give(m,q,mean(m,R),np.ones(q.max()+1,bool),(40,43),ha,np.array([1-w[2],w[2]])); lo=give(m,q,mean(m,S),hi==40,(41,42),ha,w[:2]/w[:2].sum()); B[m]=np.where(hi==43,43,lo)[q[m]]
     by,bx=np.indices(k.shape); lim=k.shape[0]-1; by=np.clip(by+(40*noise(d,s,170,11)/d['cell']).round().astype(int),0,lim); bx=np.clip(bx+(40*noise(d,s,170,12)/d['cell']).round().astype(int),0,lim)   # small patches go to a neighbour along a bent line too
     for t in(1,2,3,4):
         small=np.zeros(k.shape,bool)
         for b in [b for b in NAMES if b//10==t]: lab,_=label(B==b,np.ones((3,3))); z=np.bincount(lab.ravel())*ha; small|=(B==b)&(z[lab]<MIN)
         ok=(k==t)&~small; I=EDT(~ok,return_distances=False,return_indices=True); B=np.where(small,B[I[0][by,bx],I[1][by,bx]],B)
-    t=np.minimum(d['t'],1e5).reshape(k.shape); SAID.clear(); F={11:R,12:abs(R),13:-R,14:-t,15:-t,16:edge,21:pk,24:pk,22:-pk,23:-pk,31:S,32:-S,41:S,42:-S}
-    B[C]=42; B=limit(d,s,ensure(d,B,k,q,F,SAID),k,q,F,C); B=ensure(d,B,k,q,F,SAID); B[C]=42; B=unstraight(B,k); short=[b for b in NAMES if not enough(B,b,ha)]
+    t=np.minimum(d['t'],1e5).reshape(k.shape); SAID.clear(); F={11:R,12:abs(R),13:-R,14:-t,15:-t,16:edge,21:pk,24:pk,22:-pk,23:-pk,31:S,32:-S,41:S,42:-S,43:-R}
+    B=limit(d,s,ensure(d,B,k,q,F,SAID),k,q,F,C); B=ensure(d,B,k,q,F,SAID); B[Z>0]=Z[Z>0]; B[full==5]=50; k=full; B=unstraight(B,k); short=[b for b in NAMES if not enough(B,b,ha)]
     if short: print('SHORT',s,short,flush=True)
     return k,B
 SAID=[]
@@ -214,9 +222,9 @@ def railway(d,B,targets,G=.06,kinds=(11,12,13,14,15,16)):   # no metre of the li
                 L=np.arange(0,l[-1]+1,10.); xs,zs=np.interp(L,l,X),np.interp(L,l,Z); y=map_coordinates(d['H'],[zs/d['cell']-.5,xs/d['cell']-.5],order=1); a=y-G*L; u=y+G*L
                 work=max((a-np.minimum.accumulate(a)).max(),(np.maximum.accumulate(u)-u).max())/2; lo=np.minimum(np.minimum.accumulate(u[::-1])[::-1]-G*L,np.minimum.accumulate(a)+G*L); hi=np.maximum(np.maximum.accumulate(u)-G*L,np.maximum.accumulate(a[::-1])[::-1]+G*L); up=(lo+hi)/2; gr=np.abs(np.diff(up))/10; assert gr.max()<=G+1e-6 and np.abs(up-y).max()<=work+1e-6
                 far=np.hypot(xs[None]-xs[:,None],zs[None]-zs[:,None])<25 if len(xs)<1500 else np.zeros((1,1),bool); loop=bool(np.triu(far,12).any())   # comes back to within 25 m of itself
-                A[b].append(dict(km=round(float(l[-1]/1000),1),straight=round(float(np.hypot(X[-1]-X[0],Z[-1]-Z[0])/1000),1),rise=round(float(up[-1]-up[0])),climb=round(float(np.maximum(np.diff(up),0).sum())),drop=round(float(np.maximum(-np.diff(up),0).sum())),steep=round(float(gr.max()*100),1),work=round(float(work),1),off2=round(float((np.abs(up-y)>2).mean()*100)),off4=round(float((np.abs(up-y)>4).mean()*100)),loop=loop,heart=p['heart'],line=[[round(float(u),1),round(float(v),1)] for u,v in zip(Z/d['cell']-.5,X/d['cell']-.5)]))
-    def pick(v):   # the smallest allowance that gives a line without a loop and at most 2.2 times the straight way; of those the shortest
-        for most in(4,6,8,10,15,25,99):
+                A[b].append(dict(km=round(float(l[-1]/1000),1),straight=round(float(np.hypot(X[-1]-X[0],Z[-1]-Z[0])/1000),1),rise=round(float(up[-1]-up[0])),climb=round(float(np.maximum(np.diff(up),0).sum())),drop=round(float(np.maximum(-np.diff(up),0).sum())),steep=round(float(gr.max()*100),1),work=round(float(work),1),cut=round(float(max(0,(y-up).max())),1),pylon=round(float(max(0,(up-y).max())),1),cut_pct=round(float((y-up>.5).mean()*100)),pylon_pct=round(float((up-y>.5).mean()*100)),lift=[round(float(v),1) for v in np.interp(l,L,up-y)],off2=round(float((np.abs(up-y)>2).mean()*100)),off4=round(float((np.abs(up-y)>4).mean()*100)),loop=loop,heart=p['heart'],line=[[round(float(u),1),round(float(v),1)] for u,v in zip(Z/d['cell']-.5,X/d['cell']-.5)]))
+    def pick(v):   # LD-GIANT-6: cuts and pylons of 8 m are allowed. The shortest line within that, without a loop and at most 2.2 times the straight way; if none, the next allowance
+        for most in(8,10,12,15,25,99):
             q=[o for o in v if o['work']<=most and o['km']<=2.2*max(.3,o['straight']) and not o['loop']]
             if q: return min(q,key=lambda o:o['km'])
         return min(v,key=lambda o:(o['loop'],o['km']/max(.3,o['straight'])))
@@ -228,23 +236,26 @@ def spots(d,Q,m):   # the places of a sub-biome as patches: size, deepest spot, 
         if ha<28: continue
         z,x=np.nonzero(g); a,b=z.min(),x.min(); e=EDT(np.pad(g[a:z.max()+1,b:x.max()+1],1))[1:-1,1:-1]; i=np.unravel_index(e.argmax(),e.shape); i=(int(i[0]+a),int(i[1]+b)); o.append(dict(ha=ha,heart=list(i),walk=float(min(d['t'][i],1e9)),foot=bool(d['k'][i]==1)))
     return o
-def bosses(d,B):
-    p=d['S']['peak']; c=d['cell']; T=[place(d,B,R) for R in ROOMS]; on=[o for o in T if all(v and v['foot'] for v in o.values())]; high=[o for o in on if np.hypot(o[4]['heart'][1]*c-p[0],o[4]['heart'][0]*c-p[1])<=3000]; return (high or on or T)[0]
-def place(d,B,ROOM):   # each boss has a band of the walk, set by the boss before it; its heart is the deepest spot of its biome in that band, on foot where there is one of 100 m; bosses 3 and 4 stand within 3 km of the top where such a spot exists
-    c=d['cell']; o={}; g=np.hypot(d['X'].reshape(B.shape)-d['S']['peak'][0],d['Z'].reshape(B.shape)-d['S']['peak'][1])<=3000
-    last=0
-    for n,b in enumerate(BOSS):
-        lo=max(FROM[n],np.ceil(STEP*last)) if n else FIRST[0]; hi=lo+ROOM[n] if n else FIRST[1]; e=EDT(np.pad(B==b,1))[1:-1,1:-1]*c; best=None
-        for m in((g&(d['k']==1),) if b>=30 else ())+(d['k']==1,d['k']>=1):
-            v=np.where(m&(d['t']>=lo)&(d['t']<hi),e,0)
-            if v.max()>=100: i=np.unravel_index(v.argmax(),v.shape); best=dict(heart=[int(i[0]),int(i[1])],deep=round(float(e[i])),walk=round(float(d['t'][i])),up=round(float(d['up'][i])),foot=bool(d['k'][i]==1)); break
-        o[b//10]=best; last=best['walk'] if best else lo/STEP
+def summary(d,B,k):   # the summit: its size, its cliff band, and how closed the band is for bare hands
+    m,top,h=d['summit']; c=d['cell']; A=c*c/1e4; f=lambda v:(v.sum()*c*c/np.pi)**.5; ring=m&~top; sl=d['sl'].reshape(m.shape); a=np.arange(0,360,3); z0,x0=int(d['S']['peak'][1]/c),int(d['S']['peak'][0]/c); sh=0
+    for v in np.radians(a):   # is there rock over 60 degrees on the straight line from the top outward, inside the band
+        q=np.arange(0,520/c,.5); z=np.clip((z0+q*np.sin(v)).round().astype(int),0,m.shape[0]-1); x=np.clip((x0+q*np.cos(v)).round().astype(int),0,m.shape[1]-1); sh+=bool((ring[z,x]&(sl[z,x]>60)).any())
+    return dict(ha=round(float((B==50).sum()*A),1),across=round(2*f(m)),band=round(f(m)-f(top)),foot=round(h),top=round(float(d['up'][z0,x0])),walk=round(float(d['t'][z0,x0])),steep_dirs=round(sh/len(a)*100),hands=bool(d['k'][z0,x0]==2),on_foot=bool(d['k'][z0,x0]==1),round_it=sorted(set((k[binary_dilation(m,iterations=2)&~m]).tolist())))
+def eightcount(d,B):   # each place: size, how it stands out, and who sees it from 500 m
+    c=d['cell']; up=d['up']; sl=d['sl'].reshape(B.shape); o={}
+    for b,v in d['eight'].items():
+        m=B==b; z,x=np.nonzero(m); r=EDT(~m)*c; ring=(r>0)&(r<=300)&d['L']; cz,cx=z.mean(),x.mean(); seen_=0; ext=max(np.ptp(z*np.cos(a)+x*np.sin(a)) for a in np.arange(0,np.pi,np.pi/12))*c; pick=np.linspace(0,len(z)-1,60).astype(int); share=[]
+        for a in np.arange(24)*np.pi/12:   # an eye 1.7 m up, 500 m from the middle, all round
+            ez,ex=cz+500/c*np.sin(a),cx+500/c*np.cos(a)
+            if not(0<=ez<B.shape[0]-1 and 0<=ex<B.shape[1]-1) or not d['L'][int(ez),int(ex)]: continue
+            h=up[int(ez),int(ex)]+1.7; q=np.linspace(0,1,52)[1:-1][:,None]; Z=ez+(z[pick]-ez)*q; X=ex+(x[pick]-ex)*q; H=up[Z.round().astype(int),X.round().astype(int)]; line=h+(up[z[pick],x[pick]]+.5-h)*q; share.append(float((H<=line).all(0).mean()))
+        o[b]=dict(v,name=E8_.PLACES[b][0],kind=E8_.PLACES[b][1],ha=round(float(m.sum()*c*c/1e4),1),longest=round(float(ext)),over=round(float(up[m].mean()-up[ring].mean())),slope=[round(float(sl[m].mean())),round(float(sl[ring].mean()))],ice=round(float((m&(d['icethick']>.4)).sum()*c*c/1e4),1),seen_from=round(float(np.mean([x>=E8_.SEEN for x in share])*100)) if share else 0,seen_share=round(float(np.mean(share)*100)) if share else 0)
     return o
 def run(F,s):
     d=field('n',s); k,B=split(d,s); T=d['L'].sum(); A=d['cell']**2/1e6; o=dict(seed=s,land=round(float(T*A),1),tier=[round(float((k==v).sum()*A),1) for v in range(1,5)],start=[int(v) for v in d['i']],start_in=int(B[d['i']]),peak=[int(d['S']['peak'][1]/d['cell']),int(d['S']['peak'][0]/d['cell'])],sub={})
     near=np.hypot(d['X'].reshape(k.shape)-d['S']['peak'][0],d['Z'].reshape(k.shape)-d['S']['peak'][1])<=2600; o['t4_giant']=round(float(((k==4)&near).sum()/max(1,(k==4).sum())*100))
     for b in NAMES: p=pats(d,B,b); o['sub'][b]=dict(km2=round(float((B==b).sum()*A),2),n=len(p),big=sum(q['ha']>=28 for q in p),patches=p)
-    o['boss']=bosses(d,B); Q,on=places(d,s,B); o['rail']=railway(d,B,{**o['sub'],16:dict(patches=[p for p in spots(d,Q,B==16) if p['foot']])}); o['ends']={b:v['heart'] for b,v in o['rail'].items()};  o['cost']=dict(d['cost'],swapped=d['swapped']); o['places']={b:[round(float(v)*A*100,1) for v in np.unique(Q[(B==b)],return_counts=True)[1]] for b in NAMES}; o['cuts']=[len(on),round(float(sum(a*b for a,b in on)/max(1,sum(b for a,b in on))*100))]; o['ensured']=list(SAID); i,j=o['peak']; o['summit']=[int(k[i,j]),int(B[i,j])]; np.savez_compressed(f'{F}/b{s}.npz',B=B,Q=Q,k=k,up=d['up'].astype('f4'),L=d['L']); json.dump(o,open(f'{F}/b{s}.json','w'))
-    print(s,'cost',o['cost'],'over64',{b:sum(p['ha']>64 for p in v['patches']) for b,v in o['sub'].items()},'cuts',o['cuts'],'largest place',max(max(v) for v in o['places'].values()),flush=True); print(s,'tiers',o['tier'],'t4 on giant',o['t4_giant'],'start in',o['start_in'],'summit',o['summit'],'ensured',o['ensured'],{b:(v['km2'],v['n'],v['big'],v['patches'][0]['ha'] if v['n'] else 0) for b,v in o['sub'].items()},'boss',{t:(p and (p['deep'],p['walk'],p['up'],p['foot'])) for t,p in o['boss'].items()},'rail',{b:{x:y for x,y in v.items() if x not in('line','heart')} for b,v in o['rail'].items()},flush=True)
+    o['summit_at']=summary(d,B,k); o['eight']=eightcount(d,B); Q,on=places(d,s,B); o['rail']=railway(d,B,{**o['sub'],16:dict(patches=[p for p in spots(d,Q,B==16) if p['foot']])}); o['ends']={b:v['heart'] for b,v in o['rail'].items()};  o['cost']=dict(d['cost'],swapped=d['swapped']); o['places']={b:[round(float(v)*A*100,1) for v in np.unique(Q[(B==b)],return_counts=True)[1]] for b in NAMES}; o['cuts']=[len(on),round(float(sum(a*b for a,b in on)/max(1,sum(b for a,b in on))*100))]; o['ensured']=list(SAID); i,j=o['peak']; o['summit']=[int(k[i,j]),int(B[i,j])]; o['ok']=not [b for b in NAMES if not enough(B,b,d['cell']**2/1e4)]; np.savez_compressed(f'{F}/b{s}.npz',B=B,Q=Q,k=k,up=d['up'].astype('f4'),L=d['L']); json.dump(o,open(f'{F}/b{s}.json','w'))
+    print(s,'cost',o['cost'],'over64',{b:sum(p['ha']>64 for p in v['patches']) for b,v in o['sub'].items()},'cuts',o['cuts'],'largest place',max(max(v) for v in o['places'].values()),flush=True); print(s,'tiers',o['tier'],'t4 on giant',o['t4_giant'],'start in',o['start_in'],'summit',o['summit'],'ensured',o['ensured'],{b:(v['km2'],v['n'],v['big'],v['patches'][0]['ha'] if v['n'] else 0) for b,v in o['sub'].items()},'summit',o['summit_at'],'eight',o['eight'],'ok',o['ok'],'rail',{b:{x:y for x,y in v.items() if x not in('line','heart','lift')} for b,v in o['rail'].items()},flush=True)
 if __name__=='__main__':
     for s in _c[2:]: run(_c[1],int(s))

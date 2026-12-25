@@ -9,6 +9,7 @@ for n,s in enumerate(_t[3:5]):
     N=B//10; P=d['S']['peak']; i=d['i']; cz,cx=int((i[0]+P[1]/d['cell'])/2),int((i[1]+P[0]/d['cell'])/2); half=330; hz=int(half*hh/w); z0,x0=max(0,min(1224-2*hz,cz-hz)),max(0,min(1224-2*half,cx-half)); sl=np.s_[z0:z0+2*hz,x0:x0+2*half]
     gz,gx=np.gradient(uniform_filter(d['H'],2),d['cell']); I=np.full((*B.shape,3),250.); 
     for T in(1,2,3,4): I[N==T]=G[T-1]
+    I[N==5]=(122,74,132)
     I*=np.where(L,np.clip(1+.45*((gx-gz)*.6/np.sqrt(1+gx**2+gz**2)),.68,1.16),1)[...,None]; v=Image.fromarray(np.clip(I,0,255).astype('u1')[sl][::-1]).resize((w,hh),Image.LANCZOS); y=150+n*(hh+54); g.text((20,y),f'Seed {s}',font=F(30,True),fill=INK); q=ImageDraw.Draw(v); import contourpy
     for K,c,wd in((k,(188,60,60),4),(N,INK,5)):
         for T in(2,3,4):
