@@ -1,0 +1,10 @@
+old code, then new code: pieces, vertices, hashes, ms a piece
+look True chunk normals True: 4095 pieces, 465300 vertices, hash 8351b875b45241d9; TIME 4095 drawn again in 1491 ms = 0.364 ms a piece
+look True chunk normals False: 4095 pieces, 465300 vertices, hash dfa2677afdb154dd; TIME 4095 drawn again in 578 ms = 0.141 ms a piece
+look False chunk normals True: 4095 pieces, 465300 vertices, hash 8b9253e909ac2084; TIME 4095 drawn again in 1405 ms = 0.343 ms a piece
+look False chunk normals False: 4095 pieces, 465300 vertices, hash b51318a90ffe25e4; TIME 4095 drawn again in 421 ms = 0.103 ms a piece
+---
+look True chunk normals True: 4095 pieces, 465300 vertices, hash 8351b875b45241d9; TIME 4095 drawn again in 454 ms = 0.111 ms a piece
+look True chunk normals False: 4095 pieces, 465300 vertices, hash dfa2677afdb154dd; TIME 4095 drawn again in 340 ms = 0.083 ms a piece
+look False chunk normals True: 4095 pieces, 465300 vertices, hash 8b9253e909ac2084; TIME 4095 drawn again in 343 ms = 0.084 ms a piece
+look False chunk normals False: 4095 pieces, 465300 vertices, hash b51318a90ffe25e4; TIME 4095 drawn again in 272 ms = 0.066 ms a piece
