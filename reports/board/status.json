@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-KIT-1 done: build menu and F12 test panel, with the Checker. Queue empty",
+      "doing": "UI-KIT-1 done: build menu and F12 test panel, with the Checker. Queue empty now",
       "waiting": "Director, UI-KIT-1: build menu in the item bar, F12 opens the panel. UI-CRAFT-1: gear A or B, found coat, loot heap. UI-MAP-HEAT-1: frost line at night, how much land he sees, machines or none",
       "blocked": ""
     }

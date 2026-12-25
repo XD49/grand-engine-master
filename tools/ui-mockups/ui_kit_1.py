@@ -73,6 +73,8 @@ def menu(im, mat_, held, sticks=8):
     a = np.asarray(im, float)
     clean_ = a[BY + 24:BY + 68, BX + ST:BX + ST + QQ].copy()      # place 1 holds his box: cover it with the bare metal of place 2
     L.put(im, BX, BY + 24, clean_, np.ones(clean_.shape[:2]))
+    clean_ = a[BY + 10:BY + 24, BX + ST + 22:BX + ST + QQ].copy()
+    L.put(im, BX + 22, BY + 10, clean_, np.ones(clean_.shape[:2]))
     for i, n in enumerate(SETS[mat_]):
         x = BX + i * ST
         if n:
