@@ -1,3 +1,24 @@
+# Check: SYS-SHEET-RAID-1, second reading after the fixes
+
+**PASS.** All six notes are fixed on the page and in the tab.
+
+Checked at `90abe77e2`, 25 Dec 2026. I read the changes, the whole page, the live tab and the new picture.
+
+1. **One small line is left.** The page says the Google Sheet and the spare copy "hold the same values". Systems' message to me names 6 known formula differences. The page should name them too.
+
+**Holds up:**
+- Level 1 must now start above 0 wanted. The page and the tab both say why.
+- The half-filled rule covers the level table and the ring table only, so the exploring row is no fault.
+- The level is taken from his wanted at that moment, so hiding lowers it.
+- Eight choices are listed as Systems' own and not decided. The tab marks 1, 2 and 4 to 7.
+- "How big" is now explained as the number of machines in a wave. It is marked as Systems' reading, not as decided.
+- Four tiers is written as the biome tiers only.
+- The live tab still holds one number, the director's 1 for exploring. `numbers.csv` has not changed since `64d917f0c`.
+
+**Not proved:** I only read the saved test result (41 passed); I could not run the tests. I did not compare the live sheet outside this tab, so the 6 differences are Systems' word. Nothing was run in the game.
+
+## Older check
+
 # Check: SYS-SHEET-RAID-1, the raid curve as empty tables
 
 **PASS WITH NOTES.** The tables are empty and the code table is right, but three rules in the loader plan break when they meet today's code or the sheet's own rows.
