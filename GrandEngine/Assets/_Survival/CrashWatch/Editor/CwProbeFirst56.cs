@@ -20,7 +20,26 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static partial class CwProbe
     {
         static bool Cw56 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw56") >= 0;
-        static bool Cw56tree => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw56tree") >= 0;
+        static bool Cw56tree => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw56tree") >= 0 || Cw58;
+        // run 2b (the Lead 12-25): the tree and the carry, a run of its own; warmth and health held at 100 and no machines, FORCED in every row
+        static bool Cw58 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw58carry") >= 0;
+        static float hold58T;
+        static void Hold58()
+        {
+            if (!UnityEditor.EditorApplication.isPlaying) { UnityEditor.EditorApplication.update -= Hold58; return; }
+            var cb = cb30 ? cb30 : Object.FindAnyObjectByType<ColdBody>(); if (cb) { cb.Warmth = 100f; cb.Health = 100f; }
+            CrashWatchPatrol.ProbeHold = true;
+            if (Time.realtimeSinceStartup - hold58T > 0.5f) { hold58T = Time.realtimeSinceStartup; if (CrashWatchPatrol.I && CrashWatchPatrol.I.Swarm != null) CrashWatchPatrol.I.Swarm.Clear(); }
+        }
+        // what the dragged trunk's line goes through (not the ground, not him, not wood)
+        static string Through58(WoodPiece p)
+        {
+            if (p == null) return "-"; var pl = T.Player.transform; var a = p.A; var b = p.B; var d = b - a; float L = d.magnitude; if (L < 0.05f) return "-";
+            var hits = Physics.RaycastAll(a, d / L, L, ~0, QueryTriggerInteraction.Ignore).Concat(Physics.RaycastAll(b, -d / L, L, ~0, QueryTriggerInteraction.Ignore))
+                .Where(h => !h.collider.transform.IsChildOf(pl) && !h.collider.name.EndsWith(" ground") && !h.collider.name.StartsWith("Chunk"))
+                .Select(h => $"{(h.collider.transform.parent ? h.collider.transform.parent.name + "/" : "")}{h.collider.name}").Distinct().Take(6).ToList();
+            return hits.Count == 0 ? "nothing" : string.Join(" | ", hits);
+        }
 
         static List<WoodAxe.Standing> AllTrees56(out string how)
         {
@@ -61,10 +80,15 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator Run56()
         {
             Application.logMessageReceived += Log55; Application.logMessageReceived -= Black57; Application.logMessageReceived += Black57; blackN57 = -1; notDone55.Clear(); shots55 = 0; fails22 = 0; stuck30 = 0; walked30 = 0f; runWay55 = false;
-            dir55 = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/first-ten-2/stills/")); Directory.CreateDirectory(dir55); shots55 = Cw56tree ? 200 : 100;   // run 2: one folder; cw55 01.., cw56 101.., the tree life 201..
+            dir55 = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/office/first-ten-2/stills/")); Directory.CreateDirectory(dir55); shots55 = Cw58 ? 300 : Cw56tree ? 200 : 100;   // run 2: one folder; cw55 01.., cw56 101.., the tree life 201..
             yield return Up6(); yield return Settle55(240f);
             { float t = Time.time; while ((CrashWatchSleepers.Made.Count == 0 || !CrashWatchRig.I.AxeLaid) && Time.time - t < 120f) yield return null; }
             if (CrashWatchRig.I == null || T == null || cb30 == null) { Say("the world did not come up"); Done(2); yield break; }
+            if (Cw58)
+            {
+                sayPre = "[FORCED: warmth+health 100, no machines] "; hold58T = 0f; UnityEditor.EditorApplication.update -= Hold58; UnityEditor.EditorApplication.update += Hold58;
+                Say("=== OFFICE-FIRST-TEN-2 the tree and the carry, a run of its own: FORCED, his warmth and health held at 100 every frame and the machines taken away; it tests the tree and the way, nothing else ===");
+            }
             Say($"=== OFFICE-FIRST-TEN-1 new steps, TRIAL on seed {T.Seed}: scripted input events, NOT a hand play; nothing forced ===");
             Say($"  start: hour switch {CrashWatchRig.DayStartHour}, patrol held {CrashWatchPatrol.ProbeOff}, rifle forced in hand {CrashWatchPatrol.ProbeRifleInHand}, maze kept {CrashWatchRig.ProbeKeepMaze}");
             GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f);
@@ -227,14 +251,43 @@ namespace GE.Survival.CrashWatch.EditorTools
                     {
                         if (Dn()) break;
                         if (p.Kind == "log")
-                        {   // the game: "walk to its end"
-                            var end = Flat(p.A - pl.position).magnitude < Flat(p.B - pl.position).magnitude ? p.A : p.B; var outer = end + (end - p.Mid).normalized * 0.6f;
-                            yield return GoF55(new Vector3(outer.x, end.y, outer.z), 0.35f, 30f); yield return GateInput.LookAt(cam, end + Vector3.up * 0.05f, 1.0f, 200); yield return Seconds(0.3f);
-                            Say($"  5: at the thin tree's end: {Flat(end - pl.position).magnitude:0.0} m from it, aimed '{(W.Aimed != null ? W.Aimed.Name : "nothing")}'");
-                            yield return GateInput.Tap(Key.F); yield return Seconds(0.8f);
-                            took30 = W.Dragged == p || W.Hands.Contains(p);
-                            Say($"  5: F at the thin tree's end: his now {took30} (dragged {(W.Dragged != null ? W.Dragged.Name : "none")}, in hands {W.Hands.Count}); '{W.LastSay}'; the piece's ends now ({p.A.x:0.00}, {p.A.y:0.00}, {p.A.z:0.00}) and ({p.B.x:0.00}, {p.B.y:0.00}, {p.B.z:0.00}), the end chosen ({end.x:0.00}, {end.z:0.00}), he at ({pl.position.x:0.00}, {pl.position.y:0.00}, {pl.position.z:0.00}): {Flat(p.A - pl.position).magnitude:0.00} m and {Flat(p.B - pl.position).magnitude:0.00} m flat, {(p.A - pl.position).magnitude:0.00} m and {(p.B - pl.position).magnitude:0.00} m in 3D from his feet");
-                            if (took30) { piece = p; break; }
+                        {   // the Lead: stand 0.5 to 0.8 m from the near end; a loose piece under the crosshair goes into the pack first; aim along its first half metre
+                            var end = Flat(p.A - pl.position).magnitude < Flat(p.B - pl.position).magnitude ? p.A : p.B; var axis = (end - p.Mid); axis.y = 0f; axis.Normalize();
+                            var stand = end + axis * 0.65f; yield return GoF55(new Vector3(stand.x, end.y, stand.z), 0.15f, 30f);
+                            Say($"  5: the trunk '{p.Name}' {p.Len:0.0} m, {p.Kg:0} kg, ends ({p.A.x:0.00}, {p.A.y:0.00}, {p.A.z:0.00}) and ({p.B.x:0.00}, {p.B.y:0.00}, {p.B.z:0.00}); he stands {Flat(end - pl.position).magnitude:0.00} m from its near end (flat), {Vector3.Distance(end, pl.position):0.00} m in 3D from his feet");
+                            took30 = false; int loose = 0;
+                            foreach (float m in new[] { 0.05f, 0.2f, 0.35f, 0.5f })
+                            {
+                                for (int k = 0; k < 4 && !took30 && !Dn(); k++)
+                                {
+                                    var at = end + (p.Mid - end).normalized * m; yield return GateInput.LookAt(cam, at, 0.8f, 200); yield return Seconds(0.3f);
+                                    var aim = W.Aimed;
+                                    if (aim == p)
+                                    {
+                                        if (m == 0.05f || loose > 0) yield return Snap55("trunk_end_aimed", $"5: the crosshair on the trunk, {m:0.00} m in from its end");
+                                        yield return GateInput.Tap(Key.F); yield return Seconds(0.8f); took30 = W.Dragged == p || W.Hands.Contains(p);
+                                        Say($"  5: the crosshair on the trunk {m:0.00} m in from its end: F: his now {took30} (dragged {(W.Dragged != null ? W.Dragged.Name : "none")}, in hands {W.Hands.Count}); '{W.LastSay}'");
+                                        break;
+                                    }
+                                    if (aim != null && aim.Kind != "log")
+                                    {
+                                        int t0 = inv.Inv.Total; string nm = aim.Name; yield return GateInput.Tap(Key.F); yield return Seconds(0.6f); loose++;
+                                        Say($"  5: {m:0.00} m in from the end, a loose '{nm}' was under the crosshair: F took it, pack {t0} to {inv.Inv.Total}, in hands {W.Hands.Count}; '{W.LastSay}'; aiming again");
+                                        if (W.Hands.Count > 0 && W.Dragged == null) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.4f); }
+                                        continue;
+                                    }
+                                    Say($"  5: {m:0.00} m in from the end, the crosshair on '{(aim != null ? aim.Name : "nothing")}'; '{W.LastSay}'"); break;
+                                }
+                                if (took30 || Dn()) break;
+                            }
+                            if (took30)
+                            {   // by which end: walk 2 m away and see which end came with his hand
+                                var a0 = p.A; var b0 = p.B; yield return Snap55("trunk_taken", "5: after F on the trunk");
+                                Say($"  5: he drags it by the end {(Flat(p.A - pl.position).magnitude < Flat(p.B - pl.position).magnitude ? "A" : "B")}, the near end at the start {(end == p.A || Flat(end - a0).magnitude < Flat(end - b0).magnitude ? "A" : "B")}; the trunk's line goes through: {Through58(p)}");
+                                piece = p; break;
+                            }
+                            if (Cw58) { Say("  5: the trunk was NOT taken from its end"); break; }   // never Take30 for a log
+                            continue;
                         }
                         k30First = true; yield return Take30(p);
                         Say($"  5: F on the felled piece '{p.Name}' ({p.Kind}, {p.Len:0.0} m): taken {took30}; {take30Note}'{W.LastSay}'");
@@ -247,8 +300,16 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     var gap = NoseGap55(out string how); Say($"  7: the nose gap: ({gap.x:0.0}, {gap.z:0.0}), {how}");
                     float nearG = 1e9f; bool shot = false; int st0 = stuck30; float t0 = Time.time; said = Time.time; tw = Time.time; lastAt = pl.position;
-                    System.Func<bool> watch = () => { prog(); float d = Flat(pl.position - gap).magnitude; if (d < nearG) nearG = d; if (!shot && d < 1.5f) { shot = true; ScreenCapture.CaptureScreenshot(dir55 + $"{++shots55:00}_carry_at_nose_gap.png"); Say($"  still {shots55:00}_carry_at_nose_gap.png: 7: carrying, {d:0.0} m from the nose gap | {State55()}"); File.AppendAllText(dir55 + "stills.txt", $"{shots55:00}_carry_at_nose_gap.png: 7: carrying at the nose gap | {State55()}\n"); } return false; };
+                    int st58 = stuck30; var thr58 = new HashSet<string>(); float thrT = 0f;
+                    System.Func<bool> watch = () => { if (Cw58) { if (Time.time - thrT > 1f) { thrT = Time.time; var th = Through58(piece); if (th != "nothing" && th != "-") foreach (var x in th.Split('|')) thr58.Add(x.Trim()); } if (stuck30 != st58) { st58 = stuck30; Say($"  7: HELD ({stuck30 - st0}) with the trunk at ({pl.position.x:0.0}, {pl.position.z:0.0}): the trunk still his {W.Dragged == piece}, its far end ({(Flat(piece.A - pl.position).magnitude > Flat(piece.B - pl.position).magnitude ? piece.A : piece.B).x:0.0}, {(Flat(piece.A - pl.position).magnitude > Flat(piece.B - pl.position).magnitude ? piece.A : piece.B).z:0.0}), its line goes through: {Through58(piece)}; drag share {W.DragShareNow:0.00}"); } } prog(); float d = Flat(pl.position - gap).magnitude; if (d < nearG) nearG = d; if (!shot && d < 1.5f) { shot = true; ScreenCapture.CaptureScreenshot(dir55 + $"{++shots55:00}_carry_at_nose_gap.png"); Say($"  still {shots55:00}_carry_at_nose_gap.png: 7: carrying, {d:0.0} m from the nose gap | {State55()}"); File.AppendAllText(dir55 + "stills.txt", $"{shots55:00}_carry_at_nose_gap.png: 7: carrying at the nose gap | {State55()}\n"); } return false; };
                     yield return Way55(hb, 0.8f, 300f, watch);
+                    if (Cw58 && !go30Ok && !Dn())
+                    {
+                        var p0 = pl.position; GateInput.Hold(Key.S, true); yield return Seconds(1.5f); GateInput.Hold(Key.S, false); yield return Seconds(0.3f);
+                        Say($"  7: held at the end: S for 1.5 s moved him {Flat(pl.position - p0).magnitude:0.00} m, the trunk still his {W.Dragged == piece}; then the game's way again");
+                        yield return Way55(hb, 0.8f, 120f, watch);
+                    }
+                    if (Cw58) Say($"  7: all that the trunk's line went through on the way (sampled each second): {(thr58.Count == 0 ? "nothing" : string.Join(" | ", thr58.Take(12)))}");
                     bool still = W.Dragged == piece || W.Hands.Contains(piece);
                     Say($"  7: with the wood to his place: {(go30Ok ? "there" : "NOT there: " + go30Why)} in {Time.time - t0:0} s, stuck {stuck30 - st0} times, {Flat(hb - pl.position).magnitude:0.0} m off; the wood still his {still}; nearest to the nose gap {nearG:0.0} m; at ({pl.position.x:0.0}, {pl.position.z:0.0})");
                     yield return Snap55("carry_end", $"7: where the carry ended ({(go30Ok ? "at his place" : "held")}), the wood his {still}");
