@@ -1,4 +1,25 @@
-# Check: AXE-MIX-1 round 4 (Coder 5)
+# Check: AXE-MIX-1 round 4, the owed logs and the Loop gate (Coder 5)
+
+**PASS.** All five notes are answered and the logs back them.
+
+Checked at `0f1b95144` (`survival/axe-mix-1-r3`), 26 Dec, park read to add 318: the page's points 11 to 14, the gate's change, the seven log files. I ran no Unity.
+
+- The sleeper gate has the same nine reds on the bare tip and on round 4. The two padcarry split lines are the same too. So this change did not cause them.
+- With the mend taken out, step 5d is red: 0 swings, held back in 90 frames. The bench's four other reds are on the bare tip as well.
+- The Loop gate's axe line is green: he stands 1.16 m from the tree, 4 contacts, 3 of 3 at the hit pose. Only the gate changed. The gate as a whole is still red.
+- The page now gives both results at the fire, 0.40 m and 0.00 m.
+
+**One small point:** "the gate's other reds are as before" is not exact. The older file also had the thrown stick red, and this one does not.
+
+**`survival/sleeper-1` has round 3, not this round** (`13658d52a`). Round 3 slides him back up to 0.7 m without looking for an edge or a fire behind him. Round 4 looks. It passed on 26 December, so nothing of mine holds it back.
+
+**Not proved (the page says so):** a real cut with an edge or a fire behind him. The "up to 1.9 m" is read from the code, not measured.
+
+---
+
+## Older check
+
+### Check: AXE-MIX-1 round 4 (Coder 5)
 
 **PASS WITH NOTES.** The far-tree bug I found is mended on the gun bench, and the slide now looks behind him. Two claims about other gates have no log.
 
@@ -22,7 +43,7 @@ Checked at `f72687bc9` (`survival/axe-mix-1-r3`, on `fbb1c412a`), 26 Dec: the pa
 
 ---
 
-## Older check
+### Older check
 
 ### Check: AXE-MIX-1 round 3 (Coder 5)
 
@@ -51,7 +72,7 @@ Checked at `13658d52a` (`survival/axe-mix-1-squashed`), 25 Dec: the page's round
 
 ---
 
-## Older check
+### Older check
 ### Check: AXE-MIX-1, the reach ruling (Coder 5)
 
 **PASS WITH NOTES.** The far miss is mended: outside the new reach no blow counts. The near miss is still open, and on the thicker trees in the game it should cover more ground than the page shows. That one needs the Lead.
@@ -81,7 +102,7 @@ Not proved (the page says so): trees of another thickness, the log's edge betwee
 
 For the Lead: what should happen when he stands too near? Your ruling, "a blow counts only where the head lands within 10 cm of the wood", is met at the far end and not at the near end.
 
-## Older check
+### Older check
 
 ### Check: AXE-MIX-1, after the seven notes
 
@@ -119,7 +140,7 @@ Not proved: cutting while he walks, slow frames, a slope, the rifle in his hands
 
 For the Lead: note 1 is a ruling, because the reach is a rule of the game and Coder 5 has left it alone. The four old films are still in this branch's history, so how it is merged is also still your call.
 
-## Older check
+### Older check
 
 ### Check: AXE-MIX-1, the two-handed round
 
@@ -149,7 +170,7 @@ Checked at `8b62c6712` on `survival/axe-mix-1`: the page, the code change, the g
 
 **For the Lead:** the four old films are still in this branch's history, so how it is merged is still your call. Films to watch: `films/axe_*_twohand.mp4` in Coder 5's folder.
 
-## Older check
+### Older check
 
 ### Check: AXE-MIX-1, the three notes
 
@@ -168,7 +189,7 @@ Checked at `bc17a9cc3` on `survival/axe-mix-1`: the code change, the page, the g
 
 **Still open from the check below:** the four films in the branch's history (the Lead's call at the merge), the old Loop gate's 11 red lines, the unsteady wind line, both hands on the handle, no foot step.
 
-## Older check
+### Older check
 
 ### Check: AXE-MIX-1, after the send back
 
@@ -189,7 +210,7 @@ Checked at `8199af810` on `survival/axe-mix-1` (the fix is `85d39b9a9`): the cod
 
 **Not proved:** cutting while he walks, on a slope, with slow frames, or at wood nearer or further than the test's 1.05 and 1.13 m from his shoulder.
 
-## Older check
+### Older check
 
 ### Check: AXE-MIX-1, the axe cuts on Mixamo clips (stand-in)
 

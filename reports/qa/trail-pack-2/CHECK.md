@@ -1,4 +1,20 @@
-# Check: TRAIL-PACK-2, the owed proof (Coder 5)
+# Check: TRAIL-PACK-2, the notes mended (Coder 5)
+
+**PASS.** All notes are on the page as given.
+
+Checked at `bc7fe1315` (`survival/trail-pack-2`), 26 Dec, park read to add 318: the page's points 4c to 4e and the new file. No code changed. I ran no Unity.
+
+- The page says that the red run broke and that its save and load part never ran.
+- The print counts of the three runs, 13, 15 and 31 of 31 steps, are now in a file.
+- The page says that the gate no longer guards against a deadly drop at a load.
+
+**Not proved:** that only a gate can drop him 52 m. That is Coder 3's reading of the code. No test of a load far from where he stands is shown.
+
+---
+
+## Older check
+
+### Check: TRAIL-PACK-2, the owed proof (Coder 5)
 
 **PASS WITH NOTES.** The owed points are done and the logs back them: green on the tip, red with the feet taken out, the slope printed. No game rule changed.
 

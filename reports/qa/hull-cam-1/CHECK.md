@@ -1,4 +1,25 @@
-# Check: HULL-CAM-1 round 2 on Coder 3's tip (Coder 5)
+# Check: HULL-CAM-1 round 2 on the tip, after the send-back (Coder 5)
+
+**The page: PASS. The camera rule: a real fault, not mended, and already merged into `survival/sleeper-1`.**
+
+Checked at `1f71d015e` (`survival/hull-cam-1-r2`), 26 Dec, park read to add 318: the page's points 0a to 0h, the three logs line by line at the hull place, all six stills. I ran no Unity.
+
+1. **The rule causes the fault.** At his hull place, facing the fire, 31% of the picture is a hull wall right in front of the camera and the arm is 0.38 m. With either switch off it is 0% and 1.85 m. The stills show the same.
+2. **`survival/sleeper-1` has this rule switched on.** Coder 3 merged `6cdc88a51` as "Checker: PASS WITH NOTES" (`809d9662a`). That pass was on the old hull. My send-back on the new hull came later. Coder 5 also writes that round 2 should not go in without the Lead's word.
+3. **Switching it off is not clean either.** With the rule off, a wall panel cuts through the picture and the floor is seen in 1 of 6 turns. The first form gives 2 of 6, the full rule 4 of 6.
+4. **Looking 35 degrees down is mostly the hull.** 31% with either form, 26% with the rule off.
+
+**Holds up:** every number in 0a to 0g matches the logs. The page says that its older comparisons are wrong, and why.
+
+**Not proved (the page says so):** a form of the rule that gives both, other seeds, walking, aiming in the hull.
+
+**For the Lead:** which form stays on in the combined world until a better one exists: the full rule, the first form, or none.
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1 round 2 on Coder 3's tip (Coder 5)
 
 **SEND BACK.** The three lines of code are as before. But the log on the tip shows a new fault that the page does not name: facing the hull fire, almost a third of the picture is something right in front of the camera.
 
@@ -20,7 +41,7 @@ Checked at `13a6185e2` (`survival/hull-cam-1-r2`, on `fbb1c412a`), 26 Dec: the p
 
 ---
 
-## Older check
+### Older check
 
 ### Check: HULL-CAM-1 round 2, one rule under any roof (Coder 5)
 
@@ -46,7 +67,7 @@ Checked at `6cdc88a51` (`survival/hull-cam-1`), 25 Dec: the page's round 2, the 
 
 ---
 
-## Older check
+### Older check
 ### Check: HULL-CAM-1, the camera inside the crash hull (Coder 5)
 
 **PASS WITH NOTES.** The numbers on the page match the logs and the fix does what the page says, but the rule acts under every roof in the game and was tested in one hull, standing still.
