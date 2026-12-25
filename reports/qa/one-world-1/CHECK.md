@@ -1,4 +1,53 @@
-# Check: ONE-WORLD-1, survival/sleeper-1 at 55bfdd8e6 (Coder 3)
+# Check: ONE-WORLD-1, survival/sleeper-1 at fbb1c412a (Coder 3)
+
+**SEND BACK.** Most of the table "Runs on this build" was run before the last change to the gap rule, and on seed 7 the gate's own walk is stopped at the tightest place of the way in.
+
+Checked at `fbb1c412a`, 26 Dec, park read to add 298: the page's last section, the code changes, all result files, Coder 3's local logs, 12 of the new stills. No Unity run. Add 298 already blocks on three things (keys after a death, the beam at night, the false kindling prompt). I repeat them only where I have a new fact.
+
+1. **The runs table mixes two versions of the gap rule, and the page does not say so.**
+   - The pushed rule fills pockets only at the life's last reading. `CrashWatchRig.cs` was last saved at 02:24.
+   - These runs ended before 02:24 and show the old rule (pockets read at every reading): cw44 on seeds 1, 2, 3, 13; cw34 on seeds 1, 2, 3, 13; cw22; three of the four cw39 runs; the branch-carried cw44 with the new nose.
+   - These ran on the pushed rule: cw44 seed 7, cw34 seed 7, cw38 on seeds 1, 2, 3, cw31+cw36, cw29+cw36, one cw39.
+2. **The two rules lay different snow, so the old passes do not carry over.**
+   - Seed 3: 19 cells in the cw44 log, 25 in the cw38 log.
+   - Seed 2: 236 cells against 235, and the cw38 log ends with "1 gap cells left" where cw44 had 0.
+   - Seeds 2 and 3 have no gap gate and no night run on the pushed rule. Seed 13 has no run at all on it.
+   - "Seed 2: cw44 PASS" is therefore not proved for this push.
+3. **Seed 7: W does not take him through the tightest place, and the page leaves it out.**
+   - `gaps_cw44_seed7.txt`: set down 2.0 m before (45.7, -133.0), "W for 6 s took him 0.2 m (... he did not move)". Only one side could be tried.
+   - The gate still passes, because "held" means only that S cannot free him. The line "his real body walks (a way: True)" is a search on a grid, not a walk.
+   - It is on the same line where the night bot sticks 14 times. The page gives only "5 walks with W, held 0".
+4. **Seed 7 became worse with this push's change to the way in.** On `55bfdd8e6`: 2 sticks, 0 helps, PASS, 8 cells left open. Now: 14 sticks (16 in the run before), 1 help, FAILED, 9 cells left open. The page says "not better than before". The logs say worse. They do not prove that the ninth cell is the cause.
+5. **The seed 3 beam claim does not match its still.** The page says "Seeds 1 and 3 read as teal at once". In `rifle_seed3_0a_the_beam_from_the_wake_spot.png` only a small pale tip shows, inside the orange smoke, much like seed 2. Seed 1 is clear teal.
+6. **The key lock covers less than the order.** Add 286 asked for one switch, live only for Alt+R, F5 and F9.
+   - `KeysOff` is read in one place only, `WoodFireRig.cs` Keys().
+   - Walking is locked only in the first start (`RunFirst`). The restart (`Run`) has no such lock. Add 298 has this.
+   - The pack, throw, match and number keys (`LoopInventory.cs:91-109`) and the gun keys (`LoopGun.cs:412-435`) do not ask the switch either. I did not test whether they do harm.
+   - The comment on `BlackUp` says "no move, no look" for restarts too. That is not what the code does.
+7. **The cause given for the failed restart run is not in the log.** The page says the machines moved the body 1.15 m. The log gives the distance and 40 machines alive before the death, no cause. That run was on the old rule; the passing one is on the pushed rule. One pass does not show the fault is gone.
+8. **The page contradicts itself on the word RIFLE.** Weak point 5 says no still shows it beside the beam. `rifle_seed1_9_mouth_a_day.png` does show it, on the right and clear of the beam. No F shows there.
+
+**Holds up:**
+- `HullPlugCells` is filled before Art's hook is called. My fault on ART-DRIFT-3 is mended in code.
+- "Cells with a collider and no picture: 0" stands in all cw44 and cw38 logs. The count is made by the same code that draws the struts.
+- cw38 check 0: he moved 0.00 m on seeds 1, 2, 3. W was down only the last 1.6 to 2.4 s of the black, as the page half says.
+- The seed 2 cause (nose first) is now on the page. My notes 3, 4, 6, 7, 8 and 9 are answered.
+- The page's result words and stuck counts match the logs. No film is in the commit.
+- cw39 on a fixed step changes the test only. It was the Lead's ruling.
+
+**Not proved (the page says so):** the black start scene in a window; the office's cw43, old nose against new.
+
+**Not checked:** the struts by eye on every seed; the soot bands beyond one still; the `reports/hud1/legs_before` files, which the page does not mention.
+
+**For the Lead:**
+- After the three blocking mends, cw44 and cw34 are owed on all five seeds on the final code, in one round.
+- Hull camera `6cdc88a51` and axe `13658d52a` are still out, as add 298 orders.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, survival/sleeper-1 at 55bfdd8e6 (Coder 3)
 
 **SEND BACK.** The page is open about most faults and its runs table matches the logs, but two of five seeds fail the gap gate, two ordered proofs are missing, and the hull camera and the axe taken in are older than the ones already checked.
 
