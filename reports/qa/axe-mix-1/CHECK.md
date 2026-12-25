@@ -1,3 +1,41 @@
+# Check: AXE-MIX-1, after the seven notes
+
+**PASS WITH NOTES for the page and the change. One real bug is open and needs the Lead's word: from about 1.5 m on, the axe misses the wood and the tree still falls.**
+
+Checked at `83c3bf61c` on `survival/axe-mix-1`, 25 Dec: the page, the code change, the main gate log and the three from further away, 4 of the 20 stills, and both sideways films around blow 2, frame by frame. I ran no Unity. Newest park note: add 231.
+
+1. **The axe misses wood that the game lets him cut.** This is the page's own finding, and the logs prove it. The game counts a blow up to 2.6 m from a tree and 2.4 m from a log.
+
+   | he stands | sideways, head to the wood | overhead, head to the wood |
+   |---|---|---|
+   | 1.34 m / 1.04 m | 0 cm | 0 to 5 cm |
+   | 1.58 m | 6 to 10 cm | 21 to 22 cm |
+   | 2.07 m | 56 to 58 cm | 67 to 71 cm |
+   | 2.55 m | 100 cm | 103 cm |
+
+   At every distance the tree fell in 6 blows and the log was cut in 4. The gate is red at all three further distances.
+2. **The sleeper gate's lines in git are not from this round.** Coder 5 says that they are. Git shows the file last changed in `ff6c51d4b` at 06:58, in the one-handed round. The two-handed commit is from 13:37 and does not touch the file. So the page's "red with the same number" still has no log for the two-handed axe.
+3. **One number on the page is old.** It says twice that the arms carry the hands 29 to 34 cm in the sideways cut (point 1 and the table). The new main log says 35 to 36.
+4. **The new hips line proves less than its words.** It measures which way the whole body faces, and the code turns the body to the wood in every chop. It does not measure the hip bones inside the clip.
+5. **The new trunk line looks at the middle of the axe head only,** and it leaves out the strike and the 0.15 s after it. The page says that it did not test the line on the old swing. The film is the better proof here, see below.
+6. **Not run again after the last change:** padcarry, the sleeper gate and the old Loop gate. Coder 5 says so in the message. The page does not.
+
+Closed from the last check:
+
+- The test from further away is done.
+- The second touch on the trunk is gone. In both films after blow 2 the head goes up beside the trunk and in front of it, not through it.
+- The three "Not proved" lines are back, and the wording on the overhead hit is right.
+- The four stills I opened carry the text of what the test placed.
+- The wrists have a number now: at most 18 cm apart sideways and 25 cm overhead.
+
+Holds up: the main gate passed. The code change in the game is one number, and the blows still come every 1.50 s. It merges without a clash with `survival/sleeper-1` at `16c32a84f`.
+
+Not proved: cutting while he walks, slow frames, a slope, the rifle in his hands, a thicker tree, and any distance between 1.34 and 1.58 m.
+
+For the Lead: note 1 is a ruling, because the reach is a rule of the game and Coder 5 has left it alone. The four old films are still in this branch's history, so how it is merged is also still your call.
+
+## Older check
+
 # Check: AXE-MIX-1, the two-handed round
 
 **PASS WITH NOTES.** The numbers on the page match the gate's lines, and both hands are on the handle in the pictures. What happens at wood further away is not tested, and one blow hints at a limit.
