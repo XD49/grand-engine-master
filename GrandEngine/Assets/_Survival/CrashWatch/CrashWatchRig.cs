@@ -30,7 +30,7 @@ namespace GE.Survival.CrashWatch
             if (!hooked) { hooked = true; SceneManager.sceneLoaded += (s, m) => Attach(); }
             Attach();
         }
-        public static float DayStartHour = 12f; bool dayStartDone;
+        public static float DayStartHour = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwNoon") >= 0 ? 12f : 0f; /* Lead 12-25: the sleeper world starts at the crash's own 20:00; noon is for tests (the menu tick, or -cwNoon on a gate's command line) */ bool dayStartDone;
         public static bool PlayOn;                  // WORLD-CW-4: on for one Play only (the editor menu 'Play the Watcher walk'); the asset on disk stays off
         public static bool SwitchedOn(CrashWatchSettings s) => ForceOn || PlayOn || (s && s.on) || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashWatch") >= 0;
         static void Attach()
@@ -171,12 +171,28 @@ namespace GE.Survival.CrashWatch
         // SLEEPER-FIX-1 (director 12-24: "it felt off, you can remove it"): the camp's rock bank upwind of the start fire (WIND-1, a row of grey domes by the hull)
         // does not stand in the crash world. Taken out here, the camp's own code is not touched: its pieces leave the snow rig's shelter walls and the bank is switched off
         GE.Survival.Camp.WindShelter bankWs; public static int BanksRemoved { get; private set; }
+        // the old PULL-1 test's boulder maze (Camp/Expedition.Maze: boulders set by hand, members 970000 and up) does not ask where the wreck lies
+        public int MazeRemoved { get; private set; } GE.Survival.Items.ItemsRig mazeItems; public static bool ProbeKeepMaze;
+        void MazeOffTick()
+        {
+            if (ProbeKeepMaze || !S.startMazeOff) return; if (MazeRemoved > 0 && Time.frameCount % 30 != 0) return;
+            if (!mazeItems) { mazeItems = FindAnyObjectByType<GE.Survival.Items.ItemsRig>(); if (!mazeItems) return; }
+            int n = 0; Vector3 at = default;
+            foreach (var t in mazeItems.ByHand)
+            {
+                if (!t || !t.gameObject.activeSelf || t.Id != "boulder" || t.Member < 970000 || t.Member >= 970100) continue;
+                foreach (var c in t.GetComponentsInChildren<Collider>(true)) { one.Snow.ExtraWalls.Remove(c); one.Snow.ExtraShare.Remove(c); }
+                t.gameObject.SetActive(false); n++; at += t.transform.position;
+            }
+            if (n == 0) return; MazeRemoved += n; at /= n;
+            Debug.Log($"CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), {n} boulders round ({at.x:0}, {at.z:0}), in frame {Time.frameCount}, {Time.timeSinceLevelLoad:0.00} s after the scene loaded");
+        }
         void BankOffTick()
         { if (ProbeKeepBank) return; /* a probe: the night with the bank standing, to compare */
-            if (!S.startBankOff) return; if (!bankWs) { if (Time.frameCount % 30 != 0) return; bankWs = FindAnyObjectByType<GE.Survival.Camp.WindShelter>(); if (!bankWs) return; }
+            if (!S.startBankOff) return; if (!bankWs) { if (BanksRemoved > 0 && Time.frameCount % 30 != 0) return; bankWs = FindAnyObjectByType<GE.Survival.Camp.WindShelter>(); if (!bankWs) return; } // Lead 12-25: looked for every frame (and again before the frame is drawn) until the first one is out, so it never stands in view
             var b = bankWs.Bank; if (!b || !b.gameObject.activeSelf) return;
             foreach (var c in b.GetComponentsInChildren<Collider>(true)) { one.Snow.ExtraWalls.Remove(c); one.Snow.ExtraShare.Remove(c); }
-            b.gameObject.SetActive(false); BanksRemoved++; Debug.Log($"CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), {b.childCount} pieces at ({b.position.x:0}, {b.position.z:0})");
+            b.gameObject.SetActive(false); BanksRemoved++; Debug.Log($"CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), {b.childCount} pieces at ({b.position.x:0}, {b.position.z:0}), in frame {Time.frameCount}, {Time.timeSinceLevelLoad:0.00} s after the scene loaded");
         }
         public static readonly int[] BadCrashSeeds = { 8, 12, 20, 21, 25, 26, 30, 35, 38, 40 }; public static int SeedRefused { get; private set; }
         void Update()
@@ -191,7 +207,7 @@ namespace GE.Survival.CrashWatch
             if (PlayOn && DayStartHour > 0f && !dayStartDone && one.Clock != null && one.DaySettings) { dayStartDone = true; one.Clock.Set(HourToT(one.DaySettings.clock, DayStartHour)); Debug.Log($"CW crash: the start line begins by day, the clock set to {one.Clock.Face} (CrashWatchRig.DayStartHour {DayStartHour:0.#})"); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
             CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); CrashWatchRocks.Late(this); // the cover rocks need the crash laid and the Watcher's eye placed
-            HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick();
+            HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick(); MazeOffTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
 
@@ -651,6 +667,19 @@ namespace GE.Survival.CrashWatch
             return y;
         }
         public bool StandFree(float x, float y, float z, float head, out Collider by) { by = null; foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + head - 0.3f, z), 0.3f)) if (WalkHit(c)) { by = c; return false; } return true; }
+        // ONE-WORLD-1 (12-25, the night gate): the way ran through a lone boulder of the world 8 m from the wake spot (seed 1, at (1.5, -135.7)) and the bot pushed against it for 80 s. The way now also goes round the world's own fixed things (rocks, trees); loose wood, the ground and his own body are not things
+        public static bool WayIgnoresWorld; // tests only: the old route rule (the wreck's own colliders alone), to repeat the creep of 12-25
+        public bool WorldThingAt(Vector3 p, float head = 1.8f) => WorldThing(p.x, p.y, p.z, head);
+        bool WorldThing(float x, float y, float z, float head)
+        {
+            foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.6f, z), new Vector3(x, y + head - 0.3f, z), 0.3f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (c is CharacterController || c.GetComponentInParent<CharacterController>() || c.name == "body keep-out" || c.attachedRigidbody && !c.attachedRigidbody.isKinematic && c.attachedRigidbody.mass < 200f || c.name.StartsWith("Chunk") || c.GetComponentInParent<GE.Survival.Core.GroundChunks>()) continue; // (the world's rocks are MeshColliders under the terrain too: only the ground itself is left out)
+                if (crashRoot && c.transform.IsChildOf(crashRoot)) continue; // the wreck's own: StandFree's rule
+                return true;
+            }
+            return false;
+        }
         // WORLD-CW-12: a way on foot between two points round the wreck's own colliders (0.25 m cells, a standing body: head room `head`, radius 0.3 m), or null
         public List<Vector3> WayOnFoot(Vector3 from, Vector3 to, float head = 1.8f)
         {
@@ -658,7 +687,7 @@ namespace GE.Survival.CrashWatch
             var free = new bool[nx * nz]; var hy = new float[nx * nz];
             for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
             {
-                float x = x0 + i * cell, z = z0 + j * cell, y = StandY(x, z); hy[j * nx + i] = y; free[j * nx + i] = StandFree(x, y, z, head, out _);
+                float x = x0 + i * cell, z = z0 + j * cell, y = StandY(x, z); hy[j * nx + i] = y; free[j * nx + i] = StandFree(x, y, z, head, out _) && (WayIgnoresWorld || !WorldThing(x, y, z, head));
             }
             int Near(Vector3 p) { int best = -1; float bd = 0.75f * 0.75f; for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) { if (!free[j * nx + i]) continue; float dx = x0 + i * cell - p.x, dz = z0 + j * cell - p.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = j * nx + i; } } return best; }
             int a = Near(from), b = Near(to); if (a < 0 || b < 0) return null;
@@ -1093,6 +1122,8 @@ namespace GE.Survival.CrashWatch
         }
         void LateUpdate()
         {
+            if (PlayOn && one != null && S && BanksRemoved == 0) BankOffTick();
+            if (PlayOn && one != null && S && MazeRemoved == 0) MazeOffTick();
             JumpLate(); NanGuard();
             if (ProbeClearAir) { RenderSettings.fogStartDistance = 4000f; RenderSettings.fogEndDistance = 30000f; }
             if (!Built || hideWatcher) return;

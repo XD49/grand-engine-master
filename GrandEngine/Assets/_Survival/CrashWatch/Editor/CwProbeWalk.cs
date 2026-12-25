@@ -321,6 +321,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
                 // ===== 5. its wood carried to the fire =====
                 phase30 = "carrying wood to the fire";
+                if (felled && Cw35) { yield return F35(fresh); yield break; }
                 if (felled)
                 {
                     int Rank(WoodPiece p) => p.Kind == "log" ? 0 : p.Kind == "stick" ? 1 : p.Kind == "branch" ? 2 : p.Kind == "twig" ? 4 : 3;

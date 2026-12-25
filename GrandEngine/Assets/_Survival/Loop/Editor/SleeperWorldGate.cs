@@ -69,8 +69,22 @@ namespace GE.Survival.Loop.EditorTools
                 yield return Seconds(0.2f);
                 int mag = gun.InMag; GateInput.Mouse(true); yield return Seconds(0.6f); GateInput.Mouse(false); yield return Seconds(0.3f);
                 Check(gun.InMag < mag, $"2: left mouse fires ({mag} to {gun.InMag} in the magazine)");
+                // TURN-AIM (Lead 12-24): standing and aiming, the view jumps 35 deg: he waits, then steps round. The rifle stays along the view through the whole step
+                foreach (float jump in new[] { -35f, 35f })
+                {
+                    var tl = new System.Text.StringBuilder(); float y0v = cam.Yaw; cam.ResetView(y0v + jump); float t0 = Time.time, tw2 = 0f, inTurn = 0f, keepMost = 0f; string at2 = ""; int turns0 = mix.Turns;
+                    while (Time.time - t0 < 2.6f) { yield return null; float a2 = held ? Vector3.Angle(held.forward, cam.transform.forward) : 0f; if (mix.State.StartsWith("Turn")) { inTurn += Time.deltaTime; if (a2 > tw2) { tw2 = a2; at2 = $"{Time.time - t0:0.00} s"; } } keepMost = Mathf.Max(keepMost, Mathf.Abs(mix.AimKeepDeg)); if (Time.frameCount % 3 == 0) tl.Append($"{a2:0}{(mix.State.StartsWith("Turn") ? "t" : "")} "); }
+                    float end2 = held ? Vector3.Angle(held.forward, cam.transform.forward) : 0f;
+                    Debug.Log($"LOOPC     standing and aiming, the view jumps {jump:+0;-0} deg: {mix.Turns - turns0} turn step(s), {inTurn:0.00} s in the step; rifle off the view in the step at most {tw2:0} deg (at {at2}), {end2:0} deg at the end; the chest turned back by at most {keepMost:0} deg; every 0.1 s (t = in the step): {tl}");
+                    Check(held && mix.Turns - turns0 >= 1 && inTurn > 0.2f, $"2: standing and aiming, the view jumps {jump:+0;-0} deg: the rifle is there and he took a turn step (rifle {(bool)held}, turn steps {mix.Turns - turns0}, {inTurn:0.00} s in it)");
+                    Check(tw2 < 12f, $"2: standing and aiming, the view jumps {jump:+0;-0} deg: the rifle stays along the view through the turn step (at most {tw2:0} deg off; limit 12)");
+                }
                 // an open way first (he wakes facing the crash fire and its boulders: at a rock the body turns the rifle away, its own rule, and he does not walk)
-                float way = OpenWay(wp, pl.position, pl.eulerAngles.y + 180f, 12f, out bool open); cam.ResetView(way); yield return Seconds(1.0f);
+                float way = OpenWay(wp, pl.position, pl.eulerAngles.y + 180f, 12f, out bool open); float viewWas = cam.Yaw; cam.ResetView(way);
+                { var tl = new System.Text.StringBuilder(); float t0 = Time.time, turnWorst = 0f, settled = -1f; // the turn itself: the view jumps, he steps round standing and aiming
+                  while (Time.time - t0 < 1.0f) { yield return null; float a2 = held ? Vector3.Angle(held.forward, cam.transform.forward) : 0f; var b2 = mix.transform.forward; b2.y = 0f; var v2 = cam.transform.forward; v2.y = 0f; turnWorst = Mathf.Max(turnWorst, a2); if (a2 < 6f) { if (settled < 0f) settled = Time.time - t0; } else settled = -1f;
+                      tl.Append($"[{Time.time - t0:0.00} {mix.State} rifle {a2:0} body {Vector3.SignedAngle(v2, b2, Vector3.up):+0;-0} twist {mix.Twist:+0;-0} raw {mix.TwistRaw:+0;-0}] "); }
+                  Debug.Log($"LOOPC     the turn before the walk: the view jumped {Mathf.DeltaAngle(viewWas, way):+0;-0} deg in one frame; rifle off the view at most {turnWorst:0} deg in the 1.0 s after, within 6 deg for good from {settled:0.00} s; every frame: {tl}"); }
                 Debug.Log($"LOOPC     an open way to walk: {(open ? "found" : "NOT found")} at {way:0} deg (12 m with nothing in it, the ground level)");
                 // walking and aiming: the rifle stays along the view
                 float worst = 0f; GateInput.Hold(Key.W, true); float until = Time.time + 2.5f; Vector3 from = pl.position;
