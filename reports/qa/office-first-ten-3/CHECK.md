@@ -1,4 +1,24 @@
-# Check: OFFICE-FIRST-TEN-3, the tree carry page (Office)
+# Check: OFFICE-FIRST-TEN-3, the carry page corrected (Office)
+
+**PASS.** All six notes of my last check are in, and they are right. This closes the carry page for game `498873ce1`.
+
+Checked at `0cd903e3a` (`office/first-ten-3`), 26 Dec, park read to add 271: the whole change, the run 3b log, the scan rows, the game's code. No Unity.
+
+1. **The wrong words are already mended on the newer play branch.** The page says "Coder 3 has it". At `55bfdd8e6`, `WoodFireRig.cs:382` says "Q let go". The bug holds only for the build the page names. OFFICE-RETEST-4 runs on `55bfdd8e6` and can show it on the screen.
+2. **Not this page's fault, found on the way: F still lets go of the sledge rope.** `LoopHaul.cs:250` lets the rope go on F, and line 254 says "F lets go", also at `55bfdd8e6`. The rule in `LoopInventory.cs:115` is that F never lets go of what is held and Q alone does. Whether the rope counts as "held" is not written anywhere I looked. From the code only.
+
+**Holds up:**
+- **The new speeds, which the Office had not checked itself.** Out: x 23.9 to 63.9 in 15 s, 2.7 m/s. Back with the tree: x 90.0 to 65.8 to 41.8, 15 s each, 1.6 m/s.
+- S, the stills, the scan's two ends, "only y -110 was walked" and the list "Not tested" now say what the logs show.
+- Nine open rows of 101.
+
+**Still open, as the page says:** the face north of y -100 and south of y -200, a bare-hand climb, seeds 2 and 3.
+
+---
+
+## Older check
+
+### Check: OFFICE-FIRST-TEN-3, the tree carry page (Office)
 
 **PASS WITH NOTES.** He takes the felled tree by its end and gets it to his place, 2 of 2 on the route round the steep face. The key log lines agree with the page.
 
