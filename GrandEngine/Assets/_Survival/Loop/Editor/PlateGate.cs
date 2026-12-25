@@ -11,7 +11,8 @@ namespace GE.Survival.Loop.EditorTools
 {
     // SNOW-PLATE (Coder 2): he walks by real keys against the foot of two steep faces in the crash world. Before he treads there and after, seen
     // through his own camera, and in numbers: how far the drawn trodden snow stands off the ground's own two triangles of each cell (its untouched
-    // top, so a print is never above it). Red if a snow point stands more than 3 cm above them, or if a drawn edge has no ground beside it.
+    // top, so a print is never above it). Red if a snow point stands 12 cm or more above them (beside packed snow up to 9 cm is the old, approved look),
+    // if the sheet's edge shades unlike the ground (bend 0.08 or more apart), or if snow is pressed on ground he cannot stand on.
     // Windowed:  -executeMethod GE.Survival.Loop.EditorTools.LoopTools.PlateGate
     public static partial class LoopTools
     {

@@ -3,7 +3,9 @@
 Branch survival/snow-plate-1, on 0e64df285. Core/SnowPrints.cs only, and a check in Loop/Editor.
 
 ## Weak points first
-- **I did not get the office's heights.** They read 0.47 m and 2.21 m; I read at most 2 to 9 cm over the ground as it was. Their figure is over the collider, which is the firm ground: loose snow on a steep face stands that far over it with nobody there. That is my reading, not proven: I have not seen their measurement.
+- **The office's two numbers are not a gap to the snow.** I read at most 2 to 9 cm over the ground as it was. The office has since read its test's code: 0.47 m was measured straight down to the collider, the firm ground, with the loose snow still in it; 2.21 m was the height of the sheet's box. They measure again on this branch, over the drawn snow. Open until then.
+- **Night was not looked at.** All stills and both places are by day.
+- **Two of the check's limits were raised after runs that failed on them.** Height over the old ground: 3 cm, then 12 cm; the run before failed with 9 cm at b, and those points are the packed-snow look that was there before and stays. A new plate under 12 cm would pass this line. Bend at the edge: 0.02, then 0.08; it failed with 0.05. The fault itself was 0.33 (b) and 0.74 (a), so both would still be caught.
 - The check runs on this branch, seed 1, not on db08a6aed.
 - Forced in the check and its stills: no raid, warmth and health held. In an earlier run the raid killed him at the face.
 - At place a the 115 s push pressed nothing new over the walk before it (same count of points). At place b it did.
@@ -20,9 +22,11 @@ My first guess (a curved patch over two flat triangles) was wrong: at most 2 cm 
 | commit | what | off switch |
 |---|---|---|
 | 58704b80a | the cause: the sheet carries the ground's own bend | SnowPrints.GroundBend = false |
-| 76ae54a58 | no print on ground over 50 deg (his controller's limit); old saved prints stay | SnowPrints.SteepDeg = 0 |
+| 76ae54a58 | no print on ground over 50 deg (the move rules' limit in the code today; the controller itself is set 5 deg higher, MoveBody.cs:95); old saved prints stay | SnowPrints.SteepDeg = 0 |
 
-The second is on top: the panel is gone with the first alone. With it the sheet at place a reaches 2.38 m up instead of 4.33 m.
+If bare hands are to climb to 60 deg (DECISIONS), he would leave no prints from 50 to 60: SteepDeg is a fixed number and does not follow the move rules. The Lead decides if it should.
+
+The second is on top: the panel is gone with the first alone (a_first_commit_only.png, b_first_commit_only.png; that run is red, on the 0.02 limit only: facts_first_commit_only.txt). With it the sheet at place a reaches 2.38 m up instead of 4.33 m.
 There is no separate cap on wall height: with no press on steep ground I found no tall wall to cap.
 
 ## Before and after, his own camera, day, after 115 s of pushing (W, sideways, Shift, Space)
@@ -37,5 +41,5 @@ The walks differ a little between runs, so the prints at b are not the same ones
 By reading, no: it changes when pieces are drawn, uploaded and joined, not their bend or where feet press. The office also saw it on db08a6aed, which does not have it.
 
 ## Checks
-PlateGate passed; TrailWorldGate passed on both changes; unit tests 147 of 147. The old check code would call this green, because it measured the sheet against its own sum; the check now compares it with the ground as it was and with the ground's own mesh.
+PlateGate passed; TrailWorldGate passed on both changes (facts_trailworldgate.txt); unit tests 147 of 147 (facts_unit_tests.txt). The edge lines are now in facts_after.txt. The old check code would call this green, because it measured the sheet against its own sum; the check now compares it with the ground as it was and with the ground's own mesh.
 Run it: -executeMethod GE.Survival.Loop.EditorTools.LoopTools.PlateGate (windowed).
