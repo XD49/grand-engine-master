@@ -5,6 +5,15 @@ The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
 
+## 26 December
+
+| Decision | Source |
+|---|---|
+| Eight different bosses, spread round the whole world, no type twice. Not decided: whether all eight must be beaten, and whether the keeper is a ninth. | stage-unlock-is-a-boss, park add 257 |
+| One or two rare small boss biomes in each tier, about 8 bosses round the world. Not decided: one gate boss and one optional boss a tier (the Lead's proposal). | stage-unlock-is-a-boss, park add 256 |
+| The top of the mountain is its own biome, the last one. Not decided: that tier 4 keeps its own boss below it, and where its edge is (the Lead's reading). | the-watcher-idea, park add 255 |
+| The Lead's rulings, not the director's: saddle B (35 to 49 %), a third sub-biome in tier 4, and rail cuts and banks up to 8 m as a study limit. The mountain top is a question to the director on card ld-world-1. | park add 254 |
+
 ## 25 December
 
 | Decision | Source |
