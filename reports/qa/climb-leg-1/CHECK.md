@@ -1,3 +1,19 @@
+# Check: CLIMB-LEG-1, the notes mended
+
+**PASS.** All notes are answered, and the new logs say what the page says.
+
+Checked at `d0dfb8810` (`claude/coder6-freeclimb-0f9443`): both pages and the twelve logs, now in git under `reports/climb/runs`. Only one remark in the code changed, no gate was run again. I ran no Unity. Newest park note: add 222.
+
+- **Standing still:** run 2 has it (p11, 45 degrees, 0.17 m up, still held at the end), with the same fix as now. The page's own run does not. So it comes and goes, and the cause is not found. **This is a real open fault.**
+- **The ledges with the fix off:** compared line by line with the fix on. 18 the same, two differ by 4 cm or less, one panel refused before, the wheel -0.63 m before and -1.96 m now.
+- **The slope part:** red with the fix off (1 line), passed with it on. That red line is not one of the lines in the two red full runs.
+- **The counter has no log.** The page now says it rests on Coder 6's word. So the two red gate runs are still not proved to be chance.
+- **A machine on the kept ledge is not noticed:** the page and the remark say so.
+
+**Correction to my check below:** the room check does not have to come into the play branch by itself. The jump's catch it belongs to (`7dc823476`) is not in `survival/sleeper-1` at all. Both come together or not at all.
+
+## Older check
+
 # Check: CLIMB-LEG-1, "the leg keep shooting up when climb" (Coder 6)
 
 **PASS WITH NOTES.** The kick is found, it has a cause in the code, and the same slopes show it with the fix off and not with the fix on. Two claims on the page have no log.
