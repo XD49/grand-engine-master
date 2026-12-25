@@ -395,3 +395,11 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-FOUNDRY-1 is STOPPED by the director. foundry.py and foundry_draw.py lie uncommitted in tools/level/ld_gen8. Do not publish or continue without the Lead's word.
 - Before each push, look for new CHECK.md files and the newest park lines in the memory. Messages do not always arrive.
 - Waiting for the director: what stops him at the summit (a closed band would be an exception to two of his answers); how large it is; all eight bosses or one in each tier.
+
+
+## 26 Dec 2026: LD-FOUNDRY-1 restarted and done as a study
+
+- The director said "Lets put it on the map" (park add 305), so the stop above is over. Read reports/level/ld-foundry-1/README.md.
+- foundry.py makes the places, foundry_draw.py draws (map, front, five). WORK=25 is the deepest cut and highest pylon used on the pictures.
+- foundry.py still makes machine bases, relay posts, hot vents and a ring of pylons. Nobody has decided those. They are not on the pictures.
+- The Lead accepted the crown (add 311). Next by the Lead's note: boss places hard to see from 500 m, then Long Spur.
