@@ -53,7 +53,7 @@ def size(kw):
     return 5 + 3.1 * kw ** .5                                        # px, the bright part
 
 
-def draw(fires, reach=160, frost=None, machines=(), step=5, boxes=True, trail=True, you=YOU, sleeper=True, names=True, seed=3, light='night'):
+def draw(fires, reach=160, frost=None, machines=(), step=5, boxes=True, trail=True, you=YOU, sleeper=True, names=True, seed=3, light='night', dim=1.):
     E, N, U = ground(you)
     rng = np.random.default_rng(seed)
     D = np.hypot(E - you[0], N - you[1])
@@ -75,7 +75,7 @@ def draw(fires, reach=160, frost=None, machines=(), step=5, boxes=True, trail=Tr
         g = gaussian_filter(over.astype(float), 3)
         b_, c_ = np.gradient(g); L = np.hypot(b_, c_) + 1e-9
         yy, xx = np.nonzero(edge(over))
-        im = np.where(l[..., None], FROST, im)
+        im = np.where(l[..., None], FROST * dim, im)
         # teeth on the cold side, one each 11 dots along the line
         used = np.zeros(over.shape, bool)
         for y, x in zip(yy, xx):
@@ -85,7 +85,7 @@ def draw(fires, reach=160, frost=None, machines=(), step=5, boxes=True, trail=Tr
             for t in range(1, 7):
                 p, q = int(round(y + b_[y, x] / L[y, x] * t)), int(round(x + c_[y, x] / L[y, x] * t))
                 if 0 <= p < over.shape[0] and 0 <= q < over.shape[1]:
-                    im[p, q] = FROST * (1 - t * .07)
+                    im[p, q] = FROST * dim * (1 - t * .07)
     if trail:                                                        # his own steps, under the heat
         P = np.array([(4, -6), (-8, 2), (-26, 6), (-44, 14), (-55, 24), (-57, 33), (-52, 46), you], float)
         t = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; q = np.arange(0, t[-1] - 11, 5)
@@ -156,7 +156,7 @@ def font(z):
     return ImageFont.truetype(B612, z)
 
 
-MOCK = 'MOCK-UP, not the game.'
+MOCK = 'MOCK-UP, not the game. It has no heat range and no frost line yet.'
 REAL = 'The ground is real: seed 1, round the crash.'
 
 
@@ -178,7 +178,7 @@ def main():
     day = draw([(*HOME[:2], 3), CRASH[2]], frost=25, light='day')
     say(day.copy(), 'Day. He wears the coat.', 'His own fire is low, one crash fire still burns.').save(OUT + '1_day.png')
     night = draw([(*HOME[:2], 8), hold])
-    say(night.copy(), 'Night. Two fires burn: his, and the wreck.', 'No frost line: at night no ground is warm enough.').save(OUT + '2_night_two_fires.png')
+    say(night.copy(), 'Night. Two fires burn: his, and the wreck.', 'No frost line: it is midnight. He comes back from no height.').save(OUT + '2_night_two_fires.png')
     far = draw([(*HOME[:2], 8), hold, FAR])
     say(far.copy(), 'Night. Something burns at the edge of his range.', 'The map does not say what it is.').save(OUT + '3_far_unknown_heat.png')
     fire = [(*HOME[:2], 4)]
@@ -194,10 +194,18 @@ def main():
     say(five.copy(), 'A TRY, not decided: machines as faint heat.', 'Five machines walk in his range. The two fires as before.').save(OUT + '7_machines_five.png')
     q = (560, 180, 1360, 900)
     stack([row([night.crop(q), five.crop(q), many.crop(q)], ['Without machines', 'TRY: five machines', 'TRY: a raid of 38'], 800)], head=MOCK + ' ' + REAL + ' Night. The machines are mine.').save(OUT + '8_machines_with_without.png')
-    R = [draw([(*HOME[:2], 8), hold, FAR], reach=k, names=True) for k in (80, 160, 300)]
-    stack([row(R, ['80 m, the first step approved for the radar', '160 m, the last step approved for the radar', 'MY IDEA: 300 m'], 960)], head=MOCK + ' ' + REAL + ' The same night, the same three fires. Only the range differs.').save(OUT + '9_range.png')
+    R = [draw([(*HOME[:2], 8), hold, FAR], reach=k) for k in (80, 120, 160, 300)]
+    stack([row(R[:2], ['80 m, the first approved step', '120 m, the second approved step'], 1400), row(R[2:], ['160 m, the last approved step', 'MY IDEA: 300 m'], 1400)], head=MOCK + ' ' + REAL + ' The same night, the same three fires. Only the range differs.').save(OUT + '9_range.png')
     old = Image.open(R4.N.ROOT + '/reports/ui/ui-radar-4/8_to_build_night.png').convert('RGB')
-    stack([row([old, far], ['OLD: the round radar. Its ground is drawn by hand', 'NEW: contour lines and heat points. Its ground is real'], 1400)], head=MOCK + ' Not the same moment. The old one shows 80 m to each side, the new one 600 m.').save(OUT + '10_old_and_new.png')
+    stack([row([old, far], ['OLD: the round radar. Its ground is drawn by hand', 'NEW: contour lines and heat points. Its ground is real'], 1400)], head=MOCK + ' Not the same moment. The old one shows 80 m to each side, the new one 600 m left and right, 337 m up and down.').save(OUT + '10_old_and_new.png')
+    two = [(*HOME[:2], 8), hold]
+    N3 = [draw(two, frost=125, light='day'), draw(two, frost=25), draw(two, frost=10), night]
+    stack([row(N3[:2], ['By day: 125 m', '19:00: 25 m'], 1400), row(N3[2:], ['21:00: 10 m', 'Midnight: none'], 1400)], head=MOCK + ' ' + REAL + ' The mended suit. The line comes down in the evening.').save(OUT + '11_frost_line_comes_down.png')
+    stay = draw(two, frost=125, dim=.5)
+    stack([row([night, stay, N3[1]], ['A. Gone all night', 'B. The day line stays, dim (125 m)', 'C. It comes down: here 19:00, 25 m'], 960)], head=MOCK + ' ' + REAL + ' Night, the mended suit.').save(OUT + '12_frost_line_night_choices.png')
+    q = (900, 520, 1200, 760)
+    more = draw([*two, *CRASH[1:]])
+    stack([row([night.crop(q), more.crop(q)], ['The big wreck fire alone', 'With the three small ones: one runs into it'], 900)], head=MOCK + ' Seen three times closer.').save(OUT + '13_small_fire_beside_big.png')
     p = lambda im, e, n, s: con(im, (int(at(e, n)[0] - s), int(at(e, n)[1] - s), int(at(e, n)[0] + s), int(at(e, n)[1] + s)))
     for n, im in (('day', day), ('night', far)):
         print(n, 'him', p(im, *YOU, 14), 'home', p(im, *HOME[:2], 40), 'lines outside', con(im, (100, 100, 300, 300)))
