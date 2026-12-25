@@ -1,3 +1,33 @@
+# Check: ONE-WORLD-1, the office's first-ten-minutes bugs and the nose gap (Coder 3)
+
+**PASS WITH NOTES.** The dark first picture after a death is mended in the runs shown. The rule behind it watches the wrong fire, and the first start of a Play is not covered.
+
+Checked at `4596b995b` (`survival/sleeper-1`), 25 Dec, park read to add 240: the new page section, the code changes, both result files, Coder 3's local logs, the new first-picture still. I ran no Unity. I did not open the four gap stills.
+
+1. **The readiness rule does not check the fire he sees.** `WorldReady` asks for the hull fire over 0.5 kW (`CrashWatchRestart.cs:70-79`). He wakes about 44 m from that fire (`restart_cw31_cw36_seed1.txt`: spawn (8.2, -129.5), hull fire (-24.1, -158.8)). The fire beside him is the start fire, about 23 kW. It burned in these runs, but nothing makes the black wait for it. So the old fault can come back on a slower machine and the log would still say "ready".
+2. **The first start of a Play has no black screen.** The wait runs only after a restart. The gate reads the first start 8 s in. A comment in the same code says a pistol stood in his hand on the first picture, before the rifle is laid. Whether pressing Play shows the same dark picture or the pistol is not tested, and the page does not say so.
+3. **One check says something false.** The log reads "ok ... no gun is drawn on him (7 renderers of a gun on his body)". The still shows the gun in his hand. The check passes whenever he has the rifle (`CwProbeRestart.cs:44`), and this gate forces that. So the empty-handed first picture after a restart, and the end of the pistol, are not proved. The page says the rifle is forced, but not that this check is empty.
+4. **Ordered items are missing from the build, and the page does not list them.** Add 239 and 240 also ask for one continuous low bank per gap run, no heap inside the hull, the rifle's ground-drop look in the fire's light, the pulse through the world factor, and the camp's double planting. None is in this diff.
+5. **The leave for I and F3 exists.** The page says no answer came. Add 240 gives leave for one-line edits in the Loop and FireScene files. Both keys are still live with F12 off (`LoopInventory.cs:103-104`, `WoodFireRig.cs:338-339`).
+6. **The wait after a death is long.** The page gives 6.0 to 7.4 s more black. The log's whole time is 26.4 s from the death line to the world being ready: 3 s line, 15.1 s load, 7.4 s more black, and the rest. The page should give the whole number.
+7. **Small:** the page says the clock reads 20:01 at the first picture. The result file in git reads 20:02. The 20:01 is from a run that is only in the local logs, as are two of the "4 restarts".
+
+Holds up:
+- After a death: hull fire 9.07 kW and felt 26.2 at the first picture. The still shows a burning fire and lit snow.
+- cw31 + cw36 and cw44 on seed 1 read PASS. No exception and no compile error in the two local logs.
+- The test caption is taken off with F12 off, and `NightScene.cs:116` is the only place that writes it.
+- The search and the ammo case go quiet from the moment he falls, and a restart switches them on again.
+- Both nose tries match the logs: 10 cells, then 41 closed in all and his way lost; 7 cells, then 7 new gap cells and 1.8 m2. Held 0 in 21 walks on, 13 off. The rule is off in the code.
+- The mended Alt+R check now needs the reason to be Alt+R. The older cw36 results in git also read "why: Alt+R", so they stand.
+
+Not proved (the page says so): the magazine picture in the pack, W at the first picture itself, the HUD's other prompts while dead, the other seeds and gates on this build.
+
+For the Lead:
+- The nose gap stays open. Is that accepted for the director's next play?
+- This build is not the full list of add 240. Does the office's full run wait for the bank and the rifle look?
+
+## Older check
+
 # Check: ONE-WORLD-1, the Lead's five points and my send-backs (Coder 3)
 
 **PASS WITH NOTES.** My send-backs on `044c93a59` and `819bd9abf` are answered. One claim is wider than its test: the walks into seed 2's late gaps mostly never reached them.
