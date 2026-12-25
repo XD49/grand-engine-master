@@ -122,7 +122,7 @@ namespace GE.Survival.Loop.EditorTools
             yield return LookAtFire(); yield return Counted();
             string atDusk = rig.LastWords; float duskLeft = rig.LastLeftS;
             Check(atDusk == S.no, $"1: two logs at dusk, in the open, he looks at the fire: '{atDusk}' ({Line()}; {Fulls()})");
-            Shot("firestatus_1_wood_at_dusk", null, null, "FIRE-STATUS-1: two logs at dusk in the open; the words under the crosshair");
+            Shot("firestatus_1_wood_at_dusk", null, null, "FIRE-STATUS-1: two logs at dusk in the open (the words are on a screen layer this picture does not draw; the gate laid the logs and holds the wind)");
             var far = On(lay + across * (S.lookM + 4f)); yield return Walk(far, 0.4f, 60f); yield return LookAtFire();
             Check(rig.LastWords == "", $"1: from {Flat(pl.position - lay).magnitude:0.0} m, looking at it: no words ('{rig.LastWords}'; close is {S.lookM} m)");
             yield return Walk(stand, 0.35f, 60f); yield return LookAtFire();
@@ -182,14 +182,14 @@ namespace GE.Survival.Loop.EditorTools
             string fed2 = rig.LastWords; float fed2Left = rig.LastLeftS, fed2Dawn = rig.LastToDawnS;
             Check(whyFed != "", $"3: the logs laid on: it counted again at once ('{whyFed}'; counts {counts0} -> {rig.LastCounts})");
             Check(before2 == S.no && fed2 == S.yes, $"3: {burnt / 60f:0.0} min into the night, before the second feeding '{before2}' (holds {before2Left / 60f:0.0} min, dawn in {before2Dawn / 60f:0.0}); two more logs on, behind good walls: '{fed2}' ({Line()}; {Fulls()})");
-            Shot("firestatus_2_fed_again_walls", null, null, "FIRE-STATUS-1: fed a second time behind walls");
+            Shot("firestatus_2_fed_again_walls", null, null, "FIRE-STATUS-1: fed a second time behind walls (the walls are the test's boxes; the gate may have set the clock, see its lines; the words are not drawn on this picture)");
 
             // ===== 4. a gap opened: no again; closed: yes again =====
             var gap = walls[0]; sn.ExtraWalls.Remove(gap); sn.ExtraShare.Remove(gap); gap.gameObject.SetActive(false); Physics.SyncTransforms();
             float tg = Time.time; string gapWords = fed2; while (Time.time - tg < 20f && gapWords == fed2) { gapWords = rig.LastWords; yield return null; }
             float gapS = Time.time - tg, gapLeft = rig.LastLeftS, gapWind = rig.LastWindAtFire; string gapWhy = rig.LastWhy;
             Check(gapWords == S.no, $"4: the upwind wall taken away: '{gapWords}' after {gapS:0.0} s ('{gapWhy}'; wind at the fire {wallWind:0.0} -> {gapWind:0.0} m/s; holds {fed2Left / 60f:0.0} -> {gapLeft / 60f:0.0} min, dawn in {rig.LastToDawnS / 60f:0.0}; {Fulls()})");
-            Shot("firestatus_3_gap_opened", null, null, "FIRE-STATUS-1: the upwind wall gone");
+            Shot("firestatus_3_gap_opened", null, null, "FIRE-STATUS-1: the upwind wall gone (the walls are the test's boxes; the gate may have set the clock, see its lines; the words are not drawn on this picture)");
             gap.gameObject.SetActive(true); sn.ExtraWalls.Add(gap); sn.ExtraShare[gap] = 1f; Physics.SyncTransforms();
             tg = Time.time; string closed = gapWords; while (Time.time - tg < 20f && closed == gapWords) { closed = rig.LastWords; yield return null; }
             Check(closed == S.yes, $"4: the wall set again: '{closed}' after {Time.time - tg:0.0} s ('{rig.LastWhy}')");
@@ -202,6 +202,34 @@ namespace GE.Survival.Loop.EditorTools
             Check(Mathf.Abs(stormWind - 15f * (1f - sh5)) < 0.05f && Mathf.Abs(rig.LastWindAtFire - windWant * (1f - sh5)) < 0.3f, $"5: tonight's wind given as 15 m/s: the count took {stormWind:0.00} m/s at the fire (15 x the {(1f - sh5) * 100f:0}% the walls let in), '{storm}'; given back: {rig.LastWindAtFire:0.00} m/s (the wind now, {windWant:0} m/s), '{rig.LastWords}'");
             var open15 = rig.LastWhole(Fire(), 15f, 7200f); var open6 = rig.LastWhole(Fire(), windWant, 7200f);
             Check(open15.FlameS < open6.FlameS, $"5: the same fire with no walls: flames {open6.FlameS / 60f:0.0} min at {windWant:0} m/s, {open15.FlameS / 60f:0.0} min at 15 m/s");
+
+            // ===== 7 (only with FS_DAWN_S set; it takes the place of 6). The promise itself: a fire that says "Lasts the night" by that many seconds,
+            // behind the walls, left alone until dawn: is there a flame at 07:00? (Systems SYS-COAL-2 5a; the Checker's main owed proof) =====
+            if (float.TryParse(System.Environment.GetEnvironmentVariable("FS_DAWN_S"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float margin7))
+            {
+                bool Flame7() => rig.W.Pieces.Any(p => !p.Held && p.AnyBurning && Flat(p.Mid - lay).magnitude < 3f);
+                // this wood holds longer than a whole night: it burns down, nobody near, until the count says less than a night is left
+                float down = 0f, cyc7 = GE.Survival.One.DayClock.CycleS(clock.S); clock.Paused = false;
+                while (Fire() != null && Full(rig.LastWindAt(Fire())) * 60f > night - 30f && down < 3600f) { yield return Burn(30f, 8f); down += 30f; }
+                clock.Paused = true; yield return LookAtFire(); yield return Counted();
+                if (Fire() == null) { Check(false, "7: the fire went out while it burnt down to a night's worth"); FsDone(); yield break; }
+                float holds7 = Full(rig.LastWindAt(Fire())) * 60f; clock.Set(Mathf.Repeat(cyc7 - Mathf.Max(30f, holds7 - margin7), cyc7)); yield return Counted(); yield return LookAtFire(); yield return Counted();
+                holds7 = Full(rig.LastWindAt(Fire())) * 60f; float dawn7 = rig.LastDawnInS(); string words7 = rig.LastWords; float kw7 = Fire().Kw;
+                Debug.Log($"LOOPC FIRE-STATUS 7: THE GATE SET THE CLOCK to {clock.Face}: dawn in {dawn7 / 60f:0.00} min; it let the fire burn down {down / 60f:0.0} min first; the count (no cap) says the last flame goes out in {holds7 / 60f:0.00} min, that is {holds7 - dawn7:0} s past dawn (asked {margin7:0}); {Line()}");
+                Check(words7 == S.yes, $"7: the words are '{words7}' with the count {holds7 - dawn7:0} s past dawn (yes is from {S.yesPastS} s past dawn)");
+                Shot("firestatus_4_lasts_left_alone", null, null, "FIRE-STATUS-1: says Lasts the night, about to be left alone until dawn (THE GATE SET THE CLOCK; the walls are the test's boxes; the words are not drawn on this picture)");
+                clock.Paused = false; float seen7 = 0f, c7 = 0f, kwDawn = -1f; bool flameDawn = false, dawnSeen = false; string faceDawn = "";
+                while (seen7 < dawn7 + holds7 + 300f)
+                {
+                    yield return Burn(5f, 8f); seen7 += 5f; if (Flame7()) c7 = seen7;
+                    if (!dawnSeen && seen7 >= dawn7) { dawnSeen = true; flameDawn = Flame7(); kwDawn = Fire() != null ? Fire().Kw : 0f; faceDawn = clock.Face; Shot("firestatus_5_at_dawn", null, null, "FIRE-STATUS-1: the same fire at dawn, nobody fed it (THE GATE SET THE CLOCK; the walls are the test's boxes)"); }
+                    if (dawnSeen && seen7 - c7 >= S.flameGoneS) break;
+                }
+                Check(flameDawn, $"7: it said '{words7}' {dawn7 / 60f:0.00} min before dawn and was left alone behind the walls: at dawn (clock {faceDawn}) the fire {(flameDawn ? "has a flame" : "has NO flame")} ({kwDawn:0.0} kW; it was {kw7:0.0} kW when left); its last flame went out {c7 / 60f:0.00} min after it was left, {c7 - dawn7:0} s {(c7 >= dawn7 ? "after" : "BEFORE")} dawn; the count had said {holds7 / 60f:0.00} min ({(holds7 > 0f ? Mathf.Abs(c7 - holds7) / holds7 * 100f : 100f):0}% off)");
+                clock.Paused = true; Debug.Log($"LOOPC FIRE-STATUS at the end: clock {clock.Face}, fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW");
+                foreach (var c in walls) { sn.ExtraWalls.Remove(c); sn.ExtraShare.Remove(c); }
+                FsDone(); yield break;
+            }
 
             // ===== 6. the count against the real burn, in the wind: the gap opened again and left open =====
             sn.ExtraWalls.Remove(gap); sn.ExtraShare.Remove(gap); gap.gameObject.SetActive(false); Physics.SyncTransforms(); yield return Seconds(2.6f); yield return LookAtFire(); yield return Counted();

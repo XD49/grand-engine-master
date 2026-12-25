@@ -1,0 +1,37 @@
+LOOPC the test text switched on for this gate (it was False)
+LOOPC FIRE-STATUS settings: day 20 min, night 10 min; wind eats x(1 + 0.00 per m/s); wood lasts x1.0; burn speed x3.0; close 4.5 m, looking 12 deg, out when no flame for 20 s, yes from 15 s past dawn, a count takes at most 3 ms of a frame
+LOOPC ok: 0: the kindling pile lit with a match (1 tries), by day, open wind 1.2 m/s
+LOOPC FIRE-STATUS fed by the gate (the first feeding, before dusk): 6 sticks of 2.5 cm and 2 logs of 20 cm, 1.0 m, laid on the fire
+LOOPC ok: 1: dusk (19:00), the logs caught after 30 s (burning or embers: 2 of 2); open wind 6.0 m/s (held by the gate at 6), blowing toward (1.0, 0.0); the wind eats the wood x(1 + 0.25 per m/s)
+LOOPC ok: 1: he stands 2.4 m from the fire and looks away: no words ('')
+LOOPC ok: 1: two logs at dusk, in the open, he looks at the fire: 'Will not last the night' (holds 1.0 min, dawn in 10.0 min, wind at the fire 4.8 m/s (shelter 0.08), fire 71.6 kW; the count with no cap: 1.0 min at the wind at the fire now (4.8 m/s); 3.1 min in no wind, 0.8 min in the open wind of 6 m/s)
+LOOPC still firestatus_1_wood_at_dusk: FIRE-STATUS-1: two logs at dusk in the open (the words are on a screen layer this picture does not draw; the gate laid the logs and holds the wind)
+LOOPC ok: 1: from 8.4 m, looking at it: no words (''; close is 4.5 m)
+LOOPC ok: 2: two walls set upwind: the wind at the fire 5.2 -> 0.1 m/s; it counted again ('time'); two logs at dusk now hold 2.5 min (in the open 1.0); the words 'Will not last the night'
+LOOPC ok: 2: two logs at dusk behind good walls: 'Will not last the night' (the night is 10 min; Systems' sum says no: one feeding is not enough; the count with no cap: 2.5 min at the wind at the fire now (0.1 m/s); 2.7 min in no wind, 0.7 min in the open wind of 6 m/s)
+LOOPC FIRE-STATUS trace:  0.0 min after dusk: fire  37.5 kW, 7 pieces hot; the count: holds 2.5 min more
+LOOPC FIRE-STATUS trace:  0.5 min after dusk: fire  28.5 kW, 6 pieces hot, logs hot 2; the count: holds 2.0 min more (from dusk 2.5; at dusk it said 2.5)
+LOOPC FIRE-STATUS trace:  1.0 min after dusk: fire  20.3 kW, 5 pieces hot, logs hot 2; the count: holds 1.5 min more (from dusk 2.5; at dusk it said 2.5)
+LOOPC FIRE-STATUS trace:  1.5 min after dusk: fire  15.3 kW, 5 pieces hot, logs hot 2; the count: holds 1.0 min more (from dusk 2.5; at dusk it said 2.5)
+LOOPC FIRE-STATUS fed by the gate (the second feeding): 2 logs of 20 cm, 1.0 m, laid on the fire
+LOOPC FIRE-STATUS the count's step: 0.1 s (the fire's own) last flame 3049 s, heat 3069 s, 1875 ms; 0.5 s: 3048 s, 3068 s, 434 ms; 1 s: 3044 s, 3064 s, 186 ms
+LOOPC FIRE-STATUS THE GATE SET THE CLOCK: dawn in 28.4 min (the night's own hour had it 7.1 min away; this wood holds 50.7 min behind the walls, 15.9 in the open wind)
+LOOPC ok: 3: behind the walls the fed fire flames longer in the count than in the open wind (no cap: 15.9 -> 50.7 min)
+LOOPC ok: 3 (Systems 5a, full walls): the count takes only the wind at the fire: no wind at the fire gives 3196 s whatever the open wind (3196 s)
+LOOPC ok: 3: the logs laid on: it counted again at once ('fuel was put on or taken off'; counts 98 -> 142)
+LOOPC ok: 3: 1.5 min into the night, before the second feeding 'Will not last the night' (holds 1.0 min, dawn in 8.5); two more logs on, behind good walls: 'Lasts the night' (holds 28.7 min, dawn in 28.4 min, wind at the fire 0.1 m/s (shelter 0.98), fire 41.5 kW; the count with no cap: 50.7 min at the wind at the fire now (0.1 m/s); 53.2 min in no wind, 15.9 min in the open wind of 6 m/s)
+LOOPC still firestatus_2_fed_again_walls: FIRE-STATUS-1: fed a second time behind walls (the walls are the test's boxes; the gate may have set the clock, see its lines; the words are not drawn on this picture)
+LOOPC ok: 4: the upwind wall taken away: 'Will not last the night' after 2.9 s ('the wind at the fire changed'; wind at the fire 0.1 -> 5.7 m/s; holds 28.7 -> 16.6 min, dawn in 28.4; the count with no cap: 16.5 min at the wind at the fire now (5.7 m/s); 53.1 min in no wind, 15.9 min in the open wind of 6 m/s)
+LOOPC still firestatus_3_gap_opened: FIRE-STATUS-1: the upwind wall gone (the walls are the test's boxes; the gate may have set the clock, see its lines; the words are not drawn on this picture)
+LOOPC ok: 4: the wall set again: 'Lasts the night' after 1.8 s ('the wind at the fire changed')
+LOOPC ok: 5: tonight's wind given as 15 m/s: the count took 0.37 m/s at the fire (15 x the 2% the walls let in), 'Lasts the night'; given back: 0.15 m/s (the wind now, 6 m/s), 'Lasts the night'
+LOOPC ok: 5: the same fire with no walls: flames 15.9 min at 6 m/s, 7.5 min at 15 m/s
+LOOPC FIRE-STATUS 7: THE GATE SET THE CLOCK to 22:21: dawn in 7.20 min; it let the fire burn down 38.5 min first; the count (no cap) says the last flame goes out in 8.60 min, that is 84 s past dawn (asked 120); holds 7.5 min, dawn in 7.2 min, wind at the fire 0.1 m/s (shelter 0.98), fire 9.3 kW
+LOOPC ok: 7: the words are 'Lasts the night' with the count 84 s past dawn (yes is from 15 s past dawn)
+LOOPC still firestatus_4_lasts_left_alone: FIRE-STATUS-1: says Lasts the night, about to be left alone until dawn (THE GATE SET THE CLOCK; the walls are the test's boxes; the words are not drawn on this picture)
+LOOPC still firestatus_5_at_dawn: FIRE-STATUS-1: the same fire at dawn, nobody fed it (THE GATE SET THE CLOCK; the walls are the test's boxes)
+LOOPC ok: 7: it said 'Lasts the night' 7.20 min before dawn and was left alone behind the walls: at dawn (clock 07:17) the fire has a flame (5.7 kW; it was 9.3 kW when left); its last flame went out 7.92 min after it was left, 43 s after dawn; the count had said 8.60 min (8% off)
+LOOPC FIRE-STATUS at the end: clock 07:55, fire 5.1 kW
+LOOPC the test text switch is back to False
+LOOPC errors logged: 0
+LOOPC GATE PASSED
