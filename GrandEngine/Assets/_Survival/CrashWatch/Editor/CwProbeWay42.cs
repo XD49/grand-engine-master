@@ -145,7 +145,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"        overlap recovery set back to {cc.enableOverlapRecovery}");
         }
         // walk a list of points with W held and the mouse on the next point; held = under 0.3 m in 2.5 s
-        static bool walkThrough42; static int walkHeld42; static float walkS42;
+        static bool walkThrough42; static int walkHeld42; static float walkS42, tr42;
         static IEnumerator Walk42(List<Vector3> pts, float maxS, string what, bool pushTest)
         {
             var pl = T.Player.transform; var cam = T.Camera; walkThrough42 = false; walkHeld42 = 0; float t0 = Time.time, progT = Time.time; var progAt = pl.position; int k = 0; bool tested = false;
@@ -155,6 +155,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var me = pl.position; while (k < pts.Count - 1 && Flat(pts[k] - me).magnitude < 0.45f) k++;
                 if (k == pts.Count - 1 && Flat(pts[k] - me).magnitude < 0.35f) { walkThrough42 = true; break; }
                 Aim30(cam, pts[k] + Vector3.up * 1.2f, 30f); Note42(pl, cc42, pts[k]);
+                if (Cw42o && Time.time - tr42 > 1f) { tr42 = Time.time; var dd = pts[k] - cam.transform.position; float yw = Mathf.Atan2(dd.x, dd.z) * Mathf.Rad2Deg; var v = Flat(cc42.velocity);
+                    Say($"      t+{Time.time - t0:0} s at {P42(me)}: point {k}/{pts.Count}, {Flat(pts[k] - me).magnitude:0.0} m to it; camera yaw {cam.Yaw:0} want {yw:0} (off {Mathf.DeltaAngle(cam.Yaw, yw):0}), pitch {cam.Pitch:0}; speed {v.magnitude:0.00} m/s heading {(v.magnitude > 0.05f ? (Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg).ToString("0") : "-")}; W {Keyboard.current?.wKey.isPressed}, cc on {cc42.enabled}, grounded {cc42.isGrounded}, timeScale {Time.timeScale}"); }
                 if (Flat(me - progAt).magnitude > 0.3f) { progAt = me; progT = Time.time; }
                 else if (Time.time - progT > 2.5f)
                 {
