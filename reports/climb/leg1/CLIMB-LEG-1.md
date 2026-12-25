@@ -4,9 +4,9 @@ The director, 24 December, on the sleeper world. Coder 6, 25 December.
 
 ## Weak points first
 
-1. **He now climbs slopes he could not take hold of before.** Of 24 slopes round his start (39 to 56 degrees), bare hands held 4 before in run 2 and 5 in the run shown here, and hold 24 now. This is the climb's own rule (bare hands to 60 degrees), which the fault was hiding. It changes how the crash world plays, and it follows the director's rule of 22 December: bare hands climb to 60 degrees.
-2. **In two of three runs he took hold on 1 of the 24 slopes and then stood still, W held.** Run 2 (`../runs/crash_world_run2.txt`, p11, 45 degrees) held till the test ended. The run shown on this page (`crash_world_run.txt`) does not have it. All four limbs are planted and he goes up 0.17 m. In run 1, with an earlier form of the fix, it was another slope (p09, 39 degrees, 0.62 m up; `../runs/crash_world_run1_first_fix.txt`). I have not found the reason. It may be the sticking at small steps already named in CLIMB-ROCK-1.
-3. **The 24 slopes are not a fair sample.** They are the first 24 places that he holds with the fix on. So "24 of 24" says nothing about slopes in general. The honest count is 31 held of 101 steep places tried.
+1. **26 more slopes near his start can be climbed bare-handed: 31 now, 5 before, of 101 steep places.** No limit was changed. It is the director's rule of 22 December (60 degrees), which the fault was hiding. See "Which slopes change".
+2. **Standing still with W held: explained in the 4 cases caught, not in the 2 old ones.** See "He takes hold and stands still".
+3. **The 24 slopes in the table of numbers are not a fair sample.** They are the first 24 that he holds with the fix on. The count of all 101 is the honest one.
 4. **The kick is not proved to be the very one the director saw.** I found it by walking the test round his start. It fits his words, and I found no kick on the 22 ledge climbs.
 5. **One wheel (0.92 m) is still not climbed**, before or after. He walks further down past it now (-1.96 m, was -0.63 m). Not looked into.
 6. **The full climb gate was red in 2 of 3 runs with the fix.** I read it as chance; the reasons are under Checks.
@@ -37,6 +37,30 @@ The director, 24 December, on the sleeper world. Coder 6, 25 December.
 - Of the 22 ledge climbs, 18 go up the same height as before. Two differ by 4 cm or less. One panel (0.79 m) was refused and is climbed now. The last is the wheel in weak point 5.
 - The ledges with the fix off are in `../runs/crash_ledges_fix_off.txt`, with it on in `crash_world_run.txt`.
 - After 101 times put down, physics still let him through all 4 unseen bodies.
+
+## Which slopes change
+
+All 101 steep places within about 45 m of his start, tried with the fix off and on (`../runs/slopes_count_all101.txt`). The slope is the ground's, over 1.5 m; the face under his hands can be steeper.
+
+| slope | places | held, fix off | held, fix on |
+|---|---|---|---|
+| under 42 degrees | 19 | 4 | 8 |
+| 42 to 50 | 30 | 1 | 21 |
+| 50 to 60 | 8 | 0 | 2 |
+| 60 and over | 44 | 0 | 0 |
+
+- The limits in the code: he walks to 42 degrees, bare hands hold to 60 (`bareTo`, with 1 to 2 degrees of slack), steeper needs the gear. The fix touches none of them.
+- The steepest face he held at any moment: 61.0 degrees with the fix, 56.4 without.
+- Why he was refused before: "too steep for bare hands (180 deg)". No slope is 180 degrees; it is the underside of the unseen capsule.
+
+## He takes hold and stands still
+
+Every slope that he holds, tried again and again from places a little beside it and turned a little: 4 cases in 443 tries (155 and 288).
+
+- **2 cases are the 60 degree rule.** The face above him is 62 degrees, so he stops there and says so. Both are the same place. (`../runs/slopes_standing_still.txt`)
+- **2 cases are a fault of the test.** The test held W, but the game was told no key. He went on when W was pressed again. Why the key was lost is not known; Unity had no focus at that moment.
+- The two older cases (0.17 m up on 45 degrees in run 2, `../runs/crash_world_run2.txt`; 0.62 m up on 39 degrees in run 1, `../runs/crash_world_run1_first_fix.txt`) look like the lost key, for he gave no reason. Those runs did not write down the keys, so it is not proved.
+- The sticking at small steps on Art's crag (CLIMB-ROCK-1) is another matter and is still open.
 
 ## The wrong speed number (the Lead's clue)
 

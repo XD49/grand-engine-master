@@ -1,0 +1,124 @@
+HUD1 the climber: gear False, slopes without gear True, hands state False
+HUD1 round his start (45 m): 137 places with a ledge, 101 places at the foot of steep ground
+HUD1 the rule: walks to 42 deg, bare hands to 60 deg (S.bareTo), steeper needs the gear
+HUD1 c001 46 deg, fix on: HELD, the face at first 54 deg, at most 54; note: 
+HUD1 c002 46 deg, fix on: HELD, the face at first 54 deg, at most 54; note: 
+HUD1 c003 46 deg, fix on: HELD, the face at first 54 deg, at most 54; note: 
+HUD1 c004 46 deg, fix on: HELD, the face at first 54 deg, at most 54; note: 
+HUD1 c005 46 deg, fix on: HELD, the face at first 55 deg, at most 55; note: 
+HUD1 c006 45 deg, fix on: HELD, the face at first 53 deg, at most 53; note: 
+HUD1 c007 46 deg, fix on: HELD, the face at first 55 deg, at most 55; note: 
+HUD1 c008 45 deg, fix on: HELD, the face at first 53 deg, at most 53; note: 
+HUD1 c009 39 deg, fix on: HELD, the face at first 53 deg, at most 53; note: no hold below: nothing to hold
+HUD1 c010 46 deg, fix on: HELD, the face at first 55 deg, at most 55; note: 
+HUD1 c011 45 deg, fix on: HELD, the face at first 53 deg, at most 53; note: 
+HUD1 c012 46 deg, fix on: HELD, the face at first 55 deg, at most 55; note: 
+HUD1 c013 41 deg, fix on: HELD, the face at first 54 deg, at most 54; note: no hold below: nothing to hold
+HUD1 c014 44 deg, fix on: HELD, the face at first 52 deg, at most 52; note: 
+HUD1 c015 47 deg, fix on: HELD, the face at first 54 deg, at most 54; note: 
+HUD1 c016 43 deg, fix on: HELD, the face at first 52 deg, at most 52; note: 
+HUD1 c017 44 deg, fix on: HELD, the face at first 56 deg, at most 56; note: no hold below: nothing to hold
+HUD1 c018 48 deg, fix on: HELD, the face at first 55 deg, at most 55; note: 
+HUD1 c019 45 deg, fix on: HELD, the face at first 53 deg, at most 53; note: 
+HUD1 c020 49 deg, fix on: HELD, the face at first 57 deg, at most 57; note: 
+HUD1 c021 44 deg, fix on: HELD, the face at first 52 deg, at most 52; note: 
+HUD1 c022 54 deg, fix on: HELD, the face at first 58 deg, at most 59; note: no hold below: nothing to hold
+HUD1 c023 44 deg, fix on: HELD, the face at first 51 deg, at most 52; note: 
+HUD1 c024 38 deg, fix on: not held; note: no hold: too steep for bare hands (62 deg)
+HUD1 c025 56 deg, fix on: HELD, the face at first 60 deg, at most 61; note: no hold below: nothing to hold
+HUD1 c026 43 deg, fix on: HELD, the face at first 50 deg, at most 51; note: 
+HUD1 c027 43 deg, fix on: not held; note: no hold: too steep for bare hands (62 deg)
+HUD1 c028 59 deg, fix on: not held; note: no hold: too steep for bare hands (61 deg)
+HUD1 c029 42 deg, fix on: HELD, the face at first 49 deg, at most 50; note: no hold below: nothing to hold
+HUD1 c030 47 deg, fix on: not held; note: no hold: too steep for bare hands (64 deg)
+HUD1 c031 62 deg, fix on: not held; note: no hold: too steep for bare hands (63 deg)
+HUD1 c032 38 deg, fix on: HELD, the face at first 46 deg, at most 50; note: no hold below: nothing to hold
+HUD1 c033 41 deg, fix on: HELD, the face at first 49 deg, at most 49; note: 
+HUD1 c034 51 deg, fix on: not held; note: no hold: too steep for bare hands (66 deg)
+HUD1 c035 65 deg, fix on: not held; note: no hold: too steep for bare hands (64 deg)
+HUD1 c036 40 deg, fix on: not held; note: no hold: too steep for bare hands (61 deg)
+HUD1 c037 40 deg, fix on: HELD, the face at first 47 deg, at most 48; note: no hold below: nothing to hold
+HUD1 c038 39 deg, fix on: HELD, the face at first 49 deg, at most 53; note: 
+HUD1 c039 55 deg, fix on: not held; note: no hold: too steep for bare hands (68 deg)
+HUD1 c040 68 deg, fix on: not held; note: no hold: too steep for bare hands (67 deg)
+HUD1 c041 45 deg, fix on: not held; note: no hold: too steep for bare hands (64 deg)
+HUD1 c042 40 deg, fix on: HELD, the face at first 48 deg, at most 48; note: no hold below: nothing to hold
+HUD1 c043 41 deg, fix on: not held; note: no hold: too steep for bare hands (70 deg)
+HUD1 c044 58 deg, fix on: not held; note: no hold: too steep for bare hands (70 deg)
+HUD1 c045 70 deg, fix on: not held; note: no hold: too steep for bare hands (69 deg)
+HUD1 c046 49 deg, fix on: not held; note: no hold: too steep for bare hands (67 deg)
+HUD1 c047 40 deg, fix on: HELD, the face at first 46 deg, at most 46; note: no hold below: nothing to hold
+HUD1 c048 42 deg, fix on: not held; note: no hold: too steep for bare hands (72 deg)
+HUD1 c049 62 deg, fix on: not held; note: no hold: too steep for bare hands (72 deg)
+HUD1 c050 72 deg, fix on: not held; note: no hold: too steep for bare hands (70 deg)
+HUD1 c051 53 deg, fix on: not held; note: no hold: too steep for bare hands (69 deg)
+HUD1 c052 39 deg, fix on: not held; note: no hold below: nothing to hold
+HUD1 c053 42 deg, fix on: not held; note: no hold: too steep for bare hands (75 deg)
+HUD1 c054 64 deg, fix on: not held; note: no hold: too steep for bare hands
+HUD1 c055 74 deg, fix on: not held; note: no hold: too steep for bare hands (72 deg)
+HUD1 c056 57 deg, fix on: not held; note: no hold: too steep for bare hands (71 deg)
+HUD1 c057 66 deg, fix on: not held; note: no hold: too steep for bare hands (75 deg)
+HUD1 c058 75 deg, fix on: not held; note: no hold: too steep for bare hands (74 deg)
+HUD1 c059 60 deg, fix on: not held; note: no hold: too steep for bare hands (73 deg)
+HUD1 c060 42 deg, fix on: not held; note: no hold: too steep for bare hands (76 deg)
+HUD1 c061 68 deg, fix on: not held; note: no hold: too steep for bare hands
+HUD1 c062 76 deg, fix on: not held; note: no hold: too steep for bare hands
+HUD1 c063 63 deg, fix on: not held; note: no hold: too steep for bare hands
+HUD1 c064 42 deg, fix on: not held; note: no hold: too steep for bare hands (79 deg)
+HUD1 c065 70 deg, fix on: not held; note: no hold: too steep for bare hands (78 deg)
+HUD1 c066 77 deg, fix on: not held; note: no hold: too steep for bare hands
+HUD1 c067 65 deg, fix on: not held; note: no hold: too steep for bare hands
+HUD1 c068 39 deg, fix on: not held; note: no hold: too steep for bare hands (80 deg)
+HUD1 c069 72 deg, fix on: not held; note: no hold: too steep for bare hands (62 deg)
+HUD1 c070 78 deg, fix on: not held; note: no hold: too steep for bare hands
+HUD1 c071 67 deg, fix on: not held; note: no hold: too steep for bare hands (77 deg)
+HUD1 c072 73 deg, fix on: not held; note: no hold: too steep for bare hands (63 deg)
+HUD1 c073 79 deg, fix on: not held; note: no hold: too steep for bare hands (61 deg)
+HUD1 c074 70 deg, fix on: not held; note: no hold: too steep for bare hands
+HUD1 c075 74 deg, fix on: not held; note: no hold: too steep for bare hands (65 deg)
+HUD1 c076 80 deg, fix on: not held; note: no hold: too steep for bare hands (63 deg)
+HUD1 c077 72 deg, fix on: not held; note: no hold: too steep for bare hands (62 deg)
+HUD1 c078 75 deg, fix on: not held; note: no hold: too steep for bare hands (67 deg)
+HUD1 c079 81 deg, fix on: not held; note: no hold: too steep for bare hands (64 deg)
+HUD1 c080 73 deg, fix on: not held; note: no hold: too steep for bare hands (63 deg)
+HUD1 c081 40 deg, fix on: not held; note: no hold: too steep for bare hands (64 deg)
+HUD1 c082 77 deg, fix on: not held; note: no hold: too steep for bare hands (68 deg)
+HUD1 c083 81 deg, fix on: not held; note: no hold: too steep for bare hands (66 deg)
+HUD1 c084 74 deg, fix on: not held; note: no hold: too steep for bare hands (65 deg)
+HUD1 c085 42 deg, fix on: not held; note: no hold: too steep for bare hands (65 deg)
+HUD1 c086 77 deg, fix on: not held; note: no hold: too steep for bare hands (69 deg)
+HUD1 c087 82 deg, fix on: not held; note: no hold below: nothing to hold
+HUD1 c088 75 deg, fix on: not held; note: no hold: too steep for bare hands (67 deg)
+HUD1 c089 41 deg, fix on: not held; note: no hold: too steep for bare hands (67 deg)
+HUD1 c090 78 deg, fix on: not held; note: no hold: too steep for bare hands (69 deg)
+HUD1 c091 82 deg, fix on: not held; note: no hold: too steep for bare hands (68 deg)
+HUD1 c092 76 deg, fix on: not held; note: no hold: too steep for bare hands (68 deg)
+HUD1 c093 43 deg, fix on: not held; note: no hold: too steep for bare hands (68 deg)
+HUD1 c094 78 deg, fix on: not held; note: no hold: too steep for bare hands (70 deg)
+HUD1 c095 82 deg, fix on: not held; note: no hold: too steep for bare hands (69 deg)
+HUD1 c096 77 deg, fix on: not held; note: no hold: too steep for bare hands (69 deg)
+HUD1 c097 44 deg, fix on: not held; note: no hold: too steep for bare hands (69 deg)
+HUD1 c098 79 deg, fix on: not held; note: no hold: too steep for bare hands (70 deg)
+HUD1 c099 82 deg, fix on: not held; note: no hold: too steep for bare hands (69 deg)
+HUD1 c100 77 deg, fix on: not held; note: no hold: too steep for bare hands (69 deg)
+HUD1 c101 45 deg, fix on: not held; note: no hold: too steep for bare hands (69 deg)
+HUD1 COUNT 0 to 42 deg: 19 places; held with the fix off 0, on 9; new 9, lost 0
+HUD1 COUNT 42 to 50 deg: 30 places; held with the fix off 0, on 21; new 21, lost 0
+HUD1 COUNT 50 to 60 deg: 8 places; held with the fix off 0, on 2; new 2, lost 0
+HUD1 COUNT 60 to 90 deg: 44 places; held with the fix off 0, on 0; new 0, lost 0
+HUD1 COUNT the steepest face he held: fix off 0.0 deg, on 61.1 deg
+HUD1 STILL at 2.6 s, up 0.15 m: note 'on the wall: 61 deg', way 'no top here: his hand finds nothing'; the key W False, he is told (0.00, 1.00), input on True, view -104, 1 1 1 0 w 1.0/0.0/0.0/0.0/0.0 ph 0.38/0.00 dist 0.34
+HUD1       Now On, P (21.39, 14.54, -146.05), N (0.88, 0.48, 0.05), U (-0.48, 0.88, -0.03), inT 1.883332, outW 1, stuckT 1.233333, noTop True, auto False, autoAt (0.00, 0.00, 0.00), keyKept True, flip False, topView False, full False, edgeTake False, skid 0, playT 0, phV 0.3783341, rules Player (GE.Survival.Move.MoveBody), yaw -93.46078
+HUD1       story (9 changes): 44: told (0.00, 1.00) 'on the wall: 60 deg' On noTop False keyboard GateKeyboard, P (21.47, 14.41, -146.14) | 83: told (0.00, 1.00) 'on the wall: 61 deg' On noTop False keyboard GateKeyboard, P (21.37, 14.58, -146.07) | 84: told (0.00, 1.00) 'too steep for bare hands (62 deg)' On noTop False keyboard GateKeyboard, P (21.37, 14.58, -146.07) | 103: told (0.00, 1.00) 'on the wall: 61 deg' On noTop False keyboard GateKeyboard, P (21.37, 14.58, -146.07) | 104: told (0.00, 1.00) 'too steep for bare hands (62 deg)' On noTop False keyboard GateKeyboard, P (21.37, 14.58, -146.07) | 110: told (0.00, 1.00) 'on the wall: 61 deg' On noTop False keyboard GateKeyboard, P (21.37, 14.58, -146.06) | 113: told (0.00, 1.00) 'on the wall: 61 deg' On noTop True keyboard GateKeyboard, P (21.37, 14.58, -146.06) | 124: told (0.00, 1.00) 'too steep for bare hands (62 deg)' On noTop True keyboard GateKeyboard, P (21.37, 14.58, -146.08) | 151: told (0.00, 1.00) 'on the wall: 61 deg' On noTop True keyboard GateKeyboard, P (21.37, 14.58, -146.08)
+HUD1       keyboards: Keyboard, GateKeyboard (current); the test holds W: True; focus False
+HUD1       the key let go and pressed again: 0.10 m on, note 'on the wall: 61 deg', way 'no top here: his hand finds nothing'
+HUD1    that was c025 56 deg, -0.24 m aside, turned -14 deg
+HUD1 STILL at 3.0 s, up 0.52 m: note 'on the wall: 53 deg', way 'no top here: his hand finds nothing'; the key W False, he is told (0.00, 0.00), input on True, view -90, 1 1 1 1 w 1.0/0.0/0.0/0.0/0.0 ph 0.70/0.00 dist 0.47
+HUD1       Now On, P (21.00, 14.73, -139.42), N (0.80, 0.60, 0.02), U (-0.60, 0.80, -0.01), inT 2.033332, outW 1, stuckT 0, noTop False, auto False, autoAt (0.00, 0.00, 0.00), keyKept False, flip False, topView False, full False, edgeTake False, skid 0, playT 0, phV 0.7012503, rules Player (GE.Survival.Move.MoveBody), yaw -91.24194
+HUD1       story (3 changes): 58: told (0.00, 1.00) 'on the wall: 54 deg' On noTop False keyboard GateKeyboard, P (21.25, 14.39, -139.56) | 102: told (0.00, 1.00) 'on the wall: 53 deg' On noTop False keyboard GateKeyboard, P (21.06, 14.64, -139.45) | 107: told (0.00, 0.00) 'on the wall: 53 deg' On noTop False keyboard GateKeyboard, P (21.00, 14.73, -139.42)
+HUD1       keyboards: Keyboard, GateKeyboard (current); the test holds W: True; focus False
+HUD1       the key let go and pressed again: 0.90 m on, note 'on the wall: 51 deg', way 'no top here: his hand finds nothing'
+HUD1    that was c015 47 deg, +0.00 m aside, turned 0 deg
+HUD1 STILL: 2 of 288 tries
+HUD1    ok   errors logged: 0 
+HUD1 GATE PASSED
