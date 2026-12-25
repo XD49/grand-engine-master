@@ -19,7 +19,7 @@ Two layouts by one hand do not prove "never". They prove that the kit does not f
 7. The hall roof is one flat white sheet from above.
 8. The ground is a hillside made for this picture. It is not the game's land.
 9. There are no enemies and no sign of our dead in it.
-10. Nobody has walked it. The routes were tested cell by cell in a script, and the free heights only by the measured sizes.
+10. Nobody has walked it. The routes were tested by the script `check_routes.py`, and the free heights only by the measured sizes.
 
 ## The flow of the metal
 
@@ -63,6 +63,11 @@ He never has to step over an open channel here.
 | Court and gates | No metal |
 
 The lowest place he walks through is the archway under the trough, 2.40 m. The doorways leave 2.65 m at their corners.
+
+## Mended after a finer test
+
+1. A stack of blanks left less than 1 m to the far side of the casting hall. It is gone from there.
+2. Two stacks stuck 10 to 20 cm into walls and into the press. They moved.
 
 ## Pieces I lacked
 

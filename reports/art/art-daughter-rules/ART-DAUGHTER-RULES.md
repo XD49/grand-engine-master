@@ -9,7 +9,7 @@ These are the rules I followed by hand in both daughters, written so a generator
 3. The rules make a daughter that works. They do not make one that looks good; that was judged by eye.
 4. No rule covers enemies, loot or our dead.
 5. Nobody has walked either daughter.
-6. A script tested part of the checks in section 9. It found three faults in the first daughter that I had missed by eye, so the checks matter more than the rules.
+6. A script tested part of the checks in section 9. It found faults in both daughters that I had missed by eye, so the checks matter more than the rules.
 
 ## 1. The grid
 
@@ -57,7 +57,7 @@ In, melt, cast, join, out. Every daughter has all five, once each, in this order
 | Whole ground, cells, without ramps outside | 23 x 19, and the stack behind | 22 x 24 |
 | Halls, outside | 12 x 12 | 10 x 10 and 10 x 8 |
 | Free ground beside the heart, but for its flue side | 2 m at the least | 2 m at the least |
-| Floor squares (2 x 2) to one pier | 9 | 12.5 and 16 |
+| Floor squares (2 x 2) to one pier | 9 | 12.5 and 20 |
 | Doors to a hall | 2 | 2 |
 
 A pier never stands on a square with a channel or a mould, and never in the only free cell beside one.
@@ -102,8 +102,10 @@ The heart and the stack were the same in both, and that is the weakest part. The
 4. Every hall is closed: walls, corners and doors make a full ring, with a roof over it.
 5. No block, wall or floor hangs in the air on the downhill side.
 
-The script ran checks 1, 3 and 5; for 3 it tested the routes but not the heights, and it ran 5 on the second only. Checks 2 and 4 were done by eye.
+6. Slag and stacks of blanks count as walls in check 3, and the way must be 1 m wide. No blank stands inside another piece.
 
-Both daughters pass now, but for the first one's pots, which check 2 would refuse.
+`ArtSource/Buildings/TwoSides/v03/check_routes.py` runs checks 1, 3, 5 and 6 on both layouts. It does not test the free heights. Checks 2 and 4 were done by eye.
 
-If one check fails, throw the layout away and make another. Do not patch it.
+Both daughters pass the script now. The first one's pots have no supply, so check 2 would refuse it.
+
+A generator that fails a check should throw the layout away and make another, and not patch it. That is for a generator only. By hand I patched both daughters.

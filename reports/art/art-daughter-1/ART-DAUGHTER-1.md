@@ -4,14 +4,14 @@ It is built from the poured kit only, plus cast blanks and slag as loose props. 
 
 ## Weak points first
 
-1. The yard is empty and dark. It has one slag heap on each side and nothing else to do or to hide behind.
+1. The yard is empty and dark. It has one small slag heap on each side and nothing else to do or to hide behind.
 2. The way in is almost black at night. Only the hall glows, so a player would go to the way out first.
 3. The melt pots have no visible supply. The metal channel passes them and does not feed them.
 4. The hall roof has a hole of 4 x 4 m over the press. The Lead ruled that it stays.
 5. Snow still lies on the ramps and wall tops in hard patches.
 6. The heart is plain steel up close and needs one strong detail.
 7. There are no enemies and no sign of our dead in it yet.
-8. Nobody has walked it. The routes were tested cell by cell in a script, and the free heights only by the measured sizes.
+8. Nobody has walked it. The routes were tested by the script `check_routes.py`, and the free heights only by the measured sizes.
 
 ## The flow of the metal
 
@@ -44,6 +44,7 @@ He never has to step over an open channel here.
 | Room | His way past the metal |
 |---|---|
 | Yard | The short channel from the heart to the hall is under a lid from end to end |
+| Yard, slag heaps | Some lumps glow. Treat them as hot until the Lead rules. He passes each heap on the ramp side, over 1 m wide |
 | Hall | The channel cuts it in two. Both parts open on both doors, and the channel is under a lid at both doors |
 | Outside the south gate | The channel is under a lid for the first 2 m, then open for 4 m. He walks in beside it over the lid |
 
@@ -65,6 +66,11 @@ The earlier page said that he could pass everywhere. That was wrong in three pla
 1. The channel lay open right up to the south gate, so he had to tread on it to come in. It is under a lid there now.
 2. A pier beside the gate closed the way to the west part of the hall. It moved.
 3. A pier in the north-east closed the way round the turn of the channel. It moved too.
+
+After the Checker's next notes, two more things moved:
+
+1. The slag heaps left less than 0.9 m beside the ramps. They are smaller and stand by the outer walls now.
+2. The moved pier stood in a stack of blanks. The stack moved.
 
 ## Mended after the Checker's notes
 
