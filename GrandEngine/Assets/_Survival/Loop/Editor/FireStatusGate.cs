@@ -27,7 +27,7 @@ namespace GE.Survival.Loop.EditorTools
             sealed class Shade : IWoodSnow { public IWoodSnow Of; public bool High; public float SurfaceAt(Vector2 p) => High ? Of.SurfaceAt(p) : -1e6f; public float Melt(Vector2 p, float r, float m) => 0f; public float ShelterAt(Vector2 p) => Of.ShelterAt(p); }
             struct Row { public float T, Wind; public Vector2 To; public string Who; public Dictionary<int, (Vector3 a, Vector3 b)> At; public float Kg, Kw; public int Flaming; }
             readonly WoodFireRig rig; readonly GE.Survival.Snow.SnowRig sn; readonly float t0, wind; readonly List<Row> rows = new List<Row>(); readonly HashSet<int> ids; readonly Vector3 at; readonly WoodFire[] f = new WoodFire[6];
-            static readonly string[] names = { "as the count did it before 12-26", "+ each piece's own shelter", "+ the wind as it blew", "+ the wood moved as it moved", "+ moved, in steps as small as the game's", "+ moved, and the real snow's height (read only)" };
+            static readonly string[] names = { "as the count did it before 12-26", "+ each piece's own shelter", "+ the wind as it blew", "+ the wood moved as it moved", "+ moved, in steps of 1/30 s", "+ moved, and the real snow's height (read only)" };
             public Why6(WoodFireRig rig, GE.Survival.Snow.SnowRig sn, WoodGroup g, float wind)
             {
                 this.rig = rig; this.sn = sn; this.wind = wind; at = g.At; t0 = Time.time; for (int i = 0; i < f.Length; i++) { f[i] = rig.LastStart(g, wind, 7200f).F; f[i].Snow = i >= 1 ? new Shade { Of = rig.W.Snow, High = i == 5 } : null; } ids = new HashSet<int>(f[0].Pieces.Select(p => p.Id));
