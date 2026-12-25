@@ -16,29 +16,44 @@ def far(p,sea,N,TOL,REACH):   # from every point: the farthest later point where
         lo=np.maximum.accumulate(u-h); hi=np.minimum.accumulate(u+h); g=np.flatnonzero((u>=lo-1e-9)&(u<=hi+1e-9)&(r>TOL))
         if len(g): e=g[np.argmax(r[g])]; O.append((A,A+1+int(e)))
     return O
-def curve(p,sea,TOL=10.,RMIN=300.,LMIN=300.):   # LD-GIANT-5: the longest pieces that stay within TOL of one circle of RMIN or wider (a smaller circle is a hill, not an arc) and turn less than half way round. Length is along the border
-    N=len(p); l=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]; m=p.mean(0); x,y=(p-m).T/1000.; z=x*x+y*y; one=np.ones(N); S=[np.r_[0,np.cumsum(v)] for v in(one,x,y,x*x,x*y,y*y,x*z,y*z,z)]; O=[]; stop=np.r_[np.flatnonzero(sea),N]
-    def fit(a,b):
-        n,sx,sy,xx,xy,yy,xz,yz,zz=[s[b]-s[a] for s in S]
-        try: u,v,w=np.linalg.solve([[xx,xy,sx],[xy,yy,sy],[sx,sy,n]],[xz,yz,zz])
-        except np.linalg.LinAlgError: return False
-        cx,cy=u/2,v/2; r2=w+cx*cx+cy*cy
-        if r2<=0: return False
-        r=r2**.5; return r*1000>=RMIN and l[b-1]-l[a]<np.pi*r*1000 and np.abs(np.hypot(x[a:b]-cx,y[a:b]-cy)-r).max()*1000<=TOL
-    for a in range(N):
-        if sea[a]: continue
-        end=int(stop[np.searchsorted(stop,a)]); lo=int(np.searchsorted(l,l[a]+LMIN))+1; best=0
-        while lo<=min(end,N):   # steps of two points: a fit may fail once and hold again farther on
-            if fit(a,lo): best=lo; miss=0
-            elif best and miss>10: break
-            elif not best: break
-            else: miss+=1
-            lo+=2
-        if best: O.append((float(l[best-1]-l[a]),a,best-1))
+def cheb(A,y,idx):   # the closest fit: least largest miss of A*v against y, by exchange of one point at a time. Returns v
+    m,n=A.shape; idx=list(idx)
+    for _ in range(60):
+        R=A[idx]; u=np.linalg.svd(R.T)[2][-1]; e=float(u@y[idx])/max(np.abs(u).sum(),1e-12); g=np.sign(u); g[g==0]=1; v=np.linalg.lstsq(R,y[idx]-e*g,rcond=None)[0]; r=y-A@v; w=int(np.abs(r).argmax())
+        if abs(r[w])<=abs(e)*(1+1e-4)+1e-9 or w in idx: break
+        s=np.sign(r[w])*np.sign(e if e else 1); lam=u*(1 if u@y[idx]*e>=0 else -1)*np.sign(e if e else 1); sg=np.sign(r[w]); mu=np.linalg.lstsq(R.T,sg*A[w],rcond=None)[0]; al=np.abs(u); D=np.where(e>=0,1,-1)*g   # which point leaves: the dual ratio test
+        q=mu*D; ok=q>1e-12
+        if not ok.any(): break
+        idx[int(np.where(ok,al/np.where(ok,q,1),np.inf).argmin())]=w
+    return v
+def miss(q,RMIN=300.):   # the largest distance, m, of the points q from the closest circle of RMIN or wider (a line counts too)
+    m=q.mean(0); D=q-m; ux,uy=np.linalg.eigh(D.T@D)[1][:,1]; h=max(float(np.abs(D@(ux,uy)).max()),1.); x=((q[:,0]-m[0])*ux+(q[:,1]-m[1])*uy)/h; y=(-(q[:,0]-m[0])*uy+(q[:,1]-m[1])*ux)/h; z=(x*x+y*y)/2; n=len(q); A=np.c_[np.ones(n),x,z]; K0=h/RMIN
+    v=cheb(A,y,np.linspace(0,n-1,4).round().astype(int))
+    if abs(v[2])>K0: K=K0*np.sign(v[2]); w=cheb(A[:,:2],y-K*z,np.linspace(0,n-1,3).round().astype(int)); v=np.r_[w,K]
+    a,b,K=v; g=max(1+b*b-2*K*a,1e-9)**.5
+    if abs(K)<1e-6: return float(np.abs(A@v-y).max()/g*h)
+    return float(np.abs(np.hypot(x+b/K,y-1/K)-g/abs(K)).max()*h)
+def curve(p,sea,TOL=10.,RMIN=300.,LMIN=390.,step=1,quick=False):   # the longest pieces within TOL of the CLOSEST circle of RMIN or wider, longer than LMIN and less than half way round. Length is along the border. A part of a good piece is good too, so the search is exact. quick: only where such pieces lie, one each 120 m
+    N=len(p); l=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]; m=p.mean(0); x,y=(p-m).T/1000.; z=x*x+y*y; one=np.ones(N); S=[np.r_[0,np.cumsum(v)] for v in(one,x,y,x*x,x*y,y*y,x*z,y*z,z,z*z)]; O=[]; stop=np.r_[np.flatnonzero(sea),N]
+    a=np.flatnonzero(~sea)[::step]; e=np.searchsorted(l,l[a]+LMIN)+1; k=(e<=stop[np.searchsorted(stop,a)])&(e<=N); a,e=a[k],e[k]
+    if not len(a): return O
+    n,sx,sy,xx,xy,yy,xz,yz,zz,z2=[s[e]-s[a] for s in S]; M=np.stack([np.stack(r,-1) for r in((z2,xz,yz,zz),(xz,xx,xy,sx),(yz,xy,yy,sy),(zz,sx,sy,n))],-2)/n[:,None,None]; Q=np.array(((0,0,0,-.5),(0,1,0,0),(0,0,1,0),(-.5,0,0,0)))   # F=A*z+B*x+C*y+D with B*B+C*C-4*A*D=1 is the miss itself, for a line too: so the least mean of F over all circles is a true lower bound of the closest circle's largest miss
+    g=np.linalg.eigvals(Q@M); g=np.where((np.abs(g.imag)<1e-9)&(g.real>0),g.real,np.inf).min(-1); rms=np.where(np.isfinite(g),np.sqrt(g),0)*1000
+    k=rms<=TOL*(1+TOL/RMIN)+.05; end=0; skip=-1.
+    for i,o in zip(a[k].tolist(),e[k].tolist()):
+        if quick:
+            if l[i]>=skip and miss(p[i:o],RMIN)<=TOL: O.append((float(l[o-1]-l[i]),i,o-1)); skip=l[i]+120
+            continue
+        if end<=o:
+            if miss(p[i:o],RMIN)>TOL: continue
+            end=o
+        T=int(stop[np.searchsorted(stop,i)])
+        while end<min(T,N) and l[end]-l[i]<np.pi*RMIN and miss(p[i:end+1],RMIN)<=TOL: end+=1
+        O.append((float(l[end-1]-l[i]),i,end-1))
     return O
-def runs(B,L,arc=False):   # arc = evenly curved pieces instead of straight ones
-    return _runs(B,L,arc)
-def _runs(B,L,arc):   # L = where a border counts; it breaks where a neighbour cell is not in L
+def runs(B,L,arc=False,**kw):   # arc = evenly curved pieces instead of straight ones
+    return _runs(B,L,arc,kw)
+def _runs(B,L,arc,kw):   # L = where a border counts; it breaks where a neighbour cell is not in L
     best=[]
     P=np.pad(B,1)
     for b in np.unique(B[B>0]):
@@ -50,11 +65,11 @@ def _runs(B,L,arc):   # L = where a border counts; it breaks where a neighbour c
             p=q*C; N=len(p)
             if np.allclose(p[0],p[-1]): N-=1; more=min(N,REACH); p=np.concatenate([p[:N],p[:more]]); i=np.concatenate([i[:N],i[:more]]); sea=np.concatenate([sea[:N],sea[:more]])   # a closed border: a run may cross the place where it starts
             if arc:
-                best+=[(v,int(b),i[a].tolist(),i[e].tolist(),i[(a+e)//2].tolist()) for v,a,e in curve(p,sea)]; continue
+                best+=[(v,int(b),i[a].tolist(),i[e].tolist(),i[(a+e)//2].tolist()) for v,a,e in curve(p,sea,**kw)]; continue
             for a,ok in far(p,sea,N,TOL,REACH): best.append((float(np.hypot(*(p[ok]-p[a]))),int(b),i[a].tolist(),i[ok].tolist()))
     return sorted(best,reverse=True)
 if __name__=='__main__':
     o=[]
     for s in sys.argv[3:]:
-        z=np.load(f'{sys.argv[1]}/b{s}.npz'); L=z['L']; T=np.where(z['B']>0,z['B']//10,0); R=[runs(np.where(T==k,z['B'],0),T==k) for k in np.unique(T[T>0])]; r=sorted(sum(R,[]),reverse=True); t=runs(T,L); u=runs(T,L,True); n=sum(x[0]>200 for x in r); o.append(dict(seed=int(s),longest_m=round(r[0][0]),over_200=n,runs=len(r),biome=r[0][1],cell=r[0][2],tier_border_longest_m=round(t[0][0]),tier_border_arc_m=round(u[0][0]) if u else 0)); print(o[-1],[(round(x[0]),x[1]) for x in r[:200:40]],flush=True)
+        z=np.load(f'{sys.argv[1]}/b{s}.npz'); L=z['L']; T=np.where(z['B']==50,4,z['B']//10)*(z['B']>0); R=[runs(np.where(T==k,z['B'],0),T==k) for k in np.unique(T[T>0])]; r=sorted(sum(R,[]),reverse=True); t=runs(T,L); u=runs(T,L,True); n=sum(x[0]>200 for x in r); o.append(dict(seed=int(s),longest_m=round(r[0][0]),over_200=n,runs=len(r),biome=r[0][1],cell=r[0][2],tier_border_longest_m=round(t[0][0]),tier_border_arc_m=round(u[0][0]) if u else 'under 390')); print(o[-1],[(round(x[0]),x[1]) for x in r[:200:40]],flush=True)
     json.dump(o,open(sys.argv[2],'w'),indent=1)

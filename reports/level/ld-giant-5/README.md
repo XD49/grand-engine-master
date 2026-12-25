@@ -13,7 +13,7 @@ Level Designer, 25 Dec 2026. A study in my tools. Nothing was run in Unity and n
 | 1. The crown is always tier 4 | **Yes, 50 of 50.** Boss 4 is 5.0 to 8.6 km on foot, 6.5 km on the middle seed |
 | 2. No deep gap beside the crown | **Yes, both sides, 50 of 50** |
 | 3. The start sees 15 % of the pocket floor | **Yes, 50 of 50** |
-| 4. No tier border straight or evenly curved for 400 m | **Yes, 390 m at most** |
+| 4. No tier border straight or evenly curved for 400 m | **Straight: yes, 390 m at most. Evenly curved: no,** 493 to 767 m. Corrected 26 Dec |
 | 5. No patch over 64 ha | **No.** 10 a seed are left, and 6 of them are in tier 4. It was 36 a seed |
 
 ## Weak points first
@@ -70,8 +70,9 @@ I think B has the better mountain. The crown stands out again, and there is no d
 
 - **The rule:** the walk part of a tier border may move up to 300 m to the nearest strong ridge or valley line. The height part did not change.
 - After that, any piece still straight or evenly curved for over 390 m is pushed about 30 m aside.
-- **The longest straight run is 390 m** (seed 45). The longest evenly curved run is 390 m (seed 46).
-- "Straight" means within 10 m of a line. "Evenly curved" means within 10 m of a circle's arc.
+- **The longest straight run is 390 m** (seed 45).
+- **Corrected 26 Dec:** I wrote that the longest evenly curved run was 390 m. That was wrong. My test did not take the closest circle. The Checker measured 493 to 767 m, 602 m on the middle seed. It is repaired in the [newer maps](../ld-biome-1/12km/README.md).
+- "Straight" means within 10 m of a line. "Evenly curved" means within 10 m of a circle's arc, with a radius of 300 m or more.
 - The walk border now lies on strong ridge or valley ground for 74 % of its length on the middle seed. It was 45 %. A quarter of all land counts as strong.
 - **I repaired the measure first.** The Checker found that it began a run only at every second point. Now it begins at every point.
 
@@ -101,7 +102,7 @@ A spot can be 300 m from the border and still miss more walk than that, because 
 
 - **How:** areas are cut along the land into pieces of 18 ha or less. Then pieces trade their kind with others in the same tier until patches fit. 8 to 14 % of the land traded its kind.
 - **The cuts are not clearly on ridges.** About half of their length lies on real crest or valley lines. That is no better than chance.
-- **Tier 4 needs a third sub-biome.** I tested one on seeds 1 to 12. Then only one patch was over 64 ha in all 12 seeds, at 66 ha.
+- **Tier 4 needs a third sub-biome.** I tested one on seeds 1 to 12. Then only one patch was over 64 ha in all 12 seeds, at 66 ha. I kept no file of that test. The third sub-biome is now built on 50 seeds, with three patches over 64 ha.
 - **The limit is wrong for Storm coast.** It is one ring by design. I cut it into numbered places of 64 ha or less, but he sees one biome.
 
 ## Questions for the Lead

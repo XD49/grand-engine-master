@@ -95,9 +95,11 @@ def tiers12(d,s):   # far AND high as before, but the far line follows the ridge
         for v_,w in((f,got[0]),(F==2,got[1])): w.append(hot[L&np.roll(L,1,0)&np.roll(L,1,1)&((v_!=np.roll(v_,1,0))|(v_!=np.roll(v_,1,1)))&(d['up']>=h-20)])
         f=(F==2)&prev; k[f&(d['up']>=h)]=n+2; prev=f
     C=crown(d); k[C]=4; n=L.shape[0]; left=0
-    for turn in range(60):   # what is still straight or evenly curved for too long: its middle is pushed about 30 m aside, as inside the tiers
-        R=[(r[0],((r[2][0]+r[3][0])/2,(r[2][1]+r[3][1])/2),r[2],r[3]) for r in runs(k,L) if r[0]>MOST]+[(r[0],r[4],r[2],r[3]) for r in runs(k,L,True) if r[0]>MOST]; done=[]; left=len(R)
-        if not R: break
+    exact=False
+    for turn in range(150):   # what is still straight or evenly curved for too long (a line is the widest circle): its middle is pushed about 30 m aside, as inside the tiers
+        R=[(r[0],r[4],r[2],r[3]) for r in runs(k,L,True,LMIN=MOST,step=1 if exact else 3,quick=True)]; done=[]; left=len(R)
+        if not R and exact: break
+        exact=not R or (exact and left<12)
         for _,m,a,e in sorted(R,key=lambda r:-r[0]):
             if any(np.hypot(m[0]-u[0],m[1]-u[1])<16 for u in done): continue
             done.append(m); v=np.array([-(e[1]-a[1]),e[0]-a[0]],float); v*=(32/c)/max(np.hypot(*v),1e-6)*(1 if (len(done)+turn)%2 else -1)*(1 if turn<15 else 1.2+.4*np.sin(turn)); y0,x0=max(0,int(m[1])-11),max(0,int(m[0])-11); y,x=np.mgrid[y0:min(n,y0+23),x0:min(n,x0+23)]

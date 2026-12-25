@@ -1,5 +1,7 @@
 **Counted on the new 12 km land of LD-GIANT-5 (a changed copy in my tools, not the game's land), seeds 1 to 20.**
 
+**Mended 26 Dec after the Checker's reading.** The land has changed since (lower saddle, summit, eight boss places). The boss counts below are for the old four patches. The new count is on [LD-GIANT-6](../ld-giant-6/README.md).
+
 # LD-SIGHT-1: what he sees from the start and from the pocket mouth
 
 Level Designer, 25 Dec 2026. A study in my tools, for the talk about the tower's light. The land is the one from [LD-GIANT-5](../ld-giant-5/README.md).
@@ -8,11 +10,12 @@ Level Designer, 25 Dec 2026. A study in my tools, for the talk about the tower's
 
 ## Weak points first
 
-1. **A clear day is counted.** Fog, falling snow and night are not. The table by distance in finding 4 stands in for fog.
+1. **A clear day is counted.** Fog, falling snow and night are not. The table in finding 4 is about distance only. It does not stand in for fog.
 2. **These are two spots only.** On the way he will see other things. I did not count the walk.
 3. **"In view" means 2 ha or more of a kind or a patch.** That limit is my choice.
+   **It also means a man standing there, 1.7 m over the ground.** The ground itself shows less. The Checker counted ground only: 18 % of the pocket's floor from the start (not 25 %), 12 % from the mouth (not 19 %), and 0.6 % of the flat high ground (not 1.4 %). For light on the snow, use those.
 4. **The mouth is one point that I picked:** the lower end of the pocket's floor, where I drew it. It is 1.5 to 2.8 km on foot from the start, and 167 to 227 m up.
-5. **One step aside can change it.** I tried six spots 50 m round both places on five seeds. The share of high ground moved by up to 1 point. The share of all land moved by up to 2 points.
+5. **One step aside can change it.** The Checker tried six spots 50 m round both places on five seeds. The share of high ground moved by up to 0.9 points. The share of all land moved by up to 2.3 points.
 
 ## Finding 1: he sees little of the high ground
 
@@ -27,6 +30,8 @@ Level Designer, 25 Dec 2026. A study in my tools, for the talk about the tower's
 | Flat high ground, 15° or less | 0.9 to 2.3 %, middle 1.4 % | 0.3 to 1.1 %, middle 0.5 % |
 | Floor of the pocket | 15 to 36 %, middle 25 % | 11 to 34 %, middle 19 % |
 | The ground at the very top | on 18 of 20 seeds, not 3 and 9 | on 16 of 20 seeds, not 3, 7, 9 and 16 |
+
+The tower is taller than the ground it stands on. The Checker finds the top of a 60 m tower in view from both places on all 20 seeds. 60 m is my guess.
 
 The highland behind the ridge is hidden from both. So a player learns it is there only when he climbs, or from the map.
 
@@ -60,15 +65,15 @@ He sees a part of the patch, seldom its middle. The heart of a boss patch is in 
 | To 3 km | 9.5 | 9 |
 | No limit | 10 | 10 |
 
-- **If fog ends at 1 km, he sees only the three near sub-biomes from the start.** No tier 2 and no mountain, on all 20 seeds.
-- To 3 km he sees tier 3 on 19 of 20 seeds.
+- **Within 1 km of the start lie only the three near sub-biomes.** No tier 2 and no mountain, on all 20 seeds.
+- Within 3 km he sees tier 3 on all 20 seeds.
 - Far valleys, Far hills, Storm coast and High shelves are almost never in view.
 - From both places together he sees 10 to 13 of the 14.
 
 ## What this means for the light talk
 
 1. **The light can draw the eye to the crown and the front wall.** It cannot show him the highland behind, because the ridge hides that ground from him whether it is lit or not.
-2. **Fog decides if he sees the mountain at all.** The foot of it needs a view of about 2 km, and the walls about 3 km.
+2. **The mountain is far:** its foot is about 2 km from the start, and its walls about 3 km. The director wants every mountain's outline to show by day, with low fog that thins with height. So the fog must let the outline through at 3 km. I did not count that kind of fog.
 3. **The mouth is no lookout.** If a wide view should be a reward, it needs another place, higher up. I have not looked for one.
 
 No question for the director on this page.

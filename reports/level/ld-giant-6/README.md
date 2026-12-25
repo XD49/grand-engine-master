@@ -4,13 +4,15 @@
 
 Level Designer, 26 Dec 2026. A study in my tools. Nothing was run in Unity and no game code was touched. It builds on [LD-GIANT-5](../ld-giant-5/README.md). The sub-biomes and the rail are on [the biome page](../ld-biome-1/12km/README.md).
 
+**Second version, 26 Dec.** The tier borders were repaired, so some places moved a little. The sight count from the start is new, in part 4.
+
 **Answer: the summit and all eight boss places are on 50 of 50 seeds, and all the placing rules hold. But the summit is not yet a real last step: bare hands reach it on every seed.**
 
 | Order | Result on 50 seeds |
 |---|---|
 | Lower saddle (B), 35 to 49 % | **Yes.** 35 to 49 %, middle seed 43 % |
 | The summit is its own biome, one in the world | **Yes** |
-| Two boss places in each tier, no kind twice | **Yes**, on two seeds with softer limits |
+| Two boss places in each tier, no kind twice | **Yes**, on one seed with softer limits |
 | The two of one tier are 1.5 km apart or more | **Yes**, 1.53 km at least |
 | The ones on the way out: each walk is 1.5 times the last | **Yes** |
 | The one off the path is never nearer than its tier's other one | **Yes** |
@@ -22,10 +24,11 @@ Level Designer, 26 Dec 2026. A study in my tools. Nothing was run in Unity and n
 2. **The tower is nearer than the last boss.** The walk and climb to it is 3.2 to 4.4 km. Boss place 7 is 5.0 to 7.4 km. So distance does not make the summit last. Only the band or a lock can.
 3. **The summit does not look like another place yet.** From the start it is a small cap of the same rock. It needs its own rock, snow or light. That is Art's.
 4. **The summit is small:** 4.9 to 8.2 ha, about 285 m across. It is about half of one boss place.
-5. **Some places are hard to see from 500 m.** 85 of the 400 show from under a quarter of the sides. 11 show from under a tenth. White Table on seed 41 does not show at all.
+5. **Some places are hard to see from 500 m.** 89 of the 400 show from under a quarter of the sides. 13 show from under a tenth. White Table on seed 41 does not show at all.
 6. **White Table is the weakest shape.** A flat top seen from below is only an edge.
-7. **On six seeds place 1 lies away from the mountain:** 4, 11, 15, 20, 34 and 37. There it is close to home, but not on the way out.
-8. **Seeds 23 and 31 needed softer limits,** 15 % lower. Their places show their shape less clearly.
+7. **On seven seeds place 1 lies away from the mountain:** 4, 11, 15, 20, 23, 34 and 37. There it is close to home, but not on the way out.
+8. **Seed 31 needed softer limits,** 15 % lower. Its places show their shape less clearly.
+9. **Most of the eight cannot be seen from the start.** On 16 of 20 seeds he sees one or none. The numbers are in part 4.
 
 ## 1. The summit
 
@@ -57,10 +60,10 @@ The names are working names. The sizes, shares and walk limits are my choices.
 | 1 | The Cut | 1 | on the way out | a narrow valley between two walls | 1.3 km | 0.8 to 1.4 km | 1.2 km |
 | 2 | Still Lake | 1 | off the path | a wide frozen lake | 5.2 km | 3.0 to 6.4 km | 4.8 km |
 | 3 | Great Step | 2 | on the way out | a ledge: a wall behind, a drop in front | 2.0 km | 1.9 to 2.7 km | 2.2 km |
-| 4 | Lone Hill | 2 | off the path | a hill that stands alone | 2.8 km | 2.1 to 8.3 km | 2.8 km |
-| 5 | Closed Bowl | 3 | on the way out | a round basin, closed on most sides | 3.5 km | 3.2 to 4.3 km | 3.5 km |
+| 4 | Lone Hill | 2 | off the path | a hill that stands alone | 2.8 km | 2.1 to 8.3 km | 2.9 km |
+| 5 | Closed Bowl | 3 | on the way out | a round basin, closed on most sides | 3.5 km | 3.2 to 4.3 km | 3.6 km |
 | 6 | Wind Gap | 3 | off the path | a gap between two heights | 3.9 km | 3.6 to 6.6 km | 4.3 km |
-| 7 | White Table | 4 | on the way out | a flat top, high up | 5.7 km | 5.0 to 7.4 km | 5.6 km |
+| 7 | White Table | 4 | on the way out | a flat top, high up | 5.7 km | 5.0 to 7.4 km | 5.7 km |
 | 8 | Long Spur | 4 | off the path | a long arm of the mountain | 5.8 km | 5.1 to 10.5 km | 6.7 km |
 
 - **He can walk to all eight** on every seed. No climb is needed.
@@ -80,7 +83,28 @@ The names are working names. The sizes, shares and walk limits are my choices.
 - **From 500 m:** I stood 24 eyes round each spot. A quarter of them or more see its middle, on all 400 spots. The finished place has its own outline, so its count can be lower. That is weak point 5.
 - **To my eye on seed 1:** The Cut, Still Lake, Great Step and Closed Bowl read well. Lone Hill and Wind Gap read from some sides. White Table and Long Spur do not read without the colour.
 
-## 4. The saddle, for the card
+## 4. What he sees near home
+
+Seeds 1 to 20, a clear day, eyes 1.7 m up. "In view" means 2 ha or more of the place's ground shows. The best lookout is the spot within 1 km of the start that shows most of the eight.
+
+| Place | In view from the start | In view from the best lookout | In view from some spot within 1 km |
+|---|---|---|---|
+| 1 The Cut | 3 of 20 | 19 of 20 | 20 of 20 |
+| 2 Still Lake | 0 | 9 | 17 |
+| 3 Great Step | 12 | 19 | 19 |
+| 4 Lone Hill | 2 | 11 | 15 |
+| 5 Closed Bowl | 0 | 6 | 6 |
+| 6 Wind Gap | 2 | 4 | 5 |
+| 7 White Table | 1 | 6 | 6 |
+| 8 Long Spur | 0 | 2 | 2 |
+| The summit | **20** | 20 | 20 |
+
+- **From the start he sees one of the eight** on the middle seed, and none on 6 of 20 seeds.
+- **From the best lookout he sees four** on the middle seed, two at least. It is a walk of 0.5 to 1.1 km, and 100 to 300 m higher on 19 of 20 seeds.
+- **A 30 m stack in the middle of each place** hardly changes the count from the start. It helps Lone Hill most: 6 of 20 instead of 2.
+- **This counts land only.** Fog, snow and distance haze are not counted. Smoke is not counted either, and it would rise above the ridges.
+
+## 5. The saddle, for the card
 
 ![Three saddles](saddle_choice.png)
 
@@ -93,4 +117,4 @@ The names are working names. The sizes, shares and walk limits are my choices.
 1. **What stops him at the summit?** A: a closed cliff band, so he needs climbing gear. B: a lock that opens when bosses are beaten. C: nothing, he may try at any time. I suggest A, with no gaps in the band.
 2. **How large should the summit be?** A: as now, about 285 m across. B: about 500 m across, with the band lower on the mountain. I suggest B if the last fight needs room.
 
-Numbers: [eight.json](eight.json) (every place and summit on 50 seeds), [saddle.json](saddle.json). Tools in `tools/level/ld_gen8`: `eight.py`, `landform.py`, `eight_draw.py`, `biomes12.py`.
+Numbers: [eight.json](eight.json) (every place and summit on 50 seeds), [sight.json](sight.json) (what he sees near home, 20 seeds), [saddle.json](saddle.json). Tools in `tools/level/ld_gen8`: `eight.py`, `landform.py`, `eight_draw.py`, `eight_sight.py`, `biomes12.py`.

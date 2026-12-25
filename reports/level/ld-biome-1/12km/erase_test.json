@@ -50,7 +50,7 @@
  {
   "seed": 1,
   "erased": "Mountain foot",
-  "areas_taken": 20,
+  "areas_taken": 21,
   "km2": 1.15,
   "short": [],
   "tiers_kept": true
@@ -58,16 +58,16 @@
  {
   "seed": 1,
   "erased": "Upper valleys",
-  "areas_taken": 33,
-  "km2": 1.14,
+  "areas_taken": 35,
+  "km2": 1.12,
   "short": [],
   "tiers_kept": true
  },
  {
   "seed": 1,
   "erased": "High ridges",
-  "areas_taken": 33,
-  "km2": 1.14,
+  "areas_taken": 35,
+  "km2": 1.12,
   "short": [],
   "tiers_kept": true
  },
@@ -75,14 +75,14 @@
   "seed": 1,
   "erased": "Broken foot",
   "areas_taken": 23,
-  "km2": 1.16,
+  "km2": 1.15,
   "short": [],
   "tiers_kept": true
  },
  {
   "seed": 1,
   "erased": "High basins",
-  "areas_taken": 16,
+  "areas_taken": 15,
   "km2": 1.13,
   "short": [],
   "tiers_kept": true
@@ -90,16 +90,16 @@
  {
   "seed": 1,
   "erased": "High walls",
-  "areas_taken": 32,
-  "km2": 1.09,
+  "areas_taken": 34,
+  "km2": 1.1,
   "short": [],
   "tiers_kept": true
  },
  {
   "seed": 1,
   "erased": "High shelves",
-  "areas_taken": 13,
-  "km2": 1.41,
+  "areas_taken": 9,
+  "km2": 1.21,
   "short": [],
   "tiers_kept": true
  },
@@ -107,15 +107,15 @@
   "seed": 1,
   "erased": "Black walls",
   "areas_taken": 20,
-  "km2": 1.08,
+  "km2": 1.2,
   "short": [],
   "tiers_kept": true
  },
  {
   "seed": 1,
   "erased": "Bare tops",
-  "areas_taken": 20,
-  "km2": 1.13,
+  "areas_taken": 19,
+  "km2": 1.09,
   "short": [],
   "tiers_kept": true
  },
@@ -138,7 +138,7 @@
  {
   "seed": 14,
   "erased": "Low ridges",
-  "areas_taken": 16,
+  "areas_taken": 13,
   "km2": 1.11,
   "short": [],
   "tiers_kept": true
@@ -170,7 +170,7 @@
  {
   "seed": 14,
   "erased": "Mountain foot",
-  "areas_taken": 12,
+  "areas_taken": 11,
   "km2": 1.23,
   "short": [],
   "tiers_kept": true
@@ -179,7 +179,7 @@
   "seed": 14,
   "erased": "Upper valleys",
   "areas_taken": 25,
-  "km2": 1.17,
+  "km2": 1.16,
   "short": [],
   "tiers_kept": true
  },
@@ -187,15 +187,15 @@
   "seed": 14,
   "erased": "High ridges",
   "areas_taken": 25,
-  "km2": 1.17,
+  "km2": 1.16,
   "short": [],
   "tiers_kept": true
  },
  {
   "seed": 14,
   "erased": "Broken foot",
-  "areas_taken": 15,
-  "km2": 1.11,
+  "areas_taken": 11,
+  "km2": 1.23,
   "short": [],
   "tiers_kept": true
  },
@@ -203,15 +203,15 @@
   "seed": 14,
   "erased": "High basins",
   "areas_taken": 17,
-  "km2": 1.38,
+  "km2": 1.37,
   "short": [],
   "tiers_kept": true
  },
  {
   "seed": 14,
   "erased": "High walls",
-  "areas_taken": 25,
-  "km2": 1.11,
+  "areas_taken": 26,
+  "km2": 1.12,
   "short": [],
   "tiers_kept": true
  },
@@ -227,7 +227,7 @@
   "seed": 14,
   "erased": "Black walls",
   "areas_taken": 26,
-  "km2": 1.19,
+  "km2": 1.18,
   "short": [],
   "tiers_kept": true
  },
@@ -242,7 +242,7 @@
  {
   "seed": 20,
   "erased": "Valley floor",
-  "areas_taken": 31,
+  "areas_taken": 25,
   "km2": 1.08,
   "short": [],
   "tiers_kept": true
@@ -259,7 +259,7 @@
   "seed": 20,
   "erased": "Low ridges",
   "areas_taken": 6,
-  "km2": 1.14,
+  "km2": 1.27,
   "short": [],
   "tiers_kept": true
  },
@@ -282,8 +282,8 @@
  {
   "seed": 20,
   "erased": "Storm coast",
-  "areas_taken": 24,
-  "km2": 1.2,
+  "areas_taken": 22,
+  "km2": 1.27,
   "short": [],
   "tiers_kept": true
  },
@@ -298,16 +298,16 @@
  {
   "seed": 20,
   "erased": "Upper valleys",
-  "areas_taken": 36,
-  "km2": 1.11,
+  "areas_taken": 37,
+  "km2": 1.09,
   "short": [],
   "tiers_kept": true
  },
  {
   "seed": 20,
   "erased": "High ridges",
-  "areas_taken": 36,
-  "km2": 1.11,
+  "areas_taken": 37,
+  "km2": 1.09,
   "short": [],
   "tiers_kept": true
  },
@@ -323,7 +323,7 @@
   "seed": 20,
   "erased": "High basins",
   "areas_taken": 17,
-  "km2": 1.12,
+  "km2": 1.11,
   "short": [],
   "tiers_kept": true
  },
@@ -379,14 +379,14 @@
   "seed": 35,
   "erased": "Low ridges",
   "areas_taken": 12,
-  "km2": 1.21,
+  "km2": 1.22,
   "short": [],
   "tiers_kept": true
  },
  {
   "seed": 35,
   "erased": "Far valleys",
-  "areas_taken": 18,
+  "areas_taken": 19,
   "km2": 1.12,
   "short": [],
   "tiers_kept": true
@@ -394,7 +394,7 @@
  {
   "seed": 35,
   "erased": "Far hills",
-  "areas_taken": 18,
+  "areas_taken": 19,
   "km2": 1.12,
   "short": [],
   "tiers_kept": true
@@ -410,7 +410,7 @@
  {
   "seed": 35,
   "erased": "Mountain foot",
-  "areas_taken": 30,
+  "areas_taken": 31,
   "km2": 1.23,
   "short": [],
   "tiers_kept": true
@@ -419,7 +419,7 @@
   "seed": 35,
   "erased": "Upper valleys",
   "areas_taken": 31,
-  "km2": 1.09,
+  "km2": 1.1,
   "short": [],
   "tiers_kept": true
  },
@@ -427,15 +427,15 @@
   "seed": 35,
   "erased": "High ridges",
   "areas_taken": 31,
-  "km2": 1.09,
+  "km2": 1.1,
   "short": [],
   "tiers_kept": true
  },
  {
   "seed": 35,
   "erased": "Broken foot",
-  "areas_taken": 28,
-  "km2": 1.18,
+  "areas_taken": 31,
+  "km2": 1.23,
   "short": [],
   "tiers_kept": true
  },
@@ -450,8 +450,8 @@
  {
   "seed": 35,
   "erased": "High walls",
-  "areas_taken": 30,
-  "km2": 1.11,
+  "areas_taken": 32,
+  "km2": 1.1,
   "short": [],
   "tiers_kept": true
  },
@@ -474,8 +474,8 @@
  {
   "seed": 35,
   "erased": "Bare tops",
-  "areas_taken": 20,
-  "km2": 1.23,
+  "areas_taken": 21,
+  "km2": 1.28,
   "short": [],
   "tiers_kept": true
  }
