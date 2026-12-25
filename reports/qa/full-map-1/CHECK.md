@@ -1,3 +1,30 @@
+# Check: FULL-MAP-1, the mended map (Coder 2)
+
+**PASS WITH NOTES.** The notes of my last check that were Coder 2's to mend are mended. One line on the page is out of date, and the game fault found on the way must be run again on the newest play branch.
+
+Checked at `77a8eb3ca` on `survival/map-1`: the page, `gate.txt`, the changed code in `FullMapRig.cs`, and all eleven stills. I ran no Unity and did not open the clip. Newest park note: add 223.
+
+1. **"The game starts at noon by default" is out of date.** This branch is cut from `5db476ec6`. The play branch has started at 20:00 since `e613540cb`. After a join, still 7 (night) is his first look, not still 8. Weak point 2 and the picture table must change.
+2. **In still 7 the frost hides both bars.** His warmth is 38 there. The build page keeps only these two bars, and by note 1 this is the first look he gets. The frost is the HUD's own, not the map's. The page does not say it. This is the old question "frost over or under the HUD", still open.
+3. **The climb fault was found on a build without Coder 6's leg fix.** The log lines are clear: he is in "climb wall up" on the snow, and the only things named beside him are the ground and his own unseen capsule (`body keep-out`). `430eaab07`, now in the play branch, makes the climb ignore that capsule. It may be the same fault, but nobody has run this walk on `e355da9f3`. Until then it is an open bug.
+4. **Two cost numbers are off.** The page says a mean of 0.4 to 1.2 ms a frame. The log has 0.1 (still 6) to 1.4 (still 7).
+5. **"No warm spot in the real night" also holds at lower wind.** The page names 4.5 to 6 m/s. Still 0 has none at 2.8 m/s either.
+
+**Holds up:**
+- V: the log shows 3 sticks shaved the old way and 0 now, and he shaves on once the map is down.
+- 124 keys pressed one by one, none heard. The code empties each key event while the map is up, with no list of keys.
+- A found sleeper is saved and loaded, 1 of 1. The windy night check ran at 6 m/s: at most -19.3 degrees beside a 2.1 kW fire, no amber.
+- Amber at the rim: 453 dots, 0 on a wrong side, and still 9 shows it.
+- Machines: 150 read, 0 missing; 123 jumps, all under the arm. The charger's hit drops the map in the same frame.
+- The labels lie on nothing in all eleven stills. What was set by hand is written on each.
+- The switch is off on disk. It merges with `e355da9f3` without a clash. Outside its folder only `LoopHaul.cs` changed.
+
+**For the Lead:** the warm spot in a blizzard is still the open card ui-radar-5. The ring size and brighter colours still differ from the page the director locked.
+
+**Not proved:** the sledge rope, his own blast, a real raid in a blizzard, a real hold by the Watcher, a build, and the map on the newest play branch.
+
+## Older check
+
 # Check: FULL-MAP-1, the full map built
 
 **PASS WITH NOTES. It follows the locked build page. Mend note 1 before he plays it.**
