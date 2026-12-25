@@ -1,3 +1,27 @@
+# Check: ONE-WORLD-1, the narrow gaps round the hull (Coder 3)
+
+**SEND BACK.** The gate says "0 gaps left" from a number taken too early: its own second reading finds new gaps on seed 2. The rule that keeps search spots free does nothing, because the spots are laid after the snow.
+
+Checked at `819bd9abf` on `survival/sleeper-1` (parent `044c93a59`), 25 Dec, park read to add 227. Read: the page, the code, the five gate files, Coder 3's local logs, both stills. No Unity run.
+
+## Findings
+
+1. **The gate passes on an old number.** On seed 2 the rule left 2 gap cells (both guarded) when the snow was laid. The same function read again at the end of the gate finds 10 (`gaps_cw44_seed2.txt`, "read again now"). Seed 7 goes from 0 to 1, right at the wood pile. The PASS line tests `GapsLeft`, the number from the lay (`CwProbeGaps.cs`, first `Check22`), not the second reading. So 8 cells on seed 2 came after the rule ran. Why is not known. Some may lie in guarded spots; the gate does not say which. The page's table shows only "0 (2 guarded)".
+2. **Search spots are not protected.** The page and the log say no snow is laid within 1.0 m of a search spot. `LayPlugs` runs before `HullNightLaid` is set (`CrashWatchRig.cs:920-921`), and `CrashWatchSearch` waits for that flag before it lays its spots (`CrashWatchSearch.cs:200`). So the list is empty. All five logs show the order: "CW gaps" first, "CW-18 search: 8 places" after. The ammo cases are laid earlier and are protected. Two of the spots are in the nose, by his place on seed 1: the radio operator (flare) and the pilot (tin, cloth). Whether snow shuts one off is not measured; cw22 (all finds reachable and taken) is not rerun and is not on the page's list.
+3. **The spot this job was for is still open, on two seeds, not one.** The page names seed 1, (-23.2, -151.6). Seed 13 has the same 0.78 m reading at (30.8, -160.7). That is the same place on the wreck, turned with it, about 6 m from his place. The page does not name it. A player walking by hand can still be held there on both. Seed 2's way also has a 0.90 m place at (30.0, -126.4), and seed 3's 0.78 m at his own place.
+4. **The gate's sentence is wider than its test.** It says "no gap between 0.5 and 1.0 m wide within 15 m". On seed 1 it passes with the spot of finding 3 open.
+5. **Snow heaps stand inside the hull.** Still `gaps_seed1_2` shows white eggs on the dark hull floor, at (-25.5, -161.8), 4.6 m from his place. The page says only that they read as a wall and not as a drift. It does not say they are indoors.
+6. **The night run behind "PASS, stuck 0 times" is not in git.** I found it in the local log `cw34_gap.log`, and it is right: 5 laths, stuck 0 times, 0.10 m. It proves the bot's way on seed 1 only.
+7. **The two seeds that failed before are not proved.** Seed 2 now has a way on paper (20.6 m), but nobody has walked it. The page says so.
+
+Holds up: the five rows of the table match the logs; his body is taken as 0.39 m and banks as walls; a way 1.0 m wide exists from the pile to his place on all five seeds; the weak points on the page are honest where they speak; the shelter of his place is still 0.91 on seed 1.
+
+Not proved: any walk on seeds 2, 3, 7 and 13; restart, magazines and the raid on this build (the page says so); the rifle's place (it moves to the hull mouth by the Lead's order, add 227).
+
+For the Lead: the order was to close the gaps. Closing the nose spot shut his only way in, so it is avoided by the bot only. Is that accepted for the play, or must the wreck model or the bank there change?
+
+## Older check
+
 # Check: ONE-WORLD-1, the rifle's mend and the raid sound
 
 **SEND BACK. The rifle still has no line on the screen and no still that shows it as he sees it. The last-beat rule holds in the logs, but the new sound code has two faults.**
