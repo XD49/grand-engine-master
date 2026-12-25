@@ -1,4 +1,33 @@
-# Check: AXE-MIX-1, after the seven notes
+# Check: AXE-MIX-1, the reach ruling (Coder 5)
+
+**PASS WITH NOTES.** The far miss is mended: outside the new reach no blow counts. The near miss is still open, and on the thicker trees in the game it should cover more ground than the page shows. That one needs the Lead.
+
+Checked at `eb1073323` (`survival/axe-mix-1`) and `840285b61` (the squashed commit on `498873ce1`), 25 Dec, park read to add 243. Read: the page, the code change, the twelve reach runs, the gate files, 4 of the 20 blow stills and both strips. No Unity run.
+
+1. **Too near, the blow counts and the head misses, and the test tree hides how often.** The page says this for a 20 cm tree: 18 cm off at 1.04 m from its middle. The night scene's dead trees are 24 to 40 cm (`NightSettings.asset`), and wood is drawn twice as thick as its number (`sizeCWood: 2`). Counted from the drawn bark, the head lands from about 0.9 to 1.3 m. On a 40 cm tree that starts about 1.3 m from the middle, and the reach ends at 1.5 m. So most places where he can stand at a thick tree would miss. This is my sum from the page's table, not a run.
+2. **Outside the reach the game tells him something wrong.** He aims at a tree from 1.5 to 4 m and swings. By the code the words are "the axe bites only wood: aim at a tree, a trunk or a round", with the refusal sound (`Dig2Rig.cs:433`, `LoopRig.cs:57`, `LoopSfx.cs`). The red padcarry run printed these words. The page says only that he swings in the air. The gate's "no prompt" reads the axe's label, not these words.
+3. **Coder 3's probe will be out of reach, not "if".** On level floor the piece at 0.8 m is about 1.39 m from his chest, and the pieces at 1.0 m about 1.56 m. The limit is 1.3 m. Both places are in cw16 and cw17 and only print facts, so they will not go red. They will quietly report uncut wood. The lines are now `CwProbe.cs` 796 and 882.
+4. **A third call in that probe is not on the page:** `CwProbe.cs:1248` (cw19) fells a stand tree from 1.3 m. That is inside the new reach, so it should still work.
+5. **The trunk line tests half of the drawn trunk.** It uses a 10 cm radius (`AxeWorldGate.cs`, `ButtCm * 0.005`). The test tree is drawn with 20 cm. So "0 frames inside the trunk" does not cover the outer half.
+6. **Three numbers on the page do not match the new gate file.** Overhead feet: the page says left 15 x 7 and right 27 x 9 cm, the file says 32 x 32 and 34 x 31. Overhead hips from blow to blow: the page says 0.0 cm, the file 1.0. The sideways clip's end: the page says 1.00 s, the file 0.58.
+7. **No file shows the gate on the squashed commit.** The message says that it compiled and that the axe gate was green there. The gate file in it is the same file as on `eb1073323`.
+8. **Small:** the two commits are not the "same tree", because they stand on different bases. The change itself is the same: I compared all 50 files, and the two that differ (`WoodAxe.cs`, `MixBody.cs`) carry the same edit.
+
+Holds up:
+- The table matches the twelve runs in all the numbers I compared. At 1.46 m the head is on the tree. At 1.28 m chest to bark it is 3 cm off the log.
+- All the ways to count a blow in `WoodAxe.Hit` now test the reach, except the two that name the tree themselves (`LoopHaul.cs:122`, `LoopRig.cs:328`). Those two finish a tree already won, so they are right.
+- From just outside: 0 blows counted, on the tree and on the log. The main gate passed.
+- The squashed commit holds no film.
+- The page's own weak points on the old Loop gate, padcarry and the sleeper gate match their files. The sleeper file is now this round's.
+- My four earlier page notes are done. So are my eight notes on HULL-CAM-1 (`163594ac9`, points 10 to 17).
+
+Not proved (the page says so): trees of another thickness, the log's edge between 1.28 and 1.33 m, cutting while he walks, slopes, slow frames, the rifle in his hands. The films and stills are from before the reach change.
+
+For the Lead: what should happen when he stands too near? Your ruling, "a blow counts only where the head lands within 10 cm of the wood", is met at the far end and not at the near end.
+
+## Older check
+
+### Check: AXE-MIX-1, after the seven notes
 
 **PASS WITH NOTES for the page and the change. One real bug is open and needs the Lead's word: from about 1.5 m on, the axe misses the wood and the tree still falls.**
 
@@ -36,7 +65,7 @@ For the Lead: note 1 is a ruling, because the reach is a rule of the game and Co
 
 ## Older check
 
-# Check: AXE-MIX-1, the two-handed round
+### Check: AXE-MIX-1, the two-handed round
 
 **PASS WITH NOTES.** The numbers on the page match the gate's lines, and both hands are on the handle in the pictures. What happens at wood further away is not tested, and one blow hints at a limit.
 
@@ -66,7 +95,7 @@ Checked at `8b62c6712` on `survival/axe-mix-1`: the page, the code change, the g
 
 ## Older check
 
-# Check: AXE-MIX-1, the three notes
+### Check: AXE-MIX-1, the three notes
 
 **PASS WITH NOTES, as a stand-in.** The three things I asked for are done. The new measure shows one thing nobody has explained yet.
 
@@ -85,7 +114,7 @@ Checked at `bc17a9cc3` on `survival/axe-mix-1`: the code change, the page, the g
 
 ## Older check
 
-# Check: AXE-MIX-1, after the send back
+### Check: AXE-MIX-1, after the send back
 
 **PASS WITH NOTES, as a stand-in.** The axe head is on the wood in every blow now, and the test measures it. It is not for the director before the two-handed clips.
 
@@ -106,7 +135,7 @@ Checked at `8199af810` on `survival/axe-mix-1` (the fix is `85d39b9a9`): the cod
 
 ## Older check
 
-# Check: AXE-MIX-1, the axe cuts on Mixamo clips (stand-in)
+### Check: AXE-MIX-1, the axe cuts on Mixamo clips (stand-in)
 
 **SEND BACK, for one fault: in the overhead cut the axe misses the log, and the test does not see it.** The rest holds, with notes.
 
