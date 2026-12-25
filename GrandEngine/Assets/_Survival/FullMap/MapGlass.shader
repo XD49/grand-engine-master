@@ -41,14 +41,38 @@ Shader "GE/FullMap/Glass"
             float3 Lin(float3 c) { return c <= .04045 ? c / 12.92 : pow((c + .055) / 1.055, 2.4); }
             float3 Warm(float t)
             {
-                float3 a = float3(150, 92, 30) / 255, b = float3(206, 126, 34) / 255, c = float3(244, 176, 52) / 255, d = float3(255, 226, 130) / 255;
-                return t < .25 ? lerp(a, b, t / .25) : t < .6 ? lerp(b, c, (t - .25) / .35) : lerp(c, d, (t - .6) / .4);
+                // as bright as the approved picture: also a small fire's few degrees must be read at once
+                float3 a = float3(232, 150, 44) / 255, b = float3(250, 194, 70) / 255, c = float3(255, 228, 118) / 255;
+                return t < .45 ? lerp(a, b, t / .45) : lerp(b, c, (t - .45) / .55);
+            }
+            static const float3 OPEN = float3(186, 118, 16) / 255;   // a fire that warms nobody, if it is shown at all
+            // 0 no amber, 1 an open fire, 2 warm
+            float Kind(float2 cell) { if (any(cell < 0) || any(cell >= N)) return 0; float g = tex2Dlod(_MainTex, float4((cell + .5) / N, 0, 0)).g * 255; return g < .5 ? 0 : g < 1.5 ? 1 : 2; }
+            float2 Slip(float2 c)
+            {
+                for (int i = 0; i < 5; i++) if (abs(c.y - _Slips[i].x) < _Slips[i].y) c.x += _Slips[i].z;
+                return c;
+            }
+            // the light a warm spot throws just past its dots: its soft edge. No dot is amber that is not warm
+            float3 Glow(float2 p, float2 slip)
+            {
+                float2 q = (p + slip + R) / DOT, cell = floor(q);
+                float warm = 0, open = 0;
+                [unroll] for (int y = -2; y <= 2; y++)
+                    [unroll] for (int x = -2; x <= 2; x++)
+                    {
+                        float2 k = cell + float2(x, y);
+                        float w = saturate(1 - length(k + .5 - q) / 2.3), kind = Kind(k);
+                        w *= w;
+                        warm += kind > 1.5 ? w : 0;
+                        open += kind > .5 && kind < 1.5 ? w : 0;
+                    }
+                return float3(236, 160, 44) / 255 * .32 * saturate(warm / 1.6) + OPEN * .14 * saturate(open / 1.6);
             }
             // the light of one dot
             float3 Dot(float2 c)
             {
-                float2 s = c;
-                for (int i = 0; i < 5; i++) if (abs(c.y - _Slips[i].x) < _Slips[i].y) s.x += _Slips[i].z;
+                float2 s = Slip(c);
                 float r = length(s), deg = degrees(atan2(s.x, s.y));
                 deg = deg < 0 ? deg + 360 : deg;
                 float4 tex = tex2Dlod(_MainTex, float4((floor((s + R) / DOT) + .5) / N, 0, 0));
@@ -65,9 +89,16 @@ Shader "GE/FullMap/Glass"
                 float past = _Arm - deg;
                 past = past < 0 ? past + 360 : past;
                 a = a * (1 + 1.1 * exp(-past / 45)) + ICE * .17 * exp(-past / 26);
-                float heat = tex.g > 0 ? (tex.g * 255 - 1) / 254 : -1;
-                if (heat >= 0) a = max(a * .5, Warm(heat) * .92);
-                a = max(a, Warm(.3) * tex.b * .8);
+                float2 at = floor((s + R) / DOT);
+                float kind = Kind(at);
+                if (kind > .5)
+                {
+                    float least = min(min(Kind(at + float2(1, 0)), Kind(at - float2(1, 0))), min(Kind(at + float2(0, 1)), Kind(at - float2(0, 1))));
+                    float3 amber = kind < 1.5 ? OPEN : Warm(saturate((tex.g * 255 - 2) / 253));
+                    // the last dot before the cold is a little darker
+                    a = max(a * .4, amber * (least < kind - .5 ? .84 : 1));
+                }
+                a = max(a, Warm(.1) * min(1, tex.b * 1.25));
                 a *= 1 - tex.a;
                 // the noisy band, three dots high
                 float row = c.y - 226;
@@ -80,8 +111,10 @@ Shader "GE/FullMap/Glass"
                 float r = length(p), edge = saturate(R + .5 - r);
                 float2 px = floor(p + 2000), cell = floor((p + R) / DOT), in7 = (p + R) - cell * DOT;
                 float gap = step(1, in7.x) * step(1, in7.y);
-                float3 a = Dot((cell + .5) * DOT - R);
+                float2 mid = (cell + .5) * DOT - R;
+                float3 a = Dot(mid), glow = Glow(p, Slip(mid) - mid);
                 float3 c = GLASS + (Soft(p / 90) - .5) * float3(5, 7, 8) / 255 + a * (gap * .94 + .1);
+                c = max(c, c * .6 + glow);
                 c *= fmod(px.y, 3) < 1 ? .84 : 1;
                 float grain = Rand(px + _Tick * 3.7);
                 c += pow(grain, 14) * 60 / 255;
@@ -91,7 +124,7 @@ Shader "GE/FullMap/Glass"
                 float f = saturate((r - (R - deep)) / deep);
                 float speck = step(Rand(px * 1.7 + 5) * .75 + Soft(p / 5) * .5, f * 1.35);
                 c = lerp(c, float3(96, 102, 103) / 255 * (.62 + .5 * Soft(p / 9)), speck * .8 * smoothstep(0, .3, f));
-                c *= lerp(1, .88, _Night) * lerp(1, .55, smoothstep(R - 8, R, r));
+                c *= lerp(1, lerp(.88, 1, saturate(glow.r * 5)), _Night) * lerp(1, .55, smoothstep(R - 8, R, r));
                 return float4(Lin(saturate(c)), edge);
             }
             ENDHLSL

@@ -1,7 +1,86 @@
    ok   the crash world, the HUD and the map are there
+-- the first minute, nothing set by hand
+   W alone and he hangs: 23.9 s: at (20.96, 14.35, -122.99) (snow 14.76), on the ground True, climbs True climb wall up, climbs out False, falls False, state C:climb wall up, on a wall True, controller True (17.66, 15.24, 0.23), by him: Chunk 8,8 ground, body keep-out, 
+   after W for 1 s: 26.5 s: at (21.31, 14.13, -123.05) (snow 14.30), on the ground True, climbs True climb wall up, climbs out False, falls False, state C:climb wall up, on a wall True, controller True (9.58, 7.06, 0.02), by him: Chunk 8,8 ground, body keep-out, 
+   after S for 1 s: 29.1 s: at (20.85, 14.45, -123.09) (snow 14.86), on the ground True, climbs True climb wall up, climbs out False, falls False, state C:climb wall up, on a wall True, controller True (13.47, 11.62, 0.09), by him: Chunk 8,8 ground, body keep-out, 
+   after LeftCtrl for 1 s: 31.6 s: at (20.96, 14.85, -123.09) (snow 14.76), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   31.6 s: at (20.96, 14.85, -123.09) (snow 14.76), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   33.6 s: at (20.96, 14.85, -123.09) (snow 14.76), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   35.6 s: at (20.96, 14.85, -123.09) (snow 14.76), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   37.6 s: at (20.96, 14.85, -123.09) (snow 14.76), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   39.6 s: at (20.96, 14.85, -123.09) (snow 14.76), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   41.7 s: at (20.96, 14.85, -123.09) (snow 14.76), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   43.7 s: at (20.96, 14.85, -123.09) (snow 14.76), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   ok   M raises it at 45 s (state Up, up 1 times, refused 0, hits 0, last ''; busy False, on the ground True, life 96, warmth 80)
+   still 8_first_minute_day: clock 1.00 light, weather Snowfall, wind 1.2 m/s, felt -6.0, warmth 75, life 96, machines drawn 0, warm dots 613, ground dots 129, radar Early80, sleepers found 0, fires known 10, gaze Wandering, the map's asking: mean 1.2 ms a frame, worst 8.8 ms, height step 5 m, labels over something: 0
+   ok   the first minute: walked 22 m, 9 places known, 129 ground dots
+-- amber at the rim
+   a fire 90 m off, warms out to 4.7 m, awake True
+   a fire 62 m off, warms out to 4.2 m, awake True
+   a fire 65 m off, warms out to 4.7 m, awake True
+   a fire 56 m off, warms out to 4.4 m, awake True
+   a fire 103 m off, warms out to 4.8 m, awake True
+   a fire 107 m off, warms out to 4.8 m, awake True
+   a fire 41 m off, warms out to 3.2 m, awake True
+   a fire 100 m off, warms out to 3.9 m, awake True
+   a fire 74 m off, warms out to 4.3 m, awake True
+   a fire 116 m off, warms out to 3.7 m, awake True
+   ok   5 warm fires past the 80 m: 453 amber dots at the rim, 0 on a wrong side
+   still 9_rim_day: clock 1.00 light, weather Snowfall, wind 1.2 m/s, felt -6.0, warmth 94, life 100, machines drawn 0, warm dots 301, ground dots 153, radar Early80, sleepers found 0, fires known 10, gaze Wandering, the map's asking: mean 0.8 ms a frame, worst 7.2 ms, height step 3 m, labels over something: 0
+-- the amber's edge
+   ok   the amber's edge: 17 of 17
+   noon: 511 amber dots of 1.1 m, open wind 1.2 m/s; at the edge the ring agrees at 17 of 17 places
+   amber but he feels -1.2 there (0.0 m off the place; the map's own rule asked now: -1.2)
+   ok   the amber's edge: 16 of 17
+   night: 264 amber dots of 1.1 m, open wind 0.5 m/s; at the edge the ring agrees at 16 of 17 places
+-- stills
+   the night's own weather after 151 s: Blizzard
+   still 0_night_80_nothing_placed: clock 0.00 light, weather Blizzard, wind 2.8 m/s, felt -8.2, warmth 88, life 100, machines drawn 2, warm dots 0, ground dots 401, radar Early80, sleepers found 0, fires known 5, gaze Wandering, the map's asking: mean 0.8 ms a frame, worst 10.1 ms, height step 5 m, labels over something: 0
+      not placed by the test: machine 0, made 1.6 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+      not placed by the test: machine 1, made 0.2 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+   still 1_night_80: clock 0.00 light, weather Blizzard, wind 4.5 m/s, felt -10.1, warmth 91, life 100, machines drawn 10, warm dots 0, ground dots 1139, radar Early80, sleepers found 0, fires known 4, gaze Wandering, the map's asking: mean 0.9 ms a frame, worst 14.5 ms, height step 5 m, labels over something: 0
+      not placed by the test: machine 0, made 1.6 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+      not placed by the test: machine 1, made 0.2 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+   still 1b_night_80_open_fires_shown: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -15.9, warmth 78, life 100, machines drawn 9, warm dots 0, ground dots 1139, radar Early80, sleepers found 0, fires known 4, gaze Wandering, the map's asking: mean 0.8 ms a frame, worst 15.1 ms, height step 5 m, labels over something: 0
+      not placed by the test: machine 0, made 1.6 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+      not placed by the test: machine 1, made 0.2 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+   still 2_night_120: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -17.0, warmth 84, life 100, machines drawn 12, warm dots 0, ground dots 1330, radar Middle120, sleepers found 0, fires known 4, gaze Wandering, the map's asking: mean 0.7 ms a frame, worst 11.1 ms, height step 5 m, labels over something: 0
+      not placed by the test: machine 2, made 1.6 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+      not placed by the test: machine 0, made 1.6 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+      not placed by the test: machine 1, made 0.2 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+   still 3_night_160: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -17.9, warmth 83, life 100, machines drawn 13, warm dots 0, ground dots 527, radar Late160, sleepers found 0, fires known 4, gaze Wandering, the map's asking: mean 0.6 ms a frame, worst 8.8 ms, height step 15 m, labels over something: 0
+      not placed by the test: machine 2, made 1.6 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+      not placed by the test: machine 0, made 1.6 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+      not placed by the test: machine 1, made 0.2 m from where the crash's own patrol was made (3 made, the first 75 s after he woke), of a raid False
+-- a windy night in the open
+   a fire of 2.1 kW, 43 m off, sheltered 0.34, edge 3.5 m
+   ok   there is a fire in the open and the wind is 6.0 m/s
+   1.3 m from its middle, wind 6.0 m/s: he feels -21.7
+   1.3 m from its middle, wind 6.0 m/s: he feels -19.3
+   1.3 m from its middle, wind 6.0 m/s: he feels -20.2
+   1.3 m from its middle, wind 6.0 m/s: he feels -21.9
+   ok   2 kW in the open, 6.0 m/s: beside it at most -19.3 degrees (4 places), 0 amber dots round it
+-- a sleeper found, and the Watcher's hold
+   put at (-366.36, 3.66, -237.33), first height 17.9, 1 times put back, after 1.6 s; 356.1 s: at (-366.36, 3.66, -237.33) (snow 3.81), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 7,7 ground, body keep-out, 
+   ok   a sleeper seen from 19 m is found (he stands 19 m from it, alive True)
+   still 6_sleeper_and_hold: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -26.0, warmth 76, life 100, machines drawn 0, warm dots 0, ground dots 30, radar Early80, sleepers found 1, fires known 3, gaze Wandering, the map's asking: mean 0.1 ms a frame, worst 4.5 ms, height step 30 m, labels over something: 0
+   ok   the found sleeper is drawn, 19 m written beside it, over nothing (0)
+   ok   the ring's 20 gives way to the sleeper's mark that lies on it (1 hidden)
+   ok   it is still night
+-- the clip
+   still 4_day_80: clock 1.00 light, weather Snowfall, wind 1.2 m/s, felt -1.6, warmth 91, life 100, machines drawn 0, warm dots 16, ground dots 1140, radar Early80, sleepers found 1, fires known 2, gaze Wandering, the map's asking: mean 0.4 ms a frame, worst 7.8 ms, height step 5 m, labels over something: 0
+-- forty machines
+   still 5_forty_machines_day: clock 1.00 light, weather Snowfall, wind 1.2 m/s, felt -1.8, warmth 90, life 100, machines drawn 40, warm dots 15, ground dots 1140, radar Early80, sleepers found 1, fires known 2, gaze Wandering, the map's asking: mean 0.6 ms a frame, worst 6.1 ms, height step 5 m, labels over something: 0
+   ok   40 drawn of 40 alive in reach
+-- machines, faults, the dead side
+   ok   150 machines read off 14 pictures, 0 missing
+   ok   a fault ran over 14 of them: none is off its place by more than 1.3 px (a fault moves dots by up to 34)
+   ok   54 of them stood in the dead side and were drawn
+   ok   123 jumps of machines in 8 s, 0 without the arm over them
+   418.4 s: at (6.97, 17.62, -130.06) (snow 17.69), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 9,8 ground, body keep-out, 
 -- up and down
    ok   the mouse is his before
-   ok   M raises it in 0.26 s (one frame is 0.029)
+   ok   M raises it in 0.24 s (one frame is 0.031)
    ok   the sound is as loud as before, the game does not pause
    ok   his keys are held, the mouse is still locked
    ok   of the HUD only the two bars are left ()
@@ -10,54 +89,72 @@
    ok   the rest of the HUD is back
 -- a key that acts drops it and is then done
    ok   while it drops he stands (0.00 m)
-   ok   W still held: he walks right after (2.3 m in 1.2 s)
+   ok   W still held: he walks right after (0.8 m in 1.2 s)
    ok   M while he walks: it stays up and he stands, W held (0.00 m)
-   ok   dropped with M: he walks on (1.2 m)
-   ok   Space held: down, then one jump (1)
+   ok   dropped with M: he walks on (0.9 m)
+   432.2 s: at (6.97, 17.35, -127.95) (snow 17.31), on the ground True, climbs False , climbs out False, falls False, state Idle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 9,9 ground, Chunk 9,8 ground, body keep-out, stick, , low False
+   ok   Space held: down, then one jump (1; the game heard: M, Space)
+   434.3 s: at (6.97, 17.35, -127.95) (snow 17.31), on the ground True, climbs False , climbs out False, falls False, state Idle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 9,9 ground, Chunk 9,8 ground, body keep-out, stick, 
    ok   Escape drops it, the mouse stays locked
    ok   Digit5 drops it, the mouse stays locked
    ok   LeftCtrl drops it, the mouse stays locked
-   ok   and he crouches
-   ok   Tab: the map is down and the pack is open with a free mouse
+   ok   and he crouches (1; the game heard: M, LeftCtrl)
+   ok   a tap on Tab only drops the map (pack open False, mouse Locked)
+   ok   Tab held: the map is down and the pack is open with a free mouse
    ok   Tab again: closed
+-- every key under the map
+   ok   124 keys pressed one by one: the game heard none while the map was up
+   these do not drop it: LeftAlt, AltGr, LeftCommand, RightWindows, PrintScreen
+   shaving is not in the crash world (its wood rules are off): switched on for this check
+   sticks 5, selected 1 (1), in his hand True, pack open False
+   ok   as it was before, V held shaves under the map: 3 sticks (the fault is real)
+   ok   now V held does nothing under it: 0 sticks, most 0.00 of one
+   ok   the map down and V still held: he shaves on
+   ok   V pressed under the map: it drops, nothing is shaved till it is down
+   ok   F held and M: refused (his hands are at work)
+   ok   Q held and M: refused (his hands are at work)
+   ok   left button held and M: it comes up and the game sees the button let go
 -- in the air it is refused
    ok   falling: refused (he is in the air), not a word
 -- with a log
-   the log 1.3 m off, 19 kg; aimed: wood split log 20cm 1.20m id 161 direct True cost 10.359; no item; bundle False; 
+   the log 1.3 m off, 19 kg; aimed: wood split log 20cm 1.20m id 1054 direct True cost 8.464; no item; bundle False; 
    after F: hands 1, held True, still lying about True, said 'took the split log'
    a log (split log) taken with F: True (dragged False, no run True)
    ok   the map is up over a log, he stands
-   ok   W: he stands till it is down (0.00 m), then hauls on (1.2 m), the log still his
+   ok   W: he stands till it is down (0.00 m), then hauls on (1.7 m), the log still his
 -- hits
    ok   health and warmth fall by cold: it stays up
-   ok   a real bite: gone in the same frame (a bite, frames 1746 and 1746), 1 bite
+   ok   a real bite: gone in the same frame (a bite, frames 14732 and 14732), 1 bite
    ok   his keys are back at once
-   the charger did not reach him (map up True, ): not proved
+   ok   a charger's hit: gone in the same frame (a charger, frames 14900 and 14900, try 1)
 -- the save
-   saved (debug, world): 1240 KB, 25 pages
+   put at (13.64, 41.47, 242.67), first height 17.8, 0 times put back, after 1.5 s; 548.9 s: at (13.64, 41.47, 242.67) (snow 41.63), on the ground True, climbs False , climbs out False, falls False, state Idle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,7 ground, body keep-out, 
+   ok   a sleeper seen from 19 m is found (he stands 19 m from it, alive True)
+   saved (debug, world): 5505 KB, 124 pages
    loaded (debug save)
-   ok   saved and loaded: 3 of 3 places walked, 0 of 0 sleepers, radar Middle120
+   ok   the sleeper he had found is there after loading (1 found before)
+   ok   saved and loaded: 4 of 4 places walked, 1 of 1 sleepers, radar Middle120
    ok   an old save without a map: loads, the map knows nothing
--- the amber's edge
-   ok   the amber's edge: 17 of 17
-   noon: 516 amber dots of 1.1 m, open wind 1.2 m/s; at the edge the ring agrees at 17 of 17 places
-   ok   the amber's edge: 17 of 17
-   night: 326 amber dots of 1.1 m, open wind 0.5 m/s; at the edge the ring agrees at 17 of 17 places
--- stills
-   the night's own weather after 151 s: Blizzard
-   still 0_night_80_nothing_placed: clock 0.00 light, weather Blizzard, wind 2.9 m/s, felt -8.4, warmth 88, life 100, machines drawn 2, warm dots 29, ground dots 400, radar Early80, sleepers found 0, fires known 5, gaze Wandering, the map's asking: mean 0.9 ms a frame, worst 12.9 ms, height step 5 m
-   still 1_night_80: clock 0.00 light, weather Blizzard, wind 4.5 m/s, felt -10.2, warmth 78, life 100, machines drawn 10, warm dots 1, ground dots 1140, radar Early80, sleepers found 0, fires known 5, gaze Wandering, the map's asking: mean 1.0 ms a frame, worst 12.5 ms, height step 5 m
-   still 1b_night_80_open_fires_shown: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -16.1, warmth 65, life 100, machines drawn 7, warm dots 160, ground dots 1140, radar Early80, sleepers found 0, fires known 5, gaze Wandering, the map's asking: mean 1.0 ms a frame, worst 12.8 ms, height step 5 m
-   still 2_night_120: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -17.2, warmth 48, life 100, machines drawn 12, warm dots 0, ground dots 1330, radar Middle120, sleepers found 0, fires known 4, gaze Wandering, the map's asking: mean 0.6 ms a frame, worst 7.2 ms, height step 5 m
-   still 3_night_160: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -18.1, warmth 30, life 100, machines drawn 13, warm dots 0, ground dots 527, radar Late160, sleepers found 0, fires known 4, gaze Wandering, the map's asking: mean 0.7 ms a frame, worst 17.7 ms, height step 15 m
--- a sleeper found, and the Watcher's hold
-   ok   a sleeper seen from 19 m is found
-   still 6_sleeper_and_hold: clock 0.00 light, weather Blizzard, wind 6.0 m/s, felt -25.7, warmth 76, life 100, machines drawn 0, warm dots 0, ground dots 0, radar Early80, sleepers found 1, fires known 4, gaze Wandering, the map's asking: mean 0.1 ms a frame, worst 4.6 ms, height step 30 m
--- the clip
-   still 4_day_80: clock 1.00 light, weather Snowfall, wind 1.2 m/s, felt -0.7, warmth 93, life 100, machines drawn 0, warm dots 66, ground dots 1140, radar Early80, sleepers found 1, fires known 4, gaze Wandering, the map's asking: mean 0.4 ms a frame, worst 8.9 ms, height step 5 m
--- forty machines
-   still 5_forty_machines_day: clock 1.00 light, weather Snowfall, wind 1.2 m/s, felt -1.0, warmth 93, life 100, machines drawn 40, warm dots 60, ground dots 1140, radar Early80, sleepers found 1, fires known 4, gaze Wandering, the map's asking: mean 0.8 ms a frame, worst 9.4 ms, height step 5 m
-   ok   40 drawn of 40 alive in reach
 -- the end
+   ok   errors logged: 0
+GATE PASSED
+
+==== the first minute at night (its own run) ====
+   ok   the crash world, the HUD and the map are there
+-- the first minute, nothing set by hand
+   W alone and he hangs: 23.9 s: at (20.97, 14.33, -123.00) (snow 14.75), on the ground True, climbs True climb wall up, climbs out False, falls False, state C:climb wall up, on a wall True, controller True (6.79, 5.85, 0.09), by him: Chunk 8,8 ground, body keep-out, 
+   after W for 1 s: 26.5 s: at (21.31, 14.11, -123.09) (snow 14.30), on the ground True, climbs True climb wall up, climbs out False, falls False, state C:climb wall up, on a wall True, controller True (7.78, 5.73, 0.02), by him: Chunk 8,8 ground, body keep-out, 
+   after S for 1 s: 29.1 s: at (20.84, 14.47, -123.12) (snow 14.87), on the ground True, climbs True climb wall up, climbs out False, falls False, state C:climb wall up, on a wall True, controller True (13.76, 11.87, 0.09), by him: Chunk 8,8 ground, body keep-out, 
+   after LeftCtrl for 1 s: 31.6 s: at (20.95, 14.87, -123.12) (snow 14.77), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   31.6 s: at (20.95, 14.87, -123.12) (snow 14.77), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   33.6 s: at (20.95, 14.87, -123.12) (snow 14.77), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   35.6 s: at (20.95, 14.87, -123.12) (snow 14.77), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   37.6 s: at (20.95, 14.87, -123.12) (snow 14.77), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   39.6 s: at (20.95, 14.87, -123.12) (snow 14.77), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   41.6 s: at (20.95, 14.87, -123.12) (snow 14.77), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   43.7 s: at (20.95, 14.87, -123.12) (snow 14.77), on the ground True, climbs False , climbs out False, falls False, state CrouchIdle, on a wall False, controller True (0.00, 0.00, 0.00), by him: Chunk 8,8 ground, body keep-out, 
+   ok   M raises it at 45 s (state Up, up 1 times, refused 0, hits 0, last ''; busy False, on the ground True, life 96, warmth 52)
+   still 7_first_minute_night: clock 0.00 light, weather Clear, wind 0.5 m/s, felt -15.6, warmth 38, life 96, machines drawn 0, warm dots 562, ground dots 129, radar Early80, sleepers found 0, fires known 10, gaze Wandering, the map's asking: mean 1.4 ms a frame, worst 8.9 ms, height step 5 m, labels over something: 0
+   ok   the first minute: walked 22 m, 9 places known, 129 ground dots
    ok   errors logged: 0
 GATE PASSED

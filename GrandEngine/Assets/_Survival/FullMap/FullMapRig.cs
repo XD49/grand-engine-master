@@ -13,6 +13,7 @@ using GE.Survival.Swarm;
 using GE.Survival.Terrain;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 
 namespace GE.Survival.FullMap
@@ -33,9 +34,10 @@ namespace GE.Survival.FullMap
         static void Clear()
         {
             hooked = false;
+            CatchOff = false;
             I = null;
             SavePath = null;
-            FullMapView.HoldShown = false;
+            FullMapView.HoldAt = -1f;
             LoopHaul.StandStill = false;
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -103,7 +105,7 @@ namespace GE.Survival.FullMap
         void OnDestroy()
         {
             Hook(null);
-            if (IsUp) LetGo(false);
+            if (IsUp) LetGo();
             if (I == this) I = null;
         }
 
@@ -192,46 +194,114 @@ namespace GE.Survival.FullMap
             return true;
         }
 
-        // ---- keys ----
-        static readonly Key[] acting =
+        // ---- keys: while it is up nobody but the map hears the keyboard and the mouse ----
+        // Not a list of keys: each event is caught before the game sees it, so a key someone adds later does nothing under the map either.
+        // What is still down when the map is down is handed on then, as if it had just been pressed.
+        /// <summary>A gate's own: how it was before (the keys go through to the game), to show that the check can fail</summary>
+        public static bool CatchOff;
+        readonly HashSet<Key> held = new HashSet<Key>(), fresh = new HashSet<Key>();
+        bool leftHeld, rightHeld, clicked, catching, handOn;
+
+        static bool Passes(Key k) => k == Key.LeftAlt || k == Key.RightAlt || k == Key.LeftMeta || k == Key.RightMeta || k == Key.PrintScreen;
+        void Catch(InputEventPtr e, InputDevice d)
         {
-            Key.W, Key.A, Key.S, Key.D, Key.Space, Key.LeftCtrl, Key.LeftShift, Key.RightShift, Key.R, Key.Escape, Key.Tab,
-            Key.F, Key.Q, Key.G, Key.C, Key.E, Key.B, Key.U, Key.K,
-            Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9
-        };
-        enum After { None, Space, Ctrl, Reload, Shoot }
-        After after;
+            if (!e.IsA<StateEvent>() && !e.IsA<DeltaStateEvent>()) return;
+            if (d is Keyboard kb)
+            {
+                foreach (var c in kb.allKeys)
+                {
+                    if (c == null || !c.ReadValueFromEvent(e, out float v)) continue;
+                    if (v < .5f) held.Remove(c.keyCode);
+                    else if (held.Add(c.keyCode)) fresh.Add(c.keyCode);
+                    // the event goes on empty: marked as handled, this input system would still hand the key to the game
+                    if (!CatchOff) c.WriteValueIntoEvent(0f, e);
+                }
+            }
+            else if (d is Mouse ms)
+            {
+                if (ms.leftButton.ReadValueFromEvent(e, out float l))
+                {
+                    clicked |= l >= .5f && !leftHeld;
+                    leftHeld = l >= .5f;
+                }
+                if (ms.rightButton.ReadValueFromEvent(e, out float r))
+                {
+                    clicked |= r >= .5f && !rightHeld;
+                    rightHeld = r >= .5f;
+                }
+                if (CatchOff) return;
+                foreach (var b in new[] { ms.leftButton, ms.rightButton, ms.middleButton, ms.forwardButton, ms.backButton }) b?.WriteValueIntoEvent(0f, e);
+                ms.delta.WriteValueIntoEvent(Vector2.zero, e);
+                ms.scroll.WriteValueIntoEvent(Vector2.zero, e);
+            }
+        }
+        void StartCatching()
+        {
+            if (catching) return;
+            catching = true;
+            handOn = false;
+            held.Clear();
+            fresh.Clear();
+            var kb = Keyboard.current;
+            var ms = Mouse.current;
+            foreach (var c in kb.allKeys) if (c != null && c.isPressed) held.Add(c.keyCode);
+            leftHeld = ms != null && ms.leftButton.isPressed;
+            rightHeld = ms != null && ms.rightButton.isPressed;
+            clicked = false;
+            InputSystem.onEvent += Catch;
+            if (CatchOff) return;
+            // what he held when it came up is let go for the game
+            InputState.Change(kb, new KeyboardState(), InputUpdateType.Dynamic);
+            if (ms != null) InputState.Change(ms, new MouseState { position = ms.position.ReadValue() }, InputUpdateType.Dynamic);
+        }
+        void StopCatching()
+        {
+            if (!catching) return;
+            catching = false;
+            InputSystem.onEvent -= Catch;
+            if (CatchOff) return;
+            // Esc only drops the map: held on, it would free the mouse
+            held.Remove(Key.Escape);
+            handOn = held.Contains(Key.M);
+            var kb = Keyboard.current;
+            var ms = Mouse.current;
+            var keys = new Key[held.Count];
+            held.CopyTo(keys);
+            // at once, not queued: the editor would read a queued one itself and the press would be lost for the game
+            if (kb != null) InputState.Change(kb, new KeyboardState(keys), InputUpdateType.Dynamic);
+            if (ms != null) InputState.Change(ms, new MouseState { position = ms.position.ReadValue(), buttons = (ushort)((leftHeld ? 1 : 0) | (rightHeld ? 2 : 0)) }, InputUpdateType.Dynamic);
+        }
+        // the keys go up while the window is not his, and nobody tells
+        void OnApplicationFocus(bool on)
+        {
+            if (on) return;
+            held.Clear();
+            leftHeld = rightHeld = false;
+        }
 
         void Keys()
         {
             var kb = Keyboard.current;
             if (kb == null) return;
-            bool alt = kb.leftAltKey.isPressed || kb.rightAltKey.isPressed, m = kb.mKey.wasPressedThisFrame && !alt;
-            if (State == Now.Down || State == Now.Dropping)
+            if (!IsUp)
+            {
+                // the M that dropped it and is still down is no new M
+                if (handOn && !kb.mKey.isPressed) handOn = false;
+                bool alt = kb.leftAltKey.isPressed || kb.rightAltKey.isPressed;
+                if (kb.mKey.wasPressedThisFrame && !alt && !handOn) Raise();
+                return;
+            }
+            bool withAlt = held.Contains(Key.LeftAlt) || held.Contains(Key.RightAlt), m = fresh.Contains(Key.M) && !withAlt;
+            string by = clicked ? "mouse button" : "";
+            if (!withAlt) foreach (var k in fresh) if (k != Key.M && !Passes(k)) by = k.ToString();
+            fresh.Clear();
+            clicked = false;
+            if (State == Now.Dropping)
             {
                 if (m) Raise();
-                return;
             }
-            if (m)
-            {
-                Drop("M");
-                return;
-            }
-            var ms = Mouse.current;
-            if (ms != null && (ms.leftButton.wasPressedThisFrame || ms.rightButton.wasPressedThisFrame))
-            {
-                after = ms.leftButton.wasPressedThisFrame ? After.Shoot : After.None;
-                Drop("mouse button");
-                return;
-            }
-            if (alt) return;
-            foreach (var k in acting)
-            {
-                if (!kb[k].wasPressedThisFrame) continue;
-                after = k == Key.Space ? After.Space : k == Key.LeftCtrl ? After.Ctrl : k == Key.R ? After.Reload : After.None;
-                Drop(k.ToString());
-                return;
-            }
+            else if (m) Drop("M");
+            else if (by != "") Drop(by);
         }
 
         /// <summary>Why he cannot raise it now; empty: he can</summary>
@@ -240,6 +310,9 @@ namespace GE.Survival.FullMap
             if (loop && loop.RunOver) return "the run is over";
             if (MoveAct.Busy || (knock && knock.Down)) return "he is down or busy";
             if (!Him.Grounded) return "he is in the air";
+            // letting go of F or Q does something too, so a hand at work is not taken away
+            var kb = Keyboard.current;
+            if (State == Now.Down && kb != null && (kb.fKey.isPressed || kb.qKey.isPressed)) return "his hands are at work";
             if (rig)
             {
                 var mix = rig.Mix;
@@ -262,7 +335,6 @@ namespace GE.Survival.FullMap
                 return;
             }
             if (State == Now.Down) Hold();
-            after = After.None;
             State = Now.Rising;
             Opens++;
             LastWhy = "";
@@ -290,7 +362,7 @@ namespace GE.Survival.FullMap
             if (State == Now.Dropping && Raised <= 0f)
             {
                 State = Now.Down;
-                LetGo(true);
+                LetGo();
                 return;
             }
             Still();
@@ -301,6 +373,7 @@ namespace GE.Survival.FullMap
         Func<bool> triggerWas, triggerMine;
         void Hold()
         {
+            StartCatching();
             LoopHaul.StandStill = true;
             ownInput = input && input.enabled;
             if (ownInput)
@@ -331,50 +404,16 @@ namespace GE.Survival.FullMap
             Him.Move = Vector2.zero;
             Him.Sprint = false;
         }
-        void LetGo(bool act2)
+        void LetGo()
         {
+            StopCatching();
             LoopHaul.StandStill = false;
             if (ownInput && input) input.enabled = true;
             ownInput = false;
             if (ownAct && act) act.InputOn = actWas;
             ownAct = false;
             if (LoopGun.TriggerTaken == triggerMine) LoopGun.TriggerTaken = triggerWas;
-            if (act2) Then();
-            after = After.None;
         }
-        // keys that count only when they go down: he held one through the drop, so it is done now
-        void Then()
-        {
-            var kb = Keyboard.current;
-            var ms = Mouse.current;
-            if (kb == null || Cannot() != "") return;
-            var d = Vector2.zero;
-            if (kb.wKey.isPressed) d.y += 1f;
-            if (kb.sKey.isPressed) d.y -= 1f;
-            if (kb.dKey.isPressed) d.x += 1f;
-            if (kb.aKey.isPressed) d.x -= 1f;
-            var way = Quaternion.Euler(0f, Him.Yaw, 0f) * new Vector3(d.x, 0f, d.y).normalized;
-            switch (after)
-            {
-                case After.Space when kb.spaceKey.isPressed:
-                    if (rig && rig.Mix) rig.Mix.Crouched = false;
-                    if (rig && rig.Climber) rig.Climber.Key(way);
-                    else if (act) act.Space();
-                    break;
-                case After.Ctrl when kb.leftCtrlKey.isPressed:
-                    if (d != Vector2.zero && act) act.Dive(way, "Left Ctrl");
-                    else if (rig && rig.Mix) rig.Mix.Crouched = !rig.Mix.Crouched;
-                    break;
-                case After.Reload when kb.rKey.isPressed:
-                    if (GunFree) LoopGun.GateReload = true;
-                    break;
-                case After.Shoot when ms != null && ms.leftButton.isPressed:
-                    if (GunFree && CursorGate.Locked) LoopGun.GateTrigger = true;
-                    break;
-            }
-        }
-        bool GunFree => Gun && Gun.Ready && Gun.enabled && (LoopGun.TriggerTaken == null || !LoopGun.TriggerTaken());
-
         // ---- a hit knocks it out of his hands. Not health: the cold takes that too ----
         int bites, charges;
         float gunHp;
@@ -408,7 +447,7 @@ namespace GE.Survival.FullMap
         {
             State = Now.Down;
             Raised = 0f;
-            LetGo(false);
+            LetGo();
         }
     }
 }

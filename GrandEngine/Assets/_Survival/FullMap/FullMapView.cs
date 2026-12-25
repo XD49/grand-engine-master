@@ -17,8 +17,8 @@ namespace GE.Survival.FullMap
         public const int N = 144;
         public FullMapRig Rig;
         FullMapSettings S => Rig.S;
-        /// <summary>A still's own: the white boxes without the Watcher</summary>
-        public static bool HoldShown;
+        /// <summary>A still's own: the white boxes without the Watcher, stopped at this part of their closing (0 to 1); under 0: the game's</summary>
+        public static float HoldAt = -1f;
 
         Canvas canvas;
         RectTransform root;
@@ -40,7 +40,21 @@ namespace GE.Survival.FullMap
 
         /// <summary>For the gate: warm dots now, and where a machine is drawn</summary>
         public int WarmDots { get; private set; }
-        public float WarmAt(int i) => px[i].g > 0 ? (px[i].g - 1) / 254f : -1f;
+        public float WarmAt(int i) => px[i].g > 1 ? (px[i].g - 2) / 253f : -1f;
+        /// <summary>For the gate: the amber at the rim, how dark the dead side is there, the marks as drawn, and whether a fault lies over that height now</summary>
+        public float RimAt(int i) => px[i].b / 255f;
+        public float DeadAt(int i) => px[i].a / 240f;
+        public int DotOf(Vector2 onGlass) => Mathf.Clamp((int)((onGlass.y + R) / Dot), 0, N - 1) * N + Mathf.Clamp((int)((onGlass.x + R) / Dot), 0, N - 1);
+        public IEnumerable<(Vector2 at, float r)> Machine()
+        {
+            foreach (var d in drawn) yield return (d.At, d.R);
+        }
+        public bool FaultOver(float y)
+        {
+            foreach (var s in slips) if (Mathf.Abs(s.z) > 6f && Mathf.Abs(y - s.x) < s.y) return true;
+            return false;
+        }
+        public int OpenDots { get; private set; }
         public int Necks { get; private set; }
         public float NearestM { get; private set; }
         public float WorstReadMs { get; private set; }
@@ -49,6 +63,8 @@ namespace GE.Survival.FullMap
         int frames;
         public float MeanReadMs => frames > 0 ? sumMs / frames : 0f;
         public bool Filled => fresh <= 0;
+        /// <summary>For the gate: what the two metres labels lie over now (0: nothing)</summary>
+        public int LabelsOver { get; private set; }
         public float Step => stepM;
         public Vector3 DotPos(int i)
         {
@@ -401,7 +417,7 @@ namespace GE.Survival.FullMap
                 if (!all && Mathf.Repeat(bearing[i] - armDots, 360f) > Mathf.Repeat(arm - armDots, 360f)) break;
                 if (Time.realtimeSinceStartup - t0 > budget) break;
                 var p = DotPos(i);
-                bool live = false;
+                bool live = false, open = false;
                 float t = -1f;
                 foreach (var f in known)
                 {
@@ -410,7 +426,7 @@ namespace GE.Survival.FullMap
                     live |= f.Live;
                     // its ground is asleep, nothing can be asked there: as wide as it was
                     if (!f.Live && d <= f.WarmM) t = Mathf.Max(t, .6f * (1f - d / f.WarmM));
-                    if (S.openFire == FullMapSettings.OpenFire.Shown) t = Mathf.Max(t, 0f);
+                    if (S.openFire == FullMapSettings.OpenFire.Shown) open = true;
                 }
                 if (live)
                 {
@@ -426,7 +442,7 @@ namespace GE.Survival.FullMap
                     if (felt > 0f) t = Mathf.Max(t, Mathf.Clamp01(felt / 22f));
                 }
                 else feltAt[i] = float.NaN;
-                px[i].g = t < 0f ? (byte)0 : (byte)(1 + Mathf.RoundToInt(t * 254f));
+                px[i].g = t < 0f ? (byte)(open ? 1 : 0) : (byte)(2 + Mathf.RoundToInt(t * 253f));
                 armDots = bearing[i];
                 next++;
                 if (next >= order.Length)
@@ -443,8 +459,10 @@ namespace GE.Survival.FullMap
                     break;
                 }
             }
-            WarmDots = 0;
-            for (int i = 0; i < px.Length; i++) if (px[i].g > 0) WarmDots++;
+            WarmDots = OpenDots = 0;
+            for (int i = 0; i < px.Length; i++)
+                if (px[i].g > 1) WarmDots++;
+                else if (px[i].g == 1) OpenDots++;
         }
         float armDots;
         void Rim()
@@ -557,8 +575,47 @@ namespace GE.Survival.FullMap
             Marks(arm);
         }
 
+        // ---- the metres: beside their mark, where they lie over nothing else ----
+        struct Box { public Vector2 At, Half; }
+        readonly List<Box> taken = new List<Box>();
+        int nearWay, sleeperWay;
+        /// <summary>For a gate: the ring numbers that give way to a mark just now</summary>
+        public int RingNosHidden { get; private set; }
+        /// <summary>For a gate: the metres written beside the nearest found sleeper, -1 if none is drawn</summary>
+        public float SleeperM { get; private set; } = -1f;
+        static readonly Vector2 nearHalf = new Vector2(48f, 17f), sleeperHalf = new Vector2(44f, 15f);
+        int Over(Vector2 at, Vector2 half)
+        {
+            int n = 0;
+            foreach (var d in drawn)
+            {
+                var q = new Vector2(Mathf.Max(0f, Mathf.Abs(d.At.x - at.x) - half.x), Mathf.Max(0f, Mathf.Abs(d.At.y - at.y) - half.y));
+                if (q.magnitude < d.R + 6f) n++;
+            }
+            foreach (var b in taken)
+                if (Mathf.Abs(b.At.x - at.x) < b.Half.x + half.x && Mathf.Abs(b.At.y - at.y) < b.Half.y + half.y) n++;
+            // past the glass it cannot be read
+            if (new Vector2(Mathf.Abs(at.x) + half.x, Mathf.Abs(at.y) + half.y).magnitude > R - 8f) n += 3;
+            return n;
+        }
+        // stays where it was as long as nothing better is free, so it does not jump about
+        int Best(int was, int ways, System.Func<int, Vector2> at, Vector2 half)
+        {
+            int best = was, least = Over(at(was), half);
+            for (int i = 0; i < ways && least > 0; i++)
+            {
+                int n = Over(at(i), half);
+                if (n >= least) continue;
+                best = i;
+                least = n;
+            }
+            LabelsOver += least;
+            return best;
+        }
+
         void Marks(float arm)
         {
+            LabelsOver = 0;
             marks.Begin();
             var way = new Vector2(Mathf.Sin(arm * Mathf.Deg2Rad), Mathf.Cos(arm * Mathf.Deg2Rad));
             marks.Line(way * 40f, way * (R * .975f), 2.6f, him);
@@ -587,24 +644,54 @@ namespace GE.Survival.FullMap
                     if (marks.Neck(drawn[i].At, drawn[i].R, drawn[j].At, drawn[j].R, 8f, drawn[i].C)) Necks++;
             foreach (var d in drawn) marks.Disc(d.At, d.R, d.C);
 
+            taken.Clear();
+            // wide: a number beside a ring's number in one row would be read as one
+            foreach (var r in ringNo) taken.Add(new Box { At = r.rectTransform.anchoredPosition, Half = new Vector2(125f, 26f) });
+            taken.Add(new Box { At = north.rectTransform.anchoredPosition, Half = new Vector2(22f, 24f) });
+            taken.Add(new Box { At = Vector2.zero, Half = new Vector2(24f, 24f) });
+            foreach (var s in SwarmSleeper.All)
+                if (s && !s.Taken && Rig.Memory.IsFound(s.transform.position)) taken.Add(new Box { At = OnGlass(s.transform.position), Half = new Vector2(20f, 20f) });
+
+            // a ring's number gives way to a mark that lies on it: the number says nothing new, the mark does
+            RingNosHidden = 0;
+            foreach (var r in ringNo)
+            {
+                var at = r.rectTransform.anchoredPosition;
+                bool Under(Vector2 p, float rad) => Mathf.Abs(p.x - at.x) < 24f + rad && Mathf.Abs(p.y - at.y) < 13f + rad;
+                bool hide = false;
+                foreach (var d in drawn) hide |= Under(d.At, d.R);
+                foreach (var s in SwarmSleeper.All)
+                    if (s && !s.Taken && Rig.Memory.IsFound(s.transform.position)) hide |= Under(OnGlass(s.transform.position), 17f);
+                r.enabled = !hide;
+                if (hide) RingNosHidden++;
+            }
+
             near.enabled = nearest >= 0;
             if (nearest >= 0)
             {
                 var d = drawn[nearest];
-                float half = d.Big ? 30f : 24f, side = d.At.x < -R * .62f ? 1f : -1f, rise = d.At.y > R * .8f ? -1f : 1f;
+                float half = d.Big ? 30f : 24f;
+                // four sides near, then the same farther out
+                Vector2 Turn(int i) => new Vector2(i % 2 == 0 ? -1f : 1f, i / 2 % 2 == 0 ? 1f : -1f);
+                float Out(int i) => 16f + i / 4 * 22f;
+                nearWay = Best(nearWay, 12, i => d.At + Turn(i) * (half + Out(i)) + new Vector2(Turn(i).x * 60f, 0f), nearHalf);
+                float side = Turn(nearWay).x, rise = Turn(nearWay).y;
                 var c = red[1];
                 marks.Corners(d.At, half, 9f, 2.4f, c);
                 var corner = d.At + new Vector2(side * half, rise * half);
-                var knee = corner + new Vector2(side * 16f, rise * 16f);
+                var knee = corner + new Vector2(side, rise) * Out(nearWay);
                 marks.Line(corner, knee, 2f, c);
                 marks.Line(knee, knee + new Vector2(side * 10f, 0f), 2f, c);
                 near.text = $"{NearestM:0} m";
                 near.color = c;
-                near.rectTransform.anchoredPosition = knee + new Vector2(side * 54f, 0f);
+                near.rectTransform.anchoredPosition = knee + new Vector2(side * 60f, 0f);
+                taken.Add(new Box { At = near.rectTransform.anchoredPosition, Half = nearHalf });
+                taken.Add(new Box { At = d.At, Half = Vector2.one * half });
             }
 
             sleeper.enabled = false;
             float best = float.MaxValue;
+            Vector2 bestAt = default;
             foreach (var s in SwarmSleeper.All)
             {
                 if (!s || s.Taken || !Rig.Memory.IsFound(s.transform.position)) continue;
@@ -616,15 +703,22 @@ namespace GE.Survival.FullMap
                 float m = FullMapMemory.Flat(s.transform.position - me);
                 if (m >= best) continue;
                 best = m;
+                bestAt = at;
                 sleeper.enabled = true;
                 sleeper.text = $"{m:0} m";
                 sleeper.color = ash;
-                sleeper.rectTransform.anchoredPosition = at + new Vector2(at.x < -R * .7f ? 58f : -58f, 22f);
+            }
+            SleeperM = sleeper.enabled ? best : -1f;
+            if (sleeper.enabled)
+            {
+                Vector2 Beside(int i) => i < 4 ? bestAt + new Vector2(i % 2 == 0 ? -66f : 66f, i / 2 == 0 ? 22f : -22f) : bestAt + new Vector2(0f, i == 4 ? 42f : -42f);
+                sleeperWay = Best(sleeperWay, 6, Beside, sleeperHalf);
+                sleeper.rectTransform.anchoredPosition = Beside(sleeperWay);
             }
 
-            if (HoldShown || GazeRig.I && GazeRig.I.State == GazeState.Locked)
+            if (HoldAt >= 0f || GazeRig.I && GazeRig.I.State == GazeState.Locked)
             {
-                float f = Time.time % 1.6f / 1.6f, s = Mathf.Lerp(84f, 32f, Mathf.Min(1f, f * 1.35f)), b = .35f + .5f * f;
+                float f = HoldAt >= 0f ? HoldAt : Time.time % 1.6f / 1.6f, s = Mathf.Lerp(84f, 32f, Mathf.Min(1f, f * 1.35f)), b = .35f + .5f * f;
                 marks.Corners(Vector2.zero, s, s * .45f, 2.4f, new Color(1f, 1f, 1f, b));
                 marks.Corners(Vector2.zero, 32f, 14f, 3f, white);
             }
