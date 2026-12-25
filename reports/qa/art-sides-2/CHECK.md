@@ -1,4 +1,24 @@
-# Check: ART-SIDES-2, the two sides, round 2
+# Check: ART-SIDES-2, the two sides, second pass
+
+**PASS WITH NOTES.** The giant's head, the doorway, the grid and the sizes are now in the file as the page says. One small thing is left.
+
+Checked at `0623d1d06`, park read to add 313. I opened all 11 pictures and measured the .blend files. I did not compare the .fbx files again, and I ran no Unity.
+
+1. **Small: the page does not name the light streaks beside the bolted hut at night.** They show in `bolted_hut_night.jpg`. The kit page names their cause, the gaps in the bolted walls (weak point 4).
+
+**Holds up, measured in the files:**
+- The giant is 10.32 m high with 2,712 triangles. His head is lower than his shoulders: top 8.8 m, shoulders 9.2 and 8.7 m.
+- The rebel doorway is open to 1.94 m. The tied curtain leaves about 0.75 m.
+- The fire now lies on the snow.
+- The hand, the foot and the man beside the giant can now be seen.
+
+**Not proved:** the curtain needs no collision in the game, and nothing is in Unity. The page says both. I did not read the grid code of `scene.py` line by line.
+
+---
+
+## Older check
+
+### Check: ART-SIDES-2, the two sides, round 2
 
 **PASS WITH NOTES.** All four points of the Lead's order were worked on, and the triangle counts match the files. One claim about the giant's head is not true as written, and most notes from round 1 are neither fixed nor named.
 

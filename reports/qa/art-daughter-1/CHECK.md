@@ -1,4 +1,30 @@
-# Check: ART-DAUGHTER-1, one small daughter foundry laid out by hand
+# Check: ART-DAUGHTER-1, the small daughter foundry, second pass
+
+**PASS WITH NOTES.** The feeding mouth, the way through the intake and the hall roof are now in the model. Both points left are small.
+
+Checked at `0623d1d06`, park read to add 313. I opened every picture and counted the pieces in `Daughter_Small_v01.blend`. I ran no Unity.
+
+1. **The page does not say that some pictures are a little old.** Art told me that the feeding mouth, yard and way in pictures were made just before the last change to the underside of the roof slab.
+2. **The archway is lower at its sides.** It is 2.25 m high in the middle and 1.85 m at the sides. The man is 1.80 m, so only the middle leaves real room.
+
+**Holds up, counted in the file:**
+- 140 kit pieces of 19 kinds. Their triangles add up to 5,784, as the page says.
+- The trough ends at the heart's feeding mouth.
+- The archway is 2.0 m wide at its foot and joins the two halves of the yard.
+- The roof covers 32 of 36 floor squares. The north wall stands in one line of cells.
+- The metal channel is covered in both hall doors.
+
+**Not proved:** nobody has walked it, and nothing is in Unity. The page says both.
+
+**For the Lead:**
+- May the 4 x 4 m roof hole over the press stay? A running daughter must be warm inside.
+- Does hot metal burn him?
+
+---
+
+## Older check
+
+### Check: ART-DAUGHTER-1, one small daughter foundry laid out by hand
 
 **PASS WITH NOTES.** The order is met: poured kit only, laid along in, melt, cast, join, out, with a yard, a hall and a heart, by day and by night. The page says two things about the layout that the model does not show.
 
