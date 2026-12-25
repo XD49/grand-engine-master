@@ -16,8 +16,8 @@ Checked at `d8a00d2e7` (`survival/fire-load-1`), 26 Dec, park read to add 268: t
 - The code takes no step of the fire in the loading frame.
 
 **The red lines without an owner:**
-- **The world check's second red line is "CLEAR midday", and it has a known start.** `reports/watchbeam/GATES-1.md:38` traces it to `2352dc6b6`, in the Weather code.
+- **The world check's second red line is "CLEAR midday", and it has a known start.** `reports/watchbeam/GATES-1.md:38` traces it by runs to `2352dc6b6`, in the Weather code.
 - **The crib test:** it is marked "Skipped" in the three stored test files I found (`reports/sleeper1/editmode_*.xml`). They cannot show since when it is red.
-- **The "60 m drift window":** I found no older line of it in the reports. Its start is not known.
+- **The "60 m drift window" is traced too, by Coder 2's own older page.** `GATES-1.md:41`: it passed narrowly at `913568d07` (1.91 ms against 2), failed from `42363cd1f` on (2.11), and the large step (3.57) came between that and `1be71ff85`, on the morning of 11 Dec. The page did not run each commit in between. (The first version of this check said its start was not known. That was my mistake.)
 
 **Not proved (the page says so):** which part of the fire takes the rest of that frame.
