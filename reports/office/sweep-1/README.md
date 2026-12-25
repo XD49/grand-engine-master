@@ -68,7 +68,7 @@ There were no game exceptions in any of the 40 logs. Only the editor's UIElement
 
 - On e355da9f3, cw34 seed 2: "NO way on foot from his place to the pile for a standing body", then 58 stucks 3.5 m short.
 - **Why the rule finds no way: its search box**, shown on 69ea87f19 by my office test cw42 (see 5). Not the crate, the corner rule or the world's things.
-- **The way outside the box is not walkable either:** he is held between DEB_Mid_Jam1 and the berm wedge COL_BERM_Wedge_Mid_Front, which the rule counts as walkable ground (see 5).
+- **Outside the box:** whether it is walkable is open. The walks along it did not arrive, but the test stopped steering after each hold (see 5), and its narrowest place fits his body by 1 cm.
 
 ### 2. A new start lays the crash at a different angle on seed 7 (a wrong state, not on seed 1)
 
@@ -164,12 +164,14 @@ The wreck's own frame: the root is the wake spot, and across/along are metres in
 - **The search box decides.** The corner rule (no diagonal past a taken corner) is the same line in both and changes nothing when switched off. The world's things change nothing.
 - cw33's way (63 cells, 19.8 m) goes out through the hull's east side and round outside. It leaves cw34's box on the east only, by 0.97 m (its points 21 to 35). It does not pass the crate.
 - Its narrowest place for his real body: wreck (-21.5, -7.0), free to a radius of 0.40 m, by DEB_Mid_Jam1. His radius with skin is 0.39 m.
-- **Walked along cw33's way with W and the mouse** (69ea87f19 + office test cw42 @ 0838d43f8; FORCED: noon, the machines held, put at his hull place to start): 4 walks and their walks back, none arrived; walks 1 and 2 and back 1 were held at wreck (-20.7, -8.2) to (-21.2, -7.5), the narrow place: asked at walk speed, got 0.00 m/s, with DEB_Mid_Jam1 and COL_BERM_Wedge_Mid_Front both within the skin, no overlap, and the pushes summing to 0.0 cm. The way rule counts COL_ and BERM_ as walkable bank (CrashWatchRig.cs:670-674), so it passes a place his controller does not. The crate is not on this way.
-- **So seed 2 has two causes, both measured:** the search box is too small (no way inside it), and the way outside the box is too narrow for his body at COL_BERM_Wedge_Mid_Front and DEB_Mid_Jam1. Whether a longer way exists: not known.
+- **Walked along cw33's way with W and the mouse** (69ea87f19 + office test cw42 @ 0838d43f8; FORCED: noon, the machines held, put at his hull place to start): 4 walks and their walks back, none arrived.
+- **A fault in my test (found 12-25):** after a hold is counted, the test prints for about 3 s with W held and the mouse not steering, so he walks wherever the camera last faced (the trace's -0.59 to -0.99 "along"). The later holds and the ends 10.1 m and 7.4 m short can come from that.
+- **The first hold of each walk was steered**, and it is not a body stuck in a gap: walk 1 at wreck (-20.1, -9.2), still moving at 1.14 m/s (+0.81 along), touching only COL_BERM_Wedge_Mid_Front within the skin; walk 2 at wreck (-20.2, -9.2), moving at 1.35 m/s (-0.59 along), the same. The test counts a hold as under 0.3 m in 2.5 s. Both were at point 6 to 7 of the way, not at its narrow place (point 28, wreck (-21.5, -7.0)), and not touching DEB_Mid_Jam1.
+- **So of "too narrow for him" at DEB_Mid_Jam1 nothing stands:** the narrowest place is free to 0.40 m and he needs 0.39 m, and no steered hold was there. What stands for seed 2 is the search box (no way inside it). The way rule counts COL_ and BERM_ as walkable bank (CrashWatchRig.cs:670-674). Coder 3's new way on 819bd9abf does not depend on this.
 - The walks, one by one (`traces-69ea87f19/cw42_walks_seed2.txt`):
-  - walk 1, from his place: held at wreck (-20.7, -8.2), the narrow place;
-  - back 1, from where walk 1 stopped: held at wreck (-21.2, -7.5), the narrow place;
-  - walk 2, from where back 1 stopped: held near the narrow place (wreck -20.3, -9.2 and -21.9, -6.3), ended 7.4 m from the pile;
+  - walk 1, from his place: first hold (steered) at wreck (-20.1, -9.2) while moving; then held at wreck (-20.7, -8.2) after the unsteered print;
+  - back 1, from where walk 1 stopped: held at wreck (-21.2, -7.5);
+  - walk 2, from where back 1 stopped: first hold (steered) at wreck (-20.2, -9.2) while moving, then at wreck (-21.9, -6.3); ended 7.4 m from the pile;
   - walk 3, from where back 2 stopped (not from his place): held at (25.4, -131.7) by HULL_Mid, ended 3.4 m from the pile;
   - walk 4 and back 4 do not count: 0.0 s each, he was freezing (the clock had run on), and "You died (you froze)" followed.
 
@@ -202,7 +204,7 @@ FORCED: noon, the machines held, put at the pile before each walk. The walks are
   - walk 7 (lath, way): (-25.04, -153.24), touching only the ground chunk (Chunk 7,7) within the skin: N 0.60, NE 0.60, E 0.55, SE 0.53, S 0.60, SW 0.60, W 0.60, NW 0.60.
   - walk 10 (lath, straight): (-23.25, 15.59, -151.63), touching COL_BERM_Wedge_Nose_Open and HULL_Nose: N 0.60, NE 0.60, E 0.57, SE 0.00, S 0.17, SW 0.56, W 0.60, NW 0.60. **The narrow gap.**
   - walk 13 (empty, way): (-23.77, 15.36, -151.66), touching COL_BERM_Wedge_Nose_Open: N 0.60, NE 0.60, E 0.56, SE 0.23, S 0.47, SW 0.60, W 0.60, NW 0.60.
-  - In 5, 7 and 13 the west side he asks for gives the full 0.60 m. After the holds in walks 5 and 7 the trace prints about 1.5 m/s at -0.79 to -1.00 "along": he walks away from the point he asks for, for 2 s and more. Either the test turns him the wrong way or the print has the sign wrong. To be checked with one walk on open snow that arrives, before the walks are repeated.
+  - In 5, 7 and 13 the west side he asks for gives the full 0.60 m. After the holds in walks 5 and 7 the trace prints about 1.5 m/s at -0.79 to -1.00 "along": he walks away from the point he asks for, for 2 s and more. Either the test turns him the wrong way or the print has the sign wrong. It is the test: after a hold is counted it prints for about 3 s with W held and no steering (see 5). That explains why the walks did not arrive, but not the first hold in walks 5, 7 and 13 (one each): their cause stays open. Before the walks are repeated: the fix, one walk on open snow that must arrive, and a print of the last 2 s before each hold.
 - Too few walks to say by counting that the lath makes no difference. The proof is the printed pair above: it ignores his controller. Walk 10's cause is Coder 6's: the gap between HULL_Nose and COL_BERM_Wedge_Nose_Open takes a body 0.70 m wide, not 0.72; he is 0.78 m.
 - **At walk 10:** asked at walk speed, got 0.00 m/s, with COL_BERM_Wedge_Nose_Open and HULL_Nose both within the skin, no overlap, and the pushes summing to 0.0 cm.
 - **Coder 6's push test at walk 10** (20 steps of 3 cm, metres got of 0.60; 0 = north): N 0.60, NE 0.60, E 0.57, SE 0.00, S 0.17, SW 0.56, W 0.60, NW 0.60. The same with overlap recovery on and off. His place is to the south.
