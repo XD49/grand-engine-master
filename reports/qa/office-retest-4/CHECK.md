@@ -1,4 +1,23 @@
-# Check: OFFICE-RETEST-4, point 7 (the three held places by the wreck)
+# Check: OFFICE-RETEST-4, the corrected page
+
+**PASS.** My notes on the first page and on point 7 are in, or named as not known.
+
+Checked at `office/retest-4` `3dad703ac`, 26 Dec, by reading the whole change against my two checks below. Only the page changed; there are no new runs.
+
+- cw30 is an open test, and the three deaths are told apart.
+- B is "seen, accepted". D is off the bug list, and the page says that F taking another piece is not explained.
+- New on the bug list: H (F takes wood after the fall), I (he walks in the black), J (the false "take kindling" while he drags a tree).
+- The frame rates now say lines, not seconds.
+- Point 7 says dead ends, that he came free, that each way was walked once, and that the side tries were not checked to be clear of the hull.
+- W in the black after a death and after Alt+R stands under "not tested".
+
+**Still open, and the page says so:** the second figure in `03_pt7_3_B_held.png`, the cause of D, and cw30, which moves to OFFICE-RETEST-5.
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-4, point 7 (the three held places by the wreck)
 
 **PASS WITH NOTES.** All three old ways are now walked through. But the page's cause, "a bank with nothing drawn on it", is not proved, and its two "held" places are not shown to be traps.
 
