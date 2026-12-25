@@ -18,7 +18,8 @@ namespace GE.Survival.FireScene
     {
         [Tooltip("Off: no words on the fire")] public bool on = true;
         [Tooltip("He is close: within this of the fire's middle, m")] public float lookM = 4.5f;
-        [Tooltip("He looks at it: the crosshair within this of the fire's middle, deg (wider when the fire is wide)")] public float lookDeg = 12f;
+        [Tooltip("He looks at it: the crosshair within this of its nearest hot wood, deg")] public float lookDeg = 12f;
+        [Tooltip("Once he looks at it, it stays looked at until the crosshair is this much further off, deg (at the edge the words must not blink)")] public float lookHoldDeg = 3f;
         [Tooltip("A fire counts from this much heat, kW (under it: no words)")] public float fireKw = 0.5f;
         [Tooltip("In the count the fire is out when no wood has flamed for this long, game s (a flame that comes back sooner counts on)")] public float flameGoneS = 20f;
         [Tooltip("Against flicker (Systems, SYS-COAL-2 5a): 'will not last' turns to 'lasts' only when the flame reaches this far past dawn, game s; it turns back as soon as the flame falls short of dawn")] public float yesPastS = 15f;
@@ -139,16 +140,27 @@ namespace GE.Survival.FireScene
         public WoodGroup LastLookedAt()
         {
             var v = one && one.Valley != null ? one.Valley : null; if (v == null || !v.Camera || !v.Player) return null;
-            var eye = v.Camera.transform.position; var fwd = v.Camera.transform.forward; var feet = v.Player.transform.position;
+            return LastPick(W.Groups, Last, v.Camera.transform.position, v.Camera.transform.forward, v.Player.transform.position, LastFire != null, lastSigAt);
+        }
+        // the fire nearest the crosshair, measured to its hot wood (Lead 12-26; before: to a point 15 cm over the fire's middle, which a man
+        // looking straight at the glowing end of a low fire could miss by 13 deg). looking / was: he looks at one now, and where it lay
+        public static WoodGroup LastPick(List<WoodGroup> groups, FireLastSettings set, Vector3 eye, Vector3 fwd, Vector3 feet, bool looking, Vector3 was)
+        {
             WoodGroup best = null; float bestA = float.MaxValue;
-            foreach (var g in W.Groups)
+            foreach (var g in groups)
             {
-                if (g.Held || g.Kw < Last.fireKw) continue;
-                var flat = g.At - feet; flat.y = 0f; if (flat.magnitude > Last.lookM + g.Radius) continue;
-                var to = g.At + Vector3.up * 0.15f - eye; float d = to.magnitude; if (d < 0.05f) continue;
-                float a = Vector3.Angle(fwd, to), wide = Mathf.Max(Last.lookDeg, Mathf.Atan2(g.Radius + 0.25f, d) * Mathf.Rad2Deg);
+                if (g.Held || g.Kw < set.fireKw) continue;
+                var flat = g.At - feet; flat.y = 0f; if (flat.magnitude > set.lookM + g.Radius) continue;
+                float a = LastLookOff(g, eye, fwd), wide = set.lookDeg + (looking && (g.At - was).sqrMagnitude <= 1f ? set.lookHoldDeg : 0f);
                 if (a <= wide && a < bestA) { bestA = a; best = g; }
             }
+            return best;
+        }
+        // how far off the crosshair is from the nearest hot wood of this fire, deg
+        public static float LastLookOff(WoodGroup g, Vector3 eye, Vector3 fwd)
+        {
+            float best = 180f;
+            foreach (var c in g.Caps) for (int k = 0; k <= 4; k++) { var to = Vector3.Lerp(c.a, c.b, k * 0.25f) - eye; if (to.sqrMagnitude > 0.0025f) best = Mathf.Min(best, Vector3.Angle(fwd, to)); }
             return best;
         }
 

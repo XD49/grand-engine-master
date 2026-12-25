@@ -1,0 +1,77 @@
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace GE.Survival.FireScene.Tests
+{
+    // FIRE-WORDS-1 (Lead 12-26): the fire's words when he looks straight at the hottest wood of a low fire. No scene: the wood fire
+    // alone, flat ground, no wind, no snow, wood that does not move.
+    public class FireWordsTests
+    {
+        const float Dt = 0.1f;
+        // the crash's hull fire, about: two 1 m branches crossed near one end, so the heat's middle is not where the hottest wood is
+        static WoodFire Fire()
+        {
+            var w = new WoodFire(null);
+            for (int k = 0; k < 4; k++) { var d = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.right * 0.15f; w.Pieces.Add(w.Make("twig", 0.1f, -d + Vector3.up * 0.02f, d + Vector3.up * 0.02f)); }
+            w.Pieces.Add(w.Make("branch", 0.1f, new Vector3(-0.2f, 0.06f, -0.05f), new Vector3(0.8f, 0.06f, 0.1f)));
+            w.Pieces.Add(w.Make("branch", 0.1f, new Vector3(-0.1f, 0.1f, -0.2f), new Vector3(0.3f, 0.1f, 0.7f)));
+            w.Light(w.Pieces[0], w.Pieces[0].Mid, true); return w;
+        }
+        static WoodGroup Big(WoodFire w) { WoodGroup b = null; foreach (var g in w.Groups) if (!g.Held && (b == null || g.Kw > b.Kw)) b = g; return b; }
+        static float Kw(WoodFire w) { float k = 0f; foreach (var g in w.Groups) k += g.Kw; return k; }
+        // burnt until it has been over 2 kW and is down to this
+        static void Down(WoodFire w, float kw)
+        {
+            float top = 0f; for (int i = 0; i < 60000; i++) { w.Step(Dt, Vector2.zero, 0f); top = Mathf.Max(top, Kw(w)); if (top > 2f && Kw(w) <= kw) return; }
+            Assert.Fail($"the fire never came down to {kw} kW (most {top:0.0}, now {Kw(w):0.0})");
+        }
+        static Vector3 Hottest(WoodFire w)
+        {
+            float top = 0f; var at = Vector3.zero; foreach (var p in w.Pieces) for (int i = 0; i < p.S.Length; i++) if (p.S[i].Kw > top) { top = p.S[i].Kw; WoodFire.SegEnds(p, i, out var a, out var b); at = (a + b) * 0.5f; }
+            return at;
+        }
+        // the rule as it was: a point 15 cm over the middle
+        static bool OldRule(WoodGroup g, FireLastSettings L, Vector3 eye, Vector3 fwd)
+        {
+            var to = g.At + Vector3.up * 0.15f - eye; return Vector3.Angle(fwd, to) <= Mathf.Max(L.lookDeg, Mathf.Atan2(g.Radius + 0.25f, to.magnitude) * Mathf.Rad2Deg);
+        }
+
+        [TestCase(1.15f)] [TestCase(1.0f)] [TestCase(0.6f)]
+        public void LookingAtTheHottestWoodFromTheEdgeIsLookingAtTheFire(float kw)
+        {
+            var L = new FireLastSettings(); int looks = 0, oldMissed = 0, blinks = 0; float worst = 0f;
+            for (int side = 0; side < 12; side++) foreach (float far in new[] { 1.2f, 2f, 3f })
+            {
+                var w = Fire(); Down(w, kw); var dir = Quaternion.Euler(0f, side * 30f, 0f) * Vector3.forward; bool looking = false; var was = Vector3.zero;
+                for (int k = 0; k < 20; k++) // 2 s, the crosshair shaking by up to 1 deg round the hottest wood
+                {
+                    w.Step(Dt, Vector2.zero, 0f); if (Kw(w) < L.fireKw) break;
+                    var at = Hottest(w); var feet = new Vector3(at.x, 0f, at.z) - dir * Mathf.Max(0.8f, far - 0.8f); var eye = at - dir * far + Vector3.up * 1.4f;
+                    var fwd = Quaternion.Euler(Mathf.Sin(k * 1.7f), Mathf.Cos(k * 2.3f), 0f) * (at - eye).normalized;
+                    var g = WoodFireRig.LastPick(w.Groups, L, eye, fwd, feet, looking, was); looks++; if (g == null) blinks++; else { worst = Mathf.Max(worst, WoodFireRig.LastLookOff(g, eye, fwd)); was = g.At; } looking = g != null;
+                    if (!OldRule(Big(w), L, eye, fwd)) oldMissed++;
+                }
+            }
+            Debug.Log($"FIREWORDS {kw} kW: {looks} looks, no fire {blinks} times, at most {worst:0.0} deg off its hot wood; the old rule had no fire {oldMissed} times");
+            Assert.That(looks, Is.GreaterThan(300)); Assert.AreEqual(0, blinks, "the words went away while he looked at the hottest wood");
+        }
+
+        // a crosshair resting on the edge itself, shaking by a degree: it goes away once at most, it does not blink
+        [Test]
+        public void AtTheEdgeTheWordsDoNotBlink()
+        {
+            var L = new FireLastSettings(); var w = Fire(); Down(w, 1f); var at = Hottest(w); var eye = at + new Vector3(0f, 1.4f, -2.5f); var feet = new Vector3(at.x, 0f, at.z - 1.6f);
+            float lo = 0f, hi = 90f; for (int i = 0; i < 30; i++) { float m = (lo + hi) * 0.5f; if (WoodFireRig.LastLookOff(Big(w), eye, Quaternion.Euler(-m, 0f, 0f) * (at - eye).normalized) <= L.lookDeg) lo = m; else hi = m; }
+            bool looking = false; var was = Vector3.zero; int turns = 0;
+            for (int k = 0; k < 200; k++)
+            {
+                var fwd = Quaternion.Euler(-(lo + Mathf.Sin(k * 0.9f)), 0f, 0f) * (at - eye).normalized; var g = WoodFireRig.LastPick(w.Groups, L, eye, fwd, feet, looking, was);
+                if (g != null != looking) turns++; looking = g != null; if (g != null) was = g.At;
+            }
+            Assert.That(turns, Is.LessThanOrEqualTo(1), "it blinked"); Assert.IsTrue(looking);
+            Assert.IsNull(WoodFireRig.LastPick(w.Groups, L, eye, Quaternion.Euler(-(lo + 10f), 0f, 0f) * (at - eye).normalized, feet, true, was), "looking well past it is not looking at it");
+        }
+    }
+}
