@@ -379,7 +379,7 @@ namespace GE.Survival.FireScene
                 float rA = Reach(dragByA ? p.A : p.B), rB = Reach(dragByA ? p.B : p.A);
                 if (rA > takeReachM) { if (!hot && rB <= takeReachM) dragByA = !dragByA; else { TooFar($"the {p.Name}'s end is out of reach ({Mathf.Min(rA, hot ? rA : rB):0.0} m): walk to its end"); return false; } }
                 dragHoldM = Mathf.Max(0.05f, Reach(dragByA ? p.A : p.B)); dragLiftK = 0f; dragBody0 = body;
-                Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Name} by its cold end" : $"took the {p.Name} by one end: drag it, walk into the fire to push it in, F let go"); return true;
+                Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Name} by its cold end" : $"took the {p.Name} by one end: drag it, walk into the fire to push it in, Q let go"); return true;
             }
             if (p.Kg >= logReachKg)
             {

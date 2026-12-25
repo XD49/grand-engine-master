@@ -95,13 +95,23 @@ namespace GE.Survival.CrashWatch
             Gun.rifleSpareMax = 999; Gun.HandOverRifle(); Gun.TopUpRifle(inv.Inv.CountOf(MagId)); mirror = Gun.RifleMags;
         }
 
-        // the rifle on the hull floor, a step from his place, away from the hull fire
+        // the rifle outside at the hull's mouth (first it lay on the hull floor, a step from his place)
         public static Color RiflePale = new Color(0.66f, 0.67f, 0.63f); public static float RifleGlowIntensity = 0.25f, RifleGlowRangeM = 1.2f; static Material rifleMat; public bool RifleLiesFree { get; private set; }
-        public static Color DropBeam = new Color(0.93f, 0.92f, 0.86f); /* a plain pale beam: the drop cards' own colour for a rifle is not in this branch, a stand-in */ public const float DropBeamM = 3.2f; public bool RifleFireLit { get; private set; } Transform dropName;
+        public static Color DropBeam = new Color(0.93f, 0.92f, 0.86f); /* a plain pale beam: the drop cards' own colour for a rifle is not in this branch, a stand-in */ public const float DropBeamM = 3.2f; public bool RifleFireLit { get; private set; } Transform dropName; LineRenderer dropBeam;
         /// <summary>a fire's light reaches this spot (the hull fire first, then the crash's own fires): within 9 m of it and no part of the wreck or a bank on the straight line between</summary>
         public bool FireReaches(Vector3 q) { var fires = new List<Vector3> { r.HullFireAt }; fires.AddRange(r.ModelFires); foreach (var f in fires) { var a = f + Vector3.up * 0.6f; var b = q + Vector3.up * 0.2f; var d = b - a; if (d.magnitude > 9f) continue; bool cut = false; foreach (var h in Physics.RaycastAll(a, d.normalized, d.magnitude, ~0, QueryTriggerInteraction.Ignore)) if (h.collider.name == "PLUG_snow" || CrashWatchRig.WalkBank(h.collider) || r.WalkHit(h.collider)) { cut = true; break; } if (!cut) { RifleLitBy = f == r.HullFireAt ? "the hull fire" : "a crash fire"; RifleLitM = d.magnitude; return true; } } return false; }
         public string RifleLitBy = ""; public float RifleLitM;
-        void DropNameTick() { if (!dropName) return; var cam = Camera.main; if (!cam) return; dropName.rotation = Quaternion.LookRotation(dropName.position - cam.transform.position, Vector3.up); }
+        /// <summary>the Lead 12-25: the beam must be seen from where he wakes. On seed 1 a ridge of ground hid all 3.2 m of it. As the black lifts the beam is raised until its top 2 m stand in a clear line from his camera (never lowered, 24 m at most); a raised beam keeps some light at its top</summary>
+        public float DropBeamTopM { get; private set; } = DropBeamM;
+        public void BeamSeenFrom(Vector3 eye, string when)
+        {
+            if (!dropBeam) return; var b = dropBeam.GetPosition(0); b.y -= 0.12f; float h = DropBeamM; bool clear = false;
+            for (; h <= 24f; h += 0.5f) { if (!Physics.Linecast(eye, b + Vector3.up * (h - 2f), ~0, QueryTriggerInteraction.Ignore)) { clear = true; break; } }
+            if (!clear) h = 24f; DropBeamTopM = h;
+            if (h > DropBeamM) { dropBeam.SetPosition(1, b + Vector3.up * h); var c1 = DropBeam; c1.a = 0.45f; dropBeam.endColor = c1; }
+            Debug.Log($"CW rifle beam: {when}, his camera {(b - eye).magnitude:0.0} m from the rifle: the beam stands {h:0.0} m high ({(h > DropBeamM ? "raised from " + DropBeamM.ToString("0.0") + " m over the ground between" : "as laid")}; its top 2 m in a clear line from his camera: {clear})");
+        }
+        void DropNameTick() { if (!dropName) return; var cam = Camera.main; if (!cam) return; if (dropBeam) { float dm = (dropBeam.GetPosition(0) - cam.transform.position).magnitude, k = Mathf.Max(1f, dm / 8f); dropBeam.startWidth = 0.07f * k; dropBeam.endWidth = 0.015f * k; } /* the Lead 12-25: the beam must be seen from the wake spot (19 to 35 m). Past 8 m it widens with the distance, so it keeps the width on the screen it has at 8 m; nearer it is as accepted */ dropName.rotation = Quaternion.LookRotation(dropName.position - cam.transform.position, Vector3.up); }
         void LayRifle()
         {
             var body = r.HullBodyAt; var away = Flat(body - r.HullFireAt); away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward; Vector3 best = body + away * 0.9f; float bestD = -1f;
@@ -152,7 +162,7 @@ namespace GE.Survival.CrashWatch
                   var al = along1.sqrMagnitude > 0.001f ? along1.normalized : Vector3.forward; pl.transform.position = new Vector3(best.x, best.y + 0.025f, best.z); pl.transform.rotation = Quaternion.LookRotation(al, Vector3.up) * Quaternion.Euler(0f, 7f, 0f); pl.transform.localScale = new Vector3(0.62f, 0.05f, RifleLieLongM + 0.45f); pl.transform.SetParent(root, true); copy.transform.position += Vector3.up * 0.045f; }
             }
             // the Lead 12-25 (a teal glow with no shape failed "every action answers"): the ground-drop look, a thin beam of the item's colour standing on it and its name over it. No light of its own: the hull fire lights it.
-            { var bm = new GameObject("drop beam (stand-in)"); bm.transform.SetParent(root, true); var lr = bm.AddComponent<LineRenderer>(); lr.useWorldSpace = true; lr.positionCount = 2; lr.SetPosition(0, best + Vector3.up * 0.12f); lr.SetPosition(1, best + Vector3.up * DropBeamM); lr.startWidth = 0.07f; lr.endWidth = 0.015f; lr.numCapVertices = 2;
+            { var bm = new GameObject("drop beam (stand-in)"); bm.transform.SetParent(root, true); var lr = bm.AddComponent<LineRenderer>(); dropBeam = lr; lr.useWorldSpace = true; lr.positionCount = 2; lr.SetPosition(0, best + Vector3.up * 0.12f); lr.SetPosition(1, best + Vector3.up * DropBeamM); lr.startWidth = 0.07f; lr.endWidth = 0.015f; lr.numCapVertices = 2;
               lr.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { name = "drop beam" }; var c0 = DropBeam; c0.a = 0.85f; var c1 = DropBeam; c1.a = 0f; lr.startColor = c0; lr.endColor = c1; lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; lr.receiveShadows = false;
               var nm = new GameObject("drop name (stand-in)"); nm.transform.SetParent(root, true); nm.transform.position = best + Vector3.up * 0.75f; var tm = nm.AddComponent<TextMesh>(); tm.text = "RIFLE"; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center; tm.fontSize = 48; tm.characterSize = 0.035f; tm.color = DropBeam; var fnt = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); if (fnt) { tm.font = fnt; nm.GetComponent<MeshRenderer>().sharedMaterial = fnt.material; } dropName = nm.transform; }
             rifleLie = root; RifleAt = best;

@@ -26,7 +26,7 @@ namespace GE.Survival.CrashWatch
 
         // not SubsystemRegistration: a restart runs those, and the count must live through it
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; if (CrashWatchRig.PlayOn) FirstStart(); /* the office 12-25: the first 0.3 s of a Play showed the world before the start line (daylight, a rifle on him). The black now comes before the scene loads; the rig's first frame asks too, for a Play switched on later */ }
         static bool FromKey() => Go("Alt+R");
 
         /// <summary>Loads the sleeper world again. False: this is not the sleeper world, nothing is done</summary>
@@ -34,7 +34,7 @@ namespace GE.Survival.CrashWatch
         {
             if (driver) return true;
             if (!CrashWatchRig.PlayOn || !CrashWatchRig.I) return false;
-            var go = new GameObject("CrashWatch restart"); DontDestroyOnLoad(go); driver = go.AddComponent<CrashWatchRestart>(); driver.why = why; driver.StartCoroutine(driver.Run());
+            var go = new GameObject("CrashWatch restart"); DontDestroyOnLoad(go); driver = go.AddComponent<CrashWatchRestart>(); BlackCam(go); driver.why = why; driver.StartCoroutine(driver.Run());
             return true;
         }
 
@@ -68,15 +68,17 @@ namespace GE.Survival.CrashWatch
             LastHeldS = Time.realtimeSinceStartup - h0; LastHeldOk = okFrames >= 20;
             Lift($"restart {Count} ({why})", LastHeldOk, state);
             Debug.Log($"CW restart {Count}: the black screen stayed {LastHeldS:0.0} real s more, until the world was ready ({(LastHeldOk ? "ready for 20 frames" : "NOT ready, the longest wait is over")}: {state})");
-            driver = null; shown = true; yield return Watch(); Destroy(gameObject);
+            driver = null; shown = true; { var bc = GetComponent<Camera>(); if (bc) Destroy(bc); } yield return Watch(); Destroy(gameObject);
         }
         // The first start of a Play (the Lead + the Checker 12-25): black until the world is ready, the same rule as after a death. Asked for by the rig's first frame in the sleeper world.
         bool first; static bool firstDone; public const float FirstMaxS = 90f; public static float FirstHeldS { get; private set; } = -1f; public static bool FirstHeldOk { get; private set; }
         public static void FirstStart()
         {
             if (firstDone || Count > 0 || driver) return; firstDone = true;
-            var go = new GameObject("CrashWatch first start"); DontDestroyOnLoad(go); var d = go.AddComponent<CrashWatchRestart>(); d.first = true; d.StartCoroutine(d.RunFirst());
+            var go = new GameObject("CrashWatch first start"); DontDestroyOnLoad(go); var d = go.AddComponent<CrashWatchRestart>(); BlackCam(go); d.first = true; d.StartCoroutine(d.RunFirst());
         }
+        // the Lead 12-25: one camera draws plain black under every other while the black screen is up, so the editor never prints "No cameras rendering" over the words during the load. It draws nothing of the world and goes with the black
+        static void BlackCam(GameObject go) { var c = go.AddComponent<Camera>(); c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Color.black; c.cullingMask = 0; c.depth = -100f; c.allowHDR = false; c.allowMSAA = false; c.useOcclusionCulling = false; }
         IEnumerator RunFirst()
         {
             float h0 = Time.realtimeSinceStartup; int okFrames = 0; string state = "";
@@ -90,6 +92,7 @@ namespace GE.Survival.CrashWatch
         public static readonly List<LiftFact> Lifts = new List<LiftFact>();
         static void Lift(string when, bool ready, string state)
         {
+            { var pt = CrashWatchPatrol.I; var cm = Camera.main; if (pt && cm) pt.BeamSeenFrom(cm.transform.position, when); }
             var r = CrashWatchRig.I; if (r) r.GapsFinal("as the black lifts: " + when);
             var pat = CrashWatchPatrol.I; var cb = FindAnyObjectByType<ColdBody>(); int drawn = pat ? pat.BodyRifleDrawn() : -1; bool gunOff = pat && (!pat.Gun || !pat.Gun.enabled);
             var f = new LiftFact { When = when, Ready = ready, Forced = CrashWatchPatrol.ProbeRifleInHand, GunDrawn = drawn, HandsEmpty = pat && !pat.HasRifle && drawn == 0 && gunOff, Felt = cb ? cb.FeltNow : -99f, NearKw = NearKw };
@@ -159,8 +162,8 @@ namespace GE.Survival.CrashWatch
         GUIStyle st;
         void OnGUI()
         {
+            GUI.depth = -2000; // set in every pass (the office 12-25: set after the Repaint return it did not take, and ColdBody's fade lay over the words)
             if (Event.current.type != EventType.Repaint || shown) return;
-            GUI.depth = -2000;
             GUI.color = Color.black; GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = Color.white;
             st ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(18, Screen.height / 36) };
             GUI.Label(new Rect(0, 0, Screen.width, Screen.height), first ? "Starting ..." : "Starting again ...", st);
@@ -201,8 +204,8 @@ namespace GE.Survival.CrashWatch
 
         void OnGUI()
         {
-            if (!Stopped || Event.current.type != EventType.Repaint) return;
-            GUI.depth = -1500; // over every other screen layer: the office 12-25 read the line as very dim
+            GUI.depth = -1500; if (!Stopped || Event.current.type != EventType.Repaint) return;
+            // // over every other screen layer: the office 12-25 read the line as very dim
             GUI.color = new Color(0f, 0f, 0f, 0.6f); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = Color.white;
             st ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(24, Screen.height / 24), wordWrap = true, fontStyle = FontStyle.Bold }; st.normal.textColor = Color.white;
             GUI.Label(new Rect(Screen.width * 0.1f, 0, Screen.width * 0.8f, Screen.height), Line, st);

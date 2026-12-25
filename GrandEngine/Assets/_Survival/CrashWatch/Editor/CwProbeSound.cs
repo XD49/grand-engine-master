@@ -43,6 +43,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
         static IEnumerator Sound39()
         {
+            { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count < 1 && UnityEditor.EditorApplication.timeSinceStartup - w0 < 100) yield return null; } // the gate waits for the first black to lift before it moves him (moved during the black, no fire is beside him and the black stays its longest, 90 s)
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var cb = Object.FindAnyObjectByType<ColdBody>(); var pl = T.Player; pre = $"sound_seed{seed}_";
             void Keep() { if (cb && !cb.Dying) { cb.Warmth = 100f; cb.Health = 100f; } }
             { float t = Time.time; while ((pat == null || !pat.Armed || SwarmSleeper.All.Count == 0) && Time.time - t < 90f) { pat = CrashWatchPatrol.I; yield return null; } }
@@ -86,15 +87,17 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(breathAt > RaidSound.BreathLeadS - 0.045f && breathAt <= RaidSound.BreathLeadS + 0.001f && hushAt > RaidSound.HushS - 0.045f && hushAt <= RaidSound.HushS + 0.001f, $"4: the breath started {breathAt:0.000} s before the blast (wanted 3.02); the rise, the energy and the world stopped {hushAt:0.000} s before it (wanted 0.12)");
             Check22(ringSaid, "5: at the blast the ringing starts (he is within 40 m)");
             // after the blast: 8 s silent, back by 13.5 s; the beats and the rise again after the quiet
-            float w1 = -1f, w7 = -1f, w10 = -1f, hz10 = -1f, w14 = -1f; bool ring1 = false; float riseBack = 0f, firstBeatAfter = -1f; int p0 = sl.Pulses;
+            float w1 = -1f, w7 = -1f, w10 = -1f, hz10 = -1f, w14 = -1f; bool ring1 = false; float riseBack = 0f, firstBeatAfter = -1f; int p0 = sl.Pulses; int pvQuiet = 0, pvAll = 0; float pvOver = 0f, pvMax = 0f; // the Checker 12-25: the pulse mend itself, read at the pulse sources: no pulse source may be louder than the world factor
             while (Time.time - blastT < 16f)
             {
+                { float pv = RaidSound.I ? RaidSound.I.PulseVolNow : -1f, wf = GE.Survival.Core.Sfx.World; if (pv >= 0f) { pvAll++; pvMax = Mathf.Max(pvMax, pv); if (wf < 0.5f) pvQuiet++; pvOver = Mathf.Max(pvOver, pv - wf); } }
                 Keep(); T.Camera.Yaw = yaw; float t = Time.time - blastT; ClipFrame39(); if (Cw39Clip && t >= 14.5f && wav39 != null) ClipEnd39();
                 if (t >= 1f && w1 < 0f) { w1 = RaidSound.World; ring1 = RaidSound.I && RaidSound.I.RingPlaying; } if (t >= 7.8f && w7 < 0f) w7 = RaidSound.World; if (t >= 10f && w10 < 0f) { w10 = RaidSound.World; hz10 = RaidSound.WorldHz; } if (t >= 14f && w14 < 0f) w14 = RaidSound.World;
                 if (sl.Pulses > p0 && firstBeatAfter < 0f) firstBeatAfter = t; if (firstBeatAfter >= 0f && RaidSound.I) riseBack = Mathf.Max(riseBack, RaidSound.I.RiseNow);
                 yield return null;
             }
             ClipEnd39();
+            Check22(pvQuiet > 0 && pvOver <= 0.01f && pvMax > 0.02f, $"5: the pulse goes through the world factor, read at the pulse sources themselves in the 16 s after the blast: a pulse file was playing in {pvAll} frames, in {pvQuiet} of them the world factor was under 0.5; the most a pulse source stood over the world factor {pvOver:0.000} (wanted 0.01 at most); the loudest {pvMax:0.000}{(pvQuiet == 0 ? "; NOT PROVED: no pulse file played while the world was quiet" : "")}");
             Check22(Mathf.Approximately(w1, 0f) && Mathf.Approximately(w7, 0f) && ring1 == RaidSound.Ringing, $"5: the world is silent 1 s and 7.8 s after the blast (volume {w1:0.00}, {w7:0.00}); the ringing plays: {ring1}");
             Check22(w10 > 0.05f && w10 < 0.6f && hz10 > 350f && hz10 < 16000f && Mathf.Approximately(w14, 1f), $"5: it comes back muffled: at 10 s volume {w10:0.00} through {hz10:0} Hz; at 14 s volume {w14:0.00}, whole");
             Check22(firstBeatAfter >= S.blastQuietS - 0.05f && riseBack > 0.05f, $"6: the beats go on {firstBeatAfter:0.0} s after the blast (quiet {S.blastQuietS:0} s) and the rise comes back with them (it reached {riseBack:0.00} of full by 16 s)");

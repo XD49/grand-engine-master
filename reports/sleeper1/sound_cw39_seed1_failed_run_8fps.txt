@@ -1,0 +1,56 @@
+CW first start: the black screen stayed 96.3 real s from the rig's first frame, until the world was ready (NOT ready, the longest wait is over: world rig ready True, crash laid True, hull night laid False, hull fire 0.00 kW, his body there, the rifle not handed out yet, the fire beside him 0.00 kW)
+CW first picture: the first start: ready False; his hands NOT empty (has the rifle False, 0 gun renderers drawn on him, the gun script off False; a gate FORCED the rifle into his hands); felt -12.5; the fire beside him 0.00 kW
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel have NO picture and keep their collider (a wall he cannot see), at: (-25.50, -161.75) (-25.75, -161.50) (-25.50, -161.50) (-25.25, -161.25) (-25.00, -161.25) (-25.25, -161.00) (-23.50, -159.50) (-23.25, -159.50) (-25.75, -159.25) (-25.50, -159.25) (-25.50, -159.00) (-25.25, -158.25)
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel have NO picture and keep their collider (a wall he cannot see), at: (-25.50, -161.75) (-25.75, -161.50) (-25.50, -161.50) (-25.25, -161.25) (-25.00, -161.25) (-25.25, -161.00) (-23.50, -159.50) (-23.25, -159.50) (-25.75, -159.25) (-25.50, -159.25) (-25.50, -159.00) (-25.25, -158.25)
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === cw39, seed 1: the raid's sounds (SND-PULSE-2) and the rule 'the blast is the last beat'. Thaw 120 s at full warmth, beats every 22.0 to 3.5 s, blast on, quiet after it 10 s, stun 2 s; proposals switch on, ringing on ===
+CWPROBE   FORCED: he is set down 2.3 m from the core and kept alive and warm; the face is held at 80 C; the thaw is set by the sleeper's gate calls; the take is the gate's held F
+CW gaps late (1): 3 gap cells opened after the lay, 3.8 s after the scene loaded; the things beside them: HULL_Nose_BulkL, HULL_Nose_BulkR, HULL_Nose_Bunk, HULL_Nose_Rack. NOT closed, only listed (closing them late was tried once with the drift's collider still on, which itself shut his way on seed 2; not tried again since)
+CW gaps late (2): 3 gap cells opened after the lay, 8.8 s after the scene loaded; the things beside them: HULL_Nose_BulkL, HULL_Nose_BulkR, HULL_Nose_Bunk, HULL_Nose_Rack. NOT closed, only listed (closing them late was tried once with the drift's collider still on, which itself shut his way on seed 2; not tried again since)
+CWPROBE   beats at (s after the thaw was set): 0.33 9.45 16.49 21.85; gaps 9.12 7.04 5.36 ; the blast at 25.89, 4.04 s after the last beat
+CWPROBE   ok   1: the ice came off and the blast came (25.9 s after the thaw was set to 0.80)
+CWPROBE   ok   1: the blast came at the time fixed at beat 4: fixed 4.04 s after that beat, came 4.04 s after it; no beat between (4 beats in all)
+CWPROBE   ok   1: the blast is in the rhythm: the gap before it 4.04 s, the gap before that 5.36 s (never shorter than the last beat's 3.5 s)
+CWPROBE   the thaw was full 1.91 s before the blast: the ice held that long
+CWPROBE   ok   2: with F held (FORCED) from the start to the blast the core did not come out through the ice (taken False, the take's hold reached 0.00 s)
+CWPROBE   FAIL 3: every beat has its pulse file, the two taking turns, started so the hit lands on the beat: 4 files for 4 beats (file:seconds before the beat: 3:0.000 1:0.202 3:0.087 1:0.202 ; wanted 0.12 for pulse_3, 0.25 for pulse_1, the first on the beat; a frame is 0.033 s), wrong turn 0, wrong start 2
+CWPROBE   ok   3: the core's energy and the endless rise ran (energy said True, rise said True)
+CWPROBE   FAIL 4: the breath started 2.766 s before the blast (wanted 3.02); the rise, the energy and the world stopped 0.119 s before it (wanted 0.12)
+CWPROBE   ok   5: at the blast the ringing starts (he is within 40 m)
+CWPROBE   ok   5: the pulse goes through the world factor, read at the pulse sources themselves in the 16 s after the blast: a pulse file was playing in 133 frames, in 31 of them the world factor was under 0.5; the most a pulse source stood over the world factor 0.000 (wanted 0.01 at most); the loudest 0.600
+CWPROBE   ok   5: the world is silent 1 s and 7.8 s after the blast (volume 0.00, 0.00); the ringing plays: True
+CWPROBE   ok   5: it comes back muffled: at 10 s volume 0.27 through 1375 Hz; at 14 s volume 1.00, whole
+CWPROBE   ok   6: the beats go on 10.3 s after the blast (quiet 10 s) and the rise comes back with them (it reached 0.95 of full by 16 s)
+CWPROBE   ok   7: after the blast the take works (FORCED: F held): taken True
+CWPROBE still sound_seed1_1_after_the_blast: FORCED: thaw set, face 80 C. After the blast and the take
+CWPROBE   part B: thaw set to 0.975; the blast was fixed 0.33 s later, due in 4.17 s, thaw 0.978
+CWPROBE   ok   8: FORCED: the fire put out 2.96 s before the blast, thaw 0.987: the blast is called off (1 time, the fixed time cleared: True); the breath was playing: False
+CWPROBE   ok   8: 6 s with the fire out: no blast, the ice on, no beat (1 beat in all), the breath silent, the world's volume 1.00
+CWPROBE   ok   8: FORCED: lit again: the first beat plays pulse_3_big on the beat (True), and the blast comes 4.0 s after the lighting (2 beats in all)
+CWPROBE     sound: 47.56 pulse file pulse_3_big started 0.000 s before beat 1
+CWPROBE     sound: 47.56 beat 1 (file turn 1), 4 m away, volume x1.00
+CWPROBE     sound: 47.56 the rise is due 2.7 s after this first beat, in over 6 s
+CWPROBE     sound: 47.56 the energy starts (thaw 0.978), in over 3 s
+CWPROBE     sound: 48.69 the fire is out: the rise fades out in 2 s
+CWPROBE     sound: 50.27 the rise loop starts (it runs on under the beats)
+CWPROBE     sound: 55.05 pulse file pulse_3_big started 0.000 s before beat 1
+CWPROBE     sound: 55.05 beat 2 (file turn 1), 4 m away, volume x1.00
+CWPROBE     sound: 55.94 the breath starts 3.004 s before the blast
+CWPROBE     sound: 58.97 BLAST core_blast_big, volume x1.00, 5 m away; the ringing starts 0.05 s later, the world silent 8 s
+CWPROBE   ok   9: 2 s after the blast the sound player has the world at 0.00, the gun and the machines at 0.25 through 350 Hz; the listener itself is not touched (1.00), so his gasps stay
+CWPROBE   ok   9: a step now plays at volume 0.00, a shot at 0.15 (a shot is 0.60 in a whole world)
+CWPROBE   ok   9: FORCED death 2 s into the silence: 0.8 real s later the world's sound is whole (world 1.00, gun and machines 1.00, low-pass 0) and the ringing has stopped
+CW death: the world stands still; the line reads: You died (FORCED: killed by the gate in the silence).
+CW restart 1: by itself, 4.1 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+CW restart 1: the scene is in again after 72.7 s (35 static clears, 2 + 17 start-up methods run again)
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel have NO picture and keep their collider (a wall he cannot see), at: (-25.50, -161.75) (-25.75, -161.50) (-25.50, -161.50) (-25.25, -161.25) (-25.00, -161.25) (-25.25, -161.00) (-23.50, -159.50) (-23.25, -159.50) (-25.75, -159.25) (-25.50, -159.25) (-25.50, -159.00) (-25.25, -158.25)
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel have NO picture and keep their collider (a wall he cannot see), at: (-25.50, -161.75) (-25.75, -161.50) (-25.50, -161.50) (-25.25, -161.25) (-25.00, -161.25) (-25.25, -161.00) (-23.50, -159.50) (-23.25, -159.50) (-25.75, -159.25) (-25.50, -159.25) (-25.50, -159.00) (-25.25, -158.25)
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CWPROBE   ok   9: after the restart that came by itself (1 restart) the world's sound is whole: world 1.00, gun and machines 1.00, low-pass 0
+CWPROBE RESULT cw39 seed 1: 2 FAILED
+CWPROBE seed 1 done, exit 1

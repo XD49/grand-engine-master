@@ -37,6 +37,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             CrashWatchRig.ProbeKeepBank = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwKeepBank") >= 0;
             CrashWatchRig.ProbeKeepMaze = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwMaze") >= 0;
             if (Cw36) { CrashWatchRig.PlayOn = true; CrashWatchRig.DayStartHour = 0f; } // the restart gate: the sleeper world's restart path, from the crash's own 20:00
+            CrashWatchRig.GapsOff = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwGapsOff") >= 0; if (CrashWatchRig.GapsOff) Debug.Log("CWPROBE FORCED in this gate: the gap rule is OFF (a reading only, to tell the model's walls from the rule's snow)");
             CrashWatchPatrol.ProbeRifleInHand = !Cw38; /* ONE-WORLD-1: FORCED in every gate but cw38: the rifle in his hands at the start, as these gates were written */
             if (Cw30 || Cw40 || Cw34 || Cw37 || Cw38 || Cw39) { CrashWatchRig.ForceOn = false; CrashWatchPatrol.ProbeOff = false; CrashWatchRig.DayStartHour = 0f; GE.Survival.Loop.EditorTools.SleeperStart.Set(true); } // the walk gate: the director's start line throws the switches, nothing else
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; siteWas = land.startSiteOn; if (Cw23) land.startSiteOn = !OldCamp; // in memory only
@@ -48,6 +49,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void Done(int code)
         {
             running = false; EditorApplication.update -= Step; LoopSceneTools.Land().seed = seedWas; LoopSceneTools.Land().startSiteOn = siteWas; if (set) { set.searchOn = true; set.heightM = h0; set.artSeat = art0; if (pw0 >= 0f) { set.patrolAfterWakeS = pw0; set.patrolAfterAxeS = pa0; pw0 = pa0 = -1f; } }
+            CrashWatchRig.GapsOff = false;
             CrashWatchPatrol.ProbeRifleInHand = false; if (Cw30 || Cw40 || Cw34 || Cw37 || Cw38 || Cw39) GE.Survival.Loop.EditorTools.SleeperStart.Set(false); CrashWatchRig.ForceOn = false; GE.Survival.WatchGaze.GazeRig.ForceOn = false; GE.Survival.WatchBeam.WatchBeamRig.ForceOn = false; CrashWatchRig.ShowOverride = -1f; CrashWatchPatrol.ProbeOff = false; CrashWatchPatrol.ProbeHold = false; CrashWatchRig.ProbeKeepBank = false; CrashWatchPatrol.RocksBlock = true; if (Cw31 || Cw32 || Cw36) CrashWatchRig.PlayOn = false; CrashWatchRig.ProbeClearAir = false; CrashWatchRig.HideBeam = false; CrashWatchRig.HideGlow = false; CrashWatchRig.HideBody = false; GE.Survival.Camp.DayFog.ForceLift = -1f;
             Debug.Log($"CWPROBE seed {seed} done, exit {code}"); EditorApplication.Exit(code);
         }
@@ -790,8 +792,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var fireAt = r.HullFireAt; var bodyAt = r.HullBodyAt; var toFire = Flat(fireAt - bodyAt).normalized; float yaw = Mathf.Atan2(toFire.x, toFire.z) * Mathf.Rad2Deg; var tan = Vector3.Cross(Vector3.up, toFire);
                 O.Move.Place(bodyAt, yaw); if (T.Camera) T.Camera.Yaw = yaw; yield return Seconds(0.5f);
                 string Desc(WoodPiece q) => $"{q.Kind} {q.Cm:0.0} cm x {q.Len:0.00} m, {ArmfulSettings.KgOf(q):0.00} kg, one-at-a-time flag {(q.Alone ? "ON" : "off")}, armful cost {ArmfulSettings.Live.CostOf(q)} of a budget of {ArmfulSettings.Live.budget}";
-                var p = r.WreckWood(false, bodyAt - toFire * 0.8f, tan); yield return Seconds(0.6f);
-                Say($"  C. a fresh wreck piece laid 0.8 m behind him: {Desc(p)}; the cut rule's next cut on it: {axe.CutL(p, new Stem { ButtCm = p.Cm, TopCm = p.Cm, Len = p.Len }):0.00} m (0 = no cut)");
+                var p = r.WreckWood(false, bodyAt - toFire * 0.35f, tan); yield return Seconds(0.6f); /* AXE-MIX-1: the axe reaches 1.3 m from his chest; at 0.8 m the piece lay out of it */
+                Say($"  C. a fresh wreck piece laid 0.35 m behind him: {Desc(p)}; the cut rule's next cut on it: {axe.CutL(p, new Stem { ButtCm = p.Cm, TopCm = p.Cm, Len = p.Len }):0.00} m (0 = no cut)");
                 var before = new HashSet<WoodPiece>(wf.W.Pieces); wf.AimTest = p; yield return null; yield return null; int strikes = 0; string words = "";
                 for (int k = 0; k < 14 && wf.W.Pieces.Contains(p); k++) { string say0 = wf.LastSay; bool hit = axe.Hit(p.Mid); strikes++; yield return Seconds(0.45f); if (wf.LastSay != say0) words += $" [{strikes}: {wf.LastSay}]"; if (!hit) { words += $" [{strikes}: the strike did nothing]"; break; } if (wf.LastSay != say0 && wf.W.Pieces.Contains(p) && k >= 1) break; }
                 wf.AimTest = null; var made = new List<WoodPiece>(); foreach (var q in wf.W.Pieces) if (!before.Contains(q)) made.Add(q);
@@ -878,7 +880,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (carried != null && carried.Held) { wf.SetDown(); yield return Seconds(0.4f); }
                     for (int n = 0; n < 5; n++)
                     {
-                        var p = r.WreckWood(false, ground + dir * 1.0f + tan * (n * 0.25f - 0.5f), dir); yield return Seconds(0.3f); var before = new HashSet<WoodPiece>(wf.W.Pieces); wf.AimTest = p; yield return null; yield return null;
+                        var p = r.WreckWood(false, ground + dir * 0.35f + tan * (n * 0.2f - 0.4f), dir); /* AXE-MIX-1: inside the axe's 1.3 m reach (was 1.0 m ahead) */ yield return Seconds(0.3f); var before = new HashSet<WoodPiece>(wf.W.Pieces); wf.AimTest = p; yield return null; yield return null;
                         for (int k = 0; k < 6 && wf.W.Pieces.Contains(p); k++) { axe.Hit(p.Mid); yield return null; }
                         wf.AimTest = null; foreach (var q in wf.W.Pieces) if (!before.Contains(q)) sticks.Add(q);
                     }

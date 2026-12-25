@@ -676,3 +676,65 @@ Loop/LoopInventory.cs, Loop/LoopRig.cs (Loop). FireScene/WoodFireRig.cs, FireSce
 ### Waiting, not taken in
 
 Coder 5's hull camera a880f94e0 (survival/hull-cam-1), passed by the Checker; it is not on the Lead's take-in list, so it waits for his word. Coder 2's e383e694a, Coder 5's axe, Coder 6's climb: none has said ready to me yet.
+
+## 12-25 late night, the Lead's whole list on 498873ce1: four take-ins, the office's bugs, the nose swap
+
+Build: the commit that adds this section, on survival/sleeper-1. All runs in batch on the home PC. Logs named in brackets are in GrandEngine/Logs; the txt files are in this folder.
+
+### Weak points first
+
+1. **The nose swap moved his hull place, his fire and the pile by more than 0.3 m on seeds 1, 2 and 3.** Old models against new (`gaps_cw44_seedN_old_nose_models.txt` against `gaps_cw44_seedN.txt`):
+
+   | seed | hull place old -> new | moved | fire moved | pile moved |
+   |---|---|---|---|---|
+   | 1 | (-23.35, -157.81) -> (-23.34, -154.06) | 3.8 m | 3.6 m | 2.8 m |
+   | 2 | (25.14, -127.68) -> (39.39, -104.32) | 27.4 m | 29.2 m | 40.6 m |
+   | 3 | (39.26, -102.23) -> (37.00, -103.22) | 2.5 m | 3.1 m | 5.4 m |
+   | 7 | (47.48, -131.58) -> (47.48, -131.59) | 0.01 m | 0.0 m | 0.0 m |
+
+   Seed 2 is a different place altogether. I did not find out why it chose another floor. No still of the three places was made on the old models.
+2. **Seed 7: the new nose plus the gap rule shut his only way from the pile to his hull place.** A bug, found by cw44 and cw34 (`gaps_cw44_seed7_before_the_mend.txt`; stuck 64 times in cw34). With the rule off the way exists, 16.3 m (`gaps_cw44_seed7_rule_off.txt`). Mended in the rule: a round of snow that shuts the way from the pile is taken back and relaid cell by cell, and a cell that shuts it stays open. Seed 7 now: 8 cells left open round (44.1, -133.2), the way is 21.3 m, cw34 PASS, stuck 2 times. **Left over: his way in on seed 7 is 0.78 m wide at (43.0, -133.5), and cw44 still fails its "no ground behind a narrow gap" check there (8.3 m2, his hull place).** That is the price of the mend. A fact for the Lead.
+3. **Seed 2 fails the same cw44 check**: 1.8 m2 round (40.4, -113.9) behind a gap of 0.5 to 1.0 m, his body gets in, held 0 times in 6 walks. The rule is laid once per life at the lift with him about 41 m away; the edge rocks near the hull are not there yet, so the gap is not seen. Laying once per life was the order; this is what it costs.
+4. **The walk gate cw30 was NOT run on this build.** Its three runs tonight were in batch, where the cursor cannot lock, so his view never turned ("after the gate's click: cursor None, taken False, batch True"; `walk_cw30_seed1_batch_invalid.txt`). They prove nothing either way. The run that passed at noon was windowed. A windowed run needs the screen; not done tonight.
+5. **The full-white words and "No cameras rendering" are not proved by me.** Screen pictures of the game's words are not written in batch. The code changes are in (below). The office's windowed run must show it.
+6. **cw39 failed one run of three before the last change** (`sound_cw39_seed1_failed_run_8fps.txt`): two pulse starts 0.20 and 0.09 s early, the breath 2.77 s for 3.02. That run drew about 8 frames a second (a pulse playing in 133 frames over 16 s; 746 in a passing run). Starts are decided once a frame, so they slip by a frame. Not mended; the mend would be starts on the sound clock in Swarm/SwarmSleeper.cs. Runs on this build: 1, PASS.
+7. **In-hull cells with a collider and no picture (the Lead asked for the cells).** Seed 1, 12 cells: (-25.50, -161.75) (-25.75, -161.50) (-25.50, -161.50) (-25.25, -161.25) (-25.00, -161.25) (-25.25, -161.00) (-23.50, -159.50) (-23.25, -159.50) (-25.75, -159.25) (-25.50, -159.25) (-25.50, -159.00) (-25.25, -158.25). Seed 2: 17. Seed 3: 13 to 15. Seed 7: 17. Seed 13: 9. Each list is in the "CW drift look" line of that seed's gaps file. These are walls he cannot see until Art's piece is on the hook.
+8. **The rifle beam is raised on seed 1, my choice.** From the wake spot the ground hid the 3.2 m beam. It now rises in 0.5 m steps until its upper part is in a clear line from his camera at the lift: 8.2 m on seed 1, 3.2 m as laid on seeds 2 and 3. It also widens with distance past 8 m. In the stills it is a thin pale line; small, not strong. The beam's material is still asked for by shader name (Sprites/Default): a BUILD-1 matter for Coder 2.
+9. **The two 20:00 stills at the plate places are almost black.** They show no white plate, and little else.
+10. **The first-start black waits for a fire within 8 m of him.** A gate that moved him during the black held it the whole 90 s. Keys during the black are not shut off; a player who walks off in the black would get the same. Not checked further.
+11. **"Q let go" is changed in code only** (FireScene/WoodFireRig.cs:382). No still: no gate takes the felled trunk. The only other "F lets go" is the rope (Loop/LoopHaul.cs:254), which is right.
+12. The Checker's stop on seed 2 at (29.5, -124.8) was not looked at: his hull place on seed 2 is elsewhere now.
+
+### What is in
+
+- **Take-ins**, each merged without a conflict: hull camera a880f94e0; snow plate 4ba53a4e1; Art's ART-NOSE-2 v05 over the game's two crash files; the axe 18079f1c6. What each could break: the camera in the hull and under roofs; footprints and the print sheets; the hull's walls, floor and every place picked from it (weak points 1, 2); the axe's reach (my cw16 and cw17 pieces moved in to 0.35 m; `collect_cw16_cw17_seed1.txt`, 8 of 8 cut).
+- **Death line and "Starting again ..."**: the GUI depth is set before the Repaint return in both.
+- **First start**: black from the first hook on the menu Play path, until the world is ready; nothing in his hands at the first picture (cw38: hands empty, fire beside him about 22 kW). The gates set Play on later, so the very first frames are not gate-proved.
+- **One black camera** through the load on the restart and the first start; it goes with the black.
+- **Nothing is drawn inside the hull.** Outside banks stay.
+- **Gap rule once per life**, at the lift; never when he comes near. Two early lays remain behind the black.
+- **cw39 reads the pulse sources themselves**: a pulse played in 746 frames after the blast, 414 of them with the world factor under 0.5, never louder than the factor.
+- **cw34 with the new nose**: seeds 1, 2, 3, 13 PASS with stuck 0; seed 7 PASS with stuck 2 after the mend. Seed 1 no longer sticks at the nose.
+
+### The Checker's notes on 498873ce1
+
+1 done (above). 2: the 57.7 s load was in the slow run; this page said 10 to 15 s and that was a normal run only. 3: the comment no longer blames loose wood for the pinch. 4, 5: each file below names its build. 6: seed 2 open cells, weak point 3. 7: the rifle's spot is dark on seed 1; "in the light of a crash fire" was wrong for that seed. 8: the words and the still's name are changed. 9: nothing changed there.
+
+### Runs
+
+| gate | seed | result | build | file |
+|---|---|---|---|---|
+| cw44 | 1, 3, 13 | PASS | this | `gaps_cw44_seedN.txt` |
+| cw44 | 2 | 1 FAILED (weak point 3) | this | `gaps_cw44_seed2.txt` |
+| cw44 | 7 | 1 FAILED (weak point 2) | this | `gaps_cw44_seed7.txt` |
+| cw34 | 1, 7 | PASS | this | `night_cw34_seedN.txt` |
+| cw34 | 2, 3, 13 | PASS | before the seed 7 mend | (z_34_N) |
+| cw38 | 1 | PASS | this | `rifle_cw38_seed1.txt` |
+| cw38 | 2, 3 | PASS | before the seed 7 mend | `rifle_cw38_seedN.txt` |
+| cw31 + cw36 | 1 | PASS, 2 restarts | this | `restart_cw31_cw36_seed1.txt` |
+| cw39 | 1 | PASS (1 of 3 failed earlier, weak point 6) | this | `sound_cw39_seed1.txt` |
+| cw16 + cw17 | 1 | done, 0 exception lines | this | `collect_cw16_cw17_seed1.txt` |
+| cw22, cw29 + cw36, Sfx tests 3 of 3 | 1 | PASS | before the seed 7 mend | (z_22, z_2936) |
+| cw30 | 1 | NOT RUN validly (weak point 4) | | |
+
+Files not mine, changed by the Lead's word: FireScene/WoodFireRig.cs line 382; Swarm/SwarmSleeper.cs (one read-only value for the gate).

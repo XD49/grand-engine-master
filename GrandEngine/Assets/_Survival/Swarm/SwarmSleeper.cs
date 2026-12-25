@@ -567,6 +567,8 @@ namespace GE.Survival.Swarm
         public static float World { get; private set; } = 1f; public static float WorldHz { get; private set; } = 22000f;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; Events.Clear(); World = 1f; WorldHz = 22000f; Sfx.WorldBack(); Proposals = true; Ringing = true; }
 
+        /// <summary>the loudest playing pulse source's own volume now (a gate reads it: the Checker 12-25, the pulse mend was not proved by the world factor alone)</summary>
+        public float PulseVolNow { get { float v = -1f; for (int k = 0; k < 2; k++) if (pulse[k] && pulse[k].isPlaying) v = Mathf.Max(v, pulse[k].volume); return v; } }
         AudioSource[] pulse = new AudioSource[2]; float[] pW = { 1f, 1f }, pTo = { 1f, 1f }, pRate = { 0f, 0f }; float pulseHush = 1f;
         AudioSource rise, energy, breath, blast, ring; float riseW, riseTo, riseRate, riseFrom = -1f, enW, enTo, enRate, brW = 1f, brTo = 1f, brRate, blastV;
         float preW = 1f, preTo = 1f, preRate; // the world before the blast: down with the breath's end, back if the blast is called off

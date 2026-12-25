@@ -769,7 +769,7 @@ namespace GE.Survival.CrashWatch
         }
         readonly HashSet<(int, int)> plugCells = new HashSet<(int, int)>(); readonly Dictionary<(int, int), float> plugYs = new Dictionary<(int, int), float>(); GameObject plugFill;
         // what is never closed: within 1.0 m of his place, the hull fire, the pile, a case or a search spot
-        public List<Vector3> GapKeep() { var keep = new List<Vector3> { HullBodyAt, HullFireAt, PileAt }; var pat = CrashWatchPatrol.I; if (pat) foreach (var c in pat.Cases) keep.Add(c.At); var se = CrashWatchSearch.I; if (se) foreach (var sp in se.Spots) keep.Add(sp.At); return keep; }
+        public List<Vector3> GapKeep() { var keep = new List<Vector3> { HullBodyAt, HullFireAt, PileAt }; var pat = CrashWatchPatrol.I; if (pat) foreach (var c in pat.Cases) keep.Add(c.At); var se = CrashWatchSearch.I; if (se) foreach (var sp in se.Spots) keep.Add(sp.At); keep.AddRange(WayKept); return keep; }
         // the gap cells as they read NOW: open ones (returned) and the guarded ones (counted, and listed if asked)
         public List<Vector3> GapsOpenNow(out int guarded, List<Vector3> guardedAt = null) { var keep = GapKeep(); var open = new List<Vector3>(); guarded = 0; foreach (var g in NarrowGaps()) { bool near = false; foreach (var kp in keep) if (Flat(kp - g).sqrMagnitude < 1f) { near = true; break; } if (near) { guarded++; guardedAt?.Add(g); } else open.Add(g); } return open; }
         // called at the hull lay (the way search needs it) and AGAIN after the search spots lie (the Checker, 819bd9abf: the spots were not there yet, and what is laid later opened new gaps). It only ever adds cells.
@@ -788,22 +788,35 @@ namespace GE.Survival.CrashWatch
             var open = GapsOpenNow(out _); if (open.Count == 0) return; GapsLate.Clear(); GapsLate.AddRange(open); var names = new SortedSet<string>(); foreach (var g in open) foreach (var c in Physics.OverlapSphere(g + Vector3.up * 0.9f, 0.75f, ~0, QueryTriggerInteraction.Ignore)) if (WalkHit(c)) names.Add(c.name);
             Debug.Log($"CW gaps late ({gapLate}): {open.Count} gap cells opened after the lay, {Time.timeSinceLevelLoad:0.0} s after the scene loaded; the things beside them: {string.Join(", ", names)}. NOT closed, only listed (closing them late was tried once with the drift's collider still on, which itself shut his way on seed 2; not tried again since)"); GapsLateBy = string.Join(", ", names);
         }
+        /// <summary>gap cells the rule left open because closing them shut his way from the pile to his hull place</summary>
+        public readonly List<Vector3> WayKept = new List<Vector3>();
         public void LayPlugs(bool last = false)
         {
             if (GapsOff || !crashRoot) { GapsClosed = GapsLeft = GapsGuarded = 0; return; } Physics.SyncTransforms();
-            if (!plugRoot) { noseDone = false; NoseClosed = 0; NoseNote = ""; plugRoot = new GameObject("PLUG_snow (gaps under 1.0 m closed)").transform; plugRoot.SetParent(crashRoot, false); plugRoot.position = Vector3.zero; plugRoot.rotation = Quaternion.identity; plugCells.Clear(); plugYs.Clear(); plugFill = null; }
+            if (!plugRoot) { noseDone = false; NoseClosed = 0; NoseNote = ""; plugRoot = new GameObject("PLUG_snow (gaps under 1.0 m closed)").transform; plugRoot.SetParent(crashRoot, false); plugRoot.position = Vector3.zero; plugRoot.rotation = Quaternion.identity; plugCells.Clear(); plugYs.Clear(); WayKept.Clear(); plugFill = null; }
             if (plugFill) { DestroyImmediate(plugFill); plugFill = null; Physics.SyncTransforms(); }
             var keep = GapKeep();
             for (int pass = 0; pass < 6; pass++)
             {
-                var gaps = NarrowGaps(); int add = 0;
+                var gaps = NarrowGaps(); int add = 0; var passNew = new List<((int, int) key, GameObject go)>();
+                bool hadWay = PileAt != Vector3.zero && WayOnFootR(PileAt, HullBodyAt, 1.8f, BodyR) != null; // seed 7 with Art's nose v05 (12-25): the rule's snow shut his only way from the pile to his place. The rule never takes that way
                 foreach (var g in gaps)
                 {
                     bool near = false; foreach (var kp in keep) if (Flat(kp - g).sqrMagnitude < 1f) { near = true; break; } if (near) continue;
                     var key = (Mathf.RoundToInt(g.x * 4f), Mathf.RoundToInt(g.z * 4f)); if (!plugCells.Add(key)) continue; plugYs[key] = g.y; add++;
-                    var bx = new GameObject("PLUG_snow").transform; bx.SetParent(plugRoot, false); bx.position = new Vector3(g.x, g.y + 0.5f, g.z); var bc = bx.gameObject.AddComponent<BoxCollider>(); bc.size = new Vector3(0.25f, 1.6f, 0.25f);
+                    var bx = new GameObject("PLUG_snow").transform; bx.SetParent(plugRoot, false); bx.position = new Vector3(g.x, g.y + 0.5f, g.z); var bc = bx.gameObject.AddComponent<BoxCollider>(); bc.size = new Vector3(0.25f, 1.6f, 0.25f); passNew.Add((key, bx.gameObject));
                 }
                 if (add == 0) break; Physics.SyncTransforms();
+                if (hadWay && WayOnFootR(PileAt, HullBodyAt, 1.8f, BodyR) == null)
+                {   // this round shut it: its cells come out and go back one at a time, and a cell that shuts the way stays open
+                    float w0 = Time.realtimeSinceStartup; foreach (var pn in passNew) pn.go.SetActive(false); Physics.SyncTransforms(); int kept = 0;
+                    foreach (var pn in passNew)
+                    {
+                        pn.go.SetActive(true); Physics.SyncTransforms();
+                        if (WayOnFootR(PileAt, HullBodyAt, 1.8f, BodyR) == null) { pn.go.SetActive(false); DestroyImmediate(pn.go); plugCells.Remove(pn.key); plugYs.Remove(pn.key); WayKept.Add(new Vector3(pn.key.Item1 * 0.25f, 0f, pn.key.Item2 * 0.25f)); kept++; }
+                    }
+                    Physics.SyncTransforms(); Debug.Log($"CW gaps: the rule's snow shut his way from the pile to his hull place in round {pass + 1}; {kept} of its {passNew.Count} cells are left open so the way stays ({(Time.realtimeSinceStartup - w0) * 1000f:0} ms): {string.Join(" ", WayKept.ConvertAll(v => $"({v.x:0.00}, {v.z:0.00})"))}"); break;
+                }
             }
             if (last) NoseGap(keep); // after the last gap reading only: the grid must not read the nose's closed cells as new walls and go a second round (tried: 9 more cells, his way from the pile shut)
             GapsClosed = plugCells.Count; if (plugCells.Count > 0) { PlugMesh(); Debug.Log($"CW drift look: {PlugRuns.Count} low banks outside ({DriftHighM} m high, {DriftWideM} m wide) over {plugCells.Count - PlugsInHull} cells; {PlugsInHull} cells under the wreck's steel have NO picture and keep their collider (a wall he cannot see), at: {string.Join(" ", HullPlugCells.ConvertAll(v => $"({v.x:0.00}, {v.z:0.00})"))}{(DriftArt != null ? "; Art's piece is set" : "")}"); } Physics.SyncTransforms(); PlugAt.Clear(); foreach (var (i, j) in plugCells) PlugAt.Add(new Vector3(i * 0.25f, plugYs[(i, j)], j * 0.25f));
