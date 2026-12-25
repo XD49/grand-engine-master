@@ -78,7 +78,7 @@ def again(w,q):       # the same counts by walking siege by siege and trip by tr
     hi=0
     while hi*v("gu")<gu: hi+=1
     mags=max(0,s*(v("shot")-v("box"))-v("had")); me+=mags*(w.cell(G0+GN-1,5).value or 0); po+=mags*(w.cell(G0+GN-1,6).value or 0); lo=0
-    while (hi+lo)*v("me")<me or (hi+lo)*v("po")<po: lo+=1
+    while (hi+lo)*v("me")<me-(w.parent["Crafting"]["D37"].value or 0) or (hi+lo)*v("po")<po: lo+=1
     b=0
     while v("cl0")+b*v("cl")<cl: b+=1
     pil=1 if n[2][0]>0 else 0; return dict(siege=s,high=hi,mag=mags,wreck=lo,bodies=b,pilot=pil,all=s+hi+lo+pil)
@@ -106,5 +106,6 @@ ok("Crafting: needed for all four, added again",all(abs(sheetneed[k]-sum(float(r
 ok("Crafting: the three files say what the sheet says, five plain signs only",all([r for r in csv.reader(open(f"../craft-1/{f}.csv",encoding="utf-8"))]==t and not [1 for r in t for c in r if "," in c or '"' in c] for f,t in QC.items()))
 r5=CE.rows_at()["rec"]; w7=gear(TMP+"/g6.xlsx",{f"{CP.TAB}!H{r5+5}":8,f"{CP.TAB}!E{CE.rows_at()['drop']}":10}); pk=G0+[x["key"] for x in GP.ITEMS].index("pick")
 ok("Crafting: a price or a drop changed there moves the tab Gear tier 1 too, and its counts still agree",w7[f"E{pk}"].value==8 and w7[AT["sm"]].value==math.floor(N["check.raid_total"]/10) and same(w7),[w7[f"E{pk}"].value,w7[AT["sm"]].value])
+w8=gear(TMP+"/g7.xlsx",{CP.TAB+"!"+CP.AT["metal"] if hasattr(CP,"AT") else CP.TAB+"!D37":10}); ok("Crafting: 10 metal in the plane takes away the low wreck trip of the dearest way",same(w8) and show(w8)[1]==[7,2,0,10],show(w8))
 ok("Crafting: nothing of the tab goes to the game",not [n for n in names if n.startswith("craft")] and not [1 for r in load_workbook("sheet_v1.xlsx")["To game"].iter_rows(values_only=True) for c in r if c and CP.TAB in str(c)])
 print("ALL PASS" if not bad else f"{bad} FAIL"); sys.exit(bool(bad))

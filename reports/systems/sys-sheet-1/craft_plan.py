@@ -2,11 +2,11 @@
 # build.py draws it, craft_export.py writes ../craft-1/*.csv from the counted workbook, test.py checks both
 TAB="Crafting"; WID=[15,30,13,13,13,13,16,13,40,30,84]
 SUB="A proposal. Nothing here is in the game, and nothing is sent to it. Blue cells may be changed. Every number is a stand-in until the director says otherwise."
-S="stand-in"; IG="stand-in, in the game"; AG="agreed 25 Dec, in the game"
-RH=["Recipe","What he makes","Way","Place on the bench","How many come out","Seconds","It needs","How many","Taken from","Status of the number","Note"]
+S="stand-in"; IG="stand-in, in the game"; AG="amount agreed 25 Dec, in the game"
+RH=["Recipe","What he makes","Way","Place on the bench","How many come out","Seconds","It needs","How many","Taken from","Status of the amount","Note"]
 # recipe, name, way, place, out, seconds, needs, amount, from, status, note, key for other tabs
 REC=[
-("clothes","Warm clothes","coat",1,1,3,"coat",1,"worn or pack",AG,"The way with the dead man's coat. The coat becomes part of the clothes.",None),
+("clothes","Warm clothes","coat",1,1,3,"coat",1,"worn or pack",AG,"The way with the dead man's coat. Only the amounts are agreed. The 3 s and the 5 m are stand-ins, and today it is made at once.",None),
 ("clothes","Warm clothes","coat",1,1,3,"cloth","={clothes.cloth}","pack or within 5 m",AG,"Change it on the tab Finds. It is the same number.",None),
 ("clothes","Warm clothes","no_coat",1,1,3,"cloth","={clothes.cloth_no_coat}","pack or within 5 m",AG,"The way without the coat. Change it on the tab Finds.",None),
 ("magazine","Magazine, 45 rounds","one",2,1,3,"powder",1,"pack or within 5 m",S,"The recipe is decided: powder and metal. The amounts are to tune.","mag_powder"),
@@ -33,7 +33,7 @@ ITEMS=[
 ("sledge","Sledge","by the bench","",0,"yes","","The bench",IG,"Not a pack item. It stands beside the bench.")]
 DH=["Machine","What it is","Its part","Parts in one body","One body in every","The first one always","The part lies until","From one whole raid","How he gets it","Status of the numbers","Note"]
 DROPS=[
-("small","Small machine","part_small",1,20,"yes","night","=ROUNDDOWN({check.raid_total}/MAX(1,{craft.small_one_in}),0)*{craft.small_count}","Walks over it",S,"Counted, not by chance: the first, then one in every so many. So he never has a long dry run.","small"),
+("small","Small machine","part_small",1,20,"yes","night","=ROUNDDOWN({check.raid_total}/MAX(1,{craft.small_one_in}),0)*{craft.small_count}","Walks over it",S,"Counted, not by chance: the first, then one in every so many. 4 if he killed the first patrol before, 5 if not.","small"),
 ("charger","Charger","part_charger",1,1,"yes","night","={craft.charger_count}/MAX(1,{craft.charger_one_in})","Walks over it",S,"One charger comes in a raid today.","charger")]
 def draw(ws,put,A,HEAD_F,BLU,GRY,BOX,REF):
     g=A(color="5A6670"); at={}
@@ -60,8 +60,8 @@ def draw(ws,put,A,HEAD_F,BLU,GRY,BOX,REF):
     table(yi,"2. The things in those recipes. Weight and places are for the pack: 40 places, slow above 500",IH,rows,"DE"); at["item"]=i0
     yd=i0+len(ITEMS)+1; d0=table(yd,"3. The part each machine leaves. Each kind of machine has its own part, and only that kind has it",DH,[x[:11] for x in DROPS],"DE"); at["drop"]=d0
     for i,x in enumerate(DROPS): REF[f"craft.{x[11]}_count"]=f"'{TAB}'!$D${d0+i}"; REF[f"craft.{x[11]}_one_in"]=f"'{TAB}'!$E${d0+i}"
-    y=d0+len(DROPS)+1; at["metal"]=f"D{y}"
+    y=d0+len(DROPS)+1; at["metal"]=f"D{y}"; REF["craft.crash_metal"]=f"'{TAB}'!$D${y}"
     put(ws,f"A{y}","Metal lying in the crashed plane"); cell(f"D{y}",8,True); put(ws,f"J{y}",S,font=A(color="B4500F")); put(ws,f"K{y}","New, Systems' pick. Enough for the pickaxe and four magazines. Today the crash gives none.",font=g); y+=1
     for t in [f'="All four need "&H{i0+2}&" metal. That weighs "&H{i0+2}*D{i0+2}&" of the 500 he carries without slowing."',"The big machine leaves a thing he can wear or use, not only a part. It is left out here, because its own page has it (SYS-BRUTE-1).",
-        "Decided on 26 December: a killed machine does not vanish. Its body is the loot until night. At night a hauler collects it."]: put(ws,f"A{y}",t,font=g); y+=1
+        "Decided on 26 December: a killed machine does not vanish, its body is the loot, and a hauler collects only at night. That the loot lies until night is not confirmed."]: put(ws,f"A{y}",t,font=g); y+=1
     return at

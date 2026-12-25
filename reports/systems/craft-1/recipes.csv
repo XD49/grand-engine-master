@@ -1,7 +1,7 @@
 recipe,name,way,bench_place,makes,seconds,needs,amount,taken_from,status
-clothes,Warm clothes,coat,1,1,3,coat,1,worn or pack,agreed 25 Dec / in the game
-clothes,Warm clothes,coat,1,1,3,cloth,3,pack or within 5 m,agreed 25 Dec / in the game
-clothes,Warm clothes,no_coat,1,1,3,cloth,6,pack or within 5 m,agreed 25 Dec / in the game
+clothes,Warm clothes,coat,1,1,3,coat,1,worn or pack,amount agreed 25 Dec / in the game
+clothes,Warm clothes,coat,1,1,3,cloth,3,pack or within 5 m,amount agreed 25 Dec / in the game
+clothes,Warm clothes,no_coat,1,1,3,cloth,6,pack or within 5 m,amount agreed 25 Dec / in the game
 magazine,Magazine / 45 rounds,one,2,1,3,powder,1,pack or within 5 m,stand-in
 magazine,Magazine / 45 rounds,one,2,1,3,metal,1,pack or within 5 m,stand-in
 pickaxe,Pickaxe,one,3,1,3,metal,4,pack or within 5 m,stand-in

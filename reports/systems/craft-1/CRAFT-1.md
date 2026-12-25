@@ -4,7 +4,7 @@
 
 ![The four recipes on one sheet](CRAFT-1_sheet.png)
 
-The numbers are on the tab **Crafting** of the [Balance sheet v1](https://docs.google.com/spreadsheets/d/1iL-MVWK9eMLzx71ly6Z1ksvslRIl-EoKffEMy6at3Kg/edit#gid=777003). Every number is a stand-in, except the cloth, which he agreed on 25 December.
+The numbers are on the tab **Crafting** of the [Balance sheet v1](https://docs.google.com/spreadsheets/d/1iL-MVWK9eMLzx71ly6Z1ksvslRIl-EoKffEMy6at3Kg/edit#gid=777003). Every number is a stand-in, except the cloth, which he agreed on 25 December. Version 2, after the Checker's notes.
 
 ## Weak points
 
@@ -19,8 +19,8 @@ The numbers are on the tab **Crafting** of the [Balance sheet v1](https://docs.g
 ## The bench
 
 - He makes tools and clothes at the bench, not anywhere. (Decided) By hand he makes only the axe and the bench, as in the game today.
-- He clicks the picture. It takes 3 s. A second click stops it, and nothing is lost. (Decided, UI-BENCH-3)
-- Materials count from his pack and from 5 m around the bench. Wood in a fire never counts. (Systems' pick. The director has not seen the 5 m. Today only logs count, within 4.5 m.)
+- He clicks the picture. (Decided, UI-BENCH-3) The 3 s is a stand-in. Today the clothes are made at once.
+- Materials count from his pack and from 5 m around the bench. Wood in a fire never counts. (Systems' pick. Today only logs count, within 4.5 m, and the reeds only from the pack.)
 - The reason to come home: metal is heavy, and only the bench turns it into something.
 
 ## The four recipes
@@ -38,7 +38,7 @@ The crash holds the coat, 4 cloth and 5 powder. So the clothes are always the fi
 
 - **Metal comes from wrecks, parts come from machines.** (Decided)
 - **Each kind of machine has one part, and only that kind has it.** (Decided)
-- **Small machine: a leg spike.** The first body always has one, then one body in 20. It is counted, not by chance. A whole raid gives 4. (Systems' pick)
+- **Small machine: a leg spike.** The first body always has one, then one body in 20. It is counted, not by chance. A whole raid of 84 gives 4 if he killed the first patrol before, and 5 if not. (Systems' pick)
 - **Charger: a shell plate.** Every charger has one. (Systems' pick)
 - **The crashed plane holds 8 metal.** That makes the pickaxe and four magazines. (Systems' pick, new)
 - **The part replaces the "machine scrap" that small machines can drop today.** (Systems' pick)
@@ -46,8 +46,8 @@ The crash holds the coat, 4 cloth and 5 powder. So the clothes are always the fi
 
 ## Decided on 26 December, noted only
 
-- Killed machines do not vanish. Their bodies are the loot until night.
-- A hauler collects them at night. Losing the loot is the only cost.
+- Killed machines do not vanish. Their bodies are the loot.
+- A hauler collects them, only at night. That all loot lies until night is not confirmed. Losing the loot is the only cost.
 - Scavenger robots also come for the loot.
 - A taken daughter foundry gives loot and fewer patrols nearby. It may become an outpost.
 - The world and the player use one building system. So taking world pieces apart gives material. That is a second source of metal, and its amounts are not on the sheet.
@@ -86,7 +86,9 @@ Code facts are read from `survival/sleeper-1` at `fbb1c412a`. I did not run the 
 | 7 | Metal in the crashed plane | 8 | He needs no wreck for longer |
 | 8 | Logs and reeds in the sledge | 4 and 6, as in the game | A later sledge |
 | 9 | Weight of one metal | 20, so about 17 in one trip | More trips, and the sledge matters more |
-| 10 | How near the bench a material counts | 5 m | He sorts less at home |
+| 10 | How near the bench a material counts | 5 m. The game has 4.5 m, for logs only | He sorts less at home |
+| 11 | Seconds to make a thing | 3 | More waiting at the bench |
+| 12 | Sticks in the bench | 12, as in the game | A later first craft |
 
 The weights of the other things follow SYS-CARRY-1 and need no new answer.
 

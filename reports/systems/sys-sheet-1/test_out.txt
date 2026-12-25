@@ -52,5 +52,6 @@ PASS Crafting: one recipe has one place, one count and one time
 PASS Crafting: needed for all four, added again {'cloth': 3, 'coat': 1, 'metal': 5, 'powder': 1, 'part_small': 1, 'stick': 2, 'log': 4, 'reeds': 6}
 PASS Crafting: the three files say what the sheet says, five plain signs only 
 PASS Crafting: a price or a drop changed there moves the tab Gear tier 1 too, and its counts still agree [8, 8]
+PASS Crafting: 10 metal in the plane takes away the low wreck trip of the dearest way [[4, 1, 0, 6], [7, 2, 0, 10]]
 PASS Crafting: nothing of the tab goes to the game 
 ALL PASS

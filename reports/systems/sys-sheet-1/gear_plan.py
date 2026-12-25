@@ -71,13 +71,13 @@ def draw(ws,put,A,HEAD_F,BLU,GRY,BOX,wc):      # returns the cells the tests rea
         high=f"=ROUNDUP({c}{T['gu']}/MAX(0.01,{V['gu']}),0)",
         mag=f"=MAX(0,{c}{T['siege']}*({V['shot']}-{V['box']})-{V['had']})",
         me="="+s("E")+f"+$E${ym}*{c}{T['mag']}",po="="+s("F")+f"+$F${ym}*{c}{T['mag']}",cloth="="+s("D"),
-        wreck=f"=MAX(0,ROUNDUP({c}{T['me']}/MAX(0.01,{V['me']}),0)-{c}{T['high']},ROUNDUP({c}{T['po']}/MAX(0.01,{V['po']}),0)-{c}{T['high']})",
+        wreck=f"=MAX(0,ROUNDUP(MAX(0,{c}{T['me']}-{{craft.crash_metal}})/MAX(0.01,{V['me']}),0)-{c}{T['high']},ROUNDUP({c}{T['po']}/MAX(0.01,{V['po']}),0)-{c}{T['high']})",
         pilot=f"=IF({q}${R['suit']}>0,1,0)",bodies=f"=ROUNDUP(MAX(0,{c}{T['cloth']}-{V['cl0']})/MAX(0.01,{V['cl']}),0)",
         all=f"={c}{T['siege']}+{c}{T['high']}+{c}{T['wreck']}+{c}{T['pilot']}")
         for k in lines:
             b=k in("siege","high","wreck","all"); put(ws,f"{c}{T[k]}",f[k],GRY if b else None,A(bold=b)).number_format="General" if k in("cloth","me","po","mag") else "0"
         put(ws,f"{q}{ym}",f"={c}{T['mag']}")
-    W=dict(co=("Tier 1 cores needed","Price x how many, all rows."),sm=("Small machines' parts needed",""),ch=("Chargers' parts needed",""),gu=("Aircraft gun parts needed",""),siege=("SIEGES","The largest of three: for the cores, for the small parts, for the chargers' parts."),high=("TRIPS TO A HIGH WRECK","Gun parts / parts in one high wreck. Each also brings home one load of metal and its powder."),mag=("Magazines he must make","What he shoots, less the boxes and the crash."),me=("Metal needed",""),po=("Powder needed",""),cloth=("Cloth needed",""),wreck=("TRIPS TO A LOW WRECK","Metal or powder that the high wrecks did not bring."),pilot=("Trip to the pilot","The suit goes home to the bench to be mended."),bodies=("Frozen soldiers to search","Cloth that the crash did not give. On the way, not a trip of its own."),all=("ALL TRIPS OUT","Sieges, wrecks and the pilot. The boss is not in it."))
+    W=dict(co=("Tier 1 cores needed","Price x how many, all rows."),sm=("Small machines' parts needed",""),ch=("Chargers' parts needed",""),gu=("Aircraft gun parts needed",""),siege=("SIEGES","The largest of three: for the cores, for the small parts, for the chargers' parts."),high=("TRIPS TO A HIGH WRECK","Gun parts / parts in one high wreck. Each also brings home one load of metal and its powder."),mag=("Magazines he must make","What he shoots, less the boxes and the crash."),me=("Metal needed",""),po=("Powder needed",""),cloth=("Cloth needed",""),wreck=("TRIPS TO A LOW WRECK","Metal or powder that the crashed plane and the high wrecks did not bring."),pilot=("Trip to the pilot","The suit goes home to the bench to be mended."),bodies=("Frozen soldiers to search","Cloth that the crash did not give. On the way, not a trip of its own."),all=("ALL TRIPS OUT","Sieges, wrecks and the pilot. The boss is not in it."))
     for k in lines: put(ws,f"A{T[k]}",W[k][0],font=A(bold=W[k][0].isupper())); put(ws,f"D{T[k]}",W[k][1],font=g)
     at.update({k+"_b":f"B{T[k]}" for k in lines}); at.update({k+"_c":f"C{T[k]}" for k in lines})
     # order
