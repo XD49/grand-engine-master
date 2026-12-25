@@ -13,7 +13,7 @@ State: the mechanism is done and passes its test. The clips in it are a stand-in
 6. The first night gate (sleeper) is red on this branch with one line: the rifle 18 degrees off while walking. That is the fault fixed on survival/turn-aim-1, which is not in this branch. Lines: sleeper_gate_lines_red_rifle_line.txt.
 7. The playground gate (padcarry) was red once and green once on the same code. The red line was "the wind switch: 1.2 -> on 7.2 -> off 1.2 m/s" (first run); the second run passed with no change to anything it reads. So the wind line is not steady; I did not run it on the branch's start. Its axe lines (the split in 3 strikes) were green both times. Both runs' lines are here.
 8. What the test placed, not the world: the tree (20 cm, 6 m, planted 160 m from the wake spot, because the crash keeps its own ground free of trees he can fell), the lying trunk (20 cm, 3 m), the axe in his bar, and him put 6 m from the tree. The stills and films show these.
-9. Every still and film here shows the stand-in clips, not the final ones; each has that written on it, with what the test placed.
+9. Every still and film here shows the stand-in clips, not the final ones; each still has that written on it, with what the test placed. The films do not: only their file names say "onehand_scaffold" (my film tool cannot draw text), and they are from the run before the last one (same pose numbers).
 
 ## What changed
 
