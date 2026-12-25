@@ -1,3 +1,30 @@
+# Check: SNOW-EDGE-1, smooth frames after a load (Coder 2)
+
+**PASS WITH NOTES.** It may go to Coder 3. The gain is real with 16 raids, and the page is open about where it is not.
+
+Checked at `0e64df285` (code `e383e694a`, `survival/snow-edge-1`), 25 Dec, park read to add 239: the page, the changed code, the three frame logs, the trail, compile and unit test logs, the picture. No Unity run.
+
+1. **The last far tracks can come much later than "about 20 s".** That figure is for standing still or walking at 3 m/s. In the same logs, running off at 5 m/s with 16 raids by day, the last piece came 55 s after the load (both runs). With 8 raids it took up to 12.8 s, not 4 to 7 s. Those runs are slowed by the test itself, so they are an upper figure, but the page does not give them.
+2. **With 4 raids, and with 8 raids when he walks, the share of slow frames did not get better.** From 1 to 10 s it is 3 to 8 % now and 5 to 7 % before. Only 8 raids standing still improved (6 % to 3 %). What got better there is the worst frame of the first second, except for 4 raids standing still (65 ms before, 89 and 72 now). The page says this for 4 raids, not for 8 raids walking.
+3. **"Before" is one run.** The page says so. Small differences prove nothing.
+4. **The night walk still has 31 % of its frames over 25 ms**, and slow ones go on to 25 s after the load. The page gives only the first 10 s.
+
+Already ruled by the Lead (add 239): 3.1 to 3.2 s is accepted, `LoadSeeM` stays 60 m, and frames that are slow for other reasons are the next job (SNOW-EDGE-2).
+
+Holds up:
+- I counted the frame table again from the logs: every percentage, worst frame and middle frame agrees.
+- 16 raids by day: 33 to 34 % slow frames before, 4 to 10 % now. Night, standing: 72 % before, 7 to 8 % now.
+- Slabs in view 0 and nothing missing nearer than 58 m; the nearest plain ground is 62 m off.
+- The picture shows what the page says: slabs in the old way, and fine lines on the far hilltop as the only late thing.
+- Trail gate passes with 24 / 24 / 24. Unit tests 147 of 147. Compile 0 errors.
+- The branch merges with `db08a6aed` without a clash.
+
+Not proved (the page says so): a build; the joined game compiled or run.
+
+For the Lead: nothing new to decide.
+
+## Older check
+
 # Check: SNOW-EDGE-1, the limit on the loading time (Coder 2)
 
 **PASS WITH NOTES.** The slabs are gone near him and the drawing time no longer grows with the raids. "Under 3 s" is not safe yet, and far tracks still come late. Both are the Lead's to rule on.

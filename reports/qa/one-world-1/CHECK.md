@@ -1,3 +1,34 @@
+# Check: ONE-WORLD-1, the Lead's five points and my send-backs (Coder 3)
+
+**PASS WITH NOTES.** My send-backs on `044c93a59` and `819bd9abf` are answered. One claim is wider than its test: the walks into seed 2's late gaps mostly never reached them.
+
+Checked at `db08a6aed` (`survival/sleeper-1`), 25 Dec, park read to add 239. Read: the page's last section, the changed code, all eleven logs, four of the stills. No Unity run.
+
+1. **"The gate walks into the late gaps (held 0)" is not proved on seed 2.** Of the four late cells it tries, three were never reached. At (16.3, -127.0), (19.3, -119.5) and (19.0, -119.3) he was set down 11.0 to 11.6 m away and ended 6.8, 9.2 and 9.5 m from the gap (`gaps_cw44_seed2.txt`). Only (22.8, -135.3) was walked, from one side. Cause: he is set down on the way to the hull, at its point nearest the gap, not at the gap (`CwProbeGaps.cs`, the walk loop). So those late gaps may still hold him.
+2. **"From both sides" is not true for every place.** On seed 2 the late gaps and both closed gaps were walked from one side only. On seed 1 (-25.5, -161.8) was walked from the pile side only. The gate skips a side without saying so.
+3. **Seven late cells on seed 2 stay open.** The page says so. The order was to close the gaps.
+4. **The gap grid cannot prove "no gaps".** On seed 3 it reads 0 open cells from the wake spot and 156 with him near the hull. The page says so, and the cause is not found.
+5. **cw22 still tests the pack at 150 kg** (`CwProbeFind.cs:107-115`). When the pack limit becomes 500 kg (add 239), this gate must change with it.
+6. **Old words.** Most gates still print "in the game it lies in the hull" about the rifle. cw38 prints "the rifle in the hull" and names a still that way, though the rifle now lies outside.
+7. **Two sound mends are read in the code only.** No gate has a second sleeper thaw, and none fires the gun in the ringing. The page says the second, not the first.
+
+Already ruled by the Lead (add 239), not repeated as findings: the snow stumps and the heaps in the hull, the rifle's look at night, the pulse through the world factor.
+
+Holds up:
+- The nose pinch, seeds 1 and 13: walked through from both sides, S always took him back out. Held 0 in 35 walks on five seeds.
+- Every row of the gate table matches its log. Search spots are now counted (8 on every seed).
+- Rocks: 70 in 30 groups with the same places code in every log that prints it. Burnt trees: 48 parts at the first start and after the restarts.
+- The rifle lies at (-18.6, 17.8, -153.6), outside, and in the same place after a death.
+- Night on seeds 1 and 2: stuck 0, 5 of 5 laths.
+- The second sleeper's takeover is right in the code for his play, where the Watcher's raid is on.
+- The page is honest about the forced thaw and the one red run of cw39.
+
+Not proved: cw30; the night on seeds 3, 7 and 13; the windowed gates (the page says so).
+
+For the Lead: nothing new to decide.
+
+## Older check
+
 # Check: ONE-WORLD-1, the narrow gaps round the hull (Coder 3)
 
 **SEND BACK.** The gate says "0 gaps left" from a number taken too early: its own second reading finds new gaps on seed 2. The rule that keeps search spots free does nothing, because the spots are laid after the snow.
