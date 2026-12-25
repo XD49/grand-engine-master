@@ -19,19 +19,12 @@
 | 3. The death screen beside a dead crewman: "F a dead crewman: hold to search" stood beside the death line | **GONE, as far as seen.** In r2more lives 2 and 3, the machines killed him 4 m from the nearest dead crewman (at (-26.1, -156.7) and (-26.6, -158.5); crewman at (-22.5, -159.1)). Only the death line shows, with no prompt. None of the other deaths showed a prompt either. | 126, 129, 139 |
 | Not done in run 1: opening the pack | **Done.** Tab shows the pack (matches x3, a magazine x1), and Tab again hides it. | 101-104 |
 | Not done in run 1: feeding the fire | **Done.** F took a twig and a stick into the pack. At the hull fire he chose each from the bar, and Q laid each on the fire (feeds 0 to 1 to 2). | 105-110 |
-| Not done in run 1: the thin tree, the felled piece, the carry | **Partly.** The axe's nearest standing tree is 139 m from his place (none within 80 m). He walked there and felled it in 4 strikes (6 pieces). **He could not take the thin tree**: see bug A. No carry. | 201-203 |
+| Not done in run 1: the thin tree, the felled piece, the carry | **Partly.** The axe's nearest standing tree is 139 m from his place (none within 80 m). He walked there and felled it in 4 strikes (6 pieces). The test did not take the thin tree (a script fault, below), so there was no carry. | 201-203 |
 | I and F3 (known) | As asked, the stills: I says the fire rig's debug is on, and F3 says the snow rows are on, but nothing new is on the screen in either. | 111, 112 |
 
 ## Bugs
 
-**A. "The thin tree's end is out of reach (2.0 m)" while he stands 0.74 m from that end.**
-- **Where:** the felled 'dead tree 13 cm x 3.9 m' at (112, -136).
-- **The piece's ends after the fall:** (114.02, 13.38, -135.90) and (117.86, 13.29, -136.17).
-- **He stood at** (113.29, 13.13, -135.84): 0.74 m flat from the near end, 0.78 m in 3D from his feet, 4.59 m from the far end.
-- **What happened:** with the crosshair on the end, F took a stick lying there instead ("stick into the inventory (2)"). Then, facing the piece from 0° and 180°, F said "the thin tree's end is out of reach (2.0 m): walk to its end" and "(2.1 m)". At ±60° and ±120° the crosshair fell on the small pieces around it.
-- **Seen in both tries,** the first tree life and the mended one. I can't tell from here which point the game measures from.
-
-**B. The restart: about 10.5 s with no new frame at all.** In the editor this looks like a hang. See the timeline below.
+**A. The restart: about 10.5 s with no new frame at all.** In the editor this looks like a hang. See the timeline below.
 
 Nothing else I saw counts as a bug. The F on the standing tree took a stick at its foot (the crosshair read 'stick', still 202); that may just be where the stick lay.
 
@@ -63,7 +56,7 @@ Times are real seconds from the death (the moment health hit 0) or from the key.
 
 **"NOT ready":** it never came. All 6 restarts said "ready for 20 frames".
 
-**The tree life's restart:** my test saw that death only after the restart was done, so it has no timeline (still 206 is a frame after it).
+**The tree life's restart:** my test saw that death only after the restart was done, so it has no timeline. Stills 204 to 206 are all frames after it.
 
 **Wood and rocks at each start (seed 1):**
 - **Wood:** every start printed `CW charred stand settled: 48 trees cleared, 18 stumps, 26 snags, 4 trunks, 48 parts under its root`. The first start adds "0 second lays taken away"; each start after a restart adds "5 second lays taken away". Those are 5 parts ('big tree' and 'burnt' at (11.0, -93.2), (10.4, -106.7), (14.2, -120.3), (6.5, -116.4) and (-2.7, -120.8)) laid again 0.9 s after the load and taken away, so the 48 hold.
@@ -92,4 +85,8 @@ Times are real seconds from the death (the moment health hit 0) or from the key.
 **r2tree** (from the wake spot straight there):
 - **The way:** the axe first, then 82 s on foot to the tree at (112, -136).
 - **The fall:** 4 strikes in 8 s.
-- **The end:** bug A. He froze there (warmth 0 at the tree), so there was no carry and no walk past the nose.
+- **The end, a script fault and not a game fault:**
+  - At 0.74 m from the trunk's near end, the crosshair was on a loose stick, and F took that stick. The game never refused the trunk from there.
+  - Then my test's take step stood him 1.0 m beside the trunk's middle. For a 3.9 m trunk, both ends were then about 2.1 m away, past the 0.95 m reach. So "out of reach (2.0 m)" was right.
+  - He froze there (warmth 0 at the tree), with no carry and no walk past the nose. A run of its own for the tree and the carry comes next.
+- **Stills 204 and 205 are not what their names say.** Both were taken after the restart was done, with him alive at the wake fire. They show neither the felled piece nor the death. Their lines in `stills/stills.txt` say so.

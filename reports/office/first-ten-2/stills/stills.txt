@@ -124,6 +124,6 @@
 201_tree_aimed.png: 5: the crosshair on the nearest standing tree | at (112.4, -135.8), 21:46, warmth 7, health 100, pack 4, 'took the bundle back (1)'
 202_tree_after_F.png: 5: after F on the standing tree | at (112.4, -135.8), 21:47, warmth 5, health 100, pack 5, 'stick into the inventory (1)'
 203_tree_felled.png: 5: after the axe: felled True | at (112.4, -135.8), 21:57, warmth 0, health 86, pack 5, 'timber: it falls away from you'
-204_felled_piece_after_F.png: 5: after F on the felled piece: in hands 0, dragged none | at (7.0, -130.1), 21:13, warmth 100, health 100, pack 3, ''
-205_death_1.png: he died (life 1): '' | at (7.0, -130.1), 21:14, warmth 100, health 100, pack 3, ''
+204_felled_piece_after_F.png: NOT the felled piece: taken after he froze at the tree and the restart was done; he stands at the wake fire (the name is the step the test meant) | at (7.0, -130.1), 21:13, warmth 100, health 100, pack 3, ''
+205_death_1.png: NOT the death: taken after the restart was done; he stands at the wake fire, alive (the name is the step the test meant) | at (7.0, -130.1), 21:14, warmth 100, health 100, pack 3, ''
 206_restart_1_first_picture.png: restart_1: the first picture, 0.6 real s after the death, W pressed in this frame; the hull fire: 2 pieces within 1.5 m, 2 burning, 7.3 kW; felt here 66 C, his felt -18, 42.3 m from it; felt 16.4; the fire rig's top line '' | at (7.0, -130.0), 21:14, warmth 100, health 100, pack 3, ''
