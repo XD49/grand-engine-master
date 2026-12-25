@@ -139,13 +139,13 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
 
         // the map file for the picture (0.5 m: two by two cells)
-        static void Map60(string path, Vector3 hb, Vector3 wake, Vector3 tree, List<(string, List<Vector3>)> lines, List<Vector3> trees)
+        static void Map60(string path, Vector3 hb, Vector3 wake, Vector3 tree, List<(string, List<Vector3>)> lines, List<Vector3> trees, List<Vector3> liveTrees)
         {
             var sb = new System.Text.StringBuilder(); int M = N60 / 2;
             sb.AppendLine($"# way-home map, seed {T.Seed}; 0.5 m cells, {M} x {M}; x0 {x060:0.00} z0 {z060:0.00}; row 0 = south (z0), col 0 = west (x0); +z north, +x east");
             sb.AppendLine("# W = wreck or bank (his body does not fit), R = the world's fixed things (rocks, trees), F = an open cell with a face of 50 deg or more in some direction, . = open");
             sb.AppendLine($"hull {hb.x:0.00} {hb.z:0.00}"); sb.AppendLine($"wake {wake.x:0.00} {wake.z:0.00}"); sb.AppendLine($"tree {tree.x:0.00} {tree.z:0.00}");
-            foreach (var t in trees) sb.AppendLine($"camptree {t.x:0.00} {t.z:0.00}");
+            foreach (var t in trees) sb.AppendLine($"{(liveTrees.Any(l => (l - t).sqrMagnitude < 0.01f) ? "camptree" : "deadtree")} {t.x:0.00} {t.z:0.00}");
             foreach (var (name, pts) in lines) sb.AppendLine($"line {name} " + string.Join(" ", pts.Select(p => $"{p.x:0.0},{p.z:0.0}")));
             for (int j = 0; j < M; j++)
             {
@@ -212,9 +212,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  his hull place ({hb.x:0.0}, {hb.z:0.0}); the hull fire ({r.HullFireAt.x:0.0}, {r.HullFireAt.z:0.0}); he wakes at ({wake.x:0.0}, {wake.z:0.0}); the nose pinch counted at ({pinchAt60.x:0.0}, {pinchAt60.z:0.0}); {State55()}");
             var all = AllTrees56(out string how);
             Say($"  trees found: {all.Count}; with a live object {all.Count(t => t.Go)}; falling {all.Count(t => t.Falling)}; the five nearest his hull place: {string.Join("; ", all.OrderBy(t => Flat(t.At - hb).magnitude).Take(5).Select(t => $"({t.At.x:0.0}, {t.At.z:0.0}) {Flat(t.At - hb).magnitude:0} m '{t.Name}' live {(bool)t.Go} falling {t.Falling} in an axe list {AxeOf56(t) != null}"))}");
-            var trees = all.Where(t => !t.Falling && t.At != Vector3.zero).OrderBy(t => Flat(t.At - hb).magnitude).ToList();
+            var live = all.Where(t => t.Go && !t.Falling).OrderBy(t => Flat(t.At - hb).magnitude).ToList();
+            Say($"  live trees (an object in the world, so he can fell them): {string.Join("; ", live.Select(t => $"({t.At.x:0.0}, {t.At.z:0.0}) {Flat(t.At - hb).magnitude:0} m '{t.Name}' {t.ButtCm:0} cm, axe list {AxeOf56(t) != null}"))}");
+            var trees = (live.Count > 0 ? live : all.Where(t => !t.Falling && t.At != Vector3.zero).OrderBy(t => Flat(t.At - hb).magnitude).ToList());
             var tree = trees.Count > 0 ? trees[0].At : hb; Say($"  trees: {how}; the nearest standing tree ({tree.x:0.0}, {tree.z:0.0}), {Flat(tree - hb).magnitude:0} m from his hull place");
-            var camp = trees.Where(t => Mathf.Abs(t.At.x - hb.x) < 100f && Mathf.Abs(t.At.z - hb.z) < 100f).Select(t => t.At).ToList();
+            var camp = all.Where(t => !t.Falling).Select(t => t).Where(t => Mathf.Abs(t.At.x - hb.x) < 100f && Mathf.Abs(t.At.z - hb.z) < 100f).Select(t => t.At).ToList(); var campLive = live.Select(t => t.At).ToList();
             Say($"  standing trees in the map square (100 m each way): {camp.Count}");
 
             // ===== 1. the scan =====
@@ -323,7 +325,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // the map file and the plan lines
             var lines = new List<(string, List<Vector3>)>();
             foreach (var p in plan) { if (p.outP == null) continue; lines.Add(($"{p.name}_out", Points60(p.outP, 4))); if (!p.same && p.homeP != null) lines.Add(($"{p.name}_home", Points60(p.homeP, 4))); }
-            Map60(dir60 + $"map_seed{seed}.txt", hb, wake, tree, lines, camp);
+            Map60(dir60 + $"map_seed{seed}.txt", hb, wake, tree, lines, camp, campLive);
             Say($"  the map file: map_seed{seed}.txt");
             Say($"RESULT cw60 seed {seed}: done; {CrashWatchRestart.Count} restarts");
             Done(0);
