@@ -1,3 +1,14 @@
+# Check: CLIMB-ROCK-1, the four notes answered
+
+**PASS WITH NOTES.** See [the leg's check](../climb-leg-1/CHECK.md), made on the same commit `b4fe8e99c`.
+
+- Note 1, the kept ledge is looked at again: done for a block (refused 20 of 20). A machine on the ledge is still not seen, because the check skips what he walks through.
+- Note 2, the missing logs: they are in a folder that git ignores, so they are not in the commit.
+- Notes 3 and 4, the pictures and the switch: the page now says both. Picture (c) shows him on his feet, his head out of the picture.
+- The crag tries and the search were not run again; the page says so.
+
+## Older check
+
 # Check: CLIMB-ROCK-1, the jump's catch repaired (Coder 6)
 
 **PASS WITH NOTES.** The repair does what the page says: same 27 places, 20 promised ledges, his own catch 1 before and 20 now.
