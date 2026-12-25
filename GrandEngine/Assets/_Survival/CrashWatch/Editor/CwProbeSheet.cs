@@ -4,6 +4,7 @@ using System.IO;
 using GE.Survival.FireScene;
 using GE.Survival.Loop.GunPlay;
 using GE.Survival.Swarm;
+using UnityEditor;
 using UnityEngine;
 
 namespace GE.Survival.CrashWatch.EditorTools
@@ -13,6 +14,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     //   -sheetOff      the game without the file: every home, and the same hits
     //   -sheetFile F   another file (its numbers are what every home must read)
     //   -sheetLast F   the last good file's place (a test's own); -cwSheetLast: the file given is bad, the last good one must be in use
+    //   -cwSheetDie    the rifle lies in the hull and he takes it; after the raid he dies, the scene is loaded again (CrashWatchRestart), and all of it is done once more
     //   -cwSheetTag X  a name for the facts; -cwSheetHomes: the homes only, no raid
     public static partial class CwProbe
     {
@@ -26,17 +28,34 @@ namespace GE.Survival.CrashWatch.EditorTools
         static bool Cw41 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw41") >= 0;
         static string Tag41 { get { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-cwSheetTag"); return i >= 0 && i + 1 < a.Length ? "_" + a[i + 1] : ""; } }
 
+        static bool Die41 => Cw41 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetDie") >= 0; static bool again41;
         static IEnumerator Run41()
         {
-            fails22 = 0; yield return Up6(); var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; if (r == null || pat == null) { Say("no crash world"); Done(2); yield break; }
-            var sh = CrashWatchSheet.I; bool offS = CrashWatchSheet.SwitchedOff; var cb = Object.FindAnyObjectByType<ColdBody>(); pre = $"sheet{Tag41}_seed{seed}_"; CrashWatchPatrol.ProbeHold = true;
+            fails22 = 0; again41 = false; var first = new List<string>(); yield return Once41(first); if (!Die41) yield break;
+            // FORCED: killed by the gate, with the raid still on; the restart must come by itself
+            { int n0 = CrashWatchRestart.Count; int alive = CrashWatchPatrol.I.Swarm.Alive; Object.FindAnyObjectByType<ColdBody>().Kill("FORCED: killed by the gate"); double t = EditorApplication.timeSinceStartup; while ((CrashWatchRestart.Count == n0 || CrashWatchRestart.Busy) && EditorApplication.timeSinceStartup - t < 180.0) yield return null;
+              Check22(CrashWatchRestart.Count == n0 + 1, $"he died with {alive} machines alive and the scene was loaded again ({CrashWatchRestart.Count - n0} restart, {CrashWatchRestart.LastWhy})"); if (CrashWatchRestart.Count == n0) { Say($"RESULT cw41 seed {seed}{Tag41}: {fails22} FAILED"); Done(1); yield break; } }
+            yield return Settle36(); again41 = true; Say("=== the same again IN THE RESTARTED WORLD ==="); var second = new List<string>(); yield return Once41(second);
+            int diff = 0; for (int i = 0; i < Mathf.Max(first.Count, second.Count); i++) { string a = i < first.Count ? first[i] : "none", b = i < second.Count ? second[i] : "none"; if (a != b) { diff++; Say($"  FIRST {a} / RESTARTED {b}"); } }
+            Check22(diff == 0 && first.Count > 0, $"every home and every result reads as in the first world ({second.Count} lines, {diff} differ)");
+            Say($"RESULT cw41 seed {T.Seed}{Tag41}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
+        }
+        static IEnumerator Once41(List<string> read)
+        {
+            yield return Up6(); var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; if (r == null || pat == null) { Say("no crash world"); Done(2); yield break; }
+            var sh = CrashWatchSheet.I; bool offS = CrashWatchSheet.SwitchedOff; var cb = Object.FindAnyObjectByType<ColdBody>(); pre = $"sheet{Tag41}{(again41 ? "_again" : "")}_seed{seed}_"; CrashWatchPatrol.ProbeHold = true;
             Say($"=== SHEET-LOAD-1, seed {T.Seed}: {(offS ? "WITHOUT the file" : sh ? sh.From : "no loader")} ==="); Say($"  the clock as the gate begins: {O.Clock.Face} (the crash starts at {r.S.startHour:0.##})");
             void Keep() { if (cb) { cb.Warmth = 100f; cb.Health = 100f; } }
             IEnumerator Until(System.Func<bool> ok, float max) { float until = Time.time + max; while (Time.time < until && !ok()) { Keep(); yield return null; } }
             yield return Until(() => pat.Armed && CrashWatchSleepers.Made.Count > 0, 90f); pat.EnsureSwarm(); RaidClock.Ensure();
+            if (Die41)
+            {
+                Check22(!pat.HasRifle && pat.RifleLies && pat.PackMags == 0, $"the rifle lies in the hull and his pack has no magazine ({pat.PackMags})"); yield return Until(() => sh && sh.ReadDone, 30f);
+                T.Player.Teleport(pat.RifleAt + Vector3.up * 0.3f, T.Player.Yaw); yield return Until(() => pat.RifleInReach(), 5f); bool took = pat.TakeRifle(); Check22(took && pat.HasRifle, $"FORCED (moved there by the gate): he takes the rifle; {pat.Gun.InMag} rounds in it, {pat.PackMags} magazines in the pack"); yield return Until(() => false, 1f);
+            }
             // a charger, far from him, so its numbers can be read and its open spot shot (Blast stuns it: the spot is open)
             var pt = O.Valley.Player.transform; var at = pt.position + pt.forward * 60f; at.y = r.GroundY(at.x, at.z); var br = SwarmBreaker.Make(at, Vector3.forward); br.enabled = true; yield return Until(() => false, 1.5f);
-            var snap = CrashWatchSheet.Snapshot(); Say($"--- the homes: {CrashWatchSheet.NameCount} numbers in {CrashWatchSheet.HomeCount} homes ---"); foreach (var k in snap) Say($"HOME {k.Key} = {k.Value}");
+            var snap = CrashWatchSheet.Snapshot(); Say($"--- the homes: {CrashWatchSheet.NameCount} numbers in {CrashWatchSheet.HomeCount} homes ---"); foreach (var k in snap) { Say($"HOME {k.Key} = {k.Value}"); read.Add(k.Key + " = " + k.Value); }
             if (!offS)
             {
                 if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetLast") >= 0) Check22(sh && sh.FileFaults.Count > 0 && sh.LastGood, $"the bad file is refused and the last good one is in use: {(sh ? string.Join("; ", sh.FileFaults) : "no loader")}"); else Check22(sh && sh.FileFaults.Count == 0, "the file is taken" + (sh && sh.FileFaults.Count > 0 ? ": " + string.Join("; ", sh.FileFaults) + (sh.LastGood ? " (the last good one is in use)" : $" (no last good one: {sh.NoLast})") : "")); if (!sh || sh.Data.Refused) { Say($"RESULT cw41: {fails22} FAILED"); Done(1); yield break; }
@@ -44,7 +63,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Say($"  {sh.Data.Numbers.Count} numbers in the file, {sh.Written} written over another value, {sh.ReadAs.Count} read back, waiting: {string.Join(", ", sh.Waiting())}");
                 foreach (var k in sh.Off) Say($"  NOT THE FILE'S {k.Key}: {k.Value}");
                 Check22(sh.Off.Count == 0 && sh.ReadAs.Count == sh.Data.Numbers.Count, $"every number reads as the file says where the game uses it ({sh.ReadAs.Count - sh.Off.Count} of {sh.Data.Numbers.Count})");
-                foreach (var k in sh.Results) Say($"{k.Key},{k.Value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)}{(sh.Wrong.ContainsKey(k.Key) ? "   NOT AS THE SHEET: " + sh.Wrong[k.Key] : "")}"); Say("  the log flame: " + sh.LogLine);
+                foreach (var k in sh.Results) Say($"{k.Key},{k.Value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)}{(sh.Wrong.ContainsKey(k.Key) ? "   NOT AS THE SHEET: " + sh.Wrong[k.Key] : "")}"); foreach (var k in sh.Results) read.Add($"{k.Key} = {k.Value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)}"); Say("  the log flame: " + sh.LogLine);
                 Say($"  {sh.Results.Count} of 21 results worked out, {sh.Wrong.Count} not as the sheet says (a difference is a fact for Systems, not a fault of the loader)"); Check22(sh.ChecksDone && sh.Results.Count == 21, "all 21 results are worked out");
                 if (Tag41.Length == 0) Faults41(File.ReadAllText(sh.From));
             }
@@ -88,6 +107,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
             }
             if (sh) { GE.Survival.Core.OldHud.ShowTests = true; yield return Until(() => false, 1f); Say($"the test switch (F12) opens the panel: {sh.Open}"); ScreenCapture.CaptureScreenshot(outDir + pre + "panel.png"); yield return Until(() => false, 1f); Say("PANEL\n" + sh.Text()); }
+            if (Die41) yield break;
             Say($"RESULT cw41 seed {T.Seed}{Tag41}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
         }
         // every fault of the format page, on the text of a good file (judged only: the running game's numbers do not move)

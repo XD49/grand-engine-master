@@ -212,7 +212,9 @@ Owed notes from the Checker's pass on the clothes merge:
 - "He carries the tree with the rifle on his back" is true of 4 runs only: e8fe272f2 run 14, 4488e786a runs 21, 23, 25. In the other six he died at the felled tree before he had it (run 11 took it after the death line).
 - The exception lines in `log_lines.txt` name where they come from (the UIElements render chain), not what the error is. The error's own text is not on the page yet.
 
-## The hull creep (12-25): NOT a game bug. It was the bot's route
+## The hull creep (12-25): WRONG as first written ("NOT a game bug"). It WAS a game bug: see the correction in the last section
+
+**Read this section as history. The boulders were the old test's maze, now removed.**
 
 - Proof: `reports/sleeper1/hull_creep_readout.txt` (three stuck points, seed 1, 20:00 start). At (1.5, -135.7), 8 m from the wake spot, the ground 0.2 m ahead of his feet reads +2.18 m on a collider named 'boulder'. Loose snow 0.20 m, slope 10 to 11 degrees, no climb, aim, slide or refuse state, speed 0.00 m/s.
 - Cause: the bots' route rule (`CrashWatchRig.WayOnFoot`) knew only the wreck's own colliders. It drew the way through a lone world boulder. He pushed against it for 80 s.
@@ -242,3 +244,178 @@ Facts: `reports/world/crash-watcher/facts34night_seed1.txt`.
 
 - One test file, `CwProbeGaze.cs`. No conflict. Compile 0 errors.
 - cw24 seed 1 after the merge: PASS.
+
+## 12-25, the bug list and the joins (pushed at e355da9f3)
+
+### Weak points first
+- **Seed 2 is red on the night gate, check 4.** With the maze out he reaches the hull, but there is no standing way from his place to the wood pile (7 m). He sticks 3.5 m short on every trip. The probe put him back 4 times; warmth 0, health 6, 4 feeds. Cause not found. `cw34_seed2_maze_out.txt`.
+- **The sheet-loader coder reports a seed 1 red on their build** (1f88dd04e plus their loader): stuck between the hull nose and the snow bank, coming back with a lath. It is the same spot as my own red run named in the next point: 1 of 9 full seed 1 nights in my logs. Open bug.
+- **OPEN BUG, seed 1, cause unknown: he can stick between the hull nose and the snow bank, coming back from the wood pile with a lath.** My own run cw34_1e (seed 1, no loader, before the maze fix): stuck 11 times at (-22.8, -151.7) going toward (-22.6, -152.3); the probe put him at his place. That is 1 of 9 full seed 1 nights in my logs. The loader coder's red run is the same spot and leg (their lines name COL_BERM_Wedge_Nose_Open and HULL_Nose within 0.7 m, and the lath he carries). The loader coder gives the nearest boulder as 12.4 m off (their note `cw34_seed1_stuck_at_the_pile.txt` in the shared notes folder; their measure, not mine), so the maze does not explain it. The Checker found the match; I had not listed it. A forced run carrying a lath through that gap is owed.
+- **Seed 2's stick is a different place:** about (21.9, -131.6), on the way OUT to the pile, hands empty.
+- **No plain Play has printed the "boulders taken out" line.** Only bot runs show it. The Lead's hand gate will be the first.
+- **The gate result lines for e355da9f3 are in `gates_e355da9f3.txt`**, with the edit-mode result line (598 passed, 1 failed of 608, 9 skipped).
+- **The F key has one open case.** See below.
+- **No picture proves the rock bank and the maze are never drawn.** The proof is the frame number: frame 5 and frame 4 after the scene loads.
+- **Coder 6's merge was pushed before its gates ran.** They ran after and are green.
+- **The snow fix came in as a copy of the one commit** (cherry-pick of 129d2f449), not as a merge commit.
+- **The night gate had no check that the morning came.** All full runs named here end at 07:12. Check 6 is added after this push.
+- A hand walk is still not done by me. The Lead gates by hand.
+
+### Correction: the hull creep WAS a game bug
+The section above that says "NOT a game bug" is wrong. The Checker doubted it and was right.
+- The boulders in his way are the old PULL-1 test's maze (`Camp/Expedition.cs`, `Maze`: up to 16 boulders set by hand, members 970000 and up). It does not ask where the wreck lies. The office found it on seed 2.
+- Seed 1, old route rule, the readout seeing everything but his own body: 18 stuck points, a boulder at chest height at all 18. The old 44.2 m way crosses the boxes of two boulders: 4.9 x 4.6 m, 2.4 m high, 10 m from the wake spot; 7.0 x 7.4 m, 3.3 m high, 16 m from it. `hull_creep_old_route_seed1.txt`. The run printed the wrong label for the route rule; the line is corrected in the file and says so.
+- He crept about 8 m in 90 s. He did not push one boulder for 80 s.
+- My earlier words "two wrong tries, the third works" were wrong: the second change already passed.
+- One red run before the fix (cw34_1e) also had him stuck 11 times coming back with lath 1. Not on the page before. Cause not named. It is the open nose-and-bank bug in the weak points above.
+- **The fix:** `CrashWatchSettings.startMazeOff` (on). `CrashWatchRig.MazeOffTick` takes the maze's boulders out, the same way as the rock bank. The old worlds are unchanged. `-cwMaze` leaves it standing for a test (FORCED).
+- **Proof.** Seed 1, OLD route rule, maze out: hull in 18 s, stuck 0 (`cw34_seed1_walk_old_route_maze_out.txt`). Seed 2, maze left: no way, stuck 30 times, 2.0 m short (`cw34_seed2_walk_maze_left.txt`). Seed 2, maze out: hull in 12 s, stuck 0.
+- **What the director no longer sees on seed 1:** a group of 14 grey boulders with snow caps round (4, -148), about 20 m from where he wakes, toward the hull. On seed 2: 12 boulders round (28, -132), in and against the wreck.
+- The route rule that goes round the world's fixed things stays in the bot. It is no longer what makes the walk pass.
+
+### Exceptions, read line by line: NOT a bug
+- Every "Exception" line in the ten walk logs is a stack line of one URP warning: the shadow resolution of the extra lights is lowered so the shadow maps fit the atlas. 76 times in ten logs.
+- No real exception heads (no NullReference, no line starting with an exception name, no failed assertion).
+- The batch gates count 0.
+- The windowed gates count 4 (sleeper world), 46 (trail), 8 (HUD), 24 (legs) and 12 (walk) lines with the word. The Checker read the five logs: all are stack lines of the UI drawing code, none a real exception.
+
+### The F key taking nothing: NOT a bug, one open case
+One run, seed 1, the bot standing still beside each kind of piece (cw35). FORCED: the probe shot the patrol and kept warmth and health full. `f_key_standing_still_seed1.txt`.
+- Kindling and sticks: F puts them into the pack and says so, 4 of 4 tries where he had arrived.
+- The trunk (6.4 m, 138 kg): the game aims at it and F says "the trunk's end is out of reach: walk to its end". It is dragged by its end.
+- The thin tree: taken into his arms 2 of 3.
+- **Open:** the third try, half a second after he dropped that same piece: the crosshair ray was on it, the game said he aimed at nothing and "nothing there to take". Not proved either way. One repeat is owed.
+- Two tries were the bot's: not arrived, and the crosshair 1.85 m off.
+- **The file's own summary line is wrong** ("8 tries where the game did not answer"): the probe did not count pack takes or the trunk's words as answers. The counting is corrected in the code; the file is as the run wrote it.
+- In the walk series the five "F took nothing" runs had him already dead (said above).
+
+### 20:00 is the default start
+- `CrashWatchRig.DayStartHour` is 0 (the crash's own 20:00). Noon: the menu tick "GE/Sleeper world starts at noon (tests)", off by default, or `-cwNoon` on a gate's command line.
+- **No gate had to move to the tick.** cw31 and cw32 set noon themselves. The walk gate forces its clock to noon and says FORCED. The HUD gate, the sleeper world gate, the trail gate and the legs gate pass at 20:00. The clothes gate started at 20:00 already and is not rerun.
+- The HUD gate went red once at 20:00: its Alt key check counted the patrol's 3 machines walking in. Coder 6 mended the check (6f02d3a2f).
+
+### The rock bank by the start fire
+It was looked for every 30th frame. Now every frame, and once more before the frame is drawn, until the first one is out. In the run: out in frame 5, 1.02 s after the scene loaded. The setting's meaning is unchanged.
+
+### The Watcher at the hull fire: 0 finds in every night run. A fact, no change
+The code intends it. The gaze is called only by a sleeper core's beat: `WatchGaze/GazeCalls.cs`, line 10, "It listens to SwarmSleeper.Beat", and `Beat()` at line 25 is the only way out of Wandering (`GazeRig.Call`). Nothing at the crash or its fire beats. So he is safe from the Watcher at the hull all night until he thaws a sleeper.
+
+### Joins, each on the Checker's pass and the Lead's word
+| What | Commit | Kind |
+|---|---|---|
+| Office: snow reload fix | 129d2f449, here 1f88dd04e (copy) | `Terrain/GroundWindow.cs`, one function, and its test |
+| Coder 5: foot prints | 4d639d942 | `Loop/WorldFeet.cs`, one line in `Loop/WorldPlayer.cs`, TrailWorldGate |
+| Coder 5: rifle turn fix | f217a6bc5 | one line in `Anim/Mix/MixBody.cs`, the sleeper world gate |
+| Office: late relock test, mended | b56298f25, 3874548f5 | test only (`CwProbeGaze.cs`) |
+| Coder 6: climbing leg fix | 430eaab07 | `LedgeFind.cs`, `MixClimberWorld.cs`, `FreeClimber.cs`, `FreeClimberPush.cs`, HudGate.Legs. The jump catch is NOT in |
+| Coder 6: Alt key check mended | 6f02d3a2f | test only |
+
+### Gates on e355da9f3, seed 1
+| Gate | Result |
+|---|---|
+| cw22, cw24 (with the late case), cw25, cw26, cw28, cw29, cw31 | PASS, 0 exception lines each |
+| cw34, the first night, 20:00 | PASS 5 of 5; hull in 18 s, stuck 0; lowest warmth 86, health 100; 5 feeds, 0 missed; morning 07:12 |
+| Sleeper world gate | PASSED. The rifle line is green with the turn fix |
+| Trail gate, HUD gate at 20:00, Legs gate | PASSED |
+| Edit-mode | 598 passed, 1 failed, 9 skipped. The red one is `CostOfABurningStand`: 0.234 ms against 0.20. A timing test; the machine was busy |
+| Walk gate | dead: froze carrying wood, 33 m from the sleeper. Not a blocker by the director's word |
+
+What changed colour or number on the way:
+- **cw29 was red once** on the join before the maze fix: 45 of 53 reached (84.9 %, limit 85 %). Green in 3 runs since (57 of 58, 55 of 57, and this one). The facts files of the red run and the two repeats: `cw29_join/`. Spread, not the maze: that raid is 350 m from it.
+- **The night gate's feeds come earlier with the foot prints:** the last at 06:12, was 06:23. None missed.
+- The snow fix changed no gate's colour. Stills of the crash site before and after it: `reports/sleeper1/snow_fix/`.
+
+### Facts for the director, no fix
+- Walk gate, noon, FORCED clock: he arrives at the sleeper with warmth 9 to 11 after 360 m; he dies carrying wood, by the patrol or the cold.
+- Seed 2 night: with 4 feeds and four stuck trips his warmth was 0 for 40 game minutes; he lived with health 6.
+
+## 12-25, the fresh restart on death, the seed 7 wreck turn, the W walk (step 2, first half)
+
+The rifle in the hull and the magazines in the pack are NOT in this push. They are the second half of step 2.
+
+### Weak points first
+- OPEN BUG, seen by my gate (cw37, seed 1, the director's start, new body, 20:00 and noon, the same both times): W alone from where he wakes (7.0, 17.6, -130.1) toward (21, -123). After 14.2 m, at (19.7, 15.9, -123.7), on the edge of a snow drop of about 2 m (48 to 52 degrees), the free climb takes hold: "climb wall up". He goes down the drop in the climb for about 3 s, his feet 0.46 m UNDER the snow top, then lets go by himself with W held ("down on the ground") and walks on. In my run he is not held for good; Coder 2 reports that he is. Logs: reports/sleeper1/restart/cw37_n2.txt, cw37_d2.txt. The fix is Coder 6's (the climb), not mine.
+- The same walk with the OLD body (cw31's test start) has no climb: 40 m in 22 s. So it is the new body's free climb.
+- The restart takes 12.1 to 13.4 real seconds (the scene is loaded again). The Lead said "a few seconds". A black screen reads "Starting again ..." meanwhile. I know no quicker honest way.
+- The restart runs every start-up method of the game again by reflection (33 static clears, 2 + 17 start-up methods). A new system that keeps state somewhere else would not be cleared. The gate's "same facts" checks are the guard.
+- The seed 7 fault lives on in one sense: the lay still picks by live snow on the FIRST lay. Only later lays in the same Play take the first lay's turn and places. A new Play is a fresh first lay, as before.
+- No plain hand play of the restart yet. The gate presses Alt+R through the input system.
+
+### The restart (bug: "a restart that is not fresh") — FIXED, gated
+- In the sleeper world Alt+R loads the scene again with the same seed. Other worlds keep the old start-over (One/OneRig.cs: one hook, `RestartHook`, 2 lines).
+- On death the world stops 2.2 game seconds after the death and one line shows: "You died (cause). Press Alt+R to start again." The old wake-up at the wake spot does not come any more in the sleeper world.
+- New gate: -cw36 with -cw31 (restart, then cw31's checks in the restarted world) or with -cw29 (restart, then the thaw, the Watcher's lock and the raid).
+- The gate: FORCED he is moved 25 m, the clock turned on, warmth 35, health 60, then killed by a call. Then: stopped in 2.22 s; the line; still stopped and dead 4 real seconds later; Alt+R; the same facts as at the first start (place, clock 20:09, warmth 100, health 100, 3 matches in the pack, 3 sleepers, 70 cover rocks, 96 wood pieces, the start fire, no machines, the patrol clock, nothing doubled).
+- New check (Lead): the wreck's turn and place, his hull place, the hull fire, the wood pile and all 9 fires are equal before and after: 0.000 m, 15.0 degrees on seed 1; 240.0 on seed 7.
+- Also fixed on the way: two counters (rock bank, NaN) were not reset by a new start; the rock bank would have been looked for only every 30th frame after a restart.
+
+| run | result | exception lines |
+|---|---|---|
+| seed 1, -cw31 -cw36 | PASS (2 restarts: after death, and alive) | 0 |
+| seed 1, -cw29 -cw36 | PASS (thaw, lock, raid after the restart) | 0 |
+| seed 7, -cw31 -cw36 | PASS | 0 |
+| seed 7, -cw31 | PASS | 0 |
+| seed 1, -cw34 (night) | PASS: 5 laths, stuck 0, helped 0, lowest warmth 86, morning 07:12 | 0 |
+
+Logs: reports/sleeper1/restart/.
+
+### Seed 7: the wreck turned 240 then 225 after a new start in the same Play (office) — BUG, mine, FIXED
+- Cause: LayCrash picks the flattest of 24 turns by the ground WITH its live snow. By a later start the snow has changed, and a near tie flips. The log now prints it: "the ground as it lies now would have picked 225".
+- His hull place (2.62 m), the hull fire (3.16 m) and the wood pile (5.4 m) moved for the same reason.
+- Fix: the first lay's turn, hull place, hull fire and pile are kept per seed and wake spot; later lays in the same Play use them. cw31's check 7 now compares them (it compared only places and counts before, so it stayed green).
+
+### Not done here
+- cw34 seed 2 red (no way from his hull place to the pile): the office found their search reaches the pile. Likely my search's area (the box of the two points + 5 m) is too small. Their tester checks; then I widen it (step 4).
+
+## 12-25, death restarts by itself, the rifle in the hull, the magazines in the pack (step 2, whole)
+
+### Weak points first
+- The W walk bug is still open (cw37, seed 1, rerun on this build: he starts "climb wall up" 14.2 m out on the snow drop). Coder 6's leg fix 430eaab07 IS in this build, and the snow climb still starts. Coder 6 has it.
+- The three windowed gates outside my folders (SleeperWorldGate, TrailWorldGate, HudGate) are NOT rerun on this build. They use the director's start, so they now find him with empty hands, and Coder 6's Alt+R check must change first. Expect reds there until they are mended.
+- The rifle on the hull floor is a stand-in: a copy of the body's own grey-box rifle with a teal find light, as the ammo boxes have. Its muzzle end touches the seat beside it on seed 1. Picture: reports/world/crash-watcher/rifle_seed1_1b_the_rifle_from_the_side.png.
+- The rifle was checked on seed 1 only. Other seeds lay the hull elsewhere; the spot is 0.6 m from his hull place toward the freest side, not hand-placed.
+- With no rifle the body's own rifle is hidden by turning its drawing off from my code (the body always draws one on his back). If the body's code turns it on again some day, it shows again. The gate checks it.
+- From the death line to a body that stands in the laid crash site: 15.0 to 17.2 real seconds (3 s the line, 11.9 to 14.9 s the scene, the rest the lay). The Lead accepted 12 to 13 s with "Starting again ..." for this play; no work on speed now.
+- The restart gate's first death is still in a lightly used world (moved 25 m, clock, warmth, health, 7.5 m of prints). The second death, in the -cw29 run, comes after a full thaw, the Watcher's lock and a raid, and wakes fresh too. Not covered: clothes on, things built, an opened box before the death.
+- The prints check reads the snow top on a 7 m by 2.25 m strip (252 cells). It is not the whole trail, and after the second death he had not walked that strip again.
+- In the editor a second Play kept the first Play's wreck places (the Checker's find): mended, the kept lays are now forgotten at the start of every Play. Proven only by the code path (the method runs at Play start); no two-Play editor run was made.
+- No plain hand play yet of any of this.
+
+### Death restarts by itself (the Lead's change) — done, gated
+- On death the world stops after 2.2 game seconds and reads "You died (cause)." No key is named.
+- 3 real seconds later the same reload as Alt+R comes by itself. Alt+R still works, dead or alive.
+- Gate (cw36): die, press nothing. The line stands 2 s later; the restart begins at 3.0 s; then the same facts as at the first start, the wreck and fires at 0.000 m, and the snow strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm; his walk had changed 117 of them by up to 6.6 cm).
+
+### The rifle in the hull (the director's ruling) — done, gated on seed 1
+- He wakes with empty hands. The trigger does nothing. No rifle is drawn on his back.
+- The rifle lies on the hull floor 0.6 m from his hull place. Within 1.6 m the line "a rifle: F to take" shows. One tap of F: it is in his hands with its 45 rounds, and 1 magazine goes into the pack.
+- Switch `CrashWatchPatrol.RifleInHull`, ON. My older gates start with the rifle in hand, written FORCED in their logs.
+
+### Magazines in the pack — done, gated on seed 1
+- Spare magazines are a pack item, "magazine", 6 to a place. The gun's own spare counter is now only a mirror of the pack, so the HUD's number is the pack's count. Loop/GunPlay is not edited.
+- Reload takes one from the pack. No magazine in the pack: no reload.
+- A tap of F at an ammo case or a sleeper's box tops the pack up to 6 and stops. Holding F takes more, one each 0.4 s, as far as the pack has room. Then "no room in the pack".
+- Live numbers: top-up 6 (`spareMagsMax`), stack 6 (`magStack`), both in CrashWatchSettings. Switch for holding F: `HoldFTakesMore`, ON.
+- Gate cw38 (-cw31 -cw38): 7 checks, PASS. Pack 1 after the pick-up; 6 at the box in 1 place; 11 after holding F, in 2 places; reload 39 -> 45 and pack 11 -> 10; empty pack, no reload; a full pack takes only what the open stack holds and says "no room in the pack".
+
+### Gates changed
+- cw36: no key after death; prints; time to a standing body; a second death after the raid in the -cw29 run.
+- cw31 check 4: reads the top-up from my settings, not the gun's cap.
+- cw31, cw29, cw34, cw37 and the older ones: rifle in hand FORCED at the start.
+- New: cw38. My asmdef now references GE.Survival.Rig and GE.Survival.AnimMix (to reach the body's rifle).
+
+| run, seed 1 unless said | result | exception lines |
+|---|---|---|
+| -cw31 -cw36 | PASS (died, no key; then Alt+R alive; cw31 in the restarted world) | 0 |
+| -cw29 -cw36 | PASS (died, no key; thaw, lock, raid; died again, no key, fresh) | 0 |
+| seed 7, -cw31 -cw36 | PASS | 0 |
+| -cw34 (night) | PASS: 5 laths, stuck 0, helped 0, lowest warmth 85, morning 07:12 | 0 |
+| -cw31 -cw38 (rifle, magazines) | PASS | 0 |
+| -cw31 | PASS | 0 |
+| -cw31 -cw37 (W walk) | 1 FAILED, the open climb bug above | 0 |
+
+Logs: reports/sleeper1/restart/ (cw36_d, cw36_raid3, cw36_s7b, cw34_r2) and reports/sleeper1/rifle/. The cw36, cw29 and cw34 runs were made before the rifle's back-drawing and floor-lay fix; cw38 and cw31 after it. Those two fixes touch only the lying rifle and the body's drawing.
+
+### Seed 1, the hull nose and the snow bank: measured by Coder 6 (not mended yet)
+- Real W, empty hands: he stops at (-22.76, 15.81, -151.74) touching HULL_Nose and COL_BERM_Wedge_Nose_Open. The gap takes a body 0.70 m wide; he is 0.78 m. So it needs no wood in his hands. He is not trapped: every other way is free.
+- The mend is in the map (the bank further from the hull, or the gap closed). It is step 4.

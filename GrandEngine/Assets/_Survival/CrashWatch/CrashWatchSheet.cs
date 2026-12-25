@@ -352,7 +352,8 @@ namespace GE.Survival.CrashWatch
         float Val(string n) => Data.Numbers.TryGetValue(n, out var row) ? row.Value : float.NaN;
         static float Hits(float hp, Func<float, float> hit) { hp = Mathf.Max(1f, hp); int n = 0; while (hp > 0f && n < 9999) { float was = hp; hp = hit(hp); n++; if (hp >= was) return float.PositiveInfinity; } return n; }
         int startRounds = -1, startMags, magSize;
-        public static void RifleGiven(LoopGun g) { if (I) { I.startRounds = g.RifleRounds; I.startMags = g.RifleMags; I.magSize = g.Frames[3].MagSize; } }
+        // as he gets the rifle (in his hands at the start, or picked up in the hull): what is in it and the spares that came with it, not what a case gave him before
+        public static void RifleGiven(LoopGun g, int spares) { if (I) { I.magSize = g.Frames[3].MagSize; I.startMags = spares; I.startRounds = g.Frames[3].Mag + spares * I.magSize; } }
         // bare flat ground with one shelter everywhere: the fire takes the wind off its wood by its own rule (SYS-SHEET-2)
         sealed class FlatGround : IWoodSnow { public float Shelter; public float SurfaceAt(Vector2 xz) => 0f; public float Melt(Vector2 xz, float radius, float metres) => 0f; public float ShelterAt(Vector2 xz) => Shelter; }
         // one log lit whole among four that are held burning as at their start (a steady fire: the game burns a log at its full speed only when the others give it twice the heat that keeps it alight; two neighbours are too few, a log between two lasts 61 min, not 57), in the fire's own steps, until its flame ends; some steps a frame

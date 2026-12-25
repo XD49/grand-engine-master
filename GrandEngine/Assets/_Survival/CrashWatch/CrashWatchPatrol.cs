@@ -20,7 +20,7 @@ namespace GE.Survival.CrashWatch
     //   day two: one thin dead stand he can fell, outside the cleared zone (CW-13a).
     // Nothing here edits Swarm/ or Loop/: every number is a live setting; the balance is the director's.
     [DefaultExecutionOrder(-500)] // before the Loop's inventory reads the number keys
-    public sealed class CrashWatchPatrol : MonoBehaviour
+    public sealed partial class CrashWatchPatrol : MonoBehaviour
     {
         public static bool ProbeHold; public bool RockUnder(Vector3 p) => UnderRock(p.x, p.z); // a probe's (SLEEPER-FIX-1)
         public static bool ProbeOff;   // a probe: no CW-17 (the earlier measured nights stay as they were)
@@ -74,7 +74,7 @@ namespace GE.Survival.CrashWatch
         {
             Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; PatrolsHeld = 0; heldSaid = false; Spawned = 0; Left = false; standDone = false; standTries = 0; standNext = 0f; Note = "";
             one = FindAnyObjectByType<OneRig>(); ns = FindAnyObjectByType<NightScene>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>(); cb = FindAnyObjectByType<ColdBody>(); axe = FindAnyObjectByType<WoodAxe>();
-            if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || CaseInReach() != null || tookFrame == Time.frameCount; }
+            if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || CaseInReach() != null || RifleInReach() || tookFrame == Time.frameCount; }
             LayCases();
             Debug.Log($"CW-17 patrol: on; {Cases.Count} ammo cases; the first patrol {S.patrolAfterAxeS:0} s after the axe or {S.patrolAfterWakeS:0} s after waking; the second group {(S.patrol2On ? $"at {S.patrol2Hour:0.0}" : "off")}");
         }
@@ -82,7 +82,7 @@ namespace GE.Survival.CrashWatch
         void Clear()
         {
             if (Swarm) { Swarm.Clear(); Destroy(Swarm.gameObject); } Swarm = null; Life = null;
-            foreach (var c in Cases) if (c.Root) Destroy(c.Root.gameObject); Cases.Clear(); CasesTaken = 0; foreach (var b in Boxes) if (b.Root) Destroy(b.Root.gameObject); Boxes.Clear(); BoxBeats = BoxDryClicks = 0;
+            foreach (var c in Cases) if (c.Root) Destroy(c.Root.gameObject); Cases.Clear(); CasesTaken = 0; foreach (var b in Boxes) if (b.Root) Destroy(b.Root.gameObject); Boxes.Clear(); BoxBeats = BoxDryClicks = 0; if (rifleLie) Destroy(rifleLie.gameObject); rifleLie = null;
             Stand.Clear(); StandNote = "";
         }
         void OnDestroy()
@@ -128,7 +128,7 @@ namespace GE.Survival.CrashWatch
         // standing within 1.4 m (boxTakeM) tops his spares up one magazine every 0.4 s (boxBeatS) while he is below the most he carries; empty it gives nothing and clicks dry.
         // Not copied: that box is one he builds on his own floor from 2 sticks. This one stands there from the start. Live switch SleeperBoxOn, ON
         public static bool SleeperBoxOn = true; public static Color BoxGlow = new Color(0.25f, 0.85f, 0.8f); public static float BoxGlowIntensity = 1.2f, BoxGlowRangeM = 3.5f; public static int BoxFullMags => CrashWatchRig.I && CrashWatchRig.I.S ? CrashWatchRig.I.S.sleeperBoxMags : 10; public const float BoxTakeM = 1.4f, BoxBeatS = 0.4f;
-        public sealed class SleeperBox { public SwarmSleeper By; public Transform Root; public GameObject Closed, Open; public int Rifle; public bool In, Seated; public float BeatT = -9f; }
+        public sealed class SleeperBox { public SwarmSleeper By; public Transform Root; public GameObject Closed, Open; public int Rifle; public bool In, Seated, Full; public float BeatT = -9f; }
         public readonly List<SleeperBox> Boxes = new List<SleeperBox>(); public int BoxBeats { get; private set; } public int BoxDryClicks { get; private set; }
         void SleeperBoxTick()
         {
@@ -153,13 +153,13 @@ namespace GE.Survival.CrashWatch
                 if (at)
                 {
                     if (!b.In) { b.BeatT = Time.time - BoxBeatS * 0.5f; if (b.Rifle == 0) { BoxDryClicks++; Say("the ammo box is empty"); GE.Survival.Core.Sfx.Play("rifle_empty", b.Root.position + Vector3.up * 0.4f, 0.6f, 0.8f); } }
-                    if (b.Rifle > 0 && Gun.RifleMags < Gun.rifleSpareMax && Time.time - b.BeatT >= BoxBeatS)
+                    if (b.Rifle > 0 && PackMags < S.spareMagsMax && Time.time - b.BeatT >= BoxBeatS)
                     {
-                        b.BeatT = Time.time; int got = Gun.TopUpRifle(1);
-                        if (got > 0) { b.Rifle -= got; BoxBeats++; Say($"from the box: a rifle magazine ({Gun.RifleMags} spare); it has {b.Rifle} left"); GE.Survival.Core.Sfx.Play("reload_end", b.Root.position + Vector3.up * 0.4f, 0.55f); if (b.Rifle == 0) { if (b.Closed) b.Closed.SetActive(false); if (b.Open) b.Open.SetActive(true); } /* seen: it stands open, empty */ }
+                        b.BeatT = Time.time; int got = AddMags(1, S.spareMagsMax); if (got <= 0 && !b.Full) { b.Full = true; Say("no room in the pack"); }
+                        if (got > 0) { b.Rifle -= got; BoxBeats++; Say($"from the box: a rifle magazine ({PackMags} in the pack); it has {b.Rifle} left"); GE.Survival.Core.Sfx.Play("reload_end", b.Root.position + Vector3.up * 0.4f, 0.55f); if (b.Rifle == 0) { if (b.Closed) b.Closed.SetActive(false); if (b.Open) b.Open.SetActive(true); } /* seen: it stands open, empty */ }
                     }
                 }
-                b.In = at;
+                if (!at) b.Full = false; b.In = at;
             }
         }
         public Case CaseInReach()
@@ -173,8 +173,8 @@ namespace GE.Survival.CrashWatch
         {
             if (c == null || c.Empty) return false;
             tookFrame = Time.frameCount; string got = CrashWatchSearch.Give(c.Left, inv, Gun, out int n); c.Mags = 0; foreach (var x in c.Left) if (x.word == "magazine" || x.word == "magazines") c.Mags += x.n;
-            if (n <= 0) { Say(c.Mags > 0 ? "the rifle's spare magazines are full" : "no room in the pack"); return false; }
-            CasesTaken++; Say($"took {got}{(Gun ? $" ({Gun.RifleMags} spare)" : "")}{(c.Empty ? "" : "; the rest would not fit")}");
+            if (n <= 0) { Say(c.Mags > 0 && PackMags >= S.spareMagsMax ? $"{PackMags} magazines in the pack{(HoldFTakesMore ? ": hold F to take more" : "")}" : "no room in the pack"); return false; }
+            CasesTaken++; Say($"took {got} ({PackMags} magazine{(PackMags == 1 ? "" : "s")} in the pack){(c.Empty || (c.Mags > 0 && PackMags >= S.spareMagsMax) ? "" : "; the rest would not fit")}");
             GE.Survival.Core.Sfx.Play("pickup_rustle", c.At, 1f, 1.1f);
             if (c.Empty) { if (c.Closed) c.Closed.SetActive(false); if (c.Open) c.Open.SetActive(true); } // seen: the case stands open, empty
             return true;
@@ -189,11 +189,16 @@ namespace GE.Survival.CrashWatch
             if (!Gun.Ready) return;
             if (!Armed)
             {
-                Armed = true; LoopGun.RifleOnly = true; Gun.rifleSpareMax = Mathf.Max(1, S.spareMagsMax); Gun.SetFrame(GunFrame.Rifle, true);
-                Gun.HandOverRifle(); Gun.TopUpRifle(S.startSpareMags); if (!Gun.AmmoOn) Gun.SetAmmo(true); CrashWatchSheet.RifleGiven(Gun);
-                Debug.Log($"CW-17 rifle: in his hands, {Gun.InMag} in the magazine + {Gun.RifleMags} spare");
+                bool hull = RifleInHull && CrashWatchRig.PlayOn && !ProbeRifleInHand;
+                if (hull && !r.HullNightLaid && Time.time - WokeAt < 30f) return; // the hull's night is laid a few frames after the crash: the rifle needs his hull place
+                if (hull && !r.HullNightLaid) { hull = false; Debug.LogWarning("CW rifle: no hull place was laid: the rifle is in his hands"); }
+                Armed = true; LoopGun.RifleOnly = true; Gun.SetFrame(GunFrame.Rifle, true);
+                Gun.HandOverRifle(); mirror = -1; if (!Gun.AmmoOn) Gun.SetAmmo(true); StackHook();
+                if (hull) { HasRifle = false; LayRifle(); RifleAway(); } else { HasRifle = true; CrashWatchSheet.RifleGiven(Gun, AddMags(S.startSpareMags)); }
+                if (HasRifle) Debug.Log($"CW-17 rifle: in his hands{(ProbeRifleInHand ? " (FORCED by a gate: in the game it lies in the hull)" : "")}, {Gun.InMag} in the magazine + {PackMags} magazines in the pack");
             }
-            Gun.rifleSpareMax = Mathf.Max(1, S.spareMagsMax);
+            MirrorMags(); HoldFTick();
+            if (!HasRifle) { if (Gun.enabled) RifleAway(); BodyRifle(false); return; } // it lies in the hull: his hands are empty
             // the hands: empty = the rifle out; a bar slot picked = the rifle away, the Loop as before
             var kb = Keyboard.current;
             if (Gun.enabled)
@@ -411,7 +416,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!r || !r.CrashLaid || one == null) return;
             GunTick(); SleeperBoxTick();
-            var kb = Keyboard.current; if (kb != null && kb.fKey.wasPressedThisFrame) { var c = CaseInReach(); if (c != null) TakeCase(c); }
+            var kb = Keyboard.current; if (kb != null && kb.fKey.wasPressedThisFrame) { if (RifleInReach()) TakeRifle(); else { var c = CaseInReach(); if (c != null) TakeCase(c); } }
             PatrolTick(); StandTick();
         }
 
@@ -419,8 +424,8 @@ namespace GE.Survival.CrashWatch
         {
             if (!Armed || !inv || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 15 }; st.normal.textColor = new Color(1f, 1f, 1f, 0.8f);
-            var c = CaseInReach(); if (c != null) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "an ammo case: F to take", st);
-            if (!Gun.enabled) GUI.Label(new Rect(0f, Screen.height - 44f, Screen.width, 22f), "the same number key again: hands empty, the rifle out", st);
+            var c = CaseInReach(); if (RifleInReach()) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "a rifle: F to take", st); else if (c != null) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "an ammo case: F to take", st);
+            if (!Gun.enabled && HasRifle) GUI.Label(new Rect(0f, Screen.height - 44f, Screen.width, 22f), "the same number key again: hands empty, the rifle out", st);
         }
     }
 }

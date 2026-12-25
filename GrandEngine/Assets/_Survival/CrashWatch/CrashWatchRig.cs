@@ -23,7 +23,7 @@ namespace GE.Survival.CrashWatch
         public static float ShowOverride = -1f;     // a probe: the body's show share, whatever the hour (-1 = the settings)
         public static CrashWatchRig I { get; private set; }
         static bool hooked;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { hooked = false; I = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { hooked = false; I = null; BanksRemoved = 0; NanCaught = 0; /* 12-25: these two counted on through a second Play and a restart, so the rock bank was looked for only every 30th frame there */ }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
@@ -40,7 +40,7 @@ namespace GE.Survival.CrashWatch
             if (I) return;
             var t = FindAnyObjectByType<TerrainOne>(); if (!t) return;
             if (!s) s = ScriptableObject.CreateInstance<CrashWatchSettings>();
-            var go = new GameObject("CrashWatch (WORLD-CW-1)"); var r = go.AddComponent<CrashWatchRig>(); r.Defaults = s; r.S = Instantiate(s); r.S.name = "CrashWatchSettings (Play copy)"; r.T = t; I = r; CrashWatchSheet.Begin(r); /* SHEET-LOAD-1: the balance sheet's numbers, before anything copies them */ go.AddComponent<CrashWatchPanel>().R = r; // the sliders change the Play copy only
+            var go = new GameObject("CrashWatch (WORLD-CW-1)"); var r = go.AddComponent<CrashWatchRig>(); r.Defaults = s; r.S = Instantiate(s); r.S.name = "CrashWatchSettings (Play copy)"; r.T = t; I = r; CrashWatchSheet.Begin(r); /* SHEET-LOAD-1: the balance sheet's numbers, before anything copies them */ go.AddComponent<CrashWatchPanel>().R = r; go.AddComponent<CrashWatchDeath>(); // the sliders change the Play copy only
             Debug.Log("CW: the switch is ON - crash site + Watcher (WORLD-CW-1)");
         }
 
@@ -152,7 +152,12 @@ namespace GE.Survival.CrashWatch
         public float HeadTopY { get; private set; }
         public Vector3 MidAt { get; private set; }          // the middle of the figure (a look-at point)
         public float FigureH { get; private set; }
-        public float CrashYaw { get; private set; }
+        public float CrashYaw { get; private set; } static readonly Dictionary<(int, int, int), float> yawLaid = new Dictionary<(int, int, int), float>(); public static int YawKept { get; private set; } // lays that took the first lay's turn
+        /// <summary>a new Play is a fresh first lay (the Checker 12-25: the editor keeps statics between Plays). NOT called by the restart inside a Play</summary>
+        public static void ForgetLays() { yawLaid.Clear(); hullLaid.Clear(); YawKept = 0; HullKept = 0; }
+        (int, int, int) LayKey => (T.Seed, Mathf.RoundToInt(SpawnAt.x * 10f), Mathf.RoundToInt(SpawnAt.z * 10f));
+        // the same for his hull place, the hull fire and the wood pile: they are picked by the ground and the things as they lie, so a later start in the same Play picked others (seed 7: the pile 5.4 m off, his place 2.6 m)
+        static readonly Dictionary<(int, int, int), (Vector3 body, Vector3 fire, string part, Vector3 pile, float turn)> hullLaid = new Dictionary<(int, int, int), (Vector3, Vector3, string, Vector3, float)>(); public static int HullKept { get; private set; }
         public Vector2 CrashGround { get; private set; }    // lowest / highest ground under the site's points, about the spawn, m
         public float CrashSteepest { get; private set; }
         public readonly List<Vector3> FirePoints = new List<Vector3>();   // the fires as laid (the plan's, or the model's with planFires off)
@@ -325,7 +330,13 @@ namespace GE.Survival.CrashWatch
                 return hi - lo;
             }
             float best = S.crashYawDeg, bl, bh;
+            // 12-25 (the office, seed 7: 240 degrees at the start, 225 after a new start in the same Play): the turn is picked by the ground WITH its snow, and the snow has changed by a later start.
+            // The same seed must give the same world: the turn of the first lay is kept for this seed and wake spot, and every later lay uses it.
+            var yawKey = LayKey; bool kept = false;
+            if (best < 0f && yawLaid.TryGetValue(yawKey, out float was)) { best = was; kept = true; YawKept++; }
             if (best < 0f) { float br = float.MaxValue; for (float yaw = 0f; yaw < 359f; yaw += 15f) { float r = Range(yaw, out bl, out bh); if (r < br) { br = r; best = yaw; } } }
+            if (S.crashYawDeg < 0f && !kept) yawLaid[yawKey] = best;
+            if (kept) { float br2 = float.MaxValue, now = best; for (float yaw = 0f; yaw < 359f; yaw += 15f) { float r2 = Range(yaw, out bl, out bh); if (r2 < br2) { br2 = r2; now = yaw; } } Debug.Log($"CW crash: this lay keeps the first lay's turn, {best:0} degrees; the ground as it lies now would have picked {now:0}{(Mathf.Abs(Mathf.DeltaAngle(now, best)) > 0.01f ? " (ANOTHER turn: the fault the office saw)" : "")}"); }
             Range(best, out bl, out bh); CrashYaw = best; CrashGround = new Vector2(bl, bh);
             crashRoot.position = new Vector3(SpawnAt.x, baseY, SpawnAt.z); crashRoot.rotation = Quaternion.Euler(0f, best, 0f);
 
@@ -681,6 +692,24 @@ namespace GE.Survival.CrashWatch
             return false;
         }
         // WORLD-CW-12: a way on foot between two points round the wreck's own colliders (0.25 m cells, a standing body: head room `head`, radius 0.3 m), or null
+        // tests: why the way rule finds no way: free standing cells within 0.75 m of each end (by the wreck's rule, then with the world's fixed things), and what stands on each end
+        public string WayWhy(Vector3 from, Vector3 to, float head = 1.8f)
+        {
+            string One(string nm, Vector3 p)
+            {
+                int a = 0, b = 0; var names = new HashSet<string>();
+                for (float dz = -0.75f; dz <= 0.75f; dz += 0.25f) for (float dx = -0.75f; dx <= 0.75f; dx += 0.25f)
+                {
+                    if (dx * dx + dz * dz > 0.5626f) continue; float x = p.x + dx, z = p.z + dz, y = StandY(x, z);
+                    bool f = StandFree(x, y, z, head, out var by); if (f) a++; else if (by) names.Add("wreck rule: " + by.name);
+                    if (f && !WorldThing(x, y, z, head)) b++;
+                    else if (f) foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.6f, z), new Vector3(x, y + head - 0.3f, z), 0.3f, ~0, QueryTriggerInteraction.Ignore)) names.Add("world rule: " + c.name + (c.transform.parent ? " under " + c.transform.parent.name : ""));
+                }
+                return $"{nm} ({p.x:0.0}, {p.z:0.0}): free cells within 0.75 m: {a} by the wreck's rule, {b} with the world's fixed things too; in the way: {(names.Count > 0 ? string.Join(", ", names) : "nothing")}";
+            }
+            bool keep = WayIgnoresWorld; WayIgnoresWorld = true; var w0 = WayOnFoot(from, to, head); WayIgnoresWorld = keep;
+            return One("from", from) + " | " + One("to", to) + $" | by the wreck's rule alone there is {(w0 != null ? "a way of " + w0.Count * 0.25f + " m or so" : "NO way either")}";
+        }
         public List<Vector3> WayOnFoot(Vector3 from, Vector3 to, float head = 1.8f)
         {
             const float cell = 0.25f; float x0 = Mathf.Min(from.x, to.x) - 5f, z0 = Mathf.Min(from.z, to.z) - 5f; int nx = Mathf.Min(240, Mathf.CeilToInt((Mathf.Abs(from.x - to.x) + 10f) / cell)), nz = Mathf.Min(240, Mathf.CeilToInt((Mathf.Abs(from.z - to.z) + 10f) / cell));
@@ -776,6 +805,7 @@ namespace GE.Survival.CrashWatch
             var w0 = fire.W; yield return null; yield return new WaitForFixedUpdate(); Physics.SyncTransforms();
             if (fire.W != w0 || !CrashLaid) yield break;
             if (!PickHullSpot(out var body, out var fAt, out var part) && !PickHullSpot(out body, out fAt, out part, true)) { /* no spot in the nose: any hull part */ HullNightNote = "no standing spot in the hull has room for a fire 1.3 m away: nothing laid. " + HullCellsNote; Debug.LogWarning("CW hull night: " + HullNightNote); yield break; }
+            bool hullKept = S.crashYawDeg < 0f && hullLaid.TryGetValue(LayKey, out var hk); if (hullKept) { hk = hullLaid[LayKey]; if ((hk.body - body).magnitude > 0.01f || (hk.fire - fAt).magnitude > 0.01f) Debug.Log($"CW hull night: this lay keeps the first lay's places; the world as it lies now would have picked his place {(hk.body - body).magnitude:0.00} m and the hull fire {(hk.fire - fAt).magnitude:0.00} m away"); body = hk.body; fAt = hk.fire; part = hk.part; HullKept++; }
             HullBodyAt = body; HullFireAt = fAt; HullPart = part;
             { int i7 = FireIndex("F7"); if (i7 >= 0 && i7 < FireWood.Count) { float m = ProbeF7M; if (m > 0f && FireWood[i7].Count > 0)
               { var dir = Flat(FirePoints[i7] - fAt); dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward; var at7 = fAt + dir * m; at7.y = G(at7.x, at7.z); int n7 = FireWood[i7].Count - 2;
@@ -814,7 +844,8 @@ namespace GE.Survival.CrashWatch
                     }
                 }
             }
-            pile.y = G(pile.x, pile.z); PileAt = pile;
+            if (hullKept) { var hk2 = hullLaid[LayKey]; if (Flat(hk2.pile - pile).magnitude > 0.01f) Debug.Log($"CW hull night: the wood pile keeps the first lay's place; now it would have lain {Flat(hk2.pile - pile).magnitude:0.00} m away"); pile = hk2.pile; PileTurnDeg = hk2.turn; }
+            pile.y = hullKept ? pile.y : G(pile.x, pile.z); PileAt = pile; if (!hullKept && S.crashYawDeg < 0f) hullLaid[LayKey] = (body, fAt, part, pile, PileTurnDeg);
             var along = Flat(pile - fAt).sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, Flat(pile - fAt).normalized) : Vector3.forward;
             for (int k = 0; k < S.pilePieces; k++) PileWood.Add(WreckWood(false, pile + Flat(pile - fAt).normalized * ((k % 4) * 0.06f - 0.09f), along));
             HullNightLaid = true;

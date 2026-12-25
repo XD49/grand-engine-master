@@ -1,10 +1,12 @@
 # SHEET-LOAD-1: the game reads the balance sheet
 
-Branch `survival/sheet-load-1`, with the play branch joined in at e355da9f3. All runs are bot gates on seed 1. Nobody has played it.
+Branch `survival/sheet-load-1`, with the play branch joined in at 0b3b40d4e. All runs are bot gates on seed 1. Nobody has played it.
+
+**Not ready to merge.** Coder 3 says 0b3b40d4e is not settled. When the settled commit comes, I join it and run every gate again.
 
 ## Weak points first
 
-1. **It clashes with the newest play branch.** At 0b3b40d4e (restart on death, magazines in the pack) two files conflict: `CrashWatchPatrol.cs` and `CrashWatchRig.cs`. The spare magazines also work differently there. This page is about e355da9f3 only. The join and the gates must be done again.
+1. **On 0b3b40d4e only the sheet's own gate, cw41, was run.** cw22, cw29, cw31 and cw34 below were run on e355da9f3. So were the file-off comparison and the last good file test.
 2. **Only three numbers were changed and seen to act:** `swarm.health`, `swarm.bite_every_s` and `world.start_hour` (21: the clock began at 21:01). For the other 98 the proof is that the setting holds the new number.
 3. **Two files must be kept in step.** The game reads `GrandEngine/Assets/StreamingAssets/Balance/numbers.csv`. That is a copy of Systems' `reports/systems/sys-sheet-1/numbers.csv`. A new export does nothing until it is copied there.
 4. **A saved clothes price can beat the sheet.** The clothes test panel remembers both its cloth prices on each PC and writes them at start. If a slider was ever moved on a PC, `clothes.cloth` and `clothes.cloth_no_coat` may not hold there. The gates skip saved values. I read this in the code; I did not run it.
@@ -19,6 +21,23 @@ Branch `survival/sheet-load-1`, with the play branch joined in at e355da9f3. All
 9. **A gate that changes a setting before Play is overwritten.** The loader puts the file's number in. A gate that sets it during Play keeps its own, and the panel then shows a difference (cw22 does this with the two patrol timers).
 10. **cw30 was not run on a joined build.** On the build before the join it fails by chance, with and without the file (below).
 11. **F12 was not pressed by a key.** The gate turned on the HUD's test switch, which F12 sets.
+12. **The gate helps him to the rifle.** In the death test the gate moves him to the hull and calls the pick-up. The F key is not pressed. The death is also the gate's: he is killed, not frozen or bitten.
+
+## He dies and the world starts again (on 0b3b40d4e)
+
+A death loads the scene again. The loader then puts the old numbers back, starts again and writes the file's numbers a second time. Both notes of the Checker's 822a91d55 page are built in and run here.
+
+| File | First world | After the death |
+|---|---|---|
+| `swarm.health` 40, killed with the raid on | 101 of 101 numbers read back, 4 hits to kill on patrol and in the raid | the same |
+| all 101 numbers changed, no raid | 101 of 101 numbers read back | the same |
+
+- Every home and every result was compared line by line between the two worlds: 122 lines, 0 differ, in both runs.
+- The restart came by itself, 3.0 real seconds after the death line.
+- **The start rounds are now counted when he gets the rifle.** It lies in the hull, so that is the pick-up. `check.rounds_start` reads 90 and `check.rounds_crash` 315, as the sheet says. Only the magazines that come with the rifle count.
+- Until he picks it up, the F12 panel shows two results fewer than 21.
+- Today's file without a death: PASS, 0 numbers written, 21 of 21 results.
+- No exceptions in the three runs.
 
 ## The night gate cw34: he sticks at the wood pile, with and without the loader
 
@@ -33,6 +52,7 @@ All on e355da9f3, all in the same folder with the same settings. All eight night
 - He sticks at (-22.7, -152.2) on the way to the pile, his hands empty. He frees himself. The probe never had to help.
 - **So the loader does not cause this stick.** It is an open fault of the play branch.
 - Coder 3's three nights with the boulders out (07:57, 09:05, 10:16) show no stick. The first ran just before e355da9f3 was made; their folder also had changes that were not committed. I do not know why the two folders differ.
+- Coder 3 passed on the likely cause: the gap there takes a body 0.70 m wide and he is 0.78 m (measured by Coder 6). It is being closed on the play branch. I did not measure it.
 - The log lists what lies within 0.7 m of him: the hull nose, the snow bank `COL_BERM_Wedge_Nose_Open`, and the unseen capsule round his own body. That is a list of what is near, not proof of what blocks him.
 
 **The older build, 1f88dd04e, was red.** That build still had the old test's boulders.
@@ -101,19 +121,19 @@ The real file was never changed. Each test used its own copy of the file.
    - The patrol and the raid share one bite place, and one overwrites the other. The loader sets both before the swarm is remembered, and reads the raid's again after the raid begins.
    - The ammo case rows also hold the powder tin. The loader leaves the tin alone.
 4. `patrolHp` and `patrolBiteEveryS` are still in the code. The sheet's one number is written to both.
-5. **Coming with the newest play branch:** magazines lie in the pack. `rifle.most_spare` is then only how far he tops up, and there is a new number `magStack` (6 in one place of the pack) that the sheet does not have.
+5. **New with 0b3b40d4e:** magazines lie in the pack. `rifle.most_spare` is then only how far he tops up, and there is a new number `magStack` (6 in one place of the pack) that the sheet does not have.
 
 ## How to use it
 
 - Copy the new `numbers.csv` to `StreamingAssets/Balance`, start the crash world, press F12.
 - Try another file without copying: start Unity with `-sheetFile <path>`. Switch the loader off with `-sheetOff`.
-- Gate: `-cw41 -cw19`. Options: `-cwSheetTag <name>`, `-cwSheetHomes` (read-back only), `-cwSheetBite` (times the bites).
+- Gate: `-cw41 -cw19`. Options: `-cwSheetTag <name>`, `-cwSheetHomes` (read-back only), `-cwSheetBite` (times the bites), `-cwSheetDie` (he takes the rifle in the hull, dies, and all is checked again).
 - The last good file lies in `numbers_last_good.csv`, in a `Balance` folder in the game's own data folder on that PC. A test file is never kept there. `-sheetLast <path>` uses another place, for tests.
 
 ## Code
 
 - New: `CrashWatch/CrashWatchSheet.cs` (the loader and the panel), `CrashWatch/Editor/CwProbeSheet.cs` (the gate).
-- Small hooks in: `CrashWatchRig`, `CrashWatchPatrol`, `CrashWatchPanel`, `CrashWatchSettings`, `CrashWatchSleepers`, `NightScene`, `RaidClock`, `SwarmBreaker`, `SwarmRig`, `SwarmSleeper`.
+- Small hooks in: `CrashWatchRig`, `CrashWatchPatrol`, `CrashWatchMags`, `CrashWatchPanel`, `CrashWatchSettings`, `CrashWatchSleepers`, `NightScene`, `RaidClock`, `SwarmBreaker`, `SwarmRig`, `SwarmSleeper`.
 - The test panel's "back to defaults" button puts the sheet's numbers back in afterwards.
 - Test only, `CwProbe.cs`: a stuck bot says what it touches, and the gate switches the play log off, because the log pauses the game when another window is clicked.
-- Results: `facts41sheet_*.txt` (on e355da9f3; the two bite files and `noon_refused` on 1f88dd04e). `runs/` has the full gate logs. `cw34_seed1_*.txt` are the two red nights on 1f88dd04e. `gates.txt` and `cw30_runs.txt` have one line per run.
+- Results: `facts41sheet_*.txt` (on e355da9f3; `die40`, `dieall` and `today_0b3b40d4e` on 0b3b40d4e; the two bite files and `noon_refused` on 1f88dd04e). `runs/` has the full gate logs. `cw34_seed1_*.txt` are the two red nights on 1f88dd04e. `gates.txt` and `cw30_runs.txt` have one line per run.
