@@ -102,7 +102,7 @@ None of them stops the tables. They are for the talk about the numbers.
 
 - `numbers.csv` is unchanged, so the loader sees no difference.
 - Two tests watch the spare copy. They fail if a number of ours gets into these tables, or if a name from them reaches the game's file.
-- The Google Sheet and the spare copy hold the same values.
+- The Google Sheet and the spare copy match, except for six formulas that are written differently: Start here B31, and Fire D19 to D23.
 - **Corrected after the Checker's notes:** my first rules let a raid at level 1 end at once, and they called the exploring row a fault.
 - Nothing was run in the game. The right-hand side of the table above is from reading the code.
 - One other note was corrected: the 6 cloth for warm clothes without the coat was agreed by the director on 25 December. I had written that it was not seen yet.
