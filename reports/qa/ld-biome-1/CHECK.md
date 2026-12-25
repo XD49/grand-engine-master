@@ -1,4 +1,29 @@
-# Check: LD-BIOME-1 at 12 km, fifth version (Level Designer)
+# Check: LD-BIOME-1 at 12 km, sixth version (Level Designer)
+
+**SEND BACK, for one claim, the same as last time.** Tier borders still run as one even curve for more than 390 m, on 50 of 50 seeds. The sub-biomes and the rail hold.
+
+Checked at `a4a77132a`, park read to add 278. I counted all 50 maps and all 300 rail lines again, and opened all three pictures. The land is the 12 km land in the LD tools, not the game's land.
+
+1. **"No border between tiers is ... evenly curved for more than 390 m" is wrong.** The longest curve is 502 to 774 m, middle seed 625 m. The longest is on seed 35. The pushed `border_straight.py` is still the old one that I sent back in `reports/qa/ld-giant-5/CHECK.md`.
+2. **How I counted.** The Level Designer's folder holds a repaired tool that is not pushed yet. I ran a copy of it on the finished maps. I tested five of its pieces with my own circle: each lies within 9 to 11 m of it.
+3. **The bending still uses the old measure.** So the maps have to be made again after the repair. Then the boss places and the rail must be counted again too.
+4. **Small: "85 patches over 64 ha" leaves out Storm coast.** That is one patch of 748 ha or more on every seed. The line should say so.
+5. **The boss places have their own faults.** See `reports/qa/ld-giant-6/CHECK.md`.
+
+**Holds up, by my own count:**
+- All 15 sub-biomes have 1 km² and a patch of 28 ha on 50 of 50 seeds. The least numbers match the table. None crosses its tier.
+- The four tier sizes match. 85 patches are over 64 ha, two of them in tier 4.
+- **Seed 1, cuts and pylons:** my shares are within 5 points of the page on all six lines. The least possible height is 7.8 m, and 7.2 m for line B, as the page says.
+- 282 of 300 rail lines need 8 m or less, 15.3 m at worst on seed 38. 46 seeds stay within 8 m on all six lines.
+- The sharpest corner is 26.6°, a curve of 62 m fits in each, and no line meets itself.
+
+**Read, not counted again:** straight borders (189 m inside a tier, 390 m between tiers) and `erase_test.json` (60 tests).
+
+---
+
+## Older check
+
+### Check: LD-BIOME-1 at 12 km, fifth version (Level Designer)
 
 **PASS WITH NOTES.** Both claims I sent back are repaired. The page's number for bosses near their limit is too low.
 
