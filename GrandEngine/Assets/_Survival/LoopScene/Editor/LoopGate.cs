@@ -275,16 +275,26 @@ namespace GE.Survival.LoopScene.EditorTools
 
             // 5. a night by the fire: the clock to dusk and on into the night, stand at the fire, frames watched
             var stand = ns.Camp - ns.Upwind * 1.6f; stand.y = O.Valley.Ground.SurfaceHeight(stand.x, stand.z); Face(stand, ns.Camp);
+            // GATES-3 (the Lead 12-26): the same frames by day first, at the same place, so a slow PC is told from a slow night
+            yield return Seconds(5f); yield return Frames45("day");
             O.Clock.Set(DayClock.DayS(O.Clock.S) + DayClock.NightS(O.Clock.S) * 0.4f); // the night's middle (the cycle starts at dawn: day, then night)
             Check(O.Clock.Night, $"the clock is in the night ({O.Clock.Face})");
             yield return Seconds(5f);
-            float worst = 0f; int over = 0, frames = 0; float until = Time.time + 45f; float kwN = ns.CampKw();
-            while (Time.time < until) { float dt = Time.unscaledDeltaTime * 1000f; frames++; worst = Mathf.Max(worst, dt); if (dt > 50f) over++; yield return null; }
+            float kwN = ns.CampKw(); yield return Frames45("night"); float worst = fWorst; int over = fOver, frames = fMs.Count;
             Check(over == 0, $"45 s of night at the fire: {over} of {frames} frames over 50 ms (worst {worst:0} ms)");
             Debug.Log($"LOOPA night: fire {kwN:0.0} -> {ns.CampKw():0.0} kW, warmth {cold.Warmth:0} (felt {cold.FeltNow:0} C), air {O.Clock.Air:0} C, run over {loop.RunOver}");
             Shot("04_night_at_fire", null, null, $"seed {seed}: night at {O.Clock.Face}, fire {ns.CampKw():0.0} kW, warmth {cold.Warmth:0}");
             yield return NightShake(ns, loop, rig, camp);
             Done();
+        }
+
+        static readonly List<float> fMs = new List<float>(); static float fWorst; static int fOver;
+        static IEnumerator Frames45(string what)
+        {
+            fMs.Clear(); float until = Time.time + 45f; yield return null;
+            while (Time.time < until) { fMs.Add(Time.unscaledDeltaTime * 1000f); yield return null; }
+            fWorst = fMs.Max(); fOver = fMs.Count(x => x > 50f); var s = fMs.OrderBy(x => x).ToList();
+            Debug.Log($"LOOPA frames by {what} at the fire ({O.Clock.Face}, night {O.Clock.Night}): {s.Count} in 45 s, middle {s[s.Count / 2]:0.0} ms, p95 {s[(int)(s.Count * 0.95f)]:0.0}, worst {fWorst:0}, over 50 ms {fOver}");
         }
 
         // ---------------- the play beat ----------------
