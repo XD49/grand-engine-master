@@ -1,4 +1,44 @@
-# Check: ONE-WORLD-1, the drift, the rifle look, the pulse and the test keys (Coder 3)
+# Check: ONE-WORLD-1, survival/sleeper-1 at 55bfdd8e6 (Coder 3)
+
+**SEND BACK.** The page is open about most faults and its runs table matches the logs, but two of five seeds fail the gap gate, two ordered proofs are missing, and the hull camera and the axe taken in are older than the ones already checked.
+
+Checked at `55bfdd8e6`, 25 Dec, park read to add 260: the page's last section, the code changes, the result files, Coder 3's local logs, 10 of the new stills. No Unity run.
+
+1. **The hull camera and the axe are not the newest checked ones, and the page does not say so.**
+   - Hull camera: `a880f94e0` is in. Round 2, `6cdc88a51` (the rule under any roof), was pushed at 22:52 and is not in.
+   - Axe: `18079f1c6` is in. Round 3, `13658d52a` (no swing out of reach, feet slide back), was pushed at 22:47 and is not in.
+   - The page was pushed at 23:49. Runs on this build do not cover those two changes.
+2. **The cause of the seed 2 move is in the logs.** The page says "I did not find out why" (weak point 1).
+   - `PickHullSpot` (CrashWatchRig.cs:918 and :988) tries the nose first, and takes another hull part only if the nose gives no good spot.
+   - Old nose, seed 2: fire in `HULL_Mid`. The log's list of level floors has no nose entry at all (`old_44_2.log:1503`).
+   - New nose, seed 2: the nose now gives a spot, so it wins (`g_44_2.log:1501`).
+   - The new spot is less level: 43 cm against 33 cm. The fire lies 62 cm below his feet, before 35 cm.
+3. **Three other effects of the seed 2 move are not on the page.**
+   - From where he wakes to his hull place: 18.3 m before, 41.3 m now.
+   - Snow cells laid by the gap rule: 50 before, 206 now.
+   - Snow banks outside: 12 before, 36 now.
+4. **The cw43 proof is missing, and the page does not name it.** Add 251 ordered it. Art's page asks for the office's cw43 on seed 1, the same way, old nose against new (ART-NOSE-2.md:57). The cw44 walks cannot replace it: they were held 0 times with the old nose too. The page is also silent on the same order's "no 89 degree limit".
+5. **cw44 is red on seeds 2 and 7.** The page says so. Seed 7: 8.3 m2 behind a gap under 1.0 m, and that ground is his hull place. Seed 2: 1.8 m2 round (40.4, -113.9). Add 260 already orders both mended.
+6. **The mend for seed 7 guards one way only.** `LayPlugs` tests the way from the pile to his hull place. It does not test the way from where he wakes to his hull place. cw34 walked that way on five seeds and passed, so no fault is shown; other seeds are open.
+7. **The pulse numbers do not come from the file the table names.** The page says 746 frames, 414 under half. `sound_cw39_seed1.txt` says 1162 and 836. The 746 is an earlier run (`z_39a.log`). The result is the same: never louder than the world factor.
+8. **cw30 stopped on an exception in the gate each time.** All five logs end the same way: the gate used a camera already destroyed (`CwProbeWalk.cs:165`, `Aim30`). The page gives only the cursor as the reason. It is test code, but the page should name it.
+9. **The old-nose run on seed 3 also failed one check** (`old_44_3.log`), and the page does not say so. It is used as the "before" in the table.
+
+**Holds up:** all other results in the runs table match their logs, and none of those logs has an exception line. The old and new places in the table match the files. First picture on the real path: hands empty, about 22 kW beside him. cw34 stuck counts are right (seed 7: 64 before, 2 after). Both words over the black now set their depth in every pass. The mp4 is out of the tree but stays in the history (add 260 settles it).
+
+**Not proved (the page says so):** cw30, the full-white words, "No cameras rendering", Q let go. The two 20:00 plate stills are nearly black; seed 1 shows no white plate in either.
+
+**Not checked:** SNOW-PLATE-1's last page commit `4ba53a4e1`; the gaps by my own walk; the beam, keys in the black and in-hull cells, which add 260 already rules on.
+
+**For the Lead:**
+- Should Coder 3 take in `6cdc88a51` and `13658d52a` before the next run round? Otherwise the gates run twice.
+- Seed 2: is the nose to win even when its floor is worse than the middle's? That is what the rule does today.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, the drift, the rifle look, the pulse and the test keys (Coder 3)
 
 **PASS WITH NOTES.** The ordered items of adds 239, 240 and 242 are in the build. The page owns its two failed gates. One sound claim has no proof, and one restart took far longer than the page says.
 
