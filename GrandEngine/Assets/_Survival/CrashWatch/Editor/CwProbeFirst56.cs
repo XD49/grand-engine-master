@@ -214,7 +214,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
                 if (Dn()) goto died;
                 var near = tree.At + Flat(pl.position - tree.At).normalized * 1.3f; float tw = Time.time, said = Time.time; var lastAt = pl.position;
-                System.Func<bool> prog = () => { if (Time.time - said > 15f) { said = Time.time; Say($"  5: walking {Time.time - tw:0} s: {Flat(tree.At - pl.position).magnitude:0} m to go, {Flat(pl.position - lastAt).magnitude / 15f:0.0} m/s over 15 s; {State55()}"); lastAt = pl.position; } return false; };
+                System.Func<bool> prog = () => { if (Time.time - said > 15f) { said = Time.time; Say($"  5: walking {Time.time - tw:0} s: {Flat(tree.At - pl.position).magnitude:0} m from the tree, {Flat(pl.position - lastAt).magnitude / 15f:0.0} m/s over 15 s; {State55()}"); lastAt = pl.position; } return false; };
                 runWay55 = true; yield return Way55(near, 0.6f, 300f, prog); runWay55 = false; GateInput.Hold(Key.LeftShift, false);
                 Say($"  5: at the tree: {(go30Ok ? "there" : "NOT there: " + go30Why)} in {Time.time - tw:0} s, {Flat(tree.At - pl.position).magnitude:0.0} m off; {State55()}");
                 if (Dn()) { treeDied = true; goto died; } if (!go30Ok) { notDone55.Add($"5: did not reach the tree ({go30Why})"); goto crew; }
@@ -298,10 +298,20 @@ namespace GE.Survival.CrashWatch.EditorTools
                 inTree = false; treeStraight = false; treeDied = false;
                 if (Dn()) goto died; if (piece == null) { notDone55.Add("7 (carry): no felled piece taken"); goto crew; }
                 {
-                    var gap = NoseGap55(out string how); Say($"  7: the nose gap: ({gap.x:0.0}, {gap.z:0.0}), {how}");
+                    var gap = NoseGap55(out string how); if (Cw58) { gap = new Vector3(-23.2f, gap.y, -151.6f); how = "the pinch the director sticks at (the Lead's point)"; } Say($"  7: the nose gap: ({gap.x:0.0}, {gap.z:0.0}), {how}");
                     float nearG = 1e9f; bool shot = false; int st0 = stuck30; float t0 = Time.time; said = Time.time; tw = Time.time; lastAt = pl.position;
-                    int st58 = stuck30; var thr58 = new HashSet<string>(); float thrT = 0f;
-                    System.Func<bool> watch = () => { if (Cw58) { if (Time.time - thrT > 1f) { thrT = Time.time; var th = Through58(piece); if (th != "nothing" && th != "-") foreach (var x in th.Split('|')) thr58.Add(x.Trim()); } if (stuck30 != st58) { st58 = stuck30; Say($"  7: HELD ({stuck30 - st0}) with the trunk at ({pl.position.x:0.0}, {pl.position.z:0.0}): the trunk still his {W.Dragged == piece}, its far end ({(Flat(piece.A - pl.position).magnitude > Flat(piece.B - pl.position).magnitude ? piece.A : piece.B).x:0.0}, {(Flat(piece.A - pl.position).magnitude > Flat(piece.B - pl.position).magnitude ? piece.A : piece.B).z:0.0}), its line goes through: {Through58(piece)}; drag share {W.DragShareNow:0.00}"); } } prog(); float d = Flat(pl.position - gap).magnitude; if (d < nearG) nearG = d; if (!shot && d < 1.5f) { shot = true; ScreenCapture.CaptureScreenshot(dir55 + $"{++shots55:00}_carry_at_nose_gap.png"); Say($"  still {shots55:00}_carry_at_nose_gap.png: 7: carrying, {d:0.0} m from the nose gap | {State55()}"); File.AppendAllText(dir55 + "stills.txt", $"{shots55:00}_carry_at_nose_gap.png: 7: carrying at the nose gap | {State55()}\n"); } return false; };
+                    int st58 = stuck30; var thr58 = new HashSet<string>(); float thrT = 0f; int pinch58 = 0;
+                    System.Func<bool> watch = () => { if (Cw58) { if (Time.time - thrT > 1f) { thrT = Time.time; var th = Through58(piece); if (th != "nothing" && th != "-") foreach (var x in th.Split('|')) thr58.Add(x.Trim()); } if (stuck30 != st58) { st58 = stuck30; if (Flat(pl.position - gap).magnitude < 3f) pinch58++; Say($"  7: HELD ({stuck30 - st0}) with the trunk at ({pl.position.x:0.0}, {pl.position.z:0.0}): the trunk still his {W.Dragged == piece}, its far end ({(Flat(piece.A - pl.position).magnitude > Flat(piece.B - pl.position).magnitude ? piece.A : piece.B).x:0.0}, {(Flat(piece.A - pl.position).magnitude > Flat(piece.B - pl.position).magnitude ? piece.A : piece.B).z:0.0}), its line goes through: {Through58(piece)}; drag share {W.DragShareNow:0.00}"); } } prog(); float d = Flat(pl.position - gap).magnitude; if (d < nearG) nearG = d; if (!shot && d < 1.5f) { shot = true; ScreenCapture.CaptureScreenshot(dir55 + $"{++shots55:00}_carry_at_nose_gap.png"); Say($"  still {shots55:00}_carry_at_nose_gap.png: 7: carrying, {d:0.0} m from the nose gap | {State55()}"); File.AppendAllText(dir55 + "stills.txt", $"{shots55:00}_carry_at_nose_gap.png: 7: carrying at the nose gap | {State55()}\n"); } return false; };
+                    if (Cw58)
+                    {   // the walk back by fixed points from the walk out that arrived on seed 1 (reversed), so the walker does not aim at the pile through the hull
+                        var pts58 = new[] { new Vector3(90.8f, 0f, -137.5f), new Vector3(63.7f, 0f, -140.5f), new Vector3(23.9f, 0f, -145.4f), new Vector3(-2.9f, 0f, -148.8f), new Vector3(-20.7f, 0f, -149.1f) };
+                        for (int q58 = 0; q58 < pts58.Length && !Dn(); q58++)
+                        {
+                            var pq = pts58[q58]; pq.y = pl.position.y; yield return GoF55(pq, 1.5f, 90f, false, watch);
+                            Say($"  7: fixed point {q58 + 1} of {pts58.Length} ({pq.x:0.0}, {pq.z:0.0}): {(go30Ok ? "there" : "NOT there")} , {Flat(pq - pl.position).magnitude:0.0} m off, at ({pl.position.x:0.0}, {pl.position.z:0.0}); the trunk still his {W.Dragged == piece}");
+                            if (!go30Ok) break;
+                        }
+                    }
                     yield return Way55(hb, 0.8f, 300f, watch);
                     if (Cw58 && !go30Ok && !Dn())
                     {
@@ -309,6 +319,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                         Say($"  7: held at the end: S for 1.5 s moved him {Flat(pl.position - p0).magnitude:0.00} m, the trunk still his {W.Dragged == piece}; then the game's way again");
                         yield return Way55(hb, 0.8f, 120f, watch);
                     }
+                    if (Cw58) Say($"  7: stops (HELD) within 3 m of the pinch (-23.2, -151.6): {pinch58} of {stuck30 - st0}");
                     if (Cw58) Say($"  7: all that the trunk's line went through on the way (sampled each second): {(thr58.Count == 0 ? "nothing" : string.Join(" | ", thr58.Take(12)))}");
                     bool still = W.Dragged == piece || W.Hands.Contains(piece);
                     Say($"  7: with the wood to his place: {(go30Ok ? "there" : "NOT there: " + go30Why)} in {Time.time - t0:0} s, stuck {stuck30 - st0} times, {Flat(hb - pl.position).magnitude:0.0} m off; the wood still his {still}; nearest to the nose gap {nearG:0.0} m; at ({pl.position.x:0.0}, {pl.position.z:0.0})");
