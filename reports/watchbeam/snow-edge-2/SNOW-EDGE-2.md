@@ -11,7 +11,7 @@ Coder 2, 2026-12-25. Branch `survival/snow-edge-2`, cut from survival/snow-plate
 5. The editor's night numbers move more from run to run than the limits I compared. They cannot rank the limits.
 6. The build is a development build at 1280x720 without waiting for the screen, two loads for each line, one save with 16 raids. A shipping build at the director's size was not measured.
 7. One unit test is red, also alone: `ForestStandTests.CostOfABurningStand`, 0.30 ms against a limit of 0.20. It times the forest fire model, which this branch does not touch. 266 of 267 pass. I did not run it on the branch underneath.
-8. The build prints one error I did not follow up: "Trying to render a BatchRendererGroup ... Missing DOTS_INSTANCING_ON variant". Something drawn in batches may be missing or look wrong in a build.
+8. **All the wood is probably not drawn, or drawn wrong, in a build.** The test build prints "Trying to render a BatchRendererGroup ... Missing DOTS_INSTANCING_ON variant". `FireScene/WoodDraw.cs` is the only code of ours that draws that way, and it carries a note about this for the first player build: the project setting "BatchRendererGroup variants" must be kept. I read that, I did not look at wood in the build. The build times may be a little too good because of it.
 
 ## In a build
 
@@ -102,7 +102,7 @@ Frames over 25 ms, editor, one run each (`night_limits.txt`). Order of the bands
 
 Missing in the first build and causing errors: the hold marks and the gun (`HoldRig`, `LoopGun`, mine), the flames (`FireView`), the near haze and snow streaks (`SnowIntensity`, `SnowStreaks`) and the night look (`LookTest`). The full list is every `Shader.Find` outside the editor folders.
 
-**One mend for all:** put the shaders on the project's "Always Included Shaders" list, or one small asset that refers to them. The second keeps the build smaller. It is a project-wide change, so it is your call who does it. `ProbeBuild` can then check it: it builds, runs and counts the errors.
+**One mend for these:** put the shaders on the project's "Always Included Shaders" list, or one small asset that refers to them. The second keeps the build smaller. It is a project-wide change, so it is your call who does it. `ProbeBuild` can then check it: it builds, runs and counts the errors. The wood (weak point 8) needs its own setting, also project-wide.
 
 ## Smaller things
 
