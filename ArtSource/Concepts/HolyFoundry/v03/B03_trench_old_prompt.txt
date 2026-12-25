@@ -1,0 +1,9 @@
+Use your image generation tool to generate ONE image, landscape 16:9, and save it as out.png in the current folder. Do not write code to draw it; generate it with the image model. Reply with the saved file path only.
+
+A photograph of a real place, taken on location with an ordinary 35 mm lens by a man standing in the snow. The first two attached pictures give only the mood and the dull colours; do not copy their people, buildings or painted style.
+
+A trench so old that snow has almost filled it. Only a shallow line across a white field, and the tops of two rows of timber posts, a hand high, show where it runs. A rusted helmet lies on one post.
+
+Flat overcast daylight, pale fog and light snowfall. Almost no colour. The subject itself is near enough to be clear and dark against the pale fog; what is behind it fades out.
+The picture shows one thing, and that thing is easy to understand: its whole shape, how it is built and how big it is. It sits off centre. Around it is quiet: plain snow, fog or dark, nothing added to fill the space. Real worn materials: cast concrete with stains and board marks, thick dark steel with frost and rust at the joints, wind-packed snow, clear ice. Ordinary, still, lonely, a little frightening. Not grand, not epic, not symmetrical, not a painting, not a render: no glow around things, no sparks, no lens flare, no sharpened detail everywhere.
+The faith's works look like a dam or a bunker, never like a castle or a church. No rings, hoops or halos anywhere, even though an attached picture has one. Nobody is alive in the picture. No letters, numbers, signs or flags anywhere.

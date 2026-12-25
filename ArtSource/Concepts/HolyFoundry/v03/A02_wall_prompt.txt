@@ -1,0 +1,11 @@
+Use your image generation tool to generate ONE image, landscape 16:9, and save it as out.png in the current folder. Do not write code to draw it; generate it with the image model. Reply with the saved file path only.
+
+A photograph of a real place, taken on location with an ordinary 35 mm lens by a man standing in the snow. The first two attached pictures give only the mood and the dull colours; do not copy their people, buildings or painted style.
+
+Standing in front of the dam wall, looking along it. Its sloped concrete buttresses, each as wide as a house, go away from us one behind the other into fog. Drifts lie against the foot. At the base of the nearest buttress a dead soldier sits, very small, and shows how high it is.
+
+The LAST 3 attached picture(s) show the design of: the mother fortress (uneven sloped concrete ribs, dam wall, one gate, gun terraces in the rock). Build it like that. Do not take their crowding or their light.
+
+Flat overcast daylight, pale fog and light snowfall. Almost no colour. The subject itself is near enough to be clear and dark against the pale fog; what is behind it fades out.
+The picture shows one thing, and that thing is easy to understand: its whole shape, how it is built and how big it is. It sits off centre. Around it is quiet: plain snow, fog or dark, nothing added to fill the space. Real worn materials: cast concrete with stains and board marks, thick dark steel with frost and rust at the joints, wind-packed snow, clear ice. Ordinary, still, lonely, a little frightening. Not grand, not epic, not symmetrical, not a painting, not a render: no glow around things, no sparks, no lens flare, no sharpened detail everywhere.
+The faith's works look like a dam or a bunker, never like a castle or a church. No rings, hoops or halos anywhere, even though an attached picture has one. Nobody is alive in the picture. No letters, numbers, signs or flags anywhere.
