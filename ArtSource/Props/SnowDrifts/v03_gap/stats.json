@@ -1,0 +1,35 @@
+{
+ "LOW_Gap_S": {
+  "tris": 48,
+  "across": 1.0,
+  "along": 1.85,
+  "top_middle": 0.8,
+  "top_at_walls": 0.91,
+  "steepest_deg": 61,
+  "faces_up": true,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0
+ },
+ "LOW_Gap_M": {
+  "tris": 56,
+  "across": 1.0,
+  "along": 2.35,
+  "top_middle": 0.79,
+  "top_at_walls": 0.89,
+  "steepest_deg": 62,
+  "faces_up": true,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0
+ },
+ "LOW_Gap_L": {
+  "tris": 64,
+  "across": 1.0,
+  "along": 3.1,
+  "top_middle": 0.82,
+  "top_at_walls": 0.91,
+  "steepest_deg": 59,
+  "faces_up": true,
+  "rock_m2": 0.0,
+  "rock_m2_ground_10_steeper": 0.0
+ }
+}

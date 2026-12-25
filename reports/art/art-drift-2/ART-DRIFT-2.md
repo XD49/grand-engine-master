@@ -2,6 +2,8 @@
 
 These are for the closed gap cells round the crash. They replace the row of ART-DRIFT-1, which rose and fell by 0.6 m. Models: `ArtSource/Props/SnowDrifts/v02_low/`. All pictures are Blender, not the game. The 20:00 light is my own.
 
+**Do not use the `LOW_` banks of this page for the closed gaps.** They are 2.1 to 2.8 m deep and the gaps are under about 1 m, so they come out behind thin walls. Use ART-DRIFT-3 (`reports/art/art-drift-3/ART-DRIFT-3.md`). The lining for inside the hull stays as it is.
+
 ## Weak points first
 1. Nothing was tried in Unity.
 2. **The short single bank still looks like a small mound from the front.** It is 2.4 m long and 0.8 m high. Many gaps are only one or two cells, so it will be used often.
