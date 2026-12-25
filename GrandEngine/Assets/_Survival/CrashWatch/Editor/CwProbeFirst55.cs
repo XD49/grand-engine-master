@@ -20,7 +20,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static partial class CwProbe
     {
         static bool Cw55 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw55") >= 0;
-        static string dir55; static int shots55; static readonly List<string> notDone55 = new List<string>(); static int logs55; static string lastLog55 = "";
+        static string dir55; static int shots55; static readonly List<string> notDone55 = new List<string>(); static int logs55; static WoodPiece piece55; static string lastLog55 = "";
         static void Log55(string m, string st, LogType t) { if (m.StartsWith("CWPROBE")) return; logs55++; lastLog55 = (t == LogType.Log ? "" : t + ": ") + (m.Length > 160 ? m.Substring(0, 160) : m); }
 
         static string State55()
@@ -51,12 +51,46 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield break;
             }
         }
+        // the way a standing body can walk (the game's own way search, read only), point by point with W and the mouse
+        static IEnumerator Way55(Vector3 to, float within, float maxS, System.Func<bool> watch = null)
+        {
+            var r = CrashWatchRig.I; var pl = T.Player.transform; float t0 = Time.time;
+            var way = r.WayOnFoot(pl.position, to);
+            if (way == null && Flat(pl.position - r.PileAt).magnitude > 2f) { Say("  no way on foot from here: to the wood pile first (outside)"); yield return GoF55(r.PileAt, 1.0f, maxS * 0.6f, false, watch); if (Dead30) yield break; way = r.WayOnFoot(pl.position, to); }
+            if (way == null) { Say("  no way on foot: straight"); yield return GoF55(to, within, Mathf.Max(5f, maxS - (Time.time - t0)), false, watch); yield break; }
+            float len = 0f; for (int k = 1; k < way.Count; k++) len += Flat(way[k] - way[k - 1]).magnitude; Say($"  the way on foot: {way.Count} points, {len:0.0} m");
+            for (int k = 1; k < way.Count && !Dead30; k++)
+            {
+                bool last = k == way.Count - 1; if (!last && Flat(way[k] - pl.position).magnitude < 1.0f) continue;
+                yield return GoF55(last ? to : way[k], last ? within : 0.5f, Mathf.Max(5f, maxS - (Time.time - t0)), false, watch); if (!go30Ok) yield break;
+            }
+        }
         static IEnumerator Settle55(float maxS)
         {
             float t = Time.time; yield return null;
             while (Time.time - t < maxS && (T == null || T.Player == null || CrashWatchRig.I == null || !CrashWatchRig.I.CrashLaid || WorldPlayer.I == null || !WorldPlayer.I.Rig || CrashWatchPatrol.I == null || Object.FindAnyObjectByType<ColdBody>() == null)) yield return null;
             cb30 = Object.FindAnyObjectByType<ColdBody>(); deaths30 = cb30 ? cb30.Deaths : 0;
         }
+        // after a death: the death screen, the restart by itself, and when he can see and walk (real s from the death)
+        static IEnumerator Back55(string tag, float tD, int n0, Object tr0)
+        {
+            while (CrashWatchRestart.Count == n0 && Time.realtimeSinceStartup - tD < 30f) yield return null;
+            Say($"  {tag}: the restart counter changed {(CrashWatchRestart.Count > n0 ? $"{Time.realtimeSinceStartup - tD:0.0} real s after the death" : "NOT in 30 s")}; no key pressed");
+            { float t = Time.realtimeSinceStartup; while ((T == null || T == tr0 || T.Player == null || T.Camera == null || !T.Camera.isActiveAndEnabled) && Time.realtimeSinceStartup - t < 60f) yield return null; }
+            float see = Time.realtimeSinceStartup - tD; yield return Snap55($"{tag}_first_frame", $"{tag}: the first frame with his camera, {see:0.0} real s after the death");
+            float walk = -1f;
+            while (Time.realtimeSinceStartup - tD < see + 60f)
+            {   // W for 0.3 s, as a player tries it; does he move
+                if (T == null || T.Player == null) { yield return null; continue; }
+                var p0 = T.Player.transform.position; GateInput.Hold(Key.W, true); yield return Seconds(0.3f); GateInput.Hold(Key.W, false); yield return Seconds(0.2f);
+                if (T != null && T.Player != null && Flat(T.Player.transform.position - p0).magnitude > 0.1f) { walk = Time.realtimeSinceStartup - tD; break; }
+            }
+            Say($"  {tag}: he can see {see:0.0} real s after the death; W first moves him {(walk > 0 ? $"{walk:0.0} real s after the death" : "NOT within 60 s of that")}");
+            yield return Settle55(60f);
+        }
+        // wait game seconds, but at most 4x in real seconds: if game time stands still, say so instead of hanging (the trial hung after K)
+        static bool stood55;
+        static IEnumerator Wait55(float s) { float t0 = Time.time, r0 = Time.realtimeSinceStartup; while (Time.time - t0 < s && Time.realtimeSinceStartup - r0 < s * 4f + 2f) yield return null; stood55 = Time.time - t0 < s * 0.5f; }
         static Vector3 NoseGap55(out string how)
         {
             var nose = GameObject.Find("HULL_Nose"); var berm = GameObject.Find("COL_BERM_Wedge_Nose_Open");
@@ -76,7 +110,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"=== OFFICE-FIRST-TEN-1 seed {T.Seed}: scripted input events, NOT a hand play; the director's start line; nothing forced ===");
             Say($"  start: hour switch {CrashWatchRig.DayStartHour}, patrol held {CrashWatchPatrol.ProbeOff}, rifle forced in hand {CrashWatchPatrol.ProbeRifleInHand}, maze kept {CrashWatchRig.ProbeKeepMaze}");
             GateInput.Begin(); yield return Seconds(1.0f);
+            int lives = 0; bool did3 = false, did4 = false, did5 = false, did7 = false, did6 = false;
+            life:
             var pl = T.Player.transform; var cam = T.Camera; var pat = CrashWatchPatrol.I; var inv = Object.FindAnyObjectByType<LoopInventory>(); var craft = Object.FindAnyObjectByType<LoopCraft>(); var axe = Object.FindAnyObjectByType<WoodAxe>();
+            r = CrashWatchRig.I; GateInput.Begin();
+            if (lives > 0) { yield return GateInput.Click(); yield return Seconds(0.5f); Say($"  === life {lives + 1}: going on from the first step not done; {State55()} ==="); goto walk; }
 
             // ===== 1. the wake frame =====
             yield return Snap55("wake_frame", "1: the first frame I can take, before any key");
@@ -84,15 +122,31 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  1: he wakes {Flat(pl.position - r.SpawnAt).magnitude:0.0} m from the wake spot; {State55()}; the rifle lies {pat.RifleLies}, in his hands {pat.HasRifle}; sleepers {CrashWatchSleepers.Made.Count}; maze taken out {r.MazeRemoved}");
 
             // ===== 2. the walk to the hull =====
+            walk:
             var hb = r.HullBodyAt; Say($"  2: his hull place is {Flat(hb - pl.position).magnitude:0.0} m from where he wakes; the hull fire {Flat(r.HullFireAt - hb).magnitude:0.0} m from it; the pile {Flat(r.PileAt - hb).magnitude:0.0} m");
-            yield return GateInput.LookAt(cam, hb + Vector3.up * 1.0f, 2f, 200); yield return Snap55("hull_from_wake", "2: turned toward his hull place from where he wakes");
-            { float d0 = Flat(hb - pl.position).magnitude, t0 = Time.time; int st0 = stuck30; bool half = false;
-              yield return GoF55(hb, 0.8f, 150f, false, () => { if (!half && Flat(hb - pl.position).magnitude < d0 * 0.5f) { half = true; ScreenCapture.CaptureScreenshot(dir55 + $"{++shots55:00}_walk_to_hull_halfway.png"); Say($"  still {shots55:00}_walk_to_hull_halfway.png: 2: halfway to the hull | {State55()}"); File.AppendAllText(dir55 + "stills.txt", $"{shots55:00}_walk_to_hull_halfway.png: 2: halfway | {State55()}\n"); } return false; });
+            if (lives == 0) { yield return GateInput.LookAt(cam, hb + Vector3.up * 1.0f, 2f, 200); yield return Snap55("hull_from_wake", "2: turned toward his hull place from where he wakes"); }
+            if (lives == 0)
+            {   // the director sees the hull and walks at it: straight, until held twice
+                int st0 = stuck30; float t0 = Time.time;
+                yield return Go30(hb, 0.8f, 90f, false, false, () => stuck30 - st0 >= 2);
+                Say($"  2: walked STRAIGHT at his hull place from the wake spot: {(go30Ok ? "there" : "NOT there: " + go30Why)} in {Time.time - t0:0} s, {Flat(hb - pl.position).magnitude:0.0} m off, at ({pl.position.x:0.0}, {pl.position.z:0.0}), held {stuck30 - st0} times");
+                if (!go30Ok && !Dead30)
+                {
+                    Release55(); yield return GateInput.LookAt(cam, hb + Vector3.up * 1.0f, 2f, 200); yield return Seconds(0.3f);
+                    yield return Snap55("straight_walk_held", $"2: where the straight walk is held, {Flat(hb - pl.position).magnitude:0.0} m from his place, looking at it");
+                    var p0 = pl.position; GateInput.Hold(Key.S, true); yield return Seconds(1.5f); GateInput.Hold(Key.S, false); yield return Seconds(0.3f);
+                    Say($"  2: S for 1.5 s: he moved {Flat(pl.position - p0).magnitude:0.00} m back, to ({pl.position.x:0.0}, {pl.position.z:0.0})");
+                }
+                if (Dead30) goto died;
+            }
+            { float d0 = Flat(hb - pl.position).magnitude, t0 = Time.time; int st0 = stuck30; bool half = lives > 0;
+              if (!go30Ok || lives > 0) yield return Way55(hb, 0.8f, 180f, () => { if (!half && Flat(hb - pl.position).magnitude < d0 * 0.5f) { half = true; ScreenCapture.CaptureScreenshot(dir55 + $"{++shots55:00}_walk_to_hull_halfway.png"); Say($"  still {shots55:00}_walk_to_hull_halfway.png: 2: halfway to the hull | {State55()}"); File.AppendAllText(dir55 + "stills.txt", $"{shots55:00}_walk_to_hull_halfway.png: 2: halfway | {State55()}\n"); } return false; });
               Say($"  2: the walk to the hull place: {(go30Ok ? "there" : "NOT there: " + go30Why)} in {Time.time - t0:0} s, {Flat(hb - pl.position).magnitude:0.0} m off, stuck {stuck30 - st0} times"); }
-            yield return Snap55("at_hull_place", "2: at his hull place (where he arrived)");
-            if (Dead30) goto death;
+            if (lives == 0) yield return Snap55("at_hull_place", "2: at his hull place (where he arrived)");
+            if (Dead30) goto died;
 
             // ===== 3. the rifle at the hull place; can he reach the fire, the rifle and the bunk =====
+            if (!did3) {
             if (pat.RifleLies)
             {
                 var ra = pat.RifleAt; Say($"  3: the rifle lies {Flat(ra - hb).magnitude:0.0} m from his hull place, at ({ra.x:0.0}, {ra.y:0.0}, {ra.z:0.0})");
@@ -110,25 +164,26 @@ namespace GE.Survival.CrashWatch.EditorTools
             else Say($"  3: the rifle does not lie anywhere (in his hands {pat.HasRifle})");
             foreach (var (what, at, within) in new[] { ("the hull fire", r.HullFireAt, 1.0f), ("his bunk (his hull place)", hb, 0.5f) })
             {
-                if (Dead30) break; float t0 = Time.time; yield return GoF55(at, within, 25f);
+                if (Dead30) break; float t0 = Time.time; yield return Way55(at, within, 40f);
                 yield return GateInput.LookAt(cam, at + Vector3.up * 0.2f, 2f, 200);
                 Say($"  3: can he reach {what}: {(go30Ok ? "yes" : "NO: " + go30Why)}, {Flat(at - pl.position).magnitude:0.00} m off in {Time.time - t0:0} s");
                 yield return Snap55(what.StartsWith("the hull") ? "reach_hull_fire" : "reach_bunk", $"3: walked to {what}: {(go30Ok ? "reached" : "not reached")}, {Flat(at - pl.position).magnitude:0.0} m off");
             }
-            if (Dead30) goto death;
+            if (Dead30) goto died; did3 = true; }
 
             // ===== 4. the fire words =====
-            { yield return GoF55(r.HullFireAt + Flat(hb - r.HullFireAt).normalized * 1.0f, 0.4f, 15f); yield return GateInput.LookAt(cam, r.HullFireAt, 1.5f, 200); yield return Seconds(1.0f);
+            if (!did4) { yield return GoF55(r.HullFireAt + Flat(hb - r.HullFireAt).normalized * 1.0f, 0.4f, 15f); yield return GateInput.LookAt(cam, r.HullFireAt, 1.5f, 200); yield return Seconds(1.0f);
               Say($"  4: at the hull fire, the crosshair on it: aimed '{(W.Aimed != null ? W.Aimed.Name : "nothing")}', the fire rig says '{W.LastSay}'");
-              yield return Snap55("fire_words", "4: the crosshair on the hull fire: the words on screen"); }
-            if (Dead30) goto death;
+              yield return Snap55("fire_words", "4: the crosshair on the hull fire: the words on screen"); if (!Dead30) did4 = true; }
+            if (Dead30) goto died;
 
             // ===== 5. F on kindling, a stick, a thin tree, a felled piece =====
+            if (!did5) {
             {   // the axe first (by the wake spot), as a player would
                 for (int k = 0; k < 3 && !r.AxeTaken && !Dead30; k++)
                 {
                     var by = r.AxeAt + Quaternion.Euler(0f, k * 120f, 0f) * Flat(pl.position - r.AxeAt).normalized * 1.0f;
-                    yield return GoF55(by, 0.4f, 60f); yield return GateInput.LookAt(cam, r.AxeAt + Vector3.up * 0.1f, 1.5f, 200); yield return Seconds(0.2f);
+                    yield return Way55(by, 0.4f, 90f); yield return GateInput.LookAt(cam, r.AxeAt + Vector3.up * 0.1f, 1.5f, 200); yield return Seconds(0.2f);
                     yield return GateInput.Tap(Key.F); yield return Seconds(0.5f);
                 }
                 Say($"  5: the axe: taken {r.AxeTaken}; '{W.LastSay}'");
@@ -191,34 +246,34 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return Snap55("felled_piece_after_F", $"5: after F on the felled piece: in hands {W.Hands.Count}, dragged {(W.Dragged != null ? W.Dragged.Name : "none")}");
             }
             else if (!Dead30) notDone55.Add($"5 (felled piece): {(tree == null ? "no tree to fell near the hull" : "the axe is not on the bar")}");
-            if (Dead30) goto death;
+            if (Dead30) goto died; did5 = true; piece55 = piece; }
 
             // ===== 7. carrying wood past the nose and the bank to his place =====
             {
                 var gap = NoseGap55(out string how); Say($"  7: the nose gap: ({gap.x:0.0}, {gap.z:0.0}), {how}");
-                if (piece != null)
+                var piece = piece55; if (!did7 && piece != null && (W.Dragged == piece || W.Hands.Contains(piece)))
                 {
                     float near = 1e9f; bool shot = false; int st0 = stuck30; float t0 = Time.time;
                     System.Func<bool> watch = () => { float d = Flat(pl.position - gap).magnitude; if (d < near) near = d; if (!shot && d < 1.5f) { shot = true; ScreenCapture.CaptureScreenshot(dir55 + $"{++shots55:00}_carry_at_nose_gap.png"); Say($"  still {shots55:00}_carry_at_nose_gap.png: 7: carrying, {d:0.0} m from the nose gap | {State55()}"); File.AppendAllText(dir55 + "stills.txt", $"{shots55:00}_carry_at_nose_gap.png: 7: carrying at the nose gap | {State55()}\n"); } return false; };
                     yield return GoF55(r.PileAt, 1.5f, 120f, false, watch); Say($"  7: with the wood to the pile: {(go30Ok ? "there" : "NOT there: " + go30Why)}");
-                    yield return GoF55(hb, 0.8f, 150f, false, watch);
+                    yield return Way55(hb, 0.8f, 150f, watch);
                     bool still = W.Dragged == piece || W.Hands.Contains(piece);
                     Say($"  7: with the wood from the pile to his place: {(go30Ok ? "there" : "NOT there: " + go30Why)} in {Time.time - t0:0} s, stuck {stuck30 - st0} times, {Flat(hb - pl.position).magnitude:0.0} m off; the wood still his {still}; nearest to the nose gap {near:0.0} m; at ({pl.position.x:0.0}, {pl.position.z:0.0})");
                     yield return Snap55("carry_end", $"7: where the carry ended ({(go30Ok ? "at his place" : "held")})");
                     if (W.Dragged != null) yield return GateInput.Tap(Key.F); else if (W.Hands.Count > 0) yield return GateInput.Tap(Key.Q); yield return Seconds(0.4f);
                 }
-                else notDone55.Add("7 (carry): no felled piece in his hands");
-                if (!Dead30)
+                else if (!did7) notDone55.Add("7 (carry): no felled piece in his hands");
+                if (!Dead30 && !did7)
                 {   // the gap from his eyes
                     var side = gap + Flat(r.PileAt - gap).normalized * 2.0f; yield return GoF55(side, 0.5f, 60f); yield return GateInput.LookAt(cam, gap + Vector3.up * 0.9f, 1.5f, 200); yield return Seconds(0.4f);
                     yield return Snap55("nose_gap_from_his_eyes", $"7: the nose gap from his eyes, from the pile side, {Flat(pl.position - gap).magnitude:0.0} m off");
                 }
             }
-            if (Dead30) goto death;
+            if (Dead30) goto died; did7 = true;
 
             // ===== 6. footprints, a trail over three passes =====
-            {
-                yield return GoF55(r.SpawnAt, 1.0f, 90f); var a = pl.position; var dir = Flat(r.SpawnAt - r.HullMid).normalized; var b = a + dir * 12f; b.y = r.GroundY(b.x, b.z);
+            if (!did6) {
+                yield return Way55(r.SpawnAt, 1.0f, 120f); var a = pl.position; var dir = Flat(r.SpawnAt - r.HullMid).normalized; var b = a + dir * 12f; b.y = r.GroundY(b.x, b.z);
                 var sp = Object.FindAnyObjectByType<SnowPrints>();
                 string Depth() { if (!sp) return "no SnowPrints"; var ds = new List<float>(); for (int i = 1; i < 12; i++) { var q = Vector3.Lerp(a, b, i / 12f); ds.Add(sp.PressDepth(q.x, q.z)); } return $"pressed points {sp.PressedPoints}; depth along the line mean {ds.Average() * 100f:0.0} cm, max {ds.Max() * 100f:0.0} cm, trodden {ds.Count(x => x > 0.005f)} of {ds.Count}"; }
                 Say($"  6: a line of 12 m from the wake spot, away from the hull: before {Depth()}");
@@ -229,6 +284,19 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
             }
 
+            if (Dead30) goto died; did6 = true; goto death;
+
+            // a death before the end: its screen, the restart by itself, then the next life goes on from the first step not done
+            died:
+            Release55();
+            if (lives < 3)
+            {
+                int n0 = CrashWatchRestart.Count; float tD = Time.realtimeSinceStartup; var tr0 = T;
+                yield return Seconds(0.5f); yield return Snap55($"death_{lives + 1}", $"he died (life {lives + 1}): '{CrashWatchDeath.Line}'");
+                yield return Back55($"restart_{lives + 1}", tD, n0, tr0); lives++; goto life;
+            }
+            notDone55.Add("he died 4 times: the steps not done by then were not done");
+
             // ===== 8. death, the restart by itself, its first frame; then Alt+R once; the maze =====
             death:
             Release55();
@@ -237,27 +305,18 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Say($"  8: he stands where he is and no key is pressed until he dies (at most 15 min): {State55()}");
                 float t = Time.time, said = Time.time; while (!Dead30 && Time.time - t < 900f) { if (Time.time - said > 60f) { said = Time.time; Nearest30(pl.position, out float bd); Say($"  8: {Time.time - t:0} s: {State55()}; nearest machine {bd:0} m"); } yield return null; }
             }
-            else notDone55.Add("he died before step 8: the steps after it in the order were not done in that life");
             if (!Dead30) { notDone55.Add("8: he did not die in 15 min of standing"); }
             else
             {
                 int n0 = CrashWatchRestart.Count; float tD = Time.realtimeSinceStartup; var tr0 = T;
                 yield return Seconds(0.5f); yield return Snap55("death_line", $"8: he died: '{CrashWatchDeath.Line}'");
-                while (CrashWatchRestart.Count == n0 && Time.realtimeSinceStartup - tD < 20f) yield return null;
-                float tR = Time.realtimeSinceStartup - tD; Say($"  8: the restart came by itself {(CrashWatchRestart.Count > n0 ? $"after {tR:0.0} real s" : "NOT in 20 s")}; no key pressed");
-                { float t = Time.realtimeSinceStartup; while ((T == null || T == tr0 || T.Player == null) && Time.realtimeSinceStartup - t < 60f) yield return null; }
-                yield return Snap55("first_frame_after_restart", $"8: the first frame I can take after the restart by itself, {Time.realtimeSinceStartup - tD:0.0} real s after the death");
-                yield return Settle55(60f); yield return Seconds(10f);
+                yield return Back55("8_restart_by_itself", tD, n0, tr0); yield return Seconds(10f);
                 yield return GateInput.Click(); yield return Seconds(0.5f);
                 Say($"  8: 10 s in: the maze taken out {CrashWatchRig.I.MazeRemoved}; {State55()}");
                 yield return Snap55("maze_after_restart", $"8: 10 s after the restart by itself: are the old maze boulders back (taken out {CrashWatchRig.I.MazeRemoved})");
                 int n1 = CrashWatchRestart.Count; var tr1 = T; float tA = Time.realtimeSinceStartup;
                 GateInput.Hold(Key.LeftAlt, true); yield return null; yield return GateInput.Tap(Key.R); GateInput.Hold(Key.LeftAlt, false);
-                while (CrashWatchRestart.Count == n1 && Time.realtimeSinceStartup - tA < 10f) yield return null;
-                Say($"  8: Alt+R once: {(CrashWatchRestart.Count > n1 ? $"the restart after {Time.realtimeSinceStartup - tA:0.0} real s" : "NO restart in 10 s")}");
-                { float t = Time.realtimeSinceStartup; while ((T == null || T == tr1 || T.Player == null) && Time.realtimeSinceStartup - t < 60f) yield return null; }
-                yield return Snap55("first_frame_after_alt_r", "8: the first frame after Alt+R");
-                yield return Settle55(60f); yield return Seconds(10f); yield return GateInput.Click(); yield return Seconds(0.5f);
+                yield return Back55("8_alt_r", tA, n1, tr1); yield return Seconds(10f); yield return GateInput.Click(); yield return Seconds(0.5f);
                 Say($"  8: 10 s after Alt+R: the maze taken out {CrashWatchRig.I.MazeRemoved}; {State55()}");
                 yield return Snap55("maze_after_alt_r", $"8: 10 s after Alt+R: are the old maze boulders back (taken out {CrashWatchRig.I.MazeRemoved})");
             }
@@ -268,7 +327,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Say($"  9: the test words shown {OldHud.Tests} (F12)");
                 if (OldHud.Tests) { yield return GateInput.Tap(Key.F12); yield return Seconds(0.5f); Say($"  9: F12 tapped: the test words shown {OldHud.Tests}"); }
                 yield return Snap55("f12_off", $"9: F12 off: the test words shown {OldHud.Tests}");
-                string Sig() { var c = Object.FindAnyObjectByType<ColdBody>(); return $"tests {OldHud.Tests}|scale {Time.timeScale:0.00}|cursor {Cursor.lockState}|at {pl.position.x:0.0},{pl.position.z:0.0}|pack {(inv && inv.Inv != null ? inv.Inv.Total : -1)}|restarts {CrashWatchRestart.Count}|health {(c ? c.Health : -1):0}|objects {Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Length / 10}"; }
+                string Sig() { var c = Object.FindAnyObjectByType<ColdBody>(); return $"tests {OldHud.Tests}|scale {Time.timeScale:0.00}|cursor {Cursor.lockState}|at {pl.position.x:0.0},{pl.position.z:0.0}|pack {(inv && inv.Inv != null ? inv.Inv.Total : -1)}|restarts {CrashWatchRestart.Count}|health {(c ? c.Health : -1):0}"; }
                 var fk = new[] { Key.F1, Key.F2, Key.F3, Key.F4, Key.F5, Key.F6, Key.F7, Key.F8, Key.F9, Key.F10, Key.F11 };
                 var letters = new[] { Key.Backquote, Key.I, Key.H, Key.K, Key.L, Key.P, Key.O, Key.N, Key.M, Key.B, Key.J, Key.U, Key.Y, Key.T, Key.Z, Key.X, Key.E, Key.Home, Key.End, Key.Insert, Key.Delete, Key.PageUp, Key.PageDown };
                 var list = new List<(Key k, bool alt)>(); foreach (var k in fk) list.Add((k, false)); foreach (var k in letters) list.Add((k, false));
@@ -279,17 +338,18 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     if (T == null || T.Player == null) { yield return Settle55(30f); pl = T.Player.transform; inv = Object.FindAnyObjectByType<LoopInventory>(); }
                     string name = (alt ? "Alt+" : "") + k; string s0 = Sig(); int l0 = logs55;
-                    if (alt) { GateInput.Hold(Key.LeftAlt, true); yield return null; } yield return GateInput.Tap(k); if (alt) GateInput.Hold(Key.LeftAlt, false); yield return Seconds(1.0f);
+                    if (alt) { GateInput.Hold(Key.LeftAlt, true); yield return null; } yield return GateInput.Tap(k); if (alt) GateInput.Hold(Key.LeftAlt, false); yield return Wait55(1.0f);
+                    if (stood55) { Say($"  9: after {name} game time STOOD STILL (Time.time {Time.time:0.0}, time scale {Time.timeScale:0.00}, editor paused {UnityEditor.EditorApplication.isPaused})"); yield return Snap55($"key_{name.Replace("+", "_")}_time_stood", $"9: game time stood still after {name}"); if (UnityEditor.EditorApplication.isPaused) { notDone55.Add($"9: the editor was paused after {name}; the keys after it not tried"); break; } }
                     string s1 = Sig(); bool logged = logs55 != l0;
                     if (s1 != s0 || logged)
                     {
                         changed++; Say($"  9: {name} DID something: {(s1 != s0 ? $"[{s0}] to [{s1}]" : "")}{(logged ? $" log: '{lastLog55}'" : "")}");
                         yield return Snap55($"key_{name.Replace("+", "_")}", $"9: after {name}");
-                        if (alt) { GateInput.Hold(Key.LeftAlt, true); yield return null; } yield return GateInput.Tap(k); if (alt) GateInput.Hold(Key.LeftAlt, false); yield return Seconds(1.0f);
+                        if (alt) { GateInput.Hold(Key.LeftAlt, true); yield return null; } yield return GateInput.Tap(k); if (alt) GateInput.Hold(Key.LeftAlt, false); yield return Wait55(1.0f);
                         Say($"  9: {name} pressed again: [{Sig()}]");
                     }
                 }
-                Say($"  9: {list.Count} keys tried with the test words off; {changed} did something (above); every other one changed nothing I measure (the test words, time scale, cursor, where he stands, the pack, restarts, health, object count, a log line)");
+                Say($"  9: {list.Count} keys tried with the test words off; {changed} did something (above); every other one changed nothing I measure (the test words, time scale, cursor, where he stands, the pack, restarts, health, a log line)");
             }
             Release55(); GateInput.End(); Application.logMessageReceived -= Log55;
             foreach (var n in notDone55) Say($"  NOT DONE: {n}");
