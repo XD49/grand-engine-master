@@ -22,3 +22,5 @@ Director, 26 Dec 2026, after looking into the Art session during ART-FOUNDRY-1: 
 
 **26 Dec ~01:30, director on the five quiet mood frames (v02 m1-m5):** "For the quiet mood. I meant that we still try to show the design too but just not so grand and epic... Its like 1 image tell the design of certain things." Realistic art direction, mood kept.
 **How to apply:** one image = one thing, its DESIGN readable (shape, build, size), realistic like a film still, quiet mood; neither the epic everything-shot nor a frame so foggy the subject is hidden.
+
+**26 Dec ~03:00, director corrects the Lead:** "I can be grand. But not as grand as the one i told u too grand" (he means: IT can be grand). Grand and awe are allowed, wide views too; only the first picture's level (everything at once, centred, symmetrical, over-detailed) is too much. The Lead's "not grand, man's height only" was too strict and is withdrawn.
