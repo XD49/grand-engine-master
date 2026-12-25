@@ -167,19 +167,25 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
 
         // walk a list of points; true = he got to the last one. metres and seconds walked; what held him
-        static float walkM60, walkS60; static string held60 = ""; static int pinch60; static Vector3 pinchAt60;
+        static float walkM60, walkS60, upMax60; static Vector3 upAt60; static string held60 = ""; static int pinch60; static Vector3 pinchAt60;
         static IEnumerator Walk60(List<Vector3> pts, float maxS, System.Func<bool> extra = null)
         {
-            var pl = T.Player.transform; float t0 = Time.time; var last = pl.position; walkM60 = 0f; held60 = ""; int st0 = stuck30;
-            bool Watch() { walkM60 += Flat(pl.position - last).magnitude; last = pl.position; if (stuck30 != st0) { st0 = stuck30; if (Flat(pl.position - pinchAt60).magnitude < 3f) pinch60++; } return extra != null && extra(); }
+            var pl = T.Player.transform; float t0 = Time.time; var last = pl.position; walkM60 = 0f; held60 = ""; int st0 = stuck30, stAll = stuck30; var mb = pl.GetComponent<GE.Survival.Move.MoveBody>(); upMax60 = 0f; upAt60 = pl.position;
+            bool Watch() { walkM60 += Flat(pl.position - last).magnitude; last = pl.position; if (mb && mb.SlopeDeg > upMax60 && GateInput.Down(Key.W)) { upMax60 = mb.SlopeDeg; upAt60 = pl.position; } if (stuck30 != st0) { st0 = stuck30; if (Flat(pl.position - pinchAt60).magnitude < 3f) pinch60++; } return extra != null && extra(); }
             bool ok = true;
             for (int k = 0; k < pts.Count && !Dead30; k++)
             {
                 bool lastP = k == pts.Count - 1; var p = pts[k]; if (!lastP && Flat(p - pl.position).magnitude < 0.8f) continue;
                 yield return GoF55(p, lastP ? 0.8f : 0.7f, Mathf.Max(5f, maxS - (Time.time - t0)), false, Watch);
-                if (!go30Ok) { ok = false; held60 = $"held at ({pl.position.x:0.0}, {pl.position.z:0.0}) going to ({p.x:0.0}, {p.z:0.0}): {go30Why}; touching {Touch42(pl, pl.GetComponent<CharacterController>())}; under him {Slope60(pl)}"; break; }
+                if (!go30Ok)
+                {   // OFFICE-WAY-HOME rework (the Lead 12-26, a): three different words. "died at" = he died there (no STUCK line needed); "held at" = W held and not
+                    // moving, with the STUCK lines counted; "not there in time" = no death and no STUCK line, the time ran out
+                    ok = false; int sN = stuck30 - stAll; string where = $"({pl.position.x:0.0}, {pl.position.z:0.0}) going to ({p.x:0.0}, {p.z:0.0})";
+                    string word = Dead30 ? $"died at {where}" : sN > 0 ? $"held at {where} after {sN} STUCK lines" : $"not there in time at {where} (no STUCK line)";
+                    held60 = $"{word}: {(Dead30 ? "he died" : go30Why)}; touching {Touch42(pl, pl.GetComponent<CharacterController>())}; under him {Slope60(pl)}"; break;
+                }
             }
-            walkS60 = Time.time - t0; go30Ok = ok && !Dead30;
+            walkS60 = Time.time - t0; go30Ok = ok && !Dead30; if (Dead30 && held60 == "") held60 = $"died at ({pl.position.x:0.0}, {pl.position.z:0.0}): he died";
         }
         static string Slope60(Transform pl) { var mb = pl.GetComponent<GE.Survival.Move.MoveBody>(); return mb ? $"slope {mb.SlopeDeg:0.0} deg, ground kind {mb.Kind}, refused {mb.Refused}, hands {mb.Hands}" : "-"; }
         static string Warm60() => cb30 ? $"warmth {cb30.Warmth:0}, health {cb30.Health:0}" : "-";
@@ -218,9 +224,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Up6(); yield return Settle55(240f);
             { float t = Time.time; while ((CrashWatchSleepers.Made.Count == 0 || !CrashWatchRig.I.AxeLaid) && Time.time - t < 120f) yield return null; }
             if (CrashWatchRig.I == null || T == null || cb30 == null) { Say("the world did not come up"); Done(2); yield break; }
-            sayPre = "[FORCED: machines removed; warmth and health NOT held] "; hold60T = 0f; UnityEditor.EditorApplication.update -= Hold60; UnityEditor.EditorApplication.update += Hold60;
-            int seed = T.Seed; dir60 = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/way-home-1/seed{seed}/")); Directory.CreateDirectory(dir55 = dir60); shots55 = 0;
-            Say($"=== OFFICE-WAY-HOME-1 seed {seed}: scripted input events, NOT a hand play; FORCED: the machines removed, nothing else; his warmth and health are NOT held ===");
+            sayPre = "[FORCED: machines removed; warmth and health NOT held] "; if (Rw62) SetHold62(false); hold60T = 0f; UnityEditor.EditorApplication.update -= Hold60; UnityEditor.EditorApplication.update += Hold60;
+            int seed = T.Seed; dir60 = Path.GetFullPath(Path.Combine(Application.dataPath, Rw62 ? $"../../reports/office/way-home-1/rework/seed{seed}/" : $"../../reports/office/way-home-1/seed{seed}/")); Directory.CreateDirectory(dir55 = dir60); shots55 = 0;
+            if (Rw62) Say($"=== OFFICE-WAY-HOME-1 REWORK seed {seed}: scripted input events, NOT a hand play. The scan, the map and the 20:00 still WITHOUT the hold (FORCED: machines removed only); the lines {(Hold62on ? "WITH the hold: FORCED (machines removed, warmth and health held)" : "WITHOUT the hold (the switch CW62_HOLD=0)")} ===");
+            else Say($"=== OFFICE-WAY-HOME-1 seed {seed}: scripted input events, NOT a hand play; FORCED: the machines removed, nothing else; his warmth and health are NOT held ===");
             GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f);
             Say($"  the start: the director's start line (SleeperStart's switches as the director's menu throws them; the rifle where the game lays it): {State55()}; the rifle forced in hand {CrashWatchPatrol.ProbeRifleInHand}, the patrol held by the probe {CrashWatchPatrol.ProbeHold}");
             var wake = T.Player.transform.position; yield return Ready60("the start");
@@ -287,11 +294,13 @@ namespace GE.Survival.CrashWatch.EditorTools
                         var cam = T.Camera; var look = W60(faceC) + dir * 4f; look.y = H60((faceC % N60) + Mathf.RoundToInt(dir.x * 16), (faceC / N60) + Mathf.RoundToInt(dir.z * 16)) + 1.0f;
                         yield return GateInput.LookAt(cam, look, 1.0f, 200); yield return Seconds(0.5f);
                         stillAt60 = T.Player.transform.position;
+                        if (Rw62) { var c20 = O.DaySettings.clock; O.Clock.Set(CrashWatchRig.HourToT(c20, 20f)); yield return Seconds(1.5f); yield return GateInput.LookAt(cam, look, 1.0f, 200); yield return Seconds(0.5f); Say($"  4 FORCED for the still only: the clock set back to 20:00 (it read later after the walk there); the hold is OFF; {State55()}"); Sky62(cam.Cam); }
                         yield return Snap55("still_below_face", $"4: below the face, looking home toward his hull place; {rule}; the walk there {(go30Ok ? "arrived" : "NOT arrived: " + held60)}, {walkM60:0} m in {walkS60:0} s after the fresh start at 20:00; {State55()}");
                     }
                 }
             }
 
+            if (Rw62 && Hold62on) SetHold62(true);
             // ===== 2 (the walks): each line from his hull place =====
             var walked = new List<(string, List<Vector3>)>();
             for (int d = 0; d < (only3 ? 0 : 8); d++)
@@ -321,7 +330,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     string how2; float backM = 0f, backS = 0f; bool home = false;
                     var back = new List<int>(pln.outP); back.Reverse(); int fromC = Near60(pl.position, null, 2f); int k0 = 0; if (fromC >= 0) { float bd = 1e9f; for (int k = 0; k < back.Count; k++) { float dd2 = Flat(W60(back[k]) - pl.position).magnitude; if (dd2 < bd) { bd = dd2; k0 = k; } } }
                     var backFrom = back.Skip(k0).ToList();
-                    yield return Walk60(Points60(backFrom), pln.same ? 150f : 60f); backM += walkM60; backS += walkS60; home = go30Ok;
+                    yield return Walk60(Points60(backFrom), pln.same ? 150f : 60f); backM += walkM60; backS += walkS60; home = go30Ok; float bu = upMax60; var ba = upAt60;
                     how2 = home ? "the same way" : $"the same way: {held60}";
                     if (!home && !Dead30)
                     {
@@ -330,12 +339,13 @@ namespace GE.Survival.CrashWatch.EditorTools
                         else
                         {
                             var hp = PathHome60(c, nHome60); float gm = dHome60[c];
-                            yield return Walk60(Points60(hp), 360f); backM += walkM60; backS += walkS60; home = go30Ok;
+                            yield return Walk60(Points60(hp), 360f); backM += walkM60; backS += walkS60; home = go30Ok; if (upMax60 > bu) { bu = upMax60; ba = upAt60; }
                             how2 += $"; then the grid's detour from ({W60(c).x:0.0}, {W60(c).z:0.0}): {gm:0.0} m by the grid, walked {walkM60:0.0} m in {walkS60:0} s, {(home ? "home" : "NOT home: " + held60)}";
                             walked.Add(($"{pln.name}_detour", Points60(hp, 4)));
                         }
                     }
                     float v = outS > 1f ? outM / outS : 1.5f;
+                    if (Rw62) { Say($"  2 LINE {pln.name} (try {tryN}) STEEPEST on the way home walked: by his walk {bu:0.0} deg (MoveBody's reading, W held, at ({ba.x:0.0}, {ba.z:0.0})){Cap62(bu)}; the grid, back the same way: {Steepest62(back)}; the grid's own way home: {(pln.homeP != null ? Steepest62(pln.homeP) : "none")}"); }
                     Say($"  2 LINE {pln.name} (try {tryN}) BACK: {(home ? "HOME" : "NOT home")}; {how2}; walked {backM:0.0} m in {backS:0} s; the grid: back the same way {(pln.same ? "YES" : "NO")}, {(pln.same ? pln.outM : pln.homeM):0.0} m, {(pln.same ? pln.outM : pln.homeM) / v:0} s at his speed going out ({v:0.00} m/s); {Warm60()}");
                     if (Dead30) { Say($"  2 LINE {pln.name} (try {tryN}): DIED on the way; a test limit, not a finding{(tryN == 1 ? "; again from a fresh start" : "")}"); continue; }
                     walked.Add(($"{pln.name}_out", Points60(pln.outP, 4)));
@@ -343,6 +353,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 }
             }
             Say($"  nose pinch stops (held within 3 m of ({pinchAt60.x:0.0}, {pinchAt60.z:0.0})): {pinch60}");
+            if (Rw62 && seed == 1 && !only3) yield return Extras62(plan.Select(q => (q.name, q.outP, q.homeP)).ToList(), hb);
             if (seed == 1) yield return Point3_60(trees);
 
             // the map file and the plan lines

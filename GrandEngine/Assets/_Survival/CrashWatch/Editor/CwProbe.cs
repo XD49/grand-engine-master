@@ -54,7 +54,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void Step()
         {
             if (!running) return;
-            if (EditorApplication.timeSinceStartup - t0 > (Cw60 ? 6600 : Cw59 ? 4200 : Cw30 || Cw40 || Cw55 || Cw41 || Cw42 || Cw43 ? 3000 : 1500)) { Say("TIMEOUT"); Done(2); return; }
+            if (EditorApplication.timeSinceStartup - t0 > (Cw60 ? (Rw62 ? 9000 : 6600) : Cw59 ? 4200 : Cw30 || Cw40 || Cw55 || Cw41 || Cw42 || Cw43 ? 3000 : 1500)) { Say("TIMEOUT"); Done(2); return; }
             if (stop22) { if (EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode) return; stop22 = false; Next22(); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return;
             try { if (Cw30 || Cw40 || Cw55 || Cw41 || Cw42 || Cw43 || Cw60) GE.Survival.Loop.EditorTools.GateInput.Tick(); if (PatrolNight || Cw34 || Cw35) Guard(); if (Cw35) Keep35(); var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
