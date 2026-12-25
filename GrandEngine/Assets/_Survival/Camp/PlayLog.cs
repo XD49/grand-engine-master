@@ -34,7 +34,7 @@ namespace GE.Survival.Camp
             if (!Human) { enabled = false; return; }
             live = this;
             ns = GetComponent<NightScene>(); rig = GetComponent<WoodFireRig>(); ex = GetComponent<Expedition>();
-            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playlog/")); Directory.CreateDirectory(dir);
+            var dir = Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playlog/")) : Path.Combine(Application.persistentDataPath, "playlog/"); Directory.CreateDirectory(dir);
             path = dir + System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture) + "_Survival_Loop.csv";
             w = new StreamWriter(path, false, new UTF8Encoding(false)) { AutoFlush = true };
             w.WriteLine("kind,play_s,clock,x,z,fire_m,feels_c,cold_reserve,stamina,fire_kw,carried_kg,light,height_above_camp_m,phase,event");
