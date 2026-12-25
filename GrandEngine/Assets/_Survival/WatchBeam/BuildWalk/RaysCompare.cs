@@ -8,11 +8,12 @@ namespace GE.Survival.WatchBeam
     // The copies do not melt the snow, their wood does not roll, no snow falls. The fire's own steps (0.1 s) and rules are the game's.
     public sealed class RaysCompare : MonoBehaviour
     {
+        static float feedCm = 11f, feedS = 45f, feedWide = 0.25f; static int feedMost = 999; // -gefeed <cm>,<every s>,<how far from the middle, m>,<at most so many>
         static string save, to; TerrainOne T; OneRig O;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Begin()
         {
-            var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-gerays"); if (i < 0 || i + 2 >= a.Length) return; save = a[i + 1]; to = a[i + 2]; Directory.CreateDirectory(to);
+            var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-gerays"); if (i < 0 || i + 2 >= a.Length) return; save = a[i + 1]; to = a[i + 2]; int k = System.Array.IndexOf(a, "-gefeed"); if (k > 0) { var v = a[k + 1].Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); feedCm = v[0]; feedS = v[1]; feedWide = v[2]; feedMost = (int)v[3]; } Directory.CreateDirectory(to);
             CrashWatchRig.ForceOn = true; Application.runInBackground = true; var g = new GameObject("rays compare"); DontDestroyOnLoad(g); g.AddComponent<RaysCompare>();
         }
         void Say(string s) { Debug.Log("RAYS " + s); File.AppendAllText(Path.Combine(to, "facts.txt"), s + "\n"); }
@@ -48,7 +49,7 @@ namespace GE.Survival.WatchBeam
             }
             float WindRays(Vector3 p) => SnowRig.Rays(f0, gd, p, windTo, f0.fireRayLowM, f0.fireRayHighM, snow.WallCollider, walls, share);
             var all = new[] { New("as it is", 0, 0f, 0f), New("as it is, asked 1 s later", 0, 0f, 1f), New("spread, 2 a step", 2, 4f, 0f), New("spread, 1 a step", 1, 4f, 0f), New("every step", 0, 0f, 0f) };
-            float turn = Mathf.Round(night / 3f), wallAt = Mathf.Round(night * 2f / 3f), feedEvery = 45f; int nSteps = Mathf.RoundToInt(night / 0.1f), feeds = 0; GameObject wall = null; var rows = new List<string>(); long tick = Stopwatch.GetTimestamp();
+            float turn = Mathf.Round(night / 3f), wallAt = Mathf.Round(night * 2f / 3f), feedEvery = feedS; int nSteps = Mathf.RoundToInt(night / 0.1f), feeds = 0; GameObject wall = null; var rows = new List<string>(); long tick = Stopwatch.GetTimestamp();
             for (int i = 0; i < nSteps; i++)
             {
                 now = i * 0.1f; windMs = Mathf.Max(0f, 6f + 1.5f * Mathf.Sin(now * 0.21f) + 1.0f * Mathf.Sin(now * 0.83f + 1f));
@@ -58,10 +59,10 @@ namespace GE.Survival.WatchBeam
                     wall = new GameObject("compare wall"); wall.hideFlags = HideFlags.DontSave; var bc = wall.AddComponent<BoxCollider>(); var up = new Vector3(-windTo.x, 0f, -windTo.y); var w = at + up * (hot0R(from, at) + 1f); w.y = gd.SurfaceHeight(w.x, w.z) + 0.8f;
                     wall.transform.SetPositionAndRotation(w, Quaternion.LookRotation(up)); bc.size = new Vector3(5f, 2.2f, 0.4f); Physics.SyncTransforms(); walls.Add(bc); share[bc] = 1f; Say($"{now:0} s: a wall 5 m long and 1.9 m high, {new Vector2(w.x - at.x, w.z - at.z).magnitude:0.0} m upwind of the fire's middle");
                 }
-                if (i > 0 && i % Mathf.RoundToInt(feedEvery / 0.1f) == 0)
+                if (i > 0 && feeds < feedMost && i % Mathf.RoundToInt(feedEvery / 0.1f) == 0)
                 {
-                    feeds++; var dir = Quaternion.Euler(0f, feeds * 53f, 0f) * Vector3.forward; float y = gd.SurfaceHeight(at.x, at.z) + 0.15f; var m = new Vector3(at.x, Mathf.Max(y, at.y), at.z) + Quaternion.Euler(0f, feeds * 97f, 0f) * Vector3.forward * 0.25f;
-                    foreach (var c in all) { var p = c.F.MakeOf("log", 11f, 0.6f, 0.15f, m - dir * 0.3f, m + dir * 0.3f); p.Id = 1000000 + feeds; c.F.Pieces.Add(p); }
+                    feeds++; var dir = Quaternion.Euler(0f, feeds * 53f, 0f) * Vector3.forward; float y = gd.SurfaceHeight(at.x, at.z) + 0.15f; var m = new Vector3(at.x, Mathf.Max(y, at.y), at.z) + Quaternion.Euler(0f, feeds * 97f, 0f) * Vector3.forward * (feedWide <= 0.3f ? feedWide : feedWide * Mathf.Sqrt((feeds % 24) / 24f));
+                    foreach (var c in all) { var p = c.F.MakeOf("log", feedCm, 0.6f, 0.15f, m - dir * 0.3f, m + dir * 0.3f); p.Id = 1000000 + feeds; c.F.Pieces.Add(p); }
                 }
                 foreach (var c in all)
                 {
@@ -75,7 +76,7 @@ namespace GE.Survival.WatchBeam
                 if (i % 600 == 0) { var g = Big(all[0].F); Say($"{now:0} s, wind {windMs:0.0}: " + string.Join(" | ", all.Select(c => $"{c.Name}: {Kg(c.F):0.000} kg, {Kw(c.F):0.00} kW, {(c.Has ? c.Yes ? "lasts" : "will not last" : "no fire")} {c.Left:0} s"))); }
                 if ((Stopwatch.GetTimestamp() - tick) * 1000.0 / Stopwatch.Frequency > 200) { yield return null; tick = Stopwatch.GetTimestamp(); }
             }
-            Say($"{feeds} logs laid on, one every {feedEvery:0} s; {all[0].Line.Count} readings, one a second");
+            Say($"{feeds} logs of {feedCm:0} cm laid on, one every {feedEvery:0} s, up to {feedWide:0.0} m from the middle; {all[0].Line.Count} readings, one a second");
             foreach (var c in all)
             {
                 foreach (var (b, what) in new[] { (all[0], "as it is"), (all[4], "every step") })
