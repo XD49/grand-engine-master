@@ -1,0 +1,29 @@
+night_clean.sav: loaded (debug save)
+the fire: 20.5 kW, 16 pieces within 4.6 m, 1.7 kg; the night 600 s; wind eats x(1 + 0.25 per m/s)
+0 s, wind 6.8: as it is: 1.709 kg, 24.96 kW, will not last 72 s | as it is, asked 1 s later: 1.709 kg, 24.96 kW, will not last 72 s | spread, 2 a step: 1.709 kg, 24.96 kW, will not last 72 s | spread, 1 a step: 1.709 kg, 24.96 kW, will not last 72 s | every step: 1.709 kg, 24.96 kW, will not last 72 s
+60 s, wind 6.6: as it is: 2.472 kg, 14.21 kW, will not last 112 s | as it is, asked 1 s later: 2.472 kg, 14.21 kW, will not last 112 s | spread, 2 a step: 2.472 kg, 14.21 kW, will not last 112 s | spread, 1 a step: 2.472 kg, 14.21 kW, will not last 112 s | every step: 2.472 kg, 14.21 kW, will not last 112 s
+120 s, wind 6.2: as it is: 3.400 kg, 7.67 kW, lasts 496 s | as it is, asked 1 s later: 3.400 kg, 7.67 kW, lasts 496 s | spread, 2 a step: 3.400 kg, 7.67 kW, lasts 496 s | spread, 1 a step: 3.400 kg, 7.67 kW, lasts 496 s | every step: 3.400 kg, 7.67 kW, lasts 496 s
+180 s, wind 5.8: as it is: 4.346 kg, 8.12 kW, lasts 436 s | as it is, asked 1 s later: 4.346 kg, 8.12 kW, lasts 436 s | spread, 2 a step: 4.346 kg, 8.12 kW, lasts 436 s | spread, 1 a step: 4.346 kg, 8.12 kW, lasts 436 s | every step: 4.346 kg, 8.12 kW, lasts 436 s
+200 s: the wind turns by 90 degrees
+240 s, wind 5.4: as it is: 5.141 kg, 14.33 kW, lasts 376 s | as it is, asked 1 s later: 5.143 kg, 14.34 kW, lasts 376 s | spread, 2 a step: 5.141 kg, 14.33 kW, lasts 376 s | spread, 1 a step: 5.141 kg, 14.33 kW, lasts 376 s | every step: 5.141 kg, 14.33 kW, lasts 376 s
+300 s, wind 5.3: as it is: 5.692 kg, 19.46 kW, lasts 316 s | as it is, asked 1 s later: 5.694 kg, 19.46 kW, lasts 316 s | spread, 2 a step: 5.692 kg, 19.46 kW, lasts 316 s | spread, 1 a step: 5.692 kg, 19.46 kW, lasts 316 s | every step: 5.692 kg, 19.46 kW, lasts 316 s
+360 s, wind 5.3: as it is: 6.089 kg, 23.69 kW, lasts 256 s | as it is, asked 1 s later: 6.090 kg, 23.70 kW, lasts 256 s | spread, 2 a step: 6.089 kg, 23.69 kW, lasts 256 s | spread, 1 a step: 6.089 kg, 23.69 kW, lasts 256 s | every step: 6.089 kg, 23.69 kW, lasts 256 s
+400 s: a wall 5 m long and 1.9 m high, 1.6 m upwind of the fire's middle
+420 s, wind 5.6: as it is: 5.393 kg, 20.01 kW, lasts 196 s | as it is, asked 1 s later: 5.383 kg, 19.98 kW, lasts 196 s | spread, 2 a step: 5.393 kg, 20.01 kW, lasts 196 s | spread, 1 a step: 5.393 kg, 20.01 kW, lasts 196 s | every step: 5.393 kg, 20.01 kW, lasts 196 s
+480 s, wind 6.0: as it is: 5.144 kg, 19.40 kW, lasts 136 s | as it is, asked 1 s later: 5.134 kg, 19.37 kW, lasts 136 s | spread, 2 a step: 5.144 kg, 19.40 kW, lasts 136 s | spread, 1 a step: 5.143 kg, 19.40 kW, lasts 136 s | every step: 5.144 kg, 19.40 kW, lasts 136 s
+540 s, wind 6.5: as it is: 4.902 kg, 18.79 kW, lasts 76 s | as it is, asked 1 s later: 4.893 kg, 18.77 kW, lasts 76 s | spread, 2 a step: 4.902 kg, 18.79 kW, lasts 76 s | spread, 1 a step: 4.902 kg, 18.79 kW, lasts 76 s | every step: 4.902 kg, 18.79 kW, lasts 76 s
+6 logs of 7 cm laid on, one every 60 s, up to 0.3 m from the middle; 600 readings, one a second
+DIFF 'as it is' against 'every step': wood at most 0.000 kg, at dawn +0.000 kg; heat at most 0.00 kW, mean 0.000; the answer differs in 0 of 60 counts, the time left by at most 0 s
+COST 'as it is': 867 places asked, at most 3 in one step; rays at most 2.87 ms a step, 0.024 on the mean; the whole step at most 7.02 ms, 0.199 on the mean; the answer turned 1 times
+DIFF 'as it is, asked 1 s later' against 'as it is': wood at most 0.010 kg, at dawn -0.009 kg; heat at most 8.57 kW, mean 0.030; the answer differs in 0 of 60 counts, the time left by at most 0 s
+DIFF 'as it is, asked 1 s later' against 'every step': wood at most 0.010 kg, at dawn -0.009 kg; heat at most 8.57 kW, mean 0.030; the answer differs in 0 of 60 counts, the time left by at most 0 s
+COST 'as it is, asked 1 s later': 869 places asked, at most 3 in one step; rays at most 3.68 ms a step, 0.023 on the mean; the whole step at most 3.76 ms, 0.195 on the mean; the answer turned 1 times
+DIFF 'spread, 2 a step' against 'as it is': wood at most 0.000 kg, at dawn +0.000 kg; heat at most 0.00 kW, mean 0.000; the answer differs in 0 of 60 counts, the time left by at most 0 s
+DIFF 'spread, 2 a step' against 'every step': wood at most 0.000 kg, at dawn +0.000 kg; heat at most 0.00 kW, mean 0.000; the answer differs in 0 of 60 counts, the time left by at most 0 s
+COST 'spread, 2 a step': 867 places asked, at most 2 in one step; rays at most 3.55 ms a step, 0.023 on the mean; the whole step at most 3.76 ms, 0.194 on the mean; the answer turned 1 times
+DIFF 'spread, 1 a step' against 'as it is': wood at most 0.000 kg, at dawn +0.000 kg; heat at most 1.55 kW, mean 0.003; the answer differs in 0 of 60 counts, the time left by at most 0 s
+DIFF 'spread, 1 a step' against 'every step': wood at most 0.000 kg, at dawn +0.000 kg; heat at most 1.55 kW, mean 0.003; the answer differs in 0 of 60 counts, the time left by at most 0 s
+COST 'spread, 1 a step': 866 places asked, at most 2 in one step; rays at most 3.67 ms a step, 0.025 on the mean; the whole step at most 4.04 ms, 0.197 on the mean; the answer turned 1 times
+DIFF 'every step' against 'as it is': wood at most 0.000 kg, at dawn +0.000 kg; heat at most 0.00 kW, mean 0.000; the answer differs in 0 of 60 counts, the time left by at most 0 s
+COST 'every step': 17322 places asked, at most 3 in one step; rays at most 9.12 ms a step, 0.467 on the mean; the whole step at most 9.55 ms, 0.645 on the mean; the answer turned 1 times
+done
