@@ -37,19 +37,34 @@ namespace GE.Survival.Core
         }
         const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
 
-        // at most one sheet a frame, the one with the most waiting tiles
+        // at most one sheet a frame, the one with the most waiting tiles. LOAD-1: thousands of tiles wait after a load; looking through them
+        // took 4-6 ms, so the look goes on over as many frames as it needs, LookMs in each, and what it found is used up before the next
+        const float LookMs = 0.6f; readonly List<MeshFilter> look = new List<MeshFilter>(); int lookAt; bool found;
         public void Tick(float tileM)
         {
             LastMs = 0f; if (loose.Count == 0) return; float now = Time.time;
-            foreach (var l in ready.Values) { l.Clear(); spare.Push(l); } ready.Clear();
-            foreach (var kv in loose)
+            if (found && Join(now)) return;
+            if (found || look.Count == 0) { found = false; foreach (var l in ready.Values) { l.Clear(); spare.Push(l); } ready.Clear(); look.Clear(); look.AddRange(loose.Keys); lookAt = 0; }
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(), most = (long)(LookMs * 0.001 * System.Diagnostics.Stopwatch.Frequency);
+            while (lookAt < look.Count)
             {
-                if (now - kv.Value < StillS || !kv.Key) continue; var c = kv.Key.sharedMesh.bounds.center; var k = new Vector2Int(Mathf.FloorToInt(c.x / (tileM * Span)), Mathf.FloorToInt(c.z / (tileM * Span)));
-                if (!ready.TryGetValue(k, out var l)) ready[k] = l = spare.Count > 0 ? spare.Pop() : new List<MeshFilter>(); l.Add(kv.Key);
+                if ((lookAt & 31) == 31 && System.Diagnostics.Stopwatch.GetTimestamp() - t0 > most) { lookAt++; Look(look[lookAt - 1], now, tileM); return; }
+                Look(look[lookAt++], now, tileM);
             }
+            look.Clear(); found = true; Join(now);
+        }
+        void Look(MeshFilter mf, float now, float tileM)
+        {
+                if (!mf || !loose.TryGetValue(mf, out float at) || now - at < StillS) return; var c = mf.sharedMesh.bounds.center; var k = new Vector2Int(Mathf.FloorToInt(c.x / (tileM * Span)), Mathf.FloorToInt(c.z / (tileM * Span)));
+                if (!ready.TryGetValue(k, out var l)) ready[k] = l = spare.Count > 0 ? spare.Pop() : new List<MeshFilter>(); l.Add(mf);
+        }
+        bool Join(float now)
+        {
             List<MeshFilter> best = null; Vector2Int at = default;
             foreach (var kv in ready) { sheets.TryGetValue(kv.Key, out var s); if (s != null ? now - s.At < StillS : kv.Value.Count < 2) continue; if (best == null || kv.Value.Count > best.Count) { best = kv.Value; at = kv.Key; } }
-            if (best != null) Make(at, best);
+            if (best == null) return false; ready.Remove(at);
+            best.RemoveAll(m => !m || !loose.TryGetValue(m, out float t) || now - t < StillS); if (best.Count > 0) Make(at, best); // trodden or gone since the look
+            best.Clear(); spare.Push(best); return true;
         }
 
         void Make(Vector2Int at, List<MeshFilter> more)
@@ -87,7 +102,7 @@ namespace GE.Survival.Core
         // the checks' before/after: every tile by itself again, with nothing rebuilt
         public void Apart(bool on) { apart = on; foreach (var s in sheets.Values) s.Mr.enabled = !on; foreach (var mf in slots.Keys) if (mf) mf.GetComponent<MeshRenderer>().enabled = on; }
         public void Show(bool on) { drawn = on; foreach (var s in sheets.Values) s.Go.SetActive(on); }
-        public void Clear() { foreach (var mf in slots.Keys) if (mf) mf.GetComponent<MeshRenderer>().enabled = true; foreach (var s in sheets.Values) Kill(s); sheets.Clear(); slots.Clear(); loose.Clear(); ready.Clear(); }
+        public void Clear() { foreach (var mf in slots.Keys) if (mf) mf.GetComponent<MeshRenderer>().enabled = true; foreach (var s in sheets.Values) Kill(s); sheets.Clear(); slots.Clear(); loose.Clear(); ready.Clear(); look.Clear(); found = false; }
         static void Kill(Sheet s) { if (Application.isPlaying) { Object.Destroy(s.Mesh); Object.Destroy(s.Go); } else { Object.DestroyImmediate(s.Mesh); Object.DestroyImmediate(s.Go); } }
     }
 }
