@@ -1,0 +1,18 @@
+---
+name: biomes-by-rule-in-four-tiers
+description: 25 Dec DECIDED - biomes placed by rule + seed only (no chance); 4 tiers by far AND high are the base; sub-biomes inside each tier with different resources; far part of tier 1 harder; outposts + monorail later
+metadata:
+  type: project
+---
+
+Director, 25 Dec 2026, on LD-TIERS-1 items 8+9 (maps rule_and_seed1.png / rule_cell_seed1.png):
+
+1. **No chance.** "I think it should be by rule only. And we random it only with seed. So it position change but dont need chances. I dont want people to feel they need to luck to start good map." Every seed has every biome; the seed moves positions only.
+2. **He likes the look of the 4 tiers** (rule AND: far enough AND high enough; steps tried 1.5/3/4.5 km and 95/191/286 m). It is the BASE layer.
+3. **Sub-biomes inside each tier**, fine-tuned later: "Some might be same difficulty but have different resources. Like Minecraft."
+4. **Tier 1 is very big**, so its far part also has harder enemies.
+5. Biomes with different resources later ask for automated transport: an outpost in each biome and a monorail train bringing resources to the main home (fits [[train-system-approved]], [[valheim-world-size]] outposts).
+
+The Lead's alternative (look by height, enemies by distance as two free layers) was NOT taken as such; his version = 4 tiers as base, then sub-biomes and distance-harder enemies inside a tier.
+
+**How to apply:** world gen = (a) land, (b) 4 tier base by rule, (c) sub-biomes per tier by rule with a guaranteed count per seed, (d) boss biome per tier ([[stage-unlock-is-a-boss]]). Never roll whether something exists. Recount on the massif ([[giant-is-a-massif]]). Related: [[two-tracks-up-and-out]], [[biomes-are-a-system]].
