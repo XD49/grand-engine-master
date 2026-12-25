@@ -59,6 +59,7 @@ namespace GE.Survival.CrashWatch
                 foreach (var t in gr.Rocks) Rocks.Remove(t); foreach (var g in gr.Made) if (g) Object.Destroy(g); Groups.RemoveAt(k); LateOut += gr.Rocks.Count; why[6]++;
                 Debug.Log($"CRASHWATCH cover rocks: a group of {gr.Rocks.Count} taken away {Time.time - laidT:0} s after the lay: {by} stands on its spot (it came after the rocks); the group stood {(r.SpawnAt - gr.Spot).magnitude:0} m from the wake spot; {Rocks.Count} rocks stand");
             }
+            if (looked == 3) { double sx = 0, sz = 0; long h = 17; foreach (var t in Rocks) { if (!t) continue; var p = t.position; sx += p.x; sz += p.z; h = h * 31 + Mathf.RoundToInt(p.x * 100f); h = h * 31 + Mathf.RoundToInt(p.z * 100f); } Debug.Log($"CRASHWATCH cover rocks settled 15 s after the lay: {Rocks.Count} rocks in {Groups.Count} groups; the sum of their places ({sx:0.00}, {sz:0.00}); places code {h}"); }
         }
 
         // ---- LD-ROCK-1 (Level Designer, approved 12-24): the rule for rocks to hide behind, from the seed alone ----
@@ -135,7 +136,7 @@ namespace GE.Survival.CrashWatch
                 var toEye = r.EyeAt - gr.Spot; toEye.y = 0f; toEye.Normalize();
                 toEye = Quaternion.Euler(0f, (H01(seed, gr.Cx, gr.Cz, gr.K, 5) * 2f - 1f) * 30f, 0f) * toEye; // a long side to the Watcher, plus or minus 30 degrees
                 var away = -toEye; var along = Vector3.Cross(Vector3.up, away); var set = Kinds[gr.Kind]; float mx = 0f, my = 0f; foreach (var m in set) { mx += m.x; my += m.y; } mx /= set.Length; my /= set.Length; // the middle of the whole group on the spot
-                bool clear = true; foreach (var c in Physics.OverlapSphere(gr.Spot + Vector3.up * 1.5f, 8f, ~0, QueryTriggerInteraction.Ignore)) if (!c.name.StartsWith("Chunk") && !(c.name.StartsWith("CoverRock") && !c.transform.IsChildOf(root)) /* SLEEPER-FIX-1: the last lay's rocks, going away this frame, are not "something standing" (a new start laid 5 rocks for 73) */) { clear = false; whyName = c.name; break; }
+                bool clear = true; foreach (var c in Physics.OverlapSphere(gr.Spot + Vector3.up * 1.5f, 8f, ~0, QueryTriggerInteraction.Ignore)) if (!c.name.StartsWith("Chunk") && c.name != "marker" /* 12-25 (the office's find): a frozen body's rifle pole has no collider, but the one it is made with lives to the end of its frame; seeing it or not made the same seed lay 70 or 67 rocks */ && !(c.name.StartsWith("CoverRock") && !c.transform.IsChildOf(root)) /* SLEEPER-FIX-1: the last lay's rocks, going away this frame, are not "something standing" (a new start laid 5 rocks for 73) */) { clear = false; whyName = c.name; break; }
                 if (!clear) { why[6]++; continue; } int child0 = root.childCount; // something of the world already stands here (a tree, a find): the rule does not know them
                 foreach (var m in set)
                 {

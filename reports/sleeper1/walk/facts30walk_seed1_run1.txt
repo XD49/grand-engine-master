@@ -13,34 +13,26 @@
   the wreck's matches: 3 in the pack before the search, 5 after
   ok   2: a tap of F at the nearest ammunition case ('the hold', 5 m off) gives magazines (1 to 2 spare; 'took 1 rifle magazine, powder tin (2 spare)')
   ok   2: hold F on the crewman gives the matches (5 in the pack)
-  walk 30 s: 75 m from the crash, 285 m to go; warmth 87, health 100, stamina 50; wet 0.00, speed 2.7 m/s; it is 12:34
-  walk 60 s: 150 m from the crash, 210 m to go; warmth 83, health 100, stamina 22; wet 0.00, speed 1.8 m/s; it is 12:52
-  74 s: on ice at (2, 41), 171 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.00, warmth 78
-  76 s: in open water at (1, 46), 175 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.02, warmth 78
-  76 s: on ice at (0, 46), 176 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.05, warmth 78
-  78 s: in open water at (1, 55), 185 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.05, warmth 77
-  79 s: on ice at (1, 56), 185 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.05, warmth 77
-  79 s: on land at (1, 57), 186 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.05, warmth 76
-  79 s: in open water at (1, 57), 186 m from the crash: water 0.04 m deep, ice 0.05 m thick, wet 0.05, warmth 76
-  79 s: on ice at (1, 57), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.05, warmth 76
-  79 s: on land at (2, 58), 187 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.05, warmth 76
-  79 s: in open water at (2, 58), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.05, warmth 76
-  79 s: on ice at (2, 58), 188 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.05, warmth 76
-  79 s: on land at (2, 58), 188 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.05, warmth 76
-  80 s: in open water at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.05, warmth 76
-  80 s: on land at (3, 59), 189 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.05, warmth 76
-  walk 90 s: 209 m from the crash, 151 m to go; warmth 72, health 100, stamina 15; wet 0.03, speed 2.2 m/s; it is 13:10
-  walk 120 s: 242 m from the crash, 119 m to go; warmth 62, health 100, stamina 30; wet 0.00, speed 1.1 m/s; it is 13:28
+  walk 30 s: 76 m from the crash, 285 m to go; warmth 87, health 100, stamina 50; wet 0.00, speed 2.7 m/s; it is 12:34
+  walk 60 s: 151 m from the crash, 210 m to go; warmth 83, health 100, stamina 22; wet 0.00, speed 1.8 m/s; it is 12:52
+  74 s: on ice at (2, 41), 171 m from the crash: water 0.00 m deep, ice 0.06 m thick, wet 0.00, warmth 78
+  79 s: on land at (2, 58), 187 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.00, warmth 77
+  79 s: in open water at (2, 58), 187 m from the crash: water 0.02 m deep, ice 0.04 m thick, wet 0.02, warmth 77
+  80 s: on land at (2, 58), 188 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.04, warmth 76
+  80 s: in open water at (2, 58), 188 m from the crash: water 0.03 m deep, ice 0.03 m thick, wet 0.04, warmth 76
+  80 s: on land at (3, 59), 189 m from the crash: water 0.02 m deep, ice 0.02 m thick, wet 0.04, warmth 76
+  walk 90 s: 209 m from the crash, 151 m to go; warmth 73, health 100, stamina 15; wet 0.02, speed 2.3 m/s; it is 13:10
+  walk 120 s: 242 m from the crash, 119 m to go; warmth 63, health 100, stamina 30; wet 0.00, speed 1.1 m/s; it is 13:28
   walk 150 s: 286 m from the crash, 75 m to go; warmth 51, health 100, stamina 12; wet 0.00, speed 0.9 m/s; it is 13:46
-  walk 180 s: 299 m from the crash, 62 m to go; warmth 37, health 100, stamina 6; wet 0.00, speed 6.5 m/s; it is 14:04
-  walk 210 s: 325 m from the crash, 35 m to go; warmth 20, health 100, stamina 21; wet 0.00, speed 1.9 m/s; it is 14:22
-  ok   3: he walks from the crash to sleeper 1: 401 m in 229 s (1.7 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 14:33
+  walk 180 s: 299 m from the crash, 62 m to go; warmth 37, health 100, stamina 6; wet 0.00, speed 9.8 m/s; it is 14:04
+  walk 210 s: 325 m from the crash, 35 m to go; warmth 21, health 100, stamina 19; wet 0.00, speed 1.9 m/s; it is 14:22
+  ok   3: he walks from the crash to sleeper 1: 399 m in 230 s (1.7 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.04 m, wettest 0.04; it is 14:33
   the Watcher's gaze on the way: state Wandering, in its light False; the patrol: 3 alive; the raid clock is not running
   ok   4: a tree he can fell stands within 150 m of the sleeper (27 m from it, 31 cm thick, 8.5 m tall, 14 strikes)
-  ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 43 s, 0 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+  ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 43 s, 1 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
   ok   5: F takes a piece of the felled tree (a thin tree, 2.1 m, 12.9 kg, in his arms)
-  FAIL 5: he carries it 38 m to the sleeper's fire in 6 s and sets it down there (still his at the fire True; it lies 33.0 m from the fire spot; the rifle was on his back meanwhile True; 'set the thin tree down')
-DIED in 'carrying wood to the fire': cause 'the machines tore you down'; where: (10, 204), 333 m from the crash, 32 m from the sleeper; the nearest machine was 3.0 m, 3 alive; warmth 100 after the wake
+  FAIL 5: he carries it 38 m to the sleeper's fire in 5 s and sets it down there (still his at the fire True; it lies 34.5 m from the fire spot; the rifle was on his back meanwhile True; 'set the thin tree down')
+DIED in 'carrying wood to the fire': cause 'you froze'; where: (9, 203), 333 m from the crash, 33 m from the sleeper; the nearest machine was 3.0 m, 2 alive; warmth 100 after the wake
   after the wake: he stands 0 m from the crash; the raid clock is not running; the sleeper: thaw 0.00, taken False, the core on the snow False; core rows in the pack 0; the pack holds 1 things
   ok   his death ends the raid clock
-RESULT cw30 seed 1 run 1: DEAD (in 'carrying wood to the fire': the machines tore you down); 1 FAILED; stuck 0 times; walked 470 m
+RESULT cw30 seed 1 run 1: DEAD (in 'carrying wood to the fire': you froze); 1 FAILED; stuck 0 times; walked 466 m

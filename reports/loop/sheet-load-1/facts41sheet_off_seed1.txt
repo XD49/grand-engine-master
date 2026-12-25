@@ -1,3 +1,4 @@
+FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
 === SHEET-LOAD-1, seed 1: WITHOUT the file ===
   the clock as the gate begins: 20:01 (the crash starts at 20)
 --- the homes: 101 numbers in 105 homes ---

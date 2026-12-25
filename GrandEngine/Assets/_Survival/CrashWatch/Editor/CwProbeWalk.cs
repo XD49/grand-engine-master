@@ -71,6 +71,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             return pick;
         }
         // walk (or run) to a point by W, Left Shift and the mouse, looking where he goes. Ends: there, out of time, dead, or `stop` says so
+        static float trace30 = -9f;
         static IEnumerator Go30(Vector3 to, float within, float maxS, bool run, bool shy = false, System.Func<bool> stop = null, Vector3? line = null)
         {
             var r = CrashWatchRig.I; var cam = T.Camera; var pl = T.Player.transform;
@@ -96,6 +97,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Aim30(cam, me + h * 20f + Vector3.up * 1.2f, 30f);
                 float ey = Mathf.Abs(Mathf.DeltaAngle(cam.Yaw, Mathf.Atan2(h.x, h.z) * Mathf.Rad2Deg));
                 GateInput.Hold(Key.W, ey < (dist < 2.5f ? (dist < 0.8f ? 25f : 12f) : 50f));
+                if (phase30 == "taking the axe" && Time.time - trace30 > 2f) { trace30 = Time.time; var cc = pl.GetComponent<CharacterController>(); Say($"  trace: t {Time.time - t0:0.0} s, him ({me.x:0.00}, {me.y:0.00}, {me.z:0.00}), {dist:0.00} m to the point, his camera's yaw {cam.Yaw:0}, wanted {Mathf.Atan2(h.x, h.z) * Mathf.Rad2Deg:0} (off {ey:0}), W down {GateInput.Down(Key.W)}, speed {(cc ? Flat(cc.velocity).magnitude : -1f):0.00} m/s, time scale {Time.timeScale:0.00}, the death stop {CrashWatchDeath.Stopped}, a restart busy {CrashWatchRestart.Busy}, cursor {Cursor.lockState}, taken {GE.Survival.Core.CursorGate.Locked}, input on {(Object.FindAnyObjectByType<GE.Survival.Core.WalkerInput>() ? Object.FindAnyObjectByType<GE.Survival.Core.WalkerInput>().enabled : false)}, pack shown {Object.FindAnyObjectByType<LoopInventory>().PackShown}, mouse devices {UnityEngine.InputSystem.InputSystem.devices.Count(dv => dv is UnityEngine.InputSystem.Mouse)}, current is the gate's {UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.name.StartsWith("GateMouse")}"); }
                 if (Time.time - stuckT > 3f)
                 {   // W held and not 0.3 m moved in 3 s: a jump, then a way round
                     if (Flat(me - stuckAt).magnitude < 0.3f && GateInput.Down(Key.W))
@@ -178,10 +180,12 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator Died30(SwarmSleeper sl, LoopInventory inv, bool carried)
         {
             GateInput.Mouse(false); foreach (var k in new[] { Key.W, Key.LeftShift, Key.F, Key.R }) GateInput.Hold(k, false);
-            var r = CrashWatchRig.I; var pl = T.Player.transform; var at = pl.position; Nearest30(at, out float bd); var rig = Rig30; int alive = rig ? rig.Alive : 0;
+            var r = CrashWatchRig.I; var pl = T.Player.transform; var at = pl.position; Nearest30(at, out float bd); var rig = Rig30; int alive = rig ? rig.Alive : 0; var slAt = sl.transform.position; var spawn = r.SpawnAt;
             string cause = cb30.Cause ?? ""; float t = Time.time; while (cb30.Deaths == deaths30 && Time.time - t < 25f) { if (string.IsNullOrEmpty(cause)) cause = cb30.Cause ?? ""; yield return null; }
             if (string.IsNullOrEmpty(cause)) cause = cb30.Cause ?? "no cause given";
             yield return Seconds(2f); var rc = RaidClock.I;
+            // since 0b3b40d4e a death restarts the world by itself: the sleeper, the pack and the body of the dead world are gone then, and the restart gate (cw36) checks the fresh one
+            if (!sl || !pl) { Say($"DIED in '{phase30}': cause '{cause}'; where: ({at.x:0}, {at.z:0}), {Flat(at - spawn).magnitude:0} m from the crash, {Flat(at - slAt).magnitude:0} m from the sleeper; the nearest machine was {(bd > 1e8f ? "none" : bd.ToString("0.0") + " m")}, {alive} alive"); Say("  the world restarted by itself after the death (the gate cw36 checks the fresh world); the walk ends here"); End30("DEAD", $"in '{phase30}': {cause}"); yield break; }
             Say($"DIED in '{phase30}': cause '{cause}'; where: ({at.x:0}, {at.z:0}), {Flat(at - r.SpawnAt).magnitude:0} m from the crash, {Flat(at - sl.transform.position).magnitude:0} m from the sleeper; the nearest machine was {(bd > 1e8f ? "none" : bd.ToString("0.0") + " m")}, {alive} alive; warmth {cb30.Warmth:0} after the wake");
             Say($"  after the wake: he stands {Flat(pl.position - r.SpawnAt).magnitude:0} m from the crash; the raid clock {(rc && rc.Running ? "STILL RUNS" : "is not running")}; the sleeper: thaw {sl.Thaw:0.00}, taken {sl.Taken}, the core on the snow {sl.Dropped}; core rows in the pack {inv.Inv.CountOf("core")}; the pack holds {inv.Inv.Total} things");
             Check22(!(rc && rc.Running), "his death ends the raid clock");
@@ -209,6 +213,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (!night) { O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, hour)); dayForced = $"FORCED: the clock set to {hour:00}:00 (the first night is not in this gate). "; Say($"  FORCED: the clock set from 20:00 to {hour:00}:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate"); }
             Time.captureFramerate = 30; yield return Seconds(2f);
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
+            Say($"  after the gate's click: cursor {Cursor.lockState}, taken {GE.Survival.Core.CursorGate.Locked}, batch {Application.isBatchMode}");
             Say($"  he wakes {Flat(pl.position - sp).magnitude:0.0} m from the wake spot; it is {O.Clock.Face}; warmth {cb30.Warmth:0}, health {cb30.Health:0}; the rifle {gun.InMag} + {gun.RifleMags} magazines; the pack holds {inv.Inv.Total} things, {inv.Inv.CountOf(LoopInventory.Match)} matches");
             Say($"  sleeper {pick + 1} is {Flat(sl.transform.position - sp).magnitude:0} m from the crash ({sl.transform.position.x - sp.x:0} east, {sl.transform.position.z - sp.z:0} north), {(spot0.Easy ? "easy" : "not easy")}");
             float tStart = Time.time;
@@ -223,6 +228,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             if (Dead30) { yield return Died30(sl, inv, false); yield break; }
             int axeSlot = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "axe") axeSlot = i;
+            { string bs = ""; foreach (var x in inv.Bundles) bs += x.Go ? $" [bundle at ({x.Go.position.x:0.0}, {x.Go.position.y:0.0}, {x.Go.position.z:0.0}), {Flat(x.Go.position - pl.position).magnitude:0.00} m from him, {Vector3.Angle(cam.Cam.transform.forward, x.Go.position - cam.Cam.transform.position):0} deg off his camera, {(x.Things != null ? x.Things.Count : -1)} things]" : " [a bundle with no object]"; Say($"  the last walk to it: reached {go30Ok}, '{go30Why}'"); Say($"  the axe point ({r.AxeAt.x:0.0}, {r.AxeAt.y:0.0}, {r.AxeAt.z:0.0}), him at ({pl.position.x:0.0}, {pl.position.y:0.0}, {pl.position.z:0.0}); {inv.Bundles.Count} bundles:{bs}"); }
             Check22(r.AxeTaken && axeSlot >= 0, $"1: F takes the axe by the wake spot (taken {r.AxeTaken}, bar place {axeSlot + 1}; '{W.LastSay}')");
             if (inv.Inv.Selected >= 0) { yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); yield return Seconds(0.3f); } // hands empty: the rifle
 

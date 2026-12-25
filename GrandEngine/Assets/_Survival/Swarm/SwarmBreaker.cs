@@ -114,7 +114,7 @@ namespace GE.Survival.Swarm
                 float sx = i % 2 == 0 ? -1f : 1f, sz = i < 2 ? 1f : -1f;
                 legs.Add(Box(transform, "leg", new Vector3(sx * (b.x * 0.5f + 0.1f), 0.45f, sz * b.z * 0.32f), new Vector3(0.28f, 1.1f, 0.28f), legMat));
             }
-            Whine = gameObject.AddComponent<AudioSource>(); Whine.playOnAwake = false; Whine.spatialBlend = 1f; Whine.rolloffMode = AudioRolloffMode.Linear; Whine.maxDistance = 70f; Whine.minDistance = 4f;
+            Whine = gameObject.AddComponent<AudioSource>(); Whine.playOnAwake = false; Whine.spatialBlend = 1f; Whine.rolloffMode = AudioRolloffMode.Linear; Whine.maxDistance = 70f; Whine.minDistance = 4f; GE.Survival.Core.Sfx.Own(Whine, "breaker_windup"); // SND-PULSE-2: the whine obeys the machines' factor in the 8 s after a blast
             Whine.clip = Resources.Load<AudioClip>("Sfx/breaker_windup_01");
         }
 

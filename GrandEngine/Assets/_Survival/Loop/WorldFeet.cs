@@ -58,6 +58,8 @@ namespace GE.Survival.Loop
             }
             if (!l.Ankle || !r.Ankle) return;
             var w = rig.Player; if (!body || body.gameObject != w.gameObject) body = w.GetComponent<MoveBody>();
+            // SNOW-PLATE (Lead 12-25): prints stop where he can no longer stand, whatever the move rules' number becomes (bare hands, climbing gear); 0 = the limit is off
+            if (body && body.Prints && body.Settings && body.Prints.SteepDeg > 0f) { float top = Mathf.Max(body.Settings.slope.walkCapDeg, body.Settings.climb.handsToDeg); if (top > 0f) body.Prints.SteepDeg = top; }
             float dt = Time.deltaTime; if (dt <= 0f) return;
             bool onFeet = w.Grounded && !mix.Climbing && !mix.ClimbExiting && !(rig.Free && rig.Free.OnWall) && !mix.Dead;
             float low = Mathf.Min(l.Toe.position.y, r.Toe.position.y);

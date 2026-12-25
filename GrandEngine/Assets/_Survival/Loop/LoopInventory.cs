@@ -100,9 +100,9 @@ namespace GE.Survival.Loop
             if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld && !PutStone()) rig.QTap(); qDownAt = -1f; }
             if (kb.gKey.wasPressedThisFrame) { int h0 = rig.Hands.Count; rig.ThrowTop(); if (rig.Hands.Count < h0) { LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.Throw, one.Valley.Player.transform.position + Vector3.up); } }
             if (kb.cKey.wasPressedThisFrame && Inv.CountOf(Match) > 0) StrikeMatch();
-            if (kb.iKey.wasPressedThisFrame) rig.DebugShown = !rig.DebugShown;
-            if (kb.f3Key.wasPressedThisFrame) one.Snow.InfoRowsShown = !one.Snow.InfoRowsShown;
-            if (kb.hKey.wasPressedThisFrame) { rig.FullHelp = !rig.FullHelp; if (one.Dig) one.Dig.HideHud = !rig.FullHelp; }
+            if (GE.Survival.Core.OldHud.Tests && kb.iKey.wasPressedThisFrame) rig.DebugShown = !rig.DebugShown;
+            if (GE.Survival.Core.OldHud.Tests && kb.f3Key.wasPressedThisFrame) one.Snow.InfoRowsShown = !one.Snow.InfoRowsShown;
+            if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { rig.FullHelp = !rig.FullHelp; if (one.Dig) one.Dig.HideHud = !rig.FullHelp; }
             // TIER-0 point 5: Tab opens and closes the pack (B no longer does; Tab no longer swaps the hold mode: the mover is picked by
             // the weight, and the hold bench keeps its own debug override, F3 then Tab, there only)
             if (kb.tabKey.wasPressedThisFrame) { PackShown = !PackShown; pickA = -1; Cursor.lockState = PackShown ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = PackShown; }

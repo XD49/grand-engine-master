@@ -401,3 +401,703 @@ seed3_cw18_bench_route_a.png: fight spot 1, the bench stack by the hold: from hi
 seed3_cw18_bench_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
 seed3_cw18_bank_route_a.png: fight spot 2, the snow bank the nose dug into: from his eye where the bot stood, looking down route A at 21:32
 seed3_cw18_bank_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+walk_seed1_1_at_the_sleeper.png: the walk gate: he reached sleeper 1 on foot
+walk_seed1_2_tree_felled.png: the walk gate: one dead tree by the sleeper felled with the axe
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+gaze_seed1_1_searching.png: before any beat: the approved slow search, he stands free
+gaze_seed1_2_wide_light_on_him.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. The beat called it: the wide light stands on the place, not locked yet
+gaze_seed1_3_locked_his_view.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool on him, seen from behind him toward the eye
+gaze_seed1_4_locked_from_the_side.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool and the shaft from the side, 26 m off
+gaze_seed1_5_lost_behind_cover.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. He is behind cover: the light is out (it goes out whole while something hides him); the gaze waits on the spot it lost him
+gaze_seed1_6_searching_wide.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. It searches wide round the lost spot; he hides
+rock_seed1_CoverRock_B_own_light.png: CoverRock_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_B_own_light.png: CoverRock_Low_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_C_own_light.png: CoverRock_C in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_E_own_light.png: CoverRock_E in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_A_own_light.png: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_A_own_light.png: CoverRock_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_D_own_light.png: CoverRock_D in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_B from behind, he stands at its best hidden place
+rock_seed1_CoverRock_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_Low_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_C_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_C from behind, he stands at its best hidden place
+rock_seed1_CoverRock_C_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_C from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_E_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_E from behind, he stands at its best hidden place
+rock_seed1_CoverRock_E_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_E from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_Low_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_A from behind, he stands at its best hidden place
+rock_seed1_CoverRock_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_D_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_D from behind, he stands at its best hidden place
+rock_seed1_CoverRock_D_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_D from the Watcher's side, along its own line of sight, 12 m off
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 69 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+walk_seed1_1_at_the_sleeper.png: the walk gate: he reached sleeper 1 on foot
+walk_seed1_2_tree_felled.png: the walk gate: one dead tree by the sleeper felled with the axe
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+gaze_seed1_1_searching.png: before any beat: the approved slow search, he stands free
+gaze_seed1_2_wide_light_on_him.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. The beat called it: the wide light stands on the place, not locked yet
+gaze_seed1_3_locked_his_view.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool on him, seen from behind him toward the eye
+gaze_seed1_4_locked_from_the_side.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool and the shaft from the side, 26 m off
+gaze_seed1_5_lost_behind_cover.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. He is behind cover: the light is out (it goes out whole while something hides him); the gaze waits on the spot it lost him
+gaze_seed1_6_searching_wide.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. It searches wide round the lost spot; he hides
+rock_seed1_CoverRock_B_own_light.png: CoverRock_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_B_own_light.png: CoverRock_Low_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_C_own_light.png: CoverRock_C in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_E_own_light.png: CoverRock_E in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_A_own_light.png: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_A_own_light.png: CoverRock_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_D_own_light.png: CoverRock_D in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_B from behind, he stands at its best hidden place
+rock_seed1_CoverRock_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_Low_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_C_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_C from behind, he stands at its best hidden place
+rock_seed1_CoverRock_C_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_C from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_E_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_E from behind, he stands at its best hidden place
+rock_seed1_CoverRock_E_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_E from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_Low_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_A from behind, he stands at its best hidden place
+rock_seed1_CoverRock_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_D_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_D from behind, he stands at its best hidden place
+rock_seed1_CoverRock_D_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_D from the Watcher's side, along its own line of sight, 12 m off
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 69 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+walk_seed1_1_at_the_sleeper.png: the walk gate: he reached sleeper 1 on foot
+walk_seed1_2_tree_felled.png: the walk gate: one dead tree by the sleeper felled with the axe
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 68 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 68 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+gaze_seed1_1_searching.png: before any beat: the approved slow search, he stands free
+gaze_seed1_2_wide_light_on_him.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. The beat called it: the wide light stands on the place, not locked yet
+gaze_seed1_3_locked_his_view.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool on him, seen from behind him toward the eye
+gaze_seed1_4_locked_from_the_side.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool and the shaft from the side, 26 m off
+gaze_seed1_5_lost_behind_cover.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. He is behind cover: the light is out (it goes out whole while something hides him); the gaze waits on the spot it lost him
+gaze_seed1_6_searching_wide.png: FORCED: the beat was given by hand (no core here), the hour is the crash night. It searches wide round the lost spot; he hides
+rock_seed1_CoverRock_B_own_light.png: CoverRock_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_B_own_light.png: CoverRock_Low_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_C_own_light.png: CoverRock_C in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_E_own_light.png: CoverRock_E in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_A_own_light.png: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_A_own_light.png: CoverRock_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_D_own_light.png: CoverRock_D in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+rock_seed1_CoverRock_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_B from behind, he stands at its best hidden place
+rock_seed1_CoverRock_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_Low_B_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_B_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_B from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_C_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_C from behind, he stands at its best hidden place
+rock_seed1_CoverRock_C_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_C from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_E_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_E from behind, he stands at its best hidden place
+rock_seed1_CoverRock_E_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_E from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_Low_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands at its best hidden place
+rock_seed1_CoverRock_Low_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_Low_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_A_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_A from behind, he stands at its best hidden place
+rock_seed1_CoverRock_A_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_A from the Watcher's side, along its own line of sight, 12 m off
+rock_seed1_CoverRock_D_noon_behind.png: FORCED: the hour is set to 12:00. CoverRock_D from behind, he stands at its best hidden place
+rock_seed1_CoverRock_D_noon_watcher_side.png: FORCED: the hour is set to 12:00. CoverRock_D from the Watcher's side, along its own line of sight, 12 m off
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 69 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+walk_seed1_1_at_the_sleeper.png: the walk gate: he reached sleeper 1 on foot
+walk_seed1_2_tree_felled.png: the walk gate: one dead tree by the sleeper felled with the axe
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 69 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+fix1_seed7_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed7_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed7_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed7_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+fix1_seed7_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed7_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed7_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed7_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+fix1_seed7_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed7_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed7_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed7_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 68 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 69 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+fix1_seed7_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed7_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed7_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed7_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+rifle_seed1_0_his_own_camera_at_his_hull_place.png: His own camera as the game holds it, the game's own light, 12:02. He was set down at his hull place by teleport and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_70.png: The same, his camera turned 70 degrees to the right, 12:03
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+rifle_seed1_0_his_own_camera_at_his_hull_place.png: His own camera as the game holds it, the game's own light, 20:04. He was set down at his hull place by teleport and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_70.png: The same, his camera turned 70 degrees to the right, 20:06
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+rifle_seed1_0_his_own_camera_at_his_hull_place.png: His own camera as the game holds it, the game's own light, 20:04. He was set down at his hull place by teleport and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+rifle_seed1_0_his_own_camera_at_his_hull_place.png: His own camera as the game holds it, the game's own light, 20:04. He was set down at his hull place by teleport and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from the wood pile (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from the wood pile (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from the wood pile (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 69 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+walk_seed1_1_at_the_sleeper.png: the walk gate: he reached sleeper 1 on foot
+walk_seed1_2_tree_felled.png: the walk gate: one dead tree by the sleeper felled with the axe
+walk_seed1_1_at_the_sleeper.png: the walk gate: he reached sleeper 1 on foot
+walk_seed1_2_tree_felled.png: the walk gate: one dead tree by the sleeper felled with the axe
+gaps_seed1_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-24.5, -152.8)
+gaps_seed1_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-34.3, -156.0)
+gaps_seed1_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-23.5, -154.3)
+gaps_seed1_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-15.8, -145.5)
+gaps_seed1_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-28.5, -148.3)
+gaps_seed1_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-25.5, -161.8)
+gaps_seed2_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (23.8, -131.0)
+gaps_seed2_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (32.3, -115.8)
+gaps_seed3_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (42.8, -103.5)
+gaps_seed3_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (44.5, -111.5)
+gaps_seed7_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (52.5, -132.8)
+gaps_seed7_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (43.3, -143.3)
+gaps_seed13_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (27.8, -166.8)
+gaps_seed13_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (39.0, -153.3)
+gaps_seed1_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-25.3, -153.0)
+gaps_seed1_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-12.0, -148.3)
+gaps_seed1_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-28.5, -148.3)
+gaps_seed1_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-25.5, -161.8)
+gaps_seed2_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (23.8, -131.0)
+gaps_seed2_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (32.3, -115.8)
+gaps_seed3_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (42.8, -103.5)
+gaps_seed3_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (44.5, -111.5)
+gaps_seed7_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (52.5, -132.8)
+gaps_seed7_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (43.3, -143.3)
+gaps_seed13_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (27.8, -166.8)
+gaps_seed13_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (39.0, -153.3)
+gaps_seed1_1_the_closed_gap_nearest_the_pile.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-28.5, -148.3)
+gaps_seed1_2_the_closed_gap_farthest_from_it.png: FORCED: the gate's camera at eye height, noon. A gap closed with snow at (-25.5, -161.8)
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from the wood pile (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport. The rifle lying in the hull, before he takes it
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 68 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:07
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 69 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (42.8, -103.5) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (42.8, -103.5) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (52.5, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (52.5, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed13_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (27.8, -166.8) and turned to it; the hour was set
+gaps_seed13_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.8 m from a gap closed with snow at (39.0, -153.3) and turned to it; the hour was set
+gaps_seed13_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (27.8, -166.8) and turned to it; the hour was set
+gaps_seed13_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.8 m from a gap closed with snow at (39.0, -153.3) and turned to it; the hour was set
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (22.8, -135.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (22.8, -135.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 68 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:07
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+gaps_seed3_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (42.8, -103.5) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (42.8, -103.5) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (52.5, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (52.5, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed13_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (27.8, -166.8) and turned to it; the hour was set
+gaps_seed13_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.8 m from a gap closed with snow at (39.0, -153.3) and turned to it; the hour was set
+gaps_seed13_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (27.8, -166.8) and turned to it; the hour was set
+gaps_seed13_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.8 m from a gap closed with snow at (39.0, -153.3) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+gaps_seed3_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (42.8, -103.5) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (42.8, -103.5) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (52.5, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (52.5, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed13_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (27.8, -166.8) and turned to it; the hour was set
+gaps_seed13_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.8 m from a gap closed with snow at (39.0, -153.3) and turned to it; the hour was set
+gaps_seed13_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (27.8, -166.8) and turned to it; the hour was set
+gaps_seed13_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.8 m from a gap closed with snow at (39.0, -153.3) and turned to it; the hour was set
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.47) of it, nothing between, 3.4 m from the camera, 20:07
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 69 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 27.5. The camera's picture only: no HUD is in it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (-24.0, -155.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.6 m from a gap closed with snow at (-33.3, -153.3) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (-24.0, -155.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.6 m from a gap closed with snow at (-33.3, -153.3) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.3 m from a gap closed with snow at (-23.0, -155.5) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.6 m from a gap closed with snow at (-33.3, -153.3) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.3 m from a gap closed with snow at (-23.0, -155.5) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.6 m from a gap closed with snow at (-33.3, -153.3) and turned to it; the hour was set
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 26.2. The camera's picture only: no HUD is in it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 27.8. The camera's picture only: no HUD is in it
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:07
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.47) of it, nothing between, 3.4 m from the camera, 20:07
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.47) of it, nothing between, 3.4 m from the camera, 20:07
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 27.2. The camera's picture only: no HUD is in it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 27.8. The camera's picture only: no HUD is in it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.47) of it, nothing between, 3.4 m from the camera, 20:07
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:07
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 27.9. The camera's picture only: no HUD is in it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:07
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.2 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:04. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:07
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:06. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:07
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.47) of it, nothing between, 3.4 m from the camera, 20:08
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:05. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:08
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_in_the_hull.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+rifle_seed1_9_plate_a_22_-155_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (22.5, -154.9), looking at it. For the eye; no check
+rifle_seed1_9_plate_b_20_-133_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (20.0, -133.0), looking at it. For the eye; no check
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 28.0. The camera's picture only: no HUD is in it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:05. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:06
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:07
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_where_it_lies.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+rifle_seed1_9_plate_a_22_-155_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (22.5, -154.9), looking at it. For the eye; no check
+rifle_seed1_9_plate_b_20_-133_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (20.0, -133.0), looking at it. For the eye; no check
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 26.0. The camera's picture only: no HUD is in it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.7 m from a gap closed with snow at (47.5, -103.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.7 m from a gap closed with snow at (47.5, -103.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (43.0, -103.3) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (43.0, -103.3) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+rifle_seed1_0a_the_beam_from_the_wake_spot.png: His own camera where he wakes, turned to the rifle 34.7 m off, 20:05; nothing else moved or set. The beam must be seen from here; the name need not read
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:08. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:09
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:10
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_where_it_lies.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+rifle_seed1_9_plate_a_22_-155_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (22.5, -154.9), looking at it. For the eye; no check
+rifle_seed1_9_plate_b_20_-133_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (20.0, -133.0), looking at it. For the eye; no check
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 25.7. The camera's picture only: no HUD is in it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+rifle_seed1_0a_the_beam_from_the_wake_spot.png: His own camera where he wakes, turned to the rifle 34.7 m off, 20:05; nothing else moved or set. The beam must be seen from here; the name need not read
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:08. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:09
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:10
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_where_it_lies.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+rifle_seed1_9_plate_a_22_-155_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (22.5, -154.9), looking at it. For the eye; no check
+rifle_seed1_9_plate_b_20_-133_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (20.0, -133.0), looking at it. For the eye; no check
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 27.9. The camera's picture only: no HUD is in it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+rifle_seed1_0a_the_beam_from_the_wake_spot.png: His own camera where he wakes, turned to the rifle 34.7 m off, 20:05; nothing else moved or set. The beam must be seen from here; the name need not read
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:08. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:09
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:10
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_where_it_lies.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+rifle_seed1_9_plate_a_22_-155_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (22.5, -154.9), looking at it. For the eye; no check
+rifle_seed1_9_plate_b_20_-133_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (20.0, -133.0), looking at it. For the eye; no check
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take
+rifle_seed2_0a_the_beam_from_the_wake_spot.png: His own camera where he wakes, turned to the rifle 37.3 m off, 20:05; nothing else moved or set. The beam must be seen from here; the name need not read
+rifle_seed2_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:07. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed2_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.50) of it, nothing between, 4.7 m from the camera, 20:08
+rifle_seed2_0c_his_own_camera_turned_300.png: The same, his camera turned 300 degrees; the rifle is in the picture at (0.84, 0.42) of it, nothing between, 3.6 m from the camera, 20:18
+rifle_seed2_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed2_1_the_rifle_where_it_lies.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+rifle_seed2_9_plate_a_22_-155_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (22.5, -154.9), looking at it. For the eye; no check
+rifle_seed2_9_plate_b_20_-133_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (20.0, -133.0), looking at it. For the eye; no check
+rifle_seed3_0a_the_beam_from_the_wake_spot.png: His own camera where he wakes, turned to the rifle 37.0 m off, 20:05; nothing else moved or set. The beam must be seen from here; the name need not read
+rifle_seed3_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:08. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed3_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.24, 0.68) of it, nothing between, 4.2 m from the camera, 20:09
+rifle_seed3_0c_his_own_camera_turned_300.png: The same, his camera turned 300 degrees; the rifle is in the picture at (0.87, 0.65) of it, nothing between, 3.2 m from the camera, 20:18
+rifle_seed3_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed3_1_the_rifle_where_it_lies.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+rifle_seed3_9_plate_a_22_-155_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (22.5, -154.9), looking at it. For the eye; no check
+rifle_seed3_9_plate_b_20_-133_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (20.0, -133.0), looking at it. For the eye; no check
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.7 m from a gap closed with snow at (47.5, -103.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.7 m from a gap closed with snow at (47.5, -103.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (43.0, -103.3) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (43.0, -103.3) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (52.3, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (52.3, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed13_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (27.8, -166.8) and turned to it; the hour was set
+gaps_seed13_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.6 m from a gap closed with snow at (39.0, -153.3) and turned to it; the hour was set
+gaps_seed13_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (27.8, -166.8) and turned to it; the hour was set
+gaps_seed13_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.6 m from a gap closed with snow at (39.0, -153.3) and turned to it; the hour was set
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 27.4. The camera's picture only: no HUD is in it
+sleeper_seed1_sleeper1_1_as_found.png: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+sleeper_seed1_sleeper1_2_its_fire.png: its own fire 75 s after lighting, face 68 C
+sleeper_seed1_sleeper1_3_the_raid.png: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+sleeper_seed1_sleeper1_4_end.png: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+restart_seed1_1_first_picture_after_a_death.png: after dying at the end of the thaw and the raid, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 27.3. The camera's picture only: no HUD is in it
+gaps_seed7_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (52.5, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (52.5, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 4.3 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (23.8, -131.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:07. FORCED: he was set down 5.1 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (42.8, -103.5) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (42.8, -103.5) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (52.3, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (52.3, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (52.3, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed7_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (52.3, -132.8) and turned to it; the hour was set
+gaps_seed7_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.9 m from a gap closed with snow at (43.3, -143.3) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed1_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (-28.5, -148.3) and turned to it; the hour was set
+gaps_seed1_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (-25.5, -161.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.7 m from a gap closed with snow at (47.5, -103.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 3.0 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed2_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.7 m from a gap closed with snow at (47.5, -103.0) and turned to it; the hour was set
+gaps_seed2_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 3.0 m from a gap closed with snow at (32.3, -115.8) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (43.0, -103.3) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed3_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (43.0, -103.3) and turned to it; the hour was set
+gaps_seed3_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+gaps_seed13_1_the_closed_gap_nearest_the_pile_day.png: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (27.8, -166.8) and turned to it; the hour was set
+gaps_seed13_2_the_closed_gap_farthest_from_it_day.png: His own camera as the game holds it, 13:03. FORCED: he was set down 4.6 m from a gap closed with snow at (39.0, -153.3) and turned to it; the hour was set
+gaps_seed13_1_the_closed_gap_nearest_the_pile_2000.png: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (27.8, -166.8) and turned to it; the hour was set
+gaps_seed13_2_the_closed_gap_farthest_from_it_2000.png: His own camera as the game holds it, 20:06. FORCED: he was set down 4.6 m from a gap closed with snow at (39.0, -153.3) and turned to it; the hour was set
+rifle_seed1_0a_the_beam_from_the_wake_spot.png: His own camera where he wakes, turned to the rifle 34.7 m off, 20:05; nothing else moved or set. The beam must be seen from here; the name need not read
+rifle_seed1_0_his_own_camera_coming_in.png: His own camera as the game holds it, the game's own light, 20:08. He was set down by teleport on his way in from where he wakes, 3 m before the rifle (or at his hull place if the rifle is not on that way; the facts file says which) and turned to the rifle; the camera, the light and the rifle are untouched
+rifle_seed1_0b_his_own_camera_turned_30.png: The same, his camera turned 30 degrees; the rifle is in the picture at (0.27, 0.54) of it, nothing between, 4.3 m from the camera, 20:09
+rifle_seed1_0c_his_own_camera_turned_60.png: The same, his camera turned 60 degrees; the rifle is in the picture at (0.03, 0.46) of it, nothing between, 3.4 m from the camera, 20:10
+rifle_seed1_1b_the_rifle_from_the_side.png: FORCED: set down by teleport. The rifle on the hull floor, seen from the side
+rifle_seed1_1_the_rifle_where_it_lies.png: FORCED: set down by teleport, the gate's own camera from above. The rifle lying at the hull's mouth, before he takes it
+rifle_seed1_9_plate_a_22_-155_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (22.5, -154.9), looking at it. For the eye; no check
+rifle_seed1_9_plate_b_20_-133_2000.png: Coder 2's snow plate fix at night: his own camera at 20:00, him 5 m south of (20.0, -133.0), looking at it. For the eye; no check
+restart_seed1_1_first_picture_after_a_death.png: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 27.2. The camera's picture only: no HUD is in it
+fix1_seed1_1_no_rock_bank.png: FORCED: started at 12:00 by the noon switch. The start fire by the hull: the row of grey rock domes upwind of it is gone
+fix1_seed1_4_ammo_box.png: FORCED: started at 12:00, set down by teleport. The ammo box beside sleeper 1's ice block, 2.6 m from its middle, 4.3 m from its fire spot
+fix1_seed1_2_round_the_rock.png: FORCED: he is set behind the rock, 6 machines set 22 m beyond it. From above: they go round CoverRock_A
+fix1_seed1_2_control_through_the_rock.png: FORCED: the fix switched OFF (the control). From above: the same 6 machines and CoverRock_A
+cw2_seed1_spawn_day_fog.png: from the spawn, normal day fog 13:00, Watcher 1000 m; fog at the seat 100 %
+cw2_seed1_spawn_day_fog_wide.png: from the spawn, normal day fog, aimed half way down the gaze (the beam's length in frame)
+cw2_seed1_spawn_day_fog_sweep2.png: from the spawn, normal day fog, a quarter swing later (the beam has moved)
+cw2_seed1_spawn_clear_spell_game.png: from the spawn, the game's own Clear weather 13:00; fog at the seat 100 %
+cw2_seed1_spawn_fog_lift.png: from the spawn, the day fog's own lift at full; fog at the seat 100 %
+cw2_seed1_spawn_clear_forced.png: from the spawn, a forced clear day (probe only), Watcher 1000 m
+cw2_seed1_spawn_night.png: from the spawn, night 20:00, Watcher 1000 m (body by the fog's own rule)
+cw2_seed1_spawn_night_wide.png: from the spawn, night, aimed half way down the gaze
+cw2_seed1_crash_2000_from_spawn.png: the crash site at 20:00 from the spawn
+cw2_seed1_closer500_day_fog.png: 500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed1_closer500_day_fog_body.png: 500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed1_closer500_clear_forced.png: 500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed1_closer500_night.png: 500 m closer, night 20:00, aimed at the head
+cw2_seed1_closer1000_day_fog.png: 1000 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed1_closer1000_day_fog_body.png: 1000 m closer, normal day fog, aimed at the middle of the body
+cw2_seed1_closer1000_clear_forced.png: 1000 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed1_closer1000_night.png: 1000 m closer, night 20:00, aimed at the head
+cw2_seed1_closer1500_day_fog.png: 1500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed1_closer1500_day_fog_body.png: 1500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed1_closer1500_clear_forced.png: 1500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed1_closer1500_night.png: 1500 m closer, night 20:00, aimed at the head
+sound_seed1_1_after_the_blast.png: FORCED: thaw set, face 80 C. After the blast and the take

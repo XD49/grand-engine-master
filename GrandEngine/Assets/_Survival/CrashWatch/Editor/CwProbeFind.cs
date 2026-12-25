@@ -108,11 +108,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return AtSpot(tinSpot); bool a1 = aimed; string r0 = Rest(tinSpot); Fill(); int t0n = V.Total; yield return HoldF(3.6f);
             Check22(a1 && Rest(tinSpot) == r0 && !tinSpot.Searched && V.Total == t0n, $"every place in the pack taken: {tinSpot.Row.name} keeps [{r0}] and can be searched again; the game said: {se.LastSaid}");
             Heavy(); float kg0 = Weigh22(V); int metal = V.CountOf("metal"); CrashWatchSearch.PackTakes = rule; yield return HoldF(1.8f);
-            Check22(Rest(tinSpot) == r0 && !tinSpot.Searched && Mathf.Approximately(Weigh22(V), kg0) && metal == 37, $"at {kg0:0.0} of 150 kg nothing more goes in: {tinSpot.Row.name} keeps [{r0}]; the game said: {se.LastSaid}");
+            Check22(Rest(tinSpot) == r0 && !tinSpot.Searched && Mathf.Approximately(Weigh22(V), kg0) && metal == 37, $"a weight rule set from outside is obeyed (the gate's own rule of 150 kg, NOT the game's carry limit, which is 500 kg today): at {kg0:0.0} kg nothing more goes in: {tinSpot.Row.name} keeps [{r0}]; the game said: {se.LastSaid}");
             CrashWatchSearch.PackTakes = null; V.Clear();
             yield return AtBody(plain); bool a2 = aimed; string p0 = RestB(plain); Fill(); yield return HoldF(3.6f);
             Check22(a2 && RestB(plain) == p0 && !plain.Searched, $"every place in the pack taken: a soldier keeps [{p0}] and can be searched again");
-            Heavy(); CrashWatchSearch.PackTakes = rule; yield return HoldF(1.8f); Check22(RestB(plain) == p0 && !plain.Searched, "the same for him at 150 of 150 kg"); CrashWatchSearch.PackTakes = null; V.Clear();
+            Heavy(); CrashWatchSearch.PackTakes = rule; yield return HoldF(1.8f); Check22(RestB(plain) == p0 && !plain.Searched, "the same for him under the gate's own 150 kg rule"); CrashWatchSearch.PackTakes = null; V.Clear();
             yield return AtBody(injBody); bool a3 = aimed; V.Add("injector", "injector"); V.Add("injector", "injector"); yield return HoldF(1.8f);
             Check22(a3 && !injBody.Searched && RestB(injBody) == "injector x1" && V.CountOf("injector") == 2, $"with two injectors on him the third stays on the soldier: [{RestB(injBody)}]");
             V.Clear();

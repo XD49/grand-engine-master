@@ -1,0 +1,44 @@
+CW drift look: 2 low banks outside (0.75 m high, 3 m wide) over 6 cells; 3 cells under the wreck's steel have NO picture and keep their collider (a wall he cannot see), at: (38.75, -100.25) (39.00, -100.25) (38.75, -100.00)
+CW gaps: 9 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 1 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW drift look: 2 low banks outside (0.75 m high, 3 m wide) over 6 cells; 3 cells under the wreck's steel have NO picture and keep their collider (a wall he cannot see), at: (38.75, -100.25) (39.00, -100.25) (38.75, -100.00)
+CW gaps: 9 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 1 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CAMP planted: land side 0 deg, burnt 0/3, big trees 0/2 at  from the fire
+CW first start: the black screen stayed 9.0 real s from the rig's first frame, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.08 kW, his body there, the rifle in his hands, the fire beside him 23.68 kW)
+CW drift look: 2 low banks outside (0.75 m high, 3 m wide) over 6 cells; 3 cells under the wreck's steel have NO picture and keep their collider (a wall he cannot see), at: (38.75, -100.25) (39.00, -100.25) (38.75, -100.00)
+CW gaps: 9 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 1 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CW gaps: the last reading of this life, as the black lifts: the first start, 2.6 s after the scene loaded, him 43.5 m from his hull place: 0 cells more than the readings behind the black (9 in all). The rule is not read again in this life. His hull place (39.26, 11.10, -102.23), the hull fire (39.76, 11.08, -100.98), the pile (42.03, 12.34, -107.07)
+CW first picture: the first start: ready True; his hands NOT empty (has the rifle True, 7 gun renderers drawn on him, the gun script off False; a gate FORCED the rifle into his hands); felt 22.7; the fire beside him 23.68 kW
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE   the one proven gap (the Lead 12-25), by its own rule: switched OFF (tried 12-25 on seed 1: 7 cells closed, then 1.8 m2 of the nose lay behind a narrow gap and 7 new gap cells read beside them). Closed cells of it: 0
+CWPROBE === the gaps round the hull, seed 3: a 144 x 144 grid of 0.25 m round his hull place (39.3, -102.2), the wreck turned 195 degrees; the wood pile at (42.0, -107.1) ===
+CWPROBE   the way from the wood pile to his hull place: by the old search (0.30 m body, banks as ground) 13.8 m; by his real body (0.39 m, bank sides as walls) 14.1 m; by a body 1.0 m wide 13.9 m (reaches his place: True)
+CWPROBE   that way's narrowest place: free for a body of 0.78 m at (39.3, -102.1), 0.2 m from his place
+CWPROBE   the old search's way: 0 of 42 points are not free for his real body
+CWPROBE   the rule at the lay: 9 cells of 0.25 m closed with snow, 0 gap cells left, 1 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CWPROBE   read again NOW (after the search spots, the cases and the pile lie): 0 gap cells open; 1 guarded and left open by rule: (40.3, -101.5); search spots lying: 8
+CWPROBE   ok   read now, every open gap cell is one that opened after the lay and is listed above (0 open, 0 of them late); at the lay's own second reading 0 were left. The grid finds a cell with a wall on both sides within 1.0 m and a way on both ways, within 15 m of his hull place, outside the guarded spots. It reads 0.3 m above his feet: the nose spot (0.70 m at his feet) is NOT found by it
+CWPROBE   closed with snow, to the nearest metre: (44, -112) (44, -111) (43, -104) (43, -103) (39, -100)
+CWPROBE   closed cells with wreck steel overhead (inside the hull or under a part): 3 of 9
+CWPROBE still gaps_seed3_1_the_closed_gap_nearest_the_pile_day: His own camera as the game holds it, 13:02. FORCED: he was set down 3.0 m from a gap closed with snow at (42.8, -103.5) and turned to it; the hour was set
+CWPROBE still gaps_seed3_2_the_closed_gap_farthest_from_it_day: His own camera as the game holds it, 13:03. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+CWPROBE still gaps_seed3_1_the_closed_gap_nearest_the_pile_2000: His own camera as the game holds it, 20:04. FORCED: he was set down 3.0 m from a gap closed with snow at (42.8, -103.5) and turned to it; the hour was set
+CWPROBE still gaps_seed3_2_the_closed_gap_farthest_from_it_2000: His own camera as the game holds it, 20:06. FORCED: he was set down 4.7 m from a gap closed with snow at (44.5, -111.5) and turned to it; the hour was set
+CWPROBE   FORCED for the walks: the hour is 13:00 and his health and warmth are set to 100 before each walk (a run before this one ended with him torn down by the machines after walk 9, and the world started over)
+CWPROBE   W in, S out: the way's tightest place (39.3, -102.1), from one side, set down 1.5 m before it: W for 6 s took him 10.0 m (he ended 8.5 m from it), S for 4 s took him 6.8 m back
+CWPROBE   W in, S out: the way's tightest place (39.3, -102.1), from the opposite side, set down 2.5 m before it: W for 6 s took him 4.1 m (he ended 1.7 m from it), S for 4 s took him 3.9 m back
+CWPROBE   W in, S out: a gap closed with snow (44.5, -111.5), from one side, set down 1.5 m before it: W for 6 s took him 9.4 m (he ended 7.9 m from it), S for 4 s took him 5.2 m back
+CWPROBE   W in, S out: a gap closed with snow (44.5, -111.5), from the opposite side, set down 1.5 m before it: W for 6 s took him 6.2 m (he ended 4.7 m from it), S for 4 s took him 7.7 m back
+CWPROBE   W in, S out: a gap closed with snow (38.8, -100.0), from one side, set down 1.5 m before it: W for 6 s took him 0.6 m (he ended 0.9 m from it), S for 4 s took him 1.1 m back
+CW death: the world stands still; the line reads: You died (you burned).
+CW restart 1: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+CW restart 1: the scene is in again after 15.6 s (35 static clears, 2 + 17 start-up methods run again)
+CAMP planted: land side 0 deg, burnt 0/3, big trees 0/2 at  from the fire
+CW drift look: 5 low banks outside (0.75 m high, 3 m wide) over 9 cells; 3 cells under the wreck's steel have NO picture and keep their collider (a wall he cannot see), at: (38.75, -100.25) (39.00, -100.25) (38.75, -100.00)
+CW gaps: 12 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 1 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW drift look: 5 low banks outside (0.75 m high, 3 m wide) over 9 cells; 3 cells under the wreck's steel have NO picture and keep their collider (a wall he cannot see), at: (38.75, -100.25) (39.00, -100.25) (38.75, -100.00)
+CW gaps: 12 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 1 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CWPROBE   FAIL he is never held: 6 walks with W, him set down 1.5 to 2.5 m from each place itself, from two opposite sides where his body has room (0 places from one side only, 0 not walked: no room), then S back out; held 0 times (held = S for 4 s moves him under 0.5 m)
+CWPROBE   ok   no gap between 0.5 and 1.0 m wide leads to ground of 0.5 m2 or more within 15 m of the hull (0 such pieces, 0 pieces in all, 0.0 m2)
+CWPROBE   ok   his real body walks from the wood pile to his hull place (a way: True)
+CWPROBE RESULT cw44 seed 3: 1 FAILED
+CWPROBE seed 3 done, exit 1

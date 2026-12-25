@@ -1,0 +1,42 @@
+compile exit 0 errors 0
+run exit 1
+LOOPC PLATE a: the face at (22.5, -154.9), steepest 74 deg over 1 m toward -94 deg; its foot (22.5, -154.9); he starts at (25.0, -154.7), packing asks footprints only True
+LOOPC still plate_a_1_untrodden: SNOW-PLATE a: before he treads there, his own camera, day (forced: no raid, warmth and health held)
+LOOPC still plate_a_2_walked: SNOW-PLATE a: after he walked to the foot of the face and along it, his own camera, day (forced: no raid, warmth and health held)
+LOOPC still plate_a_2_walked_sheets_off: SNOW-PLATE a: the same view with the trodden sheets switched off (forced), day
+LOOPC PLATE a 2_walked: 8385 points of the ground's own mesh; at 172 untrodden points the sheet shares with it the most apart: height 20.5 cm (22.5, -155.0) pressed 0.14, normal 29.7 deg, snow cover 0.00, packed look 0.38, ground colour 0.000, bend 0.21 (22.5, -155.0): the ground's bend 0.19
+LOOPC NOT: a 2_walked: along its edge the sheet carries the ground's own bend (60 points, most 0.02 apart), so it shows no straight edge
+LOOPC ok: a 2_walked: the window stood still while he trod
+LOOPC PLATE a 2_walked: he ended at (22.3, -155.1); 1692 drawn points of trodden snow within 8 m; 0 stand more than 3 cm above the ground as it was, most 2 cm, in 0 cells of 0.5 m; lowest -33 cm; 0 lower than 60 cm; the drawn snow is 4.33 m tall; steepest pressed cell 34 deg, deepest press on a cell over 50 deg 0 cm
+LOOPC ok: a 2_walked: he trod there (1692 drawn points)
+LOOPC ok: a 2_walked: the trodden snow lies on the ground as it was (0 points stand off, most 2 cm)
+LOOPC still plate_a_3_pushed: SNOW-PLATE a: after he pushed against the face for 115 s, his own camera, day (forced: no raid, warmth and health held)
+LOOPC still plate_a_3_pushed_sheets_off: SNOW-PLATE a: the same view with the trodden sheets switched off (forced), day
+LOOPC PLATE a 3_pushed: 8385 points of the ground's own mesh; at 168 untrodden points the sheet shares with it the most apart: height 19.3 cm (22.5, -155.5) pressed 0.13, normal 14.3 deg, snow cover 0.00, packed look 0.67, ground colour 0.000, bend 0.24 (22.5, -155.5): the ground's bend 0.28
+LOOPC ok: a 3_pushed: along its edge the sheet carries the ground's own bend (60 points, most 0.00 apart), so it shows no straight edge
+LOOPC ok: a 3_pushed: the window stood still while he trod
+LOOPC PLATE a 3_pushed: he ended at (22.3, -155.3); 1692 drawn points of trodden snow within 8 m; 0 stand more than 3 cm above the ground as it was, most 2 cm, in 0 cells of 0.5 m; lowest -33 cm; 0 lower than 60 cm; the drawn snow is 4.33 m tall; steepest pressed cell 35 deg, deepest press on a cell over 50 deg 0 cm
+LOOPC ok: a 3_pushed: he trod there (1692 drawn points)
+LOOPC ok: a 3_pushed: the trodden snow lies on the ground as it was (0 points stand off, most 2 cm)
+LOOPC PLATE b: the face at (20.0, -133.0), steepest 50 deg over 1 m toward -90 deg; its foot (22.0, -133.0); he starts at (24.5, -133.0), packing asks footprints only True
+LOOPC still plate_b_1_untrodden: SNOW-PLATE b: before he treads there, his own camera, day (forced: no raid, warmth and health held)
+LOOPC still plate_b_2_walked: SNOW-PLATE b: after he walked to the foot of the face and along it, his own camera, day (forced: no raid, warmth and health held)
+LOOPC still plate_b_2_walked_sheets_off: SNOW-PLATE b: the same view with the trodden sheets switched off (forced), day
+LOOPC PLATE b 2_walked: 8385 points of the ground's own mesh; at 136 untrodden points the sheet shares with it the most apart: height 7.4 cm (22.0, -133.0) pressed 0.05, normal 9.5 deg, snow cover 0.00, packed look 0.29, ground colour 0.000, bend 0.12 (22.0, -133.0): the ground's bend 0.21
+LOOPC ok: b 2_walked: along its edge the sheet carries the ground's own bend (60 points, most 0.00 apart), so it shows no straight edge
+LOOPC ok: b 2_walked: the window stood still while he trod
+LOOPC PLATE b 2_walked: he ended at (20.4, -133.5); 1332 drawn points of trodden snow within 8 m; 0 stand more than 3 cm above the ground as it was, most 2 cm, in 0 cells of 0.5 m; lowest -19 cm; 0 lower than 60 cm; the drawn snow is 2.66 m tall; steepest pressed cell 56 deg, deepest press on a cell over 50 deg 2 cm
+LOOPC ok: b 2_walked: he trod there (1332 drawn points)
+LOOPC ok: b 2_walked: the trodden snow lies on the ground as it was (0 points stand off, most 2 cm)
+LOOPC still plate_b_3_pushed: SNOW-PLATE b: after he pushed against the face for 115 s, his own camera, day (forced: no raid, warmth and health held)
+LOOPC still plate_b_3_pushed_sheets_off: SNOW-PLATE b: the same view with the trodden sheets switched off (forced), day
+LOOPC PLATE b 3_pushed: 8385 points of the ground's own mesh; at 544 untrodden points the sheet shares with it the most apart: height 14.9 cm (22.0, -133.0) pressed 0.10, normal 42.0 deg, snow cover 0.00, packed look 0.96, ground colour 0.000, bend 0.25 (22.0, -133.0): the ground's bend 0.32
+LOOPC NOT: b 3_pushed: along its edge the sheet carries the ground's own bend (156 points, most 0.05 apart), so it shows no straight edge
+LOOPC ok: b 3_pushed: the window stood still while he trod
+LOOPC PLATE b 3_pushed: he ended at (20.1, -133.0); 5767 drawn points of trodden snow within 8 m; 0 stand more than 3 cm above the ground as it was, most 3 cm, in 0 cells of 0.5 m; lowest -19 cm; 0 lower than 60 cm; the drawn snow is 3.95 m tall; steepest pressed cell 57 deg, deepest press on a cell over 50 deg 12 cm
+LOOPC ok: b 3_pushed: he trod there (5767 drawn points)
+LOOPC ok: b 3_pushed: the trodden snow lies on the ground as it was (0 points stand off, most 3 cm)
+LOOPC FAIL a 2_walked: along its edge the sheet carries the ground's own bend (60 points, most 0.02 apart), so it shows no straight edge
+LOOPC FAIL b 3_pushed: along its edge the sheet carries the ground's own bend (156 points, most 0.05 apart), so it shows no straight edge
+LOOPC GATE FAILED
+[exited with code 0]

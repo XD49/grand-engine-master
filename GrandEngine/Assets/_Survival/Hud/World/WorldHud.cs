@@ -139,7 +139,7 @@ namespace GE.Survival.Hud
                     weighed = bag.Inv.Version;
                     kg = carry.Weigh(bag.Inv);
                 }
-                view.Aside = $"{kg:0.0} / {carry.limitKg:0} kg";
+                view.Aside = OldHud.Tests ? $"{kg:0.0} / {carry.limitKg:0} kg" : $"{kg:0.0} kg"; // ONE-WORLD-1 (Coder 3, the Lead 12-25): the limit is a stand-in number, shown only with the test switch
                 view.AsideLoud = kg > carry.limitKg + 0.001f;
             }
             var m = Mouse.current;
@@ -251,6 +251,7 @@ namespace GE.Survival.Hud
         void Prompt()
         {
             var s = hud.State;
+            if (GE.Survival.CrashWatch.CrashWatchDeath.Down) return; // ONE-WORLD-1 (Coder 3, the Lead 12-25): no prompt beside the death line
             foreach (var z in SwarmSleeper.All)
             {
                 if (!z || !z.Aimed || z.Taken) continue;

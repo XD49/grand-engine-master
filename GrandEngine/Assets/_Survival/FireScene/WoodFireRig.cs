@@ -335,9 +335,9 @@ namespace GE.Survival.FireScene
             var kb = Keyboard.current; if (kb == null) return;
             HoldKeys(kb); // FIRE2-HOLD: F / hold F / G / Tab are the bench's (the old X and Q are gone)
             if (kb.cKey.wasPressedThisFrame) Strike();
-            if (kb.iKey.wasPressedThisFrame) DebugShown = !DebugShown;
-            if (kb.f3Key.wasPressedThisFrame) Snow.InfoRowsShown = !Snow.InfoRowsShown; // FIRE2-GATE: the weather/snow/load rows (debug)
-            if (kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
+            if (GE.Survival.Core.OldHud.Tests && kb.iKey.wasPressedThisFrame) DebugShown = !DebugShown;
+            if (GE.Survival.Core.OldHud.Tests && kb.f3Key.wasPressedThisFrame) Snow.InfoRowsShown = !Snow.InfoRowsShown; // FIRE2-GATE: the weather/snow/load rows (debug)
+            if (GE.Survival.Core.OldHud.Tests && kb.hKey.wasPressedThisFrame) { FullHelp = !FullHelp; ApplyHelp(); }
         }
         float HandsKg { get { float k = 0f; foreach (var h in Hands) k += h.Kg; return k; } }
         // what F may take (the aim label asks this too, so the label and F agree): a burning piece only if thin (a stick) or by a cold end
@@ -379,7 +379,7 @@ namespace GE.Survival.FireScene
                 float rA = Reach(dragByA ? p.A : p.B), rB = Reach(dragByA ? p.B : p.A);
                 if (rA > takeReachM) { if (!hot && rB <= takeReachM) dragByA = !dragByA; else { TooFar($"the {p.Name}'s end is out of reach ({Mathf.Min(rA, hot ? rA : rB):0.0} m): walk to its end"); return false; } }
                 dragHoldM = Mathf.Max(0.05f, Reach(dragByA ? p.A : p.B)); dragLiftK = 0f; dragBody0 = body;
-                Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Name} by its cold end" : $"took the {p.Name} by one end: drag it, walk into the fire to push it in, F let go"); return true;
+                Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Name} by its cold end" : $"took the {p.Name} by one end: drag it, walk into the fire to push it in, Q let go"); return true;
             }
             if (p.Kg >= logReachKg)
             {

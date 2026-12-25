@@ -1,4 +1,5 @@
 using System.Reflection;
+using GE.Survival.AnimMix;
 using GE.Survival.Dig2;
 using GE.Survival.FireScene;
 using GE.Survival.One;
@@ -29,6 +30,16 @@ namespace GE.Survival.Loop
         // LOOP-G (the Lead 12-17: it read small from his camera behind): the swing carries on through the trunk after the contact, and the chest leans in
         [Tooltip("The axe at a standing tree: the follow-through past the hit (deg, across the body) and the share of the way back it takes; the chest's lean into the hit (deg)")] public float sideFollow = 55f, sideFollowShare = 0.35f, sideLean = 12f;
 
+        // AXE-MIX (the director 12-25): on the new body the two cuts are Mixamo clips, shown at the moment the swing's clock says. In each clip, s: where it
+        // starts, the top of the wind-up, the hit, the end (the end stands as the start does, so a held button goes round cleanly). The clock's three parts
+        // (wind-up, strike, back) are laid over those three stretches, so the hit frame shows the clip's hit whatever the swing's length is
+        [Tooltip("The sideways cut's clip, s: start, wound back, the hit, end")] public Vector4 sideClip = new Vector4(0.4f, 0.53f, 0.67f, 0.58f); // AXE-MIX: the end is before the hit: the axe comes back the way it went in (the clip's own follow-through swept the head through the trunk)
+        [Tooltip("The overhead cut's clip, s: start, the top, the hit, end")] public Vector4 overClip = new Vector4(1.87f, 2.45f, 2.73f, 3.93f);
+        [Tooltip("The cut comes over his body in this long, and leaves it in this long, s; walking faster than this his legs go on walking, m/s")] public float chopInS = 0.12f, chopOutS = 0.3f, chopLegsStill = 0.3f;
+        [Tooltip("AXE-MIX, two hands: the sideways clip lunges a metre with the right foot; off = his legs stay his own (feet planted), only the upper body takes the clip")] public bool sideLegsFromClip = true;
+        MixBody mix; float chopW, legsW = 1f; bool uOn, uHit, uChop; float uT, uUp, uStrike, uBack, uClip;
+        /// <summary>The cut is a clip on this body (gates)</summary>
+        public bool ClipSwing => uOn && uChop;
         LoopRig loop; OneRig one; Animator anim; Transform chest, spine, shR, uaL, uaR, body;
         static FieldInfo fT, fTool; static MethodInfo mTiming;
         public float FistPose { get; private set; } // gates: the right arm's angle off its animated pose this frame (+ forward)
@@ -39,9 +50,9 @@ namespace GE.Survival.Loop
         WoodAxe axeC; bool side;
         // gates: one line a contact: the pose then, against the swing's most (did the hit land at the swing's far end), and how far the
         // hand travelled (body-local, m) since the last contact
-        public struct Contact { public bool Axe, Side; public float Pose, MaxPose, HandTravel, HandFwdAt, HandFwdMax; public float At; }
+        public struct Contact { public bool Clip; public bool Axe, Side; public float Pose, MaxPose, HandTravel, HandFwdAt, HandFwdMax; public float At, Late; } // Late: s, how long after the hit moment this frame came
         public readonly System.Collections.Generic.List<Contact> Contacts = new System.Collections.Generic.List<Contact>();
-        float lastFist = -10f, lastAxeT = -1f, maxPose, fwdMax = -9f; Vector3 hMin = Vector3.one * 9f, hMax = -Vector3.one * 9f; Transform hand;
+        float lastFist = -10f, lastAxeT = -1f, late, maxPose, fwdMax = -9f; Vector3 hMin = Vector3.one * 9f, hMax = -Vector3.one * 9f; Transform hand;
 
         void Awake() { loop = GetComponent<LoopRig>(); axeC = GetComponent<WoodAxe>(); }
         bool Bones()
@@ -67,17 +78,49 @@ namespace GE.Survival.Loop
             return true;
         }
 
+        // the swing's clock is read here, before the animator runs, so the clip's moment is on screen in the same frame (the hit frame shows the hit)
+        [Tooltip("One swing into the next: the last swing's end pose fades out over this long, s")] public float chopSeamS = 0.25f;
+        bool seamOn, seamSide; float seamS, seamT, lastOnAt = -9f;
+        void Update()
+        {
+            uOn = uHit = false; if (!loop || !Bones()) return; float dt = Time.deltaTime;
+            if (one.Dig && AxeClock(one.Dig, out float t, out float up, out float strike, out float back))
+            {
+                // the hit lands in the first frame past up + strike. A slow frame comes late, with the swing already in its follow-through
+                // (45 ms late: -31 deg, not -25), so that one frame shows the hit pose itself, and the follow-through starts from there (After). LoopGrip
+                // reads SwingT, so the axe in the hands is held back with the arms. lastAxeT keeps the real clock, or the hit would count again
+                float clock = t; bool hit = lastAxeT >= 0f && lastAxeT < up + strike && t >= up + strike; late = hit ? t - up - strike : 0f; if (hit) { t = up + strike; shown = 0f; }
+                else if (lastAxeT < 0f || clock < lastAxeT) shown = -1f; else if (shown >= 0f) t = up + strike + After(clock - lastAxeT, lastAxeT - up - strike, back);
+                if (lastAxeT < 0f || clock < lastAxeT) // a new swing: standing tree or lying wood
+                {
+                    // one swing into the next (the button held): the clip's last moment and its first are not the same pose, so the old one fades out under the new
+                    seamOn = chopW > 0.99f && Time.time - lastOnAt < 0.15f; seamSide = side; seamS = uClip;
+                }
+                if (lastAxeT < 0f || clock < lastAxeT)
+                    side = axeC && ((axeC.GateTree != null && !axeC.GateTree.Falling) || (axeC.OnTree != null && !axeC.OnTree.Falling));
+                uOn = true; uT = t; uUp = up; uStrike = strike; uBack = back; uHit = hit; lastAxeT = clock;
+                var k = side ? sideClip : overClip;
+                uClip = t < up ? Mathf.Lerp(k.x, k.y, t / Mathf.Max(0.01f, up)) : t < up + strike ? Mathf.Lerp(k.y, k.z, (t - up) / Mathf.Max(0.01f, strike)) : Mathf.Lerp(k.z, k.w, Mathf.Clamp01((t - up - strike) / Mathf.Max(0.01f, back)));
+                chopW = Mathf.MoveTowards(chopW, 1f, dt / Mathf.Max(0.01f, chopInS)); lastOnAt = Time.time; seamT = clock;
+            }
+            else { lastAxeT = -1f; if (Time.time - lastOnAt > 0.1f) chopW = Mathf.MoveTowards(chopW, 0f, dt / Mathf.Max(0.01f, chopOutS)); } // the button held: a frame can lie between two swings, the clip stays on him
+            if (!mix) mix = anim.GetComponentInParent<MixBody>(); if (!mix) { uChop = false; return; }
+            legsW = Mathf.MoveTowards(legsW, (mix.Walker && mix.Walker.Speed > chopLegsStill) || (side && !sideLegsFromClip) ? 0f : 1f, dt / 0.2f);
+            mix.ChopSeam(seamSide, seamS, uOn && seamOn ? 1f - Mathf.SmoothStep(0f, 1f, seamT / Mathf.Max(0.01f, chopSeamS)) : 0f);
+            uChop = mix.ChopShow(side, uClip, Mathf.SmoothStep(0f, 1f, chopW), legsW);
+        }
+
         void LateUpdate()
         {
             FistPose = AxePose = 0f; AxeSwing = false; SwingT = -1f;
             if (!loop || !Bones()) return;
             var right = body.right; var upAx = body.up;
             // the axe (the dig rig's swing)
-            if (one.Dig && AxeClock(one.Dig, out float t, out float up, out float strike, out float back))
+            if (uOn)
             {
+                float t = uT, up = uUp, strike = uStrike, back = uBack; bool hit = uHit;
                 SwingT = t; SwingUp = up; SwingStrike = strike; SwingBack = back;
-                if (lastAxeT < 0f || t < lastAxeT) // a new swing: standing tree or lying wood
-                    side = axeC && ((axeC.GateTree != null && !axeC.GateTree.Falling) || (axeC.OnTree != null && !axeC.OnTree.Falling));
+                if (uChop) { SideSwing = side; AxeSwing = true; AxePose = uClip; Track(uClip, true, hit, true); return; } // the clip has posed him
                 SideSwing = side;
                 if (side)
                 {
@@ -96,8 +139,7 @@ namespace GE.Survival.Loop
                     if (spine) Turn(spine, upAx, ty * 0.45f); Turn(chest, upAx, spine ? ty * 0.55f : ty);
                     Turn(uaR, right, -arm2); if (uaL) Turn(uaL, right, -arm2);
                     Turn(uaR, upAx, y * sideArmShare); if (uaL) Turn(uaL, upAx, y * sideArmShare);
-                    bool hitS = lastAxeT >= 0f && lastAxeT < up + strike && t >= up + strike; lastAxeT = t;
-                    Track(y, true, hitS); return;
+                    Track(y, true, hit); return;
                 }
                 float a, lean;
                 if (t < up) { float k = Mathf.SmoothStep(0f, 1f, t / Mathf.Max(0.01f, up)); a = axeTop * k; lean = -axeLeanBack * k; }
@@ -105,8 +147,7 @@ namespace GE.Survival.Loop
                 else { float k = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, (t - up - strike) / Mathf.Max(0.01f, back))); a = Mathf.Lerp(axeHit, 0f, k); lean = Mathf.Lerp(axeLeanIn, 0f, k); }
                 AxeSwing = true; AxePose = a;
                 Turn(chest, right, lean); Turn(uaR, right, -a); if (uaL) Turn(uaL, right, -a);
-                bool hitNow = lastAxeT >= 0f && lastAxeT < up + strike && t >= up + strike; lastAxeT = t;
-                Track(a, true, hitNow); return;
+                Track(a, true, hit); return;
             }
             // the fist (the loop's hands)
             float since = Time.time - loop.FistHitAt, ph = loop.FistPhase, arm = 0f, wind = 0f;
@@ -119,7 +160,6 @@ namespace GE.Survival.Loop
             {
                 float k = Mathf.SmoothStep(0f, 1f, since / fistRecover); arm = Mathf.Lerp(fistOut, arm, k); wind = Mathf.Lerp(-fistWind, wind, k);
             }
-            lastAxeT = -1f;
             bool landed = loop.FistHitAt != lastFist && since == 0f; lastFist = loop.FistHitAt;
             if (arm == 0f && wind == 0f) return;
             FistPose = arm;
@@ -130,13 +170,22 @@ namespace GE.Survival.Loop
             Turn(uaR, right, -arm);
             Track(arm, false, landed);
         }
-        void Track(float pose, bool axe, bool contact)
+        // the swing shown after the hit, s past it (AXE-1, the Lead 12-25): through the wood it goes on from the contact pose at the clock's pace and
+        // takes two frames at least; what a late hit frame cost is made up on the way back, so the swing ends when the rig's does. No lag = the clock itself
+        float shown = -1f;
+        float After(float dt, float was, float back)
+        {
+            float cut = back * sideFollowShare;
+            if (shown < cut) shown += Mathf.Min(dt, cut * 0.5f); else shown += dt * (back - shown) / Mathf.Max(0.001f, back - was);
+            return shown = Mathf.Clamp(shown, 0f, back);
+        }
+        void Track(float pose, bool axe, bool contact, bool clip = false)
         {
             if (!hand || !chest) return;
             var h = body.InverseTransformPoint(hand.position); hMin = Vector3.Min(hMin, h); hMax = Vector3.Max(hMax, h);
             float fwd = Vector3.Dot(hand.position - chest.position, body.forward); fwdMax = Mathf.Max(fwdMax, fwd); maxPose = Mathf.Max(maxPose, pose);
             if (!contact) return;
-            Contacts.Add(new Contact { Axe = axe, Side = axe && side, Pose = pose, MaxPose = maxPose, HandTravel = (hMax - hMin).magnitude, HandFwdAt = fwd, HandFwdMax = fwdMax, At = Time.time });
+            Contacts.Add(new Contact { Clip = clip, Axe = axe, Side = axe && side, Pose = pose, MaxPose = maxPose, HandTravel = (hMax - hMin).magnitude, HandFwdAt = fwd, HandFwdMax = fwdMax, At = Time.time, Late = axe ? late : 0f });
             maxPose = -999f; fwdMax = -9f; hMin = Vector3.one * 9f; hMax = -Vector3.one * 9f;
         }
         static void Turn(Transform b, Vector3 axis, float deg) { if (b && deg != 0f) b.rotation = Quaternion.AngleAxis(deg, axis) * b.rotation; }

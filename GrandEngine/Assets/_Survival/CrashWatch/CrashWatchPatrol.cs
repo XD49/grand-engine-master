@@ -164,7 +164,7 @@ namespace GE.Survival.CrashWatch
         }
         public Case CaseInReach()
         {
-            if (!one || one.Valley == null || !one.Valley.Player) return null;
+            if (!one || one.Valley == null || !one.Valley.Player || CrashWatchDeath.Down) return null;
             var me = one.Valley.Player.transform.position; Case best = null; float bd = S.ammoReachM;
             foreach (var c in Cases) { if (c.Empty) continue; float d = Flat(c.At - me).magnitude; if (d <= bd && Mathf.Abs(c.At.y - me.y) < 2.2f) { bd = d; best = c; } }
             return best;
@@ -195,7 +195,7 @@ namespace GE.Survival.CrashWatch
                 Armed = true; LoopGun.RifleOnly = true; Gun.SetFrame(GunFrame.Rifle, true);
                 Gun.HandOverRifle(); mirror = -1; if (!Gun.AmmoOn) Gun.SetAmmo(true); StackHook();
                 if (hull) { HasRifle = false; LayRifle(); RifleAway(); } else { HasRifle = true; CrashWatchSheet.RifleGiven(Gun, AddMags(S.startSpareMags)); }
-                if (HasRifle) Debug.Log($"CW-17 rifle: in his hands{(ProbeRifleInHand ? " (FORCED by a gate: in the game it lies in the hull)" : "")}, {Gun.InMag} in the magazine + {PackMags} magazines in the pack");
+                if (HasRifle) Debug.Log($"CW-17 rifle: in his hands{(ProbeRifleInHand ? " (FORCED by a gate: in the game it lies outside at the hull's mouth)" : "")}, {Gun.InMag} in the magazine + {PackMags} magazines in the pack");
             }
             MirrorMags(); HoldFTick();
             if (!HasRifle) { if (Gun.enabled) RifleAway(); BodyRifle(false); return; } // it lies in the hull: his hands are empty

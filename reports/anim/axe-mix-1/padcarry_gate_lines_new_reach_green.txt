@@ -1,0 +1,38 @@
+LOOPC ok: 0: a left click locks the cursor (Locked)
+LOOPC ok: 0: the wood rules on (LoopWood True); the rigs read the Play copy of LoopSettings ('LoopSettings (Play copy)'), the asset untouched until Save
+LOOPC ok: 0: the pad flat (0.34 / 0.34 m), the slopes 15.0 and 30.0 deg; the player on 'the flat pad'
+LOOPC ok: 0: the day held (light 1.00 -> 1.00), the cold held (warmth 100.0 -> 100.0 over 3 s)
+LOOPC still bp_0_the_pad: BUILD-PLAY-1: the pad: the camp fire, the piles of logs, sticks and kindling; the slopes behind
+LOOPC ok: 0: the piles: 3 logs, 9 sticks, 9 kindling (each refilled every 3 s)
+LOOPC ok: 0: the wind switch: 0.0 -> on 6.0 -> off 0.0 m/s
+LOOPC ok: 1: a twig piece reads 'kindling', its pack id 'kindling'
+LOOPC ok: 2: a log in the pack: refused ('a log is hauled, never in the pack (split a log at its end into sticks)'); it reads 'log'
+LOOPC ok: 2: a round in the pack: refused ('a round is hauled, never in the pack (split a log at its end into sticks)')
+LOOPC ok: 3: the axe in the hand (place 2, given by the playground)
+LOOPC DBG mid: player (-1.08, 0.33, -4.34) cam (0.01, 2.63, -3.99) yaw -63.8 pitch 49.9; log A (-0.75, 0.39, -2.76) B (-2.54, 0.38, -3.66) mid (-1.65, 0.39, -3.20); aimed trunk (-1.65, 0.39, -3.21) direct True point (-1.66, 0.42, -3.17); axe in hand True; last say 'axe in the hand (1)'
+LOOPC ok: 3: aimed at the middle: no end mark, the hint 'strike: cut across (aim at an END to split it)'
+LOOPC still bp_3_split_line: BUILD-PLAY-1 (director 12-18): the axe aimed within 0.25 m of the log's end: a thin guide line along the log where it will split (no end ring); the hint reads 'strike the end: SPLIT into 16 sticks (3 strikes)'
+LOOPC ok: 3: aimed 0.10 m from the end: EndAimed True, the split line shown True, the hint 'strike the end: SPLIT into 16 sticks (3 strikes)'
+LOOPC BP strike 1: split strikes 1, progress 1/3, said 'the log cracks open (1 / 3)'
+LOOPC still bp_3_split_crack: BUILD-PLAY-1: the first strike at the end: the crack opens along the guide line (1 / 3); the hint 'strike the end: SPLIT into 16 sticks'
+LOOPC ok: 3: after the first strike the crack shows progress: the hint drops the count: 'strike the end: SPLIT into 16 sticks'
+LOOPC BP strike 2: split strikes 0, progress 1/3, said 'the log cracks open (1 / 3)'
+LOOPC BP strike 3: split strikes 1, progress 2/3, said 'the log cracks open (2 / 3)'
+LOOPC BP strike 4: split strikes 1, progress 0/3, said 'the log cracks open (2 / 3)'
+LOOPC still bp_3_split_sticks: BUILD-PLAY-1: the 2.0 m log split lengthwise: 16 sticks lie where it was
+LOOPC ok: 3: 3 strikes at the end split the 2.0 m log: 16 new sticks (asked 16 = 2.0 m x 8; the stick pile may refill too), said 'the log splits into 16 sticks', heard split strikes +3, log_split +1
+LOOPC ok: 4: a stick selected (place 3): the hint 'hold V: shave into 3 kindling'
+LOOPC still bp_4_shave_chips: BUILD-PLAY-1: V held on a stick: shavings fall from the hand
+LOOPC DBG shave: shaves 1, kindling 0 -> 3, sticks in the pack 1 -> 0, live twig, hands 1, selected 2, done 0.63
+LOOPC still bp_6_kindling_in_hand: BUILD-PLAY-1 (director 12-18): a kindling item in the hand is a handful: a bundle 4.0 cm thick, not one thin twig
+LOOPC ok: 6: kindling in the hand: drawn 4.0 cm (asked 4.0), bundles drawn 69, its kg 0.020 and 1.0 cm wood as before
+LOOPC ok: 4: V held 0.63 s (asked 0.6): kindling 0 -> 3 (pack + hand: the selected place now holds kindling, one comes to the hand), sticks 1 -> 0, said 'took the kindling'
+LOOPC ok: 4: V let go at 0.24 s: no kindling, said 'stopped shaving: the stick is whole'
+LOOPC still bp_5_bench_of_12_sticks: BUILD-PLAY-1: the bench built of 12 sticks
+LOOPC ok: 5: F on the bench ghost with 13 sticks: built True, sticks in 12 (asked 12), 1 left; said 'the bench is built: F on it shows what it can make next'
+LOOPC ok: 6: a stick: 2.5 cm wood drawn 5.0 cm (x2.0), 0.245 kg, stack 50, bench 12
+LOOPC ok: 6: kindling on the ground: 68 items, 68 bundles drawn, drawn 4.0 cm
+LOOPC still bp_6_thick_sticks: BUILD-PLAY-1 (director 12-18): the stick pile: sticks drawn x2 thick (5.0 cm), weight and stacks unchanged
+LOOPC still bp_6_kindling_handfuls: BUILD-PLAY-1 (director 12-18): the kindling pile: each item a handful bundle (4 cm)
+LOOPC errors logged: 0
+LOOPC GATE PASSED

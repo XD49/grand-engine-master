@@ -36,6 +36,26 @@ namespace GE.Survival.CrashWatch.EditorTools
             return f;
         }
         static IEnumerator Real36(float s) { double until = UnityEditor.EditorApplication.timeSinceStartup + s; while (UnityEditor.EditorApplication.timeSinceStartup < until) yield return null; }
+        // the first picture he gets after the black screen (the office 12-25: after a death it came with no fire and the gauge at -32)
+        static IEnumerator First36(string when, string still)
+        {
+            bool ready = CrashWatchRestart.WorldReady(out var st); var cb = Object.FindAnyObjectByType<ColdBody>(); var fr = Object.FindAnyObjectByType<WoodFireRig>(); float felt0 = cb ? cb.FeltNow : -99f;
+            Ck36(ready && CrashWatchRestart.LastHeldOk, $"{when}: the first picture after the black screen shows a ready world ({st}); the black stayed {CrashWatchRestart.LastHeldS:0.0} real s after the scene was in (the longest wait {CrashWatchRestart.HoldMaxS:0} s); the gauge's felt value at that picture {felt0:0.0}");
+            { var pt = CrashWatchPatrol.I; bool forced = CrashWatchPatrol.ProbeRifleInHand; int drawn = pt ? pt.BodyRifleDrawn() : -1; string frame = pt && pt.Gun ? pt.Gun.FrameNow.ToString() : "?"; if (forced) Say($"  NOT CHECKED: {when}: empty hands on the first picture. This gate has the rifle FORCED into his hands ({drawn} gun renderers drawn on him, frame {frame}); the gate cw38 checks the empty hands"); else Ck36(pt && !pt.HasRifle && drawn == 0 && (!pt.Gun || !pt.Gun.enabled), $"{when}: at that picture his hands are empty: {drawn} renderers of a gun drawn on him, the gun script off ({(pt && pt.Gun ? !pt.Gun.enabled : false)}), has the rifle {(pt ? pt.HasRifle : true)}; the rifle lies at the hull's mouth"); }
+            if (!ready || T == null || !T.Camera) yield break;
+            yield return new WaitForEndOfFrame(); string keep = pre; pre = ""; ShotOwn(still, $"{when}: his own camera on the first frame after the black screen went, nothing moved or set; felt {felt0:0.0}. The camera's picture only: no HUD is in it"); pre = keep;
+            Ck36(fr && fr.SayNow == "", $"{when}: no test caption on his screen ({(fr ? "the top line reads '" + fr.SayNow + "'" : "no fire rig")}; {CrashWatchRig.I.TestCaptionsOff} taken off in this world)");
+            var pat = CrashWatchPatrol.I; Ck36(pat && pat.IconHooks > 0 && CrashWatchPatrol.MagPicture(), $"{when}: the pack has a stand-in picture for a magazine ({(pat ? pat.IconHooks : 0)} pack views hooked)");
+        }
+        // W after a restart (the office 12-25: 4.5 s after a death, 0.7 s after Alt+R). Run after the snow is compared: the step leaves prints
+        static IEnumerator W36(string when)
+        {
+            if (T == null || !T.Player) yield break; var p0 = T.Player.transform.position; float yaw0 = T.Camera.Yaw; In5.Hold(Key.W, true); double t = UnityEditor.EditorApplication.timeSinceStartup;
+            while (Flat(T.Player.transform.position - p0).magnitude < 0.2f && UnityEditor.EditorApplication.timeSinceStartup - t < 10.0) { In5.Tick(); yield return null; }
+            double took = UnityEditor.EditorApplication.timeSinceStartup - t; In5.Hold(Key.W, false); In5.Tick(); yield return null;
+            Ck36(took < 1.5, $"{when}: W moves him 0.2 m within {took:0.0} real s of the key going down, {Time.timeSinceLevelLoad:0} s after the scene came in (wanted under 1.5 s; NOT pressed at the first picture itself: the gate compares the untouched snow first). FORCED after it: he is set back on his spot");
+            T.Player.Teleport(p0, yaw0); T.Camera.Yaw = yaw0; yield return null;
+        }
         static IEnumerator Settle36()
         {
             yield return Up6();
@@ -49,6 +69,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Ck36(Flat(b.Spawn - a.Spawn).magnitude < 0.05f && (b.At - a.At).magnitude < 0.3f, $"{when}: he is back where he woke at the first start ({(b.At - a.At).magnitude:0.00} m from it; the wake spot itself moved {Flat(b.Spawn - a.Spawn).magnitude:0.00} m; he wakes {Flat(b.At - b.Spawn).magnitude:0.00} m from that spot, at the first start {Flat(a.At - a.Spawn).magnitude:0.00} m)");
             { float dF = a.Fires.Count == b.Fires.Count ? 0f : 99f; for (int i = 0; i < Mathf.Min(a.Fires.Count, b.Fires.Count); i++) dF = Mathf.Max(dF, (a.Fires[i] - b.Fires[i]).magnitude);
               Ck36(Mathf.Abs(Mathf.DeltaAngle(a.Yaw, b.Yaw)) < 0.01f && (a.Wreck - b.Wreck).magnitude < 0.01f && (a.HullBody - b.HullBody).magnitude < 0.01f && (a.HullFire - b.HullFire).magnitude < 0.01f && (a.Pile - b.Pile).magnitude < 0.01f && dF < 0.01f, $"{when}: the wreck lies exactly as before: turned {b.Yaw:0.0} degrees (first {a.Yaw:0.0}), moved {(a.Wreck - b.Wreck).magnitude:0.000} m; his hull place moved {(a.HullBody - b.HullBody).magnitude:0.000} m, the hull fire {(a.HullFire - b.HullFire).magnitude:0.000} m, the wood pile {(a.Pile - b.Pile).magnitude:0.000} m, the {b.Fires.Count} fires (first {a.Fires.Count}) at most {dF:0.000} m"); }
+            Ck36(GE.Survival.Core.Sfx.WorldAsEver && Mathf.Approximately(AudioListener.volume, 1f) && Mathf.Approximately(GE.Survival.Swarm.RaidSound.World, 1f), $"{when}: the world's sound is whole: the sound player's world factor {GE.Survival.Core.Sfx.World:0.00}, the gun-and-machine factor {GE.Survival.Core.Sfx.Group:0.00}, low-pass {(GE.Survival.Core.Sfx.LowHz > 0f ? GE.Survival.Core.Sfx.LowHz.ToString("0") + " Hz" : "none")}");
             Ck36(Mathf.Abs(Mathf.DeltaAngle(a.Hour * 15f, b.Hour * 15f)) / 15f < 0.1f, $"{when}: the clock is at the world's start time ({b.Face}; the first start read {a.Face} at the same moment)");
             Ck36(Mathf.Abs(a.Warmth - b.Warmth) < 1.5f && Mathf.Abs(a.Health - b.Health) < 0.5f && b.Deaths == 0, $"{when}: warmth {b.Warmth:0.0} and health {b.Health:0.0} as at the first start ({a.Warmth:0.0}, {a.Health:0.0}); deaths counted {b.Deaths}");
             Ck36(a.PackN == b.PackN && a.Pack == b.Pack, $"{when}: the pack is as at the first start ({b.PackN} things: {b.Pack}; first {a.PackN}: {a.Pack})");
@@ -69,28 +90,32 @@ namespace GE.Survival.CrashWatch.EditorTools
         // dies and presses nothing: the restart comes by itself; then the same facts as at the first start
         static IEnumerator Die36(string when)
         {
-            var r = CrashWatchRig.I; var cb = Object.FindAnyObjectByType<ColdBody>(); int n0 = CrashWatchRestart.Count; var fd = Read36(); Say($"  FORCED, before the death ({when}): " + fd.Line);
+            var pat0 = CrashWatchPatrol.I;             var r = CrashWatchRig.I; var cb = Object.FindAnyObjectByType<ColdBody>(); int n0 = CrashWatchRestart.Count; var fd = Read36(); Say($"  FORCED, before the death ({when}): " + fd.Line);
             cb.Kill("FORCED: killed by the gate"); var fellAt = T.Player.transform.position; double k0 = UnityEditor.EditorApplication.timeSinceStartup; float kT = Time.time;
             while (!CrashWatchDeath.Stopped && UnityEditor.EditorApplication.timeSinceStartup - k0 < 20.0) yield return null;
             Ck36(CrashWatchDeath.Stopped && Time.time - kT < 2.5f, $"{when}: the world stops as he falls: stopped {Time.time - kT:0.00} game seconds after the death (the old wake-up came at 2.5 s)");
             yield return null; yield return null; double s0 = UnityEditor.EditorApplication.timeSinceStartup;
             Ck36(CrashWatchDeath.Line.StartsWith("You died") && !CrashWatchDeath.Line.Contains("Alt"), $"{when}: one plain line, no key asked: \"{CrashWatchDeath.Line}\"");
             yield return Real36(2f); cb = Object.FindAnyObjectByType<ColdBody>();
+            Ck36(CrashWatchDeath.Down && CrashWatchSearch.I && CrashWatchSearch.I.Aimed == null && pat0 && pat0.CaseInReach() == null, $"{when}: he lies dead: no search prompt and no case prompt of mine can show (the search aims at nothing, no case in reach). The HUD's other prompts are not tested");
             Ck36(CrashWatchRestart.Count == n0 && !CrashWatchRestart.Busy && Mathf.Approximately(Time.timeScale, 0f) && cb && cb.Dying && cb.Deaths == 0 && Flat(T.Player.transform.position - fellAt).magnitude < 0.5f, $"{when}: 2 real seconds later the line still stands, the world stands, the old wake-up has not come (deaths counted {(cb ? cb.Deaths : -1)}, he lies {Flat(T.Player.transform.position - fellAt).magnitude:0.00} m from where he fell)");
             while (CrashWatchRestart.Count == n0 && !CrashWatchRestart.Busy && UnityEditor.EditorApplication.timeSinceStartup - s0 < 30.0) yield return null; double began = UnityEditor.EditorApplication.timeSinceStartup - s0;
             { double t = UnityEditor.EditorApplication.timeSinceStartup; while ((CrashWatchRestart.Count == n0 || CrashWatchRestart.Busy) && UnityEditor.EditorApplication.timeSinceStartup - t < 180.0) yield return null; }
             Ck36(CrashWatchRestart.Count == n0 + 1 && began > 2.5 && began < 4.0, $"{when}: NO KEY pressed: the restart began by itself {began:0.0} real seconds after the line came (set: {CrashWatchDeath.AutoAfterS:0}); the scene was in {CrashWatchRestart.LastTookS:0.0} s later; why: {CrashWatchRestart.LastWhy}");
             if (CrashWatchRestart.Count == n0) yield break;
+            yield return First36(when, "restart_seed" + seed + "_1_first_picture_after_a_death");
             { double t = UnityEditor.EditorApplication.timeSinceStartup; while ((CrashWatchRig.I == null || !CrashWatchRig.I.CrashLaid || T == null || !T.Player) && UnityEditor.EditorApplication.timeSinceStartup - t < 120.0) yield return null; Say($"  from the death line to the crash site laid and his body in the world: {UnityEditor.EditorApplication.timeSinceStartup - s0:0.0} real seconds (3 of them the line)"); }
             yield return Settle36(); r = CrashWatchRig.I; if (T == null || r == null || !r.CrashLaid) { Ck36(false, $"{when}: the crash world came up after the restart"); yield break; }
             var f1 = Read36(); Say($"  after the restart ({when}): " + f1.Line); Same36(first36, f1, when);
             if (snow0 != null) { var s1 = Snow36(); int ch = Diff36(snow0, s1, out float most); Ck36(ch == 0, $"{when}: no old prints or packed trail: the snow top on the strip he walked reads as at the first start ({ch} of {s1.Length} cells differ by more than 2 cm, the most {most * 100f:0.0} cm)"); }
+            yield return W36(when);
         }
         static IEnumerator Restart36(bool noonAfter)
         {
             fails36 = 0; yield return Settle36(); var r = CrashWatchRig.I;
             if (T == null || r == null || !r.CrashLaid) { Say("the crash world did not come up"); Done(2); yield break; }
-            In5.Begin();
+{ double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count < 1 && UnityEditor.EditorApplication.timeSinceStartup - w0 < 100) yield return null; } /* the gate waits for the black to lift: the first-picture facts are written then */ { var L = CrashWatchRestart.Lifts; bool has = L.Count > 0 && L[0].When == "the first start"; Ck36(has && L[0].Ready && CrashWatchRestart.FirstHeldOk, $"the FIRST start of the Play: black until the world was ready ({CrashWatchRestart.FirstHeldS:0.0} real s from the rig's first frame, the longest wait {CrashWatchRestart.FirstMaxS:0} s); {(has ? L[0].Text : "no first picture was recorded")}"); Ck36(r.GapsLaidLife, $"the gap rule's last reading was made as the black lifted ({r.GapsLaidAtS:0.0} s after the scene loaded)"); }
+                        In5.Begin();
             Say($"=== ONE-WORLD-1 restart gate, seed {T.Seed}: die, the line, the restart by itself, a fresh start; then Alt+R while he lives. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===");
             var f0 = Read36(); Say("  the first start: " + f0.Line); first36 = f0;
             // his prints: the strip ahead read, W held 4 s along it (FORCED: the camera's turn is set by a call), read again
@@ -117,6 +142,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             { double t = UnityEditor.EditorApplication.timeSinceStartup; while ((CrashWatchRestart.Count == n0 || CrashWatchRestart.Busy) && UnityEditor.EditorApplication.timeSinceStartup - t < 180.0) yield return null; }
             Ck36(CrashWatchRestart.Count == n0 + 1, $"Alt+R after the death loads the scene again ({CrashWatchRestart.Count - n0} restart, {CrashWatchRestart.LastTookS:0.0} real seconds from the key to the scene in; why: {CrashWatchRestart.LastWhy})");
             if (CrashWatchRestart.Count == n0) { In5.End(); Say($"RESULT cw36 seed {seed}: {fails36} FAILED (no restart came)"); Done(1); yield break; }
+            yield return First36("Alt+R after the death", "restart_seed" + seed + "_2_first_picture_after_alt_r");
             yield return Settle36(); r = CrashWatchRig.I;
             if (T == null || r == null || !r.CrashLaid) { In5.End(); Say("the crash world did not come up after the restart"); Say($"RESULT cw36 seed {seed}: {fails36 + 1} FAILED"); Done(1); yield break; }
 #endif
@@ -125,7 +151,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 CrashWatchRig.DayStartHour = 12f; int n0 = CrashWatchRestart.Count; yield return AltR36();
                 { double t = UnityEditor.EditorApplication.timeSinceStartup; while ((CrashWatchRestart.Count == n0 || CrashWatchRestart.Busy) && UnityEditor.EditorApplication.timeSinceStartup - t < 180.0) yield return null; }
-                Ck36(CrashWatchRestart.Count == n0 + 1, $"Alt+R while he lives loads the scene again too ({CrashWatchRestart.LastTookS:0.0} real seconds; why: {CrashWatchRestart.LastWhy}). FORCED: this start is set to noon, for cw31's checks");
+                Ck36(CrashWatchRestart.Count == n0 + 1 && CrashWatchRestart.LastWhy.StartsWith("Alt+R"), $"Alt+R while he lives loads the scene again too ({CrashWatchRestart.LastTookS:0.0} real seconds; why: {CrashWatchRestart.LastWhy}). FORCED: this start is set to noon, for cw31's checks");
                 yield return Settle36();
             }
             In5.End();

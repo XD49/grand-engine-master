@@ -1,0 +1,589 @@
+{
+ "v03, limit 55": {
+  "seed 1": {
+   "arrive": 5,
+   "stop": 6,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.93, -151.68) at Wedge_Nose_Open+Nose",
+    "STOP (-23.28, -151.65) at Wedge_Nose_Open+Nose",
+    "STOP (-23.25, -151.63) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "flat": {
+   "arrive": 4,
+   "stop": 9,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.50, -151.65) at Wedge_Nose_Open+Nose",
+    "STOP (-22.52, -151.63) at Wedge_Nose_Open+Nose",
+    "STOP (-23.29, -151.72) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 0": {
+   "arrive": 5,
+   "stop": 5,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.10, -151.93) at Wedge_Nose_Open+Nose",
+    "STOP (-23.22, -152.14) at Wedge_Nose_Open+Nose",
+    "STOP (-23.32, -152.42) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 45": {
+   "arrive": 6,
+   "stop": 4,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.33, -152.09) at Wedge_Nose_Open+Nose",
+    "STOP (-23.18, -151.74) at Wedge_Nose_Open+Nose",
+    "STOP (-23.28, -151.98) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 90": {
+   "arrive": 7,
+   "stop": 9,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.40, -151.74) at Wedge_Nose_Open+Nose",
+    "STOP (-22.42, -151.71) at Wedge_Nose_Open+Nose",
+    "STOP (-23.31, -151.60) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 135": {
+   "arrive": 3,
+   "stop": 8,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.57, -151.58) at Wedge_Nose_Open+Nose",
+    "STOP (-22.64, -151.55) at Wedge_Nose_Open+Nose",
+    "STOP (-22.58, -151.57) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 180": {
+   "arrive": 3,
+   "stop": 8,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.73, -151.56) at Wedge_Nose_Open+Nose",
+    "STOP (-22.64, -151.60) at Wedge_Nose_Open+Nose",
+    "STOP (-22.97, -151.47) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 225": {
+   "arrive": 5,
+   "stop": 6,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.88, -151.71) at Wedge_Nose_Open+Nose",
+    "STOP (-23.29, -151.70) at Wedge_Nose_Open+Nose",
+    "STOP (-23.26, -151.67) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 270": {
+   "arrive": 9,
+   "stop": 5,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.15, -151.84) at Wedge_Nose_Open+Nose",
+    "STOP (-22.95, -151.84) at Wedge_Nose_Open+Nose",
+    "STOP (-22.96, -151.83) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 315": {
+   "arrive": 6,
+   "stop": 6,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.50, -151.89) at Wedge_Nose_Open+Nose",
+    "STOP (-23.15, -152.17) at Nose",
+    "STOP (-23.28, -152.44) at Nose"
+   ]
+  },
+  "27 to 0": {
+   "arrive": 0,
+   "stop": 10,
+   "of": 10,
+   "first stops": [
+    "STOP (-21.80, -152.02) at Wedge_Nose_Open+Nose",
+    "STOP (-22.80, -152.06) at Wedge_Nose_Open+Nose",
+    "STOP (-22.86, -152.20) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "27 to 45": {
+   "arrive": 4,
+   "stop": 6,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.83, -151.45) at Wedge_Nose_Open+Nose",
+    "STOP (-23.29, -151.89) at Wedge_Nose_Open+Nose",
+    "STOP (-23.20, -151.72) at Nose"
+   ]
+  },
+  "27 to 90": {
+   "arrive": 7,
+   "stop": 7,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.50, -151.85) at Wedge_Nose_Open+Nose",
+    "STOP (-23.16, -151.53) at Wedge_Nose_Open+Nose",
+    "STOP (-23.34, -151.71) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "27 to 135": {
+   "arrive": 1,
+   "stop": 9,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.47, -151.84) at Wedge_Nose_Open+Nose",
+    "STOP (-22.51, -151.80) at Wedge_Nose_Open+Nose",
+    "STOP (-22.55, -151.78) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "27 to 180": {
+   "arrive": 2,
+   "stop": 8,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.91, -151.46) at Wedge_Nose_Open+Nose",
+    "STOP (-22.69, -151.58) at Wedge_Nose_Open+Nose",
+    "STOP (-23.04, -151.46) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "27 to 225": {
+   "arrive": 9,
+   "stop": 2,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.59, -151.87) at Wedge_Nose_Open+Nose",
+    "STOP (-23.65, -151.90) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "27 to 270": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 315": {
+   "arrive": 1,
+   "stop": 9,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.39, -153.96) at Nose",
+    "STOP (-23.38, -153.96) at Nose",
+    "STOP (-23.40, -153.95) at Nose"
+   ]
+  },
+  "all": {
+   "arrive": 87,
+   "stop": 117,
+   "of": 180
+  }
+ },
+ "v05, limit 55": {
+  "seed 1": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "flat": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 0": {
+   "arrive": 8,
+   "stop": 2,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.90, -153.67) at Nose",
+    "STOP (-23.90, -153.67) at Nose"
+   ]
+  },
+  "13.3 to 45": {
+   "arrive": 9,
+   "stop": 1,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.34, -152.16) at Nose+ground"
+   ]
+  },
+  "13.3 to 90": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 135": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 180": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 225": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 270": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 315": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 0": {
+   "arrive": 0,
+   "stop": 10,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.87, -152.66) at Nose+ground",
+    "STOP (-22.85, -152.65) at Nose+ground",
+    "STOP (-22.86, -152.65) at Nose+ground"
+   ]
+  },
+  "27 to 45": {
+   "arrive": 7,
+   "stop": 3,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.11, -152.03) at Nose+ground",
+    "STOP (-23.33, -152.36) at Nose+ground",
+    "STOP (-23.25, -152.22) at Nose+ground"
+   ]
+  },
+  "27 to 90": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 135": {
+   "arrive": 10,
+   "stop": 1,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.93, -152.31) at Nose+ground"
+   ]
+  },
+  "27 to 180": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 225": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 270": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 315": {
+   "arrive": 9,
+   "stop": 2,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.73, -153.25) at Nose+ground",
+    "STOP (-22.87, -153.27) at Nose+ground"
+   ]
+  },
+  "all": {
+   "arrive": 163,
+   "stop": 19,
+   "of": 180
+  }
+ },
+ "v03, limit 89": {
+  "seed 1": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "flat": {
+   "arrive": 8,
+   "stop": 2,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.29, -151.72) at Wedge_Nose_Open+Nose",
+    "STOP (-23.53, -152.13) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 0": {
+   "arrive": 9,
+   "stop": 2,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.26, -152.00) at Nose",
+    "STOP (-22.40, -152.02) at Nose"
+   ]
+  },
+  "13.3 to 45": {
+   "arrive": 6,
+   "stop": 4,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.33, -152.09) at Wedge_Nose_Open+Nose",
+    "STOP (-23.18, -151.74) at Wedge_Nose_Open+Nose",
+    "STOP (-23.28, -151.98) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 90": {
+   "arrive": 7,
+   "stop": 3,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.31, -151.60) at Wedge_Nose_Open+Nose",
+    "STOP (-23.35, -151.68) at Wedge_Nose_Open+Nose",
+    "STOP (-23.50, -151.99) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 135": {
+   "arrive": 9,
+   "stop": 2,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.51, -151.63) at Wedge_Nose_Open+Nose",
+    "STOP (-23.53, -151.67) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "13.3 to 180": {
+   "arrive": 10,
+   "stop": 1,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.15, -151.51) at Nose"
+   ]
+  },
+  "13.3 to 225": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 270": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 315": {
+   "arrive": 4,
+   "stop": 6,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.67, -152.57) at Nose",
+    "STOP (-22.67, -152.57) at Nose",
+    "STOP (-22.67, -152.57) at Nose"
+   ]
+  },
+  "27 to 0": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 45": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 90": {
+   "arrive": 7,
+   "stop": 3,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.16, -151.53) at Wedge_Nose_Open+Nose",
+    "STOP (-23.34, -151.71) at Wedge_Nose_Open+Nose",
+    "STOP (-23.47, -151.98) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "27 to 135": {
+   "arrive": 9,
+   "stop": 2,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.47, -151.68) at Wedge_Nose_Open+Nose",
+    "STOP (-23.49, -151.72) at Wedge_Nose_Open+Nose"
+   ]
+  },
+  "27 to 180": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 225": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 270": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 315": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "all": {
+   "arrive": 159,
+   "stop": 25,
+   "of": 180
+  }
+ },
+ "v05, limit 89": {
+  "seed 1": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "flat": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 0": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 45": {
+   "arrive": 9,
+   "stop": 1,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.34, -152.16) at Nose+ground"
+   ]
+  },
+  "13.3 to 90": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 135": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 180": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 225": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 270": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "13.3 to 315": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 0": {
+   "arrive": 2,
+   "stop": 8,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.85, -152.66) at Nose",
+    "STOP (-22.85, -152.65) at Nose+ground",
+    "STOP (-22.86, -152.65) at Nose+ground"
+   ]
+  },
+  "27 to 45": {
+   "arrive": 7,
+   "stop": 3,
+   "of": 10,
+   "first stops": [
+    "STOP (-23.11, -152.03) at Nose+ground",
+    "STOP (-23.33, -152.36) at Nose+ground",
+    "STOP (-23.25, -152.22) at Nose+ground"
+   ]
+  },
+  "27 to 90": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 135": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 180": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 225": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 270": {
+   "arrive": 10,
+   "stop": 0,
+   "of": 10,
+   "first stops": []
+  },
+  "27 to 315": {
+   "arrive": 10,
+   "stop": 1,
+   "of": 10,
+   "first stops": [
+    "STOP (-22.73, -153.25) at Nose+ground"
+   ]
+  },
+  "all": {
+   "arrive": 168,
+   "stop": 13,
+   "of": 180
+  }
+ }
+}
