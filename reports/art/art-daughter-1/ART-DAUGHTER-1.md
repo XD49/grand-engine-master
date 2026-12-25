@@ -11,7 +11,7 @@ It is built from the poured kit only, plus cast blanks and slag as loose props. 
 5. Snow still lies on the ramps and wall tops in hard patches.
 6. The heart is plain steel up close and needs one strong detail.
 7. There are no enemies and no sign of our dead in it yet.
-8. Nobody has walked it. The routes and the free heights were checked only by the cells and the measured sizes.
+8. Nobody has walked it. The routes were tested cell by cell in a script, and the free heights only by the measured sizes.
 
 ## The flow of the metal
 
@@ -31,7 +31,7 @@ It is built from the poured kit only, plus cast blanks and slag as loose props. 
 |---|---|
 | Ground covered | 23 x 19 cells, and the stack behind |
 | Kit pieces placed | 161, of 23 kinds |
-| Triangles in those pieces | 6,418 |
+| Triangles in those pieces | 6,404 |
 
 The triangles leave out the snow, the slag and the loose blanks.
 
@@ -45,7 +45,7 @@ He never has to step over an open channel here.
 |---|---|
 | Yard | The short channel from the heart to the hall is under a lid from end to end |
 | Hall | The channel cuts it in two. Both parts open on both doors, and the channel is under a lid at both doors |
-| Outside the south gate | The channel lies open for 6 m. He walks round its end, or crosses on the lid in the gate |
+| Outside the south gate | The channel is under a lid for the first 2 m, then open for 4 m. He walks in beside it over the lid |
 
 The lowest place he walks through is the archway, 2.40 m. The doorways leave 2.65 m at their corners, and the hall roof 2.93 m.
 
@@ -57,6 +57,14 @@ The lowest place he walks through is the archway, 2.40 m. The doorways leave 2.6
 4. Four piers of 3 levels carry the roof, so none sticks up through it.
 5. The hall walls join the yard walls with T pieces.
 6. The channel in the yard is under a lid.
+
+## Mended after testing the routes cell by cell
+
+The earlier page said that he could pass everywhere. That was wrong in three places.
+
+1. The channel lay open right up to the south gate, so he had to tread on it to come in. It is under a lid there now.
+2. A pier beside the gate closed the way to the west part of the hall. It moved.
+3. A pier in the north-east closed the way round the turn of the channel. It moved too.
 
 ## Mended after the Checker's notes
 

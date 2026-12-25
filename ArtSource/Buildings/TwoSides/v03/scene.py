@@ -92,8 +92,8 @@ def daughter(roof=True, lit=True):                                       # one s
     S = {(x, .5): (WF, 90) for x in (6.5, 8.5, 10.5)}; S.update({(12.5, y): (WF, 0) for y in (-1.5, -3.5, -5.5, -7.5)}); S[(12.5, .5)] = (FT, -90); S[(6.5, .5)] = (FC, 90); S[(12.5, -7.5)] = (FC, 0); S[(8.5, -3.5)] = (FM, 90); S[(10.5, -3.5)] = (FM, -90)
     for x in (6.5, 8.5, 10.5, 12.5, 14.5, 16.5):
         for y in (-7.5, -5.5, -3.5, -1.5, .5, 2.5): n, a = S.get((x, y), (FN, 0)); q(n, x, y, .07, a, snow=0.)
-    q(FC, 4.5, .5, .07, 90, snow=0.); [q(WF, 12.5, y, .07, 0, snow=0.) for y in (-9.5, -11.5, -13.5)]     # tap to hall; OUT through the gate
-    [q(WO, x, -5.5, .07, 90) for x in (8.5, 10.5)]; q(WX, 15.5, -2.5, .07, 90); [q(P3, *a) for a in ((11, -1), (11, -7), (14, 2), (15, -6))]
+    q(FC, 4.5, .5, .07, 90, snow=0.); [q(n, 12.5, y, .07, 0, snow=0.) for n, y in ((FC, -9.5), (WF, -11.5), (WF, -13.5))]     # tap to hall; OUT through the gate
+    [q(WO, x, -5.5, .07, 90) for x in (8.5, 10.5)]; q(WX, 15.5, -2.5, .07, 90); [q(P3, *a) for a in ((11, -1), (8, -1), (15, 0), (15, -6))]
     if roof:                                                             # closed, but for the four squares over the press, where its head stands up through the roof
         [q(WR, x, y, 3) for x in (6.5, 8.5, 10.5, 12.5, 14.5, 16.5) for y in (-7.5, -5.5, -3.5, -1.5, .5, 2.5) if not (x > 14 and y in (-3.5, -1.5))]; cap(6.0, 13.4, -7.95, 2.95, 3.43); cap(13.55, 17, -.4, 2.95, 3.43, seed=4); cap(13.55, 17, -7.95, -4.6, 3.43, seed=6)
         [q(RE, x, -8, 3) for x in (7.5, 9.5, 15.5)]; [q(RE, x, 3, 3, 180) for x in (7.5, 9.5, 11.5, 13.5, 15.5)]; [q(RE, 17, y, 3, 90) for y in (-6.5, -4.5, -2.5, -.5, 1.5)]; [q(RE, 6, y, 3, 270) for y in (-6.5, -4.5, -2.5)]; q(RC, 17, -8, 3); q(RC, 17, 3, 3, 90); q(RC, 6, 3, 3, 180); q(RC, 6, -8, 3, 270)
@@ -104,7 +104,7 @@ def daughter2(roof=True, lit=True):                                      # the s
     q = lambda n, x, y, z=0, a=0, **k: (DC.__setitem__(n, DC.get(n, 0)+1), put(n, x, y, z, yaw=a, lit=lit, **{'snow': 0. if n in (WR, WH, WX, WO, WS, FL, P3) else .3, **k})); X5 = (-3.5, -1.5, .5, 2.5, 4.5); XC = (6.5, 8.5, 10.5, 12.5, 14.5)
     # the solid mass that holds the hill: behind the melt, stepped down its west side, under the edge of each terrace
     [q(WK, x, -7.5, z) for x in X5 for z in range(4)]; [q(WK, -5.5, y, z) for y, h in ((-5.5, 4), (-3.5, 3), (-1.5, 3), (.5, 2), (2.5, 2), (4.5, 1)) for z in range(h)]; [q(WK, 6.5, y, z) for y, h in ((-5.5, 4), (-3.5, 4)) for z in range(h)]
-    [q(WK, x, 6.5, z) for x in X5+XC for z in (-2, -1)]; [q(WK, x, 14.5, -3) for x in X5+XC]; q(WK, 14.5, 4.5, -1)
+    [q(WK, x, 6.5, z) for x in X5+XC for z in (-2, -1)]; [q(WK, x, 14.5, -3) for x in X5+XC]; q(WK, 14.5, 4.5, -1); [q(WK, x, 12.5, -3) for x in (-3.5, 14.5)]
     q(WI, .5, -4.5); q(WH, .5, .5, 0, 90); q(FL, .5, 4); q(WS, 0, 6); q(FC, 4.5, .5, .07, 90, snow=0.)    # IN from the hillside, level with the snow; MELT
     # CAST: a closed hall, its back in the hill
     q(WC, 6, -2, 0, 270); q(WC, 15, -2); q(WC, 15, 7, 0, 90); q(WC, 6, 7, 0, 180); [q(WN, x, -2) for x in (7.5, 9.5, 11.5, 13.5)]; [q(n, 15, y, 0, 90) for n, y in ((WN, -.5), (WN, 1.5), (WM, 3.5), (WM, 5.5))]

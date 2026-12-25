@@ -12,14 +12,14 @@ Two layouts by one hand do not prove "never". They prove that the kit does not f
 
 1. The heart and the stack look the same in both daughters. They are what a player sees first from far away, so this is the biggest risk.
 2. Nothing carries the castings from the moulds to the press. A player must guess that they go down the ramp.
-3. The solid mass that holds the hill is 75 single blocks. They are 43% of the 176 pieces that show without the roof, and most of their faces are never seen.
+3. The solid mass that holds the hill is 77 single blocks. They are 43% of the 178 pieces that show without the roof, and most of their faces are never seen.
 4. The way in from the hill is a 4 m drop, or a climb down blocks in steps of 1 m. There is no stair and no ramp there.
 5. The passage behind the heart is almost black at night.
 6. The court is bare. It has a ramp and two stacks of blanks.
 7. The hall roof is one flat white sheet from above.
 8. The ground is a hillside made for this picture. It is not the game's land.
 9. There are no enemies and no sign of our dead in it.
-10. Nobody has walked it. The routes were checked only by the cells and the measured sizes.
+10. Nobody has walked it. The routes were tested cell by cell in a script, and the free heights only by the measured sizes.
 
 ## The flow of the metal
 
@@ -45,8 +45,8 @@ The metal goes downhill in an S. The floor drops 2 m between the heart and the p
 | Way in | Four ramps up | The hill itself |
 | Casting | Two pots pour into a double mould | The channel splits and fills two moulds; no pots |
 | Way out | One gate | Two gates |
-| Kit pieces placed | 161, of 23 kinds | 249, of 23 kinds |
-| Triangles in those pieces | 6,418 | 6,962 |
+| Kit pieces placed | 161, of 23 kinds | 251, of 23 kinds |
+| Triangles in those pieces | 6,404 | 6,982 |
 
 The triangles leave out the snow, the slag and the loose blanks.
 
