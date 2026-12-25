@@ -76,7 +76,8 @@ namespace GE.Survival.Hud.EditorTools
             // one of each thing and each kind of climb
             var used = new HashSet<string>();
             int n = 0;
-            bool slopes = System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "slopes" or "one" or "pairs" or "count" or "still" or "speed" or "walk8";
+            bool slopes = System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "slopes" or "one" or "pairs" or "count" or "still" or "speed" or "walk8" or "edge" or "bank" or "stand" or "leave";
+            highTold = highTries = 0;
             foreach (var s in spots.OrderBy(q => (q.Feet - start).sqrMagnitude))
             {
                 if (slopes) break;
@@ -86,9 +87,14 @@ namespace GE.Survival.Hud.EditorTools
                 if (n >= 22) break;
             }
             if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "walk8") yield return Walk8(start, steep);
+            else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "edge") yield return Edges(start, steep);
+            else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "bank") yield return Bank();
+            else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "stand") yield return Stands(spots, start);
+            else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "leave") yield return Leaves(steep, spots, start);
             else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "speed") yield return LegSpeed(start, steep);
             else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "count" or "still") yield return LegCount(start, steep);
-            else yield return LegPairs(start, steep);
+            else if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") != "ledges") yield return LegPairs(start, steep);
+            Log($"HIGH tries with a foot kept up by his hip while on his feet: {highTries}");
             Time.captureFramerate = 0;
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
         }
@@ -425,6 +431,7 @@ namespace GE.Survival.Hud.EditorTools
                     held = true;
                     toeTop = Mathf.Max(toeTop, Mathf.Max(bones[0].position.y, bones[1].position.y) - hip.position.y);
                 }
+                HighFoot(name, clip, s, hip, bones);
                 if (clip != clipWas) clips += $" | {f / 60f:0.00} s {clip}";
                 clipWas = clip;
                 for (int i = 0; i < 4; i++)

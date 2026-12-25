@@ -79,19 +79,69 @@ namespace GE.Survival.Hud.EditorTools
         // where and when he woke in this Play: a new start must give the same
         static Vector3 wakeAt;
         static float wakeT;
+        // what is drawn: the HUD's state is empty again by the time a test reads it
+        static bool Drawn(string words)
+        {
+            foreach (var t in H.GetComponentsInChildren<UnityEngine.UI.Text>())
+                if (t.isActiveAndEnabled && t.text == words) return true;
+            return false;
+        }
         // his hands are empty at the start: the rifle is taken where it lies, the game's own way
         static IEnumerator TakeRifle(Transform him)
         {
             var patrol = Object.FindAnyObjectByType<CrashWatchPatrol>();
             if (!patrol || patrol.HasRifle) yield break;
             var stood = him.position;
-            O.Move.Place(patrol.RifleAt, 0f);
+            const string putAway = "the same number key again: hands empty, the rifle out";
+            // the HUD sets OldHud.Help anew each frame from these two: set by hand it was off again before anything was drawn
+            var fire = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>();
+            bool full = fire.FullHelp;
+            bool tests = OldHud.ShowTests;
+            OldHud.ShowTests = true;
+            fire.FullHelp = true;
+            // the help says nothing of a rifle he has not got
+            float t = 0f;
+            bool early = false;
+            while (t < 1f)
+            {
+                yield return null;
+                t += Time.deltaTime;
+                early |= Drawn(putAway);
+            }
+            Say(OldHud.Help && !early, "with the help on (H) and no rifle yet, no line tells him to put it away");
+            fire.FullHelp = full;
+            OldHud.ShowTests = tests;
+            // in reach of it, looking at it
+            Say(!Drawn("take the rifle"), "far from the rifle the HUD does not offer it");
+            var side = him.position - patrol.RifleAt;
+            side.y = 0f;
+            var by = patrol.RifleAt + side.normalized * 0.9f;
+            float yaw = Quaternion.LookRotation(-side).eulerAngles.y;
+            O.Move.Place(by, yaw);
+            O.Valley.Camera.ResetView(yaw);
+            yield return Wait(1);
+            Say(patrol.RifleInReach() && Drawn("F") && Drawn("take the rifle"), "in reach of the rifle the HUD says: F take the rifle");
+            yield return Still("1b_the_rifle", "put beside the rifle in the hull by the test");
+            // the key itself, not the call
+            yield return GateInput.Tap(Key.F);
             yield return Wait(0.5);
-            bool took = patrol.TakeRifle();
-            yield return Wait(0.5);
+            bool took = patrol.HasRifle;
+            Say(!Drawn("take the rifle"), "once taken the HUD offers it no more");
+            // the check can see: the help line does come once he has it and puts it away
+            OldHud.ShowTests = true;
+            fire.FullHelp = true;
+            // the item in the first slot in his hands puts the rifle away
+            yield return GateInput.Tap(Key.Digit1);
+            // what he just took in his hand is said first, a few seconds; the help stands after it
+            for (float w = 0f; w < 8f && !Drawn(putAway); w += Time.deltaTime) yield return null;
+            Log($"      the rifle out {patrol.RifleOut}; on the screen: {string.Join(" | ", System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(H.GetComponentsInChildren<UnityEngine.UI.Text>(), x => x.isActiveAndEnabled && x.text != ""), x => x.text))}; help {OldHud.Help}, has it {patrol.HasRifle}, the gun {(patrol.Gun ? patrol.Gun.enabled.ToString() : "none")}");
+            Say(Drawn(putAway), "with the rifle put away the help says how it comes out");
+            fire.FullHelp = full;
+            OldHud.ShowTests = tests;
+            patrol.ProbeHands(true);
             O.Move.Place(stood, 0f);
             yield return Wait(1);
-            Say(took && patrol.HasRifle, "he takes the rifle from the hull (put there and back by the test)");
+            Say(took && patrol.HasRifle, "F takes the rifle from the hull (put there and back by the test)");
         }
         static IEnumerator AltKeys(Transform him)
         {

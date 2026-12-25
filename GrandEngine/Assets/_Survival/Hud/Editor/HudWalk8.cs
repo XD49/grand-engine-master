@@ -50,6 +50,12 @@ namespace GE.Survival.Hud.EditorTools
             loose = O.Valley.Ground is GE.Survival.Core.IFirmGround f ? f.LooseDepth(t.x, t.z) : 0f;
         }
 
+        static void FindSoles()
+        {
+            var an = Climb.Mix.Anim;
+            soles = new[] { an.GetBoneTransform(HumanBodyBones.LeftToes), an.GetBoneTransform(HumanBodyBones.RightToes) };
+        }
+
         static IEnumerator Walk8(Vector3 start, List<Spot> steep)
         {
             bool old = System.Environment.GetEnvironmentVariable("GE_FROMTOP") == "on";
@@ -57,8 +63,7 @@ namespace GE.Survival.Hud.EditorTools
             bool was = Free.S.slopeFromTop;
             Free.S.slopeFromTop = old;
             badHolds = hangs = holds = 0;
-            var an = Climb.Mix.Anim;
-            soles = new[] { an.GetBoneTransform(HumanBodyBones.LeftToes), an.GetBoneTransform(HumanBodyBones.RightToes) };
+            FindSoles();
             Log($"WALK8 seed {Object.FindAnyObjectByType<TerrainOne>()?.Seed}; the rule {(old ? "BEFORE: slopes taken from the brink" : "NOW: no hold on the way down")}; from {start:0.0}");
             dead = false;
             foreach (float yaw in headings)
@@ -85,10 +90,27 @@ namespace GE.Survival.Hud.EditorTools
             int n = 0;
             int bad0 = badHolds;
             int hang0 = hangs;
+            foreach (var (top, s) in Drops(start, steep))
+            {
+                n++;
+                float up = Mathf.Atan2(s.Into.x, s.Into.z) * Mathf.Rad2Deg;
+                yield return Walk1(top, up + 180f, $"drop {n} ({s.Height:0} deg, {top.y - s.Feet.y:0.0} m), down", 9f, 12f);
+                if (!dead) yield return Walk1(s.Feet, up, $"drop {n}, up", 9f, 14f);
+                if (dead) break;
+            }
+            Say(badHolds == bad0 && hangs == hang0, $"WALK8 {n} snow drops walked down and up: wrong holds {badHolds - bad0}, hangs {hangs - hang0}");
+            Say(!dead, "WALK8 no walk killed him");
+            FreeSettings.slopeFromTop = was;
+        }
+
+        // the steepest snow near him with a place to stand on above it
+        static List<(Vector3 top, Spot s)> Drops(Vector3 start, List<Spot> steep)
+        {
+            var l = new List<(Vector3, Spot)>();
             var used = new List<Vector3>();
             foreach (var s in steep.Where(q => q.Height is > 42f and < 58f).OrderBy(q => (q.Feet - start).sqrMagnitude))
             {
-                if (n >= 12) break;
+                if (l.Count >= 12) break;
                 if (used.Any(u => (u - s.Feet).magnitude < 5f)) continue;
                 var top = s.Feet + s.Into * 5f;
                 top.y = SnowTop(top);
@@ -101,15 +123,9 @@ namespace GE.Survival.Hud.EditorTools
                     Log($"WALK8 not walked: a drop of {top.y - s.Feet.y:0.0} m at {s.Feet:0.0}, {s.Height:0} deg at its foot");
                     continue;
                 }
-                n++;
-                float up = Mathf.Atan2(s.Into.x, s.Into.z) * Mathf.Rad2Deg;
-                yield return Walk1(top, up + 180f, $"drop {n} ({s.Height:0} deg, {top.y - s.Feet.y:0.0} m), down", 9f, 12f);
-                if (!dead) yield return Walk1(s.Feet, up, $"drop {n}, up", 9f, 14f);
-                if (dead) break;
+                l.Add((top, s));
             }
-            Say(badHolds == bad0 && hangs == hang0, $"WALK8 {n} snow drops walked down and up: wrong holds {badHolds - bad0}, hangs {hangs - hang0}");
-            Say(!dead, "WALK8 no walk killed him");
-            FreeSettings.slopeFromTop = was;
+            return l;
         }
 
         static IEnumerator Walk1(Vector3 from, float yaw, string name, float far, float most)

@@ -134,7 +134,7 @@ namespace GE.Survival.AnimMix
                 if (why != "no edge" && belowEdge < EdgeNear) Note = "no hold below: " + why;
                 return;
             }
-            // with bare hands a slope he can walk onto is taken from its brink (Brink); with the gear he turns round on its edge as on any face
+            // over the top of a slope bare hands go on their feet (CLIMB-SNOW-1; the old rule took it from the brink, Brink). With the gear any angle is a climb: he turns round on its edge as on any face
             bool slope = !Gear && S.slope && Deg(n) <= S.bareTo + 1f;
             // B27: he comes right up to the edge first, so Space there is still the jump
             if (slope || belowEdge > EdgeSee || Vector3.Angle(MixClimber.Flat(n), dir) > EdgeDeg)

@@ -269,6 +269,13 @@ namespace GE.Survival.Hud
                 s.PromptAt = OnScreen(search.Aimed.At + Vector3.up * 0.4f);
                 return;
             }
+            // before the ammo case: F takes the rifle first where both are in reach
+            if (patrol && patrol.Armed && patrol.RifleInReach())
+            {
+                Say(s, "F", "take the rifle");
+                s.PromptAt = OnScreen(patrol.RifleAt + Vector3.up * 0.2f);
+                return;
+            }
             var ammo = patrol && patrol.Armed ? patrol.CaseInReach() : null;
             if (ammo != null)
             {
@@ -347,7 +354,7 @@ namespace GE.Survival.Hud
             // the building keys come with the help (H): only the cost stands here
             if (m == "" && grid) m = OldHud.Help ? grid.BuildLine : Cost(grid.BuildLine);
             if (m == "" && craft) m = craft.Hint;
-            if (m == "" && OldHud.Help && patrol && patrol.Armed && patrol.Gun && !patrol.Gun.enabled) m = "the same number key again: hands empty, the rifle out";
+            if (m == "" && OldHud.Help && patrol && patrol.Armed && patrol.HasRifle && patrol.Gun && !patrol.Gun.enabled) m = "the same number key again: hands empty, the rifle out";
             if (m == "" && OldHud.Help && fire && fire.Hands.Count > 0) m = "in the arms: " + fire.ArmWords() + (fire.Hands.Count > 1 ? "     Q down, hold Q all" : "     Q down");
             s.Message = m;
         }

@@ -29,6 +29,15 @@ namespace GE.Survival.AnimMix
         const float FeetFloor = 0.9f, FeetFloorBy = 0.3f, FeetLand = 5f;
         // the feet are on their way back to the clip's: that is finished even when the climb is over
         const float FeetHome = 0.02f;
+        // and it is over after this, s. It was asked for in the world: a foot of a man who runs or jumps is never within FeetHome of where it was,
+        // so the old places pulled his legs back behind him for as long as he moved (a knee 80 cm in a frame at the next jump)
+        const float FeetHomeS = 0.4f;
+        float homeT;
+        Vector3 homeHips;
+        /// <summary>The tests only: the rule as it was before 26 Dec</summary>
+        public static bool HomeOld;
+        /// <summary>For the tests: how long the feet have been on their way home, s (0: they are not)</summary>
+        public float FeetHomeFor => theirHome && !theirDown ? homeT : 0f;
         bool theirDown;
         bool theirHome;
         float theirEase;
@@ -50,9 +59,16 @@ namespace GE.Survival.AnimMix
                 theirEase = 1f;
             }
             theirDown = now;
-            if (now) return true;
+            if (now)
+            {
+                homeT = 0f;
+                homeHips = hips.position;
+                return true;
+            }
             theirHome = theirHome && FeetHold && Now == Mode.Off && !taking;
             if (theirHome) theirEase = 0f;
+            homeT = theirHome ? homeT + Time.deltaTime : 0f;
+            if (!HomeOld && homeT > FeetHomeS) theirHome = false;
             return theirHome;
         }
 
@@ -71,6 +87,15 @@ namespace GE.Survival.AnimMix
                 float over = Mathf.Min(limb[2].Tip.position.y, limb[3].Tip.position.y) - theirFloor;
                 theirEase = Mathf.Min(theirEase, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FeetFloorBy, FeetFloor, over)));
                 theirHome = false;
+            }
+            // on the way home the places go with his hips, and come home faster and faster
+            bool homing = !HomeOld && theirs && homeT > 0f;
+            float home = homing ? Mathf.Clamp01(homeT / FeetHomeS) : 0f;
+            if (homing)
+            {
+                feetAt[0] += hips.position - homeHips;
+                feetAt[1] += hips.position - homeHips;
+                homeHips = hips.position;
             }
             var outw = MixClimber.Flat(tN).normalized;
             var side = Vector3.Cross(Vector3.up, outw);
@@ -97,14 +122,14 @@ namespace GE.Survival.AnimMix
                     feetAt[i] = toe;
                     kneeTo[i] = Vector3.zero;
                 }
-                feetAt[i] = Vector3.MoveTowards(feetAt[i], Vector3.Lerp(feetAt[i], to, 1f - Mathf.Exp(-dt / 0.04f)), (theirs && theirEase < 1f ? FeetLand : FeetMost) * dt);
+                feetAt[i] = Vector3.MoveTowards(feetAt[i], Vector3.Lerp(feetAt[i], to, Mathf.Max(home * home, 1f - Mathf.Exp(-dt / 0.04f))), (theirs && theirEase < 1f ? FeetLand * (1f + 3f * home) : FeetMost) * dt);
                 if (theirs && (feetAt[i] - toe).magnitude > FeetHome) theirHome = true;
                 var goal = Vector3.Lerp(toe, feetAt[i], ease);
                 float w = Mathf.SmoothStep(0f, 1f, (goal - toe).magnitude / 0.2f);
                 for (int pass = 0; pass < 3; pass++)
                 {
                     MixBody.TwoBone(l.A, l.B, l.C, l.C.position + goal - l.Tip.position);
-                    KneeTo(l, i, outw, taking || theirs ? w : ease, pass == 0 ? KneeMost * dt : 0f);
+                    KneeTo(l, i, outw, taking || theirs ? w : ease, pass == 0 ? KneeMost * (1f + 3f * home) * dt : 0f);
                 }
             }
         }

@@ -244,6 +244,7 @@ namespace GE.Survival.AnimMix
             if (!k.On && k.Rel && s.climbPinOutMs > 0f)
             {
                 if (!k.Off0) { k.Off0 = true; k.Shown -= toe.position; } // from here: how far the shown toe is from the walk's (it rides the walk's toe and closes in on it; a place in the world would trail behind him)
+                if (k.Shown.sqrMagnitude > 1f) { k.W = 0f; k.Rel = k.Off0 = false; return; } // Coder 6, the Lead's yes 25 Dec: he was moved while the pin let go (26 m: the leg stood out at his hip for 5 s): no way back, dropped
                 k.Shown = Vector3.MoveTowards(k.Shown, Vector3.zero, s.climbPinOutMs * dt); if (k.Shown.sqrMagnitude < 1e-6f) { k.W = 0f; k.Rel = k.Off0 = false; return; }
                 k.W = Mathf.Max(k.W, 0.01f); LegTo(up, lo, ft, ft.position + k.Shown); return;
             }
