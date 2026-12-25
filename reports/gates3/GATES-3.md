@@ -16,7 +16,7 @@ Game code: `Snow/SnowField.cs`, one line in `Snow/SnowRig.cs`. The rest is gate 
   - Night frames over 50 ms: 32 of 1848 in the first run, **457 of 571 in the second** (worst 345 ms). Other Unity processes were running both times. I cannot say how much is the PC and how much the game.
 - The repaired Loop gate had two full runs, both on seed 1. The rim read 76 % in both, which the old limit would also have passed.
 - I did not feed the new stick check a sunk stick to see it go red. In the second run one end of the thrown stick lay 3.1 cm above the snow with the other on it, and it passed, as meant.
-- One test of 617 fails (9 are skipped): `CostOfABurningStand` (fire, 0.232 ms against a limit of 0.2). The Lead has already moved its limit to 0.45 ms; this branch still has the old 0.2.
+- One test of 620 fails (9 are skipped): `CostOfABurningStand` (fire, 0.232 ms in the first pass against a limit of 0.2). The Lead has already moved its limit to 0.45 ms; this branch still has the old 0.2.
 - The step-end pictures are from the One scene, not from the crash world.
 - The world shift is tested on a small land in a test, not in a played run.
 - The first Loop run hung on Unity's "Corrupted Library" box, before any of our code ran. I chose "Don't rebuild" and it ran clean.
