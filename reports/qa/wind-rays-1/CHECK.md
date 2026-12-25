@@ -1,4 +1,20 @@
-# Check: WIND-RAYS-1, the wind rays spread over the steps
+# Check: WIND-RAYS-1, the corrected page
+
+**PASS as a page.** All the notes are worked in, and the wrong line on ordinary fires is taken back at the top.
+
+Checked at `6d7457013`. Only the page changed since `7c4c30dc6`. No new run was made.
+
+1. **One line under the ruling is still from before.** The switch stays "for the day wide wood burns in real play". The top of the page now says that wood lying about the camp is enough.
+
+**Not proved, and the page says so:** what two a step gains in an ordinary save, and that it keeps the answer with 28 to 31 places and a fire that burns.
+
+**For the Lead:** still open: does "not taken now" stand, and is the missing run wanted (all the wood of a real save, with a fire that burns while the wind turns)?
+
+---
+
+## Older check
+
+### Check: WIND-RAYS-1, the wind rays spread over the steps
 
 **SEND BACK.** "Ordinary fires gain nothing" is not true of the game. The test left out most of the wood that the game asks about, and the Lead's ruling rests on that line.
 
