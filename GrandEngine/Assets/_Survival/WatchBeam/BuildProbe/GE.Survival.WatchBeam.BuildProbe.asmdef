@@ -1,0 +1,27 @@
+{
+    "name": "GE.Survival.WatchBeam.BuildProbe",
+    "rootNamespace": "GE.Survival.WatchBeam",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.One",
+        "GE.Survival.Camp",
+        "GE.Survival.CrashWatch",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene",
+        "GE.Survival.Move",
+        "GE.Survival.Snow",
+        "GE.Survival.Terrain",
+        "GE.Survival.WatchBeam"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "GE_LOADPROBE"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

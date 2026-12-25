@@ -428,20 +428,49 @@ namespace GE.Survival.WatchBeam.EditorTools
                             if (walk) { m += 3f * Mathf.Min(Time.deltaTime, 0.05f); O.Move.Place(Ground(home + side * m), 0f); } yield return null; float t = Time.realtimeSinceStartup - t0; if (tw < 0f && pr.WaitingFromLoad == 0) tw = t;
                             rows.Add((t, Time.unscaledDeltaTime * 1000f, pr.WaitingFromLoad, pr.Waiting, O.Valley.Chunks.Rebuilds - c0, pr.Rebuilds - p0, rs.Select(r => r.LastValue * 1e-6).ToArray())); p0 = pr.Rebuilds; c0 = O.Valley.Chunks.Rebuilds;
                         }
-                        foreach (var r in rs) r.Dispose(); string w = walk ? "he goes off at 3 m/s" : "stands still"; Say($"FRAMES {k}, {many}, {w}: the last piece {tw:0.0} s after the load");
+                        foreach (var r in rs) r.Dispose(); { int pl = nm.IndexOf("PlayerLoop"); double Co(int s) { var x = rows.Skip(1).Take(rows.Count - 3).Select((r, i) => (a: r.v[pl], b: (double)rows[i + 1 + s].ms)).ToList(); double ma = x.Average(q => q.a), mb = x.Average(q => q.b); return x.Sum(q => (q.a - ma) * (q.b - mb)) / System.Math.Sqrt(x.Sum(q => (q.a - ma) * (q.a - ma)) * x.Sum(q => (q.b - mb) * (q.b - mb)) + 1e-9); } if (pl >= 0 && rows.Count > 20) { Say($"ALIGN {k}, {many}: frame length against PlayerLoop: same row {Co(0):0.00}, the next row's length {Co(1):0.00}"); if (Co(1) > Co(0)) { for (int i = 0; i + 1 < rows.Count; i++) { var r = rows[i]; r.ms = rows[i + 1].ms; rows[i] = r; } rows.RemoveAt(rows.Count - 1); } } } string w = walk ? "he goes off at 3 m/s" : "stands still"; Say($"FRAMES {k}, {many}, {w}: the last piece {tw:0.0} s after the load");
                         string Parts(System.Func<int, double> g) => string.Join(", ", nm.Take(main).Select((q, i) => (q, x: g(i))).Where(a => a.x >= 0.05).Select(a => $"{a.q.Replace("GE.", "")} {a.x:0.0}"));
                         var cut = new[] { 0f, 1f, 3f, 6f, 10f, 15f, 25f };
                         for (int c = 0; c + 1 < cut.Length; c++) { var g = rows.Where(r => r.at >= cut[c] && r.at < cut[c + 1]).ToList(); if (g.Count == 0) continue; var fs = g.Select(r => r.ms).OrderBy(x => x).ToList(); Say($"FRAMES {k}, {many}, {w}, {cut[c]:0}-{cut[c + 1]:0} s: {g.Count} frames, middle {fs[fs.Count / 2]:0.0}, 95 of 100 under {fs[(int)(fs.Count * 0.95f)]:0.0}, worst {fs[fs.Count - 1]:0.0}, over 25 ms {fs.Count(x => x > 25f)}; a frame: {g.Average(r => r.pieces):0} pieces, {g.Average(r => r.chunks):0.0} chunks, waiting {g.Average(r => r.wait):0} ({g.Average(r => r.left):0} from the load); {Parts(i => g.Average(r => r.v[i]))}"); }
                         foreach (var r in rows.OrderByDescending(r => r.ms).Take(6)) Say($"FRAMES {k}, {many}, {w}, a worst one: {r.ms:0.0} ms at {r.at:0.00} s: {r.pieces} pieces, {r.chunks} chunks; {Parts(i => r.v[i])}; deeper: {string.Join(", ", nm.Select((q, i) => (q, x: r.v[i])).Skip(main).OrderByDescending(a => a.x).Take(9).Select(a => $"{a.q} {a.x:0.0}"))}");
                     }
+                    // SNOW-EDGE-2: the same load once more under Unity's profiler, for the names of what fills the slow frames (its own cost is in the frames: judge the times by FRAMES)
+                    IEnumerator Named(string many, bool walk)
+                    {
+                        O.Move.Place(Ground(home + side * 600f), 0f); yield return Pass(6f); FrameNames.Begin(); yield return null; yield return null; O.LoadDebug(file); int f0 = Time.frameCount; while (Time.frameCount < f0 + 2) yield return null; float t0 = Time.realtimeSinceStartup, m = 0f;
+                        while (Time.realtimeSinceStartup - t0 < 10.5f) { if (walk) { m += 3f * Mathf.Min(Time.deltaTime, 0.05f); O.Move.Place(Ground(home + side * m), 0f); } yield return null; }
+                        FrameNames.Stop(); yield return null; FrameNames.Tell($"{k}, {many}, {(walk ? "he goes off at 3 m/s" : "stands still")}", FrameNames.Read(true), Say); FrameNames.End(); yield return Pass(1f);
+                    }
+                    void Keep(string nm) { var to = System.Environment.GetEnvironmentVariable("GE_NEAR_SAVES"); if (to != null) { Directory.CreateDirectory(to); File.Copy(file, Path.Combine(to, nm + ".sav"), true); } }
+                    bool parts = System.Environment.GetEnvironmentVariable("GE_NEAR_PARTS") != null; string limits = System.Environment.GetEnvironmentVariable("GE_NIGHT_LIMITS"); bool names = System.Environment.GetEnvironmentVariable("GE_NEAR_NAMES") != null || limits != null; string clean = Path.Combine(Path.GetTempPath(), "watchbeam_clean.sav");
+                    if (k != "day" && !parts && File.Exists(clean))
+                    {   // the night without a track: the save from before the first raid, its hour put to the night, saved again
+                        O.SaveDebug(file); Keep("night_full"); int full = pr.Tiles; O.LoadDebug(clean); yield return Pass(8f); O.Move.Place(home, Most()); S.onHim = false; yield return Pass(1f); int bare = pr.Tiles; string full2 = Path.Combine(Path.GetTempPath(), "watchbeam_full.sav"); File.Copy(file, full2, true); O.SaveDebug(file); Keep("night_clean");
+                        Say($"NEAR {k}, no tracks: {bare} trodden pieces ({full} with the day's raids); {Eye()}"); if (names && limits == null) { yield return Named("no tracks", false); yield return Named("no tracks", true); } yield return Frames("no tracks", false); yield return Frames("no tracks", true);
+                        O.LoadDebug(full2); yield return Pass(8f); Say($"NEAR {k}: the day's tracks are back, {pr.Tiles} trodden pieces"); File.Delete(full2); File.Delete(clean);
+                    }
                     UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += After; int sent = 0; bool quick = System.Environment.GetEnvironmentVariable("GE_NEAR_QUICK") != null, only = System.Environment.GetEnvironmentVariable("GE_NEAR_FRAMES") != null;
-                    foreach (int raids in quick ? (k == "day" ? new[] { 4 } : new int[0]) : k == "day" ? new[] { 0, 4, 8, 16 } : new[] { 16 })
+                    foreach (int raids in parts ? (k == "day" ? new[] { 0, 16 } : new int[0]) : quick ? (k == "day" ? new[] { 4 } : new int[0]) : k == "day" ? (names ? new[] { 0, 8, 16 } : new[] { 0, 4, 8, 16 }) : new[] { 16 })
                     {
                         if (k == "day") for (; sent < raids; sent++) { if (sent % 4 == 0) { O.Move.Place(Ground(home + side * (45f * (sent / 4))), 0f); yield return Pass(1f); } yield return Send(n, 22f + 6f * (sent % 4), 16f); }
                         rig.Clear(); O.Move.Place(home, 0f); yield return Pass(4f); O.Move.Place(home, Most()); S.onHim = false; yield return Pass(1f); string many = k == "day" ? $"{raids} raids" : "the day's 16 raids' tracks";
                         Color32[] Shot(string nm, string say) { nm = $"near_{k}_{raids}_{nm}"; Tag(nm, $"{many}: {say}"); var ct = Cam().transform; return Grab(ct.position, ct.position + ct.forward * 10f, nm); }
                         Shot("before", "before the save"); Say($"NEAR {k}, {many}: {O.SaveDebug(file)}; {pr.Tiles} trodden pieces; {Eye()}");
-                        yield return Frames(many, false); yield return Frames(many, true); if (only) continue;
+                        if (k == "day" && raids == 0) File.Copy(file, clean, true); Keep($"{k}_{raids}"); if (parts) // what is inside the two slow parts that are not the snow
+                        {
+                            var fire = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); PartTimes.Trees(Object.FindAnyObjectByType<GE.Survival.Terrain.TerrainOne>(), body.position, Say); yield return null; yield return PartTimes.Fire(fire, 10f, many + ", no load before", Say);
+                            O.Move.Place(Ground(home + side * 600f), 0f); yield return Pass(6f); O.LoadDebug(file); yield return null; yield return null; yield return PartTimes.Fire(fire, 10f, many + ", from the load on", Say);
+                            { var land1 = Object.FindAnyObjectByType<GE.Survival.Terrain.TerrainOne>(); IEnumerator Away() { O.Move.Place(Ground(home + side * 600f), 0f); yield return Pass(4f); }
+                              yield return PartTimes.TreeLoads(land1, Cam, Away, () => O.LoadDebug(file), m => O.Move.Place(Ground(home + side * m), 0f), nm => Shot("trees_" + nm, "the loading frame's own picture, trees laid the " + nm + " way"), Say); } PartTimes.Trees(Object.FindAnyObjectByType<GE.Survival.Terrain.TerrainOne>(), body.position, Say); continue;
+                        }
+                        if (names && limits == null) { yield return Named(many, false); yield return Named(many, true); } yield return Frames(many, false); yield return Frames(many, true);
+                        if (k == "night" && limits != null) // the far pieces' most ms a frame, one after the other in the same run, the usual one again last
+                        {
+                            float usual = pr.LoadBudgetMs;
+                            foreach (var l in (limits + "," + usual.ToString(System.Globalization.CultureInfo.InvariantCulture)).Split(',')) { pr.LoadBudgetMs = float.Parse(l, System.Globalization.CultureInfo.InvariantCulture); yield return Frames($"{many}; most {l} ms a frame", false); yield return Frames($"{many}; most {l} ms a frame", true); }
+                            pr.LoadBudgetMs = usual;
+                        }
+                        if (only || names) continue;
                         foreach (var how in new[] { "stands still", "stands still, again", "turns once round in a second", "goes off at 5 m/s", "the picture held", "the picture held, from 12 m up", "the picture held, the old way", "the far pieces as before, 3 ms a frame and no look at the view" })
                         {
                             bool old = how.StartsWith("the far") || how.EndsWith("the old way"), turn = how.StartsWith("turns"), hold = how.StartsWith("the picture held"), up = how.EndsWith("m up"); O.Move.Place(Ground(home + side * 600f), 0f); yield return Pass(6f);
