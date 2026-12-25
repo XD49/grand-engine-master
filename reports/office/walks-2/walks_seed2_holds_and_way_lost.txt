@@ -1,0 +1,260 @@
+      walk 1: NOT CLOSING, TOUCHING (counts as HELD) at (26.24, -8.53, -127.96) wreck (-16.9, -6.2): moving at 0.80 m/s but not closing on point 1 of 22 at (25.92, -8.65, -128.43) (0.57 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -2.07 s at (26.50, -8.44, -128.07): asked (-0.85, -0.53), got 1.79 m/s (+1.00 along), touching HULL_Mid
+        -1.80 s at (26.25, -8.53, -127.93): asked (-0.56, -0.83), got 0.72 m/s (-1.00 along), touching HULL_Mid
+        -1.53 s at (26.51, -8.46, -127.81): asked (-0.69, -0.72), got 1.09 m/s (-0.92 along), touching HULL_Mid
+        -1.27 s at (26.61, -8.41, -128.02): asked (-0.86, -0.51), got 1.52 m/s (+0.89 along), touching HULL_Mid
+        -1.00 s at (26.26, -8.52, -127.99): asked (-0.61, -0.79), got 1.05 m/s (-0.48 along), touching HULL_Mid
+        -0.73 s at (26.46, -8.47, -127.85): asked (-0.68, -0.73), got 1.10 m/s (-0.94 along), touching HULL_Mid
+        -0.47 s at (26.67, -8.40, -127.93): asked (-0.83, -0.55), got 1.40 m/s (+0.52 along), touching HULL_Mid
+        -0.20 s at (26.31, -8.49, -128.12): asked (-0.78, -0.63), got 1.69 m/s (+0.59 along), touching HULL_Mid
+      walk 1: NOT CLOSING, TOUCHING (counts as HELD) at (27.26, -8.21, -127.83) wreck (-17.9, -6.6): moving at 1.82 m/s but not closing on point 2 of 22 at (26.67, -8.43, -128.18) (0.68 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -1.93 s at (27.35, -8.21, -127.61): asked (-0.76, -0.65), got 1.28 m/s (+0.35 along), touching HULL_Mid
+        -1.67 s at (27.04, -8.29, -127.82): asked (-0.71, -0.70), got 1.66 m/s (+0.54 along), touching HULL_Mid
+        -1.40 s at (27.04, -8.31, -127.64): asked (-0.56, -0.83), got 1.08 m/s (-0.84 along), touching HULL_Mid
+        -1.13 s at (27.31, -8.23, -127.54): asked (-0.70, -0.71), got 1.03 m/s (-0.69 along), touching HULL_Mid
+        -0.87 s at (27.25, -8.22, -127.82): asked (-0.85, -0.53), got 1.83 m/s (+1.00 along), touching HULL_Mid
+        -0.60 s at (27.00, -8.32, -127.68): asked (-0.55, -0.83), got 0.73 m/s (-1.00 along), touching HULL_Mid
+        -0.33 s at (27.26, -8.25, -127.56): asked (-0.69, -0.73), got 1.10 m/s (-0.91 along), touching HULL_Mid
+        -0.07 s at (27.36, -8.19, -127.77): asked (-0.86, -0.51), got 1.53 m/s (+0.89 along), touching HULL_Mid
+    walk 1: HELD at (27.11, -8.28, -127.66) wreck (-17.7, -6.7), 7.8 m from the end, aiming at point 3 of 22
+      the last 2 s before the hold:
+        -0.17 s at (27.01, -8.31, -127.75): asked (+0.79, +0.61), got 1.05 m/s (+0.23 along), touching HULL_Mid
+      held +0.0 s at (27.15, -8.27, -127.64) wreck (-17.7, -6.8): asked toward (+0.80, +0.60) at walk speed, got 1.13 m/s (+0.99 along); overlaps: HULL_Mid within the skin, no overlap; body keep-out 67.2 cm toward (+0.87, +0.00, +0.50) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (27.07, -8.35, -127.20) wreck (-17.5, -7.2): asked toward (+0.84, -0.55) at walk speed, got 1.10 m/s (-0.54 along); overlaps: HULL_Mid within the skin, no overlap; body keep-out 67.3 cm toward (-0.91, +0.00, -0.41) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (27.18, -8.35, -126.87) wreck (-17.5, -7.5): asked toward (+0.41, -0.91) at walk speed, got 1.58 m/s (-0.93 along); overlaps: COL_BERM_Wedge_Mid_Front within the skin, no overlap; HULL_Mid within the skin, no overlap; body keep-out 65.7 cm toward (-0.72, +0.00, +0.69) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (27.28, -8.30, -126.92) wreck (-17.6, -7.5): asked toward (+0.27, -0.96) at walk speed, got 1.00 m/s (+0.18 along); overlaps: COL_BERM_Wedge_Mid_Front within the skin, no overlap; body keep-out 67.7 cm toward (+1.00, +0.00, +0.10) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (27.30, -8.25, -126.60) wreck (-17.6, -7.8): asked toward (+0.14, -0.99) at walk speed, got 0.95 m/s (+0.39 along); overlaps: COL_BERM_Wedge_Mid_Front within the skin, no overlap; body keep-out 67.8 cm toward (-0.86, +0.00, -0.51) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (27.67, -8.09, -126.87) wreck (-18.0, -7.7): asked toward (-0.41, -0.91) at walk speed, got 1.02 m/s (-0.13 along); overlaps: COL_BERM_Wedge_Mid_Front within the skin, no overlap; body keep-out 67.6 cm toward (+0.96, +0.00, -0.29) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 0.51 m (to (27.20, -8.27, -126.45)); then W 1.5 s: moved 1.07 m, now 0.2 m from the point he was held short of; S FREES him
+      walk 1: NOT CLOSING, TOUCHING (counts as HELD) at (29.61, -7.14, -130.77) wreck (-20.9, -4.4): moving at 2.54 m/s but not closing on point 12 of 22 at (30.42, -6.04, -130.43) (0.89 m) for 3 s; touching now: COL_BERM_Wedge_Mid_Front; on to the next point
+      the last 2 s before the hold:
+        -2.00 s at (29.62, -7.31, -130.77): asked (+0.92, +0.40), got 3.23 m/s (-0.25 along), touching COL_BERM_Wedge_Mid_Front
+        -1.73 s at (29.80, -7.07, -130.47): asked (+1.00, +0.06), got 8.99 m/s (-0.98 along), touching COL_BERM_Wedge_Mid_Front
+        -1.47 s at (29.70, -7.20, -130.65): asked (+0.96, +0.29), got 4.26 m/s (-0.59 along), touching COL_BERM_Wedge_Mid_Front
+        -1.20 s at (29.63, -7.12, -130.70): asked (+0.94, +0.33), got 2.70 m/s (-0.88 along), touching COL_BERM_Wedge_Mid_Front
+        -0.93 s at (29.74, -7.27, -130.71): asked (+0.92, +0.38), got 4.62 m/s (-0.28 along), touching COL_BERM_Wedge_Mid_Front
+        -0.67 s at (29.64, -7.16, -130.76): asked (+0.92, +0.39), got 2.91 m/s (-0.96 along), touching COL_BERM_Wedge_Mid_Front
+        -0.40 s at (29.71, -7.23, -130.73): asked (+0.92, +0.39), got 2.97 m/s (-0.74 along), touching COL_BERM_Wedge_Mid_Front
+        -0.13 s at (29.67, -7.19, -130.75): asked (+0.92, +0.39), got 3.83 m/s (-0.37 along), touching COL_BERM_Wedge_Mid_Front
+      walk 1: the way lost (touching only the ground) at (23.90, -9.05, -135.03) wreck (-16.5, +1.2): moving at 1.06 m/s but not closing on point 20 of 22 at (24.42, -9.12, -135.43) (0.66 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+      the last 2 s before the hold:
+        -2.10 s at (23.66, -9.12, -134.95): asked (+0.85, -0.53), got 1.02 m/s (+1.00 along), touching Chunk 8,7 ground
+        -1.83 s at (23.90, -9.05, -135.00): asked (+0.77, -0.63), got 1.18 m/s (+0.16 along), touching Chunk 8,7 ground
+        -1.57 s at (23.72, -9.12, -134.70): asked (+0.70, -0.72), got 1.84 m/s (-0.85 along), touching Chunk 8,7 ground
+        -1.30 s at (23.55, -9.16, -134.87): asked (+0.84, -0.54), got 0.87 m/s (+1.00 along), touching Chunk 8,7 ground
+        -1.03 s at (23.78, -9.08, -135.01): asked (+0.84, -0.55), got 1.02 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.77 s at (23.97, -9.04, -134.88): asked (+0.64, -0.77), got 1.51 m/s (-0.81 along), touching Chunk 8,7 ground
+        -0.50 s at (23.60, -9.15, -134.77): asked (+0.78, -0.63), got 1.50 m/s (-0.32 along), touching Chunk 8,7 ground
+        -0.23 s at (23.69, -9.11, -134.95): asked (+0.84, -0.55), got 1.03 m/s (+1.00 along), touching Chunk 8,7 ground
+      back 1: the way lost (touching only the ground) at (24.74, -8.78, -134.94) wreck (-17.3, +0.9): moving at 1.66 m/s but not closing on point 1 of 22 at (24.42, -9.12, -135.43) (0.58 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+      the last 2 s before the hold:
+        -1.97 s at (24.82, -8.77, -135.14): asked (-0.81, -0.59), got 1.15 m/s (+0.46 along), touching Chunk 8,7 ground
+        -1.70 s at (25.02, -8.70, -135.05): asked (-0.84, -0.54), got 1.20 m/s (-0.99 along), touching Chunk 8,7 ground
+        -1.43 s at (25.18, -8.67, -134.76): asked (-0.75, -0.66), got 1.56 m/s (-0.56 along), touching Chunk 8,7 ground
+        -1.17 s at (24.91, -8.74, -134.75): asked (-0.59, -0.81), got 1.83 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.90 s at (24.81, -8.77, -135.09): asked (-0.76, -0.65), got 0.88 m/s (-0.20 along), touching Chunk 8,7 ground
+        -0.63 s at (25.03, -8.70, -134.93): asked (-0.77, -0.63), got 1.19 m/s (-1.00 along), touching Chunk 8,7 ground
+        -0.37 s at (25.10, -8.69, -134.62): asked (-0.64, -0.76), got 1.46 m/s (-0.21 along), touching Chunk 8,7 ground
+        -0.10 s at (24.82, -8.77, -134.79): asked (-0.53, -0.85), got 1.87 m/s (+1.00 along), touching Chunk 8,7 ground
+      back 1: NOT CLOSING, TOUCHING (counts as HELD) at (24.91, -8.98, -127.80) wreck (-15.6, -6.0): moving at 0.62 m/s but not closing on point 20 of 22 at (25.92, -8.65, -128.43) (1.19 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -1.97 s at (25.15, -8.89, -127.98): asked (+0.87, -0.50), got 0.89 m/s (+1.00 along), touching HULL_Mid
+        -1.70 s at (25.37, -8.81, -128.06): asked (+0.83, -0.56), got 0.97 m/s (+0.58 along), touching HULL_Mid
+        -1.43 s at (25.24, -8.88, -127.71): asked (+0.69, -0.72), got 2.24 m/s (-0.98 along), touching HULL_Mid
+        -1.17 s at (24.89, -8.99, -127.78): asked (+0.85, -0.53), got 0.64 m/s (+0.38 along), touching HULL_Mid
+        -0.90 s at (25.08, -8.92, -127.91): asked (+0.85, -0.53), got 0.90 m/s (+1.00 along), touching HULL_Mid
+        -0.63 s at (25.29, -8.83, -128.03): asked (+0.85, -0.53), got 0.94 m/s (+1.00 along), touching HULL_Mid
+        -0.37 s at (25.41, -8.82, -127.83): asked (+0.65, -0.76), got 1.61 m/s (-0.95 along), touching HULL_Mid
+        -0.10 s at (24.96, -8.98, -127.72): asked (+0.81, -0.59), got 1.55 m/s (-0.40 along), touching HULL_Mid
+      walk 2: NOT CLOSING, TOUCHING (counts as HELD) at (27.39, -8.18, -127.77) wreck (-18.0, -6.7): moving at 1.53 m/s but not closing on point 2 of 22 at (26.67, -8.43, -128.18) (0.83 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -2.10 s at (27.27, -8.25, -127.51): asked (-0.66, -0.75), got 1.13 m/s (-0.89 along), touching HULL_Mid
+        -1.83 s at (27.29, -8.21, -127.78): asked (-0.84, -0.54), got 1.68 m/s (+0.98 along), touching HULL_Mid
+        -1.57 s at (26.95, -8.33, -127.72): asked (-0.52, -0.85), got 0.89 m/s (-0.74 along), touching HULL_Mid
+        -1.30 s at (27.20, -8.26, -127.58): asked (-0.66, -0.75), got 1.16 m/s (-0.91 along), touching HULL_Mid
+        -1.03 s at (27.42, -8.18, -127.67): asked (-0.82, -0.57), got 1.43 m/s (+0.50 along), touching HULL_Mid
+        -0.77 s at (27.05, -8.28, -127.87): asked (-0.77, -0.63), got 1.75 m/s (+0.65 along), touching HULL_Mid
+        -0.50 s at (27.03, -8.31, -127.68): asked (-0.59, -0.81), got 1.23 m/s (-0.88 along), touching HULL_Mid
+        -0.23 s at (27.31, -8.23, -127.55): asked (-0.71, -0.70), got 1.12 m/s (-0.94 along), touching HULL_Mid
+      walk 2: NOT CLOSING, TOUCHING (counts as HELD) at (29.62, -7.14, -130.75) wreck (-20.9, -4.4): moving at 2.82 m/s but not closing on point 12 of 22 at (30.42, -6.04, -130.43) (0.86 m) for 3 s; touching now: COL_BERM_Wedge_Mid_Front; on to the next point
+      the last 2 s before the hold:
+        -2.07 s at (29.63, -7.30, -130.75): asked (+0.93, +0.38), got 4.20 m/s (-0.24 along), touching COL_BERM_Wedge_Mid_Front
+        -1.80 s at (29.76, -7.21, -130.60): asked (+0.97, +0.25), got 4.48 m/s (-0.62 along), touching COL_BERM_Wedge_Mid_Front
+        -1.53 s at (29.71, -7.17, -130.62): asked (+0.97, +0.25), got 4.49 m/s (-0.75 along), touching COL_BERM_Wedge_Mid_Front
+        -1.27 s at (29.65, -7.14, -130.70): asked (+0.94, +0.34), got 3.10 m/s (-0.74 along), touching COL_BERM_Wedge_Mid_Front
+        -1.00 s at (29.67, -7.19, -130.72): asked (+0.93, +0.36), got 2.80 m/s (-0.88 along), touching COL_BERM_Wedge_Mid_Front
+        -0.73 s at (29.71, -7.23, -130.71): asked (+0.93, +0.37), got 4.58 m/s (-0.35 along), touching COL_BERM_Wedge_Mid_Front
+        -0.47 s at (29.60, -7.14, -130.75): asked (+0.93, +0.36), got 2.48 m/s (-0.98 along), touching COL_BERM_Wedge_Mid_Front
+        -0.20 s at (29.75, -7.28, -130.69): asked (+0.93, +0.37), got 1.41 m/s (-0.03 along), touching COL_BERM_Wedge_Mid_Front
+      walk 2: the way lost (touching only the ground) at (23.92, -9.01, -135.00) wreck (-16.5, +1.2): moving at 1.14 m/s but not closing on point 20 of 22 at (24.42, -9.12, -135.43) (0.66 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+      the last 2 s before the hold:
+        -1.90 s at (23.86, -9.04, -135.05): asked (+0.83, -0.55), got 1.07 m/s (+0.89 along), touching Chunk 8,7 ground
+        -1.63 s at (23.86, -9.05, -134.77): asked (+0.65, -0.76), got 1.69 m/s (-0.97 along), touching Chunk 8,7 ground
+        -1.37 s at (23.54, -9.14, -134.85): asked (+0.84, -0.55), got 0.81 m/s (+0.50 along), touching Chunk 8,7 ground
+        -1.10 s at (23.74, -9.07, -134.99): asked (+0.84, -0.54), got 1.01 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.83 s at (23.97, -9.01, -134.93): asked (+0.68, -0.74), got 1.42 m/s (-0.56 along), touching Chunk 8,7 ground
+        -0.57 s at (23.64, -9.12, -134.74): asked (+0.75, -0.66), got 1.67 m/s (-0.53 along), touching Chunk 8,7 ground
+        -0.30 s at (23.65, -9.10, -134.93): asked (+0.84, -0.54), got 1.00 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.03 s at (23.89, -9.02, -135.03): asked (+0.80, -0.60), got 1.14 m/s (+0.60 along), touching Chunk 8,7 ground
+      back 2: the way lost (touching only the ground) at (24.74, -8.77, -135.02) wreck (-17.3, +1.0): moving at 1.18 m/s but not closing on point 1 of 22 at (24.42, -9.12, -135.43) (0.51 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+      the last 2 s before the hold:
+        -1.97 s at (24.84, -8.74, -135.16): asked (-0.84, -0.55), got 0.94 m/s (+0.03 along), touching Chunk 8,7 ground
+        -1.70 s at (25.05, -8.68, -135.00): asked (-0.83, -0.56), got 1.23 m/s (-0.99 along), touching Chunk 8,7 ground
+        -1.43 s at (25.11, -8.67, -134.69): asked (-0.68, -0.73), got 1.46 m/s (-0.11 along), touching Chunk 8,7 ground
+        -1.17 s at (24.81, -8.75, -134.86): asked (-0.57, -0.82), got 1.88 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.90 s at (24.85, -8.73, -135.09): asked (-0.79, -0.62), got 0.91 m/s (-0.96 along), touching Chunk 8,7 ground
+        -0.63 s at (25.09, -8.67, -134.87): asked (-0.77, -0.64), got 1.22 m/s (-1.00 along), touching Chunk 8,7 ground
+        -0.37 s at (25.02, -8.71, -134.58): asked (-0.58, -0.82), got 1.31 m/s (+0.32 along), touching Chunk 8,7 ground
+        -0.10 s at (24.75, -8.77, -134.89): asked (-0.52, -0.86), got 1.87 m/s (+1.00 along), touching Chunk 8,7 ground
+      back 2: NOT CLOSING, TOUCHING (counts as HELD) at (24.98, -8.97, -127.73) wreck (-15.6, -6.1): moving at 1.16 m/s but not closing on point 20 of 22 at (25.92, -8.65, -128.43) (1.17 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -2.07 s at (25.04, -8.92, -127.94): asked (+0.87, -0.48), got 0.86 m/s (+1.00 along), touching HULL_Mid
+        -1.80 s at (25.25, -8.85, -128.05): asked (+0.87, -0.49), got 0.86 m/s (+1.00 along), touching HULL_Mid
+        -1.53 s at (25.40, -8.81, -127.90): asked (+0.70, -0.71), got 1.55 m/s (-0.81 along), touching HULL_Mid
+        -1.27 s at (24.96, -8.98, -127.66): asked (+0.78, -0.62), got 1.90 m/s (-0.69 along), touching HULL_Mid
+        -1.00 s at (24.92, -8.98, -127.81): asked (+0.85, -0.52), got 0.95 m/s (+1.00 along), touching HULL_Mid
+        -0.73 s at (25.12, -8.90, -127.94): asked (+0.85, -0.52), got 0.88 m/s (+1.00 along), touching HULL_Mid
+        -0.47 s at (25.33, -8.82, -128.04): asked (+0.84, -0.55), got 0.97 m/s (+0.89 along), touching HULL_Mid
+        -0.20 s at (25.30, -8.86, -127.73): asked (+0.67, -0.75), got 1.98 m/s (-0.99 along), touching HULL_Mid
+      walk 3: NOT CLOSING, TOUCHING (counts as HELD) at (26.18, -8.54, -128.03) wreck (-16.9, -6.1): moving at 1.15 m/s but not closing on point 1 of 22 at (25.92, -8.65, -128.43) (0.48 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -2.03 s at (26.44, -8.45, -128.12): asked (-0.86, -0.52), got 1.97 m/s (+0.96 along), touching HULL_Mid
+        -1.77 s at (26.23, -8.54, -127.95): asked (-0.55, -0.84), got 0.82 m/s (-0.96 along), touching HULL_Mid
+        -1.50 s at (26.53, -8.46, -127.81): asked (-0.70, -0.71), got 1.21 m/s (-0.93 along), touching HULL_Mid
+        -1.23 s at (26.64, -8.40, -128.00): asked (-0.86, -0.51), got 1.49 m/s (+0.88 along), touching HULL_Mid
+        -0.97 s at (26.22, -8.53, -128.06): asked (-0.62, -0.78), got 1.41 m/s (-0.01 along), touching HULL_Mid
+        -0.70 s at (26.36, -8.50, -127.89): asked (-0.63, -0.78), got 1.23 m/s (-0.92 along), touching HULL_Mid
+        -0.43 s at (26.64, -8.42, -127.84): asked (-0.77, -0.64), got 1.07 m/s (-0.10 along), touching HULL_Mid
+        -0.17 s at (26.42, -8.46, -128.12): asked (-0.85, -0.53), got 1.97 m/s (+0.96 along), touching HULL_Mid
+      walk 3: NOT CLOSING, TOUCHING (counts as HELD) at (27.18, -8.24, -127.89) wreck (-17.8, -6.5): moving at 2.07 m/s but not closing on point 2 of 22 at (26.67, -8.43, -128.18) (0.59 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -2.13 s at (27.35, -8.21, -127.60): asked (-0.76, -0.65), got 1.28 m/s (+0.34 along), touching HULL_Mid
+        -1.87 s at (27.03, -8.29, -127.84): asked (-0.73, -0.68), got 1.72 m/s (+0.67 along), touching HULL_Mid
+        -1.60 s at (27.02, -8.31, -127.67): asked (-0.56, -0.83), got 1.26 m/s (-0.85 along), touching HULL_Mid
+        -1.33 s at (27.31, -8.23, -127.54): asked (-0.70, -0.71), got 1.16 m/s (-0.93 along), touching HULL_Mid
+        -1.07 s at (27.35, -8.19, -127.80): asked (-0.87, -0.49), got 1.63 m/s (+0.96 along), touching HULL_Mid
+        -0.80 s at (26.94, -8.33, -127.79): asked (-0.57, -0.82), got 1.18 m/s (-0.35 along), touching HULL_Mid
+        -0.53 s at (27.14, -8.28, -127.63): asked (-0.65, -0.76), got 1.26 m/s (-0.92 along), touching HULL_Mid
+        -0.27 s at (27.41, -8.19, -127.59): asked (-0.78, -0.63), got 1.13 m/s (-0.10 along), touching HULL_Mid
+      walk 3: the way lost (touching only the ground) at (23.98, -9.00, -134.94) wreck (-16.5, +1.1): moving at 1.39 m/s but not closing on point 20 of 22 at (24.42, -9.12, -135.43) (0.66 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+      the last 2 s before the hold:
+        -1.90 s at (23.93, -9.01, -134.97): asked (+0.73, -0.68), got 1.27 m/s (-0.21 along), touching Chunk 8,7 ground
+        -1.63 s at (23.67, -9.10, -134.71): asked (+0.73, -0.69), got 1.77 m/s (-0.72 along), touching Chunk 8,7 ground
+        -1.37 s at (23.59, -9.12, -134.89): asked (+0.84, -0.54), got 0.99 m/s (+0.99 along), touching Chunk 8,7 ground
+        -1.10 s at (23.82, -9.04, -135.03): asked (+0.84, -0.55), got 1.04 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.83 s at (23.90, -9.03, -134.79): asked (+0.63, -0.77), got 1.53 m/s (-1.00 along), touching Chunk 8,7 ground
+        -0.57 s at (23.54, -9.13, -134.82): asked (+0.82, -0.57), got 1.03 m/s (+0.17 along), touching Chunk 8,7 ground
+        -0.30 s at (23.72, -9.07, -134.97): asked (+0.84, -0.54), got 1.01 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.03 s at (23.96, -9.00, -134.98): asked (+0.72, -0.70), got 1.25 m/s (-0.20 along), touching Chunk 8,7 ground
+      back 3: the way lost (touching only the ground) at (24.73, -8.77, -134.94) wreck (-17.2, +0.9): moving at 1.66 m/s but not closing on point 1 of 22 at (24.42, -9.12, -135.43) (0.58 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+      the last 2 s before the hold:
+        -1.93 s at (24.82, -8.74, -135.14): asked (-0.80, -0.60), got 1.14 m/s (+0.47 along), touching Chunk 8,7 ground
+        -1.67 s at (25.02, -8.68, -135.03): asked (-0.84, -0.55), got 1.28 m/s (-0.99 along), touching Chunk 8,7 ground
+        -1.40 s at (25.20, -8.64, -134.74): asked (-0.75, -0.66), got 1.57 m/s (-0.56 along), touching Chunk 8,7 ground
+        -1.13 s at (24.91, -8.73, -134.73): asked (-0.58, -0.82), got 1.82 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.87 s at (24.82, -8.75, -135.07): asked (-0.74, -0.67), got 0.88 m/s (-0.20 along), touching Chunk 8,7 ground
+        -0.60 s at (25.05, -8.68, -134.90): asked (-0.77, -0.64), got 1.24 m/s (-1.00 along), touching Chunk 8,7 ground
+        -0.33 s at (25.06, -8.69, -134.59): asked (-0.61, -0.80), got 1.41 m/s (+0.04 along), touching Chunk 8,7 ground
+        -0.07 s at (24.78, -8.76, -134.83): asked (-0.51, -0.86), got 1.88 m/s (+1.00 along), touching Chunk 8,7 ground
+      back 3: NOT CLOSING, TOUCHING (counts as HELD) at (24.99, -8.96, -127.73) wreck (-15.6, -6.1): moving at 1.13 m/s but not closing on point 20 of 22 at (25.92, -8.65, -128.43) (1.16 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -1.97 s at (25.05, -8.92, -127.95): asked (+0.88, -0.48), got 0.85 m/s (+1.00 along), touching HULL_Mid
+        -1.70 s at (25.25, -8.84, -128.06): asked (+0.88, -0.48), got 0.84 m/s (+1.00 along), touching HULL_Mid
+        -1.43 s at (25.36, -8.83, -127.84): asked (+0.70, -0.72), got 1.70 m/s (-0.94 along), touching HULL_Mid
+        -1.17 s at (24.91, -8.99, -127.71): asked (+0.82, -0.58), got 1.35 m/s (-0.43 along), touching HULL_Mid
+        -0.90 s at (25.00, -8.95, -127.86): asked (+0.85, -0.53), got 0.88 m/s (+1.00 along), touching HULL_Mid
+        -0.63 s at (25.20, -8.87, -127.97): asked (+0.85, -0.53), got 0.87 m/s (+1.00 along), touching HULL_Mid
+        -0.37 s at (25.41, -8.80, -127.96): asked (+0.74, -0.67), got 1.26 m/s (-0.26 along), touching HULL_Mid
+        -0.10 s at (25.12, -8.93, -127.67): asked (+0.73, -0.69), got 1.85 m/s (-0.76 along), touching HULL_Mid
+      walk 4: NOT CLOSING, TOUCHING (counts as HELD) at (26.48, -8.44, -128.09) wreck (-17.2, -6.2): moving at 1.90 m/s but not closing on point 1 of 22 at (25.92, -8.65, -128.43) (0.65 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -2.07 s at (26.67, -8.40, -127.86): asked (-0.80, -0.60), got 1.19 m/s (+0.21 along), touching HULL_Mid
+        -1.80 s at (26.37, -8.47, -128.11): asked (-0.81, -0.58), got 1.96 m/s (+0.84 along), touching HULL_Mid
+        -1.53 s at (26.25, -8.53, -127.93): asked (-0.56, -0.83), got 1.11 m/s (-0.83 along), touching HULL_Mid
+        -1.27 s at (26.56, -8.45, -127.79): asked (-0.71, -0.71), got 1.32 m/s (-0.93 along), touching HULL_Mid
+        -1.00 s at (26.60, -8.41, -128.03): asked (-0.86, -0.51), got 1.57 m/s (+0.97 along), touching HULL_Mid
+        -0.73 s at (26.19, -8.54, -128.02): asked (-0.55, -0.83), got 1.15 m/s (-0.34 along), touching HULL_Mid
+        -0.47 s at (26.39, -8.50, -127.86): asked (-0.64, -0.77), got 1.28 m/s (-0.91 along), touching HULL_Mid
+        -0.20 s at (26.66, -8.41, -127.86): asked (-0.79, -0.61), got 1.19 m/s (+0.22 along), touching HULL_Mid
+      walk 4: the way lost (touching only the ground) at (23.92, -9.01, -135.01) wreck (-16.5, +1.2): moving at 1.12 m/s but not closing on point 20 of 22 at (24.42, -9.12, -135.43) (0.65 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+      the last 2 s before the hold:
+        -1.90 s at (23.85, -9.03, -135.05): asked (+0.83, -0.56), got 1.13 m/s (+0.89 along), touching Chunk 8,7 ground
+        -1.63 s at (23.85, -9.04, -134.77): asked (+0.65, -0.76), got 1.69 m/s (-0.98 along), touching Chunk 8,7 ground
+        -1.37 s at (23.53, -9.13, -134.85): asked (+0.84, -0.55), got 0.81 m/s (+0.49 along), touching Chunk 8,7 ground
+        -1.10 s at (23.74, -9.06, -134.99): asked (+0.84, -0.54), got 1.01 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.83 s at (23.96, -9.00, -134.93): asked (+0.68, -0.73), got 1.38 m/s (-0.54 along), touching Chunk 8,7 ground
+        -0.57 s at (23.64, -9.11, -134.74): asked (+0.75, -0.66), got 1.67 m/s (-0.54 along), touching Chunk 8,7 ground
+        -0.30 s at (23.65, -9.09, -134.92): asked (+0.84, -0.54), got 0.99 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.03 s at (23.89, -9.02, -135.03): asked (+0.80, -0.60), got 1.18 m/s (+0.63 along), touching Chunk 8,7 ground
+      back 4: the way lost (touching only the ground) at (24.76, -8.76, -135.05) wreck (-17.3, +1.0): moving at 0.99 m/s but not closing on point 1 of 22 at (24.42, -9.12, -135.43) (0.51 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+      the last 2 s before the hold:
+        -1.97 s at (24.86, -8.72, -135.17): asked (-0.86, -0.51), got 0.80 m/s (-0.48 along), touching Chunk 8,7 ground
+        -1.70 s at (25.09, -8.66, -134.97): asked (-0.82, -0.57), got 1.29 m/s (-0.99 along), touching Chunk 8,7 ground
+        -1.43 s at (25.08, -8.68, -134.66): asked (-0.65, -0.76), got 1.40 m/s (+0.15 along), touching Chunk 8,7 ground
+        -1.17 s at (24.78, -8.76, -134.91): asked (-0.56, -0.83), got 1.88 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.90 s at (24.88, -8.72, -135.06): asked (-0.78, -0.63), got 1.10 m/s (-0.99 along), touching Chunk 8,7 ground
+        -0.63 s at (25.13, -8.66, -134.84): asked (-0.77, -0.64), got 1.27 m/s (-1.00 along), touching Chunk 8,7 ground
+        -0.37 s at (24.99, -8.72, -134.58): asked (-0.55, -0.83), got 1.22 m/s (+0.60 along), touching Chunk 8,7 ground
+        -0.10 s at (24.74, -8.77, -134.93): asked (-0.53, -0.85), got 1.66 m/s (+0.97 along), touching Chunk 8,7 ground
+      back 4: NOT CLOSING, TOUCHING (counts as HELD) at (25.02, -8.96, -127.70) wreck (-15.7, -6.2): moving at 1.44 m/s but not closing on point 20 of 22 at (25.92, -8.65, -128.43) (1.16 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -2.13 s at (24.91, -8.98, -127.88): asked (+0.88, -0.47), got 0.88 m/s (+1.00 along), touching HULL_Mid
+        -1.87 s at (25.11, -8.90, -127.98): asked (+0.88, -0.48), got 0.85 m/s (+1.00 along), touching HULL_Mid
+        -1.60 s at (25.31, -8.82, -128.08): asked (+0.87, -0.50), got 0.97 m/s (+0.89 along), touching HULL_Mid
+        -1.33 s at (25.27, -8.87, -127.75): asked (+0.69, -0.72), got 2.18 m/s (-1.00 along), touching HULL_Mid
+        -1.07 s at (24.88, -9.00, -127.75): asked (+0.84, -0.54), got 0.67 m/s (+0.09 along), touching HULL_Mid
+        -0.80 s at (25.06, -8.93, -127.88): asked (+0.85, -0.53), got 0.87 m/s (+1.00 along), touching HULL_Mid
+        -0.53 s at (25.25, -8.85, -128.00): asked (+0.84, -0.54), got 0.86 m/s (+1.00 along), touching HULL_Mid
+        -0.27 s at (25.41, -8.81, -127.86): asked (+0.67, -0.74), got 1.57 m/s (-0.82 along), touching HULL_Mid
+      walk 5: NOT CLOSING, TOUCHING (counts as HELD) at (26.19, -8.54, -128.02) wreck (-16.9, -6.2): moving at 1.15 m/s but not closing on point 1 of 22 at (25.92, -8.65, -128.43) (0.49 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -2.03 s at (26.44, -8.45, -128.10): asked (-0.85, -0.53), got 1.98 m/s (+0.96 along), touching HULL_Mid
+        -1.77 s at (26.23, -8.54, -127.94): asked (-0.53, -0.85), got 0.81 m/s (-0.96 along), touching HULL_Mid
+        -1.50 s at (26.53, -8.46, -127.80): asked (-0.70, -0.72), got 1.35 m/s (-0.92 along), touching HULL_Mid
+        -1.23 s at (26.64, -8.40, -127.99): asked (-0.85, -0.52), got 1.47 m/s (+0.88 along), touching HULL_Mid
+        -0.97 s at (26.22, -8.53, -128.05): asked (-0.62, -0.79), got 1.42 m/s (+0.01 along), touching HULL_Mid
+        -0.70 s at (26.36, -8.50, -127.88): asked (-0.62, -0.78), got 1.23 m/s (-0.92 along), touching HULL_Mid
+        -0.43 s at (26.65, -8.42, -127.82): asked (-0.77, -0.64), got 1.05 m/s (-0.12 along), touching HULL_Mid
+        -0.17 s at (26.43, -8.46, -128.11): asked (-0.84, -0.54), got 1.97 m/s (+0.96 along), touching HULL_Mid
+      walk 5: NOT CLOSING, TOUCHING (counts as HELD) at (27.04, -8.28, -127.89) wreck (-17.7, -6.5): moving at 1.79 m/s but not closing on point 2 of 22 at (26.67, -8.43, -128.18) (0.47 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -1.90 s at (27.05, -8.28, -127.84): asked (-0.74, -0.67), got 1.73 m/s (+0.69 along), touching HULL_Mid
+        -1.63 s at (27.03, -8.31, -127.67): asked (-0.57, -0.82), got 1.27 m/s (-0.86 along), touching HULL_Mid
+        -1.37 s at (27.33, -8.23, -127.55): asked (-0.72, -0.70), got 1.01 m/s (-0.73 along), touching HULL_Mid
+        -1.10 s at (27.28, -8.21, -127.84): asked (-0.87, -0.49), got 1.87 m/s (+1.00 along), touching HULL_Mid
+        -0.83 s at (26.91, -8.34, -127.77): asked (-0.50, -0.86), got 0.96 m/s (-0.71 along), touching HULL_Mid
+        -0.57 s at (27.16, -8.27, -127.62): asked (-0.65, -0.76), got 1.23 m/s (-0.91 along), touching HULL_Mid
+        -0.30 s at (27.41, -8.19, -127.63): asked (-0.80, -0.60), got 1.28 m/s (+0.22 along), touching HULL_Mid
+        -0.03 s at (27.10, -8.26, -127.90): asked (-0.83, -0.55), got 1.95 m/s (+0.86 along), touching HULL_Mid
+      walk 5: the way lost (touching only the ground) at (23.96, -9.00, -134.98) wreck (-16.5, +1.1): moving at 1.24 m/s but not closing on point 20 of 22 at (24.42, -9.12, -135.43) (0.64 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+      the last 2 s before the hold:
+        -2.07 s at (23.74, -9.06, -135.00): asked (+0.85, -0.53), got 1.00 m/s (+1.00 along), touching Chunk 8,7 ground
+        -1.80 s at (23.97, -9.00, -134.94): asked (+0.69, -0.73), got 1.39 m/s (-0.55 along), touching Chunk 8,7 ground
+        -1.53 s at (23.64, -9.10, -134.75): asked (+0.75, -0.66), got 1.67 m/s (-0.57 along), touching Chunk 8,7 ground
+        -1.27 s at (23.64, -9.09, -134.93): asked (+0.84, -0.54), got 0.99 m/s (+1.00 along), touching Chunk 8,7 ground
+        -1.00 s at (23.89, -9.02, -135.03): asked (+0.80, -0.60), got 1.17 m/s (+0.62 along), touching Chunk 8,7 ground
+        -0.73 s at (23.80, -9.06, -134.73): asked (+0.67, -0.74), got 1.88 m/s (-0.93 along), touching Chunk 8,7 ground
+        -0.47 s at (23.55, -9.12, -134.87): asked (+0.84, -0.54), got 0.71 m/s (+0.90 along), touching Chunk 8,7 ground
+        -0.20 s at (23.77, -9.05, -135.01): asked (+0.84, -0.54), got 1.01 m/s (+1.00 along), touching Chunk 8,7 ground
+      back 5: the way lost (touching only the ground) at (24.75, -8.76, -134.98) wreck (-17.3, +0.9): moving at 0.81 m/s but not closing on point 1 of 22 at (24.42, -9.12, -135.43) (0.56 m) for 3 s; touching now: Chunk 8,7 ground; on to the next point
+      the last 2 s before the hold:
+        -1.97 s at (24.82, -8.74, -135.11): asked (-0.78, -0.63), got 0.86 m/s (-0.70 along), touching Chunk 8,7 ground
+        -1.70 s at (25.06, -8.68, -134.90): asked (-0.77, -0.64), got 1.27 m/s (-1.00 along), touching Chunk 8,7 ground
+        -1.43 s at (25.07, -8.69, -134.59): asked (-0.61, -0.79), got 1.41 m/s (+0.05 along), touching Chunk 8,7 ground
+        -1.17 s at (24.78, -8.76, -134.83): asked (-0.51, -0.86), got 1.88 m/s (+1.00 along), touching Chunk 8,7 ground
+        -0.90 s at (24.84, -8.74, -135.05): asked (-0.74, -0.67), got 0.96 m/s (-0.97 along), touching Chunk 8,7 ground
+        -0.63 s at (25.09, -8.67, -134.84): asked (-0.75, -0.67), got 1.27 m/s (-1.00 along), touching Chunk 8,7 ground
+        -0.37 s at (25.18, -8.63, -135.04): asked (-0.89, -0.46), got 1.48 m/s (+0.89 along), touching Chunk 8,7 ground
+        -0.10 s at (24.77, -8.76, -135.06): asked (-0.69, -0.73), got 1.39 m/s (-0.02 along), touching Chunk 8,7 ground
+      back 5: NOT CLOSING, TOUCHING (counts as HELD) at (24.99, -8.97, -127.72) wreck (-15.6, -6.1): moving at 1.12 m/s but not closing on point 20 of 22 at (25.92, -8.65, -128.43) (1.17 m) for 3 s; touching now: HULL_Mid; on to the next point
+      the last 2 s before the hold:
+        -2.03 s at (25.01, -8.94, -127.94): asked (+0.88, -0.47), got 0.83 m/s (+1.00 along), touching HULL_Mid
+        -1.77 s at (25.21, -8.86, -128.04): asked (+0.88, -0.48), got 0.83 m/s (+1.00 along), touching HULL_Mid
+        -1.50 s at (25.40, -8.81, -127.95): asked (+0.74, -0.67), got 1.47 m/s (-0.58 along), touching HULL_Mid
+        -1.23 s at (25.01, -8.96, -127.68): asked (+0.77, -0.64), got 1.89 m/s (-0.73 along), touching HULL_Mid
+        -0.97 s at (24.96, -8.97, -127.82): asked (+0.85, -0.53), got 0.90 m/s (+1.00 along), touching HULL_Mid
+        -0.70 s at (25.15, -8.89, -127.94): asked (+0.84, -0.54), got 0.86 m/s (+1.00 along), touching HULL_Mid
+        -0.43 s at (25.36, -8.81, -128.02): asked (+0.81, -0.59), got 0.96 m/s (+0.58 along), touching HULL_Mid
+        -0.17 s at (25.25, -8.89, -127.69): asked (+0.67, -0.74), got 2.01 m/s (-0.95 along), touching HULL_Mid

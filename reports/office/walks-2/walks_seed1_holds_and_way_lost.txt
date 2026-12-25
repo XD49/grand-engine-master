@@ -1,0 +1,531 @@
+      walk 1 (lath): the way lost (touching only the ground) at (-25.45, 14.77, -152.09) wreck (-26.7, -30.5): moving at 1.84 m/s but not closing on point 0 of 14 at (-25.95, 14.65, -152.42) (0.60 m) for 3 s; touching now: Chunk 7,7 ground; on to the next point
+      the last 2 s before the hold:
+        -1.93 s at (-25.49, 14.75, -152.26): asked (-0.95, -0.32), got 1.63 m/s (+0.66 along), touching Chunk 7,7 ground
+        -1.67 s at (-25.33, 14.78, -152.34): asked (-0.99, -0.13), got 1.10 m/s (-0.94 along), touching Chunk 7,7 ground
+        -1.40 s at (-25.07, 14.85, -152.19): asked (-0.97, -0.25), got 1.20 m/s (-0.82 along), touching Chunk 7,7 ground
+        -1.13 s at (-25.26, 14.82, -151.99): asked (-0.85, -0.53), got 1.41 m/s (+0.96 along), touching Chunk 7,7 ground
+        -0.87 s at (-25.50, 14.75, -152.31): asked (-0.97, -0.25), got 1.15 m/s (+0.01 along), touching Chunk 7,7 ground
+        -0.60 s at (-25.27, 14.80, -152.27): asked (-0.98, -0.22), got 1.10 m/s (-0.99 along), touching Chunk 7,7 ground
+        -0.33 s at (-25.06, 14.86, -152.08): asked (-0.93, -0.36), got 1.36 m/s (-0.42 along), touching Chunk 7,7 ground
+        -0.07 s at (-25.36, 14.80, -152.01): asked (-0.82, -0.57), got 1.88 m/s (+1.00 along), touching Chunk 7,7 ground
+      walk 1 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-22.74, 15.84, -151.77) wreck (-24.1, -29.5): moving at 1.40 m/s but not closing on point 4 of 14 at (-22.95, 15.47, -151.17) (0.64 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open, HULL_Nose; on to the next point
+      the last 2 s before the hold:
+        -1.93 s at (-22.67, 15.89, -151.95): asked (-0.34, +0.94), got 1.69 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.67 s at (-22.94, 15.74, -151.64): asked (-0.01, +1.00), got 1.25 m/s (+0.31 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.40 s at (-22.86, 15.78, -151.69): asked (-0.17, +0.98), got 1.40 m/s (-0.86 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.13 s at (-22.62, 15.91, -151.92): asked (-0.40, +0.92), got 1.52 m/s (-1.00 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.87 s at (-22.70, 15.89, -152.23): asked (-0.23, +0.97), got 0.22 m/s (-0.76 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.60 s at (-22.68, 15.89, -151.92): asked (-0.34, +0.94), got 1.75 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.33 s at (-22.97, 15.76, -151.64): asked (+0.03, +1.00), got 0.87 m/s (+0.41 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.07 s at (-22.81, 15.80, -151.71): asked (-0.25, +0.97), got 1.40 m/s (-0.90 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      walk 1 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-22.31, 16.01, -152.35) wreck (-23.6, -29.9): moving at 1.38 m/s but not closing on point 5 of 14 at (-22.20, 15.85, -151.67) (0.69 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
+        -2.07 s at (-22.40, 15.99, -152.27): asked (+0.32, +0.95), got 1.42 m/s (+0.93 along), touching COL_BERM_Wedge_Nose_Open
+        -1.80 s at (-22.67, 15.90, -152.20): asked (+0.66, +0.75), got 1.15 m/s (-0.98 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.53 s at (-22.63, 15.89, -152.62): asked (+0.41, +0.91), got 1.27 m/s (-0.41 along), touching COL_BERM_Wedge_Nose_Open
+        -1.27 s at (-22.48, 15.95, -152.44): asked (+0.34, +0.94), got 1.29 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open
+        -1.00 s at (-22.27, 16.03, -152.29): asked (+0.10, +0.99), got 1.25 m/s (-0.49 along), touching COL_BERM_Wedge_Nose_Open
+        -0.73 s at (-22.38, 15.96, -152.67): asked (+0.18, +0.98), got 1.84 m/s (-0.85 along), touching COL_BERM_Wedge_Nose_Open
+        -0.47 s at (-22.63, 15.89, -152.61): asked (+0.41, +0.91), got 0.94 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open
+        -0.20 s at (-22.50, 15.96, -152.30): asked (+0.42, +0.91), got 1.30 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open
+    walk 2 (lath): HELD at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5), 6.2 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -1.87 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.60 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.33 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.07 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.80 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.53 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.27 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.00 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-23.28, 15.57, -151.64): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.54 135:0.00 180:0.23 225:0.56 270:0.60 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.54 135:0.00 180:0.23 225:0.56 270:0.60 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.61 m (to (-24.87, 14.96, -151.36)); then W 1.5 s: moved 1.57 m, now 1.0 m from the point he was held short of; S FREES him
+      walk 2 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-23.28, 15.60, -151.64) wreck (-24.7, -29.5): moving at 1.21 m/s but not closing on point 1 of 3 at (-22.47, 15.85, -152.23) (1.00 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open, HULL_Nose; on to the next point
+      the last 2 s before the hold:
+    walk 2 (lath): HELD at (-25.81, 14.37, -156.52) wreck (-25.9, -34.9), 2.8 m from the end, aiming at point 2 of 3
+      the last 2 s before the hold:
+        -2.03 s at (-25.75, 14.40, -156.40): asked (+0.86, -0.51), got 0.10 m/s (+0.11 along), touching HULL_Nose, Chunk 7,7 ground
+        -1.77 s at (-25.76, 14.39, -156.42): asked (+0.87, -0.50), got 0.09 m/s (+0.10 along), touching HULL_Nose, Chunk 7,7 ground
+        -1.50 s at (-25.77, 14.39, -156.44): asked (+0.87, -0.49), got 0.08 m/s (+0.10 along), touching HULL_Nose, Chunk 7,7 ground
+        -1.23 s at (-25.78, 14.38, -156.46): asked (+0.87, -0.49), got 0.07 m/s (+0.09 along), touching HULL_Nose, Chunk 7,7 ground
+        -0.97 s at (-25.79, 14.38, -156.48): asked (+0.88, -0.48), got 0.06 m/s (+0.09 along), touching HULL_Nose, Chunk 7,7 ground
+        -0.70 s at (-25.79, 14.38, -156.49): asked (+0.88, -0.48), got 0.06 m/s (+0.08 along), touching HULL_Nose, Chunk 7,7 ground
+        -0.43 s at (-25.80, 14.37, -156.51): asked (+0.88, -0.47), got 0.05 m/s (+0.08 along), touching HULL_Nose, Chunk 7,7 ground
+        -0.17 s at (-25.80, 14.37, -156.52): asked (+0.88, -0.47), got 0.04 m/s (+0.08 along), touching HULL_Nose, Chunk 7,7 ground
+      held +0.0 s at (-25.81, 14.37, -156.52) wreck (-25.9, -34.9): asked toward (+0.89, -0.46) at walk speed, got 0.05 m/s (+0.07 along); overlaps: HULL_Nose within the skin, no overlap; Chunk 7,7 ground within the skin, no overlap; body keep-out 70.8 cm toward (-0.40, +0.00, -0.92) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-25.79, 14.38, -156.49) wreck (-25.9, -34.8): asked toward (+0.88, -0.48) at walk speed, got 0.09 m/s (-0.07 along); overlaps: HULL_Nose within the skin, no overlap; Chunk 7,7 ground within the skin, no overlap; body keep-out 70.7 cm toward (+0.42, +0.00, +0.91) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-25.78, 14.42, -156.44) wreck (-25.9, -34.8): asked toward (+0.87, -0.49) at walk speed, got 0.09 m/s (-0.07 along); overlaps: HULL_Nose within the skin, no overlap; Chunk 7,7 ground within the skin, no overlap; body keep-out 70.7 cm toward (+0.43, +0.00, +0.90) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-25.77, 14.43, -156.40) wreck (-25.9, -34.7): asked toward (+0.86, -0.50) at walk speed, got 0.07 m/s (-0.08 along); overlaps: HULL_Nose within the skin, no overlap; Chunk 7,7 ground within the skin, no overlap; body keep-out 70.8 cm toward (+0.43, +0.00, +0.90) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-25.76, 14.43, -156.38) wreck (-25.8, -34.7): asked toward (+0.86, -0.51) at walk speed, got 0.05 m/s (-0.09 along); overlaps: HULL_Nose within the skin, no overlap; Chunk 7,7 ground within the skin, no overlap; body keep-out 70.8 cm toward (+0.43, +0.00, +0.90) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-25.75, 14.43, -156.36) wreck (-25.8, -34.7): asked toward (+0.85, -0.52) at walk speed, got 0.03 m/s (-0.10 along); overlaps: HULL_Nose within the skin, no overlap; Chunk 7,7 ground within the skin, no overlap; body keep-out 70.9 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.61 m (to (-27.21, 14.31, -155.69)); then W 1.5 s: moved 1.50 m, now 2.9 m from the point he was held short of; S FREES him
+      walk 3 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-25.60, 14.76, -152.13) wreck (-26.8, -30.6): moving at 1.88 m/s but not closing on point 0 of 14 at (-26.21, 14.65, -152.56) (0.75 m) for 3 s; touching now: Chunk 7,7 ground; on to the next point
+      the last 2 s before the hold:
+        -2.13 s at (-25.35, 14.81, -152.22): asked (-0.93, -0.37), got 1.47 m/s (+0.22 along), touching Chunk 7,7 ground
+        -1.87 s at (-25.70, 14.70, -152.33): asked (-0.91, -0.41), got 1.78 m/s (+0.86 along), touching COL_BERM_E_08, Chunk 7,7 ground
+        -1.60 s at (-25.60, 14.73, -152.48): asked (-0.99, -0.14), got 1.14 m/s (-0.91 along), touching Chunk 7,7 ground
+        -1.33 s at (-25.33, 14.80, -152.33): asked (-0.97, -0.25), got 1.20 m/s (-0.83 along), touching Chunk 7,7 ground
+        -1.07 s at (-25.52, 14.78, -152.12): asked (-0.84, -0.54), got 1.39 m/s (+0.96 along), touching Chunk 7,7 ground
+        -0.80 s at (-25.75, 14.69, -152.44): asked (-0.96, -0.27), got 1.14 m/s (+0.02 along), touching COL_BERM_E_08, Chunk 7,7 ground
+        -0.53 s at (-25.51, 14.76, -152.40): asked (-0.97, -0.23), got 1.16 m/s (-0.99 along), touching Chunk 7,7 ground
+        -0.27 s at (-25.29, 14.82, -152.20): asked (-0.93, -0.37), got 1.41 m/s (-0.42 along), touching Chunk 7,7 ground
+    walk 3 (lath): HELD at (-23.07, 15.64, -151.57) wreck (-24.5, -29.4), 6.3 m from the end, aiming at point 5 of 14
+      the last 2 s before the hold:
+        -2.03 s at (-23.07, 15.64, -151.57): asked (+0.93, -0.37), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.77 s at (-23.07, 15.64, -151.57): asked (+0.93, -0.37), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.50 s at (-23.07, 15.64, -151.57): asked (+0.93, -0.37), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.23 s at (-23.07, 15.64, -151.57): asked (+0.93, -0.37), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.97 s at (-23.07, 15.64, -151.57): asked (+0.93, -0.37), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.70 s at (-23.07, 15.64, -151.57): asked (+0.93, -0.37), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.43 s at (-23.07, 15.64, -151.57): asked (+0.93, -0.37), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.17 s at (-23.07, 15.64, -151.57): asked (+0.93, -0.37), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-23.07, 15.64, -151.57): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.60 135:0.36 180:0.00 225:0.53 270:0.60 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.60 135:0.36 180:0.00 225:0.53 270:0.60 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-23.07, 15.64, -151.57) wreck (-24.5, -29.4): asked toward (+0.93, -0.37) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-22.51, 15.78, -151.51) wreck (-24.0, -29.2): asked toward (+0.17, -0.99) at walk speed, got 1.71 m/s (-0.55 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 65.3 cm toward (+0.73, +0.00, +0.68) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-22.60, 15.62, -151.17) wreck (-24.1, -28.9): asked toward (+0.21, -0.98) at walk speed, got 1.21 m/s (+0.79 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; branch within the skin, no overlap [ignored]; body keep-out 67.0 cm toward (+0.77, +0.00, -0.64) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-22.09, 15.87, -151.46) wreck (-23.6, -29.0): asked toward (-0.72, -0.70) at walk speed, got 1.15 m/s (-0.51 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.2 cm toward (+0.97, +0.00, -0.26) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-22.11, 15.74, -151.20) wreck (-23.7, -28.8): asked toward (-0.50, -0.87) at walk speed, got 1.18 m/s (+0.94 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.1 cm toward (-0.18, +0.00, -0.98) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-21.88, 16.07, -151.83) wreck (-23.3, -29.3): asked toward (-1.00, +0.03) at walk speed, got 1.26 m/s (-0.87 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.8 cm toward (+0.85, +0.00, -0.52) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.38 m (to (-21.92, 15.53, -150.38)); then W 1.5 s: moved 2.29 m, now 0.9 m from the point he was held short of; S FREES him
+      walk 3 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-22.22, 16.00, -152.72) wreck (-23.4, -30.3): moving at 1.88 m/s but not closing on point 5 of 14 at (-22.46, 15.85, -151.81) (0.94 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
+    walk 4 (lath): HELD at (-23.85, 15.34, -152.08) wreck (-25.1, -30.1), 5.8 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -2.07 s at (-23.86, 15.33, -152.10): asked (+0.97, -0.23), got 0.29 m/s (+0.18 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.80 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.53 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.27 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.00 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.73 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.47 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.20 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-23.85, 15.34, -152.08): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.58 90:0.31 135:0.20 180:0.53 225:0.60 270:0.60 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.58 90:0.31 135:0.20 180:0.53 225:0.60 270:0.60 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-23.85, 15.34, -152.08) wreck (-25.1, -30.1): asked toward (+0.97, -0.25) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-23.74, 15.37, -151.88) wreck (-25.1, -29.8): asked toward (+0.90, -0.44) at walk speed, got 0.75 m/s (+0.27 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 68.5 cm toward (+0.66, +0.00, +0.75) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-23.29, 15.58, -151.65) wreck (-24.7, -29.5): asked toward (+0.61, -0.79) at walk speed, got 0.87 m/s (+0.21 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 68.1 cm toward (+0.90, +0.00, +0.43) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-23.26, 15.58, -151.63) wreck (-24.7, -29.5): asked toward (+0.58, -0.81) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-23.26, 15.58, -151.63) wreck (-24.7, -29.5): asked toward (+0.58, -0.81) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-23.26, 15.58, -151.63) wreck (-24.7, -29.5): asked toward (+0.58, -0.81) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.60 m (to (-24.71, 15.05, -150.94)); then W 1.5 s: moved 1.66 m, now 0.9 m from the point he was held short of; S FREES him
+    walk 4 (lath): HELD at (-23.04, 15.66, -151.59) wreck (-24.5, -29.4), 6.2 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -1.97 s at (-23.04, 15.66, -151.59): asked (+0.36, -0.93), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.70 s at (-23.04, 15.66, -151.59): asked (+0.36, -0.93), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.43 s at (-23.04, 15.66, -151.59): asked (+0.36, -0.93), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.17 s at (-23.04, 15.66, -151.59): asked (+0.36, -0.93), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.90 s at (-23.04, 15.66, -151.59): asked (+0.36, -0.93), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.63 s at (-23.04, 15.66, -151.59): asked (+0.36, -0.93), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.37 s at (-23.04, 15.66, -151.59): asked (+0.36, -0.93), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.10 s at (-23.04, 15.66, -151.59): asked (+0.36, -0.93), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      held +0.0 s at (-23.04, 15.66, -151.59) wreck (-24.5, -29.4): asked toward (+0.36, -0.93) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-22.70, 15.86, -151.79) wreck (-24.1, -29.5): asked toward (-0.05, -1.00) at walk speed, got 1.30 m/s (+0.62 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 66.7 cm toward (+0.75, +0.00, -0.66) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-22.22, 16.01, -151.84) wreck (-23.6, -29.4): asked toward (-0.69, -0.72) at walk speed, got 1.56 m/s (-0.79 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 65.8 cm toward (+0.10, +0.00, +1.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-22.34, 16.03, -152.05) wreck (-23.7, -29.6): asked toward (-0.76, -0.64) at walk speed, got 1.40 m/s (+0.21 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.3 cm toward (+0.47, +0.00, -0.89) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-22.14, 16.06, -151.98) wreck (-23.5, -29.5): asked toward (-0.84, -0.55) at walk speed, got 1.33 m/s (+0.54 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; branch 9.2 cm toward (+0.42, +0.00, -0.91) [ignored]; body keep-out 66.6 cm toward (-0.92, +0.00, +0.40) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-22.11, 16.05, -152.51) wreck (-23.3, -30.0): asked toward (-0.98, +0.21) at walk speed, got 1.13 m/s (-0.95 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.2 cm toward (+0.99, +0.00, +0.11) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.55 m (to (-22.85, 15.59, -151.16)); then W 1.5 s: moved 2.10 m, now 0.9 m from the point he was held short of; S FREES him
+      walk 4 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-22.21, 15.93, -153.23) wreck (-23.2, -30.8): moving at 1.78 m/s but not closing on point 1 of 3 at (-22.73, 15.85, -152.37) (1.00 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
+      walk 5 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-25.80, 14.71, -152.26) wreck (-27.0, -30.7): moving at 1.59 m/s but not closing on point 0 of 14 at (-26.47, 14.65, -152.71) (0.81 m) for 3 s; touching now: COL_BERM_E_08, Chunk 7,7 ground; on to the next point
+      the last 2 s before the hold:
+        -2.13 s at (-25.59, 14.75, -152.36): asked (-0.93, -0.37), got 1.47 m/s (+0.22 along), touching Chunk 7,7 ground
+        -1.87 s at (-25.97, 14.69, -152.45): asked (-0.89, -0.46), got 1.84 m/s (+0.98 along), touching COL_BERM_E_08, Chunk 7,7 ground
+        -1.60 s at (-25.94, 14.66, -152.67): asked (-1.00, -0.08), got 0.95 m/s (-0.94 along), touching COL_BERM_E_08, Chunk 7,7 ground
+        -1.33 s at (-25.64, 14.73, -152.52): asked (-0.98, -0.22), got 1.26 m/s (-0.97 along), touching Chunk 7,7 ground
+        -1.07 s at (-25.67, 14.74, -152.25): asked (-0.87, -0.50), got 1.35 m/s (+0.61 along), touching Chunk 7,7 ground
+        -0.80 s at (-26.01, 14.68, -152.50): asked (-0.91, -0.41), got 1.69 m/s (+0.68 along), touching COL_BERM_E_08
+        -0.53 s at (-25.83, 14.68, -152.58): asked (-0.98, -0.20), got 1.26 m/s (-0.98 along), touching COL_BERM_E_08, Chunk 7,7 ground
+        -0.27 s at (-25.56, 14.75, -152.41): asked (-0.95, -0.31), got 1.27 m/s (-0.66 along), touching Chunk 7,7 ground
+    walk 5 (lath): HELD at (-23.19, 15.61, -151.60) wreck (-24.6, -29.4), 6.2 m from the end, aiming at point 5 of 14
+      the last 2 s before the hold:
+        -1.90 s at (-23.23, 15.61, -151.61): asked (+0.83, -0.56), got 0.08 m/s (+0.54 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.63 s at (-23.20, 15.61, -151.60): asked (+0.80, -0.60), got 0.15 m/s (+0.56 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.37 s at (-23.19, 15.61, -151.60): asked (+0.79, -0.61), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.10 s at (-23.19, 15.61, -151.60): asked (+0.79, -0.61), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.83 s at (-23.19, 15.61, -151.60): asked (+0.79, -0.61), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.57 s at (-23.19, 15.61, -151.60): asked (+0.79, -0.61), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.30 s at (-23.19, 15.61, -151.60): asked (+0.79, -0.61), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.03 s at (-23.19, 15.61, -151.60): asked (+0.79, -0.61), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-23.19, 15.61, -151.60): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.58 135:0.00 180:0.07 225:0.56 270:0.60 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.58 135:0.00 180:0.07 225:0.56 270:0.60 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-23.19, 15.61, -151.60) wreck (-24.6, -29.4): asked toward (+0.79, -0.61) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-22.79, 15.76, -151.60) wreck (-24.2, -29.3): asked toward (+0.18, -0.98) at walk speed, got 1.48 m/s (+0.09 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.1 cm toward (+1.00, +0.00, +0.09) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-22.66, 15.61, -151.12) wreck (-24.2, -28.8): asked toward (-0.08, -1.00) at walk speed, got 0.71 m/s (+0.60 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; branch 7.1 cm toward (+0.73, -0.51, +0.45) [ignored]; body keep-out 68.6 cm toward (-0.85, +0.00, -0.53) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-22.38, 15.86, -151.61) wreck (-23.8, -29.2): asked toward (-0.69, -0.72) at walk speed, got 1.16 m/s (+0.18 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.1 cm toward (+0.58, +0.00, -0.81) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-22.09, 15.88, -151.47) wreck (-23.6, -29.0): asked toward (-0.79, -0.61) at walk speed, got 1.42 m/s (+0.01 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.3 cm toward (-0.62, +0.00, +0.78) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-22.23, 16.05, -152.01) wreck (-23.6, -29.6): asked toward (-0.99, +0.10) at walk speed, got 1.37 m/s (-0.46 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.4 cm toward (+0.37, +0.00, -0.93) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.20 m (to (-21.76, 15.73, -150.83)); then W 1.5 s: moved 2.72 m, now 1.3 m from the point he was held short of; S FREES him
+      walk 5 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-23.00, 15.67, -153.32) wreck (-24.0, -31.0): moving at 1.90 m/s but not closing on point 5 of 14 at (-22.72, 15.85, -151.96) (1.38 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
+      walk 5 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-23.07, 15.67, -153.14) wreck (-24.1, -30.9): moving at 0.60 m/s but not closing on point 6 of 14 at (-22.72, 15.89, -152.71) (0.55 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open, HULL_Nose; on to the next point
+      the last 2 s before the hold:
+        -1.97 s at (-23.07, 15.67, -153.14): asked (+0.62, +0.78), got 0.54 m/s (-0.31 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.70 s at (-23.23, 15.56, -153.46): asked (+0.56, +0.83), got 1.88 m/s (-0.98 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.43 s at (-23.12, 15.52, -153.72): asked (+0.37, +0.93), got 0.84 m/s (+0.75 along), touching COL_BERM_Wedge_Nose_Open
+        -1.17 s at (-22.99, 15.65, -153.39): asked (+0.37, +0.93), got 1.44 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open
+        -0.90 s at (-23.10, 15.64, -153.20): asked (+0.61, +0.79), got 0.81 m/s (-1.00 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.63 s at (-23.24, 15.49, -153.60): asked (+0.50, +0.86), got 1.67 m/s (-0.82 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.37 s at (-23.08, 15.57, -153.58): asked (+0.37, +0.93), got 1.38 m/s (+0.99 along), touching COL_BERM_Wedge_Nose_Open
+        -0.10 s at (-22.98, 15.70, -153.22): asked (+0.45, +0.89), got 1.53 m/s (+0.74 along), touching COL_BERM_Wedge_Nose_Open
+    walk 6 (lath): HELD at (-23.28, 15.58, -151.64) wreck (-24.7, -29.5), 6.2 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -1.93 s at (-23.28, 15.58, -151.64): asked (+0.88, -0.48), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.67 s at (-23.28, 15.58, -151.64): asked (+0.88, -0.48), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.40 s at (-23.28, 15.58, -151.64): asked (+0.88, -0.48), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.13 s at (-23.28, 15.58, -151.64): asked (+0.88, -0.48), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.87 s at (-23.28, 15.58, -151.64): asked (+0.88, -0.48), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.60 s at (-23.28, 15.58, -151.64): asked (+0.88, -0.48), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.33 s at (-23.28, 15.58, -151.64): asked (+0.88, -0.48), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.07 s at (-23.28, 15.58, -151.64): asked (+0.88, -0.48), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-23.28, 15.58, -151.64): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.55 135:0.00 180:0.22 225:0.56 270:0.60 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.55 135:0.00 180:0.22 225:0.56 270:0.60 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-23.28, 15.58, -151.64) wreck (-24.7, -29.5): asked toward (+0.88, -0.48) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-23.27, 15.58, -151.62) wreck (-24.7, -29.5): asked toward (+0.87, -0.50) at walk speed, got 0.03 m/s (-0.39 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 70.9 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-22.76, 15.78, -151.64) wreck (-24.2, -29.4): asked toward (+0.63, -0.77) at walk speed, got 1.27 m/s (+0.75 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.8 cm toward (+0.99, +0.00, -0.16) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-22.17, 15.90, -151.57) wreck (-23.6, -29.1): asked toward (-0.27, -0.96) at walk speed, got 1.74 m/s (-0.89 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 65.2 cm toward (+0.68, +0.00, +0.73) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-22.23, 15.80, -151.39) wreck (-23.7, -29.0): asked toward (-0.14, -0.99) at walk speed, got 1.11 m/s (+0.75 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.3 cm toward (+0.55, +0.00, -0.84) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-21.87, 16.08, -151.86) wreck (-23.3, -29.3): asked toward (-0.85, -0.52) at walk speed, got 1.18 m/s (-0.39 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.1 cm toward (+0.81, +0.00, -0.58) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.54 m (to (-22.05, 15.52, -150.18)); then W 1.5 s: moved 2.16 m, now 0.5 m from the point he was held short of; S FREES him
+      walk 6 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-22.33, 15.94, -152.91) wreck (-23.4, -30.5): moving at 1.58 m/s but not closing on point 1 of 3 at (-22.34, 15.85, -152.15) (0.76 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
+        -1.97 s at (-22.62, 15.89, -152.68): asked (+0.48, +0.88), got 1.12 m/s (-0.96 along), touching COL_BERM_Wedge_Nose_Open
+        -1.70 s at (-22.67, 15.82, -153.14): asked (+0.32, +0.95), got 1.62 m/s (-0.79 along), touching COL_BERM_Wedge_Nose_Open
+        -1.43 s at (-22.51, 15.88, -153.07): asked (+0.19, +0.98), got 1.58 m/s (+0.99 along), touching COL_BERM_Wedge_Nose_Open
+        -1.17 s at (-22.52, 15.92, -152.66): asked (+0.34, +0.94), got 1.62 m/s (+0.56 along), touching COL_BERM_Wedge_Nose_Open
+        -0.90 s at (-22.76, 15.84, -152.78): asked (+0.56, +0.83), got 1.82 m/s (-0.90 along), touching COL_BERM_Wedge_Nose_Open
+        -0.63 s at (-22.70, 15.80, -153.19): asked (+0.33, +0.95), got 0.99 m/s (-0.06 along), touching COL_BERM_Wedge_Nose_Open
+        -0.37 s at (-22.56, 15.88, -152.91): asked (+0.28, +0.96), got 1.56 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open
+        -0.10 s at (-22.34, 15.96, -152.78): asked (+0.01, +1.00), got 1.26 m/s (-0.71 along), touching COL_BERM_Wedge_Nose_Open
+      walk 7 (lath): the way lost (touching only the ground) at (-25.31, 14.85, -151.99) wreck (-26.6, -30.4): moving at 1.35 m/s but not closing on point 0 of 14 at (-26.08, 14.65, -152.49) (0.92 m) for 3 s; touching now: Chunk 7,7 ground; on to the next point
+      the last 2 s before the hold:
+        -2.13 s at (-25.27, 14.85, -152.07): asked (-0.89, -0.46), got 1.40 m/s (+0.66 along), touching Chunk 7,7 ground
+        -1.87 s at (-25.66, 14.74, -152.32): asked (-0.93, -0.38), got 1.78 m/s (+0.73 along), touching Chunk 7,7 ground
+        -1.60 s at (-25.51, 14.77, -152.41): asked (-0.99, -0.14), got 1.24 m/s (-0.96 along), touching Chunk 7,7 ground
+        -1.33 s at (-25.21, 14.85, -152.27): asked (-0.97, -0.25), got 1.29 m/s (-0.98 along), touching Chunk 7,7 ground
+        -1.07 s at (-25.31, 14.85, -152.01): asked (-0.85, -0.53), got 1.37 m/s (+0.78 along), touching Chunk 7,7 ground
+        -0.80 s at (-25.68, 14.74, -152.30): asked (-0.90, -0.43), got 1.74 m/s (+0.71 along), touching Chunk 7,7 ground
+        -0.53 s at (-25.52, 14.77, -152.39): asked (-0.98, -0.18), got 1.23 m/s (-0.98 along), touching Chunk 7,7 ground
+        -0.27 s at (-25.21, 14.85, -152.25): asked (-0.96, -0.26), got 1.29 m/s (-0.99 along), touching Chunk 7,7 ground
+    walk 7 (lath): HELD at (-22.79, 15.79, -151.71) wreck (-24.2, -29.4), 6.1 m from the end, aiming at point 5 of 14
+      the last 2 s before the hold:
+        -2.03 s at (-22.79, 15.79, -151.71): asked (+1.00, -0.06), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.77 s at (-22.79, 15.79, -151.71): asked (+1.00, -0.06), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.50 s at (-22.79, 15.79, -151.71): asked (+1.00, -0.06), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.23 s at (-22.79, 15.79, -151.71): asked (+1.00, -0.06), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.97 s at (-22.79, 15.79, -151.71): asked (+1.00, -0.06), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.70 s at (-22.79, 15.79, -151.71): asked (+1.00, -0.06), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.43 s at (-22.79, 15.79, -151.71): asked (+1.00, -0.06), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.17 s at (-22.79, 15.79, -151.71): asked (+1.00, -0.06), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-22.79, 15.79, -151.71): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.60 135:0.60 180:0.00 225:0.24 270:0.57 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.60 135:0.60 180:0.00 225:0.24 270:0.57 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-22.79, 15.79, -151.71) wreck (-24.2, -29.4): asked toward (+1.00, -0.06) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-22.39, 15.78, -151.43) wreck (-23.9, -29.1): asked toward (+0.18, -0.98) at walk speed, got 2.16 m/s (-1.00 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 63.8 cm toward (-0.11, +0.00, +0.99) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-22.41, 15.72, -151.32) wreck (-23.9, -29.0): asked toward (+0.19, -0.98) at walk speed, got 1.15 m/s (+0.28 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.2 cm toward (+1.00, +0.00, -0.09) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-22.09, 15.64, -150.93) wreck (-23.7, -28.5): asked toward (-0.29, -0.96) at walk speed, got 1.53 m/s (-0.49 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 65.9 cm toward (-0.69, +0.00, +0.72) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-22.06, 15.80, -151.29) wreck (-23.6, -28.8): asked toward (-0.51, -0.86) at walk speed, got 1.09 m/s (+0.44 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.4 cm toward (+0.55, +0.00, -0.84) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-21.67, 15.96, -151.39) wreck (-23.2, -28.8): asked toward (-0.88, -0.47) at walk speed, got 1.62 m/s (-0.68 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; branch 3.7 cm toward (-0.91, +0.13, -0.40) [ignored]; body keep-out 65.6 cm toward (+0.25, +0.00, +0.97) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.68 m (to (-22.32, 15.47, -150.00)); then W 1.5 s: moved 2.03 m, now 0.6 m from the point he was held short of; S FREES him
+      walk 7 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-21.75, 16.12, -152.00) wreck (-23.1, -29.4): moving at 1.47 m/s but not closing on point 5 of 14 at (-22.33, 15.85, -151.74) (0.63 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
+    walk 8 (lath): HELD at (-23.81, 15.35, -151.99) wreck (-25.1, -30.0), 5.8 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -2.07 s at (-23.81, 15.35, -151.99): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.80 s at (-23.81, 15.35, -151.99): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.53 s at (-23.81, 15.35, -151.99): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.27 s at (-23.81, 15.35, -151.99): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.00 s at (-23.81, 15.35, -151.99): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.73 s at (-23.81, 15.35, -151.99): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.47 s at (-23.81, 15.35, -151.99): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.20 s at (-23.81, 15.35, -151.99): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-23.81, 15.35, -151.99): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.59 90:0.42 135:0.20 180:0.53 225:0.60 270:0.60 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.59 90:0.42 135:0.20 180:0.53 225:0.60 270:0.60 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-23.81, 15.35, -151.99) wreck (-25.1, -30.0): asked toward (+0.97, -0.25) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-23.52, 15.49, -151.76) wreck (-24.9, -29.7): asked toward (+0.86, -0.51) at walk speed, got 1.25 m/s (+0.56 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 66.8 cm toward (+0.90, +0.00, +0.43) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-23.29, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.72, -0.69) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-23.29, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.72, -0.69) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-23.29, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.72, -0.69) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-23.29, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.72, -0.69) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.62 m (to (-24.84, 15.02, -151.18)); then W 1.5 s: moved 1.76 m, now 0.9 m from the point he was held short of; S FREES him
+    walk 8 (lath): HELD at (-22.91, 15.72, -151.65) wreck (-24.3, -29.4), 6.2 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -1.97 s at (-22.91, 15.72, -151.65): asked (+0.43, -0.90), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.70 s at (-22.91, 15.72, -151.65): asked (+0.43, -0.90), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.43 s at (-22.91, 15.72, -151.65): asked (+0.43, -0.90), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.17 s at (-22.91, 15.72, -151.65): asked (+0.43, -0.90), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.90 s at (-22.91, 15.72, -151.65): asked (+0.43, -0.90), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.63 s at (-22.91, 15.72, -151.65): asked (+0.43, -0.90), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.37 s at (-22.91, 15.72, -151.65): asked (+0.43, -0.90), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.10 s at (-22.91, 15.72, -151.65): asked (+0.43, -0.90), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      held +0.0 s at (-22.91, 15.72, -151.65) wreck (-24.3, -29.4): asked toward (+0.43, -0.90) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-22.62, 15.90, -151.83) wreck (-24.0, -29.5): asked toward (+0.05, -1.00) at walk speed, got 1.20 m/s (+0.51 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.0 cm toward (+0.88, +0.00, -0.47) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-22.31, 15.85, -151.53) wreck (-23.8, -29.1): asked toward (-0.35, -0.94) at walk speed, got 1.35 m/s (-0.43 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.5 cm toward (-0.69, +0.00, +0.72) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-22.20, 16.05, -151.97) wreck (-23.6, -29.5): asked toward (-0.77, -0.64) at walk speed, got 1.29 m/s (+0.06 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.7 cm toward (+0.60, +0.00, -0.80) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-22.07, 16.03, -151.78) wreck (-23.5, -29.3): asked toward (-0.71, -0.70) at walk speed, got 1.25 m/s (+0.60 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; branch 20.9 cm toward (+0.43, -0.85, +0.32) [ignored]; body keep-out 66.8 cm toward (-0.99, +0.00, +0.15) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-21.97, 16.11, -152.33) wreck (-23.2, -29.8): asked toward (-1.00, +0.04) at walk speed, got 1.13 m/s (-0.99 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.2 cm toward (+1.00, +0.00, +0.07) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.65 m (to (-22.63, 15.56, -150.78)); then W 1.5 s: moved 2.10 m, now 0.7 m from the point he was held short of; S FREES him
+      walk 8 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-22.08, 16.02, -152.87) wreck (-23.2, -30.4): moving at 1.82 m/s but not closing on point 1 of 3 at (-22.60, 15.85, -152.30) (0.77 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
+      walk 9 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-25.87, 14.69, -152.37) wreck (-27.0, -30.9): moving at 1.81 m/s but not closing on point 0 of 14 at (-26.34, 14.65, -152.64) (0.54 m) for 3 s; touching now: COL_BERM_E_08, Chunk 7,7 ground; on to the next point
+      the last 2 s before the hold:
+        -2.13 s at (-25.56, 14.77, -152.25): asked (-0.90, -0.44), got 1.37 m/s (+0.70 along), touching Chunk 7,7 ground
+        -1.87 s at (-25.87, 14.68, -152.52): asked (-0.97, -0.24), got 1.57 m/s (+0.38 along), touching COL_BERM_E_08, Chunk 7,7 ground
+        -1.60 s at (-25.66, 14.73, -152.54): asked (-0.99, -0.13), got 1.30 m/s (-0.96 along), touching Chunk 7,7 ground
+        -1.33 s at (-25.43, 14.80, -152.33): asked (-0.95, -0.32), got 1.40 m/s (-0.35 along), touching Chunk 7,7 ground
+        -1.07 s at (-25.74, 14.73, -152.27): asked (-0.85, -0.53), got 1.88 m/s (+1.00 along), touching Chunk 7,7 ground
+        -0.80 s at (-25.85, 14.68, -152.58): asked (-0.99, -0.12), got 0.83 m/s (-0.75 along), touching COL_BERM_E_08, Chunk 7,7 ground
+        -0.53 s at (-25.56, 14.76, -152.46): asked (-0.98, -0.22), got 1.30 m/s (-0.97 along), touching Chunk 7,7 ground
+        -0.27 s at (-25.51, 14.79, -152.19): asked (-0.88, -0.48), got 1.43 m/s (+0.35 along), touching Chunk 7,7 ground
+    walk 9 (lath): HELD at (-23.22, 15.60, -151.61) wreck (-24.6, -29.4), 6.2 m from the end, aiming at point 5 of 14
+      the last 2 s before the hold:
+        -1.97 s at (-23.22, 15.60, -151.61): asked (+0.91, -0.41), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.70 s at (-23.22, 15.60, -151.61): asked (+0.91, -0.41), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.43 s at (-23.22, 15.60, -151.61): asked (+0.91, -0.41), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.17 s at (-23.22, 15.60, -151.61): asked (+0.91, -0.41), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.90 s at (-23.22, 15.60, -151.61): asked (+0.91, -0.41), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.63 s at (-23.22, 15.60, -151.61): asked (+0.91, -0.41), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.37 s at (-23.22, 15.60, -151.61): asked (+0.91, -0.41), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.10 s at (-23.22, 15.60, -151.61): asked (+0.91, -0.41), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-23.22, 15.60, -151.61): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.58 135:0.00 180:0.07 225:0.56 270:0.60 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.58 135:0.00 180:0.07 225:0.56 270:0.60 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-23.22, 15.60, -151.61) wreck (-24.6, -29.4): asked toward (+0.91, -0.41) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-22.73, 15.75, -151.55) wreck (-24.2, -29.3): asked toward (+0.38, -0.92) at walk speed, got 1.57 m/s (+0.12 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 65.8 cm toward (+0.96, +0.00, +0.27) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-22.71, 15.60, -151.08) wreck (-24.3, -28.8): asked toward (+0.14, -0.99) at walk speed, got 0.74 m/s (+0.60 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; branch 7.9 cm toward (+0.62, -0.52, +0.59) [ignored]; body keep-out 68.5 cm toward (-0.70, +0.00, -0.71) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-22.34, 15.82, -151.49) wreck (-23.8, -29.1): asked toward (-0.54, -0.84) at walk speed, got 0.97 m/s (+0.11 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.8 cm toward (+0.78, +0.00, -0.63) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-22.10, 15.76, -151.23) wreck (-23.6, -28.8): asked toward (-0.60, -0.80) at walk speed, got 1.31 m/s (-0.02 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.6 cm toward (-0.79, +0.00, +0.62) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-22.12, 16.02, -151.79) wreck (-23.5, -29.3): asked toward (-0.98, -0.20) at walk speed, got 1.45 m/s (-0.16 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.2 cm toward (+0.36, +0.00, -0.93) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.19 m (to (-21.53, 15.81, -150.54)); then W 1.5 s: moved 3.01 m, now 1.3 m from the point he was held short of; S FREES him
+      walk 9 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-23.07, 15.66, -153.21) wreck (-24.1, -31.0): moving at 2.15 m/s but not closing on point 5 of 14 at (-22.59, 15.85, -151.89) (1.41 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open, HULL_Nose; on to the next point
+      the last 2 s before the hold:
+      walk 9 (lath): NOT CLOSING, TOUCHING (counts as HELD) at (-23.02, 15.71, -153.06) wreck (-24.1, -30.8): moving at 1.35 m/s but not closing on point 6 of 14 at (-22.59, 15.89, -152.64) (0.60 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open, HULL_Nose; on to the next point
+      the last 2 s before the hold:
+        -2.13 s at (-22.86, 15.73, -153.25): asked (+0.41, +0.91), got 1.59 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open
+        -1.87 s at (-23.06, 15.68, -153.08): asked (+0.73, +0.68), got 1.03 m/s (-0.98 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.60 s at (-23.17, 15.54, -153.53): asked (+0.54, +0.84), got 1.71 m/s (-0.71 along), touching COL_BERM_Wedge_Nose_Open
+        -1.33 s at (-22.98, 15.63, -153.50): asked (+0.41, +0.91), got 1.59 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open
+        -1.07 s at (-22.90, 15.76, -153.11): asked (+0.54, +0.84), got 1.54 m/s (+0.49 along), touching COL_BERM_Wedge_Nose_Open
+        -0.80 s at (-23.13, 15.63, -153.23): asked (+0.67, +0.74), got 1.86 m/s (-0.89 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.53 s at (-23.09, 15.55, -153.63): asked (+0.45, +0.89), got 1.07 m/s (-0.03 along), touching COL_BERM_Wedge_Nose_Open
+        -0.27 s at (-22.91, 15.69, -153.37): asked (+0.40, +0.92), got 1.60 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open
+    walk 10 (lath): HELD at (-23.90, 15.32, -152.18) wreck (-25.1, -30.2), 5.7 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -2.07 s at (-23.90, 15.32, -152.18): asked (+0.97, -0.25), got 0.11 m/s (+0.48 along), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.80 s at (-23.90, 15.32, -152.18): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.53 s at (-23.90, 15.32, -152.18): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.27 s at (-23.90, 15.32, -152.18): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.00 s at (-23.90, 15.32, -152.18): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.73 s at (-23.90, 15.32, -152.18): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.47 s at (-23.90, 15.32, -152.18): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.20 s at (-23.90, 15.32, -152.18): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-23.90, 15.32, -152.18): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.57 90:0.26 135:0.20 180:0.53 225:0.60 270:0.60 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.57 90:0.26 135:0.20 180:0.53 225:0.60 270:0.60 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-23.90, 15.32, -152.18) wreck (-25.1, -30.2): asked toward (+0.97, -0.25) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-23.81, 15.34, -151.99) wreck (-25.1, -30.0): asked toward (+0.90, -0.43) at walk speed, got 0.46 m/s (-0.03 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 69.5 cm toward (+0.41, +0.00, +0.91) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-23.52, 15.49, -151.76) wreck (-24.9, -29.7): asked toward (+0.69, -0.72) at walk speed, got 1.07 m/s (+0.31 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 67.4 cm toward (+0.90, +0.00, +0.43) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-23.27, 15.58, -151.64) wreck (-24.7, -29.5): asked toward (+0.45, -0.89) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-23.27, 15.58, -151.64) wreck (-24.7, -29.5): asked toward (+0.45, -0.89) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-23.27, 15.58, -151.64) wreck (-24.7, -29.5): asked toward (+0.45, -0.89) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.62 m (to (-24.60, 15.09, -150.71)); then W 1.5 s: moved 1.68 m, now 0.9 m from the point he was held short of; S FREES him
+    walk 10 (lath): HELD at (-23.15, 15.61, -151.57) wreck (-24.6, -29.4), 6.2 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -1.97 s at (-23.15, 15.61, -151.57): asked (+0.32, -0.95), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.70 s at (-23.15, 15.61, -151.57): asked (+0.32, -0.95), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.43 s at (-23.15, 15.61, -151.57): asked (+0.32, -0.95), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.17 s at (-23.15, 15.61, -151.57): asked (+0.32, -0.95), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.90 s at (-23.15, 15.61, -151.57): asked (+0.32, -0.95), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.63 s at (-23.15, 15.61, -151.57): asked (+0.32, -0.95), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.37 s at (-23.15, 15.61, -151.57): asked (+0.32, -0.95), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.10 s at (-23.15, 15.61, -151.57): asked (+0.32, -0.95), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      held +0.0 s at (-23.15, 15.61, -151.57) wreck (-24.6, -29.4): asked toward (+0.32, -0.95) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-23.15, 15.61, -151.57) wreck (-24.6, -29.4): asked toward (+0.32, -0.95) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-23.16, 15.61, -151.57) wreck (-24.6, -29.4): asked toward (+0.32, -0.95) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-23.16, 15.61, -151.57) wreck (-24.6, -29.4): asked toward (+0.32, -0.95) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-23.16, 15.61, -151.57) wreck (-24.6, -29.4): asked toward (+0.32, -0.95) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-23.16, 15.61, -151.57) wreck (-24.6, -29.4): asked toward (+0.32, -0.95) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.61 m (to (-24.34, 15.14, -150.48)); then W 1.5 s: moved 1.92 m, now 0.8 m from the point he was held short of; S FREES him
+    walk 10 (lath): HELD at (-22.68, 15.85, -151.86) wreck (-24.0, -29.6), 6.0 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -1.97 s at (-22.68, 15.85, -151.86): asked (-0.30, -0.96), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.70 s at (-22.68, 15.85, -151.86): asked (-0.30, -0.96), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.43 s at (-22.68, 15.85, -151.86): asked (-0.30, -0.96), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.17 s at (-22.68, 15.85, -151.86): asked (-0.30, -0.96), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.90 s at (-22.68, 15.85, -151.86): asked (-0.30, -0.96), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.63 s at (-22.68, 15.85, -151.86): asked (-0.30, -0.96), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.37 s at (-22.68, 15.85, -151.86): asked (-0.30, -0.96), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.10 s at (-22.68, 15.85, -151.86): asked (-0.30, -0.96), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      held +0.0 s at (-22.68, 15.85, -151.86) wreck (-24.0, -29.6): asked toward (-0.30, -0.96) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-22.49, 15.97, -152.28) wreck (-23.8, -29.9): asked toward (-0.91, -0.41) at walk speed, got 1.55 m/s (-0.27 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 65.8 cm toward (+0.64, +0.00, -0.77) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-22.45, 16.00, -152.06) wreck (-23.8, -29.7): asked toward (-0.73, -0.68) at walk speed, got 1.19 m/s (+0.99 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.0 cm toward (-0.83, +0.00, -0.56) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-22.18, 16.04, -152.41) wreck (-23.4, -30.0): asked toward (-1.00, -0.05) at walk speed, got 1.43 m/s (-0.30 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.2 cm toward (+0.25, +0.00, +0.97) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-22.46, 15.93, -152.73) wreck (-23.6, -30.3): asked toward (-0.82, +0.57) at walk speed, got 1.83 m/s (-0.91 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 64.9 cm toward (+0.52, +0.00, -0.86) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-22.57, 15.90, -152.66) wreck (-23.7, -30.3): asked toward (-0.80, +0.60) at walk speed, got 2.12 m/s (+0.30 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 63.9 cm toward (-0.81, +0.00, -0.58) [ignored]; branch 0.9 cm toward (+0.84, +0.00, -0.54) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 0.92 m (to (-21.86, 16.03, -153.52)); then W 1.5 s: moved 1.29 m, now 0.3 m from the point he was held short of; S FREES him
+      walk 11 (empty): the way lost (touching only the ground) at (-25.00, 14.92, -152.00) wreck (-26.3, -30.3): moving at 1.47 m/s but not closing on point 0 of 14 at (-25.95, 14.65, -152.42) (1.03 m) for 3 s; touching now: Chunk 7,7 ground; on to the next point
+      the last 2 s before the hold:
+        -2.13 s at (-25.12, 14.89, -151.97): asked (-0.88, -0.47), got 1.35 m/s (+0.61 along), touching Chunk 7,7 ground
+        -1.87 s at (-25.55, 14.78, -152.21): asked (-0.89, -0.46), got 2.07 m/s (+0.90 along), touching Chunk 7,7 ground
+        -1.60 s at (-25.48, 14.78, -152.38): asked (-1.00, -0.07), got 1.25 m/s (-0.90 along), touching Chunk 7,7 ground
+        -1.33 s at (-25.17, 14.86, -152.24): asked (-0.97, -0.22), got 1.35 m/s (-0.97 along), touching Chunk 7,7 ground
+        -1.07 s at (-25.03, 14.91, -151.97): asked (-0.90, -0.44), got 1.45 m/s (+0.04 along), touching Chunk 7,7 ground
+        -0.80 s at (-25.42, 14.82, -152.06): asked (-0.83, -0.56), got 2.28 m/s (+1.00 along), touching Chunk 7,7 ground
+        -0.53 s at (-25.51, 14.77, -152.37): asked (-0.99, -0.11), got 0.66 m/s (-0.95 along), touching Chunk 7,7 ground
+        -0.27 s at (-25.22, 14.85, -152.24): asked (-0.97, -0.23), got 1.32 m/s (-0.98 along), touching Chunk 7,7 ground
+      walk 11 (empty): NOT CLOSING, TOUCHING (counts as HELD) at (-23.45, 15.51, -151.57) wreck (-24.9, -29.5): moving at 1.19 m/s but not closing on point 2 of 14 at (-24.45, 14.70, -151.92) (1.06 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
+        -2.07 s at (-23.54, 15.47, -151.54): asked (-0.92, -0.38), got 1.22 m/s (+0.64 along), touching COL_BERM_Wedge_Nose_Open
+        -1.80 s at (-24.00, 15.24, -151.74): asked (-0.93, -0.38), got 2.06 m/s (+0.92 along), touching COL_BERM_Wedge_Nose_Open
+        -1.53 s at (-24.12, 15.17, -151.54): asked (-0.66, -0.75), got 1.11 m/s (-0.92 along), touching COL_BERM_Wedge_Nose_Open, Chunk 7,7 ground
+        -1.27 s at (-23.70, 15.38, -151.39): asked (-0.82, -0.57), got 1.79 m/s (-0.95 along), touching COL_BERM_Wedge_Nose_Open
+        -1.00 s at (-23.53, 15.47, -151.61): asked (-0.95, -0.32), got 1.25 m/s (+0.82 along), touching COL_BERM_Wedge_Nose_Open
+        -0.73 s at (-24.02, 15.23, -151.74): asked (-0.92, -0.39), got 1.90 m/s (+0.80 along), touching COL_BERM_Wedge_Nose_Open
+        -0.47 s at (-24.03, 15.22, -151.53): asked (-0.74, -0.68), got 1.59 m/s (-0.94 along), touching COL_BERM_Wedge_Nose_Open
+        -0.20 s at (-23.59, 15.42, -151.39): asked (-0.85, -0.53), got 1.73 m/s (-0.89 along), touching COL_BERM_Wedge_Nose_Open
+    walk 12 (empty): HELD at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5), 6.2 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -2.00 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.73 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.47 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.20 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.93 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.67 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.40 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.13 s at (-23.28, 15.57, -151.64): asked (+0.81, -0.58), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-23.28, 15.57, -151.64): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.54 135:0.00 180:0.23 225:0.56 270:0.60 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.54 135:0.00 180:0.23 225:0.56 270:0.60 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-23.28, 15.57, -151.64) wreck (-24.7, -29.5): asked toward (+0.81, -0.58) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.71 m (to (-24.97, 14.98, -151.34)); then W 1.5 s: moved 1.84 m, now 0.9 m from the point he was held short of; S FREES him
+    walk 12 (empty): HELD at (-22.91, 15.72, -151.64) wreck (-24.3, -29.4), 6.2 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -1.97 s at (-22.91, 15.72, -151.64): asked (+0.61, -0.79), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.70 s at (-22.91, 15.72, -151.64): asked (+0.61, -0.79), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.43 s at (-22.91, 15.72, -151.64): asked (+0.61, -0.79), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.17 s at (-22.91, 15.72, -151.64): asked (+0.61, -0.79), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.90 s at (-22.91, 15.72, -151.64): asked (+0.61, -0.79), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.63 s at (-22.91, 15.72, -151.64): asked (+0.61, -0.79), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.37 s at (-22.91, 15.72, -151.64): asked (+0.61, -0.79), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.10 s at (-22.91, 15.72, -151.64): asked (+0.61, -0.79), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      held +0.0 s at (-22.91, 15.72, -151.64) wreck (-24.3, -29.4): asked toward (+0.61, -0.79) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-22.59, 15.90, -151.80) wreck (-24.0, -29.5): asked toward (+0.26, -0.96) at walk speed, got 1.14 m/s (+0.48 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.2 cm toward (+0.97, +0.00, -0.23) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-22.34, 15.77, -151.38) wreck (-23.8, -29.0): asked toward (-0.15, -0.99) at walk speed, got 1.07 m/s (-0.26 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.4 cm toward (-0.91, +0.00, +0.40) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-22.15, 16.02, -151.80) wreck (-23.5, -29.4): asked toward (-0.60, -0.80) at walk speed, got 1.17 m/s (+0.23 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.1 cm toward (+0.64, +0.00, -0.77) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-21.91, 16.00, -151.61) wreck (-23.4, -29.1): asked toward (-0.67, -0.74) at walk speed, got 1.36 m/s (+0.10 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.5 cm toward (-0.80, +0.00, +0.60) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-21.93, 16.12, -152.15) wreck (-23.2, -29.6): asked toward (-0.99, -0.14) at walk speed, got 1.27 m/s (-0.49 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.8 cm toward (+0.61, +0.00, -0.79) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.31 m (to (-21.82, 15.72, -150.76)); then W 1.5 s: moved 2.73 m, now 1.2 m from the point he was held short of; S FREES him
+      walk 12 (empty): NOT CLOSING, TOUCHING (counts as HELD) at (-22.30, 15.85, -153.52) wreck (-23.2, -31.1): moving at 2.16 m/s but not closing on point 1 of 3 at (-22.47, 15.85, -152.23) (1.31 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
+      walk 13 (empty): NOT CLOSING, TOUCHING (counts as HELD) at (-25.81, 14.71, -152.37) wreck (-26.9, -30.9): moving at 1.76 m/s but not closing on point 0 of 14 at (-26.21, 14.65, -152.56) (0.45 m) for 3 s; touching now: COL_BERM_E_08, Chunk 7,7 ground; on to the next point
+      the last 2 s before the hold:
+        -2.03 s at (-25.78, 14.71, -152.39): asked (-0.93, -0.37), got 1.81 m/s (+0.70 along), touching Chunk 7,7 ground
+        -1.77 s at (-25.62, 14.74, -152.49): asked (-0.99, -0.13), got 1.29 m/s (-0.95 along), touching Chunk 7,7 ground
+        -1.50 s at (-25.33, 14.82, -152.33): asked (-0.97, -0.26), got 1.22 m/s (-0.84 along), touching Chunk 7,7 ground
+        -1.23 s at (-25.52, 14.79, -152.12): asked (-0.84, -0.54), got 1.49 m/s (+0.94 along), touching Chunk 7,7 ground
+        -0.97 s at (-25.78, 14.71, -152.46): asked (-0.97, -0.24), got 1.23 m/s (+0.13 along), touching Chunk 7,7 ground
+        -0.70 s at (-25.53, 14.77, -152.42): asked (-0.98, -0.20), got 1.29 m/s (-0.98 along), touching Chunk 7,7 ground
+        -0.43 s at (-25.29, 14.84, -152.22): asked (-0.94, -0.35), got 1.38 m/s (-0.45 along), touching Chunk 7,7 ground
+        -0.17 s at (-25.60, 14.77, -152.15): asked (-0.83, -0.57), got 2.03 m/s (+1.00 along), touching Chunk 7,7 ground
+    walk 13 (empty): HELD at (-22.95, 15.70, -151.63) wreck (-24.4, -29.4), 6.2 m from the end, aiming at point 5 of 14
+      the last 2 s before the hold:
+        -1.97 s at (-22.95, 15.70, -151.63): asked (+0.93, -0.36), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.70 s at (-22.95, 15.70, -151.63): asked (+0.93, -0.36), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.43 s at (-22.95, 15.70, -151.63): asked (+0.93, -0.36), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.17 s at (-22.95, 15.70, -151.63): asked (+0.93, -0.36), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.90 s at (-22.95, 15.70, -151.63): asked (+0.93, -0.36), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.63 s at (-22.95, 15.70, -151.63): asked (+0.93, -0.36), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.37 s at (-22.95, 15.70, -151.63): asked (+0.93, -0.36), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.10 s at (-22.95, 15.70, -151.63): asked (+0.93, -0.36), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-22.95, 15.70, -151.63): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.60 135:0.58 180:0.00 225:0.40 270:0.60 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.60 90:0.60 135:0.58 180:0.00 225:0.40 270:0.60 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-22.95, 15.70, -151.63) wreck (-24.4, -29.4): asked toward (+0.93, -0.36) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-22.43, 15.80, -151.49) wreck (-23.9, -29.1): asked toward (-0.10, -0.99) at walk speed, got 1.91 m/s (-0.97 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 64.6 cm toward (+0.33, +0.00, +0.94) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-22.52, 15.70, -151.34) wreck (-24.0, -29.0): asked toward (+0.11, -0.99) at walk speed, got 1.22 m/s (+0.53 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.9 cm toward (+0.90, +0.00, -0.44) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-22.02, 15.78, -151.24) wreck (-23.6, -28.8): asked toward (-0.60, -0.80) at walk speed, got 1.68 m/s (-0.88 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 65.4 cm toward (+0.16, +0.00, +0.99) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-22.15, 15.82, -151.38) wreck (-23.7, -29.0): asked toward (-0.58, -0.81) at walk speed, got 1.17 m/s (+0.49 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 67.1 cm toward (+0.42, +0.00, -0.91) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-21.78, 16.01, -151.57) wreck (-23.3, -29.0): asked toward (-0.94, -0.34) at walk speed, got 1.61 m/s (-0.71 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 65.6 cm toward (+0.43, +0.00, +0.90) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.65 m (to (-22.42, 15.43, -150.18)); then W 1.5 s: moved 2.15 m, now 0.7 m from the point he was held short of; S FREES him
+      walk 13 (empty): NOT CLOSING, TOUCHING (counts as HELD) at (-21.86, 16.14, -152.31) wreck (-23.1, -29.8): moving at 1.58 m/s but not closing on point 5 of 14 at (-22.46, 15.85, -151.81) (0.78 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
+      walk 13 (empty): NOT CLOSING, TOUCHING (counts as HELD) at (-22.82, 15.79, -153.11) wreck (-23.9, -30.8): moving at 1.42 m/s but not closing on point 6 of 14 at (-22.46, 15.89, -152.56) (0.65 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
+        -2.03 s at (-22.83, 15.79, -153.09): asked (+0.57, +0.82), got 1.41 m/s (+0.95 along), touching COL_BERM_Wedge_Nose_Open
+        -1.77 s at (-22.65, 15.79, -153.30): asked (+0.25, +0.97), got 1.56 m/s (-1.00 along), touching COL_BERM_Wedge_Nose_Open
+        -1.50 s at (-23.01, 15.59, -153.60): asked (+0.47, +0.88), got 1.41 m/s (-0.39 along), touching COL_BERM_Wedge_Nose_Open
+        -1.23 s at (-22.98, 15.67, -153.33): asked (+0.56, +0.83), got 1.55 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open
+        -0.97 s at (-22.72, 15.82, -153.07): asked (+0.46, +0.89), got 1.28 m/s (+0.50 along), touching COL_BERM_Wedge_Nose_Open
+        -0.70 s at (-22.69, 15.75, -153.40): asked (+0.27, +0.96), got 2.24 m/s (-0.95 along), touching COL_BERM_Wedge_Nose_Open
+        -0.43 s at (-23.07, 15.56, -153.61): asked (+0.50, +0.87), got 1.19 m/s (-0.07 along), touching COL_BERM_Wedge_Nose_Open
+        -0.17 s at (-22.97, 15.68, -153.31): asked (+0.56, +0.83), got 1.54 m/s (+1.00 along), touching COL_BERM_Wedge_Nose_Open
+    walk 14 (empty): HELD at (-23.85, 15.34, -152.08) wreck (-25.1, -30.1), 5.8 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -1.97 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.70 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.43 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.17 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.90 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.63 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.37 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.10 s at (-23.85, 15.34, -152.08): asked (+0.97, -0.25), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      PUSH TEST (FORCED, Coder 6's) from (-23.85, 15.34, -152.08): CharacterController.Move, 20 steps of 3 cm to each of 8 sides; he is put back at the spot before each side
+        overlap recovery ON : metres got of 0.60 by side (0 = north): 0:0.60 45:0.58 90:0.31 135:0.20 180:0.53 225:0.60 270:0.60 315:0.60
+        overlap recovery OFF: metres got of 0.60 by side (0 = north): 0:0.60 45:0.58 90:0.31 135:0.20 180:0.53 225:0.60 270:0.60 315:0.60
+        overlap recovery set back to True
+      held +0.0 s at (-23.85, 15.34, -152.08) wreck (-25.1, -30.1): asked toward (+0.97, -0.25) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-23.71, 15.38, -151.86) wreck (-25.0, -29.8): asked toward (+0.88, -0.47) at walk speed, got 0.98 m/s (+0.34 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 67.7 cm toward (+0.74, +0.00, +0.67) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-23.27, 15.58, -151.64) wreck (-24.7, -29.5): asked toward (+0.59, -0.81) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-23.27, 15.58, -151.64) wreck (-24.7, -29.5): asked toward (+0.59, -0.81) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-23.27, 15.58, -151.64) wreck (-24.7, -29.5): asked toward (+0.59, -0.81) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-23.27, 15.58, -151.64) wreck (-24.7, -29.5): asked toward (+0.59, -0.81) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.69 m (to (-24.80, 15.05, -150.91)); then W 1.5 s: moved 1.76 m, now 0.9 m from the point he was held short of; S FREES him
+    walk 14 (empty): HELD at (-23.02, 15.66, -151.58) wreck (-24.5, -29.4), 6.2 m from the end, aiming at point 1 of 3
+      the last 2 s before the hold:
+        -1.97 s at (-23.02, 15.66, -151.58): asked (+0.34, -0.94), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.70 s at (-23.02, 15.66, -151.58): asked (+0.34, -0.94), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.43 s at (-23.02, 15.66, -151.58): asked (+0.34, -0.94), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -1.17 s at (-23.02, 15.66, -151.58): asked (+0.34, -0.94), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.90 s at (-23.02, 15.66, -151.58): asked (+0.34, -0.94), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.63 s at (-23.02, 15.66, -151.58): asked (+0.34, -0.94), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.37 s at (-23.02, 15.66, -151.58): asked (+0.34, -0.94), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+        -0.10 s at (-23.02, 15.66, -151.58): asked (+0.34, -0.94), got 0.00 m/s (still), touching COL_BERM_Wedge_Nose_Open, HULL_Nose
+      held +0.0 s at (-23.02, 15.66, -151.58) wreck (-24.5, -29.4): asked toward (+0.34, -0.94) at walk speed, got 0.00 m/s (still); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 71.0 cm toward (+1.00, +0.00, +0.00) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +0.5 s at (-22.71, 15.86, -151.80) wreck (-24.1, -29.5): asked toward (-0.04, -1.00) at walk speed, got 1.45 m/s (+0.63 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; HULL_Nose within the skin, no overlap; body keep-out 66.2 cm toward (+0.75, +0.00, -0.66) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.0 s at (-22.19, 16.02, -151.84) wreck (-23.6, -29.4): asked toward (-0.71, -0.70) at walk speed, got 1.71 m/s (-0.82 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 65.3 cm toward (+0.17, +0.00, +0.99) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +1.5 s at (-22.30, 16.04, -152.08) wreck (-23.6, -29.7): asked toward (-0.83, -0.56) at walk speed, got 1.73 m/s (+0.22 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 65.2 cm toward (+0.36, +0.00, -0.93) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.0 s at (-22.04, 16.08, -152.05) wreck (-23.4, -29.6): asked toward (-0.91, -0.42) at walk speed, got 1.38 m/s (+0.36 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.4 cm toward (-0.73, +0.00, +0.69) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      held +2.5 s at (-22.15, 16.03, -152.63) wreck (-23.3, -30.2): asked toward (-0.92, +0.40) at walk speed, got 1.23 m/s (-1.00 along); overlaps: COL_BERM_Wedge_Nose_Open within the skin, no overlap; body keep-out 66.9 cm toward (+0.93, +0.00, -0.36) [ignored]; the pushes add up to 0.0 cm (they cancel)
+      S for 1 s: moved 1.25 m (to (-22.31, 15.80, -151.43)); then W 1.5 s: moved 2.73 m, now 1.8 m from the point he was held short of; S FREES him
+      walk 14 (empty): NOT CLOSING, TOUCHING (counts as HELD) at (-22.69, 15.53, -154.20) wreck (-23.5, -31.8): moving at 1.98 m/s but not closing on point 1 of 3 at (-22.73, 15.85, -152.37) (1.83 m) for 3 s; touching now: COL_BERM_Wedge_Nose_Open; on to the next point
+      the last 2 s before the hold:
