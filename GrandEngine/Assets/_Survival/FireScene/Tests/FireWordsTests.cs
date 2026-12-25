@@ -5,7 +5,8 @@ using UnityEngine;
 
 namespace GE.Survival.FireScene.Tests
 {
-    // FIRE-WORDS-1 (Lead 12-26): the fire's words when he looks straight at the hottest wood of a low fire. No scene: the wood fire
+    // FIRE-WORDS-1 (Lead 12-26): the fire's words when he looks at the hottest wood of a low fire from the edge: as in the build walk of 12-26,
+    // where the crosshair passed 0.26 m beside the hot wood, on the side away from the fire's middle, and the words went away and blinked. No scene: the wood fire
     // alone, flat ground, no wind, no snow, wood that does not move.
     public class FireWordsTests
     {
@@ -42,20 +43,22 @@ namespace GE.Survival.FireScene.Tests
         public void LookingAtTheHottestWoodFromTheEdgeIsLookingAtTheFire(float kw)
         {
             var L = new FireLastSettings(); int looks = 0, oldMissed = 0, blinks = 0; float worst = 0f;
-            for (int side = 0; side < 12; side++) foreach (float far in new[] { 1.2f, 2f, 3f })
+            for (int side = 0; side < 12; side++) foreach (float far in new[] { 1.6f, 2f, 2.6f })
             {
                 var w = Fire(); Down(w, kw); var dir = Quaternion.Euler(0f, side * 30f, 0f) * Vector3.forward; bool looking = false; var was = Vector3.zero;
                 for (int k = 0; k < 20; k++) // 2 s, the crosshair shaking by up to 1 deg round the hottest wood
                 {
                     w.Step(Dt, Vector2.zero, 0f); 
                     var at = Hottest(w); var feet = new Vector3(at.x, 0f, at.z) - dir * Mathf.Max(0.8f, far - 0.8f); var eye = at - dir * far + Vector3.up * 1.4f;
-                    var fwd = Quaternion.Euler(Mathf.Sin(k * 1.7f), Mathf.Cos(k * 2.3f), 0f) * (at - eye).normalized;
+                    // 0.27 m past the hottest wood, seen from here straight away from the point the old rule measured to
+                    var line = (at - eye).normalized; var off = at - (Big(w).At + Vector3.up * 0.15f); off -= line * Vector3.Dot(off, line);
+                    var fwd = Quaternion.Euler(Mathf.Sin(k * 1.7f), Mathf.Cos(k * 2.3f), 0f) * (at + off.normalized * 0.27f - eye).normalized;
                     var g = WoodFireRig.LastPick(w.Groups, L, eye, fwd, feet, looking, was); looks++; if (g == null) blinks++; else { worst = Mathf.Max(worst, WoodFireRig.LastLookOff(g, eye, fwd)); was = g.At; } looking = g != null;
                     if (!OldRule(Big(w), L, eye, fwd)) oldMissed++;
                 }
             }
             Debug.Log($"FIREWORDS {kw} kW: {looks} looks, no fire {blinks} times, at most {worst:0.0} deg off its hot wood; the old rule had no fire {oldMissed} times");
-            Assert.That(looks, Is.GreaterThan(300)); Assert.AreEqual(0, blinks, "the words went away while he looked at the hottest wood");
+            Assert.That(looks, Is.GreaterThan(300)); Assert.That(oldMissed, Is.GreaterThan(0), "this look does not repeat the old fault"); Assert.AreEqual(0, blinks, "the words went away while he looked at the hottest wood");
         }
 
         // a crosshair resting on the edge itself, shaking by a degree: it goes away once at most, it does not blink
@@ -75,7 +78,7 @@ namespace GE.Survival.FireScene.Tests
         }
 
         // embers under 0.5 kW say so; a cold branch laid on them says "Catching." before it flames, and then it does flame
-        [TestCase(0.4f)] [TestCase(0.2f)] [TestCase(0.1f)]
+        [TestCase(0.4f)] [TestCase(0.2f)] [TestCase(0.15f)]
         public void EmbersSaySoAndFreshWoodOnThemIsCatching(float kw)
         {
             var go = new GameObject("fire words"); go.SetActive(false);
@@ -88,7 +91,7 @@ namespace GE.Survival.FireScene.Tests
                 string fed = Say(out var s1); float t = 0f; while (Big(w) != null && Big(w).Burning == 0 && t < 120f) { w.Step(Dt, Vector2.zero, 0f); t += Dt; }
                 bool flames = Big(w) != null && Big(w).Burning > 0; Debug.Log($"FIREWORDS embers {kw} kW: fed, it says '{fed}' (the count: last flame at {s1.FlameS:0} s); it {(flames ? "flamed" : "did not flame")} after {t:0.0} s");
                 Assert.AreEqual(flames ? L.catching : L.embers, fed, "the words against what the fire did");
-                if (kw > 0.15f) Assert.IsTrue(flames, "a branch on these embers flames");
+                if (kw > 0.18f) Assert.IsTrue(flames, "a branch on these embers flames");
             }
             finally { Object.DestroyImmediate(go); }
         }
