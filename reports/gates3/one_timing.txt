@@ -50,3 +50,10 @@ ONE OK   the drift window follows the walk: 54 m walked, window moves 1, the pla
 ONE OK   the track: 20.1 cm packed under 10.3 cm loose (beside it 13.5 cm loose)
 ONE OK   walk 20 m in 11.8 s (1.63 m/s, loose read 0.23 m): packed along the path 24.60 -> 28.57 m, footprint points 0 -> 2625
 ONE errors logged: 0, rule fails: 1
+
+# SECOND PASS, code 64b934dd3, local probe in: which frames send marks
+ONE CHECK FAILED
+ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 14584 game frames measured, drift p99 2.05 ms, max 66.75 ms, 222 frames at 2 ms or more
+ONE PROBE SEND: frames that sent marks 734, whole p50 1.47 p99 2.02 max 3.08, their marks p50 0.69 max 14.20 ms, cells in one frame at most 15395; of the 48 frames at 2 ms or more, 10 sent marks
+ONE PROBE frames 14584, of them step ends 249; whole p50 0.00 p99 1.93; WITHOUT the marks p99 1.92; step-end frames p50 0.96 p99 1.84, marks in them p50 0.58 p99 1.48 (cells p50 819 max 4122), fire melt p50 0.00; other frames p50 0.00 p99 1.93; catch-up p99 0.12; coarse p99 0.36; frames at 2 ms or more 48, of them step ends 0, left without the marks 39
+ONE errors logged: 0, rule fails: 1
