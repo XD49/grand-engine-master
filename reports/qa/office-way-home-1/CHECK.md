@@ -1,5 +1,7 @@
 # Check: OFFICE-WAY-HOME-1, second pass (24 walks out and home, the holds, the face)
 
+**Update, 26 Dec, page text at `8009f86cf`:** notes 1, 2 and 3 are on the page as given. No new runs. One new sentence is wrong: "Got home was not tested for any hold on this page". It is true for the back-out runs only. The line walks did test it: seed 1 E, seed 2 SE, seed 3 NE and N got home after the stop, seed 1 NW and W did not. The Office found this first and will correct it. The second stop at (35.6, -105.1) stays open until it is walked on the new build.
+
 **PASS WITH NOTES.** The numbers agree with the run lines, and no stop held him for good. But the walks are on an older game than the one now in test, and the page does not say so.
 
 Checked at `office/way-home-1` `336a6adc3`, 26 Dec, park read to add 312: the page, the run lines, the test's code, six of the pictures. The Lead had already accepted this pass (add 312). I ran no Unity.
