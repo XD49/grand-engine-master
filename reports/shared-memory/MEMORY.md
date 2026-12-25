@@ -194,3 +194,4 @@
 - [Enemy territory bases](enemy-territory-bases.md) — 26 Dec idea: machine-faith bases and operations in the biomes, some active, raid or not; Lead's proposal awaits his answer
 - [Story: holy foundry](story-holy-foundry.md) — 26 Dec DECIDED: conquered Earth, old front line; massif = MOTHER foundry, 8 boss biomes = DAUGHTER foundries; no living humans (corpses yes), prisoners parked; NO written words in the world; Codex free to use for concepts (26 Dec)
 - [Concept art leads](concept-art-leads.md) — 26 Dec: concepts are made in Codex and lead; never held to the current in-game look; the game follows the concept
+- [One building kit](one-building-kit.md) — 26 Dec DECIDED: one building system for world and player; giant landmarks may share it but cannot be mined through
