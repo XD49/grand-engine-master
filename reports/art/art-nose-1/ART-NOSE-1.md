@@ -1,5 +1,7 @@
 # ART-NOSE-1: the narrow gap at the nose opening is now open
 
+**REPLACED by [ART-NOSE-2](../art-nose-2/ART-NOSE-2.md). Do not take v04 into the game: a better walk test shows it still stops him at the same place.**
+
 **I chose OPEN, not closed.** The gap lies at the end of the right wall, on his way into the nose. Closing it would have cost him part of his way in.
 
 **This changes an approved thing:** the snow wedge in the nose's open end. Its low part, a sill of snow up to 0.42 m high, ran across the opening and round the end of the right wall. That low part is gone. The high part against the left wall stays.

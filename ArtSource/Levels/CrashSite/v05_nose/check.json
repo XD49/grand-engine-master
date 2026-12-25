@@ -1,0 +1,65 @@
+{
+ "ground fit rms m": 0.018,
+ "steel fit rms m": 0.016,
+ "pushes": 72,
+ "mean miss m": 0.022,
+ "within 0.1 m": 70,
+ "v03": {
+  "office 14": {
+   "arrive": 6,
+   "stop": 8
+  },
+  "in 60": {
+   "arrive": 17,
+   "stop": 53
+  },
+  "out 40": {
+   "arrive": 23,
+   "stop": 26
+  },
+  "solid snow to the right wall m": 0.0
+ },
+ "v04": {
+  "office 14": {
+   "arrive": 6,
+   "stop": 11
+  },
+  "in 60": {
+   "arrive": 19,
+   "stop": 55
+  },
+  "out 40": {
+   "arrive": 19,
+   "stop": 38
+  },
+  "solid snow to the right wall m": 1.79
+ },
+ "v05": {
+  "office 14": {
+   "arrive": 14,
+   "stop": 0
+  },
+  "in 60": {
+   "arrive": 60,
+   "stop": 0
+  },
+  "out 40": {
+   "arrive": 40,
+   "stop": 0
+  },
+  "solid snow to the right wall m": 1.83
+ },
+ "parts that differ v03 -> v05": [
+  "BERM_Wedge_Nose_Open",
+  "COL_BERM_Wedge_Nose_Open",
+  "HULL_Nose"
+ ],
+ "parts that differ v04 -> v05": [
+  "HULL_Nose"
+ ],
+ "hull triangles": [
+  156,
+  156,
+  266
+ ]
+}
