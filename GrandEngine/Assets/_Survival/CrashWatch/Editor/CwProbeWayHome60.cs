@@ -75,6 +75,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             readonly List<(float k, int v)> a = new List<(float, int)>();
             public int Count => a.Count;
+            public void Clear() => a.Clear();   // office retest-5: one heap kept for the hull legs
             public void Push(float k, int v) { a.Add((k, v)); int i = a.Count - 1; while (i > 0) { int p = (i - 1) / 2; if (a[p].k <= a[i].k) break; (a[p], a[i]) = (a[i], a[p]); i = p; } }
             public (float k, int v) Pop() { var top = a[0]; var last = a[a.Count - 1]; a.RemoveAt(a.Count - 1); if (a.Count > 0) { a[0] = last; int i = 0; while (true) { int l = 2 * i + 1, r = l + 1, m = i; if (l < a.Count && a[l].k < a[m].k) m = l; if (r < a.Count && a[r].k < a[m].k) m = r; if (m == i) break; (a[m], a[i]) = (a[i], a[m]); i = m; } } return top; }
         }
