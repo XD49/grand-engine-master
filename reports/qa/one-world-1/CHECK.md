@@ -1,3 +1,31 @@
+# Check: the pushed play branch, facts only (ONE-WORLD-1, Coder 3)
+
+**PASS WITH NOTES for the claims in the message.** The page is not checked; it is not updated yet.
+
+Checked at `e355da9f3` on `survival/sleeper-1`: the four new proof files, the code of the boulder fix, and the local logs in Coder 3's `GrandEngine/Logs`. I ran no Unity. Newest park note: add 223.
+
+1. **The night bot stuck by the hull nose before the loader existed there.** `cw34_1e.log` (04:19, seed 1, no loader) sticks 11 times on the way back with a lath, from (-22.8, -151.7) toward (-22.6, -152.3). The loader branch's bot sticks at (-22.7, -151.8) and (-22.7, -151.9) toward (-22.7, -152.3), on the same leg.
+   - So this fault is in the play branch too, and the loader did not create it.
+   - It comes and goes: of 9 full seed 1 nights in the play branch's logs, 1 stuck there and 8 did not.
+   - The loader branch stuck there in 2 of 2 nights. Whether the loader makes it more frequent is not known.
+   - The cause is not known. It is an open bug, and neither the message nor the open list has it for the play branch.
+2. **Seed 2's red is a different place.** He sticks 58 times at about (21.9, -131.6), 3.5 to 3.6 m short of the pile, on the way out. The message is right on helped 4, warmth 0 and health 6.
+3. **The boulder fix has only bot runs behind it.** The code has a separate call for the director's own play (`LateUpdate`, when `PlayOn`). I found no log of a plain play that prints the "taken out" line.
+4. **The gate results after the push are not in git.** Only cw31 and cw34 have new facts files there, and those are from `511666a63`, before the last merge. The rest are in the local logs only.
+5. **I could not confirm "598 of 599".** The local log names the one red test, `CostOfABurningStand`. I found no result file for that run.
+6. **`ONE-WORLD-1.md` still says the hull creep is "NOT a game bug".** That is now known to be wrong, and the page push must correct it.
+
+**Holds up:**
+- The boulders caused the hull creep. All 18 stuck points have a boulder at chest height. With the boulders out, the same old route takes 18 s, stuck 0. This closes notes 1 to 3 of the check below.
+- The wrong route label in that file is corrected in the file.
+- 14 boulders go on seed 1 and 12 on seed 2. The fix also takes them out of the snow's wall list.
+- cw22, cw24, cw25, cw26, cw28, cw29, cw31 and cw34 end in PASS in the local logs, with 0 exception lines. The sleeper world, trail, HUD and Legs gates passed.
+- F key: the file's own summary is wrong, as the message says. By its 12 lines: 4 went into the pack, 2 into his arms, 2 got the "out of reach" words, 1 got no new words on the trunk, and 3 aimed at nothing. The thin tree is the only one of those 3 where the crosshair was on the piece.
+
+**Not proved:** any play by hand, any seed but 1 and 2, and a morning after 07:12.
+
+## Older check
+
 # Check: the hull creep, the first night gate cw34 and the relock merge (ONE-WORLD-1, Coder 3)
 
 **PASS WITH NOTES.** cw34 passes and the relock merge is clean. The bot's route is the likely cause of the creep, but the page's proof covers only 3 of the 20 stuck points, so "NOT a game bug" is stronger than the proof.

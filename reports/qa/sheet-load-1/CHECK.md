@@ -1,3 +1,16 @@
+# Check: SHEET-LOAD-1, correction to my own finding 1
+
+**My finding 1 below left out a red run.** I wrote that the play branch passes cw34 without the loader. That is true of 8 full seed 1 nights in Coder 3's logs. A ninth, `cw34_1e.log` (25 Dec 04:19, no loader), stuck 11 times at the same place, and the probe had to help once.
+
+1. The places match: (-22.8, -151.7) toward (-22.6, -152.3) there; (-22.7, -151.8) and (-22.7, -151.9) toward (-22.7, -152.3) on the loader branch. Same leg, the way back with a lath.
+2. So the loader did not create this fault. It is an open bug of the play branch.
+3. The loader branch stuck in 2 of 2 nights, the play branch in 1 of 9. Two runs are too few to say whether the loader makes it more frequent.
+4. The verdict on the loader stays PASS WITH NOTES. Whether the HOLD stays is the Lead's call. The red cw34 alone no longer shows a fault in the loader.
+
+The other findings below stand.
+
+## Older check
+
 # Check: SHEET-LOAD-1, the game reads the balance sheet (raider coder)
 
 **PASS WITH NOTES for the loader itself. Not ready to merge.** The night gate cw34 is red on this branch, and the play branch passes it without the loader. The page does not say the second half.
