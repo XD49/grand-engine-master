@@ -152,10 +152,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             GateInput.Hold(Key.W, true); pre42.Clear(); preT42 = -9f; var cc42 = pl.GetComponent<CharacterController>();
             while (Time.time - t0 < maxS && !Dead30)
             {
-                var me = pl.position; while (k < pts.Count - 1 && Flat(pts[k] - me).magnitude < 0.45f) k++;
+                var me = pl.position; while (k < pts.Count - 1 && Flat(pts[k] - me).magnitude < 0.9f) k++;   // 12-25: 0.45 m was inside the circle he turned round the point
                 if (k == pts.Count - 1 && Flat(pts[k] - me).magnitude < 0.35f) { walkThrough42 = true; break; }
-                Aim30(cam, pts[k] + Vector3.up * 1.2f, 30f); Note42(pl, cc42, pts[k]);
-                if (Cw42o && Time.time - tr42 > 1f) { tr42 = Time.time; var dd = pts[k] - cam.transform.position; float yw = Mathf.Atan2(dd.x, dd.z) * Mathf.Rad2Deg; var v = Flat(cc42.velocity);
+                int ka = k; while (ka < pts.Count - 1 && Flat(pts[ka] - me).magnitude < 3f) ka++;   // 12-25: steer from his body to a point 3 m on, aimed 20 m out (from the camera behind him a near point swung round)
+                var hd = Flat(pts[ka] - me); if (hd.magnitude < 0.05f) hd = Flat(pts[k] - me); var steer = me + hd.normalized * 20f + Vector3.up * 1.2f;
+                Aim30(cam, steer, 30f); Note42(pl, cc42, pts[k]);
+                if (Cw42o && Time.time - tr42 > 1f) { tr42 = Time.time; var dd = steer - cam.transform.position; float yw = Mathf.Atan2(dd.x, dd.z) * Mathf.Rad2Deg; var v = Flat(cc42.velocity);
                     Say($"      t+{Time.time - t0:0} s at {P42(me)}: point {k}/{pts.Count}, {Flat(pts[k] - me).magnitude:0.0} m to it; camera yaw {cam.Yaw:0} want {yw:0} (off {Mathf.DeltaAngle(cam.Yaw, yw):0}), pitch {cam.Pitch:0}; speed {v.magnitude:0.00} m/s heading {(v.magnitude > 0.05f ? (Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg).ToString("0") : "-")}; W {Keyboard.current?.wKey.isPressed}, cc on {cc42.enabled}, grounded {cc42.isGrounded}, timeScale {Time.timeScale}"); }
                 if (Flat(me - progAt).magnitude > 0.3f) { progAt = me; progT = Time.time; }
                 else if (Time.time - progT > 2.5f)
