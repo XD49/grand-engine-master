@@ -9,7 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
-| New enemy designs in the Frontier manner. The old raid mechanics stay, the old looks go. Other enemies and slow colossi are wanted too. Not approved: the Lead's list of machines in ART-ENEMY-1; pictures come first. | park add 278 |
+| New enemy designs in the Frontier manner. The old raid mechanics stay, the old looks go. Other enemies and slow colossi are wanted too. The director said YES to the Lead's proposal, with "moods of elden ring in this universe". | park add 278, 279; enemy-redo |
 | Foundry pictures: a quiet mood, but each image must show the design of one thing, realistic, not epic. The Lead's rulings, not the director's: a running foundry shows by smoke and lit vents, which replaces the ring; the enemy in the concepts is the cloaked steel figure of Frontier v01. | park add 275, 277 |
 | The halo ring belongs to the ENEMY MACHINES only. No ring on any building, mast, gate, stack or tower. This overrides the halo items in the approved foundry brief, also "lit halo = running"; what replaces that sign is open. | story-holy-foundry, park add 274 |
 | Concept sets are MOOD SETS: many frames, one subject each, the real mood of the game, one frame per key art piece; never one wide shot with everything. Director on the first Codex picture: "felt too AI generate ... Doesnt need to show everything in one picture" (add 272). "Too AI" = centred, even, over-detailed is the Lead's reading. | concept-art-leads |
