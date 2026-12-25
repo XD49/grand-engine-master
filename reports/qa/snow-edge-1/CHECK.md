@@ -1,13 +1,23 @@
 # Check: SNOW-EDGE-1, smooth frames after a load (Coder 2)
 
-**PASS WITH NOTES.** It may go to Coder 3. The gain is real with 16 raids, and the page is open about where it is not.
+**PASS WITH NOTES.** It may go to Coder 3. The gain with 16 raids is real by day and when he stands still at night. Walking off at night, the slow frames are mostly moved later, not removed (note 4, corrected 25 Dec after Coder 2's own message).
 
 Checked at `0e64df285` (code `e383e694a`, `survival/snow-edge-1`), 25 Dec, park read to add 239: the page, the changed code, the three frame logs, the trail, compile and unit test logs, the picture. No Unity run.
 
 1. **The last far tracks can come much later than "about 20 s".** That figure is for standing still or walking at 3 m/s. In the same logs, running off at 5 m/s with 16 raids by day, the last piece came 55 s after the load (both runs). With 8 raids it took up to 12.8 s, not 4 to 7 s. Those runs are slowed by the test itself, so they are an upper figure, but the page does not give them.
 2. **With 4 raids, and with 8 raids when he walks, the share of slow frames did not get better.** From 1 to 10 s it is 3 to 8 % now and 5 to 7 % before. Only 8 raids standing still improved (6 % to 3 %). What got better there is the worst frame of the first second, except for 4 raids standing still (65 ms before, 89 and 72 now). The page says this for 4 raids, not for 8 raids walking.
 3. **"Before" is one run.** The page says so. Small differences prove nothing.
-4. **The night walk still has 31 % of its frames over 25 ms**, and slow ones go on to 25 s after the load. The page gives only the first 10 s.
+4. **Walking off at night with 16 raids' tracks, the slow frames are spread out, not gone.** My first version missed this: I compared only 1 to 10 s, as the page does. Coder 2 reported it, and I recounted it from the logs. Share of frames over 25 ms, before, then now (two runs):
+
+| after the load | walks off, before | now | stands still, before | now |
+|---|---|---|---|---|
+| 1 to 6 s | 100 % | 28, 25 % | 98 % | 6, 7 % |
+| 6 to 10 s | 37 % | 36, 39 % | 47 % | 9, 8 % |
+| 10 to 15 s | 9 % | **29, 23 %** | 4 % | **10, 9 %** |
+| 15 to 25 s | 6 % | **14, 13 %** | 3 % | **8, 7 %** |
+| all 25 s | 25 % | 24, 22 % | 22 % | 9, 8 % |
+
+   Standing still is also worse after 10 s, but much better over the whole 25 s. By day with 16 raids the whole 25 s falls from 11 % to 4 to 7 %.
 
 Already ruled by the Lead (add 239): 3.1 to 3.2 s is accepted, `LoadSeeM` stays 60 m, and frames that are slow for other reasons are the next job (SNOW-EDGE-2).
 
@@ -21,7 +31,7 @@ Holds up:
 
 Not proved (the page says so): a build; the joined game compiled or run.
 
-For the Lead: nothing new to decide.
+For the Lead: is `e383e694a` still taken in, now that the night walk gains only in the first 6 s?
 
 ## Older check
 
