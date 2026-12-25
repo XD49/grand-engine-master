@@ -1,5 +1,10 @@
 # Way home, rework (seeds 1–3)
 
+**These results are for game 498873ce1 only.**
+- Every run on this page is on 498873ce1.
+- sleeper-1 has since had new nose models (778586049), and struts on closed hull cells and filled pockets (fbb1c412a).
+- So the nose and hull results here (seed 1 NW and W, seed 3 NE and N) do not count for fbb1c412a or later. RETEST-5 tests those places again.
+
 **Builds.**
 - Game: **498873ce1** for every run.
 - Test code:
@@ -73,10 +78,12 @@ Each place where he was held in the rework runs:
 | seed 1 NW back, the nose pinch (-23.3, -151.6) | stopped at (-23.0, -151.6) | 3.68 m | 7.81 m | **dead end, came free** |
 | seed 1 W back, the nose pinch (-24.1, -152.7) | stopped at (-24.1, -152.6) | 3.83 m | 7.81 m | **dead end, came free** |
 | seed 2 SE out (50.0, -132.3) | stopped at (49.3, -131.9); slope -54° on rock | 0.95 m | 4.85 m | **dead end, came free** |
-| seed 3 NE out, the nose (38.5, -106.6) | stopped at (38.6, -106.5) | 3.29 m | 3.29 m (W back moved him no further) | **dead end, came free**, only just: all of it from S |
+| seed 3 NE out, the nose (38.5, -106.6) | stopped at (38.6, -106.5); **after S, a second stop at (35.6, -105.1), cause not measured**: up to 10 s of W toward (31.5, -102.7) moved him nowhere | 3.29 m | 3.29 m (W back moved him no further) | **dead end, came free**, only just: all of it from S |
 | seed 3 N back, the nose (34.8, -104.6) | stopped at (34.7, -104.8) | 3.78 m | 7.82 m | **dead end, came free** |
 
 - **No "HELD, did not come free" anywhere.** Each place was tried once.
+- **Came free is not got home.** On seed 1 NW and W he came free, but neither way took him home: the back-out walks him away from home, and the test did not walk him home after it. "Got home" was not tested for any hold on this page.
+- **Seed 3 NE: the back-out target lay west, (31.5, -102.7), 8 m back the way he came, while his hull place is north-east of the stop.** So the second stop at (35.6, -105.1) was on a way that leads away from home. Its cause was not measured.
 - The 31 nose-pinch stops on seed 1 are all within 3 m of the pinch (-23.2, -151.6). Both nose-pinch holds tried here are 0.1–0.9 m from it, and he came free from both. The other stops were not tried one by one.
 - Stills (stop and after): `sample/seed{1,2,3}/`.
 
