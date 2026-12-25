@@ -1,0 +1,395 @@
+{
+ "note": "LD-GIANT-4. uneven_m = height difference in the 60 m start circle before it is levelled; over 5 m it is levelled. With OPEN=1 seeds 1 and 7 come out byte for byte the same as the LD-GIANT-3 lands.",
+ "starts": [
+  {
+   "seed": 1,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 17,
+   "aside_degrees": 6
+  },
+  {
+   "seed": 2,
+   "lands_tried": 1,
+   "uneven_m": 7,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 34,
+   "aside_degrees": 4
+  },
+  {
+   "seed": 3,
+   "lands_tried": 1,
+   "uneven_m": 15,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 32,
+   "aside_degrees": 3
+  },
+  {
+   "seed": 4,
+   "lands_tried": 1,
+   "uneven_m": 7,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 28,
+   "aside_degrees": 8
+  },
+  {
+   "seed": 5,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 31,
+   "aside_degrees": 8
+  },
+  {
+   "seed": 6,
+   "lands_tried": 1,
+   "uneven_m": 9,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 15,
+   "aside_degrees": 6
+  },
+  {
+   "seed": 7,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 23,
+   "aside_degrees": 6
+  },
+  {
+   "seed": 8,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 26,
+   "aside_degrees": 11
+  },
+  {
+   "seed": 9,
+   "lands_tried": 1,
+   "uneven_m": 15,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 22,
+   "aside_degrees": 30
+  },
+  {
+   "seed": 10,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 23,
+   "aside_degrees": 8
+  },
+  {
+   "seed": 11,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 29,
+   "aside_degrees": 10
+  },
+  {
+   "seed": 12,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 22,
+   "aside_degrees": 2
+  },
+  {
+   "seed": 13,
+   "lands_tried": 1,
+   "uneven_m": 15,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 19,
+   "aside_degrees": 4
+  },
+  {
+   "seed": 14,
+   "lands_tried": 1,
+   "uneven_m": 13,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 17,
+   "aside_degrees": 8
+  },
+  {
+   "seed": 15,
+   "lands_tried": 1,
+   "uneven_m": 5,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 33,
+   "aside_degrees": 6
+  },
+  {
+   "seed": 16,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 30,
+   "aside_degrees": 6
+  },
+  {
+   "seed": 17,
+   "lands_tried": 1,
+   "uneven_m": 13,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 34,
+   "aside_degrees": 11
+  },
+  {
+   "seed": 18,
+   "lands_tried": 1,
+   "uneven_m": 13,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 21,
+   "aside_degrees": 6
+  },
+  {
+   "seed": 19,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 32,
+   "aside_degrees": 9
+  },
+  {
+   "seed": 20,
+   "lands_tried": 1,
+   "uneven_m": 15,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true,
+   "pocket_floor_seen_percent": 23,
+   "aside_degrees": 22
+  },
+  {
+   "seed": 21,
+   "lands_tried": 1,
+   "uneven_m": 15,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 22,
+   "lands_tried": 1,
+   "uneven_m": 13,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 23,
+   "lands_tried": 1,
+   "uneven_m": 15,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 24,
+   "lands_tried": 1,
+   "uneven_m": 13,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 25,
+   "lands_tried": 1,
+   "uneven_m": 7,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 26,
+   "lands_tried": 1,
+   "uneven_m": 7,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 27,
+   "lands_tried": 1,
+   "uneven_m": 7,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 28,
+   "lands_tried": 1,
+   "uneven_m": 15,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 29,
+   "lands_tried": 1,
+   "uneven_m": 13,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 30,
+   "lands_tried": 1,
+   "uneven_m": 9,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 31,
+   "lands_tried": 1,
+   "uneven_m": 9,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 32,
+   "lands_tried": 1,
+   "uneven_m": 9,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 33,
+   "lands_tried": 1,
+   "uneven_m": 9,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 34,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": false,
+   "water_runs_out": true
+  },
+  {
+   "seed": 35,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 36,
+   "lands_tried": 1,
+   "uneven_m": 9,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 37,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 38,
+   "lands_tried": 1,
+   "uneven_m": 17,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 39,
+   "lands_tried": 1,
+   "uneven_m": 9,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 40,
+   "lands_tried": 1,
+   "uneven_m": 5,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 41,
+   "lands_tried": 1,
+   "uneven_m": 9,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 42,
+   "lands_tried": 1,
+   "uneven_m": 13,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 43,
+   "lands_tried": 1,
+   "uneven_m": 17,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 44,
+   "lands_tried": 1,
+   "uneven_m": 9,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 45,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 46,
+   "lands_tried": 1,
+   "uneven_m": 11,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 47,
+   "lands_tried": 1,
+   "uneven_m": 15,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 48,
+   "lands_tried": 1,
+   "uneven_m": 15,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 49,
+   "lands_tried": 1,
+   "uneven_m": 15,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  },
+  {
+   "seed": 50,
+   "lands_tried": 1,
+   "uneven_m": 13,
+   "sees_15_percent_of_pocket": true,
+   "water_runs_out": true
+  }
+ ]
+}
