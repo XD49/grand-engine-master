@@ -497,3 +497,8 @@ Logs: reports/sleeper1/restart/ (cw36_d, cw36_raid3, cw36_s7b, cw34_r2) and repo
 - Closing costs at most 0.9 m of way (seed 2: 19.7 m before the plugs, 20.6 m after). Under the Lead's 3 m, so nothing was opened.
 - Seed 2: the old search found NO way in its box; the new one finds 20.6 m. Whether it passes the office's held spot between DEB_Mid_Jam1 and COL_BERM_Wedge_Mid_Front is not checked: the night gate on seed 2 is not rerun yet.
 - cw34 seed 1 (the night): PASS, stuck 0 times, 5 laths fetched, he ends 0.10 m from his place.
+
+### The gates on 819bd9abf (run after the push)
+- Seed 1: cw38 (the rifle) PASS, the rifle lies where it lay (1.1 m from his place); cw39 (the sound) PASS; cw29 + cw36 (restart, then thaw, lock and raid) PASS. 0 exception lines in each.
+- **Seed 2, cw34 (the night), red before: PASS.** He walked 192 m on his own feet, stuck 0 times, 5 of 5 laths on the fire; the way from his place to the pile 21.2 m (the straight line 7.1 m). `reports/sleeper1/night_cw34_seed2.txt`.
+- Still open: the seed 1 pinch at (-23.2, -151.6) itself (the office: the director walks with W and does not follow the search). Not rerun: cw30, the night gate on seeds 3, 7, 13, the windowed gates.
