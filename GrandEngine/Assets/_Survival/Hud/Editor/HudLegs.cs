@@ -74,7 +74,7 @@ namespace GE.Survival.Hud.EditorTools
             // one of each thing and each kind of climb
             var used = new HashSet<string>();
             int n = 0;
-            bool slopes = System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "slopes" or "one" or "pairs";
+            bool slopes = System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "slopes" or "one" or "pairs" or "count" or "still";
             foreach (var s in spots.OrderBy(q => (q.Feet - start).sqrMagnitude))
             {
                 if (slopes) break;
@@ -83,7 +83,8 @@ namespace GE.Survival.Hud.EditorTools
                 yield return LegTry($"{++n:00} {s.On} {s.Height:0.00} m", s, false);
                 if (n >= 22) break;
             }
-            yield return LegPairs(start, steep);
+            if (System.Environment.GetEnvironmentVariable("LEGS_ONLY") is "count" or "still") yield return LegCount(start, steep);
+            else yield return LegPairs(start, steep);
             Time.captureFramerate = 0;
             Say(errors.Count == 0, $"errors logged: {errors.Count} {(errors.Count > 0 ? errors[0] : "")}");
         }
@@ -135,6 +136,128 @@ namespace GE.Survival.Hud.EditorTools
             LedgeFind.PassOn = true;
             for (int k = 0; k < 2; k++)
                 Log($"PAIRS fix {(k == 0 ? "off" : "on")}: {tops[k].Count} climbs held; a toe over his hips in {tops[k].Count(x => x > 0f)}, within 0.2 m under them in {tops[k].Count(x => x <= 0f && x > -0.2f)}; the highest {(tops[k].Count > 0 ? tops[k].Max() : 0f):+0.00;-0.00} m, the middle one {(tops[k].Count > 0 ? tops[k].OrderBy(x => x).ElementAt(tops[k].Count / 2) : 0f):+0.00;-0.00} m");
+        }
+
+        // the Lead's question: which slopes round his start change with the fix, and does he ever hold one steeper than the rule? And where he takes hold and stands still
+        static IEnumerator LegCount(Vector3 start, List<Spot> steep)
+        {
+            Log($"the rule: walks to {Inner("WalkTop")} deg, bare hands to {Free.S.bareTo:0} deg (S.bareTo), steeper needs the gear");
+            var order = steep.OrderBy(q => (q.Feet - start).sqrMagnitude).ToList();
+            var got = new bool[2, order.Count];
+            var most = new float[2];
+            int stills = 0, tries = 0;
+            bool only = System.Environment.GetEnvironmentVariable("LEGS_ONLY") == "still";
+            for (int k = only ? 1 : 0; k < 2; k++)
+                for (int i = 0; i < order.Count; i++)
+                {
+                    LedgeFind.PassOn = k == 1;
+                    yield return LegHold(order[i], 0f, 0f);
+                    got[k, i] = held;
+                    most[k] = Mathf.Max(most[k], faceMost);
+                    Log($"c{i + 1:000} {order[i].Height:0} deg, fix {(k == 0 ? "off" : "on")}: {(held ? $"HELD, the face at first {faceFirst:0} deg, at most {faceMost:0}" : "not held")}; note: {firstNo}");
+                }
+            LedgeFind.PassOn = true;
+            foreach (var band in new[] { (0f, 42f), (42f, 50f), (50f, 60f), (60f, 90f) })
+            {
+                var at = Enumerable.Range(0, order.Count).Where(i => order[i].Height >= band.Item1 && order[i].Height < band.Item2).ToList();
+                Log($"COUNT {band.Item1:0} to {band.Item2:0} deg: {at.Count} places; held with the fix off {at.Count(i => got[0, i])}, on {at.Count(i => got[1, i])}; new {at.Count(i => got[1, i] && !got[0, i])}, lost {at.Count(i => !got[1, i] && got[0, i])}");
+            }
+            Log($"COUNT the steepest face he held: fix off {most[0]:0.0} deg, on {most[1]:0.0} deg");
+            // the same slopes again and again, a little beside and a little turned, till he stands still
+            for (int turn = 0; turn < (only ? 9 : 5); turn++)
+                for (int i = 0; i < order.Count; i++)
+                {
+                    if (!got[1, i]) continue;
+                    tries++;
+                    int was = stillSeen;
+                    yield return LegHold(order[i], (turn - 2) * 0.12f, (turn - 2) * 7f);
+                    if (stillSeen > was)
+                    {
+                        stills++;
+                        Log($"   that was c{i + 1:000} {order[i].Height:0} deg, {(turn - 2) * 0.12f:+0.00;-0.00} m aside, turned {(turn - 2) * 7f:0} deg");
+                    }
+                }
+            Log($"STILL: {stills} of {tries} tries");
+        }
+        static float faceFirst, faceMost;
+        static string firstNo;
+        static int stillSeen;
+        static object Inner(string f)
+        {
+            const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var fi = typeof(FreeClimber).GetField(f, all);
+            if (fi != null) return fi.GetValue(Free);
+            var pi = typeof(FreeClimber).GetProperty(f, all);
+            return pi != null ? pi.GetValue(Free) : "?";
+        }
+        static string Insides()
+        {
+            var l = new List<string>();
+            foreach (var f in new[] { "Now", "P", "N", "U", "inT", "outW", "stuckT", "noTop", "auto", "autoAt", "keyKept", "flip", "topView", "full", "edgeTake", "skid", "playT", "phV", "rules", "yaw" })
+            {
+                var v = Inner(f);
+                l.Add($"{f} {(v is Vector3 q ? q.ToString("0.00") : v ?? "none")}");
+            }
+            return string.Join(", ", l);
+        }
+        static IEnumerator LegHold(Spot s, float aside, float turned)
+        {
+            var him = O.Valley.Player.transform;
+            var feet = s.Feet + Vector3.Cross(Vector3.up, s.Into) * aside;
+            feet.y = O.Valley.Ground.SurfaceHeight(feet.x, feet.z);
+            float yaw = Mathf.Atan2(s.Into.x, s.Into.z) * Mathf.Rad2Deg + turned;
+            O.Move.Place(feet, yaw);
+            O.Valley.Camera.ResetView(yaw);
+            yield return Frames(20);
+            Keep();
+            held = false;
+            faceFirst = faceMost = 0f;
+            firstNo = "";
+            GateInput.Hold(Key.W, true);
+            var at = Vector3.zero;
+            int still = 0;
+            var story = new List<string>();
+            string told = "";
+            for (int f = 0; f < 240; f++)
+            {
+                yield return null;
+                Keep();
+                if (!Free.OnWall)
+                {
+                    if (held || f > 90) break;
+                    if (Free.Note.StartsWith("no hold")) firstNo = Free.Note;
+                    continue;
+                }
+                if (!held) faceFirst = Free.FaceDeg;
+                held = true;
+                faceMost = Mathf.Max(faceMost, Free.FaceDeg);
+                var hips = (Vector3)Inner("P");
+                // every change of what he is told and what he says, by frame
+                string now = $"told {O.Valley.Player.Move} '{Free.Note}' {Free.Now} noTop {Inner("noTop")} keyboard {Keyboard.current?.name}";
+                if (now != told) story.Add($"{f}: {now}, P {hips:0.00}");
+                told = now;
+                if ((hips - at).magnitude > 0.05f)
+                {
+                    at = hips;
+                    still = 0;
+                }
+                else still++;
+                if (still < 75) continue;
+                stillSeen++;
+                Log($"STILL at {f / 60f:0.0} s, up {him.position.y - s.Feet.y:0.00} m: note '{Free.Note}', way '{Free.Way}'; the key W {Keyboard.current.wKey.isPressed}, he is told {O.Valley.Player.Move}, input on {Climb.Input && Climb.Input.enabled}, view {O.Valley.Camera.Yaw:0}, {Free.Dbg}");
+                Log("      " + Insides());
+                Log($"      story ({story.Count} changes): " + string.Join(" | ", story.Skip(Mathf.Max(0, story.Count - 12))));
+                Log($"      keyboards: {string.Join(", ", InputSystem.devices.OfType<Keyboard>().Select(q => q.name + (q == Keyboard.current ? " (current)" : "") + (q.enabled ? "" : " OFF")))}; the test holds W: {GateInput.Down(Key.W)}; focus {Application.isFocused}");
+                // does he go on when the key is let go and pressed again?
+                GateInput.Hold(Key.W, false);
+                yield return Frames(15);
+                GateInput.Hold(Key.W, true);
+                yield return Frames(60);
+                Log($"      the key let go and pressed again: {(Free.OnWall ? $"{((Vector3)Inner("P") - at).magnitude:0.00} m on" : "off the wall")}, note '{Free.Note}', way '{Free.Way}'");
+                break;
+            }
+            GateInput.Hold(Key.W, false);
+            yield return Frames(10);
         }
 
         static void Scan(Vector3 mid, List<Spot> spots, List<Spot> steep)
