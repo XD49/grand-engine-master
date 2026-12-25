@@ -87,13 +87,27 @@ namespace GE.Survival.FireScene
         {
             public WoodFire F; public WoodGroup G; public Vector3 At; public Vector2 WindToward; public float R, Wind, StepWind, Horizon, T, Now, FlameS, HeatS, StepS, GoneS; public bool Done, Embers; public float Kw0; public int Burning0; public string Why; public int Steps, Frames; public double Ms;
         }
-        // FIRE-WORDS-1 (12-26): the count had every piece in the wind at the fire's middle; behind a gap in a wall some pieces lie in the lee and burn
-        // longer (the gate: counted 14.4 min, burnt 16.6; with each piece's own shelter 17.3). The copy's snow: the shelter where each piece lies, no snow
+        // FIRE-WORDS-1 (12-26): the count had every piece in the wind at the fire's middle; behind a gap in a wall some pieces can lie in the lee.
+        // Not the cause of the short count (helped in one gate run of two). The copy's snow: the shelter where each piece lies, no snow
         sealed class LastLee : IWoodSnow
         {
             readonly IWoodSnow of; readonly Dictionary<(int, int), float> had = new Dictionary<(int, int), float>(); public LastLee(IWoodSnow of) { this.of = of; }
             public float SurfaceAt(Vector2 xz) => -1e6f; public float Melt(Vector2 xz, float radius, float metres) => 0f;
             public float ShelterAt(Vector2 xz) { var k = (Mathf.FloorToInt(xz.x * 4f), Mathf.FloorToInt(xz.y * 4f)); if (!had.TryGetValue(k, out float v)) had[k] = v = of.ShelterAt(xz); return v; }
+        }
+        // As logs burn they grow thinner and the pile sinks together, which keeps them in each other's heat; the copy's wood lay still. The pile's
+        // pieces are laid at their first places drawn toward the foot of the fire by how thin the wood has grown (mean radius left / first radius):
+        // down, and (inward 1) toward the middle too
+        public sealed class LastSettle
+        {
+            readonly List<(WoodPiece p, Vector3 a, Vector3 b)> was = new List<(WoodPiece, Vector3, Vector3)>(); readonly Vector3 foot; readonly float r0; public float Down = 1f, Inward = 0f;
+            public LastSettle(WoodFire f, Vector3 at) { float y = float.MaxValue; foreach (var p in f.Pieces) { was.Add((p, p.A, p.B)); y = Mathf.Min(y, Mathf.Min(p.A.y, p.B.y) - p.R); } foot = new Vector3(at.x, y, at.z); r0 = Thin(); }
+            float Thin() { float s = 0f, w = 0f; foreach (var (p, _, _) in was) for (int i = 0; i < p.S.Length; i++) { float kg = p.S[i].Kg0; s += kg * (p.S[i].S == SegState.Ash ? 0f : WoodFire.SegR(p, i) / p.R); w += kg; } return w > 0f ? s / w : 1f; }
+            public void Lay()
+            {
+                float t = r0 > 0f ? Mathf.Clamp01(Thin() / r0) : 1f, dn = Mathf.Lerp(1f, t, Down), inn = Mathf.Lerp(1f, t, Inward);
+                foreach (var (p, a, b) in was) { var m = (a + b) * 0.5f - foot; var move = new Vector3(m.x * (inn - 1f), m.y * (dn - 1f), m.z * (inn - 1f)); p.A = a + move; p.B = b + move; }
+            }
         }
         public LastSim LastStart(WoodGroup g, float windAtFire, float horizon, string why = "asked")
         {
