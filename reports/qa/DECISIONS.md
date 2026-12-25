@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Foundries, the director's five answers: loot stays; scavenger robots are a new enemy role; a warm daughter calls a big raid at once on entry; machines built the foundries; a daughter taken is like a Factorio nest (fewer patrols, loot, maybe an outpost). How the two sides look is still to be seen in Blender | park add 300, story-holy-foundry |
 | One building system for the world and the player. Giant landmarks may use the same system, but cannot be mined through | park add 299, one-building-kit |
 | The hauler colossus comes only at night. Losing the loot is the only cost (no stronger raids) | park add 296, story-holy-foundry |
 | Mountain crown: back to the last version (peak + dip); the fill and saddle B are withdrawn | park add 293, giant-is-a-massif |
