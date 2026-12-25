@@ -40,9 +40,31 @@ namespace GE.Survival.Playground.EditorTools
         public static bool Down(Key k) => down.Contains(k);
         /// <summary>The four move keys for a direction: x right, y forward.</summary>
         public static void Move(float x, float y) { Hold(Key.W, y > 0.1f); Hold(Key.S, y < -0.1f); Hold(Key.D, x > 0.1f); Hold(Key.A, x < -0.1f); }
+        /// <summary>How often the keyboard did not say what the test holds (found and sent again), and what it was each time</summary>
+        public static int Lost;
+        public static string LostAt = "";
+        static int wrongFor;
+        static void Compare()
+        {
+            if (dirty)
+            {
+                wrongFor = 0;
+                return;
+            }
+            bool same = kb.added && kb.enabled;
+            foreach (var k in down) same &= kb[k].isPressed;
+            wrongFor = same ? 0 : wrongFor + 1;
+            // a key sent is heard a frame or two later
+            if (wrongFor < 4) return;
+            Lost++;
+            if (Lost <= 12) LostAt += $" [{Time.time:0.0} s: {string.Join("+", down)}, there {kb.added}, on {kb.enabled}]";
+            wrongFor = 0;
+            dirty = true;
+        }
         public static void Tick()
         {
             if (kb == null) return; kb.MakeCurrent(); ms.MakeCurrent();
+            Compare();
             if (dirty) { InputSystem.QueueStateEvent(kb, new KeyboardState(down.ToArray())); dirty = false; }
             if (clickLeft > 0 && --clickLeft == 0) InputSystem.QueueStateEvent(ms, new MouseState { position = clickAt });
             foreach (var k in taps.Keys.ToList()) if (--taps[k] <= 0) { taps.Remove(k); Hold(k, false); }

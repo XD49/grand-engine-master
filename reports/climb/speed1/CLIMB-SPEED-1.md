@@ -22,6 +22,7 @@ Coder 6, 25 December. Two bugs, one page. The first is repaired. The second is e
 | Breath and its step sounds | not there | nothing |
 | Cold | there | called him "running" on the wall; no warmth, for that goes by the felt cold alone |
 | The shown body | there | was told 14 m/s; the running arms stayed at 0. I did not compare the pictures |
+| Foot prints in the snow (`Loop/WorldFeet.cs:71`) | there | missed in the first list, found by the Checker. Prints are made only on his feet, so only the half second after a climb could be wrong; that is read from the code, not measured |
 
 **Where it came from.** Each frame the climb puts his body at the rock, partly inside it. Unity's controller pushes it out again and calls that push a speed. 13 to 14 of the 14 m/s point straight out of the face.
 
@@ -37,7 +38,7 @@ Coder 6, 25 December. Two bugs, one page. The first is repaired. The second is e
 
 - It is one frame late on the climb, so it reads 0.04 too high while he slows down.
 - A jump of more than 1 m in one frame counts as being put somewhere, not as speed.
-- On ledge climbs the walker said 0 before. It says his real speed now.
+- On ledge climbs the walker said 0 before. By the code it now says his real speed there too. **That is not measured:** no gate line reads the speed on a ledge.
 - Logs: `../runs/speed_before.txt`, `../runs/speed_after.txt`.
 
 ## 2. The sticking
@@ -89,6 +90,6 @@ The Lead said go on 25 December. Steps 1 and 3 get their own page: a switch, off
 | Crash world, HUD from start to night | PASSED, 0 errors | `sleeper_gate_speed_fix.txt` |
 
 - The red lines before the fix are in `anim2_gate_leg_fix.txt`. Of those 65, four changed by 1.6 cm or less, and one more now names the left toe (15.7 cm) where it named the left hand (16.3 cm). The rest are the same.
-- The crash world gates ran on survival/sleeper-1 at e355da9f3 plus this fix, not on the newer 69ea87f19.
+- The crash world gates ran on survival/sleeper-1 at e355da9f3 plus this fix, not on the newer 69ea87f19. They passed again on 16c32a84f, together with CLIMB-SNOW-1.
 - The fix is on `survival/hud-sleeper-1` (4f8944bd6, for the crash world) and on the climb branch (452a004c5).
 

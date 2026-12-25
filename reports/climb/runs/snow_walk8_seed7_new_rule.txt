@@ -1,0 +1,24 @@
+HUD1 the climber: gear False, slopes without gear True, hands state False
+HUD1 round his start (45 m): 73 places with a ledge, 25 places at the foot of steep ground
+HUD1 WALK8 seed 7; the rule NOW: no hold on the way down; from (6.4, -2.0, -129.9)
+HUD1 WALK8 0 deg: 40.0 m in 25 s, the whole way; no climb; fastest 9.0 m/s, sliding 0.1 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height -4.3 m; toe under the snow top at most: walking 26 cm (his marker 18)
+HUD1 WALK8 45 deg: 40.0 m in 25 s, the whole way; no climb; fastest 11.7 m/s, sliding 0.1 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height -4.4 m; toe under the snow top at most: walking 18 cm (his marker 15)
+HUD1 WALK8 90 deg: 40.0 m in 23 s, the whole way; no climb; fastest 2.6 m/s, sliding 0.0 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height -4.4 m; toe under the snow top at most: walking 3 cm (his marker 7)
+HUD1 WALK8 135 deg: 14.2 m in 11 s, stopped at (16.19, -3.94, -140.58) (the ground under him 16 deg, the snow top 7, he says 0.0 m/s, told (0.00, 1.00), grounded True, busy False, stamina 100, state 'Idle', no hold: he goes down it on his feet, near him DEB_Mid_Crate1, DEB_Mid_SeatsR, Chunk 8,7 ground); S moves him after 0.5 s; no climb; fastest 2.7 m/s, sliding 0.0 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height -2.0 m; toe under the snow top at most: walking 5 cm (his marker 7)
+HUD1 WALK8    again from 4 m before, the rule now: 9.0 m in 5 s, the whole way; no climb; fastest 2.5 m/s, sliding 0.3 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height -0.4 m; toe under the snow top at most: walking 4 cm (his marker 1)
+HUD1 WALK8    again from 4 m before, the rule before: 9.0 m in 5 s, the whole way; no climb; fastest 2.6 m/s, sliding 0.2 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height -0.4 m; toe under the snow top at most: walking 4 cm (his marker -2)
+HUD1 WALK8    again from 4 m before, the rule now: 9.0 m in 5 s, the whole way; no climb; fastest 2.7 m/s, sliding 0.2 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height -0.4 m; toe under the snow top at most: walking 3 cm (his marker -3)
+HUD1 WALK8    again from 4 m before, the rule before: 9.0 m in 5 s, the whole way; no climb; fastest 2.7 m/s, sliding 0.2 s, in the air 0.0 s, falls 0, hurt 16.0 (machines too), height -0.4 m; toe under the snow top at most: walking 3 cm (his marker -4)
+HUD1 WALK8    again from 4 m before, the rule now: 9.0 m in 5 s, the whole way; no climb; fastest 2.7 m/s, sliding 0.2 s, in the air 0.0 s, falls 0, hurt 16.0 (machines too), height -0.4 m; toe under the snow top at most: walking 3 cm (his marker -4)
+HUD1 WALK8    again from 4 m before, the rule before: 9.0 m in 5 s, the whole way; no climb; fastest 2.7 m/s, sliding 0.2 s, in the air 0.0 s, falls 0, hurt 24.0 (machines too), height -0.4 m; toe under the snow top at most: walking 3 cm (his marker -4)
+HUD1 WALK8 180 deg: 40.0 m in 21 s, the whole way; no climb; fastest 4.1 m/s, sliding 0.2 s, in the air 0.0 s, falls 0, hurt 6.4 (machines too), height -9.1 m; toe under the snow top at most: walking 3 cm (his marker 6)
+HUD1 WALK8 225 deg: 40.0 m in 24 s, the whole way; no climb; fastest 1.9 m/s, sliding 0.0 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height +0.4 m; toe under the snow top at most: walking 0 cm (his marker 7); the test lost its key 1 times
+HUD1 WALK8 270 deg: 40.0 m in 44 s, the whole way; no climb; fastest 1.3 m/s, sliding 0.0 s, in the air 0.0 s, falls 0, hurt 88.0 (machines too), height +14.8 m; toe under the snow top at most: walking 0 cm (his marker 7)
+HUD1 WALK8 315 deg: 40.0 m in 29 s, the whole way; no climb; fastest 1.8 m/s, sliding 0.0 s, in the air 0.0 s, falls 0, hurt 8.0 (machines too), height +4.5 m; toe under the snow top at most: walking 3 cm (his marker 7)
+HUD1 WALK8 63 deg: 40.0 m in 21 s, the whole way; no climb; fastest 2.2 m/s, sliding 0.0 s, in the air 0.0 s, falls 0, hurt 0.0 (machines too), height -4.0 m; toe under the snow top at most: walking 2 cm (his marker 8)
+HUD1    ok   WALK8 9 ways of 40 m, W alone: he took hold 0 times, 0 of them on ground under 42 degrees or on the way down
+HUD1    ok   WALK8 left hanging where neither W nor S moves him: 0 times
+HUD1    ok   WALK8 0 snow drops walked down and up: wrong holds 0, hangs 0
+HUD1    ok   WALK8 no walk killed him
+HUD1    ok   errors logged: 0 
+HUD1 GATE PASSED

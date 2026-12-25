@@ -239,12 +239,12 @@ namespace GE.Survival.AnimMix
             if (Catch(dir)) return;
             if (!Able || needRelease || dir == Vector3.zero || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy || groundT > 0.12f || fade > 0f || (Body && Body.Exhausted)) { holdT = 0f; return; }
             bool brink = false;
-            bool held = Look(dir, out var p, out var n, out var why) || Under(ref p, ref n, ref why);
+            bool held = Look(dir, out var p, out var n, out var why) || Under(dir, ref p, ref n, ref why);
             // heading down a slope that ends within a drop he would take: he walks it
             if (held && Vector3.Dot(MixClimber.Flat(n).normalized, dir) > 0.5f && Drop(Player.transform.position, dir) < DownFrom) held = false;
             if (!held)
             {
-                brink = Brink(dir, ref p, ref n);
+                brink = S.slopeFromTop && Brink(dir, ref p, ref n);
                 if (!brink) { holdT = 0f; if (why != null) Note = "no hold: " + why; return; }
             }
             // his back or his side to it: only Space turns him round to it

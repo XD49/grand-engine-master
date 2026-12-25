@@ -50,7 +50,7 @@ namespace GE.Survival.AnimMix
         {
             if (!Able || groundT < 0.12f || needRelease || dir == Vector3.zero || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy || Player.Rules == null && edgeRules == null) return false;
             if (EdgeComes(dir)) return false;
-            float reach = S.attachReach; S.attachReach = S.catchReach; inAir = true; bool ok = Look(dir, out var p, out var n, out var why) || (Player.Grounded && Under(ref p, ref n, ref why)); inAir = false; S.attachReach = reach; if (!ok) { if (why != null) CatchNote = Note = "no catch: " + why; return false; }
+            float reach = S.attachReach; S.attachReach = S.catchReach; inAir = true; bool ok = Look(dir, out var p, out var n, out var why) || (Player.Grounded && Under(dir, ref p, ref n, ref why)); inAir = false; S.attachReach = reach; if (!ok) { if (why != null) CatchNote = Note = "no catch: " + why; return false; }
             // in his own jump there is no time to turn: only what he faces (as Coder 5's catch). Falling, he may still save himself
             if (Climber.Act && Climber.Act.InJump && BackTo(n, dir))
             {

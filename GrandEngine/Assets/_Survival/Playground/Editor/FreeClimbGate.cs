@@ -30,7 +30,7 @@ namespace GE.Survival.Playground.EditorTools
         static void OnLog(string msg, string stack, LogType type) { if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return; errors++; if (firstError == "") firstError = msg + " | " + (stack ?? "").Replace('\n', ' '); }
         static void Done(int code)
         {
-            running = false; FreeClimbKeys.End(); EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureFramerate = 0; Log($"errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
+            running = false; FreeClimbKeys.End(); EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureFramerate = 0; Log($"the test lost its keys {FreeClimbKeys.Lost} times{FreeClimbKeys.LostAt}"); Log($"errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
             bool ok = code == 0 && errors == 0 && fails.Count == 0; Log(ok ? "GATE PASSED" : $"GATE FAILED ({fails.Count} lines)"); foreach (var f in fails) Log("   FAIL " + f); foreach (var f in known) Log("   KNOWN, not fixed: " + f);
             File.WriteAllText(Out + (only == "" ? "climb2_gate.txt" : "part_" + only.Replace(',', '_') + ".txt"), log.ToString()); EditorApplication.Exit(ok ? 0 : 1);
         }
