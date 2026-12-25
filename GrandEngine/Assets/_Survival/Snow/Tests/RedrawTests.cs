@@ -161,6 +161,27 @@ namespace GE.Survival.Snow.Tests
             for (int n = 0; n < ga.LooseLayer.Length; n++) Assert.AreEqual(ga.LooseLayer[n], gb.LooseLayer[n], 0f, "point " + n);
         }
 
+        // GATES-3: a window that moves onto snow far behind brings only the land round him up to date at once; the rest comes with the next
+        // step, spread, and the snow is the same to the last digit as when all of it was brought up to date before the step
+        [Test]
+        public void AMovedWindowCatchesUpWithTheNextStep()
+        {
+            SnowField Made(out GroundData g) { g = Ground(301, 0.3f); var f = new SnowField(g, 2, 30f); f.SetFocus(new Vector3(30f, 0f, 30f)); for (int k = 0; k < 5; k++) f.Step(Drift, new TrackSettings(), 60f, Wind, 0f, 0.03f / 3600f, 0.01f); return f; }
+            var fa = Made(out var ga); var fb = Made(out var gb); var to = new Vector3(110f, 0f, 110f);
+            fa.CatchUpSome(fa.LatticeX * fa.LatticeZ, 0f); fa.SetFocus(to); // the old way: all of it current before the step
+            int all = 0; for (int z = 0; z < fa.Drift.Nz; z++) all += fa.Drift.Nx;
+            int now = 0, most = 0; var got = new HashSet<(int, int)>(); gb.RegionChanged += (a, b, c, d) => { now++; for (int j = b; j <= d; j++) for (int i = a; i <= c; i++) got.Add((i, j)); };
+            int c0 = fb.CaughtUp; var was = (float[])gb.LooseLayer.Clone(); fb.SetFocus(to); int atOnce = fb.CaughtUp - c0;
+            Assert.AreEqual(ga.LooseLayer[ga.Index(220, 220)], gb.LooseLayer[gb.Index(220, 220)], 0f, "the snow under him is current at once");
+            Assert.Greater(atOnce, 0); Assert.Less(atOnce, all / 2); Assert.AreEqual(atOnce, now, "and marked at once");
+            fa.Step(Drift, new TrackSettings(), 2f, Wind, 14f, 2e-5f, 0.01f);
+            fb.BeginStep(Drift, 2f, Wind, 14f, 2e-5f, 0.01f); for (bool done = false; !done;) { now = 0; done = fb.WorkStep(2); if (fb.Showing) most = Mathf.Max(most, now); }
+            fb.CatchUpSome(fb.LatticeX * fb.LatticeZ, 0f); fa.CatchUpSome(fa.LatticeX * fa.LatticeZ, 0f); while (fb.MarksWaiting > 0) fb.CatchUpSome(0, 0f);
+            float worst = 0f; int unmarked = 0; for (int n = 0; n < ga.LooseLayer.Length; n++) { worst = Mathf.Max(worst, Mathf.Abs(ga.LooseLayer[n] - gb.LooseLayer[n])); if (Mathf.Abs(gb.LooseLayer[n] - was[n]) > 0.01f && !got.Contains((n % gb.Nx, n / gb.Nx))) unmarked++; }
+            Debug.Log($"GATES-3 moved window: {atOnce} of {all} cells at once, {most} boxes at most in one call while showing, snow differs by {worst * 1000f:0.0000} mm at most, {unmarked} points changed over 10 mm and not marked");
+            Assert.LessOrEqual(most, 2 * SnowField.MarksPerUnit); Assert.Less(worst, 1e-6f); Assert.AreEqual(0, unmarked);
+        }
+
         // the world shifts while the marks go out: the rest are sent after it, over the same land (the land's points are renumbered)
         [TestCase(16, 0)] [TestCase(-16, 32)] [TestCase(3, -5)]
         public void AShiftTakesTheWaitingMarksWithIt(int di, int dj)
@@ -170,7 +191,7 @@ namespace GE.Survival.Snow.Tests
                 var g = Ground(121, 0.3f); var f = new SnowField(g, 2, 10f); f.SetFocus(new Vector3(30f, 0f, 30f)); var got = new HashSet<(int, int)>(); int oi = 0, oj = 0;
                 g.RegionChanged += (a, b, c, d) => { for (int j = b; j <= d; j++) for (int i = a; i <= c; i++) got.Add((i + oi, j + oj)); };
                 f.BeginStep(Drift, 2f, Wind, 14f, 2e-5f, 0.01f); while (!f.Showing) f.WorkStep(1); f.WorkStep(3); before = got.Count; Assert.IsTrue(f.Showing);
-                if (shift) { oi = di; oj = dj; g.Shift(di, dj); Assert.IsFalse(f.Stepping); Assert.AreEqual(0f, f.TakeAbortedDt()); f.CatchUpSome(0, 0.01f); Assert.AreEqual(0, f.MarksWaiting); }
+                if (shift) { oi = di; oj = dj; g.Shift(di, dj); Assert.IsFalse(f.Stepping); Assert.AreEqual(0f, f.TakeAbortedDt()); int n = 0; do f.CatchUpSome(0, 0.01f); while (f.MarksWaiting > 0 && ++n < 100); Assert.AreEqual(0, f.MarksWaiting); }
                 else while (!f.WorkStep(1)) { }
                 return got;
             }
@@ -181,7 +202,7 @@ namespace GE.Survival.Snow.Tests
             Assert.AreEqual(0, missed, "changed points left unmarked by the shift");
         }
 
-        // a window move while the marks go out: they all go at once, the step's snow stays, its time is not given to the next step too
+        // a window move while the marks go out: they go out over the next calls, none lost; the step's snow stays, its time is not given to the next step too
         [Test]
         public void AStepDroppedWhileShowingIsDone()
         {
@@ -189,7 +210,7 @@ namespace GE.Survival.Snow.Tests
             f.BeginStep(Drift, 2f, Wind, 14f, 2e-5f, 0.01f); while (!f.Showing) f.WorkStep(1);
             Assert.Greater(f.MarksWaiting, SnowField.MarksPerUnit); f.WorkStep(1); Assert.IsTrue(f.Showing);
             f.SetFocus(new Vector3(45f, 0f, 30f));
-            Assert.IsFalse(f.Stepping); Assert.AreEqual(0, f.MarksWaiting); Assert.AreEqual(0f, f.TakeAbortedDt(), "no time given twice"); Assert.AreEqual(2f, f.TakeWrittenDt(), 1e-6f, "its melt time is still there, once"); Assert.AreEqual(0f, f.TakeWrittenDt());
+            Assert.IsFalse(f.Stepping); int left = f.MarksWaiting; Assert.Greater(left, 0); f.CatchUpSome(0, 0.01f); Assert.AreEqual(Mathf.Max(0, left - SnowField.MarksPerCall), f.MarksWaiting); Assert.AreEqual(0f, f.TakeAbortedDt(), "no time given twice"); Assert.AreEqual(2f, f.TakeWrittenDt(), 1e-6f, "its melt time is still there, once"); Assert.AreEqual(0f, f.TakeWrittenDt());
         }
     }
 }

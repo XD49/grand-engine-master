@@ -152,7 +152,7 @@ namespace GE.Survival.Snow
 
             if (OwnTracks) Tracks();
             // S0-SNOW-MERGE: the drift window follows the player; far snow catches up slowly (the layer is written directly)
-            Field.SetFocus(Host.Player.transform.position);
+            sw.Restart(); Field.SetFocus(Host.Player.transform.position); FrameDriftMs += (float)sw.Elapsed.TotalMilliseconds; // (counted since GATES-3)
             Host.Chunks.MaxRebuildsPerFrame = settings.drift.chunksPerFrame; Host.Chunks.Focus = Host.Player.transform.position;
             if (!Field.WholeGrid)
             {

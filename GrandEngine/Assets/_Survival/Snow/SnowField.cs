@@ -57,7 +57,7 @@ namespace GE.Survival.Snow
         public void OnShifted(int di, int dj)
         {
             ShiftsTaken++;
-            if (stage == Stage.Show) stage = Stage.Idle; else if (Stepping) AbortStep(); // (a step that was only showing is done)
+            if (Stepping) AbortStep();
             MoveMarks(di, dj);
             GroundData.ShiftGrid(wallPoint, Data.Nx, Data.Nz, di, dj, false);
             foreach (var w in walls) MarkPoints(w, false); // a wall whose land came back in: its points again
@@ -106,6 +106,7 @@ namespace GE.Survival.Snow
         bool NoSnow(int n) => wallPoint[n] || Data.WaterPoint(n);
 
         // ---- the window ----
+        public const float NearM = 12f;
         // move the window to cover `p` (re-made only once the focus has left its middle half)
         public void SetFocus(Vector3 p)
         {
@@ -127,8 +128,10 @@ namespace GE.Survival.Snow
             if (Stepping) AbortStep();
             WinX0 = x0; WinZ0 = z0; haveWindow = true; WindowMoves++;
             Drift.OpenXMin = x0 > 0; Drift.OpenXMax = x0 + wx < LatticeX; Drift.OpenZMin = z0 > 0; Drift.OpenZMax = z0 + wz < LatticeZ;
-            for (int z = 0; z < wz; z++) for (int x = 0; x < wx; x++) CatchUp(x0 + x, z0 + z, 0f);
-            SendMarks();
+            // GATES-3: the snow round him is brought up to date and marked at once; the rest of the window row by row as the next step
+            // gathers it, its marks with that step's (all 14400 cells here took one frame 17-20 ms). No step reads a row before that.
+            int near = Mathf.CeilToInt(NearM / dc);
+            for (int z = Mathf.Max(z0, cz - near); z <= Mathf.Min(z0 + wz - 1, cz + near); z++) for (int x = Mathf.Max(x0, cx - near); x <= Mathf.Min(x0 + wx - 1, cx + near); x++) CatchUp(x, z, 0f, true);
             foreach (var w in walls) RasterWall(w);
         }
 
@@ -160,8 +163,7 @@ namespace GE.Survival.Snow
             if (di % K != 0 || dj % K != 0) { foreach (int c in was) { Points(c % LatticeX, c / LatticeX, out int i0, out int j0, out int i1, out int j1); Data.MarkSnowChanged(i0 - di, j0 - dj, i1 - 1 - di, j1 - 1 - dj); } return; }
             foreach (int c in was) { int x = c % LatticeX - di / K, z = c / LatticeX - dj / K; if (x >= 0 && z >= 0 && x < LatticeX && z < LatticeZ) MarkLater(z * LatticeX + x); }
         }
-        public const int MarksPerUnit = 32; int sent; // queue[0..sent) has gone out already
-        void SendMarks() { while (!SendSome(int.MaxValue)) { } }
+        public const int MarksPerUnit = 32, MarksPerCall = 512; int sent; // queue[0..sent) has gone out already
         // up to `most` marks sent, the oldest first; true = none left
         bool SendSome(int most)
         {
@@ -177,7 +179,8 @@ namespace GE.Survival.Snow
 
         // ---- snowfall outside the window: catch up ----
         // bring lattice cell (lx, lz) up to date if it is at least `min` m behind. Returns true if it changed.
-        bool CatchUp(int lx, int lz, float min)
+        // now: mark it here (else with the marks that wait)
+        bool CatchUp(int lx, int lz, float min, bool now = false)
         {
             int c = lz * LatticeX + lx; float add = (float)(Fallen - clock[c]);
             if (add <= 0f) return false;
@@ -191,7 +194,7 @@ namespace GE.Survival.Snow
                 int n = Data.Index(i, j); if (NoSnow(n) || PointSlopeTan(i, j) >= holdTan) continue;
                 loose[n] += add;
             }
-            MarkLater(c); CaughtUp++;
+            if (now) Data.MarkSnowChanged(i0, j0, i1 - 1, j1 - 1); else MarkLater(c); CaughtUp++;
             return true;
         }
         float PointSlopeTan(int i, int j)
@@ -207,10 +210,10 @@ namespace GE.Survival.Snow
             for (int k = 0; k < cells; k++)
             {
                 int c = catchCursor++ % total; int lx = c % LatticeX, lz = c / LatticeX;
-                if (InWindow(lx, lz)) continue;
+                if (Stepping && InWindow(lx, lz)) continue; // (the step in flight has its own hold on the window's clocks)
                 if (CatchUp(lx, lz, min)) done++;
             }
-            if (!Stepping) SendMarks();
+            if (!Stepping) SendSome(Mathf.Max(MarksPerCall, 2 * cells)); // (more than it can add, so the queue runs dry)
             return done;
         }
         public bool InWindow(int lx, int lz) => lx >= WinX0 && lz >= WinZ0 && lx < WinX0 + Drift.Nx && lz < WinZ0 + Drift.Nz;
@@ -308,7 +311,7 @@ namespace GE.Survival.Snow
         public void AbortStep()
         {
             if (!Stepping) return;
-            if (stage == Stage.Show) { stage = Stage.Idle; SendMarks(); return; } // its snow is all put back: only the redraw was left
+            if (stage == Stage.Show) { stage = Stage.Idle; return; } // its snow is all put back: the marks left go out with CatchUpSome or the next step's
             AbortedDt += sdt; stage = Stage.Idle; Drift.Abort();
         }
         // the layer was put back from a save: every cell counts as up to date, no step in flight
@@ -349,6 +352,7 @@ namespace GE.Survival.Snow
             var d = Drift; var snow = d.Snow; var loose = Data.LooseLayer; var packed = Data.PackedLayer;
             for (int x = 0; x < d.Nx; x++)
             {
+                CatchUp(WinX0 + x, WinZ0 + z, 0f); // (new under the window since it moved: see SetFocus)
                 int c = d.Index(x, z); Points(WinX0 + x, WinZ0 + z, out int i0, out int j0, out int i1, out int j1);
                 float sn = 0f, gr = 0f; int cnt = 0, all = 0;
                 for (int j = j0; j < j1; j++) for (int i = i0; i < i1; i++)
