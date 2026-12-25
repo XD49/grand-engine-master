@@ -1,4 +1,41 @@
-# Check: UI-CRAFT-1, crafting, gear, a found coat, loot on a heap
+# Check: UI-CRAFT-1 version 2
+
+**PASS WITH NOTES.** Both clashes with the director's decisions are gone. One new sentence about the build is wrong.
+
+Checked at `4bac13471`, 26 December. The five changed pictures (3 to 7) were opened. Pictures 1 and 2 are the same, pixel for pixel. The build facts were read in `survival/sleeper-1` at `fbb1c412a`. Nothing was run in Unity.
+
+## Findings
+
+1. **"Its dead machines drop nothing" is wrong** (page line 7; picture 7: "nothing is dropped by them").
+   - In the build a killed swarm machine leaves a small grey scrap in about 1 of 5 kills. He takes it by walking over it (`SwarmLife.cs`, `OnDied` and `Scraps`; `scrapChance` 0.2).
+   - It has no name and no light on the ground.
+   - My first check said only that they drop nothing with a name. That still holds.
+2. **"Stops wind up to 2 m/s" is not in the build, and the page does not say so.** I found no wind rule for clothes in the code: they only add degrees (`SnowRig.cs:303`). It is an approved rule that is not built. It belongs in weak point 1.
+
+## The eight points of the first check
+
+| Point | State |
+|---|---|
+| 1. Wind rule of the made clothes | Mended on pictures 3, 4 and 6. The found coat's 0 is marked on the page as a guess |
+| 2. Weight as a cost of worn clothes | Gone from picture 6 and the page |
+| 3. Pack weight with the coat | Mended: 123 with it, 119 without |
+| 4. Heat pack on the body | Mended on picture 5, marked as a test model |
+| 5. Named drops and the teal rifle | The clash is named. The new wording is finding 1 above |
+| 6. Pickaxe price | Mended |
+| 7. Bench price | Mended: follows the build, 12 sticks named as open |
+| 8. Label on picture 3 | Mended |
+
+## For the Lead
+
+- Which bench price is the game's: 4 thin dead wood or 12 sticks?
+- The crash rifle is teal in the build. By the approved drop colours teal is for ammo and materials only. Which one changes?
+- The page now leaves it to you whether the bench question goes to the director.
+
+---
+
+## Older check
+
+### Check: UI-CRAFT-1, crafting, gear, a found coat, loot on a heap
 
 **SEND BACK.** Two lines on the pictures go against decisions the director has made: the wind rule of the made clothes, and worn clothes that weigh nothing.
 
