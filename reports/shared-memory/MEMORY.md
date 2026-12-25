@@ -235,3 +235,4 @@
 - [Two tracks: up and out](two-tracks-up-and-out.md) — 25 Dec DECIDED: UP = cold/heat gear, OUT = harder enemies/better cores; the tracks feed each other
 - [Giant is a massif](giant-is-a-massif.md) — 25 Dec: Everest-type massif (wide high base, ridges, steep dark crown, high basins), not one sharp peak; LD-GIANT-2 studies it
 - [Biomes by rule in four tiers](biomes-by-rule-in-four-tiers.md) — 25 Dec DECIDED: no chance, rule + seed only; 4 far-AND-high tiers as base; sub-biomes with different resources inside; outposts + monorail later
+- [Attention follows progress](attention-follows-progress.md) — 25 Dec: tower attention rises only from what progresses the player (thaw, siege, pushing on); camping at base never raises it
