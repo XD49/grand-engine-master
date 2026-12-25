@@ -8,10 +8,10 @@ Checked at `be689dff3` and the correction `638624488` (`office/first-ten-3`), ga
 
 | what the screen shows | seed 1 | seed 2 | seed 3 |
 |---|---|---|---|
-| the blue daylight, old white slot bar | 0.33 s | about 0.3 s | 0.33 s |
-| night, but he **stands** away from his place, gauge -14, the picture frozen | 0.66 to 2.26 s | 0.65 to 4.19 s | 0.66 to 2.89 s |
-| seated at the fire **with the rifle on him** | 2.60 to 5.54 s | 4.50 s | 3.22 to 3.54 s |
-| the first right picture | 5.86 s | 4.83 s | 3.86 s |
+| the blue daylight, old white slot bar | 0.33 s | 0.32 s | 0.33 s |
+| night, but he **stands** away from his place, gauge -14, the picture frozen | 0.66 to 2.26 s | 0.65 to 3.54 s | 0.66 to 2.89 s |
+| seated at the fire **with the rifle on him** | 2.60 to 5.54 s | 3.88 s | 3.22 to 3.54 s |
+| the first right picture | 5.86 s | 4.19 s | 3.86 s |
 
 The page says it is right by 0.66 to 0.9 s, apart from the camera jump. The Lead's rule in add 225 is that no piece he can see may arrive late.
 
