@@ -205,8 +205,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             int seed = T.Seed; dir60 = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/way-home-1/seed{seed}/")); Directory.CreateDirectory(dir55 = dir60); shots55 = 0;
             Say($"=== OFFICE-WAY-HOME-1 seed {seed}: scripted input events, NOT a hand play; FORCED: the machines removed, nothing else; his warmth and health are NOT held ===");
             GateInput.Begin(); yield return Seconds(1.0f); yield return GateInput.Click(); yield return Seconds(0.5f);
-            Say($"  the world as the probe first loads it: {State55()}; the player's start is the game's restart (the wake spot, 20:00), so all below is after one");
-            yield return Fresh60("the player's start");
+            Say($"  the start: the director's start line (the walk gates' switches; the rifle where the game lays it; PlayOn as the director's Play menu sets it): {State55()}; the rifle forced in hand {CrashWatchPatrol.ProbeRifleInHand}, the patrol held by the probe {CrashWatchPatrol.ProbeHold}");
             var r = CrashWatchRig.I; var pl = T.Player.transform; var hb = r.HullBodyAt; var wake = pl.position;
             { var cc = pl.GetComponent<CharacterController>(); var mb = pl.GetComponent<GE.Survival.Move.MoveBody>(); Say($"  his body: the controller's step {(cc ? cc.stepOffset : -1f):0.00} m, radius {(cc ? cc.radius : -1f):0.00} m, slope limit {(cc ? cc.slopeLimit : -1f):0} deg; the walk cap {(mb && mb.Settings ? mb.Settings.slope.walkCapDeg : -1f):0} deg (the grid uses step 0.30 m, body 0.39 m, cap {Cap60:0} deg)"); }
             pinchAt60 = seed == 1 ? new Vector3(-23.2f, 0f, -151.6f) : NoseGap55(out _);
