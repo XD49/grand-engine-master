@@ -55,6 +55,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             var places = new[] { ("a", "the foot of the face", new Vector3(22.6f, 0f, -154.9f), new Vector3(37.33f, 0f, -154.88f)), ("b", "the slope", new Vector3(22.0f, 0f, -133.0f), new Vector3(36.7f, 0f, -133.0f)) };
             yield return Walk42(Line(pl.position, new Vector3(40f, 0f, -138f)), 60f, "to the north-east", false);
+            Say($"  warmth at the start of the measuring: {(cb30 ? cb30.Warmth : -1f):0}");
+            { int ai = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw57at"); if (ai >= 0) { var only = System.Environment.GetCommandLineArgs()[ai + 1]; places = places.Where(x => x.Item1 == only).ToArray(); Say($"  this run measures place {only} only (one life each: he freezes in about 4.5 min even at noon)"); } }
             foreach (var (key, what, foot, spot) in places)
             {
                 yield return Walk42(Line(pl.position, new Vector3(40f, 0f, spot.z)), 40f, $"{key}: east of it", false);
