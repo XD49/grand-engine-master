@@ -33,9 +33,10 @@ namespace GE.Survival.Loop
         // AXE-MIX (the director 12-25): on the new body the two cuts are Mixamo clips, shown at the moment the swing's clock says. In each clip, s: where it
         // starts, the top of the wind-up, the hit, the end (the end stands as the start does, so a held button goes round cleanly). The clock's three parts
         // (wind-up, strike, back) are laid over those three stretches, so the hit frame shows the clip's hit whatever the swing's length is
-        [Tooltip("The sideways cut's clip, s: start, wound back, the hit, end")] public Vector4 sideClip = new Vector4(0f, 0.5f, 0.92f, 2.4f);
-        [Tooltip("The overhead cut's clip, s: start, the top, the hit, end")] public Vector4 overClip = new Vector4(0f, 0.63f, 0.9f, 2f);
+        [Tooltip("The sideways cut's clip, s: start, wound back, the hit, end")] public Vector4 sideClip = new Vector4(0.4f, 0.53f, 0.67f, 1f);
+        [Tooltip("The overhead cut's clip, s: start, the top, the hit, end")] public Vector4 overClip = new Vector4(1.87f, 2.45f, 2.73f, 3.93f);
         [Tooltip("The cut comes over his body in this long, and leaves it in this long, s; walking faster than this his legs go on walking, m/s")] public float chopInS = 0.12f, chopOutS = 0.3f, chopLegsStill = 0.3f;
+        [Tooltip("AXE-MIX, two hands: the sideways clip lunges a metre with the right foot; off = his legs stay his own (feet planted), only the upper body takes the clip")] public bool sideLegsFromClip = true;
         MixBody mix; float chopW, legsW = 1f; bool uOn, uHit, uChop; float uT, uUp, uStrike, uBack, uClip;
         /// <summary>The cut is a clip on this body (gates)</summary>
         public bool ClipSwing => uOn && uChop;
@@ -104,7 +105,7 @@ namespace GE.Survival.Loop
             }
             else { lastAxeT = -1f; if (Time.time - lastOnAt > 0.1f) chopW = Mathf.MoveTowards(chopW, 0f, dt / Mathf.Max(0.01f, chopOutS)); } // the button held: a frame can lie between two swings, the clip stays on him
             if (!mix) mix = anim.GetComponentInParent<MixBody>(); if (!mix) { uChop = false; return; }
-            legsW = Mathf.MoveTowards(legsW, mix.Walker && mix.Walker.Speed > chopLegsStill ? 0f : 1f, dt / 0.2f);
+            legsW = Mathf.MoveTowards(legsW, (mix.Walker && mix.Walker.Speed > chopLegsStill) || (side && !sideLegsFromClip) ? 0f : 1f, dt / 0.2f);
             mix.ChopSeam(seamSide, seamS, uOn && seamOn ? 1f - Mathf.SmoothStep(0f, 1f, seamT / Mathf.Max(0.01f, chopSeamS)) : 0f);
             uChop = mix.ChopShow(side, uClip, Mathf.SmoothStep(0f, 1f, chopW), legsW);
         }

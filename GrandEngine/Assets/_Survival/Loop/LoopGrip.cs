@@ -27,6 +27,7 @@ namespace GE.Survival.Loop
         public sealed class GripSettings
         {
             [Tooltip("The fist holds the handle this far from its butt, m (the Pick's handle is 0.9 m)")] public float gripAlong = 0.12f;
+            [Tooltip("AXE-MIX, two hands: the left hand comes on and off the handle in this long, s; the sideways clip sweeps left to right, so the bit looks right")] public float twoHandS = 0.15f; public bool sideBitRight = false;
             [Tooltip("The forearm turns the hand at most this much about its own line, deg; then the wrist bends at most wristMax, deg")] public float twistMax = 180f, wristMax = 70f;
             [Tooltip("Over the strike the upper body leans toward the aimed point at most this much, deg (reach)")] public float leanMax = 38f;
             [Tooltip("The shoulder steers at most this much toward the aimed point over the strike, deg")] public float steerMax = 45f;
@@ -40,7 +41,7 @@ namespace GE.Survival.Loop
         [Tooltip("Off: the old look (the Pick body-local, empty hands)")] public bool On = true;
 
         // ---- gates ----
-        public struct Sample { public string Phase; public bool Side; public float PalmCm, HeadAimCm, EdgeAimCm, WristDeg, TwistDeg, LeanDeg, HandW, SteerDeg, ArmToAimM, HandTurnDeg, HandBendDeg; public float At; }
+        public struct Sample { public string Phase; public bool Side; public float PalmCm, HeadAimCm, EdgeAimCm, WristDeg, TwistDeg, LeanDeg, HandW, SteerDeg, ArmToAimM, HandTurnDeg, HandBendDeg, LeftCm, ClipHandleDeg; public float At, CarryCm; }
         public readonly List<Sample> Samples = new List<Sample>();
         public bool InHand { get; private set; }          // the axe drawn in the hand (weight > 0.5)
         public float HandW => handW;                      // 1 = in the hand, 0 = on the back
@@ -85,6 +86,20 @@ namespace GE.Survival.Loop
         Vector3? swingAim;
         /// <summary>The hand's whole turn by the grip this frame, from the pose under it, deg; and the hand's bend off the forearm's line, deg</summary>
         public float HandTurnDeg { get; private set; } public float HandBendDeg { get; private set; }
+        /// <summary>AXE-MIX, two hands: the left palm to the handle's line, cm (-1 = the left hand is not on the handle)</summary>
+        public float LeftCm { get; private set; } float twoW; readonly Quaternion[] keepQ = new Quaternion[7], oldQ = new Quaternion[7];
+        // the seven bones the grip may turn: read their local turns, or write them back (share < 1: only that far from the read ones toward what is on the bones now)
+        void Locals(Quaternion[] q, bool read, float share = 0f)
+        {
+            for (int i = 0; i < 7; i++)
+            {
+                var b = i == 0 ? spine : i == 1 ? uaR : i == 2 ? laR : i == 3 ? hR : i == 4 ? uaL : i == 5 ? laL : hL; if (!b) continue;
+                if (read) q[i] = b.localRotation; else b.localRotation = share > 0f ? Quaternion.Slerp(q[i], b.localRotation, share) : q[i];
+            }
+        }
+        /// <summary>AXE-MIX, two hands: the angle between the handle as the grip left it and the clip's own handle line (wrist to wrist), deg; -1 = not two-handed</summary>
+        public float ClipHandleDeg { get; private set; } /// <summary>AXE-MIX, two hands: how far both arms carried the hands to bring the head onto the aimed wood, cm; -1 = not two-handed</summary>
+        public float CarryCm { get; private set; }
         void LateUpdate()
         {
             InHand = false; PalmCm = -1f; HasAim = false; LeanDeg = 0f;
@@ -171,6 +186,10 @@ namespace GE.Survival.Loop
                 }
             }
             lastT = t;
+            // AXE-MIX, two hands: on a clip swing both hands hold the handle. The clip's own pose is kept here, before anything below turns the arms
+            twoW = Mathf.MoveTowards(twoW, sw && sw.ClipSwing && t >= 0f ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, settings.twoHandS)); float tw2 = Mathf.SmoothStep(0f, 1f, twoW) * hw;
+            bool two = tw2 > 0f && uaL && laL && hL; if (two) Locals(keepQ, true);
+            ClipHandleDeg = -1f; LeftCm = -1f; CarryCm = -1f; float turn2 = -1f;
 
             Frame(laR, hR, idxR, midR, litR, true, out var fdir, out var across, out _);
             var S = uaR.position; var F = Fist(laR, hR, midR, idxR);
@@ -184,7 +203,8 @@ namespace GE.Survival.Loop
             // AXE-MIX: the blow that fells the tree (or cuts the round off) takes the wood away in the frame of the hit: the swing keeps the point it was going for
             if (t < 0f) swingAim = null; else if (aim.HasValue && (t < up || !swingAim.HasValue)) swingAim = aim; else if (swingAim.HasValue) aim = swingAim; // from the strike on, the point stays
             HasAim = aim.HasValue; if (HasAim) AimAt = aim.Value;
-            float L = (HeadLocal - new Vector3(0f, 0f, settings.gripAlong)).magnitude;
+            float ga = settings.gripAlong;
+            float L = (HeadLocal - new Vector3(0f, 0f, ga)).magnitude;
             Quaternion Q = Quaternion.identity; float steerDeg = 0f;
             if (HasAim && steer > 0f)
             {
@@ -195,7 +215,7 @@ namespace GE.Survival.Loop
                 Turn(uaR, Qw); if (uaL) Turn(uaL, Qw);
                 Frame(laR, hR, idxR, midR, litR, true, out fdir, out across, out _); F = Fist(laR, hR, midR, idxR);
                 // the head (off the handle's line by HeadLocal.y) on the aimed point, not the handle's line through it
-                var axb0 = Vector3.Slerp(body.right, ax, e).normalized; var Da = (AimAt - F).normalized; float along = HeadLocal.z - settings.gripAlong;
+                var axb0 = Vector3.Slerp(body.right, ax, e).normalized; var Da = (AimAt - F).normalized; float along = HeadLocal.z - ga;
                 for (int it = 0; it < 3; it++)
                 {
                     var yu = Vector3.Cross(Da, axb0); if (yu.sqrMagnitude < 1e-4f) break; yu.Normalize();
@@ -212,7 +232,7 @@ namespace GE.Survival.Loop
             var D = across; var axb = Vector3.Slerp(body.right, ax, e).normalized;
             var yUp = Vector3.Cross(D, axb); if (yUp.sqrMagnitude < 1e-4f) yUp = Vector3.ProjectOnPlane(body.up, D);
             var handRot = Quaternion.LookRotation(D, yUp.normalized);
-            var handPos = F - D * settings.gripAlong;
+            var handPos = F - D * ga;
             if (hw < 1f)
             {   // between the hand and the back: Dig2Rig's back pose (body-local) eased into the hand's
                 var bp = pick.parent ? pick.parent.TransformPoint(backPos) : backPos; var br = pick.parent ? pick.parent.rotation * backRot : backRot;
@@ -238,12 +258,38 @@ namespace GE.Survival.Loop
                 // the step turned the hand and moved the fist: the palm and the handle's line are taken again, or the palm-to-handle measure below is the old one
                 Frame(laR, hR, idxR, midR, litR, true, out fdir, out across, out palm); D = pick.forward;
             }
+            if (two)
+            {
+                // The body has no finger bones, so the one-handed grip above guesses the handle's line from the body's forward (the old 84 and 116 deg hand turn).
+                // Here the handle lies through the two wrists of the clip's own pose (left = by the butt, right = nearer the head), and the hands are never turned:
+                // from the strike on, both arms carry the hands, as they are, the distance the head still lacks to the aimed wood
+                var p1 = pick.position; var r1 = pick.rotation; Locals(oldQ, true); Locals(keepQ, false);
+                var rR = hR.rotation; var rL = hL.rotation; Vector3 pR = hR.position, pL = hL.position; var d2 = pR - pL;
+                if (d2.sqrMagnitude > 1e-4f)
+                {
+                    d2.Normalize(); var clipLine = d2; CarryCm = 0f;
+                    Quaternion Rot() { var y = Vector3.Cross(d2, side ? (settings.sideBitRight ? body.up : -body.up) : body.right); if (y.sqrMagnitude < 1e-4f) y = Vector3.ProjectOnPlane(body.up, d2); return Quaternion.LookRotation(d2, y.normalized); }
+                    if (HasAim && steer > 0f)
+                    {
+                        var dlt = (AimAt - (pL - d2 * settings.gripAlong + Rot() * HeadLocal)) * steer;
+                        var w0 = hR.position; Reach(uaR, laR, hR, hR.position + dlt, laR.position, 1f); hR.rotation = rR; CarryCm = (hR.position - w0).magnitude * 100f; Reach(uaL, laL, hL, hL.position + dlt, laL.position, 1f); hL.rotation = rL;
+                        pR = hR.position; pL = hL.position; d2 = (pR - pL).normalized; // an arm at its full length stops short: the handle goes where the hands really are
+                    }
+                    var pos2 = pL - d2 * settings.gripAlong; var rot2 = Rot(); ClipHandleDeg = Vector3.Angle(clipLine, d2);
+                    turn2 = Quaternion.Angle(rR, hR.rotation);
+                    if (tw2 < 1f) Locals(oldQ, false, tw2);
+                    pick.SetPositionAndRotation(Vector3.Lerp(p1, pos2, tw2), Quaternion.Slerp(r1, rot2, tw2));
+                    HeadAt = pick.TransformPoint(HeadLocal); EdgeAt = pick.TransformPoint(EdgeLocal); D = pick.forward;
+                    palm = hR.position; LeftCm = DistToLine(hL.position, pick.position, D) * 100f;
+                }
+                else Locals(oldQ, false);
+            }
             // what the grip did to the hand in all (its turn from the pose under it), and how far the hand is bent off the forearm's line now
-            HandTurnDeg = Quaternion.Angle(handClip, hR.localRotation); HandBendDeg = Vector3.Angle(hR.position - laR.position, fdir);
+            HandTurnDeg = turn2 >= 0f ? turn2 : Quaternion.Angle(handClip, hR.localRotation); HandBendDeg = turn2 >= 0f ? -1f : Vector3.Angle(hR.position - laR.position, fdir); // two hands: not measured (no finger bones: the hand's own line is not known)
             InHand = handW > 0.5f;
             if (InHand) PalmCm = DistToLine(palm, pick.position, D) * 100f;
             if (InHand && (hit || top))
-                Samples.Add(new Sample { Phase = hit ? "hit" : "top", Side = side, PalmCm = PalmCm, HeadAimCm = HasAim ? Vector3.Distance(HeadAt, AimAt) * 100f : -1f, EdgeAimCm = HasAim ? Vector3.Distance(EdgeAt, AimAt) * 100f : -1f, WristDeg = WristDeg, TwistDeg = TwistDeg, LeanDeg = LeanDeg, HandW = handW, HandTurnDeg = HandTurnDeg, HandBendDeg = HandBendDeg, SteerDeg = steerDeg, ArmToAimM = HasAim ? Vector3.Distance(S, AimAt) : -1f, At = Time.time });
+                Samples.Add(new Sample { Phase = hit ? "hit" : "top", Side = side, PalmCm = PalmCm, HeadAimCm = HasAim ? Vector3.Distance(HeadAt, AimAt) * 100f : -1f, EdgeAimCm = HasAim ? Vector3.Distance(EdgeAt, AimAt) * 100f : -1f, WristDeg = WristDeg, TwistDeg = TwistDeg, LeanDeg = LeanDeg, HandW = handW, HandTurnDeg = HandTurnDeg, HandBendDeg = HandBendDeg, LeftCm = LeftCm, ClipHandleDeg = ClipHandleDeg, CarryCm = CarryCm, SteerDeg = steerDeg, ArmToAimM = HasAim ? Vector3.Distance(S, AimAt) : -1f, At = Time.time });
         }
 
         // the hand's turn that lays the across-the-palm line toward want: first the forearm turns it about the fingers' line (up to

@@ -491,6 +491,30 @@ namespace GE.Survival.AnimMix.EditorTools
             }
             catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
         }
+        // AXE-MIX: the bones of each candidate cut, 30 times a second, in the body's frame (right, up, forward), to draw and pick clips by eye. %TEMP%/chop_bones.txt
+        public static void ChopSheetAndQuit()
+        {
+            int code = 0; try
+            {
+                var clips = ImportClips(ClipRig(), "act chop*.fbx"); var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab)); var an = go.GetComponentInChildren<Animator>();
+                var bones = new[] { HumanBodyBones.Head, HumanBodyBones.Neck, HumanBodyBones.Hips, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand,
+                    HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightMiddleProximal, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightIndexProximal, HumanBodyBones.RightLittleProximal, HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftLittleProximal, HumanBodyBones.Chest };
+                var sb = new StringBuilder(); var inv = System.Globalization.CultureInfo.InvariantCulture;
+                foreach (var kv in clips.OrderBy(k => k.Key))
+                {
+                    var c = kv.Value; sb.AppendLine($"CLIP {kv.Key}|{c.length.ToString("0.000", inv)}");
+                    for (float t = 0f; t <= c.length + 0.001f; t += 1f / 30f)
+                    {
+                        c.SampleAnimation(an.gameObject, Mathf.Min(t, c.length)); sb.Append(t.ToString("0.000", inv));
+                        foreach (var b in bones) { var tr = an.GetBoneTransform(b); var q = tr ? an.transform.InverseTransformPoint(tr.position) : Vector3.zero; sb.Append(' ').Append(q.x.ToString("0.000", inv)).Append(' ').Append(q.y.ToString("0.000", inv)).Append(' ').Append(q.z.ToString("0.000", inv)); }
+                        foreach (var hb in new[] { HumanBodyBones.RightHand, HumanBodyBones.LeftHand }) { var tr = an.GetBoneTransform(hb); foreach (var ax in new[] { tr.right, tr.up, tr.forward }) { var q = an.transform.InverseTransformDirection(ax); sb.Append(' ').Append(q.x.ToString("0.000", inv)).Append(' ').Append(q.y.ToString("0.000", inv)).Append(' ').Append(q.z.ToString("0.000", inv)); } }
+                        sb.AppendLine();
+                    }
+                }
+                File.WriteAllText(Path.Combine(Path.GetTempPath(), "chop_bones.txt"), sb.ToString());
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
+        }
         /// <summary>Only the two act layers, on the controller there is (its other layers and its id stay)</summary>
         public static void ActLayersAndQuit()
         {

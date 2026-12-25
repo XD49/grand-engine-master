@@ -630,6 +630,10 @@ namespace GE.Survival.AnimMix
                 {   // ANIM-3: turned to a wall he is about to climb, the aim left where it is; he keeps facing it till the climb begins or FaceFree
                     toT += dt; float ut = Mathf.Clamp01(toT / toS); BodyYaw = Mathf.Repeat(toFrom + toBy * Even(ut), 360f); turnT = ut < 1f ? toT : -1f; twistC = Mathf.DeltaAngle(BodyYaw, aimYaw); faceHold = false;
                 }
+                else if (ChopW > 0f)
+                {   // AXE-MIX: a chop clip swings where his hips point, and the hips followed the view only loosely (57 deg off the wood, measured): in a chop he faces the wood, as the dig rig turned him
+                    relHold = false; BodyYaw = Mathf.Repeat(Mathf.MoveTowardsAngle(BodyYaw, Walker.transform.eulerAngles.y, Mathf.Max(30f, s.faceDegS) * dt), 360f); turnT = -1f; twistC = Mathf.DeltaAngle(BodyYaw, aimYaw); faceHold = false;
+                }
                 else if (!FaceAim) { relHold = false; BodyYaw = Walker.transform.eulerAngles.y; turnT = -1f; twistC = 0f; }
                 else
                 {
@@ -772,7 +776,7 @@ namespace GE.Survival.AnimMix
             if (study != null && !exiting) { bendW = 0f; sinceClimb = 0f; bendOut = Mathf.MoveTowards(bendOut, 0f, Time.deltaTime / 0.25f); float bo = Mathf.SmoothStep(0f, 1f, bendOut); if (bo > 0f) Bends(bentYaw * bo, bentPitch * bo, bentRight); /* ANIM-6: and it goes the same way as a climb begins (it was dropped whole: his chest turned 14 deg over his hips in one frame) */ } else if (TurningTo) bendW = Mathf.MoveTowards(bendW, 0f, Time.deltaTime / 0.15f); /* he looks at the wall, not back over his shoulder at the aim */ else { bendW = Mathf.MoveTowards(bendW, 1f, Time.deltaTime / 0.25f); sinceClimb += Time.deltaTime; }
             if (!off)
             {
-                float aimYaw = Cam ? Cam.Yaw : BodyYaw; float bw = Mathf.SmoothStep(0f, 1f, bendW) * (1f - Mathf.SmoothStep(0f, 1f, HandsLayerW)); // ANIM-2d: on his hands the torso does not bend to the view
+                float aimYaw = Cam ? Cam.Yaw : BodyYaw; float bw = Mathf.SmoothStep(0f, 1f, bendW) * (1f - Mathf.SmoothStep(0f, 1f, HandsLayerW)) * (1f - ChopW); // ANIM-2d: on his hands the torso does not bend to the view; AXE-MIX: nor in a chop (the clip has his back)
                 float pitch = (Cam ? Cam.Pitch : 0f) * Mathf.Lerp(s.pitchRelaxed, 1f, AimW) * (FaceAim ? 1f : AimW) * bw;
                 float follow = Twist * s.twistShare * Mathf.Lerp(s.twistRelaxed, 1f, AimW); // RMB up: the torso does not follow the camera
                 float yaw = (follow + Mathf.Lerp(RifleOn ? s.restYawFix * s.restYawShare : 0f, s.aimYawFix, AimW)) * bw;

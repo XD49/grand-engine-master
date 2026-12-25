@@ -1,46 +1,59 @@
-# AXE-MIX-1: the axe cuts on Mixamo clips (Coder 5)
+# AXE-MIX-1: the axe cuts on Mixamo clips, both hands (Coder 5)
 
-State: the mechanism is done and passes its test. The clips in it are a stand-in. Not for the director yet.
+State: both cuts are on two-handed Mixamo clips and pass the test. The Lead watches the films before the director does.
 
 ## Weak points first
 
-1. The clips are one-handed. The Lead's order says both hands on the axe. The only Mixamo axe pack on disk (Melee Axe Pack) is one-handed. The two-handed pack (Great Sword Pack, free) needs the director's sign-in at mixamo.com. Until then his left hand is not on the handle. This must be gone in the final clips.
-2. In the sideways clip his left foot steps 29 cm forward and back in every swing. The order says feet planted. This must be gone in the final clips.
-3. The axe head missed the wood in the first hand-in (the Checker found it in the overhead stills). Measured: 44 cm off in the sideways hit, 57 cm in the overhead hit. Mended in 85d39b9a9: 0 cm in all ten blows. The gate now reads it (limit 10 cm, the grip gate's own). How: in the strike the hand turns the handle onto the aimed point and the arm carries the fist the rest of the way. So at the hit the wrist and elbow are no longer the clip's own; the stills show the result.
-3b. The price of that mend, measured at each hit after the step (the Checker asked). Sideways: the grip turns his hand 66 to 67 degrees from the clip's pose in all six blows. Overhead: 84 degrees in blows 1 to 3, and 116 degrees in blow 4 only, the blow that cuts the log through. Head, palm, hips, chest and reach are the same in all four, so one blow has a different hand and the gate does not see it ("stands the same in every blow" reads only hips and chest). The cause is not known. My guess, not checked: the round comes off in that frame, so the steps before mine (the shoulder's steering and the wrist's lay) run on a different target state and my step makes up the difference. To find in the round with the two-handed clips, with a gate line on the hand's turn from blow to blow.
-The hand is bent 11 to 16 degrees off the forearm's line after the step. From that I work out, not measure, that most of the turn is twist about the forearm, more than a wrist can do: the bend in the clip before my step is not in the log. The stills do not show a broken wrist at this size, but it is not a real pose. It must be judged again with the two-handed clips. Palm to handle after the step: 0.9 cm in every blow.
-4. The sideways blow meets the trunk at about knee height (my first page said shin height; that was wrong).
-5. The old Loop gate (LoopScene/Editor/LoopGate.cs) was run once after the change. Its swing lines are green, on the old script swing: that scene's body has no clips, so my clip case in SwingCheck was not exercised there. The gate as a whole is red with 11 red lines, none about the swing (fog, the twig and stick on the snow top, the soft rim, the lying tree catching fire, cobbles, hands only, and a timeout after 25 min). I did not run it on the branch's start, so I cannot say which of those are older. Lines: loop_gate_swing_and_red_lines.txt.
-6. The first night gate (sleeper) is red on this branch with one line: the rifle 18 degrees off while walking. That is the fault fixed on survival/turn-aim-1, which is not in this branch. Lines: sleeper_gate_lines_red_rifle_line.txt.
-7. The playground gate (padcarry) was red once and green once on the same code. The red line was "the wind switch: 1.2 -> on 7.2 -> off 1.2 m/s" (first run); the second run passed with no change to anything it reads. So the wind line is not steady; I did not run it on the branch's start. Its axe lines (the split in 3 strikes) were green both times. Both runs' lines are here.
-8. What the test placed, not the world: the tree (20 cm, 6 m, planted 160 m from the wake spot, because the crash keeps its own ground free of trees he can fell), the lying trunk (20 cm, 3 m), the axe in his bar, and him put 6 m from the tree. The stills and films show these.
-9. Every still and film here shows the stand-in clips, not the final ones; each still has that written on it, with what the test placed. The films do not: only their file names say "onehand_scaffold" (my film tool cannot draw text), and they are from the run before the last one (same pose numbers).
+1. At the hit the arms are mostly mine, not the clip's. The clips are sword and heavy-weapon swings, not wood cuts, so their hit does not end on our wood. From the strike on, both arms carry the hands to bring the axe head onto the aimed wood: 29 to 34 cm in the sideways cut, 79 to 92 cm in the overhead cut. The wind-up and the body are the clip's. In the overhead stills the arms look stretched far forward over the log.
+2. "Palm to handle 0.0 cm" and "hand turned 0 deg" are zero by how it is built, not by luck. The handle is laid through his two wrists, and the hands are never turned. So those two gate lines can no longer fail on a two-handed clip. They still guard the one-handed path.
+3. The handle runs through the wrists, not the palms. The body has no finger bones, so the palm's place is not known. Seen close, the handle sits in the wrist, about 8 cm from where a palm would be. Not measured.
+4. "Hand bent off the forearm" is not measured on two hands (the line prints -1). Same cause: no finger bones.
+5. Feet. Sideways: left foot moves in a box of 5 x 4 cm, right 6 x 3 cm. Overhead: left 15 x 7 cm, right 27 x 9 cm. The overhead clip takes a small step with the right foot in every swing. The order says feet planted. The 29 cm left step of the stand-in is gone.
+6. The sideways clip is a diagonal cut from over the right shoulder down to the left, not a flat sideways cut. A flat two-handed clip played on our body put the axe 128 cm from the tree, because its swing lives in a 1 m lunge. The blow meets the trunk about 57 cm up.
+7. The way back is played fast. The clock gives 0.45 s to the return, and the clips' returns are 0.33 s (sideways) and 1.2 s (overhead) long.
+8. The overhead film from the play view shows him leaning far over the log (chest 43 deg), close to it.
+9. The films carry no words on them (my film tool cannot draw text). The test placed the tree, the lying trunk and the axe; see point 14.
+10. Two changes reach beyond the axe. Both are in the body (Anim/Mix), and both act only while a chop clip plays.
+   - MixBodyRifle.cs: the "arms hang by his sides" pose for a rifle kept on the back is now off during a chop. It was laid over the chop clip at full weight, so the clip's arms never showed, in the stand-in round too. Measured: wrists 0.66 m apart under the grip where the clip has them 0.25 m apart.
+   - MixBody.cs: during a chop the hips turn to the wood (the walker's facing), and the torso does not bend to the view. Before, the hips followed the view only loosely: 57 deg off the wood in the overhead cut, so the clip swung past it.
+11. The 116 degree hand turn in the fourth overhead blow. It is gone: the turn is 0 in all ten blows. The cause, as far as I found it: the old grip guessed the handle's line from the forearm, because the body has no finger bones. Why the fourth blow alone differed from the first three is still not known; I did not chase it once the guess was removed.
+12. The old Loop gate was run once after the change. Its swing lines are green on the old script swing (that scene's body has no clips). The gate as a whole is red with the same 11 red lines as before this work, none about the swing. Lines: loop_gate_swing_and_red_lines.txt. This run ended without a verdict line after 1515 s; I read the red lines from its log.
+13. The first night gate (sleeper) is red on this branch with one line: the rifle 18 degrees off while walking. That is the fault fixed on survival/turn-aim-1, which is not in this branch. It was red with the same number before this round. The playground gate (padcarry) is green.
+14. What the test placed, not the world: the tree (20 cm, 6 m, planted 160 m from the wake spot), the lying trunk (20 cm, 3 m), the axe in his bar, and him put 6 m from the tree.
+15. Not proved: the cuts on a slope, the cuts with the rifle in his hands, a tree thicker than 20 cm, and how it looks to the director.
 
-## What changed
+## The clips
 
-- The swing's clock, the hit frame and the damage are untouched (Dig2Rig, WoodAxe). The test counts: the tree fell at its own 6 blows, blow to blow 1.53 s for a 1.50 s swing.
-- Each frame Loop/LoopSwing.cs tells the body which moment of the clip to show: wind-up, strike and way back of the clock are laid on three stretches of the clip. So the frame of the hit always shows the clip's hit.
-- Anim/Mix/MixBodyChop.cs and four new layers in Mannequin_v03.controller: the cut on the upper body, on all of him (off while he walks), and two seam layers that fade the last swing's end pose out over 0.25 s, so held chopping has no jump.
-- Loop/LoopGrip.cs: on a clip, in the strike, the hand turns the handle onto the aimed point and the arm carries the fist there (see weak point 3). Also: from the strike on, the axe keeps the point it was going for. Before, the blow that felled the tree lost its target in the hit frame and the hand sat 19 cm higher than in the other blows.
-- Bodies without the clips keep the old script swing (Coder 2's smoothed one).
-- The clip times are fields on LoopSwing (sideClip, overClip): swapping clips means two files and eight numbers.
+- Sideways: Mixamo "Great Sword Slash" from the Great Sword Pack, 1.3 s. Used: 0.40 s start, 0.53 s wound back, 0.67 s hit, 1.00 s end. Whole body from the clip.
+- Overhead: Mixamo "Heavy Weapon Swing", 5.2 s. Used: 1.87 s start, 2.45 s top, 2.73 s hit, 3.93 s end.
+- Both free. Nothing was changed on the account.
+
+## What changed in this round
+
+- Loop/LoopGrip.cs: on a two-handed clip the axe lies through the clip's two wrists (left at the butt, right nearer the head). The hands are not turned. From the strike on, both arms carry the hands by what the head lacks to the aimed wood. The one-handed path is unchanged and still runs for bodies or clips without it.
+- Loop/LoopSwing.cs: the eight clip times; a switch for whether the sideways cut takes its legs from the clip (it does).
+- Anim/Mix/MixBodyRifle.cs and MixBody.cs: see weak point 10.
+- Anim/Mix/Editor/MixImport.cs: a tool that writes each chop clip's bones to a text file, used to pick the clips.
+- Loop/Editor/AxeWorldGate.cs: new lines for the hand's turn from blow to blow (the Checker asked), the left hand on the handle, and how far the arms carried the hands.
+- The swing's clock, the hit frame and the damage are untouched (Dig2Rig, WoodAxe).
 
 ## The test (Loop/Editor/AxeWorldGate.cs, crash world, real mouse held)
 
-GATE PASSED, 0 errors (axe_world_gate_lines.txt).
+GATE PASSED, 0 errors (axe_world_gate_lines.txt). Batch compile clean.
 
 | | sideways, standing tree | overhead, lying wood |
 |---|---|---|
-| blows | 6, the tree fell | 4, one round off |
-| every blow a clip, hit frame on the clip's hit | 6 of 6 | 4 of 4 |
+| blows | 6, the tree fell at its own 6 | 4, one round off |
+| blow to blow | 1.50 s, furthest off 0.03 s | 1.50 s, furthest off 0.03 s |
+| every blow the right clip, hit frame on the clip's hit | 6 of 6 | 4 of 4 |
 | hips from blow to blow | within 0.0 cm | within 0.0 cm |
-| chest lean from blow to blow | within 0 deg | within 0 deg |
-| one swing into the next, hand / hips in that frame | 0 cm / 0.1 cm | 0 cm / 0.2 cm |
-| axe head to the aimed wood at the hit | 0 cm in 6 of 6 | 0 cm in 4 of 4 |
+| one swing into the next, hand / hips in that frame | 1 cm / 0.8 cm | 0 cm / 0.4 cm |
+| axe head to the aimed wood at the hit | 0 cm in 6 of 6 | 0 to 5 cm in 4 of 4 |
+| the grip's turn of his right hand | 0 deg (by build) | 0 deg (by build) |
+| arms carried the hands | 29 to 34 cm | 79 to 92 cm |
 
-The old fault (he stood up straight in the fourth blow) is not there: all blows show the same pose.
+## Stills and films
 
-## Films (not in git)
-
-reports/anim/axe-mix-1/films/: axe_sideways_side, axe_sideways_play, axe_overhead_side, axe_overhead_play (each "_onehand_scaffold.mp4", game speed, first blow to the fall or the cut).
-Stills here: one swing of each cut from the side, and blows 1 and 4 of each.
+- Stills of every hit, side view and play view: reports/anim/axe-mix-1/*_blow_N_{side,play}.jpg (from this run, two-handed).
+- Films, at game speed, not in git: reports/anim/axe-mix-1/films/axe_sideways_side_twohand.mp4, axe_sideways_play_twohand.mp4, axe_overhead_side_twohand.mp4, axe_overhead_play_twohand.mp4. The sideways film runs from the first blow to the sixth, the blow that fells the tree.
+- The older films named "onehand_scaffold" show the stand-in.
