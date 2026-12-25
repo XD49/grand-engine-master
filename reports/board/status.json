@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-CRAFT-1 passed with notes, notes done. Queue empty",
-      "waiting": "Director, UI-CRAFT-1: bench A or B, gear A or B, found coat, loot heap. UI-MAP-HEAT-1: frost line at night, how much land he sees, machines or none",
+      "doing": "UI-KIT-1 done: build menu and F12 test panel, with the Checker. Queue empty",
+      "waiting": "Director, UI-KIT-1: build menu in the item bar, F12 opens the panel. UI-CRAFT-1: gear A or B, found coat, loot heap. UI-MAP-HEAT-1: frost line at night, how much land he sees, machines or none",
       "blocked": ""
     }
   ]
