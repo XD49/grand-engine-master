@@ -109,11 +109,13 @@ namespace GE.Survival.CrashWatch.EditorTools
         static string Pack36() { var li = Object.FindAnyObjectByType<GE.Survival.Loop.LoopInventory>(); return li && li.Inv != null ? $"{li.Inv.Total} things, slot {li.Inv.Selected}, {fire36()} in his hands" : "no pack"; }
         static int fire36() { var f = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodFireRig>(); return f ? f.Hands.Count + (f.Dragged != null ? 1 : 0) : 0; }
         // dies and presses nothing: the restart comes by itself; then the same facts as at the first start
+        static int lockAsks36, lockReads36;
         static IEnumerator Die36(string when)
         {
             var pat0 = CrashWatchPatrol.I;             var r = CrashWatchRig.I; var cb = Object.FindAnyObjectByType<ColdBody>(); int n0 = CrashWatchRestart.Count; var fd = Read36(); Say($"  FORCED, before the death ({when}): " + fd.Line);
             { /* the Checker 12-26: a key down BEFORE he falls (W while he walks and dies), R alone too */ var w0 = T.Player.transform.position; In5.Hold(Key.W, true); In5.Hold(Key.R, true); float tw = Time.time; while (Time.time - tw < 0.8f) { In5.Tick(); yield return null; } pre36 = Flat(T.Player.transform.position - w0).magnitude; }
-            cb.Kill("FORCED: killed by the gate"); var fellAt = T.Player.transform.position; int drop0 = CrashWatchRestart.KeysDropped; Held36Begin(); /* the Lead 12-26: W and F held from the fall to "ready": his keys are dead */ double k0 = UnityEditor.EditorApplication.timeSinceStartup; float kT = Time.time;
+GE.Survival.Core.CursorGate.Driven = true; lockAsks36 = CrashWatchRestart.LockAsks.Count; lockReads36 = CrashWatchRestart.LockWasReads; /* FORCED: a batch run cannot lock a cursor; the game's own switch for that stands for "he played with it locked" */
+                        cb.Kill("FORCED: killed by the gate"); var fellAt = T.Player.transform.position; int drop0 = CrashWatchRestart.KeysDropped; Held36Begin(); /* the Lead 12-26: W and F held from the fall to "ready": his keys are dead */ double k0 = UnityEditor.EditorApplication.timeSinceStartup; float kT = Time.time;
             while (!CrashWatchDeath.Stopped && UnityEditor.EditorApplication.timeSinceStartup - k0 < 20.0) yield return null;
             Ck36(CrashWatchDeath.Stopped && Time.time - kT < 2.5f, $"{when}: the world stops as he falls: stopped {Time.time - kT:0.00} game seconds after the death (the old wake-up came at 2.5 s)");
             yield return null; yield return null; double s0 = UnityEditor.EditorApplication.timeSinceStartup;
@@ -128,6 +130,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (CrashWatchRestart.Count == n0) yield break;
             yield return First36(when, "restart_seed" + seed + "_1_first_picture_after_a_death");
             Held36End(when); yield return null;
+            { var LA = CrashWatchRestart.LockAsks; bool has = LA.Count > lockAsks36; var la = has ? LA[LA.Count - 1] : default; GE.Survival.Core.CursorGate.Driven = false;
+              Ck36(has && la.WasLocked && la.Asked && CrashWatchRestart.LockWasReads > lockReads36, $"{when}: the cursor: read as locked at the moment he fell ({CrashWatchRestart.LockWasReads - lockReads36} reading), and as the black lifts the lock is asked for again with no click (asked {la.Asked}; the test panel open {la.PanelOpen}). FORCED: 'locked' is the game's batch switch, a batch run has no cursor; it reads {la.Read}. That the view then turns with no click is the office's to prove in a window"); }
             { double t = UnityEditor.EditorApplication.timeSinceStartup; while ((CrashWatchRig.I == null || !CrashWatchRig.I.CrashLaid || T == null || !T.Player) && UnityEditor.EditorApplication.timeSinceStartup - t < 120.0) yield return null; Say($"  from the death line to the crash site laid and his body in the world: {UnityEditor.EditorApplication.timeSinceStartup - s0:0.0} real seconds (3 of them the line)"); }
             yield return Settle36(); r = CrashWatchRig.I; if (T == null || r == null || !r.CrashLaid) { Ck36(false, $"{when}: the crash world came up after the restart"); yield break; }
             var f1 = Read36(); Say($"  after the restart ({when}): " + f1.Line); Same36(first36, f1, when);
@@ -190,11 +194,19 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             if (noonAfter)
             {
-                CrashWatchRig.DayStartHour = 12f; int n0 = CrashWatchRestart.Count; yield return AltR36(); Held36Begin();
+                CrashWatchRig.DayStartHour = 12f; int n0 = CrashWatchRestart.Count; int asks0 = CrashWatchRestart.LockAsks.Count; yield return AltR36();
+                // the Checker 12-26: Alt+R in the restart's black did nothing. Once the scene is in and the black waits for the world, Alt+R is pressed again: the restart starts over
+                { double t = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Count == n0 && UnityEditor.EditorApplication.timeSinceStartup - t < 180.0) yield return null; yield return Real36(1f);
+                  int a0 = CrashWatchRestart.AgainInBlack; bool up = CrashWatchRestart.BlackUp; yield return AltR36();
+                  t = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Count < n0 + 2 && UnityEditor.EditorApplication.timeSinceStartup - t < 180.0) yield return null;
+                  Ck36(up && CrashWatchRestart.AgainInBlack == a0 + 1 && CrashWatchRestart.Count == n0 + 2, $"Alt+R pressed again 1 s into the restart's black (the black up {up}): the restart starts over ({CrashWatchRestart.AgainInBlack - a0} time, {CrashWatchRestart.Count - n0} scene loads since the first key; why: {CrashWatchRestart.LastWhy})"); n0 = CrashWatchRestart.Count - 1; }
+                Held36Begin();
                 { double t = UnityEditor.EditorApplication.timeSinceStartup; while ((CrashWatchRestart.Count == n0 || CrashWatchRestart.Busy) && UnityEditor.EditorApplication.timeSinceStartup - t < 180.0) yield return null; }
                 Ck36(CrashWatchRestart.Count == n0 + 1 && CrashWatchRestart.LastWhy.StartsWith("Alt+R"), $"Alt+R while he lives loads the scene again too ({CrashWatchRestart.LastTookS:0.0} real seconds; why: {CrashWatchRestart.LastWhy}). FORCED: this start is set to noon, for cw31's checks");
                 { double t = UnityEditor.EditorApplication.timeSinceStartup; while (!got36 && UnityEditor.EditorApplication.timeSinceStartup - t < 60.0) yield return null; }
                 Held36End("after Alt+R while he lives"); yield return null;
+                { var LA = CrashWatchRestart.LockAsks; bool has = LA.Count > asks0; var la = has ? LA[LA.Count - 1] : default;
+                  Ck36(has && !la.WasLocked && !la.Asked, $"the cursor after Alt+R with the cursor FREE when the key was pressed: it is left as it is (was locked {la.WasLocked}, asked for the lock {la.Asked}; a batch run has no cursor)"); }
                 yield return Settle36();
             }
             In5.End();

@@ -25,7 +25,7 @@ namespace GE.Survival.CrashWatch
         static CrashWatchRestart driver; static List<MethodInfo> resets, before, after; string why;
 
         // not SubsystemRegistration: a restart runs those, and the count must live through it
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { firstUp = false; CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; AgainInBlack = 0; firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { firstUp = false; CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; AgainInBlack = 0; lockWas = false; lockTryUntil = -1; LockWasReads = 0; LockAsks.Clear(); firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; KeysHook(); /* the office 12-26: a dead man took a tree (F worked in the 2.2 s of his fall); the wood's keys are dead while he is down and while the black is up */ if (CrashWatchRig.PlayOn) FirstStart(); /* the office 12-25: the first 0.3 s of a Play showed the world before the start line (daylight, a rifle on him). The black now comes before the scene loads; the rig's first frame asks too, for a Play switched on later */ }
         static bool FromKey() => Go("Alt+R");
 
@@ -121,7 +121,8 @@ namespace GE.Survival.CrashWatch
             KeysDropped = 0; keysWereDead = false; if (keysHooked) return; keysHooked = true;
             InputSystem.onBeforeUpdate += () =>
             {
-                bool dead = Application.isPlaying && CrashWatchRig.PlayOn && KeysDead; if (dead == keysWereDead) return; keysWereDead = dead; Debug.Log($"CW keys: {(dead ? "dead" : "live again")} at frame {Time.frameCount} (he lies {CrashWatchDeath.Down}, the black up {BlackUp})"); if (!dead) return;
+                if (Application.isPlaying && CrashWatchRig.PlayOn) LockTick();
+                bool dead = Application.isPlaying && CrashWatchRig.PlayOn && KeysDead; if (dead == keysWereDead) return; keysWereDead = dead; if (dead && !firstUp) { lockWas = GE.Survival.Core.CursorGate.Locked; LockWasReads++; } /* the Lead 12-26: read at the moment he starts to fall or Alt+R is pressed; the cursor goes free about 0.05 s after the black comes (the office) */ Debug.Log($"CW keys: {(dead ? "dead" : "live again")} at frame {Time.frameCount} (he lies {CrashWatchDeath.Down}, the black up {BlackUp})"); if (!dead) return;
                 // what he holds at that moment is let go (W held as he fell walked him on)
                 var kb = Keyboard.current; if (kb != null) InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(kb.leftAltKey.isPressed || kb.rightAltKey.isPressed ? System.Array.FindAll(liveKeys, k => kb[k].isPressed) : new Key[0]));
                 var ms = Mouse.current; if (ms != null) InputSystem.QueueStateEvent(ms, new UnityEngine.InputSystem.LowLevel.MouseState { position = ms.position.ReadValue() });
@@ -165,8 +166,30 @@ namespace GE.Survival.CrashWatch
         /// <summary>the facts of the picture he gets as the black goes, on the real path (a gate reads them; nothing here is set by a gate). The gap rule's last reading of this life is made here</summary>
         public struct LiftFact { public string When, Text; public bool Ready, HandsEmpty, Forced; public int GunDrawn; public float Felt, NearKw; }
         public static readonly List<LiftFact> Lifts = new List<LiftFact>();
+        // The Lead 12-26 (the office: after every lift the mouse did not turn the view until a left click). Only a left click locks the cursor (Core/WalkerInput), and the camera turns only while it is locked;
+        // a restart unloads the scene and the first start switches WalkerInput off and on, and both free the cursor. As the black lifts the lock is put back: after a death or Alt+R when it was locked
+        // at the moment he fell or the key was pressed; at the first start when the game has focus. Never while the test panel is open. Esc frees it as before (WalkerInput), and then it is not asked for again.
+        static bool lockWas; static int lockTryUntil = -1; /// <summary>a gate reads these: how often the lock state was read as he fell, and each lift's request</summary>
+        public static int LockWasReads { get; private set; } public struct LockFact { public string When; public bool WasLocked, Focus, PanelOpen, Asked; public CursorLockMode Read; }
+        public static readonly List<LockFact> LockAsks = new List<LockFact>();
+        static bool PanelOpen() { var pn = FindAnyObjectByType<CrashWatchPanel>(); return pn && pn.Open && GE.Survival.Core.OldHud.Tests; }
+        static void LockAtLift(string when)
+        {
+            bool isFirst = when == "the first start", panel = PanelOpen(), focus = Application.isFocused, ask = (isFirst ? focus : lockWas) && !panel;
+            if (ask) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; lockTryUntil = Time.frameCount + 30; }
+            LockAsks.Add(new LockFact { When = when, WasLocked = lockWas, Focus = focus, PanelOpen = panel, Asked = ask, Read = Cursor.lockState });
+            Debug.Log($"CW cursor: as the black lifts ({when}): {(ask ? "the cursor is locked again" : "the cursor is left as it is")} ({(isFirst ? $"the first start, the game has focus {focus}" : $"locked when he fell or the key was pressed: {lockWas}")}, the test panel open {panel}); it reads {Cursor.lockState} now");
+        }
+        // the editor may take the lock a frame late (or refuse it until the Game view has focus): asked again for 30 frames, never after Esc, a panel or a new black
+        static void LockTick()
+        {
+            if (lockTryUntil < 0) return; var kb = Keyboard.current;
+            if (Time.frameCount > lockTryUntil || KeysDead || PanelOpen() || (kb != null && kb.escapeKey.isPressed)) { if (Time.frameCount > lockTryUntil) Debug.Log($"CW cursor: 30 frames after the lift it reads {Cursor.lockState}{(Cursor.lockState == CursorLockMode.Locked ? "" : " (NOT locked: in the Editor the Game view may need one click)")}"); lockTryUntil = -1; return; }
+            if (Cursor.lockState != CursorLockMode.Locked && Application.isFocused) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+        }
         static void Lift(string when, bool ready, string state)
         {
+            LockAtLift(when);
             { var pt = CrashWatchPatrol.I; var cm = Camera.main; if (pt && cm) pt.BeamSeenFrom(cm.transform.position, when); }
             var r = CrashWatchRig.I; if (r) r.GapsFinal("as the black lifts: " + when);
             var pat = CrashWatchPatrol.I; var cb = FindAnyObjectByType<ColdBody>(); int drawn = pat ? pat.BodyRifleDrawn() : -1; bool gunOff = pat && (!pat.Gun || !pat.Gun.enabled);
