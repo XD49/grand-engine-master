@@ -5,6 +5,23 @@ The words show only behind F12. This page replaces the one the Checker read at 8
 
 ## Weak points first
 
+0. **Standing: a gate result is not proof for the game.** All fire words gates (status, flicker, small fires) burn in the Playground.
+   What differs from Survival_Loop, read from the two scenes and the code, not measured:
+
+   | | Playground (the gates) | Survival_Loop (the game) |
+   |---|---|---|
+   | **how long wood lasts** (`fuelLastsMul`) | **x1** (the scene's value; the gate's log says "wood lasts x1.0") | **x3** (CampRig sets it from CampSettings at the start) |
+   | joining sticks (`buildPlayRules`) | on: more than 3 loose sticks become 3 bundles | off |
+   | wind eats the wood | added by the gate itself, x(1 + 0.25 per m/s) | the same, from the camp |
+   | place | flat bare yard, no roof, no hull | valley snow; the hull fire lies in the crash's hull |
+   | weather, wind, clock | set and held by the gate | the game's own |
+   | day and cold | held at noon, cold held (the gate moves the clock) | run |
+   | wood | the camp's logs and the gate's sticks | wreck wood, branches, what he finds |
+
+   So **0.92 and 35 % were fitted to five fires whose wood burns three times as fast as the game's.** Whether they hold at x3 is not known.
+   The five new runs have to be made at x3. Joins happened in every FIRE-STATUS and flicker log that was looked at (1 to 5 a run,
+   the first always 6 pieces into 3 bundles).
+   The night walks run in Survival_Loop, so they do have the game's values.
 1. **One small fire was counted about 60 % too long.** Night walk, 01:25: a stick was fed, the count said 208 s, the flames were gone after
    about 130 s (04:05 to 04:09). At 04:05 it still said 91 s. The words were right only because dawn was 279 s away; with dawn 150 s away it
    would have said "Lasts the night" and been wrong. The gate's line 6 does not see this: it burns four big logs, never sticks.
@@ -28,6 +45,14 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    this happen; it did not come up in the walks. Walking up to a fire: 0.0 s in all five runs.
 8. The look test does not repeat the old fault at 0.6 kW (the old rule lost it 0 of 720 times there). The first walk does show it near there:
    08:18, 0.58 kW, 13.2 degrees by the old way, and the words are up.
+
+9. **The counted end jumps by up to 153 s from one second to the next.** The cause is shown for all three jumps the gate caught (50, 103 and 154 s,
+   one fire): **the logs settle by 2 to 9 cm.** Counted again with the wood lying as it lay a second before, the jump is gone (within 1 s); with
+   the old wind, or the old state of the wood, it stays. So it is the fire's own rule, very touchy to how logs lie, and not a fault in the count's inputs.
+   With dawn just inside those jumps the words would turn twice (a band of 140 s of dawns; worst case back in 3 s); at the dawn shown they turned 0 times.
+   Not proved for a gusty night. No more runs for it now (Lead). `facts/flicker_cause_run1.txt`, `run2.txt`.
+10. **The 70 frames without words and the 0.6 s of "Catching." did not come back** in these two runs, so their cause is still open.
+    Each run looked at only one long burn; the third look, at a fire near 1 kW, never ran because its count was 0 s.
 
 ## The five runs (19c2117a0, share 0.95, limits then 10 % long, 30 % short)
 

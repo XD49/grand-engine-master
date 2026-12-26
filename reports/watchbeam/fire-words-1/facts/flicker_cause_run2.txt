@@ -1,0 +1,5 @@
+BUILDPLAY bundle: 6 pieces in the fire -> 3 bundles of 2, 2, 2 sticks
+LOOPC FLICK 1, two logs in a held wind of 6 m/s: SHOWN with dawn 0.7 min off at the start (the fire's own count then): the words turned 0 times in 41 s, the shortest stood - s, 0 frames without words, 41 counts; fire 40.9 -> 8.7 kW, wind 6.0 to 6.0 m/s: 
+LOOPC FLICK 1, two logs in a held wind of 6 m/s: ALL DAWNS: the fire's end as counted each second lies between 42 and 45 s (middle 43), the largest jump from one second to the next 1 s; the worst dawn (0 s) turns the words 0 times; dawns with 2 or more turns: 0 s wide, 4 or more: 0 s wide; the quickest back and forth - s; to or from embers 0 times
+LOOPC FLICK 1, two logs in a held wind of 6 m/s: ENDS 42 43 42 43 43 44 44 45 45
+BUILDPLAY bundle: 4 pieces in the fire -> 3 bundles of 2, 1, 1 sticks

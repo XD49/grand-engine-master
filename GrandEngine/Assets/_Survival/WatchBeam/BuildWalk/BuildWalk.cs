@@ -191,6 +191,38 @@ namespace GE.Survival.WatchBeam
             Look(R.HullBodyAt, 5f); yield return Wait(1f); yield return Still("7_end"); Count(); yield return Wait(1f);
             Say($"{(Time.time - play0) / 60f:0.0} min played, {trip} trips, locked {locks} times; machines come {pat.Spawned}"); Finish(0);
         }
+        // ---- the hull fire, second by second (Lead 12-26): every piece within 2 m of it, the snow over it, and the count with its inputs, to hullfire.txt. It runs from the start to the end, he near or away. OUT: a part that lost its flame, told in the frame it is seen ----
+        readonly System.Text.StringBuilder hf = new System.Text.StringBuilder(); readonly Dictionary<int, SegState[]> hfWas = new Dictionary<int, SegState[]>(); readonly Dictionary<int, string> hfLast = new Dictionary<int, string>(); float hfNext, hfWrite; WoodFireRig hfRig; WoodFireRig.LastSim hfSim; string hfCount = "none yet";
+        static string Inv(System.FormattableString s) => System.FormattableString.Invariant(s);
+        string HfPart(WoodPiece p, int i)
+        {
+            var s = p.S[i]; float top = hfRig.W.Snow.SurfaceAt(new Vector2(s.At.x, s.At.z)), land = T.Gen.Height(s.At.x, s.At.z);
+            return Inv($"[{(s.S == SegState.Burning ? "F" : s.S == SegState.Ember ? "e" : s.S == SegState.Ash ? "ash" : "c")} heat {s.Heat:0.00} left {(s.Kg0 > 0f ? s.Kg / s.Kg0 : 0f):0.000} kw {s.Kw:0.00} others {s.QOther:0.00} snowtop {(top - s.At.y) * 100f:0.0}cm over its middle (its r {WoodFire.SegR(p, i) * 100f:0.0}cm, snow {(top - land) * 100f:0.0}cm deep) cover {s.Cover:0.00}{(s.Buried ? " BURIED" : "")} quench {s.Quench:0.00} wet {s.Wet:0.00}{(s.Roofed ? " roofed" : "")}]");
+        }
+        void HullFire()
+        {
+            if (!R || !R.Built || !R.CrashLaid || !T || !T.Ready) return; if (!hfRig) hfRig = FindAnyObjectByType<WoodFireRig>(); if (!hfRig || hfRig.W == null || hfRig.W.Snow == null) return; var W = hfRig.W;
+            var here = W.Pieces.Where(p => p != null && !p.Held && Flat(p.Mid - R.HullFireAt).magnitude < 2f).ToList(); string at = Inv($"{Time.time:0.0} {O.Clock.Face}");
+            foreach (var p in here)
+            {
+                if (hfWas.TryGetValue(p.Id, out var was) && was.Length == p.S.Length) for (int i = 0; i < was.Length; i++) if (was[i] == SegState.Burning && p.S[i].S != SegState.Burning) hf.Append($"OUT {at} #{p.Id} {p.Kind} part {i} is now {HfPart(p, i)}\n");
+                hfWas[p.Id] = p.S.Select(s => s.S).ToArray(); if (!hfLast.ContainsKey(p.Id)) hf.Append(Inv($"NEW {at} #{p.Id} {p.Kind} {p.Cm:0.0} cm x {p.Len:0.00} m, {p.Kg:0.000} kg\n")); hfLast[p.Id] = "";
+            }
+            foreach (int id in hfWas.Keys.ToList()) if (!here.Any(p => p.Id == id)) { hf.Append($"GONE {at} #{id}: it was {string.Join(" ", hfWas[id])}\n"); hfWas.Remove(id); hfLast.Remove(id); }
+            WoodGroup g = null; foreach (var q in W.Groups) if (!q.Held && Flat(q.At - R.HullFireAt).magnitude < 2f && (g == null || q.Kw > g.Kw)) g = q;
+            // the game's own count, asked for once a second and worked off at 2 ms a frame, whether he looks or not
+            if (hfSim != null && hfRig.LastRun(hfSim, 2f)) { hfCount = Inv($"counted for {hfSim.Now:0} s in {hfSim.Frames} frames: holds {hfSim.T:0.0} s"); hf.Append($"COUNT {at} {hfTold}: {hfCount}\n"); hfSim = null; }
+            if (Time.time >= hfNext)
+            {
+                hfNext = Time.time + 1f; int fires = W.Groups.Count(q => !q.Held && Flat(q.At - R.HullFireAt).magnitude < 2f);
+                if (hfSim == null && g != null) { hfSim = hfRig.LastStart(g, hfRig.LastWindAt(g), hfRig.LastDawnInS(), "the walk asks"); hfTold = Inv($"begun {Time.time:0.0}: takes {string.Join(" ", hfSim.F != null ? hfSim.F.Pieces.Select(p => "#" + p.Id) : new string[0])}, {(hfSim.F != null ? hfSim.F.Pieces.Sum(p => p.Kg) : 0f):0.000} kg, wind {hfSim.Wind:0.00} m/s, {hfSim.Kw0:0.00} kW, {hfSim.Burning0} flaming, dawn in {hfSim.Horizon:0} s"); }
+                hf.Append(Inv($"SEC {at} he is {Flat(Me - R.HullFireAt).magnitude:0.0} m away; {O.Snow.Weather.Kind}, falls {hfRig.FallCmH:0.00} cm/h, wind {hfRig.WindMs:0.0} m/s; fires {fires}{(g == null ? "" : Inv($"; {g.Kw:0.00} kW, {g.Burning} flaming of {g.Pieces}, {g.WoodKg:0.000} kg, radius {g.Radius:0.00}, shelter {hfRig.LastShelterAt(g.At):0.00}, wind there {hfRig.LastWindAt(g):0.00}"))}; its words '{hfRig.LastWords}' {hfRig.LastLeftS:0} s, counts {hfRig.LastCounts}\n"));
+                foreach (var p in here) hf.Append($"  #{p.Id} {p.Kind}{(p.Fixed ? " fixed" : "")} {string.Join(" ", Enumerable.Range(0, p.S.Length).Select(i => HfPart(p, i)))}\n");
+            }
+            if (Time.time >= hfWrite && hf.Length > 0) { hfWrite = Time.time + 5f; File.AppendAllText(Path.Combine(to, "hullfire.txt"), hf.ToString()); hf.Clear(); }
+        }
+        string hfTold = "";
+        void LateUpdate() => HullFire();
         void Names()
         {
             var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-geNames"); if (i < 0) return; int no = 0, all = 0; var sb = new System.Text.StringBuilder();
@@ -200,6 +232,7 @@ namespace GE.Survival.WatchBeam
         void Finish(int code)
         {
             Names();
+            if (hf.Length > 0) { File.AppendAllText(Path.Combine(to, "hullfire.txt"), hf.ToString()); hf.Clear(); }
             File.AppendAllText(Path.Combine(to, "facts.txt"), $"errors and exceptions: {errs}\n" + string.Concat(bad.Select(b => $"  {b.Value} x {b.Key}\n")) + "materials alive in the build (shader, keywords):\n" + string.Concat(kinds.Keys.Select(k => "  " + k + "\n")));
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.Exit(code); // the same walk in the editor, to lay beside the build's
