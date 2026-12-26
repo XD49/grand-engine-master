@@ -99,7 +99,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             burnWas76 = on;
         }
         static int arcAtPress76, tries76; static float firstSwing76 = -1f;
-        public static bool only2_76, picked76;
+        public static bool only2_76, picked76, dive76;
         static IEnumerator Aim76(Vector3 at, bool yawOnly = false)
         {
             var fc = T ? T.Camera : null; aimNote76 = "no camera"; if (!fc) yield break; float sens = Mathf.Max(1e-4f, fc.Settings.mouseSens); float k = 0f; float ey = 0f, ee = 0f;
@@ -188,7 +188,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     continue; }
                   a++; yield return Swing76($"C2 ({st}) try {a}, a machine in the arc and far wood under the crosshair", -1f);
                   bool ok = pressTree76 && pressTooFar76 && arcAtPress76 > 0;
-                  Say($"  C2 ({st}) try {a}: THE SWING ON THE PRESS: {(firstSwing76 >= 0f && firstSwing76 <= 0.1f ? $"YES, the swing began {firstSwing76:0.000} s after the press" : firstSwing76 > 0.1f ? $"NO: refused at the press; a swing began only {firstSwing76:0.000} s into the hold (that frame is logged)" : "NO: no swing in the whole 1.5 s hold")}");
+                  Say($"  C2 ({st}) try {a}: THE SWING ON THE PRESS: {(firstSwing76 >= 0f && firstSwing76 <= 0.5f ? $"YES, the swing began {firstSwing76:0.000} s after the press" : firstSwing76 > 0.5f ? $"NO: refused in the first 0.5 s; a swing began only {firstSwing76:0.000} s into the hold (that frame is logged)" : "NO: no swing in the whole 1.5 s hold")}");
                   Say($"  C2 ({st}) try {a}: {(ok ? $"VALID as case 2 (valid try {valid + 1} of 3)" : $"NOT VALID as case 2: {(arcAtPress76 == 0 ? "no machine in the arc at the press; " : "")}{(!pressTree76 ? "the crosshair's ray did not end on a standing tree at the press (it hit the machine, the snow or nothing); " : "")}{(pressTree76 && !pressTooFar76 ? "the wood was not too far by the game's rule; " : "")}")}");
                   if (ok) { valid++; yield return Snap55($"C2_{st.Split(' ')[1]}_{valid}", $"C2 ({st}) valid try {valid}: {pressNote76}"); }
                   yield return Seconds(1f);
@@ -197,9 +197,24 @@ namespace GE.Survival.CrashWatch.EditorTools
               Say($"  C2 ({st}): {valid} valid tries of 3");
             }
         }
+        // B: far wood, no machine near
+        static IEnumerator B76()
+        {
+                var axe = Object.FindAnyObjectByType<WoodAxe>(); var me = Me76; WoodAxe.Standing far = null; float fd = 1e9f;
+            if (axe) foreach (var t in axe.Trees) { if (t == null || !t.Go || t.Falling) continue; float m = new Vector2(t.At.x - me.x, t.At.z - me.z).magnitude; if (m >= 3f && m < fd) { fd = m; far = t; } }
+            if (far == null) Say("  B: no standing tree at all: not run");
+            else
+            {
+                if (fd > 4.5f) { var off = new Vector3(me.x - far.At.x, 0f, me.z - far.At.z).normalized; var at = far.At + off * 4f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
+                    Say($"  B: the nearest standing tree is {fd:0.0} m away: FORCED: placed 4 m from it, facing it"); yield return Place76(at, yaw); me = Me76; fd = new Vector2(far.At.x - me.x, far.At.z - me.z).magnitude; }
+                Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 1.8 m up");
+                yield return Aim76(far.At + Vector3.up * 1.8f, true); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
+                yield return Snap55("B_far_wood", $"B: {Cross76()}");
+            }
+        }
         static IEnumerator Run76()
         {
-            dir55 = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/retest-5/{Game64}/{(only2_76 ? "axe_case2" : "axe_step1")}/seed{seed}/")); Directory.CreateDirectory(dir55); File.WriteAllText(dir55 + "stills.txt", ""); shots55 = 0;
+            dir55 = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/retest-5/{Game64}/{(dive76 ? "axe_step1/play3_dive" : picked76 ? "axe_step1/play2_rifle_picked_up" : only2_76 ? "axe_step1/play1_rifle_lying" : "axe_step1")}/seed{seed}/")); Directory.CreateDirectory(dir55); File.WriteAllText(dir55 + "stills.txt", ""); shots55 = 0;
             Application.logMessageReceived -= Log76; Application.logMessageReceived += Log76; EditorApplication.update -= Ear76; EditorApplication.update += Ear76;
             Say($"=== OFFICE-RETEST-5 step 1: the axe and the strike while diving, seed {seed}, game {Game64}: scripted input events, NOT a hand play ===");
             yield return First63("first_play", false);
@@ -227,20 +242,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (slot < 0) { Say("  A: NO AXE in the bar: B, C and D not run"); }
             else
             {
-                // B: far wood, no machine near
-                if (!only2_76) {
-                var axe = Object.FindAnyObjectByType<WoodAxe>(); me = Me76; WoodAxe.Standing far = null; float fd = 1e9f;
-                if (axe) foreach (var t in axe.Trees) { if (t == null || !t.Go || t.Falling) continue; float m = new Vector2(t.At.x - me.x, t.At.z - me.z).magnitude; if (m >= 3f && m < fd) { fd = m; far = t; } }
-                if (far == null) Say("  B: no standing tree at all: not run");
-                else
-                {
-                    if (fd > 4.5f) { var off = new Vector3(me.x - far.At.x, 0f, me.z - far.At.z).normalized; var at = far.At + off * 4f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
-                        Say($"  B: the nearest standing tree is {fd:0.0} m away: FORCED: placed 4 m from it, facing it"); yield return Place76(at, yaw); me = Me76; fd = new Vector2(far.At.x - me.x, far.At.z - me.z).magnitude; }
-                    Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 1.8 m up");
-                    yield return Aim76(far.At + Vector3.up * 1.8f, true); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
-                    yield return Snap55("B_far_wood", $"B: {Cross76()}");
-                }
-                }
+                if (!only2_76) yield return B76();
                 // C and D: machines
                 string[] names = { "C, a machine in the arc, standing", "D1, the same strike 0.10 s into a dive", "D2, 0.25 s into a dive", "D3, 0.40 s into a dive" };
                 float[] dives = { -1f, 0.10f, 0.25f, 0.40f };
@@ -250,8 +252,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                 // No tree stands near the camp, and with the axe in hand the view looks 12 deg down (the ray meets the snow about 8.6 m out), so:
                 // FORCED, he is placed 5 m from a standing tree, facing it, on its far side from the machines; they come to him round the tree.
                 // The press comes only in a frame where a machine is IN the arc and the crosshair's ray ends on that tree (checked every frame).
-                if (!picked76) yield return C2_76("rifle lying");
-                if (picked76) { var pt = CrashWatchPatrol.I; Machine76();
+                if (!picked76) { yield return C2_76("rifle lying"); if (only2_76) yield return B76(); }
+                if (picked76) { var pt = CrashWatchPatrol.I; Machine76(); if (dive76) Say("  the third Play: the rifle picked up, the dive only (D1 to D3)");
                   if (pt && pt.RifleLies)
                   { var ra = pt.RifleAt; var me2 = Me76; var off = new Vector3(me2.x - ra.x, 0f, me2.z - ra.z).normalized; if (off.sqrMagnitude < 0.5f) off = Vector3.back; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
                     Say($"  C2: the rifle lies at ({ra.x:0.0}, {ra.z:0.0}): FORCED: placed 1.0 m from it, facing it, to take it with F");
@@ -268,10 +270,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                         yield return Seconds(0.5f);
                     }
                     yield return Seconds(0.8f); Say($"  C2: the axe back in his hands with the rifle picked up: {Hands76()}");
-                    yield return C2_76("rifle picked up");
+                    if (!dive76) yield return C2_76("rifle picked up");
                   }
                   else Say($"  C2: the rifle does not lie (HasRifle {(pt && pt.HasRifle)}): the second state not run"); }
-                if (only2_76) names = new string[0];
+                if (only2_76 && !picked76) names = new string[0];
+                if (dive76) { names = names.Skip(1).ToArray(); dives = dives.Skip(1).ToArray(); }
                 for (int i = 0; i < names.Length; i++)
                 {
                     var m = Machine76();

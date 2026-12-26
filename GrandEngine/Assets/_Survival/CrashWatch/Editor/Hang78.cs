@@ -29,7 +29,6 @@ namespace GE.Survival.OfficeRetest5
     {
         static readonly CultureInfo I = CultureInfo.InvariantCulture;
         static readonly (string name, Vector2 at, float yaw)[] Places = { ("A", new Vector2(-4.5f, -138.4f), 11f), ("B", new Vector2(-6.0f, -132.4f), 176f) };
-        static readonly string[] Ways = { "S held 5 s, then W 3 s", "left Ctrl once (W held), then W 3 s", "Space once with W held, then W 3 s", "W let go 2 s and pressed again, W 3 s", "S held 5 s, then W 3 s", "left Ctrl once (W held), then W 3 s", "S held 5 s, then W 3 s", "left Ctrl once (W held), then W 3 s" };
 
         static readonly StringBuilder log = new StringBuilder();
         static readonly List<string> errors = new List<string>();
@@ -49,10 +48,10 @@ namespace GE.Survival.OfficeRetest5
         {
             EditorSceneManager.OpenScene(SleeperStart.LoopScene);
             SleeperStart.Set(true);
-            AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset").seed = 2;
+            AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset").seed = seedN;
             Environment.SetEnvironmentVariable("GE_PLAYLOG_TEST", "1");
             game = Environment.GetEnvironmentVariable("BANK_GAME") ?? "?";
-            to = Path.GetFullPath(Application.dataPath + $"/../../reports/office/retest-5/{game}/slope_hang_seed2/");
+            to = Path.GetFullPath(Application.dataPath + $"/../../reports/office/retest-5/{game}/slope_hang_seed{seedN}/");
             Directory.CreateDirectory(to);
             t0 = EditorApplication.timeSinceStartup;
             CrashWatchPatrol.ProbeRifleInHand = false;
@@ -75,7 +74,7 @@ namespace GE.Survival.OfficeRetest5
             try
             {
                 GateInput.Tick();
-                if (EditorApplication.timeSinceStartup - t0 > 3000) throw new Exception("timeout 3000 s");
+                if (EditorApplication.timeSinceStartup - t0 > 4500) throw new Exception("timeout 4500 s");
                 while (jobs.Count > 0)
                 {
                     var top = jobs.Peek();
@@ -90,7 +89,7 @@ namespace GE.Survival.OfficeRetest5
             EditorApplication.update -= Tick;
             Application.logMessageReceived -= OnLog;
             Log($"errors logged {errors.Count}{(errors.Count > 0 ? ": " + errors[0] : "")}");
-            Log($"RESULT the slope hangs, seed 2: done; {shots} stills; game {game}");
+            Log($"RESULT the slope hangs, seed {seedN}: done; {shots} stills; game {game}");
             File.WriteAllText(to + "hang.txt", log.ToString());
             EditorApplication.Exit(code);
         }
@@ -133,6 +132,28 @@ namespace GE.Survival.OfficeRetest5
         }
         static bool OnFeet => W.Grounded && (!MoveAct.I || MoveAct.I.Now == MoveAct.Act.None) && !(FC && FC.OnWall) && !(MB && MB.Hands);
 
+        // a start: the place, the heading, how far back and to the side, how many walks
+        struct Start { public string name; public Vector2 at; public float yaw, back, off; public int reps; }
+        static Start S0(string n, float x, float z, float yaw, float back, float off, int reps) => new Start { name = n, at = new Vector2(x, z), yaw = yaw, back = back, off = off, reps = reps };
+        static int seedN => int.TryParse(Environment.GetEnvironmentVariable("HANG_SEED"), out var v) ? v : 2;
+        static List<Start> Starts()
+        {
+            var l = new List<Start>();
+            if (seedN == 1) { foreach (var y in new[] { 60f, 64f }) l.Add(S0($"bank{y:0}_4m", 19.7f, -121.0f, y, 4f, 0f, 3)); return l; }
+            // the six starts that gave hangs on 3c907c0f7 (the BEFORE), three walks each
+            l.Add(S0("A1", -4.5f, -138.4f, 11f, 4f, 0f, 3)); l.Add(S0("A2", -4.5f, -138.4f, 11f, 5f, 0.3f, 3)); l.Add(S0("A3", -4.5f, -138.4f, 11f, 3f, -0.3f, 3)); l.Add(S0("A8", -4.5f, -138.4f, 11f, 5f, 1.2f, 3));
+            l.Add(S0("B2", -6.0f, -132.4f, 176f, 5f, 0.3f, 3)); l.Add(S0("B3", -6.0f, -132.4f, 176f, 3f, -0.3f, 3));
+            // Coder 6's starts: straight back along the heading, no step to the side
+            l.Add(S0("c6_176.42_2.5m", -6.0f, -132.4f, 176.42f, 2.5f, 0f, 3));
+            foreach (var bk in new[] { 2.5f, 3f, 4f, 5f })
+            {
+                l.Add(S0($"c6_11_{bk:0.#}m", -4.5f, -138.4f, 11f, bk, 0f, 1));
+                if (bk != 2.5f) l.Add(S0($"c6_176.42_{bk:0.#}m", -6.0f, -132.4f, 176.42f, bk, 0f, 1));
+                l.Add(S0($"c6_6.42_{bk:0.#}m", -6.0f, -132.4f, 6.42f, bk, 0f, 1));
+            }
+            return l;
+        }
+
         static IEnumerator All()
         {
             EditorApplication.isPlaying = true;
@@ -155,62 +176,82 @@ namespace GE.Survival.OfficeRetest5
               if (CrashWatchRestart.KeysDead) { Log("THE KEYS STAY DEAD after 400 s: no walk can be made; stopped"); yield break; }
               yield return GateInput.Click(); }
             O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f);
-            Log($"OFFICE-RETEST-5 the slope hangs that S does not free (Coder 6), seed {AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset").seed}; game {game}; test Hang78; the BEFORE for HANG-PORT-1");
-            Log("FORCED: health and warmth held at 100 every frame; the clock set to midday; each walk placed 4 m back along its heading (Coder 6's walk starts are not pushed), with the start moved 0.3 m sideways in turn on later walks; bare hands (no rifle given)");
+            Log($"OFFICE-RETEST-5 the slope hangs, seed {seedN}; game {game}; test Hang78 (the AFTER version)");
+            Log("FORCED: health and warmth held at 100 every frame; the clock set to midday; each walk placed at its start (the place moved back along the heading, and to the side for the six BEFORE starts), y at the snow surface; bare hands (no rifle given)");
             Log("input: the GateInput keyboard (held keys resent every update) and mouse delta, the view held on the heading while walking; seconds are game seconds");
-            foreach (var pl in Places) yield return Place(pl.name, pl.at, pl.yaw);
-            Log("TABLE (place | walk | hang | way off | moved by the way | after W 3 s: from the place | on his feet | result)");
+            Log("ways off a hang, in turn: (1) S held until he is on his feet or 10 s are over, then W 8 s; (2) left Ctrl once with W held, then W 8 s; (3) S 2 s, then the mouse 90 deg away from the slope, then W 8 s; (4) W let go, left Ctrl, then the mouse 90 deg away from the slope, then W 8 s");
+            foreach (var st in Starts()) yield return Walks(st);
+            Log("TABLE (start | walk | hang | way off | did the key move him | on his feet after the key | after W 3 s | after W 8 s: back in the same hang? | on his feet after W 8 s)");
             foreach (var t in table) Log("  " + t);
             Log("THE GAME'S LINES while the walks ran (first 200):");
             foreach (var s in said.Take(200)) Log("  " + s);
         }
 
-        static IEnumerator Place(string name, Vector2 at, float yaw)
+        static readonly string[] Ways = { "S until on his feet or 10 s then W", "left Ctrl with W held then W", "S 2 s then the mouse 90 deg away then W", "W let go then left Ctrl then the mouse 90 deg away then W" };
+        static int nextWay;
+        static bool Still3(List<(float t, Vector3 p)> hist) => hist.Count > 0 && hist[0].t <= Time.time - 3f && hist.Where(h => h.t >= Time.time - 3f).All(h => (h.p - Me).magnitude < 0.05f);
+        static IEnumerator Turn(float to, float sens)
         {
-            place = at; int nextWay = 0, hangs = 0;
-            var dir = new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad)); var side = new Vector2(dir.y, -dir.x);
-            Log($"PLACE {name} ({at.x:0.0}, {at.y:0.0}), W toward {yaw:0} deg: the ground there y {Top(at.x, at.y):0.00}; 4 m back y {Top(at.x - dir.x * 4f, at.y - dir.y * 4f):0.00}");
-            for (int n = 1; n <= 10; n++)
+            float t1 = Time.time; var cam = O.Valley.Camera;
+            while (Mathf.Abs(Mathf.DeltaAngle(cam.Yaw, to)) > 1.5f && Time.time - t1 < 3f) { float ey = Mathf.DeltaAngle(cam.Yaw, to); GateInput.MoveDelta(new Vector2(Mathf.Clamp(ey * 0.5f, -6f, 6f) / sens, 0f)); yield return F(); }
+        }
+
+        static IEnumerator Walks(Start st)
+        {
+            var dir = new Vector2(Mathf.Sin(st.yaw * Mathf.Deg2Rad), Mathf.Cos(st.yaw * Mathf.Deg2Rad)); var side = new Vector2(dir.y, -dir.x);
+            place = st.at; int hangs = 0;
+            var a = st.at - dir * st.back + side * st.off;
+            Log($"START {st.name}: the place ({st.at.x:0.0}, {st.at.y:0.0}), W toward {st.yaw:0.##} deg, {st.back:0.0} m back and {st.off:+0.0;-0.0} m to the side: ({a.x:0.00}, {a.y:0.00}); the ground there y {Top(a.x, a.y):0.00}, at the place y {Top(st.at.x, st.at.y):0.00}");
+            for (int n = 1; n <= st.reps; n++)
             {
-                float off = n == 1 ? 0f : ((n % 2 == 0 ? 1 : -1) * 0.3f * ((n) / 2));
-                float back = 4f + (n % 3 == 0 ? -1f : n % 3 == 1 ? 0f : 1f) * (n == 1 ? 0f : 1f);
-                var a = at - dir * back + side * off;
-                AllUp(); var fcam = O.Valley.Camera; float sens = Mathf.Max(1e-4f, fcam.Settings.mouseSens);
+                float yaw = st.yaw; AllUp(); var fcam = O.Valley.Camera; float sens = Mathf.Max(1e-4f, fcam.Settings.mouseSens);
                 O.Move.Place(new Vector3(a.x, Top(a.x, a.y), a.y), yaw); fcam.ResetView(yaw);
                 for (int i = 0; i < 60; i++) { Keep(); yield return null; }
                 O.Move.Place(new Vector3(a.x, Top(a.x, a.y), a.y), yaw); fcam.ResetView(yaw);
                 for (int i = 0; i < 30; i++) { Keep(); yield return null; }
                 csv = new StringBuilder(Head + "\n"); frame = 0; phase = "walk"; said.Clear();
-                string wn = $"{name} walk {n}";
-                Log($"{wn}: FORCED placed at ({a.x:0.00}, {a.y:0.00}), {back:0.0} m back and {off:+0.0;-0.0} m to the side, view on {yaw:0} deg; {State()}");
+                string wn = $"{st.name} walk {n}";
+                Log($"{wn}: FORCED placed at ({a.x:0.00}, {a.y:0.00}), view on {yaw:0.##} deg; {State()}");
                 GateInput.Hold(Key.W, true);
-                var hist = new List<(float t, Vector3 p)>(); float tw = Time.time; string hang = "no", way = "-", moved = "-", after = "-", feet = "-", result = "-";
+                var hist = new List<(float t, Vector3 p)>(); float tw = Time.time;
+                string hang = "no", way = "-", moved = "-", feet1 = "-", after3 = "-", after8 = "-", feet8 = "-", result = "-";
                 while (Time.time - tw < 20f)
                 {
                     float ey = Mathf.DeltaAngle(fcam.Yaw, yaw); if (Mathf.Abs(ey) > 0.5f) GateInput.MoveDelta(new Vector2(Mathf.Clamp(ey * 0.5f, -4f, 4f) / sens, 0f));
                     yield return F(); hist.Add((Time.time, Me));
-                    float past = Vector2.Dot(new Vector2(Me.x, Me.z) - at, dir);
+                    float past = Vector2.Dot(new Vector2(Me.x, Me.z) - st.at, dir);
                     if (past > 3f) { result = $"walked through, 3 m past the place in {Time.time - tw:0.0} s"; break; }
-                    var old = hist.FirstOrDefault(h => h.t >= Time.time - 3f);
-                    if (Time.time - tw > 3.5f && W.Move.y > 0.9f && (Me - old.p).magnitude < 0.05f && hist.Where(h => h.t >= Time.time - 3f).All(h => (h.p - Me).magnitude < 0.05f))
+                    if (Time.time - tw > 3.5f && W.Move.y > 0.9f && Still3(hist))
                     {
                         hangs++; var h0 = Me;
-                        hang = $"at {P(h0)}, {Dist:0.00} m from the place, {Time.time - tw:0.0} s after W";
-                        Log($"   HANG ({hangs} at {name}) {hang}: {State()}");
-                        Shot($"{name}_walk{n}_hang");
-                        if (nextWay >= Ways.Length) { result = "hang (all ways already tried)"; break; }
-                        int wi = nextWay++; way = Ways[wi]; var k0 = Me; phase = "way: " + way;
-                        if (way.StartsWith("S")) { GateInput.Hold(Key.W, false); GateInput.Hold(Key.S, true); yield return Secs(5f); GateInput.Hold(Key.S, false); }
-                        else if (way.StartsWith("left Ctrl")) { yield return GateInput.Tap(Key.LeftCtrl); yield return Secs(2f); }
-                        else if (way.StartsWith("Space")) { yield return GateInput.Tap(Key.Space); yield return Secs(2f); }
-                        else { GateInput.Hold(Key.W, false); yield return Secs(2f); }
-                        moved = $"{new Vector2(Me.x - k0.x, Me.z - k0.z).magnitude:0.00} m flat (y {Me.y - k0.y:+0.00;-0.00})";
-                        Log($"      the way: {way}: by the key {moved}; {State()}");
-                        phase = "after: W 3 s"; GateInput.Hold(Key.W, true); yield return Secs(3f);
-                        float on = Vector2.Dot(new Vector2(Me.x - h0.x, Me.z - h0.z), dir);
-                        after = $"{Dist:0.00} m from the place, {new Vector2(Me.x - h0.x, Me.z - h0.z).magnitude:0.00} m from the hang ({on:+0.00;-0.00} m along the heading), at {P(Me)}"; feet = OnFeet ? "yes" : "NO";
-                        result = on >= 1f && OnFeet ? "FREE (1 m or more on past the hang, on his feet)" : on >= 1f ? "on past the hang, but NOT on his feet" : on <= -1f ? "backed off, NOT on past the hang" : "NOT FREE (within 1 m of the hang)";
-                        Log($"      after W 3 s: {after}; on his feet {feet}; {result}; {State()}");
+                        hang = $"at {P(h0)}; {Dist:0.00} m from the place; {Time.time - tw:0.0} s after W";
+                        Log($"   HANG ({hangs} at {st.name}) {hang}: {State()}");
+                        Shot($"{st.name}_walk{n}_hang");
+                        int wi = nextWay++ % Ways.Length; way = Ways[wi]; var k0 = Me; phase = Cl("way: " + way);
+                        // the side away from the slope: the side whose snow 3 m out is lower
+                        var l3 = new Vector2(h0.x, h0.z) - side * 3f; var r3 = new Vector2(h0.x, h0.z) + side * 3f;
+                        bool right = Top(r3.x, r3.y) < Top(l3.x, l3.y); float away = yaw + (right ? 90f : -90f);
+                        string turnNote = $"the mouse turned to {Mathf.Repeat(away, 360f):0} deg ({(right ? "right" : "left")}; the snow 3 m out: right y {Top(r3.x, r3.y):0.00}, left y {Top(l3.x, l3.y):0.00})";
+                        float keyS = 0f;
+                        if (wi == 0) { GateInput.Hold(Key.W, false); GateInput.Hold(Key.S, true); float s0 = Time.time; yield return Secs(0.3f); while (!OnFeet && Time.time - s0 < 10f) yield return F(); keyS = Time.time - s0; GateInput.Hold(Key.S, false); }
+                        else if (wi == 1) { yield return GateInput.Tap(Key.LeftCtrl); yield return Secs(2f); }
+                        else if (wi == 2) { GateInput.Hold(Key.W, false); GateInput.Hold(Key.S, true); yield return Secs(2f); GateInput.Hold(Key.S, false); yield return Turn(away, sens); yaw = away; }
+                        else { GateInput.Hold(Key.W, false); yield return Secs(0.5f); yield return GateInput.Tap(Key.LeftCtrl); yield return Secs(1.5f); yield return Turn(away, sens); yaw = away; }
+                        moved = $"{(new Vector2(Me.x - k0.x, Me.z - k0.z).magnitude >= 0.1f ? "YES" : "NO")} {new Vector2(Me.x - k0.x, Me.z - k0.z).magnitude:0.00} m flat (y {Me.y - k0.y:+0.00;-0.00})";
+                        feet1 = OnFeet ? "YES" : "NO";
+                        Log($"      the way: {way}{(wi == 0 ? $": S held {keyS:0.00} s ({(OnFeet ? "on his feet" : "10 s over, NOT on his feet")})" : "")}{(wi >= 2 ? "; " + turnNote : "")}: did the key move him {moved}; on his feet after the key {feet1}; {State()}");
+                        phase = "after: W 8 s"; GateInput.Hold(Key.W, true); var hist2 = new List<(float t, Vector3 p)>(); float a0 = Time.time;
+                        while (Time.time - a0 < 8f)
+                        {
+                            float e2 = Mathf.DeltaAngle(fcam.Yaw, yaw); if (Mathf.Abs(e2) > 0.5f) GateInput.MoveDelta(new Vector2(Mathf.Clamp(e2 * 0.5f, -4f, 4f) / sens, 0f));
+                            yield return F(); hist2.Add((Time.time, Me));
+                            if (after3 == "-" && Time.time - a0 >= 3f) after3 = $"{new Vector2(Me.x - h0.x, Me.z - h0.z).magnitude:0.00} m from the hang; on his feet {(OnFeet ? "yes" : "NO")}";
+                        }
+                        float fromH = new Vector2(Me.x - h0.x, Me.z - h0.z).magnitude; bool still = W.Move.y > 0.9f && Still3(hist2);
+                        after8 = fromH < 1f && still ? "BACK IN THE SAME HANG" : still ? $"held again {fromH:0.00} m from the first hang" : $"not held; {fromH:0.00} m from the hang";
+                        feet8 = OnFeet ? "yes" : "NO";
+                        result = after8;
+                        Log($"      after W 3 s: {after3}; after W 8 s: {after8}, at {P(Me)}; on his feet {feet8}; {State()}");
                         break;
                     }
                 }
@@ -218,11 +259,11 @@ namespace GE.Survival.OfficeRetest5
                 if (result == "-") result = $"no hang and not through in 20 s, at {P(Me)}, {Dist:0.00} m from the place";
                 AllUp();
                 Log($"   {wn}: {result}");
-                table.Add($"| {name} | {n} | {hang} | {way} | {moved} | {after} | {feet} | {result} |");
-                File.WriteAllText(to + $"{name}_walk{n}_frames.csv", csv.ToString()); csv = null;
+                table.Add($"| {st.name} | {n} | {hang} | {way} | {moved} | {feet1} | {after3} | {after8} | {feet8} |");
+                File.WriteAllText(to + $"{st.name}_walk{n}_frames.csv", csv.ToString()); csv = null;
                 for (int i = 0; i < 30; i++) { Keep(); yield return null; }
             }
-            Log($"PLACE {name}: {hangs} hangs in 10 walks; ways tried {nextWay}");
+            Log($"START {st.name}: {hangs} hangs in {st.reps} walks");
         }
 
         // a still from his own camera
