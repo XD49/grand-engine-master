@@ -1,4 +1,49 @@
-# Check: ROOF-1, the first runs (Coder 2)
+# Check: ROOF-1, the second runs and the two ground snow lines (Coder 2)
+
+**PASS WITH NOTES for the second runs. The two granted lines in the snow code are right by reading, and may be built on.** The ground snow itself has not run, so it is not passed.
+
+Checked at `fe8ead5ba` (runs at `eb63550f3`) and `28f32231b`, 27 Dec, park read to add 472. I compared the page with the fact files, and read the ground commit with `SnowField.cs`, `SnowRig.cs`, `DriftRules.cs` and `GroundData.cs`. I ran no Unity.
+
+## The two lines
+
+- **`SnowField.CatchUp`:** right. The cell counts as up to date and no snow lands. Snow that fell while the roof stood does not come later.
+- **`DriftRules.FallRow`:** right. It stops falling snow only. The wind and the sliding of snow are not touched.
+- With both fields null the code does what it did before.
+- The covered cells are filled after the snow has moved its window, and the next step comes a frame later. So no step uses the old place of the window.
+- The answers are kept by their place in the world. The ground moves its origin and the land stays, so the key is right by reading.
+
+## Notes on the ground commit
+
+1. **The move of the ground's own window is not tested.** The third test moves only the drift window. Add one with `Data.Shift`.
+2. **Land that comes in new gets all the snow since the start in one go.** The roof is asked at that moment only. If a wreck or rock there gets its collider later, all that snow lands under it. The order in the game is not checked.
+3. **The jump of the window can be worked out.** 14,400 looks at 1.6 us are about 23 ms in one frame. Near built wood it is more. Measure it.
+4. **An answer from the catch-up is thrown away.** The same cell then counts as open in the window until it is looked at again.
+5. **Past the 24 m square a changed roof takes long to be seen.** The slow pass does at most 16 cells a frame over about 33,900, so about 35 s at 60 frames a second. Say so on the page.
+
+## Notes on the second runs
+
+6. **The fourth night has no file.** 9,515 looks, 603 counts and 453 s stand only on the page. Nights 1 to 3 have their files.
+7. **The first mouth walk without the mend was not really right.** It said 184 s and 168 were left: 9.5 % too long, just under the 10 % rule. So all three walks without the mend said too much (16, 45 and 60 s), and the two with it 7 s too much and 2 s too little. This speaks more for the mend than the page does. It is still two walks.
+8. **"At most 0.12 ms" for stored wood uses the mean price of a look.** In the worst frame a look cost 8.0 us (0.951 ms / 119), so 20 looks are about 0.16 ms.
+
+## Holds up
+
+- 226 of 227 tests; the red one is the known pile, seed 1, log 16.
+- Lean-to: 16 of 16 squares at all four turns.
+- Lean-to over a big fire: 0.052 ms mean, 0.951 worst. In the open 0.018 and 0.434.
+- Stored wood: 180 g beside the roof, at most 0.03 g under it. 5,000 squares known, none lost, at most 20 looks a frame.
+- Mouth: 0 of 168, 38 of 204, 0 of 167, 0 of 157.
+- My older notes on the price of a look, the kept answers, the sheltered fire and the 5 s rule are answered.
+
+**Not proved:** the ground snow in a run and its cost, wind-laid snow in the hull, stored wood in a walk, trees and rocks as roofs, the merge.
+
+**For the director, already with the Lead (add 472):** with the hull's roof two branches lasted to dawn in 2 of 4 nights.
+
+---
+
+## Older check
+
+### Check: ROOF-1, the first runs (Coder 2)
 
 **PASS WITH NOTES for the fire part as a finding. Not ready to merge.** Under the hull the falling snow no longer takes heat from the fire. Two tests were red, and the mend for one of them has not run. Stored wood is built and not run. The ground is not built.
 
