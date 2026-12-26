@@ -5,7 +5,7 @@ from rows import *; import cold_rules as c
 B="3c907c0f7"; P="GrandEngine/Assets/_Survival/"; BAD=[]
 CODE=[("Core/Walker.cs",158,"SnowSlow(WaterHere"),("Core/Walker.cs",159,"WetStep"),("Move/MoveBody.cs",93,"out Refused"),("Move/MoveBody.cs",106,"SnowShare = g.Speed * WadeShare"),("Move/MoveBody.cs",115,"if (Refused)"),
 ("Swarm/SwarmBreaker.cs",26,"wadeX = 0.35f"),("Swarm/SwarmRig.cs",112,"open water"),("Loop/IcePlay/IceField.cs",311,"void Swim()"),("Loop/IcePlay/IceField.cs",326,"void Out("),("Loop/IcePlay/IceField.cs",336,"refused the climb (stamina)"),
-("Core/ValleySettings.cs",59,"0.15f"),("Core/ValleySettings.cs",60,"0.8f"),("Core/ValleySettings.cs",61,"0.35f"),("Core/ValleySettings.cs",65,"15f"),("Terrain/ValleyMap.cs",963,"RiverSlopeAt"),("Terrain/ValleyMap.cs",952,"RiverHalfWidthAt"),
+("Loop/IcePlay/IceField.cs",329,"!pl.Grounded"),("Loop/IcePlay/IceField.cs",335,"rise > 1.3f"),("Core/ValleySettings.cs",59,"0.15f"),("Core/ValleySettings.cs",60,"0.8f"),("Core/ValleySettings.cs",61,"0.35f"),("Core/ValleySettings.cs",65,"15f"),("Terrain/ValleyMap.cs",963,"RiverSlopeAt"),("Terrain/ValleyMap.cs",952,"RiverHalfWidthAt"),
 ("Terrain/ValleyMapNet.cs",159,"Mathf.Sqrt"),("LoopScene/Settings/LoopTerrainSettings.asset",164,"riverDepth: 0.6"),("Terrain/TerrainSettings.cs",208,"riverOpenSlope = 0.02f"),("Core/GroundData.cs",140,"MinWalkIce")]
 C={}
 for f,n,t in CODE:
@@ -23,6 +23,9 @@ WHEN=[("Midday",c.DAY,c.DAYWIND),("Midnight",c.nair(5*c.HOUR),c.nwind(5*c.HOUR))
 WHO=[("The suit he starts in",0),("Dead man's coat",3),("Made clothes",6)]
 f0=lambda x:"-" if x is None else f"{x:.0f}"
 TIME=[(w,n)+swim(cl,a,v) for w,a,v in WHEN for n,cl in WHO]; HALF=[(w,n)+swim(cl,a,v,50.) for w,a,v in WHEN for n,cl in WHO]
+NW=[f0(x) for x in swim(6,c.nair(5*c.HOUR),0)]
+if NW[0]!="34" or NW[2]!="57": BAD.append(("no wind",NW))
+if [3.5*x*x>=k for x,k in ((4.8,80),(7.2,180),(5,88),(6,127))]!=[True,True,False,False]: BAD.append("ice")
 if BAD: print(*BAD,sep="\n"); sys.exit(1)
 with open(H0+"/SYS-WATER-1_rows.csv","w",newline="",encoding="utf-8-sig") as f:
     w=csv.writer(f); w.writerow(["key","what","number","unit","status","note"]); w.writerows(r for r in R if r[1])
