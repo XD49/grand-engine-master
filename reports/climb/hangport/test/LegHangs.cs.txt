@@ -1,0 +1,301 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using GE.Survival.AnimMix;
+using GE.Survival.Loop;
+using GE.Survival.Loop.EditorTools;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.LegRiver
+{
+    // W held, looking along a slope of 44 to 57 degrees: where does he hang still on it, and what gets him off (bare hands)
+    public static partial class LegRiver
+    {
+        struct Side
+        {
+            public Vector3 At;
+            public float Yaw, Up, Deg;
+        }
+        static bool hung;
+        static float back = 2.5f;
+        static int lost;
+        static System.Reflection.FieldInfo asBefore;
+
+        static IEnumerator Hangs()
+        {
+            var start = O.Valley.Player.transform.position;
+            var all = new List<Side>();
+            for (float x = -160f; x <= 160f; x += 1.5f)
+            for (float z = -160f; z <= 160f; z += 1.5f)
+            {
+                var p = new Vector3(start.x + x, 0f, start.z + z);
+                p.y = Top(p.x, p.z);
+                float deg = Slope(p);
+                if (deg < 44f || deg > 57f) continue;
+                const float d = 0.3f;
+                var g = new Vector3(Top(p.x + d, p.z) - Top(p.x - d, p.z), 0f, Top(p.x, p.z + d) - Top(p.x, p.z - d));
+                float up = Mathf.Atan2(g.x, g.z) * Mathf.Rad2Deg;
+                foreach (float off in new[] { -76f, 76f, -85f, 85f }) all.Add(new Side { At = p, Up = up, Deg = deg, Yaw = up + off });
+            }
+            // spread over the ground: the nearest first, none within 5 m of another kept one
+            var kept = new List<Side>();
+            foreach (var s in all.OrderBy(q => (q.At - start).sqrMagnitude))
+            {
+                if (kept.Any(q => (q.At - s.At).magnitude < 4f && Mathf.Abs(Mathf.DeltaAngle(q.Yaw - q.Up, s.Yaw - s.Up)) < 1f)) continue;
+                kept.Add(s);
+                if (kept.Count >= 200) break;
+            }
+            // seeds 1 and 3: 100 nearest the start and 100 nearest his straight way to the nearest sleeper
+            if (seed != 2)
+            {
+                var sleeper = GE.Survival.CrashWatch.CrashWatchSleepers.Made.Where(q => q).Select(q => q.transform.position).OrderBy(q => new Vector2(q.x - start.x, q.z - start.z).magnitude).First();
+                var way = new Vector2(sleeper.x - start.x, sleeper.z - start.z);
+                float long_ = way.magnitude;
+                var along = new List<Side>();
+                for (float m = 0f; m <= long_; m += 1.5f)
+                for (float o = -25f; o <= 25f; o += 1.5f)
+                {
+                    var u = way / long_;
+                    var p = new Vector3(start.x + u.x * m - u.y * o, 0f, start.z + u.y * m + u.x * o);
+                    p.y = Top(p.x, p.z);
+                    float deg = Slope(p);
+                    if (deg < 44f || deg > 57f) continue;
+                    const float d = 0.3f;
+                    var g = new Vector3(Top(p.x + d, p.z) - Top(p.x - d, p.z), 0f, Top(p.x, p.z + d) - Top(p.x, p.z - d));
+                    float up = Mathf.Atan2(g.x, g.z) * Mathf.Rad2Deg;
+                    foreach (float off in new[] { -76f, 76f, -85f, 85f }) along.Add(new Side { At = p, Up = up, Deg = deg, Yaw = up + off });
+                }
+                float Off_(Vector3 q) => Mathf.Abs((q.x - start.x) * way.y - (q.z - start.z) * way.x) / long_;
+                kept = kept.Take(100).ToList();
+                foreach (var s in along.OrderBy(q => Off_(q.At)))
+                {
+                    if (kept.Any(q => (q.At - s.At).magnitude < 4f && Mathf.Abs(Mathf.DeltaAngle(q.Yaw - q.Up, s.Yaw - s.Up)) < 1f)) continue;
+                    kept.Add(s);
+                    if (kept.Count >= 200) break;
+                }
+                Log($"HANGS seed {seed}: the nearest sleeper is at ({sleeper.x:0}, {sleeper.z:0}), {long_:0} m from the start; {along.Count} ways along slopes within 25 m of the straight way, {kept.Count - 100} of them walked");
+            }
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            string list = System.Environment.GetEnvironmentVariable("HANG_LIST");
+            string known = System.Environment.GetEnvironmentVariable("HANG_AT");
+            bool saved = System.IO.File.Exists(list);
+            if (!saved)
+            {
+                var lines = kept.Select(q => string.Format(inv, "{0:0.000},{1:0.000},{2:0.000},{3:0.000}", q.At.x, q.At.z, q.Yaw, q.Up)).ToList();
+                if (seed == 2 && !string.IsNullOrEmpty(known))
+                {
+                    int at = 0;
+                    foreach (var k in known.Split(' '))
+                    {
+                        var v = k.Split(',').Select(q => float.Parse(q, inv)).ToArray();
+                        const float d = 0.3f;
+                        float up = Mathf.Atan2(Top(v[0] + d, v[1]) - Top(v[0] - d, v[1]), Top(v[0], v[1] + d) - Top(v[0], v[1] - d)) * Mathf.Rad2Deg;
+                        lines.Insert(at++, string.Format(inv, "{0:0.000},{1:0.000},{2:0.000},{3:0.000}", v[0], v[1], v[2], up));
+                    }
+                }
+                System.IO.File.WriteAllLines(list, lines);
+            }
+            kept = System.IO.File.ReadAllLines(list).Select(l => l.Split(',').Select(q => float.Parse(q, inv)).ToArray()).Select(v => new Side { At = new Vector3(v[0], Top(v[0], v[1]), v[1]), Yaw = v[2], Up = v[3] }).ToList();
+            for (int i = 0; i < kept.Count; i++)
+            {
+                var q = kept[i];
+                q.Deg = Slope(q.At);
+                kept[i] = q;
+            }
+            Log($"HANGS the list is {(saved ? "the saved one" : "new, saved now")}: {list}");
+            // the build with the fix: each walk twice on the same snow, first with the fix's memory wiped every frame (the old behaviour), then as it is
+            var shut = typeof(FreeClimber).GetField("sideShut", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (shut != null)
+            {
+                int before = 0, after = 0, tookB = 0, tookA = 0, n = 0;
+                int sTried = 0, sFree = 0;
+                foreach (var s in kept)
+                {
+                    n++;
+                    for (int go = 0; go < 2 && !dead; go++)
+                    {
+                        int h1 = holds;
+                        asBefore = go == 0 ? shut : null;
+                        yield return Along(s);
+                        asBefore = null;
+                        var p = O.Valley.Player.transform.position;
+                        if (holds > h1 && go == 0) tookB++;
+                        if (holds > h1 && go == 1) tookA++;
+                        if (hung)
+                        {
+                            if (go == 0) before++;
+                            else after++;
+                            Log($"HANG PAIR walk {n} {(go == 0 ? "OLD WAY" : "WITH THE FIX")}: ({s.At.x:0.0}, {s.At.z:0.0}) {s.Deg:0} deg, W towards {Mathf.Repeat(s.Yaw, 360f):0}: hangs at ({p.x:0.00}, {p.z:0.00}), the face {Free.FaceDeg:0} deg, {Free.Note}; the game reads move {O.Valley.Player.Move}");
+                            if (go == 0)
+                            {
+                                // S pressed at the very same hang, with the fix working from here on
+                                GateInput.Hold(Key.W, false);
+                                GateInput.Hold(Key.S, true);
+                                yield return Keyed(300);
+                                float five = Gone(p);
+                                string at5 = Doing();
+                                GateInput.Hold(Key.S, false);
+                                sTried++;
+                                if (five > 1f) sFree++;
+                                Log($"HANG PAIR walk {n} S WITH THE FIX: 5 s {five:0.00} m ({at5}): {(five > 1f ? "AWAY" : "NOT AWAY")}");
+                            }
+                        }
+                        yield return Off();
+                    }
+                    if (dead) break;
+                }
+                Log($"HANG PAIR S seed {seed}: with the fix S gets him away in {sFree} of {sTried} hangs");
+                Log($"HANG PAIR SUM seed {seed}: frames with W not read {lost}; points of snow put back {putBack}; {n} walks each way on the same snow: old way took hold in {tookB}, hangs {before}; with the fix took hold in {tookA}, hangs {after}; dead {dead}");
+                yield break;
+            }
+            Log($"HANGS seed {seed}: {all.Count} ways along slopes in 160 m, {kept.Count} walked");
+            int took = 0;
+            var bad = new List<Side>();
+            foreach (var s in kept)
+            {
+                int h0 = holds;
+                yield return Along(s);
+                for (int go = 1; go < 3 && !hung && !dead && seed == 2 && kept.IndexOf(s) < 13; go++)
+                {
+                    yield return Off();
+                    yield return Along(s);
+                }
+                if (holds > h0) took++;
+                if (hung)
+                {
+                    var p = O.Valley.Player.transform.position;
+                    bad.Add(s);
+                    Log($"HANG {bad.Count}: seed {seed}, slope at ({s.At.x:0.0}, {s.At.z:0.0}) {s.Deg:0} deg, W towards {Mathf.Repeat(s.Yaw, 360f):0} deg: hangs at ({p.x:0.00}, {p.z:0.00}), the face {Free.FaceDeg:0} deg, {Free.Note}; the game reads move {O.Valley.Player.Move}{(O.Valley.Player.Move.y > 0.5f ? "" : ": KEY LOST, NOT A HANG")}, focused {Application.isFocused}");
+                    // S at once, at the hang itself: 2 s, 3 s more, then W again
+                    GateInput.Hold(Key.W, false);
+                    GateInput.Hold(Key.S, true);
+                    yield return Keyed(120);
+                    float two = Gone(p);
+                    string at2 = Doing();
+                    yield return Keyed(180);
+                    float five = Gone(p);
+                    string at5 = Doing();
+                    GateInput.Hold(Key.S, false);
+                    GateInput.Hold(Key.W, true);
+                    yield return Keyed(180);
+                    bool away = five > 1f || Gone(p) > 1f;
+                    if (away) sAway++;
+                    Log($"HANG S {bad.Count}: 2 s {two:0.00} m ({at2}), 5 s {five:0.00} m ({at5}), then W 3 s: {Gone(p):0.00} m from the place, {Doing()}: {(away ? "AWAY" : "NOT AWAY")}");
+                }
+                yield return Off();
+                if (dead) break;
+            }
+            Log($"HANG SUM seed {seed}: frames with W not read {lost}; points of snow put back {putBack}; walked {kept.Count}, took hold in {took}, hung still 3 s with W held in {bad.Count}, S gets him away in {sAway} of {bad.Count}");
+            string[] ways = { "left Ctrl once", "Space once", "W let go for 2 s", "W with the view turned up the slope, 2 s" };
+            var tried = new int[4];
+            var freed = new int[4];
+            for (int k = 0; k < bad.Count && !dead; k++)
+            for (int w = 0; w < 4 && !dead; w++)
+            {
+                bool did = false;
+                for (int go = 0; go < 3 && !did && !dead; go++)
+                {
+                    yield return Along(bad[k]);
+                    if (hung)
+                    {
+                        did = true;
+                        tried[w]++;
+                        var p = O.Valley.Player.transform.position;
+                        if (w != 3) GateInput.Hold(Key.W, false);
+                        if (w == 0) yield return GateInput.Tap(Key.LeftCtrl);
+                        if (w == 1) yield return GateInput.Tap(Key.Space);
+                        for (int i = 0; i < 120; i++)
+                        {
+                            if (w == 3) O.Valley.Camera.Yaw = Mathf.MoveTowardsAngle(O.Valley.Camera.Yaw, bad[k].Up, 4f);
+                            yield return null;
+                            Keep();
+                        }
+                        bool off = !Free.OnWall || Gone(p) > 0.3f;
+                        if (off) freed[w]++;
+                        Log($"HANG OFF {k + 1} {ways[w]}: {(off ? "comes free" : "STILL HANGS")}, holds on {Free.OnWall}, {Gone(p):0.00} m from the place, {Doing()}");
+                    }
+                    yield return Off();
+                }
+                if (!did) Log($"HANG OFF {k + 1} {ways[w]}: he did not hang again in 3 walks, not tested");
+            }
+            Log($"HANG WAY seed {seed}: S gets him away {sAway} of {bad.Count}; {string.Join("; ", ways.Select((q, i) => $"{q} {freed[i]} of {tried[i]}"))}");
+        }
+        static int sAway;
+        static float Gone(Vector3 from) => (O.Valley.Player.transform.position - from).magnitude;
+        static IEnumerator Keyed(int n)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                yield return null;
+                Keep();
+                // W or S held for more than 5 frames and not read: the keys are lost
+                bool w = GateInput.Down(Key.W), s = GateInput.Down(Key.S);
+                heldFor = w || s ? heldFor + 1 : 0;
+                float read = O.Valley.Player.Move.y;
+                if (heldFor <= 5 || w == s || (w ? read > 0.5f : read < -0.5f)) continue;
+                lost++;
+                if (++lostRow > 600) throw new System.Exception("a held key was not read in 600 frames: the run is void");
+            }
+        }
+        static int heldFor, lostRow;
+        static IEnumerator Off()
+        {
+            GateInput.Hold(Key.W, false);
+            if (Free.OnWall) yield return GateInput.Tap(Key.LeftCtrl);
+            yield return Frames(15);
+        }
+        // from 2.5 m before the place, straight on for 6 m or 10 s
+        static IEnumerator Along(Side s)
+        {
+            hung = false;
+            var dir = Quaternion.Euler(0f, s.Yaw, 0f) * Vector3.forward;
+            var from = s.At - dir * back;
+            from.y = Top(from.x, from.z);
+            O.Move.Place(from, s.Yaw);
+            O.Valley.Camera.ResetView(s.Yaw);
+            yield return Frames(25);
+            yield return Fresh(from, s.Yaw);
+            GateInput.Hold(Key.W, true);
+            var mark = O.Valley.Player.transform.position;
+            int still = 0;
+            bool was = false;
+            for (int i = 0; i < 600; i++)
+            {
+                O.Valley.Camera.Yaw = s.Yaw;
+                if (asBefore != null) asBefore.SetValue(Free, false);
+                yield return null;
+                if (Cold.Dying)
+                {
+                    dead = true;
+                    Log("HE DIED");
+                    yield break;
+                }
+                Keep();
+                var p = O.Valley.Player.transform.position;
+                if (Free.OnWall && !was) holds++;
+                was = Free.OnWall;
+                still++;
+                if ((p - mark).magnitude > 0.3f)
+                {
+                    mark = p;
+                    still = 0;
+                }
+                // a frame in which the game does not read W is no part of a hang
+                if (i > 5 && O.Valley.Player.Move.y < 0.5f)
+                {
+                    lost++;
+                    still = 0;
+                    if (++lostRow > 600) throw new System.Exception("W was not read in 600 frames: the run is void");
+                }
+                if (still >= 180 && Free.OnWall)
+                {
+                    hung = true;
+                    yield break;
+                }
+                if (still >= 180) yield break;
+                if (new Vector2(p.x - from.x, p.z - from.z).magnitude > 3.5f + back) yield break;
+            }
+        }
+    }
+}

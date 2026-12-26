@@ -1,0 +1,155 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using GE.Survival.Loop;
+using GE.Survival.Loop.EditorTools;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.LegRiver
+{
+    // The hull's 42 to 60 degree skin: where he can stand above it and walk down onto it, and what W alone does there, without and with the gear
+    public static partial class LegRiver
+    {
+        const float Step = 0.25f;
+
+        struct Place3
+        {
+            public Vector3 From, Skin;
+            public float Deg, Long, Yaw;
+            public string On;
+        }
+
+        static bool TopAt(float x, float z, float y, out RaycastHit h)
+        {
+            h = default;
+            float best = 1e9f;
+            foreach (var q in Physics.RaycastAll(new Vector3(x, y, z), Vector3.down, 60f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (q.collider.transform.IsChildOf(O.Valley.Player.transform)) continue;
+                if (Physics.GetIgnoreCollision(q.collider, O.Valley.Player.Controller)) continue;
+                if (q.distance >= best) continue;
+                best = q.distance;
+                h = q;
+            }
+            return best < 1e8f;
+        }
+        static float DegOf(RaycastHit h) => Vector3.Angle(h.normal, Vector3.up);
+
+        static IEnumerator Hull()
+        {
+            var hull = Object.FindObjectsByType<Collider>(FindObjectsInactive.Exclude).Where(c => c.name.StartsWith("HULL") && !c.isTrigger && !Physics.GetIgnoreCollision(c, O.Valley.Player.Controller)).ToList();
+            Log($"HULL colliders {hull.Count}: {string.Join(", ", hull.Select(c => c.name).Distinct().Take(30))}");
+            var found = new List<Place3>();
+            foreach (var c in hull)
+            {
+                var b = c.bounds;
+                float y = b.max.y + 3f;
+                for (float x = b.min.x; x <= b.max.x; x += Step)
+                for (float z = b.min.z; z <= b.max.z; z += Step)
+                {
+                    if (!TopAt(x, z, y, out var h) || h.collider != c) continue;
+                    float deg = DegOf(h);
+                    if (deg < 42f || deg > 60f) continue;
+                    var down = Vector3.ProjectOnPlane(h.normal, Vector3.up).normalized;
+                    // up the skin to a place he can stand on, at most 2.5 m back
+                    Vector3 stand = Vector3.zero;
+                    bool ok = false;
+                    float last = h.point.y;
+                    for (float d = Step; d <= 2.5f; d += Step)
+                    {
+                        if (!TopAt(x - down.x * d, z - down.z * d, last + 1.5f, out var u)) break;
+                        if (u.point.y < last - 0.3f || u.point.y > last + 0.6f) break;
+                        last = u.point.y;
+                        if (DegOf(u) > 35f) continue;
+                        stand = u.point;
+                        ok = true;
+                        break;
+                    }
+                    if (!ok) continue;
+                    // nothing over his head
+                    if (Physics.CheckCapsule(stand + Vector3.up * 0.6f, stand + Vector3.up * 1.6f, 0.28f, ~(1 << O.Valley.Player.gameObject.layer), QueryTriggerInteraction.Ignore)) continue;
+                    // how far the skin goes on down
+                    float len = 0f;
+                    float ly = h.point.y;
+                    for (float d = Step; d <= 6f; d += Step)
+                    {
+                        if (!TopAt(x + down.x * d, z + down.z * d, ly + 0.5f, out var w)) break;
+                        float a = DegOf(w);
+                        if (a < 42f || a > 60f || ly - w.point.y > 1f) break;
+                        ly = w.point.y;
+                        len = d;
+                    }
+                    if (len < 0.5f) continue;
+                    found.Add(new Place3 { From = stand, Skin = h.point, Deg = deg, Long = len, Yaw = Quaternion.LookRotation(down).eulerAngles.y, On = c.name });
+                }
+                yield return null;
+            }
+            var pick = new List<Place3>();
+            foreach (var f in found.OrderByDescending(q => q.Long))
+            {
+                if (pick.Any(q => (q.From - f.From).magnitude < 2f)) continue;
+                pick.Add(f);
+                if (pick.Count >= 10) break;
+            }
+            Log($"HULL seed {seed}: {found.Count} points he can come down onto, {pick.Count} places kept, longest first");
+            foreach (bool gear in new[] { false, true })
+            for (int k = 0; k < pick.Count; k++)
+                yield return Down(k + 1, pick[k], gear);
+            Free.Gear = false;
+        }
+
+        static IEnumerator Down(int k, Place3 f, bool gear)
+        {
+            Free.Gear = gear;
+            var him = O.Valley.Player;
+            var an = Climb.Mix.Anim;
+            var hip = an.GetBoneTransform(HumanBodyBones.Hips);
+            var lt = an.GetBoneTransform(HumanBodyBones.LeftToes);
+            var rt = an.GetBoneTransform(HumanBodyBones.RightToes);
+            him.Teleport(f.From + Vector3.up * 0.05f, f.Yaw);
+            O.Valley.Camera.ResetView(f.Yaw);
+            yield return Frames(60);
+            var at = him.transform.position;
+            bool stood = him.Grounded && (at - f.From).magnitude < 0.6f;
+            GateInput.Hold(Key.W, true);
+            int held = 0;
+            float heldAt = -1f, top = -9f, topAt = 0f, slid = 0f, onSkin = 0f;
+            bool was = false;
+            var heldPos = Vector3.zero;
+            string said = "";
+            for (int i = 0; i < 480; i++)
+            {
+                O.Valley.Camera.Yaw = f.Yaw;
+                yield return null;
+                Keep();
+                var p = him.transform.position;
+                if (TopAt(p.x, p.z, p.y + 0.8f, out var under) && under.collider.name.StartsWith("HULL") && DegOf(under) >= 42f) onSkin += 1f / 60f;
+                bool on = Free.OnWall;
+                if (on && !was)
+                {
+                    held++;
+                    if (heldAt < 0f)
+                    {
+                        heldAt = i / 60f;
+                        heldPos = p;
+                        said = Free.Note;
+                    }
+                }
+                was = on;
+                float t = Mathf.Max(lt.position.y, rt.position.y) - hip.position.y;
+                if (t > top)
+                {
+                    top = t;
+                    topAt = i / 60f;
+                }
+            }
+            GateInput.Hold(Key.W, false);
+            var e = him.transform.position;
+            slid = (e - at).magnitude;
+            Log($"HULL DOWN {k}, gear {gear}: from ({f.From.x:0.00}, {f.From.z:0.00}) height {f.From.y:0.00}, stood there {stood}, towards {f.Yaw:0} deg; the skin at ({f.Skin.x:0.00}, {f.Skin.z:0.00}) {f.Deg:0} deg, {f.Long:0.0} m of it, {f.On}; {onSkin:0.0} s over the skin; took hold {held} times{(held > 0 ? $", first at {heldAt:0.0} s ({heldPos.x:0.00}, {heldPos.z:0.00}) {said}" : "")}; highest toe {top:0.00} m from his hips at {topAt:0.0} s; ends ({e.x:0.00}, {e.z:0.00}), {at.y - e.y:0.0} m lower, {slid:0.0} m away, health {Cold.Health:0}");
+            if (Free.OnWall) yield return GateInput.Tap(Key.LeftCtrl);
+            yield return Frames(30);
+        }
+    }
+}

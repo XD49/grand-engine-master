@@ -1,0 +1,165 @@
+using System;
+using System.Collections;
+using System.Globalization;
+using System.Linq;
+using GE.Survival.AnimMix;
+using GE.Survival.Loop.EditorTools;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.LegRiver
+{
+    // HANG-PORT-1: the named places, NAMED_N rounds each: W alone, then each key from the very hang
+    // On the build with the fix the hang is made the old way (its memory wiped every frame), and the fix works again from the moment the key is pressed
+    public static partial class LegRiver
+    {
+        // free means: on his feet, off the wall, and still so through 2 s with no key held. Then W again: held once more within 3 m, or not
+        static readonly string[] keyName = { "W alone", "S held till he stands (20 s at most)", "left Ctrl, W let go", "left Ctrl, W kept down", "Space, W let go", "W let go 2 s" };
+        static IEnumerator Named()
+        {
+            var inv = CultureInfo.InvariantCulture;
+            var shut = typeof(FreeClimber).GetField("sideShut", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            int rounds = int.Parse(Environment.GetEnvironmentVariable("NAMED_N") ?? "10");
+            bool bank = seed == 1;
+            // NAMED_WORN: the snow is never put back, so walk after walk treads it down
+            bool wornSnow = Environment.GetEnvironmentVariable("NAMED_WORN") == "1";
+            fresh = !wornSnow;
+            Log($"NAMED starts: {(bank ? "4 m" : "2.5, 3, 4 and 5 m, a round each in turn,")} straight back along the heading, on the snow; free = on his feet, off the wall and so through 2 s with no key");
+            foreach (var one in Environment.GetEnvironmentVariable("NAMED_AT").Split(' '))
+            {
+                var v = one.Split(',').Select(q => float.Parse(q, inv)).ToArray();
+                var s = new Side { At = new Vector3(v[0], Top(v[0], v[1]), v[1]), Yaw = v[2] };
+                string name = $"({v[0].ToString("0.0", inv)}, {v[1].ToString("0.0", inv)}) W {v[2]:0}";
+                int kinds = keyName.Length;
+                var hangs = new int[kinds];
+                var feet = new int[kinds];
+                var again = new int[kinds];
+                var stuck = new int[kinds];
+                int took = 0;
+                for (int k = 0; k < rounds * kinds && !dead; k++)
+                {
+                    int kind = k % kinds;
+                    // NAMED_TRACE: only the walks that still hung, each with the climb's own state written out
+                    if (tracing && !wornSnow && !(k / kinds % 4 == 3 && kind == 0 && s.Yaw > 90f) && !(k / kinds % 4 == 1 && kind == 2 && s.Yaw < 10f)) continue;
+                    back = bank ? 2.5f : new[] { 2.5f, 3f, 4f, 5f }[k / kinds % 4];
+                    int h0 = holds;
+                    asBefore = kind == 0 ? null : shut;
+                    if (bank) yield return Down(s);
+                    else yield return Along(s);
+                    asBefore = null;
+                    if (holds > h0) took++;
+                    var p = O.Valley.Player.transform.position;
+                    string head = $"NAMED {name} walk {k + 1} from {(bank ? 4f : back):0.0} m, {keyName[kind]}: ";
+                    if (!hung)
+                    {
+                        Log($"{head}no hang; at ({p.x:0.00}, {p.z:0.00}), {new Vector2(p.x - s.At.x, p.z - s.At.z).magnitude:0.0} m from the place, {Doing()}");
+                        yield return Off();
+                        continue;
+                    }
+                    hangs[kind]++;
+                    string was = Doing();
+                    if (kind == 0)
+                    {
+                        Log($"{head}{(bank ? "HOLDS" : "HANGS")} at ({p.x:0.00}, {p.z:0.00}), {was}");
+                        yield return Off();
+                        continue;
+                    }
+                    // the key, up to the moment he stands
+                    float key = 0f;
+                    if (kind != 3) GateInput.Hold(Key.W, false);
+                    if (kind == 1)
+                    {
+                        GateInput.Hold(Key.S, true);
+                        while (Free.OnWall && key < 20f)
+                        {
+                            yield return Keyed(1);
+                            key += 1f / 60f;
+                        }
+                        GateInput.Hold(Key.S, false);
+                    }
+                    if (kind == 2 || kind == 3) yield return GateInput.Tap(Key.LeftCtrl);
+                    if (kind == 3) yield return Keyed(60);
+                    if (kind == 4) yield return GateInput.Tap(Key.Space);
+                    if (kind == 5) yield return Keyed(120);
+                    GateInput.Hold(Key.W, false);
+                    // the time a climb needs to put him down is his
+                    yield return Keyed(30);
+                    int off = 0;
+                    for (int i = 0; i < 120; i++)
+                    {
+                        yield return Keyed(1);
+                        if (!Free.OnWall) off++;
+                    }
+                    bool stands = off == 120 && O.Valley.Player.Grounded;
+                    if (stands) feet[kind]++;
+                    float far = Gone(p);
+                    string then = Doing();
+                    // W on: held again within 3 m, and does he hang again there
+                    var q = O.Valley.Player.transform.position;
+                    GateInput.Hold(Key.W, true);
+                    bool held = Free.OnWall;
+                    float most = 0f;
+                    int still = 0;
+                    var mark = q;
+                    for (int i = 0; i < 480 && most < 3f; i++)
+                    {
+                        O.Valley.Camera.Yaw = s.Yaw;
+                        yield return Keyed(1);
+                        var r = O.Valley.Player.transform.position;
+                        most = Mathf.Max(most, new Vector2(r.x - q.x, r.z - q.z).magnitude);
+                        if (Free.OnWall) held = true;
+                        still++;
+                        if ((r - mark).magnitude > 0.3f)
+                        {
+                            mark = r;
+                            still = 0;
+                        }
+                    }
+                    bool hangsOn = Free.OnWall && still >= 180;
+                    if (held) again[kind]++;
+                    if (hangsOn) stuck[kind]++;
+                    Log($"{head}hung ({was}); {(stands ? "ON HIS FEET" : "NOT FREE")}{(kind == 1 ? $" after {key:0.0} s of S" : "")}, {far:0.00} m away, {then}; W on: {(held ? "held again within 3 m" : "not held within 3 m")}, {most:0.0} m on{(hangsOn ? ", HANGS AGAIN" : "")}, {Doing()}");
+                    yield return Off();
+                }
+                Log($"NAMED SUM seed {seed} {name}: fix in the build {shut != null}; took hold in {took} of {rounds * kinds} walks; frames with W not read {lost}; points of snow put back {putBack}; dead {dead}; W alone {(bank ? "holds" : "hangs")} {hangs[0]} of {rounds}");
+                for (int i = 1; i < kinds; i++) Log($"NAMED SUM seed {seed} {name}, {keyName[i]}: hung {hangs[i]} / on his feet after {feet[i]} / held again within 3 m with W on {again[i]} (hangs again {stuck[i]})");
+            }
+        }
+        // the bank: W down over it from 4 m before; it counts once he has held for 1 s
+        static IEnumerator Down(Side s)
+        {
+            hung = false;
+            var dir = Quaternion.Euler(0f, s.Yaw, 0f) * Vector3.forward;
+            var from = s.At - dir * 4f;
+            O.Move.Place(from, s.Yaw);
+            O.Valley.Camera.ResetView(s.Yaw);
+            yield return Frames(25);
+            yield return Fresh(from, s.Yaw);
+            GateInput.Hold(Key.W, true);
+            int on = 0;
+            for (int i = 0; i < 600; i++)
+            {
+                O.Valley.Camera.Yaw = s.Yaw;
+                if (asBefore != null) asBefore.SetValue(Free, false);
+                yield return null;
+                if (Cold.Dying)
+                {
+                    dead = true;
+                    Log("HE DIED");
+                    yield break;
+                }
+                Keep();
+                if (i > 5 && O.Valley.Player.Move.y < 0.5f) lost++;
+                if (Free.OnWall && on == 0) holds++;
+                on = Free.OnWall ? on + 1 : 0;
+                if (on >= 60)
+                {
+                    hung = true;
+                    yield break;
+                }
+                var p = O.Valley.Player.transform.position;
+                if (new Vector2(p.x - from.x, p.z - from.z).magnitude > 8f) yield break;
+            }
+        }
+    }
+}
