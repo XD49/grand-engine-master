@@ -303,6 +303,29 @@ The words show only behind F12. This page replaces the one the Checker read at 8
 
    Every wrong yes of the plain count is the one slope fire. "No wrong yes" of the milder guard holds only with the log mend: before it, 1 at 370 to 550 s, 2 at 600, 8 at 1200, in one fire. **So for a fire laid by day the milder guard says no wrongly in about two of three counts while the sticks burn**, not in one of eight. The Lead ruled on the 160 at 370 s and is told. The margin itself is not built yet: the game still has the flat 15 s.
 
+   **THREE STATES (the Lead's reversible pick, 12-27; it goes to the director as a card). BUILT, NOT RUN YET.** It changes what the guard below does: when only the guard disagrees, the fire no longer says no.
+   - Plain count yes and guard yes: "Lasts the night". Plain count no: "Will not last the night". **Plain count yes, guard no: "Still catching. Too soon to tell."** It ends when no stick under 5 cm burns there; then the plain count speaks.
+   - The words are a **stand-in**, in one place (`FireLastSettings.unsure`); the wording is the UI's and the director's.
+   - Counted again (`facts/three_states.txt`, `facts/three.py`), the same 20 calm fires; "to 330 s" = while the sticks burn, 1294 counts:
+
+   | dawn in | margin | wrong yes | wrong no to 330 s / later | not known yet, to 330 s | not known yet, of all counts |
+   |---|---|---|---|---|---|
+   | 370 s | flat 15 s, as the game now | 0 | 58 / 1 | 102 (8 %) | 5 % |
+   | 370 s | 10 %, at least 15 s, ruled | 0 | 60 / 3 | 120 (9 %) | 6 % |
+   | 450 s | flat | 0 | 56 / 4 | 394 (30 %) | 18 % |
+   | 450 s | ruled | 0 | 66 / 6 | 539 (42 %) | 25 % |
+   | 500 s | flat | 0 | 50 / 3 | 637 (49 %) | 29 % |
+   | 500 s | ruled | 0 | 50 / 6 | 801 (62 %) | 37 % |
+   | 550 s | flat | 0 | 33 / 4 | 860 (66 %) | 40 % |
+   | 550 s | ruled | 0 | 33 / 7 | 860 (66 %) | 40 % |
+
+   **Weak points.**
+   - By day two of three counts while the sticks burn say "not known yet": up to about five minutes after each laying with sticks. Most of those fires did last: of the 860 at 550 s the fire fell short in 39, all the slope fire.
+   - The wrong no that is left comes from the plain count itself, not from the guard: 33 to 66 of 1294.
+   - "The sticks burn" is taken as the first 330 s here; the game asks for a burning stick. The same calm fires as before, with the log mend b153983fe; no wind, no four logs, no 47 cm fire yet.
+   - Out of "too soon to tell" a yes needs the whole margin past dawn, as after a no. So at the very edge it can go from "too soon" to no though the count had not changed.
+   - The fire-status gate knows only yes and no: where it waits for the one and the fire says "too soon", it will be red. Not run, not mended.
+
    **THE GUARD, AS RULED: THE MILDER ONE, NOT A (the Lead's reversible pick, 12-26; the director's to judge). BUILT, NOT RUN YET.** While a stick still burns at a fire with two logs or more, "Lasts the night" also needs a second count, with the wood 30 cm further apart, to reach dawn. After that the plain count alone.
    - **It will sometimes say no at a fire that lasts.** Worked out from the 20 calm fires, with the flat 15 s the game has now: laid at nightfall (dawn in 370 s) a wrong no in 160 of 1294 counts in the first 330 s after the laying, and 1 more in all the counts after; laid by day (550 s) in 854 of 1294. A wrong yes: none in these 20. A wrong no costs him a log, a wrong yes the night.
    - **Built a little differently from what was worked out.** The table takes "the first 330 s"; the game cannot know when he laid the wood, so it asks whether a stick (wood under 5 cm) burns there now. A stick laid on later turns the guard on again, also when it lies on top and holds nothing up. That errs to the no. The table must be read again with this rule: the gate now writes at each count whether the guard was on.
