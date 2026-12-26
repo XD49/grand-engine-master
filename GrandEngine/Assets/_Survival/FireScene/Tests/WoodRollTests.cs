@@ -56,6 +56,16 @@ namespace GE.Survival.FireScene.Tests
             Debug.Log($"WOODROLL new yaw {yaw}: {o}"); Assert.That(Flat(p.Mid - was), Is.LessThan(0.02f), $"a log that lay still went off when its body was made new: {o}");
         }
 
+        // and on a slope it can lie on (it slides from 20 deg): "flat" is by the level there, so each new body may begin off the side the log lay on (the Checker 12-27)
+        [Test]
+        public void OnASlopeALogWhoseBodyIsMadeNewStaysWhereItLies([Values(5f, 10f)] float deg, [Values(0f, 11.25f, 22.5f, 33.75f)] float yaw)
+        {
+            float k = Mathf.Tan(deg * Mathf.Deg2Rad); var down = Dir(yaw + 90f); Drop(); WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; }; w = new WoodFire(null); bodies = new WoodBodies(w, (x, z) => -k * (x * down.x + z * down.z), () => null);
+            var p = Put(20f, 1f, Vector3.up * (0.1f / Mathf.Cos(deg * Mathf.Deg2Rad) + WoodBodies.DropM), Dir(yaw)); Settle(); for (int i = 0; i < 3; i++) { bodies.Rest.Wake(bodies.Of(p), "test"); Settle(); } var was = p.Mid; bodies.Rest.Wake(bodies.Of(p), "test"); Settle(); float woke = Flat(p.Mid - was); was = p.Mid; var o = new System.Text.StringBuilder($"only woken {woke * 100f:0.0} cm;");
+            for (int i = 0; i < 5; i++) { bodies.Drop(p); bodies.Sync(); var b = bodies.Of(p); bodies.Rest.Wake(b, "test"); Settle(); o.Append($" made new {Flat(p.Mid - was) * 100f:0.0} cm;"); }
+            Debug.Log($"WOODROLL slope {deg} yaw {yaw}: {o}"); Assert.That(Flat(p.Mid - was), Is.LessThan(0.02f), $"a log that lay still on {deg} deg went off when its body was made new: {o}");
+        }
+
         [Test]
         public void TwoLogsStayWhereTheyLieWhileTheirSticksBurn([Values(0f, 11.25f, 22.5f, 33.75f)] float yaw)
         {
