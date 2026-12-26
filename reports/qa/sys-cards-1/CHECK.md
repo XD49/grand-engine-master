@@ -1,4 +1,34 @@
-# Check: SYS-CARDS-1, the 98 waiting questions as card items
+# Check: SYS-CARDS-1, the mends and the three new questions (Systems)
+
+**PASS WITH NOTES.** All ten notes are in. F5 is right. O20 and O21 need a change before they go to the director.
+
+Checked at `24d696247`, 27 December, park read to add 483. I read the changed lines, the three source pages and their three pictures.
+
+1. **O20 says he "can sleep". By its own page he can only sleep in two parts.** SYS-FINDS-2, 3b: with two logs a load, if he sleeps through from 20:00 he is dead on all 40 seeds. He must wake once, by about 02:30, or 01:45 on the worst wind side.
+2. **O20 leaves out two weak points of its page.** All four logs at once still burn out too early. It is also not shown that four logs give the same heat, or fit under the bed.
+3. **O20 rests on a burn time that the game does not have.** The 7 minutes for a load of logs are decided, but in the code a log burns about 50 minutes (the same page, 3b). The line should say so.
+4. **O21 stands inside "say yes to O to take all my picks", and the Lead holds it.** One yes to the group would answer a held question. The page keeps the two other held lines out. This one should be kept out too, or be excepted in that sentence.
+5. **O21's picture shows the plan he rejected.** `SYS-CLIMB-1_sheet.png` is titled "The two cliffs", with a first cliff, a second cliff for gear only, and a gate. On 24 December he said no to closed cliff lines and planned hand ways ("This is too hand made"). The line needs another picture, or a warning.
+6. **O21 leaves out the heavy pack and the blizzard.** With the pick, the same climb costs 50 with a pack over 500, 36 in a blizzard and 72 with both. Over 500, rest gives nothing back, so "he must rest on the way" is true only up to 500.
+7. **O20's picture still shows a pistol in the small wreck.** On 25 December he decided that there is no pistol and that the rifle lies at the crash. The page's own Dropped table says so.
+
+**Holds up**
+
+- 101 lines, no number twice, 79 to ask now and 22 later.
+- F5: the 10, and the 5 to 10 s, agree with SYS-WATCH-1 and its picture. `DECISIONS.md` lists it as open, so asking is right.
+- O20: "about every 75 seconds" and "changes the eight thin pieces that you approved" agree with the page.
+- O21: 25 against 13 agrees with the page, and it does say that every steep hill gets dearer.
+- G4, O9, F3, H1, H5, K1, E1, the Dropped table, weak point 6 and the 35 degree line are mended as I asked.
+
+**Not checked:** the sums behind the three pages, and the 98 older lines beyond the changed ones.
+
+**For the Lead:** does O21 go out at all while you hold sys-climb-1?
+
+---
+
+## Older check
+
+### Check: SYS-CARDS-1, the 98 waiting questions as card items
 
 **PASS WITH NOTES.** The list matches its source pages. Mend points 1 to 6 before the cards go out, because in those lines he would not see what his yes changes.
 
