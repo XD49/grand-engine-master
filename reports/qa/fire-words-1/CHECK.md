@@ -1,4 +1,32 @@
-# Check: FIRE-WORDS-1, three hull walks on the new count (Coder 2)
+# Check: FIRE-WORDS-1, five burns at the game's wood life (Coder 2)
+
+**PASS WITH NOTES as a report. The words are not ready: all five gates are red.** The page's numbers match the logs, and it says plainly what is wrong. But the "over 130 min" reaches further than the page says.
+
+Checked at `949976110`, 26 Dec (burns on `ee75a0443`), park read to add 429. I read all five gate logs and ran `fit5.py` on the stored small fires. I ran no Unity.
+
+1. **"Over 130 min" is not only on two fresh logs. The four-log fire behind walls counts 130.7 min in all five runs.**
+   - Check 3 passes in runs 2 to 5 on that answer. No run burnt such a fire to its end: every long burn had the upwind wall gone.
+   - So "Lasts the night" on a well fed walled fire is unproved in length too. It may be true.
+   - The new gate (`0e72c4671`) burns only two logs, in a calm and at 6 m/s. It will not settle the four.
+2. **The flip shows in run 1 already at dusk.** The same two logs were counted at 9.1 min behind the walls and 17.5 min in the open wind of 6 m/s. More wind gave a longer count. Runs 3, 4 and 5 say 2.4 min there. The page does not name it.
+3. **The slow single step is not one event.** The longest single step was 2.51, 8.60, 2.76, 1.16 and 2.82 ms. In four of five runs one step alone breaks the 2.5 ms limit, so a smaller share of the frame cannot mend it. The page and the message name only the 8.6.
+4. **The silence is longer than the page says.** Point 7 says "up to 1.4 s". These five runs give 2.10, 2.27, 2.75, 2.32 and 2.43 s. It is still the forced case only; walking up is 0.0 s in all five.
+5. **Check 7: the page tells only the runs that went red.** In runs 1 and 4 the first words at half power were "Will not last the night", on fires that burnt 12 and 20 min past the dawn at 29.0. By the page's own reading of this check, those words were too gloomy. That is the safe side, but it is not said.
+
+**Holds up:**
+- The table of five: +7, -4, +16, -17, +25 %, and within 3.2 % with the wood moved as it moved.
+- 0.87 is the largest full percent with none of the five over 10 % long: 9 % long, 27 % short at worst.
+- The margin table comes out the same: 16 of 479 and 11 of 174 with 10 %, 0 and 11 with 15 % for two minutes. The price of 12.6 and 13.2 min too. The page says these are a fit, not a proof.
+- Check 4 is wrong, not the words: every fire burnt past the dawn at 29.0 min.
+- No errors logged in any run.
+
+**Not proved:** that the distance of the logs makes the flip. The page says so. An older run did show jumps of up to 153 s from logs settling by 2 to 9 cm (page, point 9).
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, three hull walks on the new count (Coder 2)
 
 **Read again at `511a3b176`, 26 Dec:** the page now says that the cold dry 20 cm log has no measure. Settled.
 

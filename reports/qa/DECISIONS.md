@@ -9,6 +9,9 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| A post must stand in the ground to be stable, like Valheim. A foundation block comes later. On paper only so far (SYS-POSTS-1). | one-building-kit, park add 429 |
+| An easier first night is accepted. A fire in a shelter is the reward of a built home. The 5 to 6 wood trips of 22 Dec are no longer forced by the burn rate. | first-night-fire-and-shelter, park add 429 |
+| Smoke must find its way out, like Valheim. On paper only so far (SYS-SMOKE-1). | first-night-fire-and-shelter, park add 429 |
 | Building on slopes uses posts and steps together, for the daughters and for the player. Digging flat is the player's free choice. "I agree with post and step together and digging is player free choice". OPEN: the steepest slope, post length and weakness, cost. No code until he has played the combined world. | one-building-kit, park add 427 |
 | A roof keeps falling snow off everything under it: fire, stored wood and ground. A world rule, not a hull rule. "Yes.. and that is how roof work everywhere". Not said: snow the wind drives in from the side. | first-night-fire-and-shelter, park add 425 |
 | Wood does not burn faster to make the night harder. "Dont make wood burn faster". | first-night-fire-and-shelter, park add 425 |
