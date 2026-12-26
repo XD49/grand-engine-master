@@ -416,7 +416,7 @@ Attention,att.home,tab,"At home, while no raid runs",5,each minute,raid-tables-1
 Attention,att.floor,tab,This near a thawing core it never falls under the number the siege began at,100,m,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
 Attention,att.look,tab,At this much attention the light comes looking,20,of 100,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'","The same number as level 1. A formula on the sheet, not a second number",no
 Attention,att.factory,tab,A running factory at home raises it by,,each minute,raid-tables-1/ATTENTION-1.md,MISSING,"Progress, but also home. A question for the director",no
-The dead,dead.most,tab,"Bodies the game keeps at once, at most",800,bodies,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'","CORPSE-COUNT-1, about, on a noisy PC. About 400 with heavy models. The code today draws 384",no
+The dead,dead.most,tab,"Bodies the game can show in one picture, at most",800,bodies,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'","CORPSE-COUNT-1, about, on a noisy PC. About 400 with heavy models. The code today draws 384",no
 The dead,dead.hauler_after,tab,It comes this long after dark,2,minutes,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
 The dead,dead.hauler_least,tab,It goes only to a place with at least this many bodies,20,bodies,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
 The dead,dead.hauler_rate,tab,Bodies it takes,20,each minute,raid-tables-1/THE-DEAD-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no

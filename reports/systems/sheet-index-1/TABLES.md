@@ -523,7 +523,7 @@ Made by `build.py` from `index.py`. Do not edit by hand.
 
 | Key | Name | What | Value | Unit | Page | Mark | Words or note | In game |
 |---|---|---|---|---|---|---|---|---|
-| `dead.most` | tab | Bodies the game keeps at once, at most | 800 | bodies | THE-DEAD-1.md | STAND-IN, Systems' | CORPSE-COUNT-1, about, on a noisy PC. About 400 with heavy models. The code today draws 384 | no |
+| `dead.most` | tab | Bodies the game can show in one picture, at most | 800 | bodies | THE-DEAD-1.md | STAND-IN, Systems' | CORPSE-COUNT-1, about, on a noisy PC. About 400 with heavy models. The code today draws 384 | no |
 | `dead.hauler_after` | tab | It comes this long after dark | 2 | minutes | THE-DEAD-1.md | STAND-IN, Systems' | Systems' stand-in from the page | no |
 | `dead.hauler_least` | tab | It goes only to a place with at least this many bodies | 20 | bodies | THE-DEAD-1.md | STAND-IN, Systems' | Systems' stand-in from the page | no |
 | `dead.hauler_rate` | tab | Bodies it takes | 20 | each minute | THE-DEAD-1.md | STAND-IN, Systems' | Systems' stand-in from the page | no |

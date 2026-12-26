@@ -7,7 +7,7 @@
 ## Answer
 
 - **One person with a rifle fits under 800,** in every raid and every day I counted.
-- **With final models the limit is about 400, and that is tight.** One raid fits. Three tier 2 sieges reach 403, if half his shots hit and all three fields are in one picture. That is the worst case.
+- **With final models the limit is about 400, and that is tight.** One raid fits. Three tier 2 sieges reach 403 to 419, if half his shots hit and all three fields are in one picture. That is the worst case.
 - **Four players break 400 in one tier 2 siege,** and come near 800 inside a daughter foundry.
 - **Turrets can break 800.** They need fuel and no rounds, so they can kill all that comes. Then the ground is full after 7 minutes, or after 4 with final models.
 - **The rounds he carries are the real limit,** not the length of the raid. 800 costs him about 3,900 to 7,500 rounds, which is 87 to 167 magazines.
@@ -24,7 +24,7 @@
 7. **Turrets are not in the count.** I only show what happens if every machine that is sent dies.
 8. **Nobody has said how far apart sleepers will lie.** So I cannot say how often three battlefields are seen at once.
 9. **800 and 400 are bodies in the picture, not bodies loaded.** CORPSE-COUNT-1 had all of them in the camera's view. Bodies behind him should cost less, but nobody has measured it.
-10. **Tier 2 is counted with tier 1 health and gun.** The rules to try are health x1.3 for each tier and a gun step of x1.7. With both, a tier 2 siege leaves 89 to 118 bodies, not 86 to 113. With the health alone it is 73 to 100.
+10. **Tier 2 is counted with tier 1 health and gun.** The rules to try are health x1.3 for each tier and a gun step of x1.7. With both, a tier 2 siege leaves 89 to 118 bodies, not 86 to 113. With the health alone it is 73 to 100. Three such sieges weigh 419 with both, not 403. `bodies.py` prints this as part 6.
 
 ## 1. Bodies a minute
 
@@ -63,7 +63,7 @@ It comes once each night, so there are 30 minutes between two visits. The number
 |---|---|---|---|---|---|
 | One tier 1 siege | 57 | 71 | 133 | Yes | Yes |
 | Three tier 1 sieges | 170 | 213 | 399 | Yes | Yes, by 1 if all die |
-| Three tier 2 sieges | 304 | 403 | 669 | Yes | **No, over by 3 at 1 in 2** |
+| Three tier 2 sieges | 304 | 403 | 669 | Yes | **No, over by 3 at 1 in 2,** and by 19 with the tier rules |
 | Four visits to one daughter, 7 magazines each | 130 | 266 | Not possible with those rounds | Yes | Yes |
 | 10 minutes, rounds without end | 331 | 542 | 1,180 | **No, if all die** | **No, at 1 in 2** |
 | Four players, one tier 1 siege | 226 | 285 | 532 | Yes | **No, if all die** |

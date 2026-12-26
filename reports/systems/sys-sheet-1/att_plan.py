@@ -37,7 +37,7 @@ DEAD:[
 ("1. The bodies",[
  (None,"A killed machine does not vanish. Its body is the loot","yes","",D,"Decided on 26 December. Today a body sinks away after 8 seconds."),
  (None,"The loot lies until","night","",D,"Decided on 26 December, when the hauler takes it. What the hauler does not visit lies on: Systems' stand-in, below. Whether scavengers may take some by day is still asked."),
- ("dead.most","Bodies the game keeps at once, at most",800,"bodies",S,"Small machines, about, measured on a noisy PC (CORPSE-COUNT-1). About 400 with models as heavy as the final ones may be. The code today draws 384."),
+ ("dead.most","Bodies the game can show in one picture, at most",800,"bodies",S,"In small machines, about, measured on a noisy PC (CORPSE-COUNT-1). About 400 with models as heavy as the final ones may be. The code today draws 384. More may lie out of his sight."),
  (None,"Over that, far bodies are drawn cheaply first, and no body goes","yes","",S,"Bodies stay (decided). See SYS-BODIES-1.")]),
 ("2. The hauler: a colossus that collects the bodies",[
  (None,"It comes only at night, and collecting never makes a raid stronger","yes","",D,"Decided on 26 December. Losing the loot is the only cost."),

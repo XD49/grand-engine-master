@@ -100,4 +100,9 @@ if __name__=="__main__":
     for d in (19,45,90,160,180,200,250,300,400):
         T=[x[0] for x in nights(d,200)]; f=lambda L:next((i+1 for i,x in enumerate(T) if x>L),None); out["nights"][d]=(f(343),f(686),T[:30]); print("  ",d,f(343),f(686),"day 10:",round(T[9]))
     print("   three places at once, all bodies, day 10 and 30:",{d:(round(nights(d,30,3)[9][1]),round(nights(d,30,3)[29][1])) for d in (30,45,53,60,90)})
+    print("6. TIER 2 SIEGE with the tier rules to try, 765 rounds: bodies, weight, weight of three"); base=dict(HP)
+    for t,x in (("health x1.3",1.3),("health x1.3, gun x1.7",1.3/1.7)):
+        HP.update({k:v*x for k,v in base.items()})
+        for h in (.25,.5): q=many(h,"siege2",rounds=765); print(f"    {t:22} hits {h:.2f}: {q['n']:.0f} {q['w']:.0f} {q['w']*3:.0f}")
+    HP.update(base)
     if len(sys.argv)>1: json.dump(out,open(sys.argv[1],"w"))
