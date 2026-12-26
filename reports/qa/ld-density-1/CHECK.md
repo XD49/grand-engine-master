@@ -1,4 +1,37 @@
-# Check: LD-DENSITY-1, round two: the corrected walks and the spread landmarks (Level Designer)
+# Check: LD-DENSITY-1 on the new places, with the fog row and the worse walks (Level Designer)
+
+**PASS WITH NOTES.** The fog row and the count of the worse walks are right. The page still does not say that the middle climb gained almost nothing, and the director's own number for how often something is in sight is still missing.
+
+Checked at `4803993d9`, 27 Dec, park read to add 471. I counted from the Level Designer's stored runs with my own code. I opened all four pictures small, for seed, titles and numbers. Study land, not the game.
+
+1. **The middle climb is not on the page.** Its longest stretch with nothing goes from 19.3 to 18.8 minutes. The walks outward go from 25.4 to 15.1. 39 % of the climbs still have more than 20 minutes. The page now says that 14 of the 27 worse walks are climbs, but the big table still mixes both kinds.
+2. **A decided number is still missing** (my old note 4). "Something he can explore is in sight about 60 to 70% of the time" (DECISIONS.md, from beat-rule-and-terrain-v2-12-14). He is within 400 m of a landmark for 16 % of a walk before and 36 % after. That is not the same as in sight, and small things are not in it. The page should say how the two fit.
+3. **Little room does not tell the worse climbs from the others.** The 18 % and 43 % are the middle of all climbs and all outward walks, but they stand under "The walks that got worse". For the worse ones I get 18.5 % and 37 %. So room explains why climbs are hard to fill. What the 27 share is the landmark that was moved away.
+4. **"They do little for the climbs" is half right.** With 36 wrecks the middle climb falls from 18.8 to 13.5 minutes. The climbs over 20 minutes hardly change, 39 to 35 %. Seed 36 stays at 49 minutes even with 48 wrecks.
+5. **The fog row stops at 15 minutes.** Over the whole walk, 32 % of walks pass nothing in day fog, and 66 % before the change. The page calls the fog row the one to judge by, so this belongs beside it.
+6. **Moving alone made 54 of 294 walks worse and 125 better.** The page gives only the end result, 27 worse.
+7. **The walk strip is still average for 24 only** (my old note 8). With 16 it shows 0 %, where the average is 21 %. With 32 it shows 54 %, where the average is 38 %.
+
+## Holds up
+
+- First 15 minutes: nothing passed on 55 % of walks before and 3 % after on a clear day, 87 % and 54 % in fog. Measured from a daughter's wall instead of her middle, my rougher fog count gives 54 % too.
+- 27 of 294 walks are worse, on 23 lands. 14 of them are climbs, out of 49 climbs. All 27 lost a landmark: 20 natural ones, 10 nests, 5 rebel bases.
+- Seed 36: 5 minutes before, a hot vent at minute 19, nothing from minute 21 to 70 now, ground of 49 degrees in the middle, half of it needs the hands, 11 % room.
+- 21 walks are over 30 minutes, and 20 of those run to the end.
+- Longest stretch 24, 20, 16 minutes. Over 20 minutes: 63, 50, 30 %.
+- 12 running, 6 crippled, 6 dead on all 49 seeds. The nearest daughter is The Cut and runs on every seed.
+- 43 of the 49 lands do better than seed 29. The pictures show seed 29, whose places did not change.
+- My old notes 2 and 7 are mended. Note 5 is note 6 here.
+
+## Not checked
+
+The free sight, the patrol rows, the wreck places on the ground, and the Valheim and Factorio lines. I did not run the land tools again.
+
+---
+
+## Older check
+
+### Check: LD-DENSITY-1, round two: the corrected walks and the spread landmarks (Level Designer)
 
 **PASS WITH NOTES.** The walk numbers now hold. I counted them again from the stored walks with my own code. But the page does not say that the walk up gained nothing, and it does not compare itself with the director's own number for how often something is in sight.
 
