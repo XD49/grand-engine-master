@@ -1,4 +1,19 @@
-# Check: LOOK-THROUGH-1, the look-through mend alone on the trunk (Coder 5)
+# Check: LOOK-THROUGH-1, the page mends (Coder 5)
+
+**PASS WITH NOTES.** All seven notes are on the page. Two sentences still need a change.
+
+Checked at `dcdb8e351`, 27 December, park read to add 478. Only the page changed; the code is that of `5710ee96d`.
+
+1. **Weak point 4 now says "the mend moved the camera there" (seed 1, turn 0). That is not shown.** Nothing was looked through in that turn before the mend either, so there was nothing for the mend to take away. It may only be a difference between two runs.
+2. **"Standing in the hull, in most turns the hull wall behind him is drawn see-through" still stands** in the paragraph on what the director would see. It goes against the corrected weak point 3. It should say: after a moment in the air inside the hull.
+
+Still owed before a merge: the climb parts, once on this branch.
+
+---
+
+## Older check
+
+### Check: LOOK-THROUGH-1, the look-through mend alone on the trunk (Coder 5)
 
 **PASS WITH NOTES.** At his hull place nothing is looked through any more, on all five seeds. The page explains wrongly what starts the fault, and one sentence is wider than the runs.
 

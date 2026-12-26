@@ -1,4 +1,33 @@
-# Check: HULL-CAM-1 round 5, the shoulder hold and what stops him (Coder 5)
+# Check: HULL-CAM-1 round 5b, what stops him on seed 1 (Coder 5)
+
+**PASS WITH NOTES. The new run names what stops him: the free climber holds the wedge in the hull's mouth. The camera is still not ready to merge.**
+
+Checked at `623b08947` (`survival/hull-cam-1-r2`), 27 December, park read to add 478. I read the page changes, the probe change, the new log and the free climber's code. I ran no Unity.
+
+1. **This is probably in the play branch too, and the page does not say so.** `survival/sleeper-1` at `4ec04a121` has the same setting (`slope: 1`, no gear needed), and its free climber differs in one file by a few lines. Nobody has run this walk there.
+2. **It looks like the same kind of hang that Coder 6 is mending in HANG-PORT-1.** Both are W held, free climber on, no way on. The page does not name that job. Whether that mend also frees him on this wedge is not run. Two people should not mend it apart.
+3. **The state is proved, the reason inside it is not.** The note "no hold that way" is written when the climber finds no hold to the side he is asked to go. The log does not say why it finds none there.
+4. **Two of the ten stops have a swarm machine in front of him,** 0.81 m and 0.49 m ahead (round 2, legs 1 and 2). The page names only the one in the older run. The other eight have nothing in front, so the swarm is not the common cause.
+5. **How he gets free is not tried,** as the page says. For HANG-PORT-1 the answer on slopes was left Ctrl, but that was not tested in the hull's mouth.
+
+**Holds up**
+
+- Ten stops of ten: the climber is on in every counted frame, 383 to 491 of them. Hands, refused, scramble and exhausted are all 0. Stamina is 98 or 99.
+- He reached 1 of 6 along the rig's way in both forms, and 2 of 2 on the straight walk.
+- All nine of my notes on round 5 are answered on the page. The biggest camera moves match.
+
+**Not proved:** the climb parts after the shoulder mend, aiming from the left shoulder, a built shelter, an overhang.
+
+**For the Lead**
+
+- Someone must own the hang in the mouth: Coder 5 (it is in the free climber's files) or Coder 6 with HANG-PORT-1.
+- One run of this same walk on the play branch, with and without Coder 6's mend, would show if the director can meet it and if it is already solved.
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1 round 5, the shoulder hold and what stops him (Coder 5)
 
 **PASS WITH NOTES for the shoulder mend. The cause on seed 1 is not proved. The camera is still not ready to merge.**
 
