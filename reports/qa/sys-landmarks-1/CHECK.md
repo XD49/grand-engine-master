@@ -1,4 +1,29 @@
-# Check: SYS-LANDMARKS-1, version 4
+# Check: SYS-LANDMARKS-1, version 5
+
+**PASS WITH ONE NOTE. I counted all 49 lands with my own script. Every state number I counted is right.**
+
+Checked at `a1a6ffaa2`, 27 Dec, park read to add 462: every changed line, the picture, the Level Designer's `dl7` data. Paper only.
+
+1. **The page does not say where "two bases on each land" comes from.** The `dl7` files it names hold four bases over daughters on each land: 98 over struck ones and 98 over running ones. Two is the Level Designer's table after the spreading (`ld-density-1/README.md:98`). The last part of the page still says 196. Say which step each figure is from. None looks on a dead daughter either way.
+
+**Holds up:**
+- 12 running, 6 crippled, 6 dead on every land. My states equal the stored ones for all 1,176.
+- Every cell of the table by tier and type, with least, middle and most.
+- **Boss order:** both types counted, 18, 21 and 9 lands. No choice of running tier 2 daughters gives more than 9.
+- Still Lake later than Great Step on 30 lands, Lone Hill later than Closed Bowl on 27.
+- **If only the first boss of each tier counts, the order holds on all 49, for all four tiers.**
+- 39 without rail on 25 lands: 25 starved on 19 lands, and 14 on 13 lands that run by their masts, 9 in tier 3 and 5 in tier 4. Each is the only one of her type. The nearest The Cut always has rail.
+- Walks, 34 of 147 dead among the nearest three, 46 lands with a dead tier 2 daughter.
+
+**For the Lead:** the decision only says "Bosses are met in order of distance from the start" (DECISIONS.md:86). It does not say whether the first of each tier is enough. That goes on the card you already owe the director.
+
+**Not checked:** the counts of heights that see a daughter (`lookouts.py`), and the rows for "the second" and "the farthest" with my own script. Their own script prints 4, 8 and 1 for the second.
+
+---
+
+## Older check
+
+### Check: SYS-LANDMARKS-1, version 4
 
 **PASS WITH ONE NOTE.** All six notes on version 3 are taken in, and the new numbers are right. Every count must still be made again on the Level Designer's new places, and the page says so.
 

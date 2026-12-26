@@ -1,4 +1,25 @@
-# Check: PIT-DROP-1, a new red after my PASS (Coder 2)
+# Check: PIT-DROP-1, a monster dragging a stick (Coder 2)
+
+**PASS WITH ONE NOTE. The open point on the monster is closed: with the mend the stick no longer lies behind the jaws.**
+
+Checked at `e536814aa`, 27 Dec: the page change, `monster_drag.txt`, the probe, `WoodBodies.cs`. I ran no Unity.
+
+1. **"All checks of the gate pass in all three runs" (in the message) is not shown.** The file keeps only the line of check 4 for each run, and that passes. The run without the mend also has no line after frame 8397. The two others go on to frame 15,000 and beyond. Either that run ended early or the file was cut. The page itself claims only check 4, which is right.
+
+**Holds up:**
+- Without the mend, woken: 5 sticks, all behind, 0.36, 0.36, 1.23, 1.47 and 1.46 m; 19 later slips, the most 0.16 m.
+- With the mend, woken: 6 sticks, none behind, no slip. As the game has it: 5 sticks, 2 awake by themselves, none behind.
+- The page says itself: one run each, and the jump of over a metre to the jaws in one frame is still there (Coder 4's code).
+
+**Still open:** bearing -110, hot and not lit.
+
+Also read: `18de41a87` on the fire-words page. The "all the slope fire" text now names the second fire. Right.
+
+---
+
+## Older check
+
+### Check: PIT-DROP-1, a new red after my PASS (Coder 2)
 
 **PASS WITH NOTES. This replaces my PASS.** The mend helps, but bearing -110 is not settled.
 
