@@ -5,7 +5,7 @@ Branch `survival/wind-rays-1`. **Not merged.** The switch (`GridWoodSnow.SpreadR
 ## The version to judge: places / 18 a step, oldest first (Lead, 12-26)
 
 **No answer was older than 1.9 s in any of 13 nights (the limit is 2 s), and the worst step of the rays falls to a fifth to a half of what it was. But one
-condition is NOT met: on one night made to be on the edge, "does the fire last the night" came out different at 1 of 120 counts.**
+condition of the first wording is NOT met: on one night made to be on the edge, "does the fire last the night" came out different at 1 of 120 counts.**
 
 Weak points first:
 1. **The answer differed once: edge night 4, at 125 s, and the time left with it by 484 s.** Asking in every step gives the same answer as the spread rays
@@ -159,9 +159,14 @@ On the mean the cost is the same (0.02 to 0.03 ms a step; 0.23 on the wide pile)
 
 ## Ruling (Lead, 12-26)
 
-Take it if: no answer is older than 2 s; never a different "lasts the night"; the time left within one step of the count (4 s). Then it goes to `survival/build-1`
-only, after the Checker's pass and after the director has played. **The first holds. The other two hold on the nine ordinary nights, not on the edge nights.
-The Lead decides.**
+First wording: no answer older than 2 s; never a different "lasts the night"; the time left within one step of the count (4 s). The last two were not met on
+the edge nights. **Read again by the Lead: no more different than the game itself asked 1 s later. By that it is met, if the Checker agrees with the counts.**
+The switch stays OFF until the Checker's pass and until after the director's first play; then `survival/build-1` only.
+
+**Still RED, both open:** the first step after a load asks all places at once (up to 20 ms at 102 places); one whole fire step of 20.8 ms on edge night 3 that
+nobody has explained.
+
+**Asked, not measured yet:** on an edge night, how often do the words he SEES turn back and forth while he looks at the fire for five minutes?
 
 **A burning wall of the player's building, as the game is (worked out, not run):** the rays go by 1 m squares of ground under the
 wood, not by pieces, so 40 to 80 pieces stacked in one 5 m wall ask 5 to 12 squares: about 1 to 2 ms in one step (0.17 ms a square on the
