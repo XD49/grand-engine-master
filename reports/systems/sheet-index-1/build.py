@@ -6,10 +6,11 @@ T,C2=I.T,I.CODE2; assert not I.BAD,I.BAD; H=I.HERE
 order=["World","Cold","Fire","Food","States","Player","Pack","Guns","Finds","Building","Crafting","Gear","Enemies","Tiers","Patrol","Sleeper","Raid","Raid curve","Watcher","Attention","The dead","Ice"]
 ms=[I.DEC,I.LEAD,I.SYST,I.CODE,I.MISS]; c=Counter((t["table"],t["mark"]) for t in T); S=[sum(c[o,m] for o in order) for m in ms]
 N=Counter(t["name"] for t in T); G=Counter(t["in_game"] for t in T); V={t["key"]:t["value"] for t in T}
-X={d["key"]:d["value"] for d in C2}
+nm2=sum(1 for d in C2 if d["named_on"]); X={d["key"]:d["value"] for d in C2}
 # list 1: (what, one place, other place, which the index holds and why)
 L1=[
 ("Wind on high ground","Decided: +0.05 m/s a metre from 20 to 50 m, then flat","The game: +3.3% each 10 m, up to double","Both rows, marked. The game waits for the decided one"),
+("Thaw of the first sleeper","The crash world: 120 s","SwarmSleeper.cs and the siege scene: 180 s","120"),
 ("A log burns for","Decided: 7 minutes","The sheet's own rule today: about 57 minutes","7"),
 ("Rifle magazines he can carry","Decided: no cap, 6 in a place","The sheet: 6 in all, and 'not built'. It is built","No cap. The row `rifle.most_spare` goes"),
 ("Magazines at the sleeper","The sheet and the game: box of 10","A case stops filling him at 6","Both. They are two rules, but he can meet them as one"),
@@ -46,13 +47,13 @@ Paper only. No number was changed and the Google sheet was not touched. Tier 1 o
 
 ## Weak points first
 
-1. **Only {S[0]} of {len(T)} numbers are the director's.** {S[1]+S[2]+S[3]} are stand-ins and {S[4]} do not exist at all.
+1. **Only {S[0]} of {len(T)} numbers are the director's.** That counts rows, not decisions: the one-in-five rule fills three rows and the flashbang's price two. {S[1]+S[2]+S[3]} are stand-ins and {S[4]} do not exist at all.
 2. **{S[3]} numbers were never anyone's decision.** They stand in the game's code and nobody has said yes to them. I count them as stand-ins and mark them apart.
 3. **{notgame} of the director's {S[0]} are not in the crash world.** Some run in a playground only. The rest are not built.
 4. **The game does not have the wind curve he decided.** It still uses an older rule. Before this job I had not seen that.
 5. **{N['new']} names are my proposals.** The loader's list does not have them. The loader coder may rename them, but once.
 6. **The list from the code is not complete.** It holds {len(C2)} numbers that I judge he can feel. The code has hundreds more, for pictures, sound and sizes of things.
-7. **"On no page" is a text search.** I searched the Systems pages for the code's own name of the number. A page could speak of it in other words.
+7. **No page owns those {len(C2)}, but {nm2} are quoted on one.** I found those by reading and searching the Systems pages for words. Another page may still quote more of them.
 8. **A test scene can hold its own value.** I give the value of the crash world's code. One scene has 2.5 for the weak spot, not 2.
 9. **Nothing was run in Unity.** "In the game" means that the number is in the code or the settings of that version.
 
@@ -87,11 +88,11 @@ Each row has a table, key, value, unit, source page and mark. Four more columns 
 - The rifle magazine is `rifle_mag` in the pack and `magazine` elsewhere.
 - Cloth is called `scrap` in the code, and scrap metal is another thing.
 
-## List 2: in the game's code, on no page ({len(C2)})
+## List 2: in the game's code, owned by no page ({len(C2)})
 
-These stand in the game today. Nobody has chosen them on a page. The second patrol is there but switched off.
+These stand in the game today. Nobody has chosen them. {nm2} are quoted on a page, which only repeats what the code does. The other {len(C2)-nm2} are on none that I found. The second patrol is there but switched off.
 
-{tb(["Proposed key","What","Value","Unit","Where","Note"],[[f"`{d['key']}`",d['what'],d['value'],d['unit'],f"`{d['where'].split('/')[-1]}`",d['note']] for d in C2])}
+{tb(["Proposed key","What","Value","Unit","Where","Quoted on","Note"],[[f"`{d['key']}`",d['what'],d['value'],d['unit'],f"`{d['where'].split('/')[-1]}`",d['named_on'],d['note']] for d in C2])}
 
 **Three that matter most, in my view:**
 
@@ -105,13 +106,14 @@ These stand in the game today. Nobody has chosen them on a page. The second patr
 - Tier 2 and up, except the three steps on the tab Tiers.
 - Weapon modifiers' first shares of 19 December. CRAFT-1 and SYS-GEAR-1 do not use them.
 - Costs that the sheet counts by itself. A counted number needs no row.
+- Numbers of the land, which are the Level Designer's: size of the world, tiers and sub-biomes, bare fields up to 170 m, sleepers 30° apart, the small wreck at 80 to 110 m.
 - Numbers for pictures, sound and the size of things.
 
 ## For the loader coder
 
 - Take the rows with the name `on` first. They are what the loader reads today.
 - An empty value means MISSING. Do not fill it with 0.
-- `rifle.most_spare` goes away as a cap. The code still uses it to top him up at a case, and that part is now `crash.case_fills_to`.
+- `rifle.most_spare` has the value `no cap`. Do not load it as a number. The code still uses its own 6 to top him up at a case, and that is the row `crash.case_fills_to`.
 - `att.look` is a formula, the same number as level 1. `big.every` repeats the Raid curve. Neither should become a second number to tune.
 
 ## Questions for the director
@@ -122,7 +124,7 @@ None that must be answered now. The {S[4]} missing ones come up with the pages t
 
 ## How it was checked
 
-`python -B index.py` stops if a key comes twice, a decided row has no source, a named note or page is missing, or a value from the code differs from the code. For many page rows it also looks for the value on the page. The rows that skip that search were copied by hand or come from the sheet's own scripts.
+`python -B index.py` stops if a key comes twice, a decided row has no source, a named note or page is missing, a quoted line is not on its page, or a value from the code differs from the code. For many page rows it also looks for the value on the page. It does not check that a memory note says the number. The Checker read all the decided rows against the notes. List 1 is written by hand. The rows that skip that search were copied by hand or come from the sheet's own scripts.
 """
 open(H+"/SHEET-INDEX-1.md","w",encoding="utf-8",newline="\n").write(md)
 t2="# SHEET-INDEX-1: the rows as tables\n\nMade by `build.py` from `index.py`. Do not edit by hand.\n"
@@ -135,6 +137,6 @@ bars="".join(f"<tr><td style='width:150px'>{o}<td style='width:50px;text-align:r
 key="".join(f"<div class=c style='border-color:{col[i]}'><b style='font-size:40px'>{S[i]}</b><div class=t>{nm[i]}</div></div>" for i in range(5))
 sys.path.insert(0,I.SYS+"/raid-tables-1")
 src=open(I.SYS+"/raid-tables-1/pictures.py",encoding="utf-8").read(); css=src.split('CSS="""')[1].split('"""')[0]
-open(H+"/sheet-index-1.html","w",encoding="utf-8").write(f"""{css}<h1>Who chose the {len(T)} numbers of the balance sheet</h1><div class=g style="margin:8px 0 22px">Tier 1. Counted from the pages and the code, not played. Another {len(C2)} numbers are in the code and on no page.</div>
+open(H+"/sheet-index-1.html","w",encoding="utf-8").write(f"""{css}<h1>Who chose the {len(T)} numbers of the balance sheet</h1><div class=g style="margin:8px 0 22px">Tier 1. Counted from the pages and the code, not played. Another {len(C2)} numbers are in the code, and no page owns them.</div>
 <div class=r>{key}</div><h2>Table by table</h2><table><tr><th>Table<th>All<th>Numbers by who chose them</tr>{bars}</table>""")
 print(S,len(T),notgame,len(L1),len(C2),mx)

@@ -18,6 +18,7 @@ World,height.wind_from_m,new,Wind grows from this high over the valley floor,20,
 World,height.wind_per_m,new,"... by, each metre",0.05,m/s,sys-cold-gate-1/SYS-COLD-GATE-1.md,DECIDED,"His answer to card sys-cold-gate-1, DECISIONS (24 Dec). The game still has another rule",no
 World,height.wind_to_m,new,... up to,50,m,sys-cold-gate-1/SYS-COLD-GATE-1.md,DECIDED,"His answer to card sys-cold-gate-1, DECISIONS (24 Dec). The game still has another rule",no
 World,height.wind_now_share,new,"Today's rule: the wind grows, each 10 m up, by",0.033,share,sys-climb-1/SYS-CLIMB-1.md,"STAND-IN, the game's code",The decided curve takes its place. Until then this is what he feels,yes
+World,height.wind_most_x,new,Today's rule: the wind grows to at most,2,times,code only,"STAND-IN, the game's code",Goes away with today's rule,yes
 Cold,cold.rate,on,Warmth lost each second for each degree under 0,0.104,points,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, Lead's","The Lead's order COLD-ZERO-1, memory/cold-zero-rule. The rule is the director's, this number is not",yes
 Cold,cold.health_drain_x,on,"At warmth 0, health falls this many times as fast",1.5,times,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
 Cold,cold.health_back,on,Health that comes back each second,0.67,points,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
@@ -82,6 +83,8 @@ States,oil.wears_off_s,new,Oil wears off after,90,seconds,sys-state-1/SYS-STATE-
 States,frost.drain_x,new,"Frostbite: cold takes health faster, times",1.5,times,sys-state-1/SYS-STATE-1.md,"STAND-IN, Systems'",From the page,no
 States,wet.chill_c,new,Soaked: feels colder by,15,°C,sys-state-1/SYS-STATE-1.md,"STAND-IN, the game's code",In the ice playground,playground
 States,move.dive_stamina,new,A dive costs,18,stamina,sys-state-1/SYS-STATE-1.md,"STAND-IN, the game's code","In the game today, read by the page",yes
+States,stone.big_health,new,A big falling stone takes,60,health,sys-env-1/SYS-ENV-1.md,DECIDED,"60 of 100, memory/realistic-world-free-player",no
+States,oil.can_l,new,The oil can holds,10,litres,sys-env-1/SYS-ENV-1.md,DECIDED,memory/realistic-world-free-player,no
 Player,fall.at_2m,new,A fall of 2 m takes,10,health,memory note only,DECIDED,memory/floor-and-structure-decisions-12-20,yes
 Player,fall.per_m,new,Each metre more takes,10,health,memory note only,"STAND-IN, Lead's",DECISIONS names it the Lead's number,yes
 Player,jump.high_m,new,Jump: height,0.51,m,memory note only,DECIDED,"'try add just more air time first', memory/climb-play-verdict-12-22",yes
@@ -174,7 +177,7 @@ Guns,rifle.rounds_per_s,on,Rounds a second,10,rounds,sys-sheet-1/SYS-SHEET-1.md,
 Guns,rifle.magazine,on,Rounds in a magazine,45,rounds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
 Guns,rifle.reload_s,on,Reload,2,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
 Guns,rifle.start_spare,on,Spare magazines that come with the rifle,1,magazines,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"'about two magazines' with the one in the gun, memory/story-v5-rebel-crash",yes
-Guns,rifle.most_spare,on,The most spare magazines he carries,6,magazines,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"No cap: 'as many as the stack can take', memory/magazines-in-the-pack. So this row goes away. The code still uses it as the case's top-up",yes
+Guns,rifle.most_spare,on,The most spare magazines he carries,no cap,magazines,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"No cap: 'as many as the stack can take', memory/magazines-in-the-pack. This row goes away as a limit. The code's 6 is now the row crash.case_fills_to",yes
 Guns,axe.damage,on,"Axe, one hit",30,health,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
 Guns,pack.magazines_per_slot,tab,Magazines in one pack slot,6,magazines,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"'Agree to all.', memory/magazines-in-the-pack",yes
 Finds,crash.ammo_cases,on,Ammo cases at the crash,5,cases,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"The five cases stay, DECISIONS (24 Dec, ammo box row)",yes
@@ -253,7 +256,7 @@ Gear,gear.gun2_metal,tab,"Second gun, plain: metal",16,metal,sys-gear-1/SYS-GEAR
 Gear,gear.gun2_gun_part,tab,"Second gun, plain: gun part",1,gun part,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' price. No price of gear is decided,no
 Gear,gear.flash_core,tab,"Flashbangs, four: core",1,core,sys-gear-1/SYS-GEAR-1.md,DECIDED,"One core makes about four, memory/flashbang-escape-idea",no
 Gear,gear.flash_makes,tab,Flashbangs from one core,4,flashbangs,sys-gear-1/SYS-GEAR-1.md,DECIDED,"'1 core = about 4 flashbangs', a number to tune, memory/flashbang-escape-idea",no
-Gear,gear.flash_carried,new,"Flashbangs he takes on one trip, at most",2,flashbangs,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",The pack would take 10 a slot (SYS-CARRY-1),no
+Gear,gear.flash_carried,new,"Flashbangs he carries, at most",2,flashbangs,sys-gear-1/SYS-GEAR-1.md,DECIDED,"'max 2 flashbangs carried', memory/the-watcher-idea",no
 Gear,gear.suit_c,tab,Flight suit: warmer by,9,°C,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",From SYS-FINDS-1. Not decided,no
 Gear,gear.lining_c,tab,One lining piece: warmer by,1,°C,sys-gear-1/SYS-GEAR-1.md,"STAND-IN, Systems'",Systems' stand-in,no
 Gear,gear.clothes_wind_ms,tab,Made clothes keep out wind up to,2,m/s,sys-gear-1/SYS-GEAR-1.md,DECIDED,"'Yes to both.', DECISIONS (24 Dec, card sys-wreck-3)",no
@@ -293,11 +296,12 @@ Enemies,big.bite,tab,Big one: bite,28,health,sys-brute-1/SYS-BRUTE-1.md,"STAND-I
 Enemies,big.rear_s,tab,Big one: rears up before a bite,0.8,seconds,sys-brute-1/SYS-BRUTE-1.md,"STAND-IN, Systems'","First numbers on the page he approved on the board, 24 Dec. No word of his about this number",no
 Enemies,big.gear_every,tab,Big one: one in every ... carries gear,4,big ones,sys-brute-1/SYS-BRUTE-1.md,"STAND-IN, Systems'","First numbers on the page he approved on the board, 24 Dec. No word of his about this number",no
 Enemies,big.every,tab,Big one: one machine in every,6,machines,sys-brute-1/SYS-BRUTE-1.md,DECIDED,"'One off that come in every 5 small swarm', memory/raid-fog-brute-drops. So every 6th",no
+Enemies,swarm.climb_m,new,Machines climb over a wall up to,1.5,m,code only,DECIDED,"'Left loose for now', DECISIONS and memory/enemy-must-be-aggressive",yes
 Tiers,tier.health_x,tab,"Machine health, each tier",1.3,times,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"'Yes, let's try this number first', memory/balance-tiers-coop-decisions. Agreed for six tiers",no
 Tiers,tier.bite_x,tab,"Machine bite, each tier",1.2,times,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, Lead's","In the draft he answered, but not in his six answers, memory/balance-tiers-coop-decisions. The sheet calls it agreed",no
 Tiers,tier.gun_x,tab,"Damage, each gun step",1.7,times,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"Gun steps in tiers 2, 4 and 6, 'Yes', memory/balance-tiers-coop-decisions",no
 Patrol,patrol.bite,on,"On patrol, one bite takes",8,health,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
-Patrol,patrol.machines,on,Machines in the patrol,3,machines,sys-sheet-1/SYS-SHEET-1.md,DECIDED,"3 to 5 on the first night, memory/story-v5-rebel-crash. The 3 in that range is the code's",yes
+Patrol,patrol.machines,on,Machines in the patrol,3,machines,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code","He gave a range, 3 to 5 on the first night, memory/story-v5-rebel-crash. The 3 is the code's",yes
 Patrol,patrol.after_wake_s,on,It comes this long after he wakes,75,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
 Patrol,patrol.after_axe_s,on,... or this long after he takes the axe,45,seconds,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, the game's code",In the game today. No page and no decision fixes it,yes
 Patrol,patrol.night_x,tab,"Patrols at night, times day",2,times,sys-sheet-1/SYS-SHEET-1.md,"STAND-IN, Systems'","Only that there are more is decided, memory/night-siege-rule",no
@@ -398,6 +402,7 @@ Watcher,scout.raid_machines,new,Raid a scout calls on his home: machines,14,mach
 Watcher,watch.shot_holds_s,new,A shot stops attention falling for,5,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS",no
 Watcher,raid.leave_s,new,Machines with nobody in reach leave after,90,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
 Watcher,flash.stun_s,new,A flashbang stuns machines for,2,seconds,sys-watch-1/SYS-WATCH-1.md,DECIDED,"'The flash stuns everyone 2 s', memory/flashbang-escape-idea",no
+Watcher,watch.sight_m,new,"While he is watched, he sees about",60,m,memory note only,DECIDED,"A try behind a switch, his to tune, memory/raid-fog-brute-drops",no
 Attention,att.explore,tab,"Walking in the open, away from home",2,each minute,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
 Attention,att.shoot,tab,"A shot, while no raid runs",0.5,each shot,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
 Attention,att.push,tab,Going into a farther ring for the first time,10,once for a ring,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no

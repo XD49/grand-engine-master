@@ -46,12 +46,12 @@ W={ # key: (mark, words)
 "cold.clothes_c":(DEC,"Made clothes give +6, memory/loop-play-verdict-12-19"),
 "fire.wood_lasts_x":(CODE,"The director's yes is for the 7-minute log (fire.log_min). This number follows from it and is not changed yet"),
 "rifle.start_spare":(DEC,"'about two magazines' with the one in the gun, memory/story-v5-rebel-crash"),
-"rifle.most_spare":(DEC,"No cap: 'as many as the stack can take', memory/magazines-in-the-pack. So this row goes away. The code still uses it as the case's top-up"),
+"rifle.most_spare":(DEC,"No cap: 'as many as the stack can take', memory/magazines-in-the-pack. This row goes away as a limit. The code's 6 is now the row crash.case_fills_to"),
 "crash.ammo_cases":(DEC,"The five cases stay, DECISIONS (24 Dec, ammo box row)"),
 "clothes.cloth":(DEC,"The coat and 3 cloth, as built, memory/radar-and-charger-answers-12-25"),
 "clothes.cloth_no_coat":(DEC,"Without the coat 6 cloth, DECISIONS (25 Dec)"),
 "pack.most_injectors":(DEC,"Carry 2, memory/food-and-healing-system"),
-"patrol.machines":(DEC,"3 to 5 on the first night, memory/story-v5-rebel-crash. The 3 in that range is the code's"),
+"patrol.machines":(CODE,"He gave a range, 3 to 5 on the first night, memory/story-v5-rebel-crash. The 3 is the code's"),
 "swarm.health":(CODE,"Decided is only that patrol and raid share one number, memory/board-answers-12-25-night. Not the 20"),
 "swarm.bite_every_s":(CODE,"Decided is only that patrol and raid share one number, memory/board-answers-12-25-night. Not the 1.1"),
 "sleeper.box_magazines":(CODE,"The box is decided, 'Yes, ammo box at the sleeper', memory/first-raid-verdict-12-20. The 10 is not"),
@@ -62,7 +62,7 @@ used={}
 for f,k,l,h in ((x["name"],x["tab"],x,x["homes"]) for x in D.R):
     if not f: continue
     mk,why=W.get(f,(CODE,"")); used[f]=1
-    add(k,f,l["what"],l["today"],l["unit"],S1,mk,why or "In the game today. No page and no decision fixes it",name="on",game="yes",tok=False)
+    add(k,f,l["what"],"no cap" if f=="rifle.most_spare" else l["today"],l["unit"],S1,mk,why or "In the game today. No page and no decision fixes it",name="on",game="yes",tok=False)
 for n,w,u,v,h in D.CONST: add("Fire" if n[:4]=="wood" else "World",n,w,v,u,S1,CODE,"Read by the check only, so the sheet's formulas hold",name="on",game="yes",tok=False)
 for i,(a,n) in enumerate(D.WAVE):
     add("Raid",f"raid.wave{i+1}_at_s",f"Wave {i+1} comes at",a,"seconds",S1,CODE,"The table of 20 December, before the levels. The Raid curve takes its place",name="on",game="yes",tok=False)
@@ -125,7 +125,7 @@ for i in G.ITEMS:
         add("Gear",f"gear.{i['key']}_{MAT[m].replace(' ','_')}",f"{i['name']}: {MAT[m]}",v,MAT[m],GP,SYST,"Only if the suit is found torn, which he has not decided" if i["key"]=="suit" else "One core makes about four, memory/flashbang-escape-idea" if i["key"]=="flash" else "Systems' price. No price of gear is decided",name="tab",game="no",tok=False)
     if i["key"]=="flash": T[-1]["mark"]=DEC
 add("Gear","gear.flash_makes","Flashbangs from one core",4,"flashbangs",GP,DEC,"'1 core = about 4 flashbangs', a number to tune, memory/flashbang-escape-idea",name="tab",game="no",tok=False)
-add("Gear","gear.flash_carried","Flashbangs he takes on one trip, at most",2,"flashbangs",GP,SYST,"The pack would take 10 a slot (SYS-CARRY-1)",game="no",tok=False)
+add("Gear","gear.flash_carried","Flashbangs he carries, at most",2,"flashbangs",GP,DEC,"'max 2 flashbangs carried', memory/the-watcher-idea",game="no",tok=False)
 add("Gear","gear.suit_c","Flight suit: warmer by",9,"°C",GP,SYST,"From SYS-FINDS-1. Not decided",name="tab",game="no",tok=9)
 add("Gear","gear.lining_c","One lining piece: warmer by",1,"°C",GP,SYST,"Systems' stand-in",name="tab",game="no",tok=1)
 add("Gear","gear.clothes_wind_ms","Made clothes keep out wind up to",2,"m/s",GP,DEC,"'Yes to both.', DECISIONS (24 Dec, card sys-wreck-3)",name="tab",game="no",tok=False)
@@ -207,6 +207,11 @@ HP="sys-cold-gate-1/SYS-COLD-GATE-1.md"; wc="His answer to card sys-cold-gate-1,
 OS="One/Settings/OneSnowSettings.asset"; add("World","height.c_per_m","Colder for each metre up",0.06,"°C","sys-climb-1/SYS-CLIMB-1.md",CODE,"In the game today, read by the page. The code says he agreed to this scale, but I found no note of it",game="yes")
 add("World","height.wind_from_m","Wind grows from this high over the valley floor",20,"m",HP,DEC,wc+". The game still has another rule",game="no"); add("World","height.wind_per_m","... by, each metre",0.05,"m/s",HP,DEC,wc+". The game still has another rule",game="no"); add("World","height.wind_to_m","... up to",50,"m",HP,DEC,wc+". The game still has another rule",game="no")
 add("World","height.wind_now_share","Today's rule: the wind grows, each 10 m up, by",0.033,"share","sys-climb-1/SYS-CLIMB-1.md",CODE,"The decided curve takes its place. Until then this is what he feels",game="yes",tok=False,frm=(OS,r"windPer10m: ([\d.]+)"))
+add("World","height.wind_most_x","Today's rule: the wind grows to at most",2,"times","code only",CODE,"Goes away with today's rule",game="yes",frm=(OS,r"windMaxGain: ([\d.]+)"))
+EV="sys-env-1/SYS-ENV-1.md"; RW="memory/realistic-world-free-player"
+add("States","stone.big_health","A big falling stone takes",60,"health",EV,DEC,"60 of 100, "+RW,game="no"); add("States","oil.can_l","The oil can holds",10,"litres",EV,DEC,RW,game="no",tok=False)
+add("Enemies","swarm.climb_m","Machines climb over a wall up to",1.5,"m","code only",DEC,"'Left loose for now', DECISIONS and memory/enemy-must-be-aggressive",game="yes",frm=g("Swarm/SwarmRig.cs","climbWallM"))
+add("Watcher","watch.sight_m","While he is watched, he sees about",60,"m","code only",DEC,"A try behind a switch, his to tune, memory/raid-fog-brute-drops",game="no"); T[-1]["page"]="memory note only"
 # falls, movement he has decided
 add("Player","fall.at_2m","A fall of 2 m takes",10,"health","(memory)",DEC,fd,game="yes",tok=False,frm=g("Move/MoveSettings.cs","hurtAt2M")); T[-1]["page"]="memory note only"
 add("Player","fall.per_m","Each metre more takes",10,"health","(memory)",LEAD,"DECISIONS names it the Lead's number",game="yes",tok=False,frm=g("Move/MoveSettings.cs","hurtPerM")); T[-1]["page"]="memory note only"
@@ -239,6 +244,14 @@ CODEROWS=[ # key, what, value, unit, file, field, why it matters, reach
 ("patrol2.hour","Second patrol comes at",22.5,"clock hour",D.CW,"patrol2Hour","Switched off in the code, so he does not meet it today",""),("patrol2.machines","Second patrol: machines",7,"machines",D.CW,"patrol2N","Switched off. His word for the first night is 3 to 5",""),("patrol.last_hour","No patrol comes after",23.5,"clock hour",D.CW,"noSpawnAfterHour","Nothing attacks after midnight is decided",""),
 ("search.hold_s","Searching a body takes",1.5,"seconds",D.CW,"searchHoldS","",""),("wood.fist_x","Bare hands on a thin tree, times the axe's time",3,"times",LS,"fistAxeTimeX","",""),("sledge.logs","A sledge takes",4,"logs",LS,"sledgeCap","SYS-CARRY-1 says 4 loads",""),
 ]
+def rep(ks,p,t): return {k:(p,t) for k in ks.split()}
+NAMED={**rep("health.limp_at health.limp_x health.crawl_at health.crawl_x","sys-wreck-3/SYS-WRECK-3.md","Under 60 health he has 0.7 of his speed, under 25 only 0.3"),**rep("core.blast_kill_m core.blast_push_m","sys-raid-day-1/SYS-RAID-DAY-1.md","kills everything within 8 m and throws the rest within 16 m"),
+**rep("climb.hold_s","sys-carry-1/FIRST-TABLE.md","Holding still, a second | 2 |"),**rep("climb.move_s","sys-carry-1/FIRST-TABLE.md","Moving, a second | 6.5 |"),**rep("climb.leap","sys-carry-1/FIRST-TABLE.md","or a push-off | 12 |"),
+**rep("stamina.swing axe.swing_s","sys-cost-1/SYS-COST-1.md","A strike takes 1.5 s and 2.25 of 100 stamina"),**rep("search.hold_s","sys-wreck-1/SYS-WRECK-1.md","search 1.5 s"),**rep("charger.runs_m","sys-vehicle-1/SYS-VEHICLE-1.md","12 m/s for 34 m"),
+**rep("stamina.rest_s stamina.wait_s","sys-climb-1/SYS-CLIMB-1.md","5 stamina a second, after 2 seconds"),**rep("stamina.fire_x","sys-state-1/SYS-STATE-1.md","Stamina comes back twice as fast"),**rep("stamina.again_at","sys-state-1/SYS-STATE-1.md","Empty until 30"),**rep("stamina.run_s","sys-food-1/SYS-FOOD-1.md","A run costs 1.7 stamina a second"),
+**rep("rifle.weak_x","sys-finds-2/SYS-FINDS-2.md","Hit in the eye | x2"),**rep("sledge.logs","sys-carry-1/SYS-CARRY-1.md","Today it takes 4 logs only"),**rep("cold.shiver_at","sys-wreck-5/SYS-WRECK-5.md","First shiver** (warmth 45)"),**rep("patrol.last_hour","sys-sheet-1/START-HOUR.md","from 23:30 on")}
+for k,(p_,t_) in NAMED.items():
+    if t_ not in (page(p_) or ""): BAD.append(f"not on {p_}: {k}")
 CODE2=[]
 names="\n".join(open(os.path.join(r,f),encoding="utf-8").read() for r,_,fs in os.walk(SYS) for f in fs if f.endswith(".md") and "sheet-index-1" not in r)
 for k,w,v,u,f,n,why,_ in CODEROWS:
@@ -246,7 +259,7 @@ for k,w,v,u,f,n,why,_ in CODEROWS:
     if not m or float(m[1])!=float(v): BAD.append(f"code {f} {n}: {m and m[1]} not {v}")
     if re.search(r"\b"+n+r"\b",names): print("named on a page:",n)
     if k in seen: BAD.append("twice "+k)
-    seen[k]=1; ln=code(f)[:m.start(1)].count("\n")+1 if m else 0; CODE2.append(dict(key=k,what=w,value=v,unit=u,where=f"{f}:{ln}",field=n,note=why))
+    seen[k]=1; ln=code(f)[:m.start(1)].count("\n")+1 if m else 0; CODE2.append(dict(key=k,what=w,value=v,unit=u,where=f"{f}:{ln}",field=n,named_on=NAMED.get(k,("",))[0].split("/")[-1],note=why))
 if __name__=="__main__":
     print("\n".join(BAD) or "all rows hold")
     order=["World","Cold","Fire","Food","States","Player","Pack","Guns","Finds","Building","Crafting","Gear","Enemies","Tiers","Patrol","Sleeper","Raid","Raid curve","Watcher","Attention","The dead","Ice"]

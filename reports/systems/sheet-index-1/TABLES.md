@@ -25,6 +25,7 @@ Made by `build.py` from `index.py`. Do not edit by hand.
 | `height.wind_per_m` | new | ... by, each metre | 0.05 | m/s | SYS-COLD-GATE-1.md | DECIDED | His answer to card sys-cold-gate-1, DECISIONS (24 Dec). The game still has another rule | no |
 | `height.wind_to_m` | new | ... up to | 50 | m | SYS-COLD-GATE-1.md | DECIDED | His answer to card sys-cold-gate-1, DECISIONS (24 Dec). The game still has another rule | no |
 | `height.wind_now_share` | new | Today's rule: the wind grows, each 10 m up, by | 0.033 | share | SYS-CLIMB-1.md | STAND-IN, the game's code | The decided curve takes its place. Until then this is what he feels | yes |
+| `height.wind_most_x` | new | Today's rule: the wind grows to at most | 2 | times | code only | STAND-IN, the game's code | Goes away with today's rule | yes |
 
 ## Cold
 
@@ -109,6 +110,8 @@ Made by `build.py` from `index.py`. Do not edit by hand.
 | `frost.drain_x` | new | Frostbite: cold takes health faster, times | 1.5 | times | SYS-STATE-1.md | STAND-IN, Systems' | From the page | no |
 | `wet.chill_c` | new | Soaked: feels colder by | 15 | °C | SYS-STATE-1.md | STAND-IN, the game's code | In the ice playground | playground |
 | `move.dive_stamina` | new | A dive costs | 18 | stamina | SYS-STATE-1.md | STAND-IN, the game's code | In the game today, read by the page | yes |
+| `stone.big_health` | new | A big falling stone takes | 60 | health | SYS-ENV-1.md | DECIDED | 60 of 100, memory/realistic-world-free-player | no |
+| `oil.can_l` | new | The oil can holds | 10 | litres | SYS-ENV-1.md | DECIDED | memory/realistic-world-free-player | no |
 
 ## Player
 
@@ -216,7 +219,7 @@ Made by `build.py` from `index.py`. Do not edit by hand.
 | `rifle.magazine` | on | Rounds in a magazine | 45 | rounds | SYS-SHEET-1.md | STAND-IN, the game's code | In the game today. No page and no decision fixes it | yes |
 | `rifle.reload_s` | on | Reload | 2 | seconds | SYS-SHEET-1.md | STAND-IN, the game's code | In the game today. No page and no decision fixes it | yes |
 | `rifle.start_spare` | on | Spare magazines that come with the rifle | 1 | magazines | SYS-SHEET-1.md | DECIDED | 'about two magazines' with the one in the gun, memory/story-v5-rebel-crash | yes |
-| `rifle.most_spare` | on | The most spare magazines he carries | 6 | magazines | SYS-SHEET-1.md | DECIDED | No cap: 'as many as the stack can take', memory/magazines-in-the-pack. So this row goes away. The code still uses it as the case's top-up | yes |
+| `rifle.most_spare` | on | The most spare magazines he carries | no cap | magazines | SYS-SHEET-1.md | DECIDED | No cap: 'as many as the stack can take', memory/magazines-in-the-pack. This row goes away as a limit. The code's 6 is now the row crash.case_fills_to | yes |
 | `axe.damage` | on | Axe, one hit | 30 | health | SYS-SHEET-1.md | STAND-IN, the game's code | In the game today. No page and no decision fixes it | yes |
 | `pack.magazines_per_slot` | tab | Magazines in one pack slot | 6 | magazines | SYS-SHEET-1.md | DECIDED | 'Agree to all.', memory/magazines-in-the-pack | yes |
 
@@ -315,7 +318,7 @@ Made by `build.py` from `index.py`. Do not edit by hand.
 | `gear.gun2_gun_part` | tab | Second gun, plain: gun part | 1 | gun part | SYS-GEAR-1.md | STAND-IN, Systems' | Systems' price. No price of gear is decided | no |
 | `gear.flash_core` | tab | Flashbangs, four: core | 1 | core | SYS-GEAR-1.md | DECIDED | One core makes about four, memory/flashbang-escape-idea | no |
 | `gear.flash_makes` | tab | Flashbangs from one core | 4 | flashbangs | SYS-GEAR-1.md | DECIDED | '1 core = about 4 flashbangs', a number to tune, memory/flashbang-escape-idea | no |
-| `gear.flash_carried` | new | Flashbangs he takes on one trip, at most | 2 | flashbangs | SYS-GEAR-1.md | STAND-IN, Systems' | The pack would take 10 a slot (SYS-CARRY-1) | no |
+| `gear.flash_carried` | new | Flashbangs he carries, at most | 2 | flashbangs | SYS-GEAR-1.md | DECIDED | 'max 2 flashbangs carried', memory/the-watcher-idea | no |
 | `gear.suit_c` | tab | Flight suit: warmer by | 9 | °C | SYS-GEAR-1.md | STAND-IN, Systems' | From SYS-FINDS-1. Not decided | no |
 | `gear.lining_c` | tab | One lining piece: warmer by | 1 | °C | SYS-GEAR-1.md | STAND-IN, Systems' | Systems' stand-in | no |
 | `gear.clothes_wind_ms` | tab | Made clothes keep out wind up to | 2 | m/s | SYS-GEAR-1.md | DECIDED | 'Yes to both.', DECISIONS (24 Dec, card sys-wreck-3) | no |
@@ -360,6 +363,7 @@ Made by `build.py` from `index.py`. Do not edit by hand.
 | `big.rear_s` | tab | Big one: rears up before a bite | 0.8 | seconds | SYS-BRUTE-1.md | STAND-IN, Systems' | First numbers on the page he approved on the board, 24 Dec. No word of his about this number | no |
 | `big.gear_every` | tab | Big one: one in every ... carries gear | 4 | big ones | SYS-BRUTE-1.md | STAND-IN, Systems' | First numbers on the page he approved on the board, 24 Dec. No word of his about this number | no |
 | `big.every` | tab | Big one: one machine in every | 6 | machines | SYS-BRUTE-1.md | DECIDED | 'One off that come in every 5 small swarm', memory/raid-fog-brute-drops. So every 6th | no |
+| `swarm.climb_m` | new | Machines climb over a wall up to | 1.5 | m | code only | DECIDED | 'Left loose for now', DECISIONS and memory/enemy-must-be-aggressive | yes |
 
 ## Tiers
 
@@ -374,7 +378,7 @@ Made by `build.py` from `index.py`. Do not edit by hand.
 | Key | Name | What | Value | Unit | Page | Mark | Words or note | In game |
 |---|---|---|---|---|---|---|---|---|
 | `patrol.bite` | on | On patrol, one bite takes | 8 | health | SYS-SHEET-1.md | STAND-IN, the game's code | In the game today. No page and no decision fixes it | yes |
-| `patrol.machines` | on | Machines in the patrol | 3 | machines | SYS-SHEET-1.md | DECIDED | 3 to 5 on the first night, memory/story-v5-rebel-crash. The 3 in that range is the code's | yes |
+| `patrol.machines` | on | Machines in the patrol | 3 | machines | SYS-SHEET-1.md | STAND-IN, the game's code | He gave a range, 3 to 5 on the first night, memory/story-v5-rebel-crash. The 3 is the code's | yes |
 | `patrol.after_wake_s` | on | It comes this long after he wakes | 75 | seconds | SYS-SHEET-1.md | STAND-IN, the game's code | In the game today. No page and no decision fixes it | yes |
 | `patrol.after_axe_s` | on | ... or this long after he takes the axe | 45 | seconds | SYS-SHEET-1.md | STAND-IN, the game's code | In the game today. No page and no decision fixes it | yes |
 | `patrol.night_x` | tab | Patrols at night, times day | 2 | times | SYS-SHEET-1.md | STAND-IN, Systems' | Only that there are more is decided, memory/night-siege-rule | no |
@@ -495,6 +499,7 @@ Made by `build.py` from `index.py`. Do not edit by hand.
 | `watch.shot_holds_s` | new | A shot stops attention falling for | 5 | seconds | SYS-WATCH-1.md | STAND-IN, Systems' | First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS | no |
 | `raid.leave_s` | new | Machines with nobody in reach leave after | 90 | seconds | SYS-WATCH-1.md | STAND-IN, Systems' | On the Watcher page he approved, in the code. No word of his about this number | yes |
 | `flash.stun_s` | new | A flashbang stuns machines for | 2 | seconds | SYS-WATCH-1.md | DECIDED | 'The flash stuns everyone 2 s', memory/flashbang-escape-idea | no |
+| `watch.sight_m` | new | While he is watched, he sees about | 60 | m | memory note only | DECIDED | A try behind a switch, his to tune, memory/raid-fog-brute-drops | no |
 
 ## Attention
 
