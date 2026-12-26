@@ -92,11 +92,18 @@ namespace GE.Survival.AnimMix
         const float ShutFor = 0.4f;
         const float UpWait = 0.8f;
         bool upShut;
+        // his way leads down along the slope by this share of its way sideways (minus = down)
+        float lean;
+        // where the side is refused and his way leads clearly down, W takes him down at once, and keeps to that while it is refused:
+        // on the edge between the two (109 to 111 deg off, the snow bank in the hull's mouth) W took him up and down in turns and he hung there
+        bool leanDown;
+        const float LeanFrom = 0.2f;
+        const float LeanKept = 0.6f;
         float upT;
         Vector3 upAt;
         Vector3 openAt;
         // side and up are both refused and W takes him down: packed snow does not stop that. In snow he trod hard himself it lay on every side, and he hung in it
-        bool DownOver => Now == Mode.On && sideShut && upShut && dropped > 0f;
+        bool DownOver => Now == Mode.On && sideShut && (upShut || leanDown) && dropped > 0f;
         void TurnKeys(ref Vector2 m)
         {
             dropped = 0f;
@@ -105,6 +112,7 @@ namespace GE.Survival.AnimMix
             {
                 sideShut = false;
                 upShut = false;
+                leanDown = false;
                 return;
             }
             if (sideShut && (P - shutAt).magnitude > ShutFor)
@@ -126,15 +134,22 @@ namespace GE.Survival.AnimMix
                     upAt = P;
                     upT = 0f;
                 }
-                if (upT > UpWait) upShut = true;
+                if (upT > UpWait)
+                {
+                    // no way down either: then up is tried
+                    if (leanDown) leanDown = false;
+                    else upShut = true;
+                    upT = 0f;
+                }
             }
-            m = new Vector2(0f, upShut ? -1f : dropped);
+            m = new Vector2(0f, upShut || leanDown ? -1f : dropped);
         }
         // the way sideways is refused here: by the look to the side, or by where his body would come to
         void ShutSide()
         {
             if (dropped == 0f || sideShut) return;
             sideShut = true;
+            leanDown = dropped > 0f && lean < -LeanFrom;
             shutAt = P;
             upAt = P;
             upT = 0f;
@@ -143,7 +158,10 @@ namespace GE.Survival.AnimMix
         {
             float key = m.y > 0f ? 1f : m.y < 0f ? -1f : 0f;
             if (!OnSlope || m == Vector2.zero || !Cam || topView || flip || keyKept || playT > 0f) return; float a = Mathf.DeltaAngle(yaw, Cam.Yaw); if (Mathf.Abs(a) < 30f) return; // near enough: straight up stays straight up
-            var v = Quaternion.Euler(0f, a, 0f) * new Vector3(m.x, 0f, m.y); m = new Vector2(v.x, v.z); if (Mathf.Abs(m.x) < 0.35f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) >= 0.35f * Mathf.Abs(m.x)) return;
+            var v = Quaternion.Euler(0f, a, 0f) * new Vector3(m.x, 0f, m.y); m = new Vector2(v.x, v.z); if (Mathf.Abs(m.x) < 0.35f * Mathf.Abs(m.y)) m.x = 0f;
+            lean = Mathf.Abs(m.x) > 0.01f ? m.y / Mathf.Abs(m.x) : 0f;
+            // once the side is refused the edge is wider, so that a sway of a degree or two does not switch the keys over
+            if (Mathf.Abs(m.y) >= (sideShut ? LeanKept : 0.35f) * Mathf.Abs(m.x)) return;
             // by the key, not by the small part itself: that turns over with every bend of the slope and he swayed up and down in one place
             dropped = key;
             m.y = 0f;
