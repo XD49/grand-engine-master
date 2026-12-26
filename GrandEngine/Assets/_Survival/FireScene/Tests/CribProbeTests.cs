@@ -104,7 +104,7 @@ namespace GE.Survival.FireScene.Tests
             }
             var log = new System.Text.StringBuilder();
             log.AppendLine($"crib built: top {Top():0.00} m, settled inside each other {bodies.Deepest(out var who0, true):0.000} m ({who0})");
-            var rw = new RiseWatch(); rw.Start(crib); var rise = new WoodRise { Inside = bodies.InsideOf }; rise.Start(crib);   // rw: the rule before CRIB-1, only told
+            var rw = new RiseWatch(); rw.Start(crib); var rise = new WoodRise { Inside = bodies.InsideOf, Named = p => mode == 0 && p.Kind == "branch" && (seed == 2 && p.Id == 22 || seed == 4 && p.Id == 30) };   // the two a person judged (the Lead 12-26) rise.Start(crib);   // rw: the rule before CRIB-1, only told
             foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
             float inside = 0f, insideAny = 0f, hang = 0f; string inWho = "", hangWho = ""; float t = 0f;
             for (int min = 1; min <= 40; min++)
