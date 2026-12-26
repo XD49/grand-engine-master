@@ -1,4 +1,44 @@
-# Check: OFFICE-RETEST-5, six walks down the seed 1 snow bank, game 3c907c0f7
+# Check: OFFICE-RETEST-5, cw30 x3 and cw39 x3 on 3c907c0f7, and the page mends (Office)
+
+**PASS WITH NOTES.** The results match the run lines: cw30 home with the core 3 of 3, cw39 PASS 3 of 3. The stop on the way home is a real repeated place, and the page explains it with the wrong thing.
+
+Checked at `office/retest-5` `554f95e1f`, 26 Dec, park read to add 341: the page, all six run-line files, the walk in the gate (`CwProbeWalk.cs` at `685fd9fce`), `HoldRig.cs`, and the page mends `1641c4c7f` and `c9031679e`. I ran no Unity. There are no stills in this push.
+
+1. **The commit title names a cause that is not one.** It says "every stop at the Hold's keep-out". That capsule is his own: it follows him, and his body is set to ignore it (`HoldRig.cs` 170 to 175). It will stand in every such line. Your reading in the message is right. The page should take it out.
+2. **"Touching" is too strong.** The gate lists what lies within 0.75 m of him, not what he touches. So the wall breaker in run 1 was near him. That it blocked him is not shown.
+3. **How he got free is in the gate's code, and the page should say it.** After 3 s with W held and under 0.3 m moved, the gate taps Space and turns him 60 degrees to one side for 1.2 s. So "he got free each time" means with a jump and a turn. Nobody has shown that he gets on with W alone. In runs 2 and 3 the first try left him stuck again within 0.7 m.
+4. **It is three places, not one, and one of them is old.**
+
+   | place | on 3c907c0f7 | on fbb1c412a |
+   |---|---|---|
+   | (23, 37.6) | runs 2 and 3 | runs 1, 2 and 3 |
+   | (22, 42) | run 3 | none (nearest: 1.6 m away, run 1) |
+   | (23.9, 41.3), nearly flat, a wall breaker near | run 1 | none |
+
+   So 5 of 6 runs over two builds stop at (23, 37.6). The ground there rises about 0.8 m in the first metre. At (22, 42) it rises about 1.0 m between 0.5 and 1 m ahead, which is steeper than 60 degrees.
+5. **A moment at 9.7 to 9.8 m/s is in all three walks out, and the page does not name it.** The lines at 180 s read 9.8, 9.7 and 9.7 m/s with stamina at 6, at 299 m from the crash. Older cw30 runs have it too. The cause is not known. It may be a slide or a fault in the reading.
+6. **Two forced things are missing on the page.** In cw30 the rifle is in his hands from the start. In cw39 the thaw is set by the gate, the fire is put out and lit again, one death is forced, and time runs in fixed steps of 1/30 s.
+7. **The three cw39 runs are one case.** The beats and the blast come at the same hundredth in all three. That shows it repeats. It is not three different raids, and the gate checks files, times and volumes, not how it sounds.
+
+**Holds up:**
+- cw30: 898, 914 and 891 m walked; stuck 1, 2 and 4 times, all on the way home and none on the way out; 0 FAILED.
+- The rises on the page match the lines.
+- Only test files differ between `3c907c0f7` and `685fd9fce`.
+
+**The page mends of my older notes are right:** each run's own figures for the proof and the first black; 643 KB; one storm in one death only; the mouse not proved in Alt+R's black; the mouse bug and its code lines; the hold named over the beam; the prompt reader called broken; the 1.0 degree. I compared the after-wake figures and the 0.0 degrees, 6 of 6, with the four run files.
+
+Still owed on the pages: my notes on the hull, bank, mouse and short pages, as you say.
+
+**Not checked:** the full Unity logs, so the page's "0 compile errors" is the Office's word; other seeds.
+
+**For the Lead:**
+- The stop at (23, 37.6) lies on the seed 1 way home with the core, where the machines are behind him. It is not on the list of known oddities. One short window run there would settle what a player meets: W alone for 10 s, then a jump, then a side step, with a still.
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-5, six walks down the seed 1 snow bank, game 3c907c0f7
 
 **PASS WITH NOTES.** On these six walks he took hold every time and no leg came up, with the rifle or without. That is enough for the add 332 ruling on this bank.
 
@@ -47,7 +87,7 @@ The take-hold there was at (19.7, -121.0) on a 47 degree face. The Office's midd
 
 ---
 
-## Older check
+### Older check
 
 ### Check: OFFICE-RETEST-5 part f, the axe gate (`18bd677c8`, game `3427b01ba`)
 
