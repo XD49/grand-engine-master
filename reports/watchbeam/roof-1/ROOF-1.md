@@ -5,7 +5,7 @@ Director, 12-26: "Agree. Hull count as roof." and "Yes.. and that is how roof wo
 
 ## Weak points first
 
-1. **The ground is not built.** Stored wood is proved in a test, not in a walk: 10 minutes of snow laid 180 g on the wood beside the roof and at most 0.03 g on the 12 pieces under it.
+1. **The ground is built but has not run** (its own commit, 27 December, compiled only). No cost, near or far, is measured yet. Stored wood is proved in a test, not in a walk: 10 minutes of snow laid 180 g on the wood beside the roof and at most 0.03 g on the 12 pieces under it.
    Its cost by itself is not measured either: at most 20 new looks a frame, so by the prices below up to about 0.03 ms at the hull and 0.12 under a lean-to with a big fire. That is worked out.
 2. **At the hull's mouth the count was too long, on a sheltered fire.** (A blizzard blew, 6.0 m/s; the wind at the fire was 0.00 m/s in every second from 190 s, when it was laid; the rows before that in `facts/mouth_wind.txt`, up to 0.04, are the hull fire's.) A fire of two branches 5.9 m from the hull fire took no snow and no wind, and still burnt out sooner than said: 72 of 210 counts over 10 % too long, the worst 270 s said and 210 s real. The count got right only in the last 90 s or so. The roof is not the cause (the snow took 0 in both); the count is wrong in the same way as in one earlier calm walk. What its log shows, that the two branches probably shifted, is on the FIRE-WORDS-1 page. It belongs to FIRE-WORDS-1 and stays open there.
    **Four more walks, 27 December (`facts/mouth_walks.txt`), two without and two with the log mend b153983fe (that build is the run branch survival/roof-mouth-1, af378db69):**
@@ -75,13 +75,19 @@ So with the roof two branches carried the hull fire to dawn in 2 of 4, by 8 to 1
 One new look costs about 1.6 us at the hull, 4.7 for a big fire in the open (81 hot parts), 6.2 with a lean-to over it (14.4 before e28aa1d26): it grows with the built wood near. A kept one 0.06 to 0.08.
 **Kept answers** (the Checker): past 4,096 squares all were dropped at once, and stored wood then counted as without a roof until it was asked again. Now only those nobody asked anew for 60 s go. Left open: if the game clock ever jumped more than 60 s in one frame with more than that kept, all would go at once; not checked whether anything does that. Test: 5,000 squares under one roof: all 5,000 known, none lost again, at most 20 looks a frame.
 **Stored wood:** the same look, but an answer serves for 5 s and at most 20 new looks are made in a frame. Its cost in the game is not measured (point 1).
-**Ground snow** (not built): `SnowField.CatchUp`, one test, and `DriftGrid.FallRow`, one line, for a list of covered cells filled a few a frame. The cells near him are 1 m wide. Near and far will be measured apart; `SnowRig.Update` already took 18 to 20 ms at night.
+**Ground snow** (built, not run; its own commit, can be left out of a merge): no snow falls on ground under a roof, by the same roof rule.
+- `SnowField.CatchUp`: one test. A cell under a roof counts as up to date and gets nothing.
+- `DriftGrid.FallRow`: one test in the one line, for a list of covered cells.
+- With no roof function and no list, both act as before. A test compares every ground point to the last bit.
+- `GroundRoof` (GridWoodSnow.cs) fills the list: one look for each 1 m cell, at most 32 a frame. Half go to the 24 m square round him, half to the rest and to 32 m past the window's edge, unknown cells first.
+- Ground that catches up outside that is looked at then and there, with no limit of its own: `CatchUpSome` passes 256 cells a frame, and a window that jumps far could ask for all its 14,400 cells in one frame. This must be measured.
+- The wind is untouched: a roof changes nothing it does.
 
 ## My picks, stand-ins until someone decides
 
 - Bare poles count as strips of roof; gaps up to 35 cm between two sticks are closed.
 - Snow driven by the wind is left as it is. The director spoke of what is under a roof; that the wind may still blow snow in is my pick. How much it lays inside the hull is not measured yet.
-- For the ground, when it comes: the edge goes in steps of 1 m; snow that already lies stays; far ground goes by the roof that stands when he comes near. If a sleeper counts, the ground under it stays bare too.
+- For the ground: the edge goes in steps of 1 m; snow that already lies stays; far ground goes by the roof that stands when he comes near. If a sleeper counts, the ground under it stays bare too.
 
 ## Merging it without the words
 
