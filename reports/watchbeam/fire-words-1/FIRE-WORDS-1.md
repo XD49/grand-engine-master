@@ -107,7 +107,10 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    | 6 m/s and snow, fresh fire (4) | +6 (163/157) | +1 | 0 | 0 |
    | 6 m/s and snow, settled fire (4) | +47 (296/249) | +43 (259/216) | +2 | 0 |
    - One fire of each kind, so these are the misses seen, not the worst there is. In run 2 (old count, dry) the log and 2 sticks were over by 69 s (593/524) in the calm and by 46 s (593/547) at 6 m/s.
-   - **The big miss goes with the log more than with the first minutes:** it is 26 % of the real time in the first two minutes, 21 % in the next two and 14 % after that. A wider margin for the first minute or two alone would not cover it.
+   - **In this one fire (6 m/s, fresh, a log and 2 sticks) the miss lasted past the first minutes:** 26 % of the real time in the first two minutes, 21 % in the next two, 14 % after that. A wider margin for the first minute or two alone would
+     not have covered it. It does not go with every log: of the five log fires measured, not joined, two were over by more than 10 s (+121 and +47), the other three by 8 s at most (the Checker).
+   - **6 m/s and snow, settled fire, a log and 2 sticks:** its first count is 286 against 258 s, 11 % too long. The gate's line for it is green only because of the 0.92, which is void until the refit (the Checker).
+   - The gate feeds 32 fires; 30 are measured. A log and 2 sticks on a settled fire in the calm never flamed, not joined nor joined: no number for it. The joined fires (7) were over by 9 s at most (512/503).
    - With the 0.92 and the margin of max(15 s, 10 %) a false "Lasts the night" was still possible, had dawn lain just so, in 98 of 479 counts of that fire, 11 of 174 of the lone stick and 1 of 258 of the log and 2 sticks in snow; in none of
      the others.
    - **The lone stick, what the count misses:** the stick is on the edge of being blown out, and a small change of the heat round it tips the count from "to the end of its wood" to "out now". At 144 s the fire fell from 2.95 to 1.40 kW and from 5
