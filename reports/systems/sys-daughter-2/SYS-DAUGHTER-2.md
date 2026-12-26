@@ -4,7 +4,7 @@ A proposal on paper, 26 December. Nothing here is in the game. It says what must
 
 **The director's requirement:** "inside the compound it needs to have rail loading and all working foundry system. And the walled compound needs its own security system... we should try have this one pass."
 
-It builds on [SYS-DAUGHTER-1](../sys-daughter-1/SYS-DAUGHTER-1.md). Four things change there, and that page is not mended yet:
+It builds on [SYS-DAUGHTER-1](../sys-daughter-1/SYS-DAUGHTER-1.md). Four things change there. That page and [THE-DEAD-1](../raid-tables-1/THE-DEAD-1.md) are not mended yet:
 
 - "Entering" now means crossing the outer wall.
 - The whole compound counts as "inside", not only the halls.
@@ -165,20 +165,24 @@ White light stays the Watcher's alone. (Decided for the Watcher.)
 
 - **The scavengers live here.** By day they go out through the low flap and bring parts to the breaking yard. At dark they are back.
 - **After a fight, the pair that already roams near him comes.** So "3 minutes after a fight" can stay. A pair that had to walk 1 km from her would come too late.
+- **If he killed that pair,** nobody comes until the next morning. Then she sends a new pair. (My pick.)
+- **After a fight at night no scavengers come.** The night belongs to the hauler.
 - **The hauler lives here too.** After dark it leaves by the rail gate, if 20 bodies or more lie somewhere. The gate stays open until it is back.
 - It comes from the nearest running daughter. So he can open her gate himself: a big fight nearby by day, and that night she opens.
-- **This breaks a number of mine.** The hauler was to start on the bodies 2 minutes after dark. Now it leaves her gate at dark, and the walk decides:
+- **This breaks a number of mine.** The hauler was to start on the bodies 2 minutes after dark. Now it leaves her gate at dark, and the walk decides. Of 84 bodies it takes:
 
-| Bodies lie this far from her | At his walking speed, 2.6 m/s, it starts after | At 5 m/s (my stand-in) | Of 84 bodies it takes, at 5 m/s |
-|---|---|---|---|
-| 500 m | 3.2 min | 1.7 min | All |
-| 1,000 m | 6.4 min | 3.3 min | All |
-| 1,500 m | 9.6 min | 5 min | All |
-| 2,500 m | Not that night | 8.3 min | 33 |
-| Over 3,000 m | Not that night | Not that night | None |
+| Bodies lie this far from her | It arrives after, at 5 m/s | 5 m/s, home before dawn (my pick) | 5 m/s, walks home by day | 2.6 m/s, home before dawn | 2.6 m/s, walks home by day |
+|---|---|---|---|---|---|
+| 500 m | 1.7 min | All | All | 71 | All |
+| 1,000 m | 3.3 min | 66 | All | None | 71 |
+| 1,500 m | 5.0 min | None | All | None | 7 |
+| 2,500 m | 8.3 min | None | 33 | None | None |
+| 3,000 m | 10.0 min | None | None | None | None |
 
-- The night is 10 minutes, and it takes 20 bodies a minute. It walks home in the morning light.
-- **The weak side:** far from every running daughter, loot is never collected.
+- The night is 10 minutes, and it takes 20 bodies a minute. 5 m/s is my stand-in. 2.6 m/s is his own walking speed.
+- **Home before dawn** keeps the decision that it comes only at night. It also frees the rail gate for the trains by day.
+- **The weak side:** 1.5 km or more from every running daughter, loot is never collected. If it may walk home by day, that line lies at 3 km, but it is seen by day and stands in the way of the trains. See question 11.
+- **Loot is still safe for 5 minutes after a fight** (question 6 on SYS-DAUGHTER-1). If the hauler comes sooner, it stands and waits. Then it takes fewer than the table says.
 
 **When her boss is dead:**
 
@@ -205,7 +209,7 @@ Both gates fall open. From then on her roofs hide him, so he can end the raid in
 | 8 | **How many openings has the wall?** | Three: main gate, rail gate, low flap. The approved picture has one gate | Less of a fortress |
 | 9 | **Do guns stand on her wall?** | No, not on daughters. Guns belong to the mother | The wall only sees, it does not hurt |
 | 10 | **May he ride in on the train?** | Yes. The raid starts at the wall all the same | He skips the wall completely |
-| 11 | **Do the hauler and the scavengers live in the daughters?** | Yes | Take the nearest daughter, and loot nearby lies longer |
+| 11 | **Do the hauler and the scavengers live in the daughters?** You decided that the hauler comes only at night. So it must be home before dawn, or it may walk home by day | Yes, and home before dawn | 1.5 km or more from every running daughter, loot is never collected. The more daughters he takes, the more such land there is |
 | 12 | **Can he run her stations himself?** | Yes, but later. In the first pass she stays cold | "Outpost" first means walls and a rail station |
 
 Still open from SYS-DAUGHTER-1, and this page needs them: her boss makes her fall, with the pause (1), her walls do not hide him while she runs (2), her raid goes on after she falls (3), the start level (4). Still open from WORLD-RULES-1: which daughters sleep.
