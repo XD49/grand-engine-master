@@ -64,8 +64,17 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ===== 1. the straight line =====
             var line = Flat(sl - sp).normalized; float len = Flat(sl - sp).magnitude, inM = -1f, outM = -1f, dMax = 0f;
-            for (float m = 0f; m < Mathf.Min(len, 120f); m += 0.25f) { var q = sp + line * m; float d = GSw.WaterDepth(q.x, q.z); if (d > 0.05f) { if (inM < 0f) inM = m; outM = m; dMax = Mathf.Max(dMax, d); } }
-            Say($"  1: the crash ({sp.x:0.0}, {sp.z:0.0}) to sleeper 1 ({sl.x:0.0}, {sl.z:0.0}), {len:0} m: open water from {inM:0.0} to {outM:0.0} m of it, {dMax:0.00} m at the deepest (looked at the first 120 m)");
+            // only the land round him is loaded: he is put along the line every 40 m till deep water lies ahead (seed 1: about 170 m out)
+            float seen = 0f; for (float at = 0f; at < len && dMax < 1.5f; at += 40f)
+            {
+                yield return PutSw(cam, sp + line * at, line); yield return Seconds(1.5f); watchSw = false; inM = outM = -1f; dMax = 0f;
+                for (float m = Mathf.Max(0f, at - 10f); m < Mathf.Min(len, at + 100f); m += 0.25f)
+                {
+                    var q = sp + line * m; if (!GSw.Contains(q.x, q.z)) break; seen = m; float d = GSw.WaterDepth(q.x, q.z);
+                    if (d > 0.05f) { if (inM < 0f || (m - outM > 6f && dMax < 1.5f)) { inM = m; dMax = 0f; } else if (m - outM > 6f) break; outM = m; dMax = Mathf.Max(dMax, d); }
+                }
+            }
+            Say($"  1: the crash ({sp.x:0.0}, {sp.z:0.0}) to sleeper 1 ({sl.x:0.0}, {sl.z:0.0}), {len:0} m: open water from {inM:0.0} to {outM:0.0} m of it, {dMax:0.00} m at the deepest (looked at as far as {seen:0} m)");
             if (inM >= 0f)
             {
                 var a = sp + line * Mathf.Max(0f, inM - 3f); var b = sp + line * (outM + 2.5f); yield return PutSw(cam, a, line); float h0 = cb30.Health, t0 = Time.time; bool shot = false;
