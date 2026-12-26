@@ -9,11 +9,12 @@ It holds what a coder needs to build the land and place everything on it, withou
 ## Weak points first
 
 1. **A coder's land will not match my pictures seed for seed.** My placement tool uses its own random numbers. The rules will hold, but seed 1 will look different. All the tests must be counted again on 50 seeds.
-2. **My tools do not keep the game's "same land on every machine" rule.** The game's land code uses only + − × ÷ and square root, rounded at each step. Mine also uses sine, cosine, arctangent and exponent, and the placement is not rounded at all. Co-op needs this mended.
+2. **My land is not the same on every machine.** The same code gave two different lands on one PC, up to 7.5 m apart. Section 8 names the cause and what to write instead. Co-op needs this mended.
 3. **The placement is slow in my tools:** minutes for each land. I have not measured it in game code, so I give no forecast.
 4. **Many numbers wait for the director.** Section 1 lists them. Make them settings, not constants.
 5. **Nobody has walked this land.** All of it was judged from maps, counts and grey pictures.
 6. **Rivers, bridges, snow depth and fog were not counted** for walks, rail or views.
+7. **My land has three faults a coder must not copy:** a dry hole at one river mouth, dry hollows beside home, and a coast cut straight by the grid. Steps 1 and 4 say how to avoid them. [LD-SOUND-LAND-1](../ld-sound-land-1/README.md) has the counts.
 
 ## 1. What is decided and what is not
 
@@ -59,6 +60,11 @@ This is the game's own land code with changes. Everything not named here keeps t
 
 While the rivers cut, water leaves only within 500 m of the two gaps.
 
+**Do not copy two things of mine:**
+
+- **The outlet cell must lie on the flat outside the coast.** Mine sits on the land on 24 of 50 seeds. The river then ends in a dry hole up to 32 m deep.
+- **The grid must be larger than the land.** The coast wanders up to 216 m past my grid's end and is cut straight there. 1308 cells of the same size leave 200 m of flat all round. The width is not decided.
+
 ### Step 2: the massif
 
 - Its middle lies 1700 m from the world's middle, at a bearing from the seed.
@@ -84,6 +90,8 @@ Home must keep all the game's present rules (flat circle of 60 m, water near, a 
 | Flat circle, height range | 5 m | Up to 17 m, by 2 m. Then level it, and blend over 90 m |
 
 Ease them in this order: flatness, then the distance to the edge, then "in front". If still nothing fits, allow 8 m more to level. After that, take the next land. All 50 seeds found a home on the first land.
+
+**After the levelling, fill every new hollow to where it spills.** I did not, and 19 of 50 homes have a dry hollow near them, up to 9.5 m deep. Then check home's rules once more.
 
 ### Step 5: the walk field
 
@@ -251,12 +259,12 @@ Each line can be a test. Run them on 50 seeds. "Mine" is what my 50 lands gave.
 
 | No. | Test | Mine |
 |---|---|---|
-| 1 | The same seed gives the same land twice, and on two machines | Twice on one PC only. Two machines: not tested |
-| 2 | Every cell drains to a gap or the edge | Not run on these 50. The game's own `AllDrain` test does it for its land |
+| 1 | The same seed gives the same land twice, and on two machines | Twice on one PC: yes. .NET against Unity's Mono on one PC: **fails, 3 of 3 seeds.** Two PCs: not tested |
+| 2 | Every cell drains to a gap or the edge | **Fails.** 22 seeds have a dry hole at a river mouth, 19 a hollow by home. The game's `AllDrain` cannot see either: it counts the outlet as drained, and runs on heights from before the levelling. Fill the finished land from its edge and compare |
 | 3 | The tower's ground is over 1000 m up | 1024 to 1079 m |
 | 4 | Home keeps every rule of step 4 | All, on the first land |
 | 5 | Bare hands reach the tower | All |
-| 6 | The land's edge never touches the grid's edge | All, but it is close: 2 cells (20 m) at the nearest |
+| 6 | The land's edge never touches the grid's edge, and no coast runs straight along it | **Fails.** It keeps 2 cells (20 m), but only because the grid cuts it: 2.9 to 6.6 km of straight coast on every seed |
 
 ### Tiers and sub-biomes
 
@@ -349,3 +357,60 @@ This is my pick, for the Lead to change.
 4. Steps 11 to 13, when the open answers are in.
 
 **The first part is worth doing alone.** It answers the one thing no count can: whether this land is good to walk in.
+
+## 8. The same land on every machine
+
+Co-op and saved seeds need it. The game keeps this rule today. My tools do not.
+
+### What I measured
+
+I ran the same C# code on .NET 8 and on the Mono inside Unity 6000.6.10f1, on one PC.
+
+| Code | Seeds | Result |
+|---|---|---|
+| The game's `ValleyNet.cs` | 1 to 5 | The same, to the last digit |
+| My 12 km version | 1 to 3 | Different. 600,000 to 930,000 of 1.5 million cells, up to 7.5 m |
+| Mine with plain arithmetic in place of sine, cosine, arctangent and exponent | 1 to 3 | Still different, by exactly as much |
+
+A tiny rounding difference early on grows, because 40 rounds of river cutting each build on the last. **The first cause to mend is the missing casts.**
+
+### What breaks it in the land (steps 1 to 4, C#)
+
+| What | Where in my code | Write instead |
+|---|---|---|
+| **Float steps without a cast.** The machine may keep more digits in between | The main valley's line and its nearest-point search. The massif's shape. The views of crown and pocket. The levelling of home's circle | The game's rule: `(float)` round every single + − × ÷ |
+| `Math.Atan2`, `Cos`, `Sin` | The bearing of the massif, the two gaps, the massif's own axes | A direction as two numbers. Take two hashes, throw away points outside the circle, divide by the length. Turn it with + and × only. A table for the gaps' angles |
+| `Math.Exp` | The land climbing inland | A curve with a divide: `max × d / (d + max / rise)`. It is a little different, so look at the coast again |
+| `Math.Sqrt` | All over | Keep it, it is exact by the standard. Cast the result |
+
+The sine, cosine, arctangent and exponent did no harm between these two runtimes on this PC. They come from the system's own library, so another system may differ.
+
+### What breaks it in the placement (steps 5 to 13, Python)
+
+I did not measure these. It is Python with numpy and scipy, and a coder writes it new anyway.
+
+| What | Used for | Write instead |
+|---|---|---|
+| numpy's random numbers | The bends of borders, the shares, the points of the areas | The game's `Noise.Hash` and `Noise.Fbm`. The lands will look different from my pictures |
+| Smooth resampling (`map_coordinates`, cubic) | Noise, views, sections | Plain straight-line sampling, cast at each step |
+| Shortest ways (`dijkstra`) on decimal costs | Walks, rail, masts | Whole-number costs, and a tie goes to the lower cell number. The swarm's field in `SwarmRig.cs` already uses whole numbers |
+| Blurs with a running sum | Slope, share of dry ground | Sums in whole numbers, such as centimetres |
+| Distances to an edge | Margins, borders | Whole numbers: the squared distance in cells |
+| Angles: slope 42° and 60°, sectors of sight | Walk field, views | Compare squares: rise² against 0.8107 × run² for 42°, and 3 × run² for 60°. Sectors from a fixed list of directions |
+| Middle values and percent limits | Shares, limits | Sort whole numbers, with the cell number as the second key |
+| Sorting and "the best" on decimals | The best spot, the best set of eight, the largest patch | Round the score to a whole number first. Every sort ends with the cell number as the last key |
+| Walking through a set or dictionary | Neighbouring areas, borders | A list in a fixed order |
+| Sums done by several threads | Library calls | One thread, or whole numbers only |
+
+### In what order
+
+1. The land first. Every later step reads its heights, so one wrong cell can move a daughter.
+2. Then the walk field, tiers, places, sub-biomes, lines. Test each before the next one is built on it.
+
+### The test
+
+- Keep one number for each step: the game's `Fingerprint` does it for the heights. Add one for the tiers, one for the places, one for the lines.
+- Run it on .NET, on Unity's Mono and in a built game, on two makes of processor. `tools/level/ld_gen8/two_runtimes.sh` shows the first two on one PC.
+- In co-op, compare the numbers when a guest joins. If they differ, say so at once.
+
+**The other way out:** the host makes the land and sends it, and the save keeps it. The heights alone are 6 MB before packing. Then the rule is not needed for co-op, but the same seed may still give two players different worlds. That is a choice for the Lead.

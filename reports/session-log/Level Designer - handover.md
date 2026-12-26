@@ -456,3 +456,15 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The placement is finished as a study. Do not rebuild until the director answers.
 - Caches bio32 and fsn32 are in scratch and can be made again.
 - Nothing is running. No order is open.
+
+
+## 26 Dec 2026: LD-SOUND-LAND-1, the land's own faults (counts only, nothing mended)
+
+- Read reports/level/ld-sound-land-1/README.md and section 8 of reports/level/ld-handover-1/README.md.
+- Drain: 22 of 50 seeds have a dry hole at a river mouth, because the outlet cell lies on the land. 19 have a hollow by home after the levelling. Still Lake's daughter stands in a hole on seeds 3 and 7. The cut steps make none.
+- A river of 25 ha or more touches 113 of 400 daughters' squares. No rule knows rivers.
+- Edge: the grid cuts 2.9 to 6.6 km of coast straight on every seed. My pick is a larger grid, 1308 cells for 200 m.
+- Same land: the game's code matches on .NET and Unity's Mono, mine does not. The cause is float steps without a cast, not the sine.
+- New tools: drain50.py, edge50.py, two_runtimes.sh, sound_draw.py.
+- Waiting for the Lead: may the outlet and home's hollows be mended, which margin, and do daughters keep off rivers.
+- Nothing is running. No order is open.
