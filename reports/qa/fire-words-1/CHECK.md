@@ -1,4 +1,35 @@
-# Check: FIRE-WORDS-1, five burns at the game's wood life (Coder 2)
+# Check: FIRE-WORDS-1, the cause of the two-log flip (Coder 2)
+
+**PASS WITH NOTES as a finding. The words are still not ready: nothing is mended, and the page says so.** The distance between the logs does change the count from hours to minutes, and logs do roll while they burn. But that explains one of the three fires counted too long, not all.
+
+Checked at `4e32d20e3`, 26 Dec (run on `0e72c4671`), park read to add 432. I recounted the stored run (561 lines) and the map. I ran no Unity and did not rerun the map. The newer gate `d789f1177` has no run yet.
+
+1. **Rolling explains one of the three fires counted too long.**
+   - The 47 cm fire moved by 3 cm at most in the whole burn, yet 43 of its 50 counts were too long. Its told end crept nearer all the time: 500 s, then 470, 450 and 391. So the count runs too slow there, without any roll. The page calls it unexplained, which is right.
+   - The calm pair two hours in (said 32.4 min, real 28.2) has no cause on the page, and the page does not say that one is open.
+2. **"So both answers of the five burns were right for the wood as it lay" is not proved.** The logs of those five burns hold no distance between the logs. It is a likely reading, not a result.
+3. **Run 1's flip at dusk is not covered by the map.** There the same two logs counted 9.1 min behind walls and 17.5 min in the open wind. In the map, wind makes a pair last longer in one place only, by 0.3 min (16 cm near, 30 cm far, 10.3 to 10.6). The page says "only the edge can do that". The map does not show it.
+4. **The worst wrong count was a short one, and the page leaves that out.** The fire that said 61.8 min was counted too long from 16 s to 31 s after the start. From 34 s on it said about 6 min, and that was right. The danger is a man who reads the words in those first seconds and leaves.
+5. **All 11 jumps not given to the wood are in one fire** (6 m/s, laid 40 cm apart), and 8 of them are one thing. For its last 7 minutes the count said 0 s while one log still flamed. That is the safe side, but it is a wrong count and the page does not name it. Three are left to explain: at 661, 1,201 and 1,801 s.
+6. **The slow step: the log lists 15 of the 17 steps over 2.5 ms.** The shortest one listed is 3.17 ms. So "the twelve of 2.5 to 4.6 ms had no finished collection" is shown for ten.
+7. **The page's table skips the 10 cm row,** which lies between its two groups: 75 to 149 min.
+
+**Holds up:**
+- 1.08 kW to keep a 20 cm log's flame: the rule in WoodFire.cs gives it.
+- The table's other rows match the map.
+- All eight burns, the first counts, 3 of 8 too long, 28 jumps and 17 by the wood match the log.
+- The pair that went from 3 to 24 cm in 6 s and was back at 0.4 cm about 90 s later is in the log.
+- 232,961 steps, middle 0.04 ms, longest 10.3 ms; the five longest each had one memory collection. The sort as the cause is marked as not proved.
+- My five notes on the five burns are on the page (`36bcb580b`).
+- No share of the time can cover a fall of ten times: right by the numbers.
+
+**Not proved:** how often logs roll in play (one run, eight fires); that a safety gap covers it; four logs behind walls to the end.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, five burns at the game's wood life (Coder 2)
 
 **PASS WITH NOTES as a report. The words are not ready: all five gates are red.** The page's numbers match the logs, and it says plainly what is wrong. But the "over 130 min" reaches further than the page says.
 

@@ -1,5 +1,7 @@
 # Check: LD-CROWN-2, closing the top (Level Designer)
 
+**Mends read at `3f53b37fa`, 26 Dec: PASS.** The deep dip is written as decided, "closed at 2.45 m" is said for seed 1 only, and the game's cliff rule is named and is where the page says.
+
 **PASS WITH NOTES.** Every number matches the stored counts, and the page names its own limits.
 
 Checked at `7ab99e329`, 26 Dec, park read to add 420: the page, `crown_ways.py`, `numbers.json`, and the climbing limit in the play branch.
