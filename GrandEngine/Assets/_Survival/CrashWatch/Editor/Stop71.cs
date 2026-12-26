@@ -126,7 +126,7 @@ namespace GE.Survival.OfficeRetest5
                .Append(Bo(kb != null && kb.wKey.isPressed)).Append(',').Append(Bo(kb != null && kb.aKey.isPressed)).Append(',').Append(Bo(kb != null && kb.dKey.isPressed)).Append(',').Append(Bo(kb != null && kb.sKey.isPressed)).Append(',').Append(Bo(kb != null && kb.spaceKey.isPressed)).Append(',')
                .Append(N(w.Move.x)).Append(',').Append(N(w.Move.y)).Append(',')
                .Append(fw ? fw.GetType().Name : "none").Append(',').Append(Bo(CrashWatchRestart.KeysDead)).Append(',').Append(N(Time.timeScale)).Append(',')
-               .Append(Bo(w.Held)).Append(',').Append(N(w.HeldSpeedShare)).Append(',').Append(N(w.SpeedFactor)).Append(',').Append(N(w.Settings ? w.Settings.walkSpeed * w.SpeedFactor : -1f)).Append(',')
+               .Append(Bo(w.Held)).Append(',').Append(N(w.HeldSpeedShare)).Append(',').Append(N(w.SpeedFactor)).Append(',').Append(N(w.Settings != null ? w.Settings.walkSpeed * w.SpeedFactor : -1f)).Append(',')
                .Append(N(w.WaterHere)).Append(',').Append(N(Ice(p.x, p.z))).Append(',').Append(N(w.Wet)).Append(',').Append(N(w.SnowHere)).Append(',').Append(N(w.CrustHere)).Append(',')
                .Append(Bo(w.Grounded)).Append(',').Append(cc ? cc.collisionFlags.ToString().Replace(", ", "+") : "-").Append(',')
                .Append(N(fv.x)).Append(',').Append(N(fv.z)).Append(',').Append(N(new Vector2(fv.x, fv.z).magnitude)).Append(',').Append(N(w.Speed)).Append(',').Append(N(cc ? cc.velocity.y : 0f)).Append(',');
