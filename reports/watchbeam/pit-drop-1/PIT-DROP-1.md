@@ -44,7 +44,17 @@ The gate file had extra print lines and one picture for these runs, put in at ru
   1. WoodFireRig.cs:203, the scene's laid wood: a new body, already stopped. Nothing changes.
   2. LoopInventory.cs:297, the next bar piece laid for the hand: a new body, already stopped. Nothing changes.
   3. CrashWatchRig.cs:518, LayStill: it writes the place again itself after the call. Its end place is the same.
-  4. SwarmLife.cs:447, a monster dragging a piece: it calls this every frame. If the piece is still awake at the first call, it now goes to the jaws at once; before, it stayed where it lay for that one frame. A run that shows it is queued.
+  4. SwarmLife.cs:447, a monster dragging a piece: it calls this every frame. If the piece is still awake at the first call, it now goes to the jaws at once; before, it stayed where it lay for that one frame. **Shown (`facts/monster_drag.txt`):**
+
+     | run (Swarm life gate, check 4) | sticks a monster took | lay behind the jaws at the first call | later slips |
+     |---|---|---|---|
+     | without the mend, bodies woken by the probe | 5 | all 5, by 0.36, 0.36, 1.23, 1.47 and 1.46 m | 19, the most 0.16 m |
+     | with the mend, bodies woken by the probe | 6 | none | none |
+     | with the mend, as the game has it | 5, two of them awake by themselves | none | none |
+
+     So the mend also ends the slips while a stick is dragged, which I had not foreseen. The gate's check 4 passes in all three (4 of 6, 4 of 6 and 5 of 6 sticks moved over 1.5 m, the farthest 4.5, 4.4 and 4.1 m).
+     Weak: one run each; no run without the mend and without the probe's waking, so how often he would have seen it before is not known. A stick still goes from where it lies to the jaws in one frame, over a metre at times;
+     that was so before (one frame later) and is in the monster's code, Coder 4's. Read from numbers, not seen.
   5. CrashWatchRig.cs:637, settle passed in (found by the Checker): the piece is new there, so no change is expected. Not run on its own.
 
 ## Condition 4: the older GATES-2 reds
