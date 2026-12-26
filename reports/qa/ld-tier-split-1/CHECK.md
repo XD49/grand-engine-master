@@ -1,5 +1,7 @@
 # Check: LD-TIER-SPLIT-1, counted again from the level squares (Level Designer)
 
+**Read again at `70117648d`, 26 Dec: the notes are settled.** The page says what was not tested, counts the eight types on their own landform, and gives the 7 km. The new table is read, not counted again; its totals fit the split. It shows that Long Spur (4 of 50) and Wind Gap (14 of 50) mostly do not stand on their own landform there.
+
 **PASS WITH NOTES.** The five old notes are settled, and every table matches my own count. The notes below are about wording and one table.
 
 Checked at `919b61cb6`, 26 Dec, park read to add 411. I recounted all 50 seeds from `numbers.json`, read the changed tools, measured the rails and the ground again on the stored lands, and opened the new map. I did not run the fit again: my own run on the last check, already from the level squares, gave these same numbers.

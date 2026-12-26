@@ -1,5 +1,7 @@
 # Check: SYS-DAUGHTER-2, the mended page (Systems, `7c82b6d4b`)
 
+**Read again at `b90ffafb9`, 26 Dec: PASS, all five notes are settled.** The hauler is home before dawn, question 11 names the far loot, and the whole new table is right by my count. The pair, the night and the 5 safe minutes are answered.
+
 **PASS WITH NOTES.** All ten notes are mended, on the page and in the picture. The new hauler numbers bring one clash with a decision. Mend notes 1 and 2 before question 11 goes to the director.
 
 Checked 26 Dec: the change since `f4f585bf2`, the picture, SYS-DAUGHTER-1, THE-DEAD-1 and the decision list. Park read to add 418. I counted the walking table again. Nothing was run in the game.

@@ -1,5 +1,7 @@
 # Check: FOUNDRY-RULES-1, "Why not move home?" counted again (Level Designer)
 
+**Lines 20 and 23 read at `7ab99e329`, 26 Dec: PASS.** Counted again from `rail_250m`: 128, 326, 373 and 331 lines by steepness, 17 lines steeper on 9 seeds, two gentler, the worst grade 25 % on all 50 before and after, 636 km and 637 km over 15 %, nearest 275 m. It is for the present 24, not for the new split or the compounds.
+
 **Notes read again at `4aac82dba`, 26 Dec: all three are settled.** The walks stand side by side and match the stored runs, the page says it counts the first eight only, and `numbers.json` now holds this home test.
 
 **PASS WITH NOTES.** Every number in the new part is right. The reason it gives against moving home does not hold as written.

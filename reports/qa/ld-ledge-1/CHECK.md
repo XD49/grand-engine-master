@@ -1,5 +1,7 @@
 # Check: LD-LEDGE-1, a low ledge as a third landform in tier 1 (Level Designer)
 
+**Read again at `70117648d`, 26 Dec: the note is settled.** The stricter test, 30 m on both sides, is on the page with its cost. I did not run it again.
+
 **PASS WITH NOTES.** The numbers match my own count, and the page is open about its weak points. It is an idea, not a decision.
 
 Checked at `919b61cb6`, 26 Dec, park read to add 411. I recounted the 50 seeds from `numbers.json`, ran the 15 m test again on the lands with my own script, and opened `ledge_seed1.png`. Add 411 says the Lead no longer recommends the ledge. This check is only about the facts.
