@@ -171,7 +171,7 @@ namespace GE.Survival.Core
             float h = Target.Settings != null ? Target.Settings.height : 1.8f, br = Target.Settings != null ? Target.Settings.radius : 0.3f;
             // 8: a room (0 with no roof over him: every number below is as before)
             float roomW = RoomW(body, h, up, right, back, r, dt), roomDown = 0f;
-            if (roomW > 0f) { up = Mathf.Lerp(up, Mathf.Min(up, c.roomUpM), roomW); right = Mathf.Lerp(right, Mathf.Max(right, c.roomRightM), roomW * roomRightNow) * roomSideNow; roomDown = Mathf.Max(0f, Mathf.Min(Pitch + c.roomDownDeg * roomW, Mathf.Max(Pitch, 60f)) - Pitch); }
+            if (roomW > 0f) { up = Mathf.Lerp(up, Mathf.Min(up, c.roomUpM), roomW); right = Mathf.Lerp(right, Mathf.Max(right, c.roomRightM), roomW * roomRightNow) * roomSideNow; roomDown = Mathf.Max(0f, Mathf.Min(Pitch + c.roomDownDeg * roomW, Mathf.Max(Pitch, 60f)) - Pitch); } else right *= roomSideNow; // round 5: the shoulder is the shoulder also once the room rule has eased out (the hold can keep the other one for a moment outside the roof; without this the side jumped back whole in one frame when roomW reached 0)
             var head = body + Vector3.up * Mathf.Min(up, h * 0.9f);
 
             // 4: the side feelers (the boom tried round), only while walking and the mouse still
@@ -317,7 +317,7 @@ namespace GE.Survival.Core
                 }
                 else if (c.roomAnyRoof) want = 1f; /* the Lead 12-25: one rule for any roof over his head, also with room behind him */ else want = Mathf.Clamp01((back - BoomRoom(pivot, Quaternion.Euler(Pitch, Yaw + orbitNow, 0f), back, r)) / Mathf.Max(0.05f, back - c.roomFullM));
             }
-            if (!roofNow || !(c.roomAnyRoof && keepNow)) sideWant = 1f; roomSideNow = Mathf.MoveTowards(roomSideNow, sideWant, dt / Mathf.Max(0.02f, c.roomSwapS) * 2f);
+            if ((!roofNow || !(c.roomAnyRoof && keepNow)) && sideWant < 0f && Time.time >= swapHoldT) { sideWant = 1f; swapHoldT = Time.time + c.roomSwapHoldS; } /* round 5 (the Lead 12-26): the roof lost, or the keep-in off: back to his own shoulder, but never sooner than the hold after the last change (it went back at once: a change 1.2 s after the last on the walk through the mouth) */ roomSideNow = Mathf.MoveTowards(roomSideNow, sideWant, dt / Mathf.Max(0.02f, c.roomSwapS) * 2f);
             roomRightNow = Mathf.MoveTowards(roomRightNow, rightWant, dt / Mathf.Max(0.02f, c.roomS));
             roomNow = Mathf.MoveTowards(roomNow, want, dt / Mathf.Max(0.02f, c.roomS)); return Mathf.SmoothStep(0f, 1f, roomNow);
         }

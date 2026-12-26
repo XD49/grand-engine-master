@@ -105,33 +105,51 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float secs = Time.time - t0; fc.Clip.roomKeepIn = keep0;
                 CamSay($"  {name}, three turns round at his hull place ({secs:0.0} s, {fr} frames, {secs / Mathf.Max(1, fr) * 1000f:0} ms a frame): more than a quarter of the picture nearer than 0.3 m in {q} frames ({tq:0.00} s in all, the longest stretch {maxRun:0.00} s), more than half in {h} frames ({th:0.00} s), the most {maxNear * 100f:0}%; a wall between his head and the camera in {wall} frames ({tw:0.00} s); the camera changed shoulder {swaps} times");
             }
-            // 2: he walks by the keys (W held, the view turned to where he goes) out through the mouth and in again, three times
+            // 2 (round 5, the Lead 12-26): he walks by the keys (W held, the view turned to where he goes) out through the mouth and in again, three times.
+            // "line": straight at the end, as round 4, once out and in, and where he stands still the probe says what is in front of him. "way": along the rig's own way on foot (CrashWatchRig.WayOnFoot), point by point
             var outAt = pat.RifleOnWayIn ? pat.RifleSeenFrom : hb; if (Flat(outAt - hb).magnitude < 1.5f) { CamSay("  walking by keys out and in: no place outside known on this seed (the rifle is not on his way in); not run"); yield break; }
-            foreach (bool keep in new[] { true, false })
+            var wayOut = r.WayOnFoot(hb, outAt); CamSay(wayOut == null ? "  the rig finds NO way on foot from his hull place to the place outside" : $"  the rig's way on foot from his hull place to the place outside: {wayOut.Count} points, {WayLen(wayOut):0.0} m (straight {Flat(outAt - hb).magnitude:0.0} m), body radius used {CrashWatchRig.WayRUsed:0.00} m");
+            foreach (var (how, keep) in new[] { ("line", true), ("way", true), ("way", false) })
             {
+                if (how == "way" && wayOut == null) continue;
                 pl = T.Player; fc = T.Camera; if (!pl || !fc || fc.Clip == null) { CamSay("  his body or camera is gone (the world began again?); the rest is not run"); yield break; }
                 bool keep0 = fc.Clip.roomKeepIn; fc.Clip.roomKeepIn = keep0 && keep;
                 pl.Teleport(hb + Vector3.up * 0.1f, yawF); { var d0 = Flat(outAt - hb); fc.Yaw = Mathf.Atan2(d0.x, d0.z) * Mathf.Rad2Deg; } fc.Pitch = p0; fc.ResetClip(); yield return Seconds(3f);
-                var cbK = Object.FindAnyObjectByType<ColdBody>(); int kept = 0; In5.Begin(); int fr = 0, q = 0, wall = 0, swaps = 0, roofCh = 0, got = 0; float tq = 0f, tw = 0f, run = 0f, maxRun = 0f, maxNear = 0f, maxMS = 0f, minGap = 1e9f, lastSwapT = -1e9f, sgn = Mathf.Sign(fc.RoomSideNow), walked = 0f, t0 = Time.time; bool roof = fc.RoofNow; var last = fc.Cam.transform.position; var lastP = pl.transform.position; string legs = "", at = "";
-                for (int pass = 0; pass < 6; pass++)
+                var cbK = Object.FindAnyObjectByType<ColdBody>(); int kept = 0; In5.Begin(); int fr = 0, q = 0, wall = 0, swaps = 0, roofCh = 0, got = 0, legsN = how == "line" ? 2 : 6; float tq = 0f, tw = 0f, run = 0f, maxRun = 0f, maxNear = 0f, maxMS = 0f, minGap = 1e9f, lastSwapT = -1e9f, sgn = Mathf.Sign(fc.RoomSideNow), walked = 0f, t0 = Time.time; bool roof = fc.RoofNow; var last = fc.Cam.transform.position; var lastP = pl.transform.position; string legs = "", at = "", stops = "";
+                for (int pass = 0; pass < legsN; pass++)
                 {
-                    var goal = pass % 2 == 0 ? outAt : hb; float tl = Time.time; In5.Hold(Key.W, true);
-                    while (Flat(goal - pl.transform.position).magnitude > 0.6f && Time.time - tl < 20f)
+                    var pts = new System.Collections.Generic.List<Vector3>(); if (how == "way") { pts.AddRange(wayOut); if (pass % 2 == 1) pts.Reverse(); pts.Add(pass % 2 == 0 ? outAt : hb); } else pts.Add(pass % 2 == 0 ? outAt : hb);
+                    var goal = pts[pts.Count - 1]; int wi = 0; float tl = Time.time, tStill = Time.time; var stillAt = pl.transform.position; In5.Hold(Key.W, true);
+                    while (Flat(goal - pl.transform.position).magnitude > 0.6f && Time.time - tl < 30f && Time.time - tStill < 6f)
                     {
-                        var to = Flat(goal - pl.transform.position); fc.Yaw = Mathf.MoveTowardsAngle(fc.Yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 240f * Time.deltaTime); In5.Tick(); yield return null; fr++; float dt = Time.deltaTime; if (cbK) { if (cbK.Health < 60f || cbK.Warmth < 60f) kept++; cbK.Health = Mathf.Max(cbK.Health, 60f); cbK.Warmth = Mathf.Max(cbK.Warmth, 60f); } /* the swarm bit him to death on the walk at night (seed 1): the probe keeps him alive, and says how often */
+                        while (wi < pts.Count - 1 && Flat(pts[wi] - pl.transform.position).magnitude < 0.45f) wi++;
+                        var to = Flat(pts[wi] - pl.transform.position); fc.Yaw = Mathf.MoveTowardsAngle(fc.Yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 240f * Time.deltaTime); In5.Tick(); yield return null; fr++; float dt = Time.deltaTime; if (cbK) { if (cbK.Health < 60f || cbK.Warmth < 60f) kept++; cbK.Health = Mathf.Max(cbK.Health, 60f); cbK.Warmth = Mathf.Max(cbK.Warmth, 60f); } /* the swarm bit him to death on the walk at night (seed 1): the probe keeps him alive, and says how often */
+                        if (Flat(pl.transform.position - stillAt).magnitude > 0.3f) { stillAt = pl.transform.position; tStill = Time.time; }
                         var cp = fc.Cam.transform.position; maxMS = Mathf.Max(maxMS, (cp - last).magnitude); last = cp; walked += Flat(pl.transform.position - lastP).magnitude; lastP = pl.transform.position;
                         CamShares(fc.Cam, pl, out _, out float nr); maxNear = Mathf.Max(maxNear, nr); if (nr > 0.25f) { q++; tq += dt; run += dt; maxRun = Mathf.Max(maxRun, run); } else run = 0f;
                         if (CamLine(pl.transform.position + Vector3.up * 1.6f, cp, pl, out _, 0.02f)) { wall++; tw += dt; }
                         float sn = Mathf.Sign(fc.RoomSideNow); if (sn != sgn) { swaps++; sgn = sn; minGap = Mathf.Min(minGap, Time.time - lastSwapT); lastSwapT = Time.time; at += $" {(pass % 2 == 0 ? "out" : "in")} {Flat(pl.transform.position - hb).magnitude:0.0}"; }
                         if (fc.RoofNow != roof) { roof = fc.RoofNow; roofCh++; }
                     }
-                    float left = Flat(goal - pl.transform.position).magnitude; bool ok = left <= 0.6f; if (ok) got++; legs += $" {(pass % 2 == 0 ? "out" : "in")} {(ok ? "reached in " + (Time.time - tl).ToString("0.0") + " s" : "NOT reached in 20 s, " + left.ToString("0.0") + " m short")};";
+                    float left = Flat(goal - pl.transform.position).magnitude; bool ok = left <= 0.6f; if (ok) got++; legs += $" {(pass % 2 == 0 ? "out" : "in")} {(ok ? "reached in " + (Time.time - tl).ToString("0.0") + " s" : "NOT reached (" + (Time.time - tStill >= 6f ? "he stood still 6 s" : "30 s") + "), " + left.ToString("0.0") + " m short")};";
+                    if (!ok)
+                    {   // what is in front of him where he stands: the nearest thing toward where he heads at five heights, within 1.2 m, and the floor 0.4 and 0.8 m on
+                        var pp = pl.transform.position; var to = Flat(pts[Mathf.Min(wi, pts.Count - 1)] - pp); var d = to.sqrMagnitude > 1e-4f ? to.normalized : Vector3.forward; string f = "";
+                        foreach (float hh in new[] { 0.15f, 0.35f, 0.6f, 1.0f, 1.5f }) f += $" {hh:0.00} m up: {(CamLine(pp + Vector3.up * hh, pp + Vector3.up * hh + d * 1.2f, pl, out var bh, 0f) ? bh.distance.ToString("0.00") + " m " + bh.collider.name + " (slope " + Vector3.Angle(bh.normal, Vector3.up).ToString("0") + " deg)" : "free")};";
+                        foreach (float fd in new[] { 0.4f, 0.8f }) f += $" the floor {fd:0.0} m on: {(Physics.Raycast(pp + d * fd + Vector3.up * 1.5f, Vector3.down, out var fh, 4f, ~0, QueryTriggerInteraction.Ignore) ? (fh.point.y - pp.y).ToString("+0.00;-0.00") + " m " + fh.collider.name + " (" + Vector3.Angle(fh.normal, Vector3.up).ToString("0") + " deg)" : "none")};";
+                        var mb = pl.GetComponent<GE.Survival.Move.MoveBody>();
+                        stops += $" [{(pass % 2 == 0 ? "out" : "in")}, leg {pass + 1}: he stands at ({pp.x:0.0}, {pp.y:0.0}, {pp.z:0.0}), {Flat(pp - hb).magnitude:0.0} m from his hull place, heading to way point {wi + 1} of {pts.Count}; in front:{f} MoveBody: {(mb ? "there" : "none")}]";
+                    }
                     In5.Hold(Key.W, false); In5.Tick(); yield return Seconds(0.3f);
                 }
-                In5.End(); fc.Clip.roomKeepIn = keep0; float secs = Time.time - t0;
-                CamSay($"  walking by keys out through the mouth and in, 3 times, {(keep ? "round 3 on" : "roomKeepIn OFF (round 2)")} ({Flat(outAt - hb).magnitude:0.0} m each way, W held, the view turned to where he goes; {secs:0.0} s, {fr} frames, he walked {walked:0.0} m): he reached {got} of 6 ends ({legs}); the roof over him came or went {roofCh} times; the camera changed shoulder {swaps} times (at{(at == "" ? " none" : at)} m from his hull place; the shortest time between two changes {(swaps > 1 ? minGap.ToString("0.0") + " s" : "none")}); the camera's biggest move in one frame {maxMS:0.00} m; more than a quarter of the picture nearer than 0.3 m in {q} frames ({tq:0.00} s, the longest stretch {maxRun:0.00} s), the most {maxNear * 100f:0}%; a wall between his head and the camera in {wall} frames ({tw:0.00} s); FORCED: the probe held his health and warmth at 60 or more in {kept} frames (the swarm bites him out there at night)");
+                In5.End(); float hold = fc.Clip.roomSwapHoldS; fc.Clip.roomKeepIn = keep0; float secs = Time.time - t0; string form = keep ? "round 3 on" : "roomKeepIn OFF (round 2)";
+                CamSay($"  walking by keys out through the mouth and in, {legsN / 2} times, {(how == "line" ? "straight at the end" : "along the rig's way on foot")}, {form} ({Flat(outAt - hb).magnitude:0.0} m straight, W held, the view turned to where he goes; {secs:0.0} s, {fr} frames, he walked {walked:0.0} m): he reached {got} of {legsN} ends ({legs}); the roof over him came or went {roofCh} times; the camera changed shoulder {swaps} times (at{(at == "" ? " none" : at)} m from his hull place; the shortest time between two changes {(swaps > 1 ? minGap.ToString("0.00") + " s" : "none")}); the camera's biggest move in one frame {maxMS:0.00} m; more than a quarter of the picture nearer than 0.3 m in {q} frames ({tq:0.00} s, the longest stretch {maxRun:0.00} s), the most {maxNear * 100f:0}%; a wall between his head and the camera in {wall} frames ({tw:0.00} s); FORCED: the probe held his health and warmth at 60 or more in {kept} frames (the swarm bites him out there at night)");
+                if (stops != "") CamSay("  ... where he stood still:" + stops);
+                if (keep) CamCheck(swaps <= 1 || minGap >= hold - 0.05f, $"2d: walking by keys ({(how == "line" ? "straight" : "the way on foot")}) the camera never changes shoulder sooner than the hold of {hold:0.0} s after the last change ({swaps} changes, the shortest {(swaps > 1 ? minGap.ToString("0.00") + " s" : "none")})");
+                if (keep && how == "way") CamCheck(got == legsN, $"2e: along the rig's way on foot he reaches every end by the keys ({got} of {legsN})");
             }
         }
+        static float WayLen(System.Collections.Generic.List<Vector3> w) { float l = 0f; for (int k = 1; k < w.Count; k++) l += Flat(w[k] - w[k - 1]).magnitude; return l; }
         static IEnumerator HullCam()
         {
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var pl = T.Player; var fc = T.Camera;

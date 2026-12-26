@@ -4,6 +4,25 @@ Branch `survival/hull-cam-1`, made from `survival/sleeper-1` @ `044c93a59`. Seed
 
 ## Weak points first
 
+### Round 5 (27 December): the shoulder rule mended, the walk through the mouth, what stops him (the Lead's order of 26 December). Files `hull_cam_lines_r5_seed1..4.txt`
+
+r5-1. **Mended (`Core/FollowCameraClip.cs`): no shoulder change sooner than the 1.5 s hold after the last one, also when the roof is lost or the keep-in is off (a climb).** It went back to his own shoulder at once. I saw no reason for the exception: a wall beside him outside the roof is handled by the side rule that stood before round 3 (it pulls the camera in toward his head). One line more: the shoulder now also holds once the room rule has eased out; without it the side would have jumped back whole in one frame. New probe line 2d judges it and can go red.
+
+r5-2. **The hold holds, and the camera changes shoulder more often than before on the walk.** Along the rig's way on foot, three times out and in, round 3 on: 7, 5, 11, 5 changes on seeds 1 to 4; the shortest gap 1.50, 1.52, 1.49, 3.98 s (the 1.49 is one frame short of the hold; the line allows 0.05 s). Round 2 never changes. **Eleven changes in 32 s on seed 3 is a restless camera; the director would see the view swing from shoulder to shoulder about every three seconds on that walk. Not mended; the rule that picks the shoulder is too eager near the mouth.**
+
+r5-3. **Three full crossings: seeds 2, 3 and 4 yes (6 of 6 ends, both forms). Seed 1 no: 2 of 6 with round 3 on, 4 of 6 with round 2.** Line 2e is red on seed 1.
+
+r5-4. **What stops him, seeds 3 and 4 (round 4's "3.6 m short" and "1.3 m short"): the probe walked him straight at his hull place into the hull's wall.** `HULL_Nose` stands 0.34 to 0.54 m in front of him at every height from 0.15 to 1.5 m, upright (88 and 96 degrees). Along the rig's way on foot he arrives every time. That was the probe's straight line, not the game.
+
+r5-5. **What stops him, seed 1: the berm wedge in the mouth is 46 to 49 degrees steep where the way crosses it, and his walk goes on hands from 42 degrees.** He stands on `COL_BERM_Wedge_Nose_Open` 2.0 to 3.1 m from his hull place with nothing in front of him at any height; the floor ahead is that wedge at 46 and 49 degrees. `MoveSettings.climb.handsFromDeg` is 42, and on hands he gains 12 m of height a minute at most, so he moves less than my 0.3 m in 6 s and the probe calls it standing still. Sometimes he gets over (2 and 4 of 6). **This is read from the probe's lines and the setting; I did not watch it and I took no film.** Not in my camera files:
+   - the wedge's shape: the hull model's collider `COL_BERM_Wedge_Nose_Open` (Art made it, Coder 3 places it in CrashWatch);
+   - the rig's way on foot (`CrashWatchRig.WayOnFootR`, Coder 3) passes a step of 0.3 m between cells of its grid and does not ask for the slope, so it lays the way over a piece he can only cross on hands.
+   The director would find it on seed 1 as a slow crawl on hands over the lip of the mouth, in and out. Not mended; `handsFromDeg` is not mine to change.
+
+r5-6. **On seed 1 the picture was blocked for 4.18 s in one stretch with round 3 on (round 2: 0.09 s), and a wall stood between his head and the camera for 0.86 s (round 2: 0.22 s).** Most of it falls in the legs where he hangs on the wedge; I did not split the time by leg. On seeds 3 and 4 round 3 is better (blocked 0.30 and 0.00 s against 2.67 and 3.43 s); on seed 2 worse (0.30 against 0.00 s).
+
+r5-7. **Run once a seed, at night, the probe holding his health and warmth (FORCED, as round 4). Seed 5 not run (the order named 1 to 4). The fast turns, the still turns and the climb parts were not run again after the mend.** The mend touches every place where the shoulder had changed: the climb parts are the ones most worth running again.
+
 ### Round 4 (26 December, evening): the two tests the Checker named as not run (check `f2e0a0e6a`). Probe only, no camera code changed. Files `hull_cam_lines_r4_seed1..5.txt`
 
 r4-1. **In a fast turn a wall does come between his head and the camera, with round 3 on.** The eight still turns never showed one. Read every frame over three turns round at 360 deg/s: seed 2 0.31 s, seed 4 0.27 s, seed 5 0.07 s, seeds 1 and 3 none. Round 2 on the same seeds: 0.52, 0.31, 0.13 s, none, none. So at 360 deg/s round 3 is the same or better, and not clean. **At 720 deg/s it is not always better (the Checker):** seed 2 has a wall between for 0.24 s with round 3 on against 0.22 s with round 2; seeds 4 and 5 have 0.05 and 0.08 s with round 3 on (round 2: 0.08 and 0.13 s).
