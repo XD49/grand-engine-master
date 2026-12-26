@@ -1,4 +1,23 @@
-# Check: SYS-FORTRESS-1, what carries a fortress on 35 degrees
+# Check: SYS-FORTRESS-1, version 2
+
+**PASS.** All six notes are mended, and the new numbers are right by my rerun.
+
+Checked at `36d3c0f89`, 26 Dec, park read to add 442. I ran the new script on a copy and opened the new picture. Nothing was run in Unity.
+
+- **70 piers, not my 56.** The corners are not the reason: with only the four sides it is also 70. I had taken the ground 1 m lower than Systems does. Use Systems' number. The worst fall is 89 blocks in both.
+- **The missing triangle count is 114,674,** with 22,162 foundation and 4,813 post blocks. So "under 126,150" is true.
+- The table for reaches of 2, 3 and 5 m, the 1,454 blocks and the lone columns all come out the same.
+- If piling is switched on, the blocks must be laid for the 5 m row (2,506), not the 2 m row. The page's table shows this.
+
+**Still the director's:** both questions. C rests on both.
+
+**Not checked:** doors and ways under the floor, real land, the compounds, shots and bombs. The page says the same.
+
+---
+
+## Older check
+
+### Check: SYS-FORTRESS-1, what carries a fortress on 35 degrees
 
 **PASS WITH NOTES.** The tables are right by my own rerun, but "almost nobody can get at the tops" is counted too narrowly. Mend notes 1 to 3 before the questions go to the director.
 
