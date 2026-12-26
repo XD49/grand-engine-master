@@ -1,4 +1,31 @@
-# Check: FIRE-WORDS-1, four logs burnt to the end in a calm (Coder 2)
+# Check: FIRE-WORDS-1, logs move apart in most two-log fires (Coder 2)
+
+**PASS WITH NOTES as a finding.** 8 of the 11 measured fires went out early while the count said hours, and in the six replayed fires the wood's moves are the cause. Nothing is mended, and only a calm is measured.
+
+Checked at `0e395b51a`, 26 Dec (run on `f74fe3556`), park read to add 442. I recounted the stored run (`roll_calm_run1.txt`, 1,297 lines) and read the code that lays and moves the wood. I ran no Unity. The newer tests at `13e438671` are not read.
+
+1. **What the 12 cm gap costs is not on the page.** Side by side 1 burnt past the hour. With 12 cm its count fell to 5 min at 346 s and to 0 from about 10 min on. The fire then had over 50 min left. So with the guard this fire reads as nearly out. The rule allows words that err short, but the Lead should know the size. The other two lasting fires keep their long counts with 12 cm.
+2. **The cause is not proved for the two fires that lasted about half an hour** (as the gate lays them 2, 30.9 min; dropped 3, 32.7 min). The code drops the replay after 900 s, so they have none. The page says "six fires", but not that these two are left out. They are also the only two behind "after the sticks no count with 12 cm was too long" (47 and 25 counts).
+3. **"Roll apart" is in the heading, but the page says it does not know if they roll, slide or are pushed.** The code holds back rolling: every physics step a log keeps only 20 % of its spin about its own length (`WoodBodies.cs`, `NoRoll`, `RollKeep`). "Move apart" is what is shown.
+4. **"Side by side, as the armful is laid on a fire" copies the spacing, not the moment.** The gate lays the logs on cold sticks and then lights them. In the game the armful goes onto a fire that already burns.
+5. **Crossed 2 was not alone.** Its replay lists 3 pieces of a neighbour fire in the copy. The other five list none. Its end is still matched by the moves alone (609 s).
+6. **The run was at six times speed**, and the section does not say so. The wood's physics step is the same length as in play. That logs go as far at normal speed is not shown.
+7. The heading has an empty place: "twelve new fires in a calm, )".
+
+**Holds up:**
+- All ends, gaps and first counts in the table. Six fires out after 10.4 to 10.5 min, first counts 1.9 to 3.2 hours.
+- Six replays: with the moves alone each ends within 1 s of the real burn. Snow, shelter, wind and joined sticks change nothing.
+- Logs moved 2 to 72 cm while the sticks burnt. Five pairs were within 9 cm when the sticks were out; three of them burnt past the hour.
+- With 12 cm, hours were still counted in six of the eight. After the sticks, 21 of 25 counts with 8 cm were too long in one fire.
+- The gate's own FAIL (timeout), the thin numbers and the missing wind rounds are told first.
+
+**Not proved:** 3 and 6 m/s, four logs, the 47 cm fire, normal speed, a log laid on a burning fire, and why the logs go so far.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, four logs burnt to the end in a calm (Coder 2)
 
 **PASS WITH NOTES.** With two more logs laid on top of the first two, the count held to the end in all three fires. The words are still not ready: nothing is mended.
 

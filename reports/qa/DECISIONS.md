@@ -9,10 +9,14 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The steepest ground anything may be built on is 35 degrees, with no cut into the rock. OPEN: fortress posts (20 m typical, 38 m at worst, against 8 m from Systems). | one-building-kit, park add 441 |
+| The 24 daughters are split 14 / 6 / 2 / 2 over tiers 1 to 4. At 35 degrees they fit on 49 of 50 study lands. Leaving the one land out is the Lead's stand-in. | one-building-kit, park add 441 |
+| Daughters come in three states: running, crippled, dead. At least one of every type runs in each world. "Agree to daughter in 3 states and all ur suggestion in there." The counts (12/6/6) are the Lead's stand-ins. | landmark-variety, park add 439 |
+| Landmarks come in layers, each by its own rule and seed: natural landmarks, scavenger nests near scrap, old rebel bases overlooking a daughter or a rail. They may overlap. The counts (10/8/6) are the Lead's stand-ins. | landmark-variety, park add 439 |
 | A post must stand in the ground to be stable, like Valheim. A foundation block comes later. On paper only so far (SYS-POSTS-1). | one-building-kit, park add 429 |
 | An easier first night is accepted. A fire in a shelter is the reward of a built home. The 5 to 6 wood trips of 22 Dec are no longer forced by the burn rate. | first-night-fire-and-shelter, park add 429 |
 | Smoke must find its way out, like Valheim. On paper only so far (SYS-SMOKE-1). | first-night-fire-and-shelter, park add 429 |
-| Building on slopes uses posts and steps together, for the daughters and for the player. Digging flat is the player's free choice. "I agree with post and step together and digging is player free choice". OPEN: the steepest slope, post length and weakness, cost. No code until he has played the combined world. | one-building-kit, park add 427 |
+| Building on slopes uses posts and steps together, for the daughters and for the player. Digging flat is the player's free choice. "I agree with post and step together and digging is player free choice". The steepest slope is decided above. OPEN: post length and weakness, cost. No code until he has played the combined world. | one-building-kit, park add 427 |
 | A roof keeps falling snow off everything under it: fire, stored wood and ground. A world rule, not a hull rule. "Yes.. and that is how roof work everywhere". Not said: snow the wind drives in from the side. | first-night-fire-and-shelter, park add 425 |
 | Wood does not burn faster to make the night harder. "Dont make wood burn faster". | first-night-fire-and-shelter, park add 425 |
 | WISH, not designed: an indoor fire needs a way out for its smoke, "just like valheim". | first-night-fire-and-shelter, park add 425 |
@@ -26,7 +30,7 @@ I read the newest files in full. For older files I read the description and the 
 | The daughter: the block kit is liked and stays. The one square building is too uniform. It becomes a dungeon-like compound of several station buildings with ways between, indoors and outdoors, bigger than a Minecraft village. Not decided: that she is her own small biome (he asked, the Lead said yes). | one-building-kit, park add 413 |
 | One rail system for the machines and the player; theirs can be taken over. WORLD-RULES-1 lists it as decided, the older memory note says "not yet locked". OPEN: on the ground, or the hanging monorail of 24 December. | lead/WORLD-RULES-1, story-holy-foundry |
 | The map card ld-foundry-1, yes to all six lines. Among them: the shared rail climbs up to 25 % with a cable or toothed track, and a daughter it cannot reach gets only masts. The rail loading requirement came after this. | park add 368, foundry-rules-1 line 20 |
-| More daughters in tier 1 and fewer in the higher tiers, "if we can put it". Six per tier is no longer fixed. The split is not decided. | park add 399, stage-unlock-is-a-boss |
+| More daughters in tier 1 and fewer in the higher tiers, "if we can put it". Six per tier is no longer fixed. The split is decided above. | park add 399, stage-unlock-is-a-boss |
 | OPEN: the dip beside the summit. At about 03:40 he liked "the last version more" (the deep dip). The card he answered later said dip B. The question is with him. | park add 293, 368 and 401 |
 | The open water on the way to the first sleeper stays. "I want the ice and water to be true to itself and player learn from it." (The Lead ordered a crack and a warning before thin ice breaks, after the swimming step A.) | park add 371, memory swimming-and-current |
 | The full map (ui-map-heat-1), yes to all picks: frost line gone all night; all contours from the start (this replaces "unwalked ground stays dark"); heat only within his range; no machines on the map; a 300 m step later. Not decided: the heights of the frost line. | park add 368 |
