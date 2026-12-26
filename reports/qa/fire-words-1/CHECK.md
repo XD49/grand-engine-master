@@ -1,4 +1,35 @@
-# Check: FIRE-WORDS-1, the small-fires gate with joining off
+# Check: FIRE-WORDS-1, wood burns three times as fast in the gates as in the game
+
+**The small-fires gate: PASS WITH NOTES, by reading, not run. The page's older gate numbers do not stand for the game.** Coder 2 found both faults and says so on the page.
+
+Checked 26 Dec at `bacfc39fb`: the changes since `847f474d1`, the camp's settings, both scenes' fire settings, the five runs' logs and the flicker log. I ran no Unity.
+
+1. **0.92 and 35 % are not shown for the game.**
+   - `CampRig.cs:41` sets "wood lasts" to 3 in the world he plays. The Playground has no camp and keeps 1.
+   - All five fitted runs say "wood lasts x1.0" in their own logs. By Coder 2's word they also had stick joins, which the game does not do.
+   - My older checks below took those runs as proof. For the game they are not. The Checker missed the "x1.0" in the logs.
+   - The other old gate passes of the words (`gate_pass.txt` and later) were made in the same Playground, so they need the same new runs.
+2. **The small-fires gate may stop before its log fires are out.**
+   - Each round waits at most 1500 s, and this was set when wood lasted x1.
+   - By the fire's own rule, a 10 cm log at x3 has about 2,900 s of flame in still air, and about 2,300 s in 1 m/s. That is if its neighbours keep it burning at the normal rate.
+   - It may go out sooner once the sticks are gone. I cannot tell by reading.
+   - If it does not, the case ends red as "no measure", so nothing false can pass. But a night of runs could be lost.
+3. **The flicker's cause is shown for one fire, in one run, at x1 and with joins on.** The log matches the page: three jumps of 50, 103 and 154 s, and each is gone when the wood lies as it lay a second before. Nothing shows yet how large the jumps are in the game.
+4. **The 70 frames without words and the short "Catching." are still open.** The third look, at a fire near 1 kW, was not measured: its count was 0 s.
+
+**Holds up:**
+- The gate takes x3 from the camp's settings and is red if it does not take.
+- I compared the fire settings of the two scenes. Apart from x3 and the wind rule, which the gates add, I found no other difference in how wood burns.
+- The night walks run in `Survival_Loop`, so the 60 % error itself was seen at the game's x3.
+- The new walk log prints, once a second, the snow top, cover, quench, wetness, heat and wood left of each part at the hull fire, and the count with its inputs. That is what the snow guess needs.
+
+**Not proved:** the words at x3, the cause of the 60 % error, the snow guess. The words stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the small-fires gate with joining off
 
 **PASS, by reading.** At `847f474d1` the gate burns its fires by the wood rules of the world he plays. It has not run. The cause of the 60 % error is still not found.
 
