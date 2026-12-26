@@ -1,0 +1,10 @@
+# ground snow, 28f32231b (in b1702a740), 27 December: fire, fire scene, snow and core tests
+total="361" passed="360" failed="1" inconclusive="0" skipped="0"
+failed:
+ name="ACribBurnsDownWithoutPopping(0,1)"
+GroundRoofTests:
+ name="NoSnowFallsOnGroundUnderARoofNearOrFar"	result="Passed"
+ name="TheRoofStaysOverItsGroundWhenTheWindowMoves"	result="Passed"
+ name="TheWindBringsSnowUnderARoofAsBefore"	result="Passed"
+ name="WithNoRoofNothingChanges"	result="Passed"
+ROOF1 ground: 36 cells of 1 m under a slab of 36 m2, all known after 21 frames, at most 32 looks a frame; 3 h at 3 cm/h: under it 30.00 cm (30 before), beside it 39.00; far off 30.00 and 39.00, 10152 looks for the far ground

@@ -5,8 +5,8 @@ Director, 12-26: "Agree. Hull count as roof." and "Yes.. and that is how roof wo
 
 ## Weak points first
 
-1. **The ground is built but has not run** (its own commit, 27 December, compiled only). No cost, near or far, is measured yet. Stored wood is proved in a test, not in a walk: 10 minutes of snow laid 180 g on the wood beside the roof and at most 0.03 g on the 12 pieces under it.
-   Its cost by itself is not measured either: at most 20 new looks a frame, so by the prices below up to about 0.03 ms at the hull and 0.12 under a lean-to with a big fire. That is worked out.
+1. **The ground is built (28f32231b, its own commit) and its four tests pass; it has not run in the game.** No cost, near or far, is measured there yet; the walk that measures it is written and waits. Stored wood is proved in a test, not in a walk: 10 minutes of snow laid 180 g on the wood beside the roof and at most 0.03 g on the 12 pieces under it.
+   Its cost by itself is not measured either: at most 20 new looks a frame, so by the prices below up to about 0.03 ms at the hull and 0.12 under a lean-to with a big fire at the mean price of a look, 0.16 at the price in the worst frame (8.0 us). That is worked out.
 2. **At the hull's mouth the count was too long, on a sheltered fire.** (A blizzard blew, 6.0 m/s; the wind at the fire was 0.00 m/s in every second from 190 s, when it was laid; the rows before that in `facts/mouth_wind.txt`, up to 0.04, are the hull fire's.) A fire of two branches 5.9 m from the hull fire took no snow and no wind, and still burnt out sooner than said: 72 of 210 counts over 10 % too long, the worst 270 s said and 210 s real. The count got right only in the last 90 s or so. The roof is not the cause (the snow took 0 in both); the count is wrong in the same way as in one earlier calm walk. What its log shows, that the two branches probably shifted, is on the FIRE-WORDS-1 page. It belongs to FIRE-WORDS-1 and stays open there.
    **Four more walks, 27 December (`facts/mouth_walks.txt`), two without and two with the log mend b153983fe (that build is the run branch survival/roof-mouth-1, af378db69):**
 
@@ -18,7 +18,7 @@ Director, 12-26: "Agree. Hull count as roof." and "Yes.. and that is how roof wo
    | with, 1 | **0 of 167** | 165 / 167 s | never |
    | with, 2 | **0 of 157** | 164 / 157 s | never |
 
-   With the mend it was right both times. **Weak:** two walks only, one of the three without it was right too, and the bot's branches fell differently in each walk (dropped from 1 to 28 cm).
+   With the mend it was right both times: 7 s too much at the most, or 2 s too little, 30 s after laying. **Without it all three said too much there: 60, 16 and 45 s.** The 0 of 168 is not a right one: 184 s said with 168 left is 9.5 % too long, just inside the 10 % this page counts by (the Checker). **Weak:** two walks only, and the bot's branches fell differently in each walk (dropped from 1 to 28 cm).
    The two branches of 1.8 cm drop 1 to 2 cm at 215 to 219 s in all four, as the wood under them burns; the end told holds still all the same with the mend. This branch itself does not have the mend.
 3. **When a roof goes, the words are late, on the long side.** The kept answer is at most 0.5 s old; the walk measured 0.36 s until no part was told as under the tiles. Until the next count (1 s apart) the old words stand. How long he sees them was not measured.
 4. **After the tiles fell the gate's own count said 131 s and the fire flamed 82 s.** That count takes the wind of that second (1.6 m/s) for the whole time; the wind rose to 4.8. The game's own count, which knows the weather ahead, said 94 s at that second: still 12 s too long.
@@ -50,7 +50,7 @@ The "no roof" heat figures are worked out with the fire's own formula, not measu
 | before | 0.27 to 0.29 kW of 4.0 to 4.3 (7 %) | 0.02 kW (1 %) | 0 |
 | after | 0 of 3.9 to 4.0 | 0 of 1.9 to 2.1 | all |
 
-**The fourth walk** (27 December): all 9,515 looks at a hot part said "under a roof", the snow took 0; 603 counts, none too long.
+**The fourth walk** (27 December): while snow fell, all 7,571 looks at a hot part said "under a roof" and the snow took 0; 593 counts, none too long (`facts/walk_night4_worked_out.txt`, from the log beside it). This page first said 9,515 looks and 603 counts; those two numbers cannot be found again in the log, and are taken back.
 
 **The count against the fire** in the three walks after, from 30 s after the last wood: 1795 counts, none too long by the rule used here (more than 10 % and 5 s over; `facts/hull.py`), the worst 3 s too long. Too short by up to 87 s, all of it between about 440 and 560 s, round dawn; why was not looked into.
 
@@ -80,8 +80,12 @@ One new look costs about 1.6 us at the hull, 4.7 for a big fire in the open (81 
 - `DriftGrid.FallRow`: one test in the one line, for a list of covered cells.
 - With no roof function and no list, both act as before. A test compares every ground point to the last bit.
 - `GroundRoof` (GridWoodSnow.cs) fills the list: one look for each 1 m cell, at most 32 a frame. Half go to the 24 m square round him, half to the rest and to 32 m past the window's edge, unknown cells first.
-- Ground that catches up outside that is looked at then and there, with no limit of its own: `CatchUpSome` passes 256 cells a frame, and a window that jumps far could ask for all its 14,400 cells in one frame. This must be measured.
+- Past the 24 m square a roof that comes or goes can take about 35 s to be seen (16 cells a frame of about 33,900, at 60 frames a second).
+- Ground that catches up outside that is looked at then and there, with no limit of its own: `CatchUpSome` passes 256 cells a frame, and a window that jumps far asks for all its 14,400 cells in one frame: about 23 ms at 1.6 us a look, more near built wood (the Checker). To be measured. What such a jump looks at is kept, so no cell counts as open until a second look.
+- Land that comes in new gets all the snow since the start at once, and the roof is asked only then. Whether wrecks and rocks have their colliders by that time is not known: the walk looks again 30 s later at every cell told open and counts those now under a roof.
 - The wind is untouched: a roof changes nothing it does.
+- **Run, 27 December (`facts/ground_tests.txt`):** 360 of 361 fire, snow and core tests pass; the red one is the known wood pile case (seed 1). Three hours at 3 cm: 30.00 cm under a slab as before, 39.00 beside it, the same far off. The slab's 36 cells were all known after 21 frames, at most 32 looks a frame. With no roof the snow is the same to the last bit.
+- **Not run yet:** the tests for a ground window that moves by whole pages and for a jump, and the walk (`-geGround`): covered cells round the hull, the snow the wind lays there in 5 minutes, the cost near and far.
 
 ## My picks, stand-ins until someone decides
 
