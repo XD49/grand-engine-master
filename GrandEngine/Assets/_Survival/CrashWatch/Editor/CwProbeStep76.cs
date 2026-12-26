@@ -78,7 +78,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             return n;
         }
         static int arcAtPress76, tries76;
-        static IEnumerator Aim76(Vector3 at)
+        static IEnumerator Aim76(Vector3 at, bool yawOnly = false)
         {
             var fc = T ? T.Camera : null; aimNote76 = "no camera"; if (!fc) yield break; float sens = Mathf.Max(1e-4f, fc.Settings.mouseSens); float k = 0f; float ey = 0f, ee = 0f;
             for (int i = 0; i < 300; i++)
@@ -86,15 +86,15 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var c = Camera.main; if (!c) yield break; var d = at - c.transform.position;
                 ey = Mathf.DeltaAngle(Mathf.Atan2(c.transform.forward.x, c.transform.forward.z) * Mathf.Rad2Deg, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
                 float el = Mathf.Asin(Mathf.Clamp(c.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg; ee = Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg - el;
-                if (Mathf.Abs(ey) < 0.5f && Mathf.Abs(ee) < 0.5f) break;
+                if (Mathf.Abs(ey) < 0.3f && (yawOnly || Mathf.Abs(ee) < 0.5f)) break; if (yawOnly) k = 1f;
                 float dy = 0f;
                 if (k == 0f) dy = 2f / sens; // the probe move: learn which way the view tilts
-                else dy = Mathf.Clamp(ee * 0.6f, -5f, 5f) / k;
+                else dy = yawOnly ? 0f : Mathf.Clamp(ee * 0.6f, -5f, 5f) / k;
                 In64.Delta = new Vector2(Mathf.Clamp(ey * 0.6f, -8f, 8f) / sens, dy);
                 yield return null; In64.Delta = Vector2.zero; yield return null; yield return null;
                 if (k == 0f) { var c2 = Camera.main; if (!c2) yield break; float el2 = Mathf.Asin(Mathf.Clamp(c2.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg; float per = (el2 - el) / dy; k = Mathf.Abs(per) > 1e-5f ? per : 0f; if (k == 0f) { aimNote76 = "the view's tilt did not move with the mouse"; break; } }
             }
-            In64.Delta = Vector2.zero; aimNote76 = $"left off by {ey:0.0} deg across and {ee:0.0} deg up/down";
+            In64.Delta = Vector2.zero; aimNote76 = $"left off by {ey:0.0} deg across and {ee:0.0} deg up/down{(yawOnly ? " (across only: with the axe in hand the game holds the view's pitch at its PitchCap " + fc.PitchCap.ToString("0.0") + ", the pitch now " + fc.Pitch.ToString("0.0") + ")" : "")}";
         }
         static IEnumerator Place76(Vector3 at, float yaw, float settle = 1.5f)
         {
@@ -171,10 +171,10 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (far == null) Say("  B: no standing tree at all: not run");
                 else
                 {
-                    if (fd > 6.5f) { var off = new Vector3(me.x - far.At.x, 0f, me.z - far.At.z).normalized; var at = far.At + off * 6f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
-                        Say($"  B: the nearest standing tree is {fd:0.0} m away: FORCED: placed 6 m from it, facing it"); yield return Place76(at, yaw); me = Me76; fd = new Vector2(far.At.x - me.x, far.At.z - me.z).magnitude; }
+                    if (fd > 4.5f) { var off = new Vector3(me.x - far.At.x, 0f, me.z - far.At.z).normalized; var at = far.At + off * 4f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
+                        Say($"  B: the nearest standing tree is {fd:0.0} m away: FORCED: placed 4 m from it, facing it"); yield return Place76(at, yaw); me = Me76; fd = new Vector2(far.At.x - me.x, far.At.z - me.z).magnitude; }
                     Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 1.8 m up");
-                    yield return Aim76(far.At + Vector3.up * 1.8f); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
+                    yield return Aim76(far.At + Vector3.up * 1.8f, true); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
                     yield return Snap55("B_far_wood", $"B: {Cross76()}");
                 }
                 // C and D: machines
