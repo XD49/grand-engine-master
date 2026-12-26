@@ -1,0 +1,22 @@
+AMD Ryzen 5 7600 6-Core Processor  | NVIDIA GeForce RTX 5060 Ti | 31 GB | Direct3D12 | 1920x1080 | quality PC | editor in batch | part charge
+swarm: body (0.63, 0.33, 1.05), leg (0.06, 0.65, 0.06), parts 5, 60 triangles a body as now; the heavy stand-in 2940
+charge past a dead swarm heap (nothing in the way) 0: reached the player; WindUp>Charge>Recover
+charge past a dead swarm heap (nothing in the way) 1: reached the player; WindUp>Charge>Recover
+charge past a dead swarm heap (nothing in the way) 2: reached the player; WindUp>Charge>Recover
+charge past a dead swarm heap (box) 0: CRASHED into a rock (body) after 5.8 m, stunned; WindUp>Charge>Stunned
+charge past a dead swarm heap (box) 1: CRASHED into a rock (body) after 5.8 m, stunned; WindUp>Charge>Stunned
+charge past a dead swarm heap (box) 2: CRASHED into a rock (body) after 5.8 m, stunned; WindUp>Charge>Stunned
+charge past a dead swarm heap (none) 0: reached the player; WindUp>Charge>Recover
+charge past a dead swarm heap (none) 1: reached the player; WindUp>Charge>Recover
+charge past a dead swarm heap (none) 2: reached the player; WindUp>Charge>Recover
+charger: body (2.00, 1.30, 3.00), leg (0.28, 1.10, 0.28), parts 8, 852 triangles a body as now; the heavy stand-in 9168
+charge past a dead charger (nothing in the way) 0: reached the player; WindUp>Charge>Recover
+charge past a dead charger (nothing in the way) 1: reached the player; WindUp>Charge>Recover
+charge past a dead charger (nothing in the way) 2: reached the player; WindUp>Charge>Recover
+charge past a dead charger (box) 0: CRASHED into a rock (body) after 6.0 m, stunned; WindUp>Charge>Stunned
+charge past a dead charger (box) 1: CRASHED into a rock (body) after 6.2 m, stunned; WindUp>Charge>Stunned
+charge past a dead charger (box) 2: CRASHED into a rock (body) after 6.0 m, stunned; WindUp>Charge>Stunned
+charge past a dead charger (none) 0: reached the player; WindUp>Charge>Recover
+charge past a dead charger (none) 1: reached the player; WindUp>Charge>Recover
+charge past a dead charger (none) 2: reached the player; WindUp>Charge>Recover
+RESULT done, exceptions 0

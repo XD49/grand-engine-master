@@ -1,0 +1,95 @@
+AMD Ryzen 5 7600 6-Core Processor  | NVIDIA GeForce RTX 5060 Ti | 31 GB | Direct3D12 | 1920x1080 | quality PC | editor in batch | part walk
+swarm: body (0.63, 0.33, 1.05), leg (0.06, 0.65, 0.06), parts 5, 60 triangles a body as now; the heavy stand-in 2940
+swarm spread live: one step of the walker 7.620 microseconds among them, 4.095 microseconds on empty snow
+swarm spread live: 288 m in 133 s (2.17 m/s; walk is 2.6); held 2 times, out by turning 2, by jumping 0, STUCK 0; highest he stood 0.92 m
+swarm heaped live: one step of the walker 42.112 microseconds among them, 4.122 microseconds on empty snow
+swarm heaped live: 224 m in 160 s (1.40 m/s; walk is 2.6); held 19 times, out by turning 19, by jumping 0, STUCK 0; highest he stood 1.72 m
+swarm fell on him live: 10 of 10 times out by himself, STUCK 0
+   try 1: out after 2 directions
+swarm spread box: one step of the walker 35.000 microseconds among them, 4.650 microseconds on empty snow
+swarm spread box: 288 m in 131 s (2.19 m/s; walk is 2.6); held 2 times, out by turning 2, by jumping 0, STUCK 0; highest he stood 0.81 m
+swarm heaped box: one step of the walker 5.740 microseconds among them, 3.725 microseconds on empty snow
+swarm heaped box: 224 m in 1265 s (0.18 m/s; walk is 2.6); held 273 times, out by turning 272, by jumping 1, STUCK 0; highest he stood 1.54 m
+   pile 0: gave up after 150 tries at (47.56, 0.34, 0.36)
+   pile 1: gave up after 150 tries at (48.08, 0.66, -4.13)
+   pile 7: gave up after 150 tries at (62.33, 0.62, -6.03)
+swarm fell on him box: 10 of 10 times out by himself, STUCK 0
+   try 0: out after 3 directions
+   try 2: out after 3 directions
+   try 3: out after 4 directions
+   try 7: out after 3 directions
+swarm spread none: one step of the walker 3.339 microseconds among them, 3.047 microseconds on empty snow
+swarm spread none: 288 m in 121 s (2.37 m/s; walk is 2.6); held 0 times, out by turning 0, by jumping 0, STUCK 0; highest he stood 0.04 m
+swarm heaped none: one step of the walker 3.149 microseconds among them, 3.504 microseconds on empty snow
+swarm heaped none: 224 m in 101 s (2.21 m/s; walk is 2.6); held 0 times, out by turning 0, by jumping 0, STUCK 0; highest he stood 0.04 m
+swarm fell on him none: 10 of 10 times out by himself, STUCK 0
+charger: body (2.00, 1.30, 3.00), leg (0.28, 1.10, 0.28), parts 8, 852 triangles a body as now; the heavy stand-in 9168
+charger spread live: one step of the walker 51.599 microseconds among them, 5.345 microseconds on empty snow
+charger spread live: 288 m in 2334 s (0.12 m/s; walk is 2.6); held 457 times, out by turning 457, by jumping 0, STUCK 0; highest he stood 1.57 m
+   lane 1: gave up after 150 tries at (53.45, 0.34, -10.76)
+   lane 2: gave up after 150 tries at (52.67, 0.34, -12.05)
+   lane 3: gave up after 150 tries at (68.11, 0.56, -3.61)
+   lane 4: gave up after 150 tries at (60.02, 0.34, 0.51)
+   lane 5: gave up after 150 tries at (47.06, 0.34, 4.72)
+   lane 6: gave up after 150 tries at (54.51, 0.34, 6.58)
+   lane 7: gave up after 150 tries at (56.45, 0.34, 13.62)
+   lane 8: gave up after 150 tries at (56.18, 0.34, 15.59)
+charger heaped live: one step of the walker 13.443 microseconds among them, 3.726 microseconds on empty snow
+charger heaped live: 224 m in 2697 s (0.08 m/s; walk is 2.6); held 485 times, out by turning 484, by jumping 0, STUCK 1; highest he stood 3.12 m
+   pile 0: gave up after 150 tries at (55.89, 0.34, 3.18)
+   pile 1: gave up after 150 tries at (47.84, 0.34, -4.68)
+   pile 2: gave up after 150 tries at (60.62, 0.34, 1.68)
+   pile 2: gave up after 150 tries at (55.89, 0.34, 3.18)
+   pile 4: gave up after 150 tries at (56.00, 0.34, 3.60)
+   pile 6: gave up after 150 tries at (65.77, 0.34, -1.82)
+   pile 6: STUCK at (58.61, 0.34, 4.16), 0.04 m up
+   pile 7: gave up after 150 tries at (65.74, 0.34, -1.67)
+   pile 7: gave up after 150 tries at (67.83, 0.34, -5.60)
+charger fell on him live: 10 of 10 times out by himself, STUCK 0
+   try 0: out after 12 directions and a jump
+   try 1: out after 10 directions and a jump
+   try 2: out after 9 directions and a jump
+   try 3: out after 10 directions and a jump
+   try 4: out after 3 directions
+   try 6: out after 9 directions and a jump
+   try 7: out after 7 directions
+   try 8: out after 4 directions
+   try 9: out after 2 directions
+charger spread box: one step of the walker 56.170 microseconds among them, 4.212 microseconds on empty snow
+charger spread box: 288 m in 2905 s (0.10 m/s; walk is 2.6); held 606 times, out by turning 606, by jumping 0, STUCK 0; highest he stood 0.04 m
+   lane 0: gave up after 150 tries at (60.97, 0.34, -17.32)
+   lane 1: gave up after 150 tries at (53.28, 0.34, -9.25)
+   lane 2: gave up after 150 tries at (54.08, 0.34, -10.62)
+   lane 3: gave up after 150 tries at (54.16, 0.34, -5.04)
+   lane 4: gave up after 150 tries at (47.36, 0.34, 0.52)
+   lane 5: gave up after 150 tries at (47.01, 0.34, 4.75)
+   lane 6: gave up after 150 tries at (50.15, 0.34, 6.70)
+   lane 7: gave up after 150 tries at (54.51, 0.34, 6.58)
+   lane 8: gave up after 150 tries at (60.54, 0.34, 11.09)
+charger heaped box: one step of the walker 40.415 microseconds among them, 4.347 microseconds on empty snow
+charger heaped box: 224 m in 2373 s (0.09 m/s; walk is 2.6); held 667 times, out by turning 667, by jumping 0, STUCK 0; highest he stood 0.35 m
+   pile 0: gave up after 150 tries at (47.85, 0.34, -0.94)
+   pile 1: gave up after 150 tries at (53.79, 0.34, -12.42)
+   pile 3: gave up after 150 tries at (53.42, 0.34, -11.75)
+   pile 3: gave up after 150 tries at (61.47, 0.30, -4.13)
+   pile 4: gave up after 150 tries at (54.48, 0.34, 10.26)
+   pile 5: gave up after 150 tries at (57.10, 0.34, -13.82)
+   pile 5: gave up after 150 tries at (53.79, 0.34, -12.42)
+   pile 7: gave up after 150 tries at (61.47, 0.30, -4.13)
+charger fell on him box: 6 of 10 times out by himself, STUCK 4
+   try 0: STUCK among them, 1.69 m in 48 s of trying
+   try 1: out after 6 directions
+   try 2: out after 2 directions
+   try 3: STUCK among them, 1.07 m in 48 s of trying
+   try 4: out after 8 directions
+   try 5: STUCK among them, 1.66 m in 48 s of trying
+   try 6: out after 3 directions
+   try 7: STUCK among them, 1.71 m in 48 s of trying
+   try 8: out after 2 directions
+   try 9: out after 4 directions
+charger spread none: one step of the walker 5.327 microseconds among them, 6.867 microseconds on empty snow
+charger spread none: 288 m in 121 s (2.37 m/s; walk is 2.6); held 0 times, out by turning 0, by jumping 0, STUCK 0; highest he stood 0.04 m
+charger heaped none: one step of the walker 4.850 microseconds among them, 9.669 microseconds on empty snow
+charger heaped none: 224 m in 101 s (2.21 m/s; walk is 2.6); held 0 times, out by turning 0, by jumping 0, STUCK 0; highest he stood 0.04 m
+charger fell on him none: 10 of 10 times out by himself, STUCK 0
+RESULT done, exceptions 0

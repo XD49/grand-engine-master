@@ -1,0 +1,152 @@
+AMD Ryzen 5 7600 6-Core Processor  | NVIDIA GeForce RTX 5060 Ti | 31 GB | Direct3D12 | 1920x1080 | quality PC | editor in batch | part count
+swarm: body (0.63, 0.33, 1.05), leg (0.06, 0.65, 0.06), parts 5, 60 triangles a body as now; the heavy stand-in 2940
+swarm   -         0 none: picture 4.98 ms (+0.00; main thread 3.23; 95% 90.24), physics step 0.193 ms, memory +27.3 MB, card +106.2 MB 
+swarm   spread   50 a   : picture 7.22 ms (+2.25; main thread 4.95; 95% 110.88), physics step 0.704 ms, memory +4.5 MB, card +31.6 MB falling: step 0.97 ms (worst 269.46); 8 still awake after 15.0 s
+swarm   spread   50 b   : picture 8.21 ms (+3.24; main thread 5.68; 95% 103.31), physics step 0.225 ms, memory +4.2 MB, card +31.6 MB 
+swarm   spread   50 bi  : picture 7.02 ms (+2.05; main thread 5.15; 95% 75.47), physics step 0.256 ms, memory +3.7 MB, card +31.6 MB 2 squares
+swarm   spread   50 biH : picture 6.65 ms (+1.67; main thread 4.65; 95% 89.90), physics step 0.234 ms, memory +3.7 MB, card +31.7 MB 
+swarm   spread   50 c   : picture 5.91 ms (+0.93; main thread 4.20; 95% 82.64), physics step 0.257 ms, memory +4.3 MB, card +32.0 MB 17 piles, up to 5 bodies; one pile's mesh made in 0.56 ms (worst 6.28)
+swarm   spread   50 cH  : picture 6.99 ms (+2.01; main thread 4.91; 95% 62.19), physics step 0.281 ms, memory +10.8 MB, card +37.8 MB one pile's mesh made in 1.76 ms (worst 7.83)
+swarm   spread  100 a   : picture 13.79 ms (+8.81; main thread 10.32; 95% 154.36), physics step 0.917 ms, memory +5.3 MB, card +0.0 MB falling: step 9.27 ms (worst 410.59); 9 still awake after 15.0 s
+swarm   spread  100 b   : picture 11.58 ms (+6.61; main thread 8.96; 95% 147.88), physics step 0.245 ms, memory +4.4 MB, card +0.0 MB 
+swarm   spread  100 bi  : picture 7.27 ms (+2.29; main thread 5.28; 95% 154.27), physics step 0.268 ms, memory +2.5 MB, card +0.0 MB 4 squares
+swarm   spread  100 biH : picture 7.73 ms (+2.75; main thread 5.37; 95% 155.01), physics step 0.263 ms, memory +2.5 MB, card +0.0 MB 
+swarm   spread  100 c   : picture 5.59 ms (+0.62; main thread 3.79; 95% 144.46), physics step 0.214 ms, memory +3.4 MB, card +0.6 MB 32 piles, up to 5 bodies; one pile's mesh made in 2.49 ms (worst 75.91)
+swarm   spread  100 cH  : picture 6.15 ms (+1.18; main thread 4.21; 95% 164.15), physics step 0.241 ms, memory +14.9 MB, card +12.2 MB one pile's mesh made in 2.32 ms (worst 53.06)
+swarm   spread  200 a   : picture 10.63 ms (+5.66; main thread 8.23; 95% 145.59), physics step 1.475 ms, memory +9.9 MB, card +0.0 MB falling: step 13.95 ms (worst 566.23); 22 still awake after 15.0 s
+swarm   spread  200 b   : picture 16.55 ms (+11.57; main thread 14.65; 95% 113.67), physics step 0.252 ms, memory +8.1 MB, card +0.0 MB 
+swarm   spread  200 bi  : picture 6.31 ms (+1.33; main thread 4.55; 95% 97.18), physics step 0.207 ms, memory +4.5 MB, card +0.0 MB 4 squares
+swarm   spread  200 biH : picture 6.27 ms (+1.29; main thread 4.23; 95% 82.53), physics step 0.205 ms, memory +4.5 MB, card +0.0 MB 
+swarm   spread  200 c   : picture 5.83 ms (+0.85; main thread 4.19; 95% 98.27), physics step 0.209 ms, memory +6.2 MB, card +1.2 MB 64 piles, up to 6 bodies; one pile's mesh made in 0.16 ms (worst 0.75)
+swarm   spread  200 cH  : picture 5.93 ms (+0.96; main thread 3.98; 95% 95.89), physics step 0.207 ms, memory +29.2 MB, card +24.3 MB one pile's mesh made in 1.56 ms (worst 30.72)
+swarm   spread  400 a   : picture 26.84 ms (+21.86; main thread 20.71; 95% 182.76), physics step 3.693 ms, memory +19.2 MB, card +0.0 MB falling: step 22.37 ms (worst 469.27); 43 still awake after 15.0 s
+swarm   spread  400 b   : picture 27.87 ms (+22.90; main thread 23.28; 95% 124.31), physics step 0.329 ms, memory +15.6 MB, card +0.0 MB 
+swarm   spread  400 bi  : picture 11.14 ms (+6.16; main thread 8.81; 95% 123.86), physics step 0.304 ms, memory +8.3 MB, card +0.0 MB 6 squares
+swarm   spread  400 biH : picture 11.07 ms (+6.10; main thread 8.03; 95% 119.11), physics step 0.307 ms, memory +8.3 MB, card +0.0 MB 
+swarm   spread  400 c   : picture 9.88 ms (+4.90; main thread 7.05; 95% 175.48), physics step 0.299 ms, memory +11.7 MB, card +2.5 MB 126 piles, up to 6 bodies; one pile's mesh made in 0.46 ms (worst 39.81)
+swarm   spread  400 cH  : picture 10.04 ms (+5.06; main thread 6.57; 95% 135.86), physics step 0.280 ms, memory +57.7 MB, card +112.6 MB one pile's mesh made in 2.46 ms (worst 61.84)
+swarm   spread  800 a   : picture 32.61 ms (+27.63; main thread 26.83; 95% 125.14), physics step 11.964 ms, memory +37.2 MB, card +0.0 MB falling: step 48.15 ms (worst 713.62); 82 still awake after 15.0 s
+swarm   spread  800 b   : picture 55.50 ms (+50.53; main thread 34.70; 95% 129.67), physics step 0.332 ms, memory +30.1 MB, card +0.0 MB 
+swarm   spread  800 bi  : picture 14.25 ms (+9.28; main thread 12.03; 95% 115.12), physics step 0.315 ms, memory +15.4 MB, card +0.0 MB 10 squares
+swarm   spread  800 biH : picture 13.18 ms (+8.21; main thread 9.63; 95% 94.12), physics step 0.349 ms, memory +15.4 MB, card +0.0 MB 
+swarm   spread  800 c   : picture 10.72 ms (+5.75; main thread 8.00; 95% 100.77), physics step 0.304 ms, memory +22.2 MB, card +4.9 MB 246 piles, up to 6 bodies; one pile's mesh made in 0.26 ms (worst 26.17)
+swarm   spread  800 cH  : picture 14.05 ms (+9.08; main thread 8.83; 95% 172.50), physics step 0.346 ms, memory +114.4 MB, card +161.2 MB one pile's mesh made in 3.30 ms (worst 130.12)
+swarm   spread 1600 a   : picture 163.64 ms (+158.67; main thread 86.83; 95% 306.29), physics step 38.059 ms, memory +73.0 MB, card +-64.0 MB falling: step 72.56 ms (worst 463.93); 179 still awake after 15.0 s
+swarm   spread 1600 b   : picture 158.32 ms (+153.34; main thread 86.04; 95% 208.77), physics step 0.544 ms, memory +58.7 MB, card +-64.0 MB 
+swarm   spread 1600 bi  : picture 15.63 ms (+10.65; main thread 12.52; 95% 203.19), physics step 0.410 ms, memory +29.3 MB, card +-64.0 MB 16 squares
+swarm   spread 1600 biH : picture 18.58 ms (+13.60; main thread 13.42; 95% 130.43), physics step 0.418 ms, memory +29.3 MB, card +-64.0 MB 
+swarm   spread 1600 c   : picture 24.32 ms (+19.34; main thread 19.86; 95% 138.87), physics step 0.457 ms, memory +42.9 MB, card +-54.1 MB 505 piles, up to 6 bodies; one pile's mesh made in 0.55 ms (worst 64.09)
+swarm   spread 1600 cH  : picture 26.41 ms (+21.43; main thread 17.87; 95% 154.44), physics step 0.453 ms, memory +227.5 MB, card +322.5 MB one pile's mesh made in 2.37 ms (worst 55.71)
+swarm   heaped   50 a   : picture 12.84 ms (+7.86; main thread 8.54; 95% 127.69), physics step 1.963 ms, memory +1.6 MB, card +-192.0 MB falling: step 1.00 ms (worst 39.23); 50 still awake after 15.0 s
+swarm   heaped   50 b   : picture 13.64 ms (+8.67; main thread 10.43; 95% 158.17), physics step 0.407 ms, memory +1.1 MB, card +-192.0 MB 
+swarm   heaped   50 bi  : picture 8.33 ms (+3.36; main thread 5.87; 95% 171.63), physics step 0.383 ms, memory +0.2 MB, card +-192.0 MB 2 squares
+swarm   heaped   50 biH : picture 7.96 ms (+2.99; main thread 5.39; 95% 126.98), physics step 0.363 ms, memory +0.2 MB, card +-192.0 MB 
+swarm   heaped   50 c   : picture 7.14 ms (+2.16; main thread 4.77; 95% 176.81), physics step 0.365 ms, memory +0.5 MB, card +-191.7 MB 6 piles, up to 23 bodies; one pile's mesh made in 0.50 ms (worst 1.51)
+swarm   heaped   50 cH  : picture 6.92 ms (+1.94; main thread 4.53; 95% 213.01), physics step 0.362 ms, memory +6.3 MB, card +-185.9 MB one pile's mesh made in 14.84 ms (worst 71.04)
+swarm   heaped  100 a   : picture 10.52 ms (+5.54; main thread 7.32; 95% 176.51), physics step 2.418 ms, memory +3.4 MB, card +31.6 MB falling: step 1.92 ms (worst 531.84); 100 still awake after 15.0 s
+swarm   heaped  100 b   : picture 11.08 ms (+6.10; main thread 8.55; 95% 226.21), physics step 0.366 ms, memory +2.9 MB, card +31.6 MB 
+swarm   heaped  100 bi  : picture 8.09 ms (+3.12; main thread 5.71; 95% 157.73), physics step 0.395 ms, memory +1.0 MB, card +31.6 MB 2 squares
+swarm   heaped  100 biH : picture 8.40 ms (+3.42; main thread 5.76; 95% 139.59), physics step 0.378 ms, memory +1.0 MB, card +31.6 MB 
+swarm   heaped  100 c   : picture 7.40 ms (+2.42; main thread 5.09; 95% 158.26), physics step 0.374 ms, memory +1.7 MB, card +32.3 MB 10 piles, up to 21 bodies; one pile's mesh made in 0.33 ms (worst 1.18)
+swarm   heaped  100 cH  : picture 7.07 ms (+2.10; main thread 4.45; 95% 173.41), physics step 0.372 ms, memory +13.2 MB, card +43.8 MB one pile's mesh made in 5.51 ms (worst 43.62)
+swarm   heaped  200 a   : picture 10.96 ms (+5.98; main thread 8.87; 95% 135.31), physics step 2.630 ms, memory +6.6 MB, card +0.0 MB falling: step 3.87 ms (worst 1316.06); 198 still awake after 15.0 s
+swarm   heaped  200 b   : picture 8.68 ms (+3.70; main thread 6.29; 95% 162.01), physics step 0.250 ms, memory +4.6 MB, card +0.0 MB 
+swarm   heaped  200 bi  : picture 5.78 ms (+0.80; main thread 3.94; 95% 157.06), physics step 0.273 ms, memory +0.9 MB, card +0.0 MB 4 squares
+swarm   heaped  200 biH : picture 5.93 ms (+0.96; main thread 3.75; 95% 154.72), physics step 0.251 ms, memory +0.9 MB, card +0.0 MB 
+swarm   heaped  200 c   : picture 3.97 ms (+-1.00; main thread 2.53; 95% 65.20), physics step 0.194 ms, memory +2.2 MB, card +1.2 MB 17 piles, up to 25 bodies; one pile's mesh made in 0.16 ms (worst 0.41)
+swarm   heaped  200 cH  : picture 4.05 ms (+-0.93; main thread 2.31; 95% 38.07), physics step 0.192 ms, memory +25.3 MB, card +24.3 MB one pile's mesh made in 4.70 ms (worst 27.10)
+swarm   heaped  400 a   : picture 14.27 ms (+9.29; main thread 12.04; 95% 39.34), physics step 6.616 ms, memory +13.1 MB, card +0.0 MB falling: step 4.27 ms (worst 430.83); 396 still awake after 15.0 s
+swarm   heaped  400 b   : picture 15.31 ms (+10.34; main thread 12.81; 95% 108.30), physics step 0.239 ms, memory +9.3 MB, card +0.0 MB 
+swarm   heaped  400 bi  : picture 7.80 ms (+2.82; main thread 5.37; 95% 76.87), physics step 0.281 ms, memory +1.9 MB, card +0.0 MB 4 squares
+swarm   heaped  400 biH : picture 10.91 ms (+5.94; main thread 7.54; 95% 131.28), physics step 0.354 ms, memory +1.9 MB, card +0.0 MB 
+swarm   heaped  400 c   : picture 5.94 ms (+0.96; main thread 4.01; 95% 106.69), physics step 0.304 ms, memory +4.5 MB, card +2.5 MB 36 piles, up to 25 bodies; one pile's mesh made in 1.63 ms (worst 42.05)
+swarm   heaped  400 cH  : picture 6.57 ms (+1.60; main thread 3.73; 95% 136.79), physics step 0.308 ms, memory +50.7 MB, card +48.6 MB one pile's mesh made in 9.72 ms (worst 78.41)
+swarm   heaped  800 a   : picture 29.36 ms (+24.39; main thread 25.53; 95% 142.52), physics step 32.094 ms, memory +27.0 MB, card +0.0 MB falling: step 16.88 ms (worst 861.54); 790 still awake after 15.0 s
+swarm   heaped  800 b   : picture 42.23 ms (+37.25; main thread 32.72; 95% 134.32), physics step 0.316 ms, memory +19.2 MB, card +0.0 MB 
+swarm   heaped  800 bi  : picture 9.27 ms (+4.30; main thread 6.71; 95% 125.95), physics step 0.311 ms, memory +4.4 MB, card +0.0 MB 4 squares
+swarm   heaped  800 biH : picture 11.73 ms (+6.75; main thread 7.67; 95% 81.97), physics step 0.347 ms, memory +4.4 MB, card +0.0 MB 
+swarm   heaped  800 c   : picture 6.11 ms (+1.13; main thread 4.23; 95% 64.75), physics step 0.287 ms, memory +9.7 MB, card +4.9 MB 69 piles, up to 25 bodies; one pile's mesh made in 0.21 ms (worst 1.05)
+swarm   heaped  800 cH  : picture 9.00 ms (+4.02; main thread 5.25; 95% 74.58), physics step 0.356 ms, memory +101.9 MB, card +97.2 MB one pile's mesh made in 4.90 ms (worst 57.74)
+swarm   heaped 1600 a   : picture 165.83 ms (+160.86; main thread 98.26; 95% 220.46), physics step 67.675 ms, memory +66.0 MB, card +31.6 MB falling: step 44.11 ms (worst 610.97); 1581 still awake after 15.0 s
+swarm   heaped 1600 b   : picture 206.36 ms (+201.39; main thread 107.05; 95% 292.43), physics step 0.457 ms, memory +50.8 MB, card +31.6 MB 
+swarm   heaped 1600 bi  : picture 15.24 ms (+10.26; main thread 12.16; 95% 200.00), physics step 0.405 ms, memory +21.2 MB, card +31.6 MB 8 squares
+swarm   heaped 1600 biH : picture 17.38 ms (+12.40; main thread 11.66; 95% 165.77), physics step 0.441 ms, memory +21.2 MB, card +31.6 MB 
+swarm   heaped 1600 c   : picture 10.71 ms (+5.73; main thread 8.06; 95% 157.52), physics step 0.432 ms, memory +31.9 MB, card +41.5 MB 155 piles, up to 25 bodies; one pile's mesh made in 0.67 ms (worst 34.52)
+swarm   heaped 1600 cH  : picture 15.69 ms (+10.71; main thread 9.11; 95% 167.96), physics step 0.425 ms, memory +216.4 MB, card +354.1 MB one pile's mesh made in 5.95 ms (worst 119.56)
+swarm   -         0 none: picture 7.09 ms (+2.11; main thread 4.17; 95% 238.36), physics step 0.374 ms, memory +17.0 MB, card +31.6 MB again at the end
+charger: body (2.00, 1.30, 3.00), leg (0.28, 1.10, 0.28), parts 8, 852 triangles a body as now; the heavy stand-in 9168
+charger -         0 none: picture 7.96 ms (+0.00; main thread 4.65; 95% 139.81), physics step 0.394 ms, memory +0.0 MB, card +0.0 MB 
+charger spread   50 a   : picture 15.37 ms (+7.41; main thread 12.12; 95% 176.60), physics step 1.204 ms, memory +2.1 MB, card +0.0 MB falling: step 0.68 ms (worst 50.19); 17 still awake after 15.0 s
+charger spread   50 b   : picture 15.21 ms (+7.25; main thread 11.21; 95% 154.48), physics step 0.395 ms, memory +1.6 MB, card +0.0 MB 
+charger spread   50 bi  : picture 11.03 ms (+3.07; main thread 8.25; 95% 153.86), physics step 0.367 ms, memory +0.2 MB, card +0.0 MB 4 squares
+charger spread   50 biH : picture 11.14 ms (+3.18; main thread 8.14; 95% 152.17), physics step 0.387 ms, memory +0.2 MB, card +0.1 MB 
+charger spread   50 c   : picture 7.12 ms (+-0.83; main thread 5.23; 95% 150.80), physics step 0.386 ms, memory +2.8 MB, card +2.4 MB 42 piles, up to 3 bodies; one pile's mesh made in 1.04 ms (worst 36.34)
+charger spread   50 cH  : picture 7.77 ms (+-0.18; main thread 5.38; 95% 162.76), physics step 0.387 ms, memory +20.7 MB, card +20.3 MB one pile's mesh made in 1.91 ms (worst 51.43)
+charger spread  100 a   : picture 16.46 ms (+8.51; main thread 13.18; 95% 121.10), physics step 2.600 ms, memory +4.3 MB, card +0.0 MB falling: step 2.06 ms (worst 416.09); 74 still awake after 15.0 s
+charger spread  100 b   : picture 16.16 ms (+8.20; main thread 13.53; 95% 126.31), physics step 0.431 ms, memory +3.4 MB, card +0.0 MB 
+charger spread  100 bi  : picture 13.79 ms (+5.83; main thread 10.41; 95% 124.59), physics step 0.420 ms, memory +0.4 MB, card +0.0 MB 4 squares
+charger spread  100 biH : picture 14.45 ms (+6.49; main thread 10.98; 95% 129.04), physics step 0.431 ms, memory +0.4 MB, card +0.0 MB 
+charger spread  100 c   : picture 8.03 ms (+0.08; main thread 5.87; 95% 120.20), physics step 0.378 ms, memory +5.5 MB, card +4.6 MB 71 piles, up to 3 bodies; one pile's mesh made in 0.16 ms (worst 0.59)
+charger spread  100 cH  : picture 8.04 ms (+0.08; main thread 5.31; 95% 154.05), physics step 0.403 ms, memory +41.3 MB, card +40.4 MB one pile's mesh made in 2.72 ms (worst 58.19)
+charger spread  200 a   : picture 14.07 ms (+6.11; main thread 12.15; 95% 124.85), physics step 22.486 ms, memory +8.7 MB, card +0.0 MB falling: step 3.59 ms (worst 986.85); 146 still awake after 15.0 s
+charger spread  200 b   : picture 17.14 ms (+9.18; main thread 14.88; 95% 162.35), physics step 0.340 ms, memory +7.8 MB, card +0.0 MB 
+charger spread  200 bi  : picture 10.51 ms (+2.55; main thread 8.13; 95% 135.61), physics step 0.316 ms, memory +1.9 MB, card +0.0 MB 6 squares
+charger spread  200 biH : picture 11.38 ms (+3.42; main thread 8.55; 95% 182.50), physics step 0.297 ms, memory +1.9 MB, card +0.0 MB 
+charger spread  200 c   : picture 7.71 ms (+-0.25; main thread 5.71; 95% 162.86), physics step 0.302 ms, memory +12.2 MB, card +9.2 MB 153 piles, up to 3 bodies; one pile's mesh made in 0.77 ms (worst 70.80)
+charger spread  200 cH  : picture 8.76 ms (+0.80; main thread 4.93; 95% 167.82), physics step 0.294 ms, memory +83.7 MB, card +80.8 MB one pile's mesh made in 2.86 ms (worst 61.19)
+charger spread  400 a   : picture 23.06 ms (+15.10; main thread 20.75; 95% 216.41), physics step 658.831 ms, memory +17.6 MB, card +0.0 MB falling: step 70.61 ms (worst 2287.32); 344 still awake after 15.0 s
+charger spread  400 b   : picture 27.45 ms (+19.49; main thread 22.30; 95% 269.73), physics step 0.315 ms, memory +13.9 MB, card +0.0 MB 
+charger spread  400 bi  : picture 12.83 ms (+4.87; main thread 10.54; 95% 251.52), physics step 0.304 ms, memory +2.0 MB, card +0.0 MB 10 squares
+charger spread  400 biH : picture 16.32 ms (+8.36; main thread 11.63; 95% 302.13), physics step 0.308 ms, memory +2.0 MB, card +0.0 MB 
+charger spread  400 c   : picture 8.20 ms (+0.24; main thread 5.97; 95% 279.62), physics step 0.296 ms, memory +22.4 MB, card +18.5 MB 269 piles, up to 3 bodies; one pile's mesh made in 0.98 ms (worst 104.53)
+charger spread  400 cH  : picture 10.95 ms (+2.99; main thread 5.98; 95% 313.98), physics step 0.295 ms, memory +165.4 MB, card +289.5 MB one pile's mesh made in 2.82 ms (worst 106.88)
+charger spread  800 a   : picture 28.01 ms (+20.05; main thread 24.94; 95% 211.56), physics step 1269.809 ms, memory +35.8 MB, card +-128.0 MB falling: step 94.88 ms (worst 4821.75); 656 still awake after 15.0 s
+charger spread  800 b   : picture 61.65 ms (+53.69; main thread 36.55; 95% 138.81), physics step 0.341 ms, memory +28.1 MB, card +-128.0 MB 
+charger spread  800 bi  : picture 15.98 ms (+8.02; main thread 13.18; 95% 66.32), physics step 0.306 ms, memory +4.3 MB, card +-128.0 MB 16 squares
+charger spread  800 biH : picture 19.70 ms (+11.74; main thread 13.45; 95% 72.67), physics step 0.295 ms, memory +4.4 MB, card +-128.0 MB 
+charger spread  800 c   : picture 14.16 ms (+6.20; main thread 9.79; 95% 84.51), physics step 0.316 ms, memory +45.3 MB, card +-91.0 MB 552 piles, up to 4 bodies; one pile's mesh made in 0.27 ms (worst 16.95)
+charger spread  800 cH  : picture 14.70 ms (+6.75; main thread 7.91; 95% 79.51), physics step 0.302 ms, memory +331.5 MB, card +515.1 MB one pile's mesh made in 1.60 ms (worst 45.50)
+charger spread 1600 a   : picture 52.05 ms (+44.10; main thread 48.00; 95% 72.13), physics step 108.936 ms, memory +77.9 MB, card +-192.0 MB falling: step 450.69 ms (worst 2003.30); 1400 still awake after 15.0 s
+charger spread 1600 b   : picture 48.18 ms (+40.22; main thread 45.08; 95% 58.93), physics step 0.399 ms, memory +62.5 MB, card +-192.0 MB 
+charger spread 1600 bi  : picture 12.51 ms (+4.56; main thread 10.13; 95% 15.45), physics step 0.333 ms, memory +15.1 MB, card +-192.0 MB 26 squares
+charger spread 1600 biH : picture 17.01 ms (+9.06; main thread 10.58; 95% 20.30), physics step 0.371 ms, memory +15.2 MB, card +-192.0 MB 
+charger spread 1600 c   : picture 14.99 ms (+7.04; main thread 11.60; 95% 18.06), physics step 0.357 ms, memory +96.8 MB, card +-54.0 MB 1057 piles, up to 4 bodies; one pile's mesh made in 0.27 ms (worst 9.29)
+charger spread 1600 cH  : picture 18.46 ms (+10.51; main thread 11.65; 95% 24.76), physics step 0.379 ms, memory +669.5 MB, card +1222.1 MB one pile's mesh made in 0.80 ms (worst 7.94)
+charger heaped   50 a   : picture 7.05 ms (+-0.91; main thread 5.33; 95% 8.78), physics step 1.487 ms, memory +2.0 MB, card +-768.0 MB falling: step 0.68 ms (worst 2.84); 50 still awake after 15.0 s
+charger heaped   50 b   : picture 6.92 ms (+-1.04; main thread 5.19; 95% 15.84), physics step 0.306 ms, memory +1.5 MB, card +-768.0 MB 
+charger heaped   50 bi  : picture 7.02 ms (+-0.93; main thread 5.22; 95% 10.37), physics step 0.316 ms, memory +0.0 MB, card +-768.0 MB 4 squares
+charger heaped   50 biH : picture 7.57 ms (+-0.39; main thread 5.43; 95% 13.95), physics step 0.338 ms, memory +0.0 MB, card +-768.0 MB 
+charger heaped   50 c   : picture 5.83 ms (+-2.12; main thread 4.09; 95% 10.06), physics step 0.324 ms, memory +2.6 MB, card +-765.7 MB 33 piles, up to 4 bodies; one pile's mesh made in 0.21 ms (worst 0.57)
+charger heaped   50 cH  : picture 5.48 ms (+-2.47; main thread 3.47; 95% 22.86), physics step 0.264 ms, memory +20.5 MB, card +-747.8 MB one pile's mesh made in 0.73 ms (worst 1.79)
+charger heaped  100 a   : picture 8.22 ms (+0.27; main thread 6.42; 95% 18.04), physics step 1.940 ms, memory +4.3 MB, card +0.0 MB falling: step 1.05 ms (worst 5.45); 97 still awake after 15.0 s
+charger heaped  100 b   : picture 9.83 ms (+1.88; main thread 7.62; 95% 53.80), physics step 0.318 ms, memory +3.3 MB, card +0.0 MB 
+charger heaped  100 bi  : picture 7.20 ms (+-0.75; main thread 5.34; 95% 14.58), physics step 0.312 ms, memory +0.4 MB, card +0.0 MB 4 squares
+charger heaped  100 biH : picture 6.98 ms (+-0.98; main thread 4.92; 95% 12.20), physics step 0.309 ms, memory +0.4 MB, card +0.0 MB 
+charger heaped  100 c   : picture 5.27 ms (+-2.68; main thread 3.75; 95% 7.40), physics step 0.277 ms, memory +5.5 MB, card +4.6 MB 62 piles, up to 4 bodies; one pile's mesh made in 0.18 ms (worst 0.51)
+charger heaped  100 cH  : picture 5.16 ms (+-2.79; main thread 3.21; 95% 9.35), physics step 0.243 ms, memory +41.2 MB, card +40.4 MB one pile's mesh made in 0.74 ms (worst 2.24)
+charger heaped  200 a   : picture 10.26 ms (+2.31; main thread 8.49; 95% 14.18), physics step 2.659 ms, memory +8.6 MB, card +0.0 MB falling: step 1.53 ms (worst 4.34); 197 still awake after 15.0 s
+charger heaped  200 b   : picture 8.56 ms (+0.61; main thread 7.03; 95% 10.65), physics step 0.261 ms, memory +6.7 MB, card +0.0 MB 
+charger heaped  200 bi  : picture 6.83 ms (+-1.13; main thread 5.10; 95% 8.95), physics step 0.276 ms, memory +0.8 MB, card +0.0 MB 6 squares
+charger heaped  200 biH : picture 7.29 ms (+-0.66; main thread 4.78; 95% 9.34), physics step 0.286 ms, memory +0.8 MB, card +0.0 MB 
+charger heaped  200 c   : picture 5.24 ms (+-2.72; main thread 3.69; 95% 7.12), physics step 0.250 ms, memory +10.8 MB, card +9.2 MB 110 piles, up to 4 bodies; one pile's mesh made in 0.18 ms (worst 0.68)
+charger heaped  200 cH  : picture 6.24 ms (+-1.72; main thread 3.70; 95% 8.28), physics step 0.258 ms, memory +82.3 MB, card +80.8 MB one pile's mesh made in 0.85 ms (worst 7.45)
+charger heaped  400 a   : picture 17.66 ms (+9.70; main thread 15.32; 95% 34.99), physics step 4.946 ms, memory +17.4 MB, card +0.0 MB falling: step 4.14 ms (worst 19.83); 395 still awake after 15.0 s
+charger heaped  400 b   : picture 19.16 ms (+11.20; main thread 17.12; 95% 26.65), physics step 0.371 ms, memory +13.5 MB, card +0.0 MB 
+charger heaped  400 bi  : picture 8.55 ms (+0.59; main thread 6.55; 95% 12.92), physics step 0.307 ms, memory +1.6 MB, card +0.0 MB 10 squares
+charger heaped  400 biH : picture 9.95 ms (+1.99; main thread 6.53; 95% 11.98), physics step 0.327 ms, memory +1.6 MB, card +0.0 MB 
+charger heaped  400 c   : picture 8.26 ms (+0.31; main thread 6.09; 95% 12.92), physics step 0.310 ms, memory +21.6 MB, card +18.5 MB 213 piles, up to 5 bodies; one pile's mesh made in 0.22 ms (worst 1.90)
+charger heaped  400 cH  : picture 11.06 ms (+3.11; main thread 6.71; 95% 22.41), physics step 0.354 ms, memory +164.6 MB, card +289.5 MB one pile's mesh made in 0.95 ms (worst 7.10)
+charger heaped  800 a   : picture 21.23 ms (+13.28; main thread 19.22; 95% 26.30), physics step 8.327 ms, memory +34.5 MB, card +-128.0 MB falling: step 13.66 ms (worst 32.90); 786 still awake after 15.0 s
+charger heaped  800 b   : picture 21.52 ms (+13.56; main thread 19.54; 95% 27.88), physics step 0.287 ms, memory +26.8 MB, card +-128.0 MB 
+charger heaped  800 bi  : picture 8.11 ms (+0.16; main thread 6.26; 95% 9.99), physics step 0.239 ms, memory +3.0 MB, card +-128.0 MB 16 squares
+charger heaped  800 biH : picture 10.76 ms (+2.81; main thread 6.53; 95% 13.94), physics step 0.273 ms, memory +3.1 MB, card +-128.0 MB 
+charger heaped  800 c   : picture 6.76 ms (+-1.20; main thread 5.00; 95% 8.53), physics step 0.247 ms, memory +42.9 MB, card +-91.0 MB 413 piles, up to 5 bodies; one pile's mesh made in 0.19 ms (worst 1.04)
+charger heaped  800 cH  : picture 9.20 ms (+1.25; main thread 5.20; 95% 11.18), physics step 0.282 ms, memory +329.0 MB, card +515.1 MB one pile's mesh made in 0.86 ms (worst 4.26)
+charger heaped 1600 a   : picture 31.21 ms (+23.25; main thread 29.04; 95% 35.46), physics step 14.600 ms, memory +71.9 MB, card +-320.0 MB falling: step 29.62 ms (worst 49.59); 1577 still awake after 15.0 s
+charger heaped 1600 b   : picture 31.75 ms (+23.80; main thread 29.45; 95% 36.47), physics step 0.284 ms, memory +56.4 MB, card +-320.0 MB 
+charger heaped 1600 bi  : picture 11.30 ms (+3.35; main thread 9.15; 95% 15.29), physics step 0.264 ms, memory +9.0 MB, card +-320.0 MB 32 squares
+charger heaped 1600 biH : picture 16.27 ms (+8.32; main thread 9.93; 95% 19.34), physics step 0.315 ms, memory +9.0 MB, card +-320.0 MB 
+charger heaped 1600 c   : picture 11.63 ms (+3.67; main thread 8.84; 95% 15.11), physics step 0.312 ms, memory +88.5 MB, card +-182.0 MB 824 piles, up to 5 bodies; one pile's mesh made in 0.25 ms (worst 6.81)
+charger heaped 1600 cH  : picture 13.17 ms (+5.21; main thread 6.93; 95% 15.43), physics step 0.263 ms, memory +660.0 MB, card +1094.1 MB one pile's mesh made in 0.90 ms (worst 6.68)
+charger -         0 none: picture 4.76 ms (+-3.19; main thread 3.22; 95% 7.40), physics step 0.277 ms, memory +1.9 MB, card +-320.0 MB again at the end
+RESULT done, exceptions 0

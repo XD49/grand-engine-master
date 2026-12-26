@@ -1,0 +1,8 @@
+AMD Ryzen 5 7600 6-Core Processor  | NVIDIA GeForce RTX 5060 Ti | 31 GB | Direct3D12 | 1920x1080 | quality PC | editor in batch | part loot
+swarm: body (0.63, 0.33, 1.05), leg (0.06, 0.65, 0.06), parts 5, 60 triangles a body as now; the heavy stand-in 2940
+LOOT swarm: 489 of 1600 heaped bodies lie more than 0.3 m clear of the ground, on others (they would hang in the air if the ones under them were taken from a frozen heap)
+LOOT swarm, colliders off (0 colliders of the dead found in the heap), batched, 1600 lying: 25 of 25 bodies of one heap picked and taken one by one, 0 could not be aimed at; the pick at most 1.081 ms, taking one out of the drawing 0.071 ms (worst 0.628); 1575 still lie, 1575 are drawn
+charger: body (2.00, 1.30, 3.00), leg (0.28, 1.10, 0.28), parts 8, 852 triangles a body as now; the heavy stand-in 9168
+LOOT charger: 262 of 1600 heaped bodies lie more than 0.3 m clear of the ground, on others (they would hang in the air if the ones under them were taken from a frozen heap)
+LOOT charger, colliders off (0 colliders of the dead found in the heap), batched, 1600 lying: 5 of 5 bodies of one heap picked and taken one by one, 0 could not be aimed at; the pick at most 0.066 ms, taking one out of the drawing 0.058 ms (worst 0.152); 1595 still lie, 1595 are drawn
+RESULT done, exceptions 0

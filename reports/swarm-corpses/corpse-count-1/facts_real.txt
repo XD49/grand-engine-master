@@ -1,0 +1,70 @@
+AMD Ryzen 5 7600 6-Core Processor  | NVIDIA GeForce RTX 5060 Ti | 31 GB | Direct3D12 | 1920x1080 | quality PC | editor in batch | part real
+swarm: body (0.63, 0.33, 1.05), leg (0.06, 0.65, 0.06), parts 5, 60 triangles a body as now; the heavy stand-in 2940
+TRAP swarm, box, plain walker: out 30 of 30 (29 on foot, 1 with Space), STUCK 0; highest 0.93 m
+   try 9: walking alone did not do it; out with Space in direction 2 of 8, climbing 0.0 s, highest 0.82 m
+   heaps F90CC4E5 008CACB7 58E20FDE 0ED72B1A 5A99E746 C646C739 5F10E3AF 9B076DF5 44EADD24 091DB0F3 A74CE02A 76F5644B B160775F 4C926F6B CA84552B 2531C062 544C1765 BEC7523C 2C85CC42 74CDD30E 2F22FE2B 7D314A3A 9E16E9ED F4ABDE26 2DB4221D B8BFE6F9 367FCA12 D3462B61 E6C73C14 89ACAB7B
+charger: body (2.00, 1.30, 3.00), leg (0.28, 1.10, 0.28), parts 8, 852 triangles a body as now; the heavy stand-in 9168
+TRAP charger, box, plain walker: out 24 of 30 (24 on foot, 0 with Space), STUCK 6; highest 0.67 m
+   try 0: STUCK, 1.88 m away after 48 s of trying, climbing 0.0 s, highest 0.51 m
+   try 3: STUCK, 1.88 m away after 48 s of trying, climbing 0.0 s, highest 0.67 m
+   try 5: STUCK, 1.66 m away after 48 s of trying, climbing 0.0 s, highest 0.50 m
+   try 14: STUCK, 1.68 m away after 48 s of trying, climbing 0.0 s, highest 0.50 m
+   try 24: STUCK, 1.78 m away after 48 s of trying, climbing 0.0 s, highest 0.50 m
+   try 26: STUCK, 1.73 m away after 48 s of trying, climbing 0.0 s, highest 0.50 m
+   heaps 76653ADD 688C4DC0 08713007 981DB160 67DDD545 55922AC7 ECEDAA61 C255C747 BFECDCE7 3570813A A8120432 02E7BDDE F59C0E71 82978785 AFDEC5FC 8361FE92 D1086ECC D5F6F227 D45C571F 9CF5DD79 D4947912 9E321B49 50CDF8DA D9A27DDB BA456AF0 D084405E D4B4AAE3 9F650F14 069F0482 FA7540E2
+charger: body (2.00, 1.30, 3.00), leg (0.28, 1.10, 0.28), parts 8, 852 triangles a body as now; the heavy stand-in 9168
+TRAP charger, live, plain walker: out 30 of 30 (19 on foot, 11 with Space), STUCK 0; highest 2.02 m
+   try 0: walking alone did not do it; out with Space in direction 1 of 8, climbing 0.0 s, highest 1.87 m
+   try 3: walking alone did not do it; out with Space in direction 4 of 8, climbing 0.0 s, highest 2.00 m
+   try 4: walking alone did not do it; out with Space in direction 1 of 8, climbing 0.0 s, highest 1.03 m
+   try 7: walking alone did not do it; out with Space in direction 1 of 8, climbing 0.0 s, highest 0.97 m
+   try 8: walking alone did not do it; out with Space in direction 1 of 8, climbing 0.0 s, highest 1.43 m
+   try 12: walking alone did not do it; out with Space in direction 2 of 8, climbing 0.0 s, highest 1.80 m
+   try 18: walking alone did not do it; out with Space in direction 7 of 8, climbing 0.0 s, highest 2.02 m
+   try 20: walking alone did not do it; out with Space in direction 3 of 8, climbing 0.0 s, highest 1.87 m
+   try 24: walking alone did not do it; out with Space in direction 2 of 8, climbing 0.0 s, highest 1.87 m
+   try 27: walking alone did not do it; out with Space in direction 8 of 8, climbing 0.0 s, highest 1.10 m
+   try 29: walking alone did not do it; out with Space in direction 2 of 8, climbing 0.0 s, highest 1.93 m
+   heaps B4156235 EC0A9EF2 56F8C489 50C7B8B8 C438106C 291CEB44 1812990B 340E39E2 4112781D 69858B84 B0FC3BB6 6C91EDBC CA069A8F FBA6E3A6 83D98091 FDF0F694 A44D40D2 C6B1CAC5 D719B6B8 1CB3F72E 34F1B2C6 4A2D9BC0 E7EC0E7B 366A2C6A 85695322 6E70A18C 2264E851 109BE6EF 099DC0BD D98D5B53
+the real player: body made, move rules on, act on, free climb on, ledges up to 3.2 m, without gear slopes up to 60 deg; radius 0.35, step 0.30 m, walk 2.6 m/s; ground collider on firm True
+harness check: W for 2 s moved him 4.2 m, Space lifted him 0.51 m
+TRAP swarm, box, real player bare hands: out 30 of 30 (30 on foot, 0 with Space), STUCK 0; highest 0.92 m
+   the same heaps as the plain walker's, body for body (checksums equal)
+TRAP swarm, live, real player bare hands: out 30 of 30 (30 on foot, 0 with Space), STUCK 0; highest 1.31 m
+   heaps 447067A3 4E7B1254 341808B1 B599687A D1C42A75 27E75B48 71F25716 7622C7A9 B0991D20 563EE165 DE4B4449 AA8448C8 A679ED16 A1A5A81E E74DF9D7 1621FCA7 84ED6092 482E037F 2C2CBB64 635D259D 8F4941D7 BCC949C4 177285DF C3C4E7B5 AECCA8D0 33C608C2 F6B34D89 46932440 EC55F945 A8CFD377
+TRAP swarm, box, real player with gear: out 30 of 30 (30 on foot, 0 with Space), STUCK 0; highest 0.92 m
+   the same heaps as the plain walker's, body for body (checksums equal)
+CROSS swarm heaps, box, the real player with bare hands: across 16 of 16, given up after 60 s 0; held 18 times; 10 s a crossing (14 m); highest 1.61 m
+charger: body (2.00, 1.30, 3.00), leg (0.28, 1.10, 0.28), parts 8, 852 triangles a body as now; the heavy stand-in 9168
+TRAP charger, box, real player bare hands: out 29 of 30 (24 on foot, 5 with Space), STUCK 1; highest 1.92 m
+   try 0: walking alone did not do it; out with Space in direction 1 of 8, climbing 4.0 s, highest 1.87 m
+   try 3: walking alone did not do it; out with Space in direction 1 of 8, climbing 1.2 s, highest 1.56 m
+   try 5: walking alone did not do it; out with Space in direction 1 of 8, climbing 4.0 s, highest 1.86 m
+   try 14: STUCK, 2.51 m away after 64 s of trying, climbing 5.3 s, highest 1.81 m
+   try 24: walking alone did not do it; out with Space in direction 1 of 8, climbing 1.2 s, highest 1.92 m
+   try 26: walking alone did not do it; out with Space in direction 1 of 8, climbing 4.0 s, highest 1.86 m
+   the same heaps as the plain walker's, body for body (checksums equal)
+TRAP charger, live, real player bare hands: out 28 of 30 (21 on foot, 7 with Space), STUCK 2; highest 1.89 m
+   try 3: walking alone did not do it; out with Space in direction 1 of 8, climbing 1.2 s, highest 1.86 m
+   try 7: walking alone did not do it; out with Space in direction 1 of 8, climbing 4.0 s, highest 1.86 m
+   try 12: walking alone did not do it; out with Space in direction 1 of 8, climbing 3.2 s, highest 1.86 m
+   try 14: STUCK, 2.54 m away after 64 s of trying, climbing 5.3 s, highest 1.81 m
+   try 17: walking alone did not do it; out with Space in direction 1 of 8, climbing 0.0 s, highest 1.80 m
+   try 20: walking alone did not do it; out with Space in direction 3 of 8, climbing 4.5 s, highest 1.82 m
+   try 22: walking alone did not do it; out with Space in direction 1 of 8, climbing 4.0 s, highest 1.89 m
+   try 25: walking alone did not do it; out with Space in direction 2 of 8, climbing 2.0 s, highest 1.86 m
+   try 28: STUCK, 1.03 m away after 64 s of trying, climbing 4.0 s, highest 1.67 m
+   heaps 360D1881 CC2C4F3D D80DEFF1 84DD7508 C7C8B27B 36A0BEED 187B70E9 EC2F7EA5 03B2D248 F97DEC47 77BF944B C2DC12CA 1237EDCA 3C2A66DC 947AE145 ACB47DE5 C145C967 F6282A7E 6D0133C6 8C493141 D4D61772 2D36342D 8B45C263 5B77B075 9D646B8E 7490E910 D9D93144 E71EA914 3E9DE77E 66CF1033
+TRAP charger, box, real player with gear: out 28 of 30 (27 on foot, 1 with Space), STUCK 2; highest 2.07 m
+   try 1: STUCK, 1.28 m away after 64 s of trying, climbing 8.1 s, highest 1.58 m
+   try 2: walking alone did not do it; out with Space in direction 2 of 8, climbing 9.0 s, highest 1.81 m
+   try 4: STUCK, 2.13 m away after 64 s of trying, climbing 6.5 s, highest 2.07 m
+   the same heaps as the plain walker's, body for body (checksums equal)
+CROSS charger heaps, box, the real player with bare hands: across 9 of 16, given up after 60 s 7; held 68 times; 34 s a crossing (14 m); highest 2.66 m
+   heap 1: not across in 60 s, stands at (53.10, 0.30, -7.12), 0.00 m up
+   heap 2: not across in 60 s, stands at (58.97, 0.30, 2.87), 0.00 m up
+   heap 2: not across in 60 s, stands at (49.84, 0.30, 4.43), 0.00 m up
+   heap 3: not across in 60 s, stands at (54.03, 0.36, -9.20), 0.06 m up
+   heap 3: not across in 60 s, stands at (50.22, 0.30, -4.24), 0.00 m up
+   heap 4: not across in 60 s, stands at (55.03, 0.81, 6.92), 0.51 m up
+RESULT done, exceptions 0

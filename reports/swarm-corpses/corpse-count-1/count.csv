@@ -1,0 +1,149 @@
+machine,layout,bodies,form,main_ms,picture_ms,added_ms,p95_ms,physics_step_ms,memory_mb,card_mb,note
+swarm,-,0,none,2.06,3.33,0.00,6.59,0.198,24.6,106.2,
+swarm,spread,50,a,3.73,5.66,2.32,25.97,0.646,4.4,0.0,falling: step 0.78 ms (worst 6.32); 8 still awake after 15.0 s
+swarm,spread,50,b,3.57,5.78,2.44,25.00,0.210,4.2,0.0,
+swarm,spread,50,bi,2.49,3.89,0.56,6.84,0.246,3.8,0.0,2 squares
+swarm,spread,50,biH,2.50,3.97,0.64,7.68,0.204,3.8,0.0,
+swarm,spread,50,c,3.43,5.25,1.92,24.14,0.217,4.3,0.4,17 piles, up to 5 bodies; one pile's mesh made in 0.51 ms (worst 6.86)
+swarm,spread,50,cH,3.43,5.32,1.99,17.10,0.208,10.1,6.1,one pile's mesh made in 0.50 ms (worst 0.88)
+swarm,spread,100,a,3.45,5.00,1.67,9.33,0.849,5.1,0.0,falling: step 1.09 ms (worst 7.59); 9 still awake after 15.0 s
+swarm,spread,100,b,3.49,5.08,1.75,10.22,0.186,4.2,0.0,
+swarm,spread,100,bi,4.39,6.37,3.04,31.01,0.240,2.7,0.0,4 squares
+swarm,spread,100,biH,2.76,4.17,0.84,8.00,0.149,2.7,0.0,
+swarm,spread,100,c,2.15,3.26,-0.08,4.41,0.134,3.5,0.6,32 piles, up to 5 bodies; one pile's mesh made in 0.17 ms (worst 0.90)
+swarm,spread,100,cH,2.38,3.57,0.24,5.16,0.157,15.3,12.2,one pile's mesh made in 0.40 ms (worst 1.27)
+swarm,spread,200,a,4.22,5.51,2.17,7.56,0.983,10.1,0.0,falling: step 1.33 ms (worst 2.95); 22 still awake after 15.0 s
+swarm,spread,200,b,3.96,5.28,1.95,7.47,0.165,8.3,0.0,
+swarm,spread,200,bi,2.23,3.35,0.02,4.72,0.121,4.6,0.0,4 squares
+swarm,spread,200,biH,2.43,3.77,0.43,5.63,0.132,4.6,0.0,
+swarm,spread,200,c,1.73,2.72,-0.61,4.12,0.110,6.3,1.2,64 piles, up to 6 bodies; one pile's mesh made in 0.08 ms (worst 0.26)
+swarm,spread,200,cH,2.18,3.52,0.18,5.85,0.146,29.4,24.3,one pile's mesh made in 0.33 ms (worst 0.90)
+swarm,spread,400,a,6.23,7.56,4.22,9.80,1.403,19.2,0.0,falling: step 3.07 ms (worst 4.99); 43 still awake after 15.0 s
+swarm,spread,400,b,5.42,6.63,3.29,8.93,0.158,15.5,0.0,
+swarm,spread,400,bi,2.66,3.77,0.44,5.19,0.131,8.3,0.0,6 squares
+swarm,spread,400,biH,2.94,4.62,1.29,6.58,0.156,8.3,0.0,
+swarm,spread,400,c,2.25,3.37,0.03,4.82,0.137,11.7,2.5,126 piles, up to 6 bodies; one pile's mesh made in 0.10 ms (worst 0.28)
+swarm,spread,400,cH,2.50,4.10,0.77,5.89,0.147,57.7,112.6,one pile's mesh made in 0.38 ms (worst 2.69)
+swarm,spread,800,a,9.39,10.73,7.39,13.19,2.280,37.6,0.0,falling: step 8.15 ms (worst 14.65); 82 still awake after 15.0 s
+swarm,spread,800,b,9.28,10.63,7.29,16.65,0.172,30.4,0.0,
+swarm,spread,800,bi,3.69,4.96,1.63,7.90,0.169,15.8,0.0,10 squares
+swarm,spread,800,biH,3.86,6.25,2.92,10.70,0.196,15.8,0.0,
+swarm,spread,800,c,3.07,4.29,0.96,6.40,0.160,22.5,4.9,246 piles, up to 6 bodies; one pile's mesh made in 0.16 ms (worst 3.74)
+swarm,spread,800,cH,3.22,5.36,2.03,7.36,0.170,114.8,161.2,one pile's mesh made in 0.38 ms (worst 3.06)
+swarm,spread,1600,a,13.67,15.25,11.92,20.23,4.744,73.3,-64.0,falling: step 23.48 ms (worst 78.35); 179 still awake after 15.0 s
+swarm,spread,1600,b,13.05,14.52,11.18,17.45,0.188,59.0,-64.0,
+swarm,spread,1600,bi,3.98,5.33,1.99,6.75,0.160,29.7,-64.0,16 squares
+swarm,spread,1600,biH,4.11,7.53,4.19,9.81,0.164,29.7,-64.0,
+swarm,spread,1600,c,3.53,4.75,1.42,6.62,0.161,43.3,-54.1,505 piles, up to 6 bodies; one pile's mesh made in 0.12 ms (worst 4.43)
+swarm,spread,1600,cH,3.62,6.77,3.43,8.85,0.171,227.9,322.5,one pile's mesh made in 0.39 ms (worst 3.89)
+swarm,heaped,50,a,2.22,3.30,-0.03,5.01,0.781,1.6,-192.0,falling: step 0.48 ms (worst 1.22); 50 still awake after 15.0 s
+swarm,heaped,50,b,2.01,3.04,-0.30,4.18,0.142,1.1,-192.0,
+swarm,heaped,50,bi,1.77,2.78,-0.55,4.37,0.137,0.2,-192.0,2 squares
+swarm,heaped,50,biH,1.88,3.01,-0.32,4.34,0.142,0.2,-192.0,
+swarm,heaped,50,c,1.59,2.65,-0.68,3.86,0.140,0.5,-191.7,6 piles, up to 23 bodies; one pile's mesh made in 0.17 ms (worst 0.39)
+swarm,heaped,50,cH,1.55,2.57,-0.76,3.66,0.137,6.3,-185.9,one pile's mesh made in 0.70 ms (worst 1.65)
+swarm,heaped,100,a,2.70,3.86,0.53,5.07,1.098,3.4,0.0,falling: step 0.75 ms (worst 2.33); 100 still awake after 15.0 s
+swarm,heaped,100,b,2.57,3.65,0.32,5.43,0.162,2.9,0.0,
+swarm,heaped,100,bi,1.90,3.00,-0.34,4.26,0.139,1.0,0.0,2 squares
+swarm,heaped,100,biH,1.94,3.19,-0.14,4.39,0.139,1.0,0.0,
+swarm,heaped,100,c,1.61,2.64,-0.70,3.79,0.136,1.7,0.6,10 piles, up to 21 bodies; one pile's mesh made in 0.32 ms (worst 0.79)
+swarm,heaped,100,cH,1.61,2.71,-0.62,3.99,0.138,13.2,12.2,one pile's mesh made in 0.87 ms (worst 2.03)
+swarm,heaped,200,a,3.24,4.37,1.04,6.26,1.513,6.6,0.0,falling: step 1.14 ms (worst 3.28); 198 still awake after 15.0 s
+swarm,heaped,200,b,3.18,4.33,1.00,6.13,0.149,4.6,0.0,
+swarm,heaped,200,bi,2.11,3.17,-0.16,4.57,0.142,0.9,0.0,4 squares
+swarm,heaped,200,biH,2.05,3.41,0.08,4.96,0.129,0.9,0.0,
+swarm,heaped,200,c,1.59,2.57,-0.76,4.22,0.131,2.2,1.2,17 piles, up to 25 bodies; one pile's mesh made in 0.13 ms (worst 0.34)
+swarm,heaped,200,cH,1.49,2.67,-0.66,4.18,0.121,25.3,24.3,one pile's mesh made in 0.89 ms (worst 1.96)
+swarm,heaped,400,a,4.76,5.90,2.57,7.54,2.518,13.1,0.0,falling: step 2.91 ms (worst 5.70); 396 still awake after 15.0 s
+swarm,heaped,400,b,4.70,5.99,2.66,7.85,0.156,9.3,0.0,
+swarm,heaped,400,bi,2.78,4.00,0.67,6.02,0.170,1.9,0.0,4 squares
+swarm,heaped,400,biH,2.97,4.96,1.62,10.29,0.187,1.9,0.0,
+swarm,heaped,400,c,2.43,3.94,0.61,14.52,0.483,4.5,2.5,36 piles, up to 25 bodies; one pile's mesh made in 0.15 ms (worst 0.41)
+swarm,heaped,400,cH,2.50,4.45,1.12,16.06,0.491,50.7,48.6,one pile's mesh made in 1.94 ms (worst 16.77)
+swarm,heaped,800,a,9.50,11.02,7.68,13.45,5.538,26.9,0.0,falling: step 12.76 ms (worst 268.08); 790 still awake after 15.0 s
+swarm,heaped,800,b,9.16,10.58,7.25,12.52,0.183,19.2,0.0,
+swarm,heaped,800,bi,3.09,4.33,0.99,6.23,0.155,4.4,0.0,4 squares
+swarm,heaped,800,biH,3.61,6.10,2.77,8.64,0.186,4.4,0.0,
+swarm,heaped,800,c,2.15,3.22,-0.12,5.07,0.154,9.7,4.9,69 piles, up to 25 bodies; one pile's mesh made in 0.17 ms (worst 1.01)
+swarm,heaped,800,cH,2.43,4.57,1.24,6.33,0.183,101.9,97.2,one pile's mesh made in 1.02 ms (worst 2.56)
+swarm,heaped,1600,a,15.78,17.36,14.03,21.02,10.767,66.2,0.0,falling: step 20.02 ms (worst 34.94); 1581 still awake after 15.0 s
+swarm,heaped,1600,b,16.55,18.11,14.78,23.79,0.209,51.0,0.0,
+swarm,heaped,1600,bi,3.80,5.19,1.86,7.16,0.160,21.4,0.0,8 squares
+swarm,heaped,1600,biH,4.14,7.87,4.54,34.59,0.179,21.4,0.0,
+swarm,heaped,1600,c,2.22,3.36,0.03,5.44,0.148,32.3,9.9,155 piles, up to 25 bodies; one pile's mesh made in 0.14 ms (worst 0.66)
+swarm,heaped,1600,cH,2.54,6.03,2.70,8.77,0.176,216.9,322.5,one pile's mesh made in 0.87 ms (worst 4.17)
+swarm,-,0,none,1.44,2.40,-0.94,3.49,0.143,17.4,0.0,again at the end
+charger,-,0,none,1.35,2.35,0.00,3.71,0.129,0.0,0.0,
+charger,spread,50,a,2.56,3.62,1.27,5.69,0.523,2.4,0.0,falling: step 0.40 ms (worst 1.79); 17 still awake after 15.0 s
+charger,spread,50,b,2.37,3.45,1.10,5.42,0.147,1.9,0.0,
+charger,spread,50,bi,2.35,3.44,1.09,4.95,0.151,0.4,0.0,4 squares
+charger,spread,50,biH,2.24,3.55,1.20,5.41,0.137,0.4,0.1,
+charger,spread,50,c,1.64,2.69,0.33,4.24,0.139,3.0,2.4,42 piles, up to 3 bodies; one pile's mesh made in 0.12 ms (worst 0.33)
+charger,spread,50,cH,1.83,3.06,0.71,4.48,0.162,20.9,20.3,one pile's mesh made in 0.36 ms (worst 1.06)
+charger,spread,100,a,3.31,4.50,2.14,6.11,1.013,4.3,0.0,falling: step 0.57 ms (worst 3.31); 74 still awake after 15.0 s
+charger,spread,100,b,2.99,4.15,1.80,5.34,0.153,3.4,0.0,
+charger,spread,100,bi,2.43,3.48,1.13,5.18,0.152,0.4,0.0,4 squares
+charger,spread,100,biH,2.45,3.93,1.58,5.85,0.148,0.4,0.0,
+charger,spread,100,c,2.21,3.38,1.03,5.24,0.173,5.5,4.6,71 piles, up to 3 bodies; one pile's mesh made in 0.12 ms (worst 0.73)
+charger,spread,100,cH,2.68,4.56,2.20,9.93,0.209,41.3,40.4,one pile's mesh made in 0.42 ms (worst 1.27)
+charger,spread,200,a,4.62,5.87,3.52,8.64,1.592,8.7,0.0,falling: step 1.24 ms (worst 6.06); 146 still awake after 15.0 s
+charger,spread,200,b,4.56,5.72,3.37,7.64,0.170,7.8,0.0,
+charger,spread,200,bi,2.79,3.92,1.56,5.95,0.142,1.9,0.0,6 squares
+charger,spread,200,biH,3.24,5.32,2.97,7.49,0.185,1.9,0.0,
+charger,spread,200,c,2.52,3.81,1.46,5.22,0.169,12.2,9.2,153 piles, up to 3 bodies; one pile's mesh made in 0.13 ms (worst 0.38)
+charger,spread,200,cH,3.10,5.07,2.72,7.41,0.214,83.7,80.8,one pile's mesh made in 0.66 ms (worst 18.74)
+charger,spread,400,a,7.43,8.86,6.51,11.43,3.011,17.6,0.0,falling: step 3.86 ms (worst 208.41); 344 still awake after 15.0 s
+charger,spread,400,b,7.23,8.75,6.39,10.73,0.167,13.8,0.0,
+charger,spread,400,bi,3.68,4.98,2.63,6.82,0.156,2.0,0.0,10 squares
+charger,spread,400,biH,4.02,7.29,4.94,9.41,0.179,2.0,0.0,
+charger,spread,400,c,3.02,4.44,2.09,7.27,0.168,22.4,18.5,269 piles, up to 3 bodies; one pile's mesh made in 0.24 ms (worst 4.90)
+charger,spread,400,cH,3.84,6.93,4.57,8.86,0.215,165.4,289.5,one pile's mesh made in 0.59 ms (worst 3.58)
+charger,spread,800,a,11.39,12.85,10.50,15.65,6.643,35.7,-128.0,falling: step 10.14 ms (worst 242.07); 656 still awake after 15.0 s
+charger,spread,800,b,11.33,12.85,10.50,15.62,0.191,28.0,-128.0,
+charger,spread,800,bi,4.75,6.50,4.15,8.08,0.184,4.3,-128.0,16 squares
+charger,spread,800,biH,4.69,9.09,6.74,12.46,0.177,4.3,-128.0,
+charger,spread,800,c,3.26,4.76,2.41,6.12,0.155,45.2,-91.0,552 piles, up to 4 bodies; one pile's mesh made in 0.14 ms (worst 0.87)
+charger,spread,800,cH,3.97,8.12,5.77,10.50,0.190,331.4,515.1,one pile's mesh made in 0.52 ms (worst 3.83)
+charger,spread,1600,a,17.65,19.40,17.04,23.11,12.679,77.0,-320.0,falling: step 18.90 ms (worst 418.39); 1400 still awake after 15.0 s
+charger,spread,1600,b,20.25,22.23,19.88,27.89,0.210,61.6,-320.0,
+charger,spread,1600,bi,6.02,7.77,5.42,9.87,0.191,14.2,-320.0,26 squares
+charger,spread,1600,biH,5.73,12.16,9.81,14.52,0.190,14.3,-320.0,
+charger,spread,1600,c,5.06,6.93,4.57,9.55,0.179,95.9,-182.0,1057 piles, up to 4 bodies; one pile's mesh made in 0.14 ms (worst 2.50)
+charger,spread,1600,cH,4.87,11.10,8.75,13.45,0.194,668.6,1094.1,one pile's mesh made in 0.53 ms (worst 3.71)
+charger,heaped,50,a,2.22,3.33,0.98,4.76,0.607,2.0,-768.0,falling: step 0.44 ms (worst 1.68); 50 still awake after 15.0 s
+charger,heaped,50,b,2.39,3.48,1.13,5.16,0.157,1.5,-768.0,
+charger,heaped,50,bi,2.40,3.45,1.10,4.85,0.144,0.0,-768.0,4 squares
+charger,heaped,50,biH,2.47,3.83,1.48,5.46,0.153,0.0,-768.0,
+charger,heaped,50,c,1.75,2.88,0.53,3.86,0.142,2.6,-765.7,33 piles, up to 4 bodies; one pile's mesh made in 0.11 ms (worst 0.43)
+charger,heaped,50,cH,1.60,2.79,0.44,3.82,0.133,20.5,-747.8,one pile's mesh made in 0.52 ms (worst 1.14)
+charger,heaped,100,a,3.59,4.86,2.51,6.86,1.169,4.3,0.0,falling: step 0.58 ms (worst 1.52); 97 still awake after 15.0 s
+charger,heaped,100,b,3.45,4.72,2.37,8.09,0.186,3.3,0.0,
+charger,heaped,100,bi,2.93,4.23,1.88,6.11,0.178,0.4,0.0,4 squares
+charger,heaped,100,biH,2.80,4.54,2.19,8.01,0.173,0.4,0.0,
+charger,heaped,100,c,2.36,3.70,1.34,5.78,0.190,5.5,4.6,62 piles, up to 4 bodies; one pile's mesh made in 0.13 ms (worst 1.03)
+charger,heaped,100,cH,2.26,4.06,1.70,6.59,0.184,41.2,40.4,one pile's mesh made in 0.63 ms (worst 3.32)
+charger,heaped,200,a,4.73,5.98,3.63,7.89,1.598,8.6,0.0,falling: step 1.19 ms (worst 5.23); 197 still awake after 15.0 s
+charger,heaped,200,b,4.55,5.77,3.42,6.96,0.162,6.7,0.0,
+charger,heaped,200,bi,2.94,4.11,1.76,6.15,0.161,0.8,0.0,6 squares
+charger,heaped,200,biH,3.10,5.24,2.89,6.88,0.166,0.8,0.0,
+charger,heaped,200,c,1.90,2.96,0.61,4.42,0.136,10.8,9.2,110 piles, up to 4 bodies; one pile's mesh made in 0.13 ms (worst 0.31)
+charger,heaped,200,cH,2.43,4.31,1.96,6.87,0.178,82.3,80.8,one pile's mesh made in 0.53 ms (worst 1.60)
+charger,heaped,400,a,7.20,8.64,6.29,11.37,2.589,17.4,0.0,falling: step 2.43 ms (worst 7.16); 395 still awake after 15.0 s
+charger,heaped,400,b,7.11,8.56,6.21,10.41,0.180,13.5,0.0,
+charger,heaped,400,bi,3.72,5.05,2.70,6.72,0.151,1.6,0.0,10 squares
+charger,heaped,400,biH,3.92,6.91,4.56,9.85,0.171,1.6,0.0,
+charger,heaped,400,c,2.67,4.06,1.71,6.07,0.162,21.6,18.5,213 piles, up to 5 bodies; one pile's mesh made in 0.14 ms (worst 0.64)
+charger,heaped,400,cH,2.76,5.61,3.26,8.00,0.173,164.6,289.5,one pile's mesh made in 0.61 ms (worst 3.05)
+charger,heaped,800,a,11.22,12.85,10.50,15.26,4.902,34.5,-128.0,falling: step 6.90 ms (worst 11.80); 786 still awake after 15.0 s
+charger,heaped,800,b,11.37,12.90,10.55,15.20,0.191,26.8,-128.0,
+charger,heaped,800,bi,4.63,6.04,3.69,7.83,0.163,3.0,-128.0,16 squares
+charger,heaped,800,biH,4.99,9.40,7.05,12.36,0.183,3.1,-128.0,
+charger,heaped,800,c,3.76,5.31,2.96,7.16,0.192,42.9,-91.0,413 piles, up to 5 bodies; one pile's mesh made in 0.17 ms (worst 0.92)
+charger,heaped,800,cH,3.81,7.58,5.23,11.06,0.208,329.0,515.1,one pile's mesh made in 0.74 ms (worst 5.83)
+charger,heaped,1600,a,19.89,22.09,19.73,38.23,10.662,73.7,-320.0,falling: step 15.18 ms (worst 19.75); 1577 still awake after 15.0 s
+charger,heaped,1600,b,40.42,65.15,62.80,207.45,0.255,58.2,-320.0,
+charger,heaped,1600,bi,9.78,12.85,10.50,60.84,0.171,10.7,-320.0,32 squares
+charger,heaped,1600,biH,11.48,17.79,15.44,64.27,0.171,10.7,-320.0,
+charger,heaped,1600,c,4.92,7.25,4.90,62.20,0.180,90.2,-182.0,824 piles, up to 5 bodies; one pile's mesh made in 0.38 ms (worst 27.49)
+charger,heaped,1600,cH,5.49,11.35,9.00,64.75,0.198,662.5,1094.1,one pile's mesh made in 3.40 ms (worst 77.00)
+charger,-,0,none,1.82,2.92,0.57,33.23,0.147,4.6,-320.0,again at the end
