@@ -20,6 +20,7 @@ using UnityEngine.InputSystem;
 using Object = UnityEngine.Object;
 
 namespace GE.Survival.OfficeRetest5
+{
     // OFFICE-RETEST-5 on 3c907c0f7 (the Lead, 12-26, "GO: the lake, facts for a ruling"): the lake at (15..31, 38..52) on seed 1.
     // 1. ice and depth over the lake at the first start's clock (NOT set) and later; walks in from four sides.
     // 2. under water with warmth and health NOT held for 60 s, against 60 s on dry snow; ways out to dry ground or ice.
