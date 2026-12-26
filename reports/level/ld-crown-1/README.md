@@ -13,7 +13,7 @@ Seed 1 of the 12 km land. Drawn by the Level Designer's tools, not from the game
 
 **The tower's light stands 60 m over the top.** That height is a guess, and it is the scale in both views. A man would be one thirtieth of it, too small to see here.
 
-**The cliff band.** It is about 25 to 35 m high on most sides, and higher where the mountain already falls away. A narrow ledge lies above it. The top keeps its height, about 1,040 m over the start, and its shape. The crown inside the band is about 290 m across.
+**The cliff band.** The rock over 60 degrees is about 44 m high in the middle case. A quarter of the directions have under 35 m, and a quarter over 80 m, where the mountain already falls away. In some directions a straight line out crosses no rock over 60 degrees. The walk test below still finds no way round. A narrow ledge lies above it. The top keeps its height, about 1,040 m over the start, and its shape. The crown inside the band is about 290 m across.
 
 **Does it close the top?** On seed 1, bare hands (up to 60 degrees) could reach the top before. With the band they cannot. He needs climbing gear.
 
