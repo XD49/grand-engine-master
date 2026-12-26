@@ -1,4 +1,28 @@
-# Check: CRIB-1, the follow-up (8f680492f) (Coder 2)
+# Check: CRIB-1, the new count run (Coder 2)
+
+**PASS WITH NOTES. The conditions of the Lead's ruling (add 457) are met: all five seeds are green and all 72 push outs are caught. Two things are not shown: what branch 30's second rise is, and that the new count still catches the old known pop.**
+
+Checked at `b2ece4aed` (code `8f680492f`), 27 Dec, park read to add 465: the page change, every line of `new_count.txt`, `WoodRise.cs`, the crib test. I tried the count on made up lifts with my own copy of it. I ran no Unity.
+
+1. **Branch 30 (seed 4) rose twice, and nobody has judged the second rise.** It tipped up 5.3 cm and sat inside another piece 9.8 s after its lowest. By 0.8 min it was only about 3.6 cm up (ends +7.2 and -0.1 cm), of which 2.0 is counted as new. So it had come down to about 1.6 cm in between and risen again. The page does not say that. The Lead looked at the first rise only. This second one is the 2.7 cm that is green by 3 mm.
+2. **"A slow rise, over 25 s" is not shown.** The 25.12 s runs from its lowest, so it holds the first tip, the lying still and the fall back. The second rise had at most about 15 s, and could have been quick. For it: one end stayed down, so it looks like a tip again. That is likely, not proved. Print height and time for branch 30 from 0.6 to 1.4 min.
+3. **The old known pop was not run with the new count.** At `62cea2067` the strict rule was red on seeds 1, 2 and 3 (`old_pop.txt`). It is the only real pop in a pile there is. The 72 push outs all begin inside, so by the page's own words they do not try the weak side. If the old pop is still red with the new count, that is the best proof there is.
+4. **The weak side is as the page says.** My copy gives the same: 2.9 cm before and 2.9 after counts 2.9; 2.9 and 3.2 is caught; after a clean tip of 5 cm a push of 2.9 cm passes. After a higher tip the hidden part is higher too: the whole tip is cut, whatever its height.
+5. One run, wood at x1. In the game it burns x3. The page says both.
+
+**Holds up:**
+- 72 of 72 caught, the least at 4.5 cm. None counts less than before.
+- Branch 22 (seed 2): 5.2 old, 4.9 new, green by its name only. 4 others moved further.
+- The table of pieces over 2 cm, and seeds 3 and 5 with none.
+- Only test code changed. No game rule or limit moved.
+
+**For the Lead:** whether the weak side may stay is yours. Points 2 and 3 are one short run each and would show whether it hides anything real.
+
+---
+
+## Older check
+
+### Check: CRIB-1, the follow-up (8f680492f) (Coder 2)
 
 **PASS WITH NOTES by reading: it may be run. Notes 1 to 3 of my last check are mended. It still counts only when all 72 push outs are caught.**
 
