@@ -1,4 +1,55 @@
-# Check: OFFICE-RETEST-5 part f, the axe gate (`18bd677c8`, game `3427b01ba`)
+# Check: OFFICE-RETEST-5, six walks down the seed 1 snow bank, game 3c907c0f7
+
+**PASS WITH NOTES.** On these six walks he took hold every time and no leg came up, with the rifle or without. That is enough for the add 332 ruling on this bank.
+
+Checked 27 December: page, logs, six frame files, six strips and six highest-toe stills at `office/retest-5` `e91ceba01`; test `Bank65.cs` at `876091a80`; Coder 6's logs and picture of the played build at `2eaf606e3`; park to add 334.
+
+## The question: would this measure have caught the leg on the played build?
+
+**Yes, all four times.** The limit is a toe less than 0.20 m under his hips for three frames in a row. Coder 6's test uses the same limit and the same three frames.
+
+| `runs/playedout2_s1.txt`, build 4a89f59e5 | Toe against his hips |
+|---|---|
+| 9.2 s | 0.10 m under |
+| 9.6 s | 0.14 m under |
+| 11.0 s | 0.07 m under |
+| 11.8 s | 0.01 m over |
+
+The take-hold there was at (19.7, -121.0) on a 47 degree face. The Office's middle line took hold 0.1 m from it. The highest toe in the Office's six walks is 0.39 m under his hips.
+
+## Notes
+
+1. **The six walks are three different lines, not six.** Each rifle walk repeats its empty-handed walk almost frame for frame: same hold place, same highest toe within 0.01 m. So the rifle case rests on three lines.
+2. **The strips stop 1 s after the take-hold.** The hold lasts 2.1 to 3.4 s. On the played build two of the four lifts came later than that, about 2.5 and 3.3 s after the hold. For that part only the frame files prove it, not pictures.
+3. **The test does not log his knees.** In the highest-toe stills one thigh is about level and the knee is near hip height. The same high knee shows in the ordinary strides before the hold, so I read it as his walk. The page should say so, or a reader may take those stills for the fault.
+4. **Only W was held.** No walk was run with Shift held.
+5. **One bank on one seed.** This says nothing about the climb-down at the seed 3 ledge, where Coder 6 still sees a leg come up on every build, or about the seed 2 hang (add 333).
+
+## Holds up
+
+- Take-hold 6 of 6, at the places, times and face angles on the page.
+- Toe heights: I worked them out again from all six frame files and they match the page.
+- Highest toe during the hold itself: 0.46 to 0.48 m under his hips.
+- The hold lasts 2.13 to 3.42 s with W held. He then walks on and reaches the last point, 6 of 6.
+- No toe moves more than 0.09 m up or down in one frame, take-hold frame included.
+- The strips show the rifle in his hands before the hold and on his back during it. No leg is up in any of the six.
+- Errors: 0 in both logs. The forced things are written in the logs.
+
+## Not proved
+
+- Why the leg lifts on 4a89f59e5 and not here. Nobody has separated the causes yet.
+- That the bank is where the director saw it. Coder 6's page says the same.
+
+## For the Lead
+
+- Add 334 (BANK-PORT-1 after the first play) is supported by these logs.
+- "Not reproduced on the new code" holds for this bank only.
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-5 part f, the axe gate (`18bd677c8`, game `3427b01ba`)
 
 **PASS. The page matches its log. It counts for `3427b01ba` only, not for `3c907c0f7` or the play commit.**
 
@@ -12,7 +63,7 @@ Checked 26 Dec: the page and `runlines/axe_s1.txt`. One run, no stills in the pu
 
 ---
 
-## Older check
+### Older check
 
 ### Check: OFFICE-RETEST-5 part 2, the hull runs on seeds 1, 2, 3, 7, 13 (`7d1624250`, game `3427b01ba`)
 

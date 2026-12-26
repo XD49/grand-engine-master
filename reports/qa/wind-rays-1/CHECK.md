@@ -1,4 +1,53 @@
-# Check: WIND-RAYS-1, two ordinary saves with all their wood
+# Check: WIND-RAYS-1, places / 18 a step
+
+**PASS WITH NOTES.** The 2 s limit holds, and I agree with the counts behind the Lead's new reading on the edge nights. The page mixes two versions and has three wrong statements.
+
+Checked 27 December on `survival/wind-rays-1`: code and all 20 `r4_*` and `r5_*` fact files at `11c7e1350`, page at `0f8d2e7e5`. I ran no Unity.
+
+## Does the Lead's reading hold: "no more different than the game itself asked 1 s later"?
+
+| Night | Answer differs: spread | Asked 1 s later | Time left: spread | Asked 1 s later |
+|---|---|---|---|---|
+| edge 1 (edge 2 is the same night) | 0 | 1 | 360 s | 360 s |
+| edge 3 | 0 | 1 | 0 s | 148 s |
+| edge 4 | 1 | 1 | 484 s | 484 s |
+| day_0, day_16, 120 made-up places | 0 | 0 | 0 s | 0 s |
+
+**Yes, on every night run with places / 18.** On edge night 4 the spread rays, the 1 s shift and asking in every step all agree. The game as it is stands alone there.
+
+## Findings
+
+1. **Seven of the "13 nights" were not run with the version to judge.** The page says "no answer older than 1.9 s in any of 13 nights" under the heading places / 18. The seven `r4_turn*` nights used places / 20. The page says so only further down. With / 18 there are six different nights: day_0, day_16, the made-up 120 places, and three edge nights.
+2. **"Nine ordinary nights: time left 0 s" is wrong.** With / 20 the spread rays are 4 s off in `r4_turn2`, `3`, `4` and `6`. The page says this itself under "Why / 18". The game asked 1 s later is up to 36 s off in `r4_turn1`, `2`, `5` and `7`.
+3. **On three of those / 20 nights the new reading is not met to the letter.** In `r4_turn3`, `4` and `6` the spread rays are 4 s off and the 1 s shift is 0 s off. That is one step of the count, which the first wording allowed.
+4. **Edge nights 1 and 2 are the same night.** The page says edge 2 has ten logs. Its file says 9 logs laid on, and every minute reading and every difference equals edge 1. The tenth log never came. So there are three edge nights, not four.
+5. **The 20.8 ms step was not "seen once".** The spread rays also have a whole step of 20.6 ms in `r4_turn6` and 20.2 ms in `r4_turn7`. The game as it is has 20.9, 21.3 and 26.5 ms in `r4_turn1`, `3` and `7`. So such single long steps come in both ways. Their cause is still not known.
+6. **The logs of the 19 tests are not in the facts.** I counted 19 in the code. "All green" and "4 of 19 failed with / 20" are the author's word.
+
+## Holds up
+
+- No answer older than 1.9 s in any spread run. The code also makes sure of it: `RayPlan.At` asks again at 2 s, whatever the share.
+- The worst ray step, three runs each, matches the logs: 8.1 to 11.0 down to 3.6 to 3.7 ms; 17.8 to 19.5 down to 4.3 to 4.8 ms; 20.7 to 24.9 down to 4.5 to 6.7 ms.
+- Most places in one step: 30 to 3, 65 to 5, 102 to 6.
+- With the switch at 0 the game asks its rays as before.
+- The first step after a load still asks all places at once, and the page says so.
+
+## Not proved
+
+- How it does in play. These are copies of the wood, stepped every 0.1 s in a tester build. Uneven frames are only in the unit tests.
+- Any edge night with more than 30 places.
+
+## For the Lead
+
+- The new reading is met on all / 18 nights. Findings 2 and 3 touch only the older / 20 runs.
+- For your question on the shown words: on edge night 4 the answer turned 3 times in 600 s in all four ways, the game as it is included. So the turning there does not come from the spreading.
+- My last check said the rule or the 2 s limit "has to change". That was too strong: asking a little early keeps both. I take it back.
+
+---
+
+## Older check
+
+### Check: WIND-RAYS-1, two ordinary saves with all their wood
 
 **PASS WITH NOTES.** The missing run is made, and every number in the new tables agrees with the logs. The notes are about what the two saves stand for.
 
@@ -33,7 +82,7 @@ Checked at `d5d6526b7` on `survival/wind-rays-1` (compare only, not for merging)
 
 ---
 
-## Older check
+### Older check
 
 ### Check: WIND-RAYS-1, the corrected page
 
@@ -49,7 +98,7 @@ Checked at `6d7457013`. Only the page changed since `7c4c30dc6`. No new run was 
 
 ---
 
-## Older check
+### Older check
 
 ### Check: WIND-RAYS-1, the wind rays spread over the steps
 
