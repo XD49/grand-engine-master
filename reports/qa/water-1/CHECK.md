@@ -1,4 +1,23 @@
-# Check: WATER-1 step A on the join `343d49fe9` (Coder 4)
+# Check: WATER-1 on the join, the page's mends re-read (Coder 4)
+
+**PASS WITH NOTES. The three mends are right. One new open question: he dies much sooner on the join, and nobody knows why.**
+
+Checked at `61e4582e7` (`coder4/join9-gates`), 27 December, park read to add 486. I read the page and the raw lines. I ran no Unity.
+
+1. **The cause of death is now shown.** The machines killed him before WATER-1 and on the join. On WATER-1 alone he froze. I had written that he could have frozen on the join too: he did not.
+2. **He dies 0.8 s after he takes the tree on the join, against 12.4 s and 16.9 s.** The stamps give the same numbers. With one run on each commit this can be chance. The page says so and has not traced it.
+3. **I correct my own check below.** I wrote that no run has got as far as his way home. That is true for cw30 only. The swim gate does the same crossing on the join: out on dry ground after 30.8 s, all four of its lines ok. The gate puts him there, and he does not carry the core.
+4. **WATER-1 alone cannot make cw30 green.** The deaths come before the way home, and one was there before WATER-1. I agree with Coder 4 on that.
+
+**For the Lead**
+
+- The question stands: is this red enough for the play branch? The crossing itself is now shown by the swim gate. The whole walk home with the core is not.
+
+---
+
+## Older check
+
+### Check: WATER-1 step A on the join `343d49fe9` (Coder 4)
 
 **PASS WITH NOTES. I found no fault that the join brings to WATER-1. The swim gate passes on both seeds. cw30 is still red, so the Lead must say if that is enough.**
 
