@@ -19,6 +19,11 @@ namespace GE.Survival.Loop.EditorTools
     //   Unity -projectPath . -executeMethod GE.Survival.Loop.EditorTools.LoopTools.FireStatusGate -logFile <log>   (WINDOWED)
     public static partial class LoopTools
     {
+        // FIRE-WORDS-1 (Lead 12-26, measure only): near the edge, how often do the words he SEES turn while he looks at the fire for five minutes?
+        // Same scene and fire; three looks of 300 game s. A dawn is set so that the fire just lasts; and the counts are played again against every other dawn.
+        //   -executeMethod GE.Survival.Loop.EditorTools.LoopTools.FireFlickerGate   (WINDOWED)
+        static bool flickOnly;
+        public static void FireFlickerGate() { flickOnly = true; FireStatusGate(); }
         public static void FireStatusGate() => GateGo(FireStatusRun(), PlaygroundTools.ScenePath, () => { GateInput.StopToTurn = true; PlaygroundTools.MakeScene(); });
 
         // Line 6's cause: the same wood burnt again beside the real burn, each time with one more thing the count leaves out
@@ -163,6 +168,45 @@ namespace GE.Survival.Loop.EditorTools
             var far = On(lay + across * (S.lookM + 4f)); yield return Walk(far, 0.4f, 60f); yield return LookAtFire();
             Check(rig.LastWords == "", $"1: from {Flat(pl.position - lay).magnitude:0.0} m, looking at it: no words ('{rig.LastWords}'; close is {S.lookM} m)");
             yield return Walk(stand, 0.35f, 60f); yield return LookAtFire();
+
+            if (flickOnly)
+            {
+                flickOnly = false; float cycS = DayClock.CycleS(clock.S);
+                IEnumerator Five(string what)
+                {
+                    yield return LookAtFire(); var f0 = Fire(); if (f0 == null) { Debug.Log($"LOOPC FLICK {what}: no fire, not measured"); yield break; }
+                    float Sure() { var f = Fire(); if (f == null) return 0f; var sim = rig.LastWhole(f, rig.LastWindAt(f), 7200f); return sim.SureT; }
+                    float d0 = Mathf.Min(Sure(), cycS * 0.95f), c0 = Time.time, asked = -9f, aimed = c0, wLo = 99f, wHi = 0f, kw0 = f0.Kw; bool ran = !clock.Paused; clock.Paused = true; clock.Set(cycS - S.dawnEarlyS - d0); yield return null; c0 = Time.time;
+                    var x = new List<(float t, float end, bool embers)>(); var turns = new List<string>(); string shown = rig.LastWords; float since = 0f, shortest = 1e9f; int silent = 0, n0 = rig.LastCounts;
+                    while (Time.time - c0 < Mathf.Min(300f, d0 - 1f)) // not over the dawn: then the next dawn counts
+                    {
+                        float t = Time.time - c0; Warm(); clock.Jump(Time.deltaTime); float wi = sn.Weather.WindMs; wLo = Mathf.Min(wLo, wi); wHi = Mathf.Max(wHi, wi);
+                        if (Time.time - aimed > 20f) { aimed = Time.time; yield return LookAtFire(); t = Time.time - c0; }
+                        if (t - asked >= 1f) { asked = t; var f = Fire(); x.Add((t, t + Sure(), f != null && WoodFireRig.LastEmbers(f, S))); }
+                        string w = rig.LastWords; if (w == "") silent++;
+                        else if (w != shown) { if (shown != "") { turns.Add($"{t:0.0} s '{w}'"); if (turns.Count > 1) shortest = Mathf.Min(shortest, t - since); since = t; } shown = w; }
+                        yield return null;
+                    }
+                    if (ran) clock.Paused = false; var fe = Fire(); if (x.Count < 3) { Debug.Log($"LOOPC FLICK {what}: the count said {d0:0} s: too short to look at"); yield break; }
+                    Debug.Log($"LOOPC FLICK {what}: SHOWN with dawn {d0 / 60f:0.0} min off at the start (the fire's own count then): the words turned {turns.Count} times in {Time.time - c0:0} s, the shortest stood {(turns.Count > 1 ? shortest.ToString("0.0") : "-")} s, {silent} frames without words, {rig.LastCounts - n0} counts; fire {kw0:0.0} -> {(fe != null ? fe.Kw : 0f):0.0} kW, wind {wLo:0.0} to {wHi:0.0} m/s: {string.Join(", ", turns.Take(40))}");
+                    // the same counts against every dawn from 60 s before the soonest end counted to 60 s after the latest: the game's own rule (yes only yesPastS past dawn, no as soon as it falls short)
+                    int most = 0, two = 0, four = 0, all = 0; float worstD = 0f, quick = 1e9f, lo = x.Min(q => q.end), hi = x.Max(q => q.end), jump = 0f; for (int i = 1; i < x.Count; i++) jump = Mathf.Max(jump, Mathf.Abs(x[i].end - x[i - 1].end));
+                    for (float d = lo - 60f; d <= hi + 60f; d += 5f)
+                    {
+                        bool yes = x[0].end >= d + S.yesPastS; int k = 0; float at = 0f, q = 1e9f; all++;
+                        for (int i = 1; i < x.Count; i++) { bool now = x[i].end >= d + (yes ? 0f : S.yesPastS); if (now != yes) { yes = now; if (k > 0) q = Mathf.Min(q, x[i].t - at); at = x[i].t; k++; } }
+                        if (k >= 2) { two++; quick = Mathf.Min(quick, q); } if (k >= 4) four++; if (k > most) { most = k; worstD = d; }
+                    }
+                    var so = x.Select(q => q.end).OrderBy(q => q).ToList(); int em = 0; for (int i = 1; i < x.Count; i++) if (x[i].embers != x[i - 1].embers) em++;
+                    Debug.Log($"LOOPC FLICK {what}: ALL DAWNS: the fire's end as counted each second lies between {lo:0} and {hi:0} s (middle {so[so.Count / 2]:0}), the largest jump from one second to the next {jump:0} s; the worst dawn ({worstD:0} s) turns the words {most} times; dawns with 2 or more turns: {two * 5} s wide, 4 or more: {four * 5} s wide; the quickest back and forth {(quick < 1e8f ? quick.ToString("0") : "-")} s; to or from embers {em} times");
+                    Debug.Log($"LOOPC FLICK {what}: ENDS {string.Join(" ", x.Where((q, i) => i % 5 == 0).Select(q => q.end.ToString("0")))}");
+                }
+                yield return Five("1, two logs in a held wind of 6 m/s");
+                { var ns = rig.GetComponent<GE.Survival.FireScene.NightScene>(); sn.Weather.WindAdd = 0f; if (ns) sn.SetWeatherNow(ns.settings.nightKind); rig.LastWindReset(); }
+                Feed(2, "flicker 2", 4); { float tFed = Time.time; while (Time.time - tFed < 90f) { Warm(); yield return null; } } yield return Five("2, fed again, the night's own wind");
+                { float b = 0f; while (b < 2400f && Fire() != null && Fire().Kw > 1.2f) { yield return Burn(10f, 8f); b += 10f; } Debug.Log($"LOOPC FLICK burnt down for {b:0} s"); } yield return Five("3, burnt down to about 1 kW, the night's own wind");
+                Check(true, "the flicker was measured, nothing is judged here"); Done(); yield break;
+            }
 
             // ===== 2. good walls: the count takes less wind =====
             var walls = new List<Collider>();
