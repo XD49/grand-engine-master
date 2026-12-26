@@ -1,7 +1,8 @@
 # CRIB-1: the crib test and the "pop over 3 cm"
 
 Branch `survival/crib-1`. The stricter rule the Lead asked for is built. It hides no real push out, **but the test is still red**: seed 1 is now
-green, and seeds 2 and 4, green before, are red. The rule is not taken as it stands. The game is not changed.
+green, and seeds 2 and 4, green before, are red. The Lead keeps the strict rule in the branch (26 December). The two red branches are recorded and
+wait for the Lead's eye. Nothing merges before that. The game is not changed.
 
 ## Weak points first
 
@@ -12,8 +13,10 @@ green, and seeds 2 and 4, green before, are red. The rule is not taken as it sta
 3. **The cause of seed 1 is only partly known.** The Checker's own test, 2d7372dbb with sureCatchS = 0, still lets log 16 rise 3.0 cm (4.9 cm with
    15 s). The sure catch makes the rise bigger; it is not the whole cause. The sure catch stays as it is.
 4. "A person sees a pile fall, not a jump" (seed 1) is my reading of four stills and the steps. "Not a fault of the game" is likely, not proved.
-   Nobody has looked at the two branches of seeds 2 and 4 at all.
-5. The push outs are made up: logs set 5, 6 and 8 cm inside each other on flat ground.
+   The two branches of seeds 2 and 4 are recorded now (below); what I say about them is my reading too.
+5. The push outs are made up: logs set 4.5, 6 and 8 cm inside each other on flat ground (the log rounds 4.5 to 5). The first 36 are really about
+   three cases: at each depth the twelve move the same, or within 2 mm, because the other logs land 1.2 m away and never touch the pushed one.
+   36 more have the others land on it.
 6. The final code ran the five piles once. Its rule is the same as the run before it, and the two agree.
 
 ## The rule as it is now (`FireScene/WoodRise.cs`, used by the crib test only)
@@ -25,13 +28,17 @@ A rise over 3 cm is let off in two cases, both counted on the wood that is left,
 And in both cases only if the piece sat **no more than 1 cm inside another** as it rose. This changes tips too, which the first page did not
 say: without it 12 of the 36 push outs were let off as tips.
 
-| 36 push outs, some while other logs fall | let off |
-|---|---|
-| the rule as first granted | 23 |
-| with the 1 cm limit, tips too | **0** |
+| logs pushed out over 3 cm while others fell | others land beside it (36) | others land on it (36) |
+|---|---|---|
+| the rule before CRIB-1 let off | 12 | 13 |
+| the rule as first granted let off | 23 | 20 |
+| **the strict rule let off** | **0** | **0** |
 
-All ten proofs pass, the Checker's among them: a push out while other logs fall is a pop. The old known pop (62cea2067) is
-still red, on seeds 1, 2 and 3 (`facts/old_pop.txt`).
+**The rule before CRIB-1 hides real push outs too.** The first page said "no real pop hidden" about it; that was wrong. It lets a tip pass at any
+height. All eleven proofs pass with the strict rule (`facts/push_outs_2.txt`).
+
+The old known pop (62cea2067) is red by the strict rule on seeds 1, 2 and 3; the rule before CRIB-1 is red only on seed 3 and passes 1 and 2
+(`facts/old_pop.txt`). So on seeds 1 and 2 the strict rule may be wrong, as it may be on branches 22 and 30.
 
 ## The five piles
 
@@ -48,11 +55,29 @@ is not proof: some of the made-up push outs also read 0 at their very first step
 
 Nothing is thrown on any seed. The six "thrown" branches of before were a fault of the count, which went by ends that were ash.
 
-## For the Lead to decide
+## The two branches, from his eyes at 3 m
 
-- **My pick:** leave the crib test on its old rule, seed 1 known red, and keep WoodRise beside it. One known red line, no real pop hidden.
-- Or take the strict rule: seed 1 green, seeds 2 and 4 known red until someone has looked at them.
-- Either way I can record the two branches as I did log 16, so that a person can judge them.
+| | rise of its middle | in | what I see |
+|---|---|---|---|
+| seed 2, branch 22 | 5.1 cm | 1.30 s | a log falls off the right side and the branch tips slowly, like a seesaw: it settles |
+| seed 4, branch 30 | 5.3 cm | 1.22 s, 3.5 cm of it in the first 0.24 s | the pile sinks, logs slide off to the right and lever it up. **Quick at the start: the doubtful one** |
+| a real push out, made by the test | 6.2 cm | 0.36 s | two logs, one set 8 cm into the other: it jumps up and rolls off |
+
+The pictures show no flames, smoke, snow or night. The real push out is two logs alone on flat ground, not in a pile.
+Clips are not in git. Times: `facts/clips.txt`.
+
+![seed 2 eye](stills/seed2_branch22_eye_six.png)
+![seed 2 close](stills/seed2_branch22_close_six.png)
+![seed 4 eye](stills/seed4_branch30_eye_six.png)
+![seed 4 close](stills/seed4_branch30_close_six.png)
+![real, start](stills/real_push_out_close_1.png)
+![real, middle](stills/real_push_out_close_3.png)
+![real, end](stills/real_push_out_close_6.png)
+
+## Decided, and still open
+
+- Decided by the Lead: the strict rule stays in the branch; the crib test goes by it (`rise.Fail`). `Fire2RestGate` stays on the old rule.
+- Open: the Lead judges the two branches by eye. One that jumps is a bug; one that settles gets a named exception with its reason.
 
 ## Also changed, and not
 
@@ -72,6 +97,7 @@ At 203 s the upper part of the stack falls over to one side. Log 16 lies on two 
 
 ## Facts (`facts/`)
 
+- `push_outs_2.txt`: all eleven proofs and the 72 push outs. `push_outs.txt` is the older run and lists eight proofs; the two about ash are missing there.
 - `push_outs.txt`: the proofs and the 36 push outs. `five_piles_new_rule.txt`: the piles now. `checkers_test.txt`: sureCatchS 0 and 15.
 - `same_runs.txt`: the runs that are the same to the byte.
 - `five_piles.txt`, `real_ends.txt`: before. The "at most 0.67 m/s" of the first page is only for the pieces in `real_ends.txt`; seed 1 branch 30
