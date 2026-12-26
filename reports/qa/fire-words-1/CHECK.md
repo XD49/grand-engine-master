@@ -1,4 +1,32 @@
-# Check: FIRE-WORDS-1, the small-fires gate, both notes mended
+# Check: FIRE-WORDS-1, the small-fires gate after run 1
+
+**PASS WITH NOTES, by reading.** The three faults of run 1 are mended at `5eda4718f`. It has not run, and it still leaves out the join itself. The cause of the 60 % error is not found.
+
+Checked 26 Dec: the change since `fa41f152a`, `LoopWood.JoinBundles` and `LastStart`. I ran no Unity. I have not seen run 1's log, so its numbers are Coder 2's.
+
+1. **The count knows nothing of the join, and the gate does not test for it.**
+   - `LoopWood.JoinBundles` keeps at most three loose stick pieces in a fire that flames. It checks every 0.25 s.
+   - The joined piece takes the hottest state of its parts, on every segment. One flaming segment sets the whole piece in flames.
+   - `LastStart` copies the pieces as they lie. Nothing in the copy ever joins them.
+   - A fire with no flame is not joined. So sticks laid on embers can be counted first and joined later, when the first one flames.
+   - None of the seven replays puts a join back. If a join is the cause, "all of them" still misses, and the gate cannot name it.
+   - This is a possible cause, not a proved one. The Lead's guess in park add 389 points the same way.
+2. **The three fires that were measured are the only ones that could not join.** "1 stick on a fresh fire" is three sticks. All the others reach four or more. So run 1 clears only fires without a join.
+3. **Three limits are Coder 2's stand-ins,** and the message says so: 5 s after the wood is hot, 10 s of slack for later counts, and later counts only while something flames.
+
+**Holds up:**
+- The gate now takes the wood that lies within 1.4 m each frame. The fires are 3 m apart, so none reads another's wood.
+- The snow is set in the weather's own preset, which `NightScene` does not overwrite for a weather it does not drive. The preset is put back at the end. The snow round is red under 0.5 cm/h.
+- The replay with the wind as it blew now keeps the fire's shelter.
+- The other files changed are the flicker measure only. No game code changed.
+
+**Not proved:** everything the gate is for. The words stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the small-fires gate, both notes mended
 
 **PASS by reading; not run.** At `fa41f152a` a fed fire that never flames ends normally and is judged, and every later count is judged too.
 
