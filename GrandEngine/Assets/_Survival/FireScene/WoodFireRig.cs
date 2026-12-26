@@ -165,7 +165,7 @@ namespace GE.Survival.FireScene
             caps.Clear(); draw?.Dispose(); draw = null; slotOf.Clear(); dirtyWood.Clear(); wasInst = false;
             if (!cylMesh) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylMesh = c.GetComponent<MeshFilter>().sharedMesh; Destroy(c); var b = GameObject.CreatePrimitive(PrimitiveType.Cube); cubeMesh = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b); }
             draw = new WoodDraw(new WoodDraw.Kind { Mesh = cylMesh, Mat = woodMat }, new WoodDraw.Kind { Mesh = cubeMesh, Mat = dry.CapMat });
-            W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field) }; Matches = startMatches; SceneS = 0f;
+            W = new WoodFire(Fire) { Snow = new GridWoodSnow(one.Snow.Field), Overhead = new SnowOverhead(one.Valley.Player ? one.Valley.Player.transform : null).At }; Matches = startMatches; SceneS = 0f;
             bodies?.Dispose(); var g = bound; bodies = new WoodBodies(W, (x, z) => g.SurfaceHeight(x, z), () => Dragged); bodies.Rest.Hook(bound);
             var ds = one.DaySettings.clock; one.Clock.Set(DayClock.DayS(ds) * 0.25f); // mid-morning: the stills read in daylight
             Snow.SetWeatherNow(WeatherKind.Calm); Snow.Weather.WindAdd = windStartMs;

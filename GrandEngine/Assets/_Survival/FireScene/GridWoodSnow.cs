@@ -72,4 +72,34 @@ namespace GE.Survival.FireScene
             float v = Mathf.Clamp01(RayShelter(new Vector3(cx + 0.5f, SurfaceAt(new Vector2(cx + 0.5f, cz + 0.5f)), cz + 0.5f))); rayCache[k] = (now, v); return v;
         }
     }
+
+    // ROOF-1 (director 12-26: the hull counts as a roof): is something solid straight over this point? One ray up from it, kept 2 s for each
+    // 25 cm. General: a hull, a rock, a built roof. What moves is no roof: he, what he carries, a monster, a loose body. The wood itself is
+    // never met (its bodies are in a physics scene of their own). Snow the wind drives in from the side is not looked at.
+    public sealed class SnowOverhead
+    {
+        public const float UpM = 20f, CellM = 0.25f, KeepS = 2f;
+        readonly Transform him; readonly RaycastHit[] hits = new RaycastHit[16];
+        readonly System.Collections.Generic.Dictionary<(int, int, int), (float t, bool v)> kept = new System.Collections.Generic.Dictionary<(int, int, int), (float, bool)>();
+        public int Rays { get; private set; } // cast so far (the gates)
+        public SnowOverhead(Transform player) { him = player; }
+        public bool At(Vector3 at)
+        {
+            var k = (Mathf.FloorToInt(at.x / CellM), Mathf.FloorToInt(at.y / CellM), Mathf.FloorToInt(at.z / CellM)); float now = Time.time;
+            if (kept.TryGetValue(k, out var e) && now - e.t < KeepS) return e.v;
+            if (kept.Count > 4096) kept.Clear();
+            bool v = Look(new Vector3((k.Item1 + 0.5f) * CellM, at.y, (k.Item3 + 0.5f) * CellM)); kept[k] = (now, v); return v; // from the square's middle: every part in it has one answer, whoever asks first
+        }
+        bool Look(Vector3 from)
+        {
+            Rays++; int n = Physics.RaycastNonAlloc(from, Vector3.up, hits, UpM, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (Still(hits[i].collider)) return true; return false;
+        }
+        bool Still(Collider c)
+        {
+            if (him && c.transform.IsChildOf(him) || c is CharacterController) return false;
+            var rb = c.attachedRigidbody; if (rb && !rb.isKinematic) return false;
+            return !c.GetComponentInParent<Animator>() && !c.GetComponentInParent<CharacterController>();
+        }
+    }
 }
