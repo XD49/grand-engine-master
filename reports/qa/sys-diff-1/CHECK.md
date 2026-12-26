@@ -1,4 +1,20 @@
-# Check: SYS-DIFF-1, where the game differs from what the director decided (Systems)
+# Check: SYS-DIFF-1, second reading (Systems)
+
+**PASS.** All three notes are mended.
+
+Checked at `d501d577c`, 26 Dec: the page changes only. I did not rerun the script or open the new picture.
+
+- The log is "a few lines", for logs alone, with the 13 seconds. The first group counts 0 / 4 / 0.
+- The "over 500" row now has the double climbing cost and the full quote.
+- The big one: only "one after every 5 small ones" is the director's number. Its health, speed and bite are stand-ins.
+
+**My own fault:** `DECISIONS.md` said that the big one's numbers were agreed on the board on 24 Dec. My source says only "approved, both yes", and SYS-BRUTE-1 calls its marked numbers stand-ins. I corrected both lines. I did not open the board card myself. Systems read it.
+
+---
+
+## Older check
+
+### Check: SYS-DIFF-1, where the game differs from what the director decided (Systems)
 
 **PASS WITH NOTES.** The 20 rows match the code at `3c907c0f7` and the decisions. The size tag on the log row must change, because it points a coder at the wrong mend.
 
