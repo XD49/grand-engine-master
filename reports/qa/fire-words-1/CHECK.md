@@ -1,4 +1,30 @@
-# Check: FIRE-WORDS-1, the small-fires gate after run 1
+# Check: FIRE-WORDS-1, the small-fires gate before run 2
+
+**PASS WITH NOTES, by reading.** At `0d9bc6ac1` the gate logs every join and every lost flame, and replays both leads. It has not run. The cause of the 60 % error is still not found.
+
+Checked 26 Dec: the change since `5eda4718f`, the join and snow code, and the walk's pushed extracts. I ran no Unity.
+
+1. **A join does not explain how the walk's flames went out. Coder 2 is right.**
+   - By the code, a join gives the new piece the hottest state of its parts. So it does not put a flame out by itself.
+   - A join always leaves three loose pieces. The walk's fire had 2 hot pieces at 04:05 and 1 at 04:09.
+   - Limit: the walk counts only hot pieces, so cold sticks beside them would not show.
+   - The "0 join lines" cannot be checked. The pushed `walk_night_2.txt` is an extract with no BUILDPLAY line of any kind. Please push the full log, or a count of its other BUILDPLAY lines.
+   - A join can still make the count wrong in other fires. That stays a fair thing to replay.
+2. **Snow fits the speed, but the gate's fires do not stand where the walk's did.**
+   - By the code, a part that snow covers far enough loses its flame in one step and becomes an ember. The count's copy has no snow. That fits flames gone in about 3 seconds.
+   - The walk's fire was the hull fire. The gate's fires burn in the open. If snow puts them out, that shows the model can do it, not that snow lay round the hull fire.
+   - What would settle it is the snow height and cover at the hull fire itself.
+3. **The replay with joins is not a clean measure of the join alone.** The new piece comes in with its real state. Coder 2 says this.
+
+**Holds up:** my earlier note is mended: a replay puts the joins back, and "all of them" has it too. The log gives each part's state, heat, wood left, snow cover and quench before and after. "4 sticks on an old fire" is red if nothing joins. Only the gate's file changed.
+
+**Not proved:** everything the gate is for. The words stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the small-fires gate after run 1
 
 **PASS WITH NOTES, by reading.** The three faults of run 1 are mended at `5eda4718f`. It has not run, and it still leaves out the join itself. The cause of the 60 % error is not found.
 
