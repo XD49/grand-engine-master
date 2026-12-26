@@ -207,9 +207,9 @@ namespace GE.Survival.OfficeRetest5
                         moved = $"{new Vector2(Me.x - k0.x, Me.z - k0.z).magnitude:0.00} m flat (y {Me.y - k0.y:+0.00;-0.00})";
                         Log($"      the way: {way}: by the key {moved}; {State()}");
                         phase = "after: W 3 s"; GateInput.Hold(Key.W, true); yield return Secs(3f);
-                        after = $"{Dist:0.00} m from the place, at {P(Me)}"; feet = OnFeet ? "yes" : "NO";
-                        bool free = Dist > 1.5f && Vector2.Dot(new Vector2(Me.x, Me.z) - new Vector2(k0.x, k0.z), dir) > 1f || Dist > 2.5f;
-                        result = free ? "FREE" : "NOT FREE";
+                        float on = Vector2.Dot(new Vector2(Me.x - h0.x, Me.z - h0.z), dir);
+                        after = $"{Dist:0.00} m from the place, {new Vector2(Me.x - h0.x, Me.z - h0.z).magnitude:0.00} m from the hang ({on:+0.00;-0.00} m along the heading), at {P(Me)}"; feet = OnFeet ? "yes" : "NO";
+                        result = on >= 1f && OnFeet ? "FREE (1 m or more on past the hang, on his feet)" : on >= 1f ? "on past the hang, but NOT on his feet" : on <= -1f ? "backed off, NOT on past the hang" : "NOT FREE (within 1 m of the hang)";
                         Log($"      after W 3 s: {after}; on his feet {feet}; {result}; {State()}");
                         break;
                     }

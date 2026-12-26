@@ -22,7 +22,7 @@ What was logged in the frame of the press:
 | 2 | the same | 'swarm hit 2' 1.01 m, 11° | True | not set | Swings +1 at 0.778 s, Strikes +1, AxeMachineHits +0 | The game said "the axe bites only wood: aim at a tree, a trunk or a round"; no machine hurt |
 | 3 | the same | 'swarm hit 2' 2.58 m, 1° | True | not set | no swing, no strike | AxeTooFarHolds 230 → 376; no machine hurt |
 
-In all three tries there were no sounds and no words, except try 2's line above. Try 2's late swing came 0.78 s into the hold, after the far-wood refusal had already held 92 frames. It was spent on wood, not on the machine.
+In all three tries there were no sounds and no words, except try 2's line above. Try 2's late swing came 0.78 s into the hold, after the far-wood refusal had already held 92 frames. It was spent on wood, not on the machine. The machine was 1.01 m away at the press. Where it was in the frame of that swing is not known: the log records only the counters in that frame.
 
 **Why `AxeOtherTarget` is "not set" here.** At 3c907c0f7 the mend's hook exists: LoopGun.Hook sets `AxeOtherTarget = FrameNow == GunFrame.Axe && InFront() != null`. But in this run the gun rig is off:
 - `gun on False`
