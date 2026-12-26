@@ -76,7 +76,11 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    The first burn (wood at 50 s, calm until its last minute) has an end that can be measured in walk 1 only: 0 of 158 too long.
    - In the blizzard the last branch lost its flames with 27 to 43 % of its wood left (burnt down, a part stops at 15 %), in all three walks. Cover 0, quench 0, wet 0, no roof: snow lying over the wood is ruled out there.
    - By day the count is about 25 s too long all the way down, so its share passes 10 % only near the end. The last branch, alone, went out with 21 % left.
-   - Falling snow is the likely cause of both, not proved: the same walks with the mend must show it.
+   - **Near miss (the Checker):** in the blizzard burn the count came within 1 to 3 s of dawn in walks 2 and 3 and passed it by 2 s in walk 1, while the fire died about 143 s before dawn. Only the margin rule held back a
+     false "Lasts the night". The words shown were right in all three walks.
+   - Falling snow is the likely cause in the blizzard, not proved: the same walks with the mend must show it.
+   - **The day burn is not explained by falling snow alone (the Checker):** after dawn the third burn stands in the same snow (0.2 cm/h) and wind (0.02 m/s), and there the count is right to 1 s in all three walks. One difference:
+     the day burn ends on one branch alone, the third burn has two. Not proved either. The two are judged apart in the new walks; the mend may leave the day burn as it is.
    - **What the snow takes** (worked out from the logs with the fire's own formula): blizzard 0.27 kW of 4.04 kW, 7 %, at most 0.66 kW; by day 0.02 of 1.75 kW, 1 %. The same in all three walks. No part was ever under a roof.
    - The logs here have every second's line and every count; the wood part by part only each fifth second.
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
