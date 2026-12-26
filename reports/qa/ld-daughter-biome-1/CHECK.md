@@ -1,4 +1,31 @@
-# Check: LD-FORTRESS-1 and the mended LD-DAUGHTER-BIOME-1 (Level Designer)
+# Check: LD-FORTRESS-1, mended after my notes (Level Designer)
+
+**PASS.** All five notes are settled. With the floors set by the whole terrace, 24 daughters still fit on all 50 seeds at 40 degrees, in all three splits.
+
+Checked at `c2f27edc7`, 26 Dec, park read to add 438. I recounted the tables from `numbers.json`, except the slope shares. I ran `daughter_place.py` again on seeds 6, 27 and 38 and got the same places. I measured the ground under all 1,200 daughters of 14 / 6 / 2 / 2 with my own script, and opened both fortress pictures.
+
+Two small lines are left. Neither changes a count.
+
+1. **"At 40 no spot under a fortress is over 40" holds under the stations, not under the whole terrace.** On 9 of 169 fortresses some terrace ground is steeper than 40, on 3 steeper than 42, 43.9 at worst (seed 46, Lone Hill). At most 1.5 % of one fortress is over 42. A post there would meet the bare rock.
+2. **LD-LOOK-1's fortress counts are older than this mend.** The rows "a fortress allowed too" (42 and 43 seeds) and "only Art's fortress" (32 places) were made before the new floor rule (`b38c89845`, the rule came with `49bc3b224`). They need a new run or a line. The 39 seeds with Art's compound do not use the fortress.
+
+**Holds up:**
+- Fits: 1 / 39 / 50 / 50, 2 / 42 / 50 / 50 and 12 / 49 / 50 / 50 for 25, 35, 40 and 45 degrees. None on level ground. At 35 every "does not fit" is proved. At 25, 19 seeds are only "not found", in each split.
+- The hill through the floor: LD's tool finds 0.2 m at most, my coarser one 0.7 m. Before the mend it was 12.5.
+- Compound steps: 7 m at the middle, 24 m at worst, over 10 m on 240 of 1,031 (my script says 234). 19 compounds with ground over 3 m above both floors, 6 m at worst: my script now gives 19 too.
+- 90 of 1,200 less clear, on 48 seeds. Wall climbs and posts by landform match.
+- Rail: 32 without on 22 seeds, 208 lines at 25 %, 77 of the 166 fortresses with rail. Old places: 77 of 79, and 1,163 of 1,200.
+- Systems' 35 and 42 are on the page, and that 45 needs more than posts. The pictures name the 40 degree limit. Art's slag is named as not counted.
+
+**Not checked:** the rail tool was not run again.
+
+**For the director:** 35 or 40 degrees. At 35 the 24 fit on 39, 42 or 49 of 50 seeds, by split. The posts are long at both, 38 m at worst.
+
+---
+
+## Older check
+
+### Check: LD-FORTRESS-1 and the mended LD-DAUGHTER-BIOME-1 (Level Designer)
 
 **PASS WITH NOTES.** The fit counts are right and now hold the wall, the gates and the rail yard. But "nothing has to be cut" is not true for the fortress yet.
 
