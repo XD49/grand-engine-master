@@ -93,7 +93,7 @@ Run on 26 December, new code **37435edc8** first, then the old code **3c907c0f7*
 | Gate | New code | Old code | Said plainly |
 |---|---|---|---|
 | Core, Move, Rig, body tests | 147 of 147 pass | 146 of 146 pass | The one more is the water's level test, `WindowShiftTests.WaterLevelIsTheOpenWaters`: it ran and passed. `APassIsSpreadOverFramesInsideTheBudget`, red in two earlier runs, passed in both of these |
-| Legs (`HudGate.Legs`) | ends by itself, 0 errors | the same | It mostly measures. One measured line differs: at the 1.11 m wheel he ended 0.15 m up, before 0.58 m down; he climbs it in neither |
+| Legs (`HudGate.Legs`) | ends by itself, 0 errors, **but six slopes end differently** | ends by itself, 0 errors | **Open.** See below. The first text here said only the 1.11 m wheel line differs; that was wrong (found by the Checker) |
 | Ice pad (`IceGate`) | 42 lines ok, none red, 0 errors | the same | The swarm's numbers differ from run to run |
 | Trail | 20 lines ok, 0 errors | the same | |
 | Free climb | **did not finish**: my limit of 3300 s | **did not finish**: the same limit | The first 700 lines have the same outcomes on both; the measured numbers differ by a little, and so does which limb it names as worst off the rock. What comes after them is not compared |
@@ -101,4 +101,23 @@ Run on 26 December, new code **37435edc8** first, then the old code **3c907c0f7*
 | cw39, the Watcher and the fog | ends by itself, exit 0 | the same | |
 | Loop | **red**, two checks more than the old code | **red**, and it ran into its own time limit | See below |
 
+**The Legs gate.** One run each. The heights differ by a few cm on most lines. These end differently ("off" = the fix that lets him pass the capsule is off, "on" = as in the game):
+
+| Slope | New code | Old code |
+|---|---|---|
+| p13, 41 deg, on | up 0.64 m, still held on the wall | up 2.98 m, over the crest |
+| p03, 46 deg, on | up 2.65 m, "no hold below: too low" | up 2.81 m, over the crest |
+| p22, 54 deg, off | up 0.23 m, no hold | up 3.00 m, then off the wall |
+| p24, 56 deg, off | up 0.20 m, no hold | up 3.51 m, walks out to the side |
+| p19, 45 deg, off | up 0.32 m, no hold | up 0.68 m, no hold |
+| p16, 43 deg, off | up 0.40 m, held on the wall | up 0.74 m, no hold |
+
+p13 "on" weighs most: it is a slope he got up before. The gate runs twice more on each commit; if it stays on the new code only, the cause comes before the merge.
+
 **The Loop gate.** Red on both: hands only, far ridges in the fog, the thrown stick, the soft rim, the lying tree (0 of 3), cobbles, slow frames at the night fire. **Red only on the new code:** "the twig set down rests on the snow top" (124 cm off) and "the dragged tree ploughs a groove" (0 presses; F did not take that tree, so nothing was dragged). One run each cannot say whether that is the water work or chance. The gate is being run twice more on each commit; until that is here, these two are **open**.
+
+Also from the two Loop logs (the Checker's reading):
+- The twig was never put down: the new log says "held True", so 124 cm is the twig in his hand. The Q press did not take. The window may have been without focus (the next mouse check says 50 of 50 frames unfocused, the old run 0); not proved.
+- F refused the tree at bearings 0 and 110 on the old code too. Only the refusal at -110 is new.
+- The two nights were not alike (fog 0.050 against 0.100, felt -9 C against -31 C), so the slow-frame numbers of the two runs cannot be compared.
+- On the new code Alt+J did not turn the flashlight on at night. The old run ended by its time limit before that check, so there is nothing to compare it with.
