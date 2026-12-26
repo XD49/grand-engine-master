@@ -252,8 +252,14 @@ namespace GE.Survival.CrashWatch.EditorTools
                     Say($"  C2: F pressed at the rifle: {Hands76()}");
                     var inv2 = Object.FindAnyObjectByType<LoopInventory>(); int axs = -1; if (inv2 && inv2.Inv != null) for (int i = 0; i < inv2.Inv.Size; i++) if (inv2.Inv.Slots[i].Id == "axe") axs = i;
                     int h0 = DigI76("AxeTooFarHolds");
-                    if (axs >= 0 && axs < 9) { var k = (Key)((int)Key.Digit1 + axs); K76(k, true); for (int i = 0; i < 4; i++) yield return null; K76(k, false); }
-                    for (int i = 0; i < 6; i++) { yield return null; Say($"  C2: frame +{i + 1} after the axe's digit: {Hands76()}; AxeOtherTarget {((DigV76("AxeOtherTarget") as System.Func<bool>) != null ? "set" : "not set")}; AxeTooFarHolds {h0} -> {DigI76("AxeTooFarHolds")}"); }
+                    for (int press = 1; press <= 3 && axs >= 0 && axs < 9; press++)
+                    {
+                        var pt2 = CrashWatchPatrol.I; bool axeIn = inv2.Inv.Selected == axs; // the axe selected; the gun's frame is logged
+                        if (axeIn) break;
+                        var k = (Key)((int)Key.Digit1 + axs); K76(k, true); for (int i = 0; i < 4; i++) yield return null; K76(k, false);
+                        for (int i = 0; i < 6; i++) { yield return null; Say($"  C2: press {press} of the axe's digit, frame +{i + 1}: {Hands76()}; AxeOtherTarget {((DigV76("AxeOtherTarget") as System.Func<bool>) != null ? "set" : "not set")}; AxeTooFarHolds {h0} -> {DigI76("AxeTooFarHolds")}"); }
+                        yield return Seconds(0.5f);
+                    }
                     yield return Seconds(0.8f); Say($"  C2: the axe back in his hands with the rifle picked up: {Hands76()}");
                     yield return C2_76("rifle picked up");
                   }
