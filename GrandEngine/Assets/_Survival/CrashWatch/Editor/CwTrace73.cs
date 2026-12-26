@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using GE.Survival.Core;
 using GE.Survival.One;
+using GE.Survival.Terrain;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
