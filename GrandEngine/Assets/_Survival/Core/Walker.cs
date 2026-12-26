@@ -90,6 +90,9 @@ namespace GE.Survival.Core
         public bool Swimming { get; private set; }
         /// <summary>While he swims: the water's surface at him, world height, m</summary>
         public float SwimLevel { get; private set; }
+        const float SlipOver = 0.15f; // m over his swimming height; a body on a bank it can walk stands lower than this
+        /// <summary>Frames he slipped off something under the water (for the gate)</summary>
+        public int Slips { get; private set; }
         void SwimStep()
         {
             bool was = Swimming; Swimming = false; if (!CanSwim || !(Ground is IWaterGround wg)) return;
@@ -99,7 +102,13 @@ namespace GE.Survival.Core
             if (!caught && q.y > hold + (was ? 0.3f : 0f)) return; // still falling toward it, or climbed out over it
             Swimming = true; SwimLevel = level; riding = true; vy = 0f; arc = false;
             float up = Mathf.Max(hold - q.y, -2f * Time.deltaTime); if (Mathf.Abs(up) > 0.0005f) Controller.Move(Vector3.up * up); // up at once: his head is never under
-            if (hold - transform.position.y > 0.1f && up > 0f) { q = transform.position; q.y = hold; transform.position = q; Physics.SyncTransforms(); }
+            q = transform.position;
+            if (hold - q.y > 0.1f && up > 0f) { q.y = hold; transform.position = q; Physics.SyncTransforms(); }
+            else if (q.y > hold + SlipOver) // something under the water holds him up (the steep side of the ice): he slips off it, toward the deeper water
+            {
+                Vector3 off = Vector3.zero; for (int k = 0; k < 8; k++) { var o = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward; off += o * wg.WaterDepth(q.x + o.x * 0.5f, q.z + o.z * 0.5f); }
+                if (off.sqrMagnitude > 1e-4f) { Slips++; Controller.Move(off.normalized * (ws.swimMs * 0.5f * Time.deltaTime)); }
+            }
         }
         bool Sinks => SinkInLooseSnow && Ground is IFirmGround;
         // S0-MOVE-3: the share of the loose snow this body sinks through when it sinks. 1 (default) = down to the firm support, as
