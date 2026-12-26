@@ -105,19 +105,50 @@ namespace GE.Survival.CrashWatch.EditorTools
             CamCheck(W == 0, $"2: the same looking 35 deg down (feeding the fire, picking up): never a wall between his head and the camera ({W} of 8)");
             CamCheck(FO > 0 && F == FO, $"2: ... the floor 1 to 2 m in front of him in clear view ({F} of {FO} turns)");
             CamCheck(B == 0, $"2: ... his body never more than a quarter of the picture ({B} of 8; the most {MB * 100f:0}%)");
-            // round 3: a slow turn all the way round at his hull place (60 deg/s), start view: the shoulder changes, the camera's fastest move, the most near things
+            // round 3: a turn all the way round at his hull place, start view: the shoulder changes, the camera's biggest move, the most near things, and what the camera costs (casts and ms a frame, the Checker)
+            foreach (var (name, degS, keep) in new[] { ("a slow turn", 60f, true), ("a fast turn of the mouse", 360f, true), ("a slow turn with roomKeepIn OFF (round 2), for the cost only", 60f, false) })
             {
+                if (fc.Clip == null) break; bool keep0 = fc.Clip.roomKeepIn; fc.Clip.roomKeepIn = keep0 && keep;
                 var plR = T.Player; var fcR = T.Camera; plR.Teleport(hb + Vector3.up * 0.1f, yawF); fcR.Yaw = yawF; fcR.Pitch = p0; fcR.ResetClip(); yield return Seconds(3f);
-                int swaps = 0, fr = 0; float sgn = Mathf.Sign(fcR.RoomSideNow), maxMS = 0f, maxNear = 0f, nearAt = 0f, minGap = 1e9f, lastSwapT = -1e9f, t0 = Time.time; var last = fcR.Cam.transform.position; string at = "";
-                for (float a = 0f; a < 360f; a += 60f * Time.deltaTime)
+                int swaps = 0, fr = 0, maxCasts = 0, casts = 0; float sgn = Mathf.Sign(fcR.RoomSideNow), maxMS = 0f, maxNear = 0f, nearAt = 0f, minGap = 1e9f, lastSwapT = -1e9f, t0 = Time.time, maxDt = 0f; var last = fcR.Cam.transform.position; string at = ""; double ms = 0, maxMs = 0;
+                FollowCamera.Meter = true;
+                for (float a = 0f; a < 360f; a += degS * Time.deltaTime)
                 {
-                    fcR.Yaw = yawF + a; yield return null; fr++;
+                    FollowCamera.MeterCasts = 0; FollowCamera.MeterMs = 0; fcR.Yaw = yawF + a; yield return null; fr++;
+                    casts += FollowCamera.MeterCasts; maxCasts = Mathf.Max(maxCasts, FollowCamera.MeterCasts); ms += FollowCamera.MeterMs; if (FollowCamera.MeterMs > maxMs) maxMs = FollowCamera.MeterMs; maxDt = Mathf.Max(maxDt, Time.unscaledDeltaTime);
                     var cp = fcR.Cam.transform.position; maxMS = Mathf.Max(maxMS, (cp - last).magnitude); last = cp;
                     float sn = Mathf.Sign(fcR.RoomSideNow); if (sn != sgn) { swaps++; sgn = sn; minGap = Mathf.Min(minGap, Time.time - lastSwapT); lastSwapT = Time.time; at += $" {a:0}"; }
                     if (fr % 6 == 0) { CamShares(fcR.Cam, plR, out _, out float nr); if (nr > maxNear) { maxNear = nr; nearAt = a; } }
                 }
-                CamSay($"  a slow turn all the way round at his hull place (60 deg/s, {Time.time - t0:0.0} s, {fr} frames): the camera changed shoulder {swaps} times (at{(at == "" ? " none" : at)} deg; the shortest time between two changes {(swaps > 1 ? minGap.ToString("0.0") + " s" : "none")}), the camera's biggest move in one frame {maxMS:0.00} m, the most of the picture nearer than 0.3 m {maxNear * 100f:0}% at {nearAt:0} deg (read every 6th frame)");
-                CamCheck(swaps <= 1 || minGap >= 1f, $"2b: in a slow turn all the way round the camera does not change shoulder back and forth (two changes never within 1 s; {swaps} changes)");
+                FollowCamera.Meter = false; fc.Clip.roomKeepIn = keep0; float secs = Time.time - t0;
+                CamSay($"  {name} all the way round at his hull place ({degS:0} deg/s, {secs:0.0} s, {fr} frames): the camera changed shoulder {swaps} times (at{(at == "" ? " none" : at)} deg; the shortest time between two changes {(swaps > 1 ? minGap.ToString("0.0") + " s" : "none")}), the camera's biggest move in one frame {maxMS:0.00} m, the most of the picture nearer than 0.3 m {maxNear * 100f:0}% at {nearAt:0} deg (read every 6th frame)");
+                CamSay($"  ... the camera's cost in it: {casts / Mathf.Max(1, fr)} casts a frame (the most {maxCasts}), {ms / Mathf.Max(1, fr):0.000} ms a frame (the most {maxMs:0.000} ms); the whole frame {secs / Mathf.Max(1, fr) * 1000f:0.0} ms (the longest {maxDt * 1000f:0.0} ms, this PC under other loads)");
+                if (keep) CamCheck(swaps <= 2, $"2b: in {name} all the way round the camera changes shoulder at most twice ({swaps} changes; the hold of {fc.Clip.roomSwapHoldS:0.0} s lets up to {Mathf.FloorToInt(secs / Mathf.Max(0.1f, fc.Clip.roomSwapHoldS))} through)");
+            }
+            // round 3 (the Checker's point 3): out through the hull's mouth and in again, three times, at a walk, the view along the walk. When the roof is lost the shoulder goes back at once, past the hold: count the changes
+            {
+                var outAt = pat.RifleOnWayIn ? pat.RifleSeenFrom : hb; var way = Flat(outAt - hb); float len = way.magnitude;
+                if (len < 1.5f) CamSay("  out and in through the mouth: no place outside known on this seed (the rifle is not on his way in); not run");
+                else
+                {
+                    var plW = T.Player; var fcW = T.Camera; var dir = way / len; bool clear = !CamLine(hb + Vector3.up * 1.2f, outAt + Vector3.up * 1.2f, plW, out var blk, 0f);
+                    plW.Teleport(hb + Vector3.up * 0.1f, yawF); fcW.Yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; fcW.Pitch = p0; fcW.ResetClip(); yield return Seconds(3f);
+                    int swaps = 0, roofCh = 0, fr = 0; float sgn = Mathf.Sign(fcW.RoomSideNow), minGap = 1e9f, lastSwapT = -1e9f, maxMS = 0f, maxNear = 0f, nearAt = 0f; bool roof = fcW.RoofNow; var last = fcW.Cam.transform.position; string at = "";
+                    for (int pass = 0; pass < 6; pass++)
+                    {
+                        bool goOut = pass % 2 == 0; float yw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg + (goOut ? 0f : 180f);
+                        for (float m = 0f; m < len; m += 1.5f * Time.deltaTime)
+                        {
+                            var p = hb + dir * (goOut ? m : len - m); p.y = r.StandY(p.x, p.z); plW.Teleport(p, yw); fcW.Yaw = Mathf.MoveTowardsAngle(fcW.Yaw, yw, 240f * Time.deltaTime); yield return null; fr++;
+                            var cp = fcW.Cam.transform.position; maxMS = Mathf.Max(maxMS, (cp - last).magnitude); last = cp;
+                            float sn = Mathf.Sign(fcW.RoomSideNow); if (sn != sgn) { swaps++; sgn = sn; minGap = Mathf.Min(minGap, Time.time - lastSwapT); lastSwapT = Time.time; at += $" {(goOut ? "out" : "in")} {(goOut ? m : len - m):0.0}"; }
+                            if (fcW.RoofNow != roof) { roof = fcW.RoofNow; roofCh++; }
+                            if (fr % 6 == 0) { CamShares(fcW.Cam, plW, out _, out float nr); if (nr > maxNear) { maxNear = nr; nearAt = goOut ? m : len - m; } }
+                        }
+                    }
+                    CamSay($"  out and in through the mouth, 3 times ({len:0.0} m each way at 1.5 m/s, he is moved along a straight line, {(clear ? "the line is clear at chest height" : "THE LINE IS NOT CLEAR at chest height: " + blk.collider.name)}): the roof over him came or went {roofCh} times, the camera changed shoulder {swaps} times (at{(at == "" ? " none" : at)} m from his hull place; the shortest time between two changes {(swaps > 1 ? minGap.ToString("0.0") + " s" : "none")}), the camera's biggest move in one frame {maxMS:0.00} m, the most of the picture nearer than 0.3 m {maxNear * 100f:0}% at {nearAt:0.0} m");
+                    CamCheck(swaps <= 1 || minGap >= 1f, $"2c: out and in through the mouth the camera never changes shoulder twice within 1 s ({swaps} changes, the shortest {(swaps > 1 ? minGap.ToString("0.0") + " s" : "none")})");
+                }
             }
             { var at = pat.RifleOnWayIn ? pat.RifleSeenFrom : hb; var to = Flat(pat.RifleAt - at); float yw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
               yield return CamPlace("on his way in, facing the rifle (Coder 3's still)", "way_in", at, yw, p0, true, false, (w, f, fo, b, mb) => { W = w; F = f; FO = fo; B = b; MB = mb; });

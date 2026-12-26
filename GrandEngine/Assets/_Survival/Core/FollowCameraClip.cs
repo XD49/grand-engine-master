@@ -126,8 +126,11 @@ namespace GE.Survival.Core
         bool Blocks(Collider c) => c && !Mine(c) && !Thin(c);
 
         // the nearest blocking hit along a sphere cast (thin things, the body and what is carried skipped)
+        /// <summary>HULL-CAM-1 round 3 (the Checker): a meter for the probe. On: the casts and the time of the camera's pose are summed; off costs two tests a frame</summary>
+        public static bool Meter; public static int MeterCasts; public static double MeterMs; static readonly System.Diagnostics.Stopwatch meterSw = new System.Diagnostics.Stopwatch();
         bool ClipCast(Vector3 from, float r, Vector3 dir, float len, out RaycastHit hit)
         {
+            if (Meter) MeterCasts++;
             int n = Physics.SphereCastNonAlloc(from, r, dir, castHits, len, ~0, QueryTriggerInteraction.Ignore);
             hit = default; float best = float.MaxValue;
             for (int i = 0; i < n; i++) { var h = castHits[i]; if (h.distance >= best || !Blocks(h.collider)) continue; if (h.distance <= 0f && h.point == Vector3.zero) continue; best = h.distance; hit = h; }
@@ -154,7 +157,7 @@ namespace GE.Survival.Core
         public System.Func<bool> FallLeadOff;
         Vector3 ClipPose(float k, float run, CameraSettings s, out Quaternion rotC)
         {
-            var c = Clip; float dt = Mathf.Max(1e-4f, Time.deltaTime);
+            if (Meter) meterSw.Restart(); var c = Clip; float dt = Mathf.Max(1e-4f, Time.deltaTime);
             Cam.nearClipPlane = c.nearM; float r = rNow = Radius();
             // 3: the look sets near 0.1 each frame (SurvivalLook); ours goes in right before this camera draws
             if (!nearHooked) { nearHooked = true; UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += NearHook; }
@@ -255,7 +258,7 @@ namespace GE.Survival.Core
             // 7: a slot (0 anywhere else: the pose above goes out as it is)
             slotNow = Mathf.MoveTowards(slotNow, c.slotOn ? SlotWant(body, yawC, h, right, back, r) : 0f, dt / Mathf.Max(0.02f, c.slotS));
             if (slotNow > 0f) want = SlotPose(want, body, yawC, right, back, r, ref rotC);
-            return want;
+            if (Meter) MeterMs += meterSw.Elapsed.TotalMilliseconds; return want;
 
             float Room(float o) { var rr = Quaternion.Euler(Pitch, Yaw + o, 0f); var yr = Quaternion.Euler(0f, Yaw + o, 0f); var pv = body + Vector3.up * (up + riseNow) + yr * Vector3.right * right; return BoomRoom(pv, rr, back, r); }
         }
