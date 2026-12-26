@@ -104,6 +104,8 @@ Height needed to show from 12 of 24 sides:
 | White Table | 26 m | 135 m | 99 m | 75 m | 53 m | 75 m |
 | Long Spur | 115 m | 229 m | 56 m | 128 m | 55 m | 115 m |
 
+**One height is only a rough figure.** For Closed Bowl on seed 5 the Checker gets 151 m where I have 106 m. The totals below stay within 3 places.
+
 What one height would give, over these 40 places:
 
 | Stack | Places seen from 12 sides or more |
@@ -157,7 +159,7 @@ No new kind of thing is needed. The rail helps least at Long Spur, because it li
 
 - The two that fail are The Cut on seed 6 (10 sides) and Closed Bowl on seed 12 (11 sides).
 - **On all eight seeds I ran it is 61 of 64.** The third that fails is White Table on seed 28 (10 sides).
-- **The top mast is often far from her:** about 210 m on the middle place, and over 400 m on at least four of 40 (the Checker's count). So it marks the place, not the daughter.
+- **The top mast is often far from her:** about 210 m on the middle place, over 200 m on 22 of 40, and over 400 m on at least four of 40 (the Checker's count). So it marks the place, not the daughter.
 - **The top mast matters most in general, the mast line matters most at the two that hide.** So the rule needs both.
 - This counts that a mast shows. It does not prove that he understands what it means.
 
