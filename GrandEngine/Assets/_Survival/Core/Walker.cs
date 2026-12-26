@@ -95,7 +95,7 @@ namespace GE.Survival.Core
             bool was = Swimming; Swimming = false; if (!CanSwim || !(Ground is IWaterGround wg)) return;
             var ws = WaterSettings.Live; var q = transform.position; float h = Settings.height, floats = ws.swimFrom * h;
             if (wg.WaterDepth(q.x, q.z) < (was ? Mathf.Min(ws.standFrom, ws.swimFrom) * h : floats) || !wg.WaterLevel(q.x, q.z, out float level)) return;
-            float hold = level - floats; bool caught = Controller.isGrounded && HeldSpeedShare > 0.05f && q.y < level - 0.05f; // his feet caught on the steep side of the ice under the water: he stood there and could not leave (seed 2)
+            float hold = level - floats; bool caught = (was || Controller.isGrounded) && HeldSpeedShare > 0.05f && q.y < level - 0.05f; // his feet caught on the steep side of the ice under the water: he stood there and could not leave (seed 2)
             if (!caught && q.y > hold + (was ? 0.3f : 0f)) return; // still falling toward it, or climbed out over it
             Swimming = true; SwimLevel = level; riding = true; vy = 0f; arc = false;
             float up = Mathf.Max(hold - q.y, -2f * Time.deltaTime); if (Mathf.Abs(up) > 0.0005f) Controller.Move(Vector3.up * up); // up at once: his head is never under
