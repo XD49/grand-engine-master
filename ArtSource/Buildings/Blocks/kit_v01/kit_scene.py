@@ -22,7 +22,7 @@ def sheet(n):
     cam.data.type = "ORTHO"; cam.data.sensor_fit = "HORIZONTAL"; cam.data.ortho_scale = w; sc.render.resolution_y = int(1920*(abs(y+3.1)*math.sin(e)+3.4)/w)//2*2; sc.render.resolution_percentage = 150; [setattr(q.inputs[1], "default_value", -.0008) for q, _ in FOG]
 def holes():                                                             # rays from every place he can stand, at eye height, and from outside. A first hit on the back of a face = he sees through a hole
     from mathutils.bvhtree import BVHTree; R = random.Random(4)
-    for nm, G, spots in [(f"{a} at {p}", (md.A if a == "A" else md.B)(12, p).G, None) for a in "AB" for p in (10, 8)]+[("machine wall", md.machine_wall().G, None)]:
+    for nm, G, spots in [(f"{a} at {p}", (md.A if a == "A" else md.B)(12, p).G, None) for a in "AB" for p in (10, 8)]+[("machine wall", md.machine_wall().G, None), ("rebel post", md.rebel_post().G, None)]:
         for who, F in (("kit", kit.build(G)), ("drawn before", OLD(G).run())):
             vs, fs = [], []
             for f in F: i = len(vs); vs += f[0]; fs.append(tuple(range(i, i+len(f[0]))))

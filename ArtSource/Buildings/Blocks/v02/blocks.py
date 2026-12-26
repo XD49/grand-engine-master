@@ -177,7 +177,7 @@ class Mesh:
         def f(P, d, u, l0):
             s.rails(P, d, l0); L = [l0+(.47-l0)*n/3 for n in range(4)]; w = lambda l, z: -.02-.05*math.sin((l+.5)*9+s.k[0]*2+s.k[1]*3)*(1-abs(z)*1.6)
             for i in range(3):
-                for z0, z1 in ((-.46, 0), (0, .47)): q_ = [P(L[i], w(L[i], z0), z0), P(L[i+1], w(L[i+1], z0), z0), P(L[i+1], w(L[i+1], z1), z1), P(L[i], w(L[i], z1), z1)]; s.q(q_, neg(u), "Canvas"); s.q([tuple(p[k]+u[k]*.012 for k in range(3)) for p in q_], u, "Canvas")
+                for z0, z1 in ((-.46, 0), (0, .47)): q_ = [P(L[i], w(L[i], z0), z0), P(L[i+1], w(L[i+1], z0), z0), P(L[i+1], w(L[i+1], z1), z1), P(L[i], w(L[i], z1), z1)]; [(s.q(t_, neg(u), "Canvas"), s.q([tuple(p[k]+u[k]*.012 for k in range(3)) for p in t_], u, "Canvas")) for t_ in (q_[:3], [q_[0], q_[2], q_[3]])]   # both sides split along the same diagonal, or the bent cloth crosses itself
             for l in (l0+.04, .30): s.bar(P, (l, -.06, .42), (l+.04, .06, .515), "Tape", (z_,))
         s.thin(f)
     def Slit(s, a):                                                      # the firing slot

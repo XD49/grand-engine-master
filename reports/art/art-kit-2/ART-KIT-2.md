@@ -2,20 +2,23 @@
 
 The poured (machine) set and the bolted (rebel) set are built in Blender as pieces on the 1 m grid.
 Nothing went into Unity.
+Corrected the same day after the Checker's notes: the import list, the letters, the rebel post's ray test, and a fault in the cloth.
 
 ## Weak points first
 
-1. **There are many pieces: 223.** The reason is joining: a block needs one shape for each way its neighbours can stand. The test buildings use only 90 of them. 96 of the 223 are grates and moulds.
+1. **There are many pieces: 223.** The reason is joining: a block needs one shape for each way its neighbours can stand. Whole test buildings use 90 near pieces and 6 far ones. With any one block taken out they need 130 in all. 96 of the 223 are grates and moulds.
 2. **A coder must build the rule that picks a piece.** It is written and working in Python (`place()` in `kit.py`), not in C#.
 3. **Textures must run on by the place in the world, not by the piece.** A turned piece that keeps its own texture mapping will show a break at each block. This needs a shader or a mapping step in Unity.
 4. **Faces between neighbours must be dropped, and small corner triangles added.** `build()` does both. Pieces placed without that step cost more triangles and can show tiny gaps at corners.
 5. **A few stray sight lines still get through.** From places where he can stand, 14 to 30 rays in each daughter (45,000 to 76,000 rays) met the back of a face. The buildings drawn before the kit score the same, 18 to 28. Most are at the half blocks. I did not see one in a picture.
+   In the rebel post it is 29 of 12,327 rays. Most of those are in the middle of a cell, on the line where two half walls meet.
 6. **Sandbags are the dearest piece: 108 to 324 triangles.** They need the far piece early.
 7. **The far pieces look plain close up.** The far sandbags are a box. The distance for the change is not tested.
 8. **The poured set has no far pieces.** Its blocks are light one by one, but a whole daughter still needs merging when far away.
 9. **Cast steel is very dark on the white day.** Dark grates and cold moulds are hard to tell apart on the sheet.
 10. **Snow is not in the pieces.** The snow in the pictures is added by the scene.
-11. **Not tested:** Unity, colliders, breaking a block, a player walking through.
+11. **The rubble is not quite the shape drawn before.** Its corners now have two fixed heights, high or low, so that 7 pieces are enough. Before, each corner had its own height.
+12. **Not tested:** Unity, colliders, breaking a block, a player walking through.
 
 ## The pieces
 
@@ -44,12 +47,14 @@ Nothing went into Unity.
 Each piece is its own named object. Its origin is the middle of the cell's floor, as in the built wall mechanic.
 A piece is stored once and turned by quarter turns.
 
-**The letters in a name** give the four sides in the order +x, +y, -x, -y.
+**The letters in a name** give the four sides in the order +x, +y, -x, -y. Rubble is the exception.
 
-- Blocks, halves, bags: `o` is an open side, `x` is a closed one. After the second line come top and bottom (for a half, the bottom only).
-- Runners and grates: `m` is where metal goes on, `g` is another grate, `x` is closed.
-- Moulds: `b` is the same mould going on, `r` is a runner or grate, `x` is closed.
-- Rubble: `h` is a high corner, `l` is a low one.
+**Careful: `x` means two opposite things.** On blocks, halves and bags, `x` means a neighbour stands there. On runners, grates and moulds, `x` means nothing goes on there.
+
+- Blocks, halves, bags: `o` is an open side, `x` is a side with a neighbour. After the second line come top and bottom (for a half, the bottom only).
+- Runners and grates: `m` is where metal goes on, `g` is another grate, `x` is where nothing goes on.
+- Moulds: `b` is the same mould going on, `r` is a runner or grate, `x` is where nothing goes on.
+- Rubble: `h` is a high corner, `l` is a low one. These four letters are corners, not sides, in the order (0,0), (1,0), (1,1), (0,1) of the cell in x and y.
 
 ## Textures, all at 64 px/m
 
@@ -76,6 +81,7 @@ The snow, rails, hook and loose blanks in the pictures are props, not kit pieces
 - All 223 pieces are in the three Blender files, with the right triangle count, unturned, and every texture found.
 - No two pieces are the same shape turned.
 - I opened every picture on this page.
+- The Checker's notes led to a real fault: the front and back of the cloth crossed each other by a few millimetres. It is mended with no more triangles. Stray rays in the rebel post fell from 109 to 29 of 12,327.
 
 ## Pictures
 
@@ -85,8 +91,11 @@ The snow, rails, hook and loose blanks in the pictures are props, not kit pieces
 
 ## Files
 
-`ArtSource/Buildings/Blocks/kit_v01/`: `Kit_Poured_Mass_v01.blend`, `Kit_Poured_Metal_v01.blend`, `Kit_Bolted_v01.blend`, `kit.py` (pieces and rule), `kit_scene.py` (pictures and ray test), `sheet_card.py`.
+`ArtSource/Buildings/Blocks/kit_v01/`: `Kit_Poured_Mass_v01.blend`, `Kit_Poured_Metal_v01.blend`, `Kit_Bolted_v01.blend`, `kit.py` (pieces and rule), `kit_scene.py` (pictures and ray test), `sheet_card.py`, `import_list.py` (counts what is needed), `import_first.txt` (the 130 names).
 
 ## Proposal
 
-Take only the 90 used pieces into Unity first. Add the others when a layout asks for them.
+My first proposal, only the 90 used pieces, was wrong: he can take blocks out, and the shapes round the hole are then missing.
+
+- **All 223 into Unity.** This is my pick. He builds with the same kit, so any join can come up, and the pieces are small.
+- **At the least, the 130 in `import_first.txt`** (123 near, 7 far). They cover the test buildings whole and with any one block out. Two or more blocks out, or his own building, can still need others.
