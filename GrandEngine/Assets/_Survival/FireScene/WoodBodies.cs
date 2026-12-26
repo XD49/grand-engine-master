@@ -167,6 +167,11 @@ namespace GE.Survival.FireScene
             if (b.Rb.isKinematic) return;
             b.Rb.linearVelocity = Vector3.zero; b.Rb.angularVelocity = Vector3.zero; b.Rb.isKinematic = true; ModelFromBody(b);
         }
+        static void Halt(WoodBody b)
+        {
+            if (b.Rb.isKinematic) return;
+            b.Rb.linearVelocity = Vector3.zero; b.Rb.angularVelocity = Vector3.zero; b.Rb.isKinematic = true;
+        }
 
         // a piece put down (or let go): it drops from just above its rest and settles; settle false = frozen where it was put
         public void Put(WoodPiece p, bool settle)
@@ -174,7 +179,8 @@ namespace GE.Survival.FireScene
             var b = Of(p) ?? Add(p);
             b.HeldNow = false; b.Rb.detectCollisions = true; Shape(b, true);
             if (settle) { b.Rb.isKinematic = true; PoseFromModel(b); b.Settle(); }
-            else { Freeze(b); PoseFromModel(b); }
+            // PIT-DROP-1: stopped without Freeze, which wrote an awake body's old pose back over the place it was just given
+            else { Halt(b); w?.Moved(p); PoseFromModel(b); }
         }
 
         // ONE-WORLD-1 1b: a piece frozen with its page loses its body at once. Left to the next Sync, a physics step in between (the
