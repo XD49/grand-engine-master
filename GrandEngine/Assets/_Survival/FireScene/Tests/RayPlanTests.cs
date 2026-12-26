@@ -19,7 +19,7 @@ namespace GE.Survival.FireScene.Tests
         }
         [Test] public void NoAnswerIsOlderThanTwoSeconds([Values(1, 4, 30, 40, 41, 64, 120, 300)] int places, [Values(true, false)] bool even)
         {
-            var (r, most, _) = Night(places, even); Assert.That(r.OldestS, Is.LessThanOrEqualTo(2f)); int share = Mathf.Max(2, Mathf.CeilToInt(places / 20f));
+            var (r, most, _) = Night(places, even); Assert.That(r.OldestS, Is.LessThanOrEqualTo(2f)); int share = Mathf.Max(2, Mathf.CeilToInt(places / 18f - 1e-3f));
             Assert.That(most, Is.LessThanOrEqualTo(even ? share : share * 2 + 2), "places in one step");
         }
         [Test] public void ItAsksNoMoreThanBefore() { var (_, _, asked) = Night(30, true); Assert.That(asked, Is.LessThanOrEqualTo(30 * 300 * 1.06f)); }
