@@ -1,6 +1,6 @@
 # UI-CRAFT-1: crafting, gear, a found coat, loot on a heap
 
-UI Designer, 26 Dec 2026. **Version 2, after the Checker's notes** (`reports/qa/ui-craft-1/CHECK.md`): the wind rule, the weight, the heat pack and the labels are corrected. Pictures only. Nothing was run in Unity, and nothing here asks for code before he has played the combined world.
+UI Designer, 26 Dec 2026. **Version 4: approved, with green and red (v3) and what is in reach of the bench (v4). Version 2 came after the Checker's notes** (`reports/qa/ui-craft-1/CHECK.md`): the wind rule, the weight, the heat pack and the labels are corrected. Pictures only. Nothing was run in Unity, and nothing here asks for code before he has played the combined world.
 
 ## APPROVED by the director, 26 Dec (his answers came through the Lead)
 
