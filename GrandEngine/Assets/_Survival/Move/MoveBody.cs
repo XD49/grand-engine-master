@@ -234,7 +234,8 @@ namespace GE.Survival.Move
             fallGround = p.y;
             if (float.IsNaN(fallTop)) return;
             // WATER-1: water deeper than his waist takes the fall: no landing, no hurt (he fell 4 m to the bed off thin ice)
-            if (w.CanSwim && (w.Swimming || w.Ground is IWaterGround wg && wg.WaterDepth(p.x, p.z) > WaterSettings.Live.waist * w.Settings.height)) { fallTop = float.NaN; WaterFalls++; return; }
+            // only when he is in it: what stands over the water, or the ice's own top, is hard ground (Checker, note 4)
+            if (w.CanSwim && (w.Swimming || w.Ground is IWaterGround wg && wg.WaterDepth(p.x, p.z) > WaterSettings.Live.waist * w.Settings.height && wg.WaterLevel(p.x, p.z, out float top1) && p.y < top1 - 0.05f)) { fallTop = float.NaN; WaterFalls++; return; }
             float drop = fallTop - p.y; fallTop = float.NaN; if (drop < 0.5f || Settings == null) return;
             float loose = LooseUnder(p.x, p.z), hurt = Settings.fall.Hurt(drop, loose);
             LastDropM = drop; LastFallHurt = hurt; Falls++; Fell?.Invoke(drop, loose, hurt);
