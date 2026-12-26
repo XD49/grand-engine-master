@@ -1,4 +1,36 @@
-# Check: CRIB-1, the crib test on seed 1 (Coder 2)
+# Check: CRIB-1 second push, the strict rule (Coder 2)
+
+**PASS WITH NOTES.** The page is open that the test is still red, and the facts match it. But its reason for keeping the old rule, "no real pop hidden", does not hold by the code. Do not merge the branch as it stands.
+
+Checked at `c64bdf8fe` on `survival/crib-1` (code last changed at `085874d85`), park read to add 327. I read the page, the new fact files, `WoodRise.cs`, `RiseWatch.cs` and the test changes. I ran no Unity.
+
+1. **The old rule also hides real push outs.** The page's own pick says "One known red line, no real pop hidden". But the old rule (`RiseWatch.cs`) lets a tip pass at any height, with the same test for a tip as the first new rule. The page says that test let off 12 of the 36 push outs as tips. Those are the 8 cm ones, with ends such as +6.3 and -0.3 cm. So by the code the old rule would let them off too. Nobody has run the old rule on the 36.
+2. **The branch does not do what the page picks.** The page says the strict rule "is not taken". In the code the crib test already fails by the strict rule (`CribProbeTests.cs`, `Assert.That(rise.Fail …)`) and the old rule is only printed. Merged today, seeds 2 and 4 go red.
+3. **"0 of 36" is about three cases, not 36.** All twelve push outs of the smallest depth move the same to the millimetre, and so do all twelve at 6 cm. The twelve at 8 cm differ by 2 mm at most. The other logs land about 1.2 m away and never touch the pushed log. So a push out inside a falling pile is still not tested.
+4. **The smallest depth is 4.5 cm, not 5.** The code sets 0.045 m and the log rounds it to 5. The last commit wrote "5, 6 and 8 cm" into the page.
+5. **The old known pop is "still red" only on seed 3.** On seeds 1 and 2 the old rule passes `62cea2067` and only the strict rule is red (`old_pop.txt`). Those two may be the same kind of doubtful red as branches 22 and 30, so they are no proof for the strict rule.
+6. **"All ten proofs pass" has eight behind it.** `push_outs.txt` lists eight. `TheEndThatIsAshDoesNotCount` and `TurningToAshIsNotARise` are not in it.
+
+**Holds up:**
+- The point I asked for is there: a push out while other logs fall is red, in the cases tried.
+- The first rule let off 23 of 36, the strict one none.
+- Seed 1 is green, seeds 2 and 4 are red, 3 and 5 green. Branch 22 and branch 30 read as the page says.
+- With `sureCatchS = 0`, log 16 still rises 3.0 cm on `2d7372dbb`, and 4.9 cm with 15 s. So the sure catch is not the whole cause.
+- `Fire2RestGate` and `RiseWatch.cs` are unchanged. `InsideOf` only reads, and the game does not call it.
+- My five notes on the first push are answered.
+
+**Not proved:** whether branches 22 and 30 are real pops. Nobody has looked at them. The page says so.
+
+**For the Lead, before choosing a rule:**
+- Neither rule is clean. The old one is red on seed 1 and by its code lets tilted push outs pass. The strict one is red on seeds 2 and 4.
+- One run of the old rule on the same 36 push outs would settle finding 1.
+- If the old rule stays, the assert in `CribProbeTests.cs` must go back to it before a merge.
+
+---
+
+## Older check
+
+### Check: CRIB-1, the crib test on seed 1 (Coder 2)
 
 **PASS WITH NOTES.** The stills and the steps show a pile that falls over, not a log that jumps. The rule for the test needs one more line before it is written.
 
