@@ -1,4 +1,38 @@
-# Check: HULL-CAM-1 round 2 on the tip, after the send-back (Coder 5)
+# Check: HULL-CAM-1 round 3, the camera inside the hull (Coder 5)
+
+**PASS WITH NOTES for the page. The camera is not ready to merge.** It mends the wall in the picture on seed 1. It is tested standing still and in one slow turn only, and its cost per frame was not measured.
+
+Checked 26 Dec at `ca04ec52d` (`survival/hull-cam-1-r2`, on `fbb1c412a`), park read to add 395: the code change, the five probe logs, all 80 stills on contact sheets, the climb logs. I ran no Unity.
+
+1. **The new rule casts many more rays, and nobody measured the time.**
+   - For each camera length it tries, it casts one ball up and 15 through the picture. It does this for two shoulders with two offsets each, and once more for the camera itself.
+   - By reading that is at least 80 casts in every frame under a roof. In a tight place it can be about 800.
+   - The page does not mention it. A frame time in the hull, with `roomKeepIn` on and off, is needed.
+2. **Line 2b of the probe cannot catch the fault it is for.** It goes red when two shoulder changes come within 1 s. The code itself forbids a change back for 1.5 s while a roof is over him. So its five "ok" prove little.
+3. **At the edge of a roof that 1.5 s does not hold.** When the roof is lost, the camera goes back to the right shoulder at once. A man walking in the hull's mouth could see it change sides more often. This is by reading; the page says walking was not tested.
+4. **"Better than round 2" is shown on seed 1 only.** Round 2 was not run on the other four seeds, as the page's table says.
+5. **The list of tight turns is not complete for the view looking down.** Also at 0.5 m or less: seed 2 at 315 (0.16 m), seed 4 at 315 (0.48 m), seed 5 at 0 and 270 (0.50 and 0.49 m). In the stills he is out of the picture, or only a strip of him shows.
+6. **"The same 9 lines as in the kept report" cannot be checked.** I count the 9 lines in the new log. No other report on this branch has them, and the page does not name the file.
+7. **The climb log names build `1f71d015e`,** the commit before this one. So "on the code as committed" is Coder 5's word.
+8. **Other roofs were not run:** a built shelter, a natural overhang with his back to it, another wreck. The rule acts under all of them.
+
+**Holds up:**
+- Standing still, 8 turns, two views, five seeds: no wall between his head and the camera, and at most 7% of the picture nearer than 0.3 m.
+- Facing the fire it is 0% on all five seeds.
+- The slow turn numbers (63, 21 and 41% on seeds 2, 4 and 5) and the red lines are on the page as they are in the logs.
+- The two overhang lines are the only new kind of red against round 2. The rest differ by a few centimetres or hundredths of a second.
+
+**Seen in the stills, not this job:** at the hull fire there is a glow and smoke, but I see no flames and no logs. It is the same with the camera rule off, so the camera does not cause it. I do not know if the test or the game does.
+
+**For the Lead:**
+- **The second fault is probably in the play build.** After a hop in the hull with his back to a wall, the free climber can make the camera look through the whole hull and stand outside. `survival/sleeper-1` has that code without the mend. It was seen in the probe and read in the code, never in play. The mend depends on round 3's switch, so it does not come alone as written.
+- Two things here change the camera the director approved: it changes shoulder by itself in the hull, and in tight turns he leaves the picture so that no wall fills it. Both are the director's to accept.
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1 round 2 on the tip, after the send-back (Coder 5)
 
 **The page: PASS. The camera rule: a real fault, not mended, and already merged into `survival/sleeper-1`.**
 

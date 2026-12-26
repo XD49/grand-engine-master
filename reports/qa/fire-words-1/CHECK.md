@@ -1,4 +1,22 @@
-# Check: FIRE-WORDS-1, the gates at the game's burn time, and the proposed 10 % rule
+# Check: FIRE-WORDS-1, the turning words' table with its logs (Coder 2)
+
+**PASS for the page.** Page and logs only. Nothing new is shown for the game.
+
+Checked 26 Dec at `0872d3006`: the page's change and the four logs, counted again with my own script.
+
+1. **The rule is now "10 %, and never less than 15 s".** With it I get 0 turning dawns in all four long looks and all four short ones, as the page says.
+2. **The table is right.** My numbers for the long looks are the same, except with a hold of 60 s: 30 against 31, and 93 against 105. That comes from how each script counts, and it changes nothing.
+3. **With 10 % alone I also get 3 and 4 s** on two short looks. My 7 s in the check below was too high, because my script counted on after dawn.
+4. **Still not shown, and the page says so:** jumps with dawn 600 s away or less, a smaller fire, and anything at x3.
+5. Cause run 2 has no jump over 3 s. So the jumps of 50 to 154 s were not there in the second run of the same test.
+
+**Not proved:** the 10 s hold, the cause of the 60 % error. The words stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the gates at the game's burn time, and the proposed 10 % rule
 
 **The gates: PASS by reading, not run. The 10 % rule: not shown for the times that matter.** No fault stops run 2.
 
