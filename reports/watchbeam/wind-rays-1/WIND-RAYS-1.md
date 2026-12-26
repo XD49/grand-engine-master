@@ -1,9 +1,60 @@
 # WIND-RAYS-1: the wind rays spread over the steps, side by side with the game as it is
 
-Branch `survival/wind-rays-1`. **Compare only, not for merging.** The switch (`GridWoodSnow.SpreadRays`) is 0 = off = the game as it is.
-The heat step is not touched.
+Branch `survival/wind-rays-1`. **Not merged.** The switch (`GridWoodSnow.SpreadRays`) is 0 = off = the game as it is. The heat step is not touched.
 
-## The run that was missing: two ordinary saves with all their wood (Lead, 12-26)
+## The version to judge: places / 18 a step, oldest first (Lead, 12-26)
+
+**No answer was older than 1.9 s in any of 13 nights (the limit is 2 s), and the worst step of the rays falls to a fifth to a half of what it was. But one
+condition is NOT met: on one night made to be on the edge, "does the fire last the night" came out different at 1 of 120 counts.**
+
+Weak points first:
+1. **The answer differed once: edge night 4, at 125 s, and the time left with it by 484 s.** Asking in every step gives the same answer as the spread rays
+   there (0 of 120 differ), so it is the game as it is that stands alone, not the spread rays. But that is one count on one night. On edge nights 1
+   to 3 it is the other way round: spread and game agree, and asking in every step differs from both at 145 s. On all four the game asked 1 s later
+   differs from itself at 1 of 120. So near the edge the answer hangs on which second is asked; neither way is more right.
+2. **The time left was up to 360 s off on edge nights 1 and 2, with the same answer.** The limit was one step of the count, 4 s. The game asked 1 s later is
+   off by the same 360 s. On edge night 3 and the nine ordinary nights it was 0 s.
+3. Edge nights 1 and 2 are nearly one night: the tenth log comes only at the end. Count them as one.
+4. In the nine ordinary nights the answer turned once in each, though the wind turned six times. "The same at every count" is a weak test there.
+5. The first step after a load still asks all places at once: 30 places 3.9 to 6.8 ms, 65 places 9 to 12, 102 places 16 to 20. Chosen so: a fire that does
+   not know its wind for a second would burn wrong behind a wall.
+6. The mean does not fall (day_16: 0.60 as it is, 0.61 spread). The work is moved, not saved.
+7. The whole step of the fire has other work in it. On edge night 3 one whole step took 20.8 ms with the spread rays (12.7 as it is); the rays were at most 3.5
+   of it. Seen once, not explained.
+8. The 120 places are made up: 72 cold branches laid round the fire of day_0. No save has that many.
+
+Three runs of each; 600 s; a log of 11 cm every 45 s; six wind turns; a wall at 400 s; 120 counts.
+
+| rays, worst step after the first, ms | as it is | spread | most places in one step | steps over 4 ms, of 5999 |
+|---|---|---|---|---|
+| day_0, 30 places | 8.1 / 8.7 / 11.0 | 3.7 / 3.6 / 3.7 | 30 -> 3 | 25 to 34 -> 0 |
+| day_16, 64 places | 17.8 / 19.5 / 18.0 | 4.3 / 4.6 / 4.8 | 65 -> 5 | 299 -> 9 to 14 |
+| made up, 120 places | 20.7 / 21.8 / 24.9 | 5.3 / 4.5 / 6.7 | 102 -> 6 | 299 -> 9 to 13 |
+
+| the whole step of the fire, worst, ms | as it is | spread |
+|---|---|---|
+| day_0 | 12.0 / 13.2 / 16.1 | 9.5 / 6.9 / 8.4 |
+| day_16 | 18.6 / 19.9 / 18.4 | 6.6 / 7.0 / 5.3 |
+| 120 places | 25.4 / 24.8 / 27.6 | 10.6 / 10.4 / 12.6 |
+
+The edge nights are the save night_clean (30 places at the start), one run each.
+
+| night | the answer differs, spread, of 120 | the same game asked 1 s later | time left, spread | 1 s later |
+|---|---|---|---|---|
+| nine ordinary nights | 0 | 0 | 0 s | 0 s |
+| edge 1: 9 logs of 5 cm, one a minute | 0 | 1 (at 145 s) | 360 s | 360 s |
+| edge 2: 10 logs of 5 cm, one a minute | 0 | 1 (at 145 s) | 360 s | 360 s |
+| edge 3: 8 logs of 5 cm, one in 45 s | 0 | 1 (at 145 s) | 0 s | 148 s |
+| edge 4: 8 logs of 6 cm, one a minute | **1 (at 125 s)** | 1 (at 125 s) | 484 s | 484 s |
+
+**Why / 18 and not / 20.** With places / 20 every place gets its turn in exactly 2 s and there is nothing left for a frame that is late: 4 of the 19 tests went over
+2 s with uneven frames (40, 120 and 300 places). / 18 aims at 1.8 s. All 19 tests pass, up to 300 places, oldest 1.90 s. The seven nights `r4_turn*` (day_0,
+other feedings) were still run with / 20: the answer never differed there, the time left by one step of the count (4 s) in four of them.
+
+**"30 places" is only the start (Checker).** On day_0 the wood burns down to 13 to 15 places for most of the night: the game as it is asks 30 at once 19 times
+and 13 to 15 in 235 of its 299 rounds.
+
+## Older: two a step, on the same two saves (why it was not enough)
 
 **On the save with 30 places two a step does what it should: the worst step falls from about 9 ms to about 4. On the save with 64 places it halves
 the worst step too, but it does not keep up: 24 to 26 places are asked in one step again, 149 times in the night.** The answer "does the fire last the
@@ -20,7 +71,7 @@ Weak points of this run:
 
 How: all wood he does not hold (96 pieces on 30 places; 93 on 64), a log of 11 cm laid on every 45 s so that the fire burns all night (never out; lowest
 3.62 and 0.46 kW), 600 s, the wind turned six times, a wall 5 m long built at 400 s, the answer asked every 5 s (120 counts). Three runs of each.
-The wood and heat are the same in all three; only the times vary.
+The wood and heat are the same in all three, but for a hair in run 3 of day_0 (4830 places asked against 4829, heat 0.137 against 0.138 kW, in the copy asked 1 s later); only the times vary.
 
 | three runs each | day_0, 30 places: as it is | two a step | day_16, 64 places: as it is | two a step |
 |---|---|---|---|---|
@@ -42,8 +93,8 @@ The wood and heat are the same in all three; only the times vary.
 
 So two a step changes the wood and the heat about as little as the same game with its clock 1 s off.
 
-**What would mend the 64 places (not built, not run):** as many a step as the places need, places / 20 rounded up and never under 2: 2 a step for 30
-places, 4 for 64. The Lead decides.
+Why 3.3 s old on day_0 with only 30 places: that version asked a place again only when its answer was already 2 s old, and then it had to queue. The version at the
+top asks before that.
 
 ## Weak points of the older runs, on less wood
 
@@ -108,8 +159,9 @@ On the mean the cost is the same (0.02 to 0.03 ms a step; 0.23 on the wide pile)
 
 ## Ruling (Lead, 12-26)
 
-"Not taken now" is withdrawn; it rested on this page's wrong line. The Lead asked for the run at the top and decides on its numbers. Until then the game
-stays as it is; the switch is off and nothing is merged.
+Take it if: no answer is older than 2 s; never a different "lasts the night"; the time left within one step of the count (4 s). Then it goes to `survival/build-1`
+only, after the Checker's pass and after the director has played. **The first holds. The other two hold on the nine ordinary nights, not on the edge nights.
+The Lead decides.**
 
 **A burning wall of the player's building, as the game is (worked out, not run):** the rays go by 1 m squares of ground under the
 wood, not by pieces, so 40 to 80 pieces stacked in one 5 m wall ask 5 to 12 squares: about 1 to 2 ms in one step (0.17 ms a square on the
@@ -119,4 +171,4 @@ wall splits them by itself. All other wood in the world comes on top (28 to 31 p
 two saves), in the same step after a load. Rays only: the heat of 40 to 80 pieces comes on top and was not measured. Small fires had single steps far dearer a
 square (5.7 ms for at most 3), so a lone worse step can come. 
 
-Facts: `facts/*.txt`, one file a run; `r3_*` are the ordinary saves.
+Facts: `facts/*.txt`, one file a run; `r5_*` is the version to judge, `r4_turn*` the same with places / 20, `r3_*` two a step.

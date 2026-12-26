@@ -1,0 +1,36 @@
+day_0.sav: loaded (debug save)
+the fire: 21.8 kW, 10 fires in the save, 96 of its 96 pieces copied (all he does not hold) on 30 places, 23.5 kg; the night 600 s; wind eats x(1 + 0.25 per m/s)
+0 s, wind 6.8: as it is: 23.539 kg, 207.64 kW, will not last 28 s | spread: 23.539 kg, 207.64 kW, will not last 28 s | as it is, asked 1 s later: 23.539 kg, 207.64 kW, will not last 28 s | every step: 23.539 kg, 207.64 kW, will not last 28 s
+60 s, wind 6.6: as it is: 20.960 kg, 53.83 kW, will not last 20 s | spread: 20.960 kg, 53.83 kW, will not last 20 s | as it is, asked 1 s later: 20.960 kg, 53.83 kW, will not last 20 s | every step: 20.960 kg, 53.83 kW, will not last 20 s
+66.3 s: the wind turns by 60 degrees
+120 s, wind 6.2: as it is: 21.502 kg, 11.21 kW, will not last 24 s | spread: 21.502 kg, 11.15 kW, will not last 24 s | as it is, asked 1 s later: 21.502 kg, 11.15 kW, will not last 24 s | every step: 21.502 kg, 11.12 kW, will not last 24 s
+144.3 s: the wind turns by -90 degrees
+180 s, wind 5.8: as it is: 22.485 kg, 4.95 kW, will not last 0 s | spread: 22.485 kg, 4.95 kW, will not last 0 s | as it is, asked 1 s later: 22.485 kg, 4.95 kW, will not last 0 s | every step: 22.485 kg, 4.95 kW, will not last 0 s
+222.3 s: the wind turns by 45 degrees
+240 s, wind 5.4: as it is: 22.344 kg, 10.40 kW, lasts 376 s | spread: 22.344 kg, 10.40 kW, lasts 376 s | as it is, asked 1 s later: 22.344 kg, 10.40 kW, lasts 376 s | every step: 22.344 kg, 10.40 kW, lasts 376 s
+300 s, wind 5.3: as it is: 23.202 kg, 13.79 kW, lasts 316 s | spread: 23.202 kg, 13.79 kW, lasts 316 s | as it is, asked 1 s later: 23.202 kg, 13.79 kW, lasts 316 s | every step: 23.202 kg, 13.79 kW, lasts 316 s
+312.3 s: the wind turns by 120 degrees
+360 s, wind 5.3: as it is: 24.097 kg, 10.64 kW, lasts 256 s | spread: 24.097 kg, 10.64 kW, lasts 256 s | as it is, asked 1 s later: 24.097 kg, 10.64 kW, lasts 256 s | every step: 24.103 kg, 10.65 kW, lasts 256 s
+400 s: a wall 5 m long and 1.9 m high, 4.0 m upwind of the fire's middle
+420 s, wind 5.6: as it is: 23.831 kg, 16.11 kW, lasts 196 s | spread: 23.830 kg, 16.11 kW, lasts 196 s | as it is, asked 1 s later: 23.831 kg, 16.11 kW, lasts 196 s | every step: 23.837 kg, 16.13 kW, lasts 196 s
+426.3 s: the wind turns by -60 degrees
+480 s, wind 6.0: as it is: 24.489 kg, 24.12 kW, lasts 136 s | spread: 24.488 kg, 24.12 kW, lasts 136 s | as it is, asked 1 s later: 24.489 kg, 24.12 kW, lasts 136 s | every step: 24.487 kg, 24.12 kW, lasts 136 s
+516.4 s: the wind turns by 90 degrees
+540 s, wind 6.5: as it is: 25.163 kg, 17.99 kW, lasts 76 s | spread: 25.162 kg, 17.99 kW, lasts 76 s | as it is, asked 1 s later: 25.163 kg, 17.99 kW, lasts 76 s | every step: 25.173 kg, 18.01 kW, lasts 76 s
+6 logs of 7 cm laid on, one every 90 s, up to 0.3 m from the middle; 600 readings, one a second
+the biggest fire of 'as it is' at its lowest 1.36 kW (201 s), never out
+DIFF 'as it is' against 'every step': wood at most 0.015 kg, at dawn -0.010 kg; heat at most 6.76 kW, mean 0.092; the answer differs in 0 of 120 counts, the time left by at most 0 s
+COST 'as it is': 4703 places asked, at most 30 in one step; rays at most 7.91 ms a step, 0.116 on the mean; the whole step at most 15.19 ms, 0.886 on the mean; the answer turned 1 times
+MORE 'as it is': the first step 30 places 3.69 ms (not in the rest); steps with rays over 1 / 2 / 4 ms: 299 / 110 / 33 of 5999; the ten dearest rays 5.6 5.6 5.7 5.9 5.9 6.0 6.1 6.1 6.3 7.9 ms; the ten dearest whole steps 9.8 9.9 10.1 10.1 10.2 10.3 10.4 10.6 11.4 15.2 ms; places in a step, how often: 0: 5699, 1: 1, 12: 19, 13: 204, 14: 5, 15: 7, 17: 3, 19: 2, 20: 1, 21: 12, 22: 7, 23: 2, 24: 1, 25: 5, 26: 2, 27: 1, 28: 3, 29: 6, 30: 19; the oldest answer used 1.900 s old
+DIFF 'spread' against 'as it is': wood at most 0.013 kg, at dawn +0.000 kg; heat at most 3.67 kW, mean 0.034; the answer differs in 0 of 120 counts, the time left by at most 4 s
+DIFF 'spread' against 'every step': wood at most 0.015 kg, at dawn -0.010 kg; heat at most 6.75 kW, mean 0.062; the answer differs in 0 of 120 counts, the time left by at most 4 s
+COST 'spread': 4726 places asked, at most 3 in one step; rays at most 3.72 ms a step, 0.118 on the mean; the whole step at most 14.09 ms, 0.897 on the mean; the answer turned 1 times
+MORE 'spread': the first step 30 places 7.39 ms (not in the rest); steps with rays over 1 / 2 / 4 ms: 43 / 26 / 0 of 5999; the ten dearest rays 2.5 2.6 2.7 2.7 2.9 3.2 3.4 3.6 3.6 3.7 ms; the ten dearest whole steps 7.5 7.6 7.6 7.7 7.9 8.6 10.7 11.4 13.2 14.1 ms; places in a step, how often: 0: 2841, 1: 1622, 2: 1534, 3: 2; the oldest answer used 1.900 s old; 13 places kept fresh at the end, 2 a step; more than its share in 0 steps; LIMIT 2 s: PASS
+DIFF 'as it is, asked 1 s later' against 'as it is': wood at most 0.015 kg, at dawn +0.000 kg; heat at most 5.00 kW, mean 0.040; the answer differs in 0 of 120 counts, the time left by at most 0 s
+DIFF 'as it is, asked 1 s later' against 'every step': wood at most 0.014 kg, at dawn -0.010 kg; heat at most 6.76 kW, mean 0.055; the answer differs in 0 of 120 counts, the time left by at most 0 s
+COST 'as it is, asked 1 s later': 4720 places asked, at most 30 in one step; rays at most 7.75 ms a step, 0.114 on the mean; the whole step at most 36.03 ms, 0.888 on the mean; the answer turned 1 times
+MORE 'as it is, asked 1 s later': the first step 30 places 7.70 ms (not in the rest); steps with rays over 1 / 2 / 4 ms: 294 / 100 / 26 of 5999; the ten dearest rays 5.4 5.6 5.7 5.9 6.0 6.0 6.4 6.8 7.6 7.7 ms; the ten dearest whole steps 9.8 10.1 10.2 10.4 10.4 10.7 11.6 11.9 12.7 36.0 ms; places in a step, how often: 0: 5442, 1: 137, 2: 120, 11: 139, 12: 85, 13: 4, 14: 8, 16: 3, 18: 2, 19: 1, 20: 12, 22: 7, 23: 2, 24: 1, 25: 5, 26: 2, 28: 4, 29: 6, 30: 19; the oldest answer used 1.900 s old
+DIFF 'every step' against 'as it is': wood at most 0.015 kg, at dawn +0.010 kg; heat at most 6.76 kW, mean 0.092; the answer differs in 0 of 120 counts, the time left by at most 0 s
+COST 'every step': 93802 places asked, at most 30 in one step; rays at most 40.74 ms a step, 2.312 on the mean; the whole step at most 55.60 ms, 3.104 on the mean; the answer turned 1 times
+MORE 'every step': the first step 30 places 3.59 ms (not in the rest); steps with rays over 1 / 2 / 4 ms: 5999 / 2298 / 611 of 5999; the ten dearest rays 9.2 9.2 10.4 10.5 11.2 11.6 11.9 18.5 31.7 40.7 ms; the ten dearest whole steps 15.1 15.8 16.2 18.3 21.5 22.1 23.5 33.9 35.3 55.6 ms; places in a step, how often: 12: 389, 13: 4082, 14: 97, 15: 152, 16: 1, 17: 57, 18: 1, 19: 40, 20: 19, 21: 232, 22: 138, 23: 43, 24: 17, 25: 106, 26: 36, 27: 12, 28: 72, 29: 124, 30: 381; the oldest answer used 0.000 s old
+done
