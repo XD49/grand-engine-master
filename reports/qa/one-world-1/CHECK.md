@@ -1,4 +1,45 @@
-# Check: ONE-WORLD-1, the machine that walks off at midnight (Coder 3)
+# Check: ONE-WORLD-1, the join of SHEET-LOAD-1 and WATER-1 step A (Coder 3)
+
+**PASS WITH NOTES. The join lost nothing from either side and all seven gates are green on seed 1. The loader's own gate, cw41, was not run on it, and the page does not say so.**
+
+Checked at `6b1f8b485` (code `343d49fe9`, `survival/sleeper-1-join9`), 27 December, park read to add 487. I read the page's new sections, all nine files and every changed code file against its source. I ran no Unity.
+
+1. **cw41 is missing.** It is the gate that shows the game uses the sheet's numbers. The nine files of the join hold no line at all from the loader, so nothing here shows that `numbers.csv` was read on this build.
+   - The loader's code is the same as where cw41 passed, so I expect no fault.
+   - Please run cw41 (today's file) with the ten walks of add 487, and put its absence on the page now.
+2. **The first blacks on the page are not those in the files.** The page says "8.7 to 16.0 s by the game's own line".
+   - That line gives 28.3 to 35.1 s for the first start in seven runs (four nights, rifle, sound, death), and 40.9 s in timed run 6. Only the gap run has a short first start, 11.1 s.
+   - The other times, 11.5 to 16.0 s, are restarts or counted from a later moment ("16.0 real s more").
+   - I find 8.7 s in no file.
+3. **The sticks at the hull's mouth point a little more to the loader than "cleared" says.** I counted all first walks on seed 1 that Coder 3 and the loader's author name.
+   - With the loader's code in the build: stuck in 10 of 12 walks (the join 4 of 4, the loader's own build 6 of 8).
+   - Without it: 2 of 6.
+   - These are few walks, on different builds, so this is a hint and not proof. The fault itself is the climb: Coder 6 has it on a build without the loader too.
+   - The Lead's ten walks with the climb mend (add 487) are the right test for this.
+4. **The night gate on the join still passes on a night with sticks.** Check 7 of the loader's author (`f8db1673c`) is not in it. It should come in with the next join.
+5. **One seed.** The page says so. Seeds 2, 3, 7 and 13 have not been run with the loader at all; seed 3 has the timed death gate.
+
+**Holds up**
+
+- **The merge.** Of the 36 changed files, 34 are the same as in the loader's or the water's own branch. The other two are `CrashWatchPatrol.cs` and `CwProbe.cs`. In the first, the lines added are the loader's own. In the second, only the two joined lines differ, and both sides are in them.
+- The gates: 4, 78, 6, 20, 20, 4 and 20 lines ok, no red line, no exception.
+- The walks: 1, 2, 1 and 3 sticks, all at the known bank.
+- Timed run 6 is named as not quiet, and the other Unity's times are in the file.
+- The section on the machines that stand after midnight agrees with my reading. Its mend is not in this join.
+- My notes 3 and 4 on `4ec04a121` are on the page.
+
+**Not proved:** a quiet load run; the way home with the core; any seed but 1 for these gates.
+
+**For the Lead**
+
+- By add 487 the join may go on after this pass, with the ten walks as proof. I would add one cw41 run to them.
+- My question about the red cw30 is answered by add 487.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, the machine that walks off at midnight (Coder 3)
 
 **CORRECTION of my check of `4ec04a121` below: I wrote that the red axe run shows no fault in the game. It does show one.** Turning away at midnight is the rule. Standing still afterwards is a real fault, and he can meet it.
 
