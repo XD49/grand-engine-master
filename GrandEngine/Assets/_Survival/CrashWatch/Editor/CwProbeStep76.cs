@@ -127,7 +127,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             In64.Buttons = 0; K76(Key.W, false); K76(Key.LeftCtrl, false);
             yield return Seconds(1.5f); keep76 = false; ear76 = false;
             if (dived) Say($"  {name}: THE DIVE: {atDive}");
-            Say($"  {name}: machines IN the arc at the press: {arcAtPress76}{(arcAtPress76 == 0 ? " (NOT VALID as a strike on a machine)" : "")}");
+            Say($"  {name}: machines IN the arc at the press: {arcAtPress76}{(arcAtPress76 == 0 && !name.StartsWith("B") ? " (NOT VALID as a strike on a machine)" : "")}");
             Say($"  {name}: WHILE LMB WAS HELD (game s from the press): {(rows.Count == 0 ? "no swing and no strike counted" : string.Join(" / ", rows))}");
             Say($"  {name}: AFTER (1.5 s after the release): {Dig76s()}; {Swarm76()}; {Act76()}");
             Say($"  {name}: sounds that started ({heard76.Count}): {(heard76.Count == 0 ? "none" : string.Join(" / ", heard76.Take(20)))}");
