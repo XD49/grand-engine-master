@@ -175,13 +175,17 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var toM = new Vector3(m0.Value.x - t0.At.x, 0f, m0.Value.z - t0.At.z).normalized; var at0 = t0.At - toM * 5f; float yaw0 = Mathf.Atan2(toM.x, toM.z) * Mathf.Rad2Deg;
                 Say($"  C2 ({st}): the standing tree nearest the machine at ({t0.At.x:0.0}, {t0.At.z:0.0}), {d0:0.0} m from it; FORCED: he is placed 5 m from that tree on its far side from the machine, facing the tree");
                 yield return Place76(at0, yaw0); float w1 = Time.time; int a = 0;
-                while (valid < 3 && Time.time - w1 < 240f && a < 12)
+                int miss76 = 0;
+                while (valid < 3 && Time.time - w1 < 360f && a < 12)
                 {
                   if (Machine76() == null) { Say($"  C2 ({st}): NO LIVING MACHINE left: stopped"); break; }
                   yield return Aim76(new Vector3(t0.At.x, Me76.y + 1.8f, t0.At.z), true);
                   float w2 = Time.time; bool ready = false;
                   while (Time.time - w2 < 30f) { if (ArcN76() > 0) { Press76(); if (pressTree76 && pressTooFar76) { ready = true; break; } } yield return null; }
-                  if (!ready) { Say($"  C2 ({st}): 30 game s with no frame where a machine was in the arc AND the ray ended on far wood (the last check: {pressNote76}); {Swarm76()}; aiming again"); continue; }
+                  if (!ready) { Say($"  C2 ({st}): 30 game s with no frame where a machine was in the arc AND the ray ended on far wood (the last check: {pressNote76}); {Swarm76()}; aiming again");
+                    if (++miss76 % 2 == 0) { var m1 = Machine76(); WoodAxe.Standing t1 = null; float d1 = 1e9f; if (m1 != null) foreach (var t in axe0.Trees) { if (t == null || !t.Go || t.Falling) continue; float d = new Vector2(t.At.x - m1.Value.x, t.At.z - m1.Value.z).magnitude; if (d < d1) { d1 = d; t1 = t; } }
+                      if (t1 != null) { t0 = t1; var toM1 = new Vector3(m1.Value.x - t0.At.x, 0f, m1.Value.z - t0.At.z).normalized; Say($"  C2 ({st}): FORCED: placed again, 5 m from the standing tree nearest the machine now, at ({t0.At.x:0.0}, {t0.At.z:0.0}), {d1:0.0} m from it"); yield return Place76(t0.At - toM1 * 5f, Mathf.Atan2(toM1.x, toM1.z) * Mathf.Rad2Deg); } }
+                    continue; }
                   a++; yield return Swing76($"C2 ({st}) try {a}, a machine in the arc and far wood under the crosshair", -1f);
                   bool ok = pressTree76 && pressTooFar76 && arcAtPress76 > 0;
                   Say($"  C2 ({st}) try {a}: THE SWING ON THE PRESS: {(firstSwing76 >= 0f && firstSwing76 <= 0.1f ? $"YES, the swing began {firstSwing76:0.000} s after the press" : firstSwing76 > 0.1f ? $"NO: refused at the press; a swing began only {firstSwing76:0.000} s into the hold (that frame is logged)" : "NO: no swing in the whole 1.5 s hold")}");
