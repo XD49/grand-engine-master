@@ -3,6 +3,8 @@
 Branch survival/pit-drop-1, from coder4/gates-3 @ 580e4eb6b. Test 14e23a215, mend d0b87537f. Not merged anywhere.
 
 ## Weak points first
+**Not settled at bearing -110 (Coder 4's runs, 26 December, after mine).** With this mend, 2 of Coder 4's 3 Loop runs lit there (6 and 8 s) and one did not in 120 s: hottest part 0.95, no slide, the inner end 0.74 m from the mark. Coder 4's one run without the mend was red too (0.65 m). In my five runs the tester let the tree go nearer the mark, 0.45 to 0.61 m, and all five lit. So the 13 of 13 below holds only for let-gos that near. The red one looks like the fault this mend was for (hot, not lit), but why it stayed is not known. Lines: branch coder4/gates-3 at ec9dbbb1b, reports/gates3/tree_end_takes.txt.
+
 1. **The mend brings a new fault: the tree cuts into the snow bank.** The end now goes down into the pit, so the middle passes through the pit's edge. Over 5 cm in 2 of 13 let-gos: 7.4 cm (run 5, bearing -110, along 0.64 m) and 5.8 cm (run 4, bearing 0, along 0.20 m). The tree is 10.8 cm thick. Picture: run5_pit_-110.png. The Lead, after the picture: not a bug, it reads as a tree lying in snow; the 5 cm limit is lifted for a tree at the pit's edge. No mend.
 2. **Three clean runs took six.** Runs 1, 3 and 5: three of three. Runs 4 and 6: two of three, because the tester never got hold of the tree at bearing 110. Run 2 crashed.
 3. **The Loop gate is still red in every run** on two other lines (the axe's swing; the slow frames at night). Both were red in the one run before the mend.
