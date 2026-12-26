@@ -47,6 +47,15 @@ namespace GE.Survival.FireScene.Tests
             Assert.That(Flat(p.Mid - was), Is.LessThan(0.02f), $"a log that lay still went off by itself: {o}"); Assert.That(tip, Is.LessThan(0.05f), $"the one fall onto a flat: {o}");
         }
 
+        // the Checker 12-26: a load, or a page of the world that comes back, makes the body anew, and the new one does not know the side the log lay on
+        [Test]
+        public void ALogWhoseBodyIsMadeNewStaysWhereItLies([Values(0f, 5.625f, 11.25f, 16.875f, 22.5f, 28.125f, 33.75f, 45f)] float yaw)
+        {
+            var p = Put(20f, 1f, new Vector3(0f, 0.1f + WoodBodies.DropM, 0f), Dir(yaw)); Settle(); bodies.Rest.Wake(bodies.Of(p), "test"); Settle(); var was = p.Mid; var o = new System.Text.StringBuilder($"lay {OffFlat(bodies.Of(p)):0.0} deg off a flat;");
+            for (int k = 0; k < 5; k++) { bodies.Drop(p); bodies.Sync(); var b = bodies.Of(p); float at = OffFlat(b); bodies.Rest.Wake(b, "test"); Settle(); o.Append($" made new {at:0.0}>{OffFlat(b):0.0} deg {Flat(p.Mid - was) * 100f:0.0} cm;"); }
+            Debug.Log($"WOODROLL new yaw {yaw}: {o}"); Assert.That(Flat(p.Mid - was), Is.LessThan(0.02f), $"a log that lay still went off when its body was made new: {o}");
+        }
+
         [Test]
         public void TwoLogsStayWhereTheyLieWhileTheirSticksBurn([Values(0f, 11.25f, 22.5f, 33.75f)] float yaw)
         {
