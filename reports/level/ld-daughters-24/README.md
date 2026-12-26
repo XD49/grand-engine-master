@@ -15,7 +15,7 @@ The director decided on 26 December: three daughters of each of the eight types,
 3. **120 of the 800 new daughters stand on ground that shows its type weakly.** Under the old least, 51 of these are Closed Bowl, 38 Long Spur. The weakest shows 41 % of it.
 4. **Patrols now cover 40 % of the land.** With eight it was 14 %. In tier 4 it is 70 %.
 5. **42 of 1200 daughters get no rail,** only a mast line. They are on 20 seeds. Seed 45 has six of them.
-6. **On 12 seeds the rail comes nearer to home than 240 m.** On seed 33 it runs right through home, 2 m off (I wrote 22 m before, measured too coarsely). With eight it was 7 seeds.
+6. **On 12 seeds the rail came nearer to home than 240 m,** on seed 33 right through home. That is mended: it now keeps 250 m, and the maps here are drawn again. The cost is in [FOUNDRY-RULES-1](../foundry-rules-1/README.md), under line 20.
 7. **100 of the 600 new squares climb more than 8 m** (Lone Hill and Wind Gap not counted). 48 of them are Great Step. The worst climbs 33.6 m.
 8. **Nobody has walked this.** Whether 24 feels full or feels crowded is not a thing I can count.
 
@@ -122,7 +122,7 @@ The first eight keep every rule they had. These are only for the second and thir
 | **Track on the ground** | **109 km** (86 to 161) |
 | Saved by sharing | 36 % (22 to 50 %) |
 
-330 of the 1158 lines need 25 % somewhere, and all 50 seeds have such a line. **This is the seed with the most mast lines only:** 3a, 5a, 7b, 7c, 8a and 8c have no rail.
+331 of the 1158 lines need 25 % somewhere, and all 50 seeds have such a line. **This is the seed with the most mast lines only:** 3a, 5a, 7b, 7c, 8a and 8c have no rail.
 
 ![Seed 45, the worst for rail](map_seed45.png)
 

@@ -1,0 +1,322 @@
+{
+ "dip B": {
+  "square_m": 443,
+  "band_ha": 1.17,
+  "grid 0.61 limit 60": [
+   0,
+   1
+  ],
+  "grid 0.61 limit 61": [
+   0,
+   1
+  ],
+  "grid 0.61 limit 62": [
+   0,
+   1
+  ],
+  "grid 0.61 limit 65": [
+   1,
+   1
+  ],
+  "grid 1.23 limit 60": [
+   0,
+   4
+  ],
+  "grid 1.23 limit 61": [
+   0,
+   4
+  ],
+  "grid 1.23 limit 62": [
+   0,
+   4
+  ],
+  "grid 1.23 limit 65": [
+   4,
+   4
+  ],
+  "grid 1.84 limit 60": [
+   0,
+   9
+  ],
+  "grid 1.84 limit 61": [
+   0,
+   9
+  ],
+  "grid 1.84 limit 62": [
+   2,
+   9
+  ],
+  "grid 1.84 limit 65": [
+   9,
+   9
+  ],
+  "grid 2.45 limit 60": [
+   0,
+   16
+  ],
+  "grid 2.45 limit 61": [
+   5,
+   16
+  ],
+  "grid 2.45 limit 62": [
+   16,
+   16
+  ],
+  "grid 2.45 limit 65": [
+   16,
+   16
+  ],
+  "grid 3.68 limit 60": [
+   2,
+   36
+  ],
+  "grid 3.68 limit 61": [
+   17,
+   36
+  ],
+  "grid 3.68 limit 62": [
+   34,
+   36
+  ],
+  "grid 3.68 limit 65": [
+   36,
+   36
+  ],
+  "grid 4.90 limit 60": [
+   4,
+   16
+  ],
+  "grid 4.90 limit 61": [
+   8,
+   16
+  ],
+  "grid 4.90 limit 62": [
+   14,
+   16
+  ],
+  "grid 4.90 limit 65": [
+   16,
+   16
+  ],
+  "grid 7.35 limit 60": [
+   6,
+   16
+  ],
+  "grid 7.35 limit 61": [
+   12,
+   16
+  ],
+  "grid 7.35 limit 62": [
+   14,
+   16
+  ],
+  "grid 7.35 limit 65": [
+   16,
+   16
+  ],
+  "grid 9.80 limit 60": [
+   12,
+   16
+  ],
+  "grid 9.80 limit 61": [
+   14,
+   16
+  ],
+  "grid 9.80 limit 62": [
+   15,
+   16
+  ],
+  "grid 9.80 limit 65": [
+   16,
+   16
+  ],
+  "foot_line_m": 1109,
+  "pieces": 111,
+  "slope_across_q10_mid_q90_max": [
+   42,
+   54,
+   74,
+   82
+  ],
+  "step_between_neighbours_mid_q90_max": [
+   1.2,
+   5.1,
+   20.0
+  ],
+  "depth_for_15m_mid_q90_over60": [
+   8,
+   15,
+   0
+  ],
+  "depth_for_25m_mid_q90_over60": [
+   14,
+   37,
+   7
+  ],
+  "depth_for_30m_mid_q90_over60": [
+   17,
+   42,
+   8
+  ]
+ },
+ "deep dip": {
+  "square_m": 416,
+  "band_ha": 1.12,
+  "grid 0.61 limit 60": [
+   0,
+   1
+  ],
+  "grid 0.61 limit 61": [
+   0,
+   1
+  ],
+  "grid 0.61 limit 62": [
+   0,
+   1
+  ],
+  "grid 0.61 limit 65": [
+   0,
+   1
+  ],
+  "grid 1.23 limit 60": [
+   0,
+   4
+  ],
+  "grid 1.23 limit 61": [
+   0,
+   4
+  ],
+  "grid 1.23 limit 62": [
+   0,
+   4
+  ],
+  "grid 1.23 limit 65": [
+   0,
+   4
+  ],
+  "grid 1.84 limit 60": [
+   0,
+   9
+  ],
+  "grid 1.84 limit 61": [
+   0,
+   9
+  ],
+  "grid 1.84 limit 62": [
+   0,
+   9
+  ],
+  "grid 1.84 limit 65": [
+   0,
+   9
+  ],
+  "grid 2.45 limit 60": [
+   0,
+   16
+  ],
+  "grid 2.45 limit 61": [
+   0,
+   16
+  ],
+  "grid 2.45 limit 62": [
+   0,
+   16
+  ],
+  "grid 2.45 limit 65": [
+   0,
+   16
+  ],
+  "grid 3.68 limit 60": [
+   0,
+   36
+  ],
+  "grid 3.68 limit 61": [
+   0,
+   36
+  ],
+  "grid 3.68 limit 62": [
+   1,
+   36
+  ],
+  "grid 3.68 limit 65": [
+   26,
+   36
+  ],
+  "grid 4.90 limit 60": [
+   4,
+   16
+  ],
+  "grid 4.90 limit 61": [
+   4,
+   16
+  ],
+  "grid 4.90 limit 62": [
+   8,
+   16
+  ],
+  "grid 4.90 limit 65": [
+   16,
+   16
+  ],
+  "grid 7.35 limit 60": [
+   16,
+   16
+  ],
+  "grid 7.35 limit 61": [
+   16,
+   16
+  ],
+  "grid 7.35 limit 62": [
+   16,
+   16
+  ],
+  "grid 7.35 limit 65": [
+   16,
+   16
+  ],
+  "grid 9.80 limit 60": [
+   16,
+   16
+  ],
+  "grid 9.80 limit 61": [
+   16,
+   16
+  ],
+  "grid 9.80 limit 62": [
+   16,
+   16
+  ],
+  "grid 9.80 limit 65": [
+   16,
+   16
+  ],
+  "foot_line_m": 1064,
+  "pieces": 107,
+  "slope_across_q10_mid_q90_max": [
+   39,
+   55,
+   75,
+   82
+  ],
+  "step_between_neighbours_mid_q90_max": [
+   1.4,
+   4.6,
+   20.0
+  ],
+  "depth_for_15m_mid_q90_over60": [
+   7,
+   15,
+   3
+  ],
+  "depth_for_25m_mid_q90_over60": [
+   13,
+   28,
+   4
+  ],
+  "depth_for_30m_mid_q90_over60": [
+   16,
+   40,
+   7
+  ]
+ }
+}

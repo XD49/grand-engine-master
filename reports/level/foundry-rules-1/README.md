@@ -6,7 +6,7 @@ Nothing here is in the game. This page replaces `ld-rebuild-1`, `ld-rebuild-2` a
 
 **Answered on 26 December: the director said yes to all six lines,** 4, 8, 11, 15, 20 and 24. They are marked **Decided** below. "Lead" and "LD" (Level Designer) are our own picks, and each can be undone. The only open question is line 31. [The page of the 24](../ld-daughters-24/README.md) has the costs of 24 daughters.
 
-**The placement rests now.** The 50 maps were built once more, with 24 daughters. Nothing is built again without a new order.
+**The placement rests now.** The 50 maps were built once more, with 24 daughters. Only the rails were laid again after that, for line 23. Nothing is built again without a new order.
 
 **The split is being counted again.** The director wants more daughters in tier 1 and fewer high up. This page keeps six in each tier until a split is picked. See [LD-TIER-SPLIT-1](../ld-tier-split-1/README.md).
 
@@ -16,9 +16,9 @@ Nothing here is in the game. This page replaces `ld-rebuild-1`, `ld-rebuild-2` a
 
 1. **24 fit only because the second and third of each type have easier rules.** Under the rules of the first eight, no seed holds 24. See lines 9, 10 and 29.
 2. **42 of 1200 daughters get no rail, only a mast line.** They are on 20 of 50 seeds. Your words were that pylons **and** rail tie the daughters to the mother, so this bends them.
-3. **The rail that arrives is steep.** 330 of 1158 lines need 25 % somewhere, and every seed has such a line. A normal train cannot climb that.
+3. **The rail that arrives is steep.** 331 of 1158 lines need 25 % somewhere, and every seed has such a line. A normal train cannot climb that.
 4. **117 of 900 daughters have a square that climbs more than 8 m,** the worst 33.6 m. 57 of them are Great Step.
-5. **On 12 seeds the rail comes nearer to home than 240 m,** on seed 33 it runs through home (2 m). **Mended in the tool: never nearer than 250 m, at no cost I can count.** The maps on this page are from before. See [the count](../ld-tier-split-1/README.md).
+5. **Keeping the rail 250 m from home makes 17 lines on 9 seeds steeper,** and two gentler. No seed's worst grade changes. The maps on this page are drawn again with the rule. See the rail part below.
 6. **The wall of the mother is not seen from home on 6 seeds.** On 14 he sees less than a quarter of it. No rule here mends that. **This counts the wall's top edge:** how much of its length shows its top, 40 m up. Counted at 60 % of its height, 24 m up, he sees nothing on 11 seeds and less than a quarter on 21.
 7. **Everything about patrols rests on 800 m,** which is my guess. The 900 m leaves only 100 m to spare.
 
@@ -84,10 +84,10 @@ Lines 1, 2, 5, 16, 18, 19, 25, 26 and 27 have the same cost as before. Line 11 w
 
 | No. | Rule | Whose pick | What it costs on 50 seeds |
 |---|---|---|---|
-| 20 | Rail climbs up to 25 %. **A daughter it cannot reach gets only a mast line** | 25 % with a cable or a toothed track: **Decided**. The mast line only: Lead | 42 daughters on 20 seeds have no rail. About 22 % of the length is steeper than 10 %. The steep parts need a cable or a toothed track. See the rail part below |
-| 21 | Rail and masts tie each daughter to the mother. All lines start at her gate, and later lines join the older ones | Tied: **Decided**. The start and the sharing: LD | 86 to 161 km of rail on each seed, 109 on the middle one. Without sharing it would be 168. Masts 28 to 47 km |
-| 22 | Cuts and pylons up to 25 m | LD | 1078 of 1158 lines need more than 8 m somewhere |
-| 23 | Rail never comes nearer to home than 250 m | LD, new | None on 50 seeds, nearest 275 m. No daughter loses her rail. This page's maps are older: 12 seeds under 240 m, 2 m on seed 33 |
+| 20 | Rail climbs up to 25 %. **A daughter it cannot reach gets only a mast line** | 25 % with a cable or a toothed track: **Decided**. The mast line only: Lead | 42 daughters on 20 seeds have no rail. About 21 % of the length is steeper than 10 %. The steep parts need a cable or a toothed track. See the rail part below |
+| 21 | Rail and masts tie each daughter to the mother. All lines start at her gate, and later lines join the older ones | Tied: **Decided**. The start and the sharing: LD | 87 to 161 km of rail on each seed, 109 on the middle one. Without sharing it would be 168. Masts 28 to 47 km |
+| 22 | Cuts and pylons up to 25 m | LD | 1083 of 1158 lines need more than 8 m somewhere |
+| 23 | Rail never comes nearer to home than 250 m | LD. The director confirms it on the card | None on 50 seeds, nearest 275 m, 294 m on the middle one. Before, 12 seeds were under 240 m and seed 33 had 2 m. No daughter loses her rail. 17 lines are steeper, see the rail part below |
 | 24 | Her stack is about 30 m. Her masts are 30 m, one every 200 m. One more mast stands on the highest walkable ground of the place | **Decided, as a study.** LD: the mast sizes | Eight seeds only: 164 of 192 places then show from half of all sides. With the stack alone it is 66. The top mast is often far from her |
 | 25 | The rail is broken in two spots on each line | LD | Not tested |
 | 26 | Open kill ground before the gate, 45 % of the way to home, 600 to 900 m | LD | The middle one is 764 m |
@@ -108,17 +108,34 @@ A river here means that 25 hectares or more drain through the spot.
 
 | Steepest part of the line | Lines, on 50 seeds |
 |---|---|
-| 6 % | 136 of 1200 |
-| 10 % | 324 |
-| 15 % | 368 |
-| 25 % | **330** |
+| 6 % | 128 of 1200 |
+| 10 % | 326 |
+| 15 % | 373 |
+| 25 % | **331** |
 | No rail, only a mast line | **42** |
 
 **What 25 % means for the shared trains.** The director decided up to 25 %, with a cable or a toothed track, and one rail system for the machines and the player.
 
 - 25 % needs a cable or a toothed track on the steep parts.
-- The outpost lines were planned at 6 % at most. A plain train from there could reach only the 136 daughters in the first row.
+- The outpost lines were planned at 6 % at most. A plain train from there could reach only the 128 daughters in the first row.
 - The other way is 6 % for all. Then most daughters get only a mast line.
+
+**What the 250 m from home costs (line 23).** Each line is counted by its steepest part, before and after the rule.
+
+- **Worst grade per seed: 25 % before and 25 % after, on all 50 seeds.** Every seed already had such a line.
+- 17 lines on 9 seeds move up one step. Two lines, on seeds 1 and 5, move down one step.
+
+| Seed | Lines that got steeper |
+|---|---|
+| 4 | Two, from 6 to 10 % |
+| 5 | Four from 10 to 15 %, one from 15 to 25 % |
+| 8, 11, 26 | One each, from 10 to 15 % |
+| 16 | Three, from 6 to 10 % |
+| 29 | One, from 6 to 10 % |
+| **31** | One, from 15 to 25 %. This is the worst: 2.2 km more track over 15 % |
+| 39 | Two, from 6 to 10 % |
+
+Adding up every line's own length, the track over 15 % is 636 km before and 637 km after. Shared track is counted once for each line on it. The numbers for each seed are in `numbers.json`, under `rail_250m`.
 
 **The daughters with only a mast line, by tier:**
 
