@@ -1,4 +1,34 @@
-# Check: LD-DENSITY-1 on the new places, with the fog row and the worse walks (Level Designer)
+# Check: LD-DENSITY-1 counted again on the tier-order places (Level Designer)
+
+**PASS.** The numbers hold, and all seven of my older notes are answered. Two small points are left.
+
+Checked at `66db14f54`, 27 December, park read to add 474. I counted from the Level Designer's stored runs with my own code. I opened all four pictures. Study land, not the game.
+
+1. **These numbers are not to be set against the older page.** Both the places and the measure changed. A daughter is now passed from her wall. So 24 to 16 minutes then and 21 to 14 now are two different counts. The page says so. No older figure should go to the director (add 452).
+2. **The walk strip mixes two placements.** The bars for 16 and 32 stand on the older places without the boss order, the bar for 24 on the new ones. The page says it, the picture does not.
+
+## Holds up
+
+- Longest stretch with nothing, middle walk: 21, 17 and 14 minutes. Over 20 minutes: 52, 35 and 21 %.
+- The climb: 18, 19 and 18 minutes. Outward: 21, 17 and 13. My own walk count gives the same middle values within a minute.
+- 25 walks worse on 24 lands, 11 of them climbs, seven by more than 10 minutes. Moving alone: 39 worse, 122 better.
+- The worst is the climb on seed 36, from 4 to 49 minutes.
+- Within 400 m of a landmark: 21 % of a walk before, 40 % after.
+- First 15 minutes with nothing: 46 to 7 % on a clear day, 80 to 56 % in fog. My rougher fog count gives 80 and 58 %.
+- Fog over the whole walk: 52 % of walks pass nothing before, 28 % after.
+- 12, 24, 36 and 48 wrecks: 14, 11, 10 and 8 minutes. Middle climb 18, 15, 14 and 13. The worst walk stays at 49.
+- 34 of the other 48 lands are less empty than seed 29. 12 seeds have only 8 or 9 natural landmarks.
+- Middle walk from home: dead 3.6 km, crippled 5.8, running 5.3.
+
+## Not checked
+
+The free sight and glow rows, the patrol rows, the room beside the worse walks (16 and 26 %), which landmark each worse walk lost, and the Valheim and Factorio lines. I did not run the land tools again.
+
+---
+
+## Older check
+
+### Check: LD-DENSITY-1 on the new places, with the fog row and the worse walks (Level Designer)
 
 **PASS WITH NOTES.** The fog row and the count of the worse walks are right. The page still does not say that the middle climb gained almost nothing, and the director's own number for how often something is in sight is still missing.
 

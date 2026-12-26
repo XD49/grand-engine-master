@@ -1,4 +1,37 @@
-# Check: FOUNDRY-RULES-1 with line 5 whole and the running ones without rail (Level Designer)
+# Check: FOUNDRY-RULES-1 with the bosses in tier order (Level Designer)
+
+**PASS WITH NOTES.** The strict order holds on all 49 lands, for all daughters and for the running ones alone. No other walking or spacing rule was broken for it.
+
+Checked at `c70b4e339`, and the page again at `66db14f54`, 27 December, park read to add 474. I counted from the Level Designer's stored places with my own code, and walked the ways out again on the stored lands. I opened all four maps. Study land, not the game.
+
+1. **Line 4 and line 34 no longer fit together.** Line 4 still says "Still Lake may be a longer walk", marked Decided. The director said yes to that line (add 368). Line 34 now makes her nearer than every tier 2 daughter. That uses less than he allowed, so it breaks nothing, but line 4 should say it is no longer used.
+2. **The strict order is not his word.** He said bosses are met in order of distance (`biomes-by-rule-in-four-tiers`, 25 Dec). The softer reading held on all 49 lands before the change. So the 24 more daughters on weaker ground are the price of the strict reading alone. The page gives both facts, but not that sentence.
+3. **Tier 1 and tier 2 lie close on many lands, not only the 12.** On the middle land the step from the last first-tier type to the nearest second-tier type is 274 m on foot. The next steps are 964 m and 1711 m. The page gives only the count under 100 m.
+4. **Nearly the whole world moved.** 45 of 49 lands have new places, and on the middle land 13 of the 24 daughters stand elsewhere. Only seeds 8, 37, 40 and 47 are unchanged. The page says "all lands were placed again", not how much moved. Anything counted on the old places needs a new count, such as section 6 of SYS-TOWER-1.
+5. Rail 250 m from home is still not confirmed by the director. The page says it.
+
+## Holds up
+
+- The order, before and now: 18, 21, 25 and 4 lands, then 49 in every row.
+- 12 lands with a step under 100 m, 11 m at the closest.
+- Two of the 14 in tier 1 come before the first tier 2 daughter on the middle land, four at most.
+- All eight middle walks in the table, before and now.
+- 14 / 6 / 2 / 2 and 12 / 6 / 6 on every land. Every type has a running daughter.
+- 147 on weaker ground, up from 123. Wind Gap 25, up from 15.
+- 35 without rail on 22 seeds. 11 of them are the only one of their type. The table of 8 seeds is right, and so is seed 44.
+- Nearest of one tier 1501 m, nearest others 902 m, nearest to home 903 m. The Cut 0.91 to 1.40 km.
+- Line 5: the nearest daughter off the way out stands 1026 m from it, and every step is at least 1.5 times the last.
+- My older notes on line 32, the tier order, the steeper rail and the lines that end short are answered on the page.
+
+## Not checked
+
+The rail grades (I read them from the stored results only), the posts, the wall climbs, the river beds, the slope inside the fortresses, and every line marked "old count".
+
+---
+
+## Older check
+
+### Check: FOUNDRY-RULES-1 with line 5 whole and the running ones without rail (Level Designer)
 
 **PASS WITH NOTES.** The 1 km now holds on all 49 lands, and no type loses its running daughter. Two old notes about the page are still open.
 
