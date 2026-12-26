@@ -138,6 +138,56 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    branch only: 58.7 s dry, out at once in the snow, 40.1 s when the snow comes after 40 s, count and fire the same each time. The bigger piles burn 225.1 s with or without snow. The cold branch by a neighbour is now in the copy, catches there, and
    is told as the neighbour's: "Embers. Will not last.", as it should.
    No measure for a cold DRY 20 cm log laid on a fire of 5, 7 or 10 kW: the fire lit the log after 20 to 21 s, so the count without it could not be held against a real end. Only the soaked log is measured there (1 to 2 s short).
+   **THE FIVE BURNS AT THE GAME'S WOOD LIFE (x3, sticks not joined; code of ee75a0443; `facts/gate_x3_run1..5.txt`). All five gates are red.** Weak points first:
+   - **A wrong or unproved "Lasts the night" on a fresh fire of two logs, runs 1 and 2. A bug, open.** Two logs lying close can keep each other alight in the count, and then it finds no end within its 130 min; a little further apart
+     they go out after about 8.5 min. Run 2 at dusk behind walls: "Lasts the night" (over 130 min), half a minute later 8.2 min with dawn 9.5 min away. In the open wind: 50.8 min where runs 1, 3, 4 and 5 say about 3. Run 1 turned the other way:
+     9.1 and 8.3 min, then 80.8, then over 130. Runs 3, 4 and 5 stayed at 7.9 to 8.7 min from dusk. The distance of the logs as the cause is my reading, not measured. Which answer was true is not known either: every run feeds again
+     after 1.5 min, so two logs alone were never burnt to their end. **No margin below covers this.**
+   - **Run 5: the count is 15 % too long after the 0.92 (limit 10 %).** Four logs, wind at the fire 5.7 m/s, dawn 29.0 min away:
+
+   | run | plain count, min | with 0.92 | real, min | plain over real | the same wood moved as it really moved |
+   |---|---|---|---|---|---|
+   | 1 | 43.8 | 40.3 | 41.0 | +7 % | 40.7 |
+   | 2 | 45.7 | 42.1 | 47.6 | -4 % | 47.7 |
+   | 3 | 48.0 | 44.1 | 41.3 | +16 % | 41.1 |
+   | 4 | 41.2 | 37.9 | 49.4 | -17 % | 51.0 |
+   | 5 | 51.3 | 47.2 | 40.9 | **+25 %** | 41.0 |
+
+     With the wood moved as it moved the end comes within 3.2 %, so the moving logs are the spread. The words in this check were right in all five: each fire burnt past dawn.
+   - **The frame limit of 2.5 ms is broken in four of five runs** while a near fire is counted before he looks: 2.53, **8.62**, 2.78, 2.44, 2.83 ms. In run 2 one single step took 8.60 ms and no memory was collected in that count. Cause not known.
+   - **Which checks are wrong and which words.** I told the Lead after run 1 that the checks were wrong and not the wood. That was only partly right:
+
+   | check | red in runs | what is wrong |
+   |---|---|---|
+   | 1 and 2, two logs at dusk must say "Will not last" | 2 | **the words** (the bug above) |
+   | 3, before the second feeding, and while the new logs are cold | 1 | **the words or the check, not known** (the same bug: over 130 min on two logs) |
+   | 4, the upwind wall gone: must say "Will not last" | all | **the check.** It was written for wood that lasts x1. Dawn 29.0 min away, the count 42.3 to 52.3 min, the real burns after it 40.9 to 49.4 min |
+   | 6, count against burn | 5 | **the count** (15 % too long) |
+   | 7, at half its power it must not say "Lasts" | 2, 3, 5 | **the check.** At x3 a fire at 20 to 31 kW still has long to burn; these fires were out only after 40.9 to 47.6 min, past the dawn at 29.0. The log does not print dawn's distance at that second look, so this is worked out, not read |
+
+   **The fit, from these five burns only (stand-ins for the director):**
+
+   | share believed | worst too long | worst too short |
+   |---|---|---|
+   | 0.92 | 15 % | 23 % |
+   | 0.88 | 10.4 % | 27 % |
+   | **0.87** | **9 %** | **27 %** |
+   | 0.80 | 0.3 % | 33 % |
+
+   - **0.87**, the largest full percent with none of the five over 10 % long. A sixth burn can break it. "Too short" is then told up to 30 % instead of 35 %.
+   - **The margin, on top of the share, tried on the small fires of run 3** (`facts/fit5.py`; 8,203 counts of 30 fires: how many could say a false "Lasts the night", had dawn lain just so):
+
+   | rule, with 0.87 | a log and 2 sticks, fresh, 6 m/s | the lone stick, settled, 6 m/s | all others |
+   |---|---|---|---|
+   | 10 % of the time to dawn, at least 15 s | 16 of 479 (40 to 80 s after the feeding) | 11 of 174 | 0 |
+   | **15 % for 2 min after a feeding, then 10 %, at least 15 s** | **0** | 11 of 174 | 0 |
+   | 15 % for 1 min, then 10 % | 15 of 479 | 11 of 174 | 0 |
+
+   - The lone stick's 11 lie in one stretch of 11 s, so a better word has to hold **12 s**, not 10. By arithmetic only.
+   - **Weak: the margin and the hold are chosen on the same small fires they are tried on.** That is a fit, not a proof; new runs have to show it.
+   - **The price:** with dawn 10 min away the plain count must reach 12.6 min, and 13.2 min in the first two minutes after a feeding, before it says "Lasts the night" (now 11.1).
+   - Not measured: how often the words turn at x3. No long look at x3 exists; the turning table further down is at x1.
+   **By wind and by age of the fire, plain count, worst over:** the small fires stand in the table above; four logs, settled, 5.7 m/s: +25 % (run 5). In the walks (calm, first burn): +22 % (38 against 31 s).
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
    by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
    A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
@@ -196,7 +246,7 @@ The words show only behind F12. This page replaces the one the Checker read at 8
 10. **The 70 frames without words and the 0.6 s of "Catching." did not come back** in those two runs, so their cause is still open.
     The third look, at a fire near 1 kW, never ran because its count was 0 s.
 
-## The five runs (19c2117a0, share 0.95, limits then 10 % long, 30 % short)
+## The five OLD runs at x1, void (19c2117a0, share 0.95, limits then 10 % long, 30 % short)
 
 | run | count at 0.95, min | real, min | | gate | the same count at 0.92 |
 |---|---|---|---|---|---|
@@ -210,7 +260,7 @@ The last column is arithmetic on the same burns, not new runs. When the same woo
 the end comes within 0.1 min of the real one in four, and within 0.2 in run 2 (17.2 against 17.0). Wind and shelter do not close the gap.
 Every line of all five runs, that second burn included: `gate_095_run1.txt` to `run5.txt`.
 
-**For the balance sheet, two rows, both marked "fitted to five burns":** share of the count believed 0.92; line 6, too short allowed 35 %.
+**For the balance sheet, marked "fitted to five burns at x3" (the old 0.92 and 35 % are void):** share of the count believed 0.87; line 6, too short allowed 30 %; margin 10 % of the time to dawn, 15 % for 2 min after a feeding, at least 15 s; a better word holds 12 s.
 
 ## What changed since 8619e6590
 
@@ -235,7 +285,7 @@ That is by reading the code, not by running them.
 
 ## Still to come
 
-The five new gate runs, the full tests again, and how often the shown words turn back and forth on an edge night (measured only).
+The cause of the over 130 min on two logs; the 8.6 ms step; the share, margin and hold built and shown on new runs; checks 4 and 7 set to the game's wood life; how often the words turn at x3.
 
 Facts: `facts/tests_2.txt` (with the commits of fw_t1 and fw_t3), `walk_night_2.txt`, `walk_low_2.txt`, `gate_095_run1..5.txt`, `gate_old_26min.txt`.
 `gate_095_run1..5.txt` are from 19c2117a0. The other files without `_2` belong to 8619e6590.
