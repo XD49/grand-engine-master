@@ -241,6 +241,22 @@ namespace GE.Survival.WatchBeam
             var roof = new SnowOverhead(O.Valley.Player ? O.Valley.Player.transform : null); var at = On(R.SpawnAt);
             string Under(Collider c) { var q = new Vector3(c.bounds.center.x, c.bounds.min.y - 0.05f, c.bounds.center.z); bool met = Physics.RaycastAll(q, Vector3.up, 20f, ~0, QueryTriggerInteraction.Ignore).Any(h => h.collider == c); return $"a bare ray from under it meets it {met}, it is a roof {roof.At(q)}"; }
             var br = Swarm.SwarmBreaker.Make(at, Vector3.forward); for (int i = 0; i < 3; i++) yield return null; Physics.SyncTransforms(); Say($"FORCED a breaker where he woke: {Under(br.GetComponent<BoxCollider>())}"); Destroy(br.gameObject); yield return null;
+            // a sleeper of the world as it stands (one is made only if there is none): asked at wood height, 10 cm over the snow, all round its box, just inside its edge and up to 60 cm outside
+            var sl = Swarm.SwarmSleeper.All.FirstOrDefault(s => s); bool made = !sl; if (made) { sl = new GameObject("sleeper (walk)").AddComponent<Swarm.SwarmSleeper>(); sl.layFire = false; sl.transform.position = at; for (int i = 0; i < 3; i++) yield return null; }
+            Physics.SyncTransforms(); var sb = sl.GetComponent<BoxCollider>();
+            if (!sb) Say("a sleeper with no box: not tried");
+            else foreach (float outM in new[] { -0.1f, -0.02f, 0.1f, 0.3f, 0.6f })
+            {
+                int n = 0, roofs = 0, inside = 0; var names = new List<string>();
+                for (int side = 0; side < 4; side++) for (int m = -4; m <= 4; m++)
+                {
+                    float hx = sb.size.x * 0.5f, hz = sb.size.z * 0.5f, u = m / 4.5f; var l = side == 0 ? new Vector3(u * hx, 0f, hz + outM) : side == 1 ? new Vector3(u * hx, 0f, -hz - outM) : side == 2 ? new Vector3(hx + outM, 0f, u * hz) : new Vector3(-hx - outM, 0f, u * hz);
+                    var q = sb.transform.TransformPoint(sb.center + l); q.y = T.Gen.Height(q.x, q.z) + 0.1f; n++; if ((sb.ClosestPoint(q) - q).sqrMagnitude < 1e-8f) inside++;
+                    if (!roof.At(q)) continue; roofs++; foreach (var h in Physics.RaycastAll(q, Vector3.up, 20f, ~0, QueryTriggerInteraction.Ignore)) { string nm = h.collider == sb ? "ITS OWN BOX" : h.collider.name; if (!names.Contains(nm)) names.Add(nm); }
+                }
+                Say(Inv($"{(made ? "FORCED a sleeper made here" : "FORCED question, the world's own sleeper")}, wood {outM * 100f:0} cm out from its box edge: {roofs} of {n} points have a roof, {inside} lie inside the box; over them: {(names.Count == 0 ? "nothing" : string.Join(", ", names))}"));
+            }
+            if (made) { Destroy(sl.gameObject); yield return null; }
             var rig = FindAnyObjectByType<Swarm.SwarmRig>(); if (!rig) { Say("no raiders' rig here: a raider's box not tried"); yield break; }
             int k = rig.Spawn(On(Me + Vector3.forward * 6f), 0f); Collider box = null; float q0 = Time.time; while (Time.time - q0 < 5f && !box) { foreach (var c in rig.GetComponentsInChildren<BoxCollider>()) if (c.enabled && Swarm.SwarmRig.AgentOf(c) == k) box = c; yield return null; }
             Physics.SyncTransforms(); Say(box ? $"FORCED a raider ({k}): {Under(box)}" : $"a raider ({k}) was put 6 m from him and got no box in 5 s: not tried"); if (k >= 0) rig.HitAgent(k, 1e6f, Me, true);
