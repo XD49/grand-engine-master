@@ -1,4 +1,34 @@
-# Check: OFFICE-RETEST-5, the seed 2 snow bank walked up, and the page mends (Office)
+# Check: OFFICE-RETEST-5, the stop at (23, 37.6), the lake's west bank, and the page mends (Office)
+
+**PASS WITH NOTES.** The stop at (23, 37.6) is settled: W alone gets him on. The hang at the lake's west bank is real, but the page's table mixes one lost-key stop in with the real ones, and that makes Space look weaker than it was.
+
+Checked at `office/retest-5` `3a41df9ce` (tests `b435ee23f`, `3e8bd7fdc`), game `3c907c0f7`, 26 Dec, park read to add 352: both new pages, the test code, the frame files, `GateInput.cs`, `MoveBody.cs`, all six stills, and the mends on the bank and gates pages. I ran no Unity.
+
+1. **The first "hang" of try 20 is a lost key too.** The focus goes to none at frame 8 and back to GameView at frame 191. Move.y is 0 from frame 192 to 461, which is 4.5 s of the 5 s hold. Before that he was creeping on his hands, not refused. So "the game took W (Move.y 1)" is not true for that one.
+2. **That changes the table.** From a hang where the game refused him, Space was tried twice: try 20's second Space, and try 21. It ended the hang both times (0.85 m then 3.03 m, and 0.70 m then 3.02 m). The Space that "did not free him" started from the lost-key stop.
+3. **The other ways off were real tries.** The game took W before each, and refused him. A, D, S, letting go of W and turning 45 degrees did not get him on toward home. W alone was held against the bank for up to 44 s in one place.
+4. **Nobody has shown that he can walk out of the water.** S moved him back 1.48 m in 2 s, still in water about 1.5 m deep. Then W took him to the same bank. Your ordered run must show him reaching dry ground or ice.
+5. **The 16 tries are one line walked 16 times.** Same start, same steps, and end places a few centimetres apart. "0 hangs on this line" is shown. The start is also 0.12 m east of the first run's, so the first hang's own line was not repeated.
+6. **The cause of a lost key can be read in the code.** `GateInput.cs` line 38 sends the keys only when a key changes or the mouse moves. When the focus changes, a held key is dropped and not sent again. So a walk steered by the mouse mends itself, and W held with a still mouse does not. In try 4 the loss starts at frame 1678, not 1680.
+7. **"In every other try Move.y is 1 the whole walk"** holds for tries 1 to 16. It does not hold for try 20.
+
+**Does an older pass rest on a held W?** A lost key makes him stand still. So it can fake a stop or a hang, and it can fake a pass only where the pass means "nothing happened".
+- Safe, because he moved: the six bank walks, the cw30 and cw39 runs that got home, and the bare-hand climbs that took hold and went up.
+- Safe, for another reason: the dead-keys tests (`CwProbeRetest64.cs`). They use their own keyboard, which sends its keys again on every editor update, and the walk after waking moved him.
+- In doubt: any "hung", "held" or "stood" with a still mouse and no Move logged. That includes the first hang at (23.2, 47.0).
+- In doubt: any "he did not take hold", "refused" or "nothing happened" with a held key, a still mouse and no proof that the key arrived. I found none among the passes I read, but I did not read all 38 test files that use this input.
+
+**Holds up:** 13 of 14 on by W alone at (23, 37.6), 7 to 8 m in 10 s; the refusal at `MoveBody.cs` 93 and 115; the depths at the stops; both page mends. The bank and gates pages now say what I asked for, and the wall breaker line is right.
+
+**Not checked:** the full Unity logs, and what changes the focus.
+
+**For the Lead:** add 351 says the west bank is not a block if he can walk out. By your rule in add 342, a jump did free him from the real hang, 2 of 2. The walk out is still not shown. The deep water stays your open question: the walk-in starts under 2.8 m of water.
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-5, the seed 2 snow bank walked up, and the page mends (Office)
 
 **PASS WITH NOTES.** No hang and no take-hold in six walks is true. But the six walks are only two lines at the place that matters, and none came nearer than 0.6 m to it.
 
