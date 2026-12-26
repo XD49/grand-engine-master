@@ -14,7 +14,7 @@ Two plain slabs of poured concrete stand face to face, one taller than the other
 - **The way up is open.** Nothing stops the player from walking up the stair of a running tower to the lookout. I have not designed a door or a guard. This does not fit the Lead's order to Systems, where he climbs it with climbing gear. The Lead decides; I change nothing before that.
 - **The blocks are heavier than the pictures.** The kit has no thin steel stair, so the block stair is concrete, 2 m wide, and closes the gap more. The foot goes down in steps, not in one clean slope.
 - **The dead tower differs between picture and blocks.** In the picture, big tilted pieces lie against the foot. The kit cannot tilt a block, so there they are 1 m steps. The picture promises a walk up, but in the blocks he must pull himself up twelve times. In the picture the platform reaches out past the gap; in the blocks it is a short stub. In the picture the tall slab is whole; in the blocks its top is bitten off. The kit also keeps a thin tooth of the low slab standing, because without it the upper landings would fall.
-- **The struck tower has no Codex picture.** You asked for five, so it is only on the sheet, with its light out. Nothing shows the flicker.
+- **The struck tower has no Codex picture.** You asked for five, so it is only on the sheet, with its light out. The sheet says "dead or flickering", but no picture shows the flicker.
 - **The lookout is drawn a little too big in picture 2,** and its ring cannot be seen in 1 and 2. Picture 3 is the one to follow.
 - **The lookout and the lamp on the sheet are stand-ins.**
 - **I have not placed a tower in a daughter yet.** A standing one needs 16 x 7 m of free ground inside the wall. A dead one covers 26 x 9 m with its fallen blocks.
@@ -49,6 +49,8 @@ Worked out from the 29 m block tower on flat ground, with my stand-in lamp. Syst
 | Old place, on the platform | 86 % | 68 % | 26 % |
 | **New place, on the arm** | **99 %** | **98 %** | **94 %** |
 
+- **The light is traced from the middle of the lamp.** From the front of its lens, 0.6 m farther out, the Checker gets 90, 78 and 48 % for the old place. The new place is the same from both points.
+- **The trace leaves out the rods and the lookout.** On a hill the numbers will differ.
 - Systems counted 85, 67 and 23 % for the old place, and the same as I did for the new one.
 - At the old place the slab hid the ground out to 32 to 101 m inside the watched part, and 115 m at worst outside it.
 
