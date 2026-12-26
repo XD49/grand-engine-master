@@ -1,4 +1,39 @@
-# Check: FIRE-WORDS-1, notes mended, and the small-fires gate read
+# Check: FIRE-WORDS-1, the small-fires gate, both notes mended
+
+**PASS by reading; not run.** At `fa41f152a` a fed fire that never flames ends normally and is judged, and every later count is judged too.
+
+Checked 26 Dec: the change since `d68cfcb96`. I ran no Unity.
+
+1. **The first count can be red although it is right.** If the fed wood goes out before the first count is read, the real time is negative, and a right "0 s" comes out as too long. This can only give a false red, not a false green.
+2. **Two limits are Coder 2's stand-ins, not the Lead's:** 5 s of promised flame for wood that never flames, and 10 s of slack for later counts.
+3. **Later counts are taken only while something flames.** Coder 2 says so.
+
+**Not proved:** everything the gate is for. The stick fire's cause is not known, and the words stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the small-fires gate before its run
+
+**PASS WITH NOTES, by reading.** The gate at `d68cfcb96` now has old fires and falling snow, the two things I missed. It has not run.
+
+Checked 26 Dec: `FireStickGate.cs`. I ran no Unity.
+
+1. **A fed fire that never flames ends in the wrong branch.** `OutAt` becomes -1, and the loop reads that as "not out yet". The round then waits the full 1500 s and the fire ends red, as "no measure". The line "the fed wood never flamed" cannot be reached. If it is mended, a count that promised flames there must not pass silently.
+2. **Later counts are printed, not judged.** The gate is red only for the first count of each fire. The words also go by every later count.
+
+**Holds up:** 8 fires in 3 rounds (1 m/s, 6 m/s, 6 m/s with the Snowfall weather's snow). Half are old and fed 2 s after their last flame. Each fire is burnt again with one left-out thing put back at a time.
+
+**What it can and cannot show:** if falling snow makes the count too long, that is a possible cause. The walk's log does not say if snow fell at 04:05. Coder 2 says the same.
+
+**For the Lead:** the count's copy knows neither falling snow nor roofs. The words stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, notes mended, and the small-fires gate read
 
 **PASS for the page, all five notes mended** (`6e2c02a78`). The words stay out of the play branch: the stick fire's cause is not known.
 
