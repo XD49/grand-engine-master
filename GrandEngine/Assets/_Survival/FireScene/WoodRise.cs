@@ -13,7 +13,8 @@ namespace GE.Survival.FireScene
     //   ANEW (the Lead 12-27): once a piece first sits over 1 cm inside another, its rise is counted from the height it had then, or from the lowest it
     //   has been since: a clean tip long before is not part of a push. One that began inside (risen under 1 mm by then) is counted from its lowest, as
     //   before. It starts over only when the piece lies at a new lowest: starting over at every touch would never count a slow push.
-    //   Weak side: a piece that rose cleanly, sank in and was then pushed out by 3 cm or less passes (WoodRiseTests says so).
+    //   Weak side: whatever the rise before was, it is cut. A piece that rose cleanly, sank in and was then pushed out by 3 cm or less passes; so does
+    //   one single lift that begins outside and gets over 1 cm inside on its way, up to 3 cm before and 3 after (WoodRiseTests shows both).
     //   NAMED: a pop a person has judged by eye to be the pile settling (the Lead 12-26: seed 2 branch 22, seed 4 branch 30). Let off only for
     //   that piece in that pile, and only if at least NamedOthers other pieces moved further than it rose, in the same window. Not a rule for
     //   anything else: 'others move too' alone let off real push outs (25 of 72 by the rule before CRIB-1).
@@ -92,9 +93,9 @@ namespace GE.Survival.FireScene
             string line = $"{who}: up {up:0.000} m in {took:0.00} s, ends {dA:+0.000;-0.000} / {dB:+0.000;-0.000} m, at most {k.Fast:0.00} m/s, the rest fell {(n - k.LowN < Back ? $"{k.Paid / Mathf.Max(1e-6f, cost):0.0} times what it took" : "not measured, its lowest is over 2.5 s back")}, at most {k.In:0.000} m inside another ({k.In0:0.000} as it began; {k.Shed:0.000} given back while it rose)";
             if (took <= FallS + 1e-3f && k.Fast <= FallMs && k.Paid >= cost && k.In <= FallInM) { Falls++; FallMax = Mathf.Max(FallMax, up); if (up > PopFailM && fell.Add(k.P)) FallEvents.Add(line); return; }
             Most(PopOf, k.P, up);
-            if (up > PopFailM && Named != null && Named(k.P) && n - k.LowN < Back && Moved(k, up, out string w0) >= NamedOthers) { NamedMax = Mathf.Max(NamedMax, up); if (named.Add(k.P)) NamedEvents.Add($"{line}; others that moved further than it rose: {w0}"); return; }
+            if (up > PopFailM && Named != null && Named(k.P) && n - k.LowN < Back && Moved(k, k.H - k.Low, out string w0) >= NamedOthers) { NamedMax = Mathf.Max(NamedMax, up); if (named.Add(k.P)) NamedEvents.Add($"{line}; others that moved further than it rose: {w0}"); return; }
             Pops++; if (up > PopMax) { PopMax = up; PopWho = who; }
-            if (up > PopFailM && told.Add(k.P)) Told.Add($"{line}; others that moved further than it rose: {(n - k.LowN < Far ? Others(k, up) : "window too long")}; it was at its lowest {t - k.LowT:0.00} s ago; {(k.DeepT < 0f ? "never over 1 cm inside another" : $"first over 1 cm inside another {k.DeepT:0.00} s after its lowest, when it had already risen {k.DeepUp:0.000} m")}; {k.H - k.Low:0.000} m over its lowest in all; up / inside as it rose: {k.InHow}");
+            if (up > PopFailM && told.Add(k.P)) Told.Add($"{line}; others that moved further than it rose: {(n - k.LowN < Far ? Others(k, k.H - k.Low) : "window too long")}; it was at its lowest {t - k.LowT:0.00} s ago; {(k.DeepT < 0f ? "never over 1 cm inside another" : $"first over 1 cm inside another {k.DeepT:0.00} s after its lowest, when it had already risen {k.DeepUp:0.000} m")}; {k.H - k.Low:0.000} m over its lowest in all; up / inside as it rose: {k.InHow}");
             if (popped.Add(k.P)) PopEvents.Add(line + (Context != null ? $" [last wakes: {Context(k.P)}]" : ""));
         }
         // weight times height the other pieces came down since this one was lowest (what burnt away meanwhile does not count as a fall)

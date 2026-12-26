@@ -63,6 +63,19 @@ namespace GE.Survival.FireScene.Tests
             float caught = -1f; var o = new System.Text.StringBuilder(); for (int mm = 1; mm <= 60; mm++) { var r = TipThenPushed(mm * 0.001f); if (r.fail && caught < 0f) caught = mm * 0.001f; if (mm % 5 == 0 || mm == 1 || mm > 27 && mm < 34) o.Append($" {mm} mm: {(r.fail ? "caught" : "PASSES")} (before 12-27 {(r.was ? "caught" : "passes")});"); if (caught > 0f) Assert.IsTrue(r.fail, $"{mm} mm passes though {caught * 1000f:0} is caught"); }
             Debug.Log($"RISE WEAK a clean tip of 5 cm, then sunk in and pushed out: caught from {caught * 1000f:0} mm;{o}"); Assert.That(caught, Is.InRange(0.030f, 0.032f), "the least push that is caught:" + o);
         }
+        // the Checker 12-27: one level lift without a pause, 0.5 cm inside at the start, 2 cm inside from beforeM on
+        (bool now, bool old, float counted) OneLift(float beforeM, float afterM)
+        {
+            Make(); var a = Log(0.4f); float deep = 0.005f, t = 0f; var now = new WoodRise { Inside = _ => deep }; var old = new WoodRise { Inside = _ => deep, Anew = false }; now.Start(new[] { a }); old.Start(new[] { a });
+            for (int i = 0; i < 50; i++) { t += 0.02f; now.Step(t, w.Pieces.Contains); old.Step(t, w.Pieces.Contains); }
+            foreach (float part in new[] { beforeM, afterM }) { for (int i = 0; i < 100; i++) { Up(a, part / 100f, part / 100f); t += 0.02f; now.Step(t, w.Pieces.Contains); old.Step(t, w.Pieces.Contains); } deep = 0.02f; }
+            return (now.Fail, old.Fail, now.PopOf.TryGetValue(a, out float v) ? v : 0f);
+        }
+        [Test]
+        public void TheWeakSideOneLiftThatGetsInsideOnItsWayLosesThePartBefore()
+        {
+            foreach (float after in new[] { 0.010f, 0.020f, 0.029f, 0.032f, 0.040f }) { var r = OneLift(0.029f, after); Debug.Log($"RISE WEAK one lift, 29 mm before it is inside and {after * 1000f:0} after: counted {r.counted * 1000f:0.0} mm, {(r.now ? "caught" : "PASSES")} (before 12-27 {(r.old ? "caught" : "passes")})"); Assert.IsTrue(r.old, "the old way"); Assert.AreEqual(after > 0.03f, r.now, $"29 mm before, {after * 1000f:0} after"); }
+        }
         [Test] public void ASlowPushOutIsStillCaught() { foreach (float s in new[] { 0.5f, 5f, 20f }) { var r = TipThenPushed(0.04f, 0f, s, 0f); Assert.IsTrue(r.was && r.fail, $"4 cm in {s} s, inside from the start"); Assert.AreEqual(0.04f, r.counted, 0.0005f); r = TipThenPushed(0.04f, 0f, s); Assert.IsTrue(r.fail, $"4 cm in {s} s after a tip"); } }
         [Test] public void APushAfterItSankBackIsCountedWhole() { var r = TipThenPushed(0.04f, 0.04f); Debug.Log($"RISE BACK tip 5 cm, back down 4, pushed 4: counted {r.counted:0.000} m, before 12-27 {(r.was ? "caught" : "HIDDEN")}"); Assert.IsTrue(r.fail); Assert.AreEqual(0.04f, r.counted, 0.001f); r = TipThenPushed(0.04f, 0f, 0.5f, 0.1f, 0.02f); Assert.IsTrue(r.fail, "it sank 2 cm further in, then was pushed 4"); Assert.AreEqual(0.04f, r.counted, 0.001f); }
 

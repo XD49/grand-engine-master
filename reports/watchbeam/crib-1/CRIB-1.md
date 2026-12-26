@@ -22,6 +22,11 @@ that are red or green included, is at x1. At x3 a pile thins and settles more sl
    FireScene folder, but only the tests use it. No rule and no limit of the game changes.
    - **Weak side:** a piece that rose cleanly, sank in and was then pushed out by about 3 cm or less passes; the old way caught it.
      `TheWeakSideACleanTipThenAPushUnderThreeCentimetresPasses` pushes 1 to 60 mm and prints from how many it is caught. By hand, not in the simulation.
+   - **And a wider one (the Checker): one single lift that begins outside and gets over 1 cm inside on its way loses the part before.** 2.9 cm before and
+     2.9 cm after, 5.8 in one go, passes. `TheWeakSideOneLiftThatGetsInsideOnItsWayLosesThePartBefore` shows it. Branch 22 of seed 2 is such a rise
+     (0.2 cm inside as it began, 3.4 while it rose): its old and new number must be read after the run, not only the colour.
+     It could be closed by starting anew only when the piece had stopped rising before it sank in, as branch 30 had for over 8 s. That is narrower than the ruling, so not built.
+   - The two named branches are still compared with their whole rise from the lowest, not with the smaller new one, so that exception gets no easier.
    - Three things kept strict: a piece that began inside (risen under 1 mm by then) is counted from its lowest as before; if it sinks further, it is counted from the
      lowest since; and the count does not start over at each touch, for then a slow push would never be caught (`ASlowPushOutIsStillCaught`, 4 cm in up to 20 s).
    - The old way runs beside the new one. The five piles print both numbers for every piece that rose over 2 cm, the 72 push outs for each pushed log.
