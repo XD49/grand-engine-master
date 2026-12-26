@@ -1,4 +1,30 @@
-# Check: OFFICE-RETEST-5 part 2, seed 2, on 3427b01ba (Office)
+# Check: OFFICE-RETEST-5 part 2, seed 3 (`42a0f4ac0`, game `3427b01ba`), and the mouse after he wakes
+
+**PASS WITH NOTES. The mouse bug is real by the code and by the runs.**
+
+Checked at: README and `s3_v2.txt` on `42a0f4ac0`; part 1's six run files; stills 01, 03 and 08 opened; code on `3c907c0f7`.
+
+1. **After he wakes, the mouse does not turn the view until a left click.** The Office's reading is right.
+   - The view turns only while the cursor is locked (`WalkerInput.cs:27`). Only a left click locks it there (`:26`). Switching the script off frees it (`:36`), and so does the old scene going away after a death.
+   - The first start switches it off and on (`CrashWatchRestart.cs:149` and `:153`). Nothing there locks the cursor again.
+   - Part 1: W and the mouse on, 9 of 9 controls walked and turned 0.0 degrees.
+2. **Part 2 shows it too, and the page does not say so.** "PROOF alive" before death 1: the view turned 27.7, 21.7 and 27.6 degrees (seeds 1, 2, 3). After deaths 1 and 2: 0.0 degrees, 6 of 6, while W walked him. The same test, the same devices.
+3. **A click during the black does not help.** The mouse buttons are set to zero while the keys are dead (`KeysFilter`). He must click after the black lifts, and nothing on the screen says so.
+4. **A batch gate can pass without the mend.** `CursorGate.Driven` counts as a locked cursor. The proof has to be a window run that reads the real `Cursor.lockState`, or the view turning with no click.
+5. **The view standing still in Alt+R's black proves nothing about the mouse.** The free cursor alone would explain it. This agrees with the seed 2 note.
+6. **"Nothing forced" and "W and the mouse" still stand on the page.** The log line reads "FORCED from here on, except in the deaths: his warmth and health held at 100". Already with the tester.
+
+Holds up: black 24.5 s and lifted ready; every lift 0.00 m from the first start's place; the beam 47 % in view as he wakes and 100 % once turned (stills 01, 03); F took the rifle with no prompt drawn; no game error counted.
+
+Not tested: the kindling prompt (no loose tree on seed 3); a left click after the lift, on its own; what else that first click does (a blow, a shot).
+
+For the Lead: add 325 already orders the mend before the first play. Points 3 and 4 are for that mend's proof.
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-5 part 2, seed 2, on 3427b01ba (Office)
 
 **PASS WITH NOTES.** The page matches the run lines and the stills. The false take prompt now has its proof.
 
@@ -21,7 +47,7 @@ Checked at `eb51e7d5a`, 26 Dec, park read to add 323: the seed 2 part of the pag
 
 ---
 
-## Older check
+### Older check
 
 ### Check: OFFICE-RETEST-5 part 2, seed 1, on 3427b01ba (Office)
 
