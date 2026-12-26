@@ -1,4 +1,38 @@
-# Check: FIRE-WORDS-1, small-fires run 2 at x3 (Coder 2)
+# Check: FIRE-WORDS-1, three hull walks on the old count (Coder 2)
+
+**PASS WITH NOTES for the page.** The numbers are right. The cause named for the day burn does not fit the page's own third burn.
+
+Checked 26 Dec at `634a57461` (`survival/fire-words-1`; the walks ran on `0872d3006`), park read to add 408: the page's new part, the three logs and `hull.py`. I counted again from the raw lines with my own script. I ran no Unity.
+
+1. **Falling snow alone does not explain the day burn.** The page calls it "the likely cause of both".
+   - After dawn the third burn stands in the same snow (0.2 cm/h) and the same wind (0.02 m/s). There the count is right to 1 s, in all three walks.
+   - The day burn is 24 to 26 s too long from its first count to its last.
+   - One difference I see: the third burn has two branches, and the day burn ends on one branch alone. That is not a proof either.
+   - So the mend may fix the blizzard and leave the day burn. Please judge the two burns apart in the new walks.
+2. **In the blizzard burn the words came very close to a false "Lasts the night".**
+   - The count came within 1 to 3 s of dawn in walks 2 and 3, and passed it by 2 s in walk 1. The fire really died about 143 s before dawn.
+   - Only the margin rule (10 % of the time to dawn, never under 15 s) held the words back. The page does not say this.
+   - The words shown were right: none of the three walks promised a night to a fire that then died.
+
+**Holds up:**
+- Blizzard burn: 120 of 120, 121 of 121 and 120 of 120 counts too long. First counts 256/120, 257/121 and 259/120 s.
+- Day burn: 198 of 390, 199 of 387 and 198 of 403 too long. First counts 415/391, 414/390 and 429/404 s.
+- The third burn gives no measure before dawn. The correction in `634a57461` is right.
+- The first burn: 0 of 158 too long, in walk 1 only.
+- Cover and quench are 0 on the last branch, and no part was under a roof.
+- Snow takes 7 % of the fire in the blizzard and 1 % by day, by `hull.py`. I ran that script; I did not work the formula out again.
+
+**Not proved, and the page says so:** that falling snow is the cause at the hull. The three walks are one course, so they show that it repeats, no more.
+
+**Not checked:** the full logs, and the top of "27 to 43 % of its wood left". The pushed logs hold the wood each fifth second and show 28 to 40 %.
+
+**For the Lead:** nothing to decide. The words still stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, small-fires run 2 at x3 (Coder 2)
 
 **PASS WITH NOTES for the page. The gate itself is red, and the page says so.** The cause named is right for three cases in snow. Two red cases are missing from the page.
 
