@@ -1,11 +1,15 @@
 # CRIB-1: the crib test and the "pop over 3 cm"
 
 Branch `survival/crib-1`. The stricter rule the Lead asked for is built. It hides no real push out, **but the test is still red**: seed 1 is now
-green, and seeds 2 and 4, green before, are red. The Lead keeps the strict rule in the branch (26 December). The two red branches are recorded and
-wait for the Lead's eye. Nothing merges before that. The game is not changed.
+green, and seeds 2 and 4, green before, are red. The Lead keeps the strict rule in the branch and has judged both red branches from the stills:
+both settle (26 December). They get two named exceptions; the code is written (9ce2795fe) and **not run yet**, so the numbers on this page are
+still without them. The game is not changed.
 
 ## Weak points first
 
+0. **One number does not fit the ruling on branch 30.** The Lead sees the top of the pile fall in and carry the branch. The five piles say the rest
+   of the pile came down 0.0 times what the branch's rise took, all added up; for branch 22 it is 42 times. Logs may have moved sideways, or some
+   up and some down. The run that measures how far each other log moved is queued. Nobody has judged the clips in motion yet, only the stills.
 1. **Seeds 2 and 4 are red and I cannot prove they are harmless.** They do not look like push outs (table below), but every number I tried
    either lets real push outs through or keeps these two red.
 2. **The last idea failed.** A piece pushed out of another gives depth back as it rises. Real push outs gave back 2.0 to 3.4 cm; the two branches
@@ -74,10 +78,22 @@ Clips are not in git. Times: `facts/clips.txt`.
 ![real, middle](stills/real_push_out_close_3.png)
 ![real, end](stills/real_push_out_close_6.png)
 
+The rises here are 0.1 cm smaller than in the table of the five piles. The rule counts from the lowest the piece has ever been; the clip takes the
+largest rise within 2.5 s and leaves out the slow creep before it.
+
+## The two named exceptions (written, not run)
+
+The Lead's condition: the rise happens while other logs of the same pile move in the same window. A log that rises with nothing else moving stays a
+jump and a bug. As a general rule this would hide real push outs: the two rules that asked only that others fall let off 25 and 43 of 72. So it is
+two names, not a rule: seed 2 branch 22 and seed 4 branch 30, in the crib test only. Even these are let off only if at least 3 other pieces moved
+further than the branch rose, in the same window. The 3 is my number. Otherwise the test is red again. The test prints which pieces moved and how far.
+
 ## Decided, and still open
 
 - Decided by the Lead: the strict rule stays in the branch; the crib test goes by it (`rise.Fail`). `Fire2RestGate` stays on the old rule.
-- Open: the Lead judges the two branches by eye. One that jumps is a bug; one that settles gets a named exception with its reason.
+- Decided by the Lead, from the stills: both settle. Branch 22: a log falls off the right side and it tips slowly. Branch 30: the top of the pile falls
+  in and carries it; from his eyes it cannot be seen.
+- Open: the run with the two exceptions, and the moves of the other logs round branch 30. If fewer than 3 moved further, the Lead looks again.
 
 ## Also changed, and not
 
