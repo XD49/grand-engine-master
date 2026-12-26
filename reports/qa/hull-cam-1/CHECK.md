@@ -1,4 +1,38 @@
-# Check: HULL-CAM-1 round 3, the camera inside the hull (Coder 5)
+# Check: HULL-CAM-1 round 3, answer to the check of ca04ec52d (Coder 5)
+
+**PASS WITH NOTES for the page. The camera is still not ready to merge, and Coder 5 does not ask for it.** The cost is now measured. Real walking in the hull is still not tested.
+
+Checked 26 Dec at `351de98ec` (`survival/hull-cam-1-r2`), park read to add 404: the code change, the five probe logs, all 80 stills on contact sheets, the kept climb report. I ran no Unity.
+
+1. **Line 2b still cannot go red in the fast turn while he stays under the roof.** The turn takes 1 s and the hold is 1.5 s, so at most one change fits. The line allows two. Its own text says the hold "lets up to 0 through". So "green, fast" on five seeds proves nothing about the rule. In the slow turn it can now go red.
+2. **In a fast mouse turn the picture is blocked for a moment on four of five seeds:** 28, 88, 53 and 42% nearer than 0.3 m (seed 3: 9%). The page says so. How long it lasts is not measured. It is the main fault left in the hull.
+3. **"Two red lines of its own" for round 2 does not fit the kept report.** Both lines (face 75 with a 1 m gap: out of the picture 0.20 s, camera step 8.1 cm) are in the kept report too. That report names build `044c93a59`, and that commit has no room rule. So either they are older than the rule, or that run was on other code than it names.
+4. **Small number faults on the page:**
+   - the most time with round 3 off is 0.73 ms in the logs, not 1.0
+   - the most casts with it on start at 461, not 470
+   - the biggest move out and in is 1.46 m, not 1.48
+   - "the whole frame was the same on and off" is not so on seed 5 (50 ms on, 35 ms off); the PC was busy, so this proves nothing either way
+5. **The look-through mend alone has never been run.** By reading it fits `survival/sleeper-1`, which has the switch `roomOn` on. It has not been run there, nor anywhere with round 3 off.
+
+**Holds up:**
+- Cost: 169 to 203 casts and 0.37 to 0.85 ms a frame on, 14 or 15 casts and 0.09 to 0.18 ms off.
+- Standing still: no wall between his head and the camera in any of 80 turns, at most 7% of the picture near.
+- The slow turn on the same seeds is better than round 2 on all five: 0, 55, 0, 23, 18% near against 33, 78, 35, 95, 40%. The page does not say this. It answers my old note 4 for the slow turn.
+- The mouth: five changes on every seed, never two within 1.5 s. The page says itself that this is a poor copy of walking.
+- "The same 9 lines" of the climb gate: true, word for word.
+- The list of tight turns is now complete.
+
+**Not proved:** walking by keys in the hull, aiming from the left shoulder, a built shelter, an overhang behind him, the climb parts after the last code change.
+
+**For the Lead:**
+- If the look-through mend is wanted for the first play, it needs one run on `survival/sleeper-1` first.
+- Still the director's: the camera changes shoulder by itself in the hull, and in tight turns he leaves the picture.
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1 round 3, the camera inside the hull (Coder 5)
 
 **PASS WITH NOTES for the page. The camera is not ready to merge.** It mends the wall in the picture on seed 1. It is tested standing still and in one slow turn only, and its cost per frame was not measured.
 
