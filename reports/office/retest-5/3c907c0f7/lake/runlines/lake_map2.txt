@@ -1,0 +1,15 @@
+LAKE73 OFFICE-RETEST-5 the lake, seed 2, part map; game 3c907c0f7; test Lake73
+LAKE73 the first start: he stands at (7.00, -14.21, -129.90); warmth 100, health 100, wet 0.00; clock T 1250 s of a 1800 s cycle (night), daylight 0.00, air -17.0 C (the clock is NOT set)
+LAKE73 a sleeper at (-281.7, 90.4), 363 m from the crash
+LAKE73 a sleeper at (108.3, 220.4), 365 m from the crash
+LAKE73 a sleeper at (-261.7, -449.6), 418 m from the crash
+LAKE73 sleeper 1 (the nearest) at (-281.7, 90.4); MinWalkIce 0.05 m (thinner ice is open water: he walks on the bed)
+LAKE73 water body 1: box x -571..-34, z -376..73; level -27.49; frozen by its kind: True
+LAKE73 water body 2: box x -5..220, z 269..376; level -17.05; frozen by its kind: True
+LAKE73 water body 4: box x -106..9, z -202..-87; level -28.37; frozen by its kind: True
+LAKE73 water body 6: box x 145..213, z 268..336; level -18.27; frozen by its kind: True
+LAKE73 river frozen (some of it): True
+LAKE73 DEEP PLACE 1 (seed 2): middle (-151, -29), 21576 m2 deeper than 1.2 m, deepest 5.04 m at (-68, -116); 0 m from the straight way; born ice over it 0.000..0.300 m (part open)
+LAKE73 DEEP PLACES within 60 m of the straight way crash-sleeper 1, seed 2: 1
+LAKE73 errors logged 0
+LAKE73 RESULT the lake, seed 2, part map: done; game 3c907c0f7

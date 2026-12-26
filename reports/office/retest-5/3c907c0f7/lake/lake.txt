@@ -1,0 +1,199 @@
+OFFICE-RETEST-5 the lake, seed 1, part all; game 3c907c0f7; test Lake73
+the first start: he stands at (6.97, 17.60, -130.06); warmth 100, health 100, wet 0.00; clock T 1250 s of a 1800 s cycle (night), daylight 0.00, air -17.0 C (the clock is NOT set)
+a sleeper at (28.2, 230.5), 361 m from the crash
+a sleeper at (298.2, 210.5), 448 m from the crash
+a sleeper at (-351.8, -249.5), 378 m from the crash
+sleeper 1 (the nearest) at (28.2, 230.5); MinWalkIce 0.05 m (thinner ice is open water: he walks on the bed)
+water body 0: box x -15..181, z -347..103; level 13.06; frozen by its kind: True
+water body 1: box x 132..200, z 5..73; level 12.14; frozen by its kind: True
+river frozen (some of it): True
+DEEP PLACE 1 (seed 1): middle (50, -39), 11500 m2 deeper than 1.2 m, deepest 5.23 m at (38, -180); 0 m from the straight way; born ice over it 0.000..0.300 m (part open)
+DEEP PLACES within 60 m of the straight way crash-sleeper 1, seed 1: 1
+after the click: clock T 1254 s of a 1800 s cycle (night), daylight 0.00, air -17.1 C
+lake_map_start.csv: x 0..45, z 25..80, 1 m: 1661 wet cells; deepest OPEN water inside (15..31, 38..52): 4.78 m at (28, 52); ice 0.000..0.300 m; cells with walkable ice (>= 0.05) 1210, open 451; cells where the live ice differs from the born ice: 275
+DEPTH picture (columns x 0..45 left to right, rows north to south): . dry, 1 under 0.5 m, 2 0.5-1.2, 3 1.2-1.7, 4 1.7-3, 5 over 3 m
+z  80 .....................................111112222
+z  79 ...................................11222222233
+z  78 ...................................11222222333
+z  77 ..................................112222223334
+z  76 .................................1122233333444
+z  75 ............................111122233344444444
+z  74 .........................122222223344444444445
+z  73 ......................112223333344444444555555
+z  72 .................11222223344444444455555555555
+z  71 ................122223334444444445555555555555
+z  70 ...............1223333444444555555555555555555
+z  69 ..............12233444444455555555555555555555
+z  68 ..............12233444444455555555555555555555
+z  67 ..............12233444444455555555555555555555
+z  66 ..............12234444444555555555555555555555
+z  65 ..............12334444445555555555555555555555
+z  64 .............222344444455555555555555555555555
+z  63 .............223344444555555555555555555555555
+z  62 .............223444445555555555555555555555555
+z  61 ............2223444555555555555555555555555555
+z  60 ............2224445555555555555555555555555555
+z  59 .11111......3334445555555555555555555555555555
+z  58 111111......3334445555555555555555555555555555
+z  57 1111111.....3333445555555555555555555555555555
+z  56 1111111......333444555555555555555555555555555
+z  55 11111111.....333444445555555555555555555555555
+z  54 111111111.....33344444555555555555555555555555
+z  53 11111111111...33344444455555555555555555555555
+z  52 111111111111...3334444445555555555555555555555
+z  51 1111111111111..3334444445555555555555555555555
+z  50 1111111111111..3333444445555555555555555555555
+z  49 1111111111111..3333444445555555555555555555555
+z  48 1111111111111...333444445555555555555555555555
+z  47 1111111111111...333334444555555555555555555555
+z  46 11111111111111..333333444555555555555555555555
+z  45 11111111111111...33333344455555555555555555555
+z  44 111111111111111...3333334455555555555555555555
+z  43 111111111111111....333334445555555555555555555
+z  42 1111111.......11......333445555555555555555555
+z  41 11....................223444555555555555555555
+z  40 .......................22444555555555555555555
+z  39 .......................22444555555555555555555
+z  38 .......................22344555555555555555555
+z  37 .......................22344555555555555555555
+z  36 .......................12344455555555555555555
+z  35 ........................2344455555555555555555
+z  34 ........................1244444555555555555555
+z  33 ........................1234444455555555555555
+z  32 .........................234444455555555555555
+z  31 .........................234444455555555555555
+z  30 .........................234444455555555555555
+z  29 .........................234444455555555555555
+z  28 .........................224444445555555555555
+z  27 .........................123444445555555555555
+z  26 .........................123444445555555555555
+z  25 ..........................23444444555555555555
+
+ICE picture (live): . dry, o open (no ice), t thin (< 0.05, not walkable), i 0.05-0.15, I 0.15 or more
+z  80 .....................................iiiiiiIII
+z  79 ...................................iiiiIIIIIII
+z  78 ...................................iiiIIIIIIII
+z  77 ..................................iiiIIIIIIIII
+z  76 .................................iiIIIIIIIIIII
+z  75 ............................iiiiiIIIIIIIIIIIII
+z  74 .........................iiiIIIIIIIIIIIIIIIIII
+z  73 ......................iiiIIIIIIIIIIIIIIIIIIIII
+z  72 .................iiiiiiIIIIIIIIIIIIIIIIIIIIIII
+z  71 ................iiiiiIIIIIIIIIIIIIIIIIIIIIIIII
+z  70 ...............iiiiIIIIIIIIIIIIIIIIIIIIIIIIIII
+z  69 ..............oiiiiIIIIIIIIIIIIIIIIIIIIIIIIIII
+z  68 ..............oiiiiiiiiIIIIIIIIIIIIIIIIIIIIIII
+z  67 ..............ooiiiiiiiiiIIIIIIIIIIIIIIIIIIIII
+z  66 ..............ooiiiiiiiiiiiIIIIIIIIIIIIIIIIIII
+z  65 ..............ooiiiiiiiiiiiiIIIIIIIIIIIIIIIIII
+z  64 .............oooiiiiiiiiiiiiiIIIIIIIIIIIIIIIII
+z  63 .............ooooiiiiiiiiiiiiiIIIIIIIIIIIIIIII
+z  62 .............ooooooooiiiiiiiiiiIIIIIIIIIIIIIII
+z  61 ............oooooooooooiiiiiiiiiIIIIIIIIIIIIII
+z  60 ............oooooooooooooiiiiiiiIIIIIIIIIIIIII
+z  59 .iiooo......ooooooooooooooiiiiiiiIIIIIIIIIIIII
+z  58 iiiooo......ooooooooooooooiiiiiiiIIIIIIIIIIIII
+z  57 iiooooo.....oooooooooooooooiiiiiiiIIIIIIIIIIII
+z  56 iiooooo......oooooooooooooooiiiiiiIIIIIIIIIIII
+z  55 iooooooo.....oooooooooooooooiiiiiiIIIIIIIIIIII
+z  54 ioooooooo.....ooooooooooooooiiiiiiiIIIIIIIIIII
+z  53 ioooooooooo...oooooooooooooooiiiiiiIIIIIIIIIII
+z  52 iooooooooooo...ooooooooooooooiiiiiiIIIIIIIIIII
+z  51 ioooooooooooo..ooooooooooooooiiiiiiIIIIIIIIIII
+z  50 ioooooooooooo..ooooooooooooooiiiiiiIIIIIIIIIII
+z  49 ioooooooooooo..ooooooooooooooiiiiiiIIIIIIIIIII
+z  48 ioooooooooooo...oooooooooooooiiiiiiIIIIIIIIIII
+z  47 ioooooooooooo...ooooooooooooiiiiiiiIIIIIIIIIII
+z  46 iooooooooooooo..ooooooooooooiiiiiiIIIIIIIIIIII
+z  45 iioooooooooooo...oooooooooooiiiiiiIIIIIIIIIIII
+z  44 iiooooooooooooo...oooooooooiiiiiiiIIIIIIIIIIII
+z  43 iiioooooooooooo....oooooooiiiiiiiIIIIIIIIIIIII
+z  42 iiioooo.......oo......ooooiiiiiiiIIIIIIIIIIIII
+z  41 ii....................oooiiiiiiiIIIIIIIIIIIIII
+z  40 .......................ooiiiiiiiIIIIIIIIIIIIII
+z  39 .......................oiiiiiiiIIIIIIIIIIIIIII
+z  38 .......................oiiiiiiIIIIIIIIIIIIIIII
+z  37 .......................oiiiiiIIIIIIIIIIIIIIIII
+z  36 .......................oiiiiIIIIIIIIIIIIIIIIII
+z  35 ........................iiiIIIIIIIIIIIIIIIIIII
+z  34 ........................iiIIIIIIIIIIIIIIIIIIII
+z  33 ........................oiIIIIIIIIIIIIIIIIIIII
+z  32 .........................iIIIIIIIIIIIIIIIIIIII
+z  31 .........................iIIIIIIIIIIIIIIIIIIII
+z  30 .........................iIIIIIIIIIIIIIIIIIIII
+z  29 .........................iIIIIIIIIIIIIIIIIIIII
+z  28 .........................iIIIIIIIIIIIIIIIIIIII
+z  27 .........................iIIIIIIIIIIIIIIIIIIII
+z  26 .........................iIIIIIIIIIIIIIIIIIIII
+z  25 ..........................iIIIIIIIIIIIIIIIIIII
+
+STRAIGHT WAY in water from 175 to 204 m from the crash (enters at (17.3, 44.6)): deepest 3.19 m, born ice 0.000 m at its thinnest (open water somewhere)
+STRAIGHT WAY crash (7.0, -130.1) -> sleeper 1 (28.2, 230.5), 361 m: deepest water on it 3.19 m at 189 m (18.1, 58.6); nearest it comes to the lake's water (15..31, 38..52): 0.4 m
+FORCED (part 1 walks and the ways out): placed at each start; warmth held at 70+ and health 85+; the clock NOT set
+   try 1 from the north: land -> on ice at (28.00, 13.14, 75.18), 9.8 m from the start; water level 13.06 (feet +0.08), live depth 0.00, live ice 0.051, born depth 0.27, born ice 0.073; Move.y 1.0, focus GameView
+   try 1 from the north: on ice -> in the water at (27.59, 13.11, 55.45), 29.5 m from the start; water level 13.06 (feet +0.05), live depth 0.37, live ice 0.048, born depth 5.04, born ice 0.052; Move.y 1.0, focus GameView
+   try 1 from the north: reached the deepest point (27.25, 8.45, 52.66); water level 13.06 (feet -4.61), live depth 4.66, live ice 0.000, born depth 4.66, born ice 0.037
+WALK IN 1 from the north (start (28.0, 85.0), the shore at (28.0, 75.0)): ended in the water at (27.25, 8.45, 52.66); 2 changes
+   try 2 from the east: land -> on ice at (97.00, 13.12, 52.00), 0.0 m from the start; water level 13.06 (feet +0.06), live depth 0.00, live ice 0.300, born depth 5.23, born ice 0.300; Move.y 0.0, focus GameView
+WALK IN 2 from the east (start (97.0, 52.0), the shore at (87.0, 52.0)): ended on ice at (33.91, 13.12, 52.00); 1 changes
+   try 3 from the south: land -> on ice at (28.00, 13.13, 15.36), 9.4 m from the start; water level 13.06 (feet +0.08), live depth 0.00, live ice 0.056, born depth 0.11, born ice 0.077; Move.y 1.0, focus GameView
+   try 3 from the south: on ice -> in the water at (27.68, 13.11, 45.54), 39.5 m from the start; water level 13.06 (feet +0.05), live depth 0.23, live ice 0.051, born depth 4.18, born ice 0.053; Move.y 1.0, focus GameView
+   try 3 from the south: reached the deepest point (27.25, 8.58, 51.34); water level 13.06 (feet -4.48), live depth 4.54, live ice 0.000, born depth 4.54, born ice 0.035
+WALK IN 3 from the south (start (28.0, 6.0), the shore at (28.0, 16.0)): ended in the water at (27.25, 8.58, 51.34); 2 changes
+   try 4 from the west: land -> in the water at (5.00, 11.55, 52.00), 0.0 m from the start; water level 11.97 (feet -0.43), live depth 0.47, live ice 0.000, born depth 0.47, born ice 0.016; Move.y 0.0, focus GameView
+   try 4 from the west: in the water -> land at (11.61, 12.14, 52.00), 6.6 m from the start; water level 11.98 (feet +0.16), live depth 0.04, live ice 0.000, born depth 0.00, born ice 0.000; Move.y 1.0, focus GameView
+   try 4 from the west: land -> in the water at (14.31, 13.06, 52.00), 9.3 m from the start; water level 13.06 (feet +0.01), live depth 0.96, live ice 0.000, born depth 1.54, born ice 0.000; Move.y 1.0, focus GameView
+   try 4 from the west: reached the deepest point (27.00, 8.59, 52.01); water level 13.06 (feet -4.46), live depth 4.52, live ice 0.000, born depth 4.52, born ice 0.033
+WALK IN 4 from the west (start (5.0, 52.0), the shore at (15.0, 52.0)): ended in the water at (27.00, 8.59, 52.01); 3 changes
+DEEPEST he walks to: 4.52 m at (27.0, 52.0) (walked in from (5.0, 52.0)); the deepest born point is (28, 52) at 4.78 m
+dry snow beside: (18.0, 36.4), 18 m from the deep place
+MEASURE dry snow at (18.00, 13.06, 36.42): FORCED at its start: wet 0, warmth 100 and health 100 (the first start's values); then NOT held, no keys, 60 s; clock T 1390 s of a 1800 s cycle (night), daylight 0.00, air -20.4 C
+   dry snow  0 s: wet 0.00, warmth 100.0, health 100.0, felt -33.3 C (wet -15.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow  5 s: wet 0.00, warmth 93.6, health 100.0, felt -18.4 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow 10 s: wet 0.00, warmth 87.1, health 100.0, felt -18.4 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow 15 s: wet 0.00, warmth 80.7, health 100.0, felt -18.5 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow 20 s: wet 0.00, warmth 74.4, health 100.0, felt -18.6 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow 25 s: wet 0.00, warmth 68.0, health 100.0, felt -18.6 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow 30 s: wet 0.00, warmth 61.8, health 100.0, felt -18.7 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow 35 s: wet 0.00, warmth 55.7, health 100.0, felt -18.8 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow 40 s: wet 0.00, warmth 49.3, health 100.0, felt -18.8 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow 45 s: wet 0.00, warmth 42.7, health 100.0, felt -18.9 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow 50 s: wet 0.00, warmth 35.9, health 100.0, felt -19.0 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow 55 s: wet 0.00, warmth 29.1, health 100.0, felt -19.0 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+   dry snow 60 s: wet 0.00, warmth 22.7, health 100.0, felt -19.1 C (wet -0.0), dying False; water 0.00 m; head no water; camera no water; fog True RGBA(0.205, 0.236, 0.257, 1.000) 0.0500; Move.y 0.0, focus GameView
+MEASURE the deep place at (27.00, 8.58, 52.01): FORCED at its start: wet 0, warmth 100 and health 100 (the first start's values); then NOT held, no keys, 60 s; clock T 1430 s of a 1800 s cycle (night), daylight 0.00, air -21.3 C
+   the deep place  0 s: wet 0.00, warmth 100.0, health 100.0, felt -32.7 C (wet -7.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.206, 0.237, 0.258, 1.000) 0.0503; Move.y 0.0, focus GameView
+   the deep place  5 s: wet 1.00, warmth 89.1, health 100.0, felt -37.1 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.220, 0.253, 0.275, 1.000) 0.0551; Move.y 0.0, focus GameView
+   the deep place 10 s: wet 1.00, warmth 77.9, health 100.0, felt -34.2 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.234, 0.269, 0.292, 1.000) 0.0599; Move.y 0.0, focus GameView
+   the deep place 15 s: wet 1.00, warmth 67.0, health 100.0, felt -34.2 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.247, 0.284, 0.309, 1.000) 0.0647; Move.y 0.0, focus GameView
+   the deep place 20 s: wet 1.00, warmth 56.0, health 100.0, felt -34.3 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.261, 0.300, 0.326, 1.000) 0.0695; Move.y 0.0, focus GameView
+   the deep place 25 s: wet 1.00, warmth 44.9, health 100.0, felt -34.3 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.275, 0.316, 0.344, 1.000) 0.0744; Move.y 0.0, focus GameView
+   the deep place 30 s: wet 1.00, warmth 33.6, health 100.0, felt -34.4 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.289, 0.333, 0.362, 1.000) 0.0793; Move.y 0.0, focus GameView
+   the deep place 35 s: wet 1.00, warmth 22.4, health 100.0, felt -34.4 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.303, 0.349, 0.379, 1.000) 0.0842; Move.y 0.0, focus GameView
+   the deep place 40 s: wet 1.00, warmth 10.3, health 100.0, felt -38.6 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.318, 0.366, 0.398, 1.000) 0.0893; Move.y 0.0, focus GameView
+   the deep place 45 s: wet 1.00, warmth 0.0, health 96.0, felt -39.1 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.333, 0.382, 0.416, 1.000) 0.0943; Move.y 0.0, focus GameView
+   the deep place 50 s: wet 1.00, warmth 0.0, health 76.4, felt -39.6 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.347, 0.399, 0.434, 1.000) 0.0993; Move.y 0.0, focus GameView
+   the deep place 55 s: wet 1.00, warmth 0.0, health 56.4, felt -39.7 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.349, 0.401, 0.436, 1.000) 0.1000; Move.y 0.0, focus GameView
+   the deep place 60 s: wet 1.00, warmth 0.0, health 36.5, felt -39.7 C (wet -15.0), dying False; water 4.52 m; head -2.67 m to the surface; camera -2.29 m to the surface; fog True RGBA(0.349, 0.401, 0.436, 1.000) 0.1000; Move.y 0.0, focus GameView
+WAY OUT 8 (back: S 1 s, the mouse 180 deg, W): NOT out in 45 s: at (14.38, 12.74, 52.15), water 1.19 m, refused True; refused at (14.97, 11.56, 51.98) after 38.3 s (slope 31 deg, water 1.53); Space taps from there, 13 taps
+WAY OUT 9 (W to the north shore): NOT out in 45 s: at (23.20, 9.13, 59.78), water 3.98 m, refused False; refused at (25.63, 8.44, 57.07) after 10.7 s (slope 25 deg, water 4.68); Space taps from there, 68 taps
+WAY OUT 10 (W to the east shore): NOT out in 45 s: at (27.36, 8.94, 52.56), water 4.68 m, refused True; refused at (27.28, 8.50, 52.06) after 1.8 s (slope -1 deg, water 4.61); Space taps from there, 86 taps
+WAY OUT 11 (W to the south shore): NOT out in 45 s: at (25.26, 11.18, 42.97), water 2.51 m, refused True; refused at (25.68, 10.11, 44.10) after 22.3 s (slope 26 deg, water 3.04); Space taps from there, 45 taps
+WAY OUT 12 (W to the west shore): OUT on dry ground at (14.36, 13.17, 51.01) in 43.6 s; refused at (15.33, 11.56, 51.71) after 40.6 s (slope 28 deg, water 1.54); Space taps from there, 6 taps
+later: clock T 1619 s of a 1800 s cycle (night), daylight 0.00, air -24.8 C
+lake_map_later.csv: x 0..45, z 25..80, 1 m: 1661 wet cells; deepest OPEN water inside (15..31, 38..52): 4.78 m at (28, 52); ice 0.000..0.300 m; cells with walkable ice (>= 0.05) 1210, open 451; cells where the live ice differs from the born ice: 275
+stills 'first': clock T 1619 s of a 1800 s cycle (night), daylight 0.00, air -24.8 C (as the clock ran, not set)
+still under_water_first.png: him at (27.27, 8.51, 52.03), facing 90 deg; the camera at y 10.69, -2.36 m to the water's surface; water level 13.06 (feet -4.55), live depth 4.60, live ice 0.000, born depth 4.60, born ice 0.036
+still shore_to_lake_first.png: him at (24.56, 13.34, 22.20), facing 7 deg; the camera at y 15.52, no water under the camera; no water
+still way_meets_water_first.png: him at (16.90, 12.75, 38.65), facing 3 deg; the camera at y 14.93, no water under the camera; no water
+stills 'day': clock T 600 s of a 1800 s cycle (day), daylight 1.00, air -12.0 C (FORCED: the clock set for this still)
+still under_water_day.png: him at (27.29, 8.51, 52.02), facing 90 deg; the camera at y 10.69, -2.37 m to the water's surface; water level 13.06 (feet -4.55), live depth 4.61, live ice 0.000, born depth 4.61, born ice 0.036
+still shore_to_lake_day.png: him at (24.56, 13.34, 22.20), facing 7 deg; the camera at y 15.52, no water under the camera; no water
+still way_meets_water_day.png: him at (16.90, 12.75, 38.65), facing 3 deg; the camera at y 14.93, no water under the camera; no water
+stills 'night': clock T 1500 s of a 1800 s cycle (night), daylight 0.00, air -22.8 C (FORCED: the clock set for this still)
+still under_water_night.png: him at (27.29, 8.51, 52.02), facing 90 deg; the camera at y 10.69, -2.37 m to the water's surface; water level 13.06 (feet -4.55), live depth 4.61, live ice 0.000, born depth 4.61, born ice 0.036
+still shore_to_lake_night.png: him at (24.56, 13.34, 22.20), facing 7 deg; the camera at y 15.52, no water under the camera; no water
+still way_meets_water_night.png: him at (16.90, 12.75, 38.65), facing 3 deg; the camera at y 14.93, no water under the camera; no water
+COUNT: tries 12, not valid (lost key) 0
+errors logged 0
+RESULT the lake, seed 1, part all: done; game 3c907c0f7

@@ -15,19 +15,20 @@
 
 ## 1. The Stop70 try 4 hang: most likely a lost key, not the game
 
-- In 16 tries from the same start and line, **0 hangs in the channel.**
+- In 16 tries from the same start and line, **0 hangs in the channel.** The 16 tries are one line repeated, not 16 different ways.
   - The start is 0.12 m east of Stop70's, because the sleeper's place was taken from the game this time.
 - Try 4 here shows how a key is lost, at the stop (23.07, 36.02):
   - frame 1677: the focused editor window changes from none to GameView;
-  - from frame 1680 on, the walker's Move.y is 0 while the test still holds W, and he stands;
+  - from frame 1678 on, the walker's Move.y is 0 while the test still holds W, and he stands;
   - KeysDead False, timeScale 1, held False, nothing refused.
-  - In every other try Move.y is 1 the whole walk except the first frame.
+  - In tries 1 to 16 apart from try 4, Move.y is 1 the whole walk except the first frame. This does not hold for try 20 (see section 2).
 - Stop70 did not log the walker's Move, so its hang cannot be proved the same. It looks the same: 0.00 m in 10 s with nothing ahead. A Space and then W pressed anew got him going.
 - What changed the focus is not known. No one touched the screen.
 
 ## 2. A real hang, by the game: the lake's west bank (try 20, line −8 m)
 
-- At (15.3–17.1, 44.99–48.74), in 1.43–1.53 m of water.
+- **Correction (Checker, 12-26):** try 20's first "hang", at (15.3, 48.7), is a lost key too: focus none at frame 8, GameView at frame 191, Move.y 0 from frame 192 to 461. So the first Space row below did not start from a refusal.
+- The real hangs are at (15.7–17.1, 44.99–46.86), in 1.43–1.53 m of water.
 - The game took W (Move.y 1, GameView, KeysDead False, timeScale 1).
 - **The body refused the step**: MoveBody refused True, speed share 0.00, slope ahead 32–36°, fall 41–47°, Rock or FrozenSoil. He asked 0.00 m/s and got 0.00 m/s.
   - Before that he was on his hands at 0.07 m/s, then refused.
@@ -45,7 +46,8 @@
 | Space (second time) | 0.85 m | 3.03 m in 3.5 s | yes, went on |
 
 - Try 21, the same line: hung at (15.30, 48.74) and went on by W alone, 1.11 m in 5 s. Then hung at (15.74, 46.86) and went on after one Space (0.70 m, then 3.02 m in 2.0 s).
-- By the 1 m rule no way off counts as free; Space ended the hang in 2 of 3 tries.
+- By the 1 m rule no way off counts as free. From a hold where the game refused him, Space ended it 2 of 2 (try 20's second Space, and try 21). The first Space row started from the lost key, not from a refusal.
+- The cause of the lost key: GateInput.cs line 38 (the game's file, Assets/_Survival/Loop/Editor) sends keys only when a key changes or the mouse moves, so after a focus change a held key is not sent again while the mouse is still. From Lake73 on, my tests send the held keys again on every update.
 - The east line (+8 m) is on ice: 2 of 2 went through with no hang.
 
 ## 3. The stop at (23, 37.6) is a slow wade, not a block

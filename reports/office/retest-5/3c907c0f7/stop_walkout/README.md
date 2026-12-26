@@ -15,15 +15,17 @@ The nearest dry ground is **1.0 m straight ahead**, up the bank he is held on. N
 
 | Way | Valid tries | Result |
 |---|---|---|
-| 1. S 1 s, the mouse 180°, W (back the way he came) | 3 of 3 | **Out.** 10 m away from the hold in **14.4 s**. The 14.4 s includes the S second and the turn second. |
-| 2a. The mouse 90° west, W | 3 of 3 (+1 not valid) | **Held for good.** 0.0 m in 30 s. Facing west the slope reads 46° and MoveBody still refuses. |
+| 1. S 1 s, the mouse 180°, W (back the way he came) | 3 of 3 | 10 m away from the hold in **14.4 s** (the S second and the turn second included), **but still in the water**: 2.51 m deep at (16.65, 56.77), on the bed of the open strip. Not out by this test's 10 m rule. See the lake page for a walk that ends on dry ground. |
+| 2a. The mouse 90° west, W | 3 of 3 (+1 not valid) | **Refused again on a steeper slope (46°).** 0.0 m in 30 s; MoveBody still refuses. Not "held for good": the other ways get him out from the same place. |
 | 2b. The mouse 90° east (toward the ice), W | 3 of 3 (+1 not valid) | **Not out.** He walks 10.9 m east along the lake bottom into deeper water (3.9 m). He is then refused again at (26.65, 45.89) facing a 22° rise (fall 34°), not on ice. He is still under water at 30 s. |
 | 3. Space tapped every 0.5 s with W held, up to 15 s | 3 of 3 | **Out.** Up the bank and out of the water: 3 m on toward home in **2.9 s** (6 taps), at about (15.0, 43.8). |
 
 - "Not valid" means Move went to 0 while the test held W (the lost key on a focus change). Two tries were lost this way, one in 2a and one in 2b. Each was run again.
 - My first Space run (run1, tries 8–10, `run1_back_west/out8–10`) pressed nothing. The test called `GateInput.Down`, which only reads a key. That was my mistake. Those three tries show "not up" and **do not count**. `run2_space/` is the fixed run.
 
-So the only way that leaves him held for good is turning 90° to the west. A player who is held there can still get out with S and walking back, or with Space.
+So turning 90° to the west is refused again on a steeper slope. From the same hold, Space gets him up the bank and onto dry ground. S and walking back takes him away from the bank but along the bed of the open water, still in 2.5 m at 10 m.
+
+**Later (the lake run, Lake73):** from the deepest open water at (27.0, 52.0), walking west with W ends on dry ground at (14.4, 51.0) in 43.6 s. The bank refused him at (15.3, 51.7) and 6 Space taps took him up. The "back" way (also west there) reached the same bank but was not out in its 45 s.
 
 ## Harm under water (from the code)
 
@@ -32,6 +34,7 @@ There is no breath and no drowning at 3c907c0f7.
 - Water makes him wet. Water 1.2 m deep or more soaks him fully (`wetFullDepth` 1.2).
 - Fully wet feels 15 °C colder (`wetChillC` 15, SnowRig.cs:302). That is the only harm, and it comes through warmth.
 - Nothing touches health directly. In this test warmth and health were held (FORCED), so the chill was not measured (warmth is closed).
+- Measured later in the lake run, not held, at night: under 4.52 m his warmth goes 100 → 0 in about 45 s, and then health falls about 20 every 5 s (36.5 at 60 s). On dry snow beside it in the same night, warmth is 22.7 at 60 s and health stays at 100. See `../lake/`.
 
 ## How it looks under water
 
