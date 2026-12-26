@@ -1,4 +1,49 @@
-# Check: HULL-CAM-1 round 4, walking by keys and the fast turn (Coder 5)
+# Check: HULL-CAM-1 round 5, the shoulder hold and what stops him (Coder 5)
+
+**PASS WITH NOTES for the shoulder mend. The cause on seed 1 is not proved. The camera is still not ready to merge.**
+
+Checked at `a7a6eef38` (`survival/hull-cam-1-r2`), 27 December, park read to add 476. I read the page r5-1 to r5-7, both code changes, the four logs and the movement rules. There are no stills in this round, and I ran no Unity.
+
+1. **The hands rule does not explain a stop of 6 s on seed 1.** Page r5-5 says he moves less than 0.3 m in 6 s because he goes on hands.
+   - By the rule's own numbers (`MoveRules.Hands`, `HandsMapShare`) he covers about 0.97 m over the map in 6 s at 46 degrees, and 0.74 m at 49. Both are over 0.3 m.
+   - The 12 m a minute on the page is the rate at 42 degrees. At 49 it is 8.5.
+   - Two things could still make it true: he was exhausted, or the body read 50 degrees or more and was refused. The probe prints neither his stamina nor `Hands` nor `Refused`.
+2. **Three of the six stops on seed 1 are on the way in, where the floor goes down.** The floor 0.4 m ahead is 0.07 to 0.10 m lower. The hands rule asks for a slope going up along his way (`MoveBody.cs`, `steep`), so it should not hold him there. Something else does.
+3. **"With nothing in front of him at any height" is wrong for two of the six stops.** In leg 1 the wedge is 0.31 m ahead at 0.35 m up. In leg 4 a swarm machine ("swarm hit 1") is 0.70 m ahead. The page does not name the swarm as a possible cause.
+4. **On seed 1 the straight walk arrives, 2 of 2 ends.** The page leaves this out. So the mouth can be walked on seed 1, and the rig's way is the one that fails there. On seeds 3 and 4 it is the other way round.
+5. **"The director would find it as a slow crawl on hands" is not shown.** The free climber's slope switch is on in this branch (`FreeClimbSettings.asset`, `slope: 1`), and its code says "no crawl" from that angle. Nobody has watched what he does there.
+6. **"Most of it falls in the legs where he hangs" has no number behind it.** The same line (r5-6) says the time was not split by leg. The 4.18 s blocked stretch is therefore open.
+7. **"More often than before" is not a like-for-like count.** Round 4 had 4, 4, 1 and 1 changes, but on a straight walk with fewer arrivals. Only seed 2 arrived 6 of 6 both times: 4 then, 5 now. The page should not leave the reader thinking the mend caused it.
+8. **The page says the fast turns were not run again, but all four logs hold them.** Either they ran before the mend, or the page is wrong. If they ran after it, seed 2 is weak: 15 frames in three turns against 65 for round 2.
+9. **The camera's biggest move in one frame is not on the page.** With round 3 on it is 0.56, 0.78, 0.93 and 0.48 m on seeds 1 to 4. With round 2 it is 1.43, 0.65, 0.89 and 0.88 m.
+
+## Holds up
+
+- The hold: 7, 5, 11 and 5 changes, the shortest gaps 1.50, 1.52, 1.49 and 3.98 s. In the code no path but a respawn or a reset changes the shoulder before the hold is over.
+- Line 2d can go red. It judges only when there are two changes or more, so three of the four straight walks say nothing.
+- Eleven changes in 32.4 s on seed 3, one every three seconds.
+- Seeds 2, 3 and 4 reach 6 of 6 in both forms. Seed 1 reaches 2 and 4 of 6, and line 2e is red.
+- Seeds 3 and 4: the hull wall stands in front of him on the straight line, 0.34 to 0.54 m away.
+- The blocked times and the wall times in r5-6.
+- The way search passes steps of 0.3 m on a 0.25 m grid and does not ask for the slope (`WayOnFootR`).
+
+## Not proved
+
+- What stops him on seed 1.
+- The climb parts after the mend, which the page itself names as most worth a run.
+- Seed 5, and more than one run a seed.
+- From before: the look-through mend alone on `survival/sleeper-1`, aiming from the left shoulder, a built shelter, an overhang.
+
+## For the Lead
+
+- The hold you ordered is done. The restless shoulder on seed 3 is not mended.
+- Do not send the wedge or the way search to Art or Coder 3 on this page alone. One more run on seed 1 that prints stamina, `Hands`, `Refused` and the climber's state at the stop would name the cause.
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1 round 4, walking by keys and the fast turn (Coder 5)
 
 **PASS WITH NOTES for the page. The camera is still not ready to merge.** The tables match the logs. Three things in the logs are not on the page.
 
