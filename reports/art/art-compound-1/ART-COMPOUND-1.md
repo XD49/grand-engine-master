@@ -16,11 +16,11 @@ The second version is kept in `v02/`, the first in `v01/`.
 
 **The fortress**
 
-1. **The ceiling of the boss room breaks the 3 m rule.** It spans up to 25 x 20 m. If the rule counted there, 1,262 blocks of the fortress would fall. My earlier test missed this, so it is also wrong in the compounds I sent before. My test now lets this one ceiling pass on purpose. Two ways out: about 25 more pillars in the room, or a machine beam that reaches further. My pick is the beam, because pillars fill the boss's floor.
+1. **The ceiling of the boss room breaks the 3 m rule.** It spans up to 25 x 20 m. If the rule counted there, 1,262 blocks of the fortress would fall. The compounds have the same fault: about 250 blocks on seeds 1 and 2, and 240 on seed 3, by the Checker's count. My earlier test missed this. My test now lets this one ceiling pass on purpose. Two ways out: about 25 more pillars in the room, or a machine beam that reaches further. My pick is the beam, because pillars fill the boss's floor.
 2. **Posts cost a lot.** 28,457 of the 68,877 blocks are posts, 41 %. The second version, cut into the hill, had 37,309 blocks in all.
-3. **The posts are far longer than Systems proposes.** The longest is 34 m and the mean is 14 m. SYS-POSTS-1 calls a free post over 8 m very weak and asks for steps of about 5 m. Mine are 15, 17 and 30 m high. The foundation block Systems plans for later, or more and lower terraces, would fit better. I have built neither.
-4. **The open space under the floors is new.** A man can walk in there between the posts. No lamp, eye or ear stands there, and I did not search for a way up from it. Nobody has decided if it is a hiding place or a way to attack.
-5. **Breaking a post is not tested.** I do not know how much falls when one goes.
+3. **The terraces are much deeper than Systems proposes.** They are 18 to 35 m deep up the slope. SYS-POSTS-1 asks for about 7 m at 35 degrees, or foundation blocks. I have built neither. The piers themselves pass its length rule, because columns side by side tie each other. 78 of the 2,045 columns stand alone and break it: 63 of them are over 8 m, the longest 32 m (the Checker's count).
+4. **The open space under the floors is new.** A man can walk in there between the posts. No lamp, eye or ear stands there. With the three gates shut the Checker found no way up from it on foot. Climbing was not counted. Nobody has decided if it is a hiding place or a way to attack.
+5. **Breaking a post is counted on paper only, not in a game.** The Checker took out 25 single columns, one at a time: nothing fell in 18 cases, 3 blocks at most. Of 25 whole piers, nothing fell in 4 cases. The worst were 108 blocks for a pier of up to 8 columns, and 537 for one joined group of 63.
 6. **There is one fortress, and I placed its stations by hand.** The compounds come from a seed. A second fortress would look the same.
 7. **Nothing is built between flat ground and 35 degrees except two small test buildings.** They are on the ART-KIT-2 page.
 8. **It has 8 buildings, not 11.** This is Systems' smallest plant. Breaking belongs in the loading yard, the parts store in the joining hall and the cold yard in the waking house. Their machines are not drawn inside those three yet.
@@ -89,7 +89,7 @@ The closed room under the melt hall. The furnace foot stands in it. The hall abo
 From the side, on a 35 degree slope, with almost no fog. The man at the bottom is 1.8 m.
 ![fortress from the side](fortress_side.jpg)
 
-The same from above. Uphill is up in this picture.
+The same from above, with almost no fog. Uphill is up in this picture.
 ![fortress from above](fortress_above.jpg)
 
 From below at eye height, with half the usual fog. The rail comes in on its own posts at the left. The gate steps climb the front.
@@ -108,13 +108,14 @@ Under the second terrace, among the posts, looking down the hill. Also half the 
 - **Size:** 70 x 109 m on the map, without the rail and the gate steps. The outer wall is 354 m long.
 - **Posts:** piers of 2 x 3 blocks, every 6 m across and every 5 m up the hill. 398 more posts stand under walls that needed them.
 - **Steps:** a flight of one-block steps on posts leads from the snow to the main gate.
+- **No snow under a roof.** The ground is bare earth under every block, also under the rail and the gate steps.
 - **No digging.** Only the feet of posts and walls go into the ground. The posts go in 0.7 to 1.6 m, measured at the shallow edge of each block.
 - **It works as a foundry.** The hot metal falls a terrace at a time: down a throat in the tall wall to the casting hall, and on. The charge should go up once, by the lift.
 - **He goes up against the metal.** One covered stair leads to each terrace. The melt house is 347 m of walking from the snow below the gate.
 - **Few ways in:** the main gate, the rail gate, and one low drain he must crouch through. The drain is the short way: 215 m to the melt house from just inside it.
 - **Its own security:** 11 lamps, 5 eyes and 4 ears.
 
-**Tests passed, with the boss room's ceiling let through:** all doors reached on foot, boss room reached, next station at most about 4 % seen from a door, no block cut into the hill beyond its foot, no post column without ground, nothing else hangs out more than 3 m.
+**Tests passed, with the boss room's ceiling let through:** all doors reached on foot, boss room reached, next station at most about 4 % seen from a door, no block cut into the hill beyond its foot, no post column without ground, nothing else hangs out more than 3 m. Before the test the build takes away 102 roof and wall blocks that hung out too far.
 
 ## How the ground picks the form
 
@@ -190,10 +191,10 @@ A post stands about every 26 m along the wall. The posts carry lamp, eye, lamp, 
 - Both pipes and all masts are there.
 - The boss room is reached and has a whole ceiling.
 - The wall is whole except at the gates.
-- Nothing hangs in the air. This test missed the ceiling of the boss room, see weak point 1.
+- Nothing hangs in the air. This is not true yet: the test missed the ceiling of the boss room, see weak point 1.
 - There is a raised walk.
 
-**Result on seeds 1 to 40:** all 40 end in a layout with no fault.
+**Result on seeds 1 to 40:** all 40 end in a layout with no fault, apart from the ceiling of the boss room.
 - The long side is 240 to 256 m.
 - It takes retries. 8 of the 40 passed their first full build. In total 268 finished layouts were thrown away, 266 of them because a pipe found no way.
 - From a door, at most 14 % of the next station's outside is seen. In the smaller version it was 9 %.

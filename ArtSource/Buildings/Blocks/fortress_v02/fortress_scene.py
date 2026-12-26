@@ -29,19 +29,19 @@ def land(W):                                                             # the s
             if (x, y) not in dug: F.append((v(x, y), v(x+1, y), v(x+1, y+1), v(x, y+1)))
     cen = [((vs[f[0]][0]+.5)//1, (vs[f[0]][1]+.5)//1) for f in F]; mesh(vs, F, [[(0, 0)]*4]*len(F), [MATS["snow"], flat("packed", (.40, .41, .425))], [1 if c in W.inside and c not in W.E else 0 for c in cen], smooth=True, name="ground")      # inside the wall the snow is trodden and full of soot
     q = 900; mesh([(x0-q, y0-q, 0), (x1+q, y0-q, 0), (x1+q, y0+.2, 0), (x0-q, y0+.2, 0), (x0-q, y1-.2, 0), (x1+q, y1-.2, 0), (x1+q, y1+q, 0), (x0-q, y1+q, 0), (x0-q, y0, 0), (x0+.2, y0, 0), (x0+.2, y1, 0), (x0-q, y1, 0), (x1-.2, y0, 0), (x1+q, y0, 0), (x1+q, y1, 0), (x1-.2, y1, 0)], [(0, 1, 2, 3), (4, 5, 6, 7), (8, 9, 10, 11), (12, 13, 14, 15)], [[(0, 0)]*4]*4, [MATS["snow"]], name="far ground")
-def hill(W):                                                             # the slope as it was found, also under the floors; the trodden snow of the yards lies on the floors
+def hill(W):                                                             # the slope as it was found. Under any block the ground is bare earth: a roof keeps the snow off everything below it (world rule); the trodden snow of the yards lies on the floors
     idx = {}; vs = []; F = []; mi = []; NEAR = {(x+a, y+b) for x, y in W.E|W.piers for a in ran(-1, 2) for b in ran(-1, 2)}
     def v(x, y, z, k):
         if (x, y, k) not in idx: idx[x, y, k] = len(vs); vs.append((x, y, z))
         return idx[x, y, k]
-    under = lambda x, y: ft.XL < x <= ft.XR and ft.YF < y <= 104
-    g = lambda x, y: ft.out_(x, y)+(.05 if under(x, y) else (.40 if (x, y) in NEAR else .22)*wob(x, y)); C4 = ((0, 0), (1, 0), (1, 1), (0, 1))
+    roof = {k[:2] for k in W.G}; under = lambda x, y: all((x+a, y+b) in roof for a in (-1, 0) for b in (-1, 0))            # a corner is bare if the four cells round it are covered
+    g = lambda x, y: ft.out_(x, y)+(.05+.08*wob(x, y) if under(x, y) else (.40 if (x, y) in NEAR else .22)*wob(x, y)); C4 = ((0, 0), (1, 0), (1, 1), (0, 1))
     for x in range(-180, 250):
-        for y in range(-150, 240): F.append(tuple(v(x+a, y+b, g(x+a, y+b), "o") for a, b in C4)); mi.append(1 if under(x, y) and under(x+1, y+1) else 0)
+        for y in range(-150, 240): F.append(tuple(v(x+a, y+b, g(x+a, y+b), "o") for a, b in C4)); mi.append(2 if (x, y) in roof else 0)
     for x, y in W.yard:
         z = ft.lev(y)
         if (x, y, z) not in W.G and (x, y, z-1) in W.G: F.append(tuple(v(x+a, y+b, z+.03+.10*wob(x+a, y+b), z) for a, b in C4)); mi.append(1)
-    mesh(vs, F, [[(0, 0)]*4]*len(F), [MATS["snow"], flat("packed", (.40, .41, .425))], mi, smooth=True, name="hill")
+    mesh(vs, F, [[(0, 0)]*4]*len(F), [MATS["snow"], flat("packed", (.40, .41, .425)), flat("bare earth", (.13, .12, .115))], mi, smooth=True, name="hill")
     q = 1500; mesh([(x, y, ft.out_(x, y)+.02) for x, y in ((-q, -q), (q, -q), (q, q), (-q, q))], [(0, 1, 2, 3)], [[(0, 0)]*4], [MATS["snow"]], name="far hill")
 def caps(W):                                                             # snow lying on every level top that is open to the sky; none near open heat
     G = W.G; top = {}; hot = [k for k, (t, a) in G.items() if t == "Basin" and a == "hot" and k[2] > 0]
