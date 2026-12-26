@@ -6,7 +6,7 @@
 
 ## In short
 
-- **98 questions wait, in 15 groups.** 78 can be asked now. 20 should wait until he has played or driven.
+- **101 questions wait, in 15 groups.** 79 can be asked now. 22 should wait until he has played or driven.
 - **If he has time for one group only, it is A.** Those four lines are the three matters that hold up the most work.
 - **He can say "yes to B" and take all my picks in B.** Or he names only the lines he wants different.
 
@@ -17,7 +17,7 @@
 | **C.** Daughters: what is in them | 7 | Later |
 | **D.** What stays won, and his nights at home | 4 | Second |
 | **E.** The dead and their loot | 6 | Second |
-| **F.** What brings a raid | 5 | Second |
+| **F.** What brings a raid | 6 | Second |
 | **G.** How many places, and what the other ones give | 8 | Second |
 | **H.** The scout tower | 6 | Second |
 | **I.** Posts and roofs | 6 | Second |
@@ -26,7 +26,7 @@
 | **L.** Gear in tier 1 | 5 | Second |
 | **M.** Water | 7 | Later |
 | **N.** The tumble | 1 | Second |
-| **O.** After he has played or driven | 20 | Not now |
+| **O.** After he has played or driven | 22 | Not now |
 
 ## Weak points first
 
@@ -35,7 +35,7 @@
 3. **Which three hold up the most work is my reading.** Only the foundation block has work that is written down as waiting: Art's fortress with variants. The other two hold up building on paper: the rail near a daughter, and her raid and boss.
 4. **None of this may be built before he has played the combined world.** So a late answer costs planning, not code.
 5. **Many pictures are number sheets, not views of the game.** Several lines share one picture. For the wind under a roof and for the sticks (I5, I6) no real picture exists, so I name the nearest one.
-6. **Some picks bend something he decided.** Each such line says so: A3, A4, B1, B2, B5, C2, D4, E1, F1, F2, I2, I3, L1, M2, O8, O17, O19.
+6. **Some picks bend something he decided.** Each such line says so: A3, A4, B1, B2, B5, B6, C2, D4, E1, F1, F2, F3, H1, H5, I2, I3, J1, K1, L1, M2, O8, O9, O17, O19, O20.
 7. **SYS-DAUGHTER-1, SYS-DAUGHTER-2 and THE-DEAD-1 still treat every daughter as running.** On their pictures, read "a running daughter".
 
 ## The three that hold up the most work
@@ -50,7 +50,7 @@
 
 These need a word from the Lead, not from the director, before the cards go out.
 
-1. **May he build on ground steeper than 35 degrees?** The decision list says "anything". My page SYS-POSTS-1 picked no limit for him, and 35 only for what the world builds. If the list is right, my pick falls away and nothing needs asking. I left it out of the groups.
+1. **May he build on ground steeper than 35 degrees?** He was never asked. His 35 degrees of 26 December were about the daughters. My pick on SYS-POSTS-1 is no limit for him. If the Lead wants it asked, it goes into group I.
 2. **Two lines on SYS-LANDMARKS-1 are held back by the Lead,** and I keep them out: number 4, mending the rail wakes a daughter, and number 11, a daughter without rail that runs on her masts.
 3. **The number tables.** ATTENTION-1 has 7 numbers, RAID-CURVE-2 has 10, THE-DEAD-1 has 12 and SYS-DAUGHTER-1 has 8. I do not ask them one by one. One sentence is enough: "We start with these numbers and change them after you play."
 4. **The tumble.** The link is switched on only after the spot (20.2, -229.0) on seed 1 is checked. **Whoever builds it must not charge a tumble that ends in deep water.**
@@ -126,7 +126,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 
 | No. | Question | My pick | What changes for him | Picture | Page |
 |---|---|---|---|---|---|
-| E1 | **May scavengers carry loot off by day?** | Yes. Against it: you said that loot lies until night. With my numbers they take 52 of 84 bodies by dark if he lets them. | He must loot soon, or fight them for it. | [see](../../systems/raid-tables-1/THE-DEAD-1_picture.png) | [THE-DEAD-1](../../systems/raid-tables-1/THE-DEAD-1.md) |
+| E1 | **May scavengers carry loot off by day?** | Yes. Against it: you said that loot lies until night, and the same day that scavenger robots could try to loot too. With my numbers they take 52 of 84 bodies by dark if he lets them. | He must loot soon, or fight them for it. | [see](../../systems/raid-tables-1/THE-DEAD-1_picture.png) | [THE-DEAD-1](../../systems/raid-tables-1/THE-DEAD-1.md) |
 | E2 | **Is loot safe for at least 5 minutes, also at dusk?** | Yes. Against it: after a late fight the hauler misses bodies that night. | He always has time to pick up the best. | [see](../../systems/sys-daughter-1/SYS-DAUGHTER-1_picture.png) | [SYS-DAUGHTER-1](../../systems/sys-daughter-1/SYS-DAUGHTER-1.md) |
 | E3 | **May scavengers take things he dropped outside his home?** | Yes. He gets them back when he kills them. Against it: he can lose a load he only put down. | He does not leave good things lying about. | [see](../../systems/sys-daughter-1/SYS-DAUGHTER-1_picture.png) | [SYS-DAUGHTER-1](../../systems/sys-daughter-1/SYS-DAUGHTER-1.md) |
 | E4 | **Can he not fight the night hauler?** | Right, not in tier 1. Against it: he can only watch it take his loot. | He hides and lets it pass. | [see](../../systems/raid-tables-1/THE-DEAD-1_picture.png) | [THE-DEAD-1](../../systems/raid-tables-1/THE-DEAD-1.md) |
@@ -135,7 +135,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 
 ## F. What brings a raid
 
-*Ask: second. 5 questions.* Say "yes to F" to take all my picks.
+*Ask: second. 6 questions.* Say "yes to F" to take all my picks.
 
 ![What brings a raid](../../systems/raid-tables-1/ATTENTION-1_picture.png)
 
@@ -143,9 +143,10 @@ These need a word from the Lead, not from the director, before the cards go out.
 |---|---|---|---|---|---|
 | F1 | **Can a scout that finds his home fire still bring a raid?** | No. Two of your rules clash. On 24 December: a scout may. On 25 December: camping at home never raises attention. I follow the newer one. Against it: home gets safer. | Raids start only from what he does outside. | [see](../../systems/raid-tables-1/ATTENTION-1_picture.png) | [ATTENTION-1](../../systems/raid-tables-1/ATTENTION-1.md) |
 | F2 | **Must he get 100 m away from a thawing core before hiding ends the raid?** | Yes, while its fire burns. Against it: it changes your 30 and 60 seconds near a core. | He cannot pause a siege from behind the next wall. | [see](../../systems/raid-tables-1/ATTENTION-1_picture.png) | [ATTENTION-1](../../systems/raid-tables-1/ATTENTION-1.md) |
-| F3 | **Is shooting free while a raid runs?** | Yes. Against it: a loud and a quiet fight cost the same. | He is never punished for defending himself. | [see](../../systems/raid-tables-1/ATTENTION-1_picture.png) | [ATTENTION-1](../../systems/raid-tables-1/ATTENTION-1.md) |
+| F3 | **Is shooting free while a raid runs?** | Yes. Against it: "a lot of shooting" is on your own list of what raises attention. This narrows it to shooting while no raid runs. | He is never punished for defending himself. | [see](../../systems/raid-tables-1/ATTENTION-1_picture.png) | [ATTENTION-1](../../systems/raid-tables-1/ATTENTION-1.md) |
 | F4 | **Does exploring only make the light come looking, and bring no machines before it finds him?** | Yes. Against it: he can cross open land unpunished if he dodges the light. | He always gets one chance to hide. | [see](../../systems/raid-tables-1/ATTENTION-1_picture.png) | [ATTENTION-1](../../systems/raid-tables-1/ATTENTION-1.md) |
-| F5 | **May a level 1 raid be escaped in 10 seconds?** | Yes. Against it: the first raids can feel too small. | A small raid, a short escape. | [see](../../systems/raid-tables-1/RAID-CURVE-2_picture.png) | [RAID-CURVE-2](../../systems/raid-tables-1/RAID-CURVE-2.md) |
+| F5 | **Does each new lock of the Watcher's light add 10 to the wanted number?** | Yes, to try. Against it: one mistake while he hides costs him 5 to 10 s more. | He cannot sprint and rest in the open until he is free. | [see](../../systems/sys-watch-1/SYS-WATCH-1_sheet.png) | [SYS-WATCH-1](../../systems/sys-watch-1/SYS-WATCH-1.md) |
+| F6 | **May a level 1 raid be escaped in 10 seconds?** | Yes. Against it: the first raids can feel too small. | A small raid, a short escape. | [see](../../systems/raid-tables-1/RAID-CURVE-2_picture.png) | [RAID-CURVE-2](../../systems/raid-tables-1/RAID-CURVE-2.md) |
 
 ## G. How many places, and what the other ones give
 
@@ -158,7 +159,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 | G1 | **Are 12 running, 6 crippled and 6 dead daughters right to start with?** | Yes. These are the Lead's numbers. Against it: nobody has played them. | Half of the daughters are full fights. | [see](../../systems/sys-landmarks-1/SYS-LANDMARKS-1_sheet.png) | [LD-DENSITY-1](../../level/ld-density-1/README.md) |
 | G2 | **Are 10 natural landmarks, 8 scavenger nests and 6 rebel bases right to start with?** | Yes. Also the Lead's numbers. Against it: on 12 lands only 8 or 9 natural ones find a good place. | There is something to find between the daughters. | [see](../../level/ld-density-1/layers_maps.png) | [LD-DENSITY-1](../../level/ld-density-1/README.md) |
 | G3 | **36 old wrecks, or 12?** | 36. This is the Level Designer's pick, and I follow it. Against it: the longest climbs stay just as empty. | The longest empty stretch of a middle walk is 10 minutes, not 14, on a clear day. | [see](../../level/ld-density-1/walk_before_after.png) | [LD-DENSITY-1](../../level/ld-density-1/README.md) |
-| G4 | **Must both daughter types of a tier be nearer than any type of the next tier?** | Yes. It is built so on the study lands. Still Lake now lies 2.0 km from home, not 2.9, and comes before tier 2 on all 49. Against it: 147 daughters of 1,176 stand on weaker ground, not 123. | He never meets a harder boss first because it is nearer. | [see](../../level/foundry-rules-1/order_mended.png) | [FOUNDRY-RULES-1](../../level/foundry-rules-1/README.md) |
+| G4 | **You decided that he meets bosses in order of distance. How strict is that: must both daughter types of a tier be nearer than any type of the next tier?** | Yes, strict. It is built so on the study lands. Still Lake now lies 2.0 km from home, not 2.9, and comes before tier 2 on all 49. Against it: 147 daughters of 1,176 stand on weaker ground, not 123. The softer way: only the first type of a tier must come before the next tier. | He never meets a harder boss first because it is nearer. | [see](../../level/foundry-rules-1/order_mended.png) | [FOUNDRY-RULES-1](../../level/foundry-rules-1/README.md) |
 | G5 | **Does only cast steel give metal, and concrete stones?** | Yes, 1 metal for 10 seconds with the pickaxe. Against it: a huge wall that gives only stones may look odd. | He picks what to take apart. | [see](../../systems/sys-landmarks-1/SYS-LANDMARKS-1_sheet.png) | [SYS-LANDMARKS-1](../../systems/sys-landmarks-1/SYS-LANDMARKS-1.md) |
 | G6 | **Do raid machines and nest machines fight each other?** | Yes, but later. It costs the most code. Against it: until then they walk past each other. | One day he can lead a raid into a nest. | [see](../../systems/sys-landmarks-1/SYS-LANDMARKS-1_sheet.png) | [SYS-LANDMARKS-1](../../systems/sys-landmarks-1/SYS-LANDMARKS-1.md) |
 | G7 | **Does he learn a recipe by carrying a mould home to the bench?** | Yes. It needs no words. Against it: it weighs 100, all the way. | A dead daughter is worth a trip. | [see](../../art/art-compound-1/state_dead.jpg) | [SYS-LANDMARKS-1](../../systems/sys-landmarks-1/SYS-LANDMARKS-1.md) |
@@ -172,11 +173,11 @@ These need a word from the Lead, not from the director, before the cards go out.
 
 | No. | Question | My pick | What changes for him | Picture | Page |
 |---|---|---|---|---|---|
-| H1 | **Is its light orange, or white?** | Orange, so that white always means the Watcher. Against it: you liked white best for a spotlight. | He knows by the colour who is looking. | [see](../../art/art-scout-1/6_lamp_on_arm.jpg) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
+| H1 | **Is its light orange, or white?** | Orange, so that white always means the Watcher. Against it: you liked white best for a spotlight. You also said that a coloured light looks off there, and that you would not understand what it means. | He knows by the colour who is looking. | [see](../../art/art-scout-1/6_lamp_on_arm.jpg) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
 | H2 | **Does he go up by an open stair, or only with climbing gear?** | The stair. Against it: gear would make the tower a prize for later. | He can go up from the first day. | [see](../../art/art-scout-1/5_kit_sheet_v02.jpg) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
 | H3 | **May he bring it down by cutting its foot?** | Yes. Against it: then he needs to go up only for the map piece. | A second way to deal with it. | [see](../../systems/sys-tower-1/SYS-TOWER-1_sheet.png) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
 | H4 | **Does a tower that he took stay his?** | A lone one yes. One on a running daughter only until dawn. Against it: lone ones are never a danger again. | He clears the wild for good, but not her walls. | [see](../../systems/sys-tower-1/SYS-TOWER-1_sheet.png) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
-| H5 | **May a tower start a raid by itself?** | No. It sends a patrol and adds up to 20 attention. Against it: a careless player pays little. | Being seen is a warning, not a disaster. | [see](../../systems/sys-tower-1/SYS-TOWER-1_sheet.png) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
+| H5 | **May a tower start a raid by itself?** | No. It sends a patrol and adds up to 20 attention. Against it: a careless player pays little. And an open camp in its sight raises attention too, while you said that camping never does. | Being seen is a warning, not a disaster. | [see](../../systems/sys-tower-1/SYS-TOWER-1_sheet.png) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
 | H6 | **Up to 10 lone towers and 8 on daughters?** | Yes. Against it: counted on the study lands only. | He meets about one on each walk to a running daughter. | [see](../../art/art-scout-1/2_lone_in_fog.jpg) | [SYS-TOWER-1](../../systems/sys-tower-1/SYS-TOWER-1.md) |
 
 ## I. Posts and roofs
@@ -218,7 +219,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 
 | No. | Question | My pick | What changes for him | Picture | Page |
 |---|---|---|---|---|---|
-| K1 | **Are these six prices right to start with?** | Yes. Bench: 4 thin dead wood. Chest: 10 sticks, 24 places, no weight limit. Sledge: 4 logs and 6 reeds. Crashed plane: 8 metal. Charger: 1 shell plate. Against it: none is played. | He can make a bench at once and a chest right after it. | [see](../../systems/craft-1/CRAFT-1_sheet.png) | [CRAFT-1](../../systems/craft-1/CRAFT-1.md) |
+| K1 | **Are these six prices right to start with?** | Yes. Bench: 4 thin dead wood. Chest: 10 sticks, 24 places, no weight limit. Sledge: 4 logs and 6 reeds. Crashed plane: 8 metal. Charger: 1 shell plate. Against it: your rule of 18 December is "bench costs sticks", and thin dead wood is not sticks. The game takes thin dead wood today. None of the six is played. | He can make a bench at once and a chest right after it. | [see](../../systems/craft-1/CRAFT-1_sheet.png) | [CRAFT-1](../../systems/craft-1/CRAFT-1.md) |
 | K2 | **Does a chest behind a wall count for the bench?** | Yes, within 5 m. Against it: it looks a little like magic. | He may put chests in another room. | [see](../../systems/craft-1/CRAFT-1_chest.png) | [CRAFT-1](../../systems/craft-1/CRAFT-1.md) |
 | K3 | **May building take from chests too?** | Yes, within 5 m of the piece he sets. Against it: he may use up what he saved. | He does not carry wood from the chest to the wall. | [see](../../systems/craft-1/CRAFT-1_chest.png) | [CRAFT-1](../../systems/craft-1/CRAFT-1.md) |
 | K4 | **When raiders break a chest, does it spill?** | Yes, nothing is lost. Against it: a raid on his home costs less. | He picks it all up again. | [see](../../systems/craft-1/CRAFT-1_chest.png) | [CRAFT-1](../../systems/craft-1/CRAFT-1.md) |
@@ -266,7 +267,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 
 ## O. After he has played or driven
 
-*Ask: not now. 20 questions.* Say "yes to O" to take all my picks.
+*Ask: not now. 22 questions.* Say "yes to O" to take all my picks.
 
 ![After he has played or driven](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png)
 
@@ -280,7 +281,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 | O6 | **Does the first turret wait until he can mine coal?** | Yes. Against it: he defends by hand for longer. | His first turret works well. | [see](../../systems/sys-demand-1/SYS-DEMAND-1_sheet.png) | [SYS-DEMAND-1](../../systems/sys-demand-1/SYS-DEMAND-1.md) |
 | O7 | **Is a crate the next thing to haul with?** | Yes. Against it: one more thing to build. | The sledge can bring coal home. | [see](../../systems/sys-carry-1/SYS-CARRY-1_sheet.png) | [SYS-CARRY-1](../../systems/sys-carry-1/SYS-CARRY-1.md) |
 | O8 | **Do machines that cannot reach him leave?** | Yes. Against it: you liked fighting from high ground. | A cliff top wins time, not the fight. | [see](../../systems/sys-climb-1/SYS-CLIMB-1_sheet.png) | [SYS-CLIMB-1](../../systems/sys-climb-1/SYS-CLIMB-1.md) |
-| O9 | **Is the pilot's suit torn, so that he must mend it?** | Yes. Against it: one more day before the high ground. | He made his own way up. | [see](../../systems/sys-clothes-craft-1/SYS-CLOTHES-CRAFT-1_sheet.png) | [SYS-CLOTHES-CRAFT-1](../../systems/sys-clothes-craft-1/SYS-CLOTHES-CRAFT-1.md) |
+| O9 | **Is the pilot's suit torn, so that he must mend it?** | Yes. Against it: it changes the first trip up that you approved. That was two days, and this makes it three. | He made his own way up. | [see](../../systems/sys-clothes-craft-1/SYS-CLOTHES-CRAFT-1_sheet.png) | [SYS-CLOTHES-CRAFT-1](../../systems/sys-clothes-craft-1/SYS-CLOTHES-CRAFT-1.md) |
 | O10 | **May a rock or a pond hold nothing?** | Yes. Against it: he may look in vain. | Bags and crates always hold something. | [see](../../systems/sys-small-finds-1/SYS-SMALL-FINDS-1_sheet.png) | [SYS-SMALL-FINDS-1](../../systems/sys-small-finds-1/SYS-SMALL-FINDS-1.md) |
 | O11 | **Do stairs cost 3 sticks, as in the game now?** | Yes. Against it: dearer than a floor. | Nothing changes. | [see](../../systems/sys-cost-1/SYS-COST-1_sheet.png) | [SYS-COST-1](../../systems/sys-cost-1/SYS-COST-1.md) |
 | O12 | **Does a cold engine need time to start?** | Yes, 25 s cold and 5 s warm. Against it: it may be only waiting. | He starts it before the raid comes. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
@@ -291,7 +292,9 @@ These need a word from the Lead, not from the director, before the cards go out.
 | O17 | **Does a skill level limit which vehicle he may drive?** | No. Against it: guns have such a limit, by your own rule. | A new player can drive a friend's crawler. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
 | O18 | **Do turrets start with my numbers?** | Yes: sight 14 m, 3 magazines, a log lasts 2 min 30 s, coal 10 min. Against it: none is played. | On logs a turret works at half speed. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
 | O19 | **Do small machines on tier 1 keep health 20, not 40?** | Yes. It is the raid he played and liked. Against it: your table of 19 December starts at 40. | Nothing changes. | [see](../../systems/sys-brute-1/SYS-BRUTE-1_sheet.png) | [SYS-SHEET-PLAN-1](../../systems/sys-sheet-plan-1/SYS-SHEET-PLAN-1.md) |
-| O20 | **Does a running factory at home raise attention?** | Leave it open until there is a factory. Against it: a rule is missing until then. | Nothing yet. | [see](../../systems/raid-tables-1/ATTENTION-1_picture.png) | [ATTENTION-1](../../systems/raid-tables-1/ATTENTION-1.md) |
+| O20 | **Does the bundle in the small wreck hold four thick logs, not eight thin pieces?** | Yes. Against it: it changes the eight thin pieces that you approved. | He feeds the fire once in the night and can sleep. With thin pieces he feeds it about every 75 seconds. | [see](../../systems/sys-finds-2/SYS-FINDS-2_sheet.png) | [SYS-FINDS-2](../../systems/sys-finds-2/SYS-FINDS-2.md) |
+| O21 | **Should a 25 m climb by hand cost 25 of his 100 stamina, not 13?** | Yes. Against it: it makes every steep hill dearer, not only cliffs. The Lead holds this one. | Tired, he must rest on the way. | [see](../../systems/sys-climb-1/SYS-CLIMB-1_sheet.png) | [SYS-CLIMB-1](../../systems/sys-climb-1/SYS-CLIMB-1.md) |
+| O22 | **Does a running factory at home raise attention?** | Leave it open until there is a factory. Against it: a rule is missing until then. | Nothing yet. | [see](../../systems/raid-tables-1/ATTENTION-1_picture.png) | [ATTENTION-1](../../systems/raid-tables-1/ATTENTION-1.md) |
 
 ## Dropped, because it is already answered
 
@@ -306,13 +309,13 @@ These need a word from the Lead, not from the director, before the cards go out.
 | Does water kill a small machine, or carry it away? | SYS-WATER-1, 3 | Both. 23 December: it kills it. 26 December: a river moves everything in it |
 | Does snow fall in through an open smoke hole? | SYS-SMOKE-1, 4 | My reading of 26 December: a roof keeps snow off what is under it, and a hole is not a roof |
 | How steep may the world build? | SYS-POSTS-1 | 26 December: 35 degrees |
-| Should the first cliff cost a quarter of his stamina? | SYS-CLIMB-1, 1 | 24 December: no closed cliff line, so there is no first cliff |
+| Should the first cliff cost a quarter of his stamina? | SYS-CLIMB-1, 1 | 24 December: no closed cliff line, so the place is gone. The price for any climb of that size is still open (O21) |
 | Does he find climbing gear on a dead climber under the second cliff? | SYS-CLIMB-1, 2 | The same: there is no second cliff. 26 December: the crown needs climbing gear. Where he finds it needs a new page |
 | Is a lake never deeper than 1.2 m? | SYS-ICE-2 | 26 December: he swims in deep water |
 | Which gun lies in the small wreck? | SYS-FINDS-2 | 24 December: a pistol. 25 December: no pistol, the rifle lies at the crash |
 | Coal, wind and clothes | SYS-COAL-2, SYS-WRECK-3 | 24 December: yes to all |
 | The big swarm machine | SYS-BRUTE-1 | 24 December: yes to both |
-| The same health for a machine on patrol and in a raid? | SYS-SHEET-1 | 24 December: one number |
+| The same health for a machine on patrol and in a raid? | SYS-SHEET-1 | 25 December: one number |
 | Monorail last, parts, modules, engine noise, coal at home | VEHICLE-QUESTIONS-1, 1 to 5 | 24 December: yes to all. The monorail comes back as A3, because the shared rail of 26 December does not fit it |
 
 **Not answered, but no line of their own:**
@@ -330,6 +333,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 ## Not checked
 
 - I read the decision list, the board's cards and the newest notes. For decisions before 23 December I used the list, not every old file.
+- The Checker read version 1 and passed it with ten notes. This version mends all ten. O20, O21 and F5 are new for that reason.
 - The board was read on 27 December. All Systems cards on it are answered, except sys-climb-1, which the Lead holds.
 - Numbers are copied from the pages, not counted again.
 

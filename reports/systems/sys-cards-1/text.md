@@ -18,7 +18,7 @@
 3. **Which three hold up the most work is my reading.** Only the foundation block has work that is written down as waiting: Art's fortress with variants. The other two hold up building on paper: the rail near a daughter, and her raid and boss.
 4. **None of this may be built before he has played the combined world.** So a late answer costs planning, not code.
 5. **Many pictures are number sheets, not views of the game.** Several lines share one picture. For the wind under a roof and for the sticks (I5, I6) no real picture exists, so I name the nearest one.
-6. **Some picks bend something he decided.** Each such line says so: A3, A4, B1, B2, B5, C2, D4, E1, F1, F2, I2, I3, L1, M2, O8, O17, O19.
+6. **Some picks bend something he decided.** Each such line says so: A3, A4, B1, B2, B5, B6, C2, D4, E1, F1, F2, F3, H1, H5, I2, I3, J1, K1, L1, M2, O8, O9, O17, O19, O20.
 7. **SYS-DAUGHTER-1, SYS-DAUGHTER-2 and THE-DEAD-1 still treat every daughter as running.** On their pictures, read "a running daughter".
 
 ## The three that hold up the most work
@@ -33,7 +33,7 @@
 
 These need a word from the Lead, not from the director, before the cards go out.
 
-1. **May he build on ground steeper than 35 degrees?** The decision list says "anything". My page SYS-POSTS-1 picked no limit for him, and 35 only for what the world builds. If the list is right, my pick falls away and nothing needs asking. I left it out of the groups.
+1. **May he build on ground steeper than 35 degrees?** He was never asked. His 35 degrees of 26 December were about the daughters. My pick on SYS-POSTS-1 is no limit for him. If the Lead wants it asked, it goes into group I.
 2. **Two lines on SYS-LANDMARKS-1 are held back by the Lead,** and I keep them out: number 4, mending the rail wakes a daughter, and number 11, a daughter without rail that runs on her masts.
 3. **The number tables.** ATTENTION-1 has 7 numbers, RAID-CURVE-2 has 10, THE-DEAD-1 has 12 and SYS-DAUGHTER-1 has 8. I do not ask them one by one. One sentence is enough: "We start with these numbers and change them after you play."
 4. **The tumble.** The link is switched on only after the spot (20.2, -229.0) on seed 1 is checked. **Whoever builds it must not charge a tumble that ends in deep water.**
@@ -57,13 +57,13 @@ These need a word from the Lead, not from the director, before the cards go out.
 | Does water kill a small machine, or carry it away? | SYS-WATER-1, 3 | Both. 23 December: it kills it. 26 December: a river moves everything in it |
 | Does snow fall in through an open smoke hole? | SYS-SMOKE-1, 4 | My reading of 26 December: a roof keeps snow off what is under it, and a hole is not a roof |
 | How steep may the world build? | SYS-POSTS-1 | 26 December: 35 degrees |
-| Should the first cliff cost a quarter of his stamina? | SYS-CLIMB-1, 1 | 24 December: no closed cliff line, so there is no first cliff |
+| Should the first cliff cost a quarter of his stamina? | SYS-CLIMB-1, 1 | 24 December: no closed cliff line, so the place is gone. The price for any climb of that size is still open (O21) |
 | Does he find climbing gear on a dead climber under the second cliff? | SYS-CLIMB-1, 2 | The same: there is no second cliff. 26 December: the crown needs climbing gear. Where he finds it needs a new page |
 | Is a lake never deeper than 1.2 m? | SYS-ICE-2 | 26 December: he swims in deep water |
 | Which gun lies in the small wreck? | SYS-FINDS-2 | 24 December: a pistol. 25 December: no pistol, the rifle lies at the crash |
 | Coal, wind and clothes | SYS-COAL-2, SYS-WRECK-3 | 24 December: yes to all |
 | The big swarm machine | SYS-BRUTE-1 | 24 December: yes to both |
-| The same health for a machine on patrol and in a raid? | SYS-SHEET-1 | 24 December: one number |
+| The same health for a machine on patrol and in a raid? | SYS-SHEET-1 | 25 December: one number |
 | Monorail last, parts, modules, engine noise, coal at home | VEHICLE-QUESTIONS-1, 1 to 5 | 24 December: yes to all. The monorail comes back as A3, because the shared rail of 26 December does not fit it |
 
 **Not answered, but no line of their own:**
@@ -81,6 +81,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 ## Not checked
 
 - I read the decision list, the board's cards and the newest notes. For decisions before 23 December I used the list, not every old file.
+- The Checker read version 1 and passed it with ten notes. This version mends all ten. O20, O21 and F5 are new for that reason.
 - The board was read on 27 December. All Systems cards on it are answered, except sys-climb-1, which the Lead holds.
 - Numbers are copied from the pages, not counted again.
 
