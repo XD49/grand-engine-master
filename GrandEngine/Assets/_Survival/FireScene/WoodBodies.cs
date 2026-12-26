@@ -112,7 +112,7 @@ namespace GE.Survival.FireScene
                 var g = new GameObject("seg " + i); g.transform.SetParent(b.Go.transform, false);
                 var c = g.AddComponent<MeshCollider>(); c.sharedMesh = Prism(); c.convex = true; c.sharedMaterial = mat; b.Caps[i] = c;
             }
-            Shape(b, true); b.Rb.mass = Mathf.Max(0.02f, p.Kg); PoseFromModel(b);
+            Shape(b, true); b.Rb.mass = Mathf.Max(0.02f, p.Kg); PoseFromModel(b); b.Rb.rotation = b.Go.transform.rotation = OnFlat(b.Rb.rotation);
             List.Add(b); map[p] = b; return b;
         }
         // the collider of one segment: an 8-sided prism along y, 1 long, its flats 0.5 from the axis (scaled to the segment). Not a capsule:
@@ -151,6 +151,12 @@ namespace GE.Survival.FireScene
         // the turn that lays a body along the axis and keeps the side it lies on. Worked out from the axis alone, its side was lost at every wake:
         // the eight-sided wood stood up on an edge, tipped over onto a flat again and went 1 to 6 cm, each time a stick under it burnt thinner (WoodRollTests)
         static Quaternion Along(Quaternion now, Vector3 axis) => Quaternion.FromToRotation(now * Vector3.up, axis) * now;
+        // a body made anew (a load, a page that comes back) does not know the side its log lay on: it begins on a flat, not on an edge it would tip off (WoodRollTests)
+        static Quaternion OnFlat(Quaternion q)
+        {
+            var down = Quaternion.Inverse(q) * Vector3.down; if (down.x * down.x + down.z * down.z < 1e-4f) return q; // it stands on its end
+            float a = Mathf.Atan2(down.z, down.x) * Mathf.Rad2Deg; return q * Quaternion.AngleAxis(Mathf.Round(a / 45f) * 45f - a, Vector3.up);
+        }
         internal void PoseFromModel(WoodBody b)
         {
             var axis = b.P.B - b.P.A; var rot = Along(b.Rb.rotation, axis.sqrMagnitude > 1e-8f ? axis : Vector3.right);
