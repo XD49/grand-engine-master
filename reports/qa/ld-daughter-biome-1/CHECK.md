@@ -1,4 +1,41 @@
-# Check: LD-DAUGHTER-BIOME-1, the daughter as a compound (Level Designer)
+# Check: LD-FORTRESS-1 and the mended LD-DAUGHTER-BIOME-1 (Level Designer)
+
+**PASS WITH NOTES.** The fit counts are right and now hold the wall, the gates and the rail yard. But "nothing has to be cut" is not true for the fortress yet.
+
+Checked 26 Dec 2026: `3f53b37fa`, park read to add 430. I recounted the tables of parts 1 to 5 from `numbers.json`, except the slope shares. I ran `daughter_place.py` again on seeds 4, 27 and 38. I measured the ground under all 1,200 daughters of the 14 / 6 / 2 / 2 split at 40 degrees. I opened the four pictures. This is the study land, not the game's.
+
+1. **The hill comes up through the fortress floor on many places.** The tool sets each terrace at the highest ground under its stations, not under the whole terrace. I measured the whole terrace on all 169 fortresses. The ground stands more than 2 m over the floor on 56 of them, more than 5 m on 28, and 12.5 m at worst (seed 6, Lone Hill).
+   - So those floors must go higher on longer posts, or the ground must be cut. "Nothing has to be cut" stands on `foundry-rules-1` and "No digging has to be done now" on this page.
+   - The seeds that fit may change when the floor is set by the whole terrace.
+2. **The pick of 40 degrees goes against Systems, and the page does not say so.** SYS-POSTS-1 sets 35 degrees for what the world builds. It also says that from 42 degrees the ground is bare rock and a post does not go in. So the column for 45 degrees needs more than posts. The page names only the Lead's 35. The director's question should show both.
+3. **The steps inside a compound have no size** (weak point 4). The largest height between two joined stations is 7 m at the middle compound and 24 m at worst. It is over 10 m on 248 of 1,031. On 17 compounds the ground in a yard also stands more than 3 m over both floors beside it.
+4. **The pictures show the 45 degree case, not the 40 of the pick, and do not say it.** The Lone Hill picture says the wall climbs 99 m. The table gives 89 m as the worst.
+5. **Slag is not counted.** Art's fortress has a slag tip outside its right wall and the compounds have slag heaps on both sides of the wall. The page should say that their ground was not looked at.
+
+## Holds up
+
+- The seeds that fit: 0 / 1 / 38 / 50 / 50, 0 / 2 / 41 / 50 / 50, 0 / 11 / 49 / 50 / 50. Every seed that is said to fit has the right split and all eight landforms.
+- The places for each tier, and 17 and 20 on level ground.
+- Every "does not fit" at 35 degrees is proved. At 25 degrees 19 seeds of each split are only "not found", as the page says in words.
+- My three seeds came out the same as the stored ones.
+- 94 eased on 48 seeds. 42 without rail on 28 seeds, by landform as listed. 202 lines at 25 %, and 68 of 166 fortresses.
+- Wall climb and posts by landform, 2 to 6 fortresses, and 11 without asking for few.
+- The 79 old places: 77 now hold a whole drawing, and 1,165 of all 1,200.
+- The second look: 3.8 % of the ground over the limit, 8.7 degrees over, ice on four walls, 1501 m, 902 m and 922 m.
+
+## My older notes
+
+The wall, the rail yard, the 79 places and the climb are settled. The old cut step is gone, and note 1 above takes its place.
+
+**LD-CROWN-2 and LD-CROWN-1:** mended. The deep dip is written as decided, "closed at 2.45 m" is said for seed 1 only, and `Banded` is in the code where the page says.
+
+**Not checked:** the walk up a fortress on this ground, the view, and anything in the game.
+
+---
+
+## Older check
+
+### Check: LD-DAUGHTER-BIOME-1, the daughter as a compound (Level Designer)
 
 **PASS WITH NOTES.** Every table matches my recount. But the count holds no wall, no gate and no rail loading, so it does not yet show that 24 walled compounds fit.
 
