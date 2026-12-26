@@ -33,12 +33,8 @@ namespace GE.Survival.FireScene.Tests
             float kg = 0f; int n = p.S.Length, i0 = -1, i1 = -1; o.Cg = Vector3.zero; for (int i = 0; i < n; i++) { if (o.St[i] == 9) continue; if (i0 < 0) i0 = i; i1 = i; o.Left++; kg += p.S[i].Kg; o.Cg += Vector3.Lerp(p.A, p.B, (i + 0.5f) / n) * p.S[i].Kg; }
             o.Cg = kg > 0f ? o.Cg / kg : (p.A + p.B) * 0.5f; o.WA = i0 < 0 ? o.Cg : Vector3.Lerp(p.A, p.B, (float)i0 / n); o.WB = i0 < 0 ? o.Cg : Vector3.Lerp(p.A, p.B, (i1 + 1f) / n); return o; }
 
-        [Test, Explicit("run by hand")]
-        public void WhatAPersonSeesOfTheRise([Values(1, 2, 3, 4, 5)] int seed)
+        List<WoodPiece> Crib()
         {
-            string dir = Env("GE_CRIB_OUT", null); if (dir == null) Assert.Ignore("GE_CRIB_OUT is not set"); Directory.CreateDirectory(dir);
-            WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; };
-            w = new WoodFire(null); if (Env("GE_CRIB_SURE", "") == "0") w.Set.sureCatchS = 0f; WoodBodies.MinKg = Num("GE_CRIB_MINKG", kg0); WoodBodies.ApartMs = Num("GE_CRIB_APART", ms0); bodies = new WoodBodies(w, (x, z) => 0f, () => null);  rnd = new System.Random(seed); bodies.Rest.TouchM = 0.04f; bodies.Rest.ByEnds = false; bodies.Rest.MovedM = 0.01f;
             var fx = Vector3.forward; var fz = Vector3.right; var crib = new List<WoodPiece>();
             for (int layer = 0; layer < 11; layer++)
             {
@@ -50,6 +46,65 @@ namespace GE.Survival.FireScene.Tests
                 string kind = layer < 6 ? "log" : "branch"; var along = layer % 2 == 0 ? fx : fz; var across = layer % 2 == 0 ? fz : fx;
                 crib.Add(Put(kind, across * 0.17f, along)); Settle(); crib.Add(Put(kind, across * -0.17f, along)); Settle();
             }
+            return crib;
+        }
+
+        // CRIB-1 (Lead 12-26): for a person to judge by eye: a rise of one piece from his eyes (1.65 m) at 3 m, with the game's lens (70 degrees) and close
+        // (the same place, 18 degrees): a clip in real time and six stills across the rise. GE_CRIB_OUT: the folder. Nothing here is a setting of the game.
+        [Test, Explicit("run by hand")] public void TheRiseFromHisEyes([Values(2, 4)] int seed)
+        {
+            string dir = Env("GE_CRIB_OUT", null); if (dir == null) Assert.Ignore("GE_CRIB_OUT is not set"); Directory.CreateDirectory(dir); int id = seed == 2 ? 22 : 30;
+            WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; }; w = new WoodFire(null); bodies = new WoodBodies(w, (x, z) => 0f, () => null); rnd = new System.Random(seed); bodies.Rest.TouchM = 0.04f; bodies.Rest.ByEnds = false; bodies.Rest.MovedM = 0.01f;
+            var crib = Crib(); foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
+            var fine = new Dictionary<WoodPiece, List<(float t, Pose p)>>(); foreach (var p in crib) fine[p] = new List<(float, Pose)>(); float t = 0f; var rw = new WoodRise { Inside = bodies.InsideOf }; rw.Start(crib);
+            for (int k = 0; k < 2700; k++) // four and a half minutes: both rises are before 3.5
+            {
+                w.Step(0.1f, Vector2.zero, 0f); bodies.AfterModelStep(); bodies.Sync();
+                for (int f = 0; f < 5; f++) { t += 0.02f; bodies.Fixed(0.02f); foreach (var p in crib) if (w.Pieces.Contains(p)) fine[p].Add((t, Of(p))); rw.Step(t, w.Pieces.Contains); }
+            }
+            Debug.Log($"CRIB1 seed {seed}: {rw.Line}"); var who = crib.First(p => p.Id == id); Record(crib, fine, who, 3f, $"seed{seed}_{who.Kind}{id}", $"crib test, seed {seed}: {who.Kind} {id}", dir);
+        }
+        // the same pile, not lit, one more log set 5 cm into the two branches on its top and let go: the simulation really pushes it out
+        [Test, Explicit("run by hand")] public void ARealPushOutFromHisEyes()
+        {
+            string dir = Env("GE_CRIB_OUT", null); if (dir == null) Assert.Ignore("GE_CRIB_OUT is not set"); Directory.CreateDirectory(dir);
+            WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; }; w = new WoodFire(null); bodies = new WoodBodies(w, (x, z) => 0f, () => null); rnd = new System.Random(1); bodies.Rest.TouchM = 0.04f; bodies.Rest.ByEnds = false; bodies.Rest.MovedM = 0.01f;
+            var crib = Crib(); var top = crib[crib.Count - 1]; float len = Len("log"); var a = w.Make("log", 0.1f, Vector3.zero, Vector3.right * len); var dir2 = Vector3.Cross(Vector3.up, (top.B - top.A).normalized);
+            var fine = new Dictionary<WoodPiece, List<(float t, Pose p)>>(); foreach (var p in crib) fine[p] = new List<(float, Pose)>(); fine[a] = new List<(float, Pose)>(); float t = 0f;
+            for (int i = 0; i < 100; i++) { t += 0.02f; bodies.Fixed(0.02f); foreach (var p in crib) fine[p].Add((t, Of(p))); }
+            float y = top.Mid.y + top.R + a.R - 0.05f; a.A = new Vector3(0f, y, 0f) - dir2 * len * 0.5f; a.B = new Vector3(0f, y, 0f) + dir2 * len * 0.5f; a.Layout(); w.Pieces.Add(a); bodies.Sync(); bodies.Put(a, false);
+            // it is shown lying in them for the two seconds before, so the eye has something to compare
+            var still = Of(a); foreach (var x in fine[top]) fine[a].Add((x.t, still)); crib.Add(a); foreach (var p in crib) bodies.Rest.Wake(bodies.Of(p), "test"); var rw = new WoodRise { Inside = bodies.InsideOf }; rw.Start(crib, t);
+            for (int i = 0; i < 200; i++) { t += 0.02f; bodies.Fixed(0.02f); foreach (var p in crib) fine[p].Add((t, Of(p))); rw.Step(t, w.Pieces.Contains); }
+            Debug.Log($"CRIB1 real push out: {rw.Line}"); Record(crib, fine, a, 3f, "real_push_out", "MADE BY THE TEST: a log set 5 cm into two branches", dir); Assert.That(rw.Fail, Is.True, "no push out: nothing to compare with. " + rw.Line);
+        }
+        // the largest rise of the wood that is left within 2.5 s (what WoodRise goes by), then the clips and the stills
+        void Record(List<WoodPiece> crib, Dictionary<WoodPiece, List<(float t, Pose p)>> fine, WoodPiece who, float away, string name, string title, string dir)
+        {
+            var L = fine[who]; int n = L.Count; var h = new float[n]; for (int i = 1; i < n; i++) { if (L[i].p.Left == 0) { h[i] = h[i - 1]; continue; } var (e0, e1) = EndsAs(L[i - 1].p, L[i].p.St); h[i] = h[i - 1] + ((L[i].p.WA.y - e0.y) + (L[i].p.WB.y - e1.y)) * 0.5f; }
+            int a = 0, b = 0; for (int i = 0; i < n; i++) { int j = i; for (int k = i; k < Mathf.Min(n, i + 125); k++) if (h[k] > h[j]) j = k; if (h[j] - h[i] > h[b] - h[a] + 1e-4f) { a = i; b = j; } } while (a + 1 < b && h[a + 1] - h[a] < 0.0005f) a++;
+            float t0 = L[a].t, t1 = L[b].t, up = h[b] - h[a]; var ax = L[a].p.B - L[a].p.A; ax.y = 0f; var side = Vector3.Cross(Vector3.up, ax.normalized); if (Vector3.Dot(side, new Vector3(1.3f, 0f, -2.1f)) < 0f) side = -side; // across the piece: where its rise shows most
+            eye = side * away + Vector3.up * 1.65f; string facts = $"{title}: its middle up {up * 100f:0.0} cm from {t0:0.00} to {t1:0.00} s ({t1 - t0:0.00} s); 1.65 m high, {away:0} m from the pile's middle, seen across the piece\n";
+            File.AppendAllText(Path.Combine(dir, "eyes.txt"), facts); Debug.Log("CRIB1 " + facts);
+            string Words(float at) { int k = Mathf.Clamp(L.FindIndex(x => x.t >= at - 0.001f), 0, n - 1); return $"{title}. Flames, smoke, snow and night NOT shown\n{at - t0:+0.00;-0.00} s from the start of the rise: up {(h[k] - h[a]) * 100f:0.0} cm"; }
+            for (int i = 0; i < 6; i++) { float at = Mathf.Lerp(t0, t1, i / 5f); paint = false; lens = 70f; Shot(crib, fine, who, at, true, Words(at), Path.Combine(dir, $"{name}_eye_{i + 1}.png")); paint = true; lens = 18f; Shot(crib, fine, who, at, true, "CLOSE, painted yellow: " + Words(at), Path.Combine(dir, $"{name}_close_{i + 1}.png")); }
+            foreach (bool close in new[] { false, true })
+            {
+                paint = close; lens = close ? 18f : 70f; var v = new UnityEditor.Media.VideoTrackAttributes { frameRate = new UnityEditor.Media.MediaRational(25), width = 1600, height = 900, includeAlpha = false, bitRateMode = UnityEditor.VideoBitrateMode.High };
+                using (clip = new UnityEditor.Media.MediaEncoder(Path.Combine(dir, $"{name}_{(close ? "close" : "eye")}.mp4"), v)) for (float at = Mathf.Max(L[0].t, t0 - 1.5f); at <= Mathf.Min(L[n - 1].t, t1 + 2f); at += 0.04f) Shot(crib, fine, who, at, true, (close ? "CLOSE, painted yellow: " : "") + Words(at), null);
+                clip = null;
+            }
+            eye = null; paint = true; lens = 60f;
+        }
+        Vector3? eye; bool paint = true; float lens = 60f; UnityEditor.Media.MediaEncoder clip;
+
+        [Test, Explicit("run by hand")]
+        public void WhatAPersonSeesOfTheRise([Values(1, 2, 3, 4, 5)] int seed)
+        {
+            string dir = Env("GE_CRIB_OUT", null); if (dir == null) Assert.Ignore("GE_CRIB_OUT is not set"); Directory.CreateDirectory(dir);
+            WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; };
+            w = new WoodFire(null); if (Env("GE_CRIB_SURE", "") == "0") w.Set.sureCatchS = 0f; WoodBodies.MinKg = Num("GE_CRIB_MINKG", kg0); WoodBodies.ApartMs = Num("GE_CRIB_APART", ms0); bodies = new WoodBodies(w, (x, z) => 0f, () => null);  rnd = new System.Random(seed); bodies.Rest.TouchM = 0.04f; bodies.Rest.ByEnds = false; bodies.Rest.MovedM = 0.01f;
+            var crib = Crib();
             var rw = new WoodRise { Inside = bodies.InsideOf }; rw.Start(crib); foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
             var fine = new Dictionary<WoodPiece, List<(float t, Pose p)>>(); foreach (var p in crib) fine[p] = new List<(float, Pose)>();
             var wakes = new List<(float t, WoodPiece p, string why)>(); float t = 0f, now = 0f; bodies.Rest.OnWakeWhy = (b, why) => wakes.Add((now, b.P, why));
@@ -109,13 +164,13 @@ namespace GE.Survival.FireScene.Tests
             foreach (var q in crib)
             {
                 var L = fine[q]; int k = L.FindIndex(x => x.t >= at - 0.001f); if (k < 0) continue; var p = L[k].p; int n = p.R.Length; var ax = p.B - p.A;
-                for (int i = 0; i < n; i++) { if (p.St[i] == 9) continue; var g = G(PrimitiveType.Cylinder, q == who ? mark : p.St[i] == 2 ? burn : p.St[i] == 1 ? ember : p.St[i] == 3 ? char_ : cold); g.transform.position = p.A + ax * ((i + 0.5f) / n); g.transform.rotation = Quaternion.FromToRotation(Vector3.up, ax); g.transform.localScale = new Vector3(2f * p.R[i], ax.magnitude / n * 0.5f, 2f * p.R[i]); }
+                for (int i = 0; i < n; i++) { if (p.St[i] == 9) continue; var g = G(PrimitiveType.Cylinder, q == who && paint ? mark : p.St[i] == 2 ? burn : p.St[i] == 1 ? ember : p.St[i] == 3 ? char_ : cold); g.transform.position = p.A + ax * ((i + 0.5f) / n); g.transform.rotation = Quaternion.FromToRotation(Vector3.up, ax); g.transform.localScale = new Vector3(2f * p.R[i], ax.magnitude / n * 0.5f, 2f * p.R[i]); }
             }
             var lg = new GameObject("sun"); SceneManager.MoveGameObjectToScene(lg, sc); var li = lg.AddComponent<Light>(); li.type = LightType.Directional; li.intensity = 1.1f; li.shadows = LightShadows.Soft; lg.transform.rotation = Quaternion.Euler(48f, 60f, 0f);
             var cg = new GameObject("cam"); SceneManager.MoveGameObjectToScene(cg, sc); var cam = cg.AddComponent<Camera>(); cam.scene = sc; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.62f, 0.68f, 0.76f); cam.nearClipPlane = 0.05f;
-            var look = new Vector3(0f, 0.2f, 0f); cg.transform.position = wide ? new Vector3(1.3f, 1.65f, -2.1f) : new Vector3(0.75f, 0.6f, -1.1f); cam.fieldOfView = wide ? 60f : 40f; cg.transform.LookAt(look);
+            var look = new Vector3(0f, 0.2f, 0f); cg.transform.position = eye.HasValue ? eye.Value : wide ? new Vector3(1.3f, 1.65f, -2.1f) : new Vector3(0.75f, 0.6f, -1.1f); cam.fieldOfView = wide ? lens : 40f; cg.transform.LookAt(look);
             var tg = new GameObject("words"); SceneManager.MoveGameObjectToScene(tg, sc); var tm = tg.AddComponent<TextMesh>(); tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); tg.GetComponent<MeshRenderer>().sharedMaterial = tm.font.material; tm.text = words; tm.color = Color.black; tm.fontSize = 48; tm.anchor = TextAnchor.UpperLeft; float h = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad); tm.characterSize = 0.0095f * h; tg.transform.SetParent(cg.transform, false); tg.transform.localPosition = new Vector3(-h * 16f / 9f * 0.97f, h * 0.96f, 1f);
-            var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; cam.targetTexture = rt; cam.aspect = 16f / 9f; cam.Render(); var was = RenderTexture.active; RenderTexture.active = rt; var tx = new Texture2D(1600, 900, TextureFormat.RGB24, false); tx.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0); RenderTexture.active = was; File.WriteAllBytes(file, tx.EncodeToPNG());
+            var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; cam.targetTexture = rt; cam.aspect = 16f / 9f; cam.Render(); var was = RenderTexture.active; RenderTexture.active = rt; var tx = new Texture2D(1600, 900, clip != null ? TextureFormat.RGBA32 : TextureFormat.RGB24, false); tx.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0); RenderTexture.active = was; if (clip != null) clip.AddFrame(tx); else File.WriteAllBytes(file, tx.EncodeToPNG());
             cam.targetTexture = null; rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(tx); foreach (var m in made) Object.DestroyImmediate(m); EditorSceneManager.ClosePreviewScene(sc);
         }
     }
