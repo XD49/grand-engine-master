@@ -1,4 +1,35 @@
-# Check: FIRE-WORDS-1, small-fires run 3 and the fire tests (page `af62b7669`, runs on code `32bc80fab`)
+# Check: FIRE-WORDS-1, three hull walks on the new count (Coder 2)
+
+**PASS WITH NOTES for the walks.** In the blizzard and by day the new count is right within 7 s and 4 s. The words are still not ready: the small-fires gate is red and the rewritten tests have no result.
+
+Checked 26 Dec at `ddc6f0f9a` (`survival/fire-words-1`; build `6b410b2f1`, game code the same as `32bc80fab`), park read to add 416. I ran `over.py` and `ahead.py` on all six logs and counted again from the raw lines with my own script. I ran no Unity.
+
+1. **Walk 3 does have a blizzard measure, and it is good.**
+   - The page says "no measure, he fed it before it went out". The log says the flames were out from 407.5 s, and the new branch came at 408.1 s.
+   - `over.py` misses it: it only sees an end when the flames stay away for 20 s. Here they were back after 10 s.
+   - Counted to the last flame at 406.5 s: 0 of 120 too long, worst +7 s (128 said, 121 real). Without snow the same counts are 137 to 141 s over.
+2. **Walk 3, first burn, calm: 33 of 163 too long, 10 s at most.** The page says the cause is not shown. Near its end the share is larger than "120/110" suggests: 38 said, 31 real, 22 % too long. The planned margin of at least 15 s covers all 33.
+3. **"Right to 7 s" leans on the 5 s allowance near the end.** In the blizzard about 20 counts in each of walks 1 and 2 are just over 10 % too long, but by under 5 s (28 said, 25 real). That is small, and the margin covers it.
+4. **One count took 2.81 ms a frame**, over the 2.5 ms limit. The page says so. The whole frame was not measured.
+
+**A correction to my own older check:** I passed 198, 199 and 198 for the old day burn. By the rule written on the page it is 242 of 384, 250 of 382 and 244 of 397. Coder 2 found it; I confirm it.
+
+**Holds up:**
+- **Falling snow is the cause of the blizzard miss and of the day miss.** The same counts made without snow give the old misses back: 67 to 153 s over in the blizzard, 18 to 27 s by day. My doubt from the third burn is settled: there the count is right with or without snow, and its wood burnt to the very end (0.15 left) in all three walks. The day branch went out with 0.21 left, the blizzard branch with 0.27 to 0.42.
+- Day: 0 of 383, 0 of 395, 0 of 288, worst +4 s. Third burn: 0 of 69, 70, 50.
+- No false "Lasts the night" in the three walks. It came only from 416 to 434 s, on fires that burnt 51 to 72 s past dawn.
+- No count of a burn with a known end was too long by more than the planned margin (10 %, at least 15 s).
+- The weather told ahead was wrong only around the turns, as the page says.
+
+**Not proved:** the three walks are one course with one kind of branch, so they show that it repeats. Other wood, a log, a joined crib and a stronger wind at the hull are not in them. The five burns and the tests are still to come.
+
+**For the Lead:** nothing to decide. The words stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, small-fires run 3 and the fire tests (page `af62b7669`, runs on code `32bc80fab`)
 
 **PASS WITH NOTES for the page. The words are NOT ready: the gate is red, and the new tests that should prove the mends have not run.**
 
