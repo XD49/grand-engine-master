@@ -1,5 +1,7 @@
 # Check: ART-COMPOUND-1, third version: the fortress on posts and steps (Art)
 
+**Mends read at `850252a7d`, 26 Dec: PASS.** Notes 1 to 5 and 7 are on the page with the right numbers. Note 6 is mended in the scene script, and all four new pictures were opened: the ground is bare earth under the floors, the rail and the gate steps. I did not run the scene again. Still open, and said on the page: the boss room's ceiling, the terrace depth, the lift, the drain and the heart test.
+
 **PASS WITH NOTES.** The fortress now follows "posts and steps", and every number I ran comes out. The boss room's ceiling is a real open fault in both forms, and the page is honest about it.
 
 Checked 26 Dec 2026: `28c43fe5d`, park read to add 429. I opened the four fortress pictures and the slope picture. I ran the fortress test, `extra.py`, `depth.py`, `count.py F` and the kit's `posts.py`, and four counts of my own. Nothing was run in the game.
