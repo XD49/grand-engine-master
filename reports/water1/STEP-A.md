@@ -13,7 +13,8 @@ Swim gate on 37435edc8: seed 1 PASS, seed 2 PASS. The old gates are at the end, 
 6. **Two banks on seed 2 cannot be climbed from outside,** by W or by 14 taps of Space. He stands in a hollow in front of a rim of 41 to 50 degrees. It is the same with swimming off, so it is the land, not the water.
 7. **No bank near these lakes is 1 m over deep water.** The highest I found is 0.26 m. The fall was proved with a forced drop from 3 m instead.
 8. **Not swum:** a river, night, a blizzard, a full pack, a log, a sledge, a third lake. Seed 2's place (-68, -116) has no open water within 40 m, so it was not used.
-9. **He can stand too high in the water for about half a second.** It happens when he drops in along the steep side of an ice edge, up to 0.6 s, before he slips to swimming depth. The gate goes red at 1 s. The still `swim_seed1_2_side0_in.png` shows it: he seems to stand on the water.
+9. **He can stand too high in the water for about half a second.** It happens when he goes in along the steep side of an ice edge (up to 0.63 s) or an open bank (0.57 s on seed 2, 0.50 s on seed 1), before he slips to swimming depth. The gate goes red at 1 s. The still `swim_seed1_2_side0_in.png` shows it: he seems to stand on the water.
+   If something held his feet less than 5 cm under the surface, or over it, above deep water, he would not slip off and the gate would not count it (Checker, by reading). No run shows it.
 10. All numbers are Systems' stand-ins, except mine: `swimAccelS` 0.4 s, and in the code itself the slip (from 0.15 m too high, at half his swim speed). They have no row on the live panel yet.
 
 ## What he does now
@@ -37,11 +38,15 @@ Swim gate on 37435edc8: seed 1 PASS, seed 2 PASS. The old gates are at the end, 
 
 I also changed the slope rule so the lake's top never counts as higher than his feet. I thought it caused weak point 6. It did not. I kept it, because the old reading was wrong from a hollow.
 
+## Speeds over 0.8 m/s in the logs
+
+The logs print up to 1.98 m/s in the water, on 6 sides of seed 1 and 4 of seed 2. By the code it is the walking speed he brings in. It fades at 2 m/s2 (0.8 m/s over `swimAccelS` 0.4 s), so about 2 m/s is down to 0.8 after 0.6 s. That carries him about 0.35 m further than swimming would. I have not logged it frame by frame. It was the same before the last mend.
+
 ## The old bank on seed 2
 
 The bank at (-96, 0.8) was red in three runs because he did not end swimming. Between the runs my gate had moved to another bank, and this page did not say so. That was wrong of me.
 
-The gate now prints the depths along his way. There is one hole about 1 m wide and up to 1.6 m deep on his line, then dry ground, then water 0.9 m deep that he can walk in. He slips through the hole and walks on. So the old demand was wrong there. **I changed it:** he must get 22 m on, and never be held too high for 1 s. He does: 0.37 s at the longest.
+The gate now prints the depths along his way. There is one hole about 1 m wide on his line. It is 2.30 m deep where he crossed it; the printed depths, every 0.5 m, show only 1.6 m. After it comes dry ground, then water 0.9 m deep that he can walk in. He slips through the hole and walks on. So the old demand was wrong there. **I changed it:** he must get 22 m on, and never be held too high for 1 s. He does: 0.37 s at the longest. This new demand catches little: in the red runs 8228bc814 and aa724dad1 he also got about 22 m on. The proof of the mend is the 3 m drop on seed 2, not this bank.
 
 ## The swim gate
 
