@@ -1,4 +1,29 @@
-# Check: GATES-3, third pass (Coder 4)
+# Check: GATES-3, the dropped-step mend (Coder 4)
+
+**PASS.** The double snowfall is mended, and the new test shows it for all four ways a step is dropped. My four page points from the third pass are worked in.
+
+Checked at `ca5857535` on `coder4/gates-3` (code `441c5a5d6`), 26 Dec, park read to add 323: the `AbortStep` change, everything in the code that uses a step's time, the new test, the page and `dropped_step_tests.txt`. I ran no Unity.
+
+**The change, by reading:**
+- When a step is dropped while it puts snow back, its snowfall is already in the total. The rows left are behind by that much and get it when they are caught up. The time is not handed on, so it falls once.
+- Its time goes to the fire's melt instead, once (`SnowRig.cs:207`). So the fire loses no melting either.
+- The other two cases are unchanged: dropped earlier, the time goes to the next step. Dropped while the marks go out, nothing is owed.
+
+**The test:** with the old line put back, all four cases fail, on nearly every point. Mended, 0 points are off. The whole suite reads 626 tests, 617 passed, 9 skipped, 0 failed.
+
+**Notes, none blocking:**
+1. **The test has no wind.** So the page's line on the wind's part rests on reading. The line is also a little short. The rows already done keep their wind change and the others do not get theirs. So a little snow can go missing or appear, up to one step's worth of drift. This is older than the mend.
+2. **The timed runs need no repeat for this mend.** It changes which counter one number is added to, and only when a step is dropped.
+
+**Still open, and the page says so:** the shift together with the redraw of the ground pieces, the time of a shift, a long walk, land just loaded, a quiet PC. The Loop gate is still red on the axe, the upwind catch and the night frames.
+
+**For the Lead:** nothing to decide.
+
+---
+
+## Older check
+
+### Check: GATES-3, third pass (Coder 4)
 
 **PASS WITH NOTES.** The burst is mended, and by reading the code no snow is lost when a step is dropped. One small double count stays, as the page says.
 
@@ -33,7 +58,7 @@ Checked at `b68604d95` on `coder4/gates-3` (code `7dced2dfa`), 26 Dec, park read
 
 ---
 
-## Older check
+### Older check
 
 ### Check: GATES-3, second pass
 
