@@ -1,5 +1,7 @@
 # Check: LD-CROWN-1, the new top (Level Designer)
 
+**Notes read again at `3c881278c`, 26 Dec: all five are settled.** I ran `crown_draw.py measure`: it prints the two tables on the page, and the grid results are the same as mine. What stays open is said on the page: on the land as it is (9.8 m) the band does not close the top, and dip B is open at 62 degrees.
+
 **PASS WITH NOTES.** The pictures and the open question are honest, and the Decided marks match the director's answers. The cliff band closes the top only on the fine grid it was tested on.
 
 Checked at `0b60e1036`, 26 Dec, park read to add 402: the page, both pictures (opened), `crown_draw.py`, the marks on the four pages. I ran the band again on the two stored seed 1 lands, with my own walk test. Nothing was run in the game.
