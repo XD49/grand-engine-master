@@ -48,8 +48,12 @@ The edge nights are the save night_clean (30 places at the start), one run each.
 | edge 3: 8 logs of 5 cm, one in 45 s | 0 | 1 (at 145 s) | 0 s | 148 s |
 | edge 4: 8 logs of 6 cm, one a minute | **1 (at 125 s)** | 1 (at 125 s) | 484 s | 484 s |
 
-**Why / 18 and not / 20.** With places / 20 every place gets its turn in exactly 2 s and there is nothing left for a frame that is late: 4 of the 19 tests went over
-2 s with uneven frames (40, 41, 120 and 300 places; `facts/rayplan_tests.txt`). / 18 aims at 1.8 s. All 19 tests pass, up to 300 places, oldest 1.90 s. The seven nights `r4_turn*` (day_0,
+**Why / 18 and not / 20.** An earlier version of this page said that with / 20 four tests went over 2 s. **That was wrong.** The oldest answer was 1.90 s with both. The four
+(40, 41, 120 and 300 places, uneven frames; `facts/rayplan_tests.txt`) failed on the other limit, too many places in one step: the plan got behind and had to
+catch up. Uneven frames, most places in one step, / 20 -> / 18: 40 places 10 -> 6; 41 places 9 -> 6; 120 places 19 -> 14; **300 places 33 -> 34, no better.** The
+limit in the test is twice the share and 2 more, so it grew with the share: at 300 places the test is green because its limit went from 32 to 36.
+The nights in the tables have even steps of 0.1 s. In a play with uneven frames the most in one step can be about twice what they show.
+The seven nights `r4_turn*` (day_0,
 other feedings) were still run with / 20: the answer never differed there, the time left by one step of the count (4 s)
 in turn 2, 3, 4 and 6. The game asked 1 s later was up to 36 s off in turn 1, 2, 5 and 7, but 0 s in 3, 4 and 6: there the spread rays were 4 s worse than the
 1 s shift. That is with / 20; with / 18 it was not worse on any night.
