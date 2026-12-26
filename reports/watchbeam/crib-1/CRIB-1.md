@@ -2,8 +2,8 @@
 
 Branch `survival/crib-1`. The stricter rule the Lead asked for is built. It hides no real push out, **but the test is still red**: seed 1 is now
 green, and seeds 2 and 4, green before, are red. The Lead keeps the strict rule in the branch and has judged both red branches from the stills:
-both settle (26 December). They get two named exceptions; the code is written (9ce2795fe) and **not run yet**, so the numbers on this page are
-still without them. The game is not changed.
+both settle (26 December). They get two named exceptions. Run at 8bd44266b: **seed 2 is green by its name, seed 4 is still red**, now for another
+reason (point 0). Seeds 1, 3 and 5 are green, and all 72 real push outs are still caught. The tables further down are without the exceptions. The game is not changed.
 
 ## Weak points first
 
@@ -11,9 +11,16 @@ still without them. The game is not changed.
 x1; in Survival_Loop CampRig makes it x3 (CampSettings). No sticks are joined here, as in the game. Everything on this page, the seeds
 that are red or green included, is at x1. At x3 a pile thins and settles more slowly; whether the same logs rise then is not known.
 
-0. **One number does not fit the ruling on branch 30.** The Lead sees the top of the pile fall in and carry the branch. The five piles say the rest
+0. **Seed 4 is red although branch 30 is named, and not for the rise the Lead looked at** (`five_piles_named.txt`). The branch rose 5.3 cm in about 1 s with
+   at most 1.0 cm inside another piece; the strict rule itself passed that as a tip, 78 looks long. Then it lay still at that height. More than 3 s after
+   its lowest it had sat 1.7 cm inside another piece and rose under 1 mm more; the rule asks "was it ever inside since its lowest", so the whole 5.4 cm
+   turned into a pop at that moment. The name did not let it off: the exception looks back 2.5 s at most, so it could not ask how far the other logs moved.
+   Read from the numbers, not seen. The test now also prints when it first sat over 1 cm inside, how high it was by then, and how far the others moved;
+   that run is queued. It only tells: no limit and no rule is changed, that is the Lead's to rule after the run.
+   Branch 22 was let off as written: 4 other pieces moved further than it rose (13.4, 5.7, 5.5 and 4.8 cm).
+   **And one number does not fit the ruling on branch 30.** The Lead sees the top of the pile fall in and carry the branch. The five piles say the rest
    of the pile came down 0.0 times what the branch's rise took, all added up; for branch 22 it is 42 times. Logs may have moved sideways, or some
-   up and some down. The run that measures how far each other log moved is queued. Nobody has judged the clips in motion yet, only the stills.
+   up and some down. Nobody has judged the clips in motion yet, only the stills.
 1. **Seeds 2 and 4 are red and I cannot prove they are harmless.** They do not look like push outs (table below), but every number I tried
    either lets real push outs through or keeps these two red.
 2. **The last idea failed.** A piece pushed out of another gives depth back as it rises. Real push outs gave back 2.0 to 3.4 cm; the two branches
@@ -85,7 +92,7 @@ Clips are not in git. Times: `facts/clips.txt`.
 The rises here are 0.1 cm smaller than in the table of the five piles. The rule counts from the lowest the piece has ever been; the clip takes the
 largest rise within 2.5 s and leaves out the slow creep before it.
 
-## The two named exceptions (written, not run)
+## The two named exceptions (run: branch 22 let off, branch 30 not)
 
 The Lead's condition: the rise happens while other logs of the same pile move in the same window. A log that rises with nothing else moving stays a
 jump and a bug. As a general rule this would hide real push outs: the two rules that asked only that others fall let off 25 and 43 of 72. So it is

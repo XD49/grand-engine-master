@@ -20,11 +20,12 @@ namespace GE.Survival.FireScene
     {
         public const float RiseM = 0.02f, PopFailM = 0.03f, LowEndM = 0.015f, LowEndShare = 0.25f, FallS = 1f, FallMs = 0.5f, FallInM = 0.01f, StepM = 0.001f;
         const int Back = 128;   // steps kept (2.5 s at 0.02 s: more than FallS)
+        const int Far = 4096;   // steps the middles are kept (82 s): only to tell how far the others moved; the rule asks no further back than Back
         sealed class Track
         {
             public WoodPiece P; public Vector3 A, B; public float H, HA, HB, Kg;                 // heights moved since the start, weight left
             public float Low, LowA, LowB, LowT, Peak, Mark, MarkT, Fast, Paid, In, In0, InNow, Shed; public int LowN; public string InHow = "";
-            public readonly float[] Hs = new float[Back], Ks = new float[Back]; public readonly Vector3[] Ms = new Vector3[Back];
+            public readonly float[] Hs = new float[Back], Ks = new float[Back]; public readonly Vector3[] Ms = new Vector3[Far]; public float DeepT = -1f, DeepUp; // when, and how high it already was, as it first sat over FallInM inside another (only told)
         }
         readonly List<Track> all = new List<Track>(); readonly HashSet<WoodPiece> popped = new HashSet<WoodPiece>(), fell = new HashSet<WoodPiece>(), told = new HashSet<WoodPiece>(); public readonly List<string> Told = new List<string>();   // each pop at 3 cm, with how deep it sat as it rose
         int n; float last;
@@ -59,7 +60,7 @@ namespace GE.Survival.FireScene
                     if (k.Kg > 0f) { float a = Mathf.Lerp(k.P.A.y, k.P.B.y, f0) - Mathf.Lerp(k.A.y, k.B.y, f0), b = Mathf.Lerp(k.P.A.y, k.P.B.y, f1) - Mathf.Lerp(k.A.y, k.B.y, f1); k.HA += a; k.HB += b; k.H += (a + b) * 0.5f; }
                     k.A = k.P.A; k.B = k.P.B;
                 }
-                k.Hs[n % Back] = k.H; k.Ks[n % Back] = k.Kg; k.Ms[n % Back] = (k.A + k.B) * 0.5f; k.Fast = Mathf.Max(k.Fast, (k.H - was) / dt);
+                k.Hs[n % Back] = k.H; k.Ks[n % Back] = k.Kg; k.Ms[n % Far] = (k.A + k.B) * 0.5f; k.Fast = Mathf.Max(k.Fast, (k.H - was) / dt);
             }
             foreach (var k in all) if (k.Kg > 0f) Class(k, t);
         }
@@ -67,8 +68,8 @@ namespace GE.Survival.FireScene
         {
             if (k.H < k.Low) { k.Low = k.H; k.LowA = k.HA; k.LowB = k.HB; k.Peak = k.Mark = k.H; }
             // still lying at its lowest (within 1 mm): the rise has not begun
-            if (k.H < k.Low + StepM && k.Peak < k.Low + StepM) { k.LowT = k.MarkT = t; k.LowN = n; k.Fast = 0f; k.Paid = 0f; k.In = 0f; k.In0 = -1f; k.Shed = 0f; k.InHow = ""; return; }
-            if (Inside != null) { float inWas = k.InNow; k.InNow = Inside(k.P); if (k.In0 < 0f) k.In0 = k.InNow; else k.Shed += Mathf.Max(0f, inWas - k.InNow); /* what a push out gives back: only told */ k.In = Mathf.Max(k.In, k.InNow); if ((n - k.LowN < 16 || (n - k.LowN) % 5 == 1) && k.H > k.Low + StepM && k.InHow.Length < 900) k.InHow += $"{(t - k.LowT):0.00} s {k.H - k.Low:0.000}/{k.InNow:0.000}, "; }
+            if (k.H < k.Low + StepM && k.Peak < k.Low + StepM) { k.LowT = k.MarkT = t; k.LowN = n; k.Fast = 0f; k.Paid = 0f; k.In = 0f; k.In0 = -1f; k.Shed = 0f; k.InHow = ""; k.DeepT = -1f; k.DeepUp = 0f; return; }
+            if (Inside != null) { float inWas = k.InNow; k.InNow = Inside(k.P); if (k.In0 < 0f) k.In0 = k.InNow; else k.Shed += Mathf.Max(0f, inWas - k.InNow); /* what a push out gives back: only told */ k.In = Mathf.Max(k.In, k.InNow); if (k.DeepT < 0f && k.In > FallInM) { k.DeepT = t - k.LowT; k.DeepUp = k.Peak - k.Low; } if ((n - k.LowN < 16 || (n - k.LowN) % 5 == 1) && k.H > k.Low + StepM && k.InHow.Length < 900) k.InHow += $"{(t - k.LowT):0.00} s {k.H - k.Low:0.000}/{k.InNow:0.000}, "; }
             if (k.H <= k.Peak) return; k.Peak = k.H; float up = k.H - k.Low;
             if (k.H >= k.Mark + StepM) { k.Mark = k.H; k.MarkT = t; }
             if (up <= RiseM) return;
@@ -80,7 +81,7 @@ namespace GE.Survival.FireScene
             if (took <= FallS + 1e-3f && k.Fast <= FallMs && k.Paid >= cost && k.In <= FallInM) { Falls++; FallMax = Mathf.Max(FallMax, up); if (up > PopFailM && fell.Add(k.P)) FallEvents.Add(line); return; }
             if (up > PopFailM && Named != null && Named(k.P) && n - k.LowN < Back && Moved(k, up, out string w0) >= NamedOthers) { NamedMax = Mathf.Max(NamedMax, up); if (named.Add(k.P)) NamedEvents.Add($"{line}; others that moved further than it rose: {w0}"); return; }
             Pops++; if (up > PopMax) { PopMax = up; PopWho = who; }
-            if (up > PopFailM && told.Add(k.P)) Told.Add($"{line}; others that moved further than it rose: {(n - k.LowN < Back ? Moved(k, up, out string w1) + ": " + w1 : "window too long")}; up / inside as it rose: {k.InHow}");
+            if (up > PopFailM && told.Add(k.P)) Told.Add($"{line}; others that moved further than it rose: {(n - k.LowN < Far ? Others(k, up) : "window too long")}; it was at its lowest {t - k.LowT:0.00} s ago; {(k.DeepT < 0f ? "never over 1 cm inside another" : $"first over 1 cm inside another {k.DeepT:0.00} s after its lowest, when it had already risen {k.DeepUp:0.000} m")}; up / inside as it rose: {k.InHow}");
             if (popped.Add(k.P)) PopEvents.Add(line + (Context != null ? $" [last wakes: {Context(k.P)}]" : ""));
         }
         // weight times height the other pieces came down since this one was lowest (what burnt away meanwhile does not count as a fall)
@@ -89,10 +90,11 @@ namespace GE.Survival.FireScene
         // the other pieces whose middle moved further than this one rose since it was lowest; the five that moved most, with how far, and down
         int Moved(Track k, float up, out string who)
         {
-            int i = k.LowN % Back, c = 0; var l = new List<(float d, string s)>(); foreach (var q in all) if (q != k && q.Kg > 0f) { var m = (q.A + q.B) * 0.5f - q.Ms[i]; if (m.magnitude > up) { c++; l.Add((m.magnitude, $"{q.P.Kind} {q.P.Id} {m.magnitude:0.000} m (height {m.y:+0.000;-0.000})")); } }
+            int i = k.LowN % Far, c = 0; var l = new List<(float d, string s)>(); foreach (var q in all) if (q != k && q.Kg > 0f) { var m = (q.A + q.B) * 0.5f - q.Ms[i]; if (m.magnitude > up) { c++; l.Add((m.magnitude, $"{q.P.Kind} {q.P.Id} {m.magnitude:0.000} m (height {m.y:+0.000;-0.000})")); } }
             l.Sort((x, y) => y.d.CompareTo(x.d)); who = $"{c}: " + string.Join(", ", l.GetRange(0, Mathf.Min(5, l.Count)).ConvertAll(x => x.s)); return c;
         }
 
+        string Others(Track k, float up) { Moved(k, up, out string who); return who; }
         public int Followed => all.Count;
         public bool Fail => PopMax > PopFailM;
         public string Line => $"rises over 2 cm: tips {Tips} (most {TipMax:0.000} m, at most {TipInMax:0.000} m inside another), carried up by a falling pile {Falls} (most {FallMax:0.000} m), pops {Pops} (most {PopMax:0.000} m {PopWho})" + (FallEvents.Count > 0 ? "; carried over 3 cm: " + string.Join("; ", FallEvents) : "") + (NamedEvents.Count > 0 ? "; NAMED, let off: " + string.Join("; ", NamedEvents) : "") + (PopEvents.Count > 0 ? "; popped: " + string.Join("; ", PopEvents) : "");
