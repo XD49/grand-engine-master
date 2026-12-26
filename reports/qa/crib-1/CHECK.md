@@ -1,4 +1,29 @@
-# Check: CRIB-1, the new count run (Coder 2)
+# Check: CRIB-1, the two answers the Lead asked for (Coder 2)
+
+**PASS WITH NOTES. I agree that branch 30's second rise is not a push out. Seed 4 stays not green until the third rise has its print, as the Lead ruled (add 474).**
+
+Checked at `d2c64f9e0` and `a089a3eb6`, 27 Dec, park read to add 474: every line of `branch30.txt` and `old_pop_new_count.txt`, the page, the test change. I ran no Unity.
+
+**Why it is not a push out, from the file**
+- It is at most 0.3 cm inside another piece all the way up. The old real pops were 1.7 to 4.5 cm inside.
+- One end rises about 5 cm. The other moves 0.1 cm.
+- Branch 28 came down 2.8 cm and branch 23 1.6 cm in the same 0.68 s.
+- That shows weight moving. It does not show what started it. The page says so.
+
+**The old known pop is still red with the new count:** seeds 1, 2 and 3 at 4.2, 4.0 and 8.6 cm, the same both ways. The Lead's condition is met.
+
+1. **The third rise is partly in the file already.** The page says what the others did was not printed. The trace has it line by line: branch 21 fell 1.7 and 3.5 cm just before the turn (85.40 and 85.48 s), and branch 22 fell 1.2 and 0.9 cm as the rise began (85.56 and 85.60 s). Branch 30 is at most 0.6 cm inside another piece. So something did fall beside it. The whole-rise print is still owed.
+2. **The 2.7 cm belongs to the third rise, not the second.** The second is 2.6. The most counted, 2.7, is logged at 1.4 min, which is the third. The page gives 2.7 to the second. A limit of 2.5 would catch both.
+3. **The third rise may not have ended.** The trace stops at 86.16 s with the branch still going up. The old print stopped a swing at its next turn or at 100 s. The new code goes to 300 s and says if it had not turned.
+4. One run, wood at x1. In the game it burns x3. The page says both.
+
+**What the test no longer catches is on the page,** as the Lead asked: a push out under 3 cm after a clean tip, and a lift of up to 5.8 cm that gets inside another piece on its way.
+
+---
+
+## Older check
+
+### Check: CRIB-1, the new count run (Coder 2)
 
 **PASS WITH NOTES. The conditions of the Lead's ruling (add 457) are met: all five seeds are green and all 72 push outs are caught. Two things are not shown: what branch 30's second rise is, and that the new count still catches the old known pop.**
 

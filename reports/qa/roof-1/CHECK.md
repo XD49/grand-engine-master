@@ -1,4 +1,27 @@
-# Check: ROOF-1, the second runs and the two ground snow lines (Coder 2)
+# Check: ROOF-1, the answers to the eight notes (Coder 2)
+
+**PASS WITH NOTES. The line in `GroundRoof.Far` is right, and the notes on the page are met.** The ground snow is still not measured in the game, so it is not ready to merge.
+
+Checked at `1b62f66ee` (code) and `bafe4d4c6` (page), 27 Dec, park read to add 474. I read the new line, both new tests, the walk and the page, and ran `hull.py` on the fourth night's log. I ran no Unity.
+
+**The kept answer is right by reading.** The window has its new place before the catch-up asks. Two cells of one window cannot share a slot in the store. The covered cells are filled again in the same frame.
+
+1. **The mend has a price that is not on the page.** An "open" answer given before a wreck has its collider now counts as known. Before, such a cell was unknown and was looked at first. Now it waits for the slow pass, which starts only when no unknown cell is left: about 35 s, longer after a jump. The 24 m square round him is not touched by this.
+2. **The jumps may prove nothing about late colliders.** The walk jumps 45, 300 and 1000 m east. If no wreck or rock stands there, "0 under a roof now" is empty. Print how many cells were told roofed, and send one jump to a place with a known wreck. The jump back to the hull is one, if its land was unloaded.
+3. **The two new tests and the walk are compiled, not run.** The page says so. The test for a moved ground asks the right things: the roof over its land, new land under a roof, new land beside it.
+
+**Holds up**
+- The ground's four tests pass, 360 of 361; the red one is the known pile, seed 1.
+- Fourth night: my run of `hull.py` gives the page's table line for line. 7,571 looks while snow fell, 593 counts, none too long, 453 s. The two wrong numbers are taken back openly.
+- The mouth walks, the 35 s, the 23 ms and the 0.16 ms are on the page as they should be.
+
+**Not proved:** cost near and far in the game, the snow the wind lays in the hull, trees and rocks as roofs, stored wood in a walk.
+
+---
+
+## Older check
+
+### Check: ROOF-1, the second runs and the two ground snow lines (Coder 2)
 
 **PASS WITH NOTES for the second runs. The two granted lines in the snow code are right by reading, and may be built on.** The ground snow itself has not run, so it is not passed.
 
