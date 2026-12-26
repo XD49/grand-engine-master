@@ -84,6 +84,60 @@ namespace GE.Survival.CrashWatch.EditorTools
             sum(wall, floor, floorOf, big, maxBody);
         }
         // round 4 (the Checker's check f2e0a0e6a: "walking by keys, how long the picture is blocked in a fast turn ... are still not run"). No stills, no checks that judge: lines for the reader
+        // round 6 (the Lead 12-26, "aiming from the left shoulder"): at his hull place, the rifle in his hands, 16 turns; in each the camera settles 3 s, then he aims 2 s.
+        // Read every frame of the aim: which shoulder the camera is on, a wall between his head and the camera, his own body on the crosshair's line, and whether the shot's line (muzzle to the crosshair's point) is stopped short
+        static IEnumerator HullCamAim(Vector3 hb, float yawF, float p0)
+        {
+            var pat = CrashWatchPatrol.I; var fc = T.Camera; var pl = T.Player; if (fc.Clip == null) { CamSay("  no clip part on the camera; not run"); yield break; }
+            if (!pat.HasRifle && pat.RifleLies) { pl.Teleport(pat.RifleAt + Vector3.up * 0.1f, yawF); yield return Seconds(0.5f); } bool took = pat.HasRifle || pat.TakeRifle(); yield return Seconds(1.5f); pat.ProbeHands(true); yield return Seconds(1f);
+            var gun = pat.Gun; bool rifle = gun && gun.enabled && gun.FrameNow == GE.Survival.Loop.GunPlay.GunFrame.Rifle;
+            CamSay($"  aim: FORCED by the probe: he is set down at the rifle and takes it (took {took}); in his hands: {rifle}; aim by the gate's own aim switch (not the mouse)");
+            CamCheck(rifle, "A0: the rifle is in his hands for the aim turns; without it the lines below prove nothing"); if (!rifle) yield break;
+            Transform muzzle = null; if (gun.Held) foreach (var t in gun.Held.GetComponentsInChildren<Transform>(true)) if (t.name == "muzzle") muzzle = t;
+            var cb = Object.FindAnyObjectByType<ColdBody>(); int kept = 0;
+            int[] turns = new int[2], aimed = new int[2], wallT = new int[2], bodyT = new int[2], shortT = new int[2], swapT = new int[2], blockT = new int[2]; float[] wallMax = new float[2], bodyMax = new float[2], shortMax = new float[2], blockMax = new float[2], headMin = { 9f, 9f };
+            for (int k = 0; k < 16; k++)
+            {
+                pl = T.Player; fc = T.Camera; if (!pl || !fc || fc.Clip == null) { CamSay("  his body or camera is gone (the world began again?); the rest is not run"); break; }
+                GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; float yaw = yawF + k * 22.5f;
+                pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(3f);
+                int side = fc.RoomSideNow < 0f ? 1 : 0; float sgn = Mathf.Sign(fc.RoomSideNow); turns[side]++;
+                GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return Seconds(0.3f);
+                int fr = 0, swaps = 0, aimFr = 0; float tw = 0f, tb = 0f, ts = 0f, tq = 0f, head = 9f, shortBy = 0f, aimD = 0f; string wallN = "", shortN = "";
+                for (float t0 = Time.time; Time.time - t0 < 2f;)
+                {
+                    yield return null; fr++; float dt = Time.deltaTime; if (cb) { if (cb.Health < 60f || cb.Warmth < 60f) kept++; cb.Health = Mathf.Max(cb.Health, 60f); cb.Warmth = Mathf.Max(cb.Warmth, 60f); }
+                    if (gun.Aiming) aimFr++; var ct = fc.Cam.transform; var headAt = pl.transform.position + Vector3.up * 1.6f;
+                    if (CamLine(headAt, ct.position, pl, out var hw, 0.02f)) { tw += dt; wallN = hw.collider.name; }
+                    CamShares(fc.Cam, pl, out _, out float nr); if (nr > 0.25f) tq += dt;
+                    var vp = fc.Cam.WorldToViewportPoint(headAt); if (vp.z > 0f) head = Mathf.Min(head, new Vector2(vp.x - 0.5f, vp.y - 0.5f).magnitude);
+                    // the crosshair's point: the first thing on the centre ray that is not his own; his own body nearer than that = his body on the crosshair's line
+                    var ray = fc.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); float best = 200f, mine = 1e9f;
+                    foreach (var h in Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Ignore)) { if (CamMine(h.collider, pl)) mine = Mathf.Min(mine, h.distance); else if (h.distance > 0.3f && h.distance < best) best = h.distance; }
+                    if (mine < best) tb += dt; aimD = best; var aimPt = ray.GetPoint(best);
+                    if (muzzle && CamLine(muzzle.position, aimPt, pl, out var hs, 0.05f)) { float sb = (aimPt - hs.point).magnitude; if (sb > 0.3f) { ts += dt; if (sb > shortBy) { shortBy = sb; shortN = hs.collider.name; } } }
+                    float sn = Mathf.Sign(fc.RoomSideNow); if (sn != sgn) { swaps++; sgn = sn; }
+                }
+                GE.Survival.Loop.GunPlay.LoopGun.GateAim = false;
+                if (aimFr > 0) aimed[side]++; if (tw > 0f) wallT[side]++; if (tb > 0f) bodyT[side]++; if (ts > 0f) shortT[side]++; if (swaps > 0) swapT[side]++; if (tq > 0f) blockT[side]++;
+                wallMax[side] = Mathf.Max(wallMax[side], tw); bodyMax[side] = Mathf.Max(bodyMax[side], tb); shortMax[side] = Mathf.Max(shortMax[side], ts); blockMax[side] = Mathf.Max(blockMax[side], tq); headMin[side] = Mathf.Min(headMin[side], head);
+                CamSay($"  aim at his hull place, turn {k * 22.5f,5:0.0} deg, the camera on his {(side == 1 ? "LEFT " : "right")} shoulder when he begins ({fr} frames, aiming in {aimFr}): a wall between his head and the camera for {tw:0.00} s{(wallN != "" ? " (" + wallN + ")" : "")}; more than a quarter of the picture nearer than 0.3 m for {tq:0.00} s; his own body on the crosshair's line for {tb:0.00} s; his head at the nearest {head:0.00} of the picture's height from the crosshair; the crosshair's point {aimD:0.0} m away; the shot's line from the muzzle stopped more than 0.3 m short of it for {ts:0.00} s{(shortN != "" ? $" (by {shortN}, at the most {shortBy:0.0} m short)" : "")}; the camera changed shoulder {swaps} times while he aimed");
+                yield return Seconds(0.3f);
+            }
+            if (kept > 0) CamSay($"  FORCED: his health and warmth held at 60 in {kept} frames");
+            CamSay($"  aim, in all: on the right shoulder {turns[0]} turns, on the LEFT {turns[1]} turns; muzzle found: {muzzle != null}");
+            CamCheck(aimed[0] + aimed[1] == turns[0] + turns[1], $"A1: he does aim in every turn ({aimed[0] + aimed[1]} of {turns[0] + turns[1]})");
+            CamCheck(turns[1] > 0, $"A2: the camera is on his left shoulder in at least one turn ({turns[1]} of {turns[0] + turns[1]}); with none, nothing below is shown for the left shoulder");
+            for (int sd = 1; sd >= 0; sd--)
+            {
+                string w = sd == 1 ? "LEFT" : "right"; if (turns[sd] == 0) continue;
+                CamCheck(wallT[sd] == 0, $"A3 {w}: aiming from the {w} shoulder never a wall between his head and the camera ({wallT[sd]} of {turns[sd]} turns, the longest {wallMax[sd]:0.00} s)");
+                CamCheck(bodyT[sd] == 0, $"A4 {w}: aiming from the {w} shoulder his own body is never on the crosshair's line ({bodyT[sd]} of {turns[sd]} turns, the longest {bodyMax[sd]:0.00} s; his head at the nearest {headMin[sd]:0.00} of the picture's height from the crosshair)");
+                CamCheck(shortT[sd] == 0, $"A5 {w}: aiming from the {w} shoulder the shot's line from the muzzle is never stopped more than 0.3 m short of the crosshair's point ({shortT[sd]} of {turns[sd]} turns, the longest {shortMax[sd]:0.00} s)");
+                CamCheck(swapT[sd] == 0, $"A6 {w}: beginning on the {w} shoulder the camera does not change shoulder while he aims ({swapT[sd]} of {turns[sd]} turns)");
+                CamSay($"  not judged, {w}: more than a quarter of the picture nearer than 0.3 m while aiming in {blockT[sd]} of {turns[sd]} turns, the longest {blockMax[sd]:0.00} s");
+            }
+        }
         static IEnumerator HullCamNew(Vector3 hb, float yawF, float p0)
         {
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var fc = T.Camera; var pl = T.Player; if (fc.Clip == null) { CamSay("  no clip part on the camera; not run"); yield break; }
@@ -138,7 +192,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                         foreach (float hh in new[] { 0.15f, 0.35f, 0.6f, 1.0f, 1.5f }) f += $" {hh:0.00} m up: {(CamLine(pp + Vector3.up * hh, pp + Vector3.up * hh + d * 1.2f, pl, out var bh, 0f) ? bh.distance.ToString("0.00") + " m " + bh.collider.name + " (slope " + Vector3.Angle(bh.normal, Vector3.up).ToString("0") + " deg)" : "free")};";
                         foreach (float fd in new[] { 0.4f, 0.8f }) f += $" the floor {fd:0.0} m on: {(Physics.Raycast(pp + d * fd + Vector3.up * 1.5f, Vector3.down, out var fh, 4f, ~0, QueryTriggerInteraction.Ignore) ? (fh.point.y - pp.y).ToString("+0.00;-0.00") + " m " + fh.collider.name + " (" + Vector3.Angle(fh.normal, Vector3.up).ToString("0") + " deg)" : "none")};";
                         var mb = pl.GetComponent<GE.Survival.Move.MoveBody>();
-                        stops += $" [{(pass % 2 == 0 ? "out" : "in")}, leg {pass + 1}: he stands at ({pp.x:0.0}, {pp.y:0.0}, {pp.z:0.0}), {Flat(pp - hb).magnitude:0.0} m from his hull place, heading to way point {wi + 1} of {pts.Count}; in front:{f} in the {nSt} frames since he last moved 0.3 m: on hands {nH}, refused {nR}, scramble {nS}, exhausted {nE}, the free climber on in {nC}; stamina now {(mb ? mb.Stamina.ToString("0") : "?")} (the least {minStam:0}); at the stop: Hands {(mb && mb.Hands)}, Refused {(mb && mb.Refused)}, Exhausted {(mb && mb.Exhausted)}, the free climber {(fclL ? fclL.Now + " '" + fclL.Note + "'" : "none")}]";
+                        stops += $" [{(pass % 2 == 0 ? "out" : "in")}, leg {pass + 1}: he stands at ({pp.x:0.0}, {pp.y:0.0}, {pp.z:0.0}), {Flat(pp - hb).magnitude:0.0} m from his hull place, heading to way point {wi + 1} of {pts.Count}; in front:{f} in the {nSt} frames since he last moved 0.3 m: on hands {nH}, refused {nR}, scramble {nS}, exhausted {nE}, the free climber on in {nC}; stamina now {(mb ? mb.Stamina.ToString("0") : "?")} (the least {minStam:0}); at the stop: Hands {(mb && mb.Hands)}, Refused {(mb && mb.Refused)}, Exhausted {(mb && mb.Exhausted)}, the free climber {(fclL ? fclL.Now + " '" + fclL.Note + "'" : "none")}{(fclL && fclL.Now != GE.Survival.AnimMix.FreeClimber.Mode.Off ? $"; the face he holds: {fclL.FaceDeg:0} deg, its normal ({fclL.N.x:0.00}, {fclL.N.y:0.00}, {fclL.N.z:0.00}); his view is {Vector3.SignedAngle(Flat(-fclL.N), Quaternion.Euler(0f, fc.Yaw, 0f) * Vector3.forward, Vector3.up):0} deg to the right of straight into the face; his way's next point is {Vector3.SignedAngle(Flat(-fclL.N), Flat(pts[Mathf.Min(wi, pts.Count - 1)] - pl.transform.position), Vector3.up):0} deg to the right of it; takes of hold so far {fclL.Attaches}, let-gos {fclL.LetGos}, the last way out '{fclL.LastExit}'; {fclL.Dbg}" : "")}]";
                     }
                     In5.Hold(Key.W, false); In5.Tick(); yield return Seconds(0.3f);
                 }
@@ -165,6 +219,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // how tight is it there: the room round him at chest height and over his head
             { string room = ""; var chest = hb + Vector3.up * 1.3f; for (int k = 0; k < 8; k++) { var d = Quaternion.Euler(0f, yawF + k * 45f, 0f) * Vector3.forward; room += $" {k * 45}: {(CamLine(chest, chest + d * 6f, pl, out var h, 0f) ? h.distance.ToString("0.0") + " m " + h.collider.name : "open")};"; }
               CamSay($"  his hull place ({hb.x:0.0}, {hb.y:0.0}, {hb.z:0.0}), the hull fire {toF.magnitude:0.0} m away: the room at chest height, degrees from facing the fire:{room} over his head: {(CamLine(hb + Vector3.up * 1.0f, hb + Vector3.up * 7f, pl, out var hu, 0f) ? (hu.distance + 1f).ToString("0.0") + " m over his feet, " + hu.collider.name : "open")}"); }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamAim") >= 0) { yield return HullCamAim(hb, yawF, p0); yield break; } // round 6: only the aim turns
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamNew") >= 0) { yield return HullCamNew(hb, yawF, p0); yield break; } // round 4: only the two tests the Checker names as not run
             int W = 0, F = 0, FO = 0, B = 0; float MB = 0f;
             yield return CamPlace("his hull place, facing the fire", "hull_place", hb, yawF, p0, true, false, (w, f, fo, b, mb) => { W = w; F = f; FO = fo; B = b; MB = mb; });
