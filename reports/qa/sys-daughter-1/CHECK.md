@@ -10,7 +10,7 @@ Checked: the page, its picture, RAID-CURVE-2 and THE-DEAD-1 with their pictures,
 2. **The 10-minute repair hardly helps at minute 19, and it frees later fights completely** (lines 138, 160, number 8). I ran the page's own `hauler()`.
    - A fight that ends at minute 19 calls the hauler at minute 29. Night ends at minute 30. It takes 20 of the 84 bodies.
    - A fight that ends at minute 20 or later misses that night. Its loot then lies 23 to 32 minutes, which is option C.
-   - A fight at midday still gets 10 minutes. So with the repair, a fight after dark has the safest loot of all but the early morning. The page shows none of this.
+   - A fight at midday still gets 10 minutes. So with the repair, a fight that ends after dark has the safest loot of all. The page shows none of this.
 3. **"All eight running" leans against an approved idea** (weak point 6). The director approved the world brief with works that "sleep near and run at the rim" (DECISIONS.md, `story-holy-foundry`). Which ones sleep is open, so the count is allowed. But The Cut is the nearest on all 50 lands and sends 4 of the 9 attacks. The page gives no number for the other case. I counted it, before any daughter is taken:
 
    | Which sleep | Fewest | Middle | Most |
