@@ -85,17 +85,40 @@ namespace GE.Survival.AnimMix
         // W is where he looks: with the view swung round to look down, W takes him down
         // looking along the slope, W is a way sideways and the small part of it up or down is dropped. Where the side is refused
         // (the end of a snow bank) that left him hanging with W held (HANG-PORT-1): W then takes him on up, S on down, until he is past the place
+        // Where up is refused as well (packed snow beside him and above him), W takes him down and round it: S always could
         float dropped;
         bool sideShut;
         Vector3 shutAt;
         const float ShutFor = 0.4f;
+        const float UpWait = 0.8f;
+        bool upShut;
+        float upT;
+        Vector3 upAt;
         void TurnKeys(ref Vector2 m)
         {
             dropped = 0f;
-            if (m == Vector2.zero) sideShut = false;
             Turned(ref m);
-            if (dropped == 0f || (P - shutAt).magnitude > ShutFor) sideShut = false;
-            if (sideShut) m = new Vector2(0f, dropped);
+            if (dropped == 0f)
+            {
+                sideShut = false;
+                upShut = false;
+                return;
+            }
+            if ((P - shutAt).magnitude > ShutFor) sideShut = false;
+            // the side is open again: he got past it
+            if (upShut && Mathf.Abs(Vector3.Dot(P - shutAt, R)) > 0.3f) upShut = false;
+            if (!sideShut) return;
+            if (dropped > 0f && !upShut)
+            {
+                upT += Time.deltaTime;
+                if ((P - upAt).magnitude > 0.05f)
+                {
+                    upAt = P;
+                    upT = 0f;
+                }
+                if (upT > UpWait) upShut = true;
+            }
+            m = new Vector2(0f, upShut ? -1f : dropped);
         }
         // the way sideways is refused here: by the look to the side, or by where his body would come to
         void ShutSide()
@@ -103,6 +126,8 @@ namespace GE.Survival.AnimMix
             if (dropped == 0f || sideShut) return;
             sideShut = true;
             shutAt = P;
+            upAt = P;
+            upT = 0f;
         }
         void Turned(ref Vector2 m)
         {
