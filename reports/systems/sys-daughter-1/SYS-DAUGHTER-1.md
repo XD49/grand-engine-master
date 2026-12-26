@@ -193,7 +193,7 @@ New ones:
    - **It ends** when the boss falls, or when he leaves that hall. Then the raid goes on at the level it had, and never under the level it started at.
    - **The machines that are already there stay,** and they follow him in.
    - The raid is paused, not ended. Only an escape ends it. A living boss does not keep it quiet for free, because the boss attacks him the whole time.
-   - **Other ways:** the raid keeps coming during the boss fight, which breaks no rule but is much harder. Or she falls without a boss.
+   - **Other ways:** the raid keeps coming during the boss fight, which keeps the raid rule but touches your boss rule ("yes boss sit outside the curves"), and it is much harder. Or she falls without a boss.
 2. **May her halls fail to hide him while she runs?** My pick: yes. This changes a number you approved: 30 seconds behind rock and 60 in trees end a raid. In her halls no time would end it, he must get out. The 100 m rule at a thawing core is the same kind of rule, and it is also still waiting for your answer.
 3. **When she falls, does her raid stop?** My pick: no. The rule stays that he must escape. But her halls hide him from then on, so he can end it inside. If yes, it is the first raid that ends without an escape.
 4. **At which level does the raid start?** My pick: 4.
