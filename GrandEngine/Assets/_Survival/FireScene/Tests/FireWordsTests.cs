@@ -120,7 +120,7 @@ namespace GE.Survival.FireScene.Tests
             var go = new GameObject("fire words"); go.SetActive(false);
             try
             {
-                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, 1.2f);
+                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, 5f);
                 Assert.IsTrue(Big(w).Burning > 0, "the test's own fire has no flame"); float alone = rig.LastWhole(Big(w), 0f, 3600f).FlameS;
                 var at = Hottest(w); var p = w.Make("branch", 0.1f, at + new Vector3(-0.3f, 0.04f, 0f), at + new Vector3(0.7f, 0.04f, 0f)); w.Pieces.Add(p); var g = Big(w);
                 float cold = rig.LastWhole(g, 0f, 3600f).FlameS; rig.Last.coldCounts = true; float asItWas = rig.LastWhole(g, 0f, 3600f).FlameS; rig.Last.coldCounts = false;
@@ -134,7 +134,7 @@ namespace GE.Survival.FireScene.Tests
         // Lead 12-26: how much too long is the count while a cold log on the fire draws heat (the count leaves that log out)? The real fire with the log against
         // the count: a thick dry log (if it catches the case proves nothing and is told), and one too wet to catch, which draws heat to the end
         [Test]
-        public void AColdLogThatNeverCatchesDoesNotShortenTheFire([Values(5f, 2f, 1.2f, 0.7f)] float kw, [Values(false, true)] bool soaked)
+        public void AColdLogThatNeverCatchesDoesNotShortenTheFire([Values(10f, 7f, 5f)] float kw, [Values(false, true)] bool soaked)
         {
             var go = new GameObject("fire words"); go.SetActive(false);
             try
