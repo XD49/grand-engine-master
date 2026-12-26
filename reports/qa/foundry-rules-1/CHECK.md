@@ -1,5 +1,7 @@
 # Check: FOUNDRY-RULES-1, "Why not move home?" counted again (Level Designer)
 
+**Notes read again at `4aac82dba`, 26 Dec: all three are settled.** The walks stand side by side and match the stored runs, the page says it counts the first eight only, and `numbers.json` now holds this home test.
+
 **PASS WITH NOTES.** Every number in the new part is right. The reason it gives against moving home does not hold as written.
 
 Checked 26 Dec at `964925b30`, park read to add 408: the new part, `home_ring.py`, and the stored results of all 50 seeds, which I counted again with my own script. This is the new 12 km land, not the game's land.

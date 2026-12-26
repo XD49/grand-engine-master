@@ -1,4 +1,27 @@
-# Check: LD-TIER-SPLIT-1, more daughters low, fewer high (Level Designer)
+# Check: LD-TIER-SPLIT-1, counted again from the level squares (Level Designer)
+
+**PASS WITH NOTES.** The five old notes are settled, and every table matches my own count. The notes below are about wording and one table.
+
+Checked at `919b61cb6`, 26 Dec, park read to add 411. I recounted all 50 seeds from `numbers.json`, read the changed tools, measured the rails and the ground again on the stored lands, and opened the new map. I did not run the fit again: my own run on the last check, already from the level squares, gave these same numbers.
+
+1. **The table of three third landforms does not compare like with like.** On the ledge page the Level Designer found that the shape alone was not enough: only 127 of 231 still stood on a ledge once moved to level ground. The ledge then got a test and still fits on 50. The low gap (47 seeds) and the low lone hill (12) never got such a test, and the page does not say so. Their numbers can only stay or fall. The Lead has asked for more candidates (add 411), so this matters now.
+2. **"It costs nothing I can count" is not quite what the table shows.** The 250 m rule adds up to 7 km of rail on one seed (seed 4: 6.8 km). The middle seed does not grow. `foundry-rules-1/README.md` has the same words, "at no cost I can count".
+3. **Steepness, which the page says is not counted: I find almost no change.** This is the ground under the line, in 25 m pieces, not the rail bed. The share steeper than 25 % is 3.9 % before and 4.0 % after on the middle seed. The worst is seed 8, one point more.
+
+**Holds up:**
+- No new daughter breaks the spacing on any seed. The least spare is 1 m, on seed 26.
+- The most per tier, the four splits, and the types: seven each on 45 seeds, eight and six on 5. Great Step stands once on 6 seeds.
+- Patrols within 2 km of home grow on 30 seeds, by up to 16 points (seed 36). Within 1 km they grow on none.
+- The rail: 11 seeds under 240 m before, none after; the nearest is 275 m by my own measure too. No daughter loses her rail at 250 m. At 400 m the Lone Hill on seed 32 does.
+- The new map shows 24 places, and the first line says this is not the game's land.
+
+**Not checked:** the picture of any seed but 1. The maps on the rules page are from before the rail rule, and the page says so.
+
+---
+
+## Older check
+
+### Check: LD-TIER-SPLIT-1, more daughters low, fewer high (Level Designer)
 
 **PASS WITH NOTES.** All the fit numbers come out the same on my own run. But the places in the table and on the map break the page's own spacing rule on 47 of 50 seeds.
 
