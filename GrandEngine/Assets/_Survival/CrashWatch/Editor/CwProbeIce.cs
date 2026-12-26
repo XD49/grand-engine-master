@@ -45,6 +45,19 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static string SeenIc(ThinIce t, int c0, int k0, int b0) => $"creaks {t.Creaks - c0}, cracks {t.Cracks - k0}, breaks {t.Breaks - b0}, lines {t.LinesNow}, hole cells drawn {t.HoleQuads}";
 
+        // turns the view up or down by the mouse; 12 deg down is the view a new game starts with
+        static IEnumerator PitchIc(FollowCamera cam, float want)
+        {
+            for (int i = 0; i < 40 && Mathf.Abs(want - cam.Pitch) > 0.7f; i++) { GateInput.MoveDelta(new Vector2(0f, -Mathf.Clamp((want - cam.Pitch) * 0.7f, -15f, 15f) / Mathf.Max(1e-4f, cam.Settings.mouseSens))); yield return null; }
+        }
+        static int startSeen, downSeen;
+        static IEnumerator LookIc(FollowCamera cam, ThinIce ti, string name, string note)
+        {
+            yield return PitchIc(cam, cam.Settings.startPitchDeg); yield return null; startSeen = ti.LinesInPicture(Cam()); ViewSw(name + "_start_view", note + $" The view at the pitch a game starts with ({cam.Pitch:0} deg down)");
+            yield return PitchIc(cam, 45f); yield return null; downSeen = ti.LinesInPicture(Cam()); ViewSw(name + "_looking_down", note + $" He looks {cam.Pitch:0} deg down");
+            Say($"  {name}: pieces of line in the picture: {startSeen} at the start view, {downSeen} looking down, of {ti.LinesNow}");
+        }
+
         static IEnumerator RunIc()
         {
             fails22 = 0; keyLost = 0; yield return Up6(); var r = CrashWatchRig.I;
@@ -66,7 +79,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Check22(ti.Creaks == c0 && ti.Cracks == k0, $"1: on {CmIc(pl.position):0.0} cm: silent and whole");
                 yield return UntilSw(cam, () => a.Way, 20f, () => { if (tc < 0f && ti.Creaks > c0) { tc = Time.time; cmC = CmIc(pl.position); } if (ti.Cracks > k0) { tk = Time.time; cmK = CmIc(pl.position); return true; } return false; });
                 Say($"  1: a creak on {cmC:0.0} cm, the crack on {cmK:0.0} cm, {tk - tc:0.0} s after the first creak; {SeenIc(ti, c0, k0, b0)}"); Check22(tc > 0f && tk > tc, "1: it creaks first, then it cracks"); Check22(ti.LinesNow > 0, "1: lines under him");
-                float s0 = Time.time; yield return Seconds(0.5f); ViewSw("1_crack", "FORCED: he lets go of W at the crack. 0.5 s after it"); while (ti.Breaks == b0 && Time.time - s0 < 4f) yield return null; tb = Time.time;
+                float s0 = Time.time; yield return Seconds(0.3f); yield return LookIc(cam, ti, "1_crack", "FORCED: he lets go of W at the crack, under 1.2 s after it."); Check22(startSeen > 0, "1: at the start view a line is in the picture"); while (ti.Breaks == b0 && Time.time - s0 < 4f) yield return null; tb = Time.time;
                 yield return Seconds(1.5f); ViewSw("1_hole", "1.5 s after the break"); GSw.Nearest(ti.LastHole.x, ti.LastHole.z, out int hi, out int hj);
                 Say($"  1: broke {tb - tk:0.0} s after the crack; {SeenIc(ti, c0, k0, b0)}; {(T.Player.Swimming ? "swimming" : "NOT swimming")}, feet {pl.position.y:0.00}, water {GSw.WaterAt(hi, hj):0.00}, deep {GSw.WaterDepth(pl.position.x, pl.position.z):0.00}; {SeenSw()}; health {h0:0} -> {cb30.Health:0}");
                 Check22(ti.Breaks == b0 + 1 && tb - tk > ws.iceBreakS - 0.1f && tb - tk < ws.iceBreakS + 0.3f, $"1: it breaks {ws.iceBreakS} s after the crack"); Check22(T.Player.Swimming, "1: he is in the water and swims"); Check22(underSw == 0 && camUnderSw == 0 && underIceSw == 0, "1: head and camera never under, never under the ice"); Check22(cb30.Health >= h0 - 0.5f, "1: nothing hurts"); Check22(ti.HoleQuads > 0, "1: the water in the hole is drawn");
@@ -87,7 +100,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ===== 4. standing in the warning band =====
             {
                 var a = ps[3]; var at = a.From + a.Way * ((a.WarnM + a.ThinM) * 0.5f); yield return PutSw(cam, at, a.Way); int c0 = ti.Creaks, k0 = ti.Cracks, b0 = ti.Breaks; yield return Seconds(8f);
-                Say($"  4: he stands 8 s on {CmIc(pl.position):0.0} cm; {SeenIc(ti, c0, k0, b0)}"); Check22(CmIc(pl.position) >= ws.iceBreakCm && CmIc(pl.position) < ws.iceWarnCm, "4: he stands in the warning band"); Check22(ti.Creaks > c0 && ti.Breaks == b0 && ti.Cracks == k0, "4: it creaks and holds"); ViewSw("4_creak", "standing on ice that warns");
+                Say($"  4: he stands 8 s on {CmIc(pl.position):0.0} cm; {SeenIc(ti, c0, k0, b0)}"); Check22(CmIc(pl.position) >= ws.iceBreakCm && CmIc(pl.position) < ws.iceWarnCm, "4: he stands in the warning band"); Check22(ti.Creaks > c0 && ti.Breaks == b0 && ti.Cracks == k0, "4: it creaks and holds"); yield return LookIc(cam, ti, "4_creak", "standing on ice that warns."); Check22(startSeen > 0, "4: at the start view a line is in the picture");
             }
             // ===== 5. the switch =====
             {

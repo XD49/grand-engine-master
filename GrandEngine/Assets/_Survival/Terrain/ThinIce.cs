@@ -104,6 +104,15 @@ namespace GE.Survival.Terrain
         struct Seg { public Vector3 A, B; public float Wa, Wb, From; }
         sealed class Web { public GameObject Go; public Mesh M; public readonly List<Seg> S = new List<Seg>(); public float Shown, Far, Speed; public bool Dirty = true, Core; }
         readonly List<Web> webs = new List<Web>(); const int MaxWebs = 40;
+        /// <summary>Gates: how many drawn pieces of line are inside a camera's picture (what stands before them is not counted)</summary>
+        public int LinesInPicture(Camera cam)
+        {
+            int n = 0; foreach (var w in webs) foreach (var s in w.S)
+            {
+                if (s.From > w.Shown) break; var m = (s.A + s.B) * 0.5f; m.y = Ground.SurfaceHeight(m.x, m.z); var v = cam.WorldToViewportPoint(m); if (v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f) n++;
+            }
+            return n;
+        }
         public int LinesNow { get { int n = 0; foreach (var w in webs) n += w.S.Count; return n; } }
         readonly List<Vector3> vs = new List<Vector3>(), ns = new List<Vector3>(); readonly List<int> t0 = new List<int>(), t1 = new List<int>();
         void Lines(Vector3 at, float reach, bool small)
