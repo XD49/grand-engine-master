@@ -12,7 +12,7 @@ Branch `survival/sheet-load-1`, with the play branch joined in at 321f8f238. All
 | cw41, all 101 numbers changed, a death and a restart | PASS, 101 read back in both worlds |
 | cw41, a bad file, last good file in use | PASS |
 | cw22 / cw29 / cw31 | PASS, 32 / 22 / 16 checks ok |
-| cw34, the full night to 07:12 | PASS, stuck 0 times |
+| cw34, the full night to 07:12 | PASS, stuck 0 times on the wood trips, 2 times on the first walk into the hull |
 
 No exceptions in any of the nine runs. The five cw41 facts files are the same, line for line, as on the join before (55bfdd8e6).
 
@@ -53,7 +53,7 @@ A death loads the scene again. The loader then puts the old numbers back, starts
 
 ## The night gate cw34: the stick at the wood pile is gone
 
-On 55bfdd8e6 and 321f8f238 he is stuck 0 times. Coder 3 closed the narrow gap at the hull nose. The rest of this part is the older history.
+On 55bfdd8e6 and 321f8f238 he is stuck 0 times on the wood trips. Coder 3 closed the narrow gap at the hull nose. **The first walk into the hull is not counted in that 0:** on 321f8f238 he stuck 2 times there, at (-20.4, -153.1) and (-21.3, -153.6). He freed himself and was at his place after 28 s. I did not run that night without the loader. The rest of this part is the older history.
 
 The nights below are on e355da9f3, all in the same folder with the same settings. All eight nights ran to 07:12.
 
