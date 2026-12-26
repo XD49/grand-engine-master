@@ -30,6 +30,13 @@ Game: survival/sleeper-1 @ 3c907c0f7. Test: office/retest-5 @ 876091a80 (`Bank65
 - The take-hold comes at the same spot and time with or without the rifle. The two kinds of walk differ by 0.01 m at most.
 - Errors logged: 0 in both runs.
 
+## Limits (from the Checker)
+
+- **Three lines, not six.** The rifle walks repeat the bare ones almost frame for frame (within 0.01 m), so the 6 walks are 3 different lines, each walked twice.
+- **The strips end 1 s after the take-hold.** The hold lasts 2.1 to 3.4 s, and on the played build two of the four leg lifts came later than 1 s into the hold. For that part of the hold **only the frame files (`walkN_frames.csv`) are proof**; they cover every frame, and no toe came within 0.20 m of his hips there.
+- **Knees are not logged.** The highest-toe stills show one knee near hip height. The same knee shows in the strides before the hold, so it reads as the ordinary walking stride, not a leg up.
+- **Only W, never Shift.** One bank, one seed.
+
 ## Files
 
 - `bare/`, `rifle/`:

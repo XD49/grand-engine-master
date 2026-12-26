@@ -160,10 +160,14 @@ FORCED in every hull run: the machines are removed, and warmth and health are he
 | 1 | HULL_Nose | 12 | 12 | 0 | 0 | 0 | 0.8 m |
 | 2 | HULL_Nose | 12 | 12 | 0 | 0 | 0 | 0.9 m |
 | 3 | HULL_Nose | 12 (+3 g homes) | 15 | 0 | 0 | 0 | 0.6 m |
-| 7 | HULL_Nose | 13 | 13 | 0 | 0 | 0 | 0.8 m |
+| 7 | HULL_Nose | 13 | 13 | 0 (the walker's own STUCK lines: 2, see below) | 0 | 0 | 0.8 m |
 | 13 | HULL_Nose | 12 | 12 | 0 | 0 | 0 | 0.8 m |
 
-- Seed 7: the walker's own STUCK line came twice in 'the start' at (45.8, −133.2). It was touching HULL_Nose, COL_BERM_Wedge_Nose_Open (no renderer), the ground and the hold's body keep-out. It was in the last leg, in through the mouth, which still went THROUGH (21.0 m in 25 s); the test counts no stop there. The log does not say how he got past.
+- Seed 7: the walker's own STUCK line (W held, under 0.3 m in 3 s) came twice at (45.8, −133.2). Both times he was touching HULL_Nose, COL_BERM_Wedge_Nose_Open (no renderer), the ground and the hold's body keep-out. The keep-out follows him and is in every touch list, so it is not a cause.
+  - Line 50 of `runlines/hull_s7.txt` is on the **first walk in** (I, from the wood pile, before the straight tries). It went THROUGH to his place.
+  - Line 114 is on the **last leg**, in through the mouth. It went THROUGH, 21.0 m in 25 s.
+  - **He got in both times.** The test's own stop count (0) does not count these short holds; the log does not say how he got past.
+  - **By Dopamine Factory's ruling this spot is not a bug: he stops at things that are drawn.**
 - Seed 2: on ring points 4–6 the test's grid search ran over the test's own limit 3 times (12 M pushes, about 17 s each). The legs still went THROUGH. That is the test's search, not the game.
 - Errors: 0 game errors, exceptions or asserts on any seed. The licensing line appears once per run.
 
@@ -182,6 +186,7 @@ He is placed (FORCED) at (35.9, −105.1) before each try. Then:
 
 - In step 3 he touches HULL_Nose and COL_BERM_Wedge_Nose_Open (no renderer). The slope is −12.3°, the ground is FrozenSoil, and the game does not refuse the step (refused False).
 - Still `hull/seed3/02_g1_3_held.png` shows him facing the hull's drawn inner wall, with RIFLE and the beam at the left.
+- The three end stills (`03`, `06`, `09`) show no man in the picture. So "came free" and "got home" rest on the logged places, not on the stills.
 - **Not HELD**: came free 3 of 3, got home 3 of 3. Step 4 freed him each time, so the other ways out were not needed.
 
 ### Seed 7 at night: W held straight through (45.7, −133.0), 3 tries

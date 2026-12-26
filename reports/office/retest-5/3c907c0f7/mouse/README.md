@@ -8,17 +8,24 @@ Game: survival/sleeper-1 @ 3c907c0f7. Test: office/retest-5 @ dbf8f6c59 (`CwProb
 - The test never sets `Cursor.lockState` or `CursorGate.Driven`; Driven was False in every reading. The cursor is locked only by the game itself, on the test's left click (`WalkerInput.cs:26`).
 - Focus: the test focused the Game view (`EditorWindow.Focus`). Read before each case: the focused window was GameView, and `Application.isFocused` was True.
 - Before each case: the pack was closed, no panel was open, no storm, timeScale 1.
-- What the click did in the world, 9 of 9: no swing (his hands were empty). The game said "nothing to strike in reach" (WOODFIRE), and nothing else changed.
+- What the click did in the world, 9 of 9: no swing (his hands were empty). The game said "nothing to strike in reach" (WOODFIRE), and nothing else changed. **So the first click after a lift also counts as a strike**: the same press that locks the cursor tries a blow.
 - FORCED: from after the first start, his warmth and health are held at 100, except in the death. In the death, his warmth is set to 0 and his health to 3 until the fall begins.
 
 | seed | first start: mouse, no button | after one click | the proof before the death | after the death: mouse | after one click | the proof before Alt+R | Alt+R's black: lockState | after Alt+R: mouse | after one click |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | **0.0°**, None | 58.2°, Locked | 63.0°, Locked | **0.0°**, None | 49.2° | 51.0°, Locked just before the key | None from the black's 2nd frame, None 2 s in, None at the lift | **0.0°**, None | 49.2° |
+| 1 | **0.0°**, None | 58.2°, Locked | 63.0°, Locked | **0.0°**, None | 49.2° | 51.0°, Locked just before the key | None 4 frames after the black came (the watch), None 2 s in, None at the lift | **0.0°**, None | 49.2° |
 | 2 | **0.0°**, None | 51.6° | 55.8° | **0.0°**, None | 48.0° | 55.2° | None, None, None | **0.0°**, None | 48.6° |
 | 3 | **0.0°**, None | 53.4° | 55.2° | **0.0°**, None | 48.0° | 54.6° | None, None, None | **0.0°**, None | 51.6° |
 
 - The mouse is moved for 1 s in each case: about 3 s after the first start's lift, and 1.5–3 s after the other lifts.
 - The black ended ready True in all six (death and Alt+R, on three seeds).
+- The cursor went None 0.05–0.08 s after each black came, about 4 frames (the watch below). That is right; an earlier draft said "the 2nd frame".
+
+## Weak points
+
+- The test gave the Game view its focus itself. A player's window may differ.
+- The click was made only with empty hands, not with an axe or the rifle in them.
+- One try of each kind (first start, death, Alt+R) per seed: 3 tries of each in all.
 
 ## The cursor watch
 

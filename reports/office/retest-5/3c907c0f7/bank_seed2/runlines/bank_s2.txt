@@ -1,0 +1,43 @@
+BANK68 OFFICE-RETEST-5 the seed 2 snow bank east of the hull, walked UP; game 3c907c0f7; test Bank68
+BANK68 FORCED: warmth held at 70 or more and health at 85 or more every frame; the clock set to midday; he is placed at each walk's start (standing, W up, facing the heading); the machines are NOT removed; nothing in his hands (the rifle lies at the hull as in the game)
+BANK68 in his hands: the rifle out False; climbing gear False; slopes with bare hands True; the cursor None; unity frame step 1/60
+BANK68 input: W by the GateInput keyboard, the view by the GateInput mouse's delta (the walker's own look); no Shift, no Space while walking
+BANK68 walk 1 (heading 63 deg, line moved 0.0 m): FORCED placed at (38.4, -113.7); straight to (45.5, -110.1)
+BANK68 WALK 1: walk 1 (heading 63 deg, line moved 0.0 m): ended at (45.1, -109.2), 8.0 m from the start in 7.4 s; steepest snow under him 39 deg
+BANK68       TAKE-HOLD: none
+BANK68       HANG: none; way off: -
+BANK68       nearest to (42.0, -111.9): 0.6 m, at 4.28 s after W, (41.50, -2.87, -111.54), walk, the snow 31 deg
+BANK68 walk 2 (heading 63 deg, line moved +0.3 m): FORCED placed at (38.3, -113.4); straight to (45.4, -109.8)
+BANK68 WALK 2: walk 2 (heading 63 deg, line moved +0.3 m): ended at (45.1, -109.2), 8.0 m from the start in 6.9 s; steepest snow under him 38 deg
+BANK68       TAKE-HOLD: none
+BANK68       HANG: none; way off: -
+BANK68       nearest to (42.0, -111.9): 0.6 m, at 3.83 s after W, (41.51, -2.87, -111.54), walk, the snow 31 deg
+BANK68 walk 3 (heading 63 deg, line moved -0.3 m): FORCED placed at (38.5, -114.0); straight to (45.7, -110.3)
+BANK68 WALK 3: walk 3 (heading 63 deg, line moved -0.3 m): ended at (45.0, -109.3), 8.0 m from the start in 7.7 s; steepest snow under him 41 deg
+BANK68       TAKE-HOLD: none
+BANK68       HANG: none; way off: -
+BANK68       nearest to (42.0, -111.9): 0.6 m, at 4.68 s after W, (41.50, -2.87, -111.54), walk, the snow 31 deg
+BANK68 walk 4 (heading 76 deg, line moved 0.0 m): FORCED placed at (38.4, -113.7); straight to (46.2, -111.8)
+BANK68 WALK 4: walk 4 (heading 76 deg, line moved 0.0 m): ended at (45.4, -109.8), 8.0 m from the start in 11.5 s; steepest snow under him 39 deg
+BANK68       TAKE-HOLD: none
+BANK68       HANG: none; way off: -
+BANK68       nearest to (42.0, -111.9): 0.6 m, at 7.05 s after W, (41.50, -2.87, -111.54), walk, the snow 31 deg
+BANK68 walk 5 (heading 76 deg, line moved +0.3 m): FORCED placed at (38.3, -113.4); straight to (46.1, -111.5)
+BANK68 WALK 5: walk 5 (heading 76 deg, line moved +0.3 m): ended at (45.5, -109.8), 8.0 m from the start in 10.3 s; steepest snow under him 37 deg
+BANK68       TAKE-HOLD: none
+BANK68       HANG: none; way off: -
+BANK68       nearest to (42.0, -111.9): 0.6 m, at 5.82 s after W, (41.49, -2.87, -111.55), walk, the snow 31 deg
+BANK68 walk 6 (heading 76 deg, line moved -0.3 m): FORCED placed at (38.5, -114.0); straight to (46.2, -112.1)
+BANK68 WALK 6: walk 6 (heading 76 deg, line moved -0.3 m): ended at (45.3, -109.8), 8.0 m from the start in 11.9 s; steepest snow under him 41 deg
+BANK68       TAKE-HOLD: none
+BANK68       HANG: none; way off: -
+BANK68       nearest to (42.0, -111.9): 0.6 m, at 7.68 s after W, (41.50, -2.87, -111.54), walk, the snow 31 deg
+BANK68 TABLE
+BANK68   | 1 | 63 | 0.0 | no | no | - | 0.6 m |
+BANK68   | 2 | 63 | +0.3 | no | no | - | 0.6 m |
+BANK68   | 3 | 63 | -0.3 | no | no | - | 0.6 m |
+BANK68   | 4 | 76 | 0.0 | no | no | - | 0.6 m |
+BANK68   | 5 | 76 | +0.3 | no | no | - | 0.6 m |
+BANK68   | 6 | 76 | -0.3 | no | no | - | 0.6 m |
+BANK68 errors logged 0
+BANK68 RESULT bank seed 2: done; game 3c907c0f7

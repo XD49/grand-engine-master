@@ -15,6 +15,8 @@ FORCED:
 - A small machine is made 1.3 m in front of him, and all machines are held still (`SwarmRig.Frozen`).
 - Run 1 only: a tree planted 6 m away on the crash ground (see 4).
 
+No still, nor `stills.txt`, says what was forced: this list is the only place.
+
 The prompt reader in the test reads "(no prompt)" always and is not trusted. **The stills decide.**
 
 ## 6. The rifle's three angles, and the thin tree
@@ -30,7 +32,7 @@ The prompt reader in the test reads "(no prompt)" always and is not trusted. **T
 - **F at C took the rifle**, both runs: "took the rifle: 45 rounds in it, 1 magazine into the pack". So F takes it with no prompt drawn.
 - In still A the camera looks steeply down onto the hull's slope.
 
-**The thin tree** (11 cm, 4.0 m, 18 kg). He stood still 1 s with the crosshair on its end. Both runs agree:
+**The thin tree** (11 cm, 4.0 m, 18 kg). He stood still 1 s with the crosshair near its end: 5.3–8.7° off it, not on it. Both runs agree:
 
 | | the end, flat | the crosshair off it | the still | F |
 |---|---|---|---|---|
@@ -38,6 +40,8 @@ The prompt reader in the test reads "(no prompt)" always and is not trusted. **T
 | run 2, nearer | 0.69 m | 8.7° | "[F] take thin tree, dry" drawn (`06_6_tree_end_before_F_nearer.png`) | took it: "took the thin tree by one end: drag it, ..." |
 
 **At 1.09 m the prompt offers F, and F refuses.**
+- The refusal is drawn on the screen, not only in the log. Still `seed1_run2/05_6_tree_after_F.png` shows "the thin tree's end is out of reach (1.1 m): walk to its end" at the bottom, and the "[F] take thin tree, dry" prompt is still drawn above it.
+- The cause, read by the Lead on 3c907c0f7: the prompt asks `WoodFireRig.CanTake`, which knows no distance. `Take()` refuses the end beyond 0.95 m (WoodFireRig.cs:380). At 0.69 m F took it, as that predicts.
 
 ## 4. The axe (one real left-mouse press; the mouse turns him onto the target first)
 
@@ -58,7 +62,7 @@ How far the snow is pressed down, on average over 3–17 m along the line:
 | 1, from (13.0, −115.3) | 0.0 cm | 5.8 cm | **7.8 cm** | 20.0 → 10.4 → 7.1 cm |
 | 2, from (111.2, −112.1) | 0.0 cm | 4.6 cm | **6.7 cm** | 14.1 → 6.3 → 2.9 cm |
 
-**The trail is deeper after the second pass in both runs.** The stills `5_trail_after_pass1/2` are at night and dark; the prints show faintly.
+**The trail is deeper after the second pass in both runs.** The depths carry this. The stills `5_trail_after_pass1/2` are at night and dark: only run 1 after pass 2 shows the prints, faintly. The other three stills show no clear trail.
 
 ## 7. Dead keys
 
@@ -71,15 +75,20 @@ With Alt, in a fall:
 - **Alt+F5** wrote the save ("ONE saved (debug, world): 643 KB").
 - **Alt+R** restarted, why 'Alt+R'; the black came 0.56 / 0.58 s after the fall began. Ready True.
 
+**What this proves and what it does not** (from the Checker):
+- F5 and F9 without Alt do nothing while he lives either (OneRig.cs 170/188/189). R without Alt is the rifle's reload key. So of the keys sent, **only W is a real dead-key test** here.
+- No mouse buttons, mouse move or wheel were sent in any fall here. (The mouse in the deaths' black is in the 3427b01ba part 2 page.)
+
 ## 3. The fall save (made with Alt+F5 0.5 s into a fall), loaded with Alt+F9
 
 - **Alive (3a)**: "ONE loaded (debug save)". No black, no restart.
   - In run 2 the warmth hold was let go before the key. 0.25 to 1.0 s after it: dying False, warmth 100, health 100.
   - **ALIVE**, and W works (walked 1.32 m).
-  - The load did not bring back his dying state from the save (warmth 0 / health 3 when it was made).
+  - His dying state did not come back, and that is not the load dropping it: the debug save writes no warmth, health or pack at all (OneRig.cs `SaveDebug`, `OneSave.Rest`). So there is no dying state in the save to bring back.
 - **In a fall (3b)**: "ONE loaded (debug save)".
   - He was put at the save's place: (6.54, −127.61) at the fall's first frame, (6.78, −128.99) before the black.
-  - The fall went on. The black came 5.92 / 5.93 s after it began, then the restart by itself.
+  - The load cost one long frame, 1018 and 1032 ms, one in each run (the Checker's count).
+  - The fall went on. The black came 5.92 / 5.93 s after it began, about 0.7 s later than in the other deaths (death S: 5.22 s), then the restart by itself.
   - Ready True. **ALIVE after the restart**, and W works. Not stuck.
 
 In every proof after a death or a load, the mouse turned the view 0.0° while W walked about 1 m. No click had been made after the lift, so this is the mouse bug (see `../mouse/`).
