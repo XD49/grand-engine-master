@@ -27,7 +27,7 @@
 | Longest post | 34 m | 12 m | 4 m to the next tie | **4 m** |
 | Piers that can be bitten from the ground | all 264 | all | all 264 | **none, if a biter reaches 2 m** |
 | One of those piers goes | usually 5 blocks fall, at worst 125 | not counted | at worst 129 | **does not happen from the ground** |
-| Triangles, cubes merged | 201,930 | not counted | more, not counted | **under 126,150** |
+| Triangles, cubes merged | 201,930 | not counted | more, not counted | **114,674** |
 | What the design pays | nothing | all eight stations stand on 3 to 6 levels | beams everywhere under it | one new block |
 
 **A. Lower terraces do not fit the stations.**
@@ -56,7 +56,7 @@
 | 5 m, piled up | 126 | nothing in 83, at worst 89 | 185 | the same | 2,506 |
 
 - So the block goes right up to the floor at those places. These blocks replace posts, so the number of blocks stays the same.
-- The Checker counted 56 piers for 2 m where I have 70. I also count the ground at the four corners. That is probably the difference; I did not test it.
+- The Checker counted the 70 piers again and got the same.
 - **Weak side:** at the uphill edge he then sees blocks, not posts, and the way between them is as wide as between the piers.
 - A foundation block counts as ground, so length starts again on it. It also holds on bare rock.
 - It does not cut the rock, so it keeps the 35 degree decision.
@@ -104,5 +104,5 @@ This helps with or without foundation blocks.
 - The boss's ceiling is left out of the test, as in Art's own.
 - My quicker test looks only near the cut. On 18 piers it gave the same number as Art's full test each time.
 - "Can be bitten" means that the post part of a column starts no higher than the reach above the ground, under it or within 1 m beside it.
-- Under 126,150 triangles: that was counted with 4 m of post everywhere. I did not count again with fewer posts.
+- The 114,674 triangles are the Checker's count, with the block right up to the floor. With 4 m of post everywhere I counted 126,150.
 - About 13,200 posts for A is 11,567 under the floors and 1,624 outside the wall.

@@ -55,7 +55,7 @@ A daughter that he took is a dead daughter. There is no fifth state. **As soon a
 **5. Which daughter is in which state**
 
 1. **One of each type runs, always (decided). This one is picked first.** It is one with a rail line, if the type has one.
-2. If its type has no other, a daughter without rail runs too. She gets her loads by the masts, as he decided for daughters that rail cannot reach.
+2. If its type has no other, a daughter without rail runs too. She gets her loads by the masts. **That is my pick, see question 11.** Decided is only that such a daughter gets masts and no rail.
 3. Any other daughter without rail is starved.
 4. A daughter with a rebel base less than 800 m away is struck.
 5. In tiers 1 and 2, the ones nearest to the mother are dead. This reads "works sleep near and run at the rim" from the approved brief as "dead near". **That reading is mine. See question 10.**
@@ -106,7 +106,7 @@ A daughter that he took is a dead daughter. There is no fifth state. **As soon a
 
 **What makes two of them differ**
 
-- **What she made.** The product hall and the mould are different for each of the eight types.
+- **What she made.** The product hall and the mould are different for each type. Only the four types of tiers 1 and 2 can be found dead.
 - **Shut down or beaten.** One was shut down by the machines: tidy, gates closed, frozen machines still in rows. One was beaten by the rebels: breach, burnt halls, dead on both sides. One was taken by him: his own traces.
 - **What stands on her.** A nest, a sleeper, both, or nothing.
 - **The land.** At Still Lake her cellars are full of ice. On a steep side her lowest posts have gone and one terrace hangs.
@@ -205,6 +205,7 @@ He carries 500 and one metal weighs 20 (decided, and approved to try). So 40 met
 | 8 | **Does he learn a recipe by carrying a thing home to the bench?** | Yes. No words are needed | He must carry the mould, weight 100, all the way |
 | 9 | **Are his binoculars found in a rebel base?** | Yes | He may find the first base late |
 | 10 | **Does "works sleep near" the mother mean that they are dead?** You approved the sentence, not this meaning | Yes, in tiers 1 and 2 | He may have meant asleep, so that they can wake |
+| 11 | **May the only daughter of a type run without rail, with loads that come along the masts?** It was 13 of 1,200, on 11 of 50 lands. You decided that such a daughter gets only masts. Later you asked for rail loading at the daughters | Yes. Else she cannot run, and one of every type must | It changes my pick on SYS-DAUGHTER-2, where a mast line carries no power and no goods. The other choice: the land must give her a place that rail reaches |
 
 ## What a coder would need
 
