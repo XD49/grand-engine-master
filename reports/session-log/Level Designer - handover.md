@@ -564,3 +564,11 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - 27 walks got worse, 14 of them climbs: little room there and the spread rule follows trips. Nothing added. walk_why.py counts it.
 - Fog row: within 135 m. 54 % of walks pass nothing in the first 15 minutes in fog (clear day 3 %).
 - Spots folder with the .pkl files is sp24b in the scratchpad, not the foundry folder.
+
+## 27 Dec, the tier order
+- Rule (TIERS, ALL8, broken() in density_place.py): the nearest of both types of a tier is a shorter walk from home than the nearest of either type of the next. 4 -> 49 of 49 lands, also on running daughters only. 24 fit everywhere, nothing eased. Weaker ground 123 -> 147, no rail 39 -> 35.
+- Weak: on 12 lands two tiers are less than 100 m apart on foot. The rule orders the first of each type only.
+- density_place.py takes a sixth argument, the splits to place. 16 and 32 were NOT placed again with the order.
+- New: order_sum.py (numbers.json, tier_order) and order_draw.py. density_spread.py now measures 'he passes a daughter' from her wall, so 'before' is 21 min, not 24.
+- The climb gained nothing from the new spread (18 -> 18 min). Outward 21 -> 13.
+- SYS-LANDMARKS-1 still stands on the older places.

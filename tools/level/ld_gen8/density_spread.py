@@ -42,17 +42,18 @@ def spread(d,k,F,DD,NA,NE,RB,sites):
     X=[]
     for _ in range(MORE): q=E.put(flat,'wreck','one more',apart=500); X+=[q] if q else []
     return keep+N,ne+R,rb+B,W,X
+half=lambda A:np.array([(55 if q['fort'] else 125) if q['layer']=='daughter' else 0 for q in A],float)   # m from the middle to the wall: a daughter is passed when he comes near her wall
 def stats(d,F,DD,O_,W,memo):
     A=DD+O_; c=d['cell']; P=np.array([q['at'] for q in A],float); o=dict(all=A,count={l:sum(q['layer']==l for q in A) for l in('daughter','natural','nest','rebel','wreck')},pairs=pairs(A,c),routes={},first={}); cl=[tuple(F.cells[F.node(q['at'])]) for q in A]
     for a in cl:
         if a not in memo: memo[a]=F.far(a)
     G=np.array([[memo[a][b] for b in cl] for a in cl]); h=[float(d['t'][a]) for a in cl]; o['near_all']=[round(float(v)/SPEED/60,1) for v in (G+1e9*np.eye(len(A))).min(1)]; o['tour_all']=tour(G,h,range(len(A))); o['home']=[round(v/SPEED/60,1) for v in h]
     for nm,(w,m) in W.items():
-        E=np.hypot(w[:,None,0]-P[None,:,0],w[:,None,1]-P[None,:,1])*c; r=entries(E,m,PASS); r['min']=round(float(m[-1]),1); r['who']=[int(j) for j in sorted((j for j in range(len(A)) if (E[:,j]<=PASS).any()),key=lambda j:(E[:,j]<=PASS).argmax())]; r['close']=entries(E,m,FOGSEE)['at']; o['routes'][nm]=r
-    zz,xx=np.indices(d['L'].shape); foot=(d['k']==1)&d['L']&np.isfinite(d['t']); near=np.min([np.hypot(zz-p[0],xx-p[1])*c for p in P],0); n15=foot&(d['t']<=FIRST15); o['first']=dict(ground=round(100*float((near[n15]<=PASS).mean()),1),landmarks=sum(v<=15 for v in o['home'])); o['empty_ground']=[round(100*float((near[foot]>r).mean()),1) for r in(400,800,1200)]; return o
+        E=np.hypot(w[:,None,0]-P[None,:,0],w[:,None,1]-P[None,:,1])*c-half(A); r=entries(E,m,PASS); r['min']=round(float(m[-1]),1); r['who']=[int(j) for j in sorted((j for j in range(len(A)) if (E[:,j]<=PASS).any()),key=lambda j:(E[:,j]<=PASS).argmax())]; r['close']=entries(E,m,FOGSEE)['at']; o['routes'][nm]=r
+    zz,xx=np.indices(d['L'].shape); foot=(d['k']==1)&d['L']&np.isfinite(d['t']); near=np.min([np.hypot(zz-p[0],xx-p[1])*c-h_ for p,h_ in zip(P,half(A))],0); n15=foot&(d['t']<=FIRST15); o['first']=dict(ground=round(100*float((near[n15]<=PASS).mean()),1),landmarks=sum(v<=15 for v in o['home'])); o['empty_ground']=[round(100*float((near[foot]>r).mean()),1) for r in(400,800,1200)]; return o
 if __name__=='__main__':
     s=int(_z[6]); d=field('n',s); k=np.load(f'{_z[1]}/b{s}.npz')['k']; F=Foot(d); F.memo={}; pk=json.load(open(f'{_z[2]}/p{s}.json'))[SP]['pick']; fo=json.load(open(f'{_z[4]}/f{s}.json')); DD,NA,NE,RB=build(d,k,F,pk,json.load(open(f'{_z[3]}/r{s}.json')),fo['sites'],fo['gate']); W=routes(d); m={}; N,R,B,X,X2=spread(d,k,F,DD,NA,NE,RB,fo['sites'])
     o=dict(before=stats(d,F,DD,NA+NE+RB,W,m),moved=stats(d,F,DD,N+R+B,W,m),after=stats(d,F,DD,N+R+B+X,W,m),walks={a:w[0][::5].round(1).tolist() for a,w in W.items()})
-    P=np.array([q['at'] for q in DD+N+R+B+X+X2],float); n0=len(P)-len(X2); o['more']={len(X)+j:[entries(np.hypot(w[:,None,0]-P[None,:n0+j,0],w[:,None,1]-P[None,:n0+j,1])*d['cell'],m_,PASS)['empty'] for w,m_ in W.values()] for j in range(0,len(X2)+1,12)}
+    P=np.array([q['at'] for q in DD+N+R+B+X+X2],float); hw=half(DD+N+R+B+X+X2); n0=len(P)-len(X2); o['more']={len(X)+j:[entries(np.hypot(w[:,None,0]-P[None,:n0+j,0],w[:,None,1]-P[None,:n0+j,1])*d['cell']-hw[:n0+j],m_,PASS)['empty'] for w,m_ in W.values()] for j in range(0,len(X2)+1,12)}
     json.dump(o,open(f'{_z[5]}/s{s}.json','w'))
     for a in('before','moved','after'): v=o[a]; print(s,a,v['count'],'300 m',sum(p[0]<=300 for p in v['pairs']),'empty',[r['empty'] for r in v['routes'].values()],'passed',[r['n'] for r in v['routes'].values()],v['first'],v['empty_ground'],'tour',round(sum(v['tour_all'])))

@@ -6,7 +6,7 @@ for s in range(2,51):
     zz,xx=np.indices(t.shape); D=[q for q in T['after']['all'] if q['layer']=='daughter']
     nd=np.min([np.hypot(zz-q['at'][0],xx-q['at'][1]) for q in D],0)*d['cell']; ok=np.isfinite(t)&(d['icethick']<=.4)&(d['A']<25e4)&(nd>=FARD); flat=ok&(sl<=12)
     for nm,(w,m) in W.items():
-        o=dict(s=s,w=nm,min=round(float(m[-1]),1)); R=T['after']['routes'][nm]; P=np.array([q['at'] for q in T['after']['all']],float); I=(np.hypot(w[:,None,0]-P[None,:,0],w[:,None,1]-P[None,:,1])*d['cell']<=PASS).any(1)
+        o=dict(s=s,w=nm,min=round(float(m[-1]),1)); R=T['after']['routes'][nm]; P=np.array([q['at'] for q in T['after']['all']],float); I=(np.hypot(w[:,None,0]-P[None,:,0],w[:,None,1]-P[None,:,1])*d['cell']-half(T['after']['all'])<=PASS).any(1)
         a=b=0; r=0
         for i,v in enumerate(I):
             r=0 if v else r+1

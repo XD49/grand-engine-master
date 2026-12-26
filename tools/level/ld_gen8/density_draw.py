@@ -26,12 +26,12 @@ def axis(g,x,y,w,tot):
     for q in range(0,int(tot)+1,5): u=x+q/tot*w; g.line((u,y,u,y+10),fill=INK,width=3); T(g,u,y+14,str(q),26,a='mt')
     T(g,x+w/2,y+46,'Minutes on foot from home',28,a='mt')
 def strip(wk):
-    im=Image.new('RGB',(W,1010),BG); g=ImageDraw.Draw(im); L=K_['walks'][wk]['line']; T(g,20,10,'One walk outward, three times',42,True); T(g,20,64,f'Seed {s}, 12 km study land. Not the game. The same walk every time.',27); y=120; x,w=20,1040
+    im=Image.new('RGB',(W,1060),BG); g=ImageDraw.Draw(im); L=K_['walks'][wk]['line']; T(g,20,10,'One walk outward, three times',42,True); T(g,20,64,f'Seed {s}, 12 km study land. Not the game. The same walk every time.',27); y=120; x,w=20,1040
     for sp,t in CASE:
-        I,E,tot=inside(L,[p[1:3] for p in P_[sp]['pick']],[800.]); sh=K_[sp]['routes'][wk]['share']; T(g,x,y,f"{t}: inside patrol ground for {sh:.0f} % of the walk",29,True); bars(g,x,y+42,w,62,I,tot,RING)
+        I,E,tot=inside(L,[p[1:3] for p in P_[sp]['pick']],[800.]); sh=K_[sp]['routes'][wk]['share']; T(g,x,y,f"{t}: inside patrols for {sh:.0f} % of this walk",29,True); bars(g,x,y+42,w,62,I,tot,RING)
         for m,j in E: u=x+m/tot*w; g.polygon([(u-11,y+34),(u+11,y+34),(u,y+54)],fill=INK)
         y+=128
-    axis(g,x,y-14,w,tot); y+=78; T(g,x,y,'Triangle: the player comes into one more patrol circle.',27); im=im.crop((0,0,W,y+48)); im.save(f'{OUT}/walk_strip.png')
+    axis(g,x,y-14,w,tot); y+=78; T(g,x,y,AVG,27); y+=38; T(g,x,y,'Triangle: the player comes into one more patrol circle.',27); im=im.crop((0,0,W,y+48)); im.save(f'{OUT}/walk_strip.png')
 def legend(g,x,y,cols=2,step=520):
     for i,(q,t) in enumerate(((dict(layer='daughter',state='running'),'Running daughter'),(dict(layer='daughter',state='crippled'),'Crippled daughter'),(dict(layer='daughter',state='dead'),'Dead daughter'),(dict(layer='natural'),'Natural landmark'),(dict(layer='nest'),'Scavenger nest'),(dict(layer='rebel'),'Old rebel base'),(dict(layer='wreck'),'Old wreck'))): u,v=x+(i%cols)*step,y+(i//cols)*42; sym(g,u+14,v+18,q,14); T(g,u+38,v,t,28)
 def fifteen(wks):   # the same walks before and after: every landmark passed within 400 m, the first 15 minutes on a darker ground
@@ -39,7 +39,7 @@ def fifteen(wks):   # the same walks before and after: every landmark passed wit
     for n,wk in enumerate(wks):
         L=Z_['walks'][wk]; T(g,x,y,('The walk that gains most' if n==0 else 'A walk that gains little'),32,True); y+=44
         for V,t in((Y0,'Before'),(Y,'After')):
-            I,E,tot=inside(L,[q['at'] for q in V['all']],[400.],V['routes'][wk]['min']); b=0.; best=(0,0)
+            I,E,tot=inside(L,[q['at'] for q in V['all']],[400.+(0 if q['layer']!='daughter' else 55 if q['fort'] else 125) for q in V['all']],V['routes'][wk]['min']); b=0.; best=(0,0)
             for a,e in [*I,(tot,tot)]:
                 if a-b>best[1]-best[0]: best=(b,a)
                 b=max(b,e)
@@ -77,4 +77,5 @@ def layers():
     T(g,20,y,'Three pairs that lie close together:',32,True); y+=46
     for n,(v,a,b) in enumerate(pr): t=f"{nm(A[b])} and {nm(A[a])}"; T(g,20,y+n*42,f"{'ABC'[n]}  {t[0].upper()+t[1:]}, {round(v,-1)} m"+(' from her wall' if 'daughter' in t else ''),30)
     im=im.crop((0,0,1620,y+len(pr)*42+16)); im.save(f'{OUT}/layers_maps.png')
+import glob; AV={sp:np.mean([r['share'] for q in glob.glob(f'{CN}/d*.json') for v in [json.load(open(q)).get(sp)] if v and v.get('routes') for r in v['routes'].values()]) for sp,_ in CASE}; AVG='Average of all walks: '+', '.join(f"{t.split()[0]}: {AV[sp]:.0f} %" for sp,t in CASE)+'.'
 WK=_w[8] if len(_w)>8 else 'out3'; PAIR=_w[9].split(',') if len(_w)>9 else ['out1','out2']; three(); strip(WK); layers(); fifteen(PAIR); print([(k,[v['n'] for v in (K_[sp]['routes'][k] for sp,_ in CASE)],[K_[sp]['routes'][k]['share'] for sp,_ in CASE]) for k in K_['14 6 2 2']['routes']],picked())
