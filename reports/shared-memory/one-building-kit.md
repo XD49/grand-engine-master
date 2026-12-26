@@ -23,3 +23,5 @@ metadata:
 - His question, the Lead said yes (my view, not yet his decision): the daughter is its own small biome (fits "boss has its own biome").
 - Ordered: ART-COMPOUND-1 (Art: stations, three layouts from three seeds, 150-250 m, 8-12 stations) and LD-DAUGHTER-BIOME-1 (LD: what the land holds at 150/200/250 m, landform shapes the compound, biome ground rule).
 - Open (Lead's, to put to him): where "entering" is for the big raid in a spread compound; cost of 24 compounds (blocks, streaming).
+
+**26 Dec DECIDED (director):** "I think the whole compound is walled up. So entering is entering the walled compound" -> one outer wall round the whole daughter compound; crossing it starts the big raid; the wall is the biome edge. Passed to Art and the LD.
