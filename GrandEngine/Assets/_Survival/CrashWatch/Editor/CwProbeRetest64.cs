@@ -252,7 +252,8 @@ namespace GE.Survival.CrashWatch.EditorTools
                     {
                         // drag it to beside the light pieces
                         var mid = (lights[0].Mid + lights[1].Mid) * 0.5f; var stand = mid + Flat(pl.position - mid).normalized * 1.0f;
-                        yield return GoF55(stand, 0.5f, 60f); Release55(); yield return Seconds(0.5f);
+                        float td = Time.time; var pd = pl.position; yield return Way55(stand, 1.0f, 180f); Release55(); yield return Seconds(0.5f);
+                        Say($"  d: the drag walk on the game's way: {Time.time - td:0.0} s, {Flat(pl.position - pd).magnitude:0.0} m from where he took it; the walker's word '{go30Why}'");
                         Say($"  d: dragging, he stands {Flat(lights[0].Mid - pl.position).magnitude:0.0} m and {Flat(lights[1].Mid - pl.position).magnitude:0.0} m from the two light pieces; dragged {(W0.Dragged != null ? W0.Dragged.Name : "nothing")}");
                         int k = 0; foreach (var q in lights.Take(3))
                         {
