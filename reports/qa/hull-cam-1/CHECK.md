@@ -1,4 +1,39 @@
-# Check: HULL-CAM-1 round 7, the overhang rock, the snow bank and the bad aim turn (Coder 5)
+# Check: HULL-CAM-1 round 8, the answers to round 7's six notes (Coder 5)
+
+**PASS WITH NOTES. All six notes are taken and the numbers agree with the logs. The new proposal for the rock would, by my reading, help in one of the five turns where the camera is too close, and the page does not say so.**
+
+Checked at `38ebcd220` (`survival/hull-cam-1-r2`), 27 December, park read to add 488. I read the page's changes, the four new logs, the probe change and the rule in `FollowCameraClip.cs`. I ran no Unity. No camera code changed: only the two probes.
+
+1. **What the new proposal would mend is smaller than the page lets one think.** At 0.9 m from the rock five turns are pulled in with the rule on and stand at 1.94 m with it off: 0, 45, 90, 270 and 315 degrees.
+   - The proposal acts only when no place behind him is under a roof. Then the arm is 0.3 m, and the camera stands 0.66 m from his head. Only turn 0 has that number.
+   - The other four stand at 0.87 to 0.88 m. That fits an arm of about 0.6 m, so the rule did find a "roofed" place there, with its wide ball. The proposal would leave them as they are.
+   - This is from the numbers and the code (`UnderRoof`, line 275), not from a run. Please put it beside the proposal.
+2. **The switch turns off two things, so the run does not part them.** With `roomKeepIn` off the arm is no longer held under the roof, and the ball that feels for the roof also shrinks from 0.2 m to 0.05 m (line 295).
+   - "A roof in 0 frames" with the small ball does show that the wide ball is what touches the lip.
+   - It does not show what the arm would do with the wide ball and no hold, or with the small ball and the hold. The page should name both effects of the switch.
+3. **"It lets go only when he stands at the very edge with his back to the open" is not run.** The page says "not shown" for the hull as a whole, but words this sentence as a fact. It is the point the proposal hangs on.
+
+**Holds up**
+
+- The first proposal is withdrawn, with the open sides of all four seeds named.
+- The rock with the switch on gives the same 24 distances as round 7, to the centimetre.
+- At 0.4 m, facing the rock: 0.77 m on, 1.92 m off. No wall between his head and the camera in 48 readings in either run.
+- The count of "no rock over the camera" now runs always, and the page's reading of it is right.
+- The bank: 64 of 80 turns, the 16 without, and the FORCED 13 frames are named.
+- The aim turn: his height is -22.353 in the full run and -22.345 alone, the rest of his place is the same, and the wall is there for 1.14 s against 0.00 s. The page marks its cause (packing snow) as a guess.
+
+**Not proved:** anything of the proposal; the picture in the bad aim turn, at the rock and at the bank (no still); a built shelter; why he stands 8 mm lower.
+
+**For the Lead**
+
+- Coder 5 waits for your word on the narrower proposal. Point 1 is what it would buy; its price is rounds 3 to 5 again on four seeds.
+- The hull camera stays out of the play branch, so nothing here holds up the first play.
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1 round 7, the overhang rock, the snow bank and the bad aim turn (Coder 5)
 
 **PASS WITH NOTES. The numbers agree with the logs. The proposal for the rock rests on a sentence that the hull's own readings contradict, so it is not ready to be ruled on.**
 
