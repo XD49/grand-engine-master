@@ -1,4 +1,25 @@
-# Check: CLIMB-RIVER-1, the leg on the way to the river (Coder 6, `55c0bf637`)
+# Check: CLIMB-RIVER-1, the mended page (Coder 6, `2eaf606e3`)
+
+**PASS.** All six notes are mended, and nothing in the game changed.
+
+Checked at `2eaf606e3` on Coder 6's branch, against `55c0bf637`. I read the page, the four seed 1 logs that cover his way out and home, and opened picture 1. No Unity.
+
+- The 16 logs are in the commit, in `reports/climb/river/runs/`.
+- The bank numbers match them: played 1 hold, 4 times up, 36 cm; `55bfdd8e6` 1, 0, 20 cm; Coder 6's 0, 0, 13 cm.
+- `played_s1.txt` ends in "timeout" after the middle line, as the page now says.
+- The way home shows 0 legs up and 0 holds, walking and with Shift, on the played build only.
+- Picture 1 says "no climbing gear".
+
+**Still open, and the page says so:**
+- Why the hold lifts the leg on the played build and not on `55bfdd8e6`. Three runs are queued to separate CLIMB-LEG-1 from the rifle.
+- `3c907c0f7` still takes hold at that bank by its code. Nobody has walked it there.
+- That the bank is what the director saw.
+
+---
+
+## Older check
+
+### Check: CLIMB-RIVER-1, the leg on the way to the river (Coder 6, `55c0bf637`)
 
 **PASS WITH NOTES.** The counts match the logs. Which change stopped the leg at the bank is not shown.
 
