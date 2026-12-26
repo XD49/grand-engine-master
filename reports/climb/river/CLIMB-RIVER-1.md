@@ -34,6 +34,10 @@ The 36 cm is the only true frame over 30 cm on the played build, in the walks ru
 
 ![The bank](1_bank_played_build.jpg)
 
+My branch was walked twice there, 0 holds and 0 legs up both times: `mineout2_s1` with the second count, `mineout_s1` with the old one.
+
+**What the bank fix also changes.** Once he stands on a slope and goes down it, nothing takes hold, whether or not he has climbing gear and whatever the surface is. With gear on he still turns round and takes hold when he walks over the top edge of a slope (`../runs/leg2_edge_fin_s*.txt`: 4 of 6 on seed 1, 10 of 10 on seed 2). I have not walked down the hull's 42 to 60 degree skin, with or without gear.
+
 ## The ledge by the river, seed 3, at (1.04, 15.47, -179.45)
 
 | Run | Leg up by his hips | Most in one frame |
