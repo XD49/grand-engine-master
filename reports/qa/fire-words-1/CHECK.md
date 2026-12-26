@@ -2,6 +2,8 @@
 
 **PASS WITH NOTES for the page. The words are NOT ready: the gate is red, and the new tests that should prove the mends have not run.**
 
+**Page mends read at `ee75a0443` (page only): notes 4, 5, 6 and 7 are settled.** Notes 1, 2 and 3 stay open: the gate is red, the margin does not cover the three red cases, and the rewritten tests have not run.
+
 Checked: the run 3 log, the every-second trace, the test results, the new test code, the page, and `worst.py`, which I ran again on the two files. The page `af62b7669` came after the message (`a751f5042`), so I read that one. No Unity was run.
 
 1. **The gate still fails: 4 checks in 3 cases.** At 6 m/s, a log and 2 sticks on a fresh fire: 546 s said, 479 s real, 14 % too long, and 101 of 479 later counts too long. At 6 m/s, one stick on a settled fire: 11 of 174, worst 76 said and 35 real. In snow, a log and 2 sticks on a settled fire: 1 of 259. The page says all this.
