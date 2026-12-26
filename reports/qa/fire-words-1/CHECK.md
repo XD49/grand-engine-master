@@ -1,4 +1,32 @@
-# Check: FIRE-WORDS-1, logs move apart in most two-log fires (Coder 2)
+# Check: FIRE-WORDS-1, the mend for the travelling logs (Coder 2)
+
+**PASS WITH NOTES: the code may be used for the reruns. Not a merge pass yet.** The cause is shown before the mend, the mend fits it, and the wood is not glued. It is proved in tests on flat ground only.
+
+Checked at `b153983fe` (`WoodBodies.cs`, 5 lines in, 2 out), page `ca773ecb6`, 26 Dec, park read to add 447. I read the code round it, both test outputs and the test file. I ran no Unity.
+
+1. **The side is still lost when a body is made new.** The body forgets its side when the wood gets a new body: after a load, or when its page of the world comes back (`Drop`, then `Add`, which starts from no turn). By reading, such a log can stand on an edge again and tip once at its first wake, 1 to 6 cm. Once, not again and again. It is not tested and not on the page.
+2. **Two logs still close up in two of four directions.** At 0 and 34 degrees the gap goes from 5 to 0 cm after the mend, with 6 and 4 cm in one second at 171 s for the 34 degree pair. So the count still meets moves it cannot know. The test only asks for under 10 cm.
+3. **At 0 degrees nothing is better.** The logs went 2 and 7 cm before, 6 and 5 after. That fits the cause: at 0 degrees a log already lies on a flat.
+4. **The changed test for the balanced log is fair.** It allows one fall, only from an edge, under 5 cm, and nothing after it. It has not run yet, so the last full run stays 226 of 228.
+5. **The wood pile's rises changed a lot, not only the one pop.** Tips over 2 cm per pile, seeds 1 to 5: before 0, 6, 1, 196, 1; after 25, 4, 4, 3, 52. The highest was 6.2 cm, now 12.0 cm (seed 4). Tips are not counted as a fault by the test. The page gives the pops only.
+6. **The hull mouth fire is called calm, but the weather was a blizzard.** The walk's log says so at 23:53. The page means that no wind reached the fire. The stored files do not hold the wind there, so I could not check that.
+
+**Holds up:**
+- Untouched log, woken ten times: 10 to 34 cm in 5 of 8 directions before, 0 after.
+- Two logs on burning sticks: 2 to 55 cm before, 1 to 9 after.
+- Slopes, the drop and the lost rest are as before. Pushed: 24 to 25 cm in all four directions (6 to 25 before).
+- Only the turn is changed. Friction, waking, freezing and the floor rule are not touched.
+- Hull mouth: the eleven jumps of the told end each come in the same second as a change in the branches' heat. That the branches moved is read from the heat, as the page says.
+
+**Not proved:** a real fire in the game, wind, uneven ground, crossed or dropped logs on burning sticks, normal speed, the hull mouth after the mend.
+
+**Before a merge I need:** the calm fires with and without the mend, the wind rounds, the full tests, the hull mouth walk again, and one log woken after a load.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, logs move apart in most two-log fires (Coder 2)
 
 **PASS WITH NOTES as a finding.** 8 of the 11 measured fires went out early while the count said hours, and in the six replayed fires the wood's moves are the cause. Nothing is mended, and only a calm is measured.
 

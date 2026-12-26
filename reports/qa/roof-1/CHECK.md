@@ -1,4 +1,31 @@
-# Check: ROOF-1, the hull as a roof over the fire (Coder 2)
+# Check: ROOF-1, the first runs (Coder 2)
+
+**PASS WITH NOTES for the fire part as a finding. Not ready to merge.** Under the hull the falling snow no longer takes heat from the fire. Two tests were red, and the mend for one of them has not run. Stored wood is built and not run. The ground is not built.
+
+Checked at `57495031a` (runs at `399ce7671`), 26 Dec, park read to add 447. I compared the page with the stored walks, the cost run and the tests, and read `e28aa1d26` and `f1b1ce3f8`. I ran no Unity.
+
+1. **One look costs up to 9 times more than the page says.** "About 1.6 us" is the look round the hull. The page's own cost run gives 4.9 us in the open (0.0171 ms x 1048 frames / 3671 looks) and 14.4 us with a lean-to of 21 pieces (0.1195 x 729 / 6040). The cost comes from asking every built piece, so it grows with what he builds. The smoke section uses 1.6 too. `e28aa1d26` should lower it; not measured.
+2. **Stored wood: the memory of answers is emptied all at once.** Answers are kept for 4,096 squares and never removed one by one; past that all are dropped (`GridWoodSnow.cs:95`). Stored wood then counts as "no roof" until it is asked again, at 20 looks a frame. With little wood that is a moment. With more than 4,096 squares of wood it would come back again and again, and wood under a roof would gather some snow. The world in the cost run had 91 to 103 pieces, so not today. The test has 12 pieces and cannot show it.
+3. **"In a calm" at the hull's mouth is a blizzard outside.** The log says Blizzard at that fire. Point 2 of the page should say "sheltered". The wind at the fire is not in the stored files.
+4. **"Over 10 % too long" is counted with 5 s more on top** (`facts/hull.py`: 1.1 times and 5 s). The page does not say so. It changes nothing for the hull walks, where the worst is 3 s.
+5. **The three walks before and the three after are not the same nights to the second.** Wood came up to 20 s apart. The table of two branches shows a clear step, but only three walks each, and the page says that the right column is a count, not a burnt fire.
+6. **Notes of the older check:** 1 (breaker, raider) settled by the run. 2 and 3 settled. 4 (stored wood) built, not run. 5 (ground) open. 6 (merging without the words) described on the page, not tried.
+
+**Holds up:**
+- Blizzard: the snow took 0.27 to 0.29 kW of 4.0 to 4.3 before, 0 after, with every hot part told as under a roof.
+- 1,795 counts after the last wood, none too long by that rule, worst 3 s; short by up to 87 s.
+- Mouth: 72 of 210 too long, worst 270 s said and 210 left.
+- Tiles: 9 of 13 parts, 0.06 against 0.58 kW, 235 s against 133 s; 0.36 s after the fall no part counts as under them; 131 s said, 82 s real.
+- Three sleepers asked: 5 to 9 of 36 points at 10 cm, none from 30 cm.
+- By reading, the lean-to mend closes gaps up to 35 cm, and its test now turns the lean-to four ways.
+
+**Not proved:** both mends since the runs, the new cost, stored wood, the ground, how much snow the wind lays inside the hull, the merge.
+
+---
+
+## Older check
+
+### Check: ROOF-1, the hull as a roof over the fire (Coder 2)
 
 **26 Dec, decided after this check (add 425): the roof is a world rule for fire, stored wood and ground.** "Yes.. and that is how roof work everywhere". So notes 4 and 5 are no longer picks. They are owed work, and stay open until it is built and shown. The present runs test the fire part only.
 
