@@ -1,4 +1,22 @@
-# Check: FIRE-WORDS-1, the page with the right night (e81e38443) (Coder 2)
+# Check: FIRE-WORDS-1, a second fire with a wrong yes, and the narrower "too soon" (945cc90e4) (Coder 2)
+
+**PASS WITH NOTES as a worked-out page. Nothing is built.** The second fire is real, and my own tables missed it too.
+
+Checked at `945cc90e4`, 27 Dec, park read to add 461. I counted it again with my own script: 20 calm fires, flat 15 s, dawn from 400 to 1800 s in steps of 25.
+
+1. **Same result.** The plain count gives a wrong yes at two fires: the slope fire with dawn 650 s or more off, and "side by side, 2" of run 2 on flat ground with dawn 1350 to 1550 s off, up to 10 counts. The three states give none at any step.
+2. **My check of `b2384fe64` says "60, one fire" at 1200 and 1800 s.** Those rows are right, but they step over the second fire.
+3. Older text on the page still says every wrong yes is the slope fire. Coder 2 says so. Please mend it where it stands.
+4. The slope limit rests on one fire: 17 degrees catches it, 18 does not. The page says it.
+5. The Lead has ruled (add 459): the wide one stays as built until the wind, four-log and 47 cm fires are in.
+
+**Not checked:** the slope and moved-log rows, and the arithmetic for share 0.87 with the 15 % margin.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the page with the right night (e81e38443) (Coder 2)
 
 **The numbers are right now. The verdict of `b2384fe64` stands: PASS WITH NOTES for the runs, no merge pass.**
 
