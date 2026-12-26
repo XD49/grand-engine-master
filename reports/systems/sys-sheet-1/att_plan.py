@@ -52,7 +52,7 @@ DEAD:[
  ("dead.scav_s","One of them strips a body in",30,"seconds",S,"It takes the part, if the body has one."),
  ("dead.scav_hp","Health of one, in small machines",2,"times",S,"Two small ones, so 4 body hits today. It runs away with what it has when it is hit."),
  (None,"Killed, it drops everything it took","yes","",S,"So he can win the loot back."),
- ("dead.scav_roam","Pairs of them that roam by day, near him",1,"pairs",S,"They strip old wrecks and bodies. They bite only when he comes near.")]),
+ ("dead.scav_roam","Pairs of them that roam by day, near him",1,"pairs",S,"They strip bodies. They never empty a wreck on his land. They bite only when he comes near.")]),
 ("4. A taken daughter foundry",[
  (None,"Fewer patrols near it and fewer attacks at night, its loot, maybe an outpost","yes","",D,"Decided on 26 December, like a nest in Factorio."),
  ("dead.d_radius","Her patrols walk this far around her",800,"m",S,"The Level Designer's working figure is the same. It reaches home on 6 of 50 study lands."),

@@ -32,19 +32,20 @@ A proposal on paper. Nothing here is in the game. It follows [WORLD-RULES-1](../
 - This replaces my older stand-in, half of everything in 1,500 m.
 - 800 m is also the Level Designer's working figure. It is a circle of 2 km².
 
-### Night attacks on his home
+### Night attacks on the place where he sleeps
 
-He said that taking a daughter may mean fewer attacks at night. That they walk to his home is my idea, and it is question 8.
+He said that taking a daughter may mean fewer attacks at night. That they walk to the place where he sleeps is my idea, and it is question 8.
 
 | A night attack | My pick |
 |---|---|
-| What comes | A patrol of 3 that walks from her to his home. It can be killed |
+| Where it goes | To a place with his bed, home or outpost, if he is there that night |
+| What comes | A patrol of 3 that walks there from her. It can be killed |
 | What it goes for | Him. It bites a wall only if the wall stands in its way. It leaves his fire alone |
 | Asleep or awake | Both. If he sleeps, it wakes him |
-| He is not at home that night | It does not come, and nothing at home is broken |
+| He is at no bed of his that night | It does not come, and nothing of his is broken |
 | His attention | Not touched, up or down. It is not a raid |
 
-| She stands this far from home | She sends in 8 nights |
+| She stands this far from that bed | She sends in 8 nights |
 |---|---|
 | Up to 1,500 m | 4 |
 | Up to 2,500 m | 2 |
@@ -63,7 +64,8 @@ The nights are a fixed rhythm from the seed, not chance. This is what it gives o
 
 - So it is about one attack a night at the start, and the first daughter takes away nearly half.
 - One daughter stands within 1,500 m on all 50 lands. It is always The Cut, 548 to 1,373 m from home. She alone sends 4.
-- The table is for his first home. An outpost has other distances.
+- The table is for his first home, and for a man who is there every night. An outpost has other distances.
+- **He can skip every attack.** He spends the night away from his beds, or he puts a bed far from every daughter. The first costs him a night in the cold. The second costs him the long walk.
 
 **If the near ones sleep and send nothing,** this is what comes before he takes any:
 
@@ -111,7 +113,7 @@ Then the nights start easier. But the first daughter that is worth taking stands
 |---|---|
 | Heat | His own fire. She goes cold when she falls |
 | Walls and roof | They stand already, unless he takes them apart |
-| Guard | None. Night attacks go only to where he sleeps |
+| Guard | None. Night attacks come only on nights when he is there |
 | Upkeep | None. An empty outpost loses nothing |
 | Taken back by the machines | Never |
 
@@ -168,7 +170,8 @@ This is what the repair does to late fights. Night is from minute 20 to 30:
 | Minute 26 | 0 min, 80 | **Next night, 26 min** | Next night, 26 min |
 
 - 10 minutes is too much: every fight that ends after dark is then free until the next night.
-- With 5 minutes that is true only for the last 5 minutes of the night. That gap stays, and it is the weak side of the repair.
+- With 5 minutes the gap is smaller, but it stays. It is the weak side of the repair.
+- The gap opens slowly: a fight that ends at minute 21 loses 80 of 84, at 22 it is 60, at 23 it is 40, at 24 it is 20. From minute 25 on it loses none that night.
 - Scavengers come on top in all three. They take loot by day.
 
 ### What can he do about it?
@@ -185,14 +188,19 @@ This is what the repair does to late fights. Night is from minute 20 to 30:
 
 New ones:
 
-1. **What makes a daughter fall?** My pick: her boss falls. You decided that boss fights sit outside the raid curve, and that entering her starts a big raid. So both would run at the same time. My pick for that: the raid sends no new machines while he fights the boss, and goes on when the boss has fallen. The other way is that she falls without a boss.
+1. **What makes a daughter fall?** My pick: her boss falls. You decided that boss fights sit outside the raid curve, and that entering her starts a big raid. So both would run at the same time. My pick for that is a pause, and it touches your rule "the raid should never end.. we can only end in escape":
+   - **It starts** when he enters the boss's hall and the boss wakes. From then on the raid sends no new machines.
+   - **It ends** when the boss falls, or when he leaves that hall. Then the raid goes on at the level it had, and never under the level it started at.
+   - **The machines that are already there stay,** and they follow him in.
+   - The raid is paused, not ended. Only an escape ends it. A living boss does not keep it quiet for free, because the boss attacks him the whole time.
+   - **Other ways:** the raid keeps coming during the boss fight, which breaks no rule but is much harder. Or she falls without a boss.
 2. **May her halls fail to hide him while she runs?** My pick: yes. This changes a number you approved: 30 seconds behind rock and 60 in trees end a raid. In her halls no time would end it, he must get out. The 100 m rule at a thawing core is the same kind of rule, and it is also still waiting for your answer.
 3. **When she falls, does her raid stop?** My pick: no. The rule stays that he must escape. But her halls hide him from then on, so he can end it inside. If yes, it is the first raid that ends without an escape.
 4. **At which level does the raid start?** My pick: 4.
 5. **May the machines attack an outpost while he is away?** My pick: no. It would be a chore. If yes, it needs guards, and the crash world has no turrets.
-6. **Is loot always safe for at least 5 minutes, also at dusk?** My pick: yes. Then only a fight in the last 5 minutes of the night is free until the next night.
+6. **Is loot always safe for at least 5 minutes, also at dusk?** My pick: yes. The weak side: the later a fight ends after minute 21, the more bodies the hauler misses that night, and from minute 25 it misses all.
 7. **Do scavengers take things he dropped outside his home?** My pick: yes, and he gets them back when he kills them.
-8. **May machines walk to his home at night, about once a night, whatever he does?** My pick: yes, 3 at a time and only when he is there. The weak side: home is then never quite safe, and staying at home does not raise attention but still brings machines. If no, night attacks happen only outside, and taking a daughter gives quieter land but no quieter home.
+8. **May machines walk to the place where he sleeps, about once a night, whatever he did that day?** My pick: yes, 3 at a time, at home or at an outpost, and only when he is there. The weak side: home is then never quite safe, and staying at home does not raise attention but still brings machines. He can also skip every attack by spending the night elsewhere. If no, night attacks happen only outside, and taking a daughter gives quieter land but no quieter home.
 
 Asked before on [THE-DEAD-1](../raid-tables-1/THE-DEAD-1.md), so they need only one answer:
 
