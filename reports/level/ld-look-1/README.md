@@ -10,7 +10,7 @@
 
 1. **My 45 of 50 was for a circle of 250 m. That is too small.** Art's compounds need a circle of 251 to 320 m. I tested again with Art's drawings, wall and rail yard included. See the table under "Room for her".
 2. **It looks clearly different at two places of three on a clear day, and at fewer than half in fog.** Seed 1, in the picture, is a good one.
-3. **A river runs close to nearly every one.** On 211 of 217 places it is within 125 m of her. In the picture it runs down the wall and past the post. At The Cut it is 197 of 206, at Still Lake 119 of 177. No station stands on a river bed, but her wall crosses one almost every time.
+3. **A river runs close to nearly every one.** On 211 of 217 places it is within 125 m of her. A river here is one that drains 25 ha or more. In the picture it runs down the wall and past the post. At The Cut it is 197 of 206, at Still Lake 119 of 177. No station stands on a river bed, but her wall crosses one almost every time.
 4. **It is close to Great Step of tier 2.** Both have a big wall behind. Great Step has shelves, this has one face.
 5. In the game's day fog the daughter herself is gone at 300 m, at every low place. Only the wall's dark shape stays.
 6. The splits here use today's places for The Cut and Still Lake. Only Rock Wall is tested with Art's compound. I did not count all three together with it.
