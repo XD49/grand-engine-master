@@ -51,8 +51,19 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    Two other faults in the same run:
    (a) **it counts a neighbour fire's flames.** Joined round, 4 sticks: 47 s after the first count it said 472 s, real 242 s. From then on the copy held 4 to 5 pieces, the fire 3. The copy takes
    all hot wood within the fire's radius + 1.5 m, and the count ends at the last flame of any of it. The gate's fires lie 3 m apart, so this is easier there than in play.
-   (b) 1 stick on an old fire in 6 m/s: 10 of 178 later counts too long, the worst 61 s for 38 s. A lone stick at about 1.5 kW near the edge of being blown out; not explained further.
+   The worst case of it is the joined round's log and 2 sticks on a fresh fire: 410 of 541 later counts too long, the worst 397 s for 2 s; from 160 s on the copy held 11 pieces, the fire 4 (the Checker).
+   (b) 1 stick on an old fire in 6 m/s: 10 of 178 later counts too long, the worst 61 s for 38 s. A lone stick at about 1.5 kW near the edge of being blown out. **Open; left as it is (Lead).**
+   (c) snow round, 2 sticks on a fresh fire: 42 of 173 later counts too long, the worst 36 s for 18 s. Neither named cause is shown for it: the falling snow changes nothing in
+   its replay, and the copy and the fire both hold 4 pieces. **Open;** the mend may leave it red (the Checker).
    Not measured: a log and 2 sticks on an old fire in 6 m/s (the fed wood went out after 7 s; the gate asks for a count by then).
+   **Mended in 78005b632, not proved yet:** the count takes the snow that falls now, not under a roof, and only the flames of the fire he looks at. To run: the tests, this gate again, the walks again.
+   **Tonight's weather (the director 12-24: the words count tonight's weather). Not built.** The game knows the night ahead. In the played scene (LoopNight, `NightScene.MildWeather`) it is a
+   fixed rule without chance: day 1.2 m/s and 0.2 cm/h; from nightfall 180 s calm and clear (0.5 m/s, no snow); then a blizzard to dawn, 1.5 cm/h, its wind rising to 6 m/s in 32 s.
+   Seen in the first walk: Clear up to 177.9 s, Blizzard and 1.50 cm/h at 181.9 s. So a count made in the calm dusk knows nothing of the blizzard that comes within 3 minutes.
+   Seeded, changing weather (`WeatherSim`) exists, but no scene uses it; its tests show one seed gives one timeline, so it could be run ahead the same way.
+   To build it: a read-only question to NightScene, wind and snowfall this many seconds from now, and the count asks it at each of its steps.
+   In the walk's hull the fire's shelter is 0.98, so there the coming wind changes little and the coming snow is what counts. The fire model knows only one roof, the test board: **the hull is no roof to it**,
+   so snow lands on the hull fire in the model.
    My stand-ins in this gate: later counts are read only while something flames, and errors under 10 s are let go. Run 1 (x1) only clears fires that could not join.
 2. **A sixth burn can break the numbers.** 0.92 and 35 % are the Lead's stand-ins, fitted to five burns. The cause is logs that move as they
    burn, which the count cannot know ahead. Five new runs with these numbers are queued; they are the proof, not the five below.
