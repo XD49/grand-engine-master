@@ -19,7 +19,7 @@ A place counts only when one whole drawing of Art's stands on it: every station,
    - On 19 compounds the ground on such a way stands more than 3 m over both floors beside it, 6 m at worst. There the way must climb over it or be cut in.
 6. **Art's slag is not counted.** Art has a slag climb on both sides of the wall, and slag heaps. The part outside the wall may stand on ice, a river bed or a steep side.
 7. **90 of 1200 daughters stand where the landform shows less clearly,** on 48 of 50 seeds. In my first count it was 12. The wall and the rail yard cost that.
-8. **32 of 1200 daughters get no rail, only a mast line,** on 22 seeds. The rules page has 42 too, on 20 seeds. I now let no line cross a wall, and it must meet the gate from the front.
+8. **32 of 1200 daughters get no rail, only a mast line,** on 22 seeds. The rules page has 42, on 20 seeds, for the old count. I now let no line cross a wall, and it must meet the gate from the front.
 9. **A fortress is mostly a climb.** Its wall climbs 64 m at the middle Lone Hill and 68 m at Wind Gap, 90 m at worst.
 10. My land has one height for each 9.8 m. A small cliff or a rock is not seen.
 11. The first eight daughters may move. The masts, the view from 500 m and the patrols are not counted again.
