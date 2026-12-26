@@ -1,0 +1,23 @@
+UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System.Exception&)
+UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEngine.Material,UnityEngine.Texture,UnityEngine.UIElements.UIR.ShaderInfoAllocator,System.Nullable`1<UnityEngine.Rect>,UnityEngine.Rect,single,bool,UnityEngine.UIElements.TextureSlotCount,bool,System.Exception&,UnityEngine.UIElements.BaseVisualElementPanel)
+UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System.Exception&)
+UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEngine.Material,UnityEngine.Texture,UnityEngine.UIElements.UIR.ShaderInfoAllocator,System.Nullable`1<UnityEngine.Rect>,UnityEngine.Rect,single,bool,UnityEngine.UIElements.TextureSlotCount,bool,System.Exception&,UnityEngine.UIElements.BaseVisualElementPanel)
+STOP72 OFFICE-RETEST-5 can he walk OUT of the hold on the lake's west bank (line -8 m), seed 1; game 3c907c0f7; test Stop72
+STOP72 FORCED: the rifle in his hands from the start (ProbeRifleInHand); warmth held at 70 or more and health at 85 or more every frame; the clock set to midday; placed 12 m north of the stop on the line -8 m at each try; no core; frames stepped at a fixed 1/60 s
+STOP72 VALID: a try is NOT valid when the walker's Move is 0 while the test holds W (the lost key); it is then run again (at most 3 more per way)
+STOP72 try 1 (aside the other way: the mouse 90 deg east (toward the ice), W): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+STOP72    try 1 (aside the other way: the mouse 90 deg east (toward the ice), W): the nearest dry ground/ice 1.0 m away at 195 deg (he faced -265 deg after turning -90 deg): NOT out in 30 s: 7.4 m from the hold, at (23.15, 10.79, 46.17), water 2.35 m, refused False -- NOT VALID: Move 0 while W was held (lost key)
+STOP72 try 2 (aside the other way: the mouse 90 deg east (toward the ice), W): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+STOP72    try 2 (aside the other way: the mouse 90 deg east (toward the ice), W): the nearest dry ground/ice 1.0 m away at 195 deg (he faced -265 deg after turning -90 deg): NOT out in 30 s: 10.9 m from the hold, at (26.65, 9.23, 45.89), water 3.90 m, refused True
+STOP72 try 3 (aside the other way: the mouse 90 deg east (toward the ice), W): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+STOP72    try 3 (aside the other way: the mouse 90 deg east (toward the ice), W): the nearest dry ground/ice 1.0 m away at 195 deg (he faced -265 deg after turning -90 deg): NOT out in 30 s: 10.9 m from the hold, at (26.65, 9.23, 45.89), water 3.90 m, refused True
+STOP72 try 4 (aside the other way: the mouse 90 deg east (toward the ice), W): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+STOP72    try 4 (aside the other way: the mouse 90 deg east (toward the ice), W): the nearest dry ground/ice 1.0 m away at 195 deg (he faced -265 deg after turning -90 deg): NOT out in 30 s: 10.9 m from the hold, at (26.65, 9.23, 45.89), water 3.90 m, refused True
+STOP72 TABLE (way | try | hold at | result | valid)
+STOP72   | aside the other way: the mouse 90 deg east (toward the ice), W | 1 | (15.7, 46.8) | the nearest dry ground/ice 1.0 m away at 195 deg (he faced -265 deg after turning -90 deg): NOT out in 30 s: 7.4 m from the hold, at (23.15, 10.79, 46.17), water 2.35 m, refused False | NOT valid |
+STOP72   | aside the other way: the mouse 90 deg east (toward the ice), W | 2 | (15.7, 46.8) | the nearest dry ground/ice 1.0 m away at 195 deg (he faced -265 deg after turning -90 deg): NOT out in 30 s: 10.9 m from the hold, at (26.65, 9.23, 45.89), water 3.90 m, refused True | valid |
+STOP72   | aside the other way: the mouse 90 deg east (toward the ice), W | 3 | (15.7, 46.8) | the nearest dry ground/ice 1.0 m away at 195 deg (he faced -265 deg after turning -90 deg): NOT out in 30 s: 10.9 m from the hold, at (26.65, 9.23, 45.89), water 3.90 m, refused True | valid |
+STOP72   | aside the other way: the mouse 90 deg east (toward the ice), W | 4 | (15.7, 46.8) | the nearest dry ground/ice 1.0 m away at 195 deg (he faced -265 deg after turning -90 deg): NOT out in 30 s: 10.9 m from the hold, at (26.65, 9.23, 45.89), water 3.90 m, refused True | valid |
+STOP72 COUNT: tries not valid (lost key) 1
+STOP72 errors logged 0
+STOP72 RESULT the walk-out, seed 1: done; game 3c907c0f7

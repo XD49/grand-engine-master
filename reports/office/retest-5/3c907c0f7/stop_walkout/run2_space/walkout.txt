@@ -1,0 +1,16 @@
+OFFICE-RETEST-5 can he walk OUT of the hold on the lake's west bank (line -8 m), seed 1; game 3c907c0f7; test Stop72
+FORCED: the rifle in his hands from the start (ProbeRifleInHand); warmth held at 70 or more and health at 85 or more every frame; the clock set to midday; placed 12 m north of the stop on the line -8 m at each try; no core; frames stepped at a fixed 1/60 s
+VALID: a try is NOT valid when the walker's Move is 0 while the test holds W (the lost key); it is then run again (at most 3 more per way)
+try 1 (Space again and again with W held, up to 15 s): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 1 (Space again and again with W held, up to 15 s): UP: 3 m on toward home in 2.9 s after 6 taps, at (14.99, 13.47, 43.80), water 0.00
+try 2 (Space again and again with W held, up to 15 s): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 2 (Space again and again with W held, up to 15 s): UP: 3 m on toward home in 2.9 s after 6 taps, at (14.99, 13.48, 43.82), water 0.00
+try 3 (Space again and again with W held, up to 15 s): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 3 (Space again and again with W held, up to 15 s): UP: 3 m on toward home in 2.9 s after 6 taps, at (14.99, 13.49, 43.83), water 0.00
+TABLE (way | try | hold at | result | valid)
+  | Space again and again with W held, up to 15 s | 1 | (15.7, 46.8) | UP: 3 m on toward home in 2.9 s after 6 taps, at (14.99, 13.47, 43.80), water 0.00 | valid |
+  | Space again and again with W held, up to 15 s | 2 | (15.7, 46.8) | UP: 3 m on toward home in 2.9 s after 6 taps, at (14.99, 13.48, 43.82), water 0.00 | valid |
+  | Space again and again with W held, up to 15 s | 3 | (15.7, 46.8) | UP: 3 m on toward home in 2.9 s after 6 taps, at (14.99, 13.49, 43.83), water 0.00 | valid |
+COUNT: tries not valid (lost key) 0
+errors logged 0
+RESULT the walk-out, seed 1: done; game 3c907c0f7

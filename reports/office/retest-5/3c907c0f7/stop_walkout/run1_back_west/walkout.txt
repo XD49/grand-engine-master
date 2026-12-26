@@ -1,0 +1,38 @@
+OFFICE-RETEST-5 can he walk OUT of the hold on the lake's west bank (line -8 m), seed 1; game 3c907c0f7; test Stop72
+FORCED: the rifle in his hands from the start (ProbeRifleInHand); warmth held at 70 or more and health at 85 or more every frame; the clock set to midday; placed 12 m north of the stop on the line -8 m at each try; no core; frames stepped at a fixed 1/60 s
+VALID: a try is NOT valid when the walker's Move is 0 while the test holds W (the lost key); it is then run again (at most 3 more per way)
+still under_water_player_view.png: the player's own camera, 3 s walking in on the channel line at (23.27, 10.43, 47.66); water 2.71 m deep; the camera at y 12.61; the drawn water's top at y 13.04; walker Move.y 1.0; health 100, warmth 90, wet 1.00
+try 1 (back: S 1 s, the mouse 180 deg, W): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 1 (back: S 1 s, the mouse 180 deg, W): 10 m away from the hold in 14.4 s (S 1 s and the turn 1 s included), at (16.65, 10.63, 56.77)
+try 2 (back: S 1 s, the mouse 180 deg, W): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 2 (back: S 1 s, the mouse 180 deg, W): 10 m away from the hold in 14.4 s (S 1 s and the turn 1 s included), at (16.65, 10.63, 56.77)
+try 3 (back: S 1 s, the mouse 180 deg, W): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 3 (back: S 1 s, the mouse 180 deg, W): 10 m away from the hold in 14.4 s (S 1 s and the turn 1 s included), at (16.65, 10.63, 56.77)
+try 4 (aside: the mouse 90 deg toward the nearest dry ground or ice, W): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 4 (aside: the mouse 90 deg toward the nearest dry ground or ice, W): the nearest dry ground/ice 1.0 m away at 195 deg (he faced -85 deg after turning +90 deg): NOT out in 30 s: 0.0 m from the hold, at (15.75, 11.57, 46.80), water 1.52 m, refused True
+try 5 (aside: the mouse 90 deg toward the nearest dry ground or ice, W): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 5 (aside: the mouse 90 deg toward the nearest dry ground or ice, W): the nearest dry ground/ice 1.0 m away at 195 deg (he faced -85 deg after turning +90 deg): NOT out in 30 s: 0.0 m from the hold, at (15.75, 11.57, 46.80), water 1.52 m, refused True
+try 6 (aside: the mouse 90 deg toward the nearest dry ground or ice, W): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 6 (aside: the mouse 90 deg toward the nearest dry ground or ice, W): the nearest dry ground/ice 1.0 m away at 195 deg (he faced -85 deg after turning +90 deg): NOT out in 30 s: 0.0 m from the hold, at (15.75, 11.57, 46.80), water 1.52 m, refused False -- NOT VALID: Move 0 while W was held (lost key)
+try 7 (aside: the mouse 90 deg toward the nearest dry ground or ice, W): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 7 (aside: the mouse 90 deg toward the nearest dry ground or ice, W): the nearest dry ground/ice 1.0 m away at 195 deg (he faced -85 deg after turning +90 deg): NOT out in 30 s: 0.0 m from the hold, at (15.75, 11.57, 46.80), water 1.52 m, refused True
+try 8 (Space again and again with W held, up to 15 s): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 8 (Space again and again with W held, up to 15 s): NOT up in 15 s (30 taps): at (15.75, 11.57, 46.80), +0.0 m toward home, refused True
+try 9 (Space again and again with W held, up to 15 s): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 9 (Space again and again with W held, up to 15 s): NOT up in 15 s (30 taps): at (15.75, 11.57, 46.80), +0.0 m toward home, refused True
+try 10 (Space again and again with W held, up to 15 s): a fresh HOLD at (15.75, 11.57, 46.80), refused True, slope 31 deg, water 1.52 m, Move.y 1.0, focus GameView
+   try 10 (Space again and again with W held, up to 15 s): NOT up in 15 s (30 taps): at (15.75, 11.57, 46.80), +0.0 m toward home, refused True
+TABLE (way | try | hold at | result | valid)
+  | back: S 1 s, the mouse 180 deg, W | 1 | (15.7, 46.8) | 10 m away from the hold in 14.4 s (S 1 s and the turn 1 s included), at (16.65, 10.63, 56.77) | valid |
+  | back: S 1 s, the mouse 180 deg, W | 2 | (15.7, 46.8) | 10 m away from the hold in 14.4 s (S 1 s and the turn 1 s included), at (16.65, 10.63, 56.77) | valid |
+  | back: S 1 s, the mouse 180 deg, W | 3 | (15.7, 46.8) | 10 m away from the hold in 14.4 s (S 1 s and the turn 1 s included), at (16.65, 10.63, 56.77) | valid |
+  | aside: the mouse 90 deg toward the nearest dry ground or ice, W | 4 | (15.7, 46.8) | the nearest dry ground/ice 1.0 m away at 195 deg (he faced -85 deg after turning +90 deg): NOT out in 30 s: 0.0 m from the hold, at (15.75, 11.57, 46.80), water 1.52 m, refused True | valid |
+  | aside: the mouse 90 deg toward the nearest dry ground or ice, W | 5 | (15.7, 46.8) | the nearest dry ground/ice 1.0 m away at 195 deg (he faced -85 deg after turning +90 deg): NOT out in 30 s: 0.0 m from the hold, at (15.75, 11.57, 46.80), water 1.52 m, refused True | valid |
+  | aside: the mouse 90 deg toward the nearest dry ground or ice, W | 6 | (15.7, 46.8) | the nearest dry ground/ice 1.0 m away at 195 deg (he faced -85 deg after turning +90 deg): NOT out in 30 s: 0.0 m from the hold, at (15.75, 11.57, 46.80), water 1.52 m, refused False | NOT valid |
+  | aside: the mouse 90 deg toward the nearest dry ground or ice, W | 7 | (15.7, 46.8) | the nearest dry ground/ice 1.0 m away at 195 deg (he faced -85 deg after turning +90 deg): NOT out in 30 s: 0.0 m from the hold, at (15.75, 11.57, 46.80), water 1.52 m, refused True | valid |
+  | Space again and again with W held, up to 15 s | 8 | (15.7, 46.8) | NOT up in 15 s (30 taps): at (15.75, 11.57, 46.80), +0.0 m toward home, refused True | valid |
+  | Space again and again with W held, up to 15 s | 9 | (15.7, 46.8) | NOT up in 15 s (30 taps): at (15.75, 11.57, 46.80), +0.0 m toward home, refused True | valid |
+  | Space again and again with W held, up to 15 s | 10 | (15.7, 46.8) | NOT up in 15 s (30 taps): at (15.75, 11.57, 46.80), +0.0 m toward home, refused True | valid |
+COUNT: tries not valid (lost key) 1
+errors logged 0
+RESULT the walk-out, seed 1: done; game 3c907c0f7
