@@ -26,6 +26,24 @@ namespace GE.Survival.Loop.EditorTools
         public static void FireFlickerGate() { flickOnly = true; FireStatusGate(); }
         public static void FireStatusGate() => GateGo(FireStatusRun(), PlaygroundTools.ScenePath, () => { GateInput.StopToTurn = true; PlaygroundTools.MakeScene(); });
 
+        // what a count goes by at one moment, kept so a jump in the counted end can be laid at one input's door (the Lead 12-26)
+        sealed class CountIn
+        {
+            public float At, Wind, End; public Vector2 To; public List<WoodPiece> P;
+            static WoodPiece Copy(WoodPiece p) => new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A, B = p.B, S = (WoodSeg[])p.S.Clone(), Id = p.Id, Fixed = p.Fixed, Alone = p.Alone };
+            public static CountIn Now(WoodFireRig rig, WoodGroup g) { var sim = rig.LastStart(g, rig.LastWindAt(g), 7200f); var c = new CountIn { At = Time.time, Wind = sim.StepWind, To = sim.WindToward, P = sim.F != null ? sim.F.Pieces.Select(Copy).ToList() : new List<WoodPiece>() }; c.End = Run(rig, g, c.P, c.Wind, c.To); return c; }
+            static float Run(WoodFireRig rig, WoodGroup g, IEnumerable<WoodPiece> ps, float wind, Vector2 to) { var sim = rig.LastStart(g, wind, 7200f); if (sim.F == null || sim.Done) return 0f; sim.F.Pieces.Clear(); sim.F.Pieces.AddRange(ps.Select(Copy)); sim.StepWind = wind; sim.WindToward = to; sim.F.Step(1e-4f, to, wind); rig.LastRun(sim, float.MaxValue); return sim.SureT; }
+            static WoodPiece Lay(WoodPiece p, WoodPiece at) { var c = Copy(p); if (at != null) { c.A = at.A; c.B = at.B; } return c; }
+            string Say() => $"{P.Count} pieces, {P.Sum(p => p.S.Sum(s => s.Kg)):0.00} kg, wind {Wind:0.00}: " + string.Join(" ", P.OrderBy(p => p.Id).Select(p => $"#{p.Id} {p.Kind} {string.Concat(p.S.Select(s => s.S == SegState.Burning ? "F" : s.S == SegState.Ember ? "e" : s.S == SegState.Ash ? "." : "c"))} {p.S.Sum(s => s.Kg):0.00} kg heat {p.S.Max(s => s.Heat):0.00} wet {p.S.Max(s => s.Wet):0.00}"));
+            // the count now, with one input at a time as it was a second ago
+            public static string Blame(WoodFireRig rig, WoodGroup g, CountIn a, CountIn b)
+            {
+                WoodPiece In(CountIn c, int id) => c.P.FirstOrDefault(p => p.Id == id); float moved = 0f; foreach (var p in b.P) { var q = In(a, p.Id); if (q != null) moved = Mathf.Max(moved, Mathf.Max((p.A - q.A).magnitude, (p.B - q.B).magnitude)); }
+                float R(IEnumerable<WoodPiece> ps, float w, Vector2 to) => Run(rig, g, ps, w, to);
+                return $"ends {a.End:0} -> {b.End:0} s. Now, but with the wind of a second ago {R(b.P, a.Wind, a.To):0}; without the pieces that came in ({string.Join(",", b.P.Where(p => In(a, p.Id) == null).Select(p => "#" + p.Id))}) {R(b.P.Where(p => In(a, p.Id) != null), b.Wind, b.To):0}; with those that left ({string.Join(",", a.P.Where(p => In(b, p.Id) == null).Select(p => "#" + p.Id))}) {R(b.P.Concat(a.P.Where(p => In(b, p.Id) == null)), b.Wind, b.To):0}; lying as they lay (most moved {moved * 100f:0.0} cm) {R(b.P.Select(p => Lay(p, In(a, p.Id))), b.Wind, b.To):0}; burnt as they were, lying as now {R(a.P.Select(p => Lay(p, In(b, p.Id))), a.Wind, a.To):0} | WAS {a.Say()} | IS {b.Say()}";
+            }
+        }
+
         // Line 6's cause: the same wood burnt again beside the real burn, each time with one more thing the count leaves out
         sealed class Why6
         {
@@ -177,17 +195,19 @@ namespace GE.Survival.Loop.EditorTools
                     yield return LookAtFire(); var f0 = Fire(); if (f0 == null) { Debug.Log($"LOOPC FLICK {what}: no fire, not measured"); yield break; }
                     float Sure() { var f = Fire(); if (f == null) return 0f; var sim = rig.LastWhole(f, rig.LastWindAt(f), 7200f); return sim.SureT; }
                     float d0 = Mathf.Min(Sure(), cycS * 0.95f), c0 = Time.time, asked = -9f, aimed = c0, wLo = 99f, wHi = 0f, kw0 = f0.Kw; bool ran = !clock.Paused; clock.Paused = true; clock.Set(cycS - S.dawnEarlyS - d0); yield return null; c0 = Time.time;
-                    var x = new List<(float t, float end, bool embers)>(); var turns = new List<string>(); string shown = rig.LastWords; float since = 0f, shortest = 1e9f; int silent = 0, n0 = rig.LastCounts;
+                    var x = new List<(float t, float end, bool embers)>(); var turns = new List<string>(); CountIn was = null; int blamed = 0; float hush = -1f; string hushWhy = ""; string shown = rig.LastWords; float since = 0f, shortest = 1e9f; int silent = 0, n0 = rig.LastCounts;
                     while (Time.time - c0 < Mathf.Min(300f, d0 - 1f)) // not over the dawn: then the next dawn counts
                     {
                         float t = Time.time - c0; Warm(); clock.Jump(Time.deltaTime); float wi = sn.Weather.WindMs; wLo = Mathf.Min(wLo, wi); wHi = Mathf.Max(wHi, wi);
                         if (Time.time - aimed > 20f) { aimed = Time.time; yield return LookAtFire(); t = Time.time - c0; }
-                        if (t - asked >= 1f) { asked = t; var f = Fire(); x.Add((t, t + Sure(), f != null && WoodFireRig.LastEmbers(f, S))); }
-                        string w = rig.LastWords; if (w == "") silent++;
+                        if (t - asked >= 1f) { asked = t; var f = Fire(); var now = f != null ? CountIn.Now(rig, f) : null; x.Add((t, t + (now != null ? now.End : 0f), f != null && WoodFireRig.LastEmbers(f, S)));
+                            if (now != null && was != null && Mathf.Abs(now.End + 1f - was.End) > 20f && blamed++ < 12) Debug.Log($"LOOPC FLICK {what}: JUMP at {t:0} s: {CountIn.Blame(rig, f, was, now)}"); was = now; }
+                        string w = rig.LastWords; if (w == "" && hush < 0f) { hush = t; var lk = rig.LastLookedAt(); var f = Fire(); float off = f != null ? WoodFireRig.LastLookOff(f, cam.transform.position, cam.transform.forward) : -1f; hushWhy = $"the game sees {(lk == null ? "no fire he looks at" : $"a fire of {lk.Kw:0.0} kW, {lk.Pieces} pieces, {(f != null ? Flat(lk.At - f.At).magnitude : -1f):0.00} m from the gate's")}; the gate's fire {(f != null ? $"{f.Kw:0.0} kW, {f.Burning} burning, {f.Pieces} pieces, {off:0.0} deg off the crosshair, {Flat(f.At - pl.position).magnitude:0.0} m off" : "none")}; {rig.W.Groups.Count(q => !q.Held && q.Kw > 0f)} fires; last words '{shown}'; old words dropped so far {rig.LastDropped}; {Time.time - aimed:0.0} s after the last aim"; }
+                        if (w != "" && hush >= 0f) { Debug.Log($"LOOPC FLICK {what}: SILENT from {hush:0.0} s for {t - hush:0.0} s: {hushWhy}; then '{w}' because '{rig.LastWhy}'"); hush = -1f; } if (w == "") silent++;
                         else if (w != shown) { if (shown != "") { turns.Add($"{t:0.0} s '{w}'"); if (turns.Count > 1) shortest = Mathf.Min(shortest, t - since); since = t; } shown = w; }
                         yield return null;
                     }
-                    if (ran) clock.Paused = false; var fe = Fire(); if (x.Count < 3) { Debug.Log($"LOOPC FLICK {what}: the count said {d0:0} s: too short to look at"); yield break; }
+                    if (hush >= 0f) Debug.Log($"LOOPC FLICK {what}: SILENT from {hush:0.0} s to the end: {hushWhy}"); if (ran) clock.Paused = false; var fe = Fire(); if (x.Count < 3) { Debug.Log($"LOOPC FLICK {what}: the count said {d0:0} s: too short to look at"); yield break; }
                     Debug.Log($"LOOPC FLICK {what}: SHOWN with dawn {d0 / 60f:0.0} min off at the start (the fire's own count then): the words turned {turns.Count} times in {Time.time - c0:0} s, the shortest stood {(turns.Count > 1 ? shortest.ToString("0.0") : "-")} s, {silent} frames without words, {rig.LastCounts - n0} counts; fire {kw0:0.0} -> {(fe != null ? fe.Kw : 0f):0.0} kW, wind {wLo:0.0} to {wHi:0.0} m/s: {string.Join(", ", turns.Take(40))}");
                     // the same counts against every dawn from 60 s before the soonest end counted to 60 s after the latest: the game's own rule (yes only yesPastS past dawn, no as soon as it falls short)
                     int most = 0, two = 0, four = 0, all = 0; float worstD = 0f, quick = 1e9f, lo = x.Min(q => q.end), hi = x.Max(q => q.end), jump = 0f; for (int i = 1; i < x.Count; i++) jump = Mathf.Max(jump, Mathf.Abs(x[i].end - x[i - 1].end));
