@@ -150,6 +150,10 @@ namespace GE.Survival.OfficeRetest5
             double go = EditorApplication.timeSinceStartup + 8;
             while (EditorApplication.timeSinceStartup < go) yield return null;
             yield return GateInput.Click();
+            { double b0 = EditorApplication.timeSinceStartup; while ((CrashWatchRestart.KeysDead || CrashWatchRestart.BlackUp) && EditorApplication.timeSinceStartup - b0 < 400) yield return null;
+              Log($"the first start's black: keys dead {CrashWatchRestart.KeysDead}, black up {CrashWatchRestart.BlackUp} after {EditorApplication.timeSinceStartup - b0:0} real s of waiting; held {CrashWatchRestart.FirstHeldS:0.0} s, ok {CrashWatchRestart.FirstHeldOk}");
+              if (CrashWatchRestart.KeysDead) { Log("THE KEYS STAY DEAD after 400 s: no walk can be made; stopped"); yield break; }
+              yield return GateInput.Click(); }
             O.Clock.Set(DayClock.DayS(O.DaySettings.clock) * 0.5f);
             Log($"OFFICE-RETEST-5 the slope hangs that S does not free (Coder 6), seed {AssetDatabase.LoadAssetAtPath<TerrainSettings>("Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset").seed}; game {game}; test Hang78; the BEFORE for HANG-PORT-1");
             Log("FORCED: health and warmth held at 100 every frame; the clock set to midday; each walk placed 4 m back along its heading (Coder 6's walk starts are not pushed), with the start moved 0.3 m sideways in turn on later walks; bare hands (no rifle given)");
@@ -210,6 +214,7 @@ namespace GE.Survival.OfficeRetest5
                         break;
                     }
                 }
+                if (CrashWatchRestart.KeysDead) Log($"   {wn}: NOT VALID: the keys were dead during the walk");
                 if (result == "-") result = $"no hang and not through in 20 s, at {P(Me)}, {Dist:0.00} m from the place";
                 AllUp();
                 Log($"   {wn}: {result}");
