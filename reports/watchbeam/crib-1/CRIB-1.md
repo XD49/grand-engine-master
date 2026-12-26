@@ -1,16 +1,20 @@
 # CRIB-1: the crib test and the "pop over 3 cm"
 
-Branch `survival/crib-1`. The stricter rule the Lead asked for is built. **Newest: with the count the Lead ruled on 12-27 all five seeds are green (next part), waiting
-for the Checker.** Before that count, and everywhere further down: it hid no real push out, but the test was red. Seed 1 was
+**Seed 4 is NOT green and the new count is NOT accepted (the Lead, 27 December).** Two runs are still owed: branch 30's height over time through its
+second rise, with what the other pieces did; and the old known pop (62cea2067) with the new count. If that pop is no longer red, the new count comes out.
+If the second rise is a quick 2.7 cm with nothing falling around it, it is a pop the player would see and the count must catch it.
+
+Branch `survival/crib-1`. The stricter rule the Lead asked for is built. **Newest: with the count built on 12-27 the test passes on all five seeds (next part), but see
+above.** Before that count, and everywhere further down: it hid no real push out, but the test was red. Seed 1 was
 green, and seeds 2 and 4, green before, are red. The Lead keeps the strict rule in the branch and has judged both red branches from the stills:
 both settle (26 December). They get two named exceptions. Run at 8bd44266b: **seed 2 is green by its name, seed 4 is still red**, now for another
 reason (point 0). Seeds 1, 3 and 5 are green, and all 72 real push outs are still caught. The tables further down are without the exceptions. The game is not changed.
 
-## The new count, run (8f680492f, 27 December): all five seeds green, 72 of 72 push outs caught
-**It does not count as green before the Checker has read it.** One run, wood at x1. Every line is in `facts/new_count.txt`; 22 of 22 tests pass.
+## The new count, run (8f680492f, 27 December): the test passes on all five seeds, 72 of 72 push outs caught, NOT ACCEPTED yet
+The Checker has read it (pass with notes); the Lead decides after the two runs above. One run, wood at x1. Every line is in `facts/new_count.txt`; 22 of 22 tests pass.
 
 What is weak in it:
-- **Branch 30 (seed 4) is green by 3 mm:** the new count gives 2.7 cm, the limit is 3. **It rose twice, and nobody has judged the second rise**
+- **Branch 30 (seed 4) passes by 3 mm, and that is not taken as green:** the new count gives 2.7 cm, the limit is 3. **It rose twice, and nobody has judged the second rise**
   (the Checker; this page first called it slow, "over 25 s", and that was wrong). At 0.8 min its ends stand 7.2 and -0.1 cm over its lowest, so its middle only about 3.6, while 2.0 counts as new:
   after the first 5.3 cm it had come down to about 1.6 and was rising again. The 25 s run from its lowest and hold the first tip and the lying still; the second rise had about 15 s at most and may have been quick.
   By 1.4 min it counts 2.7. Its height over time is being printed (next run).
