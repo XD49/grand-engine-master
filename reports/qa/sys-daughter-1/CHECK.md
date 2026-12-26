@@ -1,4 +1,25 @@
-# Check: SYS-DAUGHTER-1, the mended page (Systems, `3277319e1`)
+# Check: SYS-DAUGHTER-1, second mend (Systems, `4e6f65ea2`)
+
+**PASS.** All five notes are mended, and question 1 can go to the director. One claim in it should be softened.
+
+Checked: the change since `3277319e1`, the picture, and the live sheet tab The dead.
+
+1. **"Which breaks no rule" in question 1 is too strong.** It is said of the other way, where the raid keeps coming during the boss fight. The director decided "yes boss sit outside the curves", and the memory note reads this as "not driven by the raid curve". A curve raid running through the boss fight touches that. Better words: "keeps the raid rule, but touches your boss rule".
+
+**Mended:**
+- **Boss and raid:** the start, the end, the level and the machines already there are all given. The decided raid rule is quoted.
+- **Night attacks:** one rule now, a place with his bed if he is there that night. The table, the outpost table, question 8 and the picture agree.
+- **Skipping attacks:** named on the page and in question 8. The table is said to be for a man who is home every night.
+- **Loot:** 80, 60, 40, 20 and none from minute 25 agree with my run of `taken_by()`.
+- **Live sheet:** the row on roaming scavengers now agrees with the page.
+
+**Not checked:** test.py ("ALL PASS" is Systems' word). Nothing was run in the game.
+
+---
+
+## Older check
+
+### Check: SYS-DAUGHTER-1, the mended page (Systems, `3277319e1`)
 
 **PASS WITH NOTES.** All ten notes are mended and every number holds. The new rules leave three gaps, and note 1 should be mended before the director answers question 1.
 
@@ -35,7 +56,7 @@ Checked: the page, the picture, `count.py` run again, the home distances against
 
 ---
 
-## Older check
+### Older check
 
 ### Check: SYS-DAUGHTER-1, taking a daughter, scavengers, night hauler (Systems, `973da3442`)
 
