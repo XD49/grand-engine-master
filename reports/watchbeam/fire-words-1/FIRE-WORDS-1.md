@@ -121,14 +121,14 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    than 5 s over, both sets of walks counted again with that one rule (the table further up, from `hull.py`, let up to 5 s more pass: 198 there is 242 here):
    | burn | old count: too long, worst | new count: too long, worst |
    |---|---|---|
-   | first, calm (wood at 50 s) | 0 of 164, no measure, 0 of 170; +4 s | 0 of 164, 0 of 163, **33 of 163**; +3, +2, **+10 s (120/110)** |
-   | second, blizzard | 121 of 121, 121 of 121, 120 of 120; +145 s | 0 of 120, 0 of 120; +7 s (129/122); **walk 3: no measure, he fed it before it went out** |
+   | first, calm (wood at 50 s) | 0 of 164, no measure, 0 of 170; +4 s | 0 of 164, 0 of 163, **33 of 163**; +3, +2, **+10 s (120/110)**, worst share 22 % (38/31) |
+   | second, blizzard | 121 of 121, 121 of 121, 120 of 120; +145 s | 0 of 120 in all three; +7 s (129/122). Walk 3's flames were out only 10 s before the new branch burnt: `over.py <log> 5` shows it (the Checker) |
    | third, after dawn | 0 of 69, 68, 69 | 0 of 69, 70, 50; +1 s |
    | fourth, by day | 242 of 384, 250 of 382, 244 of 397; +26 s | 0 of 383, 395, 288; +4 s (237/233) |
    - **Falling snow is the cause of both misses, the day burn too.** Each new count was also made without falling snow, same wood, same second: that one is 67 to 153 s over in the blizzard and 18 to 27 s over by day, the old misses. Why the
      third burn did not need it: the same count without snow is right there too, so its two branches burn to the end of their wood with or without it.
    - **Still over:** walk 3, first burn, 33 of 163 counts (175 to 207 s), 10 s at most, in the calm and the same with or without snow, so another cause; the wood's movement is likely, not shown. In the blizzard the count is
-     1 to 7 s over all the way, about 6 %.
+     1 to 7 s over all the way, about 6 %; toward the end 11 or 12 counts a walk with 10 s or more left are over 10 % but by less than 5 s (28/25, at worst 12/10).
    - **The words:** "Lasts the night" came only from 416 to 434 s until dawn, on a fire that burnt 51 to 72 s past dawn. No false one. Three walks of one course.
    - **Told ahead against what came,** 30, 60, 120 and 240 s ahead, about 1,000 seconds each: the snow was wrong 0 to 2 times, always the second in which the weather turned (180 and 490 s). The wind was off by more than 0.3 m/s only in the
      5 to 6 s after a turn and the first 3 s of the walk; after dusk's turn the game's own wind swings to -13.8 m/s (Coder 3 has it).
