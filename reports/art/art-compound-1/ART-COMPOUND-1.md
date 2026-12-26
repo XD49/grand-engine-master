@@ -44,7 +44,7 @@ The fourth version is kept in `v04/`, with its pictures.
 19. The low flap and the drain are 1.5 m high, under the 2.4 m rule. Nobody has allowed it.
 20. Lamps, eyes, ears, wagons, gate leaves and frozen machines are stand-ins. Large walls are plain up close.
 21. Coal, crates and her finished part have no route of their own.
-22. **"Nothing hangs in the air" is true only after a clean-up.** The build first takes away what hangs out too far: 68, 79 and 56 blocks on compound seeds 2, 12 and 22, and 90 to 168 on the fortresses, 110 on fortress seed 1.
+22. **"Nothing hangs in the air" is true only after a clean-up.** The build first takes away what hangs out too far: 68, 79 and 56 blocks on compound seeds 2, 12 and 22, and 90 to 168 on the fortresses, 110 on fortress seed 1. Melt house A alone has 26 such blocks as I drew it. The other eight variants have none.
 
 ## Fog in the pictures
 
@@ -55,7 +55,13 @@ The fourth version is kept in `v04/`, with its pictures.
 
 ## The connection rule
 
-**In one sentence:** every module may have the same doors, the same pipe ends and the same rail end, at the same heights, so any two fit in any order.
+**In one sentence:** every module has the same kind of door at the same height, so the door of any module fits the door of any other.
+
+**What that does not mean**
+- Not every order is allowed. Product hall, casting hall and melt house must follow each other, and `order.py` holds the other limits.
+- The loading yard has doors at its back only.
+- Only four stations have pipe ends: loading yard, breaking yard, power house and melt house.
+- Only the loading yard has a rail end.
 
 A module is a station with its variant. Its floor is level, at height 0. The grid is 1 m. A module may be turned by quarter turns.
 
@@ -74,7 +80,9 @@ A module is a station with its variant. Its floor is level, at height 0. The gri
 - A new variant fits everywhere when it passes the test. Nothing else has to change.
 - A variant may have another footprint. The double joining hall is 35 x 21 m instead of 45 x 15 m.
 
-**The test (`joints.py`):** every station, every variant, in all four turns, with and without a neighbour's work. 1,156 door places, no fault. At most 12 roof blocks fall when a door is cut, and that is the limit I set. The test found one fault: the power house had only 2 m free at its ends. It is now 25 m long instead of 23 m.
+**The test (`joints.py`):** every station, every variant, in all four turns, with and without a neighbour's work. 795 door places, no fault. 361 of them were tried a second time with a neighbour's work inside, which makes the 1,156 I gave before. What falls when a door is cut was tried at three places on each side. The worst is 12 roof blocks, at loading yard A. That is exactly the limit I set, so there is no room left there. The test found one fault: the power house had only 2 m free at its ends. It is now 25 m long instead of 23 m.
+
+**What the test does not cover:** the hot end, the covered way and the yard's hood. They are only tried as part of whole layouts.
 
 ## Three stations, three variants each
 
