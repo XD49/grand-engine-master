@@ -42,7 +42,8 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    | 2 sticks, old fire | 168 | 188 | 174 |
    | the other four | 151 to 176 | 164 to 177 | the same as the count |
 
-   Snow landing on burning wood costs it heat, and a weak flame drops to embers. The wood was not buried: no snow lay over it, so my earlier guess (snow over the last stick) is wrong here.
+   Snow landing on burning wood costs it heat, and a weak flame drops to embers. Lying snow is not the cause here: it covered at most 0.19 of the thickness of
+   any wood in the snow round, and the replay with it added gives the same end as the count. So my earlier guess (snow over the last stick) is wrong for this gate.
    Limits: the gate burns in the open, so this is **not proof for the hull fire of the walk**, which may stand under a roof; the three night walks decide that. The count takes
    the snow that falls now; if snow starts later the count will still be too long.
    In dry air and without joining all 14 counts that could be compared came right with the share (4 % too long to 11 % too short); without the share (0.92) a log and 2 sticks came out
