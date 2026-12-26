@@ -1,4 +1,26 @@
-# Check: LOOK-THROUGH-1, the page mends (Coder 5)
+# Check: LOOK-THROUGH-1, the climb parts and the last two sentences (Coder 5)
+
+**PASS WITH NOTES.** The climb parts owed before a merge are run, and the mend changes nothing in them that I can find. Both sentences are mended.
+
+Checked at `7459644d6` (`survival/look-through-1`), 27 December, park read to add 479. I compared the two climb files line by line, with the numbers. The game code is still the one mend I read before.
+
+1. **There are 40 red lines, not 41.** The 41st is the gate's own last line, "GATE FAILED (40 lines)". The same 40 are red with the mend and without it.
+2. **The page can say more than it does: the numbers agree too.** The largest changes in a red line I found are small: feet out of the picture 0.08 s with the mend and 0.18 s without it (the spire), and 0.25 s against 0.20 s (face 90). They go both ways, so they look like differences between two runs. That is one run each.
+3. **The label of the "before" file does not say it is the older code.** It reads `build b117b0b41`, a commit that has the mend. The page should say that `FreeClimberMore.cs` was put back by hand for that run. The file alone does not prove it.
+
+**Holds up**
+
+- 147 lines in both files, the gate red both times.
+- By reading, the mend cannot act while he hangs on a wall: the rule returns before it when the climber is on.
+- The page says plainly that no climb in a cave or under a low roof is among these parts.
+
+**Not proved:** a climb under a roof, aiming from the left shoulder, a built shelter, a natural overhang, and a hop outside the mouth followed by a walk in.
+
+---
+
+## Older check
+
+### Check: LOOK-THROUGH-1, the page mends (Coder 5)
 
 **PASS WITH NOTES.** All seven notes are on the page. Two sentences still need a change.
 
