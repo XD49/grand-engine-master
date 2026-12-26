@@ -36,6 +36,18 @@ namespace GE.Survival.Core.Tests
             }
         }
 
+        // WATER-1: the open water's level is read from the open points alone: dry land and ice that carries have no say
+        [Test] public void WaterLevelIsTheOpenWaters()
+        {
+            var d = new GroundData(Vector2.zero, N, N, 0.5f);
+            for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { d.SetGenerated(i, j, i < 4 ? 6f : 1f, 0f, GroundKind.FrozenSoil); if (i >= 4) d.SetWater(i, j, 4f); }
+            for (int j = 0; j < N; j++) for (int i = 8; i < N; i++) d.ChangeIce(i, j, 0.3f);
+            Assert.IsFalse(d.WaterLevel(0.5f, 2.5f, out _), "dry land"); Assert.IsFalse(d.WaterLevel(5f, 2.5f, out _), "ice that carries");
+            Assert.IsTrue(d.WaterLevel(3f, 2.5f, out float open)); Assert.AreEqual(4f, open, 1e-4f, "in the middle");
+            Assert.IsTrue(d.WaterLevel(1.8f, 2.5f, out float bank)); Assert.AreEqual(4f, bank, 1e-4f, "at the bank: the water's level, not eased toward the land");
+            Assert.IsTrue(d.WaterLevel(3.7f, 2.5f, out float edge)); Assert.AreEqual(4f, edge, 1e-4f, "at the ice edge");
+        }
+
         [Test] public void PageCarriesChangesOutAndBack()
         {
             var d = Window(0, 0);

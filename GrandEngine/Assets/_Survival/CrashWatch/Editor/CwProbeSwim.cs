@@ -36,7 +36,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static IEnumerator UntilSw(FollowCamera cam, System.Func<Vector3> way, float maxS, System.Func<bool> done)
         {
             float t0 = Time.time, dead = 0f; var pl = T.Player.transform;
-            while (Time.time - t0 < maxS && !done())
+            while (Time.time - t0 < maxS && cb30.Health > 0f && !done())
             {
                 var h = way(); Aim30(cam, pl.position + h * 20f + Vector3.up * 1.0f, 20f);
                 GateInput.Hold(Key.W, Mathf.Abs(Mathf.DeltaAngle(cam.Yaw, Mathf.Atan2(h.x, h.z) * Mathf.Rad2Deg)) < 25f);
@@ -89,9 +89,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 var a = sp + line * Mathf.Max(0f, inM - 3f); var b = sp + line * (outM + 2.5f); yield return PutSw(cam, a, line); float h0 = cb30.Health, t0 = Time.time; bool shot = false;
                 yield return UntilSw(cam, () => Flat(b - pl.position).normalized, 90f, () => { if (!shot && deepSw > 1.9f && swamSw > 60) { shot = true; ViewSw("1_line_swimming", "the game's own camera while he swims the straight line to the first sleeper (FORCED: noon, start place)"); } return Flat(b - pl.position).magnitude < 1f || (DrySw(pl.position) && Vector3.Dot(Flat(pl.position - sp), line) > outM); });
-                bool over = DrySw(pl.position) && Vector3.Dot(Flat(pl.position - sp), line) > outM - 1f;
+                bool died = cb30.Health <= 0f; bool over = !died && DrySw(pl.position) && Vector3.Dot(Flat(pl.position - sp), line) > outM - 1f;
                 Say($"  1: {Time.time - t0:0.0} s; he is at ({pl.position.x:0.0}, {pl.position.y:0.00}, {pl.position.z:0.0}); {SeenSw()}; health {h0:0} -> {cb30.Health:0}, warmth 100 -> {cb30.Warmth:0}; way out '{act.OutNote}'");
                 Check22(over, "1: he crosses the lake on the straight line with W and stands on the far side"); Check22(underSw == 0, "1: his head is never under water"); Check22(camUnderSw == 0, "1: the camera is never under water");
+                if (died) { ViewSw("1_line_dead", "where he froze on the straight line (FORCED: noon, start place)"); Say($"  1: he DIED there, on the way over; the rest of the gate is not run"); watchSw = false; GateInput.End(); Say($"RESULT cwSwim seed {T.Seed}{(SwimOff ? " swimming OFF" : "")}: {Mathf.Max(1, fails22)} RED"); Done(1); yield break; }
                 ViewSw("1_line_end", "the game's own camera at the end of the straight line (FORCED: noon, start place)");
             }
 
