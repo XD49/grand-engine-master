@@ -5,6 +5,27 @@ green, and seeds 2 and 4, green before, are red. The Lead keeps the strict rule 
 both settle (26 December). They get two named exceptions. Run at 8bd44266b: **seed 2 is green by its name, seed 4 is still red**, now for another
 reason (point 0). Seeds 1, 3 and 5 are green, and all 72 real push outs are still caught. The tables further down are without the exceptions. The game is not changed.
 
+## The new count, run (8f680492f, 27 December): all five seeds green, 72 of 72 push outs caught
+**It does not count as green before the Checker has read it.** One run, wood at x1. Every line is in `facts/new_count.txt`; 22 of 22 tests pass.
+
+What is weak in it:
+- **Branch 30 (seed 4) is green by 3 mm:** the new count gives 2.7 cm, the limit is 3. It is not the fast rise the Lead looked at but a slow one after it had sunk in: 2.0 cm by 0.8 min (over 25 s), 2.7 cm by 1.4 min.
+- **One lift of 5.8 cm passes** when it gets over 1 cm inside on its way (2.9 before, 2.9 after): it counts 2.9. The old way caught it. 2.9 before and 3.2 after is caught.
+- **After a clean tip of 5 cm, a push out is caught from 3.0 cm on;** 2.9 cm and less passes. The old way caught all of them, from 1 mm, because it added the tip.
+- Branch 22 (seed 2) is over the limit by the new count too. It is green only by its name.
+
+| piece that rose over 2 cm | most it rose | pop, old way | pop, new way | |
+|---|---|---|---|---|
+| seed 1, log 16 | 5.2 cm | 0 | 0 | carried up by the falling pile |
+| seed 2, branch 22 | 5.2 cm | 5.2 | **4.9** | let off by name |
+| seed 4, branch 30 | 5.4 cm | **5.4, red** | 2.7 | the only one the change lets through |
+| seed 4, branch 28 | 3.4 cm | 0 | 0 | a clean tip |
+| seed 4, twig 4 | 2.0 cm | 2.0 | 2.0 | under the limit both ways |
+
+No other piece of the 150 rose over 2 cm; seeds 3 and 5 have none.
+**Push outs:** 72 of 72 caught, and none of the 72 counts less than before (0.0 cm). So they do not try the weak side; only the made up lifts above do.
+**One case is stricter than before:** tipped up 5 cm, back down 4, pushed out 4: now caught (4.0 cm), the old way hid it.
+
 ## Weak points first
 
 **Standing: the wood here burns three times as fast as in the game.** The crib test and the push out tests build a bare fire without the camp, so wood lasts
@@ -17,14 +38,14 @@ that are red or green included, is at x1. At x3 a pile thins and settles more sl
    turned into a pop at that moment. The name did not let it off: the exception looks back 2.5 s at most, so it could not ask how far the other logs moved.
    In those 9.78 s 8 other pieces moved further than it rose (24.5, 24.3, 20.3, 17.2 and 14.6 cm the most, all of it mostly down). That is over the whole
    9.78 s: how much of it was in the 1.2 s of the rise is not measured.
-   **The Lead ruled (12-27): the test may count a rise anew from the height the piece has when it first sits over 1 cm inside another. Built, NOT RUN; it
+   **The Lead ruled (12-27): the test may count a rise anew from the height the piece has when it first sits over 1 cm inside another. Built and run (above); it
    does not count before the Checker has read it, and one miss in the 72 push outs takes it out again.** Test code only: `WoodRise.cs` lies in the
    FireScene folder, but only the tests use it. No rule and no limit of the game changes.
    - **Weak side:** a piece that rose cleanly, sank in and was then pushed out by about 3 cm or less passes; the old way caught it.
      `TheWeakSideACleanTipThenAPushUnderThreeCentimetresPasses` pushes 1 to 60 mm and prints from how many it is caught. By hand, not in the simulation.
    - **And a wider one (the Checker): one single lift that begins outside and gets over 1 cm inside on its way loses the part before.** 2.9 cm before and
      2.9 cm after, 5.8 in one go, passes. `TheWeakSideOneLiftThatGetsInsideOnItsWayLosesThePartBefore` shows it. Branch 22 of seed 2 is such a rise
-     (0.2 cm inside as it began, 3.4 while it rose): its old and new number must be read after the run, not only the colour.
+     (0.2 cm inside as it began, 3.4 while it rose): old 5.2 cm, new 4.9, so little is lost there.
      It could be closed by starting anew only when the piece had stopped rising before it sank in, as branch 30 had for over 8 s. That is narrower than the ruling, so not built.
    - The two named branches are still compared with their whole rise from the lowest, not with the smaller new one, so that exception gets no easier.
    - Three things kept strict: a piece that began inside (risen under 1 mm by then) is counted from its lowest as before; if it sinks further, it is counted from the
