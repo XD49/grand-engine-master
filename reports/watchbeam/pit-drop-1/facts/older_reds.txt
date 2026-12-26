@@ -1,0 +1,151 @@
+The older Loop gate runs (24 and 25 December) where the tree never came to the fire: every take, push and red line of CATCH
+== g43_loop.log
+WOODFIRE pit pull: the thin tree's end 1.22 m onto the hot wood in the pit
+LOOPA catch take [0]: body 1.09 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [30]: body 1.20 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-30]: body 1.28 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [60]: body 1.23 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [90]: body 0.99 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-90]: body 0.89 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE took the thin tree by one end: drag it, walk into the fire to push it in, F let go
+LOOPA catch take [0]: body 0.82 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [30]: body 0.91 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-30]: body 0.90 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [60]: body 1.09 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-60]: body 1.07 m from the end, aimed stick, hands 0, dragged thin tree
+LOOPA catch take [90]: body 1.37 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-90]: body 1.36 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch push: 25.1 s, inner end 3.05 m from the mark (stop at 0.64), body 2.50 m, still dragged True
+LOOPA NOT: CATCH [0]: 4 sticks fed first (15.1 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 3.05 m from the mark at the let-go, 3.05 m after (no slide), camp 9.43 kW
+WOODFIRE pit pull: no end of the thin tree within the pull reach of hot wood
+WOODFIRE let the thin tree go
+LOOPA catch take [0]: body 1.63 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [30]: body 1.43 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-30]: body 1.42 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [60]: body 1.31 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-60]: body 1.08 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [90]: body 1.02 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-90]: body 0.85 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE took the thin tree by one end: drag it, walk into the fire to push it in, F let go
+LOOPA catch take [0]: body 0.86 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [30]: body 0.92 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-30]: body 0.90 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [60]: body 1.10 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-60]: body 1.08 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [90]: body 1.37 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-90]: body 1.36 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch push: 25.2 s, inner end 16.09 m from the mark (stop at 0.77), body 15.57 m, still dragged True
+LOOPA NOT: CATCH [110]: 4 sticks fed first (15.3 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 16.09 m from the mark at the let-go, 16.09 m after (no slide), camp 9.55 kW
+WOODFIRE pit pull: not aimed at the pit (R 1.39 m; the crosshair's point 14.71 m from it, frame 60592): the thin tree lies where it was let go
+WOODFIRE pit pull: no end of the thin tree within the pull reach of hot wood
+WOODFIRE let the thin tree go
+LOOPA catch take [0]: body 20.80 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [30]: body 20.80 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [-30]: body 20.80 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [60]: body 20.80 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [-60]: body 20.80 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [90]: body 20.80 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [-90]: body 20.80 m from the end, aimed nothing, hands 0, dragged -
+LOOPA NOT: CATCH [-110]: F on the tree's end takes it to drag
+LOOPA NOT: CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)
+== g47_loop.log
+WOODFIRE pit pull: the thin tree's end 1.22 m onto the hot wood in the pit
+LOOPA catch take [0]: body 1.09 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [30]: body 1.20 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-30]: body 1.25 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [60]: body 1.24 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [90]: body 1.03 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-90]: body 0.85 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE took the thin tree by one end: drag it, walk into the fire to push it in, F let go
+LOOPA catch take [0]: body 0.83 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [30]: body 0.91 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-30]: body 0.87 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [60]: body 1.11 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-60]: body 1.08 m from the end, aimed stick, hands 0, dragged thin tree
+LOOPA catch take [90]: body 1.37 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-90]: body 1.36 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch push: 25.2 s, inner end 3.04 m from the mark (stop at 0.64), body 2.50 m, still dragged True
+LOOPA NOT: CATCH [0]: 4 sticks fed first (15.2 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 3.04 m from the mark at the let-go, 3.04 m after (no slide), camp 9.47 kW
+WOODFIRE pit pull: no end of the thin tree within the pull reach of hot wood
+WOODFIRE let the thin tree go
+LOOPA catch take [0]: body 1.62 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [30]: body 1.44 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-30]: body 1.42 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [60]: body 1.31 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-60]: body 1.13 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [90]: body 0.99 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-90]: body 0.82 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE took the thin tree by one end: drag it, walk into the fire to push it in, F let go
+LOOPA catch take [0]: body 0.82 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [30]: body 0.92 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-30]: body 0.92 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [60]: body 1.10 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-60]: body 1.09 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [90]: body 1.37 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-90]: body 1.36 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch push: 25.1 s, inner end 16.14 m from the mark (stop at 0.77), body 15.63 m, still dragged True
+LOOPA NOT: CATCH [110]: 4 sticks fed first (15.3 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 16.14 m from the mark at the let-go, 16.14 m after (no slide), camp 9.60 kW
+WOODFIRE pit pull: not aimed at the pit (R 1.39 m; the crosshair's point 14.76 m from it, frame 64021): the thin tree lies where it was let go
+WOODFIRE pit pull: no end of the thin tree within the pull reach of hot wood
+WOODFIRE let the thin tree go
+LOOPA catch take [0]: body 20.84 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [30]: body 20.84 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [-30]: body 20.84 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [60]: body 20.84 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [-60]: body 20.84 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [90]: body 20.84 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [-90]: body 20.84 m from the end, aimed nothing, hands 0, dragged -
+LOOPA NOT: CATCH [-110]: F on the tree's end takes it to drag
+LOOPA NOT: CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)
+== gax_loop.log
+WOODFIRE pit pull: the thin tree's end 1.22 m onto the hot wood in the pit
+LOOPA catch take [0]: body 1.09 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [30]: body 1.19 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-30]: body 1.24 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [60]: body 1.23 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [90]: body 0.99 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-90]: body 0.91 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE took the thin tree by one end: drag it, walk into the fire to push it in, F let go
+LOOPA catch take [0]: body 0.82 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [30]: body 0.95 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-30]: body 0.91 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [60]: body 1.10 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-60]: body 1.07 m from the end, aimed stick, hands 0, dragged thin tree
+LOOPA catch take [90]: body 1.37 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-90]: body 1.36 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch push: 25.2 s, inner end 3.05 m from the mark (stop at 0.64), body 2.50 m, still dragged True
+LOOPA NOT: CATCH [0]: 4 sticks fed first (15.2 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 3.05 m from the mark at the let-go, 3.05 m after (no slide), camp 9.29 kW
+WOODFIRE pit pull: no end of the thin tree within the pull reach of hot wood
+WOODFIRE let the thin tree go
+LOOPA catch take [0]: body 1.62 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [30]: body 1.44 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-30]: body 1.42 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [60]: body 1.31 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-60]: body 1.10 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [90]: body 1.02 m from the end, aimed thin tree (it), hands 0, dragged -
+LOOPA catch take [-90]: body 0.87 m from the end, aimed thin tree (it), hands 0, dragged -
+WOODFIRE took the thin tree by one end: drag it, walk into the fire to push it in, F let go
+LOOPA catch take [0]: body 0.84 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [30]: body 0.93 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-30]: body 0.92 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [60]: body 1.10 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-60]: body 1.09 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [90]: body 1.37 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch take [-90]: body 1.36 m from the end, aimed nothing, hands 0, dragged thin tree
+LOOPA catch push: 25.1 s, inner end 16.10 m from the mark (stop at 0.77), body 15.58 m, still dragged True
+LOOPA NOT: CATCH [110]: 4 sticks fed first (15.3 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 16.10 m from the mark at the let-go, 16.10 m after (no slide), camp 9.55 kW
+WOODFIRE pit pull: not aimed at the pit (R 1.39 m; the crosshair's point 14.72 m from it, frame 63163): the thin tree lies where it was let go
+WOODFIRE pit pull: no end of the thin tree within the pull reach of hot wood
+WOODFIRE let the thin tree go
+LOOPA catch take [0]: body 20.81 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [30]: body 20.81 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [-30]: body 20.81 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [60]: body 20.81 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [-60]: body 20.81 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [90]: body 20.81 m from the end, aimed nothing, hands 0, dragged -
+LOOPA catch take [-90]: body 20.81 m from the end, aimed nothing, hands 0, dragged -
+LOOPA NOT: CATCH [-110]: F on the tree's end takes it to drag
+LOOPA NOT: CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)

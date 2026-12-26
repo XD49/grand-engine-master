@@ -3,7 +3,7 @@
 Branch survival/pit-drop-1, from coder4/gates-3 @ 580e4eb6b. Test 14e23a215, mend d0b87537f. Not merged anywhere.
 
 ## Weak points first
-1. **The mend brings a new fault: the tree cuts into the snow bank.** The end now goes down into the pit, so the middle passes through the pit's edge. Over 5 cm in 2 of 13 let-gos: 7.4 cm (run 5, bearing -110, along 0.64 m) and 5.8 cm (run 4, bearing 0, along 0.20 m). The tree is 10.8 cm thick. Not mended. Picture: run5_pit_-110.png.
+1. **The mend brings a new fault: the tree cuts into the snow bank.** The end now goes down into the pit, so the middle passes through the pit's edge. Over 5 cm in 2 of 13 let-gos: 7.4 cm (run 5, bearing -110, along 0.64 m) and 5.8 cm (run 4, bearing 0, along 0.20 m). The tree is 10.8 cm thick. Picture: run5_pit_-110.png. The Lead, after the picture: not a bug, it reads as a tree lying in snow; the 5 cm limit is lifted for a tree at the pit's edge. No mend.
 2. **Three clean runs took six.** Runs 1, 3 and 5: three of three. Runs 4 and 6: two of three, because the tester never got hold of the tree at bearing 110. Run 2 crashed.
 3. **The Loop gate is still red in every run** on two other lines (the axe's swing; the slow frames at night). Both were red in the one run before the mend.
 4. The test CostOfABurningStand is red before and after (a time limit: 0.232 and 0.296 ms a tick against 0.200). Crib seed 1 is red before and after (known).
@@ -27,18 +27,25 @@ Tests (FireScene + Fire): 183 of 188 before, 186 of 188 after. The three pit tes
 | 6 | lit, 13 s | not taken | lit, 14 s | 0 / - / 4.9 cm |
 
 Every tree that was let go at the fire lit: 13 of 13.
-- **Not taken (runs 4 and 6):** the tester stopped 0.93 and 0.94 m from the tree's end and the game said "out of reach". In the runs where it took it, it stood 0.89 to 0.90 m away. The tree was freshly laid and had not been in the pit, so the mend had not touched it.
-- **Crash (run 2):** Unity died showing a frame (D3D12SwapChain::Present, inside dxgi). None of our code is in the listed stack. An editor crash on 23 December ended in the same Unity call. Cause not found.
+- **Not taken (runs 4 and 6):** the tester stopped 0.93 and 0.94 m from the tree's end and the game said "out of reach". In the takes that worked at that last try it stood 0.88 to 0.94 m away, so this is the edge of the reach (0.95 m). The tree was freshly laid and had not been in the pit, so the mend had not touched it.
+- **Crash (run 2):** Unity died showing a frame (D3D12SwapChain::Present, inside dxgi). None of our code is in the listed stack. An editor crash on 23 December ended in the same Unity call. The 23 December stack came there through CheckDeviceStatus and this one inside dxgi, so they may be two causes. Cause not found.
 
 The gate file had extra print lines and one picture for these runs, put in at run time and not in this branch.
 
 ## Condition 2: the callers of Put(…, false)
 - **The shelter's fixed pieces** (Structures/WoodFireHands.cs:46): its unit tests are green but never call Put. So I ran its own gate, LeanToGate, before and after: 18 of 18 both times, and no printed LEANTO line differs.
 - **The crib test:** the same result before and after (seed 1 red at log 16, 3.4 min).
-- **Through PlaceAt(…, false), read and not run on their own:** the scene's laid wood (WoodFireRig.cs:203) and a new bar piece (LoopInventory.cs:297) have a new body, already stopped, so nothing changes. The crash site's LayStill (CrashWatchRig.cs:518) writes the place again itself. A monster dragging wood (SwarmLife.cs:447): if the piece is still awake, it now goes to the jaws at the first frame instead of one frame later.
+- **Through PlaceAt(…, false).** Read, not run on their own:
+  1. WoodFireRig.cs:203, the scene's laid wood: a new body, already stopped. Nothing changes.
+  2. LoopInventory.cs:297, the next bar piece laid for the hand: a new body, already stopped. Nothing changes.
+  3. CrashWatchRig.cs:518, LayStill: it writes the place again itself after the call. Its end place is the same.
+  4. SwarmLife.cs:447, a monster dragging a piece: it calls this every frame. If the piece is still awake at the first call, it now goes to the jaws at once; before, it stayed where it lay for that one frame. A run that shows it is queued.
 
 ## Condition 4: the older GATES-2 reds
-It explains one kind: bearing -110, the tree in the fire but its end lying level above the wood (heat 0.95, not lit in 120 s). It does not explain the older reds where the tree never came to the fire (inner end 3 m and 16 m from the mark, or not taken). Those stay open.
+It explains one kind: bearing -110, the tree in the fire but its end lying level above the wood (heat 0.95, not lit in 120 s). 
+The older reds where the tree never came to the fire are the **test's** fault, of two kinds:
+- **3 m and 16 m off:** the tester pressed F to let the tree go. In a world with the bag, F only takes and Q lets go (F-TAKE-ONLY, the director 19 December, LoopInventory.cs:115). So the tester still held the tree when it went for the other end, and the log says "dragged thin tree" at each of those takes. The tester presses Q since GATES-3 (8f6e23c48); the five finished runs here have no such red. In one of the older runs the third bearing was "not taken" with the tester 20.8 m from the tree and nothing in hand; I did not find what held it there.
+- **Not taken (runs 4 and 6):** the game refuses a take over 0.95 m (takeReachM, measured flat from the body to the end) and says "walk to its end". The tester walks toward a point 1.6 m beyond the end and stops 0.8 m short of it, so it can stop up to 1.7 m away; it then creeps closer over seven tries and ends at 0.88 to 0.94 m. That is the edge of the reach: a print of 0.94 m was taken once and refused once. The tester prints its distance a few frames before the key, and the game measured more than 0.95 m at the key. A player can walk closer (the tester stood at 0.82 m in an older run), so nothing in the game stops the take. The mend belongs in the tester (LoopGate.cs, TakeEndOf, Coder 4's file): walk to a point at the end itself. Not done here.
 
 ## Facts
-facts/tests.txt, loop_gate.txt (the five finished runs), loop_gate_before.txt, run2_crash.txt, shelter_gate.txt. Pictures: run5_pit_-110.png, run5_pit_0.png, run5_pit_110.png (Loop gate, snow falling, the debug figure).
+facts/tests.txt, loop_gate.txt (the five finished runs), loop_gate_before.txt, run2_crash.txt, shelter_gate.txt, older_reds.txt. Pictures: run5_pit_-110.png, run5_pit_0.png, run5_pit_110.png (Loop gate, snow falling, the debug figure).
