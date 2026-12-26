@@ -155,6 +155,36 @@ GE.Survival.Core.CursorGate.Driven = true; lockAsks36 = CrashWatchRestart.LockAs
             Ck36(CrashWatchRestart.Count == n0 + 1 && L.Count >= 2 && L[L.Count - 1].Ready, $"Alt+R: the black lifts again as ready ({CrashWatchRestart.LastHeldS:0.0} real s): {(L.Count >= 2 ? L[L.Count - 1].Text : "it never lifted in 400 s")}");
             In5.End(); Say($"RESULT cwNoHull seed {seed}: {(fails36 == 0 ? "PASS" : fails36 + " FAILED")}"); Done(fails36 == 0 ? 0 : 1);
         }
+        // the Lead 12-26 (the office: Alt+F5 saves while he falls): what a LOAD of that save gives, after he wakes and after a fresh start. Run with -cw38 -cwFallSave. A reading; nothing is mended by it
+        static IEnumerator AltKey36(Key k) { In5.Hold(Key.LeftAlt, true); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; } yield return Tap5(k); In5.Hold(Key.LeftAlt, false); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; } }
+        static string Body36(Vector3 fellAt) { var cb = Object.FindAnyObjectByType<ColdBody>(); var pl = T != null && T.Player ? T.Player.transform.position : Vector3.zero; return $"he is {Flat(pl - fellAt).magnitude:0.0} m from where he fell, at ({pl.x:0.0}, {pl.y:0.0}, {pl.z:0.0}); dying {(cb ? cb.Dying : false)}, the death line up {CrashWatchDeath.Down}, the world stopped {CrashWatchDeath.Stopped}, the black up {CrashWatchRestart.BlackUp}, keys dead {CrashWatchRestart.KeysDead}, time scale {Time.timeScale:0.##}, health {(cb ? cb.Health : -1f):0}, warmth {(cb ? cb.Warmth : -1f):0}, restarts {CrashWatchRestart.Count}"; }
+        static IEnumerator Load36(string when, Vector3 fellAt)
+        {
+            yield return AltKey36(Key.F9); yield return Real36(3f); string b = Body36(fellAt); var cb = Object.FindAnyObjectByType<ColdBody>();
+            var p0 = T.Player.transform.position; In5.Hold(Key.W, true); float t = Time.time; double rt = UnityEditor.EditorApplication.timeSinceStartup; while (Time.time - t < 3f && UnityEditor.EditorApplication.timeSinceStartup - rt < 10.0) { In5.Tick(); yield return null; } In5.Hold(Key.W, false); In5.Tick(); yield return null;
+            float moved = Flat(T.Player.transform.position - p0).magnitude; bool alive = cb && !cb.Dying && !CrashWatchDeath.Down && !CrashWatchRestart.BlackUp && !CrashWatchRestart.KeysDead && Time.timeScale > 0.5f;
+            Ck36(alive && moved > 1f, $"{when}: Alt+F9 loads the save made during the fall; 3 s later: {b}. W for 3 s then walks him {moved:0.0} m. (ok = he stands alive, no line, no black, and can walk)");
+        }
+        static IEnumerator RunFallSave()
+        {
+            fails36 = 0; Say($"=== a save made during the fall, then loaded; seed {seed}. FORCED: he is killed by a call; the keys go through the input system ===");
+            { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count < 1 && UnityEditor.EditorApplication.timeSinceStartup - w0 < 400) yield return null; }
+            if (CrashWatchRestart.Lifts.Count < 1 || T == null || !T.Player) { Say($"RESULT cwFallSave seed {seed}: 1 FAILED (the world did not come up)"); Done(1); yield break; }
+            string path = GE.Survival.One.OneSave.Path, bak = path + ".gatebak"; bool had = System.IO.File.Exists(path); if (had) System.IO.File.Copy(path, bak, true); Say($"  the debug save file: {(had ? "one was there; it is set aside and put back at the end" : "none was there; the gate's own is deleted at the end")}");
+            In5.Begin(); { In5.Hold(Key.W, true); float t = Time.time; while (Time.time - t < 2f) { In5.Tick(); yield return null; } In5.Hold(Key.W, false); In5.Tick(); yield return null; }
+            var cb = Object.FindAnyObjectByType<ColdBody>(); var t0 = had ? System.IO.File.GetLastWriteTimeUtc(path) : System.DateTime.MinValue; cb.Kill("FORCED: killed by the gate"); var fellAt = T.Player.transform.position;
+            { float t = Time.time; while (Time.time - t < 0.5f) yield return null; } bool dying = cb.Dying && !CrashWatchDeath.Stopped; yield return AltKey36(Key.F5); yield return null;
+            bool saved = System.IO.File.Exists(path) && System.IO.File.GetLastWriteTimeUtc(path) > t0;
+            Ck36(saved, $"Alt+F5 0.5 s into the fall (he was falling: {dying}): a save was written ({(saved ? new System.IO.FileInfo(path).Length / 1024 : 0)} KB)");
+            if (!saved) { In5.End(); Say($"RESULT cwFallSave seed {seed}: no save was written during the fall; nothing to load"); if (had) { System.IO.File.Copy(bak, path, true); System.IO.File.Delete(bak); } Done(0); yield break; }
+            int n0 = CrashWatchRestart.Count, l0 = CrashWatchRestart.Lifts.Count; { double t = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count == l0 && UnityEditor.EditorApplication.timeSinceStartup - t < 400.0) yield return null; }
+            yield return Real36(2f); Say($"  he woke after the death ({CrashWatchRestart.Count - n0} restart): " + Body36(fellAt));
+            yield return Load36("after he wakes", fellAt);
+            l0 = CrashWatchRestart.Lifts.Count; yield return AltR36(); { double t = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count == l0 && UnityEditor.EditorApplication.timeSinceStartup - t < 400.0) yield return null; } yield return Real36(2f);
+            yield return Load36("after a fresh start (Alt+R)", fellAt);
+            In5.End(); if (had) { System.IO.File.Copy(bak, path, true); System.IO.File.Delete(bak); } else if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+            Say($"RESULT cwFallSave seed {seed}: {(fails36 == 0 ? "PASS" : fails36 + " FAILED")}"); Done(fails36 == 0 ? 0 : 1);
+        }
         static IEnumerator Restart36(bool noonAfter)
         {
             fails36 = 0; yield return Settle36(); var r = CrashWatchRig.I;
