@@ -19,9 +19,9 @@ Code 4ad6f1238. Test code only (`LoopScene/Editor/LoopGate.cs`). The game's 0.95
 - It presses F for one frame.
 
 ## Result
-- Every end was taken in all four runs, from 0.39 to 0.68 m. None was refused as out of reach.
+- Every end was taken in the end in all four runs, from 0.43 to 0.68 m. Sometimes it took a second side. None was refused as out of reach.
 - F was refused 8 times. Four were the long press (runs t2 and t3). Four were a cobble picked up in place of the tree, once in every run.
-- With the short press (t4) no long-press refusal came. The cobble still did, and the second try took the tree.
+- With the short press (t4) no long-press refusal came. The cobble still did, and there the second try took the tree.
 
 ## Which earlier reds this explains
 - **Yes:** Coder 2's PIT-DROP-1 runs 4 and 6, "not taken" at 110 (0.93 and 0.94 m).
