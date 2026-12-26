@@ -9,7 +9,7 @@ Mended the same day after the Checker's eight notes (`reports/qa/ui-mend-1/CHECK
 - **Three mends break something if done alone.** They are marked **TRAP** in the table (rows 2, 15 and 16).
 - **I correct my own audit in two places.** Row 4: the take line does say "Q let go" for 4 seconds, so the key was not wholly unsaid. Row 15: I wrote "search"; the word is now "hold to search", as the wreck finds have it.
 - **"F make the warm clothes" is a stand-in.** The locked bench has F open the panel only. When BUILD-BENCH-3 is built, that word goes.
-- **Two things go a little past the ten rows,** because the rows need them: the claim on F at the soldier (row 15), and the key words cut out of the loose lines of rows 4 and 16. The Lead can strike them.
+- **Two things go a little past the ten rows,** because the rows need them: the claim on F at the soldier (row 15), and the key words cut out of the loose lines of rows 4 and 16. The Lead allowed both on 26 December.
 
 ## The same for every plate
 - One plate at a time. No key, no plate, at the wood he looks at and at the bench.
@@ -83,17 +83,17 @@ New are 2, the soldier in 6, 7, 9 and 13. The ammo case moves up one place, abov
 The sledge has no plate today, and I add none.
 
 ## Loose lines that stay and are not refusals
-The Lead ruled that the loose line is for refusals only. The lines in this table are exceptions, **and the Lead has not allowed them yet**. If the answer is no, they go, and nothing takes their place.
+The Lead ruled that the loose line is for refusals only. The lines in this table are exceptions. **The Lead allowed them on 26 December**, each until the date in the table.
 
 | Line | Why I would keep it | Until |
 |---|---|---|
 | `took the thin tree by one end: drag it, walk into the fire to push it in` | Nothing else says that a whole tree can be fed to the fire | After his first play |
-| `the bench: thin dead wood 3 / 8` | Nothing else shows the count | BUILD-BENCH-3 |
+| `the bench: thin dead wood 3 / 8` when he looks at the bench, and `the bench: 4 / 8` or `the bench: 4 / 12 sticks` each time he lays wood (`LoopCraft.cs`) | Nothing else shows the count | BUILD-BENCH-3 |
 | `the axe cuts it to length for the bench` and `this dead tree fits the bench: cut it to length with the axe` | Nothing else says what to do with the tree there | After his first play |
 | `take it by its end: the whole tree goes to the bench`, `the bench is built: F on it shows what it can make next` | The only words for that step | BUILD-BENCH-3 |
 
 ## Files the rows touch
-More than the HUD. The Lead's note said HUD and prompt files only, so **the Lead has to allow this list**.
+More than the HUD. **The Lead allowed this list on 26 December.**
 
 | File | Rows |
 |---|---|
