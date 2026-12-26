@@ -1,6 +1,6 @@
 # SYS-LANDMARKS-1: crippled daughter, dead daughter, scavenger nest, old rebel base
 
-26 December 2026, Systems Designer. Version 2, after the Checker's notes. A proposal on paper. Nothing is built, and nothing is built before the director has played the combined world. **Every number is my stand-in, unless it says decided.**
+26 December 2026, Systems Designer. Version 3, after the Lead's three rulings of the same day. A proposal on paper. Nothing is built, and nothing is built before the director has played the combined world. **Every number is my stand-in, unless it says decided.** The three rulings are the Lead's picks. They can be turned back, and the director has not decided them.
 
 ![The four places](SYS-LANDMARKS-1_sheet.png)
 
@@ -11,12 +11,13 @@
 3. **Fewer running daughters leave more land without a night hauler.** On SYS-DAUGHTER-2 it reaches 1.5 km from a running one. With 12 running, those circles cover at most three quarters of the 12 km world, and less where they overlap.
 4. **An easier raid makes starving her the cheap way.** On SYS-DAUGHTER-2 I kept the raid the same for that reason. Here I give that reason up. See question 1.
 5. **A nest could become his bank.** It gathers loot for him while he does other things. A limit on its store holds that down.
-6. **Repeats give less.** Tier 1 has about seven daughters of each of its types and tier 2 three. A recipe is new only once.
+6. **Repeats give less.** A middle land has nine of The Cut and five of the other tier 1 type. Tier 2 has four and two. A recipe is new only once.
 7. **The old rebel base is the thinnest of the four.** It is a place to look, sleep and take things. After the first visit little is left to do.
-8. **How many of each there are is not on this page.** LD-DENSITY-1 counts what the land holds.
-9. **My rules make few starved daughters.** Only 19 of 1,200 have no rail while another of their type has one. So nearly every crippled one must come from the rebels, or he meets hardly any.
-10. **The four types of tiers 3 and 4 can never be crippled or dead.** There is only one of each, and it must run (decided). So their recipes are only had by a fight.
-11. **Nobody has played any of it.** The nest needs a machine that has no model yet.
+8. **Dead ones near home hand out recipes early.** On 44 of 49 lands the nearest daughter of the first tier 2 type is dead, about 2.5 km from home. He can carry her recipe home before he has beaten anyone.
+9. **"Danger grows with distance" is true on average only.** The nearest one of all is mostly The Cut, and she runs. So his first daughter is a full raid, and the easy ones come after her.
+10. **Most crippled ones have no rebel base beside them.** Each land has about six crippled ones and only two to four bases that look at daughters. The others show only the traces of the strike.
+11. **The four types of tiers 3 and 4 can never be crippled or dead** (the Lead's ruling). There is only one of each. So their recipes are only had by a fight.
+12. **Nobody has played any of it.** The nest needs a machine that has no model yet.
 
 ## The rules all four share
 
@@ -45,7 +46,7 @@
 |---|---|---|
 | Running | Dead | Her boss falls |
 | Crippled | Dead | He puts out the fire of her power house |
-| **Crippled, starved** | **Running** | **Someone mends her rail line. Also he, if he mends it for himself** |
+| Crippled, starved | Running | *Idea, not decided:* someone mends her rail line. Also he, if he mends it for himself |
 | Dead | A nest on top | Scavengers move in, if loot lies there and he has built nothing in her |
 
 A daughter that he took is a dead daughter. There is no fifth state. **As soon as something he built stands in her, she is his outpost and no nest settles there.** So an empty outpost still loses nothing, as on SYS-DAUGHTER-1. Only loot left lying from the fight can be carried off.
@@ -54,19 +55,57 @@ A daughter that he took is a dead daughter. There is no fifth state. **As soon a
 
 **5. Which daughter is in which state**
 
-1. **One of each type runs, always (decided). This one is picked first.** It is one with a rail line, if the type has one.
-2. If its type has no other, a daughter without rail runs too. She gets her loads by the masts. **That is my pick, see question 11.** Decided is only that such a daughter gets masts and no rail.
-3. Any other daughter without rail is starved.
-4. A daughter with a rebel base less than 800 m away is struck.
-5. In tiers 1 and 2, the ones nearest to the mother are dead. This reads "works sleep near and run at the rim" from the approved brief as "dead near". **That reading is mine. See question 10.**
+This follows play, not story: **danger grows with distance** (the Lead's ruling, from the decided OUT track). Dead and crippled ones lean near home. Running ones lean outward.
+
+Do the steps in this order. An earlier step wins.
+
+1. **Tiers 3 and 4 all run.**
+2. **One of each type runs (decided).** Of The Cut it is the nearest to home that he can walk to. Of the other three types it is the **second** nearest one that has rail. If only one has rail, it is that one. If none has rail, it is the second nearest of all. *The second is my pick, see the table.*
+3. **Any other daughter without rail is starved. Starved is crippled,** not a state of its own.
+4. Take the others of tiers 1 and 2 in order of the walk from home. The nearest **6 are dead**.
+5. The next ones are **struck by the rebels, so crippled,** until starved and struck make **6** together.
 6. The rest run.
 
-- An earlier rule wins over a later one. So the picked one stays running even with a rebel base above it.
-- **Weak side of rule 2:** two daughters without rail can be in different states. What he sees is the difference: one has loads hanging on her masts, the other has bare masts.
-- **Weak side of rule 4:** most bases that look at a daughter will look at a struck one. Bases that watch a running one are then rare, unless the 800 m is made smaller.
-- **The rail count is old.** On the Level Designer's land 32 of 1,200 daughters have no rail. 13 of them are the only one of their type, on 11 of 50 lands. That was counted with a slope limit of 40 degrees. The limit is now 35, so it must be counted again.
-- **This turns round my pick in question 3 of SYS-DAUGHTER-2.** There, daughters without rail had to move or not stand. Here they may stay.
-- A type can have a boss only while it runs. **A crippled or dead one has no boss,** so it unlocks no stage.
+- 12 running, 6 crippled and 6 dead is the Lead's stand-in.
+- **A daughter that is the only running one of her type is never starved.** The line on her masts counts as her supply (the Lead's ruling).
+- **The state comes first, the rebel base after it.** A base never changes a state. So the two rules cannot fight.
+- A type can have a boss only while it runs. **A crippled or dead one has no boss,** so it unlocks no stage. See question 2.
+
+**The rebel bases are dealt in turns.** The first stands over a struck daughter, the second over a running one, the third over a struck one, and so on. For each turn the seed takes the daughter that is best seen from a height near her.
+
+- Over a struck one: they came to strike her. The base shows him the breach.
+- Over a running one: they only watched. The base shows him which stations he must fear.
+- A struck daughter without a base keeps her breach, her burnt hall and the dead. Her crew came from elsewhere.
+
+### What the rules give
+
+I counted this on the Level Designer's stored runs: 49 lands of 12 km, slope limit 35 degrees, split 14/6/2/2 (both decided). It is study land, not the game's. The Level Designer is placing the daughters again now, so the numbers will move a little.
+
+| | Middle land | Least and most |
+|---|---|---|
+| Running, crippled, dead | 12, 6, 6 | the same on all 49 |
+| Starved among the crippled | 0 | 0 to 3. Only 16 lands have one at all, 21 daughters together |
+| Walk from home to a dead one | 2.9 km | 1.4 to 5.1 |
+| To a crippled one | 5.5 km | 2.3 to 7.5 |
+| To a running one | 6.2 km | 0.9 to 11.2 |
+| Struck ones with a height that sees them | 6 | 3 to 6 |
+| Running ones with such a height | 10 | 7 to 12 |
+
+- **Two or four bases can always be dealt half and half,** on all 49 lands. I did not test the distance between two bases.
+- 34 of 1,176 daughters have no rail. 12 are the only one of their type, on 10 lands. One more is a nearest The Cut, on seed 14. The Checker counted the 34 and the 12.
+- **On seed 14 two rulings clash.** The nearest The Cut has no rail, but other Cuts run too. My pick: she runs by her masts. The next one with rail is 1 km farther, 2.5 km from home and not 1.5.
+
+**Why the second one of a type, and not the nearest or the farthest**
+
+| The one that must run is | Dead among the three nearest daughters | First running one of tier 2, middle land | Lands where the first running ones of tiers 1, 2 and 3 come in that order from home |
+|---|---|---|---|
+| The nearest | 35 of 147 | 2.6 and 4.8 km | 46 of 49 |
+| **The second** | **89 of 147** | **2.9 and 6.4 km** | **41 of 49** |
+| The farthest | 94 of 147 | 7.2 and 6.5 km | 7 of 49 |
+
+- With the nearest, almost no dead one lies near home. That breaks the ruling.
+- With the farthest, he meets a running tier 3 before a running tier 2. That breaks the tiers.
+- **With the second he mostly meets her dead or crippled first and living later.** He learns her halls in peace, and then he needs that. Weak side: 8 lands still have the wrong order.
 
 ## 1. The crippled daughter
 
@@ -74,12 +113,12 @@ A daughter that he took is a dead daughter. There is no fifth state. **As soon a
 
 | | |
 |---|---|
-| **He finds** | A wall with lit and dark stretches. A cold melt house. One warm building |
+| **He finds** | A wall with lit and dark stretches, built from the same few hand-made modules as a running one, joined by rule and seed (decided). A cold melt house. One warm building |
 | **He does** | Watch which part still works. Come in on the dark side. Reach the power house, put its fire out, get away |
 | **It gives** | 20 metal, half of a running one. 4 crates of her part. **1 core, only if the waking house works.** Her recipe, see the dead daughter |
 | **Danger** | A raid from level 2 or 3. It ends only when he escapes (decided). Once her power is out, her halls hide him |
 | **She sends** | Patrols only if her waking house works. No night attacks, no hauler |
-| **Over time** | She stays as she is. If her line is mended, trains come, and after 3 days she runs. He sees the smoke grow |
+| **Over time** | She stays as she is. *Idea, not decided:* if her line is mended, trains come, and after 3 days she runs. He sees the smoke grow |
 
 **What makes two of them differ**
 
@@ -88,7 +127,7 @@ A daughter that he took is a dead daughter. There is no fifth state. **As soon a
 | **Starved,** no rail | Whole wall, empty loading yard, stumps all round her: she burns trees | Over the wall or by a gate. No hole | Watch house |
 | **Struck,** by the rebels | A breach, dead rebels in front of it, a burnt melt house | The breach. The lamps beside it are dead | Watch house, waking house |
 
-- **The trap I like most:** he wants the rail for himself, mends the line past a starved one, and feeds her.
+- **A trap, still an idea (question 4):** he wants the rail for himself, mends the line past a starved one, and feeds her.
 - **Weak side:** he may never learn why she woke. The first train that turns in at her gate must be seen from far.
 
 ## 2. The dead daughter
@@ -158,20 +197,22 @@ Machines that no longer hear the mother. They want heat and spare parts, not him
 
 | It looks down on | They were | Only there |
 |---|---|---|
-| A daughter | Watchers | A telescope on a stand. My pick for his binoculars |
+| A running daughter | Watchers. They never struck | A telescope on a stand. My pick for his binoculars |
+| A struck daughter | The crew that broke her wall. Few came back | One charge left over, and the way they went in |
 | A rail line | Rail breakers | Charges for the track, and a vehicle part |
 | A rail line where it climbs | Carriers with wounded, who used it as their way up | Injectors and a sledge |
 
 And how they died: above the cold line they sit round a dead fire. Inside a patrol's circle they lie at the door, shot.
 
-- **Their eyes help him.** From here he can plan the struck daughter next door. That is why the two belong together.
+- **Their eyes help him.** From here he can plan the daughter below, struck or running. That is why the two belong together.
 - **No written word:** no map, no note. The seat, the opening and the telescope point at the thing.
 
 ## When two stand together
 
 | Pair | What comes of it | Who made the rule |
 |---|---|---|
-| Rebel base + daughter | She is struck. The base shows the way in | Mine, on top of "bases overlook a daughter" (decided) |
+| Rebel base + struck daughter | They struck her. The base shows the way in | The Lead's ruling, on top of "bases overlook a daughter" (decided) |
+| Rebel base + running daughter | They watched her. The base shows what still works | The same ruling. The two are dealt in turns |
 | Nest + dead daughter | The nest eats her. If he waits, her crates lie in the nest | Mine. A nest on scrap is decided |
 | Nest + his last fight | His loot goes there | Mine |
 | Raid + nest | Do the raid's machines attack the nest? | Open, question 6 |
@@ -198,14 +239,15 @@ He carries 500 and one metal weighs 20 (decided, and approved to try). So 40 met
 | 1 | **Does a raid start lower when fewer of her parts work, also when he stopped them himself?** You decided that entering a running daughter starts the big raid at once. This would bend it: a running one that he starved first sends 55 machines in 3 minutes, not 228 | Yes, read once when he crosses. The raid still starts at once | Days of waiting outside become the cheap way to take her. The other choice: a running one always starts at 4, and only the crippled ones start lower |
 | 2 | **Has only a running daughter a boss?** Until now every one of the 24 held her boss, the first kill for the stage and the rest as repeat fights. With your three states and the Lead's stand-in of 12 running, 12 would have one | Yes. The heart is cold in the others | Half as many boss fights, and crippled ones have no great last moment |
 | 3 | **What do world pieces give when he takes them apart?** | Only cast steel pieces give metal, 1 for 10 seconds of work with the pickaxe. Concrete gives stones | He may find it odd that a huge wall gives stones only |
-| 4 | **May he wake a starved daughter by mending the rail?** | Yes | It can feel like a punishment for building |
+| 4 | *Held back by the Lead.* **If he mends the rail past a daughter that stands still for want of it, may she start to run again?** | Yes. The world answers what he builds | It can feel like a punishment for building. Only 21 such daughters stand on 49 lands, so most players never see it |
 | 5 | **May a sleeper stand inside a dead daughter?** | Yes, one at most | On SYS-DAUGHTER-2 I say that machines in her yard have no core. This one is a wild sleeper that went there |
 | 6 | **Do raid machines and nest machines fight each other?** | Yes, but later. It costs the most code of all | Without it the two walk past each other, and that looks wrong |
 | 7 | **Does a nest that he empties stay empty for good?** | Yes. Another one starts elsewhere | The world has fewer near his home in time |
 | 8 | **Does he learn a recipe by carrying a thing home to the bench?** | Yes. No words are needed | He must carry the mould, weight 100, all the way |
 | 9 | **Are his binoculars found in a rebel base?** | Yes | He may find the first base late |
-| 10 | **Does "works sleep near" the mother mean that they are dead?** You approved the sentence, not this meaning | Yes, in tiers 1 and 2 | He may have meant asleep, so that they can wake |
-| 11 | **May the only daughter of a type run without rail, with loads that come along the masts?** It was 13 of 1,200, on 11 of 50 lands. You decided that such a daughter gets only masts. Later you asked for rail loading at the daughters | Yes. Else she cannot run, and one of every type must | It changes my pick on SYS-DAUGHTER-2, where a mast line carries no power and no goods. The other choice: the land must give her a place that rail reaches |
+| 11 | *Held back by the Lead.* **Some daughters stand where no rail can reach. May one of them run all the same, fed only along her masts?** It is 12 of 1,176, on 10 of 49 lands, and each is the only one of her type | Yes, and the Lead has ruled so for now. Else that type would have no boss on that land | He cannot starve her by cutting a rail. On SYS-DAUGHTER-2 a mast line carries no goods, so that page must change. The other choice: the land must give her a place that rail reaches |
+
+Question 10 has fallen away. The state follows play, so nobody needs to say what "sleep" means.
 
 ## What a coder would need
 
@@ -224,6 +266,8 @@ He carries 500 and one metal weighs 20 (decided, and approved to try). So 40 met
 
 - Nothing was run. The raid lines are the wave numbers of RAID-CURVE-2, added up by hand.
 - "Three quarters" in weak point 3 is 12 circles of 1.5 km against a circle of 12 km across, with no overlap.
-- I have not tested how many of 24 daughters my rules make crippled or dead. The Level Designer can count it.
+- The state count is mine, on the Level Designer's data. [states.py](states.py) and [lookouts.py](lookouts.py) make it. As a control, my height test gives the same share seen as the stored runs for all 196 bases there.
+- I did not count again how the new states change the patrol ground, the nests or the empty walks on LD-DENSITY-1.
+- **SYS-DAUGHTER-1, SYS-DAUGHTER-2 and THE-DEAD-1 still treat every daughter as running.** They need mending after the director's answers.
 - "Finds add recipes" was agreed on 16 December. How they do it is mine.
 - That off-grid machines wear no lit ring is for Art. The ring marks the enemy (decided).

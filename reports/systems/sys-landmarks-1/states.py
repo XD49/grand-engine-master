@@ -1,0 +1,57 @@
+# SYS-LANDMARKS-1: which daughter is in which state, by the Lead's rulings of 26 Dec, on the Level Designer's stored runs (l<seed>.json of density_layers.py).
+#   python -B states.py <folder> [folder of lookouts.py]     nothing is written there, only read
+import sys, json, glob, os, statistics as st
+from collections import Counter
+DEAD, CRIP = 6, 6                                                    # the Lead's stand-ins
+NAME = {17: "The Cut (1)", 18: "tier 1, second type", 27: "tier 2, first", 28: "tier 2, second", 37: "tier 3, first", 38: "tier 3, second", 47: "tier 4, first", 48: "tier 4, second"}
+def states(DD, how):
+    for q in DD: q["s"] = None; q["why"] = ""
+    for b in {q["kind"] for q in DD}:                                # 1. one of each type is picked to run: The Cut the nearest one, the others one with rail
+        K = [q for q in DD if q["kind"] == b]; R = [q for q in K if q["rail"]] or K
+        p = min(K, key=lambda q: q["walk"]) if b == 17 else sorted(R, key=lambda q: q["walk"])[{"nearest": 0, "second": min(1, len(R)-1), "farthest": -1}[how]]; p["s"] = "running"; p["why"] = "picked"
+    for q in DD:                                                     # 2. every other one without rail is starved, and that is crippled
+        if not q["s"] and not q["rail"]: q["s"] = "crippled"; q["why"] = "starved"
+    left = sorted((q for q in DD if not q["s"] and q["tier"] <= 2), key=lambda q: q["walk"])      # 3. from home outward: dead, then struck, then running
+    for q in left[:DEAD]: q["s"] = "dead"
+    n = max(0, CRIP-sum(q["s"] == "crippled" for q in DD))
+    for q in left[DEAD:DEAD+n]: q["s"] = "crippled"; q["why"] = "struck"
+    for q in DD: q["s"] = q["s"] or "running"
+if __name__ == "__main__":
+    F = sorted(glob.glob(sys.argv[1]+"/l*.json"), key=lambda f: int(os.path.basename(f)[1:-5])); m = lambda v: f"{min(v):.1f} / {st.median(v):.1f} / {max(v):.1f}" if v else "none"
+    print(len(F), "lands. least / middle / most")
+    al = [[q for q in json.load(open(f))["all"]] for f in F]; print("daughters of a type on one land:", {NAME[b]: m([sum(q["layer"] == "daughter" and q["kind"] == b for q in A) for A in al]) for b in NAME})
+    LOOK = {int(os.path.basename(f)[1:-5]): json.load(open(f)) for f in glob.glob(sys.argv[2]+"/o*.json")} if len(sys.argv) > 2 else {}
+    for f, A in zip(F, al):
+        K = sorted((q for q in A if q["layer"] == "daughter" and q["kind"] == 17), key=lambda q: q["walk"])
+        if not K[0]["rail"]: print("nearest Cut without rail:", os.path.basename(f), round(K[0]["walk"]), "m; the nearest with rail", round(next(q["walk"] for q in K if q["rail"])), "m")
+    for how in ("farthest", "nearest", "second"):
+        W = {}; C = []; one = Counter(); base = Counter(); first = {b: [] for b in NAME}; old = {b: [] for b in NAME}; near = []; cutrail = 0; bad = 0; stv = []; order = Counter(); n3 = Counter(); types = []; meet = Counter()
+        for A in al:
+            DD = [q for q in A if q["layer"] == "daughter"]; states(DD, how); c = Counter(q["s"] for q in DD); C.append((c["running"], c["crippled"], c["dead"])); stv.append(sum(q["why"] == "starved" for q in DD))
+            for q in DD: W.setdefault(q["s"], []).append(q["walk"]/1000); one[q["why"]] += 1
+            for b in NAME:
+                first[b].append(min(q["walk"] for q in DD if q["kind"] == b and q["s"] == "running")/1000); old[b].append(min(q["walk"] for q in DD if q["kind"] == b)/1000)
+            bad += any(not any(q["kind"] == b and q["s"] == "running" for q in DD) for b in NAME); p = min((q for q in DD if q["kind"] == 17), key=lambda q: q["walk"]); cutrail += not p["rail"]
+            for q in sorted(DD, key=lambda q: q["walk"])[:3]: n3[q["s"]] += 1
+            order[min(DD, key=lambda q: q["walk"])["kind"]] += 1; types.append(len({q["kind"] for q in DD if q["s"] == "dead"}))
+            for b in NAME:
+                K = sorted((q for q in DD if q["kind"] == b), key=lambda q: q["walk"]); meet[b, K[0]["s"]] += 1
+            for r in A:
+                if r["layer"] == "rebel" and r["kind"] == "over a daughter": q = min(DD, key=lambda q: (q["at"][0]-r["at"][0])**2+(q["at"][1]-r["at"][1])**2); base[q["s"]+(" picked" if q["why"] == "picked" else "")] += 1
+        print("\n== picked for the other types: the", how, "one with rail"); print("running, crippled, dead:", Counter(C).most_common()); print("lands without a running one of some type:", bad, "| nearest Cut without rail on", cutrail, "lands")
+        print("starved per land:", Counter(stv), "sum", sum(stv), "| causes", dict(one)); print("walk from home, km:", {k: m(v) for k, v in W.items()}); print("the three nearest daughters:", dict(n3), "| the nearest of all is of type", dict(order))
+        print("first running of each type, km:"); [print("  ", NAME[b], m(first[b]), " nearest of that type in any state", m(old[b])) for b in NAME]
+        up = sum(1 for i in range(len(al)) if min(first[b][i] for b in (27, 28)) < min(first[b][i] for b in (37, 38)) and first[17][i] < min(first[b][i] for b in (27, 28))); print("lands where the first running one of tier 1, 2 and 3 come in this order from home:", up)
+        print("the nearest one of each type is:", {NAME[b]: {k[1]: v for k, v in meet.items() if k[0] == b} for b in NAME if b < 30})
+        print("types among the dead ones:", Counter(types)); print("the Level Designer's bases would now stand over:", dict(base))
+        if LOOK and how == "second":
+            S = {"running": [], "struck": [], "starved": [], "dead": []}; ok = Counter(); same = [0, 0]; dealt = Counter()
+            for f, A in zip(F, al):
+                DD = [q for q in A if q["layer"] == "daughter"]; l = LOOK[int(os.path.basename(f)[1:-5])]
+                for q, o in zip(DD, l): assert q["at"] == o["at"]; q["look"] = o["seen"] >= 30
+                for r in A:
+                    if r["layer"] == "rebel" and r["kind"] == "over a daughter": q = min(range(len(DD)), key=lambda i: (DD[i]["at"][0]-r["at"][0])**2+(DD[i]["at"][1]-r["at"][1])**2); same[l[q]["seen"] == r["size"]] += 1
+                for k in S: S[k].append(sum(q["look"] for q in DD if (q["why"] if q["why"] in ("struck", "starved") else q["s"]) == k))
+                a, b = (S["struck"][-1], S["running"][-1])
+                for n in (2, 4): dealt[n, a >= n//2 and b >= n//2] += 1
+            print("daughters with a height to look down from, per land:", {k: m(v) for k, v in S.items()}, "\nlands where half of 2 and half of 4 bases find a struck one and half a running one:", dict(dealt), "| control, same % seen as in the stored runs:", same[1], "of", sum(same))

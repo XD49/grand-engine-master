@@ -28,7 +28,7 @@ R(x+8,g-44,236,44,"#3a444b"); R(x+300,g-44,252,44,"#3a444b"); G([(x+244,g-44),(x
 for i,a in enumerate((30,95,160,225,320,385,450,515)): C(x+a,g-52,5,WA if i>4 else "#111"); 
 for a in (385,450,515): G([(x+a,g-50),(x+a-34,g+30),(x+a+34,g+30)],"rgba(255,157,74,.25)")
 man(x+262,g+18); dead(x+190,g+22); dead(x+226,g+27); T(x+14,y+24,"dark stretch: his way in",GO,15.5); T(x+546,y+24,"still works: she sees him",BAD,15.5,"end")
-diff(x,y,[("Starved: no rail",["Wall is whole, yard is empty,","she burns the trees around her.","Mend her line and she wakes."]),("Struck by the rebels",["A breach, dead rebels in it,","a burnt melt house."])])
+diff(x,y,[("Starved: no rail",["Wall is whole, yard is empty,","she burns the trees around her.","Only one land in three has any."]),("Struck by the rebels",["A breach, dead rebels in it,","a burnt melt house. Only some","have a rebel base above them."])])
 facts(x,y,[("He does","finds the dark side, puts out the last fire, gets away",GO),("It gives","20 metal, 4 crates of her part, 1 core or none, her recipe",MID),("Danger","a raid from level 2 or 3, not 4",BAD)])
 # 2 dead
 x,y=card(1,"2. Dead daughter: no smoke, no lamp",0); g=y+218; R(x,g,560,32,SN); halls(x,y,g,(),1); R(x+200,g-190,16,80,ST); G([(x+290,g-67),(x+330,g-40),(x+370,g-67)],"#27323a"); [G([(x+a,g),(x+a+w/2,g-h),(x+a+w,g)],SN) for a,w,h in((20,80,16),(250,70,22),(480,80,20))]
@@ -47,7 +47,7 @@ x,y=card(3,"4. Old rebel base: it looks down on something",0); g=y+230; G([(x,y+
 R(x+70,y+62,104,54,SH); [L(x+70+i*17,y+62,x+70+i*17,y+116,"#5a4b3f",2) for i in range(7)]; G([(x+62,y+62),(x+122,y+48),(x+182,y+62)],SN); R(x+150,y+76,24,14,"#121619"); C(x+140,y+100,6,WA); L(x+174,y+83,x+430,g-40,CO,2,"7 6"); dead(x+88,y+114); man(x+126,y+116); G([(x+150,y+76),(x+176,y+82),(x+176,y+88),(x+150,y+86)],CO)
 for a,w,h in((395,40,34),(440,56,60),(500,40,30)): R(x+a,g-h,w,h,ST); [R(x+a+7+j*15,g-h+9,6,8,WA) for j in range(int(w//18))]
 smoke(x+470,g-66,4,"#a9b3b9"); T(x+300,y+24,"no map, no note: the opening points",TX,15.5)
-diff(x,y,[("What it looks down on",["A daughter: a telescope.","A rail line: charges, vehicle part.","A climbing rail: injectors, a sledge."]),("How they died",["High: round a dead fire.","Near patrols: shot at the door."])])
+diff(x,y,[("What it looks down on",["Running daughter: a telescope.","Struck daughter: the way in.","A rail line: charges, vehicle part."]),("How they died",["High: round a dead fire.","Near patrols: shot at the door."])])
 facts(x,y,[("He does","looks before he goes in, sleeps, takes what they left",GO),("It gives","clothes and a gun with rolls, food, powder, a human recipe",MID),("Danger","wind, and one patrol if his fire is seen from below",BAD)])
 # strip
 y=78+2*(Hh+14)+4; T(25,y+26,"The one raid curve: how much comes when he crosses a daughter's wall","#fff",20,b=600); T(25,y+54,"Start level = 1 + what still works: watch house, waking house, heart. The number is machines that came after 3 minutes, by the wave table.")
