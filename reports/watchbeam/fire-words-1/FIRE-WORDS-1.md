@@ -66,6 +66,10 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    the rule stands a second time beside `MildWeather`, so whoever changes one must change the other: a test and the walk's log (AHEAD lines, against the weather that came) are there to catch it.
    **FOR THE MERGE: `FireScene/Night/NightScene.cs` is outside my usual grant** (Lead's grant of 12-26, this branch only): `Ahead` and `RuleAt` added, `GustNow` can be asked ahead, and `Start` hands the
    scene to the fire rig. What the weather does is not changed. The tests' assembly now also refers to `GE.Survival.One`, for the day clock.
+   **One source, for the combiner (accepted twice for now, Lead 12-26; I do not change `MildWeather`):** `MildWeather` keeps its `night` / `wasNight` / `nightFrom` lines, then takes its three numbers from the same
+   function, in place of its own if / else: `RuleAt(settings, one.Clock?.S, T, scale, night, Time.time - nightFrom, 0f, out kindNow, out windNow, out fallNow)`, with `T` and `scale` as in `Ahead`. `FallSet = fallNow` in place of
+   its own line. `Phase` stays with it: night and `into` under `duskCalmMin` = "dusk", later "night", else "day"; so do `PhaseWord`, `BlizzardShare`, the gusts and the air. Nothing the weather does should change by it; `NightAheadTests` then
+   needs its own copy of the rule no longer, only numbers.
    **The wind of -11.4 m/s when the blizzard starts (not mine; the Lead passes it to Coder 3):** first walk, 181.9 s, 23:38. Cause as I read it: `NightScene.MildWeather` sets `WindAdd = windNow - p.windMs`, the
    blizzard's whole 15 m/s off at once, while `WeatherState.Update` (Snow/Felt.cs) takes 6 s to blend the wind up to those 15. So for the first seconds the sum is below zero. Not tested by a change.
    In the walk's hull the fire's shelter is 0.98, so there the coming wind changes little and the coming snow is what counts. The fire model knows only one roof, the test board: **the hull is no roof to it**,
