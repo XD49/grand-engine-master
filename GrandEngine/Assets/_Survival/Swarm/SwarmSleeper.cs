@@ -93,6 +93,7 @@ namespace GE.Survival.Swarm
         void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); GE.Survival.Loop.LoopInventory.CoreClaim = OwnsF; }
         // CORE-F-1: F is the core's while one is aimed at within reach, and after the take until he lets go of the key
         static bool tookHeld; int aimFrame = -9; bool needUp;
+        public bool HoldUsed => needUp; // F is still down from a hold that did something else: the core waits for a new one, and its prompt says so
         static bool OwnsF()
         {
             if (tookHeld) { var kb = Keyboard.current; if (kb != null && kb.fKey.isPressed) return true; tookHeld = false; }
@@ -355,7 +356,7 @@ namespace GE.Survival.Swarm
             Aimed = true; aimFrame = Time.frameCount; var kb = Keyboard.current; bool key = kb != null && kb.fKey.isPressed;
             bool hold = (key && !needUp) || GateTake;
             var say = GE.Survival.Core.OldHud.Off ? null : fire; // the top-line word, as the buried box and the frozen soldier; the one HUD has its own prompt for it
-            if (!hold) { TakeHold = 0f; if (say) say.Say("the core: hold F to take it", 0.3f); return; }
+            if (!hold) { TakeHold = 0f; if (say) say.Say(needUp ? "the core: let go of F, then hold it" : "the core: hold F to take it", 0.3f); return; }
             TakeHold += Time.deltaTime; if (say) say.Say("prying it loose...", 0.3f);
             if (TakeHold >= S.takeHoldS) { tookHeld = key; TakeNow(pl); }
         }

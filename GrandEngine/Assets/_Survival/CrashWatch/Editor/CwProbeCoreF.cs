@@ -26,7 +26,9 @@ namespace GE.Survival.CrashWatch.EditorTools
         static GameHud hudCF; static LoopInventory invCF; static SwarmSleeper slCF;
         static readonly List<string> promptsCF = new List<string>(), wordsCF = new List<string>(), barCF = new List<string>();
         static int stuckCF; static float tookCF; static bool dipCF, aimedCF; static string aimNoteCF = "", promptFirstCF = "";
-        const string AskCF = "F hold to take the core";
+        const string AskCF = "F hold to take the core", UsedCF = "F let go, then hold to take the core"; static string heldLastCF = "";
+        // the drawn prompt: what he reads with the used hold still down at the core, and after F is let go
+        static bool SaidUsedCF() => heldLastCF == UsedCF && promptsCF.Count > 0 && promptsCF[promptsCF.Count - 1] == AskCF;
         static void Add1(List<string> l, string s) { if (!string.IsNullOrEmpty(s) && (l.Count == 0 || l[l.Count - 1] != s)) l.Add(s); }
         static string DrawnCF(string part) => hudCF.OnScreen.Contains(part) ? hudCF.Written(part) : "";
         static string PromptCF() { string w = DrawnCF(HudParts.PromptWord), k = DrawnCF(HudParts.PromptKey); return w == "" ? "" : (k + " " + w).Trim(); }
@@ -44,18 +46,19 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static void WatchCF(float t0)
         {
+            if (Keyboard.current.fKey.isPressed) heldLastCF = PromptCF();
             Add1(promptsCF, PromptCF()); Add1(wordsCF, W.SayNow); Add1(barCF, DrawnCF(HudParts.Message)); if (W.Dipping != null) dipCF = true; if (SwarmSleeper.All.Contains(slCF) && LoopInventory.CoreOwnsF && Keyboard.current.fKey.isPressed && (bool)typeof(CrashWatchSearch).GetField("moving", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(CrashWatchSearch.I)) stuckCF++; if (tookCF < 0f && slCF.Taken) tookCF = Time.time - t0;
         }
         // F down for `s` and still down for 0.6 s after the core is taken, then up; everything written and drawn is kept. swing: the aim goes there after 0.6 s
-        static IEnumerator HoldCF(float s, Vector3? swing = null, string shot = null)
+        static IEnumerator HoldCF(float s, Vector3? swing = null, string shot = null, float swingAt = 0.6f, float shotAt = 0.8f)
         {
             yield return null; yield return null; aimedCF = slCF.Aimed; aimNoteCF = invCF.AimNote(); promptFirstCF = PromptCF();
             stuckCF = 0; promptsCF.Clear(); wordsCF.Clear(); barCF.Clear(); tookCF = -1f; dipCF = false; float quiet = Time.time; while (W.SayNow != "" && Time.time - quiet < 6f) yield return null;
-            float t0 = Time.time; GateInput.Hold(Key.F, true); bool swung = false, seen = shot == null; if (shot != null) Say($"  the still {shot} is taken 0.8 s into the hold");
-            while (Time.time - t0 < s && (tookCF < 0f || Time.time - t0 < tookCF + 0.6f)) { WatchCF(t0); if (!seen && Time.time - t0 > 0.8f) { seen = true; See32(shot); } if (swing.HasValue && !swung && Time.time - t0 > 0.6f) { swung = true; yield return GateInput.LookAt(T.Camera, swing.Value, 1f, 60); } yield return null; }
+            float t0 = Time.time; GateInput.Hold(Key.F, true); bool swung = false, seen = shot == null; if (shot != null) Say($"  the still {shot} is taken {shotAt:0.0} s into the hold");
+            while (Time.time - t0 < s && (tookCF < 0f || Time.time - t0 < tookCF + 0.6f)) { WatchCF(t0); if (!seen && Time.time - t0 > shotAt) { seen = true; See32(shot); } if (swing.HasValue && !swung && Time.time - t0 > swingAt) { swung = true; yield return GateInput.LookAt(T.Camera, swing.Value, 1f, 60); } yield return null; }
             GateInput.Hold(Key.F, false); for (int i = 0; i < 6; i++) { yield return null; WatchCF(t0); }
         }
-        static string ToldCF() => $"core taken {(tookCF < 0f ? "no" : $"after {tookCF:0.00} s")}; prompts drawn [{string.Join(" | ", promptsCF)}]; line over the bar [{string.Join(" | ", barCF)}]; the bag's words [{string.Join(" | ", wordsCF)}]; dipped {dipCF}; {BagCF()}";
+        static string ToldCF() => $"the last prompt with F down [{heldLastCF}]; core taken {(tookCF < 0f ? "no" : $"after {tookCF:0.00} s")}; prompts drawn [{string.Join(" | ", promptsCF)}]; line over the bar [{string.Join(" | ", barCF)}]; the bag's words [{string.Join(" | ", wordsCF)}]; dipped {dipCF}; {BagCF()}";
         static void ClaimCF(bool on) { if (on) LoopInventory.CoreClaim = claimCF; else LoopInventory.CoreClaim = null; Forced40("FORCED: noon, the place, the ice taken off with no thaw, things laid by the gate, no patrol, warmth and health held" + (on ? "" : ". THE CLAIM TAKEN OFF (the game before the mend)")); }
         static System.Func<bool> claimCF;
 
@@ -80,7 +83,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 ClaimCF(on); FreshCF(); yield return StandCF(55f, 1.9f, core + Vector3.up * 0.2f); string b0 = BagCF(); yield return HoldCF(3f);
                 Say($"  1 {(on ? "claim on" : "CLAIM OFF")}: {aimNoteCF}; before [{promptFirstCF}]; {ToldCF()}");
-                if (on) { Check22(aimedCF && promptFirstCF == AskCF, $"1: the prompt drawn at the core is \"{AskCF}\""); Check22(tookCF > 0f && b0 == BagCF() && wordsCF.Count == 0, "1: nothing under the aim: the core is taken, the bag says and takes nothing"); }
+                if (on) { Check22(aimedCF && promptFirstCF == AskCF, $"1: the prompt drawn at the core is \"{AskCF}\""); Check22(tookCF > 0f && b0 == BagCF() && wordsCF.Count == 0, "1: nothing under the aim: the core is taken, the bag says and takes nothing"); Check22(!promptsCF.Contains(UsedCF), "1: a clean hold is never told to let go"); }
                 else Check22(wordsCF.Any(w => w.Contains("nothing under the crosshair")), "1: the claim off: \"nothing under the crosshair\" is back (the check can fail)");
             }
 
@@ -138,7 +141,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 ClaimCF(true); FreshCF(); var me5 = slCF.Front + Quaternion.Euler(0f, 55f, 0f) * fwd * 1.9f; var far = me5 + Quaternion.Euler(0f, 80f, 0f) * Flat(core - me5).normalized * 1.6f; far.y = G(far); if (Flat(far - slCF.FireSpot).magnitude < 1.8f) { far = me5 - Quaternion.Euler(0f, 80f, 0f) * Flat(core - me5).normalized * 1.6f; far.y = G(far); }
                 var q = W.W.MakeOf("stick", 2.5f, 0.7f, W.startWet, far - right * 0.35f, far + right * 0.35f); W.W.Pieces.Add(q); W.PlaceAt(q, far, right); yield return Seconds(0.7f);
                 yield return StandCF(55f, 1.9f, q.Mid); bool was = slCF.Aimed; int s0 = invCF.Gathered; yield return HoldCF(3f, core); Say($"  5 sticks first: the core aimed before {was}; {aimNoteCF}; {ToldCF()}");
-                Check22(!was && invCF.Gathered > s0 && tookCF < 0f, "5: the hold that took the wood does not take the core too"); yield return HoldCF(3f); Say($"  5 F let go and held again: {ToldCF()}"); Check22(tookCF > 0f, "5: a new hold takes the core");
+                Check22(!was && invCF.Gathered > s0 && tookCF < 0f, "5: the hold that took the wood does not take the core too"); Check22(SaidUsedCF(), "5: the prompt says to let go first while that hold is down, and asks for the hold again once F is up"); yield return HoldCF(3f); Say($"  5 F let go and held again: {ToldCF()}"); Check22(tookCF > 0f, "5: a new hold takes the core");
                 FreshCF(); yield return StandCF(55f, 1.9f, me5 + Flat(me5 - core).normalized * 4f + Vector3.up * 1.4f); was = slCF.Aimed; yield return HoldCF(4f, core); Say($"  5 nothing first: the core aimed before {was}; {aimNoteCF}; {ToldCF()}"); Check22(!was && tookCF > 0f, "5: a hold that took nothing goes on to the core, as today");
             }
 
@@ -177,7 +180,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 ClaimCF(true); FreshCF(); yield return StandCF(-55f, 1.9f, core); var at = T.Player.transform.position + T.Player.transform.right * 0.8f; typeof(CrashWatchPatrol).GetProperty("RifleAt").SetValue(pat, at); yield return null; yield return null; bool lies = pat.RifleInReach();
                 yield return HoldCF(3f); Say($"  9: the rifle within reach {lies}; before [{promptFirstCF}]; has it {pat.HasRifle}; {ToldCF()}");
-                Check22(lies && aimedCF && promptFirstCF == "F take the rifle" && pat.HasRifle && tookCF < 0f, "9: the rifle comes first, and the same hold does not take the core"); yield return HoldCF(3f); Say($"  9 F let go and held again: {ToldCF()}"); Check22(tookCF > 0f, "9: a new hold takes the core");
+                Check22(lies && aimedCF && promptFirstCF == "F take the rifle" && pat.HasRifle && tookCF < 0f, "9: the rifle comes first, and the same hold does not take the core"); Check22(SaidUsedCF(), "9: the prompt says to let go first while that hold is down, and asks for the hold again once F is up"); yield return HoldCF(3f); Say($"  9 F let go and held again: {ToldCF()}"); Check22(tookCF > 0f, "9: a new hold takes the core");
             }
 
             // ===== 10. a case, 11. the sleeper's ammo box: F takes from it, stays down, and only then the aim goes to the core =====
@@ -189,9 +192,26 @@ namespace GE.Survival.CrashWatch.EditorTools
                     FreshCF(); yield return StandCF(-55f, 1.9f, away); var p = T.Player.transform.position + T.Player.transform.right * 0.9f; p.y = G(p);
                     if (box) { bx.Root.position = p; bx.Rifle = 6; bx.In = true; bx.BeatT = Time.time + 1e6f; } else { c6.At = p; if (c6.Root) c6.Root.position = p; c6.Left.Clear(); c6.Left.Add(("magazine", 1)); c6.Mags = 1; }
                     yield return null; yield return null; bool was = slCF.Aimed; int l0 = box ? bx.Rifle : c6.Left.Sum(x => x.n), m0 = pat.PackMags; int Left() => box ? bx.Rifle : c6.Left.Sum(x => x.n);
-                    yield return HoldCF(4f, core); int l1 = Left(); Say($"  {nm}: the core aimed before {was}, at the end {slCF.Aimed}; in it {l0} -> {l1}, spare magazines {m0} -> {pat.PackMags}; {ToldCF()}");
-                    Check22(!was && l1 < l0 && slCF.Aimed && tookCF < 0f, nm + ": the hold that took from it, turned to the core, does not take the core too"); yield return HoldCF(3f); Say($"  {nm}, F let go and held again: {ToldCF()}"); Check22(tookCF > 0f && Left() == l1, nm + ": a new hold takes the core and nothing else");
+                    yield return HoldCF(4f, core, box ? "11_used_hold" : null, 0.6f, 3f); int l1 = Left(); Say($"  {nm}: the core aimed before {was}, at the end {slCF.Aimed}; in it {l0} -> {l1}, spare magazines {m0} -> {pat.PackMags}; {ToldCF()}");
+                    Check22(!was && l1 < l0 && slCF.Aimed && tookCF < 0f, nm + ": the hold that took from it, turned to the core, does not take the core too"); Check22(SaidUsedCF(), nm + ": the prompt says to let go first while that hold is down, and asks for the hold again once F is up"); yield return HoldCF(3f); Say($"  {nm}, F let go and held again: {ToldCF()}"); Check22(tookCF > 0f && Left() == l1, nm + ": a new hold takes the core and nothing else");
                     if (box) bx.Root.position += Vector3.right * 60f; else { c6.At += Vector3.right * 60f; if (c6.Root) c6.Root.position = c6.At; }
+                }
+            }
+
+            // ===== 13. the rifle, a place to search, a frozen soldier: each one answered first, then the turn to the core with F still down =====
+            {
+                ClaimCF(true); var me = slCF.Front + Quaternion.Euler(0f, -55f, 0f) * fwd * 1.9f; var side = Quaternion.Euler(0f, -80f, 0f) * Flat(core - me).normalized; var near = me + side * 1.2f; near.y = G(near) + 0.4f;
+                foreach (string what in new[] { "the rifle", "a place to search", "a frozen soldier" })
+                {
+                    if (what == "a place to search" && sp7 == null || what == "a frozen soldier" && b8 == null) { Check22(false, "13 " + what + ": there is one"); continue; }
+                    FreshCF(); yield return StandCF(-55f, 1.9f, near); Vector3 home = Vector3.zero;
+                    if (what == "the rifle") { typeof(CrashWatchPatrol).GetField("rifleLie", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(pat, new GameObject("rifle (laid by the gate)").transform); typeof(CrashWatchPatrol).GetProperty("HasRifle").SetValue(pat, false); typeof(CrashWatchPatrol).GetProperty("RifleAt").SetValue(pat, T.Player.transform.position - T.Player.transform.right * 0.8f); }
+                    else if (what == "a place to search") { home = sp7.At; sp7.Searched = false; sp7.At = near; } else { home = b8.At; b8.Searched = false; b8.At = near - Vector3.up * 0.3f; }
+                    yield return null; yield return null; bool was = slCF.Aimed; string says = PromptCF(); int f0 = LoopInventory.FActedFrame; float late = what == "the rifle" ? 0.6f : 3f; yield return HoldCF(late + 3f, core, null, late);
+                    Say($"  13 {what}: before [{says}], the core aimed before {was}, at the end {slCF.Aimed}; F did something {LoopInventory.FActedFrame > f0}; {ToldCF()}");
+                    Check22(!was && LoopInventory.FActedFrame > f0 && slCF.Aimed && tookCF < 0f, $"13 {what}: the hold that was answered there, turned to the core, does not take the core too"); Check22(SaidUsedCF(), $"13 {what}: the prompt says to let go first, and asks for the hold again once F is up");
+                    if (what == "a place to search") sp7.At = home; else if (what == "a frozen soldier") b8.At = home;
+                    yield return HoldCF(3f); Say($"  13 {what}, F let go and held again: {ToldCF()}"); Check22(tookCF > 0f, $"13 {what}: a new hold takes the core");
                 }
             }
 
