@@ -133,7 +133,7 @@ Already in the game or decided: reach 3, 3 sticks for a pole piece, 2 sticks for
 
 ## 6. Questions for the director, with my pick
 1. **Is the post driven in by itself as he places it, or must he dig the hole?** Pick: by itself, with heavy blows he sees and hears.
-2. **What about a post that is not in the ground?** The director said it must dig in to be stable. Pick: on rock it holds fully with a stone foot, or high ground can not be built on. Without one it stands, but holds only 1 piece out. The stricter way is that it holds nothing.
+2. **What about a post that is not in the ground?** The director said it must dig in to be stable. Pick: on rock it holds fully with a stone foot, or high ground can not be built on. Without one it stands, but holds only 1 piece out. That is a change too: today it holds 3 on any ground, as decided on 20 Dec. The stricter way is that it holds nothing.
 3. **May a lone post over 4 m get weaker?** This narrows the rule of 20 Dec. Pick: yes, only weaker, never refused. If no, posts of any length stay as they are and only the ground counts.
 4. **Is a fixed slope limit needed for the player?** Pick: no. 35 degrees only for what the world builds.
 5. **Do heavy machines need the foundation block?** Pick: yes, once the block exists. Until then they stand on the ground.
