@@ -1,4 +1,25 @@
-# Check: SYS-CARDS-1, the mends and the three new questions (Systems)
+# Check: SYS-CARDS-1, O19, its picture and the held climbing lines (Systems)
+
+**PASS.** All seven notes are in. One small thing on the picture can be mended without a new check.
+
+Checked at `bda30a8f5`, 27 December, park read to add 483. I read the changed lines and opened `wreck_wood.png`.
+
+1. **The picture's left side is titled "Eight thin pieces" and shows seven bars.** By the picture's own code the eighth falls just after 07:00, off the edge. SYS-FINDS-2 says 7 or 8 pieces in the usual wind. One line, "the eighth is spare in the usual wind", would do.
+
+**Holds up**
+
+- O19 and its picture say the same: feed once, by about 02:30, or 01:45 in the worst wind. If he sleeps right through, he dies on all 40 seeds. Both agree with SYS-FINDS-2, 3a and 3b.
+- All the weak points I asked for are on the line and on the picture. There is no pistol on it.
+- Line 3 under "For the Lead to read first": the prices 25, 13, 50, 36 and 72 agree with SYS-CLIMB-1, and the warning about the picture is there. Taking out the line on machines that cannot reach him is right, because it comes from the same held card.
+- 99 lines, no number twice, 79 now and 20 later. The list of picks that bend a decision follows the new numbers.
+
+**For the Lead:** line 3 holds two questions for you. By SYS-CLIMB-1 line 91, the machine rule was also promised to stay off until the director says otherwise. The line says only that he liked high ground.
+
+---
+
+## Older check
+
+### Check: SYS-CARDS-1, the mends and the three new questions (Systems)
 
 **PASS WITH NOTES.** All ten notes are in. F5 is right. O20 and O21 need a change before they go to the director.
 
