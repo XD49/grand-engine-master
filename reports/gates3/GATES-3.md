@@ -1,17 +1,18 @@
 # GATES-3 (Coder 4, 12-26)
 
 # Third pass: the drift window's burst, and day against night
-Code 7dced2dfa. For the Lead's four points. The older page follows below; where the two differ, this part is right.
+Code 441c5a5d6. The timed runs are on 56161b61a and 7dced2dfa, before the dropped-step mend (section 5); they were not run again. For the Lead's four points. The older page follows below; where the two differ, this part is right.
 
 ## Weak points first
 - **The Loop gate is still red** on the axe, the upwind catch and the night frames.
-- The drift line by the clock: 2.61 ms red, 1.92 and 1.89 green (limit 2). The PC was loaded, 5 to 7 Unity processes. The code before the mend was green in its four runs too (1.87 to 1.99), because the gate did not count the window move.
+- The drift line by the clock, limit 2 ms: **two red, two green.** Red: 18.93 ms with 349 frames at 2 ms or more (b189004af, the first mend alone), and 2.61 ms. Green: 1.92 and 1.89 ms. The 18.93 run got 6,369 frames where the others got 11,000 to 24,000, and by the CPU's own time it read 1.98 ms, so a loaded PC is likely. That is not proved. 5 or more Unity processes were open in the later three. The code before the mend was green in its four runs too (1.87 to 1.99), because the gate did not count the window move.
 - The worst drift frame is now 2.8 to 3.6 ms, not under 2. It is one piece of the drift step itself, with no marks in it. Not traced.
 - **The world shift has no timed run.** The One gate never shifts the world. A test shows its marks go out at most 512 a call; the time in a game is not measured.
 - The window moves the probe caught are the gate's own: he is put 53 to 65 m further on. No long walk was timed.
 - No new stills. After a jump, snow more than 12 m from him is brought up to date with the next step, not at once. In normal play that snow is at most about 1 cm behind. Land just loaded can be further behind; I did not look at that.
-- Three timing tests failed once on the loaded PC. The whole suite then passed: 622 tests, 613 passed, 9 skipped, 0 failed.
-- Read in the code, older, not mended: a window move while a step is putting its snow back can count that step's snowfall twice (a sixth of a second of snow).
+- **The world shift is not tested together with GroundChunks' redraw.** The test only checks that the marks go out over the right land.
+- Three timing tests come and go on this PC: red in two full runs, green in two, the last one included (626 tests, 617 passed, 9 skipped, 0 failed). They are `APassIsSpreadOverFramesInsideTheBudget`, `CostOfABurningStand` and `AFedFireLastsMinutesAndOneCampIsCheap`.
+- A step dropped while it puts its snow back still loses the wind's part for the rows not yet done (about a sixth of a second of wind). Its snowfall is right now: section 5.
 
 ## 1. The burst: proved, then spread
 **Cause, from runs:** when the drift window moves, the frame brings the whole new window up to date and marks it. For all 14,400 cells that is 14 to 20 ms, about 70 % of it marks.
@@ -23,8 +24,9 @@ Worst drift frame in a run, the window move included (CPU time):
 | 1 | 18.8 ms | 3.6 ms |
 | 2 | 5.3 ms | 2.8 ms |
 | 3 | 16.3 ms | 3.0 ms |
-| Worst window move alone | 17.1, 3.6, 14.4 ms | 0.25, 0.18, 0.22 ms |
+| Worst window move alone | 17.1, 3.6, 14.4 ms | 0.92 to 1.03 ms with 625 cells to catch up |
 
+- The 0.92 to 1.03 ms is from the run on b189004af. In the three "after" runs above no cell needed catching up, so their moves (0.25 ms at most) were empty and prove little.
 - **Mend 1:** only the snow within 12 m of him is brought up to date at once. The rest comes row by row with the next drift step, and its marks go out spread with that step's.
 - **Mend 2, a fault I found on the way:** the snowfall clock is stored rounded. Cells that were up to date looked a hair behind, so the whole window was often marked for nothing. That is why "before" jumps between 5 and 19 ms.
 - Marks left by a dropped step or a world shift now go out 512 a frame, not all at once.
@@ -40,16 +42,23 @@ Three more Loop runs. Each reads 45 s by day, then 45 s by night, at the same pl
 | 2 | 65 of 1797 | 50 of 2208 | 21.1 / 18.1 ms | 178 / 516 ms |
 | 3 | 95 of 1548 | 25 of 1974 | 24.5 / 20.4 ms | 165 / 125 ms |
 
-- Every run was slow by day too, so none of them shows a slow night. The night was a little faster each time.
+- Every run was slow by day too, so none of them shows a slow night. The night's middle frame was faster each time, and fewer of its frames were slow. Its worst frame was not always better: run 2 had 516 ms by night, 178 by day.
 - The line stays red on this PC while others run Unity. It needs a quiet PC to say anything about the game.
 
 ## 3. Axe swing: Coder 5
 The gate's fault, says Coder 5: he stopped outside the axe's reach. Mended on survival/axe-mix-1-r3 (0f1b95144). It joins this branch with no clash. Here the line stays red until then.
 
 ## 4. Upwind catch: Coder 2
-Coder 2 has it. By reading only so far: 0.95 is a cap for wood that no flame or ember touches. Red in all three new runs, the same way.
+Coder 2 has it. Their likely cause, from one measured run and reading, not proved: the tree's lowered end is put back level, 0.70 m above the nearest flame. That is in the game, not the gate. Red in all three new runs, the same way.
 
-Output: `burst_runs.txt`, `loop_three_runs_and_tests.txt`.
+## 5. A dropped step snowed twice (the Checker's find, mended)
+- A step dropped while it puts its snow back had its snowfall counted, and its time was given to the next step as well. So the same snow fell twice.
+- A window move, a new wall, a wall taken away and a world shift all did it. The first mend above made it worse for the last three: the rows not yet put back got it twice too.
+- Now its time is not given back. The rows left get their snowfall once, when they are caught up.
+- The new test drops a step in each of the four ways. With the old line put back all four fail, on nearly every point. Mended, no point is off.
+- One small difference is left: the 16 points a taken-away wall stood on get that one step's snow, which they would not have got had the step finished.
+
+Output: `burst_runs.txt`, `loop_three_runs_and_tests.txt`, `dropped_step_tests.txt`.
 
 ---
 

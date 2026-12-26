@@ -1,0 +1,30 @@
+# The dropped-step mend (GATES-3c, 441c5a5d6). RedrawTests with the old line put back, then the whole suite with the mend
+## old_line_back: total="16" passed="12" failed="4"
+ name="AStepDroppedWhilePuttingBackSnowsOnce(&quot;move&quot;)"
+ name="AStepDroppedWhilePuttingBackSnowsOnce(&quot;wall&quot;)"
+ name="AStepDroppedWhilePuttingBackSnowsOnce(&quot;unwall&quot;)"
+ name="AStepDroppedWhilePuttingBackSnowsOnce(&quot;shift&quot;)"
+GATES-3 dropped while putting back (move): 14641 of 14641 points off by more than a tenth of a step's snowfall, 2.000 mm at most (a step's fall is 2.0 mm); 0 of the 0 points the wall stood on got that step's snow
+GATES-3 dropped while putting back (shift): 14641 of 14641 points off by more than a tenth of a step's snowfall, 2.000 mm at most (a step's fall is 2.0 mm); 0 of the 0 points the wall stood on got that step's snow
+GATES-3 dropped while putting back (unwall): 14641 of 14641 points off by more than a tenth of a step's snowfall, 4.000 mm at most (a step's fall is 2.0 mm); 0 of the 16 points the wall stood on got that step's snow
+GATES-3 dropped while putting back (wall): 14625 of 14641 points off by more than a tenth of a step's snowfall, 2.000 mm at most (a step's fall is 2.0 mm); 0 of the 0 points the wall stood on got that step's snow
+GATES-3 marks: 1640 boxes over 26 calls, 64 at most in one
+GATES-3 moved window: 625 of 3600 cells at once, 64 boxes at most in one call while showing, snow differs by 0.0000 mm at most, 0 points changed over 10 mm and not marked
+GATES-3 shift -16,32: 4560 changed points still on the grid, 0 not marked
+GATES-3 shift 16,0: 5840 changed points still on the grid, 0 not marked
+GATES-3 shift 3,-5: 6160 changed points still on the grid, 0 not marked
+## mended: total="626" passed="617" failed="0"
+GATES-3 dropped while putting back (move): 0 of 14641 points off by more than a tenth of a step's snowfall, 0.000 mm at most (a step's fall is 2.0 mm); 0 of the 0 points the wall stood on got that step's snow
+GATES-3 dropped while putting back (shift): 0 of 14641 points off by more than a tenth of a step's snowfall, 0.000 mm at most (a step's fall is 2.0 mm); 0 of the 0 points the wall stood on got that step's snow
+GATES-3 dropped while putting back (unwall): 0 of 14641 points off by more than a tenth of a step's snowfall, 2.000 mm at most (a step's fall is 2.0 mm); 16 of the 16 points the wall stood on got that step's snow
+GATES-3 dropped while putting back (wall): 0 of 14641 points off by more than a tenth of a step's snowfall, 0.000 mm at most (a step's fall is 2.0 mm); 0 of the 0 points the wall stood on got that step's snow
+GATES-3 marks: 1640 boxes over 26 calls, 64 at most in one
+GATES-3 moved window: 625 of 3600 cells at once, 64 boxes at most in one call while showing, snow differs by 0.0000 mm at most, 0 points changed over 10 mm and not marked
+GATES-3 shift -16,32: 4560 changed points still on the grid, 0 not marked
+GATES-3 shift 16,0: 5840 changed points still on the grid, 0 not marked
+GATES-3 shift 3,-5: 6160 changed points still on the grid, 0 not marked
+## the suite one commit earlier (541fb0936, same game code): total="626" passed="613" failed="4"
+ name="APassIsSpreadOverFramesInsideTheBudget"
+ name="CostOfABurningStand"
+ name="AFedFireLastsMinutesAndOneCampIsCheap"
+ name="AStepDroppedWhilePuttingBackSnowsOnce(&quot;unwall&quot;)"
