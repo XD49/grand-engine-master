@@ -1,4 +1,41 @@
-# Check: SYS-LANDMARKS-1, version 2
+# Check: SYS-LANDMARKS-1, version 3 (the Lead's three rulings on daughter states)
+
+**PASS WITH NOTES.** The three rulings are in as the Lead gave them, and every number I counted again is right. The table that argues for "the second" leaves out what that pick costs. Mend notes 1 and 2 before the page is used to choose.
+
+Checked at `e669e6c16`, 26 Dec, park read to add 448. I ran `states.py` on the Level Designer's dl35 runs, wrote my own count of rule 5 beside it, and opened the picture. I did not run `lookouts.py` again. Paper only.
+
+1. **The order test looks at one type of each tier only.** It takes the first running one of tier 2 and of tier 3, not both types. Counted with both types of tiers 1 and 2:
+
+   | | The nearest | The second (the pick) |
+   |---|---|---|
+   | A running tier 3 is nearer than the first running one of the other tier 2 type | 27 of 49 lands | **44 of 49** |
+   | Both types of tier 1 run nearer than any running tier 2 | 21 | **8** |
+   | Both types of tier 1, then both of tier 2, then tier 3 | 10 | **0** |
+
+   - The page's own middle numbers show it: tier 2 at 2.9 and 6.4 km. The script gives the first tier 3 type at 4.2.
+   - Decided: bosses are met in order of distance from the start, tier 1 nearest (`stage-unlock-is-a-boss`, 25 Dec). By question 2 only a running one has a boss. So the pick works against that decision, and the page does not say so.
+2. **"The numbers will move a little" has no proof.** These runs come from the tool that ignores two placing rules (park add 444). The Cut should lie 800 to 1,400 m from home, and on 34 of 49 lands it does not. The steps of 1.5 times are broken on 42. The walks, the 44 lands of weak point 8 and the table for "the second" all rest on that. Say so, and count again on the new places.
+3. **"Living later" is often close by.** For the first tier 2 type the first running one is only 0.3 km farther than the nearest one on the middle land, and under 0.5 km on 32 of 49. For the other tier 2 type, the nearest one of all already runs on 17 lands.
+4. **Crippled ones hardly lean near home.** Middle walk 5.5 km against 6.2 for the running ones. The dead ones do lean near (2.9). The Lead's ruling names both.
+5. **Question 11 leaves out seed 14.** There a The Cut also runs by masts, by Systems' own pick, and she is not the only one of her type. The page says this higher up, but the question gives "12, each the only one of her type".
+6. **"Two to four bases over daughters" is not what the stored runs hold.** They have 4 on all 49 lands. 86 of those 196 would now look on a dead one, so the Level Designer must place them again by turns. The page does not say this.
+
+**Holds up:**
+- 12 / 6 / 6 on all 49 lands. At least one of every type runs on each. Tiers 3 and 4 all run.
+- 21 starved on 16 lands. The nearest of the first tier 2 type is dead on 44 lands, 2.5 km in the middle.
+- The nearest daughter of all is a running The Cut on 40 lands. The other nine have a dead one there.
+- Seed 14: 1.5 km without rail, 2.5 with.
+- The dealing half and half works on all 49 lands. The height control is 196 of 196.
+- Both notes on version 2 are mended: masts are no longer called his decision, and only four types can be dead.
+- The page says that the rulings are the Lead's and that the director has not decided them.
+
+**Not checked:** `lookouts.py` run again, distance between two bases, patrol ground, nests and empty walks with the new states.
+
+---
+
+## Older check
+
+### Check: SYS-LANDMARKS-1, version 2
 
 **PASS WITH NOTES.** All ten notes are taken in. The mend of the first one brings one new wrong "decided". Mend note 1 before the questions go to the director.
 

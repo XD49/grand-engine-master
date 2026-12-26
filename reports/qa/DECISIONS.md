@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Daughters and other built landmarks are made from a few hand-made modules that connect by rule and seed. "I think we need a few hand made module that connect to gether like minecraft." The number of variants (2 to 3 each) is the Lead's. | one-building-kit, park add 445 |
 | The steepest ground anything may be built on is 35 degrees, with no cut into the rock. OPEN: fortress posts (20 m typical, 38 m at worst, against 8 m from Systems). | one-building-kit, park add 441 |
 | The 24 daughters are split 14 / 6 / 2 / 2 over tiers 1 to 4. At 35 degrees they fit on 49 of 50 study lands. Leaving the one land out is the Lead's stand-in. | one-building-kit, park add 441 |
 | Daughters come in three states: running, crippled, dead. At least one of every type runs in each world. "Agree to daughter in 3 states and all ur suggestion in there." The counts (12/6/6) are the Lead's stand-ins. | landmark-variety, park add 439 |
