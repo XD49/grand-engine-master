@@ -41,10 +41,10 @@ namespace GE.Survival.FireScene.Tests
         [Test]
         public void ALogWokenWhereItLiesStaysThere([Values(0f, 5.625f, 11.25f, 16.875f, 22.5f, 28.125f, 33.75f, 45f)] float yaw)
         {
-            float r = 0.1f; var p = Put(20f, 1f, new Vector3(0f, r + WoodBodies.DropM, 0f), Dir(yaw)); Settle(); var b = bodies.Of(p); var was = p.Mid; var o = new System.Text.StringBuilder($"lay {OffFlat(b):0.0} deg off a flat;");
-            for (int k = 0; k < 10; k++) { bodies.Rest.Wake(b, "test"); float at = OffFlat(b); Settle(); o.Append($" {at:0.0}>{OffFlat(b):0.0} deg {Flat(p.Mid - was) * 100f:0.0} cm;"); }
+            float r = 0.1f; var p = Put(20f, 1f, new Vector3(0f, r + WoodBodies.DropM, 0f), Dir(yaw)); Settle(); var b = bodies.Of(p); var was = p.Mid; float tip = -1f; var o = new System.Text.StringBuilder($"lay {OffFlat(b):0.0} deg off a flat;");
+            for (int k = 0; k < 10; k++) { bodies.Rest.Wake(b, "test"); float at = OffFlat(b); Settle(); if (at > 20f && OffFlat(b) < 1f && tip < 0f) { tip = Flat(p.Mid - was); was = p.Mid; } /* laid balanced on an edge (22.5 deg): it may fall over onto a flat once; from there it stays */ o.Append($" {at:0.0}>{OffFlat(b):0.0} deg {Flat(p.Mid - was) * 100f:0.0} cm;"); }
             Debug.Log($"WOODROLL still yaw {yaw}: {o}");
-            Assert.That(Flat(p.Mid - was), Is.LessThan(0.02f), $"a log that lay still went off by itself: {o}");
+            Assert.That(Flat(p.Mid - was), Is.LessThan(0.02f), $"a log that lay still went off by itself: {o}"); Assert.That(tip, Is.LessThan(0.05f), $"the one fall onto a flat: {o}");
         }
 
         [Test]

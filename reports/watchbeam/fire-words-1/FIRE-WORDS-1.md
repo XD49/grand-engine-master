@@ -240,6 +240,22 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    - **A log that drops the few cm of a stick cannot slide 20 to 70 cm by itself:** with the friction the wood has (0.7) a drop of 5 cm is worth about 7 cm of sliding. So they roll, stand on a slope or are pushed. Not known which; the next run writes each move down.
    - **The safety gap fails while the sticks burn.** Setting the wood 4, 6, 8 or even 12 cm apart in the count still counted hours in six of the eight fires that went out. After the sticks were out no count with 12 cm was too long; with 8 cm many were (21 of 25 in one fire). Only two of the fires that went out were still close by then, so that is thin proof: the same two whose cause is not proved. **And the 12 cm has a price:** side by side 1 burnt past the hour, but with 12 cm its count is 5 min at 346 s and 0 from about 10 min on. The other two lasting fires keep long counts.
 
+   **WHY THE LOGS TRAVEL, AND THE MEND (cause shown at 13e438671, mended in its own commit b153983fe; `facts/roll_tests_before_7bc6c9141.txt`, `facts/roll_tests_after_b153983fe.txt`).**
+   **Still open first.** The mend is proved in tests on flat ground; the same twelve calm fires with and without it, and twelve new ones, are running. How often the "guard" would be wrong is not measured. Two tests are red after it: (1) a log laid exactly balanced on an edge falls over once, 3.8 cm, and then stays; that is a real fall, so the test now allows that one (not run again yet). (2) The wood pile test: before, seed 1 was red (a log up 4.9 cm); now seed 1 is green and seed 4 is red (branch 24, up 5.1 cm at 2.7 min). One pop in five piles both times; the piles fall differently, and the mend does not cure that known fault.
+   **The cause is none of the four asked about by itself: not the physics step, not a slope, not a push.** It is what the game does when it wakes the wood. For the physics a log has eight flat sides. Each time a stick under it burns thinner the log is woken, and its body was turned anew from its direction alone: the side it lay on was forgotten. Unless the log points along an eighth of a turn it then stood on an edge, tipped onto a flat, and came to rest 1 to 6 cm further on. Next wake, the same again, mostly the same way.
+   **Shown without any fire:** a log lying still on flat ground, woken ten times with nothing changed, went 10 to 34 cm by itself in five of eight directions, and 0 in the three where it lies on a flat or balances. **With fire:** two logs on six burning sticks on flat ground, no wind:
+
+   | the logs point (degrees) | before: each log went | the gap before | after: each log went | the gap after |
+   |---|---|---|---|---|
+   | 0 | 2, 7 cm | 5 to 0 cm | 6, 5 cm | 5 to 0 cm |
+   | 11 | 38, 37 | 5 to 9 | 1, 2 | 5 to 5 |
+   | 22 | 25, 55 | 1 to 33 | 5, 7 | 1 to 2 |
+   | 34 | 23, 44 | 5 to 35 | 9, 9 | 5 to 0 |
+
+   **The mend** (`WoodBodies.cs`, two places, one short function): the body is turned to its direction from the turn it has, so it keeps the side it lies on. Nothing is held: friction, waking, rest and collapse are as they were.
+   **It is not glued** (before, after): a log across a slope of 20 degrees goes 1.6 to 1.7 m, both; at 45 degrees about 5 m, both; at 10 degrees 0 to 13 cm, both. Pushed at 2 m/s: 6 to 25 cm before, 24 to 25 after. Dropped aslant from 1.2 m it comes to lie the same. One of two logs taken from under it: it falls 8 to 10 cm.
+   The table of the calm fires above was measured before the mend; its numbers for the 12 cm gap must be read again after it.
+
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
    by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
    A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
