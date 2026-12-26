@@ -242,8 +242,6 @@ namespace GE.Survival.Loop
             front = Vector3.Distance(Flat(me), Flat(s.Front.position)) < Vector3.Distance(Flat(me), Flat(s.At - (s.Front.position - s.At)));
             return true;
         }
-        // UI-MEND-1: would TapF do or refuse something at the sledge?
-        public bool TakesF => TheSledge != null && (TheSledge.Roped || SledgeAimed(out _));
         public bool TapF()
         {
             var s = TheSledge; if (s == null) return false;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.FireScene;
+using GE.Survival.Loop;
 using GE.Survival.One;
 using GE.Survival.Terrain;
 using UnityEngine;
@@ -65,9 +66,19 @@ namespace GE.Survival.Camp
         public static void Searching(Vector3 at, float seconds, float share) => SearchMove?.Invoke(at, seconds, share);
         bool needUp, moving; float quietTill;
 
-        void Awake() { I = this; }
+        void Awake()
+        {
+            I = this;
+            // UI-MEND-1: at a body F is the search's, as at the wreck finds; the pack must not gather with the same press
+            fPrev = LoopInventory.FClaimed;
+            fMine = () => (fPrev != null && fPrev()) || (this && Aimed != null);
+            LoopInventory.FClaimed = fMine;
+        }
+        System.Func<bool> fPrev, fMine;
         void OnDestroy()
         {
+            // hooked over by another: this one stays in the chain and says no
+            if (LoopInventory.FClaimed == fMine) LoopInventory.FClaimed = fPrev;
             if (I == this) I = null; ClothesOn = false; CoatC = 0f; GE.Survival.Snow.SnowRig.ClothesC = 0f; NightScene.ColdShiftC = 0f;
             GE.Survival.Loop.LoopCraft.BenchHook = null; GE.Survival.Loop.LoopCraft.BenchLine = null;
         }

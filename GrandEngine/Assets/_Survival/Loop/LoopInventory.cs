@@ -167,7 +167,8 @@ namespace GE.Survival.Loop
         public bool BenchTakesF()
         {
             if (rig.Dragged != null) return false;
-            if (haul && haul.TakesF) return false;
+            // the rope in his hand, or the sledge under his aim: LoopHaul.TapF acts on it or refuses
+            if (haul && haul.TheSledge != null && (haul.TheSledge.Roped || haul.SledgeAimed(out _))) return false;
             return BenchWins();
         }
         public bool BenchWins()
