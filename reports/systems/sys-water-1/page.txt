@@ -3,6 +3,8 @@
 For Coder 4. Paper only: nothing here has been run in Unity. The game is read at `3c907c0f7`. File paths start at `GrandEngine/Assets/_Survival/`.
 The director decided the rules on 26 Dec. **Every number is a stand-in and the director's to set.** Where a rule is mine and not the director's, it says so.
 
+![Depths, times and the ways out](sys-water-1.png)
+
 ## Questions for the director
 
 Nothing waits for these. The coder builds my pick, and each can be turned around later.

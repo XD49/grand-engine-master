@@ -3,6 +3,8 @@
 For Coder 4. Paper only: nothing here has been run in Unity. The game is read at `3c907c0f7`. File paths start at `GrandEngine/Assets/_Survival/`.
 The director decided the rules on 26 Dec. **Every number is a stand-in and the director's to set.** Where a rule is mine and not the director's, it says so.
 
+![Depths, times and the ways out](sys-water-1.png)
+
 ## Questions for the director
 
 Nothing waits for these. The coder builds my pick, and each can be turned around later.
@@ -163,4 +165,82 @@ Nothing waits for these. The coder builds my pick, and each can be turned around
 - One rule for all: each body has a depth where it floats and a share of the flow. No special case for the player.
 - A floating thing saves where it is. In co-op the host moves it.
 
-The ways out, what is seen and heard, the clashes and the picture follow in the next push.
+## Getting out
+
+One rule for a bank and for an ice edge, taken from the ice playground (`Loop/IcePlay/IceField.cs:326`): he pushes toward it for 0.35 s and climbs out. There is no key to find.
+
+| Where | What happens |
+|---|---|
+| A gentle bank | He swims until he can stand, then wades out |
+| A steep bed under the water | The slope does not stop him while the water is deeper than the knee |
+| A bank up to 0.6 m over the water | He pushes at it and climbs out |
+| A higher bank | He cannot get out there. He swims along it, and the current helps him on |
+| An ice edge that can carry him (5 cm or more) | He pushes at it and climbs out over the edge |
+| Thinner ice | It breaks off under his arms. He pushes on and gets nearer to thick ice |
+
+- **The climb out must never be refused for lack of stamina.** The playground refuses it today (`IceField.cs:336`). Here that would drown him at the edge. It costs nothing.
+- The ice he has just climbed onto does not crack for 2 s. After that it cracks as usual.
+- He can climb out while he is under, if he is at the edge.
+- Still open: a lake with high banks all round. I did not look for one on the land.
+
+## What is seen and heard
+
+The names are plain descriptions, not files. Sound and Coder 5 make them. The stamina line is the one beside him that climbing already uses. Nothing new goes on the screen.
+
+| What happens | Seen | Heard |
+|---|---|---|
+| He steps in | Rings on the water, splash at the legs | A splash for each step, heavier when deeper |
+| Fully wet | The wet sign lights, clothes turn dark | A sharp gasp, once for each time he goes in |
+| The current starts to drag | Water piles up on his upstream side, he leans into it | The rush of water grows with the flow |
+| Waist deep in fast water | He staggers for a second | A strained breath, stones rolling under his feet |
+| Swept off his feet | He falls in, the rifle goes on his back | A heavy splash, the rush all round |
+| He swims | His arms move, a wake, the stamina line falls beside him | Strokes and short breaths |
+| Stamina at a quarter | The line blinks as it does in climbing, his head dips | Coughing |
+| He goes under | The view drops under the water: dark, near, no far sight. The life bar falls | All sound goes dull. His heart |
+| He comes up | Water runs off the view | A loud breath |
+| At the chest with a log or a core | He stops and lifts it. Then it slips from him | A groan, then a splash |
+| A log floats off | It turns and drifts | Wood knocking on stones and ice |
+| A core floats off | Its glow moves on the water, and it pulses as before | The same pulse, duller |
+| Something sinks | Bubbles | A deep plop |
+| A small machine falls in | Its light goes out, steam, then it drifts | A hiss |
+| The ice breaks under him | Cracks first, then black water | The crack as in the playground, a splash, the gasp |
+| He climbs out | Hands on the edge, he pulls himself up, water runs off him | Ice creaks, water drips |
+
+- He is not told in words that he can climb out. The arms reach for the edge when it is near enough. That is the sign.
+- Deep fast water must look different from shallow water: dark and smooth, with streaks along the flow. Without that the sweep is unfair.
+
+## Where this clashes with older rules
+
+| Older rule | Now | What I did |
+|---|---|---|
+| "Falling in does not kill him, he climbs out soaked" (23 Dec) | Deep water can kill | The newer rule. It still holds where he can stand |
+| Rapids slide him, other water does not (23 Dec) | A drag past the knee, off his feet past the waist | The newer rule. Question 2 |
+| Water kills the small machines (23 Dec) | The current carries them away | Both. Question 3 |
+| Wet grows with depth over 2 s, full at 1.2 m (`Core/ValleySettings.cs:63`) | Fully wet at once | At once from the knee. Question 4 |
+| Slowest wading at 0.8 m (`:60`) | Slower down to the waist | The depth moves to 0.99 m. He is a little faster in between |
+| My ice page asked for no lake over 1.2 m (SYS-ICE-2) | Lakes may be deep | My question there is dead |
+| The core lies in the pack | He cannot swim with it | It leaves the pack at the chest |
+| Machines treat open water as a wall (`Swarm/SwarmRig.cs:112`) | The current carries them | They still never walk in. Only a push or broken ice puts them there |
+| Climbing out costs stamina and can be refused (ice playground) | Empty stamina drowns him | Free, never refused |
+| Oil on him is not washed off by water (24 Dec) | He is under water | Kept |
+| Wet makes him 15 °C colder | "Strong cold" | Kept at 15. By day a swim empties his warmth in 46 to 64 s |
+
+## For the coder: where things are
+
+- Depth under him: `Core/GroundData.cs:140`. Wading and wet: `Core/Walker.cs:158` and `:159`.
+- Snow and water multiply here: `Move/MoveBody.cs:106`. The step up is refused at `:115`.
+- River slope and half width: `Terrain/ValleyMap.cs:963` and `:952`, by the river's line point. The line's own direction is private in `ValleyMapNet.cs`. You need one new call: flow direction and speed at a place.
+- A river's depth grows with the land that drains into it: `Terrain/ValleyMapNet.cs:159`, from 0.6 m at 8 km².
+- Small machines that fall in go dark: `Loop/IcePlay/IceField.cs:311`. A breaker wades: `Swarm/SwarmBreaker.cs:26`.
+- **Smallest thing worth playing:** wade, swim, go under, climb out, fully wet, in a lake with no flow. The current and the floating things come after.
+
+The [balance sheet](https://docs.google.com/spreadsheets/d/1iL-MVWK9eMLzx71ly6Z1ksvslRIl-EoKffEMy6at3Kg/edit#gid=777007) has these rows on its tab "Water". The game does not read them yet.
+
+## What I did not check
+
+- Nothing was run. The times come from the cold sums, with no snow, no healing and no fire.
+- How many rivers on seed 1 are waist or chest deep.
+- Whether 14 times the root of the slope looks right beside the water that is drawn.
+- Whether any way he must take leads through water over his head. That is the Office's lake run, still owed.
+
+
