@@ -1,16 +1,29 @@
 # ROOF-1: a roof keeps the falling snow off what is under it
 
-Branch `survival/roof-1`. The fire part was run at 399ce7671. After those runs: e28aa1d26 (two small mends) and f1b1ce3f8 (stored wood); both compile, **neither has been run yet**. Nothing merged.
+Branch `survival/roof-1`. The fire part was run at 399ce7671; the two small mends (e28aa1d26) and stored wood (f1b1ce3f8) at eb63550f3 on 27 December: 226 of 227 tests, the red one is the known wood pile (`facts/second_runs.txt`). Nothing merged.
 Director, 12-26: "Agree. Hull count as roof." and "Yes.. and that is how roof work everywhere".
 
 ## Weak points first
 
-1. **Proved so far: the fire part only.** Stored wood is built (its own commit, its own run is waiting). The ground is not built.
+1. **The ground is not built.** Stored wood is proved in a test, not in a walk: 10 minutes of snow laid 180 g on the wood beside the roof and at most 0.03 g on the 12 pieces under it.
+   Its cost by itself is not measured either: at most 20 new looks a frame, so by the prices below up to about 0.03 ms at the hull and 0.12 under a lean-to with a big fire. That is worked out.
 2. **At the hull's mouth the count was too long, on a sheltered fire.** (A blizzard blew, 6.0 m/s; the wind at the fire was 0.00 m/s in every second from 190 s, when it was laid; the rows before that in `facts/mouth_wind.txt`, up to 0.04, are the hull fire's.) A fire of two branches 5.9 m from the hull fire took no snow and no wind, and still burnt out sooner than said: 72 of 210 counts over 10 % too long, the worst 270 s said and 210 s real. The count got right only in the last 90 s or so. The roof is not the cause (the snow took 0 in both); the count is wrong in the same way as in one earlier calm walk. What its log shows, that the two branches probably shifted, is on the FIRE-WORDS-1 page. It belongs to FIRE-WORDS-1 and stays open there.
+   **Four more walks, 27 December (`facts/mouth_walks.txt`), two without and two with the log mend b153983fe (that build is the run branch survival/roof-mouth-1, af378db69):**
+
+   | walk | over 10 % and 5 s too long | told / real 30 s after laying | the end told moved by over 2.5 s |
+   |---|---|---|---|
+   | without the mend, 26 December | 72 of 210 | 270 / 210 s | often, 491 to 448 |
+   | without, 1 | 0 of 168 | 184 / 168 s | 3 times, 405 to 392 |
+   | without, 2 | 38 of 204 | 249 / 204 s | often, 475 to 435 |
+   | with, 1 | **0 of 167** | 165 / 167 s | never |
+   | with, 2 | **0 of 157** | 164 / 157 s | never |
+
+   With the mend it was right both times. **Weak:** two walks only, one of the three without it was right too, and the bot's branches fell differently in each walk (dropped from 1 to 28 cm).
+   The two branches of 1.8 cm drop 1 to 2 cm at 215 to 219 s in all four, as the wood under them burns; the end told holds still all the same with the mend. This branch itself does not have the mend.
 3. **When a roof goes, the words are late, on the long side.** The kept answer is at most 0.5 s old; the walk measured 0.36 s until no part was told as under the tiles. Until the next count (1 s apart) the old words stand. How long he sees them was not measured.
 4. **After the tiles fell the gate's own count said 131 s and the fire flamed 82 s.** That count takes the wind of that second (1.6 m/s) for the whole time; the wind rose to 4.8. The game's own count, which knows the weather ahead, said 94 s at that second: still 12 s too long.
-5. **Two of 16 squares inside a finished lean-to had no roof** (test red at 399ce7671). Its cover rows lie 33 cm apart and the rule closed only about 27. Mended in e28aa1d26: gaps up to 35 cm are closed. Not run yet.
-6. **The worst frame with a lean-to over a big fire was 2.29 ms** (160 looks in one frame); in the open 0.45 ms. e28aa1d26 asks the whole piece before its parts; the new number comes with the next run. That fire was forced: 24 pieces, 81 hot parts.
+5. **Two of 16 squares inside a finished lean-to had no roof** (test red at 399ce7671). Its cover rows lie 33 cm apart and the rule closed only about 27. Mended in e28aa1d26: gaps up to 35 cm are closed. **Run: 16 of 16 inside, turned 0, 20, 45 and 70 degrees.**
+6. **The worst frame with a lean-to over a big fire is now 0.95 ms** (119 looks in one frame); it was 2.29 before e28aa1d26, which asks the whole piece before its parts. In the open 0.43 ms. One walk; that fire was forced: 24 pieces, 81 hot parts.
 7. The tests of 2 and 4 branches half under the edge burn 225.1 s with or without snow. They prove only that each part is asked for itself, not that the roof matters to them. One branch shows it: 0 s in the snow, 58.7 s under a roof.
 8. The lean-to tested is the older one of 21 pieces. The director's has 24 sticks since SYS-COST-1.
 9. The other red test is the known wood pile case (seed 1, 3.4 min).
@@ -37,6 +50,8 @@ The "no roof" heat figures are worked out with the fire's own formula, not measu
 | before | 0.27 to 0.29 kW of 4.0 to 4.3 (7 %) | 0.02 kW (1 %) | 0 |
 | after | 0 of 3.9 to 4.0 | 0 of 1.9 to 2.1 | all |
 
+**The fourth walk** (27 December): all 9,515 looks at a hot part said "under a roof", the snow took 0; 603 counts, none too long.
+
 **The count against the fire** in the three walks after, from 30 s after the last wood: 1795 counts, none too long by the rule used here (more than 10 % and 5 s over; `facts/hull.py`), the worst 3 s too long. Too short by up to 87 s, all of it between about 440 and 560 s, round dawn; why was not looked into.
 
 **Branches needed, as a fact for the director.** Dawn comes at about 550 s. The bot laid two branches, at about 50 s and 260 s, and a third at about 430 s.
@@ -46,19 +61,20 @@ The "no roof" heat figures are worked out with the fire's own formula, not measu
 | 1 | 407 s | 565 s |
 | 2 | 406 s | 468 s |
 | 3 | before 408 s | 558 s |
+| 4 (27 December) | not known | **453 s** |
 
-So with the roof two branches carried the hull fire to dawn in 2 of 3, by 8 to 15 s; without it never. The right column is the count's last word just before the third branch came, not a fire watched to its end. Unfed after the first branch the flames were gone at about 240 s, with the roof or without. Decided on 22 December: about 5 to 6 wood trips through that night. The walks still made 5 to 6 trips, because the bot goes whatever the fire needs. Whether this is too easy is the director's to judge; nothing was changed for it.
+So with the roof two branches carried the hull fire to dawn in 2 of 4, by 8 to 15 s; in the other two they fell short by about 80 and 100 s; without it never. The right column is the count's last word just before the third branch came, not a fire watched to its end. Unfed after the first branch the flames were gone at about 240 s, with the roof or without. Decided on 22 December: about 5 to 6 wood trips through that night. The walks still made 5 to 6 trips, because the bot goes whatever the fire needs. Whether this is too easy is the director's to judge; nothing was changed for it.
 
 ## What it costs
 
 | | mean a frame | worst frame |
 |---|---|---|
-| a big fire in the open (81 hot parts) | 0.017 ms + 0.004 for kept answers | 0.45 ms |
-| the same with a lean-to over it (174 hot parts) | 0.120 ms + 0.007 | 2.29 ms (before the mend) |
+| a big fire in the open (81 hot parts) | 0.018 ms + 0.005 for kept answers | 0.43 ms |
+| the same with a lean-to over it (174 hot parts) | **0.052 ms** + 0.009 (before the mend 0.120) | **0.95 ms** (before the mend 2.29) |
 
-One new look costs about 1.6 us at the hull, 4.9 for a big fire in the open (81 hot parts), 14.4 with a lean-to over it: it grows with the built wood near. A kept one 0.06 to 0.08.
-**Kept answers** (the Checker): past 4,096 squares all were dropped at once, and stored wood then counted as without a roof until it was asked again. Now only those nobody asked anew for 60 s go. Left open: if the game clock ever jumped more than 60 s in one frame with more than that kept, all would go at once; not checked whether anything does that. Test: 5,000 squares under one roof. Not run yet.
-**Stored wood** (built, not run): the same look, but an answer serves for 5 s and at most 20 new looks are made in a frame. The run will say what it costs.
+One new look costs about 1.6 us at the hull, 4.7 for a big fire in the open (81 hot parts), 6.2 with a lean-to over it (14.4 before e28aa1d26): it grows with the built wood near. A kept one 0.06 to 0.08.
+**Kept answers** (the Checker): past 4,096 squares all were dropped at once, and stored wood then counted as without a roof until it was asked again. Now only those nobody asked anew for 60 s go. Left open: if the game clock ever jumped more than 60 s in one frame with more than that kept, all would go at once; not checked whether anything does that. Test: 5,000 squares under one roof: all 5,000 known, none lost again, at most 20 looks a frame.
+**Stored wood:** the same look, but an answer serves for 5 s and at most 20 new looks are made in a frame. Its cost in the game is not measured (point 1).
 **Ground snow** (not built): `SnowField.CatchUp`, one test, and `DriftGrid.FallRow`, one line, for a list of covered cells filled a few a frame. The cells near him are 1 m wide. Near and far will be measured apart; `SnowRig.Update` already took 18 to 20 ms at night.
 
 ## My picks, stand-ins until someone decides
@@ -74,7 +90,7 @@ The branch stands on FIRE-WORDS-1, whose words stay out of the play branch. With
 ## Smoke (nothing built; "burning indoor should consider the ventilation for smoke just like valheim")
 
 1. The ray already tells, for each part of a fire, whether something is over it and how high (the hull: 3.7 m); the rule throws the height away.
-2. Asked over a circle round the fire it gives how much of the sky is closed, for about 1.6 us a square at the hull and up to 14 under built wood.
+2. Asked over a circle round the fire it gives how much of the sky is closed, for about 1.6 us a square at the hull and about 6 under built wood.
 3. It does not know the sides. How open the walls are needs rays outward; the wind cover rule already casts such rays.
 4. Missing: where the smoke gathers and how fast it leaves, by a hole in the roof or by the mouth.
 5. Missing: what smoke does to him, how he sees it coming, and the numbers. Those are the director's.
