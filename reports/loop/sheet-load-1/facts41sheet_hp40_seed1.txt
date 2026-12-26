@@ -1,0 +1,148 @@
+=== SHEET-LOAD-1, seed 1: C:/Users/User/AppData/Local/Temp/claude/s/353889488585/scratchpad/draft/hp40_101.csv ===
+  the clock as the gate begins: 20:01 (the crash starts at 20)
+--- the homes: 101 numbers in 105 homes ---
+HOME axe.damage = 30
+HOME charger.health = 100
+HOME charger.hit = 45
+HOME charger.shell_share = 0.08
+HOME charger.speed = 12
+HOME charger.wind_s = 2.4
+HOME clothes.cloth = 3
+HOME clothes.cloth_no_coat = 6
+HOME cold.clothes_c = 6
+HOME cold.coat_c = 3
+HOME cold.health_back = 0.67 0.67
+HOME cold.health_back_from = 50 50
+HOME cold.health_drain_x = 1.5 1.5
+HOME cold.rate = 0.104 0.104
+HOME cold.wake_health = 50 50
+HOME cold.wake_warmth = 30 30
+HOME cold.wall_stops = 0.85
+HOME crash.ammo_cases = 5
+HOME crash.case_magazines = 1
+HOME crash.injectors = 1
+HOME fire.burn_speed = 3
+HOME fire.ember_life_share = 0.3
+HOME fire.ember_share = 0.15
+HOME fire.life_pow = 1.6
+HOME fire.life_s = 120
+HOME fire.warm_edge_m = 2.4
+HOME fire.warm_edge_per_kw = 0.74
+HOME fire.wind_eats = 0.25 | 0.25
+HOME fire.wind_heat_ms = 6.2
+HOME fire.wood_lasts_x = 3 | 3
+HOME pack.most_injectors = 2
+HOME patrol.after_axe_s = 45
+HOME patrol.after_wake_s = 75
+HOME patrol.bite = 8
+HOME patrol.machines = 3
+HOME player.run = 2.4
+HOME player.walk = 1.5
+HOME player.walk_x = 1.45
+HOME raid.charger_wave = 8
+HOME raid.group = 6 6 6
+HOME raid.most_alive = 40
+HOME raid.sides = 4 4 4
+HOME raid.spawn_far_m = 55 55 55
+HOME raid.spawn_near_m = 40 40 40
+HOME raid.wave1_at_s = 0
+HOME raid.wave1_machines = 2
+HOME raid.wave2_at_s = 22
+HOME raid.wave2_machines = 3
+HOME raid.wave3_at_s = 42
+HOME raid.wave3_machines = 5
+HOME raid.wave4_at_s = 60
+HOME raid.wave4_machines = 8
+HOME raid.wave5_at_s = 75
+HOME raid.wave5_machines = 10
+HOME raid.wave6_at_s = 86
+HOME raid.wave6_machines = 12
+HOME raid.wave7_at_s = 96
+HOME raid.wave7_machines = 13
+HOME raid.wave8_at_s = 103
+HOME raid.wave8_machines = 15
+HOME raid.wave9_at_s = 108
+HOME raid.wave9_machines = 16
+HOME rifle.damage = 10
+HOME rifle.magazine = 45
+HOME rifle.most_spare = 6
+HOME rifle.reload_s = 2
+HOME rifle.rounds_per_s = 10
+HOME rifle.start_spare = 1
+HOME sleeper.box_magazines = 10
+HOME sleeper.charger_from = 0.75
+HOME sleeper.chargers = 1
+HOME sleeper.count = 3
+HOME sleeper.heat_full_c = 40 40 40
+HOME sleeper.heat_none_c = 10 10 10
+HOME sleeper.most_alive = 40
+HOME sleeper.take_s = 1.2 1.2 1.2
+HOME sleeper.thaw_s = 120
+HOME soldier.cloth_least = 1
+HOME soldier.cloth_most = 2
+HOME soldier.food_share = 0.25
+HOME soldier.injector_share = 0.125
+HOME swarm.bite = 14
+HOME swarm.bite_every_s = 1.1 | 1.1
+HOME swarm.bite_wind_s = 0.4
+HOME swarm.biters = 3
+HOME swarm.health = 40 | 40
+HOME swarm.hunters = 12
+HOME swarm.speed_high = 1.08
+HOME swarm.speed_low = 0.92
+HOME world.cold_shift_c = -6.5
+HOME world.dawn_air_c = -14
+HOME world.day_air_c = 0.5
+HOME world.day_min = 20
+HOME world.dusk_air_c = -4
+HOME world.dusk_calm_min = 3
+HOME world.night_min = 10
+HOME world.start_hour = 20
+HOME world.turn_min = 2
+HOME world.wind_day_ms = 1.2
+HOME world.wind_dusk_ms = 0.5
+HOME world.wind_night_ms = 6
+  ok   the file is taken
+  101 numbers in the file, 2 written over another value, 101 read back, waiting: 
+  ok   every number reads as the file says where the game uses it (101 of 101)
+check.charger_hits_open,10
+check.day_air_c,-6
+check.day_empty_s,160.256
+check.day_felt_c,-6
+check.hits_small,4   NOT AS THE SHEET: sheet 2, game 4 hits
+check.log_flame_hull_min,56.838
+check.log_flame_still_min,56.838
+check.night_air_c,-20.5
+check.night_death_s,50.875
+check.night_empty_s,30.525
+check.night_felt_c,-31.5
+check.night_hull_felt_c,-14.5
+check.raid_last_s,108
+check.raid_total,84
+check.rounds_crash,315
+check.rounds_start,90
+check.run_ms,3.48
+check.swarm_fast_ms,2.349
+check.thaw_25c_s,240
+check.walk_ms,2.175
+check.warm_edge_10kw_m,4.74
+  the log flame: wind 0 m/s, shelter 0: 56.84 min, neighbours give 2.68 kW (full speed needs 2.16); wind 6 m/s, shelter 1: 56.84 min, neighbours give 2.68 kW (full speed needs 2.16); 
+  21 of 21 results worked out, 1 not as the sheet says (a difference is a fact for Systems, not a fault of the loader)
+  ok   all 21 results are worked out
+  LIVE a charger with its spot open: 10 rounds of 10
+  ok   one machine on patrol stands (1 made, 0 before)
+  LIVE a machine on patrol: 40 health, a bite every 1.1 s, dead after 4 body hits of 10
+  ok   on patrol it takes the hits the check row worked out (4)
+  ok   the raid runs and its first machine stands
+  ok   the raid's bite read back again with the raid on: 14 health, every 1.1 s
+  LIVE the first machine of the raid: 40 health, a bite every 1.1 s, dead after 4 body hits of 10
+  ok   in the raid it takes the hits the check row worked out (4)
+the test switch (F12) opens the panel: True
+PANEL
+balance sheet 2026-12-25   (F12)
+101 numbers loaded, 101 read back right
+21 of 21 results worked out, 20 as the sheet says
+NOT as the sheet says:
+   check.hits_small: sheet 2, game 4 hits
+
+RESULT cw41 seed 1_hp40: PASS

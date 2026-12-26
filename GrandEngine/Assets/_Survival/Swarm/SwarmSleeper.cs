@@ -224,6 +224,7 @@ namespace GE.Survival.Swarm
                 if (claimant == null || claimant == this || !claimant.isActiveAndEnabled) Claim();
             }
         }
+        public static float ThawRate(SleeperSettings S, float faceC) => Mathf.Clamp01((faceC - S.stallC) / Mathf.Max(0.1f, S.fullC - S.stallC)) / Mathf.Max(1f, S.thawS); // the thaw a second at this warmth on its face
         void Live(Transform pl, float now, float dt)
         {
             var S = settings;
@@ -234,7 +235,7 @@ namespace GE.Survival.Swarm
             if (!Thawed && !Taken && !Dropped)
             {
                 FaceC = GateFaceC >= 0f ? GateFaceC : fire && fire.W != null ? fire.W.FeltC(Front + Vector3.up * (S.blockM.y * 0.45f)) : 0f;
-                float rate = !FireLit ? 0f : Mathf.Clamp01((FaceC - S.stallC) / Mathf.Max(0.1f, S.fullC - S.stallC)) / Mathf.Max(1f, S.thawS);
+                float rate = !FireLit ? 0f : ThawRate(S, FaceC);
                 thawRate = rate; Thaw = Mathf.Min(1f, Thaw + rate * dt); bool lastRule = S.lastBlast && !GateBlastOff;
                 if (Thaw >= 1f && !lastRule) IceOff(); // blast off: all as before, the ice breaks at once
                 // the fire went out in the last gap before the thaw was full: the blast is called off

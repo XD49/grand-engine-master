@@ -21,12 +21,15 @@ namespace GE.Survival.Swarm
     public sealed class RaidClock : MonoBehaviour
     {
         public static RaidClock I { get; private set; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; plain = null; DiedInRaid = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; plain = null; DiedInRaid = null; OnMade = OnPlain = null; }
+        // SHEET-LOAD-1: told of its numbers, and of the ones for a raid with no sleeper, as they are made (none listening: as before)
+        public static event System.Action<object> OnMade, OnPlain; public static SleeperSettings Plain => plain;
+        static SleeperSettings PlainNow() { if (plain == null) { plain = new SleeperSettings(); OnPlain?.Invoke(plain); } return plain; }
         // made on the swarm's own object the first time (a sleeper that arms does it); null while the scene has no swarm
         public static RaidClock Ensure()
         {
             if (I) return I; var rig = SwarmRig.I; if (!rig) return null;
-            I = rig.gameObject.AddComponent<RaidClock>(); rig.gameObject.AddComponent<SwarmLeave>(); return I;
+            I = rig.gameObject.AddComponent<RaidClock>(); rig.gameObject.AddComponent<SwarmLeave>(); OnMade?.Invoke(I.settings); return I;
         }
         void OnDestroy() { if (I == this) I = null; }
 
@@ -81,7 +84,7 @@ namespace GE.Survival.Swarm
         }
         void Send(SwarmRig rig, Vector3 him)
         {
-            var S = Source ? Source.settings : plain ??= new SleeperSettings(); var centre = Source ? Source.transform.position : CalledAt; var goal = Source ? Source.FireSpot : him;
+            var S = Source ? Source.settings : PlainNow(); var centre = Source ? Source.transform.position : CalledAt; var goal = Source ? Source.FireSpot : him;
             int want = Mathf.RoundToInt(settings.machines[Wave] * settings.size), n = Mathf.Min(want, settings.maxAlive - rig.Alive), made = 0;
             Wave++;
             rig.RaidSpawn = true; if (n > 0) made = SwarmWaves.Send(rig, S, centre, goal, n, him, Wave, SwarmSleeper.CueAt);

@@ -40,7 +40,7 @@ namespace GE.Survival.CrashWatch
             if (I) return;
             var t = FindAnyObjectByType<TerrainOne>(); if (!t) return;
             if (!s) s = ScriptableObject.CreateInstance<CrashWatchSettings>();
-            var go = new GameObject("CrashWatch (WORLD-CW-1)"); var r = go.AddComponent<CrashWatchRig>(); r.Defaults = s; r.S = Instantiate(s); r.S.name = "CrashWatchSettings (Play copy)"; r.T = t; I = r; go.AddComponent<CrashWatchPanel>().R = r; go.AddComponent<CrashWatchDeath>(); // the sliders change the Play copy only
+            var go = new GameObject("CrashWatch (WORLD-CW-1)"); var r = go.AddComponent<CrashWatchRig>(); r.Defaults = s; r.S = Instantiate(s); r.S.name = "CrashWatchSettings (Play copy)"; r.T = t; I = r; CrashWatchSheet.Begin(r); /* SHEET-LOAD-1: the balance sheet's numbers, before anything copies them */ go.AddComponent<CrashWatchPanel>().R = r; go.AddComponent<CrashWatchDeath>(); // the sliders change the Play copy only
             Debug.Log("CW: the switch is ON - crash site + Watcher (WORLD-CW-1)");
         }
 

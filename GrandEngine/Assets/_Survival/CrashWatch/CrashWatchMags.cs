@@ -181,7 +181,7 @@ namespace GE.Survival.CrashWatch
         public bool TakeRifle()
         {
             if (!RifleInReach()) return false; tookFrame = Time.frameCount; HasRifle = true; RifleTakenAtS = Time.time - WokeAt; if (rifleLie) Destroy(rifleLie.gameObject); rifleLie = null;
-            int spare = AddMags(S.startSpareMags); BodyRifle(true);
+            int spare = AddMags(S.startSpareMags); CrashWatchSheet.RifleGiven(Gun, spare); BodyRifle(true);
             if (inv.Inv.Selected < 0 && !Carrying()) { Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); }
             Say($"took the rifle: {Gun.InMag} rounds in it{(spare > 0 ? $", {spare} magazine{(spare == 1 ? "" : "s")} into the pack" : S.startSpareMags > 0 ? "; no room in the pack for its spare magazine" : "")}");
             GE.Survival.Core.Sfx.Play("pickup_rustle", RifleAt, 1f, 0.9f); GE.Survival.Core.Sfx.Play("reload_end", RifleAt, 0.5f, 0.9f);

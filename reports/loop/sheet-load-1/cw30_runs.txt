@@ -1,0 +1,8 @@
+before/cw30: CWPROBE RESULT cw30 seed 1 run 1: DEAD (in 'lighting the fire': the machines tore you down); 0 FAILED; stuck 0 times; walked 509 m
+after/cw30: CWPROBE RESULT cw30 seed 1 run 1: DEAD (in 'carrying wood to the fire': the machines tore you down); 1 FAILED; stuck 1 times; walked 469 m
+w1/cw30: CWPROBE RESULT cw30 seed 1 run 1: DEAD (in 'lighting the fire': you froze); 0 FAILED; stuck 0 times; walked 508 m
+w2/cw30: CWPROBE RESULT cw30 seed 1 run 1: DEAD (in 'carrying wood to the fire': the machines tore you down); 1 FAILED; stuck 0 times; walked 469 m
+w3/cw30: CWPROBE RESULT cw30 seed 1 run 1: DEAD (in 'lighting the fire': the machines tore you down); 0 FAILED; stuck 1 times; walked 512 m
+o1/cw30: CWPROBE RESULT cw30 seed 1 run 1: DEAD (in 'carrying wood to the fire': the machines tore you down); 1 FAILED; stuck 1 times; walked 472 m
+o2/cw30: CWPROBE RESULT cw30 seed 1 run 1: DEAD (in 'carrying wood to the fire': the machines tore you down); 1 FAILED; stuck 0 times; walked 464 m
+o3/cw30: CWPROBE RESULT cw30 seed 1 run 1: DEAD (in 'carrying wood to the fire': the machines tore you down); 1 FAILED; stuck 1 times; walked 488 m
