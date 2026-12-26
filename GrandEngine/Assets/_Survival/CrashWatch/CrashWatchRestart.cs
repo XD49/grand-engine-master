@@ -281,17 +281,27 @@ namespace GE.Survival.CrashWatch
         public const float StopAfterS = 2.2f;               // game seconds of the fall he sees (the old wake-up came at 2.5)
         ColdBody cb; float diedAt = -1f, nextFind; GUIStyle st;
         public static bool Down { get; private set; }     // from the moment he falls: every prompt of mine is off (the office 12-25: a search line stood beside the death line)
-        public static void Clear() { Stopped = false; Line = ""; Down = false; }
-        void OnDestroy() { if (Stopped && !CrashWatchRestart.Busy) { Time.timeScale = 1f; Clear(); } }
+        // mend 8 (12-27, the timed load runs on seed 3): one frame longer than 0.3 game s jumped over BOTH the stop (2.2 s) and the old wake-up (2.5 s):
+        // he was moved to the wake spot, his pack was emptied and a death counted before the world stood still. While he falls no frame may count
+        // for more than FallFrameS of game time, so the stop always comes first. The engine's own limit is put back as the world stops.
+        public const float FallFrameS = 0.1f; static float maxDt0 = -1f; public static int FallCaps;
+        // his fall's own clock (ColdBody.dieT, private there; read, never written): my own count began a frame or two late, and on long frames that was up to 0.67 s
+        static readonly System.Reflection.FieldInfo dieTF = typeof(ColdBody).GetField("dieT", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        public static float LastStopAt = -1f; public static bool FallClockRead => dieTF != null;
+        float FallS() { if (dieTF != null && cb) { float v = (float)dieTF.GetValue(cb); if (v >= 0f) return v; } return Time.time - diedAt + 0.25f; /* no clock to read: stop a quarter second early rather than late */ }
+        static void CapOn() { if (maxDt0 >= 0f) return; maxDt0 = Time.maximumDeltaTime; Time.maximumDeltaTime = Mathf.Min(maxDt0, FallFrameS); FallCaps++; }
+        static void CapOff() { if (maxDt0 < 0f) return; Time.maximumDeltaTime = maxDt0; maxDt0 = -1f; }
+        public static void Clear() { Stopped = false; Line = ""; Down = false; CapOff(); }
+        void OnDestroy() { CapOff(); if (Stopped && !CrashWatchRestart.Busy) { Time.timeScale = 1f; Clear(); } }
 
         void Update()
         {
             if (!CrashWatchRig.PlayOn || CrashWatchRestart.Busy) return;
             if (!cb) { if (Time.unscaledTime < nextFind) return; nextFind = Time.unscaledTime + 0.5f; cb = FindAnyObjectByType<ColdBody>(); if (!cb) return; }
-            if (diedAt < 0f) { if (cb.Dying) { diedAt = Time.time; Down = true; } return; }
-            if (!Stopped && Time.time - diedAt >= StopAfterS)
+            if (diedAt < 0f) { if (cb.Dying) { diedAt = Time.time; Down = true; CapOn(); } return; }
+            if (!Stopped && FallS() >= StopAfterS)
             {
-                Stopped = true; string cause = string.IsNullOrEmpty(cb.Cause) ? "" : $" ({cb.Cause})";
+                LastStopAt = FallS(); Stopped = true; CapOff(); string cause = string.IsNullOrEmpty(cb.Cause) ? "" : $" ({cb.Cause})";
                 Line = AutoRestart ? $"You died{cause}." : $"You died{cause}. Press Alt+R to start again."; stoppedReal = Time.unscaledTime;
                 Debug.Log($"CW death: the world stands still; the line reads: {Line}");
             }
