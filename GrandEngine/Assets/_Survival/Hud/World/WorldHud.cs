@@ -12,7 +12,6 @@ using GE.Survival.Swarm;
 using GE.Survival.WatchGaze;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace GE.Survival.Hud

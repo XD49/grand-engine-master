@@ -13,6 +13,7 @@
         "GE.Survival.One",
         "GE.Survival.Loop",
         "GE.Survival.CrashWatch",
+        "GE.Survival.Camp",
         "GE.Survival.Swarm",
         "GE.Survival.WatchGaze",
         "GE.Survival.Inventory",
