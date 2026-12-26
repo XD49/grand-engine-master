@@ -56,6 +56,29 @@ namespace GE.Survival.FireScene.Tests
             Assert.Greater(was, 0); Assert.AreEqual(was, r.Under); Assert.AreEqual(0, wrong, "cells told wrongly right after the move");
         }
 
+        // the GROUND's own window moves by whole pages (the Checker 12-27): the roof in it stays over its land, and land that comes in under a roof gets none of the snow fallen so far, land beside that roof all of it
+        [TestCase(64, 0)] [TestCase(-64, 64)]
+        public void TheRoofStaysOverItsGroundWhenTheGroundMoves(int di, int dj)
+        {
+            const int N = 257; var g = Hills(N, true); var f = new SnowField(g, 2, 12f); var him = new Vector3(64f, 0f, 64f); f.SetFocus(him); Slab(68f, 64f, 6f, 6f);
+            var far = new Vector3(di > 0 ? 145f : -15f, 0f, dj > 0 ? 100f : 64f); Slab(far.x, far.z, 6f, 6f); var r = new GroundRoof(new SnowOverhead(null)); for (int k = 0; k < 600; k++) r.Tick(f, him); int was = r.Under; Fell(f, 2);
+            Vector2 at0 = g.Origin; g.Shift(di, dj); Assert.AreEqual(di * 0.5f, g.Origin.x - at0.x, 1e-3f); for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { int oi = i + di, oj = j + dj; if (oi < 0 || oj < 0 || oi >= N || oj >= N) g.SetGenerated(i, j, 0f, 0.3f, GroundKind.FrozenSoil); }
+            f.SetFocus(him); r.Tick(f, him); int wrong = 0; var c = f.Drift.Grid.Covered; for (int j = 0; j < f.Drift.Nz; j++) for (int i = 0; i < f.Drift.Nx; i++) { float x = g.Origin.x + (f.WinX0 + i) + 0.25f, z = g.Origin.y + (f.WinZ0 + j) + 0.25f; if ((Mathf.Abs(x - 68f) < 3f && Mathf.Abs(z - 64f) < 3f) != c[j * f.Drift.Nx + i]) wrong++; }
+            Assert.Greater(was, 0); Assert.AreEqual(was, r.Under); Assert.AreEqual(0, wrong, "cells told wrongly right after the ground moved");
+            f.CatchUpSome(f.LatticeX * f.LatticeZ, 0f); Fell(f, 1); Debug.Log($"ROOF1 ground moved by {di},{dj}: under the roof near him {f.DepthAt(68f, 64f) * 100f:0.00} cm (30 before), beside it {f.DepthAt(73f, 64f) * 100f:0.00}; land that came in, 2 h of snow at once: under its roof {f.DepthAt(far.x, far.z) * 100f:0.00}, beside it {f.DepthAt(far.x, far.z + 8f) * 100f:0.00}");
+            Assert.AreEqual(0.3f, f.DepthAt(68f, 64f), 1e-4f); Assert.AreEqual(0.39f, f.DepthAt(73f, 64f), 1e-3f); Assert.AreEqual(0.3f, f.DepthAt(far.x, far.z), 1e-4f); Assert.AreEqual(0.36f, f.DepthAt(far.x, far.z + 8f), 1e-3f);
+        }
+
+        // a jump to land not known: the window's own catch-up looks at it all at once, and those answers are kept, so no cell counts as open until a second look (the Checker 12-27)
+        [Test]
+        public void AJumpKeepsWhatItLookedAt()
+        {
+            var g = Hills(401, true); var f = new SnowField(g, 2, 20f); var him = new Vector3(30f, 0f, 30f); f.SetFocus(him); Slab(160f, 150f, 6f, 6f); var r = new GroundRoof(new SnowOverhead(null)); for (int k = 0; k < 600; k++) r.Tick(f, him); Fell(f, 1);
+            him = new Vector3(150f, 0f, 150f); int far0 = r.LookedFar; long t0 = r.TicksFar; f.SetFocus(him); int asked = r.LookedFar - far0; double ms = (r.TicksFar - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; r.Tick(f, him); int under = r.Under; Fell(f, 1);
+            Debug.Log($"ROOF1 ground jump: {asked} looks in one frame, {ms:0.0} ms (in the editor, one slab in the world); {under} cells known under the roof in that frame; under it {f.DepthAt(160f, 150f) * 100f:0.00} cm, beside it {f.DepthAt(165f, 150f) * 100f:0.00}");
+            Assert.AreEqual(f.Drift.Nx * f.Drift.Nz, asked); Assert.AreEqual(36, under, 13); Assert.AreEqual(0.3f, f.DepthAt(160f, 150f), 1e-4f); Assert.AreEqual(0.36f, f.DepthAt(165f, 150f), 1e-3f);
+        }
+
         // the wind is left alone: with no snow falling a roof changes nothing, to the last bit
         [Test]
         public void TheWindBringsSnowUnderARoofAsBefore()

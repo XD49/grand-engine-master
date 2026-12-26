@@ -171,6 +171,7 @@ namespace GE.Survival.WatchBeam
             yield return Go("his place in the hull", R.HullBodyAt, 0.4f, 90f); Look(R.HullFireAt, 25f); yield return Wait(1f); Say($"the hull fire {HullKw():0.0} kW, {R.HullFireWood.Count} pieces"); yield return Still("4_hull_fire"); Count(); RoofMap();
             if (System.Environment.GetCommandLineArgs().Contains("-geMouthFire")) { yield return MouthFire(wf); yield break; }
             if (System.Environment.GetCommandLineArgs().Contains("-geRoofCost")) { yield return RoofCost(wf); yield break; }
+            if (System.Environment.GetCommandLineArgs().Contains("-geGround")) { yield return GroundWalk(wf); yield break; }
             if (System.Environment.GetCommandLineArgs().Contains("-geGridRoof")) { yield return GridRoof(wf); yield break; }
             int trip = 0; bool prints = false; var fed = new HashSet<WoodPiece>(); { var ca = System.Environment.GetCommandLineArgs(); int fi = System.Array.IndexOf(ca, "-geFeedAt"); if (fi >= 0) feedAt = ca[fi + 1].Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); }
             while (Time.time - play0 < minutes * 60f)
@@ -284,6 +285,33 @@ namespace GE.Survival.WatchBeam
                 Say(Inv($"ROOFCOST {(phase == 0 ? "a big fire in the open" : "the same fire, a lean-to over it")}: {hot} hot parts in {pieces} pieces near, {built} built of {wf.W.Pieces.Count} in the world; {frames} frames in 20 s; the looks {sum / frames:0.0000} ms a frame on the mean, {worst:0.000} ms in the worst ({worstRays} looks); {roof.Rays - rays0} looks for {asked} askings; an asking answered from the kept ones {kept * 1000:0.000} us, so {asked * kept / frames:0.0000} ms a frame more on the mean"));
             }
             Finish(0);
+        }
+        // ROOF-1, the ground: which 1 m cells round the hull count as under a roof, the snow they gather in 5 minutes of the night (what the wind lays there), what the looks cost near and far, and jumps to land not known. FORCED: the jumps
+        IEnumerator GroundWalk(WoodFireRig wf)
+        {
+            var f = O.Snow.Field; var gr = wf.GroundRoof; double per = 1000.0 / System.Diagnostics.Stopwatch.Frequency; gr.OpenFar = new List<Vector2Int>(); yield return Wait(20f); float dc = f.Data.Cell * f.K;
+            (int x, int z) CellOf(Vector3 p) => (Mathf.FloorToInt((p.x - f.Data.Origin.x) / dc), Mathf.FloorToInt((p.z - f.Data.Origin.y) / dc));
+            Vector3 Mid(int lx, int lz) { float m = (f.K - 1) * 0.5f; return new Vector3(f.Data.Origin.x + (lx * f.K + m) * f.Data.Cell, 0f, f.Data.Origin.y + (lz * f.K + m) * f.Data.Cell); }
+            bool Cov(Vector3 p) { var c = CellOf(p); return f.InWindow(c.x, c.z) && f.Drift.Grid.Covered != null && f.Drift.Grid.Covered[f.Drift.Index(c.x - f.WinX0, c.z - f.WinZ0)]; }
+            var home = R.HullBodyAt; var h0 = CellOf(home); var sb = new System.Text.StringBuilder($"cells of {dc:0.0} m, north up; # under a roof, . open, H his place in the hull\n"); var under = new List<Vector3>(); var open = new List<Vector3>();
+            for (int z = 16; z >= -16; z--) { for (int x = -16; x <= 16; x++) { var m = Mid(h0.x + x, h0.z + z); bool c = Cov(m); (c ? under : open).Add(m); sb.Append(x == 0 && z == 0 ? 'H' : c ? '#' : '.'); } sb.Append('\n'); } File.WriteAllText(Path.Combine(to, "ground.txt"), sb.ToString());
+            float Mean(List<Vector3> l) { float s = 0f; foreach (var p in l) s += f.DepthAt(p.x, p.z); return l.Count > 0 ? s / l.Count : 0f; }
+            Say(Inv($"GROUND within 16 m of his place in the hull: {under.Count} cells under a roof, {open.Count} open; in the whole window {gr.Under} of {f.Drift.Nx * f.Drift.Nz}")); if (under.Count == 0) { Finish(3); yield break; }
+            var was = under.ConvertAll(p => f.DepthAt(p.x, p.z)); float u0 = Mean(under), o0 = Mean(open); double fell0 = f.Fallen; float t0 = Time.time, told = 0f; double sum = 0, worst = 0, farSum = 0, farWorst = 0; int frames = 0, look0 = gr.Looked, far0 = gr.LookedFar;
+            while (Time.time - t0 < 300f)
+            {
+                long a = gr.Ticks, b = gr.TicksFar; yield return null; double ms = (gr.Ticks - a) * per, fm = (gr.TicksFar - b) * per; sum += ms; farSum += fm; worst = System.Math.Max(worst, ms); farWorst = System.Math.Max(farWorst, fm); frames++;
+                if (Time.time - t0 >= told) { told += 60f; float most = 0f; Vector3 mostAt = home; for (int i = 0; i < under.Count; i++) { float d = f.DepthAt(under[i].x, under[i].z) - was[i]; if (d > most) { most = d; mostAt = under[i]; } } Say(Inv($"GROUND {Time.time - t0:0} s, wind {O.Snow.Weather.WindMs:0.0} m/s: fallen {(f.Fallen - fell0) * 100:0.00} cm; under the roof {(Mean(under) - u0) * 100f:+0.00;-0.00} cm on the mean, the most {most * 100f:0.00} cm at {Flat(mostAt - home).magnitude:0.0} m from his place; open {(Mean(open) - o0) * 100f:+0.00;-0.00} cm")); }
+            }
+            Say(Inv($"GROUNDCOST at the hull, 300 s, {frames} frames: the store {sum / frames:0.0000} ms a frame on the mean, {worst:0.000} the worst, {gr.Looked - look0} looks; far ground {farSum / frames:0.0000} ms on the mean, {farWorst:0.000} the worst, {gr.LookedFar - far0} looks"));
+            var back = T.Player.transform.position; float under1 = Mean(under);
+            foreach (float far in new[] { 45f, 300f, 1000f, 0f })
+            {
+                gr.OpenFar.Clear(); var p = far == 0f ? back : back + new Vector3(far, 0f, 0f); if (far > 0f) p.y = T.Gen.Height(p.x, p.z) + 1f; int shifts = f.ShiftsTaken, l0 = gr.LookedFar; T.Player.Teleport(p, 0f); double jw = 0, js = 0; float fr = 0f; int jl = 0; float j0 = Time.time;
+                while (Time.time - j0 < 30f) { long b = gr.TicksFar; int l = gr.LookedFar; yield return null; double fm = (gr.TicksFar - b) * per; js += fm; if (fm > jw) { jw = fm; jl = gr.LookedFar - l; fr = Time.unscaledDeltaTime * 1000f; } }
+                int now = gr.OpenFarRoofedNow(out int again); Say(Inv($"GROUNDCOST FORCED jump {(far == 0f ? "back to the hull" : $"to {far:0} m east of the hull")}: the ground's window moved {f.ShiftsTaken - shifts} times; far ground {gr.LookedFar - l0} looks in 30 s, {js:0.0} ms in all, the worst frame {jw:0.00} ms for {jl} looks (that whole frame or the next {fr:0} ms); of {gr.OpenFar.Count} told open {again} looked at again 30 s later: {now} under a roof now"));
+            }
+            yield return Wait(10f); Say(Inv($"GROUND after the jumps: under the hull's roof {(Mean(under) - under1) * 100f:+0.00;-0.00} cm since he left")); Finish(0);
         }
         // the roof he builds in the play: the grid's own floor (GridFloor) over a fire in the open in the blizzard; after 30 s it falls. FORCED: no player builds this
         IEnumerator GridRoof(WoodFireRig wf)

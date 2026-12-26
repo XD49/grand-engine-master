@@ -178,8 +178,11 @@ namespace GE.Survival.FireScene
         bool Far(int lx, int lz)
         {
             var b = Base(); int wx = b.x + lx, wz = b.y + lz; byte k = Known(wx, wz); if (k != 0) return k == 2;
-            long t = System.Diagnostics.Stopwatch.GetTimestamp(); bool v = Look(lx, lz); TicksFar += System.Diagnostics.Stopwatch.GetTimestamp() - t; LookedFar++; return v; // (not kept: a slot far off would push out one near him)
+            long t = System.Diagnostics.Stopwatch.GetTimestamp(); bool v = Look(lx, lz); TicksFar += System.Diagnostics.Stopwatch.GetTimestamp() - t; LookedFar++; if (f.InWindow(lx, lz)) Keep(wx, wz, v); if (!v && OpenFar != null) OpenFar.Add(new Vector2Int(wx, wz)); return v; // kept if it lies in the window (a slot far off would push out one near him)
         }
+        // the gates: far ground told open, looked at again later (had what stands over it its colliders by then?). Null: nothing is noted
+        public System.Collections.Generic.List<Vector2Int> OpenFar;
+        public int OpenFarRoofedNow(out int looked) { looked = 0; int c = 0; var b = Base(); roof.GatherBuilt(); foreach (var w in OpenFar) { int lx = w.x - b.x, lz = w.y - b.y; if (lx < 0 || lz < 0 || lx >= f.LatticeX || lz >= f.LatticeZ) continue; looked++; if (Look(lx, lz)) c++; } return c; }
         // once a frame, after the snow has taken its step and moved its window
         public void Tick(SnowField field, Vector3 him)
         {
