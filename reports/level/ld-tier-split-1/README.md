@@ -4,11 +4,13 @@
 
 The director said: more daughters in tier 1, fewer in the higher tiers, because tier 1 has the room. I counted what fits when no rule is eased.
 
+**Counted again after the Checker's notes.** The first count measured the spacing from the wrong spot, so some daughters stood too close: 629 m on seed 1, the very same place on seed 19. Now no new daughter breaks the spacing on any seed. The places, tables and map are new.
+
 **My pick: 14 in tier 1, 6 in tier 2, 2 in tier 3, 2 in tier 4.** It is 24, and it fits on all 50 seeds.
 
 ## Weak points first
 
-1. **Tier 1 repeats itself.** It has only two types. Each stands there seven times on 38 seeds. Elsewhere The Cut stands more often, at worst 11 times on seed 44.
+1. **Tier 1 repeats itself.** It has only two types. Each stands there seven times on 45 seeds. On the other 5 it is The Cut eight times and Still Lake six.
 2. **The high tiers have no repeat raids.** Tiers 3 and 4 hold one of each type, and that one is the boss. Once she is dead, that type is gone. A player who wants a second hard raid has none.
 3. **Twelve of the 14 low ones are repeats.** They must still be worth raiding late in the game. Nothing says yet why they would be.
 4. **On 16 seeds the first eight themselves are eased.** That is as before. "Without easing" is true for the 16 new ones on every seed.
@@ -22,24 +24,24 @@ Each tier is counted alone, with no limit of six. The first eight stay where the
 
 | Tier | On all 50 seeds | On 45 of 50 | Middle seed | Best seed |
 |---|---|---|---|---|
-| **1** | **16** | **17** | 21 | 24 |
-| 2 | 7 | 8 | 10 | 15 |
+| **1** | **16** | **18** | 20 | 24 |
+| 2 | 7 | 8 | 10 | 14 |
 | 3 | 2 | 3 | 4 | 7 |
 | 4 | 2 | 2 | 4 | 6 |
-| **All together** | **29** | **33** | 36 | 42 |
+| **All together** | **30** | **32** | 36 | 41 |
 
-So the largest total without easing is 29 on every seed. 24 is well inside it, but only if most stand low.
+So the largest total without easing is 30 on every seed. 24 is well inside it, but only if most stand low.
 
 ## 2. Splits of 24
 
 | Tier 1 / 2 / 3 / 4 | Fits on | What fails |
 |---|---|---|
-| 10 / 7 / 4 / 3 (the example) | 27 seeds | Tiers 3 and 4 have no room |
-| 12 / 7 / 3 / 2 | 47 seeds | Tier 3 holds only two on seeds 7, 40 and 49 |
+| 10 / 7 / 4 / 3 (the example) | 26 seeds | Tiers 3 and 4 have no room |
+| 12 / 7 / 3 / 2 | 46 seeds | No room for the third in tier 3 on seeds 7, 8, 40 and 49 |
 | 13 / 7 / 2 / 2 | **50 seeds** | |
 | **14 / 6 / 2 / 2 (my pick)** | **50 seeds** | |
 
-Why my pick: it leans low the most clearly, as the director asked. 13 / 7 / 2 / 2 is nearly the same. Take 12 / 7 / 3 / 2 if a second raid in tier 3 matters more. Then seeds 7, 40 and 49 would take 13 / 7 / 2 / 2.
+Why my pick: it leans low the most clearly, as the director asked. 13 / 7 / 2 / 2 is nearly the same. Take 12 / 7 / 3 / 2 if a second raid in tier 3 matters more. Then seeds 7, 8, 40 and 49 would take 13 / 7 / 2 / 2.
 
 ## 3. How many of each type
 
@@ -48,50 +50,67 @@ At least one of every type stands on every seed, in every split.
 | | Today | 12 / 7 / 3 / 2 | 13 / 7 / 2 / 2 | **14 / 6 / 2 / 2** |
 |---|---|---|---|---|
 | Tier 1: The Cut, Still Lake | 3 each | 6 each | 7 and 6 | **7 each** |
-| Tier 2: Great Step, Lone Hill | 3 each | 2 and 5 | 3 and 4 | **2 and 4** |
+| Tier 2: Great Step, Lone Hill | 3 each | 2 and 5 | 3 and 4 or 5 | **2 and 4** |
 | Tier 3: Closed Bowl, Wind Gap | 3 each | 1 and 2 | 1 each | **1 each** |
 | Tier 4: White Table, Long Spur | 3 each | 1 each | 1 each | **1 each** |
 
-These are the middle seed. Great Step is short of ground: with my pick she stands only once on 7 seeds.
+These are the middle seed. Great Step is short of ground: with my pick she stands only once on 6 seeds.
 
 **Could tier 1 take a third landform?** Yes, there is room for one. I tried three, with my pick. "Fits" means The Cut and Still Lake stand five times each and the new one four times.
 
 | Third landform in tier 1 | Fits on |
 |---|---|
-| **A low ledge:** a wall behind, a drop in front | **49 seeds** |
+| **A low ledge:** a wall behind, a drop in front | **50 seeds** |
 | A low gap between two hills | 47 seeds |
 | A low lone hill | 12 seeds |
 
-I would take the ledge. It would be a ninth type. Whether she has her own boss is the director's to say. If not, she is only a raid.
+I would take the ledge. It would be a ninth kind of place, with no boss. [Its own page](../ld-ledge-1/README.md) has a picture and the splits with it.
 
 ## 4. Patrols and rail near home
 
-**I added one rule: every new daughter stands 2 km or more from home.** It costs nothing, all 50 seeds still fit. Without it, patrols near home grow by half.
+**I added one rule: every new daughter stands 2 km or more from home.** All 50 seeds still fit. The cost is small: The Cut stands eight times on 5 seeds, not 3. Without the rule, patrols near home grow by half.
 
 | Middle seed (least to most) | Today's 24 | My pick, without the 2 km | **My pick** |
 |---|---|---|---|
-| Patrolled within 1 km of home | 23 % (11 to 58) | 30 % (11 to 60) | **22 % (11 to 36)** |
-| Patrolled within 2 km of home | 31 % (18 to 47) | 45 % (22 to 58) | **31 % (22 to 43)** |
-| Patrolled in tier 1 | 28 % | 41 % | **41 %** |
+| Patrolled within 1 km of home | 23 % (11 to 58) | 31 % (11 to 75) | **22 % (11 to 36)** |
+| Patrolled within 2 km of home | 31 % (18 to 47) | 45 % (22 to 59) | **31 % (22 to 43)** |
+| Patrolled in tier 1 | 28 % | 42 % | **41 %** |
 | Patrolled of all land | 40 % | 39 % | **39 %** |
-| Nearest rail to home | 255 m | 254 m | **257 m** |
-| Seeds where the rail comes nearer than 240 m | 12 | 13 | **11** |
-| Rail in all | 110 km | 91 km | **93 km** |
-| Daughters without a rail, all 50 seeds | 42 | not counted | **22** |
+| Rail in all | 110 km | 92 km | **92 km** |
+| Daughters without a rail, all 50 seeds | 42 | 21 | **21** |
 
-The other two splits, without the 2 km:
+**The middle seed hides a change.** Against today, patrols within 2 km of home grow on 30 seeds with my pick, by up to 16 points (seed 36). They shrink on others, by up to 18. Within 1 km they grow on none.
 
-| Middle seed (least to most) | 13 / 7 / 2 / 2 | 12 / 7 / 3 / 2, 47 seeds |
+The other two splits, also with the 2 km:
+
+| Middle seed (least to most) | 13 / 7 / 2 / 2 | 12 / 7 / 3 / 2, 46 seeds |
 |---|---|---|
-| Patrolled within 1 km of home | 30 % (11 to 60) | 26 % (11 to 60) |
-| Patrolled within 2 km of home | 45 % (23 to 61) | 44 % (22 to 59) |
-| Nearest rail to home | 253 m | 253 m |
-| Seeds where the rail comes nearer than 240 m | 13 | 13 |
+| Patrolled within 1 km of home | 22 % (11 to 36) | 21 % (11 to 36) |
+| Patrolled within 2 km of home | 31 % (22 to 43) | 31 % (20 to 41) |
+| Rail in all | 95 km | 100 km |
 
-Both fit on as many seeds with the 2 km rule. I did not count their patrols and rail with it.
+A patrol circle is 800 m. That is my own guess, and every patrol number hangs on it.
 
-- **On seed 33 the rail runs right through home,** in today's 24 and in every split. It is the line to the first eight, so a split does not mend it.
-- A patrol circle is 800 m. That is my own guess, and every patrol number hangs on it.
+### The rail keeps away from home
+
+**New rule in the rail tool: no rail nearer to home than 250 m.** The tool wished for that before, but it could break it. On seed 33 the rail ran right through home.
+
+Why 250 m: it leaves a circle 500 m across for him to build in, and it costs nothing I can count. 400 m is where a daughter loses her rail. That he needs 500 m is my guess.
+
+| 50 seeds, my pick | Before | **250 m** | 400 m |
+|---|---|---|---|
+| Seeds with rail nearer than 240 m | 11 | **0** | 0 |
+| Nearest rail, worst seed | 2 m (seed 33) | **275 m** | 424 m |
+| Nearest rail, middle seed | 257 m | **294 m** | 441 m |
+| Rail in all, middle seed | 93 km | **92 km** | 92 km |
+| Seeds where the line changes | | **36** | 42 |
+| Most rail added on one seed | | **7 km** | 8 km |
+| Daughters who lose their rail | | **none** | 1 (Lone Hill, seed 32) |
+
+- On the 11 seeds it was too near, the length changes by 7 km less to 7 km more. Seed 33 gets 3 km more.
+- For today's 24 it is the same: 12 seeds before, none after. No daughter loses her rail, and the most added is 7 km.
+- I did not count whether the new lines are steeper.
+- The maps on the rules page were laid before this rule.
 
 ## 5. Seed 1 with my pick
 

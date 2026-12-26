@@ -12,7 +12,12 @@ def cands(D,off=True,types=T8):
             o.append((b,q['z'],q['x'],*q['all'][0],q['form'],q['walk']))
     return o
 dist=lambda P,Q:np.hypot(P[:,None,0]-Q[None,:,0],P[:,None,1]-Q[None,:,1])*C_
-def bad(P,Q): sp=dist(P[:,1:3],Q[:,1:3]); return np.where((P[:,None,0]//10)==(Q[None,:,0]//10),sp<1500,sp<900)
+def bad(P,Q):
+    sp=dist(P[:,3:5],Q[:,3:5])   # from square to square, as in the rules
+    return np.where((P[:,None,0]//10)==(Q[None,:,0]//10),sp<1500,sp<900)
+def ledge(H,c,z,x):   # is the level square itself on a ledge? The wall: how much higher the land is 150 m behind it. The drop: how much lower 150 m in front. Both along the best of 36 directions, each the middle of 70 degrees. m
+    g=lambda a:H[np.clip(np.round(z+150/c*np.sin(a)).astype(int),0,H.shape[0]-1),np.clip(np.round(x+150/c*np.cos(a)).astype(int),0,H.shape[1]-1)]-H[int(z),int(x)]
+    q=g(np.radians(np.arange(0,360,10))); m=np.array([q[[(i+j)%36 for j in range(-3,4)]].mean() for i in range(36)]); w=np.minimum(m,-np.roll(m,18)); i=int(w.argmax()); return float(m[i]),float(-m[(i+18)%36])
 def build(D,cand,st):
     F=np.array([(int(b),*v['spot'],*st[int(b)]) for b,v in D['J'].items()],float)
     if not cand: return None

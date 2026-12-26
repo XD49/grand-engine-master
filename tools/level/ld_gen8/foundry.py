@@ -19,7 +19,8 @@ def walkfrom(d,i,block=None):   # metres on foot from a spot, and the way back
     t,k=cross.walkdist(e); return np.where(k==1,t,np.inf),e['i']
 CLIMB=(.06,.10,.15,.25); DEEP=float(__import__('os').environ.get('DEEP',25)); RAIL=__import__('os').environ.get('RAIL','25')   # LEAD'S PICK, not decided: the rail climbs up to 25 % and starts at the gate. RAIL=6 lays the other one, at the outpost trains' grade with stations short of the daughters
 REACH=800   # how far a daughter's patrols go, m: a working figure
-HOMEGAP=250   # the rail keeps this far from home if it can, m
+HOMEGAP=250   # a soft wish, m, passing nearer costs more
+RAILHOME=float(__import__('os').environ.get('RAILHOME',250))   # the rail never comes nearer to home than this, m. 0 = the old way, only the soft wish above. The maps of 26 December (fsn34) were laid the old way
 def works(d,B,k,b,spot):   # where a daughter stands (eight.py, stand): in her place, or up to 200 m beside it when the place has no flat ground or lies too near the mother
     at,o=stand(d,b,B==b,beside(B,b),k,spot); return at or [int(v) for v in spot],o
 def linetree(d,i):   # the masts' line: from the gate to everywhere, along the ground a man can walk, but it does not mind height much and takes the open valley
@@ -80,6 +81,7 @@ def rails(d,line,ends,most):   # ONE system at the player's train grades: no met
     return down,hub,out
 def rails25(d,i,ends,most):   # from the gate to each daughter: first at 6 %, then at 10 %, with cuts and pylons of DEEP m or less. One search each, so lines that go the same way share a bed
     n,c,st,I,R,Cc,W,Gr=track(d); N=n*n*16; f=lambda i:(min(n-1,i[0]//st),min(n-1,i[1]//st)); o={}; part={}; used=np.zeros(n*n,bool); hz,hx=np.divmod(np.arange(n*n),n); hm=np.hypot((hz*st+1.5)-d['i'][0],(hx*st+1.5)-d['i'][1])*d['cell']<HOMEGAP   # a later line rides on a bed that is already there
+    if RAILHOME: q=np.hypot((hz*st+1.5)-d['i'][0],(hx*st+1.5)-d['i'][1])*d['cell']<RAILHOME+30; e=~(q[R//16]|q[Cc//16]); R,Cc,W,Gr=R[e],Cc[e],W[e],Gr[e]   # 30 m more, for the bends between two points
     for G in CLIMB:
         for K,LESS in((8,.4),(8,1),(40,.4),(40,1),(200,1)):
             if len(o)==len(ends): return o

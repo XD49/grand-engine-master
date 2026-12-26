@@ -508,3 +508,12 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - "Why not move home" on FOUNDRY-RULES-1 is counted again on the new land.
 - Decided to be NOT decided (Lead): the sleep rule and the layers of the front. Build nothing on them.
 - Still open: dip B or the deep dip. Nothing is running.
+
+
+## 26 Dec 2026, 16:00: the split counted again, the rail rule, the low ledge
+
+- The Checker was right: tier_split.py measured the spacing from the found spot. Now from the level square. No new daughter breaks it. 14/6/2/2 and 13/7/2/2 fit 50 seeds, 12/7/3/2 fits 46 (not 7, 8, 40, 49).
+- foundry.py: RAILHOME=250, the rail never comes nearer to home. No daughter loses her rail. The 50 stored maps (fsn34) are from before; RAILHOME=0 lays the old way.
+- Page reports/level/ld-ledge-1: a third kind of place in tier 1, no boss. 5/5/4 with 14/6/2/2, on all 50 seeds. THIRD=16 LEDGE=15 in tier_split_all.py.
+- LD-CROWN-1: the cliff band does not close on the land's 9.8 m grid. It needs finer ground or cliff pieces there. Nobody has decided which.
+- Open for the director: the split, and dip B or the deep dip. Nothing is running.
