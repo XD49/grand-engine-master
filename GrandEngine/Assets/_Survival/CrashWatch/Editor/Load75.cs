@@ -100,6 +100,7 @@ namespace GE.Survival.OfficeRetest5
         static Vector3 Me => W.transform.position;
         static float Top(float x, float z) => O.Valley.Ground.SurfaceHeight(x, z);
         static GE.Survival.Move.MoveBody MB => W ? W.GetComponent<GE.Survival.Move.MoveBody>() : null;
+        static GE.Survival.FireScene.NightHealth NH => Cold ? Cold.GetComponent<GE.Survival.FireScene.NightHealth>() : null;
         static float Loose(float x, float z) { var mb = MB; return mb ? mb.LooseUnder(x, z) : -1f; }
         static string P(Vector3 p) => $"({p.x:0.00}, {p.y:0.00}, {p.z:0.00})";
         static string N(float v) => v.ToString("0.####", I);
@@ -113,7 +114,7 @@ namespace GE.Survival.OfficeRetest5
             GateInput.Hold(k, false); yield return F(); GateInput.Hold(Key.LeftAlt, false); yield return F();
         }
 
-        const string Head = "frame,real,t,phase,health,warmth,wet,dying,x,y,z,groundTop,groundBorn,yOverGround,loose,grounded,teleports,falls,lastDropM,lastFallHurt,ccVelY,moveY,keyAlt,keyF5,keyF9,keyW,focus,timeScale";
+        const string Head = "frame,real,t,phase,health,warmth,wet,dying,x,y,z,groundTop,groundBorn,yOverGround,loose,grounded,teleports,falls,lastDropM,lastFallHurt,ccVelY,moveY,keyAlt,keyF5,keyF9,keyW,focus,timeScale,inFire,underKw,burnPerS,onEmbers";
         static void Begin(string name) { csv = new StringBuilder(Head + "\n"); frame = 0; phase = name; prev = null; }
         static void Save(string name) { File.WriteAllText(to + name, csv.ToString()); csv = null; }
         static void Row()
@@ -129,12 +130,13 @@ namespace GE.Survival.OfficeRetest5
                .Append(Bo(w.Grounded)).Append(',').Append(w.Teleports).Append(',').Append(mb ? mb.Falls : -1).Append(',').Append(N(mb ? mb.LastDropM : -1f)).Append(',').Append(N(mb ? mb.LastFallHurt : -1f)).Append(',')
                .Append(N(cc ? cc.velocity.y : 0f)).Append(',').Append(N(w.Move.y)).Append(',')
                .Append(Bo(kb != null && kb.leftAltKey.isPressed)).Append(',').Append(Bo(kb != null && kb.f5Key.isPressed)).Append(',').Append(Bo(kb != null && kb.f9Key.isPressed)).Append(',').Append(Bo(kb != null && kb.wKey.isPressed)).Append(',')
-               .Append(fw ? fw.GetType().Name : "none").Append(',').Append(N(Time.timeScale)).Append('\n');
+               .Append(fw ? fw.GetType().Name : "none").Append(',').Append(N(Time.timeScale)).Append(',')
+               .Append(Bo(NH && NH.InFire)).Append(',').Append(N(NH ? NH.UnderKw : -1f)).Append(',').Append(N(NH ? NH.BurnPerS : -1f)).Append(',').Append(Bo(NH && NH.OnEmbers)).Append('\n');
             if (prev != null && Mathf.Abs(v[0] - prev[0]) > 1e-4f)
             {
                 string[] nm = { "health", "warmth", "wet", "y", "groundTop", "grounded", "teleports", "falls", "lastDropM", "lastFallHurt" };
                 var ch = new List<string>(); for (int i = 0; i < v.Length; i++) if (Mathf.Abs(v[i] - prev[i]) > 1e-4f) ch.Add($"{nm[i]} {prev[i]:0.###} -> {v[i]:0.###}");
-                health.Add($"      HEALTH CHANGED, {phase}, frame {frame}, game {Time.time:0.000}: {string.Join("; ", ch)}; at {P(p)}, dying {Cold.Dying}");
+                health.Add($"      HEALTH CHANGED, {phase}, frame {frame}, game {Time.time:0.000}: {string.Join("; ", ch)}; at {P(p)}, dying {Cold.Dying}; NightHealth: in fire {(NH && NH.InFire)}, kW near the feet {(NH ? NH.UnderKw : -1f):0.00}, burn {(NH ? NH.BurnPerS : -1f):0.00}/s, on embers {(NH && NH.OnEmbers)}");
             }
             prev = v; frame++;
         }
@@ -263,6 +265,8 @@ namespace GE.Survival.OfficeRetest5
             if (part == "restart")
             {
                 Log("PART restart (the Lead's second GO): 1 = Alt+R, Alt+F5 as soon as he can be moved, Alt+F9 at once; 2 = Alt+R, Alt+F5 when he stands, walk ~3 m, Alt+F9; 3 = Alt+F5 standing, Space, Alt+F9 in the air. Three each. Health NOT held (set to 100 only at the start of each try 3, FORCED; a restart sets its own)");
+                var only = Environment.GetEnvironmentVariable("LOAD_ONLY") ?? "";
+                if (only == "R2") { for (int i = 1; i <= 3; i++) yield return Try2($"R2_restart_walk3m_{i}", 2); GateInput.End(); yield break; }
                 for (int i = 1; i <= 3; i++) yield return Try2($"R1_restart_save_load_{i}", 1);
                 for (int i = 1; i <= 3; i++) yield return Try2($"R2_restart_walk3m_{i}", 2);
                 for (int i = 1; i <= 3; i++) yield return Try2($"R3_jump_load_in_air_{i}", 3);
