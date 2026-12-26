@@ -32,7 +32,7 @@ namespace GE.Survival.Loop
         public int Stored, Gathered, CameUp;              // counts for the gate
 
         WoodFireRig rig; LoopRig loop; NightScene ns; ColdBody cold; OneRig one; ItemsRig items; LoopCraft craft; LoopHaul haul;
-        WoodPiece upNext; int upWait; float fDownAt = -1f, qDownAt = -1f; bool fHeld, qHeld; int dipRef0; int deaths0 = -1, restarts0 = -1;
+        WoodPiece upNext; int upWait; float fDownAt = -1f, qDownAt = -1f; bool fHeld, qHeld, fDid; int dipRef0; int deaths0 = -1, restarts0 = -1;
         Vector3 lastAlive; int pickA = -1; bool wasDying;
 
         public bool Ready => Inv != null && rig && rig.Ready && one != null && one.Valley != null && one.Valley.Player != null;
@@ -80,9 +80,13 @@ namespace GE.Survival.Loop
         // F-CLAIM (Lead 12-19, for Coder 4's buried box "hold F to dig"): an aimed object sets this; while it returns true, tap F
         // and hold-F (gather all, dip) do nothing here, so the object owns F
         public static System.Func<bool> FClaimed;
+        // CORE-F-1 (Lead 12-27): the core he aims at within reach owns F: no bag, ammo case or soldier answers the same hold. Beside FClaimed,
+        // not in its chain (the chain's owners put back what they found, so a claim hooked in later could be lost)
+        public static System.Func<bool> CoreClaim; public static bool CoreOwnsF => CoreClaim != null && CoreClaim();
+        public static int FActedFrame = -9; // the last frame a hold or press of F did something (bag, rifle, case, soldier): that same hold never goes on to the core
         public static bool DigitsTaken; // GUN-PLAY-2: set by LoopGun (GunPlay): the number keys pick the weapon frame, not the bar
         public static bool WoodRules; // BUILD-PLAY-1: the director's wood rules on (LoopRig.buildPlayRules: the playground first, then Survival_Loop)
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; } // AUDIT-STATICS-1: Play starts without a domain reload
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; CoreClaim = null; FActedFrame = -9; } // AUDIT-STATICS-1: Play starts without a domain reload
         public static string IdOf(WoodPiece p) => WoodRules && p.Kind == "twig" ? "kindling" : p.Kind; // BUILD-PLAY-1: kindling by name (the piece stays a "twig" to the fire)
 
         // ---------------- keys ----------------
@@ -90,9 +94,10 @@ namespace GE.Survival.Loop
         {
             var kb = Keyboard.current; if (kb == null) return;
             // F: tap = one into the inventory, hold = all of that kind in reach
-            if (FClaimed != null && FClaimed()) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
+            if (CoreOwnsF || (FClaimed != null && FClaimed())) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
             else if (kb.fKey.wasPressedThisFrame) { fDownAt = Time.time; fHeld = false; }
-            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; if (!(rig.Live != null && rig.DipStart()) && !(rig.Live != null && rig.DipRefused > dipRef0)) GatherAll(); dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
+            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; fDid = rig.Live != null && rig.DipStart(); if (!fDid && !(rig.Live != null && rig.DipRefused > dipRef0)) fDid = GatherAll() > 0; dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
+            if (!kb.fKey.isPressed) fDid = false; if (fDid) FActedFrame = Time.frameCount; // it dips or took something (a hold that did nothing still goes on to the core)
             if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fHeld) TapF(); fDownAt = -1f; rig.DipStop(); }
             // Q: tap one down, hold the armful (the fire rig's own timing)
             if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }

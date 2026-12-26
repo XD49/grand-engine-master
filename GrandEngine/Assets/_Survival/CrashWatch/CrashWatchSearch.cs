@@ -29,7 +29,7 @@ namespace GE.Survival.CrashWatch
         public int MarkersHidden { get; private set; }
         public string LastSaid { get; private set; } = "";
         public string Note { get; private set; } = "";
-        Material mat, done; System.Func<bool> fPrev; bool fHooked; int tookFrame = -1; bool needUp, laid, moving; float beganAt;
+        Material mat, done; System.Func<bool> fPrev; bool fHooked; int tookAt = -1; int tookFrame { get => tookAt; set { tookAt = value; LoopInventory.FActedFrame = value; } } bool needUp, laid, moving; float beganAt;
 
         public static void Lay(CrashWatchRig rig)
         {
@@ -199,7 +199,7 @@ namespace GE.Survival.CrashWatch
             if (!r || !r.CrashLaid || one == null) return;
             if (!laid) { if (S.hullNight && !r.HullNightLaid && !r.HullNightGivenUp && Time.time - beganAt < 40f) return; LaySpots(); if (r.HullNightLaid) r.LayPlugs(); /* 12-25: the gaps read again with the search spots guarded */ }
             if (CrashWatchDeath.Down) { if (moving && Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); moving = false; Aimed = null; HoldT = 0f; return; } // no prompt and no search while he lies dead
-            var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false;
+            var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (LoopInventory.CoreOwnsF) needUp = true;
             if (moving && (best != Aimed || !hold)) { moving = false; if (Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); }
             if (best != Aimed) HoldT = 0f; Aimed = best;
             if (Aimed == null || !hold || needUp) { HoldT = 0f; return; }

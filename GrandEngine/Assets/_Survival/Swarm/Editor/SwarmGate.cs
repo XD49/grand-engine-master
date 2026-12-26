@@ -1383,10 +1383,13 @@ namespace GE.Survival.Swarm.EditorTools
             rig.Clear(); var core = slp.transform.position + Vector3.up * S.blockM.y * 0.55f + slp.transform.forward * (S.blockM.z * 0.5f);
             var at = core + slp.transform.forward * 1.6f; at.y = host.Ground.SurfaceHeight(at.x, at.z); pl.Place(at + Vector3.up * 0.1f, 0f); yield return Frames(4);
             yield return GateInput.LookAt(fc, core, 1f, 60); yield return Frames(4);
-            string word = W.LastSay; bool aimed = slp.Aimed;
+            // CORE-F-1: the word is read where he reads it, off the one HUD as it is drawn; the real F is held, and the bag must say and take nothing in it
+            var hud = Object.FindAnyObjectByType<GE.Survival.Hud.GameHud>(); string OnHud(string part) { if (hud) foreach (var n in hud.OnScreen) if (n == part) return hud.Written(part); return ""; }
+            string word = OnHud(GE.Survival.Hud.HudParts.PromptWord), key = OnHud(GE.Survival.Hud.HudParts.PromptKey); bool aimed = slp.Aimed; var bag = Object.FindAnyObjectByType<GE.Survival.Loop.LoopInventory>();
             yield return Shot("c5_take_word", null, null);
-            SwarmSleeper.GateTake = true; float th = Time.time; while (!slp.Taken && Time.time - th < 4f) yield return null; SwarmSleeper.GateTake = false;
-            Check(aimed && word == "the core: hold F to take it" && slp.Taken, $"C3: the take: aimed {aimed}, the word \"{word}\", taken {slp.Taken} after holding {Time.time - th:0.0} s");
+            float th = Time.time; while (W.SayNow != "" && Time.time - th < 6f) yield return null; int got0 = bag.Stored + bag.Gathered + W.Hands.Count; string says = ""; th = Time.time; GateInput.Hold(UnityEngine.InputSystem.Key.F, true);
+            while (!slp.Taken && Time.time - th < 4f) { if (W.SayNow != "") says = W.SayNow; yield return null; } float held = Time.time - th; GateInput.Hold(UnityEngine.InputSystem.Key.F, false); yield return Frames(4); if (W.SayNow != "") says = W.SayNow; int got1 = bag.Stored + bag.Gathered + W.Hands.Count;
+            Check(aimed && key == "F" && word == "hold to take the core" && slp.Taken && says == "" && got1 == got0, $"C3: the take: aimed {aimed}, drawn on the HUD \"{key} {word}\", taken {slp.Taken} after F held {held:0.0} s; the bag said \"{says}\" and took {got1 - got0} in it");
             yield return Frames(3); yield return Shot("c6_carried", pl.transform.position + pl.transform.forward * -3.5f + Vector3.up * 2.2f + pl.transform.right * 1.5f, pl.transform.position + Vector3.up * 1.2f);
 
             // C4. the carry: run east; carried pulses slow down and call the swarm; at 150 m the core goes dark and the swarm loses him

@@ -116,7 +116,7 @@ namespace GE.Survival.Camp
                 if (b.Searched || (b.At - me).sqrMagnitude > S.reachM * S.reachM) continue;
                 float a = Vector3.Angle(cam.transform.forward, b.At + Vector3.up * 0.3f - cam.transform.position); if (a < bestA) { bestA = a; best = b; }
             }
-            var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (needUp) hold = false;
+            var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false; else if (GE.Survival.Loop.LoopInventory.CoreOwnsF) needUp = true; if (needUp) hold = false;
             if (moving && (best != Aimed || best == null || !hold)) { moving = false; Searching(Aimed != null ? Aimed.At : me, S.searchHoldS, -1f); }
             if (best != Aimed) SearchT = 0f;
             Aimed = best; if (best == null) return;
@@ -127,7 +127,7 @@ namespace GE.Survival.Camp
         }
         public int SearchBody(Body b)
         {
-            if (b == null || b.Searched) return 0;
+            if (b == null || b.Searched) return 0; GE.Survival.Loop.LoopInventory.FActedFrame = Time.frameCount;
             if (Finds != null)
             {
                 SearchT = 0f; needUp = true; moving = false; bool empty = Finds(b, out int n, out string say); Sfx.Play("pickup_rustle", b.At, 1f, 0.8f); if (rig) rig.Say(say, 4f); quietTill = Time.time + 3f;

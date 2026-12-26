@@ -47,7 +47,7 @@ namespace GE.Survival.CrashWatch
         public readonly List<WoodAxe.Standing> Stand = new List<WoodAxe.Standing>();
         public Vector3 StandAt { get; private set; }
         public string StandNote { get; private set; } = "";
-        float bedVolWas = 0.9f; int routeNow, wp; public int Cues { get; private set; } bool standDone; float standNext; int standTries, standRays; int tookFrame = -1; System.Func<bool> fPrev; bool fHooked; Material caseMat; float strongT; int dragsWas = -1;
+        float bedVolWas = 0.9f; int routeNow, wp; public int Cues { get; private set; } bool standDone; float standNext; int standTries, standRays; int tookAt = -1; int tookFrame { get => tookAt; set { tookAt = value; LoopInventory.FActedFrame = value; } } System.Func<bool> fPrev; bool fHooked; Material caseMat; float strongT; int dragsWas = -1;
 
         // the Level Designer's plan (LD-CRASH-3 update 5, plan metres from the wake spot): routes and ammo places
         public static readonly Vector2[][] Routes =
@@ -462,7 +462,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!r || !r.CrashLaid || one == null) return;
             GunTick(); SleeperBoxTick();
-            var kb = Keyboard.current; if (kb != null && kb.fKey.wasPressedThisFrame) { if (RifleInReach()) TakeRifle(); else { var c = CaseInReach(); if (c != null) TakeCase(c); } }
+            var kb = Keyboard.current; if (kb != null && kb.fKey.wasPressedThisFrame) { if (RifleInReach()) TakeRifle(); else if (!LoopInventory.CoreOwnsF) { var c = CaseInReach(); if (c != null) TakeCase(c); } }
             PatrolTick(); StandTick();
         }
 

@@ -89,8 +89,16 @@ namespace GE.Survival.Swarm
         // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play:
         // the last wave's cueUntil held the next Play's first cues back
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; WatcherRaid = false; Beat = null; Blasted = null; }
-        void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); }
+        static void ResetStatics() { All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; WatcherRaid = false; Beat = null; Blasted = null; tookHeld = false; }
+        void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); GE.Survival.Loop.LoopInventory.CoreClaim = OwnsF; }
+        // CORE-F-1: F is the core's while one is aimed at within reach, and after the take until he lets go of the key
+        static bool tookHeld; int aimFrame = -9; bool needUp;
+        static bool OwnsF()
+        {
+            if (tookHeld) { var kb = Keyboard.current; if (kb != null && kb.fKey.isPressed) return true; tookHeld = false; }
+            foreach (var s in All) if (s && !s.Taken && s.Aimed && s.aimFrame >= Time.frameCount - 1) return true;
+            return false;
+        }
         // SWARM-5: a scene saved with the old defaults (200 alive, 600 in all, waves 4-40, groups of 12) gets the new ones; a value
         // someone set by hand stays (the scene file is not touched)
         [SerializeField, HideInInspector] int swarm5, swarm5b;
@@ -339,11 +347,13 @@ namespace GE.Survival.Swarm
             var cam = rig.Host.Camera ? rig.Host.Camera.transform : null; if (!cam) return;
             var d = core.position - pl.position; d.y = 0f; var cf = cam.forward; cf.y = 0f; var tc = core.position - cam.position; tc.y = 0f;
             if (d.magnitude > S.takeM || Vector3.Angle(cf, tc) > S.takeDeg) { TakeHold = 0f; return; }
-            Aimed = true; var kb = Keyboard.current; bool hold = (kb != null && kb.fKey.isPressed) || GateTake;
+            Aimed = true; aimFrame = Time.frameCount; var kb = Keyboard.current; bool key = kb != null && kb.fKey.isPressed;
+            if (!key) needUp = false; else if (GE.Survival.Loop.LoopInventory.FActedFrame >= Time.frameCount - 1) needUp = true; // this hold did something already: a new one takes the core
+            bool hold = (key && !needUp) || GateTake;
             var say = GE.Survival.Core.OldHud.Off ? null : fire; // the top-line word, as the buried box and the frozen soldier; the one HUD has its own prompt for it
             if (!hold) { TakeHold = 0f; if (say) say.Say("the core: hold F to take it", 0.3f); return; }
             TakeHold += Time.deltaTime; if (say) say.Say("prying it loose...", 0.3f);
-            if (TakeHold >= S.takeHoldS) TakeNow(pl);
+            if (TakeHold >= S.takeHoldS) { tookHeld = key; TakeNow(pl); }
         }
         public static bool GateTake;
         public void TakeNow(Transform pl)

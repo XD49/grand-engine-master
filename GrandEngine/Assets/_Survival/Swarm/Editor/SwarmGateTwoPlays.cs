@@ -150,7 +150,7 @@ namespace GE.Survival.Swarm.EditorTools
                 "TWO5: Play 1's raid did what a raid does (a wave with its cue, a breaker, a wind-up, the blast): not two empty raids");
         }
         static readonly string[] LoopOwn = { "LoopGun.GateTrigger", "LoopGun.GateAim", "LoopGun.GateReload", "GridBuild.GateTurn", "GridBuild.GateB", "GridBuild.GateLeft", "GridBuild.GateRight", "LoopCraft.ExtraStrikes",
-            "LoopInventory.OldBarSpawn", "LoopInventory.StillMode", "LoopInventory.StillCam", "LoopInventory.FClaimed", "LoopInventory.WoodRules", "WoodFire.NameHook" };
+            "LoopInventory.OldBarSpawn", "LoopInventory.StillMode", "LoopInventory.StillCam", "LoopInventory.FClaimed", "LoopInventory.CoreClaim", "LoopInventory.FActedFrame", "LoopInventory.WoodRules", "WoodFire.NameHook" };
         static bool Own(string key) => key.StartsWith("GE.Survival.Swarm.") || key.StartsWith("GE.Survival.Core.BreakCells.") || LoopOwn.Any(o => key.EndsWith("." + o));
 
         static Dictionary<string, string> Statics()
