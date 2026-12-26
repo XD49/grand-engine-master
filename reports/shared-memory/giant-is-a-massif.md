@@ -19,3 +19,5 @@ Director, 25 Dec 2026: "maybe we need to redesign how giant are made. We might n
 **25 Dec ~16:50, director on LD-GIANT-2:** "I like the looks of it. I like that we have flat plain pocket in the world now." Dislikes that the flat pocket faces away from the start ("we have to walk around it"). The massif LOOK is liked; pockets must open towards the start (ordered).
 
 **26 Dec ~03:40 DECIDED (director, on card ld-world-1, picture "The mountain from the start, last version and now"):** "I like the last version more." The crown keeps the LAST VERSION: a clear peak with the dip beside it. The filled dip (choice A, a flat block) is rejected; the Lead's pick of saddle B is withdrawn. Do not flatten the top again.
+
+**26 Dec DECIDED (director): "Deep dip"** -> the crown keeps the deep dip beside the peak; dip B is dropped; the 50 study lands and counts stand. Still open: how the cliff band closes the top on the coarse grid (finer ground or cliff pieces).
