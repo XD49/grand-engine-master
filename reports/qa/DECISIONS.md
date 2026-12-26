@@ -9,6 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Swimming and current, "I agree with all": wade to the waist, swim deeper than about the chest. Swimming costs stamina; empty = he goes under and loses health. In water he is fully wet at once, and cold is the real killer. A river moves everything in it (him, logs, bodies, loot, machines), stronger in the middle; past the knee it drags him, past the waist it can take him off his feet. No shooting while swimming. He cannot swim with a log or a core. Machines do not swim; the current carries small ones away. Being pulled under the ice is out for now. Not decided: whether a core sinks or floats, and every number. | swimming-and-current, park add 353 |
+| Order (the Lead, reversible): water step A before the first play (he floats and swims at the surface, never under). Stamina, drowning, current, carrying and the ice edge come after. | park add 355, swimming-and-current |
 | Worn clothes, two guns and the tool weigh nothing. Only metal and stone blocks are heavy on purpose. "Yes to all ABC", 23 Dec. | inventory-direction-12-16 |
 | Away plan for 2 to 3 days approved: first the combined world, clean on five seeds, with the foundry map study, the two sides in Blender and the corpse count; then crafting on paper only; then kit pieces and one daughter study. Nothing is merged that the Checker has not passed. | park add 308 |
 | Crafting and gear wait for the combined world. No crafting code, not even in a playground. | park add 307, one-combiner-mechanics-elsewhere |
