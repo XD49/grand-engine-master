@@ -37,3 +37,5 @@ metadata:
 - The walled compound is about 250 m across (low daughters, tiers 1 and 2, wide ground).
 - HIGH daughters (Lead reads this as tiers 3 and 4, steep ground) are a FORTRESS from the same blocks: tight, stacked, stepped up the slope. Still a working foundry with rail loading and security.
 - Lead's reading, not yet his word: steep landforms (Lone Hill, Wind Gap) take the fortress form instead of cut steps. Ordered: one fortress layout from Art; LD-FORTRESS-1 (footprint, slope rule, counts).
+
+**26 Dec DECIDED (director):** compound or fortress is picked by the TERRAIN, not the tier: "It depend on the terrain available.. if tier 3/4 have more place that slope but can work then we can change the rule to build on slope too". Lone Hill and Wind Gap take the fortress form: "Yes". He asks: "Should we allow building in slope too ? Cannwe discuss ideas for this ?" -> OPEN, in discussion (Lead gave options 26 Dec; older open trap: level vs stilts, foundation-terrain-decisions).
