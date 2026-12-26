@@ -1,4 +1,24 @@
-# Check: SYS-POSTS-1, posts that stand in the ground, and the foundation block later
+# Check: SYS-POSTS-1 mended, posts that stand in the ground
+
+**PASS.** All eight notes are mended, in the page, the script and the picture.
+
+Checked 26 Dec 2026: `4cde3d5e4`, the page, the picture and `posts.py` (run again). Park read to add 429.
+
+1. **One small thing is left.** Weak point 2 and question 3 tell the director that long posts get weaker than the rule of 20 Dec. The ground does the same: on bare rock and ice the reach goes from 3 today to 1. Only the picture says "today it is 3 everywhere". Question 2 should say that this is a change too.
+
+Holds up:
+- The deepest floors are 10.1, 7.2 and 5.5 m in the table and the script, and 10 and about 7 m in the picture.
+- The free foot keeps a 1 m wall at one piece and 3 sticks. The post sticks 24, 36 and 42 come out of the script.
+- 16 of 36 pieces falling at reach 1 is said. So are the two columns side by side.
+- A post that is not in the ground is now question 2, with the stricter way named.
+
+Not proved: nothing was run in Unity. LD's count of 25, 35 and 45 degrees is still not on main.
+
+---
+
+## Older check
+
+### Check: SYS-POSTS-1, posts that stand in the ground, and the foundation block later
 
 **PASS WITH NOTES.** The rule fits the crumbling floor in most cases, but one table row is worked out wrongly and three effects of the rule are not said. Mend notes 1 to 4 before the director reads it.
 
