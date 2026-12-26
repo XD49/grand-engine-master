@@ -1,6 +1,10 @@
 # CRIB-1: the crib test and the "pop over 3 cm"
 
-**Seed 4 is NOT green and the new count is NOT accepted (the Lead, 27 December), until the Lead has judged the two answers below.** Both runs are in.
+**The Lead's ruling (27 December): the new count stays and the limit stays 3 cm; 2.5 is not built. Seed 4 is still NOT green.** It may count green when the Checker has read d2c64f9e0 and agrees
+that the second rise is not a push out, and when the third rise (85.5 s) has the same print of what the others did (being run). If nothing fell beside that one, seed 4 stays not green.
+**What the test no longer catches:** a push out of less than 3.0 cm after a clean tip (the old way caught it from 1 mm); and one lift that gets inside another piece on its way: it loses the part before, so 5.8 cm can pass.
+**Seed 4 passes with a seesaw in it:** branch 30 tips up 2.6 to 2.7 cm in 0.68 s, twice, which a player may see. The Lead's reason: it is weight moving, not wood thrown out of other wood.
+**Open, for later:** why branches 28 and 30 go up and down against each other three times in 90 s. A pile that never comes to rest costs frames.
 
 1. **Branch 30's second rise is quick, and a player could see it.** 2.6 cm at its middle in 0.68 s (48.66 to 49.34 s). It is one end that comes up, about 5 cm; the other lies still. At most 0.3 cm of it is inside another piece.
    Just before, the same end had dropped about 7 cm in 0.4 s. **It is not alone:** in the same 0.68 s branch 28 came down 2.8 cm, branch 23 1.6 and log 20 0.6. Before and after it, when branch 30 sinks 3.9 cm, branch 28 goes UP 2.4 and 3.0 cm.
@@ -8,7 +12,7 @@
    For scale, its first rise: 5.4 cm while 21 others moved, branch 28 and 23 down 22.7 and 20.8. (`facts/branch30.txt`)
 2. **The old known pop (62cea2067) is still red with the new count,** on seeds 1, 2 and 3, with the same numbers both ways: 4.2, 4.0 and 8.6 cm. Seeds 4 and 5 are green both ways. (`facts/old_pop_new_count.txt`)
 
-**A limit that would catch the second rise: 2.5 cm in place of 3.** The new count gives it 2.7. Its price: seed 2 goes red too, on branch 22 (2.8 cm at 3.3 min, passed today without its name), unless its name covers that as well. The next highest is twig 4 of seed 4 (2.0). And it is chosen after seeing this one number, so it would need new piles to prove it. Not built; the 3 cm stays.
+**A limit that would catch the second rise: 2.5 cm in place of 3.** The new count gives it 2.7. Its price: seed 2 goes red too, on branch 22 (2.8 cm at 3.3 min, passed today without its name), unless its name covers that as well. The next highest is twig 4 of seed 4 (2.0). And it is chosen after seeing this one number, so it would need new piles to prove it. The Lead: not built, the 3 cm stays.
 
 Branch `survival/crib-1`. The stricter rule the Lead asked for is built. **Newest: with the count built on 12-27 the test passes on all five seeds (next part), but see
 above.** Before that count, and everywhere further down: it hid no real push out, but the test was red. Seed 1 was
@@ -16,8 +20,8 @@ green, and seeds 2 and 4, green before, are red. The Lead keeps the strict rule 
 both settle (26 December). They get two named exceptions. Run at 8bd44266b: **seed 2 is green by its name, seed 4 is still red**, now for another
 reason (point 0). Seeds 1, 3 and 5 are green, and all 72 real push outs are still caught. The tables further down are without the exceptions. The game is not changed.
 
-## The new count, run (8f680492f, 27 December): the test passes on all five seeds, 72 of 72 push outs caught, NOT ACCEPTED yet
-The Checker has read it (pass with notes); the Lead decides on the two answers above. One run, wood at x1. Every line is in `facts/new_count.txt`; 22 of 22 tests pass.
+## The new count, run (8f680492f, 27 December): the test passes on all five seeds, 72 of 72 push outs caught; the count stays, seed 4 not green yet
+The Checker has read it (pass with notes); the Lead's ruling stands at the top. One run, wood at x1. Every line is in `facts/new_count.txt`; 22 of 22 tests pass.
 
 What is weak in it:
 - **Branch 30 (seed 4) passes by 3 mm, and that is not taken as green:** the new count gives 2.7 cm, the limit is 3. **It rose twice, and nobody has judged the second rise**
