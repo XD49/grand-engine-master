@@ -1,4 +1,47 @@
-# Check: HULL-CAM-1, the page mends (Coder 5)
+# Check: HULL-CAM-1 round 4, walking by keys and the fast turn (Coder 5)
+
+**PASS WITH NOTES for the page. The camera is still not ready to merge.** The tables match the logs. Three things in the logs are not on the page.
+
+Checked at `d98e38068` (`survival/hull-cam-1-r2`), 26 Dec, park read to add 409: the page r4-1 to r4-7, the probe code and all five logs. Only the probe changed, not the camera. There are no stills in this round, and I ran no Unity.
+
+1. **On a real walk the camera changes shoulder sooner than its own 1.5 s hold: after 1.2 s on seed 1 and 1.3 s on seed 2.**
+   - The table shows both numbers, but the page does not say what they mean.
+   - Round 3 of the same page (r3-12) says the next change "was never nearer than 1.5 s". That was with him moved by the test. It no longer holds.
+   - The likely reason is known: when the roof is lost, the shoulder goes back at once, past the hold (`FollowCameraClip.cs:320`).
+2. **The walk tests less than its name says.** Three times out and in was done in full on seed 2 only.
+   - Seed 4: he never came back to his hull place, and the roof changed only once. After the first way out he was not under the roof again.
+   - Seed 3, round 3 on: one way out and one way in, then twice 20 s standing still near his hull place.
+   - Seed 3, round 2: its 8.48 s blocked include 20 s legs in which he did not arrive. So it says little about walking.
+   - Seed 5 came all the way in once of three.
+3. **"Better in 9 of the 10 pairs" rests on uneven pairs.** On three of the nine the two runs had very different frame counts:
+
+   | Pair | Round 3 on | Round 2 |
+   |---|---|---|
+   | Seed 2, 360 deg/s | 23 frames | 98 |
+   | Seed 3, 360 deg/s | 19 | 73 |
+   | Seed 4, 720 deg/s | 112 | 20 |
+
+   The page names the first two as weak for round 3, but not that round 2 had four times the frames. It does not name seed 4. Six pairs are fair, and round 3 is better in all six.
+4. **"Round 3 is the same or better" in r4-1 is true at 360 deg/s only.** At 720 deg/s a wall stands between his head and the camera for 0.24 s on seed 2, against 0.22 s in round 2. Seeds 4 and 5 have 0.05 and 0.08 s. The page gives no wall times at 720 deg/s.
+5. **What stops him is not known, and it may be more than the probe's straight line.** On seed 1 the first and third ways out arrive and the second stops 4.9 m short, in both forms. On this walk the swarm is also near him. If the hull or its berm holds a player who presses W, that is a bug of its own.
+
+**Holds up:**
+- Every number in the two tables, and the 0.31, 0.27 and 0.07 s against 0.52, 0.31 and 0.13 s.
+- Seed 1, about 0.55 s with a wall between on the walk, in both forms.
+- The forced health and warmth: 0 to 886 frames, said in each line.
+- The page says itself that it is one run a seed, and that no line judges.
+
+**Not proved:** the look-through mend alone on `survival/sleeper-1`, aiming from the left shoulder, a built shelter, an overhang, the climb parts after the meter.
+
+**For the Lead:**
+- In a fast mouse turn the wall covers part of the picture for up to about a quarter of a second at a time, on three of five seeds. Round 3 makes it shorter and does not end it. Whether that is good enough is the director's to say.
+- Who looks at what stops him in the hull mouth (note 5)?
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1, the page mends (Coder 5)
 
 **PASS for the page. The camera is still not ready to merge.** All five notes of the check `a19ea02ae` are worked in.
 
