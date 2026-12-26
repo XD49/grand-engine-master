@@ -159,7 +159,7 @@ namespace GE.Survival.OfficeRetest5
             Log($"sleeper 1 (the nearest) at ({sleeper.x:0.0}, {sleeper.y:0.0}); MinWalkIce {GroundData.MinWalkIce} m (thinner ice is open water: he walks on the bed)");
             Bodies();
             Corridor();
-            if (part == "map") yield break;
+            if (part == "map") { Line(); yield break; }
             GateInput.Begin();
             double go = EditorApplication.timeSinceStartup + 8;
             while (EditorApplication.timeSinceStartup < go) yield return null;
