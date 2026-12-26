@@ -1,4 +1,32 @@
-# Check: FOUNDRY-RULES-1, counted again at 35 degrees and 14/6/2/2 (Level Designer)
+# Check: FOUNDRY-RULES-1 on the new placement, with two maps (Level Designer)
+
+**PASS WITH NOTES.** The tables add up and the mended rules hold in the stored runs. Two things about the page itself need a line.
+
+Checked at `b240cb013`, 27 Dec, park read to add 462. I opened both maps and counted from the stored runs. Study land, not the game.
+
+1. **The tier order is not on the page.** I count the same as the Lead has from the Level Designer: the first daughters of tiers 1, 2 and 3 come in order from home on 9 of 49 seeds. The nearest one of each tier does come in order on all 49. A rule and two maps are already ordered (add 462).
+2. **Line 32 does not fit weak point 1.** It says "One without rail is crippled". 14 daughters without rail run, because they are the only one of their type. The other 25 are crippled. The ruling allows it (add 446), but the line should say it.
+3. **The rail map ends some lines short of the daughter.** On seed 29 several stop beside her marker. If that is the drawing only, say so.
+4. Line 5 is still half open on 5 seeds, and rail 250 m from home is still not confirmed by the director. The page says both.
+
+## Holds up
+
+- 1176 daughters: no two of a tier nearer than 1531 m, no others nearer than 921 m.
+- No rail: 39 on 25 seeds. Two seeds have three, ten have two, thirteen have one. 14 are the only one of their type.
+- 25 % lines on 47 of 49 seeds. The rail table adds up to 1176.
+- 123 on weaker ground, 157 fortresses, 532 walls over a river bed, 386 of them The Cut.
+- The nearest Still Lake is farther than the nearest Closed Bowl on 16 seeds.
+- The page names the old version that must not be used, and marks what was not counted again.
+
+## Not checked
+
+The posts, the wall climbs, the slope under the walls inside the fortresses, and every line marked "old count".
+
+---
+
+## Older check
+
+### Check: FOUNDRY-RULES-1, counted again at 35 degrees and 14/6/2/2 (Level Designer)
 
 **PASS WITH NOTES.** The new numbers are right, and the page names its own broken rules first. Two lines say more than the count shows, and one decided rule is marked as only ours.
 

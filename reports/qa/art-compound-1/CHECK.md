@@ -1,4 +1,12 @@
-# Check: ART-COMPOUND-1, fifth version: modules that connect by rule (Art)
+# Check: ART-COMPOUND-1, the five page mends (c68ed88d1) (Art)
+
+**PASS.** All five notes of my last check that asked for a page change are mended, and the new lines match what I ran. Text only, 27 Dec.
+
+---
+
+## Older check
+
+### Check: ART-COMPOUND-1, fifth version: modules that connect by rule (Art)
 
 **PASS WITH NOTES.** What the Lead ordered is there: a rule in plain words, three variants of three stations, three mixed layouts, eye views. Every number I ran comes out. My nine notes on version 4 are mended.
 

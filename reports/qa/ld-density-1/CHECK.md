@@ -1,4 +1,36 @@
-# Check: LD-DENSITY-1, 16, 24 or 32 daughters and the other landmarks
+# Check: LD-DENSITY-1, round two: the corrected walks and the spread landmarks (Level Designer)
+
+**PASS WITH NOTES.** The walk numbers now hold. I counted them again from the stored walks with my own code. But the page does not say that the walk up gained nothing, and it does not compare itself with the director's own number for how often something is in sight.
+
+Checked at `fab109ff1`, 27 Dec, park read to add 462. I opened all four pictures. I used the stored runs behind the page; I did not build the lands again. Study land, not the game.
+
+1. **The walk up did not get better.** For the 49 walks up, the middle longest stretch with nothing is 19.3 minutes before, 20.9 when things are moved, and 19.3 with the 12 wrecks. 41 % of them still have more than 20 minutes. The whole gain is on the five walks outward: 25.4 to 15.0 minutes. The page gives only the two kinds together.
+2. **One walk went from 5 to 49 minutes.** It is the walk up on seed 36. The page gives the 49 but not the 5. Ten walks lose more than 10 minutes, and five of the seven worst are walks up.
+3. **More wrecks do not mend the worst walk.** With 48 wrecks it is still 49 minutes. Walks with more than 20 minutes of nothing go 30, 19, 15, 11 % for 12, 24, 36 and 48 wrecks. The table under pick 3 shows only the middle walk.
+4. **A decided number is missing.** "Something he can explore is in sight about 60 to 70% of the time, and there is empty nature too" (DECISIONS.md, from beat-rule-and-terrain-v2-12-14). By my count he is within 400 m of a landmark for 15 % of a walk before and 34 % after. That is not the same as in sight, and small things are not in it. The page should say how the two fit.
+5. **Moving alone made 55 of 294 walks worse and 128 better.** The page gives only the end result, 28 worse.
+6. **"Within 400 m" is measured from a daughter's middle.** That is about 275 m from her wall. The page says "from her wall" for pairs only. Measured from the wall, the middle stretch after is 14 minutes, not 16.
+7. **"Within 150 m, so also seen in fog" is too low for daughters,** for the same reason: he would stand about 25 m from her wall. For the fog row the Lead ordered, my rough count with 135 m from the wall: the middle stretch is 38 minutes before, which is the whole walk, and 27 after. 27 % of walks then pass nothing.
+8. **The walk strip is average for 24 only.** With 16 it shows 0 %, where the average is 21 %. With 32 it shows 54 %, where the average is 38 %. So the picture makes the difference look bigger than the table does.
+9. **"The full count is clean" is a little wide.** The test lets a walk move up to 100 m in 10 m of walking. Five spots still go too fast, the worst 192 m in 23 seconds (seed 48, out 1). By my reckoning that is about a minute at most, so no table changes.
+
+## Holds up
+
+- The stored runs are the ones on the page: 98 of 98.
+- Longest stretch 24, 20, 16 minutes. Over 20 minutes: 63, 50, 30 %. My own rougher count gives 24.5, 20.3, 15.7 and 64, 51, 30 %.
+- 12 running, 6 crippled, 6 dead on all 49 seeds, at 6.1, 5.7 and 3.3 km. The nearest daughter is The Cut and runs on every seed.
+- The rows I compared of the two spread tables and the 16, 24, 32 table match numbers.json.
+- My notes on the first version are mended: the order of the states, the rail rule, the boss, the split, Valheim, "ridges hide her".
+
+## Not checked
+
+The free sight, the patrol table on the walks beyond its summary, the wreck places on the ground, "43 of the 49 do better", and the page's Valheim and Factorio lines again.
+
+---
+
+## Older check
+
+### Check: LD-DENSITY-1, 16, 24 or 32 daughters and the other landmarks
 
 **CORRECTION, 26 Dec: my pass no longer covers any number "on a walk".** The Level Designer found the fault and I confirmed it. In `density_count.py` line 18, a cell that needs the hands gets time 0, so the walk jumps. In the stored runs behind the page at least 154 of 294 walks jump. My check missed this. I compared the page with the tool's output and did not test the walk itself.
 
