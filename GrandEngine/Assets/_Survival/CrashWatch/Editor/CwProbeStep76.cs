@@ -87,6 +87,17 @@ namespace GE.Survival.CrashWatch.EditorTools
             pressTooFar76 = ax && ax.WoodTooFar(); bool? other = (DigV76("AxeOtherTarget") as System.Func<bool>)?.Invoke();
             pressNote76 = $"{Cross76()}; {(pressTree76 ? $"a standing tree under the crosshair, its trunk {pressTreeFlat76:0.00} m flat" : "NO standing tree under the crosshair (within 30 m)")}; {Arc76()}; the game's WoodTooFar() {pressTooFar76}; the dig rig's AxeOtherTarget() {(other.HasValue ? other.Value.ToString() : "not set")}";
         }
+        // the Lead 12-26: the camp fire burns him when a walk from the restart spot goes into it; every cw63 run logs each spell in a flame or on embers
+        static bool burnWas76; static float burnT76, burnLost76;
+        static void Burn76()
+        {
+            var cold = Object.FindAnyObjectByType<ColdBody>(); var nh = cold ? cold.GetComponent<NightHealth>() : null; if (!nh) { burnWas76 = false; return; }
+            bool on = nh.InFire || nh.OnEmbers || nh.BurnPerS > 0f;
+            if (on && !burnWas76) { burnT76 = Time.time; burnLost76 = 0f; Say($"  BURN: he stands in the fire from game {Time.time:0.000} at {Me76}: in a flame {nh.InFire}, on embers {nh.OnEmbers}, {nh.UnderKw:0.0} kW near the feet, burn {nh.BurnPerS:0.00}/s{(hold63 ? " (health held at 100: FORCED)" : "")}"); }
+            if (on) burnLost76 += nh.BurnPerS * Time.deltaTime;
+            if (!on && burnWas76) Say($"  BURN: out of the fire at game {Time.time:0.000} after {Time.time - burnT76:0.00} s, at {Me76}; the burn would take {burnLost76:0.0} health");
+            burnWas76 = on;
+        }
         static int arcAtPress76, tries76;
         public static bool only2_76;
         static IEnumerator Aim76(Vector3 at, bool yawOnly = false)

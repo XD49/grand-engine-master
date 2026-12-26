@@ -31,7 +31,7 @@ Run 2 logs NightHealth every frame. Every one of the 210 health drops in try 2 h
 - `burn 10.00/s`
 - `on embers False`
 
-The drops start about 1.1 m into the walk, at about (6.60, −127.95). They stop when the load moves him out. After that, health climbs again.
+The drops start about 2.1 m into the walk, at about (6.60, −127.95). They stop when the load moves him out. After that, health climbs again.
 
 This is the fire's burn rule working as written. It is not a load or fall fault. He walked into the fire because the test held W from the restart facing.
 
