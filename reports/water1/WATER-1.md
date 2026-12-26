@@ -1,5 +1,7 @@
 # WATER-1, step 1: what the game knows about water, and the plan
 
+**Since this page was written:** the Lead cut the work in two. Step A (he swims, never walks under water) is built: see [STEP-A.md](STEP-A.md). Step B is all the rest below. The numbers come from `reports/systems/sys-water-1/`. For step A the core and the rifle stay as they are, so the question below waits for step B.
+
 Read at 3c907c0f7. Everything here is **read from the code, not run**, except where a run is named.
 No number here is tuned. Stand-ins are marked and wait for SYS-WATER-1.
 
