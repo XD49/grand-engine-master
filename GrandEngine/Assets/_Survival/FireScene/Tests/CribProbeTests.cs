@@ -110,8 +110,20 @@ namespace GE.Survival.FireScene.Tests
             foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
             // branch 30 of seed 4, its height over time (the Checker 12-27: it rose twice): a line each time it moved 1 mm, with the others that moved over 1 cm since the line before
             var tr = seed == 4 && mode == 0 ? crib.Find(p => p.Id == 30) : null; float trUp = -1f, trT = 0f; var trAt = new Dictionary<WoodPiece, Vector3>(); foreach (var p in crib) trAt[p] = p.Mid;
+            // and its swings: from one turning point of its height to the next (over 3 mm back), what the others did over the WHOLE of it (a line of 0.02 s hides a slow fall beside it)
+            int dir = 0; float exH = 0f, exT = 0f, toH = 0f, toT = 0f; Dictionary<WoodPiece, Vector3> Mids() { var d = new Dictionary<WoodPiece, Vector3>(); foreach (var p in crib) if (w.Pieces.Contains(p)) d[p] = p.Mid; return d; } var exM = Mids(); var toM = exM;
+            void Swing(float now)
+            {
+                if (tr == null || now > 100f || !w.Pieces.Contains(tr)) return; float h = tr.Mid.y; if (exT == 0f && toT == 0f) { exH = toH = h; exT = toT = now; exM = toM = Mids(); return; }
+                if (dir == 0) { if (Mathf.Abs(h - exH) > 0.003f) { dir = h > exH ? 1 : -1; toH = h; toT = now; toM = Mids(); } return; }
+                if ((h - toH) * dir > 0f) { toH = h; toT = now; toM = Mids(); return; } if (Mathf.Abs(h - toH) < 0.003f) return;
+                var l = new List<(float d, string s)>(); foreach (var e in exM) if (e.Key != tr && toM.TryGetValue(e.Key, out var b)) { var m = b - e.Value; if (m.magnitude > 0.003f) l.Add((m.magnitude, $"{e.Key.Kind} {e.Key.Id} {m.magnitude * 100f:0.0} (height {m.y * 100f:+0.0;-0.0})")); } l.Sort((x, y) => y.d.CompareTo(x.d));
+                log.AppendLine($"SWING seed {seed} {tr.Kind} {tr.Id} | {exT:0.00} to {toT:0.00} s | {(toH - exH) * 100f:+0.0;-0.0} cm in {toT - exT:0.00} s | {l.Count} others moved over 3 mm meanwhile, cm: {string.Join(", ", l.GetRange(0, Mathf.Min(6, l.Count)).ConvertAll(x => x.s))}");
+                exH = toH; exT = toT; exM = toM; dir = -dir; toH = h; toT = now; toM = Mids();
+            }
             void Trace(float now)
             {
+                Swing(now);
                 if (tr == null || now > 100f || !w.Pieces.Contains(tr) || !rise.Now(tr, out float up, out float ea, out float eb, out float lowest) || trUp >= 0f && Mathf.Abs(up - trUp) < 0.001f) return;
                 int c = 0; var big = new List<(float d, string s)>(); foreach (var p in crib) if (p != tr && w.Pieces.Contains(p)) { var m = p.Mid - trAt[p]; if (m.magnitude > 0.01f) { c++; big.Add((m.magnitude, $"{p.Kind} {p.Id} {m.magnitude * 100f:0.0} cm (height {m.y * 100f:+0.0;-0.0})")); } }
                 big.Sort((x, y) => y.d.CompareTo(x.d)); foreach (var p in crib) trAt[p] = p.Mid;
