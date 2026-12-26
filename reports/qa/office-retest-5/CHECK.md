@@ -1,5 +1,13 @@
 # Check: OFFICE-RETEST-5 part 1, on fbb1c412a (Office)
 
+**Update, 26 Dec, page text at `0a18ab7dc`:** the notes are on the page, except one half of note 6. No new runs; the run lines are unchanged since `7424255a0`, and all results are still from `fbb1c412a`.
+
+- Note 6: the script is now on the branch. I ran it on the seed 1 stills and most of the seed 2 stills, and it gives the page's wake figures (seed 1 x4.4 and x6.1, seed 2 x4.2 and x3.7). Seed 3 not run.
+- Note 6, still open: the page still lists seed 3 at 15.9 m as "not seen as teal". I can see teal in that still. The page should say that this is the script's limit, not the eye's.
+- Note 7: the hold is on for the walks in all five hull logs. I read its on and off lines in each.
+- Still owed, on `3427b01ba`: a death with no input, Alt+R with no input, three walks at (35.6, -105.1).
+
+
 **PASS WITH NOTES.** The numbers I compared match the run lines. One conclusion is wrong and is being corrected, one asked test is missing without a word, and one repeated stop is not named.
 
 Checked at `7424255a0`, 26 Dec, park read to add 319: the page, the run lines for B, E, H, I, cw30 and cw39, and 12 pictures. I ran no Unity. All runs are on `fbb1c412a`, which is no longer the newest build.
