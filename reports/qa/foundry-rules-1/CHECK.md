@@ -1,0 +1,29 @@
+# Check: FOUNDRY-RULES-1, all placement rules in one table
+
+**PASS WITH NOTES.** The numbers I recounted all hold. The notes are about what the director can and cannot answer from the page.
+
+Checked at `a00326e3d`, `reports/level/foundry-rules-1/README.md`, against the raw files of all 50 seeds, my own count for way C, the decisions and the Lead's orders. Park read to add 339.
+
+1. **Way C on the page is no longer the pick.** The Lead chose 900 m after this page was written (add 339); the page tests 800 m. Ten seeds then need a move, not six: today seeds 6, 7, 16 and 31 also have The Cut's daughter 851 to 895 m from home. The cost figures of way C must be counted again.
+2. **Line 4 says "Decided", so it "needs no answer", but its cost goes against the decision.** The director decided "yes meet boss by distance", and the memory note adds "tier 1 boss nearest". Still Lake (tier 1) is a longer walk than Closed Bowl (tier 3) on 44 of 50 seeds. The page says so, but does not ask him. That the order counts only for the four on the way out is the Lead's order, not his words.
+3. **Line 20 leaves out what 25 % means for the shared trains.** He decided one rail system for the machines and the player. LD-FOUNDRY-1 said 25 % needs "a cable or a toothed track", and that the outpost lines go up to 6 %. This page has neither, and it is one of the five lines he is asked to answer.
+4. **"All walks stay as they are" under way C is not true for The Cut's daughter.** On foot from home she goes from 552 to 1283 m on seed 15, and from 783 to 1345 m on seed 40. The page's own table shows the change. The walks to the other seven do stay.
+5. **Way B's column can be misread.** It shows 5 seeds with no wall and 14 with under a quarter, because home moves only on the six seeds. The heading "must see a quarter of the wall" sounds like all 50.
+6. **Lines 9 and 10 disagree with the tool about whose pick they are.** `eight.py` line 47 lists the sight limit and Long Spur's 80 % under "LEAD'S PICKS". The page says LD, and so did LD-REBUILD-2. One of the two should be mended.
+
+**Whose pick, the rest:** no idea is marked Decided that he did not decide. The 1.5 times walk, 1.5 km apart, 600 m, 300 m, cut step, 40 m levelled, daughter sizes and rail up to 25 % are the Lead's in his orders or in the park. I found no order for "they spread round home" (line 7).
+
+**Holds up, from the raw files:**
+- **Rail:** 39, 96, 121 and 144 of 400 lines. 25 % on 46 seeds. 16 lines stop short on 12 seeds, 0.2 to 4.1 km. Closed Bowl 35 and 7. 370 lines need more than 8 m. 30 % of the length is steeper than 10 %.
+- **Way C:** I placed the daughter again on the six seeds with the page's tool. All six agree: 812, 1266, 807, 802, 1075 and 1277 m from home. The ground climbs 17.7 m on seed 12 and 13.6 m on seed 27. She moves 20 to 718 m, and the place moves only on seed 15.
+- **Ways A and B:** home moves, wall, mountain top and The Cut's walk agree with `numbers.json`. A quarter of the wall on every seed moves home on 17 seeds, has no spot on 23, 39 and 44, and breaks the order on four.
+- **Places:** 12 eased seeds, 2 under the sight limit and 57 on it, 11 under 75 % walkable, 11 of 300 on steep ground, 21 seeds where patrols reach the gate, and the "beside her place" counts.
+- **Wall, kill ground and tier 4:** all agree.
+
+**LD-REBUILD-3:** all five of my notes are mended on that page.
+
+**Not checked:** the start rules for a "good spot", the marker count again, the digging figures of line 15 on 50 seeds, the walks to the eight remains, and lines 16 and 25, which the page itself calls not tested. The map (seed 1) was opened. Nothing was run in the game.
+
+**For the Lead:**
+- Add 339 says rail that cannot arrive within 25 % is not drawn, and that daughter gets masts only. The approved words are "Long lines (pylons, rail) tie daughters to the mother". On 12 seeds a daughter would have no rail. Should the card say so?
+- Lone Hill and Wind Gap are left out of the "steep ground" count of line 14, because a step is cut there. The page's "of 300" is right, but only for the other six places.
