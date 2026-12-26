@@ -34,7 +34,7 @@ x,g=card(2,"3  A smoke hole with a raised cap",["Clean air. The smoke is 0.3 m d
 top,hx=room(rx,g,3,4,True,True); smoke(rx,top,4*P,.32*P); fire(rx+3*P-6,g); man(rx+P,g); A(hx+.35*P,top-14,hx-.6*P,top-.45*P,SM,6)
 for k in range(5): A(hx+k*26,top-1.25*P,hx+k*26-6,top-.9*P,"#e8f0f4",2)
 # 4
-x,g=card(3,"4  The wreck: a tall mouth, then a back room",["Thin wood, 12 kW, storm: smoke 14 cm over his face in the back room.","Two logs there: at his face after a minute. In front: clean."],MID); ground(x+20,g,560); k=.78; 
+x,g=card(3,"4  The wreck: a tall mouth, then a back room",["Back room, thin wood, storm, if the slit over the inner wall does not count.","If it counts (my pick), the smoke stays over 3 m up. In front: clean."],MID); ground(x+20,g,560); k=.78; 
 hx=x+110; k=.72; h=3.7*P*k; 
 o.append(f'<path d="M{hx} {g-h} L{hx+6*P*k} {g-h} Q{hx+9.6*P*k} {g-h*.93} {hx+9.8*P*k} {g-.3*h} L{hx+9.4*P*k} {g}" fill="none" stroke="#6d7880" stroke-width="11"/>')
 bx=hx+4.5*P*k; smoke(hx,g-h+5,4.5*P*k,.15*P*k); smoke(bx,g-h+7,4.2*P*k,1.76*P*k); R(bx-4,g-h,8,(3.7-2.1)*P*k,"#6d7880"); fire(hx+7.6*P*k,g); P0=P; P=P*k; man(hx+6*P,g); P=P0; A(hx+20,g-h+14,hx-70,g-h-22,SM,6); A(hx-90,g-95,hx+50,g-80,"#8fc7ff",5); A(hx-90,g-55,hx+50,g-45,"#8fc7ff",5); T(hx-92,g-112,"wind","#8fc7ff",16); T(bx-6,g-h-14,"inner wall","#dfe6ea",15,"middle")

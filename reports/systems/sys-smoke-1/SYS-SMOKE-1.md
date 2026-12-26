@@ -1,15 +1,15 @@
 # SYS-SMOKE-1: an indoor fire needs a way out for its smoke
 
-26 Dec 2026. Second version, after the Checker sent the first one back. A proposal on paper. Nothing is built, and nothing is built before the director has played the combined world.
+26 Dec 2026. Third version, after two checks. A proposal on paper. Nothing is built, and nothing is built before the director has played the combined world.
 
 ![rooms](SYS-SMOKE-1_rooms.png)
 
 ## Weak points first
 1. **There is no door piece today.** The build grid has the wall, floor, stair, ammo box and slab. A room he can walk into always has an open gap. So smoke matters only a little until a door exists.
 2. **The camera may sit in the smoke.** He is seen from behind and above, and smoke gathers under the roof. If it is drawn thick, the player sees nothing. This needs a try in the Lab before anything else.
-3. **The answer is tuned, not found.** I set how much smoke a fire gives so that one roof hole carries two logs. At twice as much, one hole only just does it and the wreck's back room is smoky. At 2.7 times, one hole fails. The first version of this page was wrong here: its fires were far smaller than the game's.
+3. **The answer is tuned, not found.** I set how much smoke a fire gives so that one roof hole carries two logs. At twice as much, one hole only just does it and the wreck's back room is smoky. At 2.7 times, one hole fails. **A hut only 2 m high has almost nothing to spare:** 1.1 times. The first version of this page was wrong here: its fires were far smaller than the game's.
 4. **An open doorway alone does not work for a log fire.** Smoke is at his face after about 36 s. A first hut can feel like a fault of the game.
-5. **The wreck has a back room behind an inner wall.** There the smoke of thin wood hangs only a little above his face, and two logs bring it down to his face, and I do not know on which side of that wall the fire lies on each seed. See part 4.
+5. **The wreck has a back room behind an inner wall.** On seed 1 his fire most likely lies there. Whether it gets smoky hangs on a 12 cm slit above that wall. See part 4.
 6. **The rule needs to know what a room is.** On the build grid that is easy. In the hull, or in a hut that mixes grid pieces and poles, it is not.
 7. **It is one more thing to learn.** The fire was made easy on purpose. The rule may only touch a fire under a roof, never one in the open.
 8. **The smoke numbers are mine and worked out by hand** (`smoke.py`). Only the fire sizes come from the game's logs.
@@ -53,6 +53,7 @@ Nothing in this part is decided. Lines marked (Q) are questions in part 6.
 - Smoke counts when it is at his face, 1.6 m up. Crouched, his face is at about 1 m.
 - First he coughs for 10 s with no harm. Then he loses 1 health a second. He has 100.
 - Step out or open the wall, and it stops at once.
+- **Asleep:** sleep is not decided and not built. If it comes, the first cough must wake him. Otherwise 100 health is gone in under two minutes and he dies without a chance.
 
 **What it does to the fire (Q3)**
 - When the smoke is down to the floor, the flame sinks to embers. The fire never dies from it. Open a way out and it comes back. This makes an indoor fire a little less dependable than it is today.
@@ -87,7 +88,18 @@ Smoke over his home does **not** raise the tower's attention. It is decided that
 
 - A hut only 2 m high, with one hole, is just clean at two logs (1.7 m) and smoky at four (1.4 m).
 - A lean-to 2 m high, open on one long side, hangs at 1.7 m with two logs and right at his face with four.
-- **How firm is this:** one hole carries two logs up to about twice the smoke I set. At 2.7 times it fails. Four logs already fail at twice.
+
+**How firm is this?** How many times more smoke each case takes before it is at his face:
+| Case | Times |
+|---|---|
+| 3 m room, one hole, two logs | 2.1 |
+| 3 m room, one hole, four logs | 1.6 |
+| Lean-to, two logs | 1.3 |
+| Hut 2 m high, one hole, two logs | 1.1 |
+| Wreck's back room, thin wood, storm, slit does not count | 1.6 |
+| The same, slit counts | 3.8 |
+
+So the low hut turns smoky at about 51 kW, just over two logs. He needs a higher roof or a second hole for more.
 
 ## 3. Why home then feels better than the wreck
 - **The wreck is open.** Its mouth lets smoke out and lets the storm in. He can not have one without the other.
@@ -100,21 +112,29 @@ Smoke over his home does **not** raise the tower's attention. It is decided that
 ## 4. The hull
 I measured the nose in the model file `CrashSite_v05.fbx`: 11 m long, 4 m wide and 3.8 m high inside, narrower to the tip. One end is fully open, as high as the roof. The Checker found what I had left out: **an inner wall about 4.5 m in from the mouth, with a doorway 1.4 m wide and 2.1 m high.** So the nose is two places.
 
+Without the slit named below, on level ground:
+
 | Where the fire is | Thin wood, 12 kW | The same in a storm | Two logs, 45 kW |
 |---|---|---|---|
 | Front part, before the inner wall | Clean, over 3.6 m | Clean | Clean, about 3.5 m |
 | Back room, behind it | Hangs at 1.9 m, over his head | 1.7 m, just over his face | 1.6 m, at his face after 72 s. In a storm 1.2 m |
 
 **On which side is the fire?**
-- **Seed 1: not proven, but it points to the back room.** The fire is in the nose. An older report (ONE-WORLD-1, line 55) says the straight line from his place to the wood pile goes through the inner wall. I have not seen it on a map.
+- **Seed 1: most likely the back room, about 2 m behind the inner wall.** The Checker fitted this from a probe of 25 Dec (`facts31fix1_seed1.txt`): the rack and the bunk stand on his two sides, and both are only behind that wall. It is a fit, not a printed position.
 - **Seed 2: not in the nose at all.** The log says the fire is in the middle hull, which is open at both ends in the model. I did not check its inner walls.
 - **Every other seed: unknown.** The code takes the best sheltered level spot he can walk to, and it does not look at the inner wall.
 
-**What it means**
-- With the thin wood of the first night, the wreck stays free of smoke at his face **on level ground**, but in the back room only by 14 cm in a storm.
-- The nose leans with the ground. If its closed end lies uphill, the back room gets smoky even with thin wood.
-- If he lays logs in the back room, he coughs. Before the first night nobody told him, so this can feel unfair.
-- **My pick:** Art opens a torn gap above the inner doorway, up to the roof. Smoke then runs to the mouth, no snow comes in, and no special rule is needed. This changes a model, so it is question 7.
+**The inner wall does not reach the roof.** The model has a slit above it, about 12 cm high and 2.6 m wide. The Checker measured it. In Valheim a gap that small would not let smoke out. In our rule it can, because the smoke is a layer and not balls.
+
+| Back room, level ground | Slit does not count | Slit counts | A torn gap, 1.4 m wide from the doorway up to the roof |
+|---|---|---|---|
+| Thin wood, calm / storm | 1.9 / 1.7 m | 3.3 / 3.0 m | 3.3 / 3.1 m |
+| Two logs, calm / storm | 1.6 / 1.2 m | 2.1 / 1.6 m | 3.0 / 2.6 m |
+
+- **My pick: the slit counts, and the model stays as it is.** The wreck's openings are given by hand anyway, so the slit is one of them. The weak side: the cracks in stick walls do not count and this one does. The line between them is mine: a gap he can see as a gap, 10 cm or more. Then thin wood is clean, and two logs are clean except in a storm, where the smoke hangs right at his face.
+- **If the slit does not count,** thin wood still stays off his face on level ground, by only 14 cm in a storm. Logs do not.
+- **The hull leans, up to 28 degrees.** If its closed end lies uphill, smoke collects there. For a man 2 m behind the wall, without the slit, the 14 cm are gone at a lean of about 4 degrees. With the slit, thin wood stays off his face there at any lean the game allows. At the far end, 6 m in, it reaches him from about 13 degrees.
+- **A torn gap is only the second choice.** It is for logs in a storm. It changes the model, and it could change his shelter and the flame's shelter. It is decided that hull and fed fire get him through the first night, so that night must be run again after any such change.
 - If he walls up the mouth, the hull becomes a room and needs a gap at the top. He meets that only by his own choice.
 
 ## 5. What it takes to build
@@ -139,7 +159,7 @@ Two other ways I looked at:
 4. **Does falling snow come in through an open smoke hole?** Pick: yes. It is the reason to build a cap.
 5. **Does a shut room also hold the fire's warmth?** Pick: yes, as a second step after smoke works.
 6. **Is a door piece made together with smoke?** Pick: yes. Without a door the rule has little to do.
-7. **May the wreck's inner wall get a torn gap at the top, so the first night stays free of smoke?** Pick: yes.
+7. **Two logs in the wreck's back room in a storm are smoky. Leave it so, or tear a gap above the inner wall?** Pick: leave it. Thin wood stays clean, and the smoke is a gentle first lesson. A gap changes the model and maybe the warmth of the first night.
 8. **Do the machines' own houses follow the same rule?** Pick: later, not in the first build.
 
 ## Sources
