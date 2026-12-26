@@ -12,7 +12,7 @@ namespace GE.Survival.FireScene.Tests
     {
         const float Dt = 0.1f;
         // the crash's hull fire, about: two 1 m branches crossed near one end, so the heat's middle is not where the hottest wood is
-        static WoodFire Fire()
+        internal static WoodFire Fire()
         {
             var w = new WoodFire(null);
             for (int k = 0; k < 4; k++) { var d = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.right * 0.15f; w.Pieces.Add(w.Make("twig", 0.1f, -d + Vector3.up * 0.02f, d + Vector3.up * 0.02f)); }
@@ -20,10 +20,10 @@ namespace GE.Survival.FireScene.Tests
             w.Pieces.Add(w.Make("branch", 0.1f, new Vector3(-0.1f, 0.1f, -0.2f), new Vector3(0.3f, 0.1f, 0.7f)));
             w.Light(w.Pieces[0], w.Pieces[0].Mid, true); return w;
         }
-        static WoodGroup Big(WoodFire w) { WoodGroup b = null; foreach (var g in w.Groups) if (!g.Held && (b == null || g.Kw > b.Kw)) b = g; return b; }
+        internal static WoodGroup Big(WoodFire w) { WoodGroup b = null; foreach (var g in w.Groups) if (!g.Held && (b == null || g.Kw > b.Kw)) b = g; return b; }
         static float Kw(WoodFire w) { float k = 0f; foreach (var g in w.Groups) k += g.Kw; return k; }
         // burnt until it has been over 2 kW and is down to this
-        static void Down(WoodFire w, float kw)
+        internal static void Down(WoodFire w, float kw)
         {
             float top = 0f; for (int i = 0; i < 60000; i++) { w.Step(Dt, Vector2.zero, 0f); top = Mathf.Max(top, Kw(w)); if (top > 2f && Kw(w) <= kw) return; }
             Assert.Fail($"the fire never came down to {kw} kW (most {top:0.0}, now {Kw(w):0.0})");

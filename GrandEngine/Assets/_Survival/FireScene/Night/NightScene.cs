@@ -15,7 +15,7 @@ namespace GE.Survival.FireScene
     // R (OneRig's start over) lays the same scene again from the same seed.
     // Until Coder 3's tool bar lands, the kit is enforced here: a tool not in the kit falls back to the axe.
     [DefaultExecutionOrder(150)] // HARD-1: after the snow rig (100), so the night's short sight wins over the weather's fog
-    public sealed class NightScene : MonoBehaviour
+    public sealed class NightScene : MonoBehaviour, ITonightWeather
     {
         public NightSettings settings;
         public bool Done { get; private set; }
@@ -36,7 +36,7 @@ namespace GE.Survival.FireScene
         void Start()
         {
             one = FindAnyObjectByType<OneRig>(); rig = GetComponent<WoodFireRig>(); body = GetComponent<ColdBody>();
-            if (rig) rig.fireStaysPut = true; // NIGHT1-FIX-2 (2): burning wood stays in the camp
+            if (rig) { rig.fireStaysPut = true; rig.Tonight = this; } // NIGHT1-FIX-2 (2): burning wood stays in the camp
             if (!settings) { Debug.LogError("NIGHT-1: NightSettings missing"); enabled = false; return; }
             if (body) { body.Cold = settings.cold; body.WakeCamp = WakeCamp; body.LoseCarried = settings.freeDay && settings.deathLosesCarried; body.WakeAt = () => (StartAt, StartYaw); body.Woke = Woke; }
             look = FindAnyObjectByType<LookTest>(); if (!look) look = new GameObject("Look test (L)").AddComponent<LookTest>();
@@ -185,14 +185,38 @@ namespace GE.Survival.FireScene
             want += ColdShiftC; // FROZEN-1: the whole world colder, day and night
             one.AirShiftC = want - (p.airC + DayClock.Offset(snow.Settings.weather.calm.airC, one.Clock.Air, p.nightSwing));
         }
+        // FIRE-WORDS-1 (Lead 12-26, read only): MildWeather's rule asked ahead, for the fire's words. The same numbers from the same settings; it changes no
+        // weather. If MildWeather's rule changes, this changes with it (NightAheadTests, and the walk lays it beside the weather that came).
+        // Left out: the 6 s blend from one kind of weather to the next. False: weather set by hand, or HARD-1's
+        public bool Ahead(float inS, out float windMs, out float fallCmH)
+        {
+            windMs = fallCmH = 0f; if (!settings || settings.hardWeather || !one || one.Snow == null || one.Snow.Weather == null) return false;
+            var c = one.Clock; float T = c != null ? c.T : 0f, scale = c == null || c.Paused ? 0f : one.Snow.TimeScale, into = Time.time - nightFrom;
+            RuleAt(settings, c?.S, T, scale, wasNight, into, 0f, out var now, out _, out _); if (one.Snow.Weather.Kind != now) return false;
+            RuleAt(settings, c?.S, T, scale, wasNight, into, inS, out _, out windMs, out fallCmH);
+            float gust = settings.mild.gustMs; if (gust > 0f) windMs += GustNow(gust, settings.mild.gustPeriodS, inS); return true;
+        }
+        // clockT: the clock now; scale: clock seconds a second (0 = paused); night, into: it is night now, and for how long, s; inS: this far ahead, s
+        public static void RuleAt(NightSettings st, DayClockSettings cs, float clockT, float scale, bool night, float into, float inS, out WeatherKind kind, out float windMs, out float fallCmH)
+        {
+            var m = st.mild; kind = m.kind; windMs = m.windMs; float go = inS * scale;
+            if (st.freeDay && cs != null && DayClock.IsNight(cs, clockT + go))
+            {
+                float since = Mathf.Repeat(clockT + go - (DayClock.DayS(cs) - DayClock.TurnS(cs) * 0.5f), DayClock.CycleS(cs)); // the clock's night begins in the middle of the evening turn
+                float n = night && since >= go ? into + inS : since / Mathf.Max(0.01f, scale), dusk = st.duskCalmMin * 60f; // this night goes on, or one still to come
+                if (n < dusk) { kind = st.duskKind; windMs = st.duskWindMs; }
+                else { kind = st.nightKind; windMs = Mathf.Lerp(st.duskWindMs, st.nightWindMs, Mathf.Clamp01((n - dusk) / Mathf.Max(1f, st.windRiseS))); }
+            }
+            fallCmH = kind == m.kind ? m.fallCmH : kind == st.nightKind ? st.nightFallCmH : 0f;
+        }
         bool wasNight; float nightFrom = -9999f;
         public event System.Action Respawned; // FREE-DAY-1: after a death, once he wakes at the first camp
         public string Phase { get; private set; } = "day";
         public static float ColdShiftC; // FROZEN-1 (Camp/FrozenDead sets it): added to the area air, day and night, deg C
         public float NightAirNow { get; private set; } // WIND-1: the night arc's air now (for gates and the play log)
-        static float GustNow(float gustMs, float periodS)
+        static float GustNow(float gustMs, float periodS, float inS = 0f)
         {
-            float t = Time.time / Mathf.Max(0.5f, periodS);
+            float t = (Time.time + inS) / Mathf.Max(0.5f, periodS);
             float n = Mathf.PerlinNoise(t, 3.7f) * 0.7f + Mathf.PerlinNoise(t * 3.1f, 9.2f) * 0.3f;
             return gustMs * (n * 2f - 1f) * 1.4f;
         }

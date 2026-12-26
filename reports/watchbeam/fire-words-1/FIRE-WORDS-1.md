@@ -57,11 +57,17 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    its replay, and the copy and the fire both hold 4 pieces. **Open;** the mend may leave it red (the Checker).
    Not measured: a log and 2 sticks on an old fire in 6 m/s (the fed wood went out after 7 s; the gate asks for a count by then).
    **Mended in 78005b632, not proved yet:** the count takes the snow that falls now, not under a roof, and only the flames of the fire he looks at. To run: the tests, this gate again, the walks again.
-   **Tonight's weather (the director 12-24: the words count tonight's weather). Not built.** The game knows the night ahead. In the played scene (LoopNight, `NightScene.MildWeather`) it is a
+   **Tonight's weather (the director 12-24: the words count tonight's weather). Built (Lead 12-26), compiles, not run yet.** The game knows the night ahead. In the played scene (LoopNight, `NightScene.MildWeather`) it is a
    fixed rule without chance: day 1.2 m/s and 0.2 cm/h; from nightfall 180 s calm and clear (0.5 m/s, no snow); then a blizzard to dawn, 1.5 cm/h, its wind rising to 6 m/s in 32 s.
    Seen in the first walk: Clear up to 177.9 s, Blizzard and 1.50 cm/h at 181.9 s. So a count made in the calm dusk knows nothing of the blizzard that comes within 3 minutes.
    Seeded, changing weather (`WeatherSim`) exists, but no scene uses it; its tests show one seed gives one timeline, so it could be run ahead the same way.
-   To build it: a read-only question to NightScene, wind and snowfall this many seconds from now, and the count asks it at each of its steps.
+   **How:** `ITonightWeather.Ahead(seconds)` gives wind and snowfall that far ahead; the count asks it at each of its steps. NightScene answers with the fixed rule; a scene on `WeatherSim` can answer the same
+   question later (not built). Where the weather was set by hand the answer is "not known" and the count takes the weather of now, as before. Limits: the 6 s blend from one weather to the next is left out;
+   the rule stands a second time beside `MildWeather`, so whoever changes one must change the other: a test and the walk's log (AHEAD lines, against the weather that came) are there to catch it.
+   **FOR THE MERGE: `FireScene/Night/NightScene.cs` is outside my usual grant** (Lead's grant of 12-26, this branch only): `Ahead` and `RuleAt` added, `GustNow` can be asked ahead, and `Start` hands the
+   scene to the fire rig. What the weather does is not changed. The tests' assembly now also refers to `GE.Survival.One`, for the day clock.
+   **The wind of -11.4 m/s when the blizzard starts (not mine; the Lead passes it to Coder 3):** first walk, 181.9 s, 23:38. Cause as I read it: `NightScene.MildWeather` sets `WindAdd = windNow - p.windMs`, the
+   blizzard's whole 15 m/s off at once, while `WeatherState.Update` (Snow/Felt.cs) takes 6 s to blend the wind up to those 15. So for the first seconds the sum is below zero. Not tested by a change.
    In the walk's hull the fire's shelter is 0.98, so there the coming wind changes little and the coming snow is what counts. The fire model knows only one roof, the test board: **the hull is no roof to it**,
    so snow lands on the hull fire in the model.
    My stand-ins in this gate: later counts are read only while something flames, and errors under 10 s are let go. Run 1 (x1) only clears fires that could not join.
