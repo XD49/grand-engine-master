@@ -24,7 +24,8 @@ All runs are scripted input events in a windowed editor, never batch mode and no
    - Runlines: `runlines/hull_s2_stopped.txt` and `runlines/hull_s2_try2_stopped.txt`.
 2. **B after a death is not separated from the game's own movement.**
    - With W held and the mouse moving, he "walked" 3.28 / 3.34 / 3.71 m in the black after the death (seeds 1 / 2 / 3).
-   - There is no run with a death and no input, so I can't say how much of this the game does by itself. The dead body settling and the new body being set down are both counted.
+   - By the places in my own lines, at the lift he stood 2.8 / 2.8 / 3.2 m north of the first start's lift place (seeds 1 / 2 / 3). **So W walked him in the black after the death.**
+   - There is no run with a death and no input on fbb1c412a; that run is on 3427b01ba.
    - At the first start, the same input gave 0.50 m, exactly the same as with no input. So at the first start the input did nothing.
 3. **C: "is the F clear?" was not tested.**
    - The test did not press F at the rifle.
@@ -60,8 +61,9 @@ All runs are scripted input events in a windowed editor, never batch mode and no
 
 - Every first start: set down by the game once (1.3 m, from (8.00, −130.00) to the place he wakes). These are not counted as walked.
 - At the first start, input and no input give the same numbers to the hundredth. So the 0.50 m and the turn are the game's own, not from W or the mouse: **0 m walked by W, 0° turned by the mouse.**
-- After Alt+R the view did not turn at all. The 0.5–0.6 m is the same size as the game's own settling at the first start.
-- After the death, see weak point 2.
+- After Alt+R the view did not turn at all. He began at the first start's lift place, was set down 0 times, and moved 0.61 / 0.50 / 0.62 m north (seeds 1 / 2 / 3). That points to W, not to settling. There is no Alt+R run without input on fbb1c412a.
+- After the death, see weak point 2: by the places, W walked him 2.8 / 2.8 / 3.2 m north.
+- After a death the view turned 1.0° more than at the first start, on all three seeds (127.3 / 126.3, 210.5 / 209.5, 221.9 / 220.9). Cause not known. The no-input death on 3427b01ba should show whether it is the mouse.
 - The 1 s control after each lift (same input) shows input works again: 2.17 m after the death and 2.65 m after Alt+R on seed 1; 0 m after the first start, where there was no input.
 
 ## C: the beam and the word RIFLE (night on all seeds; the view 1101×506)
@@ -70,7 +72,8 @@ Beam brightness against the ground beside it:
 - I took the most teal pixel within 4 px of the beam's screen line, row by row.
 - I compared it with the mean of the rows 20–40 px each side.
 - I measured stills at the pulse's weakest (0.44) and brightest (1.00).
-- The script is office-runs/beam63.py, which is not pushed.
+- The script is `tools/beam63.py` on this branch (scrubbed), so the numbers can be redone.
+- On seed 2 the beam measures weaker at its brightest (×3.7) than at its weakest (×4.2). So the fire's glow is in these numbers; they are not the beam alone.
 
 | seed | from the wake spot (34.7 / 37.3 / 37.0 m) | on the way, weakest–brightest | the word RIFLE on screen |
 |---|---|---|---|
@@ -129,6 +132,11 @@ Beam brightness against the ground beside it:
 
 - The gate's own FORCED lines are unchanged: the rifle in his hands at the start, and the clock set to 12:00.
 - My hold is FORCED beside the gate (`CW63_HOLD=1`, every editor frame).
+- Where he stopped (the Checker's reading of my lines). On the way home all three runs stop near (23, 37.6), on a rise, touching only the ground (Chunk 7,7) and the test's own body keep-out:
+  - run 1 at (23.0, 37.3); run 1 also stopped at (24.6, 174.4) twice on the way out, and at (20.4, 43.3) and (18.8, 43.4) on the way home;
+  - run 2 at (23.3, 37.9) and (22.7, 37.6);
+  - run 3 at (23.3, 37.8) and (22.7, 37.6).
+  - He went on from all of them and got home. When cw30 runs again its stops will be listed the same way.
 - **No restart came during the walk, so the new check-6 FAIL line was never reached.** He did not die. The exception at CwProbeWalk.cs:353 did not come in any of the three.
 
 ## G: cw39 ×3, seed 1
@@ -161,9 +169,10 @@ Beam brightness against the ground beside it:
 | 7 | HULL_Nose / HULL_Nose −7.16, ground −7.17 | 0 (two STUCK lines, below) | – | – | 0.6 m |
 | 13 | HULL_Nose / HULL_Nose −17.44 | 0 | – | – | 0.8 m |
 
+- **Held or not held: both, at different times, the same in all five logs.** The start and the scan run without the hold. It goes on at "THE HOLD ON from here", before he is placed. Every walk is inside it. It goes off ("the hold OFF") after the last walk.
 - Every leg went THROUGH: 12 legs per seed, 60 in all, plus the I walk on seed 7.
 - **Seed 2: his place is in HULL_Nose, and the HULL_Nose floor is the first thing under him. It no longer falls back to HULL_Mid.**
-- **Does he stop where the picture shows nothing? Yes, on seed 7 (point I).**
+- He is held on seed 7 (point I). The STUCK lines there name HULL_Nose as well as COL_BERM_Wedge_Nose_Open, and drawn pieces lie within 0.5 m (PLUG_snow fill, BERM_W_06), so I do not say he stops where the picture shows nothing.
 
 ## I: seed 7 at night, the way in from the pile near (43.4 to 46.1, −133.2)
 
@@ -204,10 +213,11 @@ Beam brightness against the ground beside it:
 
 - "F take kindling" while dragging (as asked).
 - F at the rifle, and whether the F prompt shows there (weak point 3).
-- A death with no input in the black (weak point 2).
+- A death with no input in the black, and Alt+R with no input (weak point 2; both on 3427b01ba).
 - The outside pictures after the death on seed 1 (weak point 4).
 - Whether he backs out of the seed 7 hold by himself (I).
 - Why my grid search grows on seed 2 (weak point 1).
+- The seed 3 nose spot (35.6, −105.1): three walks, on 3427b01ba.
 
 ## How often each was tried
 
