@@ -1,4 +1,52 @@
-# Check: ART-COMPOUND-1, the daughter as a walled plant (Art)
+# Check: ART-COMPOUND-1, second version: compound and fortress (Art)
+
+**PASS WITH NOTES.** The tests and counts are right on all 40 seeds and on the fortress. But the slag climb line is still wrong, the ways in through the low openings are not told, and the choice by "low" and "high" daughter is out of date.
+
+Checked at `f77e5b4d1`, 26 Dec, park read to add 427. I opened all nine pictures, ran seeds 1 to 40, the fortress test and the counts, and measured the walks and the slag tip myself. Nothing was run in the game.
+
+1. **"It is a short way to the heart" is still wrong for the slag climb.** From its inner side to the inside of the melt house I count 223, 243 and 246 m on seeds 1 to 3. From a gate it is 220, 230 and 242 m. Over 40 seeds the climb is shorter on only 8. I counted walking only, not climbing over the melt house's own wall.
+2. **The low opening is the short way, in both forms, and the page does not say so.**
+
+| Way to the melt house | From a gate | From inside the low opening |
+|---|---|---|
+| Compound, seeds 1, 2, 3 | 220, 230, 242 m | 148, 176, 164 m |
+| Fortress | 269 m | 187 m |
+
+   The flap is shorter on all 40 seeds. The test "the melt house is the deepest place" does not try it, because its walker needs 2.4 m of height.
+3. **The form goes by the terrain, not by low or high daughter.** The title says "the low daughter as a compound, the high daughter as a fortress". The director: "It depend on the terrain available" (`one-building-kit`, add 425). The table by degrees does follow him. Only the title is out of date.
+4. **Building on slopes is now decided: posts and steps together.** The decision came four minutes after this commit (add 427), so it is late news and not a fault. The fortress has steps, but no posts. Its lowest terrace is cut about 17 m into the hill at the back. The Lead should say if that may stay.
+5. **The lift does not stand over its start.** The shaft on the top terrace is about 65 m further up the hill than the frame in the loading yard. So it cannot go straight up, and no way between the two is drawn. Weak point 8 says only that nothing moves in it.
+6. **In the fortress the drain leads into the joining hall's terrace.** Systems lets the scavengers in by the low flap to the breaking yard. Breaking is in the loading yard here, one terrace down and 70 m of walking away. The page does not name this.
+7. **No compound fits a 250 m circle.** The long side is right at 240 to 256 m, but corner to corner the 40 layouts need 253 to 322 m. The Level Designer must know this before the next count. "About 250 m across" can be read as the side, so this is no breach.
+8. **Coal and her finished part still have no route, and the page does not name them.** Weak point 14 names only the crates.
+9. **The heart test is softer for the fortress.** It passes if the melt house or the power house is deepest. The power house is, at 313 m against 269 m. The page says "the same kind of tests".
+
+## Your three places
+
+- **One fortress, placed by hand:** true, and said first. Systems wants the order on the ground to come from the seed, so this and weak point 9 stay open.
+- **The rule between flat and 35 degrees:** its rises are right (3.5 m at 10 degrees, 9.3 m at 25 degrees, for 20 m). Nothing shows that it works. It now has to agree with posts and steps.
+- **The slag tip:** your guess is too low. I count at least 5.5 m of wall left above the slag, not 3 m. That is still over your own test's limit of 5 m.
+
+## Holds up
+
+- All 40 seeds end with no fault: 8 on the first full build, 268 thrown away, 266 for a pipe. At most 14 % of the next station is seen. The time was 9 to 208 s a seed with nine runs at once.
+- The wall sizes now include the wall. The pictures' 100 m bar agrees.
+- Blocks, triangles, wall lengths, sensors and chunks are right on seeds 1 to 3 and the fortress.
+- The fortress test repeats with no fault, and the boss room is reached on foot.
+- The 8 buildings are Systems' smallest plant, joined as Systems says.
+- No written words stand in the scene, and no beam. The half fog of the view from below is said on the page.
+
+## For the Lead
+
+- May the fortress stay cut into the hill, now that posts and steps are decided?
+- Does the 1.5 m opening stand against the 2.4 m rule? It is in both forms now, and it is the shortest way in.
+- The Level Designer needs these sizes: 253 to 322 m corner to corner for a compound, 70 x 109 m for the fortress.
+
+---
+
+## Older check
+
+### Check: ART-COMPOUND-1, the daughter as a walled plant (Art)
 
 **PASS WITH NOTES.** The rules run and the counts are right. But the size in the table leaves out the wall, the slag climb is not a short way to the heart, and the director's 250 m is not on the page.
 

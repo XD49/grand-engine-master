@@ -9,10 +9,11 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Building on slopes uses posts and steps together, for the daughters and for the player. Digging flat is the player's free choice. "I agree with post and step together and digging is player free choice". OPEN: the steepest slope, post length and weakness, cost. No code until he has played the combined world. | one-building-kit, park add 427 |
 | A roof keeps falling snow off everything under it: fire, stored wood and ground. A world rule, not a hull rule. "Yes.. and that is how roof work everywhere". Not said: snow the wind drives in from the side. | first-night-fire-and-shelter, park add 425 |
 | Wood does not burn faster to make the night harder. "Dont make wood burn faster". | first-night-fire-and-shelter, park add 425 |
 | WISH, not designed: an indoor fire needs a way out for its smoke, "just like valheim". | first-night-fire-and-shelter, park add 425 |
-| Compound or fortress is picked by the terrain, not the tier. Lone Hill and Wind Gap take the fortress form. OPEN: building on slopes, in discussion. | one-building-kit, park add 425 |
+| Compound or fortress is picked by the terrain, not the tier. Lone Hill and Wind Gap take the fortress form. Building on slopes is decided in the line above. | one-building-kit, park add 425 |
 | The walled compound is about 250 m across. "Compound size 250". | one-building-kit, park add 422 |
 | Higher daughters are not a compound but "more like fortress". The choice by tier is replaced the same day, see the terrain line above. | one-building-kit, park add 422 |
 | The plane hull counts as a roof: falling snow does not reach a fire inside it. "Agree. Hull count as roof". Built as a general rule, ready for the lean-to. Unchanged: wind cover, the cold rules, and that the hull alone does not save him. | first-night-fire-and-shelter, park add 421 |
