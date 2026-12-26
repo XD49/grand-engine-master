@@ -44,7 +44,7 @@ The sums are in [sums.py](sums.py). A test in the sheet's own checks compares it
 | 5 | Most alive at once | 10, 18, 26, 34, 40 | Harder for a slow shooter |
 | 6 | Start level, siege tier 1 | 1 | Harder from the first second |
 | 7 | Start level, siege tier 2 | 3 | The same |
-| 8 | Start level, entering a running daughter foundry | 5 | It is the top already |
+| 8 | Start level, entering a running daughter foundry | 4 | His ammo runs out sooner. Why 4: [SYS-DAUGHTER-1](../sys-daughter-1/SYS-DAUGHTER-1.md) |
 | 9 | Where ring 2 begins | 1,500 m | More land with ring 1 |
 | 10 | The charger comes with every ... wave | 8 in ring 1, 4 in ring 2 | Fewer chargers |
 

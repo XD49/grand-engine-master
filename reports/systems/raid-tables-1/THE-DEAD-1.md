@@ -13,7 +13,7 @@ The table stands in the [Balance sheet v1](https://docs.google.com/spreadsheets/
 5. **Scavengers could become a chore.** After every fight he must guard the field or lose parts.
 6. **Neither machine exists.** The hauler and the scavenger have no model, no moves and no sound.
 7. **"Hauler" is now two machines.** The big raid machine has the same name. One needs a new one.
-8. **Night attacks are few today.** Halving them near a taken daughter foundry may not be felt.
+8. **There are hardly any night attacks today.** The game has two patrols on the first night, and nothing more. So "fewer" cannot be felt until they exist.
 
 ## The bodies
 
@@ -39,7 +39,8 @@ The table stands in the [Balance sheet v1](https://docs.google.com/spreadsheets/
 ## A taken daughter foundry
 
 - Fewer patrols near it, fewer attacks at night, its loot, and maybe an outpost. (Decided, like a nest in Factorio.)
-- Half the patrols and half the night attacks, 1,500 m around it. (Stand-ins.)
+- Her own patrols, 800 m around her, and the night attacks she sends stop. The other daughters go on. (Stand-ins. They replace half of both in 1,500 m.)
+- The whole proposal is on [SYS-DAUGHTER-1](../sys-daughter-1/SYS-DAUGHTER-1.md).
 - It stays so for the whole game. (My pick.)
 - Entering a running one brings a big raid at once. (Decided.) Its start level is on [the raid curve](RAID-CURVE-2.md).
 
@@ -56,9 +57,9 @@ The table stands in the [Balance sheet v1](https://docs.google.com/spreadsheets/
 | 7 | Seconds for one body | 30 | More loot is left for him |
 | 8 | Health of one, in small machines | 2 | A longer fight |
 | 9 | Pairs that roam by day | 1 | A busier world |
-| 10 | How far a taken daughter foundry works | 1,500 m | More quiet land |
-| 11 | Patrols left near it | half | Less reward |
-| 12 | Night attacks left near it | half | Less reward |
+| 10 | How far a daughter's patrols walk | 800 m | More dangerous land, and more quiet land once she falls |
+| 11 | Her own patrols, once she is taken | none | Less reward |
+| 12 | Night attacks she sends, once she is taken | none | Less reward |
 
 The most bodies at once is not a question of taste. CORPSE-COUNT-1 will give it.
 
