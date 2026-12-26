@@ -33,6 +33,9 @@ namespace GE.Survival.Rig
 
         Func<float, float, float> surfaceY, firmY;
         float SurfaceY(float x, float z) => surfaceY != null ? surfaceY(x, z) : 0f;
+        // WATER-1: the camera stays over the water, not over the bed; and his feet hang in it (no bed to reach for)
+        float TopY(float x, float z) { float y = SurfaceY(x, z); return Player && Player.Ground is IWaterGround g && g.WaterDepth(x, z) > 0f && g.WaterLevel(x, z, out float l) ? Mathf.Max(y, l) : y; }
+        float FeetY(float x, float z) => Player && Player.Swimming ? Player.transform.position.y : SurfaceY(x, z);
         float FirmY(float x, float z) => firmY != null ? firmY(x, z) : SurfaceY(x, z);
 
         /// <summary>The camera, the walker and the keys, as children of `on` (the scene host's own object)</summary>
@@ -67,7 +70,7 @@ namespace GE.Survival.Rig
         public void World(IGroundQuery ground, Func<float, float, float> surface, Func<float, float, float> firm)
         {
             surfaceY = surface; firmY = firm;
-            Player.Ground = ground; Cam.SnowTop = SurfaceY;
+            Player.Ground = ground; Cam.SnowTop = TopY; Player.CanSwim = ground is IWaterGround;
         }
 
         /// <summary>He stands at `place`, facing `yaw`. The first time, his body, its climbs and the free climb are made here</summary>
@@ -80,7 +83,7 @@ namespace GE.Survival.Rig
             MixCopy = Instantiate(Settings.mix); MixCopy.name = Settings.mix.name + " (Play copy)";
             var go = Instantiate(Settings.mix.body, Player.transform, false); go.name = "Mannequin_v03";
             var rifleMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "MixRifleProxy" }; rifleMat.SetColor("_BaseColor", Settings.rifleProxy);
-            Mix = go.AddComponent<MixBody>(); Mix.Bind(MixCopy, Player, Cam, rifleMat); Mix.Ground = SurfaceY;
+            Mix = go.AddComponent<MixBody>(); Mix.Bind(MixCopy, Player, Cam, rifleMat); Mix.Ground = FeetY;
             Climber = gameObject.AddComponent<MixClimber>(); Climber.S = MixCopy; Climber.Mix = Mix; Climber.Player = Player; Climber.Input = Input; Climber.World = true;
             Climber.ViewYaw = () => Cam.Yaw; Climber.GroundY = SurfaceY; Climber.FirmY = FirmY; Climber.SnowTopY = SurfaceY;
             if (Settings.freeClimb)
@@ -95,18 +98,19 @@ namespace GE.Survival.Rig
         {
             if (seat) Follow();
             if (!Mix) return;
-            bool full = !string.IsNullOrEmpty(HandsFull) && !seat;
+            bool full = !string.IsNullOrEmpty(HandsFull) && !seat, swims = Player.Swimming && !seat, noClimb = full || swims; // WATER-1: from the water only the way out over an edge (MoveAct)
+            if (swims) Mix.HandsW = 0f;
             if (Climber && !seat)
             {
                 if (!Climber.Act) Climber.Act = Act;
                 if (!Climber.Body) Climber.Body = Body;
-                if (!(full && !Mix.Climbing && !Mix.ClimbExiting)) Climber.Tick(); // hands full: no climb begins (one he is on goes on to its end)
+                if (!(noClimb && !Mix.Climbing && !Mix.ClimbExiting)) Climber.Tick(); // hands full: no climb begins (one he is on goes on to its end)
             }
             if (Free && !Free.Body) Free.Body = Body;
             if (Free && !seat)
             {   // only the switch this rule threw is thrown back (a gate or a ride may hold the free climb off for its own reasons)
-                if (full && Free.enabled && !Free.OnWall) { Free.enabled = false; fullOff = true; }
-                else if (!full && fullOff) { Free.enabled = true; fullOff = false; }
+                if (noClimb && Free.enabled && !Free.OnWall) { Free.enabled = false; fullOff = true; }
+                else if (!noClimb && fullOff) { Free.enabled = true; fullOff = false; }
             }
             if (full) FullAsked(); else fullT = 0f;
             // the right mouse button aims

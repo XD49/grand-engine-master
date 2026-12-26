@@ -59,6 +59,12 @@ namespace GE.Survival.Move
             if (!Settings || Data == null || Spec == null) return;
             var gs = Settings.ground; var ss = Settings.slope; var p = w.transform.position;
             FallStep(w, p);
+            if (w.Swimming)
+            {   // WATER-1: he floats: no slope, snow, prints or fall under him; the walker gives the swim's own speed. Step A: stamina stands still
+                fallTop = fallGround = float.NaN; lastY = p.y; Loose = Packed = Ratio = Plough = Effort = SlopeDeg = FallDeg = Sunk = 0f; workHold = Mathf.Max(0f, workHold - dt);
+                Refused = Scramble = Sliding = Sprinting = Hands = OnIce = false; st.Sprinting = false; w.SnowHere = 0f; w.MoveNote = "swimming"; return;
+            }
+            bool wading = w.CanSwim && w.Settings != null && w.WaterHere > w.Settings.wadeFreeDepth, deepWade = wading && w.WaterHere > WaterSettings.Live.knee * w.Settings.height;
             Data.Nearest(p.x, p.z, out int i, out int j); Kind = Data.KindAt(i, j);
             // slope along the asked-for way (or the way we already go)
             var dir = wantDir.sqrMagnitude > 0.01f ? wantDir.normalized : (w.FlatVelocity.sqrMagnitude > 0.01f ? w.FlatVelocity.normalized : w.transform.forward);
@@ -79,6 +85,7 @@ namespace GE.Survival.Move
             }
             SinkShare = MoveRules.SinkShare(Settings.bearing, Spec); w.SinkShare = SinkShare;
             Loose = Mathf.Max(here, next) * SinkShare; // what the body pushes through: all of it for walkers and wheels, a skin for a sledge
+            if (wading) Loose = 0f; // WATER-1: in open water only the water slows him, not snow read off the ice beside it
             Packed = Pack != null ? Pack.PackedDepth(p.x, p.z) : 0f;
             Ratio = Loose / Mathf.Max(0.05f, Spec.leg);
             var c0 = Settings.climb; SnowshoesHelp = Snowshoes && c0 != null && Mathf.Abs(SlopeDeg) <= c0.snowshoeSlopeMaxDeg; // PLAY-1 bench: SlopeDeg of the last step
@@ -97,6 +104,7 @@ namespace GE.Survival.Move
             Hands = MoveRules.Hands(cl, steep, handsGround, Spec.walkSpeed, out float handsShare, out bool handsRefused);
             if (Hands) { Refused = false; Scramble = false; slopeSpeed = MoveRules.HandsMapShare(handsShare, steep); slopeEffort = 1f; } // ANIM-2e: the share is along the slope, the walker's speed is over the map
             else if (handsRefused) { Refused = true; Scramble = false; slopeSpeed = 0f; }
+            if (deepWade) { Refused = Hands = Scramble = false; slopeSpeed = slopeEffort = 1f; } // WATER-1: past the knee the water bears him: a steep bed does not hold him fast
             if (isPlayer && Exhausted && steep > 10f) slopeSpeed *= cl.exhaustedUpShare;
 
             // MOVE-LOAD: the wind along the way you go and what you carry multiply with the snow
@@ -125,7 +133,7 @@ namespace GE.Survival.Move
             // SLOPE-50b (director 12-16): snow = walkable, so on snow the slide starts at the walk cap itself (deep loose snow holds longer still)
             if (k != 1f && Loose >= gs.bareUnder) slideFrom = Mathf.Max(slideFrom, ss.walkCapDeg + ss.slideHoldPer10cm * Loose * 10f);
             if (handsGround && cl.handsFromDeg > 0f) slideFrom = Mathf.Max(slideFrom, cl.handsToDeg); // PLAY-1: hands hold you up to the hands top
-            Sliding = FallDeg >= slideFrom && w.Grounded;
+            Sliding = FallDeg >= slideFrom && w.Grounded && !deepWade;
             float rate;
             if (Sliding)
             {

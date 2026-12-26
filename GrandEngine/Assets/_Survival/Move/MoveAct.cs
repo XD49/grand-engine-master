@@ -74,7 +74,7 @@ namespace GE.Survival.Move
         /// <param name="heightM">over 0: this high instead of jumpM (a low top in front: just the lift it needs)</param> <param name="push">with no move key held he is carried this way in the air, m/s (onto the low top)</param> <param name="pushFromM">...once his feet are this far over where he jumped, m (else his toes go into the face of the top)</param>
         public bool Jump(string binding, float heightM = 0f, Vector3 push = default, float pushFromM = 0f)
         {
-            if (!w || Now != Act.None || Held || NoJump || settings.jumpM <= 0f || !w.Grounded || Time.time - jumpT < settings.jumpAgainS || Time.time < KnockedUntil) return false;
+            if (!w || w.Swimming || Now != Act.None || Held || NoJump || settings.jumpM <= 0f || !w.Grounded || Time.time - jumpT < settings.jumpAgainS || Time.time < KnockedUntil) return false;
             jumpT = Time.time; jumpAir = true; jumpPush = push; jumpPushY = transform.position.y + pushFromM; LastBinding = binding; Jumps++;
             float h = heightM > 0f ? heightM : settings.jumpM, g = w.Settings != null ? w.Settings.gravity : 20f; JumpHighM = h;
             if (settings.jumpAirS <= 0f) { float v = JumpSpeed(h, g); JumpRiseS = v / g; w.Jump(v); return true; }
@@ -111,9 +111,38 @@ namespace GE.Survival.Move
             w.AirBrake = jumpAir && Now == Act.None ? settings.jumpBrake : -1f;
             if (Now != Act.None) { jumpAir = false; Step(); return; }
             if (jumpAir) { if ((w.Grounded && Time.time - jumpT > 0.1f) || Time.time - jumpT > 3f || NoJump) jumpAir = false; else if (cc && cc.enabled) { if (jumpPush != Vector3.zero && w.Move.sqrMagnitude < 0.01f) { if (jumpPushY > float.MinValue && transform.position.y >= jumpPushY) { jumpPushY = float.MinValue; } if (jumpPushY == float.MinValue) cc.Move(jumpPush * Time.deltaTime); } else if (settings.jumpReach > 1f) cc.Move(w.FlatVelocity * ((settings.jumpReach - 1f) * Time.deltaTime)); } }
+            if (WaterOut(Time.deltaTime) || w.Swimming) return;
             var kb = Keyboard.current; if (!InputOn || kb == null || Held) return;
             if (kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero) Dive(d, "Left Ctrl"); return; }
             if (kb.spaceKey.wasPressedThisFrame) Space();
+        }
+
+        // ---- WATER-1: out of the water. He pushes toward a bank or an ice edge for a moment and climbs it: no key to find, and it is free
+        // (a man with no breath left must still get out). Swimming: any edge near enough. Standing in water: only where the way is too steep to wade
+        public int ClimbedOut { get; private set; }
+        /// <summary>Gates: why the last push found no way out</summary>
+        public string OutNote { get; private set; } = "";
+        float outT;
+        bool WaterOut(float dt)
+        {
+            if (!w.CanSwim || !(w.Ground is IWaterGround wg)) return false;
+            var d = HeldDir(); var me = transform.position; var ws = WaterSettings.Live;
+            if (d == Vector3.zero || Held || Time.time < KnockedUntil || w.WaterHere < 0.3f || (!w.Swimming && (w.Speed > 0.2f || !w.Grounded)) || !wg.WaterLevel(me.x, me.z, out float level)) { outT = 0f; return false; }
+            OutNote = $"no edge within {ws.outReachM:0.0} m"; Vector3 top = default; bool found = false;
+            for (float r = 0.3f; r <= ws.outReachM + (found ? 0.6f : 0f); r += 0.1f)
+            {
+                var q = me + d * r; if (wg.WaterDepth(q.x, q.z) > 0.02f) { if (found) break; continue; }
+                q.y = w.SupportHeight(q.x, q.z); if (q.y < level - 0.08f) continue;
+                if (q.y > level + ws.outHighM) { if (!found) OutNote = $"the edge at {r:0.0} m is {q.y - level:0.00} m over the water"; break; }
+                var t = q + d * 0.3f; if (wg.WaterDepth(t.x, t.z) > 0.02f) { OutNote = $"a scrap at {r:0.0} m, water behind it"; continue; }
+                t.y = w.SupportHeight(t.x, t.z); if (t.y > level + ws.outHighM + 0.3f) continue;
+                if (Physics.CheckCapsule(t + Vector3.up * 0.9f, t + Vector3.up * (cc.height - cc.radius), cc.radius * 0.8f, ~0, QueryTriggerInteraction.Ignore)) { OutNote = $"no room at {r:0.0} m"; continue; }
+                float rise = Mathf.Max(w.SupportHeight(t.x + d.x * 0.3f, t.z + d.z * 0.3f) - t.y, t.y - q.y); bool level2 = rise < 0.27f; // under about 42 degrees: he can stand there
+                if (!found || level2) top = t; found = true; if (level2) break;
+            }
+            if (!found) { outT = 0f; return false; }
+            outT += dt; if (outT < ws.outHoldS) return false;
+            outT = 0f; top.y += 0.02f; Climb(top, top.y - me.y, true); ClimbedOut++; OutNote = $"out, {top.y - level:0.00} m over the water"; return true;
         }
 
         // Space: a climb at a ledge at once; else a jump (ANIM-3; the double-tap dive is gone)
@@ -168,16 +197,16 @@ namespace GE.Survival.Move
             Refusals++; Begin(Act.Refuse); Say("effort_breath", transform.position + Vector3.up * 1.6f, 0.7f, 0.75f); Say("cant_thud", transform.position + Vector3.up, 0.35f, 0.9f);
         }
 
-        public void Climb(Vector3 top, float r)
+        public void Climb(Vector3 top, float r, bool free = false)
         {
-            if (Now != Act.None) return; if (!Pay(settings.climbStamina)) { Refuse(); return; }
+            if (Now != Act.None) return; if (!free && !Pay(settings.climbStamina)) { Refuse(); return; }
             Climbs++; LastRise = r; rise = r; from = transform.position; to = top; dir = top - from; dir.y = 0f; dir.Normalize(); Begin(Act.Climb);
             Say("climb_ledge", from + Vector3.up * 1.2f, 0.85f, Random.Range(0.92f, 1.02f));
         }
 
         public void Dive(Vector3 d, string binding)
         {
-            if (Now != Act.None) return; d.y = 0f; if (d.sqrMagnitude < 0.01f) return; LastBinding = binding;
+            if (Now != Act.None || (w && w.Swimming)) return; d.y = 0f; if (d.sqrMagnitude < 0.01f) return; LastBinding = binding;
             if (!Pay(settings.diveStamina)) { Refuse(); return; }
             float snow = body ? body.SnowShare : w.SpeedFactor;
             Dives++; dir = d.normalized; from = transform.position; want = settings.diveM * Mathf.Clamp(snow, settings.diveSnowMin, 1f); LastDiveWant = want; LastDiveM = 0f;
