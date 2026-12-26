@@ -1,4 +1,44 @@
-# Check: FIRE-WORDS-1, the mend for the travelling logs (Coder 2)
+# Check: FIRE-WORDS-1, a body made new (1ab3a149e) and the calm fires (4dcbace53) (Coder 2)
+
+**PASS WITH NOTES for the runs. The mend may stay on the branch and the queued fires may run on it. No merge pass.** The mend's sum is right for level ground. On a slope it does not mend the fault.
+
+Checked at `1ab3a149e`, 27 Dec, park read to add 454: the code change, the roll tests, all six new facts files, the new page part. I ran `guard.py` again: the output is the same as the committed file. I ran no Unity.
+
+**The mend (WoodBodies.cs)**
+1. **On a slope a log can still move at EVERY load, not once.** "Flat" is taken from the level. On ground that slopes sideways under the log, the new body starts off its flat by the slope's angle, up to 22.5 degrees. The next load starts it there again. The page says "may still tip once after a load". In the red test 11 to 17 degrees off was 1 to 7 cm each time.
+2. **No test loads a log on a slope.** The body-made-new test is on level ground only. `ALogStillMovesWhereItShould` does lay logs on 10 to 45 degrees, so it must be run again on this commit, because every new body now starts differently. Please add the slope case to the new test, or write on the page that it is not covered.
+3. **The mend is not run.** The five red directions must be green on it, and the balanced 22.5 log read again.
+4. **The fires after this commit are not the same as the 31 before it.** A newly laid log now starts on a flat. So the wind and four-log fires cannot be compared one to one with the calm sets. Name the commit on each set.
+
+**The guard numbers**
+5. **The page has no row between 370 and 600 s to dawn.** 370 s is dawn counted from nightfall. A fire laid by day has dawn up to about 550 s off. I ran the same script for those lengths, with the mend, 20 fires:
+
+   | dawn in | plain count: wrong yes | the milder guard: wrong yes / wrong no in the first 330 s |
+   |---|---|---|
+   | 370 s | 0 | 0 / 160 of 1294 |
+   | 450 s | 6 | 0 / 444 of 1294 |
+   | 500 s | 22 | 0 / 665 of 1294 |
+   | 550 s | 39 | 0 / 854 of 1294 |
+
+   All the wrong yes are the slope fire. So "guards against nothing that happened" is true at 370 s only. The Lead's ruling (add 454) quotes 160 of 1294; for a fire laid before nightfall the milder guard says a wrong no up to 854 of 1294 times.
+6. **The table uses a flat 15 s margin.** The ruled margin is 10 % of the time to dawn, never under 15 s: 37 s at 370 s, 55 s at 550 s. The table should be made again with it. Wrong no will rise.
+7. **"No wrong yes at any of the four lengths" holds only with the log mend.** Before the mend the milder guard gives 1, 2 and 8 wrong yes at 370, 600 and 1200 s. The page should say so.
+
+**Holds up:**
+- The turn is right: the prism's flats lie at every 45 degrees round the axis, and the code turns the nearest one down. The log's place and direction do not change.
+- Red test: 5 of 8 directions, 1.0 to 7 cm each time, 4.9 to 17.5 cm after five.
+- Out before 40 min: 5 of 11, 1 of 11, 3 of 9. No measure: 1, 1 and 3 of 12.
+- Log moved, middle and most: 38 and 62, 8 and 18, 16 and 58 cm.
+- Counts too long: 5 fires before, 0 and 3 with the mend. Two of the three lay 13 to 19 cm apart from the start; the third is the slope fire (10.5 min, 164 min said first).
+- All 31 fires burnt over 600 s; the shortest 612 s.
+
+**Not proved:** wind, four logs, the 47 cm fire, the mend itself. These are calm fires, 20 with the mend.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the mend for the travelling logs (Coder 2)
 
 **PASS WITH NOTES: the code may be used for the reruns. Not a merge pass yet.** The cause is shown before the mend, the mend fits it, and the wood is not glued. It is proved in tests on flat ground only.
 
