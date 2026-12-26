@@ -1,0 +1,22 @@
+ANIM-1i dodge, 8 directions. The game's dive asks 3.00 m. 'moved' = from the Ctrl press to the end of the get-up; 'dive' = what MoveAct's dive itself moved him.
+stand forward       : moved 3.01 m (dive 3.00); speed before 0.00; state Roll F2; rolled facing +0 deg from the aim, travelled +0; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+stand forward right : moved 3.01 m (dive 3.00); speed before 0.00; state Roll F2; rolled facing +45 deg from the aim, travelled +45; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+stand right         : moved 3.01 m (dive 3.00); speed before 0.00; state Roll F2; rolled facing +90 deg from the aim, travelled +90; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+stand backward right: moved 3.01 m (dive 3.00); speed before 0.00; state Roll F2; rolled facing +135 deg from the aim, travelled +135; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+stand backward      : moved 3.01 m (dive 3.00); speed before 0.00; state Roll F2; rolled facing +180 deg from the aim, travelled +180; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 10 deg off the aim
+stand backward left : moved 3.01 m (dive 3.00); speed before 0.00; state Roll F2; rolled facing -135 deg from the aim, travelled -135; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+stand left          : moved 3.01 m (dive 3.00); speed before 0.00; state Roll F2; rolled facing -90 deg from the aim, travelled -90; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+stand forward left  : moved 3.01 m (dive 3.00); speed before 0.00; state Roll F2; rolled facing -45 deg from the aim, travelled -45; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+stand: shortest 3.01 m, longest 3.01 m, spread 0 cm
+run   forward       : moved 3.54 m (dive 3.00); speed before 3.48; state Roll F2; rolled facing +0 deg from the aim, travelled +0; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+run   forward right : moved 3.54 m (dive 3.00); speed before 3.48; state Roll F2; rolled facing +45 deg from the aim, travelled +45; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+run   right         : moved 3.23 m (dive 3.00); speed before 2.18; state Roll F2; rolled facing +90 deg from the aim, travelled +90; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+run   backward right: moved 3.23 m (dive 3.00); speed before 2.18; state Roll F2; rolled facing +135 deg from the aim, travelled +135; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+run   backward      : moved 3.23 m (dive 3.00); speed before 2.18; state Roll F2; rolled facing +180 deg from the aim, travelled +180; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 10 deg off the aim
+run   backward left : moved 3.23 m (dive 3.00); speed before 2.18; state Roll F2; rolled facing -135 deg from the aim, travelled -135; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+run   left          : moved 3.23 m (dive 3.00); speed before 2.18; state Roll F2; rolled facing -90 deg from the aim, travelled -90; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+run   forward left  : moved 3.54 m (dive 3.00); speed before 3.48; state Roll F2; rolled facing -45 deg from the aim, travelled -45; busy 1.50 s; left wrist off the fore-end up to 2.1 cm; 0.6 s after: state Idle, body 0 deg off the aim
+run: shortest 3.23 m, longest 3.54 m, spread 31 cm
+errors 0
+foot slide: every walk and run row is within 10%
+GATE PASSED

@@ -84,6 +84,7 @@ namespace GE.Survival.AnimMix
         [Tooltip("...and this far under the handguard's bottom face, m (the palm's thickness over its bones)")] public float cupUnder = 0.012f;
         [Tooltip("The handguard lies turned this much across the hand, deg (16.5 lays the thumb of Art's v2 flat along the near face: this hand frame points between the index and thumb roots, not along the arm)")] public float cupYaw = 16.5f;
         [Tooltip("ANIM-1g: the cup's thumb is closed onto the near face by this share (0 = Art's pose as it is, the default since Art's v2 lays the thumb on the face)")] public float cupThumb = 0f;
+        [Tooltip("BENCH-FIXES-1: the cup's thumb stands up the near face by this much more, deg (0 = Art's v2 as it lies: along the lower edge, its tip 1.9 cm up the 5 cm face). The director's to pick")] public float cupThumbRise = 0f;
         [Tooltip("...its tip bone ends this far off the near face, m (half the thumb's thickness, so the skin touches and does not sink in)")] public float cupThumbOff = 0.009f;
         [Tooltip("1 = the two thumb joints after the base are also turned onto the face (the thumb stands straight up it); 0 = the base alone, Art's bend kept")] public float cupThumbJoints = 1f;
 

@@ -910,6 +910,8 @@ namespace GE.Survival.AnimMix
                         thL[jn].rotation = Quaternion.AngleAxis(-lo * share, Rifle.forward) * keep;
                     }
                 }
+                // BENCH-FIXES-1: the cup's thumb stands up the near face by this much more (it turns at its second joint about the line across the rifle, so it stays as far off the face as it was). 0 = as it was
+                if (s.leftCup && s.cupThumbRise != 0f && thL[1]) thL[1].rotation = Quaternion.AngleAxis(-s.cupThumbRise * gripL * ikW, Rifle.right) * thL[1].rotation;
                 if (s.leftThumbUp > 0f && !s.leftCup && thL[0] && tipThumbL && tipIndexL)
                 {
                     var k = s.rifleLength / 0.9f; var tp = Rifle.InverseTransformPoint(thL[0].position); float side = Rifle.InverseTransformPoint(tipIndexL.position).x > 0f ? -1f : 1f;

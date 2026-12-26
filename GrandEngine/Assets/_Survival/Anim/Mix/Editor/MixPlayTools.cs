@@ -137,6 +137,7 @@ namespace GE.Survival.AnimMix.EditorTools
             while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
             M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
             yield return Home(); yield return Seconds(0.8f);
+            { string tr = System.Environment.GetEnvironmentVariable("BENCH_THUMB_RISE"); if (!string.IsNullOrEmpty(tr) && float.TryParse(tr, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float rise)) { M.Settings.cupThumbRise = rise; Log($"BENCH-FIXES-1 TRY, not the game's number: the cup's thumb stands {rise:0} deg more up the near face (for this run only, nothing saved)"); } }
             Log("ANIM-1f: the left hand as a cup under the handguard (Art's Grip_L_cup). Rifle frame, cm: x + = far side (handguard faces at -2.3 and +2.3), y over the bottom face (top at +5.0).");
             Log(Fingers("pose check"));
             IEnumerator Four(string tag) { Log($"  {tag}: {M.CupNote()}; palm {M.PalmUpDeg:0} deg off the rifle's up; wrist {M.LeftHandError * 100f:0.0} cm off its place"); if (M.ThumbInBox > 0.05f) fails.Add($"{tag}: thumb bones inside the handguard"); yield return Shot($"f_{tag}_near", 7); yield return Shot($"f_{tag}_far", 8); yield return Shot($"f_{tag}_below", 9); yield return Shot($"f_{tag}_front", 10); }
