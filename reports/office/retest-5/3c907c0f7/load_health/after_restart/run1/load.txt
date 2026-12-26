@@ -1,0 +1,533 @@
+OFFICE-RETEST-5 health after an Alt+F9 load, seed 1; game 3c907c0f7; test Load75; keys through GateInput; health and warmth NOT held (set to 100 at each try's start, FORCED)
+the first start: at (6.97, 17.60, -130.06); health 100, warmth 100; ViewOptions.DebugKeysNeedAlt True; the save C:/Users/<user>/AppData/LocalLow/DefaultCompany/Grand Engine (graybox)\survival_one_debug.sav
+PART restart (the Lead's second GO): 1 = Alt+R, Alt+F5 as soon as he can be moved, Alt+F9 at once; 2 = Alt+R, Alt+F5 when he stands, walk ~3 m, Alt+F9; 3 = Alt+F5 standing, Space, Alt+F9 in the air. Three each. Health NOT held (set to 100 only at the start of each try 3, FORCED; a restart sets its own)
+R1_restart_save_load_1: Alt+R: restarts 0 -> 1; he can be moved 8.13 real s after the new scene (black up False, keys dead False); at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_1: health 100.00 and warmth 100.0 at the start, NOT held; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_1: THE FIRST 10 FRAMES AFTER HE CAN BE MOVED (Alt+R):
+      +1 (game 6.355): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +2 (game 6.407): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +3 (game 6.428): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +4 (game 6.443): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +5 (game 6.458): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +6 (game 6.478): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +7 (game 6.490): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +8 (game 6.502): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +9 (game 6.513): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +10 (game 6.523): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_1: Alt+F5 at game 6.676: at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00; the save file 12:10:56
+R1_restart_save_load_1: Alt+F9 down at game 6.676: health just before 100.00; at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_1: THE FIRST 15 FRAMES AFTER THE LOAD (from the F9 release):
+      +1 (game 7.134): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +2 (game 7.292): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +3 (game 7.312): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +4 (game 7.325): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +5 (game 7.337): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +6 (game 7.348): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +7 (game 7.359): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +8 (game 7.372): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +9 (game 7.383): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +10 (game 7.396): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +11 (game 7.412): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +12 (game 7.422): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +13 (game 7.432): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +14 (game 7.443): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +15 (game 7.454): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_1: 5 s AFTER THE LOAD: health 100.00 (lowest 100.00), before 100.00; at (6.97, 17.59, -130.06), 0.00 m from before the load, 0.00 m from the save spot; teleports 7 -> 8; falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+R1_restart_save_load_1: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, R1_restart_save_load_1, game 6.355] SWARM-SPIKE 728 ms frame 217 t 6.4: swarm rig 0.04 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +3, calls 0, refills 0, bites 0
+      [game log, R1_restart_save_load_1, game 6.578] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, R1_restart_save_load_1, game 6.719] ONE loaded (debug save)
+      [game log, R1_restart_save_load_1, game 6.719] CW restart watch 1.1 s after the black went (frame +21): world rig ready True, crash laid True, hull night laid True, hull fire 9.07 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.33 kW, felt 25.9, warmth 100.0, clock 20:02
+      [game log, R1_restart_save_load_1, game 7.053] SWARM-SPIKE 782 ms frame 238 t 7.1: swarm rig 0.05 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+      [game log, R1_restart_save_load_1, game 7.053] CW restart watch 1.2 s after the black went (frame +22): world rig ready True, crash laid True, hull night laid True, hull fire 9.07 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.38 kW, felt 19.8, warmth 100.0, clock 20:03
+      [game log, R1_restart_save_load_1, game 7.117] CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 410 m from the wake spot; 70 rocks stand
+      [game log, R1_restart_save_load_1, game 7.134] CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+      [game log, R1_restart_save_load_1, game 7.292] SWARM-SPIKE 158 ms frame 241 t 7.3: swarm rig 0.85 ms (flow slice 0.81), life 0.01 ms, alive 0, gc0 +0, calls 0, refills 0, bites 0
+      [game log, R1_restart_save_load_1, game 7.396] CW restart watch 1.5 s after the black went (frame +33): world rig ready True, crash laid True, hull night laid True, hull fire 9.07 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.10 kW, felt 19.8, warmth 100.0, clock 20:03
+      [game log, R1_restart_save_load_1, game 7.896] CW restart watch 2.0 s after the black went (frame +71): world rig ready True, crash laid True, hull night laid True, hull fire 9.07 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.06 kW, felt 19.8, warmth 100.0, clock 20:04
+      [game log, R1_restart_save_load_1, game 9.899] CW restart watch 4.0 s after the black went (frame +240): world rig ready True, crash laid True, hull night laid True, hull fire 9.07 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.55 kW, felt 19.7, warmth 100.0, clock 20:06
+R1_restart_save_load_2: Alt+R: restarts 1 -> 2; he can be moved 8.07 real s after the new scene (black up False, keys dead False); at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_2: health 100.00 and warmth 100.0 at the start, NOT held; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_2: THE FIRST 10 FRAMES AFTER HE CAN BE MOVED (Alt+R):
+      +1 (game 14.641): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +2 (game 14.691): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +3 (game 14.708): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +4 (game 14.722): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +5 (game 14.737): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +6 (game 14.749): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +7 (game 14.765): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +8 (game 14.778): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +9 (game 14.789): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +10 (game 14.800): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_2: Alt+F5 at game 14.952: at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00; the save file 12:11:21
+R1_restart_save_load_2: Alt+F9 down at game 14.952: health just before 100.00; at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_2: THE FIRST 15 FRAMES AFTER THE LOAD (from the F9 release):
+      +1 (game 15.536): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +2 (game 15.565): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +3 (game 15.582): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +4 (game 15.596): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +5 (game 15.615): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +6 (game 15.635): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +7 (game 15.653): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +8 (game 15.668): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +9 (game 15.681): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +10 (game 15.694): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +11 (game 15.707): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +12 (game 15.719): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +13 (game 15.729): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +14 (game 15.740): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +15 (game 15.755): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_2: 5 s AFTER THE LOAD: health 100.00 (lowest 100.00), before 100.00; at (6.97, 17.59, -130.06), 0.00 m from before the load, 0.00 m from the save spot; teleports 7 -> 8; falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+R1_restart_save_load_2: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, R1_restart_save_load_2, game 14.641] SWARM-SPIKE 740 ms frame 727 t 14.6: swarm rig 0.05 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +3, calls 0, refills 0, bites 0
+      [game log, R1_restart_save_load_2, game 14.846] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, R1_restart_save_load_2, game 14.988] ONE loaded (debug save)
+      [game log, R1_restart_save_load_2, game 14.988] CW restart watch 1.2 s after the black went (frame +21): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.41 kW, felt 26.5, warmth 100.0, clock 20:02
+      [game log, R1_restart_save_load_2, game 15.322] SWARM-SPIKE 888 ms frame 748 t 15.3: swarm rig 0.05 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+      [game log, R1_restart_save_load_2, game 15.322] CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 410 m from the wake spot; 70 rocks stand
+      [game log, R1_restart_save_load_2, game 15.322] CW restart watch 1.3 s after the black went (frame +22): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.44 kW, felt 19.8, warmth 100.0, clock 20:02
+      [game log, R1_restart_save_load_2, game 15.383] CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+      [game log, R1_restart_save_load_2, game 15.536] SWARM-SPIKE 153 ms frame 750 t 15.5: swarm rig 0.85 ms (flow slice 0.81), life 0.01 ms, alive 0, gc0 +0, calls 0, refills 0, bites 0
+      [game log, R1_restart_save_load_2, game 15.565] CW restart watch 1.5 s after the black went (frame +25): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.43 kW, felt 19.8, warmth 100.0, clock 20:03
+      [game log, R1_restart_save_load_2, game 16.069] CW restart watch 2.0 s after the black went (frame +63): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.13 kW, felt 19.8, warmth 100.0, clock 20:03
+      [game log, R1_restart_save_load_2, game 18.066] CW restart watch 4.0 s after the black went (frame +220): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.50 kW, felt 19.7, warmth 100.0, clock 20:06
+R1_restart_save_load_3: Alt+R: restarts 2 -> 3; he can be moved 7.94 real s after the new scene (black up False, keys dead False); at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_3: health 100.00 and warmth 100.0 at the start, NOT held; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_3: THE FIRST 10 FRAMES AFTER HE CAN BE MOVED (Alt+R):
+      +1 (game 22.876): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +2 (game 22.925): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +3 (game 22.944): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +4 (game 22.959): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +5 (game 22.972): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +6 (game 22.988): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +7 (game 23.004): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +8 (game 23.018): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +9 (game 23.028): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +10 (game 23.040): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_3: Alt+F5 at game 23.200: at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00; the save file 12:11:46
+R1_restart_save_load_3: Alt+F9 down at game 23.200: health just before 100.00; at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_3: THE FIRST 15 FRAMES AFTER THE LOAD (from the F9 release):
+      +1 (game 23.646): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +2 (game 23.801): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +3 (game 23.830): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +4 (game 23.848): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +5 (game 23.859): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +6 (game 23.871): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +7 (game 23.890): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +8 (game 23.910): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +9 (game 23.931): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +10 (game 23.945): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +11 (game 23.958): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +12 (game 23.970): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +13 (game 23.981): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +14 (game 23.992): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +15 (game 24.004): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R1_restart_save_load_3: 5 s AFTER THE LOAD: health 100.00 (lowest 100.00), before 100.00; at (6.97, 17.59, -130.06), 0.00 m from before the load, 0.00 m from the save spot; teleports 7 -> 8; falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+R1_restart_save_load_3: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, R1_restart_save_load_3, game 22.876] SWARM-SPIKE 736 ms frame 1218 t 22.9: swarm rig 0.04 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +3, calls 0, refills 0, bites 0
+      [game log, R1_restart_save_load_3, game 23.098] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, R1_restart_save_load_3, game 23.236] ONE loaded (debug save)
+      [game log, R1_restart_save_load_3, game 23.236] CW restart watch 1.3 s after the black went (frame +21): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.53 kW, felt 26.5, warmth 100.0, clock 20:02
+      [game log, R1_restart_save_load_3, game 23.570] SWARM-SPIKE 935 ms frame 1239 t 23.6: swarm rig 0.05 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+      [game log, R1_restart_save_load_3, game 23.570] CW restart watch 1.4 s after the black went (frame +22): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.45 kW, felt 19.8, warmth 100.0, clock 20:02
+      [game log, R1_restart_save_load_3, game 23.632] CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 410 m from the wake spot; 70 rocks stand
+      [game log, R1_restart_save_load_3, game 23.646] CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+      [game log, R1_restart_save_load_3, game 23.646] CW restart watch 1.5 s after the black went (frame +24): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.45 kW, felt 19.8, warmth 100.0, clock 20:02
+      [game log, R1_restart_save_load_3, game 23.801] SWARM-SPIKE 155 ms frame 1242 t 23.8: swarm rig 0.86 ms (flow slice 0.81), life 0.01 ms, alive 0, gc0 +0, calls 0, refills 0, bites 0
+      [game log, R1_restart_save_load_3, game 24.261] CW restart watch 2.0 s after the black went (frame +58): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.20 kW, felt 19.8, warmth 100.0, clock 20:03
+      [game log, R1_restart_save_load_3, game 26.261] CW restart watch 4.0 s after the black went (frame +215): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.05 kW, felt 19.7, warmth 100.0, clock 20:06
+R2_restart_walk3m_1: Alt+R: restarts 3 -> 4; he can be moved 8.24 real s after the new scene (black up False, keys dead False); at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R2_restart_walk3m_1: health 100.00 and warmth 100.0 at the start, NOT held; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R2_restart_walk3m_1: he stands 0.00 game s after he can be moved; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R2_restart_walk3m_1: Alt+F5 at game 31.604: at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00; the save file 12:12:11
+R2_restart_walk3m_1: walked 3.16 m with W in 2.12 game s; at (6.42, 17.38, -126.95); grounded True, y 17.377, the ground's top under him 17.332 (born 17.318), y over the top +0.046, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.10
+R2_restart_walk3m_1: Alt+F9 down at game 33.726: health just before 91.10; at (6.42, 17.38, -126.95); grounded True, y 17.377, the ground's top under him 17.332 (born 17.318), y over the top +0.046, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.99
+R2_restart_walk3m_1: THE FIRST 15 FRAMES AFTER THE LOAD (from the F9 release):
+      +1 (game 34.159): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.03
+      +2 (game 34.171): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.04
+      +3 (game 34.185): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.04
+      +4 (game 34.200): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.05
+      +5 (game 34.237): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.08
+      +6 (game 34.253): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.09
+      +7 (game 34.267): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.10
+      +8 (game 34.280): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.11
+      +9 (game 34.292): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.12
+      +10 (game 34.305): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.13
+      +11 (game 34.321): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.14
+      +12 (game 34.333): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.14
+      +13 (game 34.345): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.15
+      +14 (game 34.356): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.16
+      +15 (game 34.367): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.17
+R2_restart_walk3m_1: 5 s AFTER THE LOAD: health 94.09 (lowest 91.17), before 91.10; at (6.97, 17.59, -130.06), 3.16 m from before the load, 0.00 m from the save spot; teleports 7 -> 8; falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+R2_restart_walk3m_1: health changes over the whole try (431), with the game's log lines while it ran:
+      [game log, R2_restart_walk3m_1, game 31.413] SWARM-SPIKE 738 ms frame 1704 t 31.4: swarm rig 0.05 ms (flow slice 0.80), life 0.02 ms, alive 0, gc0 +3, calls 0, refills 0, bites 0
+      [game log, R2_restart_walk3m_1, game 31.498] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, R2_restart_walk3m_1, game 31.903] CW restart watch 0.5 s after the black went (frame +29): world rig ready True, crash laid True, hull night laid True, hull fire 9.07 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.40 kW, felt 25.6, warmth 100.0, clock 20:03
+      [game log, R2_restart_walk3m_1, game 32.150] CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 410 m from the wake spot; 70 rocks stand
+      [game log, R2_restart_walk3m_1, game 32.164] CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+      [game log, R2_restart_walk3m_1, game 32.309] SWARM-SPIKE 144 ms frame 1750 t 32.3: swarm rig 0.85 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +0, calls 0, refills 0, bites 0
+      [game log, R2_restart_walk3m_1, game 32.395] CW restart watch 1.0 s after the black went (frame +53): world rig ready True, crash laid True, hull night laid True, hull fire 9.06 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.28 kW, felt 24.4, warmth 100.0, clock 20:03
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 81, game 32.791: health 100 -> 99.822; y 17.443 -> 17.431; groundTop 17.387 -> 17.382; at (6.60, 17.43, -127.96), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 82, game 32.803: health 99.822 -> 99.707; y 17.431 -> 17.423; groundTop 17.382 -> 17.379; at (6.59, 17.42, -127.93), dying False
+      [game log, R2_restart_walk3m_1, game 32.816] Reduced additional punctual light shadows resolution by 2 to make 6 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 83, game 32.816: health 99.707 -> 99.592; y 17.423 -> 17.42; groundTop 17.379 -> 17.376; at (6.59, 17.42, -127.90), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 84, game 32.829: health 99.592 -> 99.462; y 17.42 -> 17.416; groundTop 17.376 -> 17.372; at (6.58, 17.42, -127.87), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 85, game 32.849: health 99.462 -> 99.284; y 17.416 -> 17.412; groundTop 17.372 -> 17.368; at (6.57, 17.41, -127.82), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 86, game 32.869: health 99.284 -> 99.096; y 17.412 -> 17.407; groundTop 17.368 -> 17.363; at (6.57, 17.41, -127.78), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 87, game 32.882: health 99.096 -> 98.975; y 17.407 -> 17.403; groundTop 17.363 -> 17.359; at (6.56, 17.40, -127.75), dying False
+      [game log, R2_restart_walk3m_1, game 32.895] CW restart watch 1.5 s after the black went (frame +89): world rig ready True, crash laid True, hull night laid True, hull fire 9.04 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.17 kW, felt 23.1, warmth 100.0, clock 20:04
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 88, game 32.895: health 98.975 -> 98.846; y 17.403 -> 17.4; groundTop 17.359 -> 17.356; at (6.56, 17.40, -127.72), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 89, game 32.908: health 98.846 -> 98.726; y 17.4 -> 17.397; groundTop 17.356 -> 17.353; at (6.55, 17.40, -127.69), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 90, game 32.922: health 98.726 -> 98.599; y 17.397 -> 17.393; groundTop 17.353 -> 17.349; at (6.55, 17.39, -127.66), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 91, game 32.948: health 98.599 -> 98.355; y 17.393 -> 17.387; groundTop 17.349 -> 17.343; at (6.54, 17.39, -127.60), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 92, game 32.962: health 98.355 -> 98.222; y 17.387 -> 17.385; groundTop 17.343 -> 17.34; at (6.53, 17.39, -127.57), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 93, game 32.975: health 98.222 -> 98.106; y 17.385 -> 17.383; groundTop 17.34 -> 17.337; at (6.53, 17.38, -127.55), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 94, game 32.985: health 98.106 -> 98.006; y 17.383 -> 17.381; groundTop 17.337 -> 17.334; at (6.52, 17.38, -127.52), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 95, game 32.998: health 98.006 -> 97.89; y 17.381 -> 17.378; groundTop 17.334 -> 17.332; at (6.52, 17.38, -127.50), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 96, game 33.009: health 97.89 -> 97.788; y 17.378 -> 17.376; groundTop 17.332 -> 17.331; at (6.51, 17.38, -127.48), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 97, game 33.022: health 97.788 -> 97.67; groundTop 17.331 -> 17.331; at (6.51, 17.38, -127.45), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 98, game 33.046: health 97.67 -> 97.439; y 17.376 -> 17.375; groundTop 17.331 -> 17.329; at (6.50, 17.38, -127.40), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 99, game 33.067: health 97.439 -> 97.249; groundTop 17.329 -> 17.329; at (6.49, 17.38, -127.36), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 100, game 33.087: health 97.249 -> 97.06; y 17.375 -> 17.375; groundTop 17.329 -> 17.329; at (6.49, 17.38, -127.32), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 101, game 33.103: health 97.06 -> 96.906; y 17.375 -> 17.375; groundTop 17.329 -> 17.328; at (6.48, 17.37, -127.29), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 102, game 33.120: health 96.906 -> 96.751; y 17.375 -> 17.375; groundTop 17.328 -> 17.328; at (6.48, 17.37, -127.26), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 103, game 33.139: health 96.751 -> 96.571; y 17.375 -> 17.374; groundTop 17.328 -> 17.328; at (6.47, 17.37, -127.23), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 104, game 33.151: health 96.571 -> 96.461; y 17.374 -> 17.374; groundTop 17.328 -> 17.328; at (6.47, 17.37, -127.21), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 105, game 33.163: health 96.461 -> 96.354; y 17.374 -> 17.374; groundTop 17.328 -> 17.328; at (6.46, 17.37, -127.19), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 106, game 33.175: health 96.354 -> 96.241; y 17.374 -> 17.374; groundTop 17.328 -> 17.327; at (6.46, 17.37, -127.16), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 107, game 33.185: health 96.241 -> 96.142; y 17.374 -> 17.374; groundTop 17.327 -> 17.327; at (6.45, 17.37, -127.15), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 108, game 33.197: health 96.142 -> 96.032; y 17.374 -> 17.374; groundTop 17.327 -> 17.327; at (6.45, 17.37, -127.13), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 109, game 33.208: health 96.032 -> 95.931; y 17.374 -> 17.373; groundTop 17.327 -> 17.327; at (6.45, 17.37, -127.11), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 110, game 33.220: health 95.931 -> 95.82; y 17.373 -> 17.373; groundTop 17.327 -> 17.327; at (6.44, 17.37, -127.09), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 111, game 33.234: health 95.82 -> 95.687; y 17.373 -> 17.373; groundTop 17.327 -> 17.327; at (6.44, 17.37, -127.06), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 112, game 33.247: health 95.687 -> 95.567; y 17.373 -> 17.373; groundTop 17.327 -> 17.327; at (6.44, 17.37, -127.04), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 113, game 33.260: health 95.567 -> 95.446; y 17.373 -> 17.373; groundTop 17.327 -> 17.326; at (6.43, 17.37, -127.02), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 114, game 33.271: health 95.446 -> 95.34; y 17.373 -> 17.373; at (6.43, 17.37, -127.01), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 115, game 33.284: health 95.34 -> 95.224; y 17.373 -> 17.374; groundTop 17.326 -> 17.327; at (6.43, 17.37, -127.00), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 116, game 33.299: health 95.224 -> 95.078; y 17.374 -> 17.375; groundTop 17.327 -> 17.329; at (6.43, 17.38, -126.98), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 117, game 33.309: health 95.078 -> 94.985; y 17.375 -> 17.376; groundTop 17.329 -> 17.33; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 118, game 33.321: health 94.985 -> 94.878; y 17.376 -> 17.377; groundTop 17.33 -> 17.331; at (6.42, 17.38, -126.96), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 119, game 33.335: health 94.878 -> 94.746; y 17.377 -> 17.378; groundTop 17.331 -> 17.332; at (6.42, 17.38, -126.96), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 120, game 33.345: health 94.746 -> 94.653; y 17.378 -> 17.378; groundTop 17.332 -> 17.332; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 121, game 33.356: health 94.653 -> 94.554; y 17.378 -> 17.378; groundTop 17.332 -> 17.332; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 122, game 33.367: health 94.554 -> 94.443; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 123, game 33.378: health 94.443 -> 94.343; at (6.42, 17.38, -126.95), dying False
+      [game log, R2_restart_walk3m_1, game 33.394] CW restart watch 2.0 s after the black went (frame +125): world rig ready True, crash laid True, hull night laid True, hull fire 9.02 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.06 kW, felt 21.1, warmth 100.0, clock 20:04
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 124, game 33.394: health 94.343 -> 94.192; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 125, game 33.415: health 94.192 -> 93.997; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 126, game 33.437: health 93.997 -> 93.795; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 127, game 33.452: health 93.795 -> 93.657; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 128, game 33.465: health 93.657 -> 93.532; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 129, game 33.479: health 93.532 -> 93.404; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 130, game 33.492: health 93.404 -> 93.279; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 131, game 33.504: health 93.279 -> 93.168; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 132, game 33.516: health 93.168 -> 93.059; groundTop 17.332 -> 17.332; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 133, game 33.540: health 93.059 -> 92.834; y 17.378 -> 17.377; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 134, game 33.555: health 92.834 -> 92.691; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 135, game 33.569: health 92.691 -> 92.562; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 136, game 33.582: health 92.562 -> 92.437; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 137, game 33.596: health 92.437 -> 92.308; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 138, game 33.608: health 92.308 -> 92.196; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 139, game 33.622: health 92.196 -> 92.07; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 140, game 33.639: health 92.07 -> 91.907; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 141, game 33.650: health 91.907 -> 91.808; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 142, game 33.661: health 91.808 -> 91.703; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 143, game 33.672: health 91.703 -> 91.598; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 144, game 33.682: health 91.598 -> 91.508; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 145, game 33.693: health 91.508 -> 91.406; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 146, game 33.703: health 91.406 -> 91.312; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 147, game 33.714: health 91.312 -> 91.207; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 148, game 33.726: health 91.207 -> 91.095; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 149, game 33.738: health 91.095 -> 90.987; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_1, frame 150, game 33.749: health 90.987 -> 90.878; at (6.42, 17.38, -126.95), dying False
+R2_restart_walk3m_2: Alt+R: restarts 4 -> 5; he can be moved 7.98 real s after the new scene (black up False, keys dead False); at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R2_restart_walk3m_2: health 100.00 and warmth 100.0 at the start, NOT held; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R2_restart_walk3m_2: he stands 0.00 game s after he can be moved; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R2_restart_walk3m_2: Alt+F5 at game 41.838: at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00; the save file 12:12:39
+R2_restart_walk3m_2: walked 3.14 m with W in 2.11 game s; at (6.42, 17.38, -126.97); grounded True, y 17.376, the ground's top under him 17.330 (born 17.318), y over the top +0.046, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.11
+R2_restart_walk3m_2: Alt+F9 down at game 43.948: health just before 91.11; at (6.42, 17.38, -126.97); grounded True, y 17.376, the ground's top under him 17.330 (born 17.318), y over the top +0.046, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.00
+R2_restart_walk3m_2: THE FIRST 15 FRAMES AFTER THE LOAD (from the F9 release):
+      +1 (game 44.393): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.93
+      +2 (game 44.407): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.94
+      +3 (game 44.420): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.95
+      +4 (game 44.435): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.96
+      +5 (game 44.451): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.97
+      +6 (game 44.463): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.98
+      +7 (game 44.484): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.99
+      +8 (game 44.497): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.00
+      +9 (game 44.510): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.01
+      +10 (game 44.525): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.02
+      +11 (game 44.538): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.03
+      +12 (game 44.555): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.04
+      +13 (game 44.568): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.05
+      +14 (game 44.581): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.06
+      +15 (game 44.594): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.06
+R2_restart_walk3m_2: 5 s AFTER THE LOAD: health 93.98 (lowest 91.06), before 91.11; at (6.97, 17.59, -130.06), 3.14 m from before the load, 0.00 m from the save spot; teleports 7 -> 8; falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+R2_restart_walk3m_2: health changes over the whole try (436), with the game's log lines while it ran:
+      [game log, R2_restart_walk3m_2, game 41.644] SWARM-SPIKE 736 ms frame 2328 t 41.6: swarm rig 0.04 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +3, calls 0, refills 0, bites 0
+      [game log, R2_restart_walk3m_2, game 41.740] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, R2_restart_walk3m_2, game 42.136] CW restart watch 0.5 s after the black went (frame +30): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.51 kW, felt 26.3, warmth 100.0, clock 20:02
+      [game log, R2_restart_walk3m_2, game 42.404] CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 410 m from the wake spot; 70 rocks stand
+      [game log, R2_restart_walk3m_2, game 42.422] CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+      [game log, R2_restart_walk3m_2, game 42.562] SWARM-SPIKE 140 ms frame 2380 t 42.6: swarm rig 0.85 ms (flow slice 0.80), life 0.01 ms, alive 0, gc0 +0, calls 0, refills 0, bites 0
+      [game log, R2_restart_walk3m_2, game 42.634] CW restart watch 1.0 s after the black went (frame +56): world rig ready True, crash laid True, hull night laid True, hull fire 9.06 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.35 kW, felt 25.2, warmth 100.0, clock 20:03
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 82, game 43.012: health 100 -> 99.84; y 17.449 -> 17.438; groundTop 17.394 -> 17.385; at (6.60, 17.44, -127.98), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 83, game 43.032: health 99.84 -> 99.651; y 17.438 -> 17.425; groundTop 17.385 -> 17.38; at (6.59, 17.42, -127.94), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 84, game 43.044: health 99.651 -> 99.537; y 17.425 -> 17.421; groundTop 17.38 -> 17.377; at (6.59, 17.42, -127.91), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 85, game 43.056: health 99.537 -> 99.426; y 17.421 -> 17.418; groundTop 17.377 -> 17.374; at (6.58, 17.42, -127.88), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 86, game 43.068: health 99.426 -> 99.318; y 17.418 -> 17.415; groundTop 17.374 -> 17.371; at (6.58, 17.42, -127.86), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 87, game 43.083: health 99.318 -> 99.175; y 17.415 -> 17.411; groundTop 17.371 -> 17.367; at (6.57, 17.41, -127.82), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 88, game 43.104: health 99.175 -> 98.981; y 17.411 -> 17.406; groundTop 17.367 -> 17.362; at (6.57, 17.41, -127.77), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 89, game 43.118: health 98.981 -> 98.848; y 17.406 -> 17.402; groundTop 17.362 -> 17.358; at (6.56, 17.40, -127.74), dying False
+      [game log, R2_restart_walk3m_2, game 43.130] CW restart watch 1.5 s after the black went (frame +91): world rig ready True, crash laid True, hull night laid True, hull fire 9.05 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.26 kW, felt 23.8, warmth 100.0, clock 20:03
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 90, game 43.130: health 98.848 -> 98.739; y 17.402 -> 17.399; groundTop 17.358 -> 17.356; at (6.55, 17.40, -127.71), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 91, game 43.143: health 98.739 -> 98.615; y 17.399 -> 17.396; groundTop 17.356 -> 17.352; at (6.55, 17.40, -127.68), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 92, game 43.156: health 98.615 -> 98.498; y 17.396 -> 17.393; groundTop 17.352 -> 17.349; at (6.54, 17.39, -127.66), dying False
+      [game log, R2_restart_walk3m_2, game 43.168] Reduced additional punctual light shadows resolution by 2 to make 6 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 93, game 43.168: health 98.498 -> 98.386; y 17.393 -> 17.39; groundTop 17.349 -> 17.346; at (6.54, 17.39, -127.63), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 94, game 43.182: health 98.386 -> 98.249; y 17.39 -> 17.388; groundTop 17.346 -> 17.343; at (6.53, 17.39, -127.60), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 95, game 43.195: health 98.249 -> 98.136; y 17.388 -> 17.385; groundTop 17.343 -> 17.34; at (6.53, 17.39, -127.57), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 96, game 43.204: health 98.136 -> 98.046; y 17.385 -> 17.383; groundTop 17.34 -> 17.338; at (6.53, 17.38, -127.55), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 97, game 43.215: health 98.046 -> 97.941; y 17.383 -> 17.381; groundTop 17.338 -> 17.335; at (6.52, 17.38, -127.53), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 98, game 43.225: health 97.941 -> 97.847; y 17.381 -> 17.379; groundTop 17.335 -> 17.333; at (6.52, 17.38, -127.51), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 99, game 43.236: health 97.847 -> 97.745; y 17.379 -> 17.377; groundTop 17.333 -> 17.332; at (6.51, 17.38, -127.49), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 100, game 43.248: health 97.745 -> 97.638; y 17.377 -> 17.376; groundTop 17.332 -> 17.331; at (6.51, 17.38, -127.46), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 101, game 43.259: health 97.638 -> 97.535; groundTop 17.331 -> 17.33; at (6.51, 17.38, -127.44), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 102, game 43.271: health 97.535 -> 97.423; groundTop 17.33 -> 17.33; at (6.50, 17.38, -127.42), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 103, game 43.294: health 97.423 -> 97.205; y 17.376 -> 17.376; groundTop 17.33 -> 17.329; at (6.49, 17.38, -127.37), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 104, game 43.308: health 97.205 -> 97.08; y 17.376 -> 17.376; groundTop 17.329 -> 17.329; at (6.49, 17.38, -127.35), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 105, game 43.323: health 97.08 -> 96.936; y 17.376 -> 17.375; groundTop 17.329 -> 17.329; at (6.49, 17.38, -127.32), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 106, game 43.337: health 96.936 -> 96.807; y 17.375 -> 17.375; groundTop 17.329 -> 17.328; at (6.48, 17.38, -127.29), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 107, game 43.349: health 96.807 -> 96.691; y 17.375 -> 17.375; groundTop 17.328 -> 17.328; at (6.48, 17.38, -127.27), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 108, game 43.361: health 96.691 -> 96.582; y 17.375 -> 17.375; groundTop 17.328 -> 17.328; at (6.47, 17.37, -127.25), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 109, game 43.373: health 96.582 -> 96.473; y 17.375 -> 17.375; groundTop 17.328 -> 17.328; at (6.47, 17.37, -127.23), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 110, game 43.386: health 96.473 -> 96.352; y 17.375 -> 17.375; groundTop 17.328 -> 17.328; at (6.46, 17.37, -127.20), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 111, game 43.397: health 96.352 -> 96.243; y 17.375 -> 17.374; groundTop 17.328 -> 17.328; at (6.46, 17.37, -127.18), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 112, game 43.408: health 96.243 -> 96.143; y 17.374 -> 17.374; groundTop 17.328 -> 17.328; at (6.46, 17.37, -127.17), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 113, game 43.420: health 96.143 -> 96.031; y 17.374 -> 17.374; groundTop 17.328 -> 17.327; at (6.45, 17.37, -127.15), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 114, game 43.433: health 96.031 -> 95.911; y 17.374 -> 17.374; groundTop 17.327 -> 17.327; at (6.45, 17.37, -127.12), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 115, game 43.445: health 95.911 -> 95.796; y 17.374 -> 17.374; groundTop 17.327 -> 17.327; at (6.45, 17.37, -127.10), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 116, game 43.459: health 95.796 -> 95.669; y 17.374 -> 17.374; groundTop 17.327 -> 17.327; at (6.44, 17.37, -127.08), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 117, game 43.471: health 95.669 -> 95.557; y 17.374 -> 17.374; groundTop 17.327 -> 17.327; at (6.44, 17.37, -127.06), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 118, game 43.499: health 95.557 -> 95.294; y 17.374 -> 17.373; groundTop 17.327 -> 17.326; at (6.43, 17.37, -127.02), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 119, game 43.518: health 95.294 -> 95.115; y 17.373 -> 17.373; groundTop 17.326 -> 17.326; at (6.43, 17.37, -127.01), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 120, game 43.534: health 95.115 -> 94.969; y 17.373 -> 17.374; groundTop 17.326 -> 17.327; at (6.43, 17.37, -126.99), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 121, game 43.546: health 94.969 -> 94.855; y 17.374 -> 17.375; groundTop 17.327 -> 17.328; at (6.43, 17.37, -126.98), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 122, game 43.560: health 94.855 -> 94.726; y 17.375 -> 17.375; groundTop 17.328 -> 17.329; at (6.43, 17.38, -126.98), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 123, game 43.573: health 94.726 -> 94.603; y 17.375 -> 17.376; groundTop 17.329 -> 17.329; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 124, game 43.585: health 94.603 -> 94.489; y 17.376 -> 17.376; groundTop 17.329 -> 17.33; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 125, game 43.596: health 94.489 -> 94.389; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 126, game 43.608: health 94.389 -> 94.282; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 127, game 43.620: health 94.282 -> 94.165; at (6.42, 17.38, -126.97), dying False
+      [game log, R2_restart_walk3m_2, game 43.632] CW restart watch 2.0 s after the black went (frame +129): world rig ready True, crash laid True, hull night laid True, hull fire 9.03 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.13 kW, felt 21.7, warmth 100.0, clock 20:04
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 128, game 43.632: health 94.165 -> 94.054; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 129, game 43.644: health 94.054 -> 93.942; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 130, game 43.658: health 93.942 -> 93.815; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 131, game 43.670: health 93.815 -> 93.697; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 132, game 43.685: health 93.697 -> 93.56; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 133, game 43.695: health 93.56 -> 93.464; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 134, game 43.704: health 93.464 -> 93.38; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 135, game 43.715: health 93.38 -> 93.283; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 136, game 43.724: health 93.283 -> 93.192; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 137, game 43.735: health 93.192 -> 93.098; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 138, game 43.751: health 93.098 -> 92.943; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 139, game 43.769: health 92.943 -> 92.774; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 140, game 43.790: health 92.774 -> 92.582; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 141, game 43.803: health 92.582 -> 92.458; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 142, game 43.817: health 92.458 -> 92.332; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 143, game 43.829: health 92.332 -> 92.218; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 144, game 43.842: health 92.218 -> 92.094; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 145, game 43.855: health 92.094 -> 91.973; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 146, game 43.866: health 91.973 -> 91.867; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 147, game 43.881: health 91.867 -> 91.735; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 148, game 43.892: health 91.735 -> 91.626; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 149, game 43.903: health 91.626 -> 91.53; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 150, game 43.914: health 91.53 -> 91.421; at (6.42, 17.38, -126.97), dying False
+      HEALTH CHANGED, R2_restart_walk3m_2, frame 151, game 43.925: health 91.421 -> 91.321; at (6.42, 17.38, -126.97), dying False
+R2_restart_walk3m_3: Alt+R: restarts 5 -> 6; he can be moved 8.00 real s after the new scene (black up False, keys dead False); at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R2_restart_walk3m_3: health 100.00 and warmth 100.0 at the start, NOT held; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R2_restart_walk3m_3: he stands 0.00 game s after he can be moved; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R2_restart_walk3m_3: Alt+F5 at game 52.045: at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00; the save file 12:13:06
+R2_restart_walk3m_3: walked 3.18 m with W in 2.12 game s; at (6.42, 17.38, -126.93); grounded True, y 17.381, the ground's top under him 17.335 (born 17.317), y over the top +0.046, ccVelY 0.00, falls 0, LastDropM 0.00, health 91.02
+R2_restart_walk3m_3: Alt+F9 down at game 54.165: health just before 91.02; at (6.42, 17.38, -126.93); grounded True, y 17.381, the ground's top under him 17.335 (born 17.317), y over the top +0.046, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.81
+R2_restart_walk3m_3: THE FIRST 15 FRAMES AFTER THE LOAD (from the F9 release):
+      +1 (game 54.618): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.77
+      +2 (game 54.630): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.78
+      +3 (game 54.642): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.79
+      +4 (game 54.666): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.80
+      +5 (game 54.683): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.82
+      +6 (game 54.695): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.82
+      +7 (game 54.706): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.83
+      +8 (game 54.718): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.84
+      +9 (game 54.729): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.85
+      +10 (game 54.742): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.86
+      +11 (game 54.756): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.86
+      +12 (game 54.772): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.88
+      +13 (game 54.785): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.88
+      +14 (game 54.797): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.89
+      +15 (game 54.811): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 90.90
+R2_restart_walk3m_3: 5 s AFTER THE LOAD: health 93.82 (lowest 90.90), before 91.02; at (6.97, 17.59, -130.06), 3.19 m from before the load, 0.00 m from the save spot; teleports 7 -> 8; falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+R2_restart_walk3m_3: health changes over the whole try (448), with the game's log lines while it ran:
+      [game log, R2_restart_walk3m_3, game 51.857] SWARM-SPIKE 741 ms frame 2955 t 51.9: swarm rig 0.05 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +4, calls 0, refills 0, bites 0
+      [game log, R2_restart_walk3m_3, game 51.950] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, R2_restart_walk3m_3, game 52.346] CW restart watch 0.5 s after the black went (frame +30): world rig ready True, crash laid True, hull night laid True, hull fire 9.08 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.41 kW, felt 26.3, warmth 100.0, clock 20:02
+      [game log, R2_restart_walk3m_3, game 52.582] CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 410 m from the wake spot; 70 rocks stand
+      [game log, R2_restart_walk3m_3, game 52.596] CW-17 patrol: 70 cover rocks (70 shapes) are closed ground on the swarm's map
+      [game log, R2_restart_walk3m_3, game 52.742] SWARM-SPIKE 146 ms frame 3004 t 52.7: swarm rig 0.86 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +0, calls 0, refills 0, bites 0
+      [game log, R2_restart_walk3m_3, game 52.840] CW restart watch 1.0 s after the black went (frame +54): world rig ready True, crash laid True, hull night laid True, hull fire 9.06 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.25 kW, felt 25.2, warmth 100.0, clock 20:03
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 83, game 53.217: health 100 -> 99.868; y 17.448 -> 17.439; groundTop 17.393 -> 17.386; at (6.60, 17.44, -127.99), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 84, game 53.233: health 99.868 -> 99.716; y 17.439 -> 17.429; groundTop 17.386 -> 17.382; at (6.60, 17.43, -127.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 85, game 53.244: health 99.716 -> 99.611; y 17.429 -> 17.423; groundTop 17.382 -> 17.379; at (6.59, 17.42, -127.92), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 86, game 53.257: health 99.611 -> 99.49; y 17.423 -> 17.419; groundTop 17.379 -> 17.375; at (6.59, 17.42, -127.89), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 87, game 53.272: health 99.49 -> 99.351; y 17.419 -> 17.416; groundTop 17.375 -> 17.372; at (6.58, 17.42, -127.86), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 88, game 53.284: health 99.351 -> 99.239; y 17.416 -> 17.413; groundTop 17.372 -> 17.369; at (6.58, 17.41, -127.83), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 89, game 53.296: health 99.239 -> 99.129; y 17.413 -> 17.41; groundTop 17.369 -> 17.366; at (6.57, 17.41, -127.81), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 90, game 53.315: health 99.129 -> 98.947; y 17.41 -> 17.405; groundTop 17.366 -> 17.361; at (6.56, 17.40, -127.76), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 91, game 53.328: health 98.947 -> 98.832; y 17.405 -> 17.402; groundTop 17.361 -> 17.358; at (6.56, 17.40, -127.73), dying False
+      [game log, R2_restart_walk3m_3, game 53.341] CW restart watch 1.5 s after the black went (frame +93): world rig ready True, crash laid True, hull night laid True, hull fire 9.05 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.20 kW, felt 22.6, warmth 100.0, clock 20:03
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 92, game 53.341: health 98.832 -> 98.71; y 17.402 -> 17.398; groundTop 17.358 -> 17.354; at (6.55, 17.40, -127.70), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 93, game 53.354: health 98.71 -> 98.584; y 17.398 -> 17.395; groundTop 17.354 -> 17.351; at (6.55, 17.40, -127.67), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 94, game 53.366: health 98.584 -> 98.477; y 17.395 -> 17.392; groundTop 17.351 -> 17.348; at (6.54, 17.39, -127.65), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 95, game 53.381: health 98.477 -> 98.331; y 17.392 -> 17.389; groundTop 17.348 -> 17.345; at (6.54, 17.39, -127.61), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 96, game 53.392: health 98.331 -> 98.228; y 17.389 -> 17.387; groundTop 17.345 -> 17.342; at (6.53, 17.39, -127.59), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 97, game 53.402: health 98.228 -> 98.138; y 17.387 -> 17.385; groundTop 17.342 -> 17.34; at (6.53, 17.39, -127.57), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 98, game 53.413: health 98.138 -> 98.033; y 17.385 -> 17.383; groundTop 17.34 -> 17.337; at (6.53, 17.38, -127.55), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 99, game 53.423: health 98.033 -> 97.944; y 17.383 -> 17.381; groundTop 17.337 -> 17.335; at (6.52, 17.38, -127.53), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 100, game 53.435: health 97.944 -> 97.827; y 17.381 -> 17.379; groundTop 17.335 -> 17.332; at (6.52, 17.38, -127.50), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 101, game 53.445: health 97.827 -> 97.734; y 17.379 -> 17.376; groundTop 17.332 -> 17.331; at (6.51, 17.38, -127.48), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 102, game 53.458: health 97.734 -> 97.621; groundTop 17.331 -> 17.331; at (6.51, 17.38, -127.46), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 103, game 53.475: health 97.621 -> 97.457; groundTop 17.331 -> 17.33; at (6.50, 17.38, -127.42), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 104, game 53.497: health 97.457 -> 97.256; y 17.376 -> 17.376; groundTop 17.33 -> 17.329; at (6.50, 17.38, -127.38), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 105, game 53.510: health 97.256 -> 97.133; y 17.376 -> 17.376; groundTop 17.329 -> 17.329; at (6.49, 17.38, -127.36), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 106, game 53.523: health 97.133 -> 97.013; y 17.376 -> 17.375; groundTop 17.329 -> 17.329; at (6.49, 17.38, -127.33), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 107, game 53.536: health 97.013 -> 96.888; y 17.375 -> 17.375; groundTop 17.329 -> 17.329; at (6.48, 17.38, -127.31), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 108, game 53.548: health 96.888 -> 96.777; y 17.375 -> 17.375; groundTop 17.329 -> 17.328; at (6.48, 17.38, -127.28), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 109, game 53.561: health 96.777 -> 96.659; y 17.375 -> 17.375; groundTop 17.328 -> 17.328; at (6.47, 17.37, -127.26), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 110, game 53.575: health 96.659 -> 96.53; y 17.375 -> 17.375; groundTop 17.328 -> 17.328; at (6.47, 17.37, -127.24), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 111, game 53.584: health 96.53 -> 96.44; y 17.375 -> 17.375; groundTop 17.328 -> 17.328; at (6.47, 17.37, -127.22), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 112, game 53.596: health 96.44 -> 96.334; y 17.375 -> 17.375; groundTop 17.328 -> 17.328; at (6.46, 17.37, -127.20), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 113, game 53.605: health 96.334 -> 96.244; y 17.375 -> 17.374; groundTop 17.328 -> 17.328; at (6.46, 17.37, -127.18), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 114, game 53.616: health 96.244 -> 96.14; y 17.374 -> 17.374; groundTop 17.328 -> 17.328; at (6.46, 17.37, -127.16), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 115, game 53.626: health 96.14 -> 96.051; y 17.374 -> 17.374; groundTop 17.328 -> 17.327; at (6.45, 17.37, -127.15), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 116, game 53.637: health 96.051 -> 95.947; y 17.374 -> 17.374; groundTop 17.327 -> 17.327; at (6.45, 17.37, -127.13), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 117, game 53.647: health 95.947 -> 95.855; y 17.374 -> 17.374; groundTop 17.327 -> 17.327; at (6.45, 17.37, -127.11), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 118, game 53.660: health 95.855 -> 95.737; y 17.374 -> 17.374; groundTop 17.327 -> 17.327; at (6.44, 17.37, -127.09), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 119, game 53.684: health 95.737 -> 95.513; y 17.374 -> 17.373; groundTop 17.327 -> 17.326; at (6.44, 17.37, -127.05), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 120, game 53.704: health 95.513 -> 95.321; y 17.373 -> 17.372; groundTop 17.326 -> 17.326; at (6.43, 17.37, -127.02), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 121, game 53.719: health 95.321 -> 95.179; y 17.372 -> 17.373; groundTop 17.326 -> 17.327; at (6.43, 17.37, -126.99), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 122, game 53.732: health 95.179 -> 95.06; y 17.373 -> 17.375; groundTop 17.327 -> 17.329; at (6.43, 17.38, -126.98), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 123, game 53.745: health 95.06 -> 94.936; y 17.375 -> 17.377; groundTop 17.329 -> 17.331; at (6.42, 17.38, -126.96), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 124, game 53.758: health 94.936 -> 94.821; y 17.377 -> 17.378; groundTop 17.331 -> 17.332; at (6.42, 17.38, -126.95), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 125, game 53.772: health 94.821 -> 94.69; y 17.378 -> 17.379; groundTop 17.332 -> 17.333; at (6.42, 17.38, -126.94), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 126, game 53.784: health 94.69 -> 94.571; y 17.379 -> 17.38; groundTop 17.333 -> 17.334; at (6.42, 17.38, -126.94), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 127, game 53.795: health 94.571 -> 94.468; y 17.38 -> 17.38; groundTop 17.334 -> 17.335; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 128, game 53.805: health 94.468 -> 94.377; y 17.38 -> 17.381; groundTop 17.335 -> 17.335; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 129, game 53.818: health 94.377 -> 94.259; y 17.381 -> 17.381; groundTop 17.335 -> 17.335; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 130, game 53.830: health 94.259 -> 94.143; at (6.42, 17.38, -126.93), dying False
+      [game log, R2_restart_walk3m_3, game 53.842] CW restart watch 2.0 s after the black went (frame +132): world rig ready True, crash laid True, hull night laid True, hull fire 9.03 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.18 kW, felt 20.9, warmth 100.0, clock 20:04
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 131, game 53.842: health 94.143 -> 94.031; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 132, game 53.855: health 94.031 -> 93.912; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 133, game 53.866: health 93.912 -> 93.808; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 134, game 53.881: health 93.808 -> 93.669; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 135, game 53.892: health 93.669 -> 93.564; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 136, game 53.902: health 93.564 -> 93.477; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 137, game 53.919: health 93.477 -> 93.315; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 138, game 53.935: health 93.315 -> 93.164; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 139, game 53.952: health 93.164 -> 93.008; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 140, game 53.964: health 93.008 -> 92.899; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 141, game 53.977: health 92.899 -> 92.779; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 142, game 53.986: health 92.779 -> 92.691; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 143, game 53.999: health 92.691 -> 92.568; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 144, game 54.010: health 92.568 -> 92.467; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 145, game 54.023: health 92.467 -> 92.346; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 146, game 54.036: health 92.346 -> 92.228; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 147, game 54.046: health 92.228 -> 92.127; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 148, game 54.058: health 92.127 -> 92.018; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 149, game 54.070: health 92.018 -> 91.909; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 150, game 54.081: health 91.909 -> 91.807; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 151, game 54.091: health 91.807 -> 91.709; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 152, game 54.101: health 91.709 -> 91.617; at (6.42, 17.38, -126.93), dying False
+      HEALTH CHANGED, R2_restart_walk3m_3, frame 153, game 54.113: health 91.617 -> 91.509; at (6.42, 17.38, -126.93), dying False
+R3_jump_load_in_air_1: FORCED at the start: health 100 and warmth 100; then NOT held
+R3_jump_load_in_air_1: health 100.00 and warmth 100.0 at the start, NOT held; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_1: Alt+F5 at game 61.317: at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00; the save file 12:13:16
+R3_jump_load_in_air_1: Space: off the ground 0.023 game s after the press; grounded False, y 17.634, the ground's top under him 17.747 (born 17.397), y over the top -0.114, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_1: Alt+F9 down at game 62.348: health just before 100.00; at (6.97, 17.63, -130.06); grounded False, y 17.697, the ground's top under him 17.747 (born 17.397), y over the top -0.051, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_1: THE FIRST 15 FRAMES AFTER THE LOAD (from the F9 release):
+      +1 (game 62.790): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +2 (game 62.810): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +3 (game 62.823): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +4 (game 62.838): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +5 (game 62.850): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +6 (game 62.862): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +7 (game 62.872): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +8 (game 62.882): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +9 (game 62.893): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +10 (game 62.904): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +11 (game 62.915): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +12 (game 62.927): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +13 (game 62.939): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +14 (game 62.951): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +15 (game 62.967): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_1: 5 s AFTER THE LOAD: health 100.00 (lowest 100.00), before 100.00; at (6.97, 17.59, -130.06), 0.04 m from before the load, 0.00 m from the save spot; teleports 8 -> 9; falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+R3_jump_load_in_air_1: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, R3_jump_load_in_air_1, game 61.169] CW restart watch 10.0 s after the black went (frame +696): world rig ready True, crash laid True, hull night laid True, hull fire 9.02 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.35 kW, felt 19.6, warmth 100.0, clock 20:10
+      [game log, R3_jump_load_in_air_1, game 61.225] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, R3_jump_load_in_air_1, game 62.409] ONE loaded (debug save)
+      [game log, R3_jump_load_in_air_1, game 62.742] SWARM-SPIKE 962 ms frame 3751 t 62.7: swarm rig 0.05 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+      [game log, R3_jump_load_in_air_1, game 65.307] CW charred stand settled 15 s after the scene loaded: 48 trees cleared, 18 stumps, 26 snags, 4 trunks, 48 parts under its root; 0 second lays taken away
+      [game log, R3_jump_load_in_air_1, game 65.580] CRASHWATCH cover rocks settled 15 s after the lay: 70 rocks in 30 groups; the sum of their places (3299.52, -5658.81); places code -214361739348241997
+R3_jump_load_in_air_2: FORCED at the start: health 100 and warmth 100; then NOT held
+R3_jump_load_in_air_2: health 100.00 and warmth 100.0 at the start, NOT held; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_2: Alt+F5 at game 69.496: at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00; the save file 12:13:25
+R3_jump_load_in_air_2: Space: off the ground 0.023 game s after the press; grounded False, y 17.635, the ground's top under him 17.747 (born 17.397), y over the top -0.112, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_2: Alt+F9 down at game 70.527: health just before 100.00; at (6.97, 17.64, -130.06); grounded False, y 17.681, the ground's top under him 17.747 (born 17.397), y over the top -0.066, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_2: THE FIRST 15 FRAMES AFTER THE LOAD (from the F9 release):
+      +1 (game 70.965): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +2 (game 70.976): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +3 (game 70.989): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +4 (game 71.003): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +5 (game 71.016): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +6 (game 71.029): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +7 (game 71.039): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +8 (game 71.049): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +9 (game 71.060): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +10 (game 71.071): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +11 (game 71.082): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +12 (game 71.095): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +13 (game 71.106): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +14 (game 71.118): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +15 (game 71.134): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_2: 5 s AFTER THE LOAD: health 100.00 (lowest 100.00), before 100.00; at (6.97, 17.59, -130.06), 0.05 m from before the load, 0.00 m from the save spot; teleports 9 -> 10; falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+R3_jump_load_in_air_2: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, R3_jump_load_in_air_2, game 69.405] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, R3_jump_load_in_air_2, game 70.576] ONE loaded (debug save)
+      [game log, R3_jump_load_in_air_2, game 70.909] SWARM-SPIKE 980 ms frame 4406 t 70.9: swarm rig 0.05 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+R3_jump_load_in_air_3: FORCED at the start: health 100 and warmth 100; then NOT held
+R3_jump_load_in_air_3: health 100.00 and warmth 100.0 at the start, NOT held; grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_3: Alt+F5 at game 77.671: at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00; the save file 12:13:34
+R3_jump_load_in_air_3: Space: off the ground 0.023 game s after the press; grounded False, y 17.636, the ground's top under him 17.747 (born 17.397), y over the top -0.111, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_3: Alt+F9 down at game 78.702: health just before 100.00; at (6.97, 17.64, -130.06); grounded False, y 17.682, the ground's top under him 17.747 (born 17.397), y over the top -0.065, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_3: THE FIRST 15 FRAMES AFTER THE LOAD (from the F9 release):
+      +1 (game 79.131): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +2 (game 79.151): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +3 (game 79.164): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +4 (game 79.179): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +5 (game 79.190): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +6 (game 79.203): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +7 (game 79.214): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +8 (game 79.224): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +9 (game 79.236): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +10 (game 79.246): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +11 (game 79.258): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +12 (game 79.270): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +13 (game 79.282): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +14 (game 79.295): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+      +15 (game 79.313): at (6.97, 17.59, -130.06); grounded True, y 17.589, the ground's top under him 17.747 (born 17.397), y over the top -0.158, ccVelY 0.00, falls 0, LastDropM 0.00, health 100.00
+R3_jump_load_in_air_3: 5 s AFTER THE LOAD: health 100.00 (lowest 100.00), before 100.00; at (6.97, 17.59, -130.06), 0.05 m from before the load, 0.00 m from the save spot; teleports 10 -> 11; falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+R3_jump_load_in_air_3: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, R3_jump_load_in_air_3, game 77.578] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, R3_jump_load_in_air_3, game 78.752] ONE loaded (debug save)
+      [game log, R3_jump_load_in_air_3, game 79.085] SWARM-SPIKE 972 ms frame 5055 t 79.1: swarm rig 0.05 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+errors logged 0
+RESULT health after a load, seed 1: done; game 3c907c0f7
