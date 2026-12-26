@@ -1,10 +1,10 @@
 # SHEET-LOAD-1: the game reads the balance sheet
 
-Branch `survival/sheet-load-1`, with the play branch joined in at 55bfdd8e6. All runs are bot gates on seed 1. Nobody has played it.
+Branch `survival/sheet-load-1`, with the play branch joined in at 321f8f238. All runs are bot gates on seed 1. Nobody has played it.
 
-**Every gate asked for passes on this join.** The hold on the merge is the Lead's. Coder 3 says 55bfdd8e6 still has open bugs and more commits will follow; it was not passed by the Checker when I joined it.
+**Every gate asked for passes on this join.** The hold on the merge is the Lead's. Coder 3 names 321f8f238 as the settled commit, passed by the Checker. One more small merge is to follow, with two mends in `CrashWatchRestart.cs` and `CrashWatchPatrol.cs`. The loader has hooks in the second file, so join that merge and run cw41 again.
 
-| Gate, on 55bfdd8e6 | Result |
+| Gate, on 321f8f238 | Result |
 |---|---|
 | cw41, today's file | PASS, 101 numbers read back, 0 written, 21 of 21 results |
 | cw41, file off | PASS, all 101 values the same as with the file |
@@ -14,7 +14,9 @@ Branch `survival/sheet-load-1`, with the play branch joined in at 55bfdd8e6. All
 | cw22 / cw29 / cw31 | PASS, 32 / 22 / 16 checks ok |
 | cw34, the full night to 07:12 | PASS, stuck 0 times |
 
-No exceptions in any of the nine runs.
+No exceptions in any of the nine runs. The five cw41 facts files are the same, line for line, as on the join before (55bfdd8e6).
+
+The join had one clash, in the test file `CwProbe.cs`: both sides added a gate to the same line. Both are kept.
 
 ## Weak points first
 
@@ -37,21 +39,21 @@ No exceptions in any of the nine runs.
 
 ## He dies and the world starts again
 
-A death loads the scene again. The loader then puts the old numbers back, starts again and writes the file's numbers a second time. Run on 0b3b40d4e and again on 55bfdd8e6, with the same results.
+A death loads the scene again. The loader then puts the old numbers back, starts again and writes the file's numbers a second time. Run on 0b3b40d4e, 55bfdd8e6 and 321f8f238, with the same results.
 
 | File | First world | After the death |
 |---|---|---|
 | `swarm.health` 40, killed with the raid on | 101 of 101 numbers read back, 4 hits to kill on patrol and in the raid | the same |
 | all 101 numbers changed, no raid | 101 of 101 numbers read back | the same |
 
-- Every home and every result was compared line by line between the two worlds: 122 lines, 0 differ, in both runs.
+- Every home and every result was compared line by line between the two worlds: 122 lines, 0 differ, in every run.
 - The restart came by itself, 3.0 real seconds after the death line.
 - **The start rounds are now counted when he gets the rifle.** It lies outside at the hull's mouth, so that is the pick-up. `check.rounds_start` reads 90 and `check.rounds_crash` 315, as the sheet says. Only the magazines that come with the rifle count.
 - Until he picks it up, the F12 panel shows two results fewer than 21.
 
 ## The night gate cw34: the stick at the wood pile is gone
 
-On 55bfdd8e6 he is stuck 0 times. Coder 3 closed the narrow gap at the hull nose. The rest of this part is the older history.
+On 55bfdd8e6 and 321f8f238 he is stuck 0 times. Coder 3 closed the narrow gap at the hull nose. The rest of this part is the older history.
 
 The nights below are on e355da9f3, all in the same folder with the same settings. All eight nights ran to 07:12.
 
@@ -149,4 +151,4 @@ The real file was never changed. Each test used its own copy of the file.
 - Small hooks in: `CrashWatchRig`, `CrashWatchPatrol`, `CrashWatchMags`, `CrashWatchPanel`, `CrashWatchSettings`, `CrashWatchSleepers`, `NightScene`, `RaidClock`, `SwarmBreaker`, `SwarmRig`, `SwarmSleeper`.
 - The test panel's "back to defaults" button puts the sheet's numbers back in afterwards.
 - Test only, `CwProbe.cs`: a stuck bot says what it touches, and the gate switches the play log off, because the log pauses the game when another window is clicked.
-- Results: `facts41sheet_*.txt` for today, off, die40, dieall and lastgood are on 55bfdd8e6. hp40, all and badnolast are on e355da9f3; the two bite files and `noon_refused` on 1f88dd04e. `older/` has today's file on 0b3b40d4e. `runs/` has the full gate logs. `cw34_seed1_*.txt` are the two red nights on 1f88dd04e. `gates.txt` and `cw30_runs.txt` have one line per run.
+- Results: `facts41sheet_*.txt` for today, off, die40, dieall and lastgood are on 321f8f238. hp40, all and badnolast are on e355da9f3; the two bite files and `noon_refused` on 1f88dd04e. `older/` has today's file on 0b3b40d4e. `runs/` has the full gate logs. `cw34_seed1_*.txt` are the two red nights on 1f88dd04e. `gates.txt` and `cw30_runs.txt` have one line per run.

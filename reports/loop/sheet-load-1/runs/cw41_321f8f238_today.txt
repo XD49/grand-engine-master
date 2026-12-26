@@ -1,0 +1,156 @@
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === SHEET-LOAD-1, seed 1: D:/Game Dev/GE-raidfix/GrandEngine/Assets/StreamingAssets\Balance/numbers.csv ===
+CWPROBE   the clock as the gate begins: 20:01 (the crash starts at 20)
+CWPROBE --- the homes: 101 numbers in 105 homes ---
+CWPROBE HOME axe.damage = 30
+CWPROBE HOME charger.health = 100
+CWPROBE HOME charger.hit = 45
+CWPROBE HOME charger.shell_share = 0.08
+CWPROBE HOME charger.speed = 12
+CWPROBE HOME charger.wind_s = 2.4
+CWPROBE HOME clothes.cloth = 3
+CWPROBE HOME clothes.cloth_no_coat = 6
+CWPROBE HOME cold.clothes_c = 6
+CWPROBE HOME cold.coat_c = 3
+CWPROBE HOME cold.health_back = 0.67 0.67
+CWPROBE HOME cold.health_back_from = 50 50
+CWPROBE HOME cold.health_drain_x = 1.5 1.5
+CWPROBE HOME cold.rate = 0.104 0.104
+CWPROBE HOME cold.wake_health = 50 50
+CWPROBE HOME cold.wake_warmth = 30 30
+CWPROBE HOME cold.wall_stops = 0.85
+CWPROBE HOME crash.ammo_cases = 5
+CWPROBE HOME crash.case_magazines = 1
+CWPROBE HOME crash.injectors = 1
+CWPROBE HOME fire.burn_speed = 3
+CWPROBE HOME fire.ember_life_share = 0.3
+CWPROBE HOME fire.ember_share = 0.15
+CWPROBE HOME fire.life_pow = 1.6
+CWPROBE HOME fire.life_s = 120
+CWPROBE HOME fire.warm_edge_m = 2.4
+CWPROBE HOME fire.warm_edge_per_kw = 0.74
+CWPROBE HOME fire.wind_eats = 0.25 | 0.25
+CWPROBE HOME fire.wind_heat_ms = 6.2
+CWPROBE HOME fire.wood_lasts_x = 3 | 3
+CWPROBE HOME pack.most_injectors = 2
+CWPROBE HOME patrol.after_axe_s = 45
+CWPROBE HOME patrol.after_wake_s = 75
+CWPROBE HOME patrol.bite = 8
+CWPROBE HOME patrol.machines = 3
+CWPROBE HOME player.run = 2.4
+CWPROBE HOME player.walk = 1.5
+CWPROBE HOME player.walk_x = 1.45
+CWPROBE HOME raid.charger_wave = 8
+CWPROBE HOME raid.group = 6 6 6
+CWPROBE HOME raid.most_alive = 40
+CWPROBE HOME raid.sides = 4 4 4
+CWPROBE HOME raid.spawn_far_m = 55 55 55
+CWPROBE HOME raid.spawn_near_m = 40 40 40
+CWPROBE HOME raid.wave1_at_s = 0
+CWPROBE HOME raid.wave1_machines = 2
+CWPROBE HOME raid.wave2_at_s = 22
+CWPROBE HOME raid.wave2_machines = 3
+CWPROBE HOME raid.wave3_at_s = 42
+CWPROBE HOME raid.wave3_machines = 5
+CWPROBE HOME raid.wave4_at_s = 60
+CWPROBE HOME raid.wave4_machines = 8
+CWPROBE HOME raid.wave5_at_s = 75
+CWPROBE HOME raid.wave5_machines = 10
+CWPROBE HOME raid.wave6_at_s = 86
+CWPROBE HOME raid.wave6_machines = 12
+CWPROBE HOME raid.wave7_at_s = 96
+CWPROBE HOME raid.wave7_machines = 13
+CWPROBE HOME raid.wave8_at_s = 103
+CWPROBE HOME raid.wave8_machines = 15
+CWPROBE HOME raid.wave9_at_s = 108
+CWPROBE HOME raid.wave9_machines = 16
+CWPROBE HOME rifle.damage = 10
+CWPROBE HOME rifle.magazine = 45
+CWPROBE HOME rifle.most_spare = 6
+CWPROBE HOME rifle.reload_s = 2
+CWPROBE HOME rifle.rounds_per_s = 10
+CWPROBE HOME rifle.start_spare = 1
+CWPROBE HOME sleeper.box_magazines = 10
+CWPROBE HOME sleeper.charger_from = 0.75
+CWPROBE HOME sleeper.chargers = 1
+CWPROBE HOME sleeper.count = 3
+CWPROBE HOME sleeper.heat_full_c = 40 40 40
+CWPROBE HOME sleeper.heat_none_c = 10 10 10
+CWPROBE HOME sleeper.most_alive = 40
+CWPROBE HOME sleeper.take_s = 1.2 1.2 1.2
+CWPROBE HOME sleeper.thaw_s = 120
+CWPROBE HOME soldier.cloth_least = 1
+CWPROBE HOME soldier.cloth_most = 2
+CWPROBE HOME soldier.food_share = 0.25
+CWPROBE HOME soldier.injector_share = 0.125
+CWPROBE HOME swarm.bite = 14
+CWPROBE HOME swarm.bite_every_s = 1.1 | 1.1
+CWPROBE HOME swarm.bite_wind_s = 0.4
+CWPROBE HOME swarm.biters = 3
+CWPROBE HOME swarm.health = 20 | 20
+CWPROBE HOME swarm.hunters = 12
+CWPROBE HOME swarm.speed_high = 1.08
+CWPROBE HOME swarm.speed_low = 0.92
+CWPROBE HOME world.cold_shift_c = -6.5
+CWPROBE HOME world.dawn_air_c = -14
+CWPROBE HOME world.day_air_c = 0.5
+CWPROBE HOME world.day_min = 20
+CWPROBE HOME world.dusk_air_c = -4
+CWPROBE HOME world.dusk_calm_min = 3
+CWPROBE HOME world.night_min = 10
+CWPROBE HOME world.start_hour = 20
+CWPROBE HOME world.turn_min = 2
+CWPROBE HOME world.wind_day_ms = 1.2
+CWPROBE HOME world.wind_dusk_ms = 0.5
+CWPROBE HOME world.wind_night_ms = 6
+CWPROBE   ok   the file is taken
+CWPROBE   101 numbers in the file, 0 written over another value, 101 read back, waiting: 
+CWPROBE   ok   every number reads as the file says where the game uses it (101 of 101)
+CWPROBE check.charger_hits_open,10
+CWPROBE check.day_air_c,-6
+CWPROBE check.day_empty_s,160.256
+CWPROBE check.day_felt_c,-6
+CWPROBE check.hits_small,2
+CWPROBE check.log_flame_hull_min,56.838
+CWPROBE check.log_flame_still_min,56.838
+CWPROBE check.night_air_c,-20.5
+CWPROBE check.night_death_s,50.875
+CWPROBE check.night_empty_s,30.525
+CWPROBE check.night_felt_c,-31.5
+CWPROBE check.night_hull_felt_c,-14.5
+CWPROBE check.raid_last_s,108
+CWPROBE check.raid_total,84
+CWPROBE check.rounds_crash,315
+CWPROBE check.rounds_start,90
+CWPROBE check.run_ms,3.48
+CWPROBE check.swarm_fast_ms,2.349
+CWPROBE check.thaw_25c_s,240
+CWPROBE check.walk_ms,2.175
+CWPROBE check.warm_edge_10kw_m,4.74
+CWPROBE   the log flame: wind 0 m/s, shelter 0: 56.84 min, neighbours give 2.68 kW (full speed needs 2.16); wind 6 m/s, shelter 1: 56.84 min, neighbours give 2.68 kW (full speed needs 2.16); 
+CWPROBE   21 of 21 results worked out, 0 not as the sheet says (a difference is a fact for Systems, not a fault of the loader)
+CWPROBE   ok   all 21 results are worked out
+CWPROBE   ok   the test row is in the file
+CWPROBE   ok   the good file: 101 numbers, 21 results, date 2026-12-25
+CWPROBE   ok   MISSING: refused, says "swarm.health is MISSING"
+CWPROBE   ok   WRONG: refused, says "swarm.health is WRONG"
+CWPROBE   ok   a word: refused, says "swarm.health is many"
+CWPROBE   ok   a decimal comma: refused, says "line 52 has 6 cells, not 5; swarm.health is gone"
+CWPROBE   ok   too high: refused, says "swarm.health 501 is outside 1 to 500"
+CWPROBE   ok   too low: refused, says "swarm.health 0 is outside 1 to 500"
+CWPROBE   ok   twice: refused, says "swarm.health is there twice"
+CWPROBE   ok   gone: refused, says "swarm.health is gone"
+CWPROBE   ok   a name the game does not know: taken, says "swarm.wings"
+CWPROBE   ok   an empty file: refused, says "the first line is not name,value,unit,lowest,highest; sheet.date is gone; world.day_min is gone; world.night_min is gone; world.turn_min is gone; world.start_hour is gone; world.day_air_c is gone; world.dusk_air_c is gone; world.dawn_air_c is gone; world.cold_shift_c is gone; world.wind_day_ms is gone; world.wind_dusk_ms is gone; world.wind_night_ms is gone; world.dusk_calm_min is gone; cold.rate is gone; cold.health_drain_x is gone; cold.health_back is gone; cold.health_back_from is gone; cold.coat_c is gone; cold.clothes_c is gone; cold.wall_stops is gone; cold.wake_warmth is gone; cold.wake_health is gone; fire.burn_speed is gone; fire.wood_lasts_x is gone; fire.life_s is gone; fire.life_pow is gone; fire.ember_share is gone; fire.ember_life_share is gone; fire.wind_eats is gone; fire.wind_heat_ms is gone; fire.warm_edge_m is gone; fire.warm_edge_per_kw is gone; rifle.damage is gone; rifle.rounds_per_s is gone; rifle.magazine is gone; rifle.reload_s is gone; rifle.start_spare is gone; rifle.most_spare is gone; axe.damage is gone; crash.ammo_cases is gone; crash.case_magazines is gone; sleeper.box_magazines is gone; crash.injectors is gone; pack.most_injectors is gone; soldier.injector_share is gone; soldier.food_share is gone; soldier.cloth_least is gone; soldier.cloth_most is gone; clothes.cloth is gone; clothes.cloth_no_coat is gone; swarm.health is gone; swarm.bite is gone; patrol.bite is gone; swarm.bite_every_s is gone; swarm.bite_wind_s is gone; swarm.speed_low is gone; swarm.speed_high is gone; player.walk is gone; player.walk_x is gone; player.run is gone; swarm.hunters is gone; swarm.biters is gone; charger.health is gone; charger.shell_share is gone; charger.hit is gone; charger.wind_s is gone; charger.speed is gone; raid.most_alive is gone; raid.charger_wave is gone; raid.group is gone; raid.sides is gone; raid.spawn_near_m is gone; raid.spawn_far_m is gone; patrol.machines is gone; patrol.after_wake_s is gone; patrol.after_axe_s is gone; sleeper.count is gone; sleeper.thaw_s is gone; sleeper.heat_none_c is gone; sleeper.heat_full_c is gone; sleeper.take_s is gone; sleeper.most_alive is gone; sleeper.charger_from is gone; sleeper.chargers is gone; raid.wave1_at_s is gone; raid.wave1_machines is gone; raid.wave2_at_s is gone; raid.wave2_machines is gone; raid.wave3_at_s is gone; raid.wave3_machines is gone; raid.wave4_at_s is gone; raid.wave4_machines is gone; raid.wave5_at_s is gone; raid.wave5_machines is gone; raid.wave6_at_s is gone; raid.wave6_machines is gone; raid.wave7_at_s is gone; raid.wave7_machines is gone; raid.wave8_at_s is gone; raid.wave8_machines is gone; raid.wave9_at_s is gone; raid.wave9_machines is gone; check.day_air_c is gone; check.night_air_c is gone; check.day_felt_c is gone; check.day_empty_s is gone; check.night_felt_c is gone; check.night_empty_s is gone; check.night_death_s is gone; check.night_hull_felt_c is gone; check.log_flame_still_min is gone; check.log_flame_hull_min is gone; check.warm_edge_10kw_m is gone; check.rounds_start is gone; check.rounds_crash is gone; check.hits_small is gone; check.walk_ms is gone; check.run_ms is gone; check.swarm_fast_ms is gone; check.charger_hits_open is gone; check.raid_total is gone; check.raid_last_s is gone; check.thaw_25c_s is gone"
+CWPROBE   LIVE a charger with its spot open: 10 rounds of 10
+CWPROBE   ok   one machine on patrol stands (1 made, 0 before)
+CWPROBE   LIVE a machine on patrol: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE   ok   on patrol it takes the hits the check row worked out (2)
+CWPROBE   ok   the raid runs and its first machine stands
+CWPROBE   ok   the raid's bite read back again with the raid on: 14 health, every 1.1 s
+CWPROBE   LIVE the first machine of the raid: 20 health, a bite every 1.1 s, dead after 2 body hits of 10
+CWPROBE   ok   in the raid it takes the hits the check row worked out (2)
+CWPROBE the test switch (F12) opens the panel: True
+CWPROBE PANEL
+CWPROBE RESULT cw41 seed 1: PASS
+CWPROBE seed 1 done, exit 0

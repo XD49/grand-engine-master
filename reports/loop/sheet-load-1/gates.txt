@@ -29,3 +29,7 @@ e355da9f3 my code and file/cw31: ok 15, CWPROBE RESULT cw31 seed 1: PASS
 cw41 today PASS | cw41 file off PASS | cw41 die40 PASS | cw41 dieall PASS | cw41 lastgood PASS
 cw22 PASS (32 ok) | cw29 PASS (22 ok) | cw31 PASS (16 ok) | cw34 PASS (to 07:12, stuck 0)
 0b3b40d4e joined (0000dcd94), seed 1, 25 Dec: cw41 today PASS | cw41 die40 PASS | cw41 dieall PASS
+321f8f238 joined, seed 1, 26-27 Dec, one run each, 0 exceptions in all:
+cw41 today PASS | cw41 file off PASS | cw41 die40 PASS | cw41 dieall PASS | cw41 lastgood PASS
+cw22 PASS (32 ok) | cw29 PASS (22 ok) | cw31 PASS (16 ok) | cw34 PASS (to 07:12, stuck 0)
+(fbb1c412a: today, off and die40 PASS, then the round was dropped for 321f8f238)

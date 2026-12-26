@@ -33,7 +33,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             set = CwTools.Prepare(); h0 = set.heightM; art0 = set.artSeat;
             CrashWatchRig.ForceOn = !off && !Cw23; GE.Survival.WatchGaze.GazeRig.ForceOn = Cw24 || Cw25 || Cw28 || Cw29 || Cw41; GE.Survival.WatchBeam.WatchBeamRig.ForceOn = Cw24 || Cw25 || Cw28 || Cw29 || Cw41; CrashWatchRig.ShowOverride = -1f; CrashWatchPatrol.ProbeOff = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw19") < 0 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw20") < 0 && !PatrolNight;
             if (Cw34) { cw10 = true; mode10 = "worked"; model10 = false; guardKills = 0; }
-            CrashWatchRig.ProbeHearthOff = false;
+            CrashWatchRig.ProbeHearthOff = false; CrashWatchRig.ProbeNoHullSpot = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwNoHull") >= 0;
             CrashWatchRig.ProbeKeepBank = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwKeepBank") >= 0;
             CrashWatchRig.ProbeKeepMaze = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwMaze") >= 0;
             if (Cw36 || Die41) { CrashWatchRig.PlayOn = true; CrashWatchRig.DayStartHour = 0f; } // the restart gate: the sleeper world's restart path, from the crash's own 20:00
@@ -42,14 +42,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (Cw30 || Cw40 || Cw34 || Cw37 || Cw38 || Cw39) { CrashWatchRig.ForceOn = false; CrashWatchPatrol.ProbeOff = false; CrashWatchRig.DayStartHour = 0f; GE.Survival.Loop.EditorTools.SleeperStart.Set(true); } // the walk gate: the director's start line throws the switches, nothing else
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; siteWas = land.startSiteOn; if (Cw23) land.startSiteOn = !OldCamp; // in memory only
             EditorSceneManager.OpenScene(ScenePath);
-            saidRifle = false; running = true; jobs.Clear(); jobs.Push(Cw41 ? Run41() : Cw40 ? Run40() : Cw33 ? Run33() : Cw32 ? Run32() : Cw31 ? Run31() : Cw30 ? Run30() : Cw29 ? Run29() : Cw28 ? Run28() : Cw27 ? Run27() : Cw25 ? Run25() : Cw24 ? Run24() : Cw23 ? Run23() : Cw22 ? Run22(1) : Cw21 ? Run21() : cw20 ? Run20() : cw19 && Cold19On ? Cold19() : cw19 ? Run19() : cw18 ? Run18() : cw17 ? Run17() : cw16 ? Run16() : cw15 ? Run15() : cw14 ? Run14() : cw13 ? Run13() : cw10 ? Run10() : cw9 ? Run9() : cw8 ? Run8() : cw6walk ? Run6Walk() : cw6 ? Run6() : cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
+            saidRifle = false; running = true; jobs.Clear(); jobs.Push(System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwFallSave") >= 0 ? RunFallSave() : CrashWatchRig.ProbeNoHullSpot ? RunNoHull() : Cw41 ? Run41() : Cw40 ? Run40() : Cw33 ? Run33() : Cw32 ? Run32() : Cw31 ? Run31() : Cw30 ? Run30() : Cw29 ? Run29() : Cw28 ? Run28() : Cw27 ? Run27() : Cw25 ? Run25() : Cw24 ? Run24() : Cw23 ? Run23() : Cw22 ? Run22(1) : Cw21 ? Run21() : cw20 ? Run20() : cw19 && Cold19On ? Cold19() : cw19 ? Run19() : cw18 ? Run18() : cw17 ? Run17() : cw16 ? Run16() : cw15 ? Run15() : cw14 ? Run14() : cw13 ? Run13() : cw10 ? Run10() : cw9 ? Run9() : cw8 ? Run8() : cw6walk ? Run6Walk() : cw6 ? Run6() : cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void Done(int code)
         {
             running = false; EditorApplication.update -= Step; LoopSceneTools.Land().seed = seedWas; LoopSceneTools.Land().startSiteOn = siteWas; if (set) { set.searchOn = true; set.heightM = h0; set.artSeat = art0; if (pw0 >= 0f) { set.patrolAfterWakeS = pw0; set.patrolAfterAxeS = pa0; pw0 = pa0 = -1f; } }
-            CrashWatchRig.GapsOff = false;
+            CrashWatchRig.GapsOff = false; CrashWatchRig.ProbeNoHullSpot = false;
             CrashWatchPatrol.ProbeRifleInHand = false; if (Cw30 || Cw40 || Cw34 || Cw37 || Cw38 || Cw39) GE.Survival.Loop.EditorTools.SleeperStart.Set(false); CrashWatchRig.ForceOn = false; GE.Survival.WatchGaze.GazeRig.ForceOn = false; GE.Survival.WatchBeam.WatchBeamRig.ForceOn = false; CrashWatchRig.ShowOverride = -1f; CrashWatchPatrol.ProbeOff = false; CrashWatchPatrol.ProbeHold = false; CrashWatchRig.ProbeKeepBank = false; CrashWatchPatrol.RocksBlock = true; if (Cw31 || Cw32 || Cw36) CrashWatchRig.PlayOn = false; CrashWatchRig.ProbeClearAir = false; CrashWatchRig.HideBeam = false; CrashWatchRig.HideGlow = false; CrashWatchRig.HideBody = false; GE.Survival.Camp.DayFog.ForceLift = -1f;
             Debug.Log($"CWPROBE seed {seed} done, exit {code}"); EditorApplication.Exit(code);
         }
@@ -248,7 +248,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         // helper sits in another assembly, so the few lines are repeated here)
         static class In5
         {
-            static Keyboard kb; static Mouse ms; static readonly HashSet<Key> down = new HashSet<Key>(); static bool lmb; static Vector2 pos;
+            static Keyboard kb; static Mouse ms; static readonly HashSet<Key> down = new HashSet<Key>(); static bool lmb; static Vector2 pos; public static Vector2 Delta;
             public static void Begin()
             {
                 InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -260,7 +260,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 if (kb == null) return; kb.MakeCurrent(); ms.MakeCurrent(); var arr = new Key[down.Count]; down.CopyTo(arr);
                 InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(arr));
-                InputSystem.QueueStateEvent(ms, new UnityEngine.InputSystem.LowLevel.MouseState { position = pos, buttons = (ushort)(lmb ? 1 : 0) });
+                InputSystem.QueueStateEvent(ms, new UnityEngine.InputSystem.LowLevel.MouseState { position = pos, delta = Delta, buttons = (ushort)(lmb ? 1 : 0) });
             }
             public static void Hold(Key k, bool on) { if (on) down.Add(k); else down.Remove(k); }
             public static void Mouse(bool on) { lmb = on; }
@@ -1252,6 +1252,26 @@ namespace GE.Survival.CrashWatch.EditorTools
                     int n = 0, need = t.Need; int pieces0 = W.W.Pieces.Count; while (ax.Trees.Contains(t) && !t.Falling && n < 40) { ax.Hit(t.At + Vector3.up * 0.6f); n++; yield return null; }
                     yield return Seconds(4f); Check(t.Falling || !ax.Trees.Contains(t), $"a stand tree is felled by the axe's own strike: {n} strikes (it needs {need}); wood pieces in the world {pieces0} -> {W.W.Pieces.Count}");
                 }
+            }
+            // ---- the axe on a small machine (the Lead 12-26: the axe hurt no enemy in this world) ----
+            {
+                var liAx = Object.FindAnyObjectByType<GE.Survival.Loop.LoopInventory>(); var fcAx = Object.FindAnyObjectByType<GE.Survival.Core.FollowCamera>();
+                O.Move.Place(sp, 0f); cb.Warmth = 100f; cb.Health = 100f; sw.Clear(); int madeAx = p.SpawnPatrol(1, 1);
+                if (liAx.Inv.CountOf("axe") == 0) liAx.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", 999));
+                int slotAx = -1; for (int i = 0; i < liAx.Inv.BarSlots; i++) if (liAx.Inv.Slots[i].Id == "axe") slotAx = i; liAx.Inv.Selected = slotAx;
+                int k0Ax = -1; float t0Ax = Time.time; float nearAx = 99f; float nextAxSay = 0f;
+                float waitAx = 150f; /* 12-26: 60 s was too short on seed 3: it starts 81 m off and walks 1.6 to 1.9 m/s, and was 17.4 m off at 60 s */ while (Time.time - t0Ax < waitAx) { cb.Warmth = 100f; cb.Health = 100f; nearAx = 99f; for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) { float m = Flat(sw.Pos[k] - O.Valley.Player.transform.position).magnitude; if (m < nearAx) { nearAx = m; k0Ax = k; } } if (k0Ax >= 0 && nearAx < 1.8f) break;
+                    if (Time.time >= nextAxSay && k0Ax >= 0) { nextAxSay = Time.time + (Time.time - t0Ax < 60f ? 5f : 1f); var me = O.Valley.Player.transform.position; var mp = sw.Pos[k0Ax]; string hit = "nothing"; if (Physics.Linecast(mp + Vector3.up * 0.4f, me + Vector3.up * 0.9f, out var hAx, ~0, QueryTriggerInteraction.Ignore)) hit = $"{hAx.collider.name} at {hAx.distance:0.0} m";
+                      Say($"  axe trace {Time.time - t0Ax:0} s: the machine at ({mp.x:0.0}, {mp.y:0.0}, {mp.z:0.0}), {nearAx:0.0} m from him ({me.x:0.0}, {me.y:0.0}, {me.z:0.0}); its speed {Flat(sw.Vel[k0Ax]).magnitude:0.00} m/s; its goal ({sw.Goal[k0Ax].x:0.0}, {sw.Goal[k0Ax].z:0.0}), {Flat(sw.Goal[k0Ax] - mp).magnitude:0.0} m from it and {Flat(sw.Goal[k0Ax] - me).magnitude:0.0} m from him; the swarm's target ({sw.Target.x:0.0}, {sw.Target.z:0.0}), {Flat(sw.Target - me).magnitude:0.0} m from him, following him {sw.FollowPlayer}; between it and him: {hit}; the ground under it {O.Valley.Ground.SurfaceHeight(mp.x, mp.z):0.0}"); }
+                    yield return null; }
+                float hp0Ax = k0Ax >= 0 ? sw.Hp[k0Ax] : -1f; int hits0Ax = p.AxeMachineHits, kills0Ax = sw.Kills; bool gunOffAx = p.Gun && !p.Gun.enabled;
+                float t1Ax = Time.time; In5.Mouse(true); { var lcAx = Object.FindAnyObjectByType<GE.Survival.Loop.LoopCraft>(); if (lcAx) lcAx.GateChop = true; }
+                bool otherAx = false; while (Time.time - t1Ax < 6f && p.AxeMachineHits == hits0Ax) { cb.Warmth = 100f; cb.Health = 100f; if (O.Dig && O.Dig.AxeOtherTarget != null && O.Dig.AxeOtherTarget()) otherAx = true; if (k0Ax >= 0 && sw.IsAlive(k0Ax) && fcAx) { var d = sw.Pos[k0Ax] - fcAx.transform.position; fcAx.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; } In5.Tick(); yield return null; }
+                In5.Mouse(false); { var lcAx = Object.FindAnyObjectByType<GE.Survival.Loop.LoopCraft>(); if (lcAx) lcAx.GateChop = false; } In5.Tick(); yield return Seconds(0.3f);
+                float hp1Ax = k0Ax >= 0 && sw.IsAlive(k0Ax) ? sw.Hp[k0Ax] : 0f;
+                Check(otherAx, $"the axe, the Checker's note 12-26: while the machine stood in the arc the dig rig was told 'something else the axe would hit' (AxeOtherTarget read true: {otherAx}), so 'wood too far' cannot refuse the swing. Read from the hook; a swing with far wood under the crosshair is NOT staged here");
+                Check(madeAx == 1 && slotAx >= 0 && gunOffAx && p.AxeMachineHits > hits0Ax && (hp1Ax < hp0Ax || sw.Kills > kills0Ax), $"the axe on a small machine: {madeAx} came, it was {nearAx:0.0} m off; the axe in his hand (bar place {slotAx + 1}), the rifle's script off {gunOffAx}; the swing asked for by the gate (FORCED: LoopCraft.GateChop stands in for the left mouse, which needs a locked cursor, and the gate turned the camera to it; the swing, its hit moment and the hit are the game's own): swings that landed on a machine {hits0Ax} -> {p.AxeMachineHits}; its health {hp0Ax:0} -> {hp1Ax:0}, kills {kills0Ax} -> {sw.Kills}");
+                liAx.Inv.Selected = -1; sw.Clear(); yield return Seconds(0.5f);
             }
             // ---- the second group and midnight (forced here: the switch is off by default) ----
             {

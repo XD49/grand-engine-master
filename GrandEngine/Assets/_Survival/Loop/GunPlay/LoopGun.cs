@@ -244,7 +244,7 @@ namespace GE.Survival.Loop.GunPlay
             LoopRig.HandsTaken = null; LoopRig.MouseHint = null; LoopInventory.DigitsTaken = false; TriggerTaken = null; GunDummy.PlayerAt = null;
             if (cam && fov0 > 0f) cam.fieldOfView = fov0;
             if (handAim && aimOrig != null) handAim.Settings = aimOrig;
-            if (dig) { if (dig.AxeHit == axeHitMine) dig.AxeHit = axeHitOrig; if (dig.AxeTarget == axeTargetMine) dig.AxeTarget = axeTargetOrig; }
+            if (dig) { if (dig.AxeOtherTarget == axeOtherMine) dig.AxeOtherTarget = null; if (dig.AxeHit == axeHitMine) dig.AxeHit = axeHitOrig; if (dig.AxeTarget == axeTargetMine) dig.AxeTarget = axeTargetOrig; }
         }
 
         bool Find()
@@ -835,6 +835,8 @@ namespace GE.Survival.Loop.GunPlay
         {
             if (dig.AxeHit != axeHitMine) { axeHitOrig = dig.AxeHit; axeHitMine = AxeHit; dig.AxeHit = axeHitMine; }
             if (dig.AxeTarget != axeTargetMine) { axeTargetOrig = dig.AxeTarget; axeTargetMine = AxeTarget; dig.AxeTarget = axeTargetMine; }
+            if (axeOtherMine == null) axeOtherMine = () => FrameNow == GunFrame.Axe && InFront() != null; // AXE-MIX-1 (Coder 5, the Checker's bug): an enemy in the arc is swung at even with the crosshair on a tree out of reach
+            if (dig.AxeOtherTarget != axeOtherMine) dig.AxeOtherTarget = axeOtherMine;
         }
         float Reach => axeReachM * Pow(GunMod.BiggerArea);
         float Cone => Mathf.Min(300f, axeConeDeg * Pow(GunMod.BiggerArea));
@@ -844,6 +846,7 @@ namespace GE.Survival.Loop.GunPlay
         // GUN-PLAY-3b (director 12-19 "make axe do 2 things"): one swing, decided at the hit moment: an enemy in the arc takes it (it
         // wins when a tree is there too); else the wood rule's own target and Hit (WoodAxe: its point asked for again at the hit);
         // else the air: a whoosh. Every swing is a full swing (the air target when nothing else is there).
+        System.Func<bool> axeOtherMine;
         Vector3? AxeTarget()
         {
             if (FrameNow != GunFrame.Axe) return axeTargetOrig?.Invoke();

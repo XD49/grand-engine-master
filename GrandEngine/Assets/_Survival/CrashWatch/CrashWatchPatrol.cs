@@ -190,7 +190,7 @@ namespace GE.Survival.CrashWatch
             if (!Armed)
             {
                 bool hull = RifleInHull && CrashWatchRig.PlayOn && !ProbeRifleInHand;
-                if (hull && !r.HullNightLaid && Time.time - WokeAt < 30f) return; // the hull's night is laid a few frames after the crash: the rifle needs his hull place
+                if (hull && !r.HullNightLaid && !r.HullNightGivenUp && Time.time - WokeAt < 30f) return; // the hull's night is laid a few frames after the crash: the rifle needs his hull place
                 if (hull && !r.HullNightLaid) { hull = false; Debug.LogWarning("CW rifle: no hull place was laid: the rifle is in his hands"); }
                 Armed = true; LoopGun.RifleOnly = true; Gun.SetFrame(GunFrame.Rifle, true);
                 Gun.HandOverRifle(); mirror = -1; if (!Gun.AmmoOn) Gun.SetAmmo(true); StackHook();
@@ -198,6 +198,7 @@ namespace GE.Survival.CrashWatch
                 if (HasRifle) Debug.Log($"CW-17 rifle: in his hands{(ProbeRifleInHand ? " (FORCED by a gate: in the game it lies outside at the hull's mouth)" : "")}, {Gun.InMag} in the magazine + {PackMags} magazines in the pack");
             }
             MirrorMags(); HoldFTick();
+            AxeHook();
             if (!HasRifle) { if (Gun.enabled) RifleAway(); BodyRifle(false); return; } // it lies in the hull: his hands are empty
             // the hands: empty = the rifle out; a bar slot picked = the rifle away, the Loop as before
             var kb = Keyboard.current;
@@ -208,6 +209,52 @@ namespace GE.Survival.CrashWatch
                 if (digit || inv.Inv.Selected >= 0 || Carrying()) RifleAway(); // the Loop's inventory reads the same key press after me and picks the slot
             }
             else if (inv.Inv.Selected < 0 && !Carrying()) { Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); }
+        }
+        // The Lead 12-26: with the axe in his hand the rifle's script is off here, and the axe's hit on a machine lived in that script: the axe
+        // hurt no enemy in this world. The hit is asked for here, before the wood's own rule: every machine in the gun's own arc (its reach,
+        // cone and axe damage, no new numbers) takes it; if there is none, the wood rule runs as before.
+        System.Func<Vector3, bool> axeOrig, axeMine; bool axeIn; public int AxeMachineHits { get; private set; }
+        void AxeHook()
+        {
+            var dig = one ? one.Dig : null; if (!dig || !Gun || Gun.enabled) return; // the gun's own hook owns it while the gun is on
+            if (axeMine == null) axeMine = AxeOnMachine;
+            if (dig.AxeHit != axeMine) { axeOrig = dig.AxeHit; dig.AxeHit = axeMine; }
+            if (axeTgtMine == null) axeTgtMine = AxeMachineTarget;
+            if (dig.AxeTarget != axeTgtMine) { axeTgtOrig = dig.AxeTarget; dig.AxeTarget = axeTgtMine; }
+            // the Checker 12-26: with a machine in the arc and the crosshair on wood out of reach the swing was refused (Dig2Rig asks AxeOtherTarget before 'wood too far'; the gun's script clears its own when it goes off)
+            if (axeOtherMine == null) axeOtherMine = () => AxeArc(out _, out _).Count > 0;
+            if (dig.AxeOtherTarget != axeOtherMine) dig.AxeOtherTarget = axeOtherMine; // without a target the swing never reaches the hit (Dig2Rig.Strike: 'nothing in reach')
+        }
+        System.Func<bool> axeOtherMine;
+        System.Func<Vector3?> axeTgtOrig, axeTgtMine; readonly List<LoopGun.Tgt> axeArc = new List<LoopGun.Tgt>();
+        // the machines in the axe's arc now (the gun's own reach and cone), nearest first; empty when the axe is not in his hand
+        List<LoopGun.Tgt> AxeArc(out Vector3 chest, out Vector3 f)
+        {
+            axeArc.Clear(); chest = f = Vector3.zero; var cam = Camera.main; int s = inv && inv.Inv != null ? inv.Inv.Selected : -1;
+            if (!(Gun && !Gun.enabled && cam && one && one.Valley != null && one.Valley.Player && s >= 0 && s < inv.Inv.Size && inv.Inv.Slots[s].Id == "axe")) return axeArc;
+            var me = one.Valley.Player.transform.position; f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; chest = me + Vector3.up * 1.1f;
+            foreach (var d in Gun.TargetsNear(me + Vector3.up * 0.8f, Gun.axeReachM + 1f))
+            {
+                var to = d.Flat - new Vector3(me.x, 0f, me.z); float m = to.magnitude; if (m > Gun.axeReachM || m < 1e-3f || Vector3.Angle(f, to) > Gun.axeConeDeg * 0.5f) continue;
+                axeArc.Add(d);
+            }
+            var flat = new Vector3(me.x, 0f, me.z); axeArc.Sort((a, b) => (a.Flat - flat).sqrMagnitude.CompareTo((b.Flat - flat).sqrMagnitude));
+            return axeArc;
+        }
+        Vector3? AxeMachineTarget() { var arc = AxeArc(out _, out _); if (arc.Count > 0) return arc[0].Centre; return axeTgtOrig != null && axeTgtOrig != axeTgtMine ? axeTgtOrig() : null; }
+        public int AxeBusyNos;
+        bool AxeOnMachine(Vector3 at)
+        {
+            if (axeIn) return false; axeIn = true;
+            try
+            {
+                var arc = AxeArc(out var chest, out var f); int n = 0;
+                if (arc.Count > 0 && GE.Survival.Move.MoveAct.Busy) { AxeBusyNos++; return true; } // the Checker 12-26: a strike that comes due while he dives or is down is swallowed, as the gun's script does (LoopGun.AxeHit)
+                foreach (var d in new List<LoopGun.Tgt>(arc)) { var p = d.Centre - (d.Centre - chest).normalized * 0.25f; d.H.Hit(Gun.axeDmg, p, false); n++; }
+                if (n > 0) { AxeMachineHits += n; LoopCraft.ExtraStrikes++; GE.Survival.Core.Sfx.Play("bullet_hit_metal", chest + f, 0.5f); Debug.Log($"CW axe: the swing landed on {n} machine{(n == 1 ? "" : "s")} ({Gun.axeDmg:0} each, reach {Gun.axeReachM:0.0} m, cone {Gun.axeConeDeg:0} degrees: the gun's own numbers)"); return true; }
+                return axeOrig != null && axeOrig != axeMine && axeOrig(at);
+            }
+            finally { axeIn = false; }
         }
         bool carry; float carryT = -9f;
         // wood in his arms: the rifle is on his back until he sets it down

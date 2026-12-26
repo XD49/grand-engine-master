@@ -803,3 +803,125 @@ Weak points first.
 | cw30 walk | - | not run: windowed only, the office's |
 
 The black after a restart: filling the pockets at every reading made it about twice as long (seed 2: 10 s -> 22 s, and the gate's "ready" check failed once). The fill now runs at the life's last reading only: seed 2 12.8 s, seed 1 8.2 s.
+
+## 12-26 late: the four blockers on fbb1c412a, the two merges (the full round follows)
+
+Weak points first.
+
+- The rifle gate (cw38) failed on seeds 2 and 3 in this round, on time only. Five Unity editors ran on the PC; one frame took up to 1.4 s. Seed 2: the first-start black stayed 92.7 s, every part read ready, but 20 ready frames were not held before the 90 s limit. Seed 3: the black stayed 74.2 s and my gate's own limit is 60 s; he moved 0.00 m and the world was ready. Seed 1 passed. I rerun both when the PC is quieter. It is a bug to name: on a very slow PC the black can lift as "not ready".
+- Seed 2's beam: it is teal and bright, but in the wake-spot still only its upper part shows, at the top edge of the frame above the ridge. Seeds 1 and 3 read as a tall teal column at once. The Lead judges seed 2.
+- The mouse turn cannot be proven in batch (no cursor lock). The mouse's move, wheel and buttons are zeroed at the same place as the keys; the window must show it.
+- Seed 7 at night: not held. S backs him out 5.8 m; the bot sidesteps and gets through. But W straight through the tightest place (45.7, -133.0) does not pass (0.2 m in 6 s), and it is worse than on 55bfdd8e6 (2 sticks then, 14 now). My last page said "not better"; the Checker is right, it is worse.
+- The body 1.15 m from where he fell (one run of the thaw-raid gate): the log shows no cause. "The machines moved it" was my guess, not shown.
+- Coder 5 reports four reds on the bare tip fbb1c412a (padcarry gate, sleeper gate's rifle lines, a 52 m fall after the trail gate's own load, the camera probe's stale places) and that the axe hurts no enemy in the crash world (CrashWatchPatrol turns the gun rig off). I answered the three I know (rifle now lies at the hull's mouth; wait for the lift before placing him; read the places live). Padcarry and the axe are not looked into.
+
+The blockers.
+
+1. Walking and looking in the black: mended. After a death and after Alt+R, with W, F, 1, 2, 3, Space, Q, C, E, Tab, the left mouse button and the mouse moving held: he stood 0.00 m from where he stood after the first start, the camera turned 0.00 degrees. Seeds 1, 2, 3 PASS (final_cw36_seed1..3.txt).
+2. The beam: stands 14 m as the black lifts, drawn after the fire's glow, top kept wide. Stills rifle_seed{1,2,3}_0a_the_beam_from_the_wake_spot.png. See the weak point on seed 2.
+3. The false take prompt while he drags a tree: gone (WorldHud.cs:317, the one condition, by the Lead's grant).
+4. Input dead while dead: one switch, CrashWatchRestart.KeysDead. It is true from the frame his body starts to die (ColdBody.Dying), through the death line and every black, until ready. Only Alt, R, F5, F9 pass. It is done in the input system's event: the event's own state is rewritten before the game reads it. (Marking the event "handled" was tried first; in this input system that no longer hides the state, and F, 1, 2, 3 came through.) Proof, seeds 1 to 3: 2 s after the fall, all those keys held from its first frame, the pack and hands read the same as before the fall, and the game read a key down in 0 frames.
+
+Other changes.
+
+- CrashWatch's asmdef now allows unsafe code (the event's bytes are written in place).
+- HoldMaxS 20 -> 45 s: the longest the restart black waits. A timing number, not balance.
+- WoodFireRig.KeysOff is taken out again; the file is as before for this. The switch covers the pack and gun keys too (the Checker's note 4).
+- reports/hud1/legs_before*: Coder 6's "before" readings, swept in by my add; out of the tree again, left on disk.
+- The Checker's note 6: rifle_seed1_9_mouth_a_day.png does show RIFLE beside the beam. My page was wrong.
+- Merges, each its own commit: 809d9662a = hull camera round 2 (6cdc88a51), 27bf719d1 = axe round 3 (13658d52a). These are the commits the Checker passed, not Coder 5's rebased tips (13a6185e2, f72687bc9), which reached me after. Axe round 4 and the trail gate have no Checker pass known to me and are out.
+- Coder 6's d0b677cf0 is not in (waits for the Lead's word).
+
+Runs on this code so far: cw36 seeds 1, 2, 3 PASS; cw38 seed 1 PASS, seeds 2 and 3 failed on time as above; cw44 seed 1 PASS. Owed, running now in one round: cw44 and cw34 on seeds 1, 2, 3, 7, 13, cw22, cw39, cw16+17, the thaw-raid restart gate five times on seeds 1 to 3.
+
+## 12-26 night: the Lead's rulings and the Checker's send-back on 3427b01ba
+
+Weak points first.
+
+- The full round on this code is not finished. Done and PASS: the restart gate (cw36) and the rifle gate (cw38) on seeds 1, 2, 3; cw44 seed 1. Still running: cw44 + cw34 on seeds 2, 3, 7, 13 (cw34 seed 1 too), cw19, cw22, cw39, cw16+17, the thaw-raid restart gate five times on seeds 1 to 3.
+- My last page left out that seed 2's RESTART lifted as "not ready" (hull night not laid, hull fire 0.00 kW, the rifle's parts drawn on him with no rifle). The Checker found it. "Every part read ready" was true of the first start only.
+- The false take prompt while he drags a tree has no batch proof. It is on the Office's window list.
+- The axe proof is FORCED in two places: the gate asks for the swing (LoopCraft.GateChop stands in for the left mouse, which needs a locked cursor) and turns the camera to the machine. The swing, its hit moment and the hit are the game's own.
+- Seed 2's beam: no mend. A taller column does not help, the frame's top edge already cuts it. The wake camera a few degrees up would; not done, the Lead's to say.
+- Alt+F5 saves while he falls (the Office saw it). What a load of that save gives is not tested by me.
+- Padcarry gate: Coder 5 says the red is not from this tip (the gate's pick of the log's end flips run to run; the axe is silent beyond about 0.8 m from his feet). The Lead's to rule.
+
+What changed.
+
+1. The black never lifts as "not ready" (the Lead). Past the limit (first start 90 s, restart 45 s) it stays black and waits, said once in the log. Alt+R stays live. The gates' own waits are longer now, and the rifle gate's 60 s limit on the first-start black is gone.
+2. The axe hurts machines in the crash world (the Lead: a bug, my file). With the axe in hand the rifle's script is off here, and the axe's hit on a machine lived in that script. CrashWatchPatrol now asks for the hit itself, with the gun's own reach, cone and axe damage (no new numbers), before the wood rule. Proof, seed 1: one small machine 1.8 m off, one swing, its health 20 -> 0 (final_cw19_seed1_axe.txt). The CrashWatch asmdef now references Dig2.
+3. R, F5, F9 are live only WITH Alt while he is dead (the Checker: R alone reloads the rifle).
+4. Keys down BEFORE the fall (the Checker): the gate walks him with W and R down, kills him, the keys stay down. Seeds 1 to 3: pack and hands unchanged 2 s after, key read down in 0 frames. The dead keys in the gate are now W, R, F5, F9 (no Alt), F, 1, 2, 3, Space, Q, C, E, Tab, the left mouse and the mouse moving.
+5. Seed 7 at (45.7, -133.0): not a bug. Where W does not move him he pushes into the hull's own wall: 'CrashSite_v02/HULL_Nose' 0.11 m ahead, its face 71 degrees. The still is filled by the dark hull panel (gaps_seed7_3_where_w_does_not_move_him_1.png). By hand: W with A moves him 5.5 m, W with D 9.9 m. The night bot's 14 sticks are its route; not changed.
+6. Hull camera round 2 is OUT (the Lead, after the Checker's send-back): revert b12c5e765 of merge 809d9662a, its own commit.
+7. Axe round 4 (0f1b95144) is in as merge fa647477d. Round 3 was in already by other hashes, so six files conflicted; they are taken as Coder 5 has them (mine were round 3 unchanged). The trail gate (11a00edb4) is in as merge fcde25bb2.
+
+Runs on this code (seeds 1, 2, 3): cw36 PASS, PASS, PASS; cw38 PASS, PASS, PASS. Files: final_cw36_seed1..3.txt, final_cw38_seed1..3.txt.
+
+## 12-26 last: the full round on 3c907c0f7, the rifle prompt, six mends (one push)
+
+Weak points first.
+
+- Not proved by a run of mine: the real cursor lock (a batch run has no cursor; the gate proves only that the lock is asked for, and the log says "it reads None"). If the Editor refuses a lock without a click into the Game view, that one click is for the Editor only. The office proves it in a window.
+- Not proved by a run of mine: mend 4 with far wood under the crosshair (the gate reads the hook only), and mend 5 (no dive is staged). The office showed the fault of mend 4 on 3c907c0f7, 3 of 3, with the rifle still lying.
+- Mend 4, one frame: when the gun's script goes off it clears its own answer and mine takes over the next frame. A swing in that frame could still be refused.
+- The axe gate on seed 3 is red (2 lines): the machine the gate called in stayed 17.4 m off for 60 s, so no swing could land. Seeds 1 and 2 pass. Why it did not come is not looked at.
+- Night gate, seed 7: red as before (the bot stuck 11 times at the hull wall, put at his place once). Accepted by the Lead as not a bug.
+- The word RIFLE stands over the lying rifle (my line) beside the F prompt. The Lead's pick.
+- The load writes no health or warmth: after Alt+F9 he keeps what he had. A fact, not judged.
+
+### The full round on 3c907c0f7 (files final_*)
+
+37 runs, 2 red.
+- Restart (cw36) seeds 1, 2, 3 PASS. Rifle (cw38) seeds 1, 2, 3 PASS. Seed 3's first black once stayed 95.1 s and lifted ready.
+- Gaps and walks (cw44): seeds 1, 3, 7, 13 PASS; seed 2 RED: one gap cell left open at (41.3, -112.0) (235 closed, 1 left). He was not held (5 walks). A bug of mine since 3427b01ba: the pockets were filled at the last reading only, and their snow made a new gap cell with no reading after it. On fbb1c412a it was 236 closed, 0 left. Mend 6.
+- Night (cw34): seeds 1, 2, 3, 13 PASS; seed 7 red as above.
+- Finds and axe (cw19) seed 1 PASS. This axe run and final_cw19_seed1_axe.txt in 3c907c0f7 were made on the working tree before 0a146ddc0; the axe code did not change after.
+- cw22 PASS, sound (cw39) PASS, cw16+17 done, thaw-raid-death-restart (cw29+cw36) 15 of 15 on seeds 1 to 3.
+
+### The commits after 3c907c0f7, each its own
+
+- 7e0ea244c: merge of Coder 6's 82b3feb19 (the F prompt at the rifle, drawn when F would take it). The Checker passed it. I wrote nothing in WorldHud.cs.
+- a29764709, mend 1: Alt+R while the restart's black waits for the world starts the restart over.
+- c318205a3, mend 2: when no hull spot has room, the hull night is given up, the black lifts, and he plays from where he wakes with the rifle in his hands. The patrol's and the search's waits also end.
+- 3f86df650, mend 3: as the black lifts the cursor lock is asked for again: after a death or Alt+R if it was locked as he fell or the key was pressed; at the first start if the game has focus. Never with the test panel open. Esc frees it as before. No clicks in the black are counted.
+- c4e870d08, mend 4: with the gun's script off, a machine in the axe's arc is named to the dig rig, so "wood too far" does not refuse the swing.
+- 6476046e8, mend 5: an axe strike on a machine that comes due while he dives or is down is swallowed, as the gun's script does. Before, his own hit landed in the dive, in his favour.
+- 891d1b5a7, mend 6: the gap rounds run once more after the pockets are filled.
+- f08fc003f and the last commit: gate checks only (CrashWatch/Editor) and these files.
+
+Files not mine touched: none. CrashWatch/Editor's asmdef now also names GE.Survival.Dig2 (the gate reads the dig rig's hook).
+
+### The gates on the mends (files mends_*)
+
+- Restart (cw36) seeds 1, 2, 3 PASS, with: Alt+R pressed again in the first frames of the restart's black starts it over (1 time, 2 scene loads); the lock read at the fall and asked for at the lift; with the cursor free at Alt+R it is left free. The first run was red on seeds 1 and 2 by the gate's own fault: it pressed 1 s after the scene came in, and in batch the black had lifted by then (files *_first_run_red).
+- Rifle (cw38) seeds 1, 2, 3 PASS, with: in the frame before the tap the HUD's words hold "F" and "take the rifle"; 0.5 s after they are gone. Read from the HUD's text parts. Seed 3's first run was red by the gate's staging: the F hold took 4 of 5 magazines, and the box's own top-up then gave him its last one in the "empty pack" step, as the game's rule says. The gate now empties the box for that step (FORCED) and puts it back.
+- Axe (cw19): seeds 1 and 2 PASS, with the hook of mend 4 answering true while the machine stood in the arc. Seed 3 red as above.
+- Gaps (cw44): seeds 1, 2, 3, 7, 13 PASS. Seed 2: 0 left.
+- No hull spot (-cw38 -cwNoHull), seeds 1 and 2 PASS: the black lifts ready, the hull night given up, the rifle in his hands, W walks him 5 m, Alt+R lifts again. FORCED by CrashWatchRig.ProbeNoHullSpot (static, off by default). Only the gate's command line sets it; there is no key or panel. A tester sets it with one line in its own test code before Play.
+- The save made during the fall (-cw38 -cwFallSave, seed 1) PASS, not a bug: Alt+F5 0.5 s into the fall writes a save; Alt+F9 after he wakes and after a fresh start puts him where he fell, alive, no line, no black, and he walks. In case 1 the gate had walked him into the start fire before the kill: after each load he stood in it and burned 10 a second (100 to 66 in 3 s; falls counted 0). In case 2, saved away from the fire: 100 for 3 s. The office's window agrees (17 of 17 loads lose nothing).
+
+### The Checker's notes on b9b50e217 (PASS WITH NOTES), and the axe trace on seed 3
+
+- Note 1, a small bug, open (waits for the Lead's word, no code changed): after Alt+R in the FIRST start's black the lock is not asked for at the lift. The lock is read only when the keys go dead and not in the first start; there they are dead already. One left click cures it.
+- Note 2: no gate presses Alt+R in the first start's black. No result file holds "a restart took the black over". That path of mend 1 is read, not run.
+- Note 3: Alt+R while he plays with a locked mouse is not run either. The gate runs Alt+R with the cursor free (left free) and a death with the lock FORCED on.
+- Note 4, open (waits for the Lead's word): mend 5 swallows a strike in a dive only with a machine in the arc. A wood strike already under way still lands. The gun's script swallows all.
+- Note 5: the axe gate's two red lines on seed 3 said nothing about mends 4 and 5, since the machine never came near. Traced after: the machine was not stuck. It appears 80.7 m from him at (81.9, -162.1) and walks in at 1.6 to 1.9 m/s without a stop (65 m at 10 s, 50 at 20, 39 at 30, 25 at 40, 7 at 50), round HULL_Mid, to 1.8 m; the swing lands, its health 20 to 0. The gate had waited 60 s only. It now waits up to 150 s and logs the walk. Seed 3 then passes, both lines. There was no earlier seed 3 axe run to compare with.
+- Note 6: the long first blacks. The page named one (95.1 s). The mends_* files hold five of 15 first or restart blacks over 90 s, the longest 111.8 s. All lifted ready. In batch; the office times it in a window.
+
+### The Lead's rulings on the notes, and the five reruns on the mends (927b9fd23, files rerun_*)
+
+The Lead 12-26: notes 1 and 4 are mended in one follow-up commit after this push, with its own gates, as its own merge. Note 6 stays as a fact.
+
+927b9fd23 is b9b50e217 plus the axe gate's longer wait (CrashWatch/Editor only). No game code differs.
+
+- Axe (cw19) seed 3: PASS. The swing landed on 1 machine.
+- Night (cw34) seeds 1, 2, 3, 13: PASS. Seed 7: RED, one line: "the probe never had to put him at his place (helped 1, put back 0)". This is the bot at the hull wall, accepted as not a bug. Nothing else is red there: 4 laths fetched, 4 of 4 on the fire, feeds missed 0, lowest health 77, not dead.
+- cw22 seed 1: PASS. Sound (cw39) seed 1: PASS. cw16+17 seed 1: readings only, done, exit 0.
+- Thaw, raid, death, restart (cw29 + cw36), five times on seeds 1, 2, 3: 13 of 15 PASS. Two red, both in slow runs while other Unity runs worked on this PC:
+  - Seed 1 run 2, 4 red lines, the gate's timing: a frame after the death was so long that the restart began 3.9 s after the line (set: 3). The gate's checks "2 s after the fall" ran after the new world was in, so they read the new world (he "lies 26.06 m from where he fell"). All checks after the restart pass. Not a bug of the game.
+  - Seed 3 run 4, 2 red lines: after the second death the restart began at 3.0 s, and the scene came in after 619.9 s. The gate's wait had run out. The same step took 13 to 77 s in the other 29 restarts of this round. In that run the terrain took 27 to 34 s to make (9 to 10 s in the quiet runs) and the items rig's slowest cell took 19 s on its worker. Two Unity runs of other coders started at 21:49 and 21:52, inside that load. NOT PROVED that the PC's load is the whole of the ten minutes; the log has no clock times inside the load. Seed 3's next run (run 5) passed with 26.0 s and 13.8 s.
+- My batch Unity hung once in its own shutdown, after cw16+17 had written its result and "exit 0" (the editor's licence lines were the last in the log). The round stood still from 15:05 to 19:58 until I stopped that process. The editor, not the game.
+
+First and restart blacks in this round (batch): 61 read. Over 90 s: 106.1, 119.9, 131.0 and 179.5 s, all first starts, all in the slow runs. Two are over 120 s (131.0 s seed 1 run 2; 179.5 s seed 3 run 1). All lifted ready. The restart blacks: 9.0 to 57.2 s after the scene was in.
