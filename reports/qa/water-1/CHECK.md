@@ -1,4 +1,23 @@
-# Check: WATER-1 step A, the Loop repeats (af309a888) (Coder 4)
+# Check: WATER-1 step A, the tree 3 m short (Coder 4)
+
+**My note 5 of the last check is withdrawn. The tree that stops 3 m short is a fault of the tester, already mended. It is not an open fault of the game. Step A still waits for the Legs repeats.**
+
+Checked 27 Dec: the Loop logs of `37435edc8` runs 2 and 3, `older_reds.txt` and `PIT-DROP-1.md` at `5dfacad17`, the gate at `37435edc8`, the change in `8f6e23c48`. I ran no Unity.
+
+- The gate at `37435edc8` presses F to let the tree go (`LoopGate.cs:520`). In a world with the bag only Q lets go.
+- In both runs the log says "dragged thin tree" at every take of the far end. So the tester still held the tree.
+- An older run in Coder 2's list shows the same 3.05 m, and 16.09 m for the next tree.
+- `8f6e23c48` (GATES-3) presses Q. It is on neither commit compared here. Coder 2's five finished runs with it have no such red.
+
+**What follows:** in these Loop runs the drag check after a take says nothing about step A. It never tested letting the tree go.
+
+**Still open:** the Legs repeats and the six slopes; why Q once left the twig in his hand.
+
+---
+
+## Older check
+
+### Check: WATER-1 step A, the Loop repeats (af309a888) (Coder 4)
 
 **The Loop gate is no longer a reason to hold step A. This is not the final pass: the Legs repeats are still open.**
 
