@@ -55,6 +55,7 @@ One injector gives back 50 health. That is one 6 m tumble in way 2.
 | (19.9, -214.0) | Left Ctrl, free fall of 11.5 to 11.9 m. No tumble in 60 s | **105 to 109, dead** | the same | the same |
 | (20.1, -163.9) | Left Ctrl, free fall of 10.2 to 10.5 m. Tumble not read | 92 to 95 | the same | the same |
 
+- At (20.2, -229.0) left Ctrl is a free fall of 6.2 to 6.4 m. It costs 52 to 54 today, or about 26 in loose snow. So way 2 makes waiting there cost about the same as letting go.
 - Way 1 is today's column. Way 4 takes way 2's number from warmth.
 - Way 3 is counted at 61 degrees, the face where he hangs. The slope below it is not known.
 - **The worst places are not about tumbles.** Left Ctrl is the key that gets him off a hang. At (19.9, -214.0) it kills him from full health today, whichever way is picked.
