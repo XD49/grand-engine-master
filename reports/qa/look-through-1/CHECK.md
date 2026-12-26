@@ -1,4 +1,19 @@
-# Check: LOOK-THROUGH-1, the climb parts and the last two sentences (Coder 5)
+# Check: LOOK-THROUGH-1, the last page mends (Coder 5)
+
+**PASS.** All three points of my last check are on the page, with the right numbers.
+
+Checked at `0c5f50e55` (`survival/look-through-1`), 27 December, park read to add 482. Only the page changed.
+
+- The commit to merge is right: `5710ee96d` holds the mend alone. It touches two code files, `FreeClimberMore.cs` and the editor probe `CwProbeHullCam.cs`. No code changed on the branch after it.
+- I found nothing on the page that should hold the merge the Lead ruled in add 480.
+
+**Not proved, and the page says so:** a climb under a roof, a hop outside the mouth followed by a walk in, and the two walls left.
+
+---
+
+## Older check
+
+### Check: LOOK-THROUGH-1, the climb parts and the last two sentences (Coder 5)
 
 **PASS WITH NOTES.** The climb parts owed before a merge are run, and the mend changes nothing in them that I can find. Both sentences are mended.
 

@@ -1,4 +1,41 @@
-# Check: HULL-CAM-1, the page after round 5b (Coder 5)
+# Check: HULL-CAM-1 round 6, aiming in the hull and the hang on seed 1 (Coder 5)
+
+**PASS WITH NOTES.** The table and the trace agree with the logs. The shot's line is a real fault to look at. Two causes are worded wider than the runs show.
+
+Checked at `081593b4d` (`survival/hull-cam-1-r2`), 27 December, park read to add 482. I read the five logs, the probe (`6bf246eed`), `LoopGun.cs` and the free climber's code. I ran no Unity. Only the probe changed in the code.
+
+1. **The wall between his head and the camera (r6-2) is the camera's own fault, and the page gives no cause and no next step.** Seed 4, right shoulder, turn 315: `HULL_Nose_BulkR`, 1.13 s of 2 s. Points r6-1 and r6-6 say whose file it is; this one does not.
+2. **"More often from the left" is not shown as an effect of the shoulder.** The room picks the shoulder, so the left turns and the right turns look at different walls. No direction was tried from both shoulders in one run. Turns blocked for the whole 2 s are 4 of 22 on the left and 4 of 42 on the right. Three of those four left turns are on seed 4.
+3. **One of the eleven stopped turns is not the hull.** Seed 3, turn 337.5, right shoulder: the line is stopped by `swarm hit 2`, a machine, for 0.14 s. The hull stops 4 of 42 on the right, not 5. The page also leaves out `HULL_Nose_BulkL`, which stops two turns on seed 3.
+4. **The hang is at the same place as Coder 3's stuck spot.** Park add 482 has (-21.2, -153.5) on seed 1, 2.2 m before the hull. This trace has (-21.3, -153.5), 2.2 m from his hull place. It is probably one fault. Coder 3, Coder 5 and Coder 6 should not look for it apart.
+5. **The log already gives a strong hint why `OffSide()` finds no ground.** By the code it takes only ground gentler than 37 degrees, no more than 0.75 m to his side.
+   - Going out, the ground on his way is 49 degrees at 0.4 m and at 0.8 m.
+   - Going in, it is 46 degrees at 0.4 m, and 30 degrees only at 0.8 m, just past that reach.
+   - This is a hint, not proof: the log measures along his way, and `OffSide()` looks along the face, 19 degrees off it.
+6. **"The floor 0.07 to 0.10 m lower 0.4 m ahead" is true only going in.** Going out the floor is 0.28 to 0.29 m higher. In this trace the going-in stops read 0.07 to 0.08 m.
+7. **Two of the eight stops have a swarm machine in front of him** (round 3 on, leg 6; round 2, leg 2). The page does not say so. The other six have nothing in front, so it is not the common cause.
+8. **That W is read as sideways only is from the code.** The log prints the note "no hold that way" and the angles, not the direction the climber was given.
+
+**Holds up**
+
+- 6 of 22 and 5 of 42, seed by seed, and every length and distance in the table.
+- The gun does shoot from the muzzle to the point under the crosshair (`LoopGun.cs`, `RifleRound()`). A wall nearer than that point takes the shot. I found nothing in that file that tells the player so. The play branch `4ec04a121` has the same rule.
+- He aimed in all 64 turns, and the camera changed shoulder in none of them.
+- All eight stops: the climber is on in every counted frame, the face is 43 or 47 degrees, stamina 98 or 99.
+- The page says itself what is forced and what is weak.
+
+**Not proved:** a fired shot, aim by the mouse, other view heights, daylight, the crosshair after a shoulder change, which key frees him, a built shelter, a natural overhang.
+
+**For the Lead**
+
+- Who owns the shot's line in `LoopGun.cs`? It is in the play branch too, so the director can meet it on his first play when he aims inside the hull.
+- The camera branch is still not ready to merge (add 475).
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1, the page after round 5b (Coder 5)
 
 **PASS for the page.** The four notes of my last check are in, and the numbers agree with it. Nothing new was run.
 
