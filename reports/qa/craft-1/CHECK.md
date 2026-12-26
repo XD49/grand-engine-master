@@ -1,4 +1,18 @@
-# Check: CRAFT-1 v3, approved, with the chest rule
+# Check: CRAFT-1 v3, the seven notes mended
+
+**PASS.** All seven notes are mended at `33a18c54e`, and nothing is open.
+
+Checked 26 Dec: the changes in the pages and csv files, the new SYS-DAUGHTER-1 picture, and the live tabs Crafting (rows 17 to 50) and The dead (row 6, which Systems had not read back). They agree. The new chest picture I did not open.
+
+**Not proved by me:** "ALL PASS" on the rebuilt workbook. The stored `test_out.txt` did not change in this commit; it says ALL PASS too.
+
+**New questions for the director on the page:** the chest's 24 places and 10 sticks (4), the loot of a small fight at night (5), building from chests (6).
+
+---
+
+## Older check
+
+### Check: CRAFT-1 v3, approved, with the chest rule
 
 **PASS WITH NOTES.** The director's two notes are in. But Systems already has a storage box on another page with other numbers, and four stand-ins are called agreed that the card did not ask.
 
