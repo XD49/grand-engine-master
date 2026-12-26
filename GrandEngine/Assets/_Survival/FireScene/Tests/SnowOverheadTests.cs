@@ -8,6 +8,7 @@ namespace GE.Survival.FireScene.Tests
     // ROOF-1 (director 12-26): a fire with something solid overhead takes no falling snow; under an edge each part of the wood for itself
     public sealed class SnowOverheadTests
     {
+        sealed class Shot : MonoBehaviour, GE.Survival.Core.IHit { public void Hit(float dmg, Vector3 point, bool weakPoint) { } }
         const float Dt = 0.1f, Fall = 9f; // 3 cm/h x burnSpeed 3, as over a snow ground
         readonly List<GameObject> made = new List<GameObject>();
         [TearDown] public void Away() { foreach (var g in made) if (g) Object.DestroyImmediate(g); made.Clear(); Physics.SyncTransforms(); }
@@ -101,8 +102,9 @@ namespace GE.Survival.FireScene.Tests
         public void WhatMovesIsNoRoof()
         {
             var at = new Vector3(0.1f, 0.1f, 0.1f); var g = Slab(-4f, 4f); Assert.IsTrue(new SnowOverhead(null).At(at), "a still slab"); var box = g.GetComponent<BoxCollider>(); box.isTrigger = true; Physics.SyncTransforms(); Assert.IsFalse(new SnowOverhead(null).At(at), "a trigger: the wind boxes, an item's box"); box.isTrigger = false; Physics.SyncTransforms(); Assert.IsFalse(new SnowOverhead(g.transform).At(at), "he himself, or what he carries");
-            var rb = g.AddComponent<Rigidbody>(); Physics.SyncTransforms(); Assert.IsFalse(new SnowOverhead(null).At(at), "a loose body"); rb.isKinematic = true; Assert.IsTrue(new SnowOverhead(null).At(at), "a body held still");
-            g.AddComponent<Animator>(); Assert.IsFalse(new SnowOverhead(null).At(at), "a monster");
+            var rb = g.AddComponent<Rigidbody>(); Physics.SyncTransforms(); Assert.IsFalse(new SnowOverhead(null).At(at), "a loose body"); rb.isKinematic = true; Assert.IsFalse(new SnowOverhead(null).At(at), "a body moved by hand: a raider's box"); Object.DestroyImmediate(rb); Physics.SyncTransforms(); Assert.IsTrue(new SnowOverhead(null).At(at), "the still slab again");
+            var hit = g.AddComponent<Shot>(); Assert.IsFalse(new SnowOverhead(null).At(at), "what the gun can hit: a breaker (the real one is in the walk)"); Object.DestroyImmediate(hit); Assert.IsTrue(new SnowOverhead(null).At(at), "the still slab again");
+            g.AddComponent<Animator>(); Assert.IsFalse(new SnowOverhead(null).At(at), "an animated body");
         }
     }
 }

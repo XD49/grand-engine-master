@@ -223,9 +223,27 @@ namespace GE.Survival.WatchBeam
             float t1 = Time.time; while (O.Snow.Weather.Kind != GE.Survival.Snow.WeatherKind.Blizzard && Time.time - t1 < 600f) yield return null; yield return Wait(10f);
             hfAt = mouthAt; hfLast.Clear(); hfWas.Clear();
             LayTwo(wf, mouthAt, mouthIn);
-            Say("FORCED: two lit branches laid across the hull's edge"); yield return Wait(3f); Look(mouthAt, 25f); yield return Wait(1f); yield return Still("m1_mouth_fire");
+            Say("FORCED: two lit branches laid across the hull's edge"); yield return Wait(3f); Look(mouthAt, 25f); yield return Wait(1f); yield return Still("m1_mouth_fire"); Say($"the mouth fire: {SnowHeat(wf, mouthAt)}");
             float q = Time.time, last = q; while (Time.time - q < 700f && Time.time - last < 40f) { foreach (var g in wf.W.Groups) if (!g.Held && g.Burning > 0 && Flat(g.At - mouthAt).magnitude < 2f) last = Time.time; yield return null; }
             Say(Inv($"the mouth fire flamed {last - q + 4f:0} s")); Finish(0);
+        }
+        // the fire at this place: the heat the snow takes from it, and would take with no roof, part by part; and its count with the roof and without it, from the same moment
+        string SnowHeat(WoodFireRig wf, Vector3 at)
+        {
+            if (!hfRig) hfRig = wf; float now = 0f, open = 0f; var sb = new System.Text.StringBuilder(); WoodGroup b = null; foreach (var g in wf.W.Groups) if (!g.Held && Flat(g.At - at).magnitude < 2f && (b == null || g.Kw > b.Kw)) b = g;
+            foreach (var p in wf.W.Pieces) { if (p.Held || Flat(p.Mid - at).magnitude > 2f) continue; sb.Append(Inv($" #{p.Id}")); for (int i = 0; i < p.S.Length; i++) { float x = HfSnowKw(p, i), y = HfSnowKw(p, i, true); now += x; open += y; sb.Append(Inv($" {x:0.000}/{y:0.000}")); } }
+            if (b == null) return "no fire there"; float with = wf.LastWhole(b, wf.LastWindAt(b), wf.LastDawnInS()).T; var bare = wf.LastStart(b, wf.LastWindAt(b), wf.LastDawnInS()); bare.F.Overhead = null; wf.LastRun(bare, float.MaxValue);
+            return Inv($"the snow takes {now:0.000} kW of its {b.Kw:0.00}, with no roof it would take {open:0.000}; counted from here it flames {with:0} s, with no roof {bare.T:0} s; kW by part, now/no roof:{sb}");
+        }
+        // is it a roof for a fire under it? A real breaker and a real raider's box, made by the game's own calls; each is met by a bare ray first, or the case says nothing
+        IEnumerator MonstersAreNoRoof()
+        {
+            var roof = new SnowOverhead(O.Valley.Player ? O.Valley.Player.transform : null); var at = On(R.SpawnAt);
+            string Under(Collider c) { var q = new Vector3(c.bounds.center.x, c.bounds.min.y - 0.05f, c.bounds.center.z); bool met = Physics.RaycastAll(q, Vector3.up, 20f, ~0, QueryTriggerInteraction.Ignore).Any(h => h.collider == c); return $"a bare ray from under it meets it {met}, it is a roof {roof.At(q)}"; }
+            var br = Swarm.SwarmBreaker.Make(at, Vector3.forward); for (int i = 0; i < 3; i++) yield return null; Physics.SyncTransforms(); Say($"FORCED a breaker where he woke: {Under(br.GetComponent<BoxCollider>())}"); Destroy(br.gameObject); yield return null;
+            var rig = FindAnyObjectByType<Swarm.SwarmRig>(); if (!rig) { Say("no raiders' rig here: a raider's box not tried"); yield break; }
+            int k = rig.Spawn(On(Me + Vector3.forward * 6f), 0f); Collider box = null; float q0 = Time.time; while (Time.time - q0 < 5f && !box) { foreach (var c in rig.GetComponentsInChildren<BoxCollider>()) if (c.enabled && Swarm.SwarmRig.AgentOf(c) == k) box = c; yield return null; }
+            Physics.SyncTransforms(); Say(box ? $"FORCED a raider ({k}): {Under(box)}" : $"a raider ({k}) was put 6 m from him and got no box in 5 s: not tried"); if (k >= 0) rig.HitAgent(k, 1e6f, Me, true);
         }
         void LayTwo(WoodFireRig wf, Vector3 at, Vector3 along)
         {
@@ -254,6 +272,7 @@ namespace GE.Survival.WatchBeam
         // the roof he builds in the play: the grid's own floor (GridFloor) over a fire in the open in the blizzard; after 30 s it falls. FORCED: no player builds this
         IEnumerator GridRoof(WoodFireRig wf)
         {
+            yield return MonstersAreNoRoof();
             float t1 = Time.time; while (O.Snow.Weather.Kind != GE.Survival.Snow.WeatherKind.Blizzard && Time.time - t1 < 600f) yield return null; yield return Wait(10f);
             var at = On(R.SpawnAt); var roof = new SnowOverhead(O.Valley.Player ? O.Valley.Player.transform : null); if (roof.At(at + Vector3.up * 0.1f)) { Say("where he woke something is overhead already: nothing laid"); Finish(3); yield break; }
             hfAt = at; hfLast.Clear(); hfWas.Clear(); var tiles = new List<Loop.Grid.GridFloor>(); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) tiles.Add(Loop.Grid.GridFloor.Make(null, at + new Vector3(i, 0f, j), at.y + 2.6f, 0f, 1f, null)); yield return Wait(1f); LayTwo(wf, at, Vector3.forward);
@@ -261,7 +280,7 @@ namespace GE.Survival.WatchBeam
             WoodGroup Fire() { WoodGroup b = null; foreach (var g in wf.W.Groups) if (!g.Held && Flat(g.At - at).magnitude < 2f && (b == null || g.Kw > b.Kw)) b = g; return b; }
             float Count() { var g = Fire(); return g == null ? -1f : wf.LastWhole(g, wf.LastWindAt(g), wf.LastDawnInS()).T; }
             yield return Wait(30f); var a = Parts(); float c0 = Count(); Say(Inv($"FORCED: nine grid floor tiles of 1 m, 2.6 m over a fire of two lit branches in the open: {a.under} of {a.hot} hot parts under it; falls {hfRig.FallCmH:0.0} cm/h, wind there {(Fire() != null ? wf.LastWindAt(Fire()) : -1f):0.0} m/s; the count {c0:0} s"));
-            float f0 = Time.time; foreach (var x in tiles) x.Fall(at.y); while (Time.time - f0 < 10f && Parts().under > 0) yield return null; float late = Time.time - f0; float c1 = Count(), q = Time.time, last = q; Say(Inv($"FORCED: they fall; no hot part is told as under it any more after {late:0.00} s; the count then {c1:0} s"));
+            Say($"FORCED under the tiles: {SnowHeat(wf, at)}"); float f0 = Time.time; foreach (var x in tiles) x.Fall(at.y); while (Time.time - f0 < 10f && Parts().under > 0) yield return null; float late = Time.time - f0; float c1 = Count(), q = Time.time, last = q; Say(Inv($"FORCED: they fall; no hot part is told as under it any more after {late:0.00} s; the count then {c1:0} s")); Say($"FORCED with the tiles gone: {SnowHeat(wf, at)}");
             while (Time.time - q < 400f && Time.time - last < 40f) { var g = Fire(); if (g != null && g.Burning > 0) last = Time.time; yield return null; } Say(Inv($"the fire flamed {last - q:0} s more after that count")); Finish(0);
         }
         Vector3? hfAt; Vector3 HfAt => hfAt ?? R.HullFireAt; // the fire the log below is about
@@ -274,9 +293,9 @@ namespace GE.Survival.WatchBeam
             return Inv($"[{(s.S == SegState.Burning ? "F" : s.S == SegState.Ember ? "e" : s.S == SegState.Ash ? "ash" : "c")} heat {s.Heat:0.00} left {(s.Kg0 > 0f ? s.Kg / s.Kg0 : 0f):0.000} kw {s.Kw:0.00} others {s.QOther:0.00} snowtop {(top - s.At.y) * 100f:0.0}cm over its middle (its r {WoodFire.SegR(p, i) * 100f:0.0}cm, snow {(top - land) * 100f:0.0}cm deep) cover {s.Cover:0.00}{(s.Buried ? " BURIED" : "")} quench {s.Quench:0.00} wet {s.Wet:0.00}{(s.Roofed ? " roofed" : "")}{(hfRig.W.NoFallOn(p, s) ? " under" : "")} snowtakes {HfSnowKw(p, i):0.000}kW]");
         }
         // the heat the snow falling now takes from this part, kW: the fire's own rule (WoodFire.Step, step 3) with its own numbers
-        float HfSnowKw(WoodPiece p, int i)
+        float HfSnowKw(WoodPiece p, int i, bool asIfOpen = false)
         {
-            var s = p.S[i]; var set = hfRig.W.Set; if (hfRig.W.NoFallOn(p, s) || s.S != SegState.Burning && s.S != SegState.Ember) return 0f;
+            var s = p.S[i]; var set = hfRig.W.Set; if (!asIfOpen && hfRig.W.NoFallOn(p, s) || s.S != SegState.Burning && s.S != SegState.Ember) return 0f;
             return Mathf.Max(0f, hfRig.FallCmH) / 3600f * set.snowWet * set.burnSpeed * (p.Cm / 100f * p.Len / p.S.Length) * (1f - s.Cover) * set.snowKjPerKg * (s.S == SegState.Ember ? set.emberSnowShare : 1f);
         }
         // the same weather ahead without its snow: the count beside it says how long the fire would hold if no snow fell on it

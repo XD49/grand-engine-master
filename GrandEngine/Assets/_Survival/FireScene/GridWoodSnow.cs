@@ -117,7 +117,8 @@ namespace GE.Survival.FireScene
         bool Still(Collider c)
         {
             if (him && c.transform.IsChildOf(him) || c is CharacterController) return false;
-            var rb = c.attachedRigidbody; if (rb && !rb.isKinematic) return false;
+            if (c.attachedRigidbody) return false; // a body, held still or not: raiders' boxes, items, what he carries. Nothing built or wrecked has one
+            if (c.GetComponentInParent<GE.Survival.Core.IHit>() != null) return false; // what the gun can hit: the breaker, the raiders
             return !c.GetComponentInParent<Animator>() && !c.GetComponentInParent<CharacterController>();
         }
     }
