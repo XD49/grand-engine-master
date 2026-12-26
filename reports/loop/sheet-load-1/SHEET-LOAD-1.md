@@ -2,7 +2,7 @@
 
 Branch `survival/sheet-load-1`, with the play branch joined in at 395e1f927. All runs are bot gates on seed 1. Nobody has played it.
 
-**The loader's own gates pass. The night gate cw34 is now red on some runs, on purpose.** It has a new check 7, which counts sticks on the first walk into the hull. He sticks there with and without the loader (nine walks, below). Coder 6 is mending the climb that causes it.
+**The loader's own gates pass. The night gate cw34 is now red on some runs, on purpose.** It has a new check 7, which counts sticks on the first walk into the hull. He sticks there with and without the loader (eleven walks, below). Coder 6 is mending the climb that causes it.
 
 The play branch has since moved to 4ec04a121 (three files, none with a loader hook in them). **This branch is not joined with that.** Coder 3's side branch 343d49fe9 is, but with the loader as it was at 57c64e8d6: check 7 is newer than that.
 
@@ -17,7 +17,7 @@ The play branch has since moved to 4ec04a121 (three files, none with a loader ho
 | cw34, the full night to 07:12, before check 7 | PASS, stuck 0 times on the wood trips, 3 times on the first walk |
 | cw34, the full night to 07:12, with check 7 | **1 FAILED: check 7**, stuck once on the first walk. Checks 1 to 6 ok, 0 sticks on the wood trips |
 
-No exceptions in any run. The five cw41 facts files are the same, line for line, as on the join before (321f8f238).
+No exceptions in any run. The five cw41 run logs are `runs/cw41_395e1f927_*.txt`. The five cw41 facts files are the same, line for line, as on the join before (321f8f238).
 
 The join had one clash, in the test file `CwProbe.cs`: both sides added a gate to the same line. Both are kept.
 
@@ -31,12 +31,13 @@ One build (395e1f927), one folder, the same settings. Each walk stops when he is
 | The loader, file switched off | 0, 2, 1 |
 | The play build alone, none of my code | 0, 0, 1 |
 
+- The two full nights on this build are first walks too, both with the loader and the file: stuck 3 times and 1 time. So with the file it is 1, 1, 0, 3, 1 in five walks, eleven walks in all.
 - **He sticks there without the loader too.** An older night of Coder 3's, before the loader, stuck at the same spot.
-- Three walks each are too few to say if the loader makes it a little more frequent. The Lead stopped the count, because the cause is found.
-- **The cause is the climb** (Coder 6). At all six sticks the free climb was on, its note was "no hold that way", and he touched the snow bank `COL_BERM_Wedge_Nose_Open`. Nothing stood in his way.
+- Five, three and three walks are too few to say if the loader makes it a little more frequent. The Lead stopped the count, because the cause is found.
+- **The cause is the climb** (Coder 6). At all six sticks of the nine short walks the free climb was on, its note was "no hold that way", and he touched the snow bank `COL_BERM_Wedge_Nose_Open`. Nothing stood in his way.
 - There are two places on that bank: near (-21.3, -153.6) and near (-20.4, -153.1). He frees himself, but the gate also presses D for him.
 - **How to read a red cw34 on seed 1:** check 7 alone, at one of these places, is this known fault.
-- I have seen check 7 fail. I have not seen it say ok, because the one full night with it had a stick.
+- I have seen check 7 fail. I have not seen it say ok, because the one full night with it had a stick. It must be run again on the build with Coder 6's climb mend.
 - The lines are in `runs/hull_walks_395e1f927.txt`.
 
 ## Weak points first
