@@ -1,4 +1,42 @@
-# Check: ONE-WORLD-1, the seed 1 gates on mend 7 plus mend 8 (Coder 3)
+# Check: ONE-WORLD-1, the follow-up to mend 8 (Coder 3)
+
+**PASS WITH NOTES.** The clock now fails loudly instead of silently, and the death gate is green on seeds 1, 2 and 3. The red axe run has a cause, and by the log and the code it is no fault in the game.
+
+Checked at `4ec04a121` (game `fbfdc6919`, gates `a166ea69c`), 27 December, park read to add 477. I read the whole code change, the new part of the page, all twelve `follow8_*` files and the older `join8_*` files where they are named here. I ran no Unity.
+
+1. **Why the machine turned away: midnight came.** The page says "I do not know why it turned".
+   - `CrashWatchPatrol.cs:405` says that at `patrolLeaveHour` (24, midnight) the living machines lose him and walk off. It gives them a far target.
+   - The file reads 22:51 at 143 s after waking, and the clock runs about 1.2 game minutes a second. So midnight is at about 200 s.
+   - The trace starts about 8 to 10 s after that reading. So midnight falls at about 48 to 50 s of the trace.
+   - Between 46 s and 51 s the swarm's target jumps from 22 m to 219 m from him. The machine turns in the same step.
+   - In the green walk (`join8_cw19`) the same reading was 22:29 at 125 s. The machine was 12 m from him 55 s into the trace, before midnight.
+   - The gate itself has the race: a slow earlier part leaves the walk too little time before midnight. No log line of the rule is in the file, so one run that prints it would close this.
+2. **Why it then stood still at 89 m is not explained.** Its target was still about 139 m further on. If he can see that in play, it is a machine that stops on its way off. I did not trace it.
+3. **The page leaves out the longest first blacks of these runs.** (weak point 5) It names 135.2 s, from the older seed 1 run. The new files read 246.7 s (night, seed 2), 158.2 s (rifle, seed 2), 156.0 s (night, seed 3) and 128.7 s (death, seed 3). Other Unity ran in all of them. The quiet run is still owed and is the proof that counts (add 470).
+4. **The old-prints red line has no file.** (weak point 3) 37 of 252 cells, 5.5 cm at most. The page says it honestly, but nobody can look at it now. Please keep the file of any red run. The six readings in the committed files are 0 cells.
+5. **The "lies where he fell" line is now loose on a loaded PC.** It allowed 1.04 m on seed 1's first death. He lay 0.50 m off there. It still catches the old bug, where he lay 25 m away.
+6. **NOT STAGED has a small hole.** It reads the dig rig's words "the swing misses", which stay up for 1.8 s. A miss from just before could be read as this one. In this run it was not: the words came at 0.54 s, when the strike was due.
+7. **The error path is not run,** as the page says. By reading it is right: one error line, then the world stops at once.
+
+**Holds up**
+
+- Counts from the files: death 78 ok on each seed, night 6 and 6, rifle 20 and 20, sound 20 and 20, gaps 4 and 4. Axe: 17 ok, 2 red, 1 not staged.
+- The world stops at 2.20 to 2.27 s, and no death is counted.
+- The gate now goes red if the clock is not read.
+- When the clock is found, the own count can no longer be used: he counts as dying only while that clock runs.
+- No "Exception" line in the twelve files.
+- The strike in the dive: the cause I called likely is now logged in the game's own words.
+- My notes 1, 2, 3 and 5 on the seed 1 gates are answered.
+
+**Not proved:** the swallow of a strike in a dive on this code, the axe on a machine on this code, a quiet load.
+
+**For the Lead:** nothing here stops the next join. The axe gate must get its machine to him before midnight, or it will go red again by chance.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, the seed 1 gates on mend 7 plus mend 8 (Coder 3)
 
 **PASS WITH NOTES. Five of the six gates are green. The red axe line shows no fault in the game, but this run does not prove the swallow either.**
 
