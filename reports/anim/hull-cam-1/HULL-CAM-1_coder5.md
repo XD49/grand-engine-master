@@ -4,6 +4,33 @@ Branch `survival/hull-cam-1`, made from `survival/sleeper-1` @ `044c93a59`. Seed
 
 ## Weak points first
 
+### Round 7 (27 December): the overhang rock, the snow bank in the hull's mouth, the bad aim turn traced. Probes only, no camera code changed.
+
+r7-1. **Beside the overhang rock in the open, the room rule pulls the camera in close, also where there is no room.** Climb playground, the wall of 3.4 m with the 115 degree overhang over it (its lip 0.75 m out). The camera's distance from his head, standing, by the way he faces (0 = facing the rock):
+
+| where he stands | 0 | 45 | 90 | 135 | 180 | 225 | 270 | 315 |
+|---|---|---|---|---|---|---|---|---|
+| 0.4 m from the rock, under the overhang | 0.77 | 1.29 | 1.44 | 1.09 | 0.66 | 1.09 | 1.44 | 1.29 |
+| 0.9 m from the rock, just outside the lip, no rock over his head | 0.66 | 0.87 | 0.88 | 1.78 | 1.01 | 1.78 | 0.88 | 0.87 |
+| 2.5 m from the rock, in the open | 1.94 | 1.94 | 1.94 | 1.94 | 1.94 | 1.94 | 1.94 | 1.94 |
+
+   What the director would see: he walks up to an overhanging cliff and the camera comes in to an arm's length, as in the hull, with open ground behind him. Facing the rock at 0.9 m (0.66 m) the camera has nothing over it and nothing behind it. The camera says "a roof" in every frame at 0.4 and at 0.9 m, and in none at 2.5 m. **This is my file (`Core/FollowCameraClip.cs`, rule 8, the roof test and "under any roof in full").** Not mended: the rule was the Lead's word of 25 December for the hull, and a change needs the hull runs again. My proposal is under "Proposal" below.
+r7-2. **Under and beside the rock, never a wall between his head and the camera** (0 of 48 readings, standing and after Space), and nothing looked through. The gate's line for it is green. Weak: he has no climbing gear on, so Space is only a hop of 0.51 m and he never takes hold; a climb under the overhang with gear is not run. One run, by day, no still.
+r7-3. **A built shelter is not run and stays owed.** The play world has no building rig: the lean-to is 1.4 m high and no roof over his head, and the grid walls and floors are only put in by the ice, siege and wall tools. The Lead's word (27 December): do not force one; building code waits until the director has played.
+r7-4. **The snow bank in the hull's mouth (`COL_BERM_Wedge_Nose_Open`): the camera is clean while he stands against it.** Seeds 1 to 4, 80 turns of 45 degrees, no key held: a wall between his head and the camera 0 of 80, more than a quarter of the picture nearer than 0.3 m 0 of 80, shoulder changes 0 of 80. He does not move while standing and the climber is off. Seed 1 has the two stop places of round 6 as well.
+   - Weak: the camera comes as near as 0.53 m to his head there (seed 1, the stop going in, turn 45), and his body fills up to 0.24 of the picture. That is the room rule doing what it does in the hull.
+   - Weak: on seed 4 the place "0.5 m onto the bank" is 3.2 m higher than the place before it and has no roof; he probably stands on top of something there, so those 8 turns say nothing about the bank.
+   - Weak: no key is held, so this is not the hang; one run a seed; night; no still.
+r7-5. **The bad aim turn of round 6 (seed 4, turn 315, right shoulder) comes back every time in the full run and never alone.** All 16 turns, twice: the wall `HULL_Nose_BulkR` between his head and the camera for 1.13 s and 1.15 s. That one turn alone, twice: 0.00 s. The trace:
+   - Before he aims the camera is 0.69 m from his head, no wall between. Alone it is 0.68 m.
+   - While he aims the camera moves out slowly, 0.74 m to 0.78 m in 2 s (alone to 0.76 m). The view narrows from 70 to 49.
+   - From 0.77 m on, the straight line from his head to the camera meets the bulkhead 0.52 m from his head. The shoulder, the room and the roof readings do not change.
+   - So: aiming lets the camera out by 9 cm, and the last 1 to 2 cm puts a bulkhead's edge on the line between his head and the camera. **Cause half found:** why it is 1 to 2 cm farther out in the full run than alone is not shown (he is set down at the same place; I did not print where he stands). **Not shown: what the picture looks like in those frames**; the picture's share nearer than 0.3 m is 0 there, so the camera is probably not inside the wall. Owed: a still of that frame, and his place printed.
+r7-6. **Seed 4 again, left shoulder:** his own body on the crosshair's line for 0.04 s in one of the two full runs, and not in the other.
+
+**Proposal for r7-1 (not done, the Lead's word first):** the room rule acts only when the roof also covers the camera's calm place behind him, not only his head. In the hull that is true on every side; beside a cliff it is not. It needs the hull lines of rounds 3 to 5 run again on four seeds to show nothing changes there.
+
+
 ### Round 6 (27 December): aiming from the left shoulder, and the cause of the hang on seed 1. Probe only, no camera code changed.
 
 r6-1. **Aiming in the hull the shot's line is often stopped by the hull before it reaches the crosshair's point, from both shoulders, and more often from the left.** The gun shoots from the muzzle to the point under the crosshair (`Loop/GunPlay/LoopGun.cs`); in the narrow hull a wall stands in that line. Turns where the line is stopped more than 0.3 m short, of the turns on that shoulder:
@@ -26,7 +53,18 @@ r6-6. **The hang on seed 1: the cause is in the climb code, not the camera and n
    - His way does not go up that face. It goes across it: 71 deg to the left of straight into the face (going out, at (-20.4, 16.7, -153.4)) or 109 deg to the right (going in, at (-21.3, 15.8, -153.6)).
    - So the climber takes his W for a move sideways along the face, finds no face to hold there ("no hold that way", `FreeClimber.cs` `Climb()`, the sideways part), does not walk him off to the side (`FreeClimberSlope.cs` `OffSide()`), and sets the move to nothing. He hangs.
    - Not shown: why `OffSide()` finds no ground to stand on beside him, with the floor 0.07 to 0.10 m lower 0.4 m ahead; and which key frees him. Handed to Coder 6 (place, seed, trace), by the Lead's ruling. Not mended here.
-r6-7. **Still not run:** a built shelter, a natural overhang.
+r6-7. **Still not run in round 6:** a built shelter, a natural overhang. (Round 7 has the overhang; the shelter stays owed, r7-3.)
+
+**The Checker's seven notes on round 6 (check at main `52acc32a5`), all taken:**
+
+- **r6-2 is my camera's fault, and I have no cause yet.** Seed 4, turn 315, right shoulder: `HULL_Nose_BulkR` between his head and the camera for 1.13 s of 2 s of aim, his head 0.63 of the picture's height from the crosshair. The line prints no camera place and no rule, so the cause cannot be read from it. Next step, mine: that one turn again with the camera's place, shoulder and room reading every frame, with aim and without; in round 7.
+- **r6-1, "more often from the left" is withdrawn as an effect of the shoulder.** The room picks the shoulder, so the left turns and the right turns look at different walls; the run does not compare the two shoulders on one view. Stopped for the whole 2 s: 4 of 22 turns on the left, 4 of 42 on the right.
+- **r6-1, the right column:** on seed 3, turn 337.5, the line is stopped by "swarm hit 2", a machine, not the hull. So the hull stops 4 of 42 on the right, not 5. Seed 3 right, turns 270 and 292.5, are stopped by `HULL_Nose_BulkL`, which I did not name.
+- **r6-6, the place has a name already:** it is the stuck spot of park add 482, Coder 3's (-21.2, -153.5) on seed 1, 2.2 m before the hull. Probably one fault; Coder 6 has it.
+- **r6-6, the floor ahead:** 0.07 to 0.08 m lower 0.4 m ahead is true only going in. Going out the ground 0.4 m ahead is 0.28 to 0.29 m higher.
+- **r6-6, two of the 8 stops have a swarm machine in front of him** (leg 2 and leg 6). The other six have none.
+- **r6-6, that the climber reads his W as sideways comes from my reading of the code only.** The log prints his view and his way against the face; it does not print the move the climber was given.
+
 
 
 ### Round 5 (27 December): the shoulder rule mended, the walk through the mouth, what stops him (the Lead's order of 26 December). Files `hull_cam_lines_r5_seed1..4.txt`

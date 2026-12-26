@@ -86,6 +86,51 @@ namespace GE.Survival.CrashWatch.EditorTools
         // round 4 (the Checker's check f2e0a0e6a: "walking by keys, how long the picture is blocked in a fast turn ... are still not run"). No stills, no checks that judge: lines for the reader
         // round 6 (the Lead 12-26, "aiming from the left shoulder"): at his hull place, the rifle in his hands, 16 turns; in each the camera settles 3 s, then he aims 2 s.
         // Read every frame of the aim: which shoulder the camera is on, a wall between his head and the camera, his own body on the crosshair's line, and whether the shot's line (muzzle to the crosshair's point) is stopped short
+        // round 7: one line of the camera's state, for the trace of one aim turn
+        static string AimTrace(string when, FollowCamera fc, Walker pl)
+        {
+            var ct = fc.Cam.transform; var head = pl.transform.position + Vector3.up * 1.6f; var d = ct.position - head; bool wall = CamLine(head, ct.position, pl, out var hw, 0.02f);
+            return $"    trace {Time.time:0.00} {when}: the camera {d.magnitude:0.00} m from his head, {Vector3.Dot(d, ct.right):0.00} m to its right of him, {Vector3.Dot(d, Vector3.up):0.00} m over his head; view angle {fc.Cam.fieldOfView:0}; shoulder {(fc.RoomSideNow < 0f ? "LEFT" : "right")} ({fc.RoomSideNow:0.00}); room {fc.RoomNow:0.00}; roof {fc.RoofNow}; a wall between: {(wall ? hw.collider.name + " at " + hw.distance.ToString("0.00") + " m from his head" : "none")}";
+        }
+        // round 7 (the Lead 27 December): his camera while he stands close against the snow bank in the hull's mouth, where he stops on seed 1. No key is held; the hang is Coder 6's
+        static IEnumerator HullCamBank(Vector3 hb, float yawF, float p0)
+        {
+            var fc = T.Camera; var pl = T.Player; if (fc.Clip == null) { CamSay("  no clip part on the camera; not run"); yield break; }
+            Collider bank = null; foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None)) if (c.name == "COL_BERM_Wedge_Nose_Open") bank = c;
+            CamCheck(bank != null, "K0: the snow bank in the hull's mouth (COL_BERM_Wedge_Nose_Open) is there"); if (!bank) yield break;
+            var places = new System.Collections.Generic.List<(string, Vector3)>();
+            if (T.Seed == 1) { places.Add(("the stop going in (round 6)", new Vector3(-21.3f, 15.8f, -153.6f))); places.Add(("the stop going out (round 6)", new Vector3(-20.4f, 16.7f, -153.4f))); }
+            { // on any seed: where a straight line from his hull place first meets the bank, 0.5 m before it and 0.5 m onto it
+                var cen = bank.bounds.center; var dir = Flat(cen - hb).normalized; bool met = false; Vector3 at = default;
+                for (float u = 0.4f; u < 2.4f; u += 0.3f) foreach (var h in Physics.RaycastAll(hb + Vector3.up * u, dir, 12f, ~0, QueryTriggerInteraction.Ignore)) if (h.collider == bank && (!met || (h.point - hb).sqrMagnitude < (at - hb).sqrMagnitude)) { met = true; at = h.point; }
+                CamSay($"  the bank: its middle {Flat(cen - hb).magnitude:0.0} m from his hull place; a straight line to it meets it: {met}");
+                if (met) foreach (var (nm, off) in new[] { ("0.5 m before the bank, from his hull place", -0.5f), ("0.5 m onto the bank", 0.5f) })
+                { var q = at + dir * off; if (Physics.Raycast(q + Vector3.up * 3f, Vector3.down, out var g, 8f, ~0, QueryTriggerInteraction.Ignore)) places.Add((nm, g.point)); else CamSay($"  no ground found for: {nm}"); }
+            }
+            int n = 0, wallN = 0, blockN = 0, swapN = 0; float wallMax = 0f, blockMax = 0f; var cb = Object.FindAnyObjectByType<ColdBody>(); int kept = 0; var fcl = Object.FindAnyObjectByType<GE.Survival.AnimMix.FreeClimber>();
+            foreach (var (name, at) in places)
+                for (int k = 0; k < 8; k++)
+                {
+                    pl = T.Player; fc = T.Camera; if (!pl || !fc || fc.Clip == null) { CamSay("  his body or camera is gone (the world began again?); the rest is not run"); yield break; }
+                    float yaw = yawF + k * 45f; pl.Teleport(at + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(1f); var stood = pl.transform.position;
+                    int fr = 0, roofFr = 0, swaps = 0; float tw = 0f, tq = 0f, bodyMax = 0f, dMin = 9f, dMax = 0f, sgn = Mathf.Sign(fc.RoomSideNow); string wn = "";
+                    for (float t0 = Time.time; Time.time - t0 < 2.5f;)
+                    {
+                        yield return null; fr++; float dt = Time.deltaTime; if (cb) { if (cb.Health < 60f || cb.Warmth < 60f) kept++; cb.Health = Mathf.Max(cb.Health, 60f); cb.Warmth = Mathf.Max(cb.Warmth, 60f); }
+                        var head = pl.transform.position + Vector3.up * 1.6f; var ct = fc.Cam.transform; if (fc.RoofNow) roofFr++;
+                        if (CamLine(head, ct.position, pl, out var hw, 0.02f)) { tw += dt; wn = hw.collider.name; }
+                        CamShares(fc.Cam, pl, out float body, out float nr); if (nr > 0.25f) tq += dt; bodyMax = Mathf.Max(bodyMax, body);
+                        float d = (ct.position - head).magnitude; dMin = Mathf.Min(dMin, d); dMax = Mathf.Max(dMax, d);
+                        float sn = Mathf.Sign(fc.RoomSideNow); if (sn != sgn) { swaps++; sgn = sn; }
+                    }
+                    n++; if (tw > 0f) wallN++; if (tq > 0f) blockN++; if (swaps > 0) swapN++; wallMax = Mathf.Max(wallMax, tw); blockMax = Mathf.Max(blockMax, tq);
+                    CamSay($"  bank, {name} ({at.x:0.0}, {at.y:0.0}, {at.z:0.0}), turn {k * 45,3} deg from facing the fire ({fr} frames, no key): he moved {(pl.transform.position - stood).magnitude:0.00} m while standing{(fcl ? $", the climber {fcl.Now}" : "")}; a wall between his head and the camera for {tw:0.00} s{(wn != "" ? " (" + wn + ")" : "")}; more than a quarter of the picture nearer than 0.3 m for {tq:0.00} s; his body fills at the most {bodyMax:0.00} of the picture; the camera {dMin:0.00} to {dMax:0.00} m from his head; the camera says a roof in {roofFr} frames; shoulder changes {swaps}");
+                }
+            if (kept > 0) CamSay($"  FORCED: his health and warmth held at 60 in {kept} frames");
+            CamCheck(wallN == 0, $"K1: standing close against the bank, never a wall between his head and the camera ({wallN} of {n} turns, the longest {wallMax:0.00} s)");
+            CamCheck(blockN == 0, $"K2: standing close against the bank, never more than a quarter of the picture nearer than 0.3 m ({blockN} of {n} turns, the longest {blockMax:0.00} s)");
+            CamCheck(swapN == 0, $"K3: standing still against the bank the camera does not change shoulder ({swapN} of {n} turns)");
+        }
         static IEnumerator HullCamAim(Vector3 hb, float yawF, float p0)
         {
             var pat = CrashWatchPatrol.I; var fc = T.Camera; var pl = T.Player; if (fc.Clip == null) { CamSay("  no clip part on the camera; not run"); yield break; }
@@ -96,11 +141,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             Transform muzzle = null; if (gun.Held) foreach (var t in gun.Held.GetComponentsInChildren<Transform>(true)) if (t.name == "muzzle") muzzle = t;
             var cb = Object.FindAnyObjectByType<ColdBody>(); int kept = 0;
             int[] turns = new int[2], aimed = new int[2], wallT = new int[2], bodyT = new int[2], shortT = new int[2], swapT = new int[2], blockT = new int[2]; float[] wallMax = new float[2], bodyMax = new float[2], shortMax = new float[2], blockMax = new float[2], headMin = { 9f, 9f };
+            int traceK = -1; { var ar = System.Environment.GetCommandLineArgs(); int ti = System.Array.IndexOf(ar, "-cwCamAimTrace"); if (ti >= 0 && ti + 1 < ar.Length) int.TryParse(ar[ti + 1], out traceK); }
             for (int k = 0; k < 16; k++)
             {
                 pl = T.Player; fc = T.Camera; if (!pl || !fc || fc.Clip == null) { CamSay("  his body or camera is gone (the world began again?); the rest is not run"); break; }
-                GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; float yaw = yawF + k * 22.5f;
-                pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(3f);
+                if (traceK >= 0 && k != traceK && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamAimAll") < 0) continue; /* -cwCamAimAll: all 16 turns, the one turn traced */ GE.Survival.Loop.GunPlay.LoopGun.GateAim = false; float yaw = yawF + k * 22.5f;
+                pl.Teleport(hb + Vector3.up * 0.1f, yaw); fc.Yaw = yaw; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(2f);
+                bool trace = k == traceK; float twPre = 0f; string preN = ""; int tf = 0; // round 7: the last second before he aims, and one turn printed frame by frame
+                for (float t0 = Time.time; Time.time - t0 < 1f;) { yield return null; if (CamLine(pl.transform.position + Vector3.up * 1.6f, fc.Cam.transform.position, pl, out var hp, 0.02f)) { twPre += Time.deltaTime; preN = hp.collider.name; } if (trace && tf++ % 6 == 0) CamSay(AimTrace("before aim", fc, pl)); }
                 int side = fc.RoomSideNow < 0f ? 1 : 0; float sgn = Mathf.Sign(fc.RoomSideNow); turns[side]++;
                 GE.Survival.Loop.GunPlay.LoopGun.GateAim = true; yield return Seconds(0.3f);
                 int fr = 0, swaps = 0, aimFr = 0; float tw = 0f, tb = 0f, ts = 0f, tq = 0f, head = 9f, shortBy = 0f, aimD = 0f; string wallN = "", shortN = "";
@@ -117,11 +165,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                     if (mine < best) tb += dt; aimD = best; var aimPt = ray.GetPoint(best);
                     if (muzzle && CamLine(muzzle.position, aimPt, pl, out var hs, 0.05f)) { float sb = (aimPt - hs.point).magnitude; if (sb > 0.3f) { ts += dt; if (sb > shortBy) { shortBy = sb; shortN = hs.collider.name; } } }
                     float sn = Mathf.Sign(fc.RoomSideNow); if (sn != sgn) { swaps++; sgn = sn; }
+                    if (trace && fr % 6 == 0) CamSay(AimTrace("aiming", fc, pl));
                 }
                 GE.Survival.Loop.GunPlay.LoopGun.GateAim = false;
                 if (aimFr > 0) aimed[side]++; if (tw > 0f) wallT[side]++; if (tb > 0f) bodyT[side]++; if (ts > 0f) shortT[side]++; if (swaps > 0) swapT[side]++; if (tq > 0f) blockT[side]++;
                 wallMax[side] = Mathf.Max(wallMax[side], tw); bodyMax[side] = Mathf.Max(bodyMax[side], tb); shortMax[side] = Mathf.Max(shortMax[side], ts); blockMax[side] = Mathf.Max(blockMax[side], tq); headMin[side] = Mathf.Min(headMin[side], head);
-                CamSay($"  aim at his hull place, turn {k * 22.5f,5:0.0} deg, the camera on his {(side == 1 ? "LEFT " : "right")} shoulder when he begins ({fr} frames, aiming in {aimFr}): a wall between his head and the camera for {tw:0.00} s{(wallN != "" ? " (" + wallN + ")" : "")}; more than a quarter of the picture nearer than 0.3 m for {tq:0.00} s; his own body on the crosshair's line for {tb:0.00} s; his head at the nearest {head:0.00} of the picture's height from the crosshair; the crosshair's point {aimD:0.0} m away; the shot's line from the muzzle stopped more than 0.3 m short of it for {ts:0.00} s{(shortN != "" ? $" (by {shortN}, at the most {shortBy:0.0} m short)" : "")}; the camera changed shoulder {swaps} times while he aimed");
+                CamSay($"  aim at his hull place, turn {k * 22.5f,5:0.0} deg, the camera on his {(side == 1 ? "LEFT " : "right")} shoulder when he begins ({fr} frames, aiming in {aimFr}): in the second before he aims a wall between his head and the camera for {twPre:0.00} s{(preN != "" ? " (" + preN + ")" : "")}; aiming: a wall between his head and the camera for {tw:0.00} s{(wallN != "" ? " (" + wallN + ")" : "")}; more than a quarter of the picture nearer than 0.3 m for {tq:0.00} s; his own body on the crosshair's line for {tb:0.00} s; his head at the nearest {head:0.00} of the picture's height from the crosshair; the crosshair's point {aimD:0.0} m away; the shot's line from the muzzle stopped more than 0.3 m short of it for {ts:0.00} s{(shortN != "" ? $" (by {shortN}, at the most {shortBy:0.0} m short)" : "")}; the camera changed shoulder {swaps} times while he aimed");
                 yield return Seconds(0.3f);
             }
             if (kept > 0) CamSay($"  FORCED: his health and warmth held at 60 in {kept} frames");
@@ -219,6 +268,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // how tight is it there: the room round him at chest height and over his head
             { string room = ""; var chest = hb + Vector3.up * 1.3f; for (int k = 0; k < 8; k++) { var d = Quaternion.Euler(0f, yawF + k * 45f, 0f) * Vector3.forward; room += $" {k * 45}: {(CamLine(chest, chest + d * 6f, pl, out var h, 0f) ? h.distance.ToString("0.0") + " m " + h.collider.name : "open")};"; }
               CamSay($"  his hull place ({hb.x:0.0}, {hb.y:0.0}, {hb.z:0.0}), the hull fire {toF.magnitude:0.0} m away: the room at chest height, degrees from facing the fire:{room} over his head: {(CamLine(hb + Vector3.up * 1.0f, hb + Vector3.up * 7f, pl, out var hu, 0f) ? (hu.distance + 1f).ToString("0.0") + " m over his feet, " + hu.collider.name : "open")}"); }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamBank") >= 0) { yield return HullCamBank(hb, yawF, p0); yield break; } // round 7: only the turns against the snow bank
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamAim") >= 0) { yield return HullCamAim(hb, yawF, p0); yield break; } // round 6: only the aim turns
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamNew") >= 0) { yield return HullCamNew(hb, yawF, p0); yield break; } // round 4: only the two tests the Checker names as not run
             int W = 0, F = 0, FO = 0, B = 0; float MB = 0f;

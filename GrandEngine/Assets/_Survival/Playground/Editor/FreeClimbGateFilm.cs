@@ -34,6 +34,7 @@ namespace GE.Survival.Playground.EditorTools
             if (Want("gapcatch")) yield return GapCatch();
             if (Want("rifle")) yield return RifleExits();
             if (Want("edgespace")) yield return EdgeSpace();
+            yield return UnderCam(); // HULL-CAM-1 round 7: only when FC_ONLY names "under"
             if (Want("back")) yield return BackTo();
             if (Want("built")) yield return BuiltIn();
             if (Want("turned")) yield return Turned(PlaygroundFreeClimb.Faces);
