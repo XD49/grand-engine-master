@@ -13,8 +13,14 @@ def where(pack=0, ground=0, chest=0):
 
 
 def card_(im, x, y, nm, does, needs):
-    """the approved card. needs: (picture, name, has, takes, where)"""
-    card(im, x, y, nm, does, [(p, '' if w else n, a, k) for p, n, a, k, w in needs], 'day')
+    """the approved card. needs: (picture, name, has, takes, where). A row with the small line has its number up beside the name, as on the panel Worn"""
+    up = {f'{a} / {k}' for _, _, a, k, w in needs if w}
+    old = B3.words
+    B3.words = lambda i, x_, y_, s, *q: old(i, x_, y_ - 12 if s in up else y_, s, *q)
+    try:
+        card(im, x, y, nm, does, [(p, '' if w else n, a, k) for p, n, a, k, w in needs], 'day')
+    finally:
+        B3.words = old
     y = max(150, min(y, 609 - 48 - 75 * (1 + len(needs)))) + 48
     for p, n, a, k, w in needs:
         y += 75
@@ -24,6 +30,11 @@ def card_(im, x, y, nm, does, needs):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['big']:                                   # a test for large numbers and for a thing he lacks, not for the page
+        im = darker(still())
+        card_(im, 1002, 300, 'Large numbers', ['A test'], [('cloth', 'Cloth', 1197, 20, where(99, 99, 999)), ('metal', 'Metal', 3, 4, where(1, 0, 2))])
+        im.crop((980, 280, 1480, 640)).save(S + 'big_test.png')
+        sys.exit()
     im = packed(darker(still('near')), [('cloth', 1)] + HAVE1[1:], kg=115)
     worn(im, COATED, '3° warmer')
     at_ = grid(im, MKR + 6, 888, 6, dict(gun=LIST), CAN, 'day', 'gun', 'coat1', None)

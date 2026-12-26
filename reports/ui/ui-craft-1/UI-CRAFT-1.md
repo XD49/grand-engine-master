@@ -23,13 +23,18 @@ UI Designer, 26 Dec 2026. **Version 4.** The director approved version 2 on 26 D
 **One number, and where it lies only when he points.** That is the Lead's pick and mine.
 - He points at the picture on the bench and the card opens, as approved. It says *Cloth 5 / 3*.
 - Under the name stands one small line: *Pack 1, ground 1, chest 3*.
+- In such a row the number stands up beside the name, as on the panel *Worn*. So the two never touch: tried with 1197 / 20 and *Pack 99, ground 99, chest 999*.
 - A place with nothing in it is left out.
+- **A crate counts as a chest and the line says "chest" for it too.** Two words for the same thing would only make him wonder. My pick.
+- **A coat or gun with good modifiers counts only when it is in his pack.** The bench never takes one by itself (Systems' pick in CRAFT-1). So one that lies in a chest is not in the number and not in the line. Else the picture would be bright and the click would fail.
 - **If all of it is on him, there is no line.** Then the card is the approved one, unchanged.
 - "Pack" means the pack and the item bar together.
 - He does not have to point at the row itself. He could not: the card closes when the mouse leaves the picture.
-- What he lacks looks as before: grey, with the white line. The small line then goes grey too. Reasoned, not drawn.
+- What he lacks looks as before: grey, with the white line. The small line then goes grey too. Tried, not in a picture here.
 
 **What it uses first:** pack, then ground, then chest. That is Systems' pick in CRAFT-1, and the line has the same order. In the picture his one cloth goes first, then the one on the ground, then one from the chest.
+
+CRAFT-1 also says the screen shows "in the chest" beside the number. This page draws the screen, so its wording counts: *chest 3*, under the name. Systems' page should follow.
 
 **Left out, and why**
 - A split on the bench list itself: bright or grey is enough there.
