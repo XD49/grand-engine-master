@@ -116,14 +116,15 @@ namespace GE.Survival.Loop.EditorTools
             List<WoodPiece> Lies(Vector3 at) => rig.W.Pieces.Where(p => !p.Held && !p.Carried && Flat(p.Mid - at).magnitude < 1.4f).ToList();
             string trace = System.Environment.GetEnvironmentVariable("FS_TRACE"); if (string.IsNullOrEmpty(trace)) trace = "Temp/firestick_trace.txt"; File.WriteAllText(trace, "wind fire | s since fed | pieces near, hot, flaming segments | kg near, kg hot | kW | group: pieces, radius | snow over the wood (most), falling cm/h, parts under a roof | count: pieces, wind, says it ends at (s since fed, no share)\n");
             var cases = new (string n, int sticks, int logs)[] { ("1 stick", 1, 0), ("2 sticks", 2, 0), ("4 sticks", 4, 0), ("a log and 2 sticks", 2, 1) }; var c0 = pl.position; int longs = 0, lateLongs = 0, all = 0;
-            var rounds = new (float wind, bool snow)[] { (1f, false), (6f, false), (6f, true) };
+            // sticks are joined only where the wood rules are on (LoopRig.buildPlayRules): this Playground, not Survival_Loop, the world he plays and the walk's. Three rounds without, a fourth with
+            var rounds = new (float wind, bool snow, bool join)[] { (1f, false, false), (6f, false, false), (6f, true, false), (1f, false, true) }; bool keepJoin = lw && lw.settings.stickBundles;
             for (int round = 0; round < rounds.Length; round++)
             {
-                var (wind, snow) = rounds[round]; HoldWind(wind, snow); yield return Seconds(2f); string where = $"wind {wind:0}{(snow ? " and snow" : "")}"; Debug.Log($"LOOPC FIRE-STICK round {round + 1}: wind {rig.WindMs:0.0} m/s, snow {rig.FallCmH:0.0} cm/h"); Check(!snow || rig.FallCmH > 0.5f, $"round {round + 1}: the snow asked for falls ({rig.FallCmH:0.0} cm/h)"); var up = new Vector3(-sn.WindToward.x, 0f, -sn.WindToward.y).normalized; var across = Vector3.Cross(Vector3.up, up); var fires = new List<Small>();
+                var (wind, snow, join) = rounds[round]; if (lw) lw.settings.stickBundles = join; HoldWind(wind, snow); yield return Seconds(2f); string where = $"wind {wind:0}{(snow ? " and snow" : "")}{(join ? ", sticks joined" : "")}"; Debug.Log($"LOOPC FIRE-STICK round {round + 1}: wind {rig.WindMs:0.0} m/s, snow {rig.FallCmH:0.0} cm/h"); Check(!snow || rig.FallCmH > 0.5f, $"round {round + 1}: the snow asked for falls ({rig.FallCmH:0.0} cm/h)"); var up = new Vector3(-sn.WindToward.x, 0f, -sn.WindToward.y).normalized; var across = Vector3.Cross(Vector3.up, up); var fires = new List<Small>();
                 WoodPiece Lay(string kind, float cm, float len, Vector3 at, Vector3 dir) { var p = rig.W.MakeOf(kind, cm, len, rig.startWet, at - dir * (len * 0.5f), at + dir * (len * 0.5f)); rig.W.Pieces.Add(p); rig.PlaceAt(p, at, dir); return p; }
                 for (int i = 0; i < 8; i++)
                 {   // two rows of four, 3 m apart, each round on ground nothing has burnt on
-                    var c = cases[i % 4]; var at = c0 + across * ((i % 4 - 1.5f) * 3f) + up * ((i < 4 ? 3f : 6f) * (round == 0 ? 1f : -1f) - (round == 2 ? 6f : 0f)); at.y = g.SurfaceHeight(at.x, at.z); var f = new Small { Name = $"{c.n} {(i < 4 ? "on a fresh fire" : "on an old fire")}", Old = i >= 4, Sticks = c.sticks, Logs = c.logs, At = at }; int there = Lies(at).Count; if (there > 0) Debug.Log($"LOOPC FIRE-STICK {where}, {f.Name}: {there} pieces lay there already");
+                    var c = cases[i % 4]; var at = c0 + across * ((i % 4 - 1.5f) * 3f) + up * ((i < 4 ? 3f : 6f) * (round == 0 || round == 3 ? 1f : -1f) - (round == 2 ? 6f : round == 3 ? -6f : 0f)); at.y = g.SurfaceHeight(at.x, at.z); var f = new Small { Name = $"{c.n} {(i < 4 ? "on a fresh fire" : "on an old fire")}", Old = i >= 4, Sticks = c.sticks, Logs = c.logs, At = at }; int there = Lies(at).Count; if (there > 0) Debug.Log($"LOOPC FIRE-STICK {where}, {f.Name}: {there} pieces lay there already");
                     f.Wood.Add(Lay("stick", ls.stickCm, ls.stickLenM, at + Vector3.up * 0.05f, up)); f.Wood.Add(Lay("stick", ls.stickCm, ls.stickLenM, at + Vector3.up * 0.09f, across)); if (f.Old) { f.Wood.Add(Lay("stick", ls.stickCm, ls.stickLenM, at + Vector3.up * 0.13f, (up + across).normalized)); f.Wood.Add(Lay("stick", ls.stickCm, ls.stickLenM, at + Vector3.up * 0.17f, (up - across).normalized)); }
                     foreach (var p in f.Wood) rig.W.Light(p, at, false); fires.Add(f);
                 }
@@ -159,7 +160,7 @@ namespace GE.Survival.Loop.EditorTools
                 Application.onBeforeRender -= look.Invoke;
                 foreach (var f in fires)
                 {
-                    all++; if (f.Old && f.Sticks == 4) Check(f.Joins > 0, $"{where}, {f.Name}: the case that must join its sticks did ({f.Joins} joins)");
+                    all++; if (!join) Check(f.Joins == 0, $"{where}, {f.Name}: no sticks joined, as in the world he plays ({f.Joins} joins)"); else if (f.Old && f.Sticks == 4) Check(f.Joins > 0, $"{where}, {f.Name}: the case that must join its sticks did ({f.Joins} joins)");
                     if (f.OutAt > 0f && f.LastFlame < f.FedAt) 
                     {   // it never flamed again: a count that promised flames is the worst kind of too long
                         bool lied = f.SaidAt > 0f && f.Said > 5f; if (lied) longs++; Check(!lied, $"{where}, {f.Name}: the fed wood never flamed; {(f.SaidAt > 0f ? $"{f.SaidAt - f.FedAt:0} s after the feeding the count said {f.Said:0} s (limit 5)" : "it was not counted")}"); if (f.Why != null) Debug.Log($"LOOPC FIRE-STICK WHY of {where}, {f.Name}, never flamed: {f.Why.Tell(S.flameGoneS)}"); continue;
@@ -173,6 +174,7 @@ namespace GE.Survival.Loop.EditorTools
                     Debug.Log($"LOOPC FIRE-STICK WHY of {where}, {f.Name}, from the first count: {f.Why.Tell(S.flameGoneS)}"); if (f.Why2 != null) Debug.Log($"LOOPC FIRE-STICK WHY of {where}, {f.Name}, from 60 s later: {f.Why2.Tell(S.flameGoneS)}");
                 }
             }
+            if (lw) lw.settings.stickBundles = keepJoin;
             foreach (var (k, fall) in keepFall) sn.Settings.weather.Get(k).fallCmPerHour = fall;
             Debug.Log($"LOOPC FIRE-STICK {all} small fires, {longs} counted over 10% too long at the first count, {lateLongs} at a later one");
             Done();
