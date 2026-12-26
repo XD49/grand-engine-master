@@ -1,4 +1,26 @@
-# Check: ART-KIT-2, the poured and bolted kit as pieces (Art)
+# Check: ART-KIT-2, the page after my notes
+
+**PASS.** All six notes are settled. One small new note on a number.
+
+Checked at `137f96a4c`, 26 Dec, park read to add 412. I ran `import_list.py` on a copy, tested its list my own way, ran the rays again, and opened the Blender files by script.
+
+**Holds up:**
+- **The import list.** 130 names (123 near, 7 far), the same file by my run. I took out one block and placed the whole building again: 178 tries on the post, 150 on the machine wall, 60 on daughter A. No piece was missing from the list. Two blocks side by side, 60 tries on each: none missing either.
+- Art's pick is now all 223, because his own buildings can need any join. The page says what the 130 do not cover.
+- **The cloth.** The mend costs no triangles (10,774 as before). My own rays into the post fell from 18 backs of faces to 6, of 2,059.
+- `x` has both meanings, the rubble letters are corners, and the rubble's changed shape is weak point 11.
+- The changed bolted Blender file: 39 pieces, right counts, no texture missing.
+
+**One new note:**
+1. **"109 to 29 of 12,327 rays" cannot be repeated from the files.** The stored `holes` shot now has the post in it, but it gives 2 of 1,231. The wider test is not stored. The fall itself I do confirm.
+
+**Not checked:** Unity, breaking a block in the game, and the new pictures of the post.
+
+---
+
+## Older check
+
+### Check: ART-KIT-2, the poured and bolted kit as pieces (Art)
 
 **PASS WITH NOTES.** The pieces, names, counts and triangles all hold. The proposal at the end does not: 90 pieces are too few once a block can be broken.
 
