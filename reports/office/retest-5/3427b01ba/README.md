@@ -58,7 +58,7 @@ FORCED in every death: the hold let go, his warmth set to 0 and his health to 3.
 - RIFLE on screen: 6×3 px at 8.4 m, 7×5 at 5.5 m, 17×12 at 2.5 m, and 8×38 at 1.1 m (seen from the side). Stills `04`–`07`.
 - The rifle's hull fire stands 5.1 m from the rifle.
 - **F at the rifle (1.1 m): he took it.** The game said "took the rifle: 45 rounds in it, 1 magazine", and the pack gained a magazine.
-- **No F prompt is drawn there.** Still `08_c_rifle_F_try1.png` shows RIFLE and the beam but no prompt, while the HUD draws "F take stick, burning" in still `09`.
+- **No F prompt is drawn there** (judged by eye; my prompt reader is broken, see seed 2). Still `08_c_rifle_F_try1.png` shows RIFLE and the beam but no prompt, while the HUD draws "F take stick, burning" in still `09`.
 - No lit second figure from RETEST-4 was seen in these stills.
 
 ### f: the hull camera
@@ -75,7 +75,30 @@ FORCED in every death: the hold let go, his warmth set to 0 and his health to 3.
 
 - Seed 1 run 3: 0 game errors, exceptions or asserts. Other lines: the licensing line once, and UAC0005 twice each for my test files CwProbeRetest64.cs and CwProbeFirst59.cs. The Unity UI drawing stack lines (`UIR.RenderChainCommand…System.Exception&`) are the editor's own frames, not the game's.
 
+## Seed 2 (game 3427b01ba, test aa2321ade)
+
+- **e**: the black lasted 26.7 real s and lifted **ready True**. He was set down once (1.3 m), walked 0.50 m, and the view turned 209.5°. The first start's lift place is (7.00, −129.90).
+- **a**: the same table as seed 1, all five deaths. From the fall's first frame to the last frame before the black: pack, selected, hands and place the same, the view within 0.1°.
+  - Alt+F9 moved him to the death 3 save place, and the pitch went 21.9 → 12.0, as the load does.
+  - Alt+F5 saved. Alt+R gave the black at 0.58 s.
+- **b**: every lift (deaths 1–5; Alt+R with W+mouse and with none) was **0.00 m** from the first start's lift place.
+  - In a death's black: 0.50 m and 209.5° with the storm, and the same with no input (209.5–209.6°).
+  - In Alt+R's black: 0.00 m and 0.0° both ways.
+- **c**: as he wakes, 0 % of the beam is in the frame. Turned to the rifle: **100 % of it, from 50 % to 73 % of the frame's height** (still `03`).
+  - It is the whole beam, not a stub at the top edge. Top alpha 0.85, width 1.39 → 0.97 m; on fbb1c412a it was top alpha 0.00, width 1.39 → 0.30.
+  - The alpha is 0.40 at the weakest and 0.90 at the brightest.
+  - RIFLE: 2×5 px at 8.8 m, 2×9 at 5.8 m, 3×23 at 2.8 m (narrow: seen from the side), 61×73 at 1.1 m.
+  - **F at the rifle took it** (try 1, 1.1 m). **No F prompt is drawn** (still `08`).
+- **f**: still `09`, 0.6 m from his hull place, facing the fire 1.5 m away. The camera is 0.85 m from his head.
+- **d: PASS by the stills.**
+  - He took the only loose tree, 'thin tree' (18 kg) at (15.8, −127.6), and walked it 24.6 m on the game's way, in 135 s, to beside two sticks (1.4 m and 1.7 m).
+  - Dragging, aimed at 'stick': the label reads **"stick, dry" with no F** (still `10`; `11` and `12` the same).
+  - After Q ("let the thin tree go"), aimed at the same stick: **"F take stick, dry"** (still `13`).
+  - My prompt reader (by reflection) gave "(no prompt)" every time, even where the still shows "F take stick, dry". So it is broken, and **every prompt finding on this page is from the stills, by eye.**
+- Errors: 0 game errors, exceptions or asserts. Other lines: the licensing line once, and UAC0005 ×2 for each of my test files.
+
 ## Files
 
+- `seed2/`: the same for seed 2.
 - `seed1/`: run 3's stills, `stills.txt` (what each still shows), and `frames_first_play.csv`.
 - `runlines/s1_v2_run{1,2,3}.txt`: the probe's and the game's lines. User paths and names are scrubbed to `<user>`; there are no licence keys or tokens.
