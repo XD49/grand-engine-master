@@ -1,4 +1,33 @@
-# Check: ONE-WORLD-1, the merge of mend 7 and mend 8 (Coder 3)
+# Check: ONE-WORLD-1, the seed 1 gates on mend 7 plus mend 8 (Coder 3)
+
+**PASS WITH NOTES. Five of the six gates are green. The red axe line shows no fault in the game, but this run does not prove the swallow either.**
+
+Checked at `395e1f927` (its files are the same as `48d3e66d0`, which I passed) and the local commit `5ae51bca0`, 27 Dec, park read to add 471. I read the six gate files and the page, and the axe and death code. I also read the uncommitted answers in Coder 3's folder. I ran no Unity.
+
+1. **The red axe line: the cause fits the code, but it is not logged.** A strike with nothing in reach only says "the swing misses" and is not counted (`Dig2Rig.cs:433`). In the green runs the strike came due at 0.56 to 0.57 s. Here the dive began 0.23 s after the swing, so he could still be in the air then. No line in the file shows the miss, so this stays the likely cause.
+2. **NOT STAGED instead of red is right, with two conditions.**
+   - The RESULT line must count it. As written, the run would end in a plain PASS with the swallow unproved.
+   - It must ask for the miss itself, for example the game's own words "the swing misses". Without that, a strike that never comes due because of a real bug would also read NOT STAGED.
+3. **The page says four green runs of the dive line. I find three**, `mend7_cw19` on seeds 1, 2 and 3. Name the fourth or write three.
+4. **The mend for the fallback is right by reading.** With no clock it writes one error and stops the world at once. The gate now asks for "the clock was read". The error path itself is not run. This is not committed, so it is not passed yet: I need the commit and its death gate run.
+5. **These are single runs on seed 1.** Seeds 2 and 3 of the night, rifle, sound and gaps gates have not run on this code.
+6. **The blacks were long here too:** 135.2 s at the first start of the night run, and 59.9 and 64.6 s at the two restarts of the first black gate. The quiet run is still owed (add 470).
+
+## Holds up
+
+- Counts from the files: first black 4 of 4, night 6 of 6, rifle 20 of 20, sound 20 of 20, gaps 4 of 4, axe 19 of 20.
+- The control in the red run: standing, one strike came due and the wood rule counted it. Knocked down, one strike came due and was swallowed.
+- My mend 8 notes 3 and 4 are answered on the page.
+
+## Not checked
+
+The two "Exception" lines of the night run: they are not in the shared file, so I have only Coder 3's word that they are Unity's.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, the merge of mend 7 and mend 8 (Coder 3)
 
 **PASS WITH NOTES. Mend 8 may merge into `survival/sleeper-1`. The bug is real, and the mend stops it in all six forced deaths.**
 
