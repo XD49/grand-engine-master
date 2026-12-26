@@ -22,7 +22,7 @@ Two plain slabs of poured concrete stand face to face, one taller than the other
 **1. Inside a compound, seen from outside the wall.** The tower is about four times as high as the wall. The light searches the snow outside.
 ![1](1_in_the_compound.jpg)
 
-**2. Alone in the wild, in fog.** The beam reaches much farther than the tower shows. The tower itself is plain to see here. In the game's day fog it would be hidden at this distance, and only the light would show.
+**2. Alone in the wild, in fog.** The beam reaches much farther than the tower shows. The tower itself is plain to see here. In the game's day fog the tower would be hidden at this distance. Whether the light would still show has not been tested in the game.
 ![2](2_lone_in_fog.jpg)
 
 **3. The lookout.** It is one of the enemy, with the ring. Its legs are frozen over, so it has sat here for a very long time. It has no weapon. The light is white, as decided for the Watcher.
