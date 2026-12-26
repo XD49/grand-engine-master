@@ -112,3 +112,10 @@ CWPROBE   ok   6: the night ran to the morning (the clock reads 07:12 at the end
 CWPROBE   not a check, for the reader: stuck on the trips 0 times
 CWPROBE RESULT cw34 seed 1: PASS
 CWPROBE seed 1 done, exit 0
+
+The two lines with the word Exception in this run's log (lines 239 to 242 of the log; they come from Unity's compiler service while it compiles scripts, before the scene loads, not from the game):
+fail: Grpc.AspNetCore.Server.ServerCallHandler[6]
+      Error when executing service method 'ConfigurePostProcessors'.
+      System.IO.IOException: The request stream was aborted.
+       ---> Microsoft.AspNetCore.Connections.ConnectionAbortedException: The HTTP/2 connection faulted.
+         --- End of inner exception stack trace ---

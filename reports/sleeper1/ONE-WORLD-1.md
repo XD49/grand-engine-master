@@ -1022,7 +1022,7 @@ The seed 1 gates were run ONCE, on the mend 8 code (the mend 7 join plus the one
 
 Exceptions: 0 in each, but the night run's log has 2 lines with "Exception" from Unity's script compiler service (Grpc, "The request stream was aborted") while it compiled. Not the game's.
 
-The red axe line (join8_cw19_red_dive_not_staged_seed1.txt): in this run no strike came due at all in 2.4 s. The dive came 0.23 s after the swing began (0.05 to 0.09 s in the four green runs), the frames were long, and the strike's moment passed while he was still in the air, before the gate's wood lay in reach. Nothing landed on the wood (the wood rule counted 0). So the game did what the rule asks, and the gate could not show the swallow. The gate now prints that case as NOT STAGED (not a pass of the swallow, not a red line) and stays red for a strike that lands. This is the Checker's note 5 on mend 7 from the other side: the gate does not stage a strike in the air.
+The red axe line (join8_cw19_red_dive_not_staged_seed1.txt): in this run no strike came due at all in 2.4 s. The dive came 0.23 s after the swing began (0.05 to 0.09 s in the three green runs, mend7_cw19 seeds 1 to 3), the frames were long, and the strike's moment passed while he was still in the air, before the gate's wood lay in reach. Nothing landed on the wood (the wood rule counted 0). So the game did what the rule asks, and the gate could not show the swallow. The gate now prints that case as NOT STAGED (not a pass of the swallow, not a red line) and stays red for a strike that lands. This is the Checker's note 5 on mend 7 from the other side: the gate does not stage a strike in the air.
 
 The Checker's notes on mend 8, answered:
 
@@ -1040,3 +1040,38 @@ The two silent steps of the black, what they do:
 - Step 1 (12.5 to 66.1 s): inside the scene load, before any of the world's lines. The terrain (1024 x 1024 points), the biome map (512 x 512) and the river surface are made there; their own counts are printed together at its end. Not my code.
 - Step 2 (5.5 s in a fast run, 12 to 61 s in the slow ones): ONE frame of my own crash-site lay, between "the boulder maze is taken out" and "CW drift look": the hull night lay and the gap rule's sweeps round his hull place.
 - A sign of life: neither can show one as built. Each is one stretch on the main thread, and nothing is drawn meanwhile; the black and its words stand still. It would need the work spread over frames (step 2 is mine and could be) or moved off the main thread (step 1). Nothing is built for it.
+
+## 12-27 early: the follow-up to mend 8 (the fall clock fails loud), the Checker's notes on the seed 1 gates
+
+Weak points first.
+
+1. The error path itself has NOT been run. If ColdBody's private field dieT is not found, CrashWatchDeath writes one error line ("CW death: ColdBody's fall clock (the private field dieT) was NOT FOUND") and stops the world the moment he falls. That is right by reading only. The death gate now asks that the clock was read, so a miss is a red line.
+2. Axe on a small machine, seed 1, is red twice in a row (follow8_cw19_seed1_red_machine_never_came.txt): 2 FAILED, 1 NOT STAGED. The patrol machine came from 80.7 m to 40.5 m in 46 s, turned away, and stood still 89.2 m off from about 106 s to the end of the gate's 150 s wait. It was never following him. In the green run on the join it walked straight in. I do not know why it turned. It is the gate that relies on a patrol finding him; whether a patrol that passes at 40 m and then stands is as meant is not mine to say. OPEN.
+3. One red line in one run, not seen again: on seed 1, on a heavily loaded PC, after the second death "no old prints or packed trail" read 37 of 252 cells differing by more than 2 cm, the most 5.5 cm. The next three runs of the same gate (seeds 1, 2, 3) are green on it. UNEXPLAINED.
+4. No quiet run. The quiet watch ran 45 min (04:18 to 05:03); all Unity processes together never used less than 2 CPU s in 30 s, mostly 100 to 220. Run not made.
+5. The night run on seed 1 had a first black of 135.2 s (over 120 s; loaded PC).
+6. The first frame of the fall is not capped. The limit on frame length comes on a frame after the death. On a long frame he walks on for that frame (W is held, his legs stop a frame later): he lay 0.65 m off in one loaded run, 0.50 m in the next. I read the old 0.94 m line as the same thing; not proved. The gate now allows 0.5 m plus 2.2 m/s for that first frame, and measures the forced frames apart from it.
+
+What changed (game): CrashWatchRestart.cs, FallS() only. No balance number.
+What changed (gates): the death gate needs FallClockRead; the axe gate prints NOT STAGED only when the dig rig itself said "nothing in reach: the swing misses" and nothing landed, and the RESULT line counts it ("PASS, 1 NOT STAGED" or "2 FAILED, 1 NOT STAGED").
+
+Runs on this code (other Unity at work in all of them):
+
+| gate | seed 1 | seed 2 | seed 3 |
+|---|---|---|---|
+| death, thaw, raid, restart (FORCED long frames) | 78 of 78 | 78 of 78 | 78 of 78 |
+| world stops at (set 2.2 s, old wake-up 2.5 s) | 2.24 and 2.23 s | 2.20 and 2.27 s | 2.23 and 2.24 s |
+| he lies from where he fell | 0.50 and 0.11 m | 0.32 and 0.15 m | 0.14 and 0.00 m |
+| night | (join8, on mend 8) | 6 of 6 | 6 of 6 |
+| rifle | (join8) | 20 of 20 | 20 of 20 |
+| sound | (join8) | 20 of 20 | 20 of 20 |
+| gaps | (join8) | 4 of 4 | 4 of 4 |
+| axe | 17 ok, 2 red, 1 NOT STAGED | not run | not run |
+
+Exceptions: 0 in all eleven logs. Files: follow8_*.txt.
+
+The Checker's notes on the seed 1 gates:
+- Note 1 and 2 (NOT STAGED): done as above.
+- Note 3: three green runs of the dive line, not four. Corrected above.
+- Note 5: the two Exception lines are now at the end of join8_cw34_seed1.txt.
+- Note 6: seeds 2 and 3 of night, rifle, sound and gaps are in the table. The quiet run is still owed.
