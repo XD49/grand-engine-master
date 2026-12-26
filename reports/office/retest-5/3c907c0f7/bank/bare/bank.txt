@@ -1,0 +1,37 @@
+OFFICE-RETEST-5 the seed 1 snow bank, walked DOWN; game 3c907c0f7; test Bank65
+FORCED: nothing in his hands (the rifle lies at the hull as in the game); warmth held at 70 or more and health at 85 or more every frame; the clock set to midday; he is placed at each walk's start (standing, W up); the machines are NOT removed
+in his hands: the rifle out False; climbing gear False; slopes with bare hands True; the cursor Locked; unity frame step 1/60
+input: W by the GateInput keyboard, the view by the GateInput mouse's delta (the walker's own look); the cursor locked by one left click before the first walk
+walk 1 (empty hands, line moved 0.0 m): FORCED placed at (6.6, -129.2); bend at (18.7, -121.3); then towards (37.8, -111.8)
+   TAKE-HOLD 1: 8.23 s, (19.68, 15.80, -120.93), TAKE-HOLD free climb (On, on the wall: 47 deg), the snow 24 deg, 0.1 m from (19.7, -121.0); the face 47 deg; W held
+      footUpL -0.15, footUpR -0.06, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), hip 0.11, landLift 0.00, floorHip 0.00
+      still 01_walk1_takehold.png: 1 s before to 1 s after, side view, a picture every 5 frames
+WALK 1: walk 1 (empty hands, line moved 0.0 m): 35.0 m in 20.6 s, reached 3 of 3 points; stood still 0 times
+      TAKE-HOLD: YES, 1 times; the first at 8.23 s, (19.68, 15.80, -120.93), TAKE-HOLD free climb (On, on the wall: 47 deg), the snow 24 deg, 0.1 m from (19.7, -121.0)
+      toe up by his hips (within 0.20 m under them or over): 0 times; at hip height or over: 0
+      the highest toe: -0.42 m against his hips: the right toe, -0.53 m behind his hips, 0.08 m over the ground, at 11.85 s, (22.46, 13.44, -119.81), walk, the snow 12 deg, 3.0 m from (19.7, -121.0) (still walk1_highest_toe.png)
+      nearest to (19.7, -121.0): 0.1 m, 8.2 s at (19.7, -120.9); the steepest snow under him 51 deg
+      COUNTS: he met the 47 degree face
+walk 2 (empty hands, line moved +0.6 m): FORCED placed at (6.3, -128.7); bend at (18.4, -120.8); then towards (37.8, -111.8)
+   TAKE-HOLD 1: 8.37 s, (19.68, 15.79, -120.35), TAKE-HOLD free climb (On, on the wall: 52 deg), the snow 24 deg, 0.7 m from (19.7, -121.0); the face 52 deg; W held
+      footUpL -0.15, footUpR 0.07, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), hip 0.11, landLift 0.00, floorHip 0.00
+      still 02_walk2_takehold.png: 1 s before to 1 s after, side view, a picture every 5 frames
+WALK 2: walk 2 (empty hands, line moved +0.6 m): 34.9 m in 19.5 s, reached 3 of 3 points; stood still 0 times
+      TAKE-HOLD: YES, 1 times; the first at 8.37 s, (19.68, 15.79, -120.35), TAKE-HOLD free climb (On, on the wall: 52 deg), the snow 24 deg, 0.7 m from (19.7, -121.0)
+      toe up by his hips (within 0.20 m under them or over): 0 times; at hip height or over: 0
+      the highest toe: -0.39 m against his hips: the right toe, -0.53 m behind his hips, 0.08 m over the ground, at 10.80 s, (22.41, 13.47, -119.36), walk, the snow 17 deg, 3.2 m from (19.7, -121.0) (still walk2_highest_toe.png)
+      nearest to (19.7, -121.0): 0.6 m, 8.2 s at (19.4, -120.5); the steepest snow under him 51 deg
+      COUNTS: he met the 47 degree face
+walk 3 (empty hands, line moved -0.6 m): FORCED placed at (6.9, -129.7); bend at (19.0, -121.8); then towards (37.8, -111.8)
+   TAKE-HOLD 1: 8.05 s, (19.67, 15.84, -121.55), TAKE-HOLD free climb (On, on the wall: 47 deg), the snow 21 deg, 0.6 m from (19.7, -121.0); the face 47 deg; W held
+      footUpL 0.02, footUpR -0.16, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), hip 0.12, landLift 0.00, floorHip 0.00
+      still 03_walk3_takehold.png: 1 s before to 1 s after, side view, a picture every 5 frames
+WALK 3: walk 3 (empty hands, line moved -0.6 m): 34.9 m in 20.7 s, reached 3 of 3 points; stood still 0 times
+      TAKE-HOLD: YES, 1 times; the first at 8.05 s, (19.67, 15.84, -121.55), TAKE-HOLD free climb (On, on the wall: 47 deg), the snow 21 deg, 0.6 m from (19.7, -121.0)
+      toe up by his hips (within 0.20 m under them or over): 0 times; at hip height or over: 0
+      the highest toe: -0.46 m against his hips: the right toe, -0.52 m behind his hips, 0.07 m over the ground, at 11.77 s, (22.45, 13.44, -120.40), walk, the snow 12 deg, 2.8 m from (19.7, -121.0) (still walk3_highest_toe.png)
+      nearest to (19.7, -121.0): 0.5 m, 8.2 s at (19.9, -121.5); the steepest snow under him 51 deg
+      COUNTS: he met the 47 degree face
+walks that met the 47 degree face: 3 of 3 walked
+errors logged 0
+RESULT bank seed 1, empty hands: done; game 3c907c0f7

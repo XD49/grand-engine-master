@@ -78,8 +78,8 @@ Beam brightness against the ground beside it:
 | seed | from the wake spot (34.7 / 37.3 / 37.0 m) | on the way, weakest–brightest | the word RIFLE on screen |
 |---|---|---|---|
 | 1 | weakest ×4.4, brightest ×6.1 | ×2.8–×6.6 on the way, ×1.3 at 1.1 m; seen on every still | about 1×2 px to 14 m; 4×2 at 11 m; 6×3 at 8 m; 7×5 at 5.5 m; 17×12 at 2.6 m |
-| 2 | weakest ×4.2, brightest ×3.7 | ×1.8–×4.2; **not seen at 37.0 m** (both stills) | 1×1 to 2×9 px out to 5.8 m; 63×72 px at 1.1 m |
-| 3 | weakest ×2.4, brightest ×2.9 | ×2.0–×4.2; **not seen as teal at 22.0, 18.9, 15.9, 12.9 and 10.0 m at the weakest**, and at 15.9 m at both | 1×2 to 4×6 px out to 4.0 m; 37×66 px at 1.2 m |
+| 2 | weakest ×4.2, brightest ×3.7 | ×1.8–×4.2; at 37.0 m **script: not seen** (both stills); **eye: no beam seen** in either; in the brightest a teal point of a few px sits just over the fire (`09_C_37.0m_brightest`), which may be its top | 1×1 to 2×9 px out to 5.8 m; 63×72 px at 1.1 m |
+| 3 | weakest ×2.4, brightest ×2.9 | ×2.0–×4.2; **script: not seen as teal** at 22.0, 18.9, 15.9, 12.9 and 10.0 m at the weakest, and at 15.9 m at both; **eye: seen in all ten** of those stills (`18`–`27_C_*`): a narrow teal cone over the hull, just above the fire. "Not seen" there is the script's limit, not the eye's | 1×2 to 4×6 px out to 4.0 m; 37×66 px at 1.2 m |
 
 - **Readable by my eye** (stills `C_*`):
   - At 14, 11 and 8 m the word is a teal smear of 3–6 px and cannot be read.
@@ -90,7 +90,9 @@ Beam brightness against the ground beside it:
   - Seed 1: top alpha 0.73, width 1.28→0.90 m.
   - Seeds 2 and 3: top alpha 0.00, width 1.39→0.30 m on seed 2 and 1.36→0.29 m on seed 3 (it fades out to nothing at the top).
   - So on seeds 2 and 3 only the lower 28–30 px show from the wake spot, against 81 px on seed 1.
-- Where the beam is "not seen" on seed 3, I can see it by eye in the still (e.g. `19_C_22.0m_brightest`). Only 3 rows pass my teal test there, against the fire's glow beside it.
+- Where the script says "not seen" on seed 3, the beam is seen by eye in every one of those stills, at 15.9 m too (`22_C_15.9m_weakest`, `23_C_15.9m_brightest`). The script misses it because only about 3 rows pass its teal test against the fire's glow beside it. That is the script's limit, not the eye's.
+- On seed 2 at 37.0 m the script and the eye agree: no beam is seen.
+- I looked at each still named "not seen" by eye (the Checker, main b4f769530).
 
 ## D: the beam from the wake spot at night (seeds 2, 3; seed 1 too)
 
