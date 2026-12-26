@@ -1,4 +1,28 @@
-# Check: UI-CRAFT-1 version 2
+# Check: UI-CRAFT-1 version 3, green and red numbers
+
+**PASS WITH NOTES.** Nothing approved changed besides the colours. Two sentences of the colour rule are too wide.
+
+Checked at `e893fc9ad`, 26 Dec, park read to add 370: the top block, the script, pictures 6, 8, 9 and 10. Nothing was run in Unity.
+
+1. **"Green is used nowhere else on the screen" is not true.** The game's own building ghost is green when a piece fits (`reports/ui/ui-build-cost-1/UI-BUILD-COST-1.md:12`).
+2. **"Everywhere else red stays danger only" is not true either.** The pack's weight turns red when he carries too much (`UI-PACK-1.md:46`), and the life bar is always red. The weight stands on the same screen as this comparison. So a red weight and a red number can show together, with two meanings.
+
+**The red exception itself is narrow enough:** only the number under *This* and its mark, only when he compares. It matches his words, "when comparing".
+
+**Holds up:**
+- **Nothing else moved.** I compared pictures 6 and 8 pixel by pixel. Only the three numbers, their three marks and the label at the top left differ. The down mark was grey and is now red, as the rule says.
+- **His four answers** are as in add 368, chests included.
+- **The contrasts are right**, counted again: red on steel 4.3, for eyes weak in red 3.5; the orange-red grade for them 2.5; on black, green 13.6 and red 8.3.
+- **Picture 10:** the marks stay readable in all four kinds of eyes.
+- Pictures 8 and 9 say on them that they are mock-ups with example numbers. Picture 9 says it is a test.
+
+**Not checked:** whether a colour-blind person can read it. The page says nobody has tried.
+
+---
+
+## Older check
+
+### Check: UI-CRAFT-1 version 2
 
 **PASS WITH NOTES.** Both clashes with the director's decisions are gone. One new sentence about the build is wrong.
 
