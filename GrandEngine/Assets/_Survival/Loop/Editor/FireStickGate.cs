@@ -12,8 +12,11 @@ using UnityEngine;
 namespace GE.Survival.Loop.EditorTools
 {
     // FIRE-WORDS-1 (Lead 12-26): small fires. The night walk had a stick fire counted 60% too long, and FireStatusGate burns only big logs.
-    // Eight small fires at once: two crossed sticks lit by the gate, then fed with 1, 2 or 4 sticks, or a thin log and two sticks; each twice.
-    // The count (no cap) against the seen flame-out, in a light wind and in the night's wind, in the open. Every second of every fire goes to a
+    // Eight small fires at once, fed with 1, 2 or 4 sticks, or a thin log and two sticks. Four are fresh (two crossed sticks, fed after 20 s), four
+    // are old as the walk's was (four sticks burnt until no flame is left, then fed on the embers; the Checker 12-26). Three rounds, in the open:
+    // 1 m/s, 6 m/s, and 6 m/s with the snowfall weather's snow (the count's copy has no falling snow and no snow round it).
+    // The count (no cap) against the seen flame-out; and the most it was too long in any later second. Then the same wood burnt again (Again),
+    // with one difference between the copy and the real fire put back at a time. Every second of every fire goes to a
     // file (env FS_TRACE): pieces, mass, what flames, and the count's own inputs and answer. Game speed 1, as he plays.
     //   Unity -projectPath . -executeMethod GE.Survival.Loop.EditorTools.LoopTools.FireStickGate -logFile <log>   (WINDOWED)
     public static partial class LoopTools
@@ -23,7 +26,48 @@ namespace GE.Survival.Loop.EditorTools
         sealed class Small
         {
             public string Name; public int Sticks, Logs; public Vector3 At; public readonly List<WoodPiece> Wood = new List<WoodPiece>(), Fed = new List<WoodPiece>();
-            public float FedAt = -1f, HotAt = -1f, SaidAt = -1f, Said, Raw, LastFlame = -1f, OutAt = -1f; public Why6 Why; public int LeftOut;
+            public bool Old; public float NoFlameAt = -1f; public readonly List<(float at, float said, float kw)> Each = new List<(float, float, float)>(); public float FedAt = -1f, HotAt = -1f, SaidAt = -1f, Said, Raw, LastFlame = -1f, OutAt = -1f; public Again Why, Why2; public int LeftOut;
+        }
+
+        // the same wood burnt again from the moment of the count, with what the copy leaves out put back
+        sealed class Again
+        {
+            sealed class Seen : IWoodSnow
+            {
+                public IWoodSnow Of; public List<(Vector2 xz, float y)> S; public bool High, Lee;
+                public float SurfaceAt(Vector2 p) { if (!High || S == null || S.Count == 0) return -1e6f; float b = 1e9f, y = -1e6f; foreach (var s in S) { float d = (s.xz - p).sqrMagnitude; if (d < b) { b = d; y = s.y; } } return y; }
+                public float Melt(Vector2 p, float r, float m) => 0f; public float ShelterAt(Vector2 p) => Lee ? Of.ShelterAt(p) : 0f;
+            }
+            struct Row { public float T, Wind, Fall; public Vector2 To; public Dictionary<int, (Vector3 a, Vector3 b)> At; public List<(Vector2, float)> Snow; public string Who; }
+            readonly WoodFireRig rig; readonly float t0, wind; readonly List<Row> rows = new List<Row>(); readonly List<WoodFire> f = new List<WoodFire>(); readonly HashSet<int> ids; readonly Vector3 at;
+            // fall, snow round it, own shelter, wind as it blew, moved, fine steps
+            static readonly (string n, bool fall, bool high, bool lee, bool blew, bool moved)[] ways = { ("as the count does it", false, false, false, false, false), ("only + the falling snow", true, false, false, false, false), ("only + the snow round it, at its real height", false, true, false, false, false),
+                ("only + each piece's own shelter", false, false, true, false, false), ("only + the wind as it blew", false, false, false, true, false), ("only + the wood moved as it moved", false, false, false, false, true), ("all of them", true, true, true, true, true) };
+            public Again(WoodFireRig rig, WoodGroup g, float wind)
+            { this.rig = rig; this.wind = wind; at = g.At; t0 = Time.time; foreach (var w in ways) f.Add(rig.LastStart(g, wind, 7200f).F); ids = new HashSet<int>(f[0].Pieces.Select(p => p.Id)); Look(); }
+            public void Look()
+            {
+                float t = Time.time - t0; if (rows.Count > 0 && t - rows[rows.Count - 1].T < 0.15f) return; var mine = rig.W.Pieces.Where(p => ids.Contains(p.Id)).ToList(); var snow = new List<(Vector2, float)>();
+                foreach (var p in mine) foreach (var s in p.S) { var xz = new Vector2(s.At.x, s.At.z); snow.Add((xz, rig.W.Snow.SurfaceAt(xz))); }
+                string Seg(WoodPiece p) => string.Concat(p.S.Select(s => s.S == SegState.Burning ? "F" : s.S == SegState.Ember ? "e" : s.S == SegState.Ash ? "." : "c"));
+                rows.Add(new Row { T = t, Wind = rig.WindMs, To = rig.WindToward, Fall = rig.FallCmH, At = mine.ToDictionary(p => p.Id, p => (p.A, p.B)), Snow = snow, Who = string.Join(" ", mine.Select(p => $"#{p.Id}:{Seg(p)}")) + (rig.W.Pieces.Any(p => !p.Held && p.AnyHot && !ids.Contains(p.Id) && (p.Mid - at).magnitude < 1.4f) ? " +OTHER" : "") });
+            }
+            public string Tell(float goneS)
+            {
+                float real = 0f; foreach (var r in rows) { if (r.Who.Contains("F")) real = r.T; if (r.T - real >= goneS) break; } var o = new System.Text.StringBuilder($"really out after {real:0} s");
+                for (int i = 0; i < f.Count; i++)
+                {
+                    var w = ways[i]; int k = 0, n = 0; float now = 0f, flame = 0f; f[i].Snow = w.high || w.lee || w.fall ? new Seen { Of = rig.W.Snow, High = w.high, Lee = w.lee } : null;
+                    while (now < 3600f && now - flame < goneS)
+                    {
+                        while (k + 1 < rows.Count && rows[k + 1].T <= now) k++; var r = rows[k]; if (w.moved) foreach (var p in f[i].Pieces) if (r.At.TryGetValue(p.Id, out var ab)) { p.A = ab.a; p.B = ab.b; }
+                        if (f[i].Snow is Seen s) s.S = r.Snow; f[i].Step(0.1f, w.blew ? r.To : rows[0].To, w.blew ? r.Wind : w.lee ? rows[0].Wind : wind, w.fall ? r.Fall : 0f); n++; now = n * 0.1f; if (f[i].Pieces.Any(p => p.AnyBurning)) flame = now;
+                    }
+                    o.Append($"; {w.n} {flame:0}");
+                }
+                o.Append(". The real parts (F flame, e ember, . ash, c cold): "); string was = ""; int told = 0; foreach (var r in rows) if (r.Who != was && told++ < 40) { was = r.Who; o.Append($"{r.T:0.0} s {r.Who} | "); }
+                return o.ToString();
+            }
         }
 
         static IEnumerator FireStickRun()
@@ -37,45 +81,49 @@ namespace GE.Survival.Loop.EditorTools
             var wsT = System.Type.GetType("GE.Survival.Camp.WindShelter, GE.Survival.Camp"); var campSet = UnityEditor.AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Survival/Camp/Settings/CampSettings.asset");
             if (wsT == null || !campSet) { Check(false, "the camp's wind rule (Camp/WindShelter) or its settings were not found"); Done(); yield break; }
             var ws = rig.GetComponent(wsT) ?? rig.gameObject.AddComponent(wsT); wsT.GetField("settings").SetValue(ws, campSet);
-            void HoldWind(float ms)
+            void HoldWind(float ms, bool snow)
             {
                 var ns = rig.GetComponent<GE.Survival.FireScene.NightScene>(); var kind = GE.Survival.Snow.WeatherKind.Calm;
-                if (ns && (ns.settings.mild.kind == kind || ns.settings.duskKind == kind || ns.settings.nightKind == kind)) kind = GE.Survival.Snow.WeatherKind.Clear;
-                sn.SetWeatherNow(kind); sn.Weather.WindAdd = ms - sn.Settings.weather.Get(kind).windMs; sn.Weather.FallSet = 0f; rig.LastWindReset();
+                if (ns && (ns.settings.mild.kind == kind || ns.settings.duskKind == kind || ns.settings.nightKind == kind)) kind = GE.Survival.Snow.WeatherKind.Clear; float cmH = snow ? sn.Settings.weather.Get(GE.Survival.Snow.WeatherKind.Snowfall).fallCmPerHour : 0f;
+                sn.SetWeatherNow(kind); sn.Weather.WindAdd = ms - sn.Settings.weather.Get(kind).windMs; sn.Weather.FallSet = cmH; rig.LastWindReset();
             }
             string trace = System.Environment.GetEnvironmentVariable("FS_TRACE"); if (string.IsNullOrEmpty(trace)) trace = "Temp/firestick_trace.txt"; File.WriteAllText(trace, "wind fire | s since fed | pieces near, hot, flaming segments | kg near, kg hot | kW | group: pieces, radius | snow over the wood (most) | count: pieces, wind, says it ends at (s since fed, no share)\n");
             var cases = new (string n, int sticks, int logs)[] { ("1 stick", 1, 0), ("2 sticks", 2, 0), ("4 sticks", 4, 0), ("a log and 2 sticks", 2, 1) }; var c0 = pl.position; int longs = 0, all = 0;
-            foreach (float wind in new[] { 1f, 6f })
+            var rounds = new (float wind, bool snow)[] { (1f, false), (6f, false), (6f, true) };
+            for (int round = 0; round < rounds.Length; round++)
             {
-                HoldWind(wind); yield return Seconds(2f); var up = new Vector3(-sn.WindToward.x, 0f, -sn.WindToward.y).normalized; var across = Vector3.Cross(Vector3.up, up); var fires = new List<Small>();
+                var (wind, snow) = rounds[round]; HoldWind(wind, snow); yield return Seconds(2f); string where = $"wind {wind:0}{(snow ? " and snow" : "")}"; Debug.Log($"LOOPC FIRE-STICK round {round + 1}: wind {rig.WindMs:0.0} m/s, snow {rig.FallCmH:0.0} cm/h"); var up = new Vector3(-sn.WindToward.x, 0f, -sn.WindToward.y).normalized; var across = Vector3.Cross(Vector3.up, up); var fires = new List<Small>();
                 WoodPiece Lay(string kind, float cm, float len, Vector3 at, Vector3 dir) { var p = rig.W.MakeOf(kind, cm, len, rig.startWet, at - dir * (len * 0.5f), at + dir * (len * 0.5f)); rig.W.Pieces.Add(p); rig.PlaceAt(p, at, dir); return p; }
                 for (int i = 0; i < 8; i++)
-                {   // two rows of four, 3 m apart, on his far side for the second wind so nothing burnt lies there
-                    var c = cases[i % 4]; var at = c0 + across * ((i % 4 - 1.5f) * 3f) + up * ((i < 4 ? 3f : 6f) * (wind < 3f ? 1f : -1f)); at.y = g.SurfaceHeight(at.x, at.z); var f = new Small { Name = $"{c.n} ({(i < 4 ? "a" : "b")})", Sticks = c.sticks, Logs = c.logs, At = at };
-                    f.Wood.Add(Lay("stick", ls.stickCm, ls.stickLenM, at + Vector3.up * 0.05f, up)); f.Wood.Add(Lay("stick", ls.stickCm, ls.stickLenM, at + Vector3.up * 0.09f, across)); foreach (var p in f.Wood) rig.W.Light(p, at, false); fires.Add(f);
+                {   // two rows of four, 3 m apart, each round on ground nothing has burnt on
+                    var c = cases[i % 4]; var at = c0 + across * ((i % 4 - 1.5f) * 3f) + up * ((i < 4 ? 3f : 6f) * (round == 0 ? 1f : -1f) - (round == 2 ? 6f : 0f)); at.y = g.SurfaceHeight(at.x, at.z); var f = new Small { Name = $"{c.n} {(i < 4 ? "on a fresh fire" : "on an old fire")}", Old = i >= 4, Sticks = c.sticks, Logs = c.logs, At = at };
+                    f.Wood.Add(Lay("stick", ls.stickCm, ls.stickLenM, at + Vector3.up * 0.05f, up)); f.Wood.Add(Lay("stick", ls.stickCm, ls.stickLenM, at + Vector3.up * 0.09f, across)); if (f.Old) { f.Wood.Add(Lay("stick", ls.stickCm, ls.stickLenM, at + Vector3.up * 0.13f, (up + across).normalized)); f.Wood.Add(Lay("stick", ls.stickCm, ls.stickLenM, at + Vector3.up * 0.17f, (up - across).normalized)); }
+                    foreach (var p in f.Wood) rig.W.Light(p, at, false); fires.Add(f);
                 }
                 yield return Seconds(20f);
-                foreach (var f in fires)
+                void Feed(Small f)
                 {
                     f.FedAt = Time.time; float h = 0.14f; for (int k = 0; k < f.Logs; k++) { f.Fed.Add(Lay(WoodFire.KindOf(10f), 10f, ls.logLenM, f.At + Vector3.up * h, (up + across * 0.3f).normalized)); h += 0.1f; }
                     for (int k = 0; k < f.Sticks; k++) f.Fed.Add(Lay("stick", ls.stickCm, ls.stickLenM, f.At + Vector3.up * (h + 0.03f * k) + across * ((k % 3 - 1) * 0.06f), Quaternion.AngleAxis(35f + 65f * k, Vector3.up) * up)); f.Wood.AddRange(f.Fed);
+                    var q = Of(f); Debug.Log($"LOOPC FIRE-STICK {where}, {f.Name}: fed on {(q != null ? q.Kw : 0f):0.0} kW, {f.Wood.Count(p => p.AnyBurning)} pieces in flames");
                 }
                 WoodGroup Of(Small f) { WoodGroup b = null; foreach (var q in rig.W.Groups) if (!q.Held && Flat(q.At - f.At).magnitude < 1.4f && (b == null || q.Kw > b.Kw)) b = q; return b; }
-                float start = Time.time, next = 0f; var sb = new System.Text.StringBuilder(); System.Action look = () => { foreach (var f in fires) f.Why?.Look(); }; Application.onBeforeRender += look.Invoke;
+                float start = Time.time, next = 0f; var sb = new System.Text.StringBuilder(); System.Action look = () => { foreach (var f in fires) { f.Why?.Look(); f.Why2?.Look(); } }; Application.onBeforeRender += look.Invoke;
                 while (Time.time - start < 1500f && fires.Any(f => f.OutAt < 0f))
                 {
-                    Warm(); foreach (var f in fires) { if (f.OutAt >= 0f) continue; if (f.Wood.Any(p => p.AnyBurning)) f.LastFlame = Time.time; if (Time.time - f.LastFlame >= S.flameGoneS && Time.time - f.FedAt >= S.emberWaitS) { f.OutAt = f.LastFlame; } }
+                    Warm(); foreach (var f in fires) { if (f.OutAt >= 0f) continue; if (f.FedAt < 0f) { bool any = f.Wood.Any(p => p.AnyBurning); if (any) f.NoFlameAt = -1f; else if (f.NoFlameAt < 0f) f.NoFlameAt = Time.time; if (!f.Old || !any && Time.time - f.NoFlameAt >= 2f) Feed(f); else continue; } if (f.Wood.Any(p => p.AnyBurning)) f.LastFlame = Time.time; if (Time.time - f.LastFlame >= S.flameGoneS && Time.time - f.FedAt >= S.emberWaitS) { f.OutAt = f.LastFlame; } }
                     if (Time.time >= next)
                     {
                         next = Time.time + 1f;
                         foreach (var f in fires)
                         {
-                            if (f.OutAt >= 0f) continue; var gr = Of(f); float s = Time.time - f.FedAt; var sim = gr != null ? rig.LastWhole(gr, rig.LastWindAt(gr), 7200f) : null; int n0 = 0; if (gr != null) n0 = rig.LastStart(gr, 0f, 1f).F.Pieces.Count;
+                            if (f.OutAt >= 0f || f.FedAt < 0f) continue; var gr = Of(f); float s = Time.time - f.FedAt; var sim = gr != null ? rig.LastWhole(gr, rig.LastWindAt(gr), 7200f) : null; int n0 = 0; if (gr != null) n0 = rig.LastStart(gr, 0f, 1f).F.Pieces.Count;
                             if (f.HotAt < 0f && f.Fed.All(p => p.AnyHot)) f.HotAt = Time.time;
                             // the count is read once the fed wood is hot and has had 5 s, or 60 s after the feeding if some of it never caught
-                            if (f.SaidAt < 0f && sim != null && (f.HotAt > 0f && Time.time - f.HotAt >= 5f || s >= 60f)) { f.SaidAt = Time.time; f.Said = sim.SureT; f.Raw = sim.T; f.LeftOut = f.Fed.Count(p => !p.AnyHot); f.Why = new Why6(rig, sn, gr, rig.LastWindAt(gr)); }
+                            if (f.SaidAt < 0f && sim != null && (f.HotAt > 0f && Time.time - f.HotAt >= 5f || s >= 60f)) { f.SaidAt = Time.time; f.Said = sim.SureT; f.Raw = sim.T; f.LeftOut = f.Fed.Count(p => !p.AnyHot); f.Why = new Again(rig, gr, rig.LastWindAt(gr)); }
+                            if (sim != null && f.SaidAt > 0f && f.Wood.Any(p => p.AnyBurning)) { f.Each.Add((Time.time, sim.SureT, gr.Kw)); if (f.Why2 == null && Time.time - f.SaidAt >= 60f) f.Why2 = new Again(rig, gr, rig.LastWindAt(gr)); }
                             float Kg(IEnumerable<WoodPiece> ps) => ps.Sum(p => p.S.Sum(x => x.Kg)); float cover = 0f; foreach (var p in f.Wood) foreach (var x in p.S) if (x.S != SegState.Ash) cover = Mathf.Max(cover, x.Cover);
-                            sb.Append($"{wind:0} {f.Name} | {s:0} | {f.Wood.Count(p => !p.AllAsh)} {f.Wood.Count(p => p.AnyHot)} {f.Wood.Sum(p => p.S.Count(x => x.S == SegState.Burning))} | {Kg(f.Wood):0.000} {Kg(f.Wood.Where(p => p.AnyHot)):0.000} | {(gr != null ? gr.Kw : 0f):0.00} | {(gr != null ? gr.Pieces : 0)} {(gr != null ? gr.Radius : 0f):0.00} | {cover:0.00} | {n0} {(gr != null ? rig.LastWindAt(gr) : 0f):0.0} {(sim != null ? s + sim.T : 0f):0}\n");
+                            sb.Append($"{where} {f.Name} | {s:0} | {f.Wood.Count(p => !p.AllAsh)} {f.Wood.Count(p => p.AnyHot)} {f.Wood.Sum(p => p.S.Count(x => x.S == SegState.Burning))} | {Kg(f.Wood):0.000} {Kg(f.Wood.Where(p => p.AnyHot)):0.000} | {(gr != null ? gr.Kw : 0f):0.00} | {(gr != null ? gr.Pieces : 0)} {(gr != null ? gr.Radius : 0f):0.00} | {cover:0.00} | {n0} {(gr != null ? rig.LastWindAt(gr) : 0f):0.0} {(sim != null ? s + sim.T : 0f):0}\n");
                         }
                         File.AppendAllText(trace, sb.ToString()); sb.Clear();
                     }
@@ -84,10 +132,11 @@ namespace GE.Survival.Loop.EditorTools
                 Application.onBeforeRender -= look.Invoke;
                 foreach (var f in fires)
                 {
-                    all++; if (f.SaidAt < 0f || f.OutAt < 0f) { Check(false, $"wind {wind:0}, {f.Name}: no measure (counted: {f.SaidAt > 0f}, out: {f.OutAt > 0f}; the last flame {f.LastFlame - f.FedAt:0} s after the feeding)"); continue; }
+                    all++; if (f.OutAt > 0f && f.LastFlame < f.FedAt) { Debug.Log($"LOOPC FIRE-STICK {where}, {f.Name}: the fed wood never flamed"); continue; } if (f.SaidAt < 0f || f.OutAt < 0f) { Check(false, $"{where}, {f.Name}: no measure (counted: {f.SaidAt > 0f}, out: {f.OutAt > 0f}; the last flame {f.LastFlame - f.FedAt:0} s after the feeding)"); continue; }
                     float real = f.OutAt - f.SaidAt, off = Mathf.Abs(f.Said - real) / Mathf.Max(1f, real); bool lng = f.Said > real; if (lng && off > 0.10f) longs++;
-                    Check(off <= (lng ? 0.10f : 0.35f), $"wind {wind:0}, {f.Name}: {f.SaidAt - f.FedAt:0} s after the feeding ({f.LeftOut} of {f.Fed.Count} fed pieces still cold) the count said {f.Said:0} s ({f.Raw:0} x {S.sureShare:0.00}); the last flame came {real:0} s later: {off * 100f:0}% too {(lng ? "LONG (limit 10%)" : "short (limit 35%)")}");
-                    Debug.Log($"LOOPC FIRE-STICK WHY of wind {wind:0}, {f.Name}:"); f.Why.Tell(S.flameGoneS);
+                    Check(off <= (lng ? 0.10f : 0.35f), $"{where}, {f.Name}: {f.SaidAt - f.FedAt:0} s after the feeding ({f.LeftOut} of {f.Fed.Count} fed pieces still cold) the count said {f.Said:0} s ({f.Raw:0} x {S.sureShare:0.00}); the last flame came {real:0} s later: {off * 100f:0}% too {(lng ? "LONG (limit 10%)" : "short (limit 35%)")}");
+                    if (f.Each.Count > 0) { var w = f.Each.OrderByDescending(e => e.at + e.said).First(); Debug.Log($"LOOPC FIRE-STICK LATER of {where}, {f.Name}: the worst later count came {w.at - f.SaidAt:0} s after the first, at {w.kw:0.0} kW: said {w.said:0} s, real {f.OutAt - w.at:0} s"); }
+                    Debug.Log($"LOOPC FIRE-STICK WHY of {where}, {f.Name}, from the first count: {f.Why.Tell(S.flameGoneS)}"); if (f.Why2 != null) Debug.Log($"LOOPC FIRE-STICK WHY of {where}, {f.Name}, from 60 s later: {f.Why2.Tell(S.flameGoneS)}");
                 }
             }
             Debug.Log($"LOOPC FIRE-STICK {all} small fires, {longs} counted over 10% too long");
