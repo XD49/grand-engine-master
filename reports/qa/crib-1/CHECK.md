@@ -1,4 +1,16 @@
-# Check: CRIB-1, the two named exceptions
+# Check: CRIB-1, the crib test mended
+
+**PASS by reading; not run.** At `eff685358` the watcher starts again, and the test fails if it does not follow every piece of the crib. An empty green cannot come back that way.
+
+Checked 26 Dec: the change since `bc4bee1a1`. Nothing else changed. I ran no Unity.
+
+**Not proved:** the five seeds with the two named exceptions, and how far the other logs round branch 30 moved. If fewer than 3 moved further than it rose, seed 4 is red and the Lead looks again.
+
+---
+
+## Older check
+
+### Check: CRIB-1, the two named exceptions
 
 **SEND BACK.** At `9ce2795fe` the crib test measures nothing. It would be green on every seed.
 
