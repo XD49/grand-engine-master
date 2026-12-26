@@ -323,6 +323,8 @@ namespace GE.Survival.WatchBeam
             hfCost = true; if (hfRig.Tonight == null) return; const int N = 20000; float sum = 0f; var sw = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < N; i++) { hfRig.Tonight.Ahead(i % 900, out float w, out float f); sum += w + f; }
             hf.Append(Inv($"COST the weather asked ahead {N} times: {sw.Elapsed.TotalMilliseconds * 1000.0 / N:0.000} us each (sum {sum:0})\n"));
         }
+        // where its ends lie, from the fire's place, in cm (the Checker 12-26: did the wood move, or did only the heat change?)
+        string HfEnds(WoodPiece p) { var a = (p.A - HfAt) * 100f; var b = (p.B - HfAt) * 100f; return Inv($"ends {a.x:0.0},{a.y:0.0},{a.z:0.0} {b.x:0.0},{b.y:0.0},{b.z:0.0} "); }
         void HullFire()
         {
             if (!R || !R.Built || !R.CrashLaid || !T || !T.Ready) return; if (!hfRig) hfRig = FindAnyObjectByType<WoodFireRig>(); if (!hfRig || hfRig.W == null || hfRig.W.Snow == null) return; var W = hfRig.W;
@@ -344,7 +346,7 @@ namespace GE.Survival.WatchBeam
                 if (hfSim == null && g != null) { hfSim = hfRig.LastStart(g, hfRig.LastWindAt(g), hfRig.LastDawnInS(), "the walk asks", true); hfDry = hfRig.LastStart(g, hfRig.LastWindAt(g), hfRig.LastDawnInS(), "the walk asks, no snow", true); hfDry.Fall = 0f; hfDry.Sky = hfRig.Tonight != null ? new NoSnow { Of = hfRig.Tonight } : null; hfTold = Inv($"begun {Time.time:0.0}: takes {string.Join(" ", hfSim.F != null ? hfSim.F.Pieces.Select(p => "#" + p.Id) : new string[0])}, {(hfSim.F != null ? hfSim.F.Pieces.Sum(p => p.Kg) : 0f):0.000} kg, wind {hfSim.Wind:0.00} m/s, {hfSim.Kw0:0.00} kW, {hfSim.Burning0} flaming, dawn in {hfSim.Horizon:0} s"); }
                 hf.Append(Inv($"SEC {at} he is {Flat(Me - HfAt).magnitude:0.0} m away; {O.Snow.Weather.Kind}, falls {hfRig.FallCmH:0.00} cm/h, wind {hfRig.WindMs:0.0} m/s; fires {fires}{(g == null ? "" : Inv($"; {g.Kw:0.00} kW, {g.Burning} flaming of {g.Pieces}, {g.WoodKg:0.000} kg, radius {g.Radius:0.00}, shelter {hfRig.LastShelterAt(g.At):0.00}, wind there {hfRig.LastWindAt(g):0.00}"))}; its words '{hfRig.LastWords}' {hfRig.LastLeftS:0} s, counts {hfRig.LastCounts}\n"));
                 hf.Append($"AHEAD {at}{HfAhead()}\n");
-                foreach (var p in here) hf.Append($"  #{p.Id} {p.Kind}{(p.Fixed ? " fixed" : "")} {string.Join(" ", Enumerable.Range(0, p.S.Length).Select(i => HfPart(p, i)))}\n");
+                foreach (var p in here) hf.Append($"  #{p.Id} {p.Kind}{(p.Fixed ? " fixed" : "")} {HfEnds(p)}{string.Join(" ", Enumerable.Range(0, p.S.Length).Select(i => HfPart(p, i)))}\n");
             }
             if (Time.time >= hfWrite && hf.Length > 0) { hfWrite = Time.time + 5f; File.AppendAllText(Path.Combine(to, "hullfire.txt"), hf.ToString()); hf.Clear(); }
         }
