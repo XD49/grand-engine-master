@@ -30,3 +30,5 @@ metadata:
 - Requirement: the compound is a WORKING foundry with RAIL LOADING, and the wall has its own SECURITY SYSTEM. Mechanic details later; build it in one pass, not piecemeal.
 - Block tech (Lead's answer, not built): yes, the Minecraft way: blocks stored as grid data in chunks, each chunk drawn as one merged mesh with hidden faces dropped, only the touched chunk rebuilt when a block changes, shaped pieces drawn as instanced copies, far chunks as simpler meshes, chunks loaded near the player only. Landmarks = the same data with an unbreakable flag. Owed: a coder's study of how today's building system stores pieces and what moving to chunks costs (after the combined world push; no code before he has played).
 - Ordered on paper: SYS-DAUGHTER-2 (Systems: foundry flow, what the player can do at each station, wall security, build order); Art told to show the loading yard, production order and security as built things, and to count plain cubes vs shaped pieces.
+
+**26 Dec DECIDED (director):** "study block technique later after the combined world" -> BLOCK-TECH-1 (coder paper study of chunked blocks) waits until the combined world is pushed.
