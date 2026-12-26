@@ -13,7 +13,7 @@ green, and seeds 2 and 4, green before, are red. The rule is not taken as it sta
    15 s). The sure catch makes the rise bigger; it is not the whole cause. The sure catch stays as it is.
 4. "A person sees a pile fall, not a jump" (seed 1) is my reading of four stills and the steps. "Not a fault of the game" is likely, not proved.
    Nobody has looked at the two branches of seeds 2 and 4 at all.
-5. The push outs are made up: logs set 4 to 8 cm inside each other on flat ground.
+5. The push outs are made up: logs set 5, 6 and 8 cm inside each other on flat ground.
 6. The final code ran the five piles once. Its rule is the same as the run before it, and the two agree.
 
 ## The rule as it is now (`FireScene/WoodRise.cs`, used by the crib test only)
