@@ -9,6 +9,11 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The director's requirement: inside the wall there is rail loading and a whole working foundry, and the compound has its own security system. "we should try have this one pass." Mechanic details come later. | one-building-kit, park add 415 |
+| The whole daughter compound is walled. "So entering is entering the walled compound": crossing the wall starts the big raid. | one-building-kit, park add 414 |
+| The daughter: the block kit is liked and stays. The one square building is too uniform. It becomes a dungeon-like compound of several station buildings with ways between, indoors and outdoors, bigger than a Minecraft village. Not decided: that she is her own small biome (he asked, the Lead said yes). | one-building-kit, park add 413 |
+| One rail system for the machines and the player; theirs can be taken over. WORLD-RULES-1 lists it as decided, the older memory note says "not yet locked". OPEN: on the ground, or the hanging monorail of 24 December. | lead/WORLD-RULES-1, story-holy-foundry |
+| The map card ld-foundry-1, yes to all six lines. Among them: the shared rail climbs up to 25 % with a cable or toothed track, and a daughter it cannot reach gets only masts. The rail loading requirement came after this. | park add 368, foundry-rules-1 line 20 |
 | More daughters in tier 1 and fewer in the higher tiers, "if we can put it". Six per tier is no longer fixed. The split is not decided. | park add 399, stage-unlock-is-a-boss |
 | OPEN: the dip beside the summit. At about 03:40 he liked "the last version more" (the deep dip). The card he answered later said dip B. The question is with him. | park add 293, 368 and 401 |
 | The open water on the way to the first sleeper stays. "I want the ice and water to be true to itself and player learn from it." (The Lead ordered a crack and a warning before thin ice breaks, after the swimming step A.) | park add 371, memory swimming-and-current |
