@@ -52,7 +52,7 @@ namespace GE.Survival.Loop.EditorTools
             float Gap(Two f) { WoodFire.Closest(f.A.A, f.A.B, f.B.A, f.B.B, out var p, out var q); return Vector3.Distance(p, q) - f.A.R - f.B.R; }
             float Count(Two f, WoodGroup q, Dictionary<int, (Vector3 a, Vector3 b)> back) { var sim = rig.LastStart(q, rig.LastWindAt(q), 12000f); if (back != null) foreach (var p in sim.F.Pieces) if (back.TryGetValue(p.Id, out var e)) { p.A = e.a; p.B = e.b; } rig.LastRun(sim, float.MaxValue); return sim.T; }
             // the count with every hot piece set this much further from the fire's middle, half the gap each: does the answer hold if the wood lies a little further apart?
-            float CountWide(WoodGroup q, float gap) { var sim = rig.LastStart(q, rig.LastWindAt(q), 12000f); foreach (var p in sim.F.Pieces) { var d = Flat(p.Mid - q.At); if (d.magnitude < 0.01f) d = Vector3.Cross(Vector3.up, p.B - p.A); var m = d.normalized * (gap * 0.5f); p.A += m; p.B += m; } rig.LastRun(sim, float.MaxValue); return sim.T; }
+            float CountWide(WoodGroup q, float gap) { var sim = rig.LastStart(q, rig.LastWindAt(q), 12000f); WoodFireRig.LastSpread(sim, gap); rig.LastRun(sim, float.MaxValue); return sim.T; }
             var wides = new[] { 0f, 0.08f, 0.12f, 0.2f, 0.3f };
             float cm = ls.logMinCm + 2f; Check(rig.Fire.fuelLastsMul > 1.5f, $"as in the game: wood lasts x{rig.Fire.fuelLastsMul:0.0}; two logs of {cm:0} cm, {ls.logLenM:0.0} m, on six sticks of {ls.stickCm:0.0} cm");
             // the third round (the Checker 12-26): the four-log fire behind walls counted over 130 min in all five burns and none burnt it to its end. TWO_ONLY=four: that round only
@@ -111,7 +111,7 @@ namespace GE.Survival.Loop.EditorTools
                             }
                             if (f.Rest != null && sample) f.Roll.Add((now, f.All.Max(a => f.All.Where(z => z != a).Min(z => { WoodFire.Closest(a.A, a.B, z.A, z.B, out var x, out var y); return Vector3.Distance(x, y) - a.R - z.R; })), f.All.Select((p, k) => Flat(p.Mid - f.Rest[k]).magnitude).Max()));
                         }
-                        if (!sample || f.HotAt < 0f) continue; var q = Of(f); if (q == null) continue; if (wide && (now > 1200f && (int)(now / 60f) % 5 != 0)) continue; float c = Count(f, q, null); if (wide && f.SaidS == 0f) { f.Why = new Again(rig, q, rig.LastWindAt(q)); f.SaidS = c; f.SaidAt = now; } if (wide) f.Wide.Add(wides.Select((w, k) => k == 0 ? c : CountWide(q, w)).Prepend(now).ToArray()); float gap = Gap(f); string why = "";
+                        if (!sample || f.HotAt < 0f) continue; var q = Of(f); if (q == null) continue; if (wide && (now > 1200f && (int)(now / 60f) % 5 != 0)) continue; float c = Count(f, q, null); if (wide && f.SaidS == 0f) { f.Why = new Again(rig, q, rig.LastWindAt(q)); f.SaidS = c; f.SaidAt = now; } if (wide || !string.IsNullOrEmpty(part)) f.Wide.Add(wides.Select((w, k) => k == 0 ? c : CountWide(q, w)).Prepend(now).Append(rig.LastStart(q, rig.LastWindAt(q), 1f).Loose ? 1f : 0f).ToArray()); /* last: would the game ask the second count now (sticks still burn at two logs) */ float gap = Gap(f); string why = "";
                         if (f.Each.Count > 0) { var e = f.Each[f.Each.Count - 1]; float end = now + c, was = e.at + e.said; if (Mathf.Abs(end - was) > Mathf.Max(20f, 0.15f * Mathf.Max(c, e.said))) { jumps++; float b = now + Count(f, q, f.Was); bool move = Mathf.Abs(b - was) < Mathf.Abs(b - end); if (move) byMove++; why = $" JUMP: the end told moved from {was:0} to {end:0} s; with the wood where it lay before {b:0} s: {(move ? "the wood moved" : "not the wood's move")}"; } }
                         f.Each.Add((now, c, gap, q.Kw)); f.Was = here.ToDictionary(p => p.Id, p => (p.A, p.B)); if (why != "" || now < 180f || now >= told) Debug.Log($"LOOPC TWO {f.Name}: {now:0} s, {q.Kw:0.0} kW, {here.Count(p => p.AnyBurning)} flaming, gap {gap * 100f:0.0} cm, the count {c:0} s{why}");
                     }
@@ -131,6 +131,7 @@ namespace GE.Survival.Loop.EditorTools
                 }
                 foreach (var f in fires)
                 {
+                    if (f.Wide.Count > 0) Debug.Log($"LOOPC TWO EACH {f.Name}|{(f.OutAt < 0f ? "lives" : "out")}|{(f.OutAt < 0f ? most : f.OutAt):0}|" + string.Join(" ", f.Wide.Select(x => string.Join(",", x.Select(y => y.ToString("0"))))));
                     if (f.OutAt < 0f || f.HotAt < 0f || f.Each.Count == 0) { Check(false, $"{f.Name}: no measure (logs caught: {f.HotAt >= 0f}, out: {f.OutAt >= 0f})"); continue; }
                     if (f.Four) f.Each.RemoveAll(e => e.at < f.FedAt + 60f); if (f.Each.Count == 0) { Check(false, $"{f.Name}: out before the new logs caught"); continue; } // judged from 60 s after the feeding: wood laid on later is not the count's fault
                     int bad = f.Each.Count(e => e.at < f.OutAt && e.said > (f.OutAt - e.at) * 1.1f && e.said > f.OutAt - e.at + 15f); if (bad > 0) wrong++; var w = f.Each.Where(e => e.at < f.OutAt).OrderByDescending(e => e.at + e.said).First(); var fst = f.Each[0]; var lst = f.Each.Last(e => e.at < f.OutAt || e.at == fst.at);

@@ -157,6 +157,28 @@ namespace GE.Survival.FireScene.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
+        // Lead 12-26, the guard: while the sticks burn under two logs, 'lasts' needs the count with the logs 30 cm apart too; after that the plain count
+        [Test]
+        public void WhileSticksBurnUnderTwoLogsLastsNeedsTheWiderCountToo()
+        {
+            var go = new GameObject("fire words"); go.SetActive(false);
+            try
+            {
+                var rig = go.AddComponent<WoodFireRig>(); var w = new WoodFire(null); w.Set.fuelLastsMul = 3f; typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); var sticks = new System.Collections.Generic.List<WoodPiece>();
+                WoodPiece Lay(float cm, Vector3 mid, Vector3 dir) { var p = w.MakeOf(WoodFire.KindOf(cm), cm, 1f, 0.1f, mid - dir * 0.5f, mid + dir * 0.5f); w.Pieces.Add(p); return p; }
+                for (int k = 0; k < 6; k++) sticks.Add(Lay(2.5f, new Vector3(0f, 0.015f, -0.35f + 0.14f * k), Vector3.right)); var a = Lay(20f, new Vector3(-0.115f, 0.13f, 0f), Vector3.forward); var b = Lay(20f, new Vector3(0.115f, 0.13f, 0f), Vector3.forward);
+                foreach (var p in sticks) for (int i = 0; i < p.S.Length; i++) w.Light(p, p.S[i].At, false);
+                float t = 0f; while (t < 120f && !(a.AnyBurning && b.AnyBurning)) { w.Step(Dt, Vector2.zero, 0f); t += Dt; } Assert.IsTrue(a.AnyBurning && b.AnyBurning, "the logs did not catch: the case proves nothing");
+                var g = Big(w); var tonight = rig.LastAll(g, 0f, 370f); var far = rig.LastAll(g, 0f, 1200f); Assert.IsTrue(far.Loose); Assert.NotNull(far.Wide); Assert.Greater(far.SureT, 1200f + rig.Last.yesPastS, "the plain count says no by itself: the case proves nothing");
+                Debug.Log($"FIREWORDS the guard: logs alight at {t:0} s; dawn in 370 s: plain {tonight.T:0} s, apart {(tonight.Wide != null ? tonight.Wide.T : -1f):0} s; dawn in 1200 s: plain {far.T:0} s, apart {far.Wide.T:0} s");
+                Assert.IsTrue(WoodFireRig.LastReaches(tonight, rig.Last.yesPastS), "a night the sticks and the logs' outsides alone outlast"); Assert.IsFalse(WoodFireRig.LastReaches(far, rig.Last.yesPastS), "beyond that the logs apart do not");
+                var slow = rig.LastStart(g, 0f, 1200f); int frames = 0; while (!rig.LastDone(slow, 0.5f)) Assert.Less(++frames, 100000); Assert.AreEqual(far.T, slow.T, 0.01f); Assert.AreEqual(far.Wide.T, slow.Wide.T, 0.01f, "spread over frames it is the same answer");
+                rig.Last.apartM = 0f; Assert.IsTrue(WoodFireRig.LastReaches(rig.LastAll(g, 0f, 1200f), rig.Last.yesPastS), "off: the plain count"); rig.Last.apartM = 0.3f;
+                foreach (var p in sticks) w.Pieces.Remove(p); w.Step(Dt, Vector2.zero, 0f); var after = rig.LastAll(Big(w), 0f, 1200f); Assert.IsFalse(after.Loose); Assert.IsNull(after.Wide, "the sticks are gone: the plain count alone");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         // Lead 12-26: the snow that falls now is in the count. A small fire in snowfall against its count, and the same under a roof
         [Test]
         public void FallingSnowIsInTheCountAndARoofKeepsItOut()
