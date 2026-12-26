@@ -3,8 +3,13 @@
 import sys,os,json; _b=sys.argv; import sizes; from sizes import *; from scipy.ndimage import uniform_filter,label,distance_transform_edt as EDT
 SITE=700; FAR=4500; MIN=5   # an area is about 700 m wide; far = 4.5 km on foot; a patch under 5 ha joins its neighbour
 NAMES={11:'Valley floor',12:'Open slopes',13:'Low ridges',14:'Far low land',21:'Mountain foot',22:'Upper valleys',23:'High ridges',30:'Tier 3',40:'Tier 4'}; BOSS=(14,23,30,40)
+def pads(d): return (d['n']-1224)//2   # rows of cells the 1308 grid adds on each side of the 12 km square. The chance numbers inside the square stay what they were on the 1224 grid
+def rim(d,wave): return int(np.ceil(pads(d)*d['cell']/wave))+1 if pads(d) else 0
+def wider(g,m,seed):   # m more rows of random numbers round g
+    if not m: return g
+    o=np.random.default_rng(seed).uniform(-1,1,(g.shape[0]+2*m,g.shape[1]+2*m)); o[m:-m,m:-m]=g; return o
 def sites(d,s):   # one point in every 700 m square, moved by the seed, and each cell's nearest point
-    from scipy.spatial import cKDTree; m=int(d['n']*d['cell']/SITE)+2; r=np.random.default_rng(1000+s).random((m,m,2)); g=np.arange(m); P=np.stack([(g[None,:]+.15+.7*r[...,0])*SITE,(g[:,None]+.15+.7*r[...,1])*SITE],-1).reshape(-1,2)
+    from scipy.spatial import cKDTree; p=pads(d); m=int((d['n']-2*p)*d['cell']/SITE)+2; r=np.random.default_rng(1000+s).random((m,m,2)); u=rim(d,SITE); r=np.stack([wider(r[...,j]*2-1,u,1100+s+500*j)/2+.5 for j in(0,1)],-1) if u else r; g=np.arange(-u,m+u)+p*d['cell']/SITE; P=np.stack([(g[None,:]+.15+.7*r[...,0])*SITE,(g[:,None]+.15+.7*r[...,1])*SITE],-1).reshape(-1,2)
     return cKDTree(P).query(np.c_[d['X'].ravel(),d['Z'].ravel()])[1].reshape(d['L'].shape)
 def rel(d):   # height over the mean of the land 1 km round: below = valley, above = ridge
     w=int(1000/d['cell'])|1; L=d['L'].astype(float); return d['up']-uniform_filter(np.where(d['L'],d['up'],0.),w)/np.maximum(uniform_filter(L,w),1e-6)

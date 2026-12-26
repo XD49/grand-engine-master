@@ -1,6 +1,6 @@
 # LD-HANDOVER-1: the 12 km land as a build spec
 
-**Written from the new 12 km land in the Level Designer's tools, seeds 1 to 50. It is not the game's land, and nothing here is in the game.**
+**Written from the new 12 km land in the Level Designer's tools, seeds 1 to 50, after the mends of 26 December and with 24 daughters. It is not the game's land, and nothing here is in the game.**
 
 For the day the director says yes. Paper only. No code was written and no game file was changed.
 
@@ -9,20 +9,23 @@ It holds what a coder needs to build the land and place everything on it, withou
 ## Weak points first
 
 1. **A coder's land will not match my pictures seed for seed.** My placement tool uses its own random numbers. The rules will hold, but seed 1 will look different. All the tests must be counted again on 50 seeds.
-2. **My land is not the same on every machine.** The same code gave two different lands on one PC, up to 7.5 m apart. Section 8 names the cause and what to write instead. Co-op needs this mended.
+2. **My land is not the same on every machine.** The same code gave two different lands on one PC, up to 7.5 m apart. Section 8 names the likely cause and what to write instead. **Two PCs and a built game are untested.** Co-op needs this mended.
 3. **The placement is slow in my tools:** minutes for each land. I have not measured it in game code, so I give no forecast.
 4. **Many numbers wait for the director.** Section 1 lists them. Make them settings, not constants.
 5. **Nobody has walked this land.** All of it was judged from maps, counts and grey pictures.
 6. **Rivers, bridges, snow depth and fog were not counted** for walks, rail or views.
-7. **My land has three faults a coder must not copy:** a dry hole at one river mouth, dry hollows beside home, and a coast cut straight by the grid. Steps 1 and 4 say how to avoid them. [LD-SOUND-LAND-1](../ld-sound-land-1/README.md) has the counts.
+7. **Three faults of my older land are mended:** a dry hole at one river mouth, dry hollows beside home, and a coast cut straight by the grid. Steps 1 and 4 say how. [LD-SOUND-LAND-1](../ld-sound-land-1/README.md) has the counts.
+8. **24 daughters fit only with easier rules** for the second and third of each type (step 9b). [LD-DAUGHTERS-24](../ld-daughters-24/README.md) has the costs.
 
 ## 1. What is decided and what is not
 
-**Decided by the director:** 12 km across, a round land with deep snow and a blizzard ring, one massif with a tower on its summit, four tiers that are far **and** high, rule and seed only, two boss places in each tier in order of distance, the mother in the high pocket behind a wall.
+**Decided by the director:** 12 km across, a round land with deep snow and a blizzard ring, one massif with a tower on its summit, four tiers that are far **and** high, rule and seed only, two types of boss place in each tier in order of distance, **three daughters of each of the eight types, 24 on a land, each with its boss, the first kill of a type unlocks the stage,** the mother in the high pocket behind a wall.
 
-**The Lead's picks, waiting for the director. All can change:** 600 m, 900 m and 300 m (steps 9 and 10), the rail's 25 %, daughters with only a mast line, the cut flat step, the daughters' sizes, the stack and mast rule.
+**The Lead's picks, waiting for the director. All can change:** 600 m, 900 m and 300 m (steps 9 and 10), the rail's 25 %, daughters with only a mast line, the cut flat step, the daughters' sizes, the stack and mast rule, no levelled ground in a river's bed.
 
-**Not decided, do not build on it:** what each daughter makes, which ones sleep, the layers of the front, whether all eight places get a daughter or only one per tier.
+**My own picks:** the least distance between daughters and the easier rules of step 9b.
+
+**Not decided, do not build on it:** what each daughter makes, which ones sleep, the layers of the front, whether her whole 80 m square keeps off rivers. Smaller machine works between the daughters come later.
 
 ## 2. Input
 
@@ -30,7 +33,7 @@ It holds what a coder needs to build the land and place everything on it, withou
 |---|---|
 | Seed | One whole number. Everything else follows from it |
 | World | A square of 12,000 m, the land is a rough circle inside it |
-| Grid | 1224 × 1224 cells of 9.804 m |
+| Grid | 1308 × 1308 cells of 9.804 m, 12,824 m across. The 12,000 m lie in its middle, with 42 cells of flat on each side |
 
 "Up" below means metres over the start. "On foot" is ground of 42° or less, joined to the start. "Bare hands" is 60° or less.
 
@@ -60,10 +63,12 @@ This is the game's own land code with changes. Everything not named here keeps t
 
 While the rivers cut, water leaves only within 500 m of the two gaps.
 
-**Do not copy two things of mine:**
+**Two things that went wrong before:**
 
-- **The outlet cell must lie on the flat outside the coast.** Mine sits on the land on 24 of 50 seeds. The river then ends in a dry hole up to 32 m deep.
-- **The grid must be larger than the land.** The coast wanders up to 216 m past my grid's end and is cut straight there. 1308 cells of the same size leave 200 m of flat all round. The width is not decided.
+- **The outlet cell must lie on the flat outside the coast.** On 25 of 50 seeds mine sat on the land. The river then ended in a dry hole up to 32 m deep.
+- **The grid must be larger than the land.** The coast wandered up to 216 m past my old grid of 1224 cells and was cut straight there. With 1308 cells it keeps 196 m or more. Count all positions and noise from the world's middle, so that a larger grid does not change the land. How wide the blizzard ring is, is not decided.
+
+My change is in `tools/level/ld_gen8/patch/valley_mend.diff`.
 
 ### Step 2: the massif
 
@@ -91,7 +96,7 @@ Home must keep all the game's present rules (flat circle of 60 m, water near, a 
 
 Ease them in this order: flatness, then the distance to the edge, then "in front". If still nothing fits, allow 8 m more to level. After that, take the next land. All 50 seeds found a home on the first land.
 
-**After the levelling, fill every new hollow to where it spills.** I did not, and 19 of 50 homes have a dry hollow near them, up to 9.5 m deep. Then check home's rules once more.
+**After the levelling, fill every new hollow to where it spills.** Before I did, 19 of 50 homes had a dry hollow near them, up to 9.5 m deep. Now none has. Then check home's rules once more.
 
 ### Step 5: the walk field
 
@@ -192,7 +197,29 @@ Then the four off the way are added to each chain:
 
 The distances to the gate and to home are never eased.
 
+### Step 9b: the second and third of each type
+
+The eight above are the first ones. Now add two more of each type, on the same candidates.
+
+| Rule | Second and third |
+|---|---|
+| Landform | 100 % of the least where there is such ground, down to 40 % |
+| Eyes that see it | 25 % wished, 12 % at least |
+| Ground of its own tier in the 520 m round it | 40 % |
+| Walkable | 60 %, Long Spur too |
+| Place edge to the gate, daughter to the gate, daughter to home, river | As the first eight |
+| Middle of one place to another | 900 m |
+| **Daughter to daughter** | **1200 m.** If 24 do not fit, 1050 m, then 900 m |
+| Walk from home | No shorter than their tier's "on the way" place |
+
+- Not asked of them: 1000 m off the way, the six sectors, 1500 m inside a tier.
+- If 24 still do not fit, their walk may be shorter than their tier's "on the way" place, but not shorter than the tier before's. That was needed on 5 of 50 seeds.
+- I add them type by type and keep the best sets after each. On 1400 m and more an exact count finds a few more seeds than mine.
+- The walks from home give the order: a, b, c, nearest first.
+
 ### Step 10: where each daughter stands
+
+- **Her levelled 40 m never lie in a river's bed:** no cell within 25 m of her middle, each way, drains 25 ha or more. Her 80 m square may touch a river.
 
 - On the flattest square of 80 m in her place.
 - Its middle is on foot. At least 90 % of it is firm ground, not lake ice.
@@ -244,7 +271,7 @@ The distances to the gate and to home are never eased.
 | Longest | 2.2 × (the mast line + 300 m) |
 | Ends | Within 60 m of the daughter |
 | Within 250 m of home | Costs 8 × as much |
-| On a bed that is already there | Costs 0.4 × as much |
+| On a bed that is already there | Costs 0.4 × as much, so lines share track. That saves 36 % of the length on the middle seed |
 
 - The rail's own height is a line through the ground's height that never breaks the grade. Put it midway between the highest and the lowest line that can.
 - **If 25 % does not reach her, she gets the mast line only.** Do not draw a short rail.
@@ -266,46 +293,48 @@ Each line can be a test. Run them on 50 seeds. "Mine" is what my 50 lands gave.
 | No. | Test | Mine |
 |---|---|---|
 | 1 | The same seed gives the same land twice, and on two machines | Twice on one PC: yes. .NET against Unity's Mono on one PC: **fails, 3 of 3 seeds.** Two PCs: not tested |
-| 2 | Every cell drains to a gap or the edge | **Fails.** 22 seeds have a dry hole at a river mouth, 19 a hollow by home. The game's `AllDrain` cannot see either: it counts the outlet as drained, and runs on heights from before the levelling. Fill the finished land from its edge and compare |
+| 2 | Every cell drains to a gap or the edge | All, after the mends. Only 17 of 1200 daughters' squares make a hollow, at most 1.9 m deep. The game's `AllDrain` cannot see such faults: it counts the outlet as drained, and runs on heights from before the levelling. Fill the finished land from its edge and compare |
 | 3 | The tower's ground is over 1000 m up | 1024 to 1079 m |
 | 4 | Home keeps every rule of step 4 | All, on the first land |
 | 5 | Bare hands reach the tower | All |
-| 6 | The land's edge never touches the grid's edge, and no coast runs straight along it | **Fails.** It keeps 2 cells (20 m), but only because the grid cuts it: 2.9 to 6.6 km of straight coast on every seed |
+| 6 | The land's edge never touches the grid's edge, and no coast runs straight along it | All. It keeps 196 m or more, and no coast is cut |
 
 ### Tiers and sub-biomes
 
 | No. | Test | Mine |
 |---|---|---|
-| 7 | Tiers 1 to 4 are all there. Tier 4 is over 10 km² | 10.5 to 16.4 km² |
-| 8 | No tier border is straight or evenly curved for 390 m | None left. Borders **inside** a tier still run straight for over 190 m on 41 seeds, the longest 285 m |
-| 9 | All 15 sub-biomes have 1 km² and one patch of 28 ha | All. The least is 1.15 km², and a biggest patch of 33 ha |
+| 7 | Tiers 1 to 4 are all there. Tier 4 is over 10 km² | 10.5 to 16.3 km² |
+| 8 | No tier border is straight or evenly curved for 390 m | None left. Borders **inside** a tier still run straight for over 190 m on 41 seeds, the longest 347 m |
+| 9 | All 15 sub-biomes have 1 km² and one patch of 28 ha | All. The least is 1.08 km², and a biggest patch of 34 ha |
 | 10 | The summit is one piece | One piece, 4.4 to 8.2 ha |
 
 ### Places and daughters
 
 | No. | Test | Mine |
 |---|---|---|
-| 11 | Exactly eight places, two in each tier, one of each kind | All |
+| 11 | Exactly 24 places, six in each tier, three of each kind | All |
 | 12 | The four on the way: each walk is 1.5 × the last or more | All |
-| 13 | Off-the-way places are 1000 m from all those walks | All, the nearest is 1101 m |
-| 14 | Same tier 1500 m apart, others 900 m | All, the nearest are 1500.5 m and 902 m |
-| 15 | Walkable 60 %, Long Spur 80 % | All. The least is 60 %, and 80 % for Long Spur |
-| 16 | Seen from 25 % of the eyes at 500 m | 2 of 400 miss, both on seed 20. The Checker's own count gave 5 on the maps before this rebuild |
-| 17 | Place edge to the gate 300 m or more | All, the nearest is 303 m |
-| 18 | Daughter to the gate 600 m or more | All, the nearest is 658 m |
-| 19 | Daughter to home 900 m or more | All, the nearest is 901 m |
-| 20 | Her 80 m square climbs 8 m or less, but for Lone Hill and Wind Gap | 12 of 300 miss, 8 of them Great Step. The worst is 25.8 m |
+| 13 | The first four off-the-way places are 1000 m from all those walks | All, the nearest is 1101 m |
+| 14 | First eight: same tier 1500 m apart, others 900 m. All places: 900 m | All, the nearest is 902 m |
+| 14b | New daughters 1200 m from any other | 36 seeds. 1050 m on 8, 900 m on 6. The nearest pair of all is 749 m, both of the first eight |
+| 15 | Walkable 60 %, the first Long Spur 80 % | All. The least is 60 %, and 80 % for the first Long Spur |
+| 16 | Seen from 25 % of the eyes at 500 m | First eight: 2 of 400 miss, on seeds 9 and 20. The later ones: 55 of 800, the least 12.5 % |
+| 17 | Place edge to the gate 300 m or more | All, the nearest is 306 m |
+| 18 | Daughter to the gate 600 m or more | All, the nearest is 657 m |
+| 19 | Daughter to home 900 m or more | All, the nearest is 900 m |
+| 20 | Her 80 m square climbs 8 m or less, but for Lone Hill and Wind Gap | 117 of 900 miss, 57 of them Great Step. The worst is 33.6 m |
+| 20b | No levelled 40 m in a river's bed | All |
 
 ### Lines and front
 
 | No. | Test | Mine |
 |---|---|---|
-| 21 | Every daughter has a mast line | All 400 |
+| 21 | Every daughter has a mast line | All 1200 |
 | 22 | No rail is steeper than 25 %. No cut or pylon is over 25 m | All. The deepest or highest is 25.0 m |
-| 23 | Every rail that is drawn reaches its daughter | All 384. The other 16 daughters have no rail |
+| 23 | Every rail that is drawn reaches its daughter | All 1158. The other 42 daughters have no rail |
 | 24 | Nothing of tiers 3 and 4 is cut off by the wall | All |
 
-**Two of these are wishes, not walls:** 16 and 20. They miss on a few seeds. Let the test report the count, and fail only when the count grows. Do the same with the number of daughters that have only a mast line: 16 of 400 here.
+**Three of these are wishes, not walls:** 14b, 16 and 20. They miss on a few seeds. Let the test report the count, and fail only when the count grows. Do the same with the number of daughters that have only a mast line: 42 of 1200 here.
 
 **Use two ways of counting.** Twice my rule and my check shared the same mistake, and only the Checker's own count found it. The tests should measure the finished map, not ask the rule.
 
@@ -313,12 +342,12 @@ Each line can be a test. Run them on 50 seeds. "Mine" is what my 50 lands gave.
 
 | Part | Why | What I measured |
 |---|---|---|
-| The land itself | 1.5 million cells, 5.7 times the game's 262,144. 40 rounds of water routing | C#, eight lands at once on one PC: 17 s the fastest, 23 s the middle one, 64 s the slowest |
-| Everything placed on it | Walk searches over the whole land, views, borders, up to six rounds | Python, nine lands at once on one PC: about 5 to 6 minutes a land for the places and sub-biomes, and about 1 more for rail, masts and front |
+| The land itself | 1.7 million cells, 6.5 times the game's 262,144. 40 rounds of water routing | C#, eight lands at once on one PC: 17 s the fastest, 23 s the middle one, 64 s the slowest. That was on the old, smaller grid of 1.5 million cells |
+| Everything placed on it | Walk searches over the whole land, views, borders, up to six rounds | Python, nine lands at once on one PC: about 5 to 6 minutes a land for eight places and the sub-biomes, and about 1 more for rail, masts and front. With 24 it is slower, I did not time it cleanly |
 
 **Dear, in rough order (my reading of the steps, not measured one by one):**
 
-1. The rail. Its search holds every spot 16 times, once for each direction, and runs up to 20 times a land.
+1. The rail. Its search holds every spot 16 times, once for each direction, and runs up to four times for each of 24 daughters.
 2. Straightening borders. It looks at every pair of points along each border, up to 150 times.
 3. The view of each candidate place: up to 260 spots × 8 kinds × 24 eyes, and up to 900 spots when eased.
 4. The search for the set of eight.
@@ -368,6 +397,10 @@ This is my pick, for the Lead to change.
 
 Co-op and saved seeds need it. The game keeps this rule today. My tools do not.
 
+### Test this first: two PCs and a built game
+
+**Neither has ever been tested,** not for my land and not for the game's own. All I have is two runtimes on one PC. A built game may use IL2CPP, which is a third way to run the same code. So before any of the rest: make the same seed on two different PCs and in a built game, and compare the numbers. Begin with the game's own land, it is ready for it.
+
 ### What I measured
 
 I ran the same C# code on .NET 8 and on the Mono inside Unity 6000.6.10f1, on one PC.
@@ -378,7 +411,7 @@ I ran the same C# code on .NET 8 and on the Mono inside Unity 6000.6.10f1, on on
 | My 12 km version | 1 to 3 | Different. 600,000 to 930,000 of 1.5 million cells, up to 7.5 m |
 | Mine with plain arithmetic in place of sine, cosine, arctangent and exponent | 1 to 3 | Still different, by exactly as much |
 
-A tiny rounding difference early on grows, because 40 rounds of river cutting each build on the last. **The first cause to mend is the missing casts.**
+A tiny rounding difference early on grows, because 40 rounds of river cutting each build on the last. **The first cause to mend is the missing casts.** That is worked out, not tested: no run added them. Mono with `-O=float32` gave the same bytes as without, which neither proves nor rules it out. The mends of 26 December were not run on Mono.
 
 ### What breaks it in the land (steps 1 to 4, C#)
 
@@ -419,4 +452,4 @@ I did not measure these. It is Python with numpy and scipy, and a coder writes i
 - Run it on .NET, on Unity's Mono and in a built game, on two makes of processor. `tools/level/ld_gen8/two_runtimes.sh` shows the first two on one PC.
 - In co-op, compare the numbers when a guest joins. If they differ, say so at once.
 
-**The other way out:** the host makes the land and sends it, and the save keeps it. The heights alone are 6 MB before packing. Then the rule is not needed for co-op, but the same seed may still give two players different worlds. That is a choice for the Lead.
+**The other way out:** the host makes the land and sends it, and the save keeps it. The heights alone are 7 MB before packing. Then the rule is not needed for co-op, but the same seed may still give two players different worlds. That is a choice for the Lead.

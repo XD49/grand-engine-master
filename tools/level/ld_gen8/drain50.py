@@ -30,7 +30,7 @@ if __name__=='__main__':
         hole=label((d0>=.01),EIGHT)[0]; hole=(hole==hole[oz,ox]) if plug else mouth
         for k in range(1,lab.max()+1):
             m=lab==k; (mouth if (m&hole).any() else homes if dh[m].min()<250 else other)[m]=True
-        eight=json.load(open(f'{sys.argv[1]}/b{s}.json'))['eight']; R=f'{os.environ["S"]}/fsn32/f{s}.json'
+        eight=json.load(open(f'{sys.argv[1]}/b{s}.json'))['eight']; R=os.environ.get('RAILS',os.environ['S']+'/fsn32')+f'/f{s}.json'
         cls=dict(plug=plug,plug_deep=round(float(d0[oz,ox]),1) if plug else 0,hole_deep=round(float(d0[hole].max()),1) if plug else 0,hole_ha=round(hole.sum()*c*c/1e4,1),hole_dry_ha=round(mouth.sum()*c*c/1e4,1),hole_spots=[int(b) for b,e in eight.items() if hole[tuple(e['spot'])]],hole_daughters=[e['b'] for e in J if hole[tuple(e['at'])]],hole_home_m=round(float(dh[hole].min())) if plug else None,
             home=[dict(e,m=round(float(dh[tuple(e['at'])]))) for e in hollows(homes,d0,c)],home_near=round(float(dh[homes].min())) if homes.any() else None,other=hollows(other,d0,c),into_home_hollow_ha=round(float(A[homes].max())/1e4,1) if homes.any() else 0)
         # the eight squares, 5 x 5 cells (49 m, the least the grid can show of 40 m), made level at their mean height

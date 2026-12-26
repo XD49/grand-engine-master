@@ -10,7 +10,7 @@ def eyes(d,g):   # for each of the 24 sides: the eye, the share of the ground in
     return (cz,cx),o
 def count(bio,s):
     d=field('n',s); B=np.load(f'{bio}/b{s}.npz')['B']; r={}
-    for b in PLACES:
+    for b in map(int,json.load(open(f'{bio}/b{s}.json'))['eight']):
         m,o=eyes(d,B==b); r[b]=dict(mid=[round(float(v),1) for v in m],eyes=o,n=len(o),coarse=sum(e[2]>=SEEN for e in o),fine=sum(e[3]>=SEEN for e in o),mean=round(float(np.mean([e[2] for e in o])),3))
     return r
 if __name__=='__main__' and _l[1]=='count':

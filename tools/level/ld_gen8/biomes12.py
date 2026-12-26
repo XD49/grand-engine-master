@@ -8,8 +8,9 @@ def field(n,s):   # LANDS=<folder with d<seed>.pkl>: the land with its walks, co
 from scipy.ndimage import binary_erosion; from scipy.ndimage import binary_dilation,map_coordinates
 biomes.SITE=480; BEND=(.38,.30,.12); CAP=64; COAST=450; FOOT=2300   # m; ha: a round patch 900 m across; m from the land's edge; m from the top
 NAMES={11:'Valley floor',12:'Open slopes',13:'Low ridges',14:'Far valleys',15:'Far hills',16:'Storm coast',21:'Mountain foot',22:'Upper valleys',23:'High ridges',24:'Broken foot',31:'High basins',32:'High walls',41:'High shelves',42:'Black walls',43:'Bare tops'}; biomes.NAMES=NAMES
+from biomes import pads,rim,wider
 def noise(d,s,wave,k):   # smooth noise, about -1 to 1, its bumps wave m wide
-    from scipy.ndimage import map_coordinates; n=int(d['n']*d['cell']/wave)+4; g=np.random.default_rng(7000+50*s+k).uniform(-1,1,(n,n)); return map_coordinates(g,[d['Z'].ravel()/wave+1,d['X'].ravel()/wave+1],order=3).reshape(d['L'].shape)
+    from scipy.ndimage import map_coordinates; p=pads(d); n=int((d['n']-2*p)*d['cell']/wave)+4; g=np.random.default_rng(7000+50*s+k).uniform(-1,1,(n,n)); m=rim(d,wave); o=1+m-p*d['cell']/wave; g=wider(g,m,7100+50*s+k); return map_coordinates(g,[d['Z'].ravel()/wave+o,d['X'].ravel()/wave+o],order=3).reshape(d['L'].shape)
 def bend(d,s,k): A=biomes.SITE; return BEND[0]*A*noise(d,s,A,k)+BEND[1]*A*noise(d,s,A/2.6,k+1)+BEND[2]*A*noise(d,s,A/6,k+2)
 def areas(d,s):   # like biomes.sites, but the ground is bent before it is cut, so no border is straight
     A=biomes.SITE; e=dict(d); e['X']=(d['X'].reshape(d['L'].shape)+bend(d,s,0)).ravel(); e['Z']=(d['Z'].reshape(d['L'].shape)+bend(d,s,3)).ravel(); return sites(e,s)
@@ -173,7 +174,8 @@ def places(d,s,B,most=None):   # what is still over CAP is cut along its stronge
 def split(d,s):
     k,C=tiers12(d,s); m,top,h=E8_.summit(d); k[m]=5; got,why=E8_.eight(d,k,m); full=k; Z=np.zeros(k.shape,'i2')   # LD-GIANT-6: the summit is outside the four tiers; the eight places are cut out before the rest is shared
     if got is None: print('NO EIGHT',s,why,flush=True); got={}
-    for b,v in got.items(): g=E8_.grow(d,E8_.PLACES[b][1],v['spot'],(k==b//10)&(Z==0)); Z[g]=b
+    if got and E8_.AGAIN: got={**got,**E8_.more(d,k,got)}   # LD-DAUGHTERS-24
+    for b,v in got.items(): g=E8_.grow(d,E8_.PLACES[b][1],v['spot'],(k==E8_.tier(b))&(Z==0)); Z[g]=b
     d['eight']=got; d['summit']=(m,top,h); k=np.where((Z>0)|m,0,k); C=np.zeros(k.shape,bool); q=areas(d,s); R=rel(d); L=d['L']; ha=d['cell']**2/1e4; pk=np.hypot(d['X'].reshape(k.shape)-d['S']['peak'][0],d['Z'].reshape(k.shape)-d['S']['peak'][1]); edge=EDT(np.pad(L,1))[1:-1,1:-1]*d['cell']; B=np.zeros(k.shape,'i2'); S=d['sl'].reshape(k.shape)
     def mean(m,v): n=np.bincount(q[m],minlength=q.max()+1); return np.bincount(q[m],v[m],minlength=len(n))/np.maximum(n,1)
     m=k==1; co=mean(m,edge)<COAST; far=~co&(mean(m,np.minimum(d['t'],1e5))>=FAR); r=mean(m,R); B[m]=(np.where(co,16,0)+give(m,q,r,far,(14,15),ha,shares(s,0,2))+give(m,q,r,~far&~co,(11,12,13),ha,shares(s,1,3)))[q[m]]

@@ -2,16 +2,38 @@
 
 **Counted on the new 12 km land in the Level Designer's tools, seeds 1 to 50, after the 900 m rebuild. It is not the game's land, and nothing here is in the game.**
 
-Three weak points I had named myself. All three turned out to be real faults, and two are worse than I had written. Nothing is mended yet: the Lead asked for counts and costs only.
+Three weak points I had named myself. All three turned out to be real faults, and two are worse than I had written.
 
-## Weak points first
+## Mended on 26 December: a and b are clean, c is not touched
+
+The Lead said yes to the outlet, home's hollows and the larger grid. All 50 lands were built again and both tests ran again.
+
+| Test | Before | After, 50 seeds |
+|---|---|---|
+| A river ends in a dry hole | 22 seeds, a trace on 2 more | **0** |
+| A dry hollow near home | 19 seeds | **0** |
+| Coast cut straight by the grid | 2.9 to 6.6 km on every seed | **0 m on every seed** |
+| Land to the grid's end, at the nearest | 20 m | **196 m** (seed 41) |
+| A daughter's levelled square makes a hollow | 2 of 400 | **17 of 1200, left as it is.** The worst is 1.9 m deep on 384 m², seed 37, third Closed Bowl |
+
+**What is left:**
+
+- **The land is still not the same on every machine.** Part c is as it was. The mended code was not run on Mono.
+- **Home moved on 8 seeds,** because a mended land is a little different: 6 (263 m), 16 (400), 29 (585), 33 (354), 40 (1517), 43 (212), 46 (211) and 49 (453).
+- The massif's peak did not move. The larger grid adds 10 to 39 ha of coast that was cut off before.
+- A daughter's levelled ground no longer lies in a river's bed. What that costs is line 30 on [the rules page](../foundry-rules-1/README.md).
+- The new maps have 24 daughters: [LD-DAUGHTERS-24](../ld-daughters-24/README.md).
+
+**Everything below is the study from before the mends.** The Checker's five notes are worked in.
+
+## Weak points first, before the mends
 
 1. **On 22 of 50 seeds a river ends in a dry hole.** The worst is 32 m deep, the largest 118 ha. On two seeds a daughter stands in one.
 2. **On 19 of 50 seeds the ground near home has a dry hollow.** The worst is 9.5 m deep and starts 93 m from home.
 3. **The grid cuts the coast straight on every seed.** It is 2.9 to 6.6 km of coast a land. I had written only "close: 20 m at the nearest".
 4. **The same seed gives another land in Unity's Mono than in .NET.** I ran it on one PC. Seed 1 differs by up to 7.5 m.
 5. **I said the drain test passed when the lands were made, and it could not have failed here.** It counts the hole as the way out. The new test does not.
-6. **The mends below are not tried.** Their costs are counted on today's land. A mended land has to be built and counted again.
+6. **I did not test the cause of the difference in c.** That missing casts do it is worked out, not run.
 
 ## a. The drain test
 
@@ -29,9 +51,10 @@ I filled each finished land with water that may leave anywhere at its edge. A ho
 
 ![Seed 44](mouth_seed44.png)
 
-Each land has one outlet cell, where the water is allowed to vanish. On 24 seeds that cell sits on the land, a little short of the coast. The ice then digs the valley below the plain, and the water still leaves through the cell.
+Each land has one outlet cell, where the water is allowed to vanish. On 25 seeds that cell sits on the land, a little short of the coast. The ice then digs the valley below the plain, and the water still leaves through the cell.
 
-- 21 holes are 24 to 32 m deep and 58 to 118 ha. Seed 15 has a small one, 8 m and 13 ha. Seeds 14 and 23 have a trace.
+- 21 holes are 24 to 32 m deep and 58 to 118 ha. Seed 15 has a small one, 8 m and 13 ha. Seeds 14 and 23 have a trace. Seed 34 has the cell on the land and no hole.
+- **The sizes include lakes that were there already.** Dry ground is 102 of 118 ha on seed 17, 39 of 110 on seed 39 and 28 of 66 on seed 48.
 - The nearest to home is 3661 m.
 - **Still Lake's daughter stands in the hole on seeds 3 and 7.** Full, the water would be 24 m and 7 m over her ground.
 - The rail runs through the hole on seeds 3, 7 and 10. The masts do on 3 and 7.
@@ -54,7 +77,7 @@ Home's circle is raised or lowered to one height and blended out over 90 m. Wher
 
 ### Rivers through a daughter's square
 
-This is not a hollow, but the count showed it. **On 113 of 400 squares a river of the game's size comes within the 49 m I levelled.** That means 25 ha or more drains through. The Cut has 42 of them, Still Lake 37, Closed Bowl 21, Great Step 9, White Table 2, Long Spur 2. The river is frozen, but it is still a stream bed through her floor. My placement rule knows lakes and does not know rivers. I counted cells of 9.8 m, so some only touch a corner.
+This is not a hollow, but the count showed it. **On 113 of 400 squares a river of the game's size comes within the 49 m I levelled.** That means 25 ha or more drains through. The Cut has 42 of them, Still Lake 37, Closed Bowl 21, Great Step 9, White Table 2, Long Spur 2. The river is frozen, but it is still a stream bed through her floor. My placement rule knows lakes and does not know rivers. I counted cells of 9.8 m. On 88 of the 113 the river comes within one cell of the middle (29 m), on 41 it is in the middle cell.
 
 **Not counted:** whether the mother's wall holds water back. It stands across a valley.
 
@@ -93,7 +116,7 @@ The full part is in [the build spec, section 8](../ld-handover-1/README.md). In 
 | My 12 km land, seeds 1 to 3 | **Different,** every one |
 | My 12 km land with the sine, cosine, arctangent and exponent taken out | Still different, by exactly as much |
 
-So the game's rule works, and here my break is one thing: **float steps that are not cast back to `float` one by one.** The other calls are still not safe between makes of PC, but they did no harm here.
+So the game's rule works. **I think my break is one thing: float steps that are not cast back to `float` one by one.** That is worked out, not tested: no run added the casts. I also ran Mono with `-O=float32` on seeds 1 to 3. It gave the same bytes as without, which neither proves nor rules out the casts. The other calls are still not safe between makes of PC, but they did no harm here.
 
 | Seed | Cells that differ, of 1.5 million | Most | Cells over 1 m apart |
 |---|---|---|---|
@@ -105,9 +128,9 @@ Home and the massif stayed at the same spot on all three. **Not tested:** two PC
 
 ## For the card
 
-[map_seed1.png](map_seed1.png) is seed 1 of the 900 m rebuild. It did not change from the last rebuild. **Seed 1 has a plug too.** Its river mouth on the right of the map is drawn as a dry valley and would become a lake. No daughter, rail or mast is in it. The map's last line names "the next picture", which is not on this page.
+**The card's map is now [the new seed 1](../ld-daughters-24/map_seed1.png).** The old one, [map_seed1.png](map_seed1.png), is seed 1 of the 900 m rebuild. It did not change from the last rebuild. **Seed 1 has a plug too.** Its river mouth on the right of the map is drawn as a dry valley and would become a lake. No daughter, rail or mast is in it. The map's last line names "the next picture", which is not on this page.
 
-## Questions for the Lead
+## Questions for the Lead (all three answered on 26 December: yes, way 2 with 200 m, and only the levelled 40 m)
 
 1. May I mend the outlet and home's hollows at the next rebuild? Both are faults, not placement rules.
 2. Way 1, 2 or 3 for the margin, and how wide?

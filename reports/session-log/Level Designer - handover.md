@@ -475,3 +475,16 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Mended: the mountain's axes with their signs, the 480 m, the 0.12, the 120 candidates, 20 degrees. The foundry page says its wall count is the top edge.
 - Still open: whether the sleep rule, the five layers and "all eight" are decided. The Checker asked the Lead. Spec line 24 and foundry page lines 32, 65 and 154 wait for that answer.
 - Nothing is running. No order is open.
+
+
+## 26 Dec 2026, evening: LD-DAUGHTERS-24 and the mended land
+
+- Decided by the director: three daughters of each of the eight types, 24 on a land. Page: reports/level/ld-daughters-24.
+- Under the old rules 0 of 50 seeds hold 24, 45 of 50 hold 18. Bowls and long spurs run out first.
+- My picks, reversible: 1200 m between daughters (1050, then 900), landform down to 40 % for the second and third. `AGAIN=0` in eight.py gives the old eight.
+- The land is mended: outlet on the flat, hollows filled, 1308 cells. The C# change is patch/valley_mend.diff. Drain test and edge test are clean on 50 seeds.
+- River rule (Lead): the levelled 40 m stay out of a river's bed. 277 of 1200 daughters move. A wider rule is line 31, a question for the director.
+- FOUNDRY-RULES-1 has a list of every changed line. Its part "Why not move home" is still from the older maps, and says so.
+- Not tested: the missing casts, two PCs, a built game, the mended land on Mono. Nobody has walked 24 daughters.
+- Still open: whether the sleep rule and the five layers are decided. Spec line 24 and foundry page lines 32, 65 and 154 wait for that.
+- Nothing is running. No order is open. The placement rests.

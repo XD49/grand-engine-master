@@ -1,8 +1,8 @@
 # LD-GIANT-6: counts the finished maps apart from the rule that made them. Walks are found again with their own path search. LANDS=<pickles> python eight_check.py <cache with b<seed>> <out.json> <seeds...>
 import sys,json; _k=sys.argv; import open_draw; from open_draw import way as walk,reach; from biomes12 import *; from scipy.spatial import cKDTree
-F_,out,R=_k[1],_k[2],[]; BS=(17,18,27,28,37,38,47,48)
+F_,out,R=_k[1],_k[2],[]
 for s in map(int,_k[3:]):
-    d=field('n',s); B=np.load(f'{F_}/b{s}.npz')['B']; o=json.load(open(f'{F_}/b{s}.json')); c=d['cell']; W=reach((d['sl'].reshape(B.shape)<=42)&d['L'],d['i']); sp={b:tuple(o['eight'][str(b)]['spot']) for b in BS}
+    d=field('n',s); B=np.load(f'{F_}/b{s}.npz')['B']; o=json.load(open(f'{F_}/b{s}.json')); c=d['cell']; W=reach((d['sl'].reshape(B.shape)<=42)&d['L'],d['i']); sp={int(b):tuple(v['spot']) for b,v in o['eight'].items()}; BS=tuple(sorted(sp))   # LD-DAUGHTERS-24: every daughter that stands, 117 and 217 are the second and third The Cut
     top=np.argwhere(W); p=d['S']['peak']; top=tuple(top[np.hypot(top[:,0]*c-p[1],top[:,1]*c-p[0]).argmin()])   # the ground on foot nearest the tower
     P={b:np.array(walk(d,sp[b])) for b in(17,27,37,47)}; P[50]=np.array(walk(d,top)); T={k:cKDTree(v) for k,v in P.items()}; al=cKDTree(np.concatenate(list(P.values()))); r=dict(seed=s,places={})
     for b in BS:

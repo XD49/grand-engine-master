@@ -16,7 +16,7 @@ def along(L,step,c):   # points each `step` m down a line of cells
     L=np.array(L,float); s=np.r_[0,np.cumsum(np.hypot(*np.diff(L,axis=0).T))*c]; q=np.arange(0,s[-1],step); return np.c_[np.interp(q,s,L[:,0]),np.interp(q,s,L[:,1])]
 def one(bio,fo,s):
     d=field('n',s); c=d['cell']; B=np.load(f'{bio}/b{s}.npz')['B']; o=json.load(open(f'{fo}/f{s}.json')); r={}; walk=(d['k']==1)&np.isfinite(d['t'])
-    for b in PLACES:
+    for b in map(int,o['daughters']):
         at=np.array(o['daughters'][str(b)]['at'],float); m=B==b; z,x=np.nonzero(m); mid=(float(z.mean()),float(x.mean())); E=ring(d,at); N=[None if e is None else need(d,e,at) for e in E]; v=dict(at=at.tolist(),sides=sum(e is not None for e in E),need=[None if n is None else round(n,1) for n in N],tall6=tall(N,6),tall12=tall(N,12),shows={h:sum(n is not None and n+TIP<=h for n in N) for h in(12,30,45,60,80)})
         # the same from the 24 eyes round the middle of the PLACE: stack, masts, rail
         G=[e for e in ring(d,mid)]; see=lambda P,h:[any(need(d,e,p)+TIP<=h for p in P if np.hypot(*(np.array(p)-mid))*c<=600) if e else False for e in G]

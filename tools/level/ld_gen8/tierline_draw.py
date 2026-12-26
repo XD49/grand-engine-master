@@ -6,7 +6,7 @@ g.line((22,122,82,122),fill=(188,60,60),width=7); g.text((94,103),'Before: the p
 for n,s in enumerate(_t[3:5]):
     d=field('n',int(s)); B=np.load(f'{_t[1]}/b{s}.npz')['B']; L=d['L']; k=np.where(L,1,0); up,t=d['up'],d['t']
     for T,(q,h) in enumerate(((1500,95),(3000,191),(4500,286)),2): k[L&(t>=q)&(up>=h)]=T
-    N=B//10; P=d['S']['peak']; i=d['i']; cz,cx=int((i[0]+P[1]/d['cell'])/2),int((i[1]+P[0]/d['cell'])/2); half=330; hz=int(half*hh/w); z0,x0=max(0,min(1224-2*hz,cz-hz)),max(0,min(1224-2*half,cx-half)); sl=np.s_[z0:z0+2*hz,x0:x0+2*half]
+    N=B//10; P=d['S']['peak']; i=d['i']; cz,cx=int((i[0]+P[1]/d['cell'])/2),int((i[1]+P[0]/d['cell'])/2); half=330; hz=int(half*hh/w); z0,x0=max(0,min(d['n']-2*hz,cz-hz)),max(0,min(d['n']-2*half,cx-half)); sl=np.s_[z0:z0+2*hz,x0:x0+2*half]
     gz,gx=np.gradient(uniform_filter(d['H'],2),d['cell']); I=np.full((*B.shape,3),250.); 
     for T in(1,2,3,4): I[N==T]=G[T-1]
     I[N==5]=(122,74,132)

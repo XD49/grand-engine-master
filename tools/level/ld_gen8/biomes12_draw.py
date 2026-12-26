@@ -18,7 +18,7 @@ def mark(g,p,kind,t=''):
     if kind=='start': g.rectangle((x-11,y-11,x+11,y+11),fill=INK,outline=(255,255,255),width=3)
     if kind=='boss': g.ellipse((x-19,y-19,x+19,y+19),fill=(250,250,250),outline=INK,width=4); g.text((x,y),t,font=F(27,True),fill=INK,anchor='mm')
 def one(s,out,title,line2,rail):
-    z=np.load(f'{F_}/b{s}.npz'); o=J(s); w=1048; im=Image.new('RGB',(W,120+w+(720 if not rail else 720)),BG); g=ImageDraw.Draw(im); P=lambda i:(16+(i[1]+.5)/1224*w,120+w-(i[0]+.5)/1224*w)
+    z=np.load(f'{F_}/b{s}.npz'); o=J(s); w=1048; im=Image.new('RGB',(W,120+w+(720 if not rail else 720)),BG); g=ImageDraw.Draw(im); P=lambda i:(16+(i[1]+.5)/z['B'].shape[0]*w,120+w-(i[0]+.5)/z['B'].shape[0]*w)
     text(g,20,8,title,42,True); text(g,20,66,line2); im.paste(tint(z,(lambda b,c:c) if not rail else (lambda b,c:c if b<17 else (214,216,220)),w),(16,120)); y=120+w+14
     if rail:
         for b,r in o['rail'].items(): g.line([P(q) for q in r['line']],fill=(250,250,250),width=11,joint='curve')
@@ -40,7 +40,7 @@ def one(s,out,title,line2,rail):
 def sheet(out,seeds):
     w=345; im=Image.new('RGB',(W,150+2*(w+48)+6),BG); g=ImageDraw.Draw(im); text(g,20,8,'The same rules on six seeds',42,True); text(g,20,66,'Every colour is on every map. Colours as on the seed 1 map.'); text(g,20,100,'Maps from my tools, not pictures from the game.')
     for n,s in enumerate(seeds):
-        x=12+(n%3)*(w+10); y=150+(n//3)*(w+48); z=np.load(f'{F_}/b{s}.npz'); o=J(s); text(g,x+4,y,f'Seed {s}',28,True); im.paste(tint(z,lambda b,c:c,w),(x,y+40)); P=lambda i:(x+i[1]/1224*w,y+40+w-i[0]/1224*w); a=P(o['start']); g.rectangle((a[0]-7,a[1]-7,a[0]+7,a[1]+7),fill=INK,outline=(255,255,255),width=2)
+        x=12+(n%3)*(w+10); y=150+(n//3)*(w+48); z=np.load(f'{F_}/b{s}.npz'); o=J(s); text(g,x+4,y,f'Seed {s}',28,True); im.paste(tint(z,lambda b,c:c,w),(x,y+40)); P=lambda i:(x+i[1]/z['B'].shape[0]*w,y+40+w-i[0]/z['B'].shape[0]*w); a=P(o['start']); g.rectangle((a[0]-7,a[1]-7,a[0]+7,a[1]+7),fill=INK,outline=(255,255,255),width=2)
     im.save(out); print(out,im.size)
 R=[J(s) for s in range(1,51)]; med=lambda v:float(np.median(v)); N={'tiers':[[min(o['tier'][t] for o in R),med([o['tier'][t] for o in R]),max(o['tier'][t] for o in R)] for t in range(4)],'sub':{},'rail':{}}
 for b in NAME:
