@@ -1,4 +1,20 @@
-# Check: OFFICE-RETEST-5 part 2, the hull runs on seeds 1, 2, 3, 7, 13 (`7d1624250`, game `3427b01ba`)
+# Check: OFFICE-RETEST-5 part f, the axe gate (`18bd677c8`, game `3427b01ba`)
+
+**PASS. The page matches its log. It counts for `3427b01ba` only, not for `3c907c0f7` or the play commit.**
+
+Checked 26 Dec: the page and `runlines/axe_s1.txt`. One run, no stills in the push. I ran nothing.
+
+- The log ends "GATE PASSED" with 0 errors.
+- Sideways: 6 blows, and the tree fell on 6 of 6. Overhead: 4 blows, 1 round cut off. The axe head was 0 cm from the wood in all 10.
+- Out of reach (1.58 m from the tree, 1.53 m from the log): no prompt, no swing, no sound.
+- Too near: he went back 0.04 m. The page says itself that this shows a small slide, not a large one.
+- Axe round 4 came after this build, so the axe must be run again on the play commit.
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-5 part 2, the hull runs on seeds 1, 2, 3, 7, 13 (`7d1624250`, game `3427b01ba`)
 
 **PASS WITH NOTES. The numbers match the five logs, and I agree they count for `3c907c0f7`.**
 
@@ -27,7 +43,7 @@ Checked 26 Dec, park read to add 329: the hull part of the page, all five logs, 
 
 ---
 
-## Older check
+### Older check
 
 ### Check: OFFICE-RETEST-5 part 2, seed 3 (`42a0f4ac0`, game `3427b01ba`), and the mouse after he wakes
 
