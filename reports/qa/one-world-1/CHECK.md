@@ -1,4 +1,41 @@
-# Check: ONE-WORLD-1, survival/sleeper-1 at 3c907c0f7 (Coder 3)
+# Check: ONE-WORLD-1, the six mends, survival/sleeper-1-read at b9b50e217 (Coder 3)
+
+**PASS WITH NOTES.** All six mends are in the code and do what the page says; one case of the cursor mend is missed. I found nothing in them that should stop the push. The Lead's own condition still stands: five gates to rerun on this commit first (add 402).
+
+Checked at `b9b50e217`, 26 Dec, park read to add 402: the page's last section, the code since `3c907c0f7`, the gates' own code for the new lines, and the `mends_*` and `final_*` result files. I ran no Unity. Note 1 comes from reading the code, not from a run.
+
+1. **BUG, small: after Alt+R in the FIRST start's black, the mouse does not turn the view until he clicks.**
+   - `CrashWatchRestart.cs` reads "was it locked" only when the keys go dead, and not while the first black is up (`if (dead && !firstUp)`).
+   - In the first black the keys are already dead, and they stay dead when the restart takes over. So it is never read and stays "no".
+   - The lift then counts as a restart, not as the first start, so the lock is not asked for.
+   - One left click cures it.
+2. **Alt+R in the first start's black is not run by any gate.** Mend 1 has two halves. The gate presses the key in the restart's black only. No result file on the branch holds the line "a restart took the black over". The page does not list this as unproved.
+3. **The lock after Alt+R while he plays with a locked mouse is not run either.** The gate runs a death with "locked", and Alt+R with the cursor free. The code for it reads right.
+4. **A strike on WOOD that comes due in a dive still lands.** Mend 5 swallows it only when a machine is in the arc. `LoopGun.cs:861` swallows every strike, so "as the gun's script does" is true for machines only. The Lead's rule in add 380 says a strike while diving does nothing. New swings are already stopped in a dive (`LoopCraft.cs:192`); this is only the swing already under way.
+5. **The axe gate on seed 3 is red, as the page says.** The machine never came near, so the two red lines say nothing for or against mends 4 and 5. It is also the first axe run on seed 3 in these files: the round on `3c907c0f7` has seed 1 only. So nobody can say yet if it is old or new.
+6. **Long first blacks are more common than the page says.** It names one, 95.1 s. In the `mends_*` files five of the 15 first blacks that are logged stayed over 90 s: 95.4, 95.5, 106.1, 109.7 and 111.8 s. All lifted ready. In three of them the scene took 44 to 71 s to load; for 111.8 s it took 31 s, and for 109.7 s the file does not say. The cause is not known; other runs on the same seeds took 25 to 34 s.
+
+**Holds up:**
+- Restart gate: seeds 1, 2, 3 pass. Alt+R again in the restart's black gives one start-over and two scene loads each time.
+- Alt+R is left alone while the scene is being taken out or loaded, so two loads cannot run at once.
+- No hull spot: seeds 1 and 2 pass. Both blacks lift ready, the rifle is in his hands, he walks 5.1 m. The flag is cleared at each new lay.
+- Seed 2's gaps: 236 cells closed, 0 left (was 235 and 1). Seeds 1, 3, 7 and 13 also 0 left, and he is never held.
+- Rifle gate: seeds 1, 2, 3 pass.
+- Mend 4's hook is set only while the rifle's script is off, and that script sets its own when it comes on.
+- The first red runs were kept, and the reasons given fit the files.
+- The full round's count is right: 37 runs, 2 red.
+
+**Not proved, and the page says so:** the real cursor lock; mend 4 with far wood; mend 5 in a dive. These need the Office's window.
+
+**Not rerun on this commit:** night (cw34), cw22, sound (cw39), cw16+17, thaw-raid with the restart.
+
+**For the Lead:** shall notes 1 and 4 go in before the push, or after the first play? Note 1 costs him one click, and only if he presses Alt+R before the first picture.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, survival/sleeper-1 at 3c907c0f7 (Coder 3)
 
 **PASS WITH NOTES.** My six findings on `3427b01ba` are answered, one of them (the false take prompt) still without proof. The code has one new bug with the axe and one risk in the new black. I saw neither stop seeds 1, 2 and 3.
 
