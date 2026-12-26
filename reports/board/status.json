@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-AUDIT-1 delivered: 9 faults to mend before the first play. Queue empty",
+      "doing": "UI-AUDIT-1 passed with notes, notes done: 11 faults to mend. Queue empty",
       "waiting": "Director, UI-KIT-1: build menu in the item bar, F12 opens the panel. UI-CRAFT-1: gear A or B, found coat, loot heap. UI-MAP-HEAT-1: frost line at night, how much land he sees, machines or none",
       "blocked": ""
     }
