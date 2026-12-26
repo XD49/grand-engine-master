@@ -137,6 +137,7 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    **The rewritten fire tests (ee75a0443; `facts/fire_tests_ee75a0443.txt`): 211 of 212 passed; the one red is the crib on seed 1, known.** Weak: of the piles of 1, 2, 3, 4 and 6 branches the snow (9 cm/h) made a difference to the single
    branch only: 58.7 s dry, out at once in the snow, 40.1 s when the snow comes after 40 s, count and fire the same each time. The bigger piles burn 225.1 s with or without snow. The cold branch by a neighbour is now in the copy, catches there, and
    is told as the neighbour's: "Embers. Will not last.", as it should.
+   No measure for a cold DRY 20 cm log laid on a fire of 5, 7 or 10 kW: the fire lit the log after 20 to 21 s, so the count without it could not be held against a real end. Only the soaked log is measured there (1 to 2 s short).
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
    by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
    A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
