@@ -226,15 +226,22 @@ namespace GE.Survival.OfficeRetest5
         static void Line()
         {
             var a = XZ(crash); var b = sleeper; float L = (b - a).magnitude; float maxD = 0f, at = 0f, near = 1e9f; bool inW = false; float s0 = 0f; float iceMin = 9f, dMax = 0f;
+            var prof = new StringBuilder("s,x,z,bornDepth,bornIce,open,overHead\n"); bool inO = false; float o0 = 0f, oMax = 0f; Vector2 oAt = Vector2.zero;
             for (float s = 0f; s <= L; s += 1f)
             {
                 var p = Vector2.Lerp(a, b, s / L); float bd = BornDepth(p.x, p.y), bi = BornIce(p.x, p.y);
+                bool open = bd > 0.005f && bi < GroundData.MinWalkIce;
+                prof.Append($"{s:0},{p.x:0.0},{p.y:0.0},{bd:0.000},{bi:0.000},{(open ? 1 : 0)},{(open && bd > 1.7f ? 1 : 0)}\n");
+                if (open && !inO) { inO = true; o0 = s; oMax = 0f; }
+                if (open && bd > oMax) { oMax = bd; oAt = p; }
+                if (!open && inO) { inO = false; var q0 = Vector2.Lerp(a, b, o0 / L); var q1 = Vector2.Lerp(a, b, s / L); Log($"STRAIGHT WAY OPEN WATER from {o0:0} to {s:0} m ({s - o0:0} m): enters ({q0.x:0.0}, {q0.y:0.0}), deepest {oMax:0.00} m at ({oAt.x:0.0}, {oAt.y:0.0}), leaves ({q1.x:0.0}, {q1.y:0.0})"); }
                 for (int x = 15; x <= 31; x++) for (int z = 38; z <= 52; z++) if (BornDepth(x, z) > 0.005f) near = Mathf.Min(near, (new Vector2(x, z) - p).magnitude);
                 if (bd > 0.005f && !inW) { inW = true; s0 = s; iceMin = 9f; dMax = 0f; }
                 if (inW) { iceMin = Mathf.Min(iceMin, bi); dMax = Mathf.Max(dMax, bd); }
                 if (bd <= 0.005f && inW) { inW = false; var q = Vector2.Lerp(a, b, s0 / L); Log($"STRAIGHT WAY in water from {s0:0} to {s:0} m from the crash (enters at ({q.x:0.0}, {q.y:0.0})): deepest {dMax:0.00} m, born ice {iceMin:0.000} m at its thinnest ({(iceMin >= GroundData.MinWalkIce ? "walkable all the way" : "open water somewhere")})"); }
                 if (bd > maxD) { maxD = bd; at = s; }
             }
+            File.WriteAllText(to + "straight_way_profile.csv", prof.ToString());
             var m = Vector2.Lerp(a, b, at / L);
             Log($"STRAIGHT WAY crash ({a.x:0.0}, {a.y:0.0}) -> sleeper 1 ({b.x:0.0}, {b.y:0.0}), {L:0} m: deepest water on it {maxD:0.00} m at {at:0} m ({m.x:0.0}, {m.y:0.0}); nearest it comes to the lake's water (15..31, 38..52): {near:0.0} m");
         }
