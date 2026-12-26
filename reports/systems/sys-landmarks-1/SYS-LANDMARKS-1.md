@@ -15,9 +15,10 @@
 7. **The old rebel base is the thinnest of the four.** It is a place to look, sleep and take things. After the first visit little is left to do.
 8. **The bosses do not stand in order of distance yet.** That order is decided: tier 1 nearest. With my rule tiers 1, 2 and 3 come in full order on only 10 of 49 lands. The states cannot mend that. The places must.
 9. **"Danger grows with distance" is weak for crippled ones.** Middle walk 5.7 km, against 5.9 for running ones. Only the dead ones really lean near home, with 3.3. And his first daughter is mostly a running The Cut, so a full raid comes first.
-10. **Most crippled ones have no rebel base beside them.** Each land has six crippled ones. The stored runs hold four bases that look at daughters, and half of those go to running ones. The others show only the traces of the strike.
-11. **The four types of tiers 3 and 4 can never be crippled or dead** (the Lead's ruling). There is only one of each. So their recipes are only had by a fight.
-12. **Nobody has played any of it.** The nest needs a machine that has no model yet.
+10. **A tier 2 recipe can still be had without a fight.** 45 of 49 lands have a dead tier 2 daughter (the Checker's count). She always lies farther out than the first running one of tier 2, but nothing makes him beat that one first.
+11. **Most crippled ones have no rebel base beside them.** Each land has six crippled ones. The stored runs hold four bases that look at daughters, and half of those go to running ones. The others show only the traces of the strike.
+12. **The four types of tiers 3 and 4 can never be crippled or dead** (the Lead's ruling). There is only one of each. So their recipes are only had by a fight.
+13. **Nobody has played any of it.** The nest needs a machine that has no model yet.
 
 ## The rules all four share
 
