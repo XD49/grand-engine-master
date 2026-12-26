@@ -1,4 +1,27 @@
-# Check: SYS-BODIES-1, how many bodies lie on the ground (Systems)
+# Check: SYS-BODIES-1, the nine mends (Systems)
+
+**PASS.** All nine notes are mended. Three small points are left, and none holds anything up.
+
+Checked at `b16f196d0`, 27 December. I read every changed line, reran `bodies.py`, counted tier 2 again with tier 2 health and gun, opened the picture, and read the tab "The dead" in the live sheet and in `sheet_v1.xlsx`.
+
+1. **The worst case of three tier 2 sieges is still the old one.** The answer says 403. With the health and gun of the new weak point 10 I count 419. Both pass 400, so the conclusion stays.
+2. **The sheet's name for the number says something else than the row below it.** "Bodies the game keeps at once, at most: 800" stands above "no body goes". 800 is what can be in the picture, as the page now says.
+3. **The numbers of weak point 10 have no script.** `bodies.py` still counts only tier 1 health and gun. I got the same numbers with my own change, so they are right.
+
+**Holds up**
+
+- With health x1.3 and gun x1.7: 89 to 118 bodies (mine 89.5 and 117.6). With health alone: 73 to 100 (mine 73.0 and 99.8).
+- The live sheet, `sheet_v1.xlsx` and `att_plan.py` say the same.
+- The table in SHEET-INDEX-1 adds up: 62, 5, 245, 120 and 14 make 446.
+- The picture now says that three sieges count together only if he sees all three at once.
+
+**Not checked:** the sheet's own tests. I have Systems' word that they pass.
+
+---
+
+## Older check
+
+### Check: SYS-BODIES-1, how many bodies lie on the ground (Systems)
 
 **PASS WITH NOTES.** The curve, the hauler table and the 160 a night count right. Two sentences on the page go against its own count, and the Balance sheet still shows the old rule.
 
