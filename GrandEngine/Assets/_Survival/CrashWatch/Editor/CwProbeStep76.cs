@@ -98,7 +98,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (!on && burnWas76) Say($"  BURN: out of the fire at game {Time.time:0.000} after {Time.time - burnT76:0.00} s, at {Me76}; the burn would take {burnLost76:0.0} health");
             burnWas76 = on;
         }
-        static int arcAtPress76, tries76;
+        static int arcAtPress76, tries76; static float firstSwing76 = -1f;
         public static bool only2_76;
         static IEnumerator Aim76(Vector3 at, bool yawOnly = false)
         {
@@ -137,14 +137,16 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float seen = Time.time - d0; while (Time.time - d0 < seen + diveAfter) yield return null;
                 atDive = $"W held, then Left Ctrl: the dive seen {(MoveAct.I && MoveAct.I.Now == MoveAct.Act.Dive || MoveAct.I && MoveAct.I.Now == MoveAct.Act.Prone ? "" : "NOT ")}going; {seen:0.000} s from Ctrl to the dive state; LMB pressed {Time.time - d0:0.000} s after Ctrl; {Act76()}; {Arc76()}";
             }
-            arcAtPress76 = ArcN76(); Press76(); float t0 = Time.time; In64.Buttons = 1;
+            arcAtPress76 = ArcN76(); Press76(); firstSwing76 = -1f; float t0 = Time.time; In64.Buttons = 1;
             var rows = new List<string>(); int sw0 = DigI76("Swings"), st0 = DigI76("Strikes"), mh0 = CrashWatchPatrol.I ? CrashWatchPatrol.I.AxeMachineHits : 0;
             while (Time.time - t0 < 1.5f)
             {
                 yield return null;
                 int sw = DigI76("Swings"), st = DigI76("Strikes"); var pt = CrashWatchPatrol.I; int mh = pt ? pt.AxeMachineHits : 0;
                 if (sw != sw0 || st != st0 || mh != mh0)
-                { rows.Add($"{Time.time - t0:0.000} s: Swings {sw0} -> {sw}, Strikes {st0} -> {st}, AxeMachineHits {mh0} -> {mh}; {Act76()}"); sw0 = sw; st0 = st; mh0 = mh; }
+                { if (sw != sw0 && firstSwing76 < 0f) firstSwing76 = Time.time - t0;
+                  string at = sw != sw0 ? $"; IN THIS FRAME: {Cross76()}; {Arc76()}; WoodTooFar() {(Object.FindAnyObjectByType<WoodAxe>()?.WoodTooFar() ?? false)}" : "";
+                  rows.Add($"{Time.time - t0:0.000} s: Swings {sw0} -> {sw}, Strikes {st0} -> {st}, AxeMachineHits {mh0} -> {mh}; {Act76()}{at}"); sw0 = sw; st0 = st; mh0 = mh; }
             }
             In64.Buttons = 0; K76(Key.W, false); K76(Key.LeftCtrl, false);
             yield return Seconds(1.5f); keep76 = false; ear76 = false;
@@ -182,6 +184,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                   if (!ready) { Say($"  C2 ({st}): 30 game s with no frame where a machine was in the arc AND the ray ended on far wood (the last check: {pressNote76}); {Swarm76()}; aiming again"); continue; }
                   a++; yield return Swing76($"C2 ({st}) try {a}, a machine in the arc and far wood under the crosshair", -1f);
                   bool ok = pressTree76 && pressTooFar76 && arcAtPress76 > 0;
+                  Say($"  C2 ({st}) try {a}: THE SWING ON THE PRESS: {(firstSwing76 >= 0f && firstSwing76 <= 0.1f ? $"YES, the swing began {firstSwing76:0.000} s after the press" : firstSwing76 > 0.1f ? $"NO: refused at the press; a swing began only {firstSwing76:0.000} s into the hold (that frame is logged)" : "NO: no swing in the whole 1.5 s hold")}");
                   Say($"  C2 ({st}) try {a}: {(ok ? $"VALID as case 2 (valid try {valid + 1} of 3)" : $"NOT VALID as case 2: {(arcAtPress76 == 0 ? "no machine in the arc at the press; " : "")}{(!pressTree76 ? "the crosshair's ray did not end on a standing tree at the press (it hit the machine, the snow or nothing); " : "")}{(pressTree76 && !pressTooFar76 ? "the wood was not too far by the game's rule; " : "")}")}");
                   if (ok) { valid++; yield return Snap55($"C2_{st.Split(' ')[1]}_{valid}", $"C2 ({st}) valid try {valid}: {pressNote76}"); }
                   yield return Seconds(1f);
