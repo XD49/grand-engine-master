@@ -1,7 +1,7 @@
 # LD-FORTRESS-1: which ground holds a daughter with Art's true sizes. python daughter_place.py <bio> <spots folder with 'off'> <out> <seed>
 # Nothing here is a circle with plots in it. A place counts only when one whole drawing stands on it: every station, the wall all the way round, the loading yard with its track out through the rail gate, and the main gate with open ground before it.
 # COMPOUND = one of Art's 40 layouts (ART-COMPOUND-1 v2, seeds 1-40, compound_art40.json), turned to 16 headings. FORTRESS = Art's one fortress, turned to 24 headings, rail to the left or to the right, its four terraces set to the ground that is there.
-# STATIONS STAND ON POSTS, AND THE WAY BETWEEN TWO STATIONS TAKES THE STEPS. A floor lies level at the highest ground under it, so nothing is dug in. A fortress floor is one whole terrace, as in Art's fortress_v02, where the track comes in on posts about 14 m high. LIMIT = the steepest ground a station may stand on, at any point under it.
+# STATIONS STAND ON POSTS, AND THE WAY BETWEEN TWO STATIONS TAKES THE STEPS. A floor lies level at the highest ground under it, so nothing is dug in. A fortress floor is one whole terrace, set at the highest ground under the whole terrace and not only under its stations, as in Art's fortress_v02, where the track comes in on posts about 14 m high. LIMIT = the steepest ground a station may stand on, at any point under it.
 import sys,json,time; _q=sys.argv; import numpy as np; from compound_fit import *; import compound_fit as CF, os
 HERE=os.path.dirname(os.path.abspath(__file__)); ART=json.load(open(f'{HERE}/compound_art40.json')); LEVEL=11.3; GENTLE=25.   # degrees. LEVEL = the old rule, 4 m of fall in 20 m; GENTLE = Art's own line between compound and fortress
 LINKS=(('LOAD','BREAK'),('BREAK','MAKE'),('MAKE','STORE'),('STORE','JOIN'),('JOIN','WAKE'),('WAKE','COLD'),('MAKE','CAST'),('CAST','MELT'),('MAKE','POWER'),('JOIN','WATCH'))
@@ -9,20 +9,25 @@ TRACK=(10,20,30,40,50,60); GRADE=.25; BANK=4.; TRESTLE=dict(C=10.,F=16.); WALLMA
 TER=((-3,20),(26,40),(46,63),(69,103)); PUT=dict(LOAD=(0,1,4,37,17),WAKE=(0,45,0,23,21),JOIN=(1,21,26,45,15),WATCH=(1,2,27,13,13),CAST=(2,2,46,33,18),MAKE=(2,47,47,19,17),MELT=(3,31,69,35,35),POWER=(3,2,69,23,13)); RISE=(4.,45.)   # Art's fortress.py; the least and the most one terrace stands over the one below
 def pts(x0,y0,x1,y1,g=7.): n=lambda a,b:np.linspace(a,b,max(2,int(np.ceil((b-a)/g))+1)); x,y=np.meshgrid(n(x0,x1),n(y0,y1)); return np.stack([x.ravel(),y.ravel()],-1)
 def turned(p,o,a): p=np.asarray(p,float)-o; q=np.stack([p[:,1]*np.cos(a)+p[:,0]*np.sin(a),p[:,0]*np.cos(a)-p[:,1]*np.sin(a)],-1); return np.unique(np.round(q/C_).astype(int),axis=0)   # rows, columns of cells
+def true(p,o,a): p=np.asarray(p,float)-o; return np.stack([p[:,1]*np.cos(a)+p[:,0]*np.sin(a),p[:,0]*np.cos(a)-p[:,1]*np.sin(a)],-1)/C_   # the same, not rounded to cells
+def ground(H,at,q,n):   # lowest and highest ground under a shape, read between the cells: H at the places `at` plus the true offsets q
+    f=np.floor(q).astype(int); w=(q-f).astype('f4'); hi=np.full(len(at),-1e9,'f4'); lo=-hi
+    for (z,x),(v,u) in zip(f,w): i=at+z*n+x; h=(H[i]*(1-u)+H[i+1]*u)*(1-v)+(H[i+n]*(1-u)+H[i+n+1]*u)*v; hi=np.maximum(hi,h); lo=np.minimum(lo,h)
+    return lo,hi
 def compounds():
     o=[]
     for A in ART:
         w=np.array(A['wall'],float); mid=(w.min(0)+w.max(0))/2; R=A['stations']; r=A['rail']; g=A['gates']['main']; e=[(g[0],(g[1]+g[3])/2),(g[2],(g[1]+g[3])/2)] if g[2]-g[0]>g[3]-g[1] else [((g[0]+g[2])/2,g[1]),((g[0]+g[2])/2,g[3])]; W=R['WAKE']; c=np.array([(W[0]+W[2])/2,(W[1]+W[3])/2]); e=np.array(sorted(e,key=lambda p:np.hypot(*(np.array(p)-c)))); u=(e[1]-e[0])/np.hypot(*(e[1]-e[0])); hw=np.abs((w-e[0])@np.array([-u[1],u[0]]))<2; out=((w[hw]-e[0])@u).max()+12
         run=[max(l[2]-l[0],l[3]-l[1])+1 for l in A['links']]
         for h in range(16):
-            a=h*np.pi/8; o.append(dict(form='C',art=A['seed'],turn=h*22.5,st={n:turned(pts(*q),mid,a) for n,q in R.items()},wall=turned(w,mid,a),track=[turned([(-t-r_,2.5) for r_ in(0,)],mid,a) for t in TRACK],gate=turned([e[0]+u*out],mid,a),run=run,W=float(np.ptp(w,0).max())))
+            a=h*np.pi/8; o.append(dict(form='C',art=A['seed'],turn=h*22.5,st={n:turned(pts(*q),mid,a) for n,q in R.items()},ft={n:true(pts(q[0],q[1],q[2]+1,q[3]+1,4.),mid,a) for n,q in R.items()},wall=turned(w,mid,a),track=[turned([(-t-r_,2.5) for r_ in(0,)],mid,a) for t in TRACK],gate=turned([e[0]+u*out],mid,a),run=run,W=float(np.ptp(w,0).max())))
     return o
 def fortresses():
     o=[]; x0,x1,y0,y1=-1.,68.,-4.,104.; mid=np.array([(x0+x1)/2,(y0+y1)/2]); w=np.concatenate([[(x,y) for x in np.arange(x0,x1+.1,3) for y in(y0,y1)],[(x,y) for y in np.arange(y0,y1+.1,3) for x in(x0,x1)]])
     for side in(-1,1):
         f=lambda p:[((q[0] if side<0 else x0+x1-q[0]),q[1]) for q in p]
         for h in range(24):
-            a=h*np.pi/12; o.append(dict(form='F',art=0,side=side,turn=h*15.,st={n:turned(f(pts(x,y,x+w_-1,y+d_-1)),mid,a) for n,(t,x,y,w_,d_) in PUT.items()},wall=turned(f(w),mid,a),track=[turned(f([(-t,8.)]),mid,a) for t in TRACK],gate=turned(f([(56.,-16.)]),mid,a),W=109.))
+            a=h*np.pi/12; o.append(dict(form='F',art=0,side=side,turn=h*15.,st={n:turned(f(pts(x,y,x+w_-1,y+d_-1)),mid,a) for n,(t,x,y,w_,d_) in PUT.items()},ft={n:true(f(pts(x,y,x+w_,y+d_,4.)),mid,a) for n,(t,x,y,w_,d_) in PUT.items()},deck=[true(f(pts(x0,p,x1,q,4.)),mid,a) for p,q in TER],wall=turned(f(w),mid,a),track=[turned(f([(-t,8.)]),mid,a) for t in TRACK],gate=turned(f([(56.,-16.)]),mid,a),W=109.))
     return o
 def fields(d):
     H=d['H']; gz,gx=np.gradient(H,d['cell']); a=np.degrees(np.arctan(np.hypot(gz,gx))); dry=d['L']&(d['icethick']<=.4); return dict(H=H.ravel(),slope=a.ravel(),dry=dry,firm=dry&(d['A']<25e4),wall=dry,walk=(d['k']==1)&dry,cliff=a>WALLMAX,river=d['A']>=25e4,shore=EDT(~(d['icethick']>.4))*d['cell']<=20)
@@ -38,10 +43,10 @@ def stand(V,n,cells,F,limit):   # cells = middles to try. For each: the drawing 
         for q in(o(f['gate']),): j=j[walk[cells[j]+q[0]]]
         if not len(j): continue
         why[1]+=len(j); at=cells[j]; lo={};hi={}
-        for nm,q in f['st'].items(): h=H[at[:,None]+o(q)]; lo[nm]=h.min(1); hi[nm]=h.max(1)
+        for nm,q in f['ft'].items(): lo[nm],hi[nm]=ground(H,at,q,n)
         if f['form']=='C': fl=hi; good=np.ones(len(j),bool); post=np.max([hi[k]-lo[k] for k in hi],0)
         else:
-            T_=[[k for k,v in PUT.items() if v[0]==t] for t in range(4)]; tl=[np.max([hi[k] for k in t],0) for t in T_]; fl={k:tl[v[0]] for k,v in PUT.items()}; up=np.diff(tl,axis=0); good=((up>=RISE[0])&(up<=RISE[1])).all(0); post=np.max([np.max([hi[k] for k in t],0)-np.min([lo[k] for k in t],0) for t in T_],0)
+            T_=[[k for k,v in PUT.items() if v[0]==t] for t in range(4)]; dk=[ground(H,at,q,n)[1] for q in f['deck']]; tl=[np.maximum(h,np.max([hi[k] for k in t],0)) for h,t in zip(dk,T_)]; fl={k:tl[v[0]] for k,v in PUT.items()}; up=np.diff(tl,axis=0); good=((up>=RISE[0])&(up<=RISE[1])).all(0); post=np.max([u-np.min([lo[k] for k in t],0) for u,t in zip(tl,T_)],0)
         if f['form']=='C':
             for (a,b),r in zip(LINKS,f['run']): good&=np.abs(fl[a]-fl[b])<=r-4   # the steps climb 1 m in 1 m; 4 m stay level at the doors
         why[2]+=good.sum(); y=fl['LOAD']; q0=y; low=high=0

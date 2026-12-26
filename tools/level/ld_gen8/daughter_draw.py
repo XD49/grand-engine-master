@@ -42,5 +42,5 @@ if __name__=='__main__':
     T_=[f'{ORDER.index(n)+1} {NAME[n]}' for n in ORDER if n in st]; rows=[T_[:4],T_[4:8],T_[8:]]
     for i,r in enumerate(rows):
         for j,t in enumerate(r): g.text((20+j*262,y+i*36),t,font=FT(26),fill=INK)
-    y+=36*(3 if len(T_)>8 else 2)+4; g.text((20,y),'Dark line: the wall. Ring: main gate. White line: rail. Thin lines: every 5 m of height.',font=FT(24),fill=INK); g.text((20,y+38),f"Wall climbs {p[7]:.0f} m. "+f"Longest posts {p[6]:.0f} m"+f". Ground: {p[9]:.0f} degrees.",font=FT(26,True),fill=INK)
+    y+=36*(3 if len(T_)>8 else 2)+4; g.text((20,y),'Dark line: the wall. Ring: main gate. White line: rail. Thin lines: every 5 m of height.',font=FT(24),fill=INK); g.text((20,y+38),f"Wall climbs {p[7]:.0f} m. "+f"Longest posts {p[6]:.0f} m"+f". Ground: {p[9]:.0f} degrees on average, at most {case if fo else 25}.",font=FT(26,True),fill=INK)
     im.save(_z[3])

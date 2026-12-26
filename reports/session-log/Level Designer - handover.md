@@ -538,3 +538,4 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Deep dip and fortress are written on ld-crown-1, ld-crown-2 and foundry-rules-1. The tables of foundry-rules-1 are still the old count.
 - Open for the director: the slope limit and the split. Nothing is running.
 - LD-LOOK-1 mended: with Art's real compound Rock Wall gets its fair share on 39 of 50 seeds, not 45 (tier1_look_art.py).
+- LD-FORTRESS-1 mended after the Checker: a terrace floor lies at the highest ground under the whole terrace. 24 still fit on all 50 seeds at 40 degrees. Counts, check, rail and pictures are now all for 40 degrees.

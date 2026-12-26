@@ -11,7 +11,7 @@ Nothing here is in the game. This page replaces `ld-rebuild-1`, `ld-rebuild-2` a
 - **The top is a peak with the deep dip.** Dip B is dropped. See [LD-CROWN-1](../ld-crown-1/README.md).
 - **A daughter is a walled compound of about 250 m, or a fortress on steep ground.** The ground picks the form, not the tier. Her wall is her edge, and crossing it starts the big raid. This replaces the sizes in lines 14 and 16.
 - **Lone Hill and Wind Gap always take the fortress.**
-- **She stands on posts and steps.** Nothing has to be cut. This replaces the cut step in line 15.
+- **She stands on posts and steps.** No floor has to be cut in. A few ways between stations may, 19 of 1031 compounds have more than 3 m of ground in the way. This replaces the cut step in line 15.
 - What the land then holds, and the rail with it, is on [LD-DAUGHTER-BIOME-1](../ld-daughter-biome-1/README.md).
 
 **The placement rests now.** The 50 maps were built once more, with 24 daughters. Only the rails were laid again after that, for line 23. Nothing is built again without a new order.
