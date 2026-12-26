@@ -6,7 +6,7 @@ Checked at `c190d24a6`, 26 Dec, park read to add 429. I recounted all 50 seeds f
 
 1. **Room for 250 m is not enough for Art's compound.** Art's layouts need a circle of 251 to 320 m, 288 on the middle seed; none of 40 fits in 250 m (`art-compound-1`, `ec6f87501`). So "45 of 50" holds for a 250 m circle, not for the drawn compound. This page was made before Art's number was on main.
 2. **"Looks different in fog" holds for about half the places.** More than 15 % rock in fog: 35 of 77 Rock Walls, 11 of 92 Cuts. 13 Rock Walls show under 5 %. The page gives the "one in three" only for a clear day.
-3. **Rivers run close to her, and the page does not say so.** In `rock_wall.png` a dark river line runs down the wall and past the post. On the five seeds I measured, 17 of 20 Rock Walls have a river within 125 m of her, so inside a 250 m circle. The Cut and Still Lake have it too, less often: 25 of 38. Whether stations still find room is in the compound test, which I did not run again.
+3. **Rivers run close to her, and the page does not say so.** In `rock_wall.png` a dark river line runs down the wall and past the post. On the five seeds I measured, 16 of 19 Rock Walls have a river within 125 m of her, so inside a 250 m circle. The Cut and Still Lake have it too, less often: 23 of 41. Whether stations still find room is in the compound test, which I did not run again.
 4. **"Today 331 of 1158" and "today 11 km" cannot be checked from the page's files.** `rail_grade_14_6_2_2` holds only the new split.
 
 **Holds up:**
