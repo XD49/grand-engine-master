@@ -1,0 +1,260 @@
+17:12:35.074 Unloading 30 Unused Serialized files (Serialized files now loaded: 0)
+17:12:35.120 Unloading 5994 unused Assets / (3.8 MB). Loaded Objects now: 7017.
+17:12:35.437 Unloading 91 Unused Serialized files (Serialized files now loaded: 0)
+17:12:35.893 Loaded scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity'
+17:12:35.931 Unloading 3 unused Assets / (2.7 KB). Loaded Objects now: 8234.
+17:12:36.959 CW black start: this Play starts in the empty black scene; the world's scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity' is loaded after the black is drawn
+17:12:37.397 Loaded scene 'Assets/_Survival/CrashWatch/CwBlackStart.unity'
+17:12:37.429 CW keys: dead at frame 1 (he lies False, the black up True)
+17:12:37.809 Unloading 25 Unused Serialized files (Serialized files now loaded: 0)
+17:12:37.817 UnloadTime: 7.198900 ms
+17:13:05.585 WATER river surface from the field: 182829 nodes sampled, 116768 cells drawn, 2958 ms; open pools in the ice under 4 m 0 (8-way, ice all round; slivers under 4 m where a seam meets the bank 0, deepest 0.00 m); wet nodes not drawn 0; edge vertices over dry ground by 5 cm+ 0 (worst 0.00 m)
+17:13:05.600 BIOME valley seed 3: axis -139 deg, no pond, 2 oxbows, beaver yes, wind 185 deg; map 512x512 at 4 m in 15745 ms; Burned 14%, Side 72%, Spruce 5%, Open 2%, Wet 1%, River 0%, Ravine 0%, Water 5%
+17:13:05.601 TERRAIN seed 3: 1024x1024 points (1024 m at 0.5 m) generated in 19608 ms; ring 66 of 256 chunks drawn in 757 ms; far land 76 tiles in 1777 ms
+17:13:06.444 Loaded scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity'
+17:13:06.787 Unloading 18 unused Assets / (9.9 KB). Loaded Objects now: 9495.
+17:13:07.691 MOVE bound for the one scene (no course)
+17:13:07.707 DIG2 option A: cell 0.5 m, fine 0.500 m (owns ground False), 0 ops done again in 1 ms
+17:13:10.802 CW first start: the Play began in the empty black scene; 3 frames of black were drawn, then the world's scene came in after 33.0 s
+17:13:13.724 NIGHT-1 laid: camp (7.67, 10.79, -128.38), upwind (0.00, 0.00, 1.00), lighthouse (68.29, 17.16, -163.38), snags 0, stand 0, deadfall trees 0
+17:13:17.697 CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+17:13:20.467 CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+17:13:26.145 CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+17:13:26.190 CAMP planted: land side 0 deg, burnt 0/3, big trees 0/2 at  from the fire
+17:13:26.847 CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 15 boulders round (-10, -141), in frame 6, 0.02 s after the scene loaded
+17:14:21.538 CW drift look: 5 low banks outside (0.75 m high, 3 m wide) over 9 cells; 15 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+17:14:26.574 CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+17:14:34.977 CW drift look: 5 low banks outside (0.75 m high, 3 m wide) over 9 cells; 15 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+17:14:37.977 CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+17:14:38.402 CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+17:14:38.407 CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -127), in frame 7, 0.35 s after the scene loaded
+17:14:38.416 CW first start: not ready after 90 s; the black stays and waits (world rig ready True, crash laid True, hull night laid False, hull fire 0.00 kW, his body there, the rifle not handed out yet, the fire beside him 0.00 kW)
+17:14:47.624 CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 194 allowed, 36 groups laid (86 rocks); refused: near the start 29, over 25 degrees 629, bare field 163, not seen by the Watcher 68, cover within 45 m 84, near water 34, something stands there 1 (last: snag 21 m); the rule took 3848 ms, all of it 4057 ms
+17:14:49.347 CW first start: the black screen stayed 132.1 real s from the rig's first frame, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.08 kW, his body there, the rifle in his hands, the fire beside him 23.29 kW)
+17:14:49.350 CW cursor: as the black lifts (the first start): the cursor is left as it is (the first start, the game has focus False, the test panel open False); it reads None now
+17:14:52.791 CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (560 ms); counts: thin free 19968, wide free 19481, thin reach 19841, wide reach 19406, gap cells 0; pile cell thin 11045, wide 11045; grid from (19.00, -121.22)
+17:14:52.839 CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 10 cells; 15 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+17:14:53.818 CW gaps: 25 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+17:14:53.818 CW gaps: the last reading of this life, as the black lifts: the first start, 2.8 s after the scene loaded, him 41.1 m from his hull place: 1 cells more than the readings behind the black (25 in all). The rule is not read again in this life. His hull place (37.00, 11.05, -103.22), the hull fire (38.25, 11.05, -103.72), the pile (44.15, 12.30, -102.13)
+17:14:53.819 CW first picture: the first start: ready True; his hands NOT empty (has the rifle True, 7 gun renderers drawn on him, the gun script off False; a gate FORCED the rifle into his hands); felt 23.3; the fire beside him 23.29 kW
+17:14:53.832 CW keys: live again at frame 27 (he lies False, the black up False)
+17:14:53.953 CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 320 m from the wake spot; 83 rocks stand
+17:14:58.769 CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+17:14:58.771 CWPROBE   ok   the FIRST start of the Play: black until the world was ready (132.1 real s from the rig's first frame, the longest wait 90 s); the first start: ready True; his hands NOT empty (has the rifle True, 7 gun renderers drawn on him, the gun script off False; a gate FORCED the rifle into his hands); felt 23.3; the fire beside him 23.29 kW
+17:14:58.772 CWPROBE   ok   the gap rule's last reading was made as the black lifted (2.8 s after the scene loaded)
+17:14:58.906 CWPROBE === ONE-WORLD-1 restart gate, seed 3: die, the line, the restart by itself, a fresh start; then Alt+R while he lives. FORCED: he is moved, the clock is turned, his warmth is cut and he is killed by a call; the key is pressed through the input system ===
+17:14:58.927 CWPROBE   the first start: he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 83 cover rocks, 83 wood pieces, start fire 6.4 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (7.67, 11.07, -130.38) turned 195.0 degrees, his hull place (37.00, -103.22), the hull fire (38.25, -103.72), the wood pile (44.15, -102.13), 9 fires; maze boulders out 15, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+17:15:03.309 CWPROBE   ok   his prints are seen by the gate: W held 4 s, he walked 6.2 m; the snow top changed in 95 of 252 cells of the strip (the most 4.6 cm)
+17:15:03.314 CWPROBE   ok   the first start is at the crash's own time (the clock reads 20:09)
+17:15:05.082 CWPROBE   FORCED, before the death (after dying, no key): he stands 25.00 m from the wake spot; the clock 01:05; warmth 31.6, health 60.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 83 cover rocks, 83 wood pieces, start fire 6.3 kW; machines alive 0; the gaze Wandering; the patrol's clock 14 s since he woke, 0 held; the wreck at (7.67, 11.07, -130.38) turned 195.0 degrees, his hull place (37.00, -103.22), the hull fire (38.25, -103.72), the wood pile (44.15, -102.13), 9 fires; maze boulders out 15, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 14.2 s after the scene came in
+17:15:06.070 CW keys: dead at frame 380 (he lies False, the black up False)
+17:15:06.900 CRASHWATCH cover rocks: a group of 2 taken away 15 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 443 m from the wake spot; 81 rocks stand
+17:15:06.901 CRASHWATCH cover rocks settled 15 s after the lay: 81 rocks in 34 groups; the sum of their places (-1623.22, -8704.83); places code 8669395993039000781
+17:15:08.258 CW death: the world stands still; the line reads: You died (FORCED: killed by the gate).
+17:15:08.311 CWPROBE   ok   after dying, no key: the world stops as he falls: stopped 2.39 game seconds after the death (the old wake-up came at 2.5 s)
+17:15:08.370 CWPROBE   ok   after dying, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+17:15:10.374 CWPROBE   ok   after dying, no key: 2.0 real s after the line, the last of 106 readings before the restart began, with all those keys held from the fall's first frame: with all those keys held from its first frame: W and R were down 0.85 m of walking BEFORE the fall and stayed down; he lies 0.19 m from where he fell; his pack and hands read '4 things, slot -1, 0 in his hands' (before the fall '4 things, slot -1, 0 in his hands'); the game read a key down in 0 frames
+17:15:10.374 CWPROBE   ok   after dying, no key: W and F held from the fall: the one switch is on (keys dead True), the game reads W up and F up; 262 key events dropped so far
+17:15:10.375 CWPROBE   ok   after dying, no key: he lies dead: no search prompt and no case prompt of mine can show (the search aims at nothing, no case in reach). The HUD's other prompts are not tested
+17:15:10.376 CWPROBE   ok   after dying, no key: 2.0 real s after the line, the last of 106 readings before the restart began: the line still stands, the world stands (time scale 0), the old wake-up has not come (deaths counted 0, he lies 0.19 m from where he fell; wanted under 0.5)
+17:15:11.260 CW restart 1: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+17:15:11.598 ITEMS rig: 46 cells made, worker slowest cell 43271.4 ms, point calls 260 (5.7 a cell made, most in one cell 66), main thread most in a frame 3.57 ms at frame 8: asking 0.01 ms (dropped 0), made 8 things in 3.55 ms, slowest step 2.61 ms (edge_rock), new cell holder 0.00 ms, GC in the frame no, busy frames 56 (over 1 ms 14), slowest single step 2.61 ms (edge_rock), steps a GC ran in 0 (slowest 0.00 ms)
+17:15:11.731 Unloading 130 Unused Serialized files (Serialized files now loaded: 0)
+17:15:12.191 UnloadTime: 0.404000 ms
+17:15:55.844 WATER river surface from the field: 182829 nodes sampled, 116768 cells drawn, 5269 ms; open pools in the ice under 4 m 0 (8-way, ice all round; slivers under 4 m where a seam meets the bank 0, deepest 0.00 m); wet nodes not drawn 0; edge vertices over dry ground by 5 cm+ 0 (worst 0.00 m)
+17:15:55.850 BIOME valley seed 3: axis -139 deg, no pond, 2 oxbows, beaver yes, wind 185 deg; map 512x512 at 4 m in 14304 ms; Burned 14%, Side 72%, Spruce 5%, Open 2%, Wet 1%, River 0%, Ravine 0%, Water 5%
+17:15:55.850 TERRAIN seed 3: 1024x1024 points (1024 m at 0.5 m) generated in 21780 ms; ring 66 of 256 chunks drawn in 3827 ms; far land 76 tiles in 5298 ms
+17:15:57.556 Loaded scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity'
+17:15:57.848 Unloading 1146 unused Assets / (1.6 MB). Loaded Objects now: 9629.
+17:15:58.605 MOVE bound for the one scene (no course)
+17:15:58.606 DIG2 option A: cell 0.5 m, fine 0.500 m (owns ground False), 0 ops done again in 0 ms
+17:15:59.399 CW restart 1: the scene is in again after 48.1 s (35 static clears, 2 + 17 start-up methods run again)
+17:15:59.546 NIGHT-1 laid: camp (7.67, 10.79, -128.38), upwind (0.00, 0.00, 1.00), lighthouse (68.29, 17.16, -163.38), snags 0, stand 0, deadfall trees 0
+17:15:59.562 CW crash: this lay keeps the first lay's turn, 195 degrees; the ground as it lies now would have picked 195
+17:16:00.704 CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+17:16:03.213 CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+17:16:03.839 CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+17:16:03.869 CAMP planted: land side 0 deg, burnt 0/3, big trees 0/2 at  from the fire
+17:16:04.204 CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 15 boulders round (-10, -141), in frame 559, 0.02 s after the scene loaded
+17:16:12.616 CW drift look: 5 low banks outside (0.75 m high, 3 m wide) over 9 cells; 15 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+17:16:13.114 CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+17:16:14.216 CW drift look: 5 low banks outside (0.75 m high, 3 m wide) over 9 cells; 15 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+17:16:14.674 CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+17:16:14.770 CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+17:16:14.772 CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -127), in frame 560, 0.35 s after the scene loaded
+17:16:17.586 CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 194 allowed, 36 groups laid (86 rocks); refused: near the start 29, over 25 degrees 629, bare field 163, not seen by the Watcher 68, cover within 45 m 84, near water 34, something stands there 1 (last: snag 21 m); the rule took 2586 ms, all of it 2626 ms
+17:16:18.407 CW cursor: as the black lifts (restart 1 (by itself, 3.0 real seconds after the line came)): the cursor is locked again (locked when he fell or the key was pressed: True, the test panel open False); it reads None now
+17:16:21.808 CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (582 ms); counts: thin free 19968, wide free 19481, thin reach 19841, wide reach 19406, gap cells 0; pile cell thin 11045, wide 11045; grid from (19.00, -121.22)
+17:16:21.850 CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 10 cells; 15 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+17:16:22.727 CW gaps: 25 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+17:16:22.727 CW gaps: the last reading of this life, as the black lifts: restart 1 (by itself, 3.0 real seconds after the line came), 1.9 s after the scene loaded, him 41.1 m from his hull place: 1 cells more than the readings behind the black (25 in all). The rule is not read again in this life. His hull place (37.00, 11.05, -103.22), the hull fire (38.25, 11.05, -103.72), the pile (44.15, 12.30, -102.13)
+17:16:22.728 CW first picture: restart 1 (by itself, 3.0 real seconds after the line came): ready True; his hands NOT empty (has the rifle True, 7 gun renderers drawn on him, the gun script off False; a gate FORCED the rifle into his hands); felt 24.9; the fire beside him 23.51 kW
+17:16:22.729 CW restart 1: the black screen stayed 19.0 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.10 kW, his body there, the rifle in his hands, the fire beside him 23.51 kW)
+17:16:22.732 CW restart watch 0.0 s after the black went (frame +0): world rig ready True, crash laid True, hull night laid True, hull fire 9.10 kW, his body there, the rifle in his hands, the fire beside him 23.51 kW, felt 24.9, warmth 100.0, clock 20:02
+17:16:22.741 CW keys: live again at frame 580 (he lies False, the black up False)
+17:16:22.745 CWPROBE   ok   after dying, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came, by the restart's own word (set: 3; the gate saw it at 2.9 s); the scene was in 48.1 s later; why: by itself, 3.0 real seconds after the line came
+17:16:22.887 CWPROBE   ok   after dying, no key: the first picture after the black screen shows a ready world (world rig ready True, crash laid True, hull night laid True, hull fire 9.10 kW, his body there, the rifle in his hands, the fire beside him 23.49 kW); the black stayed 19.0 real s after the scene was in (the longest wait 45 s); the gauge's felt value at that picture 24.8
+17:16:22.888 CWPROBE   NOT CHECKED: after dying, no key: empty hands on the first picture. This gate has the rifle FORCED into his hands (7 gun renderers drawn on him, frame Rifle); the gate cw38 checks the empty hands
+17:16:25.249 CWPROBE still restart_seed3_1_first_picture_after_a_death: after dying, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 24.8. The camera's picture only: no HUD is in it
+17:16:25.249 CWPROBE   ok   after dying, no key: no test caption on his screen (the top line reads ''; 0 taken off in this world)
+17:16:25.249 CWPROBE   ok   after dying, no key: the pack has a stand-in picture for a magazine (1 pack views hooked)
+17:16:25.348 CW restart watch 2.6 s after the black went (frame +3): world rig ready True, crash laid True, hull night laid True, hull fire 9.08 kW, his body there, the rifle in his hands, the fire beside him 23.35 kW, felt 23.9, warmth 100.0, clock 20:03
+17:16:25.402 CWPROBE   ok   after dying, no key: W, R, F5, F9 (no Alt), F, 1, 2, 3, Space, Q, C, E, Tab, the left mouse button and the mouse moving (40 px a frame) held from the first frame of the fall (or from Alt+R) until the black lifted (the lift seen by the gate: True): as the black lifted he stood 0.00 m from where he stood after the first start, his camera turned 0.00 degrees from the first start's; 0 pieces of wood in his hands or dragged; the game read one of them down in 0 frames while the switch was on; 346 key and mouse events dropped. In batch the mouse cannot turn him anyway (no cursor lock): the turn is the window's to prove
+17:16:25.433 CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 320 m from the wake spot; 83 rocks stand
+17:16:25.435 CW restart watch 2.7 s after the black went (frame +4): world rig ready True, crash laid True, hull night laid True, hull fire 9.08 kW, his body there, the rifle in his hands, the fire beside him 23.26 kW, felt 23.2, warmth 100.0, clock 20:03
+17:16:25.561 CWPROBE   ok   after dying, no key: the cursor: read as locked at the moment he fell (1 reading), and as the black lifts the lock is asked for again with no click (asked True; the test panel open False). FORCED: 'locked' is the game's batch switch, a batch run has no cursor; it reads None. That the view then turns with no click is the office's to prove in a window
+17:16:25.562 CWPROBE   from the death line to the crash site laid and his body in the world: 77.2 real seconds (3 of them the line)
+17:16:27.292 CW restart watch 4.6 s after the black went (frame +25): world rig ready True, crash laid True, hull night laid True, hull fire 9.02 kW, his body there, the rifle in his hands, the fire beside him 22.72 kW, felt 19.9, warmth 100.0, clock 20:05
+17:16:27.482 CW cursor: 30 frames after the lift it reads None (NOT locked: in the Editor the Game view may need one click)
+17:16:29.251 CW restart watch 6.5 s after the black went (frame +70): world rig ready True, crash laid True, hull night laid True, hull fire 8.97 kW, his body there, the rifle in his hands, the fire beside him 24.02 kW, felt 18.5, warmth 100.0, clock 20:07
+17:16:30.733 CWPROBE   after the restart (after dying, no key): he stands 1.33 m from the wake spot; the clock 20:09; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 83 cover rocks, 83 wood pieces, start fire 6.4 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (7.67, 11.07, -130.38) turned 195.0 degrees, his hull place (37.00, -103.22), the hull fire (38.25, -103.72), the wood pile (44.15, -102.13), 9 fires; maze boulders out 15, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.0 s after the scene came in
+17:16:30.736 CWPROBE   ok   after dying, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+17:16:30.737 CWPROBE   ok   after dying, no key: the wreck lies exactly as before: turned 195.0 degrees (first 195.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+17:16:30.738 CWPROBE   ok   after dying, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+17:16:30.738 CWPROBE   ok   after dying, no key: the clock is at the world's start time (20:09; the first start read 20:09 at the same moment)
+17:16:30.739 CWPROBE   ok   after dying, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+17:16:30.739 CWPROBE   ok   after dying, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+17:16:30.740 CWPROBE   ok   after dying, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 83 for 83
+17:16:30.740 CWPROBE   ok   after dying, no key: the wood and the fire are fresh: 83 wood pieces for 83, the start fire 6.4 kW for 6.4
+17:16:30.741 CWPROBE   ok   after dying, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+17:16:30.741 CWPROBE   ok   after dying, no key: the maze and the rock bank are out again (15 boulders for 15; the bank taken out 1 times in this start)
+17:16:30.741 CWPROBE   ok   after dying, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+17:16:30.742 CWPROBE   ok   after dying, no key: the world runs (time scale 1, the death stop off)
+17:16:30.743 CWPROBE   ok   after dying, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.0 cm)
+17:16:31.092 CWPROBE   ok   after dying, no key: W moves him 0.2 m within 0.3 real s of the key going down, 8 s after the scene came in (wanted under 1.5 s; NOT pressed at the first picture itself: the gate compares the untouched snow first). FORCED after it: he is set back on his spot
+17:16:31.346 CW restart watch 8.6 s after the black went (frame +136): world rig ready True, crash laid True, hull night laid True, hull fire 8.91 kW, his body there, the rifle in his hands, the fire beside him 23.85 kW, felt 18.4, warmth 100.0, clock 20:10
+17:16:31.379 CWPROBE RESULT cw36 seed 3 (the restart part): PASS; 1 restarts in this Play
+17:16:31.593 CWPROBE === SLEEPER-1, seed 3: 3 places picked, 3 sleepers stand; he is kept alive and warm by the probe ===
+17:16:31.594 CWPROBE   SLEEPER-1 seed 3: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 0 m apart
+17:16:31.594 CWPROBE   place 1: 400 m from the crash (20 east, -400 north), +16 m in height; easy; steepest within 25 m on the game's ground 18.5 degrees; the straight way there: 10.0 degrees at its steepest, lake ice 10 m (CROSSES ICE); as listed
+17:16:31.595 CWPROBE   place 2: 434 m from the crash (210 east, 380 north), -10 m in height; easy; steepest within 25 m on the game's ground 15.6 degrees; the straight way there: 7.0 degrees at its steepest, lake ice 7 m (CROSSES ICE); as listed
+17:16:31.595 CWPROBE   place 3: 422 m from the crash (-40 east, 420 north), +33 m in height; NOT easy; steepest within 25 m on the game's ground 18.0 degrees; the straight way there: 25.0 degrees at its steepest, lake ice 7 m (CROSSES ICE); as listed
+17:16:31.596 CWPROBE   ok   3 places and as many sleepers (3 places, 3 sleepers)
+17:16:31.597 CWPROBE   place 1: the Watcher sees its ground; the eye is 2585 m off; nearest cover rock 184 m; bearing from the crash 177 degrees
+17:16:31.598 CWPROBE   ok   place 1: no cover rock within 28 m (nearest 184.4 m)
+17:16:31.599 CWPROBE   place 2: the Watcher sees its ground; the eye is 2552 m off; nearest cover rock 57 m; bearing from the crash 29 degrees
+17:16:31.600 CWPROBE   ok   place 2: no cover rock within 28 m (nearest 56.9 m)
+17:16:31.601 CWPROBE   place 3: the Watcher sees its ground; the eye is 2299 m off; nearest cover rock 52 m; bearing from the crash 355 degrees
+17:16:31.601 CWPROBE   ok   place 3: no cover rock within 28 m (nearest 52.4 m)
+17:16:31.632 CWPROBE   the rocks' rule refused 7 spots for standing within 28 m of a sleeper; 35 groups laid
+17:16:31.634 CWPROBE   ok   sleepers at least 150 m apart (nearest two 253 m)
+17:16:31.635 CWPROBE   ok   all 300 to 600 m from the crash, none within 150 m (nearest 400 m, farthest 434 m)
+17:16:31.635 CWPROBE   ok   36 rays to 25 m on the game's ground: nothing over 20 degrees (steepest 18.5; 0 moved, 0 failed)
+17:16:31.636 CWPROBE   ok   an easy place is among them (2 easy)
+17:16:31.636 CWPROBE   ok   the Watcher sees the ground of every place (0 unseen: there a sleeper's beat cannot bring the raid)
+17:16:33.240 CW restart watch 10.5 s after the black went (frame +199): world rig ready True, crash laid True, hull night laid True, hull fire 8.85 kW, his body there, the rifle in his hands, the fire beside him 23.67 kW, felt 18.3, warmth 100.0, clock 20:12
+17:16:34.663 CWPROBE   ok   before any raid the one swarm rig's map is round the crash (it is 0 m from it; given back 1 time(s); stepped aside 0)
+17:16:34.664 CWPROBE   ok   one swarm rig in the crash world (1)
+17:16:38.534 CRASHWATCH cover rocks settled 15 s after the lay: 83 rocks in 35 groups; the sum of their places (-2297.26, -9439.67); places code 2756511596501805070
+17:17:37.805 CWPROBE --- sleeper 1 (easy): the patrol has 3 alive at the crash when he goes there (he is put there by the probe: the walk is not tested here) ---
+17:18:03.898 CWPROBE   ok   near him the sleeper is set on the snow and its fire laid (19 pieces; 1 sleeper(s) seated)
+17:18:06.776 CWPROBE   wood: 11 of the land's dead trees within 150 m are now trees he can fell (0 wait for the fine ground to reach them); in the axe's list within 150 m: 11; the nearest 35 m from the sleeper; drawn copies hidden 11
+17:18:06.777 CWPROBE   ok   at least 3 trees he can fell within 150 m, one within 60 m (11; nearest 35 m). Felling one and carrying the wood is NOT tested here
+17:18:06.778 CWPROBE   the block stands 0.10 m into the snow; the fire spot is +0.00 m against the block's foot; snow there 0.35 m deep; it is 21:37
+17:18:06.948 CWPROBE still sleeper_seed3_sleeper1_1_as_found: the sleeper as he finds it: the raider coder's grey boxes, the fire laid, the log pile
+17:18:09.012 CWPROBE   the laid fire: 4 twigs and 3 logs within 1.2 m of the spot; a twig lies at most 0.02 m off the snow's surface
+17:18:09.015 CWPROBE   lighting the 4 twigs with a flame: Lit Lit Lit Lit 
+17:19:31.731 CWPROBE   75 s of its own fire: 0 s: 4 flame, 0 ember, face 0 C, thaw 0.000; 15 s: 22 flame, 0 ember, face 69 C, thaw 0.117; 30 s: 22 flame, 0 ember, face 69 C, thaw 0.242; 45 s: 22 flame, 0 ember, face 68 C, thaw 0.367; 60 s: 22 flame, 0 ember, face 68 C, thaw 0.492; 
+17:19:31.732 CWPROBE   lit 100% of the time (first 0.1 s, last 75.0 s); warmest at the face 69 C (the thaw needs over 10, full at 40); thaw 0.000 -> 0.617; pulses 4; gaze calls taken 1 of 4 beats
+17:19:31.734 CWPROBE   ok   its fire catches from a flame under the crash world's fire rules
+17:19:31.735 CWPROBE   ok   its own fire thaws it (thaw 0.617 after 75 s; at this rate the full thaw would take 2.0 minutes against 2.0 at full warmth)
+17:19:32.103 CWPROBE still sleeper_seed3_sleeper1_2_its_fire: its own fire 75 s after lighting, face 68 C
+17:19:32.651 CWPROBE --- the raid: thaw FORCED warm (80 C at the face) from here; raid switch on; the swarm's set speed 2.0 to 2.3 m/s ---
+17:19:32.700 CWPROBE   ok   the sleeper's beat calls the gaze, found starts the raid clock at this sleeper (0.0 s after the fire counted as lit; found 0)
+17:19:33.046 CWPROBE   ok   the patrol stepped aside: body health 20 (20 Dec: 20), bite 14 (the patrol's was 8), hunt tickets 12, bite tickets 3; the map is round the sleeper (0 m off)
+17:19:33.047 CWPROBE   ok   the 20 Dec numbers on the sleeper: thaw 120 s, at most 40 alive, 1 breaker
+17:19:52.562 CWPROBE still sleeper_seed3_sleeper1_3_the_raid: FORCED: thaw warmth 80 C. The raid at wave 5, 31 machines alive, thaw 0.79
+17:21:37.647 CWPROBE   waves sent 9 of 9 in 125 s (made/wanted: 2/2 3/3 5/5 8/8 10/10 9/12 0/13 14/15 0/16 ); 51 of 84 machines made; most alive at once 40; a wall breaker: 1; thaw 1.00 (thawed)
+17:21:37.648 CWPROBE   born 40 to 55 m out: steepest ground at a birth place 23 degrees, the most height against the fire 11.5 m
+17:21:37.649 CWPROBE   50 of 51 reached the fire or him; time from birth: quickest 0.0 s, middle 27.7 s, slowest 40.9 s; straight-line pace: middle 1.6 m/s, slowest 1.0 m/s
+17:21:37.650 CWPROBE   stood still 6 s more than 16 m from the fire: 2; alive over 30 s and never arrived: 1
+17:21:37.682 CWPROBE     one stood still 6 s, 20 m from the fire, on 11 degrees, +2.4 m against the fire, snow 0.3 m deep
+17:21:37.683 CWPROBE     one stood still 6 s, 20 m from the fire, on 11 degrees, +2.3 m against the fire, snow 0.3 m deep
+17:21:37.684 CWPROBE   ok   the clock sent its waves (9 of 9)
+17:21:37.684 CWPROBE   ok   the waves found places to be born (51 of 84; short only by the cap of 40 alive)
+17:21:37.685 CWPROBE   ok   at least 85% of the machines reach the fire or him (50 of 51)
+17:21:37.686 CWPROBE   ok   at most 10% stand still 6 s more than 16 m from the fire (2 of 51)
+17:21:37.687 CWPROBE   the patrol's own machines meanwhile: 3 alive, the farthest 404 m from the wake spot (they are not steered while the raid is on)
+17:21:37.890 CWPROBE still sleeper_seed3_sleeper1_4_end: FORCED: thaw warmth 80 C. After the raid's waves, 40 alive, thaw 1.00
+17:21:38.526 CWPROBE RESULT cw29 seed 3: PASS
+17:21:38.548 CWPROBE   FORCED, before the death (after dying at the end of the thaw and the raid, no key): he stands 362.33 m from the wake spot; the clock 01:40; warmth 98.9, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 83 cover rocks, 50 wood pieces, start fire 0.0 kW; machines alive 40; the gaze Locked; the patrol's clock 284 s since he woke, 0 held; the wreck at (7.67, 11.07, -130.38) turned 195.0 degrees, his hull place (37.00, -103.22), the hull fire (38.25, -103.72), the wood pile (44.15, -102.13), 9 fires; maze boulders out 15, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 2 camera, 1 listener; 283.7 s after the scene came in
+17:21:39.392 CW keys: dead at frame 12811 (he lies False, the black up False)
+17:21:41.605 CW death: the world stands still; the line reads: You died (FORCED: killed by the gate).
+17:21:41.623 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the world stops as he falls: stopped 2.22 game seconds after the death (the old wake-up came at 2.5 s)
+17:21:41.661 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: one plain line, no key asked: "You died (FORCED: killed by the gate)."
+17:21:43.666 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: 2.0 real s after the line, the last of 128 readings before the restart began, with all those keys held from the fall's first frame: with all those keys held from its first frame: W and R were down 1.42 m of walking BEFORE the fall and stayed down; he lies 0.12 m from where he fell; his pack and hands read '4 things, slot -1, 0 in his hands' (before the fall '4 things, slot -1, 0 in his hands'); the game read a key down in 0 frames
+17:21:43.667 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: W and F held from the fall: the one switch is on (keys dead True), the game reads W up and F up; 438 key events dropped so far
+17:21:43.668 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: he lies dead: no search prompt and no case prompt of mine can show (the search aims at nothing, no case in reach). The HUD's other prompts are not tested
+17:21:43.669 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: 2.0 real s after the line, the last of 128 readings before the restart began: the line still stands, the world stands (time scale 0), the old wake-up has not come (deaths counted 0, he lies 0.12 m from where he fell; wanted under 0.5)
+17:21:44.597 CW restart 2: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+17:21:44.634 ITEMS rig: 81 cells made, worker slowest cell 2642.3 ms, point calls 450 (5.6 a cell made, most in one cell 66), main thread most in a frame 22.67 ms at frame 5412: asking 22.67 ms (dropped 0), made 0 things in 0.00 ms, slowest step 0.00 ms (-), new cell holder 0.00 ms, GC in the frame no, busy frames 385 (over 1 ms 31), slowest single step 1.57 ms (reeds), steps a GC ran in 0 (slowest 0.00 ms)
+17:21:44.772 Unloading 59 Unused Serialized files (Serialized files now loaded: 0)
+17:21:44.960 UnloadTime: 1.054700 ms
+17:22:08.439 WATER river surface from the field: 182829 nodes sampled, 116768 cells drawn, 2394 ms; open pools in the ice under 4 m 0 (8-way, ice all round; slivers under 4 m where a seam meets the bank 0, deepest 0.00 m); wet nodes not drawn 0; edge vertices over dry ground by 5 cm+ 0 (worst 0.00 m)
+17:22:08.449 BIOME valley seed 3: axis -139 deg, no pond, 2 oxbows, beaver yes, wind 185 deg; map 512x512 at 4 m in 12501 ms; Burned 14%, Side 72%, Spruce 5%, Open 2%, Wet 1%, River 0%, Ravine 0%, Water 5%
+17:22:08.450 TERRAIN seed 3: 1024x1024 points (1024 m at 0.5 m) generated in 16808 ms; ring 66 of 256 chunks drawn in 709 ms; far land 76 tiles in 1385 ms
+17:22:08.553 Loaded scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity'
+17:22:08.585 Unloading 1228 unused Assets / (18.7 MB). Loaded Objects now: 9808.
+17:22:09.364 MOVE bound for the one scene (no course)
+17:22:09.365 DIG2 option A: cell 0.5 m, fine 0.500 m (owns ground False), 0 ops done again in 0 ms
+17:22:12.187 CW restart 2: the scene is in again after 27.6 s (35 static clears, 2 + 17 start-up methods run again)
+17:22:12.394 NIGHT-1 laid: camp (7.67, 10.79, -128.38), upwind (0.00, 0.00, 1.00), lighthouse (68.29, 17.16, -163.38), snags 0, stand 0, deadfall trees 0
+17:22:12.422 CW crash: this lay keeps the first lay's turn, 195 degrees; the ground as it lies now would have picked 195
+17:22:12.764 CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+17:22:17.407 CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+17:22:19.847 CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+17:22:19.872 CAMP planted: land side 0 deg, burnt 0/3, big trees 0/2 at  from the fire
+17:22:20.394 CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 15 boulders round (-10, -141), in frame 13102, 0.02 s after the scene loaded
+17:23:05.756 CW drift look: 5 low banks outside (0.75 m high, 3 m wide) over 9 cells; 15 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+17:23:08.364 CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+17:23:15.608 CW drift look: 5 low banks outside (0.75 m high, 3 m wide) over 9 cells; 15 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+17:23:16.275 CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+17:23:19.722 CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+17:23:19.725 CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -127), in frame 13103, 0.35 s after the scene loaded
+17:23:19.733 CW restart 2: not ready after 45 s; the black stays and waits (world rig ready True, crash laid True, hull night laid True, hull fire 9.14 kW, his body there, the rifle not handed out yet, the fire beside him 22.32 kW)
+17:23:26.826 CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 194 allowed, 36 groups laid (86 rocks); refused: near the start 29, over 25 degrees 629, bare field 163, not seen by the Watcher 68, cover within 45 m 84, near water 34, something stands there 1 (last: snag 21 m); the rule took 3287 ms, all of it 3339 ms
+17:23:30.913 CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 320 m from the wake spot; 83 rocks stand
+17:23:32.446 CW gaps late (1): 1 gap cells opened after the lay, 3.4 s after the scene loaded; the things beside them: charred stump 26 cm x 0.3 m, PLUG_snow. NOT closed, only listed (closing them late was tried once with the drift's collider still on, which itself shut his way on seed 2; not tried again since)
+17:23:32.593 CW cursor: as the black lifts (restart 2 (by itself, 3.0 real seconds after the line came)): the cursor is locked again (locked when he fell or the key was pressed: True, the test panel open False); it reads None now
+17:23:42.800 CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 0 cells filled so far in this life; 0.0 m2 left (457 ms); counts: thin free 19968, wide free 19481, thin reach 19841, wide reach 19406, gap cells 0; pile cell thin 11045, wide 11045; grid from (19.00, -121.22)
+17:23:43.079 CW drift look: 6 low banks outside (0.75 m high, 3 m wide) over 10 cells; 15 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+17:23:44.583 CW gaps: 25 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+17:23:44.583 CW gaps: the last reading of this life, as the black lifts: restart 2 (by itself, 3.0 real seconds after the line came), 3.8 s after the scene loaded, him 41.1 m from his hull place: 1 cells more than the readings behind the black (25 in all). The rule is not read again in this life. His hull place (37.00, 11.05, -103.22), the hull fire (38.25, 11.05, -103.72), the pile (44.15, 12.30, -102.13)
+17:23:44.585 CW first picture: restart 2 (by itself, 3.0 real seconds after the line came): ready True; his hands NOT empty (has the rifle True, 7 gun renderers drawn on him, the gun script off False; a gate FORCED the rifle into his hands); felt 21.3; the fire beside him 23.09 kW
+17:23:44.585 CW restart 2: the black screen stayed 80.4 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.07 kW, his body there, the rifle in his hands, the fire beside him 23.09 kW)
+17:23:44.605 CW restart watch 0.0 s after the black went (frame +0): world rig ready True, crash laid True, hull night laid True, hull fire 9.07 kW, his body there, the rifle in his hands, the fire beside him 23.09 kW, felt 21.3, warmth 100.0, clock 20:04
+17:23:44.631 CW keys: live again at frame 13123 (he lies False, the black up False)
+17:23:44.634 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: NO KEY pressed: the restart began by itself 3.0 real seconds after the line came, by the restart's own word (set: 3; the gate saw it at 2.9 s); the scene was in 27.6 s later; why: by itself, 3.0 real seconds after the line came
+17:23:44.738 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the first picture after the black screen shows a ready world (world rig ready True, crash laid True, hull night laid True, hull fire 9.06 kW, his body there, the rifle in his hands, the fire beside him 22.97 kW); the black stayed 80.4 real s after the scene was in (the longest wait 45 s); the gauge's felt value at that picture 21.1
+17:23:44.740 CWPROBE   NOT CHECKED: after dying at the end of the thaw and the raid, no key: empty hands on the first picture. This gate has the rifle FORCED into his hands (7 gun renderers drawn on him, frame Rifle); the gate cw38 checks the empty hands
+17:23:45.034 CWPROBE still restart_seed3_1_first_picture_after_a_death: after dying at the end of the thaw and the raid, no key: his own camera on the first frame after the black screen went, nothing moved or set; felt 21.1. The camera's picture only: no HUD is in it
+17:23:45.035 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: no test caption on his screen (the top line reads ''; 0 taken off in this world)
+17:23:45.036 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the pack has a stand-in picture for a magazine (1 pack views hooked)
+17:23:45.089 CW restart watch 0.5 s after the black went (frame +3): world rig ready True, crash laid True, hull night laid True, hull fire 9.05 kW, his body there, the rifle in his hands, the fire beside him 22.84 kW, felt 20.3, warmth 100.0, clock 20:05
+17:23:45.123 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: W, R, F5, F9 (no Alt), F, 1, 2, 3, Space, Q, C, E, Tab, the left mouse button and the mouse moving (40 px a frame) held from the first frame of the fall (or from Alt+R) until the black lifted (the lift seen by the gate: True): as the black lifted he stood 0.00 m from where he stood after the first start, his camera turned 0.00 degrees from the first start's; 0 pieces of wood in his hands or dragged; the game read one of them down in 0 frames while the switch was on; 570 key and mouse events dropped. In batch the mouse cannot turn him anyway (no cursor lock): the turn is the window's to prove
+17:23:45.149 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the cursor: read as locked at the moment he fell (1 reading), and as the black lifts the lock is asked for again with no click (asked True; the test panel open False). FORCED: 'locked' is the game's batch switch, a batch run has no cursor; it reads None. That the view then turns with no click is the office's to prove in a window
+17:23:45.150 CWPROBE   from the death line to the crash site laid and his body in the world: 123.5 real seconds (3 of them the line)
+17:23:46.182 CW restart watch 1.6 s after the black went (frame +9): world rig ready True, crash laid True, hull night laid True, hull fire 9.04 kW, his body there, the rifle in his hands, the fire beside him 22.72 kW, felt 19.5, warmth 100.0, clock 20:06
+17:23:46.259 CW restart watch 1.7 s after the black went (frame +10): world rig ready True, crash laid True, hull night laid True, hull fire 9.03 kW, his body there, the rifle in his hands, the fire beside him 22.66 kW, felt 19.1, warmth 100.0, clock 20:06
+17:23:46.591 CW restart watch 2.0 s after the black went (frame +27): world rig ready True, crash laid True, hull night laid True, hull fire 9.02 kW, his body there, the rifle in his hands, the fire beside him 22.57 kW, felt 18.7, warmth 100.0, clock 20:06
+17:23:48.606 CW restart watch 4.0 s after the black went (frame +28): world rig ready True, crash laid True, hull night laid True, hull fire 9.02 kW, his body there, the rifle in his hands, the fire beside him 22.57 kW, felt 18.7, warmth 100.0, clock 20:06
+17:23:48.712 CW cursor: 30 frames after the lift it reads None (NOT locked: in the Editor the Game view may need one click)
+17:23:50.737 CW restart watch 6.2 s after the black went (frame +74): world rig ready True, crash laid True, hull night laid True, hull fire 8.98 kW, his body there, the rifle in his hands, the fire beside him 24.05 kW, felt 18.5, warmth 100.0, clock 20:08
+17:23:51.652 CWPROBE   after the restart (after dying at the end of the thaw and the raid, no key): he stands 1.33 m from the wake spot; the clock 20:10; warmth 100.0, health 100.0, deaths 0; pack 4 things (1 magazine, 3 matches); 3 sleepers, 83 cover rocks, 83 wood pieces, start fire 6.4 kW; machines alive 0; the gaze Wandering; the patrol's clock 8 s since he woke, 0 held; the wreck at (7.67, 11.07, -130.38) turned 195.0 degrees, his hull place (37.00, -103.22), the hull fire (38.25, -103.72), the wood pile (44.15, -102.13), 9 fires; maze boulders out 15, rock bank out 1; in the scene: 1 world rig, 1 crash rig, 1 gaze, 1 cold body, 1 camera, 1 listener; 8.4 s after the scene came in
+17:23:51.653 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: he is back where he woke at the first start (0.00 m from it; the wake spot itself moved 0.00 m; he wakes 1.33 m from that spot, at the first start 1.33 m)
+17:23:51.654 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the wreck lies exactly as before: turned 195.0 degrees (first 195.0), moved 0.000 m; his hull place moved 0.000 m, the hull fire 0.000 m, the wood pile 0.000 m, the 9 fires (first 9) at most 0.000 m
+17:23:51.655 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the world's sound is whole: the sound player's world factor 1.00, the gun-and-machine factor 1.00, low-pass none
+17:23:51.655 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the clock is at the world's start time (20:10; the first start read 20:09 at the same moment)
+17:23:51.656 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: warmth 100.0 and health 100.0 as at the first start (100.0, 100.0); deaths counted 0
+17:23:51.657 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the pack is as at the first start (4 things: 1 magazine, 3 matches; first 4: 1 magazine, 3 matches)
+17:23:51.657 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the same world: 3 sleepers for 3, moved at most 0.00 m; cover rocks 83 for 83
+17:23:51.658 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the wood and the fire are fresh: 83 wood pieces for 83, the start fire 6.4 kW for 6.4
+17:23:51.658 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: no machine walks (0 alive), the gaze is Wandering (first Wandering), the patrol's clock starts again (8 s since he woke; first 8 s)
+17:23:51.658 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the maze and the rock bank are out again (15 boulders for 15; the bank taken out 1 times in this start)
+17:23:51.659 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: nothing is doubled: 1 world rig, 1 crash rig, 1 gaze (first 1), 1 cold body, 1 cameras (first 1), 1 listeners (first 1)
+17:23:51.659 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: the world runs (time scale 1, the death stop off)
+17:23:51.660 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: no old prints or packed trail: the snow top on the strip he walked reads as at the first start (0 of 252 cells differ by more than 2 cm, the most 0.0 cm)
+17:23:51.908 CWPROBE   ok   after dying at the end of the thaw and the raid, no key: W moves him 0.2 m within 0.2 real s of the key going down, 9 s after the scene came in (wanted under 1.5 s; NOT pressed at the first picture itself: the gate compares the untouched snow first). FORCED after it: he is set back on his spot
+17:23:51.947 CWPROBE RESULT cw36 seed 3, the whole gate (die, Alt+R, a fresh start, then the thaw, the lock and the raid in the restarted world): PASS
+17:23:51.949 CWPROBE seed 3 done, exit 0
+17:23:52.925 ITEMS rig: 20 cells made, worker slowest cell 32978.7 ms, point calls 201 (10.1 a cell made, most in one cell 66), main thread most in a frame 1373.54 ms at frame 13103: asking 0.00 ms (dropped 0), made 7 things in 1373.47 ms, slowest step 1372.99 ms (cobble), new cell holder 0.00 ms, GC in the frame no, busy frames 40 (over 1 ms 12), slowest single step 1372.99 ms (cobble), steps a GC ran in 0 (slowest 0.00 ms)
