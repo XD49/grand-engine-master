@@ -105,6 +105,8 @@ namespace GE.Survival.Loop.EditorTools
             var wsT = System.Type.GetType("GE.Survival.Camp.WindShelter, GE.Survival.Camp"); var campSet = UnityEditor.AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Survival/Camp/Settings/CampSettings.asset");
             if (wsT == null || !campSet) { Check(false, "the camp's wind rule (Camp/WindShelter) or its settings were not found"); Done(); yield break; }
             var ws = rig.GetComponent(wsT) ?? rig.gameObject.AddComponent(wsT); wsT.GetField("settings").SetValue(ws, campSet);
+            // the camp also makes wood last longer (CampRig sets it in the game; the Playground has no camp and burns it x1): the game's own number, so a stick here lasts as long as his
+            float lasts0 = rig.Fire.fuelLastsMul; rig.Fire.fuelLastsMul = (float)campSet.GetType().GetField("fuelLastsMul").GetValue(campSet); Debug.Log($"LOOPC FIRE-STICK settings: wood lasts x{rig.Fire.fuelLastsMul:0.0} (the Playground's own: x{lasts0:0.0}), burn speed x{rig.Fire.burnSpeed:0.0}, wind eats x(1 + {(ws as MonoBehaviour ? rig.Fire.windEatPerMs : 0f):0.00} per m/s) so far"); Check(rig.W.Set.fuelLastsMul > 1.5f, $"wood lasts as in the game, x{rig.W.Set.fuelLastsMul:0.0}");
             float snowCmH = sn.Settings.weather.Get(GE.Survival.Snow.WeatherKind.Snowfall).fallCmPerHour;
             void HoldWind(float ms, bool snow)
             {

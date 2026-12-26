@@ -19,7 +19,7 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    | wood | the camp's logs and the gate's sticks | wreck wood, branches, what he finds |
 
    So **0.92 and 35 % were fitted to five fires whose wood burns three times as fast as the game's.** Whether they hold at x3 is not known.
-   The five new runs have to be made at x3. Joins happened in every FIRE-STATUS and flicker log that was looked at (1 to 5 a run,
+   The five new runs have to be made at x3. The small-fires gate now sets x3 itself, from the camp's settings; its first run was at x1. Joins happened in every FIRE-STATUS and flicker log that was looked at (1 to 5 a run,
    the first always 6 pieces into 3 bundles).
    The night walks run in Survival_Loop, so they do have the game's values.
 1. **One small fire was counted about 60 % too long.** Night walk, 01:25: a stick was fed, the count said 208 s, the flames were gone after
@@ -50,9 +50,9 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    one fire): **the logs settle by 2 to 9 cm.** Counted again with the wood lying as it lay a second before, the jump is gone (within 1 s); with
    the old wind, or the old state of the wood, it stays. So it is the fire's own rule, very touchy to how logs lie, and not a fault in the count's inputs.
    With dawn just inside those jumps the words would turn twice (a band of 140 s of dawns; worst case back in 3 s); at the dawn shown they turned 0 times.
-   Not proved for a gusty night. No more runs for it now (Lead). `facts/flicker_cause_run1.txt`, `run2.txt`.
-10. **The 70 frames without words and the 0.6 s of "Catching." did not come back** in these two runs, so their cause is still open.
-    Each run looked at only one long burn; the third look, at a fire near 1 kW, never ran because its count was 0 s.
+   Not proved for a gusty night. No more runs for it now (Lead). `facts/flicker_cause_run1.txt` (one run; a second is under way).
+10. **The 70 frames without words and the 0.6 s of "Catching." did not come back** in that run, so their cause is still open.
+    Its third look, at a fire near 1 kW, never ran because its count was 0 s.
 
 ## The five runs (19c2117a0, share 0.95, limits then 10 % long, 30 % short)
 
