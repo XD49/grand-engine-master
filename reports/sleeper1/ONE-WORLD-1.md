@@ -1003,3 +1003,40 @@ Why: my stop counted 2.2 s on my own clock, which began a frame or two after his
 Mend 8 (branch survival/sleeper-1-mend8, CrashWatchRestart.cs only): the stop reads his fall's own clock (ColdBody's private dieT, read by reflection, never written; ColdBody is not edited), and while he falls no frame counts for more than 0.1 game s; the engine's own limit is put back as the world stops. The seen fall stays 2.2 s. No balance number changed.
 
 Mend 8's gate (992426945 the mend, 882317b0d the gate; files mend8_death_seed{1,2,3}_timed.txt, clock times kept): thaw-raid-death-restart on seeds 1, 2 and 3, two deaths each. FORCED: the gate sleeps 0.5 real s in every frame of the fall from 1.2 game s on (10 frames), the loaded PC that broke it. All six deaths: the world stops at 2.20 to 2.23 s of his fall's own clock, before 2.5; no frame of the fall counts for more than 0.100 game s; deaths counted 0; the engine's own frame limit is back (0.333 s). 78 of 78 checks on each seed, 0 exceptions. Other Unity worked on the PC in all three.
+
+### Mends 7 and 8 are in (origin/survival/sleeper-1 = 395e1f927), the seed 1 gates on the join, and the notes on mend 8
+
+Both joins were passed by the Checker with notes (CHECK.md on main 3148162b0 and afd75242d).
+
+The seed 1 gates were run ONCE, on the mend 8 code (the mend 7 join plus the one change in CrashWatchRestart.cs), not on the mend 7 join's own tree; the Lead ruled that fine. Files join8_*_seed1.txt:
+
+| gate | result |
+|---|---|
+| first black (-cw38 -cwFirstBlack), on the committed gate | PASS, 4 of 4 |
+| night (-cw34) | PASS, 6 of 6 |
+| rifle (-cw31 -cw38 -cw19) | PASS, 20 of 20 |
+| sound (-cw31 -cw39 -cw19) | PASS, 20 of 20 |
+| gaps (-cw31 -cw44 -cw19) | PASS, 4 of 4 |
+| axe (-cw19) | 1 RED of 20: the dive strike was not staged |
+| thaw-raid-death-restart (-cw29 -cw36 -cw19), seeds 1 to 3 | PASS, 78 of 78 each |
+
+Exceptions: 0 in each, but the night run's log has 2 lines with "Exception" from Unity's script compiler service (Grpc, "The request stream was aborted") while it compiled. Not the game's.
+
+The red axe line (join8_cw19_red_dive_not_staged_seed1.txt): in this run no strike came due at all in 2.4 s. The dive came 0.23 s after the swing began (0.05 to 0.09 s in the four green runs), the frames were long, and the strike's moment passed while he was still in the air, before the gate's wood lay in reach. Nothing landed on the wood (the wood rule counted 0). So the game did what the rule asks, and the gate could not show the swallow. The gate now prints that case as NOT STAGED (not a pass of the swallow, not a red line) and stays red for a strike that lands. This is the Checker's note 5 on mend 7 from the other side: the gate does not stage a strike in the air.
+
+The Checker's notes on mend 8, answered:
+
+1. Right: the fall back was NOT safe. My own count can begin up to 0.67 s late and the fall back took off 0.25 s, so with the field renamed the stop could come at 2.6 to 2.7 s, after the old wake-up. Changed (the Lead's condition too): no silent fall back. With no clock to read, one error line goes to the log ("ColdBody's fall clock ... was NOT FOUND") and the world stops the moment he falls. He would lose the sight of his fall, never his pack.
+2. The gate now ASKS for "the clock was read: True"; a rename turns it red.
+3. The forced long frames begin 1.2 game s after the death. A long frame in the fall's first moment was not forced.
+4. Two clocks for the black, and I mixed them. The game's own line ("the black screen stayed N real s more") counts from "the scene is in again" to the lift's decision. My tables counted from "the scene is in again" to that line's clock time in the log, which is written about 20 frames later, after the ready frames and the lift's own work. So run 4, restart 1 is 124.6 s by the game's line and 146.2 s by the log's clock; run 1, restart 1 is 28.6 and 34.0. The game's line is the one that says how long he looks at black; the tables above use the log's clock and read 5 to 22 s long.
+
+OWED after he has played: a read-only fall clock in ColdBody (not my file), in place of the reflection.
+
+Whether another Unity ran during the three mend 8 runs (loads 13.8 to 16.3 s, first blacks 24.8 to 34.3 s): YES in all three. Seed 3: one, about 750 CPU s meanwhile. Seed 1: two, about 860 s together. Seed 2: two, about 1300 s together. So those fast loads were NOT on a quiet PC either, and the long loads do not simply follow the other processes' CPU.
+
+The two silent steps of the black, what they do:
+
+- Step 1 (12.5 to 66.1 s): inside the scene load, before any of the world's lines. The terrain (1024 x 1024 points), the biome map (512 x 512) and the river surface are made there; their own counts are printed together at its end. Not my code.
+- Step 2 (5.5 s in a fast run, 12 to 61 s in the slow ones): ONE frame of my own crash-site lay, between "the boulder maze is taken out" and "CW drift look": the hull night lay and the gap rule's sweeps round his hull place.
+- A sign of life: neither can show one as built. Each is one stretch on the main thread, and nothing is drawn meanwhile; the black and its words stand still. It would need the work spread over frames (step 2 is mine and could be) or moved off the main thread (step 1). Nothing is built for it.
