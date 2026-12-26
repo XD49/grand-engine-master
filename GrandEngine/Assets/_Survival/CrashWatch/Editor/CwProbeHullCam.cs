@@ -90,7 +90,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static string AimTrace(string when, FollowCamera fc, Walker pl)
         {
             var ct = fc.Cam.transform; var head = pl.transform.position + Vector3.up * 1.6f; var d = ct.position - head; bool wall = CamLine(head, ct.position, pl, out var hw, 0.02f);
-            return $"    trace {Time.time:0.00} {when}: the camera {d.magnitude:0.00} m from his head, {Vector3.Dot(d, ct.right):0.00} m to its right of him, {Vector3.Dot(d, Vector3.up):0.00} m over his head; view angle {fc.Cam.fieldOfView:0}; shoulder {(fc.RoomSideNow < 0f ? "LEFT" : "right")} ({fc.RoomSideNow:0.00}); room {fc.RoomNow:0.00}; roof {fc.RoofNow}; a wall between: {(wall ? hw.collider.name + " at " + hw.distance.ToString("0.00") + " m from his head" : "none")}";
+            var pp = pl.transform.position; return $"    trace {Time.time:0.00} {when}: he at ({pp.x:0.000}, {pp.y:0.000}, {pp.z:0.000}) facing {pl.transform.eulerAngles.y:0.0}, view {fc.Yaw:0.0}/{fc.Pitch:0.0}; the camera {d.magnitude:0.00} m from his head, {Vector3.Dot(d, ct.right):0.00} m to its right of him, {Vector3.Dot(d, Vector3.up):0.00} m over his head; view angle {fc.Cam.fieldOfView:0}; shoulder {(fc.RoomSideNow < 0f ? "LEFT" : "right")} ({fc.RoomSideNow:0.00}); room {fc.RoomNow:0.00}; roof {fc.RoofNow}; a wall between: {(wall ? hw.collider.name + " at " + hw.distance.ToString("0.00") + " m from his head" : "none")}";
         }
         // round 7 (the Lead 27 December): his camera while he stands close against the snow bank in the hull's mouth, where he stops on seed 1. No key is held; the hang is Coder 6's
         static IEnumerator HullCamBank(Vector3 hb, float yawF, float p0)

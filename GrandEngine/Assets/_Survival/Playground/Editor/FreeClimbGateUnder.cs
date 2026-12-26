@@ -20,6 +20,7 @@ namespace GE.Survival.Playground.EditorTools
             if (!only.Split(',').Contains("under")) yield break;
             var cam = H.Camera; Log($"-- his camera under the overhang rock (part under): the room rule on: {cam.Clip != null && cam.Clip.roomOn}, a roof counts up to {(cam.Clip != null ? cam.Clip.roomRoofM : 0f):0.0} m over his feet; 8 turns (0 = facing the rock, 180 = his back to it), standing 2.5 s, then Space and 2.5 s more");
             if (cam.Clip == null) { Fail("under: no clip part on the camera"); yield break; }
+            bool keep0 = cam.Clip.roomKeepIn; if (only.Split(',').Contains("nokeep")) { cam.Clip.roomKeepIn = false; Log("   SWITCH: roomKeepIn off for this run (round 2's form: the camera is not held under the roof)"); }
             var foot = PlaygroundFreeClimb.OverhangFoot; int wallTurns = 0, n = 0; float wallMax = 0f;
             foreach (var (where, back) in new[] { ("0.4 m from the rock, under the overhang", 0.4f), ("0.9 m from the rock, under its lip", 0.9f), ("2.5 m from the rock, in the open", 2.5f) })
                 for (int k = 0; k < 8; k++)
@@ -35,7 +36,7 @@ namespace GE.Survival.Playground.EditorTools
                         {
                             yield return null; fr++; float dt = Time.deltaTime; if (cam.RoofNow) roofFr++; room = Mathf.Max(room, cam.RoomNow); if (F.OnWall) onWall++;
                             if (UnderWall(out var nm)) { wallFr++; tw += dt; wn = nm; } if (F.Through > 0) { thruFr++; tt += dt; }
-                            if (roofOver && !Physics.Raycast(cam.Cam.transform.position, Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore)) camOut++;
+                            if (!Physics.Raycast(cam.Cam.transform.position, Vector3.up, 8f, ~0, QueryTriggerInteraction.Ignore)) camOut++;
                             rise = Mathf.Max(rise, H.Player.transform.position.y - y0); camD = (cam.Cam.transform.position - (H.Player.transform.position + Vector3.up * 1.6f)).magnitude;
                         }
                         line += $" {(pass == 0 ? "standing" : "after Space")} ({fr} frames): the camera says a roof in {roofFr}, the room rule at the most {room:0.00}, a wall between his head and the camera for {tw:0.00} s{(wn != "" ? " (" + wn + ")" : "")}, something looked through for {tt:0.00} s, the camera with no rock over it in {camOut} frames, the camera {camD:0.00} m from his head at the end{(pass == 1 ? $", he rose {rise:0.00} m, on the wall in {onWall} frames ({F.Note})" : "")};";
@@ -43,6 +44,7 @@ namespace GE.Survival.Playground.EditorTools
                     }
                     Log(line); if (F.OnWall) { Tap(Key.LeftCtrl); yield return Go(1f); }
                 }
+            cam.Clip.roomKeepIn = keep0;
             Log($"   under, in all: a wall between his head and the camera in {wallTurns} of {n} readings, the longest {wallMax:0.00} s");
             if (wallTurns > 0) Fail($"under the overhang: a wall between his head and the camera in {wallTurns} of {n} readings (the longest {wallMax:0.00} s)");
         }
