@@ -1,4 +1,28 @@
-# Check: OFFICE-RETEST-5, the lake on seed 1, and the mended pages (Office)
+# Check: OFFICE-RETEST-5, the lake page after its mends (Office)
+
+**PASS.** Seven of my eight notes are mended. The eighth (his legs flat in two stills) is now on the page as not known. Rows 16 to 22 of the step A list match the maps and frame files.
+
+Checked at `b175596e1` on `office/retest-5`, game `3c907c0f7`, 26 Dec, park read to add 366: the page's changes, both straight-line profiles, both map logs, the start map and the frame files of the ways out. I ran no Unity.
+
+**Holds up:**
+- **The times** are now the game's own, and match the frame files.
+- **Seed 1's line:** 19 m of open water, then 10 m of walkable ice, 0.06 to 0.16 m thick. Deepest 3.19 m.
+- **Seed 2's line:** 201 m, all on walkable ice, thinnest 0.081 m. 198 m of it lie over water deeper than 1.2 m.
+- **Rows 16 to 19:** depths and ice agree with the map at the nearest point. The north and south tries end where the page says.
+- **The earlier tests ran at 60 frames a second.** The code of Stop70, 71, 72, Bank65 and Bank68 sets it. The three frame files I took (two channel tries, one walk-out) show it.
+- **The fall heights** differ from mine by about 0.16 m, because the start point differs. The page says so.
+
+**Notes, none blocking:**
+1. **Row 13 leaves out what the drop costs.** Coming home on the line he drops at least 2.4 m off the ice edge. By the same fall rule that is about 14 to 16 health. Read from the code, not measured.
+2. **Rows 13 and 20 to 22 were never walked.** The page says so. They show where the water is, not what happens to him there.
+
+**For the Lead:** add 366 says 21 rows; the list now has 22. Still open: should a fall into deep water hurt him?
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-5, the lake on seed 1, and the mended pages (Office)
 
 **PASS WITH NOTES.** The places, depths, ice and stills hold. The seconds in parts 1 and 2 are wrong: they are frame counts, and the real times are about a third shorter.
 
