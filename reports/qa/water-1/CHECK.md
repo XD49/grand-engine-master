@@ -1,4 +1,37 @@
-# Check: WATER-1 step A, final pass after the Legs repeats (Coder 4)
+# Check: WATER-1 step A on the join `343d49fe9` (Coder 4)
+
+**PASS WITH NOTES. I found no fault that the join brings to WATER-1. The swim gate passes on both seeds. cw30 is still red, so the Lead must say if that is enough.**
+
+Checked at `8d0aadadb` (`coder4/join9-gates`), 27 December, park read to add 486. I compared the three logs line by line with the runs before the join, and the join's files with `df697dd3f`. I ran no Unity.
+
+1. **cw30 is not green, and add 485 asks for green.** Lines 5 and 6 are red, as on both older commits. The gate cannot judge the way home on any of the three. By this run alone it does not go against the join, but the condition as written is not met.
+2. **The cause of death is not in any of the files.** The page says that machines kill him here and on the commit before WATER-1, and that he froze on `37435edc8`. All three cw30 files say only "the world started over during the walk". His warmth was 11 when he reached the sleeper, and then he felled a tree for 43 s. So freezing is possible here too. The page needs the line from the raw log for each run.
+3. **"As before the join" is true for the two red lines, not for when he dies.** He dies 5 s after he takes the tree, 37.1 m from the fire. Before it was 22 s and 27 s, at 20.3 m and 15.0 m. One run each.
+4. **The 26 restarts are not in the file either.** The file has only the TIMEOUT line.
+5. **The odd speed at 180 s is still there:** 9.7 m/s, on all three commits. It is an old open question, not the join's.
+
+**Holds up**
+
+- Swim gate: seed 1 has 91 lines ok and none red, seed 2 has 42 and none red. Against the runs before the join only three lines differ, each by one frame.
+- cw30's walk out: 399 m in 230 s, warmth 11 at the end, wettest 0.03, the same as before. Up to the red lines, the three files differ only in rounding.
+- The merge: every game file that WATER-1 changed is the same in the join as in `df697dd3f`. Only the test probe `CwProbe.cs` was joined by hand. I read it: both sides are kept.
+
+**Not proved**
+
+- His way home from the sleeper, which may become a swim. No run has got that far.
+- The Legs, Loop, ice and climb gates were not run on the join. The climb gate never finished on step A either.
+- One seed for cw30, at noon, with the rifle forced into his hands.
+
+**For the Lead**
+
+- Is a red cw30 enough for the play branch, when it is red at the same two lines without WATER-1? If the way home must be shown first, the gate needs a run where he lives long enough.
+- The climb fault in the hull's mouth and the other mends before the first play are not in this join.
+
+---
+
+## Older check
+
+### Check: WATER-1 step A, final pass after the Legs repeats (Coder 4)
 
 **PASS WITH NOTES. Step A may be merged into the play branch.** The low ends of the slopes are not steady on the new code. The merged build itself still needs its own gate run.
 
