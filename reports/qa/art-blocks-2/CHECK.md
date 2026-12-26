@@ -1,5 +1,7 @@
 # Check: ART-BLOCKS-2, the card pictures (Art)
 
+**Read again at `137f96a4c`, 26 Dec: both notes are settled.** Card 2 now says what is left off and that the fog is thinned; card 1 calls the machine wall the older one, with 7 m bays. I opened both. The rebel post on card 1 is from before the cloth was mended, a fault of a few millimetres. Art told me so; the page does not say it. The director was sent the pictures without these lines (add 412).
+
 **PASS WITH NOTES.** The numbers repeat and both sizes say what the director's yes was for. Two pictures miss a line about what was changed in them.
 
 Checked at `59efbface`, 26 Dec, park read to add 412. I ran `check.py`, read it, and opened the three card pictures (inside: day and night), the door and layout B. I did not open the two outside pictures of layout A.
