@@ -1,8 +1,9 @@
 # LD-DENSITY-1, version 2: 16, 24 and 32 daughters by the rules of daughter_place.py at 35 degrees, AND by the two walking rules that daughter_place.py does not look at. python density_place.py <bio> <spots folder with 'off'> <out> <seed>
 # WALKING RULES. Line 6: the nearest The Cut lies GATE m on foot from home. Line 5: the nearest Great Step, Closed Bowl and White Table each lie STEP times as far as the one before. Walks are measured to where the drawing stands, not to the middle of the landform.
 # When a land cannot keep both with all its daughters, the least is given up, in the order of EASE, and the file says what
-import sys,json,time; _d=sys.argv; from daughter_place import *; from density_count import Foot; from scipy.sparse import coo_matrix; from scipy.optimize import milp,LinearConstraint,Bounds
-SPL=((14,6,2,2),(8,4,2,2),(18,8,3,3),(20,8,2,2)); ON=(17,27,37,47); GATE=(800,1400)
+# OTHER HALF OF LINE 5: a type that is not on the way out keeps WAYOFF m from the four walks out. Give an older output folder as the fifth argument: a land that keeps the rule there stays as it is, and only the others are placed again
+import sys,json,time; _d=sys.argv; from eight import way; from daughter_place import *; from density_count import Foot; from scipy.sparse import coo_matrix; from scipy.optimize import milp,LinearConstraint,Bounds
+SPL=((14,6,2,2),(8,4,2,2),(18,8,3,3),(20,8,2,2)); ON=(17,27,37,47); GATE=(800,1400); WAYOFF=1000
 EASE=(('both',1400,1.5),('steps 1.25',1400,1.25),('order only',1400,1.),('The Cut to 1800, steps 1.5',1800,1.5),('The Cut to 1800, order only',1800,1.),('The Cut only',1400,0),('none',1e9,0))
 def extra(P,R,n,W):   # more standing places for the four types on the way out: in each spot the valid middle with the shortest walk, and the one with the longest. picks() takes only those near the spot's middle
     o=[]
@@ -28,7 +29,17 @@ def model2(d,o,W):   # as model() in compound_fit, but one of each 80 m square i
             while m.any(): v=int((m&(U[i]|U[j]) if (m&(U[i]|U[j])).any() else m).argmax()); q.append(v); m=m&X[v]
             q=np.array(q); U[np.ix_(q,q)]=False; r+=[L]*len(q); c+=q.tolist(); L+=1
     return P,w,r,c,L
-def solve2(M,caps,home,hi,step,forts=0.,gap=.004,limit=60):   # exactly caps in each tier, or nothing. x = it stands, y = it is the nearest of its type to home
+def lines(d,Z,a): return np.array(way(d,tuple(int(v) for v in Z.cells[Z.node(a)])),float)   # the walk from home to a place
+def offway(d,Z,pick):   # for each daughter of a type off the way out: how far she stands from the four walks out, in m
+    t=lambda p:float(d['t'][tuple(Z.cells[Z.node(p[1:3])])]); w=np.concatenate([lines(d,Z,min((p for p in pick if p[0]==b),key=t)[1:3]) for b in ON]); return [float(np.hypot(*(w-np.array(p[1:3])).T).min()*C_) for p in pick if p[0] not in ON]
+def beside(d,Z,P):   # which places of the other four types lie too near the walk to each place of the four on the way
+    Y=np.flatnonzero(np.isin(P[:,0],ON)); J=np.flatnonzero(~np.isin(P[:,0],ON)); m=np.zeros((len(Y),len(J)),bool); memo={}
+    for a,i in enumerate(Y):
+        k=Z.node(P[i,3:5])
+        if k not in memo: w=lines(d,Z,P[i,3:5])[::2]; memo[k]=(np.hypot(P[J,3][:,None]-w[None,:,0],P[J,4][:,None]-w[None,:,1])*C_).min(1)<WAYOFF+20
+        m[a]=memo[k]
+    return Y,J,m
+def solve2(M,caps,home,hi,step,forts=0.,gap=.004,limit=60,off=None):   # exactly caps in each tier, or nothing. x = it stands, y = it is the nearest of its type to home
     P,w,r,c,L=M; r=list(r);c=list(c);v=[1.]*len(r); lo=[-np.inf]*L; up=[1.]*L; n=len(P); near=np.hypot(P[:,3]-home[0],P[:,4]-home[1])*C_<CF.FAR; Y=np.flatnonzero(np.isin(P[:,0],ON)); at={int(i):n+j for j,i in enumerate(Y)}; N=n+len(Y)
     def row(q,co,a,b): nonlocal L; r.extend([L]*len(q)); c.extend(int(k) for k in q); v.extend(co); lo.append(a); up.append(b); L+=1
     one=lambda m,a,b:row(np.flatnonzero(m),[1.]*int(m.sum()),a,b)
@@ -41,6 +52,11 @@ def solve2(M,caps,home,hi,step,forts=0.,gap=.004,limit=60):   # exactly caps in 
     row([at[int(i)] for i in G[0]],[w[i]/1000 for i in G[0]],GATE[0]/1000,hi/1000)
     if step:
         for A,B in zip(G,G[1:]): row([at[int(i)] for i in(*B,*A)],[*(w[B]/1000),*(-step*w[A]/1000)],0,np.inf)
+    if off is not None:
+        for j,i in enumerate(off[1]):
+            for b in ON:
+                u=off[0][off[2][:,j]&(P[off[0],0]==b)]
+                if len(u): row([*[at[int(k)] for k in u],i],[1.]*(len(u)+1),-np.inf,1)   # one of these is the nearest of its type, or she stands here, not both
     W=np.r_[1+.001*np.minimum(P[:,5],2)-.01*P[:,7]-forts*P[:,8],np.zeros(len(Y))]
     z=milp(-W,constraints=LinearConstraint(coo_matrix((v,(r,c)),shape=(L,N)).tocsr(),lo,up),integrality=np.ones(N),bounds=Bounds(0,1),options=dict(time_limit=limit,mip_rel_gap=gap))
     return (None,z.status) if z.x is None else (np.flatnonzero(z.x[:n]>.5),z.status)
@@ -50,13 +66,17 @@ if __name__=='__main__':
         U=np.unique(np.concatenate([p[6][f] for p in P if f=='F' or p[0] not in FORT])); b_,w_,i_,_=stand(V,n,U,L_,lim); R[f,lim]=[np.full(n*n,np.inf,'f4'),np.full(n*n,-1),np.zeros((n*n,8),'f4')]
         for a,v in zip(R[f,lim],(b_,w_,i_)): a[U]=v
     Z=Foot(d); walk=lambda a:float(d['t'][tuple(Z.cells[Z.node(a)])]); o,_=picks(P,R,n,35.,GENTLE); M=model2(d,o+extra(P,R,n,np.where(d['k']==1,d['t'],np.inf)),walk); out={}; cut=M[1][M[0][:,0]==17]
+    old=json.load(open(f'{_d[5]}/p{s}.json')) if len(_d)>5 else {}; OFF=None
     for sp in SPL:
+        q=old.get(' '.join(map(str,sp)))
+        if q and (not q['fits'] or min(offway(d,Z,q['pick']))>=WAYOFF): out[' '.join(map(str,sp))]=dict(q,off_way=q['fits']); continue
+        if OFF is None: OFF=beside(d,Z,M[0])
         e=dict(fits=False,got=None,rules=None,pick=[],tried=[])
-        for nm,hi,step in EASE:
-            g,st=solve2(M,sp,d['i'],hi,step); e['tried'].append((nm,int(st)))
+        for nm,hi,step,of in [(*v,OFF) for v in EASE[:4 if q else 9]]+[(*v,None) for v in EASE]:
+            g,st=solve2(M,sp,d['i'],hi,step,off=of,limit=240 if of else 60); e['tried'].append((nm+('' if of else ', off the way given up'),int(st)))
             if g is None: continue
-            h,_=solve2(M,sp,d['i'],hi,step,.03,.0004); g=g if h is None else h; q=M[0][g]
-            e.update(fits=True,got=list(sp),rules=nm,pick=[[int(p[0]),int(p[3]),int(p[4]),int(p[7]),*[int(p[8]),int(p[9]),*map(float,p[10:])]] for p in q],walk=[round(float(v)) for v in M[1][g]]); e['way']=[min(v for p,v in zip(q,e['walk']) if p[0]==b) for b in ON]; break
+            h,_=solve2(M,sp,d['i'],hi,step,.03,.0004,off=of); g=g if h is None else h; q=M[0][g]
+            e.update(fits=True,got=list(sp),rules=nm,pick=[[int(p[0]),int(p[3]),int(p[4]),int(p[7]),*[int(p[8]),int(p[9]),*map(float,p[10:])]] for p in q],off_way=of is not None,walk=[round(float(v)) for v in M[1][g]]); e['way']=[min(v for p,v in zip(q,e['walk']) if p[0]==b) for b in ON]; break
         out[' '.join(map(str,sp))]=e
     json.dump(out,open(f'{_d[3]}/p{s}.json','w')); json.dump({'35':{'14 6 2 2':out['14 6 2 2']}},open(f'{_d[3]}/f{s}.json','w'))
     print(s,len(M[0]),'The Cut in reach',int((cut<=1400).sum()),{a:(e['rules'],e.get('way'),e['tried']) for a,e in out.items()},round(time.time()-t0))

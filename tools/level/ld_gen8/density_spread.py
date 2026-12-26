@@ -1,7 +1,7 @@
 # LD-DENSITY-1, second round: half of the nests and rebel bases, and most natural landmarks, go to the EMPTY ground. python density_spread.py <bio> <folder of density_place.py> <rail folder> <foundry folder> <out> <seed>
 # No chance: every spot is the one that brings the most empty ground within REACH of a landmark. Every count and distance here is a stand-in. The daughters, their states and the pulled pairs are those of density_layers.py
 import sys,json; _z=sys.argv; import density_layers as Y_; from density_layers import *; from scipy.signal import fftconvolve
-REACH=800; FARD=1000; APARTL=800; PASS=400; FIRST15=15*60*SPEED   # m: a landmark takes the emptiness off this much ground round it; from a daughter's middle; between two landmarks, but not between a nest and its wreck; he passes one; m on foot in 15 minutes
+REACH=800; FARD=1000; APARTL=800; PASS=400; FOGSEE=135; FIRST15=15*60*SPEED   # m: a landmark takes the emptiness off this much ground round it; from a daughter's middle; between two landmarks, but not between a nest and its wreck; he passes one; m at which the day fog hides nine tenths of a thing; m on foot in 15 minutes
 FLOOR=dict(fall=25,gorge=30,rock=20,cave=100,vent=45)   # m, and for the vent 60 less the slope: about what the weakest one of the first round had
 WRECKS=(3,8); MORE=36; SCRAP=(300,500); LOOK=30   # MORE = further wrecks, only to see how many it would take; old wrecks in the first 15 minutes and beyond them, and one aircraft graveyard more; m from a wreck to its nest; m a ridge stands over the ground 300 m round it
 WAYS=('wreck','nest')   # these go where the most trips from home still pass nothing within PASS m. The others go where the most ground is empty within REACH m
@@ -48,7 +48,7 @@ def stats(d,F,DD,O_,W,memo):
         if a not in memo: memo[a]=F.far(a)
     G=np.array([[memo[a][b] for b in cl] for a in cl]); h=[float(d['t'][a]) for a in cl]; o['near_all']=[round(float(v)/SPEED/60,1) for v in (G+1e9*np.eye(len(A))).min(1)]; o['tour_all']=tour(G,h,range(len(A))); o['home']=[round(v/SPEED/60,1) for v in h]
     for nm,(w,m) in W.items():
-        E=np.hypot(w[:,None,0]-P[None,:,0],w[:,None,1]-P[None,:,1])*c; r=entries(E,m,PASS); r['min']=round(float(m[-1]),1); r['who']=[int(j) for j in sorted((j for j in range(len(A)) if (E[:,j]<=PASS).any()),key=lambda j:(E[:,j]<=PASS).argmax())]; r['close']=entries(E,m,150)['at']; o['routes'][nm]=r
+        E=np.hypot(w[:,None,0]-P[None,:,0],w[:,None,1]-P[None,:,1])*c; r=entries(E,m,PASS); r['min']=round(float(m[-1]),1); r['who']=[int(j) for j in sorted((j for j in range(len(A)) if (E[:,j]<=PASS).any()),key=lambda j:(E[:,j]<=PASS).argmax())]; r['close']=entries(E,m,FOGSEE)['at']; o['routes'][nm]=r
     zz,xx=np.indices(d['L'].shape); foot=(d['k']==1)&d['L']&np.isfinite(d['t']); near=np.min([np.hypot(zz-p[0],xx-p[1])*c for p in P],0); n15=foot&(d['t']<=FIRST15); o['first']=dict(ground=round(100*float((near[n15]<=PASS).mean()),1),landmarks=sum(v<=15 for v in o['home'])); o['empty_ground']=[round(100*float((near[foot]>r).mean()),1) for r in(400,800,1200)]; return o
 if __name__=='__main__':
     s=int(_z[6]); d=field('n',s); k=np.load(f'{_z[1]}/b{s}.npz')['k']; F=Foot(d); F.memo={}; pk=json.load(open(f'{_z[2]}/p{s}.json'))[SP]['pick']; fo=json.load(open(f'{_z[4]}/f{s}.json')); DD,NA,NE,RB=build(d,k,F,pk,json.load(open(f'{_z[3]}/r{s}.json')),fo['sites'],fo['gate']); W=routes(d); m={}; N,R,B,X,X2=spread(d,k,F,DD,NA,NE,RB,fo['sites'])

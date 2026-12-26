@@ -557,3 +557,10 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Rules maps: places_map.png and rail_map.png (rules_draw.py). 39 daughters on 25 seeds have no rail.
 - Order of the sums: density_sum.py writes numbers.json new, spread_sum.py adds to it.
 - Still old counts on the rules page: masts, the mother's wall, the front, the 500 m view.
+
+## 27 Dec, the Lead's four points after round two
+- Line 5 holds whole now: density_place.py keeps 1 km between the way out and the four other types (beside(), offway()). Fifth argument = older folder, so only broken lands are placed again. Seeds 15, 30, 32, 40, 44 changed. 24 fit on all 49.
+- No type loses its one running daughter. 13 types on 12 seeds, all tiers 3 and 4, run only by the mast exception.
+- 27 walks got worse, 14 of them climbs: little room there and the spread rule follows trips. Nothing added. walk_why.py counts it.
+- Fog row: within 135 m. 54 % of walks pass nothing in the first 15 minutes in fog (clear day 3 %).
+- Spots folder with the .pkl files is sp24b in the scratchpad, not the foundry folder.
