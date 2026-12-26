@@ -131,6 +131,26 @@ namespace GE.Survival.FireScene.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
+        // Lead 12-26: how much too long is the count while a cold log on the fire draws heat (the count leaves that log out)? The real fire with the log against
+        // the count: a thick dry log (if it catches the case proves nothing and is told), and one too wet to catch, which draws heat to the end
+        [Test]
+        public void AColdLogThatNeverCatchesDoesNotShortenTheFire([Values(5f, 2f, 1.2f, 0.7f)] float kw, [Values(false, true)] bool soaked)
+        {
+            var go = new GameObject("fire words"); go.SetActive(false);
+            try
+            {
+                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); float top = 0f; for (int i = 0; i < 60000 && (top < kw * 1.2f || Kw(w) > kw); i++) { w.Step(Dt, Vector2.zero, 0f); top = Mathf.Max(top, Kw(w)); }
+                Assume.That(Big(w) != null && Big(w).Burning > 0, $"no such fire: most {top:0.0} kW"); var at = Hottest(w); float r = 0.1f;
+                var p = w.MakeOf("round", 20f, 1f, 0.1f, at + new Vector3(-0.5f, r + 0.03f, 0f), at + new Vector3(0.5f, r + 0.03f, 0f)); w.Pieces.Add(p);
+                void Wet() { if (soaked) for (int i = 0; i < p.S.Length; i++) p.S[i].Water = p.S[i].Kg * (w.Set.smotherWet + 0.5f); } Wet();
+                float said = rig.LastWhole(Big(w), 0f, 7200f).FlameS, t = 0f, last = 0f; bool caught = false; while (t < last + 60f && t < 7200f) { w.Step(Dt, Vector2.zero, 0f); Wet(); t += Dt; caught |= p.AnyHot; if (w.Pieces.Exists(q => q.AnyBurning)) last = t; if (caught) break; }
+                float heat = 0f; foreach (var s in p.S) heat = Mathf.Max(heat, s.Heat);
+                Debug.Log($"FIREWORDS a cold {(soaked ? "soaked" : "dry")} 20 cm log on {kw} kW: the count without it {said:0} s; the fire {(caught ? $"lit the log after {t:0} s: no measure" : $"was out after {last:0} s, the count {said - last:+0;-0} s; the log's heat at the end {heat:0.00}")}");
+                if (!caught) Assert.That(said - last, Is.LessThanOrEqualTo(2f * rig.Last.countStepS), "the count is too long while a cold log draws heat");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         // embers under 0.5 kW say so; a cold branch laid on them says "Catching." before it flames, and then it does flame
         [TestCase(0.4f)] [TestCase(0.2f)] [TestCase(0.15f)]
         public void EmbersSaySoAndFreshWoodOnThemIsCatching(float kw)
