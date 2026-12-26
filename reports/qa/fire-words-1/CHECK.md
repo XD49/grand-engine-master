@@ -1,4 +1,37 @@
-# Check: FIRE-WORDS-1, the turning words' table with its logs (Coder 2)
+# Check: FIRE-WORDS-1, small-fires run 2 at x3 (Coder 2)
+
+**PASS WITH NOTES for the page. The gate itself is red, and the page says so.** The cause named is right for three cases in snow. Two red cases are missing from the page.
+
+Checked 26 Dec at `bfb5fa29a` (the run is on `0872d3006`), park read to add 403: the page's new part, `small_fires_run2.txt`, `small_fires_run2_every5s.txt` and `WoodFireLast.cs`. I ran no Unity.
+
+1. **Missing: a log and 2 sticks on a fresh fire, joined round.** 410 of 541 later counts are too long. The worst says 397 s for 2 s.
+   - The page and the message name only the 4 sticks (472 s for 242 s).
+   - From 160 s after the feeding the trace has 11 pieces in the count and 4 in the fire. So it looks like the same neighbour fault, and it is the larger of the two.
+2. **Missing: 2 sticks on a fresh fire in snow.** 42 of 173 later counts are too long, the worst 36 s for 18 s.
+   - The page puts this case under "the other four", which reads as fine. That is true of the first count only.
+   - Neither named cause is shown for it. The replays from the first count and from 60 s later do not change with the snow. In the trace the count and the fire both hold 4 pieces.
+   - So this one is unexplained, like 1 stick on an old fire in dry wind (b). The planned mend may leave both red.
+3. **The snow mend is a replay, not a run.** It uses the snow that really fell. The later counts were replayed at one moment only, 60 s after the first count. There too it comes right: 253 for 253, 37 for 34, 111 for 108, 242 for 240 s.
+4. **"Lying snow at most 0.19" is read from every fifth second.** That is what the pushed trace holds. It is far under the 0.6 that puts a flame out.
+
+**Holds up:**
+- The table's numbers are the log's.
+- Totals: 32 small fires, 3 first counts over 10 % too long, 8 fires with later counts too long.
+- Dry air without joining: 14 counts, 4 % too long to 11 % too short.
+- A log and 2 sticks in dry air without the share: 14 % and 9 % too long. With the wood's real movement the replay gives the real 524 and 547 s.
+- The run burns at x3, and the snow asked for did fall.
+- The count's own comment in `WoodFireLast.cs` already says it leaves falling snow out. So the run shows how much that costs.
+- No fire reached the 4500 s limit.
+
+**Not proved, and the page says so:** the hull fire of the walk, snow that starts later, one case with no measure.
+
+**For the Lead:** the words still stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the turning words' table with its logs (Coder 2)
 
 **PASS for the page.** Page and logs only. Nothing new is shown for the game.
 
