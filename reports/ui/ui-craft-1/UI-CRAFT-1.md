@@ -2,6 +2,51 @@
 
 UI Designer, 26 Dec 2026. **Version 2, after the Checker's notes** (`reports/qa/ui-craft-1/CHECK.md`): the wind rule, the weight, the heat pack and the labels are corrected. Pictures only. Nothing was run in Unity, and nothing here asks for code before he has played the combined world.
 
+## APPROVED by the director, 26 Dec (his answers came through the Lead)
+
+- **Gear: layout A**, the list on the left. Layout B is dropped.
+- **Found coat: enough to choose by**, with his note: "Can we add green number for better stats and red for worst stats when comparing ?" Drawn in pictures 8 to 10. **Picture 8 replaces picture 6.**
+- **Heap:** only gear has a name.
+- **Bench:** what lies in a chest within 5 m of the bench counts too. So the first number of *has / needs* is everything in reach: pack, loose, and in chests. The pictures do not show a chest, and the card does not say where a thing lies.
+- Still pictures only: no code before he has played the combined world.
+
+### Green and red (version 3, new)
+
+**Weak points first**
+1. **Found clothes with their own lines are not in the build.** The second coat, "Dead gunner's coat", and all its numbers are my examples too.
+2. **To many colour-blind players green and red are both a kind of yellow** (picture 10). For them the colour does little, so the mark has to do the work. It may never be left out.
+3. **The red is a light red.** A deeper red sank into the steel for eyes weak in red. Even now it is the faintest number on the panel: contrast 4.3 against the steel for most eyes, about 3.5 for them.
+4. **An orange-red coat has an orange-red name over red numbers.** They are near each other. The mark keeps them apart: only numbers have one.
+5. **For eyes weak in red, the approved orange-red of the grade is dim on steel** (contrast 2.5). That is the grade colour of UI-DROP-1, so I did not touch it. The four small cuts under the name still show the grade.
+6. **The eyes are computed**, at full strength. No colour-blind person has looked at it.
+
+**The rule**
+
+| This one is | Number | Mark |
+|---|---|---|
+| Better | Green (130, 235, 110) | Point up |
+| Worse | Light red (255, 128, 122) | Point down |
+| The same | White | None |
+
+- Only the number under *This* has colour. His own stays white.
+- **The mark means better or worse, not more or less.** So each line should be worded so that more is better. "Stamina back 10 % faster" is good; "tired for 3 s" is not. This is for whoever writes the lines.
+- **Red here is an exception he asked for.** Everywhere else red stays danger only. What he lacks at the bench stays grey with a white line.
+- Green is used nowhere else on the screen.
+
+**In the thin-line look of the map** (picture 9): it holds, and reads better than on steel: green 13.6, red 8.3. It is a test of the colours only. The steel panel stays the approved one.
+
+| Picture | |
+|---|---|
+| `8_compare_green_red_1080p.png` | The approved panel with the colours |
+| `9_compare_black_look_1080p.png` | The same in the thin-line look, with an orange-red coat |
+| `10_compare_other_eyes.png` | Three panels, seen by four kinds of eyes |
+
+Made by `tools/ui-mockups/ui_compare_1.py`.
+
+---
+
+*Below is version 2, as the director saw it. Where it differs, the block above counts.*
+
 ## Weak points first
 
 1. **Almost nothing shown here is in the build.** The build makes warm clothes with one press of F. It has no bench panel, no list of worn things, no clothes with their own lines and no core lining. Its clothes only add degrees: that made clothes stop wind up to 2 m/s is decided, not built. About one dead machine in five leaves a small grey scrap, with no name and no light, and all bodies are gone after 8 s.

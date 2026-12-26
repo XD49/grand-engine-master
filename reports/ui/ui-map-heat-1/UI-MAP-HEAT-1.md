@@ -4,6 +4,28 @@
 
 **In short: black screen, many real contour lines, and fire as the only colour.** It works best where the land is steep. Three things need an answer: the frost line at night, how much land he sees, and the machines.
 
+## APPROVED by the director, 26 Dec: this is now the spec
+
+His answers came through the Lead: yes to the look and to every pick. No code before he has played the combined world.
+
+| Point | Decided | Picture |
+|---|---|---|
+| Look | Black, contour lines, heat the only colour | 1, 2, 3 |
+| Frost line by day | One line with teeth, higher with better clothes | 1, 4, 5, 6 |
+| Frost line at night | Gone all night | 2; panel A of 12 |
+| Land | All contours from the start | all |
+| Heat | Only inside his range | 3 |
+| Range | 80, 120, 160 m. A 300 m step comes later | 9 |
+| Machines | None on the map | 1, 2, 3 |
+
+**Not the spec:** 7 and 8 (machines), 11 and panels B and C of 12 (other frost lines at night). Picture 10 only compares with the old map. Where the text below still asks or says "not approved", this block counts.
+
+**Still not settled, for whoever builds it:**
+- The heights of the frost line (25, 50, 125 m) are Systems' sums. I know of no decision on the numbers themselves.
+- When in the evening the line goes, and when it comes back, is not decided.
+- The cost in the game is unknown. No coder has looked.
+- A small fire beside a big one is easy to miss (picture 13).
+
 ![Night, two fires](2_night_two_fires.png)
 
 ## Weak points first

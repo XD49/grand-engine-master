@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-MEND-1-SPEC final, the Lead's three yes in it. Next: check Coder 6's stills",
-      "waiting": "Coder 6: stills of UI-MEND-1 to check. Director: frost over the HUD, state words, UI-KIT-1, UI-CRAFT-1, UI-MAP-HEAT-1",
+      "doing": "UI-CRAFT-1 v3: green and red numbers drawn. The map pictures are the spec. Next: check Coder 6's stills",
+      "waiting": "Coder 6: stills of UI-MEND-1 to check. Director: frost over the HUD, state words, UI-KIT-1",
       "blocked": ""
     }
   ]
