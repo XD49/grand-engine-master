@@ -221,18 +221,21 @@ From the deepest open water, only the west bank lets him out, and it takes about
   - cw30 takes water only as a cost, so it does not keep out of it.
 
 **The straight line a player would take** (crash (7.0, −130.1) ↔ sleeper 1 (28.2, 230.5), 361 m; home is the same line back):
-- It is in water from 175 m to 204 m, entering at (17.3, 44.6): the open strip, with no ice.
-- The deepest is **3.19 m** at (18.1, 58.6). That is over his head (about 1.7 m) both ways.
+- It is in water from 175 m to 204 m, from (17.3, 44.6) to (19.0, 73.6). That is 29 m, all of it deeper than 1.2 m up to 201 m. Profile: `seed1_map/straight_way_profile.csv`, 1 m apart.
+  - **175–194 m, 19 m: open water** (ice under 0.05 m). It starts at once at 1.40 m deep at (17.3, 44.6). The deepest is **3.19 m** at (18.1, 58.6). That is over his head (about 1.7 m) both ways.
+  - **194–204 m, 10 m: walkable ice**, 0.06–0.16 m, over 2.4 m of water at its edge, (18.4, 63.6).
+- So, going out, he would walk the bed and meet that ice edge from below in 2.4 m of water. The east try under the ice edge at (27.3, 52.1) was refused at once. Coming home, he would walk off the ice edge and drop 2.4 m to the bed. Neither was walked on the line itself.
 
 **Deep places (deeper than 1.2 m) within 60 m of the straight line, from the map only** (born depth, 2 m grid):
 
 | Seed | Sleeper 1 | Places | What |
 |---|---|---|---|
 | 1 | (28.2, 230.5), 361 m | 1 | The start pond: 11500 m², deepest 5.23 m at (38, −180), ice 0–0.30 m (part open). The line crosses it. |
-| 2 | (−281.7, 90.4), 363 m | 1 | A pond west of the crash: 21576 m², deepest 5.04 m at (−68, −116), ice 0–0.30 m (part open). The line crosses it (0 m). |
+| 2 | (−281.7, 90.4), 363 m | 1 | A pond west of the crash: 21576 m², deepest 5.04 m at (−68, −116), ice 0–0.30 m (part open). **On the line itself: 201 m of walkable ice** (90–291 m out, from (−64.5, −75.3) to about (−224.4, 46.7)), 0.08–0.30 m thick, over water up to 5.04 m deep at (−85.2, −59.5). There is no open water on the line. The open part of this place lies off the line, within 60 m. |
 | 3 | (27.7, −530.4), 400 m | 0 | none |
 
-**Not known for seed 2:** how long and how deep the water is ON the straight line, and whether it is walkable ice or open. The map run logged the deep places within 60 m of the line, but not the line's own depths, and no more runs are allowed now. A map-only run of about 1 min would give it. Those maps are in `seed2_map/` and `seed3_map/`.
+**Seed 2's line, from the map** (`seed2_map/straight_way_profile.csv`): it is on ice for its whole 201 m in the water. 198 of those metres are over water deeper than 1.2 m, and the thinnest ice is 0.081 m. Nothing was walked there.
+- **Correction:** the first seed 2 run said "born ice 0.000 m at its thinnest (open water somewhere)". That was my test's bug: it counted the first dry point after the water (ice 0) as part of the water. Seed 1's "open water" stands, as the profile shows. Seeds 2 and 3's maps are in `seed2_map/` and `seed3_map/`; seed 1's map-only run is in `seed1_map/`.
 
 ## 4. Stills from his own camera
 
@@ -242,15 +245,16 @@ From the deepest open water, only the west bank lets him out, and it takes about
 | From the south shore (24.6, 22.2) toward the lake | `shore_to_lake_first.png` | `shore_to_lake_day.png` | `shore_to_lake_night.png` |
 | Where the straight way meets the water, 6 m before, at (16.9, 38.7) | `way_meets_water_first.png` | `way_meets_water_day.png` | `way_meets_water_night.png` |
 
-By day, from the shore, the open water shows as blue among the snow. Under it, he sees grey fog only.
+From the shore the open water is plain to see near its edge, by day and also at night. In the night still it is the one pale shape in the dark. A dry strip of land lies between the two waters (the arm and the lower water to the west): about x 15–19 at z 43, running north-west to about x 7–12 at z 59 (from `lake_map_start.csv`). Under the water, he sees grey fog only.
 
 ## My reading (after the numbers)
 
 - The arm's open strip is open by the generator's own rule (ice under 0.05 m), not by anything the tests did. It is over his head and has steep banks.
-- cw30's way home walks its bed for about 58 s. The straight line a player would take crosses it too.
+- cw30's way home walks its bed for about 58 s. The straight line a player would take crosses 19 m of it, open and up to 3.19 m deep, and then meets an ice edge from below.
+- Seed 2's straight line stays on walkable ice over deep water.
 - Under it at night, warmth is gone in about 45 s and health follows.
 - From its deepest point, only the west bank lets him out, at about 44 s.
-- Seed 2's straight way also crosses a large, part-open pond. Seed 3's does not.
+- Seed 2's deep place is part open, but not on the line. Seed 3 has none.
 
 ## FORCED
 
@@ -272,7 +276,7 @@ All the moving is real keys and mouse through GateInput.
 
 ## The test list for step A (swimming)
 
-One row per place, all on seed 1, game 3c907c0f7.
+One row per place, on seeds 1 and 2, game 3c907c0f7.
 - **Depth and ice** are taken from the walk's own frame at that place where there was one. Otherwise they come from `lake_map_start.csv` (1 m grid).
 - **Ice** means live ice. Under 0.05 m it counts as open water.
 
@@ -289,9 +293,15 @@ One row per place, all on seed 1, game 3c907c0f7.
 | 9 | 1 | (14.3, 52.0) | 1.54 m at once | 0 | from the west, off the bank | steps in off the bank, then walks the bed to (27.0, 52.0), 4.52 m down |
 | 10 | 1 | (27.0, 52.0) | 4.52 m (deepest open 4.78 at (28, 52)) | 0 | #9 on with W | head 2.67 m under; warmth 0 at 45 s and health 36.5 at 60 s (night, not held); out only to the west, in 43.6 s with 6 Space taps at (15.3, 51.7) |
 | 11 | 1 | (17.3, 44.6) | 1.43 m | 0 | the straight line crash → sleeper 1, 175 m out | the line **enters** the open strip |
-| 12 | 1 | (18.1, 58.6) | 3.16–3.19 m | 0.01 (open) | the straight line, 189 m out | the line's **deepest**, over his head |
-| 13 | 1 | (19.0, 73.5) | 0 (the bank) | 0 | the straight line, 204 m out | the line **comes out** of the water (my interpolation of 204 m on the line; not walked) |
-| 14 | 1 | (27.7, 53.5) → (22.6, 35.6) | up to 4.73 m | 0 | cw30's way home with the core | cw30 walked the bed for **58 s** |
-| 15 | 2 | (−68, −116) | 5.04 m | 0–0.30, part open | near the straight line to sleeper 1 (−281.7, 90.4) | map only: the deepest point of a 21576 m² deep place across the line; the line's own water is **not known** |
+| 12 | 1 | (18.1, 58.6) | 3.19 m | 0.007 (open) | the straight line, 189 m out | the line's **deepest**, over his head |
+| 13 | 1 | (18.4, 63.6) | 2.40 m | 0.061 | the straight line, 194 m out | **the ice edge on the line**: going out he meets it from below, on the bed; coming home he drops off it 2.4 m. Not walked |
+| 14 | 1 | (19.0, 73.6) | 0 (the bank) | 0 | the straight line, 204 m out | the line **comes out** of the water, after 10 m of ice (0.06–0.16 m) |
+| 15 | 1 | (27.3, 52.1) | 4.52–4.6 m | 0.032 (open), 0.05+ just east | from #10, W east | **refused at once under the ice edge** (slope −1°); 86 Space taps, did not move |
+| 16 | 1 | (25.6, 57.1) | 4.7 m (map 4.78) | 0.042 (open) | from #10, W north | **refused** at 10.7 s, slope 25°; 68 taps; not out at 45 s (3.98 m) |
+| 17 | 1 | (25.7, 44.1) | 3.0 m (map 3.17) | 0.043 (open) | from #10, W south | **refused** at 22.3 s, slope 26°; 45 taps; not out at 45 s (2.51 m) |
+| 18 | 1 | (27.7, 53.5) | 4.98 m | 0.050 (the edge) | cw30's way home with the core, from the north on ice | **cw30 goes in here** off the ice edge, then walks the bed for 58 s, up to 4.73 m at (27.4, 53.0) |
+| 19 | 1 | (27.7, 53.5) → (22.6, 35.6) | up to 4.73 m | 0 | cw30's way home | the 58 s on the bed; it comes out at A (#4) |
+| 20 | 2 | (−64.5, −75.3) → (−224.4, 46.7) | up to 5.04 m at (−85.2, −59.5) | 0.081–0.30 (walkable) | the straight line to sleeper 1, 90–291 m out | map only: **on ice all the way**, 201 m over deep water; no open water on the line. Not walked |
+| 21 | 2 | (−68, −116) | 5.04 m | 0–0.30, part open | 0–60 m off the straight line | map only: the deepest point of the 21576 m² deep place; its open part is off the line. Not walked |
 
 Rows 1–3 come from Stop71 and Stop72 (`../stop_channel/`, `../stop_walkout/`). Rows 4–6 come from `../gates/`.

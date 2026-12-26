@@ -1,0 +1,16 @@
+OFFICE-RETEST-5 the lake, seed 1, part map; game 3c907c0f7; test Lake73
+the first start: he stands at (6.97, 17.60, -130.06); warmth 100, health 100, wet 0.00; clock T 1250 s of a 1800 s cycle (night), daylight 0.00, air -17.0 C (the clock is NOT set)
+a sleeper at (28.2, 230.5), 361 m from the crash
+a sleeper at (298.2, 210.5), 448 m from the crash
+a sleeper at (-351.8, -249.5), 378 m from the crash
+sleeper 1 (the nearest) at (28.2, 230.5); MinWalkIce 0.05 m (thinner ice is open water: he walks on the bed)
+water body 0: box x -15..181, z -347..103; level 13.06; frozen by its kind: True
+water body 1: box x 132..200, z 5..73; level 12.14; frozen by its kind: True
+river frozen (some of it): True
+DEEP PLACE 1 (seed 1): middle (50, -39), 11500 m2 deeper than 1.2 m, deepest 5.23 m at (38, -180); 0 m from the straight way; born ice over it 0.000..0.300 m (part open)
+DEEP PLACES within 60 m of the straight way crash-sleeper 1, seed 1: 1
+STRAIGHT WAY OPEN WATER from 175 to 194 m (19 m): enters (17.3, 44.6), deepest 3.19 m at (18.1, 58.6), leaves (18.4, 63.6)
+STRAIGHT WAY in water from 175 to 204 m from the crash (enters at (17.3, 44.6)): deepest 3.19 m, born ice 0.000 m at its thinnest (open water somewhere)
+STRAIGHT WAY crash (7.0, -130.1) -> sleeper 1 (28.2, 230.5), 361 m: deepest water on it 3.19 m at 189 m (18.1, 58.6); nearest it comes to the lake's water (15..31, 38..52): 0.4 m
+errors logged 0
+RESULT the lake, seed 1, part map: done; game 3c907c0f7

@@ -11,5 +11,7 @@ water body 6: box x 145..213, z 268..336; level -18.27; frozen by its kind: True
 river frozen (some of it): True
 DEEP PLACE 1 (seed 2): middle (-151, -29), 21576 m2 deeper than 1.2 m, deepest 5.04 m at (-68, -116); 0 m from the straight way; born ice over it 0.000..0.300 m (part open)
 DEEP PLACES within 60 m of the straight way crash-sleeper 1, seed 2: 1
+STRAIGHT WAY in water from 90 to 291 m from the crash (enters at (-64.5, -75.3)): deepest 5.04 m, born ice 0.000 m at its thinnest (open water somewhere)
+STRAIGHT WAY crash (7.0, -129.9) -> sleeper 1 (-281.7, 90.4), 363 m: deepest water on it 5.04 m at 116 m (-85.2, -59.5); nearest it comes to the lake's water (15..31, 38..52): 1000000000.0 m
 errors logged 0
 RESULT the lake, seed 2, part map: done; game 3c907c0f7
