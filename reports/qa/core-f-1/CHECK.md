@@ -1,4 +1,31 @@
-# Check: CORE-F-1, the code only (Coder 4)
+# Check: CORE-F-1, the two holes closed in code (Coder 4)
+
+**No verdict yet: nothing of this is run, and the page is still to come.** By reading, both holes are closed.
+
+Checked at `a711aaa00` (`coder4/core-f-1`), 27 December, park read to add 479. I read the change against `bc71e819b` and the three new holds. I ran no Unity.
+
+1. **A hold that took nothing can now count as used.** With a full pack, the ammo box and the case set the mark before they know if anything fits ("no room in the pack"). After that he must let go of F before the core answers. The rule on the page of code says the opposite: "a hold that did nothing still goes on to the core". Small, by reading.
+2. **The rifle, the search and the soldier taken first, then the turn, have no hold of their own.** They set the same mark as the case, so test 10 speaks for them by reading. The page should say so.
+
+**Holds up, by reading**
+
+- The mark is now read every frame, and a used hold stays used until F is let go.
+- The ammo box sets the mark on each held beat.
+- A search ends at once when the core takes F.
+- Tests 10 and 11 start with the core out of the aim and turn to it 0.6 s into the hold. On the older code they should go red.
+- `d142c7d60` changes only the gate. So its run is a fair test of whether the new holds can fail.
+- Tests 7 and 8 now print in which hold it was searched.
+
+**Still open**
+
+- The Lead's yes or no to the rule that a used hold needs a new press.
+- The prompt goes on asking for a hold that does not answer. Coder 4 leaves it and will say so on the page.
+
+---
+
+## Older check
+
+### Check: CORE-F-1, the code only (Coder 4)
 
 **No verdict yet: the last run and the page are still to come.** By reading, the core does get F as the Lead ordered. The second rule, "a hold that already took something needs a new press", holds for wood and for a dipped stick. It does not hold for the rifle, a case, a search, a soldier or the ammo box.
 
