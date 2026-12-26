@@ -181,8 +181,8 @@ namespace GE.Survival.CrashWatch
         public static bool WorldReady(out string state)
         {
             var r = CrashWatchRig.I; var o1 = FindAnyObjectByType<OneRig>(); var cb = FindAnyObjectByType<ColdBody>(); float kw = HullKw(r);
-            bool one = o1 && o1.Ready, laid = r && r.CrashLaid, hull = r && r.S && (!r.S.hullNight || r.HullNightLaid), fireOk = r && r.S && (!r.S.hullNight || !r.HullNightLaid || r.S.hullFireLit <= 0 || kw > 0.5f);
-            state = $"world rig ready {one}, crash laid {laid}, hull night laid {hull}, hull fire {kw:0.00} kW, his body {(cb ? "there" : "missing")}";
+            bool one = o1 && o1.Ready, laid = r && r.CrashLaid, hull = r && r.S && (!r.S.hullNight || r.HullNightLaid || r.HullNightGivenUp), fireOk = r && r.S && (!r.S.hullNight || !r.HullNightLaid || r.S.hullFireLit <= 0 || kw > 0.5f);
+            state = $"world rig ready {one}, crash laid {laid}, hull night laid {hull}{(r && r.HullNightGivenUp ? " (GIVEN UP: no hull spot had room; he plays from where he wakes)" : "")}, hull fire {kw:0.00} kW, his body {(cb ? "there" : "missing")}";
             var pat = CrashWatchPatrol.I; bool gun = pat && pat.Armed; state += $", the rifle {(gun ? (pat.HasRifle ? "in his hands" : "laid, his hands empty") : "not handed out yet")}"; // a pistol stood in his hand on the first picture (the gun's start frame, before the rifle is laid)
             // the Checker 12-25: he wakes about 44 m from the hull fire; the fire he SEES first is the start fire beside him. Wait for a fire within 8 m of him too, when the world lights one at the start
             float near = 0f; var fr = FindAnyObjectByType<WoodFireRig>(); var pl = r && r.T != null && r.T.Player ? r.T.Player.transform.position : Vector3.zero;

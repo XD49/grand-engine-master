@@ -134,6 +134,23 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (snow0 != null) { var s1 = Snow36(); int ch = Diff36(snow0, s1, out float most); Ck36(ch == 0, $"{when}: no old prints or packed trail: the snow top on the strip he walked reads as at the first start ({ch} of {s1.Length} cells differ by more than 2 cm, the most {most * 100f:0.0} cm)"); }
             yield return W36(when);
         }
+        // the Checker + the Lead 12-26: no hull spot has room. The black must not wait for good: he ends up somewhere he can play from. Run with -cw38 -cwNoHull
+        static IEnumerator RunNoHull()
+        {
+            fails36 = 0; Say($"=== no hull spot, seed {seed}. FORCED: the rig's search for a standing spot in the hull finds none (CrashWatchRig.ProbeNoHullSpot) ===");
+            { double w0 = UnityEditor.EditorApplication.timeSinceStartup; while (CrashWatchRestart.Lifts.Count < 1 && UnityEditor.EditorApplication.timeSinceStartup - w0 < 400) yield return null; }
+            var r = CrashWatchRig.I; var L = CrashWatchRestart.Lifts; var pat = CrashWatchPatrol.I;
+            Ck36(L.Count >= 1 && L[0].Ready, $"the first black lifts, and as ready: {(L.Count > 0 ? L[0].Text : "it never lifted in 400 s")}; the black stayed {CrashWatchRestart.FirstHeldS:0.0} real s");
+            if (L.Count < 1 || r == null || T == null || !T.Player) { Say($"RESULT cwNoHull seed {seed}: {fails36 + 1} FAILED"); Done(1); yield break; }
+            Ck36(r.HullNightGivenUp && !r.HullNightLaid, $"the hull night is given up, not laid (given up {r.HullNightGivenUp}, laid {r.HullNightLaid}): \"{r.HullNightNote}\"");
+            Ck36(pat && pat.Armed && pat.HasRifle, $"with no hull place to lay it by, the rifle is in his hands (armed {(pat ? pat.Armed : false)}, has the rifle {(pat ? pat.HasRifle : false)})");
+            In5.Begin(); { var p0 = T.Player.transform.position; In5.Hold(Key.W, true); float t = Time.time; while (Time.time - t < 3f) { In5.Tick(); yield return null; } In5.Hold(Key.W, false); In5.Tick(); yield return null;
+              Ck36(Flat(T.Player.transform.position - p0).magnitude > 1f, $"he can play from where he woke: W for 3 s walks him {Flat(T.Player.transform.position - p0).magnitude:0.0} m; the fire beside him {CrashWatchRestart.NearKw:0.00} kW"); }
+            int n0 = CrashWatchRestart.Count; yield return AltR36();
+            { double t = UnityEditor.EditorApplication.timeSinceStartup; while (L.Count < 2 && UnityEditor.EditorApplication.timeSinceStartup - t < 400.0) yield return null; }
+            Ck36(CrashWatchRestart.Count == n0 + 1 && L.Count >= 2 && L[L.Count - 1].Ready, $"Alt+R: the black lifts again as ready ({CrashWatchRestart.LastHeldS:0.0} real s): {(L.Count >= 2 ? L[L.Count - 1].Text : "it never lifted in 400 s")}");
+            In5.End(); Say($"RESULT cwNoHull seed {seed}: {(fails36 == 0 ? "PASS" : fails36 + " FAILED")}"); Done(fails36 == 0 ? 0 : 1);
+        }
         static IEnumerator Restart36(bool noonAfter)
         {
             fails36 = 0; yield return Settle36(); var r = CrashWatchRig.I;

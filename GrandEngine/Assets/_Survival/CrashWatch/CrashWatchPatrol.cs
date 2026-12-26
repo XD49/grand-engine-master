@@ -190,7 +190,7 @@ namespace GE.Survival.CrashWatch
             if (!Armed)
             {
                 bool hull = RifleInHull && CrashWatchRig.PlayOn && !ProbeRifleInHand;
-                if (hull && !r.HullNightLaid && Time.time - WokeAt < 30f) return; // the hull's night is laid a few frames after the crash: the rifle needs his hull place
+                if (hull && !r.HullNightLaid && !r.HullNightGivenUp && Time.time - WokeAt < 30f) return; // the hull's night is laid a few frames after the crash: the rifle needs his hull place
                 if (hull && !r.HullNightLaid) { hull = false; Debug.LogWarning("CW rifle: no hull place was laid: the rifle is in his hands"); }
                 Armed = true; LoopGun.RifleOnly = true; Gun.SetFrame(GunFrame.Rifle, true);
                 Gun.HandOverRifle(); mirror = -1; if (!Gun.AmmoOn) Gun.SetAmmo(true); StackHook();
