@@ -900,3 +900,28 @@ Files not mine touched: none. CrashWatch/Editor's asmdef now also names GE.Survi
 - Gaps (cw44): seeds 1, 2, 3, 7, 13 PASS. Seed 2: 0 left.
 - No hull spot (-cw38 -cwNoHull), seeds 1 and 2 PASS: the black lifts ready, the hull night given up, the rifle in his hands, W walks him 5 m, Alt+R lifts again. FORCED by CrashWatchRig.ProbeNoHullSpot (static, off by default). Only the gate's command line sets it; there is no key or panel. A tester sets it with one line in its own test code before Play.
 - The save made during the fall (-cw38 -cwFallSave, seed 1) PASS, not a bug: Alt+F5 0.5 s into the fall writes a save; Alt+F9 after he wakes and after a fresh start puts him where he fell, alive, no line, no black, and he walks. In case 1 the gate had walked him into the start fire before the kill: after each load he stood in it and burned 10 a second (100 to 66 in 3 s; falls counted 0). In case 2, saved away from the fire: 100 for 3 s. The office's window agrees (17 of 17 loads lose nothing).
+
+### The Checker's notes on b9b50e217 (PASS WITH NOTES), and the axe trace on seed 3
+
+- Note 1, a small bug, open (waits for the Lead's word, no code changed): after Alt+R in the FIRST start's black the lock is not asked for at the lift. The lock is read only when the keys go dead and not in the first start; there they are dead already. One left click cures it.
+- Note 2: no gate presses Alt+R in the first start's black. No result file holds "a restart took the black over". That path of mend 1 is read, not run.
+- Note 3: Alt+R while he plays with a locked mouse is not run either. The gate runs Alt+R with the cursor free (left free) and a death with the lock FORCED on.
+- Note 4, open (waits for the Lead's word): mend 5 swallows a strike in a dive only with a machine in the arc. A wood strike already under way still lands. The gun's script swallows all.
+- Note 5: the axe gate's two red lines on seed 3 said nothing about mends 4 and 5, since the machine never came near. Traced after: the machine was not stuck. It appears 80.7 m from him at (81.9, -162.1) and walks in at 1.6 to 1.9 m/s without a stop (65 m at 10 s, 50 at 20, 39 at 30, 25 at 40, 7 at 50), round HULL_Mid, to 1.8 m; the swing lands, its health 20 to 0. The gate had waited 60 s only. It now waits up to 150 s and logs the walk. Seed 3 then passes, both lines. There was no earlier seed 3 axe run to compare with.
+- Note 6: the long first blacks. The page named one (95.1 s). The mends_* files hold five of 15 first or restart blacks over 90 s, the longest 111.8 s. All lifted ready. In batch; the office times it in a window.
+
+### The Lead's rulings on the notes, and the five reruns on the mends (927b9fd23, files rerun_*)
+
+The Lead 12-26: notes 1 and 4 are mended in one follow-up commit after this push, with its own gates, as its own merge. Note 6 stays as a fact.
+
+927b9fd23 is b9b50e217 plus the axe gate's longer wait (CrashWatch/Editor only). No game code differs.
+
+- Axe (cw19) seed 3: PASS. The swing landed on 1 machine.
+- Night (cw34) seeds 1, 2, 3, 13: PASS. Seed 7: RED, one line: "the probe never had to put him at his place (helped 1, put back 0)". This is the bot at the hull wall, accepted as not a bug. Nothing else is red there: 4 laths fetched, 4 of 4 on the fire, feeds missed 0, lowest health 77, not dead.
+- cw22 seed 1: PASS. Sound (cw39) seed 1: PASS. cw16+17 seed 1: readings only, done, exit 0.
+- Thaw, raid, death, restart (cw29 + cw36), five times on seeds 1, 2, 3: 13 of 15 PASS. Two red, both in slow runs while other Unity runs worked on this PC:
+  - Seed 1 run 2, 4 red lines, the gate's timing: a frame after the death was so long that the restart began 3.9 s after the line (set: 3). The gate's checks "2 s after the fall" ran after the new world was in, so they read the new world (he "lies 26.06 m from where he fell"). All checks after the restart pass. Not a bug of the game.
+  - Seed 3 run 4, 2 red lines: after the second death the restart began at 3.0 s, and the scene came in after 619.9 s. The gate's wait had run out. The same step took 13 to 77 s in the other 29 restarts of this round. In that run the terrain took 27 to 34 s to make (9 to 10 s in the quiet runs) and the items rig's slowest cell took 19 s on its worker. Two Unity runs of other coders started at 21:49 and 21:52, inside that load. NOT PROVED that the PC's load is the whole of the ten minutes; the log has no clock times inside the load. Seed 3's next run (run 5) passed with 26.0 s and 13.8 s.
+- My batch Unity hung once in its own shutdown, after cw16+17 had written its result and "exit 0" (the editor's licence lines were the last in the log). The round stood still from 15:05 to 19:58 until I stopped that process. The editor, not the game.
+
+First and restart blacks in this round (batch): 61 read. Over 90 s: 106.1, 119.9, 131.0 and 179.5 s, all first starts, all in the slow runs. Two are over 120 s (131.0 s seed 1 run 2; 179.5 s seed 3 run 1). All lifted ready. The restart blacks: 9.0 to 57.2 s after the scene was in.

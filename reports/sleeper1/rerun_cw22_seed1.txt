@@ -1,0 +1,77 @@
+CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CWPROBE FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)
+CWPROBE === WORLD-CW-20 the search, seed 1, Play 1, the switch on ===
+CWPROBE   ok   35 frozen soldiers lie in the world
+CWPROBE       the wreck: seat row: crewman [coat]; hold: crewman 1 [tin]; hold: crewman 2 [matches x2, cloth]; nose: radio operator [flare]; nose: pilot [tin, cloth]; under the wing: crewman [cloth, injector]; by the engine: crewman [cloth]; galley: locker [blanket]; 
+CWPROBE       soldiers with an injector lie 127 m, 138 m, 171 m, 440 m, from the wake spot
+CWPROBE   ok   8 places in the wreck, 0 kit bags, 1 injector
+CWPROBE   ok   of 35 soldiers 4 have an injector and 9 a ration bar
+CWPROBE   ok   every place in the pack taken: hold: crewman 1 keeps [tin x1] and can be searched again; the game said: no room: it stays here
+CWPROBE   ok   a weight rule set from outside is obeyed (the gate's own rule of 150 kg, NOT the game's carry limit, which is 500 kg today): at 150.0 kg nothing more goes in: hold: crewman 1 keeps [tin x1]; the game said: no room: it stays here
+CWPROBE   ok   every place in the pack taken: a soldier keeps [cloth x1] and can be searched again
+CWPROBE   ok   the same for him under the gate's own 150 kg rule
+CWPROBE   ok   with two injectors on him the third stays on the soldier: [injector x1]
+CWPROBE   ok   the coat goes on at once: clothes warmth 0 -> 3 C, none in the pack
+CWPROBE       seat row: crewman: held [coat], the game said: found: a coat, put on (+3 warmer)
+CWPROBE       hold: crewman 1: held [tin], the game said: found: tin
+CWPROBE       hold: crewman 2: held [matches x2, cloth], the game said: found: matches x2, cloth (warm clothes: 1 / 3)
+CWPROBE       nose: radio operator: held [flare], the game said: found: flare
+CWPROBE       nose: pilot: held [tin, cloth], the game said: found: tin, cloth (warm clothes: 1 / 3)
+CWPROBE       under the wing: crewman: held [cloth, injector], the game said: found: cloth, injector (warm clothes: 1 / 3)
+CWPROBE       by the engine: crewman: held [cloth], the game said: found: cloth (warm clothes: 1 / 3)
+CWPROBE       galley: locker: held [blanket], the game said: found: blanket
+CWPROBE   ok   8 of 8 places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it
+CWPROBE   ok   35 of 35 soldiers searched by a held F
+CWPROBE   ok   every soldier lies on his ground (the worst 0.20 m off; 9 moved there)
+CWPROBE       (his F also picked up from the ground: magazine x1)
+CWPROBE       (his F also picked up from the ground: powder tin x1)
+CWPROBE       (his F also picked up from the ground: twig x2)
+CWPROBE   ok   everything came out once: tin 2 of 2, matches 2 of 2, scrap 56 of 56, flare 1 of 1, injector 5 of 5, blanket 1 of 1, bar 9 of 9, coats worn 1
+CWPROBE   ok   a searched place is not offered again and gives nothing
+CWPROBE   ok   the search movement's call site: 56 begun, 8 let go early, the last share 1.00
+CWPROBE   ok   the bench's clothes over the coat: +6, not both
+CWPROBE   ok   he froze to death (1): the coat is gone, clothes warmth 0 C, 3 s after
+CWPROBE   ok   Play 2 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CWPROBE === WORLD-CW-20 the search, seed 1, Play 2, the switch on ===
+CWPROBE   ok   35 frozen soldiers lie in the world
+CWPROBE   ok   the same seed gives the same contents in the same places in the second Play
+CWPROBE   ok   the second Play: seat row: crewman is searched and the coat is on
+CWPROBE       the wood words, at F1, by his own hand:
+CWPROBE   ok   set on the flames: crosshair 3 cm from hot wood, 0.5 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.9 s
+CWPROBE   ok   set beside the fire, inside the old 1.6 m: crosshair 96 cm from hot wood, 1.4 m from the fire's middle; the game said: "set the stick down", then after 1.3 s "the stick lies beside the fire: it will not catch there"; did not catch
+CWPROBE   ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 92 cm from hot wood, 1.3 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.9 s
+CWPROBE   ok   hold Q, four sticks, the fire's middle burnt out: crosshair 29 cm from hot wood, 0.0 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.3 s
+CWPROBE   ok   set on embers with no flame: crosshair 3 cm from hot wood, 0.5 m from the fire's middle; the game said: "the stick on the fire", then after 3.8 s "the stick caught"; caught after 3.8 s
+CWPROBE   ok   set on the last moment of the glow: crosshair 3 cm from hot wood, 0.5 m from the fire's middle; the game said: "the stick on the fire", then after 12.0 s "the stick caught"; caught after 12.0 s
+CWPROBE   ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
+CWPROBE   ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
+CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW drift look: 7 low banks outside (0.75 m high, 3 m wide) over 12 cells; 12 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 24 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CWPROBE === WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===
+CWPROBE   ok   35 frozen soldiers lie in the world
+CWPROBE   ok   nothing at the crash can be searched, and the soldiers' search is the old one
+CWPROBE   ok   a soldier gives his 1 cloth and nothing else, as before
+CWPROBE RESULT cw22 seed 1: PASS
+CWPROBE seed 1 done, exit 0
