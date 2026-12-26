@@ -25,14 +25,18 @@ namespace GE.Survival.CrashWatch
         static CrashWatchRestart driver; static List<MethodInfo> resets, before, after; string why;
 
         // not SubsystemRegistration: a restart runs those, and the count must live through it
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { firstUp = false; CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)] static void NewPlay() { firstUp = false; CrashWatchRig.ForgetLays(); CrashWatchDeath.Clear(); Count = 0; AgainInBlack = 0; firstDone = false; FirstHeldS = -1f; FirstHeldOk = false; Lifts.Clear(); LastTookS = -1f; LastWhy = ""; driver = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Hook() { OneRig.RestartHook = FromKey; KeysHook(); /* the office 12-26: a dead man took a tree (F worked in the 2.2 s of his fall); the wood's keys are dead while he is down and while the black is up */ if (CrashWatchRig.PlayOn) FirstStart(); /* the office 12-25: the first 0.3 s of a Play showed the world before the start line (daylight, a rifle on him). The black now comes before the scene loads; the rig's first frame asks too, for a Play switched on later */ }
         static bool FromKey() => Go("Alt+R");
 
         /// <summary>Loads the sleeper world again. False: this is not the sleeper world, nothing is done</summary>
         public static bool Go(string why)
         {
-            if (driver) return true;
+            if (driver)
+            {   // the Checker 12-26: Alt+R did nothing in the restart's black. While the black waits for the world (the scene is in), the key starts the restart over; while the scene is still being taken out or loaded it is left alone
+                if (driver.holding) { driver.holding = false; driver.StopAllCoroutines(); driver.why = why + " in the black"; AgainInBlack++; Debug.Log($"CW restart: {why} while the black waited for the world; the restart starts over"); driver.StartCoroutine(driver.Run()); }
+                return true;
+            }
             if (!CrashWatchRig.PlayOn || !CrashWatchRig.I) return false;
             var go = new GameObject("CrashWatch restart"); DontDestroyOnLoad(go); driver = go.AddComponent<CrashWatchRestart>(); BlackCam(go); driver.why = why; driver.StartCoroutine(driver.Run());
             return true;
@@ -63,15 +67,17 @@ namespace GE.Survival.CrashWatch
             Debug.Log($"CW restart {Count}: the scene is in again after {LastTookS:0.0} s ({resets.Count} static clears, {before.Count} + {after.Count} start-up methods run again)");
             // the black stays until the world is laid and the hull fire burns (the office 12-25: after a death the first picture came
             // with the fire rig not yet set up: no fire, near black, the gauge at -32; about 10 s later it was right). Longest: HoldMaxS.
-            float h0 = Time.realtimeSinceStartup; int okFrames = 0; string state = "";
+            float h0 = Time.realtimeSinceStartup; int okFrames = 0; holding = true; string state = "";
             bool lateSaid = false; // the Lead 12-26: the black never lifts as 'not ready'. Past HoldMaxS it stays black and waits (said once); Alt+R is live
             while (true) { okFrames = WorldReady(out state) ? okFrames + 1 : 0; if (okFrames >= 20) break; if (!lateSaid && Time.realtimeSinceStartup - h0 >= HoldMaxS) { lateSaid = true; Debug.LogWarning($"CW restart {Count}: not ready after {HoldMaxS:0} s; the black stays and waits ({state})"); } yield return null; }
-            LastHeldS = Time.realtimeSinceStartup - h0; LastHeldOk = okFrames >= 20;
+            holding = false; LastHeldS = Time.realtimeSinceStartup - h0; LastHeldOk = okFrames >= 20;
             Lift($"restart {Count} ({why})", LastHeldOk, state);
             Debug.Log($"CW restart {Count}: the black screen stayed {LastHeldS:0.0} real s more, until the world was ready ({(LastHeldOk ? "ready for 20 frames" : "NOT ready")}: {state})");
             driver = null; shown = true; { var bc = GetComponent<Camera>(); if (bc) Destroy(bc); } yield return Watch(); Destroy(gameObject);
         }
         // The first start of a Play (the Lead + the Checker 12-25): black until the world is ready, the same rule as after a death. Asked for by the rig's first frame in the sleeper world.
+        bool holding; /// <summary>times Alt+R started a restart over while the black waited</summary>
+        public static int AgainInBlack { get; private set; }
         bool first; static bool firstDone; public const float FirstMaxS = 90f; public static float FirstHeldS { get; private set; } = -1f; public static bool FirstHeldOk { get; private set; }
         public static void FirstStart()
         {
@@ -145,6 +151,7 @@ namespace GE.Survival.CrashWatch
             bool lateSaid = false; // the Lead 12-26: the black never lifts as 'not ready'; past FirstMaxS it stays black and waits (said once)
             while (true)
             {
+                if (driver) { /* the Checker 12-26: Alt+R in the first start's black began a restart BESIDE this wait. The restart takes the black over; this wait ends */ Debug.Log("CW first start: a restart took the black over; the first wait ends"); firstUp = false; Destroy(gameObject); yield break; }
                 if (!lateSaid && Time.realtimeSinceStartup - h0 >= FirstMaxS) { lateSaid = true; Debug.LogWarning($"CW first start: not ready after {FirstMaxS:0} s; the black stays and waits ({state})"); }
                 foreach (var wi in FindObjectsByType<GE.Survival.Core.WalkerInput>(FindObjectsSortMode.None)) if (wi.enabled) { wi.enabled = false; held.Add(wi); }
                 foreach (var wi in held) if (wi && wi.Walker) { wi.Walker.Move = Vector2.zero; wi.Walker.Sprint = false; }
