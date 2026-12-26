@@ -163,9 +163,9 @@ namespace GE.Survival.OfficeRetest5
             Log("FORCED: the rifle in his hands from the start (ProbeRifleInHand); warmth held at 70 or more and health at 85 or more every frame; the clock set to midday; placed 12 m north of the stop on the line -8 m at each try; no core; frames stepped at a fixed 1/60 s");
             Log("VALID: a try is NOT valid when the walker's Move is 0 while the test holds W (the lost key); it is then run again (at most 3 more per way)");
             Time.captureFramerate = 60;
+            string only = Environment.GetEnvironmentVariable("STOP72_WAYS") ?? "012";
             if (only.Contains("0")) yield return UnderShot();
             string[] ways = { "back: S 1 s, the mouse 180 deg, W", "aside: the mouse 90 deg toward the nearest dry ground or ice, W", "Space again and again with W held, up to 15 s" };
-            string only = Environment.GetEnvironmentVariable("STOP72_WAYS") ?? "012";
             for (int w = 0; w < 3 && !dead; w++)
             {
                 if (!only.Contains(w.ToString())) continue;
