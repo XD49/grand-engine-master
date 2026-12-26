@@ -9,6 +9,8 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The plane hull counts as a roof: falling snow does not reach a fire inside it. "Agree. Hull count as roof". Built as a general rule, ready for the lean-to. Unchanged: wind cover, the cold rules, and that the hull alone does not save him. | first-night-fire-and-shelter, park add 421 |
+| The mountain top keeps the deep dip. Dip B is dropped, which replaces the dip B answer on card ld-world-1. | giant-is-a-massif, park add 419 |
 | The director's requirement: inside the wall there is rail loading and a whole working foundry, and the compound has its own security system. "we should try have this one pass." Mechanic details come later. | one-building-kit, park add 415 |
 | The whole daughter compound is walled. "So entering is entering the walled compound": crossing the wall starts the big raid. | one-building-kit, park add 414 |
 | The daughter: the block kit is liked and stays. The one square building is too uniform. It becomes a dungeon-like compound of several station buildings with ways between, indoors and outdoors, bigger than a Minecraft village. Not decided: that she is her own small biome (he asked, the Lead said yes). | one-building-kit, park add 413 |
