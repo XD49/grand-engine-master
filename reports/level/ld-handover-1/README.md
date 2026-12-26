@@ -84,7 +84,7 @@ Home must keep all the game's present rules (flat circle of 60 m, water near, a 
 |---|---|---|
 | Distance to the massif's middle | 2500 to 3500 m | Never eased |
 | In front of the massif | At most 0.2 m aside for each m in front | Up to 0.9, by 0.2 |
-| Sees the crown over the land between | 300 m of it | Never eased |
+| Sees the crown over the land between. The last 480 m before the top are left out: the massif's own ground there does not count as in the way | 300 m of it | Never eased |
 | Sees the floor of the high pocket | 15 % of it | Never eased |
 | Distance to the land's edge | 2000 m | Down to 900 m, by 250 m |
 | Flat circle, height range | 5 m | Up to 17 m, by 2 m. Then level it, and blend over 90 m |
@@ -121,7 +121,7 @@ Everything inside the foot of the cliff band is the summit, and is in no tier. T
 ### Step 8: the mother's wall and gate
 
 - She stands in the high pocket. Its lower mouth runs from (u 150, w −690) to (u 20, w −1050) in the massif's axes.
-- Try walls across the valley from that lower end, 0 to 260 m further down, every 10 m, at five angles: 0, ± 10° and ± 19°.
+- Try walls across the valley from that lower end, 0 to 260 m further down, every 10 m, at five angles: 0, ± 10° and ± 20° (0.17 and 0.35 rad).
 - For each, find the valley's lowest point. Go out on both sides until the ground is 40 m higher. That is the wall's length.
 - Take the shortest wall. But a gap under 200 m counts as 200 + 3 × (200 − gap), so a gorge is not picked.
 - If no place has ground 40 m higher on both sides, try 35 m, then 30, down to 15.
@@ -172,6 +172,12 @@ Everything inside the foot of the cliff band is the summit, and is in no tier. T
 | Round home, in six equal sectors | At most two in a sector, and five sectors or more used |
 
 The best total score wins. I search the "on the way" four first and keep the 600 best chains. The Cut loses 1.5 points if it is not on the mountain's side of home. A short walk wins up to 0.25.
+
+Then the four off the way are added to each chain:
+
+- Only the best 120 candidates of each place are tried, after the ones too near a walk are taken out.
+- Each loses 0.12 × its walk from home / 9000 m, and never more than 0.12.
+- The place with the fewest candidates goes first. I keep the 150 best sets after each.
 
 **If no set fits, ease one step at a time:**
 

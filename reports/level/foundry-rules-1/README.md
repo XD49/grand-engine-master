@@ -17,7 +17,7 @@ Nothing here is in the game. This page replaces `ld-rebuild-1`, `ld-rebuild-2` a
 1. **16 of 400 daughters get no rail, only a mast line.** They are on 12 of 50 seeds. Your words were that pylons **and** rail tie the daughters to the mother, so this bends them.
 2. **The rail that arrives is steep.** 128 of 384 lines need 25 % somewhere, and 46 of 50 seeds have such a line. A normal train cannot climb that.
 3. **On seed 12 the 900 m rule puts The Cut's daughter on bad ground.** Her 80 m square climbs 24 m. At 800 m it was 17.7 m.
-4. **The wall of the mother is not seen from home on 5 seeds.** On 14 he sees less than a quarter of it. No rule here mends that.
+4. **The wall of the mother is not seen from home on 5 seeds.** On 14 he sees less than a quarter of it. No rule here mends that. **This counts the wall's top edge:** how much of its length shows its top, 40 m up. Counted at 60 % of its height, 24 m up, he sees nothing on 9 seeds and less than a quarter on 21.
 5. **Everything about patrols rests on 800 m,** which is my guess. The 900 m leaves only 100 m to spare.
 
 ## The rules
@@ -140,7 +140,7 @@ With no rule, home is inside the 800 m ring on seeds 12, 15, 19, 20, 27 and 40. 
 | | No rule | A: home moves to the nearest good spot | B: the same, but there he must see a quarter of the wall |
 |---|---|---|---|
 | Home moves, on the six seeds | | 14 to 570 m | 14 to 1243 m |
-| Of 50 seeds, where he sees nothing of the wall | 5 | 7 | 5 |
+| Of 50 seeds, where he sees nothing of the wall's top edge | 5 | 7 | 5 |
 | Of 50 seeds, where he sees less than a quarter | 14 | 16 | 14, all among the 44 where home did not move |
 | The Cut's daughter on foot from home, on the six | 552 to 869 m | 816 to 1411 m | 816 to 1490 m |
 | What breaks | | Seeds 12 and 20 lose the wall. Seed 20 loses the mountain's top too | On seed 12, boss place 5 comes before place 3 |

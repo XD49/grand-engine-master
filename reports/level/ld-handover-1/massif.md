@@ -14,7 +14,11 @@ The point lists are in [massif_points.json](massif_points.json). This page says 
 ## Axes
 
 1. The massif's middle lies 1700 m from the middle of the world. Its bearing is one random number from the seed, times 360°.
-2. **u** runs along the massif. **w** runs across it. The start lies on the side of **negative w**.
+2. **u** runs along the massif. **w** runs across it, away from the middle of the world. The start lies on the side of **negative w**: 2470 to 3320 m from the middle of the massif on the 50 seeds. Copy the signs exactly, or the mountain comes out mirrored:
+   - a = the bearing of the massif from the middle of the world. It turns from +x toward +z.
+   - dx, dz = the spot minus the middle of the massif.
+   - u = dx × sin(a) − dz × cos(a)
+   - w = dx × cos(a) + dz × sin(a)
 3. The back and the wings are stretched. For |u| over 600 m use 600 + (|u| − 600) / 1.5. For w over 500 m use 500 + (w − 500) / 2. The unstretched values are **u0** and **w0**.
 4. Slopes on the stretched parts are multiplied by **ks** = 1 + the larger of S(500, 1000, w0) and 0.5 × S(600, 1100, |u0|).
 
