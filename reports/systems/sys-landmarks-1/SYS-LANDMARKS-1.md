@@ -24,7 +24,7 @@
    - **What does hold:** The Cut, Great Step, Closed Bowl and White Table come in this order on all 49. [FOUNDRY-RULES-1](../../level/foundry-rules-1/README.md), line 4, says that Still Lake may be a longer walk, and marks it decided. If the order means only the first boss of each tier, it holds on every land, for all four tiers. Which one is meant is not for me to say.
 9. **"Danger grows with distance" is weak for crippled ones.** Middle walk 5.7 km, against 6.1 for running ones. Only the dead ones really lean near home, with 3.3. And his first daughter is a running The Cut on every land, so a full raid comes first.
 10. **A tier 2 recipe can still be had without a fight.** 46 of 49 lands have a dead tier 2 daughter. She always lies farther out than the first running one of tier 2, but nothing makes him beat that one first.
-11. **Most crippled ones have no rebel base beside them.** Each land has six crippled ones. The Level Designer's new runs hold two bases that look at daughters, one over a struck one and one over a running one. The others show only the traces of the strike.
+11. **Most crippled ones have no rebel base beside them.** Each land has six crippled ones. After the Level Designer's spreading step, two bases on each land look at daughters, one over a struck one and one over a running one. The others show only the traces of the strike.
 12. **The four types of tiers 3 and 4 can never be crippled or dead** (the Lead's ruling). There is only one of each. So their recipes are only had by a fight.
 13. **Nobody has played any of it.** The nest needs a machine that has no model yet.
 
@@ -123,7 +123,7 @@ Each cell shows all 49 lands together, then in brackets the least, middle and mo
 | Running ones with such a height | 10 | 7 to 12 |
 
 - **Two or four bases can always be dealt half and half,** on all 49 lands.
-- In the Level Designer's new runs the two bases on each land already stand right: 49 over a struck daughter and 49 over a running one. I did not test the distance between two bases.
+- The Level Designer places the bases in two steps. **Before the spreading** each land has four over daughters: 98 over struck ones and 98 over running ones, 196 in all. **After the spreading,** which is the version on LD-DENSITY-1, each land keeps two: 49 and 49, 98 in all. Both steps are dealt right. I did not test the distance between two bases.
 - **39 of 1,176 daughters have no rail, on 25 lands.** 25 of them are starved. The other 14, on 13 lands, are the only one of their type and run by their masts. 9 of these stand in tier 3 and 5 in tier 4.
 - **The clash on seed 14 is gone.** The nearest The Cut has rail on all 49 lands.
 
@@ -158,7 +158,7 @@ Use none of the figures in the middle column.
 | The same, if the farthest one must run | 12, 0, 0 | 13, 0, 0 |
 | Dead among the three nearest: nearest, second, farthest | 35, 89, 94 of 147 | 34, 87, 91 |
 | Lands with a dead tier 2 daughter | 45 | 46 |
-| Bases that look on a dead one | 74 of 196 | 0 of 98 |
+| Bases that look on a dead one | 74 of 196 | 0 of 196 before the spreading, 0 of 98 after it |
 | Struck ones with a height | 6 (2 to 6) | 5 (3 to 6) |
 | Running ones with a height | 10 (7 to 11) | 10 (7 to 12) |
 
@@ -323,7 +323,7 @@ Question 10 has fallen away. The state follows play, so nobody needs to say what
 
 - Nothing was run. The raid lines are the wave numbers of RAID-CURVE-2, added up by hand.
 - "Three quarters" in weak point 3 is 12 circles of 1.5 km against a circle of 12 km across, with no overlap.
-- The state count is mine, on the Level Designer's data. The Checker has not counted the new places yet. [states.py](states.py) and [lookouts.py](lookouts.py) make it. As a control, my height test gives the same share seen as the stored runs for all 196 bases there.
+- The state count is mine, on the Level Designer's data. The Checker counted the new places with their own script and got the same states and tables. They did not run lookouts.py, so the counts of heights are only mine. [states.py](states.py) and [lookouts.py](lookouts.py) make it. As a control, my height test gives the same share seen as the Level Designer's runs for all 196 bases before the spreading.
 - I did not count again how the new states change the patrol ground, the nests or the empty walks on LD-DENSITY-1.
 - **SYS-DAUGHTER-1, SYS-DAUGHTER-2 and THE-DEAD-1 still treat every daughter as running.** They need mending after the director's answers.
 - "Finds add recipes" was agreed on 16 December. How they do it is mine.
