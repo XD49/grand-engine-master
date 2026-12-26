@@ -59,6 +59,8 @@ namespace GE.Survival.Hud.EditorTools
         static bool Plate(string key, string word) => KeyDrawn == key && WordDrawn == word;
         static IEnumerator MendStill(string name)
         {
+            NoWalkers();
+            yield return Kept(0.3);
             yield return Shot();
             System.IO.File.WriteAllBytes(sleeperTo + name + ".png", shot.EncodeToPNG());
             Log($"   still {name}: {Drawn}");
@@ -70,10 +72,24 @@ namespace GE.Survival.Hud.EditorTools
             return p;
         }
         static Vector3 Him => O.Valley.Player.transform.position;
+        // FORCED: walkers that come within 14 m fall, so that none stands in a still or hurts him
+        static int fallen;
+        static void NoWalkers()
+        {
+            var patrol = CrashWatchPatrol.I;
+            if (!patrol || !patrol.Swarm) return;
+            for (int k = 0; k < patrol.Swarm.Count; k++)
+            {
+                if (!patrol.Swarm.IsAlive(k) || (patrol.Swarm.Pos[k] - Him).magnitude > 14f) continue;
+                patrol.Swarm.HitAgent(k, 999f, patrol.Swarm.Pos[k], false);
+                fallen++;
+            }
+        }
         static IEnumerator StandAt(Vector3 at, Vector3 look)
         {
             var way = look - at;
             float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+            NoWalkers();
             O.Move.Place(On(at) + Vector3.up * 0.05f, yaw);
             O.Valley.Camera.ResetView(yaw);
             yield return Kept(0.6);
@@ -163,6 +179,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return RowSoldier();
             yield return RowBench(open);
             yield return RowCase();
+            Log($"   FORCED: {fallen} walkers made to fall when they came within 14 m");
             keepWell = false;
         }
 
@@ -312,6 +329,7 @@ namespace GE.Survival.Hud.EditorTools
             Log("-- row 9: a stone (FORCED: laid there)");
             var items = Object.FindAnyObjectByType<ItemsRig>();
             var at = On(open + Vector3.forward * 1.2f);
+            at.y = Mathf.Max(at.y, O.Valley.Ground.SurfaceHeight(at.x, at.z)) + 0.05f;
             string id = items.Table.rows.Select(r => r.id).FirstOrDefault(q => q.Contains("cobble"));
             var stone = items.SetByHand(id, at, 20f, 1);
             yield return StandAt(open, at);
@@ -533,7 +551,7 @@ namespace GE.Survival.Hud.EditorTools
             }
             Say(fd.Aimed != null && box != null, "he aims at a body, and there is a full case");
             if (fd.Aimed == null || box == null) yield break;
-            var by = On(Vector3.Lerp(fd.Aimed.At, Him, 0.5f) + Vector3.Cross(Vector3.up, (Him - fd.Aimed.At).normalized) * 0.7f);
+            var by = On(Vector3.Lerp(fd.Aimed.At, Him, 0.5f) + Vector3.Cross(Vector3.up, (fd.Aimed.At - Him).normalized) * 0.7f);
             box.At = by;
             if (box.Root) box.Root.position = by;
             Log("   FORCED: a full case set beside the body");
