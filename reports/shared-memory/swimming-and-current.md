@@ -1,6 +1,6 @@
 ---
 name: swimming-and-current
-description: 26 Dec director wants swimming + a water mechanic incl. being carried by flowing water; Lead's proposal awaits his yes
+description: 26 Dec DECIDED - swimming + current that carries every body; rules agreed; timing = Lead's pick (build now, in before first play only if passed in time)
 metadata:
   type: project
 ---
@@ -10,3 +10,6 @@ metadata:
 **Why:** deep open water exists in the play world (seed 1 lake 1.5-4.8 m, only partly iced) and he cannot swim; rivers are partly open by his 15 Dec decision ([[ice-and-wet-decisions-12-15]]).
 
 **How to apply:** NOT decided in detail. Lead proposed (his yes needed, [[plan-needs-approval]]): wade to the waist, swim when deeper than about chest; swimming drains stamina, empty stamina = going under and losing health; water = fully wet + strong cold, the cold is the real killer ([[make-it-hard]], [[realistic-world-free-player]]); a river's flow carries every body in it (player, logs, bodies, loot, machines) = systemic ([[systemic-game]]); no shooting while swimming. Open questions put to him: before or after the first play (Lead's pick: a first version before, built off Coder 3's branch, since he is away 2-3 days), what happens to a carried core/log, what machines do in water.
+
+**26 Dec ~11:15 DECIDED:** director: "I agree with all. And im not sure which is better. To do it before first play or after". So ALL the proposed rules stand, including the Lead's picks: he cannot swim with a log or a core (lets go; log floats off), machines do not swim and the current carries the small ones away, pulled-under-ice is OUT for now. Still his: whether a core sinks or floats; every number.
+**Timing = the Lead's pick (reversible):** build now on survival/water-1 (Coder 4 mechanic, Systems SYS-WATER-1 numbers as stand-ins, Coder 5 SWIM-CLIPS-1). The first play is NOT held for it: it goes in before the first play only if the Checker has passed it when the combined world is otherwise ready; else he plays without it and is told where the deep water is. Exception: if the Office's lake facts show a main way leads over his head, the play waits.

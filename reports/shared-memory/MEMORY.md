@@ -195,4 +195,4 @@
 - [Story: holy foundry](story-holy-foundry.md) — 26 Dec DECIDED: conquered Earth, old front line; massif = MOTHER foundry, 8 boss biomes = DAUGHTER foundries; no living humans (corpses yes), prisoners parked; NO written words in the world; Codex free to use for concepts (26 Dec)
 - [Concept art leads](concept-art-leads.md) — 26 Dec: concepts are made in Codex and lead; never held to the current in-game look; the game follows the concept
 - [One building kit](one-building-kit.md) — 26 Dec DECIDED: one building system for world and player; giant landmarks may share it but cannot be mined through
-- [Swimming + current](swimming-and-current.md) — 26 Dec: director wants swimming and being carried by flowing water; Lead's proposal awaits his yes
+- [Swimming + current](swimming-and-current.md) — 26 Dec DECIDED: swim past chest depth, stamina + cold, river carries every body, no swim with log/core; built now, first play not held for it
