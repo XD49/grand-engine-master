@@ -4,7 +4,7 @@ import sys,json; _y=sys.argv; import density_count as Q; from density_count impo
 SP='14 6 2 2'; CRIPPLED=400   # m, my guess: a crippled daughter sends her patrols half as far, a dead one sends none
 NAT=(('fall',1),('fall',1),('fall',2),('gorge',1),('gorge',2),('rock',1),('rock',1),('cave',1),('cave',3),('vent',2)); NN=dict(fall='Frozen fall',gorge='Gorge',rock='Lone rock',cave='Cave mouth',vent='Hot vent')   # kind and tier. The land makes falls, gorges and lone rocks. Caves and vents it does not make: these are only good ground for one
 def ringmean(H,c,r,f=np.mean): return f(np.stack([shift(H,int(round(r*np.cos(a)/c)),int(round(r*np.sin(a)/c))) for a in A16]),0)
-def natural(d,k,F):
+def natural(d,k,F,maps=False):   # maps=True: only how well every spot shows each kind
     c=d['cell']; H=d['H']; L=d['L']; walk=(d['k']==1)&L; riv=L&(d['A']>=25e4); n=d['n']; zz,xx=np.indices(L.shape); home=np.hypot(zz-d['i'][0],xx-d['i'][1])*c; near=MX(walk.astype('u1'),7)>0; sl=d['sl'].reshape(L.shape); M={}
     low=MN(np.where(riv,H,1e9),7); M['fall']=np.where(riv&near,H-low,-1)   # m a river drops within 30 m
     o=np.full(L.shape,-99.,'f4')
@@ -12,6 +12,7 @@ def natural(d,k,F):
     w=uniform_filter(riv.astype('f4'),15); M['gorge']=np.where(riv&near,uniform_filter(np.where(riv,o,0),15)/np.maximum(w,1e-6),-1)   # m its walls stand over it on both sides 60 m away, over 150 m of river
     M['rock']=np.where(L&near&(H==MX(H,9)),H-ringmean(H,c,60,lambda v,ax:np.sort(v,0)[-3]),-1)   # m it stands over the ground 60 m round it in 14 of 16 directions
     M['cave']=np.where(walk,face(d,False)[0],-1); p=d['S']['peak']; pk=np.hypot(d['X'].reshape(L.shape)-p[0],d['Z'].reshape(L.shape)-p[1]); M['vent']=np.where(walk&(k==2)&(pk<=3000)&~riv&(d['icethick']<=.4),60-uniform_filter(sl.astype('f4'),21),-1); O=[]
+    if maps: return M
     for kind,t in NAT:
         m=(M[kind]>0)&(k==t)&(home>=300)
         for q in O: m&=np.hypot(zz-q['at'][0],xx-q['at'][1])*c>=(2000 if q['kind']==kind else 800)
@@ -20,13 +21,18 @@ def natural(d,k,F):
     return O
 def seen(d,e,m):   # % of 13 points of a daughter's yard and roofs, 10 m over the ground, that he sees
     a=np.arange(12)*np.pi/6; T_=np.concatenate([[m],np.stack([m[0]+7*np.sin(a),m[1]+7*np.cos(a)],-1)]).round().astype(int); return round(100*float(rays(d,(int(e[0]),int(e[1])),T_,10.).mean()))
+def states(DD):   # the Lead's three rulings of 26 Dec, step by step as on SYS-LANDMARKS-1: 1. of each type the nearest to home runs (The Cut always, the others with rail). 2. every other one without rail is starved, so crippled. 3. from home outward: 6 dead, then struck by the rebels until 6 are crippled, then running. Tiers 3 and 4 always run
+    for b in {q['kind'] for q in DD}: K=[q for q in DD if q['kind']==b]; p=min(K if b==17 else [q for q in K if q['rail']] or K,key=lambda q:q['walk']); p.update(state='running',why='picked')
+    for q in DD:
+        if 'state' not in q and not q['rail']: q.update(state='crippled',why='starved')
+    left=sorted((q for q in DD if 'state' not in q and q['tier']<=2),key=lambda q:q['walk']); n=max(0,6-sum(q.get('state')=='crippled' for q in DD))
+    for i,q in enumerate(left): q.update(dict(state='dead',why='dead') if i<6 else dict(state='crippled',why='struck') if i<6+n else dict(state='running',why='far'))
+    for q in DD: q.setdefault('state','running'); q.setdefault('why','far')
 def build(d,k,F,pk,rail,sites,mother):
     c=d['cell']; H=d['H']; up=d['up']; L=d['L']; walk=(d['k']==1)&L&(d['icethick']<=.4)&(d['A']<25e4); sl=uniform_filter(d['sl'].reshape(L.shape).astype('f4'),3); zz,xx=np.indices(L.shape); D=lambda a:np.hypot(zz-a[0],xx-a[1])*c; hol=ringmean(H,c,80)-H; edge=np.minimum(np.minimum(zz,xx),d['n']-1-np.maximum(zz,xx))>20; walk&=edge; seenb={}; DD=[]; mw=F.far(mother)
     for p in pk:
         n=seenb.get(p[0],0); seenb[p[0]]=n+1; g=tuple(F.cells[F.node(p[1:3])]); DD.append(dict(layer='daughter',kind=p[0],at=p[1:3],walk=float(d['t'][g]),mother=float(mw[g]),rail=rail[str(p[0]*100+n)]['climb'] is not None,fort=p[4],tier=p[0]//10))
-    for b in set(p[0] for p in pk): min((q for q in DD if q['kind']==b),key=lambda q:q['walk'])['state']='running'   # the first of each type he can reach
-    rest=sorted((q for q in DD if 'state' not in q),key=lambda q:q['mother']+(0 if q['rail'] else 1e6)); 
-    for i,q in enumerate(rest): q['state']='running' if i<4 else 'crippled' if i<10 else 'dead'   # the farther from the mother the worse she is fed; without a rail first of all
+    states(DD)
     near=np.min([D(q['at']) for q in DD],0); NE=[]; clear=lambda a:all(np.hypot(a[0]-q['at'][0],a[1]-q['at'][1])*c>=600 for q in NE)
     def nest(q,lo,hi,why,below=False):
         e=D(q['at']); m=walk&(sl<=20)&(e>=lo)&(e<=hi)
@@ -40,14 +46,16 @@ def build(d,k,F,pk,rail,sites,mother):
         if len(NE)<7: nest(q,200,350,'slag tip',True)
     for q in [q for q in sites if q['code']==402]: nest(dict(at=q['at']),0,250,'fallen aircraft')
     RB=[]; C_o=[]
-    for q in DD:   # the best lookout over every running daughter
-        if q['state']!='running': continue
+    for q in DD:   # the best lookout over every running daughter and every struck one
+        if q['state']!='running' and q['why']!='struck': continue
         e=D(q['at']); m=walk&(sl<=32)&(e>=350)&(e<=600)&(up>=up[tuple(q['at'])]+20); a=np.argwhere(m&(zz%2==0)&(xx%2==0))
         if not len(a): continue
         a=a[np.argsort(-(up[tuple(a.T)]-.05*e[tuple(a.T)]))[:60]]; v=[(seen(d,i,q['at']),-float(e[tuple(i)]),tuple(int(x) for x in i)) for i in a]; b=max(v)
         if b[0]>=30: C_o.append((b[0],b[1],b[2],q))
-    for v in sorted(C_o,key=lambda v:(v[0]-(v[1]+0)*-.05),reverse=True):
-        if len(RB)<4 and all(np.hypot(v[2][0]-r['at'][0],v[2][1]-r['at'][1])*c>=1200 for r in RB): RB.append(dict(layer='rebel',kind='over a daughter',at=list(v[2]),size=v[0],away=round(-v[1]),tier=int(k[v[2]])))
+    C_o.sort(key=lambda v:(v[0]-(v[1]+0)*-.05),reverse=True)
+    for turn in('struck','running')*2:   # dealt in turns: over a struck one, over a running one
+        for v in C_o:
+            if (v[3]['why']=='struck')==(turn=='struck') and all(np.hypot(v[2][0]-r['at'][0],v[2][1]-r['at'][1])*c>=1200 for r in RB): RB.append(dict(layer='rebel',kind='over a daughter',over=turn,at=list(v[2]),size=v[0],away=round(-v[1]),tier=int(k[v[2]]))); break
     R=[]
     for q in rail.values():
         if q['line']: l=np.array(q['line'],float); f=np.r_[0,np.cumsum(np.hypot(*np.diff(l,axis=0).T))*c]; s=np.arange(0,f[-1],100.); R.append(np.stack([np.interp(s,f,l[:,0]),np.interp(s,f,l[:,1])],-1))

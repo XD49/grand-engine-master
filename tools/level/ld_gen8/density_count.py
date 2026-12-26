@@ -15,7 +15,8 @@ def routes(d):   # name -> cells and minutes from home
     for q in range(1,6):
         m=ok&(sec==q); g=min(WALK_,t[m].max()); m&=np.abs(t-g)<=60; off=np.abs((a-q+3)%6-3); T_.append((f'out{q}',np.unravel_index(np.where(m,off,9).argmin(),t.shape)))
     for nm,i in T_:
-        w=way(d,tuple(int(v) for v in i))[::-1]; s=t[w[:,0],w[:,1]]; l=np.where(np.isfinite(s),s,0); f=np.arange(0,l[-1],10.); o[nm]=(np.stack([np.interp(f,l,w[:,0]),np.interp(f,l,w[:,1])],-1),f/SPEED/60)
+        w=way(d,tuple(int(v) for v in i))[::-1]; l=d['t'][w[:,0],w[:,1]]; l=l-l[0]; assert np.isfinite(l).all() and (np.diff(l)>0).all(),nm; f=np.arange(0,l[-1],10.); g=np.stack([np.interp(f,l,w[:,0]),np.interp(f,l,w[:,1])],-1)   # the raw walk field: a way may cross ground that needs the hands, and those cells have a time too
+        assert (np.hypot(*np.diff(g,axis=0).T)*d['cell']).max()<100,(nm,'the walk jumps'); o[nm]=(g,f/SPEED/60)
     return o
 def entries(D,mins,R):   # D = distance of every step to every place. When he comes within R of each for the first time; the minutes between two such moments, home counting as the first; the longest stretch with none near
     I=D<=R; e=sorted(float(mins[v.argmax()]) for v in I.T if v.any()); gaps=np.diff([0.]+e).tolist(); any_=I.any(1); b=0; run=0
@@ -52,5 +53,5 @@ def one(d,F,k,W,L_,pk,Q=None):
         ring.append([R,n,*s.astype(int).tolist()])
     r['ring']=ring; return r
 if __name__=='__main__':
-    s=int(_k[4]); d=field('n',s); k=np.load(f'{_k[1]}/b{s}.npz')['k']; L_=(compounds(),fortresses()); F=Foot(d); F.memo={}; W=routes(d); J=json.load(open(f'{_k[2]}/p{s}.json')); o={sp:dict(fits=J[sp]['fits'],**one(d,F,k,W,L_,J[sp]['pick'])) for sp in CASES_}; o['walks']={n:dict(min=round(float(m[-1]),1),line=w[::10].round().astype(int).tolist()) for n,(w,m) in W.items()}
-    json.dump(o,open(f'{_k[3]}/d{s}.json','w')); print(s,{q:(o[q]['n'],q3(o[q]['walk']),[(v['n'],v['share'],v['view']) for v in o[q]['routes'].values()][:2]) for q in CASES_})
+    s=int(_k[4]); d=field('n',s); k=np.load(f'{_k[1]}/b{s}.npz')['k']; L_=(compounds(),fortresses()); F=Foot(d); F.memo={}; W=routes(d); J=json.load(open(f'{_k[2]}/p{s}.json')); o={sp:dict(fits=J[sp]['fits'],**(one(d,F,k,W,L_,J[sp]['pick']) if J[sp]['fits'] else dict(n=0,straight=[],walk=[],circle=None,routes={}))) for sp in CASES_}; o['walks']={n:dict(min=round(float(m[-1]),1),line=w[::10].round().astype(int).tolist()) for n,(w,m) in W.items()}
+    json.dump(o,open(f'{_k[3]}/d{s}.json','w')); print(s,{q:(o[q]['n'],q3([v for v in o[q]['walk'] if v is not None]),[(v['n'],v['share'],v['view']) for v in o[q]['routes'].values()][:2]) for q in CASES_})

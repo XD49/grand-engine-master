@@ -6,18 +6,20 @@ Seed 1 is left out. It holds 23, because its tier 2 has room for five and not si
 
 "Lead" and "LD" (Level Designer) are our own picks, and each can be undone. The older count, with six daughters in each tier, is in this file's history at `c2f27edc7`.
 
-![24 daughters, seed 29](../ld-density-1/three_maps.png)
+**This is the new placement.** The last one broke two of our own rules, lines 5 and 6. Both hold now on all 49 seeds, and no rule had to be eased for it.
 
-The middle map is the 24.
+![The 24 daughters, seed 29](places_map.png)
+
+Purple is the summit. The picture is one land of my tools, not the game.
 
 ## Weak points first
 
-1. **Line 6 is broken now.** The nearest The Cut should be 800 to 1400 m on foot from home. On 34 of 49 seeds it is farther, 3.5 km at worst. My newer tool picks places where Art's drawings stand and does not look at this rule.
-2. **Line 5 is broken too.** On 42 seeds one of the walks on the way out is less than 1.5 times the last. On 3 seeds the order itself is wrong.
-3. **34 daughters on 22 seeds get no rail, only a mast line.** The director's words were pylons **and** rail.
-4. **The rail that arrives is steep.** 175 of 1142 lines need 25 % somewhere, and 47 of 49 seeds have such a line. That needs a cable or a toothed track.
-5. **The posts are long.** Under a fortress the longest is about 20 m on the middle one and 38 m at worst. That is open with Art and Systems.
-6. **113 daughters on 48 seeds stand where the landform shows less clearly.** 47 of them are Great Step.
+1. **39 daughters on 25 seeds get no rail, only a mast line.** The old placement had 34 on 22. 14 of them are the only one of their type on their land. The director said yes to "mast line only" on the card. Later he asked for rail loading inside her wall. The two still pull against each other.
+2. **The rail that arrives is steep.** 168 of 1137 lines need 25 % somewhere, and 47 of 49 seeds have such a line. That needs a cable or a toothed track.
+3. **The posts are long.** Under a fortress the longest is about 20 m on the middle one and 38 m at worst. That is open with Art and Systems.
+4. **123 daughters stand where the landform shows less clearly.** Every seed has at least one. 47 of them are Great Step. This is the price of the two mended rules: it was 113 on 48 seeds.
+5. **The walks go far.** White Table is 6.4 km on foot from home on the middle seed and 7.4 km at worst. At walking speed that is 49 minutes one way.
+6. **The other half of line 5 is not in my tool.** On 5 seeds one of the other four types lies nearer than 1 km to the way out.
 7. **Patrols of 800 m are my guess.**
 8. **Not counted again:** the masts, the mother's wall, the front, the view from 500 m, and line 31. They are marked "old count".
 
@@ -30,27 +32,27 @@ The middle map is the 24.
 | 1 | Everything is placed by rule and seed, no chance | **Decided** | Nothing |
 | 2 | Four tiers, far **and** high. The summit is its own last biome | **Decided** | Old count: bare hands reach the summit on all 50 |
 | 3 | The tier steps: 1.5, 3 and 4.5 km on foot, and 95, 191 and 286 m up | LD | Tier 4 is the smallest, 10.5 to 16.3 km² |
-| 4 | Eight types, two in each tier. 24 daughters as 14 / 6 / 2 / 2, every type at least once. Still Lake may be a longer walk | **Decided** | The nearest Still Lake is a longer walk than the nearest Closed Bowl on 13 seeds |
-| 5 | On the way out, each walk is 1.5 times the last. The other four types lie 1 km or more from those walks | Lead | **Broken on 42 seeds.** Middle walks: The Cut 1.6 km, Great Step 2.5, Closed Bowl 4.2, White Table 5.9 |
-| 6 | The nearest The Cut is 800 to 1400 m on foot from home | LD | **Broken on 34 seeds.** 0.9 to 3.5 km, the middle one 1.6 |
+| 4 | Eight types, two in each tier. 24 daughters as 14 / 6 / 2 / 2, every type at least once. Still Lake may be a longer walk | **Decided** | The nearest Still Lake is a longer walk than the nearest Closed Bowl on 16 seeds |
+| 5 | On the way out, each walk is 1.5 times the last. The other four types lie 1 km or more from those walks | Lead | The 1.5 holds on every seed. Middle walks: The Cut 1.3 km, Great Step 2.4, Closed Bowl 4.0, White Table 6.4. **The 1 km is broken on 5 seeds** |
+| 6 | The nearest The Cut is 800 to 1400 m on foot from home | LD | None break it. 0.98 to 1.39 km, the middle one 1.25 |
 | 7 | Two of one tier stand 1500 m apart, others 900 m | Lead: 1500 m. LD: 900 m | None break it |
-| 8 | **Home is never within 900 m of a daughter.** She moves, home stays | **Decided** | None break it. The nearest is 932 m, the middle seed's nearest 1416 m |
-| 9 | Every daughter's place must show its landform. Where it does not fit, weaker ground is allowed, down to 40 % | LD | 113 of 1176 stand on weaker ground |
+| 8 | **Home is never within 900 m of a daughter.** She moves, home stays | **Decided** | None break it. The nearest is 912 m, the middle seed's nearest 1157 m |
+| 9 | Every daughter's place must show its landform. Where it does not fit, weaker ground is allowed, down to 40 % | LD | 123 of 1176 stand on weaker ground |
 
 ### The mother and the daughters
 
 | No. | Rule | Whose pick | What it costs, 49 seeds |
 |---|---|---|---|
 | 11 | The edge of a boss place keeps 300 m from the mother's gate | **Decided** | All 24 fit with it |
-| 12 | A daughter keeps 600 m from the gate, and half her own width more | Lead | None break it. The nearest middle is 711 m |
-| 14 | She is a walled compound of about 250 m, or a fortress on steep ground. The ground picks. Lone Hill and Wind Gap are always a fortress | **Decided** | 167 of 1176 are a fortress, 2 to 6 on a land |
+| 12 | A daughter keeps 600 m from the gate, and half her own width more | Lead | 2 of 1176 are a few metres short. The nearest middle is 718 m, and a compound should have 725 m |
+| 14 | She is a walled compound of about 250 m, or a fortress on steep ground. The ground picks. Lone Hill and Wind Gap are always a fortress | **Decided** | 157 of 1176 are a fortress, 2 to 6 on a land |
 | 15 | She stands on posts and steps. Nothing has to be dug | **Decided** | See the table of forms below |
-| 16 | Nothing stands on ground steeper than 35 degrees. No cut into the rock | **Decided** | 49 of 50 seeds hold the 24 |
-| 17 | Patrols go 800 m from a daughter | LD, a guess | With all 24 running they cover 39 % of the land. They reach the mother's gate on 22 seeds |
+| 16 | Nothing stands on ground steeper than 35 degrees. No cut into the rock | **Decided** | 49 of 50 seeds hold the 24. **I test the ground under the stations only.** On the old placement the Checker found single spots over 35 degrees inside 57 of 167 fortresses, 43 at worst. Not measured again |
+| 17 | Patrols go 800 m from a daughter | LD, a guess | With all 24 running they cover 39 % of the land. They reach the mother's gate on 26 seeds |
 | 18 | The mother's wall closes the valley below the high pocket. It is 40 m high | The wall: **Decided**. The spot and 40 m: LD | Old count: 80 to 550 m long, the middle one 358 m |
 | 19 | The wall may be walked round | LD | Old count: it cuts nothing of tiers 3 and 4 off |
-| 30 | Her wall may cross a river bed. No station may stand in one, and the main gate opens on ground he can walk | LD | Her wall crosses one at 548 places, The Cut first with 385 |
-| 32 | **She is running, crippled or dead.** At least one of every type runs | **Decided** | The numbers 12 / 6 / 6 are a stand-in. They fit on every seed |
+| 30 | Her wall may cross a river bed. No station may stand in one, and the main gate opens on ground he can walk | LD | The wall crosses one at 532 of the 1176 daughters. 386 of those are The Cut |
+| 32 | **She is running, crippled or dead.** At least one of every type runs | **Decided** | The numbers 12 / 6 / 6 are a stand-in. They fit on every seed. **Which one is in which state: the Lead.** The nearest of each type runs. After that the dead ones lie nearest to home, then the crippled ones, and the outer ones run. One without rail is crippled |
 | 33 | **Other landmarks stand in their own layers, and may overlap:** natural ones, scavenger nests, old rebel bases | **Decided** | The numbers 10 / 8 / 6 are a stand-in. See [LD-DENSITY-1](../ld-density-1/README.md) |
 
 Lines 10, 13 and 29 are gone. They belonged to the older way of placing a daughter on a small levelled square. Line 31 is answered by line 30 for now: it asked how far she should keep off rivers.
@@ -59,8 +61,8 @@ Lines 10, 13 and 29 are gone. They belonged to the older way of placing a daught
 
 | No. | Rule | Whose pick | What it costs, 49 seeds |
 |---|---|---|---|
-| 20 | Rail climbs up to 25 %, with a cable or a toothed track. **A daughter it cannot reach gets only a mast line** | 25 %: **Decided**. The mast line only: Lead | 34 daughters on 22 seeds have no rail |
-| 21 | Rail and masts tie each daughter to the mother. All lines start at her gate, and later lines join the older ones | Tied: **Decided**. The rest: LD | 75 to 111 km of rail on a land, 88 on the middle one. No line runs through a daughter |
+| 20 | Rail climbs up to 25 %, with a cable or a toothed track. **A daughter it cannot reach gets only a mast line** | **Decided**, both | 39 daughters on 25 seeds have no rail |
+| 21 | Rail and masts tie each daughter to the mother. All lines start at her gate, and later lines join the older ones | Tied: **Decided**. The rest: LD | 73 to 108 km of rail on a land, 86 on the middle one. No line runs through a daughter |
 | 22 | Cuts and pylons up to 25 m | LD | Old count: nearly every line needs more than 8 m somewhere |
 | 23 | Rail never comes nearer to home than 250 m | LD. **The director has not confirmed it yet** | None break it, the nearest is 275 m |
 | 24 | Stack and masts as a study. Art's stack is 41 m. Masts are 30 m, one every 200 m, and one more on the highest walkable ground of the place | **Decided, as a study.** LD: the mast sizes | Old count, with a stack of 30 m |
@@ -73,36 +75,40 @@ Lines 10, 13 and 29 are gone. They belonged to the older way of placing a daught
 
 | Type and form | How many | Longest post, middle / worst | Her wall climbs, middle / worst | On weaker ground |
 |---|---|---|---|---|
-| The Cut, compound | 416 | 6 / 19 m | 16 / 66 m | 18 |
-| The Cut, fortress | 6 | 19 / 32 m | 37 / 45 m | 0 |
-| Still Lake, compound | 264 | 5 / 15 m | 16 / 68 m | 9 |
-| Great Step, compound | 182 | 8 / 17 m | 32 / 84 m | 47 |
-| Great Step, fortress | 13 | 15 / 25 m | 35 / 62 m | 0 |
-| Lone Hill, fortress | 99 | 19 / 38 m | 53 / 77 m | 10 |
-| Closed Bowl, compound | 49 | 4 / 16 m | 13 / 46 m | 7 |
-| Wind Gap, fortress | 49 | 22 / 38 m | 52 / 71 m | 15 |
-| White Table, compound | 49 | 6 / 15 m | 23 / 56 m | 0 |
-| Long Spur, compound | 49 | 8 / 14 m | 27 / 46 m | 7 |
+| The Cut, compound | 427 | 7 / 17 m | 17 / 67 m | 31 |
+| The Cut, fortress | 4 | 23 / 38 m | 28 / 53 m | 0 |
+| Still Lake, compound | 255 | 5 / 17 m | 17 / 71 m | 9 |
+| Great Step, compound | 190 | 9 / 19 m | 34 / 104 m | 47 |
+| Great Step, fortress | 14 | 16 / 32 m | 49 / 66 m | 0 |
+| Lone Hill, fortress | 90 | 18 / 38 m | 51 / 77 m | 7 |
+| Closed Bowl, compound | 49 | 6 / 16 m | 19 / 70 m | 9 |
+| Wind Gap, fortress | 49 | 23 / 38 m | 53 / 71 m | 15 |
+| White Table, compound | 49 | 7 / 19 m | 23 / 72 m | 1 |
+| Long Spur, compound | 49 | 8 / 14 m | 24 / 54 m | 4 |
 
 ## The rail
 
+![The rail on two lands](rail_map.png)
+
+Seed 8 is one of the two worst lands. Seed 29 is a good one: 24 of the 49 lands give every daughter rail.
+
 | Steepest part of the line | Daughters |
 |---|---|
-| 6 % | 221 of 1176 |
-| 10 % | 450 |
-| 15 % | 296 |
-| 25 % | **175** |
-| No rail, only a mast line | **34** |
+| 6 % | 227 of 1176 |
+| 10 % | 457 |
+| 15 % | 285 |
+| 25 % | **168** |
+| No rail, only a mast line | **39** |
 
 | Tier | Daughters | With only a mast line |
 |---|---|---|
-| 1 | 686 | 15 |
-| 2 | 294 | 7 |
-| 3 | 98 | 7 |
+| 1 | 686 | 14 |
+| 2 | 294 | 11 |
+| 3 | 98 | 9 |
 | 4 | 98 | 5 |
 
-- **Seed 35 is the worst,** with three daughters without rail. Ten seeds have two, and eleven have one.
-- A plain train that climbs 6 % at most reaches only the 221 in the first row.
+- **Seeds 3 and 8 are the worst,** with three daughters without rail. Ten seeds have two, and thirteen have one.
+- A plain train that climbs 6 % at most reaches only the 227 in the first row.
 - I did not look for cleverer routes.
 
 ## Left out
@@ -113,4 +119,4 @@ Lines 10, 13 and 29 are gone. They belonged to the older way of placing a daught
 - The rules for the sub-biomes. They are on [the biome page](../ld-biome-1/12km/README.md).
 - Why the daughter moves and not home. That was counted with eight daughters, and is in this file's history at `c2f27edc7`.
 
-All numbers are in [numbers.json](numbers.json), under `at_35_degrees`. Everything else in that file is the old count. The tool is `tools/level/ld_gen8/rules_sum.py`.
+All numbers are in [numbers.json](numbers.json), under `at_35_degrees`. Everything else in that file is the old count. The tools are `density_place.py`, `rules_sum.py` and `rules_draw.py` in `tools/level/ld_gen8`.

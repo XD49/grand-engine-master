@@ -548,3 +548,12 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Still old: the tables and maps of foundry-rules-1. They wait for the Lead's order.
 - foundry-rules-1 is recounted at 35 degrees (rules_sum.py). FOUND: daughter_place.py ignores the old rule that The Cut lies 800 to 1400 m on foot from home (broken on 34 of 49 seeds) and the 1.5 times steps on the way out (42 seeds). Not mended: the placement rests until the Lead orders it.
 - Seed 1 at 35 degrees would hold 24 as 15/5/2/2.
+
+## 27 Dec, LD-DENSITY-1 round two and the FOUNDRY-RULES-1 maps
+- FAULT, mended: density_count.routes() gave cells that need the hands the time 0, so walks jumped by up to 2.4 km (195 of 294). Every "on a walk" number of the first page (92106eb5e) was wrong. The tool now stops on a jump.
+- density_place.py places by Art's drawings AND keeps lines 5 and 6 of the rules (The Cut 800 to 1400 m on foot, each step 1.5 times the last). 24 fit on all 49 seeds. 32 fit on 24.
+- States follow the Lead's three rulings, the same steps as SYS-LANDMARKS-1 (states() in density_layers.py). The director has not seen the rulings.
+- density_spread.py sends half of the nests and rebel bases and 7 of 10 natural landmarks to empty ground, and adds 12 old wrecks. Middle walk: longest stretch with nothing 24 -> 16 min. With 36 wrecks 11 min.
+- Rules maps: places_map.png and rail_map.png (rules_draw.py). 39 daughters on 25 seeds have no rail.
+- Order of the sums: density_sum.py writes numbers.json new, spread_sum.py adds to it.
+- Still old counts on the rules page: masts, the mother's wall, the front, the 500 m view.
