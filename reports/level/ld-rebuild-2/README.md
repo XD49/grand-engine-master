@@ -1,5 +1,7 @@
 # LD-REBUILD-2: the place keeps its ground, the daughter moves
 
+**To answer the rules, read [FOUNDRY-RULES-1](../foundry-rules-1/README.md).** It has every placement rule in one table. This page stays as the record.
+
 **There is a newer version: [ld-rebuild-3](../ld-rebuild-3/README.md).** Boss places now keep 300 m from the mother's gate, so 39 places moved.
 
 Counted on the new 12 km land with the last crown (peak and dip), not on the game's land. Places use seeds 1 to 50. Rail uses seeds 1, 5, 6, 8 and 12.

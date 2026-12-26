@@ -435,3 +435,13 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - My marker rule: 30 m stack, 30 m masts each 200 m, one mast on the highest ground he can walk to. 38 of 40 places. The mast sizes are my guesses.
 - New tools: stack_height.py, stack_draw.py. Biome cache bio30 is in scratch and can be made again.
 - Waiting for the director: 600 m, 300 m, rail 25 %, cut flat step, size of daughters.
+
+
+## 26 Dec 2026: FOUNDRY-RULES-1, every placement rule in one table
+
+- Read reports/level/foundry-rules-1/README.md. It replaces the three rebuild pages as the page the director answers.
+- Rail was run on all 50 seeds for the first time: 144 of 400 lines need 25 %, 16 stop short on 12 seeds. The five seeds were lucky.
+- Home and patrols: my pick is way C, home stays and the daughter moves. It is HOMEOUT=800 in eight.py, off by default. If yes, rebuild the 50 maps and draw the lines again.
+- New tool: home_ring.py. Numbers for the other two ways are in numbers.json.
+- The Checker's five notes on LD-REBUILD-3 are mended on that page.
+- Waiting for the director: lines 8, 11, 15, 20 and 24 first.

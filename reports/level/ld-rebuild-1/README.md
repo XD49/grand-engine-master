@@ -1,5 +1,7 @@
 # LD-REBUILD-1: the eight boss places and the foundry, built again
 
+**To answer the rules, read [FOUNDRY-RULES-1](../foundry-rules-1/README.md).** It has every placement rule in one table. This page stays as the record.
+
 Counted on the new 12 km land with the last crown (peak and dip), not on the game's land. Places and distances use seeds 1 to 50. Rail uses seeds 1, 5, 6, 8 and 12.
 
 Nothing here is in the game. The mountain itself is unchanged.

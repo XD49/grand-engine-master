@@ -46,11 +46,12 @@ def visible(d,z,x):   # the % of eyes, 1.7 m up and 500 m away all round, that s
 MOUTH=((150.,690.),(20.,1050.)); TOPWALL=40   # the mother's wall: the pocket's lower end in the massif's own axes; m of wall
 HOLD=600; EDGE=300; SEEN500=25; SPUR=.8   # LEAD'S PICKS, not decided: no DAUGHTER within HOLD m of the mother's gate, and no edge of her PLACE within EDGE m (a place that breaks it is dropped and the landform's next best ground is taken); at least SEEN500 % of the eyes at 500 m see the finished place; Long Spur is at least SPUR walkable
 SIDES=(80,40,120); SHORE=200; FLAT=8; STEEP=(28,38)   # squares, m; a daughter may stand up to SHORE m beside her place when the place has no square within FLAT m, or only squares too near the gate; STEEP: these two get a cut flat step inside the place
+HOMEOUT=float(__import__('os').environ.get('HOMEOUT',0))   # a test, off by default: no daughter's middle stands within HOMEOUT m of home
 def mothergate(d):
     if '_gate' not in d: d['_gate']=dam(d)[3]
     return d['_gate']
 def stand(d,b,g,free,k,spot):   # where a daughter stands: the flattest dry square of 80 m on foot, all of it HOLD m or more from the mother's gate. g = her place, free = ground beside it she may take, k = 1 on foot
-    c=d['cell']; r=int((WIDE+SHORE+160)/c); z0,x0=max(0,spot[0]-r),max(0,spot[1]-r); s=np.s_[z0:spot[0]+r+1,x0:spot[1]+r+1]; H=d['H'][s]; L=d['L'][s]; m0=g[s]&L; out=EDT(~m0)*c; m1=m0|((out<=SHORE)&L&free[s]); firm=d['icethick'][s]<=.4; gate=mothergate(d); zz,xx=np.indices(H.shape); far=np.hypot(zz+z0-spot[0],xx+x0-spot[1])*c; hold=np.hypot((xx+x0+.5)*c-gate[0],(zz+z0+.5)*c-gate[1])
+    c=d['cell']; r=int((WIDE+SHORE+160)/c); z0,x0=max(0,spot[0]-r),max(0,spot[1]-r); s=np.s_[z0:spot[0]+r+1,x0:spot[1]+r+1]; H=d['H'][s]; L=d['L'][s]; m0=g[s]&L; out=EDT(~m0)*c; m1=m0|((out<=SHORE)&L&free[s]); firm=d['icethick'][s]<=.4; gate=mothergate(d); zz,xx=np.indices(H.shape); far=np.hypot(zz+z0-spot[0],xx+x0-spot[1])*c; hold=np.where(np.hypot(zz+z0-d['i'][0],xx+x0-d['i'][1])*c>=HOMEOUT,np.hypot((xx+x0+.5)*c-gate[0],(zz+z0+.5)*c-gate[1]),-1.)
     o={}; at=None; walk=k[s]==1
     for w in SIDES:
         q=int(round(w/c))|1; step=maximum_filter(H,q)-minimum_filter(H,q); best=None

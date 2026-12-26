@@ -1,5 +1,7 @@
 # LD-REBUILD-3: places keep 300 m from the mother's gate, and what makes a daughter noticed
 
+**To answer the rules, read [FOUNDRY-RULES-1](../foundry-rules-1/README.md).** It has every placement rule in one table. This page stays as the record.
+
 Counted on the new 12 km land with the last crown (peak and dip), not on the game's land. Places use seeds 1 to 50. Rail and stacks use seeds 1, 5, 6, 8 and 12. The two places that hide are on seeds 28 and 40.
 
 Nothing here is in the game. The mountain itself is unchanged.
@@ -27,17 +29,17 @@ Nothing here is in the game. The mountain itself is unchanged.
 
 The rule covers all eight places. Before, 15 places on 15 seeds broke it: Great Step on 14 and The Cut on seed 19. Now none do. The nearest edge is 303 m.
 
-**Is the place that had to move worse? On 11 of those 15 seeds, yes.** I call it worse if one of these is true. The lines are mine.
+**Is the place that had to move worse? On 12 of those 15 seeds, yes.** I call it worse if one of these is true. The lines are mine.
 
 | What got worse | Seeds |
 |---|---|
 | He can walk on at least 5 points less of it | 4, 9, 13, 19 |
-| The daughter's ground now climbs over 8 m, and more than before | 4, 9, 12, 15, 42 |
+| The daughter's ground now climbs over 8 m, and more than before | 4, 9, 12, 15, 26, 42 |
 | It shows from at least 2 sides fewer | 20, 35 |
 | Only the landform is smaller, by over 15 % | 1, 44 |
 
-- It is no worse on seeds 22, 24, 26 and 46.
-- **Other places can suffer too.** When one place moves, others on that seed may have to move. That adds seeds 22, 26 and 46, which makes 14.
+- It is no worse on seeds 22, 24 and 46.
+- **Other places can suffer too.** When one place moves, others on that seed may have to move. That adds seeds 22 and 46, which makes 14.
 - 35 seeds did not change at all.
 
 ![Great Step on seed 1](great_step_seed1.png)
@@ -63,7 +65,7 @@ Seed 1 is a small loss: the step is lower, but it shows from more sides and she 
 
 \* Lone Hill and Wind Gap are not in this count. They need the cut flat step on every seed.
 
-- **The sight count is by my own two counts.** The tool that counts also picked the places. The Checker's own count on the last maps was 4 of 400 where mine was 0.
+- **The sight count is by my own two counts.** The tool that counts also picked the places. **The Checker's own count is 5 of 400 on these maps:** the two on seed 20, The Cut on seeds 1 and 33, and Great Step on seed 43.
 - 39 of 400 places moved, on 15 seeds.
 - The least walkable places are The Cut on seed 35 (60 %) and White Table on seed 46 (64 %). Neither comes from the new rule.
 - The longest straight border is still 285 m, on seed 45, by the summit.
@@ -140,7 +142,7 @@ These are Long Spur on seed 40 and Closed Bowl on seed 28. The new rule did not 
 2. One more mast of the same line stands on the highest ground he can walk to in the place.
 3. Her stack is about 30 m.
 
-No new kind of thing is needed. The rail helps least, because it lies low and in cuts.
+No new kind of thing is needed. The rail helps least at Long Spur, because it lies low and in cuts. At Closed Bowl it shows from more sides than the 30 m stack.
 
 ![The two places that hide](two_places_marked.png)
 
@@ -154,6 +156,8 @@ No new kind of thing is needed. The rail helps least, because it lies low and in
 | All three | 38 |
 
 - The two that fail are The Cut on seed 6 (10 sides) and Closed Bowl on seed 12 (11 sides).
+- **On all eight seeds I ran it is 61 of 64.** The third that fails is White Table on seed 28 (10 sides).
+- **The top mast is often far from her:** about 210 m on the middle place, and over 400 m on at least four of 40 (the Checker's count). So it marks the place, not the daughter.
 - **The top mast matters most in general, the mast line matters most at the two that hide.** So the rule needs both.
 - This counts that a mast shows. It does not prove that he understands what it means.
 
