@@ -82,7 +82,7 @@ Each place where he was held in the rework runs:
 | seed 3 N back, the nose (34.8, -104.6) | stopped at (34.7, -104.8) | 3.78 m | 7.82 m | **dead end, came free** |
 
 - **No "HELD, did not come free" anywhere.** Each place was tried once.
-- **Came free is not got home.** On seed 1 NW and W he came free, but neither way took him home: the back-out walks him away from home, and the test did not walk him home after it. "Got home" was not tested for any hold on this page.
+- **Came free is not got home.** On seed 1 NW and W he came free, but neither way took him home: the back-out walks him away from home, and the test did not walk him home after it. The back-out runs did not test getting home; the line walks above did: after the stop, seed 1 E and seed 3 N got home by the grid's other way, seed 2 SE and seed 3 NE got home the same way, and seed 1 NW and W did not get home.
 - **Seed 3 NE: the back-out target lay west, (31.5, -102.7), 8 m back the way he came, while his hull place is north-east of the stop.** So the second stop at (35.6, -105.1) was on a way that leads away from home. Its cause was not measured.
 - The 31 nose-pinch stops on seed 1 are all within 3 m of the pinch (-23.2, -151.6). Both nose-pinch holds tried here are 0.1–0.9 m from it, and he came free from both. The other stops were not tried one by one.
 - Stills (stop and after): `sample/seed{1,2,3}/`.
