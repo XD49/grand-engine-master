@@ -149,6 +149,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             In64.Begin(); FocusGame66(); yield return null;
             hold63 = true; Say("  FORCED from here on: his warmth and health held at 100 every frame");
             yield return Settle55(60f); yield return Seconds(1f);
+            { var fc0 = T ? T.Camera : null; float y0 = fc0 ? fc0.Yaw : 0f; In64.Delta = new Vector2(20f, 0f); yield return null; In64.Delta = Vector2.zero; yield return Seconds(0.3f);
+              Say($"  BEFORE A CLICK: {Cur66()}; the mouse moved: the view turned {(fc0 ? Mathf.Abs(Mathf.DeltaAngle(y0, fc0.Yaw)) : -1f):0.00} deg");
+              In64.Buttons = 1; for (int i = 0; i < 3; i++) yield return null; In64.Buttons = 0; yield return Seconds(0.5f);
+              y0 = fc0 ? fc0.Yaw : 0f; In64.Delta = new Vector2(20f, 0f); yield return null; In64.Delta = Vector2.zero; yield return Seconds(0.3f);
+              Say($"  AFTER ONE CLICK (LMB, hands empty): {Cur66()}; the mouse moved: the view turned {(fc0 ? Mathf.Abs(Mathf.DeltaAngle(y0, fc0.Yaw)) : -1f):0.00} deg"); }
             // A: the axe
             var rig = CrashWatchRig.I; var me = Me76; var ax = rig ? rig.AxeAt : Vector3.zero;
             if (rig) { var off = (new Vector3(me.x, 0f, me.z) - new Vector3(ax.x, 0f, ax.z)).normalized; if (off.sqrMagnitude < 0.5f) off = Vector3.back; var at = ax + off * 2.0f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
