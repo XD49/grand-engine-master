@@ -2,15 +2,18 @@
 
 The machines are people whose minds were moved into machines. Faith brought them there. This page says which old pictures still hold, and shows five new ones. All five were made in Codex.
 
+Mended on 27 December after the Checker's notes: the sorting of the old pictures, the question, and the note on S1.
+
 ## Weak points first
 
+- **Faith is the weakest of the four story points.** Only the ring, the folded hands and the warm door carry it. No frame shows the promise of heaven that brought people here.
 - **The enemy becomes someone to pity.** S4 and S5 make the player feel for the machines he must fight. That follows from the story, but it changes the mood of every fight.
 - **S3 is the only frame that shows a body and its machine together.** Without it the others can be read as robots that mourn people. The step from person to machine rests on S2 and S3.
-- **The big cradle has a toothed groove round the head.** It is the place for the machine's own ring. If the rule is "a ring on the machine and nowhere else", it must go.
+- **The big cradle has a toothed groove round the head.** It is the place for the machine's own ring. The rule says no ring on buildings, and a cradle is neither a building nor an enemy. So the Lead or the director must decide.
 - **The cradles look like coffins.** The people in them look laid to rest, not cheated.
 - **The footprints in S3 are too big** for the cradle they come from.
 - **The dead wear two kinds of clothes:** felt boots in S2 and S3, rubber soles in S4.
-- **S1 is lit and warm.** It says this daughter still works. Snow lies on the sides of the stair only.
+- **S1 does not show a working daughter by our own sign.** A running one has smoke and lit vents. Here only the door is lit and the stack has no smoke.
 - **A row of the dead in an industrial hall can remind people of real history.** I kept the dead few, whole, clothed and laid out with care. I left out piles of shoes and coats for that reason.
 - **No daughter has a place of transfer yet.** The compound and fortress rules have no such station. If it is to be in the game, Systems must add it first.
 - **I did not check the frames against films and games.** They remind me of none, but that is only my eye.
@@ -47,37 +50,37 @@ I opened all 79 concept pictures and looked at the 24 Blender stills of the two 
 |---|---|
 | A11 the cooling yard | It shows machines as fresh goods in rows. Nothing says each one was a person. Frame S5 above takes its place. |
 | A12 the rail | Bare machines hang on hooks like stock. It also looks like hanged people. |
-| C2 the dead who face backwards | Somebody attacked them from behind. That is a war scene. |
-| C7 through the breach | An army of machines waits behind the wall for the soldiers. |
-| B9 two makes | It sets machine against human, as two sides of a war. |
 | First set (v01), the fourteen scenes | Trenches, dead walkers and burning works read as one great war. They also have rings on buildings, which was already forbidden. |
 | First set (v01), the two kit sheets | Rings on buildings. The small sheet has a figure in a shrine, which hints at who is worshipped. |
 | Watcher v02 and v03, the seated giant | It sits at the top like a king. That answers who is at the top. The director had already replaced it with a tower on 25 December. |
 
 The Watcher blockouts (v01, v04) and the director's own sketch show the same giant. The same goes for them.
 
-### They depend on one question: who are the dead soldiers?
+### They wait for one answer: did the rebels attack the foundry?
 
-These nine show an army: B1 the camp, B2 the old town, B3, B4 and B5 the trenches, B6 the kill ground, B7 the ridge gun, B8 the war machine, C6 the breach.
+The director said on 26 December that the humans are the rebels. What is still open is whether they attacked the foundry. Sixteen pictures wait for that.
 
-- They show people who came to the foundry and died. They show no machine attacking.
-- But put side by side they read as a war of people against machines.
-- If the rebels did storm the foundry, all nine can stay. If not, all nine go.
-- The breach was picked by the director as the key picture, so I do not strike it on my own.
+| Pictures | If the answer is no |
+|---|---|
+| B1 the camp, B2 the old town, B3, B4 and B5 the trenches, B6 the kill ground, B7 the ridge gun, B8 the war machine, C6 the breach | They go. They show an army at the foundry. |
+| C2 the dead who face backwards, C7 through the breach | They go. They show the same soldiers at the same foundry. |
+| B9 two makes | It goes, because of the army's war machine. That it shows two sides is fine: the director asked for two sides that look different. |
+| A2 the wall, C1 six round a dead fire, and m1 and m2 of the five quiet frames (v02) | They stay, but are made again without the helmets, the rifles and the gun turret. |
+
+If the answer is yes, all sixteen can stay. C6, the breach, was picked by the director as the key picture, so I do not strike it on my own.
 
 ### They still hold
 
 | Picture | Note |
 |---|---|
-| A1 to A6 the mother: far, wall, gate, guns, cables, vent | Buildings only. The dead man at the wall in A2 wears a soldier's helmet, so he belongs to the question above. |
+| A1 and A3 to A6 the mother: far, gate, guns, cables, vent | Buildings only. |
 | A7 the tower | A plain mast in cloud. It shows nobody, so the mystery stays. |
 | A8 masts, A13 the edge | A13 is still not good enough as a picture. |
 | A9 and A10 a daughter awake and asleep, D1 the pair | The snow lump on A10's stack still has to go. |
 | A14 four machines take a burner apart | It holds better than before. They kneel and work with their hands like people. |
-| C1 six round a dead fire | The cold killed them. The rifles make them soldiers, so a new one would leave the rifles out. |
 | C3 the hospital tent | Dead people in beds, no enemy. |
-| WorldStatus N1 to N8 | Compound, crippled one, fortress, rebel base, nest, night hauler, rail, ice fall. |
-| Foundry v02, the five quiet frames | Buildings only. |
+| WorldStatus N1 to N8 | Compound, crippled one, fortress, rebel base, nest, night hauler, rail, ice fall. N4, the rebel base, has two dead men with helmets and rifles. It holds either way, because old rebel bases are decided. |
+| Foundry v02, m3, m4 and m5 (rib, guns, vent) | Buildings only. |
 | Frontier v01, all six | The mood pictures. In picture 5 the machines kneel round the wreck. |
 | Blender stills of the two sides (ART-SIDES-1 and 2) | Poured works and bolted shelter still hold. |
 
@@ -90,7 +93,7 @@ These nine show an army: B1 the camp, B2 the old town, B3, B4 and B5 the trenche
 
 ## Question for the director
 
-- **Who are the dead soldiers in front of the mother?** Nine pictures wait for the answer, the breach among them.
+- **Did the human rebels attack the foundry, and does the breach picture stay?** Sixteen pictures wait for the answer.
 
 ## How they were made
 
