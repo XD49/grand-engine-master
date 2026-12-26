@@ -867,6 +867,9 @@ namespace GE.Survival.CrashWatch
             if (!plugRoot) { noseDone = false; NoseClosed = 0; NoseNote = ""; plugRoot = new GameObject("PLUG_snow (gaps under 1.0 m closed)").transform; plugRoot.SetParent(crashRoot, false); plugRoot.position = Vector3.zero; plugRoot.rotation = Quaternion.identity; plugCells.Clear(); plugYs.Clear(); WayKept.Clear(); PocketCellsFilled = 0; plugFill = null; }
             if (plugFill) { DestroyImmediate(plugFill); plugFill = null; Physics.SyncTransforms(); }
             var keep = GapKeep();
+            // 12-26: the pockets' snow is new wall, and on seed 2 it left one new gap cell at (41.3, -112.0) with no reading after it (the pockets are filled at the last reading only since 3427b01ba). The gap rounds run once more after the pockets
+            for (int lap = 0; lap < 2; lap++)
+            {
             for (int pass = 0; pass < 6; pass++)
             {
                 var gaps = NarrowGaps(); int add = 0; var passNew = new List<((int, int) key, GameObject go)>();
@@ -890,7 +893,8 @@ namespace GE.Survival.CrashWatch
                     Physics.SyncTransforms(); Debug.Log($"CW gaps: the rule's snow shut his way from the pile to his hull place in round {pass + 1}; {kept} of its {passNew.Count} cells are left open so the way stays, for a body {wayR * 2f:0.00} m wide ({(Time.realtimeSinceStartup - w0) * 1000f:0} ms): {string.Join(" ", WayKept.ConvertAll(v => $"({v.x:0.00}, {v.z:0.00})"))}"); break;
                 }
             }
-            if (PileAt != Vector3.zero && last) FillPockets(keep); // at the life's last reading only (as the black lifts): run at every reading behind the black it made the black about twice as long (seed 2: 10 s -> 22 s after a restart)
+            if (lap > 0 || PileAt == Vector3.zero || !last) break; int pc0 = plugCells.Count; FillPockets(keep); Physics.SyncTransforms(); if (plugCells.Count == pc0) break; // at the life's last reading only (as the black lifts): run at every reading behind the black it made the black about twice as long (seed 2: 10 s -> 22 s after a restart)
+            }
             if (last) NoseGap(keep); // after the last gap reading only: the grid must not read the nose's closed cells as new walls and go a second round (tried: 9 more cells, his way from the pile shut)
             GapsClosed = plugCells.Count; if (plugCells.Count > 0) { PlugMesh(); Debug.Log($"CW drift look: {PlugRuns.Count} low banks outside ({DriftHighM} m high, {DriftWideM} m wide) over {plugCells.Count - PlugsInHull} cells; {PlugsInHull} cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: {NoPictureCells}{(DriftArt != null ? "; Art's piece is set" : "")}"); } Physics.SyncTransforms(); PlugAt.Clear(); foreach (var (i, j) in plugCells) PlugAt.Add(new Vector3(i * 0.25f, plugYs[(i, j)], j * 0.25f));
             GapsLeft = GapsOpenNow(out int gd).Count; GapsGuarded = gd; if (last) GridSnap(); // the grid as it stands after the last lay: GridDiff compares against this
