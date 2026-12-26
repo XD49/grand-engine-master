@@ -1,5 +1,7 @@
 # Check: ART-COMPOUND-1, second version: compound and fortress (Art)
 
+**Mends read at `ec6f87501`, 26 Dec: still PASS WITH NOTES. Notes 1, 2 and 8 are mended, and note 7 is on the page.** I ran `openings.py` on seeds 1 to 40 and the fortress, and its numbers hold. They replace my walks below. I started from a wide strip along the wall, and in the fortress partly inside the joining hall, so my walks came out too short. The right ones: low flap 165, 182 and 170 m on seeds 1 to 3, fortress drain 210 m, not 187. The slag climb beats the gate on 5 of 40 seeds, not 8. The flap beats it on 39, not 40. The circle is 251 to 320 m. Still open: note 3 (title), 5 (lift), 6 (drain and breaking yard) and 9 (heart test of the fortress).
+
 **PASS WITH NOTES.** The tests and counts are right on all 40 seeds and on the fortress. But the slag climb line is still wrong, the ways in through the low openings are not told, and the choice by "low" and "high" daughter is out of date.
 
 Checked at `f77e5b4d1`, 26 Dec, park read to add 427. I opened all nine pictures, ran seeds 1 to 40, the fortress test and the counts, and measured the walks and the slag tip myself. Nothing was run in the game.
