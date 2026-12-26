@@ -4,20 +4,26 @@ A proposal on paper, 26 December. Nothing here is in the game. It says what must
 
 **The director's requirement:** "inside the compound it needs to have rail loading and all working foundry system. And the walled compound needs its own security system... we should try have this one pass."
 
-It builds on [SYS-DAUGHTER-1](../sys-daughter-1/SYS-DAUGHTER-1.md). Two things change there: "entering" now means crossing the outer wall, and the whole compound counts as "inside", not only the halls.
+It builds on [SYS-DAUGHTER-1](../sys-daughter-1/SYS-DAUGHTER-1.md). Four things change there, and that page is not mended yet:
+
+- "Entering" now means crossing the outer wall.
+- The whole compound counts as "inside", not only the halls.
+- Her own scavengers stop when she falls. The pairs of other daughters go on.
+- The hauler starts from a daughter, so the walk decides when it comes, not "2 minutes after dark".
 
 ![The flow](SYS-DAUGHTER-2_flow.png)
 
 ## Weak points first
 
 1. **Which rail it is, is not clear.** On 24 December the last vehicle became a hanging monorail, instead of a ground train. On 26 December he decided one rail system for the machines and for him, and the Level Designer's maps draw it on the ground. Both cannot be the one system. See question 1.
-2. **Some daughters get no rail.** On the study land it is 42 of 1,200 with today's 24. It is 21 with the Level Designer's new split, which is not decided. They cannot have rail loading, so they break the requirement.
+2. **Some daughters get no rail.** On the study land it is 42 of 1,200 with today's 24. It is 21 with the Level Designer's new split, which is not decided. They cannot have rail loading. See question 3.
 3. **Breaking her machines may feel useless.** By the one raid curve, the number of raiders does not fall when he stops a station. Only where they come from changes. See question 4.
 4. **Preparing at the wall never avoids the raid.** That is decided: crossing starts it at once. What he gains is a better first minute.
 5. **Her raid cannot run in today's code as it is.** The machines find their way only in a window 128 m wide. The compound is 150 to 250 m.
 6. **One pass is large.** The list in section 5 has 12 steps. Four of them (blocks in chunks, trains, the boss, cutting world pieces apart) are big jobs of their own.
 7. **It is many repeats.** There are 24 daughters, so he sees the same stations often. Only the product hall and the order on the ground differ.
 8. **Nobody has tested that a player can read this flow.** No written word may help him.
+9. **I treat every daughter as running.** The approved brief says that works sleep near and run at the rim. Which ones sleep is still open. A sleeping one would have no smoke, no trains and no lamps, and most of this page would not show there. Crossing her wall would still start the raid.
 
 ## 1. The foundry as a flow
 
@@ -67,7 +73,7 @@ One rule: things react to what a station gives off, never to what it is.
 | Loading yard | A crane, a train that brakes | Noise, light | Break the track: no train comes | Coal, scrap, crates. Ride out on a wagon |
 | Breaking yard | Bodies cut up, sparks | Noise, sparks | Take the bodies away | **The loot the hauler took from him,** until it is melted |
 | Power house | Boiler hum, steam | Heat, noise | Put the fire out, or cut the cable | Coal, warmth |
-| Melt house | The brightest place, the stack | Most heat and light | Not the heart itself (question 6) | Warmth. Her heat hides his own |
+| Melt house | The brightest place, the stack | Most heat and light | Not the heart itself (question 6) | Warmth. Her heat hides his own. The boss is not in this hall but in a closed room under it |
 | Casting hall | Metal runs in open runners | Heat, light | Block a runner: it overflows, or cools solid | Burns him and the machines alike. He can lead them over it |
 | Product hall | One heavy stroke, again and again | Noise | Cut the power | Her part. **The stroke hides a shot or a broken wall** |
 | Parts store | Dark, cold, quiet | Nothing | Burn it: she has no parts | Crates. The best place to hide for a breath |
@@ -90,9 +96,14 @@ One rule: things react to what a station gives off, never to what it is.
 
 - **Outside the wall** he can break the track, stop the train and rob it. No big raid comes, because he has not crossed.
 - **He can ride in, hidden in a wagon.** The raid still starts at the wall. But the machines do not know which wagon.
+- **The masts are the line to the mother.** What they carry is open. My pick: her call, no power and no goods. In the first pass they do nothing.
 - **A daughter without trains starves.** First her parts run out, then her coal. Then her smoke stops, and he sees that from far.
-- **Starving her does not take her.** Her boss still lives, and the raid still comes.
+- **She mends the track.** One patrol walks out to the break and has it whole after a day*. So he must hold the break, or break it again. (*Stand-in.)
+- **Starved, she still sends patrols and night attacks.** Otherwise starving her would be the cheap way to take her.
+- **Her raid still comes,** with the same number, by the gates and over the wall. Only the waking house gives none.
+- **Starving her does not take her.** Her boss still lives.
 - Far away a train is only a number on a line. It is real only near him.
+- **This does not fit the Level Designer's map rules yet.** There the rail is broken in two spots on each line. A running daughter needs a whole line. My pick: only the lines of sleeping and dead works are broken. If all lines stay broken, no train can run.
 
 ### What a taken daughter leaves him
 
@@ -128,7 +139,7 @@ White light stays the Watcher's alone. (Decided for the Watcher.)
 | 3. He goes away | The lamp turns on. The patrol walks home |
 | 4. **He crosses the wall, in any way** | One long horn. **The big raid starts at once** (decided) |
 
-- **What calls the raid is her boss, not the lamps.** The wall is one poured piece, and the boss feels every step over it. So no trick at the wall stops the call.
+- **What calls the raid is her boss, not the lamps.** The boss feels a step over any block of the wall. So no trick at the wall stops the call.
 - **What the senses add is where he is.** If they work, the raid comes straight at him. If they are blind, the first machines run to where he crossed, and he is gone from there.
 
 **It is the one raid curve, not a second one.** (One curve is decided.)
@@ -137,6 +148,7 @@ White light stays the Watcher's alone. (Decided for the Watcher.)
 - The curve says how many come. The compound says from where: the main gate, the rail gate, the waking house, over the wall.
 - A stopped waking house is one side less. A blocked gate is one side less. The number stays.
 - Inside the wall his attention does not fall under the start number while she runs. So he must get out to escape. (Question 2 on SYS-DAUGHTER-1, still open.)
+- **The boss's room pauses the raid.** When he enters it, the boss wakes and no new machines come. When the boss falls, or he leaves the room, the raid goes on. (My pick, question 1 on SYS-DAUGHTER-1, still open.)
 
 **What he can do before he crosses:**
 
@@ -144,7 +156,7 @@ White light stays the Watcher's alone. (Decided for the Watcher.)
 |---|---|---|
 | Shoot the lamps | A dark stretch of wall | The ears hear it |
 | Break the wall on the stroke of the press | A hole of his own, and a way out | He must count the strokes |
-| Break the track and wait days | No power, so no senses and no waking house | Time, and nights in the cold |
+| Hold the track broken for days | No power, so no senses and no waking house | Time, nights in the cold, and patrols that come to mend it |
 | Come in a blizzard | Lamps and ears are weak | The cold |
 | **Wait for the night hauler's gate** | The widest way in, and it stands open | It opens only after a big fight |
 | Follow a scavenger home | He finds the low flap | He must crouch. It leads into the breaking yard |
@@ -152,17 +164,29 @@ White light stays the Watcher's alone. (Decided for the Watcher.)
 **Where the two collectors belong:**
 
 - **The scavengers live here.** By day they go out through the low flap and bring parts to the breaking yard. At dark they are back.
+- **After a fight, the pair that already roams near him comes.** So "3 minutes after a fight" can stay. A pair that had to walk 1 km from her would come too late.
 - **The hauler lives here too.** After dark it leaves by the rail gate, if 20 bodies or more lie somewhere. The gate stays open until it is back.
 - It comes from the nearest running daughter. So he can open her gate himself: a big fight nearby by day, and that night she opens.
-- **This breaks a number of mine.** The hauler was to start on the bodies 2 minutes after dark. From a daughter 1 km away it comes later than that. The loot then lies a little longer.
+- **This breaks a number of mine.** The hauler was to start on the bodies 2 minutes after dark. Now it leaves her gate at dark, and the walk decides:
+
+| Bodies lie this far from her | At his walking speed, 2.6 m/s, it starts after | At 5 m/s (my stand-in) | Of 84 bodies it takes, at 5 m/s |
+|---|---|---|---|
+| 500 m | 3.2 min | 1.7 min | All |
+| 1,000 m | 6.4 min | 3.3 min | All |
+| 1,500 m | 9.6 min | 5 min | All |
+| 2,500 m | Not that night | 8.3 min | 33 |
+| Over 3,000 m | Not that night | Not that night | None |
+
+- The night is 10 minutes, and it takes 20 bodies a minute. It walks home in the morning light.
+- **The weak side:** far from every running daughter, loot is never collected.
 
 **When her boss is dead:**
 
 | Goes out | Stays |
 |---|---|
 | The heart, the smoke, the lamps, the senses | The wall and every building |
-| Her patrols, scavengers and hauler | The raid he is in, until he escapes (my pick, SYS-DAUGHTER-1 question 3) |
-| The horn. Crossing calls nothing any more | The neighbours' patrols |
+| Her patrols, her own scavengers, her hauler | The raid he is in, until he escapes (my pick, SYS-DAUGHTER-1 question 3) |
+| The horn. Crossing calls nothing any more | The neighbours' patrols, scavengers and haulers |
 | Trains to her. They stop at her gate | The track, for him |
 
 Both gates fall open. From then on her roofs hide him, so he can end the raid inside.
@@ -173,22 +197,22 @@ Both gates fall open. From then on her roofs hide him, so he can end the raid in
 |---|---|---|---|
 | 1 | **Is the one rail on the ground, or does it hang?** | On the ground, with a toothed track where it is steep. You said yes to 25 % steep rail on 26 December | It gives up the hanging line that climbs cliffs. The way up must be solved again |
 | 2 | **What does each daughter make?** | The table in section 1 | Legs first is not a grand prize |
-| 3 | **Do all daughters need rail?** | Yes. The few without rail must move, or not stand | A few worlds then hold fewer than 24 |
+| 3 | **Does rail loading replace your yes to "a daughter it still cannot reach gets only masts"?** You said that yes on 26 December, when it was 16 of 400. The rail loading came later that day. With all 24 it is 42 of 1,200 | Yes. Those without rail must move, or not stand | A few worlds then hold fewer than 24 |
 | 4 | **Does stopping her stations make the raid smaller?** | No. It takes away sides, not machines | Breaking things may feel useless |
 | 5 | **May a blind wall hide where he is for the first moments?** | Yes. The raid still starts at once | The start is a little softer than "right away" |
-| 6 | **Where is the boss, and can the heart be broken?** | The boss stands in the melt house and feeds the heart. It cannot be broken. It goes out when the boss falls | All daughters have the same last room |
-| 7 | **Do the frozen machines in her yard have cores?** | No. Only a few cores lie in the waking house | Sleepers in the wild do have one |
+| 6 | **Where is the boss, and can the heart be broken?** | In a closed room under the melt house, where the boss feeds the heart. It cannot be broken. It goes out when the boss falls | All daughters have the same last room |
+| 7 | **Do the frozen machines in her yard have cores?** The idea you approved says these rows are the sleepers, and sleepers have cores | No, only a few cores lie in the waking house. This bends the approved idea. With cores, one yard gives him dozens, and a fire there wakes an army | Sleepers in the wild do have one, so the rule is not the same everywhere |
 | 8 | **How many openings has the wall?** | Three: main gate, rail gate, low flap. The approved picture has one gate | Less of a fortress |
 | 9 | **Do guns stand on her wall?** | No, not on daughters. Guns belong to the mother | The wall only sees, it does not hurt |
 | 10 | **May he ride in on the train?** | Yes. The raid starts at the wall all the same | He skips the wall completely |
 | 11 | **Do the hauler and the scavengers live in the daughters?** | Yes | Take the nearest daughter, and loot nearby lies longer |
 | 12 | **Can he run her stations himself?** | Yes, but later. In the first pass she stays cold | "Outpost" first means walls and a rail station |
 
-Still open from SYS-DAUGHTER-1, and this page needs them: her boss makes her fall (1), her walls do not hide him while she runs (2), her raid goes on after she falls (3), the start level (4).
+Still open from SYS-DAUGHTER-1, and this page needs them: her boss makes her fall, with the pause (1), her walls do not hide him while she runs (2), her raid goes on after she falls (3), the start level (4). Still open from WORLD-RULES-1: which daughters sleep.
 
 ## 5. What a coder would need, in build order
 
-He asked for one pass. So this is one plan, and nothing is shown to him before step 9. **No code before he has played the combined world.** (Decided.)
+He asked to try it in one pass. So this is one plan, and nothing is shown to him before step 9. **No code before he has played the combined world.** That is the Lead's line for the foundry blocks. For crafting it is the director's own decision.
 
 | # | Build | Why here |
 |---|---|---|

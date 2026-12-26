@@ -20,13 +20,14 @@ o.append(T(441,240,"scrap",COAL,16,"middle",600)+T(441,349,"bodies",MACH,16,"mid
 line([(740,290),(802,290)],COAL,"clean",(771,276)); line([(1070,290),(1132,290)],HOT,"hot",(1101,276)); line([(1400,290),(1462,290)],HOT,"cast",(1431,276))
 line([(1520,350),(1520,420),(280,420),(280,358)],PART,"her part leaves by rail",(1000,426)); line([(350,350),(350,480),(1580,480),(1580,542)],PART,"crates: the seven parts the other daughters make",(1010,486)); line([(1680,350),(1680,542)],PART,"her part",(1680,450))
 line([(200,350),(200,542)],COAL,"coal",(200,400)); line([(200,512),(620,512),(620,380),(860,380),(860,358)],COAL,"coal",(520,518))
-line([(1470,610),(1408,610)],PART,"set",(1439,596)); line([(1140,610),(1078,610)],MACH,"cold",(1109,596)); line([(1230,670),(1230,782)],MACH,"not needed now",(1230,730)); line([(1140,850),(1030,850),(1030,678)],MACH,"when needed",(1030,770))
+line([(1470,610),(1408,610)],PART,"set",(1439,596)); line([(1140,610),(1078,610)],MACH,"cold",(1109,596)); line([(1500,550),(1500,515),(940,515),(940,542)],PART,"cores",(1220,521)); line([(1230,670),(1230,782)],MACH,"not needed now",(1230,730)); line([(1140,850),(1030,850),(1030,678)],MACH,"when needed",(1030,770))
 line([(945,670),(945,1000)],MACH); o.append(T(965,995,"MAIN GATE: new machines walk out","#fff",17,"start",600))
 line([(280,670),(280,782)],POW,"power",(280,730)); line([(410,640),(690,640)],POW,"power to every station",(545,646))
 line([(410,850),(690,850)],POW,"to the wall: lamps, eyes, ears",(560,826))
 for n,(a,b,c,x,y) in S.items():
     k=HOT if n in(4,5,6) else POW if n in(3,11) else PART if n in(7,) else MACH if n in(8,9,10) else COAL
     o.append(f'<rect x="{x}" y="{y}" width="{W}" height="{H}" fill="#2a343b" stroke="{k}" stroke-width="3"/>'+T(x+16,y+38,f"{n}. {a}","#fff",22,"start",600)+T(x+16,y+70,b,"#dfe5e8",17)+T(x+16,y+98,c,"#9aa7af",16))
+o.append('<path d="M1500 164V112M1484 122H1516M1488 134H1512" stroke="#9aa7af" stroke-width="4"/>'+T(1530,140,"MASTS: the line to the mother","#fff",17,"start",600))
 cards=[("Before the wall",["Lamps, heat eyes and ears look for him.","Seen: a lamp turns, a patrol walks out.","He can blind them, or cut their power."]),("He crosses it",["One long horn. The raid starts at once.","Senses work: it comes straight at him.","Blind: it runs to where he crossed."]),("Inside, while she runs",["Start level 4 on the one raid curve.","Stopped stations take away sides,","not machines. He must get out."]),("Her boss is dead",["Heart, smoke, lamps and horn go out.","The gates fall open, the rail is his.","The raid goes on until he escapes."])]
 for i,(a,L) in enumerate(cards):
     x=40+i*435; k="#e2665c" if i==1 else "#53656f"
