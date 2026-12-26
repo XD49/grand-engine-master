@@ -6,7 +6,7 @@ Director, 12-26: "Agree. Hull count as roof." and "Yes.. and that is how roof wo
 ## Weak points first
 
 1. **Proved so far: the fire part only.** Stored wood is built (its own commit, its own run is waiting). The ground is not built.
-2. **At the hull's mouth the count was too long in a calm.** A fire of two branches 5.9 m from the hull fire took no snow and no wind, and still burnt out sooner than said: 72 of 210 counts over 10 % too long, the worst 270 s said and 210 s real. The count got right only in the last 90 s or so. The roof is not the cause (the snow took 0 in both); the count is wrong in the same way as in one earlier calm walk. Cause not known. It belongs to FIRE-WORDS-1 and stays open there.
+2. **At the hull's mouth the count was too long, on a sheltered fire.** (A blizzard blew, 6.0 m/s; the wind at the fire was 0.00 to 0.04 m/s in every second of the log, `facts/mouth_wind.txt`.) A fire of two branches 5.9 m from the hull fire took no snow and no wind, and still burnt out sooner than said: 72 of 210 counts over 10 % too long, the worst 270 s said and 210 s real. The count got right only in the last 90 s or so. The roof is not the cause (the snow took 0 in both); the count is wrong in the same way as in one earlier calm walk. What its log shows, that the two branches probably shifted, is on the FIRE-WORDS-1 page. It belongs to FIRE-WORDS-1 and stays open there.
 3. **When a roof goes, the words are late, on the long side.** The kept answer is at most 0.5 s old; the walk measured 0.36 s until no part was told as under the tiles. Until the next count (1 s apart) the old words stand. How long he sees them was not measured.
 4. **After the tiles fell the gate's own count said 131 s and the fire flamed 82 s.** That count takes the wind of that second (1.6 m/s) for the whole time; the wind rose to 4.8. The game's own count, which knows the weather ahead, said 94 s at that second: still 12 s too long.
 5. **Two of 16 squares inside a finished lean-to had no roof** (test red at 399ce7671). Its cover rows lie 33 cm apart and the rule closed only about 27. Mended in e28aa1d26: gaps up to 35 cm are closed. Not run yet.
@@ -37,7 +37,7 @@ The "no roof" heat figures are worked out with the fire's own formula, not measu
 | before | 0.27 to 0.29 kW of 4.0 to 4.3 (7 %) | 0.02 kW (1 %) | 0 |
 | after | 0 of 3.9 to 4.0 | 0 of 1.9 to 2.1 | all |
 
-**The count against the fire** in the three walks after, from 30 s after the last wood: 1795 counts, none over 10 % too long, the worst 3 s too long. Too short by up to 87 s, all of it between about 440 and 560 s, round dawn; why was not looked into.
+**The count against the fire** in the three walks after, from 30 s after the last wood: 1795 counts, none too long by the rule used here (more than 10 % and 5 s over; `facts/hull.py`), the worst 3 s too long. Too short by up to 87 s, all of it between about 440 and 560 s, round dawn; why was not looked into.
 
 **Branches needed, as a fact for the director.** Dawn comes at about 550 s. The bot laid two branches, at about 50 s and 260 s, and a third at about 430 s.
 
@@ -56,7 +56,8 @@ So with the roof two branches carried the hull fire to dawn in 2 of 3, by 8 to 1
 | a big fire in the open (81 hot parts) | 0.017 ms + 0.004 for kept answers | 0.45 ms |
 | the same with a lean-to over it (174 hot parts) | 0.120 ms + 0.007 | 2.29 ms (before the mend) |
 
-One new look costs about 1.6 us at the hull, a kept one 0.08.
+One new look costs about 1.6 us at the hull, 4.9 for a big fire in the open (81 hot parts), 14.4 with a lean-to over it: it grows with the built wood near. A kept one 0.06 to 0.08.
+**Kept answers** (the Checker): past 4,096 squares all were dropped at once, and stored wood then counted as without a roof until it was asked again. Now only those nobody asked anew for 60 s go. Test: 5,000 squares under one roof. Not run yet.
 **Stored wood** (built, not run): the same look, but an answer serves for 5 s and at most 20 new looks are made in a frame. The run will say what it costs.
 **Ground snow** (not built): `SnowField.CatchUp`, one test, and `DriftGrid.FallRow`, one line, for a list of covered cells filled a few a frame. The cells near him are 1 m wide. Near and far will be measured apart; `SnowRig.Update` already took 18 to 20 ms at night.
 
@@ -73,7 +74,7 @@ The branch stands on FIRE-WORDS-1, whose words stay out of the play branch. With
 ## Smoke (nothing built; "burning indoor should consider the ventilation for smoke just like valheim")
 
 1. The ray already tells, for each part of a fire, whether something is over it and how high (the hull: 3.7 m); the rule throws the height away.
-2. Asked over a circle round the fire it gives how much of the sky is closed, cheaply: about 1.6 us a square.
+2. Asked over a circle round the fire it gives how much of the sky is closed, for about 1.6 us a square at the hull and up to 14 under built wood.
 3. It does not know the sides. How open the walls are needs rays outward; the wind cover rule already casts such rays.
 4. Missing: where the smoke gathers and how fast it leaves, by a hole in the roof or by the mouth.
 5. Missing: what smoke does to him, how he sees it coming, and the numbers. Those are the director's.
