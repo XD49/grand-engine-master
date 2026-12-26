@@ -17,9 +17,14 @@ that are red or green included, is at x1. At x3 a pile thins and settles more sl
    turned into a pop at that moment. The name did not let it off: the exception looks back 2.5 s at most, so it could not ask how far the other logs moved.
    In those 9.78 s 8 other pieces moved further than it rose (24.5, 24.3, 20.3, 17.2 and 14.6 cm the most, all of it mostly down). That is over the whole
    9.78 s: how much of it was in the 1.2 s of the rise is not measured.
-   No limit and no rule is changed. **For the Lead to rule, my pick, not built:** when a piece first sits over 1 cm inside another, count the rise from the
-   height it has then. A real push out begins inside, so nothing changes for it; that is by reading, the 72 push outs would have to be run again.
-   Its weak side: a piece that rose cleanly, then sank in and was pushed out by under 3 cm would pass.
+   **The Lead ruled (12-27): the test may count a rise anew from the height the piece has when it first sits over 1 cm inside another. Built, NOT RUN; it
+   does not count before the Checker has read it, and one miss in the 72 push outs takes it out again.** Test code only: `WoodRise.cs` lies in the
+   FireScene folder, but only the tests use it. No rule and no limit of the game changes.
+   - **Weak side:** a piece that rose cleanly, sank in and was then pushed out by about 3 cm or less passes; the old way caught it.
+     `TheWeakSideACleanTipThenAPushUnderThreeCentimetresPasses` pushes 1 to 60 mm and prints from how many it is caught. By hand, not in the simulation.
+   - Three things kept strict: a piece that began inside (risen under 1 mm by then) is counted from its lowest as before; if it sinks further, it is counted from the
+     lowest since; and the count does not start over at each touch, for then a slow push would never be caught (`ASlowPushOutIsStillCaught`, 4 cm in up to 20 s).
+   - The old way runs beside the new one. The five piles print both numbers for every piece that rose over 2 cm, the 72 push outs for each pushed log.
    Branch 22 was let off as written: 4 other pieces moved further than it rose (13.4, 5.7, 5.5 and 4.8 cm).
    **Corrected: "the rest of the pile came down 0.0 times what branch 30's rise took" was not a measure.** This page said that number did not fit the Lead's
    ruling. The test writes 0 when the lowest point is more than 2.5 s back; here it was 9.78 s. The moves above fit what the Lead saw, the top of the pile falling in. Nobody has judged the clips in motion yet, only the stills.

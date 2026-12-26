@@ -105,6 +105,7 @@ namespace GE.Survival.FireScene.Tests
             var log = new System.Text.StringBuilder();
             log.AppendLine($"crib built: top {Top():0.00} m, settled inside each other {bodies.Deepest(out var who0, true):0.000} m ({who0})");
             var rw = new RiseWatch(); rw.Start(crib); var rise = new WoodRise { Inside = bodies.InsideOf, Named = p => mode == 0 && p.Kind == "branch" && (seed == 2 && p.Id == 22 || seed == 4 && p.Id == 30) };   // Named: the two a person judged (the Lead 12-26)
+            var low = new WoodRise { Inside = bodies.InsideOf, Named = rise.Named, Anew = false }; low.Start(crib);   // low: every rise from the lowest, as before 12-27, only told
             rise.Start(crib); Assert.That(rise.Followed, Is.EqualTo(crib.Count), "the rule follows no wood: a green result would mean nothing");   // rw: the rule before CRIB-1, only told
             foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
             float inside = 0f, insideAny = 0f, hang = 0f; string inWho = "", hangWho = ""; float t = 0f;
@@ -113,7 +114,7 @@ namespace GE.Survival.FireScene.Tests
                 for (int k = 0; k < 600; k++)
                 {
                     w.Step(0.1f, Vector2.zero, 0f); bodies.AfterModelStep(); bodies.Sync();
-                    for (int f = 0; f < 5; f++) { bodies.Fixed(0.02f); rise.Step(t + (f + 1) * 0.02f, w.Pieces.Contains); }
+                    for (int f = 0; f < 5; f++) { bodies.Fixed(0.02f); rise.Step(t + (f + 1) * 0.02f, w.Pieces.Contains); low.Step(t + (f + 1) * 0.02f, w.Pieces.Contains); }
                     t += 0.1f;
                     if (k % 5 != 0) continue;
                     foreach (var p in crib)
@@ -131,6 +132,9 @@ namespace GE.Survival.FireScene.Tests
                 if (w.Pieces.Count == 0 || burning == 0 && min > 3) break;
             }
             log.AppendLine($"MODE {mode} SEED {seed} {rise.Line}"); foreach (var o in rise.Told) log.AppendLine($"MODE {mode} SEED {seed} rises POP: {o}");
+            // each piece the old way and the new: the highest it rose over its lowest, and what of it was counted as a pop (0: a tip or carried)
+            float Of(Dictionary<WoodPiece, float> d, WoodPiece p) => d.TryGetValue(p, out float v) ? v : 0f; int small = 0; foreach (var p in crib) { float h = Mathf.Max(Of(rise.HighOf, p), Of(low.HighOf, p)); if (h <= WoodRise.RiseM) { small++; continue; } log.AppendLine($"MODE {mode} SEED {seed} PIECE {p.Kind} {p.Id}: rose {h:0.000} m at most; pop counted the old way {Of(low.PopOf, p):0.000}, the new way {Of(rise.PopOf, p):0.000}"); }
+            log.AppendLine($"MODE {mode} SEED {seed} PIECES {small} of {crib.Count} never rose over 2 cm; old way {(low.Fail ? "RED" : "green")} (pops {low.Pops}, most {low.PopMax:0.000}), new way {(rise.Fail ? "RED" : "green")} (pops {rise.Pops}, most {rise.PopMax:0.000})");
             log.AppendLine($"MODE {mode} SEED {seed} by the rule before CRIB-1: {(rw.Fail ? "FAIL" : "PASS")}, {rw.Line}");
             log.AppendLine($"MODE {mode} SEED {seed} settled inside each other most {inside:0.000} m ({inWho}); while awake most {insideAny:0.000} m; most hanging {hang:0.000} m ({hangWho}); woken {bodies.Rest.Woken}");
             Debug.Log("CRIB PROBE\n" + log);
