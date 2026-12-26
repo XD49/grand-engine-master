@@ -151,7 +151,6 @@ G=[
  ('Does coal fall short far away, and not at home?','Yes. Against it: home gets easy.','The need pushes him outward.','SYS-DEMAND-1',None),
  ('Does the first turret wait until he can mine coal?','Yes. Against it: he defends by hand for longer.','His first turret works well.','SYS-DEMAND-1',None),
  ('Is a crate the next thing to haul with?','Yes. Against it: one more thing to build.','The sledge can bring coal home.','SYS-CARRY-1',None),
- ('Do machines that cannot reach him leave?','Yes. Against it: you liked fighting from high ground.','A cliff top wins time, not the fight.','SYS-CLIMB-1',None),
  ('Is the pilot\'s suit torn, so that he must mend it?','Yes. Against it: it changes the first trip up that you approved. That was two days, and this makes it three.','He made his own way up.','SYS-CLOTHES-CRAFT-1',None),
  ('May a rock or a pond hold nothing?','Yes. Against it: he may look in vain.','Bags and crates always hold something.','SYS-SMALL-FINDS-1',None),
  ('Do stairs cost 3 sticks, as in the game now?','Yes. Against it: dearer than a floor.','Nothing changes.','SYS-COST-1',None),
@@ -163,8 +162,7 @@ G=[
  ('Does a skill level limit which vehicle he may drive?','No. Against it: guns have such a limit, by your own rule.','A new player can drive a friend\'s crawler.','VEHICLE-QUESTIONS-1',None),
  ('Do turrets start with my numbers?','Yes: sight 14 m, 3 magazines, a log lasts 2 min 30 s, coal 10 min. Against it: none is played.','On logs a turret works at half speed.','VEHICLE-QUESTIONS-1',None),
  ('Do small machines on tier 1 keep health 20, not 40?','Yes. It is the raid he played and liked. Against it: your table of 19 December starts at 40.','Nothing changes.','SYS-SHEET-PLAN-1',S+'sys-brute-1/SYS-BRUTE-1_sheet.png'),
- ('Does the bundle in the small wreck hold four thick logs, not eight thin pieces?','Yes. Against it: it changes the eight thin pieces that you approved.','He feeds the fire once in the night and can sleep. With thin pieces he feeds it about every 75 seconds.','SYS-FINDS-2',None),
- ('Should a 25 m climb by hand cost 25 of his 100 stamina, not 13?','Yes. Against it: it makes every steep hill dearer, not only cliffs. The Lead holds this one.','Tired, he must rest on the way.','SYS-CLIMB-1',None),
+ ('Does the bundle in the small wreck hold four thick logs, not eight thin pieces?','Yes. Against it: it changes the eight thin pieces that you approved. All four logs at once still burn out too early. It is not shown that they give the same heat, or fit under the bed. It counts 7 minutes for two logs, as decided, but in the game a log still burns about 50.','He must feed the fire once in the night, by about 02:30, or 01:45 in the worst wind. If he sleeps right through, he dies. With thin pieces he feeds it about every 75 seconds.','SYS-FINDS-2',S+'sys-cards-1/wreck_wood.png'),
  ('Does a running factory at home raise attention?','Leave it open until there is a factory. Against it: a rule is missing until then.','Nothing yet.','ATTENTION-1',None),
 ]),
 ]

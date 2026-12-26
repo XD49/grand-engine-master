@@ -6,7 +6,7 @@
 
 ## In short
 
-- **101 questions wait, in 15 groups.** 79 can be asked now. 22 should wait until he has played or driven.
+- **99 questions wait, in 15 groups.** 79 can be asked now. 20 should wait until he has played or driven.
 - **If he has time for one group only, it is A.** Those four lines are the three matters that hold up the most work.
 - **He can say "yes to B" and take all my picks in B.** Or he names only the lines he wants different.
 
@@ -26,7 +26,7 @@
 | **L.** Gear in tier 1 | 5 | Second |
 | **M.** Water | 7 | Later |
 | **N.** The tumble | 1 | Second |
-| **O.** After he has played or driven | 22 | Not now |
+| **O.** After he has played or driven | 20 | Not now |
 
 ## Weak points first
 
@@ -35,7 +35,7 @@
 3. **Which three hold up the most work is my reading.** Only the foundation block has work that is written down as waiting: Art's fortress with variants. The other two hold up building on paper: the rail near a daughter, and her raid and boss.
 4. **None of this may be built before he has played the combined world.** So a late answer costs planning, not code.
 5. **Many pictures are number sheets, not views of the game.** Several lines share one picture. For the wind under a roof and for the sticks (I5, I6) no real picture exists, so I name the nearest one.
-6. **Some picks bend something he decided.** Each such line says so: A3, A4, B1, B2, B5, B6, C2, D4, E1, F1, F2, F3, H1, H5, I2, I3, J1, K1, L1, M2, O8, O9, O17, O19, O20.
+6. **Some picks bend something he decided.** Each such line says so: A3, A4, B1, B2, B5, B6, C2, D4, E1, F1, F2, F3, H1, H5, I2, I3, J1, K1, L1, M2, O8, O16, O18, O19.
 7. **SYS-DAUGHTER-1, SYS-DAUGHTER-2 and THE-DEAD-1 still treat every daughter as running.** On their pictures, read "a running daughter".
 
 ## The three that hold up the most work
@@ -52,9 +52,12 @@ These need a word from the Lead, not from the director, before the cards go out.
 
 1. **May he build on ground steeper than 35 degrees?** He was never asked. His 35 degrees of 26 December were about the daughters. My pick on SYS-POSTS-1 is no limit for him. If the Lead wants it asked, it goes into group I.
 2. **Two lines on SYS-LANDMARKS-1 are held back by the Lead,** and I keep them out: number 4, mending the rail wakes a daughter, and number 11, a daughter without rail that runs on her masts.
-3. **The number tables.** ATTENTION-1 has 7 numbers, RAID-CURVE-2 has 10, THE-DEAD-1 has 12 and SYS-DAUGHTER-1 has 8. I do not ask them one by one. One sentence is enough: "We start with these numbers and change them after you play."
-4. **The tumble.** The link is switched on only after the spot (20.2, -229.0) on seed 1 is checked. **Whoever builds it must not charge a tumble that ends in deep water.**
-5. **Water.** One thing to tell him with group M: "falling in does not kill" was said on 23 December for water to the waist. In deep water, drowning and cold can now kill.
+3. **Two lines from SYS-CLIMB-1 are kept out too, because the Lead holds that card.** Its picture still shows the two cliffs that the director rejected on 24 December, so it needs a new picture before it goes out.
+   - Should a 25 m climb by hand cost 25 of his 100 stamina, not 13? My pick is yes. It costs 50 with a pack over 500, 36 in a blizzard, and 72 with both. Over 500, rest gives nothing back. Every steep hill gets dearer, not only cliffs.
+   - Do machines that cannot reach him leave? My pick is yes. Against it: he liked fighting from high ground.
+4. **The number tables.** ATTENTION-1 has 7 numbers, RAID-CURVE-2 has 10, THE-DEAD-1 has 12 and SYS-DAUGHTER-1 has 8. I do not ask them one by one. One sentence is enough: "We start with these numbers and change them after you play."
+5. **The tumble.** The link is switched on only after the spot (20.2, -229.0) on seed 1 is checked. **Whoever builds it must not charge a tumble that ends in deep water.**
+6. **Water.** One thing to tell him with group M: "falling in does not kill" was said on 23 December for water to the waist. In deep water, drowning and cold can now kill.
 
 ## The questions
 
@@ -267,7 +270,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 
 ## O. After he has played or driven
 
-*Ask: not now. 22 questions.* Say "yes to O" to take all my picks.
+*Ask: not now. 20 questions.* Say "yes to O" to take all my picks.
 
 ![After he has played or driven](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png)
 
@@ -280,21 +283,19 @@ These need a word from the Lead, not from the director, before the cards go out.
 | O5 | **Does coal fall short far away, and not at home?** | Yes. Against it: home gets easy. | The need pushes him outward. | [see](../../systems/sys-demand-1/SYS-DEMAND-1_sheet.png) | [SYS-DEMAND-1](../../systems/sys-demand-1/SYS-DEMAND-1.md) |
 | O6 | **Does the first turret wait until he can mine coal?** | Yes. Against it: he defends by hand for longer. | His first turret works well. | [see](../../systems/sys-demand-1/SYS-DEMAND-1_sheet.png) | [SYS-DEMAND-1](../../systems/sys-demand-1/SYS-DEMAND-1.md) |
 | O7 | **Is a crate the next thing to haul with?** | Yes. Against it: one more thing to build. | The sledge can bring coal home. | [see](../../systems/sys-carry-1/SYS-CARRY-1_sheet.png) | [SYS-CARRY-1](../../systems/sys-carry-1/SYS-CARRY-1.md) |
-| O8 | **Do machines that cannot reach him leave?** | Yes. Against it: you liked fighting from high ground. | A cliff top wins time, not the fight. | [see](../../systems/sys-climb-1/SYS-CLIMB-1_sheet.png) | [SYS-CLIMB-1](../../systems/sys-climb-1/SYS-CLIMB-1.md) |
-| O9 | **Is the pilot's suit torn, so that he must mend it?** | Yes. Against it: it changes the first trip up that you approved. That was two days, and this makes it three. | He made his own way up. | [see](../../systems/sys-clothes-craft-1/SYS-CLOTHES-CRAFT-1_sheet.png) | [SYS-CLOTHES-CRAFT-1](../../systems/sys-clothes-craft-1/SYS-CLOTHES-CRAFT-1.md) |
-| O10 | **May a rock or a pond hold nothing?** | Yes. Against it: he may look in vain. | Bags and crates always hold something. | [see](../../systems/sys-small-finds-1/SYS-SMALL-FINDS-1_sheet.png) | [SYS-SMALL-FINDS-1](../../systems/sys-small-finds-1/SYS-SMALL-FINDS-1.md) |
-| O11 | **Do stairs cost 3 sticks, as in the game now?** | Yes. Against it: dearer than a floor. | Nothing changes. | [see](../../systems/sys-cost-1/SYS-COST-1_sheet.png) | [SYS-COST-1](../../systems/sys-cost-1/SYS-COST-1.md) |
-| O12 | **Does a cold engine need time to start?** | Yes, 25 s cold and 5 s warm. Against it: it may be only waiting. | He starts it before the raid comes. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
-| O13 | **Two seats on the sled, four in the crawler?** | Yes. Against it: the second seat may have nothing to do. | Friends ride along. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
-| O14 | **Does each module take something from him?** | Yes. Rack, plating and gun mount weigh. Heater and light make him easier to notice. Against it: he may only read it, not feel it. | No module is free. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
-| O15 | **1 to 4 free places on a vehicle, by rarity?** | Yes. Against it: everything may fit. | He must choose. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
-| O16 | **Is there a truck on wheels?** | Not yet. Against it: it is the fastest on packed snow. | Sledge, sled, crawler and the rail are enough at first. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
-| O17 | **Does a skill level limit which vehicle he may drive?** | No. Against it: guns have such a limit, by your own rule. | A new player can drive a friend's crawler. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
-| O18 | **Do turrets start with my numbers?** | Yes: sight 14 m, 3 magazines, a log lasts 2 min 30 s, coal 10 min. Against it: none is played. | On logs a turret works at half speed. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
-| O19 | **Do small machines on tier 1 keep health 20, not 40?** | Yes. It is the raid he played and liked. Against it: your table of 19 December starts at 40. | Nothing changes. | [see](../../systems/sys-brute-1/SYS-BRUTE-1_sheet.png) | [SYS-SHEET-PLAN-1](../../systems/sys-sheet-plan-1/SYS-SHEET-PLAN-1.md) |
-| O20 | **Does the bundle in the small wreck hold four thick logs, not eight thin pieces?** | Yes. Against it: it changes the eight thin pieces that you approved. | He feeds the fire once in the night and can sleep. With thin pieces he feeds it about every 75 seconds. | [see](../../systems/sys-finds-2/SYS-FINDS-2_sheet.png) | [SYS-FINDS-2](../../systems/sys-finds-2/SYS-FINDS-2.md) |
-| O21 | **Should a 25 m climb by hand cost 25 of his 100 stamina, not 13?** | Yes. Against it: it makes every steep hill dearer, not only cliffs. The Lead holds this one. | Tired, he must rest on the way. | [see](../../systems/sys-climb-1/SYS-CLIMB-1_sheet.png) | [SYS-CLIMB-1](../../systems/sys-climb-1/SYS-CLIMB-1.md) |
-| O22 | **Does a running factory at home raise attention?** | Leave it open until there is a factory. Against it: a rule is missing until then. | Nothing yet. | [see](../../systems/raid-tables-1/ATTENTION-1_picture.png) | [ATTENTION-1](../../systems/raid-tables-1/ATTENTION-1.md) |
+| O8 | **Is the pilot's suit torn, so that he must mend it?** | Yes. Against it: it changes the first trip up that you approved. That was two days, and this makes it three. | He made his own way up. | [see](../../systems/sys-clothes-craft-1/SYS-CLOTHES-CRAFT-1_sheet.png) | [SYS-CLOTHES-CRAFT-1](../../systems/sys-clothes-craft-1/SYS-CLOTHES-CRAFT-1.md) |
+| O9 | **May a rock or a pond hold nothing?** | Yes. Against it: he may look in vain. | Bags and crates always hold something. | [see](../../systems/sys-small-finds-1/SYS-SMALL-FINDS-1_sheet.png) | [SYS-SMALL-FINDS-1](../../systems/sys-small-finds-1/SYS-SMALL-FINDS-1.md) |
+| O10 | **Do stairs cost 3 sticks, as in the game now?** | Yes. Against it: dearer than a floor. | Nothing changes. | [see](../../systems/sys-cost-1/SYS-COST-1_sheet.png) | [SYS-COST-1](../../systems/sys-cost-1/SYS-COST-1.md) |
+| O11 | **Does a cold engine need time to start?** | Yes, 25 s cold and 5 s warm. Against it: it may be only waiting. | He starts it before the raid comes. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
+| O12 | **Two seats on the sled, four in the crawler?** | Yes. Against it: the second seat may have nothing to do. | Friends ride along. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
+| O13 | **Does each module take something from him?** | Yes. Rack, plating and gun mount weigh. Heater and light make him easier to notice. Against it: he may only read it, not feel it. | No module is free. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
+| O14 | **1 to 4 free places on a vehicle, by rarity?** | Yes. Against it: everything may fit. | He must choose. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
+| O15 | **Is there a truck on wheels?** | Not yet. Against it: it is the fastest on packed snow. | Sledge, sled, crawler and the rail are enough at first. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
+| O16 | **Does a skill level limit which vehicle he may drive?** | No. Against it: guns have such a limit, by your own rule. | A new player can drive a friend's crawler. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
+| O17 | **Do turrets start with my numbers?** | Yes: sight 14 m, 3 magazines, a log lasts 2 min 30 s, coal 10 min. Against it: none is played. | On logs a turret works at half speed. | [see](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1_sheet.png) | [VEHICLE-QUESTIONS-1](../../systems/sys-vehicle-1/VEHICLE-QUESTIONS-1.md) |
+| O18 | **Do small machines on tier 1 keep health 20, not 40?** | Yes. It is the raid he played and liked. Against it: your table of 19 December starts at 40. | Nothing changes. | [see](../../systems/sys-brute-1/SYS-BRUTE-1_sheet.png) | [SYS-SHEET-PLAN-1](../../systems/sys-sheet-plan-1/SYS-SHEET-PLAN-1.md) |
+| O19 | **Does the bundle in the small wreck hold four thick logs, not eight thin pieces?** | Yes. Against it: it changes the eight thin pieces that you approved. All four logs at once still burn out too early. It is not shown that they give the same heat, or fit under the bed. It counts 7 minutes for two logs, as decided, but in the game a log still burns about 50. | He must feed the fire once in the night, by about 02:30, or 01:45 in the worst wind. If he sleeps right through, he dies. With thin pieces he feeds it about every 75 seconds. | [see](../../systems/sys-cards-1/wreck_wood.png) | [SYS-FINDS-2](../../systems/sys-finds-2/SYS-FINDS-2.md) |
+| O20 | **Does a running factory at home raise attention?** | Leave it open until there is a factory. Against it: a rule is missing until then. | Nothing yet. | [see](../../systems/raid-tables-1/ATTENTION-1_picture.png) | [ATTENTION-1](../../systems/raid-tables-1/ATTENTION-1.md) |
 
 ## Dropped, because it is already answered
 
@@ -309,7 +310,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 | Does water kill a small machine, or carry it away? | SYS-WATER-1, 3 | Both. 23 December: it kills it. 26 December: a river moves everything in it |
 | Does snow fall in through an open smoke hole? | SYS-SMOKE-1, 4 | My reading of 26 December: a roof keeps snow off what is under it, and a hole is not a roof |
 | How steep may the world build? | SYS-POSTS-1 | 26 December: 35 degrees |
-| Should the first cliff cost a quarter of his stamina? | SYS-CLIMB-1, 1 | 24 December: no closed cliff line, so the place is gone. The price for any climb of that size is still open (O21) |
+| Should the first cliff cost a quarter of his stamina? | SYS-CLIMB-1, 1 | 24 December: no closed cliff line, so the place is gone. The price for any climb of that size is still open, and the Lead holds it |
 | Does he find climbing gear on a dead climber under the second cliff? | SYS-CLIMB-1, 2 | The same: there is no second cliff. 26 December: the crown needs climbing gear. Where he finds it needs a new page |
 | Is a lake never deeper than 1.2 m? | SYS-ICE-2 | 26 December: he swims in deep water |
 | Which gun lies in the small wreck? | SYS-FINDS-2 | 24 December: a pistol. 25 December: no pistol, the rifle lies at the crash |
@@ -333,7 +334,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 ## Not checked
 
 - I read the decision list, the board's cards and the newest notes. For decisions before 23 December I used the list, not every old file.
-- The Checker read version 1 and passed it with ten notes. This version mends all ten. O20, O21 and F5 are new for that reason.
+- The Checker read version 1 and passed it with ten notes. This version mends all ten. F5 and O19 are new for that reason. The second check asked for a clearer O19, and for the held climbing price to come out. Both are done.
 - The board was read on 27 December. All Systems cards on it are answered, except sys-climb-1, which the Lead holds.
 - Numbers are copied from the pages, not counted again.
 

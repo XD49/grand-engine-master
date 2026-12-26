@@ -18,7 +18,7 @@
 3. **Which three hold up the most work is my reading.** Only the foundation block has work that is written down as waiting: Art's fortress with variants. The other two hold up building on paper: the rail near a daughter, and her raid and boss.
 4. **None of this may be built before he has played the combined world.** So a late answer costs planning, not code.
 5. **Many pictures are number sheets, not views of the game.** Several lines share one picture. For the wind under a roof and for the sticks (I5, I6) no real picture exists, so I name the nearest one.
-6. **Some picks bend something he decided.** Each such line says so: A3, A4, B1, B2, B5, B6, C2, D4, E1, F1, F2, F3, H1, H5, I2, I3, J1, K1, L1, M2, O8, O9, O17, O19, O20.
+6. **Some picks bend something he decided.** Each such line says so: A3, A4, B1, B2, B5, B6, C2, D4, E1, F1, F2, F3, H1, H5, I2, I3, J1, K1, L1, M2, O8, O16, O18, O19.
 7. **SYS-DAUGHTER-1, SYS-DAUGHTER-2 and THE-DEAD-1 still treat every daughter as running.** On their pictures, read "a running daughter".
 
 ## The three that hold up the most work
@@ -35,9 +35,12 @@ These need a word from the Lead, not from the director, before the cards go out.
 
 1. **May he build on ground steeper than 35 degrees?** He was never asked. His 35 degrees of 26 December were about the daughters. My pick on SYS-POSTS-1 is no limit for him. If the Lead wants it asked, it goes into group I.
 2. **Two lines on SYS-LANDMARKS-1 are held back by the Lead,** and I keep them out: number 4, mending the rail wakes a daughter, and number 11, a daughter without rail that runs on her masts.
-3. **The number tables.** ATTENTION-1 has 7 numbers, RAID-CURVE-2 has 10, THE-DEAD-1 has 12 and SYS-DAUGHTER-1 has 8. I do not ask them one by one. One sentence is enough: "We start with these numbers and change them after you play."
-4. **The tumble.** The link is switched on only after the spot (20.2, -229.0) on seed 1 is checked. **Whoever builds it must not charge a tumble that ends in deep water.**
-5. **Water.** One thing to tell him with group M: "falling in does not kill" was said on 23 December for water to the waist. In deep water, drowning and cold can now kill.
+3. **Two lines from SYS-CLIMB-1 are kept out too, because the Lead holds that card.** Its picture still shows the two cliffs that the director rejected on 24 December, so it needs a new picture before it goes out.
+   - Should a 25 m climb by hand cost 25 of his 100 stamina, not 13? My pick is yes. It costs 50 with a pack over 500, 36 in a blizzard, and 72 with both. Over 500, rest gives nothing back. Every steep hill gets dearer, not only cliffs.
+   - Do machines that cannot reach him leave? My pick is yes. Against it: he liked fighting from high ground.
+4. **The number tables.** ATTENTION-1 has 7 numbers, RAID-CURVE-2 has 10, THE-DEAD-1 has 12 and SYS-DAUGHTER-1 has 8. I do not ask them one by one. One sentence is enough: "We start with these numbers and change them after you play."
+5. **The tumble.** The link is switched on only after the spot (20.2, -229.0) on seed 1 is checked. **Whoever builds it must not charge a tumble that ends in deep water.**
+6. **Water.** One thing to tell him with group M: "falling in does not kill" was said on 23 December for water to the waist. In deep water, drowning and cold can now kill.
 
 ## The questions
 
@@ -57,7 +60,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 | Does water kill a small machine, or carry it away? | SYS-WATER-1, 3 | Both. 23 December: it kills it. 26 December: a river moves everything in it |
 | Does snow fall in through an open smoke hole? | SYS-SMOKE-1, 4 | My reading of 26 December: a roof keeps snow off what is under it, and a hole is not a roof |
 | How steep may the world build? | SYS-POSTS-1 | 26 December: 35 degrees |
-| Should the first cliff cost a quarter of his stamina? | SYS-CLIMB-1, 1 | 24 December: no closed cliff line, so the place is gone. The price for any climb of that size is still open (O21) |
+| Should the first cliff cost a quarter of his stamina? | SYS-CLIMB-1, 1 | 24 December: no closed cliff line, so the place is gone. The price for any climb of that size is still open, and the Lead holds it |
 | Does he find climbing gear on a dead climber under the second cliff? | SYS-CLIMB-1, 2 | The same: there is no second cliff. 26 December: the crown needs climbing gear. Where he finds it needs a new page |
 | Is a lake never deeper than 1.2 m? | SYS-ICE-2 | 26 December: he swims in deep water |
 | Which gun lies in the small wreck? | SYS-FINDS-2 | 24 December: a pistol. 25 December: no pistol, the rifle lies at the crash |
@@ -81,7 +84,7 @@ These need a word from the Lead, not from the director, before the cards go out.
 ## Not checked
 
 - I read the decision list, the board's cards and the newest notes. For decisions before 23 December I used the list, not every old file.
-- The Checker read version 1 and passed it with ten notes. This version mends all ten. O20, O21 and F5 are new for that reason.
+- The Checker read version 1 and passed it with ten notes. This version mends all ten. F5 and O19 are new for that reason. The second check asked for a clearer O19, and for the held climbing price to come out. Both are done.
 - The board was read on 27 December. All Systems cards on it are answered, except sys-climb-1, which the Lead holds.
 - Numbers are copied from the pages, not counted again.
 
