@@ -1,8 +1,14 @@
 # CRIB-1: the crib test and the "pop over 3 cm"
 
-**Seed 4 is NOT green and the new count is NOT accepted (the Lead, 27 December).** Two runs are still owed: branch 30's height over time through its
-second rise, with what the other pieces did; and the old known pop (62cea2067) with the new count. If that pop is no longer red, the new count comes out.
-If the second rise is a quick 2.7 cm with nothing falling around it, it is a pop the player would see and the count must catch it.
+**Seed 4 is NOT green and the new count is NOT accepted (the Lead, 27 December), until the Lead has judged the two answers below.** Both runs are in.
+
+1. **Branch 30's second rise is quick, and a player could see it.** 2.6 cm at its middle in 0.68 s (48.66 to 49.34 s). It is one end that comes up, about 5 cm; the other lies still. At most 0.3 cm of it is inside another piece.
+   Just before, the same end had dropped about 7 cm in 0.4 s. **It is not alone:** in the same 0.68 s branch 28 came down 2.8 cm, branch 23 1.6 and log 20 0.6. Before and after it, when branch 30 sinks 3.9 cm, branch 28 goes UP 2.4 and 3.0 cm.
+   So the two go up and down against each other, like a seesaw; that is my reading, the cause was not looked for. It does so a third time at 85.5 s (2.7 cm in 0.68 s; what the others did then was not printed).
+   For scale, its first rise: 5.4 cm while 21 others moved, branch 28 and 23 down 22.7 and 20.8. (`facts/branch30.txt`)
+2. **The old known pop (62cea2067) is still red with the new count,** on seeds 1, 2 and 3, with the same numbers both ways: 4.2, 4.0 and 8.6 cm. Seeds 4 and 5 are green both ways. (`facts/old_pop_new_count.txt`)
+
+**A limit that would catch the second rise: 2.5 cm in place of 3.** The new count gives it 2.7. Its price: seed 2 goes red too, on branch 22 (2.8 cm at 3.3 min, passed today without its name), unless its name covers that as well. The next highest is twig 4 of seed 4 (2.0). And it is chosen after seeing this one number, so it would need new piles to prove it. Not built; the 3 cm stays.
 
 Branch `survival/crib-1`. The stricter rule the Lead asked for is built. **Newest: with the count built on 12-27 the test passes on all five seeds (next part), but see
 above.** Before that count, and everywhere further down: it hid no real push out, but the test was red. Seed 1 was
@@ -11,13 +17,13 @@ both settle (26 December). They get two named exceptions. Run at 8bd44266b: **se
 reason (point 0). Seeds 1, 3 and 5 are green, and all 72 real push outs are still caught. The tables further down are without the exceptions. The game is not changed.
 
 ## The new count, run (8f680492f, 27 December): the test passes on all five seeds, 72 of 72 push outs caught, NOT ACCEPTED yet
-The Checker has read it (pass with notes); the Lead decides after the two runs above. One run, wood at x1. Every line is in `facts/new_count.txt`; 22 of 22 tests pass.
+The Checker has read it (pass with notes); the Lead decides on the two answers above. One run, wood at x1. Every line is in `facts/new_count.txt`; 22 of 22 tests pass.
 
 What is weak in it:
 - **Branch 30 (seed 4) passes by 3 mm, and that is not taken as green:** the new count gives 2.7 cm, the limit is 3. **It rose twice, and nobody has judged the second rise**
   (the Checker; this page first called it slow, "over 25 s", and that was wrong). At 0.8 min its ends stand 7.2 and -0.1 cm over its lowest, so its middle only about 3.6, while 2.0 counts as new:
   after the first 5.3 cm it had come down to about 1.6 and was rising again. The 25 s run from its lowest and hold the first tip and the lying still; the second rise had about 15 s at most and may have been quick.
-  By 1.4 min it counts 2.7. Its height over time is being printed (next run).
+  By 1.4 min it counts 2.7. Its height over time is now printed: 0.68 s, so it was quick (top of this page).
 - **One lift of 5.8 cm passes** when it gets over 1 cm inside on its way (2.9 before, 2.9 after): it counts 2.9. The old way caught it. 2.9 before and 3.2 after is caught.
 - **After a clean tip of 5 cm, a push out is caught from 3.0 cm on;** 2.9 cm and less passes. The old way caught all of them, from 1 mm, because it added the tip.
 - Branch 22 (seed 2) is over the limit by the new count too. It is green only by its name.
