@@ -146,7 +146,7 @@
 - [Floor + structure decisions 12-20](floor-and-structure-decisions-12-20.md) — crumbling floor approved: any wall height, 3 m cantilever, fall hurt 10/2 m; stairs next; stick costs owed
 - [Flashbang escape](flashbang-escape-idea.md) — 12-20 DECIDED: flash stuns all 2 s, Watcher longer + loses gaze lock; 1 core = ~4 flashbangs
 - [Animation redo: Mixamo](animation-redo-mixamo.md) — 12-20 FINAL METHOD (bench verdict: loves it); fixes owed: left palm under fore-end, torso flip, real dodge, more clip sets
-- [Chrome downloads: standing OK](chrome-downloads-standing-ok.md) — 12-20: Lead fetches free assets via his Chrome + Google sign-in without asking; ask first only if money is involved
+- [Chrome downloads: standing OK](chrome-downloads-standing-ok.md) — Lead fetches free assets via his Chrome; 26 Dec: Lead re-signs Mixamo with Google when signed out; never types a password
 - [Selling: cuts + tax](selling-cuts-and-tax.md) — 12-20: Steam 30%, Unity no share; plan as fully taxed in Thailand; Tripo + base mesh licences unchecked
 - [First night: fire + shelter](first-night-fire-and-shelter.md) — 12-20 DECIDED: hull alone freezes, fire alone freezes, hull + fed fire survives
 - [Free climb by gear](free-climb-by-gear.md) — 12-22 DECIDED: any-angle climbing unlocked by climbing gear; bare hands keep walk/hands/ledge limits
