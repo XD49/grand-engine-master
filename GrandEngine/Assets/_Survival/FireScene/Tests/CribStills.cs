@@ -64,19 +64,20 @@ namespace GE.Survival.FireScene.Tests
             }
             Debug.Log($"CRIB1 seed {seed}: {rw.Line}"); var who = crib.First(p => p.Id == id); Record(crib, fine, who, 3f, $"seed{seed}_{who.Kind}{id}", $"crib test, seed {seed}: {who.Kind} {id}", dir);
         }
-        // the same pile, not lit, one more log set 5 cm into the two branches on its top and let go: the simulation really pushes it out
+        // two logs, one lying on the snow and one set 8 cm into it and let go: the simulation really pushes it out (WoodRiseTests' own case). Not in the
+        // crib: on its top the thin branches gave way instead and the log rose only 1.3 cm (12-26)
         [Test, Explicit("run by hand")] public void ARealPushOutFromHisEyes()
         {
             string dir = Env("GE_CRIB_OUT", null); if (dir == null) Assert.Ignore("GE_CRIB_OUT is not set"); Directory.CreateDirectory(dir);
-            WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; }; w = new WoodFire(null); bodies = new WoodBodies(w, (x, z) => 0f, () => null); rnd = new System.Random(1); bodies.Rest.TouchM = 0.04f; bodies.Rest.ByEnds = false; bodies.Rest.MovedM = 0.01f;
-            var crib = Crib(); var top = crib[crib.Count - 1]; float len = Len("log"); var a = w.Make("log", 0.1f, Vector3.zero, Vector3.right * len); var dir2 = Vector3.Cross(Vector3.up, (top.B - top.A).normalized);
-            var fine = new Dictionary<WoodPiece, List<(float t, Pose p)>>(); foreach (var p in crib) fine[p] = new List<(float, Pose)>(); fine[a] = new List<(float, Pose)>(); float t = 0f;
-            for (int i = 0; i < 100; i++) { t += 0.02f; bodies.Fixed(0.02f); foreach (var p in crib) fine[p].Add((t, Of(p))); }
-            float y = top.Mid.y + top.R + a.R - 0.05f; a.A = new Vector3(0f, y, 0f) - dir2 * len * 0.5f; a.B = new Vector3(0f, y, 0f) + dir2 * len * 0.5f; a.Layout(); w.Pieces.Add(a); bodies.Sync(); bodies.Put(a, false);
-            // it is shown lying in them for the two seconds before, so the eye has something to compare
-            var still = Of(a); foreach (var x in fine[top]) fine[a].Add((x.t, still)); crib.Add(a); foreach (var p in crib) bodies.Rest.Wake(bodies.Of(p), "test"); var rw = new WoodRise { Inside = bodies.InsideOf }; rw.Start(crib, t);
+            WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; }; w = new WoodFire(null); bodies = new WoodBodies(w, (x, z) => 0f, () => null); float len = Len("log"), t = 0f;
+            WoodPiece Lay(float y, Vector3 d) { var p = w.Make("log", 0.1f, d * -len * 0.5f, d * len * 0.5f); p.A.y = p.B.y = y < 0f ? p.R + WoodBodies.DropM : y; p.Layout(); w.Pieces.Add(p); bodies.Sync(); return p; }
+            var under = Lay(-1f, Vector3.forward); bodies.Put(under, false); bodies.Put(under, true); for (int i = 0; i < 100; i++) bodies.Fixed(0.02f);
+            var a = Lay(under.Mid.y + under.R * 2f - 0.08f, Vector3.right); bodies.Put(a, false); var crib = new List<WoodPiece> { under, a };
+            // it is shown lying in the other for the two seconds before, so the eye has something to compare
+            var fine = new Dictionary<WoodPiece, List<(float t, Pose p)>>(); foreach (var p in crib) { fine[p] = new List<(float, Pose)>(); var still = Of(p); for (int i = 0; i < 100; i++) fine[p].Add((t + i * 0.02f, still)); } t = 100 * 0.02f - 0.02f;
+            foreach (var p in crib) bodies.Rest.Wake(bodies.Of(p), "test"); var rw = new WoodRise { Inside = bodies.InsideOf }; rw.Start(crib, t);
             for (int i = 0; i < 200; i++) { t += 0.02f; bodies.Fixed(0.02f); foreach (var p in crib) fine[p].Add((t, Of(p))); rw.Step(t, w.Pieces.Contains); }
-            Debug.Log($"CRIB1 real push out: {rw.Line}"); Record(crib, fine, a, 3f, "real_push_out", "MADE BY THE TEST: a log set 5 cm into two branches", dir); Assert.That(rw.Fail, Is.True, "no push out: nothing to compare with. " + rw.Line);
+            Debug.Log($"CRIB1 real push out: {rw.Line}"); Record(crib, fine, a, 3f, "real_push_out", "MADE BY THE TEST: a log set 8 cm into another", dir); Assert.That(rw.Fail, Is.True, "no push out: nothing to compare with. " + rw.Line);
         }
         // the largest rise of the wood that is left within 2.5 s (what WoodRise goes by), then the clips and the stills
         void Record(List<WoodPiece> crib, Dictionary<WoodPiece, List<(float t, Pose p)>> fine, WoodPiece who, float away, string name, string title, string dir)
