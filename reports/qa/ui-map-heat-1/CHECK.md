@@ -17,6 +17,8 @@ Checked at `e893fc9ad`, 26 Dec, park read to add 370: the new block, and all thi
 
 **For the Lead:** his yes to all contours from the start replaces the old rule that ground he has not walked stays dark. That closes one of my older questions.
 
+**Update, 26 Dec:** all three notes are settled on the page at `cb5d71b10`.
+
 ---
 
 ## Older check
