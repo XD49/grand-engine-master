@@ -42,6 +42,15 @@ namespace GE.Survival.Terrain
         {
             Ground.Nearest(p.x, p.z, out int i, out int j); thickCm = 0f; if (!Carries(i, j)) return false; thickCm = Ground.IceAt(i, j) * 100f; return true;
         }
+        // the ice that is drawn: beside open water the last half metre of it carries him, but its surface already dips under the water sheet
+        bool Seen(Vector3 p) => IceUnder(p, out _) && Ground.SurfaceHeight(p.x, p.z) > Ground.WaterAtPoint(p) - 0.01f;
+        Vector3 NearestSeen(Vector3 p)
+        {
+            if (Seen(p)) return p;
+            for (float r = 0.15f; r < 1.3f; r += 0.15f) for (int k = 0; k < 16; k++) { float a = k * Mathf.PI / 8f; var q = p + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r; if (Seen(q)) return q; }
+            return p;
+        }
+        static readonly float[] bends = { 0f, 35f, -35f, 65f, -65f, 95f, -95f };
         bool Carries(int i, int j) => Ground.InRange(i, j) && Ground.HasWater(i, j) && Ground.IceAt(i, j) >= GroundData.MinWalkIce;
 
         void Update()
@@ -104,12 +113,12 @@ namespace GE.Survival.Terrain
         struct Seg { public Vector3 A, B; public float Wa, Wb, From; }
         sealed class Web { public GameObject Go; public Mesh M; public readonly List<Seg> S = new List<Seg>(); public float Shown, Far, Speed; public bool Dirty = true, Core; }
         readonly List<Web> webs = new List<Web>(); const int MaxWebs = 40;
-        /// <summary>Gates: how many drawn pieces of line are inside a camera's picture (what stands before them is not counted)</summary>
+        /// <summary>Gates: how many drawn pieces of line are on drawn ice inside a camera's picture (what stands before them is not counted)</summary>
         public int LinesInPicture(Camera cam)
         {
             int n = 0; foreach (var w in webs) foreach (var s in w.S)
             {
-                if (s.From > w.Shown) break; var m = (s.A + s.B) * 0.5f; m.y = Ground.SurfaceHeight(m.x, m.z); var v = cam.WorldToViewportPoint(m); if (v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f) n++;
+                if (s.From > w.Shown) break; var m = (s.A + s.B) * 0.5f; if (!Seen(m)) continue; m.y = Ground.SurfaceHeight(m.x, m.z); var v = cam.WorldToViewportPoint(m); if (v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f) n++;
             }
             return n;
         }
@@ -118,6 +127,7 @@ namespace GE.Survival.Terrain
         void Lines(Vector3 at, float reach, bool small)
         {
             var w = new Web { Speed = small ? 4f : 9f, Core = !small }; int arms = small ? 6 : 11; float a0 = Random.value * 360f;
+            at = NearestSeen(at);
             for (int k = 0; k < arms; k++) Arm(w, at, a0 + (k + Random.Range(-0.3f, 0.3f)) * 360f / arms, reach * Random.Range(0.6f, 1f), small ? 0.045f : 0.065f, 0f, small ? 1 : 2);
             if (w.S.Count == 0) return; w.S.Sort((x, y) => x.From.CompareTo(y.From)); w.Far = w.S[w.S.Count - 1].From + 0.4f;
             w.M = new Mesh { name = "ice lines" }; w.Go = new GameObject("ice lines"); w.Go.transform.SetParent(transform, false); w.Go.AddComponent<MeshFilter>().sharedMesh = w.M;
@@ -129,8 +139,10 @@ namespace GE.Survival.Terrain
         {
             for (float run = 0f; run < len;)
             {
-                float step = Mathf.Min(len - run + 0.02f, Random.Range(0.14f, 0.42f)), dir = deg + Random.Range(-26f, 26f); var q = p + new Vector3(Mathf.Sin(dir * Mathf.Deg2Rad), 0f, Mathf.Cos(dir * Mathf.Deg2Rad)) * step;
-                float a = wide * (1f - 0.75f * run / len), b = wide * (1f - 0.75f * Mathf.Min(1f, (run + step) / len)); if (!IceUnder(p, out _) || !IceUnder(q, out _)) return;
+                float step = Mathf.Min(len - run + 0.02f, Random.Range(0.14f, 0.42f)), dir = deg + Random.Range(-26f, 26f), side = Random.value < 0.5f ? -1f : 1f; var q = p; bool ok = false;
+                // at the edge of the ice a line turns along it: ending there, the crack ran out behind the camera only
+                foreach (float bend in bends) { float to = dir + bend * side; q = p + new Vector3(Mathf.Sin(to * Mathf.Deg2Rad), 0f, Mathf.Cos(to * Mathf.Deg2Rad)) * step; if (!Seen(q)) continue; if (bend != 0f) deg = to; dir = to; ok = true; break; }
+                float a = wide * (1f - 0.75f * run / len), b = wide * (1f - 0.75f * Mathf.Min(1f, (run + step) / len)); if (!ok || !Seen(p)) return;
                 w.S.Add(new Seg { A = p, B = q, Wa = a, Wb = b, From = from + run }); p = q; run += step;
                 if (forks > 0 && run > 0.4f && Random.value < 0.22f) Arm(w, p, dir + (Random.value < 0.5f ? -1f : 1f) * Random.Range(30f, 60f), (len - run) * 0.55f, b * 0.8f, from + run, forks - 1);
             }
