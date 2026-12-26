@@ -126,7 +126,7 @@ Why 250 m: it leaves a circle 500 m across for him to build in, and no daughter 
 - On the 11 seeds it was too near, the length changes by 7 km less to 7 km more. Seed 33 gets 3 km more.
 - For today's 24 it is the same: 12 seeds before, none after. No daughter loses her rail, and the most added is 7 km.
 - The new lines with 14 / 6 / 2 / 2: 34 lines on 13 seeds get steeper, 6 get gentler. One of them reaches 25 %. The worst grade of a seed never changes.
-- **This split needs less steep track than today's 24.** 179 of 1179 lines need 25 % somewhere, today 331 of 1158. Track over 15 % on the middle seed: 6 km, today 11 km.
+- **This split needs less steep track than today's 24.** 179 of 1179 lines need 25 % somewhere, today 331 of 1158. Track over 15 % on the middle seed: 6 km, today 11 km. The numbers of today are in `../foundry-rules-1/numbers.json`, under `rail_250m`.
 - The maps on the rules page were laid before this rule.
 
 ## 5. Seed 1 with my pick

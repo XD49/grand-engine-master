@@ -537,3 +537,4 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Trap: daughter_fit.py is an OLDER tool (LD-REBUILD-2). The new one is daughter_place.py.
 - Deep dip and fortress are written on ld-crown-1, ld-crown-2 and foundry-rules-1. The tables of foundry-rules-1 are still the old count.
 - Open for the director: the slope limit and the split. Nothing is running.
+- LD-LOOK-1 mended: with Art's real compound Rock Wall gets its fair share on 39 of 50 seeds, not 45 (tier1_look_art.py).
