@@ -96,10 +96,10 @@ namespace GE.Survival.OfficeRetest5
         static void Resend() { if (!GateInput.On) return; foreach (var k in new[] { Key.W }) if (GateInput.Down(k)) { GateInput.Hold(k, false); GateInput.Hold(k, true); } }
         static IEnumerator F() { yield return null; Row(); }
         static IEnumerator GameSecs(float s) { float e = Time.time + s; while (Time.time < e) yield return F(); }
-        static Walker W => O.Valley.Player;
+        static Walker W => O && O.Valley != null ? O.Valley.Player : null; // null while a restart swaps the scene
         static Vector3 Me => W.transform.position;
         static float Top(float x, float z) => O.Valley.Ground.SurfaceHeight(x, z);
-        static GE.Survival.Move.MoveBody MB => W.GetComponent<GE.Survival.Move.MoveBody>();
+        static GE.Survival.Move.MoveBody MB => W ? W.GetComponent<GE.Survival.Move.MoveBody>() : null;
         static float Loose(float x, float z) { var mb = MB; return mb ? mb.LooseUnder(x, z) : -1f; }
         static string P(Vector3 p) => $"({p.x:0.00}, {p.y:0.00}, {p.z:0.00})";
         static string N(float v) => v.ToString("0.####", I);
