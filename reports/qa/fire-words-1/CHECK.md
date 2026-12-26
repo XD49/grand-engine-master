@@ -1,4 +1,34 @@
-# Check: FIRE-WORDS-1, the fire's words at the edge and on embers
+# Check: FIRE-WORDS-1, the page anew: five runs, walks, full tests
+
+**PASS WITH NOTES for the page. The words are not ready for the play branch,** and the page does not claim they are. The numbers match the logs. The likely cause given for the stick fire does not fit the log.
+
+Checked at `2fdf16d4e` on `survival/fire-words-1`, 26 Dec, park read to add 374: the page, the code since `ab71f77f4`, `WoodFireLast.cs`, both walks, the five runs, the old burn and the test list. There are no pictures. I ran no Unity.
+
+1. **Moved wood earlier in the burn does not explain the stick fire.** The page calls moved wood likely, because the pile went from 4 pieces to 2.
+   - The game counts again about once a second while he looks, on the wood as it lies then (`recountS = 1`). The log shows it: 144 counts at 01:41, 259 at 04:05.
+   - At 03:41 and 04:05 the pile already had 2 pieces, and the new counts still said 109 and 91 s.
+   - The flames went from 4 to 0 between 04:05 and 04:09. That is about 3 seconds. In the same step the pile went from 2 pieces to 1 and from 2.33 to 1.44 kW.
+   - So the question is what put the flames out in those 3 seconds. The log does not show it.
+2. **The mended test no longer tries a small fire.** `AColdLogThatNeverCatchesDoesNotShortenTheFire` ran at 5, 2, 1.2 and 0.7 kW. It now runs at 10, 7 and 5. The stick fire that went wrong had 6.2 down to 2.3 kW. The page says "mended", but not that the low end is left out. The gate has no small fire either, so today no test covers one.
+3. **The frame limit was broken in four of the five runs, not one.** Worst frames: 2.42, 2.53, 2.61, 2.52 and 2.52 ms, limit 2.5. The page gives only the range.
+4. **"Within 0.1 min in all five" is 0.2 in run 2** (17.2 against 17.0).
+5. **The last line about the fact files is wrong.** It says files without `_2` belong to `8619e6590`. The five run files have no `_2` and are from `19c2117a0`.
+
+**Holds up:**
+- The stick fire: 208 s said at 01:25, flames gone after about 133 to 137 s by the game clock. That is 52 to 56 % too long; the page says about 60.
+- It is the only one. I went through the other fires in both walks. None was counted more than 10 % too long, where the log lets me tell.
+- The table of the five runs, and the column at 0.92, which I counted again: 18, 28 short, 9 long, 34, 19 short.
+- Run 3 (12 % long) and run 4 (32 % short) are red in the logs, as the page says.
+- 0 of 121 readings empty (61 and 60). Forced silence 1.14 to 1.42 s.
+- Tests: 200 of 208, 2 failed, 6 without a result. The change after that is in the test file only.
+
+**Not proved, and the page says so:** 0.92 and 35 %, the frame at 2.2 ms, the two mended tests, the 26.6 min burn.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the fire's words at the edge and on embers
 
 **PASS WITH NOTES.** Both changes do what the Lead asked, and the build walks show them. The cause of the empty moments is told wrong.
 
