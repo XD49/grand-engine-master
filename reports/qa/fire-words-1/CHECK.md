@@ -1,4 +1,27 @@
-# Check: FIRE-WORDS-1, the cause of the two-log flip (Coder 2)
+# Check: FIRE-WORDS-1, four logs burnt to the end in a calm (Coder 2)
+
+**PASS WITH NOTES.** With two logs laid across the first two, the count held to the end in all three fires. The words are still not ready: nothing is mended.
+
+Checked at `92b526b49`, 26 Dec (run on `36bcb580b`), park read to add 435. I recounted the stored run (336 lines). I ran no Unity.
+
+1. **"0 of 566 counts too long" starts only after the second pair was laid, at 124 s.** Before that the same fires said up to 179, 53 and 187 min, and fell to 9, 9 and 54 min before the second pair came. Those counts are not judged, because wood was added. The page tells the fall, but not that it lies outside the 566.
+2. **All three first pairs were rolling apart, not two.** Fire 3 went from 177 to 56 min in the last seconds before the second pair (logs 1 to 11 cm apart). The page names only the two that reached 10 min.
+3. **"Whatever the fire's size" is shown for 2 to 6 pieces only.** All 13 steps of 3.15 to 3.24 ms are in fires of 2, 4 or 6 pieces. The six heat steps this run lists with 7 to 14 pieces took 3.41 to 5.11 ms.
+
+**Holds up:**
+- Out after 154.7, 150.0 and 150.0 min; first counts 147, 154 and 147; real 152, 147 and 147. The two logs beside them: 10.5 min.
+- 15 of 121,097 steps over 2.5 ms, all 15 listed, the longest 5.29, none with a finished collection, two of them outside the heat part.
+- 13 of 30 listed steps in the two runs. This project has the memory slices on, and no script changes their length. That this is the cause is marked as not proved.
+- The page says that a calm does not prove the 130.7 min behind walls, and that it is one run and one way to lay the logs.
+- My seven notes on the flip are on the page (`f74fe3556`).
+
+**Not proved:** four logs behind walls, in wind, or laid side by side.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, the cause of the two-log flip (Coder 2)
 
 **PASS WITH NOTES as a finding. The words are still not ready: nothing is mended, and the page says so.** The distance between the logs does change the count from hours to minutes, and logs do roll while they burn. But that explains one of the three fires counted too long, not all.
 
