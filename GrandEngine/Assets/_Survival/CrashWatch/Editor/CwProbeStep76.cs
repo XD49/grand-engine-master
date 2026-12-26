@@ -67,6 +67,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             { var to = d.Flat - new Vector3(me.x, 0f, me.z); float m = to.magnitude, a = Vector3.Angle(f, to); l.Add($"'{d.C.name}' {m:0.00} m, {a:0} deg off {(m <= pt.Gun.axeReachM && a <= pt.Gun.axeConeDeg * 0.5f ? "(IN the arc)" : "(outside)")}"); }
             return $"the arc (reach {pt.Gun.axeReachM} m, cone {pt.Gun.axeConeDeg} deg): {(l.Count == 0 ? "no machine within reach + 3 m" : string.Join("; ", l))}";
         }
+        // a key down or up on the test's own keyboard (In64: shown read by the game in the mouse runs)
+        static void K76(Key k, bool down) { if (down) In64.Down.Add(k); else In64.Down.Remove(k); }
         static IEnumerator Aim76(Vector3 at)
         {
             var fc = T ? T.Camera : null; if (!fc) yield break; float sens = Mathf.Max(1e-4f, fc.Settings.mouseSens); float sgn = 1f, lastE = 999f;
@@ -97,14 +99,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             var rows = new List<string>(); int sw0 = DigI76("Swings"), st0 = DigI76("Strikes"), mh0 = CrashWatchPatrol.I ? CrashWatchPatrol.I.AxeMachineHits : 0;
             while (Time.time - t0 < 1.5f)
             {
-                if (diveAfter >= 0f && !dived && Time.time - t0 >= diveAfter) { dived = true; In64.Down.Add(Key.W); In64.Down.Add(Key.LeftCtrl); atDive = $"{Time.time - t0:0.000} s: Left Ctrl + W down; {Act76()}"; }
-                if (dived && Time.time - t0 >= diveAfter + 0.15f) In64.Down.Remove(Key.LeftCtrl);
+                if (diveAfter >= 0f && !dived && Time.time - t0 >= diveAfter) { dived = true; K76(Key.W, true); K76(Key.LeftCtrl, true); atDive = $"{Time.time - t0:0.000} s: Left Ctrl + W down; {Act76()}"; }
+                if (dived && Time.time - t0 >= diveAfter + 0.15f) K76(Key.LeftCtrl, false);
                 yield return null;
                 int sw = DigI76("Swings"), st = DigI76("Strikes"); var pt = CrashWatchPatrol.I; int mh = pt ? pt.AxeMachineHits : 0;
                 if (sw != sw0 || st != st0 || mh != mh0)
                 { rows.Add($"{Time.time - t0:0.000} s: Swings {sw0} -> {sw}, Strikes {st0} -> {st}, AxeMachineHits {mh0} -> {mh}; {Act76()}"); sw0 = sw; st0 = st; mh0 = mh; }
             }
-            In64.Buttons = 0; In64.Down.Remove(Key.W); In64.Down.Remove(Key.LeftCtrl);
+            In64.Buttons = 0; K76(Key.W, false); K76(Key.LeftCtrl, false);
             yield return Seconds(1.5f); keep76 = false; ear76 = false;
             if (dived) Say($"  {name}: THE DIVE: {atDive}");
             Say($"  {name}: WHILE LMB WAS HELD (game s from the press): {(rows.Count == 0 ? "no swing and no strike counted" : string.Join(" / ", rows))}");
@@ -132,10 +134,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             var rig = CrashWatchRig.I; var me = Me76; var ax = rig ? rig.AxeAt : Vector3.zero;
             if (rig) { var off = (new Vector3(me.x, 0f, me.z) - new Vector3(ax.x, 0f, ax.z)).normalized; if (off.sqrMagnitude < 0.5f) off = Vector3.back; var at = ax + off * 1.0f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
                 Say($"  A: the axe's bundle at ({ax.x:0.00}, {ax.z:0.00}); FORCED: placed 1.0 m from it, facing it"); yield return Place76(at, yaw); yield return Aim76(ax + Vector3.up * 0.2f); }
-            In64.Down.Add(Key.F); for (int i = 0; i < 4; i++) yield return null; In64.Down.Remove(Key.F); yield return Seconds(1f);
-            var inv = Object.FindAnyObjectByType<LoopInventory>(); int slot = -1; if (inv && inv.Inv != null) for (int i = 0; i < inv.Inv.Size; i++) if (inv.Inv.Slots[i].Id == "axe") slot = i;
+            var inv = Object.FindAnyObjectByType<LoopInventory>();
+            { bool aimed = inv && inv.BundleAimed(out var bb); var cam = Camera.main; float ang = cam ? Vector3.Angle(cam.transform.forward, ax - cam.transform.position) : -1f;
+              Say($"  A: before F: the bundle aimed {aimed}; the camera's angle to the bundle {ang:0.0} deg; he is {new Vector2(Me76.x - ax.x, Me76.z - ax.z).magnitude:0.00} m from it flat; the keyboard now '{Keyboard.current?.name}' (In64's '{In64.Kb?.name}'); {Cross76()}"); }
+            K76(Key.F, true); for (int i = 0; i < 4; i++) yield return null; K76(Key.F, false); yield return Seconds(1f);
+            if (!(inv && inv.Inv != null && Enumerable.Range(0, inv.Inv.Size).Any(i => inv.Inv.Slots[i].Id == "axe")))
+            { Say("  A: F took nothing"); } int slot = -1; if (inv && inv.Inv != null) for (int i = 0; i < inv.Inv.Size; i++) if (inv.Inv.Slots[i].Id == "axe") slot = i;
             Say($"  A: F pressed: the axe in slot {slot}; {Hands76()}");
-            if (slot >= 0 && slot < 9) { var k = (Key)((int)Key.Digit1 + slot); In64.Down.Add(k); for (int i = 0; i < 4; i++) yield return null; In64.Down.Remove(k); yield return Seconds(0.8f); }
+            if (slot >= 0 && slot < 9) { var k = (Key)((int)Key.Digit1 + slot); K76(k, true); for (int i = 0; i < 4; i++) yield return null; K76(k, false); yield return Seconds(0.8f); }
             Say($"  A: its digit pressed: {Hands76()}");
             if (slot < 0) { Say("  A: NO AXE in the bar: B, C and D not run"); }
             else
@@ -189,7 +195,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  AWAKE? the black up {CrashWatchRestart.BlackUp}, keys dead {CrashWatchRestart.KeysDead}; HullNightLaid {(rig ? rig.HullNightLaid : false)}, HullNightNote '{(rig ? rig.HullNightNote : "-")}'");
             Say($"  THE RIFLE: {Hands76()}");
             var p0 = Me76; float y0 = T && T.Camera ? T.Camera.Yaw : 0f;
-            In64.Down.Add(Key.W); In64.Delta = new Vector2(5f, 0f); yield return Seconds(1.5f); In64.Clear(); yield return Seconds(0.5f);
+            K76(Key.W, true); In64.Delta = new Vector2(5f, 0f); yield return Seconds(1.5f); K76(Key.W, false); In64.Clear(); yield return Seconds(0.5f);
             Say($"  MOVE AND LOOK (W and the mouse 1.5 s): walked {new Vector2(Me76.x - p0.x, Me76.z - p0.z).magnitude:0.00} m, the view turned {(T && T.Camera ? Mathf.Abs(Mathf.DeltaAngle(y0, T.Camera.Yaw)) : -1f):0.0} deg");
             var fc = T ? T.Camera : null;
             Say($"  WHAT STAYS ON: the line on screen '{(fire ? fire.LastSay : "-")}'; the camera's room {(fc ? fc.RoomNow.ToString("0.00") : "-")}; the hull fire's wood {(rig && rig.HullFireWood != null ? rig.HullFireWood.Count : -1)}; {Cur66()}");
