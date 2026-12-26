@@ -394,6 +394,17 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    **RED: A SHELTERED FIRE AT THE HULL'S MOUTH, 270 S SAID, 210 REAL (the walk of ROOF-1 at 399ce7671; `facts/hull_mouth_end_told.txt`).** Two branches; a blizzard blew, but no snow fell on them and the wind at the fire was 0.00 m/s all its time; 72 of 210 counts over 10 % too long. The words may err short, never long, so this stays red.
    What the log shows: the end the count told stood still for seconds and then jumped, from 491 s in eleven steps down to 437 (real 431). At each of the eleven the heat the branches give each other changed in the same second, on parts burning steadily: the branches had shifted. At 233 to 235 s they swung apart and back, and the told end went 476, 489, 494, 471. Lying closer, their outer ends burn faster. So the wood's own moves again, which the count cannot know; the walk has no log of the moves themselves, so that is read from the heat, not seen. Whether these shifts are the same fault as the travelling logs (a branch is woken as it burns thinner too) is not known: the walk is done again, twice without the mend and twice with it (survival/roof-mouth-1, af378db69, for the run only), and now writes where each branch's ends lie every second. Queued.
 
+   **The same fire walked again, two times without the log mend and two times with it (27 December; walks of ROOF-1, `facts/mouth_walks.txt`).** Still weak: two walks with the mend only, and the branches fell differently each time. So it stays open here, not green.
+   | walk | counts over 10 % and 5 s too long | said / real 30 s after laying |
+   |---|---|---|
+   | without, 26 December | 72 of 210 | 270 / 210 s |
+   | without, 1 | 0 of 168 | 184 / 168 s (9.5 % too long, just inside the 10 %) |
+   | without, 2 | 38 of 204 | 249 / 204 s |
+   | with, 1 | 0 of 167 | 165 / 167 s |
+   | with, 2 | 0 of 157 | 164 / 157 s |
+
+   Without the mend all three said too much, by 60, 16 and 45 s; with it 2 s too little and 7 s too much. "With" is the build af378db69 (b153983fe on ROOF-1), not the later 1ab3a149e.
+
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
    by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
    A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
