@@ -1,4 +1,28 @@
-# Check: FOUNDRY-RULES-1, "Why not move home?" counted again (Level Designer)
+# Check: FOUNDRY-RULES-1, counted again at 35 degrees and 14/6/2/2 (Level Designer)
+
+**PASS WITH NOTES.** The new numbers are right, and the page names its own broken rules first. Two lines say more than the count shows, and one decided rule is marked as only ours.
+
+Checked at `7ad5fbec7`, 26 December 2026, park read to add 444. I ran `rules_sum.py` again on the stored places and rails and got the same file. I counted the main lines again with my own script. Lines marked "old count" were not checked again.
+
+1. **Line 16, "nothing stands on ground steeper than 35 degrees", holds only under the stations, as the tool samples them.** I measured the whole terraces of the 167 fortresses with my own script.
+   - 57 have some ground over 35 degrees, at most 4.4 % of one fortress.
+   - 3 have some over 42, where Systems says a post does not go in. The worst is 43.0, seed 34, Wind Gap.
+   - Read between the land's 10 m points, the ground under a station itself passes 35 on 7 fortresses, 37.8 at worst.
+   - This is the same slip that was corrected today on LD-DAUGHTER-BIOME-1. Here the limit is the director's, so the page must say it.
+2. **Line 20 marks "gets only a mast line" as the Lead's pick.** The director said yes to that line on card ld-foundry-1 (park add 368, DECISIONS.md). Weak point 3 quotes only his older words, "pylons and rail". He asked for rail loading inside the wall later (add 415), so the two still pull against each other.
+3. **Line 12, "none break it", is a few metres off.** 600 m plus half of 250 m is 725 m. By my measure four compounds of The Cut stand at 711 to 722 m from the gate, on seeds 14, 23, 30 and 37.
+4. **Line 30, "her wall crosses one at 548 places", means 548 of the 1,176 daughters.** That is nearly half of them. The page should say so.
+5. **Weak points 1 and 2 are true:** The Cut is over 1400 m on 34 seeds, the steps break on 42, and the order is wrong on 3. The Lead has ordered the mend (add 444). Every table here, and LD-DENSITY-1, must be counted again after it.
+
+**Holds up:** 167 fortresses, 113 on weaker ground, 221, 450, 296 and 175 lines by steepness, 34 without rail on 22 seeds, ten seeds with two and eleven with one. Two of one tier are never nearer than 1500 m, others never under 900 m. Home is never nearer than 932 m.
+
+**My two lines on LD-FORTRESS-1 are settled.** LD-DAUGHTER-BIOME-1 and LD-LOOK-1 now say what I found. The corrected word on LD-DENSITY-1 is right too: 1500 m is within a tier. I had missed that one.
+
+---
+
+## Older check
+
+### Check: FOUNDRY-RULES-1, "Why not move home?" counted again (Level Designer)
 
 **Lines 20 and 23 read at `7ab99e329`, 26 Dec: PASS.** Counted again from `rail_250m`: 128, 326, 373 and 331 lines by steepness, 17 lines steeper on 9 seeds, two gentler, the worst grade 25 % on all 50 before and after, 636 km and 637 km over 15 %, nearest 275 m. It is for the present 24, not for the new split or the compounds.
 
