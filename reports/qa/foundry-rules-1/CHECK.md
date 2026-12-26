@@ -1,4 +1,44 @@
-# Check: FOUNDRY-RULES-1, mended at 900 m (Level Designer)
+# Check: FOUNDRY-RULES-1, "Why not move home?" counted again (Level Designer)
+
+**PASS WITH NOTES.** Every number in the new part is right. The reason it gives against moving home does not hold as written.
+
+Checked 26 Dec at `964925b30`, park read to add 408: the new part, `home_ring.py`, and the stored results of all 50 seeds, which I counted again with my own script. This is the new 12 km land, not the game's land.
+
+1. **"Moving home costs him the wall or a long walk" is not shown against moving the daughter.** That also makes the walk longer, and the page does not set the two side by side. On foot from home to The Cut's daughter, on the six seeds:
+
+   | Seed | No rule | B: home moves, sees the wall | C: she moves, 900 m (now used) |
+   |---|---|---|---|
+   | 12 | 713 m | 1309 m | 1170 m |
+   | 15 | 556 m | 820 m | 1299 m |
+   | 19 | 693 m | 1154 m | 978 m |
+   | 28 | 789 m | 1083 m | 1299 m |
+   | 31 | 790 m | 809 m | 1090 m |
+   | 48 | 648 m | 1427 m | 1078 m |
+
+   - B is longer on three seeds and shorter on three. B was counted at 800 m and C at 900 m.
+   - B also keeps a quarter of the wall in view on all six.
+   - What the count does show against B: home moves up to 1220 m, and the boss order breaks on seed 12.
+   - The rule itself is decided (line 8), so this changes the reason on the page, not the rule.
+2. **The page does not say that this part counts the first eight daughters only.** The Level Designer's message says it. The top of the page says "with 24 daughters". Nobody has counted whether a moved home would then stand in the ring of one of the other 16.
+3. **"All numbers are in numbers.json" is not true for this part.** The file holds the home test from before 26 December only.
+
+**Holds up:**
+- With no rule, home is inside 800 m on seeds 12, 15, 19, 28, 31 and 48.
+- Home moves 31 to 541 m in A and 31 to 1220 m in B.
+- He sees nothing of the wall on 6, 8 and 5 seeds, and under a quarter on 14, 17 and 13.
+- Seeds 12, 19 and 48 lose the wall in A (0, 1 and 0 % left).
+- The mountain's top is in view on all 50 seeds, in both ways.
+- A quarter of the wall on every seed: 16 homes move, the most 2666 m (seed 9). Seeds 23, 39 and 44 have no spot. The order breaks on 9, 12, 40 and 42.
+
+**Not checked:** the sight count itself and the choice of "good spot"; I read the script but did not run it. LD-TIER-SPLIT-1 has no new run on main yet, so its notes stay open.
+
+**For the Lead:** nothing to decide.
+
+---
+
+## Older check
+
+### Check: FOUNDRY-RULES-1, mended at 900 m (Level Designer)
 
 **PASS.** My six notes are mended, and the page's numbers hold on my own count of the 50 rebuilt maps.
 
