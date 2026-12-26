@@ -47,12 +47,12 @@ namespace GE.Survival.CrashWatch.EditorTools
             Add1(promptsCF, PromptCF()); Add1(wordsCF, W.SayNow); Add1(barCF, DrawnCF(HudParts.Message)); if (W.Dipping != null) dipCF = true; if (tookCF < 0f && slCF.Taken) tookCF = Time.time - t0;
         }
         // F down for `s` and still down for 0.6 s after the core is taken, then up; everything written and drawn is kept. swing: the aim goes there after 0.6 s
-        static IEnumerator HoldCF(float s, Vector3? swing = null)
+        static IEnumerator HoldCF(float s, Vector3? swing = null, string shot = null)
         {
             yield return null; yield return null; aimedCF = slCF.Aimed; aimNoteCF = invCF.AimNote(); promptFirstCF = PromptCF();
             promptsCF.Clear(); wordsCF.Clear(); barCF.Clear(); tookCF = -1f; dipCF = false; float quiet = Time.time; while (W.SayNow != "" && Time.time - quiet < 6f) yield return null;
-            float t0 = Time.time; GateInput.Hold(Key.F, true); bool swung = false;
-            while (Time.time - t0 < s && (tookCF < 0f || Time.time - t0 < tookCF + 0.6f)) { WatchCF(t0); if (swing.HasValue && !swung && Time.time - t0 > 0.6f) { swung = true; yield return GateInput.LookAt(T.Camera, swing.Value, 1f, 60); } yield return null; }
+            float t0 = Time.time; GateInput.Hold(Key.F, true); bool swung = false, seen = shot == null; if (shot != null) Say($"  the still {shot} is taken 0.8 s into the hold");
+            while (Time.time - t0 < s && (tookCF < 0f || Time.time - t0 < tookCF + 0.6f)) { WatchCF(t0); if (!seen && Time.time - t0 > 0.8f) { seen = true; See32(shot); } if (swing.HasValue && !swung && Time.time - t0 > 0.6f) { swung = true; yield return GateInput.LookAt(T.Camera, swing.Value, 1f, 60); } yield return null; }
             GateInput.Hold(Key.F, false); for (int i = 0; i < 6; i++) { yield return null; WatchCF(t0); }
         }
         static string ToldCF() => $"core taken {(tookCF < 0f ? "no" : $"after {tookCF:0.00} s")}; prompts drawn [{string.Join(" | ", promptsCF)}]; line over the bar [{string.Join(" | ", barCF)}]; the bag's words [{string.Join(" | ", wordsCF)}]; dipped {dipCF}; {BagCF()}";
@@ -89,7 +89,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             int Lie() => sticks.Count(q => W.W.Pieces.Contains(q) && !q.Held && !q.Carried);
             foreach (bool on in new[] { true, false })
             {
-                ClaimCF(on); FreshCF(); yield return StandCF(55f, 1.9f, sticks[1].Mid); string b0 = BagCF(); int l0 = Lie(); bool wood = W.Aimed != null; if (on) { See32("2_sticks_before"); yield return null; } yield return HoldCF(3f);
+                ClaimCF(on); FreshCF(); yield return StandCF(55f, 1.9f, sticks[1].Mid); string b0 = BagCF(); int l0 = Lie(); bool wood = W.Aimed != null; yield return HoldCF(3f, null, on ? "2_sticks" : "2_sticks_claim_off");
                 Say($"  2 {(on ? "claim on" : "CLAIM OFF")}: {aimNoteCF}; sticks lying {l0} -> {Lie()}; before [{promptFirstCF}]; {ToldCF()}");
                 if (on) { Check22(wood && aimedCF && promptFirstCF == AskCF, "2: the core and wood both under the aim, the prompt is the core's"); Check22(tookCF > 0f && b0 == BagCF() && Lie() == l0 && wordsCF.Count == 0, "2: wood under the aim: only the core is taken"); }
                 else Check22(Lie() < l0, "2: the claim off: the same hold takes the sticks (the check can fail)");
@@ -99,7 +99,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             for (int i = 0; i < 3; i++) { var p = At(-55f, 0.5f + 0.15f * i); items.SetByHand("cobble", p, 30f * i, 900 + i); } yield return Seconds(0.5f); var stoneAt = At(-55f, 0.65f);
             foreach (bool on in new[] { true, false })
             {
-                ClaimCF(on); FreshCF(); yield return StandCF(-55f, 1.9f, stoneAt); string b0 = BagCF(); int n0 = items.ByHand.Count(x => x); string sees = $"the core aimed {slCF.Aimed}"; bool stone = invCF.ItemAimed(out _); if (on) { See32("3_stones_before"); yield return null; } yield return HoldCF(3f);
+                ClaimCF(on); FreshCF(); yield return StandCF(-55f, 1.9f, stoneAt); string b0 = BagCF(); int n0 = items.ByHand.Count(x => x); string sees = $"the core aimed {slCF.Aimed}"; bool stone = invCF.ItemAimed(out _); yield return HoldCF(3f, null, on ? "3_stones" : "3_stones_claim_off");
                 Say($"  3 {(on ? "claim on" : "CLAIM OFF")}: {sees}; {aimNoteCF}; stones lying {n0} -> {items.ByHand.Count(x => x)}; before [{promptFirstCF}]; {ToldCF()}");
                 if (on) { Check22(stone && aimedCF && promptFirstCF == AskCF, "3: the core and a stone both under the aim, the prompt is the core's"); Check22(tookCF > 0f && b0 == BagCF() && items.ByHand.Count(x => x) == n0 && wordsCF.Count == 0, "3: stones under the aim: only the core is taken"); }
                 else Check22(items.ByHand.Count(x => x) < n0, "3: the claim off: the same hold takes the stones (the check can fail)");
@@ -125,7 +125,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                     // a new cold stick for each hold: one that has caught is refused, not dipped, and would prove nothing
                     yield return StandCF(dg4, ed4, look); var a = T.Player.transform.position + right * 0.8f + fwd * 0.6f; a.y = G(a); var h = W.W.MakeOf("stick", 2.5f, 0.8f, W.startWet, a - right * 0.4f, a + right * 0.4f); W.W.Pieces.Add(h); W.PlaceAt(h, a, right); yield return Seconds(0.3f); bool got = W.TakeIntoHand(h); Say($"  4: FORCED: a new stick put into his hand by the gate: {got}"); yield return Seconds(0.8f);
                     yield return GateInput.LookAt(T.Camera, look, 1f, 200); yield return Seconds(0.2f); bool hot0 = W.Live != null && W.Live.AnyHot; string b0 = BagCF(); int ref0 = W.DipRefused; int burn = W.W.Pieces.Count(p => p.AnyBurning && Flat(p.Mid - fireAt).magnitude < 1.2f);
-                    if (on) { See32("4_held_stick_before"); yield return null; } yield return HoldCF(3f);
+                    yield return HoldCF(3f, null, on ? "4_held_stick" : "4_held_stick_claim_off");
                     Say($"  4 {(on ? "claim on" : "CLAIM OFF")}: in the hand {(W.Live != null ? W.Live.Name : "nothing")}, {(hot0 ? "HOT" : "cold")} before the hold and {(W.Live != null && W.Live.AnyHot ? "HOT" : "cold")} after, burning pieces at the fire {burn}; dips refused {W.DipRefused - ref0}, he is {Flat(T.Player.transform.position - core).magnitude:0.00} m from the core, the core aimed {aimedCF}; before [{promptFirstCF}]; {ToldCF()}");
                     if (on) { Check22(W.Live != null && !hot0 && FireAim() && burn > 0 && aimedCF && promptFirstCF == AskCF, "4: a cold stick in the hand, the burning fire and the core both in the aim, the prompt is the core's"); Check22(tookCF > 0f && !dipCF && b0 == BagCF() && wordsCF.Count == 0 && W.DipRefused == ref0, "4: a held stick beside the fire: only the core is taken, the stick is not dipped"); }
                     else Check22(dipCF, "4: the claim off: the same hold dips the stick into the fire (the check can fail)");
