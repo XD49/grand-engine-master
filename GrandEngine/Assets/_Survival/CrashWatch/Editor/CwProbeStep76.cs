@@ -18,7 +18,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     //   A  the axe from its bundle (placed beside it, FORCED; F takes it; its digit selects it)
     //   B  far wood under the crosshair, no machine in the arc: LMB held 1.5 s. Logged: the crosshair's ray (what, how far), the arc, Swings, Strikes, AxeTooFarHolds, Status, sounds
     //   C  a machine in the arc (placed 1.8 m from it, facing it, FORCED): LMB held 1.5 s, standing. The same log, and the machines' health, AxeMachineHits, Kills
-    //   D  the same strike while diving: LMB down, then Left Ctrl + W after 0.10 / 0.25 / 0.40 s (a fresh machine each time where there is one)
+    //   D  the same strike while diving: W held, Left Ctrl, then LMB 0.10 / 0.25 / 0.40 s after the dive state is seen
     // CW63_MODE "nohull": CrashWatchRig.ProbeNoHullSpot = true before Play (Coder 3's switch, by reflection: it is not in 3c907c0f7), false after.
     //   Does he wake, can he move and look, is the rifle in his hands, does anything of the hull night stay on (prompt, camera, sound).
     // Warmth and health held at 100 (FORCED) outside the first start. New sounds = AudioSources that start playing, read every frame.
@@ -89,23 +89,29 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             In64.Delta = Vector2.zero; aimNote76 = $"left off by {ey:0.0} deg across and {ee:0.0} deg up/down";
         }
-        static IEnumerator Place76(Vector3 at, float yaw)
+        static IEnumerator Place76(Vector3 at, float yaw, float settle = 1.5f)
         {
             var o = O; if (!o) yield break; float y = o.Valley.Ground.SurfaceHeight(at.x, at.z);
-            o.Move.Place(new Vector3(at.x, y, at.z), yaw); o.Valley.Camera.ResetView(yaw); yield return Seconds(1f);
-            o.Move.Place(new Vector3(at.x, y, at.z), yaw); yield return Seconds(0.5f);
+            o.Move.Place(new Vector3(at.x, y, at.z), yaw); o.Valley.Camera.ResetView(yaw); yield return Seconds(settle * 0.67f);
+            o.Move.Place(new Vector3(at.x, y, at.z), yaw); yield return Seconds(settle * 0.33f);
         }
         static IEnumerator Swing76(string name, float diveAfter)
         {
             heard76.Clear(); logs76.Clear(); keep76 = true; ear76 = true;
             string before = $"{Dig76s()}; {Swarm76()}; {Act76()}";
             Say($"  {name}: BEFORE: {Cross76()}; {Arc76()}; {Hands76()}; {before}");
-            float t0 = Time.time; In64.Buttons = 1; bool dived = false; string atDive = "";
+            bool dived = false; string atDive = "";
+            if (diveAfter >= 0f)
+            {
+                dived = true; K76(Key.W, true); for (int i = 0; i < 3; i++) yield return null; K76(Key.LeftCtrl, true); float d0 = Time.time; for (int i = 0; i < 3; i++) yield return null; K76(Key.LeftCtrl, false);
+                while (MoveAct.I && MoveAct.I.Now != MoveAct.Act.Dive && Time.time - d0 < 0.5f) yield return null;
+                float seen = Time.time - d0; while (Time.time - d0 < seen + diveAfter) yield return null;
+                atDive = $"W held, then Left Ctrl: the dive seen {(MoveAct.I && MoveAct.I.Now == MoveAct.Act.Dive || MoveAct.I && MoveAct.I.Now == MoveAct.Act.Prone ? "" : "NOT ")}going; {seen:0.000} s from Ctrl to the dive state; LMB pressed {Time.time - d0:0.000} s after Ctrl; {Act76()}; {Arc76()}";
+            }
+            float t0 = Time.time; In64.Buttons = 1;
             var rows = new List<string>(); int sw0 = DigI76("Swings"), st0 = DigI76("Strikes"), mh0 = CrashWatchPatrol.I ? CrashWatchPatrol.I.AxeMachineHits : 0;
             while (Time.time - t0 < 1.5f)
             {
-                if (diveAfter >= 0f && !dived && Time.time - t0 >= diveAfter) { dived = true; K76(Key.W, true); K76(Key.LeftCtrl, true); atDive = $"{Time.time - t0:0.000} s: Left Ctrl + W down; {Act76()}"; }
-                if (dived && Time.time - t0 >= diveAfter + 0.15f) K76(Key.LeftCtrl, false);
                 yield return null;
                 int sw = DigI76("Swings"), st = DigI76("Strikes"); var pt = CrashWatchPatrol.I; int mh = pt ? pt.AxeMachineHits : 0;
                 if (sw != sw0 || st != st0 || mh != mh0)
@@ -153,16 +159,18 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 // B: far wood, no machine near
                 var axe = Object.FindAnyObjectByType<WoodAxe>(); me = Me76; WoodAxe.Standing far = null; float fd = 1e9f;
-                if (axe) foreach (var t in axe.Trees) { if (t == null || !t.Go || t.Falling) continue; float m = new Vector2(t.At.x - me.x, t.At.z - me.z).magnitude; if (m >= 4f && m <= 30f && m < fd) { fd = m; far = t; } }
-                if (far == null) Say("  B: no standing tree 4-30 m away: not run");
+                if (axe) foreach (var t in axe.Trees) { if (t == null || !t.Go || t.Falling) continue; float m = new Vector2(t.At.x - me.x, t.At.z - me.z).magnitude; if (m >= 4f && m < fd) { fd = m; far = t; } }
+                if (far == null) Say("  B: no standing tree at all: not run");
                 else
                 {
+                    if (fd > 25f) { var off = new Vector3(me.x - far.At.x, 0f, me.z - far.At.z).normalized; var at = far.At + off * 12f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
+                        Say($"  B: the nearest standing tree is {fd:0.0} m away: FORCED: placed 12 m from it, facing it"); yield return Place76(at, yaw); me = Me76; fd = new Vector2(far.At.x - me.x, far.At.z - me.z).magnitude; }
                     Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 1 m up");
                     yield return Aim76(far.At + Vector3.up * 1f); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
                     yield return Snap55("B_far_wood", $"B: {Cross76()}");
                 }
                 // C and D: machines
-                string[] names = { "C, a machine in the arc, standing", "D1, the same while diving (Ctrl+W 0.10 s after the press)", "D2, diving (0.25 s)", "D3, diving (0.40 s)" };
+                string[] names = { "C, a machine in the arc, standing", "D1, the same strike 0.10 s into a dive", "D2, 0.25 s into a dive", "D3, 0.40 s into a dive" };
                 float[] dives = { -1f, 0.10f, 0.25f, 0.40f };
                 { var pt = CrashWatchPatrol.I; float w0 = Time.time; while (Machine76() == null && Time.time - w0 < 200f) yield return null;
                   Say($"  C/D: waited {Time.time - w0:0.0} game s for a machine; the first patrol came {(pt ? pt.Patrol1AtS : -1f):0.0} s after waking; {Swarm76()}"); }
@@ -171,9 +179,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                     var m = Machine76();
                     if (m == null) { Say($"  {names[i]}: NO LIVING MACHINE: not run"); continue; }
                     var c = new Vector3(m.Value.x, 0f, m.Value.z); me = Me76; var off = (new Vector3(me.x, 0f, me.z) - c); off.y = 0f; off = off.sqrMagnitude < 0.01f ? Vector3.back : off.normalized;
-                    var at = c + off * 1.8f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
-                    Say($"  {names[i]}: the nearest machine at ({c.x:0.0}, {c.z:0.0}); FORCED: placed 1.8 m from it, facing it");
-                    yield return Place76(at, yaw); var now = Machine76(); yield return Aim76((now ?? m.Value) + Vector3.up * 0.5f); Say($"  {names[i]}: the aim {aimNote76}");
+                    var at = c + off * 1.6f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
+                    Say($"  {names[i]}: the nearest machine at ({c.x:0.0}, {c.z:0.0}); FORCED: placed 1.6 m from it, facing it");
+                    yield return Place76(at, yaw, 0.3f); var now = Machine76(); yield return Aim76((now ?? m.Value) + Vector3.up * 0.5f); Say($"  {names[i]}: the aim {aimNote76}");
                     yield return Swing76(names[i], dives[i]);
                     yield return Snap55($"{names[i].Substring(0, 2).Trim(',')}_machine", $"{names[i]}: {Cross76()}");
                     yield return Seconds(2f);
