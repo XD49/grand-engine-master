@@ -94,6 +94,22 @@ namespace GE.Survival.Loop.EditorTools
         }
         static IPlayPiles Piles() { foreach (var m in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (m is IPlayPiles p) return p; return null; }
 
+        // AXE-MIX-1 (the Lead 12-26, padcarry): the crosshair onto a point at his feet. GateInput.LookAt steers from the camera's own place; with the point inside the circle the camera swings on round him
+        // (0.7 m from him, the camera 1 m behind and over him) the wanted yaw runs ahead of the camera and the view spins for good. Here the yaw is steered from where HE stands (he does not move):
+        // the view is right when the point lies as far to the side of the view line as the camera does (its shoulder offset), so yaw = the way to the point, less asin(offset / distance).
+        static IEnumerator AimClose(Vector3 at, float tolDeg = 0.3f, int maxFrames = 300)
+        {
+            var cam = O.Valley.Camera; var body = O.Valley.Player.transform; if (!cam || cam.Settings == null) yield break; float sens = Mathf.Max(1e-4f, cam.Settings.mouseSens);
+            for (int i = 0; i < maxFrames; i++)
+            {
+                var c = cam.transform.position; var u = Flat(at - body.position); float d = Mathf.Max(0.05f, u.magnitude); float s = Vector3.Dot(Flat(c - body.position), Quaternion.Euler(0f, cam.Yaw, 0f) * Vector3.right);
+                float yawWant = Mathf.Atan2(u.x, u.z) * Mathf.Rad2Deg - Mathf.Asin(Mathf.Clamp(s / d, -0.95f, 0.95f)) * Mathf.Rad2Deg; var dc = at - c;
+                float pitchWant = Mathf.Atan2(-dc.y, Mathf.Max(0.05f, Flat(dc).magnitude)) * Mathf.Rad2Deg, ey = Mathf.DeltaAngle(cam.Yaw, yawWant), ep = pitchWant - cam.Pitch;
+                if (Mathf.Abs(ey) < tolDeg && Mathf.Abs(ep) < tolDeg * 2f) yield break;
+                GateInput.MoveDelta(new Vector2(Mathf.Clamp(ey * 0.4f, -15f, 15f) / sens, -Mathf.Clamp(ep * 0.4f, -10f, 10f) / sens)); yield return null;
+            }
+            Debug.Log($"LOOPC BP aim close: not there after {maxFrames} frames (yaw {cam.Yaw:0.0}, pitch {cam.Pitch:0.0})");
+        }
         static IEnumerator BuildPlayRun()
         {
             float t = Time.time; IPlayPiles bp = null;
@@ -148,9 +164,11 @@ namespace GE.Survival.Loop.EditorTools
                 { var cm = o.Valley.Camera; Debug.Log($"LOOPC DBG mid: player {pl.position} cam {cm.transform.position} yaw {cm.Yaw:0.0} pitch {cm.Pitch:0.0}; log A {lg.A} B {lg.B} mid {mid}; aimed {(rig.Aimed != null ? rig.Aimed.Kind + " " + rig.Aimed.Mid : "none")} direct {rig.AimedDirect} point {rig.AimPoint}; axe in hand {k.AxeInHand}; last say '{rig.LastSay}'"); }
                 Check(wood.EndAimed == null && hMid.Contains("cut across"), $"3: aimed at the middle: no end mark, the hint '{hMid}'");
                 // aimed at an end: the mark and the split hint
-                var near = (endA - pl.position).sqrMagnitude < (endB - pl.position).sqrMagnitude ? endA : endB; var inward = (mid - near).normalized;
+                // AXE-MIX-1 (padcarry): he stands as far from both ends here, so "the nearer end" was a coin flip. The end is named now: the one on the +side of the lay, or the other with BP_END=B (to prove both)
+                var near = (Vector3.Dot(endA - mid, side) > 0f) != (System.Environment.GetEnvironmentVariable("BP_END") == "B") ? endA : endB; var inward = (mid - near).normalized;
                 var aimAt = near + inward * 0.1f + Vector3.up * lg.R * 0.8f;
-                yield return Walk(Flat(near + inward * 0.1f) + ax * 0.7f + Vector3.up * near.y, 0.15f, 60f); /* AXE-MIX-1: inside the axe's new reach (1.3 m chest to bark; was 1.2 m to the side) */ yield return Aim(aimAt, 0.3f); yield return Frames(6);
+                yield return Walk(Flat(near + inward * 0.9f) + ax * 0.7f + Vector3.up * near.y, 0.15f, 60f); /* AXE-MIX-1: inside the axe's reach (1.3 m chest to bark): 0.7 m off the log's side, and 0.9 m in from the end so the aim point is 1.1 m from his feet (straight beside the end the camera would have to look steeper than its 70 degree limit) */ yield return AimClose(aimAt); yield return Frames(6);
+                { var ch = pl.position + Vector3.up * 1.2f; var ab = lg.B - lg.A; float tt = Mathf.Clamp01(Vector3.Dot(ch - lg.A, ab) / ab.sqrMagnitude); Debug.Log($"LOOPC BP stand: end {(near == endA ? "A" : "B")}, his feet {Vector3.Distance(Flat(pl.position), Flat(near)):0.00} m from the end, chest to bark {Vector3.Distance(ch, lg.A + ab * tt) - lg.R:0.00} m (the axe reaches {UnityEngine.Object.FindAnyObjectByType<WoodAxe>()?.pieceReach:0.00}); aimed {(rig.Aimed == lg ? "the log" : rig.Aimed != null ? rig.Aimed.Kind : "none")}, yaw {o.Valley.Camera.Yaw:0.0}, pitch {o.Valley.Camera.Pitch:0.0}"); }
                 string hEnd = wood.Hint;
                 Shot("bp_3_split_line", null, null, $"BUILD-PLAY-1 (director 12-18): the axe aimed within {ls.splitEndM:0.00} m of the log's end: a thin guide line along the log where it will split (no end ring); the hint reads '{hEnd}'");
                 Check(wood.EndAimed == lg && hEnd.Contains("SPLIT") && wood.LineShown, $"3: aimed {Vector3.Distance(Flat(aimAt), Flat(near)):0.00} m from the end: EndAimed {(wood.EndAimed == lg)}, the split line shown {wood.LineShown}, the hint '{hEnd}'");
@@ -158,10 +176,10 @@ namespace GE.Survival.Loop.EditorTools
                 int ls0 = LoopSound.Count(LoopSound.LogSplit), ss0 = LoopSound.Count(LoopSound.SplitStrike), sp0 = wood.Splits, want = wood.SticksOf(lg); float len = lg.Len;
                 for (int n = 0; n < need + 3 && wood.Splits == sp0; n++)
                 {
-                    yield return Aim(aimAt, 0.3f);
+                    yield return AimClose(aimAt);
                     int st0 = wood.SplitStrikes; GateInput.Mouse(true); float tp = Time.time; while (Time.time - tp < 2f && wood.SplitStrikes == st0) yield return null; GateInput.Mouse(false);
                     Debug.Log($"LOOPC BP strike {n + 1}: split strikes {wood.SplitStrikes - st0}, progress {wood.Progress(lg)}/{need}, said '{rig.LastSay}'");
-                    if (n == 0 && wood.Progress(lg) >= 1 && need > 1) { yield return Aim(aimAt, 0.3f); yield return Frames(3); string h1 = wood.Hint; Shot("bp_3_split_crack", null, null, $"BUILD-PLAY-1: the first strike at the end: the crack opens along the guide line ({wood.Progress(lg)} / {need}); the hint '{h1}'");
+                    if (n == 0 && wood.Progress(lg) >= 1 && need > 1) { yield return AimClose(aimAt); yield return Frames(3); string h1 = wood.Hint; Shot("bp_3_split_crack", null, null, $"BUILD-PLAY-1: the first strike at the end: the crack opens along the guide line ({wood.Progress(lg)} / {need}); the hint '{h1}'");
                         Check(h1.Contains("SPLIT into") && !h1.Contains("("), $"3: after the first strike the crack shows progress: the hint drops the count: '{h1}'"); }
                     yield return Seconds(1.2f);
                 }
