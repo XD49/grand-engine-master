@@ -1,0 +1,12 @@
+FORCED: rifle 1, CLIMB-LEG-1 as the build has it; the rifle is out: True
+seed 3, gear False, slopes with bare hands True, unity frame step 1/60
+the river: nearest point (11.5, -129.3), 5 m from his start, 122 m of it walked, half width 9.7 m (ice to 11.4 m), kind 1, level 14.8 to 9.8 m
+down its left foot of the bank: stuck at (8.9, 14.2, -187.9) (on his feet, move (0.00, 0.00)), put on at the next point
+down its left foot of the bank: stuck at (3.6, 14.7, -184.4) (on his feet, move (0.00, 1.00)), put on at the next point
+UP a toe -0.14 m from his hips: down its left foot of the bank, 37.3 s, (1.04, 15.47, -179.44), climb 'climb drop to freehang', the snow 2 deg, 0.0 m/s, 10.8 m from the river's middle (half width 9.6, kind 1)
+      footUpL -0.16, footUpR -0.16, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 0.00, hip 0.00, landLift 0.00, floorHip 0.00, limbFeet False, limbFeetW 0.00
+      before it: 37.22 s climb 'climb drop to freehang': L -0.75 R -0.54 knees -0.35 -0.42, most 8 cm right toe | 37.23 s climb 'climb drop to freehang': L -0.79 R -0.48 knees -0.39 -0.42, most 9 cm right toe | 37.25 s climb 'climb drop to freehang': L -0.84 R -0.40 knees -0.42 -0.42, most 11 cm right toe | 37.27 s climb 'climb drop to freehang': L -0.88 R -0.31 knees -0.45 -0.41, most 12 cm right toe | 37.28 s climb 'climb drop to freehang': L -0.89 R -0.21 knees -0.46 -0.39, most 13 cm right toe | 37.30 s climb 'climb drop to freehang': L -0.87 R -0.14 knees -0.46 -0.37, most 11 cm right toe | 37.32 s climb 'climb drop to freehang': L -0.83 R -0.11 knees -0.46 -0.36, most 8 cm left toe | 37.33 s climb 'climb drop to freehang': L -0.76 R -0.14 knees -0.46 -0.36, most 9 cm left toe
+WALK down its left foot of the bank: 124 m in 77 s, reached 21 of 21 points, put on 2 times; over 30 cm: 0 frames; toe up: 1 times; holds 0
+      most in a frame 24 cm: right toe, down its left foot of the bank, 37.5 s, (1.04, 15.47, -179.44), climb 'climb braced drop turned', the snow 2 deg, 0.0 m/s, 10.8 m from the river's middle (half width 9.6, kind 1)
+      highest toe -0.11 m from his hips: down its left foot of the bank, 37.3 s, (1.04, 15.47, -179.44), climb 'climb drop to freehang', the snow 2 deg, 0.0 m/s, 10.8 m from the river's middle (half width 9.6, kind 1)
+SEED 3: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 1; holds of a slope: 0; errors 0 

@@ -1,0 +1,45 @@
+seed 3, gear False, slopes with bare hands True, unity frame step 1/60
+the river: nearest point (11.5, -129.3), 5 m from his start, 122 m of it walked, half width 9.7 m (ice to 11.4 m), kind 1, level 14.8 to 9.8 m
+down its middle: stuck at (13.6, 14.5, -177.2) (on his feet, move (0.00, 1.00)), put on at the next point
+down its middle: stuck at (11.5, 14.6, -171.3) (on his feet, move (0.00, 1.00)), put on at the next point
+down its middle: stuck at (11.0, 13.8, -155.8) (on his feet, move (0.00, 1.00)), put on at the next point
+down its middle: stuck at (12.2, 13.1, -149.7) (on his feet, move (0.00, 1.00)), put on at the next point
+WALK down its middle: 105 m in 72 s, reached 21 of 21 points, put on 4 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 14 cm: right toe, down its middle, 22.2 s, (19.40, 15.07, -182.31), on his feet, the snow 2 deg, 1.9 m/s, 0.3 m from the river's middle (half width 9.6, kind 1)
+      highest toe -0.24 m from his hips: down its middle, 21.8 s, (19.87, 14.73, -182.69), on his feet, the snow 2 deg, 1.9 m/s, 0.4 m from the river's middle (half width 9.6, kind 1)
+down its left foot of the bank: stuck at (38.7, 14.8, -209.3) (on his feet, move (0.00, 1.00)), put on at the next point
+down its left foot of the bank: stuck at (8.9, 14.2, -187.9) (on his feet, move (0.00, 1.00)), put on at the next point
+down its left foot of the bank: stuck at (3.6, 14.7, -184.4) (on his feet, move (0.00, 0.00)), put on at the next point
+UP a toe -0.14 m from his hips: down its left foot of the bank, 41.5 s, (1.04, 15.47, -179.44), climb 'climb drop to freehang', the snow 2 deg, 0.0 m/s, 10.8 m from the river's middle (half width 9.6, kind 1)
+      footUpL -0.16, footUpR -0.16, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 0.00, hip 0.00, landLift 0.00, floorHip 0.00, limbFeet False, limbFeetW 0.00
+      before it: 41.38 s climb 'climb drop to freehang': L -0.75 R -0.54 knees -0.35 -0.42, most 8 cm right toe | 41.40 s climb 'climb drop to freehang': L -0.79 R -0.48 knees -0.39 -0.42, most 9 cm right toe | 41.42 s climb 'climb drop to freehang': L -0.84 R -0.40 knees -0.42 -0.42, most 11 cm right toe | 41.43 s climb 'climb drop to freehang': L -0.88 R -0.31 knees -0.45 -0.41, most 12 cm right toe | 41.45 s climb 'climb drop to freehang': L -0.89 R -0.21 knees -0.46 -0.39, most 13 cm right toe | 41.47 s climb 'climb drop to freehang': L -0.87 R -0.14 knees -0.46 -0.37, most 11 cm right toe | 41.48 s climb 'climb drop to freehang': L -0.83 R -0.11 knees -0.46 -0.36, most 8 cm left toe | 41.50 s climb 'climb drop to freehang': L -0.76 R -0.14 knees -0.46 -0.36, most 9 cm left toe
+JUMP 69 cm left toe: down its left foot of the bank, 42.7 s, (0.66, 14.02, -178.83), climb '?' out, the snow 2 deg, 0.0 m/s, 10.8 m from the river's middle (half width 9.6, kind 1)
+      footUpL -0.06, footUpR -0.06, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 0.11, hip 0.02, landLift 0.00, floorHip 0.00, limbFeet False, limbFeetW 0.00
+      before it: 42.60 s climb 'climb braced drop turned': L -0.90 R -0.89 knees -0.43 -0.48, most 1 cm left knee | 42.62 s climb 'climb braced drop turned': L -0.91 R -0.90 knees -0.44 -0.48, most 1 cm left knee | 42.63 s climb 'climb braced drop turned': L -0.92 R -0.91 knees -0.44 -0.49, most 1 cm left knee | 42.65 s climb 'climb braced drop turned': L -0.92 R -0.91 knees -0.44 -0.49, most 1 cm left knee | 42.67 s climb 'climb braced drop turned': L -0.93 R -0.92 knees -0.45 -0.49, most 1 cm left knee | 42.68 s climb 'climb braced drop turned': L -0.93 R -0.92 knees -0.45 -0.50, most 1 cm left knee | 42.70 s climb 'climb braced drop turned': L -0.93 R -0.93 knees -0.45 -0.50, most 1 cm left knee | 42.72 s climb '?' out: L -0.96 R -0.94 knees -0.48 -0.50, most 69 cm left toe
+WALK down its left foot of the bank: 118 m in 81 s, reached 21 of 21 points, put on 3 times; over 30 cm: 1 frames; toe up: 1 times; holds 0
+      most in a frame 69 cm: left toe, down its left foot of the bank, 42.7 s, (0.66, 14.02, -178.83), climb '?' out, the snow 2 deg, 0.0 m/s, 10.8 m from the river's middle (half width 9.6, kind 1)
+      highest toe -0.11 m from his hips: down its left foot of the bank, 41.5 s, (1.04, 15.47, -179.44), climb 'climb drop to freehang', the snow 2 deg, 0.0 m/s, 10.8 m from the river's middle (half width 9.6, kind 1)
+down its right foot of the bank: stuck at (20.8, 14.3, -169.0) (on his feet, move (0.00, 1.00)), put on at the next point
+down its right foot of the bank: stuck at (23.8, 11.8, -132.8) (on his feet, move (0.00, 1.00)), put on at the next point
+down its right foot of the bank: stuck at (23.4, 11.7, -128.5) (on his feet, move (0.00, 1.00)), put on at the next point
+WALK down its right foot of the bank: 103 m in 65 s, reached 21 of 21 points, put on 3 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 13 cm: left toe, down its right foot of the bank, 22.8 s, (22.71, 15.09, -170.33), on his feet, the snow 8 deg, 2.1 m/s, 11.4 m from the river's middle (half width 9.6, kind 1)
+      highest toe -0.27 m from his hips: down its right foot of the bank, 22.5 s, (23.13, 14.55, -170.71), on his feet, the snow 8 deg, 2.1 m/s, 11.4 m from the river's middle (half width 9.6, kind 1)
+WALK down its left bank: 131 m in 75 s, reached 21 of 21 points, put on 0 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 10 cm: right toe, down its left bank, 74.2 s, (-6.74, 9.98, -111.18), on his feet, the snow 22 deg, 2.2 m/s, 16.5 m from the river's middle (half width 9.7, kind 1)
+      highest toe -0.32 m from his hips: down its left bank, 18.6 s, (15.02, 15.51, -199.27), on his feet, the snow 10 deg, 1.7 m/s, 16.2 m from the river's middle (half width 9.6, kind 1)
+down its right bank: stuck at (28.2, 12.8, -131.1) (on his feet, move (0.00, 1.00)), put on at the next point
+WALK down its right bank: 101 m in 60 s, reached 21 of 21 points, put on 1 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 13 cm: right toe, down its right bank, 50.2 s, (28.24, 12.84, -131.10), on his feet, the snow 9 deg, 0.3 m/s, 16.2 m from the river's middle (half width 9.7, kind 1)
+      highest toe -0.35 m from his hips: down its right bank, 29.0 s, (24.10, 14.94, -165.54), on his feet, the snow 9 deg, 1.7 m/s, 15.8 m from the river's middle (half width 9.6, kind 1)
+down it, across from bank to bank: stuck at (18.2, 14.2, -194.2) (on his feet, move (0.00, 1.00)), put on at the next point
+down it, across from bank to bank: stuck at (17.9, 14.5, -181.2) (on his feet, move (0.00, 0.00)), put on at the next point
+UP a toe -0.18 m from his hips: down it, across from bank to bank, 144.3 s, (22.65, 14.28, -158.96), on his feet, the snow 18 deg, 1.2 m/s, 12.6 m from the river's middle (half width 9.7, kind 1)
+      footUpL -0.16, footUpR 0.35, footOutL (0.00, 0.00, 0.00), footOutR (0.00, 0.00, 0.00), feetW 1.00, hip 0.12, landLift 0.00, floorHip 0.00, limbFeet False, limbFeetW 0.00
+      before it: 144.15 s on his feet: L -0.86 R -0.26 knees -0.51 0.11, most 3 cm right toe | 144.17 s on his feet: L -0.86 R -0.25 knees -0.51 0.11, most 3 cm left toe | 144.18 s on his feet: L -0.87 R -0.25 knees -0.50 0.11, most 3 cm left toe | 144.20 s on his feet: L -0.88 R -0.24 knees -0.49 0.11, most 3 cm left toe | 144.22 s on his feet: L -0.87 R -0.24 knees -0.49 0.12, most 2 cm left toe | 144.23 s on his feet: L -0.87 R -0.16 knees -0.48 0.12, most 9 cm right toe | 144.25 s on his feet: L -0.87 R -0.17 knees -0.48 0.12, most 2 cm left toe | 144.27 s on his feet: L -0.87 R -0.18 knees -0.47 0.12, most 2 cm left toe
+down it, across from bank to bank: stuck at (10.2, 11.1, -130.6) (on his feet, move (0.00, 0.00)), put on at the next point
+WALK down it, across from bank to bank: 362 m in 222 s, reached 10 of 10 points, put on 3 times; over 30 cm: 0 frames; toe up: 1 times; holds 0
+      most in a frame 14 cm: left toe, down it, across from bank to bank, 159.7 s, (20.47, 13.49, -152.56), on his feet, the snow 3 deg, 2.0 m/s, 8.4 m from the river's middle (half width 9.7, kind 1)
+      highest toe -0.16 m from his hips: down it, across from bank to bank, 144.2 s, (22.61, 14.25, -158.96), on his feet, the snow 18 deg, 1.2 m/s, 12.6 m from the river's middle (half width 9.7, kind 1)
+SEED 3: frames with a foot, toe or knee over 30 cm: 1; times a toe was up by his hips: 2; holds of a slope: 0; errors 0 
+   WORST 69 cm: left toe, down its left foot of the bank, 42.7 s, (0.66, 14.02, -178.83), climb '?' out, the snow 2 deg, 0.0 m/s, 10.8 m from the river's middle (half width 9.6, kind 1)

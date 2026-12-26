@@ -1,0 +1,26 @@
+seed 1, gear False, slopes with bare hands True, unity frame step 1/60
+the river: nearest point (-59.4, -90.1), 77 m from his start, 203 m of it walked, half width 8.8 m (ice to 9.5 m), kind 1, level 10.2 to 6.3 m
+WALK down its middle: 197 m in 106 s, reached 33 of 33 points, put on 0 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 10 cm: right toe, down its middle, 96.6 s, (-70.28, 7.91, -160.18), on his feet, the snow 5 deg, 2.0 m/s, 1.0 m from the river's middle (half width 8.8, kind 1)
+      highest toe -0.62 m from his hips: down its middle, 92.9 s, (-74.62, 8.39, -154.41), on his feet, the snow 11 deg, 1.8 m/s, 1.2 m from the river's middle (half width 8.8, kind 1)
+down its left foot of the bank: stuck at (-49.0, 9.9, -9.7) (on his feet, move (0.00, 1.00)), put on at the next point
+down its left foot of the bank: stuck at (-59.7, 7.7, -162.1) (on his feet, move (0.00, 1.00)), put on at the next point
+WALK down its left foot of the bank: 188 m in 99 s, reached 33 of 33 points, put on 2 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 14 cm: left knee, down its left foot of the bank, 78.0 s, (-71.64, 8.61, -143.98), on his feet, the snow 5 deg, 1.7 m/s, 8.8 m from the river's middle (half width 8.8, kind 1)
+      highest toe -0.58 m from his hips: down its left foot of the bank, 77.9 s, (-71.43, 8.60, -144.08), on his feet, the snow 8 deg, 1.8 m/s, 9.1 m from the river's middle (half width 8.8, kind 1)
+down its right foot of the bank: stuck at (-71.1, 9.5, -25.1) (on his feet, move (0.00, 1.00)), put on at the next point
+down its right foot of the bank: stuck at (-62.9, 9.1, -69.6) (on his feet, move (0.00, 0.00)), put on at the next point
+down its right foot of the bank: stuck at (-73.4, 8.7, -98.7) (on his feet, move (0.00, 1.00)), put on at the next point
+WALK down its right foot of the bank: 190 m in 107 s, reached 33 of 33 points, put on 3 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 13 cm: left toe, down its right foot of the bank, 17.9 s, (-71.03, 9.45, -25.10), on his feet, the snow 2 deg, 0.1 m/s, 9.4 m from the river's middle (half width 8.8, kind 1)
+      highest toe -0.56 m from his hips: down its right foot of the bank, 86.7 s, (-89.66, 8.99, -136.89), on his feet, the snow 17 deg, 1.5 m/s, 10.6 m from the river's middle (half width 8.8, kind 1)
+WALK down its left bank: 203 m in 118 s, reached 33 of 33 points, put on 0 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 9 cm: right toe, down its left bank, 87.5 s, (-65.04, 9.51, -142.63), on his feet, the snow 8 deg, 1.9 m/s, 14.4 m from the river's middle (half width 8.8, kind 1)
+      highest toe -0.49 m from his hips: down its left bank, 92.3 s, (-67.24, 9.27, -140.96), on his feet, the snow 12 deg, 1.3 m/s, 11.8 m from the river's middle (half width 8.8, kind 1)
+WALK down its right bank: 203 m in 118 s, reached 33 of 33 points, put on 0 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 13 cm: right knee, down its right bank, 112.2 s, (-83.29, 8.24, -164.64), on his feet, the snow 9 deg, 1.7 m/s, 13.3 m from the river's middle (half width 8.8, kind 1)
+      highest toe -0.53 m from his hips: down its right bank, 101.2 s, (-93.12, 9.42, -150.91), on his feet, the snow 9 deg, 1.6 m/s, 12.9 m from the river's middle (half width 8.8, kind 1)
+WALK down it, across from bank to bank: 636 m in 378 s, reached 16 of 16 points, put on 0 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 12 cm: left knee, down it, across from bank to bank, 179.9 s, (-34.30, 10.85, -84.93), on his feet, the snow 10 deg, 1.9 m/s, 20.6 m from the river's middle (half width 8.8, kind 1)
+      highest toe -0.35 m from his hips: down it, across from bank to bank, 303.6 s, (-87.87, 9.05, -131.68), on his feet, the snow 19 deg, 1.2 m/s, 10.8 m from the river's middle (half width 8.8, kind 1)
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 

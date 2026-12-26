@@ -1,0 +1,7 @@
+seed 1, gear False, slopes with bare hands True, unity frame step 1/60
+HOLD his way out at (19.7, 15.8, -121.0): the face 47 deg, the snow 23 deg, 84.1 m from the river's middle (half width 8.8, kind 1), on the wall: 47 deg
+his way out: stuck at (131.3, 13.1, -54.9) (on his feet, move (0.00, 1.00)), put on at the next point
+WALK his way out: 419 m in 268 s, reached 22 of 22 points, put on 1 times; over 30 cm: 0 frames; toe up: 0 times; holds 1
+      most in a frame 20 cm: left knee, his way out, 96.4 s, (131.24, 13.14, -55.87), on his feet, the snow 3 deg, 2.1 m/s, 84.5 m from the river's middle (half width 8.7, kind 1)
+      highest toe -0.40 m from his hips: his way out, 256.5 s, (278.13, 21.06, 155.19), on his feet, the snow 17 deg, 1.2 m/s, 9.4 m from the river's middle (half width 6.1, kind 1)
+SEED 1: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 1; errors 0 

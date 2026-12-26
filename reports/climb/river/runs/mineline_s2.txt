@@ -1,0 +1,26 @@
+seed 2, gear False, slopes with bare hands True, unity frame step 1/60
+the river: nearest point (-74.0, -116.5), 82 m from his start, 203 m of it walked, half width 13.5 m (ice to 15.5 m), kind 0, level -28.7 to -28.7 m
+WALK down its middle: 193 m in 106 s, reached 26 of 26 points, put on 0 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 9 cm: right toe, down its middle, 51.8 s, (-73.93, -27.43, -110.27), on his feet, the snow 1 deg, 1.9 m/s, 1.3 m from the river's middle (half width 13.5, kind 0)
+      highest toe -0.63 m from his hips: down its middle, 0.8 s, (-134.88, -27.43, -46.36), on his feet, the snow 0 deg, 1.8 m/s, 1.3 m from the river's middle (half width 13.5, kind 0)
+WALK down its left foot of the bank: 227 m in 124 s, reached 26 of 26 points, put on 0 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 10 cm: right toe, down its left foot of the bank, 44.2 s, (-62.06, -27.42, -92.29), on his feet, the snow 20 deg, 2.2 m/s, 15.2 m from the river's middle (half width 13.5, kind 0)
+      highest toe -0.53 m from his hips: down its left foot of the bank, 47.9 s, (-59.90, -27.44, -99.04), on his feet, the snow 16 deg, 1.5 m/s, 15.3 m from the river's middle (half width 13.5, kind 0)
+WALK down its right foot of the bank: 160 m in 88 s, reached 26 of 26 points, put on 0 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 8 cm: right toe, down its right foot of the bank, 55.1 s, (-91.81, -27.43, -120.66), on his feet, the snow 1 deg, 1.8 m/s, 15.7 m from the river's middle (half width 13.5, kind 0)
+      highest toe -0.63 m from his hips: down its right foot of the bank, 2.9 s, (-147.87, -27.43, -54.83), on his feet, the snow 0 deg, 1.8 m/s, 15.1 m from the river's middle (half width 13.5, kind 0)
+down its left bank: stuck at (-68.1, -27.4, -71.6) (on his feet, move (0.00, 0.00)), put on at the next point
+WALK down its left bank: 234 m in 132 s, reached 26 of 26 points, put on 1 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 13 cm: right toe, down its left bank, 59.8 s, (-53.49, -27.86, -111.10), on his feet, the snow 32 deg, 1.3 m/s, 20.2 m from the river's middle (half width 13.5, kind 0)
+      highest toe -0.39 m from his hips: down its left bank, 59.6 s, (-53.47, -27.88, -110.83), on his feet, the snow 32 deg, 1.3 m/s, 20.2 m from the river's middle (half width 13.5, kind 0)
+down its right bank: stuck at (-101.1, -27.4, -123.1) (on his feet, move (0.00, 0.00)), put on at the next point
+WALK down its right bank: 147 m in 85 s, reached 26 of 26 points, put on 1 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 10 cm: left toe, down its right bank, 56.7 s, (-101.14, -27.42, -123.13), on his feet, the snow 1 deg, 0.0 m/s, 20.8 m from the river's middle (half width 13.6, kind 0)
+      highest toe -0.63 m from his hips: down its right bank, 21.8 s, (-127.83, -27.42, -79.11), on his feet, the snow 1 deg, 1.8 m/s, 20.5 m from the river's middle (half width 13.5, kind 0)
+down it, across from bank to bank: stuck at (-151.2, -27.4, -49.7) (on his feet, move (0.00, 0.00)), put on at the next point
+down it, across from bank to bank: stuck at (-120.0, -27.4, -139.0) (on his feet, move (0.00, 0.00)), put on at the next point
+down it, across from bank to bank: stuck at (-147.5, -27.4, -150.3) (on his feet, move (0.00, 0.00)), put on at the next point
+WALK down it, across from bank to bank: 668 m in 382 s, reached 15 of 15 points, put on 3 times; over 30 cm: 0 frames; toe up: 0 times; holds 0
+      most in a frame 13 cm: left toe, down it, across from bank to bank, 6.3 s, (-151.22, -27.42, -49.70), on his feet, the snow 1 deg, 0.0 m/s, 16.5 m from the river's middle (half width 13.5, kind 0)
+      highest toe -0.35 m from his hips: down it, across from bank to bank, 197.2 s, (-52.32, -28.03, -115.76), on his feet, the snow 24 deg, 0.8 m/s, 21.5 m from the river's middle (half width 13.5, kind 0)
+SEED 2: frames with a foot, toe or knee over 30 cm: 0; times a toe was up by his hips: 0; holds of a slope: 0; errors 0 
