@@ -188,6 +188,12 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    - **The price:** with dawn 10 min away the plain count must reach 12.6 min, and 13.2 min in the first two minutes after a feeding, before it says "Lasts the night" (now 11.1).
    - Not measured: how often the words turn at x3. No long look at x3 exists; the turning table further down is at x1.
    **By wind and by age of the fire, plain count, worst over:** the small fires stand in the table above; four logs, settled, 5.7 m/s: +25 % (run 5). In the walks (calm, first burn): +22 % (38 against 31 s).
+   **Added after the Checker's reading of the five burns (12-26):**
+   - **The four-log fire has the same open question.** Behind walls it counts 130.7 min in all five runs, and check 3 passes in runs 2 to 5 on that answer. No run burnt that fire to its end behind walls (the upwind wall was gone), so those passes prove nothing about 130 min. The two-log gate now has a round with four logs in a calm, burnt to the end.
+   - **Run 1 shows the flip already at dusk:** the same two logs count 9.1 min behind walls and 17.5 min in the open wind of 6 m/s. More wind cannot make them last longer: only the edge can do that.
+   - **The slow single step is not one event.** The longest steps are 2.51, 8.60, 2.76, 1.16 and 2.82 ms: in four of five runs one step alone breaks 2.5 ms, so giving the count less of a frame cannot mend it.
+   - **Check 7, runs 1 and 4: too gloomy.** At half power the first words were "Will not last the night", and those fires burnt 12 and 20 min past dawn. That is the safe side, but it is wrong.
+
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
    by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
    A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
@@ -211,7 +217,7 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    cold log test below 5 kW, where the test's fire never flames. Both changed in 9ef25cccc (test file only), **not run yet**. The cold log test
    now starts at 10, 7 and 5 kW instead of 2, 1.2 and 0.7, so it says nothing about a fire as small as the one in point 1 at its end.
 6. **Worst frame over the 2.5 ms limit in four of the five runs** (2.42, 2.53, 2.61, 2.52, 2.52 ms). The share of a frame is now 2.2 ms instead of 2.5. Not measured yet with 2.2.
-7. **Forced silence is up to 1.4 s.** If the game forgets a fire he is already looking at, the words are gone for 1.1 to 1.4 s. The gate makes
+7. **Forced silence is up to 2.75 s** (the five runs at x3: 2.10, 2.27, 2.75, 2.32, 2.43 s; the older text of this point follows). If the game forgets a fire he is already looking at, the words are gone for 1.1 to 1.4 s. The gate makes
    this happen; it did not come up in the walks. Walking up to a fire: 0.0 s in all five runs.
 8. The look test does not repeat the old fault at 0.6 kW (the old rule lost it 0 of 720 times there). The first walk does show it near there:
    08:18, 0.58 kW, 13.2 degrees by the old way, and the words are up.

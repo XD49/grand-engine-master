@@ -24,7 +24,7 @@ namespace GE.Survival.Loop.EditorTools
 
         sealed class Two
         {
-            public string Name; public Vector3 At; public WoodPiece A, B; public float HotAt = -1f, LastFlame = -1f, OutAt = -1f, SticksOut = -1f; public bool Told;
+            public string Name; public Vector3 At; public WoodPiece A, B; public float HotAt = -1f, LastFlame = -1f, OutAt = -1f, SticksOut = -1f; public bool Four; public float FedAt = -1f;
             public readonly List<(float at, float said, float gap, float kw)> Each = new List<(float, float, float, float)>(); public Dictionary<int, (Vector3 a, Vector3 b)> Was;
         }
 
@@ -52,16 +52,17 @@ namespace GE.Survival.Loop.EditorTools
             float Gap(Two f) { WoodFire.Closest(f.A.A, f.A.B, f.B.A, f.B.B, out var p, out var q); return Vector3.Distance(p, q) - f.A.R - f.B.R; }
             float Count(Two f, WoodGroup q, Dictionary<int, (Vector3 a, Vector3 b)> back) { var sim = rig.LastStart(q, rig.LastWindAt(q), 12000f); if (back != null) foreach (var p in sim.F.Pieces) if (back.TryGetValue(p.Id, out var e)) { p.A = e.a; p.B = e.b; } rig.LastRun(sim, float.MaxValue); return sim.T; }
             float cm = ls.logMinCm + 2f; Check(rig.Fire.fuelLastsMul > 1.5f, $"as in the game: wood lasts x{rig.Fire.fuelLastsMul:0.0}; two logs of {cm:0} cm, {ls.logLenM:0.0} m, on six sticks of {ls.stickCm:0.0} cm");
-            var rounds = new[] { 0f, 6f }; int wrong = 0, jumps = 0, byMove = 0;
+            // the third round (the Checker 12-26): the four-log fire behind walls counted over 130 min in all five burns and none burnt it to its end. TWO_ONLY=four: that round only
+            var rounds = new[] { 0f, 6f, 0f }; bool fourOnly = System.Environment.GetEnvironmentVariable("TWO_ONLY") == "four"; int wrong = 0, jumps = 0, byMove = 0;
             for (int round = 0; round < rounds.Length; round++)
             {
-                HoldWind(rounds[round]); yield return Seconds(2f); string where = $"wind {rounds[round]:0}"; var up = new Vector3(-sn.WindToward.x, 0f, -sn.WindToward.y).normalized; if (up.sqrMagnitude < 0.5f) up = Vector3.forward; var across = Vector3.Cross(Vector3.up, up);
-                var fires = new List<Two>(); var names = new[] { "close (3 cm)", "apart (40 cm)", "as the gate lays them, 1", "as the gate lays them, 2" };
+                if (fourOnly && round < 2) continue; HoldWind(rounds[round]); yield return Seconds(2f); string where = $"wind {rounds[round]:0}"; var up = new Vector3(-sn.WindToward.x, 0f, -sn.WindToward.y).normalized; if (up.sqrMagnitude < 0.5f) up = Vector3.forward; var across = Vector3.Cross(Vector3.up, up);
+                var fires = new List<Two>(); var names = new[] { "close (3 cm)", "apart (40 cm)", "as the gate lays them, 1", "as the gate lays them, 2" }; if (round == 2) names = new[] { "four logs, 1", "four logs, 2", "four logs, 3", "two logs beside them" };
                 for (int i = 0; i < 4; i++)
                 {
-                    var at = c0 + across * ((i - 1.5f) * 4f) + up * (round == 0 ? 5f : -5f); at.y = g.SurfaceHeight(at.x, at.z); var f = new Two { Name = $"{where}, {names[i]}", At = at };
+                    var at = c0 + across * ((i - 1.5f) * 4f) + up * (round == 0 ? 5f : round == 1 ? -5f : 11f); at.y = g.SurfaceHeight(at.x, at.z); var f = new Two { Name = $"{where}, {names[i]}", At = at, Four = round == 2 && i < 3 };
                     var sticks = new List<WoodPiece>(); for (int k = 0; k < 6; k++) sticks.Add(Lay("stick", ls.stickCm, ls.stickLenM, at + up * (-0.35f + 0.14f * k) + Vector3.up * 0.04f, across));
-                    float half = cm / 200f + (i == 0 ? 0.015f : i == 1 ? 0.2f : 0f); bool gate = i > 1; if (gate) half = 0.12f; float turn = gate ? 0.25f : 0f, h = gate ? 0.25f : 0.04f + cm / 200f + ls.stickCm / 100f;
+                    bool gate = i > 1 || round == 2; float half = cm / 200f + (i == 0 ? 0.015f : i == 1 ? 0.2f : 0f); if (gate) half = 0.12f; float turn = gate ? 0.25f : 0f, h = gate ? 0.25f : 0.04f + cm / 200f + ls.stickCm / 100f;
                     f.A = Lay(WoodFire.KindOf(cm), cm, ls.logLenM, at - across * half + Vector3.up * h, (up + across * turn).normalized); f.B = Lay(WoodFire.KindOf(cm), cm, ls.logLenM, at + across * half + Vector3.up * h, (up - across * turn).normalized);
                     foreach (var p in sticks) for (int s = 0; s < p.S.Length; s++) rig.W.Light(p, p.S[s].At, false); fires.Add(f);
                 }
@@ -73,6 +74,7 @@ namespace GE.Survival.Loop.EditorTools
                     foreach (var f in fires)
                     {
                         if (f.OutAt >= 0f) continue; var here = Lies(f.At); if (here.Any(p => p.AnyBurning)) f.LastFlame = now; if (f.HotAt < 0f && f.A.AnyHot && f.B.AnyHot) f.HotAt = now;
+                        if (f.Four && f.FedAt < 0f && f.HotAt >= 0f && now - f.HotAt >= 90f) { f.FedAt = now; for (int k = 0; k < 2; k++) Lay(WoodFire.KindOf(cm), cm, ls.logLenM, f.At + across * (k == 0 ? -0.12f : 0.12f) + Vector3.up * 0.45f, (up + across * (k == 0 ? 0.25f : -0.25f)).normalized); Debug.Log($"LOOPC TWO {f.Name}: two more logs laid on at {now:0} s"); }
                         if (f.SticksOut < 0f && f.HotAt >= 0f && !here.Any(p => p.Kind == "stick" && p.AnyBurning)) { f.SticksOut = now; Debug.Log($"LOOPC TWO {f.Name}: the sticks are out at {now:0} s, the logs {Gap(f) * 100f:0.0} cm apart"); }
                         if (f.HotAt < 0f && now > 240f || now - Mathf.Max(0f, f.LastFlame) >= S.flameGoneS) { f.OutAt = Mathf.Max(0f, f.LastFlame); continue; }
                         if (!sample || f.HotAt < 0f) continue; var q = Of(f); if (q == null) continue; float c = Count(f, q, null), gap = Gap(f); string why = "";
@@ -85,6 +87,7 @@ namespace GE.Survival.Loop.EditorTools
                 foreach (var f in fires)
                 {
                     if (f.OutAt < 0f || f.HotAt < 0f || f.Each.Count == 0) { Check(false, $"{f.Name}: no measure (logs caught: {f.HotAt >= 0f}, out: {f.OutAt >= 0f})"); continue; }
+                    if (f.Four) f.Each.RemoveAll(e => e.at < f.FedAt + 60f); if (f.Each.Count == 0) { Check(false, $"{f.Name}: out before the new logs caught"); continue; } // judged from 60 s after the feeding: wood laid on later is not the count's fault
                     int bad = f.Each.Count(e => e.at < f.OutAt && e.said > (f.OutAt - e.at) * 1.1f && e.said > f.OutAt - e.at + 15f); if (bad > 0) wrong++; var w = f.Each.Where(e => e.at < f.OutAt).OrderByDescending(e => e.at + e.said).First(); var fst = f.Each[0]; var lst = f.Each.Last(e => e.at < f.OutAt || e.at == fst.at);
                     Check(bad == 0, $"{f.Name}: out after {f.OutAt / 60f:0.0} min; the logs caught at {f.HotAt:0} s, the sticks out at {f.SticksOut:0} s; gap {fst.gap * 100f:0.0} -> {lst.gap * 100f:0.0} cm (least {f.Each.Min(e => e.gap) * 100f:0.0}, most {f.Each.Max(e => e.gap) * 100f:0.0}); {bad} of {f.Each.Count} counts over 10% and 15 s too long, the worst at {w.at:0} s: said {w.said / 60f:0.0} min, real {(f.OutAt - w.at) / 60f:0.0}; the first count {fst.said / 60f:0.0}, real {(f.OutAt - fst.at) / 60f:0.0}; the last count too long at {(bad > 0 ? f.Each.Last(e => e.at < f.OutAt && e.said > (f.OutAt - e.at) * 1.1f && e.said > f.OutAt - e.at + 15f).at : 0f):0} s");
                 }
@@ -102,7 +105,7 @@ namespace GE.Survival.Loop.EditorTools
                 }
                 Time.captureFramerate = 30; if (all.Count > 0) { var o = all.OrderBy(x => x.ms).ToList(); var mid = o[o.Count / 2]; Debug.Log($"LOOPC TWO STEP {all.Count} steps of {counts} counts, up to {most} pieces: middle {mid.ms:0.000} ms ({mid.cyc / 1e6:0.00} M cycles), 1 in 1000 over {o[(int)(o.Count * 0.999f)].ms:0.00} ms; over 1 ms: {all.Count(x => x.ms > 1.0)}, over 2.5 ms: {all.Count(x => x.ms > 2.5)}"); foreach (var x in o.AsEnumerable().Reverse().Take(15)) Debug.Log($"LOOPC TWO SLOW {x.ms:0.00} ms, {x.cyc / 1e6:0.00} M cycles ({x.cyc / 1e6 / x.ms:0.00} M a ms; the middle step {mid.cyc / 1e6 / mid.ms:0.00}): {x.what}"); }
             }
-            Debug.Log($"LOOPC TWO {wrong} of 8 fires counted too long at some time; {jumps} jumps of the count, {byMove} by the wood's move");
+            Debug.Log($"LOOPC TWO {wrong} fires counted too long at some time; {jumps} jumps of the count, {byMove} by the wood's move");
             Done();
         }
     }
