@@ -2,7 +2,7 @@
 
 **Counted on the new 12 km land in the Level Designer's tools, seeds 1 to 50, after the mends of today (outlet, home, larger grid). It is not the game's land, and nothing here is in the game.**
 
-The director decided on 26 December: three daughters of each of the eight types, six in each tier. This page says what that costs.
+The director decided on 26 December: three daughters of each of the eight types, six in each tier. This page says what that costs. **Later that day the director opened the split again: more daughters low, fewer high.** 24 daughters stays decided. Six in each tier does not. The new count is in [LD-TIER-SPLIT-1](../ld-tier-split-1/README.md).
 
 **All 24 stand on all 50 seeds. But only because I made two rules easier and added one.** Under the rules as they were, 24 fit on no seed.
 

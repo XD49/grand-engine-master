@@ -19,7 +19,7 @@ It holds what a coder needs to build the land and place everything on it, withou
 
 ## 1. What is decided and what is not
 
-**Decided by the director:** 12 km across, a round land with deep snow and a blizzard ring, one massif with a tower on its summit, four tiers that are far **and** high, rule and seed only, two types of boss place in each tier in order of distance, **three daughters of each of the eight types, 24 on a land, each with its boss, the first kill of a type unlocks the stage,** the mother in the high pocket behind a wall.
+**Decided by the director:** 12 km across, a round land with deep snow and a blizzard ring, one massif with a tower on its summit, four tiers that are far **and** high, rule and seed only, two types of boss place in each tier in order of distance, **24 daughters on a land (three of each type for now, the split is open again), each with its boss, the first kill of a type unlocks the stage,** the mother in the high pocket behind a wall.
 
 **Decided on 26 December too:** Still Lake may be a longer walk than Closed Bowl, 900 m from home, 300 m from the mother's gate, the cut flat step on Lone Hill and Wind Gap, rail up to 25 % with a cable or a toothed track, the stack and the masts as her mark (a study), the crown needs climbing gear behind one band of cliff, the mountain's hand-drawn main shape, the names and the split of the sub-biomes as a first split.
 
@@ -316,7 +316,7 @@ Each line can be a test. Run them on 50 seeds. "Mine" is what my 50 lands gave.
 
 | No. | Test | Mine |
 |---|---|---|
-| 11 | Exactly 24 places, six in each tier, three of each kind | All |
+| 11 | Exactly 24 places, six in each tier, three of each kind. **The split is open again, see [LD-TIER-SPLIT-1](../ld-tier-split-1/README.md)** | All |
 | 12 | The four on the way: each walk is 1.5 × the last or more | All |
 | 13 | The first four off-the-way places are 1000 m from all those walks | All, the nearest is 1101 m |
 | 14 | First eight: same tier 1500 m apart, others 900 m. All places: 900 m | All, the nearest is 902 m |

@@ -8,6 +8,8 @@ Nothing here is in the game. This page replaces `ld-rebuild-1`, `ld-rebuild-2` a
 
 **The placement rests now.** The 50 maps were built once more, with 24 daughters. Nothing is built again without a new order.
 
+**The split is being counted again.** The director wants more daughters in tier 1 and fewer high up. This page keeps six in each tier until a split is picked. See [LD-TIER-SPLIT-1](../ld-tier-split-1/README.md).
+
 ![The whole land, seed 1](../ld-daughters-24/map_seed1.png)
 
 ## Weak points first
@@ -56,7 +58,7 @@ Lines 1, 2, 5, 16, 18, 19, 25, 26 and 27 have the same cost as before. Line 11 w
 | 1 | Everything is placed by rule and seed, no chance | **Decided** | Nothing |
 | 2 | Four tiers, far **and** high. The summit is its own last biome | **Decided** | Bare hands reach the summit on all 50 |
 | 3 | The tier steps: 1.5, 3 and 4.5 km on foot, and 95, 191 and 286 m up | LD | Tier 4 is the smallest, 10.5 to 16.3 km² |
-| 4 | Two types of boss place in each tier, met in order of distance. **Three daughters of each type, 24 on a land** | 24, the two types and the order: **Decided**. That the order counts only for the four types on the way out, so Still Lake may be a longer walk: **Decided** | All 24 stand on every seed. The nearest Still Lake (tier 1) is a longer walk than the nearest Closed Bowl (tier 3) on 44 seeds. The director accepts it |
+| 4 | Two types of boss place in each tier, met in order of distance. **Three daughters of each type, 24 on a land** (the split is open again) | 24, the two types and the order: **Decided**. That the order counts only for the four types on the way out, so Still Lake may be a longer walk: **Decided** | All 24 stand on every seed. The nearest Still Lake (tier 1) is a longer walk than the nearest Closed Bowl (tier 3) on 44 seeds. The director accepts it |
 | 5 | On the way out, each walk is 1.5 times the last. The other four lie 1 km or more from those walks | Lead | See line 7 |
 | 6 | The nearest The Cut is 800 to 1400 m on foot from home | LD | None break it: 873 to 1394 m to its middle |
 | 7 | For the first eight: places of one tier are 1.5 km apart, others 900 m. They spread round home: in six equal sectors, at most two in one, and five or more used | Lead: 1.5 km, and the spread (order of 25 December, for LD-BIOME-1). LD: 900 m | Lines 5, 7, 9, 10 and 11 together: 16 seeds need easier rules, so some places show their landform less clearly |
