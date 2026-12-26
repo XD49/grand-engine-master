@@ -112,7 +112,7 @@ Run on 26 December, new code **37435edc8** first, then the old code **3c907c0f7*
 | p19, 45 deg, off | up 0.32 m, no hold | up 0.68 m, no hold |
 | p16, 43 deg, off | up 0.40 m, held on the wall | up 0.74 m, no hold |
 
-p13 "on" weighs most: it is a slope he got up before. The gate runs twice more on each commit; if it stays on the new code only, the cause comes before the merge.
+On all six he ends lower on the new code, on none higher (the Checker): that points away from pure chance, one run each does not prove it. Read from the code only, not tested: on dry ground, far from water, step A changes nothing in the walk or the climb, so no cause is known. p13 "on" weighs most: it is a slope he got up before. The gate runs twice more on each commit; if it stays on the new code only, the cause comes before the merge.
 
 **The Loop gate.** Red on both: hands only, far ridges in the fog, the thrown stick, the soft rim, the lying tree (0 of 3), cobbles, slow frames at the night fire. **Red only on the new code:** "the twig set down rests on the snow top" (124 cm off) and "the dragged tree ploughs a groove" (0 presses; F did not take that tree, so nothing was dragged). One run each cannot say whether that is the water work or chance. The gate is being run twice more on each commit; until that is here, these two are **open**.
 
