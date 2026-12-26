@@ -351,7 +351,7 @@ namespace GE.Survival.Loop
             b.Built = true; LoopSound.Play(LoopSound.BenchBuilt, b.At); foreach (var t in b.Laid) if (t) Destroy(t.gameObject); b.Laid.Clear(); if (b.Ghost) Destroy(b.Ghost.gameObject);
             b.Seat = Part(b.Root, PrimitiveType.Cube, new Vector3(0f, 0.45f, 0f), new Vector3(1.6f, 0.1f, 0.5f), woodMat).transform;
             Part(b.Root, PrimitiveType.Cube, new Vector3(-0.65f, 0.2f, 0f), new Vector3(0.12f, 0.4f, 0.45f), woodMat); Part(b.Root, PrimitiveType.Cube, new Vector3(0.65f, 0.2f, 0f), new Vector3(0.12f, 0.4f, 0.45f), woodMat);
-            Note(GE.Survival.Core.CraftAsk.Ready ? "the bench is built: F on it makes the warm clothes" : "the bench is built: F on it shows what it can make next", 6f); Debug.Log("LOOP-E bench built");
+            Note(GE.Survival.Core.CraftAsk.Ready ? "the bench is built" : "the bench is built: F on it shows what it can make next", 6f); Debug.Log("LOOP-E bench built");
         }
         void ClearBench() { if (TheBench != null && TheBench.Root) Destroy(TheBench.Root.gameObject); TheBench = null; PlacingBench = false; ListShown = false; SledgeMade = false; if (Haul) Haul.ClearSledge(); }
 

@@ -1,3 +1,4 @@
+using GE.Survival.Camp;
 using GE.Survival.Core;
 using GE.Survival.CrashWatch;
 using GE.Survival.Fire;
@@ -277,11 +278,24 @@ namespace GE.Survival.Hud
                 s.PromptAt = OnScreen(search.Aimed.At + Vector3.up * 0.4f);
                 return;
             }
+            var dead = FrozenDead.I;
+            if (dead && dead.Aimed != null)
+            {
+                Say(s, "F", dead.SearchT > 0f ? "searching" : "hold to search", dead.SearchShare);
+                s.PromptAt = OnScreen(dead.Aimed.At + Vector3.up * 0.3f);
+                return;
+            }
             var ammo = patrol && patrol.Armed ? patrol.CaseInReach() : null;
             if (ammo != null)
             {
                 Say(s, "F", "take the ammo case");
                 s.PromptAt = OnScreen(ammo.At + Vector3.up * 0.2f);
+                return;
+            }
+            if (LetGoShown())
+            {
+                Say(s, "Q", "let go");
+                s.PromptAt = OnScreen(fire.DragEnd);
                 return;
             }
             if (loop && loop.TreeLine != "")
@@ -293,7 +307,13 @@ namespace GE.Survival.Hud
                 return;
             }
             if (!fire || !fire.Ready) return;
-            if (bag.BundleAimed(out var bundle))
+            if (CraftAsk.Verb && (CraftAsk.Word == ClothesTeach.LayWord || CraftAsk.Word == ClothesTeach.MakeWord))
+            {
+                Act(s);
+                return;
+            }
+            bool drags = fire.Dragged != null;
+            if (!drags && bag.BundleAimed(out var bundle))
             {
                 Say(s, "F", "take the bundle");
                 if (bundle.Go) s.PromptAt = OnScreen(bundle.Go.position);
@@ -301,7 +321,7 @@ namespace GE.Survival.Hud
             }
             var a = fire.Aimed;
             // a stone or the like is on the ground: it is what F takes when no wood is aimed at
-            var thing = a == null ? bag.ItemAimed(out _) : null;
+            var thing = a == null && !drags ? bag.ItemAimed(out _) : null;
             if (thing)
             {
                 Say(s, "F", "take " + bag.ShownName(thing.Id).ToLowerInvariant());
@@ -315,16 +335,41 @@ namespace GE.Survival.Hud
                 s.PromptAt = OnScreen((match.A + match.B) * 0.5f);
                 return;
             }
-            if (a == null)
+            if (CraftAsk.Verb && CraftAsk.Word == ClothesTeach.DragWord)
+            {
+                Act(s);
+                return;
+            }
+            // no plate without a key that acts
+            if (!bag.TakesWood(a))
             {
                 Carried(s);
                 return;
             }
-            string what = $"{a.Name}, {WoodFireRig.State(a)}";
-            bool take = fire.Dragged == null && (bag.OneHand(a, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(a)) || fire.CanTake(a, out _)); // ONE-WORLD-1 (the Lead 12-26): no take prompt while he drags a tree; F only answers "Q lets the tree go" then
-            Say(s, take ? "F" : null, take ? "take " + what : what);
+            Say(s, "F", $"take {a.Name}, {WoodFireRig.State(a)}");
             s.PromptAt = OnScreen((a.A + a.B) * 0.5f);
         }
+        void Act(HudState s)
+        {
+            Say(s, CraftAsk.Key, CraftAsk.Word);
+            s.PromptAt = OnScreen(CraftAsk.VerbAt);
+        }
+        // a tree he drags: the key that lets go of it, for the first seconds, after an F that did nothing, and by a bench that wants it
+        bool LetGoShown()
+        {
+            var tree = fire && fire.Ready ? fire.Dragged : null;
+            if (tree != dragged) dragT = Time.time + 4f;
+            dragged = tree;
+            if (tree == null) return false;
+            if (Time.time < dragT || Time.time - bag.DragFAt < 4f) return true;
+            var bench = craft && !craft.PlacingBench ? craft.TheBench : null;
+            if (bench == null || bench.Built || FrozenDead.ClothesOn) return false;
+            var to = tree.Mid - bench.At;
+            to.y = 0f;
+            return to.magnitude < 5f;
+        }
+        WoodPiece dragged;
+        float dragT;
         // wood in his arms: the key that lets go of it, while he stands at a fire, and for the first seconds after a take
         void Carried(HudState s)
         {

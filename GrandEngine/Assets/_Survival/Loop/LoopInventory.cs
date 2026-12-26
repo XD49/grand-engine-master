@@ -113,7 +113,13 @@ namespace GE.Survival.Loop
         public void TapF()
         {
             // F-TAKE-ONLY (director 12-19): F never lets go of, sets down or throws what is held; Q alone does (a dragged tree: Q)
-            if (rig.Dragged != null) { NothingThere("Q lets the tree go"); return; }
+            if (rig.Dragged != null)
+            {
+                // UI-MEND-1: the sound says no, the HUD's plate says Q
+                DragFAt = Time.time;
+                LoopSound.Play(LoopSound.Refused, one.Valley.Player.transform.position);
+                return;
+            }
             // LOOP-E first: setting the bench ghost, the bench looked at, a dropped bundle, an edge rock
             if (craft)
             {
@@ -137,6 +143,15 @@ namespace GE.Survival.Loop
             }
             rig.FTap();
         }
+        public float DragFAt { get; private set; } = -99f; // UI-MEND-1: when he last pressed F with a tree dragged
+        // UI-MEND-1: would TapF take this wood (pack, arms or drag)? The prompt asks it, so it shows only where F takes
+        public bool TakesWood(WoodPiece a)
+        {
+            if (a == null || rig.Dragged != null) return false;
+            if (OneHand(a, out _) && Inv.HasRoom(IdOf(a))) return true;
+            if (rig.Live != null && (a == rig.Live || rig.Hands.Contains(a) || a.Held || !rig.StackAimed)) return false;
+            return rig.CanTake(a, out _) && rig.InReach(a, out _);
+        }
         // F with nothing to take: a soft tick and a short line, the hands keep what they hold
         void NothingThere(string why)
         {
@@ -148,7 +163,7 @@ namespace GE.Survival.Loop
         // The bench answers F when the crosshair is on it (and no wood is hit nearer) or when nothing else is
         // aimed; a piece, an item or a bundle the aim picks wins otherwise.
         public string BenchWhy = "";
-        bool BenchWins()
+        public bool BenchWins()
         {
             bool on = craft.BenchOnCrosshair(out float benchD);
             var a = rig.Aimed; var fc = one.Valley.Camera;
@@ -185,7 +200,7 @@ namespace GE.Survival.Loop
             float yaw = Random.Range(0f, 360f); at.y -= rig.StoneDent(at, items.Table.rows[row].size, yaw); // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
             Inv.TakeFrom(Inv.Selected); StonesDown++;
             LastStone = items.SetByHand(id, at, yaw, 100000 + StonesDown);
-            Say($"{id} put down ({Inv.CountOf(id)} left)"); return true;
+            Say($"{ShownName(id)} put down ({Inv.CountOf(id)} left)"); return true;
         }
 
         public bool Store(WoodPiece p)
@@ -203,7 +218,7 @@ namespace GE.Survival.Loop
             {
                 var id = InvId(items.Table.rows[it.Row]); var body = Flat2(one.Valley.Player.transform.position);
                 foreach (var t in items.InReach(body, id, settings.gatherReachM)) { if (!Inv.HasRoom(id)) break; if (StoreItem(t, quiet: true)) n++; }
-                Say(n > 0 ? $"took {n} {id}" : "nothing to take"); Gathered += n; return n;
+                Say(n > 0 ? $"took {n} {ShownName(id)}" : "nothing to take"); Gathered += n; return n;
             }
             if (a == null) { Say("nothing under the crosshair"); return 0; }
             if (!OneHand(a, out var why)) { Say(why); return 0; }
@@ -244,7 +259,7 @@ namespace GE.Survival.Loop
             if (!items.Take(t)) return false;
             int c = Mathf.Max(1, row.count); for (int i = 0; i < c && Inv.Add(id, WoodRules && id == "kindling" ? (object)Kindling() : id) >= 0; i++) { } // BUILD-PLAY-1: land kindling is the same piece as a shaved one
             items.Pack.Use(ItemsPack.Into(row), c); // the rig's own pack count stays the land's record only; the inventory holds them
-            Stored++; if (!quiet) Say($"{id} into the inventory ({Inv.CountOf(id)})"); return true;
+            Stored++; if (!quiet) Say($"{ShownName(id)} into the inventory ({Inv.CountOf(id)})"); return true;
         }
 
         // a kindling piece as the wood world makes it (the "twig" row: its thickness and length; dry)
@@ -264,7 +279,7 @@ namespace GE.Survival.Loop
         {
             if (Inv.Selected == i) { Inv.Selected = -1; StowHand(); Say("hands empty"); return; }
             StowHand(); Inv.Selected = i;
-            var s = Inv.Slots[i]; Say(s.Empty ? $"place {i + 1} is empty" : $"{s.Id} in the hand ({s.Count})");
+            var s = Inv.Slots[i]; Say(s.Empty ? $"place {i + 1} is empty" : $"{ShownName(s.Id)} in the hand ({s.Count})");
         }
         // the bar's piece back into its place (cold, still in the hand)
         void StowHand()
@@ -606,6 +621,8 @@ namespace GE.Survival.Loop
         // RAID-FIX-1: the word under a thing in the pack: the fire's own word for wood, else the item table's name (never a raw id like machine_scrap)
         public string ShownName(string id)
         {
+            // UI-MEND-1: the recipes say stone
+            if (id == "cobble") return "stone";
             var n = WoodFire.NameOf(id); if (n != id) return n;
             var row = items && items.Table != null ? items.Table.Row(id) : null; return row != null ? row.thing.ToLowerInvariant() : id.Replace('_', ' ');
         }

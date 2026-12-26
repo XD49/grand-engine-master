@@ -210,10 +210,10 @@ namespace GE.Survival.Hud.EditorTools
 
             on = HudParts.PromptPlate;
             yield return P(on, "prompt plate metal", M, M, plate, inside: V(2f, 3f, 5f, 6f));
-            yield return P(HudParts.PromptKey, "prompt key letter", M, M, amber, 22, parent: on);
+            yield return P(HudParts.PromptKey, "prompt key letter", M, M, ink, 22, parent: on);
             yield return P(HudParts.PromptWord, "prompt word", M, M, ink, 24, align: TextAnchor.MiddleLeft, parent: on);
             yield return P(HudParts.PromptHoldPlate, "hold bar metal", M, M, well, inside: V(3f, 2f, 5f, 6f), parent: on);
-            yield return P(HudParts.PromptHold, "hold bar metal", M, M, amber, inside: V(9f, 7f, 11f, 11f), parent: on);
+            yield return P(HudParts.PromptHold, "hold bar metal", M, M, ink, inside: V(9f, 7f, 11f, 11f), parent: on);
 
             // UI-COAL-1, 2_coal_second_dusk_1080p.png: 190 x 38 at 1113, 555; the letters 21 px (the UI Designer, 24 Dec)
             on = HudParts.FirePlate;

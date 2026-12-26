@@ -196,7 +196,7 @@ namespace GE.Survival.FireScene
         bool LetGoDragged()
         {
             var p = Dragged; Dragged = null; p.Carried = false; var mid = (p.A + p.B) * 0.5f; PlaceAt(p, mid, p.B - p.A); if (PitPullM > 0f) PitPull(p);
-            if (p.AnyHot) CaughtAfter[p.Id] = 0f; Say($"let the {p.Name} go"); return true;
+            if (p.AnyHot) CaughtAfter[p.Id] = 0f; return true;
         }
         // CATCH-3 (Lead 12-17: the lying tree must catch dependably, "fire is easy"): a dragged stem let go with an end over a live fire
         // pit slides into the hollow: that end comes to rest on the hot wood there (the nearest burning or ember segment in the pit),

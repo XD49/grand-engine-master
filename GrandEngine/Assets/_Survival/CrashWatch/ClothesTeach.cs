@@ -33,9 +33,9 @@ namespace GE.Survival.CrashWatch
 
         void Update()
         {
-            if (!r) { r = GetComponent<CrashWatchRig>(); one = FindAnyObjectByType<OneRig>(); craft = FindAnyObjectByType<LoopCraft>(); axe = FindAnyObjectByType<WoodAxe>(); fire = FindAnyObjectByType<WoodFireRig>(); }
+            if (!r) { r = GetComponent<CrashWatchRig>(); one = FindAnyObjectByType<OneRig>(); craft = FindAnyObjectByType<LoopCraft>(); bag = FindAnyObjectByType<LoopInventory>(); axe = FindAnyObjectByType<WoodAxe>(); fire = FindAnyObjectByType<WoodFireRig>(); }
             se = CrashWatchSearch.I; var fd = FrozenDead.I;
-            if (!r || !se || !se.Laid || !fd || !fd.settings || !fd.settings.frozen.on || !craft || !craft.settings || !axe || !fire || !one || one.Valley == null || !one.Valley.Player) return;
+            if (!r || !se || !se.Laid || !fd || !fd.settings || !fd.settings.frozen.on || !craft || !craft.settings || !bag || bag.Inv == null || !axe || !fire || !one || one.Valley == null || !one.Valley.Player) return;
             if (!loaded) { loaded = true; Load(fd); }
             int have = fd.ClothHave, price = fd.ClothPrice; var b = craft.TheBench; bool set = b != null && !craft.PlacingBench;
             Marks();
@@ -154,6 +154,11 @@ namespace GE.Survival.CrashWatch
 
         // ---------------- the values, and the short line where he looks ----------------
         void Say(string s, float sec) { if (fire) { mine = s; fire.Say(s, sec); } }
+        // the HUD tells the acts apart by these
+        public const string LayWord = "lay the wood", MakeWord = "make the warm clothes", DragWord = "drag it to the bench";
+        LoopInventory bag;
+        // what BenchSticks takes: the cold stick in the hand, or one from the pack
+        bool Stick() => (fire.Live != null && fire.Live.Kind == "stick" && !fire.Live.AnyHot) || bag.Inv.CountOf("stick") > 0;
         void Fill(FrozenDead fd, int have, int price, LoopCraft.Bench b, bool set, bool enough)
         {
             var N = CraftAsk.Needs; N.Clear(); int coat = FrozenDead.CoatC > 0f ? 1 : 0; CraftAsk.Makes = "clothes"; CraftAsk.Done = FrozenDead.ClothesOn;
@@ -179,9 +184,12 @@ namespace GE.Survival.CrashWatch
             else if (fd.Aimed != null) { V("search", fd.Aimed.At + Vector3.up * 0.3f, Mathf.Clamp01(fd.SearchT / Mathf.Max(0.01f, fd.settings.frozen.searchHoldS))); CraftAsk.LookedAt = Time.time; }
             else if (set && !FrozenDead.ClothesOn && !craft.ListShown && craft.BenchAimed())
             {
-                CraftAsk.LookedAt = Time.time; var at = b.At + Vector3.up * 0.5f; bool wood = fire.Live != null || fire.Hands.Count > 0;
-                if (b.Built) { if (enough) { V("make the warm clothes", at); line = "F: make the warm clothes"; } }
-                else { if (wood) V("lay the wood", at); line = $"the bench: {(craft.SticksBench ? "sticks" : "thin dead wood")} {b.Filled} / {craft.BenchNeed}{(wood ? ", F lays it" : "")}"; }
+                CraftAsk.LookedAt = Time.time; var at = b.At + Vector3.up * 0.5f;
+                // UI-MEND-1: the plate only where F does it: the bench wins the aim (TapF), nothing is dragged, and UseBench takes what he has
+                bool acts = fire.Dragged == null && bag.BenchWins();
+                bool wood = acts && (craft.SticksBench ? Stick() : craft.BenchPiece(fire.Live ?? (fire.Hands.Count > 0 ? fire.Hands[fire.Hands.Count - 1] : null), out _));
+                if (b.Built) { if (enough && acts) V(MakeWord, at); }
+                else { if (wood) V(LayWord, at); line = $"the bench: {(craft.SticksBench ? "sticks" : "thin dead wood")} {b.Filled} / {craft.BenchNeed}"; }
             }
             // the felled tree is too long to carry and heavy in pieces: one drag brings the whole of it, and it is cut by the bench
             if (line.Length == 0 && set && !b.Built && Lying != null && Lying != fire.Dragged && fire.Hands.Count == 0 && !FrozenDead.ClothesOn)
@@ -190,12 +198,16 @@ namespace GE.Survival.CrashWatch
             }
             if (line.Length == 0 && set && !b.Built && hadTree && !FrozenDead.ClothesOn)
             {
-                if (fire.Dragged != null) { if (Flat(fire.Dragged.Mid - b.At).magnitude < 5f) line = "Q lets it go: then the axe cuts it to length for the bench"; }
+                if (fire.Dragged != null) { if (Flat(fire.Dragged.Mid - b.At).magnitude < 5f) line = "the axe cuts it to length for the bench"; }
                 else if (fire.Hands.Count == 0)
                 {   // F takes a long piece only at its end; said while he stands by it, whatever small wood the crosshair is on
                     var me = one.Valley.Player.transform.position; GE.Survival.Fire.WoodPiece stem = null; float bd = 2.5f;
                     foreach (var p in fire.W.Pieces) { if (!fire.DragOnly(p) || p.AnyHot || Flat(p.Mid - treeWas).magnitude > 10f) continue; float d = Flat(p.A + (p.B - p.A) * Mathf.Clamp01(Vector3.Dot(me - p.A, p.B - p.A) / Mathf.Max(0.01f, (p.B - p.A).sqrMagnitude)) - me).magnitude; if (d < bd) { bd = d; stem = p; } }
-                    if (stem != null) { if (fire.Aimed == stem) V("drag it to the bench", Flat(stem.A - me).magnitude < Flat(stem.B - me).magnitude ? stem.A : stem.B); line = "F at its end: drag the whole tree to the bench"; }
+                    if (stem != null)
+                    {
+                        if (fire.Aimed == stem && bag.TakesWood(stem)) V(DragWord, Flat(stem.A - me).magnitude < Flat(stem.B - me).magnitude ? stem.A : stem.B);
+                        else line = "take it by its end: the whole tree goes to the bench";
+                    }
                 }
             }
             if (fire.LastSay != seen) { seen = fire.LastSay; if (seen != mine) quiet = Time.time + 2.5f; } // another line (a refusal, a find) stays up first

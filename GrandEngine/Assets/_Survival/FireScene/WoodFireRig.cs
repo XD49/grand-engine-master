@@ -365,28 +365,63 @@ namespace GE.Survival.FireScene
             if (a && b) return p.S[0].Heat + Hot(p.S[1]) * 0.01f <= p.S[n - 1].Heat + Hot(p.S[n - 2]) * 0.01f ? 0 : 1;
             return a ? 0 : b ? 1 : -1;
         }
+        float FromBody(Vector3 at)
+        {
+            var body = one.Valley.Player.transform.position;
+            return Vector2.Distance(new Vector2(at.x, at.z), new Vector2(body.x, body.z));
+        }
+        // UI-MEND-1: the end he drags by
+        public Vector3 DragEnd => dragByA ? Dragged.A : Dragged.B;
+        // the hand's reach, asked by Take and by the HUD's prompt, so that both agree. For a piece that CanTake allows
+        public bool InReach(WoodPiece p, out string why) => InReach(p, out why, out _);
+        bool InReach(WoodPiece p, out string why, out bool byA)
+        {
+            why = "";
+            byA = true;
+            if (Heavy(p))
+            {
+                // dragged by the end nearest the crosshair (by the cold end if it burns)
+                bool hot = p.AnyHot;
+                byA = hot ? ColdEnd(p) == 0 : Vector3.Distance(p.A, AimPoint) <= Vector3.Distance(p.B, AimPoint);
+                // FIX-PLAY 3: the hand goes to the end, the end never comes to the hand: the aimed end if in reach, else the other one
+                // if that is (not a burning piece's hot end), else walk to it
+                float aimed = FromBody(byA ? p.A : p.B);
+                float other = FromBody(byA ? p.B : p.A);
+                if (aimed <= takeReachM) return true;
+                if (!hot && other <= takeReachM)
+                {
+                    byA = !byA;
+                    return true;
+                }
+                why = $"the {p.Name}'s end is out of reach ({Mathf.Min(aimed, hot ? aimed : other):0.0} m): walk to its end";
+                return false;
+            }
+            if (p.Kg < logReachKg) return true;
+            // FIX-PLAY 3: a log in the arms is taken where the crosshair meets it, within the arms' reach (the hold then brings it the last bit)
+            var ray = one.Valley.Camera.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            GE.Survival.Hold.HoldRig.ClosestRaySegment(ray, p.A, p.B, out _, out var at, out _);
+            float d = FromBody(at);
+            if (d <= logReachM) return true;
+            why = $"the {p.Name} is out of reach ({d:0.0} m): step up to it";
+            return false;
+        }
         public bool Take()
         {
             var p = Aimed; if (!CanTake(p, out var why)) { Say(why); return false; }
             bool hot = p.AnyHot;
+            if (!InReach(p, out var far, out bool byA))
+            {
+                TooFar(far);
+                return false;
+            }
             if (Heavy(p))
             {
                 // dragged by the end nearest the crosshair (by the cold end if it burns)
-                int e = ColdEnd(p); dragByA = hot ? e == 0 : Vector3.Distance(p.A, AimPoint) <= Vector3.Distance(p.B, AimPoint);
-                // FIX-PLAY 3: the hand goes to the end, the end never comes to the hand: the aimed end if in reach, else the other one
-                // if that is (not a burning piece's hot end), else walk to it
-                var body = one.Valley.Player.transform.position; float Reach(Vector3 end) => Vector2.Distance(new Vector2(end.x, end.z), new Vector2(body.x, body.z));
-                float rA = Reach(dragByA ? p.A : p.B), rB = Reach(dragByA ? p.B : p.A);
-                if (rA > takeReachM) { if (!hot && rB <= takeReachM) dragByA = !dragByA; else { TooFar($"the {p.Name}'s end is out of reach ({Mathf.Min(rA, hot ? rA : rB):0.0} m): walk to its end"); return false; } }
-                dragHoldM = Mathf.Max(0.05f, Reach(dragByA ? p.A : p.B)); dragLiftK = 0f; dragBody0 = body;
-                Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Name} by its cold end" : $"took the {p.Name} by one end: drag it, walk into the fire to push it in, Q let go"); return true;
-            }
-            if (p.Kg >= logReachKg)
-            {
-                // FIX-PLAY 3: a log in the arms is taken where the crosshair meets it, within the arms' reach (the hold then brings it the last bit)
-                var ray = one.Valley.Camera.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); GE.Survival.Hold.HoldRig.ClosestRaySegment(ray, p.A, p.B, out _, out var at, out _);
-                var body = one.Valley.Player.transform.position; float d = Vector2.Distance(new Vector2(at.x, at.z), new Vector2(body.x, body.z));
-                if (d > logReachM) { TooFar($"the {p.Name} is out of reach ({d:0.0} m): step up to it"); return false; }
+                dragByA = byA;
+                dragHoldM = Mathf.Max(0.05f, FromBody(dragByA ? p.A : p.B));
+                dragLiftK = 0f;
+                dragBody0 = one.Valley.Player.transform.position;
+                Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Name} by its cold end" : $"took the {p.Name} by one end: drag it, walk into the fire to push it in"); return true;
             }
             return HoldTake(p, hot);
         }

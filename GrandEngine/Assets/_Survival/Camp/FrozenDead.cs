@@ -48,6 +48,8 @@ namespace GE.Survival.Camp
         public int ClothesMade { get; private set; }
         public Body Aimed { get; private set; }
         public float SearchT { get; private set; }
+        // UI-MEND-1: how far the hold on the aimed body is, 0 to 1
+        public float SearchShare => Mathf.Clamp01(SearchT / Mathf.Max(0.01f, S.searchHoldS));
 
         CampRig camp; NightScene ns; WoodFireRig rig; OneRig one; TerrainOne T; GE.Survival.Loop.LoopInventory inv;
         Transform root, wrap; int laidFor = -1; float bankT0; Material dark, searched, snowMat, stone, charred; Mesh lieMesh, sitMesh; System.Random rnd;
@@ -120,9 +122,9 @@ namespace GE.Survival.Camp
             if (moving && (best != Aimed || best == null || !hold)) { moving = false; Searching(Aimed != null ? Aimed.At : me, S.searchHoldS, -1f); }
             if (best != Aimed) SearchT = 0f;
             Aimed = best; if (best == null) return;
-            if (!hold) { SearchT = 0f; if (rig && Time.time >= quietTill) rig.Say("a frozen soldier: hold F to search", 0.3f); return; }
+            if (!hold) { SearchT = 0f; return; } // UI-MEND-1: the HUD's plate says it
             Searching(best.At, S.searchHoldS, Mathf.Clamp01(SearchT / Mathf.Max(0.01f, S.searchHoldS))); moving = true;
-            SearchT += Time.deltaTime; if (rig) rig.Say("searching...", 0.3f);
+            SearchT += Time.deltaTime;
             if (SearchT >= S.searchHoldS) { Searching(best.At, S.searchHoldS, 1f); SearchBody(best); }
         }
         public int SearchBody(Body b)

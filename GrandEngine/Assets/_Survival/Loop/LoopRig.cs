@@ -298,7 +298,7 @@ namespace GE.Survival.Loop
             if (t == null)
             {
                 swingT = 0f; Strikes = 0;
-                if (fresh && Seen == null) { Say("nothing to strike in reach"); LoopSound.Play(LoopSound.Refused, one.Valley.Player.transform.position); } // TIER-0 point 8
+                if (fresh && Seen == null) LoopSound.Play(LoopSound.Refused, one.Valley.Player.transform.position); // TIER-0 point 8
                 HandHint = Seen != null ? $"closer: the {(Thin(Seen) ? TreeWord(Seen) : "tree")} is {SeenM:0.0} m away (reach {settings.reachM:0.0} m)" : "";
                 if (Seen != null && Thin(Seen) && !saidCloser) { saidCloser = true; Say(HandHint); }
                 return;
