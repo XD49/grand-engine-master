@@ -171,12 +171,12 @@ namespace GE.Survival.Loop.EditorTools
 
             if (flickOnly)
             {
-                flickOnly = false; float cyc = DayClock.CycleS(clock.S);
+                flickOnly = false; float cycS = DayClock.CycleS(clock.S);
                 IEnumerator Five(string what)
                 {
                     yield return LookAtFire(); var f0 = Fire(); if (f0 == null) { Debug.Log($"LOOPC FLICK {what}: no fire, not measured"); yield break; }
                     float Sure() { var f = Fire(); if (f == null) return 0f; var sim = rig.LastWhole(f, rig.LastWindAt(f), 7200f); return sim.SureT; }
-                    float d0 = Mathf.Min(Sure(), cyc * 0.95f), c0 = Time.time, asked = -9f, aimed = c0, wLo = 99f, wHi = 0f, kw0 = f0.Kw; bool ran = !clock.Paused; clock.Paused = true; clock.Set(cyc - S.dawnEarlyS - d0); yield return null; c0 = Time.time;
+                    float d0 = Mathf.Min(Sure(), cycS * 0.95f), c0 = Time.time, asked = -9f, aimed = c0, wLo = 99f, wHi = 0f, kw0 = f0.Kw; bool ran = !clock.Paused; clock.Paused = true; clock.Set(cycS - S.dawnEarlyS - d0); yield return null; c0 = Time.time;
                     var x = new List<(float t, float end, bool embers)>(); var turns = new List<string>(); string shown = rig.LastWords; float since = 0f, shortest = 1e9f; int silent = 0, n0 = rig.LastCounts;
                     while (Time.time - c0 < Mathf.Min(300f, d0 - 1f)) // not over the dawn: then the next dawn counts
                     {
