@@ -1,5 +1,7 @@
 # ART-COMPOUND-1, fourth version: a new order for every daughter, a fortress from a seed, and a daughter in three states
 
+**Corrections, 27 Dec, after the Checker's read:** `eye_boss_room_seed12.jpg` in this folder shows a yard, not the boss room. The right picture and the other mends are on the page of the fifth version. Weak point 15 is wrong.
+
 A Blender study. Nothing is in Unity and nothing has been played.
 
 New since the third version:

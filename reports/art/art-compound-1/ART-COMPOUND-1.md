@@ -36,13 +36,22 @@ The fourth version is kept in `v04/`, with its pictures.
 
 **Still open from the fourth version**
 
-14. Crippled looks too much like running from above. The burnt melt house shows no scorch. Only the kind struck by the rebels is drawn, not the starved one.
+14. Crippled looks too much like running from above. The burnt melt house shows no scorch. Only the kind struck by the rebels is drawn, not the starved one. Of the dead, only the beaten kind is drawn, not Systems' tidy one that was shut down with its gates closed. Systems also says half of a crippled one's lamps are dark. On seed 1 of the fourth version 28 of 41 lamps, eyes and ears are out, which is more.
 15. The fortress costs 305,000 to 432,000 triangles merged, mostly its beams. Its walls can be bitten through: the worst place drops 1,088 blocks.
-16. All fortresses share one shape. Lift and drain are not solved. Only an even slope of 35 degrees was tried.
-17. The machine beam is a stand-in rule. Systems has not taken it in.
-18. The low flap and the drain are 1.5 m high, under the 2.4 m rule. Nobody has allowed it.
-19. Lamps, eyes, ears, wagons, gate leaves and frozen machines are stand-ins. Large walls are plain up close.
-20. Coal, crates and her finished part have no route of their own.
+16. In the fortress the melt house is the deepest place on only 6 of 12 seeds. On seeds 2, 5, 8 and 11 it is the watch house, on 4 and 9 the power house. My test accepts that, and I called it milder than it is on the last page.
+17. All fortresses share one shape. Lift and drain are not solved. Only an even slope of 35 degrees was tried.
+18. The machine beam is a stand-in rule. Systems has not taken it in. It also allows two things I had not said: a beam may rest on a wall that another beam carries (25 on fortress seed 1), and 3 of 1,033 beam runs there have one end on nothing and pass as a plain overhang.
+19. The low flap and the drain are 1.5 m high, under the 2.4 m rule. Nobody has allowed it.
+20. Lamps, eyes, ears, wagons, gate leaves and frozen machines are stand-ins. Large walls are plain up close.
+21. Coal, crates and her finished part have no route of their own.
+22. **"Nothing hangs in the air" is true only after a clean-up.** The build first takes away what hangs out too far: 68, 79 and 56 blocks on compound seeds 2, 12 and 22, and 90 to 168 on the fortresses, 110 on fortress seed 1.
+
+## Fog in the pictures
+
+- Eye views of the compound and the inside views: the usual fog of the white day.
+- Every fortress view at eye height, from the front and from below: **half the usual fog.** In the usual fog her top does not show. So her depth is not shown for a normal white day.
+- The fortress from the side, and everything from above: almost no fog.
+- The rows of three variants from outside: about a seventh of the usual fog.
 
 ## The connection rule
 
@@ -113,6 +122,9 @@ Same flat ground, same scale. A man is circled in red. The bar is 100 m.
 
 **Test on seeds 1 to 40:** all 40 end in a layout with no fault. The box round the wall is 240 to 255 m on the long side and 155 to 232 m on the short side. The 40 seeds use 22 of the 27 mixes of variants. After that run I mended the pipe posts, a gap in melt house C and the endless search. Seeds 2, 12, 22 and eleven others passed with these changes in. The other 26 were not run again.
 
+**The boss room** under the melt house on seed 12, with its ceiling on machine beams. The last page showed a yard here by mistake.
+![boss room](eye_boss_room_seed12.jpg)
+
 ## The same station, three daughters
 
 **The loading yard, from the same spot by the rail.** Seed 2, seed 12, seed 22.
@@ -125,7 +137,7 @@ Same flat ground, same scale. A man is circled in red. The bar is 100 m.
 ![melt, seed 12](eye_melt_seed12.jpg)
 ![melt, seed 22](eye_melt_seed22.jpg)
 
-**How the order is picked** has not changed. The rules allow 816 orders. With the variants there are 27 mixes on top.
+**How the order is picked** has not changed. The rules allow 816 orders, not counting which links are yards. Seeds 1 to 40 give 33 different ones as first picked, or 39 when the yards are counted too. With the variants there are 27 mixes on top.
 
 ## One daughter, three states
 
@@ -167,7 +179,7 @@ From below at eye height, seed 1 and then seed 3.
 ![corner, seed 1](fortress_corner.jpg)
 ![corner, seed 3](fortress_corner_seed3.jpg)
 
-At the front, close by. Each step of the walls carries snow, and the top edge now rises and falls.
+At the front, close by, in half the usual fog. Each step of the walls carries snow, and the top edge rises and falls.
 ![front](fortress_front.jpg)
 
 From the side.
@@ -204,7 +216,7 @@ Three seeds from above. Uphill is up.
 
 **Test on seeds 1 to 12:** all 12 end with no fault.
 - Every door is reached on foot, and the boss room is reached.
-- Nothing hangs in the air, and nothing is cut into the hill.
+- Nothing hangs in the air after the clean-up, and nothing is cut into the hill.
 - A stair or a door is thrown again if the next house shows too much. Seed 12 needed new places for its houses as well.
 
 ## How the ground picks the form
