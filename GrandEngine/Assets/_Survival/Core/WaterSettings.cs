@@ -18,6 +18,15 @@ namespace GE.Survival.Core
         [Tooltip("water.out_high_m: and its top is no higher over the water than this, m")] [Range(0.1f, 1.5f)] public float outHighM = 0.6f;
         [Tooltip("water.out_hold_s: he pushes toward it this long and climbs out, s")] [Range(0f, 2f)] public float outHoldS = 0.35f;
 
+        // ICE-CRACK-1: all stand-ins, no row on the sheet yet. Ice under 5 cm is open water (GroundData.MinWalkIce); a shore's ice is 7.5 cm
+        [Header("Thin ice (ICE-CRACK-1)")]
+        [Tooltip("off = thin ice never creaks or breaks")] public bool thinIce = true;
+        [Tooltip("on ice thinner than this it creaks and thin lines show, cm")] [Range(5f, 15f)] public float iceWarnCm = 7.5f;
+        [Tooltip("on ice thinner than this it cracks and then breaks, cm")] [Range(5f, 12f)] public float iceBreakCm = 6f;
+        [Tooltip("from the loud crack to the break, s")] [Range(0.2f, 5f)] public float iceBreakS = 1.2f;
+        [Tooltip("the hole is this wide, m (only ice under the warning thickness goes, and what is right under him)")] [Range(0.5f, 6f)] public float iceHoleM = 2f;
+        [Tooltip("s between two creaks while he walks on it")] [Range(0.2f, 5f)] public float iceCreakS = 0.8f;
+
         static WaterSettings live;
         public static WaterSettings Live { get { if (!live) { live = Resources.Load<WaterSettings>("Water"); if (!live) live = CreateInstance<WaterSettings>(); } return live; } }
         // Play starts without a domain reload: the next Play reads the asset again

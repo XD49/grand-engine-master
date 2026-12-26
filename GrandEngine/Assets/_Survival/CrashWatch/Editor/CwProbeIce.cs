@@ -1,0 +1,100 @@
+using System.Collections;
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.Loop;
+using GE.Survival.Loop.EditorTools;
+using GE.Survival.Move;
+using GE.Survival.Terrain;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.CrashWatch.EditorTools
+{
+    // ICE-CRACK-1, the gate: -cwIce -cwSeed 1. WINDOWED, real keys. FORCED: noon, every start place, warmth 100 at every start, no patrol, 30 frames a game second.
+    //   1. from thick ice toward the open water: no sound on the thick, a creak first, then the crack, 1.2 s later the hole under him; he swims, nothing hurts; he gets out
+    //   2. he turns back at the crack: the ice breaks behind him and he stays dry        3. he does not stop: on over the thin band
+    //   4. he stands in the warning band: it holds        5. the switch off: nothing breaks
+    // Every test has its own place (a hole stays). The places are found in the ground, not written here.
+    public static partial class CwProbe
+    {
+        static bool CwIce => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwIce") >= 0;
+        struct ThinAt { public Vector3 From, Way; public float WarnM, ThinM, OpenM; }
+        static float CmIc(Vector3 p) { GSw.Nearest(p.x, p.z, out int i, out int j); return GSw.HasWater(i, j) && GSw.IceAt(i, j) >= GroundData.MinWalkIce ? GSw.IceAt(i, j) * 100f : -1f; }
+        // a straight way of ice: from over warn + 0.5 cm, thinner and thinner, into open water he must swim in
+        static List<ThinAt> PlacesIc(Vector3 mid, float wide, int want)
+        {
+            var ws = WaterSettings.Live; var all = new List<ThinAt>();
+            for (float x = -wide; x <= wide; x += 0.5f) for (float z = -wide; z <= wide; z += 0.5f)
+            {
+                var q = mid + new Vector3(x, 0f, z); if (!GSw.Contains(q.x, q.z)) continue; float c = CmIc(q); if (c < 5f || c >= ws.iceBreakCm) continue;
+                for (int k = 0; k < 16; k++)
+                {
+                    var o = Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward; if (GSw.WaterDepth((q - o * 0.75f).x, (q - o * 0.75f).z) < 1.5f || GSw.WaterDepth((q - o * 3f).x, (q - o * 3f).z) < 1.5f) continue;
+                    float warn = -1f, thin = -1f, from = -1f, last = c; bool ok = true;
+                    for (float m = 0f; m <= 9f && ok; m += 0.25f)
+                    {
+                        float h = CmIc(q + o * m); if (h < 0f || h < last - 0.15f) { ok = false; break; } last = h;
+                        if (thin < 0f && h >= ws.iceBreakCm) thin = m; if (warn < 0f && h >= ws.iceWarnCm) warn = m; if (warn > 0f && h >= ws.iceWarnCm + 0.5f && m > warn + 1f) { from = m; break; }
+                    }
+                    if (!ok || from < 0f || thin < 0.5f) continue; var a = new ThinAt { From = q + o * from, Way = -o, WarnM = from - warn, ThinM = from - thin, OpenM = from }; bool far = true;
+                    foreach (var b in all) if (Flat(b.From + b.Way * b.OpenM - q).magnitude < 6f) { far = false; break; }
+                    if (far) { all.Add(a); if (all.Count >= want) return all; } break;
+                }
+            }
+            return all;
+        }
+        static string SeenIc(ThinIce t, int c0, int k0, int b0) => $"creaks {t.Creaks - c0}, cracks {t.Cracks - k0}, breaks {t.Breaks - b0}, lines {t.LinesNow}, hole cells drawn {t.HoleQuads}";
+
+        static IEnumerator RunIc()
+        {
+            fails22 = 0; keyLost = 0; yield return Up6(); var r = CrashWatchRig.I;
+            { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed) && Time.time - t < 240f) yield return null; }
+            var wp = WorldPlayer.I; cb30 = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); var act = T.Player.GetComponent<MoveAct>(); pre = $"ice_seed{seed}_"; var ti = T.Ice;
+            Say($"=== ICE-CRACK-1, the gate, seed {T.Seed} ==="); Check22(wp && wp.Rig && act && cb30 && ti, "the world, his body and the thin ice are up"); if (fails22 > 0) { Done(1); yield break; }
+            pw0 = set.patrolAfterWakeS; pa0 = set.patrolAfterAxeS; r.S.patrolAfterWakeS = r.S.patrolAfterAxeS = 1e7f; var ws = WaterSettings.Live;
+            Say($"  the numbers (WaterSettings): warns under {ws.iceWarnCm} cm, breaks under {ws.iceBreakCm} cm after {ws.iceBreakS} s, hole {ws.iceHoleM} m, a creak every {ws.iceCreakS} s");
+            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); Say("  FORCED: 12:00, every start place, warmth 100 at every start, no patrol, 30 frames a game second (all seconds are game time); health is never held");
+            Time.captureFramerate = 30; yield return Seconds(1f); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
+            var cam = T.Camera; var pl = T.Player.transform; var mid = T.Seed == 2 ? new Vector3(-106f, 0f, 12f) : new Vector3(23f, 0f, 52f);
+            yield return PutSw(cam, mid, Vector3.forward); yield return Seconds(2f); watchSw = false; var ps = PlacesIc(mid, 45f, 6);
+            Say($"  places: {ps.Count} straight ways of thinning ice into deep water within 45 m of ({mid.x:0}, {mid.z:0})"); foreach (var a in ps) Say($"     from ({a.From.x:0.0}, {a.From.z:0.0}) {CmIc(a.From):0.0} cm, warns after {a.WarnM:0.0} m, breaks after {a.ThinM:0.0} m, open after {a.OpenM:0.0} m");
+            Check22(ps.Count >= 5, "five places of their own"); if (ps.Count < 5) { watchSw = false; GateInput.End(); Say($"RESULT cwIce seed {T.Seed}: {fails22} RED"); Done(1); yield break; }
+
+            // ===== 1. he walks out and stops at the crack =====
+            {
+                var a = ps[0]; yield return PutSw(cam, a.From, a.Way); int c0 = ti.Creaks, k0 = ti.Cracks, b0 = ti.Breaks; float h0 = cb30.Health, tc = -1f, cmC = 0f, cmK = 0f, tk = -1f, tb = -1f, t0 = Time.time; yield return Seconds(1.5f);
+                Check22(ti.Creaks == c0 && ti.Cracks == k0, $"1: on {CmIc(pl.position):0.0} cm: silent and whole");
+                yield return UntilSw(cam, () => a.Way, 20f, () => { if (tc < 0f && ti.Creaks > c0) { tc = Time.time; cmC = CmIc(pl.position); } if (ti.Cracks > k0) { tk = Time.time; cmK = CmIc(pl.position); return true; } return false; });
+                Say($"  1: a creak on {cmC:0.0} cm, the crack on {cmK:0.0} cm, {tk - tc:0.0} s after the first creak; {SeenIc(ti, c0, k0, b0)}"); Check22(tc > 0f && tk > tc, "1: it creaks first, then it cracks"); Check22(ti.LinesNow > 0, "1: lines under him");
+                float s0 = Time.time; yield return Seconds(0.5f); ViewSw("1_crack", "FORCED: he lets go of W at the crack. 0.5 s after it"); while (ti.Breaks == b0 && Time.time - s0 < 4f) yield return null; tb = Time.time;
+                yield return Seconds(1.5f); ViewSw("1_hole", "1.5 s after the break"); GSw.Nearest(ti.LastHole.x, ti.LastHole.z, out int hi, out int hj);
+                Say($"  1: broke {tb - tk:0.0} s after the crack; {SeenIc(ti, c0, k0, b0)}; {(T.Player.Swimming ? "swimming" : "NOT swimming")}, feet {pl.position.y:0.00}, water {GSw.WaterAt(hi, hj):0.00}, deep {GSw.WaterDepth(pl.position.x, pl.position.z):0.00}; {SeenSw()}; health {h0:0} -> {cb30.Health:0}");
+                Check22(ti.Breaks == b0 + 1 && tb - tk > ws.iceBreakS - 0.1f && tb - tk < ws.iceBreakS + 0.3f, $"1: it breaks {ws.iceBreakS} s after the crack"); Check22(T.Player.Swimming, "1: he is in the water and swims"); Check22(underSw == 0 && camUnderSw == 0 && underIceSw == 0, "1: head and camera never under, never under the ice"); Check22(cb30.Health >= h0 - 0.5f, "1: nothing hurts"); Check22(ti.HoleQuads > 0, "1: the water in the hole is drawn");
+                t0 = Time.time; int b1 = ti.Breaks; yield return UntilSw(cam, () => -a.Way, 30f, () => act.Now == MoveAct.Act.None && !T.Player.Swimming && T.Player.Grounded && CmIc(pl.position) >= ws.iceWarnCm); yield return Seconds(1f);
+                Say($"  1: out after {Time.time - t0:0.0} s on {CmIc(pl.position):0.0} cm; it broke {ti.Breaks - b1} more times on the way"); Check22(!T.Player.Swimming && CmIc(pl.position) >= ws.iceWarnCm, "1: back the way he came, he stands on thick ice"); ViewSw("1_out", "out again, the hole behind him");
+            }
+            // ===== 2. back at the crack =====
+            {
+                var a = ps[1]; yield return PutSw(cam, a.From, a.Way); int c0 = ti.Creaks, k0 = ti.Cracks, b0 = ti.Breaks; yield return UntilSw(cam, () => a.Way, 20f, () => ti.Cracks > k0); var at = pl.position;
+                yield return UntilSw(cam, () => -a.Way, 4f, () => ti.Breaks > b0); yield return Seconds(1f); float d = Flat(ti.LastHole - at).magnitude;
+                Say($"  2: turned at the crack; {SeenIc(ti, c0, k0, b0)}; the hole is {d:0.0} m from the crack, he stands {Flat(pl.position - at).magnitude:0.0} m from it on {CmIc(pl.position):0.0} cm; swam {swamSw} frames"); Check22(ti.Breaks == b0 + 1, "2: it still breaks"); Check22(swamSw == 0 && !T.Player.Swimming, "2: he got off in time and stays dry"); ViewSw("2_got_off", "he turned back at the crack");
+            }
+            // ===== 3. he does not stop =====
+            {
+                var a = ps[2]; yield return PutSw(cam, a.From, a.Way); int c0 = ti.Creaks, k0 = ti.Cracks, b0 = ti.Breaks; float h0 = cb30.Health; yield return UntilSw(cam, () => a.Way, 20f, () => swamSw > 30); yield return Seconds(1.5f);
+                Say($"  3: he walks on; {SeenIc(ti, c0, k0, b0)}; {SeenSw()}; health {h0:0} -> {cb30.Health:0}"); Check22(ti.Cracks > k0 && T.Player.Swimming && underSw == 0 && underIceSw == 0 && cb30.Health >= h0 - 0.5f, "3: it cracks, he ends swimming, never under, no hurt");
+            }
+            // ===== 4. standing in the warning band =====
+            {
+                var a = ps[3]; var at = a.From + a.Way * ((a.WarnM + a.ThinM) * 0.5f); yield return PutSw(cam, at, a.Way); int c0 = ti.Creaks, k0 = ti.Cracks, b0 = ti.Breaks; yield return Seconds(8f);
+                Say($"  4: he stands 8 s on {CmIc(pl.position):0.0} cm; {SeenIc(ti, c0, k0, b0)}"); Check22(CmIc(pl.position) >= ws.iceBreakCm && CmIc(pl.position) < ws.iceWarnCm, "4: he stands in the warning band"); Check22(ti.Creaks > c0 && ti.Breaks == b0 && ti.Cracks == k0, "4: it creaks and holds"); ViewSw("4_creak", "standing on ice that warns");
+            }
+            // ===== 5. the switch =====
+            {
+                ws.thinIce = false; var a = ps[4]; var at = a.From + a.Way * ((a.ThinM + a.OpenM) * 0.5f); yield return PutSw(cam, at, a.Way); int c0 = ti.Creaks, k0 = ti.Cracks, b0 = ti.Breaks; yield return Seconds(4f);
+                Say($"  5: FORCED: thinIce off: 4 s on {CmIc(pl.position):0.0} cm; {SeenIc(ti, c0, k0, b0)}"); Check22(CmIc(pl.position) > 0f && CmIc(pl.position) < ws.iceBreakCm && ti.Creaks == c0 && ti.Cracks == k0 && ti.Breaks == b0, "5: switched off, thin ice holds as before"); ws.thinIce = true;
+            }
+            watchSw = false; GateInput.End(); Say($"  the gate's own: W pressed again {keyLost} times"); Say($"RESULT cwIce seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " RED")}"); Done(fails22 == 0 ? 0 : 1);
+        }
+    }
+}

@@ -250,6 +250,12 @@ namespace GE.Survival.Core
         public IReadOnlyDictionary<int, CellEdit> Edits => view;
         public void ChangeGround(int i, int j, float delta) => EditGround(i, j, e => { e.Ground += delta; return e; });
         public void ChangeSnow(int i, int j, float delta) => AddSnow(i, j, delta);
+        /// <summary>ICE-CRACK-1: goes up whenever the changed ice in the window may be other than before (who draws the holes looks at it)</summary>
+        public int IceVersion { get; private set; }
+        /// <summary>The points whose ice somebody took (the holes among them)</summary>
+        public void IceTaken(List<UnityEngine.Vector2Int> into) { into.Clear(); foreach (var kv in groundEdits) if (kv.Value.Ice < 0f) into.Add(new UnityEngine.Vector2Int(kv.Key % Nx, kv.Key / Nx)); }
+        /// <summary>The water's level at the nearest point, NoWater = none</summary>
+        public float WaterAtPoint(UnityEngine.Vector3 p) { Nearest(p.x, p.z, out int i, out int j); return WaterAt(i, j); }
         public void ChangeIce(int i, int j, float delta) => EditGround(i, j, e => { e.Ice += delta; return e; });
         // more or less of the snow here packed (the snow depth stays): packed is taken from / given back to the loose part
         public void ChangePacked(int i, int j, float delta)
@@ -267,7 +273,7 @@ namespace GE.Survival.Core
             if (!InRange(i, j)) return;
             int n = Index(i, j);
             var ge = new CellEdit { Ground = e.Ground, Ice = e.Ice };
-            if (ge.IsEmpty) groundEdits.Remove(n); else groundEdits[n] = ge;
+            IceVersion++; if (ge.IsEmpty) groundEdits.Remove(n); else groundEdits[n] = ge;
             float total = Mathf.Max(0f, snowGen[n] + e.Snow), p = Mathf.Clamp(e.Snow == 0f && e.Packed == 0f ? packedGen[n] : e.Packed, 0f, total); // no snow edit: the generated packed base
             packed[n] = p; loose[n] = total - p;
             CellChanged?.Invoke(i, j);
@@ -275,7 +281,7 @@ namespace GE.Survival.Core
         // back to what the generator made (O(grid): Play start, tests)
         public void ClearEdits()
         {
-            var keys = new List<int>(groundEdits.Keys); groundEdits.Clear();
+            var keys = new List<int>(groundEdits.Keys); groundEdits.Clear(); IceVersion++;
             var hit = new HashSet<int>(keys);
             for (int n = 0; n < loose.Length; n++)
                 if (packed[n] != packedGen[n] || loose[n] != snowGen[n] - packedGen[n]) { loose[n] = snowGen[n] - packedGen[n]; packed[n] = packedGen[n]; hit.Add(n); }
@@ -284,7 +290,7 @@ namespace GE.Survival.Core
         void EditGround(int i, int j, Func<CellEdit, CellEdit> f)
         {
             if (!InRange(i, j)) return;
-            int n = Index(i, j); groundEdits.TryGetValue(n, out var e); e = f(e); e.Snow = 0f; e.Packed = 0f;
+            int n = Index(i, j); groundEdits.TryGetValue(n, out var e); float ice0 = e.Ice; e = f(e); if (e.Ice != ice0) IceVersion++; e.Snow = 0f; e.Packed = 0f;
             if (e.IsEmpty) groundEdits.Remove(n); else groundEdits[n] = e;
             CellChanged?.Invoke(i, j);
         }
@@ -338,7 +344,7 @@ namespace GE.Survival.Core
                     int i = kv.Key % Nx - di, j = kv.Key / Nx - dj;
                     if (InRange(i, j)) moved.Add(new KeyValuePair<int, CellEdit>(Index(i, j), kv.Value));
                 }
-                groundEdits.Clear(); foreach (var kv in moved) groundEdits[kv.Key] = kv.Value;
+                groundEdits.Clear(); IceVersion++; foreach (var kv in moved) groundEdits[kv.Key] = kv.Value;
             }
             Origin += new Vector2(di * Cell, dj * Cell);
             ShiftCoreMs += MsSince(ts0); long ts1 = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -469,7 +475,7 @@ namespace GE.Survival.Core
                 int gi = i0 + i, gj = j0 + j; if (!InRange(gi, gj)) continue;
                 int n = Index(gi, gj), k = j * p.W + i;
                 if (p.Loose != null) { loose[n] = p.Loose[k]; packed[n] = p.Packed[k]; }
-                if (p.GroundEdits.TryGetValue(k, out var e)) groundEdits[n] = e; else groundEdits.Remove(n);
+                if (p.GroundEdits.TryGetValue(k, out var e)) { groundEdits[n] = e; if (e.Ice != 0f) IceVersion++; } else groundEdits.Remove(n);
                 if (p.Water != null) water[n] = p.Water[k];
             }
             ImportCoreMs += MsSince(ts0); long ts1 = System.Diagnostics.Stopwatch.GetTimestamp();

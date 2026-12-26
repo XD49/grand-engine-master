@@ -48,6 +48,18 @@ namespace GE.Survival.Core.Tests
             Assert.IsTrue(d.WaterLevel(3.7f, 2.5f, out float edge)); Assert.AreEqual(4f, edge, 1e-4f, "at the ice edge");
         }
 
+        // ICE-CRACK-1: a hole in the ice goes with the window, out with its page and back, and whoever draws the holes is told
+        [Test] public void AHoleInTheIceComesBack()
+        {
+            var d = new GroundData(Vector2.zero, N, N, 0.5f); var open = new System.Collections.Generic.List<Vector2Int>();
+            void Make() { for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { d.SetGenerated(i, j, 1f, 0.05f, GroundKind.Ice, 0.06f); d.SetWater(i, j, 4f); } }
+            Make(); int v = d.IceVersion; d.IceTaken(open); Assert.AreEqual(0, open.Count); d.ChangeGround(1, 1, 0.1f); Assert.AreEqual(v, d.IceVersion, "digging is not the ice's");
+            Assert.AreEqual(0f, d.WaterDepthAt(2, 2)); d.ChangeIce(2, 2, -d.IceAt(2, 2)); Assert.AreEqual(3f, d.WaterDepthAt(2, 2), 1e-5f, "open water"); Assert.Greater(d.IceVersion, v);
+            d.IceTaken(open); Assert.AreEqual(1, open.Count); Assert.AreEqual(new Vector2Int(2, 2), open[0]);
+            var page = d.ExportPage(0, 0, 4, 4); d.Shift(8, 0); d.IceTaken(open); Assert.AreEqual(0, open.Count, "gone with its page"); d.Shift(-8, 0); Make(); v = d.IceVersion; d.ImportPage(page, 0, 0);
+            Assert.Greater(d.IceVersion, v); d.IceTaken(open); Assert.AreEqual(1, open.Count, "back"); Assert.AreEqual(3f, d.WaterDepthAt(2, 2), 1e-5f);
+        }
+
         [Test] public void PageCarriesChangesOutAndBack()
         {
             var d = Window(0, 0);
