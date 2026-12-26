@@ -278,6 +278,28 @@ The words show only behind F12. This page replaces the one the Checker read at 8
 
    No kind of laying that lasted before failed after, except that one on the slope and those whose logs lay wide apart from the start.
 
+   **READ THIS FIRST: THE NIGHT IS 600 s (corrected 12-27, the Checker found it).** `OneDaySettings`: 20 min of day, 10 min of night. This page took a whole night as
+   370 s. That was the time from dark to dawn in my crash walks, and the crash starts at 20:00, inside the night. A fire laid just after dawn has up to 1800 s to the next one.
+   The three tables below also hold dawn at the same distance while the fire burns; in play it comes nearer. **They stay as a record; go by this one.** The same 20 calm
+   fires, dawn at one fixed moment after the laying, the words kept as the code keeps them (`facts/night.py`, `facts/night.txt`; the Checker counted the same on its own):
+
+   | dawn after the laying | plain count alone: wrong yes | three states: wrong yes | wrong no | "too soon to tell" |
+   |---|---|---|---|---|
+   | 370 s | 0 | 0 | 66 of 1354, one fire | never |
+   | 450 s | 0 | 0 | 69 of 1454, one fire | never |
+   | 500 s | 0 | 0 | 69 of 1534, one fire | never |
+   | 550 s (the crash, 20:00) | 0 | 0 | 69 of 1594, one fire | never; with the ruled margin 13 of 20 fires, in most to about 2.5 min |
+   | 600 s (laid at nightfall) | 0 | 0 | 107 of 1654, 3 fires | 14 of 20 fires, to about 5 min |
+   | 700 s | 60, one fire | 0 | 19 of 1787 | 14 of 20, 4 to 5 min |
+   | 1200 s | 60, one fire | 0 | 45 of 2111 | 14 of 20, 4 to 5 min |
+   | 1800 s (laid at dawn) | 60, one fire | 0 | 11 of 2146 | 15 of 20, 4 to 5 min |
+
+   Flat 15 s margin, as the game now; the ruled 10 % changes the 550 s row as told, and the wrong no at 1200 s to 60.
+   - **A fire laid at nightfall says "too soon" for the first 5 of the night's 10 minutes, in 14 of 20.** All of those fires did last. It is not "by day only", as this page said.
+   - On the crash night the guard and the third state do nothing with the margin the game has now, and nothing was wrong there without them.
+   - What they guard against is one fire, the slope fire, and only with dawn 700 s or more off (none short at 600 s).
+   - "The sticks burn" is still the first 330 s, so "to about 5 min" is mostly that number. The next runs write the game's own test at each count.
+
    **IS THE GUARD STILL NEEDED? (Lead: "measure again how often A's gloomy five minutes are wrong"; `facts/guard_worked_out.txt`.)** A = no "Lasts the night" while the sticks under the logs burn (330 s), then only if the count also holds with the logs 12 cm apart. Worked out from the 20 fires with the mend, not built. A yes here is the count x 0.92 against dawn plus 15 s.
 
    | dawn in | plain count: wrong yes / wrong no | A: wrong yes / wrong no in the first 330 s |
@@ -287,9 +309,9 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    | 600 s | 56, all in the slope fire / 25 of 2148 | 0 / 1171 of 1294 |
    | 1200 s | 60, the same fire / 35 of 2116 | 0 / 1144 of 1294 |
 
-   In the game a night is about 370 s long, from nightfall near 180 s to dawn near 550. The sticks and the outsides of the logs alone burn over 600 s, so every one of the 31 fires here outlasted a whole night, also those whose logs parted. For this night A would be wrong almost every time, in all 20 fires, and guard against nothing that happened. Before the mend the plain count was wrong once in 1119 at 370 s. A milder guard (while the sticks burn, a yes only if the count also holds with the logs 30 cm apart; after that the plain count) gives no wrong yes at any of the four lengths, and at 370 s a wrong no in 160 of 1294.
+   (Wrong, see above: the night is 600 s.) In the game a night is about 370 s long, from nightfall near 180 s to dawn near 550. The sticks and the outsides of the logs alone burn over 600 s, so every one of the 31 fires here outlasted a whole night, also those whose logs parted. For this night A would be wrong almost every time, in all 20 fires, and guard against nothing that happened. Before the mend the plain count was wrong once in 1119 at 370 s. A milder guard (while the sticks burn, a yes only if the count also holds with the logs 30 cm apart; after that the plain count) gives no wrong yes at any of the four lengths, and at 370 s a wrong no in 160 of 1294.
    If the night is ever made longer than about 10 min this must be read again.
-   **Corrected 12-27 (the Checker): that is only for a fire laid at nightfall.** Laid by day, dawn can be up to about 550 s off, and there the plain count is wrong too. All lengths, with the ruled margin (10 % of the time to dawn, at least 15 s) in place of the flat 15 s (`facts/guard_table_2.txt`); 20 fires with the log mend, wrong no in the first 330 s of 1294 counts:
+   **Corrected 12-27 (the Checker): that is only for a fire laid at nightfall.** Laid by day, dawn can be up to about 550 s off (wrong: up to 1800 s), and there the plain count is wrong too. All lengths, with the ruled margin (10 % of the time to dawn, at least 15 s) in place of the flat 15 s (`facts/guard_table_2.txt`); 20 fires with the log mend, wrong no in the first 330 s of 1294 counts:
 
    | dawn in | plain: wrong yes / wrong no | A: wrong yes / wrong no | the milder guard: wrong yes / wrong no |
    |---|---|---|---|
@@ -320,14 +342,14 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    | 550 s | ruled | 0 | 33 / 7 | 860 (66 %) | 40 % |
 
    **Weak points.**
-   - By day two of three counts while the sticks burn say "not known yet": up to about five minutes after each laying with sticks. Most of those fires did last: of the 860 at 550 s the fire fell short in 39, all the slope fire.
+   - (Not by day only, see READ THIS FIRST.) Two of three counts while the sticks burn say "not known yet": up to about five minutes after each laying with sticks. Most of those fires did last: of the 860 at 550 s the fire fell short in 39, all the slope fire.
    - The wrong no that is left comes from the plain count itself, not from the guard: 33 to 66 of 1294.
    - "The sticks burn" is taken as the first 330 s here; the game asks for a burning stick. The same calm fires as before, with the log mend b153983fe; no wind, no four logs, no 47 cm fire yet.
    - Out of "too soon to tell" a yes needs the whole margin past dawn, as after a no. So at the very edge it can go from "too soon" to no though the count had not changed.
    - The fire-status gate knows only yes and no: where it waits for the one and the fire says "too soon", it will be red. Not run, not mended.
 
    **THE GUARD, AS RULED: THE MILDER ONE, NOT A (the Lead's reversible pick, 12-26; the director's to judge). BUILT, NOT RUN YET.** While a stick still burns at a fire with two logs or more, "Lasts the night" also needs a second count, with the wood 30 cm further apart, to reach dawn. After that the plain count alone.
-   - **It will sometimes say no at a fire that lasts.** Worked out from the 20 calm fires, with the flat 15 s the game has now: laid at nightfall (dawn in 370 s) a wrong no in 160 of 1294 counts in the first 330 s after the laying, and 1 more in all the counts after; laid by day (550 s) in 854 of 1294. A wrong yes: none in these 20. A wrong no costs him a log, a wrong yes the night.
+   - **It will sometimes say no at a fire that lasts.** Worked out from the 20 calm fires, with the flat 15 s the game has now: (before the third state, and with the wrong night; see READ THIS FIRST) with dawn in 370 s a wrong no in 160 of 1294 counts in the first 330 s after the laying, and 1 more in all the counts after; with dawn in 550 s in 854 of 1294. A wrong yes: none in these 20. A wrong no costs him a log, a wrong yes the night.
    - **Built a little differently from what was worked out.** The table takes "the first 330 s"; the game cannot know when he laid the wood, so it asks whether a stick (wood under 5 cm) burns there now. A stick laid on later turns the guard on again, also when it lies on top and holds nothing up. That errs to the no. The table must be read again with this rule: the gate now writes at each count whether the guard was on.
    - **A stick still cold does not turn it on**, though it may burn away under a log later. Not measured.
    - A fire without two logs (branches alone, as in the hull) has the plain count as before. So the red fire at the hull's mouth is not helped by this.
