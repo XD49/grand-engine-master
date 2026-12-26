@@ -72,11 +72,11 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    |---|---|---|---|
    | wood laid at 256 s | blizzard all through | 120 of 120 / 121 of 121 / 120 of 120 | 256 / 120 s, 257 / 121 s, 259 / 120 s |
    | at 681 s | by day, 0.2 cm/h | 198 of 390 / 199 of 387 / 198 of 403 | 415 / 391 s, 414 / 390 s, 429 / 404 s |
-   | at 426 s | blizzard, then day | 0 / 0 / 0 | too SHORT: 118 / 164 s in all three, exact in the last 65 s |
+   | at 426 s | blizzard, then day | 0 / 0 / 0 | no measure until dawn: a count stops once it is past dawn (93 s away). After dawn exact: 64 / 64 s |
    The first burn (wood at 50 s, calm until its last minute) has an end that can be measured in walk 1 only: 0 of 158 too long.
    - In the blizzard the last branch lost its flames with 27 to 43 % of its wood left (burnt down, a part stops at 15 %), in all three walks. Cover 0, quench 0, wet 0, no roof: snow lying over the wood is ruled out there.
    - By day the count is about 25 s too long all the way down, so its share passes 10 % only near the end. The last branch, alone, went out with 21 % left.
-   - Falling snow is the likely cause of both, not proved: the same walks with the mend must show it. The count that is 46 s too short is not explained (the safe side).
+   - Falling snow is the likely cause of both, not proved: the same walks with the mend must show it.
    - **What the snow takes** (worked out from the logs with the fire's own formula): blizzard 0.27 kW of 4.04 kW, 7 %, at most 0.66 kW; by day 0.02 of 1.75 kW, 1 %. The same in all three walks. No part was ever under a roof.
    - The logs here have every second's line and every count; the wood part by part only each fifth second.
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
