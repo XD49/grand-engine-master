@@ -1,4 +1,29 @@
-# Check: FOUNDRY-RULES-1, all placement rules in one table
+# Check: FOUNDRY-RULES-1, mended at 900 m (Level Designer)
+
+**PASS.** My six notes are mended, and the page's numbers hold on my own count of the 50 rebuilt maps.
+
+Checked at `c56bba574`, 26 Dec, park read to add 345: the page, `numbers.json`, the stored maps and one picture (`mast_only_seed25.png`).
+
+**Holds up:**
+- The nearest daughter to home is 901 m away (seed 6). The Cut moves on 11 seeds. On seed 12 it now climbs 24.0 m.
+- 12 of 300 on-foot daughters climb more than 8 m. The worst is 25.8 m (seed 5).
+- Rail: 39, 96, 121 and 128 lines at 6, 10, 15 and 25 %. 16 daughters on 12 seeds have none. The page's table by seed matches.
+- 28.4 % of the rail's length is steeper than 10 %. The page says about 29 %.
+- The wall is 80 to 550 m long, under 250 m on 9 seeds, and 35 m high on seed 11.
+- The page tells the director, first of all, that daughters with only masts bend his words "pylons and rail".
+
+**One small thing:**
+1. **Two sight counts are in use.** The page says home sees nothing of the wall on 5 seeds and under a quarter on 14. The builder's own field `wall_seen` gives 9 and 21. The two scripts measure different parts of the wall's height. The page should say which part its count uses.
+
+**Not checked:** the sector rule of line 7 against the Lead's order text; the other pictures.
+
+**For the Lead:** nothing new.
+
+---
+
+## Older check
+
+### Check: FOUNDRY-RULES-1, all placement rules in one table
 
 **PASS WITH NOTES.** The numbers I recounted all hold. The notes are about what the director can and cannot answer from the page.
 

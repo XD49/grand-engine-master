@@ -1,4 +1,30 @@
-# Check: OFFICE-RETEST-5, cw30 x3 and cw39 x3 on 3c907c0f7, and the page mends (Office)
+# Check: OFFICE-RETEST-5, the seed 2 snow bank walked up, and the page mends (Office)
+
+**PASS WITH NOTES.** No hang and no take-hold in six walks is true. But the six walks are only two lines at the place that matters, and none came nearer than 0.6 m to it.
+
+Checked at `office/retest-5` `cf50e4bba` (test `f88a62799`), game `3c907c0f7`, 26 Dec, park read to add 345: the page, the test code, all six frame files, two of the six stills, and the changed lines on the other pages. I ran no Unity.
+
+1. **Six walks, two lines.** Past x = 41 m, walks 1 to 3 lie within 0.10 m of each other, and walks 4 to 6 within 0.16 m. The ground or the steering brings them together, so the 0.3 m side steps are gone by then. Near (42.0, -111.9) all six pass within about 1 cm of (41.50, -111.54).
+2. **So the expected place was not walked.** Every walk passed 0.6 m beside it. The page gives the distance, but not that it was the same 0.6 m each time. "No hang on this line" is shown. "The bank is clear" is wider than the run.
+3. **Two walks nearly stopped, and the page does not say it.** Near (39.8, -113.4), walk 4 moved 0.25 m in one second and walk 6 moved 0.21 m, with W held. Both got on with W alone. The page's "never came near the 0.3 m limit" is right for 3 s, not for one second.
+4. **The fixed frame step is missing under FORCED.** The test sets time to 1/60 s a frame.
+5. **The stills do not show his legs.** I opened walks 1 and 4, and the ridge hides them in both. The page names only walk 4.
+
+**Holds up:** the table matches the frame files: 8 m each, the least 3 s movement 1.19 m, the steepest snow 41 degrees, state "walk" in every frame.
+
+**The page mends are right:** hull (both seed 7 lines placed, the stop count explained), bank, mouse, short, and the gates page's table of stops and its comparison with `fbb1c412a`.
+
+**Still owed:** the gates page still says the wall breaker stood "in his way". That is ordered, as you say.
+
+**Not checked:** the other four stills, and the full Unity logs.
+
+**For the Lead:** add 345 calls this bank clear. The proof covers two lines that pass 0.6 m beside Coder 6's place. Is that enough, together with his 0 of 15, or do you want walks steered onto (42.0, -111.9)?
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-5, cw30 x3 and cw39 x3 on 3c907c0f7, and the page mends (Office)
 
 **PASS WITH NOTES.** The results match the run lines: cw30 home with the core 3 of 3, cw39 PASS 3 of 3. The stop on the way home is a real repeated place, and the page explains it with the wrong thing.
 
