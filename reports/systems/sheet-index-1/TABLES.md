@@ -465,7 +465,7 @@ Made by `build.py` from `index.py`. Do not edit by hand.
 | `raise.siege1_start` | tab | Sleeper siege, tier 1: starts at level | 1 | level | RAID-CURVE-2.md | STAND-IN, Systems' | Systems' stand-in from the page | no |
 | `raise.siege2_start` | tab | Sleeper siege, tier 2: starts at level | 3 | level | RAID-CURVE-2.md | STAND-IN, Systems' | His example was that a later siege can start at 3. Which tier is Systems' | no |
 | `raise.daughter_start` | tab | Entering a running daughter foundry: starts at level | 4 | level | SYS-DAUGHTER-1.md | STAND-IN, Systems' | A big raid at once is decided, memory/story-holy-foundry. That it is level 4 is Systems' | no |
-| `raise.explore_start` | tab | Exploring: starts at level | 1 | level | RAID-CURVE-2.md | DECIDED | It starts at 1 and climbs the normal curve, DECISIONS (26 Dec) and memory/attention-follows-progress | no |
+| `raise.explore_start` | tab | Exploring: starts at level | 1 | level | RAID-CURVE-2.md | DECIDED | It starts at 1 and climbs the normal curve, 25 Dec, memory/raid-never-ends-escape-gym | no |
 | `raise.siege3_start` | tab | Sleeper siege, tier 3: starts at level |  | level | RAID-CURVE-2.md | MISSING | Empty on the sheet | no |
 | `raise.factory_start` | tab | A running factory at home: starts at level |  | level | RAID-CURVE-2.md | MISSING | Empty on the sheet | no |
 | `raise.shoot_start` | tab | Shooting a lot: starts at level |  | level | RAID-CURVE-2.md | MISSING | Empty on the sheet | no |
@@ -499,7 +499,7 @@ Made by `build.py` from `index.py`. Do not edit by hand.
 | `watch.shot_holds_s` | new | A shot stops attention falling for | 5 | seconds | SYS-WATCH-1.md | STAND-IN, Systems' | First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS | no |
 | `raid.leave_s` | new | Machines with nobody in reach leave after | 90 | seconds | SYS-WATCH-1.md | STAND-IN, Systems' | On the Watcher page he approved, in the code. No word of his about this number | yes |
 | `flash.stun_s` | new | A flashbang stuns machines for | 2 | seconds | SYS-WATCH-1.md | DECIDED | 'The flash stuns everyone 2 s', memory/flashbang-escape-idea | no |
-| `watch.sight_m` | new | While he is watched, he sees about | 60 | m | memory note only | DECIDED | A try behind a switch, his to tune, memory/raid-fog-brute-drops | no |
+| `watch.sight_m` | new | While he is watched, he sees about | 60 | m | memory note only | DECIDED | A try behind a switch, his to tune, memory/raid-fog-brute-drops. Built on the branch survival/raidlight-1, not joined | no |
 
 ## Attention
 

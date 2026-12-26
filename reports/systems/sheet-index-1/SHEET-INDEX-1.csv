@@ -373,7 +373,7 @@ Raid curve,raid.ring2_charger_every,tab,Ring 2: the charger comes with every ...
 Raid curve,raise.siege1_start,tab,"Sleeper siege, tier 1: starts at level",1,level,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
 Raid curve,raise.siege2_start,tab,"Sleeper siege, tier 2: starts at level",3,level,raid-tables-1/RAID-CURVE-2.md,"STAND-IN, Systems'",His example was that a later siege can start at 3. Which tier is Systems',no
 Raid curve,raise.daughter_start,tab,Entering a running daughter foundry: starts at level,4,level,sys-daughter-1/SYS-DAUGHTER-1.md,"STAND-IN, Systems'","A big raid at once is decided, memory/story-holy-foundry. That it is level 4 is Systems'",no
-Raid curve,raise.explore_start,tab,Exploring: starts at level,1,level,raid-tables-1/RAID-CURVE-2.md,DECIDED,"It starts at 1 and climbs the normal curve, DECISIONS (26 Dec) and memory/attention-follows-progress",no
+Raid curve,raise.explore_start,tab,Exploring: starts at level,1,level,raid-tables-1/RAID-CURVE-2.md,DECIDED,"It starts at 1 and climbs the normal curve, 25 Dec, memory/raid-never-ends-escape-gym",no
 Raid curve,raise.siege3_start,tab,"Sleeper siege, tier 3: starts at level",,level,raid-tables-1/RAID-CURVE-2.md,MISSING,Empty on the sheet,no
 Raid curve,raise.factory_start,tab,A running factory at home: starts at level,,level,raid-tables-1/RAID-CURVE-2.md,MISSING,Empty on the sheet,no
 Raid curve,raise.shoot_start,tab,Shooting a lot: starts at level,,level,raid-tables-1/RAID-CURVE-2.md,MISSING,Empty on the sheet,no
@@ -402,7 +402,7 @@ Watcher,scout.raid_machines,new,Raid a scout calls on his home: machines,14,mach
 Watcher,watch.shot_holds_s,new,A shot stops attention falling for,5,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","First numbers on the page he approved. A scout may bring a raid, never on night 1: decided, DECISIONS",no
 Watcher,raid.leave_s,new,Machines with nobody in reach leave after,90,seconds,sys-watch-1/SYS-WATCH-1.md,"STAND-IN, Systems'","On the Watcher page he approved, in the code. No word of his about this number",yes
 Watcher,flash.stun_s,new,A flashbang stuns machines for,2,seconds,sys-watch-1/SYS-WATCH-1.md,DECIDED,"'The flash stuns everyone 2 s', memory/flashbang-escape-idea",no
-Watcher,watch.sight_m,new,"While he is watched, he sees about",60,m,memory note only,DECIDED,"A try behind a switch, his to tune, memory/raid-fog-brute-drops",no
+Watcher,watch.sight_m,new,"While he is watched, he sees about",60,m,memory note only,DECIDED,"A try behind a switch, his to tune, memory/raid-fog-brute-drops. Built on the branch survival/raidlight-1, not joined",no
 Attention,att.explore,tab,"Walking in the open, away from home",2,each minute,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
 Attention,att.shoot,tab,"A shot, while no raid runs",0.5,each shot,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no
 Attention,att.push,tab,Going into a farther ring for the first time,10,once for a ring,raid-tables-1/ATTENTION-1.md,"STAND-IN, Systems'",Systems' stand-in from the page,no

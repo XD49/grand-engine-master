@@ -92,7 +92,7 @@ for (n,c),v in P.STAND.items():
         s,w,u={2:("from_m","starts this far from the start","m"),3:("small","the small machine comes (1 yes)",""),4:("big_after","small machines for each big one","machines"),5:("charger_every","the charger comes with every ... wave","wave")}[c]; d=(n,c) in P.DECIDED
         add("Raid curve",f"{n}_{s}",f"Ring {n[-1]}: {w}",v,u,RCP,DEC if d else SYST,"'One off that come in every 5 small swarm', memory/raid-fog-brute-drops" if d else STC,name="tab",game="no",tok=False)
     else: add("Raid curve",f"{n}_start",{"raise.siege1":"Sleeper siege, tier 1: starts at level","raise.siege2":"Sleeper siege, tier 2: starts at level","raise.daughter":"Entering a running daughter foundry: starts at level"}[n],v,"level",RCP if n!="raise.daughter" else "sys-daughter-1/SYS-DAUGHTER-1.md",SYST,"A big raid at once is decided, memory/story-holy-foundry. That it is level 4 is Systems'" if n=="raise.daughter" else "His example was that a later siege can start at 3. Which tier is Systems'" if n=="raise.siege2" else STC,name="tab",game="no",tok=False)
-add("Raid curve","raise.explore_start","Exploring: starts at level",1,"level",RCP,DEC,"It starts at 1 and climbs the normal curve, DECISIONS (26 Dec) and memory/attention-follows-progress",name="tab",game="no",tok=False)
+add("Raid curve","raise.explore_start","Exploring: starts at level",1,"level",RCP,DEC,"It starts at 1 and climbs the normal curve, 25 Dec, memory/raid-never-ends-escape-gym",name="tab",game="no",tok=False)
 for k,w in [("raise.siege3_start","Sleeper siege, tier 3: starts at level"),("raise.factory_start","A running factory at home: starts at level"),("raise.shoot_start","Shooting a lot: starts at level")]: add("Raid curve",k,w,"","level",RCP,MISS,"Empty on the sheet",name="tab",game="no")
 for k,w in [("raid.siege3_pace","Tier 3 and up: how fast the waves speed up while the core thaws"),("raid.ring3_from_m","Ring 3 and farther: where each starts, and what comes there")]: add("Raid curve",k,w,"","",RCP,MISS,"Nobody has put a number on it",game="no")
 # attention and the dead
@@ -211,7 +211,7 @@ add("World","height.wind_most_x","Today's rule: the wind grows to at most",2,"ti
 EV="sys-env-1/SYS-ENV-1.md"; RW="memory/realistic-world-free-player"
 add("States","stone.big_health","A big falling stone takes",60,"health",EV,DEC,"60 of 100, "+RW,game="no"); add("States","oil.can_l","The oil can holds",10,"litres",EV,DEC,RW,game="no",tok=False)
 add("Enemies","swarm.climb_m","Machines climb over a wall up to",1.5,"m","code only",DEC,"'Left loose for now', DECISIONS and memory/enemy-must-be-aggressive",game="yes",frm=g("Swarm/SwarmRig.cs","climbWallM"))
-add("Watcher","watch.sight_m","While he is watched, he sees about",60,"m","code only",DEC,"A try behind a switch, his to tune, memory/raid-fog-brute-drops",game="no"); T[-1]["page"]="memory note only"
+add("Watcher","watch.sight_m","While he is watched, he sees about",60,"m","code only",DEC,"A try behind a switch, his to tune, memory/raid-fog-brute-drops. Built on the branch survival/raidlight-1, not joined",game="no"); T[-1]["page"]="memory note only"
 # falls, movement he has decided
 add("Player","fall.at_2m","A fall of 2 m takes",10,"health","(memory)",DEC,fd,game="yes",tok=False,frm=g("Move/MoveSettings.cs","hurtAt2M")); T[-1]["page"]="memory note only"
 add("Player","fall.per_m","Each metre more takes",10,"health","(memory)",LEAD,"DECISIONS names it the Lead's number",game="yes",tok=False,frm=g("Move/MoveSettings.cs","hurtPerM")); T[-1]["page"]="memory note only"

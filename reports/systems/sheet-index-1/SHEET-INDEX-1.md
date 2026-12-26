@@ -86,7 +86,7 @@ Each row has a table, key, value, unit, source page and mark. Four more columns 
 | Rifle magazines he can carry | Decided: no cap, 6 in a place | The sheet: 6 in all, and 'not built'. It is built | No cap. The row `rifle.most_spare` goes |
 | Magazines at the sleeper | The sheet and the game: box of 10 | A case stops filling him at 6 | Both. They are two rules, but he can meet them as one |
 | When the big one comes | Tab Enemies: every 6th machine | Tab Raid curve: one after every 5 small | Both say the same. Keep one row, the Raid curve's |
-| Small machine: bite | A raid: 14 | A patrol: 8 | Both. That they become one is decided, the number is not |
+| Small machine: bite | A raid: 14 | A patrol: 8 | Both. Decided is one health and one bite time, and the game has that. The hurt is not decided |
 | Small machine: health | The sheet and the game: 20 | The tier draft and SYS-VEHICLE-1: 40 | 20 |
 | Machine bite, each tier | The sheet: x1.2, 'agreed' | The note of his six answers: not named | 1.2 as the Lead's stand-in |
 | Number of tiers | Tab Tiers: 8 | Decided 25 Dec: 4 biome tiers | No row. Tier 2 and up is left out here |
