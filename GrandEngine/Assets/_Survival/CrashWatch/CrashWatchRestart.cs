@@ -287,8 +287,12 @@ namespace GE.Survival.CrashWatch
         public const float FallFrameS = 0.1f; static float maxDt0 = -1f; public static int FallCaps;
         // his fall's own clock (ColdBody.dieT, private there; read, never written): my own count began a frame or two late, and on long frames that was up to 0.67 s
         static readonly System.Reflection.FieldInfo dieTF = typeof(ColdBody).GetField("dieT", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-        public static float LastStopAt = -1f; public static bool FallClockRead => dieTF != null;
-        float FallS() { if (dieTF != null && cb) { float v = (float)dieTF.GetValue(cb); if (v >= 0f) return v; } return Time.time - diedAt + 0.25f; /* no clock to read: stop a quarter second early rather than late */ }
+        static bool clockSaid; public static float LastStopAt = -1f; public static bool FallClockRead => dieTF != null;
+        float FallS() { if (dieTF != null && cb) { float v = (float)dieTF.GetValue(cb); if (v >= 0f) return v; }
+            // the Lead + the Checker 12-27: no silent fall back. With no clock to read (the field renamed) this says so loudly, once, and stops the world at once:
+            // my own count can begin up to 0.67 s late, so no margin on it is safe against the old wake-up at 2.5 s. He loses the sight of his fall, never his pack
+            if (dieTF == null && !clockSaid) { clockSaid = true; Debug.LogError("CW death: ColdBody's fall clock (the private field dieT) was NOT FOUND. The death stop cannot be timed; the world stops the moment he falls. Mend CrashWatchDeath or give ColdBody a read-only clock"); }
+            return dieTF == null ? StopAfterS : Time.time - diedAt; }
         static void CapOn() { if (maxDt0 >= 0f) return; maxDt0 = Time.maximumDeltaTime; Time.maximumDeltaTime = Mathf.Min(maxDt0, FallFrameS); FallCaps++; }
         static void CapOff() { if (maxDt0 < 0f) return; Time.maximumDeltaTime = maxDt0; maxDt0 = -1f; }
         public static void Clear() { Stopped = false; Line = ""; Down = false; CapOff(); }
