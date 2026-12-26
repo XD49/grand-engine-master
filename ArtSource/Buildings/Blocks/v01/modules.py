@@ -98,13 +98,14 @@ def machine_wall():                                                      # a run
     [b.at(i*8, 0).fill(R3, ran(-3, 4), (4,), "Half", 0, False) for i in (0, 1)]; b.at(4, 0).fill((0,), ran(-3, 4), (4,), "Half", 0, False)
     for x in (-4, 4, 12): b.at(x, -4).fill((0,), (0,), ran(0, 4), "Cast")
     [b.at(i*8, 0).fill(ran(-4, 4), (4,), ran(1, 3), "Block", 0, False) for i in (0, 1)]; b.G[(13, -5, 0)] = ("Slope", (x_, Y, z_)); b.at(0, 8).fill(ran(-4, 4), ran(-3, 4), (0,), "Block"); STACK(b.at(0, 8), top=16); return b
-def rebel_post():                                                        # a dug-in post, 7 x 5 cells, walls 3 levels, two of them under the bank. The front looks to -y
+def rebel_post():                                                        # a dug-in post, 7 x 5 cells. The floor is one level under the snow, a stair goes down to the door. Walls 3 levels, the roof 2 m over the snow. The front looks to -y
     b = Build(); p = b.at(0, 0); W, D = 6, 4
-    for z in range(3):
+    for z in ran(-1, 1):
         for x in ran(0, W):
             for y in ran(0, D):
-                if x in (0, W) or y in (0, D): p(x, y, z, "Sheet" if z < 2 else "Cloth")
-    p.fill((2, 3, 4, 5), (0,), (1,), "Slit"); p(1, 0, 0, "Sheet"); p.cut((1,), (0,), (0, 1, 2)); p(0, 0, 1, "Sheet", "band"); p(2, 0, 1, "Sheet", "band"); p(3, 2, 0, "Sheet"); p.fill((3,), (2,), (1, 2), "Sheet")
-    p.fill(ran(0, W), ran(0, D), (3,), "Panel"); p.fill((0, 1, 2), (-1,), (3,), "Panel"); p.fill((0, 2), (-1,), (0, 1, 2), "Cloth"); p.cut((0,), (-1,), (0, 1, 2)); p.cut((2,), (-1,), (0, 1, 2))
+                if x in (0, W) or y in (0, D): p(x, y, z, "Sheet" if z < 1 else "Cloth")
+    p.fill((2, 3, 4, 5), (0,), (0,), "Slit"); p(0, 0, 0, "Sheet", "band"); p(2, 0, 0, "Sheet", "band"); p.fill((3,), (2,), ran(-1, 1), "Sheet")
+    p.fill(ran(1, W-1), ran(1, D-1), (-1,), "Panel", 0, False); p.cut((1,), (0,), ran(-1, 1)); p(1, 0, -1, "Panel"); p(1, -1, -1, "Stair", y_); p.fill((0, 2), (-1,), (-1,), "Sheet")
+    p.fill(ran(0, W), ran(0, D), (2,), "Panel")
     p.fill(ran(-2, -1), ran(0, D+2), (0,), "Rubble"); p.fill(ran(W+1, W+2), ran(0, D+2), (0,), "Rubble"); p.fill(ran(-2, W+2), ran(D+1, D+2), (0,), "Rubble"); p.fill((-1,), ran(1, D+1), (1,), "Rubble"); p.fill((W+1,), ran(1, D+1), (1,), "Rubble"); p.fill(ran(-1, W+1), (D+1,), (1,), "Rubble")
-    p.fill(ran(3, W), (-2,), (0,), "Bags"); p(W, -1, 0, "Bags"); p(-1, -2, 0, "Bags"); p(-1, -1, 0, "Bags"); p(-2, -2, 0, "Bags"); p(4, 1, 0, "Stair", X); p(5, 1, 0, "Stair", X); p.cut((4, 5), (1,), (0,)); p(W, D, 3, "Panel"); return b
+    p.fill((-2, -1), (-2,), (0,), "Bags"); p(-1, -1, 0, "Bags"); p.fill((W, W+1), (-2,), (0,), "Bags"); p(W+1, -1, 0, "Bags"); return b

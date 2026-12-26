@@ -54,8 +54,20 @@ def props(b, dx=0, dy=0):
         if n == "hook": bx((-.05, -.05, -1.1), (.05, .05, .1), "CastSteel", T); bx((-.7, -.12, -1.35), (.7, .12, -1.1), "CastSteel", T); [bx((q-.05, -.05, -1.9), (q+.05, .05, -1.35), "CastSteel", T) for q in (-.6, .6)]; piece(BL_, x, y, z-2.15, a)
         if n == "rail": [bx((-22, q-.06, .16), (4.2, q+.06, .32), "CastSteel", T, .2) for q in (-.75, .75)]; [bx((q-.14, -1.25, -.05), (q+.14, 1.25, .16), "PourConcrete", T, .5) for q in range(-22, 5)]; bx((4.2, -1.1, 0), (4.8, 1.1, 1.0), "CastSteel", T, .3)
 def lights(b, k=1., dx=0, dy=0): LIT[0] and [lamp((x+dx, y+dy, z), WARM, e*k) for x, y, z, e in b.lamps]
-def ground():
-    n = 60; f = lambda i: (lambda t: 60*t+280*t**7)(i/n*2-1); vs = [(f(i), f(j), -.02 if abs(f(i)-12) < 34 and abs(f(j)-8) < 34 else .3*math.sin(f(i)*.09)*math.cos(f(j)*.07)-.02) for i in range(n+1) for j in range(n+1)]; F = [(i*(n+1)+j, (i+1)*(n+1)+j, (i+1)*(n+1)+j+1, i*(n+1)+j+1) for i in range(n) for j in range(n)]; mesh(vs, F, [[(0, 0)]*4]*len(F), [MATS["snow"]], smooth=True, name="ground")
+def ground(w=""):                                                        # one sheet of snow; for the rebel post with its pit and stair hole left open
+    n = 60; f = lambda i: (lambda t: 60*t+280*t**7)(i/n*2-1); g = [f(i) for i in range(n+1)]; post = w in ("post", "pin")
+    if post: g = sorted([v for v in g if v < -10.5 or v > 20.5]+list(range(-10, 21)))
+    N = len(g); pit = lambda x, y: post and (0 <= x < 7 and 0 <= y < 5 or 1 <= x < 2 and -1 <= y < 0)
+    vs = [(x, y, -.02 if abs(x-12) < 34 and abs(y-8) < 34 else .3*math.sin(x*.09)*math.cos(y*.07)-.02) for x in g for y in g]; F = [(i*N+j, (i+1)*N+j, (i+1)*N+j+1, i*N+j+1) for i in range(N-1) for j in range(N-1) if not pit(g[i], g[j])]; mesh(vs, F, [[(0, 0)]*4]*len(F), [MATS["snow"]], smooth=True, name="ground")
+    if post:                                                             # the frozen earth the pit is cut into: its bed and its sides, one face per cell
+        Q = []
+        for x in range(7):
+            for y in range(-1, 5):
+                if not pit(x, y): continue
+                z = -1.09; Q.append([(x, y, z), (x+1, y, z), (x+1, y+1, z), (x, y+1, z)])
+                for dx, dy, p, q in ((0, -1, (x+1, y), (x, y)), (1, 0, (x+1, y+1), (x+1, y)), (0, 1, (x, y+1), (x+1, y+1)), (-1, 0, (x, y), (x, y+1))):
+                    if not pit(x+dx, y+dy): Q.append([(*p, z), (*q, z), (*q, 0), (*p, 0)])
+        mesh([v for q in Q for v in q], [tuple(range(i*4, i*4+4)) for i in range(len(Q))], [uv(q, "Rubble", nrm(q)) for q in Q], [mt("Rubble", 0)], name="earth")
 def daughter(b, roof=True):
     G = b.G if roof else {k: v for k, v in b.G.items() if k[2] < 4 and not (k[2] == 3 and v[0] == "Pipe")}; W_ = {k: v for k, v in G.items() if k[2] > 0 and (k[0] % 8 == 4 or k[1] % 8 == 4)}; show(G, name="daughter") if roof else (show({k: v for k, v in G.items() if k not in W_}, snow=0), show(W_, snow=1.6)); props(b); lights(b)   # on the plans the walls are white, so they part from the floor
     if not roof: return
@@ -83,8 +95,10 @@ def world(n):
         for g, x, y, l in (({(0, 0, 0): ("Sheet", "band")}, 0, 0, "One alone: a post"), (T("Sheet"), 2.2, 0, "Sheet wall"), (T("Cloth"), 6.4, 0, "Cloth wall"), (T("Slit"), 10.6, 0, "Firing slot"), (T("Bags"), 0, -9.6, "Sandbags"), ({(x, y, 0): ("Panel", 0) for x in r(3) for y in r(2)}, 4.4, -9.6, "Floor and roof panel"), (box5, 9.4, -9.6, "Joined: corners, a door left open")): show(g, (x, y, .5 if l[0] == "F" else 0), .15); LAB.append((l, (x+(.5 if l[0] == "O" else 1.5), y, 0)))
         body(-1.2, .5); return
     if n == "wall": b = md.machine_wall(); show(b.G); lights(b); cap(-4, 12.9, -3, 4.9, 4.5); drift([(4, -5.9, 7, 1.2, .5, 0), (14.6, 1, 1.4, 5, .8, 0)]); body(6.2, -7.2, 2.4); return
-    if n == "post":
-        b = md.rebel_post(); show(b.G, snow=.35); cap(-.1, 7.1, .1, 5.1, 3.0, .24); drift([(-2.6, 3, 1.4, 4, .8, 0), (9.4, 3, 1.4, 4, .8, 0), (3, 7.6, 5, 1.3, 1.0, 0), (5.5, -2.8, 2, .8, .3, 0)]); lamp((1.5, -.4, 2.6), COLD, 26, .1); lamp((1.8, 2.2, 2.5), COLD, 70, .15); lamp((5, 2.6, 2.4), COLD, 50, .15); bx((1.4, -.95, 2.70), (1.6, -.75, 2.9), "Lamp", M()); bx((1.7, 2.1, 2.72), (1.9, 2.3, 2.9), "Lamp", M()); body(1.6, -2.6, 2.7); return
+    if n in ("post", "pin"):
+        b = md.rebel_post(); show(b.G, snow=.35); cap(-.1, 7.1, -.1, 5.1, 2.0, .24); drift([(-2.6, 3, 1.4, 4, .8, 0), (9.4, 3, 1.4, 4, .8, 0), (3, 7.6, 5, 1.3, 1.0, 0)])
+        for x, y, e in ((1.8, 1.6, 60), (5, 2.0, 60)): lamp((x, y, 1.5), COLD, e, .15); bx((x-.1, y-.1, 1.72), (x+.1, y+.1, 1.9), "Lamp", M())
+        body(3.6 if n == "post" else 4.5, -2.6 if n == "post" else 1.6, 2.7).location.z = 0 if n == "post" else -1; return
     if n == "mods":                                                      # the nine modules on their own floors, no walls, no roof
         for i, k in enumerate(("STACK", "MELT", "PRESS", "GATE", "DOCK", "STORE", "POUR", "COOL", "YARD")):
             b = md.Build(); p = b.at(0, 0); p.fill(range(-4, 5), range(-4, 5), (0,), "Block"); md.KIND[k](p, top=12); k in ("GATE", "DOCK") and md.wall(p, k.lower()); o = (i % 3*12, -(i//3)*13)
@@ -95,11 +109,11 @@ def world(n):
     X_ = {"Aair": (10, -11, 0), "Agate": (17.6, -11.5, 0), "Apour": (8.5, 7.1, 1), "Apress": (14.5, 5.9, 1), "Adock": (3.2, -2.6, 1), "Amelt": (-1.3, 5.6, 1), "Bair": (14, -11, 0), "Bgate": (25.8, -11.5, 0), "Bdock": (-2.4, 5, 1), "Bcool": (27.3, 8.5, 1)}.get(n, (16.5, -11, 0)); body(X_[0], X_[1], 2.6 if v == "gate" else .6).location.z = X_[2]
 def label(p):                                                            # writes where the names go; label.py draws them
     from bpy_extras.object_utils import world_to_camera_view as wv; bpy.context.view_layer.update(); json.dump([(t, *(lambda q: (q.x*1920, (1-q.y)*1080))(wv(sc, cam, V(q)))) for t, q in LAB], open(p[:-4]+".json", "w"))
-SHOT = dict(poured=((5.6, -12.8, 6.6), (5.6, -2.1, 0), 36), joins=((7.6, -23.5, 13.5), (7.6, -3.9, .2), 38), bolted=((6.4, -20.5, 10.5), (6.4, -4.1, .3), 37), wall=((21, -17, 5.0), (5, 0, 5.2), 52), post=((-1.8, -10.0, 3.6), (3.2, .8, 1.3), 46), mods=((12.5, -52, 31), (12.5, -14, .5), 43),
+SHOT = dict(poured=((5.6, -12.8, 6.6), (5.6, -2.1, 0), 36), joins=((7.6, -23.5, 13.5), (7.6, -3.9, .2), 38), bolted=((6.4, -20.5, 10.5), (6.4, -4.1, .3), 37), wall=((21, -17, 5.0), (5, 0, 5.2), 52), post=((-1.6, -8.6, 4.0), (3.0, .6, .3), 48), pin=((1.4, 2.9, .55), (4.8, 1.2, -.1), 84), mods=((12.5, -52, 31), (12.5, -14, .5), 43),
     Aair=((38, -36, 24), (8.8, 6, 1.5), 40), Bair=((46, -36, 25), (12.5, 5, 1.2), 42), Aplan=((8.5, 8, 62), (8.5, 8.6, 0), 32), Bplan=((12.5, 8, 72), (12.5, 8.6, 0), 32), Agate=((20.5, -17.5, 1.9), (14.0, -2, 4.2), 62), Apour=((12.9, 8.5, 3.0), (6.5, 8.45, 1.0), 82), Apress=((16.0, 3.6, 2.7), (16.7, 8.5, 2.8), 84), Adock=((-7.5, -13, 3.4), (1.5, 0, 3.4), 62), Amelt=((.9, 2.6, 2.9), (.4, 8.5, 3.3), 86), Atall=((62, -58, 12), (6, 8, 13), 40), Bdock=((-16, -1, 4), (0, 9, 4), 60), Bcool=((20.4, 8.6, 3.0), (25, 8.4, 1.3), 84))
 V_ = {f"{a}_{t}": (a, *SHOT[a], t) for a in SHOT for t in ("day", "night")}
 for n, (w_, a, b, fv, t) in V_.items():
     if WANT != "all" and n not in WANT.split(","): continue
-    clear(); LAB.clear(); world(w_); ground(); look(a, b, fv); light(t, 0)
+    clear(); LAB.clear(); world(w_); ground(w_); look(a, b, fv); light(t, 0)
     if t == "day": [setattr(o.data, "energy", o.data.energy*.45) for o in OBJ if o.type == "LIGHT"]
     MATS.get("Glow") and setattr(MATS["Glow"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], "default_value", 1.15 if t == "day" else 1.7); shoot(f"{OUT_}/{n}.png"); label(f"{OUT_}/{n}.png") if LAB else None; "save" in sys.argv and n in ("Aair_day", "Bair_day", "mods_day", "post_day", "joins_day", "bolted_day") and bpy.ops.wm.save_as_mainfile(filepath=f"{H_}/{dict(Aair_day='Daughter_A', Bair_day='Daughter_B', mods_day='Modules', post_day='Rebel_Post', joins_day='Blocks_Poured', bolted_day='Blocks_Bolted')[n]}_v01.blend", relative_remap=True, copy=True)

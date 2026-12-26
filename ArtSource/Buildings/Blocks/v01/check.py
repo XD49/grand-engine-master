@@ -1,9 +1,9 @@
 """python -B check.py: walks both daughters on the grid, without Blender. A cell he can stand in: a solid top or a stair under it, no open hot metal, 3 cells free above (a sloped door corner counts as free: 2 m at its low side, 3 m at the other).
-Tested: every ring cell of every module and every door reached from the gate; the metal reaches every hot mould; nothing hangs (every block joined to the ground); roofs within 3 cells of a wall or pier. Not tested: jumping, how it feels, enemies."""
+Tested: every ring cell of every module and every door reached from the gate; the metal reaches the eight hot moulds of the pour (the press bed and the stack's top glow by themselves and are not fed); nothing hangs (every block joined to the ground); roofs within 3 cells of a wall or pier. Not tested: jumping, how it feels, enemies."""
 import modules as m
 from blocks import *
 from collections import deque, Counter
-def test(name, b, gate):
+def test(name, b, gate, say=True):
     G = b.G; bad = []; get = lambda *k: G.get(k); solid = lambda k: k in G
     free = lambda x, y, z: all(get(x, y, z+i) is None for i in (0, 1)) and (get(x, y, z+2) is None or get(x, y, z+2)[0] == "CastSlope" and Z in get(x, y, z+2)[1])
     def stand(x, y, z):
@@ -28,7 +28,7 @@ def test(name, b, gate):
                 for t in (-1, 0, 1):
                     k = (i*8+4*dx+t*dy, j*8+4*dy+t*dx, 1)
                     if k not in seen: bad.append(("DOOR", n, k))
-    hot = {k for k, v in G.items() if k[2] == 0 and (v[0] in ("Channel", "Grate") or v == ("Basin", "hot")) and v[1] != "dark"}; tap = next(k for k in hot if G[k][0] == "Channel" and G.get((k[0]-1, k[1], 1), (0,))[0] == "Slot"); s2 = {tap}; Q = deque([tap])
+    hot = {k for k, v in G.items() if k[2] == 0 and (v[0] in ("Channel", "Grate") or v == ("Basin", "hot")) and v[1] != "dark"}; tap = next(k for k in hot if G[k][0] in ("Channel", "Grate") and any(G.get((k[0]+dx, k[1]+dy, 1), (0,))[0] == "Slot" for dx, dy, _ in D4)); s2 = {tap}; Q = deque([tap])
     while Q:
         k = Q.popleft()
         for d in D4:
@@ -53,7 +53,15 @@ def test(name, b, gate):
             q = add(k, d)
             if q in H and q not in far: far[q] = far[k]+1; Q.append(q)
     bad += [("ROOF TOO FAR", k) for k in H if far.get(k, 99) > 3]
+    if not say: return bad
     xs = [k[0] for k in G if k[2] < 2]; ys = [k[1] for k in G if k[2] < 2]; T = tris(Mesh(G).run()); buried = sum(all(covers(G.get(add(k, d)), neg(d)) or (k[2] == 0 and d == z_) for d in D6) for k in G)
     print(name, "faults", len(bad), bad[:6]); print("  blocks", len(G), "types", len({v[0] for v in G.values()}), "| triangles", T, "| never seen, wholly covered", buried, "| cells", max(xs)-min(xs)+1, "x", max(ys)-min(ys)+1, "| top", max(k[2] for k in G)+1, "| roof reach", max(far.values(), default=0)); print("  ", dict(Counter(v[0] for v in G.values()))); return len(bad)
+def swaps(n=300, seed=1):                                                 # other 3 x 3 layouts by the page's rules, drawn at random
+    import random; from itertools import permutations; R = random.Random(seed); C = [(i, j) for j in range(3) for i in range(3)]; near = lambda a, b: abs(a[0]-b[0])+abs(a[1]-b[1]) == 1
+    ok = [q for q in (dict(zip(m.KIND, p)) for p in permutations(C)) if all(near(q[a], q[b]) for a, b in (("DOCK", "MELT"), ("MELT", "STACK"), ("MELT", "POUR"), ("POUR", "PRESS"), ("PRESS", "GATE"))) and (1, 1) not in (q["GATE"], q["DOCK"])]
+    S = [(0, -1), (1, 0), (0, 1), (-1, 0)]; out = lambda c: [s for s, d in enumerate(S) if (c[0]+d[0], c[1]+d[1]) not in C]; bad = 0; pick = R.sample(ok, min(n, len(ok)))
+    for q in pick:
+        g, d = R.choice(out(q["GATE"])), R.choice(out(q["DOCK"])); b = m.daughter({v: k for k, v in q.items()}, (q["MELT"], q["POUR"]), {q["GATE"]: g}, {q["DOCK"]: d}); f = test("", b, (q["GATE"][0]*8+9*S[g][0], q["GATE"][1]*8+9*S[g][1]), False); bad += bool(f); f and bad < 4 and print(q, g, d, f[:4])
+    print("layouts the rules allow on 3 x 3:", len(ok), "| tested", len(pick), "| with a fault", bad); return bad
 if __name__ == "__main__":
-    import sys; n = test("A", m.A(), (16, -9)) + test("B", m.B(), (24, -9)); sys.exit(1 if n else 0)
+    import sys; n = test("A", m.A(), (16, -9)) + test("B", m.B(), (24, -9)); n += swaps(); sys.exit(1 if n else 0)
