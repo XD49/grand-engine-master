@@ -196,3 +196,4 @@
 - [Concept art leads](concept-art-leads.md) — 26 Dec: concepts are made in Codex and lead; never held to the current in-game look; the game follows the concept
 - [One building kit](one-building-kit.md) — 26 Dec DECIDED: one building system for world and player; giant landmarks may share it but cannot be mined through
 - [Swimming + water true to itself](swimming-and-current.md) — 26 Dec DECIDED: swim, current carries all; ice and water keep their own rules, no safe-route exceptions, player learns
+- [Landmark variety](landmark-variety.md) — 26 Dec: daughters not always working; natural landmarks, scavenger nests, old rebel bases; overlap wanted
