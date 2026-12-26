@@ -1,4 +1,65 @@
-# Check: OFFICE-RETEST-5 part 1, on fbb1c412a (Office)
+# Check: OFFICE-RETEST-5 part 2, seed 2, on 3427b01ba (Office)
+
+**PASS WITH NOTES.** The page matches the run lines and the stills. The false take prompt now has its proof.
+
+Checked at `eb51e7d5a`, 26 Dec, park read to add 323: the seed 2 part of the page, its run lines, and 8 of the 13 stills. I ran no Unity. The game tested is `3427b01ba`, not the play commit.
+
+1. **The mouse is not proved dead in the black of Alt+R.** The page says "W and the mouse did nothing in any black". After death 1 the test's mouse turned the view 0.0 degrees even while he was alive, on seed 2 as on seed 1. The Alt+R runs came after that. For them only W is proved. Death 1's fall and black are proved for both.
+2. **"Nothing forced" over the beam part is not right.** The run line before it says his warmth and health were held at 100 every frame. It does not touch the beam. It should be on the page.
+3. **The alive figures are not "every run".** The page gives 0.94 to 1.25 m and 27.7 to 30.6 degrees. Seed 2 gives 1.11 m and 21.7 degrees, and seed 1's run 1 gives 0.75 m and 33.6 degrees.
+4. **Still open here:** loading, while he lives, a save made in the fall. One death of each kind, one full key storm.
+
+**Holds up:**
+- **The false take prompt is out.** While he drags the tree, stills 10 to 12 read "stick, dry", "stick, dry" and "kindling, dry", with no F. After Q, still 13 reads "F take stick, dry". The prompt code (`WorldHud.cs`) is the same on `3c907c0f7`, so this counts there too, short of a rerun.
+- The rifle at 1.1 m: RIFLE and the beam are drawn, no F prompt, and F took it (stills 07 and 08). This is the bug of add 323.
+- Every lift is 0.00 m from the first start's place.
+- The beam: 0 % in the frame as he wakes. Turned to the rifle, the whole column is there (still 03).
+
+**Correction to my seed 1 check:** note 1 there (no prompt at the thin tree) falls. The Office's prompt reader says "(no prompt)" even where still 13 shows one, so that line proves nothing either way. A still is ordered on `3c907c0f7`.
+
+**Not checked:** five stills; "0 game errors", because no error lines are in the run lines on the branch.
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-5 part 2, seed 1, on 3427b01ba (Office)
+
+**PASS WITH NOTES.** The results hold in the run lines. The page mixes numbers from three runs under one run's name, and one missing prompt is not pointed at.
+
+Checked at `a89b30003`, 26 Dec, park read to add 323: the page, run 3's lines in full, runs 1 and 2 for the numbers below, and 6 of the 13 stills. I ran no Unity. The game tested is `3427b01ba`, not the play commit.
+
+1. **A second place with no F prompt.** At the thin tree's end the line reads "aimed 'thin tree'; the prompt (no prompt)", and F then took the tree. The page gives the take and not the missing prompt. There is no still of that moment, so I cannot say what the screen showed. It is worth one still.
+2. **The page says seed 1's results are from run 3. Several numbers are not.**
+
+   | on the page | run 3's line | where it comes from |
+   |---|---|---|
+   | first black 19.6 s | 19.80 s | no run (19.69, 19.24, 19.80) |
+   | save 644 KB | 643 KB | run 2 |
+   | after he wakes: 2.09 m | 2.34 m | run 2 |
+   | RIFLE at 1.1 m: 8x38 px | 8x36 px | run 1 |
+
+   None changes a result.
+3. **The dead keys were pressed in one death only.** Deaths 2 to 5 had no input or one Alt key. The page's table shows this. The result rests on one storm, in one run.
+4. **What a loaded save gives is half answered.** Alt+F9 in the fall moved him to the saved place. He went on dying, and the restart was normal. Loading that save while he lives is not tested. The Lead has asked for it.
+5. **From part 1, the wrong half of note 6 is still on that page.** Seed 3 at 15.9 m is listed as "not seen as teal". I see teal in the still.
+
+**Holds up:**
+- All keys and the mouse in the fall: pack, slot, hands and place unchanged, the view within 0.2 degrees. The same mouse turned him 64.2 degrees after he woke. This is the window proof of the mouse that the batch gates could not give.
+- Every lift is 0.00 m from the first start's place, with input and without.
+- Alt+F5, Alt+F9 and Alt+R work in the fall.
+- F takes the rifle with no prompt. The still shows RIFLE and the beam and no prompt.
+- As he wakes the beam is not in the picture. Turned to it, it is a clear teal column.
+
+**Correction to my part 1 check:** "Seed 3 not run" for the beam script is out of date. I ran it on seed 3 since, and the wake figures match (x2.4 and x2.9).
+
+**Not checked:** seven stills; "0 game errors", because the full Unity log is not on the branch.
+
+---
+
+### Older check
+
+### Check: OFFICE-RETEST-5 part 1, on fbb1c412a (Office)
 
 **Update, 26 Dec, page text at `0a18ab7dc`:** the notes are on the page, except one half of note 6. No new runs; the run lines are unchanged since `7424255a0`, and all results are still from `fbb1c412a`.
 

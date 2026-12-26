@@ -1,4 +1,45 @@
-# Check: ONE-WORLD-1, survival/sleeper-1 at 3427b01ba (Coder 3)
+# Check: ONE-WORLD-1, survival/sleeper-1 at 3c907c0f7 (Coder 3)
+
+**PASS WITH NOTES.** My six findings on `3427b01ba` are answered, one of them (the false take prompt) still without proof. The code has one new bug with the axe and one risk in the new black. I saw neither stop seeds 1, 2 and 3.
+
+Checked at `3c907c0f7`, 26 Dec, park read to add 323: the page's last section, the code since `3427b01ba`, the result files for cw36 and cw38 on seeds 1 to 3, cw19 seed 1 and cw44 seed 7, and four stills. I ran no Unity. Notes 1 to 4 come from reading the code, not from a run.
+
+1. **BUG: the axe can still refuse to swing at a machine.** The case is a machine in the axe's arc, with the crosshair on a tree or log out of reach.
+   - `Dig2Rig.cs:406` stops the swing unless `AxeOtherTarget` says there is another target.
+   - Only `LoopGun.cs:839` sets that, and `LoopGun.cs:247` clears it when the rifle's script goes off. With the axe in hand that script is off.
+   - The new `AxeHook` (`CrashWatchPatrol.cs:217`) sets the hit and the target, not this one.
+   - Axe round 4 mended this same fault for the rifle's script. In the crash world the mend does nothing.
+   - The proof run had one machine and the camera turned to it, so it could not show this.
+2. **RISK: the black can now stay for good.** It lifts only when the hull night is laid. If no spot in the hull has room for the fire, `CrashWatchRig.cs:1069` lays nothing and stops. The world is then never ready. Before, the black lifted after its limit. `CrashWatchPatrol.cs:194` still has the old answer to that case: the rifle in his hands. The hull night was laid on every seed I have logs for here (1, 2, 3, 7).
+3. **"Alt+R stays live" is not true in the black after a restart.** `Go()` returns at once while a restart is running (`CrashWatchRestart.cs`, `if (driver) return true`). So Alt+R does nothing in the case the page names. In the first start's black it does start a restart, but the first start's own wait keeps running beside it. No gate presses Alt+R in a black.
+4. **A strike that comes due while he dives or is knocked down now lands.** The rifle's script swallows it (`LoopGun.cs:861`). The new hook does not ask.
+5. **What the two FORCED places leave open.** Not proved: the left mouse starting the swing at a machine, and the player's own aim. The reach, cone and damage are read from the gun's own fields, and the hit is the game's own. It is one machine, one swing, seed 1.
+6. **The rifle gate lost a limit, and one long black is not on the page.** The 60 s limit on the first black is gone from cw38. Seed 3's first black then stayed 95.1 s and passed. The world's scene took 59.3 s of it to load. The log says "not ready after 90 s" once, as built.
+7. **The page does not say on which code the axe run was made.** It lists only cw36 and cw38 as runs on this code. The axe files changed in the merge after the hook was written.
+
+**The Lead's three points:**
+- **The FORCED places:** note 5. The bug in note 1 sits just outside what they show.
+- **Seed 2's "not ready" lift: explained and mended.** On `3427b01ba` the PC was so slow that only 0.4 s of game time had passed when the 45 s limit ran out. The hull night was laid by the next reading. Now the black waits. Seed 2's restart was ready after 15.8 s. That run was on a quieter PC. On seed 3 the new wait did its work: ready at 95.1 s, past the 90 s limit.
+- **The six files overwrote nothing.** Coder 3 had no change of their own in any of them, before round 3 or after it. All are the same as Coder 5's `0f1b95144`.
+
+**Holds up:**
+- cw36 and cw38 pass on seeds 1, 2 and 3. Every black lifted ready.
+- W and R were down before the fall: 0.91 to 1.32 m walked, then 0 frames read down, pack unchanged.
+- R, F5 and F9 pass only with Alt.
+- The hull camera merge is out. Its file is the same as before `809d9662a`.
+- Seed 7: he pushes into `HULL_Nose`, 0.11 m ahead. The still shows the dark panel in front of him.
+
+**Later, 26 Dec:** the false take prompt is proved by the Office's seed 2 stills on `3427b01ba`; the prompt code is the same here (`reports/qa/office-retest-5/CHECK.md`).
+
+**Not proved:** cw34, cw22, cw39 and cw16+17, thaw-raid, and cw44 on seeds 1, 2, 3 and 13, on this commit. The missing F prompt at the rifle (add 323) is not mended here.
+
+**For the Lead:** a new commit is coming for the F prompt. Shall note 1 go into the same one?
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, survival/sleeper-1 at 3427b01ba (Coder 3)
 
 **SEND BACK.** The four blockers are mended, three of them with proof. But the page leaves out a restart that began in an unfinished world, and the merge brings in two known faults.
 
@@ -33,7 +74,7 @@ Checked at `3427b01ba`, 26 Dec, park read to add 318: the page's last section, t
 
 ---
 
-## Older check
+### Older check
 
 ### Check: ONE-WORLD-1, survival/sleeper-1 at fbb1c412a (Coder 3)
 
