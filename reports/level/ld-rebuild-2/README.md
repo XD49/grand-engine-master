@@ -8,12 +8,12 @@ Nothing here is in the game. The mountain itself is unchanged.
 
 ## 1. Weak points first
 
-1. **Great Step now lies close to the mother's gate.** Its edge is under 300 m from the gate on 14 of 50 seeds. On seed 4 it is 7 m. The daughter is always over 600 m away, but the place is not.
+1. **Great Step now lies close to the mother's gate.** Its edge is under 300 m from the gate on 14 of 50 seeds. On seed 4 it is 7 m. **The Cut does the same on seed 19, at 211 m.** So it is 15 places on 15 seeds. The daughter is always over 600 m away, but the place is not.
 2. **Patrols of that daughter reach the gate on 23 of 50 seeds.** For The Cut it is 8 seeds. This uses 800 m for a patrol, which is only my working figure.
 3. **55 of 400 places still sit exactly on the sight limit.** See part 3.
 4. **Eight daughters still stand on ground that climbs more than 8 m.** Great Step on seeds 2, 22, 26 and 34 (at most 10.5 m), Long Spur on 5 and 9 (about 26 m), The Cut on 27 (9.5 m) and 38 (20 m). Lone Hill and Wind Gap are not in this count, because they need the cut flat step on every seed.
 5. **The Cut's daughter on seed 1 is small and hard to see.** See part 4.
-6. **A few places are still hard to cross.** The worst are The Cut on seed 35 (60 % walkable) and White Table on seed 46 (64 %).
+6. **Eleven of 400 places are under 75 % walkable.** The worst are The Cut on seed 35 (60 % walkable) and White Table on seed 46 (64 %).
 7. **Home is inside the patrol ring of The Cut on two seeds,** 27 and 40, at 733 m. Before it was four seeds.
 8. **172 of the 400 places moved again,** on 46 of 50 seeds. Pictures of places from `ld-rebuild-1` are now old.
 9. **Ten seeds needed easier rules for the landform.** Before it was 15. No seed needs a lower sight limit or a lower walking limit any more.
@@ -56,7 +56,8 @@ The seed 1 map is new, because The Cut and Great Step moved there. The Cut is no
 
 - Fewer than 6 sides: 0 of 400 places, before it was 9.
 - Exactly 6 sides: 55 of 400, before it was 59.
-- **The zero is my own tool's count, and that tool also picked the places.** So I counted again with finer lines of sight. That also gives 0 of 400. With the finer count, 45 of the 55 do better than 6 sides and 10 stay at 6.
+- **It is 0 by my two counts only.** The tool that counts also picked the places. The Checker's own count gives 4 of 400, before 10: The Cut on seeds 1 and 33, White Table on seed 26 and Great Step on seed 43.
+- My second count uses finer lines of sight. With the finer count, 45 of the 55 do better than 6 sides and 10 stay at 6.
 - The 55 are: Closed Bowl 12, Great Step 10, White Table 10, Long Spur 10, The Cut 8, Wind Gap 4, Lone Hill 1.
 
 **The three worst** are the ones where the least of the place is in view on average, one for each kind of place.
@@ -78,6 +79,7 @@ The seed 1 map is new, because The Cut and Great Step moved there. The Cut is no
 | 80 x 80 m | 2,709 m³ | 3.2 m | 2.0 m |
 
 - **My pick:** level 40 m for the building and room to load, and keep 80 m free for the fight.
+- **The Cut on seed 1 is itself on the sight limit.** My count gives 6 of 24 sides, the Checker's gives 4.
 - **This is an easy spot.** The 80 m square climbs only 5 m here. Lone Hill and Wind Gap are far worse.
 - **The size of a boss daughter is not decided.** Art has no plan for a larger one. If she grows, these numbers change.
 - **Rail:** it comes from the south and must stop outside the yard gate. The ramps start in the gateway and climb 4 m, so a train cannot go in.
@@ -91,6 +93,8 @@ The seed 1 map is new, because The Cut and Great Step moved there. The Cut is no
 ![A rail line from the side](rail_from_the_side.png)
 
 This is Great Step on seed 8. It is one of the lines that need 25 %.
+
+**Steep is not the only cost.** Over the steepest 90 m the rail also lies in a cut 8 to 16 m deep.
 
 On five seeds, 40 lines, the steepest part is:
 
