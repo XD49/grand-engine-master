@@ -1,4 +1,35 @@
-# Check: OFFICE-RETEST-5 part 2, seed 3 (`42a0f4ac0`, game `3427b01ba`), and the mouse after he wakes
+# Check: OFFICE-RETEST-5 part 2, the hull runs on seeds 1, 2, 3, 7, 13 (`7d1624250`, game `3427b01ba`)
+
+**PASS WITH NOTES. The numbers match the five logs, and I agree they count for `3c907c0f7`.**
+
+Checked 26 Dec, park read to add 329: the hull part of the page, all five logs, all 13 stills, and the code difference between the two builds. I ran no Unity.
+
+1. **The page puts both seed 7 STUCK lines in the last leg. That is wrong.** `hull_s7.txt` has line 50 in the first walk in, before the straight tries, and line 114 in the last leg.
+   - So he stuck at (45.8, -133.2) on both of his two walks in through the mouth, and got through both times.
+   - The table says "stops 0" for seed 7. That is the test's own count; the walker's count in the same log is 2. The table should say so.
+2. **He can stand still there for a moment, and why is not known.** At that place he touches HULL_Nose, the nose berm's collider, the ground and "body keep-out". The log does not say how he got past. It is not a trap in these runs.
+3. **The three tries on seed 3 are one case.** Same start and same keys, and he stops at the same places each time. "3 of 3" shows it repeats, not that other ways into that corner are free.
+4. **All three end stills on seed 3 (03, 06, 09) show wreck parts and not him,** not only 03. "Came free" and "got home" rest on the logged places, which are clear: 0.5 m from his place on try 3.
+5. **The log header says warmth and health are not held. They are,** from "THE HOLD ON" to "the hold OFF". The page explains it. The header itself should be changed in the next test build.
+
+**Do the runs count for `3c907c0f7`? Yes, for walking and getting stuck.** `Walker.cs`, `Anim` and the hull files are the same in both. What did change is the hull camera (taken back), the restart's black, the dead keys, the axe and the test tools.
+- The camera views in these stills do not count for `3c907c0f7`.
+- If the snow bank fix is merged as a sixth mend, `Walker.cs` and the climb code change. These runs then stop counting for the play commit.
+
+**Holds up:**
+- Every leg went through: 12, 12, 15, 13, 12. He ended 0.6 to 0.9 m from his place. No game error in any log.
+- Seed 3, second stop at (35.6, -105.1): he faces the drawn inner wall of the hull (stills 02, 05, 08). A turn toward his place and W freed him.
+- Seed 7, W held straight: 0 of 3 pass, and S frees him 3 of 3, by 3.8 to 4.2 m. In stills 02 and 03 he stands against the drawn snow mound, in 04 beside the dark hull.
+
+**Not proved:** a hand play; a run with machines near; more than one run a seed; the same walks on the commit he will play.
+
+**For the Lead:** the seed 3 second stop (add 313) now has a cause that can be seen: he walks into the hull's inner wall. Whether that closes it is your word. The axe gate page `18bd677c8` on the same branch is newer and not checked here.
+
+---
+
+## Older check
+
+### Check: OFFICE-RETEST-5 part 2, seed 3 (`42a0f4ac0`, game `3427b01ba`), and the mouse after he wakes
 
 **PASS WITH NOTES. The mouse bug is real by the code and by the runs.**
 
@@ -22,7 +53,7 @@ For the Lead: add 325 already orders the mend before the first play. Points 3 an
 
 ---
 
-## Older check
+### Older check
 
 ### Check: OFFICE-RETEST-5 part 2, seed 2, on 3427b01ba (Office)
 
