@@ -1,4 +1,25 @@
-# Check: SYS-LANDMARKS-1, crippled daughter, dead daughter, scavenger nest, old rebel base
+# Check: SYS-LANDMARKS-1, version 2
+
+**PASS WITH NOTES.** All ten notes are taken in. The mend of the first one brings one new wrong "decided". Mend note 1 before the questions go to the director.
+
+Checked at `36d3c0f89`, 26 Dec, park read to add 442. I read every changed line and opened the new picture. Paper only.
+
+1. **"She gets her loads by the masts, as he decided" is not what he decided** (rule 2 under "Which daughter is in which state").
+   - He said yes to "a daughter it cannot reach gets only masts" (park add 368). Nothing there says that masts carry loads.
+   - SYS-DAUGHTER-2 says what they carry is open, and picks "no power and no goods".
+   - His requirement of rail loading inside the compound came after that yes. A running daughter without rail does not meet it.
+   - So this is a new rule. It needs its own question, on the 13 daughters it touches.
+2. **One line still says eight types** (dead daughter, "What she made"). Only the four types of tiers 1 and 2 can be found dead. The picture is already right.
+
+**Holds up:** 13 daughters on 11 lands and 19 starved ones are the same as my count. Questions 1 and 2 now name the decisions they change. The rail count says 40 degrees. The third rebel base is inside the decided rule. The outpost gets no nest. Question 10 asks what "asleep" means.
+
+**Not checked:** how many daughters the rules make crippled or dead, and the rail at 35 degrees. The page says the same.
+
+---
+
+## Older check
+
+### Check: SYS-LANDMARKS-1, crippled daughter, dead daughter, scavenger nest, old rebel base
 
 **SEND BACK.** The raid numbers are right, but the rule that picks the running daughters breaks a decision on 11 of 50 study lands. Two questions also do not say that they change something decided. The mends are a few lines.
 
