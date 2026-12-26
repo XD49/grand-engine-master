@@ -74,7 +74,7 @@ namespace GE.Survival.Loop.EditorTools
                 for (int i = 0; i < f.Length; i++)
                 {
                     int k = 0, n = 0; float now = 0f, flame = 0f, end = rows[rows.Count - 1].T; line.Clear();
-                    while (now < 3600f && now - flame < goneS)
+                    while (now < 7200f && now - flame < goneS)
                     {
                         while (k + 1 < rows.Count && rows[k + 1].T <= now) k++; var r = rows[k]; if (i >= 3) foreach (var p in f[i].Pieces) if (r.At.TryGetValue(p.Id, out var ab)) { p.A = ab.a; p.B = ab.b; }
                         if (n % (i == 4 ? 3600 : 1200) == 0) line.Add($"{now / 60f:0} min {Kg(f[i].Pieces):0.00} kg {f[i].Groups.Sum(q => q.Kw):0.0} kW {string.Join(",", f[i].Pieces.Where(p => p.AnyBurning).Select(p => "#" + p.Id))}");

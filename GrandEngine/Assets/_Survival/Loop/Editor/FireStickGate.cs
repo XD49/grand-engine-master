@@ -64,7 +64,7 @@ namespace GE.Survival.Loop.EditorTools
                 for (int i = 0; i < f.Count; i++)
                 {
                     var w = ways[i]; int k = 0, n = 0; float now = 0f, flame = 0f; f[i].Snow = w.high || w.lee || w.fall ? new Seen { Of = rig.W.Snow, High = w.high, Lee = w.lee } : null;
-                    while (now < 3600f && now - flame < goneS)
+                    while (now < 7200f && now - flame < goneS)
                     {
                         while (k + 1 < rows.Count && rows[k + 1].T <= now) { k++; if (w.joined && rows[k].New != null) { var z = rows[k]; f[i].Pieces.RemoveAll(p => z.Gone.Contains(p.Id)); foreach (var p in z.New) f[i].Pieces.Add(PieceCopy(p)); } } var r = rows[k]; if (w.moved) foreach (var p in f[i].Pieces) if (r.At.TryGetValue(p.Id, out var ab)) { p.A = ab.a; p.B = ab.b; }
                         if (f[i].Snow is Seen s) s.S = r.Snow; f[i].Step(0.1f, w.blew ? r.To : rows[0].To, (w.blew ? r.Wind : rows[0].Wind) * (w.lee ? 1f : wind / Mathf.Max(0.01f, rows[0].Wind)), w.fall ? r.Fall : 0f); n++; now = n * 0.1f; if (f[i].Pieces.Any(p => p.AnyBurning)) flame = now;
@@ -139,7 +139,7 @@ namespace GE.Survival.Loop.EditorTools
                 }
                 WoodGroup Of(Small f) { WoodGroup b = null; foreach (var q in rig.W.Groups) if (!q.Held && Flat(q.At - f.At).magnitude < 1.4f && (b == null || q.Kw > b.Kw)) b = q; return b; }
                 float start = Time.time, next = 0f; var sb = new System.Text.StringBuilder(); System.Action look = () => { foreach (var f in fires) { f.Why?.Look(); f.Why2?.Look(); } }; Application.onBeforeRender += look.Invoke;
-                while (Time.time - start < 1500f && fires.Any(f => f.OutAt < 0f))
+                while (Time.time - start < 4500f && fires.Any(f => f.OutAt < 0f))
                 {
                     Warm(); foreach (var f in fires) { if (f.OutAt >= 0f) continue; f.Wood.Clear(); f.Wood.AddRange(Lies(f.At)); Watch(f, lw, $"{where}, {f.Name}", Of(f)); if (f.FedAt < 0f) { bool any = f.Wood.Any(p => p.AnyBurning); if (any) f.NoFlameAt = -1f; else if (f.NoFlameAt < 0f) f.NoFlameAt = Time.time; if (!f.Old || !any && Time.time - f.NoFlameAt >= 2f) Feed(f); else continue; } if (f.Wood.Any(p => p.AnyBurning)) f.LastFlame = Time.time; if (Time.time - f.LastFlame >= S.flameGoneS && Time.time - f.FedAt >= S.emberWaitS) { f.OutAt = Mathf.Max(f.LastFlame, f.FedAt); } }
                     if (Time.time >= next)
