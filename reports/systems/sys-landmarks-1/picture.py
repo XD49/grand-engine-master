@@ -33,21 +33,21 @@ facts(x,y,[("He does","finds the dark side, puts out the last fire, gets away",G
 # 2 dead
 x,y=card(1,"2. Dead daughter: no smoke, no lamp",0); g=y+218; R(x,g,560,32,SN); halls(x,y,g,(),1); R(x+200,g-190,16,80,ST); G([(x+290,g-67),(x+330,g-40),(x+370,g-67)],"#27323a"); [G([(x+a,g),(x+a+w/2,g-h),(x+a+w,g)],SN) for a,w,h in((20,80,16),(250,70,22),(480,80,20))]
 R(x+196,g-36,26,36,"#9fd4ec","#d8f2ff"); C(x+186,g-5,8,WA); C(x+186,g-8,4,"#ffe39a"); man(x+168,g); T(x+209,g-196,"a fire opens the iced door",GO,15.5,"middle"); bot(x+330,g+2,"#7fa6b8"); T(x+330,g-90,"sleeper",CO,15.5,"middle"); bot(x+525,g+20)
-diff(x,y,[("What she made",["Eight types, eight products."]),("Shut down, or beaten",["Tidy and closed, or breached","with the dead of both sides."]),("What stands on her",["A nest, a sleeper, both,","or nothing."])])
+diff(x,y,[("What she made",["Only types of tiers 1 and 2."]),("Shut down, or beaten",["Tidy and closed, or breached","with the dead of both sides."]),("What stands on her",["A nest, a sleeper, both,","or nothing."])])
 facts(x,y,[("He does","explores to the deepest room, sleeps out of the wind",GO),("It gives","her recipe without a fight, 2 crates, little metal",MID),("Danger","cold, dark, floors that fall. No raid by crossing",BAD)])
 # 3 nest
 x,y=card(2,"3. Scavenger nest: every trail leads to it",0); g=y+218; R(x,g,560,32,SN); G([(x+300,g),(x+350,g-130),(x+430,g-160),(x+520,g-90),(x+560,g)],"#55616a")
 random.seed(4); [G([(a,g),(a+random.uniform(5,14),g-h),(a+w,g-h+random.uniform(-9,9)),(a+w+8,g)],random.choice(["#6b5b4d","#59636a","#77838b","#4c4640"]),"#262c31") for a,w,h in((x+225,70,46),(x+262,60,74),(x+318,64,58),(x+365,50,34))]; G([(x+288,g),(x+298,g-26),(x+322,g-26),(x+332,g)],"#1a0f0a"); C(x+310,g-7,10,"#e0522c"); smoke(x+318,g-84,4,"#a9b3b9")
 for a,b in((40,230),(20,215)): L(x+a,g+18 if a==40 else g+8,x+b,g+6,"#93a4ae",3,"4 7")
-bot(x+120,g+14); G([(x+82,g+6),(x+104,g+2),(x+106,g+12),(x+84,g+14)],WA); bot(x+185,g+8); bot(x+250,g+22); G([(x+20,g+4),(x+60,g-28),(x+92,g-20),(x+74,g+4)],"#8a959c"); T(x+16,y+24,"scrap near by feeds it",TX,15.5); T(x+540,y+24,"no light ring: it calls nobody",GO,15.5,"end")
+bot(x+120,g+14); G([(x+82,g+6),(x+104,g+2),(x+106,g+12),(x+84,g+14)],WA); bot(x+185,g+8); bot(x+250,g+22); G([(x+20,g+4),(x+60,g-28),(x+92,g-20),(x+74,g+4)],"#8a959c"); T(x+16,y+24,"scrap near by feeds it",TX,15.5); T(x+540,y+24,"off the grid: it cannot call",GO,15.5,"end")
 diff(x,y,[("What it lives on",["Aircraft wreck: gun parts.","Dead daughter: her crates.","Battlefield: rebel guns."]),("How old it is",["One pair, then one more every","3 days, up to four pairs."])])
-facts(x,y,[("He does","follows one home. Fights, steals, or lets them freeze",GO),("It gives","what they carried off, his lost loot too, 1 rolled piece",MID),("Danger","only those who live there. The one fight that ends",BAD)])
+facts(x,y,[("He does","follows one home. Fights, steals, or lets them freeze",GO),("It gives","what they carried off, his lost loot too, 1 rolled piece",MID),("Danger","only those who live there. A fight he can finish",BAD)])
 # 4 rebel
 x,y=card(3,"4. Old rebel base: it looks down on something",0); g=y+230; G([(x,y+118),(x+200,y+112),(x+250,y+150),(x+330,g),(x,g)],"#55616a"); G([(x,y+118),(x+200,y+112),(x+212,y+122),(x,y+130)],SN); R(x,g,560,20,SN)
 R(x+70,y+62,104,54,SH); [L(x+70+i*17,y+62,x+70+i*17,y+116,"#5a4b3f",2) for i in range(7)]; G([(x+62,y+62),(x+122,y+48),(x+182,y+62)],SN); R(x+150,y+76,24,14,"#121619"); C(x+140,y+100,6,WA); L(x+174,y+83,x+430,g-40,CO,2,"7 6"); dead(x+88,y+114); man(x+126,y+116); G([(x+150,y+76),(x+176,y+82),(x+176,y+88),(x+150,y+86)],CO)
 for a,w,h in((395,40,34),(440,56,60),(500,40,30)): R(x+a,g-h,w,h,ST); [R(x+a+7+j*15,g-h+9,6,8,WA) for j in range(int(w//18))]
 smoke(x+470,g-66,4,"#a9b3b9"); T(x+300,y+24,"no map, no note: the opening points",TX,15.5)
-diff(x,y,[("What it looks down on",["A daughter: a telescope.","A rail line: charges, vehicle part.","A way up: injectors, a sledge."]),("How they died",["High: round a dead fire.","Near patrols: shot at the door."])])
+diff(x,y,[("What it looks down on",["A daughter: a telescope.","A rail line: charges, vehicle part.","A climbing rail: injectors, a sledge."]),("How they died",["High: round a dead fire.","Near patrols: shot at the door."])])
 facts(x,y,[("He does","looks before he goes in, sleeps, takes what they left",GO),("It gives","clothes and a gun with rolls, food, powder, a human recipe",MID),("Danger","wind, and one patrol if his fire is seen from below",BAD)])
 # strip
 y=78+2*(Hh+14)+4; T(25,y+26,"The one raid curve: how much comes when he crosses a daughter's wall","#fff",20,b=600); T(25,y+54,"Start level = 1 + what still works: watch house, waking house, heart. The number is machines that came after 3 minutes, by the wave table.")

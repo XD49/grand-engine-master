@@ -97,8 +97,15 @@ def other():
 def found(name="2 x 2, every 5 and 4"):                                  # C2 on another pattern, and what can still be reached from the ground
     ns = build(V[name]); W = ns["W"]; G = W.G; I = W.inside; lev = ns["lev"]; P = [k for k in G if G[k][0] == "Post"]; L = Counter(k[:2] for k in P); lo = {}; [lo.__setitem__(k[:2], min(k[2], lo.get(k[:2], 999))) for k in P]
     top = lambda c: lev(c[1]) if c in I else max(k[2] for k in P if k[:2] == c)+2
-    T = {c: top(c) for c in L}; f = {k for k in P if k[2] < T[k[:2]]-5}; low = {c for c in L if T[c]-5-lo[c] <= 2}; pat = [set(p) & set(L) for p in W.pat]; pat = [p for p in pat if p]; pl = [p for p in pat if p & low]
-    a = sorted(fall(ns, W, p & low, P) for p in pl); print("C2 on", name, ": foundation", len(f), "posts", len(P)-len(f), "| columns whose post part starts 2 m or less over the ground", len(low), "of", len(L), "| piers with such a column", len(pl), "of", len(pat), "| all those of one pier gone: none", sum(x == 0 for x in a), "middle", a[len(a)//2], "worst", a[-1])
+    T = {c: top(c) for c in L}; f = {k for k in P if k[2] < T[k[:2]]-5}; pat = [set(p) & set(L) for p in W.pat]; pat = [p for p in pat if p]; inp = set().union(*pat); q = lambda a: f"none {sum(x == 0 for x in a)}, middle {a[len(a)//2]}, worst {a[-1]}"
+    print("C2 on", name, ": foundation", len(f), "posts", len(P)-len(f)); lone = [g for g in groups(L) if len(g) == 1]; print("   lone columns", len(lone), "over 8 m", sum(L[next(iter(g))] > 8 for g in lone))
+    import math
+    for side in (0, 1):
+        for r in (2, 3, 5):                                          # a biter stands on the ground at most `side` m beside the column and reaches r m up: does it get at the post part?
+            gr = {c: max([lo[c]] + [math.floor(ns["surf"](c[0]+i, c[1]+j))+1 for i in range(-side, side+1) for j in range(-side, side+1) if side and (i or j)]) for c in L}; low = {c for c in L if max(lo[c], T[c]-5)-gr[c] <= r}
+            pl = [p for p in pat if p & low]; a = sorted(fall(ns, W, p & low, P) for p in pl); o = sorted(fall(ns, W, {c}, P) for c in low-inp)
+            if side: print("   block right up to the floor there: posts turned into foundation", sum(k[:2] in low for k in P if k not in f), "in", len(low), "columns")
+            print(f"   ground within {side} m, reach {r} m: piers {len(pl)} of {len(pat)}, all bitten columns of one pier gone: {q(a)} | other columns {len(o)} of {len(set(L)-inp)}, one gone: {q(o)}")
     import count; count.ft = type("X", (), {"fort": staticmethod(lambda: W)}); s = count.s; EARTH = W.earth; s.Dug.AIR = W.AIR; s.Dug.EARTH = EARTH
     def tris(): F = s.Dug(W.G).run(); T_ = Counter(); [T_.update({q[3]: len(q[0])-2}) for q in F]; a, b = count.merged(W, EARTH); return 2*b+sum(v for k, v in T_.items() if k not in ("Block", "Cast")), T_["Post"]
     print("   triangles (all, posts) as posts", tris()); [G.__setitem__(k, ("Block", 0)) for k in f]; print("   with foundation", tris())
