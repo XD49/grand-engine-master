@@ -1,93 +1,135 @@
-# ART-COMPOUND-1, fourth version: a new order for every daughter, a fortress from a seed, and a daughter in three states
+# ART-COMPOUND-1, fifth version: hand-made modules that connect
 
 A Blender study. Nothing is in Unity and nothing has been played.
 
-New since the third version:
-- The seed now changes the order of the stations and leaves out up to three of them.
-- The fortress comes from a seed. It stands on poured walls and machine beams, not on 34 m posts.
-- The fortress front has a broken outline and depth on the white day.
-- The ceiling of the boss room now rests on machine beams.
-- One daughter is drawn running, crippled and dead.
+New since the fourth version:
+- There is now one written rule for where a module may join another, and a test for it.
+- Loading yard, melt house and joining hall each have three hand-made variants.
+- The seed picks the variants. Three layouts below show all nine.
+- The pipe bridge's posts no longer float over the roofs they stand on.
 
-The third version is kept in `v03/`, with its pictures. Older ones are in `v02/` and `v01/`.
+The fourth version is kept in `v04/`, with its pictures.
 
 ## Weak points first
 
-**The three states**
+**The variants**
 
-1. **Crippled looks too much like running from above.** The breach, the dark lamps and the cold furnace only show from near.
-2. **The burnt melt house does not look burnt.** It has five large holes and no fire. There is no scorch on it, because the kit has no burnt surface.
-3. **Only one kind of crippled is drawn: struck by the rebels.** The starved kind (whole wall, no rail, empty yard, tree stumps) is not.
-4. **Missing against Systems' text:** the dead rebels before the breach, the one thin smoke, the doors shut by ice, the recipe mould in the dead one.
-5. **Holes and breaches fall by the seed, not by a story.** Nothing yet says what hit her or from where.
+1. **Only three of the eleven stations have variants.** The other eight look the same in every daughter.
+2. **The three melt houses share one heart.** Furnace, stack, boss room and stair are the same blocks in all. Only the shell, the roof and what leans on the stack differ. From the floor inside, they are close to each other.
+3. **From outside at eye height the joining halls look alike.** They share the long wall with the row of light slots. The roof tells them apart, and he sees little of it from the ground. Inside they differ clearly.
+4. **The joining halls are dark inside,** also on the white day.
+5. **What stands on the benches are plain blocks** as stand-ins.
+6. **There is no rule against meeting the same variant twice in a row.** With three of each, daughters near each other will often share one.
+7. **The orange slots are the strongest thing on every wall.** They may make different houses look more alike than they are.
 
-**The fortress**
+**The layouts**
 
-6. **It costs far more triangles than before.** The three seeds take 305,000 to 432,000 with the cubes merged. The old one was 201,930, and Systems' own pick would be 114,674. The machine beams alone are about 210,000 of seed 1. A simpler beam for the parts nobody comes near would mend most of this. I have not made one.
-7. **Its walls can be bitten through.** I took one stretch out at a time on seed 1, for a biter that reaches 2 m. Of 91 stretches the middle one drops 207 blocks, the worst drops 1,088. That is far worse than Systems' worst of 125 for the old posts. It takes 56 bitten blocks to get through the middle stretch, against 4 for a group of posts. If the lower part of the walls were foundation block, this would not happen from the ground.
-8. **The bay behind the gate stair is still dark** on the white day.
-9. **All fortresses share one shape.** From above each is a plain rectangle of four terraces. Only two sets of terrace heights came up in 12 seeds. The loading yard and waking house are always at the bottom, the melt house always at the top.
-10. **The deepest place is not always the melt house.** On seed 2 it is the watch house, on seed 4 the power house. My test accepts that.
-11. **The space under the floors is still open to walk in.** Nobody has decided if it is a hiding place or a way to attack.
-12. **The lift, and the drain against the breaking yard, are still not solved.** The lift has no drawn way up. The drain leads to the joining hall's terrace, but Systems wants the scavengers to come in at the breaking yard.
-13. **Tried on one even slope of 35 degrees only.** The Level Designer's real land is not tried.
+8. **Finding a layout is too slow for the game.** Half of 40 seeds took more than 75 seconds here, on a busy PC. The slowest took 18 minutes. Nearly always a pipe found no way, and 1,629 finished layouts were thrown away for it. I added one limit: after 120 of them the seed picks its order again. The game needs a quicker way to lay the pipes, or seeds that are built beforehand.
+9. **All layouts have changed.** The same seed gives another daughter than in the fourth version.
+10. **At most 26 % of the next station can be seen from a door.** The fourth version had 23 %.
+11. **Some things still never change:** the rail comes in at the loading yard, the main gate is at the waking house, and product hall, casting hall and melt house follow each other. The work needs that.
+12. **The connection rule holds for the compound only.** The fortress stacks its stations and has its own joints.
 
-**The compound**
+**A mistake on the last page**
 
-14. **Some things still never change:** the rail comes in at the loading yard, the main gate is at the waking house, and product hall, casting hall and melt house follow each other. The work needs that. A player will learn this much.
-15. **With three stations left out, their work is not drawn in the neighbour.** The machines of the breaking yard should then stand in the loading yard. They do not yet.
-16. **Building one takes retries.** Over 40 seeds 1,774 finished layouts were thrown away, nearly all because a pipe found no way. The third version threw away 268. One seed took between 6 and 536 seconds here, on a busy PC. The game needs a quicker way to lay the pipes, or seeds that are built beforehand.
-17. **At most 23 % of the next station can be seen from a door.** The third version had 14 %.
-18. **250 m is the long side only.** The short side is 154 to 232 m. I did not count the smallest circle again. In the third version it was 251 to 320 m.
-19. **Coal, crates and her finished part still have no route of their own.**
+13. **I wrote that the work of a left-out station is not drawn in its neighbour. That was wrong.** Some of it is: scrap bins on the loading platform, a rack at the joining bench, two cooling fins in the waking house. It is only a little.
 
-**Both**
+**Still open from the fourth version**
 
-20. **The machine beam is a stand-in rule.** It holds over 16 m when both ends rest on something, and a floor reaches 3 m from it. Systems has not taken that into its rules.
-21. **The boss room is a guess in size,** 25 x 20 m at most and 7 m high.
-22. **Lamps, eyes, ears, wagons, gate leaves and frozen machines are stand-ins.** Nothing turns, sees or hears.
-23. **Large walls are plain up close.**
-24. **The melt house has cut corners, not rings, but from above it still reads as a ring.** The director should say if that is too close.
-25. **The low flap and the drain are 1.5 m high.** That breaks the 2.4 m rule, and nobody has allowed it yet.
+14. Crippled looks too much like running from above. The burnt melt house shows no scorch. Only the kind struck by the rebels is drawn, not the starved one.
+15. The fortress costs 305,000 to 432,000 triangles merged, mostly its beams. Its walls can be bitten through: the worst place drops 1,088 blocks.
+16. All fortresses share one shape. Lift and drain are not solved. Only an even slope of 35 degrees was tried.
+17. The machine beam is a stand-in rule. Systems has not taken it in.
+18. The low flap and the drain are 1.5 m high, under the 2.4 m rule. Nobody has allowed it.
+19. Lamps, eyes, ears, wagons, gate leaves and frozen machines are stand-ins. Large walls are plain up close.
+20. Coal, crates and her finished part have no route of their own.
 
-## Three layouts, three orders
+## The connection rule
+
+**In one sentence:** every module may have the same doors, the same pipe ends and the same rail end, at the same heights, so any two fit in any order.
+
+A module is a station with its variant. Its floor is level, at height 0. The grid is 1 m. A module may be turned by quarter turns.
+
+| Joint | Size | Height | Where on a module |
+|---|---|---|---|
+| **Door** | 3 m wide, 3 m high, in a wall 1 m thick | sill at the floor, 0 m | on any allowed side, 5 m or more from a corner. At the melt house 13 m, because its corners are cut |
+| **Room behind a door** | 3 m deep, 3 m high, kept free | floor under all of it | behind every place where a door may come |
+| **Covered way** | 3 m wide, 3 m high inside | its floor lies one block under the door's sill | touches the door, turns twice before the next door |
+| **Yard** | open, with a hood 5 m wide and 4 m deep over the door | 3 m clear under the hood | same door as a covered way |
+| **Hot end** | bars over the runner in the floor | in the floor, on the door's middle line | only product hall to casting hall, and casting hall to melt house |
+| **Pipe end** | one block | comes in 14 m up, then straight down | on the station's middle, or up to 6 m beside it, on something solid 3 to 14 m high with nothing over it |
+| **Rail end** | a strip 5 m wide along the front | 5 m clear over it | loading yard only. So its doors are only at its back |
+
+**What follows from it**
+- The rule cuts the door where the layout needs it. The hand-made module only keeps those places free.
+- A new variant fits everywhere when it passes the test. Nothing else has to change.
+- A variant may have another footprint. The double joining hall is 35 x 21 m instead of 45 x 15 m.
+
+**The test (`joints.py`):** every station, every variant, in all four turns, with and without a neighbour's work. 1,156 door places, no fault. At most 12 roof blocks fall when a door is cut, and that is the limit I set. The test found one fault: the power house had only 2 m free at its ends. It is now 25 m long instead of 23 m.
+
+## Three stations, three variants each
+
+Top: from outside, all three in one picture. Below: at eye height inside.
+
+**Loading yard.** The same in all: rail, three wagons, long platform with steps, wall at the back.
+![loading yard](variants_load.jpg)
+
+**Melt house.** The same in all: cut corners, one stack, the furnace, the boss room under it.
+![melt house](variants_melt.jpg)
+
+**Joining hall.** The same in all: long, a roof in teeth, benches down its length.
+![joining hall](variants_join.jpg)
+
+| | What is different | Footprint | Top | Blocks | Triangles as drawn |
+|---|---|---|---|---|---|
+| Loading A, canopy | toothed roof on forked posts, two crane arms | 37 x 17 m | 13 m | 1,365 | 8,380 |
+| Loading B, bridge crane | three frames over rail and platform, a crane that runs on two beams | 37 x 17 m | 13 m | 1,339 | 6,898 |
+| Loading C, hoppers | two fat bins with chutes over the wagons, low roof | 37 x 17 m | 14 m | 1,838 | 7,652 |
+| Melt A, round | one wall 11 m high, open top | 35 x 35 m | 41 m | 7,015 | 23,672 |
+| Melt B, stepped | low skirt, then a drum to 17 m | 35 x 35 m | 41 m | 7,673 | 28,266 |
+| Melt C, finned | low wall, four great fins that lean on the stack | 35 x 35 m | 41 m | 7,785 | 24,990 |
+| Joining A, one long bench | one bench, the way beside it | 45 x 15 m | 8 m | 2,680 | 10,610 |
+| Joining B, double | shorter and wider, two benches, the way between | 35 x 21 m | 8 m | 2,918 | 11,282 |
+| Joining C, spine | three bench islands, a hoist line that breaks through the roof | 45 x 15 m | 12 m | 2,495 | 12,998 |
+
+## Three layouts from three seeds
 
 Same flat ground, same scale. A man is circled in red. The bar is 100 m.
 
-![seed 1](layout_seed1.jpg)
-![seed 3](layout_seed3.jpg)
+![seed 2](layout_seed2.jpg)
 ![seed 12](layout_seed12.jpg)
+![seed 22](layout_seed22.jpg)
 
-| | seed 1 | seed 3 | seed 12 |
+| | seed 2 | seed 12 | seed 22 |
 |---|---|---|---|
-| Left out | breaking yard, parts store | breaking yard, parts store, cold yard | nothing |
-| First behind the rail | joining hall | product hall | parts store |
-| The heat hangs behind | joining hall | loading yard | parts store |
-| Power house hangs on | product hall | joining hall | parts store |
-| Watch house hangs on | waking house | waking house | waking house |
-| Box round the wall | 246 x 175 m | 164 x 245 m | 244 x 163 m |
-| Walk from a gate to the melt house | 223 m | 201 m | 251 m |
-| Blocks | 40,039 | 36,585 | 44,007 |
-| Triangles, cubes merged | 110,385 | 92,253 | 114,231 |
+| Loading yard | B, bridge crane | C, hoppers | A, canopy |
+| Melt house | C, finned | A, round | B, stepped |
+| Joining hall | A, one long bench | B, double | C, spine |
+| Left out | breaking yard, parts store | nothing | breaking yard, parts store, cold yard |
+| Box round the wall | 225 x 249 m | 249 x 194 m | 243 x 156 m |
+| Walk from a gate to the melt house | 259 m | 255 m | 200 m |
+| Blocks | 41,093 | 46,422 | 36,252 |
+| Triangles, cubes merged | 109,708 | 119,144 | 92,972 |
 
-**How the order is picked**
-- The seed leaves out none, one, two or three of breaking yard, parts store and cold yard. The neighbour then does that work.
-- It picks what he meets first behind the loading yard, then where the hot halls hang, then where the power house and the watch house hang.
-- It picks which links are open yards and which are covered ways. There are at least three yards and two covered ways.
-- Counted in links, the melt house is always the farthest from both gates.
-- The rules allow 816 orders. Seeds 1 to 40 give 39 different daughters, counting which links are yards.
+**Test on seeds 1 to 40:** all 40 end in a layout with no fault. The box round the wall is 240 to 255 m on the long side and 155 to 232 m on the short side. The 40 seeds use 22 of the 27 mixes of variants. After that run I mended the pipe posts, a gap in melt house C and the endless search. Seeds 2, 12, 22 and eleven others passed with these changes in. The other 26 were not run again.
 
-**Test on seeds 1 to 40:** all 40 end in a layout with no fault. The boss room's ceiling is now tested like every other floor.
+## The same station, three daughters
 
-At eye height. The first is a yard on seed 3, the second a yard on seed 12.
-![yard, seed 3](eye_yard_seed3.jpg)
-![yard, seed 12](eye_yard_seed12.jpg)
+**The loading yard, from the same spot by the rail.** Seed 2, seed 12, seed 22.
+![loading, seed 2](eye_loading_seed2.jpg)
+![loading, seed 12](eye_loading_seed12.jpg)
+![loading, seed 22](eye_loading_seed22.jpg)
 
-The main gate on seed 3, and the boss room on seed 12 with its beams.
-![gate](eye_gate_seed3.jpg)
-![boss room](eye_boss_room_seed12.jpg)
+**The melt house, from a good view of it inside the wall.** Seed 2, seed 12, seed 22.
+![melt, seed 2](eye_melt_seed2.jpg)
+![melt, seed 12](eye_melt_seed12.jpg)
+![melt, seed 22](eye_melt_seed22.jpg)
+
+**How the order is picked** has not changed. The rules allow 816 orders. With the variants there are 27 mixes on top.
 
 ## One daughter, three states
+
+These pictures and numbers are from the fourth version. The seeds give other layouts now. The states were run again on seeds 2, 12 and 22, crippled and dead: no fault.
 
 All three are seed 1. The pictures at eye height are from nearly the same place.
 
@@ -118,6 +160,8 @@ All three are seed 1. The pictures at eye height are from nearly the same place.
 - This follows the states of SYS-LANDMARKS-1, version 4.
 
 ## The fortress, from a seed
+
+Unchanged since the fourth version. It does not use the new variants yet.
 
 From below at eye height, seed 1 and then seed 3.
 ![corner, seed 1](fortress_corner.jpg)
@@ -187,14 +231,14 @@ The number is the order the metal moves.
 
 | | Station | Shape that tells it apart | Footprint | Height |
 |---|---|---|---|---|
-| 1 | Loading yard | open, rail, platform, crane arms, toothed canopy | 37 x 17 m | 13 m to the crane |
+| 1 | Loading yard | open, rail with wagons, long platform | 37 x 17 m | 13 to 14 m |
 | 2 | Breaking yard | open bins under forked cranes | 31 x 17 m | 14 m to the crane |
-| 3 | Power house | three boilers in a row | 23 x 13 m | 12 m |
+| 3 | Power house | three boilers in a row | 25 x 13 m | 12 m |
 | 4 | Melt house | cut corners, the one stack, the boss room under it with its own stair and door | 35 x 35 m | 41 m |
 | 5 | Casting hall | roof open over a pit 3 m deep | 33 x 18 m | 5 m |
 | 6 | Product hall | tall frames through the roof | 19 x 17 m | 18 m |
 | 7 | Parts store | closed, stepped bunker | 27 x 21 m | 8 m |
-| 8 | Joining hall | long, saw-toothed roof | 45 x 15 m | 8 m |
+| 8 | Joining hall | long, saw-toothed roof | 45 x 15 m, the double one 35 x 21 m | 8 m, the spine 12 m |
 | 9 | Waking house | stepped warm block by the main gate | 23 x 21 m | 15 m |
 | 10 | Cold yard | open rows of fins with frozen machines | 31 x 25 m | 11 m |
 | 11 | Watch house | tower with a wide head | 13 x 13 m | 24 m |
@@ -207,7 +251,7 @@ The wall is 7 m high, about four men, and 1 m thick. It follows the stations 7 m
 |---|---|
 | Rail gate | 5 m wide, at the loading yard, always beside the rail |
 | Main gate | 7 m wide between two 12 m towers, with sliding leaves, at the waking house |
-| Low flap | 2 m wide and 1.5 m high, crouch only, at a back station the seed picks: the breaking yard on 20 of 40 seeds, else the power house, watch house, joining hall or parts store. In the third version it was the short way to the heart. I did not count that again. It is the one opening under the 2.4 m rule, and nobody has allowed that yet |
+| Low flap | 2 m wide and 1.5 m high, crouch only, at a back station the seed picks: most often the breaking yard, else the power house, watch house, joining hall or parts store. In the third version it was the short way to the heart. I did not count that again. It is the one opening under the 2.4 m rule, and nobody has allowed that yet |
 | Slag climb | a slag heap on both sides of the wall behind the melt house. It is not a short way to the heart: no door opens there, so he walks about as far as from a gate. This counts walking only, not climbing the melt house's own 11 m wall |
 | Over the wall | the boss feels a step on any block of the wall, and that calls the raid (Systems). This includes the slag climb |
 | Breach | only in a crippled (one) or dead (three) daughter |
@@ -217,7 +261,7 @@ A post stands about every 26 m along the wall. The posts carry lamp, eye, lamp, 
 ## The rules, for a coder
 
 **Compound**
-1. Pick the order first (`order.py`): what is left out, what hangs on what, yard or covered way.
+1. Pick the order first (`order.py`): what is left out, what hangs on what, yard or covered way. Then pick one variant for each station that has them (`variants.py`).
 2. Place the loading yard. The rail always comes in from the same side.
 3. Add the next station of the order, with at least one bend between, so that no door looks at the next.
 4. A yard has a mass standing in the middle: a wall, a duct or a raised walk he can climb. At least one raised walk per daughter.
@@ -226,7 +270,7 @@ A post stands about every 26 m along the wall. The posts carry lamp, eye, lamp, 
 7. Draw the outer wall 7 m off everything. Fill narrow notches. Cut the gates where the wall runs straight.
 8. Set a mast every 40 m from the watch house toward the mother. Put slag heaps in the empty back lots.
 9. Remove any block that hangs out more than 3 m from its support.
-10. Run the tests. If one fails, throw the layout away and start again from the same seed.
+10. Run the tests. If one fails, throw the layout away and start again from the same seed. After 120 thrown away, the seed picks its order again.
 11. Last, put the state on it: running, crippled or dead.
 
 **Fortress**
@@ -241,29 +285,29 @@ A post stands about every 26 m along the wall. The posts carry lamp, eye, lamp, 
 
 ## Counts, for the coder
 
-| | seed 1 | seed 3 | seed 12 | seed 1 crippled | seed 1 dead | fortress 1 | fortress 2 |
-|---|---|---|---|---|---|---|---|
-| Blocks | 40,039 | 36,585 | 44,007 | 39,966 | 39,306 | 66,267 | 71,888 |
-| Plain cubes, can merge | 31,598 (79 %) | 28,822 (79 %) | 35,206 (80 %) | 31,521 (79 %) | 31,059 (79 %) | 49,408 (75 %) | 51,197 (71 %) |
-| Triangles as drawn here | 221,913 | 193,680 | 236,150 | 221,927 | 221,304 | 458,532 | 550,530 |
-| Triangles, cubes flat and merged | 110,385 | 92,253 | 114,231 | 110,603 | 110,168 | 304,844 | 391,096 |
-| 16 m chunks | 199 | 187 | 220 | 199 | 196 | 176 | 193 |
+| | seed 2 | seed 12 | seed 22 | seed 2 crippled | seed 2 dead |
+|---|---|---|---|---|---|
+| Blocks | 41,093 | 46,422 | 36,252 | 40,982 | 40,163 |
+| Plain cubes, can merge | 32,824 (80 %) | 37,225 (80 %) | 28,510 (79 %) | not counted | not counted |
+| Triangles as drawn here | 223,922 | 248,771 | 194,324 | not counted | not counted |
+| Triangles, cubes flat and merged | 109,708 | 119,144 | 92,972 | not counted | not counted |
+| 16 m chunks | 215 | 223 | 182 | not counted | not counted |
 
-- **The beams are the first thing to save on in a fortress.** They cost 209,510 triangles on seed 1 and 291,364 on seed 2.
-- In a compound half blocks and grates cost the most after merging.
+- Half blocks and grates still cost the most after merging.
 - Merged cubes lose their cut edges. I have not rendered that look.
 - The counts leave out the ground, roof snow, rail, wagons, sensors, mast cable and frozen machines.
 - No new textures. They are the block kit's own at 64 px/m, listed with sizes in ART-KIT-2.
+- The fortress counts are in `v04/`.
 
 ## Files
 
-`ArtSource/Buildings/Blocks/compound_v03/`
-- `order.py`: the orders. `stations.py`: the buildings, the boss room and the beam. `compound.py`: rules and tests. `states.py`: crippled and dead.
-- `count.py`, `map.py`, `find_view.py`: counts, a quick map, viewpoints.
+`ArtSource/Buildings/Blocks/compound_v04/`
+- `joints.py`: the connection rule and its test. `variants.py`: the hand-made variants. `stations.py`: the other stations, boss room and beam.
+- `order.py`: the orders. `compound.py`: rules and tests. `states.py`: crippled and dead.
+- `variant_scene.py`: one station alone, or its three variants in a row.
+- `count.py`, `map.py`, `find_view.py`: counts, a quick map, viewpoints. `count.py` needs `../fortress_v03` on Python's path.
 - `compound_scene.py`, `eyes.py`, `sheet.py`, `run.sh`: the pictures.
-- `Compound_seed1_v03.blend`, `Compound_seed1C_v03.blend` (crippled), `Compound_seed1D_v03.blend` (dead).
+- `Compound_seed2_v04.blend`.
+- `CACHE=<folder>` keeps finished layouts. Empty that folder after any change to the rules.
 
-`ArtSource/Buildings/Blocks/fortress_v03/`
-- `fortress.py`: the fortress from a seed, and its tests. `bite.py`: what falls when a stretch is bitten through. `count.py`: counts.
-- `fortress_scene.py`, `eyes.py`, `run.sh`: the pictures.
-- `Fortress_seed1_v03.blend`.
+`ArtSource/Buildings/Blocks/fortress_v03/`: the fortress, unchanged. `compound_v03/`: the fourth version of the compound.
