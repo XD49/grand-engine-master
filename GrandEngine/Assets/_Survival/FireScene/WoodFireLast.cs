@@ -12,7 +12,8 @@ namespace GE.Survival.FireScene
     // now, or that will catch, reach the next dawn with the wind that gets in now. It burns a copy of the wood at the fire down by
     // the fire's own rule (WoodFire.Step), spread over frames. It counts again when fuel goes on or off, when the wind at the fire
     // changes (a wall closed, a gap opened), and every recountS while he looks.
-    // Not counted: falling snow and snow melt, wood that rolls as the pile burns down, the wind rising in the night.
+    // The snow that falls now is counted (Lead 12-26: left out, small fires in snowfall were counted up to 60% too long), under a roof none.
+    // Not counted: snow that starts or stops later, snow melt, wood that rolls as the pile burns down, the wind rising in the night.
     [Serializable]
     public sealed class FireLastSettings
     {
@@ -45,6 +46,7 @@ namespace GE.Survival.FireScene
         public FireLastSettings Last = new FireLastSettings();
         // the one input for a later forecast: tonight's wind in the open, m/s. Null = the wind now (its mean)
         [NonSerialized] public Func<float> TonightWindMs;
+        [NonSerialized] public Func<float> TonightFallCmH;      // and tonight's falling snow, cm/h. Null = the snow that falls now
         public string LastWords { get; private set; } = "";      // what the fire says now ("" = nothing shown)
         public bool LastYes { get; private set; }
         public float LastLeftS { get; private set; }            // the count: the fire's heat holds this long, game s
@@ -84,28 +86,43 @@ namespace GE.Survival.FireScene
 
         // The count: a copy of the wood at the fire, burnt down by the fire's own rule (WoodFire.Step, the same 0.1 s steps) with the
         // wind given, until its heat falls under outKw or the horizon is reached. Cold wood at the fire is in the copy: it catches or
-        // not by the same rule. The copy has no snow and its wood does not move.
+        // not by the same rule. The snow that falls now lands on the copy, not under a roof; the snow it lies in stays as it is; its wood does not move.
         public sealed class LastSim
         {
-            public WoodFire F; public WoodGroup G; public Vector3 At; public Vector2 WindToward; public float R, Wind, StepWind, Horizon, T, Now, FlameS, HeatS, StepS, GoneS; public bool Done, Embers; public float Kw0; public int Burning0; public string Why; public int Steps, Frames; public double Ms, StepMaxMs; public int StepMaxAt, Collected; public float Sure = 1f; public float SureT => T * Sure;
+            public WoodFire F; public HashSet<int> Others; public float Fall; public WoodGroup G; public Vector3 At; public Vector2 WindToward; public float R, Wind, StepWind, Horizon, T, Now, FlameS, HeatS, StepS, GoneS; public bool Done, Embers; public float Kw0; public int Burning0; public string Why; public int Steps, Frames; public double Ms, StepMaxMs; public int StepMaxAt, Collected; public float Sure = 1f; public float SureT => T * Sure;
         }
         public LastSim LastStart(WoodGroup g, float windAtFire, float horizon, string why = "asked")
         {
             var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS), Embers = LastEmbers(g, Last) }; sim.GoneS = g != null && g.Burning == 0 ? Mathf.Max(Last.emberWaitS, Last.flameGoneS) : Last.flameGoneS;
             sim.Sure = Mathf.Clamp(Last.sureShare, 0.5f, 1f); if (g == null || W == null) return sim; sim.Kw0 = g.Kw; sim.Burning0 = g.Burning;
-            sim.At = g.At; sim.R = g.Radius + 1.5f; sim.F = new WoodFire(W.Set) { HeldNeverCatch = W.HeldNeverCatch }; float r2 = sim.R * sim.R;
+            sim.At = g.At; sim.R = g.Radius + 1.5f; sim.F = new WoodFire(W.Set) { HeldNeverCatch = W.HeldNeverCatch }; sim.F.Roofs.AddRange(W.Roofs);
+            sim.Fall = Mathf.Max(0f, TonightFallCmH != null ? TonightFallCmH() : FallCmH) * (W.Snow != null ? W.Set.burnSpeed : 1f); // the fire's own rule: with a snow ground, landing snow counts on the burn clock; the copy has no snow ground, so it is put on here
+            float r2 = sim.R * sim.R;
             foreach (var p in W.Pieces)
             {
                 if (p.Held || p.Carried || (!Last.coldCounts && !sim.Embers && !p.AnyHot)) continue; bool near = false;
                 foreach (var sg in p.S) if ((sg.At - g.At).sqrMagnitude <= r2) { near = true; break; }
                 if (near) sim.F.Pieces.Add(new WoodPiece { Kind = p.Kind, Cm = p.Cm, Len = p.Len, A = p.A, B = p.B, S = (WoodSeg[])p.S.Clone(), Id = p.Id, Fixed = p.Fixed, Alone = p.Alone });
+                if (near && !LastOfFire(p, g)) (sim.Others ??= new HashSet<int>()).Add(p.Id);
             }
             if (sim.F.Pieces.Count == 0) return sim;
             sim.StepWind = windAtFire; // the same wind for every piece: each behind its own shelter made the count up to 16% too long (12-26), and it may not be over 10%
-            sim.F.Step(1e-4f, sim.WindToward, sim.StepWind); sim.Done = false; // the first step only finds the copy's fires
+            sim.F.Step(1e-4f, sim.WindToward, sim.StepWind, sim.Fall); sim.Done = false; // the first step only finds the copy's fires
             return sim;
         }
-        static bool LastFlame(WoodFire f) { foreach (var p in f.Pieces) if (p.AnyBurning) return true; return false; }
+        // the last flame of the fire he looks at: a neighbour fire near enough to be in the copy (its heat counts) says nothing for this one (Lead 12-26)
+        static bool LastFlame(LastSim sim) { foreach (var p in sim.F.Pieces) if (p.AnyBurning && (sim.Others == null || !sim.Others.Contains(p.Id))) return true; return false; }
+        // false: it gives off heat, and none of that heat is this fire's (the fire's own list of its hot parts)
+        static bool LastOfFire(WoodPiece p, WoodGroup g)
+        {
+            if (g.Caps.Count == 0) return true; bool hot = false;
+            foreach (var s in p.S)
+            {
+                if (s.Kw <= 0f || s.S == SegState.Ash) continue; hot = true;
+                foreach (var c in g.Caps) { var ab = c.b - c.a; float k = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector3.Dot(s.At - c.a, ab) / ab.sqrMagnitude) : 0f; if ((c.a + ab * k - s.At).sqrMagnitude <= 0.0025f) return true; } // 5 cm: the wood may have settled since the fire's last step
+            }
+            return !hot;
+        }
         static float LastSimKw(LastSim sim) { float kw = 0f; foreach (var gr in sim.F.Groups) if (!gr.Held && (gr.At - sim.At).magnitude <= sim.R + gr.Radius) kw += gr.Kw; return kw; }
         // moves the count on for at most this many ms of this frame; true when it is done (sim.T = how long the heat holds, game s)
         public bool LastRun(LastSim sim, float budgetMs)
@@ -114,8 +131,8 @@ namespace GE.Survival.FireScene
             int gc0 = System.GC.CollectionCount(0); double was = 0.0;
             while (true)
             {
-                sim.F.Step(sim.StepS, sim.WindToward, sim.StepWind); sim.Now += sim.StepS; sim.Steps++;
-                if (LastFlame(sim.F)) sim.FlameS = sim.Now; if (LastSimKw(sim) >= Last.outKw) sim.HeatS = sim.Now; // the last flame seen, the last heat worth the name
+                sim.F.Step(sim.StepS, sim.WindToward, sim.StepWind, sim.Fall); sim.Now += sim.StepS; sim.Steps++;
+                if (LastFlame(sim)) sim.FlameS = sim.Now; if (LastSimKw(sim) >= Last.outKw) sim.HeatS = sim.Now; // the last flame seen, the last heat worth the name
                 sim.T = Last.byFlame ? sim.FlameS : sim.HeatS;
                 double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * per;
                 if (sim.Now - sim.T >= (sim.FlameS > 0f ? Last.flameGoneS : sim.GoneS) || sim.Now * sim.Sure >= sim.Horizon + Last.yesPastS) { sim.Done = true; sim.Ms += ms; sim.Collected += System.GC.CollectionCount(0) - gc0; return true; }

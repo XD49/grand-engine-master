@@ -151,6 +151,43 @@ namespace GE.Survival.FireScene.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
+        // Lead 12-26: the snow that falls now is in the count. A small fire in snowfall against its count, and the same under a roof
+        [Test]
+        public void FallingSnowIsInTheCountAndARoofKeepsItOut([Values(2f, 3f, 5f)] float kw)
+        {
+            var go = new GameObject("fire words"); go.SetActive(false);
+            try
+            {
+                const float Fall = 9f; // 3 cm/h x burnSpeed 3, as the fire's step has it over a snow ground
+                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, kw);
+                float dry = rig.LastWhole(Big(w), 0f, 7200f, Dt).FlameS; rig.TonightFallCmH = () => Fall; float snow = rig.LastWhole(Big(w), 0f, 7200f, Dt).FlameS;
+                w.Roofs.Add(new Bounds(Vector3.zero, Vector3.one * 6f)); float roofed = rig.LastWhole(Big(w), 0f, 7200f, Dt).FlameS; w.Roofs.Clear();
+                float t = 0f, last = 0f; while (t < last + 30f && t < 7200f) { w.Step(Dt, Vector2.zero, 0f, Fall); t += Dt; foreach (var p in w.Pieces) if (p.AnyBurning) { last = t; break; } }
+                Debug.Log($"FIREWORDS snowfall on {kw} kW: the count dry {dry:0.0} s, in the snow {snow:0.0} s, under a roof {roofed:0.0} s; the fire in the snow {last:0.0} s");
+                Assert.AreEqual(last, snow, 1f, "the count in the snow against the fire"); Assert.AreEqual(dry, roofed, 0.01f, "under a roof the snow must not count"); Assert.Greater(dry, snow + 5f, "the snow makes no difference here: the case proves nothing");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        // Lead 12-26: a second fire close by, not linked to this one, burns longer: it does not lengthen this one's count
+        [Test]
+        public void ANeighbourFireDoesNotLengthenTheCount()
+        {
+            var go = new GameObject("fire words"); go.SetActive(false);
+            try
+            {
+                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, 3f); float alone = rig.LastWhole(Big(w), 0f, 7200f).FlameS; var here = Big(w).At;
+                var add = new List<WoodPiece>(); for (int k = 0; k < 4; k++) { var d = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.right * 0.3f; add.Add(w.Make("branch", 0.1f, here + new Vector3(-1.5f, 0.02f + 0.04f * k, 0f) - d, here + new Vector3(-1.5f, 0.02f + 0.04f * k, 0f) + d)); }
+                foreach (var p in add) { w.Pieces.Add(p); for (int i = 0; i < p.S.Length; i++) { p.S[i].S = SegState.Burning; p.S[i].Heat = 1f; p.S[i].Water = 0f; p.S[i].Charred = true; } } w.Step(Dt, Vector2.zero, 0f);
+                WoodGroup mine = null; foreach (var g in w.Groups) if (!g.Held && (mine == null || (g.At - here).sqrMagnitude < (mine.At - here).sqrMagnitude)) mine = g; Assert.That(w.Groups.Count, Is.GreaterThan(1), "the test's fires are one fire");
+                var sim = rig.LastWhole(mine, 0f, 7200f); float t = Dt, own = 0f; while (t < own + 30f && t < 7200f) { w.Step(Dt, Vector2.zero, 0f); t += Dt; foreach (var p in w.Pieces) if (p.AnyBurning && !add.Contains(p)) { own = t; break; } }
+                float other = 0f; while (t < 7200f && w.Pieces.Exists(p => add.Contains(p) && p.AnyBurning)) { w.Step(Dt, Vector2.zero, 0f); t += Dt; other = t; }
+                Debug.Log($"FIREWORDS two fires: this one alone {alone:0} s, with the neighbour the count says {sim.FlameS:0} s; it flamed {own:0} s, the neighbour {other:0} s; {(sim.Others != null ? sim.Others.Count : 0)} pieces in the copy are the neighbour's");
+                Assert.IsTrue(sim.Others != null && sim.Others.Count == add.Count, "the neighbour is not in the copy: the case proves nothing"); Assert.Greater(other, own + 60f, "the neighbour does not burn longer"); Assert.AreEqual(own, sim.FlameS, 5f, "the count against this fire's own flames");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         // embers under 0.5 kW say so; a cold branch laid on them says "Catching." before it flames, and then it does flame
         [TestCase(0.4f)] [TestCase(0.2f)] [TestCase(0.15f)]
         public void EmbersSaySoAndFreshWoodOnThemIsCatching(float kw)
