@@ -92,9 +92,12 @@ namespace GE.Survival.FireScene
             Asked++;
             var k = (Mathf.FloorToInt(at.x / CellM), Mathf.FloorToInt(at.y / CellM), Mathf.FloorToInt(at.z / CellM)); float now = Clock();
             if (kept.TryGetValue(k, out var e) && now - e.t < KeepS) return e.v;
-            if (kept.Count > 4096) kept.Clear();
+            if (kept.Count > keptMost) Forget(now);
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); bool v = Look(new Vector3((k.Item1 + 0.5f) * CellM, at.y, (k.Item3 + 0.5f) * CellM)); Ticks += System.Diagnostics.Stopwatch.GetTimestamp() - t0; kept[k] = (now, v); return v; // from the square's middle: every part in it has one answer, whoever asks first
         }
+        // only answers nobody has asked anew for ForgetS go (before: all of them past 4096, and stored wood under a roof was then snowed on until it was asked again: the Checker 12-26)
+        public const float ForgetS = 60f; public const int KeptMost = 4096; int keptMost = KeptMost; readonly System.Collections.Generic.List<(int, int, int)> stale = new System.Collections.Generic.List<(int, int, int)>();
+        void Forget(float now) { stale.Clear(); foreach (var e in kept) if (now - e.Value.t > ForgetS) stale.Add(e.Key); foreach (var k in stale) kept.Remove(k); keptMost = Mathf.Max(KeptMost, kept.Count * 2); }
         // stored wood lies all over the world and its roof seldom changes: an answer serves for StoredS, and at most StoredLooks new looks a frame; past that the old answer holds (none yet: no roof, for that frame)
         public const float StoredS = 5f; public const int StoredLooks = 20; float storedT = float.NaN; int storedLeft;
         public bool AtStored(Vector3 at)
