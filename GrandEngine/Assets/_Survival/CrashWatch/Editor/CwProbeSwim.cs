@@ -139,9 +139,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                 spaceOkSw = false; int spaces = spaceSw; bool inn = deepSw > 1.3f; float tIn = Time.time - t0, inY = pl.position.y; if (inn) fellIn++;
                 else { var bd = WorldPlayer.I.Rig.Body; string prof = ""; for (float m = -1f; m <= 3f; m += 0.5f) { var q = pl.position - o * m; prof += $" {m:0.0}:{GSw.SurfaceHeight(q.x, q.z):0.00}/{GSw.WaterDepth(q.x, q.z):0.0}"; } GSw.WaterLevel(pl.position.x, pl.position.z, out float lv0); Say($"     NOT IN: at ({pl.position.x:0.0}, {pl.position.y:0.00}, {pl.position.z:0.0}), refused {bd.Refused}, slope {bd.SlopeDeg:0}, fall {bd.FallDeg:0}, sliding {bd.Sliding}, act {act.Now}, grounded {T.Player.Grounded}, move {T.Player.Move}; ahead m:surface/water depth{prof}");
                     if (bd.Refused && DrySw(pl.position))
-                    {   // the land outside the bank holds him, not the water: from the bank's top then
-                        yield return PutSw(cam, deepAt + o * e, -o); y0 = pl.position.y; t0 = Time.time; yield return UntilSw(cam, () => -o, 14f, () => deepSw > 1.5f && Flat(pl.position - s).magnitude > back - e + 2.5f);
-                        inn = deepSw > 1.3f; tIn = Time.time - t0; inY = pl.position.y; if (inn) fellIn++; Say($"  2: side {k * 30} deg: FORCED: put on the bank's top, the land outside it is too steep for W and for {spaces} Space");
+                    {   // the land outside the bank holds him, not the water (a knife edge: put on its top he slides back off): from the water then, out over that bank
+                        yield return PutSw(cam, deepAt + o * (e - 3f), o); y0 = pl.position.y; t0 = Time.time; yield return Seconds(0.5f);
+                        inn = T.Player.Swimming; tIn = Time.time - t0; inY = pl.position.y; if (inn) fellIn++; Say($"  2: side {k * 30} deg: FORCED: put in the water 3 m inside the bank; the land outside it is too steep for W and for {spaces} Space");
                     } } if (k % 3 == 0) ViewSw($"2_side{k * 30}_in", $"side {k * 30} deg, in the water");
                 t0 = Time.time; yield return UntilSw(cam, () => Flat(deepAt + o * (e + 2f) - pl.position).normalized, 30f, () => act.Now == MoveAct.Act.None && DrySw(pl.position) && T.Player.Grounded && !T.Player.Swimming);
                 yield return Seconds(0.8f); bool dry = DrySw(pl.position) && !T.Player.Swimming; if (dry) outs++;
