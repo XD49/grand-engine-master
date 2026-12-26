@@ -87,7 +87,7 @@ namespace GE.Survival.Loop.EditorTools
                 if (ns && (ns.settings.mild.kind == kind || ns.settings.duskKind == kind || ns.settings.nightKind == kind)) kind = GE.Survival.Snow.WeatherKind.Clear; float cmH = snow ? sn.Settings.weather.Get(GE.Survival.Snow.WeatherKind.Snowfall).fallCmPerHour : 0f;
                 sn.SetWeatherNow(kind); sn.Weather.WindAdd = ms - sn.Settings.weather.Get(kind).windMs; sn.Weather.FallSet = cmH; rig.LastWindReset();
             }
-            string trace = System.Environment.GetEnvironmentVariable("FS_TRACE"); if (string.IsNullOrEmpty(trace)) trace = "Temp/firestick_trace.txt"; File.WriteAllText(trace, "wind fire | s since fed | pieces near, hot, flaming segments | kg near, kg hot | kW | group: pieces, radius | snow over the wood (most) | count: pieces, wind, says it ends at (s since fed, no share)\n");
+            string trace = System.Environment.GetEnvironmentVariable("FS_TRACE"); if (string.IsNullOrEmpty(trace)) trace = "Temp/firestick_trace.txt"; File.WriteAllText(trace, "wind fire | s since fed | pieces near, hot, flaming segments | kg near, kg hot | kW | group: pieces, radius | snow over the wood (most), falling cm/h, parts under a roof | count: pieces, wind, says it ends at (s since fed, no share)\n");
             var cases = new (string n, int sticks, int logs)[] { ("1 stick", 1, 0), ("2 sticks", 2, 0), ("4 sticks", 4, 0), ("a log and 2 sticks", 2, 1) }; var c0 = pl.position; int longs = 0, all = 0;
             var rounds = new (float wind, bool snow)[] { (1f, false), (6f, false), (6f, true) };
             for (int round = 0; round < rounds.Length; round++)
@@ -123,7 +123,7 @@ namespace GE.Survival.Loop.EditorTools
                             if (f.SaidAt < 0f && sim != null && (f.HotAt > 0f && Time.time - f.HotAt >= 5f || s >= 60f)) { f.SaidAt = Time.time; f.Said = sim.SureT; f.Raw = sim.T; f.LeftOut = f.Fed.Count(p => !p.AnyHot); f.Why = new Again(rig, gr, rig.LastWindAt(gr)); }
                             if (sim != null && f.SaidAt > 0f && f.Wood.Any(p => p.AnyBurning)) { f.Each.Add((Time.time, sim.SureT, gr.Kw)); if (f.Why2 == null && Time.time - f.SaidAt >= 60f) f.Why2 = new Again(rig, gr, rig.LastWindAt(gr)); }
                             float Kg(IEnumerable<WoodPiece> ps) => ps.Sum(p => p.S.Sum(x => x.Kg)); float cover = 0f; foreach (var p in f.Wood) foreach (var x in p.S) if (x.S != SegState.Ash) cover = Mathf.Max(cover, x.Cover);
-                            sb.Append($"{where} {f.Name} | {s:0} | {f.Wood.Count(p => !p.AllAsh)} {f.Wood.Count(p => p.AnyHot)} {f.Wood.Sum(p => p.S.Count(x => x.S == SegState.Burning))} | {Kg(f.Wood):0.000} {Kg(f.Wood.Where(p => p.AnyHot)):0.000} | {(gr != null ? gr.Kw : 0f):0.00} | {(gr != null ? gr.Pieces : 0)} {(gr != null ? gr.Radius : 0f):0.00} | {cover:0.00} | {n0} {(gr != null ? rig.LastWindAt(gr) : 0f):0.0} {(sim != null ? s + sim.T : 0f):0}\n");
+                            sb.Append($"{where} {f.Name} | {s:0} | {f.Wood.Count(p => !p.AllAsh)} {f.Wood.Count(p => p.AnyHot)} {f.Wood.Sum(p => p.S.Count(x => x.S == SegState.Burning))} | {Kg(f.Wood):0.000} {Kg(f.Wood.Where(p => p.AnyHot)):0.000} | {(gr != null ? gr.Kw : 0f):0.00} | {(gr != null ? gr.Pieces : 0)} {(gr != null ? gr.Radius : 0f):0.00} | {cover:0.00} {rig.FallCmH:0.0} {f.Wood.Sum(p => p.S.Count(x => x.Roofed))} | {n0} {(gr != null ? rig.LastWindAt(gr) : 0f):0.0} {(sim != null ? s + sim.T : 0f):0}\n");
                         }
                         File.AppendAllText(trace, sb.ToString()); sb.Clear();
                     }
