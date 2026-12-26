@@ -1,4 +1,26 @@
-# Check: SYS-LANDMARKS-1, version 3 (the Lead's three rulings on daughter states)
+# Check: SYS-LANDMARKS-1, version 4
+
+**PASS WITH ONE NOTE.** All six notes on version 3 are taken in, and the new numbers are right. Every count must still be made again on the Level Designer's new places, and the page says so.
+
+Checked at `7ab4607cd`, 26 Dec, park read to add 448. I read every changed line, ran the new `states.py`, and compared it with my own count. Paper only.
+
+1. **One weak point fell out with the old pick, but it still holds.** Version 3 said that dead ones hand out recipes before he has beaten anyone. With the new pick, 45 of 49 lands still have a dead tier 2 daughter. Her recipe is still had without a fight. She now always lies farther out than the first running tier 2.
+
+**Holds up:**
+- The new table: 21, 22 and 10 lands for the nearest; 8, 5 and 0 for the second; 12, 0 and 0 for the farthest.
+- "The states cannot mend that. The places must." I tried every choice of running tier 2 daughters with rail, with both tier 1 types at their nearest. Full order is possible on the same 10 lands at most.
+- Walks 3.3, 5.7 and 5.9 km, 35 of 147 dead among the nearest three, and 74 of 196 stored bases over a dead one.
+- The page says that the pick is Systems' own, what it costs, and that crippled ones hardly lean near home.
+
+**For the Lead:** the ruling "dead and crippled lean near home" now holds for the dead ones, and hardly for the crippled ones.
+
+**Not checked:** the same as on version 3, below.
+
+---
+
+## Older check
+
+### Check: SYS-LANDMARKS-1, version 3 (the Lead's three rulings on daughter states)
 
 **PASS WITH NOTES.** The three rulings are in as the Lead gave them, and every number I counted again is right. The table that argues for "the second" leaves out what that pick costs. Mend notes 1 and 2 before the page is used to choose.
 
