@@ -1,0 +1,29 @@
+# Check: SYS-LANDMARKS-1, crippled daughter, dead daughter, scavenger nest, old rebel base
+
+**SEND BACK.** The raid numbers are right, but the rule that picks the running daughters breaks a decision on 11 of 50 study lands. Two questions also do not say that they change something decided. The mends are a few lines.
+
+Checked at `3f1a0c18b`, 26 Dec, park read to add 442. I read the page and the picture against RAID-CURVE-2, SYS-DAUGHTER-1 and -2, the Level Designer's numbers and the decision list. Paper only.
+
+1. **Rule 5.1 cannot always hold** (line 55). It says one of each type runs, always, and that one "must be one with a rail line".
+   - With the decided split 14 / 6 / 2 / 2, tiers 3 and 4 hold only one daughter of each type.
+   - In the Level Designer's rail list (`ld-daughter-biome-1/numbers.json`), that only one has no rail 13 times, on 11 of 50 lands: seeds 1, 3, 5, 7, 11, 21, 25, 26, 39, 42 and 47.
+   - There, rule 1 and rule 2 ask for opposite things. Decided: at least one of every type runs (`landmark-variety`, park add 439).
+2. **"There are three daughters of each type" is out of date** (line 14). It is about 7 each in tier 1, 3 each in tier 2, and one each in tiers 3 and 4.
+   - So those four types can never be found crippled or dead. "Her recipe, without a fight" does not exist for them.
+3. **Question 1 does not say that it changes a decision.** Decided: entering a running daughter starts "raid big raid right away" (`story-holy-foundry`).
+   - By line 38 a running one that he starved starts at level 2. That is 55 machines in 3 minutes. RAID-CURVE-2 gives today's whole raid as 84.
+   - SYS-DAUGHTER-2 kept the number up so that starving is not "the cheap way to take her". The page says the pick changed, but not that this reason is lost.
+4. **Question 2 does not say what it replaces.** The rule beside "3 each" is that every daughter holds her boss, and the later ones are repeat raids (`stage-unlock-is-a-boss`). With 12 running, only 12 have a boss.
+5. **"32 of 1,200 get no rail" was counted at 40 degrees** (line 63). The limit is now 35. The page must say so until there is a new count.
+   - "So they need not move" also turns round question 3 on SYS-DAUGHTER-2, where the pick is that they must move or not stand. That is not named.
+6. **The third kind of rebel base breaks the decided rule.** Line 158 has "a way up, away from both". Decided: bases overlook a daughter or a rail (park add 439). It is not marked as new, and no question asks it.
+7. **A taken daughter can fill with a nest.** Line 49 makes a taken one a dead one, and line 100 puts a nest in a dead one after 3 nights with loot. SYS-DAUGHTER-1 says an empty outpost loses nothing. Say which holds.
+8. **The nest does not follow the page's own first rule.** Line 21 says light and heat decide who comes. The nest has a fire that he sees from far, and "calls nobody" because of what it is (line 123).
+9. **"The only fight he can win and be done with" is not so** (line 137). A night patrol of 3 can be killed (SYS-DAUGHTER-1), and so can a pair of scavengers.
+10. **"40 metal is two trips from anywhere" is not so** (line 187). It weighs 800. Two trips need a nearly empty pack both times. SYS-CARRY-1 lets him take 21 straight from home, but 6 after a full day. SYS-DAUGHTER-1 says more than two.
+
+**Holds up:** the wave numbers for levels 2, 3 and 4 by my own sum, and levels 3 and 4 match SYS-DAUGHTER-1. One curve, the raid that ends only by escape, a few machines in old wrecks, finds that add recipes, 500 and 20 are all quoted rightly. Three quarters of the land is right. The picture agrees with the page.
+
+**Open, for the Lead:** rule 5.4 makes the works near the mother dead. The approved brief says that works "sleep near". Whether asleep means dead is not decided.
+
+**Not checked:** how many daughters the five rules make crippled or dead. The page says the same.
