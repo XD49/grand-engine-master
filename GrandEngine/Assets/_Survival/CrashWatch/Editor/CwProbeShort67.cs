@@ -99,6 +99,17 @@ namespace GE.Survival.CrashWatch.EditorTools
                     yield return GateInput.Tap(Key.F); yield return Seconds(0.8f);
                     Say($"  6 tree: F: dragged {(W0.Dragged != null ? W0.Dragged.Name : "nothing")}; the line '{W0.LastSay}'");
                     yield return Snap55("6_tree_after_F", $"6: the thin tree after F: dragged {(W0.Dragged != null ? W0.Dragged.Name : "nothing")}");
+                    if (W0.Dragged == null)
+                    {
+                        // a second try nearer: 0.6 m from the end
+                        var st2 = end + Flat(end - other).normalized * 0.6f; st2.y = end.y; yield return GoF55(st2, 0.25f, 30f); Release55(); yield return Seconds(0.4f);
+                        yield return GateInput.LookAt(cam, end, 1.0f, 240); Release55(); yield return Seconds(1.0f);
+                        var seen2 = new List<string>(); yield return Read67(seen2);
+                        Say($"  6 tree, NEARER: its end: {Aim67(end)}; stood still 1 s; the prompts over 30 frames: {seen2[0]}; aimed '{(W0.Aimed != null ? W0.Aimed.Name : "nothing")}', on the crosshair {W0.AimedDirect}");
+                        yield return Snap55("6_tree_end_before_F_nearer", $"6: the thin tree's end before F, nearer: {Aim67(end)}");
+                        yield return GateInput.Tap(Key.F); yield return Seconds(0.8f);
+                        Say($"  6 tree, NEARER: F: dragged {(W0.Dragged != null ? W0.Dragged.Name : "nothing")}; the line '{W0.LastSay}'");
+                    }
                     if (W0.Dragged != null) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.6f); if (W0.Dragged != null) { yield return GateInput.Tap(Key.F); yield return Seconds(0.6f); } Say($"  6 tree: let go: dragged {(W0.Dragged != null ? W0.Dragged.Name : "nothing")}"); }
                 }
             }
@@ -113,11 +124,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                 // a standing tree
                 WoodAxe.Standing tree = null; float bd = float.MaxValue;
                 if (axe) foreach (var s in axe.Trees) { if (s.Falling || !s.Go || s.Burnt) continue; float d = Flat(s.At - pl.position).magnitude; if (d < bd) { bd = d; tree = s; } }
-                if (tree != null && bd > 60f) { var at = pl.position + Flat(cam.Cam.transform.forward).normalized * 6f; at.y = T.Ground.SurfaceHeight(at.x, at.z); tree = axe.PlantAt(at, 30f, 18f, 9f, "office tree"); Say($"  4 axe: the nearest standing tree is {bd:0} m away: FORCED: a tree planted 6 m in front of him"); }
+                if (tree != null && bd > 400f) { var at = pl.position + Flat(cam.Cam.transform.forward).normalized * 6f; at.y = T.Ground.SurfaceHeight(at.x, at.z); tree = axe.PlantAt(at, 30f, 18f, 9f, "office tree"); Say($"  4 axe: the nearest standing tree is {bd:0} m away: FORCED: a tree planted 6 m in front of him (inside the crash ground the axe may refuse it)"); }
                 if (tree == null) Say("  4 axe: no standing tree: not tested");
                 else
                 {
-                    var stand = tree.At + Flat(pl.position - tree.At).normalized * 1.0f; yield return GoF55(stand, 0.35f, 120f); Release55(); yield return Seconds(0.4f);
+                    Say($"  4 axe: the nearest standing tree that is not burnt: {bd:0.0} m away at ({tree.At.x:0.0}, {tree.At.z:0.0}), {tree.Need} blows to fell; he walks there (the game's way on foot, W and the mouse)"); var stand = tree.At + Flat(pl.position - tree.At).normalized * 1.0f; yield return Way55(stand, 1.5f, 240f); Release55(); yield return GoF55(stand, 0.35f, 60f); Release55(); yield return Seconds(0.4f);
                     yield return GateInput.LookAt(cam, tree.At + Vector3.up * 1.0f, 1.0f, 240); yield return Seconds(0.4f);
                     int sw0 = tree.Swings, all0 = axe.SwingsAll; string say0 = W0.LastSay; logs63.Clear(); keepLogs63 = true;
                     yield return GateInput.Click(); yield return Seconds(1.6f); keepLogs63 = false;
@@ -214,7 +225,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Proof64("alive, after death S");
             // 3a: load the fall save while alive
             { yield return Seconds(1f); int n0 = CrashWatchRestart.Count; float t0 = Time.realtimeSinceStartup; Say($"  3a: Alt+F9 ALIVE (the save made in the fall): {St64()}; the save {Save67()}");
-              yield return AltKey64(Key.F9); yield return After67("3a Alt+F9 alive", t0, n0); }
+              hold63 = false; Say("  3a: the warmth and health hold LET GO before the load, so the loaded state shows");
+              yield return AltKey64(Key.F9);
+              for (int i = 0; i < 4; i++) { yield return Seconds(0.25f); var cb0 = Body64(); Say($"  3a: {0.25f * (i + 1):0.00} s after the key: dying {(cb0 ? cb0.Dying : false)}, warmth {(cb0 ? cb0.Warmth : -1f):0.0}, health {(cb0 ? cb0.Health : -1f):0.0}; {Flags64()}; {St64()}"); }
+              yield return After67("3a Alt+F9 alive", t0, n0); }
             yield return Settle55(60f); yield return Seconds(1.5f); hold63 = true; yield return Seconds(1f);
             // 3b: load the fall save in a fall
             yield return Die64("3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall)", (t, d) => { if (t > 0.5f && t < 0.6f && !d.name.EndsWith("*")) { d.name += "*"; EditorCoroutine64(AltKey64(Key.F9)); } }, false);
