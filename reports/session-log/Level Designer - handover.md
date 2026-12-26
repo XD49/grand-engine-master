@@ -539,3 +539,10 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Open for the director: the slope limit and the split. Nothing is running.
 - LD-LOOK-1 mended: with Art's real compound Rock Wall gets its fair share on 39 of 50 seeds, not 45 (tier1_look_art.py).
 - LD-FORTRESS-1 mended after the Checker: a terrace floor lies at the highest ground under the whole terrace. 24 still fit on all 50 seeds at 40 degrees. Counts, check, rail and pictures are now all for 40 degrees.
+
+## 26 Dec, LD-DENSITY-1
+- Page: reports/level/ld-density-1. Counted at 35 degrees and 14/6/2/2, both decided by the director. Seed 1 is out: it holds only 23.
+- 24 daughters: 4.7 km2 each, 13 min walk to the next, 28 % of a walk inside a patrol circle. 32 fit on only 23 of 49 seeds.
+- Layers: 12 running, 6 crippled, 6 dead, 10 natural, 8 nests, 6 rebel bases. All counts are stand-ins.
+- Pick: keep 24. Send half of the nests and rebel bases to the empty parts. That half is not counted yet.
+- Still old: the tables and maps of foundry-rules-1. They wait for the Lead's order.
