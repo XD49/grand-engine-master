@@ -66,6 +66,19 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    the rule stands a second time beside `MildWeather`, so whoever changes one must change the other: a test and the walk's log (AHEAD lines, against the weather that came) are there to catch it.
    **FOR THE MERGE: `FireScene/Night/NightScene.cs` is outside my usual grant** (Lead's grant of 12-26, this branch only): `Ahead` and `RuleAt` added, `GustNow` can be asked ahead, and `Start` hands the
    scene to the fire rig. What the weather does is not changed. The tests' assembly now also refers to `GE.Survival.One`, for the day clock.
+   **The hull fire, three night walks on the OLD count (0872d3006, in the build; `facts/hull_walk_old_count_1..3.txt`, read with `facts/hull.py`).** Counts from 30 s after the wood was laid to the last flame
+   before 20 s without one; "too long" = more than 10 % and 5 s over:
+   | burn | weather | counts too long, walk 1 / 2 / 3 | first compared count, said / real |
+   |---|---|---|---|
+   | wood laid at 256 s | blizzard all through | 120 of 120 / 121 of 121 / 120 of 120 | 256 / 120 s, 257 / 121 s, 259 / 120 s |
+   | at 681 s | by day, 0.2 cm/h | 198 of 390 / 199 of 387 / 198 of 403 | 415 / 391 s, 414 / 390 s, 429 / 404 s |
+   | at 426 s | blizzard, then day | 0 / 0 / 0 | too SHORT: 118 / 164 s in all three, exact in the last 65 s |
+   The first burn (wood at 50 s, calm until its last minute) has an end that can be measured in walk 1 only: 0 of 158 too long.
+   - In the blizzard the last branch lost its flames with 27 to 43 % of its wood left (burnt down, a part stops at 15 %), in all three walks. Cover 0, quench 0, wet 0, no roof: snow lying over the wood is ruled out there.
+   - By day the count is about 25 s too long all the way down, so its share passes 10 % only near the end. The last branch, alone, went out with 21 % left.
+   - Falling snow is the likely cause of both, not proved: the same walks with the mend must show it. The count that is 46 s too short is not explained (the safe side).
+   - **What the snow takes** (worked out from the logs with the fire's own formula): blizzard 0.27 kW of 4.04 kW, 7 %, at most 0.66 kW; by day 0.02 of 1.75 kW, 1 %. The same in all three walks. No part was ever under a roof.
+   - The logs here have every second's line and every count; the wood part by part only each fifth second.
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
    by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
    A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
