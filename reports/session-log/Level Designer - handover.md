@@ -468,3 +468,10 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - New tools: drain50.py, edge50.py, two_runtimes.sh, sound_draw.py.
 - Waiting for the Lead: may the outlet and home's hollows be mended, which margin, and do daughters keep off rivers.
 - Nothing is running. No order is open.
+
+
+## 26 Dec 2026, later: the Checker's notes on the build spec
+
+- Mended: the mountain's axes with their signs, the 480 m, the 0.12, the 120 candidates, 20 degrees. The foundry page says its wall count is the top edge.
+- Still open: whether the sleep rule, the five layers and "all eight" are decided. The Checker asked the Lead. Spec line 24 and foundry page lines 32, 65 and 154 wait for that answer.
+- Nothing is running. No order is open.
