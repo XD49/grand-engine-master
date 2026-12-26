@@ -77,7 +77,18 @@ namespace GE.Survival.CrashWatch.EditorTools
             foreach (var d in pt.Gun.TargetsNear(me + Vector3.up * 0.8f, pt.Gun.axeReachM + 1f)) { var to = d.Flat - new Vector3(me.x, 0f, me.z); if (to.magnitude <= pt.Gun.axeReachM && Vector3.Angle(f, to) <= pt.Gun.axeConeDeg * 0.5f) n++; }
             return n;
         }
+        // the frame of the press (the Lead 12-26, case 2): what the crosshair's ray hits and how far, the machines' distance and angle, and the game's two rules
+        static string pressNote76 = ""; static bool pressTree76, pressTooFar76; static float pressTreeFlat76 = -1f;
+        static void Press76()
+        {
+            pressTree76 = false; pressTreeFlat76 = -1f; var c = Camera.main; var ax = Object.FindAnyObjectByType<WoodAxe>();
+            if (c && Physics.Raycast(c.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)), out var h, 30f, ~0, QueryTriggerInteraction.Ignore) && ax)
+                foreach (var t in ax.Trees) if (t != null && !t.Falling && t.Go && h.transform == t.Go) { pressTree76 = true; var me = Me76; pressTreeFlat76 = new Vector2(t.At.x - me.x, t.At.z - me.z).magnitude; }
+            pressTooFar76 = ax && ax.WoodTooFar(); bool? other = (DigV76("AxeOtherTarget") as System.Func<bool>)?.Invoke();
+            pressNote76 = $"{Cross76()}; {(pressTree76 ? $"a standing tree under the crosshair, its trunk {pressTreeFlat76:0.00} m flat" : "NO standing tree under the crosshair (within 30 m)")}; {Arc76()}; the game's WoodTooFar() {pressTooFar76}; the dig rig's AxeOtherTarget() {(other.HasValue ? other.Value.ToString() : "not set")}";
+        }
         static int arcAtPress76, tries76;
+        public static bool only2_76;
         static IEnumerator Aim76(Vector3 at, bool yawOnly = false)
         {
             var fc = T ? T.Camera : null; aimNote76 = "no camera"; if (!fc) yield break; float sens = Mathf.Max(1e-4f, fc.Settings.mouseSens); float k = 0f; float ey = 0f, ee = 0f;
@@ -115,7 +126,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float seen = Time.time - d0; while (Time.time - d0 < seen + diveAfter) yield return null;
                 atDive = $"W held, then Left Ctrl: the dive seen {(MoveAct.I && MoveAct.I.Now == MoveAct.Act.Dive || MoveAct.I && MoveAct.I.Now == MoveAct.Act.Prone ? "" : "NOT ")}going; {seen:0.000} s from Ctrl to the dive state; LMB pressed {Time.time - d0:0.000} s after Ctrl; {Act76()}; {Arc76()}";
             }
-            arcAtPress76 = ArcN76(); float t0 = Time.time; In64.Buttons = 1;
+            arcAtPress76 = ArcN76(); Press76(); float t0 = Time.time; In64.Buttons = 1;
             var rows = new List<string>(); int sw0 = DigI76("Swings"), st0 = DigI76("Strikes"), mh0 = CrashWatchPatrol.I ? CrashWatchPatrol.I.AxeMachineHits : 0;
             while (Time.time - t0 < 1.5f)
             {
@@ -126,6 +137,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             In64.Buttons = 0; K76(Key.W, false); K76(Key.LeftCtrl, false);
             yield return Seconds(1.5f); keep76 = false; ear76 = false;
+            Say($"  {name}: IN THE FRAME OF THE PRESS: {pressNote76}");
             if (dived) Say($"  {name}: THE DIVE: {atDive}");
             Say($"  {name}: machines IN the arc at the press: {arcAtPress76}{(arcAtPress76 == 0 && !name.StartsWith("B") ? " (NOT VALID as a strike on a machine)" : "")}");
             Say($"  {name}: WHILE LMB WAS HELD (game s from the press): {(rows.Count == 0 ? "no swing and no strike counted" : string.Join(" / ", rows))}");
@@ -142,7 +154,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static IEnumerator Run76()
         {
-            dir55 = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/retest-5/{Game64}/axe_step1/seed{seed}/")); Directory.CreateDirectory(dir55); File.WriteAllText(dir55 + "stills.txt", ""); shots55 = 0;
+            dir55 = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/retest-5/{Game64}/{(only2_76 ? "axe_case2" : "axe_step1")}/seed{seed}/")); Directory.CreateDirectory(dir55); File.WriteAllText(dir55 + "stills.txt", ""); shots55 = 0;
             Application.logMessageReceived -= Log76; Application.logMessageReceived += Log76; EditorApplication.update -= Ear76; EditorApplication.update += Ear76;
             Say($"=== OFFICE-RETEST-5 step 1: the axe and the strike while diving, seed {seed}, game {Game64}: scripted input events, NOT a hand play ===");
             yield return First63("first_play", false);
@@ -171,6 +183,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             else
             {
                 // B: far wood, no machine near
+                if (!only2_76) {
                 var axe = Object.FindAnyObjectByType<WoodAxe>(); me = Me76; WoodAxe.Standing far = null; float fd = 1e9f;
                 if (axe) foreach (var t in axe.Trees) { if (t == null || !t.Go || t.Falling) continue; float m = new Vector2(t.At.x - me.x, t.At.z - me.z).magnitude; if (m >= 3f && m < fd) { fd = m; far = t; } }
                 if (far == null) Say("  B: no standing tree at all: not run");
@@ -182,11 +195,33 @@ namespace GE.Survival.CrashWatch.EditorTools
                     yield return Aim76(far.At + Vector3.up * 1.8f, true); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
                     yield return Snap55("B_far_wood", $"B: {Cross76()}");
                 }
+                }
                 // C and D: machines
                 string[] names = { "C, a machine in the arc, standing", "D1, the same strike 0.10 s into a dive", "D2, 0.25 s into a dive", "D3, 0.40 s into a dive" };
                 float[] dives = { -1f, 0.10f, 0.25f, 0.40f };
                 { var pt = CrashWatchPatrol.I; float w0 = Time.time; while (Machine76() == null && Time.time - w0 < 200f) yield return null;
                   Say($"  C/D: waited {Time.time - w0:0.0} game s for a machine; the first patrol came {(pt ? pt.Patrol1AtS : -1f):0.0} s after waking; {Swarm76()}"); }
+                // C2 (the Lead 12-26): a machine in the arc AND far wood under the crosshair: the mend says he swings and hits the machine
+                { var pt = CrashWatchPatrol.I; float half = pt && pt.Gun ? pt.Gun.axeConeDeg * 0.5f : 45f; int valid = 0;
+                  for (int a = 0; a < 10 && valid < 3; a++)
+                  {
+                    var m = Machine76(); if (m == null) { Say("  C2: NO LIVING MACHINE: stopped"); break; }
+                    var mc = new Vector3(m.Value.x, 0f, m.Value.z); WoodAxe.Standing tr = null; float td = 1e9f; var axe2 = Object.FindAnyObjectByType<WoodAxe>();
+                    if (axe2) foreach (var t in axe2.Trees) { if (t == null || !t.Go || t.Falling) continue; float d = new Vector2(t.At.x - mc.x, t.At.z - mc.z).magnitude; if (d >= 3.5f && d < td) { td = d; tr = t; } }
+                    if (tr == null || td > 25f) { Say($"  C2 attempt {a + 1}: no standing tree 3.5 to 25 m from the machine at ({mc.x:0.0}, {mc.z:0.0}) (nearest {td:0.0} m): waiting 3 s for it to move"); yield return Seconds(3f); continue; }
+                    var u = new Vector3(tr.At.x - mc.x, 0f, tr.At.z - mc.z).normalized; float th = Mathf.Min(35f, half - 10f) * (a % 2 == 0 ? 1f : -1f);
+                    var v = Quaternion.Euler(0f, th, 0f) * u; var at = mc - v * 1.5f; var tt = new Vector3(tr.At.x, 0f, tr.At.z); var face = (tt - at).normalized; float yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg;
+                    Say($"  C2 attempt {a + 1}: the nearest machine at ({mc.x:0.0}, {mc.z:0.0}); a standing tree at ({tr.At.x:0.0}, {tr.At.z:0.0}), {td:0.0} m beyond it; FORCED: placed 1.5 m from the machine, facing the tree, the machine {th:0} deg to the side of the line to the tree so the crosshair's ray passes beside it");
+                    yield return Place76(at, yaw, 0.3f); yield return Aim76(new Vector3(tr.At.x, Me76.y + 1.8f, tr.At.z), true); Say($"  C2 attempt {a + 1}: the aim {aimNote76}");
+                    yield return Swing76($"C2 attempt {a + 1}, a machine in the arc and far wood under the crosshair", -1f);
+                    bool ok = pressTree76 && pressTooFar76 && arcAtPress76 > 0;
+                    Say($"  C2 attempt {a + 1}: {(ok ? $"VALID as case 2 (valid try {valid + 1} of 3)" : $"NOT VALID as case 2: {(arcAtPress76 == 0 ? "no machine in the arc at the press; " : "")}{(!pressTree76 ? "the crosshair's ray did not end on a standing tree (it hit the machine, the snow or nothing); " : "")}{(pressTree76 && !pressTooFar76 ? "the wood was not too far by the game's rule; " : "")}")}");
+                    if (ok) { valid++; yield return Snap55($"C2_{valid}", $"C2 valid try {valid}: {pressNote76}"); }
+                    yield return Seconds(2f);
+                  }
+                  Say($"  C2: {valid} valid tries of 3");
+                }
+                if (only2_76) names = new string[0];
                 for (int i = 0; i < names.Length; i++)
                 {
                     var m = Machine76();
