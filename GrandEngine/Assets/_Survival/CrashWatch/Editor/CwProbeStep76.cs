@@ -201,32 +201,31 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float[] dives = { -1f, 0.10f, 0.25f, 0.40f };
                 { var pt = CrashWatchPatrol.I; float w0 = Time.time; while (Machine76() == null && Time.time - w0 < 200f) yield return null;
                   Say($"  C/D: waited {Time.time - w0:0.0} game s for a machine; the first patrol came {(pt ? pt.Patrol1AtS : -1f):0.0} s after waking; {Swarm76()}"); }
-                // C2 (the Lead 12-26): a machine in the arc AND far wood under the crosshair: the mend says he swings and hits the machine
-                { var pt = CrashWatchPatrol.I; float half = pt && pt.Gun ? pt.Gun.axeConeDeg * 0.5f : 45f; int valid = 0;
-                  // no tree stands near the camp: FORCED, he is placed 6 m from the standing tree nearest the machine, and the machines come to him
-                  { var m0 = Machine76(); var axe0 = Object.FindAnyObjectByType<WoodAxe>(); WoodAxe.Standing t0 = null; float d0 = 1e9f;
-                    if (m0 != null && axe0) foreach (var t in axe0.Trees) { if (t == null || !t.Go || t.Falling) continue; float d = new Vector2(t.At.x - m0.Value.x, t.At.z - m0.Value.z).magnitude; if (d < d0) { d0 = d; t0 = t; } }
-                    if (t0 != null && d0 > 20f)
-                    { var off = new Vector3(m0.Value.x - t0.At.x, 0f, m0.Value.z - t0.At.z).normalized; var at0 = t0.At + off * 6f; float yaw0 = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
-                      Say($"  C2: the standing tree nearest the machine is {d0:0.0} m from it, at ({t0.At.x:0.0}, {t0.At.z:0.0}): FORCED: he is placed 6 m from that tree, on the machine's side, to let the machines come to him");
-                      yield return Place76(at0, yaw0); float w1 = Time.time; float near = 1e9f;
-                      while (Time.time - w1 < 150f) { var mm = Machine76(); near = mm == null ? 1e9f : new Vector2(mm.Value.x - t0.At.x, mm.Value.z - t0.At.z).magnitude; if (near < 18f) break; yield return null; }
-                      Say($"  C2: waited {Time.time - w1:0.0} game s; the nearest machine is now {near:0.0} m from the tree; {Swarm76()}"); } }
-                  for (int a = 0; a < 10 && valid < 3; a++)
+                // C2 (the Lead 12-26): a machine in the arc AND far wood under the crosshair: the mend says he swings and hits the machine.
+                // No tree stands near the camp, and with the axe in hand the view looks 12 deg down (the ray meets the snow about 8.6 m out), so:
+                // FORCED, he is placed 5 m from a standing tree, facing it, on its far side from the machines; they come to him round the tree.
+                // The press comes only in a frame where a machine is IN the arc and the crosshair's ray ends on that tree (checked every frame).
+                { int valid = 0; var m0 = Machine76(); var axe0 = Object.FindAnyObjectByType<WoodAxe>(); WoodAxe.Standing t0 = null; float d0 = 1e9f;
+                  if (m0 != null && axe0) foreach (var t in axe0.Trees) { if (t == null || !t.Go || t.Falling) continue; float d = new Vector2(t.At.x - m0.Value.x, t.At.z - m0.Value.z).magnitude; if (d < d0) { d0 = d; t0 = t; } }
+                  if (t0 == null) Say("  C2: no machine or no standing tree: not run");
+                  else
                   {
-                    var m = Machine76(); if (m == null) { Say("  C2: NO LIVING MACHINE: stopped"); break; }
-                    var mc = new Vector3(m.Value.x, 0f, m.Value.z); WoodAxe.Standing tr = null; float td = 1e9f; var axe2 = Object.FindAnyObjectByType<WoodAxe>();
-                    if (axe2) foreach (var t in axe2.Trees) { if (t == null || !t.Go || t.Falling) continue; float d = new Vector2(t.At.x - mc.x, t.At.z - mc.z).magnitude; if (d >= 3.5f && d < td) { td = d; tr = t; } }
-                    if (tr == null || td > 25f) { Say($"  C2 attempt {a + 1}: no standing tree 3.5 to 25 m from the machine at ({mc.x:0.0}, {mc.z:0.0}) (nearest {td:0.0} m): waiting 3 s for it to move"); yield return Seconds(3f); continue; }
-                    var u = new Vector3(tr.At.x - mc.x, 0f, tr.At.z - mc.z).normalized; float th = Mathf.Min(35f, half - 10f) * (a % 2 == 0 ? 1f : -1f);
-                    var v = Quaternion.Euler(0f, th, 0f) * u; var at = mc - v * 1.5f; var tt = new Vector3(tr.At.x, 0f, tr.At.z); var face = (tt - at).normalized; float yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg;
-                    Say($"  C2 attempt {a + 1}: the nearest machine at ({mc.x:0.0}, {mc.z:0.0}); a standing tree at ({tr.At.x:0.0}, {tr.At.z:0.0}), {td:0.0} m beyond it; FORCED: placed 1.5 m from the machine, facing the tree, the machine {th:0} deg to the side of the line to the tree so the crosshair's ray passes beside it");
-                    yield return Place76(at, yaw, 0.3f); yield return Aim76(new Vector3(tr.At.x, Me76.y + 1.8f, tr.At.z), true); Say($"  C2 attempt {a + 1}: the aim {aimNote76}");
-                    yield return Swing76($"C2 attempt {a + 1}, a machine in the arc and far wood under the crosshair", -1f);
-                    bool ok = pressTree76 && pressTooFar76 && arcAtPress76 > 0;
-                    Say($"  C2 attempt {a + 1}: {(ok ? $"VALID as case 2 (valid try {valid + 1} of 3)" : $"NOT VALID as case 2: {(arcAtPress76 == 0 ? "no machine in the arc at the press; " : "")}{(!pressTree76 ? "the crosshair's ray did not end on a standing tree (it hit the machine, the snow or nothing); " : "")}{(pressTree76 && !pressTooFar76 ? "the wood was not too far by the game's rule; " : "")}")}");
-                    if (ok) { valid++; yield return Snap55($"C2_{valid}", $"C2 valid try {valid}: {pressNote76}"); }
-                    yield return Seconds(2f);
+                    var toM = new Vector3(m0.Value.x - t0.At.x, 0f, m0.Value.z - t0.At.z).normalized; var at0 = t0.At - toM * 5f; float yaw0 = Mathf.Atan2(toM.x, toM.z) * Mathf.Rad2Deg;
+                    Say($"  C2: the standing tree nearest the machine at ({t0.At.x:0.0}, {t0.At.z:0.0}), {d0:0.0} m from it; FORCED: he is placed 5 m from that tree on its far side from the machine, facing the tree");
+                    yield return Place76(at0, yaw0); float w1 = Time.time; int a = 0;
+                    while (valid < 3 && Time.time - w1 < 240f && a < 12)
+                    {
+                      if (Machine76() == null) { Say("  C2: NO LIVING MACHINE left: stopped"); break; }
+                      yield return Aim76(new Vector3(t0.At.x, Me76.y + 1.8f, t0.At.z), true);
+                      float w2 = Time.time; bool ready = false;
+                      while (Time.time - w2 < 30f) { if (ArcN76() > 0) { Press76(); if (pressTree76 && pressTooFar76) { ready = true; break; } } yield return null; }
+                      if (!ready) { Say($"  C2: 30 game s with no frame where a machine was in the arc AND the ray ended on far wood (the last check: {pressNote76}); {Swarm76()}; aiming again"); continue; }
+                      a++; yield return Swing76($"C2 try {a}, a machine in the arc and far wood under the crosshair", -1f);
+                      bool ok = pressTree76 && pressTooFar76 && arcAtPress76 > 0;
+                      Say($"  C2 try {a}: {(ok ? $"VALID as case 2 (valid try {valid + 1} of 3)" : $"NOT VALID as case 2: {(arcAtPress76 == 0 ? "no machine in the arc at the press; " : "")}{(!pressTree76 ? "the crosshair's ray did not end on a standing tree at the press (it hit the machine, the snow or nothing); " : "")}{(pressTree76 && !pressTooFar76 ? "the wood was not too far by the game's rule; " : "")}")}");
+                      if (ok) { valid++; yield return Snap55($"C2_{valid}", $"C2 valid try {valid}: {pressNote76}"); }
+                      yield return Seconds(1f);
+                    }
                   }
                   Say($"  C2: {valid} valid tries of 3");
                 }
