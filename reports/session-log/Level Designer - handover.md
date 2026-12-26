@@ -425,3 +425,13 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Art's daughter is 23 x 22 m, 12 m stack. My pick: level 40 m, keep 80 m free. How large a boss daughter should be is not decided.
 - New tools: place_moved.py, sight_limit.py, daughter_fit.py, rail_side.py.
 - The three Lead's picks (600 m, rail 25 %, cut flat step) still wait for the director.
+
+
+## 26 Dec 2026: LD-REBUILD-3, 300 m for the place, and what marks a daughter
+
+- Read reports/level/ld-rebuild-3/README.md. EDGE (300 m) is in `fit` in eight.py and covers all eight places.
+- The rule makes a place worse on 14 of 50 seeds. Seed 20 needed four easing steps and has two places at 5 of 24 sides.
+- A stack alone is not enough: 30 m gives 12 of 40 places seen from 12 sides, the worst place needs 229 m.
+- My marker rule: 30 m stack, 30 m masts each 200 m, one mast on the highest ground he can walk to. 38 of 40 places. The mast sizes are my guesses.
+- New tools: stack_height.py, stack_draw.py. Biome cache bio30 is in scratch and can be made again.
+- Waiting for the director: 600 m, 300 m, rail 25 %, cut flat step, size of daughters.

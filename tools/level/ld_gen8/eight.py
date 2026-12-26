@@ -44,7 +44,7 @@ def visible(d,z,x):   # the % of eyes, 1.7 m up and 500 m away all round, that s
     i=np.arange(40); r=200/c*np.sqrt((i+.5)/40); f=i*2.39996; pz=np.clip((z+r*np.sin(f)).round().astype(int),0,n-1); px=np.clip((x+r*np.cos(f)).round().astype(int),0,n-1); q=np.linspace(0,1,42)[1:-1][:,None,None]
     Z=(ez[:,None]+(pz-ez[:,None])*q).round().astype(int); X=(ex[:,None]+(px-ex[:,None])*q).round().astype(int); h=up[ez,ex][:,None]+1.7; return round(float(((up[Z,X]<=h+(up[pz,px]+.5-h)*q).all(0).mean(1)>=SEEN).mean()*100))
 MOUTH=((150.,690.),(20.,1050.)); TOPWALL=40   # the mother's wall: the pocket's lower end in the massif's own axes; m of wall
-HOLD=600; SEEN500=25; SPUR=.8   # LEAD'S PICKS, not decided: no DAUGHTER within HOLD m of the mother's gate (the place itself may lie nearer and keeps its best ground); at least SEEN500 % of the eyes at 500 m see the finished place; Long Spur is at least SPUR walkable
+HOLD=600; EDGE=300; SEEN500=25; SPUR=.8   # LEAD'S PICKS, not decided: no DAUGHTER within HOLD m of the mother's gate, and no edge of her PLACE within EDGE m (a place that breaks it is dropped and the landform's next best ground is taken); at least SEEN500 % of the eyes at 500 m see the finished place; Long Spur is at least SPUR walkable
 SIDES=(80,40,120); SHORE=200; FLAT=8; STEEP=(28,38)   # squares, m; a daughter may stand up to SHORE m beside her place when the place has no square within FLAT m, or only squares too near the gate; STEEP: these two get a cut flat step inside the place
 def mothergate(d):
     if '_gate' not in d: d['_gate']=dam(d)[3]
@@ -80,7 +80,8 @@ def seen(d,g):   # the % of 24 eyes, 1.7 m up, 500 m from the middle of a finish
         h=up[int(ez),int(ex)]+1.7; H=up[(ez+(z[pick]-ez)*q).round().astype(int),(ex+(x[pick]-ex)*q).round().astype(int)]; o.append((H<=h+(up[z[pick],x[pick]]+.5-h)*q).all(0).mean()>=SEEN)
     return round(float(np.mean(o))*100) if o else 0
 def fit(d,b,g,i,free,see,spur):   # None if the finished place breaks a rule; or else what it loses: ground he cannot walk, and a daughter's ground that climbs more than FLAT m
-    f=onfoot(d,g,i)
+    f=onfoot(d,g,i); q=mothergate(d); z,x=np.nonzero(g); c=d['cell']
+    if np.hypot((x+.5)*c-q[0],(z+.5)*c-q[1]).min()<EDGE: return None
     if f<(spur if b==48 else WALK) or seen(d,g)<see: return None
     o=stand(d,b,g,free,np.where(np.isfinite(d['t']),d['k'],0),i)[1]
     return (1-f)+(0 if b in STEEP else min(.8,.03*max(0,o[80]-FLAT))) if o['kept'] else None
