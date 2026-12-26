@@ -25,8 +25,8 @@ namespace GE.Survival.FireScene
         [Tooltip("Against flicker (Systems, SYS-COAL-2 5a): 'will not last' turns to 'lasts' only when the flame reaches this far past dawn, game s; it turns back as soon as the flame falls short of dawn")] public float yesPastS = 15f;
         [Tooltip("While he looks it counts again at least this often, s")] public float recountS = 1f;
         [Tooltip("A count is spread over frames: at most this many ms of a frame")] public float countMs = 2.5f;
-        [Tooltip("On: a cold log laid on the fire counts as if it will catch, by the fire's own rule. Off: only wood that is already hot counts, so 'lasts' waits until the log has caught")] public bool coldCounts = true;
-        [Tooltip("This share of the count is believed. The logs roll as they burn, so a count can come out a little long, and too long kills him (Lead 12-26: never over 10%)")] public float sureShare = 0.95f;
+        [Tooltip("Off (Lead 12-26): only wood that is already hot counts, so 'lasts' waits until a new log has caught; a promise that fails can kill him, a late one cannot. On: a cold log counts as if it will catch, by the fire's own rule")] public bool coldCounts = false;
+        [Tooltip("This share of the count is believed. The logs roll as they burn, so a count can come out a little long, and too long kills him (Lead 12-26: never over 10%). A stand-in, fitted to few burns")] public float sureShare = 0.95f;
         [Tooltip("The fire nearest him is counted before he looks, from this much further out than lookM, m (0 = only when he looks). A big fire takes about a second to count")] public float earlyM = 6f;
         [Tooltip("While he is near and does not look, its answer is made anew when it is older than this, s")] public float earlyAgainS = 5f;
         [Tooltip("The count's own step, game s (the fire itself steps 0.1; bigger = a quicker, rougher count)")] public float countStepS = 1f;

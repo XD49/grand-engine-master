@@ -198,8 +198,9 @@ namespace GE.Survival.Loop.EditorTools
             Feed(logs2, "the second feeding", 0, cm2);
             yield return Frames(2); string whyFed = "";
             float tf = Time.time; while (Time.time - tf < 10f && whyFed == "") { if (rig.LastWhy.StartsWith("fuel")) whyFed = rig.LastWhy; yield return null; }
-            tc = Time.time; bool toldYes = false; while (Time.time - tc < 60f && Hot(logs.Skip(2)) < logs2) { if (rig.LastWords == S.yes) toldYes = true; yield return null; }
-            Debug.Log($"LOOPC FIRE-STATUS FED2 {Time.time - tc:0} s after: {Hot(logs.Skip(2))} of {logs2} new logs hot; it said '{S.yes}' before they were: {toldYes}; fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW; {string.Join(", ", logs.Skip(2).Select(p => $"#{p.Id} heat {p.S.Max(s => s.Heat):0.00}, flame in reach {p.S.Any(s => s.CanCatch)}, touching {p.S.Any(s => s.HotTouch)}, {Flat(p.Mid - lay).magnitude:0.00} m out"))}");
+            tc = Time.time; bool toldYes = false; string cold2 = ""; while (Time.time - tc < 60f && Hot(logs.Skip(2)) < logs2) { if (Hot(logs.Skip(2)) == 0) { cold2 = rig.LastWords; if (cold2 == S.yes) toldYes = true; } yield return null; }
+            Check(!toldYes, $"3 (Lead 12-26): while the new logs were cold it never said '{S.yes}' (it said '{cold2}')");
+            Debug.Log($"LOOPC FIRE-STATUS FED2 {Time.time - tc:0} s after: {Hot(logs.Skip(2))} of {logs2} new logs hot; it said '{S.yes}' while both were cold: {toldYes}; fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW; {string.Join(", ", logs.Skip(2).Select(p => $"#{p.Id} heat {p.S.Max(s => s.Heat):0.00}, flame in reach {p.S.Any(s => s.CanCatch)}, touching {p.S.Any(s => s.HotTouch)}, {Flat(p.Mid - lay).magnitude:0.00} m out"))}");
             yield return Burn(45f, 8f); // the new logs burn in before the count is read (while they catch, the count moves fast)
             clock.Paused = true; yield return LookAtFire();
             { var f = Fire(); float w = rig.LastWindAt(f); var a = rig.LastWhole(f, w, 3600f, 0.1f); var b = rig.LastWhole(f, w, 3600f, 0.5f); var c = rig.LastWhole(f, w, 3600f, 1f);

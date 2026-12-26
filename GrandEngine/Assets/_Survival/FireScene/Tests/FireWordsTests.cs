@@ -101,7 +101,7 @@ namespace GE.Survival.FireScene.Tests
             var go = new GameObject("fire words"); go.SetActive(false);
             try
             {
-                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, 1.2f);
+                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, 1.2f); rig.Last.coldCounts = true; // the count's own patience with slow wood; as the game is set, cold wood waits for its flame
                 foreach (var p in w.Pieces) for (int i = 0; i < p.S.Length; i++) if (p.S[i].S == SegState.Burning) p.S[i].S = SegState.Ember; w.Step(Dt, Vector2.zero, 0f);
                 var at = Hottest(w); w.Pieces.Add(w.Make("branch", 0.6f, at + new Vector3(-0.3f, 0.04f, 0f), at + new Vector3(0.7f, 0.04f, 0f))); w.Step(Dt, Vector2.zero, 0f);
                 var g = Big(w); Assert.IsTrue(g.Burning == 0 && g.Kw >= rig.Last.fireKw, $"the test's own fire: {g.Kw:0.00} kW, {g.Burning} flaming"); float kw = g.Kw;
@@ -109,6 +109,24 @@ namespace GE.Survival.FireScene.Tests
                 float t = 0f; while (Big(w) != null && Big(w).Burning == 0 && t < 120f) { w.Step(Dt, Vector2.zero, 0f); t += Dt; } bool flames = Big(w) != null && Big(w).Burning > 0;
                 Debug.Log($"FIREWORDS no flame, {kw:0.00} kW, a wet branch laid on: it {(flames ? "flamed" : "did not flame")} after {t:0.0} s; the count: last flame at {long_.FlameS:0} s; with the old 20 s: {short_.FlameS:0} s");
                 Assert.IsTrue(flames && t > 20f, $"the test's own wood is not slow: {t:0.0} s"); Assert.That(long_.FlameS, Is.GreaterThan(0f), "the count never saw it burn"); Assert.AreEqual(0f, short_.FlameS, "20 s would have done: the test proves nothing");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        // Lead 12-26: cold wood promises nothing. The same fire, a cold branch laid on it: the count is the count without it; once it has caught, it is longer
+        [Test]
+        public void AColdLogAddsNothingUntilItHasCaught()
+        {
+            var go = new GameObject("fire words"); go.SetActive(false);
+            try
+            {
+                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, 1.2f);
+                Assert.IsTrue(Big(w).Burning > 0, "the test's own fire has no flame"); float alone = rig.LastWhole(Big(w), 0f, 3600f).FlameS;
+                var at = Hottest(w); var p = w.Make("branch", 0.1f, at + new Vector3(-0.3f, 0.04f, 0f), at + new Vector3(0.7f, 0.04f, 0f)); w.Pieces.Add(p); var g = Big(w);
+                float cold = rig.LastWhole(g, 0f, 3600f).FlameS; rig.Last.coldCounts = true; float asItWas = rig.LastWhole(g, 0f, 3600f).FlameS; rig.Last.coldCounts = false;
+                float t = 0f; while (!p.AnyHot && t < 120f) { w.Step(Dt, Vector2.zero, 0f); t += Dt; } Assert.IsTrue(p.AnyHot, "the test's own branch never caught"); float caught = rig.LastWhole(Big(w), 0f, 3600f).FlameS;
+                Debug.Log($"FIREWORDS cold wood: alone {alone:0} s, a cold branch on it {cold:0} s (as it was: {asItWas:0} s), after it caught ({t:0.0} s) {caught:0} s");
+                Assert.AreEqual(alone, cold, 0.01f, "the cold branch counted"); Assert.Greater(asItWas, alone, "the branch would not have counted anyway: the test proves nothing"); Assert.Greater(caught, cold, "caught, it must count");
             }
             finally { Object.DestroyImmediate(go); }
         }
