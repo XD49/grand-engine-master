@@ -164,7 +164,7 @@ With no rule, home is inside the 800 m ring on seeds 12, 15, 19, 28, 31 and 48. 
 - **Seed 12 is worse than before,** 31 m and not 24. The river rule moves her 286 m there, out of a river's bed.
 - She never comes too near the mother. On seed 7 she is 844 m from the gate, the nearest of the eleven.
 
-**Why not move home?** Counted again on the new land. I tried it in two ways, at 800 m. In both, home moves only on the six seeds above. The daughters stand where they would with no rule.
+**Why not move home?** Counted again on the new land. **This part counts the first eight daughters only, not the 24.** So nobody has counted whether a moved home would land in the ring of one of the other 16. I tried it in two ways, at 800 m. In both, home moves only on the six seeds above. The daughters stand where they would with no rule.
 
 | | No rule | A: home moves to the nearest good spot | B: the same, but there he must see a quarter of the wall |
 |---|---|---|---|
@@ -176,7 +176,24 @@ With no rule, home is inside the 800 m ring on seeds 12, 15, 19, 28, 31 and 48. 
 
 He keeps the mountain's top in view on all 50 seeds, in both ways. Before, A lost it on one seed.
 
-**The answer is the same as before:** moving home costs him the wall or a long walk. Moving the daughter costs two bad squares.
+**Moving the daughter instead also makes the walk longer.** The walk alone does not settle it. On foot from home to The Cut's daughter:
+
+| Seed | No rule | B: home moves, sees the wall | She moves, 900 m (used now) |
+|---|---|---|---|
+| 12 | 713 m | 1309 m | 1170 m |
+| 15 | 556 m | 820 m | 1299 m |
+| 19 | 693 m | 1154 m | 978 m |
+| 28 | 789 m | 1083 m | 1299 m |
+| 31 | 790 m | 809 m | 1090 m |
+| 48 | 648 m | 1427 m | 1078 m |
+
+B is longer on three seeds and shorter on three. It was counted at 800 m, the other at 900 m.
+
+**So why she moves and not home:**
+
+- A loses the wall on three of the six seeds.
+- B keeps a quarter of the wall on all six. But it moves the start itself, by up to 1220 m, and it breaks the order of the boss places on seed 12.
+- Moving her changes one place, and home stays where the rest of the start is set. The cost is two bad squares.
 
 **Can home always see the mother?** He sees the top of her mountain from home on all 50 seeds. The wall is another matter. To show a quarter of it on every seed, and stay out of the ring, home would move on 16 seeds, by up to 2.67 km. On seeds 23, 39 and 44 I found no spot at all. The order of the four main boss places would break on 4 seeds (9, 12, 40, 42). **I would not do that.**
 
@@ -190,4 +207,4 @@ He keeps the mountain's top in view on all 50 seeds, in both ways. Before, A los
 - The rules for the sub-biomes. They are on [the biome page](../ld-biome-1/12km/README.md).
 - Small posts and machine bases. My tool lays some as a trial, but no page has shown them.
 
-All numbers are in [numbers.json](numbers.json). Every daughter of every seed is in [the numbers of the 24](../ld-daughters-24/numbers.json). The home test is `home_ring.py <biome cache> <out folder> <seeds>` in `tools/level/ld_gen8`. The 900 m is `HOMEOUT` in `eight.py`, now on. `HOMEOUT=0` turns it off.
+All numbers are in [numbers.json](numbers.json). The home test of this page is `home_test_26_december` there; the one under `before_26_december` is the old land. Every daughter of every seed is in [the numbers of the 24](../ld-daughters-24/numbers.json). The home test is `home_ring.py <biome cache> <out folder> <seeds>` in `tools/level/ld_gen8`. The 900 m is `HOMEOUT` in `eight.py`, now on. `HOMEOUT=0` turns it off.
