@@ -497,3 +497,14 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The band is in the picture only, tested on seed 1. When it goes into massif.md step 9, test bare hands on 50 seeds.
 - Open: dip B (the card) or the deep dip (the director's words at 03:40). The 50 lands have the deep dip. B means a new build and a new count.
 - Still open: the sleep rule and the five layers. Nothing is running. The placement rests.
+
+
+## 26 Dec 2026, afternoon: LD-TIER-SPLIT-1 and the Checker's notes
+
+- The director wants more daughters in tier 1, fewer high up. Page: reports/level/ld-tier-split-1. Tools: tier1_spots, tier_split, tier_split_all, tier_rail, tier_split_draw.
+- No easing, on all 50 seeds: tier 1 holds 16, tier 2 holds 7, tiers 3 and 4 hold 2 each. All together 29. My pick is 14 / 6 / 2 / 2, new ones 2 km or more from home. It waits for the director. Nothing is on the rules page.
+- The larger grid moved the land, because the coast is no longer cut straight. The river mend did not. Tool: land_change.py.
+- On seed 33 the rail runs through home, 2 m. I had written 22 m.
+- "Why not move home" on FOUNDRY-RULES-1 is counted again on the new land.
+- Decided to be NOT decided (Lead): the sleep rule and the layers of the front. Build nothing on them.
+- Still open: dip B or the deep dip. Nothing is running.

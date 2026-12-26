@@ -162,17 +162,21 @@ With no rule, home is inside the 800 m ring on seeds 12, 15, 19, 28, 31 and 48. 
 - **Seed 12 is worse than before,** 31 m and not 24. The river rule moves her 286 m there, out of a river's bed.
 - She never comes too near the mother. On seed 7 she is 844 m from the gate, the nearest of the eleven.
 
-**Why not move home?** This part, down to "How I counted", is from the maps before 26 December. I did not count it again, because that way was not picked. The six seeds then were 12, 15, 19, 20, 27 and 40. I tried it in two ways, at 800 m. In both, home moves only on those six seeds.
+**Why not move home?** Counted again on the new land. I tried it in two ways, at 800 m. In both, home moves only on the six seeds above. The daughters stand where they would with no rule.
 
 | | No rule | A: home moves to the nearest good spot | B: the same, but there he must see a quarter of the wall |
 |---|---|---|---|
-| Home moves, on the six seeds | | 14 to 570 m | 14 to 1243 m |
-| Of 50 seeds, where he sees nothing of the wall's top edge | 5 | 7 | 5 |
-| Of 50 seeds, where he sees less than a quarter | 14 | 16 | 14, all among the 44 where home did not move |
-| The Cut's daughter on foot from home, on the six | 552 to 869 m | 816 to 1411 m | 816 to 1490 m |
-| What breaks | | Seeds 12 and 20 lose the wall. Seed 20 loses the mountain's top too | On seed 12, boss place 5 comes before place 3 |
+| Home moves, on the six seeds | | 31 to 541 m | 31 to 1220 m |
+| Of 50 seeds, where he sees nothing of the wall's top edge | 6 | 8 | 5 |
+| Of 50 seeds, where he sees less than a quarter | 14 | 17 | 13, all among the 44 where home did not move |
+| The Cut's daughter on foot from home, on the six | 556 to 790 m | 809 to 1145 m | 809 to 1427 m |
+| What breaks | | Seeds 12, 19 and 48 lose the wall | On seed 12, boss place 5 comes before place 3 |
 
-**Can home always see the mother?** He sees the top of her mountain from home on all 50 seeds. The wall is another matter. To show a quarter of it on every seed, home would move on 17 seeds, by up to 2.75 km. On seeds 23, 39 and 44 I found no spot at all. The boss order would break on four seeds. **I would not do that.**
+He keeps the mountain's top in view on all 50 seeds, in both ways. Before, A lost it on one seed.
+
+**The answer is the same as before:** moving home costs him the wall or a long walk. Moving the daughter costs two bad squares.
+
+**Can home always see the mother?** He sees the top of her mountain from home on all 50 seeds. The wall is another matter. To show a quarter of it on every seed, and stay out of the ring, home would move on 16 seeds, by up to 2.67 km. On seeds 23, 39 and 44 I found no spot at all. The order of the four main boss places would break on 4 seeds (9, 12, 40, 42). **I would not do that.**
 
 **How I counted:** a clear day, bare land, eyes 1.7 m up. The game has fog, so he will see less. The 900 m is a straight line to the middle of the daughter. A "good spot" for home is flat, near ice, in tier 1 and 1.2 km or more from the gate. Those limits are mine, close to what today's 50 homes have.
 
