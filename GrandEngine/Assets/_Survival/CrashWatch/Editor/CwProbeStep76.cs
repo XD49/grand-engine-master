@@ -98,7 +98,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (!on && burnWas76) Say($"  BURN: out of the fire at game {Time.time:0.000} after {Time.time - burnT76:0.00} s, at {Me76}; the burn would take {burnLost76:0.0} health");
             burnWas76 = on;
         }
-        static int arcAtPress76, tries76; static float firstSwing76 = -1f;
+        static int arcAtPress76, tries76; static float firstSwing76 = -1f; static int maxArc76;
         public static bool only2_76, picked76, dive76;
         static IEnumerator Aim76(Vector3 at, bool yawOnly = false)
         {
@@ -137,11 +137,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float seen = Time.time - d0; while (Time.time - d0 < seen + diveAfter) yield return null;
                 atDive = $"W held, then Left Ctrl: the dive seen {(MoveAct.I && MoveAct.I.Now == MoveAct.Act.Dive || MoveAct.I && MoveAct.I.Now == MoveAct.Act.Prone ? "" : "NOT ")}going; {seen:0.000} s from Ctrl to the dive state; LMB pressed {Time.time - d0:0.000} s after Ctrl; {Act76()}; {Arc76()}";
             }
-            arcAtPress76 = ArcN76(); Press76(); firstSwing76 = -1f; float t0 = Time.time; In64.Buttons = 1;
+            arcAtPress76 = ArcN76(); Press76(); firstSwing76 = -1f; maxArc76 = arcAtPress76; float t0 = Time.time; In64.Buttons = 1;
             var rows = new List<string>(); int sw0 = DigI76("Swings"), st0 = DigI76("Strikes"), mh0 = CrashWatchPatrol.I ? CrashWatchPatrol.I.AxeMachineHits : 0;
             while (Time.time - t0 < 1.5f)
             {
-                yield return null;
+                yield return null; maxArc76 = Mathf.Max(maxArc76, ArcN76());
                 int sw = DigI76("Swings"), st = DigI76("Strikes"); var pt = CrashWatchPatrol.I; int mh = pt ? pt.AxeMachineHits : 0;
                 if (sw != sw0 || st != st0 || mh != mh0)
                 { if (sw != sw0 && firstSwing76 < 0f) firstSwing76 = Time.time - t0;
@@ -208,7 +208,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (fd > 4.5f) { var off = new Vector3(me.x - far.At.x, 0f, me.z - far.At.z).normalized; var at = far.At + off * 4f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
                     Say($"  B: the nearest standing tree is {fd:0.0} m away: FORCED: placed 4 m from it, facing it"); yield return Place76(at, yaw); me = Me76; fd = new Vector2(far.At.x - me.x, far.At.z - me.z).magnitude; }
                 Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 1.8 m up");
-                yield return Aim76(far.At + Vector3.up * 1.8f, true); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
+                yield return Aim76(far.At + Vector3.up * 1.8f, true); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f); Say($"  B: case 1 {(maxArc76 == 0 ? "VALID: no machine in the arc in any frame of the hold" : $"NOT VALID: a machine was in the arc during the hold (up to {maxArc76} at once)")}; THE SWING ON THE PRESS: {(firstSwing76 >= 0f && firstSwing76 <= 0.5f ? $"YES, {firstSwing76:0.000} s after the press" : firstSwing76 > 0.5f ? $"NO in the first 0.5 s; a swing began {firstSwing76:0.000} s into the hold" : "NO swing in the whole hold")}");
                 yield return Snap55("B_far_wood", $"B: {Cross76()}");
             }
         }

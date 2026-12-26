@@ -179,7 +179,7 @@ namespace GE.Survival.OfficeRetest5
             Log($"OFFICE-RETEST-5 the slope hangs, seed {seedN}; game {game}; test Hang78 (the AFTER version)");
             Log("FORCED: health and warmth held at 100 every frame; the clock set to midday; each walk placed at its start (the place moved back along the heading, and to the side for the six BEFORE starts), y at the snow surface; bare hands (no rifle given)");
             Log("input: the GateInput keyboard (held keys resent every update) and mouse delta, the view held on the heading while walking; seconds are game seconds");
-            Log("ways off a hang, in turn: (1) S held until he is on his feet or 10 s are over, then W 8 s; (2) left Ctrl once with W held, then W 8 s; (3) S 2 s, then the mouse 90 deg away from the slope, then W 8 s; (4) W let go, left Ctrl, then the mouse 90 deg away from the slope, then W 8 s");
+            Log("ways off a hang, in this order (the Lead): (1) S held until he is on his feet or 10 s are over, then W 8 s; (2) W let go, left Ctrl, then the mouse 90 deg away from the slope, then W 8 s; (3) left Ctrl once with W held, then W 8 s; (4) S 2 s, then the mouse 90 deg away from the slope, then W 8 s");
             foreach (var st in Starts()) yield return Walks(st);
             Log("TABLE (start | walk | hang | way off | did the key move him | on his feet after the key | after W 3 s | after W 8 s: back in the same hang? | on his feet after W 8 s)");
             foreach (var t in table) Log("  " + t);
@@ -188,6 +188,7 @@ namespace GE.Survival.OfficeRetest5
         }
 
         static readonly string[] Ways = { "S until on his feet or 10 s then W", "left Ctrl with W held then W", "S 2 s then the mouse 90 deg away then W", "W let go then left Ctrl then the mouse 90 deg away then W" };
+        static readonly int[] Order = { 0, 3, 1, 2 }; // the Lead: S first, then W let go + left Ctrl + turn away, then the other two
         static int nextWay;
         static bool Still3(List<(float t, Vector3 p)> hist) => hist.Count > 0 && hist[0].t <= Time.time - 3f && hist.Where(h => h.t >= Time.time - 3f).All(h => (h.p - Me).magnitude < 0.05f);
         static IEnumerator Turn(float to, float sens)
@@ -227,7 +228,7 @@ namespace GE.Survival.OfficeRetest5
                         hang = $"at {P(h0)}; {Dist:0.00} m from the place; {Time.time - tw:0.0} s after W";
                         Log($"   HANG ({hangs} at {st.name}) {hang}: {State()}");
                         Shot($"{st.name}_walk{n}_hang");
-                        int wi = nextWay++ % Ways.Length; way = Ways[wi]; var k0 = Me; phase = Cl("way: " + way);
+                        int wi = Order[nextWay++ % Order.Length]; way = Ways[wi]; var k0 = Me; phase = Cl("way: " + way);
                         // the side away from the slope: the side whose snow 3 m out is lower
                         var l3 = new Vector2(h0.x, h0.z) - side * 3f; var r3 = new Vector2(h0.x, h0.z) + side * 3f;
                         bool right = Top(r3.x, r3.y) < Top(l3.x, l3.y); float away = yaw + (right ? 90f : -90f);
