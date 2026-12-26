@@ -1,0 +1,94 @@
+CW black start: this Play starts in the empty black scene; the world's scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity' is loaded after the black is drawn
+CW keys: dead at frame 1 (he lies False, the black up True)
+ONE player: the PlayerRig is this world's player (1 old body switched off)
+CW first start: the Play began in the empty black scene; 3 frames of black were drawn, then the world's scene came in after 13.7 s
+CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2216, to 2.1 m 900, the char middle 0); greys 0.5, 0.27, 0.12, 0.05
+CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12, 0.05
+CW start: the clock 20:00, spawn (8.3, -13.9, -129.6), crash laid at yaw 195, 9 fires
+CW ammo box: at a sleeper, (-284.3, 90.2), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (105.7, 220.4), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW ammo box: at a sleeper, (-264.3, -449.2), 4.3 m from its fire spot, 10 rifle magazines (first-raid-fun-12-20: full 10, within 1.4 m, one every 0.4 s)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the old test's boulder maze is taken out (CrashWatchSettings.startMazeOff), 12 boulders round (28, -132), in frame 6, 0.02 s after the scene loaded
+CW drift look: 33 low banks outside (0.75 m high, 3 m wide) over 173 cells; 17 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 190 cells of 0.25 m closed with snow within 15 m of his hull place; 7 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot; the search spots do not lie yet)
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 43 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 33 cm, HULL_Nose 43 cm, HULL_Tail 35 cm; his way out passes 1.27 m from the fire; the fire lies 62 cm below his feet; his shelter 0.94 (best in the nose 0.98); most level spot among the well sheltered 43 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 7.0 m from his place (the model's fire point 7, 6.0 m from the hull fire; turned -120 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+CW drift look: 36 low banks outside (0.75 m high, 3 m wide) over 189 cells; 17 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 206 cells of 0.25 m closed with snow within 15 m of his hull place; 0 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+CW crash: the camp's rock bank by the start fire is taken out (CrashWatchSettings.startBankOff), 14 pieces at (8, -126), in frame 7, 0.35 s after the scene loaded
+CW rifle: the way in from where he wakes: 125 points, the first inside the hull is point 119; 8 lies tried; outside at the hull's mouth: True
+CW rifle: lying outside at the hull's mouth, in the light of a crash fire 3.7 m off, on a dark plate, a drop beam and its name over it, at (36.3, -6.0, -106.9), 4.0 m from his hull place, 4.7 m from the hull fire; his hands are empty; 45 rounds in its magazine
+CW seat: height 1000 m (x3.29), seat 328 m below the peak (wanted 965), 744 m out from it, 2207 m from the spawn; head top +672 m against the peak, 1166 m above the spawn; from the spawn it stands 24.4 deg tall
+CW Watcher: seed 2, peak (2376, 481, 1632) = 495 m above the spawn, 2951 m away; far land 157x155 cells of 64 m, 37108 tris, built in 5.9 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+CWPROBE [FORCED: machines removed; warmth and health NOT held] === OFFICE-WAY-HOME-1 seed 2: scripted input events, NOT a hand play; FORCED: the machines removed, nothing else; his warmth and health are NOT held ===
+CW first start: the black screen stayed 26.4 real s from the rig's first frame, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.10 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.00 kW)
+CW rifle beam: the first start, his camera 38.4 m from the rifle: the beam stands 14.0 m high (raised from 3.2 m over the ground between; its top 2 m in a clear line from his camera: True)
+CW gaps pockets: wide ground behind a gap under 1.0 m, 0.5 m2 or more, within 15 m of his hull place: none; 29 cells filled so far in this life; 0.0 m2 left (296 ms); counts: thin free 19411, wide free 18731, thin reach 19273, wide reach 18634, gap cells 0; pile cell thin 12910, wide 12910; grid from (21.39, -122.32)
+CW drift look: 37 low banks outside (0.75 m high, 3 m wide) over 218 cells; 17 cells under the wreck's steel each get a dark strut (the stand-in); cells with a collider and no picture: 0
+CW gaps: 235 cells of 0.25 m closed with snow within 15 m of his hull place; 1 gap cells left; 0 left open by rule (within 1.0 m of his place, the fire, the pile, a case or a search spot)
+CW gaps: the last reading of this life, as the black lifts: the first start, 2.0 s after the scene loaded, him 41.3 m from his hull place: 29 cells more than the readings behind the black (235 in all). The rule is not read again in this life. His hull place (39.39, -7.24, -104.32), the hull fire (39.14, -7.86, -103.07), the pile (44.89, -7.10, -100.04)
+CW first picture: the first start: ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 26.2; the fire beside him 22.00 kW
+CW keys: live again at frame 27 (he lies False, the black up False)
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   the start: the director's start line (SleeperStart's switches as the director's menu throws them; the rifle where the game lays it): at (7.0, -129.9), 20:04, warmth 100, health 100, pack 3, 'nothing to strike in reach'; the rifle forced in hand False, the patrol held by the probe True
+CW charred stand settled 15 s after the scene loaded: 48 trees cleared, 28 stumps, 17 snags, 3 trunks, 48 parts under its root; 0 second lays taken away
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   ready (the start), try 1: W held 0.8 s, he moved 1.51 m; at (7.0, -128.4), 20:25, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   his body: the controller's step 0.30 m, radius 0.35 m, slope limit 55 deg; the walk cap 50 deg (the grid uses step 0.30 m, body 0.39 m, cap 50 deg)
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   his hull place (39.4, -104.3); the hull fire (39.1, -103.1); he wakes at (7.0, -129.9); the nose pinch counted at (39.2, -101.0); at (7.0, -128.4), 20:25, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   trees found: 34; with a live object 6; falling 0; the five nearest his hull place: (40.7, -99.1) 5 m 'dead tree' live False falling False in an axe list False; (42.3, -96.5) 8 m 'dead tree' live False falling False in an axe list False; (35.6, -94.5) 11 m 'dead tree' live False falling False in an axe list False; (36.6, -85.9) 19 m 'dead tree' live False falling False in an axe list False; (23.8, -90.4) 21 m 'dead tree' live False falling False in an axe list False
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   live trees (an object in the world, so he can fell them): (-92.5, -156.3) 142 m 'dead tree' 16 cm, axe list True; (-103.7, -151.9) 151 m 'dead tree' 14 cm, axe list True; (-96.7, -173.4) 153 m 'dead tree' 14 cm, axe list True; (-102.2, -161.6) 153 m 'dead tree' 15 cm, axe list True; (-100.8, -191.5) 165 m 'dead tree' 16 cm, axe list True; (-105.8, -184.3) 166 m 'dead tree' 13 cm, axe list True
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   trees: 1 axe tree lists, night scene snags 6, stand 22, deadfall 34; 34 trees in all; the nearest standing tree (-92.5, -156.3), 142 m from his hull place
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   standing trees in the map square (100 m each way): 28
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   1 SCAN: 800x800 cells of 0.25 m round his hull place (39.4, -104.3), x -60.6..139.4, z -204.3..-4.3; 9 s; cells of the wreck or banks (his body does not fit) 6105, of the world's fixed things 296; open cells with a face of 50 deg or more in some direction 46869; cells he can reach going out 633136, cells from which he can get home 633136; home cell (39.1, -104.3)
+CWPROBE [FORCED: machines removed; warmth and health NOT held] === OFFICE-RETEST-5 H seed 2, game 3427b01ba: the hull round and the mouth; FORCED: machines removed, warmth and health held ===
+CWPROBE [FORCED (machines removed, warmth and health held)]   THE HOLD ON from here: FORCED (machines removed, warmth and health held at 100 every frame)
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 2: his hull place (39.4, -7.24, -104.3) is in the game's hull part 'HULL_Nose'; under it, from 1.5 m above down: Chunk 9,8/Chunk 9,8 ground at y -7.10 | CrashSite_v02/HULL_Nose at y -7.21; the rig's stand height there -7.24
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 2: the hull pieces HULL_Tail, HULL_Mid, HULL_Nose; along the hull 89.2 m, across 21.5 m; the ring 2.5 m outside: (41.1, -91.0) (51.4, -94.8) (35.4, -137.5) (18.3, -183.0) (8.0, -179.2) (-6.5, -173.7) (10.6, -128.2) (26.6, -85.5); the wood pile (44.9, -100.0)
+CWPROBE [FORCED (machines removed, warmth and health held)]   FORCED: placed at (39.4, -7.14, -104.3) (H: at his hull place)
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 2: the game's way out from his place to the pile: 36 points
+CWPROBE [FORCED (machines removed, warmth and health held)]   H out through the mouth: THROUGH, 10.2 m in 10 s; the test's managed memory 180 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 2 of 8 (51.4, -94.8): from (44.4, -100.5), the start cell 332420; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (44.4, -100.6): 683947 pushes, 683947 pops, the heap at most 3132, 1.6 s; managed memory 186 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 2 of 8 (51.4, -94.8): the grid way has 29 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 2 of 8 (51.4, -94.8): THROUGH, 8.2 m in 5 s; the test's managed memory 184 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 3 of 8 (35.4, -137.5): from (50.8, -95.1), the start cell 350046; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (50.9, -95.1): 685510 pushes, 685510 pops, the heap at most 2948, 1.6 s; managed memory 196 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 3 of 8 (35.4, -137.5): the grid way has 171 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 3 of 8 (35.4, -137.5): THROUGH, 52.2 m in 62 s; the test's managed memory 192 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 4 of 8 (18.3, -183.0): from (35.8, -137.1), the start cell 215586; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (35.9, -137.1): 684039 pushes, 684039 pops, the heap at most 2455, 1.7 s; managed memory 194 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 4 of 8 (18.3, -183.0): the grid way has 185 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 4 of 8 (18.3, -183.0): THROUGH, 51.6 m in 43 s; the test's managed memory 187 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 5 of 8 (8.0, -179.2): from (18.7, -182.6), the start cell 69917; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (18.6, -182.6): 12000001 pushes, 6096381 pops, the heap at most 5903620, 16.9 s; RAN OVER the test's limit, stopped; managed memory 293 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 5 of 8 (8.0, -179.2): the grid way has 43 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 5 of 8 (8.0, -179.2): THROUGH, 11.5 m in 9 s; the test's managed memory 257 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 6 of 8 (-6.5, -173.7): from (8.7, -179.4), the start cell 80277; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (8.6, -179.3): 12000002 pushes, 6119087 pops, the heap at most 5880915, 17.2 s; RAN OVER the test's limit, stopped; managed memory 259 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 6 of 8 (-6.5, -173.7): the grid way has 62 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 6 of 8 (-6.5, -173.7): THROUGH, 16.1 m in 9 s; the test's managed memory 254 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 7 of 8 (10.6, -128.2): from (-6.1, -174.2), the start cell 96218; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (-6.1, -174.3): 12000001 pushes, 6145035 pops, the heap at most 5854966, 17.3 s; RAN OVER the test's limit, stopped; managed memory 256 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 7 of 8 (10.6, -128.2): the grid way has 186 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 7 of 8 (10.6, -128.2): THROUGH, 51.1 m in 33 s; the test's managed memory 266 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 8 of 8 (26.6, -85.5): from (10.4, -128.7), the start cell 241884; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (10.4, -128.8): 1982444 pushes, 1982444 pops, the heap at most 101245, 5.1 s; managed memory 250 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 8 of 8 (26.6, -85.5): the grid way has 174 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 8 of 8 (26.6, -85.5): THROUGH, 48.0 m in 32 s; the test's managed memory 270 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 1 of 8 (41.1, -91.0): from (26.6, -86.2), the start cell 378749; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (26.6, -86.1): 678776 pushes, 678776 pops, the heap at most 2694, 1.6 s; managed memory 253 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 1 of 8 (41.1, -91.0): the grid way has 59 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 1 of 8 (41.1, -91.0): THROUGH, 14.9 m in 15 s; the test's managed memory 257 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 2 of 8 (51.4, -94.8): from (40.5, -90.7), the start cell 364404; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (40.4, -90.6): 682833 pushes, 682833 pops, the heap at most 2868, 1.6 s; managed memory 258 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H round the hull, ring point 2 of 8 (51.4, -94.8): the grid way has 45 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H round the hull, ring point 2 of 8 (51.4, -94.8): THROUGH, 11.1 m in 13 s; the test's managed memory 269 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H to the pile: from (50.7, -94.7), the start cell 351645; the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     grid search from (50.6, -94.6): 685158 pushes, 685158 pops, the heap at most 2949, 1.6 s; managed memory 252 MB, the editor 0 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]     H to the pile: the grid way has 24 cells
+CWPROBE [FORCED (machines removed, warmth and health held)]   H to the pile: THROUGH, 7.1 m in 5 s; the test's managed memory 270 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]   H in through the mouth: THROUGH, 10.7 m in 10 s; the test's managed memory 261 MB
+CWPROBE [FORCED (machines removed, warmth and health held)]   H seed 2: 0 stops; dead end, came free 0; HELD, did not come free 0; he ends 0.9 m from his place
+CWPROBE [FORCED: machines removed; warmth and health NOT held]   the hold OFF: only the machines removed
+CWPROBE [FORCED: machines removed; warmth and health NOT held] RESULT cw63 hull seed 2: done
+CWPROBE seed 2 done, exit 0

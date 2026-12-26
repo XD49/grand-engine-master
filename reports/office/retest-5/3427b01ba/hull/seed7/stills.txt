@@ -1,0 +1,4 @@
+01_I_seed7_place.png: I: seed 7 at night, at (44.8, -133.2) on the way in, looking to his place; he went through | at (45.5, -133.2), 21:08, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+02_seed7_straight1_stop.png: seed 7: W straight through (45.7, -133.0) stopped | at (44.0, -134.5), 21:24, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+03_seed7_straight2_stop.png: seed 7: W straight through (45.7, -133.0) stopped | at (45.2, -135.7), 21:58, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+04_seed7_straight3_stop.png: seed 7: W straight through (45.7, -133.0) stopped | at (46.8, -136.1), 22:32, warmth 100, health 100, pack 3, 'nothing to strike in reach'

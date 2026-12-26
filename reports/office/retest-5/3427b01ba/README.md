@@ -114,8 +114,58 @@ FORCED in every death: the hold let go, his warmth set to 0 and his health to 3.
 - **d: NOT TESTED on seed 3.** The seed 3 world has no loose tree he can only drag.
 - Errors: 0 game errors, exceptions or asserts. Other lines: the licensing line once.
 
+## The hull runs: seeds 1, 2, 3, 7, 13 (game 3427b01ba, test aa2321ade)
+
+FORCED in every hull run: the machines are removed, and warmth and health are held at 100 every frame. The logs show where the hold is on and off: "THE HOLD ON from here" comes before the first "placed at", and "the hold OFF" comes after the last walk. That holds for all five logs (`runlines/hull_s*.txt`). He walks the game's own way with W and the mouse only, and is never moved during a walk.
+
+| seed | his hull place is in | legs | THROUGH | stops | came free | HELD | ends from his place |
+|---|---|---|---|---|---|---|---|
+| 1 | HULL_Nose | 12 | 12 | 0 | 0 | 0 | 0.8 m |
+| 2 | HULL_Nose | 12 | 12 | 0 | 0 | 0 | 0.9 m |
+| 3 | HULL_Nose | 12 (+3 g homes) | 15 | 0 | 0 | 0 | 0.6 m |
+| 7 | HULL_Nose | 13 | 13 | 0 | 0 | 0 | 0.8 m |
+| 13 | HULL_Nose | 12 | 12 | 0 | 0 | 0 | 0.8 m |
+
+- Seed 7: the walker's own STUCK line came twice in 'the start' at (45.8, −133.2). It was touching HULL_Nose, COL_BERM_Wedge_Nose_Open (no renderer), the ground and the hold's body keep-out. It was in the last leg, in through the mouth, which still went THROUGH (21.0 m in 25 s); the test counts no stop there. The log does not say how he got past.
+- Seed 2: on ring points 4–6 the test's grid search ran over the test's own limit 3 times (12 M pushes, about 17 s each). The legs still went THROUGH. That is the test's search, not the game.
+- Errors: 0 game errors, exceptions or asserts on any seed. The licensing line appears once per run.
+
+### g: the seed 3 NE nose at (35.6, −105.1), the Lead's 4 steps, 3 tries
+
+He is placed (FORCED) at (35.9, −105.1) before each try. Then:
+
+| step | try 1 | try 2 | try 3 |
+|---|---|---|---|
+| 1. W toward (40.8, −108.0) | stopped at (38.7, −106.4), touching HULL_Nose (drawn) | the same | the same |
+| 2. S 2 s | 3.32 m, to (35.7, −105.0) | the same | the same |
+| 3. W toward (31.5, −102.7), up to 10 s | 0.08 m, at (35.6, −105.1) | the same | the same |
+| 4. W toward his hull place, 5 s | 3.87 m, to (38.6, −102.5) | the same | the same |
+| came free (3 m or more) | **yes** | **yes** | **yes** |
+| got home | **yes**, 0.5 m from his place | **yes** | **yes** |
+
+- In step 3 he touches HULL_Nose and COL_BERM_Wedge_Nose_Open (no renderer). The slope is −12.3°, the ground is FrozenSoil, and the game does not refuse the step (refused False).
+- Still `hull/seed3/02_g1_3_held.png` shows him facing the hull's drawn inner wall, with RIFLE and the beam at the left.
+- **Not HELD**: came free 3 of 3, got home 3 of 3. Step 4 freed him each time, so the other ways out were not needed.
+
+### Seed 7 at night: W held straight through (45.7, −133.0), 3 tries
+
+Each try starts (FORCED place) 4 m before the spot, on the line from the pile to his place. W is held for up to 12.3 s.
+
+| | try 1 | try 2 | try 3 |
+|---|---|---|---|
+| passes | **no** | **no** | **no** |
+| stops (still 0.25 s or more) | 1 | 1 | 1 |
+| where he stops | (44.0, −134.5), touching PLUG_snow (no renderer); BERM_Wedge_Nose_Open drawn within 0.5 m | (45.2, −135.7), touching HULL_Nose (drawn) | (46.8, −136.1), touching HULL_Nose (drawn) |
+| S held 2 s at the stop, before any Space or turn | 4.21 m, to (46.0, −138.2) | 3.89 m, to (47.3, −138.9) | 3.84 m, to (49.4, −138.9) |
+| the test's back-out after that (S 2 s, then W 8 m back the way he came, no jump) | 6.86 m | 5.72 m | 3.70 m |
+| came free | **yes** | **yes** | **yes** |
+
+- Stills `hull/seed7/02–04`: in try 2 he stands against a drawn snow mound at the hull nose, with RIFLE and the beam in view.
+- Not HELD: S frees him at once each time.
+
 ## Files
 
 - `seed2/`, `seed3/`: the same for seeds 2 and 3.
+- `hull/seed3/`, `hull/seed7/`: the stills for g and for the seed 7 straight walk. `hull/seed1`, `seed2` and `seed13` have only `stills.txt`, because those runs took no stills. `runlines/hull_s{1,2,3,7,13}.txt`: the hull runs' lines, scrubbed.
 - `seed1/`: run 3's stills, `stills.txt` (what each still shows), and `frames_first_play.csv`.
 - `runlines/s1_v2_run{1,2,3}.txt`: the probe's and the game's lines. User paths and names are scrubbed to `<user>`; there are no licence keys or tokens.
