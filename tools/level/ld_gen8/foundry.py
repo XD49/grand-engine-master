@@ -101,8 +101,7 @@ def rails25(d,i,ends,most):   # from the gate to each daughter: first at 6 %, th
                     for u in(-1,0,1):
                         for u2 in(-1,0,1): used[np.clip(y_+u,0,n-1)*n+np.clip(x_+u2,0,n-1)]=True
                 else: part[b]=(share,v)
-    o.update({b:v[1] for b,v in part.items()})
-    return o
+    return o   # LEAD'S RULE, 26 Dec: a line that cannot reach its daughter at the steepest grade is not drawn short. She gets her mast line only
 def build(F,s,say=False):
     d=field('n',s); c=d['cell']; n=d['n']; L=d['L']; up=d['up']; ha=c*c/1e4; sh=L.shape; z=np.load(f'{F}/b{s}.npz'); B=z['B'].copy(); k=z['k']; J=json.load(open(f'{F}/b{s}.json')); t=np.where(d['k']==1,d['t'],np.inf); st=d['i']; zz,xx=np.indices(sh); flat=uniform_filter(d['sl'].reshape(sh).astype('f4'),int(160/c)|1); rel_=rel(d); M=np.zeros(sh,'i2'); O=dict(seed=s,sites=[]); far=lambda i:np.hypot(zz-i[0],xx-i[1])*c; kw=np.where(np.isfinite(t),1,0); W8={int(b):works(d,B,kw,int(b),v['spot']) for b,v in J['eight'].items()}; great={b:v[0] for b,v in W8.items()}; big=np.isin(B,[*PLACES,50])
     # 1 the wall and the gate

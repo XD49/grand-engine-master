@@ -44,9 +44,9 @@ def visible(d,z,x):   # the % of eyes, 1.7 m up and 500 m away all round, that s
     i=np.arange(40); r=200/c*np.sqrt((i+.5)/40); f=i*2.39996; pz=np.clip((z+r*np.sin(f)).round().astype(int),0,n-1); px=np.clip((x+r*np.cos(f)).round().astype(int),0,n-1); q=np.linspace(0,1,42)[1:-1][:,None,None]
     Z=(ez[:,None]+(pz-ez[:,None])*q).round().astype(int); X=(ex[:,None]+(px-ex[:,None])*q).round().astype(int); h=up[ez,ex][:,None]+1.7; return round(float(((up[Z,X]<=h+(up[pz,px]+.5-h)*q).all(0).mean(1)>=SEEN).mean()*100))
 MOUTH=((150.,690.),(20.,1050.)); TOPWALL=40   # the mother's wall: the pocket's lower end in the massif's own axes; m of wall
-HOLD=600; EDGE=300; SEEN500=25; SPUR=.8   # LEAD'S PICKS, not decided: no DAUGHTER within HOLD m of the mother's gate, and no edge of her PLACE within EDGE m (a place that breaks it is dropped and the landform's next best ground is taken); at least SEEN500 % of the eyes at 500 m see the finished place; Long Spur is at least SPUR walkable
+HOLD=600; EDGE=300; SEEN500=25; SPUR=.8   # Not decided. LEAD'S PICKS, the first two: no DAUGHTER within HOLD m of the mother's gate, and no edge of her PLACE within EDGE m (a place that breaks it is dropped and the landform's next best ground is taken). The LEVEL DESIGNER'S OWN, the last two: at least SEEN500 % of the eyes at 500 m see the finished place; Long Spur is at least SPUR walkable
 SIDES=(80,40,120); SHORE=200; FLAT=8; STEEP=(28,38)   # squares, m; a daughter may stand up to SHORE m beside her place when the place has no square within FLAT m, or only squares too near the gate; STEEP: these two get a cut flat step inside the place
-HOMEOUT=float(__import__('os').environ.get('HOMEOUT',0))   # a test, off by default: no daughter's middle stands within HOMEOUT m of home
+HOMEOUT=float(__import__('os').environ.get('HOMEOUT',900))   # LEAD'S PICK, not decided: no daughter's middle stands within HOMEOUT m of home (straight). Patrols go 800 m, so 100 m is spare. 0 = off
 def mothergate(d):
     if '_gate' not in d: d['_gate']=dam(d)[3]
     return d['_gate']

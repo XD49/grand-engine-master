@@ -445,3 +445,14 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - New tool: home_ring.py. Numbers for the other two ways are in numbers.json.
 - The Checker's five notes on LD-REBUILD-3 are mended on that page.
 - Waiting for the director: lines 8, 11, 15, 20 and 24 first.
+
+
+## 26 Dec 2026: 900 m, daughters with only a mast line, and LD-HANDOVER-1
+
+- Read reports/level/foundry-rules-1/README.md (the page the director answers, lines 4, 8, 11, 15, 20, 24 first) and reports/level/ld-handover-1/README.md (the build spec, paper only).
+- HOMEOUT is 900 in eight.py, on. The daughter moves on 11 seeds. None is under 901 m from home. The price against 800 m is seed 12: her 80 m square climbs 24 m, not 17.7.
+- foundry.py draws no short rail. 16 of 400 daughters on 12 seeds have only a mast line: tier 2: 3, tier 3: 7, tier 4: 6.
+- The Checker's six notes on FOUNDRY-RULES-1 are mended.
+- The placement is finished as a study. Do not rebuild until the director answers.
+- Caches bio32 and fsn32 are in scratch and can be made again.
+- Nothing is running. No order is open.
