@@ -1,4 +1,30 @@
-# Check: FIRE-WORDS-1, wood burns three times as fast in the gates as in the game
+# Check: FIRE-WORDS-1, the gates at the game's burn time, and the proposed 10 % rule
+
+**The gates: PASS by reading, not run. The 10 % rule: not shown for the times that matter.** No fault stops run 2.
+
+Checked 26 Dec at `52fe76d77`: all changes since `bacfc39fb`, the proposal's table, and the added lines in CRIB-1 (`8bd44266b`) and PIT-DROP-1 (`96e833a68`). I ran no Unity. I counted the table again from the one log that is pushed.
+
+1. **The 10 % rule was tried only on fires with a long time to dawn.**
+   - Look 1 of the table is the pushed look, about 1,900 s before dawn. Ten per cent is then 190 s, more than the largest jump of 154 s.
+   - The night lasts 10 minutes. From nightfall on, ten per cent is 60 s at most, less than two of the three jumps the gate caught.
+   - Those jumps came from a big fire with half an hour left. How large they are near dawn, or at x3, is not known.
+2. **Close to dawn the 10 % rule is weaker than today's 15 s.** If it replaces the 15 s, the margin is under 15 s in the last 150 s. On the short look in the same log (a count of 30 to 40 s) today's rule never turns twice. With 10 % only, I count dawns 7 s wide where it does.
+3. **Looks 2, 3 and 4 of the table cannot be checked.** Their logs are not in the pushed files, and the page does not say which fires they are.
+4. **The margin comes on top of the share of the count that is believed.** The page gives the price of the margin alone. A fire that lasts must then beat both.
+
+**Holds up:**
+- Look 1 of the table is right. I get 137, 34, 30, 60, 9 and 0 s; the page has 31 for the third.
+- The status and flicker gates take the wood life from the camp's settings, join no sticks, and are red if either does not take.
+- The small-fires limit is now 4500 s. That covers what I worked out for a log at x3 in 1 m/s.
+- CRIB-1 and PIT-DROP-1 now say which runs burn at x1. In CRIB-1 that is every run, the green seeds too.
+
+**Not proved:** everything at x3, the hold of 10 s, the cause of the 60 % error. The words stay out of the play branch.
+
+---
+
+## Older check
+
+### Check: FIRE-WORDS-1, wood burns three times as fast in the gates as in the game
 
 **The small-fires gate: PASS WITH NOTES, by reading, not run. The page's older gate numbers do not stand for the game.** Coder 2 found both faults and says so on the page.
 
