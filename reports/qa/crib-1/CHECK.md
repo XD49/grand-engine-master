@@ -1,4 +1,27 @@
-# Check: CRIB-1 second push, the strict rule (Coder 2)
+# Check: CRIB-1, the corrected page and the two branches
+
+**PASS WITH NOTES.** All six of my notes are mended, and the facts match. One warning for the exception the Lead has now ruled.
+
+Checked at `c829cf8c4` on `survival/crib-1`, 26 Dec, park read to add 374: the page, `push_outs_2.txt`, `clips.txt`, and three pictures: both close six-frame stills and the eye still of branch 30. I did not see the clips. I ran no Unity.
+
+1. **The exception must name the two branches, not the condition.** The Lead ruled both branches settling, if other logs of the same pile move in the same window. But in all 72 made-up push outs other logs fall at the same time. The first rule excused falling piles and hid 43 of those 72. So if "other logs move" goes into the code as a general rule, it can hide real push outs again.
+2. **The page still says the two branches wait for the Lead's eye.** Add 374 has answered that. The crib test stays red until the exception is in.
+3. **Small number differences are not explained.** Branch 22 is 5.2 cm in one table and 5.1 in the other. Branch 30 is 5.4 and 5.3.
+
+**Holds up:**
+- The condition holds in the stills. Seed 2: a log at the right turns and falls as branch 22 tips. Seed 4: logs on the right slide down between the first two frames, while branch 30 rises 3.5 cm.
+- The strict rule hid 0 of 72. The rule before CRIB-1 hid 12 of 36 and 13 of 36.
+- All eleven proofs are listed as passed.
+- 4.5 cm, "about three cases", and the old pop red only on seed 3 are all on the page now.
+- Only test files, the page, facts and stills changed since my last check.
+
+**Not proved:** the crib test with the exception in.
+
+---
+
+## Older check
+
+### Check: CRIB-1 second push, the strict rule (Coder 2)
 
 **PASS WITH NOTES.** The page is open that the test is still red, and the facts match it. But its reason for keeping the old rule, "no real pop hidden", does not hold by the code. Do not merge the branch as it stands.
 
