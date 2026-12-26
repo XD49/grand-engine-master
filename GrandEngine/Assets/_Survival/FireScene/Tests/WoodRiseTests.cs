@@ -50,30 +50,32 @@ namespace GE.Survival.FireScene.Tests
 
         // A log set inside the one under it and let go: the simulation pushes it out. others: so many more logs fall beside it at the same time, from
         // drop above their rest. plain: the rule as the Lead granted it (no look at what it sits in); full: with it.
-        (float up, bool plain, bool full, string line) PushedOut(float deep, int others, float drop)
+        (float up, bool plain, bool full, bool old, string line) PushedOut(float deep, int others, float drop, bool onIt = false)
         {
             Drop(); w = new WoodFire(null); WoodBodies.SceneMaker = () => { scene = EditorSceneManager.NewPreviewScene(); return scene; }; var bodies = new WoodBodies(w, (x, z) => 0f, () => null);
             WoodPiece Lay(float y, Vector3 at, Vector3 dir) { float len = 0.5f; foreach (var k in WoodFire.Kinds) if (k.kind == "log") len = k.len; var p = w.Make("log", 0.1f, at - dir * len * 0.5f, at + dir * len * 0.5f); p.A.y = p.B.y = y < 0f ? p.R + WoodBodies.DropM : y; p.Layout(); w.Pieces.Add(p); bodies.Sync(); return p; }
             var under = Lay(-1f, Vector3.zero, Vector3.forward); bodies.Put(under, false); bodies.Put(under, true); float t = 0f; for (; t < 2f; t += 0.02f) bodies.Fixed(0.02f);
             var a = Lay(under.Mid.y + under.R * 2f - deep, Vector3.zero, Vector3.right); var list = new List<WoodPiece> { under, a };
-            for (int i = 0; i < others; i++) list.Add(Lay(under.R + drop, new Vector3(0f, 0f, (i % 2 == 0 ? 1.2f : -1.2f) * (1 + i / 2)), Vector3.right));
+            // onIt: a small stack falls over it: they cross the pushed log itself and hit it, or slide off it onto the one below (the Checker 12-26: those that fall beside it never touch it)
+            if (onIt) for (int i = 0; i < others; i++) list.Add(Lay(a.Mid.y + a.R * 2f + drop + 0.12f * (i / 2), new Vector3(i % 2 == 0 ? 0.16f : -0.2f, 0f, 0.05f * i), Quaternion.Euler(0f, 12f * i, 0f) * Vector3.forward));
+            else for (int i = 0; i < others; i++) list.Add(Lay(under.R + drop, new Vector3(0f, 0f, (i % 2 == 0 ? 1.2f : -1.2f) * (1 + i / 2)), Vector3.right));
             for (int i = 1; i < list.Count; i++) bodies.Put(list[i], false); foreach (var p in list) bodies.Rest.Wake(bodies.Of(p), "test");
-            float y0 = a.Mid.y, up = 0f; var r1 = new WoodRise(); r1.Start(list, t); var r2 = new WoodRise { Inside = bodies.InsideOf }; r2.Start(list, t);
-            for (int i = 0; i < 100; i++) { bodies.Fixed(0.02f); t += 0.02f; r1.Step(t, w.Pieces.Contains); r2.Step(t, w.Pieces.Contains); up = Mathf.Max(up, a.Mid.y - y0); }
-            return (up, r1.Fail, r2.Fail, $"{deep * 100f:0} cm inside, {others} others falling {drop:0.00} m: up {up:0.000} m; TOLD {string.Join(" ; ", r2.Told)}; {r2.Line}");
+            float y0 = a.Mid.y, up = 0f; var r1 = new WoodRise(); r1.Start(list, t); var r2 = new WoodRise { Inside = bodies.InsideOf }; r2.Start(list, t); var r0 = new RiseWatch(); r0.Start(list); int hits = 0; // r0: the rule before CRIB-1
+            for (int i = 0; i < 100; i++) { bodies.Fixed(0.02f); t += 0.02f; r1.Step(t, w.Pieces.Contains); r2.Step(t, w.Pieces.Contains); foreach (var p in list) r0.Check(p, t / 60f); for (int k = 2; k < list.Count; k++) { GE.Survival.Core.RestRule<WoodBody>.SegSeg(a.A, a.B, list[k].A, list[k].B, out var c0, out var c1); if ((c0 - c1).magnitude < a.R + list[k].R + 0.005f) { hits++; break; } } up = Mathf.Max(up, a.Mid.y - y0); }
+            return (up, r1.Fail, r2.Fail, r0.Fail, $"{deep * 100f:0.0} cm inside, {others} others falling {drop:0.00} m{(onIt ? " ON IT" : " beside it")}, touching it in {hits} of 100 steps: up {up:0.000} m; TOLD {string.Join(" ; ", r2.Told)}; {r2.Line}");
         }
         [Test] public void ALogReallyPushedOutOfAnotherIsAPop() { var o = PushedOut(0.06f, 0, 0f); Debug.Log("RISE PUSHED " + o.line); Assert.That(o.up, Is.GreaterThan(WoodRise.PopFailM), "it was not pushed out: the test proves nothing. " + o.line); Assert.That(o.full, Is.True, o.line); }
         // the weak case (the Lead and the Checker 12-26): other wood falls at the same moment and could pay for it
         [Test]
-        public void APushOutIsAPopWhileOtherLogsFall()
+        public void APushOutIsAPopWhileOtherLogsFall([Values(false, true)] bool onIt)
         {
-            int pushed = 0, plainHid = 0, fullHid = 0; var hid = new System.Text.StringBuilder();
+            int pushed = 0, plainHid = 0, fullHid = 0, oldHid = 0; var hid = new System.Text.StringBuilder();
             foreach (float deep in new[] { 0.045f, 0.06f, 0.08f }) foreach (int others in new[] { 1, 2, 4 }) foreach (float drop in new[] { 0.03f, 0.1f, 0.3f, 0.6f })
             {
-                var o = PushedOut(deep, others, drop); if (o.up <= WoodRise.PopFailM) { Debug.Log("RISE PUSHED not over 3 cm, not counted: " + o.line); continue; }
-                pushed++; if (!o.plain) plainHid++; if (!o.full) { fullHid++; hid.AppendLine(o.line); } Debug.Log($"RISE PUSHED {(o.plain ? "seen" : "HIDDEN")} by the first rule, {(o.full ? "seen" : "HIDDEN")} by the full one: {o.line}");
+                var o = PushedOut(deep, others, drop, onIt); if (o.up <= WoodRise.PopFailM) { Debug.Log("RISE PUSHED not over 3 cm, not counted: " + o.line); continue; }
+                pushed++; if (!o.plain) plainHid++; if (!o.old) oldHid++; if (!o.full) { fullHid++; hid.AppendLine(o.line); } Debug.Log($"RISE PUSHED {(o.old ? "seen" : "HIDDEN")} by the old rule, {(o.plain ? "seen" : "HIDDEN")} by the first rule, {(o.full ? "seen" : "HIDDEN")} by the full one: {o.line}");
             }
-            Debug.Log($"RISE PUSHED ALL: {pushed} logs pushed out over 3 cm while others fell; the rule without looking at what it sits in hid {plainHid}, the full rule hid {fullHid}");
+            Debug.Log($"RISE PUSHED ALL ({(onIt ? "the others land on it" : "the others land beside it")}): {pushed} logs pushed out over 3 cm while others fell; the rule before CRIB-1 hid {oldHid}, the rule without looking at what it sits in hid {plainHid}, the full rule hid {fullHid}");
             Assert.That(pushed, Is.GreaterThanOrEqualTo(12), "too few were pushed out"); Assert.That(fullHid, Is.EqualTo(0), hid.ToString());
         }
     }
