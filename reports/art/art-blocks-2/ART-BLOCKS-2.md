@@ -9,7 +9,7 @@ Blender stills, made with Eevee. Nothing is in Unity.
 3. The ceiling is still 3 m high in both. With a third person camera that may feel low. I have not tested it.
 4. The larger rooms are emptier. The machines did not grow; only the floor round them did.
 5. The larger daughter needs 2,527 blocks. The smaller one needs 1,895.
-6. The machine wall and the rebel post on picture 1 are the stills from ART-BLOCKS-1. The machine wall is still drawn with 7 m bays, not the new 9 m ones.
+6. The machine wall and the rebel post on picture 1 are the stills from ART-BLOCKS-1. The machine wall is still drawn with 7 m bays, not the new 9 m ones. The rebel post is also from before the cloth walls were mended in ART-KIT-2.
 7. In picture 2 the roofs, everything above 4 m, the rail and the hook are left off, and the fog is thinned. Otherwise the rooms would not show from 80 m.
 
 ## The Lead's two rulings, both waiting for the director

@@ -81,7 +81,7 @@ The snow, rails, hook and loose blanks in the pictures are props, not kit pieces
 - All 223 pieces are in the three Blender files, with the right triangle count, unturned, and every texture found.
 - No two pieces are the same shape turned.
 - I opened every picture on this page.
-- The Checker's notes led to a real fault: the front and back of the cloth crossed each other by a few millimetres. It is mended with no more triangles. Stray rays in the rebel post fell from 109 to 29 of 12,327.
+- The Checker's notes led to a real fault: the front and back of the cloth crossed each other by a few millimetres. It is mended with no more triangles. Stray rays in the rebel post fell from 109 to 29 of 12,327. `post_rays.py` prints this number.
 
 ## Pictures
 
@@ -91,7 +91,7 @@ The snow, rails, hook and loose blanks in the pictures are props, not kit pieces
 
 ## Files
 
-`ArtSource/Buildings/Blocks/kit_v01/`: `Kit_Poured_Mass_v01.blend`, `Kit_Poured_Metal_v01.blend`, `Kit_Bolted_v01.blend`, `kit.py` (pieces and rule), `kit_scene.py` (pictures and ray test), `sheet_card.py`, `import_list.py` (counts what is needed), `import_first.txt` (the 130 names).
+`ArtSource/Buildings/Blocks/kit_v01/`: `Kit_Poured_Mass_v01.blend`, `Kit_Poured_Metal_v01.blend`, `Kit_Bolted_v01.blend`, `kit.py` (pieces and rule), `kit_scene.py` (pictures and ray test), `post_rays.py` (the wider ray test of the rebel post), `sheet_card.py`, `import_list.py` (counts what is needed), `import_first.txt` (the 130 names).
 
 ## Proposal
 
