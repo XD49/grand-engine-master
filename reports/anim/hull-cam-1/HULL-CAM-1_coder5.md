@@ -4,6 +4,42 @@ Branch `survival/hull-cam-1`, made from `survival/sleeper-1` @ `044c93a59`. Seed
 
 ## Weak points first
 
+### Round 4 (26 December, evening): the two tests the Checker named as not run (check `f2e0a0e6a`). Probe only, no camera code changed. Files `hull_cam_lines_r4_seed1..5.txt`
+
+r4-1. **In a fast turn a wall does come between his head and the camera, with round 3 on.** The eight still turns never showed one. Read every frame over three turns round at 360 deg/s: seed 2 0.31 s, seed 4 0.27 s, seed 5 0.07 s, seeds 1 and 3 none. Round 2 on the same seeds: 0.52, 0.31, 0.13 s, none, none. So round 3 is the same or better, and not clean.
+
+r4-2. **How long the picture is blocked in a fast turn (more than a quarter of it nearer than 0.3 m), 360 deg/s, three turns, seconds in all and the longest stretch:**
+
+| seed | round 3 on | round 2 | at 720 deg/s, round 3 on | at 720, round 2 |
+|---|---|---|---|---|
+| 1 | 0.01 (0.01) | 0.26 (0.10) | 0.01 (0.01) | 0.17 (0.06) |
+| 2 | 0.41 (0.22) | 0.70 (0.25) | 0.38 (0.27) | 0.36 (0.13) |
+| 3 | 0.00 | 0.39 (0.15) | 0.00 | 0.24 (0.11) |
+| 4 | 0.41 (0.22) | 0.66 (0.23) | 0.16 (0.08) | 0.37 (0.20) |
+| 5 | 0.35 (0.17) | 0.41 (0.18) | 0.23 (0.12) | 0.30 (0.16) |
+
+The director would see the wall flash over the picture for up to about a quarter of a second in a fast turn on three of five seeds. Round 3 is better than round 2 in 9 of the 10 pairs; on seed 2 at 720 deg/s it is a little worse (0.38 against 0.36 s, and the whole picture covered in one frame).
+
+r4-3. **These fast-turn numbers are weak on seeds 2 and 3: the PC gave 19 to 23 frames in the 3 s turn (131 and 159 ms a frame).** On seeds 1 and 4 it was 14 ms a frame. One run a seed, not repeated.
+
+r4-4. **Walking by keys (W held, the view turned to where he goes) out through the mouth and in, three times: he does not reach every end, with either form.** Reached ends of 6: seed 1 5, seed 2 6, seed 3 4, seed 4 3, seed 5 4; the same counts with round 2. He walks a straight line by one key and stands against something on the way (seed 4: 3.6 m short of his hull place every time; seed 5: 1.2 m short). That is the probe's walk, not a camera line; I did not look at what stops him.
+
+r4-5. **On that walk, round 3 against round 2:**
+
+| seed | shoulder changes (shortest gap) | blocked, s (longest) round 3 / round 2 | wall between head and camera, s, round 3 / round 2 | biggest camera move in a frame, m |
+|---|---|---|---|---|
+| 1 | 4 (1.2 s) | 0.25 (0.12) / 0.24 (0.10) | 0.56 / 0.54 | 0.77 / 0.78 |
+| 2 | 4 (1.3 s) | 0.00 / 0.18 (0.10) | 0.00 / 0.18 | 0.39 / 1.23 |
+| 3 | 1 | 0.20 (0.09) / 8.48 (5.48) | 0 / 0 | 1.12 / 1.39 |
+| 4 | 1 | 0.10 (0.10) / 0.00 | 0 / 0 | 1.04 / 1.57 |
+| 5 | 2 (2.8 s) | 0.84 (0.79) / 1.89 (1.09) | 0 / 0 | 0.63 / 0.67 |
+
+Round 2 never changes shoulder. On seed 1 the wall stands between his head and the camera for about half a second on the walk with both forms: round 3 does not mend that one. On seed 5 the picture is blocked for 0.79 s in one stretch with round 3 on. On seed 3 the two runs are not the same walk (he walked 18.7 m with round 3 on, 32.0 m with round 2), so that row compares little.
+
+r4-6. **The swarm kills him on this walk at night.** On the first try (seed 1) he died outside the mouth and the world began again under the probe. The probe now holds his health and warmth at 60 or more on the walk and prints in how many frames it had to (0 to 886). FORCED, and said in each line.
+
+r4-7. **Still not run:** the look-through mend alone on `survival/sleeper-1`, aiming from the left shoulder, a built shelter, a natural overhang, the climb parts after the meter.
+
 ### 26 December, round 3: a form for the new hull (the Lead's order after round 2 was taken out)
 
 Branch `survival/hull-cam-1-r2`, on `survival/sleeper-1` @ `fbb1c412a`. All numbers below are from the last runs, on the code as committed. Five seeds, 20:00, his own camera, standing still and one slow turn. Lines: `hull_cam_lines_r3_seed1.txt` to `_seed5.txt`. Stills, all forced by the test: `r3_seed<N>_hull_place_turn_<deg>.png` and `r3_seed<N>_hull_place_down_turn_<deg>.png`.

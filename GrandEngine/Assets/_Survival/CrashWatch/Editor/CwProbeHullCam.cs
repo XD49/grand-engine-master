@@ -1,7 +1,9 @@
 using System.Collections;
 using System.IO;
 using GE.Survival.Core;
+using GE.Survival.FireScene;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GE.Survival.CrashWatch.EditorTools
 {
@@ -81,6 +83,55 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             sum(wall, floor, floorOf, big, maxBody);
         }
+        // round 4 (the Checker's check f2e0a0e6a: "walking by keys, how long the picture is blocked in a fast turn ... are still not run"). No stills, no checks that judge: lines for the reader
+        static IEnumerator HullCamNew(Vector3 hb, float yawF, float p0)
+        {
+            var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var fc = T.Camera; var pl = T.Player; if (fc.Clip == null) { CamSay("  no clip part on the camera; not run"); yield break; }
+            // 1: fast turns, the picture read EVERY frame: for how long is more than a quarter (and more than half) of it nearer than 0.3 m
+            foreach (var (name, degS, keep) in new[] { ("fast turn 360 deg/s", 360f, true), ("flick 720 deg/s", 720f, true), ("fast turn 360 deg/s with roomKeepIn OFF (round 2)", 360f, false), ("flick 720 deg/s with roomKeepIn OFF (round 2)", 720f, false) })
+            {
+                pl = T.Player; fc = T.Camera; if (!pl || !fc || fc.Clip == null) { CamSay("  his body or camera is gone (the world began again?); the rest is not run"); yield break; }
+                bool keep0 = fc.Clip.roomKeepIn; fc.Clip.roomKeepIn = keep0 && keep;
+                pl.Teleport(hb + Vector3.up * 0.1f, yawF); fc.Yaw = yawF; fc.Pitch = p0; fc.ResetClip(); yield return Seconds(3f);
+                int fr = 0, q = 0, h = 0, wall = 0, swaps = 0; float tq = 0f, th = 0f, run = 0f, maxRun = 0f, maxNear = 0f, t0 = Time.time, sgn = Mathf.Sign(fc.RoomSideNow), tw = 0f;
+                for (float a = 0f; a < 1080f; a += degS * Time.deltaTime)
+                {
+                    fc.Yaw = yawF + a; yield return null; fr++; float dt = Time.deltaTime;
+                    CamShares(fc.Cam, pl, out _, out float nr); maxNear = Mathf.Max(maxNear, nr);
+                    if (nr > 0.25f) { q++; tq += dt; run += dt; maxRun = Mathf.Max(maxRun, run); } else run = 0f; if (nr > 0.5f) { h++; th += dt; }
+                    if (CamLine(pl.transform.position + Vector3.up * 1.6f, fc.Cam.transform.position, pl, out _, 0.02f)) { wall++; tw += dt; }
+                    float sn = Mathf.Sign(fc.RoomSideNow); if (sn != sgn) { swaps++; sgn = sn; }
+                }
+                float secs = Time.time - t0; fc.Clip.roomKeepIn = keep0;
+                CamSay($"  {name}, three turns round at his hull place ({secs:0.0} s, {fr} frames, {secs / Mathf.Max(1, fr) * 1000f:0} ms a frame): more than a quarter of the picture nearer than 0.3 m in {q} frames ({tq:0.00} s in all, the longest stretch {maxRun:0.00} s), more than half in {h} frames ({th:0.00} s), the most {maxNear * 100f:0}%; a wall between his head and the camera in {wall} frames ({tw:0.00} s); the camera changed shoulder {swaps} times");
+            }
+            // 2: he walks by the keys (W held, the view turned to where he goes) out through the mouth and in again, three times
+            var outAt = pat.RifleOnWayIn ? pat.RifleSeenFrom : hb; if (Flat(outAt - hb).magnitude < 1.5f) { CamSay("  walking by keys out and in: no place outside known on this seed (the rifle is not on his way in); not run"); yield break; }
+            foreach (bool keep in new[] { true, false })
+            {
+                pl = T.Player; fc = T.Camera; if (!pl || !fc || fc.Clip == null) { CamSay("  his body or camera is gone (the world began again?); the rest is not run"); yield break; }
+                bool keep0 = fc.Clip.roomKeepIn; fc.Clip.roomKeepIn = keep0 && keep;
+                pl.Teleport(hb + Vector3.up * 0.1f, yawF); { var d0 = Flat(outAt - hb); fc.Yaw = Mathf.Atan2(d0.x, d0.z) * Mathf.Rad2Deg; } fc.Pitch = p0; fc.ResetClip(); yield return Seconds(3f);
+                var cbK = Object.FindAnyObjectByType<ColdBody>(); int kept = 0; In5.Begin(); int fr = 0, q = 0, wall = 0, swaps = 0, roofCh = 0, got = 0; float tq = 0f, tw = 0f, run = 0f, maxRun = 0f, maxNear = 0f, maxMS = 0f, minGap = 1e9f, lastSwapT = -1e9f, sgn = Mathf.Sign(fc.RoomSideNow), walked = 0f, t0 = Time.time; bool roof = fc.RoofNow; var last = fc.Cam.transform.position; var lastP = pl.transform.position; string legs = "", at = "";
+                for (int pass = 0; pass < 6; pass++)
+                {
+                    var goal = pass % 2 == 0 ? outAt : hb; float tl = Time.time; In5.Hold(Key.W, true);
+                    while (Flat(goal - pl.transform.position).magnitude > 0.6f && Time.time - tl < 20f)
+                    {
+                        var to = Flat(goal - pl.transform.position); fc.Yaw = Mathf.MoveTowardsAngle(fc.Yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 240f * Time.deltaTime); In5.Tick(); yield return null; fr++; float dt = Time.deltaTime; if (cbK) { if (cbK.Health < 60f || cbK.Warmth < 60f) kept++; cbK.Health = Mathf.Max(cbK.Health, 60f); cbK.Warmth = Mathf.Max(cbK.Warmth, 60f); } /* the swarm bit him to death on the walk at night (seed 1): the probe keeps him alive, and says how often */
+                        var cp = fc.Cam.transform.position; maxMS = Mathf.Max(maxMS, (cp - last).magnitude); last = cp; walked += Flat(pl.transform.position - lastP).magnitude; lastP = pl.transform.position;
+                        CamShares(fc.Cam, pl, out _, out float nr); maxNear = Mathf.Max(maxNear, nr); if (nr > 0.25f) { q++; tq += dt; run += dt; maxRun = Mathf.Max(maxRun, run); } else run = 0f;
+                        if (CamLine(pl.transform.position + Vector3.up * 1.6f, cp, pl, out _, 0.02f)) { wall++; tw += dt; }
+                        float sn = Mathf.Sign(fc.RoomSideNow); if (sn != sgn) { swaps++; sgn = sn; minGap = Mathf.Min(minGap, Time.time - lastSwapT); lastSwapT = Time.time; at += $" {(pass % 2 == 0 ? "out" : "in")} {Flat(pl.transform.position - hb).magnitude:0.0}"; }
+                        if (fc.RoofNow != roof) { roof = fc.RoofNow; roofCh++; }
+                    }
+                    float left = Flat(goal - pl.transform.position).magnitude; bool ok = left <= 0.6f; if (ok) got++; legs += $" {(pass % 2 == 0 ? "out" : "in")} {(ok ? "reached in " + (Time.time - tl).ToString("0.0") + " s" : "NOT reached in 20 s, " + left.ToString("0.0") + " m short")};";
+                    In5.Hold(Key.W, false); In5.Tick(); yield return Seconds(0.3f);
+                }
+                In5.End(); fc.Clip.roomKeepIn = keep0; float secs = Time.time - t0;
+                CamSay($"  walking by keys out through the mouth and in, 3 times, {(keep ? "round 3 on" : "roomKeepIn OFF (round 2)")} ({Flat(outAt - hb).magnitude:0.0} m each way, W held, the view turned to where he goes; {secs:0.0} s, {fr} frames, he walked {walked:0.0} m): he reached {got} of 6 ends ({legs}); the roof over him came or went {roofCh} times; the camera changed shoulder {swaps} times (at{(at == "" ? " none" : at)} m from his hull place; the shortest time between two changes {(swaps > 1 ? minGap.ToString("0.0") + " s" : "none")}); the camera's biggest move in one frame {maxMS:0.00} m; more than a quarter of the picture nearer than 0.3 m in {q} frames ({tq:0.00} s, the longest stretch {maxRun:0.00} s), the most {maxNear * 100f:0}%; a wall between his head and the camera in {wall} frames ({tw:0.00} s); FORCED: the probe held his health and warmth at 60 or more in {kept} frames (the swarm bites him out there at night)");
+            }
+        }
         static IEnumerator HullCam()
         {
             var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; var pl = T.Player; var fc = T.Camera;
@@ -96,6 +147,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // how tight is it there: the room round him at chest height and over his head
             { string room = ""; var chest = hb + Vector3.up * 1.3f; for (int k = 0; k < 8; k++) { var d = Quaternion.Euler(0f, yawF + k * 45f, 0f) * Vector3.forward; room += $" {k * 45}: {(CamLine(chest, chest + d * 6f, pl, out var h, 0f) ? h.distance.ToString("0.0") + " m " + h.collider.name : "open")};"; }
               CamSay($"  his hull place ({hb.x:0.0}, {hb.y:0.0}, {hb.z:0.0}), the hull fire {toF.magnitude:0.0} m away: the room at chest height, degrees from facing the fire:{room} over his head: {(CamLine(hb + Vector3.up * 1.0f, hb + Vector3.up * 7f, pl, out var hu, 0f) ? (hu.distance + 1f).ToString("0.0") + " m over his feet, " + hu.collider.name : "open")}"); }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwCamNew") >= 0) { yield return HullCamNew(hb, yawF, p0); yield break; } // round 4: only the two tests the Checker names as not run
             int W = 0, F = 0, FO = 0, B = 0; float MB = 0f;
             yield return CamPlace("his hull place, facing the fire", "hull_place", hb, yawF, p0, true, false, (w, f, fo, b, mb) => { W = w; F = f; FO = fo; B = b; MB = mb; });
             CamCheck(W == 0, $"1: at his hull place, 8 turns, start view: never a wall between his head and the camera ({W} of 8 turns with one)");
