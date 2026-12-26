@@ -25,7 +25,7 @@ The nearest dry ground is **1.0 m straight ahead**, up the bank he is held on. N
 
 So turning 90° to the west is refused again on a steeper slope. From the same hold, Space gets him up the bank and onto dry ground. S and walking back takes him away from the bank but along the bed of the open water, still in 2.5 m at 10 m.
 
-**Later (the lake run, Lake73):** from the deepest open water at (27.0, 52.0), walking west with W ends on dry ground at (14.4, 51.0) in 43.6 s. The bank refused him at (15.3, 51.7) and 6 Space taps took him up. The "back" way (also west there) reached the same bank but was not out in its 45 s.
+**Later (the lake run, Lake73; times by game clock):** from the deepest open water at (27.0, 52.0), walking west with W ends on dry ground at (14.4, 51.0) in 27.8 s. The bank refused him at (15.3, 51.7) and 6 Space taps took him up. The "back" way (also west there) reached the same bank but ran out of time (31.1 s).
 
 ## Harm under water (from the code)
 
@@ -34,7 +34,7 @@ There is no breath and no drowning at 3c907c0f7.
 - Water makes him wet. Water 1.2 m deep or more soaks him fully (`wetFullDepth` 1.2).
 - Fully wet feels 15 °C colder (`wetChillC` 15, SnowRig.cs:302). That is the only harm, and it comes through warmth.
 - Nothing touches health directly. In this test warmth and health were held (FORCED), so the chill was not measured (warmth is closed).
-- Measured later in the lake run, not held, at night: under 4.52 m his warmth goes 100 → 0 in about 45 s, and then health falls about 20 every 5 s (36.5 at 60 s). On dry snow beside it in the same night, warmth is 22.7 at 60 s and health stays at 100. See `../lake/`.
+- Measured later in the lake run, not held, at night (times by game clock): under 4.52 m his warmth goes 100 → 0 in about 28 s, and then health falls about 20 every 3.2 s (36.5 at 37.8 s; dead at about 44 s, worked out). On dry snow beside it in the same night, warmth is 22.7 at 39.7 s and health stays at 100. See `../lake/`.
 
 ## How it looks under water
 

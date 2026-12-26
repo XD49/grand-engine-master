@@ -9,6 +9,7 @@ water body 2: box x -5..220, z 269..376; level -17.05; frozen by its kind: True
 water body 4: box x -106..9, z -202..-87; level -28.37; frozen by its kind: True
 water body 6: box x 145..213, z 268..336; level -18.27; frozen by its kind: True
 river frozen (some of it): True
+NEAREST OPEN WATER deeper than 1.2 m beside the straight way (2 m grid, within 60 m): (-106, 12), 44.0 m from the line, depth 3.27 m, born ice 0.048 m
 DEEP PLACE 1 (seed 2): middle (-151, -29), 21576 m2 deeper than 1.2 m, deepest 5.04 m at (-68, -116); 0 m from the straight way; born ice over it 0.000..0.300 m (part open)
 DEEP PLACES within 60 m of the straight way crash-sleeper 1, seed 2: 1
 STRAIGHT WAY in water from 90 to 291 m from the crash (enters at (-64.5, -75.3)): deepest 5.04 m, born ice 0.000 m at its thinnest (open water somewhere)
