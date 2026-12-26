@@ -163,6 +163,22 @@ Each try starts (FORCED place) 4 m before the spot, on the line from the pile to
 - Stills `hull/seed7/02–04`: in try 2 he stands against a drawn snow mound at the hull nose, with RIFLE and the beam in view.
 - Not HELD: S frees him at once each time.
 
+## f: the axe gate (LoopTools.AxeWorldGate, game 3427b01ba, play copy at aa2321ade, windowed)
+
+**LOOPC GATE PASSED**, with 0 errors logged (74 s, exit 0). Lines: `runlines/axe_s1.txt`.
+
+- **In reach, he swings and the wood takes the hit:**
+  - Sideways into a standing tree (20 cm at the butt): 6 blows, and the tree fell at its own count, 6 of 6. At every hit the axe's head was on the aimed wood (0 cm off), both hands were on the handle, and every blow used the sideways clip.
+  - Overhead into lying wood: 4 cutting blows counted and 1 round cut off, with the axe head 0 cm from the wood at every hit.
+- **Out of reach, no swing, no words, no sound:**
+  - 1.58 m from the tree's middle (reach 1.50), the cut held for 3 s: no prompt, 0 swings started, nothing on the screen, 0 refusal sounds, 0 blows on the tree.
+  - 1.53 m from the log's bark (reach 1.30): the same, 0 cutting.
+- **Too near, his feet slide back:**
+  - He stood 0.96 m from the drawn bark; the clip's stand is 1.00 m.
+  - After the cut he stood 1.00 m from it: **he went back 0.04 m** (the limit is 0.70 m).
+  - The gate only had him 4 cm too near, so this shows a small slide, not a large one.
+  - His body's place moved in a 3 × 1 cm box during the cut.
+
 ## Files
 
 - `seed2/`, `seed3/`: the same for seeds 2 and 3.
