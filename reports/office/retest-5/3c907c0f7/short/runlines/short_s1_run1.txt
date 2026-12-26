@@ -1,0 +1,543 @@
+CWPROBE [short_s1] the first Play: by the director's menu 'GE/CrashWatch/Play the Watcher walk (this Play only)' in this fresh editor; the open scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity'
+CWPROBE === OFFICE-RETEST-5 seed 1, short_s1, game 3c907c0f7: scripted input events, NOT a hand play; every Play by the director's menu; mode short ===
+CWPROBE === OFFICE-RETEST-5 the short list, seed 1, game 3c907c0f7: scripted input events, NOT a hand play ===
+CWPROBE   A first_play: the probe's first step in Play: frame 3, wall 1798249886708, the scene now 'Assets/_Survival/CrashWatch/CwBlackStart.unity', black up True, cameras 1, his body (no body); input none; window 960x540
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.4 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+WOODFIRE caught: stick 2 cm after 0.3 s
+CWPROBE   B first_play (first start): the black was up 20.0 real s (24 frames); input none; WALKED IN THE BLACK 0.50 m (frames of under 1 m added up); set down by the game 1 times (1.3 m); bodies seen 1, cameras 1; THE VIEW TURNED 126.3 deg in the black (net -33.2), pitch moved 10.0 deg; first seen (8.00, -130.00), at the lift (6.97, -130.06); the control, 1 s after the lift with the same input: walked 0.00 m, turned 0.0 deg
+CWPROBE   A first_play: the black lifted 20.03 real s after the probe's first step (the game: held 19.84 s, ready True); black-start frames drawn before the world's scene 3; frames with no camera at all 0; frames in all 228
+CWPROBE   A first_play: the game's lift fact: the first start: ready True; his hands empty (has the rifle False, 0 gun renderers drawn on him, the gun script off True); felt 27.6; the fire beside him 22.67 kW
+WOODFIRE nothing to strike in reach
+CWPROBE   FORCED from here on, except in the deaths: his warmth and health held at 100 every frame. Start: pack [1:matchesx3], selected -1, hands [], dragged none, at (6.97, 17.59, -130.06), yaw -10.0, pitch 22.0; the clock 20:06
+CWPROBE   6 rifle A_on_the_rifle: the RIFLE: 0.93 m from him (flat), yaw -178.3, pitch 62.5, the crosshair 3.5 deg off it; the prompts over 30 frames (the reader is not trusted: the still decides): (no prompt); aimed 'nothing'
+CWPROBE   still 01_6_rifle_A_on_the_rifle.png: 6: the rifle, A_on_the_rifle: 0.93 m from him (flat), yaw -178.3, pitch 62.5, the crosshair 3.5 deg off it | at (-17.9, -153.0), 20:36, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   6 rifle B_just_above: the RIFLE: 0.93 m from him (flat), yaw -192.2, pitch 50.3, the crosshair 9.1 deg off it; the prompts over 30 frames (the reader is not trusted: the still decides): (no prompt); aimed 'nothing'
+CWPROBE   still 02_6_rifle_B_just_above.png: 6: the rifle, B_just_above: 0.93 m from him (flat), yaw -192.2, pitch 50.3, the crosshair 9.1 deg off it | at (-17.9, -153.0), 20:37, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+CWPROBE   6 rifle C_100deg_away: the RIFLE: 0.93 m from him (flat), yaw -39.5, pitch 3.9, the crosshair 48.5 deg off it; the prompts over 30 frames (the reader is not trusted: the still decides): (no prompt); aimed 'nothing'
+CWPROBE   still 03_6_rifle_C_100deg_away.png: 6: the rifle, C_100deg_away: 0.93 m from him (flat), yaw -39.5, pitch 3.9, the crosshair 48.5 deg off it | at (-17.9, -153.0), 20:38, warmth 100, health 100, pack 3, 'nothing to strike in reach'
+WOODFIRE took the rifle: 45 rounds in it, 1 magazine into the pack
+CWPROBE   6 rifle: F AT C (100 deg away, 0.93 m): HE TOOK IT; the line 'took the rifle: 45 rounds in it, 1 magazine into the pack'; before pack [1:matchesx3], selected -1, hands [], dragged none, at (-17.87, 17.61, -152.99), yaw -39.5, pitch 3.9; after pack [1:matchesx3 2:magazinex1], selected -1, hands [], dragged none, at (-17.87, 17.61, -152.99), yaw -39.5, pitch 3.9
+CWPROBE   6 tree: 'thin tree' (11 cm, 4.0 m, 18 kg), its end: 1.09 m from him (flat), yaw -32.4, pitch 55.5, the crosshair 5.9 deg off it; stood still 1 s; the prompts over 30 frames: (no prompt); aimed 'thin tree', on the crosshair False
+CWPROBE   still 04_6_tree_end_before_F.png: 6: the thin tree's end before F: 1.09 m from him (flat), yaw -32.4, pitch 55.5, the crosshair 5.9 deg off it; aimed 'thin tree' | at (15.6, -129.3), 21:16, warmth 100, health 100, pack 4, 'took the rifle: 45 rounds in it, 1 magazine into the pack'
+WOODFIRE the thin tree's end is out of reach (1.1 m): walk to its end
+CWPROBE   6 tree: F: dragged nothing; the line 'the thin tree's end is out of reach (1.1 m): walk to its end'
+CWPROBE   still 05_6_tree_after_F.png: 6: the thin tree after F: dragged nothing | at (15.6, -129.3), 21:18, warmth 100, health 100, pack 4, 'the thin tree's end is out of reach (1.1 m): walk to its end'
+CWPROBE   4 axe: FORCED: an axe put in his pack (he had none)
+WOODFIRE axe in the hand (1)
+CWPROBE   4 axe: the bar place 3, selected 3; pack [1:matchesx3 2:magazinex1 3:axex1], selected 2, hands [], dragged none, at (15.60, 16.50, -129.32), yaw -32.4, pitch 55.5
+CWPROBE   4 axe: the nearest standing tree is 97 m away: FORCED: a tree planted 6 m in front of him
+WOODFIRE the axe bites only wood: aim at a tree, a trunk or a round
+CWPROBE   4 axe ON A TREE (1.20 m, the crosshair 3 deg off its trunk): one left press: the tree's blows 0 -> 0, all axe blows 0 -> 0; the line 'axe in the hand (1)' -> 'the axe bites only wood: aim at a tree, a trunk or a round'; the game's lines: [Log] WOODFIRE the axe bites only wood: aim at a tree, a trunk or a round
+CWPROBE   still 06_4_axe_tree.png: 4: one left press on a tree: blows 0 -> 0 | at (13.0, -125.3), 21:26, warmth 100, health 100, pack 5, 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE   4 axe: FORCED: one small machine made 1.3 m in front of him (number 0), and every machine held where it stands (SwarmRig.Frozen) so it does not run at him
+CW axe: the swing landed on 1 machine (30 each, reach 2.6 m, cone 70 degrees: the gun's own numbers)
+CWPROBE   4 axe ON A SMALL MACHINE (1.30 m, the crosshair 5 deg off it): one left press: its health 20.0 -> -10.0 (HURT), alive False, kills 0 -> 1, the gun's enemy swings 0 -> 0; the line 'the axe bites only wood: aim at a tree, a trunk or a round' -> 'the axe bites only wood: aim at a tree, a trunk or a round'; the game's lines: [Log] CW axe: the swing landed on 1 machine (30 each, reach 2.6 m, cone 70 degrees: the gun's own numbers)
+CWPROBE   still 07_4_axe_machine.png: 4: one left press on a small machine: health 20.0 -> -10.0 | at (13.0, -125.3), 21:28, warmth 100, health 100, pack 5, 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE   5 trail: the line from (13.0, -115.3) 20 m toward -113 deg, 10 m from where he stood; the least loose snow on it 20 cm; BEFORE: pressed down 0.0 cm on average from 3 to 17 m (at 4/8/12/16 m: 0.0, 0.0, 0.0, 0.0 cm); loose snow left 20.0 cm
+CWPROBE   5 trail: PASS 1 (A to B): 16.2 s, ends 0.4 m from the mark; AFTER: pressed down 5.8 cm on average from 3 to 17 m (at 4/8/12/16 m: 4.1, 5.1, 5.0, 5.9 cm); loose snow left 10.4 cm
+CWPROBE   still 08_5_trail_after_pass1.png: 5: the trail after pass 1, from 2.2 m off its middle; pressed down 5.8 cm on average from 3 to 17 m (at 4/8/12/16 m: 4.1, 5.1, 5.0, 5.9 cm); loose snow left 10.4 cm | at (2.6, -117.2), 22:04, warmth 100, health 100, pack 5, 'the axe bites only wood: aim at a tree, a trunk or a round'
+CWPROBE   a machine within 9 m: the rifle (left mouse)
+CWPROBE   a machine within 9 m: the rifle (left mouse)
+CWPROBE   a machine within 9 m: the rifle (left mouse)
+CWPROBE   5 trail: PASS 2 (B back to A): 10.5 s, ends 0.4 m from the mark; AFTER: pressed down 7.8 cm on average from 3 to 17 m (at 4/8/12/16 m: 8.6, 8.2, 5.4, 8.4 cm); loose snow left 7.1 cm
+CWPROBE   a machine within 9 m: the rifle (left mouse)
+CWPROBE   still 09_5_trail_after_pass2.png: 5: the trail after pass 2, from 2.2 m off its middle; pressed down 7.8 cm on average from 3 to 17 m (at 4/8/12/16 m: 8.6, 8.2, 5.4, 8.4 cm); loose snow left 7.0 cm | at (3.3, -117.1), 00:19, warmth 100, health 100, pack 5, 'the axe bites only wood: aim at a tree, a trunk or a round'
+WOODFIRE magazine in the hand (1)
+CWPROBE   PROOF alive, before death K: the test's own devices: 2 tapped: selected 2 -> 1; W held 0.6 s and the mouse moved: walked 0.92 m, the view turned 28.3 deg; read back: 51 frames: keys sent 51 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 47 frames, read 0; wheel 0 frames, read 0
+CWPROBE   7 death K: W held from 1 s before the fall (he walked 1.55 m in that second); the debug save before: 589 KB, written 08:51:16.631
+CWPROBE   7 death K (W held from before the fall; R, F5, F9 without Alt at 0.6, 1.2, 1.8 s in the fall and 1, 2, 3 s into the black): FORCED: the hold let go, his warmth set to 0 and his health to 3, and his warmth kept at 0 every frame until the fall begins (the fire beside the wake spot warmed him back on seed 1), so that he falls here (what kills him is not a finding)
+WOODFIRE you froze
+CWPROBE   7 death K (W held from before the fall; R, F5, F9 without Alt at 0.6, 1.2, 1.8 s in the fall and 1, 2, 3 s into the black): HE STARTS TO FALL at frame 18997, 0.6 real s after the force; dying True, the death line True, stopped False, black False, KeysDead True, dropped events 0, timeScale 1.0; pack [1:matchesx3 2:magazinex1 3:axex1], selected 1, hands [], dragged none, at (3.43, 17.45, -119.90), yaw -68938.5, pitch 50.3
+CW restart 1: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+CW restart 1: the scene is in again after 10.4 s (35 static clears, 2 + 17 start-up methods run again)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.2 s
+WOODFIRE caught: stick 2 cm after 0.1 s
+WOODFIRE caught: stick 2 cm after 0.1 s
+CW restart 1: the black screen stayed 7.2 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.11 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.72 kW)
+CW restart watch 0.0 s after the black went (frame +0): world rig ready True, crash laid True, hull night laid True, hull fire 9.11 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.72 kW, felt 28.1, warmth 100.0, clock 20:01
+CWPROBE   7 death K (W held from before the fall; R, F5, F9 without Alt at 0.6, 1.2, 1.8 s in the fall and 1, 2, 3 s into the black): the death line came 0.02 real s after the fall began; the black 5.22 s; awake and keys live again 23.54 s; restarts 1; the game: took 10.4 s to load, black held 7.2 s more (ready True), why 'by itself, 3.0 real seconds after the line came'
+CWPROBE   7 death K (W held from before the fall; R, F5, F9 without Alt at 0.6, 1.2, 1.8 s in the fall and 1, 2, 3 s into the black): AT THE FALL'S FIRST FRAME: pack [1:matchesx3 2:magazinex1 3:axex1], selected 1, hands [], dragged none, at (3.43, 17.45, -119.90), yaw -68938.5, pitch 50.3
+CWPROBE   7 death K (W held from before the fall; R, F5, F9 without Alt at 0.6, 1.2, 1.8 s in the fall and 1, 2, 3 s into the black): AT THE LAST FRAME BEFORE THE BLACK: pack [1:matchesx3 2:magazinex1 3:axex1], selected 1, hands [], dragged none, at (3.43, 17.45, -119.91), yaw -68938.5, pitch 50.4
+CWPROBE   7 death K (W held from before the fall; R, F5, F9 without Alt at 0.6, 1.2, 1.8 s in the fall and 1, 2, 3 s into the black): input in the fall (before the black): 428 frames: keys sent 440 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 0 frames, read 0; wheel 0 frames, read 0
+CWPROBE   7 death K (W held from before the fall; R, F5, F9 without Alt at 0.6, 1.2, 1.8 s in the fall and 1, 2, 3 s into the black): input in the black: 28 frames: keys sent 40 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 0 frames, read 0; wheel 0 frames, read 0
+CWPROBE   7 death K (W held from before the fall; R, F5, F9 without Alt at 0.6, 1.2, 1.8 s in the fall and 1, 2, 3 s into the black): IN THE BLACK: walked 0.50 m (frames under 1 m added up), set down by the game 1 times (1.3 m), bodies 2, cameras 2; THE VIEW TURNED 126.4 deg (net -33.3); 28 frames
+CWPROBE   7 death K (W held from before the fall; R, F5, F9 without Alt at 0.6, 1.2, 1.8 s in the fall and 1, 2, 3 s into the black): at the lift (6.97, -130.06)
+CWPROBE   7 death K (W held from before the fall; R, F5, F9 without Alt at 0.6, 1.2, 1.8 s in the fall and 1, 2, 3 s into the black): after he woke: pack [1:matchesx3], selected -1, hands [], dragged none, at (6.97, 17.59, -130.06), yaw -10.0, pitch 22.0
+CWPROBE   7 death K (W held from before the fall; R, F5, F9 without Alt at 0.6, 1.2, 1.8 s in the fall and 1, 2, 3 s into the black): the game's log lines from the fall to the wake (148): [Log] CW death: the world stands still; the line reads: You died (you froze). / [Log] CW restart 1: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start) / [Log] ITEMS rig: 52 cells made, worker slowest cell 351.1 ms, point calls 309 (5.9 a cell made, most in one cell 55), main thread most in a frame 2.48 ms at frame 8: asking 0.00 ms (dropped 0), made 2 thing / [Log] PLAYLOG written: D:\Game Dev\Grand Engine Master\GE-play-office\reports\playlog\2026-12-26_08-51-37_Survival_Loop.csv / [Log] ONE player: the PlayerRig is this world's player (1 old body switched off) / [Log] WATER river surface from the field: 192372 nodes sampled, 112332 cells drawn, 1111 ms; open pools in the ice under 4 m 0 (8-way, ice all round; slivers under 4 m where a seam meets the bank 2, deepest / [Log] BIOME valley seed 1: axis 23 deg, no pond, 0 oxbows, beaver yes, wind 258 deg; map 512x512 at 4 m in 5627 ms; Burned 20%, Side 66%, Spruce 7%, Open 3%, Wet 1%, River 0%, Ravine 0%, Water 3% / [Log] TERRAIN seed 1: 1024x1024 points (1024 m at 0.5 m) generated in 7335 ms; ring 66 of 256 chunks drawn in 239 ms; far land 76 tiles in 733 ms / [Log] CW: the switch is ON - crash site + Watcher (WORLD-CW-1) / [Log] WATCHBEAM: the switch is ON / [Log] WATCHGAZE: the switch is ON / [Log] CAMP land side: bearing 350 deg, dry and walkable 160 m out (of 160) / [Log] MOVE bound for the one scene (no course) / [Log] DIG2 option A: cell 0.5 m, fine 0.500 m (owns ground False), 0 ops done again in 0 ms / [Log] CW restart 1: the scene is in again after 10.4 s (35 static clears, 2 + 17 start-up methods run again) / [Log] WOODFIRE a tinder lay, the wood beside it, ten matches / [Log] WOODFIRE a tinder lay, the wood beside it, ten matches / [Log] NIGHT-1 laid: camp (7.85, 17.57, -127.57), upwind (-0.17, 0.00, 0.98), lighthouse (73.63, 13.20, -151.51), snags 0, stand 0, deadfall trees 0 / [Log] CW crash: this lay keeps the first lay's turn, 15 degrees; the ground as it lies now would have picked 15 / [Log] CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05 / [Log] CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12 / [Log] CW-17 ammo case (thrown, south-west): the plan's place lies in 5.4 m of snow; laid 14 m aside / [Log] CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off / [Log] CW start: the clock 20:00, spawn (8.2, 17.5, -129.5), crash laid at yaw 15, 9 fires / [Log] SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+CW restart watch 0.5 s after the black went (frame +36): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.42 kW, felt 26.4, warmth 100.0, clock 20:02
+CW restart watch 1.0 s after the black went (frame +82): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.42 kW, felt 26.4, warmth 100.0, clock 20:02
+CW restart watch 1.5 s after the black went (frame +129): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.42 kW, felt 26.4, warmth 100.0, clock 20:02
+CW restart watch 2.0 s after the black went (frame +176): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.42 kW, felt 26.4, warmth 100.0, clock 20:02
+CWPROBE   7 death K: the keys sent: in the fall R True, F5 True, F9 True; in the black R True, F5 True, F9 True; the debug save after: 589 KB, written 08:51:16.631 (before 589 KB, written 08:51:16.631)
+WOODFIRE place 2 is empty
+CW restart watch 4.0 s after the black went (frame +316): world rig ready True, crash laid True, hull night laid True, hull fire 9.03 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.07 kW, felt 22.3, warmth 100.0, clock 20:04
+CWPROBE   PROOF alive, after death K: the test's own devices: 2 tapped: selected -1 -> 1; W held 0.6 s and the mouse moved: walked 1.07 m, the view turned 0.0 deg; read back: 48 frames: keys sent 48 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 44 frames, read 0; wheel 0 frames, read 0
+CWPROBE   3 death S (Alt+F5, 0.5 s into the fall): FORCED: the hold let go, his warmth set to 0 and his health to 3, and his warmth kept at 0 every frame until the fall begins (the fire beside the wake spot warmed him back on seed 1), so that he falls here (what kills him is not a finding)
+CW restart watch 6.0 s after the black went (frame +475): world rig ready True, crash laid True, hull night laid True, hull fire 8.97 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.14 kW, felt 19.1, warmth 0.0, clock 20:06
+CW restart watch 8.0 s after the black went (frame +646): world rig ready True, crash laid True, hull night laid True, hull fire 8.91 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.98 kW, felt 18.9, warmth 0.0, clock 20:09
+CW restart watch 10.0 s after the black went (frame +820): world rig ready True, crash laid True, hull night laid True, hull fire 8.85 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.83 kW, felt 18.8, warmth 0.0, clock 20:11
+WOODFIRE the machines tore you down
+CWPROBE   3 death S (Alt+F5, 0.5 s into the fall): HE STARTS TO FALL at frame 29972, 116.4 real s after the force; dying True, the death line False, stopped False, black False, KeysDead True, dropped events 457, timeScale 1.0; pack [1:matchesx3], selected 1, hands [], dragged none, at (6.78, 17.61, -128.99), yaw -9.9, pitch 22.0
+ONE saved (debug, world): 643 KB, 13 pages
+CW restart 2: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+CW restart 2: the scene is in again after 10.3 s (35 static clears, 2 + 17 start-up methods run again)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.2 s
+WOODFIRE caught: stick 2 cm after 0.1 s
+WOODFIRE caught: stick 2 cm after 0.1 s
+CW restart 2: the black screen stayed 7.4 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.11 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.70 kW)
+CW restart watch 0.0 s after the black went (frame +0): world rig ready True, crash laid True, hull night laid True, hull fire 9.11 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.70 kW, felt 28.0, warmth 100.0, clock 20:01
+CWPROBE   3 death S (Alt+F5, 0.5 s into the fall): the death line came 0.01 real s after the fall began; the black 5.23 s; awake and keys live again 23.61 s; restarts 1; the game: took 10.3 s to load, black held 7.4 s more (ready True), why 'by itself, 3.0 real seconds after the line came'
+CWPROBE   3 death S (Alt+F5, 0.5 s into the fall): AT THE FALL'S FIRST FRAME: pack [1:matchesx3], selected 1, hands [], dragged none, at (6.78, 17.61, -128.99), yaw -9.9, pitch 22.0
+CWPROBE   3 death S (Alt+F5, 0.5 s into the fall): AT THE LAST FRAME BEFORE THE BLACK: pack [1:matchesx3], selected 1, hands [], dragged none, at (6.78, 17.61, -128.99), yaw -10.0, pitch 22.1
+CWPROBE   3 death S (Alt+F5, 0.5 s into the fall): input in the fall (before the black): 483 frames: keys sent 11 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 0 frames, read 0; wheel 0 frames, read 0
+CWPROBE   3 death S (Alt+F5, 0.5 s into the fall): input in the black: 28 frames: keys sent 0 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 0 frames, read 0; wheel 0 frames, read 0
+CWPROBE   3 death S (Alt+F5, 0.5 s into the fall): IN THE BLACK: walked 0.50 m (frames under 1 m added up), set down by the game 1 times (1.3 m), bodies 2, cameras 2; THE VIEW TURNED 126.3 deg (net -33.2); 28 frames
+CWPROBE   3 death S (Alt+F5, 0.5 s into the fall): at the lift (6.97, -130.06)
+CWPROBE   3 death S (Alt+F5, 0.5 s into the fall): after he woke: pack [1:matchesx3], selected -1, hands [], dragged none, at (6.97, 17.59, -130.06), yaw -10.0, pitch 22.0
+CWPROBE   3 death S (Alt+F5, 0.5 s into the fall): the game's log lines from the fall to the wake (149): [Log] ONE saved (debug, world): 643 KB, 13 pages / [Log] CW death: the world stands still; the line reads: You died (the machines tore you down). / [Log] CW restart 2: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start) / [Log] ITEMS rig: 42 cells made, worker slowest cell 340.8 ms, point calls 258 (6.1 a cell made, most in one cell 55), main thread most in a frame 1.22 ms at frame 19468: asking 0.03 ms (dropped 0), made 20  / [Log] PLAYLOG written: D:\Game Dev\Grand Engine Master\GE-play-office\reports\playlog\2026-12-26_08-55-38_Survival_Loop.csv / [Log] ONE player: the PlayerRig is this world's player (1 old body switched off) / [Log] WATER river surface from the field: 192372 nodes sampled, 112332 cells drawn, 1099 ms; open pools in the ice under 4 m 0 (8-way, ice all round; slivers under 4 m where a seam meets the bank 2, deepest / [Log] BIOME valley seed 1: axis 23 deg, no pond, 0 oxbows, beaver yes, wind 258 deg; map 512x512 at 4 m in 5517 ms; Burned 20%, Side 66%, Spruce 7%, Open 3%, Wet 1%, River 0%, Ravine 0%, Water 3% / [Log] TERRAIN seed 1: 1024x1024 points (1024 m at 0.5 m) generated in 7233 ms; ring 66 of 256 chunks drawn in 232 ms; far land 76 tiles in 742 ms / [Log] CW: the switch is ON - crash site + Watcher (WORLD-CW-1) / [Log] WATCHBEAM: the switch is ON / [Log] WATCHGAZE: the switch is ON / [Log] CAMP land side: bearing 350 deg, dry and walkable 160 m out (of 160) / [Log] MOVE bound for the one scene (no course) / [Log] DIG2 option A: cell 0.5 m, fine 0.500 m (owns ground False), 0 ops done again in 0 ms / [Log] CW restart 2: the scene is in again after 10.3 s (35 static clears, 2 + 17 start-up methods run again) / [Log] WOODFIRE a tinder lay, the wood beside it, ten matches / [Log] WOODFIRE a tinder lay, the wood beside it, ten matches / [Log] NIGHT-1 laid: camp (7.85, 17.57, -127.57), upwind (-0.17, 0.00, 0.98), lighthouse (73.63, 13.20, -151.51), snags 0, stand 0, deadfall trees 0 / [Log] CW crash: this lay keeps the first lay's turn, 15 degrees; the ground as it lies now would have picked 15 / [Log] CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05 / [Log] CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12 / [Log] CW-17 ammo case (thrown, south-west): the plan's place lies in 5.4 m of snow; laid 14 m aside / [Log] CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off / [Log] CW start: the clock 20:00, spawn (8.2, 17.5, -129.5), crash laid at yaw 15, 9 fires / [Log] SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+CW restart watch 0.5 s after the black went (frame +37): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.50 kW, felt 26.4, warmth 100.0, clock 20:02
+CW restart watch 1.0 s after the black went (frame +66): world rig ready True, crash laid True, hull night laid True, hull fire 9.06 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.40 kW, felt 25.2, warmth 100.0, clock 20:03
+CW restart watch 1.5 s after the black went (frame +104): world rig ready True, crash laid True, hull night laid True, hull fire 9.05 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.27 kW, felt 23.2, warmth 100.0, clock 20:03
+CWPROBE   3 death S: the debug save before 589 KB, written 08:51:16.631; after 643 KB, written 08:57:48.744
+WOODFIRE place 2 is empty
+CW restart watch 2.0 s after the black went (frame +143): world rig ready True, crash laid True, hull night laid True, hull fire 9.03 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.20 kW, felt 22.0, warmth 100.0, clock 20:04
+CWPROBE   PROOF alive, after death S: the test's own devices: 2 tapped: selected -1 -> 1; W held 0.6 s and the mouse moved: walked 1.06 m, the view turned 0.0 deg; read back: 51 frames: keys sent 51 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 47 frames, read 0; wheel 0 frames, read 0
+CWPROBE   3a: Alt+F9 ALIVE (the save made in the fall): pack [1:matchesx3], selected 1, hands [], dragged none, at (6.78, 17.61, -129.00), yaw -10.0, pitch 22.0; the save 643 KB, written 08:57:48.744
+ONE loaded (debug save)
+CW restart watch 4.6 s after the black went (frame +268): world rig ready True, crash laid True, hull night laid True, hull fire 8.98 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.29 kW, felt 19.3, warmth 100.0, clock 22:25
+CW restart watch 6.0 s after the black went (frame +380): world rig ready True, crash laid True, hull night laid True, hull fire 8.98 kW, his body there, the rifle laid, his hands empty, the fire beside him 14.40 kW, felt 14.6, warmth 100.0, clock 22:27
+CW restart watch 8.0 s after the black went (frame +563): world rig ready True, crash laid True, hull night laid True, hull fire 8.98 kW, his body there, the rifle laid, his hands empty, the fire beside him 14.25 kW, felt 14.5, warmth 100.0, clock 22:29
+CW restart watch 10.0 s after the black went (frame +749): world rig ready True, crash laid True, hull night laid True, hull fire 8.98 kW, his body there, the rifle laid, his hands empty, the fire beside him 14.10 kW, felt 14.5, warmth 100.0, clock 22:32
+CWPROBE   3a Alt+F9 alive: a black did NOT come in 20 s, -; restarts 0; the game: ready True, why 'by itself, 3.0 real seconds after the line came'; dying False, the death line False, stopped False, black False, KeysDead False, dropped events 457, timeScale 1.0; dying False, warmth 100, health 100; at the lift (6.78, -128.99)
+WOODFIRE hands empty
+CWPROBE   PROOF 3a Alt+F9 alive, 1.5 s after: the test's own devices: 2 tapped: selected 1 -> -1; W held 0.6 s and the mouse moved: walked 1.34 m, the view turned 0.0 deg; read back: 57 frames: keys sent 57 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 53 frames, read 0; wheel 0 frames, read 0
+CWPROBE   3a Alt+F9 alive: OUTCOME: ALIVE; pack [1:matchesx3], selected -1, hands [], dragged none, at (6.54, 17.38, -127.65), yaw -10.0, pitch 12.0
+CWPROBE   3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall): FORCED: the hold let go, his warmth set to 0 and his health to 3, and his warmth kept at 0 every frame until the fall begins (the fire beside the wake spot warmed him back on seed 1), so that he falls here (what kills him is not a finding)
+WOODFIRE you burned
+CWPROBE   3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall): HE STARTS TO FALL at frame 32977, 0.3 real s after the force; dying True, the death line False, stopped False, black False, KeysDead True, dropped events 457, timeScale 1.0; pack [1:matchesx3], selected -1, hands [], dragged none, at (6.53, 17.38, -127.60), yaw -10.0, pitch 12.0
+ONE loaded (debug save)
+CW restart 3: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+CW restart 3: the scene is in again after 10.3 s (35 static clears, 2 + 17 start-up methods run again)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.2 s
+WOODFIRE caught: stick 2 cm after 0.1 s
+WOODFIRE caught: stick 2 cm after 0.1 s
+CW restart 3: the black screen stayed 7.4 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.11 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.72 kW)
+CW restart watch 0.0 s after the black went (frame +0): world rig ready True, crash laid True, hull night laid True, hull fire 9.11 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.72 kW, felt 28.0, warmth 100.0, clock 20:01
+CWPROBE   3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall): the death line came 0.01 real s after the fall began; the black 5.92 s; awake and keys live again 24.34 s; restarts 1; the game: took 10.3 s to load, black held 7.4 s more (ready True), why 'by itself, 3.0 real seconds after the line came'
+CWPROBE   3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall): AT THE FALL'S FIRST FRAME: pack [1:matchesx3], selected -1, hands [], dragged none, at (6.53, 17.38, -127.60), yaw -10.0, pitch 12.0
+CWPROBE   3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall): AT THE LAST FRAME BEFORE THE BLACK: pack [1:matchesx3], selected -1, hands [], dragged none, at (6.78, 17.61, -128.99), yaw -10.1, pitch 12.2
+CWPROBE   3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall): input in the fall (before the black): 436 frames: keys sent 11 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 0 frames, read 0; wheel 0 frames, read 0
+CWPROBE   3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall): input in the black: 28 frames: keys sent 0 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 0 frames, read 0; wheel 0 frames, read 0
+CWPROBE   3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall): IN THE BLACK: walked 0.50 m (frames under 1 m added up), set down by the game 1 times (1.3 m), bodies 2, cameras 2; THE VIEW TURNED 126.4 deg (net -33.1); 28 frames
+CWPROBE   3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall): at the lift (6.97, -130.06)
+CWPROBE   3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall): after he woke: pack [1:matchesx3], selected -1, hands [], dragged none, at (6.97, 17.59, -130.06), yaw -10.0, pitch 22.0
+CWPROBE   3b death L (Alt+F9, 0.5 s into the fall: the fall save loaded in a fall): the game's log lines from the fall to the wake (150): [Log] ONE loaded (debug save) / [Log] SWARM-SPIKE 1018 ms frame 33026 t 374.9: swarm rig 0.05 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0 / [Log] CW death: the world stands still; the line reads: You died (you burned). / [Log] CW restart 3: by itself, 3.0 real seconds after the line came; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start) / [Log] ITEMS rig: 126 cells made, worker slowest cell 357.3 ms, point calls 221 (1.8 a cell made, most in one cell 55), main thread most in a frame 1.65 ms at frame 30789: asking 0.00 ms (dropped 0), made 20 / [Log] PLAYLOG written: D:\Game Dev\Grand Engine Master\GE-play-office\reports\playlog\2026-12-26_08-58-03_Survival_Loop.csv / [Log] ONE player: the PlayerRig is this world's player (1 old body switched off) / [Log] WATER river surface from the field: 192372 nodes sampled, 112332 cells drawn, 1119 ms; open pools in the ice under 4 m 0 (8-way, ice all round; slivers under 4 m where a seam meets the bank 2, deepest / [Log] BIOME valley seed 1: axis 23 deg, no pond, 0 oxbows, beaver yes, wind 258 deg; map 512x512 at 4 m in 5584 ms; Burned 20%, Side 66%, Spruce 7%, Open 3%, Wet 1%, River 0%, Ravine 0%, Water 3% / [Log] TERRAIN seed 1: 1024x1024 points (1024 m at 0.5 m) generated in 7252 ms; ring 66 of 256 chunks drawn in 226 ms; far land 76 tiles in 724 ms / [Log] CW: the switch is ON - crash site + Watcher (WORLD-CW-1) / [Log] WATCHBEAM: the switch is ON / [Log] WATCHGAZE: the switch is ON / [Log] CAMP land side: bearing 350 deg, dry and walkable 160 m out (of 160) / [Log] MOVE bound for the one scene (no course) / [Log] DIG2 option A: cell 0.5 m, fine 0.500 m (owns ground False), 0 ops done again in 0 ms / [Log] CW restart 3: the scene is in again after 10.3 s (35 static clears, 2 + 17 start-up methods run again) / [Log] WOODFIRE a tinder lay, the wood beside it, ten matches / [Log] WOODFIRE a tinder lay, the wood beside it, ten matches / [Log] NIGHT-1 laid: camp (7.85, 17.57, -127.57), upwind (-0.17, 0.00, 0.98), lighthouse (73.63, 13.20, -151.51), snags 0, stand 0, deadfall trees 0 / [Log] CW crash: this lay keeps the first lay's turn, 15 degrees; the ground as it lies now would have picked 15 / [Log] CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05 / [Log] CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12 / [Log] CW-17 ammo case (thrown, south-west): the plan's place lies in 5.4 m of snow; laid 14 m aside / [Log] CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off / [Log] CW start: the clock 20:00, spawn (8.2, 17.5, -129.5), crash laid at yaw 15, 9 fires / [Log] SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+CW restart watch 0.5 s after the black went (frame +37): world rig ready True, crash laid True, hull night laid True, hull fire 9.09 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.41 kW, felt 26.3, warmth 100.0, clock 20:02
+CW restart watch 1.0 s after the black went (frame +66): world rig ready True, crash laid True, hull night laid True, hull fire 9.06 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.27 kW, felt 25.2, warmth 100.0, clock 20:03
+CW restart watch 1.5 s after the black went (frame +110): world rig ready True, crash laid True, hull night laid True, hull fire 9.05 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.19 kW, felt 24.0, warmth 100.0, clock 20:03
+CWPROBE   3b: OUTCOME: ALIVE; ready True; pack [1:matchesx3], selected -1, hands [], dragged none, at (6.97, 17.59, -130.06), yaw -10.0, pitch 22.0
+WOODFIRE place 2 is empty
+CW restart watch 2.0 s after the black went (frame +146): world rig ready True, crash laid True, hull night laid True, hull fire 9.03 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.09 kW, felt 22.0, warmth 100.0, clock 20:04
+CWPROBE   PROOF alive, after death L: the test's own devices: 2 tapped: selected -1 -> 1; W held 0.6 s and the mouse moved: walked 1.05 m, the view turned 0.0 deg; read back: 47 frames: keys sent 47 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 43 frames, read 0; wheel 0 frames, read 0
+CWPROBE   7 death R (Alt+R, 0.5 s into the fall): FORCED: the hold let go, his warmth set to 0 and his health to 3, and his warmth kept at 0 every frame until the fall begins (the fire beside the wake spot warmed him back on seed 1), so that he falls here (what kills him is not a finding)
+CW restart watch 4.0 s after the black went (frame +304): world rig ready True, crash laid True, hull night laid True, hull fire 8.97 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.26 kW, felt 18.9, warmth 0.0, clock 20:06
+CW restart watch 6.0 s after the black went (frame +468): world rig ready True, crash laid True, hull night laid True, hull fire 8.91 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.24 kW, felt 18.8, warmth 0.0, clock 20:09
+CW restart watch 8.0 s after the black went (frame +643): world rig ready True, crash laid True, hull night laid True, hull fire 8.85 kW, his body there, the rifle laid, his hands empty, the fire beside him 23.09 kW, felt 18.7, warmth 0.0, clock 20:11
+CW restart watch 10.0 s after the black went (frame +815): world rig ready True, crash laid True, hull night laid True, hull fire 8.79 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.93 kW, felt 18.6, warmth 0.0, clock 20:14
+WOODFIRE the machines tore you down
+CWPROBE   7 death R (Alt+R, 0.5 s into the fall): HE STARTS TO FALL at frame 43674, 116.7 real s after the force; dying True, the death line False, stopped False, black False, KeysDead True, dropped events 457, timeScale 1.0; pack [1:matchesx3], selected 1, hands [], dragged none, at (6.78, 17.61, -129.00), yaw -9.9, pitch 22.0
+CW restart 4: Alt+R; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start)
+CW restart 4: the scene is in again after 10.3 s (35 static clears, 2 + 17 start-up methods run again)
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 2 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: stick 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: kindling 1 cm after 0.0 s
+WOODFIRE caught: stick 4 cm after 0.2 s
+WOODFIRE caught: stick 2 cm after 0.2 s
+WOODFIRE caught: stick 2 cm after 0.2 s
+CW restart 4: the black screen stayed 7.4 real s more, until the world was ready (ready for 20 frames: world rig ready True, crash laid True, hull night laid True, hull fire 9.11 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.72 kW)
+CW restart watch 0.0 s after the black went (frame +0): world rig ready True, crash laid True, hull night laid True, hull fire 9.11 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.72 kW, felt 28.0, warmth 100.0, clock 20:01
+CWPROBE   7 death R (Alt+R, 0.5 s into the fall): the death line came 0.01 real s after the fall began; the black 0.56 s; awake and keys live again 18.91 s; restarts 1; the game: took 10.3 s to load, black held 7.4 s more (ready True), why 'Alt+R'
+CWPROBE   7 death R (Alt+R, 0.5 s into the fall): AT THE FALL'S FIRST FRAME: pack [1:matchesx3], selected 1, hands [], dragged none, at (6.78, 17.61, -129.00), yaw -9.9, pitch 22.0
+CWPROBE   7 death R (Alt+R, 0.5 s into the fall): AT THE LAST FRAME BEFORE THE BLACK: pack [1:matchesx3], selected 1, hands [], dragged none, at (6.78, 17.61, -129.00), yaw -9.9, pitch 22.0
+CWPROBE   7 death R (Alt+R, 0.5 s into the fall): input in the fall (before the black): 46 frames: keys sent 4 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 0 frames, read 0; wheel 0 frames, read 0
+CWPROBE   7 death R (Alt+R, 0.5 s into the fall): input in the black: 28 frames: keys sent 7 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 0 frames, read 0; wheel 0 frames, read 0
+CWPROBE   7 death R (Alt+R, 0.5 s into the fall): IN THE BLACK: walked 0.50 m (frames under 1 m added up), set down by the game 1 times (1.3 m), bodies 2, cameras 2; THE VIEW TURNED 126.4 deg (net -33.2); 28 frames
+CWPROBE   7 death R (Alt+R, 0.5 s into the fall): at the lift (6.97, -130.06)
+CWPROBE   7 death R (Alt+R, 0.5 s into the fall): after he woke: pack [1:matchesx3], selected -1, hands [], dragged none, at (6.97, 17.59, -130.06), yaw -10.0, pitch 22.0
+CWPROBE   7 death R (Alt+R, 0.5 s into the fall): the game's log lines from the fall to the wake (147): [Log] CW restart 4: Alt+R; the scene 'Survival_Loop' is loaded again (the same seed, a fresh start) / [Log] ITEMS rig: 42 cells made, worker slowest cell 345.7 ms, point calls 221 (5.3 a cell made, most in one cell 55), main thread most in a frame 1.22 ms at frame 33456: asking 0.00 ms (dropped 0), made 20  / [Log] PLAYLOG written: D:\Game Dev\Grand Engine Master\GE-play-office\reports\playlog\2026-12-26_08-58-56_Survival_Loop.csv / [Log] ONE player: the PlayerRig is this world's player (1 old body switched off) / [Log] WATER river surface from the field: 192372 nodes sampled, 112332 cells drawn, 1142 ms; open pools in the ice under 4 m 0 (8-way, ice all round; slivers under 4 m where a seam meets the bank 2, deepest / [Log] BIOME valley seed 1: axis 23 deg, no pond, 0 oxbows, beaver yes, wind 258 deg; map 512x512 at 4 m in 5575 ms; Burned 20%, Side 66%, Spruce 7%, Open 3%, Wet 1%, River 0%, Ravine 0%, Water 3% / [Log] TERRAIN seed 1: 1024x1024 points (1024 m at 0.5 m) generated in 7205 ms; ring 66 of 256 chunks drawn in 232 ms; far land 76 tiles in 713 ms / [Log] CW: the switch is ON - crash site + Watcher (WORLD-CW-1) / [Log] WATCHBEAM: the switch is ON / [Log] WATCHGAZE: the switch is ON / [Log] CAMP land side: bearing 350 deg, dry and walkable 160 m out (of 160) / [Log] MOVE bound for the one scene (no course) / [Log] DIG2 option A: cell 0.5 m, fine 0.500 m (owns ground False), 0 ops done again in 0 ms / [Log] CW restart 4: the scene is in again after 10.3 s (35 static clears, 2 + 17 start-up methods run again) / [Log] WOODFIRE a tinder lay, the wood beside it, ten matches / [Log] WOODFIRE a tinder lay, the wood beside it, ten matches / [Log] NIGHT-1 laid: camp (7.85, 17.57, -127.57), upwind (-0.17, 0.00, 0.98), lighthouse (73.63, 13.20, -151.51), snags 0, stand 0, deadfall trees 0 / [Log] CW crash: this lay keeps the first lay's turn, 15 degrees; the ground as it lies now would have picked 15 / [Log] CW scorch: SCORCH_Gouge reads as a burn scar: 4864 faces in four bands by their distance from its edge (under 0.55 m 1748, to 1.25 m 2217, to 2.1 m 899, the char middle 0); greys 0.5, 0.27, 0.12, 0.05 / [Log] CW scorch: SCORCH_Strip reads as a burn scar: 20480 faces in four bands by their distance from its edge (under 0.55 m 2783, to 1.25 m 3387, to 2.1 m 3849, the char middle 10461); greys 0.5, 0.27, 0.12 / [Log] CW-17 ammo case (thrown, south-west): the plan's place lies in 5.4 m of snow; laid 14 m aside / [Log] CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off / [Log] CW start: the clock 20:00, spawn (8.2, 17.5, -129.5), crash laid at yaw 15, 9 fires / [Log] SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+CW restart watch 0.5 s after the black went (frame +38): world rig ready True, crash laid True, hull night laid True, hull fire 9.08 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.51 kW, felt 26.3, warmth 100.0, clock 20:02
+CW restart watch 1.0 s after the black went (frame +68): world rig ready True, crash laid True, hull night laid True, hull fire 9.06 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.33 kW, felt 25.1, warmth 100.0, clock 20:03
+CW restart watch 1.5 s after the black went (frame +113): world rig ready True, crash laid True, hull night laid True, hull fire 9.05 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.25 kW, felt 23.9, warmth 100.0, clock 20:03
+WOODFIRE place 2 is empty
+CW restart watch 2.0 s after the black went (frame +151): world rig ready True, crash laid True, hull night laid True, hull fire 9.03 kW, his body there, the rifle laid, his hands empty, the fire beside him 22.12 kW, felt 22.8, warmth 100.0, clock 20:04
+CWPROBE   PROOF alive, after death R: the test's own devices: 2 tapped: selected -1 -> 1; W held 0.6 s and the mouse moved: walked 1.05 m, the view turned 0.0 deg; read back: 48 frames: keys sent 48 key-frames, READ DOWN 0; mouse buttons sent 0 frames, read 0; mouse moved 44 frames, read 0; wheel 0 frames, read 0
+CWPROBE RESULT cw63 short seed 1: done; 9 stills; game 3c907c0f7
+CWPROBE seed 1 done, exit 0
