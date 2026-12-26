@@ -1,7 +1,7 @@
 # WATER-1, step A: he swims, and he never walks under water
 
 Branch `survival/water-1`, from 3c907c0f7. Game code as run: **1e82b7274** (37435edc8 changes only the gate).
-Swim gate on 37435edc8: seed 1 PASS, seed 2 PASS. The old gates are at the end. Still missing: the Legs repeats.
+Swim gate on 37435edc8: seed 1 PASS, seed 2 PASS. The old gates are at the end. The Legs repeats are in: three runs on each commit.
 
 ## Weak points first
 
@@ -93,7 +93,7 @@ Run on 26 December, new code **37435edc8** first, then the old code **3c907c0f7*
 | Gate | New code | Old code | Said plainly |
 |---|---|---|---|
 | Core, Move, Rig, body tests | 147 of 147 pass | 146 of 146 pass | The one more is the water's level test, `WindowShiftTests.WaterLevelIsTheOpenWaters`: it ran and passed. `APassIsSpreadOverFramesInsideTheBudget`, red in two earlier runs, passed in both of these |
-| Legs (`HudGate.Legs`) | ends by itself, 0 errors, **but six slopes end differently** | ends by itself, 0 errors | **Open.** See below. The first text here said only the 1.11 m wheel line differs; that was wrong (found by the Checker) |
+| Legs (`HudGate.Legs`), three runs each | ends by itself, 0 errors, three times | twice the same; **the third run timed out at 3000 s before p23** | Some slopes end differently from run to run on both. No low end came back on the new code. See below |
 | Ice pad (`IceGate`) | 42 lines ok, none red, 0 errors | the same | The swarm's numbers differ from run to run |
 | Trail | 20 lines ok, 0 errors | the same | |
 | Free climb | **did not finish**: my limit of 3300 s | **did not finish**: the same limit | The first 700 lines have the same outcomes on both; the measured numbers differ by a little, and so does which limb it names as worst off the rock. What comes after them is not compared |
@@ -101,18 +101,36 @@ Run on 26 December, new code **37435edc8** first, then the old code **3c907c0f7*
 | cw39, the Watcher and the fog | ends by itself, exit 0 | the same | |
 | Loop, three runs each | **red** | **red** | No red belongs to the new code: the old body stands in this scene, without the one-player switch. See below |
 
-**The Legs gate.** One run each. The heights differ by a few cm on most lines. These end differently ("off" = the fix that lets him pass the capsule is off, "on" = as in the game):
+**The Legs gate.** Three runs on each commit, new 1, 2, 3 and old 1, 2, 3. Metres up; "off" = the fix that lets him pass the capsule is off, "on" = as in the game. The six slopes that differed in the first runs:
 
-| Slope | New code | Old code |
-|---|---|---|
-| p13, 41 deg, on | up 0.64 m, still held on the wall | up 2.98 m, over the crest |
-| p03, 46 deg, on | up 2.65 m, "no hold below: too low" | up 2.81 m, over the crest |
-| p22, 54 deg, off | up 0.23 m, no hold | up 3.00 m, then off the wall |
-| p24, 56 deg, off | up 0.20 m, no hold | up 3.51 m, walks out to the side |
-| p19, 45 deg, off | up 0.32 m, no hold | up 0.68 m, no hold |
-| p16, 43 deg, off | up 0.40 m, held on the wall | up 0.74 m, no hold |
+| Slope | New 1 | New 2 | New 3 | Old 1 | Old 2 | Old 3 |
+|---|---|---|---|---|---|---|
+| p13, 41 deg, on | **0.64, held on the wall** | 2.92 over the crest | 2.92 over the crest | 2.98 over the crest | 2.95 over the crest | 2.95 over the crest |
+| p03, 46 deg, on | 2.65 too low | 2.65 too low | 2.82 over the crest | 2.81 over the crest | 2.65 too low | 2.64 too low |
+| p22, 54 deg, off | **0.23 no hold** | 3.23 walks out | 3.23 walks out | 3.00 too low | 3.26 walks out | **0.21 no hold** |
+| p24, 56 deg, off | **0.20 no hold** | 3.51 walks out | 3.52 walks out | 3.51 walks out | **0.23 no hold** | not reached |
+| p19, 45 deg, off | **0.32 no hold** | 0.69 no hold | 0.69 no hold | 0.68 no hold | 0.68 no hold | 0.66 no hold |
+| p16, 43 deg, off | **0.40 held** | 0.77 no hold | 0.76 no hold | 0.74 no hold | 0.72 no hold | 0.74 no hold |
 
-On all six he ends lower on the new code, on none higher (the Checker): that points away from pure chance, one run each does not prove it. Read from the code only, not tested: on dry ground, far from water, step A changes nothing in the walk or the climb, so no cause is known. p13 "on" weighs most: it is a slope he got up before. The gate runs twice more on each commit; if it stays on the new code only, the cause comes before the merge.
+The other lines (of all 70) whose height differs by more than 15 cm or whose end differs between any two runs:
+
+| Line | New 1 | New 2 | New 3 | Old 1 | Old 2 | Old 3 |
+|---|---|---|---|---|---|---|
+| p01 on | 2.63 too low | **0.11 nothing to hold** | 2.64 too low | 2.64 too low | 2.64 too low | 2.63 too low |
+| p06 on | 2.58 too low | 2.59 too low | 2.57 too low | 2.57 too low | **2.10 walks on** | 2.57 too low |
+| p09 on | 2.48 too low | 2.75 over the crest | 2.75 over the crest | 2.47 too low | 2.48 too low | 2.74 over the crest |
+| p09 off | 1.47 | 1.46 | 1.48 | 1.47 | 1.56, held | 1.49 |
+| p14 off | 0.71 | 0.68 | 0.69 | 0.68 | **0.37** | 0.69 |
+| p23 off | 0.73 | 0.78 | 0.78 | 0.77 | 0.89, held | not reached |
+| 1.11 m wheel | **0.15** | -0.58 | -0.58 | -0.58 | -0.58 | -0.58 |
+
+- **p13 "on" does not stop only on the new code:** it goes over the crest in new 2 and new 3. It stopped once in six runs, and that run was on the new code. Why it stopped that once is not known.
+- The same code ends the same slope low in one run and high in the next, on both commits. p22 and p24 have low ends on the old code too. p13, p16, p19 and the wheel have theirs in new 1 only, and p01 "on" in new 2 only.
+- Three runs each cannot show that the chance of a low end is the same on both. They show that no low end is steady.
+- Old 3 ran slowly and hit the gate's own 3000 s limit, so p23 and p24 are missing there. It was not run again.
+- "GATE PASSED" in these logs does not judge the slopes; the comparison above is made by hand from the "he went up" lines. The knee and toe lines were not compared.
+- Read from the code only, not tested: on dry ground step A changes nothing in the walk or the climb.
+- Full gate lines: `stepA/old/legs_37435edc8.txt`, `_run2`, `_run3` and `legs_3c907c0f7.txt`, `_run2`, `_run3`.
 
 **The Loop gate.** Three runs on each commit. It is red on both, and **step A's swim, slope and fall code does not run in it**. Loop and Legs load the same scene file, `Survival_Loop.unity`, but in the Loop gate the old body stands in it, without the one-player switch: the line "ONE player: the PlayerRig is this world's player" is in none of the six Loop logs (it is in both Legs logs), and only `PlayerRig.Build` switches the swimming on (`Player.CanSwim`). The log lines are measured; that nothing else sets it is read from the code, by me and by the Checker. So this gate says nothing for or against the swim.
 
