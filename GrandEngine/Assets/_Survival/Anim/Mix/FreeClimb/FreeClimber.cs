@@ -320,11 +320,7 @@ namespace GE.Survival.AnimMix
                 {
                     m.x = 0f;
                     Note = why;
-                    if (dropped != 0f && !sideShut)
-                    {
-                        sideShut = true;
-                        shutAt = P;
-                    }
+                    ShutSide();
                 }
             }
             if (m == Vector2.zero) return;
@@ -353,7 +349,12 @@ namespace GE.Survival.AnimMix
         void Follow(Vector3 to, float dt)
         {
             int c = Fit(to, N, out float a, out var nn, out var bad);
-            if (c < 3 || bad != null) { Note = bad ?? "nothing to hold"; return; }
+            if (c < 3 || bad != null)
+            {
+                Note = bad ?? "nothing to hold";
+                ShutSide();
+                return;
+            }
             if (Deg(nn) > S.overhangDeg + 2f) { Note = "overhang"; return; } if (!Gear && Deg(nn) > S.bareTo + 1.5f && Deg(nn) > FaceDeg) { Note = $"too steep for bare hands ({Deg(nn):0} deg)"; return; }
             // two steps each (the correction itself comes in smoothly): one step set the body off at once where the ground bends
             aSoft = Mathf.Lerp(aSoft, a, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, S.distS))); nSoft = Vector3.Slerp(nSoft, nn, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, S.turnS * 0.5f))).normalized;

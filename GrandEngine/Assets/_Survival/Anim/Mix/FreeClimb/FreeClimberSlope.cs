@@ -97,6 +97,13 @@ namespace GE.Survival.AnimMix
             if (dropped == 0f || (P - shutAt).magnitude > ShutFor) sideShut = false;
             if (sideShut) m = new Vector2(0f, dropped);
         }
+        // the way sideways is refused here: by the look to the side, or by where his body would come to
+        void ShutSide()
+        {
+            if (dropped == 0f || sideShut) return;
+            sideShut = true;
+            shutAt = P;
+        }
         void Turned(ref Vector2 m)
         {
             float key = m.y > 0f ? 1f : m.y < 0f ? -1f : 0f;
