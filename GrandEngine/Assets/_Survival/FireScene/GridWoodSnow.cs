@@ -95,6 +95,16 @@ namespace GE.Survival.FireScene
             if (kept.Count > 4096) kept.Clear();
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); bool v = Look(new Vector3((k.Item1 + 0.5f) * CellM, at.y, (k.Item3 + 0.5f) * CellM)); Ticks += System.Diagnostics.Stopwatch.GetTimestamp() - t0; kept[k] = (now, v); return v; // from the square's middle: every part in it has one answer, whoever asks first
         }
+        // stored wood lies all over the world and its roof seldom changes: an answer serves for StoredS, and at most StoredLooks new looks a frame; past that the old answer holds (none yet: no roof, for that frame)
+        public const float StoredS = 5f; public const int StoredLooks = 20; float storedT = float.NaN; int storedLeft;
+        public bool AtStored(Vector3 at)
+        {
+            var k = (Mathf.FloorToInt(at.x / CellM), Mathf.FloorToInt(at.y / CellM), Mathf.FloorToInt(at.z / CellM)); float now = Clock(); bool known = kept.TryGetValue(k, out var e);
+            if (known && now - e.t < StoredS) { Asked++; return e.v; }
+            if (now != storedT) { storedT = now; storedLeft = StoredLooks; }
+            if (storedLeft <= 0) { Asked++; return known && e.v; }
+            storedLeft--; return At(at);
+        }
         bool Look(Vector3 from)
         {
             Rays++; int n = Physics.RaycastNonAlloc(from, Vector3.up, hits, UpM, ~0, QueryTriggerInteraction.Ignore);

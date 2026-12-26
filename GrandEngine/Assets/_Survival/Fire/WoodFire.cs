@@ -235,7 +235,9 @@ namespace GE.Survival.Fire
         // ROOF-1 (director 12-26): something solid straight over this point (null: nothing is asked). Wood that burns, glows or lies in a fire
         // takes no falling snow there. Only the falling snow: it is no DRY-1 roof (no slow drying), and wind, cold and the snow it lies in stay
         public System.Func<Vector3, bool> Overhead;
-        public bool NoFallOn(WoodPiece p, in WoodSeg g) => g.Roofed || Overhead != null && !p.Held && (g.S != SegState.Cold || g.CanCatch || g.Q > 0f) && Overhead(g.At);
+        public bool NoFallOn(WoodPiece p, in WoodSeg g) => g.Roofed || !p.Held && (g.S != SegState.Cold || g.CanCatch || g.Q > 0f ? Overhead != null && Overhead(g.At) : OverheadStored != null && OverheadStored(g.At));
+        /// <summary>The same question for wood lying cold away from a fire (stored wood; director 12-26: "that is how roof work everywhere"). Null: it gathers snow as before.</summary>
+        public System.Func<Vector3, bool> OverheadStored;
         // DRY-1: the radiant heat the fires give a cold piece no flame touches, kW (only where it is over dryMinKwM2; never lights it)
         public float AwayKw(Vector3 at, bool held, float side)
         {

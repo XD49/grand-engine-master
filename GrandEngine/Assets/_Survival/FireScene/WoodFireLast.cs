@@ -102,7 +102,7 @@ namespace GE.Survival.FireScene
         {
             var sim = new LastSim { G = g, Wind = windAtFire, Horizon = horizon, Why = why, WindToward = WindToward, Done = true, StepS = Mathf.Max(StepS, Last.countStepS), Embers = LastEmbers(g, Last) }; sim.GoneS = g != null && g.Burning == 0 ? Mathf.Max(Last.emberWaitS, Last.flameGoneS) : Last.flameGoneS;
             sim.Sure = Mathf.Clamp(Last.sureShare, 0.5f, 1f); if (g == null || W == null) return sim; sim.Kw0 = g.Kw; sim.Burning0 = g.Burning;
-            sim.At = g.At; sim.R = g.Radius + 1.5f; sim.F = new WoodFire(W.Set) { HeldNeverCatch = W.HeldNeverCatch }; sim.F.Roofs.AddRange(W.Roofs); sim.F.Overhead = W.Overhead; // ROOF-1: the same answer the fire itself gets
+            sim.At = g.At; sim.R = g.Radius + 1.5f; sim.F = new WoodFire(W.Set) { HeldNeverCatch = W.HeldNeverCatch }; sim.F.Roofs.AddRange(W.Roofs); sim.F.Overhead = W.Overhead; sim.F.OverheadStored = W.OverheadStored; // ROOF-1: the same answer the fire itself gets
             sim.Fall = Mathf.Max(0f, TonightFallCmH != null ? TonightFallCmH() : FallCmH) * (W.Snow != null ? W.Set.burnSpeed : 1f); // the fire's own rule: with a snow ground, landing snow counts on the burn clock; the copy has no snow ground, so it is put on here
             sim.Open = 1f - LastShelterAt(g.At); sim.FallMul = W.Snow != null ? W.Set.burnSpeed : 1f; sim.MadeAt = Time.time; if (ahead) sim.Sky = Tonight; // ahead: the game's own counts; a caller that gives its own wind keeps it
             float r2 = sim.R * sim.R;

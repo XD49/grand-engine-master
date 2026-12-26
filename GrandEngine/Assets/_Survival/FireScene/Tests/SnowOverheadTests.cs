@@ -55,6 +55,17 @@ namespace GE.Survival.FireScene.Tests
             for (int i = 0; i < a.S.Length; i++) { Assert.AreEqual(a.S[i].SnowKg, b.S[i].SnowKg, "snow on it"); Assert.AreEqual(a.S[i].Water, b.S[i].Water, "water in it"); Assert.IsFalse(b.S[i].Roofed); }
         }
 
+        // stored wood (director 12-26: a roof keeps the falling snow off everything under it): cold wood under the slab gathers none, wood beside it gathers as it did; many pieces are asked over some frames, not all at once
+        [Test]
+        public void StoredWoodUnderARoofGathersNoSnow()
+        {
+            Slab(-4f, 4f); float t = 0f; var ray = new SnowOverhead(null) { Clock = () => t }; WoodPiece Lay(WoodFire w, float x, float z) { var p = w.Make("branch", 0.5f, new Vector3(x - 0.5f, 0.05f, z), new Vector3(x + 0.5f, 0.05f, z)); w.Pieces.Add(p); return p; }
+            var r = new WoodFire(null) { Overhead = ray.At, OverheadStored = ray.AtStored }; var o = new WoodFire(null); var under = new List<WoodPiece>(); for (int k = 0; k < 12; k++) under.Add(Lay(r, -2f + 0.3f * k, -3f + 0.5f * k)); var beside = Lay(r, 7f, 0f); var was = Lay(o, 7f, 0f); int most = 0;
+            for (int i = 0; i < 6000; i++) { int n = ray.Rays; t += Dt; r.Step(Dt, Vector2.zero, 0f, Fall); o.Step(Dt, Vector2.zero, 0f, Fall); most = Mathf.Max(most, ray.Rays - n); }
+            float worst = 0f; foreach (var p in under) worst = Mathf.Max(worst, p.SnowKg); Debug.Log($"ROOF1 stored wood, 10 min of snow: beside the roof {beside.SnowKg * 1000f:0.0} g on it (no roof function {was.SnowKg * 1000f:0.0}), the most on 12 pieces under it {worst * 1000f:0.00} g; {ray.Rays} looks, at most {most} in a step");
+            Assert.Greater(was.SnowKg, 0.01f); Assert.AreEqual(was.SnowKg, beside.SnowKg); Assert.Less(worst, 0.02f * was.SnowKg); Assert.LessOrEqual(most, SnowOverhead.StoredLooks);
+        }
+
         // the roof goes while the fire burns (taken down, or burnt away): the fire is snowed on from then, and a count made after says so
         [Test]
         public void TheRoofGoesAndTheFireAndTheCountFollow()
