@@ -185,8 +185,8 @@ namespace GE.Survival.CrashWatch
             else if (set && !FrozenDead.ClothesOn && !craft.ListShown && craft.BenchAimed())
             {
                 CraftAsk.LookedAt = Time.time; var at = b.At + Vector3.up * 0.5f;
-                // UI-MEND-1: the plate only where F does it: the bench wins the aim (TapF), nothing is dragged, and UseBench takes what he has
-                bool acts = fire.Dragged == null && bag.BenchWins();
+                // UI-MEND-1: the plate only where F does it: F goes to the bench, and UseBench takes what he has
+                bool acts = bag.BenchTakesF();
                 bool wood = acts && (craft.SticksBench ? Stick() : craft.BenchPiece(fire.Live ?? (fire.Hands.Count > 0 ? fire.Hands[fire.Hands.Count - 1] : null), out _));
                 if (b.Built) { if (enough && acts) V(MakeWord, at); }
                 else { if (wood) V(LayWord, at); line = $"the bench: {(craft.SticksBench ? "sticks" : "thin dead wood")} {b.Filled} / {craft.BenchNeed}"; }

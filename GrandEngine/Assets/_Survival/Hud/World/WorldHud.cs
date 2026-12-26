@@ -272,6 +272,14 @@ namespace GE.Survival.Hud
                 Say(s, grid.AimOk ? "LMB" : null, grid.BuildWord);
                 return;
             }
+            // a press takes the case at once: before the two holds
+            var ammo = patrol && patrol.Armed ? patrol.CaseInReach() : null;
+            if (ammo != null)
+            {
+                Say(s, "F", "take the ammo case");
+                s.PromptAt = OnScreen(ammo.At + Vector3.up * 0.2f);
+                return;
+            }
             if (search && search.Aimed != null)
             {
                 Say(s, "F", search.SearchWord, search.SearchShare);
@@ -283,13 +291,6 @@ namespace GE.Survival.Hud
             {
                 Say(s, "F", dead.SearchT > 0f ? "searching" : "hold to search", dead.SearchShare);
                 s.PromptAt = OnScreen(dead.Aimed.At + Vector3.up * 0.3f);
-                return;
-            }
-            var ammo = patrol && patrol.Armed ? patrol.CaseInReach() : null;
-            if (ammo != null)
-            {
-                Say(s, "F", "take the ammo case");
-                s.PromptAt = OnScreen(ammo.At + Vector3.up * 0.2f);
                 return;
             }
             if (LetGoShown())

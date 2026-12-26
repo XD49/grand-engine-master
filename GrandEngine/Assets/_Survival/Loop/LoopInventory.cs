@@ -163,6 +163,13 @@ namespace GE.Survival.Loop
         // The bench answers F when the crosshair is on it (and no wood is hit nearer) or when nothing else is
         // aimed; a piece, an item or a bundle the aim picks wins otherwise.
         public string BenchWhy = "";
+        // UI-MEND-1: does F go to the bench he aims at? Asked in the order TapF has it: the drag, the sledge, then nearer wood
+        public bool BenchTakesF()
+        {
+            if (rig.Dragged != null) return false;
+            if (haul && haul.TakesF) return false;
+            return BenchWins();
+        }
         public bool BenchWins()
         {
             bool on = craft.BenchOnCrosshair(out float benchD);
