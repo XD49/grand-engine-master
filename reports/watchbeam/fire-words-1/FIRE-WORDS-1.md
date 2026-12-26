@@ -223,6 +223,23 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    - **Slow steps again: 15 of 121 thousand over 2.5 ms, the longest 5.29, and none had a finished memory collection.** Two of the 15 sit in other parts of the step (moving on, and the groups). So my reading that the sort alone does it is too narrow.
    - **A stronger reading, not proved:** 13 of the 30 slow steps listed in both runs spent 3.15 to 3.24 ms in the heat part, with 2 to 6 pieces in the fire. It is not one time for every size: the six heat steps this run lists with 7 to 14 pieces took 3.41 to 5.11 ms. Unity cleans up memory in slices of 3 ms by default, and this project has the slices on. That would be one slice, started when the step asks for memory. The next run measures how much memory a step asks for.
 
+   **LOGS ROLL APART IN MOST FIRES, AND NO SMALL SAFETY GAP HELPS (code f74fe3556, twelve new fires in a calm, ).** Two logs of 20 cm on six sticks, an hour each, laid in four ways.
+   - **Weak: only the calm round is in.** The gate stopped at its own limit of one hour, so 3 and 6 m/s, four logs and the memory measure did not run; they run again in parts. Three fires per way are few. "Dropped" is a log let go at 0.45 m, not the real hand. One dropped fire never caught both logs and gives nothing.
+   - **8 of 11 fires were out early, 6 of them after about 10.5 min, while the first count said 1.9 to 3.2 hours.** Left alone, no wind, no feeding:
+
+   | laid | 1 | 2 | 3 |
+   |---|---|---|---|
+   | side by side, as the armful is laid on a fire (5 cm between) | burns after 60 min (gap 8 cm) | **out 10.5** (0 to 20 cm) | **out 10.5** (1 to 26 cm) |
+   | as the gate lays them | **out 10.4** (6 to 69 cm) | **out 30.9** (4 to 18 cm) | **out 10.5** (13 to 54 cm) |
+   | crossed, one on the other | burns after 60 min (0 cm) | **out 10.5** (13 to 40 cm) | **out 10.5** (0 to 18 cm) |
+   | dropped | burns after 60 min (1 cm) | no measure | **out 32.7** (1 to 14 cm) |
+
+   (In brackets the gap between the logs, at rest and at its widest.)
+   - **The cause is proved here:** six fires were replayed in the fire rule with one difference put back at a time. With the wood moved as it really moved, all six end within 1 s of the real burn. Snow, shelter, wind and joined sticks change nothing.
+   - **When:** nearly all of it in the first 5 min, while the sticks under the logs burn. In that time a log moved 2 to 72 cm. Five pairs were still within 9 cm when the sticks were out: three of them burnt on past the hour, two went out after 31 and 33 min.
+   - **A log that drops the few cm of a stick cannot slide 20 to 70 cm by itself:** with the friction the wood has (0.7) a drop of 5 cm is worth about 7 cm of sliding. So they roll, stand on a slope or are pushed. Not known which; the next run writes each move down.
+   - **The safety gap fails while the sticks burn.** Setting the wood 4, 6, 8 or even 12 cm apart in the count still counted hours in six of the eight fires that went out. After the sticks were out no count with 12 cm was too long; with 8 cm many were (21 of 25 in one fire). Only two of the fires that went out were still close by then, so that is thin proof.
+
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
    by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
    A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).

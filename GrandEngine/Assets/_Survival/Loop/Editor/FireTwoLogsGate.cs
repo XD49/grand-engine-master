@@ -25,7 +25,7 @@ namespace GE.Survival.Loop.EditorTools
         sealed class Two
         {
             public string Name; public Vector3 At; public WoodPiece A, B; public float HotAt = -1f, LastFlame = -1f, OutAt = -1f, SticksOut = -1f; public bool Four; public float FedAt = -1f;
-            public readonly List<(float at, float said, float gap, float kw)> Each = new List<(float, float, float, float)>(); public Dictionary<int, (Vector3 a, Vector3 b)> Was; public int Logs = 2; public string Lay = ""; public Again Why; public string Say = ""; public float SaidS, SaidAt; public readonly List<WoodPiece> All = new List<WoodPiece>(); public List<Vector3> Rest; public readonly List<(float at, float gap, float far)> Roll = new List<(float, float, float)>(); public readonly List<float[]> Wide = new List<float[]>();
+            public readonly List<(float at, float said, float gap, float kw)> Each = new List<(float, float, float, float)>(); public Dictionary<int, (Vector3 a, Vector3 b)> Was; public int Logs = 2; public string Lay = ""; public Again Why; public string Say = ""; public float SaidS, SaidAt; public readonly List<WoodPiece> All = new List<WoodPiece>(); public List<Vector3> Rest; public List<Vector3> Was2; public float At2; public readonly List<string> Moves = new List<string>(); public readonly List<(float at, float gap, float far)> Roll = new List<(float, float, float)>(); public readonly List<float[]> Wide = new List<float[]>();
         }
 
         static IEnumerator FireTwoLogsRun()
@@ -53,16 +53,16 @@ namespace GE.Survival.Loop.EditorTools
             float Count(Two f, WoodGroup q, Dictionary<int, (Vector3 a, Vector3 b)> back) { var sim = rig.LastStart(q, rig.LastWindAt(q), 12000f); if (back != null) foreach (var p in sim.F.Pieces) if (back.TryGetValue(p.Id, out var e)) { p.A = e.a; p.B = e.b; } rig.LastRun(sim, float.MaxValue); return sim.T; }
             // the count with every hot piece set this much further from the fire's middle, half the gap each: does the answer hold if the wood lies a little further apart?
             float CountWide(WoodGroup q, float gap) { var sim = rig.LastStart(q, rig.LastWindAt(q), 12000f); foreach (var p in sim.F.Pieces) { var d = Flat(p.Mid - q.At); if (d.magnitude < 0.01f) d = Vector3.Cross(Vector3.up, p.B - p.A); var m = d.normalized * (gap * 0.5f); p.A += m; p.B += m; } rig.LastRun(sim, float.MaxValue); return sim.T; }
-            var wides = new[] { 0f, 0.04f, 0.06f, 0.08f, 0.12f };
+            var wides = new[] { 0f, 0.08f, 0.12f, 0.2f, 0.3f };
             float cm = ls.logMinCm + 2f; Check(rig.Fire.fuelLastsMul > 1.5f, $"as in the game: wood lasts x{rig.Fire.fuelLastsMul:0.0}; two logs of {cm:0} cm, {ls.logLenM:0.0} m, on six sticks of {ls.stickCm:0.0} cm");
             // the third round (the Checker 12-26): the four-log fire behind walls counted over 130 min in all five burns and none burnt it to its end. TWO_ONLY=four: that round only
             // TWO_ONLY=wide: twelve new fires a round (two logs at 0, 3 and 6 m/s, four logs at 0 and 6), an hour each, three of each way the player can lay them (Lead 12-26):
             // side by side as the armful is laid on a fire (WoodFireHold.FeedAll: layers crossing, 5 cm between), as the gate lays them, crossed one on the other, dropped from the hand.
             // Which safety gap keeps "lasts" true, and how far do the logs roll by themselves?
-            string only = System.Environment.GetEnvironmentVariable("TWO_ONLY"); bool fourOnly = only == "four", wide = only == "wide"; var rounds = wide ? new[] { 0f, 3f, 6f, 0f, 6f } : new[] { 0f, 6f, 0f }; float most = wide ? 3600f : 12000f; var rnd = new System.Random(1226); int wrong = 0, jumps = 0, byMove = 0;
+            string only = System.Environment.GetEnvironmentVariable("TWO_ONLY"); bool fourOnly = only == "four", wide = only == "wide"; var rounds = wide ? new[] { 0f, 3f, 6f, 0f, 6f } : new[] { 0f, 6f, 0f }; float most = wide ? 2400f : 12000f; string part = System.Environment.GetEnvironmentVariable("TWO_PART"); /* one round (0 to 4) or "step" alone: all in one run is longer than the gate's hour */ var rnd = new System.Random(1226); int wrong = 0, jumps = 0, byMove = 0;
             for (int round = 0; round < rounds.Length; round++)
             {
-                if (fourOnly && round < 2) continue; HoldWind(rounds[round]); yield return Seconds(2f); string where = $"wind {rounds[round]:0}"; var up = new Vector3(-sn.WindToward.x, 0f, -sn.WindToward.y).normalized; if (up.sqrMagnitude < 0.5f) up = Vector3.forward; var across = Vector3.Cross(Vector3.up, up);
+                if (fourOnly && round < 2 || !string.IsNullOrEmpty(part) && part != round.ToString()) continue; HoldWind(rounds[round]); yield return Seconds(2f); string where = $"wind {rounds[round]:0}"; var up = new Vector3(-sn.WindToward.x, 0f, -sn.WindToward.y).normalized; if (up.sqrMagnitude < 0.5f) up = Vector3.forward; var across = Vector3.Cross(Vector3.up, up);
                 var fires = new List<Two>(); var names = new[] { "close (3 cm)", "apart (40 cm)", "as the gate lays them, 1", "as the gate lays them, 2" }; if (!wide && round == 2) names = new[] { "four logs, 1", "four logs, 2", "four logs, 3", "two logs beside them" };
                 for (int i = 0; i < (wide ? 12 : 4); i++)
                 {
@@ -104,6 +104,11 @@ namespace GE.Survival.Loop.EditorTools
                         {   // where the logs came to rest (4 s after the last was laid), and how far each has gone since
                             f.Why?.Look(); if (f.Why != null && now - f.SaidAt > 900f) { f.Why = null; }
                             if (f.Rest == null && now >= 4f) f.Rest = f.All.Select(p => p.Mid).ToList();
+                            if (f.Was2 == null) { if (now >= 4f) { f.Was2 = f.All.Select(p => p.Mid).ToList(); f.At2 = now; } }
+                            else if (now - f.At2 >= 1f)
+                            {   // each second a log went over 2 cm: how far, how much of it sideways (a roll goes sideways), how far it fell, and the sticks left
+                                for (int k = 0; k < f.All.Count; k++) { var d = f.All[k].Mid - f.Was2[k]; float fl = Flat(d).magnitude; if (fl > 0.02f) { var ax = Flat(f.All[k].B - f.All[k].A).normalized; f.Moves.Add($"{now:0} s log {k + 1} {fl * 100f:0} cm ({Mathf.Sqrt(Mathf.Max(0f, fl * fl - Mathf.Pow(Vector3.Dot(Flat(d), ax), 2f))) * 100f:0} sideways) fell {-d.y * 100f:0.0}"); } f.Was2[k] = f.All[k].Mid; } f.At2 = now;
+                            }
                             if (f.Rest != null && sample) f.Roll.Add((now, f.All.Max(a => f.All.Where(z => z != a).Min(z => { WoodFire.Closest(a.A, a.B, z.A, z.B, out var x, out var y); return Vector3.Distance(x, y) - a.R - z.R; })), f.All.Select((p, k) => Flat(p.Mid - f.Rest[k]).magnitude).Max()));
                         }
                         if (!sample || f.HotAt < 0f) continue; var q = Of(f); if (q == null) continue; if (wide && (now > 1200f && (int)(now / 60f) % 5 != 0)) continue; float c = Count(f, q, null); if (wide && f.SaidS == 0f) { f.Why = new Again(rig, q, rig.LastWindAt(q)); f.SaidS = c; f.SaidAt = now; } if (wide) f.Wide.Add(wides.Select((w, k) => k == 0 ? c : CountWide(q, w)).Prepend(now).ToArray()); float gap = Gap(f); string why = "";
@@ -118,6 +123,8 @@ namespace GE.Survival.Loop.EditorTools
                     foreach (var f in fires) { bool lives = f.OutAt < 0f; float real = lives ? most : f.OutAt; if (f.HotAt < 0f || f.Wide.Count == 0) { Debug.Log($"LOOPC TWO WIDE {f.Name}: no measure (logs caught: {f.HotAt >= 0f})"); continue; }
                         Debug.Log($"LOOPC TWO WIDE {f.Name}: {(lives ? "still in flames after" : "out after")} {real / 60f:0.0} min, {f.Wide.Count} counts; gap of the first two logs {f.Each.Min(e => e.gap) * 100f:0.0} to {f.Each.Max(e => e.gap) * 100f:0.0} cm; " + string.Join("; ", wides.Select((w, k) => $"{w * 100f:0} cm: too long {(lives ? 0 : f.Wide.Count(x => x[0] < real && x[k + 1] * 0.87f > real - x[0] + 15f))}, the worst {(lives ? 0f : f.Wide.Where(x => x[0] < real).Select(x => x[k + 1] * 0.87f - (real - x[0])).DefaultIfEmpty(0f).Max()):0} s, first {f.Wide[0][k + 1] / 60f:0.0} min")));
                         if (f.Roll.Count > 0) { var until = f.SticksOut > 0f ? f.SticksOut : real; var early = f.Roll.Where(x => x.at <= until).ToList(); if (early.Count > 0) Debug.Log($"LOOPC TWO ROLL {f.Name}|{f.Lay}|{f.Logs} logs|wind {rounds[round]:0}|at rest {early[0].gap * 100f:0.0} cm|widest while the sticks burnt {early.Max(x => x.gap) * 100f:0.0}|when the sticks were out {early[early.Count - 1].gap * 100f:0.0}|widest later {f.Roll.Where(x => x.at >= until).Select(x => x.gap).DefaultIfEmpty(0f).Max() * 100f:0.0}|a log moved while the sticks burnt {early[early.Count - 1].far * 100f:0} cm, most {early.Max(x => x.far) * 100f:0}|later most {f.Roll.Max(x => x.far) * 100f:0}|sticks out {until:0} s|{(lives ? "still in flames after" : "out after")} {real / 60f:0.0} min"); }
+                        float sl = 0f; for (int k = 0; k < 8; k++) { var v = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward * 0.5f; sl = Mathf.Max(sl, Mathf.Abs(g.SurfaceHeight(f.At.x + v.x, f.At.z + v.z) - g.SurfaceHeight(f.At.x - v.x, f.At.z - v.z))); }
+                        Debug.Log($"LOOPC TWO MOVES {f.Name}|the ground falls {sl * 100f:0.0} cm in a metre|{f.Moves.Count} moves: {string.Join("; ", f.Moves.Take(40))}");
                         if (f.Say != "") Debug.Log($"LOOPC TWO WHY {f.Name}: counted at {f.SaidAt:0} s, said {f.SaidS:0} s; {f.Say}");
                         Debug.Log($"LOOPC TWO EACH {f.Name}|{(lives ? "lives" : "out")}|{real:0}|" + string.Join(" ", f.Wide.Select(x => string.Join(",", x.Select(y => y.ToString("0")))))); }
                     foreach (var f in fires) foreach (var p in Lies(f.At)) rig.W.Pieces.Remove(p); yield return Seconds(1f); continue;
@@ -132,6 +139,7 @@ namespace GE.Survival.Loop.EditorTools
             }
             // the slow step (8.6 ms in one of five burns, no memory collected in it): 30 small fires close round him as in the fire-status gate, the count's own steps timed one by one,
             // by the clock and by the processor's cycles this thread really had. Few cycles in a slow step: the computer did something else then. Many: the step is slow itself, and which part of it
+            if (string.IsNullOrEmpty(part) || part == "step")
             {
                 HoldWind(6f); yield return Seconds(2f); for (int i = 0; i < 30; i++) { var at = c0 + new Vector3((i % 6 - 2.5f) * 1.7f, 0f, (i / 6 - 2f) * 1.7f + 18f); at.y = g.SurfaceHeight(at.x, at.z); for (int k = 0; k < 2; k++) { var p = Lay("stick", ls.stickCm, ls.stickLenM, at + Vector3.up * (0.05f + 0.03f * k), k == 0 ? Vector3.right : Vector3.forward); rig.W.Light(p, at, false); } }
                 { var at = c0 + new Vector3(8f, 0f, 18f); at.y = g.SurfaceHeight(at.x, at.z); for (int k = 0; k < 40; k++) { var p = Lay("stick", ls.stickCm, ls.stickLenM, at + new Vector3((k % 5 - 2) * 0.12f, 0.05f + 0.03f * (k / 5), 0f), k / 5 % 2 == 0 ? Vector3.forward : Vector3.right); rig.W.Light(p, at, false); } } // and one big one
