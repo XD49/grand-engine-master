@@ -1,11 +1,13 @@
 # Check: FIRE-WORDS-1, four logs burnt to the end in a calm (Coder 2)
 
-**PASS WITH NOTES.** With two logs laid across the first two, the count held to the end in all three fires. The words are still not ready: nothing is mended.
+**PASS WITH NOTES.** With two more logs laid on top of the first two, the count held to the end in all three fires. The words are still not ready: nothing is mended.
+
+**Corrected, 26 Dec:** I repeated the page's "laid across" without looking. The gate's code lays the second pair the same way as the first, each log turned about 14 degrees. Crossed logs are not measured. I also gave 124 s as the start of the judged counts; that is when the second pair caught. The code judges from 60 s after the laying at 109 s, so from 169 s. Coder 2 found both. All three notes below are settled on the page at `963359eef`.
 
 Checked at `92b526b49`, 26 Dec (run on `36bcb580b`), park read to add 435. I recounted the stored run (336 lines). I ran no Unity.
 
-1. **"0 of 566 counts too long" starts only after the second pair was laid, at 124 s.** Before that the same fires said up to 179, 53 and 187 min, and fell to 9, 9 and 54 min before the second pair came. Those counts are not judged, because wood was added. The page tells the fall, but not that it lies outside the 566.
-2. **All three first pairs were rolling apart, not two.** Fire 3 went from 177 to 56 min in the last seconds before the second pair (logs 1 to 11 cm apart). The page names only the two that reached 10 min.
+1. **"0 of 566 counts too long" starts at 169 s, a minute after the second pair was laid.** Before that the same fires said up to 179, 53 and 187 min, and fell to 9, 9 and 54 min before the second pair came. Those counts are not judged, because wood was added. The page tells the fall, but not that it lies outside the 566.
+2. **All three first pairs were rolling apart, not two.** Fire 3 went from 177 to 54 min in the last seconds before the second pair (logs 1 to 11 cm apart). The page names only the two that reached 10 min.
 3. **"Whatever the fire's size" is shown for 2 to 6 pieces only.** All 13 steps of 3.15 to 3.24 ms are in fires of 2, 4 or 6 pieces. The six heat steps this run lists with 7 to 14 pieces took 3.41 to 5.11 ms.
 
 **Holds up:**
@@ -15,7 +17,7 @@ Checked at `92b526b49`, 26 Dec (run on `36bcb580b`), park read to add 435. I rec
 - The page says that a calm does not prove the 130.7 min behind walls, and that it is one run and one way to lay the logs.
 - My seven notes on the flip are on the page (`f74fe3556`).
 
-**Not proved:** four logs behind walls, in wind, or laid side by side.
+**Not proved:** four logs behind walls, in wind, or crossed.
 
 ---
 
