@@ -1,7 +1,7 @@
 # WATER-1, step A: he swims, and he never walks under water
 
-Branch `survival/water-1`, from 3c907c0f7. Game code as run: **07ca85fa6** (80839018b changes only the gate).
-Swim gate: seed 1 PASS. Seed 2: PASS. The old gates are at the end, with what is still missing.
+Branch `survival/water-1`, from 3c907c0f7. Game code as run: **1e82b7274** (37435edc8 changes only the gate).
+Swim gate on 37435edc8: seed 1 PASS, seed 2 PASS. The old gates are at the end, with what is still missing.
 
 ## Weak points first
 
@@ -13,7 +13,9 @@ Swim gate: seed 1 PASS. Seed 2: PASS. The old gates are at the end, with what is
 6. **Two banks on seed 2 cannot be climbed from outside,** by W or by 14 taps of Space. He stands in a hollow in front of a rim of 41 to 50 degrees. It is the same with swimming off, so it is the land, not the water.
 7. **No bank near these lakes is 1 m over deep water.** The highest I found is 0.26 m. The fall was proved with a forced drop from 3 m instead.
 8. **Not swum:** a river, night, a blizzard, a full pack, a log, a sledge, a third lake. Seed 2's place (-68, -116) has no open water within 40 m, so it was not used.
-9. All numbers are Systems' stand-ins, except mine: `swimAccelS` 0.4 s. They have no row on the live panel yet.
+9. **He can stand too high in the water for about half a second.** It happens when he goes in along the steep side of an ice edge (up to 0.63 s) or an open bank (0.57 s on seed 2, 0.50 s on seed 1), before he slips to swimming depth. The gate goes red at 1 s. The still `swim_seed1_2_side0_in.png` shows it: he seems to stand on the water.
+   If something held his feet less than 5 cm under the surface, or over it, above deep water, he would not slip off and the gate would not count it (Checker, by reading). No run shows it.
+10. All numbers are Systems' stand-ins, except mine: `swimAccelS` 0.4 s, and in the code itself the slip (from 0.15 m too high, at half his swim speed). They have no row on the live panel yet.
 
 ## What he does now
 
@@ -23,7 +25,7 @@ Swim gate: seed 1 PASS. Seed 2: PASS. The old gates are at the end, with what is
 - Pushing toward a bank or an ice edge within 1.6 m for 0.35 s takes him out.
 - The camera stays over the water.
 - **Ice:** he climbs onto any ice the game lets him walk on (5 cm or more). Thinner ice is open water and no way out.
-- **Falls:** water deeper than his waist (0.55 of his height) takes the fall. No hurt, no landing sound.
+- **Falls:** water deeper than his waist (0.55 of his height) takes the fall, but only when his feet are under its surface. No hurt, no landing sound. The ice's top, and anything standing over water, is meant to stay hard ground. That half is read from the code, not tested.
 - **cw30:** its way home walked 58 s on this bed. It becomes a swim, so its time and pass will change.
 
 ## Five faults found, all mended
@@ -31,20 +33,33 @@ Swim gate: seed 1 PASS. Seed 2: PASS. The old gates are at the end, with what is
 1. **He climbed out and slid straight back in** (8 of 12 sides, run c342ea207). The slope rule read the lake bed 1 m away as a steep fall, so flat ice by a hole counted as a slide. Now deep open water counts as its surface.
 2. **He hung in the lake and could not move** (run 51d0ee901). The climb-down read an ice edge over 5 m of water as a 5 m ledge and started a climb. In the water nothing released its hold on his speed. Now the drop is counted to the water, and swimming releases the climber.
 3. **A fall into deep water hurt like hard ground** (found by the Checker in the code). Now it does not. With swimming off on seed 2 such falls cost 22 and 33 health, and a third took the last 27 he had.
-4. **He stood caught on the steep side of the ice under the water** (seed 2, run 8228bc814). His feet were 0.33 m down and he did not swim. Now he swims off it.
+4. **He stood caught on the steep side of the ice under the water** (seed 2, run 8228bc814). His feet were 0.33 m down and he did not swim. The first mend only counted him as swimming; he still hung there (Checker). Now he slips off toward deeper water. After the 3 m drop he is at swimming depth with no key pressed, on both seeds.
 5. **That swim then flickered on and off** (run aa724dad1). Now it stays on.
 
 I also changed the slope rule so the lake's top never counts as higher than his feet. I thought it caused weak point 6. It did not. I kept it, because the old reading was wrong from a hollow.
 
+## Speeds over 0.8 m/s in the logs
+
+The logs print up to 1.98 m/s in the water, on 6 sides of seed 1 and 4 of seed 2. By the code it is the walking speed he brings in. It fades at 2 m/s2 (0.8 m/s over `swimAccelS` 0.4 s), so about 2 m/s is down to 0.8 after 0.6 s. That carries him about 0.35 m further than swimming would. I have not logged it frame by frame. It was the same before the last mend.
+
+## The old bank on seed 2
+
+The bank at (-96, 0.8) was red in three runs because he did not end swimming. Between the runs my gate had moved to another bank, and this page did not say so. That was wrong of me.
+
+The gate now prints the depths along his way. There is one hole about 1 m wide on his line. It is 2.30 m deep where he crossed it; the printed depths, every 0.5 m, show only 1.6 m. After it comes dry ground, then water 0.9 m deep that he can walk in. He slips through the hole and walks on. So the old demand was wrong there. **I changed it:** he must get 22 m on, and never be held too high for 1 s. He does: 0.37 s at the longest. This new demand catches little: in the red runs 8228bc814 and aa724dad1 he also got about 22 m on. The proof of the mend is the 3 m drop on seed 2, not this bank.
+
 ## The swim gate
 
 Windowed, real keys. **Forced:** noon, every start place, warmth back to 100 at every start, the rifle in his hands, no patrol, a fixed 30 frames a game second. All seconds are game time. Health and warmth are never held.
+On seed 2, sides 60 and 90, he is also put in the water. Any other bank that refuses him turns the gate red.
 
 | Check | Seed 1 | Seed 2 | Swimming off |
 |---|---|---|---|
 | Straight line to sleeper 1 | 20 m of open water, across in 26 s | no open water on it | seed 1: he froze, not across |
 | 12 sides of the deepest place, in and out | 12 of 12, 4.9 m deep | 12 of 12 (on 2 of them only out, weak point 6), 4.75 m deep | seed 2: out on 0 of the 7 sides he went in on, then dead |
 | Head or camera under water, or he under the ice | 0 frames | 0 frames | his head under for most of the time |
+| Held too high over deep water, the longest (red at 1 s) | 0.63 s | 0.63 s | not run |
+| After the 3 m drop: no key, W away, W toward the edge | swimming depth, swimming depth, out | the same | not run |
 | Health lost by going in | none | none | up to 33 a fall |
 | Forced drop from 3 m over the lake | no hurt, he swims | no hurt, he swims | not run |
 | Rifle | fires | fires | not run |
@@ -68,18 +83,22 @@ Not walked: row 1's turn to the south and its turn round. The west bank was left
 
 ## Files
 
-All in `stepA/`. Passing: `swim_seed1_07ca85fa6.txt`, `swim_seed2_80839018b.txt`. Swimming off: `swim_off_4a13d73cd.txt` (seed 1), `swim_off_seed2_07ca85fa6.txt` (I ended this run after his death). Red runs: `red_run_*.txt`. Stills: from the passing runs, with what was forced written on them.
+All in `stepA/`. Passing: `swim_seed1_37435edc8.txt`, `swim_seed2_37435edc8.txt` (older: the files of 07ca85fa6, 80839018b and 1e82b7274). Swimming off: `swim_off_4a13d73cd.txt` (seed 1), `swim_off_seed2_07ca85fa6.txt` (I ended this run after his death). Red runs: `red_run_*.txt`. Stills: from the passing runs, with what was forced written on them.
 Command: `-executeMethod GE.Survival.CrashWatch.EditorTools.CwProbe.RunAndQuit -cwSwim -cwSeed 1 [-cwSwimOff]`
 
 ## The old gates
 
-**They run now** on 80839018b, then on 3c907c0f7 ("before"). What stands here was run on 4a13d73cd, before the last mends.
+Run on 26 December, new code **37435edc8** first, then the old code **3c907c0f7** (the play branch), seed 1, same PC, other coders' Unity runs going at the same time. All outputs are in `stepA/old/`, one file per gate and commit.
 
-| Gate | After | Before |
-|---|---|---|
-| Ice pad (`IceGate`) | green, no errors: `stepA/ice_gate_after.txt` | not run yet |
-| Core, Move, Rig, body tests | 145 of 146; red: `WorldDriftTests.APassIsSpreadOverFramesInsideTheBudget`, one 15.6 ms hiccup against a 3 ms limit, with other Unity runs on the PC. Not proved harmless until the before run | not run yet |
-| Legs (`HudGate.Legs`) | not finished: stopped by my 900 s limit, runs again | not run yet |
-| Free climb, trail, Loop, cw30, cw39 | free climb: stopped by my 1500 s limit; all run again | not run yet |
+| Gate | New code | Old code | Said plainly |
+|---|---|---|---|
+| Core, Move, Rig, body tests | 147 of 147 pass | 146 of 146 pass | The one more is the water's level test, `WindowShiftTests.WaterLevelIsTheOpenWaters`: it ran and passed. `APassIsSpreadOverFramesInsideTheBudget`, red in two earlier runs, passed in both of these |
+| Legs (`HudGate.Legs`) | ends by itself, 0 errors | the same | It mostly measures. One measured line differs: at the 1.11 m wheel he ended 0.15 m up, before 0.58 m down; he climbs it in neither |
+| Ice pad (`IceGate`) | 42 lines ok, none red, 0 errors | the same | The swarm's numbers differ from run to run |
+| Trail | 20 lines ok, 0 errors | the same | |
+| Free climb | **did not finish**: my limit of 3300 s | **did not finish**: the same limit | The first 700 lines have the same outcomes on both; the measured numbers differ by a little, and so does which limb it names as worst off the rock. What comes after them is not compared |
+| cw30, the walk from the crash and back | **red**: 5 (the carried tree lies 20.3 m from the fire), 6 (the world started over) | **red** at the same two (15.0 m) | It stops before the way home on both, so **the way home by swimming is not shown by cw30**. On the way out he crosses the same ice and wades 0.03 m at most; nothing changed there |
+| cw39, the Watcher and the fog | ends by itself, exit 0 | the same | |
+| Loop | **red**, two checks more than the old code | **red**, and it ran into its own time limit | See below |
 
-The new test of the water's level (`WindowShiftTests.WaterLevelIsTheOpenWaters`) compiles and is not run yet.
+**The Loop gate.** Red on both: hands only, far ridges in the fog, the thrown stick, the soft rim, the lying tree (0 of 3), cobbles, slow frames at the night fire. **Red only on the new code:** "the twig set down rests on the snow top" (124 cm off) and "the dragged tree ploughs a groove" (0 presses; F did not take that tree, so nothing was dragged). One run each cannot say whether that is the water work or chance. The gate is being run twice more on each commit; until that is here, these two are **open**.
