@@ -1,4 +1,33 @@
-# Check: ONE-WORLD-1, the five reruns on the mends, survival/sleeper-1-read at 321f8f238 (Coder 3)
+# Check: ONE-WORLD-1, the follow-up mend 7, survival/sleeper-1-mend7 at 67556663d (Coder 3)
+
+**PASS WITH NOTES. It may merge into `survival/sleeper-1`.** Both mends do what they say in code and in the gates. The real cursor lock is still not proved, and the 619.9 s load is still not explained.
+
+Checked at `67556663d`, 27 Dec, park read to add 454: both mends, the gate code, all eight new log files, the page's three new sections, and the 24 older `rerun_*` files where the page quotes them. I ran no Unity.
+
+1. **OPEN: the no-click lock is not proved.** The gate forces "the game has focus" and forces "locked". So 48.0 degrees shows only that the view turns when the lock is granted. The page says this. Every lift in the three logs ends with the cursor reading None. The Office has to prove it in a real window.
+2. **OPEN: the 619.9 s load.** The page says so itself. One timed run did not show it.
+3. **The timed run's file has no clock times.** The page says every log line has a timestamp, but `mend7_load_seed3_run1_loaded_pc.txt` has none, and no TERRAIN or BIOME line. So "one silent step of 32.6 to 47.1 s" and "the scene load is the land being made" cannot be checked from the branch. Please commit the timed lines for this run and the next ones.
+4. **The page's lead on the 0.94 m line is wrong.** It says W was held 2.40 m into that fall "against 0.8 to 1.4 m elsewhere". Five other second deaths are outside that range: 2.85 (seed 1 run 4), 3.83, 0.14 and 3.73 (seed 2 runs 2, 3, 4), 4.36 (seed 3 run 3); seed 3 run 1 has 1.69. All of these passed the 0.5 m line. So the long walk before the fall does not explain 0.94 m. The rest of that note is right: the most in the other deaths read in time is 0.44 m.
+5. **The seed 1 first-black file is from another version of the gate.** Its line reads "begun within 60.93 s of the key". The committed gate, and seeds 2 and 3, print "the frames of the key took". Its result agrees with the others. Say so on the page, or run seed 1 again.
+6. **Long blacks in the first-black gate are not on the page.** On seeds 1 and 2 the first black passed 90 s before the restart took over. On seed 1 the second restart took 39.1 s to load and 64.7 s more black, past its 45 s mark. All lifted as ready. The page names only the 143.8 s of the timed run.
+7. **The dive proof covers him lying, not the dive itself.** In all three seeds the strike came due while he was Prone. The code swallows it in every state but standing, so I expect the same in the air; no run shows it. The gate's own comment says the strike comes 1.05 s after the swing; the logs say 0.56 to 0.57 s.
+8. **"0 exceptions" cannot be checked from the files.** They hold only the gate's and the crash world's own lines.
+9. **The death gate's "2 s" now accepts the last reading, however early.** After one very long frame it could pass on a reading well under 2 s. In the timed run both readings were at 2.0 s, from 89 and 95 readings, so nothing is hidden there.
+
+**Holds up:**
+- Game code changed in two files only: `CrashWatchPatrol.cs` (one line) and `CrashWatchRestart.cs`. `ProbeFocus` is off by default, and only the gate sets it.
+- First black, seeds 1 to 3: 4 checks each, all pass. One restart takes over, one scene load, one lift, as ready.
+- Axe gate, seeds 1 to 3: 20 checks each, all pass. Standing, the strike lands once. Lying and knocked down, it is swallowed once. The strike on a machine still lands.
+- Timed run: 78 checks pass, two lines say NOT CHECKED (empty hands; another gate covers it).
+- My notes 2, 5 and 6 on `321f8f238` are answered rightly: 57 of 78, 50 blacks, exceptions counted in the full logs. Note 4 too: both axe walks match their files.
+
+**Not proved / not run on this commit:** night, rifle, sound and gaps gates (the page does not say this; the delivery message does); four more timed runs and two under load.
+
+---
+
+## Older check
+
+### Check: ONE-WORLD-1, the five reruns on the mends, survival/sleeper-1-read at 321f8f238 (Coder 3)
 
 **PASS WITH NOTES. The ONE push may go.** The five gates ordered in add 402 are all rerun, and no log shows a game fault that is proved. The 619.9 s load stays open, and the Lead wants it proved before the director plays (add 449).
 
