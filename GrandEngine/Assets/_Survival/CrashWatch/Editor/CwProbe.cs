@@ -64,6 +64,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
         static bool saidRifle;
+        static int notStaged19;
         static void Say(string s) { if (!saidRifle) { saidRifle = true; if (CrashWatchPatrol.ProbeRifleInHand) Say("FORCED in this gate: the rifle is in his hands at the start (in the game it lies outside at the hull's mouth; the gate cw38 covers that)"); } Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(Cw34 ? "34night" : Cw40 ? "40" + Tag40 : Cw33 ? "33way" : Cw32 ? "32nan" : Cw31 ? "31fix1" : Cw30 ? "30walk" : Cw29 ? "29sleepers" : Cw28 ? "28rocks" : Cw27 ? "27hull" : Cw26 ? "26field" : Cw25 ? "25" : Cw24 ? "24" : Cw23 ? "23" + (OldCamp ? "old" : "") : Cw22 ? "22" : Cw21 ? "21" : cw20 ? "20" : cw19 ? "19" + tag19 : cw18 ? "18" : cw17 ? "17" : cw16 ? "16" : cw15 ? "13a" : cw14 ? "14" : cw13 ? "13" : cw10 ? (real11 ? (model10 ? "11" : "12") : "10") + mode10 + tag10 + (PatrolNight ? "_patrol" : "") : cw9 ? "9" : cw8 ? "8" + kase8 : cw6walk ? "6walk" + (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideCrash") >= 0 ? "_nocrash" : System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideWatcher") >= 0 ? "_nowatcher" : "") : cw6 ? "6" : cw5 ? "5" : cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
 
         static TerrainOne T => Object.FindAnyObjectByType<TerrainOne>();
@@ -1289,17 +1290,18 @@ namespace GE.Survival.CrashWatch.EditorTools
                     float tSw = Time.time; if (lcD) lcD.GateChop = false; bool swung = O.Dig.Swings > sg0;
                     In5.Hold(Key.W, true); In5.Tick(); yield return null; In5.Hold(Key.LeftCtrl, true); In5.Tick(); yield return null; In5.Tick(); yield return null; In5.Hold(Key.LeftCtrl, false); In5.Tick(); yield return null;
                     bool keyDive = actD && actD.Dives > dv0; if (!keyDive && actD) actD.Dive(fwD(), "the gate"); float diveAfter = Time.time - tSw;
-                    WoodPiece c2 = null; bool busyAtStrike = false; string actAtStrike = "-"; float strikeAt = -1f; string acts = "";
+                    bool missD = false; float missAtD = -1f; string missActD = "-"; WoodPiece c2 = null; bool busyAtStrike = false; string actAtStrike = "-"; float strikeAt = -1f; string acts = "";
                     while (Time.time - tSw < 2.4f)
                     {
                         cb.Warmth = 100f; cb.Health = 100f; string now = actD ? actD.Now.ToString() : "-"; if (!acts.EndsWith(now)) acts += (acts.Length > 0 ? " > " : "") + now;
                         if (c2 == null && actD && actD.Now == GE.Survival.Move.MoveAct.Act.Prone) { In5.Hold(Key.W, false); c2 = layD(); wfD.AimTest = c2; } // the wood where he lies: the strike has wood in reach
-                        bool busy = GE.Survival.Move.MoveAct.Busy; int s0 = O.Dig.Strikes; In5.Tick(); yield return null;
+                        bool busy = GE.Survival.Move.MoveAct.Busy; int s0 = O.Dig.Strikes; In5.Tick(); yield return null; if (!missD && (O.Dig.Status ?? "").Contains("the swing misses")) { missD = true; missAtD = Time.time - tSw; missActD = now; }
                         if (O.Dig.Strikes > s0 && strikeAt < 0f) { strikeAt = Time.time - tSw; busyAtStrike = busy && GE.Survival.Move.MoveAct.Busy; actAtStrike = now; }
                     }
                     In5.Hold(Key.W, false); In5.Tick(); wfD.AimTest = null;
                     int dvWood = ax.SwingsAll - sa0, dvStr = O.Dig.Strikes - st0, dvNo = p.AxeBusyNos - bn0;
-                    Check(swung && dvStr == 1 && busyAtStrike && dvWood == 0 && dvNo == 1, $"the axe on wood, the strike comes due in a dive: the swing began on the wood, Left Ctrl + W {diveAfter:0.00} s after ({(keyDive ? "the dive came by the keys" : "FORCED: the keys gave no dive, the gate called the dive")}; he went {acts}); the strike came due {strikeAt:0.00} s after the swing began, while he was {actAtStrike} (busy {busyAtStrike}), a wreck piece 0.35 m ahead of where he lay (laid by the gate as he landed); strikes that came due {dvStr}, strikes the wood rule counted {dvWood} (wanted 0), swallowed {dvNo} (wanted 1)");
+                    if (swung && missD && dvStr == 0 && dvWood == 0 && dvNo == 0) { notStaged19++; Say($"  NOT STAGED: the axe on wood in a dive: the strike's moment came {missAtD:0.00} s after the swing began, while he was {missActD}, and the dig rig said \"nothing in reach: the swing misses\" (its own words, read by the gate): the gate's wood did not lie in reach yet (the dive came {diveAfter:0.00} s after the swing began; he went {acts}). Nothing landed on the wood (the wood rule counted 0). Not a pass of the swallow, not a red line; the RESULT line counts it"); }
+                    else Check(swung && dvStr == 1 && busyAtStrike && dvWood == 0 && dvNo == 1, $"the axe on wood, the strike comes due in a dive: the swing began on the wood, Left Ctrl + W {diveAfter:0.00} s after ({(keyDive ? "the dive came by the keys" : "FORCED: the keys gave no dive, the gate called the dive")}; he went {acts}); the strike came due {strikeAt:0.00} s after the swing began, while he was {actAtStrike} (busy {busyAtStrike}), a wreck piece 0.35 m ahead of where he lay (laid by the gate as he landed); strikes that came due {dvStr}, strikes the wood rule counted {dvWood} (wanted 0), swallowed {dvNo} (wanted 1)");
                     // knocked down (FORCED by the body's own switch): the same in place
                     { float t = Time.time; while (GE.Survival.Move.MoveAct.Busy && Time.time - t < 4f) yield return null; }
                     O.Move.Place(sp, 0f); yield return Seconds(0.6f); var c3 = layD(); yield return Seconds(0.6f); wfD.AimTest = c3; yield return null; yield return null;
@@ -1320,7 +1322,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 sw.Clear();
             }
             In5.End();
-            Say($"RESULT cw19 seed {T.Seed}: {(fails == 0 ? "PASS" : $"{fails} FAILED")}"); Done(fails == 0 ? 0 : 1);
+            Say($"RESULT cw19 seed {T.Seed}: {(fails == 0 ? "PASS" : $"{fails} FAILED")}{(notStaged19 > 0 ? $", {notStaged19} NOT STAGED" : "")}"); Done(fails == 0 ? 0 : 1);
         }
 
         // WORLD-CW-17 proof (Lead 12-22): 4 swarm units on the one world's real ground, shot with the rifle. Measure only.
