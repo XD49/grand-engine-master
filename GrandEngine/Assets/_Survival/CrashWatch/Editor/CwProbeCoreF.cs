@@ -72,6 +72,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             slCF = CrashWatchSleepers.Made[0]; { var p = slCF.FireSpot + slCF.transform.forward * 3f; p.y = r.GroundY(p.x, p.z); T.Player.Teleport(p + Vector3.up * 0.5f, 0f); }
             { float t = Time.time; while ((!slCF.layFire || slCF.LaidPieces <= 0 || slCF.GiveCore == null) && Time.time - t < 40f) yield return null; } yield return Seconds(3f);
             FreshCF(); yield return Seconds(0.5f); Vector3 core = slCF.CorePos, fwd = slCF.transform.forward, right = slCF.transform.right; float G(Vector3 p) => r.GroundY(p.x, p.z);
+            Vector3 At(float deg, float m) { var c = core; var p = slCF.Front + Quaternion.Euler(0f, deg, 0f) * fwd * 1.9f; var q = c + Flat(p - c).normalized * m; q.y = G(q); return q; } // m before the core, on the line to where he stands
             Vector3 By(float deg, float m) { var p = slCF.Front + Quaternion.Euler(0f, deg, 0f) * fwd * m; p.y = G(p); return p; }
 
             // ===== 1. nothing under the aim =====
@@ -84,7 +85,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
 
             // ===== 2. three sticks under the aim =====
-            var sticks = new List<WoodPiece>(); { var at = By(55f, 1.15f); for (int i = 0; i < 3; i++) { var o = Quaternion.Euler(0f, 55f, 0f) * fwd * (0.09f * i); var q = W.W.MakeOf("stick", 2.5f, 0.7f, W.startWet, at + o - right * 0.35f, at + o + right * 0.35f); W.W.Pieces.Add(q); W.PlaceAt(q, at + o, right); sticks.Add(q); } } yield return Seconds(1f);
+            var sticks = new List<WoodPiece>(); { var lie = Vector3.Cross(Vector3.up, Flat(At(55f, 1f) - core)).normalized; for (int i = 0; i < 3; i++) { var o = At(55f, 0.55f + 0.1f * i); var q = W.W.MakeOf("stick", 2.5f, 0.7f, W.startWet, o - lie * 0.35f, o + lie * 0.35f); W.W.Pieces.Add(q); W.PlaceAt(q, o, lie); sticks.Add(q); } } yield return Seconds(1f);
             int Lie() => sticks.Count(q => W.W.Pieces.Contains(q) && !q.Held && !q.Carried);
             foreach (bool on in new[] { true, false })
             {
@@ -95,11 +96,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
 
             // ===== 3. three stones under the aim =====
-            for (int i = 0; i < 3; i++) { var p = By(-55f, 1.1f + 0.12f * i); items.SetByHand("cobble", p, 30f * i, 900 + i); } yield return Seconds(0.5f); var stoneAt = By(-55f, 1.2f);
+            for (int i = 0; i < 3; i++) { var p = At(-55f, 0.5f + 0.15f * i); items.SetByHand("cobble", p, 30f * i, 900 + i); } yield return Seconds(0.5f); var stoneAt = At(-55f, 0.65f);
             foreach (bool on in new[] { true, false })
             {
-                ClaimCF(on); FreshCF(); yield return StandCF(-55f, 1.9f, stoneAt); string b0 = BagCF(); int n0 = items.ByHand.Count(x => x); bool stone = invCF.ItemAimed(out _); if (on) { See32("3_stones_before"); yield return null; } yield return HoldCF(3f);
-                Say($"  3 {(on ? "claim on" : "CLAIM OFF")}: {aimNoteCF}; stones lying {n0} -> {items.ByHand.Count(x => x)}; before [{promptFirstCF}]; {ToldCF()}");
+                ClaimCF(on); FreshCF(); yield return StandCF(-55f, 1.9f, stoneAt); string b0 = BagCF(); int n0 = items.ByHand.Count(x => x); string sees = $"the core aimed {slCF.Aimed}"; bool stone = invCF.ItemAimed(out _); if (on) { See32("3_stones_before"); yield return null; } yield return HoldCF(3f);
+                Say($"  3 {(on ? "claim on" : "CLAIM OFF")}: {sees}; {aimNoteCF}; stones lying {n0} -> {items.ByHand.Count(x => x)}; before [{promptFirstCF}]; {ToldCF()}");
                 if (on) { Check22(stone && aimedCF && promptFirstCF == AskCF, "3: the core and a stone both under the aim, the prompt is the core's"); Check22(tookCF > 0f && b0 == BagCF() && items.ByHand.Count(x => x) == n0 && wordsCF.Count == 0, "3: stones under the aim: only the core is taken"); }
                 else Check22(items.ByHand.Count(x => x) < n0, "3: the claim off: the same hold takes the stones (the check can fail)");
             }
@@ -110,12 +111,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var a = slCF.FireSpot + fwd * 1.6f + right * 0.3f; a.y = G(a); var h = W.W.MakeOf("stick", 2.5f, 0.8f, W.startWet, a - right * 0.4f, a + right * 0.4f); W.W.Pieces.Add(h); W.PlaceAt(h, a, right); yield return Seconds(0.7f);
                 // the fire lies between him and the core: he stands beside it, both in the aim
                 float best = -1f; Vector3 fireAt = slCF.FireSpot; for (int i = 0; i < 1; i++) best = Flat(fireAt - core).magnitude; Say($"  4: the fire spot is {best:0.0} m from the core; he may take it from {slCF.settings.takeM:0.0} m");
-                yield return StandCF(0f, 2.6f + 0.1f, fireAt); if (W.Live == null) { bool got = W.TakeIntoHand(h); Say($"  4: FORCED: the stick put into his hand by the gate: {got}"); } yield return Seconds(1f);
+                float edge = 2.72f - Flat(slCF.Front - core).magnitude; yield return StandCF(0f, edge, fireAt - fwd * 0.45f); if (W.Live == null) { bool got = W.TakeIntoHand(h); Say($"  4: FORCED: the stick put into his hand by the gate: {got}"); } yield return Seconds(1f);
                 foreach (bool on in new[] { true, false })
                 {
-                    ClaimCF(on); FreshCF(); var look = Vector3.Lerp(fireAt, core, 0.12f); look.y = G(fireAt) + 0.1f; yield return StandCF(8f, 2.5f, look); string b0 = BagCF(); int ref0 = W.DipRefused; int burn = W.W.Pieces.Count(p => p.AnyBurning && Flat(p.Mid - fireAt).magnitude < 1.2f);
+                    ClaimCF(on); FreshCF(); var look = fireAt - fwd * 0.45f; look.y = G(look); yield return StandCF(0f, edge, look); string b0 = BagCF(); int ref0 = W.DipRefused; int burn = W.W.Pieces.Count(p => p.AnyBurning && Flat(p.Mid - fireAt).magnitude < 1.2f);
                     if (on) { See32("4_held_stick_before"); yield return null; } yield return HoldCF(3f);
-                    Say($"  4 {(on ? "claim on" : "CLAIM OFF")}: in the hand {(W.Live != null ? W.Live.Name : "nothing")}, burning pieces at the fire {burn}; dips refused {W.DipRefused - ref0}; before [{promptFirstCF}]; {ToldCF()}");
+                    Say($"  4 {(on ? "claim on" : "CLAIM OFF")}: in the hand {(W.Live != null ? W.Live.Name : "nothing")}, burning pieces at the fire {burn}; dips refused {W.DipRefused - ref0}, he is {Flat(T.Player.transform.position - core).magnitude:0.00} m from the core, the core aimed {aimedCF}; before [{promptFirstCF}]; {ToldCF()}");
                     if (on) { Check22(W.Live != null && burn > 0 && aimedCF && promptFirstCF == AskCF, "4: a stick in the hand, the fire burning, the core aimed, the prompt is the core's"); Check22(tookCF > 0f && !dipCF && b0 == BagCF() && wordsCF.Count == 0 && W.DipRefused == ref0, "4: a held stick beside the fire: only the core is taken, the stick is not dipped"); }
                     else Check22(dipCF, "4: the claim off: the same hold dips the stick into the fire (the check can fail)");
                 }
@@ -124,10 +125,11 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ===== 5. the bag's hold swung onto the core: the hold that took wood does not go on to the core; one that did nothing does =====
             {
-                ClaimCF(true); FreshCF(); var far = By(55f, 3.1f); var q = W.W.MakeOf("stick", 2.5f, 0.7f, W.startWet, far - right * 0.35f, far + right * 0.35f); W.W.Pieces.Add(q); W.PlaceAt(q, far, right); yield return Seconds(0.7f);
-                yield return StandCF(55f, 2.1f, q.Mid); bool was = slCF.Aimed; int s0 = invCF.Gathered; yield return HoldCF(3f, core); Say($"  5 sticks first: the core aimed before {was}; {aimNoteCF}; {ToldCF()}");
+                ClaimCF(true); FreshCF(); var me5 = slCF.Front + Quaternion.Euler(0f, 55f, 0f) * fwd * 1.9f; var far = me5 + Quaternion.Euler(0f, 80f, 0f) * Flat(core - me5).normalized * 1.6f; far.y = G(far); if (Flat(far - slCF.FireSpot).magnitude < 1.8f) { far = me5 - Quaternion.Euler(0f, 80f, 0f) * Flat(core - me5).normalized * 1.6f; far.y = G(far); }
+                var q = W.W.MakeOf("stick", 2.5f, 0.7f, W.startWet, far - right * 0.35f, far + right * 0.35f); W.W.Pieces.Add(q); W.PlaceAt(q, far, right); yield return Seconds(0.7f);
+                yield return StandCF(55f, 1.9f, q.Mid); bool was = slCF.Aimed; int s0 = invCF.Gathered; yield return HoldCF(3f, core); Say($"  5 sticks first: the core aimed before {was}; {aimNoteCF}; {ToldCF()}");
                 Check22(!was && invCF.Gathered > s0 && tookCF < 0f, "5: the hold that took the wood does not take the core too"); yield return HoldCF(3f); Say($"  5 F let go and held again: {ToldCF()}"); Check22(tookCF > 0f, "5: a new hold takes the core");
-                FreshCF(); yield return StandCF(55f, 2.1f, By(55f, 4.5f) + Vector3.up * 1.4f); was = slCF.Aimed; yield return HoldCF(4f, core); Say($"  5 nothing first: the core aimed before {was}; {aimNoteCF}; {ToldCF()}"); Check22(!was && tookCF > 0f, "5: a hold that took nothing goes on to the core, as today");
+                FreshCF(); yield return StandCF(55f, 1.9f, me5 + Flat(me5 - core).normalized * 4f + Vector3.up * 1.4f); was = slCF.Aimed; yield return HoldCF(4f, core); Say($"  5 nothing first: the core aimed before {was}; {aimNoteCF}; {ToldCF()}"); Check22(!was && tookCF > 0f, "5: a hold that took nothing goes on to the core, as today");
             }
 
             // ===== 6. an ammo case within reach =====
