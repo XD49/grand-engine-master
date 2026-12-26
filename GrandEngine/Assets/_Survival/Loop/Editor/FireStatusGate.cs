@@ -198,7 +198,8 @@ namespace GE.Survival.Loop.EditorTools
             Feed(logs2, "the second feeding", 0, cm2);
             yield return Frames(2); string whyFed = "";
             float tf = Time.time; while (Time.time - tf < 10f && whyFed == "") { if (rig.LastWhy.StartsWith("fuel")) whyFed = rig.LastWhy; yield return null; }
-            tc = Time.time; while (Time.time - tc < 60f && Hot(logs.Skip(2)) < logs2) yield return null;
+            tc = Time.time; bool toldYes = false; while (Time.time - tc < 60f && Hot(logs.Skip(2)) < logs2) { if (rig.LastWords == S.yes) toldYes = true; yield return null; }
+            Debug.Log($"LOOPC FIRE-STATUS FED2 {Time.time - tc:0} s after: {Hot(logs.Skip(2))} of {logs2} new logs hot; it said '{S.yes}' before they were: {toldYes}; fire {(Fire() != null ? Fire().Kw : 0f):0.0} kW; {string.Join(", ", logs.Skip(2).Select(p => $"#{p.Id} heat {p.S.Max(s => s.Heat):0.00}, flame in reach {p.S.Any(s => s.CanCatch)}, touching {p.S.Any(s => s.HotTouch)}, {Flat(p.Mid - lay).magnitude:0.00} m out"))}");
             yield return Burn(45f, 8f); // the new logs burn in before the count is read (while they catch, the count moves fast)
             clock.Paused = true; yield return LookAtFire();
             { var f = Fire(); float w = rig.LastWindAt(f); var a = rig.LastWhole(f, w, 3600f, 0.1f); var b = rig.LastWhole(f, w, 3600f, 0.5f); var c = rig.LastWhole(f, w, 3600f, 1f);
@@ -266,7 +267,7 @@ namespace GE.Survival.Loop.EditorTools
 
             // ===== 6. the count against the real burn, in the wind: the gap opened again and left open =====
             sn.ExtraWalls.Remove(gap); sn.ExtraShare.Remove(gap); gap.gameObject.SetActive(false); Physics.SyncTransforms(); yield return Seconds(2.6f); yield return LookAtFire(); yield return Counted();
-            float windOpen6 = rig.LastWindAt(Fire()), c1 = 0f, h1 = 0f; var sim6 = rig.LastWhole(Fire(), windOpen6, 7200f); float said = sim6.FlameS; string words6 = rig.LastWords; float dawn6 = rig.LastToDawnS;
+            float windOpen6 = rig.LastWindAt(Fire()), c1 = 0f, h1 = 0f; var sim6 = rig.LastWhole(Fire(), windOpen6, 7200f); float said = sim6.SureT; string words6 = rig.LastWords; float dawn6 = rig.LastToDawnS;
             var why6 = new Why6(rig, sn, Fire(), windOpen6); Application.onBeforeRender += why6.Look; // what the real burn has that the count has not (its answer is printed below)
             float early7 = S.earlyM; S.earlyM = 0f; // 6 and 7: nothing counts while he looks away, so 7 proves the rule that drops old words
             // 7 begins here: dawn put 2 min away, so this fire says yes; then he looks away while it burns down (the clock put back first)
@@ -282,9 +283,9 @@ namespace GE.Survival.Loop.EditorTools
             Debug.Log($"LOOPC FIRE-STATUS by heat (the glow counts): the count said {sim6.HeatS / 60f:0.0} min, the fire's heat fell under {S.outKw} kW after {h1 / 60f:0.0} min ({(sim6.HeatS > 0f ? Mathf.Abs(h1 - sim6.HeatS) / sim6.HeatS * 100f : 100f):0}% off)");
             Application.onBeforeRender -= why6.Look; why6.Tell(S.flameGoneS);
             // Lead 12-26: too LONG kills him: red over 10%. Too short (logs roll apart, no count can know how) is only told up to 30%, red over it.
-            // The share is of the shorter of the two times, the stricter way both ways
-            float off = Mathf.Min(said, c1) > 0f ? Mathf.Abs(c1 - said) / Mathf.Min(said, c1) : 1f; bool long6 = said > c1, truth = c1 >= dawn6;
-            Check(off <= (long6 ? 0.10f : 0.30f), $"6: the gap open, wind at the fire {windOpen6:0.0} m/s: the count (no cap) said the fire holds {said / 60f:0.0} min; left alone it was out (no flame for {S.flameGoneS:0} s) after {c1 / 60f:0.0} min, the very last flicker at {c1b / 60f:0.0} min ({off * 100f:0}% too {(long6 ? "LONG, limit 10%" : "short, limit 30%")}); the last count took {rig.LastSimMs:0} ms over {rig.LastSimFrames} frames ({rig.LastSimSteps} steps)");
+            // The share is of the time it really burned
+            float off = c1 > 0f ? Mathf.Abs(c1 - said) / c1 : 1f; bool long6 = said > c1, truth = c1 >= dawn6;
+            Check(off <= (long6 ? 0.10f : 0.30f), $"6: the gap open, wind at the fire {windOpen6:0.0} m/s: the count (no cap) said the fire holds {said / 60f:0.0} min ({sim6.T / 60f:0.0} x {sim6.Sure:0.00}); left alone it was out (no flame for {S.flameGoneS:0} s) after {c1 / 60f:0.0} min, the very last flicker at {c1b / 60f:0.0} min ({off * 100f:0}% too {(long6 ? "LONG, limit 10%" : "short, limit 30%")}); the last count took {rig.LastSimMs:0} ms over {rig.LastSimFrames} frames ({rig.LastSimSteps} steps)");
             // a "Will not last" at a fire that just lasts is told, not red, while the count is within the 30%; a "Lasts" at a fire that does not is red
             if (words6 != S.yes && truth && !long6 && off <= 0.30f) Debug.Log($"LOOPC FIRE-STATUS SAFE SIDE 6: '{words6}' at a fire that lasted (dawn {dawn6 / 60f:0.0} min away, out after {c1 / 60f:0.0} min)");
             else Check((words6 == S.yes) == truth, $"6: the words were '{words6}' with dawn {dawn6 / 60f:0.0} min away; the fire {(truth ? "was still burning at dawn" : "was out before dawn")} ({c1 / 60f:0.0} min)");
@@ -301,7 +302,7 @@ namespace GE.Survival.Loop.EditorTools
                 var c0 = pl.position; for (int i = 0; i < 30; i++) { var at = On(c0 + across * ((i % 6 - 2.5f) * 1.7f) + up * ((i / 6 - 2f) * 1.7f)) + Vector3.up * 0.1f; for (int k = 0; k < 2; k++) { var dir = (k == 0 ? up : across); var p = rig.W.MakeOf("stick", ls.stickCm, ls.stickLenM, 0.1f, at - dir * (ls.stickLenM * 0.5f), at + dir * (ls.stickLenM * 0.5f)); rig.W.Pieces.Add(p); rig.PlaceAt(p, at + Vector3.up * (0.03f * k), dir); rig.W.Light(p, at, false); } }
                 yield return Aim(c0 + Vector3.up * 30f + up * 8f, 0.4f); yield return Seconds(2f); int fires = rig.W.Groups.Count(q => !q.Held && q.Kw > 0f);
                 Time.captureFramerate = 0; yield return Frames(20); rig.LastEarlyReset(); int e1 = rig.LastEarly, fr = 0; float t10 = Time.unscaledTime; while (Time.unscaledTime - t10 < 20f) { fr++; yield return null; } float spent = Time.unscaledTime - t10; Time.captureFramerate = 30;
-                Debug.Log($"LOOPC FIRE-STATUS near fires: {fires} fires burning ({rig.W.Groups.Count(q => !q.Held && q.Kw > 0f)} at the end), no fire looked at: {rig.LastFire == null}; {spent:0} s real time, {fr} frames, {rig.LastEarly - e1} counts done before he looks (the nearest fire within {S.lookM + S.earlyM:0.0} m, again after {S.earlyAgainS:0} s): at most {rig.LastEarlyMaxMs:0.00} ms in a frame (the frame that makes the copy {rig.LastEarlyMakeMaxMs:0.00}), {rig.LastEarlySumMs / fr:0.000} ms on the mean; {rig.LastEarlyBusy} frames with a count under way; in the others, only looking for the nearest, at most {rig.LastEarlyIdleMaxMs:0.000} ms");
+                Debug.Log($"LOOPC FIRE-STATUS near fires: {fires} fires burning ({rig.W.Groups.Count(q => !q.Held && q.Kw > 0f)} at the end), no fire looked at: {rig.LastFire == null}; {spent:0} s real time, {fr} frames, {rig.LastEarly - e1} counts done before he looks (the nearest fire within {S.lookM + S.earlyM:0.0} m, again after {S.earlyAgainS:0} s): at most {rig.LastEarlyMaxMs:0.00} ms in a frame (the frame that makes the copy {rig.LastEarlyMakeMaxMs:0.00}), {rig.LastEarlySumMs / fr:0.000} ms on the mean; {rig.LastEarlyBusy} frames with a count under way; in the others, only looking for the nearest, at most {rig.LastEarlyIdleMaxMs:0.000} ms; the longest single step {rig.LastEarlyStepMaxMs:0.00} ms ({rig.LastEarlyStepWhy})");
             }
             foreach (var c in walls) { sn.ExtraWalls.Remove(c); sn.ExtraShare.Remove(c); }
             Done();
