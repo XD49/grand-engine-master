@@ -318,6 +318,7 @@ I read the newest files in full. For older files I read the description and the 
 | Jump height stays 0.51 m, more air time first. Gap catch with bare hands. | climb-play-verdict-12-22 |
 | Space at an edge jumps. Walking off climbs down. No push-off into another ledge for now. | climb-play-verdict-12-22 |
 | Out of stamina = he falls and takes fall damage. | free-climb-by-gear |
+| Out of stamina on a slope of 42 to 60 degrees = he tumbles and is hurt by the height he loses (the Lead's rule, he agreed). How much is still open. | free-climb-by-gear |
 
 ## 22 December
 
