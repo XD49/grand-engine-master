@@ -83,6 +83,7 @@ namespace GE.Survival.FireScene
         readonly Transform him; readonly RaycastHit[] hits = new RaycastHit[16];
         readonly System.Collections.Generic.Dictionary<(int, int, int), (float t, bool v)> kept = new System.Collections.Generic.Dictionary<(int, int, int), (float, bool)>();
         public WoodFire Wood; public System.Func<float> Clock = () => Time.time; // the clock: the tests turn it
+        const float SideM = 0.175f; // built wood covers this much to its sides: gaps up to 35 cm between two sticks are closed (the lean-to's cover rows lie 33 cm apart)
         const float OverM = 0.3f; // built wood must pass this much higher than the asker (a built piece is no roof for itself)
         public int Rays { get; private set; } public int Asked { get; private set; } public long Ticks { get; private set; } // cast so far, asked so far, the time the looks took (the gates)
         public SnowOverhead(Transform player) { him = player; }
@@ -104,7 +105,10 @@ namespace GE.Survival.FireScene
             if (Wood == null) return false; var o = new Vector2(from.x, from.z);
             foreach (var p in Wood.Pieces)
             {
-                if (!p.Fixed || p.Held || p.Carried) continue; float reach = p.R + CellM * 0.5f;
+                if (!p.Fixed || p.Held || p.Carried) continue; float reach = p.R + SideM;
+                {   // the whole piece first: most lie nowhere near
+                    var pa = new Vector2(p.A.x, p.A.z); var pab = new Vector2(p.B.x, p.B.z) - pa; float q = pab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector2.Dot(o - pa, pab) / pab.sqrMagnitude) : 0f; if ((pa + pab * q - o).sqrMagnitude > reach * reach) continue;
+                }
                 for (int i = 0; i < p.S.Length; i++)
                 {
                     if (p.S[i].S == SegState.Ash) continue; WoodFire.SegEnds(p, i, out var a, out var b); var a2 = new Vector2(a.x, a.z); var ab = new Vector2(b.x, b.z) - a2;

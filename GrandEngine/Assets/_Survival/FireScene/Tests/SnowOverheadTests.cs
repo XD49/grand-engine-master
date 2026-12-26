@@ -89,12 +89,12 @@ namespace GE.Survival.FireScene.Tests
 
         // built wood is a roof, loose wood is none: the lean-to's own 21 pieces, built and then all let loose where they are
         [Test]
-        public void ABuiltLeanToIsARoofAndLooseWoodIsNone()
+        public void ABuiltLeanToIsARoofAndLooseWoodIsNone([Values(0f, 20f, 45f, 70f)] float yaw)
         {
-            var lt = new Build.LeanTo(Vector3.zero, 0f, (x, z) => 0f); var w = new WoodFire(null); foreach (var s in lt.Slots) { var p = w.MakeOf("log", s.MinCm, s.LenM, 0.1f, s.A, s.B); p.Fixed = true; w.Pieces.Add(p); }
-            string Map(out int under, out int all) { var o = new SnowOverhead(null) { Wood = w }; var sb = new System.Text.StringBuilder(); under = all = 0; for (float z = 1.125f; z > -0.6f; z -= 0.25f) { for (float x = -1.375f; x < 1.5f; x += 0.25f) { bool u = o.At(new Vector3(x, 0.05f, z)); bool inside = Mathf.Abs(x) < 1f && z > 0.2f && z < 0.8f; if (inside) { all++; if (u) under++; } sb.Append(u ? '#' : '.'); } sb.Append('\n'); } return sb.ToString(); }
+            var lt = new Build.LeanTo(Vector3.zero, yaw, (x, z) => 0f); var turn = Quaternion.Euler(0f, yaw, 0f); var w = new WoodFire(null); foreach (var s in lt.Slots) { var p = w.MakeOf("log", s.MinCm, s.LenM, 0.1f, s.A, s.B); p.Fixed = true; w.Pieces.Add(p); }
+            string Map(out int under, out int all) { var o = new SnowOverhead(null) { Wood = w }; var sb = new System.Text.StringBuilder(); under = all = 0; for (float z = 1.125f; z > -0.6f; z -= 0.25f) { for (float x = -1.375f; x < 1.5f; x += 0.25f) { bool u = o.At(turn * new Vector3(x, 0.05f, z)); bool inside = Mathf.Abs(x) < 1f && z > 0.2f && z < 0.8f; if (inside) { all++; if (u) under++; } sb.Append(u ? '#' : '.'); } sb.Append('\n'); } return sb.ToString(); }
             string built = Map(out int n, out int of); foreach (var p in w.Pieces) if (p.Cm <= Build.LeanTo.CoverCm + 0.01f) p.Fixed = false; Map(out int bare, out _); foreach (var p in w.Pieces) p.Fixed = false; string loose = Map(out int none, out _);
-            Debug.Log($"ROOF1 a lean-to: {n} of {of} squares inside are under it, {bare} with no cover on the poles, {none} when all its wood is loose\n{built}");
+            Debug.Log($"ROOF1 a lean-to turned {yaw}: {n} of {of} squares inside are under it, {bare} with no cover on the poles, {none} when all its wood is loose\n{built}");
             Assert.AreEqual(of, n, "inside a finished lean-to"); Assert.AreEqual(0, none); Assert.IsFalse(loose.Contains("#"), "loose wood is no roof");
         }
 
