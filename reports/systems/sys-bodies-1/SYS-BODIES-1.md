@@ -7,7 +7,7 @@
 ## Answer
 
 - **One person with a rifle fits under 800,** in every raid and every day I counted.
-- **With final models the limit is about 400, and that is tight.** One raid fits. Three tier 2 sieges close together reach 403, if half his shots hit.
+- **With final models the limit is about 400, and that is tight.** One raid fits. Three tier 2 sieges reach 403, if half his shots hit and all three fields are in one picture. That is the worst case.
 - **Four players break 400 in one tier 2 siege,** and come near 800 inside a daughter foundry.
 - **Turrets can break 800.** They need fuel and no rounds, so they can kill all that comes. Then the ground is full after 7 minutes, or after 4 with final models.
 - **The rounds he carries are the real limit,** not the length of the raid. 800 costs him about 3,900 to 7,500 rounds, which is 87 to 167 magazines.
@@ -22,7 +22,9 @@
 5. **I add different machines into one number.** A charger counts as 2 small machines, as in 800 against 400. That a big one also counts as 2 is my guess. Nobody has measured mixed bodies.
 6. **The heaps are drawn too tight in my count.** My machines have no width, so too many die close to him. I give "within 10 m" and nothing finer.
 7. **Turrets are not in the count.** I only show what happens if every machine that is sent dies.
-8. **Nobody has said how far apart sleepers will lie.** So I cannot say how often three battlefields are loaded at once.
+8. **Nobody has said how far apart sleepers will lie.** So I cannot say how often three battlefields are seen at once.
+9. **800 and 400 are bodies in the picture, not bodies loaded.** CORPSE-COUNT-1 had all of them in the camera's view. Bodies behind him should cost less, but nobody has measured it.
+10. **Tier 2 is counted with tier 1 health and gun.** The rules to try are health x1.3 for each tier and a gun step of x1.7. With both, a tier 2 siege leaves 89 to 118 bodies, not 86 to 113. With the health alone it is 73 to 100.
 
 ## 1. Bodies a minute
 
@@ -48,10 +50,10 @@
 | Running daughter, 7 magazines | 3 min | 27 to 57 | 323 | 315 | 83 to 70 % |
 | Long stand, 17 magazines | 10 min | 70 to 140 | 1,006 | 765 | 78 to 69 % |
 
-- **The better he shoots, the wider they lie.** A good shot drops most of them 10 to 26 m out. A poor one gets a heap round himself.
+- **The better he shoots, the wider they lie.** But only in the tier 1 siege does a good shot drop most of them 10 to 26 m out. In tier 2, the daughter and the long stand about 70 % lie within 10 m, even for him.
 - **In a siege he stands at the fire.** So the heap lies on the fire, the core and the ammo box. He must still find them under it. That is a question for whoever builds the bodies.
-- **The core's last blast kills up to 6 at once in tier 1 and about 22 to 29 in tier 2.** The hitch in CORPSE-COUNT-1 needs hundreds in one moment.
-- A siege ends 30 s after the core is free (my stand-in). After that the waves stop, and leftover machines walk off and leave no body.
+- **The core's last blast kills 0 to 6 at once in tier 1 and 22 to 29 in tier 2, on average.** The most in 60 fights was 13 and 34. The hitch in CORPSE-COUNT-1 needs hundreds in one moment.
+- He has escaped 30 s after the core is free (my stand-in). Only an escape or his death ends the raid (decided). Then the waves stop, and leftover machines walk off and leave no body.
 
 ## 3. Between two visits of the hauler
 
@@ -69,7 +71,7 @@ It comes once each night, so there are 30 minutes between two visits. The number
 | Four players, one daughter, 17 magazines each | 327 | 660 | 1,524 | **No, if all die** | **No, at 1 in 2** |
 
 - **Why three sieges:** the walk of 400 m, the fire, the raid, hiding and the walk home take about 10 minutes.
-- **Three sieges lie at three places,** because a sleeper comes back at a new place (decided). They count together only if all are loaded. The game drops land more than 200 m away.
+- **Three sieges lie at three places,** because a sleeper comes back at a new place (decided). They count together only if he sees all three in one picture. The game drops land more than 200 m away.
 - **So the fullest single place is a third of each three-siege row.**
 - **Four visits to a daughter** need him to camp beside her with 28 magazines. She is the place where bodies can pile up, because she does not move.
 - **Co-op comes later.** That each player brings a full siege is decided. I count that for a daughter too, which is mine.
@@ -98,8 +100,8 @@ The hauler has 8 minutes of night and takes 20 a minute: **160 bodies, one place
 | 250 | 3 | 6 |
 | 300 | 2 | 4 |
 
-- One person alone stays under 160 a day at one place, unless he camps at a daughter and half his shots hit (226).
-- **In the whole land more can stay lying.** The hauler clears one place a night. Three good tier 1 sieges a day leave 182.
+- **One person can pass 160 a day at one place in two ways,** if half his shots hit. He camps at a daughter (226), or he makes one long stand with 20 magazines (166). There is no cap on spare magazines (decided).
+- **The whole land fills up.** Each siege is at a new place, and the hauler clears one place a night. With three good tier 1 sieges a day, two places stay each day. After 10 days about 1,200 bodies lie at 20 places, and after 30 days 3,600 at 60. They are too far apart to be a drawing problem, but the game must remember them all.
 - **Small fights are never cleared.** It comes only for 20 or more, so a fight of 9 bodies lies forever. Near home that can add up slowly.
 - **Nobody has said how big "one place" is.** My stand-in is 60 m round the middle of the bodies. In my count none lies farther than 26 m from him while he stands still.
 
@@ -108,7 +110,7 @@ The hauler has 8 minutes of night and takes 20 a minute: **160 bodies, one place
 | | What | Rules it touches | What it costs |
 |---|---|---|---|
 | 1 | **Far bodies are kept as data.** They are drawn as one cheap shape or not at all. My stand-in: beyond 60 m in raid fog, beyond 150 m on a clear day | None | A simple far shape for each machine. Someone may see it change on a clear day |
-| 2 | **The hauler takes more:** 40 a minute, or a second place each night | None that is decided. These are my numbers | He has half the time to save loot while it works |
+| 2 | **The hauler takes more:** 40 a minute, or a second place each night. To keep the whole land from filling, it needs as many places a night as he makes in a day | None that is decided. These are my numbers | He has half the time to save loot while it works |
 | 3 | **Bodies he has looted are merged** into one mesh | None. Nobody loots them again | The hauler can take them only as a whole piece. Not measured |
 | 4 | **Whole heaps are merged** | None | Each looted body means building the pile again. Hitches up to 77 ms were measured, and much more memory. CORPSE-COUNT-1 advises against it |
 | 5 | **The oldest looted bodies sink away** | It bends "bodies stay" | He sees a battlefield get smaller by day |

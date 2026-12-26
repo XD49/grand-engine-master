@@ -41,7 +41,7 @@ for i,(n,q) in enumerate(J["day"]):
     R(475,y,sx(q[1][1])-475,18,MID); R(475,y,sx(q[0][1])-475,18,GO); 
     T(465,y+14,f"{q[0][1]:.0f} / {q[1][1]:.0f}"+(f" / {q[2][1]:.0f}" if len(q)>2 else ""),WH,14,"end")
 for v in (400,800): L(sx(v),570,sx(v),950,BAD,2,"7 6"); T(sx(v),966,str(v),BAD,15,"middle",600)
-T(41,966,"Counted in small machines: a big one and a charger are 2",TX,14.5); T(700,992,"1 in 4 / 1 in 2 / all sent",WH,14.5); T(41,992,"Three sieges lie at three places. They count together only if all three are inside 200 m.",TX,14.5)
+T(41,966,"Counted in small machines: a big one and a charger are 2",TX,14.5); T(700,992,"1 in 4 / 1 in 2 / all sent",WH,14.5); T(41,992,"Three sieges lie at three places. They count together only if he sees all three at once.",TX,14.5)
 # 5 nights
 P(955,530,430,480,"5. One place, day after day"); X0,Y0,W,H=1010,900,350,300; tx=lambda d:X0+(d-1)/19*W; ty=lambda b:Y0-min(b,800)/800*H
 L(X0,Y0,X0+W,Y0,"#7a8790",1); [T(tx(d),Y0+20,str(d),TX,14,"middle") for d in (1,5,10,15,20)]; T(X0+W,Y0+40,"day",TX,14,"end")

@@ -7,7 +7,7 @@ The table stands in the [Balance sheet v1](https://docs.google.com/spreadsheets/
 ## Weak points first
 
 1. **Two rules work against each other.** A raid ends only when he escapes, so he must run away from his loot. He picks up during the fight, or he comes back later.
-2. **The game can hold about 800 small machines, or 400 with final models.** That is CORPSE-COUNT-1. How many a raid leaves is on [SYS-BODIES-1](../sys-bodies-1/SYS-BODIES-1.md). Today the code draws at most 384. (27 December.)
+2. **The game can draw about 800 small machines, or about 400 as heavy as final models may be.** That is CORPSE-COUNT-1, measured on a noisy PC with stand-in models. How many a raid leaves is on [SYS-BODIES-1](../sys-bodies-1/SYS-BODIES-1.md). Today the code draws at most 384. (27 December.)
 3. **The new curve makes more bodies.** A siege of 3 minutes sends 203 machines. Two such fights pass 384.
 4. **Loot lies until night.** The director decided it on 26 December. After a small fight that is not true: my hauler comes only for 20 bodies or more, and the rest lies on. My scavengers take some of it by day. He has not said yes or no to that. See question 1.
 5. **Scavengers could become a chore.** After every fight he must guard the field or lose parts.
@@ -61,7 +61,7 @@ The table stands in the [Balance sheet v1](https://docs.google.com/spreadsheets/
 | 11 | Her own patrols, once she is taken | none | Less reward |
 | 12 | Night attacks she sends, once she is taken | none | Less reward |
 
-The most bodies at once is not a question of taste. CORPSE-COUNT-1 gave it: about 800 small machines, 400 with final models.
+The most bodies at once is not a question of taste. CORPSE-COUNT-1 gave it: about 800 small machines, or 400 heavy ones, on a noisy PC with stand-in models.
 
 ## Questions for the director
 

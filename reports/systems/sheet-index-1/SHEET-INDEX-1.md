@@ -7,7 +7,7 @@ Paper only. No number was changed and the Google sheet was not touched. Tier 1 o
 ## Weak points first
 
 1. **Only 62 of 446 numbers are the director's.** That counts rows, not decisions: the one-in-five rule fills three rows and the flashbang's price two. 370 are stand-ins and 14 do not exist at all.
-2. **121 numbers were never anyone's decision.** They stand in the game's code and nobody has said yes to them. I count them as stand-ins and mark them apart.
+2. **120 numbers were never anyone's decision.** They stand in the game's code and nobody has said yes to them. I count them as stand-ins and mark them apart.
 3. **31 of the director's 62 are not in the crash world.** Some run in a playground only. The rest are not built.
 4. **The game does not have the wind curve he decided.** It still uses an older rule. Before this job I had not seen that.
 5. **223 names are my proposals.** The loader's list does not have them. The loader coder may rename them, but once.
@@ -53,9 +53,9 @@ Each row has a table, key, value, unit, source page and mark. Four more columns 
 | Raid curve | 3 |  | 29 |  | 5 | 37 |
 | Watcher | 4 |  | 20 |  |  | 24 |
 | Attention | 2 |  | 8 | 2 | 1 | 13 |
-| The dead |  |  | 19 | 1 | 1 | 21 |
+| The dead |  |  | 20 |  | 1 | 21 |
 | Ice | 1 |  | 7 |  |  | 8 |
-| **All** | 62 | 5 | 244 | 121 | 14 | 446 |
+| **All** | 62 | 5 | 245 | 120 | 14 | 446 |
 
 ## The 14 numbers that are missing
 

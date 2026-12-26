@@ -105,9 +105,9 @@ for n,pg in ((0,"raid-tables-1/ATTENTION-1.md"),(1,"raid-tables-1/THE-DEAD-1.md"
             if v=="={level1}": val=20
             mk={"stand-in":SYST,"decided":DEC,"in the game":CODE}[st]
             why={"att.rock":"Wanted falls 30 s behind hard cover from 60, so 2 a second, memory/game-concept-12-23","att.trees":"60 s in trees or a blizzard from 60, so 1 a second, memory/game-concept-12-23"}.get(key,"On the Watcher page he approved, in the code" if st=="in the game" else "Systems' stand-in from the page")
-            if key=="dead.most": mk,why=CODE,"The drawing limit. CORPSE-COUNT-1 has not counted what the machine can carry"
+            if key=="dead.most": why="CORPSE-COUNT-1, about, on a noisy PC. About 400 with heavy models. The code today draws 384"
             if key=="att.look": why="The same number as level 1. A formula on the sheet, not a second number"
-            add(tab,key,w,val,u,pg,mk,why,name="tab",game="yes" if st=="in the game" or key in("att.rock","att.trees","dead.most") else "no",tok=False)
+            add(tab,key,w,val,u,pg,mk,why,name="tab",game="yes" if st=="in the game" or key in("att.rock","att.trees") else "no",tok=False)
 add("Attention","att.factory","A running factory at home raises it by","","each minute","raid-tables-1/ATTENTION-1.md",MISS,"Progress, but also home. A question for the director",name="tab",game="no")
 # crafting
 CR="craft-1/CRAFT-1.md"; keys={r[-1]:r for r in C.REC if r[-1]}
