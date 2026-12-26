@@ -1,4 +1,26 @@
-# Check: SYS-WATER-1, swimming and the current (Systems)
+# Check: SYS-WATER-1, second reading after the mends (Systems)
+
+**PASS.** All ten notes are mended, and the page now gives the coder the Lead's step A.
+
+Checked at `5c5e25288`, 26 Dec, park read to add 359: every changed line, `build.py` run again in a copy (same page, all code lines hold at `3c907c0f7`), and the sheet tab (32 rows, same numbers as the page). I ran no Unity.
+
+- **Build order:** step A is floating and swimming at the surface, with three rows from the table. The core and the rifle stay as they are. Everything else is step B. This matches adds 355 and 356.
+- **The different night times are explained.** SYS-ICE-2 left the wind out. Without wind the same sum gives 34 s and 57 s, and `build.py` now tests that.
+- **The ice edge goes by his weight.** 4.8 cm empty, 7.2 cm with a full pack, as on SYS-ENV-1.
+- **The warning about `IceField.cs`** 329 and 335 is right.
+
+**Still open, and the page says so:**
+1. How many rivers are deep enough to sweep him away is not counted.
+2. What raid machines do today when no way leads to him is not checked.
+3. How he gets ashore in step A is not solved here. Today the steep bed refuses his step. The page warns the coder.
+
+**For the Lead:** the page now has nine questions for the director, not seven. New are 8 (do metal, stone and guns sink) and 9 (what raid machines do when he swims away). It also tells the director that deep water can now kill.
+
+---
+
+## Older check
+
+### Check: SYS-WATER-1, swimming and the current (Systems)
 
 **PASS WITH NOTES.** The sums are right and the numbers are marked as stand-ins. But the build advice goes against the Lead's step A, two rules are marked as the director's that are not, and the clash list misses four things.
 
