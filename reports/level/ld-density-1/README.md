@@ -6,7 +6,7 @@ Counted on my own 12 km study land, 49 seeds, at the decided 35 degrees and 14/6
 
 - **Every number "on a walk" was wrong.** Where a walk crossed ground that needs the hands, my tool lost the time, and the walk jumped by up to 2.4 km. The new count had the same fault at first: it hit 195 of 294 walks. The "16 minutes of nothing" on the old picture came from it. The tool now stops when a walk jumps.
 - **The daughters stood by broken rules.** The nearest The Cut lay too far from home on 34 seeds. Both walking rules now hold on every seed.
-- **Changed again on 27 Dec, in two ways.** All lands were placed anew, so that the bosses come in the order of their tiers. See [the rules page](../foundry-rules-1/README.md#the-order-of-the-bosses). And "he passes a daughter" is now measured from her wall, not from her middle. So "before" has changed too: 21 minutes, where the older page says 24.
+- **Changed again on 27 Dec, in two ways.** 45 of the 49 lands were placed anew, so that the bosses come in the order of their tiers. See [the rules page](../foundry-rules-1/README.md#the-order-of-the-bosses). And "he passes a daughter" is now measured from her wall, not from her middle. So "before" has changed too: 21 minutes, where the older page says 24.
 
 Seed 1 is left out. It holds only 23 of the 24, because its tier 2 has room for five daughters and not six. That is the Lead's stand-in.
 
