@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-AUDIT-1 passed with notes, notes done: 11 faults to mend. Queue empty",
-      "waiting": "Director, UI-KIT-1: build menu in the item bar, F12 opens the panel. UI-CRAFT-1: gear A or B, found coat, loot heap. UI-MAP-HEAT-1: frost line at night, how much land he sees, machines or none",
+      "doing": "UI-MEND-1-SPEC sent: exact words, key, colour, place for ten rows. Next: check Coder 6's stills",
+      "waiting": "Coder 6: stills of UI-MEND-1 to check. Director: frost over the HUD, state words, UI-KIT-1, UI-CRAFT-1, UI-MAP-HEAT-1",
       "blocked": ""
     }
   ]
