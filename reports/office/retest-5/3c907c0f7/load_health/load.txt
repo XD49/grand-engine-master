@@ -1,0 +1,81 @@
+OFFICE-RETEST-5 health after an Alt+F9 load, seed 1; game 3c907c0f7; test Load75; keys through GateInput; health and warmth NOT held (set to 100 at each try's start, FORCED)
+the first start: at (6.97, 17.60, -130.06); health 100, warmth 100; ViewOptions.DebugKeysNeedAlt True; the save C:/Users/<user>/AppData/LocalLow/DefaultCompany/Grand Engine (graybox)\survival_one_debug.sav
+flat ground: (27.0, -130.1), 20.0 m from the start, slope 0.0 deg, loose 0.14 m; placed there (FORCED), facing north (0 deg)
+1_still_1: FORCED at the start: health 100 and warmth 100; then NOT held. At (26.97, 13.10, -130.06), the ground 13.20, slope 0.0 deg, loose snow 0.14 m, water 0.00 m
+1_still_1: Alt+F5 at game 6.321: health 100.00, warmth 98.4, at (26.97, 13.10, -130.06); the save file 11:25:27
+1_still_1: Alt+F9 at game 8.329: health just before 100.00, warmth 95.5, at (26.97, 13.10, -130.06)
+1_still_1: 5 s AFTER THE LOAD (game 5.45 s): health 100.00 (lowest 100.00), before 100.00; warmth 87.7; at (26.97, 13.10, -130.06), 0.0 m from before the load, y over the ground -0.10; teleports 9 -> 10; MoveBody.Falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+1_still_1: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, 1_still_1, game 6.225] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, 1_still_1, game 8.367] ONE loaded (debug save)
+      [game log, 1_still_1, game 8.700] SWARM-SPIKE 1025 ms frame 546 t 8.7: swarm rig 0.04 ms (flow slice 0.81), life 0.01 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+1_still_2: FORCED at the start: health 100 and warmth 100; then NOT held. At (26.97, 13.10, -130.06), the ground 13.20, slope 0.0 deg, loose snow 0.14 m, water 0.00 m
+1_still_2: Alt+F5 at game 17.008: health 100.00, warmth 98.3, at (26.97, 13.10, -130.06); the save file 11:25:39
+1_still_2: Alt+F9 at game 19.009: health just before 100.00, warmth 95.4, at (26.97, 13.10, -130.06)
+1_still_2: 5 s AFTER THE LOAD (game 5.45 s): health 100.00 (lowest 100.00), before 100.00; warmth 87.4; at (26.97, 13.10, -130.06), 0.0 m from before the load, y over the ground -0.10; teleports 12 -> 13; MoveBody.Falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+1_still_2: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, 1_still_2, game 16.905] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, 1_still_2, game 19.059] ONE loaded (debug save)
+      [game log, 1_still_2, game 19.392] SWARM-SPIKE 951 ms frame 1424 t 19.4: swarm rig 0.04 ms (flow slice 0.81), life 0.02 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+1_still_3: FORCED at the start: health 100 and warmth 100; then NOT held. At (26.97, 13.10, -130.06), the ground 13.20, slope 0.0 deg, loose snow 0.14 m, water 0.00 m
+1_still_3: Alt+F5 at game 27.717: health 100.00, warmth 98.3, at (26.97, 13.10, -130.06); the save file 11:25:50
+1_still_3: Alt+F9 at game 29.724: health just before 100.00, warmth 95.3, at (26.97, 13.10, -130.06)
+1_still_3: 5 s AFTER THE LOAD (game 5.45 s): health 100.00 (lowest 100.00), before 100.00; warmth 87.0; at (26.97, 13.10, -130.06), 0.0 m from before the load, y over the ground -0.10; teleports 15 -> 16; MoveBody.Falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+1_still_3: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, 1_still_3, game 27.636] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, 1_still_3, game 29.764] ONE loaded (debug save)
+      [game log, 1_still_3, game 30.097] SWARM-SPIKE 987 ms frame 2298 t 30.1: swarm rig 0.04 ms (flow slice 0.81), life 0.01 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+2_walk_1: FORCED at the start: health 100 and warmth 100; then NOT held. At (26.97, 13.10, -130.06), the ground 13.20, slope 0.0 deg, loose snow 0.14 m, water 0.00 m
+2_walk_1: Alt+F5 at game 38.363: health 100.00, warmth 98.2, at (26.97, 13.10, -130.06); the save file 11:26:01
+2_walk_1: walked 20.2 m with W in 12.1 game s, to (26.97, 13.13, -109.88); health 100.00, warmth 79.3, falls 0
+2_walk_1: Alt+F9 at game 51.482: health just before 100.00, warmth 77.7, at (26.97, 13.13, -109.88)
+2_walk_1: 5 s AFTER THE LOAD (game 5.47 s): health 100.00 (lowest 100.00), before 100.00; warmth 69.2; at (26.97, 13.10, -130.06), 20.2 m from before the load, y over the ground -0.10; teleports 18 -> 19; MoveBody.Falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+2_walk_1: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, 2_walk_1, game 38.269] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, 2_walk_1, game 41.463] Reduced additional punctual light shadows resolution by 2 to make 6 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+      [game log, 2_walk_1, game 51.532] ONE loaded (debug save)
+      [game log, 2_walk_1, game 51.865] SWARM-SPIKE 942 ms frame 4027 t 51.9: swarm rig 0.85 ms (flow slice 0.80), life 0.01 ms, alive 0, gc0 +1, calls 0, refills 0, bites 0
+      [game log, 2_walk_1, game 51.865] Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+2_walk_2: FORCED at the start: health 100 and warmth 100; then NOT held. At (26.97, 13.10, -130.06), the ground 13.20, slope 0.0 deg, loose snow 0.14 m, water 0.00 m
+2_walk_2: Alt+F5 at game 60.117: health 100.00, warmth 98.2, at (26.97, 13.10, -130.06); the save file 11:26:24
+2_walk_2: walked 20.2 m with W in 12.1 game s, to (26.97, 13.13, -109.91); health 100.00, warmth 78.8, falls 0
+2_walk_2: Alt+F9 at game 73.231: health just before 100.00, warmth 77.2, at (26.97, 13.13, -109.91)
+2_walk_2: 5 s AFTER THE LOAD (game 5.49 s): health 100.00 (lowest 100.00), before 100.00; warmth 68.5; at (26.97, 13.10, -130.06), 20.2 m from before the load, y over the ground -0.10; teleports 21 -> 22; MoveBody.Falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+2_walk_2: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, 2_walk_2, game 60.037] ONE saved (debug, world): 589 KB, 12 pages
+      [game log, 2_walk_2, game 63.083] Reduced additional punctual light shadows resolution by 2 to make 6 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+      [game log, 2_walk_2, game 73.275] ONE loaded (debug save)
+      [game log, 2_walk_2, game 73.609] SWARM-SPIKE 963 ms frame 5871 t 73.6: swarm rig 0.85 ms (flow slice 0.80), life 0.02 ms, alive 0, gc0 +2, calls 0, refills 0, bites 0
+      [game log, 2_walk_2, game 73.609] Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+      [game log, 2_walk_2, game 75.089] CW-17 patrol: 3 of 3 on route A, 69 m from the wake spot, at 20:50, 75 s after waking
+2_walk_3: FORCED at the start: health 100 and warmth 100; then NOT held. At (26.97, 13.10, -130.06), the ground 13.20, slope 0.0 deg, loose snow 0.14 m, water 0.00 m
+2_walk_3: Alt+F5 at game 81.910: health 100.00, warmth 98.2, at (26.97, 13.10, -130.06); the save file 11:26:46
+2_walk_3: walked 20.2 m with W in 12.1 game s, to (26.97, 13.13, -109.90); health 100.00, warmth 78.3, falls 0
+2_walk_3: Alt+F9 at game 95.035: health just before 100.00, warmth 76.7, at (26.97, 13.13, -109.90)
+2_walk_3: 5 s AFTER THE LOAD (game 5.46 s): health 100.00 (lowest 100.00), before 100.00; warmth 67.8; at (26.97, 13.10, -130.06), 20.2 m from before the load, y over the ground -0.10; teleports 24 -> 25; MoveBody.Falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+2_walk_3: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, 2_walk_3, game 81.830] ONE saved (debug, world): 641 KB, 13 pages
+      [game log, 2_walk_3, game 84.732] Reduced additional punctual light shadows resolution by 2 to make 6 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+      [game log, 2_walk_3, game 95.080] ONE loaded (debug save)
+      [game log, 2_walk_3, game 95.413] SWARM-SPIKE 1023 ms frame 7658 t 95.4: swarm rig 0.08 ms (flow slice 0.81), life 0.02 ms, alive 3, gc0 +1, calls 0, refills 0, bites 0
+      [game log, 2_walk_3, game 95.413] Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+deep loose snow: (-47.0, -168.1), loose 0.21 m, slope 2.9 deg; placed there (FORCED), facing north
+3_deep_still: FORCED at the start: health 100 and warmth 100; then NOT held. At (-47.03, 9.52, -168.06), the ground 9.68, slope 2.9 deg, loose snow 0.21 m, water 0.00 m
+3_deep_still: Alt+F5 at game 103.958: health 100.00, warmth 98.1, at (-47.03, 9.52, -168.06); the save file 11:27:09
+3_deep_still: Alt+F9 at game 105.968: health just before 100.00, warmth 94.8, at (-47.03, 9.52, -168.06)
+3_deep_still: 5 s AFTER THE LOAD (game 5.46 s): health 100.00 (lowest 100.00), before 100.00; warmth 85.7; at (-47.03, 9.52, -168.06), 0.0 m from before the load, y over the ground -0.16; teleports 27 -> 28; MoveBody.Falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+3_deep_still: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, 3_deep_still, game 103.857] ONE saved (debug, world): 644 KB, 13 pages
+      [game log, 3_deep_still, game 106.011] ONE loaded (debug save)
+      [game log, 3_deep_still, game 106.344] SWARM-SPIKE 1046 ms frame 8509 t 106.3: swarm rig 0.09 ms (flow slice 0.81), life 0.03 ms, alive 3, gc0 +1, calls 0, refills 0, bites 0
+3_deep_walk: FORCED at the start: health 100 and warmth 100; then NOT held. At (-47.03, 9.52, -168.06), the ground 9.68, slope 2.9 deg, loose snow 0.21 m, water 0.00 m
+3_deep_walk: Alt+F5 at game 114.609: health 100.00, warmth 98.1, at (-47.03, 9.52, -168.06); the save file 11:27:20
+3_deep_walk: walked 20.1 m with W in 14.2 game s, to (-47.03, 10.91, -147.95); health 100.00, warmth 73.8, falls 0
+3_deep_walk: Alt+F9 at game 129.828: health just before 100.00, warmth 72.1, at (-47.03, 10.91, -147.95)
+3_deep_walk: 5 s AFTER THE LOAD (game 5.47 s): health 100.00 (lowest 100.00), before 100.00; warmth 62.9; at (-47.03, 9.52, -168.06), 20.2 m from before the load, y over the ground -0.16; teleports 30 -> 31; MoveBody.Falls 0 -> 0, LastDropM 0.00, LastFallHurt 0.00
+3_deep_walk: health changes over the whole try (0), with the game's log lines while it ran:
+      [game log, 3_deep_walk, game 114.511] ONE saved (debug, world): 644 KB, 13 pages
+      [game log, 3_deep_walk, game 129.879] ONE loaded (debug save)
+      [game log, 3_deep_walk, game 130.212] SWARM-SPIKE 1023 ms frame 10484 t 130.2: swarm rig 0.89 ms (flow slice 0.80), life 0.04 ms, alive 3, gc0 +1, calls 0, refills 0, bites 0
+errors logged 0
+RESULT health after a load, seed 1: done; game 3c907c0f7
