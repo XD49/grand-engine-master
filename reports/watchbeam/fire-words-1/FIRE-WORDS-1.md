@@ -300,6 +300,35 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    - What they guard against is one fire, the slope fire, and only with dawn 700 s or more off (none short at 600 s).
    - "The sticks burn" is still the first 330 s, so "to about 5 min" is mostly that number. The next runs write the game's own test at each count.
 
+   **A NARROWER "TOO SOON"? (the Lead 12-27: work it out, do not build; `facts/narrow.py`, `facts/narrow.txt`.)** His condition: wrong yes 0, and "too soon" only on the slope
+   fire. **Neither does it, so the wide one stays until he rules.** Same 20 calm fires, dawn at one fixed moment, flat 15 s margin; "shows in" = of 20 fires, in brackets how many
+   of those lasted till that dawn:
+
+   | the second count is asked | 600 s: wrong yes / wrong no | shows in | 1800 s: wrong yes / wrong no | shows in |
+   |---|---|---|---|---|
+   | always while sticks burn (as built) | 0 / 107 | 14 (14) | 0 / 11 | 15 (14) |
+   | **ground over 10, 15 or 17 degrees** | 0 / 107 | **3 (3)** | **0 / 11** | **4 (3)** |
+   | ground over 5 degrees | 0 / 107 | 3 (3) | 0 / 11 | 5 (4) |
+   | ground over 18 degrees or more | 0 / 99 | 2 (2) | 60, the slope fire / 11 | 3 (3) |
+   | a log has moved 2 cm or more | 0 / 107 | 13 (13) | 5 / 11 | 14 (13) |
+   | a log has moved 5 cm or more | 0 / 107 | 10 (10) | 5 / 11 | 11 (10) |
+   | a log has moved 10 cm or more | 0 / 107 | 5 (5) | 13 / 11 | 7 (6) |
+   | a log has moved 15 cm or more | 0 / 99 | 3 (3) | 60 / 11 | 5 (5) |
+   | never | 0 / 99 | 0 | 60 / 11 | 0 |
+
+   Wrong no is of 1654 counts at 600 s and of 2146 at 1800 s.
+   - **By the slope: the wrong yes stays 0 and "too soon" goes from 14 fires to 3 at nightfall.** But not only on the slope fire: also on two at 600 s and three at 1800 s that lay on steeper ground
+     and lasted. The slope fire (17.3 degrees) is not the steepest: eight fires lay on sloping ground, 9.9 to 76 degrees, and four lay steeper than it and lasted 40 min.
+   - **By the move: never 0 at 1800 s.** The slope fire says yes from 19 s on and its log first moves at 33 s: a move comes too late to warn.
+   - Slope over 10 degrees at other dawns, 450 to 1500 s: wrong yes 0 at each (`narrow.txt`).
+
+   **Weak points.**
+   - **The limit is drawn from one fire.** 17 degrees catches it and 18 does not. 10 is a guess with room, not a measured limit.
+   - **On flat ground there would be no guard at all.** None of the 12 flat fires here said a wrong yes; before the log mend fires on flat ground did go out early. Wind, four logs and the 47 cm fire are not in these numbers.
+   - The slope is the gate's own: the most the ground falls over 1 m through the fire. Above 45 degrees it is a step or a rock, not a slope. The game would have to ask the ground itself; not built, cost not known.
+   - The moves are only those over 2 cm in one second, from 4 s after the laying. A slow creep is missed, a to and fro counts twice.
+   - Still: sticks taken as the first 330 s, calm fires only, nothing run in Unity.
+
    **IS THE GUARD STILL NEEDED? (Lead: "measure again how often A's gloomy five minutes are wrong"; `facts/guard_worked_out.txt`.)** A = no "Lasts the night" while the sticks under the logs burn (330 s), then only if the count also holds with the logs 12 cm apart. Worked out from the 20 fires with the mend, not built. A yes here is the count x 0.92 against dawn plus 15 s.
 
    | dawn in | plain count: wrong yes / wrong no | A: wrong yes / wrong no in the first 330 s |
