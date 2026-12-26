@@ -108,10 +108,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ===== 4. a stick in the hand beside the burning fire =====
             {
                 foreach (var p in W.W.Pieces.ToList()) if (p.Kind == "twig" && Flat(p.Mid - slCF.FireSpot).magnitude < 1.2f) W.W.Light(p, p.A, false); yield return Seconds(4f);
-                var a = slCF.FireSpot + fwd * 1.6f + right * 0.3f; a.y = G(a); var h = W.W.MakeOf("stick", 2.5f, 0.8f, W.startWet, a - right * 0.4f, a + right * 0.4f); W.W.Pieces.Add(h); W.PlaceAt(h, a, right); yield return Seconds(0.7f);
+                
                 // the fire lies between him and the core: he stands beside it, both in the aim
                 float best = -1f; Vector3 fireAt = slCF.FireSpot; for (int i = 0; i < 1; i++) best = Flat(fireAt - core).magnitude; Say($"  4: the fire spot is {best:0.0} m from the core; he may take it from {slCF.settings.takeM:0.0} m");
-                float edge = 2.72f - Flat(slCF.Front - core).magnitude; yield return StandCF(0f, edge, fireAt - fwd * 0.45f); if (W.Live == null) { bool got = W.TakeIntoHand(h); Say($"  4: FORCED: the stick put into his hand by the gate: {got}"); } yield return Seconds(1f);
+                float edge = 2.72f - Flat(slCF.Front - core).magnitude; yield return StandCF(0f, edge, fireAt - fwd * 0.45f);
                 // where he can stand and look so that the fire and the core are both in his aim (the game's own two rules): looked for, by the mouse
                 bool FireAim() => W.W.Pits.Pits.Any(q => q.Live && W.AimedAtPit(q.At, q.R + W.PitPullM)); float dg4 = 0f, ed4 = edge, to4 = 0.45f; bool both = false; string tried = ""; ClaimCF(true); FreshCF();
                 foreach (float dg in new[] { 0f, 20f, -20f, 35f, -35f }) { foreach (float to in new[] { 0.3f, 0.7f, 1.1f, 1.5f, 2.0f })
@@ -121,10 +121,13 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Say($"  4: looked for a stand and an aim with both in it (degrees off the front / m past the fire):{tried}"); Check22(both, "4: there is a place where the fire and the core are both in his aim");
                 foreach (bool on in new[] { true, false })
                 {
-                    ClaimCF(on); FreshCF(); var look = fireAt - fwd * to4; look.y = G(look); yield return StandCF(dg4, ed4, look); string b0 = BagCF(); int ref0 = W.DipRefused; int burn = W.W.Pieces.Count(p => p.AnyBurning && Flat(p.Mid - fireAt).magnitude < 1.2f);
+                    ClaimCF(on); FreshCF(); var look = fireAt - fwd * to4; look.y = G(look); if (W.Live != null) { var l = W.Live; W.PutAway(l); W.W.Pieces.Remove(l); }
+                    // a new cold stick for each hold: one that has caught is refused, not dipped, and would prove nothing
+                    yield return StandCF(dg4, ed4, look); var a = T.Player.transform.position + right * 0.8f + fwd * 0.6f; a.y = G(a); var h = W.W.MakeOf("stick", 2.5f, 0.8f, W.startWet, a - right * 0.4f, a + right * 0.4f); W.W.Pieces.Add(h); W.PlaceAt(h, a, right); yield return Seconds(0.3f); bool got = W.TakeIntoHand(h); Say($"  4: FORCED: a new stick put into his hand by the gate: {got}"); yield return Seconds(0.8f);
+                    yield return GateInput.LookAt(T.Camera, look, 1f, 200); yield return Seconds(0.2f); bool hot0 = W.Live != null && W.Live.AnyHot; string b0 = BagCF(); int ref0 = W.DipRefused; int burn = W.W.Pieces.Count(p => p.AnyBurning && Flat(p.Mid - fireAt).magnitude < 1.2f);
                     if (on) { See32("4_held_stick_before"); yield return null; } yield return HoldCF(3f);
-                    Say($"  4 {(on ? "claim on" : "CLAIM OFF")}: in the hand {(W.Live != null ? W.Live.Name : "nothing")}, burning pieces at the fire {burn}; dips refused {W.DipRefused - ref0}, he is {Flat(T.Player.transform.position - core).magnitude:0.00} m from the core, the core aimed {aimedCF}; before [{promptFirstCF}]; {ToldCF()}");
-                    if (on) { Check22(W.Live != null && burn > 0 && aimedCF && promptFirstCF == AskCF, "4: a stick in the hand, the fire burning, the core aimed, the prompt is the core's"); Check22(tookCF > 0f && !dipCF && b0 == BagCF() && wordsCF.Count == 0 && W.DipRefused == ref0, "4: a held stick beside the fire: only the core is taken, the stick is not dipped"); }
+                    Say($"  4 {(on ? "claim on" : "CLAIM OFF")}: in the hand {(W.Live != null ? W.Live.Name : "nothing")}, {(hot0 ? "HOT" : "cold")} before the hold and {(W.Live != null && W.Live.AnyHot ? "HOT" : "cold")} after, burning pieces at the fire {burn}; dips refused {W.DipRefused - ref0}, he is {Flat(T.Player.transform.position - core).magnitude:0.00} m from the core, the core aimed {aimedCF}; before [{promptFirstCF}]; {ToldCF()}");
+                    if (on) { Check22(W.Live != null && !hot0 && FireAim() && burn > 0 && aimedCF && promptFirstCF == AskCF, "4: a cold stick in the hand, the burning fire and the core both in the aim, the prompt is the core's"); Check22(tookCF > 0f && !dipCF && b0 == BagCF() && wordsCF.Count == 0 && W.DipRefused == ref0, "4: a held stick beside the fire: only the core is taken, the stick is not dipped"); }
                     else Check22(dipCF, "4: the claim off: the same hold dips the stick into the fire (the check can fail)");
                 }
                 W.DipStop(); if (W.Live != null) { var l = W.Live; W.PutAway(l); W.W.Pieces.Remove(l); }
