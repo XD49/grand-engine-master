@@ -167,14 +167,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 // B: far wood, no machine near
                 var axe = Object.FindAnyObjectByType<WoodAxe>(); me = Me76; WoodAxe.Standing far = null; float fd = 1e9f;
-                if (axe) foreach (var t in axe.Trees) { if (t == null || !t.Go || t.Falling) continue; float m = new Vector2(t.At.x - me.x, t.At.z - me.z).magnitude; if (m >= 4f && m < fd) { fd = m; far = t; } }
+                if (axe) foreach (var t in axe.Trees) { if (t == null || !t.Go || t.Falling) continue; float m = new Vector2(t.At.x - me.x, t.At.z - me.z).magnitude; if (m >= 3f && m < fd) { fd = m; far = t; } }
                 if (far == null) Say("  B: no standing tree at all: not run");
                 else
                 {
-                    if (fd > 25f) { var off = new Vector3(me.x - far.At.x, 0f, me.z - far.At.z).normalized; var at = far.At + off * 12f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
-                        Say($"  B: the nearest standing tree is {fd:0.0} m away: FORCED: placed 12 m from it, facing it"); yield return Place76(at, yaw); me = Me76; fd = new Vector2(far.At.x - me.x, far.At.z - me.z).magnitude; }
-                    Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 3 m up");
-                    yield return Aim76(far.At + Vector3.up * 3f); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
+                    if (fd > 6.5f) { var off = new Vector3(me.x - far.At.x, 0f, me.z - far.At.z).normalized; var at = far.At + off * 6f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
+                        Say($"  B: the nearest standing tree is {fd:0.0} m away: FORCED: placed 6 m from it, facing it"); yield return Place76(at, yaw); me = Me76; fd = new Vector2(far.At.x - me.x, far.At.z - me.z).magnitude; }
+                    Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 1.8 m up");
+                    yield return Aim76(far.At + Vector3.up * 1.8f); Say($"  B: the aim {aimNote76}"); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
                     yield return Snap55("B_far_wood", $"B: {Cross76()}");
                 }
                 // C and D: machines
