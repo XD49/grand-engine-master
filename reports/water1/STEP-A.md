@@ -93,7 +93,7 @@ Run on 26 December, new code **37435edc8** first, then the old code **3c907c0f7*
 | Gate | New code | Old code | Said plainly |
 |---|---|---|---|
 | Core, Move, Rig, body tests | 147 of 147 pass | 146 of 146 pass | The one more is the water's level test, `WindowShiftTests.WaterLevelIsTheOpenWaters`: it ran and passed. `APassIsSpreadOverFramesInsideTheBudget`, red in two earlier runs, passed in both of these |
-| Legs (`HudGate.Legs`), three runs each | ends by itself, 0 errors, three times | twice the same; **the third run timed out at 3000 s before p23** | Some slopes end differently from run to run on both. No low end came back on the new code. See below |
+| Legs (`HudGate.Legs`), three runs each | ends by itself, 0 errors, three times | twice the same; **the third run timed out at 3000 s before p23** | Some slopes end differently from run to run on both. No low end stands in all three new runs; p03 "on" ends at 2.65 m in two of them, and in two old runs. See below |
 | Ice pad (`IceGate`) | 42 lines ok, none red, 0 errors | the same | The swarm's numbers differ from run to run |
 | Trail | 20 lines ok, 0 errors | the same | |
 | Free climb | **did not finish**: my limit of 3300 s | **did not finish**: the same limit | The first 700 lines have the same outcomes on both; the measured numbers differ by a little, and so does which limb it names as worst off the rock. What comes after them is not compared |
@@ -126,8 +126,9 @@ The other lines (of all 70) whose height differs by more than 15 cm or whose end
 
 - **p13 "on" does not stop only on the new code:** it goes over the crest in new 2 and new 3. It stopped once in six runs, and that run was on the new code. Why it stopped that once is not known.
 - The same code ends the same slope low in one run and high in the next, on both commits. p22 and p24 have low ends on the old code too. p13, p16, p19 and the wheel have theirs in new 1 only, and p01 "on" in new 2 only.
-- Three runs each cannot show that the chance of a low end is the same on both. They show that no low end is steady.
-- Old 3 ran slowly and hit the gate's own 3000 s limit, so p23 and p24 are missing there. It was not run again.
+- Three runs each cannot show that the chance of a low end is the same on both. They show that no low end stands in every run of the new code.
+- Five of the six low slopes and the wheel line all sit in new run 1: something about that run may have differed; what is not known.
+- Old 3 ran slowly and hit the gate's own 3000 s limit, so its log ends "GATE FAILED" with the timeout as the only line, and four lines are missing: p23 and p24, off and on. It was not run again.
 - "GATE PASSED" in these logs does not judge the slopes; the comparison above is made by hand from the "he went up" lines. The knee and toe lines were not compared.
 - Read from the code only, not tested: on dry ground step A changes nothing in the walk or the climb.
 - Full gate lines: `stepA/old/legs_37435edc8.txt`, `_run2`, `_run3` and `legs_3c907c0f7.txt`, `_run2`, `_run3`.
