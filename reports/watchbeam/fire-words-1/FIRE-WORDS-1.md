@@ -31,7 +31,28 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    likely): the game counts again about every second on the wood as it lies. At 03:41 and 04:05 the pile already had 2 pieces, and the fresh
    counts still said 109 and 91 s. Then, within about 3 seconds, all flames went out, the pile went from 2 pieces to 1 and from 2.33 to
    1.44 kW. What put them out the log does not show (`walk_night_2.txt`).
-   **No test or gate covers a small fire yet.** A gate for 1, 2 and 4 sticks and a log with sticks is written, not run.
+   **Small-fires gate, run 2 (0872d3006, wood x3, `small_fires_run2.txt`, one run, red): the count leaves out the falling snow.** Flames after the feeding, in s; the third column
+   burns the same copy again with the snow that fell and nothing else changed:
+
+   | 6 m/s and 3 cm/h of snow | real | the count | the count + falling snow |
+   |---|---|---|---|
+   | a log and 2 sticks, fresh fire | 313 | 502 | 306 |
+   | 1 stick, old fire | 94 | 153 | 96 |
+   | a log and 2 sticks, old fire | 300 | 432 | 302 |
+   | 2 sticks, old fire | 168 | 188 | 174 |
+   | the other four | 151 to 176 | 164 to 177 | the same as the count |
+
+   Snow landing on burning wood costs it heat, and a weak flame drops to embers. The wood was not buried: no snow lay over it, so my earlier guess (snow over the last stick) is wrong here.
+   Limits: the gate burns in the open, so this is **not proof for the hull fire of the walk**, which may stand under a roof; the three night walks decide that. The count takes
+   the snow that falls now; if snow starts later the count will still be too long.
+   In dry air and without joining all 14 counts that could be compared came right with the share (4 % too long to 11 % too short); without the share (0.92) a log and 2 sticks came out
+   14 % and 9 % too long, because the wood moves (replayed with its real movement: right).
+   Two other faults in the same run:
+   (a) **it counts a neighbour fire's flames.** Joined round, 4 sticks: 47 s after the first count it said 472 s, real 242 s. From then on the copy held 4 to 5 pieces, the fire 3. The copy takes
+   all hot wood within the fire's radius + 1.5 m, and the count ends at the last flame of any of it. The gate's fires lie 3 m apart, so this is easier there than in play.
+   (b) 1 stick on an old fire in 6 m/s: 10 of 178 later counts too long, the worst 61 s for 38 s. A lone stick at about 1.5 kW near the edge of being blown out; not explained further.
+   Not measured: a log and 2 sticks on an old fire in 6 m/s (the fed wood went out after 7 s; the gate asks for a count by then).
+   My stand-ins in this gate: later counts are read only while something flames, and errors under 10 s are let go. Run 1 (x1) only clears fires that could not join.
 2. **A sixth burn can break the numbers.** 0.92 and 35 % are the Lead's stand-ins, fitted to five burns. The cause is logs that move as they
    burn, which the count cannot know ahead. Five new runs with these numbers are queued; they are the proof, not the five below.
 3. **It may say "Will not last the night" at a fire that just lasts.** Four of the five burns held longer than the count, by 18 to 34 %.
