@@ -27,7 +27,7 @@ namespace GE.Survival.FireScene.Tests
                     else if (night[i]) { kind[i] = st.nightKind; wind[i] = Mathf.Lerp(st.duskWindMs, st.nightWindMs, Mathf.Clamp01((into[i] - st.duskCalmMin * 60f) / Mathf.Max(1f, st.windRiseS))); blizzard++; }
                     fall[i] = kind[i] == m.kind ? m.fallCmH : kind[i] == st.nightKind ? st.nightFallCmH : 0f;
                 }
-                Assert.Greater(blizzard, 60, "no night in this stretch: the case proves nothing"); int asked = 0, off = 0; float worst = 0f;
+                Assert.Greater(blizzard, 10, "no night in this stretch: the case proves nothing"); int asked = 0, off = 0; float worst = 0f;
                 for (int a = 0; a < n; a += 20) for (int b = a; b < n; b++)
                 {
                     NightScene.RuleAt(st, cs, Mathf.Repeat(from + a * scale, cyc), scale, night[a], into[a], b - a, out var k, out float w, out float f); asked++;
@@ -43,19 +43,24 @@ namespace GE.Survival.FireScene.Tests
 
         // a small fire in a calm that turns to snow after 40 s: the count, made in the calm, against the fire that burns through it
         [Test]
-        public void TheCountBurnsThroughTheWeatherToCome([Values(3f, 5f)] float kw)
+        public void TheCountBurnsThroughTheWeatherToCome()
         {
-            var go = new GameObject("fire words"); go.SetActive(false);
-            try
+            const float Dt = 0.1f; float most = 0f;
+            foreach (int n in new[] { 1, 2, 3, 4, 6 })
             {
-                const float Dt = 0.1f; var rig = go.AddComponent<WoodFireRig>(); var w = FireWordsTests.Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); FireWordsTests.Down(w, kw);
-                float Count(ITonightWeather sky) { rig.Tonight = sky; var sim = rig.LastStart(FireWordsTests.Big(w), 0f, 7200f, "test", true); sim.StepS = Dt; rig.LastRun(sim, float.MaxValue); return sim.FlameS; }
-                var turns = new Turns { At = 40f, Fall = 9f }; float calm = Count(null), knows = Count(turns), unknown = Count(new Turns { At = 0f, Fall = 9f, Known = false });
-                float t = 0f, last = 0f; while (t < last + 30f && t < 7200f) { w.Step(Dt, Vector2.zero, 0f, t >= turns.At ? turns.Fall : 0f); t += Dt; foreach (var p in w.Pieces) if (p.AnyBurning) { last = t; break; } }
-                Debug.Log($"FIREWORDS snow in 40 s on {kw} kW: the count of now {calm:0.0} s, the count that knows it {knows:0.0} s; the fire {last:0.0} s");
-                Assert.AreEqual(last, knows, 1f, "the count through the coming snow against the fire"); Assert.Greater(calm, knows + 5f, "the snow makes no difference here: the case proves nothing"); Assert.AreEqual(calm, unknown, 0.01f, "not known ahead: the weather of now");
+                var go = new GameObject("fire words"); go.SetActive(false);
+                try
+                {
+                    var rig = go.AddComponent<WoodFireRig>(); var w = FireWordsTests.AllAlight(n); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Assert.IsNotNull(FireWordsTests.Big(w), $"{n} branches: no fire");
+                    float Count(ITonightWeather sky) { rig.Tonight = sky; var sim = rig.LastStart(FireWordsTests.Big(w), 0f, 7200f, "test", true); sim.StepS = Dt; rig.LastRun(sim, float.MaxValue); return sim.FlameS; }
+                    var turns = new Turns { At = 40f, Fall = 9f }; float calm = Count(null), knows = Count(turns), unknown = Count(new Turns { At = 0f, Fall = 9f, Known = false });
+                    float t = 0f, last = 0f; while (t < last + 30f && t < 7200f) { w.Step(Dt, Vector2.zero, 0f, t >= turns.At ? turns.Fall : 0f); t += Dt; foreach (var p in w.Pieces) if (p.AnyBurning) { last = t; break; } }
+                    Debug.Log($"FIREWORDS snow in 40 s on {n} branches alight: the count of now {calm:0.0} s, the count that knows it {knows:0.0} s; the fire {last:0.0} s"); most = Mathf.Max(most, calm - knows);
+                    Assert.AreEqual(last, knows, 1f, $"{n} branches: the count through the coming snow against the fire"); Assert.AreEqual(calm, unknown, 0.01f, "not known ahead: the weather of now");
+                }
+                finally { UnityEngine.Object.DestroyImmediate(go); }
             }
-            finally { UnityEngine.Object.DestroyImmediate(go); }
+            Assert.Greater(most, 5f, "the snow makes no difference to any of them: the case proves nothing");
         }
     }
 }

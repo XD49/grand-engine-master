@@ -20,6 +20,12 @@ namespace GE.Survival.FireScene.Tests
             w.Pieces.Add(w.Make("branch", 0.1f, new Vector3(-0.1f, 0.1f, -0.2f), new Vector3(0.3f, 0.1f, 0.7f)));
             w.Light(w.Pieces[0], w.Pieces[0].Mid, true); return w;
         }
+        // a pile of this many branches, all of it alight: no cold wood that could catch later, and it only burns down
+        internal static WoodFire AllAlight(int n)
+        {
+            var w = new WoodFire(null); for (int k = 0; k < n; k++) { var d = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.right * 0.3f; w.Pieces.Add(w.Make("branch", 0.1f, Vector3.up * (0.02f + 0.04f * k) - d, Vector3.up * (0.02f + 0.04f * k) + d)); }
+            foreach (var p in w.Pieces) for (int i = 0; i < p.S.Length; i++) { p.S[i].S = SegState.Burning; p.S[i].Heat = 1f; p.S[i].Water = 0f; p.S[i].Charred = true; } w.Step(Dt, Vector2.zero, 0f); return w;
+        }
         internal static WoodGroup Big(WoodFire w) { WoodGroup b = null; foreach (var g in w.Groups) if (!g.Held && (b == null || g.Kw > b.Kw)) b = g; return b; }
         static float Kw(WoodFire w) { float k = 0f; foreach (var g in w.Groups) k += g.Kw; return k; }
         // burnt until it has been over 2 kW and is down to this
@@ -153,20 +159,24 @@ namespace GE.Survival.FireScene.Tests
 
         // Lead 12-26: the snow that falls now is in the count. A small fire in snowfall against its count, and the same under a roof
         [Test]
-        public void FallingSnowIsInTheCountAndARoofKeepsItOut([Values(2f, 3f, 5f)] float kw)
+        public void FallingSnowIsInTheCountAndARoofKeepsItOut()
         {
-            var go = new GameObject("fire words"); go.SetActive(false);
-            try
+            const float Fall = 9f; float most = 0f; // 3 cm/h x burnSpeed 3, as the fire's step has it over a snow ground
+            foreach (int n in new[] { 1, 2, 3, 4, 6 })
             {
-                const float Fall = 9f; // 3 cm/h x burnSpeed 3, as the fire's step has it over a snow ground
-                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, kw);
-                float dry = rig.LastWhole(Big(w), 0f, 7200f, Dt).FlameS; rig.TonightFallCmH = () => Fall; float snow = rig.LastWhole(Big(w), 0f, 7200f, Dt).FlameS;
-                w.Roofs.Add(new Bounds(Vector3.zero, Vector3.one * 6f)); float roofed = rig.LastWhole(Big(w), 0f, 7200f, Dt).FlameS; w.Roofs.Clear();
-                float t = 0f, last = 0f; while (t < last + 30f && t < 7200f) { w.Step(Dt, Vector2.zero, 0f, Fall); t += Dt; foreach (var p in w.Pieces) if (p.AnyBurning) { last = t; break; } }
-                Debug.Log($"FIREWORDS snowfall on {kw} kW: the count dry {dry:0.0} s, in the snow {snow:0.0} s, under a roof {roofed:0.0} s; the fire in the snow {last:0.0} s");
-                Assert.AreEqual(last, snow, 1f, "the count in the snow against the fire"); Assert.AreEqual(dry, roofed, 0.01f, "under a roof the snow must not count"); Assert.Greater(dry, snow + 5f, "the snow makes no difference here: the case proves nothing");
+                var go = new GameObject("fire words"); go.SetActive(false);
+                try
+                {
+                    var rig = go.AddComponent<WoodFireRig>(); var w = AllAlight(n); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Assert.IsNotNull(Big(w), $"{n} branches: no fire");
+                    float dry = rig.LastWhole(Big(w), 0f, 7200f, Dt).FlameS; rig.TonightFallCmH = () => Fall; float snow = rig.LastWhole(Big(w), 0f, 7200f, Dt).FlameS;
+                    w.Roofs.Add(new Bounds(Vector3.zero, Vector3.one * 6f)); float roofed = rig.LastWhole(Big(w), 0f, 7200f, Dt).FlameS; w.Roofs.Clear();
+                    float t = 0f, last = 0f; while (t < last + 30f && t < 7200f) { w.Step(Dt, Vector2.zero, 0f, Fall); t += Dt; foreach (var p in w.Pieces) if (p.AnyBurning) { last = t; break; } }
+                    Debug.Log($"FIREWORDS snowfall on {n} branches alight: the count dry {dry:0.0} s, in the snow {snow:0.0} s, under a roof {roofed:0.0} s; the fire in the snow {last:0.0} s"); most = Mathf.Max(most, dry - snow);
+                    Assert.AreEqual(last, snow, 1f, $"{n} branches: the count in the snow against the fire"); Assert.AreEqual(dry, roofed, 0.01f, $"{n} branches: under a roof the snow must not count");
+                }
+                finally { Object.DestroyImmediate(go); }
             }
-            finally { Object.DestroyImmediate(go); }
+            Assert.Greater(most, 5f, "the snow makes no difference to any of them: the case proves nothing");
         }
 
         // Lead 12-26: a second fire close by, not linked to this one, burns longer: it does not lengthen this one's count
@@ -195,11 +205,11 @@ namespace GE.Survival.FireScene.Tests
             var go = new GameObject("fire words"); go.SetActive(false);
             try
             {
-                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, 0.3f); var here = Big(w).At; var there = here + new Vector3(-1.5f, 0f, 0f);
+                var rig = go.AddComponent<WoodFireRig>(); var w = Fire(); typeof(WoodFireRig).GetProperty("W").SetValue(rig, w); Down(w, 0.3f); var here = Big(w).At; var there = here + new Vector3(-1.2f, 0f, 0f);
                 for (int k = 0; k < 4; k++) { var d = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.right * 0.3f; var p = w.Make("branch", 0.1f, there + Vector3.up * (0.02f + 0.04f * k) - d, there + Vector3.up * (0.02f + 0.04f * k) + d); for (int i = 0; i < p.S.Length; i++) { p.S[i].S = SegState.Burning; p.S[i].Heat = 1f; p.S[i].Water = 0f; p.S[i].Charred = true; } w.Pieces.Add(p); }
                 var cold = w.Make("branch", 0.1f, there + new Vector3(0f, 0.2f, -0.3f), there + new Vector3(0f, 0.2f, 0.3f)); w.Pieces.Add(cold); w.Step(1e-4f, Vector2.zero, 0f);
                 WoodGroup mine = null; foreach (var g in w.Groups) if (!g.Held && (mine == null || (g.At - here).sqrMagnitude < (mine.At - here).sqrMagnitude)) mine = g;
-                Assert.IsTrue(WoodFireRig.LastEmbers(mine, rig.Last), "not embers: the case proves nothing"); var sim = rig.LastWhole(mine, 0f, 7200f); var twin = sim.F.Pieces.Find(p => p.Id == cold.Id);
+                Assert.That(w.Groups.Count, Is.GreaterThan(1), "the test's fires are one fire"); Assert.IsTrue(WoodFireRig.LastEmbers(mine, rig.Last), "not embers: the case proves nothing"); var sim = rig.LastWhole(mine, 0f, 7200f); var twin = sim.F.Pieces.Find(p => p.Id == cold.Id);
                 string says = WoodFireRig.LastWordsOf(sim, false, rig.Last); Debug.Log($"FIREWORDS embers beside a fire with a cold branch on it: it says '{says}'; the branch is in the copy {twin != null}, caught there {twin != null && twin.S[0].Charred}, told as the neighbour's {sim.Others != null && sim.Others.Contains(cold.Id)}");
                 Assert.IsNotNull(twin, "the branch is not in the copy: the case proves nothing"); Assert.IsTrue(System.Array.Exists(twin.S, s => s.Charred), "the neighbour did not light it: the case proves nothing"); Assert.AreEqual(rig.Last.embers, says);
             }

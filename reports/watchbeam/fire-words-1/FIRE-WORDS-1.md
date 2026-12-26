@@ -83,6 +83,18 @@ The words show only behind F12. This page replaces the one the Checker read at 8
      the day burn ends on one branch alone, the third burn has two. Not proved either. The two are judged apart in the new walks; the mend may leave the day burn as it is.
    - **What the snow takes** (worked out from the logs with the fire's own formula): blizzard 0.27 kW of 4.04 kW, 7 %, at most 0.66 kW; by day 0.02 of 1.75 kW, 1 %. The same in all three walks. No part was ever under a roof.
    - The logs here have every second's line and every count; the wood part by part only each fifth second.
+   **Small fires, run 3, with the two mends (32bc80fab, x3; `facts/small_fires_run3.txt`): the gate still FAILS, 4 failed checks in 3 cases (run 2: 12 in 9).** Not the same fires as run 2: every run builds and feeds its own.
+   | still red | said / real | cause |
+   |---|---|---|
+   | wind 6, a log and 2 sticks on a fresh fire | first count 546 / 479 s, 14 % too long; 101 of 479 later counts | the wood moves as it burns: the same count with the wood moved as it really moved gives 478, without 595. New in this run |
+   | wind 6, 1 stick on an old fire | 11 of 174 later counts, worst 76 / 35 s | known and left open (Lead) |
+   | wind 6 and snow, a log and 2 sticks on an old fire | 1 of 259 later counts, worst 272 / 249 s | each piece's own shelter and the wood's movement together: 253; neither alone |
+   - **What the mends did,** same fires, real / count now / count as it was: in the snow 4 sticks fresh 167 / 168 / 338, log and 2 fresh 263 / 263 / 381, 1 stick old 110 / 110 / 143, 2 sticks old 178 / 163 / 188, log and 2 old
+     258 / 287 / 453. The old count lacks both mends, so these pairs do not say which of the two did it. Without snow, by a neighbour: 4 sticks old 305 / 304 / 323.
+   - 2 sticks on a fresh fire in the snow (run 2: 42 of 173 too long): 0 of 180 now. One run, not shown to be gone.
+   **Fire tests at 32bc80fab: 208 of 215 passed, 7 FAILED (`facts/fire_tests_32bc80fab.txt`).** One is the crib on seed 1, known. The six others are new tests of mine whose set-up was wrong, so **falling snow, the weather ahead and the
+   cold branch by a neighbour are not proved by unit tests yet**: the 5 kW fire was still growing with cold wood in it that caught later (count 24 s, fire 233 s: what the ruling "only hot wood counts" gives), the 2 kW one had no
+   flame left, 3 kW burnt out before the snow came, at clock x3 the blizzard is shorter than the test asked for, and the cold branch lay too far off to be in the copy. Now they burn piles that are all alight, 1 to 6 branches. Compiled, not run.
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
    by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
    A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
