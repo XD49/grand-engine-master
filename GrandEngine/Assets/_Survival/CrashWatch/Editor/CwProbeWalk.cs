@@ -45,6 +45,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; float d = Flat(rig.Pos[k] - me).magnitude; if (d < bd) { bd = d; best = k; } }
             return best;
         }
+        // -cwIceKnown (ICE-CRACK-1): he goes round ice that would break, as one who has learned where it is thin; without it he walks onto it, as on his first time
+        static bool IceKnown30 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwIceKnown") >= 0;
+        static void Ice30() { Say($"  thin ice {(IceKnown30 ? "KNOWN: he goes round ice under the breaking thickness" : "not known: he walks straight onto it")}: creaked {(BreaksSw >= 0 && iceSw ? iceSw.Creaks : 0)}, cracked {(iceSw ? iceSw.Cracks : 0)}, broke {BreaksSw} times"); }
+        static bool Weak30(Vector3 p) { int b = BreaksSw; return iceSw && iceSw.IceUnder(p, out float cm) && cm < GE.Survival.Core.WaterSettings.Live.iceBreakCm; }
         // the seeing bot's heading (the siege gate's rule, plus things that stand in the way): of 11 headings the cheapest, degrees off the straight line
         static float Pick30(CrashWatchRig r, Vector3 me, Vector3 gd, float was, float look, bool shy)
         {
@@ -53,7 +57,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 float deg = a * 15f, cost = Mathf.Abs(deg) * 0.02f + Mathf.Abs(deg - was) * 0.01f; var h = Quaternion.Euler(0f, deg, 0f) * gd;
                 // open water he can see ahead (he gets wet in it and freezes): he keeps to the bank, on the side he first took, until ice or land leads across
-                if (gr != null) for (float m = 1f; m <= 30f; m += 1f) { var pw = me + h * m; if (gr.WaterDepth(pw.x, pw.z) > 0.08f) { cost += (31f - m) * 0.8f + (was != 0f && Mathf.Sign(deg) != Mathf.Sign(was) ? 6f : 0f); break; } }
+                if (gr != null) for (float m = 1f; m <= 30f; m += 1f) { var pw = me + h * m; if (gr.WaterDepth(pw.x, pw.z) > 0.08f || (IceKnown30 && Weak30(pw))) { cost += (31f - m) * 0.8f + (was != 0f && Mathf.Sign(deg) != Mathf.Sign(was) ? 6f : 0f); break; } }
                 float y0 = r.GroundY(me.x, me.z);
                 for (float m = 0.5f; m <= look; m += 0.5f)
                 {   // a bank he cannot run up: more than 0.5 m of rise in half a metre
@@ -172,7 +176,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             GateInput.Mouse(false); foreach (var k in new[] { Key.W, Key.LeftShift, Key.F, Key.R }) GateInput.Hold(k, false);
             int run = (int)ArgF(System.Environment.GetCommandLineArgs(), "-cwRun", 0f);
-            Say($"RESULT cw30 seed {T.Seed}{(run > 0 ? $" run {run}" : "")}: {how}{(detail.Length > 0 ? " (" + detail + ")" : "")}; {fails22} FAILED; stuck {stuck30} times; walked {walked30:0} m");
+            Ice30(); Say($"RESULT cw30 seed {T.Seed}{(run > 0 ? $" run {run}" : "")}: {how}{(detail.Length > 0 ? " (" + detail + ")" : "")}; {fails22} FAILED; stuck {stuck30} times; walked {walked30:0} m");
             System.IO.File.AppendAllText(outDir + "../../sleeper1/walk_runs.txt", $"{System.DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)} | seed {T.Seed} run {run} | {how} | {detail} | red lines {fails22} | stuck {stuck30} | walked {walked30:0} m\n");
             GateInput.End(); Done(fails22 > 0 ? 1 : 0);
         }
@@ -280,7 +284,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 if (go30Why == "stopped") { fights++; yield return Fight30(14f, 25f); continue; }
                 break;
             }
-            if (Dead30) { Say($"  on the walk: the deepest water he waded {deepest:0.00} m, wettest {wettest:0.00}; walked {walked30 - w0:0} m in {Time.time - tWalk:0} s; stuck {stuck30 - stuck0} times"); yield return Died30(sl, inv, false); yield break; }
+            if (Dead30) { Ice30(); Say($"  on the walk: the deepest water he waded {deepest:0.00} m, wettest {wettest:0.00}; walked {walked30 - w0:0} m in {Time.time - tWalk:0} s; stuck {stuck30 - stuck0} times"); yield return Died30(sl, inv, false); yield break; }
             { float t = Time.time; while ((!sl.layFire || sl.LaidPieces == 0) && Time.time - t < 30f) yield return null; } yield return Seconds(1f);
             var fs = sl.FireSpot; fs.y = r.GroundY(fs.x, fs.z); var fwd = sl.transform.forward; var side = sl.transform.right;
             bool arrived = Flat(pl.position - fs).magnitude < 9f && sl.layFire;
