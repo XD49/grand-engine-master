@@ -26,3 +26,5 @@ Checked at `4b835f440` on `survival/bench-fixes-1`, 26 Dec, park read to add 407
 **Not proved:** any of it in the one world or with the real rifle, and the hand gate with the new line at 0. The page says so.
 
 **For the Lead:** nothing here has to go into the first play for the three fixes, they are already in it. Two questions are yours: whether the 10 degrees is mended before he plays, and who looks at the 150 cm camera jump.
+
+**Update, 26 Dec:** the page at `38519c860` is corrected on all seven notes. Only the page changed. The 10 degrees and the camera jump are not mended and wait for the Lead.
