@@ -489,7 +489,7 @@ namespace GE.Survival.LoopScene.EditorTools
         }
         // GATES-3 (Coder 2's find, PIT-DROP-1; the Lead 12-26): F takes an end within 0.95 m of the body (takeReachM). He stopped 0.8 m short of a
         // point beyond the end, 0.8 to 1.8 m from it, and crept to the edge of the reach over the seven tries. Now he steps up to 0.7 m first,
-        // and once more (0.55 m) if F is refused.
+        // and once more (0.55 m) if F is refused. What still refuses him, seen in the runs: a cobble by the end that F takes first.
         static IEnumerator TakeEndOf(WoodFireRig rig, WoodPiece p, bool endA, float back)
         {
             foreach (float ang in new[] { 0f, 30f, -30f, 60f, -60f, 90f, -90f })
@@ -503,7 +503,7 @@ namespace GE.Survival.LoopScene.EditorTools
                 for (int k = 0; k < 6; k++) { AimAt(end - out1 * 0.25f + Vector3.up * 0.05f); yield return Frames(2); }
                 Debug.Log($"LOOPA catch take [{ang:0}]{(go == 1 ? " again" : "")}: body {Flat(O.Valley.Player.transform.position - end).magnitude:0.00} m from the end, aimed {(rig.Aimed != null ? rig.Aimed.Name + (rig.Aimed == p ? " (it)" : "") : "nothing")}, hands {rig.Hands.Count}, dragged {(rig.Dragged != null ? rig.Dragged.Name : "-")}");
                 if (rig.Aimed != p) break; // (not on it from here: the next side)
-                int refused = rig.OutOfReach; yield return Press(Key.F); yield return Frames(4);
+                int refused = rig.OutOfReach; yield return Press(Key.F, 1); yield return Frames(4); // one frame: on slow frames three are a hold (gather), not a tap
                 if (rig.Dragged == p) yield break;
                 Debug.Log($"LOOPA catch take [{ang:0}]: F did not take it{(rig.OutOfReach > refused ? ", out of reach" : "")}, body {Flat(O.Valley.Player.transform.position - end).magnitude:0.00} m from the end");
                 if (rig.Dragged != null || rig.Hands.Count > 0) { yield return Press(Key.Q); yield return Frames(4); }
