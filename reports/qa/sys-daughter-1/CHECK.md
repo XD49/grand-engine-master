@@ -1,4 +1,43 @@
-# Check: SYS-DAUGHTER-1, taking a daughter, scavengers, night hauler (Systems, `973da3442`)
+# Check: SYS-DAUGHTER-1, the mended page (Systems, `3277319e1`)
+
+**PASS WITH NOTES.** All ten notes are mended and every number holds. The new rules leave three gaps, and note 1 should be mended before the director answers question 1.
+
+Checked: the page, the picture, `count.py` run again, the home distances against the LD-REBUILD-3 maps, and the live sheet tab The dead. Park read to add 336.
+
+1. **The pause during the boss fight touches the decided raid rule, and question 1 does not say so.** Decided: "I think the raid should never end.. we can only end in escape" (memory `raid-never-ends-escape-gym`). Its note for builders says that waves must keep coming until he escapes. A raid that sends nobody is not ended, but he meets no pressure. The page also does not say:
+   - what starts and ends "fighting the boss", so he could leave the boss alive and keep the raid quiet;
+   - at which level the raid goes on after the boss falls;
+   - whether the machines already there stay in the boss fight.
+2. **Night attacks: "home" and "where he sleeps" are two different rules.** The new table and question 8 say his home, and nothing comes if he is away. The outpost table says "Night attacks go only to where he sleeps". So a night slept at an outpost, or outside, is either free or attacked, and the page says both.
+3. **If "only at home" is the rule, he can skip every attack by sleeping elsewhere.** The page does not name this. It also means that 9 attacks in 8 nights is the count for a man who is home every night. The page should say that next to the table.
+4. **The 5-minute repair helps late fights a little earlier than the page says.** The hauler gets fewer bodies from every fight that ends after minute 20.8, because day comes. By the page's own `taken_by()` it takes 60 of 84 at minute 22, 40 at minute 23 and 20 at minute 24. The page names only the last 5 minutes as the gap. This is one line to add, the pick itself is clear.
+5. **The live sheet still says that a roaming pair strips old wrecks** (row `dead.scav_roam`). The page now says that they never empty a wreck on his land. The sheet note needs the same words.
+
+## Your four points
+
+1. **Boss and raid:** it keeps "boss sit outside the curves". It leans on the raid rule, see 1.
+2. **Her halls:** the rule is clear both before and after she falls, and question 2 names the changed 30 and 60 seconds. No decided rule is broken. 38 seconds at level 4 and 45 at level 5 are right.
+3. **Night attack:** what it does is now clear, and it is asked. Attention is not touched, so "camping at base shouldnt raise attention" holds. The place is not clear, see 2 and 3.
+4. **Loot repair:** all twelve cells of the table are right.
+
+## Holds up
+
+- Notes 1 to 10 of the last check are all answered on the page.
+- All 400 home distances agree with my own count within 1 m. The Cut is 548 to 1,373 m away, and home is inside 800 m on 6 lands.
+- The attack table and the table for sleeping daughters are the same in my run.
+- 157 machines and 7 parts for 7 magazines are right.
+- The picture agrees with the page. The live sheet says 6 of 50 lands.
+
+## Not checked
+
+- test.py: I did not run it again. "ALL PASS" is Systems' word.
+- Nothing was run in the game.
+
+---
+
+## Older check
+
+### Check: SYS-DAUGHTER-1, taking a daughter, scavengers, night hauler (Systems, `973da3442`)
 
 **PASS WITH NOTES.** No locked rule is broken and every "decided" mark holds. But one decided rule about bosses is not named, and the 10-minute loot repair does not do what the page says.
 
