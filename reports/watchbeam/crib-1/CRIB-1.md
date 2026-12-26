@@ -10,7 +10,10 @@ reason (point 0). Seeds 1, 3 and 5 are green, and all 72 real push outs are stil
 **It does not count as green before the Checker has read it.** One run, wood at x1. Every line is in `facts/new_count.txt`; 22 of 22 tests pass.
 
 What is weak in it:
-- **Branch 30 (seed 4) is green by 3 mm:** the new count gives 2.7 cm, the limit is 3. It is not the fast rise the Lead looked at but a slow one after it had sunk in: 2.0 cm by 0.8 min (over 25 s), 2.7 cm by 1.4 min.
+- **Branch 30 (seed 4) is green by 3 mm:** the new count gives 2.7 cm, the limit is 3. **It rose twice, and nobody has judged the second rise**
+  (the Checker; this page first called it slow, "over 25 s", and that was wrong). At 0.8 min its ends stand 7.2 and -0.1 cm over its lowest, so its middle only about 3.6, while 2.0 counts as new:
+  after the first 5.3 cm it had come down to about 1.6 and was rising again. The 25 s run from its lowest and hold the first tip and the lying still; the second rise had about 15 s at most and may have been quick.
+  By 1.4 min it counts 2.7. Its height over time is being printed (next run).
 - **One lift of 5.8 cm passes** when it gets over 1 cm inside on its way (2.9 before, 2.9 after): it counts 2.9. The old way caught it. 2.9 before and 3.2 after is caught.
 - **After a clean tip of 5 cm, a push out is caught from 3.0 cm on;** 2.9 cm and less passes. The old way caught all of them, from 1 mm, because it added the tip.
 - Branch 22 (seed 2) is over the limit by the new count too. It is green only by its name.

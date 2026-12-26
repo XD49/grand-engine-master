@@ -108,13 +108,23 @@ namespace GE.Survival.FireScene.Tests
             var low = new WoodRise { Inside = bodies.InsideOf, Named = rise.Named, Anew = false }; low.Start(crib);   // low: every rise from the lowest, as before 12-27, only told
             rise.Start(crib); Assert.That(rise.Followed, Is.EqualTo(crib.Count), "the rule follows no wood: a green result would mean nothing");   // rw: the rule before CRIB-1, only told
             foreach (var p in crib) if (p.Kind == "twig") { w.Light(p, p.Mid, true); break; }
+            // branch 30 of seed 4, its height over time (the Checker 12-27: it rose twice): a line each time it moved 1 mm, with the others that moved over 1 cm since the line before
+            var tr = seed == 4 && mode == 0 ? crib.Find(p => p.Id == 30) : null; float trUp = -1f, trT = 0f; var trAt = new Dictionary<WoodPiece, Vector3>(); foreach (var p in crib) trAt[p] = p.Mid;
+            void Trace(float now)
+            {
+                if (tr == null || now > 100f || !w.Pieces.Contains(tr) || !rise.Now(tr, out float up, out float ea, out float eb, out float lowest) || trUp >= 0f && Mathf.Abs(up - trUp) < 0.001f) return;
+                int c = 0; var big = new List<(float d, string s)>(); foreach (var p in crib) if (p != tr && w.Pieces.Contains(p)) { var m = p.Mid - trAt[p]; if (m.magnitude > 0.01f) { c++; big.Add((m.magnitude, $"{p.Kind} {p.Id} {m.magnitude * 100f:0.0} cm (height {m.y * 100f:+0.0;-0.0})")); } }
+                big.Sort((x, y) => y.d.CompareTo(x.d)); foreach (var p in crib) trAt[p] = p.Mid;
+                log.AppendLine($"TRACE seed {seed} {tr.Kind} {tr.Id} | {now:0.00} s | {up * 100f:0.0} cm over its lowest ({lowest * 100f:0.0}) | ends {ea * 100f:+0.0;-0.0} / {eb * 100f:+0.0;-0.0} | {bodies.InsideOf(tr) * 100f:0.0} cm inside another | awake {bodies.Of(tr)?.Awake} | {now - trT:0.00} s since the line before; {c} others moved over 1 cm{(c > 0 ? ": " + string.Join(", ", big.GetRange(0, Mathf.Min(3, big.Count)).ConvertAll(x => x.s)) : "")}");
+                trUp = up; trT = now;
+            }
             float inside = 0f, insideAny = 0f, hang = 0f; string inWho = "", hangWho = ""; float t = 0f;
             for (int min = 1; min <= 40; min++)
             {
                 for (int k = 0; k < 600; k++)
                 {
                     w.Step(0.1f, Vector2.zero, 0f); bodies.AfterModelStep(); bodies.Sync();
-                    for (int f = 0; f < 5; f++) { bodies.Fixed(0.02f); rise.Step(t + (f + 1) * 0.02f, w.Pieces.Contains); low.Step(t + (f + 1) * 0.02f, w.Pieces.Contains); }
+                    for (int f = 0; f < 5; f++) { bodies.Fixed(0.02f); rise.Step(t + (f + 1) * 0.02f, w.Pieces.Contains); low.Step(t + (f + 1) * 0.02f, w.Pieces.Contains); Trace(t + (f + 1) * 0.02f); }
                     t += 0.1f;
                     if (k % 5 != 0) continue;
                     foreach (var p in crib)

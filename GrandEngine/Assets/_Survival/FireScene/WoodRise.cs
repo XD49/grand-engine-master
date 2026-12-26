@@ -109,6 +109,12 @@ namespace GE.Survival.FireScene
         }
 
         string Others(Track k, float up) { Moved(k, up, out string who); return who; }
+        // only told: how high a piece is now over its lowest so far, its two ends the same way, and its lowest itself (over where it started)
+        public bool Now(WoodPiece p, out float up, out float endA, out float endB, out float low)
+        {
+            foreach (var k in all) if (k.P == p) { up = k.H - k.Low; endA = k.HA - k.LowA; endB = k.HB - k.LowB; low = k.Low; return k.Kg > 0f; }
+            up = endA = endB = low = 0f; return false;
+        }
         public int Followed => all.Count;
         public bool Fail => PopMax > PopFailM;
         public string Line => $"rises over 2 cm: tips {Tips} (most {TipMax:0.000} m, at most {TipInMax:0.000} m inside another), carried up by a falling pile {Falls} (most {FallMax:0.000} m), pops {Pops} (most {PopMax:0.000} m {PopWho})" + (FallEvents.Count > 0 ? "; carried over 3 cm: " + string.Join("; ", FallEvents) : "") + (NamedEvents.Count > 0 ? "; NAMED, let off: " + string.Join("; ", NamedEvents) : "") + (PopEvents.Count > 0 ? "; popped: " + string.Join("; ", PopEvents) : "");
