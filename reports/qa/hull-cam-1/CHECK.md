@@ -1,4 +1,16 @@
-# Check: HULL-CAM-1 round 5b, what stops him on seed 1 (Coder 5)
+# Check: HULL-CAM-1, the page after round 5b (Coder 5)
+
+**PASS for the page.** The four notes of my last check are in, and the numbers agree with it. Nothing new was run.
+
+Checked at `552c66834` (`survival/hull-cam-1-r2`), 27 December, park read to add 479. Only the page changed.
+
+Still open, and the page says so: who owns the hang in the hull's mouth, whether HANG-PORT-1 frees him there, and whether the play branch has it. The branch itself is still not ready to merge (add 475).
+
+---
+
+## Older check
+
+### Check: HULL-CAM-1 round 5b, what stops him on seed 1 (Coder 5)
 
 **PASS WITH NOTES. The new run names what stops him: the free climber holds the wedge in the hull's mouth. The camera is still not ready to merge.**
 
