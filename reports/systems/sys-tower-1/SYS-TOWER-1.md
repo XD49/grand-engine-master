@@ -158,12 +158,16 @@ He said "a chance". The standing rule is rule and seed only. So the same seed al
 |---|---|---|
 | My first rule: lone ones beside the way that serves the most land | 34 % | 16 % |
 | **New rule: lone ones beside these walks** | **64 %** | **30 %** |
+| Only the lone ones, first rule | 27 % | not counted |
+| Only the lone ones, new rule | 59 % | not counted |
 
+- **These numbers flatter the new rule.** It places towers beside the same walks it is counted on. If he goes another way, he meets fewer.
+- **They need the lamp at the front edge.** With the lamp where Art built it, I have not counted the new rule. For the first rule, on the Level Designer's 294 walks, it was 34 instead of 37 on a clear day, and 2 instead of 9 in fog.
 - **The first round's numbers were wrong.** It counted dead towers as lit, and a lamp that sees all round. Please do not use its "209 of 294".
-- **With the new rule he meets about one on each such walk,** and four at the most.
+- **With the new rule it is about one on each such walk, on average.** Of the 588 walks, 214 meet none, 229 meet one, and 145 meet two to four.
 - **On other walks he seldom meets one.** On the Level Designer's six walks per land, the lone ones light 33 of 294 on a clear day and 8 in fog.
 - **The new rule costs room.** On 14 of the 49 lands not all 10 lone ones find a place. There it is 7 to 9.
-- **It also puts some in low ground.** I would keep those only if they look right on the land.
+- **It also puts some in low ground:** 14 of 468, on 12 of the lands. The worst stands 59 m below the land round it, on seed 3. I would keep those only if they look right on the land.
 - **On 6 of the 49 lands the tower nearest home is a dead one.**
 
 - **If that is still too few:** a longer sight in fog comes first, because on 14 lands there is no room for more towers. It must stay under the 135 m he sees himself.
@@ -208,8 +212,8 @@ He said "a chance". The standing rule is rule and seed only. So the same seed al
 1. **May he take the tower down by cutting its foot?** My pick: yes. The weak side: nobody needs to go up then, except for the map piece.
 2. **Does a tower he took stay his?** My pick: a lone one yes, one on a running daughter only until dawn. The weak side: once taken, lone towers are never a danger again.
 3. **Should a tower ever start a raid by itself?** My pick: no, only a patrol, and up to 20 attention. The weak side: a careless player pays little.
-4. **How often should he meet one?** My pick: up to 10 alone and 8 on daughters, about one on each walk to a running daughter. The weak side is weak point 1.
-5. **Orange or white light?** My pick: orange, so that white always means the Watcher. The weak side: he liked white best for a spotlight, and coloured lights looked wrong to him there.
+4. **How often should he meet one?** My pick: up to 10 alone and 8 on daughters, on average about one on each walk to a running daughter. The weak side is weak point 1.
+5. **Orange or white light?** My pick: orange, so that white always means the Watcher. The weak side: he liked white best for a spotlight, and said a coloured light looks off there and that he would not understand what it means.
 
 **For the Lead, not the director:** the open stair or climbing gear? My pick: the stair.
 
