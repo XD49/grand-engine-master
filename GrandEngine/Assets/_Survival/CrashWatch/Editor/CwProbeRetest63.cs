@@ -39,6 +39,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         // the first Play of this editor: by the director's menu (called from RunAndQuit instead of isPlaying = true)
         static void Play63()
         {
+            if (mode63 == "nohull") Debug.Log($"CWPROBE nohull: ProbeNoHullSpot set before Play: {SetNoHull76(true)}");
             Grab63("play1.arm"); Debug.Log($"CWPROBE [{tag63}] the first Play: by the director's menu '{Menu63}' in this fresh editor; the open scene '{EditorSceneManager.GetActiveScene().path}'");
             if (!EditorApplication.ExecuteMenuItem(Menu63)) { Debug.Log("CWPROBE the menu item was NOT found; Play by isPlaying"); EditorApplication.isPlaying = true; }
         }
@@ -135,6 +136,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (mode63 == "v2") { yield return Run64(); yield break; }
             if (mode63 == "mouse") { yield return Run66(); yield break; }
             if (mode63 == "mouseblack") { yield return Run74(); yield break; }
+            if (mode63 == "axe") { yield return Run76(); yield break; }
+            if (mode63 == "nohull") { yield return Run77(); yield break; }
             if (mode63 == "short") { yield return Run67(); yield break; }
             yield return First63("first_play", mode63 == "wm");
             if (mode63 == "wm") { Say($"RESULT cw63 seed {seed} {tag63}: first start done"); Done(0); yield break; }

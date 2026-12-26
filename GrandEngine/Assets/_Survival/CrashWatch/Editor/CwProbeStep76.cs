@@ -1,0 +1,204 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using GE.Survival.Loop;
+using GE.Survival.FireScene;
+using GE.Survival.Move;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.CrashWatch.EditorTools
+{
+    // OFFICE-RETEST-5, step 1's first block (the Lead, 12-26). Office tests, not gates. Bugs only. Seconds are game seconds (Time.time).
+    // CW63_MODE "axe":
+    //   A  the axe from its bundle (placed beside it, FORCED; F takes it; its digit selects it)
+    //   B  far wood under the crosshair, no machine in the arc: LMB held 1.5 s. Logged: the crosshair's ray (what, how far), the arc, Swings, Strikes, AxeTooFarHolds, Status, sounds
+    //   C  a machine in the arc (placed 1.8 m from it, facing it, FORCED): LMB held 1.5 s, standing. The same log, and the machines' health, AxeMachineHits, Kills
+    //   D  the same strike while diving: LMB down, then Left Ctrl + W after 0.10 / 0.25 / 0.40 s (a fresh machine each time where there is one)
+    // CW63_MODE "nohull": CrashWatchRig.ProbeNoHullSpot = true before Play (Coder 3's switch, by reflection: it is not in 3c907c0f7), false after.
+    //   Does he wake, can he move and look, is the rifle in his hands, does anything of the hull night stay on (prompt, camera, sound).
+    // Warmth and health held at 100 (FORCED) outside the first start. New sounds = AudioSources that start playing, read every frame.
+    public static partial class CwProbe
+    {
+        static readonly List<string> heard76 = new List<string>(); static readonly HashSet<AudioSource> playing76 = new HashSet<AudioSource>(); static bool ear76;
+        static void Ear76()
+        {
+            if (!EditorApplication.isPlaying || !ear76) return;
+            foreach (var s in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+            {
+                if (!s) continue; bool on = s.isPlaying;
+                if (on && playing76.Add(s)) heard76.Add($"{Time.time:0.000} '{(s.clip ? s.clip.name : "-")}' on '{s.gameObject.name}'{(s.loop ? " (loop)" : "")}");
+                else if (!on) playing76.Remove(s);
+            }
+        }
+        static readonly List<string> logs76 = new List<string>(); static bool keep76;
+        static void Log76(string m, string st, LogType t) { if (keep76 && !m.StartsWith("CWPROBE")) logs76.Add($"{Time.time:0.000} [{t}] {(m.Length > 220 ? m.Substring(0, 220) : m)}"); }
+
+        static Dig2Rig Dig76 => O ? O.Dig : null;
+        static Vector3 Me76 => T && T.Player ? T.Player.transform.position : Vector3.zero;
+        static string Dig76s() { var d = Dig76; var p = CrashWatchPatrol.I; return d ? $"Swings {d.Swings}, Strikes {d.Strikes}, AxeTooFarHolds {d.AxeTooFarHolds}, Status '{d.Status}', AxeMachineHits {(p ? p.AxeMachineHits : -1)}, ExtraStrikes {LoopCraft.ExtraStrikes}" : "no dig rig"; }
+        static string Swarm76() { var sw = CrashWatchPatrol.I ? CrashWatchPatrol.I.Swarm : null; if (!sw) return "no swarm"; float hp = 0f; for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) hp += sw.Hp[k]; return $"machines alive {sw.Alive}, their health summed {hp:0.0}, Kills {sw.Kills}, Flinches {sw.Flinches}"; }
+        static string Act76() { var a = MoveAct.I; return a ? $"MoveAct {a.Now}, Busy {MoveAct.Busy}, Dives {a.Dives}" : "no MoveAct"; }
+        static string Hands76() { var pt = CrashWatchPatrol.I; var inv = Object.FindAnyObjectByType<LoopInventory>(); int s = inv && inv.Inv != null ? inv.Inv.Selected : -1;
+            string sel = inv && inv.Inv != null && s >= 0 && s < inv.Inv.Size ? inv.Inv.Slots[s].Id : "-";
+            return pt ? $"the selected slot {s} '{sel}', HasRifle {pt.HasRifle}, RifleLies {pt.RifleLies}, gun on {(pt.Gun && pt.Gun.enabled)}, frame {(pt.Gun ? pt.Gun.FrameNow.ToString() : "-")}, rifle drawn {pt.BodyRifleDrawn()}" : "no patrol"; }
+        static string Cross76()
+        {
+            var c = Camera.main; if (!c) return "no camera";
+            var ray = c.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            if (!Physics.Raycast(ray, out var h, 60f, ~0, QueryTriggerInteraction.Ignore)) return "the crosshair's ray hits nothing within 60 m";
+            var me = Me76; float flat = new Vector2(h.point.x - me.x, h.point.z - me.z).magnitude;
+            var ax = Object.FindAnyObjectByType<WoodAxe>(); bool tree = ax && ax.Trees.Any(t => t.Go && h.transform == t.Go);
+            return $"the crosshair's ray hits '{h.collider.name}' (on '{h.transform.name}'{(tree ? ", a standing tree" : "")}) {h.distance:0.00} m from the camera, {flat:0.00} m flat from him";
+        }
+        static string Arc76()
+        {
+            var pt = CrashWatchPatrol.I; var c = Camera.main; if (!pt || !pt.Gun || !c) return "the arc: -";
+            var me = Me76; var f = Vector3.ProjectOnPlane(c.transform.forward, Vector3.up).normalized; var l = new List<string>();
+            foreach (var d in pt.Gun.TargetsNear(me + Vector3.up * 0.8f, pt.Gun.axeReachM + 3f))
+            { var to = d.Flat - new Vector3(me.x, 0f, me.z); float m = to.magnitude, a = Vector3.Angle(f, to); l.Add($"'{d.C.name}' {m:0.00} m, {a:0} deg off {(m <= pt.Gun.axeReachM && a <= pt.Gun.axeConeDeg * 0.5f ? "(IN the arc)" : "(outside)")}"); }
+            return $"the arc (reach {pt.Gun.axeReachM} m, cone {pt.Gun.axeConeDeg} deg): {(l.Count == 0 ? "no machine within reach + 3 m" : string.Join("; ", l))}";
+        }
+        static IEnumerator Aim76(Vector3 at)
+        {
+            var fc = T ? T.Camera : null; if (!fc) yield break; float sens = Mathf.Max(1e-4f, fc.Settings.mouseSens); float sgn = 1f, lastE = 999f;
+            for (int i = 0; i < 240; i++)
+            {
+                var c = Camera.main; if (!c) yield break; var me = c.transform.position; var d = at - me;
+                float wantYaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, ey = Mathf.DeltaAngle(fc.Yaw, wantYaw);
+                float wantEl = Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, el = Mathf.Asin(Mathf.Clamp(c.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg, ee = wantEl - el;
+                if (Mathf.Abs(ey) < 0.5f && Mathf.Abs(ee) < 0.7f) break;
+                if (Mathf.Abs(ee) > lastE + 0.2f) sgn = -sgn; lastE = Mathf.Abs(ee);
+                In64.Delta = new Vector2(Mathf.Clamp(ey * 0.5f, -6f, 6f) / sens, sgn * Mathf.Clamp(ee * 0.5f, -4f, 4f) / sens);
+                yield return null; In64.Delta = Vector2.zero; yield return null;
+            }
+            In64.Delta = Vector2.zero;
+        }
+        static IEnumerator Place76(Vector3 at, float yaw)
+        {
+            var o = O; if (!o) yield break; float y = o.Valley.Ground.SurfaceHeight(at.x, at.z);
+            o.Move.Place(new Vector3(at.x, y, at.z), yaw); o.Valley.Camera.ResetView(yaw); yield return Seconds(1f);
+            o.Move.Place(new Vector3(at.x, y, at.z), yaw); yield return Seconds(0.5f);
+        }
+        static IEnumerator Swing76(string name, float diveAfter)
+        {
+            heard76.Clear(); logs76.Clear(); keep76 = true; ear76 = true;
+            string before = $"{Dig76s()}; {Swarm76()}; {Act76()}";
+            Say($"  {name}: BEFORE: {Cross76()}; {Arc76()}; {Hands76()}; {before}");
+            float t0 = Time.time; In64.Buttons = 1; bool dived = false; string atDive = "";
+            var rows = new List<string>(); int sw0 = Dig76 ? Dig76.Swings : 0, st0 = Dig76 ? Dig76.Strikes : 0, mh0 = CrashWatchPatrol.I ? CrashWatchPatrol.I.AxeMachineHits : 0;
+            while (Time.time - t0 < 1.5f)
+            {
+                if (diveAfter >= 0f && !dived && Time.time - t0 >= diveAfter) { dived = true; In64.Down.Add(Key.W); In64.Down.Add(Key.LeftCtrl); atDive = $"{Time.time - t0:0.000} s: Left Ctrl + W down; {Act76()}"; }
+                if (dived && Time.time - t0 >= diveAfter + 0.15f) In64.Down.Remove(Key.LeftCtrl);
+                yield return null;
+                var d = Dig76; var pt = CrashWatchPatrol.I;
+                if (d && (d.Swings != sw0 || d.Strikes != st0) || pt && pt.AxeMachineHits != mh0)
+                { rows.Add($"{Time.time - t0:0.000} s: Swings {sw0} -> {d.Swings}, Strikes {st0} -> {d.Strikes}, AxeMachineHits {mh0} -> {pt.AxeMachineHits}; {Act76()}"); sw0 = d.Swings; st0 = d.Strikes; mh0 = pt.AxeMachineHits; }
+            }
+            In64.Buttons = 0; In64.Down.Remove(Key.W); In64.Down.Remove(Key.LeftCtrl);
+            yield return Seconds(1.5f); keep76 = false; ear76 = false;
+            if (dived) Say($"  {name}: THE DIVE: {atDive}");
+            Say($"  {name}: WHILE LMB WAS HELD (game s from the press): {(rows.Count == 0 ? "no swing and no strike counted" : string.Join(" / ", rows))}");
+            Say($"  {name}: AFTER (1.5 s after the release): {Dig76s()}; {Swarm76()}; {Act76()}");
+            Say($"  {name}: sounds that started ({heard76.Count}): {(heard76.Count == 0 ? "none" : string.Join(" / ", heard76.Take(20)))}");
+            Say($"  {name}: the game's log lines ({logs76.Count}): {(logs76.Count == 0 ? "none" : string.Join(" / ", logs76.Take(20)))}");
+        }
+        static LoopGun.Tgt? Machine76(float within)
+        {
+            var pt = CrashWatchPatrol.I; if (!pt || !pt.Gun) return null; var me = Me76; LoopGun.Tgt? best = null; float bd = 1e9f;
+            foreach (var d in pt.Gun.TargetsNear(me, within).ToList()) { float m = (d.Flat - new Vector3(me.x, 0f, me.z)).magnitude; if (m < bd) { bd = m; best = d; } }
+            return best;
+        }
+
+        static IEnumerator Run76()
+        {
+            dir55 = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/retest-5/{Game64}/axe_step1/seed{seed}/")); Directory.CreateDirectory(dir55); File.WriteAllText(dir55 + "stills.txt", ""); shots55 = 0;
+            Application.logMessageReceived -= Log76; Application.logMessageReceived += Log76; EditorApplication.update -= Ear76; EditorApplication.update += Ear76;
+            Say($"=== OFFICE-RETEST-5 step 1: the axe and the strike while diving, seed {seed}, game {Game64}: scripted input events, NOT a hand play ===");
+            yield return First63("first_play", false);
+            In64.Begin(); FocusGame66(); yield return null;
+            hold63 = true; Say("  FORCED from here on: his warmth and health held at 100 every frame");
+            yield return Settle55(60f); yield return Seconds(1f);
+            // A: the axe
+            var rig = CrashWatchRig.I; var me = Me76; var ax = rig ? rig.AxeAt : Vector3.zero;
+            if (rig) { var off = (new Vector3(me.x, 0f, me.z) - new Vector3(ax.x, 0f, ax.z)).normalized; if (off.sqrMagnitude < 0.5f) off = Vector3.back; var at = ax + off * 1.0f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
+                Say($"  A: the axe's bundle at ({ax.x:0.00}, {ax.z:0.00}); FORCED: placed 1.0 m from it, facing it"); yield return Place76(at, yaw); yield return Aim76(ax + Vector3.up * 0.2f); }
+            In64.Down.Add(Key.F); for (int i = 0; i < 4; i++) yield return null; In64.Down.Remove(Key.F); yield return Seconds(1f);
+            var inv = Object.FindAnyObjectByType<LoopInventory>(); int slot = -1; if (inv && inv.Inv != null) for (int i = 0; i < inv.Inv.Size; i++) if (inv.Inv.Slots[i].Id == "axe") slot = i;
+            Say($"  A: F pressed: the axe in slot {slot}; {Hands76()}");
+            if (slot >= 0 && slot < 9) { var k = (Key)((int)Key.Digit1 + slot); In64.Down.Add(k); for (int i = 0; i < 4; i++) yield return null; In64.Down.Remove(k); yield return Seconds(0.8f); }
+            Say($"  A: its digit pressed: {Hands76()}");
+            if (slot < 0) { Say("  A: NO AXE in the bar: B, C and D not run"); }
+            else
+            {
+                // B: far wood, no machine near
+                var axe = Object.FindAnyObjectByType<WoodAxe>(); me = Me76; WoodAxe.Standing far = null; float fd = 1e9f;
+                if (axe) foreach (var t in axe.Trees) { if (t == null || !t.Go || t.Falling) continue; float m = new Vector2(t.At.x - me.x, t.At.z - me.z).magnitude; if (m >= 4f && m <= 20f && m < fd && Machine76(8f) == null) { fd = m; far = t; } }
+                if (far == null) Say("  B: no standing tree 4-20 m away: not run");
+                else
+                {
+                    Say($"  B: a standing tree at ({far.At.x:0.0}, {far.At.z:0.0}), {fd:0.0} m flat; the crosshair aimed at its trunk, 1 m up");
+                    yield return Aim76(far.At + Vector3.up * 1f); yield return Swing76("B, far wood under the crosshair, no machine", -1f);
+                    yield return Snap55("B_far_wood", $"B: {Cross76()}");
+                }
+                // C and D: machines
+                string[] names = { "C, a machine in the arc, standing", "D1, the same while diving (Ctrl+W 0.10 s after the press)", "D2, diving (0.25 s)", "D3, diving (0.40 s)" };
+                float[] dives = { -1f, 0.10f, 0.25f, 0.40f };
+                for (int i = 0; i < names.Length; i++)
+                {
+                    var m = Machine76(400f);
+                    if (m == null) { Say($"  {names[i]}: NO MACHINE within 400 m: not run"); continue; }
+                    var c = m.Value.Flat; me = Me76; var off = (new Vector3(me.x, 0f, me.z) - c); off.y = 0f; off = off.sqrMagnitude < 0.01f ? Vector3.back : off.normalized;
+                    var at = c + off * 1.8f; float yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg;
+                    Say($"  {names[i]}: the nearest machine '{m.Value.C.name}' at ({c.x:0.0}, {c.z:0.0}); FORCED: placed 1.8 m from it, facing it");
+                    yield return Place76(at, yaw); yield return Aim76(m.Value.Centre);
+                    yield return Swing76(names[i], dives[i]);
+                    yield return Snap55($"{names[i].Substring(0, 2).Trim(',')}_machine", $"{names[i]}: {Cross76()}");
+                    yield return Seconds(2f);
+                }
+            }
+            In64.End(); Application.logMessageReceived -= Log76; EditorApplication.update -= Ear76;
+            Say($"RESULT cw63 axe seed {seed}: done; {shots55} stills; game {Game64}");
+            Done(0);
+        }
+
+        // ===== no hull spot has room =====
+        static FieldInfo NoHull76 => typeof(CrashWatchRig).GetField("ProbeNoHullSpot", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        static bool SetNoHull76(bool on) { var f = NoHull76; if (f == null || f.FieldType != typeof(bool)) return false; f.SetValue(null, on); return true; }
+        static IEnumerator Run77()
+        {
+            dir55 = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/office/retest-5/{Game64}/no_hull/seed{seed}/")); Directory.CreateDirectory(dir55); File.WriteAllText(dir55 + "stills.txt", ""); shots55 = 0;
+            Application.logMessageReceived -= Log76; Application.logMessageReceived += Log76; EditorApplication.update -= Ear76; EditorApplication.update += Ear76;
+            Say($"=== OFFICE-RETEST-5 step 1: no hull spot has room, seed {seed}, game {Game64} ===");
+            var f = NoHull76;
+            Say(f == null ? "  CrashWatchRig.ProbeNoHullSpot is NOT in this build: COULD NOT BE STAGED without a change to game code; nothing run" : $"  FORCED: CrashWatchRig.ProbeNoHullSpot = {f.GetValue(null)} (set by Play63 before Play)");
+            if (f == null) { Done(0); yield break; }
+            keep76 = true; logs76.Clear(); heard76.Clear(); ear76 = true;
+            yield return First63("first_play", false);
+            In64.Begin(); FocusGame66(); yield return null; yield return Seconds(2f);
+            var rig = CrashWatchRig.I; var fire = W;
+            Say($"  AWAKE? the black up {CrashWatchRestart.BlackUp}, keys dead {CrashWatchRestart.KeysDead}; HullNightLaid {(rig ? rig.HullNightLaid : false)}, HullNightNote '{(rig ? rig.HullNightNote : "-")}'");
+            Say($"  THE RIFLE: {Hands76()}");
+            var p0 = Me76; float y0 = T && T.Camera ? T.Camera.Yaw : 0f;
+            In64.Down.Add(Key.W); In64.Delta = new Vector2(5f, 0f); yield return Seconds(1.5f); In64.Clear(); yield return Seconds(0.5f);
+            Say($"  MOVE AND LOOK (W and the mouse 1.5 s): walked {new Vector2(Me76.x - p0.x, Me76.z - p0.z).magnitude:0.00} m, the view turned {(T && T.Camera ? Mathf.Abs(Mathf.DeltaAngle(y0, T.Camera.Yaw)) : -1f):0.0} deg");
+            var fc = T ? T.Camera : null;
+            Say($"  WHAT STAYS ON: the line on screen '{(fire ? fire.LastSay : "-")}'; the camera's room {(fc ? fc.RoomNow.ToString("0.00") : "-")}; the hull fire's wood {(rig && rig.HullFireWood != null ? rig.HullFireWood.Count : -1)}; {Cur66()}");
+            ear76 = false;
+            var loops = Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Where(s => s && s.isPlaying).Select(s => $"'{(s.clip ? s.clip.name : "-")}' on '{s.gameObject.name}'{(s.loop ? " (loop)" : "")}").ToList();
+            Say($"  SOUNDS PLAYING NOW ({loops.Count}): {string.Join(" / ", loops.Take(30))}");
+            Say($"  sounds that started since Play ({heard76.Count}): {string.Join(" / ", heard76.Take(30))}");
+            Say($"  the game's log lines since Play ({logs76.Count}): {string.Join(" / ", logs76.Where(l => l.Contains("hull") || l.Contains("Hull") || l.Contains("rifle") || l.Contains("Warning")).Take(30))}");
+            yield return Snap55("no_hull_awake", $"no hull spot: 2 s after the lift; {Hands76()}");
+            keep76 = false; In64.End(); SetNoHull76(false);
+            Say($"  CrashWatchRig.ProbeNoHullSpot set back to {NoHull76.GetValue(null)}");
+            Application.logMessageReceived -= Log76; EditorApplication.update -= Ear76;
+            Say($"RESULT cw63 nohull seed {seed}: done; game {Game64}");
+            Done(0);
+        }
+    }
+}
