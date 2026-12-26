@@ -14,7 +14,7 @@ namespace GE.Survival.FireScene.Tests
         [TearDown] public void Away() { foreach (var g in made) if (g) Object.DestroyImmediate(g); made.Clear(); Physics.SyncTransforms(); }
 
         // a slab 10 cm thick, 3 m up, from x0 to x1
-        GameObject Slab(float x0, float x1) { var g = new GameObject("slab"); made.Add(g); var b = g.AddComponent<BoxCollider>(); b.size = new Vector3(x1 - x0, 0.1f, 8f); g.transform.position = new Vector3((x0 + x1) * 0.5f, 3f, 0f); Physics.SyncTransforms(); return g; }
+        GameObject Slab(float x0, float x1, float deep = 8f) { var g = new GameObject("slab"); made.Add(g); var b = g.AddComponent<BoxCollider>(); b.size = new Vector3(x1 - x0, 0.1f, deep); g.transform.position = new Vector3((x0 + x1) * 0.5f, 3f, 0f); Physics.SyncTransforms(); return g; }
         // one branch alight, along x, its middle at x = 0
         static WoodFire One() { var w = FireWordsTests.AllAlight(1); return w; }
         static float Burn(WoodFire w, float fall) { float t = 0f, last = 0f; while (t < last + 30f && t < 7200f) { w.Step(Dt, Vector2.zero, 0f, fall); t += Dt; foreach (var p in w.Pieces) if (p.AnyBurning) { last = t; break; } } return last; }
@@ -70,7 +70,7 @@ namespace GE.Survival.FireScene.Tests
         [Test]
         public void MuchStoredWoodStaysUnderItsRoof()
         {
-            Slab(-20f, 20f); float t = 0f; var ray = new SnowOverhead(null) { Clock = () => t }; const int N = 5000; int known = 0, lost = 0, most = 0; var yes = new bool[N];
+            Slab(-20f, 20f, 40f); float t = 0f; var ray = new SnowOverhead(null) { Clock = () => t }; const int N = 5000; int known = 0, lost = 0, most = 0; var yes = new bool[N];
             for (int f = 0; f < 1200; f++) { t += 1f / 60f; int n = ray.Rays; for (int i = 0; i < N; i++) { bool v = ray.AtStored(new Vector3(-9f + 0.25f * (i % 72), 0.05f, -9f + 0.25f * (i / 72))); if (v && !yes[i]) { yes[i] = true; known++; } else if (!v && yes[i]) lost++; } most = Mathf.Max(most, ray.Rays - n); }
             Debug.Log($"ROOF1 much stored wood: {known} of {N} squares known under the roof, lost again {lost} times, at most {most} looks a frame, {ray.Rays} looks in 20 s"); Assert.AreEqual(N, known); Assert.AreEqual(0, lost); Assert.LessOrEqual(most, SnowOverhead.StoredLooks);
         }
