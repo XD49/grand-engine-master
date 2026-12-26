@@ -1,46 +1,55 @@
-# ART-COMPOUND-1, second version: the low daughter as a compound, the high daughter as a fortress
+# ART-COMPOUND-1, third version: the daughter as a compound or, on steep ground, as a fortress
 
 A Blender study. Nothing is in Unity and nothing has been played.
 
-New since the first version:
-- The compounds are about 250 m across.
-- One fortress stands on a 35 degree slope.
-- A closed boss room lies under the melt house.
-- A line of masts runs toward the mother.
+The ground picks the form, not the tier.
 
-The first version is kept in `v01/`.
+New since the second version:
+- The fortress stands on posts and steps. It is no longer cut into the hill.
+- Every post stands in the ground, at least 0.7 m deep.
+- The slope rule follows posts and steps.
+- The compounds are unchanged.
+
+The second version is kept in `v02/`, the first in `v01/`.
 
 ## Weak points first
 
 **The fortress**
 
-1. **There is one fortress, and I placed its stations by hand.** The compounds come from a seed. The fortress does not yet. A second one would look the same.
-2. **Nothing is built between flat ground and 35 degrees.** The rule for the ground in between is written below, not tested.
-3. **It has 8 buildings, not 11.** This is Systems' smallest plant. Breaking belongs in the loading yard, the parts store in the joining hall and the cold yard in the waking house. Their machines are not drawn inside those three yet.
-4. **From straight below, the front wall hides most of it.** Only the watch house, the stack and some roofs show. The picture below is taken from the rail bench at the corner, where the steps do show. It uses half the usual fog.
-5. **From above it is one plain rectangle.** The steps give it its shape from the side, not from above.
-6. **The slag tip lies against the right wall and makes that wall lower to climb.** My wall test does not count the slag. I guess about 3 m of wall is left there.
-7. **It climbs 63 m from the lowest floor to the highest.** The Level Designer's worst site is 145 m. That needs more terraces, and I have not tried it.
-8. **The lift that takes the charge up is only a closed shaft.** Nothing moves in it.
+1. **The ceiling of the boss room breaks the 3 m rule.** It spans up to 25 x 20 m. If the rule counted there, 1,262 blocks of the fortress would fall. My earlier test missed this, so it is also wrong in the compounds I sent before. My test now lets this one ceiling pass on purpose. Two ways out: about 25 more pillars in the room, or a machine beam that reaches further. My pick is the beam, because pillars fill the boss's floor.
+2. **Posts cost a lot.** 28,457 of the 68,877 blocks are posts, 41 %. The second version, cut into the hill, had 37,309 blocks in all.
+3. **The posts are far longer than Systems proposes.** The longest is 34 m and the mean is 14 m. SYS-POSTS-1 calls a free post over 8 m very weak and asks for steps of about 5 m. Mine are 15, 17 and 30 m high. The foundation block Systems plans for later, or more and lower terraces, would fit better. I have built neither.
+4. **The open space under the floors is new.** A man can walk in there between the posts. No lamp, eye or ear stands there, and I did not search for a way up from it. Nobody has decided if it is a hiding place or a way to attack.
+5. **Breaking a post is not tested.** I do not know how much falls when one goes.
+6. **There is one fortress, and I placed its stations by hand.** The compounds come from a seed. A second fortress would look the same.
+7. **Nothing is built between flat ground and 35 degrees except two small test buildings.** They are on the ART-KIT-2 page.
+8. **It has 8 buildings, not 11.** This is Systems' smallest plant. Breaking belongs in the loading yard, the parts store in the joining hall and the cold yard in the waking house. Their machines are not drawn inside those three yet.
+9. **The lift does not work as drawn.** Its shaft on the top terrace stands about 65 m further up the hill than its frame in the loading yard. No way between them is drawn.
+10. **The low drain leads to the joining hall's terrace.** Systems lets the scavengers in at the breaking yard. That is in the loading yard here, one terrace down.
+11. **The deepest place is the power house, not the melt house.** It is 391 m of walking against 347 m. My test accepts either one.
+12. **At eye height the front is dark and flat on the white day.** The posts are hard to tell from the wall above them.
+13. **From above it is one plain rectangle.** The steps show from the side.
+14. **It climbs 62 m from the lowest floor to the highest.** The Level Designer's worst site is 145 m. I have not tried that.
+15. **The slag tip against the right wall was not counted again** after the wall changed.
 
 **The compound**
 
-9. **The order of the stations never changes.** The seed changes turns, distances, yards, gates and wall. A player will learn the order after a few daughters. My proposal is to let the seed leave out up to three stations and swap some side branches. This is not built and waits for an answer.
-10. **250 m is the long side only.** The short side is 154 to 240 m over 40 seeds. A flat circle of 250 m is too small for every one of the 40. They need 251 to 320 m, with 288 m in the middle. The Level Designer must count with that. The larger size adds yard and wall, not stations.
-11. **The metal and the man do not take the same way.** Scrap and power go to the melt house by an overhead pipe. The man walks round through the product and casting halls, so the melt house stays deep. The power house therefore joins the melt house by pipe, not by a covered way as Systems asked.
-12. **The product hall, casting hall and melt house make one long dark run.** No yard breaks it.
-13. **From the back lots he can see two stations at once.** The rule "he does not see what comes next" is tested at the doors only.
-14. **Three goods have no route of their own.** They are the crates from the loading yard to the parts store, the coal to the power house and the melt house, and her finished part back to the loading yard. The fortress lacks them too.
+16. **The order of the stations never changes.** The seed changes turns, distances, yards, gates and wall. A player will learn the order after a few daughters. My proposal is to let the seed leave out up to three stations and swap some side branches. This is not built and waits for an answer.
+17. **250 m is the long side only.** The short side is 154 to 240 m over 40 seeds. A flat circle of 250 m is too small for every one of the 40. They need 251 to 320 m, with 288 m in the middle. The Level Designer must count with that. The larger size adds yard and wall, not stations.
+18. **The metal and the man do not take the same way.** Scrap and power go to the melt house by an overhead pipe. The man walks round through the product and casting halls, so the melt house stays deep. The power house therefore joins the melt house by pipe, not by a covered way as Systems asked.
+19. **The product hall, casting hall and melt house make one long dark run.** No yard breaks it.
+20. **From the back lots he can see two stations at once.** The rule "he does not see what comes next" is tested at the doors only.
+21. **Three goods have no route of their own.** They are the crates from the loading yard to the parts store, the coal to the power house and the melt house, and her finished part back to the loading yard. The fortress lacks them too.
 
 **Both**
 
-15. **The boss room is a guess in size.** It is 25 x 20 m inside at most, and 7 m high. The furnace foot stands in the middle and takes 7 x 7 m of it. Nobody has given me the boss's size.
-16. **Smoke from the stack and the power cable to every station are not drawn.** Systems wants both to be seen.
-17. **The lamps, eyes, ears, wagons, gate leaves and frozen machines are stand-ins.** The frozen machines are not an enemy design. Nothing turns, sees or hears yet.
-18. **Large walls are plain up close.** They need smaller pieces, dirt and damage.
-19. **The melt house has cut corners, not rings, but from above it reads as a ring.** The director should say if that is too close.
-20. **No dead daughter is drawn.**
-21. **The director has not seen Systems' station list, nor the boss room and masts.** If they change, this changes.
+22. **The boss room is a guess in size.** It is 25 x 20 m inside at most, and 7 m high. The furnace foot stands in the middle and takes 7 x 7 m of it. Nobody has given me the boss's size.
+23. **Smoke from the stack and the power cable to every station are not drawn.** Systems wants both to be seen.
+24. **The lamps, eyes, ears, wagons, gate leaves and frozen machines are stand-ins.** The frozen machines are not an enemy design. Nothing turns, sees or hears yet.
+25. **Large walls are plain up close.** They need smaller pieces, dirt and damage.
+26. **The melt house has cut corners, not rings, but from above it reads as a ring.** The director should say if that is too close.
+27. **No dead daughter is drawn.**
+28. **The director has not seen Systems' station list, nor the boss room and masts.** If they change, this changes.
 
 ## Three layouts
 
@@ -77,38 +86,51 @@ The closed room under the melt hall. The furnace foot stands in it. The hall abo
 
 ## The fortress
 
-The same blocks and the same station buildings, on a 35 degree slope. Uphill is up in this picture.
+From the side, on a 35 degree slope, with almost no fog. The man at the bottom is 1.8 m.
+![fortress from the side](fortress_side.jpg)
+
+The same from above. Uphill is up in this picture.
 ![fortress from above](fortress_above.jpg)
 
-From the rail bench at eye height. The rail enters low, through the gate on the left.
+From below at eye height, with half the usual fog. The rail comes in on its own posts at the left. The gate steps climb the front.
 ![fortress from below](fortress_from_below.jpg)
+
+Under the second terrace, among the posts, looking down the hill. Also half the usual fog.
+![under the floors](fortress_under_floors.jpg)
 
 | Terrace | Floor | Stations |
 |---|---|---|
 | 1, lowest | 0 m | loading yard, waking house |
-| 2 | 26 m | joining hall, watch house |
-| 3 | 41 m | casting hall, product hall |
-| 4, highest | 63 m | melt house with the boss room under it, power house |
+| 2 | 15 m | joining hall, watch house |
+| 3 | 32 m | casting hall, product hall |
+| 4, highest | 62 m | melt house with the boss room under it, power house |
 
-- **Size:** 70 x 109 m on the map. The outer wall is 354 m long.
-- **It works as a foundry.** The charge goes up once, by the lift, to the furnace. The hot metal then falls a terrace at a time: down a throat in the tall wall to the casting hall, and on.
-- **He goes up against the metal.** One covered stair inside the rock leads to each terrace. The melt house is 269 m of walking from outside.
-- **Few ways in:** the main gate, the rail gate, and one low drain he must crouch through. The drain is the short way: 210 m to the melt house instead of 269 m.
+- **Size:** 70 x 109 m on the map, without the rail and the gate steps. The outer wall is 354 m long.
+- **Posts:** piers of 2 x 3 blocks, every 6 m across and every 5 m up the hill. 398 more posts stand under walls that needed them.
+- **Steps:** a flight of one-block steps on posts leads from the snow to the main gate.
+- **No digging.** Only the feet of posts and walls go into the ground. The posts go in 0.7 to 1.6 m, measured at the shallow edge of each block.
+- **It works as a foundry.** The hot metal falls a terrace at a time: down a throat in the tall wall to the casting hall, and on. The charge should go up once, by the lift.
+- **He goes up against the metal.** One covered stair leads to each terrace. The melt house is 347 m of walking from the snow below the gate.
+- **Few ways in:** the main gate, the rail gate, and one low drain he must crouch through. The drain is the short way: 215 m to the melt house from just inside it.
 - **Its own security:** 11 lamps, 5 eyes and 4 ears.
-- **The walls:** the front is 14 m high. The sides are 7 m over the floor inside or 6 m over the hill outside, whichever is higher.
 
-## How a compound becomes a fortress
+**Tests passed, with the boss room's ceiling let through:** all doors reached on foot, boss room reached, next station at most about 4 % seen from a door, no block cut into the hill beyond its foot, no post column without ground, nothing else hangs out more than 3 m.
 
-Look at how much the ground rises under one station, which is about 20 m deep. The degrees are my proposal.
+## How the ground picks the form
 
-| Ground | Rise under a station | What the rule does |
+Only posts and steps are used. The two ways and "posts stand in the ground" are the director's word. The degrees are proposals.
+
+| Ground | Rise under a 20 m station | What the rule does |
 |---|---|---|
-| 0 to 10 degrees | up to 3.5 m | Compound. Each station is levelled. Links get a few steps |
-| 10 to 25 degrees | 3.5 to 9 m | Compound on terraces. Stations stay apart but line up along the slope. Yards that cross the slope become stairs |
-| over 25 degrees | over 9 m | Fortress. The yards go. Stations stand side by side on terraces. The gap between two terraces shrinks to one 5 m band: tall wall, stair, wall. The outer wall becomes the retaining wall |
+| 0 to 10 degrees | up to 3.5 m | Compound. Each station keeps one level floor on short posts. Links get a few steps |
+| 10 to 25 degrees | 3.5 to 9 m | Compound. Each station stands level on posts, or splits into two or more levels where posts get long. Yards that cross the slope become steps |
+| 25 to 35 degrees | 9 to 14 m | Fortress. The yards go. Stations stand side by side on terraces, on posts, with one covered stair between terraces |
+| over about 35 degrees | over 14 m | Nothing stands without a cut into the rock. This is the Lead's proposal, not the director's word |
+
+Only the 35 degree case is built as a whole plant.
 
 Three things change on the way to the fortress:
-- The rail stays at the bottom, so a lift replaces the pipe from the breaking yard.
+- The rail stays at the bottom on its own posts, so a lift replaces the pipe from the breaking yard.
 - The melt house goes to the top, because the metal can then run down.
 - The 11 stations shrink to 8, because flat floor costs the most.
 
@@ -168,7 +190,7 @@ A post stands about every 26 m along the wall. The posts carry lamp, eye, lamp, 
 - Both pipes and all masts are there.
 - The boss room is reached and has a whole ceiling.
 - The wall is whole except at the gates.
-- Nothing hangs in the air.
+- Nothing hangs in the air. This test missed the ceiling of the boss room, see weak point 1.
 - There is a raised walk.
 
 **Result on seeds 1 to 40:** all 40 end in a layout with no fault.
@@ -177,34 +199,43 @@ A post stands about every 26 m along the wall. The posts carry lamp, eye, lamp, 
 - From a door, at most 14 % of the next station's outside is seen. In the smaller version it was 9 %.
 - My Python takes 7 to 167 seconds a seed, 17 in the middle. Make the layouts beforehand, not while the player waits.
 
-The fortress passes the same kind of tests, with no fault.
+The fortress has its own tests, listed above.
 
 ## Counts, for the coder
 
 | | seed 1 | seed 2 | seed 3 | fortress |
 |---|---|---|---|---|
-| Blocks | 44,648 | 43,290 | 43,018 | 37,309 |
-| Plain cubes, can merge | 35,984 (81 %) | 34,680 (80 %) | 34,873 (81 %) | 31,986 (86 %) |
-| Shaped pieces | 8,664 | 8,610 | 8,145 | 5,323 |
-| Triangles as drawn here, cubes with cut edges | 234,217 | 226,492 | 225,481 | 139,323 |
-| Triangles if the cubes are flat and merged | 112,555 | 110,032 | 107,124 | 57,201 |
-| 16 m chunks | 213 | 217 | 202 | 148 |
+| Blocks | 44,648 | 43,290 | 43,018 | 68,877 |
+| Plain cubes, can merge | 35,984 (81 %) | 34,680 (80 %) | 34,873 (81 %) | 34,982 (51 %) |
+| Shaped pieces | 8,664 | 8,610 | 8,145 | 33,895 |
+| Triangles as drawn here, cubes with cut edges | 234,217 | 226,492 | 225,481 | 325,982 |
+| Triangles if the cubes are flat and merged | 112,555 | 110,032 | 107,124 | 201,930 |
+| 16 m chunks | 213 | 217 | 202 | 177 |
 
+- Of the fortress's shaped pieces, 28,457 are posts. They cost 137,996 triangles. A long post should become one tall piece, not one piece a metre. That is the first thing to save on there.
 - Merged cubes lose their cut edges. I have not rendered that look.
 - After merging, the shaped pieces are the cost: about 94,000 triangles on seed 2. Half blocks and grates are most of it. A simpler half block is the first thing to save on.
 - The counts leave out the ground, roof snow, rail, wagons, sensors, mast cable and frozen machines.
-- Textures are the block kit's own set at 64 px/m, listed with sizes in ART-KIT-2. This study adds none.
+- Textures are the block kit's own set at 64 px/m, listed with sizes in ART-KIT-2. Posts use the same textures.
 
 ## Files
 
 `ArtSource/Buildings/Blocks/compound_v02/`
 - `stations.py`: the eleven buildings and the boss room.
 - `compound.py`: the compound's rules and tests.
-- `fortress.py`: the fortress and its tests.
+- `fortress.py`: the second fortress, cut into the hill.
 - `count.py`: the counts.
 - `openings.py`: the walks from the two small openings, and the circle round the wall.
 - `map.py`, `find_view.py`: a quick map of a seed, and viewpoints.
 - `compound_scene.py`, `eyes.py`, `sheet.py`: the pictures.
 - `Compound_seed2_v02.blend`, `Fortress_v02.blend`: the scenes.
+
+`ArtSource/Buildings/Blocks/fortress_v02/`, the fortress on posts
+- `fortress.py`: the fortress and its tests.
+- `extra.py`, `depth.py`, `count.py`: the numbers on this page.
+- `fortress_scene.py`, `eyes.py`, `run.sh`: the pictures.
+- `Fortress_v03.blend`: the scene.
+
+The post pieces are in `ArtSource/Buildings/Blocks/kit_v02/`.
 
 `compound_v01/` is the first version, unchanged.

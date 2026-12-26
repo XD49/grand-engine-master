@@ -4,6 +4,45 @@ The poured (machine) set and the bolted (rebel) set are built in Blender as piec
 Nothing went into Unity.
 Corrected the same day after the Checker's notes: the import list, the letters, the rebel post's ray test, and a fault in the cloth.
 
+## Added later: posts and steps for slopes
+
+A building on a slope uses two things: posts under a level floor, and steps of one block.
+
+![posts and steps](slope_posts_and_steps.jpg)
+
+**Weak points of this part**
+1. **The new pieces are not in the three kit files, not in the import list and not in `place()`.** They are built by `kit_v02/posts.py` and stand in the two slope scenes only.
+2. **The rebels have no stair of their own.** Their steps use the poured stair.
+3. **The picture shows one building size,** 11 x 7 m and 4 m high, at 15 and 30 degrees only.
+4. **Stepping makes a small building all stairs inside.** At 30 degrees most of its floor is steps, so few machines or benches fit.
+5. **How long a post may be, how weak it gets and what it costs are open.** Systems has a proposal in SYS-POSTS-1.
+6. **A long post is many pieces, one a metre.** One tall piece would be cheaper.
+7. **Not tested:** Unity, breaking a post, bare rock.
+
+| New type | Pieces | Triangles each |
+|---|---|---|
+| Post, poured | 20 | 2 to 44 |
+| Post, bolted, with head and foot plate | 4 | 30 to 64 |
+| Roof panel with a one-block step, bolted | 1 | 88 |
+
+That makes 248 pieces in all. No new textures.
+
+| Small building | Blocks | Triangles | Posts |
+|---|---|---|---|
+| Poured, flat | 273 | 1,492 | 0 |
+| Poured, 15 degrees on posts | 324 | 2,308 | 39 |
+| Poured, 30 degrees in steps | 440 | 2,976 | 0, it stands on its own blocks |
+| Bolted, flat | 244 | 22,024 | 0 |
+| Bolted, 15 degrees on posts | 296 | 24,102 | 40 |
+| Bolted, 30 degrees in steps | 322 | 25,254 | 56 |
+
+- Posts are counted in blocks of 1 m.
+- Every post foot is placed to stand at least 0.5 m in the ground, Systems' proposed least depth.
+- In all six a man can walk from the snow to the far end with 3 m of clear height.
+- Files: `ArtSource/Buildings/Blocks/kit_v02/`.
+
+Everything below is the kit as it was before, 223 pieces.
+
 ## Weak points first
 
 1. **There are many pieces: 223.** The reason is joining: a block needs one shape for each way its neighbours can stand. Whole test buildings use 90 near pieces and 6 far ones. With any one block taken out they need 130 in all. 96 of the 223 are grates and moulds.
