@@ -19,7 +19,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     {
         static bool CwSwim => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSwim") >= 0;
         static bool SwimOff => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSwimOff") >= 0;
-        static int underIceSw, underSw, camUnderSw, framesSw, swamSw; static int keyLost; static float headLowSw, camLowSw, deepSw, fastSw; static bool watchSw;
+        static int underIceSw, underSw, camUnderSw, framesSw, swamSw; static int keyLost, spaceSw; static bool spaceOkSw; static float headLowSw, camLowSw, deepSw, fastSw; static bool watchSw;
         static GroundData GSw => T.Ground;
 
         static void LookSw()
@@ -37,16 +37,18 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void ViewSw(string name, string note) { var c = Cam().transform; Shot(name, c.position, c.position + c.forward * 10f, "FORCED: noon, the start place, no patrol, 30 frames a second. " + note); }
         static IEnumerator UntilSw(FollowCamera cam, System.Func<Vector3> way, float maxS, System.Func<bool> done)
         {
-            float t0 = Time.time, dead = 0f; var pl = T.Player.transform;
+            float t0 = Time.time, dead = 0f, no = 0f; int up = 0; spaceSw = 0; var bd = WorldPlayer.I.Rig.Body; var pl = T.Player.transform;
             while (Time.time - t0 < maxS && cb30.Health > 0f && !done())
             {
                 var h = way(); Aim30(cam, pl.position + h * 20f + Vector3.up * 1.0f, 20f);
                 GateInput.Hold(Key.W, Mathf.Abs(Mathf.DeltaAngle(cam.Yaw, Mathf.Atan2(h.x, h.z) * Mathf.Rad2Deg)) < 25f);
                 // the test's own fault: now and then a pressed key does not arrive. Pressed again, and counted
+                // a bank too steep for W alone: Space after 1 s of it, as a player would (only where the test says so; counted)
+                if (up > 0 && --up == 0) GateInput.Hold(Key.Space, false); no = spaceOkSw && bd.Refused && !T.Player.Swimming ? no + Time.deltaTime : 0f; if (no > 1f && up == 0) { no = 0f; up = 4; spaceSw++; GateInput.Hold(Key.Space, true); }
                 dead = GateInput.Down(Key.W) && T.Player.Move.sqrMagnitude < 0.01f ? dead + Time.deltaTime : 0f; if (dead > 0.5f) { keyLost++; dead = 0f; GateInput.Hold(Key.W, false); yield return null; yield return null; }
                 yield return null;
             }
-            GateInput.Hold(Key.W, false); yield return null;
+            GateInput.Hold(Key.W, false); if (up > 0) GateInput.Hold(Key.Space, false); yield return null;
         }
         static IEnumerator PutSw(FollowCamera cam, Vector3 at, Vector3 face)
         {
@@ -71,6 +73,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             });
             GateInput.Hold(Key.Space, false); yield return Seconds(0.8f); bool dry = DrySw(pl.position) && !T.Player.Swimming, good = (wantDry ? dry && swamSw > 0 : T.Player.Swimming) && (!space || jumped);
             Say($"  4: {name}: {(dry ? "on dry ground or ice" : T.Player.Swimming ? "swimming" : "wading")} at ({pl.position.x:0.0}, {pl.position.y:0.00}, {pl.position.z:0.0}) after {Time.time - t0:0.0} s; {(space ? jumped ? $"jumped, highest {top - y0:0.00} m over the start; " : "NO JUMP; " : "")}{SeenSw()}; falls on ground {body.Falls - f0}{(body.Falls > f0 ? $" (last {body.LastDropM:0.00} m, {body.LastFallHurt:0} health)" : "")}, falls the water took {body.WaterFalls - wf0}; health {h0:0.0} -> {cb30.Health:0.0}, warmth {w0:0} -> {cb30.Warmth:0}");
+            if (!good) { var bd = WorldPlayer.I.Rig.Body; string prof = ""; for (float m = -1f; m <= 3f; m += 0.5f) { var q = pl.position + way * m; GSw.WaterLevel(q.x, q.z, out float l1); prof += $" {m:0.0}:{GSw.SurfaceHeight(q.x, q.z):0.00}/{GSw.WaterDepth(q.x, q.z):0.0}/{l1:0.00}"; } Say($"     refused {bd.Refused}, slope {bd.SlopeDeg:0}, sliding {bd.Sliding}, act {T.Player.GetComponent<MoveAct>().Now}, grounded {T.Player.Grounded}, move {T.Player.Move}, speed {T.Player.Speed:0.00}, held speed {T.Player.HeldSpeedShare:0.00}; way ({way.x:0.00}, {way.z:0.00}), ahead m:surface/water depth/level{prof}"); }
             Check22(good, $"4: {name}: {(wantDry ? "in the water and out on dry ground or ice" : "ends swimming")}"); Check22(underSw == 0 && camUnderSw == 0 && underIceSw == 0, $"4: {name}: head and camera never under, never under the ice"); Check22(cb30.Health >= h0 - 0.5f && body.LastFallHurt * (body.Falls - f0) < 0.5f, $"4: {name}: no hurt");
         }
 
@@ -132,12 +135,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                 float back = e; while (back < e + 1.8f && DrySw(deepAt + o * (back + 0.25f))) back += 0.25f;
                 var s = deepAt + o * back; float ice = GSw.IceThickness(s.x, s.z), lipD = GSw.WaterDepth((deepAt + o * (e - 0.75f)).x, (deepAt + o * (e - 0.75f)).z); sides++;
                 yield return PutSw(cam, s, -o); float h0 = cb30.Health, y0 = pl.position.y, t0 = Time.time; int outs0 = act.ClimbedOut;
-                yield return UntilSw(cam, () => -o, 14f, () => deepSw > 1.5f && Flat(pl.position - s).magnitude > back - e + 2.5f);
-                bool inn = deepSw > 1.3f; float tIn = Time.time - t0, inY = pl.position.y; if (inn) fellIn++;
+                spaceOkSw = true; yield return UntilSw(cam, () => -o, 14f, () => deepSw > 1.5f && Flat(pl.position - s).magnitude > back - e + 2.5f);
+                spaceOkSw = false; int spaces = spaceSw; bool inn = deepSw > 1.3f; float tIn = Time.time - t0, inY = pl.position.y; if (inn) fellIn++;
                 else { var bd = WorldPlayer.I.Rig.Body; string prof = ""; for (float m = -1f; m <= 3f; m += 0.5f) { var q = pl.position - o * m; prof += $" {m:0.0}:{GSw.SurfaceHeight(q.x, q.z):0.00}/{GSw.WaterDepth(q.x, q.z):0.0}"; } GSw.WaterLevel(pl.position.x, pl.position.z, out float lv0); Say($"     NOT IN: at ({pl.position.x:0.0}, {pl.position.y:0.00}, {pl.position.z:0.0}), refused {bd.Refused}, slope {bd.SlopeDeg:0}, fall {bd.FallDeg:0}, sliding {bd.Sliding}, act {act.Now}, grounded {T.Player.Grounded}, move {T.Player.Move}; ahead m:surface/water depth{prof}"); } if (k % 3 == 0) ViewSw($"2_side{k * 30}_in", $"side {k * 30} deg, in the water");
                 t0 = Time.time; yield return UntilSw(cam, () => Flat(deepAt + o * (e + 2f) - pl.position).normalized, 30f, () => act.Now == MoveAct.Act.None && DrySw(pl.position) && T.Player.Grounded && !T.Player.Swimming);
                 yield return Seconds(0.8f); bool dry = DrySw(pl.position) && !T.Player.Swimming; if (dry) outs++;
-                Say($"  2: side {k * 30} deg, edge {e:0.0} m off, {(ice > 0.001f ? $"ICE {ice * 100f:0.0} cm" : "bank")}, water {lipD:0.0} m deep 0.75 m in: in after {tIn:0.0} s ({y0:0.00} -> {inY:0.00}), {(dry ? "OUT" : "NOT OUT")} after {Time.time - t0 - 0.8f:0.0} s ({(act.ClimbedOut > outs0 ? "climbed" : "walked")}); {SeenSw()}; health {h0:0} -> {cb30.Health:0}; '{act.OutNote}'");
+                Say($"  2: side {k * 30} deg, edge {e:0.0} m off, {(ice > 0.001f ? $"ICE {ice * 100f:0.0} cm" : "bank")}, water {lipD:0.0} m deep 0.75 m in: in after {tIn:0.0} s{(spaces > 0 ? $" with {spaces} Space at a bank too steep for W" : "")} ({y0:0.00} -> {inY:0.00}), {(dry ? "OUT" : "NOT OUT")} after {Time.time - t0 - 0.8f:0.0} s ({(act.ClimbedOut > outs0 ? "climbed" : "walked")}); {SeenSw()}; health {h0:0} -> {cb30.Health:0}; '{act.OutNote}'");
                 Check22(dry && underSw == 0 && camUnderSw == 0 && underIceSw == 0, $"2: side {k * 30} deg: in, out again, head and camera never under"); if (!dry) Say($"     held speed {T.Player.HeldSpeedShare:0.00}, act {act.Now}, at ({pl.position.x:0.0}, {pl.position.y:0.00}, {pl.position.z:0.0}), move {T.Player.Move}"); Check22(cb30.Health >= h0 - 0.5f, $"2: side {k * 30} deg: the drop into the water hurts nothing");
             }
             Say($"  2: {sides} sides, went in over his chest on {fellIn}, out again on {outs}"); Check22(sides > 0 && fellIn == sides, "2: a deep place was found and he was in the water on every side");
