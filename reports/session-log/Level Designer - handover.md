@@ -488,3 +488,12 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Not tested: the missing casts, two PCs, a built game, the mended land on Mono. Nobody has walked 24 daughters.
 - Still open: whether the sleep rule and the five layers are decided. Spec line 24 and foundry page lines 32, 65 and 154 wait for that.
 - Nothing is running. No order is open. The placement rests.
+
+
+## 26 Dec 2026, later: LD-CROWN-1 and the answered cards
+
+- The director answered ld-foundry-1 (yes to six) and ld-world-1 (yes to four). The pages FOUNDRY-RULES-1, LD-DAUGHTERS-24, LD-GIANT-6 and the build spec say Decided.
+- Page: reports/level/ld-crown-1. Two views of the top with a closed cliff band, and dip B beside the deep dip. Tool: crown_draw.py.
+- The band is in the picture only, tested on seed 1. When it goes into massif.md step 9, test bare hands on 50 seeds.
+- Open: dip B (the card) or the deep dip (the director's words at 03:40). The 50 lands have the deep dip. B means a new build and a new count.
+- Still open: the sleep rule and the five layers. Nothing is running. The placement rests.

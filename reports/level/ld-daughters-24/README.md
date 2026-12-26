@@ -141,16 +141,18 @@ The three of one type, nearest first. **On foot from home, the middle of 50 seed
 - **24 does not mend Still Lake.** Even the nearest of the three is a longer walk than the nearest Closed Bowl on 44 seeds. So a tier 1 stage would unlock after a tier 3 stage, for most players.
 - The second and third are often close behind the first. The second Great Step is 0.6 km farther on the middle seed. A raid can follow a raid quickly.
 
-## 7. The card `ld-foundry-1`: the six lines
+## 7. The six rules on the card `ld-foundry-1`
 
-| Line | Does 24 change what it asks? |
-|---|---|
-| 4 | **Yes.** "All eight or one per tier" is answered. Left is only: may Still Lake come after Closed Bowl? |
-| 8 | A little. The 900 m from home now holds for 24, and still only The Cut comes near |
-| 11 | No. 300 m holds for all 24 |
-| 15 | **Yes, three times as many.** Six hills a land get a cut step, not two |
-| 20 | **Yes.** 42 of 1200 have no rail, and a land needs about 109 km of track, not 38 |
-| 24 | A little. The same mark, but 24 stacks on the skyline. Then a stack says less about which one it is |
+**The director said yes to all six on 26 December.** They are decided rules now, and this count already uses them:
+
+| Line | Decided | What 24 makes of it |
+|---|---|---|
+| 4 | Still Lake may be a longer walk than Closed Bowl | True on 44 seeds, even for the nearest of the three |
+| 8 | 900 m from home | Holds for all 24. Only The Cut comes near |
+| 11 | 300 m from the mother's gate | Holds for all 24 |
+| 15 | A flat step is cut on Lone Hill and Wind Gap | Six hills a land, not two |
+| 20 | Rail up to 25 %, with a cable or a toothed track | 42 of 1200 still have no rail. A land needs about 109 km of track, not 38 |
+| 24 | The stack and the masts mark her, as a study | 24 stacks on the skyline. Then a stack says less about which one it is |
 
 ## Not done
 

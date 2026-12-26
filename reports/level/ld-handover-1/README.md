@@ -21,7 +21,11 @@ It holds what a coder needs to build the land and place everything on it, withou
 
 **Decided by the director:** 12 km across, a round land with deep snow and a blizzard ring, one massif with a tower on its summit, four tiers that are far **and** high, rule and seed only, two types of boss place in each tier in order of distance, **three daughters of each of the eight types, 24 on a land, each with its boss, the first kill of a type unlocks the stage,** the mother in the high pocket behind a wall.
 
-**The Lead's picks, waiting for the director. All can change:** 600 m, 900 m and 300 m (steps 9 and 10), the rail's 25 %, daughters with only a mast line, the cut flat step, the daughters' sizes, the stack and mast rule, no levelled ground in a river's bed.
+**Decided on 26 December too:** Still Lake may be a longer walk than Closed Bowl, 900 m from home, 300 m from the mother's gate, the cut flat step on Lone Hill and Wind Gap, rail up to 25 % with a cable or a toothed track, the stack and the masts as her mark (a study), the crown needs climbing gear behind one band of cliff, the mountain's hand-drawn main shape, the names and the split of the sub-biomes as a first split.
+
+**The cliff band in this spec does not do that yet.** It has gaps, and bare hands reach the top on all 50 seeds. It has to be closed (step 2, step 7, test 5). [LD-CROWN-1](../ld-crown-1/README.md) shows a band that closes it on seed 1, and asks which dip stands beside the crown.
+
+**The Lead's picks. All can change:** 600 m from the gate, daughters with only a mast line, the daughters' sizes, no levelled ground in a river's bed.
 
 **My own picks:** the least distance between daughters and the easier rules of step 9b.
 

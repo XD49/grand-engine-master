@@ -131,7 +131,7 @@ Seeds 1 to 20, a clear day, eyes 1.7 m up. "In view" means 2 ha or more of the p
 
 ## Questions for the director
 
-1. **What stops him at the summit?** A: a closed cliff band, so he needs climbing gear. B: a lock that opens when bosses are beaten. C: nothing but the cold, he may try at any time.
+1. **Answered 26 December: A.** The director said yes to climbing gear for the crown and one band of cliff round it. It is the one exception to the rule that every cliff keeps a barefoot path. The question was: what stops him at the summit? A: a closed cliff band, so he needs climbing gear. B: a lock that opens when bosses are beaten. C: nothing but the cold, he may try at any time.
    **A would be an exception to two of your answers.** You said every cliff keeps at least one path walkable barefoot (25 Dec). You also refused closed cliff lines, because "Cold is the main thing" (24 Dec). I suggested A before without saying so. If you want no exception, it is B or C.
 2. **How large should the summit be?** A: as now, about 285 m across. B: about 500 m across, with the band lower on the mountain. I suggest B if the last fight needs room.
 
