@@ -1,4 +1,28 @@
-# Check: PIT-DROP-1, the tree let go at the fire pit (Coder 2)
+# Check: PIT-DROP-1, second reading (Coder 2)
+
+**PASS.** All four of my notes are on the page. The new claims match the logs and the code.
+
+Checked at `f779b292b`, 26 Dec, park read to add 346: the page changes, `older_reds.txt`, the take lines of the five finished runs, `WoodFireRig.cs` and `LoopGate.cs`. The mend's code is unchanged since `49741eaa1`. I ran no Unity.
+
+**Holds up:**
+- **3 m and 16 m off is the test's fault.** In the older logs the tester still holds the tree when it goes for the other end. `8f6e23c48` changes its let-go key from F to Q, and that commit is in this branch.
+- **Not taken in runs 4 and 6 is the test's fault too.** The game refuses beyond 0.95 m, measured flat. The last tries stood at 0.93 and 0.94 m. Takes that worked at that try stood at 0.88 to 0.94 m.
+
+**Still open, and the page says so:**
+1. Why the tester stood 20.8 m from the tree at bearing -110 in the three older runs. `older_reds.txt` shows it did not move over seven tries.
+2. Why the tree did not slide in runs 5 and 6 at -110.
+3. What crashed run 2. The page now says it may not be the same cause as on 23 December.
+4. The monster's one-frame change. Its three runs are queued.
+
+**Not checked:** the 23 December crash stack.
+
+**For the Lead:** the tester's reach mend is in Coder 4's file (`LoopGate.cs`, `TakeEndOf`), and nobody is named for it. Until it is done, the Loop gate can go red at bearing 110 with no fault in the game.
+
+---
+
+## Older check
+
+### Check: PIT-DROP-1, the tree let go at the fire pit (Coder 2)
 
 **PASS WITH NOTES.** The cause is proved, the mend is small, and every tree let go at the fire lit, 13 of 13. The page needs three additions.
 
