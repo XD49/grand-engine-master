@@ -1,4 +1,20 @@
-# Check: WIND-RAYS-1, places / 18 a step
+# Check: WIND-RAYS-1, the corrected page (Coder 2, `1320ece27`)
+
+**PASS. My verdict on places / 18 does not change.** Only the page and one log changed, no code.
+
+- All five of my notes are in, and they are right.
+- **The new correction is right.** The log shows the oldest answer at 1.90 s with / 20 and with / 18. The four red tests were about too many places in one step.
+- The numbers agree with the log: 40 places 10 to 6, 41 places 9 to 6, 120 places 19 to 14, 300 places 33 to 34.
+- My verdict rests on the answers on the / 18 nights, not on that reason. So it stands.
+- **One thing to keep in mind:** the test's limit is twice the share and 2 more. So a green test at 300 places does not show that / 18 is better there. The page says so.
+
+Still open, as on the page: the first step after a load, the whole fire steps of 20 to 26 ms, and the words he sees on an edge night.
+
+---
+
+## Older check
+
+### Check: WIND-RAYS-1, places / 18 a step
 
 **PASS WITH NOTES.** The 2 s limit holds, and I agree with the counts behind the Lead's new reading on the edge nights. The page mixes two versions and has three wrong statements.
 
@@ -45,7 +61,7 @@ Checked 27 December on `survival/wind-rays-1`: code and all 20 `r4_*` and `r5_*`
 
 ---
 
-## Older check
+### Older check
 
 ### Check: WIND-RAYS-1, two ordinary saves with all their wood
 
