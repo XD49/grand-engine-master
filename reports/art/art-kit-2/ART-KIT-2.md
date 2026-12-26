@@ -41,6 +41,19 @@ That makes 248 pieces in all. No new textures.
 - In all six a man can walk from the snow to the far end with 3 m of clear height.
 - Files: `ArtSource/Buildings/Blocks/kit_v02/`.
 
+## Added after that: the machine beam
+
+A cast steel beam for the poured set. It carries wide floors, such as the boss room's ceiling and the fortress floors.
+
+**Weak points of this part**
+1. **It is dear.** About 24 triangles a metre. In a whole fortress the beams are the largest cost. It needs a plain far piece.
+2. **It is not in the kit files, the import list or `place()`.** It is built by `compound_v03/stations.py`.
+3. **Its rule is Art's stand-in.** Systems has not taken it in.
+
+- Shape: a wide top, a web, a narrower foot, and a rib every second metre.
+- Rule: it stands when both ends rest on something and it is at most 16 m long. A floor reaches 3 m from it.
+- No new textures.
+
 Everything below is the kit as it was before, 223 pieces.
 
 ## Weak points first
