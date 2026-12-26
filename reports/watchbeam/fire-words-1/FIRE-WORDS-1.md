@@ -95,6 +95,25 @@ The words show only behind F12. This page replaces the one the Checker read at 8
    **Fire tests at 32bc80fab: 208 of 215 passed, 7 FAILED (`facts/fire_tests_32bc80fab.txt`).** One is the crib on seed 1, known. The six others are new tests of mine whose set-up was wrong, so **falling snow, the weather ahead and the
    cold branch by a neighbour are not proved by unit tests yet**: the 5 kW fire was still growing with cold wood in it that caught later (count 24 s, fire 233 s: what the ruling "only hot wood counts" gives), the 2 kW one had no
    flame left, 3 kW burnt out before the snow came, at clock x3 the blizzard is shorter than the test asked for, and the cold branch lay too far off to be in the copy. Now they burn piles that are all alight, 1 to 6 branches. Compiled, not run.
+   **How far the count is over at its worst (Lead 12-26: wood that moves is a limit of the count, no forecast of it).** The count without the 0.92, each second after the feeding, run 3 (`facts/worst.py` on
+   `small_fires_run3.txt` and `small_fires_run3_every1s.txt`); seconds over, (said / real) then:
+   | fires, not joined | 0-60 s | 60-120 s | 120-240 s | after |
+   |---|---|---|---|---|
+   | calm, fresh fire (4) | +1 (302/301) | 0 | 0 | 0 |
+   | calm, settled fire (3) | +4 (317/313) | +3 (270/267) | +1 | 0 |
+   | 6 m/s, fresh fire, sticks only (3) | +1 | 0 | 0 | - |
+   | **6 m/s, fresh fire, a log and 2 sticks** | **+121 (579/458)** | **+114 (551/437)** | **+78 (455/377)** | **+36 (293/257)** |
+   | 6 m/s, settled fire (4) | +12 (186/174) | +7 (136/129) | **+48 (93/45), the lone stick** | +8 (41/33) |
+   | 6 m/s and snow, fresh fire (4) | +6 (163/157) | +1 | 0 | 0 |
+   | 6 m/s and snow, settled fire (4) | +47 (296/249) | +43 (259/216) | +2 | 0 |
+   - One fire of each kind, so these are the misses seen, not the worst there is. In run 2 (old count, dry) the log and 2 sticks were over by 69 s (593/524) in the calm and by 46 s (593/547) at 6 m/s.
+   - **The big miss goes with the log more than with the first minutes:** it is 26 % of the real time in the first two minutes, 21 % in the next two and 14 % after that. A wider margin for the first minute or two alone would not cover it.
+   - With the 0.92 and the margin of max(15 s, 10 %) a false "Lasts the night" was still possible, had dawn lain just so, in 98 of 479 counts of that fire, 11 of 174 of the lone stick and 1 of 258 of the log and 2 sticks in snow; in none of
+     the others.
+   - **The lone stick, what the count misses:** the stick is on the edge of being blown out, and a small change of the heat round it tips the count from "to the end of its wood" to "out now". At 144 s the fire fell from 2.95 to 1.40 kW and from 5
+     pieces to 3, the count jumped from 48 to 93 s, stayed there 11 s and then said 0 s while the stick flamed 34 s more. The 10 s hold for a better word is just too short for it. Not mended.
+   **The weather told ahead against what came, in the walk logs:** each second `AHEAD <s> <clock> +0s <m/s> <cm/h> +30s ... +60s ... +120s ... +240s ...` is what is told; what came stands in the `SEC` line 30, 60, 120 or 240 s later
+   ("falls X cm/h, wind Y m/s"). The logs of the old count have no `AHEAD` lines.
    **What proves what (the Checker 12-26):** the small-fires gate never asks for the weather ahead (its counts are made with the weather of now), so its rerun proves the two mends only. The weather ahead is proved
    by `NightAheadTests` and the walks alone. The gate's WHY lines now replay the count as it is now and, beside it, as it was before the mends; until 24326fc55 the old one stood there under the count's name.
    A cold piece that lies nearer to a neighbour fire now counts as that fire's (it mattered only for a fire of embers, the one case where cold wood is in the copy).
