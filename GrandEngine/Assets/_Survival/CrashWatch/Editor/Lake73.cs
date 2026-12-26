@@ -252,6 +252,9 @@ namespace GE.Survival.OfficeRetest5
             var a = XZ(crash); var b = sleeper; var dir = (b - a).normalized; var nrm = new Vector2(-dir.y, dir.x); float L = (b - a).magnitude;
             int nu = Mathf.CeilToInt((L + 120f) / 2f), nv = 61; var deep = new bool[nu, nv]; var dd = new float[nu, nv];
             for (int i = 0; i < nu; i++) for (int j = 0; j < nv; j++) { var p = a + dir * (-60f + i * 2f) + nrm * (-60f + j * 2f); float d = BornDepth(p.x, p.y); dd[i, j] = d; deep[i, j] = d > 1.2f && SegDist(p, a, b) <= 60f; }
+            float oBest = 1e9f, oD = 0f, oI = 0f; Vector2 oP = Vector2.zero;
+            for (int i = 0; i < nu; i++) for (int j = 0; j < nv; j++) { if (!deep[i, j]) continue; var p = a + dir * (-60f + i * 2f) + nrm * (-60f + j * 2f); float bi = BornIce(p.x, p.y); if (bi >= GroundData.MinWalkIce) continue; float sd = SegDist(p, a, b); if (sd < oBest) { oBest = sd; oP = p; oD = dd[i, j]; oI = bi; } }
+            Log(oBest < 1e8f ? $"NEAREST OPEN WATER deeper than 1.2 m beside the straight way (2 m grid, within 60 m): ({oP.x:0}, {oP.y:0}), {oBest:0.0} m from the line, depth {oD:0.00} m, born ice {oI:0.000} m" : "NEAREST OPEN WATER deeper than 1.2 m beside the straight way: none within 60 m");
             var seen = new bool[nu, nv]; int n = 0;
             for (int i = 0; i < nu; i++) for (int j = 0; j < nv; j++)
             {
